@@ -3,7 +3,9 @@ import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync} from 'node:fs';
 import {createHmac,timingSafeEqual,createHash,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
 const {ADMIN_KEY,APP_SECRET,VERIFY_TOKEN,META_VERSION='v23.0',PORT=3000}=process.env;
-if(!ADMIN_KEY||ADMIN_KEY.length<24||!APP_SECRET||!VERIFY_TOKEN) throw Error('Configure ADMIN_KEY (24+ chars), APP_SECRET and VERIFY_TOKEN');
+if(!ADMIN_KEY||ADMIN_KEY.length<24||!APP_SECRET||!VERIFY_TOKEN) {
+ const setup=express();setup.get('/health',(_q,s)=>s.json({status:'setup_required'}));setup.get('/',(_q,s)=>s.type('html').send('<meta name="viewport" content="width=device-width"><h1>KELO Software</h1><p>Servidor disponible. Configuración privada pendiente: ADMIN_KEY, APP_SECRET y VERIFY_TOKEN en Render Environment.</p>'));setup.listen(PORT,'0.0.0.0'); 
+} else {
 mkdirSync('data',{recursive:true}); const db=new DatabaseSync('data/inbox.sqlite');
 db.exec("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY,label TEXT NOT NULL,token TEXT NOT NULL); CREATE TABLE IF NOT EXISTS messages(account TEXT NOT NULL,id TEXT NOT NULL,peer TEXT NOT NULL,body TEXT,direction TEXT,ts INTEGER,PRIMARY KEY(account,id));");
 const key=createHash('sha256').update(ADMIN_KEY).digest();
@@ -22,3 +24,5 @@ app.post('/api/accounts',wrap(async(q,s)=>{const {phoneId,token,wabaId}=q.body;i
 app.get('/api/accounts/:id/messages',wrap((q,s)=>s.json(db.prepare('SELECT * FROM messages WHERE account=? ORDER BY ts DESC LIMIT 1000').all(q.params.id).reverse())));
 app.post('/api/accounts/:id/send',wrap(async(q,s)=>{const a=db.prepare('SELECT * FROM accounts WHERE id=?').get(q.params.id);const {peer,body}=q.body;if(!a||!/^\d{6,15}$/.test(peer)||typeof body!=='string'||!body.trim()||body.length>4096)throw Error('Invalid message');const last=db.prepare("SELECT max(ts) AS ts FROM messages WHERE account=? AND peer=? AND direction='in'").get(a.id,peer);if(!last.ts||Date.now()/1000-last.ts>=86400)throw Error('Outside 24-hour service window; approved templates required');const j=await graph(a.id+'/messages',unseal(a.token),{messaging_product:'whatsapp',to:peer,type:'text',text:{body}});db.prepare('INSERT OR IGNORE INTO messages VALUES(?,?,?,?,?,?)').run(a.id,j.messages[0].id,peer,body,'out',Math.floor(Date.now()/1000));s.json({id:j.messages[0].id})}));
 app.listen(PORT,'0.0.0.0',()=>console.log('KELO Inbox listening on '+PORT));
+
+}
