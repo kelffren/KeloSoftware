@@ -1,0 +1,2 @@
+# Instrucciones para agentes de IA
+Antes de modificar código, consultar docs/ESPECIFICACION-DE-SOFTWARE.md y docs/ROADMAP.md, y leer las secciones aplicables de los dos documentos maestros. No sustituir requisitos por simulaciones. Preservar originales, usar APIs oficiales, secretos fuera del repositorio, pruebas verificables y estados reales. No activar gasto ni producción sin autorización. Actualizar roadmap con evidencia y pendientes; no marcar integración como verificada sin prueba real.
