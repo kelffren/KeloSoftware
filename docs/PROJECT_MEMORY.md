@@ -23,7 +23,7 @@ Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
 | M09 | Reputación profesional solicitada: rango junto al nombre, tarjeta de perfil, ventas y conversión, colección y seis logros elegibles | R12 documentado; pendiente implementación. Propuestas no definitivas: Bronze/Silver/Gold/Platinum/Diamond/Master/Legend, rarezas, hitos de 100/1000 ventas y récord de 1000 en 72h. Métricas verificadas, sin premiar spam; rango separado de permisos. |
 
 ## Próxima acción única
-Completar flujo de vendedor: alta/login, cola anónima, solicitud, aprobación atómica, historial y envío autorizado sin exponer teléfono. Probar con dos vendedores y admin; verificar denegación cruzada y registrar evidencia. Después CRM y agenda sin IA; incorporar directorio y presencia real de R11 tras validar identidad.
+Validar en el número piloto una respuesta de vendedor a un destinatario de prueba autorizado, comprobar recepción en el teléfono y persistencia. La cola, asignación, ficha y agenda ya tienen prueba transaccional.
 
 ## Decisiones y límites
 - No activar IA ni gastos sin autorización. No confundir piloto con producción.
@@ -40,6 +40,8 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 2026-11-28 | ChatGPT | M08/R11 | registrar oficina virtual para cohesión del equipo | docs/ROADMAP.md | documentación; NO PROBADO | implementar presencia tras validar identidad.
 
 2026-11-28 | ChatGPT | M09/R12 | registrar reputación y vitrina de seis logros | docs/ROADMAP.md | documentación; NO PROBADO | conservar prioridad R02; implementar R12 tras datos comerciales verificables.
+
+2026-11-29 UTC | Codex | CRM y vendedores | migraciones commercial_crm y commercial_agenda en Supabase, Edge kelo-crm-send v1 y vista CRM en Pages. Se reutiliza la oportunidad de WhatsApp. tests/commercial-crm.sql PASS con rollback (admin + dos vendedores, roles, agenda, no duplicación de reserva); prueba móvil de interfaz con API de prueba PASS para ambos roles; POST sin sesión 401. Entrega WhatsApp desde este flujo NO PROBADA. Umbral inicial 60 minutos.
 
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
