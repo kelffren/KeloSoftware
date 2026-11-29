@@ -1,0 +1,2 @@
+export async function request(url,opts){const r=await fetch(url,{...opts,signal:AbortSignal.timeout(30000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error([j.msg||j.message||j.error||'HTTP '+r.status,j.code?'Meta '+j.code:'',j.detail||''].filter(Boolean).join(' · '));return j}
+export function loginIdentifier(value){const raw=value.trim().toLowerCase();if(raw.includes('@'))return raw;const normalized=/^\+?[\d ()-]{7,25}$/.test(raw)?'phone-'+raw.replace(/\D/g,''):raw;return normalized+'@seller.kelo.invalid'}
