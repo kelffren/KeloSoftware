@@ -25,3 +25,5 @@ jobs:
           path: site
       - uses: actions/deploy-pages@v4
         id: deployment
+
+# Pages source configured; redeploy static workspace.
