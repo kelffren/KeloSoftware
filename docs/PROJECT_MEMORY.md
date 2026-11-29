@@ -43,5 +43,9 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-11-29 UTC | Codex | CRM y vendedores | migraciones commercial_crm y commercial_agenda en Supabase, Edge kelo-crm-send v1 y vista CRM en Pages. Se reutiliza la oportunidad de WhatsApp. tests/commercial-crm.sql PASS con rollback (admin + dos vendedores, roles, agenda, no duplicación de reserva); prueba móvil de interfaz con API de prueba PASS para ambos roles; POST sin sesión 401. Entrega WhatsApp desde este flujo NO PROBADA. Umbral inicial 60 minutos.
 
+2026-11-29 UTC | ChatGPT | A00 modular foundation | extracción HTTP/identificadores y Analytics, contratos de frontera y registro de propietarios, smoke test añadido | 50fa700, 5c3ed68, 100d09c, ca6d2da, d3ab3df, c3d4334, a3e844d | NO PROBADO en navegador/CI | ejecutar pruebas y revisión PR antes de integrar; producción intacta.
+
+2026-11-29 UTC | ChatGPT | A00 QA | smoke Analytics, runner Node 22 y workflow modular-checks con permisos de lectura | d08399d, 96e4bf0, a78bc9a | ejecución CI pendiente | verificar PR 4 y conflictos antes de merge.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.

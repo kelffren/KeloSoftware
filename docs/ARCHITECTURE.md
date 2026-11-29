@@ -1,0 +1,2 @@
+# Modular foundation
+ADR: incremental extraction; GitHub Pages + Supabase unchanged. Core and shared never import business modules. Modules expose index.js or public-api.js; no cross-module private imports. Bootstrap owns wiring; dependencies passed explicitly. Preserve commercial.js and current database contracts. Backend is authority for identity, authorization, sales and awards. No production migrations from feature branches. Feature flags are not authorization. Event outbox and tenant isolation follow Engineering Blueprint E01/E02; not implemented by this ADR.
