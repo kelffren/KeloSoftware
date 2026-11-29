@@ -1,4 +1,4 @@
-export const views=Object.freeze(['inbox','crm','contacts','overview','roadmap']);
+export const views=Object.freeze(['inbox','crm','contacts','overview','roadmap','admin']);
 export function createNavigation({getElement,getButtons,isAdmin,onCRM,onError}){
  function show(name){
   if(!views.includes(name)||(!isAdmin()&&name!=='crm'))return false;

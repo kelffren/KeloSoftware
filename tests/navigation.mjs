@@ -6,4 +6,5 @@ const buttons=views.map(view=>({dataset:{view},setAttribute(k,v){this[k]=v},remo
 const nav=createNavigation({getElement:k=>nodes[k],getButtons:()=>buttons,isAdmin:()=>admin,onCRM:()=>refreshes++,onError:e=>{throw e}});
 nav.applyRole();assert.equal(buttons.filter(b=>!b.hidden).length,1);assert.equal(nav.show('overview'),false);assert.equal(nav.show('crm'),true);await Promise.resolve();assert.equal(refreshes,1);assert.equal(nodes.crmView.hidden,false);
 admin=true;nav.applyRole();nav.bind();buttons.find(b=>b.dataset.view==='overview').onclick();assert.equal(nodes.overviewView.hidden,false);assert.equal(nodes.crmView.hidden,true);assert.equal(nav.show('invalid'),false);
+assert.equal(nav.show('admin'),true);assert.equal(nodes.adminView.hidden,false);assert.equal(nodes.overviewView.hidden,true);admin=false;nav.applyRole();assert.equal(nav.show('admin'),false);assert.equal(buttons.find(b=>b.dataset.view==='admin').hidden,true);
 console.log('navigation PASS');
