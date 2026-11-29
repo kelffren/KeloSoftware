@@ -170,6 +170,20 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       });
     } else {
       button(info,'Iniciar chat privado', async()=>{ const result=await rpc('request_dm',{user:profile.id}); status(result.ready?'La conversación ya existe':'Solicitud enviada'); if(result.room) await openRoom(result.room); else await refresh(); }, 'primary');
+      button(info,'Invitar a un grupo', async()=>{
+        const groups=(home?.rooms||[]).filter(room=>room.kind==='group');
+        const eligible=[];
+        for(const room of groups){
+          if(!['owner','admin','moderator'].includes(room.role))continue;
+          const detail=await rpc('thread',{room:room.id});
+          if(!detail.members.some(member=>sameId(member.id,profile.id)))eligible.push([room.id,room.name]);
+        }
+        if(!eligible.length){status('No tienes grupos disponibles para invitar a esta persona.');return;}
+        ask('Invitar a '+profile.name,[{name:'room',label:'Selecciona un grupo',options:eligible}], 'Enviar invitación',async inputs=>{
+          await rpc('invite',{room:inputs.room.value,user:profile.id});
+          status('Invitación enviada');await refresh();
+        });
+      });
       button(info, profile.blocked?'Desbloquear':'Bloquear', async()=>{ await rpc(profile.blocked?'unblock':'block',{user:profile.id}); await refresh(); await showProfile(user); });
     }
   }
