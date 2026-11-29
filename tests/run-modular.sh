@@ -6,3 +6,5 @@ node --experimental-default-type=module tests/modular-core.mjs
 node --experimental-default-type=module tests/modular-analytics.mjs
 
 node --experimental-default-type=module tests/session-storage.mjs
+
+node --experimental-default-type=module tests/token-renewal.mjs
