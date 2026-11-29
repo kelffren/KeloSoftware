@@ -12,6 +12,8 @@ window.addEventListener('online',warm);
 window.keloTurboMetrics=()=>({...metrics});
 
 // Defer noncritical image decoding and offscreen loading; never alter upload previews.
-const optimized=new WeakSet();
+const optimized=new WeakSet();const pendingImages=new Set();let scheduled=false;
+function flushImages(){scheduled=false;let count=0;for(const node of pendingImages){pendingImages.delete(node);if(node.isConnected)optimize(node);if(++count>=30)break}if(pendingImages.size)scheduleImages()}
+function scheduleImages(){if(scheduled)return;scheduled=true;if('requestIdleCallback'in window)requestIdleCallback(flushImages,{timeout:1000});else setTimeout(flushImages,50)}
 function optimize(root){const imgs=root instanceof HTMLImageElement?[root]:root.querySelectorAll?.('img')||[];for(const img of imgs){if(optimized.has(img)||img.closest('header,dialog')||img.src.startsWith('blob:')||img.src.startsWith('data:'))continue;optimized.add(img);img.decoding='async';if(img.getBoundingClientRect().top>innerHeight*1.5&&!img.hasAttribute('loading'))img.loading='lazy';}}
-optimize(document);const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)optimize(node)});observer.observe(document.body,{childList:true,subtree:true});
+optimize(document);const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1){pendingImages.add(node);scheduleImages()}});observer.observe(document.body,{childList:true,subtree:true});
