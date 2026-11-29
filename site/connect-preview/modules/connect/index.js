@@ -28,7 +28,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   tools.append(attach, file, send);
   thread.append(head, log, composer);
   info.append(el('h2','Información'));
-  nav.append(sideHead, search, list);
+  const tabs=el('div'); tabs.className='kc-tabs'; let tab='general'; for(const [id,label] of [['general','General'],['dm','Privados'],['group','Mis grupos']]) { const b=el('button',label); b.type='button'; b.dataset.tab=id; b.onclick=()=>{tab=id; search.value=''; renderHome();}; tabs.append(b); } nav.append(sideHead, tabs, search, list);
   shell.append(nav, thread, info); root.append(shell);
   const dialog=el('dialog'), dialogForm=el('form'), dialogTitle=el('h2'), dialogBody=el('div'), dialogStatus=el('p');
   dialogForm.append(dialogTitle, dialogBody, dialogStatus, el('button','Cerrar'));
@@ -74,39 +74,34 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     const name=el('strong', room.name), meta=el('small', room.last_body||(room.kind==='channel'?'Canal':'Sin mensajes'));
     b.append(name, meta);
     if (Number(room.unread)) { const badge=el('em', String(room.unread)); b.append(badge); }
-    b.onclick=()=>openRoom(room.id);
+    b.onclick=()=>openRoom(room.id).catch(error=>status(error.message));
     return b;
   }
   function renderHome() {
     list.replaceChildren();
     if (!home) { list.append(el('p','Cargando conversaciones…')); return; }
-    const q=search.value.trim().toLowerCase();
+    for(const b of tabs.children) b.setAttribute('aria-pressed',String(b.dataset.tab===tab)); search.placeholder=tab==='dm'?'Buscar compañeros':tab==='group'?'Buscar mis grupos':'Buscar chat general'; const q=search.value.trim().toLowerCase();
     const section=(label, nodes)=>{ if(!nodes.length) return; const h=el('h3', label); list.append(h); for (const node of nodes) list.append(node); };
-    section('Solicitudes', home.incoming.map(item=>{
+    if(tab!=='general') section('Solicitudes', home.incoming.filter(item=>tab==='dm'?item.kind==='dm':item.kind!=='dm').map(item=>{
       const box=el('div'); box.className='kc-request';
       box.append(el('p', item.kind==='dm'?item.name+' quiere escribirte':item.name+' te invitó a '+(item.room_name||'un grupo')));
       button(box,'Aceptar', async()=>{ const result=await rpc('accept',{id:item.id}); await refresh(); if(result.room) await openRoom(result.room); });
       button(box,'Rechazar', async()=>{ await rpc('reject',{id:item.id}); await refresh(); });
       return box;
     }));
-    section('Enviadas', home.outgoing.map(item=>{
+    if(tab!=='general') section('Enviadas', home.outgoing.filter(item=>tab==='dm'?item.kind==='dm':item.kind!=='dm').map(item=>{
       const box=el('div'); box.className='kc-request'; box.append(el('p','Pendiente · '+item.name));
       button(box,'Cancelar', async()=>{ await rpc('cancel',{id:item.id}); await refresh(); }); return box;
     }));
-    section('Canales', home.rooms.filter(room=>room.kind==='channel' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
-    section('Directos', home.rooms.filter(room=>room.kind==='dm' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
-    section('Grupos', home.rooms.filter(room=>room.kind==='group' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
-    section('Grupos públicos', home.discover.filter(room=>!q || room.name.toLowerCase().includes(q)).map(room=>{
-      const b=el('button'); b.type='button'; b.append(el('strong', room.name), el('small', room.description||'Grupo público'));
-      b.onclick=async()=>{ const result=await rpc('join',{room:room.id}); await refresh(); await openRoom(result.room); };
-      return b;
-    }));
-    section('Directorio', home.people.filter(person=>!q || person.name.toLowerCase().includes(q)).map(person=>{
+    if(tab==='general') section('Chat de empresa', home.rooms.filter(room=>room.kind==='channel' && room.slug==='general' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
+    if(tab==='dm') section('Conversaciones', home.rooms.filter(room=>room.kind==='dm' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
+    if(tab==='group') section('Mis grupos', home.rooms.filter(room=>room.kind==='group' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
+    if(tab==='dm') section('Iniciar conversación', home.people.filter(person=>!q || person.name.toLowerCase().includes(q)).map(person=>{
       const b=el('button'); b.type='button'; b.append(el('strong', person.name), el('small', presenceLabel(person.presence)));
       b.onclick=()=>showProfile(person.id); return b;
     }));
     const actions=el('div'); actions.className='kc-actions';
-    button(actions,'Nuevo grupo', ()=>ask('Crear grupo',[
+    if(tab==='group') button(actions,'Nuevo grupo', ()=>ask('Crear grupo',[
       {name:'name', label:'Nombre', maxLength:80},
       {name:'description', label:'Descripción', maxLength:500, required:false},
       {name:'visibility', label:'Visibilidad', options:[['private','Privado'],['public','Público']]}
@@ -114,8 +109,8 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       const result=await rpc('group_create',{name:inputs.name.value, description:inputs.description.value, visibility:inputs.visibility.value});
       await refresh(); await openRoom(result.room);
     }));
-    button(actions,'Avisos'+(home.notifications.some(item=>!item.read)?' · nuevos':''), showNotes);
-    if (home.me.admin) button(actions,'Auditoría', showAudit);
+    if(tab==='dm') button(actions,'Avisos'+(home.notifications.some(item=>!item.read)?' · nuevos':''), showNotes);
+    
     list.append(actions);
     if (!list.querySelector('button') && !list.querySelector('.kc-request')) list.append(el('p','No hay resultados.'));
   }
