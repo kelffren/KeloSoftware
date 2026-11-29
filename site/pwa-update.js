@@ -1,0 +1,5 @@
+const root=new URL('./',import.meta.url);let version=null,busy=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('sw.js',root),{updateViaCache:'none'}).catch(console.warn);
+function offer(){if(document.getElementById('keloUpdate'))return;const b=document.createElement('button');b.id='keloUpdate';b.textContent='Nueva versión · Actualizar';b.style.cssText='position:fixed;bottom: max(18px,env(safe-area-inset-bottom));right:16px;z-index:9999;background:#087f69;color:white;border:0;border-radius:12px;padding:12px 18px;box-shadow:0 4px 18px #0003';b.onclick=()=>location.reload();document.body.append(b)}
+async function check(){if(busy||document.hidden)return;busy=true;try{const r=await fetch(new URL('version.json?t='+Date.now(),root),{cache:'no-store'});if(!r.ok)return;const next=(await r.json()).commit;if(!next)return;if(version===null)version=next;else if(next!==version)offer();}catch{}finally{busy=false}}
+check();setInterval(check,60000);document.addEventListener('visibilitychange',check);window.addEventListener('focus',check);window.addEventListener('online',check);
