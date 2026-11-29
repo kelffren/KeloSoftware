@@ -28,6 +28,8 @@ jobs:
         run: |
           node --check site/sw.js
           node --input-type=module --check < site/pwa-update.js
+      - name: Test request coalescing
+        run: node tests/turbo-api.mjs
       - name: Generate verified delta manifest
         run: node scripts/kelo-update-manifest.mjs
       - uses: actions/upload-pages-artifact@v3
