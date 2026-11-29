@@ -1,3 +1,9 @@
+## KELO Inbox Lovable
+
+Cuando Kelo diga «Inbox Lovable», «KELO Inbox Lovable» o «el de Lovable», el destino es el proyecto Kelo Conversa Clara, ID `f9010378-c69e-4d38-a93d-68a309bc5de6`. Aplicación: https://kelo-conversa-clara.lovable.app. El código publicado se edita en ese proyecto. En kelffren/KeloSoftware, su copia se integra en `apps/kelo-inbox-lovable/`. La importación actual se sigue en la rama `integration/lovable-inbox-baseline` y en https://github.com/kelffren/KeloSoftware/pull/1.
+
+Antes de escribir, verifica el ID del proyecto o la rama y la ruta de GitHub. Consulta el último commit y el estado del PR para incorporar cambios concurrentes. El agente de Seller Zero trabaja en la aplicación de la raíz. Si un cambio necesita tocar una ruta compartida, documenta el alcance en el PR antes de editarla. Registra la revisión de Lovable importada y la verificación realizada en cada entrega. La copia bajo KeloSoftware se actualiza por PR y carece de sincronización automática con Lovable.
+
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
