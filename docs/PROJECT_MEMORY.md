@@ -53,5 +53,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-11-29 UTC | ChatGPT | A01 navigation | PR6 merged 7445a24 after both CI PASS; extracted navigation and UI role guard (not backend authorization) | f97459e, 28ca305 | new CI pendiente | verify before merge; auth state still in app.js.
 
+2026-11-29 UTC | Grok | KELO Connect | chat interno sobre la sesión existente: canales corporativos, grupos, solicitudes, bloqueos, lectura, reacciones, archivos, perfiles sin prestigio inventado y eventos reales de venta/alta | supabase/migrations/20261129060000_kelo_connect.sql | tests/connect-db.mjs PASS en Postgres embebido; migración de producción NO APLICADA (no hay credencial de base de datos) | aplicar el SQL en Supabase y comprobar dos sesiones reales.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
