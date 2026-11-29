@@ -30,6 +30,8 @@ jobs:
           node --input-type=module --check < site/pwa-update.js
           node --input-type=module --check < site/core/turbo-runtime.js
           node --input-type=module --check < site/core/turbo-media.js
+      - name: Test message delta sync
+        run: node tests/turbo-message-sync.mjs
       - name: Test read queue
         run: node tests/turbo-read-queue.mjs
       - name: Test request coalescing

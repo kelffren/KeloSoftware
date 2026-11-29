@@ -15,3 +15,5 @@ Guardian phase 2: mocked worker integration tests for initial staging, identical
 Self-healing: missing release objects now restore the ready pointer to the previous complete release, recording recovery metadata; if neither release is complete, the ready pointer is cleared. Reload attempts are throttled per tab and build. BroadcastChannel reduces redundant cross-tab staging polls; the service worker remains the authoritative staging lock. Added mocked rollback assertion. Business data sync and durable mutation queue remain unimplemented.
 
 Smart Queue phase 1: shared bounded read scheduler integrated in both API clients, with at most four concurrent distinct reads and two retries on HTTP 502/503/504. Mutations and caller-abort requests bypass it. No offline mutation persistence or commercial delta sync yet.
+
+Message Delta Sync phase 1: WhatsApp reads use inclusive timestamp cursor, ID deduplication, 1000-row bound and full reconciliation every minute or saturated delta. Account generation isolates scopes; logout clears memory. No persistent customer data. CRM and Connect delta remain pending.
