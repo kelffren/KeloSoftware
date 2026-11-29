@@ -7,3 +7,5 @@ Phase P2a: concurrent identical GET requests coalesce in memory; authorization h
 Phase P3a: noncritical offscreen image lazy loading and async decoding integrated in shared runtime. Optional photo compression utility preserves original when compression fails or increases size; not wired to upload flows pending attachment format verification. No customer data persisted. Browser performance tests pending.
 
 Phase P3b: batch dynamically inserted image processing during idle periods (30 roots per batch), bound manifest request duration to 15 seconds. Browser verification pending.
+
+Guardian phase 1: release publication is gated on manifest SHA, byte lengths, unique safe paths, complete static asset coverage, required boot files, HTML build identity and install icons. Existing request coalescing and syntax gates remain. Browser lifecycle and measured delta tests remain pending.

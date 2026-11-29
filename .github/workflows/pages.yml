@@ -34,6 +34,8 @@ jobs:
         run: node tests/turbo-api.mjs
       - name: Generate verified delta manifest
         run: node scripts/kelo-update-manifest.mjs
+      - name: KELO Guardian release integrity gate
+        run: node scripts/turbo-guardian.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
