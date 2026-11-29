@@ -28,7 +28,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   tools.append(attach, file, send);
   thread.append(head, log, composer);
   info.append(el('h2','Información'));
-  const tabs=el('div'); tabs.className='kc-tabs'; let tab='all'; for(const [id,label] of [['all','Chats'],['general','General'],['dm','Privados'],['group','Grupos']]) { const b=el('button',label); b.type='button'; b.dataset.tab=id; b.onclick=()=>{tab=id; search.value=''; renderHome();}; tabs.append(b); } nav.append(sideHead, tabs, search, list);
+  const tabs=el('div'); tabs.className='kc-tabs'; let tab='general'; for(const [id,label] of [['general','General'],['dm','Privados'],['group','Mis grupos'],['community','Comunidad']]) { const b=el('button',label); b.type='button'; b.dataset.tab=id; b.onclick=()=>{tab=id; search.value=''; renderHome();}; tabs.append(b); } nav.append(sideHead, tabs, search, list);
   shell.append(nav, thread, info); root.append(shell);
   const dialog=el('dialog'), dialogForm=el('form'), dialogTitle=el('h2'), dialogBody=el('div'), dialogStatus=el('p');
   dialogForm.append(dialogTitle, dialogBody, dialogStatus, el('button','Cerrar'));
@@ -88,7 +88,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   function renderHome() {
     list.replaceChildren();
     if (!home) { list.append(el('p','Cargando conversaciones…')); return; }
-    for(const b of tabs.children) b.setAttribute('aria-pressed',String(b.dataset.tab===tab)); search.placeholder=tab==='dm'?'Buscar compañeros':tab==='group'?'Buscar mis grupos':'Buscar chat general'; const q=search.value.trim().toLowerCase();
+    for(const b of tabs.children) b.setAttribute('aria-pressed',String(b.dataset.tab===tab)); search.placeholder=tab==='dm'?'Buscar chats privados':tab==='group'?'Buscar mis grupos':tab==='community'?'Buscar miembros o clanes':'Buscar chat general'; const q=search.value.trim().toLowerCase();
     const section=(label, nodes)=>{ if(!nodes.length) return; const h=el('h3', label); list.append(h); for (const node of nodes) list.append(node); };
     if(tab!=='general') section('Solicitudes', home.incoming.filter(item=>tab==='dm'?item.kind==='dm':item.kind!=='dm').map(item=>{
       const box=el('div'); box.className='kc-request';
@@ -101,28 +101,27 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       const box=el('div'); box.className='kc-request'; box.append(el('p','Pendiente · '+item.name));
       button(box,'Cancelar', async()=>{ await rpc('cancel',{id:item.id}); await refresh(); }); return box;
     }));
-    if(tab==='all') section('Conversaciones recientes', home.rooms.filter(room=>!q || room.name.toLowerCase().includes(q)).map(roomButton));
+    if(tab==='community'){section('Mis clanes',home.rooms.filter(room=>room.kind==='group'&&room.visibility==='public'&&(!q||room.name.toLowerCase().includes(q))).map(roomButton));section('Descubrir clanes',(home.discover||[]).filter(room=>!q||room.name.toLowerCase().includes(q)).map(room=>{const box=el('div');box.className='kc-request';box.append(el('strong',room.name),el('p',room.description||'Clan de KELO'));button(box,'Unirme',async()=>{const result=await rpc('join',{room:room.id});await refresh();await openRoom(result.room);});return box;}));}
     if(tab==='general') section('Chat de empresa', home.rooms.filter(room=>room.kind==='channel' && room.slug==='general' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
     if(tab==='dm') section('Conversaciones', home.rooms.filter(room=>room.kind==='dm' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
-    if(tab==='group') section('Mis grupos', home.rooms.filter(room=>room.kind==='group' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
-    if(tab==='dm') section('Iniciar conversación', home.people.filter(person=>!q || person.name.toLowerCase().includes(q)).map(person=>{
+    if(tab==='group') section('Mis grupos', home.rooms.filter(room=>room.kind==='group' && room.visibility==='private' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
+    if(tab==='community') section('Miembros', home.people.filter(person=>!q || person.name.toLowerCase().includes(q)).map(person=>{
       const b=el('button'); b.type='button'; b.append(el('strong', person.name), el('small', presenceLabel(person.presence)));
       b.onclick=()=>showProfile(person.id); return b;
     }));
     const actions=el('div'); actions.className='kc-actions';
-    if(tab==='group'||tab==='all') button(actions,'＋ Nuevo grupo', ()=>ask('Crear grupo',[
+    if(tab==='group'||tab==='community') button(actions,tab==='community'?'＋ Crear clan':'＋ Nuevo grupo privado', ()=>ask(tab==='community'?'Crear clan':'Crear grupo privado',[
       {name:'name', label:'Nombre', maxLength:80},
-      {name:'description', label:'Descripción', maxLength:500, required:false},
-      {name:'visibility', label:'Visibilidad', options:[['private','Privado'],['public','Público']]}
+      {name:'description', label:'Descripción', maxLength:500, required:false}
     ], 'Crear', async inputs=>{
-      const result=await rpc('group_create',{name:inputs.name.value, description:inputs.description.value, visibility:inputs.visibility.value});
+      const result=await rpc('group_create',{name:inputs.name.value, description:inputs.description.value, visibility:tab==='community'?'public':'private'});
       await refresh(); await openRoom(result.room);
       if(result.room){status('Grupo creado.');setMode('info');}
     }));
-    if(tab==='all'&&home.me?.id)button(actions,'Mi perfil',()=>showProfile(home.me.id));
+    if(tab==='community'&&home.me?.id)button(actions,'Mi perfil',()=>showProfile(home.me.id));
     if(tab==='dm') button(actions,'Avisos'+(home.notifications.some(item=>!item.read)?' · nuevos':''), showNotes);
     
-    if(tab==='all'||tab==='group')list.prepend(actions);else list.append(actions);
+    if(tab==='community'||tab==='group')list.prepend(actions);else list.append(actions);
     if (!list.querySelector('button') && !list.querySelector('.kc-request')) list.append(el('p','No hay resultados.'));
   }
   async function showNotes() {
