@@ -18,6 +18,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/configure-pages@v5
       - name: Stamp release and generate install icons
         run: |
@@ -30,10 +33,25 @@ jobs:
           node --input-type=module --check < site/pwa-update.js
           node --input-type=module --check < site/core/turbo-runtime.js
           node --input-type=module --check < site/core/turbo-media.js
+          node --input-type=module --check < site/core/turbo-delta.js
+          node --input-type=module --check < site/core/turbo-message-sync.js
+          node --input-type=module --check < site/core/turbo-queue.js
+          node --input-type=module --check < site/core/turbo-leader.js
+          node --input-type=module --check < site/core/turbo-resources.js
+          node --input-type=module --check < site/core/turbo-session.js
+          node --input-type=module --check < site/core/turbo-diagnostics.js
       - name: Test message delta sync
         run: node tests/turbo-message-sync.mjs
+      - name: Test generic delta sync
+        run: node tests/turbo-delta.mjs
       - name: Test read queue
         run: node tests/turbo-read-queue.mjs
+      - name: Test uncertain operation queue
+        run: node tests/turbo-queue.mjs
+      - name: Test leader election
+        run: node tests/turbo-leader.mjs
+      - name: Test resource budget
+        run: node tests/turbo-resources.mjs
       - name: Test request coalescing
         run: node tests/turbo-api.mjs
       - name: Test worker delta and corrupt release recovery

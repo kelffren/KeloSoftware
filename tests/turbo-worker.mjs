@@ -1,8 +1,96 @@
-import assert from 'node:assert/strict';import vm from 'node:vm';import {readFile} from 'node:fs/promises';import {webcrypto,createHash} from 'node:crypto';
-const handlers={},store=new Map(),messages=[];let manifest,corrupt=false,downloads=0;const root='https://example.test/KeloSoftware/';const client={id:'a',postMessage:x=>messages.push(x)};const cache={match:async k=>store.get(String(k))?.clone(),put:async(k,v)=>store.set(String(k),v.clone())};
-const self={registration:{scope:root},navigator:{connection:{effectiveType:'4g',downlink:10}},clients:{matchAll:async()=>[client],claim:async()=>{}},addEventListener:(n,f)=>handlers[n]=f,skipWaiting(){}};
-const files={'index.html':'hello','pwa-update.js':'world'};function release(commit){return {commit,files:Object.entries(files).map(([path,s])=>({path,bytes:Buffer.byteLength(s),sha:createHash('sha256').update(s).digest('hex')}))}}
-vm.runInNewContext(await readFile('site/sw.js','utf8'),{self,caches:{open:async()=>cache},URL,Response,AbortSignal,AbortController,setTimeout,clearTimeout,crypto:webcrypto,fetch:async u=>{const p=String(u).slice(root.length);if(p==='update-manifest.json')return Response.json(manifest);downloads++;return new Response(corrupt?'bad':files[p])}});
-async function stage(){let task;handlers.message({data:{type:'KELO_STAGE'},source:client,waitUntil:p=>task=p});await task}
-manifest=release('a'.repeat(40));await stage();assert.equal(downloads,2);assert.equal(messages.at(-1).type,'KELO_READY');await stage();assert.equal(downloads,2);files['index.html']='changed';manifest=release('b'.repeat(40));corrupt=true;await stage();assert.equal(messages.at(-1).type,'KELO_RETRY');assert.equal(await store.get(root+'__kelo_meta__/ready').json(),'a'.repeat(40));corrupt=false;await stage();assert.equal(await store.get(root+'__kelo_meta__/ready').json(),'b'.repeat(40));assert.equal(await store.get(root+'__kelo_meta__/previous').json(),'a'.repeat(40));console.log('Turbo worker: initial, zero delta, corrupt rejection, retry, previous release PASS');
-store.delete(root+'__kelo_object__/'+manifest.files[0].sha);let response;handlers.fetch({request:{url:root,method:'GET',mode:'navigate'},resultingClientId:'b',respondWith:p=>response=p});assert.equal(await (await response).text(),'hello');assert.equal(await store.get(root+'__kelo_meta__/ready').json(),'a'.repeat(40));console.log('Missing object rollback PASS');
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFile } from 'node:fs/promises';
+import { webcrypto, createHash } from 'node:crypto';
+
+const handlers = {}, store = new Map(), messages = [];
+let manifest, corrupt = false, downloads = 0;
+const root = 'https://example.test/KeloSoftware/';
+const client = { id: 'a', postMessage: x => messages.push(x) };
+const cache = {
+  async match(k) { const body = store.get(String(k)); return body === undefined ? undefined : new Response(body); },
+  async put(k, v) { store.set(String(k), await v.clone().text()); },
+  async delete(k) { store.delete(typeof k === 'string' ? k : k.url); },
+  async keys() { return [...store.keys()].map(url => ({ url })); }
+};
+const self = {
+  registration: { scope: root },
+  navigator: { connection: { effectiveType: '4g', downlink: 10 } },
+  clients: { matchAll: async () => [client], claim: async () => {} },
+  addEventListener: (n, f) => { handlers[n] = f; },
+  skipWaiting() {}
+};
+const files = { 'index.html': 'hello', 'pwa-update.js': 'world' };
+function release(commit) {
+  return {
+    commit,
+    files: Object.entries(files).map(([path, body]) => ({
+      path, bytes: Buffer.byteLength(body), sha: createHash('sha256').update(body).digest('hex')
+    }))
+  };
+}
+vm.runInNewContext(await readFile('site/sw.js', 'utf8'), {
+  self,
+  caches: { open: async () => cache },
+  URL, Response, AbortSignal, AbortController, setTimeout, clearTimeout,
+  crypto: webcrypto,
+  fetch: async u => {
+    const p = String(u).slice(root.length);
+    if (p === 'update-manifest.json') return Response.json(manifest);
+    downloads++;
+    return new Response(corrupt ? 'bad' : files[p]);
+  }
+});
+async function stage() {
+  let task;
+  handlers.message({ data: { type: 'KELO_STAGE' }, source: client, waitUntil: p => { task = p; } });
+  await task;
+}
+function meta(name) { return JSON.parse(store.get(root + '__kelo_meta__/' + name)); }
+
+manifest = release('a'.repeat(40));
+const firstIndex = manifest.files[0].sha;
+await stage();
+assert.equal(downloads, 2);
+assert.equal(messages.at(-1).type, 'KELO_READY');
+await stage();
+assert.equal(downloads, 2);
+files['index.html'] = 'changed';
+manifest = release('b'.repeat(40));
+corrupt = true;
+await stage();
+assert.equal(messages.at(-1).type, 'KELO_RETRY');
+assert.equal(meta('ready'), 'a'.repeat(40));
+corrupt = false;
+await stage();
+assert.equal(meta('ready'), 'b'.repeat(40));
+assert.equal(meta('previous'), 'a'.repeat(40));
+console.log('Turbo worker: initial, zero delta, corrupt rejection, retry, previous release PASS');
+
+store.delete(root + '__kelo_object__/' + manifest.files[0].sha);
+let response;
+handlers.fetch({ request: { url: root, method: 'GET', mode: 'navigate' }, resultingClientId: 'b', respondWith: p => { response = p; } });
+assert.equal(await (await response).text(), 'hello');
+assert.equal(meta('ready'), 'a'.repeat(40));
+console.log('Missing object rollback PASS');
+
+files['index.html'] = 'third';
+manifest = release('c'.repeat(40));
+await stage();
+files['index.html'] = 'fourth';
+manifest = release('d'.repeat(40));
+await stage();
+assert.equal(store.has(root + '__kelo_object__/' + firstIndex), false);
+console.log('Orphan object eviction PASS');
+
+let boot;
+handlers.message({ data: { type: 'KELO_BOOT_FAIL', build: 'd'.repeat(40) }, source: client, waitUntil: p => { boot = p; } });
+await boot;
+assert.equal(meta('ready'), 'c'.repeat(40));
+assert.ok(meta('quarantine').includes('d'.repeat(40)));
+files['index.html'] = 'fourth';
+manifest = release('d'.repeat(40));
+await stage();
+assert.equal(messages.at(-1).reason, 'quarantined');
+assert.equal(meta('ready'), 'c'.repeat(40));
+console.log('Boot quarantine PASS');
