@@ -10,3 +10,8 @@ async function warm(){if(running||!allowed()||document.hidden||Date.now()-last<5
 setInterval(warm,15000);
 window.addEventListener('online',warm);
 window.keloTurboMetrics=()=>({...metrics});
+
+// Defer noncritical image decoding and offscreen loading; never alter upload previews.
+const optimized=new WeakSet();
+function optimize(root){const imgs=root instanceof HTMLImageElement?[root]:root.querySelectorAll?.('img')||[];for(const img of imgs){if(optimized.has(img)||img.closest('header,dialog')||img.src.startsWith('blob:')||img.src.startsWith('data:'))continue;optimized.add(img);img.decoding='async';if(img.getBoundingClientRect().top>innerHeight*1.5&&!img.hasAttribute('loading'))img.loading='lazy';}}
+optimize(document);const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)optimize(node)});observer.observe(document.body,{childList:true,subtree:true});

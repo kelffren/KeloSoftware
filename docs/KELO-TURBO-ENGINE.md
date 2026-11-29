@@ -3,3 +3,5 @@ Phase P0/P1: preserve previous complete static release, validate cached objects 
 No authenticated data is cached. No offline mutations or automatic message retries until server idempotency and authorization are verified.
 Pending: browser integration tests, runtime boot-failure rollback, cache eviction, Delta Sync, Smart Queue, media, user-scoped offline storage. No measured speedup claimed.
 Phase P2a: concurrent identical GET requests coalesce in memory; authorization headers separate keys; mutations never coalesce; no persistent response cache. CI test covers duplicate GET, separate authorization, POST and subsequent GET. Future uses: cursor-based CRM sync, viewport media loading, server idempotency keys, request priority scheduling, attachment compression, cross-tab invalidation. These are proposed, not implemented.
+
+Phase P3a: noncritical offscreen image lazy loading and async decoding integrated in shared runtime. Optional photo compression utility preserves original when compression fails or increases size; not wired to upload flows pending attachment format verification. No customer data persisted. Browser performance tests pending.
