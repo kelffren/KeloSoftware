@@ -1,0 +1,2 @@
+# KELO OS Turbo Update
+Adapted from kelffren/gemini docs/systems/TURBO_UPDATE_CONTRACT.md. Partial implementation: SHA-256 manifest, reusable content cache, sequential low priority staging, network gating, automatic idle reload. No external API caching. Browser suspension limits background execution. Pending: deterministic tests, multi-tab version isolation, cache eviction, production compiler, live hosting verification. Do not claim full Turbo contract compliance.

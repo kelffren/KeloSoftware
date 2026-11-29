@@ -24,6 +24,8 @@ jobs:
           printf '{"commit":"%s"}\n' "$GITHUB_SHA" > site/version.json
           python -m pip install --quiet cairosvg
           python -c "import cairosvg; [cairosvg.svg2png(url='site/icons/kelo.svg',write_to='site/icons/kelo-%d.png'%n,output_width=n,output_height=n) for n in (192,512)]"
+      - name: Generate verified delta manifest
+        run: node scripts/kelo-update-manifest.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
