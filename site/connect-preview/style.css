@@ -84,3 +84,18 @@ body:has(#workspace:not([hidden])){background:#f5f5f2}body:has(#workspace:not([h
 #connectView .kc-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #connectView .kc-tools .primary{background:#c6a15b;border-color:#c6a15b;color:#1a1408}
 
+
+/* Connect mobile-first refresh */
+.kc-root .kc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;background:#edf2f5;border-radius:14px;margin:12px 0}
+.kc-root .kc-tabs button{padding:12px 4px;border:0;background:transparent;font-size:13px;font-weight:700;white-space:nowrap;border-radius:10px;color:#536579}
+.kc-root .kc-tabs button[aria-pressed=true]{background:#fff;color:#087c69;box-shadow:0 2px 8px #172b4012}
+.kc-root .kc-nav{padding:16px;background:#fff}
+.kc-root .kc-list>button{border:0;border-bottom:1px solid #edf1f4;border-radius:12px;padding:16px 12px;text-align:left;min-height:68px}
+.kc-root .kc-list>button.active{background:#e2f3ed}
+.kc-root .kc-list h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#687b8c;margin:18px 0 8px}
+.kc-root .kc-log{background:#edf3f1;padding:16px}
+.kc-root .kc-msg{border-radius:16px;box-shadow:0 2px 8px #172b4009}
+.kc-root .kc-msg.mine{background:#d5f3e4}
+.kc-root .kc-msg-actions{opacity:.75}
+.kc-root .kc-thread textarea{border-radius:18px;background:#f5f7f8}
+@media(max-width:900px){.kc-root .kc-nav{padding:12px}.kc-root .kc-thread{min-width:0}.kc-root .kc-log{padding:10px}.kc-root .kc-tabs button{min-width:0}.kc-root .kc-msg-actions button{font-size:11px;padding:4px}.kc-root .kc-thread header{padding:10px}}
