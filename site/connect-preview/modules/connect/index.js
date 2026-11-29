@@ -43,7 +43,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     const bitmap=await createImageBitmap(file);try{const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const side=Math.min(bitmap.width,bitmap.height);canvas.getContext('2d').drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,128,128);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.78));if(!blob)throw Error('No se pudo comprimir la foto');return new File([blob],blob.type==='image/webp'?'avatar.webp':'avatar.png',{type:blob.type});}finally{bitmap.close();}
   }
   function avatarFor(user,name,path){
-    const avatar=el('button',initials(name||'?'));avatar.type='button';avatar.className='kc-message-avatar';avatar.setAttribute('aria-label','Perfil de '+name);avatar.onclick=()=>showProfile(user).catch(error=>status(error.message));
+    const avatar=el('button',initials(name||'?'));avatar.type='button';avatar.className='kc-message-avatar';avatar.setAttribute('aria-label','Perfil de '+name);bindPerson(avatar,user,name);
     if(path&&download){if(!avatars.has(path))avatars.set(path,download(path).then(blob=>{const url=URL.createObjectURL(blob);blobs.set(url,url);return url;}).catch(()=>{avatars.delete(path);return null;}));avatars.get(path).then(url=>{if(url&&avatar.isConnected){const img=el('img');img.alt='';img.src=url;avatar.replaceChildren(img);}});}
     return avatar;
   }
@@ -107,7 +107,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     if(tab==='group') section('Mis grupos', home.rooms.filter(room=>room.kind==='group' && room.visibility==='private' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
     if(tab==='community') section('Miembros', home.people.filter(person=>!q || person.name.toLowerCase().includes(q)).map(person=>{
       const b=el('button'); b.type='button'; b.append(el('strong', person.name), el('small', presenceLabel(person.presence)));
-      b.onclick=()=>showProfile(person.id); return b;
+      bindPerson(b,person.id,person.name); return b;
     }));
     const actions=el('div'); actions.className='kc-actions';
     if(tab==='group'||tab==='community') button(actions,tab==='community'?'＋ Crear clan':'＋ Nuevo grupo privado', ()=>ask(tab==='community'?'Crear clan':'Crear grupo privado',[
@@ -139,6 +139,38 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     const audit=await rpc('audit'); setMode('info'); info.replaceChildren(infoBack(), el('h2','Auditoría'));
     if (!audit.events.length) info.append(el('p','Sin eventos registrados.'));
     for (const event of audit.events) info.append(el('p', when(event.created_at)+' · '+event.actor+' · '+event.action+(event.target&&event.target!=='KELO'?' · '+event.target:'')));
+  }
+  async function invitePerson(user,name,visibility){
+    const eligible=[];
+    for(const room of (home?.rooms||[]).filter(r=>r.kind==='group'&&r.visibility===visibility&&['owner','admin','moderator'].includes(r.role))){
+      const detail=await rpc('thread',{room:room.id});
+      if(!detail.members.some(m=>sameId(m.id,user)))eligible.push([room.id,room.name]);
+    }
+    if(!eligible.length){dialogTitle.textContent='Invitar a '+name;dialogBody.replaceChildren(el('p',visibility==='public'?'No tienes clanes disponibles para invitar.':'No tienes grupos privados disponibles para invitar.'));dialogStatus.textContent='';if(!dialog.open)dialog.showModal();return;}
+    if(dialog.open)dialog.close();
+    ask('Invitar a '+name,[{name:'room',label:visibility==='public'?'Clan':'Grupo privado',options:eligible}], 'Enviar invitación',async inputs=>{await rpc('invite',{room:inputs.room.value,user});status('Invitación enviada');await refresh();});
+  }
+  async function personMenu(user,name){
+    if(sameId(user,home?.me?.id))return showProfile(user);
+    dialogTitle.textContent=name;dialogBody.replaceChildren();dialogStatus.textContent='';
+    const actions=el('div');actions.style.cssText='display:grid;gap:10px';
+    const action=(label,run)=>{const b=el('button',label);b.type='button';b.onclick=async()=>{b.disabled=true;try{await run()}catch(e){dialogStatus.textContent=e.message}finally{b.disabled=false}};actions.append(b)};
+    action('Enviar mensaje privado',async()=>{const result=await rpc('request_dm',{user});if(!result.room)throw Error('El servidor no abrió el chat privado');dialog.close();tab='dm';await refresh();await openRoom(result.room)});
+    action('Invitar a grupo privado',()=>invitePerson(user,name,'private'));
+    action('Invitar a clan',()=>invitePerson(user,name,'public'));
+    action('Ver perfil',async()=>{dialog.close();await showProfile(user)});
+    action('Bloquear usuario',async()=>{if(!confirm('¿Bloquear a '+name+'?'))return;await rpc('block',{user});dialog.close();await refresh();status('Usuario bloqueado')});
+    dialogBody.append(actions);if(!dialog.open)dialog.showModal();
+  }
+  function bindPerson(node,user,name){
+    let timer,origin,held=false;
+    const open=()=>personMenu(user,name).catch(e=>status(e.message));
+    const cancel=()=>{clearTimeout(timer);timer=null};
+    node.onclick=e=>{if(held){held=false;return}open()};
+    node.addEventListener('contextmenu',e=>{e.preventDefault();cancel();held=true;open()});
+    node.addEventListener('pointerdown',e=>{held=false;origin=[e.clientX,e.clientY];cancel();timer=setTimeout(()=>{held=true;open()},550)});
+    node.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>10)cancel()});
+    for(const event of ['pointerup','pointercancel','pointerleave'])node.addEventListener(event,cancel);
   }
   async function showProfile(user) {
     const profile=await rpc('profile',{user}); setMode('info');
@@ -214,7 +246,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       const row=el('article'); row.className='kc-msg'+(mine?' mine':'')+(message.deleted_at?' deleted':'');
       const meta=el('div'); meta.className='kc-meta';
       const author=el(mine?'strong':'button',message.name);
-      if(!mine){author.type='button';author.className='kc-author';author.setAttribute('aria-label','Abrir perfil y chat privado con '+message.name);author.onclick=()=>showProfile(message.author).catch(error=>status(error.message));}
+      if(!mine){author.type='button';author.className='kc-author';author.setAttribute('aria-label','Abrir perfil y chat privado con '+message.name);bindPerson(author,message.author,message.name);}
       meta.append(author, el('time', new Date(message.created_at).toLocaleTimeString('es-US',{hour:'2-digit',minute:'2-digit'})+(message.edited_at?' · editado':'')));
       row.append(meta);
       if (message.reply) row.append(el('blockquote', message.reply.name+' · '+(message.reply.body||'Mensaje eliminado')));
@@ -261,7 +293,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     info.append(el('h3','Miembros'));
     for (const member of current.members) {
       const row=el('div'); row.className='kc-member';
-      button(row, member.name+' · '+member.role+' · '+presenceLabel(member.presence), ()=>showProfile(member.id));
+      const personButton=button(row, member.name+' · '+member.role+' · '+presenceLabel(member.presence), ()=>{});bindPerson(personButton,member.id,member.name);
       if (room.kind==='group' && ['owner','admin'].includes(room.role) && !sameId(member.id, home.me.id) && member.role!=='owner') {
         button(row,'Moderador', async()=>{ await rpc('role',{room:room.id, user:member.id, role:'moderator'}); await openRoom(room.id,{keep:true}); });
         button(row,'Expulsar', async()=>{ await rpc('kick',{room:room.id, user:member.id}); await openRoom(room.id,{keep:true}); });
