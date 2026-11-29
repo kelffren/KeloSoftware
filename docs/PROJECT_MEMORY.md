@@ -18,8 +18,10 @@ Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
 | M06 | Evitar autocompletado y permitir identificadores | Commits a295, 17e78, a306a78; prueba real y posibles colisiones de alias pendientes. |
 | M07 | Continuidad entre agentes | Esta memoria, roadmap y protocolo; no modifica código operativo. |
 
+| M08 | Oficina virtual estilo Discord/TeamSpeak solicitada por propietario | R11 documentado; presencia, perfiles, departamentos, salas y chat interno pendientes. Voz posterior; no simular usuarios conectados. |
+
 ## Próxima acción única
-Completar flujo de vendedor: alta/login, cola anónima, solicitud, aprobación atómica, historial y envío autorizado sin exponer teléfono. Probar con dos vendedores y admin; verificar denegación cruzada y registrar evidencia. Después CRM y agenda sin IA.
+Completar flujo de vendedor: alta/login, cola anónima, solicitud, aprobación atómica, historial y envío autorizado sin exponer teléfono. Probar con dos vendedores y admin; verificar denegación cruzada y registrar evidencia. Después CRM y agenda sin IA; incorporar directorio y presencia real de R11 tras validar identidad.
 
 ## Decisiones y límites
 - No activar IA ni gastos sin autorización. No confundir piloto con producción.
@@ -32,6 +34,8 @@ Completar flujo de vendedor: alta/login, cola anónima, solicitud, aprobación a
 Añadir una línea al finalizar, incluso si falla:
 Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y resultado (PASS/FAIL/NO PROBADO) | siguiente paso/bloqueo.
 2026-11-28 | ChatGPT | M07 | memoria y coordinación | docs/PROJECT_MEMORY.md | creación documental, sin prueba funcional | completar flujo vendedor.
+
+2026-11-28 | ChatGPT | M08/R11 | registrar oficina virtual para cohesión del equipo | docs/ROADMAP.md | documentación; NO PROBADO | implementar presencia tras validar identidad.
 
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
