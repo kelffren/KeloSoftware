@@ -47,5 +47,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-11-29 UTC | ChatGPT | A00 QA | smoke Analytics, runner Node 22 y workflow modular-checks con permisos de lectura | d08399d, 96e4bf0, a78bc9a | ejecución CI pendiente | verificar PR 4 y conflictos antes de merge.
 
+2026-11-29 UTC | ChatGPT | A00 merge / A01 storage | PR4 merged 03160c3 after Modular checks and Inbox CI PASS; extracted session storage and trusted role predicate | 3484e3b, b49fae4 | A01 CI pendiente | isolate renewal state next.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
