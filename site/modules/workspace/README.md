@@ -1,0 +1,2 @@
+# A02 Workspace
+Directory adapter accepts a trusted, authorized member loader. No simulated presence. Current team RLS is not a shared directory; do not widen it from frontend. Before connecting the UI, implement and review tenant-scoped directory RPC, presence authorization, room membership and chat policies. No phone numbers or emails in directory responses. Voice/video separate phase. This module is not yet connected to production.

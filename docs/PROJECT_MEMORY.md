@@ -53,7 +53,13 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-11-29 UTC | ChatGPT | A01 navigation | PR6 merged 7445a24 after both CI PASS; extracted navigation and UI role guard (not backend authorization) | f97459e, 28ca305 | new CI pendiente | verify before merge; auth state still in app.js.
 
-2026-11-29 UTC | Grok | KELO Connect | chat interno sobre la sesión existente: canales corporativos, grupos, solicitudes, bloqueos, lectura, reacciones, archivos, perfiles sin prestigio inventado y eventos reales de venta/alta | supabase/migrations/20261129060000_kelo_connect.sql | tests/connect-db.mjs PASS en Postgres embebido; migración de producción NO APLICADA (no hay credencial de base de datos) | aplicar el SQL en Supabase y comprobar dos sesiones reales.
+2026-11-29 UTC | ChatGPT | A01 auth state | PR7 merged 8cf1b49 after both CI PASS; private session state, token, role and epoch extracted | 23b2fd4, d159683 | CI pendiente | verify before merge; browser pilot pending.
+
+2026-11-29 UTC | ChatGPT | A00 boundaries | PR8 merged 91ee71d after both CI PASS; static dependency check and agent task template added | adc2938, d440da9, a02c0e0 | CI pendiente | verify before merge; path ownership and mandatory checks not enforced yet.
+
+2026-11-29 UTC | ChatGPT | A02 directory foundation | PR9 merged 1ba3836 after both CI PASS; directory adapter strips private fields and invalidates stale loads | 72f8f22, 587994a, bb6a88f, 9f415e5 | CI pendiente; no backend/UI integration | tenant-scoped directory RPC and authorization next. File ownership enforcement remains pending.
+
+2026-11-29 UTC | Grok | KELO Connect | chat interno sobre la sesión existente, integrado con auth-state de A01 sin tocar WhatsApp ni CRM | supabase/migrations/20261129060000_kelo_connect.sql | tests/connect-db.mjs PASS en Postgres embebido; migración de producción NO APLICADA (no hay contraseña de base de datos ni access token de Supabase) | aplicar el SQL en el proyecto ypsxzgblhgoadofzqdzc y comprobar dos sesiones reales.
 
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
