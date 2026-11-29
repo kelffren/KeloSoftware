@@ -102,13 +102,14 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       b.onclick=()=>showProfile(person.id); return b;
     }));
     const actions=el('div'); actions.className='kc-actions';
-    if(tab==='group') button(actions,'Nuevo grupo', ()=>ask('Crear grupo',[
+    if(tab==='group'||tab==='all') button(actions,'＋ Nuevo grupo', ()=>ask('Crear grupo',[
       {name:'name', label:'Nombre', maxLength:80},
       {name:'description', label:'Descripción', maxLength:500, required:false},
       {name:'visibility', label:'Visibilidad', options:[['private','Privado'],['public','Público']]}
     ], 'Crear', async inputs=>{
       const result=await rpc('group_create',{name:inputs.name.value, description:inputs.description.value, visibility:inputs.visibility.value});
       await refresh(); await openRoom(result.room);
+      if(result.room) status('Grupo creado. Abre Información para invitar compañeros y editar el nombre.');
     }));
     if(tab==='dm') button(actions,'Avisos'+(home.notifications.some(item=>!item.read)?' · nuevos':''), showNotes);
     
