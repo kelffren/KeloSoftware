@@ -429,7 +429,7 @@ begin
     select * into msg from public.kelo_connect_messages where id=(p_data->>'message')::bigint;
     if msg.id is null or not public.kelo_connect_can_read(msg.room_id) then raise exception 'Mensaje no disponible'; end if;
     select * into mem from public.kelo_connect_members where room_id=msg.room_id and user_id=uid;
-    if msg.author_id<>uid and mem.role not in ('owner','admin','moderator') and not is_admin then raise exception 'No puedes eliminar este mensaje'; end if;
+    if msg.author_id<>uid and coalesce(mem.role, '') not in ('owner','admin','moderator') and not is_admin then raise exception 'No puedes eliminar este mensaje'; end if;
     update public.kelo_connect_messages set deleted_at=now(), body='', pinned=false where id=msg.id and deleted_at is null;
     perform public.kelo_connect_audit(uid, 'delete', msg.room_id, msg.author_id, jsonb_build_object('message', msg.id));
     return '{"ok":true}'::jsonb;
@@ -520,7 +520,7 @@ begin
   elsif p_action='group_update' then
     room:=(p_data->>'room')::uuid;
     select * into mem from public.kelo_connect_members where room_id=room and user_id=uid;
-    if mem.role not in ('owner','admin') or not exists(select 1 from public.kelo_connect_rooms where id=room and kind='group') then raise exception 'No puedes administrar este grupo'; end if;
+    if coalesce(mem.role, '') not in ('owner','admin') or not exists(select 1 from public.kelo_connect_rooms where id=room and kind='group') then raise exception 'No puedes administrar este grupo'; end if;
     if p_data ? 'name' and char_length(trim(p_data->>'name')) not between 1 and 80 then raise exception 'Nombre inválido'; end if;
     if p_data ? 'description' and char_length(p_data->>'description')>500 then raise exception 'Descripción inválida'; end if;
     if p_data ? 'image_path' and coalesce(p_data->>'image_path','') not like 'rooms/'||room::text||'/'||uid::text||'/%' then raise exception 'Imagen no autorizada'; end if;
@@ -533,7 +533,7 @@ begin
   elsif p_action='invite' then
     room:=(p_data->>'room')::uuid; other:=(p_data->>'user')::uuid;
     select * into mem from public.kelo_connect_members where room_id=room and user_id=uid;
-    if mem.role not in ('owner','admin','moderator') or not exists(select 1 from public.kelo_connect_rooms where id=room and kind='group' and archived_at is null) then raise exception 'No puedes invitar a este grupo'; end if;
+    if coalesce(mem.role, '') not in ('owner','admin','moderator') or not exists(select 1 from public.kelo_connect_rooms where id=room and kind='group' and archived_at is null) then raise exception 'No puedes invitar a este grupo'; end if;
     if other=uid or not (exists(select 1 from public.kelo_team t where t.user_id=other and t.active) or exists(select 1 from public.kelo_connect_profiles p where p.user_id=other and p.staff_kind='admin')) then raise exception 'Persona no disponible'; end if;
     if exists(select 1 from public.kelo_connect_blocks b where (b.blocker,b.blocked) in ((uid,other),(other,uid))) then raise exception 'No se puede contactar a este usuario'; end if;
     if exists(select 1 from public.kelo_connect_members where room_id=room and user_id=other) then return '{"ok":true,"ready":true}'::jsonb; end if;
@@ -551,7 +551,7 @@ begin
     room:=(p_data->>'room')::uuid; other:=(p_data->>'user')::uuid;
     select * into mem from public.kelo_connect_members where room_id=room and user_id=uid;
     select * into target from public.kelo_connect_members where room_id=room and user_id=other;
-    if target.user_id is null or target.role='owner' or mem.role not in ('owner','admin') or (mem.role='admin' and target.role in ('admin','owner')) or not exists(select 1 from public.kelo_connect_rooms where id=room and kind='group') then raise exception 'No puedes expulsar a este miembro'; end if;
+    if target.user_id is null or target.role='owner' or coalesce(mem.role, '') not in ('owner','admin') or (mem.role='admin' and target.role in ('admin','owner')) or not exists(select 1 from public.kelo_connect_rooms where id=room and kind='group') then raise exception 'No puedes expulsar a este miembro'; end if;
     delete from public.kelo_connect_members where room_id=room and user_id=other;
     perform public.kelo_connect_audit(uid, 'kick', room, other, '{}');
     return '{"ok":true}'::jsonb;
@@ -569,7 +569,7 @@ begin
     if coalesce(p_data->>'role','') not in ('admin','moderator','member') then raise exception 'Rol inválido'; end if;
     select * into mem from public.kelo_connect_members where room_id=room and user_id=uid;
     select * into target from public.kelo_connect_members where room_id=room and user_id=other;
-    if mem.role not in ('owner','admin') or target.role='owner' or target.user_id is null or (mem.role='admin' and target.role='admin') then raise exception 'No puedes cambiar este rol'; end if;
+    if coalesce(mem.role, '') not in ('owner','admin') or target.role='owner' or target.user_id is null or (mem.role='admin' and target.role='admin') then raise exception 'No puedes cambiar este rol'; end if;
     update public.kelo_connect_members set role=p_data->>'role' where room_id=room and user_id=other;
     perform public.kelo_connect_audit(uid, 'role', room, other, jsonb_build_object('role', p_data->>'role'));
     return '{"ok":true}'::jsonb;
@@ -584,7 +584,7 @@ begin
   elsif p_action='pin' then
     select * into msg from public.kelo_connect_messages where id=(p_data->>'message')::bigint and deleted_at is null;
     select * into mem from public.kelo_connect_members where room_id=msg.room_id and user_id=uid;
-    if msg.id is null or mem.role not in ('owner','admin','moderator') then raise exception 'No puedes fijar este mensaje'; end if;
+    if msg.id is null or coalesce(mem.role, '') not in ('owner','admin','moderator') then raise exception 'No puedes fijar este mensaje'; end if;
     update public.kelo_connect_messages set pinned=coalesce((p_data->>'pinned')::boolean, true) where id=msg.id;
     return '{"ok":true}'::jsonb;
   elsif p_action='mute' then
