@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+node --experimental-default-type=module --check site/app.js
+node --experimental-default-type=module tests/modular-core.mjs
+node --experimental-default-type=module tests/modular-analytics.mjs
