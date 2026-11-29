@@ -155,3 +155,5 @@ body:has(#workspace:not([hidden])){background:#f5f5f2}body:has(#workspace:not([h
 #connectView .kc-pending{opacity:.75}
 #connectView .kc-meta strong{color:#008069}
 #connectView .kc-thread form[hidden]{display:none}
+
+#connectView .kc-meta .kc-author{background:transparent;border:0;padding:4px 0;min-height:28px;color:#008069;font-weight:700;text-align:left;cursor:pointer;overflow-wrap:anywhere}#connectView .kc-meta .kc-author:hover{text-decoration:underline}#connectView .kc-meta .kc-author:focus-visible{outline:2px solid #008069;outline-offset:2px}
