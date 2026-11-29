@@ -1,12 +1,13 @@
+import { createRenewal } from './core/token-renewal.js';
 import { createSessionStorage, authorized } from './core/session-storage.js';
 import { adminMetrics as renderMetrics, drawAnalytics as renderCharts } from './modules/analytics/index.js';
 import { request, loginIdentifier } from './core/api-client.js';
 import { commercialWorkspace } from './commercial.js';
 const base='https://ypsxzgblhgoadofzqdzc.supabase.co',pub='sb_publishable_QUp1EJ2AzpDkoWcniDeWoQ_u7FBhvlb';const $=id=>document.getElementById(id);let demo=false,demoMessages=[],key='',account='',peer='',messages=[],generation=0,busy=false;const status=t=>$('status').textContent=t;
-const sessionStorage=createSessionStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},status);let authSession=null,remember=false,renewing=null,authEpoch=0;
+const sessionStorage=createSessionStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},status);let authSession=null,remember=false,authEpoch=0;
 function forget(){sessionStorage.forget()}
 function saveSession(j){if(!authorized(j.user))throw Error('Acceso no autorizado');authSession=j;key=j.access_token;if(remember){sessionStorage.save(j.refresh_token)}else forget()}
-async function renew(token){if(renewing)return renewing;const epoch=authEpoch;renewing=(async()=>{const j=await request(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:token})});if(epoch!==authEpoch)throw Error('Sesión cerrada');saveSession(j)})();try{await renewing}finally{renewing=null}}
+const renew=createRenewal({requestToken:token=>request(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:token})}),save:saveSession,getEpoch:()=>authEpoch});
 async function ensureSession(){if(authSession&&Number(authSession.expires_at||0)<=Date.now()/1000+60)await renew(authSession.refresh_token)}
 async function enter(){if(admin())await accounts();mountTeam();$('adminMetrics').hidden=!admin();document.querySelectorAll('[data-view]').forEach(b=>b.hidden=!admin() && b.dataset.view!=='crm');showView('crm');$('key').value='';$('welcome').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('add').disabled=true;status('Sesión activa')}
 async function restore(){try{const saved=sessionStorage.read();if(!saved?.refresh_token)return;remember=true;$('remember').checked=true;await renew(saved.refresh_token);await enter()}catch{forget();authSession=null;key='';status('Inicia sesión nuevamente')}}
