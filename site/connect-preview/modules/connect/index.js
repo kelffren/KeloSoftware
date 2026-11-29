@@ -28,7 +28,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   tools.append(attach, file, send);
   thread.append(head, log, composer);
   info.append(el('h2','Información'));
-  const tabs=el('div'); tabs.className='kc-tabs'; let tab='general'; for(const [id,label] of [['general','General'],['dm','Privados'],['group','Mis grupos']]) { const b=el('button',label); b.type='button'; b.dataset.tab=id; b.onclick=()=>{tab=id; search.value=''; renderHome();}; tabs.append(b); } nav.append(sideHead, tabs, search, list);
+  const tabs=el('div'); tabs.className='kc-tabs'; let tab='all'; for(const [id,label] of [['all','Chats'],['general','General'],['dm','Privados'],['group','Grupos']]) { const b=el('button',label); b.type='button'; b.dataset.tab=id; b.onclick=()=>{tab=id; search.value=''; renderHome();}; tabs.append(b); } nav.append(sideHead, tabs, search, list);
   shell.append(nav, thread, info); root.append(shell);
   const dialog=el('dialog'), dialogForm=el('form'), dialogTitle=el('h2'), dialogBody=el('div'), dialogStatus=el('p');
   dialogForm.append(dialogTitle, dialogBody, dialogStatus, el('button','Cerrar'));
@@ -37,7 +37,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   dialogForm.querySelector('button').onclick=()=>dialog.close();
   dialogForm.onsubmit=event=>event.preventDefault();
 
-  let home=null, current=null, selected='', reply=null, editing=null, pendingFile=null, epoch=0, socket=null, typingSent=0, mode='list';
+  let threadRequest=0, renderedRoom='', renderedSignature='', refreshing=false; let home=null, current=null, selected='', reply=null, editing=null, pendingFile=null, epoch=0, socket=null, typingSent=0, mode='list';
   const blobs=new Map();
   function setMode(next){ mode=next; shell.classList.toggle('show-list', next==='list'); shell.classList.toggle('show-info', next==='info'); shell.classList.toggle('show-thread', next==='thread'); }
   setMode(matchMedia('(max-width: 900px)').matches?'list':'thread');
@@ -72,7 +72,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   function roomButton(room) {
     const b=el('button'); b.type='button'; b.classList.toggle('active', sameId(room.id, selected));
     const name=el('strong', room.name), meta=el('small', room.last_body||(room.kind==='channel'?'Canal':'Sin mensajes'));
-    b.append(name, meta);
+    const avatar=el('span',initials(room.name)); avatar.className='kc-room-avatar'; const copy=el('span'); copy.className='kc-room-copy'; copy.append(name,meta); b.append(avatar,copy);
     if (Number(room.unread)) { const badge=el('em', String(room.unread)); b.append(badge); }
     b.onclick=()=>openRoom(room.id).catch(error=>status(error.message));
     return b;
@@ -93,6 +93,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       const box=el('div'); box.className='kc-request'; box.append(el('p','Pendiente · '+item.name));
       button(box,'Cancelar', async()=>{ await rpc('cancel',{id:item.id}); await refresh(); }); return box;
     }));
+    if(tab==='all') section('Conversaciones recientes', home.rooms.filter(room=>!q || room.name.toLowerCase().includes(q)).map(roomButton));
     if(tab==='general') section('Chat de empresa', home.rooms.filter(room=>room.kind==='channel' && room.slug==='general' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
     if(tab==='dm') section('Conversaciones', home.rooms.filter(room=>room.kind==='dm' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
     if(tab==='group') section('Mis grupos', home.rooms.filter(room=>room.kind==='group' && (!q || room.name.toLowerCase().includes(q))).map(roomButton));
@@ -176,6 +177,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     const room=current?.room; composer.hidden=!room;
     if (!room) { title.textContent='Selecciona una conversación'; sub.textContent='Canales, grupos y mensajes privados del equipo.'; log.replaceChildren(el('p','Elige una sala o solicita una conversación.')); info.replaceChildren(infoBack(), el('h2','Información'), el('p','Aquí verás miembros, lectura y permisos.')); return; }
     title.textContent=room.name; sub.textContent=(room.kind==='channel'?'Canal':room.kind==='group'?'Grupo':'Conversación privada')+(room.muted?' · silenciado':'');
+    const previousTop=log.scrollTop, nearBottom=log.scrollHeight-log.clientHeight-previousTop<100, changedRoom=!sameId(renderedRoom,room.id); const signature=JSON.stringify([room.id,current.messages,current.typing,current.members]); if(signature===renderedSignature)return; renderedSignature=signature; renderedRoom=room.id;
     log.replaceChildren();
     const pins=(current.messages||[]).filter(message=>message.pinned);
     if (pins.length) { const bar=el('div','Fijados · '+pins.map(message=>message.body).join(' · ')); bar.className='kc-pins'; log.append(bar); }
@@ -195,13 +197,13 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       }
       if (message.reactions?.length) row.append(el('small', message.reactions.map(item=>item.emoji+' '+item.count).join('  ')));
       if (!message.deleted_at) {
-        const bar=el('div'); bar.className='kc-msg-actions';
+        const menu=el('details'); menu.className='kc-message-menu'; const toggle=el('summary','⋯'); toggle.setAttribute('aria-label','Acciones del mensaje'); menu.append(toggle); const bar=el('div'); bar.className='kc-msg-actions';
         for (const emoji of reactions) button(bar, emoji, async()=>{ await rpc('react',{message:message.id, emoji}); await openRoom(selected, {keep:true}); });
         button(bar,'Responder', ()=>{ reply=message; editing=null; replyBar.hidden=false; replyBar.textContent='Respondiendo a '+message.name+' · '+message.body.slice(0,80); field.focus(); });
         if (mine) button(bar,'Editar', ()=>{ editing=message; reply=null; replyBar.hidden=false; replyBar.textContent='Editando tu mensaje'; field.value=message.body; });
         if (mine || ['owner','admin','moderator'].includes(room.role) || home?.me.admin) button(bar,'Eliminar', ()=>ask('Eliminar mensaje',[], 'Eliminar', async()=>{ await rpc('delete',{message:message.id}); await openRoom(selected,{keep:true}); }));
         if (['owner','admin','moderator'].includes(room.role)) button(bar, message.pinned?'Desfijar':'Fijar', async()=>{ await rpc('pin',{message:message.id, pinned:!message.pinned}); await openRoom(selected,{keep:true}); });
-        row.append(bar);
+        menu.append(bar); row.append(menu);
       }
       if (room.kind==='dm' && mine) {
         const other=current.members.find(member=>!sameId(member.id, home.me.id));
@@ -210,8 +212,8 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       log.append(row);
     }
     if (current.typing?.length) log.append(el('p', current.typing.map(person=>person.name).join(', ')+' está escribiendo…'));
-    log.scrollTop=log.scrollHeight;
-    renderInfo();
+    log.scrollTop=changedRoom||nearBottom?log.scrollHeight:previousTop;
+    if(changedRoom||mode!=='info') renderInfo();
   }
   function renderInfo() {
     const room=current.room; info.replaceChildren(infoBack(), el('h2', room.name));
@@ -252,17 +254,14 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     }
   }
   async function refresh() {
-    const version=++epoch;
-    home=await rpc('home',{q:''});
-    if (version!==epoch) return;
-    renderHome();
-    if (selected) await openRoom(selected,{keep:true, version});
+    if(refreshing)return; refreshing=true; const version=epoch;
+    try { const next=await rpc('home',{q:''}); if(version!==epoch)return; home=next; renderHome(); if(selected)await openRoom(selected,{keep:true,version}); } finally { refreshing=false; }
   }
   async function openRoom(id, options={}) {
     selected=id; if (!options.keep) { reply=null; editing=null; replyBar.hidden=true; field.value=''; }
     const version=options.version||epoch;
-    current=await rpc('thread',{room:id});
-    if (version!==epoch) return;
+    const request=++threadRequest; const next=await rpc('thread',{room:id});
+    if (version!==epoch || request!==threadRequest || !sameId(selected,id)) return; current=next;
     const last=current.messages.at(-1);
     if (last) rpc('read',{room:id, message:last.id}).catch(()=>{});
     renderHome(); renderThread(); if (!options.keep) setMode('thread');
@@ -271,13 +270,14 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   attach.onclick=()=>file.click();
   file.onchange=()=>{ pendingFile=file.files?.[0]||null; replyBar.hidden=false; replyBar.textContent=pendingFile?'Archivo listo · '+pendingFile.name:''; };
   emojiBar.onclick=event=>{ if (event.target.dataset.emoji) field.value+=event.target.dataset.emoji; field.focus(); };
+  field.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&matchMedia('(pointer:fine)').matches){event.preventDefault();if(!send.disabled)composer.requestSubmit();}});
   field.addEventListener('input', ()=>{
     if (!selected || Date.now()-typingSent<2000) return;
     typingSent=Date.now(); rpc('typing',{room:selected}).catch(()=>{});
   });
   composer.onsubmit=async event=>{
-    event.preventDefault(); if (!selected) return;
-    const text=field.value.trim(); if (!text && !pendingFile) return;
+    event.preventDefault(); if (!selected || send.disabled) return;
+    const roomAtSend=selected; const text=field.value.trim(); if (!text && !pendingFile) return;
     send.disabled=true;
     try {
       if (editing) { await rpc('edit',{message:editing.id, body:text}); editing=null; }
@@ -290,8 +290,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
         }
         await rpc('send',{room:selected, body:text||pendingFile.name, reply_to:reply?.id||null, client_id:crypto.randomUUID(), attachment});
       }
-      field.value=''; pendingFile=null; file.value=''; reply=null; replyBar.hidden=true;
-      await openRoom(selected,{keep:true});
+      if(sameId(selected,roomAtSend)){field.value=''; pendingFile=null; file.value=''; reply=null; replyBar.hidden=true; await openRoom(roomAtSend,{keep:true});}
     } catch(error) { status(error.message); }
     finally { send.disabled=false; }
   };
@@ -306,7 +305,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   return {
     open,
     async leave(){ try { await rpc('presence',{state:'offline'}); } catch {} finally { socket?.close(); socket=null; } },
-    reset(){ epoch++; selected=''; current=null; home=null; reply=null; editing=null; pendingFile=null; socket?.close(); socket=null; for (const url of blobs.values()) URL.revokeObjectURL(url); blobs.clear(); list.replaceChildren(); log.replaceChildren(); info.replaceChildren(el('h2','Información')); title.textContent='Selecciona una conversación'; field.value=''; }
+    reset(){ epoch++; threadRequest++; renderedRoom=''; renderedSignature=''; selected=''; current=null; home=null; reply=null; editing=null; pendingFile=null; socket?.close(); socket=null; for (const url of blobs.values()) URL.revokeObjectURL(url); blobs.clear(); list.replaceChildren(); log.replaceChildren(); info.replaceChildren(el('h2','Información')); title.textContent='Selecciona una conversación'; field.value=''; }
   };
 }
 export function startLive({base, apikey, token, onChange}) { return connectSocket({base, apikey, token, onChange}); }
