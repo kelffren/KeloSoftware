@@ -14,3 +14,5 @@ node --experimental-default-type=module tests/navigation.mjs
 node --experimental-default-type=module tests/auth-state.mjs
 
 node --experimental-default-type=module tests/module-boundaries.mjs
+
+node --experimental-default-type=module tests/workspace-directory.mjs
