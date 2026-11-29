@@ -16,3 +16,71 @@ body:has(#workspace:not([hidden])){background:#f5f5f2}body:has(#workspace:not([h
 .crm-layout input,.crm-layout select {min-width:0;width:100%}
 .crm-layout p {overflow-wrap:anywhere}
 @media(max-width:720px){.crm-layout{grid-template-columns:1fr}.crm-layout aside{max-height:18rem;overflow:auto}}
+
+/* KELO Connect */
+#connectView{color:#f3efe6}
+#connectView .kc{display:grid;grid-template-columns:minmax(240px,280px) minmax(0,1fr) minmax(240px,320px);min-height:calc(100dvh - 150px);background:#0c0d0b;border:1px solid #2a261c;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px #0008}
+#connectView .kc-nav,#connectView .kc-info,#connectView .kc-thread{min-width:0;min-height:0}
+#connectView .kc-nav,#connectView .kc-info{background:#11110e;display:flex;flex-direction:column;gap:8px;padding:14px;overflow:auto}
+#connectView .kc-info{border-left:1px solid #2a261c}
+#connectView .kc-nav header strong{display:block;letter-spacing:.18em;font-size:12px;color:#c6a15b}
+#connectView .kc-nav header span,#connectView .kc-sub,#connectView small,#connectView .kc-info p{color:#b7ab96}
+#connectView .kc-list{display:flex;flex-direction:column;gap:6px;overflow:auto}
+#connectView h2,#connectView h3{color:#f3efe6;font-family:'DM Sans',sans-serif;letter-spacing:0;margin:8px 0}
+#connectView h3{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#c6a15b}
+#connectView .kc-list button,#connectView .kc-actions button,#connectView .kc-info button,#connectView .kc-request,#connectView .kc-member{background:#171611;color:#f3efe6;border:1px solid #2c281d;border-radius:12px;text-align:left}
+#connectView .kc-list button{display:grid;gap:2px;padding:10px 12px}
+#connectView .kc-list button.active{border-color:#c6a15b;background:#221c12}
+#connectView .kc-list em{justify-self:start;background:#c6a15b;color:#1a1408;border-radius:99px;padding:1px 7px;font-style:normal;font-size:11px}
+#connectView .kc-thread{display:flex;flex-direction:column;background:radial-gradient(circle at top,#1a1712, #0c0d0b 42%)}
+#connectView .kc-thread header{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid #2a261c;background:#12110dcc;position:sticky;top:0}
+#connectView .kc-heading{flex:1;min-width:0}
+#connectView .kc-thread h2{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#connectView .kc-log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+#connectView .kc-msg{max-width:min(78%,640px);background:#171611;border:1px solid #2c281d;border-radius:14px 14px 14px 4px;padding:10px 12px}
+#connectView .kc-msg.mine{align-self:flex-end;background:#241c10;border-color:#6d572b;border-radius:14px 14px 4px 14px}
+#connectView .kc-msg p{color:#f3efe6;margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#connectView .kc-msg blockquote{margin:6px 0;padding-left:8px;border-left:2px solid #c6a15b;color:#d9c49a}
+#connectView .kc-msg img{max-width:100%;border-radius:10px;margin-top:8px}
+#connectView .kc-msg-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#connectView .kc-msg-actions button{min-height:32px;padding:4px 8px;background:transparent;color:#d9c49a;border-color:#3a3324}
+#connectView .kc-thread form{display:grid;gap:8px;padding:12px;border-top:1px solid #2a261c;background:#12110d}
+#connectView textarea,#connectView .kc-nav input,#connectView .kc-info input,#connectView dialog input,#connectView dialog select{width:100%;background:#0c0d0b;color:#f3efe6;border:1px solid #3a3324;border-radius:12px}
+#connectView .kc-tools{display:flex;gap:8px;justify-content:space-between}
+#connectView .kc-emojis{display:flex;gap:4px;overflow:auto}
+#connectView .kc-emojis button{min-width:40px;background:transparent;color:#f3efe6;border-color:#3a3324}
+#connectView .primary{background:#c6a15b;border-color:#c6a15b;color:#1a1408}
+#connectView .primary:hover{background:#d8b778}
+#connectView .kc-reply,#connectView .kc-pins{color:#d9c49a;background:#221c12;border-radius:10px;padding:8px 10px}
+#connectView .kc-request,#connectView .kc-profile,#connectView .kc-actions{display:grid;gap:6px;padding:10px}
+#connectView .kc-avatar{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#241c10;color:#c6a15b;border:1px solid #c6a15b;font-weight:700;position:relative;overflow:hidden}
+#connectView .kc-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#connectView .kc-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#connectView .kc-slots span{border:1px dashed #6d572b;border-radius:10px;min-height:52px;display:grid;place-items:center;color:#b7ab96;font-size:11px}
+#connectView dialog{background:#12110d;color:#f3efe6;border:1px solid #6d572b;border-radius:16px;width:min(420px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 32px);margin:auto;padding:18px;overflow:auto}
+#connectView dialog::backdrop{background:#000a}
+#connectView dialog label{color:#d9c49a}
+#connectView .kc-back{display:none}
+@media(max-width:900px){
+  #connectView .kc{grid-template-columns:1fr;min-height:calc(100dvh - 168px)}
+  #connectView .kc-nav,#connectView .kc-info,#connectView .kc-thread{display:none}
+  #connectView .kc.show-list .kc-nav,#connectView .kc.show-thread .kc-thread,#connectView .kc.show-info .kc-info{display:flex}
+  #connectView .kc-back{display:inline-flex}
+  #connectView .kc-msg{max-width:92%}
+}
+#connectView .kc-nav header{position:static;height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:transparent;box-shadow:none;border:0;padding:0 0 8px;width:100%}
+#connectView input,#connectView select,#connectView textarea{flex:0 0 auto}
+#connectView textarea{min-height:72px;padding:10px 12px;resize:vertical}
+#connectView .kc-tools button,#connectView dialog button{background:#171611;color:#f3efe6;border:1px solid #2c281d}
+#connectView dialog .primary{background:#c6a15b;border-color:#c6a15b;color:#1a1408}
+#connectView .kc-meta{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#connectView .kc-meta time{color:#b7ab96;font-size:11px;white-space:nowrap}
+#connectView .kc-log>p,#connectView .kc-request p{color:#d9c49a}
+#connectView .kc-list{flex:1;min-height:0}
+#connectView .kc-list button{grid-template-columns:1fr auto;align-items:center}
+#connectView .kc-list button small{grid-column:1}
+#connectView .kc-list em{grid-column:2;grid-row:1 / span 2;align-self:center;justify-self:end}
+#connectView .kc-back{background:#171611;color:#f3efe6;border:1px solid #3a3324;flex:0 0 auto;min-height:36px;padding:8px 10px;font-size:12px;white-space:nowrap}
+#connectView .kc-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#connectView .kc-tools .primary{background:#c6a15b;border-color:#c6a15b;color:#1a1408}
+
