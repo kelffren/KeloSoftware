@@ -59,5 +59,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-11-29 UTC | ChatGPT | A02 directory foundation | PR9 merged 1ba3836 after both CI PASS; directory adapter strips private fields and invalidates stale loads | 72f8f22, 587994a, bb6a88f, 9f415e5 | CI pendiente; no backend/UI integration | tenant-scoped directory RPC and authorization next. File ownership enforcement remains pending.
 
+2026-11-29 UTC | ChatGPT | A02 organization foundation | PR10 merged a9b1dfe after CI PASS; applied kelo_organization_foundation migration; organization/membership tables with RLS and read-only member policies | 352d591 | migration PASS, policies verified; tenant behavioral tests pending | no membership backfill or UI activation.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
