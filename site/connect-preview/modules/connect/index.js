@@ -38,7 +38,15 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   dialogForm.onsubmit=event=>event.preventDefault();
 
   let threadRequest=0, renderedRoom='', renderedSignature='', refreshing=false; let home=null, current=null, selected='', reply=null, editing=null, pendingFile=null, epoch=0, socket=null, typingSent=0, mode='list';
-  const blobs=new Map();
+  const blobs=new Map(), avatars=new Map();
+  async function compactAvatar(file){
+    const bitmap=await createImageBitmap(file);try{const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const side=Math.min(bitmap.width,bitmap.height);canvas.getContext('2d').drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,128,128);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.78));if(!blob)throw Error('No se pudo comprimir la foto');return new File([blob],blob.type==='image/webp'?'avatar.webp':'avatar.png',{type:blob.type});}finally{bitmap.close();}
+  }
+  function avatarFor(user,name,path){
+    const avatar=el('button',initials(name||'?'));avatar.type='button';avatar.className='kc-message-avatar';avatar.setAttribute('aria-label','Perfil de '+name);avatar.onclick=()=>showProfile(user).catch(error=>status(error.message));
+    if(path&&download){if(!avatars.has(path))avatars.set(path,download(path).then(blob=>{const url=URL.createObjectURL(blob);blobs.set(url,url);return url;}).catch(()=>{avatars.delete(path);return null;}));avatars.get(path).then(url=>{if(url&&avatar.isConnected){const img=el('img');img.alt='';img.src=url;avatar.replaceChildren(img);}});}
+    return avatar;
+  }
   function setMode(next){ mode=next; shell.classList.toggle('show-list', next==='list'); shell.classList.toggle('show-info', next==='info'); shell.classList.toggle('show-thread', next==='thread'); }
   setMode(matchMedia('(max-width: 900px)').matches?'list':'thread');
   back.onclick=()=>setMode('list');
@@ -111,6 +119,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       await refresh(); await openRoom(result.room);
       if(result.room){status('Grupo creado.');setMode('info');}
     }));
+    if(tab==='all'&&home.me?.id)button(actions,'Mi perfil',()=>showProfile(home.me.id));
     if(tab==='dm') button(actions,'Avisos'+(home.notifications.some(item=>!item.read)?' · nuevos':''), showNotes);
     
     if(tab==='all'||tab==='group')list.prepend(actions);else list.append(actions);
@@ -163,7 +172,8 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       button(info,'Cambiar fotografía', async()=>{
         const picker=el('input'); picker.type='file'; picker.accept='image/jpeg,image/png,image/webp';
         picker.onchange=async()=>{
-          const chosen=picker.files?.[0]; if(!chosen) return;
+          const original=picker.files?.[0]; if(!original) return;
+          const chosen=await compactAvatar(original);
           const ticket=await rpc('upload_ticket',{purpose:'avatar', name:chosen.name, mime:chosen.type, bytes:chosen.size});
           await upload(ticket.path, chosen); await rpc('profile_set',{avatar_path:ticket.path}); await showProfile(user);
         };
@@ -226,7 +236,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
         const other=current.members.find(member=>!sameId(member.id, home.me.id));
         if (other && Number(other.last_read_id)>=Number(message.id)) row.append(el('small','Leído'));
       }
-      log.append(row);
+      if(!mine&&room.kind!=='dm'){const member=current.members.find(m=>sameId(m.id,message.author));const person=home?.people?.find(p=>sameId(p.id,message.author));const wrap=el('div');wrap.className='kc-message-line';wrap.append(avatarFor(message.author,message.name,message.avatar_path||member?.avatar_path||person?.avatar_path),row);log.append(wrap);}else log.append(row);
     }
     if (current.typing?.length) log.append(el('p', current.typing.map(person=>person.name).join(', ')+' está escribiendo…'));
     log.scrollTop=changedRoom||nearBottom?log.scrollHeight:previousTop;
@@ -325,7 +335,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   return {
     open,
     async leave(){ try { await rpc('presence',{state:'offline'}); } catch {} finally { socket?.close(); socket=null; } },
-    reset(){ epoch++; threadRequest++; renderedRoom=''; renderedSignature=''; selected=''; current=null; home=null; reply=null; editing=null; pendingFile=null; socket?.close(); socket=null; for (const url of blobs.values()) URL.revokeObjectURL(url); blobs.clear(); list.replaceChildren(); log.replaceChildren(); info.replaceChildren(el('h2','Información')); title.textContent='Selecciona una conversación'; field.value=''; }
+    reset(){ epoch++; threadRequest++; renderedRoom=''; renderedSignature=''; selected=''; current=null; home=null; reply=null; editing=null; pendingFile=null; socket?.close(); socket=null; for (const url of blobs.values()) URL.revokeObjectURL(url); blobs.clear(); avatars.clear(); list.replaceChildren(); log.replaceChildren(); info.replaceChildren(el('h2','Información')); title.textContent='Selecciona una conversación'; field.value=''; }
   };
 }
 export function startLive({base, apikey, token, onChange}) { return connectSocket({base, apikey, token, onChange}); }
