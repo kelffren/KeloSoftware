@@ -10,3 +10,5 @@ node --experimental-default-type=module tests/session-storage.mjs
 node --experimental-default-type=module tests/token-renewal.mjs
 
 node --experimental-default-type=module tests/navigation.mjs
+
+node --experimental-default-type=module tests/auth-state.mjs
