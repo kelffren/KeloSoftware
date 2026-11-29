@@ -90,7 +90,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     if (!home) { list.append(el('p','Cargando conversaciones…')); return; }
     for(const b of tabs.children) b.setAttribute('aria-pressed',String(b.dataset.tab===tab)); search.placeholder=tab==='dm'?'Buscar chats privados':tab==='group'?'Buscar mis grupos':tab==='community'?'Buscar miembros o clanes':'Buscar chat general'; const q=search.value.trim().toLowerCase();
     const section=(label, nodes)=>{ if(!nodes.length) return; const h=el('h3', label); list.append(h); for (const node of nodes) list.append(node); };
-    if(tab!=='general') section('Solicitudes', home.incoming.filter(item=>tab==='dm'?item.kind==='dm':item.kind!=='dm').map(item=>{
+    if(tab!=='general') section('Solicitudes', home.incoming.filter(item=>tab!=='dm'&&item.kind!=='dm').map(item=>{
       const box=el('div'); box.className='kc-request';
       box.append(el('p', item.kind==='dm'?item.name+' quiere escribirte':item.name+' te invitó a '+(item.room_name||'un grupo')));
       button(box,'Aceptar', async()=>{ const result=await rpc('accept',{id:item.id}); await refresh(); if(result.room) await openRoom(result.room); });
@@ -119,6 +119,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       if(result.room){status('Grupo creado.');setMode('info');}
     }));
     if(tab==='community'&&home.me?.id)button(actions,'Mi perfil',()=>showProfile(home.me.id));
+    if(tab==='dm'&&(home.blocks||[]).length)button(actions,'Usuarios bloqueados',()=>{setMode('info');info.replaceChildren(infoBack(),el('h2','Usuarios bloqueados'));for(const person of home.blocks){button(info,person.name+' · Desbloquear',async()=>{await rpc('unblock',{user:person.id});await refresh();setMode('list');});}});
     if(tab==='dm') button(actions,'Avisos'+(home.notifications.some(item=>!item.read)?' · nuevos':''), showNotes);
     
     if(tab==='community'||tab==='group')list.prepend(actions);else list.append(actions);
@@ -179,7 +180,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
         picker.click();
       });
     } else {
-      button(info,'Iniciar chat privado', async()=>{ const result=await rpc('request_dm',{user:profile.id}); status(result.ready?'La conversación ya existe':'Solicitud enviada'); if(result.room) await openRoom(result.room); else await refresh(); }, 'primary');
+      button(info,'Iniciar chat privado', async()=>{ const result=await rpc('request_dm',{user:profile.id}); if(!result.room)throw Error('No se pudo abrir el chat privado'); tab='dm'; await refresh(); await openRoom(result.room); }, 'primary');
       button(info,'Invitar a un grupo', async()=>{
         const groups=(home?.rooms||[]).filter(room=>room.kind==='group');
         const eligible=[];
