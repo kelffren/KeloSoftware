@@ -1,0 +1,10 @@
+create table if not exists public.kelo_leads(account text not null references public.kelo_accounts(id),peer text not null,stage text not null default 'new' check(stage in ('new','qualified','proposal','won','lost')),name text not null default '',owner text not null default '',source text not null default 'unknown',value_cents bigint not null default 0 check(value_cents>=0),probability integer not null default 0 check(probability between 0 and 100),follow_up timestamptz,opt_out boolean not null default false,updated_at timestamptz not null default now(),primary key(account,peer));
+create table if not exists public.kelo_lead_events(id bigint generated always as identity primary key,account text not null,peer text not null,kind text not null,details jsonb not null,created_at timestamptz not null default now(),foreign key(account,peer) references public.kelo_leads(account,peer));
+alter table public.kelo_leads enable row level security;
+alter table public.kelo_lead_events enable row level security;
+revoke all on public.kelo_leads,public.kelo_lead_events from anon,authenticated;
+grant select,insert,update on public.kelo_leads to service_role;
+grant select,insert on public.kelo_lead_events to service_role;
+grant usage,select on sequence public.kelo_lead_events_id_seq to service_role;
+create or replace function public.kelo_log_lead() returns trigger language plpgsql set search_path='' as $$ begin insert into public.kelo_lead_events(account,peer,kind,details) values(new.account,new.peer,TG_OP,to_jsonb(new));return new;end;$$;
+create trigger kelo_lead_audit after insert or update on public.kelo_leads for each row execute function public.kelo_log_lead();
