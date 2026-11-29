@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { initials, presenceLabel, storageUrlPath, sameId } from '../site/modules/connect/format.js';
+import { realtimeUrl, isConnectChange } from '../site/modules/connect/realtime.js';
+assert.equal(initials('Ana López'), 'AL');
+assert.equal(presenceLabel('away'), 'Ausente');
+assert.equal(storageUrlPath('room/user/ficha.pdf'), 'room/user/ficha.pdf');
+assert.equal(sameId(4, '4'), true);
+assert.equal(realtimeUrl('https://example.supabase.co', 'publishable').startsWith('wss://example.supabase.co/realtime/v1/websocket?'), true);
+assert.equal(isConnectChange({event:'postgres_changes', payload:{data:{table:'kelo_connect_messages'}}}), true);
+assert.equal(isConnectChange({event:'postgres_changes', payload:{data:{table:'kelo_messages'}}}), false);
+console.log('connect client PASS');
