@@ -57,5 +57,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-11-29 UTC | ChatGPT | A00 boundaries | PR8 merged 91ee71d after both CI PASS; static dependency check and agent task template added | adc2938, d440da9, a02c0e0 | CI pendiente | verify before merge; path ownership and mandatory checks not enforced yet.
 
+2026-11-29 UTC | ChatGPT | A02 directory foundation | PR9 merged 1ba3836 after both CI PASS; directory adapter strips private fields and invalidates stale loads | 72f8f22, 587994a, bb6a88f, 9f415e5 | CI pendiente; no backend/UI integration | tenant-scoped directory RPC and authorization next. File ownership enforcement remains pending.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
