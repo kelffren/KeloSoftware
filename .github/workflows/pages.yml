@@ -32,6 +32,8 @@ jobs:
           node --input-type=module --check < site/core/turbo-media.js
       - name: Test request coalescing
         run: node tests/turbo-api.mjs
+      - name: Test worker delta and corrupt release recovery
+        run: node tests/turbo-worker.mjs
       - name: Generate verified delta manifest
         run: node scripts/kelo-update-manifest.mjs
       - name: KELO Guardian release integrity gate

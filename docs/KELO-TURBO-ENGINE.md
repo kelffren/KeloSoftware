@@ -9,3 +9,5 @@ Phase P3a: noncritical offscreen image lazy loading and async decoding integrate
 Phase P3b: batch dynamically inserted image processing during idle periods (30 roots per batch), bound manifest request duration to 15 seconds. Browser verification pending.
 
 Guardian phase 1: release publication is gated on manifest SHA, byte lengths, unique safe paths, complete static asset coverage, required boot files, HTML build identity and install icons. Existing request coalescing and syntax gates remain. Browser lifecycle and measured delta tests remain pending.
+
+Guardian phase 2: mocked worker integration tests for initial staging, identical release zero asset downloads, corrupt release rejection, retry and previous release retention. Real browser lifecycle and runtime rollback still pending.
