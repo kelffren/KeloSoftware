@@ -204,16 +204,18 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     title.textContent=room.name; sub.textContent=(room.kind==='channel'?'Canal':room.kind==='group'?'Grupo':'Conversación privada')+(room.muted?' · silenciado':'');
     const previousTop=log.scrollTop, nearBottom=log.scrollHeight-log.clientHeight-previousTop<100, changedRoom=!sameId(renderedRoom,room.id); const signature=JSON.stringify([room.id,current.messages,current.typing,current.members]); if(signature===renderedSignature)return; renderedSignature=signature; renderedRoom=room.id;
     log.replaceChildren();
+    let lastDay='';
     const pins=(current.messages||[]).filter(message=>message.pinned);
     if (pins.length) { const bar=el('div','Fijados · '+pins.map(message=>message.body).join(' · ')); bar.className='kc-pins'; log.append(bar); }
     if (!current.messages.length) log.append(el('p','Esta conversación todavía no tiene mensajes.'));
     for (const message of current.messages) {
+      const day=new Date(message.created_at).toLocaleDateString('es-US');if(day!==lastDay){const divider=el('div',day===new Date().toLocaleDateString('es-US')?'Hoy':day);divider.className='kc-day';log.append(divider);lastDay=day;}
       const mine=sameId(message.author, home?.me.id);
       const row=el('article'); row.className='kc-msg'+(mine?' mine':'')+(message.deleted_at?' deleted':'');
       const meta=el('div'); meta.className='kc-meta';
       const author=el(mine?'strong':'button',message.name);
       if(!mine){author.type='button';author.className='kc-author';author.setAttribute('aria-label','Abrir perfil y chat privado con '+message.name);author.onclick=()=>showProfile(message.author).catch(error=>status(error.message));}
-      meta.append(author, el('time', when(message.created_at)+(message.edited_at?' · editado':'')));
+      meta.append(author, el('time', new Date(message.created_at).toLocaleTimeString('es-US',{hour:'2-digit',minute:'2-digit'})+(message.edited_at?' · editado':'')));
       row.append(meta);
       if (message.reply) row.append(el('blockquote', message.reply.name+' · '+(message.reply.body||'Mensaje eliminado')));
       row.append(el('p', message.deleted_at?'Mensaje eliminado':message.body));
