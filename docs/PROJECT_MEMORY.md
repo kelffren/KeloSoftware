@@ -1,0 +1,37 @@
+# Memoria operativa KELO Software
+Actualización: 2026-11-28 | Responsable: ChatGPT | Estado: piloto
+Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
+
+## Punto de partida
+- Repositorio kelffren/KeloSoftware; frontend estático en site/ mediante GitHub Pages; backend Supabase (Auth, Postgres, Edge Functions); WhatsApp Cloud API oficial.
+- Objetivo: CRM comercial multiusuario, oportunidades, agenda, métricas, atribución Ads, ventas y comisiones. IA aplazada por decisión del propietario.
+- Especificación y documentos maestros prevalecen sobre esta síntesis.
+
+## Estado y evidencia histórica (28 nov 2026)
+| ID | Qué / por qué | Resultado / evidencia |
+|---|---|---|
+| M01 | Webhook WhatsApp y envío para piloto real | Recepción y envío confirmados en sesión previa; SQL mostró 2 entrantes y 1 saliente. No revalidado en esta sesión. Número de prueba; restricciones Meta. |
+| M02 | Auth y sesión persistente para acceso | Admin inició sesión y vio mensaje real en sesión previa. |
+| M03 | Equipo y asignaciones para separar roles | Migración kelo_team_assignment_v1; función kelo-team-create v2; alta por alias/teléfono/correo implementada, prueba vendedor pendiente. |
+| M04 | Cola anónima para proteger contactos | Migración private_opportunity_queue; kelo-opportunities v1. Solicitud e historial parcial; aprobación, envío anónimo y pruebas de aislamiento pendientes. Vendedor no debe acceder a números por REST. |
+| M05 | Dashboard y gráficos para medir actividad | Commits 10cec, 41c, f658; gráficos sobre mensajes cargados; verificación visual pendiente, no representan métricas globales. |
+| M06 | Evitar autocompletado y permitir identificadores | Commits a295, 17e78, a306a78; prueba real y posibles colisiones de alias pendientes. |
+| M07 | Continuidad entre agentes | Esta memoria, roadmap y protocolo; no modifica código operativo. |
+
+## Próxima acción única
+Completar flujo de vendedor: alta/login, cola anónima, solicitud, aprobación atómica, historial y envío autorizado sin exponer teléfono. Probar con dos vendedores y admin; verificar denegación cruzada y registrar evidencia. Después CRM y agenda sin IA.
+
+## Decisiones y límites
+- No activar IA ni gastos sin autorización. No confundir piloto con producción.
+- No mostrar métricas ficticias como reales. No exponer claves, teléfonos ni conversaciones en documentación.
+- Mantener GitHub Pages como frontend actual; secretos exclusivamente backend.
+- No cambiar contratos maestros sin decisión documentada. Usar APIs oficiales.
+- Evidencia histórica anterior procede de sesiones previas; verificar estado actual antes de editar.
+
+## Registro de cada intervención
+Añadir una línea al finalizar, incluso si falla:
+Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y resultado (PASS/FAIL/NO PROBADO) | siguiente paso/bloqueo.
+2026-11-28 | ChatGPT | M07 | memoria y coordinación | docs/PROJECT_MEMORY.md | creación documental, sin prueba funcional | completar flujo vendedor.
+
+## Compactación
+Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
