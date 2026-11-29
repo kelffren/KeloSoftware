@@ -99,3 +99,29 @@ body:has(#workspace:not([hidden])){background:#f5f5f2}body:has(#workspace:not([h
 .kc-root .kc-msg-actions{opacity:.75}
 .kc-root .kc-thread textarea{border-radius:18px;background:#f5f7f8}
 @media(max-width:900px){.kc-root .kc-nav{padding:12px}.kc-root .kc-thread{min-width:0}.kc-root .kc-log{padding:10px}.kc-root .kc-tabs button{min-width:0}.kc-root .kc-msg-actions button{font-size:11px;padding:4px}.kc-root .kc-thread header{padding:10px}}
+
+/* Connect conversation experience */
+#connectView .kc{height:calc(100dvh - 150px);min-height:420px;grid-template-columns:minmax(250px,310px) minmax(0,1fr) minmax(210px,260px)}
+#connectView .kc-tabs{grid-template-columns:repeat(4,minmax(0,1fr));background:#211e18}
+#connectView .kc-tabs button{color:#b7ab96;font-size:12px}
+#connectView .kc-tabs button[aria-pressed=true]{background:#393124;color:#f4d79b}
+#connectView .kc-list>button:has(.kc-room-avatar){display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;min-height:68px;border:0;border-bottom:1px solid #302b22;border-radius:8px}
+#connectView .kc-room-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#393124;color:#f4d79b;font-weight:700}
+#connectView .kc-room-copy{display:grid;gap:4px;min-width:0}
+#connectView .kc-room-copy small,#connectView .kc-room-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#connectView .kc-list em{grid-column:3;grid-row:1}
+#connectView .kc-log{background:#141714;background-image:radial-gradient(#ffffff09 1px,transparent 1px);background-size:20px 20px;overscroll-behavior:contain;min-height:0;gap:7px}
+#connectView .kc-msg{align-self:flex-start;position:relative;background:#262b27;border:0;padding:9px 34px 9px 12px;border-radius:4px 14px 14px 14px}
+#connectView .kc-msg.mine{align-self:flex-end;background:#234c3d;border-radius:14px 4px 14px 14px}
+#connectView .kc-message-menu{position:absolute;top:4px;right:5px}
+#connectView .kc-message-menu summary{cursor:pointer;list-style:none;padding:0 6px;color:#c9d3cc;font-size:20px}
+#connectView .kc-message-menu[open]{z-index:3}
+#connectView .kc-msg-actions{position:absolute;right:0;top:22px;width:200px;background:#202722;border:1px solid #526458;border-radius:12px;padding:8px;box-shadow:0 8px 24px #0007}
+#connectView .kc-thread form{grid-template-columns:minmax(0,1fr) auto;gap:6px;flex-shrink:0}
+#connectView .kc-thread textarea{min-height:44px;max-height:110px;background:#252b27;color:#fff;border-color:#45534a;font-size:16px;resize:none}
+#connectView .kc-reply,#connectView .kc-emojis{grid-column:1/-1}
+#connectView .kc-emojis button{min-height:28px;padding:2px 6px}
+#connectView .kc-tools{align-items:center;gap:4px}
+#connectView .kc-tools .primary{background:#168367;color:white;border:0}
+@media(max-width:1100px) and (min-width:901px){#connectView .kc{grid-template-columns:240px minmax(0,1fr)}#connectView .kc-info{display:none}#connectView .kc.show-info .kc-info{display:flex;grid-column:2;grid-row:1}#connectView .kc.show-info .kc-thread{display:none}#connectView .kc-back{display:inline-flex}}
+@media(max-width:900px){#connectView .kc{grid-template-columns:1fr;height:calc(100dvh - 155px);min-height:320px;border-radius:12px}#connectView .kc-msg{max-width:88%}#connectView .kc-thread form{padding-bottom:max(8px,env(safe-area-inset-bottom))}#connectView .kc-tools button{padding:8px;font-size:12px}}
