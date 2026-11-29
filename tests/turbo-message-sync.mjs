@@ -1,1 +1,17 @@
-import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';const {createMessageSync}=await import('data:text/javascript;base64,'+Buffer.from(await readFile('site/core/turbo-message-sync.js')).toString('base64'));let time=0;const sync=createMessageSync({now:()=>time});const a={id:'a',ts:'2026-01-01T00:00:00Z'},b={id:'b',ts:a.ts};assert.deepEqual(await sync.read('one',async c=>{assert.equal(c,null);return [a]}),[a]);assert.deepEqual(await sync.read('one',async c=>{assert.equal(c,a.ts);return [a,b]}),[a,b]);time=60001;assert.deepEqual(await sync.read('one',async c=>{assert.equal(c,null);return [b]}),[b]);sync.reset();await sync.read('two',async c=>{assert.equal(c,null);return []});console.log('Message delta PASS');
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+const { createMessageSync } = await import(pathToFileURL('site/core/turbo-message-sync.js'));
+let time = 0;
+const sync = createMessageSync({ now: () => time });
+const a = { id: 'a', ts: '2026-01-01T00:00:00Z' }, b = { id: 'b', ts: a.ts };
+assert.deepEqual(await sync.read('one', async c => { assert.equal(c, null); return [a]; }), [a]);
+assert.deepEqual(await sync.read('one', async c => { assert.equal(c, a.ts); return [a, b]; }), [a, b]);
+time = 60001;
+assert.deepEqual(await sync.read('one', async c => { assert.equal(c, null); return [b]; }), [b]);
+sync.reset();
+await sync.read('two', async c => { assert.equal(c, null); return []; });
+const numeric = createMessageSync({ now: () => 0 });
+const older = { id: 'm2', ts: 1_700_000_000_000 };
+const newer = { id: 'm1', ts: 1_700_000_000_100 };
+assert.deepEqual(await numeric.read('n', async () => [newer, older]), [older, newer]);
+console.log('Message delta PASS');

@@ -1,3 +1,11 @@
-// Append-oriented message sync; periodic full reconciliation handles edits/deletes.
-export function createMessageSync({fullEvery=60000,limit=1000,now=Date.now}={}){
-let state=null;return {reset(){state=null},async read(scope,fetchRows){const previous=state;const full=!previous||previous.scope!==scope||now()-previous.fullAt>=fullEvery||!previous.rows.length;const cursor=full?null:previous.rows.at(-1).ts;let rows=await fetchRows(cursor);let reconcile=full;if(!full&&rows.length>=limit){rows=await fetchRows(null);reconcile=true}const merged=new Map();for(const row of reconcile?rows:[...previous.rows,...rows])merged.set(String(row.id),row);const result=[...merged.values()].sort((a,b)=>Date.parse(a.ts)-Date.parse(b.ts)||String(a.id).localeCompare(String(b.id))).slice(-limit);if(state===previous)state={scope,rows:result,fullAt:reconcile?now():previous.fullAt};return result}}}
+import { createDeltaSync } from './turbo-delta.js';
+
+// WhatsApp adapter. fetchRows still receives the raw timestamp (or null) so existing
+// PostgREST `ts=gte` calls keep working. Equal timestamps stay because the boundary row is inclusive.
+export function createMessageSync(options) {
+  const sync = createDeltaSync(options);
+  return {
+    reset() { sync.reset(); },
+    read(scope, fetchRows) { return sync.read(scope, cursor => fetchRows(cursor ? cursor.ts : null)); }
+  };
+}
