@@ -1,0 +1,2 @@
+# Agent task reservation
+Before editing, open a GitHub issue or record a task with: agent role, task ID, base SHA, allowed paths, shared dependencies, acceptance tests, rollback, and explicit production authorization if applicable. Use a separate branch. Coordinate shared files before editing. A task reservation is advisory until enforced by an independent service. PR must disclose tests and conflicts. Never merge a failed check.
