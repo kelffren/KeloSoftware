@@ -12,4 +12,5 @@ Actualizado 2026-11-28. Ver [memoria operativa](PROJECT_MEMORY.md) para evidenci
 | R08 | Tienda, pedidos, pagos, ledger y comisiones | Pendiente | Flujo verificable conforme a documentos maestros. |
 | R09 | Inventario y productos | Pendiente | Existencias y movimientos verificables. |
 | R10 | IA comercial | Aplazada | No iniciar sin autorización; preparar datos y contratos independientes del modelo. |
-Siguiente: R02, luego R03/R04/R05. No considerar completada ninguna fase sin pruebas. Ver [configuración inicial](INBOX-SETUP.md).
+| R11 | KELO Workspace: oficina virtual | Pendiente | Directorio real, perfiles, presencia en tiempo real, estados, departamentos, salas y chat interno con permisos; voz como subfase posterior, sujeta a infraestructura y coste. |
+Siguiente: R02, luego presencia y directorio de R11 en paralelo con R03/R04/R05. Chat interno y voz después de validar permisos. No considerar completada ninguna fase sin pruebas. Ver [configuración inicial](INBOX-SETUP.md).
