@@ -1,0 +1,47 @@
+-- Synthetic users and messages, automatically rolled back. Never contacts Meta.
+begin;
+do $$
+declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); boss uuid:=gen_random_uuid();
+  op uuid; ticket uuid:=gen_random_uuid(); task_id uuid; detail jsonb; denied boolean:=false;
+  acct text:=gen_random_uuid()::text; phone text:='15550100000';
+begin
+  insert into auth.users(id,raw_app_meta_data) values(a,'{}'),(b,'{}'),(boss,'{"kelo_admin":true}');
+  insert into public.kelo_team(user_id,display_name,active) values(a,'A',true),(b,'B',true);
+  insert into public.kelo_accounts values(acct,'QA','');
+  insert into public.kelo_messages(account,id,peer,body,direction,ts) values(acct,'m1',phone,'test','in',extract(epoch from now())::bigint-4000);
+  select id into strict op from public.kelo_opportunities where account=acct and peer=phone;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',a)::text,true);
+  if not exists(select from public.kelo_crm_queue() where id=op and attention='unattended' and label<>phone and available) then raise exception 'queue'; end if;
+  perform public.kelo_crm_action(op,'claim');
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
+  perform public.kelo_crm_action(op,'claim');
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',boss,'app_metadata',jsonb_build_object('kelo_admin',true))::text,true);
+  perform public.kelo_crm_action(op,'approve',jsonb_build_object('seller',a));
+  begin perform public.kelo_crm_action(op,'approve',jsonb_build_object('seller',b)); exception when others then denied:=true; end;
+  if not denied then raise exception 'second approval'; end if;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
+  set local role authenticated;
+  if exists(select from public.kelo_messages where account=acct) or exists(select from public.kelo_assignments where account=acct) then raise exception 'raw contact visible'; end if;
+  if has_function_privilege('authenticated','public.kelo_crm_reserve_send(uuid,uuid,uuid,text)','EXECUTE') then raise exception 'private send RPC'; end if;
+  denied:=false;
+  begin perform public.kelo_crm_action(op,'detail'); exception when others then denied:=true; end;
+  if not denied or exists(select from public.kelo_crm_queue() where id=op) then raise exception 'isolation'; end if;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',a)::text,true);
+  perform public.kelo_crm_action(op,'profile','{"stage":"negotiation","products":"Studs","tags":"regalo"}');
+  perform public.kelo_crm_action(op,'note','{"text":"prueba"}');
+  perform public.kelo_crm_action(op,'schedule',jsonb_build_object('kind','delivery','due',now()));
+  if not exists(select from public.kelo_crm_agenda() where opportunity_id=op and kind='delivery') then raise exception 'agenda'; end if;
+  detail:=public.kelo_crm_action(op,'detail');
+  if detail->>'stage'<>'negotiation' or jsonb_array_length(detail->'events')<>6 then raise exception 'profile/events'; end if;
+  task_id:=(detail->'tasks'->0->>'id')::uuid;
+  perform public.kelo_crm_action(op,'complete',jsonb_build_object('task',task_id));
+  reset role;
+  if public.kelo_crm_reserve_send(op,ticket,a,acct)<>phone then raise exception 'send reservation'; end if;
+  denied:=false;
+  begin perform public.kelo_crm_reserve_send(op,ticket,a,acct); exception when unique_violation then denied:=true; end;
+  if not denied then raise exception 'duplicate reservation'; end if;
+  insert into public.kelo_messages(account,id,peer,body,direction,ts) values(acct,'m2',phone,'ok','out',extract(epoch from now())::bigint*1000);
+  if not exists(select from public.kelo_crm_queue() where id=op and attention='answered' and next_due is null) then raise exception 'reply/task'; end if;
+end $$;
+select 'PASS' as commercial_crm;
+rollback;
