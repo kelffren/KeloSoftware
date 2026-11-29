@@ -169,7 +169,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
         picker.click();
       });
     } else {
-      button(info,'Solicitar conversación', async()=>{ const result=await rpc('request_dm',{user:profile.id}); status(result.ready?'La conversación ya existe':'Solicitud enviada'); if(result.room) await openRoom(result.room); else await refresh(); }, 'primary');
+      button(info,'Iniciar chat privado', async()=>{ const result=await rpc('request_dm',{user:profile.id}); status(result.ready?'La conversación ya existe':'Solicitud enviada'); if(result.room) await openRoom(result.room); else await refresh(); }, 'primary');
       button(info, profile.blocked?'Desbloquear':'Bloquear', async()=>{ await rpc(profile.blocked?'unblock':'block',{user:profile.id}); await refresh(); await showProfile(user); });
     }
   }
@@ -186,7 +186,9 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       const mine=sameId(message.author, home?.me.id);
       const row=el('article'); row.className='kc-msg'+(mine?' mine':'')+(message.deleted_at?' deleted':'');
       const meta=el('div'); meta.className='kc-meta';
-      meta.append(el('strong', message.name), el('time', when(message.created_at)+(message.edited_at?' · editado':'')));
+      const author=el(mine?'strong':'button',message.name);
+      if(!mine){author.type='button';author.className='kc-author';author.setAttribute('aria-label','Abrir perfil y chat privado con '+message.name);author.onclick=()=>showProfile(message.author).catch(error=>status(error.message));}
+      meta.append(author, el('time', when(message.created_at)+(message.edited_at?' · editado':'')));
       row.append(meta);
       if (message.reply) row.append(el('blockquote', message.reply.name+' · '+(message.reply.body||'Mensaje eliminado')));
       row.append(el('p', message.deleted_at?'Mensaje eliminado':message.body));
