@@ -1,0 +1,21 @@
+name: Inbox CI
+on: [push, pull_request]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: node --check server.mjs && node --check gateway/worker.mjs
+      - run: |
+          npm start > /tmp/kelo.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:3000/health | grep -q setup_required; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/kelo.log
+          exit 1
