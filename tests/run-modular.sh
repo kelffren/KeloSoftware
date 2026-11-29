@@ -4,3 +4,9 @@ cd "$(dirname "$0")/.."
 node --experimental-default-type=module --check site/app.js
 node --experimental-default-type=module tests/modular-core.mjs
 node --experimental-default-type=module tests/modular-analytics.mjs
+
+node --experimental-default-type=module tests/session-storage.mjs
+
+node --experimental-default-type=module tests/token-renewal.mjs
+
+node --experimental-default-type=module tests/navigation.mjs
