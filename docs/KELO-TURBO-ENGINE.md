@@ -1,0 +1,4 @@
+# Turbo Engine rollout
+Phase P0/P1: preserve previous complete static release, validate cached objects before navigation, fallback to previous complete release on missing cache objects, persist storage best effort, low priority idle prefetch of same-origin module navigation, local boot metrics.
+No authenticated data is cached. No offline mutations or automatic message retries until server idempotency and authorization are verified.
+Pending: browser integration tests, runtime boot-failure rollback, cache eviction, Delta Sync, Smart Queue, media, user-scoped offline storage. No measured speedup claimed.
