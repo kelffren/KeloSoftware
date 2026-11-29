@@ -279,6 +279,9 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     event.preventDefault(); if (!selected || send.disabled) return;
     const roomAtSend=selected; const text=field.value.trim(); if (!text && !pendingFile) return;
     send.disabled=true;
+    const optimistic=!editing&&!pendingFile;
+    let pending;
+    if(optimistic){pending=el('article');pending.className='kc-msg mine kc-pending';pending.append(el('p',text),el('small','Enviando…'));log.append(pending);log.scrollTop=log.scrollHeight;field.value='';}
     try {
       if (editing) { await rpc('edit',{message:editing.id, body:text}); editing=null; }
       else {
@@ -290,9 +293,9 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
         }
         await rpc('send',{room:selected, body:text||pendingFile.name, reply_to:reply?.id||null, client_id:crypto.randomUUID(), attachment});
       }
-      if(sameId(selected,roomAtSend)){field.value=''; pendingFile=null; file.value=''; reply=null; replyBar.hidden=true; await openRoom(roomAtSend,{keep:true});}
-    } catch(error) { status(error.message); }
-    finally { send.disabled=false; }
+      if(sameId(selected,roomAtSend)){if(!optimistic)field.value=''; pendingFile=null; file.value=''; reply=null; replyBar.hidden=true; await openRoom(roomAtSend,{keep:true});}
+    } catch(error) { if(optimistic&&sameId(selected,roomAtSend)){pending?.remove();if(!field.value)field.value=text;} status(error.message); }
+    finally { pending?.remove(); send.disabled=false; }
   };
   async function open() {
     await rpc('presence',{state:document.hidden?'away':'online'}).catch(error=>status(error.message));
