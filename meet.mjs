@@ -30,6 +30,10 @@ export function mountMeet(app,adminKey){
  });
  app.get('/meet-api/:id/signal',(q,s)=>{
   const {r,role}=q.meet,after=Number(q.query.after||0);
-  s.json(r.queues[role].filter(x=>x.id>after));
+  if(!Number.isSafeInteger(after)||after<0||after>r.seq)return s.sendStatus(400);
+  const queue=r.queues[role];
+  // Acknowledged signals can be discarded; keep unacknowledged messages for retry.
+  while(queue.length&&queue[0].id<=after)queue.shift();
+  s.json(queue);
  });
 }
