@@ -148,11 +148,21 @@ export function createMeetFloatSession(options = {}) {
     phase = 'PRESSING';
     lifted = false;
     pointer = {
-      id: e.id, x0: e.x, y0: e.y, x: e.x, y: e.y, t0: e.t, cancelled: false,
+      id: e.id, x0: e.x, y0: e.y, x: e.x, y: e.y, t0: e.t,
       samples: [{ t: e.t, x: e.x, y: e.y }]
     };
     emit('press');
     return { action: 'press' };
+  }
+
+  function armDrag() {
+    if (!pointer || phase === 'DRAGGING') return;
+    phase = 'DRAGGING';
+    lifted = true;
+    pointer.grabX = pointer.x0 - pos.x;
+    pointer.grabY = pointer.y0 - pos.y;
+    pos = clampPos(pointer.x - pointer.grabX, pointer.y - pointer.grabY, bounds);
+    emit('lift');
   }
 
   function move(e) {
@@ -162,7 +172,7 @@ export function createMeetFloatSession(options = {}) {
     pointer.samples.push({ t: e.t, x: e.x, y: e.y });
     const cutoff = e.t - 90;
     while (pointer.samples.length > 2 && pointer.samples[0].t < cutoff) pointer.samples.shift();
-    if (phase === 'PRESSING' && Math.hypot(e.x - pointer.x0, e.y - pointer.y0) > SLOP) pointer.cancelled = true;
+    if (phase === 'PRESSING' && Math.hypot(e.x - pointer.x0, e.y - pointer.y0) > SLOP) armDrag();
     if (phase === 'DRAGGING') {
       pos = clampPos(e.x - pointer.grabX, e.y - pointer.grabY, bounds);
       emit('move');
@@ -194,7 +204,7 @@ export function createMeetFloatSession(options = {}) {
     if (!pointer || !e || e.id !== pointer.id) return { action: 'ignore' };
     pointer.samples.push({ t: e.t, x: e.x, y: e.y });
     const started = pointer;
-    const cancelled = pointer.cancelled;
+    if (phase === 'PRESSING' && Math.hypot(e.x - started.x0, e.y - started.y0) > SLOP) armDrag();
     if (phase === 'DRAGGING') {
       const result = beginSnap(e.t);
       pointer = null;
@@ -203,7 +213,7 @@ export function createMeetFloatSession(options = {}) {
     pointer = null;
     lifted = false;
     const dist = Math.hypot(e.x - started.x0, e.y - started.y0);
-    if (cancelled || dist > SLOP) {
+    if (dist > SLOP) {
       phase = 'IDLE';
       emit('idle');
       return { action: 'none' };
@@ -241,13 +251,7 @@ export function createMeetFloatSession(options = {}) {
   }
 
   function tick(t) {
-    if (phase === 'PRESSING' && pointer && !pointer.cancelled && t - pointer.t0 >= LONG_MS) {
-      phase = 'DRAGGING';
-      lifted = true;
-      pointer.grabX = pointer.x - pos.x;
-      pointer.grabY = pointer.y - pos.y;
-      emit('lift');
-    }
+    if (phase === 'PRESSING' && pointer && t - pointer.t0 >= LONG_MS) armDrag();
     if (phase !== 'SNAPPING' || !snap) return;
     const dt = Math.min(0.034, Math.max(0.001, (t - snap.last) / 1000));
     snap.last = t;
@@ -546,6 +550,7 @@ export function mountMeetDock({
     restore.hidden = !(live && mode === 'HIDDEN');
     capture.hidden = mode === 'EXPANDED' || mode === 'HIDDEN' || !live;
     dock.tabIndex = live && mode !== 'HIDDEN' ? 0 : -1;
+    frame.style.pointerEvents = dock.classList.contains('is-mini') ? 'none' : 'auto';
     document.documentElement.classList.toggle('kelo-call', live);
     if (!live) return;
     if (mode === 'EXPANDED') {
@@ -608,14 +613,19 @@ export function mountMeetDock({
     };
     requestAnimationFrame(step);
   }
-  function point(e) {
-    return { id: e.pointerId, x: e.clientX, y: e.clientY, t: now() };
+  function pointFrom(id, x, y) {
+    return { id, x, y, t: now() };
   }
-  function finish(e, cancel) {
-    if (gestureDone || activePointer == null || e.pointerId !== activePointer) return;
+  function point(e) {
+    return pointFrom(e.pointerId, e.clientX, e.clientY);
+  }
+  function finish(id, x, y, cancel) {
+    if (gestureDone || activePointer == null || id !== activePointer) return;
     gestureDone = true;
     activePointer = null;
-    const result = cancel ? session.cancel(point(e)) : session.up(point(e));
+    touchOwned = false;
+    detach();
+    const result = cancel ? session.cancel(pointFrom(id, x, y)) : session.up(pointFrom(id, x, y));
     if (result.action === 'tap') showControls(!dock.classList.contains('show-controls'));
     if (result.action === 'double') { showControls(false); tell({ type: 'kelo-meet-mini', value: false }); }
     if (result.action === 'drag-end') persist();
@@ -624,24 +634,70 @@ export function mountMeetDock({
     publishPhase();
     ensureLoop();
   }
-  capture.addEventListener('pointerdown', e => {
-    if (e.button > 0 || capture.hidden) return;
-    e.preventDefault();
-    gestureDone = false;
-    activePointer = e.pointerId;
-    try { capture.setPointerCapture(e.pointerId); } catch { /* capture unsupported */ }
-    session.down(point(e));
-    ensureLoop();
-  }, { passive: false });
-  capture.addEventListener('pointermove', e => {
-    if (activePointer !== e.pointerId) return;
-    if (session.phase === 'DRAGGING') e.preventDefault();
+  function detach() {
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerCancel);
+  }
+  function onPointerMove(e) {
+    if (activePointer !== e.pointerId || gestureDone) return;
+    if (session.phase === 'DRAGGING' || session.phase === 'PRESSING') e.preventDefault();
     session.move(point(e));
     place();
+  }
+  function onPointerUp(e) {
+    if (e.pointerId !== activePointer) return;
+    finish(e.pointerId, e.clientX, e.clientY, false);
+  }
+  function onPointerCancel(e) {
+    if (e.pointerId !== activePointer) return;
+    finish(e.pointerId, e.clientX, e.clientY, session.phase !== 'DRAGGING');
+  }
+  function trackPointer(e) {
+    gestureDone = false;
+    activePointer = e.pointerId;
+    session.down(point(e));
+    ensureLoop();
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+  }
+  let touchOwned = false;
+  capture.addEventListener('pointerdown', e => {
+    if (e.button > 0 || capture.hidden || touchOwned) return;
+    e.preventDefault();
+    trackPointer(e);
   }, { passive: false });
-  capture.addEventListener('pointerup', e => finish(e, false));
-  capture.addEventListener('pointercancel', e => finish(e, true));
-  capture.addEventListener('lostpointercapture', e => finish(e, true));
+  capture.addEventListener('touchstart', e => {
+    if (capture.hidden || (activePointer != null && !gestureDone)) return;
+    if (e.touches.length !== 1) return;
+    e.preventDefault();
+    touchOwned = true;
+    const t = e.changedTouches[0];
+    gestureDone = false;
+    activePointer = t.identifier;
+    session.down(pointFrom(t.identifier, t.clientX, t.clientY));
+    ensureLoop();
+  }, { passive: false });
+  capture.addEventListener('touchmove', e => {
+    if (capture.hidden || activePointer == null || gestureDone) return;
+    const t = [...e.changedTouches].find(touch => touch.identifier === activePointer);
+    if (!t) return;
+    e.preventDefault();
+    session.move(pointFrom(t.identifier, t.clientX, t.clientY));
+    place();
+  }, { passive: false });
+  capture.addEventListener('touchend', e => {
+    const t = [...e.changedTouches].find(touch => touch.identifier === activePointer);
+    if (!t) return;
+    e.preventDefault();
+    finish(t.identifier, t.clientX, t.clientY, false);
+  }, { passive: false });
+  capture.addEventListener('touchcancel', e => {
+    const t = [...e.changedTouches].find(touch => touch.identifier === activePointer);
+    if (!t) return;
+    finish(t.identifier, t.clientX, t.clientY, session.phase !== 'DRAGGING');
+  });
   capture.addEventListener('contextmenu', e => e.preventDefault());
   dock.addEventListener('contextmenu', e => e.preventDefault());
   dock.addEventListener('keydown', e => {
@@ -751,7 +807,7 @@ export function mountMeetDock({
   });
   window.addEventListener('blur', () => {
     if (activePointer == null) return;
-    finish({ pointerId: activePointer }, true);
+    finish(activePointer, session.pos.x, session.pos.y, session.phase !== 'DRAGGING');
   });
   const onViewport = () => sync(false);
   window.addEventListener('resize', onViewport);

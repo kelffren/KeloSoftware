@@ -63,7 +63,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-11-30 UTC | Codex | Turbo workspace | CRM virtualizado, Connect sin recarga, DDD y reclamaciones offline por usuario. Rama turbo/workspace-performance, migración turbo_crm_receipts aplicada. Prueba SQL transaccional PASS, Chromium CI 14 filas visibles de 1.000 y replay único, Node y Guardian aprobados. Validar Safari y uso con sesión real.
 
-2026-11-30 UTC | Grok | Meet float | Ventana minimizada arrastrable con capa de gesto, esquinas, ocultar distinto de colgar y sin recargar el iframe. El service worker no recarga durante la llamada. | este commit | tests/meet-float.mjs PASS; Playwright Chromium p95 16.7ms PASS; WebKit y iPhone físico NO PROBADO en este entorno | abrir la app publicada en el iPhone y arrastrar la llamada minimizada.
+2026-11-30 UTC | Grok | Meet float drag | El arrastre se cancelaba si el dedo se movía antes de 180 ms y Safari soltaba la captura. Ahora el movimiento inicia el arrastre, el toque se escucha en la capa superior y el iframe minimizado no recibe el dedo. | este commit | tests/meet-float.mjs y Chromium PASS; iPhone físico NO PROBADO | volver a abrir la app y arrastrar la ventana minimizada.
 
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
