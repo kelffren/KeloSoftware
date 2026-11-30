@@ -39,6 +39,7 @@ app.post('/api/whatsapp/signup/complete',wrap(async(q,s)=>{
  if(!phoneId){const eligible=numbers.filter(n=>n.is_on_biz_app===true&&n.platform_type==='CLOUD_API');if(eligible.length!==1)throw Error('Phone selection required or no eligible coexistence number');phoneId=eligible[0].id;}
  if(!numbers.some(n=>n.id===phoneId))throw Error('Phone not found in WABA');
  const p=await graph(phoneId+'?fields=id,display_phone_number,verified_name,is_on_biz_app,platform_type',token);
+ if(p.is_on_biz_app!==true||p.platform_type!=='CLOUD_API')throw Error('Coexistence not verified; no account changes made');
  await graph(wabaId+'/subscribed_apps',token,{});
  await store('accounts','on_conflict=id',{id:phoneId,label:p.display_phone_number||p.verified_name||phoneId,token:seal(token)},'resolution=merge-duplicates,return=minimal');
  s.json({id:phoneId,label:p.display_phone_number||phoneId,subscribed:true,coexistence:p.is_on_biz_app===true&&p.platform_type==='CLOUD_API'});
