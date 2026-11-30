@@ -6,3 +6,4 @@ export function loginIdentifier(value){const raw=value.trim().toLowerCase();if(r
 
 export async function request(url,opts={}){const method=(opts.method||'GET').toUpperCase();if(method!=='GET'||opts.body||opts.signal){stats.requests++;return perform(url,opts)}const headers=[...new Headers(opts.headers).entries()].sort();const key=JSON.stringify([String(url),headers,opts.credentials,opts.cache,opts.mode,opts.redirect,opts.referrer,opts.referrerPolicy,opts.integrity]);let pending=inflight.get(key);if(pending){stats.shared++;return structuredClone(await pending)}stats.requests++;pending=queue.submit(()=>perform(url,opts));inflight.set(key,pending);try{return structuredClone(await pending)}catch(e){stats.errors++;throw e}finally{if(inflight.get(key)===pending)inflight.delete(key)}}
 export function requestMetrics(){return {...stats,active:inflight.size,queue:queue.metrics()}}
+if(typeof window!=='undefined')window.keloRequestMetrics=requestMetrics;

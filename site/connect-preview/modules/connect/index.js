@@ -1,5 +1,6 @@
 import { connectSocket } from './realtime.js';
 import { initials, presenceLabel, reactions, sameId } from './format.js';
+import { preparePhoto } from '../../../core/turbo-media.js';
 
 const el=(tag, text='')=>Object.assign(document.createElement(tag), {textContent:text});
 const when=(value)=>value?new Date(value).toLocaleString('es-US'):'';
@@ -306,7 +307,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
         button(info,'Editar grupo', ()=>ask('Editar grupo',[{name:'name', label:'Nombre', value:room.name, maxLength:80},{name:'description', label:'Descripción', value:room.description, maxLength:500, required:false}], 'Guardar', async inputs=>{ await rpc('group_update',{room:room.id, name:inputs.name.value, description:inputs.description.value}); await openRoom(room.id); }));
         button(info,'Imagen del grupo', async()=>{
           const picker=el('input'); picker.type='file'; picker.accept='image/jpeg,image/png,image/webp';
-          picker.onchange=async()=>{ const chosen=picker.files?.[0]; if(!chosen) return; const ticket=await rpc('upload_ticket',{purpose:'room', room:room.id, name:chosen.name, mime:chosen.type, bytes:chosen.size}); await upload(ticket.path, chosen); await rpc('group_update',{room:room.id, image_path:ticket.path}); await openRoom(room.id); };
+          picker.onchange=async()=>{ const raw=picker.files?.[0]; if(!raw) return; const chosen=await preparePhoto(raw); const ticket=await rpc('upload_ticket',{purpose:'room', room:room.id, name:chosen.name, mime:chosen.type, bytes:chosen.size}); await upload(ticket.path, chosen); await rpc('group_update',{room:room.id, image_path:ticket.path}); await openRoom(room.id); };
           picker.click();
         });
       }
@@ -329,7 +330,7 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   }
   search.oninput=renderHome;
   attach.onclick=()=>file.click();
-  file.onchange=()=>{ pendingFile=file.files?.[0]||null; replyBar.hidden=false; replyBar.textContent=pendingFile?'Archivo listo · '+pendingFile.name:''; };
+  file.onchange=async()=>{ const raw=file.files?.[0]||null; pendingFile=raw&&raw.type.startsWith('image/')&&raw.type!=='image/gif'?await preparePhoto(raw):raw; replyBar.hidden=false; replyBar.textContent=pendingFile?'Archivo listo · '+pendingFile.name:''; };
   emojiBar.onclick=event=>{ if (event.target.dataset.emoji) field.value+=event.target.dataset.emoji; field.focus(); };
   field.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&matchMedia('(pointer:fine)').matches){event.preventDefault();if(!send.disabled)composer.requestSubmit();}});
   field.addEventListener('input', ()=>{

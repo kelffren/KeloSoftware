@@ -7,7 +7,7 @@ const element = (tag,text) => Object.assign(document.createElement(tag),{textCon
 
 export function commercialWorkspace({rpc,send,admin,team,status}) {
   const list=document.getElementById('crmQueue'), card=document.getElementById('crmCard'), filter=document.getElementById('crmFilter');
-  let rows=[], agenda=[], selected='', version=0, selection=0, dirty=false;
+  let rows=[], agenda=[], selected='', version=0, selection=0, dirty=false, signature='';
   card.addEventListener('input',()=>{dirty=true});
   const action=(id,name,data={})=>rpc('action',{p_id:id,p_action:name,p_data:data});
   function button(parent,label,run) {
@@ -45,7 +45,11 @@ export function commercialWorkspace({rpc,send,admin,team,status}) {
     const epoch=++version;
     const result=await Promise.all([rpc('queue'),rpc('agenda')]);
     if(epoch!==version)return;
-    [rows,agenda]=result;renderQueue();
+    const nextSignature=JSON.stringify(result);
+    const changed=nextSignature!==signature;
+    signature=nextSignature;
+    [rows,agenda]=result;
+    if(changed)renderQueue();
     if(selected && !rows.some(o=>o.id===selected)){selection++;selected='';card.replaceChildren()}
     if(!selected)card.textContent='Selecciona una oportunidad.';
   }
@@ -115,5 +119,5 @@ export function commercialWorkspace({rpc,send,admin,team,status}) {
       if(selected && !dirty && !card.contains(document.activeElement))await open(selected);
     }catch(e){status(e.message)}
   },30000);
-  return {refresh,reset(){version++;selection++;rows=[];agenda=[];selected='';filter.value='';card.replaceChildren();list.replaceChildren()}};
+  return {refresh,reset(){version++;selection++;rows=[];agenda=[];selected='';signature='';filter.value='';card.replaceChildren();list.replaceChildren()}};
 }
