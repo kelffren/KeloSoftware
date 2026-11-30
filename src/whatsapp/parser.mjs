@@ -23,7 +23,7 @@ function preview(message) {
     image: 'Imagen', audio: 'Audio', video: 'Video', document: 'Documento', sticker: 'Sticker',
     location: 'Ubicación', contacts: 'Contacto', interactive: 'Interactivo', button: 'Botón', system: 'Sistema'
   };
-  const extra = part.caption || part.filename || part.body || '';
+  const extra = part.caption || part.filename || part.text || part.button_reply?.title || part.list_reply?.title || part.body?.text || (typeof part.body === 'string' ? part.body : '');
   return (`[${names[type] || type}] ${extra}`).trim().slice(0, 4000);
 }
 
@@ -65,7 +65,7 @@ export function parseWebhook(payload) {
         for (const message of value.messages || []) out.messages.push(rowFrom(message, { account, direction: 'in', source: 'unknown', peer: message.from }));
         for (const status of value.statuses || []) out.statuses.push({ account, id: status.id, status: status.status, ts: toSeconds(status.timestamp), recipient: status.recipient_id || null });
       } else if (field === 'smb_message_echoes') {
-        for (const message of value.message_echoes || []) out.echoes.push(rowFrom(message, { account, direction: 'out', source: 'mobile_app', peer: message.to }));
+        for (const message of [...(Array.isArray(value.message_echoes) ? value.message_echoes : []), ...(Array.isArray(value.smb_message_echoes) ? value.smb_message_echoes : [])]) out.echoes.push(rowFrom(message, { account, direction: 'out', source: 'mobile_app', peer: message.to }));
       } else if (field === 'history') {
         const chunks = value.history || value.messages || [];
         const threads = Array.isArray(chunks) ? chunks : [chunks];
