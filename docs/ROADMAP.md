@@ -15,3 +15,5 @@ Actualizado 2026-11-28. Ver [memoria operativa](PROJECT_MEMORY.md) para evidenci
 | R11 | KELO Workspace: oficina virtual | Pendiente | Directorio real, perfiles, presencia en tiempo real, estados, departamentos, salas y chat interno con permisos; voz como subfase posterior, sujeta a infraestructura y coste. |
 | R12 | KELO Prestige: reputación y logros | Pendiente | Perfil interno accesible desde nombre/avatar, icono de rango, métricas verificadas con periodo y denominador, cartera de logros y selección de hasta seis destacados. Depende de R02/R03/R06/R08/R11; reglas versionadas, deduplicación, reversión por cancelaciones y auditoría. |
 Siguiente: R02, luego presencia y directorio de R11 en paralelo con R03/R04/R05. Chat interno y voz después de validar permisos. No considerar completada ninguna fase sin pruebas. Ver [configuración inicial](INBOX-SETUP.md).
+
+Turbo transversal: cola CRM e historial virtualizados, navegación Connect en la sesión principal y distribución DDD implementadas en rama; medición iOS y validación de operaciones reales pendientes.

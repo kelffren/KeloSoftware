@@ -1,17 +1,31 @@
 import { clearUncertain, isUncertain, listUncertain, noteUncertain } from './turbo-queue.js';
 import { createLeader } from './turbo-leader.js';
 
-const DRAFT_KEY = 'kelo-draft-reply';
-
-export function readDraft(storage) {
-  try { return storage.getItem(DRAFT_KEY) || ''; } catch { return ''; }
-}
-
-export function writeDraft(storage, value) {
-  try {
-    if (!value) storage.removeItem(DRAFT_KEY);
-    else storage.setItem(DRAFT_KEY, String(value).slice(0, 4096));
-  } catch { /* private mode */ }
+// Drafts follow the authenticated account and recipient within this tab.
+export function scopedDraft(field, storage) {
+  const prefix='kelo.reply.';
+  let key='';
+  field.addEventListener('input',()=>{
+    if (!key) return;
+    try { if (field.value) storage.setItem(key,field.value.slice(0,4096)); else storage.removeItem(key); } catch {}
+  });
+  return {
+    select(owner,account,peer) {
+      const next=owner && account && peer ? prefix+JSON.stringify([owner,account,peer]) : '';
+      if (next===key) return;
+      key=next;field.value='';
+      try { if (key) field.value=storage.getItem(key)||''; } catch {}
+    },
+    sent(submittedKey,text) {
+      try { if (submittedKey && storage.getItem(submittedKey)===text) storage.removeItem(submittedKey); } catch {}
+      if(key===submittedKey && field.value===text) field.value='';
+    },
+    current:()=>key,
+    clear() {
+      try { for(const k of Object.keys(storage)) if(k.startsWith(prefix))storage.removeItem(k); } catch {}
+      key='';field.value='';
+    }
+  };
 }
 
 export function installSessionGuard() {
@@ -22,17 +36,11 @@ export function installSessionGuard() {
   const status = document.querySelector('#status');
   const logout = document.querySelector('#logout');
   if (!reply || !field || !logout) return;
-  const box = window.localStorage;
-  if (!field.value) {
-    const saved = readDraft(box);
-    if (saved) field.value = saved;
-  }
-  field.addEventListener('input', () => writeDraft(box, field.value));
+  try { localStorage.removeItem('kelo-draft-reply'); } catch {}
   reply.addEventListener('submit', event => {
     if (navigator.onLine) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    writeDraft(box, field.value);
     if (status) status.textContent = 'Sin conexión. El texto sigue como borrador y no se envió.';
   }, true);
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('kelo-session') : null;
@@ -41,12 +49,10 @@ export function installSessionGuard() {
     if (event.data?.type !== 'session-end' || remote) return;
     remote = true;
     clearUncertain();
-    writeDraft(box, '');
-    logout.click();
+    try { logout.click(); } finally { remote=false; }
   });
   logout.addEventListener('click', () => {
     clearUncertain();
-    writeDraft(box, '');
     if (!remote) channel?.postMessage({ type: 'session-end' });
   }, true);
   const leader = createLeader({

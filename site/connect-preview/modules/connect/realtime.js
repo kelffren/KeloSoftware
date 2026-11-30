@@ -11,7 +11,7 @@ export function isConnectChange(message) {
 }
 export function connectSocket({base, apikey, token, onChange, WebSocketImpl=globalThis.WebSocket}) {
   if (!WebSocketImpl) return {close(){}};
-  let socket, stopped=false, ref=0, timer=0;
+  let socket, stopped=false, ref=0, timer=0, joined=false, joinRef='', boundToken;
   const send=(topic, event, payload, joinRef)=>{
     socket?.send(JSON.stringify({topic, event, payload, ref:String(++ref), join_ref:joinRef||undefined}));
   };
@@ -20,6 +20,7 @@ export function connectSocket({base, apikey, token, onChange, WebSocketImpl=glob
     socket=new WebSocketImpl(realtimeUrl(base, apikey));
     socket.onopen=()=>{
       const access=typeof token==='function'?token():token;
+      boundToken=access; joinRef=String(ref+1);
       send('realtime:kelo-connect','phx_join',{
         access_token:access,
         config:{
@@ -33,15 +34,29 @@ export function connectSocket({base, apikey, token, onChange, WebSocketImpl=glob
             {event:'*',schema:'public',table:'kelo_connect_notifications'}
           ]
         }
-      }, '1');
+      }, joinRef);
     };
     socket.onmessage=event=>{
       let message; try { message=JSON.parse(event.data); } catch { return; }
+      if (message.topic==='realtime:kelo-connect') {
+        if (message.event==='phx_reply' && message.ref===joinRef)
+          joined=message.payload?.status==='ok' && !!message.payload?.response?.postgres_changes?.length;
+        if (message.event==='phx_error' || message.event==='phx_close' ||
+            (message.event==='system' && message.payload?.status==='error')) joined=false;
+      }
       if (isConnectChange(message)) onChange(message.payload.data);
     };
-    socket.onclose=()=>{ if (!stopped) timer=setTimeout(open, 4000); };
+    socket.onclose=()=>{ joined=false; if (!stopped) timer=setTimeout(open, 4000); };
   };
-  const beat=setInterval(()=>{ if (socket?.readyState===1) send('phoenix','heartbeat',{}); }, 25000);
+  const beat=setInterval(()=>{
+    if (socket?.readyState!==1) return;
+    const current=typeof token==='function'?token():token;
+    if (current && boundToken!==current) {
+      send('realtime:kelo-connect','access_token',{access_token:current},joinRef);
+      boundToken=current;
+    }
+    send('phoenix','heartbeat',{});
+  },25000);
   open();
-  return {close(){ stopped=true; clearInterval(beat); clearTimeout(timer); socket?.close(); }};
+  return {subscribed:()=>joined,close(){ joined=false; stopped=true; clearInterval(beat); clearTimeout(timer); socket?.close(); }};
 }

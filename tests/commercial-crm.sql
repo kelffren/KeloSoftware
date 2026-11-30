@@ -28,7 +28,12 @@ begin
   if not denied or exists(select from public.kelo_crm_queue() where id=op) then raise exception 'isolation'; end if;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',a)::text,true);
   perform public.kelo_crm_action(op,'profile','{"stage":"negotiation","products":"Studs","tags":"regalo"}');
-  perform public.kelo_crm_action(op,'note','{"text":"prueba"}');
+  perform public.kelo_crm_action_once(op,'note','{"text":"prueba"}',ticket);
+  perform public.kelo_crm_action_once(op,'note','{"text":"prueba"}',ticket);
+  denied:=false;
+  begin perform public.kelo_crm_action_once(op,'note','{"text":"otro"}',ticket);
+  exception when others then denied:=true; end;
+  if not denied then raise exception 'request collision'; end if;
   perform public.kelo_crm_action(op,'schedule',jsonb_build_object('kind','delivery','due',now()));
   if not exists(select from public.kelo_crm_agenda() where opportunity_id=op and kind='delivery') then raise exception 'agenda'; end if;
   detail:=public.kelo_crm_action(op,'detail');

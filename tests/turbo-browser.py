@@ -1,0 +1,50 @@
+from playwright.sync_api import sync_playwright
+import os
+import shutil
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('KELO_CHROME') or shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
+ c=b.new_context(viewport={'width':390,'height':844},service_workers='block')
+ pg=c.new_page(); errors=[]; pg.on('pageerror',lambda err:errors.append(str(err)))
+ claims=[]
+ def api(route):
+  url=route.request.url
+  if 'grant_type' in url: data={'user':{'id':'u','app_metadata':{'kelo_seller':True}},'access_token':'abc','refresh_token':'r','expires_at':4000000000}
+  elif 'kelo_crm_queue' in url:
+   off=int(url.split('offset=')[-1]);data=[{'id':str(i),'label':'Cliente '+str(i),'stage':'new','attention':'pending','requested':str(i) in claims} for i in range(off,min(1000,off+250))]
+  elif 'kelo_crm_action' in url: claims.append(route.request.post_data_json['p_id']);data={'ok':True}
+  elif 'kelo_connect' in url: data={'rooms':[], 'incoming':[], 'people':[], 'notifications':[]}
+  else: data=[]
+  route.fulfill(json=data)
+ pg.route('https://*.supabase.co/**',api)
+ pg.goto('http://localhost:8872')
+ pg.locator('#email').fill('tester');pg.locator('#key').fill('abcdefgh1234');pg.locator('#login button').click()
+ pg.wait_for_selector('#crmQueue button'); print('mounted CRM rows:',pg.locator('#crmQueue button').count()); assert pg.locator('#crmQueue button').count()<30
+ pg.locator('#crmQueue button').first.focus();pg.keyboard.press('End')
+ pg.get_by_role('button',name='Cliente 999',exact=False).click()
+ c.set_offline(True);pg.get_by_role('button',name='Solicitar oportunidad').click()
+ assert not claims and pg.evaluate("localStorage.getItem('kelo.claim.u.999')")=='1'
+ c.set_offline(False);pg.wait_for_function("!localStorage.getItem('kelo.claim.u.999')")
+ assert claims==['999']; print('Offline claim reconciled once')
+ pg.locator('[data-view=connect]').click()
+ pg.wait_for_selector('#connectView .kc')
+ pg.locator('[data-view=crm]').click()
+ pg.wait_for_selector('#crmQueue button')
+ assert pg.url=='http://localhost:8872/' and pg.evaluate("performance.getEntriesByType('navigation').length")==1
+ print('Chat navigation reused document',errors);assert not errors
+
+ # Check a real release and Cache Storage lifecycle in a separate clean browser context.
+ offline=b.new_context()
+ shell=offline.new_page()
+ shell.goto('http://localhost:8872/')
+ shell.wait_for_function("""async () => {
+   const cache=await caches.open('kelo-os-objects-v1');
+   const ready=await cache.match(location.origin+'/__kelo_meta__/ready');
+   return !!navigator.serviceWorker.controller && ready && await ready.json() ===
+     document.querySelector('meta[name=kelo-build]').content;
+ }""")
+ offline.set_offline(True)
+ shell.reload(wait_until='domcontentloaded')
+ shell.wait_for_selector('#login')
+ shell.wait_for_function("typeof window.keloTurboMetrics === 'function'")
+ assert shell.locator('#workspace').is_hidden()
+ print('Verified offline shell and module boot from staged release')

@@ -61,5 +61,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-11-30 UTC | Grok | Turbo integrate | Une `5264783` con el arreglo de caché de `278d60e`. Cuarentena de arranque, desalojo, delta de WhatsApp en Connect Preview, anotación de envíos inciertos sin reintento, diagnóstico de admin. | este commit | Node turbo/modular PASS; navegador y Pages de este commit NO PROBADO | esperar el workflow Deploy y abrir la app publicada.
 
+2026-11-30 UTC | Codex | Turbo workspace | CRM virtualizado, Connect sin recarga, DDD y reclamaciones offline por usuario. Rama turbo/workspace-performance, migración turbo_crm_receipts aplicada. Prueba SQL transaccional PASS, Chromium CI 14 filas visibles de 1.000 y replay único, Node y Guardian aprobados. Validar Safari y uso con sesión real.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
