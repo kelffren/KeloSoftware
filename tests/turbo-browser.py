@@ -27,5 +27,7 @@ with sync_playwright() as p:
  assert claims==['999']; print('Offline claim reconciled once')
  pg.locator('[data-view=connect]').click()
  pg.wait_for_selector('#connectView .kc')
+ pg.locator('[data-view=crm]').click()
+ pg.wait_for_selector('#crmQueue button')
  assert pg.url=='http://localhost:8872/' and pg.evaluate("performance.getEntriesByType('navigation').length")==1
  print('Chat navigation reused document',errors);assert not errors

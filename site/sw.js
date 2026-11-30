@@ -32,6 +32,7 @@ async function differential(c, file, previous, signal) {
   const missing = file.chunks.filter(p => !offsets.has(p.hash));
   const transferred = missing.reduce((sum,p) => sum+p.bytes,0);
   if (transferred > file.bytes/2 || missing.length > 6) return null;
+  if (file.gzipBytes && transferred + missing.length*256 >= file.gzipBytes) return null;
   const prior = await c.match(key(previous.sha));
   if (!prior) return null;
   const old = new Uint8Array(await prior.arrayBuffer()), data = new Uint8Array(file.bytes);

@@ -17,6 +17,11 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
   const claims = claimOutbox({actor, storage:localStorage, status,
     send:(owner,id) => rpc('action',{p_id:id,p_action:'claim',p_data:{}},owner)});
   window.addEventListener('online', () => { if (actor()) refresh().catch(e=>status(e.message)); });
+  window.addEventListener('storage',event=>{
+    const owner=actor();
+    if (owner && event.key?.startsWith('kelo.claim.'+owner+'.') && event.newValue===null &&
+        !document.hidden && !document.getElementById('crmView').hidden) refresh().catch(e=>status(e.message));
+  });
   function button(parent,label,run) {
     const b=element('button',label);
     b.type='button';
@@ -69,10 +74,13 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
     const row=rows.find(o=>o.id===id);
     if(!row)return;
     card.append(element('h2',row.label));
-    async function update(name,data) {
+    const receipts=new Map();
+    async function update(name,data={}) {
+      const input=JSON.stringify([name,data]);
+      if (!receipts.has(input)) receipts.set(input,crypto.randomUUID());
       card.inert=true;
       try {
-        await action(id,name,data);
+        await rpc('action_once',{p_id:id,p_action:name,p_data:data,p_request:receipts.get(input)});
         if(selected!==id)return;
         await refresh();if(selected===id)await open(id);
       } finally { card.inert=false }

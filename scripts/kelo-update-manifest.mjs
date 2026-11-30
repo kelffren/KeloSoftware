@@ -1,6 +1,7 @@
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { chunk } from './ddd-chunk.mjs';
 
 const root = 'site', commit = process.env.GITHUB_SHA;
@@ -20,6 +21,7 @@ async function scan(dir) {
     const data = await readFile(name);
     const file = {path:path.relative(root,name),sha:createHash('sha256').update(data).digest('hex'),bytes:data.length};
     if (/\.(css|js)$/.test(name) && data.length >= 16384) {
+      file.gzipBytes = gzipSync(data).length;
       file.chunks = [];
       for (const part of chunk(data,{min:2048,avg:4096,max:8192})) {
         await writeFile(root+'/ddd/'+part.hash+'.bin',part.data);

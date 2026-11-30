@@ -367,7 +367,12 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     });
   }
   document.addEventListener('visibilitychange', ()=>{ if (!root.hidden) rpc('presence',{state:document.hidden?'away':'online'}).catch(()=>{}); });
-  setInterval(()=>{ if (!document.hidden && !root.hidden && home) refresh().catch(error=>status(error.message)); }, 4000);
+  let lastPoll=0;
+  setInterval(()=>{
+    const interval=socket?.subscribed?.()?60000:4000;
+    if (document.hidden || root.hidden || !home || Date.now()-lastPoll<interval) return;
+    lastPoll=Date.now();refresh().catch(error=>status(error.message));
+  },4000);
   renderThread();
   return {
     open,

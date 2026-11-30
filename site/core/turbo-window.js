@@ -11,7 +11,7 @@ export function windowList(host, rowHeight = 56) {
     const end = Math.min(items.length, Math.ceil((host.scrollTop + (host.clientHeight || 560)) / rowHeight) + 4);
     if (start === first && end === last) return;
     first = start; last = end;
-    const focused = document.activeElement?.closest('[data-list-index]');
+    const focused = surface.contains(document.activeElement) ? document.activeElement.closest('[data-list-index]') : null;
     const fragment = document.createDocumentFragment();
     for (let index = start; index < end; index++) {
       const row = draw(items[index]);
