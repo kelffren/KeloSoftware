@@ -40,6 +40,10 @@ jobs:
           node --input-type=module --check < site/core/turbo-resources.js
           node --input-type=module --check < site/core/turbo-session.js
           node --input-type=module --check < site/core/turbo-diagnostics.js
+          node --input-type=module --check < site/core/meet-float.js
+          node --input-type=module --check < site/app.js
+      - name: Test floating call window
+        run: node tests/meet-float.mjs
       - name: Test message delta sync
         run: node tests/turbo-message-sync.mjs
       - name: Test generic delta sync

@@ -44,3 +44,53 @@ body:has(#workspace:not([hidden])) main{max-width:1680px;padding:18px clamp(12px
   }
   @keyframes kelo-view-in { from { opacity:.86; transform:translateY(2px) } }
 }
+
+/* KELO Meet floating window — gesture surface, not the WebRTC session */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+.meet-safe-probe{position:fixed;left:0;top:0;width:var(--sal);height:var(--sat);padding:0 var(--sar) var(--sab) 0;visibility:hidden;pointer-events:none}
+.meet-dock{position:fixed;left:0;top:0;z-index:10000;display:flex;flex-direction:column;margin:0;background:#0c1218;color:#f5f8fb;border:1px solid rgba(255,255,255,.1);border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.18);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform-origin:center center}
+.meet-dock.is-mini{touch-action:none;border-radius:20px}
+.meet-dock.is-lifted{box-shadow:0 22px 48px rgba(0,0,0,.42),0 6px 14px rgba(0,0,0,.24)}
+.meet-dock.is-concealed{opacity:0;pointer-events:none;border:0;box-shadow:none;overflow:hidden}
+.meet-surface{position:relative;flex:1;min-height:0;background:#05080c}
+.meet-frame{display:block;width:100%;height:100%;border:0;background:#05080c;pointer-events:auto}
+.meet-dock.is-mini .meet-frame{pointer-events:none}
+.meet-capture{position:absolute;inset:0;z-index:2;background:transparent;touch-action:none}
+.meet-scrim{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:6px;padding:8px 8px 18px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none;font:600 11px/1.2 system-ui,sans-serif}
+.meet-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.meet-name,.meet-time{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}
+.meet-time{font-weight:500;opacity:.85}
+.meet-badges{display:flex;gap:4px;align-items:flex-start}
+.meet-badge,.meet-conn{width:16px;height:16px}
+.meet-badge{display:grid;place-items:center;color:#fff}
+.meet-badge[hidden]{display:none!important}
+.meet-badge svg,.meet-controls svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.meet-conn{width:8px;height:8px;margin-top:4px;border-radius:50%;background:#e2b340;box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.meet-conn[data-state=ok]{background:#3dd68c}
+.meet-controls{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:18px 8px 8px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62))}
+.meet-dock.is-mini .meet-controls{opacity:0;pointer-events:none}
+.meet-dock.is-mini.show-controls .meet-controls{opacity:1;pointer-events:auto}
+.meet-dock.is-expanded .meet-controls [data-act=expand],.meet-dock.is-mini .meet-controls [data-act=mini]{display:none}
+.meet-dock .meet-controls button{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:0;border-radius:50%;background:rgba(16,22,29,.78);color:#fff;box-shadow:none}
+.meet-dock .meet-controls button[data-act=end]{background:#e5484d}
+.meet-dock .meet-controls button svg{width:18px;height:18px}
+.meet-invite{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#121a22}
+.meet-dock.is-mini .meet-invite{display:none}
+.meet-dock.is-expanded .meet-scrim{display:none}
+.meet-invite input{flex:1 1 140px;min-width:0;min-height:36px;padding:8px 10px;border-radius:10px;border:1px solid #314253;background:#1c2833;color:#e8eef5;font-size:12px}
+.meet-invite button{min-height:36px;padding:8px 12px;border:0;border-radius:10px;background:#087f69;color:#fff}
+.meet-note{flex-basis:100%;margin:0;color:#a9bfd4;font-size:12px}
+.meet-restore{position:fixed;left:0;top:0;z-index:10000;min-height:44px;padding:10px 14px;border:0;border-radius:999px;background:#087f69;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.meet-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0}
+.meet-dock:focus-visible,.meet-restore:focus-visible,.meet-dock button:focus-visible,.meet-invite input:focus-visible{outline:2px solid #7ddec4;outline-offset:2px}
+html.kelo-call>aside[role=status]{left:max(12px,var(--sal));right:auto;bottom:max(12px,var(--sab))}
+@supports (padding:env(safe-area-inset-top)){
+  body>header{padding-top:env(safe-area-inset-top);height:calc(68px + env(safe-area-inset-top));box-sizing:border-box}
+  #workspace>.enterprise-nav{top:calc(68px + env(safe-area-inset-top))}
+}
+@media(max-width:650px){
+  body>header{height:calc(60px + env(safe-area-inset-top));box-sizing:border-box}
+  #workspace>.enterprise-nav{top:calc(60px + env(safe-area-inset-top))}
+}
+@media(prefers-reduced-motion:reduce){.meet-dock,.meet-restore{transition:none!important}}
+
