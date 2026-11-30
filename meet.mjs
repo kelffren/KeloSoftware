@@ -21,6 +21,28 @@ export function mountMeet(app,adminKey){
   if(!role)return s.sendStatus(403);
   q.meet={r,role};n();
  });
+ // Isolated mesh protocol; legacy one-to-one signaling remains unchanged.
+ app.post('/meet-api/:id/mesh/join',(q,s)=>{
+  const {r,role}=q.meet;const now=Date.now();
+  r.mesh??=new Map();for(const [id,p] of r.mesh)if(now-p.seen>45000)r.mesh.delete(id);
+  if(r.mesh.size>=5||role==='host'&&[...r.mesh.values()].some(p=>p.role==='host'))return s.sendStatus(409);
+  const id=token();r.mesh.set(id,{role,seen:now,queue:[],seq:0});
+  s.json({participant:id});
+ });
+ const meshPeer=(q,s,n)=>{const p=q.meet.r.mesh?.get(q.get('x-meet-participant'));if(!p||p.role!==q.meet.role||Date.now()-p.seen>45000)return s.sendStatus(403);p.seen=Date.now();q.meet.peer=p;n();};
+ app.get('/meet-api/:id/mesh',meshPeer,(q,s)=>{
+  const {r,peer}=q.meet;const now=Date.now();for(const [id,p] of r.mesh)if(now-p.seen>45000)r.mesh.delete(id);
+  const after=Number(q.query.after||0);if(!Number.isSafeInteger(after)||after<0||after>peer.seq)return s.sendStatus(400);
+  peer.queue=peer.queue.filter(m=>m.id>after);
+  s.json({members:[...r.mesh.keys()],messages:peer.queue});
+ });
+ app.post('/meet-api/:id/mesh',meshPeer,(q,s)=>{
+  const {r}=q.meet;const {to,type,data}=q.body||{};const from=q.get('x-meet-participant');
+  if(type==='leave'){r.mesh.delete(from);return s.json({ok:true});}
+  const target=r.mesh.get(to);if(!target||to===from||!['offer','answer','ice'].includes(type)||JSON.stringify(data??null).length>32000)return s.sendStatus(400);
+  if(target.queue.length>=256)return s.sendStatus(429);
+  target.queue.push({id:++target.seq,from,type,data});s.json({ok:true});
+ });
  app.post('/meet-api/:id/signal',(q,s)=>{
   const {r,role}=q.meet, {type,data}=q.body||{};
   if(!['ready','offer','answer','ice','leave'].includes(type))return s.sendStatus(400);
