@@ -31,3 +31,18 @@ rejected.claim();
 await new Promise(resolve=>setTimeout(resolve,0));
 assert.equal(rejected.isLeader(),false);
 console.log('Leader failure and release PASS');
+
+const lease = new Map();
+const leaseStorage = {get:()=>lease.get('value'),set:value=>lease.set('value',value)};
+let clock = 1000;
+const first = createLeader({id:'first',storage:leaseStorage,now:()=>clock});
+const second = createLeader({id:'second',storage:leaseStorage,now:()=>clock});
+assert.equal(first.tick(),true);
+assert.equal(second.tick(),false);
+clock += 4000;
+assert.equal(first.isLeader(),false);
+assert.equal(second.tick(),true);
+leaseStorage.set({id:'third',at:clock});
+assert.equal(second.isLeader(),false);
+assert.equal(createLeader({storage:leaseStorage,now:()=>clock}).tick(),false);
+console.log('Expired and displaced leadership PASS');
