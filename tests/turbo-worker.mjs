@@ -100,3 +100,13 @@ await stage();
 assert.equal(messages.at(-1).reason, 'quarantined');
 assert.equal(await meta('ready'), 'c'.repeat(40));
 console.log('Boot quarantine PASS');
+
+// A live tab bound to an older build must survive subsequent staging and eviction.
+let binding;
+handlers.message({data:{type:'KELO_BIND',build:'c'.repeat(40)},source:client,waitUntil:p=>{binding=p}});
+await binding;
+const liveManifest=await meta('build-'+'c'.repeat(40));
+files['index.html']='fifth';manifest=release('e'.repeat(40));await stage();
+files['index.html']='sixth';manifest=release('f'.repeat(40));await stage();
+for(const f of liveManifest.files)assert.ok(store.has(root+'__kelo_object__/'+f.sha));
+console.log('Live client assets retained PASS');

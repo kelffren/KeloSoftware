@@ -12,6 +12,12 @@ async function evict(c){
   for(const f of readyMan?.files||[]){keep.add(f.sha);bytes+=f.bytes||0}
   let prevBytes=0;for(const f of prevMan?.files||[])prevBytes+=f.bytes||0;
   if(previous&&bytes+prevBytes>maxBytes){await write(c,'previous',null);previous=null}else for(const f of prevMan?.files||[])keep.add(f.sha);
+  // Preserve assets of every live client, even if older than the rollback release.
+  for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+    const build=await read(c,'client-'+client.id);
+    const manifest=build&&await read(c,'build-'+build);
+    for(const f of manifest?.files||[])keep.add(f.sha);
+  }
   if(!c.keys)return;for(const req of await c.keys()){const url=new URL(req.url||req,root);const marker='__kelo_object__/';const i=url.pathname.indexOf(marker);if(i<0)continue;const sha=decodeURIComponent(url.pathname.slice(i+marker.length));if(!keep.has(sha))await c.delete(req)}
 }
 async function rollback(c,failed,reason){
