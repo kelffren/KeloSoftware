@@ -37,3 +37,10 @@ body:has(#workspace:not([hidden])) main{max-width:1680px;padding:18px clamp(12px
 #inboxView #reply button{border-radius:12px}
 @media(max-width:650px){#workspace>.enterprise-nav{top:60px;margin-bottom:14px;border-radius:12px;gap:2px;padding:4px}#workspace>.enterprise-nav :is(button,a){flex-direction:column;gap:4px;min-width:76px;font-size:11px;padding:8px 10px!important;min-height:54px}#inboxView>.line #add{font-size:12px;padding:8px 10px}#inboxView .layout{border-radius:12px}#inboxView .layout #chat{padding:12px}#inboxView .bubble{max-width:88%}}
 @media(prefers-reduced-motion:reduce){#workspace>.enterprise-nav :is(button,a),#inboxView #peers button{transition:none}}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.turbo-lite) #workspace [id$="View"]:not([hidden]) {
+    animation: kelo-view-in 140ms ease-out;
+  }
+  @keyframes kelo-view-in { from { opacity:.86; transform:translateY(2px) } }
+}

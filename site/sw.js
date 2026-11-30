@@ -20,6 +20,37 @@ async function evict(c){
   }
   if(!c.keys)return;for(const req of await c.keys()){const url=new URL(req.url||req,root);const marker='__kelo_object__/';const i=url.pathname.indexOf(marker);if(i<0)continue;const sha=decodeURIComponent(url.pathname.slice(i+marker.length));if(!keep.has(sha))await c.delete(req)}
 }
+async function differential(c, file, previous, signal) {
+  if (!file.chunks || !previous?.chunks || !/\.(css|js)$/.test(file.path)) return null;
+  const valid = f => Array.isArray(f.chunks) && f.chunks.length <= 4096 &&
+    f.chunks.every(p => /^[a-f0-9]{64}$/.test(p.hash) && Number.isInteger(p.bytes) && p.bytes > 0 && p.bytes <= 8192) &&
+    f.chunks.reduce((sum,p) => sum + p.bytes,0) === f.bytes;
+  if (!valid(file) || !valid(previous)) return null;
+  const offsets = new Map();
+  let offset = 0;
+  for (const p of previous.chunks) { offsets.set(p.hash,offset); offset += p.bytes; }
+  const missing = file.chunks.filter(p => !offsets.has(p.hash));
+  const transferred = missing.reduce((sum,p) => sum+p.bytes,0);
+  if (transferred > file.bytes/2 || missing.length > 6) return null;
+  const prior = await c.match(key(previous.sha));
+  if (!prior) return null;
+  const old = new Uint8Array(await prior.arrayBuffer()), data = new Uint8Array(file.bytes);
+  offset = 0;
+  for (const p of file.chunks) {
+    let bytes;
+    if (offsets.has(p.hash)) bytes = old.subarray(offsets.get(p.hash),offsets.get(p.hash)+p.bytes);
+    else {
+      const r = await fetch(new URL('ddd/'+p.hash+'.bin',root),{signal,priority:'low'});
+      if (!r.ok) return null;
+      bytes = new Uint8Array(await r.arrayBuffer());
+    }
+    if (bytes.length !== p.bytes) return null;
+    data.set(bytes,offset); offset += p.bytes;
+  }
+  if (hex(await crypto.subtle.digest('SHA-256',data)) !== file.sha) return null;
+  return {response:new Response(data,{headers:{'Content-Type':file.path.endsWith('.css')?'text/css':'text/javascript'}}),transferred};
+}
+
 async function rollback(c,failed,reason){
   const previous=await read(c,'previous');const old=previous&&await read(c,'build-'+previous);
   const restored=await complete(c,old)?previous:null;await write(c,'ready',restored);
@@ -31,7 +62,8 @@ if(d.type==='KELO_BOOT_FAIL'&&/^[a-f0-9]{40}$/.test(d.build)){e.waitUntil((async
 if(d.type!=='KELO_STAGE'||staging)return;staging=true;e.waitUntil((async()=>{const c=await caches.open(objects);try{const r=await fetch(new URL('update-manifest.json',root),{cache:'no-store',priority:'low',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('manifest');const m=await r.json();if(!/^[a-f0-9]{40}$/.test(m.commit)||!Array.isArray(m.files)||m.files.length>2000)throw Error('manifest invalid');if(new Set(await read(c,'quarantine')||[]).has(m.commit))throw Error('quarantined');const seen=new Set();for(const f of m.files){if(!/^[a-f0-9]{64}$/.test(f.sha)||!/^[-a-zA-Z0-9_./]+$/.test(f.path)||f.path.includes('..')||f.path.startsWith('/')||seen.has(f.path)||!Number.isSafeInteger(f.bytes)||f.bytes<0)throw Error('invalid entry');seen.add(f.path)}
 if(!seen.has('index.html')||!seen.has('pwa-update.js'))throw Error('missing boot');
 let bytes=0,hits=0;const start=Date.now(),queue=[];for(const f of m.files){if(await c.match(key(f.sha)))hits++;else if(!queue.some(x=>x.sha===f.sha))queue.push(f)}
-while(queue.length){const n=lanes();if(!n)return;const batch=queue.splice(0,n);const results=await Promise.allSettled(batch.map(async f=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);try{const res=await fetch(new URL(f.path,root),{cache:'no-store',priority:'low',signal:controller.signal});if(!res.ok)throw Error('fetch');const b=await res.clone().arrayBuffer();if(b.byteLength!==f.bytes||hex(await crypto.subtle.digest('SHA-256',b))!==f.sha)throw Error('integrity');await c.put(key(f.sha),res);bytes+=b.byteLength}finally{clearTimeout(timer)}}));if(results.some(x=>x.status==='rejected'))throw Error('batch failed')}
+const lastBuild=await read(c,'ready');const old=lastBuild&&await read(c,'build-'+lastBuild);
+while(queue.length){const n=lanes();if(!n)return;const batch=queue.splice(0,n);const results=await Promise.allSettled(batch.map(async f=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);try{const delta=await differential(c,f,old?.files?.find(v=>v.path===f.path),controller.signal).catch(()=>null);if(delta){await c.put(key(f.sha),delta.response);bytes+=delta.transferred;return}const res=await fetch(new URL(f.path,root),{cache:'no-store',priority:'low',signal:controller.signal});if(!res.ok)throw Error('fetch');const b=await res.clone().arrayBuffer();if(b.byteLength!==f.bytes||hex(await crypto.subtle.digest('SHA-256',b))!==f.sha)throw Error('integrity');await c.put(key(f.sha),res);bytes+=b.byteLength}finally{clearTimeout(timer)}}));if(results.some(x=>x.status==='rejected'))throw Error('batch failed')}
 await write(c,'build-'+m.commit,m);const previous=await read(c,'ready');if(previous&&previous!==m.commit)await write(c,'previous',previous);await write(c,'ready',m.commit);await evict(c);await write(c,'metrics',{commit:m.commit,bytes,hits,ms:Date.now()-start});for(const client of await self.clients.matchAll({type:'window'}))client.postMessage({type:'KELO_READY',commit:m.commit,bytes,hits,ms:Date.now()-start});
 }catch(err){e.source?.postMessage({type:'KELO_RETRY',reason:String(err.message)})}finally{staging=false}})());});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return;let p=u.pathname.slice(root.pathname.length);if(!p||p.endsWith('/'))p+='index.html';if(!/\.(html|js|css|svg|png|webmanifest)$/.test(p)||p==='sw.js')return;e.respondWith((async()=>{const c=await caches.open(objects);const nav=e.request.mode==='navigate';const id=nav?e.resultingClientId:e.clientId;let build=nav?await read(c,'ready'):id?await read(c,'client-'+id):null;if(nav&&build){const candidate=await read(c,'build-'+build);if(!await complete(c,candidate))build=await rollback(c,build,'missing')}if(build){const m=await read(c,'build-'+build);const f=m?.files.find(x=>x.path===p);if(f){const hit=await c.match(key(f.sha));if(hit){if(nav&&id)await write(c,'client-'+id,build);return hit}return Response.error()}}return fetch(e.request,{cache:'no-cache'});})());});

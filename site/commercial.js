@@ -1,3 +1,6 @@
+import { windowList } from './core/turbo-window.js';
+import { signatureFor } from './core/turbo-signature.js';
+import { claimOutbox } from './core/turbo-claims.js';
 const stages = {new:'Nuevo',contacted:'Contactado',interested:'Interesado',negotiation:'Negociación',delivery:'Entrega',won:'Vendido',lost:'Perdido'};
 const attention = {answered:'Respondido',pending:'Pendiente',unattended:'Desatendido'};
 const kinds = {call:'Llamada',delivery:'Entrega',follow_up:'Seguimiento'};
@@ -5,16 +8,21 @@ const actions = {claim:'Solicitud',approve:'Solicitud aprobada',assign:'Asignaci
 const date = value => new Date(value).toLocaleString('es-US');
 const element = (tag,text) => Object.assign(document.createElement(tag),{textContent:text ?? ''});
 
-export function commercialWorkspace({rpc,send,admin,team,status}) {
+export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
   const list=document.getElementById('crmQueue'), card=document.getElementById('crmCard'), filter=document.getElementById('crmFilter');
+  const showRows = windowList(list);
   let rows=[], agenda=[], selected='', version=0, selection=0, dirty=false, signature='';
   card.addEventListener('input',()=>{dirty=true});
   const action=(id,name,data={})=>rpc('action',{p_id:id,p_action:name,p_data:data});
+  const claims = claimOutbox({actor, storage:localStorage, status,
+    send:(owner,id) => rpc('action',{p_id:id,p_action:'claim',p_data:{}},owner)});
+  window.addEventListener('online', () => { if (actor()) refresh().catch(e=>status(e.message)); });
   function button(parent,label,run) {
     const b=element('button',label);
     b.type='button';
     b.onclick=async()=>{b.disabled=true;try{await run()}catch(e){status(e.message)}finally{b.disabled=false}};
-    parent.append(b);
+    parent?.append(b);
+    return b;
   }
   function field(form,label,type,value='',options) {
     const wrap=element('label',label), input=element(options?'select':'input');
@@ -29,23 +37,25 @@ export function commercialWorkspace({rpc,send,admin,team,status}) {
     form.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await run()}catch(err){status(err.message)}finally{b.disabled=false}};
   }
   function renderQueue() {
-    list.replaceChildren();
-    if(filter.value==='agenda') {
-      for(const t of agenda)button(list,date(t.due_at)+' · '+kinds[t.kind]+' · '+t.label,()=>open(t.opportunity_id));
-    } else {
-      for(const o of rows.filter(o=>!filter.value || o.attention===filter.value || o[filter.value]===true)){
-        const wait=o.waiting_since?' · '+Math.max(0,Math.floor((Date.now()-Date.parse(o.waiting_since))/60000))+' min':'';
-        button(list,[o.label,stages[o.stage],attention[o.attention]+wait,o.next_due?'Cita '+date(o.next_due):''].filter(Boolean).join(' · '),()=>open(o.id));
-      }
+    if (filter.value === 'agenda') {
+      showRows(agenda, t => button(null, date(t.due_at)+' · '+kinds[t.kind]+' · '+t.label, () => open(t.opportunity_id)), 'Sin resultados.');
+      return;
     }
-    if(!list.childElementCount)list.textContent='Sin resultados.';
+    const visible = rows.filter(o => !filter.value || o.attention===filter.value || o[filter.value]===true);
+    showRows(visible, o => {
+      const wait=o.waiting_since?' · '+Math.max(0,Math.floor((Date.now()-Date.parse(o.waiting_since))/60000))+' min':'';
+      return button(null,[o.label,stages[o.stage],attention[o.attention]+wait,o.next_due?'Cita '+date(o.next_due):''].filter(Boolean).join(' · '),()=>open(o.id));
+    }, 'Sin resultados.');
   }
   // PostgREST applies a per-page limit even to table-valued functions.
   async function refresh() {
     const epoch=++version;
+    await claims.flush();
+    if (epoch!==version) return;
     const result=await Promise.all([rpc('queue'),rpc('agenda')]);
     if(epoch!==version)return;
-    const nextSignature=JSON.stringify(result);
+    const nextSignature=await signatureFor(result);
+    if(epoch!==version)return;
     const changed=nextSignature!==signature;
     signature=nextSignature;
     [rows,agenda]=result;
@@ -69,7 +79,17 @@ export function commercialWorkspace({rpc,send,admin,team,status}) {
     }
     if(!row.can_edit){
       card.append(element('p',row.requested?'Solicitud pendiente de aprobación.':'Oportunidad disponible.'));
-      if(!row.requested)button(card,'Solicitar oportunidad',()=>update('claim'));
+      if(!row.requested) {
+        const claim = button(card,'Solicitar oportunidad',async()=>{
+          claim.hidden=true;
+          const feedback=element('p','Solicitud pendiente de sincronización.');
+          card.append(feedback);
+          try {
+            await claims.claim(id);
+            if(current===selection && navigator.onLine){await refresh();if(current===selection)await open(id);}
+          } catch(error) {feedback.remove();claim.hidden=false;throw error;}
+        });
+      }
       return;
     }
     const detail=await action(id,'detail');
@@ -119,5 +139,5 @@ export function commercialWorkspace({rpc,send,admin,team,status}) {
       if(selected && !dirty && !card.contains(document.activeElement))await open(selected);
     }catch(e){status(e.message)}
   },30000);
-  return {refresh,reset(){version++;selection++;rows=[];agenda=[];selected='';signature='';filter.value='';card.replaceChildren();list.replaceChildren()}};
+  return {refresh,reset(){version++;selection++;rows=[];agenda=[];selected='';signature='';filter.value='';card.replaceChildren();showRows([],null)}};
 }

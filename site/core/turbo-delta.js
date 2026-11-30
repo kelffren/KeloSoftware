@@ -27,9 +27,15 @@ export function createDeltaSync({ fullEvery = 60000, limit = 1000, now = Date.no
       }
       const merged = new Map();
       for (const row of reconcile ? rows : [...previous.rows, ...rows]) merged.set(String(row.id), row);
-      const result = [...merged.values()]
+      let result = [...merged.values()]
         .sort((a, b) => stamp(a.ts) - stamp(b.ts) || String(a.id).localeCompare(String(b.id)))
         .slice(-limit);
+      if (previous?.scope === scope && result.length === previous.rows.length &&
+          result.every((row, i) => {
+            const old = previous.rows[i];
+            return row === old || (Object.keys(row).length === Object.keys(old).length &&
+              Object.keys(row).every(key => Object.hasOwn(old, key) && row[key] === old[key]));
+          })) result = previous.rows;
       if (state === previous) state = { scope, rows: result, fullAt: reconcile ? now() : previous.fullAt };
       return result;
     }

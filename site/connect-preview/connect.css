@@ -1,0 +1,143 @@
+/* KELO Connect */
+#connectView{color:#f3efe6}
+#connectView .kc{display:grid;grid-template-columns:minmax(240px,280px) minmax(0,1fr) minmax(240px,320px);min-height:calc(100dvh - 150px);background:#0c0d0b;border:1px solid #2a261c;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px #0008}
+#connectView .kc-nav,#connectView .kc-info,#connectView .kc-thread{min-width:0;min-height:0}
+#connectView .kc-nav,#connectView .kc-info{background:#11110e;display:flex;flex-direction:column;gap:8px;padding:14px;overflow:auto}
+#connectView .kc-info{border-left:1px solid #2a261c}
+#connectView .kc-nav header strong{display:block;letter-spacing:.18em;font-size:12px;color:#c6a15b}
+#connectView .kc-nav header span,#connectView .kc-sub,#connectView small,#connectView .kc-info p{color:#b7ab96}
+#connectView .kc-list{display:flex;flex-direction:column;gap:6px;overflow:auto}
+#connectView h2,#connectView h3{color:#f3efe6;font-family:'DM Sans',sans-serif;letter-spacing:0;margin:8px 0}
+#connectView h3{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#c6a15b}
+#connectView .kc-list button,#connectView .kc-actions button,#connectView .kc-info button,#connectView .kc-request,#connectView .kc-member{background:#171611;color:#f3efe6;border:1px solid #2c281d;border-radius:12px;text-align:left}
+#connectView .kc-list button{display:grid;gap:2px;padding:10px 12px}
+#connectView .kc-list button.active{border-color:#c6a15b;background:#221c12}
+#connectView .kc-list em{justify-self:start;background:#c6a15b;color:#1a1408;border-radius:99px;padding:1px 7px;font-style:normal;font-size:11px}
+#connectView .kc-thread{display:flex;flex-direction:column;background:radial-gradient(circle at top,#1a1712, #0c0d0b 42%)}
+#connectView .kc-thread header{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid #2a261c;background:#12110dcc;position:sticky;top:0}
+#connectView .kc-heading{flex:1;min-width:0}
+#connectView .kc-thread h2{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#connectView .kc-log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+#connectView .kc-msg{max-width:min(78%,640px);background:#171611;border:1px solid #2c281d;border-radius:14px 14px 14px 4px;padding:10px 12px}
+#connectView .kc-msg.mine{align-self:flex-end;background:#241c10;border-color:#6d572b;border-radius:14px 14px 4px 14px}
+#connectView .kc-msg p{color:#f3efe6;margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#connectView .kc-msg blockquote{margin:6px 0;padding-left:8px;border-left:2px solid #c6a15b;color:#d9c49a}
+#connectView .kc-msg img{max-width:100%;border-radius:10px;margin-top:8px}
+#connectView .kc-msg-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#connectView .kc-msg-actions button{min-height:32px;padding:4px 8px;background:transparent;color:#d9c49a;border-color:#3a3324}
+#connectView .kc-thread form{display:grid;gap:8px;padding:12px;border-top:1px solid #2a261c;background:#12110d}
+#connectView textarea,#connectView .kc-nav input,#connectView .kc-info input,#connectView dialog input,#connectView dialog select{width:100%;background:#0c0d0b;color:#f3efe6;border:1px solid #3a3324;border-radius:12px}
+#connectView .kc-tools{display:flex;gap:8px;justify-content:space-between}
+#connectView .kc-emojis{display:flex;gap:4px;overflow:auto}
+#connectView .kc-emojis button{min-width:40px;background:transparent;color:#f3efe6;border-color:#3a3324}
+#connectView .primary{background:#c6a15b;border-color:#c6a15b;color:#1a1408}
+#connectView .primary:hover{background:#d8b778}
+#connectView .kc-reply,#connectView .kc-pins{color:#d9c49a;background:#221c12;border-radius:10px;padding:8px 10px}
+#connectView .kc-request,#connectView .kc-profile,#connectView .kc-actions{display:grid;gap:6px;padding:10px}
+#connectView .kc-avatar{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#241c10;color:#c6a15b;border:1px solid #c6a15b;font-weight:700;position:relative;overflow:hidden}
+#connectView .kc-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#connectView .kc-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#connectView .kc-slots span{border:1px dashed #6d572b;border-radius:10px;min-height:52px;display:grid;place-items:center;color:#b7ab96;font-size:11px}
+#connectView dialog{background:#12110d;color:#f3efe6;border:1px solid #6d572b;border-radius:16px;width:min(420px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 32px);margin:auto;padding:18px;overflow:auto}
+#connectView dialog::backdrop{background:#000a}
+#connectView dialog label{color:#d9c49a}
+#connectView .kc-back{display:none}
+@media(max-width:900px){
+  #connectView .kc{grid-template-columns:1fr;min-height:calc(100dvh - 168px)}
+  #connectView .kc-nav,#connectView .kc-info,#connectView .kc-thread{display:none}
+  #connectView .kc.show-list .kc-nav,#connectView .kc.show-thread .kc-thread,#connectView .kc.show-info .kc-info{display:flex}
+  #connectView .kc-back{display:inline-flex}
+  #connectView .kc-msg{max-width:92%}
+}
+#connectView .kc-nav header{position:static;height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:transparent;box-shadow:none;border:0;padding:0 0 8px;width:100%}
+#connectView input,#connectView select,#connectView textarea{flex:0 0 auto}
+#connectView textarea{min-height:72px;padding:10px 12px;resize:vertical}
+#connectView .kc-tools button,#connectView dialog button{background:#171611;color:#f3efe6;border:1px solid #2c281d}
+#connectView dialog .primary{background:#c6a15b;border-color:#c6a15b;color:#1a1408}
+#connectView .kc-meta{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#connectView .kc-meta time{color:#b7ab96;font-size:11px;white-space:nowrap}
+#connectView .kc-log>p,#connectView .kc-request p{color:#d9c49a}
+#connectView .kc-list{flex:1;min-height:0}
+#connectView .kc-list button{grid-template-columns:1fr auto;align-items:center}
+#connectView .kc-list button small{grid-column:1}
+#connectView .kc-list em{grid-column:2;grid-row:1 / span 2;align-self:center;justify-self:end}
+#connectView .kc-back{background:#171611;color:#f3efe6;border:1px solid #3a3324;flex:0 0 auto;min-height:36px;padding:8px 10px;font-size:12px;white-space:nowrap}
+#connectView .kc-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#connectView .kc-tools .primary{background:#c6a15b;border-color:#c6a15b;color:#1a1408}
+
+
+/* Connect mobile-first refresh */
+.kc-root .kc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;background:#edf2f5;border-radius:14px;margin:12px 0}
+.kc-root .kc-tabs button{padding:12px 4px;border:0;background:transparent;font-size:13px;font-weight:700;white-space:nowrap;border-radius:10px;color:#536579}
+.kc-root .kc-tabs button[aria-pressed=true]{background:#fff;color:#087c69;box-shadow:0 2px 8px #172b4012}
+.kc-root .kc-nav{padding:16px;background:#fff}
+.kc-root .kc-list>button{border:0;border-bottom:1px solid #edf1f4;border-radius:12px;padding:16px 12px;text-align:left;min-height:68px}
+.kc-root .kc-list>button.active{background:#e2f3ed}
+.kc-root .kc-list h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#687b8c;margin:18px 0 8px}
+.kc-root .kc-log{background:#edf3f1;padding:16px}
+.kc-root .kc-msg{border-radius:16px;box-shadow:0 2px 8px #172b4009}
+.kc-root .kc-msg.mine{background:#d5f3e4}
+.kc-root .kc-msg-actions{opacity:.75}
+.kc-root .kc-thread textarea{border-radius:18px;background:#f5f7f8}
+@media(max-width:900px){.kc-root .kc-nav{padding:12px}.kc-root .kc-thread{min-width:0}.kc-root .kc-log{padding:10px}.kc-root .kc-tabs button{min-width:0}.kc-root .kc-msg-actions button{font-size:11px;padding:4px}.kc-root .kc-thread header{padding:10px}}
+
+/* Connect conversation experience */
+#connectView .kc{height:calc(100dvh - 150px);min-height:420px;grid-template-columns:minmax(250px,310px) minmax(0,1fr) minmax(210px,260px)}
+#connectView .kc-tabs{grid-template-columns:repeat(4,minmax(0,1fr));background:#211e18}
+#connectView .kc-tabs button{color:#b7ab96;font-size:12px}
+#connectView .kc-tabs button[aria-pressed=true]{background:#393124;color:#f4d79b}
+#connectView .kc-list>button:has(.kc-room-avatar){display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;min-height:68px;border:0;border-bottom:1px solid #302b22;border-radius:8px}
+#connectView .kc-room-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#393124;color:#f4d79b;font-weight:700}
+#connectView .kc-room-copy{display:grid;gap:4px;min-width:0}
+#connectView .kc-room-copy small,#connectView .kc-room-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#connectView .kc-list em{grid-column:3;grid-row:1}
+#connectView .kc-log{background:#141714;background-image:radial-gradient(#ffffff09 1px,transparent 1px);background-size:20px 20px;overscroll-behavior:contain;min-height:0;gap:7px}
+#connectView .kc-msg{align-self:flex-start;position:relative;background:#262b27;border:0;padding:9px 34px 9px 12px;border-radius:4px 14px 14px 14px}
+#connectView .kc-msg.mine{align-self:flex-end;background:#234c3d;border-radius:14px 4px 14px 14px}
+#connectView .kc-message-menu{position:absolute;top:4px;right:5px}
+#connectView .kc-message-menu summary{cursor:pointer;list-style:none;padding:0 6px;color:#c9d3cc;font-size:20px}
+#connectView .kc-message-menu[open]{z-index:3}
+#connectView .kc-msg-actions{position:absolute;right:0;top:22px;width:200px;background:#202722;border:1px solid #526458;border-radius:12px;padding:8px;box-shadow:0 8px 24px #0007}
+#connectView .kc-thread form{grid-template-columns:minmax(0,1fr) auto;gap:6px;flex-shrink:0}
+#connectView .kc-thread textarea{min-height:44px;max-height:110px;background:#252b27;color:#fff;border-color:#45534a;font-size:16px;resize:none}
+#connectView .kc-reply,#connectView .kc-emojis{grid-column:1/-1}
+#connectView .kc-emojis button{min-height:28px;padding:2px 6px}
+#connectView .kc-tools{align-items:center;gap:4px}
+#connectView .kc-tools .primary{background:#168367;color:white;border:0}
+@media(max-width:1100px) and (min-width:901px){#connectView .kc{grid-template-columns:240px minmax(0,1fr)}#connectView .kc-info{display:none}#connectView .kc.show-info .kc-info{display:flex;grid-column:2;grid-row:1}#connectView .kc.show-info .kc-thread{display:none}#connectView .kc-back{display:inline-flex}}
+@media(max-width:900px){#connectView .kc{grid-template-columns:1fr;height:calc(100dvh - 155px);min-height:320px;border-radius:12px}#connectView .kc-msg{max-width:88%}#connectView .kc-thread form{padding-bottom:max(8px,env(safe-area-inset-bottom))}#connectView .kc-tools button{padding:8px;font-size:12px}}
+
+/* Familiar light messenger theme */
+#connectView{color:#111b21}
+#connectView .kc{background:#fff;border-color:#dce2e5;box-shadow:0 8px 32px #111b2110}
+#connectView .kc-nav,#connectView .kc-info{background:#fff;color:#111b21;border-color:#e9edef}
+#connectView .kc-nav header strong,#connectView h3{color:#008069}
+#connectView h2,#connectView .kc-list button,#connectView .kc-info button,#connectView .kc-request,#connectView .kc-member{color:#111b21}
+#connectView .kc-nav header span,#connectView .kc-sub,#connectView small,#connectView .kc-info p,#connectView .kc-meta time{color:#667781}
+#connectView .kc-list button,#connectView .kc-info button,#connectView .kc-request,#connectView .kc-member{background:#fff;border-color:#e9edef}
+#connectView .kc-list button.active{background:#e9edef;border-color:#e9edef}
+#connectView .kc-room-avatar{background:#dfe5e7;color:#54656f}
+#connectView .kc-list em{background:#25d366;color:#fff}
+#connectView .kc-tabs{background:#f0f2f5}
+#connectView .kc-tabs button{color:#54656f}
+#connectView .kc-tabs button[aria-pressed=true]{background:#d9fdd3;color:#008069}
+#connectView .kc-thread header,#connectView .kc-thread form{background:#f0f2f5;border-color:#dce2e5}
+#connectView .kc-log{background-color:#efeae2;background-image:radial-gradient(#b8a99225 1px,transparent 1px);background-size:18px 18px}
+#connectView .kc-msg{background:#fff;color:#111b21;box-shadow:0 1px 2px #111b2120}
+#connectView .kc-msg.mine{background:#d9fdd3}
+#connectView .kc-msg p{color:#111b21}
+#connectView .kc-msg blockquote,#connectView .kc-reply,#connectView .kc-pins{color:#54656f;background:#e9edef;border-color:#008069}
+#connectView .kc-message-menu summary{color:#667781}
+#connectView .kc-msg-actions{background:#fff;border-color:#e9edef;box-shadow:0 8px 24px #111b2120}
+#connectView .kc-msg-actions button,#connectView .kc-emojis button,#connectView .kc-tools button,#connectView .kc-back{background:transparent;color:#54656f;border-color:transparent}
+#connectView .kc-thread textarea,#connectView .kc-nav input,#connectView .kc-info input{background:#fff;color:#111b21;border-color:#e9edef}
+#connectView .kc-tools .primary,#connectView .primary{background:#008069;color:#fff;border-color:#008069}
+#connectView .kc-log>p,#connectView .kc-request p{color:#54656f}
+#connectView .kc-pending{opacity:.75}
+#connectView .kc-meta strong{color:#008069}
+#connectView .kc-thread form[hidden]{display:none}
+
+#connectView .kc-meta .kc-author{background:transparent;border:0;padding:4px 0;min-height:28px;color:#008069;font-weight:700;text-align:left;cursor:pointer;overflow-wrap:anywhere}#connectView .kc-meta .kc-author:hover{text-decoration:underline}#connectView .kc-meta .kc-author:focus-visible{outline:2px solid #008069;outline-offset:2px}
+
+#connectView .kc-message-line{display:flex;align-items:flex-start;gap:7px;min-width:0}#connectView .kc-message-avatar{width:34px;height:34px;min-height:34px;flex:0 0 34px;padding:0;overflow:hidden;border:0;border-radius:8px;background:#dfe5e7;color:#54656f;font-weight:700;display:grid;place-items:center}#connectView .kc-message-avatar img{width:100%;height:100%;object-fit:cover}#connectView .kc-message-line .kc-msg{min-width:0;max-width:calc(85% - 41px)}#connectView .kc-msg p{line-height:1.42}#connectView .kc-log{scrollbar-width:thin}#connectView .kc-actions button{color:#008069;background:#fff;border-color:#e9edef}
+

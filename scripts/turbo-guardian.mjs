@@ -5,3 +5,15 @@ for(const p of ['index.html','connect-preview/index.html','pwa-update.js','core/
 for(const p of ['index.html','connect-preview/index.html'])assert((await readFile(root+'/'+p,'utf8')).includes('name="kelo-build" content="'+m.commit+'"'));
 const manifest=JSON.parse(await readFile(root+'/manifest.webmanifest','utf8'));for(const i of manifest.icons)assert(entries.has(i.src),i.src);
 console.log('Guardian PASS:',entries.size,'verified release objects');
+for (const file of entries.values()) {
+  if (!file.chunks) continue;
+  const parts = [];
+  for (const part of file.chunks) {
+    assert.match(part.hash,/^[a-f0-9]{64}$/);
+    const data = await readFile(root+'/ddd/'+part.hash+'.bin');
+    assert.equal(data.length,part.bytes);
+    assert.equal(createHash('sha256').update(data).digest('hex'),part.hash);
+    parts.push(data);
+  }
+  assert.equal(createHash('sha256').update(Buffer.concat(parts)).digest('hex'),file.sha);
+}

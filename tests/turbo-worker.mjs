@@ -110,3 +110,28 @@ files['index.html']='fifth';manifest=release('e'.repeat(40));await stage();
 files['index.html']='sixth';manifest=release('f'.repeat(40));await stage();
 for(const f of liveManifest.files)assert.ok(store.has(root+'__kelo_object__/'+f.sha));
 console.log('Live client assets retained PASS');
+
+// Reconstruct changed JS from a previous response. Corrupt chunks fall back to the full asset.
+const digest = s => createHash('sha256').update(s).digest('hex');
+const makePart = s => ({hash:digest(s),bytes:s.length});
+const parts = ['a'.repeat(4000),'b'.repeat(4000),'c'.repeat(4000)];
+async function stageChunks(commit) {
+  files['bundle.js']=parts.join('');
+  manifest=release(commit.repeat(40));
+  manifest.files.find(f=>f.path==='bundle.js').chunks=parts.map(makePart);
+  await stage();
+  assert.equal(await meta('ready'),manifest.commit);
+}
+await stageChunks('1');
+parts[1]='d'.repeat(4000);
+const newPath='ddd/'+digest(parts[1])+'.bin';
+// Chunk blobs are outside the release manifest.
+Object.defineProperty(files,newPath,{value:parts[1],configurable:true});
+await stageChunks('2');
+assert.equal((await meta('metrics')).bytes,4000);
+assert.equal(await store.get(root+'__kelo_object__/'+digest(parts.join(''))).clone().text(),parts.join(''));
+parts[2]='e'.repeat(4000);
+Object.defineProperty(files,'ddd/'+digest(parts[2])+'.bin',{value:'bad',configurable:true});
+await stageChunks('3');
+assert.equal((await meta('metrics')).bytes,12000);
+console.log('Worker DDD verified reconstruction and corrupt chunk fallback PASS');

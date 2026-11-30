@@ -19,7 +19,7 @@ document.addEventListener('click', event => {
   const el = event.target.closest?.('[data-view], a[href]');
   if (!el) return;
   const key = el.dataset.view || el.getAttribute('href') || '';
-  if (!key || key.length > 120 || key.includes('token')) return;
+  if (!el.closest('.enterprise-nav') || !key || key.length > 120) return;
   const freq = frequencies();
   freq[key] = (freq[key] || 0) + 1;
   try { localStorage.setItem(freqKey, JSON.stringify(freq)); } catch { /* ignore quota */ }
@@ -42,6 +42,16 @@ async function warm() {
     const nav = document.querySelector('#workspace:not([hidden]) .enterprise-nav');
     if (!nav) return;
     const freq = frequencies();
+    if (nav.querySelector('[data-view="connect"]') && freq.connect && !seen.has('connect-module')) {
+      const hint = document.createElement('link');
+      hint.rel = 'modulepreload';
+      hint.href = new URL('connect-preview/modules/connect/index.js',root).href;
+      hint.onerror = () => { seen.delete('connect-module'); hint.remove(); };
+      hint.onload = () => metrics.prefetched++;
+      seen.add('connect-module');
+      document.head.append(hint);
+      return;
+    }
     const links = [...nav.querySelectorAll('a[href]')].sort((a, b) => (freq[b.getAttribute('href')] || 0) - (freq[a.getAttribute('href')] || 0));
     for (const link of links) {
       const url = new URL(link.href);
@@ -98,3 +108,24 @@ const observer = new MutationObserver(records => {
 observer.observe(document.body, { childList: true, subtree: true });
 installSessionGuard();
 installDiagnostics();
+
+const profile = {longTasks:0, worstTaskMs:0, viewPaintMs:null};
+const constrained = () => !!conn?.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+  (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+function adaptMotion() { document.documentElement.classList.toggle('turbo-lite', !!constrained()); }
+adaptMotion();
+conn?.addEventListener?.('change',adaptMotion);
+if (globalThis.PerformanceObserver?.supportedEntryTypes?.includes('longtask')) {
+  new PerformanceObserver(list => {
+    for (const entry of list.getEntries()) {
+      profile.longTasks++;
+      profile.worstTaskMs=Math.max(profile.worstTaskMs,Math.round(entry.duration));
+    }
+  }).observe({type:'longtask',buffered:true});
+}
+document.addEventListener('click', event => {
+  if (!event.target.closest?.('[data-view]')) return;
+  const start = performance.now();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>profile.viewPaintMs=Math.round(performance.now()-start)));
+},true);
+window.keloTurboProfile = () => ({...profile});

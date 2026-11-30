@@ -11,7 +11,7 @@ function report() {
     runtime: window.keloTurboMetrics?.() || null,
     requests: window.keloRequestMetrics?.() || null,
     uncertain: listUncertain(),
-    bootMs: Math.round(performance.now())
+    profile: window.keloTurboProfile?.() || null
   };
 }
 

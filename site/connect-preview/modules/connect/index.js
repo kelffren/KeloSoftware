@@ -362,10 +362,12 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   async function open() {
     await rpc('presence',{state:document.hidden?'away':'online'}).catch(error=>status(error.message));
     await refresh();
-    if (!socket && live) socket=live(()=>refresh().catch(error=>status(error.message)));
+    if (!socket && live && !root.hidden && home) socket=live(()=>{
+      if (!root.hidden && !document.hidden) refresh().catch(error=>status(error.message));
+    });
   }
   document.addEventListener('visibilitychange', ()=>{ if (!root.hidden) rpc('presence',{state:document.hidden?'away':'online'}).catch(()=>{}); });
-  setInterval(()=>{ if (!root.hidden && home) refresh().catch(error=>status(error.message)); }, 4000);
+  setInterval(()=>{ if (!document.hidden && !root.hidden && home) refresh().catch(error=>status(error.message)); }, 4000);
   renderThread();
   return {
     open,

@@ -1,13 +1,14 @@
-export const views=Object.freeze(['inbox','crm','contacts','overview','roadmap','admin']);
-export function createNavigation({getElement,getButtons,isAdmin,onCRM,onError}){
+export const views=Object.freeze(['inbox','crm','contacts','overview','roadmap','admin','connect']);
+export function createNavigation({getElement,getButtons,isAdmin,onCRM,onConnect,onError}){
  function show(name){
-  if(!views.includes(name)||(!isAdmin()&&name!=='crm'))return false;
+  if(!views.includes(name)||(!isAdmin()&&!['crm','connect'].includes(name)))return false;
+  if(name==='connect')Promise.resolve().then(onConnect).catch(onError);
   if(name==='crm')Promise.resolve().then(onCRM).catch(onError);
   for(const v of views)getElement(v+'View').hidden=v!==name;
   for(const b of getButtons()){if(b.dataset.view===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   return true;
  }
- function applyRole(){for(const b of getButtons())b.hidden=!isAdmin()&&b.dataset.view!=='crm'}
+ function applyRole(){for(const b of getButtons())b.hidden=!isAdmin()&&!['crm','connect'].includes(b.dataset.view)}
  function bind(){for(const b of getButtons())b.onclick=()=>show(b.dataset.view)}
  return {show,applyRole,bind};
 }

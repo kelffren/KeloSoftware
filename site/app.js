@@ -1,3 +1,5 @@
+import { scopedDraft } from './core/turbo-session.js';
+import { virtualThread } from './core/turbo-thread.js';
 import {createMessageSync} from './core/turbo-message-sync.js';
 const messageSync=createMessageSync();
 import { createNavigation } from './core/navigation.js?v=admin-center-3';
@@ -10,19 +12,21 @@ const base='https://ypsxzgblhgoadofzqdzc.supabase.co',pub='sb_publishable_QUp1EJ
 const sessionStorage=createSessionStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},status);const auth=createAuthState({storage:sessionStorage,requestToken:token=>request(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:token})})});
 const ensureSession=()=>auth.ensure();
 async function enter(){mountTeam();$('adminMetrics').hidden=!admin();navigation.applyRole();showView(admin()?'admin':'crm');$('key').value='';$('welcome').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('add').disabled=true;status('Sesión activa');if(admin())accounts().catch(e=>status('WhatsApp: '+e.message))}
-async function restore(){try{const saved=auth.readSaved();if(!saved?.refresh_token)return;auth.setRemember(true);$('remember').checked=true;await auth.renew(saved.refresh_token);await enter()}catch{auth.clear();status('Inicia sesión nuevamente')}}
+async function restore(){try{const saved=auth.readSaved();if(!saved?.refresh_token)return;auth.setRemember(true);$('remember').checked=true;status('Abriendo tu espacio…');$('login').inert=true;await auth.renew(saved.refresh_token);await enter()}catch{auth.clear();status('Inicia sesión nuevamente')}finally{$('login').inert=false}}
 const headers=()=>({apikey:pub,Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'});
 async function login(){const j=await request(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({email:loginIdentifier($('email').value),password:$('key').value})});if(!authorized(j.user))throw Error('Acceso no autorizado');return j}
-async function api(path,body){await ensureSession();if(path==='accounts'&&!body)return request(base+'/rest/v1/kelo_accounts?select=id,label',{headers:headers()});if(path.endsWith('/messages')&&!body)return messageSync.read(generation+':'+path,async cursor=>request(base+'/rest/v1/kelo_messages?select=account,id,peer,body,direction,ts&account=eq.'+path.split('/')[1]+'&order=ts.desc,id.desc&limit=1000'+(cursor?'&ts=gte.'+encodeURIComponent(cursor):''),{headers:headers()}));if(path.endsWith('/send')&&body){try{return await request(base+'/functions/v1/whatsapp-send',{method:'POST',headers:headers(),body:JSON.stringify({to:body.peer,text:body.body})})}catch(error){if(window.keloIsUncertain?.(error))await window.keloNoteUncertain?.({scope:'whatsapp-send',key:crypto.randomUUID(),reason:error.message});throw error}};throw Error('Operación no disponible');}
+async function api(path,body){await ensureSession();if(path==='accounts'&&!body)return request(base+'/rest/v1/kelo_accounts?select=id,label',{headers:headers()});if(path.endsWith('/messages')&&!body)return messageSync.read(generation+':'+path,async cursor=>request(base+'/rest/v1/kelo_messages?select=account,id,peer,body,direction,ts&account=eq.'+path.split('/')[1]+'&order=ts.desc,id.desc&limit=1000'+(cursor?'&ts=gte.'+encodeURIComponent(cursor):''),{headers:headers(),priority:'low'}));if(path.endsWith('/send')&&body){try{return await request(base+'/functions/v1/whatsapp-send',{method:'POST',headers:headers(),body:JSON.stringify({to:body.peer,text:body.body})})}catch(error){if(window.keloIsUncertain?.(error))await window.keloNoteUncertain?.({scope:'whatsapp-send',key:crypto.randomUUID(),reason:error.message});throw error}};throw Error('Operación no disponible');}
 function button(parent,label,fn,active){const b=document.createElement('button');b.textContent=label;b.classList.toggle('active',!!active);b.onclick=()=>Promise.resolve().then(fn).catch(e=>status(e.message));parent.append(b)}
 async function health(){$('health').textContent='Supabase · Acceso privado'}
-function render(){const peers=[...new Set(messages.map(m=>m.peer))];if(!peers.includes(peer))peer=peers.at(-1)||'';$('peers').replaceChildren();for(const p of peers.filter(p=>p.includes($('search').value)))button($('peers'),p,()=>{peer=p;render()},p===peer);$('contact').textContent=peer||'Sin conversaciones';$('chat').replaceChildren();for(const m of messages.filter(m=>m.peer===peer)){const d=document.createElement('div');d.className='bubble '+m.direction;d.textContent=m.body;const t=document.createElement('small');t.textContent=new Date(Number(m.ts)>1e12?Number(m.ts):Number(m.ts)*1000).toLocaleString();d.append(t);$('chat').append(d)}if(!peer)$('chat').textContent=account?'Esperando mensajes reales':'Conecta un número para comenzar';$('reply').hidden=!peer;$('chat').scrollTop=$('chat').scrollHeight;renderCRM();adminMetrics();drawAnalytics()}
-async function refresh(){if((!auth.token()&&!demo)||!account||busy)return;busy=true;const g=generation;try{const m=await api('accounts/'+encodeURIComponent(account)+'/messages');if(g===generation){messages=m;render()}}finally{busy=false;if(g!==generation&&auth.token()&&account)refresh().catch(e=>status(e.message))}}
+const draft=scopedDraft($('body'),window.sessionStorage);
+const showThread=virtualThread($('chat'));
+function render(){const peers=[...new Set(messages.map(m=>m.peer))];if(!peers.includes(peer))peer=peers.at(-1)||'';$('peers').replaceChildren();for(const p of peers.filter(p=>p.includes($('search').value)))button($('peers'),p,()=>{peer=p;render()},p===peer);$('contact').textContent=peer||'Sin conversaciones';draft.select(auth.userId(),account,peer);showThread(JSON.stringify([generation,account,peer]),messages.filter(m=>m.peer===peer),account?'Esperando mensajes reales':'Conecta un número para comenzar');$('reply').hidden=!peer;renderCRM();adminMetrics();drawAnalytics()}
+async function refresh(){if((!auth.token()&&!demo)||!account||busy)return;busy=true;const g=generation;try{const m=await api('accounts/'+encodeURIComponent(account)+'/messages');if(g===generation && messages!==m){messages=m;render()}}finally{busy=false;if(g!==generation&&auth.token()&&account)refresh().catch(e=>status(e.message))}}
 async function accounts(){const a=await api('accounts');if(!a.some(x=>x.id===account))account=a[0]?.id||'';$('tabs').replaceChildren();for(const x of a)button($('tabs'),x.label,async()=>{account=x.id;peer='';messages=[];generation++;render();await accounts()},x.id===account);render();await refresh()}
-$('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{auth.setRemember($('remember').checked);auth.save(await login());await enter()}catch(e){auth.clear();status(e.message)}finally{b.disabled=false}};$('logout').onclick=async()=>{const token=auth.clear();messageSync.reset();crm.reset();$('analyticsCharts').replaceChildren();teamRows=[];assignmentRows=[];if($('teamPanel')){$('teamPanel').hidden=true;$('teamForm').reset();$('teamNames').replaceChildren()}account='';peer='';messages=[];generation++;$('tabs').replaceChildren();render();$('workspace').hidden=true;$('welcome').hidden=false;$('logout').hidden=true;status('Sesión cerrada');if(token)try{await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+token}})}catch{}};$('search').oninput=render;$('add').onclick=()=>$('connect').showModal();$('close').onclick=()=>$('connect').close();$('connect').onclose=()=>{$('token').value='';$('connectStatus').textContent=''};$('enroll').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const a=await api('accounts',{phoneId:$('phone').value,wabaId:$('waba').value,token:$('token').value});account=a.id;generation++;peer='';messages=[];$('connect').close();await accounts();status('Número registrado; falta probar recepción real')}catch(e){$('connectStatus').textContent=e.message}finally{b.disabled=false}};$('reply').onsubmit=async e=>{e.preventDefault();if(!peer)return;const b=e.submitter;b.disabled=true;try{const sent=await api('accounts/'+encodeURIComponent(account)+'/send',{peer,body:$('body').value});if(sent.stored===false)throw Error('Meta aceptó el mensaje, pero no se guardó. No reenviar automáticamente.');$('body').value='';status(demo?'Mensaje simulado · No enviado':'Aceptado por Meta');await refresh()}catch(e){status(e.message)}finally{b.disabled=false}};health();setInterval(()=>{if(auth.token())refresh().catch(e=>status(e.message))},5000);
-const navigation=createNavigation({getElement:$,getButtons:()=>document.querySelectorAll('[data-view]'),isAdmin:admin,onCRM:()=>crm.refresh(),onError:e=>status(e.message)});
+$('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{auth.setRemember($('remember').checked);auth.save(await login());await enter()}catch(e){auth.clear();status(e.message)}finally{b.disabled=false}};$('logout').onclick=async()=>{connect?.reset();draft.clear();const token=auth.clear();messageSync.reset();crm.reset();$('analyticsCharts').replaceChildren();teamRows=[];assignmentRows=[];if($('teamPanel')){$('teamPanel').hidden=true;$('teamForm').reset();$('teamNames').replaceChildren()}account='';peer='';messages=[];generation++;$('tabs').replaceChildren();render();$('workspace').hidden=true;$('welcome').hidden=false;$('logout').hidden=true;status('Sesión cerrada');if(token)try{await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+token}})}catch{}};$('search').oninput=render;$('add').onclick=()=>$('connect').showModal();$('close').onclick=()=>$('connect').close();$('connect').onclose=()=>{$('token').value='';$('connectStatus').textContent=''};$('enroll').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const a=await api('accounts',{phoneId:$('phone').value,wabaId:$('waba').value,token:$('token').value});account=a.id;generation++;peer='';messages=[];$('connect').close();await accounts();status('Número registrado; falta probar recepción real')}catch(e){$('connectStatus').textContent=e.message}finally{b.disabled=false}};$('reply').onsubmit=async e=>{e.preventDefault();if(!peer)return;const submittedKey=draft.current(),text=$('body').value;const b=e.submitter;b.disabled=true;try{const sent=await api('accounts/'+encodeURIComponent(account)+'/send',{peer,body:text});if(sent.stored===false)throw Error('Meta aceptó el mensaje, pero no se guardó. No reenviar automáticamente.');draft.sent(submittedKey,text);status(demo?'Mensaje simulado · No enviado':'Aceptado por Meta');await refresh()}catch(e){status(e.message)}finally{b.disabled=false}};health();setInterval(()=>{if(!document.hidden && navigator.onLine && auth.token())refresh().catch(e=>status(e.message))},5000);
+const navigation=createNavigation({getElement:$,getButtons:()=>document.querySelectorAll('[data-view]'),isAdmin:admin,onCRM:()=>crm.refresh(),onConnect:openConnect,onError:e=>status(e.message)});
 function showView(name){return navigation.show(name)}
-function renderCRM(){const rows=$('contactRows');rows.replaceChildren();const peers=[...new Set(messages.map(m=>m.peer))];for(const p of peers.filter(p=>p.includes($('contactFilter').value))){const line=document.createElement('div');line.className='contact-row';const label=document.createElement('span');label.textContent=p+' · '+messages.filter(m=>m.peer===p).length+' mensajes';line.append(label);button(line,'Abrir conversación',()=>{peer=p;showView('inbox');render()});rows.append(line)}if(!rows.children.length)rows.textContent='No hay contactos en el historial cargado.';$('detailPeer').textContent=peer||'Sin selección';$('detailStats').textContent=peer?messages.filter(m=>m.peer===peer).length+' mensajes en historial cargado':'Selecciona un contacto.';$('mPeers').textContent=account?peers.length:'—';$('mIn').textContent=account?messages.filter(m=>m.direction==='in').length:'—';$('mOut').textContent=account?messages.filter(m=>m.direction==='out').length:'—'}
+function renderCRM(){const rows=$('contactRows');rows.replaceChildren();const counts=new Map();for(const m of messages)counts.set(m.peer,(counts.get(m.peer)||0)+1);const peers=[...counts.keys()];for(const p of peers.filter(p=>p.includes($('contactFilter').value))){const line=document.createElement('div');line.className='contact-row';const label=document.createElement('span');label.textContent=p+' · '+counts.get(p)+' mensajes';line.append(label);button(line,'Abrir conversación',()=>{peer=p;showView('inbox');render()});rows.append(line)}if(!rows.children.length)rows.textContent='No hay contactos en el historial cargado.';$('detailPeer').textContent=peer||'Sin selección';$('detailStats').textContent=peer?(counts.get(peer)||0)+' mensajes en historial cargado':'Selecciona un contacto.';$('mPeers').textContent=account?peers.length:'—';$('mIn').textContent=account?messages.filter(m=>m.direction==='in').length:'—';$('mOut').textContent=account?messages.filter(m=>m.direction==='out').length:'—'}
 navigation.bind();$('contactFilter').oninput=renderCRM;
 
 let teamRows=[], assignmentRows=[];
@@ -34,8 +38,10 @@ async function loadTeam(){await ensureSession();teamRows=await request(base+'/re
 function adminMetrics(){renderMetrics({$,admin,teamRows,assignmentRows,account,messages})}
 function drawAnalytics(){renderCharts({$,admin,assignmentRows,account,messages})}
 const crm=commercialWorkspace({
-  rpc: async(name, data={})=>{
+  actor:()=>auth.userId(),
+  rpc: async(name, data={}, owner)=>{
     await ensureSession();
+    if(owner && auth.userId()!==owner)throw Error('Sesión cambiada');
     const endpoint=base+'/rest/v1/rpc/kelo_crm_'+name;
     const opts={method:'POST',headers:headers(),body:JSON.stringify(data)};
     if(name==='action')return request(endpoint,opts);
@@ -49,4 +55,33 @@ const crm=commercialWorkspace({
   send: async data=>{await ensureSession();try{return await request(base+'/functions/v1/kelo-crm-send',{method:'POST',headers:headers(),body:JSON.stringify(data)})}catch(error){if(window.keloIsUncertain?.(error))await window.keloNoteUncertain?.({scope:'crm-send',key:String(data.request_id||crypto.randomUUID()),reason:error.message});throw error}},
   admin, team:()=>teamRows.filter(t=>t.active), status
 });
+let connect;
+async function openConnect() {
+  if (!document.querySelector('#connectStyles')) {
+    const sheet=Object.assign(document.createElement('link'),{id:'connectStyles',rel:'stylesheet',href:new URL('./connect-preview/connect.css',import.meta.url).href});
+    document.head.append(sheet);
+  }
+  const {connectWorkspace,startLive}=await import('./connect-preview/modules/connect/index.js');
+  if ($('connectView').hidden || !auth.token()) return;
+  connect ??= connectWorkspace({
+  rpc: async(action, data={})=>{
+    await ensureSession();
+    return request(base+'/rest/v1/rpc/kelo_connect',{method:'POST',headers:headers(),body:JSON.stringify({p_action:action,p_data:data})});
+  },
+  upload: async(path, file)=>{
+    await ensureSession();
+    const response=await fetch(base+'/storage/v1/object/kelo-connect/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+auth.token(),'content-type':file.type||'application/octet-stream','x-upsert':'false'},body:file});
+    if(!response.ok){const payload=await response.json().catch(()=>({}));throw Error(payload.message||payload.error||'No se pudo subir el archivo')}
+  },
+  download: async path=>{
+    await ensureSession();
+    const response=await fetch(base+'/storage/v1/object/authenticated/kelo-connect/'+path.split('/').map(encodeURIComponent).join('/'),{headers:{apikey:pub,Authorization:'Bearer '+auth.token()}});
+    if(!response.ok)throw Error('Archivo no disponible');
+    return response.blob();
+  },
+  status,
+  live:onChange=>startLive({base,apikey:pub,token:()=>auth.token(),onChange})
+});
+  return connect.open();
+}
 restore();
