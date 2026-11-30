@@ -20,3 +20,5 @@ Message Delta Sync phase 1: WhatsApp reads use inclusive timestamp cursor, ID de
 
 
 DDD experiment: Node build-side content-defined chunking using a Gear-style rolling hash and SHA-256 verification. Tests cover insertion, identical content and corruption. Not yet integrated into production distribution; compare compressed transfer, metadata overhead and browser reconstruction before activation.
+
+CI audit 2026-11-29: run 46326893080 passed syntax, message delta, read queue and coalescing; worker test failed and deployment was skipped. Fix mock assertions to clone stored Response before consuming its body, matching Cache Storage semantics. Job logs unavailable through connector; rerun required to confirm diagnosis.
