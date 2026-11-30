@@ -31,3 +31,20 @@ with sync_playwright() as p:
  pg.wait_for_selector('#crmQueue button')
  assert pg.url=='http://localhost:8872/' and pg.evaluate("performance.getEntriesByType('navigation').length")==1
  print('Chat navigation reused document',errors);assert not errors
+
+ # Check a real release and Cache Storage lifecycle in a separate clean browser context.
+ offline=b.new_context()
+ shell=offline.new_page()
+ shell.goto('http://localhost:8872/')
+ shell.wait_for_function("""async () => {
+   const cache=await caches.open('kelo-os-objects-v1');
+   const ready=await cache.match(location.origin+'/__kelo_meta__/ready');
+   return !!navigator.serviceWorker.controller && ready && await ready.json() ===
+     document.querySelector('meta[name=kelo-build]').content;
+ }""")
+ offline.set_offline(True)
+ shell.reload(wait_until='domcontentloaded')
+ shell.wait_for_selector('#login')
+ shell.wait_for_function("typeof window.keloTurboMetrics === 'function'")
+ assert shell.locator('#workspace').is_hidden()
+ print('Verified offline shell and module boot from staged release')
