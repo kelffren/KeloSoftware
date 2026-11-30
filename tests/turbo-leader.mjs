@@ -19,3 +19,15 @@ other.claim();
 assert.equal(leader.isLeader(), true);
 assert.equal(other.isLeader(), false);
 console.log('Leader election PASS');
+
+assert.equal(createLeader({id:'missing'}).tick(), false);
+assert.equal(createLeader({id:'denied',storage:{get(){throw Error('denied')},set(){}}}).tick(), false);
+assert.equal(createLeader({id:'noop',storage:{get:()=>null,set(){}}}).tick(), false);
+leader.release();
+assert.equal(leader.isLeader(), false);
+await Promise.resolve();
+const rejected=createLeader({id:'rejected',locks:{request(){return Promise.reject(Error('denied'))}}});
+rejected.claim();
+await new Promise(resolve=>setTimeout(resolve,0));
+assert.equal(rejected.isLeader(),false);
+console.log('Leader failure and release PASS');
