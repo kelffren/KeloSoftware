@@ -19,6 +19,11 @@ body:has(#workspace:not([hidden])) main{padding:10px}
 body>header #health{font-size:9px;max-width:105px;line-height:1.2}
 body>header #logout{font-size:11px;padding:7px 9px;min-height:34px}
 }
+
+/* Keep WhatsApp conversation numbers readable on narrow screens. */
+#inboxView #peers{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;max-height:55vh;overflow-y:auto;overflow-x:hidden}
+#inboxView #peers button{box-sizing:border-box;flex:0 0 auto;width:100%;min-width:0;max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.4}
+@media(max-width:650px){#inboxView #peers{max-height:180px}#inboxView .layout>aside{min-width:0;width:100%}#inboxView #search{width:100%;max-width:100%}}
 </style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#087f69"><link rel="apple-touch-icon" href="./icons/kelo.svg"></head><body>
 <header><a class="brand" href="./">KELO<span>BUSINESS OS</span></a><span id="health" role="status">Consultando servidor…</span><button id="logout" hidden>Cerrar sesión</button></header>
 <main><section id="welcome" class="hero"><div class="eyebrow">THE BUSINESS EXPERIENCE / 01</div><h1>Control absoluto.<br><i>Una sola plataforma.</i></h1><p>Gestiona conversaciones, clientes y operaciones desde un único espacio.</p><form id="login"><label for="key">Acceso al equipo</label><div class="line"><input id="email" type="text" required autocomplete="username" placeholder="Usuario, teléfono o correo"><input id="key" type="password" required autocomplete="current-password" placeholder="Clave de acceso"><button class="primary">Entrar →</button></div><label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input id="remember" type="checkbox" checked style="width:auto;min-width:0"> Recordarme en este dispositivo</label></form></section>
