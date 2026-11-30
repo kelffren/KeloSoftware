@@ -4,7 +4,7 @@ const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).joi
 const read=async(c,k)=>{const r=await c.match(meta(k));return r?await r.json():null};
 const write=(c,k,v)=>c.put(meta(k),new Response(JSON.stringify(v)));
 self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-function lanes(){const n=self.navigator.connection;if(n?.saveData||['slow-2g','2g'].includes(n?.effectiveType)||n?.rtt>200)return 0;return n?.effectiveType==='4g'&&n?.downlink>=5?4: n?.effectiveType==='3g'?1:2}
+function lanes(){const n=self.navigator.connection;if(n?.saveData||['slow-2g','2g'].includes(n?.effectiveType)||n?.rtt>200)return 1;return n?.effectiveType==='4g'&&n?.downlink>=5?4: n?.effectiveType==='3g'?1:2}
 async function complete(c,manifest){return !!manifest&&await Promise.all(manifest.files.map(f=>c.match(key(f.sha)))).then(a=>a.every(Boolean))}
 async function evict(c){
   const keep=new Set();let bytes=0;const ready=await read(c,'ready');let previous=await read(c,'previous');
