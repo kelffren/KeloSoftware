@@ -25,20 +25,21 @@ export function mountMeet(app,adminKey){
  app.post('/meet-api/:id/mesh/join',(q,s)=>{
   const {r,role}=q.meet;const now=Date.now();
   r.mesh??=new Map();for(const [id,p] of r.mesh)if(now-p.seen>45000)r.mesh.delete(id);
-  if(r.mesh.size>=5||role==='host'&&[...r.mesh.values()].some(p=>p.role==='host'))return s.sendStatus(409);
-  const id=token();r.mesh.set(id,{role,seen:now,queue:[],seq:0});
-  s.json({participant:id});
+  if(r.mesh.size>=5||role==='guest'&&[...r.mesh.values()].filter(p=>p.role==='guest').length>=4||role==='host'&&[...r.mesh.values()].some(p=>p.role==='host'))return s.sendStatus(409);
+  const id=token(),session=token();r.mesh.set(id,{role,session,seen:now,queue:[],seq:0,guardian:null});
+  s.json({participant:id,session});
  });
- const meshPeer=(q,s,n)=>{const p=q.meet.r.mesh?.get(q.get('x-meet-participant'));if(!p||p.role!==q.meet.role||Date.now()-p.seen>45000)return s.sendStatus(403);p.seen=Date.now();q.meet.peer=p;n();};
+ const meshPeer=(q,s,n)=>{const p=q.meet.r.mesh?.get(q.get('x-meet-participant'));if(!p||!equal(q.get('x-meet-session'),p.session)||p.role!==q.meet.role||Date.now()-p.seen>45000)return s.sendStatus(403);p.seen=Date.now();q.meet.peer=p;n();};
  app.get('/meet-api/:id/mesh',meshPeer,(q,s)=>{
   const {r,peer}=q.meet;const now=Date.now();for(const [id,p] of r.mesh)if(now-p.seen>45000)r.mesh.delete(id);
   const after=Number(q.query.after||0);if(!Number.isSafeInteger(after)||after<0||after>peer.seq)return s.sendStatus(400);
   peer.queue=peer.queue.filter(m=>m.id>after);
-  s.json({members:[...r.mesh.keys()],messages:peer.queue});
+  s.json({members:[...r.mesh.keys()],messages:peer.queue,guardian:[...r.mesh].filter(([id,p])=>p.guardian&&now-p.guardian.at<15000&&p.guardian.visible&&!p.guardian.saveData).map(([id,p])=>({id,cap:p.guardian.cap})).sort((a,b)=>b.cap-a.cap)});
  });
  app.post('/meet-api/:id/mesh',meshPeer,(q,s)=>{
   const {r}=q.meet;const {to,type,data}=q.body||{};const from=q.get('x-meet-participant');
   if(type==='leave'){r.mesh.delete(from);return s.json({ok:true});}
+  if(type==='guardian'){const v=data||{};q.meet.peer.guardian={visible:v.visible===true,saveData:v.saveData===true,cap:Math.max(0,Math.min(750000,Number(v.cap)||0)),at:Date.now()};return s.json({ok:true});}
   const target=r.mesh.get(to);if(!target||to===from||!['offer','answer','ice'].includes(type)||JSON.stringify(data??null).length>32000)return s.sendStatus(400);
   if(target.queue.length>=256)return s.sendStatus(429);
   target.queue.push({id:++target.seq,from,type,data});s.json({ok:true});
