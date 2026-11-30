@@ -17,3 +17,6 @@ Self-healing: missing release objects now restore the ready pointer to the previ
 Smart Queue phase 1: shared bounded read scheduler integrated in both API clients, with at most four concurrent distinct reads and two retries on HTTP 502/503/504. Mutations and caller-abort requests bypass it. No offline mutation persistence or commercial delta sync yet.
 
 Message Delta Sync phase 1: WhatsApp reads use inclusive timestamp cursor, ID deduplication, 1000-row bound and full reconciliation every minute or saturated delta. Account generation isolates scopes; logout clears memory. No persistent customer data. CRM and Connect delta remain pending.
+
+
+DDD experiment: Node build-side content-defined chunking using a Gear-style rolling hash and SHA-256 verification. Tests cover insertion, identical content and corruption. Not yet integrated into production distribution; compare compressed transfer, metadata overhead and browser reconstruction before activation.
