@@ -22,6 +22,25 @@ app.post('/webhook',express.raw({type:'application/json',limit:'1mb'}),async(q,s
 app.use(express.json({limit:'32kb'}));app.use(express.static('public'));mountMeet(app,ADMIN_KEY);
 app.use('/api',(q,s,n)=>equal(q.get('authorization'),'Bearer '+ADMIN_KEY)?n():s.sendStatus(401));
 const wrap=f=>(q,s)=>Promise.resolve().then(()=>f(q,s)).catch(e=>s.status(400).json({error:e.message}));
+// Embedded Signup: admin-only until seller-scoped authentication is available.
+app.get('/api/whatsapp/signup/config',(q,s)=>{const {META_APP_ID,META_SIGNUP_CONFIG_ID}=process.env;s.json({configured:Boolean(META_APP_ID&&META_SIGNUP_CONFIG_ID&&APP_SECRET&&VERIFY_TOKEN),appId:META_APP_ID||null,configId:META_SIGNUP_CONFIG_ID||null,version:META_VERSION})});
+app.post('/api/whatsapp/signup/complete',wrap(async(q,s)=>{
+ const {META_APP_ID,META_SIGNUP_CONFIG_ID}=process.env;
+ if(!META_APP_ID||!META_SIGNUP_CONFIG_ID||!APP_SECRET||!VERIFY_TOKEN)return s.status(503).json({error:'Embedded Signup no configurado'});
+ const {code,phoneId,wabaId}=q.body;
+ if(typeof code!=='string'||!code||code.length>4096||typeof phoneId!=='string'||typeof wabaId!=='string'||!/^\d+$/.test(phoneId)||!/^\d+$/.test(wabaId))throw Error('Invalid signup session');
+ const params=new URLSearchParams({client_id:META_APP_ID,client_secret:APP_SECRET,code});
+ const response=await fetch('https://graph.facebook.com/'+META_VERSION+'/oauth/access_token?'+params,{signal:AbortSignal.timeout(15000)});
+ const result=await response.json();
+ if(!response.ok||!result.access_token)return s.status(400).json({error:'Meta rechazó el código de autorización'});
+ const token=result.access_token;
+ const p=await graph(phoneId+'?fields=id,display_phone_number,verified_name',token);
+ const nums=await graph(wabaId+'/phone_numbers?fields=id&limit=100',token);
+ if(!nums.data?.some(n=>n.id===phoneId))throw Error('Phone not found in WABA');
+ await graph(wabaId+'/subscribed_apps',token,{});
+ await store('accounts','on_conflict=id',{id:phoneId,label:p.display_phone_number||p.verified_name||phoneId,token:seal(token)},'resolution=merge-duplicates,return=minimal');
+ s.json({id:phoneId,label:p.display_phone_number||phoneId,subscribed:true});
+}));
 app.get('/api/accounts',wrap(async(q,s)=>s.json(await store('accounts','select=id,label'))));
 app.post('/api/accounts',wrap(async(q,s)=>{if(!APP_SECRET||!VERIFY_TOKEN)return s.status(503).json({error:'Configura APP_SECRET y VERIFY_TOKEN antes de conectar WhatsApp'});const {phoneId,token,wabaId}=q.body;if(!/^\d+$/.test(phoneId)||!/^\d+$/.test(wabaId)||typeof token!=='string'||!token)throw Error('Phone ID, WABA ID and token required');const p=await graph(phoneId+'?fields=id,display_phone_number,verified_name',token);const nums=await graph(wabaId+'/phone_numbers?fields=id&limit=100',token);if(!nums.data?.some(n=>n.id===phoneId))throw Error('Phone not found in WABA');await graph(wabaId+'/subscribed_apps',token,{});await store('accounts','on_conflict=id',{id:phoneId,label:p.display_phone_number||p.verified_name||phoneId,token:seal(token)},'resolution=merge-duplicates,return=minimal');s.json({id:phoneId,label:p.display_phone_number})}));
 app.get('/api/accounts/:id/messages',wrap(async(q,s)=>s.json((await store('messages','account='+eq(q.params.id)+'&order=ts.desc&limit=1000')).reverse())));
