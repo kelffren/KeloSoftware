@@ -11,4 +11,5 @@
 
 - Un solo conflicto: `tests/turbo-worker.mjs`.
 - Resolución: conservar desalojo y cuarentena, y clonar el `Response` almacenado.
-- Producción de este merge: NO VERIFICADA hasta el siguiente workflow.
+- Producción de este merge: archivos publicados en Pages. Run 46331459131 success. El comportamiento con un vendedor real sigue sin probarse.
+

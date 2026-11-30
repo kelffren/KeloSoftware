@@ -17,7 +17,8 @@ Commit de referencia antes de publicar: merge local de `278d60e` y `5264783`.
 | tests/ddd-chunk.mjs | PASS |
 | tests/run-modular.sh | PASS |
 | Playwright / navegador real | NO EJECUTADO |
-| Guardian con iconos PNG y GITHUB_SHA | NO EJECUTADO aquí; lo hace el workflow |
+| Guardian en GitHub Actions | PASS en run 46331459131 |
+| Sitio publicado | PASS de archivos: HTML 200, build `ad1b322616b533b63cf85e20a3c765f3a896be53`, `sw.js` con cuarentena |
 | Arranque < 500 ms | NO MEDIDO |
 
 CI anterior ya verificada, no de este árbol: Deploy [46327131913](https://github.com/kelffren/KeloSoftware/actions/runs/46327131913) success en `278d60e`. El fallo [46326893080](https://github.com/kelffren/KeloSoftware/actions/runs/46326893080) quedó atrás.

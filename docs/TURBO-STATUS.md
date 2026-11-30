@@ -1,10 +1,13 @@
 # TURBO-STATUS
 
 Fecha: 2026-11-30 UTC
-Base publicada verificada: `278d60e1a1c3e003b5cfa70d1c4590b13eda067f` (Deploy run 46327131913 success).
-Integración local: rama `526478381a2fa0a7f00b6aac41874cec12b36851` más el arreglo de Cache Storage, todavía sin SHA de producción.
+Commit publicado: `ad1b322616b533b63cf85e20a3c765f3a896be53`
+Deploy: [46331459131](https://github.com/kelffren/KeloSoftware/actions/runs/46331459131) success. Guardian y las pruebas del workflow pasaron en ese run.
+Comprobación del sitio: HTML 200 y `sw.js` sirven ese SHA. El meta `kelo-build` coincide. El worker publicado contiene `KELO_BOOT_FAIL`, cuarentena y desalojo.
 
-Puntuación: diseño 10, implementación 30, integración 20, pruebas automáticas 25, verificación real 15. El aporte es peso × nota / 100. La verificación real de este commit es 0 hasta que el workflow y el sitio publicado lo confirmen.
+Eso no es una prueba de vendedor. No se midió el arranque, no se abrió una sesión real y no se simuló un corte de red en el teléfono. Por eso la columna de verificación real sigue baja y el total no sube a 100.
+
+Puntuación: diseño 10, implementación 30, integración 20, pruebas automáticas 25, verificación real 15.
 
 | Componente | Peso | Nota | Aporte |
 |---|---:|---:|---:|
@@ -23,10 +26,6 @@ Puntuación: diseño 10, implementación 30, integración 20, pruebas automátic
 | Guardian | 10 | 73 | 7.3 |
 | Total | 100 | | **56** |
 
-56 no es 100. El 55 histórico no se reutiliza. No hay medición de arranque.
-
 ## Siguiente acción
 
-1. Confirmar que Deploy KELO static UI termina en success sobre el commit de esta integración.
-2. Abrir la app publicada y comprobar que `sw.js` contiene `KELO_BOOT_FAIL` y que el HTML carga.
-3. No extender el delta al CRM sin una función SQL que respete RLS.
+Probar en el teléfono, con la sesión de un vendedor: enviar un mensaje, cortar la red a mitad del envío y confirmar que queda como no enviado. No reenviar a ciegas. El delta del CRM sigue bloqueado hasta tener una función SQL con RLS.
