@@ -8,11 +8,12 @@ import { createAuthState } from './core/auth-state.js';
 import { createSessionStorage, authorized } from './core/session-storage.js';
 import { adminMetrics as renderMetrics, drawAnalytics as renderCharts } from './modules/analytics/index.js';
 import { request, loginIdentifier } from './core/api-client.js';
+import { bindWhatsappConnect } from './core/whatsapp-connect.js';
 import { commercialWorkspace } from './commercial.js';
 const base='https://ypsxzgblhgoadofzqdzc.supabase.co',pub='sb_publishable_QUp1EJ2AzpDkoWcniDeWoQ_u7FBhvlb';const $=id=>document.getElementById(id);let demo=false,demoMessages=[],account='',peer='',messages=[],generation=0,busy=false;const status=t=>$('status').textContent=t;
 const sessionStorage=createSessionStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},status);const auth=createAuthState({storage:sessionStorage,requestToken:token=>request(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:token})})});
 const ensureSession=()=>auth.ensure();
-async function enter(){mountTeam();$('adminMetrics').hidden=!admin();navigation.applyRole();showView(admin()?'admin':'crm');$('key').value='';$('welcome').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('add').disabled=true;status('Sesión activa');if(admin())accounts().catch(e=>status('WhatsApp: '+e.message))}
+async function enter(){mountTeam();$('adminMetrics').hidden=!admin();navigation.applyRole();showView(admin()?'admin':'crm');$('key').value='';$('welcome').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('add').disabled=false;status('Sesión activa');if(admin())accounts().catch(e=>status('WhatsApp: '+e.message))}
 async function restore(){try{const saved=auth.readSaved();if(!saved?.refresh_token)return;auth.setRemember(true);$('remember').checked=true;status('Abriendo tu espacio…');$('login').inert=true;await auth.renew(saved.refresh_token);await enter()}catch{auth.clear();status('Inicia sesión nuevamente')}finally{$('login').inert=false}}
 const headers=()=>({apikey:pub,Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'});
 async function login(){const j=await request(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({email:loginIdentifier($('email').value),password:$('key').value})});if(!authorized(j.user))throw Error('Acceso no autorizado');return j}
@@ -88,3 +89,5 @@ async function openConnect() {
   return connect.open();
 }
 restore();
+
+bindWhatsappConnect({button:$('waConnect'),status:$('waConnectStatus'),phones:$('waPhones'),isAdmin:()=>auth.isAdmin(),token:()=>auth.token(),loadOrigin:async()=>{try{const r=await fetch('./inbox-origin.json',{cache:'no-store'});return r.ok?await r.json():{origin:''}}catch{return {origin:''}}}});
