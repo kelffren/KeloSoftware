@@ -1,13 +1,13 @@
 // Web Locks provide exclusive leadership; storage leases are best-effort only.
 export function createLeader({ id, storage, locks, now = Date.now, ttl = 4000 } = {}) {
-  const self = String(id || 'tab');
+  const self = id == null || id === '' ? null : String(id);
   let leader = false, holding = null, unlock = null, generation = 0;
   function tick(time = now()) {
     if (locks?.request) return leader;
     leader = false;
     try {
       const current = storage?.get();
-      if (!storage?.set || !storage?.get) return false;
+      if (!self || !storage?.set || !storage?.get) return false;
       if (!current || time - current.at >= ttl || current.id === self) {
         storage.set({ id: self, at: time });
         const confirmed = storage.get();
@@ -40,5 +40,14 @@ export function createLeader({ id, storage, locks, now = Date.now, ttl = 4000 } 
     // Do not delete a storage lease: another tab may already own it.
     // It expires naturally, avoiding a non-atomic delete of another owner's lease.
   }
-  return { claim, tick, release, isLeader: () => leader };
+  function isLeader() {
+    if (!leader || locks?.request) return leader;
+    try {
+      const current = storage.get();
+      const age = now() - current?.at;
+      leader = current?.id === self && Number.isFinite(age) && age >= 0 && age < ttl;
+    } catch { leader = false; }
+    return leader;
+  }
+  return { claim, tick, release, isLeader };
 }
