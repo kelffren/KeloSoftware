@@ -1,12 +1,13 @@
 /** Runtime configuration from the server (/config): invite requirement, edit policy and STUN/TURN servers.
     Keys arrive once in the URL (?key=, ?admin=), are kept per office in this browser and removed from the address bar. */
+export const officeEndpoint = (path: string) => location.hostname === 'kelffren.github.io' ? `https://kelo-office-shared.onrender.com${path}` : path;
 export type OfficeConfig = { accessRequired: boolean; editPolicy: 'everyone' | 'admins'; iceServers: RTCIceServer[]; accounts: 'off' | 'optional' | 'required'; sfu?: boolean };
 let current: OfficeConfig = { accessRequired: false, editPolicy: 'everyone', iceServers: [], accounts: 'off', sfu: false };
 export const officeConfig = () => current;
 export async function loadConfig(): Promise<OfficeConfig> {
   const query = new URLSearchParams(location.search);
   if (!query.has('online') && query.get('offline') !== '0') return current;
-  try { const response = await fetch('/config', { cache: 'no-store' }); if (response.ok) current = { ...current, ...(await response.json()) }; } catch { /* development without the server: defaults */ }
+  try { const response = await fetch(officeEndpoint('/config'), { cache: 'no-store' }); if (response.ok) current = { ...current, ...(await response.json()) }; } catch { /* development without the server: defaults */ }
   return current;
 }
 const storageKey = (kind: 'key' | 'admin', room: string) => `office-${kind}-${room}`;
@@ -27,7 +28,7 @@ export type Account = { id: string; email: string; name: string };
 export const sessionToken = () => { try { return localStorage.getItem('office-session') ?? ''; } catch { return ''; } };
 const setSession = (token: string) => { try { if (token) localStorage.setItem('office-session', token); else localStorage.removeItem('office-session'); } catch { /* storage unavailable */ } };
 async function post(path: string, body: unknown) {
-  const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const response = await fetch(officeEndpoint(path), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return { ok: response.ok, data: await response.json().catch(() => ({})) };
 }
 export async function currentAccount(): Promise<Account | null> {
