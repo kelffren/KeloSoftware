@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
 const DIRS = [
   { key: 'ArrowUp', label: 'Arriba', style: { gridColumn: 2, gridRow: 1 } },
@@ -11,17 +11,23 @@ function press(key: string, down: boolean) {
   window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { key, bubbles: true, cancelable: true }));
 }
 
-function bindPad(key: string) {
-  return {
-    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
-      event.preventDefault();
-      event.currentTarget.setPointerCapture(event.pointerId);
-      press(key, true);
-    },
-    onPointerUp: (event: PointerEvent<HTMLButtonElement>) => { press(key, false); event.currentTarget.releasePointerCapture(event.pointerId); },
-    onPointerCancel: () => press(key, false),
-    onLostPointerCapture: () => press(key, false),
-  };
+function Joystick() {
+  const active = useRef<number | null>(null);
+  const held = useRef('');
+  const [offset, setOffset] = useState({x:0,y:0});
+  function release() { if (held.current) press(held.current,false); held.current=''; active.current=null; setOffset({x:0,y:0}); }
+  useEffect(() => { const stop=()=>release(); window.addEventListener('blur',stop); document.addEventListener('visibilitychange',stop); return ()=>{window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);if(held.current)press(held.current,false);}; },[]);
+  function move(event: PointerEvent<HTMLDivElement>) {
+    if(active.current!==event.pointerId)return;
+    const rect=event.currentTarget.getBoundingClientRect(), x=event.clientX-rect.left-rect.width/2,y=event.clientY-rect.top-rect.height/2;
+    const distance=Math.hypot(x,y), radius=rect.width*.32, scale=Math.min(1,radius/Math.max(distance,1));
+    setOffset({x:x*scale,y:y*scale});
+    const key=distance<rect.width*.12?'':Math.abs(x)>Math.abs(y)?(x>0?'ArrowRight':'ArrowLeft'):(y>0?'ArrowDown':'ArrowUp');
+    if(key!==held.current){if(held.current)press(held.current,false);held.current=key;if(key)press(key,true);}
+  }
+  return <div className="touch-joystick" aria-label="Joystick de movimiento" onPointerDown={event=>{if(active.current!==null)return;event.preventDefault();active.current=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);move(event);}} onPointerMove={move} onPointerUp={event=>{if(active.current===event.pointerId)release();}} onPointerCancel={release} onLostPointerCapture={release} style={{pointerEvents:'auto',touchAction:'none',userSelect:'none',width:'clamp(100px, 25vw, 144px)',aspectRatio:'1',borderRadius:'50%',background:'rgba(15,23,25,.65)',border:'2px solid rgba(255,255,255,.28)',display:'grid',placeItems:'center',marginLeft:'env(safe-area-inset-left)'}}>
+    <span style={{pointerEvents:'none',width:'44%',aspectRatio:'1',borderRadius:'50%',background:'rgba(220,235,240,.8)',boxShadow:'0 3px 12px #0006',transform:`translate(${offset.x}px,${offset.y}px)`}} />
+  </div>;
 }
 
 function BackToKelo() {
@@ -41,9 +47,7 @@ export default function TouchPad() {
   if (!touch) return <BackToKelo />;
   return <div className="touch-pad" aria-label="Controles táctiles">
     <BackToKelo />
-    <div className="touch-dpad">
-      {DIRS.map((dir) => <button key={dir.key} type="button" className="touch-key" style={dir.style} aria-label={dir.label} {...bindPad(dir.key)} />)}
-    </div>
+    <Joystick />
     <div className="touch-actions">
       <button type="button" className={running ? 'is-on' : ''} aria-pressed={running} onClick={() => { const next = !running; setRunning(next); press('Shift', next); }}>Correr</button>
       <button type="button" onClick={() => { press('e', true); window.setTimeout(() => press('e', false), 40); }}>Sentarse</button>
