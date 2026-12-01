@@ -790,7 +790,7 @@ button .avatar { pointer-events: none; }
 .dashboard-danger { height: 36px; padding: 0 16px; border-radius: 8px; border: 0; background: #c4323a; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .map-grid { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 640px) { .map-grid { grid-template-columns: 1fr; } }
-.kelo-back{position:fixed;z-index:30;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));min-height:40px;padding:8px 12px;border-radius:999px;background:#087f69;color:#fff;text-decoration:none;font:700 13px/1 system-ui,sans-serif}
+.kelo-back{position:fixed;z-index:80;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));min-height:44px;padding:10px 14px;border-radius:999px;background:#087f69;color:#fff;text-decoration:none;font:800 14px/1 system-ui,sans-serif;pointer-events:auto;white-space:nowrap;box-shadow:0 8px 20px #00000044}
 .touch-pad{position:fixed;z-index:40;left:0;right:0;bottom:78px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
 .touch-dpad{pointer-events:auto;display:grid;grid-template-columns:64px 64px 64px;grid-template-rows:64px 64px;touch-action:none}
 .touch-key{width:64px;height:64px;border-radius:18px;background:#171918e6;border:1px solid #ffffff22;touch-action:none}

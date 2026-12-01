@@ -24,7 +24,9 @@ function bindPad(key: string) {
   };
 }
 
-/** On-screen walk, sit and interact controls. The original scene already listens for these keys. */
+function BackToKelo() {
+  return <a className="kelo-back" href="../">Volver a KELO</a>;
+}
 export default function TouchPad() {
   const [touch, setTouch] = useState(false);
   const [running, setRunning] = useState(false);
@@ -36,9 +38,9 @@ export default function TouchPad() {
     return () => query.removeEventListener('change', update);
   }, []);
   useEffect(() => () => { for (const dir of DIRS) press(dir.key, false); press('Shift', false); }, []);
-  if (!touch) return <a className="kelo-back" href="../">KELO</a>;
+  if (!touch) return <BackToKelo />;
   return <div className="touch-pad" aria-label="Controles táctiles">
-    <a className="kelo-back" href="../">KELO</a>
+    <BackToKelo />
     <div className="touch-dpad">
       {DIRS.map((dir) => <button key={dir.key} type="button" className="touch-key" style={dir.style} aria-label={dir.label} {...bindPad(dir.key)} />)}
     </div>
