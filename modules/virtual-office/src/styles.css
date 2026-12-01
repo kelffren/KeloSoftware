@@ -858,3 +858,11 @@ button .avatar { pointer-events: none; }
     width: 36px; height: 40px;
   }
 }
+
+/* KELO Turbo: avoid expensive live backdrop sampling over animated maps on touch devices. */
+@media (pointer: coarse) {
+  .adaptive-hud .modal-backdrop, .adaptive-hud .welcome-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: #14121cd9; }
+  .adaptive-hud .status-menu, .adaptive-hud .selection-card, .adaptive-hud .desk-pill { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .adaptive-hud .status-menu { background: #262626; }
+  .adaptive-hud button { touch-action: manipulation; }
+}
