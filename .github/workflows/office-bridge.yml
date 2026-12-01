@@ -1,0 +1,28 @@
+name: Office Bridge
+on:
+  pull_request:
+    paths: ['modules/virtual-office/**','scripts/office-bridge-*','.github/workflows/office-bridge.yml']
+  push:
+    branches: ['feat/office-bridge','main']
+    paths: ['modules/virtual-office/**','scripts/office-bridge-*','.github/workflows/office-bridge.yml']
+permissions:
+  contents: read
+jobs:
+  shared-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/office-bridge-build.sh
+      - run: |
+          PORT=3001 node scripts/office-bridge-start.mjs > /tmp/office.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/office.log' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://localhost:3001/health
+          curl -fsS 'http://localhost:3001/?online=1&room=kelo' | grep -q 'id="root"'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: office-shared-build
+          path: site/oficina
