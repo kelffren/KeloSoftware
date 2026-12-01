@@ -19,6 +19,7 @@ import { ObjectArt, ObjectForeground, hasForeground, type MapObjectData } from '
 import { AVATAR_FRAME_URLS, AVATAR_SPRITE, avatarFrame, walkFrameAt } from './avatarSprite';
 import { locale, t } from './i18n';
 import { lookFrames, lookKey, sanitizeLook } from './avatarLook';
+import { isTelevision } from './keloTv/catalog';
 
 type Seat = ReturnType<typeof getOfficeSeats>[number];
 type Props = {
@@ -81,13 +82,13 @@ function objectDepth(object: MapObjectData, byId: Map<string, MapObjectData>, de
 }
 
 /** A base-map object: selectable in the decorator so it can be rotated, moved or removed like in the reference editor. */
-function BaseObject({ object, selected, editing, onSelectObject, onGrab }: { object: MapObjectData; selected: boolean; editing: boolean; onSelectObject: (id: string | null) => void; onGrab: (id: string, event: ReactPointerEvent<SVGGElement>) => void }) {
+function BaseObject({ object, selected, editing, onSelectObject, onGrab, onUse }: { object: MapObjectData; selected: boolean; editing: boolean; onSelectObject: (id: string | null) => void; onGrab: (id: string, event: ReactPointerEvent<SVGGElement>) => void; onUse?: (id: string) => void }) {
   const label = `${object.kind.replace(/-/g, ' ')} (${object.facing})`;
-  return <g className={`scene-base-object${selected ? ' is-selected' : ''}${editing ? ' is-editable' : ''}`} data-object-id={object.id} tabIndex={editing ? 0 : -1} role={editing ? 'button' : undefined} aria-label={editing ? t('{label}. Clic para seleccionar, arrastra para mover; R gira, Suprimir elimina.', { label }) : undefined}
-    onPointerDown={e => { if (editing) { e.stopPropagation(); onGrab(object.id, e); } }} onClick={e => { if (editing) e.stopPropagation(); }}
-    onKeyDown={e => { if (editing && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelectObject(object.id); } }}>
+  return <g className={`scene-base-object${selected ? ' is-selected' : ''}${editing ? ' is-editable' : ''}${onUse ? ' is-television' : ''}`} data-object-id={object.id} tabIndex={editing || onUse ? 0 : -1} role={editing || onUse ? 'button' : undefined} aria-label={onUse ? t('Televisor. Toca para ver los canales.') : editing ? t('{label}. Clic para seleccionar, arrastra para mover; R gira, Suprimir elimina.', { label }) : undefined}
+    onPointerDown={e => { if (editing) { e.stopPropagation(); onGrab(object.id, e); } else if (onUse) e.stopPropagation(); }} onClick={e => { e.stopPropagation(); if (onUse && !editing) onUse(object.id); }}
+    onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && (editing || onUse)) { e.preventDefault(); if (onUse && !editing) onUse(object.id); else onSelectObject(object.id); } }}>
     {editing && <title>{label}</title>}
-    <g transform={`translate(${object.x} ${object.y})`}><ObjectArt object={object} /></g>
+    <g transform={`translate(${object.x} ${object.y})`}><ObjectArt object={object} />{onUse && <rect data-kelo-tv={object.id} x={-object.originX + 5} y={-object.originY + 4} width={Math.max(8, object.w - 10)} height={Math.max(8, object.h - 12)} fill="transparent" />}</g>
   </g>;
 }
 /** Static layers: floors in area depth order, then walls, doorways and furniture sorted with the avatars. */
@@ -144,14 +145,14 @@ function SeatTarget({ seat, occupiedBy, own, enabled, onSit }: { seat: Seat; occ
   </g>;
 }
 
-function AddedObject({ object, selected, editing, onSelectObject, onGrab }: { object: OfficeObject; selected: boolean; editing: boolean; onSelectObject: (id: string | null) => void; onGrab: (id: string, event: ReactPointerEvent<SVGGElement>) => void }) {
+function AddedObject({ object, selected, editing, onSelectObject, onGrab, onUse }: { object: OfficeObject; selected: boolean; editing: boolean; onSelectObject: (id: string | null) => void; onGrab: (id: string, event: ReactPointerEvent<SVGGElement>) => void; onUse?: (id: string) => void }) {
   const data = asMapObject(object) as MapObjectData;
   const label = `${catalogEntry(object)?.kind.replace(/-/g, ' ') ?? object.kind} (${data.facing})`;
-  return <g className={`scene-added-object${selected ? ' is-selected' : ''}${editing ? ' is-editable' : ''}`} tabIndex={editing ? 0 : -1} role={editing ? 'button' : undefined} aria-label={editing ? t('{label}. Clic para seleccionar, arrastra para mover; R gira, Suprimir elimina.', { label }) : undefined}
-    onPointerDown={e => { if (editing) { e.stopPropagation(); onGrab(object.id, e); } }} onClick={e => { if (editing) e.stopPropagation(); }}
-    onKeyDown={e => { if (editing && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelectObject(object.id); } }}>
+  return <g className={`scene-added-object${selected ? ' is-selected' : ''}${editing ? ' is-editable' : ''}${onUse ? ' is-television' : ''}`} tabIndex={editing || onUse ? 0 : -1} role={editing || onUse ? 'button' : undefined} aria-label={onUse ? t('Televisor. Toca para ver los canales.') : editing ? t('{label}. Clic para seleccionar, arrastra para mover; R gira, Suprimir elimina.', { label }) : undefined}
+    onPointerDown={e => { if (editing) { e.stopPropagation(); onGrab(object.id, e); } else if (onUse) e.stopPropagation(); }} onClick={e => { e.stopPropagation(); if (onUse && !editing) onUse(object.id); }}
+    onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && (editing || onUse)) { e.preventDefault(); if (onUse && !editing) onUse(object.id); else onSelectObject(object.id); } }}>
     {editing && <title>{label}</title>}
-    <g transform={`translate(${data.x} ${data.y})`}><ObjectArt object={data} /></g>
+    <g transform={`translate(${data.x} ${data.y})`}><ObjectArt object={data} />{onUse && <rect data-kelo-tv={object.id} x={-data.originX + 5} y={-data.originY + 4} width={Math.max(8, data.w - 10)} height={Math.max(8, data.h - 12)} fill="transparent" />}</g>
   </g>;
 }
 
@@ -551,7 +552,15 @@ export default function VivoScene({ participants, selfId, objects, zoom, simplif
   // Interactive objects: the one next to you glows and opens with X, as in the reference.
   const interactive = useMemo(() => {
     const all = [...baseObjects, ...objects.map(object => asMapObject(object) as MapObjectData)];
-    return all.filter(object => interactions[object.id.replace(/^object:/, '')] || interactions[object.id]).map(object => ({ id: object.id.replace(/^object:/, ''), object, tiles: (object.blocks?.length ? object.blocks : [[Math.floor(object.x / TILE), Math.floor((object.y - 1) / TILE)]]) as number[][] }));
+    const around = (object: MapObjectData) => {
+      const x0 = object.x - object.originX, y0 = object.y - object.originY;
+      const tiles: number[][] = [];
+      for (let tx = Math.floor(x0 / TILE) - 1; tx <= Math.floor((x0 + object.w) / TILE) + 1; tx++) {
+        for (let ty = Math.floor(y0 / TILE) - 1; ty <= Math.floor((y0 + object.h) / TILE) + 2; ty++) tiles.push([tx, ty]);
+      }
+      return tiles;
+    };
+    return all.filter(object => isTelevision(object.kind) || interactions[object.id.replace(/^object:/, '')] || interactions[object.id]).map(object => ({ id: object.id.replace(/^object:/, ''), object, tiles: isTelevision(object.kind) ? around(object) : (object.blocks?.length ? object.blocks : [[Math.floor(object.x / TILE), Math.floor((object.y - 1) / TILE)]]) as number[][] }));
   }, [baseObjects, objects, interactions]);
   const selfTile = self ? tileOf(self.seatId ? self : local) : null;
   const nearInteractive = !editingMode && selfTile ? interactive.find(item => item.tiles.some(([tx, ty]) => Math.max(Math.abs(tx - selfTile.tx), Math.abs(ty - selfTile.ty)) <= 1)) ?? null : null;
@@ -601,9 +610,9 @@ export default function VivoScene({ participants, selfId, objects, zoom, simplif
   const layers: Layer[] = [
     ...STATIC,
     ...doorLayers,
-    ...(simpleView ? [] : baseObjects).map(object => ({ key: `object-${object.id}`, y: objectDepth(object, baseById), order: 2, node: <BaseObject object={object} selected={selectedObject === object.id} editing={editingMode && !editItem} onSelectObject={onSelectObject} onGrab={onGrab} /> })),
+    ...(simpleView ? [] : baseObjects).map(object => ({ key: `object-${object.id}`, y: objectDepth(object, baseById), order: 2, node: <BaseObject object={object} selected={selectedObject === object.id} editing={editingMode && !editItem} onSelectObject={onSelectObject} onGrab={onGrab} onUse={!editingMode && isTelevision(object.kind) ? onInteract : undefined} /> })),
     ...(simpleView ? [] : baseObjects).filter(hasForeground).map(object => ({ key: `object-fg-${object.id}`, y: objectDepth(object, baseById) + 1, order: 4, node: <g transform={`translate(${object.x} ${object.y})`}><ObjectForeground object={object} /></g> })),
-    ...(simpleView ? [] : objects).map((object, index) => ({ key: object.id, y: placedDepth(placedData[index]), order: 2, node: <AddedObject object={object} selected={selectedObject === object.id} editing={editingMode && !editItem} onSelectObject={onSelectObject} onGrab={onGrab} /> })),
+    ...(simpleView ? [] : objects).map((object, index) => ({ key: object.id, y: placedDepth(placedData[index]), order: 2, node: <AddedObject object={object} selected={selectedObject === object.id} editing={editingMode && !editItem} onSelectObject={onSelectObject} onGrab={onGrab} onUse={!editingMode && isTelevision(object.kind) ? onInteract : undefined} /> })),
     ...(simpleView ? [] : placedData).filter(hasForeground).map(data => ({ key: `fg-${data.id}`, y: placedDepth(data) + 1, order: 4, node: <g transform={`translate(${data.x} ${data.y})`}><ObjectForeground object={data} /></g> })),
     ...participants.map(person => {
       if (person.id === selfId) return avatarLayer(person, person.seatId ? tileCenter(tileOf(person)) : local, person.seatId ? person.facing ?? motion.facing : motion.facing, !person.seatId && motion.moving, motion.frame);

@@ -882,3 +882,28 @@ button .avatar { pointer-events: none; }
 .adaptive-hud.dock-open .map-area > .controlbar{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto}
 }
 @media(prefers-reduced-motion:reduce){.adaptive-hud .rail,.adaptive-hud .controlbar{transition:none!important}}
+
+.kelo-tv { position: fixed; z-index: 60; color: #f4efe4; background: #12110ecc; border: 1px solid #c6a15b; border-radius: 16px; box-shadow: 0 18px 50px #000a; font: 14px/1.35 system-ui, sans-serif; }
+.kelo-tv-expanded { left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(440px, calc(100vw - 16px)); max-height: min(78vh, 720px); display: flex; flex-direction: column; overflow: hidden; }
+.kelo-tv-float { width: 280px; }
+.kelo-tv-wall { left: 50%; bottom: max(76px, calc(64px + env(safe-area-inset-bottom))); transform: translateX(-50%); width: min(520px, calc(100vw - 16px)); }
+.kelo-tv header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; cursor: grab; }
+.kelo-tv header strong { font-size: 15px; }
+.kelo-tv header span { color: #e5484d; font-size: 11px; letter-spacing: .08em; font-weight: 700; }
+.kelo-tv header div { margin-left: auto; display: flex; gap: 6px; }
+.kelo-tv button, .kelo-tv input[type="search"], .kelo-tv input:not([type="range"]) { font: inherit; color: inherit; }
+.kelo-tv header button, .kelo-tv-tools button, .kelo-tv-countries button, .kelo-tv li button { border: 0; border-radius: 999px; background: #2a261c; color: #f4efe4; min-height: 36px; padding: 0 12px; }
+.kelo-tv button.is-on { background: #c6a15b; color: #1a1408; }
+.kelo-tv-screen { position: relative; margin: 0 12px; aspect-ratio: 16/9; background: #000; border-radius: 10px; overflow: hidden; }
+.kelo-tv-float .kelo-tv-screen { margin: 0 10px 10px; }
+.kelo-tv-tools, .kelo-tv-countries { display: flex; gap: 8px; align-items: center; padding: 8px 12px 0; }
+.kelo-tv-tools input[type="text"], .kelo-tv-tools input:not([type="range"]) { flex: 1; min-width: 0; height: 36px; border-radius: 10px; border: 1px solid #3a3426; background: #0c0b09; padding: 0 10px; }
+.kelo-tv-tools input[type="range"] { width: 84px; }
+.kelo-tv-countries { overflow-x: auto; padding-bottom: 4px; }
+.kelo-tv-countries button { flex: none; }
+.kelo-tv ul { list-style: none; margin: 0; padding: 8px; overflow: auto; }
+.kelo-tv li button { width: 100%; min-height: 48px; border-radius: 12px; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; background: transparent; }
+.kelo-tv li button small { color: #b7ab96; font-size: 12px; }
+.kelo-tv-error, .kelo-tv-rights, .kelo-tv-wall-note { margin: 0; padding: 8px 12px 12px; color: #b7ab96; font-size: 12px; }
+.kelo-tv-error { color: #ffb4a8; }
+.scene-base-object.is-television, .scene-added-object.is-television { cursor: pointer; }

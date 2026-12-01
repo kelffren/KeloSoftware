@@ -82,5 +82,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-12-01 UTC · Grok · Oficina virtual offline. Código original OpenOfficeForAll 23d6b899 en modules/virtual-office. Botones Oficina virtual y Jugar ahora — Offline en la portada, sin sesión. Estado local, mapa y colisiones originales, controles táctiles. Pages construye site/oficina. Auth comercial sin cambios.
 
+2026-12-01 UTC · Grok · Televisión en la oficina. Tocar un televisor de pared (489f12f9 y f0674088) abre los canales dentro de la oficina. La señal va directa del emisor al navegador. Prueba local: 24 Horas, videoWidth 640, currentTime avanzó, sin error de consola. Pages reconstruye site/oficina al publicar main.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
