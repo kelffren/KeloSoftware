@@ -1,9 +1,14 @@
 import { TV_CHANNELS, channelById, type TvChannel } from "./catalog";
+import { safeHttps } from "../keloEntertainment/media.js";
 
 export type TvMode = "expanded" | "wall" | "float";
+export type MediaKind = "video" | "audio" | "embed" | "game";
 export type TvSnapshot = {
   televisionId: string | null;
   channelId: string;
+  title: string;
+  mediaKind: MediaKind;
+  embedUrl: string | null;
   mode: TvMode;
   muted: boolean;
   volume: number;
@@ -16,6 +21,9 @@ const listeners = new Set<() => void>();
 let snapshot: TvSnapshot = {
   televisionId: null,
   channelId: readLast(),
+  title: TV_CHANNELS[0].name,
+  mediaKind: "video",
+  embedUrl: null,
   mode: "expanded",
   muted: false,
   volume: 1,
@@ -65,15 +73,24 @@ export function ensureVideo() {
 }
 
 function start(channel: TvChannel, gesture: boolean) {
+  startUrl(channel.url, channel.id, channel.name, "video", gesture);
+}
+
+function startUrl(url: string, id: string, title: string, kind: "video" | "audio", gesture: boolean) {
+  const safe = safeHttps(url);
+  if (!safe) {
+    publish({ playing: false, error: "Ese enlace no es una señal https autorizada." });
+    return;
+  }
   const node = ensureVideo();
   const ticket = ++generation;
-  node.src = channel.url;
+  node.src = safe;
   node.volume = snapshot.volume;
   node.muted = snapshot.muted || !gesture;
   const finish = (muted: boolean) => {
     if (ticket !== generation) return;
-    publish({ channelId: channel.id, muted, playing: !node.paused, error: "" });
-    try { localStorage.setItem(LAST_KEY, channel.id); } catch { /* ignore */ }
+    publish({ channelId: id, title, mediaKind: kind, embedUrl: null, muted, playing: !node.paused, error: "" });
+    try { localStorage.setItem(LAST_KEY, channelIdFor(id)); } catch { /* ignore */ }
   };
   node.play().then(() => finish(node.muted)).catch(() => {
     node.muted = true;
@@ -83,17 +100,51 @@ function start(channel: TvChannel, gesture: boolean) {
   });
 }
 
+function channelIdFor(id: string) {
+  return id.startsWith("live:") ? id.slice(5) : id;
+}
+
+function stopPicture() {
+  generation += 1;
+  if (video) {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+}
+
+export function playMedia(input: { id: string; title: string; url?: string; kind: MediaKind }) {
+  if (!snapshot.televisionId) return;
+  if (input.kind === "embed") {
+    const url = input.url ? safeHttps(input.url) : null;
+    if (!url || !url.startsWith("https://www.youtube-nocookie.com/embed/")) {
+      publish({ playing: false, error: "Solo se acepta el reproductor oficial de YouTube." });
+      return;
+    }
+    stopPicture();
+    publish({ channelId: input.id, title: input.title, mediaKind: "embed", embedUrl: url, playing: true, error: "" });
+    return;
+  }
+  if (input.kind === "game") {
+    stopPicture();
+    publish({ channelId: input.id, title: input.title, mediaKind: "game", embedUrl: null, playing: true, error: "" });
+    return;
+  }
+  publish({ channelId: input.id, title: input.title, error: "" });
+  startUrl(input.url || "", input.id, input.title, input.kind, true);
+}
+
 /** Call from the click or tap that opens the television, so the browser allows playback. */
 export function openTelevision(televisionId: string) {
   const channel = channelById(snapshot.channelId) ?? TV_CHANNELS[0];
-  publish({ televisionId, channelId: channel.id, mode: "expanded", error: "" });
+  publish({ televisionId, channelId: channel.id, title: channel.name, mediaKind: "video", embedUrl: null, mode: "expanded", error: "" });
   start(channel, true);
 }
 
 export function playChannel(channelId: string) {
   const channel = channelById(channelId);
   if (!channel || !snapshot.televisionId) return;
-  publish({ channelId, error: "" });
+  publish({ channelId, title: channel.name, error: "" });
   start(channel, true);
 }
 
@@ -121,7 +172,7 @@ export function closeTelevision() {
     video.remove();
     video = null;
   }
-  publish({ televisionId: null, playing: false, error: "", mode: "expanded" });
+  publish({ televisionId: null, title: "", mediaKind: "video", embedUrl: null, playing: false, error: "", mode: "expanded" });
 }
 
 export function placeVideo(parent: HTMLElement | null, fixed?: { left: number; top: number; width: number; height: number } | null) {

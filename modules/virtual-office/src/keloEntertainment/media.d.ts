@@ -1,0 +1,15 @@
+export const PUBLIC_FILMS: readonly { identifier: string; title: string; year: string }[];
+export const NOT_CONNECTED: readonly { name: string; reason: string }[];
+export function safeHttps(raw: unknown): string | null;
+export function youtubeId(raw: unknown): string | null;
+export function youtubeEmbed(id: string): string | null;
+export function archivePlayable(files: { name?: string; size?: string | number; format?: string }[] | undefined): { name: string; size: number; rank: number } | null;
+export function archiveDownload(identifier: string, name: string): string | null;
+export function archivePoster(identifier: string): string;
+export function archiveSearchUrl(query: string): string;
+export function radioSearchUrl(query: string, countrycode?: string): string;
+export function radioStations(rows: { name?: string; url?: string; url_resolved?: string; stationuuid?: string; country?: string; codec?: string }[]): { id: string; name: string; country: string; url: string; codec: string }[];
+export function readList(): { id: string; title: string; provider?: string; kind?: string }[];
+export function toggleSaved(item: { id: string; title: string; provider?: string; kind?: string }): { id: string; title: string; provider?: string; kind?: string }[];
+export function rememberPlay(item: { id: string; title: string; provider?: string; kind?: string }): void;
+export function readLastPlay(): { id: string; title: string; provider?: string; kind?: string } | null;

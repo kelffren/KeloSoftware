@@ -84,5 +84,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-12-01 UTC · Grok · Televisión en la oficina. Tocar un televisor de pared (489f12f9 y f0674088) abre los canales dentro de la oficina. La señal va directa del emisor al navegador. Prueba local: 24 Horas, videoWidth 640, currentTime avanzó, sin error de consola. Pages reconstruye site/oficina al publicar main.
 
+2026-12-01 UTC · Grok · KELO Entertainment en el televisor. Estantes de televisión pública, películas de dominio público de Internet Archive (hasta 1930) y radio https de Radio Browser. YouTube solo con enlace oficial. Spotify, Twitch, Vimeo, Dailymotion, SoundCloud y Mixcloud no se conectan: piden clave. Prueba: 24 Horas 640px, The Lost World MP4 de archive.org, MANGORADIO https readyState 4. Sin proxy.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
