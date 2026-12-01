@@ -4,8 +4,12 @@ import './styles.css';
 // KELO Pages has no office server. Open the original map immediately unless the workspace list is requested.
 const params = new URLSearchParams(location.search);
 const root = createRoot(document.getElementById('root')!);
-if (params.has('home')) root.render(<WorkspaceHome />);
+if (params.has('home') && (params.has('online') || params.get('offline') === '0')) root.render(<WorkspaceHome />);
 else {
+  if (params.has('home')) {
+    params.delete('home');
+    history.replaceState(null, '', `${location.pathname}?${params.toString()}${location.hash}`);
+  }
   if (!params.get('room')) {
     params.set('room', 'kelo');
     if (!params.has('online') && params.get('offline') !== '0') {
