@@ -92,6 +92,8 @@ export default function App() {
   const [statusDraft, setStatusDraft] = useState('');
   const [colorPicker, setColorPicker] = useState(false);
   const [mobileChatList, setMobileChatList] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileDockOpen, setMobileDockOpen] = useState(false);
   const [name, setName] = useState(() => localStorage.getItem('office-name') || '');
   const [color, setColor] = useState(() => localStorage.getItem('office-color') || COLORS[0]);
   const [panel, setPanel] = useState<Panel>(() => window.matchMedia('(max-width: 800px)').matches ? null : 'people');
@@ -478,8 +480,10 @@ export default function App() {
         </div>
   );
 
-  return <div className={`app-shell${showChatView ? ` mobile-chat ${mobileChatList ? "mobile-chat-list" : "mobile-chat-thread"}` : ""}`}>
-    <nav className="rail" aria-label={t('Navegación principal')}>
+  return <div className={`app-shell${mobileMenuOpen ? " kelo-menu-open" : ""}${mobileDockOpen ? " kelo-dock-open" : ""}${showChatView ? ` mobile-chat ${mobileChatList ? "mobile-chat-list" : "mobile-chat-thread"}` : ""}`}>
+    <button type="button" className="kelo-mobile-menu" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(v => !v)}>☰ Menú</button>
+    {mobileMenuOpen && <button type="button" className="kelo-menu-dismiss" aria-label="Cerrar menú" onClick={() => setMobileMenuOpen(false)} />}
+    <nav className="rail" onClick={() => setMobileMenuOpen(false)} aria-label={t('Navegación principal')}>
       <button className="brand" aria-label={t('Open Office — abrir oficina')} title={t('Open Office')} onClick={() => { setPanel('people'); setDialog(null); setEditItem(null); }}><span /><span /><span /><span /></button>
       <button className="rail-search" aria-label={t('Buscar personas')} title={t('Buscar personas · ⌘ / Ctrl K')} onClick={searchPeople}><Search size={20} /><span>⌘ K</span></button>
       <div className="rail-main">
@@ -606,7 +610,7 @@ export default function App() {
           <IconButton label={t('Centrar vista')} onClick={() => { setZoom(1.35); setResetViewKey(key => key + 1); }}><LocateFixed size={18} /></IconButton>
           <IconButton label={simplified ? t('Ver oficina completa') : t('Simplificar el mapa')} active={simplified} onClick={() => setSimplified(!simplified)}><Layers size={18} /></IconButton>
         </div>}
-        {!pageView && controlBar}
+        {!pageView && <><button type="button" className="kelo-dock-toggle" aria-expanded={mobileDockOpen} onClick={() => setMobileDockOpen(v => !v)}>{mobileDockOpen ? "⌄ Ocultar" : "⌃ Controles"}</button>{controlBar}</>}
       </main>
     </div>
     {newChannel && <div className="modal-backdrop" onClick={() => setNewChannel(null)}><form className="modal" role="dialog" aria-modal="true" aria-labelledby="channel-title" onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); if (!newChannel.name.trim()) return; office.send({ type: 'channel:create', name: newChannel.name, topic: newChannel.topic }); setNewChannel(null); }}><IconButton label={t('Cerrar ventana')} className="modal-close" onClick={() => setNewChannel(null)}><X size={19} /></IconButton><span className="dialog-icon"><Hash size={27} /></span><h2 id="channel-title">{t('Crear un canal')}</h2><p>{t('Los canales reúnen las conversaciones de un tema o equipo. Todos en la oficina pueden verlos.')}</p><label>{t('Nombre')}<input autoFocus value={newChannel.name} maxLength={40} placeholder={t('p. ej. diseño')} onChange={e => setNewChannel({ ...newChannel, name: e.target.value })} required /></label><label>{t('Descripción (opcional)')}<input value={newChannel.topic} maxLength={160} placeholder={t('¿De qué trata este canal?')} onChange={e => setNewChannel({ ...newChannel, topic: e.target.value })} /></label><button className="primary enter-button" type="submit" disabled={!online}>{t('Crear canal')}</button></form></div>}
