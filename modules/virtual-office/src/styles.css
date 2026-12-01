@@ -825,3 +825,36 @@ button .avatar { pointer-events: none; }
 .adaptive-hud .touch-pad .kelo-back{pointer-events:auto}
 .adaptive-hud .touch-actions button:active{background:#087f69}
 }
+
+/* KELO: dedicated top communication dock, clear of the navigation rail. */
+.adaptive-hud .map-area > .controlbar {
+  top: calc(env(safe-area-inset-top, 0px) + 52px);
+  bottom: auto;
+  left: 76px;
+  right: 10px;
+  transform: none;
+  width: auto;
+  max-width: none;
+  height: auto;
+  min-height: 48px;
+  justify-content: center;
+  flex-wrap: wrap;
+  z-index: 46;
+}
+.adaptive-hud .map-area > .controlbar > * { flex-shrink: 0; }
+.adaptive-hud .map-area > .controlbar .control-menu {
+  top: calc(100% + 8px); bottom: auto; right: 0;
+  max-width: calc(100vw - 96px);
+}
+.adaptive-hud .map-area > .controlbar .status-menu {
+  top: calc(100% + 8px); bottom: auto; left: 0;
+  width: min(318px, 100%); padding: 8px 10px;
+}
+@media (max-width: 600px) {
+  .adaptive-hud .map-area > .controlbar { gap: 4px; padding: 6px; }
+  .adaptive-hud .map-area > .controlbar .media-control,
+  .adaptive-hud .map-area > .controlbar > .icon-button,
+  .adaptive-hud .map-area > .controlbar .control-more > .icon-button {
+    width: 36px; height: 40px;
+  }
+}
