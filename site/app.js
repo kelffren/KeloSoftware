@@ -152,12 +152,12 @@ async function practice(){
   const dialog=$('practiceDialog');
   if(!demoEnabled||dialog.open)return;
   const {startPractice}=await import('./core/community-demo.js');
-  if(!dialog.open)startPractice(dialog,()=>{if(location.hash==='#demo')history.replaceState(null,'',location.pathname+location.search)});
+  if(!dialog.open)startPractice(dialog,()=>{if(['#demo','#demo-chats'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search)},location.hash==='#demo-chats'?'inbox':'home');
 }
 for(const btn of document.querySelectorAll('[data-practice]')){
   btn.hidden=!demoEnabled;btn.onclick=()=>practice().catch(e=>status(e.message));
 }
-if(location.hash==='#demo'&&demoEnabled)practice().catch(e=>status(e.message));
+if(['#demo','#demo-chats'].includes(location.hash)&&demoEnabled)practice().catch(e=>status(e.message));
 restore();
 
 bindWhatsappConnect({button:$('waConnect'),status:$('waConnectStatus'),phones:$('waPhones'),isAdmin:()=>auth.isAdmin(),token:()=>auth.token(),loadOrigin:async()=>{try{const r=await fetch('./inbox-origin.json',{cache:'no-store'});return r.ok?await r.json():{origin:''}}catch{return {origin:''}}}});

@@ -30,3 +30,5 @@ Para cada función que se toque, anotar por separado el estado de demo, el estad
 |---|---|---|---|
 | Solicitar y asignar chat | Recorrido móvil automatizado de solicitud y aprobación | Aprobación y rechazo publicados; autorización probada en base de datos | Completar el recorrido con dos sesiones reales |
 | Responder al comprador | Mensaje local de práctica | Envío integrado con WhatsApp y condicionado a la asignación y a la ventana aplicable | Confirmar recepción desde un chat asignado con un destinatario de prueba autorizado |
+
+| Bandeja de 100 conversaciones y prioridad manual | Implementada en práctica, con orden por vendedor durante la sesión | Pendiente de integración | Validar el flujo con vendedores antes de persistir prioridades por usuario |
