@@ -86,7 +86,7 @@ export function useOffice(room: string, profile: {name: string;color: string;ava
         roomState.receive({type:'join',...profileRef.current,userId:userIdRef.current});
         return;
       }
-      const ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws?room=${encodeURIComponent(room)}`);
+      const ws=new WebSocket(`${location.hostname === 'kelffren.github.io' ? 'wss://kelo-office-shared.onrender.com' : `${location.protocol==='https:'?'wss':'ws'}://${location.host}`}/ws?room=${encodeURIComponent(room)}`);
       socket.current=ws;
       ws.onopen=()=>{retries=0;ws.send(JSON.stringify({type:'join',...profileRef.current,userId:userIdRef.current}));};
       ws.onmessage=(event)=>{
