@@ -21,7 +21,7 @@ with sync_playwright() as p:
  pg.wait_for_selector('#crmQueue button'); print('mounted CRM rows:',pg.locator('#crmQueue button').count()); assert pg.locator('#crmQueue button').count()<30
  pg.locator('#crmQueue button').first.focus();pg.keyboard.press('End')
  pg.get_by_role('button',name='Cliente 999',exact=False).click()
- c.set_offline(True);pg.get_by_role('button',name='Solicitar oportunidad').click()
+ c.set_offline(True);pg.get_by_role('button',name='Solicitar este chat').click()
  assert not claims and pg.evaluate("localStorage.getItem('kelo.claim.u.999')")=='1'
  c.set_offline(False);pg.wait_for_function("!localStorage.getItem('kelo.claim.u.999')")
  assert claims==['999']; print('Offline claim reconciled once')

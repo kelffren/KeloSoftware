@@ -3,7 +3,7 @@ Actualizado 2026-11-28. Ver [memoria operativa](PROJECT_MEMORY.md) para evidenci
 | ID | Módulo | Estado | Criterio de cierre |
 |---|---|---|---|
 | R01 | Seller Zero WhatsApp / HTTPS | Piloto verificado históricamente | Revalidar firma, deduplicación, aislamiento por número, envío, persistencia y despliegue; piloto con un número, después tres bajo misma app. |
-| R02 | Identidad multiusuario y cola (E01) | Cola y aprobación probadas en SQL; entrega piloto pendiente | Alta/login, solicitud, aprobación atómica, historial y envío anónimo; pruebas admin y dos vendedores, aislamiento tenant. |
+| R02 | Identidad multiusuario y cola (E01) | Panel de solicitudes y chats activos implementados; permisos probados en SQL; entrega piloto pendiente | Alta/login, solicitud, aprobación atómica, historial y envío anónimo; pruebas admin y dos vendedores, aislamiento tenant. |
 | R03 | Eventos y auditoría (E02) | Acciones comerciales con actor y hora | Eventos durables, actor, hora, trazabilidad, permisos y pruebas. |
 | R04 | CRM e Inbox (E06) | Bandeja, siete etapas y ficha implementadas | Pendientes/respondidos, última respuesta, embudo, ficha, prioridades, estados entrega, plantillas, opt-out y medios. |
 | R05 | Agenda y seguimiento | Agenda operativa; avisos externos pendientes | Tareas, llamadas, entregas, vencimientos y recordatorios verificables. |

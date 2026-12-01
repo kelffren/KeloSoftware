@@ -12,11 +12,19 @@ begin
   select id into strict op from public.kelo_opportunities where account=acct and peer=phone;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',a)::text,true);
   if not exists(select from public.kelo_crm_queue() where id=op and attention='unattended' and label<>phone and available) then raise exception 'queue'; end if;
+  begin perform public.kelo_crm_reserve_send(op,gen_random_uuid(),a,acct);
+  exception when others then if sqlerrm='Acceso denegado' then denied:=true; else raise; end if; end;
+  if not denied then raise exception 'unassigned send'; end if;
+  denied:=false;
   perform public.kelo_crm_action(op,'claim');
+  if exists(select from public.kelo_crm_requests()) then raise exception 'requests exposed'; end if;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
   perform public.kelo_crm_action(op,'claim');
   perform set_config('request.jwt.claims',jsonb_build_object('sub',boss,'app_metadata',jsonb_build_object('kelo_admin',true))::text,true);
+  if (select count(*) from public.kelo_crm_requests() where opportunity_id=op)<>2 then raise exception 'admin inbox'; end if;
+  if public.kelo_crm_lookup(acct,phone) is distinct from op or public.kelo_crm_action(op,'detail')->>'phone' is distinct from phone then raise exception 'admin profile'; end if;
   perform public.kelo_crm_action(op,'approve',jsonb_build_object('seller',a));
+  if exists(select from public.kelo_crm_requests() where opportunity_id=op) then raise exception 'obsolete requests'; end if;
   begin perform public.kelo_crm_action(op,'approve',jsonb_build_object('seller',b)); exception when others then denied:=true; end;
   if not denied then raise exception 'second approval'; end if;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
@@ -27,7 +35,7 @@ begin
   begin perform public.kelo_crm_action(op,'detail'); exception when others then denied:=true; end;
   if not denied or exists(select from public.kelo_crm_queue() where id=op) then raise exception 'isolation'; end if;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',a)::text,true);
-  perform public.kelo_crm_action(op,'profile','{"stage":"negotiation","products":"Studs","tags":"regalo"}');
+  perform public.kelo_crm_action(op,'profile','{"name":"Contacto QA","stage":"negotiation","products":"Studs","tags":"regalo"}');
   perform public.kelo_crm_action_once(op,'note','{"text":"prueba"}',ticket);
   perform public.kelo_crm_action_once(op,'note','{"text":"prueba"}',ticket);
   denied:=false;
@@ -37,6 +45,8 @@ begin
   perform public.kelo_crm_action(op,'schedule',jsonb_build_object('kind','delivery','due',now()));
   if not exists(select from public.kelo_crm_agenda() where opportunity_id=op and kind='delivery') then raise exception 'agenda'; end if;
   detail:=public.kelo_crm_action(op,'detail');
+  if detail->>'phone' is not null or detail->>'name' is distinct from 'Contacto QA' then raise exception 'seller profile'; end if;
+  if not exists(select from public.kelo_crm_queue() where id=op and mine and can_edit) then raise exception 'active inbox'; end if;
   if detail->>'stage'<>'negotiation' or jsonb_array_length(detail->'events')<>6 then raise exception 'profile/events'; end if;
   task_id:=(detail->'tasks'->0->>'id')::uuid;
   perform public.kelo_crm_action(op,'complete',jsonb_build_object('task',task_id));

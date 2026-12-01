@@ -41,6 +41,34 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
     const b=element('button',label);form.append(b);
     form.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await run()}catch(err){status(err.message)}finally{b.disabled=false}};
   }
+  const requests = document.getElementById('chatRequests');
+  let requestEpoch = 0;
+  async function refreshRequests() {
+    const epoch = ++requestEpoch;
+    if(!admin()){ requests.replaceChildren(); return; }
+    const pending = await rpc('requests');
+    if(epoch!==requestEpoch || !admin())return;
+    requests.replaceChildren();
+    if(!pending.length)requests.append(element('p','Sin solicitudes pendientes.'));
+    for(const item of pending){
+      const line=element('div');
+      line.append(element('span',item.label+' · '+item.seller_name+' · '+date(item.requested_at)+' '));
+      button(line,'Aprobar',async()=>{
+        try {
+          await rpc('action_once',{p_id:item.opportunity_id,p_action:'approve',p_data:{seller:item.seller},p_request:crypto.randomUUID()});
+          status('Chat asignado a '+item.seller_name+'.');
+        } finally { await refreshRequests(); }
+      });
+      requests.append(line);
+    }
+  }
+  document.getElementById('requestRefresh').onclick=()=>refreshRequests().catch(e=>status(e.message));
+  const chooseFilter = value => {
+    filter.value=value;selection++;selected='';dirty=false;card.textContent='Selecciona un comprador.';
+    renderQueue();refresh().catch(e=>status(e.message));
+  };
+  document.getElementById('activeChats').onclick=()=>chooseFilter('mine');
+  document.getElementById('availableChats').onclick=()=>chooseFilter('available');
   function renderQueue() {
     if (filter.value === 'agenda') {
       showRows(agenda, t => button(null, date(t.due_at)+' · '+kinds[t.kind]+' · '+t.label, () => open(t.opportunity_id)), 'Sin resultados.');
@@ -63,7 +91,10 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
     if(epoch!==version)return;
     const changed=nextSignature!==signature;
     signature=nextSignature;
+    const previous = rows.find(o=>o.id===selected);
     [rows,agenda]=result;
+    const next = rows.find(o=>o.id===selected);
+    if(previous && next && (previous.can_edit!==next.can_edit || previous.requested!==next.requested))await open(selected);
     if(changed)renderQueue();
     if(selected && !rows.some(o=>o.id===selected)){selection++;selected='';card.replaceChildren()}
     if(!selected)card.textContent='Selecciona una oportunidad.';
@@ -86,9 +117,10 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
       } finally { card.inert=false }
     }
     if(!row.can_edit){
+      card.append(element('h3','Vista previa'),element('p',[stages[row.stage],attention[row.attention],row.waiting_since?'En espera desde '+date(row.waiting_since):''].filter(Boolean).join(' · ')));
       card.append(element('p',row.requested?'Solicitud pendiente de aprobación.':'Oportunidad disponible.'));
       if(!row.requested) {
-        const claim = button(card,'Solicitar oportunidad',async()=>{
+        const claim = button(card,'Solicitar este chat',async()=>{
           claim.hidden=true;
           const feedback=element('p','Solicitud pendiente de sincronización.');
           card.append(feedback);
@@ -102,6 +134,7 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
     }
     const detail=await action(id,'detail');
     if(current!==selection)return;
+    if(admin() && detail.phone)card.append(element('p','Teléfono: '+detail.phone));
     if(admin()){
       for(const c of detail.claims)button(card,'Aprobar a '+c.name,()=>update('approve',{seller:c.seller}));
       const people=Object.fromEntries(team().map(t=>[t.user_id,t.display_name]));
@@ -111,9 +144,11 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
       }
     }
     const form=element('form'),stage=field(form,'Etapa','',detail.stage,stages);
+    const name=field(form,'Nombre del comprador','text',detail.name);
+    name.maxLength=100;
     const tags=field(form,'Etiquetas','text',detail.tags),products=field(form,'Productos de interés','text',detail.products);
     tags.maxLength=products.maxLength=500;
-    submit(form,'Guardar ficha',()=>update('profile',{stage:stage.value,tags:tags.value,products:products.value}));card.append(form);
+    submit(form,'Guardar ficha',()=>update('profile',{name:name.value,stage:stage.value,tags:tags.value,products:products.value}));card.append(form);
     const noteForm=element('form'),note=field(noteForm,'Nota interna','text');
     note.required=true;note.maxLength=2000;submit(noteForm,'Añadir nota',()=>update('note',{text:note.value}));card.append(noteForm);
     const taskForm=element('form'),kind=field(taskForm,'Agenda','','follow_up',kinds),due=field(taskForm,'Fecha y hora local','datetime-local');
@@ -138,14 +173,19 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
       card.append(element('p',[date(e.created_at),actions[e.kind]||e.kind,info].filter(Boolean).join(' · ')));
     }
   }
-  filter.onchange=renderQueue;
+  filter.onchange=()=>chooseFilter(filter.value);
   document.getElementById('crmRefresh').onclick=async()=>{try{await refresh();if(selected)await open(selected)}catch(e){status(e.message)}};
   setInterval(async()=>{
+    if(admin() && !document.hidden && !document.getElementById('workspace').hidden && !document.getElementById('adminView').hidden){
+      try{await refreshRequests()}catch(e){status(e.message)}
+    }
     if(document.getElementById('crmView').hidden || document.getElementById('workspace').hidden || document.hidden)return;
     try{
       await refresh();
       if(selected && !dirty && !card.contains(document.activeElement))await open(selected);
     }catch(e){status(e.message)}
-  },30000);
-  return {refresh,reset(){version++;selection++;rows=[];agenda=[];selected='';signature='';filter.value='';card.replaceChildren();showRows([],null)}};
+  },10000);
+  return {refresh,refreshRequests,lookup:(account,peer)=>rpc('lookup',{p_account:account,p_peer:peer}),
+    async openBuyer(id){await refresh();await open(id)},
+    reset(){requestEpoch++;requests.replaceChildren();version++;selection++;rows=[];agenda=[];selected='';signature='';filter.value='';card.replaceChildren();showRows([],null)}};
 }
