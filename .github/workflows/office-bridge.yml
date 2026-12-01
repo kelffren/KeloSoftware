@@ -1,15 +1,15 @@
 name: Office Bridge
 on:
   pull_request:
-    paths: ['modules/virtual-office/**','scripts/office-bridge-*','.github/workflows/office-bridge.yml']
+    paths: ['modules/virtual-office/**','scripts/office-bridge-*','scripts/office-browser-smoke.mjs','.github/workflows/office-bridge.yml']
   push:
     branches: ['feat/office-bridge','main']
-    paths: ['modules/virtual-office/**','scripts/office-bridge-*','.github/workflows/office-bridge.yml']
+    paths: ['modules/virtual-office/**','scripts/office-bridge-*','scripts/office-browser-smoke.mjs','.github/workflows/office-bridge.yml']
 permissions:
   contents: read
 jobs:
   shared-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
