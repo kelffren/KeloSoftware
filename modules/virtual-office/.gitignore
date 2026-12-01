@@ -1,0 +1,13 @@
+node_modules/
+dist/
+server/data/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.playwright-mcp/
+tsconfig.tsbuildinfo
+
+# Reference office art: a local transcription that must never be published.
+src/sprites/reference/

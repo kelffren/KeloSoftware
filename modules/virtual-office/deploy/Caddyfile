@@ -1,0 +1,9 @@
+{$OFFICE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy office:3001
+}
+
+# LiveKit signalling over HTTPS (browsers need wss://).
+livekit.{$OFFICE_DOMAIN} {
+	reverse_proxy host.docker.internal:7880
+}

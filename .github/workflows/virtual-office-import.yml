@@ -1,0 +1,40 @@
+name: Import virtual office
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/virtual-office-import.yml']
+  push:
+    branches: [feat/kelo-virtual-office]
+    paths: ['.github/workflows/virtual-office-import.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Import original tracked files
+        run: |
+          git clone --depth 1 https://github.com/VictorSandovalDev/OpenOfficeForAll.git "$RUNNER_TEMP/office"
+          mkdir -p modules/virtual-office
+          git -C "$RUNNER_TEMP/office" archive HEAD | tar -x -C modules/virtual-office
+          git -C "$RUNNER_TEMP/office" rev-parse HEAD > modules/virtual-office/UPSTREAM_COMMIT
+          test -f modules/virtual-office/LICENSE
+          tar -czf "$RUNNER_TEMP/office-source.tar.gz" -C modules virtual-office
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and test imported project
+        working-directory: modules/virtual-office
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: virtual-office-source
+          path: ${{ runner.temp }}/office-source.tar.gz
+          retention-days: 3
