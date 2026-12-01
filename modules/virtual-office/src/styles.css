@@ -952,3 +952,7 @@ button .avatar { pointer-events: none; }
 
 /* Right-edge vertical action stack, clear of the phone menu. */
 @media (pointer:coarse), (max-width:800px){.adaptive-hud .touch-actions{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:0;flex-direction:column;flex-wrap:nowrap;align-items:center;max-width:none;gap:8px;transform:none}.adaptive-hud .touch-actions button{flex:none;width:44px;height:44px}}
+
+/* Restore independent communication controls and navigation on mobile. */
+.adaptive-hud.dock-open .rail{display:flex;transform:translateX(0);visibility:visible}
+.adaptive-hud.dock-open .map-area > .controlbar{display:flex;transform:none;opacity:1;visibility:visible;pointer-events:auto;left:68px;right:8px;top:calc(env(safe-area-inset-top) + 56px);bottom:auto;z-index:46}
