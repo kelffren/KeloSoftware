@@ -1,3 +1,4 @@
+import { Whiteboard } from './Whiteboard';
 import { FloatingWindow } from './FloatingWindow';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Armchair, Headphones, ArrowDownLeft, RotateCw, Trash2, ArrowRight, Bell, Calendar, Check, ChevronDown, ChevronsLeft, CircleHelp, Coffee, Copy, DoorOpen, Gift, AtSign, CheckCheck, Circle, ExternalLink, Hand, Music, PictureInPicture2, Hash, Info, MousePointerClick, StickyNote, SmilePlus, Redo2, Undo2, Pencil as PencilIcon, Smile as SmileIcon, UserPen, LayoutGrid, Layers, Radio, SquarePen, Leaf, Link2, Lock, LocateFixed, LockOpen, LogOut, Map, MessageCircle, Mic, MicOff, Minus, Monitor, MoreHorizontal, Pencil, Plus, Search, Send, Settings2, Sparkles, Sun, Users, Video, VideoOff, X } from 'lucide-react';
@@ -93,6 +94,7 @@ export default function App() {
   const [look, setLook] = useState<AvatarLook>(() => readLook(localStorage.getItem('office-name') || ''));
   const [lookEditor, setLookEditor] = useState(false);
   const [phoneOpen, setPhoneOpen] = useState(false);
+  const [boardOpen, setBoardOpen] = useState(false);
   const [phoneApp, setPhoneApp] = useState<"home" | "chat" | "calendar">("home");
   const [mobileDockOpen, setMobileDockOpen] = useState(false);
   const [statusMenu, setStatusMenu] = useState(false);
@@ -687,9 +689,10 @@ export default function App() {
             : <><span className="dialog-icon"><CircleHelp size={27} /></span><h2 id="dialog-title">{t('Controles de la oficina')}</h2><p>{t('Acércate a tus compañeros para conversar.')}</p><div className="shortcuts"><div><span>{t('Caminar')}</span><kbd>↑ ↓ ← → / WASD</kbd></div><div><span>{t('Caminar más rápido')}</span><kbd>{t('Shift + flechas')}</kbd></div><div><span>{t('Ir a un lugar')}</span><kbd>{t('Doble clic')}</kbd></div><div><span>{t('Sentarse / levantarse')}</span><kbd>{t('Clic en silla / E')}</kbd></div><div><span>{t('Explorar el mapa')}</span><kbd>Arrastrar</kbd></div><div><span>{t('Buscar personas')}</span><kbd>⌘ / Ctrl + K</kbd></div><div><span>{t('Volver al área de trabajo')}</span><kbd>⌘ / Ctrl + D</kbd></div></div><button className="primary enter-button" onClick={() => setDialog(null)}>{t('Entendido')}</button></>}
     </div></div>}
     <button type="button" className="kelo-phone-toggle" aria-label="Abrir teléfono KELO" aria-expanded={phoneOpen} onClick={() => setPhoneOpen(v => !v)}><span>☰ Menú</span>{totalUnread + activityUnread > 0 && <i>{totalUnread + activityUnread}</i>}</button>
+    {boardOpen && <FloatingWindow id="whiteboard" title="Pizarra KELO" onClose={() => setBoardOpen(false)}><Whiteboard storageKey={room + ':' + office.userId} /></FloatingWindow>}
     {phoneOpen && <FloatingWindow id="phone" title="Teléfono KELO" onClose={() => setPhoneOpen(false)}>
       <div style={{display:'flex',gap:8,padding:8,flexWrap:'wrap'}}><button type="button" onClick={() => setPhoneApp('home')}>Inicio</button><button type="button" onClick={() => setPhoneApp('chat')}>Chat</button><button type="button" onClick={() => setPhoneApp('calendar')}>Agenda</button></div>
-      {phoneApp === 'home' && <div style={{padding:16,display:'grid',gap:12}}><button type="button" onClick={() => setPhoneApp('chat')}>Mensajes · {totalUnread}</button><button type="button" onClick={() => setPhoneApp('calendar')}>Calendario</button><button type="button" onClick={showInvite}>Invitar compañeros</button></div>}
+      {phoneApp === 'home' && <div style={{padding:16,display:'grid',gap:12}}><button type="button" onClick={() => setPhoneApp('chat')}>Mensajes · {totalUnread}</button><button type="button" onClick={() => setPhoneApp('calendar')}>Calendario</button><button type="button" onClick={() => setBoardOpen(true)}>Pizarra</button><button type="button" onClick={showInvite}>Invitar compañeros</button></div>}
       {phoneApp === 'chat' && <div style={{height:'calc(100% - 56px)',display:'flex',flexDirection:'column'}}><ChatView conversation={conversation} channels={office.channels} users={office.users} participants={office.participants} selfUserId={office.userId} messages={conversationMessages} online={online} draft={drafts[activeKey] ?? ''} onDraft={value => setDrafts(old => ({ ...old, [activeKey]: value }))} onSend={sendConversation} onTopic={(channelId, topic) => office.send({ type: 'channel:update', channelId, topic })} /></div>}
       {phoneApp === 'calendar' && <div style={{height:'calc(100% - 56px)'}}><CalendarView events={office.events} roomName={roomLabel} selfUserId={office.userId} selected={selectedEvent} online={online} onSelect={setSelectedEvent} onNew={openNewEvent} onJoin={areaId => { setSelectedEvent(null); setPanel('people'); joinMeeting(areaId); }} onDelete={id => { office.send({ type: 'event:delete', id }); setSelectedEvent(null); }} /></div>}
     </FloatingWindow>}
