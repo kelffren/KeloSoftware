@@ -22,3 +22,8 @@ else {
     root.render(<App />);
   })();
 }
+
+// Register only for the offline laboratory; never cache API responses or online sessions.
+if (import.meta.env.PROD && !params.has('online') && params.get('offline') !== '0' && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register(new URL('./office-sw.js', location.href), { scope: './' }).catch(error => console.warn('Office offline cache unavailable', error));
+}
