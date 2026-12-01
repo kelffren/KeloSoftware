@@ -8,13 +8,15 @@ if (params.has('home')) root.render(<WorkspaceHome />);
 else {
   if (!params.get('room')) {
     params.set('room', 'kelo');
-    params.set('offline', '1');
-    params.set('play', '1');
+    if (!params.has('online') && params.get('offline') !== '0') {
+      params.set('offline', '1');
+      params.set('play', '1');
+    }
     history.replaceState(null, '', `${location.pathname}?${params.toString()}${location.hash}`);
   }
   void (async () => {
     const slug = new URLSearchParams(location.search).get('room') || 'kelo';
-    const offline = !new URLSearchParams(location.search).has('online');
+    const offline = !params.has('online') && params.get('offline') !== '0';
     if (!offline) {
       try { const response = await fetch(`./api/workspaces/${encodeURIComponent(slug)}`); if (response.ok) (globalThis as { __OFFICE_MAP__?: string }).__OFFICE_MAP__ = (await response.json()).map; } catch { /* default map */ }
     }
