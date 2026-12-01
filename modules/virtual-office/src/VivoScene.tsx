@@ -172,8 +172,16 @@ function Traffic() {
   const refs = useRef<Record<string, SVGGElement | null>>({});
   useEffect(() => {
     let frame = 0;
+    const lastTransforms = new Map<string, string>();
     const draw = () => {
-      for (const vehicle of VEHICLES_ON_STREET) refs.current[vehicle.id]?.setAttribute('transform', `translate(${vehicle.x.toFixed(1)} ${vehicle.y})`);
+      for (const vehicle of VEHICLES_ON_STREET) {
+        const node = refs.current[vehicle.id];
+        const transform = `translate(${vehicle.x.toFixed(1)} ${vehicle.y})`;
+        if (node && lastTransforms.get(vehicle.id) !== transform) {
+          node.setAttribute('transform', transform);
+          lastTransforms.set(vehicle.id, transform);
+        }
+      }
       frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
