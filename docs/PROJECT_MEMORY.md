@@ -78,5 +78,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-12-01 UTC · Codex · Bandeja de práctica con 100 chats sintéticos, solicitud, asignación, respuesta y orden manual de aprobados por puntero o teclado. Estado local a la sesión demo. Se añade prueba móvil/táctil y de ratón. Operación real sin cambios.
 
+2026-12-01 UTC · Codex · Pendientes por vendedor, avisos personales y decisiones diferenciadas en demo. Estado efímero y sin envíos. Prueba móvil añadida de los tres motivos, lectura del aviso y destinatario de la asignación. Pendiente integración real.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.

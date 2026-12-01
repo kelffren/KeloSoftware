@@ -30,6 +30,33 @@ with sync_playwright() as p:
  dialog.get_by_role('log').get_by_text('Prueba aislada',exact=True).wait_for()
  assert not claims
  dialog.get_by_role('button',name='Salir de la demo').click()
+ # Seller receives a specific decision and the selected recipient gets the approved conversation.
+ for outcome in ['elsewhere','unqualified','closed']:
+  pg.goto('http://localhost:8872/#demo');pg.reload()
+  dlg=pg.locator('#practiceDialog')
+  dlg.get_by_role('button',name='Solicitar este chat',exact=True).click()
+  dlg.get_by_role('button',name='Abrir bandeja de chats').click()
+  dlg.get_by_role('button',name='Mi bandeja',exact=True).click()
+  dlg.get_by_role('button',name='Pendientes',exact=True).click()
+  assert dlg.locator('.chat-list').nth(1).locator('.chat-row').count()==1
+  dlg.get_by_role('button',name='Administrador',exact=True).click()
+  dlg.get_by_role('button',name='Revisar solicitudes').click()
+  dlg.get_by_label('Decisión sobre Comprador 1').select_option(outcome)
+  if outcome=='elsewhere': dlg.get_by_label('Vendedor destinatario').select_option('Ana')
+  if outcome=='unqualified': dlg.get_by_label('Requisito de la oferta').fill('Entregas en Queens')
+  dlg.get_by_role('button',name='Confirmar decisión').click()
+  dlg.get_by_text('Sin solicitudes pendientes.',exact=True).wait_for()
+  dlg.get_by_role('button',name='Vendedor',exact=True).click()
+  dlg.get_by_role('button',name='Avisos (1)').click()
+  expected={'elsewhere':'se asignó a otro vendedor','unqualified':'Entregas en Queens','closed':'el comprador no cumple'}
+  dlg.get_by_text(expected[outcome],exact=False).wait_for()
+  dlg.get_by_role('button',name='Abrir ficha').click()
+  assert not dlg.get_by_label('Mensaje de práctica').count()
+  if outcome=='elsewhere':
+   dlg.get_by_label('Vendedor de la demo').select_option('Ana')
+   dlg.get_by_role('button',name='Aprobados',exact=True).click()
+   assert dlg.locator('.chat-list').nth(1).locator('.chat-row').count()==1
+  dlg.get_by_role('button',name='Salir de la demo').click()
  # The same priority model handles touch and mouse across the two layouts.
  for touch,width in [(True,390),(False,1200)]:
   practice=b.new_context(viewport={'width':width,'height':860},has_touch=touch,service_workers='block')
