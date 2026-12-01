@@ -13,3 +13,8 @@ export function readList(): { id: string; title: string; provider?: string; kind
 export function toggleSaved(item: { id: string; title: string; provider?: string; kind?: string }): { id: string; title: string; provider?: string; kind?: string }[];
 export function rememberPlay(item: { id: string; title: string; provider?: string; kind?: string }): void;
 export function readLastPlay(): { id: string; title: string; provider?: string; kind?: string } | null;
+export function clampSeek(current: number, duration: number, delta: number): number | null;
+export function progressRatio(current: number, duration: number): number;
+export function readProgress(id: string): number;
+export function readProgressRatio(id: string): number;
+export function writeProgress(id: string, seconds: number, duration?: number): void;

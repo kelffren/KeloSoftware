@@ -86,5 +86,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-12-01 UTC · Grok · KELO Entertainment en el televisor. Estantes de televisión pública, películas de dominio público de Internet Archive (hasta 1930) y radio https de Radio Browser. YouTube solo con enlace oficial. Spotify, Twitch, Vimeo, Dailymotion, SoundCloud y Mixcloud no se conectan: piden clave. Prueba: 24 Horas 640px, The Lost World MP4 de archive.org, MANGORADIO https readyState 4. Sin proxy.
 
+2026-12-01 UTC · Grok · KELO Entertainment a pantalla completa en el teléfono, con la lógica de Netflix (cartel, filas, pestañas, ficha, pausa y ±10 s en película) y marca KELO. El título del vídeo coincide con la señal. El menú de la oficina queda detrás. Prueba en 393×852: 24 Horas en el reproductor, The Lost World desde archive.org, tarjetas de directo 168×94.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.

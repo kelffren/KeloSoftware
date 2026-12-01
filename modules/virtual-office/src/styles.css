@@ -883,52 +883,62 @@ button .avatar { pointer-events: none; }
 }
 @media(prefers-reduced-motion:reduce){.adaptive-hud .rail,.adaptive-hud .controlbar{transition:none!important}}
 
-.kelo-tv { position: fixed; z-index: 60; color: #f4efe4; background: #12110ecc; border: 1px solid #c6a15b; border-radius: 16px; box-shadow: 0 18px 50px #000a; font: 14px/1.35 system-ui, sans-serif; }
-.kelo-tv-expanded { left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(960px, calc(100vw - 12px)); max-height: min(88vh, 820px); display: flex; flex-direction: column; overflow: hidden; }
-.kelo-tv-float { width: 280px; }
-.kelo-tv-wall { left: 50%; bottom: max(76px, calc(64px + env(safe-area-inset-bottom))); transform: translateX(-50%); width: min(520px, calc(100vw - 16px)); }
-.kelo-tv header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; cursor: grab; }
-.kelo-tv header strong { font-size: 15px; }
-.kelo-tv header span { color: #e5484d; font-size: 11px; letter-spacing: .08em; font-weight: 700; }
-.kelo-tv header div { margin-left: auto; display: flex; gap: 6px; }
-.kelo-tv button, .kelo-tv input[type="search"], .kelo-tv input:not([type="range"]) { font: inherit; color: inherit; }
-.kelo-tv header button, .kelo-tv-tools button, .kelo-tv-countries button, .kelo-tv li button { border: 0; border-radius: 999px; background: #2a261c; color: #f4efe4; min-height: 36px; padding: 0 12px; }
-.kelo-tv button.is-on { background: #c6a15b; color: #1a1408; }
-.kelo-tv-screen { position: relative; margin: 0 12px; aspect-ratio: 16/9; background: #000; border-radius: 10px; overflow: hidden; }
-.kelo-tv-float .kelo-tv-screen { margin: 0 10px 10px; }
-.kelo-tv-tools, .kelo-tv-countries { display: flex; gap: 8px; align-items: center; padding: 8px 12px 0; }
-.kelo-tv-tools input[type="text"], .kelo-tv-tools input:not([type="range"]) { flex: 1; min-width: 0; height: 36px; border-radius: 10px; border: 1px solid #3a3426; background: #0c0b09; padding: 0 10px; }
-.kelo-tv-tools input[type="range"] { width: 84px; }
-.kelo-tv-countries { overflow-x: auto; padding-bottom: 4px; }
-.kelo-tv-countries button { flex: none; }
-.kelo-tv ul { list-style: none; margin: 0; padding: 8px; overflow: auto; }
-.kelo-tv li button { width: 100%; min-height: 48px; border-radius: 12px; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; background: transparent; }
-.kelo-tv li button small { color: #b7ab96; font-size: 12px; }
-.kelo-tv-error, .kelo-tv-rights, .kelo-tv-wall-note { margin: 0; padding: 8px 12px 12px; color: #b7ab96; font-size: 12px; }
-.kelo-tv-error { color: #ffb4a8; }
-.scene-base-object.is-television, .scene-added-object.is-television { cursor: pointer; }
-.kelo-home { overflow: auto; padding-bottom: 8px; }
-.kelo-hero { display: flex; justify-content: space-between; gap: 12px; margin: 0 12px 8px; padding: 16px; border-radius: 14px; background: linear-gradient(100deg, #1a140c, #24160f 55%, #3a2414); }
-.kelo-hero p { margin: 0; letter-spacing: .14em; font-size: 11px; color: #c6a15b; }
-.kelo-hero strong { display: block; margin: 4px 0; font-size: 28px; }
-.kelo-hero span { color: #d9cbb6; font-size: 13px; }
-.kelo-hero div:last-child { display: flex; gap: 8px; align-items: flex-end; }
-.kelo-shelf h3 { margin: 10px 12px 6px; font-size: 14px; }
-.kelo-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 12px 8px; scroll-snap-type: x mandatory; }
-.kelo-card { flex: none; width: 148px; scroll-snap-align: start; }
-.kelo-card > button:first-child { width: 100%; min-height: 132px; padding: 0 0 8px; border: 0; border-radius: 12px; background: #1b1814; color: inherit; text-align: left; }
-.kelo-card img, .kelo-card i { display: block; width: 100%; height: 84px; object-fit: cover; border-radius: 12px 12px 0 0; background: #2a241c; }
-.kelo-card b, .kelo-card small { display: block; padding: 0 8px; }
-.kelo-card b { margin-top: 6px; font-size: 13px; }
-.kelo-card small { color: #b7ab96; }
-.kelo-save { margin-top: 4px; width: 100%; min-height: 28px; border: 0; border-radius: 999px; background: #2a261c; color: #f4efe4; }
-.kelo-save.is-on { background: #c6a15b; color: #1a1408; }
-.kelo-link { display: flex; gap: 8px; padding: 0 12px 8px; }
-.kelo-link input { flex: 1; min-width: 0; height: 36px; border-radius: 10px; border: 1px solid #3a3426; background: #0c0b09; color: inherit; padding: 0 10px; }
-.kelo-limits { margin: 0 12px 8px; padding: 0 0 0 16px; color: #b7ab96; font-size: 12px; }
+.kelo-tv { position: fixed; z-index: 80; color: #fff; background: #141414; font: 14px/1.35 system-ui, sans-serif; }
+.kelo-tv-expanded { inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.kelo-tv-float { z-index: 70; width: 280px; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px #000a; }
+.kelo-tv-wall { z-index: 60; left: 50%; bottom: max(76px, calc(64px + env(safe-area-inset-bottom))); transform: translateX(-50%); width: min(520px, calc(100vw - 16px)); border-radius: 16px; background: #141414ee; }
+.kelo-top { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; flex: none; }
+.kelo-mark { color: #e50914; letter-spacing: .18em; font-size: 18px; }
+.kelo-now { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kelo-top div { margin-left: auto; display: flex; gap: 6px; flex: none; }
+.kelo-tv button, .kelo-tv input { font: inherit; color: inherit; }
+.kelo-top button, .kelo-transport button, .kelo-pills button, .kelo-billboard button, .kelo-detail button, .kelo-link button, .kelo-tabs button { border: 0; border-radius: 4px; background: #2a2a2a; color: #fff; min-height: 36px; padding: 0 12px; flex: none; }
+.kelo-tv button.is-play, .kelo-billboard .is-play, .kelo-detail .is-play { background: #fff; color: #141414; font-weight: 700; }
+.kelo-tv-screen { position: relative; flex: none; height: min(42vw, 240px); background: #000; overflow: hidden; }
+.kelo-tv-float .kelo-tv-screen, .kelo-tv-wall .kelo-tv-screen { height: auto; aspect-ratio: 16/9; margin: 0 10px 10px; border-radius: 8px; }
+.kelo-tv-caption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: flex-end; gap: 8px; padding: 28px 12px 10px; background: linear-gradient(#0000, #000e); pointer-events: none; }
+.kelo-tv-caption strong { font-size: 18px; }
+.kelo-tv-caption em { color: #fff; background: #e50914; font-style: normal; font-size: 10px; letter-spacing: .08em; font-weight: 700; padding: 3px 6px; border-radius: 2px; }
+.kelo-transport { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex: none; }
+.kelo-transport input[type="range"] { flex: 1; min-width: 72px; }
+.kelo-scrub { height: 3px; margin: 0 12px 6px; background: #404040; flex: none; }
+.kelo-scrub i, .kelo-progress em { display: block; height: 100%; background: #e50914; }
+.kelo-browse { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.kelo-home { flex: 1; min-height: 0; overflow: auto; }
+.kelo-pills { display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px; }
+.kelo-pills button.is-on, .kelo-tabs button.is-on { background: #fff; color: #141414; }
+.kelo-billboard { min-height: 210px; margin: 0 12px 8px; padding: 64px 14px 14px; border-radius: 8px; background: #1a1a1a center/cover no-repeat; display: flex; flex-direction: column; justify-content: flex-end; }
+.kelo-billboard p { margin: 0; color: #e50914; letter-spacing: .14em; font-size: 11px; font-weight: 700; }
+.kelo-billboard strong { font-size: 28px; line-height: 1.05; }
+.kelo-billboard span { color: #d2d2d2; margin: 4px 0 10px; }
+.kelo-billboard div, .kelo-detail div { display: flex; gap: 8px; flex-wrap: wrap; }
+.kelo-shelf h3 { margin: 14px 12px 8px; font-size: 16px; font-weight: 700; }
+.kelo-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 12px 10px; scroll-snap-type: x mandatory; }
+.kelo-card { flex: 0 0 auto; width: 112px; padding: 0; border: 0; background: transparent; color: #fff; text-align: left; scroll-snap-align: start; position: relative; }
+.kelo-art { position: relative; display: block; }
+.kelo-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; padding: 0; }
+.kelo-card img, .kelo-card i { display: flex; align-items: flex-end; width: 112px; height: 168px; object-fit: cover; border-radius: 4px; background: #2a2a2a; color: #fff; font: 700 13px/1.2 system-ui; padding: 8px; box-sizing: border-box; }
+.kelo-shelf.is-wide .kelo-card, .kelo-card.is-wide { width: 168px; }
+.kelo-shelf.is-wide .kelo-art i, .kelo-card.is-wide i { width: 168px; height: 94px; }
+.kelo-card.is-square, .kelo-card.is-square i { width: 120px; height: 120px; }
+.kelo-card b { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; color: #e5e5e5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kelo-progress { display: block; height: 3px; margin-top: 6px; background: #404040; }
+.kelo-search, .kelo-link { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; }
+.kelo-search input, .kelo-link input { height: 40px; border-radius: 4px; border: 0; background: #2a2a2a; color: #fff; padding: 0 12px; }
+.kelo-link { flex-direction: row; }
+.kelo-link input { flex: 1; min-width: 0; }
+.kelo-tabs { display: flex; flex: none; border-top: 1px solid #2a2a2a; background: #141414; padding-bottom: env(safe-area-inset-bottom); }
+.kelo-tabs button { flex: 1; border-radius: 0; background: transparent; color: #b3b3b3; min-height: 48px; }
+.kelo-detail { position: absolute; left: 12px; right: 12px; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 2; padding: 12px; border-radius: 8px; background: #1f1f1f; box-shadow: 0 12px 40px #000c; }
+.kelo-detail img { width: 100%; height: 140px; object-fit: cover; border-radius: 4px; }
+.kelo-detail strong { display: block; margin-top: 8px; font-size: 18px; }
+.kelo-detail span, .kelo-detail p, .kelo-limits, .kelo-tv-error, .kelo-tv-rights, .kelo-tv-wall-note { color: #b3b3b3; font-size: 13px; }
+.kelo-detail p { margin: 6px 0; }
+.kelo-limits { margin: 8px 12px 16px; }
+.kelo-tv-error { color: #ffb4a8; margin: 0; padding: 0 12px 8px; }
+.kelo-tv-rights, .kelo-tv-wall-note { margin: 0; padding: 8px 12px 12px; }
 .kelo-tv-frame, .kelo-game { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
-.kelo-tv-screen.is-audio b { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; }
-.kelo-tv header input[type="range"] { width: 72px; }
+.scene-base-object.is-television, .scene-added-object.is-television { cursor: pointer; }
 
 /* Right-edge vertical action stack, clear of the phone menu. */
 @media (pointer:coarse), (max-width:800px){.adaptive-hud .touch-actions{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:0;flex-direction:column;flex-wrap:nowrap;align-items:center;max-width:none;gap:8px;transform:none}.adaptive-hud .touch-actions button{flex:none;width:44px;height:44px}}

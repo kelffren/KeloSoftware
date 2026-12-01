@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { archiveDownload, archivePlayable, archiveSearchUrl, radioStations, safeHttps, youtubeEmbed, youtubeId } from '../src/keloEntertainment/media.js';
+import { archiveDownload, archivePlayable, archiveSearchUrl, clampSeek, progressRatio, radioStations, safeHttps, youtubeEmbed, youtubeId } from '../src/keloEntertainment/media.js';
 
 test('only https links without secrets are accepted', () => {
   assert.equal(safeHttps('http://example.com/a.mp4'), null);
@@ -28,6 +28,13 @@ test('archive playback prefers the smaller public mp4 and stays on archive.org',
   assert.match(decodeURIComponent(archiveSearchUrl('lost "world')), /year:\[1915 TO 1930\]/);
 });
 
+test('playback can jump ten seconds only when the film has a length', () => {
+  assert.equal(clampSeek(20, 100, 10), 30);
+  assert.equal(clampSeek(20, 100, -30), 0);
+  assert.equal(clampSeek(20, Infinity, 10), null);
+  assert.equal(progressRatio(25, 100), 0.25);
+  assert.equal(progressRatio(10, 0), 0);
+});
 test('radio keeps only https stations', () => {
   const stations = radioStations([
     { stationuuid: 'a', name: 'HTTPS FM', url_resolved: 'https://ice.example/stream', country: 'Spain', codec: 'MP3' },

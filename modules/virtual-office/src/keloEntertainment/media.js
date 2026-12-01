@@ -114,6 +114,7 @@ export function radioStations(rows) {
 
 const LIST_KEY = "kelo-entertainment-list";
 const LAST_KEY = "kelo-entertainment-last";
+const PROG_KEY = "kelo-entertainment-progress";
 
 function storage() {
   try { return globalThis.localStorage ?? null; } catch { return null; }
@@ -146,4 +147,51 @@ export function readLastPlay() {
     const parsed = JSON.parse(storage()?.getItem(LAST_KEY) || "null");
     return parsed && typeof parsed.id === "string" ? parsed : null;
   } catch { return null; }
+}
+
+export function clampSeek(current, duration, delta) {
+  const time = Number(current);
+  const length = Number(duration);
+  const step = Number(delta);
+  if (!Number.isFinite(time) || !Number.isFinite(length) || !Number.isFinite(step) || length <= 0 || length === Infinity) return null;
+  return Math.max(0, Math.min(length - 0.25, time + step));
+}
+
+export function progressRatio(current, duration) {
+  const time = Number(current);
+  const length = Number(duration);
+  if (!Number.isFinite(time) || !Number.isFinite(length) || length <= 0) return 0;
+  return Math.max(0, Math.min(1, time / length));
+}
+
+export function readProgress(id) {
+  const row = progressRow(id);
+  return row ? row.t : 0;
+}
+
+export function readProgressRatio(id) {
+  const row = progressRow(id);
+  return row ? progressRatio(row.t, row.d) : 0;
+}
+
+function progressRow(id) {
+  try {
+    const parsed = JSON.parse(storage()?.getItem(PROG_KEY) || "{}");
+    const row = parsed?.[id];
+    const time = Number(row?.t);
+    const duration = Number(row?.d);
+    if (!Number.isFinite(time) || time <= 0) return null;
+    return { t: time, d: duration };
+  } catch { return null; }
+}
+
+export function writeProgress(id, seconds, duration) {
+  const store = storage();
+  const time = Number(seconds);
+  const length = Number(duration);
+  if (!store || !id || !Number.isFinite(time) || time < 0) return;
+  let parsed = {};
+  try { parsed = JSON.parse(store.getItem(PROG_KEY) || "{}") || {}; } catch { parsed = {}; }
+  parsed[id] = { t: Math.round(time), d: Number.isFinite(length) ? Math.round(length) : 0 };
+  store.setItem(PROG_KEY, JSON.stringify(Object.fromEntries(Object.entries(parsed).slice(-30))));
 }

@@ -1,5 +1,5 @@
 import { TV_CHANNELS, channelById, type TvChannel } from "./catalog";
-import { safeHttps } from "../keloEntertainment/media.js";
+import { clampSeek, readProgress, safeHttps, writeProgress } from "../keloEntertainment/media.js";
 
 export type TvMode = "expanded" | "wall" | "float";
 export type MediaKind = "video" | "audio" | "embed" | "game";
@@ -13,6 +13,8 @@ export type TvSnapshot = {
   muted: boolean;
   volume: number;
   playing: boolean;
+  currentTime: number;
+  duration: number;
   error: string;
 };
 
@@ -28,10 +30,13 @@ let snapshot: TvSnapshot = {
   muted: false,
   volume: 1,
   playing: false,
+  currentTime: 0,
+  duration: 0,
   error: "",
 };
 let video: HTMLVideoElement | null = null;
 let generation = 0;
+let lastTick = 0;
 
 function readLast() {
   try {
@@ -66,6 +71,16 @@ export function ensureVideo() {
   node.style.background = "#000";
   node.style.pointerEvents = "none";
   node.addEventListener("playing", () => publish({ playing: true, error: "" }));
+  node.addEventListener("pause", () => publish({ playing: false }));
+  node.addEventListener("timeupdate", () => {
+    if (!snapshot.televisionId) return;
+    const now = Date.now();
+    if (now - lastTick < 900) return;
+    lastTick = now;
+    const duration = Number.isFinite(node.duration) ? node.duration : 0;
+    publish({ currentTime: node.currentTime, duration });
+    if (snapshot.channelId.startsWith("archive:") && node.currentTime > 8) writeProgress(snapshot.channelId, node.currentTime, duration);
+  });
   node.addEventListener("waiting", () => publish({ playing: snapshot.playing }));
   node.addEventListener("error", () => publish({ playing: false, error: "La señal no respondió. Prueba otro canal." }));
   video = node;
@@ -87,9 +102,15 @@ function startUrl(url: string, id: string, title: string, kind: "video" | "audio
   node.src = safe;
   node.volume = snapshot.volume;
   node.muted = snapshot.muted || !gesture;
+  const resumeAt = id.startsWith("archive:") ? readProgress(id) : 0;
+  const onReady = () => {
+    if (ticket !== generation) return;
+    if (resumeAt > 8 && Number.isFinite(node.duration) && resumeAt < node.duration - 12) node.currentTime = resumeAt;
+  };
+  node.addEventListener("loadedmetadata", onReady, { once: true });
   const finish = (muted: boolean) => {
     if (ticket !== generation) return;
-    publish({ channelId: id, title, mediaKind: kind, embedUrl: null, muted, playing: !node.paused, error: "" });
+    publish({ channelId: id, title, mediaKind: kind, embedUrl: null, muted, playing: !node.paused, currentTime: node.currentTime || 0, duration: Number.isFinite(node.duration) ? node.duration : 0, error: "" });
     try { localStorage.setItem(LAST_KEY, channelIdFor(id)); } catch { /* ignore */ }
   };
   node.play().then(() => finish(node.muted)).catch(() => {
@@ -146,6 +167,22 @@ export function playChannel(channelId: string) {
   if (!channel || !snapshot.televisionId) return;
   publish({ channelId, title: channel.name, error: "" });
   start(channel, true);
+}
+
+export function toggleTvPlayback() {
+  const node = video;
+  if (!node || snapshot.mediaKind === "embed" || snapshot.mediaKind === "game") return;
+  if (node.paused) node.play().catch(() => { node.muted = true; void node.play().catch(() => undefined); });
+  else node.pause();
+}
+
+export function seekTv(delta: number) {
+  const node = video;
+  if (!node) return;
+  const next = clampSeek(node.currentTime, node.duration, delta);
+  if (next == null) return;
+  node.currentTime = next;
+  publish({ currentTime: next, duration: node.duration });
 }
 
 export function setTvMode(mode: TvMode) {
