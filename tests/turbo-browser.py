@@ -9,6 +9,7 @@ with sync_playwright() as p:
  def api(route):
   url=route.request.url
   if 'grant_type' in url: data={'user':{'id':'u','app_metadata':{'kelo_seller':True}},'access_token':'abc','refresh_token':'r','expires_at':4000000000}
+  elif 'kelo_home' in url: data={'team':['Equipo QA'],'candidate':None,'requests':0,'activity':[]}
   elif 'kelo_crm_queue' in url:
    off=int(url.split('offset=')[-1]);data=[{'id':str(i),'label':'Cliente '+str(i),'stage':'new','attention':'pending','requested':str(i) in claims} for i in range(off,min(1000,off+250))]
   elif 'kelo_crm_action' in url: claims.append(route.request.post_data_json['p_id']);data={'ok':True}
@@ -16,8 +17,22 @@ with sync_playwright() as p:
   else: data=[]
   route.fulfill(json=data)
  pg.route('https://*.supabase.co/**',api)
- pg.goto('http://localhost:8872')
+ pg.goto('http://localhost:8872/#demo')
+ dialog=pg.locator('#practiceDialog')
+ dialog.get_by_role('button',name='Solicitar este chat').click()
+ dialog.get_by_role('button',name='Administrador',exact=True).click()
+ dialog.get_by_role('button',name='Revisar solicitudes').click()
+ dialog.get_by_role('button',name='Aprobar',exact=True).click()
+ dialog.get_by_role('button',name='Vendedor',exact=True).click()
+ dialog.get_by_role('button',name='Continuar mi chat').click()
+ dialog.get_by_label('Mensaje de práctica').fill('Prueba aislada')
+ dialog.get_by_role('button',name='Enviar en la demo').click()
+ dialog.get_by_text('Prueba aislada',exact=True).wait_for()
+ assert not claims
+ dialog.get_by_role('button',name='Salir de la demo').click()
  pg.locator('#email').fill('tester');pg.locator('#key').fill('abcdefgh1234');pg.locator('#login button').click()
+ pg.wait_for_selector('#homeView .home-next')
+ pg.locator('[data-view=crm]').click()
  pg.wait_for_selector('#crmQueue button'); print('mounted CRM rows:',pg.locator('#crmQueue button').count()); assert pg.locator('#crmQueue button').count()<30
  pg.locator('#crmQueue button').first.focus();pg.keyboard.press('End')
  pg.get_by_role('button',name='Cliente 999',exact=False).click()

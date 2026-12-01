@@ -72,5 +72,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-12-01 UTC · Codex · Acceso móvil a Solicitudes de chat en la app y en Connect. Se corrige el montaje del CRM en Connect y se incorpora rechazo individual con bloqueo de la oportunidad, auditoría y comprobación de rol. Migración 20261201080000 aplicada. Prueba SQL con rollback PASS, ocho controles modulares PASS. Prueba de interfaz móvil añadida para ambas rutas.
 
+2026-12-01 UTC · Codex · Inicio usa kelo_home con directorio de miembros activos, eventos visibles y acción por rol. Práctica temporal sin llamadas al backend; se descarta al salir. Migración 20261201100000 y prueba SQL transaccional de acceso; se añade recorrido móvil de práctica y regreso a Inicio. Pendiente validación en dispositivo físico.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
