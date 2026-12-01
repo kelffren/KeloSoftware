@@ -80,5 +80,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-12-01 UTC · Codex · Pendientes por vendedor, avisos personales y decisiones diferenciadas en demo. Estado efímero y sin envíos. Prueba móvil añadida de los tres motivos, lectura del aviso y destinatario de la asignación. Pendiente integración real.
 
+2026-12-01 UTC · Grok · Oficina virtual offline. Código original OpenOfficeForAll 23d6b899 en modules/virtual-office. Botones Oficina virtual y Jugar ahora — Offline en la portada, sin sesión. Estado local, mapa y colisiones originales, controles táctiles. Pages construye site/oficina. Auth comercial sin cambios.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
