@@ -76,5 +76,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-12-01 UTC · Codex · Decisión del propietario: mantener demo y operación real como modos permanentes. Flujo, criterios y ejemplos registrados en ROADMAP.md; referencia añadida a AGENTS.md. Cambio documental. Próxima función: indicar evidencia y dependencia por modo.
 
+2026-12-01 UTC · Codex · Bandeja de práctica con 100 chats sintéticos, solicitud, asignación, respuesta y orden manual de aprobados por puntero o teclado. Estado local a la sesión demo. Se añade prueba móvil/táctil y de ratón. Operación real sin cambios.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.

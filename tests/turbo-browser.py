@@ -27,9 +27,34 @@ with sync_playwright() as p:
  dialog.get_by_role('button',name='Continuar mi chat').click()
  dialog.get_by_label('Mensaje de práctica').fill('Prueba aislada')
  dialog.get_by_role('button',name='Enviar en la demo').click()
- dialog.get_by_text('Prueba aislada',exact=True).wait_for()
+ dialog.get_by_role('log').get_by_text('Prueba aislada',exact=True).wait_for()
  assert not claims
  dialog.get_by_role('button',name='Salir de la demo').click()
+ # The same priority model handles touch and mouse across the two layouts.
+ for touch,width in [(True,390),(False,1200)]:
+  practice=b.new_context(viewport={'width':width,'height':860},has_touch=touch,service_workers='block')
+  tab=practice.new_page();tab.goto('http://localhost:8872/#demo-chats')
+  inbox=tab.locator('.practice-inbox')
+  inbox.wait_for();all_rows=inbox.locator('.chat-list').first.locator('.chat-row')
+  assert all_rows.count()==100
+  if touch: inbox.get_by_role('button',name='Mi bandeja',exact=True).click()
+  inbox.get_by_role('button',name='Aprobados',exact=True).click()
+  ordered=inbox.locator('.chat-list').nth(1).locator('.chat-row')
+  assert ordered.count()==12
+  handle=ordered.nth(2).locator('.drag-grip').bounding_box()
+  first=ordered.first.bounding_box()
+  x=handle['x']+handle['width']/2;y=handle['y']+handle['height']/2;end=first['y']+first['height']/2
+  if touch:
+   client=practice.new_cdp_session(tab)
+   for kind,points in [('touchStart',[{'x':x,'y':y}]),('touchMove',[{'x':x,'y':end}]),('touchEnd',[])]:
+    client.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':points})
+  else:
+   tab.mouse.move(x,y);tab.mouse.down();tab.mouse.move(x,end,steps=6);tab.mouse.up()
+  tab.wait_for_function("document.querySelectorAll('.chat-list')[1].firstElementChild.dataset.id==='91'")
+  inbox.get_by_role('button',name='Solicitar chat',exact=True).click()
+  inbox.get_by_role('button',name='Aprobados',exact=True).click()
+  assert ordered.first.get_attribute('data-id')=='91'
+  practice.close()
  pg.locator('#email').fill('tester');pg.locator('#key').fill('abcdefgh1234');pg.locator('#login button').click()
  pg.wait_for_selector('#homeView .home-next')
  pg.locator('[data-view=crm]').click()
