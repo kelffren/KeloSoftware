@@ -223,7 +223,7 @@ export default function App() {
     setAreaCard(null); setPanel(panel => panel === 'build' ? 'people' : panel); setEditItem(null); setSelectedObject(null);
     setSeatTarget({ seatId: seat.id, nonce: Date.now() });
   }, [office.meetings, office.participants, office.objects, office.overrides]);
-  const meetingLink = (areaId: string) => `${location.origin}/?room=${encodeURIComponent(room)}&meeting=${encodeURIComponent(areaId)}`;
+  const meetingLink = (areaId: string) => `${location.origin}${location.pathname}?online=1&room=${encodeURIComponent(room)}&meeting=${encodeURIComponent(areaId)}`;
   async function copyMeetingLink(areaId: string) {
     try { await navigator.clipboard.writeText(meetingLink(areaId)); setNotice(t('Enlace de la reunión copiado al portapapeles')); }
     catch { setNotice(meetingLink(areaId)); }
@@ -438,7 +438,7 @@ export default function App() {
     else if (conversation.kind === 'dm') office.send({ type: 'chat', channel: 'dm', to: conversation.userId, text: value });
     else office.send({ type: 'chat', channel: 'nearby', text: value });
   }
-  const inviteLink = () => `${location.origin}/?room=${encodeURIComponent(room)}${profile?.accessKey ? `&key=${encodeURIComponent(profile.accessKey)}` : ''}`;
+  const inviteLink = () => `${location.origin}${location.pathname}?online=1&room=${encodeURIComponent(room)}${profile?.accessKey ? `&key=${encodeURIComponent(profile.accessKey)}` : ''}`;
   function showInvite() { setCopied(false); setDialog('invite'); }
   function searchPeople() { setPanel('people'); setEditItem(null); requestAnimationFrame(() => searchRef.current?.focus()); }
   async function copyLink() {
