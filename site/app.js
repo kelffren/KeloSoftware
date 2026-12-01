@@ -1,3 +1,4 @@
+import {drawHome,homeAction,demoEnabled} from './core/community-home.js';
 import { windowList } from './core/turbo-window.js';
 import { scopedDraft } from './core/turbo-session.js';
 import { virtualThread } from './core/turbo-thread.js';
@@ -14,7 +15,7 @@ import { mountMeetDock } from './core/meet-float.js';
 const base='https://ypsxzgblhgoadofzqdzc.supabase.co',pub='sb_publishable_QUp1EJ2AzpDkoWcniDeWoQ_u7FBhvlb';const $=id=>document.getElementById(id);let demo=false,demoMessages=[],account='',peer='',messages=[],generation=0,busy=false;const status=t=>$('status').textContent=t;
 const sessionStorage=createSessionStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},status);const auth=createAuthState({storage:sessionStorage,requestToken:token=>request(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:token})})});
 const ensureSession=()=>auth.ensure();
-async function enter(){mountTeam();$('adminMetrics').hidden=!admin();navigation.applyRole();showView(admin()?'admin':'crm');$('key').value='';$('welcome').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('add').disabled=false;status('Sesión activa');if(admin())accounts().catch(e=>status('WhatsApp: '+e.message))}
+async function enter(){mountTeam();$('adminMetrics').hidden=!admin();navigation.applyRole();showView(admin()&&location.hash==='#solicitudes-chat'?'admin':'home');$('key').value='';$('welcome').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('add').disabled=false;status('Sesión activa');if(admin())accounts().catch(e=>status('WhatsApp: '+e.message))}
 async function restore(){try{const saved=auth.readSaved();if(!saved?.refresh_token)return;auth.setRemember(true);$('remember').checked=true;status('Abriendo tu espacio…');$('login').inert=true;await auth.renew(saved.refresh_token);await enter()}catch{auth.clear();status('Inicia sesión nuevamente')}finally{$('login').inert=false}}
 const headers=()=>({apikey:pub,Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'});
 async function login(){const j=await request(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({email:loginIdentifier($('email').value),password:$('key').value})});if(!authorized(j.user))throw Error('Acceso no autorizado');return j}
@@ -45,8 +46,8 @@ async function loadBuyerLabels(rows, currentGeneration) {
 function render(){const peers=[...new Set(messages.map(m=>m.peer))];if(!peers.includes(peer))peer=peers.at(-1)||'';showPeers(peers.filter(p=>matchesBuyer(p,$('search').value)),p=>button(null,buyerLabel(p),()=>{peer=p;render()},p===peer));$('contact').textContent=peer?buyerLabel(peer):'Sin conversaciones';$('openBuyerProfile').hidden=!admin()||!buyerLabels.has(peer);draft.select(auth.userId(),account,peer);showThread(JSON.stringify([generation,account,peer]),messages.filter(m=>m.peer===peer),account?'Esperando mensajes reales':'Conecta un número para comenzar');$('reply').hidden=!peer;renderCRM();adminMetrics();drawAnalytics()}
 async function refresh(){if((!auth.token()&&!demo)||!account||busy)return;busy=true;const g=generation;try{const m=await api('accounts/'+encodeURIComponent(account)+'/messages');if(g!==generation)return;if(messages!==m){messages=m;render()}if(await loadBuyerLabels(m,g))render()}finally{busy=false;if(g!==generation&&auth.token()&&account)refresh().catch(e=>status(e.message))}}
 async function accounts(){const a=await api('accounts');if(!a.some(x=>x.id===account))account=a[0]?.id||'';$('tabs').replaceChildren();for(const x of a)button($('tabs'),x.label,async()=>{account=x.id;peer='';messages=[];generation++;buyerLabels.clear();render();await accounts()},x.id===account);render();await refresh()}
-$('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{auth.setRemember($('remember').checked);auth.save(await login());await enter()}catch(e){auth.clear();status(e.message)}finally{b.disabled=false}};$('logout').onclick=async()=>{connect?.reset();draft.clear();const token=auth.clear();messageSync.reset();crm.reset();$('analyticsCharts').replaceChildren();teamRows=[];assignmentRows=[];if($('teamPanel')){$('teamPanel').hidden=true;$('teamForm').reset();$('teamNames').replaceChildren()}account='';peer='';messages=[];generation++;buyerLabels.clear();$('tabs').replaceChildren();render();$('workspace').hidden=true;$('welcome').hidden=false;$('logout').hidden=true;status('Sesión cerrada');if(token)try{await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+token}})}catch{}};$('search').oninput=render;$('add').onclick=()=>$('connect').showModal();$('close').onclick=()=>$('connect').close();$('connect').onclose=()=>{$('token').value='';$('connectStatus').textContent=''};$('enroll').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const a=await api('accounts',{phoneId:$('phone').value,wabaId:$('waba').value,token:$('token').value});account=a.id;generation++;buyerLabels.clear();peer='';messages=[];$('connect').close();await accounts();status('Número registrado; falta probar recepción real')}catch(e){$('connectStatus').textContent=e.message}finally{b.disabled=false}};$('reply').onsubmit=async e=>{e.preventDefault();if(!peer)return;const submittedKey=draft.current(),text=$('body').value;const b=e.submitter;b.disabled=true;try{const sent=await api('accounts/'+encodeURIComponent(account)+'/send',{peer,body:text});if(sent.stored===false)throw Error('Meta aceptó el mensaje, pero no se guardó. No reenviar automáticamente.');draft.sent(submittedKey,text);status(demo?'Mensaje simulado · No enviado':'Aceptado por Meta');await refresh()}catch(e){status(e.message)}finally{b.disabled=false}};health();setInterval(()=>{if(!document.hidden && navigator.onLine && auth.token())refresh().catch(e=>status(e.message))},5000);
-const navigation=createNavigation({getElement:$,getButtons:()=>document.querySelectorAll('[data-view]'),isAdmin:admin,onCRM:()=>crm.refresh(),onAdmin:()=>crm.refreshRequests(),onConnect:openConnect,onError:e=>status(e.message)});
+$('login').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{auth.setRemember($('remember').checked);auth.save(await login());await enter()}catch(e){auth.clear();status(e.message)}finally{b.disabled=false}};$('logout').onclick=async()=>{connect?.reset();draft.clear();homeEpoch++;homeSignature='';$('communityBody').replaceChildren();const token=auth.clear();messageSync.reset();crm.reset();$('analyticsCharts').replaceChildren();teamRows=[];assignmentRows=[];if($('teamPanel')){$('teamPanel').hidden=true;$('teamForm').reset();$('teamNames').replaceChildren()}account='';peer='';messages=[];generation++;buyerLabels.clear();$('tabs').replaceChildren();render();$('workspace').hidden=true;$('welcome').hidden=false;$('logout').hidden=true;status('Sesión cerrada');if(token)try{await fetch(base+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:pub,Authorization:'Bearer '+token}})}catch{}};$('search').oninput=render;$('add').onclick=()=>$('connect').showModal();$('close').onclick=()=>$('connect').close();$('connect').onclose=()=>{$('token').value='';$('connectStatus').textContent=''};$('enroll').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const a=await api('accounts',{phoneId:$('phone').value,wabaId:$('waba').value,token:$('token').value});account=a.id;generation++;buyerLabels.clear();peer='';messages=[];$('connect').close();await accounts();status('Número registrado; falta probar recepción real')}catch(e){$('connectStatus').textContent=e.message}finally{b.disabled=false}};$('reply').onsubmit=async e=>{e.preventDefault();if(!peer)return;const submittedKey=draft.current(),text=$('body').value;const b=e.submitter;b.disabled=true;try{const sent=await api('accounts/'+encodeURIComponent(account)+'/send',{peer,body:text});if(sent.stored===false)throw Error('Meta aceptó el mensaje, pero no se guardó. No reenviar automáticamente.');draft.sent(submittedKey,text);status(demo?'Mensaje simulado · No enviado':'Aceptado por Meta');await refresh()}catch(e){status(e.message)}finally{b.disabled=false}};health();setInterval(()=>{if(!document.hidden && navigator.onLine && auth.token())refresh().catch(e=>status(e.message))},5000);
+const navigation=createNavigation({getElement:$,getButtons:()=>document.querySelectorAll('[data-view]'),isAdmin:admin,onHome:refreshHome,onCRM:()=>crm.refresh(),onAdmin:()=>crm.refreshRequests(),onConnect:openConnect,onError:e=>status(e.message)});
 function showView(name){return navigation.show(name)}
 $('openBuyerProfile').onclick=async()=>{
   const g=generation,phone=peer;
@@ -116,6 +117,47 @@ async function openConnect() {
 });
   return connect.open();
 }
+let homeEpoch=0,homeSignature='';
+async function refreshHome(){
+  const epoch=++homeEpoch,host=$('communityBody');
+  if(!auth.token()||$('homeView').hidden)return;
+  if(!host.children.length)host.textContent='Cargando tu comunidad…';
+  try{
+    await ensureSession();
+    const data=await request(base+'/rest/v1/rpc/kelo_home',{method:'POST',headers:headers(),body:'{}'});
+    if(epoch!==homeEpoch||$('homeView').hidden)return;
+    const signature=JSON.stringify(data);
+    if(homeSignature===signature)return;
+    const task=homeAction(data,admin());
+    drawHome(host,{...data,...task},{team:()=>showView('connect'),primary:async()=>{
+      try{
+        if(task.route==='admin'||task.route==='connect'){showView(task.route);return}
+        if(task.route==='claim'){
+          await ensureSession();
+          await request(base+'/rest/v1/rpc/kelo_crm_action_once',{method:'POST',headers:headers(),body:JSON.stringify({p_id:data.candidate.id,p_action:'claim',p_data:{},p_request:crypto.randomUUID()})});
+          status('Solicitud registrada.');await refreshHome();return;
+        }
+        showView('crm');await Promise.resolve();await crm.openBuyer(data.candidate.id);
+      }catch(error){status(error.message);await refreshHome()}
+    }});
+    homeSignature=signature;
+  }catch(error){
+    if(epoch!==homeEpoch)return;
+    homeSignature='';host.textContent='No se pudo cargar Inicio. ';
+    button(host,'Reintentar',refreshHome);status(error.message);
+  }
+}
+setInterval(()=>{if(!document.hidden&&!$('homeView').hidden&&!$('practiceDialog').open&&auth.token())refreshHome()},30000);
+async function practice(){
+  const dialog=$('practiceDialog');
+  if(!demoEnabled||dialog.open)return;
+  const {startPractice}=await import('./core/community-demo.js');
+  if(!dialog.open)startPractice(dialog,()=>{if(location.hash==='#demo')history.replaceState(null,'',location.pathname+location.search)});
+}
+for(const btn of document.querySelectorAll('[data-practice]')){
+  btn.hidden=!demoEnabled;btn.onclick=()=>practice().catch(e=>status(e.message));
+}
+if(location.hash==='#demo'&&demoEnabled)practice().catch(e=>status(e.message));
 restore();
 
 bindWhatsappConnect({button:$('waConnect'),status:$('waConnectStatus'),phones:$('waPhones'),isAdmin:()=>auth.isAdmin(),token:()=>auth.token(),loadOrigin:async()=>{try{const r=await fetch('./inbox-origin.json',{cache:'no-store'});return r.ok?await r.json():{origin:''}}catch{return {origin:''}}}});
