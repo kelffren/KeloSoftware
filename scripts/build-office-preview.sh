@@ -55,4 +55,19 @@ cat >> src/styles.css <<'KELO_CSS'
 }
 
 KELO_CSS
+cat >> src/styles.css <<'KELO_FULLSCREEN'
+@media(max-width:900px), (pointer:coarse){
+html,body,#root{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+.app-shell:not(.mobile-chat){width:100%;max-width:100vw;height:100dvh;min-height:0;overflow:hidden;position:relative;flex-direction:column}
+.app-shell:not(.mobile-chat) .workspace{width:100%;min-width:0;min-height:0;padding:0;gap:0;overflow:hidden;position:relative}
+.app-shell:not(.mobile-chat) .map-area{width:100%;max-width:100%;min-width:0;min-height:0;flex:1;border-radius:0;overflow:hidden}
+.app-shell:not(.mobile-chat) .side-panel.panel-people{display:none}
+.app-shell:not(.mobile-chat) .side-panel:not(.panel-people){position:absolute;inset:0 auto 0 0;width:min(320px,90%);max-width:90%;z-index:20}
+.app-shell:not(.mobile-chat) .rail{order:2;width:100%;height:auto;flex-direction:row;padding:4px 8px calc(4px + env(safe-area-inset-bottom));gap:4px;overflow-x:auto;flex-shrink:0}
+.app-shell:not(.mobile-chat) .rail-main,.app-shell:not(.mobile-chat) .rail-bottom{flex-direction:row;width:auto;gap:4px;margin:0;flex:none}
+.app-shell:not(.mobile-chat) .rail .brand,.app-shell:not(.mobile-chat) .rail-search{margin:0;flex:none}
+.app-shell:not(.mobile-chat) .rail-search span{display:none}
+.app-shell:not(.mobile-chat) .nav-item{flex:none;min-width:44px;min-height:44px}
+}
+KELO_FULLSCREEN
 npm run build
