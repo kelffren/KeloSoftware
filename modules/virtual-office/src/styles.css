@@ -907,3 +907,6 @@ button .avatar { pointer-events: none; }
 .kelo-tv-error, .kelo-tv-rights, .kelo-tv-wall-note { margin: 0; padding: 8px 12px 12px; color: #b7ab96; font-size: 12px; }
 .kelo-tv-error { color: #ffb4a8; }
 .scene-base-object.is-television, .scene-added-object.is-television { cursor: pointer; }
+
+/* Right-edge vertical action stack, clear of the phone menu. */
+@media (pointer:coarse), (max-width:800px){.adaptive-hud .touch-actions{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:0;flex-direction:column;flex-wrap:nowrap;align-items:center;max-width:none;gap:8px;transform:none}.adaptive-hud .touch-actions button{flex:none;width:44px;height:44px}}
