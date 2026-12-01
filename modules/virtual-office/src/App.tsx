@@ -1,5 +1,5 @@
 import { Whiteboard } from './Whiteboard';
-import { FloatingWindow } from './FloatingWindow';
+import { FloatingWindow, SmartDock } from './FloatingWindow';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Armchair, Headphones, ArrowDownLeft, RotateCw, Trash2, ArrowRight, Bell, Calendar, Check, ChevronDown, ChevronsLeft, CircleHelp, Coffee, Copy, DoorOpen, Gift, AtSign, CheckCheck, Circle, ExternalLink, Hand, Music, PictureInPicture2, Hash, Info, MousePointerClick, StickyNote, SmilePlus, Redo2, Undo2, Pencil as PencilIcon, Smile as SmileIcon, UserPen, LayoutGrid, Layers, Radio, SquarePen, Leaf, Link2, Lock, LocateFixed, LockOpen, LogOut, Map, MessageCircle, Mic, MicOff, Minus, Monitor, MoreHorizontal, Pencil, Plus, Search, Send, Settings2, Sparkles, Sun, Users, Video, VideoOff, X } from 'lucide-react';
 import VivoScene, { MIN_ZOOM } from './VivoScene';
@@ -691,6 +691,7 @@ export default function App() {
     </div></div>}
     <button type="button" className="kelo-phone-toggle" aria-label="Abrir teléfono KELO" aria-expanded={phoneOpen} onClick={() => setPhoneOpen(v => !v)}><span>☰ Menú</span>{totalUnread + activityUnread > 0 && <i>{totalUnread + activityUnread}</i>}</button>
     {meetingFloat && meetingArea && <FloatingWindow id="meeting" title={roomLabel(meetingArea.id)} onClose={() => setMeetingFloat(false)}><div style={{height:'100%',display:'flex',flexDirection:'column'}}><MeetingView reactions={office.reactions} roomName={roomLabel(meetingArea.id)} meeting={meeting} people={meetingPeople} selfId={office.selfId} localStream={media.localStream} remoteStreams={remoteStreams} messages={meetingMessages} panel={meetingPanel} online={online} onPanel={setMeetingPanel} onSend={value => office.send({ type: 'chat', text: value, channel: 'meeting' })} onCopyLink={() => void copyMeetingLink(meetingArea.id)} /></div></FloatingWindow>}
+    <SmartDock />
     {boardOpen && <FloatingWindow id="whiteboard" title="Pizarra KELO" onClose={() => setBoardOpen(false)}><Whiteboard storageKey={room + ':' + office.userId} /></FloatingWindow>}
     {phoneOpen && <FloatingWindow id="phone" title="Teléfono KELO" onClose={() => setPhoneOpen(false)}>
       <div style={{display:'flex',gap:8,padding:8,flexWrap:'wrap'}}><button type="button" onClick={() => setPhoneApp('home')}>Inicio</button><button type="button" onClick={() => setPhoneApp('chat')}>Chat</button><button type="button" onClick={() => setPhoneApp('calendar')}>Agenda</button></div>
