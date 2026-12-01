@@ -1,5 +1,17 @@
-import { useEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type PointerEvent } from 'react';
 let topLayer = 2000;
+type DockEntry={id:string;title:string;min:boolean;restore:()=>void;close:()=>void};
+let entries:DockEntry[]=[];
+const listeners=new Set<()=>void>();
+function publish(next:DockEntry[]){entries=next;listeners.forEach(fn=>fn());}
+function subscribe(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn);};}
+const snapshot=()=>entries;
+export function SmartDock(){
+ const apps=useSyncExternalStore(subscribe,snapshot,snapshot);
+ if(!apps.length)return null;
+ return <nav aria-label="Aplicaciones abiertas" style={{position:'fixed',bottom:'calc(8px + env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'90vw',display:'flex',gap:6,overflowX:'auto',padding:6,background:'#17212eeb',border:'1px solid #64748b',borderRadius:14,zIndex:2147483000}}>{apps.map(app=><button key={app.id} type="button" aria-label={'Restaurar '+app.title} onClick={app.restore} style={{whiteSpace:'nowrap',minHeight:38,padding:'4px 10px',opacity:app.min?.7:1}}>{app.min?'○':'●'} {app.title}</button>)}</nav>;
+}
+
 type Geometry = { x:number; y:number; w:number; h:number };
 function clamp(g:Geometry):Geometry {
  const w=Math.min(Math.max(240,g.w),window.innerWidth), h=Math.min(Math.max(160,g.h),window.innerHeight);
@@ -9,13 +21,15 @@ export function FloatingWindow({id,title,children,onClose}:{id:string;title:stri
  const key='kelo.window.'+id;
  const [g,setG]=useState<Geometry>(()=>{try {const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&['x','y','w','h'].every(k=>Number.isFinite(v[k])))return clamp(v);}catch{} return clamp({x:20,y:72,w:560,h:440});});
  const [z,setZ]=useState(()=>++topLayer), [min,setMin]=useState(false), [max,setMax]=useState(false);
+ const closeRef=useRef(onClose);closeRef.current=onClose;
+ useEffect(()=>{const entry:DockEntry={id,title,min,restore:()=>{setMin(false);setZ(++topLayer);},close:()=>closeRef.current()};publish([...entries.filter(e=>e.id!==id),entry]);return()=>publish(entries.filter(e=>e.id!==id));},[id,title,min]);
  const drag=useRef<{g:Geometry;x:number;y:number;resize:boolean}|null>(null);
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(g));}catch{}},[key,g]);
  useEffect(()=>{const fit=()=>setG(clamp);window.addEventListener('resize',fit);return()=>window.removeEventListener('resize',fit);},[]);
  function start(e:PointerEvent<HTMLElement>,resize=false){if(max||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);drag.current={g,x:e.clientX,y:e.clientY,resize};}
  function move(e:PointerEvent<HTMLElement>){const d=drag.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;setG(clamp(d.resize?{...d.g,w:d.g.w+dx,h:d.g.h+dy}:{...d.g,x:d.g.x+dx,y:d.g.y+dy}));}
  function end(){drag.current=null;}
- return <section role="region" aria-label={title} onPointerDown={e=>{e.stopPropagation();setZ(++topLayer);}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:'flex',flexDirection:'column',background:'#17212e',color:'#fff',border:'1px solid #64748b',borderRadius:10,boxShadow:'0 12px 36px #0006',overflow:'hidden'}}>
+ return <section role="region" aria-label={title} onPointerDown={e=>{e.stopPropagation();setZ(++topLayer);}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:'#17212e',color:'#fff',border:'1px solid #64748b',borderRadius:10,boxShadow:'0 12px 36px #0006',overflow:'hidden'}}>
  <header style={{display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:'#263548'}}><strong onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
  <div style={{flex:1,minHeight:0,overflow:'auto',display:min?'none':'block'}}>{children}</div>
  {!min&&!max&&<div aria-hidden="true" onPointerDown={e=>start(e,true)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} style={{position:'absolute',bottom:0,right:0,width:22,height:22,touchAction:'none',cursor:'nwse-resize',background:'linear-gradient(135deg,transparent 50%,#64748b 50%)'}}/>}
