@@ -884,9 +884,13 @@ button .avatar { pointer-events: none; }
 @media(prefers-reduced-motion:reduce){.adaptive-hud .rail,.adaptive-hud .controlbar{transition:none!important}}
 
 .kelo-tv { position: fixed; z-index: 80; color: #fff; background: #141414; font: 14px/1.35 system-ui, sans-serif; }
+.kelo-tv.is-glass { background: #141414a6; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.kelo-tv-float.is-glass { background: #14141466; }
 .kelo-tv-expanded { inset: 0; display: flex; flex-direction: column; overflow: hidden; }
-.kelo-tv-float { z-index: 70; width: 280px; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px #000a; }
-.kelo-tv-wall { z-index: 60; left: 50%; bottom: max(76px, calc(64px + env(safe-area-inset-bottom))); transform: translateX(-50%); width: min(520px, calc(100vw - 16px)); border-radius: 16px; background: #141414ee; }
+.kelo-tv-cinema { inset: 0; display: flex; flex-direction: column; overflow: hidden; background: #000; }
+.kelo-tv-cinema.is-glass { background: #00000099; }
+.kelo-tv-float { z-index: 70; width: 220px; border-radius: 18px; overflow: hidden; border: 1px solid #ffffff38; box-shadow: 0 16px 40px #0008; background: #14141473; }
+.kelo-tv-wall { z-index: 60; left: 50%; bottom: max(76px, calc(64px + env(safe-area-inset-bottom))); transform: translateX(-50%); width: min(520px, calc(100vw - 16px)); border-radius: 16px; background: #141414c7; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .kelo-top { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; flex: none; }
 .kelo-mark { color: #e50914; letter-spacing: .18em; font-size: 18px; }
 .kelo-now { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -894,13 +898,19 @@ button .avatar { pointer-events: none; }
 .kelo-tv button, .kelo-tv input { font: inherit; color: inherit; }
 .kelo-top button, .kelo-transport button, .kelo-pills button, .kelo-billboard button, .kelo-detail button, .kelo-link button, .kelo-tabs button { border: 0; border-radius: 4px; background: #2a2a2a; color: #fff; min-height: 36px; padding: 0 12px; flex: none; }
 .kelo-tv button.is-play, .kelo-billboard .is-play, .kelo-detail .is-play { background: #fff; color: #141414; font-weight: 700; }
+.kelo-top button.is-on, .kelo-transport button.is-on { background: #ffffffd0; color: #141414; }
 .kelo-tv-screen { position: relative; flex: none; height: min(42vw, 240px); background: #000; overflow: hidden; }
+.kelo-tv-cinema .kelo-tv-screen { flex: 1; height: auto; min-height: 0; }
+.kelo-tv-cinema .kelo-top, .kelo-tv-cinema .kelo-transport { position: absolute; left: 0; right: 0; z-index: 3; }
+.kelo-tv-cinema .kelo-top { top: 0; background: linear-gradient(#000c, #0000); }
+.kelo-tv-cinema .kelo-tv-caption { display: none; }
 .kelo-tv-float .kelo-tv-screen, .kelo-tv-wall .kelo-tv-screen { height: auto; aspect-ratio: 16/9; margin: 0 10px 10px; border-radius: 8px; }
+.kelo-tv-float .kelo-transport, .kelo-tv-float .kelo-scrub, .kelo-tv-float .kelo-browse { display: none; }
+.kelo-transport { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex: none; flex-wrap: wrap; }
+.kelo-transport input[type="range"] { flex: 1; min-width: 72px; }
 .kelo-tv-caption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: flex-end; gap: 8px; padding: 28px 12px 10px; background: linear-gradient(#0000, #000e); pointer-events: none; }
 .kelo-tv-caption strong { font-size: 18px; }
 .kelo-tv-caption em { color: #fff; background: #e50914; font-style: normal; font-size: 10px; letter-spacing: .08em; font-weight: 700; padding: 3px 6px; border-radius: 2px; }
-.kelo-transport { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex: none; }
-.kelo-transport input[type="range"] { flex: 1; min-width: 72px; }
 .kelo-scrub { height: 3px; margin: 0 12px 6px; background: #404040; flex: none; }
 .kelo-scrub i, .kelo-progress em { display: block; height: 100%; background: #e50914; }
 .kelo-browse { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }

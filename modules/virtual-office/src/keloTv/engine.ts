@@ -1,7 +1,7 @@
 import { TV_CHANNELS, channelById, type TvChannel } from "./catalog";
 import { clampSeek, readProgress, safeHttps, writeProgress } from "../keloEntertainment/media.js";
 
-export type TvMode = "expanded" | "wall" | "float";
+export type TvMode = "expanded" | "wall" | "float" | "cinema";
 export type MediaKind = "video" | "audio" | "embed" | "game";
 export type TvSnapshot = {
   televisionId: string | null;

@@ -1,5 +1,5 @@
 import { FloatingWindow } from '../FloatingWindow';
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { channelById } from "./catalog";
 import { closeTelevision, ensureVideo, getTvSnapshot, placeVideo, seekTv, setTvMode, setTvMuted, setTvVolume, subscribeTv, toggleTvPlayback } from "./engine";
 import { Entertainment } from "../keloEntertainment/Entertainment";
@@ -38,14 +38,64 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
     placeVideo(screen.current);
   });
 
-  return <FloatingWindow id="television" title={title} onClose={() => { closeTelevision(); onClose(); }}>
-    <section className={`kelo-tv kelo-tv-${snap.mode}`} style={{position:'relative',inset:'auto',width:'100%',height:'auto',maxHeight:'none',maxWidth:'none',zIndex:'auto',transform:'none',boxShadow:'none'}} aria-label={t("KELO Entertainment")}>
+  const shell = useRef<HTMLElement>(null);
+  const nativeFullscreen = useRef(false);
+  const [glass, setGlass] = useState(true);
+
+  useEffect(() => {
+    const node = ensureVideo();
+    const leaveNative = () => {
+      if (!nativeFullscreen.current || document.fullscreenElement) return;
+      nativeFullscreen.current = false;
+      if (getTvSnapshot().mode === "cinema") setTvMode("expanded");
+    };
+    const endWebkit = () => { if (getTvSnapshot().mode === "cinema") setTvMode("expanded"); };
+    document.addEventListener("fullscreenchange", leaveNative);
+    node.addEventListener("webkitendfullscreen", endWebkit);
+    return () => {
+      document.removeEventListener("fullscreenchange", leaveNative);
+      node.removeEventListener("webkitendfullscreen", endWebkit);
+    };
+  }, []);
+
+  function tellWindow(action: "full" | "mini" | "window" | "glass" | "glass-on") {
+    window.dispatchEvent(new CustomEvent("kelo-window", { detail: { id: "television", action } }));
+  }
+
+  function goCinema() {
+    setTvMode("cinema");
+    tellWindow("full");
+    const node = ensureVideo() as HTMLVideoElement & { webkitEnterFullscreen?: () => void; webkitSupportsFullscreen?: boolean };
+    if (typeof node.webkitEnterFullscreen === "function" && node.webkitSupportsFullscreen !== false) {
+      try { node.webkitEnterFullscreen(); return; } catch { /* fill the window instead */ }
+    }
+    const host = shell.current?.closest("section");
+    if (host instanceof HTMLElement && host.requestFullscreen) void host.requestFullscreen().then(() => { nativeFullscreen.current = true; }).catch(() => undefined);
+  }
+
+  function leaveCinema() {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    nativeFullscreen.current = false;
+    setTvMode("expanded");
+    tellWindow("window");
+  }
+
+  function minimize() {
+    setGlass(true);
+    tellWindow("glass-on");
+    tellWindow("mini");
+    setTvMode("float");
+  }
+
+  return <FloatingWindow id="television" title={title} glass onClose={() => { closeTelevision(); onClose(); }}>
+    <section ref={shell} className={`kelo-tv kelo-tv-${snap.mode}${glass || snap.mode === "float" ? " is-glass" : ""}`} style={{ position: "relative", inset: "auto", width: "100%", height: snap.mode === "cinema" || snap.mode === "float" ? "100%" : "auto", maxHeight: "none", zIndex: "auto", transform: "none", boxShadow: "none", background: "transparent" }} aria-label={t("KELO Entertainment")}>
     <header className="kelo-top">
-      <b className="kelo-mark">KELO</b>
+      {snap.mode !== "float" && <b className="kelo-mark">KELO</b>}
       {snap.mode !== "expanded" && <strong className="kelo-now">{title}</strong>}
       <div>
-        <button type="button" onClick={() => setTvMode(snap.mode === "wall" ? "expanded" : "wall")}>{snap.mode === "wall" ? t("Catálogo") : t("En el televisor")}</button>
-        {snap.mode !== "wall" && <button type="button" onClick={() => setTvMode(snap.mode === "float" ? "expanded" : "float")}>{snap.mode === "float" ? t("Ampliar") : t("Flotante")}</button>}
+        {snap.mode !== "float" && snap.mode !== "cinema" && <button type="button" onClick={() => setTvMode(snap.mode === "wall" ? "expanded" : "wall")}>{snap.mode === "wall" ? t("Catálogo") : t("En el televisor")}</button>}
+        {snap.mode === "cinema" && <button type="button" onClick={leaveCinema}>{t("Ventana")}</button>}
+        {snap.mode === "float" && <button type="button" onClick={() => setTvMode("expanded")}>{t("Ampliar")}</button>}
         <button type="button" onClick={() => { closeTelevision(); onClose(); }}>{t("Cerrar")}</button>
       </div>
     </header>
@@ -59,6 +109,9 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
       {canSeek && <button type="button" onClick={() => seekTv(-10)}>{t("−10 s")}</button>}
       {canSeek && <button type="button" onClick={() => seekTv(10)}>{t("+10 s")}</button>}
       <button type="button" onClick={() => setTvMuted(!snap.muted)}>{snap.muted ? t("Activar sonido") : t("Silenciar")}</button>
+      {snap.mode !== "cinema" && <button type="button" onClick={goCinema}>{t("Completa")}</button>}
+      <button type="button" onClick={minimize}>{t("Mini")}</button>
+      {snap.mode === "expanded" && <button type="button" className={glass ? "is-on" : ""} onClick={() => { setGlass(value => !value); tellWindow("glass"); }}>{t("Cristal")}</button>}
       <input type="range" min={0} max={1} step={0.05} value={snap.muted ? 0 : snap.volume} aria-label={t("Volumen")} onChange={event => setTvVolume(Number(event.target.value))} />
     </div>}
     {canSeek && snap.mode !== "wall" && <div className="kelo-scrub" aria-hidden="true"><i style={{ width: `${progressRatio(snap.currentTime, snap.duration) * 100}%` }} /></div>}
