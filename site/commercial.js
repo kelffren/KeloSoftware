@@ -4,7 +4,7 @@ import { claimOutbox } from './core/turbo-claims.js';
 const stages = {new:'Nuevo',contacted:'Contactado',interested:'Interesado',negotiation:'Negociación',delivery:'Entrega',won:'Vendido',lost:'Perdido'};
 const attention = {answered:'Respondido',pending:'Pendiente',unattended:'Desatendido'};
 const kinds = {call:'Llamada',delivery:'Entrega',follow_up:'Seguimiento'};
-const actions = {claim:'Solicitud',approve:'Solicitud aprobada',assign:'Asignación',profile:'Ficha actualizada',note:'Nota',schedule:'Cita programada',complete:'Tarea completada'};
+const actions = {reject:'Solicitud rechazada',claim:'Solicitud',approve:'Solicitud aprobada',assign:'Asignación',profile:'Ficha actualizada',note:'Nota',schedule:'Cita programada',complete:'Tarea completada'};
 const date = value => new Date(value).toLocaleString('es-US');
 const element = (tag,text) => Object.assign(document.createElement(tag),{textContent:text ?? ''});
 
@@ -46,7 +46,9 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
   async function refreshRequests() {
     const epoch = ++requestEpoch;
     if(!admin()){ requests.replaceChildren(); return; }
-    const pending = await rpc('requests');
+    let pending;
+    try { pending=await rpc('requests'); }
+    catch(error){if(epoch===requestEpoch && admin())requests.textContent='No se pudieron cargar las solicitudes. Pulsa Actualizar solicitudes.';throw error;}
     if(epoch!==requestEpoch || !admin())return;
     requests.replaceChildren();
     if(!pending.length)requests.append(element('p','Sin solicitudes pendientes.'));
@@ -57,6 +59,12 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
         try {
           await rpc('action_once',{p_id:item.opportunity_id,p_action:'approve',p_data:{seller:item.seller},p_request:crypto.randomUUID()});
           status('Chat asignado a '+item.seller_name+'.');
+        } finally { await refreshRequests(); }
+      });
+      button(line,'Rechazar',async()=>{
+        try {
+          await rpc('reject',{p_id:item.opportunity_id,p_seller:item.seller});
+          status('Solicitud rechazada.');
         } finally { await refreshRequests(); }
       });
       requests.append(line);
@@ -118,6 +126,11 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
     }
     if(!row.can_edit){
       card.append(element('h3','Vista previa'),element('p',[stages[row.stage],attention[row.attention],row.waiting_since?'En espera desde '+date(row.waiting_since):''].filter(Boolean).join(' · ')));
+      if(!row.requested && await rpc('my_rejection',{p_id:id})===true){
+        if(current===selection)card.append(element('p','Tu solicitud de este chat fue rechazada.'));
+        return;
+      }
+      if(current!==selection)return;
       card.append(element('p',row.requested?'Solicitud pendiente de aprobación.':'Oportunidad disponible.'));
       if(!row.requested) {
         const claim = button(card,'Solicitar este chat',async()=>{
