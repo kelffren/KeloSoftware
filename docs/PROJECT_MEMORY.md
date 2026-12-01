@@ -65,5 +65,8 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-11-30 UTC | Grok | Meet float drag | El arrastre se cancelaba si el dedo se movía antes de 180 ms y Safari soltaba la captura. Ahora el movimiento inicia el arrastre, el toque se escucha en la capa superior y el iframe minimizado no recibe el dedo. | este commit | tests/meet-float.mjs y Chromium PASS; iPhone físico NO PROBADO | volver a abrir la app y arrastrar la ventana minimizada.
 
+## Perfiles numerados de WhatsApp
+2026-12-01 UTC · Codex · Migración 20261201030000: numeración transaccional por cuenta sobre la ficha CRM, aplicada en Supabase. Prueba SQL con rollback: dos mensajes del mismo remitente conservan su ficha, un segundo remitente obtiene otra y el RPC de teléfonos requiere administrador. Alias en cola y agenda. Cambio de bandeja probado sintácticamente y con los ocho controles modulares; pendiente prueba visual tras publicación.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
