@@ -808,3 +808,19 @@ button .avatar { pointer-events: none; }
 .touch-actions{gap:6px}.touch-actions button{min-width:88px;min-height:44px;font-size:13px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.touch-actions button:active{transform:scale(.96)}.touch-joystick{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.touch-joystick span{will-change:transform}
 }
 @media (max-height:480px) and (orientation:landscape){.touch-pad{bottom:48px}.touch-joystick{scale:.8;transform-origin:bottom left}.touch-actions{flex-direction:row;flex-wrap:wrap;max-width:190px}}
+
+/* KELO mobile chat: one pane, no desktop overflow. */
+.mobile-chat-back{display:none}
+@media(max-width:760px){
+.app-shell.mobile-chat{height:100dvh;min-height:0;width:100%;max-width:100vw;overflow:hidden;flex-direction:column}
+.mobile-chat .rail{order:2;width:100%;height:auto;flex-direction:row;padding:4px 8px calc(4px + env(safe-area-inset-bottom));gap:4px;overflow-x:auto;flex-shrink:0}
+.mobile-chat .rail-main,.mobile-chat .rail-bottom{flex-direction:row;width:auto;gap:4px;margin:0;flex:none}.mobile-chat .rail .brand,.mobile-chat .rail-search{margin:0;flex:none}.mobile-chat .rail-search span{display:none}.mobile-chat .nav-item{flex:none;min-width:44px;min-height:44px}
+.mobile-chat .workspace{padding:0;gap:0;width:100%;min-height:0;overflow:hidden}
+.mobile-chat .side-panel,.mobile-chat .map-area{width:100%;max-width:100%;min-width:0;min-height:0;flex:1;border-radius:0}
+.mobile-chat-thread .side-panel,.mobile-chat-list .map-area{display:none}
+.mobile-chat .mini-office,.mobile-chat .invite-card,.mobile-chat .touch-pad,.mobile-chat .video-strip,.mobile-chat .meeting-bar{display:none}
+.mobile-chat .chat-view{inset:0;border-radius:0;padding-top:44px;min-width:0;max-width:100%;overflow:hidden}
+.mobile-chat-back{display:block;position:absolute;top:0;left:0;z-index:15;height:44px;padding:0 16px;background:var(--panel);color:var(--text);font-weight:600;width:100%;text-align:left}
+.mobile-chat .chat-view-header{min-width:0;gap:6px;padding:8px 12px}.mobile-chat .chat-title{min-width:0;overflow:hidden}.mobile-chat .chat-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile-chat .chat-header-tools{gap:4px;flex:none}.mobile-chat .chat-members{display:none}
+.mobile-chat .chat-composer{min-width:0;margin:4px 8px 8px}.mobile-chat .chat-composer textarea{font-size:16px;min-width:0;width:100%}.mobile-chat .chat-toolbar{flex-wrap:wrap;gap:2px}.mobile-chat .chat-toolbar button{flex:none;min-height:40px}.mobile-chat .chat-toolbar .chat-send{width:44px;min-height:44px}.mobile-chat .chat-scroll{overscroll-behavior:contain;min-height:0}.mobile-chat .chat-sidebar{min-width:0;overflow:auto}.mobile-chat .panel-search input{font-size:16px}
+}
