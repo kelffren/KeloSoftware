@@ -801,3 +801,10 @@ button .avatar { pointer-events: none; }
 .touch-actions{pointer-events:auto;display:flex;flex-direction:column;gap:8px}
 .touch-actions button{min-width:108px;min-height:48px;border-radius:14px;background:#171918e6;color:#fff;border:1px solid #ffffff22;font:700 14px/1 system-ui,sans-serif}
 .touch-actions button.is-on{background:#087f69}
+
+/* KELO mobile thumb layout */
+@media (pointer:coarse), (max-width:900px){
+.touch-pad{bottom:calc(64px + env(safe-area-inset-bottom));padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));gap:8px;align-items:flex-end}
+.touch-actions{gap:6px}.touch-actions button{min-width:88px;min-height:44px;font-size:13px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.touch-actions button:active{transform:scale(.96)}.touch-joystick{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.touch-joystick span{will-change:transform}
+}
+@media (max-height:480px) and (orientation:landscape){.touch-pad{bottom:48px}.touch-joystick{scale:.8;transform-origin:bottom left}.touch-actions{flex-direction:row;flex-wrap:wrap;max-width:190px}}
