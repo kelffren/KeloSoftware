@@ -18,8 +18,8 @@ function clamp(g:Geometry):Geometry {
  return {w,h,x:Math.max(0,Math.min(g.x,window.innerWidth-w)),y:Math.max(0,Math.min(g.y,window.innerHeight-h))};
 }
 export function FloatingWindow({id,title,children,onClose,glass=false}:{id:string;title:string;children:ReactNode;onClose:()=>void;glass?:boolean}) {
- const key='kelo.window.'+id;
- const [g,setG]=useState<Geometry>(()=>{try {const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&['x','y','w','h'].every(k=>Number.isFinite(v[k])))return clamp(v);}catch{} return clamp({x:20,y:72,w:560,h:440});});
+ const key='kelo.window.'+id+(id==='phone'?'.v2':'');
+ const [g,setG]=useState<Geometry>(()=>{try {const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&['x','y','w','h'].every(k=>Number.isFinite(v[k])))return clamp(v);}catch{} return clamp(id==='phone'?{x:Math.max(0,window.innerWidth-350),y:24,w:330,h:Math.min(680,window.innerHeight-32)}:{x:20,y:72,w:560,h:440});});
  const [z,setZ]=useState(()=>++topLayer), [min,setMin]=useState(false), [max,setMax]=useState(false), [clear,setClear]=useState(glass);
  const closeRef=useRef(onClose);closeRef.current=onClose;
  useEffect(()=>{const entry:DockEntry={id,title,min,restore:()=>{setMin(false);setZ(++topLayer);},close:()=>closeRef.current()};publish([...entries.filter(e=>e.id!==id),entry]);return()=>publish(entries.filter(e=>e.id!==id));},[id,title,min]);
