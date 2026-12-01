@@ -68,5 +68,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 ## Perfiles numerados de WhatsApp
 2026-12-01 UTC · Codex · Migración 20261201030000: numeración transaccional por cuenta sobre la ficha CRM, aplicada en Supabase. Prueba SQL con rollback: dos mensajes del mismo remitente conservan su ficha, un segundo remitente obtiene otra y el RPC de teléfonos requiere administrador. Alias en cola y agenda. Cambio de bandeja probado sintácticamente y con los ocho controles modulares; pendiente prueba visual tras publicación.
 
+2026-12-01 UTC · Codex · Solicitudes de chat en Administración, vista previa, bandeja asignada y edición del nombre. Migración 20261201040000. SQL con rollback pasó con dos vendedores y un administrador, incluida denegación previa a asignación. Flujo DOM simulado y controles modulares PASS. Pendiente validación con dispositivos y mensaje real autorizado.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
