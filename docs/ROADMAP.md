@@ -17,3 +17,16 @@ Actualizado 2026-11-28. Ver [memoria operativa](PROJECT_MEMORY.md) para evidenci
 Siguiente: R02, luego presencia y directorio de R11 en paralelo con R03/R04/R05. Chat interno y voz después de validar permisos. No considerar completada ninguna fase sin pruebas. Ver [configuración inicial](INBOX-SETUP.md).
 
 Turbo transversal: cola CRM e historial virtualizados, navegación Connect en la sesión principal y distribución DDD implementadas en rama; medición iOS y validación de operaciones reales pendientes.
+
+## Desarrollo en dos modos · decisión del 1 de diciembre de 2026
+
+**Demo.** Probar primero los flujos nuevos con datos de práctica y efectos simulados. Permitir recorrer los roles y volver a la operación real en cualquier momento. Registrar qué tarea se completó, dónde hubo fricción y qué cambio se decidió. Los mensajes, asignaciones y decisiones de práctica permanecen aislados de clientes y cuentas reales.
+
+**Real.** Conectar por partes el mismo flujo a datos persistentes, permisos del negocio y servicios oficiales. Reutilizar la interfaz y las reglas comunes cuando sea posible. Una dependencia de Meta pendiente afecta solo al paso que la necesita. Avanzar con los demás pasos disponibles y mostrar al usuario qué puede hacer en su cuenta.
+
+Para cada función que se toque, anotar por separado el estado de demo, el estado real, la evidencia de cada uno y la siguiente dependencia concreta. Un recorrido simulado valida la experiencia. La confirmación de entrega real requiere evidencia del servicio y del destino correspondiente.
+
+| Función | Demo | Real | Próxima comprobación |
+|---|---|---|---|
+| Solicitar y asignar chat | Recorrido móvil automatizado de solicitud y aprobación | Aprobación y rechazo publicados; autorización probada en base de datos | Completar el recorrido con dos sesiones reales |
+| Responder al comprador | Mensaje local de práctica | Envío integrado con WhatsApp y condicionado a la asignación y a la ventana aplicable | Confirmar recepción desde un chat asignado con un destinatario de prueba autorizado |

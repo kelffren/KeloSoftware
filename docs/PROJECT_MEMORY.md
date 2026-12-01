@@ -74,5 +74,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-12-01 UTC · Codex · Inicio usa kelo_home con directorio de miembros activos, eventos visibles y acción por rol. Práctica temporal sin llamadas al backend; se descarta al salir. Migración 20261201100000 y prueba SQL transaccional de acceso; se añade recorrido móvil de práctica y regreso a Inicio. Pendiente validación en dispositivo físico.
 
+2026-12-01 UTC · Codex · Decisión del propietario: mantener demo y operación real como modos permanentes. Flujo, criterios y ejemplos registrados en ROADMAP.md; referencia añadida a AGENTS.md. Cambio documental. Próxima función: indicar evidencia y dependencia por modo.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
