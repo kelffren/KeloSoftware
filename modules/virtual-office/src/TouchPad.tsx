@@ -1,3 +1,4 @@
+import { ArrowLeft, Armchair, Hand, Footprints } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
 const DIRS = [
@@ -31,7 +32,7 @@ function Joystick() {
 }
 
 function BackToKelo() {
-  return <a className="kelo-back" href="../">Volver a KELO</a>;
+  return <a className="kelo-back" href="../" aria-label="Volver a KELO" title="Volver a KELO"><ArrowLeft size={22}/></a>;
 }
 export default function TouchPad() {
   const [touch, setTouch] = useState(false);
@@ -49,9 +50,9 @@ export default function TouchPad() {
     <BackToKelo />
     <Joystick />
     <div className="touch-actions">
-      <button type="button" className={running ? 'is-on' : ''} aria-pressed={running} onClick={() => { const next = !running; setRunning(next); press('Shift', next); }}>Correr</button>
-      <button type="button" onClick={() => { press('e', true); window.setTimeout(() => press('e', false), 40); }}>Sentarse</button>
-      <button type="button" onClick={() => { press('x', true); window.setTimeout(() => press('x', false), 40); }}>Usar</button>
+      <button type="button" className={running ? 'is-on' : ''} aria-pressed={running} onClick={() => { const next = !running; setRunning(next); press('Shift', next); }} aria-label="Correr" title="Correr"><Footprints size={22}/></button>
+      <button type="button" onClick={() => { press('e', true); window.setTimeout(() => press('e', false), 40); }} aria-label="Sentarse" title="Sentarse"><Armchair size={22}/></button>
+      <button type="button" onClick={() => { press('x', true); window.setTimeout(() => press('x', false), 40); }} aria-label="Usar" title="Usar"><Hand size={22}/></button>
     </div>
   </div>;
 }
