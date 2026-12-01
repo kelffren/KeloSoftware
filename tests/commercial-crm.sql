@@ -20,14 +20,22 @@ begin
   if exists(select from public.kelo_crm_requests()) then raise exception 'requests exposed'; end if;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
   perform public.kelo_crm_action(op,'claim');
+  begin perform public.kelo_crm_reject(op,a); exception when others then if sqlerrm='Acceso denegado' then denied:=true; else raise; end if; end;
+  if not denied then raise exception 'seller rejection allowed'; end if;
+  denied:=false;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',boss,'app_metadata',jsonb_build_object('kelo_admin',true))::text,true);
   if (select count(*) from public.kelo_crm_requests() where opportunity_id=op)<>2 then raise exception 'admin inbox'; end if;
   if public.kelo_crm_lookup(acct,phone) is distinct from op or public.kelo_crm_action(op,'detail')->>'phone' is distinct from phone then raise exception 'admin profile'; end if;
+  perform public.kelo_crm_reject(op,b);
+  perform public.kelo_crm_reject(op,b);
+  if (select count(*) from public.kelo_crm_requests() where opportunity_id=op)<>1
+    or exists(select from public.kelo_assignments where account=acct) then raise exception 'rejection isolation'; end if;
   perform public.kelo_crm_action(op,'approve',jsonb_build_object('seller',a));
   if exists(select from public.kelo_crm_requests() where opportunity_id=op) then raise exception 'obsolete requests'; end if;
   begin perform public.kelo_crm_action(op,'approve',jsonb_build_object('seller',b)); exception when others then denied:=true; end;
   if not denied then raise exception 'second approval'; end if;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
+  if not public.kelo_crm_my_rejection(op) then raise exception 'seller rejection missing'; end if;
   set local role authenticated;
   if exists(select from public.kelo_messages where account=acct) or exists(select from public.kelo_assignments where account=acct) then raise exception 'raw contact visible'; end if;
   if has_function_privilege('authenticated','public.kelo_crm_reserve_send(uuid,uuid,uuid,text)','EXECUTE') then raise exception 'private send RPC'; end if;
@@ -47,7 +55,7 @@ begin
   detail:=public.kelo_crm_action(op,'detail');
   if detail->>'phone' is not null or detail->>'name' is distinct from 'Contacto QA' then raise exception 'seller profile'; end if;
   if not exists(select from public.kelo_crm_queue() where id=op and mine and can_edit) then raise exception 'active inbox'; end if;
-  if detail->>'stage'<>'negotiation' or jsonb_array_length(detail->'events')<>6 then raise exception 'profile/events'; end if;
+  if detail->>'stage'<>'negotiation' or jsonb_array_length(detail->'events')<>7 then raise exception 'profile/events'; end if;
   task_id:=(detail->'tasks'->0->>'id')::uuid;
   perform public.kelo_crm_action(op,'complete',jsonb_build_object('task',task_id));
   reset role;

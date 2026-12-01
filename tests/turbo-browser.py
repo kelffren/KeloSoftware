@@ -32,6 +32,29 @@ with sync_playwright() as p:
  assert pg.url=='http://localhost:8872/' and pg.evaluate("performance.getEntriesByType('navigation').length")==1
  print('Chat navigation reused document',errors);assert not errors
 
+ # Both mobile entry points mount the shared CRM and expose the admin queue.
+ for path in ('/', '/connect-preview/'):
+  admin_context=b.new_context(viewport={'width':390,'height':844},service_workers='block')
+  page=admin_context.new_page(); page_errors=[]; page.on('pageerror',lambda err:page_errors.append(str(err)))
+  pending=[{'opportunity_id':'op','seller':'seller','label':'Comprador QA','seller_name':'Vendedor QA','requested_at':'2026-12-01T00:00:00Z'}]
+  def admin_api(route):
+   url=route.request.url
+   if 'grant_type' in url: value={'user':{'id':'boss','app_metadata':{'kelo_admin':True}},'access_token':'abc','refresh_token':'r','expires_at':4000000000}
+   elif 'kelo_crm_requests' in url: value=pending
+   elif 'kelo_crm_reject' in url:
+    assert route.request.post_data_json=={'p_id':'op','p_seller':'seller'}
+    pending.clear();value=None
+   else: value=[]
+   route.fulfill(json=value) if value is not None else route.fulfill(status=204)
+  page.route('https://*.supabase.co/**',admin_api)
+  page.goto('http://localhost:8872'+path+'#solicitudes-chat')
+  page.locator('#email').fill('admin');page.locator('#key').fill('abcdefgh1234');page.locator('#login button').click()
+  page.get_by_role('button',name='Solicitudes de chat',exact=True).click()
+  page.get_by_role('button',name='Rechazar',exact=True).click()
+  page.get_by_text('Sin solicitudes pendientes.',exact=True).wait_for()
+  assert not pending and not page_errors,page_errors
+  admin_context.close()
+
  # Check a real release and Cache Storage lifecycle in a separate clean browser context.
  offline=b.new_context()
  shell=offline.new_page()
