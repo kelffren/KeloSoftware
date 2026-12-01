@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { FloatingWindow } from '../FloatingWindow';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { channelById } from "./catalog";
 import { closeTelevision, ensureVideo, getTvSnapshot, placeVideo, seekTv, setTvMode, setTvMuted, setTvVolume, subscribeTv, toggleTvPlayback } from "./engine";
 import { Entertainment } from "../keloEntertainment/Entertainment";
@@ -9,8 +10,6 @@ import { t } from "../i18n";
 export function KeloTv({ televisionId, onClose, onShare }: { televisionId: string; onClose: () => void; onShare?: (text: string) => void }) {
   const snap = useSyncExternalStore(subscribeTv, getTvSnapshot);
   const screen = useRef<HTMLDivElement>(null);
-  const [floatAt, setFloatAt] = useState({ x: 16, y: 72 });
-  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const channel = channelById(snap.channelId);
   const title = snap.title || channel?.name || t("Televisión");
   const showPicture = snap.mediaKind === "video" || snap.mediaKind === "audio";
@@ -39,17 +38,9 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
     placeVideo(screen.current);
   });
 
-  const shellStyle = snap.mode === "float" ? { left: floatAt.x, top: floatAt.y, width: 280 } : undefined;
-  return <section className={`kelo-tv kelo-tv-${snap.mode}`} style={shellStyle} role="dialog" aria-label={t("KELO Entertainment")} onPointerDown={event => event.stopPropagation()}>
-    <header className="kelo-top" onPointerDown={event => {
-      if (snap.mode !== "float") return;
-      drag.current = { x: event.clientX, y: event.clientY, left: floatAt.x, top: floatAt.y };
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }} onPointerMove={event => {
-      const start = drag.current;
-      if (!start) return;
-      setFloatAt({ x: Math.max(8, start.left + event.clientX - start.x), y: Math.max(8, start.top + event.clientY - start.y) });
-    }} onPointerUp={() => { drag.current = null; }}>
+  return <FloatingWindow id="television" title={title} onClose={() => { closeTelevision(); onClose(); }}>
+    <section className={`kelo-tv kelo-tv-${snap.mode}`} style={{position:'relative',inset:'auto',width:'100%',height:'auto',maxHeight:'none',maxWidth:'none',zIndex:'auto',transform:'none',boxShadow:'none'}} aria-label={t("KELO Entertainment")}>
+    <header className="kelo-top">
       <b className="kelo-mark">KELO</b>
       {snap.mode !== "expanded" && <strong className="kelo-now">{title}</strong>}
       <div>
@@ -74,5 +65,5 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
     {snap.error && <p className="kelo-tv-error">{t(snap.error)}</p>}
     {snap.mode === "expanded" && <Entertainment nowTitle={title} onShare={onShare} />}
     {snap.mode === "wall" && <p className="kelo-tv-wall-note">{showPicture ? t("El canal se ve en el televisor. Puedes seguir caminando.") : t("Este contenido sigue en la ventana. El televisor de la pared reproduce vídeo y radio.")}</p>}
-  </section>;
+  </section></FloatingWindow>;
 }
