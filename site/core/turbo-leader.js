@@ -1,14 +1,16 @@
 // Web Locks provide exclusive leadership; storage leases are best-effort only.
 export function createLeader({ id, storage, locks, now = Date.now, ttl = 4000 } = {}) {
   const self = id == null || id === '' ? null : String(id);
+  if (!Number.isFinite(ttl) || ttl <= 0) throw new RangeError('Invalid leader lease TTL');
   let leader = false, holding = null, unlock = null, generation = 0;
   function tick(time = now()) {
+    if (!self || !Number.isFinite(time)) return false;
     if (locks?.request) return leader;
     leader = false;
     try {
       const current = storage?.get();
       if (!self || !storage?.set || !storage?.get) return false;
-      if (!current || time - current.at >= ttl || current.id === self) {
+      if (!current || !Number.isFinite(current.at) || time - current.at >= ttl || current.id === self) {
         storage.set({ id: self, at: time });
         const confirmed = storage.get();
         leader = confirmed?.id === self && confirmed?.at === time;
@@ -17,6 +19,7 @@ export function createLeader({ id, storage, locks, now = Date.now, ttl = 4000 } 
     return leader;
   }
   function claim() {
+    if (!self) return false;
     if (!locks?.request) return tick();
     if (holding) return;
     const epoch = ++generation;
