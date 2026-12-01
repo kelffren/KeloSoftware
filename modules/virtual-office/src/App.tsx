@@ -1,3 +1,4 @@
+import { PhoneHome } from './PhoneHome';
 import { Whiteboard } from './Whiteboard';
 import { FloatingWindow, SmartDock } from './FloatingWindow';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -694,10 +695,10 @@ export default function App() {
     <SmartDock />
     {boardOpen && <FloatingWindow id="whiteboard" title="Pizarra KELO" onClose={() => setBoardOpen(false)}><Whiteboard storageKey={room + ':' + office.userId} /></FloatingWindow>}
     {phoneOpen && <FloatingWindow id="phone" title="Teléfono KELO" onClose={() => setPhoneOpen(false)}>
-      <div style={{display:'flex',gap:8,padding:8,flexWrap:'wrap'}}><button type="button" onClick={() => setPhoneApp('home')}>Inicio</button><button type="button" onClick={() => setPhoneApp('chat')}>Chat</button><button type="button" onClick={() => setPhoneApp('calendar')}>Agenda</button></div>
-      {phoneApp === 'home' && <div style={{padding:16,display:'grid',gap:12}}><button type="button" onClick={() => setPhoneApp('chat')}>Mensajes · {totalUnread}</button><button type="button" onClick={() => setPhoneApp('calendar')}>Calendario</button><button type="button" onClick={() => setBoardOpen(true)}>Pizarra</button><button type="button" onClick={showInvite}>Invitar compañeros</button></div>}
+      <PhoneHome app={phoneApp} onHome={() => setPhoneApp('home')} onChat={() => setPhoneApp('chat')} onCalendar={() => setPhoneApp('calendar')} onBoard={() => setBoardOpen(true)} onInvite={showInvite} onMeeting={meetingArea ? () => {setMeetingView(false);setMeetingFloat(true);} : undefined} unread={totalUnread} online={online}>
       {phoneApp === 'chat' && <div style={{height:'calc(100% - 56px)',display:'flex',flexDirection:'column'}}><ChatView conversation={conversation} channels={office.channels} users={office.users} participants={office.participants} selfUserId={office.userId} messages={conversationMessages} online={online} draft={drafts[activeKey] ?? ''} onDraft={value => setDrafts(old => ({ ...old, [activeKey]: value }))} onSend={sendConversation} onTopic={(channelId, topic) => office.send({ type: 'channel:update', channelId, topic })} /></div>}
       {phoneApp === 'calendar' && <div style={{height:'calc(100% - 56px)'}}><CalendarView events={office.events} roomName={roomLabel} selfUserId={office.userId} selected={selectedEvent} online={online} onSelect={setSelectedEvent} onNew={openNewEvent} onJoin={areaId => { setSelectedEvent(null); setPanel('people'); joinMeeting(areaId); }} onDelete={id => { office.send({ type: 'event:delete', id }); setSelectedEvent(null); }} /></div>}
+      </PhoneHome>
     </FloatingWindow>}
     <TouchPad />
   </div>;
