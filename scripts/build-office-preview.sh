@@ -70,4 +70,17 @@ html,body,#root{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behav
 .app-shell:not(.mobile-chat) .nav-item{flex:none;min-width:44px;min-height:44px}
 }
 KELO_FULLSCREEN
+cat >> src/styles.css <<'KELO_IMMERSIVE'
+@media(max-width:900px), (pointer:coarse){
+.app-shell:not(.mobile-chat) .workspace{flex:1;position:relative}
+.app-shell:not(.mobile-chat) .map-area{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.app-shell:not(.mobile-chat) .rail{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);z-index:25;border-radius:18px;background:#151b20d9;box-shadow:0 4px 18px #0004;padding:4px;scrollbar-width:none}
+.app-shell:not(.mobile-chat) .rail::-webkit-scrollbar{display:none}
+.app-shell:not(.mobile-chat) .rail .brand,.app-shell:not(.mobile-chat) .rail-search{display:none}
+.app-shell:not(.mobile-chat) .touch-pad{bottom:calc(72px + env(safe-area-inset-bottom));left:0;right:0;max-width:100%;box-sizing:border-box;pointer-events:none}
+.app-shell:not(.mobile-chat) .touch-pad button{pointer-events:auto;min-height:44px;touch-action:none;background:#18232cbb;border-radius:16px}
+.app-shell:not(.mobile-chat) .mini-office{display:none}
+.app-shell:not(.mobile-chat) .side-panel{max-height:calc(100% - 70px);overflow:auto}
+}
+KELO_IMMERSIVE
 npm run build
