@@ -9,7 +9,7 @@ const snapshot=()=>entries;
 export function SmartDock(){
  const apps=useSyncExternalStore(subscribe,snapshot,snapshot);
  if(!apps.length)return null;
- return <nav aria-label="Aplicaciones abiertas" style={{position:'fixed',bottom:'calc(8px + env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'90vw',display:'flex',gap:6,overflowX:'auto',padding:6,background:'#17212eeb',border:'1px solid #64748b',borderRadius:14,zIndex:2147483000}}>{apps.map(app=><button key={app.id} type="button" aria-label={'Restaurar '+app.title} onClick={app.restore} style={{whiteSpace:'nowrap',minHeight:38,padding:'4px 10px',opacity:app.min?.7:1}}>{app.min?'○':'●'} {app.title}</button>)}</nav>;
+ return <nav aria-label="Aplicaciones abiertas" style={{position:'fixed',bottom:'calc(8px + env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'90vw',display:'flex',gap:6,overflowX:'auto',padding:6,background:'#17212eeb',border:'1px solid #64748b',borderRadius:14,zIndex:2147483000}}>{apps.map(app=><button key={app.id} type="button" aria-label={'Restaurar '+app.title} onClick={app.restore} style={{whiteSpace:'nowrap',minHeight:38,padding:'4px 10px',opacity:app.min ? 0.7 : 1}}>{app.min?'○':'●'} {app.title}</button>)}</nav>;
 }
 
 type Geometry = { x:number; y:number; w:number; h:number };
@@ -28,7 +28,17 @@ export function FloatingWindow({id,title,children,onClose}:{id:string;title:stri
  useEffect(()=>{const fit=()=>setG(clamp);window.addEventListener('resize',fit);return()=>window.removeEventListener('resize',fit);},[]);
  function start(e:PointerEvent<HTMLElement>,resize=false){if(max||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);drag.current={g,x:e.clientX,y:e.clientY,resize};}
  function move(e:PointerEvent<HTMLElement>){const d=drag.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;setG(clamp(d.resize?{...d.g,w:d.g.w+dx,h:d.g.h+dy}:{...d.g,x:d.g.x+dx,y:d.g.y+dy}));}
- function end(){drag.current=null;}
+ function end(e:PointerEvent<HTMLElement>){
+ const d=drag.current;drag.current=null;if(!d||d.resize||e.type!=='pointerup')return;
+ const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.hypot(dx,dy)<8)return;
+ const edge=28,W=window.innerWidth,H=window.innerHeight;
+ setG(old=>{const left=e.clientX<edge,right=e.clientX>W-edge,top=e.clientY<edge,bottom=e.clientY>H-edge;
+ if((left||right)&&(top||bottom))return clamp({...old,x:left?0:W-old.w,y:top?0:H-old.h});
+ if(top)return clamp({x:0,y:0,w:W,h:Math.max(160,H-64)});
+ if(left||right){const w=Math.max(240,Math.floor(W/2));return clamp({x:left?0:W-w,y:0,w,h:Math.max(160,H-64)});}
+ if(bottom)return clamp({...old,y:H-old.h});
+ return old;});
+ }
  return <section role="region" aria-label={title} onPointerDown={e=>{e.stopPropagation();setZ(++topLayer);}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:'#17212e',color:'#fff',border:'1px solid #64748b',borderRadius:10,boxShadow:'0 12px 36px #0006',overflow:'hidden'}}>
  <header style={{display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:'#263548'}}><strong onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
  <div style={{flex:1,minHeight:0,overflow:'auto',display:min?'none':'block'}}>{children}</div>
