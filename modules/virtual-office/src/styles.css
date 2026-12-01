@@ -801,3 +801,27 @@ button .avatar { pointer-events: none; }
 .touch-actions{pointer-events:auto;display:flex;flex-direction:column;gap:8px}
 .touch-actions button{min-width:108px;min-height:48px;border-radius:14px;background:#171918e6;color:#fff;border:1px solid #ffffff22;font:700 14px/1 system-ui,sans-serif}
 .touch-actions button.is-on{background:#087f69}
+
+/* KELO Adaptive HUD: keep desktop unchanged and existing controls reachable. */
+.kelo-phone-toggle{display:none}
+@media (pointer:coarse), (max-width:800px){
+.adaptive-hud{min-height:0;height:100dvh}
+.adaptive-hud .workspace{min-width:0;width:100%;padding:0}
+.adaptive-hud .map-area{border-radius:0;margin:0}
+.adaptive-hud:not(.phone-open):not(.phone-view) .rail,.adaptive-hud:not(.phone-open):not(.phone-view) .controlbar,.adaptive-hud:not(.phone-open):not(.phone-view) .zoom-controls{display:none}
+.adaptive-hud.phone-open .rail,.adaptive-hud.phone-view .rail{position:fixed;top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 76px);left:8px;width:54px;overflow:auto;background:var(--shell);border-radius:18px;padding:8px 4px;z-index:45}
+.adaptive-hud.phone-open .controlbar,.adaptive-hud.phone-view .controlbar{bottom:calc(env(safe-area-inset-bottom) + 76px);max-width:95vw}
+.adaptive-hud.phone-open .touch-pad,.adaptive-hud.phone-view .touch-pad{visibility:hidden;pointer-events:none}
+.adaptive-hud .kelo-phone-toggle{display:grid;place-items:center;position:fixed;z-index:65;bottom:calc(env(safe-area-inset-bottom) + 12px);left:50%;transform:translateX(-50%);width:54px;height:48px;border-radius:20px;background:#173e38ed;color:white;border:1px solid #ffffff55;font-size:32px;box-shadow:0 4px 16px #0004}
+.kelo-phone-toggle i{position:absolute;right:-5px;top:-5px;background:#db4545;color:white;border-radius:12px;padding:3px 6px;font:700 11px system-ui}
+.adaptive-hud .touch-pad{bottom:calc(env(safe-area-inset-bottom) + 63px);padding:0 14px;align-items:flex-end}
+.adaptive-hud .touch-joystick{opacity:.48;transition:opacity .18s}
+.adaptive-hud .touch-joystick:active{opacity:1}
+.adaptive-hud .touch-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:150px;gap:6px}
+.adaptive-hud .touch-actions button{min-width:44px;min-height:44px;border-radius:50%;font-size:0;background:#172421a8}
+.adaptive-hud .touch-actions button svg{width:22px;height:22px}
+.adaptive-hud .kelo-back{min-height:44px;width:44px;padding:0;display:grid;place-items:center;font-size:0;background:#172421ad}
+.adaptive-hud .kelo-back svg{width:23px;height:23px}
+.adaptive-hud .touch-pad .kelo-back{pointer-events:auto}
+.adaptive-hud .touch-actions button:active{background:#087f69}
+}
