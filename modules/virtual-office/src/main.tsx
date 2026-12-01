@@ -1,3 +1,4 @@
+import { officeEndpoint } from './config';
 import { createRoot } from 'react-dom/client';
 import WorkspaceHome from './WorkspaceHome';
 import './styles.css';
@@ -16,9 +17,9 @@ else {
     const slug = new URLSearchParams(location.search).get('room') || 'kelo';
     const offline = !new URLSearchParams(location.search).has('online');
     if (!offline) {
-      try { const response = await fetch(`./api/workspaces/${encodeURIComponent(slug)}`); if (response.ok) (globalThis as { __OFFICE_MAP__?: string }).__OFFICE_MAP__ = (await response.json()).map; } catch { /* default map */ }
+      try { const response = await fetch(officeEndpoint(`/api/workspaces/${encodeURIComponent(slug)}`), {signal: AbortSignal.timeout(8000)}); if (response.ok) (globalThis as { __OFFICE_MAP__?: string }).__OFFICE_MAP__ = (await response.json()).map; } catch { /* default map */ }
     }
     const { default: App } = await import('./App');
     root.render(<App />);
-  })();
+  })().catch(() => { root.render(<div role="alert">No se pudo cargar la oficina. <a href="../">Volver a KELO</a> <button onClick={() => location.reload()}>Reintentar</button></div>); });
 }
