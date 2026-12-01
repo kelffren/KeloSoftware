@@ -23,4 +23,36 @@ new=old.replace('(null);',"""(() => {
 assert s.count(old)==1
 p.write_text(s.replace(old,new))
 PY
+python3 - <<'PY'
+from pathlib import Path
+p=Path('src/App.tsx')
+s=p.read_text()
+anchor='  const [profile, setProfile]'
+assert s.count(anchor)==1
+s=s.replace(anchor,'  const [mobileChatList, setMobileChatList] = useState(false);\n'+anchor)
+s=s.replace('<div className="app-shell">','<div className={`app-shell${showChatView ? ` mobile-chat ${mobileChatList ? "mobile-chat-list" : "mobile-chat-thread"}` : ""}`}>')
+s=s.replace("setPanel(old => old === 'chat' ? 'people' : 'chat');","setMobileChatList(false); setPanel(old => old === 'chat' ? 'people' : 'chat');")
+s=s.replace('<div className="chat-sidebar">','<div className="chat-sidebar" onClick={event => { if (event.target instanceof Element && event.target.closest(".chat-nav-row")) setMobileChatList(false); }}>')
+s=s.replace('{showChatView && <ChatView','{showChatView && <button type="button" className="mobile-chat-back" onClick={() => setMobileChatList(true)}>← Chats</button>}\n        {showChatView && <ChatView')
+assert 'mobile-chat-back' in s and 'mobile-chat-thread' in s
+p.write_text(s)
+PY
+cat >> src/styles.css <<'KELO_CSS'
+/* KELO mobile chat: one pane, no desktop overflow. */
+.mobile-chat-back{display:none}
+@media(max-width:760px){
+.app-shell.mobile-chat{height:100dvh;min-height:0;width:100%;max-width:100vw;overflow:hidden;flex-direction:column}
+.mobile-chat .rail{order:2;width:100%;height:auto;flex-direction:row;padding:4px 8px calc(4px + env(safe-area-inset-bottom));gap:4px;overflow-x:auto;flex-shrink:0}
+.mobile-chat .rail-main,.mobile-chat .rail-bottom{flex-direction:row;width:auto;gap:4px;margin:0;flex:none}.mobile-chat .rail .brand,.mobile-chat .rail-search{margin:0;flex:none}.mobile-chat .rail-search span{display:none}.mobile-chat .nav-item{flex:none;min-width:44px;min-height:44px}
+.mobile-chat .workspace{padding:0;gap:0;width:100%;min-height:0;overflow:hidden}
+.mobile-chat .side-panel,.mobile-chat .map-area{width:100%;max-width:100%;min-width:0;min-height:0;flex:1;border-radius:0}
+.mobile-chat-thread .side-panel,.mobile-chat-list .map-area{display:none}
+.mobile-chat .mini-office,.mobile-chat .invite-card,.mobile-chat .touch-pad,.mobile-chat .video-strip,.mobile-chat .meeting-bar{display:none}
+.mobile-chat .chat-view{inset:0;border-radius:0;padding-top:44px;min-width:0;max-width:100%;overflow:hidden}
+.mobile-chat-back{display:block;position:absolute;top:0;left:0;z-index:15;height:44px;padding:0 16px;background:var(--panel);color:var(--text);font-weight:600;width:100%;text-align:left}
+.mobile-chat .chat-view-header{min-width:0;gap:6px;padding:8px 12px}.mobile-chat .chat-title{min-width:0;overflow:hidden}.mobile-chat .chat-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile-chat .chat-header-tools{gap:4px;flex:none}.mobile-chat .chat-members{display:none}
+.mobile-chat .chat-composer{min-width:0;margin:4px 8px 8px}.mobile-chat .chat-composer textarea{font-size:16px;min-width:0;width:100%}.mobile-chat .chat-toolbar{flex-wrap:wrap;gap:2px}.mobile-chat .chat-toolbar button{flex:none;min-height:40px}.mobile-chat .chat-toolbar .chat-send{width:44px;min-height:44px}.mobile-chat .chat-scroll{overscroll-behavior:contain;min-height:0}.mobile-chat .chat-sidebar{min-width:0;overflow:auto}.mobile-chat .panel-search input{font-size:16px}
+}
+
+KELO_CSS
 npm run build
