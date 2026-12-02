@@ -38,7 +38,7 @@ import TouchPad from './TouchPad';
 import { KeloTv } from './keloTv/KeloTv';
 import { closeTelevision, getTvSnapshot, openTelevision, setTvMuted } from './keloTv/engine';
 import { isTelevisionId } from './keloTv/ids';
-import { RemoteBrowserWindow } from './remoteBrowser/RemoteBrowserWindow';
+
 import { RadioWindow } from './radio/RadioWindow';
 import { isComputerId } from './remoteBrowser/computers';
 import { WebBrowserWindow } from './webBrowser/WebBrowserWindow';
@@ -719,7 +719,7 @@ export default function App() {
     <button type="button" className="kelo-phone-toggle" aria-label="Abrir teléfono KELO" aria-expanded={phoneOpen} onClick={() => setPhoneOpen(v => !v)}><span>☰ Menú</span>{totalUnread + activityUnread > 0 && <i>{totalUnread + activityUnread}</i>}</button>
     {meetingFloat && meetingArea && <FloatingWindow id="meeting" title={roomLabel(meetingArea.id)} onClose={() => setMeetingFloat(false)}><div style={{height:'100%',display:'flex',flexDirection:'column'}}><MeetingView reactions={office.reactions} roomName={roomLabel(meetingArea.id)} meeting={meeting} people={meetingPeople} selfId={office.selfId} localStream={media.localStream} remoteStreams={remoteStreams} messages={meetingMessages} panel={meetingPanel} online={online} onPanel={setMeetingPanel} onSend={value => office.send({ type: 'chat', text: value, channel: 'meeting' })} onCopyLink={() => void copyMeetingLink(meetingArea.id)} /></div></FloatingWindow>}
     <SmartDock />
-    {browserOpen && <RemoteBrowserWindow serverOrigin={officeEndpoint('/').replace(/\/$/, '') || location.origin} online={online} requestSession={office.requestBrowser} subscribe={office.subscribeBrowser} onClose={() => setBrowserOpen(false)} />}
+    {browserOpen && <FloatingWindow id="remote-browser" title="Navegador KELO" onClose={() => setBrowserOpen(false)}><DirectBrowser /></FloatingWindow>}
     {webBrowserOpen && <WebBrowserWindow serverOrigin={officeEndpoint('/').replace(/\/$/, '') || location.origin} online={online} requestSession={office.requestWebProxy} subscribe={office.subscribeWebProxy} onClose={() => setWebBrowserOpen(false)} />}
     {radioOpen && <RadioWindow onClose={() => setRadioOpen(false)} />}
     {boardOpen && <FloatingWindow id="whiteboard" title="Pizarra KELO" onClose={() => setBoardOpen(false)}><Whiteboard storageKey={room + ':' + office.userId} /></FloatingWindow>}
@@ -730,5 +730,27 @@ export default function App() {
       </PhoneHome>
     </FloatingWindow>}
     <TouchPad />
+  </div>;
+}
+
+
+function DirectBrowser() {
+  const [address, setAddress] = useState('https://example.com/');
+  const [url, setUrl] = useState('https://example.com/');
+  function navigate(raw: string) {
+    try {
+      const next = new URL(/^https?:\/\//i.test(raw.trim()) ? raw.trim() : 'https://' + raw.trim());
+      if (next.protocol !== 'https:' || next.username || next.password) return;
+      setUrl(next.href); setAddress(next.href);
+    } catch { /* Invalid address: keep current page. */ }
+  }
+  return <div style={{display:'flex',flexDirection:'column',height:'100%',minHeight:0,background:'#fff'}}>
+    <form data-no-drag onSubmit={e=>{e.preventDefault();navigate(address);}} style={{display:'flex',gap:6,padding:8,flexWrap:'wrap',background:'#17243a'}}>
+      <input aria-label="Dirección web" value={address} onChange={e=>setAddress(e.target.value)} style={{flex:'1 1 140px',minWidth:0}} />
+      <button type="submit">Ir</button>
+      <a href={url} target="_blank" rel="noopener noreferrer" style={{color:'#fff'}}>Abrir fuera</a>
+    </form>
+    <div style={{padding:6,color:'#222',fontSize:12}}>Navegación directa gratuita. Si un sitio bloquea la vista integrada, usa Abrir fuera.</div>
+    <iframe title="Página web" src={url} sandbox="allow-scripts allow-forms allow-popups" referrerPolicy="no-referrer" style={{flex:1,minHeight:0,width:'100%',border:0}} />
   </div>;
 }
