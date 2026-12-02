@@ -6,7 +6,7 @@ on:
     - cron: '17 8 * * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -18,6 +18,15 @@ jobs:
       - run: npm install --no-save --prefix /tmp/kelo-iptv playwright hls.js
       - run: /tmp/kelo-iptv/node_modules/.bin/playwright install --with-deps chromium
       - run: NODE_PATH=/tmp/kelo-iptv/node_modules node modules/virtual-office/scripts/iptv-browser-audit.cjs
+      - run: python3 modules/virtual-office/scripts/iptv-publish.py
+      - name: Persist library and catalog
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "KELO IPTV bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/virtual-office/src/keloTv/library.json modules/virtual-office/src/keloTv/generated.ts
+          git diff --cached --quiet || git commit -m "Refresh IPTV library and catalog"
+          git push
       - uses: actions/upload-artifact@v4
         with:
           name: iptv-results
