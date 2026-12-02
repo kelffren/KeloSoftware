@@ -97,7 +97,7 @@ export default function App() {
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
   const [phoneApp, setPhoneApp] = useState<"home" | "chat" | "calendar">("home");
-  const [mobileDockOpen, setMobileDockOpen] = useState(false);
+  const [mobileDockOpen, setMobileDockOpen] = useState(true);
   const [statusMenu, setStatusMenu] = useState(false);
   const [statusDraft, setStatusDraft] = useState('');
   const [colorPicker, setColorPicker] = useState(false);
@@ -501,7 +501,7 @@ export default function App() {
   );
 
   if (office.loginRequired) return <main><h1>Oficina privada</h1><a href="https://kelffren.github.io/KeloSoftware/">Iniciar sesión en KELO Business OS</a></main>;
-  return <div className={`app-shell adaptive-hud${mobileDockOpen ? " dock-open" : ""}${pageView || showMeetingView || panel ? " phone-view" : ""}`}>
+  return <div className={`app-shell adaptive-hud${mobileDockOpen ? " dock-open phone-open" : ""}${pageView || showMeetingView || panel ? " phone-view" : ""}`}>
     <nav className="rail" aria-label={t('Navegación principal')}>
       <button className="brand" aria-label={t('Open Office — abrir oficina')} title={t('Open Office')} onClick={() => { setPanel('people'); setDialog(null); setEditItem(null); }}><span /><span /><span /><span /></button>
       <button className="rail-search" aria-label={t('Buscar personas')} title={t('Buscar personas · ⌘ / Ctrl K')} onClick={searchPeople}><Search size={20} /><span>⌘ K</span></button>
