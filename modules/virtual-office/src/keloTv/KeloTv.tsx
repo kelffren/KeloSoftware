@@ -35,10 +35,11 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
     if (snap.mode === "wall" && showPicture) return;
     if (!showPicture) { node.style.display = "none"; return; }
     node.style.display = "block";
-    placeVideo(screen.current);
+    if (!document.fullscreenElement && !((node as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean }).webkitDisplayingFullscreen)) placeVideo(screen.current);
   });
 
   const shell = useRef<HTMLElement>(null);
+  const [videoOnly, setVideoOnly] = useState(false);
   const nativeFullscreen = useRef(false);
   const [glass, setGlass] = useState(true);
 
@@ -47,9 +48,9 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
     const leaveNative = () => {
       if (!nativeFullscreen.current || document.fullscreenElement) return;
       nativeFullscreen.current = false;
-      if (getTvSnapshot().mode === "cinema") setTvMode("expanded");
+      setVideoOnly(false);
     };
-    const endWebkit = () => { if (getTvSnapshot().mode === "cinema") setTvMode("expanded"); };
+    const endWebkit = () => { nativeFullscreen.current = false; setVideoOnly(false); };
     document.addEventListener("fullscreenchange", leaveNative);
     node.addEventListener("webkitendfullscreen", endWebkit);
     return () => {
@@ -63,21 +64,22 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
   }
 
   function goCinema() {
-    setTvMode("cinema");
-    tellWindow("full");
     const node = ensureVideo() as HTMLVideoElement & { webkitEnterFullscreen?: () => void; webkitSupportsFullscreen?: boolean };
-    if (typeof node.webkitEnterFullscreen === "function" && node.webkitSupportsFullscreen !== false) {
-      try { node.webkitEnterFullscreen(); return; } catch { /* fill the window instead */ }
+    if (snap.mediaKind === "video" && typeof node.webkitEnterFullscreen === "function" && node.webkitSupportsFullscreen !== false) {
+      try { node.webkitEnterFullscreen(); return; } catch { /* use video-only fallback */ }
     }
-    const host = shell.current?.closest("section");
-    if (host instanceof HTMLElement && host.requestFullscreen) void host.requestFullscreen().then(() => { nativeFullscreen.current = true; }).catch(() => undefined);
+    const host = screen.current;
+    if (host?.requestFullscreen) {
+      nativeFullscreen.current = true;
+      setVideoOnly(true);
+      void host.requestFullscreen().catch(() => { nativeFullscreen.current = false; });
+    } else setVideoOnly(true);
   }
 
   function leaveCinema() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     nativeFullscreen.current = false;
-    setTvMode("expanded");
-    tellWindow("window");
+    setVideoOnly(false);
   }
 
   function minimize() {
@@ -99,17 +101,18 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
         <button type="button" onClick={() => { closeTelevision(); onClose(); }}>{t("Cerrar")}</button>
       </div>
     </header>
-    {(snap.mode !== "wall" || !showPicture) && <div className={`kelo-tv-screen${snap.mediaKind === "audio" ? " is-audio" : ""}`} ref={screen}>
+    {(snap.mode !== "wall" || !showPicture) && <div className={`kelo-tv-screen${snap.mediaKind === "audio" ? " is-audio" : ""}`} ref={screen} data-video-only={videoOnly ? true : undefined} style={videoOnly ? { position: "fixed", inset: 0, width: "100vw", height: "100dvh", maxHeight: "none", aspectRatio: "auto", zIndex: 2147483647, background: "#000" } : undefined}>
+      {videoOnly && <><style>{`.kelo-tv-screen:fullscreen { background:#000; width:100%; height:100%; } .kelo-tv-screen:fullscreen video, .kelo-tv-screen[data-video-only] video { object-fit:contain!important; }`}</style><button type="button" onClick={leaveCinema} style={{position:"absolute",top:"calc(12px + env(safe-area-inset-top))",right:12,zIndex:10}} aria-label="Salir de pantalla completa">×</button></>}
       {snap.mediaKind === "embed" && snap.embedUrl && <iframe className="kelo-tv-frame" src={snap.embedUrl} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}
       {snap.mediaKind === "game" && <KeloGame />}
-      {showPicture && <div className="kelo-tv-caption"><strong>{title}</strong>{live && <em>{t("EN DIRECTO")}</em>}</div>}
+      {showPicture && !videoOnly && <div className="kelo-tv-caption"><strong>{title}</strong>{live && <em>{t("EN DIRECTO")}</em>}</div>}
     </div>}
     {snap.mode !== "wall" && <div className="kelo-transport">
       {showPicture && <button type="button" className="is-play" onClick={() => toggleTvPlayback()}>{snap.playing ? t("Pausa") : t("Reproducir")}</button>}
       {canSeek && <button type="button" onClick={() => seekTv(-10)}>{t("−10 s")}</button>}
       {canSeek && <button type="button" onClick={() => seekTv(10)}>{t("+10 s")}</button>}
       <button type="button" onClick={() => setTvMuted(!snap.muted)}>{snap.muted ? t("Activar sonido") : t("Silenciar")}</button>
-      {snap.mode !== "cinema" && <button type="button" onClick={goCinema}>{t("Completa")}</button>}
+      {snap.mode !== "cinema" && snap.mediaKind !== "audio" && snap.mediaKind !== "game" && <button type="button" onClick={goCinema}>{t("Completa")}</button>}
       <button type="button" onClick={minimize}>{t("Mini")}</button>
       {snap.mode === "expanded" && <button type="button" className={glass ? "is-on" : ""} onClick={() => { setGlass(value => !value); tellWindow("glass"); }}>{t("Cristal")}</button>}
       <input type="range" min={0} max={1} step={0.05} value={snap.muted ? 0 : snap.volume} aria-label={t("Volumen")} onChange={event => setTvVolume(Number(event.target.value))} />
