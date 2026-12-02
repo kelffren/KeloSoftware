@@ -1,0 +1,88 @@
+# Copyright 2026 KELO. Licensed under the Apache License, Version 2.0 (see LICENSE).
+# KELO addition: ONE shared Chromium + the gateway in embed mode, for the virtual office.
+# Not tested with Docker in this repository's CI (see README.es.md, "Estado / lo que falta").
+#
+#   cp kelo.env.example .env        # then set KELO_EMBED_BROKER_SECRET (openssl rand -hex 32)
+#   docker compose -f compose.kelo.yml up -d --build
+#
+# Put HTTPS in front of the gateway port and point the office server at it:
+#   REMOTE_BROWSER_GATEWAY_URL=https://<gateway host>   REMOTE_BROWSER_BROKER_SECRET=<same secret>
+# Install deploy/egress-policy.sh on the host: the in-gateway SSRF guard is the first layer, a firewall the second.
+services:
+  browser:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.browser
+    image: remote-browser-chromium:local
+    init: true
+    restart: unless-stopped
+    cap_add: [SYS_ADMIN, SYS_CHROOT]
+    cap_drop: [ALL]
+    environment:
+      BROWSER_PROFILE_DIR: /tmp/browser-profile
+      TZ: ${TZ:-Etc/UTC}
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=1g,uid=10001,gid=10001,mode=1777
+    shm_size: 512mb
+    # One Chromium for the whole office: keep it small. Raise these only on a host with spare RAM.
+    mem_limit: ${KELO_BROWSER_MEM_LIMIT:-1536m}
+    pids_limit: 512
+    volumes: [runtime-data:/runtime]
+    networks: [browser]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:9222/json/version"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+    stop_grace_period: 15s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.gateway
+    image: remote-browser-gateway:local
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    depends_on:
+      browser: { condition: service_healthy }
+    environment:
+      BROWSER_CDP_URL: http://browser:9222
+      BROWSER_CDP_TIMEOUT_MS: "30000"
+      CHROME_USER_DATA_DIR: /runtime/gateway
+      GATEWAY_HOST: 0.0.0.0
+      GATEWAY_PORT: "3000"
+      # Embed mode: no password gate, no viewer, token broker for the office server.
+      KELO_EMBED_BROKER_SECRET: ${KELO_EMBED_BROKER_SECRET:?Set KELO_EMBED_BROKER_SECRET (openssl rand -hex 32)}
+      KELO_MAX_VIEWERS: ${KELO_MAX_VIEWERS:-5}
+      KELO_MAX_TABS: ${KELO_MAX_TABS:-4}
+      KELO_IDLE_NO_VIEWERS_MS: ${KELO_IDLE_NO_VIEWERS_MS:-45000}
+      KELO_IDLE_NO_INPUT_MS: ${KELO_IDLE_NO_INPUT_MS:-180000}
+      KELO_TOKEN_TTL_SECONDS: ${KELO_TOKEN_TTL_SECONDS:-600}
+      MIRROR_AUTH_SECRET: ${MIRROR_AUTH_SECRET:-}
+      NODE_ENV: production
+      TZ: ${TZ:-Etc/UTC}
+    ports:
+      - "${REMOTE_BROWSER_BIND:-127.0.0.1}:${REMOTE_BROWSER_PORT:-3000}:3000"
+    volumes: [runtime-data:/runtime]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,uid=1000,gid=1000,mode=1777
+    networks: [browser]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(x=>{if(!x.ok||!x.browser)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    stop_grace_period: 20s
+
+networks:
+  browser:
+    driver: bridge
+
+volumes:
+  runtime-data:

@@ -266,6 +266,9 @@ Darle una estrella al repositorio y compartirlo con un equipo que trabaje en rem
 
 [MIT](LICENSE). Úsalo, modifícalo, publícalo y enseña con él.
 
+## Navegador embebido (remote-browser)
+Un Chromium real compartido se abre en una ventana flotante desde cualquier ordenador de la oficina. Ver [`remote-browser/README.es.md`](remote-browser/README.es.md) y [`remote-browser/KELO-CHANGES.md`](remote-browser/KELO-CHANGES.md).
+
 <div align="center">
 
 **Hecho con ❤️ para todos los equipos, en todas partes.**

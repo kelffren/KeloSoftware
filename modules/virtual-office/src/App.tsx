@@ -38,6 +38,9 @@ import TouchPad from './TouchPad';
 import { KeloTv } from './keloTv/KeloTv';
 import { closeTelevision, getTvSnapshot, openTelevision, setTvMuted } from './keloTv/engine';
 import { isTelevisionId } from './keloTv/ids';
+import { RemoteBrowserWindow } from './remoteBrowser/RemoteBrowserWindow';
+import { isComputerId } from './remoteBrowser/computers';
+import { officeEndpoint } from './config';
 
 /** Looks are remembered per browser and name, so two people sharing a browser keep their own avatars. */
 const lookStorageKey = (name: string) => `office-look-${name.trim().toLowerCase() || 'invitado'}`;
@@ -169,7 +172,10 @@ export default function App() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
   const office = useOffice(room, profile);
+  const [browserOpen, setBrowserOpen] = useState(false);
   const openObject = (id: string) => {
+    // A computer opens the shared browser instead of a note or link window.
+    if (isComputerId(id, office.objects) && !office.interactions[id]) { setBrowserOpen(true); return; }
     if (isTelevisionId(id, office.objects)) setOpenInteraction(id);
     else setOpenNotes(ids => ids.includes(id) ? ids : [...ids, id]);
     if (isTelevisionId(id, office.objects)) openTelevision(id);
@@ -622,7 +628,7 @@ export default function App() {
         {showMeetingView && !meetingFloat && meetingArea && <MeetingView reactions={office.reactions} roomName={roomLabel(meetingArea.id)} meeting={meeting} people={meetingPeople} selfId={office.selfId} localStream={media.localStream} remoteStreams={remoteStreams} messages={meetingMessages} panel={meetingPanel} online={online} onPanel={setMeetingPanel} onSend={value => office.send({ type: 'chat', text: value, channel: 'meeting' })} onCopyLink={() => void copyMeetingLink(meetingArea.id)} />}
         {showCalendarView && <CalendarView events={office.events} roomName={roomLabel} selfUserId={office.userId} selected={selectedEvent} online={online} onSelect={setSelectedEvent} onNew={openNewEvent} onJoin={areaId => { setSelectedEvent(null); setPanel('people'); joinMeeting(areaId); }} onDelete={id => { office.send({ type: 'event:delete', id }); setSelectedEvent(null); }} />}
         {showActivityView && <section className="activity-view" aria-label={t('Actividad')}><div><svg viewBox="0 0 22 16" width="76" height="56" shapeRendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="22" height="16" fill="#8a96a8" /><rect x="1" y="1" width="20" height="14" fill="#d79a68" /><rect x="2" y="2" width="4" height="5" fill="#f1f3f6" /><rect x="7" y="2" width="3" height="3" fill="#59b06a" /><rect x="11" y="3" width="3" height="3" fill="#4b8fd9" /><rect x="15" y="2" width="5" height="4" fill="#f1f3f6" /><rect x="15" y="3" width="5" height="1" fill="#4b8fd9" /><rect x="3" y="9" width="5" height="4" fill="#f1f3f6" /><rect x="10" y="8" width="3" height="3" fill="#e8607a" /><rect x="14" y="9" width="4" height="4" fill="#f5d56d" /></svg><p>{t('Tu centro de actividad de la oficina')}</p></div></section>}
-        {nearInteractive && !pageView && !showMeetingView && panel !== 'build' && (office.interactions[nearInteractive] || isTelevisionId(nearInteractive, office.objects)) && <button type="button" className="interact-hint" onClick={() => openObject(nearInteractive)}><kbd>X</kbd>{isTelevisionId(nearInteractive, office.objects) ? t('Pulsa X para ver la televisión') : t('Pulsa X para interactuar')}{office.interactions[nearInteractive]?.title ? ` · ${office.interactions[nearInteractive].title}` : ''}</button>}
+        {nearInteractive && !pageView && !showMeetingView && panel !== 'build' && (office.interactions[nearInteractive] || isTelevisionId(nearInteractive, office.objects) || isComputerId(nearInteractive, office.objects)) && <button type="button" className="interact-hint" onClick={() => openObject(nearInteractive)}><kbd>X</kbd>{isTelevisionId(nearInteractive, office.objects) ? t('Pulsa X para ver la televisión') : isComputerId(nearInteractive, office.objects) && !office.interactions[nearInteractive] ? t('Pulsa X para usar el navegador') : t('Pulsa X para interactuar')}{office.interactions[nearInteractive]?.title ? ` · ${office.interactions[nearInteractive].title}` : ''}</button>}
         {showChatView && <ChatView conversation={conversation} channels={office.channels} users={office.users} participants={office.participants} selfUserId={office.userId} messages={conversationMessages} online={online} draft={drafts[activeKey] ?? ''} onDraft={value => setDrafts(old => ({ ...old, [activeKey]: value }))} onSend={sendConversation} onTopic={(channelId, topic) => office.send({ type: 'channel:update', channelId, topic })} />}
         {cardArea && !showMeetingView && !pageView && areaCardMini && <div className="area-card"><button type="button" className="area-card-tool" style={{width:'auto', padding:'8px 12px'}} onClick={reopenAreaCard} aria-label={t('Sala {name}', { name: roomLabel(cardArea.id) })}><Users size={14} /> {roomLabel(cardArea.id)}</button></div>}
         {cardArea && !showMeetingView && !pageView && !areaCardMini && <div className="area-card" onPointerDown={() => setAreaCardIdle(v => v + 1)} onKeyDown={() => setAreaCardIdle(v => v + 1)} role="dialog" aria-label={t('Sala {name}', { name: roomLabel(cardArea.id) })}>
@@ -706,6 +712,7 @@ export default function App() {
     <button type="button" className="kelo-phone-toggle" aria-label="Abrir teléfono KELO" aria-expanded={phoneOpen} onClick={() => setPhoneOpen(v => !v)}><span>☰ Menú</span>{totalUnread + activityUnread > 0 && <i>{totalUnread + activityUnread}</i>}</button>
     {meetingFloat && meetingArea && <FloatingWindow id="meeting" title={roomLabel(meetingArea.id)} onClose={() => setMeetingFloat(false)}><div style={{height:'100%',display:'flex',flexDirection:'column'}}><MeetingView reactions={office.reactions} roomName={roomLabel(meetingArea.id)} meeting={meeting} people={meetingPeople} selfId={office.selfId} localStream={media.localStream} remoteStreams={remoteStreams} messages={meetingMessages} panel={meetingPanel} online={online} onPanel={setMeetingPanel} onSend={value => office.send({ type: 'chat', text: value, channel: 'meeting' })} onCopyLink={() => void copyMeetingLink(meetingArea.id)} /></div></FloatingWindow>}
     <SmartDock />
+    {browserOpen && <RemoteBrowserWindow serverOrigin={officeEndpoint('/').replace(/\/$/, '') || location.origin} online={online} requestSession={office.requestBrowser} subscribe={office.subscribeBrowser} onClose={() => setBrowserOpen(false)} />}
     {boardOpen && <FloatingWindow id="whiteboard" title="Pizarra KELO" onClose={() => setBoardOpen(false)}><Whiteboard storageKey={room + ':' + office.userId} /></FloatingWindow>}
     {phoneOpen && <FloatingWindow id="phone" title="Teléfono KELO" onClose={() => setPhoneOpen(false)}>
       <PhoneHome app={phoneApp} onHome={() => setPhoneApp('home')} onChat={() => setPhoneApp('chat')} onCalendar={() => setPhoneApp('calendar')} onBoard={() => setBoardOpen(true)} onInvite={showInvite} onMeeting={meetingArea ? () => {setMeetingView(false);setMeetingFloat(true);} : undefined} unread={totalUnread} online={online}>

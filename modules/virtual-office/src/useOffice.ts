@@ -2,6 +2,7 @@ import {staffToken} from './config';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Interaction, CalendarEvent, Channel, ChatMessage, DirectoryUser, FocusRoom, Meetings, OfficeObject, Participant, Signal } from './types';
 import { createLocalOffice } from './localOffice.js';
+import type { BrowserServerMessage } from './remoteBrowser/session';
 
 export function officeIsOffline() {
   const query = new URLSearchParams(location.search);
@@ -25,6 +26,7 @@ export function useOffice(room: string, profile: {name: string;color: string;ava
   const socket = useRef<WebSocket | null>(null);
   const local = useRef<ReturnType<typeof createLocalOffice> | null>(null);
   const listeners = useRef(new Set<(signal: Signal) => void>());
+  const browserListeners = useRef(new Set<(message: BrowserServerMessage) => void>());
   const [selfId,setSelfId] = useState<string|null>(null);
   const [role,setRole] = useState<'admin'|'member'>('member');
   const [accessDenied,setAccessDenied] = useState(false);
@@ -78,6 +80,7 @@ export function useOffice(room: string, profile: {name: string;color: string;ava
         if(data.type==='objects'){setObjects(data.objects);setOverrides(data.overrides??{});}
         if(data.type==='chat')setMessages(old=>[...old,data.message].slice(-2000));
         if(data.type==='signal')listeners.current.forEach(fn=>fn(data));
+        if(data.type==='browser:session'||data.type==='browser:error')browserListeners.current.forEach(fn=>fn(data));
         if(data.type==='error'){if(data.code==='access_denied'){setAccessDenied(true);disposed=true;}else if(data.code==='login_required'){setLoginRequired(true);disposed=true;}else if(data.code==='focus_closed'){setFocusClosed({areaId:data.areaId,at:Date.now()});}else setError(data.message);}
       };
       if(officeIsOffline()){
@@ -102,5 +105,7 @@ export function useOffice(room: string, profile: {name: string;color: string;ava
   },[enabled,room]);
   const send=useCallback((data:Record<string,unknown>)=>{if(local.current){local.current.receive(data);return;}if(socket.current?.readyState===WebSocket.OPEN)socket.current.send(JSON.stringify(data));},[]);
   const subscribeSignal=useCallback((listener:(signal:Signal)=>void)=>{listeners.current.add(listener);return()=>{listeners.current.delete(listener);};},[]);
-  return {selfId,desks,workspace,focusRooms,knocks,setKnocks,focusClosed,setFocusClosed,admitted,mediaToken,interactions,reactions,role,accessDenied,loginRequired,userId,participants,meetings,areaNames,channels,users,events,createdChannel,messages,objects,overrides,connection,error,setError,send,subscribeSignal};
+  const subscribeBrowser=useCallback((listener:(message:BrowserServerMessage)=>void)=>{browserListeners.current.add(listener);return()=>{browserListeners.current.delete(listener);};},[]);
+  const requestBrowser=useCallback(()=>{if(socket.current?.readyState===WebSocket.OPEN)socket.current.send(JSON.stringify({type:'browser:open'}));},[]);
+  return {subscribeBrowser,requestBrowser,selfId,desks,workspace,focusRooms,knocks,setKnocks,focusClosed,setFocusClosed,admitted,mediaToken,interactions,reactions,role,accessDenied,loginRequired,userId,participants,meetings,areaNames,channels,users,events,createdChannel,messages,objects,overrides,connection,error,setError,send,subscribeSignal};
 }

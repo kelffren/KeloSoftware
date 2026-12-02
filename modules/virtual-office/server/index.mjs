@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import * as nodeModule from 'node:module';
 import { resolveSync as mapResolve } from './map-hooks.mjs';
 import { WebSocket, WebSocketServer } from 'ws';
+import { createRemoteBrowser, resolveRemoteBrowserConfig } from './remote-browser.mjs';
 import { MEDIA_RADIUS, CHAT_RADIUS, sharesConversationArea as defaultSharesConversationArea } from '../shared/office-world.js';
 import { SEAT_INTERACTION_RADIUS } from '../shared/office-seats.js';
 import { catalogEntry } from '../shared/office-objects.js';
@@ -153,7 +154,11 @@ export async function startServer({
   // New workspaces are furnished as a copy of this office's current design (Vivo by default).
   templateRoom = ROOM_SLUG.test(process.env.WORKSPACE_TEMPLATE ?? '') ? process.env.WORKSPACE_TEMPLATE : 'mi-oficina',
   livekit = process.env.LIVEKIT_URL && process.env.LIVEKIT_API_KEY && process.env.LIVEKIT_API_SECRET ? { url: process.env.LIVEKIT_URL, key: process.env.LIVEKIT_API_KEY, secret: process.env.LIVEKIT_API_SECRET } : null,
+  // Remote browser (modules/virtual-office/remote-browser): off unless a gateway and broker secret are configured.
+  remoteBrowser: remoteBrowserOptions = {},
 } = {}) {
+  const remoteBrowserConfig = resolveRemoteBrowserConfig(remoteBrowserOptions);
+  const remoteBrowser = remoteBrowserConfig ? createRemoteBrowser(remoteBrowserConfig, { validOrigin: (request) => validOrigin(request.headers.origin, request.headers.host, allowedOrigins) }) : null;
   const accounts = accountMode === 'off' ? null : createAccounts(dataDir);
   const loginRate = new Map();
   const workspaceRate = new Map();
@@ -448,6 +453,7 @@ export async function startServer({
       if (request.method === 'OPTIONS') { response.writeHead(204); response.end(); return; }
     }
     const security = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' };
+    if (remoteBrowser?.handleHttp(request, response)) return;
     if (request.method === 'GET' && request.url === '/config') {
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...security });
       response.end(JSON.stringify({ accessRequired: !!accessKey, editPolicy, iceServers, accounts: accountMode, sfu: !!livekit }));
@@ -572,6 +578,7 @@ export async function startServer({
   server.on('upgrade', (request, socket, head) => {
     let url;
     try { url = new URL(request.url, 'http://localhost'); } catch { socket.destroy(); return; }
+    if (remoteBrowser?.handleUpgrade(request, socket, head)) return;
     const slug = url.searchParams.get('room') || 'demo';
     if (closing || url.pathname !== '/ws' || !ROOM_SLUG.test(slug) || !validOrigin(request.headers.origin, request.headers.host, allowedOrigins)) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
@@ -586,7 +593,7 @@ export async function startServer({
 
   wss.on('connection', (socket, slug) => {
     const now = Date.now();
-    const client = { socket, room: null, participant: null, alive: true, queue: Promise.resolve(), rate: { tokens: 120, at: now }, chatRate: { tokens: 8, at: now }, editRate: { tokens: 12, at: now } };
+    const client = { socket, room: null, participant: null, alive: true, queue: Promise.resolve(), rate: { tokens: 120, at: now }, chatRate: { tokens: 8, at: now }, editRate: { tokens: 12, at: now }, browserRate: { tokens: 4, at: now } };
     clients.add(client);
     const joinTimeout = setTimeout(() => { if (!client.participant) socket.close(1008, 'Join required'); }, 10_000);
     joinTimeout.unref();
@@ -675,6 +682,16 @@ export async function startServer({
             broadcastParticipants(room);
             broadcast(room, { type: 'users', users: directory(room) });
           }
+          break;
+        }
+        case 'browser:open': {
+          // The computer icon asks for the shared browser. The token answers this socket only.
+          if (!remoteBrowser) return send(socket, { type: 'browser:error', code: 'disabled' });
+          if (!takeToken(client.browserRate, 4, 0.1)) return send(socket, { type: 'browser:error', code: 'busy' });
+          const session = await remoteBrowser.openSession();
+          if (socket.readyState !== WebSocket.OPEN) return;
+          if (session.error) return send(socket, { type: 'browser:error', code: session.error });
+          send(socket, { type: 'browser:session', token: session.token, expiresAt: session.expiresAt, subprotocol: session.subprotocol, wsPath: '/rb/ws', assetPath: '/rb' });
           break;
         }
         case 'chat': {
@@ -1031,6 +1048,7 @@ export async function startServer({
       closing = true;
       clearInterval(heartbeat);
       for (const client of clients) client.socket.terminate();
+      remoteBrowser?.closeTunnels();
       await Promise.all([
         new Promise((done) => wss.close(done)),
         new Promise((done) => server.close(done)),

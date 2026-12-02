@@ -266,6 +266,9 @@ Starring the repository and sharing it with a team that works remotely helps too
 
 [MIT](LICENSE). Use it, fork it, ship it, teach with it.
 
+## Embedded browser (remote-browser)
+A real shared Chromium opens in a floating window from any computer in the office. See [`remote-browser/README.es.md`](remote-browser/README.es.md) (Spanish) and [`remote-browser/KELO-CHANGES.md`](remote-browser/KELO-CHANGES.md). Apache-2.0 vendored from mystxcal/remote-browser.
+
 <div align="center">
 
 **Made with ❤️ for every team, everywhere.**
