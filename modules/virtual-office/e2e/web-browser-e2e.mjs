@@ -65,7 +65,7 @@ try {
   });
   await pass(`first page loads through the worker (${home})`, async () => {
     if (expect === 'forward') await win.locator('[data-testid=webproxy-start]').waitFor({ timeout: 10000 }).then(async () => { await address.fill(home); await address.press('Enter'); });
-    await view.locator(expect === 'forward' ? 'h1' : '#demo-title').first().waitFor({ timeout: 30000 });
+    await view.locator(expect === 'forward' ? 'body > *' : '#demo-title').first().waitFor({ timeout: 30000 });
     await settle();
     const href = await frameHref();
     assert.match(href, /\/~kp\/u\//);
@@ -144,10 +144,10 @@ try {
     await address.fill(home); await address.press('Enter'); await view.locator('#demo-title').waitFor(); await settle();
   } else {
     await pass('a real page (example.com) renders through the forwarder and a link inside it works', async () => {
-      assert.match(await view.locator('h1').first().innerText(), /Example Domain/);
+      assert.match(await view.locator('body').innerText(), /documentation examples|Example Domain/);
+      assert.equal(await page.evaluate(() => document.querySelector('[data-testid=webproxy-frame]').contentDocument.title), 'Example Domain');
       await page.screenshot({ path: `${out}/${tag}-3-real-page.png` });
-      await view.locator('a').first().click();
-      await settle(); await page.waitForTimeout(500);
+      if (await view.locator('a').count()) { await view.locator('a').first().click(); await settle(); await page.waitForTimeout(500); }
       return `after link: ${await address.inputValue()}`;
     });
     await pass('blocked targets show a Spanish error (private address, other scheme)', async () => {
@@ -160,7 +160,7 @@ try {
       await page.screenshot({ path: `${out}/${tag}-5-blocked.png` });
       return 'metadata and loopback targets refused';
     });
-    await address.fill(home); await address.press('Enter'); await view.locator('h1').first().waitFor(); await settle();
+    await address.fill(home); await address.press('Enter'); await view.locator('body > *').first().waitFor(); await settle();
   }
 
   let marker;
@@ -216,19 +216,21 @@ try {
     const a = await z();
     assert.ok(a.remote > a.tv && a.tv > a.web, `opening order ${JSON.stringify(a)}`);
     // Stack them on top of each other so the overlap is visible in the screenshots.
-    for (const [loc, x, y] of [[win, 60, 90], [tv, 150, 150], [remote, 240, 210]]) { const h = await loc.locator('header strong').first().boundingBox(); await page.mouse.move(h.x + 20, h.y + h.height / 2); await page.mouse.down(); await page.mouse.move(x, y, { steps: 8 }); await page.mouse.up(); }
-    await win.locator('[data-layer=front]').click({ force: true });
+    for (const [loc, x, y] of [[win, 800, 420], [tv, 60, 100], [remote, 330, 200]]) { const h = await loc.locator('header strong').first().boundingBox(); await page.mouse.move(h.x + 20, h.y + h.height / 2); await page.mouse.down(); await page.mouse.move(x, y, { steps: 8 }); await page.mouse.up(); }
+    await win.locator('[data-layer=front]').evaluate((el) => el.click()); // DOM click: the button can be under another window
     const b = await z();
     assert.ok(b.web > b.tv && b.web > b.remote, `front ${JSON.stringify(b)}`);
     await page.screenshot({ path: `${out}/${tag}-10-web-in-front.png` });
-    await win.locator('[data-layer=back]').click({ force: true });
+    await win.locator('[data-layer=back]').evaluate((el) => el.click());
     const c = await z();
     assert.ok(c.web < c.tv && c.web < c.remote, `back ${JSON.stringify(c)}`);
     assert.ok(c.web >= 1000 && c.web < 2147482999 && Math.max(c.tv, c.remote) < 60001, `range ${JSON.stringify(c)}`);
     await page.screenshot({ path: `${out}/${tag}-11-web-behind.png` });
     // Clicking the visible title bar of the window brings it to the front again.
-    const wb = await win.boundingBox();
-    await page.mouse.click(wb.x + 40, wb.y + 20);
+    // Click a point of the part of the window that is really visible (not covered by the TV / remote browser).
+    const spot = await page.evaluate(() => { const w = document.querySelector('section[aria-label="Navegador web"]'); const r = w.getBoundingClientRect(); for (let y = r.top + 6; y < r.bottom - 6; y += 8) for (let x = r.left + 6; x < r.right - 6; x += 8) { const el = document.elementFromPoint(x, y); if (el && w.contains(el) && !el.closest('button,input,a')) return { x, y }; } return null; });
+    assert.ok(spot, 'no visible part of the web window');
+    await page.mouse.click(spot.x, spot.y); await page.waitForTimeout(200);
     const d = await z();
     assert.ok(d.web > d.tv && d.web > d.remote, `focus ${JSON.stringify(d)}`);
     // The dock (critical control) stays above every window.

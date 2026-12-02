@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { FloatingWindow } from '../FloatingWindow';
 import { WindowLayerButtons } from '../WindowLayerButtons';
+import { dispatchWindowLayer } from '../windowLayer';
 import { DEMO_START, INPUT_ERROR_TEXT, parseAddressInput } from './urlInput';
 import { WEBPROXY_ERROR_TEXT, buildForwardConfig, frameUrl, registerProxy, sendConfig, swSupported, targetOf, type ProxyConfig, type WebProxyServerMessage } from './proxyClient';
 
@@ -126,6 +127,8 @@ export function WebBrowserWindow({ serverOrigin, online, requestSession, subscri
     try { href = win.location.href; doc = win.document; } catch { return; }
     if (href === 'about:blank' || !doc) return;
     window.clearTimeout(loadTimer.current); setLoading(false);
+    // Pointer events inside the iframe do not reach the window: raise it explicitly when its page is clicked.
+    doc.addEventListener('pointerdown', () => dispatchWindowLayer(WEB_BROWSER_ID, 'front'), true);
     const meta = (name: string) => doc!.querySelector(`meta[name="${name}"]`)?.getAttribute('content') || '';
     const real = meta('kelo-final-url') || targetOf(prefix.current, href) || '';
     const errorCode = meta('kelo-error');
