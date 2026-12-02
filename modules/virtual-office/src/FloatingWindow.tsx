@@ -30,6 +30,9 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  useEffect(()=>{const entry:DockEntry={id,title,min,restore:()=>{setMin(false);setZ(++topLayer);},toggle:()=>{setMin(!min);if(min)setZ(++topLayer);},close:()=>closeRef.current()};publish([...entries.filter(e=>e.id!==id),entry]);return()=>publish(entries.filter(e=>e.id!==id));},[id,title,min]);
  const surface=useRef<HTMLElement>(null);
  const drag=useRef<{g:Geometry;x:number;y:number;resize:boolean;pointer:number;active:boolean;next:Geometry}|null>(null);
+ const touches=useRef(new Map<number,{x:number;y:number}>());
+ const pinch=useRef<{base:Geometry;distance:number;cx:number;cy:number;next:Geometry}|null>(null);
+ const [pinching,setPinching]=useState(false);
  const frame=useRef(0);
  const hold=useRef<number>(0);
  const suppressClick=useRef(false);
@@ -53,8 +56,23 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  },[id]);
  function start(e:PointerEvent<HTMLElement>,resize=false){
  e.stopPropagation();setZ(++topLayer);
- if(max||e.button!==0||drag.current)return;
+ if(max||e.button!==0)return;
  const target=e.target as HTMLElement;
+ if(e.pointerType==='touch'){
+ if(target.closest('iframe,canvas,[data-no-drag]'))return;
+ touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(touches.current.size===2){
+ const [a,b]=Array.from(touches.current.values());
+ const base=drag.current?.next??g;
+ pinch.current={base,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,next:base};
+ drag.current=null;window.clearTimeout(hold.current);cancelAnimationFrame(frame.current);frame.current=0;
+ suppressClick.current=true;setPinching(true);setOrganizing(false);
+ for(const pointer of touches.current.keys())surface.current?.setPointerCapture(pointer);
+ e.preventDefault();return;
+ }
+ if(touches.current.size>2||pinch.current)return;
+ }
+ if(drag.current)return;
  suppressClick.current=false;
  if(!resize&&!organizing&&target.closest('button,a,input,textarea,select,video,audio,iframe,canvas,[contenteditable],[role="slider"],[data-no-drag]'))return;
  drag.current={g,x:e.clientX,y:e.clientY,resize,pointer:e.pointerId,active:false,next:g};
@@ -62,6 +80,17 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(!resize){hold.current=window.setTimeout(()=>{if(!drag.current||drag.current.active)return;setOrganizing(true);suppressClick.current=true;},350);}
  }
  function move(e:PointerEvent<HTMLElement>){
+ if(touches.current.has(e.pointerId))touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ const p=pinch.current;
+ if(p){
+ e.preventDefault();e.stopPropagation();
+ const [a,b]=Array.from(touches.current.values());if(!a||!b)return;
+ const scale=Math.hypot(a.x-b.x,a.y-b.y)/p.distance;
+ const w=Math.min(window.innerWidth,Math.max(240,p.base.w*scale)),h=Math.min(window.innerHeight,Math.max(160,p.base.h*scale));
+ p.next=clamp({w,h,x:p.base.x+(a.x+b.x)/2-p.cx+(p.base.w-w)/2,y:p.base.y+(a.y+b.y)/2-p.cy+(p.base.h-h)/2});
+ if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;const v=pinch.current,el=surface.current;if(!v||!el)return;el.style.width=v.next.w+'px';el.style.height=v.next.h+'px';el.style.transform='translate3d('+(v.next.x-g.x)+'px,'+(v.next.y-g.y)+'px,0)';});
+ return;
+ }
  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
  const dx=e.clientX-d.x,dy=e.clientY-d.y;
  if(!d.active){if(Math.hypot(dx,dy)<6)return;d.active=true;window.clearTimeout(hold.current);suppressClick.current=true;surface.current?.setPointerCapture(e.pointerId);}
@@ -70,6 +99,14 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;const v=drag.current,el=surface.current;if(!v||!el)return;if(v.resize){el.style.width=v.next.w+'px';el.style.height=v.next.h+'px';}else el.style.transform='translate3d('+(v.next.x-v.g.x)+'px,'+(v.next.y-v.g.y)+'px,0)';});
  }
  function end(e:PointerEvent<HTMLElement>){
+ touches.current.delete(e.pointerId);
+ const p=pinch.current;
+ if(p){
+ if(touches.current.size>=2)return;
+ pinch.current=null;cancelAnimationFrame(frame.current);frame.current=0;setPinching(false);
+ const el=surface.current;if(el){el.style.transform='';el.style.width=g.w+'px';el.style.height=g.h+'px';}
+ setG(p.next);touches.current.clear();return;
+ }
  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;drag.current=null;window.clearTimeout(hold.current);setOrganizing(false);
  cancelAnimationFrame(frame.current);frame.current=0;
  const el=surface.current;if(el){el.style.transform='';el.style.width=d.g.w+'px';el.style.height=d.g.h+'px';}
@@ -82,9 +119,9 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  }
  setG(clamp(next));
  }
- return <section ref={surface} role="region" aria-label={title} onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:organizing?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:'0 12px 36px #0006',overflow:'hidden'}}>
+ return <section ref={surface} role="region" aria-label={title} onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:(organizing||pinching)?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:'0 12px 36px #0006',overflow:'hidden'}}>
  <style>{'@keyframes keloWindowWiggle{0%,100%{rotate:-0.65deg}50%{rotate:0.65deg}} @media(prefers-reduced-motion:reduce){[data-kelo-organizing]{animation:none!important}}'}</style>
- <header data-kelo-organizing={organizing?true:undefined} style={{animation:organizing?'keloWindowWiggle 180ms ease-in-out infinite':undefined,display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:clear?'#14141499':'#263548'}}><strong style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{organizing?'Mover · '+title:title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
+ <header data-kelo-organizing={organizing?true:undefined} style={{animation:organizing?'keloWindowWiggle 180ms ease-in-out infinite':undefined,display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:clear?'#14141499':'#263548'}}><strong style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{pinching?'Ajustar tamaño · '+title:organizing?'Mover · '+title:title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
  <div style={{flex:1,minHeight:0,overflow:'auto',overscrollBehavior:'contain',display:min?'none':'block'}}>{children}</div>
  {!min&&!max&&<div aria-hidden="true" onPointerDown={e=>start(e,true)} style={{position:'absolute',bottom:0,right:0,width:22,height:22,touchAction:'none',cursor:'nwse-resize',background:'linear-gradient(135deg,transparent 50%,#64748b 50%)'}}/>}
  </section>;
