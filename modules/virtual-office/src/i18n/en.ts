@@ -629,4 +629,6 @@ export const EN: Record<string, string> = {
   "Sin resultados. Prueba con otro nombre o filtro.": "No results. Try another name or filter.",
   "Aún no tienes favoritas. Toca el corazón de una emisora.": "No favorites yet. Tap a station's heart.",
   "Catálogo: {n} emisoras en radio-browser.info (solo se muestran las que usan https).": "Catalog: {n} stations on radio-browser.info (only https ones are shown).",
+  "Minimizar radio (la música sigue)": "Minimize radio (music keeps playing)",
+  "Restaurar ventana de la radio": "Restore radio window",
 };

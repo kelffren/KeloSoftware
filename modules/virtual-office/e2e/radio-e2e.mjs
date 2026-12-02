@@ -134,8 +134,8 @@ try {
     assert.ok(during.currentTime > before.currentTime + 2 && !during.paused && during.status === 'live', `audio ${before.currentTime} -> ${during.currentTime} (${during.status})`);
     const sameNode = await page.evaluate(() => !!window.__keloRadio().node);
     assert.ok(sameNode, 'audio element still present');
-    if (shown.display !== 'none') await radioWindow.getByRole('button', { name: /restaurar/i }).first().click();
-    else await page.getByRole('button', { name: /restaurar.*radio/i }).click();
+    assert.ok(shown.display !== 'none' && shown.h < 60, 'collapsed to a bar, not hidden: ' + JSON.stringify(shown));
+    await radioWindow.getByRole('button', { name: /restaurar/i }).first().click();
     await sleep(500);
     await page.locator('[data-testid=radio-window]').waitFor({ state: 'visible', timeout: 5000 });
     const after = await radio();

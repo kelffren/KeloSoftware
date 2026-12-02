@@ -344,3 +344,7 @@ Render gratis da **0.1 CPU y 512 MB de RAM**, se apaga tras 15 minutos sin tráf
 **Hecho con ❤️ para todos los equipos, en todas partes.**
 
 </div>
+
+## Radio flotante
+
+Botón de la radio en la barra inferior (junto al navegador KELO): ventana flotante con emisoras reales de [Radio Browser](https://www.radio-browser.info) (búsqueda por nombre, país, idioma y etiqueta; chips jazz, rock, lo-fi y español), reproductor Howler.js con respaldo a `<audio>`, visualizador Web Audio, volumen, favoritos locales y campo para pegar un stream. Se minimiza a una barra con el mismo botón que la tele (la música sigue) y todo corre en el navegador, sin proxy ni RAM extra en el servidor. Límites (CORS, ICY, http bloqueado en https) y la idea futura de Spotify: [docs/RADIO.es.md](docs/RADIO.es.md).

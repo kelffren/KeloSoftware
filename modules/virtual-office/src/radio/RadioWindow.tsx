@@ -146,7 +146,7 @@ export function RadioWindow({ onClose }: { onClose: () => void }) {
     </li>;
   };
 
-  return <FloatingWindow id="radio" title={t('Radio KELO')} onClose={close}>
+  return <FloatingWindow id="radio" title={snap.station && snap.status !== 'idle' ? t('Radio KELO') + ' · ' + snap.station.name : t('Radio KELO')} minimizedBar labels={{ minimize: t('Minimizar radio (la música sigue)'), restore: t('Restaurar ventana de la radio') }} onClose={close}>
     <div className="radio-root" data-testid="radio-window" data-status={snap.status} data-engine={snap.engine ?? ''}>
       <section className="radio-player" aria-label={t('Reproductor')}>
         <div className="radio-now">
