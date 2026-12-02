@@ -20,6 +20,10 @@ try {
  await page.locator('.workspace').waitFor();
  await page.waitForTimeout(1500);
  assert.deepEqual(backend,[],'Offline must not contact backend');
+ await page.goto('http://localhost:3001/?offline=1&home=1&play=1');
+ await page.locator('.workspace').waitFor();
+ assert.equal(new URL(page.url()).searchParams.get('room'),'kelo');
+ assert.deepEqual(backend,[],'Offline home must not contact backend');
  await offline.close();
  assert.equal((await fetch('http://localhost:3001/api/workspaces')).status,403);
  const denied=await pageForDenied(browser);
@@ -31,7 +35,7 @@ try {
   const timer=setTimeout(()=>reject(new Error('No online welcome')),15000);
   p.on('websocket',ws=>ws.on('framereceived',frame=>{try{const msg=JSON.parse(String(frame.payload));if(msg.type==='welcome'){clearTimeout(timer);resolve(msg);}}catch{}}));
  }));
- await Promise.all(pages.map(p=>p.goto('http://localhost:'+fixture.port+'/?online=1&play=1&room=bridge-test')));
+ await Promise.all(pages.map(p=>p.goto('http://localhost:'+fixture.port+'/?online=1&play=1')));
  const results=await Promise.all(welcomes);
  assert.notEqual(results[0].id,results[1].id);
  await Promise.all(clients.map(c=>c.close()));
