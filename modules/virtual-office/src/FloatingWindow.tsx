@@ -13,6 +13,11 @@ export function SmartDock(){
 }
 
 type Geometry = { x:number; y:number; w:number; h:number };
+function magnet(g:Geometry):Geometry {
+ const gap=8, range=24, right=window.innerWidth-g.w-gap, bottom=window.innerHeight-g.h-64;
+ const pull=(v:number,anchors:number[])=>{const a=anchors.reduce((best,n)=>Math.abs(n-v)<Math.abs(best-v)?n:best);const d=a-v;return Math.abs(d)<range?v+d*(1-Math.abs(d)/range):v;};
+ return clamp({...g,x:pull(g.x,[gap,Math.max(gap,right)]),y:pull(g.y,[gap,Math.max(gap,bottom)])});
+}
 function clamp(g:Geometry):Geometry {
  const w=Math.min(Math.max(240,g.w),window.innerWidth), h=Math.min(Math.max(160,g.h),window.innerHeight);
  return {w,h,x:Math.max(0,Math.min(g.x,window.innerWidth-w)),y:Math.max(0,Math.min(g.y,window.innerHeight-h))};
@@ -26,6 +31,10 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const surface=useRef<HTMLElement>(null);
  const drag=useRef<{g:Geometry;x:number;y:number;resize:boolean;pointer:number;active:boolean;next:Geometry}|null>(null);
  const frame=useRef(0);
+ const hold=useRef<number>(0);
+ const suppressClick=useRef(false);
+ const [organizing,setOrganizing]=useState(false);
+ useEffect(()=>()=>window.clearTimeout(hold.current),[]);
  useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(g));}catch{}},[key,g]);
  useEffect(()=>{const fit=()=>setG(clamp);window.addEventListener('resize',fit);return()=>window.removeEventListener('resize',fit);},[]);
@@ -46,32 +55,36 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  e.stopPropagation();setZ(++topLayer);
  if(max||e.button!==0||drag.current)return;
  const target=e.target as HTMLElement;
- if(!resize&&target.closest('button,a,input,textarea,select,video,audio,iframe,canvas,[contenteditable],[role="slider"],[data-no-drag]'))return;
+ suppressClick.current=false;
+ if(!resize&&!organizing&&target.closest('button,a,input,textarea,select,video,audio,iframe,canvas,[contenteditable],[role="slider"],[data-no-drag]'))return;
  drag.current={g,x:e.clientX,y:e.clientY,resize,pointer:e.pointerId,active:false,next:g};
+ surface.current?.setPointerCapture(e.pointerId);
+ if(!resize){hold.current=window.setTimeout(()=>{if(!drag.current||drag.current.active)return;setOrganizing(true);suppressClick.current=true;},350);}
  }
  function move(e:PointerEvent<HTMLElement>){
  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
  const dx=e.clientX-d.x,dy=e.clientY-d.y;
- if(!d.active){if(Math.hypot(dx,dy)<6)return;d.active=true;surface.current?.setPointerCapture(e.pointerId);}
+ if(!d.active){if(Math.hypot(dx,dy)<6)return;d.active=true;window.clearTimeout(hold.current);suppressClick.current=true;surface.current?.setPointerCapture(e.pointerId);}
  e.preventDefault();e.stopPropagation();
- d.next=clamp(d.resize?{...d.g,w:d.g.w+dx,h:d.g.h+dy}:{...d.g,x:d.g.x+dx,y:d.g.y+dy});
+ d.next=d.resize?clamp({...d.g,w:d.g.w+dx,h:d.g.h+dy}):magnet({...d.g,x:d.g.x+dx,y:d.g.y+dy});
  if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;const v=drag.current,el=surface.current;if(!v||!el)return;if(v.resize){el.style.width=v.next.w+'px';el.style.height=v.next.h+'px';}else el.style.transform='translate3d('+(v.next.x-v.g.x)+'px,'+(v.next.y-v.g.y)+'px,0)';});
  }
  function end(e:PointerEvent<HTMLElement>){
- const d=drag.current;if(!d||d.pointer!==e.pointerId)return;drag.current=null;
+ const d=drag.current;if(!d||d.pointer!==e.pointerId)return;drag.current=null;window.clearTimeout(hold.current);setOrganizing(false);
  cancelAnimationFrame(frame.current);frame.current=0;
  const el=surface.current;if(el){el.style.transform='';el.style.width=d.g.w+'px';el.style.height=d.g.h+'px';}
  if(!d.active)return;
  let next=d.next;
  if(!d.resize&&e.type==='pointerup'){
- const edge=24,W=window.innerWidth,H=window.innerHeight;
- if(next.x<edge)next={...next,x:0};else if(W-next.x-next.w<edge)next={...next,x:W-next.w};
- if(next.y<edge)next={...next,y:0};else if(H-next.y-next.h<edge)next={...next,y:H-next.h};
+ const edge=16,W=window.innerWidth,H=window.innerHeight;
+ if(next.x<edge)next={...next,x:8};else if(W-next.x-next.w<edge)next={...next,x:W-next.w-8};
+ if(next.y<edge)next={...next,y:8};else if(Math.abs(H-64-next.y-next.h)<edge)next={...next,y:H-64-next.h};
  }
  setG(clamp(next));
  }
- return <section ref={surface} role="region" aria-label={title} onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:'0 12px 36px #0006',overflow:'hidden'}}>
- <header style={{display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:clear?'#14141499':'#263548'}}><strong style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
+ return <section ref={surface} role="region" aria-label={title} onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:organizing?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:'0 12px 36px #0006',overflow:'hidden'}}>
+ <style>{'@keyframes keloWindowWiggle{0%,100%{rotate:-0.65deg}50%{rotate:0.65deg}} @media(prefers-reduced-motion:reduce){[data-kelo-organizing]{animation:none!important}}'}</style>
+ <header data-kelo-organizing={organizing?true:undefined} style={{animation:organizing?'keloWindowWiggle 180ms ease-in-out infinite':undefined,display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:clear?'#14141499':'#263548'}}><strong style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{organizing?'Mover · '+title:title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
  <div style={{flex:1,minHeight:0,overflow:'auto',overscrollBehavior:'contain',display:min?'none':'block'}}>{children}</div>
  {!min&&!max&&<div aria-hidden="true" onPointerDown={e=>start(e,true)} style={{position:'absolute',bottom:0,right:0,width:22,height:22,touchAction:'none',cursor:'nwse-resize',background:'linear-gradient(135deg,transparent 50%,#64748b 50%)'}}/>}
  </section>;
