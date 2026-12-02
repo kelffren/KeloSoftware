@@ -13,7 +13,8 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
 COPY --from=build /app/server ./server
 COPY --from=build /app/shared ./shared
-COPY --from=build /app/dist ./dist
+# Vite writes the client to site/oficina (see vite.config.ts outDir), not dist/
+COPY --from=build /app/site/oficina ./dist
 RUN mkdir -p server/data && chown -R node:node server/data
 USER node
 VOLUME ["/app/server/data"]
