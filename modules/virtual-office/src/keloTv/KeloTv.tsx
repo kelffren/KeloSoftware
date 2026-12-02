@@ -126,14 +126,15 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
       {videoOnly && <><style>{`.kelo-tv-screen:fullscreen { background:#000; width:100%; height:100%; } .kelo-tv-screen:fullscreen video, .kelo-tv-screen[data-video-only] video { object-fit:contain!important; }`}</style><button type="button" onClick={leaveCinema} style={{position:"absolute",top:"calc(12px + env(safe-area-inset-top))",right:12,zIndex:10}} aria-label="Salir de pantalla completa">×</button></>}
       {snap.mediaKind === "embed" && snap.embedUrl && <iframe className="kelo-tv-frame" src={snap.embedUrl} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}
       {snap.mediaKind === "game" && <KeloGame />}
-      {showPicture && !videoOnly && <div className="kelo-tv-caption"><strong>{title}</strong>{live && <em>{t("EN DIRECTO")}</em>}</div>}
+      {!youtube && !videoOnly && (snap.mediaKind === "video" || snap.mediaKind === "embed") && <button type="button" data-no-drag aria-label="Vídeo a pantalla completa" title="Vídeo a pantalla completa" onClick={goCinema} style={{position:"absolute",right:8,bottom:8,zIndex:12,width:44,height:44,display:"grid",placeItems:"center",padding:0,borderRadius:10,background:"#000b",color:"#fff",touchAction:"manipulation"}}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 3H3v6 M15 3h6v6 M21 15v6h-6 M3 15v6h6"/></svg></button>}
+      {showPicture && !videoOnly && <div className="kelo-tv-caption" style={{paddingRight:60}}><strong>{title}</strong>{live && <em>{t("EN DIRECTO")}</em>}</div>}
     </div>}
     {snap.mode !== "wall" && !youtube && <div className="kelo-transport">
       {showPicture && <button type="button" className="is-play" onClick={() => toggleTvPlayback()}>{snap.playing ? t("Pausa") : t("Reproducir")}</button>}
       {canSeek && <button type="button" onClick={() => seekTv(-10)}>{t("−10 s")}</button>}
       {canSeek && <button type="button" onClick={() => seekTv(10)}>{t("+10 s")}</button>}
       <button type="button" onClick={() => setTvMuted(!snap.muted)}>{snap.muted ? t("Activar sonido") : t("Silenciar")}</button>
-      {snap.mode !== "cinema" && snap.mediaKind !== "audio" && snap.mediaKind !== "game" && <button type="button" onClick={goCinema}>{t("Completa")}</button>}
+      
       <button type="button" onClick={minimize}>{t("Mini")}</button>
       {snap.mode === "expanded" && <button type="button" className={glass ? "is-on" : ""} onClick={() => { setGlass(value => !value); tellWindow("glass"); }}>{t("Cristal")}</button>}
       <input type="range" min={0} max={1} step={0.05} value={snap.muted ? 0 : snap.volume} aria-label={t("Volumen")} onChange={event => setTvVolume(Number(event.target.value))} />
