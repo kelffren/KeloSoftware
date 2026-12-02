@@ -40,12 +40,20 @@ try {
     await page.locator('[data-source=youtube]').click();
     await page.locator('[data-testid=kelo-yt-panel]').waitFor({ timeout: 5000 });
     assert.equal(await page.locator('[data-source=youtube]').getAttribute('aria-selected'), 'true');
-    await page.waitForFunction(() => window.__iptv.paused, null, { timeout: 3000 }).catch(() => {});
+    await page.waitForFunction(() => window.__iptv.paused, null, { timeout: 5000 });
     const same = await page.evaluate(() => { const v = document.querySelector('video[data-kelo-video]'); return { same: v === window.__iptv, connected: window.__iptv.isConnected, hidden: getComputedStyle(window.__iptv).display === 'none' || !!window.__iptv.closest('[hidden]'), paused: window.__iptv.paused }; });
     assert.deepEqual(same, { same: true, connected: true, hidden: true, paused: true }, JSON.stringify(same));
     const box2 = await tvWindow.boundingBox();
     assert.ok(Math.abs(box1.x - box2.x) < 2 && Math.abs(box1.y - box2.y) < 2, 'window did not move');
     return `video hidden=${same.hidden} paused=${same.paused}`;
+  });
+  await pass('IPTV stays paused and muted on the YouTube tab (2 s later, and even if something calls play())', async () => {
+    await page.waitForTimeout(2000);
+    assert.deepEqual(await page.evaluate(() => ({ paused: window.__iptv.paused, muted: window.__iptv.muted })), { paused: true, muted: true });
+    await page.evaluate(() => { window.__iptv.play().catch(() => {}); });
+    await page.waitForFunction(() => window.__iptv.paused, null, { timeout: 3000 });
+    await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(() => window.__iptv.paused), true);
   });
   await pass(`text search is ${expectSearch} (data-search)`, async () => {
     assert.equal(await page.locator('[data-testid=kelo-yt-panel]').getAttribute('data-search'), expectSearch);
@@ -124,6 +132,8 @@ try {
     await page.locator('[data-source=iptv]').click();
     const info = await page.evaluate(() => { const v = document.querySelector('video[data-kelo-video]'); return { same: v === window.__iptv, visible: getComputedStyle(v).display !== 'none' && !v.closest('[hidden]') }; });
     assert.equal(info.same, true); assert.equal(info.visible, true);
+    await page.waitForFunction(() => !window.__iptv.paused, null, { timeout: 5000 });
+    assert.equal(await page.evaluate(() => window.__iptv.muted), false, 'sound restored');
     await page.screenshot({ path: `${out}/${tag}-6-back-iptv.png` });
   });
   await pass('no uncaught page errors', async () => { assert.deepEqual(errors, []); });
