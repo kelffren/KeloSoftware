@@ -46,3 +46,10 @@ leaseStorage.set({id:'third',at:clock});
 assert.equal(second.isLeader(),false);
 assert.equal(createLeader({storage:leaseStorage,now:()=>clock}).tick(),false);
 console.log('Expired and displaced leadership PASS');
+
+clock -= 10000;
+assert.equal(second.isLeader(),false);
+assert.equal(first.tick(),true);
+assert.equal(second.tick(),false);
+assert.equal(first.isLeader(),true);
+console.log('Clock rollback recovery PASS');
