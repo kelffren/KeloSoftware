@@ -69,6 +69,13 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
     };
   }, []);
 
+  useEffect(() => {
+    if (!videoOnly) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && !nativeFullscreen.current) leaveCinema(); };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
+
   function tellWindow(action: "full" | "mini" | "window" | "glass" | "glass-on") {
     window.dispatchEvent(new CustomEvent("kelo-window", { detail: { id: "television", action } }));
   }
@@ -99,7 +106,10 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
     setTvMode("float");
   }
 
-  return <FloatingWindow id="television" title={title} glass onClose={() => { closeTelevision(); onClose(); }}>
+  // Window minimize (title bar, FloatingWindow) and IPTV fullscreen (button over the picture) are different controls.
+  // Minimizing never changes playback: the window collapses to its bar, the <video> and the YouTube iframe stay mounted,
+  // and whatever was playing keeps playing (like a background player). Leaving fullscreen first keeps the two states from clashing.
+  return <FloatingWindow id="television" title={title} glass minimizedBar labels={{ minimize: t("Minimizar ventana de la tele"), restore: t("Restaurar ventana de la tele") }} onMinimizeChange={(min) => { if (min) leaveCinema(); }} onClose={() => { closeTelevision(); onClose(); }}>
     <section ref={shell} className={`kelo-tv kelo-tv-${snap.mode}${glass || snap.mode === "float" ? " is-glass" : ""}`} style={{ position: "relative", inset: "auto", width: "100%", height: snap.mode === "cinema" || snap.mode === "float" ? "100%" : "auto", maxHeight: "none", zIndex: "auto", transform: "none", boxShadow: "none", background: "transparent" }} aria-label={t("KELO Entertainment")}>
     <header className="kelo-top">
       {snap.mode !== "float" && <b className="kelo-mark">KELO</b>}
@@ -117,10 +127,10 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
     </div>}
     {youtube && <YouTubePanel compact={snap.mode === "float"} />}
     {(snap.mode !== "wall" || !showPicture) && <div hidden={youtube} className={`kelo-tv-screen${snap.mediaKind === "audio" ? " is-audio" : ""}`} ref={screen} data-video-only={videoOnly ? true : undefined} style={videoOnly ? { position: "fixed", inset: 0, width: "100vw", height: "100dvh", maxHeight: "none", aspectRatio: "auto", zIndex: 2147483647, background: "#000" } : undefined}>
-      {videoOnly && <><style>{`.kelo-tv-screen:fullscreen { background:#000; width:100%; height:100%; } .kelo-tv-screen:fullscreen video, .kelo-tv-screen[data-video-only] video { object-fit:contain!important; }`}</style><button type="button" onClick={leaveCinema} style={{position:"absolute",top:"calc(12px + env(safe-area-inset-top))",right:12,zIndex:10}} aria-label="Salir de pantalla completa">×</button></>}
+      {videoOnly && <style>{`.kelo-tv-screen:fullscreen { background:#000; width:100%; height:100%; } .kelo-tv-screen:fullscreen video, .kelo-tv-screen[data-video-only] video { object-fit:contain!important; } section[role=region]:has([data-video-only]) { z-index:2147483647!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }`}</style>}
       {snap.mediaKind === "embed" && snap.embedUrl && <iframe className="kelo-tv-frame" src={snap.embedUrl} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}
       {snap.mediaKind === "game" && <KeloGame />}
-      {!youtube && !videoOnly && (snap.mediaKind === "video" || snap.mediaKind === "embed") && <button type="button" data-no-drag aria-label="Vídeo a pantalla completa" title="Vídeo a pantalla completa" onClick={goCinema} style={{position:"absolute",right:8,bottom:8,zIndex:12,width:44,height:44,display:"grid",placeItems:"center",padding:0,borderRadius:10,background:"#000b",color:"#fff",touchAction:"manipulation"}}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 3H3v6 M15 3h6v6 M21 15v6h-6 M3 15v6h6"/></svg></button>}
+      {!youtube && (snap.mediaKind === "video" || snap.mediaKind === "embed") && <button type="button" data-no-drag data-testid="kelo-iptv-fullscreen" aria-pressed={videoOnly} aria-label={videoOnly ? t("Salir de la pantalla completa del IPTV") : t("Pantalla completa del IPTV")} title={videoOnly ? t("Salir de la pantalla completa del IPTV") : t("Pantalla completa del IPTV")} onClick={videoOnly ? leaveCinema : goCinema} style={{position:"absolute",right:videoOnly?"calc(12px + env(safe-area-inset-right))":8,bottom:videoOnly?"calc(12px + env(safe-area-inset-bottom))":8,zIndex:12,width:44,height:44,display:"grid",placeItems:"center",padding:0,borderRadius:10,background:"#000b",color:"#fff",touchAction:"manipulation"}}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{videoOnly ? <path d="M4 14h6v6 M20 10h-6V4 M14 10l7-7 M3 21l7-7"/> : <path d="M9 3H3v6 M15 3h6v6 M21 15v6h-6 M3 15v6h6"/>}</svg></button>}
       {showPicture && !videoOnly && <div className="kelo-tv-caption" style={{paddingRight:60}}><strong>{title}</strong>{live && <em>{t("EN DIRECTO")}</em>}</div>}
     </div>}
     {snap.mode !== "wall" && !youtube && <div className="kelo-transport">

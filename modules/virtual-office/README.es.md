@@ -269,6 +269,21 @@ Darle una estrella al repositorio y compartirlo con un equipo que trabaje en rem
 ## Navegador embebido (remote-browser)
 Un Chromium real compartido se abre en una ventana flotante desde cualquier ordenador de la oficina. Ver [`remote-browser/README.es.md`](remote-browser/README.es.md) y [`remote-browser/KELO-CHANGES.md`](remote-browser/KELO-CHANGES.md).
 
+## Controles de la ventana de la tele: minimizar y pantalla completa
+
+Son dos controles distintos, con iconos, etiquetas y sitio distintos:
+
+| Control | Dónde | Etiqueta | Qué hace |
+|---|---|---|---|
+| **Minimizar la ventana** | Barra superior de la ventana flotante (`FloatingWindow`) | «Minimizar ventana de la tele» / «Restaurar ventana de la tele» (icono −/▣) | Colapsa la ventana a una barra de 44 px (máx. 280 px de ancho) en la misma posición. |
+| **Pantalla completa del IPTV** | Sobre la imagen del IPTV (esquina inferior derecha), dentro de `KeloTv` | «Pantalla completa del IPTV» / «Salir de la pantalla completa del IPTV» (icono de flechas hacia fuera/dentro) | Agranda solo el contenedor del `<video>` IPTV. No toca la ventana. |
+
+**Minimizar.** Se activa con `minimizedBar` en `FloatingWindow` (las demás ventanas no cambian). El contenido solo se oculta con CSS: el `<video>` IPTV y el iframe de YouTube **siguen montados** y conservan su estado. Comportamiento definido: **minimizar no cambia la reproducción**; lo que sonaba sigue sonando, como un reproductor en segundo plano (la pestaña YouTube no puede pausarse sin su API, así que se trata igual); si la pestaña YouTube estaba activa, el IPTV sigue suspendido como antes. Se restaura con un clic en la barra o en su botón ▣ (también desde la barra de aplicaciones). La barra se arrastra (un arrastre no la restaura) y respeta el z-index.
+
+**Pantalla completa.** Usa la Fullscreen API sobre el contenedor `.kelo-tv-screen` (el `<video>` no se recrea). Si la API no existe o se rechaza, usa una capa `position:fixed` a pantalla completa dentro de la app. Se sale con Esc o con el mismo botón. Solo existe en la pestaña IPTV y con la tele en modo ventana (no en el modo «En el televisor», donde la imagen está en la pared).
+
+**Sin interferencias.** La pantalla completa no mueve ni minimiza la ventana. Minimizar estando en pantalla completa (por ejemplo desde la barra de aplicaciones) sale antes de pantalla completa. Pruebas: `tests/tv-controls.test.mjs` y `e2e/tv-controls-e2e.mjs` (modo nativo y modo capa).
+
 ## YouTube en la televisión
 
 La ventana de la televisión tiene ahora dos pestañas, **IPTV** y **YouTube**, dentro de la misma ventana flotante (mismo z-index y mismo arrastre). Cambiar de pestaña no cierra la ventana ni destruye el `<video>` del IPTV: el nodo se conserva, se pausa y se oculta, y al volver a IPTV se reanuda.
