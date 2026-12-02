@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type PointerEvent } from 'react';
 let topLayer = 2000;
+let activeWindow='';
+const windowRects=new Map<string,Geometry>();
 type DockEntry={id:string;title:string;min:boolean;restore:()=>void;toggle:()=>void;close:()=>void};
 let entries:DockEntry[]=[];
 const listeners=new Set<()=>void>();
@@ -9,14 +11,19 @@ const snapshot=()=>entries;
 export function SmartDock(){
  const apps=useSyncExternalStore(subscribe,snapshot,snapshot);
  if(!apps.length)return null;
- return <nav aria-label="Aplicaciones abiertas" style={{position:'fixed',bottom:'calc(8px + env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'90vw',display:'flex',gap:6,overflowX:'auto',padding:6,background:'#17212eeb',border:'1px solid #64748b',borderRadius:14,zIndex:2147483000}}>{apps.map(app=><button key={app.id} type="button" aria-label={(app.min?'Restaurar ':'Minimizar ')+app.title} aria-pressed={!app.min} onClick={app.toggle} style={{whiteSpace:'nowrap',minHeight:38,padding:'4px 10px',opacity:app.min ? 0.7 : 1}}>{app.min?'○':'●'} {app.title}</button>)}</nav>;
+ return <nav aria-label="Aplicaciones abiertas" style={{position:'fixed',bottom:'calc(8px + env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'90vw',display:'flex',gap:6,overflowX:'auto',padding:6,background:'#17212eeb',border:'1px solid #64748b',borderRadius:14,zIndex:2147483000}}>{apps.map(app=><button key={app.id} type="button" aria-label={(app.min?'Restaurar ':'Minimizar ')+app.title} aria-pressed={!app.min} onClick={app.toggle} style={{whiteSpace:'nowrap',minHeight:44,padding:'4px 12px',borderRadius:12,opacity:app.min ? 0.7 : 1}}>{app.min?'○':'●'} {app.title}</button>)}</nav>;
 }
 
 type Geometry = { x:number; y:number; w:number; h:number };
-function magnet(g:Geometry):Geometry {
+function magnet(g:Geometry,id:string,settle=false):Geometry {
  const gap=8, range=24, right=window.innerWidth-g.w-gap, bottom=window.innerHeight-g.h-64;
- const pull=(v:number,anchors:number[])=>{const a=anchors.reduce((best,n)=>Math.abs(n-v)<Math.abs(best-v)?n:best);const d=a-v;return Math.abs(d)<range?v+d*(1-Math.abs(d)/range):v;};
- return clamp({...g,x:pull(g.x,[gap,Math.max(gap,right)]),y:pull(g.y,[gap,Math.max(gap,bottom)])});
+ const pull=(v:number,anchors:number[])=>{const a=anchors.reduce((best,n)=>Math.abs(n-v)<Math.abs(best-v)?n:best);const d=a-v;return Math.abs(d)<range?(settle?a:v+d*(1-Math.abs(d)/range)):v;};
+ const xs=[gap,Math.max(gap,right)],ys=[gap,Math.max(gap,bottom)];
+ for(const [other,r] of windowRects){if(other===id)continue;
+ if(g.y<r.y+r.h+range&&g.y+g.h>r.y-range)xs.push(r.x,r.x+r.w+gap,r.x-g.w-gap,r.x+r.w-g.w);
+ if(g.x<r.x+r.w+range&&g.x+g.w>r.x-range)ys.push(r.y,r.y+r.h+gap,r.y-g.h-gap,r.y+r.h-g.h);
+ }
+ return clamp({...g,x:pull(g.x,xs),y:pull(g.y,ys)});
 }
 function clamp(g:Geometry):Geometry {
  const w=Math.min(Math.max(240,g.w),window.innerWidth), h=Math.min(Math.max(160,g.h),window.innerHeight);
@@ -26,6 +33,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const key='kelo.window.'+id+(id==='phone'?'.v2':'');
  const [g,setG]=useState<Geometry>(()=>{try {const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&['x','y','w','h'].every(k=>Number.isFinite(v[k])))return clamp(v);}catch{} return clamp(id==='phone'?{x:Math.max(0,window.innerWidth-350),y:24,w:330,h:Math.min(680,window.innerHeight-32)}:{x:20,y:72,w:560,h:440});});
  const [z,setZ]=useState(()=>++topLayer), [min,setMin]=useState(false), [max,setMax]=useState(false), [clear,setClear]=useState(glass);
+ useEffect(()=>{if(min||max)windowRects.delete(id);else windowRects.set(id,g);return()=>{windowRects.delete(id);};},[id,g,min,max]);
  const closeRef=useRef(onClose);closeRef.current=onClose;
  useEffect(()=>{const entry:DockEntry={id,title,min,restore:()=>{setMin(false);setZ(++topLayer);},toggle:()=>{setMin(!min);if(min)setZ(++topLayer);},close:()=>closeRef.current()};publish([...entries.filter(e=>e.id!==id),entry]);return()=>publish(entries.filter(e=>e.id!==id));},[id,title,min]);
  const surface=useRef<HTMLElement>(null);
@@ -55,7 +63,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
   return()=>window.removeEventListener('kelo-window',onCmd);
  },[id]);
  function start(e:PointerEvent<HTMLElement>,resize=false){
- e.stopPropagation();setZ(++topLayer);
+ e.stopPropagation();activeWindow=id;setZ(++topLayer);
  if(max||e.button!==0)return;
  const target=e.target as HTMLElement;
  if(e.pointerType==='touch'){
@@ -76,8 +84,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  suppressClick.current=false;
  if(!resize&&!organizing&&target.closest('button,a,input,textarea,select,video,audio,iframe,canvas,[contenteditable],[role="slider"],[data-no-drag]'))return;
  drag.current={g,x:e.clientX,y:e.clientY,resize,pointer:e.pointerId,active:false,next:g};
- surface.current?.setPointerCapture(e.pointerId);
- if(!resize){hold.current=window.setTimeout(()=>{if(!drag.current||drag.current.active)return;setOrganizing(true);suppressClick.current=true;},350);}
+ if(!resize){hold.current=window.setTimeout(()=>{if(!drag.current||drag.current.active)return;setOrganizing(true);suppressClick.current=true;surface.current?.setPointerCapture(e.pointerId);},350);}
  }
  function move(e:PointerEvent<HTMLElement>){
  if(touches.current.has(e.pointerId))touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -95,7 +102,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const dx=e.clientX-d.x,dy=e.clientY-d.y;
  if(!d.active){if(Math.hypot(dx,dy)<6)return;d.active=true;window.clearTimeout(hold.current);suppressClick.current=true;surface.current?.setPointerCapture(e.pointerId);}
  e.preventDefault();e.stopPropagation();
- d.next=d.resize?clamp({...d.g,w:d.g.w+dx,h:d.g.h+dy}):magnet({...d.g,x:d.g.x+dx,y:d.g.y+dy});
+ d.next=d.resize?clamp({...d.g,w:d.g.w+dx,h:d.g.h+dy}):magnet({...d.g,x:d.g.x+dx,y:d.g.y+dy},id);
  if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;const v=drag.current,el=surface.current;if(!v||!el)return;if(v.resize){el.style.width=v.next.w+'px';el.style.height=v.next.h+'px';}else el.style.transform='translate3d('+(v.next.x-v.g.x)+'px,'+(v.next.y-v.g.y)+'px,0)';});
  }
  function end(e:PointerEvent<HTMLElement>){
@@ -113,15 +120,13 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(!d.active)return;
  let next=d.next;
  if(!d.resize&&e.type==='pointerup'){
- const edge=16,W=window.innerWidth,H=window.innerHeight;
- if(next.x<edge)next={...next,x:8};else if(W-next.x-next.w<edge)next={...next,x:W-next.w-8};
- if(next.y<edge)next={...next,y:8};else if(Math.abs(H-64-next.y-next.h)<edge)next={...next,y:H-64-next.h};
+ next=magnet(next,id,true);
  }
  setG(clamp(next));
  }
- return <section ref={surface} role="region" aria-label={title} onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:(organizing||pinching)?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:'0 12px 36px #0006',overflow:'hidden'}}>
+ return <section ref={surface} role="region" aria-label={title} onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',boxSizing:'border-box',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:(organizing||pinching)?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:activeWindow===id?'0 16px 40px #0008':'0 8px 24px #0005',overflow:'hidden'}}>
  <style>{'@keyframes keloWindowWiggle{0%,100%{rotate:-0.65deg}50%{rotate:0.65deg}} @media(prefers-reduced-motion:reduce){[data-kelo-organizing]{animation:none!important}}'}</style>
- <header data-kelo-organizing={organizing?true:undefined} style={{animation:organizing?'keloWindowWiggle 180ms ease-in-out infinite':undefined,display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:clear?'#14141499':'#263548'}}><strong style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{pinching?'Ajustar tamaño · '+title:organizing?'Mover · '+title:title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
+ <header onDoubleClick={e=>{if(!(e.target as HTMLElement).closest('button'))setMax(v=>!v);}} data-kelo-organizing={organizing?true:undefined} style={{animation:organizing?'keloWindowWiggle 180ms ease-in-out infinite':undefined,display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:clear?'#14141499':'#263548'}}><strong style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{pinching?'Ajustar tamaño · '+title:organizing?'Mover · '+title:title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
  <div style={{flex:1,minHeight:0,overflow:'auto',overscrollBehavior:'contain',display:min?'none':'block'}}>{children}</div>
  {!min&&!max&&<div aria-hidden="true" onPointerDown={e=>start(e,true)} style={{position:'absolute',bottom:0,right:0,width:22,height:22,touchAction:'none',cursor:'nwse-resize',background:'linear-gradient(135deg,transparent 50%,#64748b 50%)'}}/>}
  </section>;
