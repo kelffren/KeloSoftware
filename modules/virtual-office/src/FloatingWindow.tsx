@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type PointerEvent } from 'react';
+import { shownSize } from './windowBar';
 let topLayer = 2000;
 let activeWindow='';
 const windowRects=new Map<string,Geometry>();
@@ -31,10 +32,13 @@ function clamp(g:Geometry):Geometry {
  const w=Math.min(Math.max(160,g.w),window.innerWidth), h=Math.min(Math.max(112,g.h),window.innerHeight);
  return {w,h,x:Math.max(0,Math.min(g.x,window.innerWidth-w)),y:Math.max(0,Math.min(g.y,window.innerHeight-h))};
 }
-export function FloatingWindow({id,title,children,onClose,glass=false}:{id:string;title:string;children:ReactNode;onClose:()=>void;glass?:boolean}) {
+export function FloatingWindow({id,title,children,onClose,glass=false,minimizedBar=false,labels,onMinimizeChange}:{id:string;title:string;children:ReactNode;onClose:()=>void;glass?:boolean;minimizedBar?:boolean;labels?:{minimize?:string;restore?:string};onMinimizeChange?:(min:boolean)=>void}) {
  const key='kelo.window.'+id+(id==='phone'?'.v2':'');
  const [g,setG]=useState<Geometry>(()=>{try {const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&['x','y','w','h'].every(k=>Number.isFinite(v[k])))return clamp(v);}catch{} return clamp(id==='phone'?{x:Math.max(0,window.innerWidth-350),y:24,w:330,h:Math.min(680,window.innerHeight-32)}:{x:20,y:72,w:560,h:440});});
  const [z,setZ]=useState(()=>++topLayer), [min,setMin]=useState(false), [max,setMax]=useState(false), [clear,setClear]=useState(glass);
+ const bar=minimizedBar&&min, shown=shownSize(g,bar);
+ const minCb=useRef(onMinimizeChange);minCb.current=onMinimizeChange;
+ useEffect(()=>{minCb.current?.(min);},[min]);
  useEffect(()=>{if(min||max)windowRects.delete(id);else windowRects.set(id,g);return()=>{windowRects.delete(id);};},[id,g,min,max]);
  const closeRef=useRef(onClose);closeRef.current=onClose;
  useEffect(()=>{const entry:DockEntry={id,title,min,restore:()=>{activeWindow=id;setMin(false);setZ(++topLayer);},toggle:()=>{setMin(!min);if(min)setZ(++topLayer);},close:()=>closeRef.current(),arrange:(rect)=>{setMax(false);setMin(false);setG(clamp(rect));}};publish([...entries.filter(e=>e.id!==id),entry]);return()=>publish(entries.filter(e=>e.id!==id));},[id,title,min]);
@@ -77,7 +81,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(e.pointerType==='touch'){
  if(target.closest('iframe,canvas,[data-no-drag]'))return;
  touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(touches.current.size===2&&!pinch.current){
+ if(touches.current.size===2&&!pinch.current&&!bar){
  const [a,b]=Array.from(touches.current.values());
  const base=drag.current?.next??g;
  pinch.current={base,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,next:base};
@@ -125,13 +129,13 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(p){
  if(touches.current.size>=2)return;
  pinch.current=null;cancelAnimationFrame(frame.current);frame.current=0;setPinching(false);
- const el=surface.current;if(el){el.style.transform='';el.style.width=g.w+'px';el.style.height=g.h+'px';}
+ const el=surface.current;if(el){el.style.transform='';el.style.width=shown.w+'px';el.style.height=shown.h+'px';}
  setG(p.next);touches.current.clear();return;
  }
  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;drag.current=null;window.clearTimeout(hold.current);setOrganizing(false);
  cancelAnimationFrame(frame.current);frame.current=0;
- const el=surface.current;if(el){el.style.transform='';el.style.width=d.g.w+'px';el.style.height=d.g.h+'px';}
- if(!d.active)return;
+ const el=surface.current;if(el){el.style.transform='';el.style.width=(bar?shown.w:d.g.w)+'px';el.style.height=(bar?shown.h:d.g.h)+'px';}
+ if(!d.active){if(bar&&!d.resize&&e.type==='pointerup'){activeWindow=id;setMin(false);setZ(++topLayer);}return;}
  let next=d.next;
  if(!d.resize&&e.type==='pointerup'){
  const v=velocity.current;const fresh=performance.now()-v.t<85;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -145,9 +149,9 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(Math.abs(dx)+Math.abs(dy)>1)animation.current=surface.current?.animate([{transform:`translate3d(${dx}px,${dy}px,0)`},{transform:'translate3d(0,0,0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'})??null;
  }
  }
- return <><div ref={guideX} aria-hidden="true" style={{display:'none',position:'fixed',top:0,bottom:0,width:1,background:'#83b8ff',pointerEvents:'none',zIndex:2147482999}}/><div ref={guideY} aria-hidden="true" style={{display:'none',position:'fixed',left:0,right:0,height:1,background:'#83b8ff',pointerEvents:'none',zIndex:2147482999}}/><section ref={surface} role="region" aria-label={title} onPointerDownCapture={e=>{if(!(e.target as HTMLElement).closest('[data-kelo-resize]'))start(e);}} onPointerDown={e=>e.stopPropagation()} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',boxSizing:'border-box',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:(organizing||pinching)?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:activeWindow===id?'0 16px 40px #0008':'0 8px 24px #0005',overflow:'hidden'}}>
+ return <><div ref={guideX} aria-hidden="true" style={{display:'none',position:'fixed',top:0,bottom:0,width:1,background:'#83b8ff',pointerEvents:'none',zIndex:2147482999}}/><div ref={guideY} aria-hidden="true" style={{display:'none',position:'fixed',left:0,right:0,height:1,background:'#83b8ff',pointerEvents:'none',zIndex:2147482999}}/><section ref={surface} role="region" aria-label={title} onPointerDownCapture={e=>{if(!(e.target as HTMLElement).closest('[data-kelo-resize]'))start(e);}} onPointerDown={e=>e.stopPropagation()} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',boxSizing:'border-box',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':shown.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min&&!bar?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:(organizing||pinching)?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:activeWindow===id?'0 16px 40px #0008':'0 8px 24px #0005',overflow:'hidden'}}>
  <style>{'@keyframes keloWindowWiggle{0%,100%{rotate:-0.65deg}50%{rotate:0.65deg}} @media(prefers-reduced-motion:reduce){[data-kelo-organizing]{animation:none!important}}'}</style>
- <header onDoubleClick={e=>{if(!(e.target as HTMLElement).closest('button'))setMax(v=>!v);}} data-kelo-organizing={organizing?true:undefined} style={{animation:organizing?'keloWindowWiggle 180ms ease-in-out infinite':undefined,display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:clear?'#14141499':'#263548'}}><strong style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{pinching?'Ajustar tamaño · '+title:organizing?'Mover · '+title:title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
+ <header onDoubleClick={e=>{if(!bar&&!(e.target as HTMLElement).closest('button'))setMax(v=>!v);}} data-kelo-organizing={organizing?true:undefined} style={{animation:organizing?'keloWindowWiggle 180ms ease-in-out infinite':undefined,display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:clear?'#14141499':'#263548'}}><strong title={bar?(labels?.restore??'Restaurar'):undefined} style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{pinching?'Ajustar tamaño · '+title:organizing?'Mover · '+title:title}</strong><button type="button" data-window-control="minimize" aria-label={min?(labels?.restore??'Restaurar'):(labels?.minimize??'Minimizar')} title={min?(labels?.restore??'Restaurar'):(labels?.minimize??'Minimizar')} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button>{!bar&&<button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button>}<button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
  <div style={{flex:1,minHeight:0,overflow:'auto',minWidth:0,overscrollBehavior:'contain',display:min?'none':'block'}}>{children}</div>
  {!min&&!max&&<div aria-hidden="true" data-kelo-resize onPointerDown={e=>start(e,true)} style={{position:'absolute',bottom:0,right:0,width:44,height:44,zIndex:2,touchAction:'none',cursor:'nwse-resize',background:'linear-gradient(135deg,transparent 75%,#64748b 75%)'}}/>}
  </section></>;
