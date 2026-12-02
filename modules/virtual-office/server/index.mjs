@@ -7,6 +7,7 @@ import * as nodeModule from 'node:module';
 import { resolveSync as mapResolve } from './map-hooks.mjs';
 import { WebSocket, WebSocketServer } from 'ws';
 import { createRemoteBrowser, resolveRemoteBrowserConfig } from './remote-browser.mjs';
+import { createYtSearch, resolveYtSearchConfig } from './yt-search.mjs';
 import { MEDIA_RADIUS, CHAT_RADIUS, sharesConversationArea as defaultSharesConversationArea } from '../shared/office-world.js';
 import { SEAT_INTERACTION_RADIUS } from '../shared/office-seats.js';
 import { catalogEntry } from '../shared/office-objects.js';
@@ -156,9 +157,13 @@ export async function startServer({
   livekit = process.env.LIVEKIT_URL && process.env.LIVEKIT_API_KEY && process.env.LIVEKIT_API_SECRET ? { url: process.env.LIVEKIT_URL, key: process.env.LIVEKIT_API_KEY, secret: process.env.LIVEKIT_API_SECRET } : null,
   // Remote browser (modules/virtual-office/remote-browser): off unless a gateway and broker secret are configured.
   remoteBrowser: remoteBrowserOptions = {},
+  // Television YouTube text search (server/yt-search.mjs): off unless YT_SEARCH_ENABLED=1.
+  ytSearch: ytSearchOptions = {},
 } = {}) {
   const remoteBrowserConfig = resolveRemoteBrowserConfig(remoteBrowserOptions);
   const remoteBrowser = remoteBrowserConfig ? createRemoteBrowser(remoteBrowserConfig, { validOrigin: (request) => validOrigin(request.headers.origin, request.headers.host, allowedOrigins) }) : null;
+  const ytSearchConfig = resolveYtSearchConfig(ytSearchOptions);
+  const ytSearch = ytSearchConfig ? createYtSearch(ytSearchConfig) : null;
   const accounts = accountMode === 'off' ? null : createAccounts(dataDir);
   const loginRate = new Map();
   const workspaceRate = new Map();
@@ -454,9 +459,10 @@ export async function startServer({
     }
     const security = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' };
     if (remoteBrowser?.handleHttp(request, response)) return;
+    if (ytSearch?.handleHttp(request, response, { validOrigin: (req) => validOrigin(req.headers.origin, req.headers.host, allowedOrigins), security })) return;
     if (request.method === 'GET' && request.url === '/config') {
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...security });
-      response.end(JSON.stringify({ accessRequired: !!accessKey, editPolicy, iceServers, accounts: accountMode, sfu: !!livekit }));
+      response.end(JSON.stringify({ accessRequired: !!accessKey, editPolicy, iceServers, accounts: accountMode, sfu: !!livekit, ytSearch: !!ytSearch }));
       return;
     }
     if (request.url === '/api/workspaces' || request.url?.startsWith('/api/workspaces/')) {

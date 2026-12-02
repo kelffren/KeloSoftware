@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { TV_CHANNELS } from "../keloTv/catalog";
 import { playChannel, playMedia } from "../keloTv/engine";
 import { t } from "../i18n";
-import { NOT_CONNECTED, PUBLIC_FILMS, archiveDownload, archivePlayable, archivePoster, archiveSearchUrl, radioSearchUrl, radioStations, readLastPlay, readList, readProgressRatio, rememberPlay, safeHttps, toggleSaved, youtubeEmbed, youtubeId } from "./media";
+import { NOT_CONNECTED, PUBLIC_FILMS, archiveDownload, archivePlayable, archivePoster, archiveSearchUrl, radioSearchUrl, radioStations, readLastPlay, readList, readProgressRatio, rememberPlay, safeHttps, toggleSaved } from "./media";
 
 type Card = { id: string; title: string; subtitle: string; poster?: string; provider: string; kind: "video" | "audio" | "embed" | "game"; url?: string; archiveId?: string; shape: "wide" | "poster" | "square" };
 type Lane = "all" | "live" | "films" | "radio" | "game";
@@ -38,7 +38,6 @@ export function Entertainment({ nowTitle, onShare }: { nowTitle: string; onShare
   const [saved, setSaved] = useState(readList);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
-  const [link, setLink] = useState("");
   const [lane, setLane] = useState<Lane>("all");
   const [tab, setTab] = useState<Tab>("home");
   const [detail, setDetail] = useState<Card | null>(null);
@@ -91,15 +90,6 @@ export function Entertainment({ nowTitle, onShare }: { nowTitle: string; onShare
     setDetail(null);
   }
 
-  function openLink() {
-    const id = youtubeId(link);
-    const url = id ? youtubeEmbed(id) : null;
-    if (!url) { setNotice(t("Pega un enlace de YouTube válido. La búsqueda de YouTube pide una clave y no está activada.")); return; }
-    const card: Card = { id: `youtube:${id}`, title: t("Vídeo de YouTube"), subtitle: "YouTube", provider: "youtube", kind: "embed", url, shape: "wide" };
-    setNotice("");
-    playCard(card);
-  }
-
   const live = TV_CHANNELS.map(liveCard);
   const game: Card = { id: "game:kelo", title: t("KELO Gemas"), subtitle: t("Juego original"), provider: "kelo", kind: "game", shape: "square" };
   const featured = films[0];
@@ -132,10 +122,7 @@ export function Entertainment({ nowTitle, onShare }: { nowTitle: string; onShare
     {tab === "search" && <div className="kelo-search">
       <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Buscar televisión, películas o radio")} aria-label={t("Buscar")} />
       <Shelf title={t("Resultados")} cards={found} onOpen={card => setDetail(card)} />
-      <form className="kelo-link" onSubmit={event => { event.preventDefault(); openLink(); }}>
-        <input value={link} onChange={event => setLink(event.target.value)} placeholder={t("Pega un enlace de YouTube")} aria-label={t("Enlace de YouTube")} />
-        <button type="submit">{t("Abrir")}</button>
-      </form>
+      <p className="kelo-tv-rights">{t("Para ver un vídeo de YouTube usa la pestaña YouTube de arriba.")}</p>
       <p className="kelo-tv-rights">{t("KELO no retransmite el contenido. Vídeo y audio salen del proveedor a tu dispositivo.")}</p>
     </div>}
     {tab === "list" && <>

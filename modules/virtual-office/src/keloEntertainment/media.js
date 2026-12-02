@@ -31,25 +31,50 @@ export function safeHttps(raw) {
   return url.toString();
 }
 
-export function youtubeId(raw) {
+const YT_HOSTS = new Set(["youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com"]);
+
+/** Reads a YouTube link or an 11-character ID. Returns { id } or { error } with a stable code the UI turns into a message.
+    Accepts watch?v=, youtu.be/, /embed/, /shorts/ and /live/, with or without "https://". */
+export function youtubeParse(raw) {
   const text = String(raw ?? "").trim();
-  if (YT.test(text)) return text;
+  if (!text) return { error: "empty" };
+  if (text.length > 2000 || /[\u0000-\u001f\s]/.test(text)) return { error: "invalid" };
+  if (YT.test(text)) return { id: text };
   let url;
-  try { url = new URL(text); } catch { return null; }
+  try { url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`); } catch { return { error: "invalid" }; }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return { error: "invalid" };
   const host = url.hostname.replace(/^www\./, "").toLowerCase();
-  if (host === "youtu.be") {
-    const id = url.pathname.split("/").filter(Boolean)[0] ?? "";
-    return YT.test(id) ? id : null;
+  const parts = url.pathname.split("/").filter(Boolean);
+  let id = "";
+  if (host === "youtu.be") id = parts[0] ?? "";
+  else if (YT_HOSTS.has(host)) {
+    if (url.pathname === "/watch") id = url.searchParams.get("v") ?? "";
+    else if (["embed", "shorts", "live"].includes(parts[0])) id = parts[1] ?? "";
+    else if (parts[0] === "playlist") return { error: "playlist" };
+    else return { error: "no_video" };
+  } else return { error: "not_youtube" };
+  return YT.test(id) ? { id } : { error: "bad_id" };
+}
+
+export function youtubeId(raw) {
+  return youtubeParse(raw).id ?? null;
+}
+
+/** Spanish explanation for a youtubeParse() error code. */
+export function youtubeErrorText(code) {
+  switch (code) {
+    case "empty": return "Pega un enlace de YouTube o el ID de 11 caracteres.";
+    case "not_youtube": return "Ese enlace no es de YouTube. Usa youtube.com, youtu.be o el ID de 11 caracteres.";
+    case "playlist": return "Ese enlace es una lista de reproducción. Pega el enlace de un vídeo.";
+    case "no_video": return "El enlace de YouTube no apunta a un vídeo.";
+    case "bad_id": return "El ID del vídeo no es válido: debe tener 11 caracteres (letras, números, - o _).";
+    default: return "No pude leer ese enlace. Pega un enlace de YouTube o el ID de 11 caracteres.";
   }
-  if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com" || host === "music.youtube.com") {
-    if (url.pathname === "/watch") {
-      const id = url.searchParams.get("v") ?? "";
-      return YT.test(id) ? id : null;
-    }
-    const parts = url.pathname.split("/").filter(Boolean);
-    if ((parts[0] === "embed" || parts[0] === "shorts" || parts[0] === "live") && YT.test(parts[1] ?? "")) return parts[1];
-  }
-  return null;
+}
+
+/** Thumbnail from YouTube's image host. Only for a valid ID. */
+export function youtubeThumb(id) {
+  return YT.test(id) ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null;
 }
 
 export function youtubeEmbed(id) {

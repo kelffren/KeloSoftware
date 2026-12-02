@@ -1,8 +1,8 @@
 /** Runtime configuration from the server (/config): invite requirement, edit policy and STUN/TURN servers.
     Keys arrive once in the URL (?key=, ?admin=), are kept per office in this browser and removed from the address bar. */
 export const officeEndpoint = (path: string) => location.hostname === 'kelffren.github.io' ? `https://kelo-office-shared.onrender.com${path}` : path;
-export type OfficeConfig = { accessRequired: boolean; editPolicy: 'everyone' | 'admins'; iceServers: RTCIceServer[]; accounts: 'off' | 'optional' | 'required'; sfu?: boolean };
-let current: OfficeConfig = { accessRequired: false, editPolicy: 'everyone', iceServers: [], accounts: 'off', sfu: false };
+export type OfficeConfig = { accessRequired: boolean; editPolicy: 'everyone' | 'admins'; iceServers: RTCIceServer[]; accounts: 'off' | 'optional' | 'required'; sfu?: boolean; ytSearch?: boolean };
+let current: OfficeConfig = { accessRequired: false, editPolicy: 'everyone', iceServers: [], accounts: 'off', sfu: false, ytSearch: false };
 export const officeConfig = () => current;
 export async function loadConfig(): Promise<OfficeConfig> {
   const query = new URLSearchParams(location.search);

@@ -16,7 +16,9 @@
     "lucide-react": "1.61.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "ws": "8.22.0"
+    "react-lite-youtube-embed": "3.7.0",
+    "ws": "8.22.0",
+    "youtubei.js": "18.3.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
