@@ -18,10 +18,10 @@ type Geometry = { x:number; y:number; w:number; h:number };
 function magnet(g:Geometry,id:string,settle=false):Geometry {
  const gap=8, range=24, right=window.innerWidth-g.w-gap, bottom=window.innerHeight-g.h-64;
  const pull=(v:number,anchors:number[])=>{const a=anchors.reduce((best,n)=>Math.abs(n-v)<Math.abs(best-v)?n:best);const d=a-v;return Math.abs(d)<range?(settle?a:v+d*(1-Math.abs(d)/range)):v;};
- const xs=[gap,Math.max(gap,right)],ys=[gap,Math.max(gap,bottom)];
+ const xs=[gap,Math.max(gap,right),(window.innerWidth-g.w)/2],ys=[gap,Math.max(gap,bottom),(window.innerHeight-g.h)/2];
  for(const [other,r] of windowRects){if(other===id)continue;
- if(g.y<r.y+r.h+range&&g.y+g.h>r.y-range)xs.push(r.x,r.x+r.w+gap,r.x-g.w-gap,r.x+r.w-g.w);
- if(g.x<r.x+r.w+range&&g.x+g.w>r.x-range)ys.push(r.y,r.y+r.h+gap,r.y-g.h-gap,r.y+r.h-g.h);
+ if(g.y<r.y+r.h+range&&g.y+g.h>r.y-range)xs.push(r.x,r.x+r.w+gap,r.x-g.w-gap,r.x+r.w-g.w,r.x+(r.w-g.w)/2);
+ if(g.x<r.x+r.w+range&&g.x+g.w>r.x-range)ys.push(r.y,r.y+r.h+gap,r.y-g.h-gap,r.y+r.h-g.h,r.y+(r.h-g.h)/2);
  }
  return clamp({...g,x:pull(g.x,xs),y:pull(g.y,ys)});
 }
@@ -42,6 +42,8 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const pinch=useRef<{base:Geometry;distance:number;cx:number;cy:number;next:Geometry}|null>(null);
  const [pinching,setPinching]=useState(false);
  const frame=useRef(0);
+ const animation=useRef<Animation|null>(null);
+ useEffect(()=>()=>animation.current?.cancel(),[]);
  const hold=useRef<number>(0);
  const suppressClick=useRef(false);
  const [organizing,setOrganizing]=useState(false);
@@ -63,13 +65,14 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
   return()=>window.removeEventListener('kelo-window',onCmd);
  },[id]);
  function start(e:PointerEvent<HTMLElement>,resize=false){
- e.stopPropagation();activeWindow=id;setZ(++topLayer);
+ animation.current?.cancel();e.stopPropagation();activeWindow=id;setZ(++topLayer);
  if(max||e.button!==0)return;
  const target=e.target as HTMLElement;
+ if(!drag.current&&!pinch.current)suppressClick.current=false;
  if(e.pointerType==='touch'){
  if(target.closest('iframe,canvas,[data-no-drag]'))return;
  touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(touches.current.size===2){
+ if(touches.current.size===2&&!pinch.current){
  const [a,b]=Array.from(touches.current.values());
  const base=drag.current?.next??g;
  pinch.current={base,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,next:base};
@@ -78,7 +81,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  for(const pointer of touches.current.keys())surface.current?.setPointerCapture(pointer);
  e.preventDefault();return;
  }
- if(touches.current.size>2||pinch.current)return;
+ if(touches.current.size>2||pinch.current){touches.current.delete(e.pointerId);return;}
  }
  if(drag.current)return;
  suppressClick.current=false;
@@ -122,7 +125,12 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(!d.resize&&e.type==='pointerup'){
  next=magnet(next,id,true);
  }
- setG(clamp(next));
+ const final=clamp(next);
+ setG(final);
+ if(!d.resize&&e.type==='pointerup'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const dx=d.next.x-final.x,dy=d.next.y-final.y;
+ if(Math.abs(dx)+Math.abs(dy)>1)animation.current=surface.current?.animate([{transform:`translate3d(${dx}px,${dy}px,0)`},{transform:'translate3d(0,0,0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'})??null;
+ }
  }
  return <section ref={surface} role="region" aria-label={title} onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',boxSizing:'border-box',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:(organizing||pinching)?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:activeWindow===id?'0 16px 40px #0008':'0 8px 24px #0005',overflow:'hidden'}}>
  <style>{'@keyframes keloWindowWiggle{0%,100%{rotate:-0.65deg}50%{rotate:0.65deg}} @media(prefers-reduced-motion:reduce){[data-kelo-organizing]{animation:none!important}}'}</style>
