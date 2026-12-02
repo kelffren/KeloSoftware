@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type
 let topLayer = 2000;
 let activeWindow='';
 const windowRects=new Map<string,Geometry>();
-type DockEntry={id:string;title:string;min:boolean;restore:()=>void;toggle:()=>void;close:()=>void};
+type DockEntry={id:string;title:string;min:boolean;restore:()=>void;toggle:()=>void;close:()=>void;arrange:(g:Geometry)=>void};
 let entries:DockEntry[]=[];
 const listeners=new Set<()=>void>();
 function publish(next:DockEntry[]){entries=next;listeners.forEach(fn=>fn());}
@@ -10,8 +10,10 @@ function subscribe(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn
 const snapshot=()=>entries;
 export function SmartDock(){
  const apps=useSyncExternalStore(subscribe,snapshot,snapshot);
+ const [overview,setOverview]=useState(false);
+ function tile(){const n=apps.length,W=window.innerWidth,H=Math.max(160,window.innerHeight-76);const cols=Math.max(1,Math.min(Math.ceil(Math.sqrt(n*W/H)),Math.floor(W/248)||1));const rows=Math.ceil(n/cols);if(H/rows<168){setOverview(true);return;}const w=W/cols,h=H/rows;apps.forEach((app,i)=>app.arrange({x:(i%cols)*w+4,y:Math.floor(i/cols)*h+4,w:w-8,h:h-8}));setOverview(false);}
  if(!apps.length)return null;
- return <nav aria-label="Aplicaciones abiertas" style={{position:'fixed',bottom:'calc(8px + env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'90vw',display:'flex',gap:6,overflowX:'auto',padding:6,background:'#17212eeb',border:'1px solid #64748b',borderRadius:14,zIndex:2147483000}}>{apps.map(app=><button key={app.id} type="button" aria-label={(app.min?'Restaurar ':'Minimizar ')+app.title} aria-pressed={!app.min} onClick={app.toggle} style={{whiteSpace:'nowrap',minHeight:44,padding:'4px 12px',borderRadius:12,opacity:app.min ? 0.7 : 1}}>{app.min?'○':'●'} {app.title}</button>)}</nav>;
+ return <>{overview&&<aside aria-label="Vista multitarea" style={{position:'fixed',bottom:76,left:'50%',transform:'translateX(-50%)',width:'min(90vw,420px)',maxHeight:'65dvh',overflow:'auto',padding:12,background:'#17212e',borderRadius:18,zIndex:2147483000,display:'grid',gap:8}}>{apps.map(app=><button key={app.id} onClick={()=>{app.restore();setOverview(false);}} style={{minHeight:52,textAlign:'left',padding:12,borderRadius:12}}>{app.title} · {app.min?'Minimizada':'Abierta'}</button>)}</aside>}<nav aria-label="Aplicaciones abiertas" style={{position:'fixed',bottom:'calc(8px + env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'90vw',display:'flex',gap:6,overflowX:'auto',padding:6,background:'#17212eeb',border:'1px solid #64748b',borderRadius:14,zIndex:2147483000}}><button type="button" aria-label="Organizar ventanas" onClick={tile} style={{minWidth:44,minHeight:44}}>▦</button><button type="button" aria-label="Ver aplicaciones abiertas" aria-expanded={overview} onClick={()=>setOverview(v=>!v)} style={{minWidth:44,minHeight:44}}>▤</button>{apps.map(app=><button key={app.id} type="button" aria-label={(app.min?'Restaurar ':'Minimizar ')+app.title} aria-pressed={!app.min} onClick={app.toggle} style={{whiteSpace:'nowrap',minHeight:44,padding:'4px 12px',borderRadius:12,opacity:app.min ? 0.7 : 1}}>{app.min?'○':'●'} {app.title}</button>)}</nav></>;
 }
 
 type Geometry = { x:number; y:number; w:number; h:number };
@@ -35,7 +37,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const [z,setZ]=useState(()=>++topLayer), [min,setMin]=useState(false), [max,setMax]=useState(false), [clear,setClear]=useState(glass);
  useEffect(()=>{if(min||max)windowRects.delete(id);else windowRects.set(id,g);return()=>{windowRects.delete(id);};},[id,g,min,max]);
  const closeRef=useRef(onClose);closeRef.current=onClose;
- useEffect(()=>{const entry:DockEntry={id,title,min,restore:()=>{setMin(false);setZ(++topLayer);},toggle:()=>{setMin(!min);if(min)setZ(++topLayer);},close:()=>closeRef.current()};publish([...entries.filter(e=>e.id!==id),entry]);return()=>publish(entries.filter(e=>e.id!==id));},[id,title,min]);
+ useEffect(()=>{const entry:DockEntry={id,title,min,restore:()=>{activeWindow=id;setMin(false);setZ(++topLayer);},toggle:()=>{setMin(!min);if(min)setZ(++topLayer);},close:()=>closeRef.current(),arrange:(rect)=>{setMax(false);setMin(false);setG(clamp(rect));}};publish([...entries.filter(e=>e.id!==id),entry]);return()=>publish(entries.filter(e=>e.id!==id));},[id,title,min]);
  const surface=useRef<HTMLElement>(null);
  const drag=useRef<{g:Geometry;x:number;y:number;resize:boolean;pointer:number;active:boolean;next:Geometry}|null>(null);
  const touches=useRef(new Map<number,{x:number;y:number}>());
