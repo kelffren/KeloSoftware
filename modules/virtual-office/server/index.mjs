@@ -1,3 +1,4 @@
+import { createGuestInvites } from './guest-invites.mjs';
 import http from 'node:http';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
@@ -170,6 +171,7 @@ export async function startServer({
   const webProxyConfig = resolveWebProxyConfig(webProxyOptions);
   const webProxy = webProxyConfig ? createWebProxy(webProxyConfig) : null;
   const accounts = accountMode === 'off' ? null : createAccounts(dataDir);
+  const guestInvites = createGuestInvites();
   const loginRate = new Map();
   const workspaceRate = new Map();
 
@@ -469,6 +471,22 @@ export async function startServer({
     if (request.method === 'GET' && request.url === '/config') {
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...security });
       response.end(JSON.stringify({ accessRequired: !!accessKey, editPolicy, iceServers, accounts: accountMode, sfu: !!livekit, ytSearch: !!ytSearch, webProxy: !!webProxy }));
+      return;
+    }
+    if (request.method === 'POST' && request.url === '/api/guest/invite') {
+      const reply = (status, body) => { response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...security }); response.end(JSON.stringify(body)); };
+      if (!verifyStaff || !validOrigin(request.headers.origin, request.headers.host, allowedOrigins)) return reply(403, { error: 'forbidden' });
+      const staff = await verifyStaff(request.headers.authorization?.replace(/^Bearer /i, ''));
+      if (!staff?.id) return reply(403, { error: 'login_required' });
+      let body = '';
+      request.on('data', chunk => { body += chunk; if (body.length > 4096) request.destroy(); });
+      request.on('end', () => {
+        try {
+          const { room, minutes } = JSON.parse(body);
+          if (typeof room !== 'string' || !ROOM_SLUG.test(room) || !rooms.has(room)) return reply(400, { error: 'invalid_room' });
+          return reply(201, guestInvites.issue({ issuerId: staff.id, room, minutes }));
+        } catch { return reply(400, { error: 'invalid_invite' }); }
+      });
       return;
     }
     if (request.url === '/api/workspaces' || request.url?.startsWith('/api/workspaces/')) {
