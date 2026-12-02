@@ -2,17 +2,22 @@ name: KELO IPTV Audit
 on:
   push:
     branches: [feat/kelo-iptv-audit]
+  schedule:
+    - cron: '17 8 * * *'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python3 modules/virtual-office/scripts/iptv-audit.py
+      - run: npm install --no-save --prefix /tmp/kelo-iptv playwright hls.js
+      - run: /tmp/kelo-iptv/node_modules/.bin/playwright install --with-deps chromium
+      - run: NODE_PATH=/tmp/kelo-iptv/node_modules node modules/virtual-office/scripts/iptv-browser-audit.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: iptv-results
