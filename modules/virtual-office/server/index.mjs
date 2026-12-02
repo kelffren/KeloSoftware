@@ -136,6 +136,7 @@ export async function startServer({
   port = Number(process.env.PORT || 3001),
   host = process.env.HOST || '127.0.0.1',
   dataDir = resolve(dirname(fileURLToPath(import.meta.url)), 'data'),
+  verifyStaff,
   maxRooms = 50,
   maxParticipants = 32,
   // Public deployments: a shared invite key to enter, an admin key to decorate and rename, extra browser origins,
@@ -432,7 +433,7 @@ export async function startServer({
   const directory = (room) => Object.entries(room.users).map(([userId, user]) => ({ userId, ...user }));
 
   // Large headers (many cookies on localhost) are accepted instead of answering HTTP 431.
-  const server = http.createServer({ maxHeaderSize: 64 * 1024 }, (request, response) => {
+  const server = http.createServer({ maxHeaderSize: 64 * 1024 }, async (request, response) => {
     if (request.method === 'GET' && request.url === '/health') {
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       response.end(JSON.stringify({ ok: true, service: 'open-office', rooms: rooms.size, participants: [...rooms.values()].reduce((sum, room) => sum + room.members.size, 0) }));
@@ -443,7 +444,7 @@ export async function startServer({
       response.setHeader('Access-Control-Allow-Origin', origin);
       response.setHeader('Vary', 'Origin');
       response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-      response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
       if (request.method === 'OPTIONS') { response.writeHead(204); response.end(); return; }
     }
     const security = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' };
@@ -454,6 +455,7 @@ export async function startServer({
     }
     if (request.url === '/api/workspaces' || request.url?.startsWith('/api/workspaces/')) {
       const reply = (status, body) => { response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...security }); response.end(JSON.stringify(body)); };
+      if (verifyStaff && !await verifyStaff(request.headers.authorization?.replace(/^Bearer /i,''))) return reply(403,{error:'login_required'});
       if (request.method === 'GET' && request.url.split('?')[0] === '/api/workspaces') {
         // Every workspace on this server, so the whole team sees the same list (with the invite key when one is set).
         const key = new URL(request.url, 'http://localhost').searchParams.get('key') ?? '';
@@ -598,8 +600,8 @@ export async function startServer({
       if (payload.type === 'join') {
         if (client.participant) return error(socket, 'already_joined', 'This connection already joined a room.');
         if (accessKey && !sameSecret(payload.accessKey, accessKey)) { error(socket, 'access_denied', 'This office needs a valid invite key.'); socket.close(1008, 'Access denied'); return; }
-        const account = accounts ? await accounts.session(payload.sessionToken) : null;
-        if (accountMode === 'required' && !account) { error(socket, 'login_required', 'Sign in to enter this office.'); socket.close(1008, 'Login required'); return; }
+        const account = verifyStaff ? await verifyStaff(payload.staffToken) : accounts ? await accounts.session(payload.sessionToken) : null;
+        if ((verifyStaff || accountMode === 'required') && !account) { error(socket, 'login_required', 'Sign in to enter this office.'); socket.close(1008, 'Login required'); return; }
         const room = await getRoom(slug);
         if (!room) return error(socket, 'server_full', 'No rooms are currently available.');
         if (socket.readyState !== WebSocket.OPEN) return;

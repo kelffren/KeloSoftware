@@ -90,5 +90,7 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 
 2026-12-01 UTC · Grok · Televisor: botón Completa (vídeo a toda la pantalla, Ventana para salir), Mini (ventana pequeña sobre la oficina) y Cristal (fondo translúcido). Mini arranca abajo a la izquierda y se puede arrastrar.
 
+2026-12-02 UTC · Codex · Registro de vendedores en /registro/, revisión en Admin Center, aislamiento RLS con rol candidato y autorización de oficina online. Migración seller_registration aplicada. Pruebas SQL transaccionales y móvil local ejecutadas. Pendiente correo de confirmación en producción.
+
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.

@@ -1,4 +1,4 @@
-import { officeEndpoint } from './config';
+import { workspaceRequest } from './config';
 /** Workspaces this browser knows about (created or visited), newest first. Each one is a room with its own map. */
 export type KnownWorkspace = { slug: string; name: string; visitedAt: number; createdAt?: number; template?: 'office' | 'empty'; map?: string };
 const STORAGE = 'office-workspaces';
@@ -26,7 +26,7 @@ export type Template = 'office' | 'empty';
 export type OfficeMap = 'vivo' | 'studio' | 'campus';
 export async function createWorkspace(name: string, template: Template, key = '', map: OfficeMap = 'vivo'): Promise<{ slug: string; name: string } | { error: string }> {
   try {
-    const response = await fetch(officeEndpoint('/api/workspaces'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, template, key, map }) });
+    const response = await workspaceRequest('/api/workspaces', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, template, key, map }) });
     const body = await response.json().catch(() => ({}));
     return response.ok ? body : { error: body.error ?? 'workspace_failed' };
   } catch { return { error: 'offline' }; }
@@ -34,7 +34,7 @@ export async function createWorkspace(name: string, template: Template, key = ''
 export async function fetchWorkspace(slug: string): Promise<{ name: string; template: 'office' | 'empty'; map: string } | null> {
   const query = new URLSearchParams(location.search);
   if (!query.has('online') && query.get('offline') !== '0') return null;
-  try { const response = await fetch(officeEndpoint(`/api/workspaces/${encodeURIComponent(slug)}`)); if (!response.ok) return null; const body = await response.json(); return { name: body.name, template: body.template === 'empty' ? 'empty' : 'office', map: body.map ?? 'vivo' }; } catch { return null; }
+  try { const response = await workspaceRequest(`/api/workspaces/${encodeURIComponent(slug)}`); if (!response.ok) return null; const body = await response.json(); return { name: body.name, template: body.template === 'empty' ? 'empty' : 'office', map: body.map ?? 'vivo' }; } catch { return null; }
 }
 export async function fetchWorkspaceName(slug: string): Promise<string | null> { return (await fetchWorkspace(slug))?.name ?? null; }
 /** "Today", "Yesterday", "3 days ago"… in the interface language. */
@@ -46,18 +46,18 @@ export function visitedLabel(time: number, locale: string) {
 }
 export async function renameWorkspace(slug: string, name: string, key = '', admin = ''): Promise<{ slug: string; name: string } | { error: string }> {
   try {
-    const response = await fetch(officeEndpoint(`/api/workspaces/${encodeURIComponent(slug)}`), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, key, admin }) });
+    const response = await workspaceRequest(`/api/workspaces/${encodeURIComponent(slug)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, key, admin }) });
     const body = await response.json().catch(() => ({}));
     return response.ok ? body : { error: body.error ?? 'workspace_failed' };
   } catch { return { error: 'offline' }; }
 }
 export type ServerWorkspace = { slug: string; name: string; map: string; createdAt: string | null; online: number; main: boolean };
 export async function listWorkspaces(key = ''): Promise<ServerWorkspace[] | null> {
-  try { const response = await fetch(officeEndpoint(`/api/workspaces${key ? `?key=${encodeURIComponent(key)}` : ''}`)); return response.ok ? (await response.json()).workspaces : null; } catch { return null; }
+  try { const response = await workspaceRequest(`/api/workspaces${key ? `?key=${encodeURIComponent(key)}` : ''}`); return response.ok ? (await response.json()).workspaces : null; } catch { return null; }
 }
 export async function deleteWorkspace(slug: string, key = '', admin = ''): Promise<{ ok: true } | { error: string }> {
   try {
-    const response = await fetch(officeEndpoint(`/api/workspaces/${encodeURIComponent(slug)}`), { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, admin }) });
+    const response = await workspaceRequest(`/api/workspaces/${encodeURIComponent(slug)}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, admin }) });
     const body = await response.json().catch(() => ({}));
     return response.ok ? { ok: true } : { error: body.error ?? 'workspace_failed' };
   } catch { return { error: 'offline' }; }
