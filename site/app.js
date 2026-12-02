@@ -183,3 +183,5 @@ function closeMeeting(){meetMini=false;meet.end()}
 meet.onPhase(phase=>{meetMini=phase==='IDLE'||phase==='PRESSING'||phase==='DRAGGING'||phase==='SNAPPING'});
 $('logout').addEventListener('click',closeMeeting);
 meetButton.onclick=async()=>{if(meet.isLive()){setMeetMini(false);return}meetButton.disabled=true;try{await ensureSession();if(!auth.isAdmin())throw Error('Disponible para administradores');const response=await fetch(meetOrigin+'/meet-api/create',{method:'POST',headers:{Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},body:'{}'});if(!response.ok)throw Error('No se pudo crear reunión ('+response.status+')');const room=await response.json();const guest=meetOrigin+'/meet-mesh.html#'+new URLSearchParams({id:room.id,key:room.guest,role:'guest'});const host=meetOrigin+'/meet-mesh.html#'+new URLSearchParams({id:room.id,key:room.host,role:'host'});meet.open({src:host,guest});}catch(e){status(e.message)}finally{meetButton.disabled=false}};
+
+// Release: authoritative archived seller directory.
