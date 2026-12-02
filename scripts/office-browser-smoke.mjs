@@ -43,7 +43,7 @@ try {
  console.log('Offline isolation and two real browser WebSocket sessions passed');
 } finally {await browser.close();await fixture.close();await rm(dataDir,{recursive:true,force:true});}
 
-async function pageForDenied(browser) {
+async function pageForDenied(browser,origin) {
  const page=await browser.newPage();
  await page.goto(origin+'/health');
  return page.evaluate(origin=>new Promise((resolve,reject)=>{
@@ -51,5 +51,5 @@ async function pageForDenied(browser) {
    const timeout=setTimeout(()=>reject(Error('Missing office response')),8000);
    ws.onopen=()=>ws.send(JSON.stringify({type:'join',name:'Test'}));
    ws.onmessage=e=>{clearTimeout(timeout);resolve(JSON.parse(e.data).code);ws.close()};
- }));
+ }),origin);
 }
