@@ -974,3 +974,17 @@ button .avatar { pointer-events: none; }
 .adaptive-hud .panel-people .office-places summary,.adaptive-hud .panel-people .area-row{min-height:44px;padding:6px 4px}
 .adaptive-hud .panel-people .sidebar-foot{margin:0;flex:none}
 }
+
+/* Mobile chat: compact navigation, independent scrolling and keyboard-safe composer. */
+@media (pointer:coarse), (max-width:800px){
+.adaptive-hud .side-panel.panel-chat{position:fixed;left:64px;right:8px;top:calc(env(safe-area-inset-top,0px) + 60px);bottom:auto;width:auto;max-width:340px;max-height:48dvh;padding:8px;border-radius:16px;z-index:48;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+.adaptive-hud .panel-chat .invite-card{display:none}
+.adaptive-hud .panel-chat .chat-sidebar{flex:0 1 auto;margin:0;padding:0;overflow:auto}
+.adaptive-hud .panel-chat .panel-search{min-height:44px;margin:4px 0}
+.adaptive-hud .panel-chat input,.adaptive-hud .chat-composer textarea{font-size:16px}
+.adaptive-hud .panel-chat .chat-nav-row{min-height:44px}
+.adaptive-hud .panel-chat .chat-section-toggle{min-height:44px}
+.adaptive-hud .chat-view{min-height:0;overflow:hidden}
+.adaptive-hud .chat-composer{min-height:52px;margin:4px 8px 8px}
+.adaptive-hud .chat-composer textarea{max-height:96px;padding:8px}
+}
