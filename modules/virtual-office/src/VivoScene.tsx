@@ -20,6 +20,7 @@ import { AVATAR_FRAME_URLS, AVATAR_SPRITE, avatarFrame, walkFrameAt } from './av
 import { locale, t } from './i18n';
 import { lookFrames, lookKey, sanitizeLook } from './avatarLook';
 import { isTelevision } from './keloTv/catalog';
+import { isComputerKind } from './remoteBrowser/computers';
 
 type Seat = ReturnType<typeof getOfficeSeats>[number];
 type Props = {
@@ -560,7 +561,7 @@ export default function VivoScene({ participants, selfId, objects, zoom, simplif
       }
       return tiles;
     };
-    return all.filter(object => isTelevision(object.kind) || interactions[object.id.replace(/^object:/, '')] || interactions[object.id]).map(object => ({ id: object.id.replace(/^object:/, ''), object, tiles: isTelevision(object.kind) ? around(object) : (object.blocks?.length ? object.blocks : [[Math.floor(object.x / TILE), Math.floor((object.y - 1) / TILE)]]) as number[][] }));
+    return all.filter(object => isTelevision(object.kind) || isComputerKind(object.kind) || interactions[object.id.replace(/^object:/, '')] || interactions[object.id]).map(object => ({ id: object.id.replace(/^object:/, ''), object, tiles: isTelevision(object.kind) || isComputerKind(object.kind) ? around(object) : (object.blocks?.length ? object.blocks : [[Math.floor(object.x / TILE), Math.floor((object.y - 1) / TILE)]]) as number[][] }));
   }, [baseObjects, objects, interactions]);
   const selfTile = self ? tileOf(self.seatId ? self : local) : null;
   const nearInteractive = !editingMode && selfTile ? interactive.find(item => item.tiles.some(([tx, ty]) => Math.max(Math.abs(tx - selfTile.tx), Math.abs(ty - selfTile.ty)) <= 1)) ?? null : null;
