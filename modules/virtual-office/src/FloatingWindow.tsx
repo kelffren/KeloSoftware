@@ -44,6 +44,9 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const pinch=useRef<{base:Geometry;distance:number;cx:number;cy:number;next:Geometry}|null>(null);
  const [pinching,setPinching]=useState(false);
  const frame=useRef(0);
+ const velocity=useRef({x:0,y:0,t:0,vx:0,vy:0});
+ const guideX=useRef<HTMLDivElement>(null),guideY=useRef<HTMLDivElement>(null);
+ function hideGuides(){if(guideX.current)guideX.current.style.display='none';if(guideY.current)guideY.current.style.display='none';}
  const animation=useRef<Animation|null>(null);
  useEffect(()=>()=>animation.current?.cancel(),[]);
  const hold=useRef<number>(0);
@@ -78,7 +81,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const [a,b]=Array.from(touches.current.values());
  const base=drag.current?.next??g;
  pinch.current={base,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,next:base};
- drag.current=null;window.clearTimeout(hold.current);cancelAnimationFrame(frame.current);frame.current=0;
+ drag.current=null;hideGuides();window.clearTimeout(hold.current);cancelAnimationFrame(frame.current);frame.current=0;
  suppressClick.current=true;setPinching(true);setOrganizing(false);
  for(const pointer of touches.current.keys())surface.current?.setPointerCapture(pointer);
  e.preventDefault();return;
@@ -88,6 +91,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(drag.current)return;
  suppressClick.current=false;
  if(!resize&&!organizing&&target.closest('button,a,input,textarea,select,video,audio,iframe,canvas,[contenteditable],[role="slider"],[data-no-drag]'))return;
+ velocity.current={x:e.clientX,y:e.clientY,t:performance.now(),vx:0,vy:0};
  drag.current={g,x:e.clientX,y:e.clientY,resize,pointer:e.pointerId,active:false,next:g};
  if(!resize){hold.current=window.setTimeout(()=>{if(!drag.current||drag.current.active)return;setOrganizing(true);suppressClick.current=true;surface.current?.setPointerCapture(e.pointerId);},350);}
  }
@@ -105,12 +109,16 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  }
  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
  const dx=e.clientX-d.x,dy=e.clientY-d.y;
+ const now=performance.now(),v=velocity.current,dt=Math.max(1,now-v.t);velocity.current={x:e.clientX,y:e.clientY,t:now,vx:dt>100?0:.5*v.vx+.5*(e.clientX-v.x)/dt,vy:dt>100?0:.5*v.vy+.5*(e.clientY-v.y)/dt};
  if(!d.active){if(Math.hypot(dx,dy)<6)return;d.active=true;window.clearTimeout(hold.current);suppressClick.current=true;surface.current?.setPointerCapture(e.pointerId);}
  e.preventDefault();e.stopPropagation();
+ const raw={...d.g,x:d.g.x+dx,y:d.g.y+dy};
  d.next=d.resize?clamp({...d.g,w:d.g.w+dx,h:d.g.h+dy}):magnet({...d.g,x:d.g.x+dx,y:d.g.y+dy},id);
+ if(!d.resize){const snap=magnet(raw,id,true);if(guideX.current){guideX.current.style.display=Math.abs(snap.x-raw.x)>1&&Math.abs(snap.x-raw.x)<24?'block':'none';guideX.current.style.left=snap.x+'px';}if(guideY.current){guideY.current.style.display=Math.abs(snap.y-raw.y)>1&&Math.abs(snap.y-raw.y)<24?'block':'none';guideY.current.style.top=snap.y+'px';}}
  if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;const v=drag.current,el=surface.current;if(!v||!el)return;if(v.resize){el.style.width=v.next.w+'px';el.style.height=v.next.h+'px';}else el.style.transform='translate3d('+(v.next.x-v.g.x)+'px,'+(v.next.y-v.g.y)+'px,0)';});
  }
  function end(e:PointerEvent<HTMLElement>){
+ hideGuides();
  touches.current.delete(e.pointerId);
  const p=pinch.current;
  if(p){
@@ -125,6 +133,8 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(!d.active)return;
  let next=d.next;
  if(!d.resize&&e.type==='pointerup'){
+ const v=velocity.current;const fresh=performance.now()-v.t<85;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(fresh&&!reduced&&Math.hypot(v.vx,v.vy)>.45){const cap=(n:number)=>Math.max(-72,Math.min(72,n*65));next=clamp({...next,x:next.x+cap(v.vx),y:next.y+cap(v.vy)});}
  next=magnet(next,id,true);
  }
  const final=clamp(next);
@@ -134,10 +144,10 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(Math.abs(dx)+Math.abs(dy)>1)animation.current=surface.current?.animate([{transform:`translate3d(${dx}px,${dy}px,0)`},{transform:'translate3d(0,0,0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'})??null;
  }
  }
- return <section ref={surface} role="region" aria-label={title} onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',boxSizing:'border-box',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:(organizing||pinching)?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:activeWindow===id?'0 16px 40px #0008':'0 8px 24px #0005',overflow:'hidden'}}>
+ return <><div ref={guideX} aria-hidden="true" style={{display:'none',position:'fixed',top:0,bottom:0,width:1,background:'#83b8ff',pointerEvents:'none',zIndex:2147482999}}/><div ref={guideY} aria-hidden="true" style={{display:'none',position:'fixed',left:0,right:0,height:1,background:'#83b8ff',pointerEvents:'none',zIndex:2147482999}}/><section ref={surface} role="region" aria-label={title} onPointerDown={e=>start(e)} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;}}} onKeyDown={e=>e.stopPropagation()} style={{position:'fixed',boxSizing:'border-box',touchAction:'none',left:max&&!min?0:g.x,top:max&&!min?0:g.y,width:max&&!min?'100vw':g.w,height:min?44:max?'100dvh':g.h,zIndex:z,display:min?'none':'flex',flexDirection:'column',background:clear?'#14141473':'#17212e',backdropFilter:clear?'blur(16px)':undefined,WebkitBackdropFilter:clear?'blur(16px)':undefined,color:'#fff',border:(organizing||pinching)?'2px solid #83b8ff':clear?'1px solid #ffffff38':'1px solid #64748b',borderRadius:max?0:16,boxShadow:activeWindow===id?'0 16px 40px #0008':'0 8px 24px #0005',overflow:'hidden'}}>
  <style>{'@keyframes keloWindowWiggle{0%,100%{rotate:-0.65deg}50%{rotate:0.65deg}} @media(prefers-reduced-motion:reduce){[data-kelo-organizing]{animation:none!important}}'}</style>
  <header onDoubleClick={e=>{if(!(e.target as HTMLElement).closest('button'))setMax(v=>!v);}} data-kelo-organizing={organizing?true:undefined} style={{animation:organizing?'keloWindowWiggle 180ms ease-in-out infinite':undefined,display:'flex',alignItems:'center',minHeight:42,gap:6,padding:'0 8px',background:clear?'#14141499':'#263548'}}><strong style={{flex:1,touchAction:'none',cursor:'grab',overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>{pinching?'Ajustar tamaño · '+title:organizing?'Mover · '+title:title}</strong><button type="button" aria-label={min?'Restaurar':'Minimizar'} onClick={()=>setMin(v=>!v)}>{min?'▣':'−'}</button><button type="button" aria-label="Maximizar o restaurar" onClick={()=>{setMin(false);setMax(v=>!v);}}>□</button><button type="button" aria-label="Cerrar" onClick={onClose}>×</button></header>
  <div style={{flex:1,minHeight:0,overflow:'auto',overscrollBehavior:'contain',display:min?'none':'block'}}>{children}</div>
  {!min&&!max&&<div aria-hidden="true" onPointerDown={e=>start(e,true)} style={{position:'absolute',bottom:0,right:0,width:22,height:22,touchAction:'none',cursor:'nwse-resize',background:'linear-gradient(135deg,transparent 50%,#64748b 50%)'}}/>}
- </section>;
+ </section></>;
 }
