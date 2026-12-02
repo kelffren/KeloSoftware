@@ -150,7 +150,7 @@ export function RadioWindow({ onClose }: { onClose: () => void }) {
     <div className="radio-root" data-testid="radio-window" data-status={snap.status} data-engine={snap.engine ?? ''}>
       <section className="radio-player" aria-label={t('Reproductor')}>
         <div className="radio-now">
-          <Logo station={art} size={56} />
+          <Logo station={art} size={72} />
           <div className="radio-now-text">
             <strong data-testid="radio-station-name">{snap.station?.name ?? t('Elige una emisora')}</strong>
             <span className="radio-title" data-testid="radio-now-title" data-source={now.source} title={now.reason ? t('Sin metadatos: {reason}', { reason: now.reason }) : undefined}>{nowText}</span>
@@ -161,7 +161,7 @@ export function RadioWindow({ onClose }: { onClose: () => void }) {
         </div>
         <Visualizer live={live} real={snap.visual === 'analyser'} />
         <div className="radio-controls">
-          <button type="button" className="radio-btn radio-play" data-testid="radio-toggle" disabled={!snap.station} aria-label={live || busy ? t('Pausar') : t('Reproducir')} onClick={toggleRadio}>{live || busy ? <Pause size={20} /> : <Play size={20} />}</button>
+          <button type="button" className="radio-btn radio-play" data-testid="radio-toggle" disabled={!snap.station} aria-label={live || busy ? t('Pausar') : t('Reproducir')} onClick={toggleRadio}>{live || busy ? <Pause size={22} /> : <Play size={22} />}</button>
           <button type="button" className="radio-btn" aria-label={t('Detener')} disabled={!snap.station} onClick={stopRadio}><Square size={17} /></button>
           {snap.status === 'error' && <button type="button" className="radio-btn" aria-label={t('Reintentar')} onClick={retryStation}><RotateCw size={17} /></button>}
           <span className="radio-volume">{snap.volume === 0 ? <VolumeX size={17} /> : <Volume2 size={17} />}
