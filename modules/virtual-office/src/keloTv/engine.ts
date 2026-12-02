@@ -1,5 +1,6 @@
 import { TV_CHANNELS, channelById, type TvChannel } from "./catalog";
 import { clampSeek, readProgress, safeHttps, writeProgress } from "../keloEntertainment/media.js";
+import { createPicturePause } from "./picturePause.js";
 
 export type TvMode = "expanded" | "wall" | "float" | "cinema";
 export type MediaKind = "video" | "audio" | "embed" | "game";
@@ -35,6 +36,7 @@ let snapshot: TvSnapshot = {
   error: "",
 };
 let video: HTMLVideoElement | null = null;
+const picturePause = createPicturePause();
 let generation = 0;
 let lastTick = 0;
 
@@ -70,7 +72,8 @@ export function ensureVideo() {
   node.style.objectFit = "cover";
   node.style.background = "#000";
   node.style.pointerEvents = "none";
-  node.addEventListener("playing", () => publish({ playing: true, error: "" }));
+  node.addEventListener("play", () => { picturePause.guard(node); });
+  node.addEventListener("playing", () => { if (picturePause.guard(node)) return; publish({ playing: true, error: "" }); });
   node.addEventListener("pause", () => publish({ playing: false }));
   node.addEventListener("timeupdate", () => {
     if (!snapshot.televisionId) return;
@@ -99,6 +102,7 @@ function startUrl(url: string, id: string, title: string, kind: "video" | "audio
   }
   const node = ensureVideo();
   const ticket = ++generation;
+  picturePause.wantResume();
   node.src = safe;
   node.volume = snapshot.volume;
   node.muted = snapshot.muted || !gesture;
@@ -114,6 +118,8 @@ function startUrl(url: string, id: string, title: string, kind: "video" | "audio
     try { localStorage.setItem(LAST_KEY, channelIdFor(id)); } catch { /* ignore */ }
   };
   node.play().then(() => finish(node.muted)).catch(() => {
+    // A pause for the YouTube tab rejects the pending play(); do not start it again behind the YouTube player.
+    if (picturePause.suspended || ticket !== generation) return;
     node.muted = true;
     node.play().then(() => finish(true)).catch(() => {
       if (ticket === generation) publish({ playing: false, error: "Toca el canal otra vez para iniciar la señal." });
@@ -200,8 +206,15 @@ export function setTvVolume(volume: number) {
   publish({ volume: next, muted: next === 0 });
 }
 
+/** The YouTube tab is on screen: pause and silence the IPTV picture (keeping the node), and keep it paused. Resumes on false if it was playing. */
+export function setPictureSuspended(on: boolean) {
+  if (on) picturePause.suspend(video);
+  else picturePause.release(video);
+}
+
 export function closeTelevision() {
   generation += 1;
+  picturePause.reset();
   if (video) {
     video.pause();
     video.removeAttribute("src");

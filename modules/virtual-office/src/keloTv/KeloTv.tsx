@@ -2,7 +2,7 @@ import { FloatingWindow } from '../FloatingWindow';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { YouTubePanel } from "./YouTubePanel";
 import { channelById } from "./catalog";
-import { closeTelevision, ensureVideo, getTvSnapshot, placeVideo, seekTv, setTvMode, setTvMuted, setTvVolume, subscribeTv, toggleTvPlayback } from "./engine";
+import { closeTelevision, ensureVideo, setPictureSuspended, getTvSnapshot, placeVideo, seekTv, setTvMode, setTvMuted, setTvVolume, subscribeTv, toggleTvPlayback } from "./engine";
 import { Entertainment } from "../keloEntertainment/Entertainment";
 import { KeloGame } from "../keloEntertainment/KeloGame";
 import { progressRatio } from "../keloEntertainment/media";
@@ -19,7 +19,6 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
   // IPTV | YouTube share this one window. The IPTV <video> node is never unmounted: on the YouTube tab it is paused and hidden.
   const [source, setSource] = useState<"iptv" | "youtube">("iptv");
   const youtube = source === "youtube";
-  const pausedForYoutube = useRef(false);
 
   useEffect(() => {
     if (snap.mode !== "wall" || !showPicture || youtube) return;
@@ -45,13 +44,8 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
   });
 
   useEffect(() => {
-    const node = ensureVideo();
-    if (youtube) {
-      if (!node.paused) { node.pause(); pausedForYoutube.current = true; }
-    } else if (pausedForYoutube.current) {
-      pausedForYoutube.current = false;
-      if (node.getAttribute("src")) void node.play().catch(() => undefined);
-    }
+    ensureVideo();
+    setPictureSuspended(youtube);
   }, [youtube]);
 
   const shell = useRef<HTMLElement>(null);
