@@ -1,0 +1,51 @@
+# KELO MASTER ENGINEERING MAP
+Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producción. Leer antes de modificar código. Fuentes: main inspeccionado y memoria operativa; verificar SHA actual antes de editar.
+## Entrada rápida
+| Qué buscas | Dónde empezar | Símbolo / responsabilidad |
+|---|---|---|
+| App comercial, login, administración | site/index.html, site/app.js, site/style.css | login, restore, enter, mountTeam, renderTeamDirectory, openSellerEditor, loadTeam |
+| Inicio y práctica | site/core/community-home.js, site/app.js | drawHome, homeAction, demoEnabled, practice |
+| Sesión y roles | site/core/auth-state.js, site/core/session-storage.js, site/core/navigation.js | createAuthState, authorized, createNavigation; permisos reales en backend |
+| CRM, oportunidades, agenda | site/commercial.js | commercialWorkspace; RPC y envío |
+| WhatsApp y Connect | site/core/whatsapp-connect.js, site/app.js, server.mjs, src/whatsapp/http.mjs | bindWhatsappConnect, openConnect, refresh, handleWebhook, mountWhatsappSignup |
+| Credenciales, permisos, estados WhatsApp | src/whatsapp/credentials.mjs, permissions.mjs, sessions.mjs, parser.mjs (todos bajo src/whatsapp/) | sealSecret, authorizeSignup, createSessionStore, nextStatus |
+| Métricas | site/modules/analytics/index.js | adminMetrics, drawAnalytics |
+| Teléfono comercial | site/kelo-phone.js, site/index.html | KeloPhone.register |
+| Meet comercial | site/core/meet-float.js, site/app.js, meet.mjs, server.mjs | mountMeetDock, setMeetMini, closeMeeting, mountMeet |
+| PWA, icono y actualización | site/pwa-update.js, site/sw.js, site/manifest.webmanifest, site/icons/kelo.svg | actualización, caché, instalación |
+| Turbo | site/core/turbo-runtime.js y turbo-*.js, docs/KELO-TURBO-ENGINE.md | warm, resourceBudget, delta, queue, leader, diagnostics, virtualThread, windowList |
+| API comercial | server.mjs, site/core/api-client.js | /health, /webhook, /api/accounts, /api/crm, /meet-api/create |
+| Oficina virtual: entrada | modules/virtual-office/src/App.tsx, main.tsx, config.ts | React; composición de ventanas, escena, chat, sesión |
+| Ventanas, minimizar, arrastrar, z-index | modules/virtual-office/src/FloatingWindow.tsx | FloatingWindow, SmartDock; no confundir con Meet comercial |
+| Teléfono virtual | modules/virtual-office/src/PhoneHome.tsx, phone-home.css (misma carpeta) | PhoneHome |
+| Pizarra | modules/virtual-office/src/Whiteboard.tsx | Whiteboard; almacenamiento local, no afirmar colaboración real |
+| Escena, movimiento y colisiones | modules/virtual-office/src/VivoScene.tsx, navigation.ts, scene.css | findTilePath, canStep, MIN_ZOOM |
+| Mapa y objetos | modules/virtual-office/shared/vivo-map.js, vivo-geometry.js, office-world.js, office-objects.js, office-seats.js, vivo-catalog.js (misma carpeta shared/) | AREAS, WORLD, CATALOG, asMapObject |
+| Avatares y arte | modules/virtual-office/src/AvatarEditor.tsx, avatarSprite.ts, avatarLook.ts, sprites/; public/assets/pixel/ bajo módulo | sprites, orientación, animación |
+| Chat virtual | modules/virtual-office/src/chat/ChatView.tsx, useOffice.ts | conversationKey, messageKey, useOffice; verificar integración comercial antes de afirmar |
+| Agenda virtual | modules/virtual-office/src/calendar/CalendarView.tsx | CalendarView |
+| Reuniones virtuales | modules/virtual-office/src/MeetingView.tsx, useMedia.ts, useSfu.ts; shared/office-meetings.js | audio/video, salas |
+| Televisión | modules/virtual-office/src/keloTv/catalog.ts, VivoScene.tsx, App.tsx | TV_CHANNELS, isTelevision; rastrear componente importado desde App |
+| Offline / online | modules/virtual-office/src/useOffice.ts, localOffice.js, config.ts; modules/virtual-office/server/index.mjs | officeIsOffline, createLocalOffice; mismo frontend, adaptadores distintos |
+| Build y publicación | modules/virtual-office/vite.config.ts, package.json; .github/workflows/pages.yml | npm test, npm run build, salida site/oficina |
+| Datos y permisos | Supabase: Auth, Postgres, RPC, Edge Functions; consultar migraciones y memoria operativa | kelo_team, kelo_accounts, kelo_messages; no guardar secretos aquí |
+## Arquitectura y reglas
+- main es referencia de integración. GitHub Pages publica site/; Render sirve backend Express y servicios online según configuración vigente. Supabase guarda datos comerciales. Verificar despliegue real por separado.
+- Oficina: editar fuente modules/virtual-office/src y shared; site/oficina es salida generada por Vite (emptyOutDir). No parchear bundles generados. modules/virtual-office/site/game.js existe; no asumir que sea entrada de producción: verificar build antes de editar.
+- Pages ejecuta tests y build de oficina, pruebas Turbo/Meet, genera version.json, iconos y manifiesto delta, Guardian y despliegue.
+- No duplicar CRM, chat, usuarios ni permisos para la oficina. Reutilizar contratos y adaptadores; integración compartida es objetivo, no hecho certificado.
+- Demo y real son modos permanentes; separar datos de práctica y producción. APIs oficiales, cero gasto nuevo sin permiso.
+## Roadmap de navegación
+- Comercial: R01–R10 en ROADMAP.md; evidencia en PROJECT_MEMORY.md.
+- Oficina: código presente en main (escena, chat, teléfono, ventanas, pizarra, TV); comprobar paridad offline/online, invitaciones, chat compartido, ventanas táctiles y colaboración antes de cerrar.
+- Rendimiento: Turbo y fluidez iOS; medir en dispositivo físico, no confundir CI con experiencia real.
+- Registro vendedor: verificar archivos y estado actual antes de implementar; no inventar ruta.
+## Protocolo de mantenimiento obligatorio
+1. Leer AGENTS.md y este mapa al iniciar cada sesión; localizar módulo y símbolo antes de buscar globalmente.
+2. Leer archivo real y dependencias; revisar rama/PR y SHA. No crear módulo paralelo si existe uno.
+3. Implementar en fuente, probar y publicar conforme a permisos y flujo de integración.
+4. En el mismo cambio actualizar este índice si se añade, mueve, elimina o cambia responsabilidad de un archivo. Registrar estado, evidencia y bloqueo en memoria/roadmap.
+5. Si se desconoce ruta, marcar pendiente de localizar, nunca inventar. No usar porcentajes sin evidencia.
+## Documentos canónicos
+[AGENTS](../AGENTS.md) · [Memoria](PROJECT_MEMORY.md) · [Roadmap](ROADMAP.md) · [Especificación](ESPECIFICACION-DE-SOFTWARE.md) · [Turbo](KELO-TURBO-ENGINE.md).
+Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaustivo de cada archivo ni auditoría de todos los despliegues.
