@@ -23,7 +23,7 @@ def audit(c):
         return dict(c,passed=False,first_frame_seconds=first,error=str(e))
 # Discover a bounded shortlist; public listing is not permission to publish.
 import urllib.request
-wanted = {"NASA TV","NASA+","NHK World Japan","Arirang TV","Red Bull TV","FashionTV","DW Español","Color Visión","Teleantillas","CDN","Telesistema","Telemicro","France 24 English","ABC News Live","CBS News"}
+wanted = {"Outside TV","Outside","GoPro TV","GoPro","Motorvision TV","Motorvision","WildEarth","Love Nature","NASA+","FailArmy","The Pet Collective","Explore.org","Explore","FashionTV","NASA TV","NASA+","NHK World Japan","Arirang TV","Red Bull TV","FashionTV","DW Español","Color Visión","Teleantillas","CDN","Telesistema","Telemicro","France 24 English","ABC News Live","CBS News"}
 try:
     with urllib.request.urlopen("https://iptv-org.github.io/iptv/index.m3u",timeout=20) as response:
         playlist=response.read(12_000_000).decode("utf-8","replace")
