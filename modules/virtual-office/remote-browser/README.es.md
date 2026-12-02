@@ -18,6 +18,10 @@ El encargo mencionaba Phaser y Colyseus. **No existen en el proyecto.** La ofici
 4. El cliente carga el viewer en el iframe y le pasa la sesión por `postMessage`. El viewer abre el WS a `/rb/ws` con el token en `Sec-WebSocket-Protocol` (`kelo-rb.v1`, `kelo-rb.token.<token>`), nunca en la URL ni en cookies.
 5. El token no se escribe en logs (hay tests que lo comprueban).
 
+## Botón y modo demo
+- **Botón:** en la barra de controles de la oficina, justo después de "Compartir pantalla": `IconButton` con `aria-label="Abrir navegador KELO"` y clase `kelo-browser-button` (`src/App.tsx`). Abre/cierra `RemoteBrowserWindow` igual que el aviso "Pulsa X" junto a un ordenador.
+- **Modo demo (`src/remoteBrowser/mockGateway.ts`):** GitHub Pages es estático y no puede ejecutar Chromium ni el gateway. Si la oficina está sin conexión, el gateway está desactivado/mal configurado/no responde (`disabled`, `misconfigured`, `unavailable`) o no hay respuesta en 7 s, la ventana ejecuta el mismo handshake contra un gateway simulado (token local `demo.*`, sin ningún poder) y muestra el rótulo visible **"modo demo"** con dos páginas de prueba (contador interactivo y un patrón animado que representa un stream) en un iframe `sandbox="allow-scripts"` con CSP sin red. **El modo demo no monta el viewer real**: es una simulación. Con un gateway configurado (`browser:session`) se usa siempre el real; `busy`/`full` siguen siendo errores reales. El botón "Usar gateway real" reintenta.
+
 ## Límites de recursos (planes gratis)
 - Un Chromium compartido para toda la oficina, no uno por usuario.
 - Por defecto: 5 espectadores, 4 pestañas, 45 s de inactividad sin espectadores y 180 s sin entrada del conductor (cierre con código 4408). Configurable con `KELO_MAX_VIEWERS`, `KELO_MAX_TABS`, `KELO_IDLE_NO_VIEWERS_MS`, `KELO_IDLE_NO_INPUT_MS`, `KELO_TOKEN_TTL_SECONDS`.
