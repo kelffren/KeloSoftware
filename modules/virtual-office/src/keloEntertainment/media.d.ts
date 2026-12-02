@@ -1,7 +1,10 @@
 export const PUBLIC_FILMS: readonly { identifier: string; title: string; year: string }[];
 export const NOT_CONNECTED: readonly { name: string; reason: string }[];
 export function safeHttps(raw: unknown): string | null;
+export function youtubeParse(raw: unknown): { id: string; error?: undefined } | { id?: undefined; error: "empty" | "invalid" | "not_youtube" | "playlist" | "no_video" | "bad_id" };
 export function youtubeId(raw: unknown): string | null;
+export function youtubeErrorText(code: string): string;
+export function youtubeThumb(id: string): string | null;
 export function youtubeEmbed(id: string): string | null;
 export function archivePlayable(files: { name?: string; size?: string | number; format?: string }[] | undefined): { name: string; size: number; rank: number } | null;
 export function archiveDownload(identifier: string, name: string): string | null;

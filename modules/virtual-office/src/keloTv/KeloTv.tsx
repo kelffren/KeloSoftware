@@ -1,5 +1,6 @@
 import { FloatingWindow } from '../FloatingWindow';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { YouTubePanel } from "./YouTubePanel";
 import { channelById } from "./catalog";
 import { closeTelevision, ensureVideo, getTvSnapshot, placeVideo, seekTv, setTvMode, setTvMuted, setTvVolume, subscribeTv, toggleTvPlayback } from "./engine";
 import { Entertainment } from "../keloEntertainment/Entertainment";
@@ -15,9 +16,13 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
   const showPicture = snap.mediaKind === "video" || snap.mediaKind === "audio";
   const canSeek = snap.duration > 1 && snap.mediaKind === "video" && !channel;
   const live = Boolean(channel) && snap.mediaKind === "video";
+  // IPTV | YouTube share this one window. The IPTV <video> node is never unmounted: on the YouTube tab it is paused and hidden.
+  const [source, setSource] = useState<"iptv" | "youtube">("iptv");
+  const youtube = source === "youtube";
+  const pausedForYoutube = useRef(false);
 
   useEffect(() => {
-    if (snap.mode !== "wall" || !showPicture) return;
+    if (snap.mode !== "wall" || !showPicture || youtube) return;
     let frame = 0;
     const follow = () => {
       const glass = document.querySelector(`[data-kelo-tv="${CSS.escape(televisionId)}"]`);
@@ -28,15 +33,26 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
     };
     follow();
     return () => cancelAnimationFrame(frame);
-  }, [snap.mode, televisionId, showPicture]);
+  }, [snap.mode, televisionId, showPicture, youtube]);
 
   useLayoutEffect(() => {
     const node = ensureVideo();
+    if (youtube) { node.style.display = "none"; return; }
     if (snap.mode === "wall" && showPicture) return;
     if (!showPicture) { node.style.display = "none"; return; }
     node.style.display = "block";
     if (!document.fullscreenElement && !((node as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean }).webkitDisplayingFullscreen)) placeVideo(screen.current);
   });
+
+  useEffect(() => {
+    const node = ensureVideo();
+    if (youtube) {
+      if (!node.paused) { node.pause(); pausedForYoutube.current = true; }
+    } else if (pausedForYoutube.current) {
+      pausedForYoutube.current = false;
+      if (node.getAttribute("src")) void node.play().catch(() => undefined);
+    }
+  }, [youtube]);
 
   const shell = useRef<HTMLElement>(null);
   const [videoOnly, setVideoOnly] = useState(false);
@@ -101,13 +117,18 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
         <button type="button" onClick={() => { closeTelevision(); onClose(); }}>{t("Cerrar")}</button>
       </div>
     </header>
-    {(snap.mode !== "wall" || !showPicture) && <div className={`kelo-tv-screen${snap.mediaKind === "audio" ? " is-audio" : ""}`} ref={screen} data-video-only={videoOnly ? true : undefined} style={videoOnly ? { position: "fixed", inset: 0, width: "100vw", height: "100dvh", maxHeight: "none", aspectRatio: "auto", zIndex: 2147483647, background: "#000" } : undefined}>
+    {snap.mode !== "cinema" && <div className="kelo-source" role="tablist" aria-label={t("Fuente de la televisión")} data-testid="kelo-source">
+      <button type="button" role="tab" aria-selected={!youtube} data-source="iptv" onClick={() => setSource("iptv")}>IPTV</button>
+      <button type="button" role="tab" aria-selected={youtube} data-source="youtube" onClick={() => { setSource("youtube"); if (videoOnly) leaveCinema(); }}>YouTube</button>
+    </div>}
+    {youtube && <YouTubePanel compact={snap.mode === "float"} />}
+    {(snap.mode !== "wall" || !showPicture) && <div hidden={youtube} className={`kelo-tv-screen${snap.mediaKind === "audio" ? " is-audio" : ""}`} ref={screen} data-video-only={videoOnly ? true : undefined} style={videoOnly ? { position: "fixed", inset: 0, width: "100vw", height: "100dvh", maxHeight: "none", aspectRatio: "auto", zIndex: 2147483647, background: "#000" } : undefined}>
       {videoOnly && <><style>{`.kelo-tv-screen:fullscreen { background:#000; width:100%; height:100%; } .kelo-tv-screen:fullscreen video, .kelo-tv-screen[data-video-only] video { object-fit:contain!important; }`}</style><button type="button" onClick={leaveCinema} style={{position:"absolute",top:"calc(12px + env(safe-area-inset-top))",right:12,zIndex:10}} aria-label="Salir de pantalla completa">×</button></>}
       {snap.mediaKind === "embed" && snap.embedUrl && <iframe className="kelo-tv-frame" src={snap.embedUrl} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}
       {snap.mediaKind === "game" && <KeloGame />}
       {showPicture && !videoOnly && <div className="kelo-tv-caption"><strong>{title}</strong>{live && <em>{t("EN DIRECTO")}</em>}</div>}
     </div>}
-    {snap.mode !== "wall" && <div className="kelo-transport">
+    {snap.mode !== "wall" && !youtube && <div className="kelo-transport">
       {showPicture && <button type="button" className="is-play" onClick={() => toggleTvPlayback()}>{snap.playing ? t("Pausa") : t("Reproducir")}</button>}
       {canSeek && <button type="button" onClick={() => seekTv(-10)}>{t("−10 s")}</button>}
       {canSeek && <button type="button" onClick={() => seekTv(10)}>{t("+10 s")}</button>}
@@ -117,9 +138,9 @@ export function KeloTv({ televisionId, onClose, onShare }: { televisionId: strin
       {snap.mode === "expanded" && <button type="button" className={glass ? "is-on" : ""} onClick={() => { setGlass(value => !value); tellWindow("glass"); }}>{t("Cristal")}</button>}
       <input type="range" min={0} max={1} step={0.05} value={snap.muted ? 0 : snap.volume} aria-label={t("Volumen")} onChange={event => setTvVolume(Number(event.target.value))} />
     </div>}
-    {canSeek && snap.mode !== "wall" && <div className="kelo-scrub" aria-hidden="true"><i style={{ width: `${progressRatio(snap.currentTime, snap.duration) * 100}%` }} /></div>}
-    {snap.error && <p className="kelo-tv-error">{t(snap.error)}</p>}
-    {snap.mode === "expanded" && <Entertainment nowTitle={title} onShare={onShare} />}
-    {snap.mode === "wall" && <p className="kelo-tv-wall-note">{showPicture ? t("El canal se ve en el televisor. Puedes seguir caminando.") : t("Este contenido sigue en la ventana. El televisor de la pared reproduce vídeo y radio.")}</p>}
+    {canSeek && snap.mode !== "wall" && !youtube && <div className="kelo-scrub" aria-hidden="true"><i style={{ width: `${progressRatio(snap.currentTime, snap.duration) * 100}%` }} /></div>}
+    {snap.error && !youtube && <p className="kelo-tv-error">{t(snap.error)}</p>}
+    {snap.mode === "expanded" && <div hidden={youtube}><Entertainment nowTitle={title} onShare={onShare} /></div>}
+    {snap.mode === "wall" && <p className="kelo-tv-wall-note">{youtube ? t("YouTube se ve solo en esta ventana. El televisor de la pared reproduce IPTV.") : showPicture ? t("El canal se ve en el televisor. Puedes seguir caminando.") : t("Este contenido sigue en la ventana. El televisor de la pared reproduce vídeo y radio.")}</p>}
   </section></FloatingWindow>;
 }

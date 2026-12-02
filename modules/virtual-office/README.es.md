@@ -269,6 +269,61 @@ Darle una estrella al repositorio y compartirlo con un equipo que trabaje en rem
 ## Navegador embebido (remote-browser)
 Un Chromium real compartido se abre en una ventana flotante desde cualquier ordenador de la oficina. Ver [`remote-browser/README.es.md`](remote-browser/README.es.md) y [`remote-browser/KELO-CHANGES.md`](remote-browser/KELO-CHANGES.md).
 
+## YouTube en la televisión
+
+La ventana de la televisión tiene ahora dos pestañas, **IPTV** y **YouTube**, dentro de la misma ventana flotante (mismo z-index y mismo arrastre). Cambiar de pestaña no cierra la ventana ni destruye el `<video>` del IPTV: el nodo se conserva, se pausa y se oculta, y al volver a IPTV se reanuda.
+
+### Qué se añadió
+
+| Archivo | Para qué |
+|---|---|
+| `src/keloTv/KeloTv.tsx` | Pestañas IPTV \| YouTube; el `<video>` IPTV se oculta y se pausa, nunca se desmonta. |
+| `src/keloTv/YouTubePanel.tsx` | Caja para pegar un enlace o ID, buscador de texto opcional, lista de resultados y reproductor. |
+| `react-lite-youtube-embed` 3.7.0 | Reproductor ligero: solo la miniatura hasta pulsar play; luego un iframe de `youtube-nocookie.com`. Licencia MIT, `peerDependencies: react >=18.2`, funciona con React 19. |
+| `src/keloEntertainment/media.js` | `youtubeParse()` (nuevo, devuelve `{id}` o `{error}`), `youtubeId()` (ahora lo usa), `youtubeErrorText()` y `youtubeThumb()`. |
+| `server/yt-search.mjs` | Endpoint `GET /api/yt/search?q=` (plan B, ver abajo). |
+| `src/FloatingWindow.tsx` | Marca `data-dragging` mientras se arrastra, redimensiona o pellizca; el CSS apaga `pointer-events` de los iframes en ese momento. |
+| `tests/yt-search.test.mjs` | 13 pruebas del analizador de enlaces y del servidor de búsqueda con proveedor simulado. |
+| `e2e/tv-youtube-e2e.mjs`, `e2e/tv-youtube-search-e2e.mjs` | Pruebas de navegador (Playwright + Chrome) en local y en la URL live. |
+
+**Enlaces aceptados** (con o sin `https://`): `watch?v=`, `youtu.be/`, `/embed/`, `/shorts/`, `/live/` y el ID de 11 caracteres (`/^[\w-]{11}$/`). Listas de reproducción, canales y otros dominios se rechazan con un mensaje claro. El reproductor siempre usa `youtube-nocookie.com`. No se carga la IFrame Player API (`iframe_api`): no se necesita control programático, así que no se descarga nada de YouTube hasta pulsar play.
+
+**Por qué `react-lite-youtube-embed` y no `lite-youtube-embed` vanilla:** es un componente React nativo (peer `react >=18.2`, compatible con React 19), evita registrar un custom element y se integra con el estado de la ventana. Se verificó en npm: MIT, 3.7.0.
+
+### Buscador por texto (opcional, apagado por defecto)
+
+`GET /api/yt/search?q=<2–100 caracteres>` devuelve `{ items: [{ id, title, channel, duration, thumb }], cached, source }`.
+
+- **Proveedores, en orden:** 1) YouTube Data API v3 (`search.list`), **solo si existe `YOUTUBE_API_KEY`** (la ruta oficial); 2) `youtubei.js` 18.3.0 (InnerTube), importado de forma perezosa en la primera búsqueda. No se usa ninguna instancia pública de Invidious o Piped.
+- **Protecciones:** consulta validada, 10 búsquedas por minuto por IP (la IP es la última entrada de `X-Forwarded-For`, la que añade el proxy de Render), 120 por hora en total, caché en memoria de 20 minutos (200 entradas), máximo 10 resultados, solo vídeos (cada nodo del parser se lee con su propio `try/catch`), tiempo límite de 6 s por proveedor y un circuito que se abre 10 minutos tras 3 búsquedas fallidas seguidas. Las miniaturas salen de `i.ytimg.com`, sin proxy.
+- **Degradación:** el cliente solo muestra la búsqueda si `/config` dice `ytSearch: true`. En GitHub Pages (estático, modo sin conexión) nunca lo dice, y si el servidor está dormido o falla, el panel se queda en **solo enlace/ID** con un aviso.
+
+### Variables de entorno
+
+| Variable | Efecto |
+|---|---|
+| `YT_SEARCH_ENABLED=1` | Activa el endpoint y `ytSearch: true` en `/config`. Sin ella no existe `/api/yt/search`. |
+| `YOUTUBE_API_KEY` | Clave gratuita de YouTube Data API v3. Con ella, la API oficial se usa primero (cupo por defecto: 100 búsquedas al día). |
+| `ALLOWED_ORIGINS` | Ya existía; debe incluir `https://kelffren.github.io` para que Pages pueda llamar al servidor. |
+
+### Límites en Render plan gratis
+
+Render gratis da **0.1 CPU y 512 MB de RAM**, se apaga tras 15 minutos sin tráfico y tarda cerca de 1 minuto en volver, y su disco es efímero (https://render.com/docs/free). Medido en local con Node 24: `youtubei.js` pasa el proceso de ~43 MB a ~140 MB (**+~100 MB**) tras importarlo y hacer varias búsquedas. Por eso se importa solo en la primera búsqueda. La RAM real del servicio `ws` en Render no se midió.
+
+### Riesgos
+
+- **Términos de YouTube.** Prohíben el acceso automatizado ("robots, botnets or scrapers") salvo con permiso. `youtubei.js` usa la API privada InnerTube, así que **no cumple estrictamente**. La única ruta conforme es la Data API v3 con clave más el reproductor oficial. Menor exposición: solo enlace/ID (el buscador viene apagado por defecto).
+- **Bloqueo de IP.** YouTube bloquea IPs de centros de datos con frecuencia. La búsqueda funcionó desde una IP de oficina; **no se probó desde Render**. Si falla, el circuito se abre y el panel cae a enlace/ID.
+- **Roturas del parser** (por ejemplo el issue #1330 de YouTube.js). La versión está fijada sin `^`; hay que actualizarla con pruebas.
+- **Dependencias.** `package-lock.json` se actualizó solo con las dos dependencias nuevas. `ws` sigue en 8.22.0 (deuda técnica conocida).
+
+### Qué falta
+
+- Probar `youtubei.js` desde el servicio real de Render y medir su RAM.
+- Decidir si se pide una `YOUTUBE_API_KEY` para tener una ruta conforme.
+- El televisor de la pared solo reproduce IPTV: YouTube se ve solo en la ventana.
+- Atajos curados de vídeos o un historial local, si se quiere una experiencia mejor sin buscador.
+
 <div align="center">
 
 **Hecho con ❤️ para todos los equipos, en todas partes.**

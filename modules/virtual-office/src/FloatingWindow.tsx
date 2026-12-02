@@ -82,7 +82,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const base=drag.current?.next??g;
  pinch.current={base,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,next:base};
  drag.current=null;hideGuides();window.clearTimeout(hold.current);cancelAnimationFrame(frame.current);frame.current=0;
- suppressClick.current=true;setPinching(true);setOrganizing(false);
+ suppressClick.current=true;setPinching(true);surface.current?.setAttribute("data-dragging","1");setOrganizing(false);
  for(const pointer of touches.current.keys())surface.current?.setPointerCapture(pointer);
  e.preventDefault();return;
  }
@@ -94,7 +94,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  surface.current?.setPointerCapture(e.pointerId);
  velocity.current={x:e.clientX,y:e.clientY,t:performance.now(),vx:0,vy:0};
  drag.current={g,x:e.clientX,y:e.clientY,resize,pointer:e.pointerId,active:false,next:g};
- if(!resize){hold.current=window.setTimeout(()=>{if(!drag.current||drag.current.active)return;setOrganizing(true);suppressClick.current=true;surface.current?.setPointerCapture(e.pointerId);},350);}
+ if(!resize){hold.current=window.setTimeout(()=>{if(!drag.current||drag.current.active)return;setOrganizing(true);suppressClick.current=true;surface.current?.setAttribute('data-dragging','1');surface.current?.setPointerCapture(e.pointerId);},350);}
  }
  function move(e:PointerEvent<HTMLElement>){
  if(touches.current.has(e.pointerId))touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -111,7 +111,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const d=drag.current;if(!d||d.pointer!==e.pointerId)return;
  const dx=e.clientX-d.x,dy=e.clientY-d.y;
  const now=performance.now(),v=velocity.current,dt=Math.max(1,now-v.t);velocity.current={x:e.clientX,y:e.clientY,t:now,vx:dt>100?0:.5*v.vx+.5*(e.clientX-v.x)/dt,vy:dt>100?0:.5*v.vy+.5*(e.clientY-v.y)/dt};
- if(!d.active){if(Math.hypot(dx,dy)<6)return;d.active=true;window.clearTimeout(hold.current);suppressClick.current=true;surface.current?.setPointerCapture(e.pointerId);}
+ if(!d.active){if(Math.hypot(dx,dy)<6)return;d.active=true;window.clearTimeout(hold.current);suppressClick.current=true;surface.current?.setAttribute('data-dragging','1');surface.current?.setPointerCapture(e.pointerId);}
  e.preventDefault();e.stopPropagation();
  const raw={...d.g,x:d.g.x+dx,y:d.g.y+dy};
  d.next=d.resize?clamp({...d.g,w:d.g.w+dx,h:d.g.h+dy}):magnet({...d.g,x:d.g.x+dx,y:d.g.y+dy},id);
@@ -119,7 +119,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;const v=drag.current,el=surface.current;if(!v||!el)return;if(v.resize){el.style.width=v.next.w+'px';el.style.height=v.next.h+'px';}else el.style.transform='translate3d('+(v.next.x-v.g.x)+'px,'+(v.next.y-v.g.y)+'px,0)';});
  }
  function end(e:PointerEvent<HTMLElement>){
- hideGuides();
+ hideGuides();surface.current?.removeAttribute('data-dragging');
  touches.current.delete(e.pointerId);
  const p=pinch.current;
  if(p){
