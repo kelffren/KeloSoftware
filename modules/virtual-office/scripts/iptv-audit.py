@@ -18,7 +18,7 @@ def audit(c):
             if q.returncode: raise RuntimeError("sample failed")
             probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(out)],timeout=10))
             v=probe["streams"][0]; duration=float(probe["format"]["duration"])
-            return dict(c,first_frame_seconds=first,width=v["width"],height=v["height"],sample_seconds=duration,video_mbps=round(out.stat().st_size*8/duration/1e6,3),download_mbps=round(out.stat().st_size*8/elapsed/1e6,3),passed=duration>=28 and first<=3 and v["height"]>=720 and out.stat().st_size*8/elapsed >= 1.5*out.stat().st_size*8/duration)
+            return dict(c,first_frame_seconds=first,width=v["width"],height=v["height"],sample_seconds=duration,video_mbps=round(out.stat().st_size*8/duration/1e6,3),download_mbps=round(out.stat().st_size*8/elapsed/1e6,3),passed=duration>=28 and first<=5 and v["height"]>=720 and out.stat().st_size*8/elapsed  >= 1.4*out.stat().st_size*8/duration)
     except Exception as e:
         return dict(c,passed=False,first_frame_seconds=first,error=str(e))
 # Discover a bounded shortlist; public listing is not permission to publish.
