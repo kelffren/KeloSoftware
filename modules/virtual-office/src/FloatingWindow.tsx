@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type PointerEvent } from 'react';
 let topLayer = 2000;
-type DockEntry={id:string;title:string;min:boolean;restore:()=>void;close:()=>void};
+type DockEntry={id:string;title:string;min:boolean;restore:()=>void;toggle:()=>void;close:()=>void};
 let entries:DockEntry[]=[];
 const listeners=new Set<()=>void>();
 function publish(next:DockEntry[]){entries=next;listeners.forEach(fn=>fn());}
@@ -9,7 +9,7 @@ const snapshot=()=>entries;
 export function SmartDock(){
  const apps=useSyncExternalStore(subscribe,snapshot,snapshot);
  if(!apps.length)return null;
- return <nav aria-label="Aplicaciones abiertas" style={{position:'fixed',bottom:'calc(8px + env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'90vw',display:'flex',gap:6,overflowX:'auto',padding:6,background:'#17212eeb',border:'1px solid #64748b',borderRadius:14,zIndex:2147483000}}>{apps.map(app=><button key={app.id} type="button" aria-label={'Restaurar '+app.title} onClick={app.restore} style={{whiteSpace:'nowrap',minHeight:38,padding:'4px 10px',opacity:app.min ? 0.7 : 1}}>{app.min?'○':'●'} {app.title}</button>)}</nav>;
+ return <nav aria-label="Aplicaciones abiertas" style={{position:'fixed',bottom:'calc(8px + env(safe-area-inset-bottom))',left:'50%',transform:'translateX(-50%)',maxWidth:'90vw',display:'flex',gap:6,overflowX:'auto',padding:6,background:'#17212eeb',border:'1px solid #64748b',borderRadius:14,zIndex:2147483000}}>{apps.map(app=><button key={app.id} type="button" aria-label={(app.min?'Restaurar ':'Minimizar ')+app.title} aria-pressed={!app.min} onClick={app.toggle} style={{whiteSpace:'nowrap',minHeight:38,padding:'4px 10px',opacity:app.min ? 0.7 : 1}}>{app.min?'○':'●'} {app.title}</button>)}</nav>;
 }
 
 type Geometry = { x:number; y:number; w:number; h:number };
@@ -22,7 +22,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false}:{id:strin
  const [g,setG]=useState<Geometry>(()=>{try {const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&['x','y','w','h'].every(k=>Number.isFinite(v[k])))return clamp(v);}catch{} return clamp(id==='phone'?{x:Math.max(0,window.innerWidth-350),y:24,w:330,h:Math.min(680,window.innerHeight-32)}:{x:20,y:72,w:560,h:440});});
  const [z,setZ]=useState(()=>++topLayer), [min,setMin]=useState(false), [max,setMax]=useState(false), [clear,setClear]=useState(glass);
  const closeRef=useRef(onClose);closeRef.current=onClose;
- useEffect(()=>{const entry:DockEntry={id,title,min,restore:()=>{setMin(false);setZ(++topLayer);},close:()=>closeRef.current()};publish([...entries.filter(e=>e.id!==id),entry]);return()=>publish(entries.filter(e=>e.id!==id));},[id,title,min]);
+ useEffect(()=>{const entry:DockEntry={id,title,min,restore:()=>{setMin(false);setZ(++topLayer);},toggle:()=>{setMin(!min);if(min)setZ(++topLayer);},close:()=>closeRef.current()};publish([...entries.filter(e=>e.id!==id),entry]);return()=>publish(entries.filter(e=>e.id!==id));},[id,title,min]);
  const drag=useRef<{g:Geometry;x:number;y:number;resize:boolean}|null>(null);
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(g));}catch{}},[key,g]);
  useEffect(()=>{const fit=()=>setG(clamp);window.addEventListener('resize',fit);return()=>window.removeEventListener('resize',fit);},[]);
