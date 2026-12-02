@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.vite/
+.cache/
+/tmp/
+.env
+.env.*
+!.env.example
+scripts/out/
+remote-browser-oss-agent-final.md
+# KELO: output of packages/viewer build:embed (copied to ../public/remote-browser/viewer by scripts/build-office-viewer.sh)
+dist-embed/

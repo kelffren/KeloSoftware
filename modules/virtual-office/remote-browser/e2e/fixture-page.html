@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>KELO e2e fixture</title>
+<style>body{font:16px system-ui;margin:24px;background:#fffbe6}#tick{font-weight:700}canvas{border:2px solid #333}</style></head>
+<body>
+<h1 id="title">Fixture page ALPHA</h1>
+<p>Counter: <span id="tick">0</span></p>
+<input id="name" placeholder="type here" aria-label="name">
+<button id="btn" onclick="document.getElementById('clicked').textContent='clicked '+(++window.n)">click me</button> <span id="clicked">not clicked</span>
+<p><a id="other" href="/second.html">go to second page</a></p>
+<!-- A live stream with no src URL: forces the viewer's WebRTC lane (the IPTV case). -->
+<video id="live" autoplay muted playsinline width="320" height="180"></video>
+<script>
+window.n = 0;
+let t = 0;
+setInterval(() => { document.getElementById('tick').textContent = String(++t); document.getElementById('live').setAttribute('data-tick', String(t)); }, 250);
+const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d');
+let f = 0; setInterval(() => { f++; g.fillStyle = `hsl(${(f * 7) % 360},80%,50%)`; g.fillRect(0, 0, 320, 180); g.fillStyle = '#fff'; g.font = '48px sans-serif'; g.fillText('LIVE ' + f, 40, 100); }, 50);
+document.getElementById('live').srcObject = c.captureStream(20);
+localStorage.setItem('secret', 'from-previous-user'); document.cookie = 'sess=abc; path=/';
+</script></body></html>
