@@ -46,3 +46,10 @@ leaseStorage.set({id:'third',at:clock});
 assert.equal(second.isLeader(),false);
 assert.equal(createLeader({storage:leaseStorage,now:()=>clock}).tick(),false);
 console.log('Expired and displaced leadership PASS');
+
+// A wall-clock rollback must not strand fallback leadership until the old clock catches up.
+clock = 100;
+assert.equal(first.tick(),true);
+assert.equal(first.isLeader(),true);
+assert.equal(second.tick(),false);
+console.log('Wall clock rollback recovery PASS');

@@ -10,7 +10,7 @@ export function createLeader({ id, storage, locks, now = Date.now, ttl = 4000 } 
     try {
       const current = storage?.get();
       if (!self || !storage?.set || !storage?.get) return false;
-      if (!current || !Number.isFinite(current.at) || time - current.at >= ttl || current.id === self) {
+      if (!current || !Number.isFinite(current.at) || time - current.at >= ttl || current.at > time || current.id === self) {
         storage.set({ id: self, at: time });
         const confirmed = storage.get();
         leader = confirmed?.id === self && confirmed?.at === time;
