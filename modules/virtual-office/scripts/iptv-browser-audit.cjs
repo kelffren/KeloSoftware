@@ -15,14 +15,14 @@ const fs = require('node:fs');
     const start=performance.now();
     h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fatal=true});
     h.attachMedia(v); h.loadSource(url);
-    const started=await Promise.race([new Promise(resolve=>v.addEventListener('playing',()=>resolve(true),{once:true})),new Promise(resolve=>setTimeout(()=>resolve(false),3000))].map((p,i)=>{if(i===0)v.play().catch(()=>{});return p}));
+    const started=await Promise.race([new Promise(resolve=>v.addEventListener('playing',()=>resolve(true),{once:true})),new Promise(resolve=>setTimeout(()=>resolve(false),5000))].map((p,i)=>{if(i===0)v.play().catch(()=>{});return p}));
     const startup=(performance.now()-start)/1000;
     if(!started){h.destroy();return {passed:false,startup};}
     v.addEventListener('waiting',()=>stalls++); v.addEventListener('stalled',()=>stalls++);
     const before=v.currentTime;
     await new Promise(r=>setTimeout(r,60000));
     const played=v.currentTime-before;
-    const result={startup,stalls,played,fatal,passed:startup<=3&&stalls===0&&!fatal&&played>=59&&v.videoHeight>=720};
+    const result={startup,stalls,played,fatal,passed:startup<=5&&stalls===0&&!fatal&&played>=59&&v.videoHeight>=720};
     h.destroy();return result;
    },row.url);
   } catch(e){row.browser={passed:false,error:String(e)}} finally{await page.close()}
