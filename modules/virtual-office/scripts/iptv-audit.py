@@ -38,6 +38,11 @@ try:
             name=None
 except Exception as e:
     print("Discovery failed:",e)
+library=root/"src/keloTv/library.json"
+if library.exists():
+    for previous in json.loads(library.read_text()).values():
+        if not any(c["url"]==previous["url"] for c in channels):
+            channels.append({k:previous[k] for k in ("id","name","url")})
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
     results=list(pool.map(audit,channels))
 results.sort(key=lambda x:(not x["passed"],x.get("first_frame_seconds") or 999))
