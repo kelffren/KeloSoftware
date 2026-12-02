@@ -1,5 +1,6 @@
 # Instrucciones obligatorias para agentes de IA y colaboradores
 ## Antes de trabajar
+0. Leer primero [KELO MASTER ENGINEERING MAP](docs/KELO-MASTER-ENGINEERING-MAP.md). Localizar archivo y símbolo; distinguir oficina virtual, comercial y salida generada. Actualizar el mapa en el mismo cambio si se modifica la estructura o responsabilidad de módulos.
 1. Leer [memoria operativa](docs/PROJECT_MEMORY.md), [roadmap](docs/ROADMAP.md) y [especificación](docs/ESPECIFICACION-DE-SOFTWARE.md).
 2. Consultar secciones aplicables de ambos documentos maestros y comprobar código, commits y estado real. Identificar tarea, alcance, dependencias y posibles conflictos con otros agentes.
 3. No sobrescribir trabajo ajeno: releer SHA antes de editar, usar ramas/PR cuando haya trabajo concurrente, reconciliar conflictos sin descartar cambios.
