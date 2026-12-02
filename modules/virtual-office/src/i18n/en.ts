@@ -577,4 +577,5 @@ export const EN: Record<string, string> = {
   "El enlace de YouTube no apunta a un vídeo.": "That YouTube link does not point to a video.",
   "El ID del vídeo no es válido: debe tener 11 caracteres (letras, números, - o _).": "The video ID is not valid: it must have 11 characters (letters, numbers, - or _).",
   "No pude leer ese enlace. Pega un enlace de YouTube o el ID de 11 caracteres.": "I could not read that link. Paste a YouTube link or the 11-character ID.",
+  "Abrir navegador web": "Open web browser",
 };

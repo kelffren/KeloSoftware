@@ -2,7 +2,7 @@ import { PhoneHome } from './PhoneHome';
 import { Whiteboard } from './Whiteboard';
 import { FloatingWindow, SmartDock } from './FloatingWindow';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Globe, Armchair, Headphones, ArrowDownLeft, RotateCw, Trash2, ArrowRight, Bell, Calendar, Check, ChevronDown, ChevronsLeft, CircleHelp, Coffee, Copy, DoorOpen, Gift, AtSign, CheckCheck, Circle, ExternalLink, Hand, Music, PictureInPicture2, Hash, Info, MousePointerClick, StickyNote, SmilePlus, Redo2, Undo2, Pencil as PencilIcon, Smile as SmileIcon, UserPen, LayoutGrid, Layers, Radio, SquarePen, Leaf, Link2, Lock, LocateFixed, LockOpen, LogOut, Map, MessageCircle, Mic, MicOff, Minus, Monitor, MoreHorizontal, Pencil, Plus, Search, Send, Settings2, Sparkles, Sun, Users, Video, VideoOff, X } from 'lucide-react';
+import { Globe, Compass, Armchair, Headphones, ArrowDownLeft, RotateCw, Trash2, ArrowRight, Bell, Calendar, Check, ChevronDown, ChevronsLeft, CircleHelp, Coffee, Copy, DoorOpen, Gift, AtSign, CheckCheck, Circle, ExternalLink, Hand, Music, PictureInPicture2, Hash, Info, MousePointerClick, StickyNote, SmilePlus, Redo2, Undo2, Pencil as PencilIcon, Smile as SmileIcon, UserPen, LayoutGrid, Layers, Radio, SquarePen, Leaf, Link2, Lock, LocateFixed, LockOpen, LogOut, Map, MessageCircle, Mic, MicOff, Minus, Monitor, MoreHorizontal, Pencil, Plus, Search, Send, Settings2, Sparkles, Sun, Users, Video, VideoOff, X } from 'lucide-react';
 import VivoScene, { MIN_ZOOM } from './VivoScene';
 import MeetingView, { type MeetingPanel } from './MeetingView';
 import ChatView, { conversationKey, messageKey, type Conversation } from './chat/ChatView';
@@ -40,6 +40,7 @@ import { closeTelevision, getTvSnapshot, openTelevision, setTvMuted } from './ke
 import { isTelevisionId } from './keloTv/ids';
 import { RemoteBrowserWindow } from './remoteBrowser/RemoteBrowserWindow';
 import { isComputerId } from './remoteBrowser/computers';
+import { WebBrowserWindow } from './webBrowser/WebBrowserWindow';
 import { officeEndpoint } from './config';
 
 /** Looks are remembered per browser and name, so two people sharing a browser keep their own avatars. */
@@ -173,6 +174,7 @@ export default function App() {
   const moreRef = useRef<HTMLDivElement>(null);
   const office = useOffice(room, profile);
   const [browserOpen, setBrowserOpen] = useState(false);
+  const [webBrowserOpen, setWebBrowserOpen] = useState(false);
   const openObject = (id: string) => {
     // A computer opens the shared browser instead of a note or link window.
     if (isComputerId(id, office.objects) && !office.interactions[id]) { setBrowserOpen(true); return; }
@@ -501,6 +503,7 @@ export default function App() {
           <button className={`media-control ${media.camera ? 'enabled' : 'muted'}`} disabled={!online || media.screen} onClick={() => void media.toggleCamera()} title={media.camera ? t('Apagar cámara') : t('Activar cámara')} aria-label={media.camera ? t('Apagar cámara') : t('Activar cámara')} aria-pressed={media.camera}>{media.camera ? <Video size={22} /> : <VideoOff size={22} />}</button>
           <IconButton label={media.screen ? t('Dejar de compartir') : t('Compartir pantalla')} active={media.screen} disabled={!online} onClick={() => void media.toggleScreen()}><Monitor size={21} /></IconButton>
           <IconButton label="Abrir navegador KELO" className="kelo-browser-button" active={browserOpen} onClick={() => setBrowserOpen(v => !v)}><Globe size={21} /></IconButton>
+          <IconButton label={t('Abrir navegador web')} className="kelo-webproxy-button" active={webBrowserOpen} onClick={() => setWebBrowserOpen(v => !v)}><Compass size={21} /></IconButton>
           <div className="reaction-wrap"><IconButton label={t('Enviar una reacción')} active={reactionMenu} disabled={!online} onClick={() => setReactionMenu(open => !open)}><SmilePlus size={21} /></IconButton>
             {reactionMenu && <div className="reaction-menu" role="menu">{['👍', '❤️', '😂', '🎉', '👏', '😮', '🙌', '🔥'].map(emoji => <button type="button" role="menuitem" key={emoji} onClick={() => { office.send({ type: 'react', emoji }); setReactionMenu(false); }}>{emoji}</button>)}</div>}</div>
           {meetingArea && <IconButton label={recordingMine ? t('Detener la grabación') : t('Grabar la reunión')} active={recordingMine} className={recordingMine ? 'recording' : ''} disabled={!online || (!!meeting?.recordingBy && !recordingMine)} onClick={() => office.send({ type: 'meeting:record', recording: !recordingMine })}><Circle size={18} fill={recordingMine ? 'currentColor' : 'none'} /></IconButton>}
@@ -714,6 +717,7 @@ export default function App() {
     {meetingFloat && meetingArea && <FloatingWindow id="meeting" title={roomLabel(meetingArea.id)} onClose={() => setMeetingFloat(false)}><div style={{height:'100%',display:'flex',flexDirection:'column'}}><MeetingView reactions={office.reactions} roomName={roomLabel(meetingArea.id)} meeting={meeting} people={meetingPeople} selfId={office.selfId} localStream={media.localStream} remoteStreams={remoteStreams} messages={meetingMessages} panel={meetingPanel} online={online} onPanel={setMeetingPanel} onSend={value => office.send({ type: 'chat', text: value, channel: 'meeting' })} onCopyLink={() => void copyMeetingLink(meetingArea.id)} /></div></FloatingWindow>}
     <SmartDock />
     {browserOpen && <RemoteBrowserWindow serverOrigin={officeEndpoint('/').replace(/\/$/, '') || location.origin} online={online} requestSession={office.requestBrowser} subscribe={office.subscribeBrowser} onClose={() => setBrowserOpen(false)} />}
+    {webBrowserOpen && <WebBrowserWindow serverOrigin={officeEndpoint('/').replace(/\/$/, '') || location.origin} online={online} requestSession={office.requestWebProxy} subscribe={office.subscribeWebProxy} onClose={() => setWebBrowserOpen(false)} />}
     {boardOpen && <FloatingWindow id="whiteboard" title="Pizarra KELO" onClose={() => setBoardOpen(false)}><Whiteboard storageKey={room + ':' + office.userId} /></FloatingWindow>}
     {phoneOpen && <FloatingWindow id="phone" title="Teléfono KELO" onClose={() => setPhoneOpen(false)}>
       <PhoneHome app={phoneApp} onHome={() => setPhoneApp('home')} onChat={() => setPhoneApp('chat')} onCalendar={() => setPhoneApp('calendar')} onBoard={() => setBoardOpen(true)} onInvite={showInvite} onMeeting={meetingArea ? () => {setMeetingView(false);setMeetingFloat(true);} : undefined} unread={totalUnread} online={online}>

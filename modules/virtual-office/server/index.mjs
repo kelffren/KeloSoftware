@@ -8,6 +8,7 @@ import { resolveSync as mapResolve } from './map-hooks.mjs';
 import { WebSocket, WebSocketServer } from 'ws';
 import { createRemoteBrowser, resolveRemoteBrowserConfig } from './remote-browser.mjs';
 import { createYtSearch, resolveYtSearchConfig } from './yt-search.mjs';
+import { createWebProxy, resolveWebProxyConfig } from './web-proxy.mjs';
 import { MEDIA_RADIUS, CHAT_RADIUS, sharesConversationArea as defaultSharesConversationArea } from '../shared/office-world.js';
 import { SEAT_INTERACTION_RADIUS } from '../shared/office-seats.js';
 import { catalogEntry } from '../shared/office-objects.js';
@@ -159,11 +160,15 @@ export async function startServer({
   remoteBrowser: remoteBrowserOptions = {},
   // Television YouTube text search (server/yt-search.mjs): off unless YT_SEARCH_ENABLED=1.
   ytSearch: ytSearchOptions = {},
+  // Embedded web browser forwarder (server/web-proxy.mjs): off unless WEB_PROXY_ENABLED=1 plus a secret and a host policy.
+  webProxy: webProxyOptions = {},
 } = {}) {
   const remoteBrowserConfig = resolveRemoteBrowserConfig(remoteBrowserOptions);
   const remoteBrowser = remoteBrowserConfig ? createRemoteBrowser(remoteBrowserConfig, { validOrigin: (request) => validOrigin(request.headers.origin, request.headers.host, allowedOrigins) }) : null;
   const ytSearchConfig = resolveYtSearchConfig(ytSearchOptions);
   const ytSearch = ytSearchConfig ? createYtSearch(ytSearchConfig) : null;
+  const webProxyConfig = resolveWebProxyConfig(webProxyOptions);
+  const webProxy = webProxyConfig ? createWebProxy(webProxyConfig) : null;
   const accounts = accountMode === 'off' ? null : createAccounts(dataDir);
   const loginRate = new Map();
   const workspaceRate = new Map();
@@ -459,10 +464,11 @@ export async function startServer({
     }
     const security = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' };
     if (remoteBrowser?.handleHttp(request, response)) return;
+    if (webProxy?.handleHttp(request, response, { validOrigin: (req) => validOrigin(req.headers.origin, req.headers.host, allowedOrigins), security })) return;
     if (ytSearch?.handleHttp(request, response, { validOrigin: (req) => validOrigin(req.headers.origin, req.headers.host, allowedOrigins), security })) return;
     if (request.method === 'GET' && request.url === '/config') {
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...security });
-      response.end(JSON.stringify({ accessRequired: !!accessKey, editPolicy, iceServers, accounts: accountMode, sfu: !!livekit, ytSearch: !!ytSearch }));
+      response.end(JSON.stringify({ accessRequired: !!accessKey, editPolicy, iceServers, accounts: accountMode, sfu: !!livekit, ytSearch: !!ytSearch, webProxy: !!webProxy }));
       return;
     }
     if (request.url === '/api/workspaces' || request.url?.startsWith('/api/workspaces/')) {
@@ -599,7 +605,7 @@ export async function startServer({
 
   wss.on('connection', (socket, slug) => {
     const now = Date.now();
-    const client = { socket, room: null, participant: null, alive: true, queue: Promise.resolve(), rate: { tokens: 120, at: now }, chatRate: { tokens: 8, at: now }, editRate: { tokens: 12, at: now }, browserRate: { tokens: 4, at: now } };
+    const client = { socket, room: null, participant: null, alive: true, queue: Promise.resolve(), rate: { tokens: 120, at: now }, chatRate: { tokens: 8, at: now }, editRate: { tokens: 12, at: now }, browserRate: { tokens: 4, at: now }, webProxyRate: { tokens: 4, at: now } };
     clients.add(client);
     const joinTimeout = setTimeout(() => { if (!client.participant) socket.close(1008, 'Join required'); }, 10_000);
     joinTimeout.unref();
@@ -698,6 +704,15 @@ export async function startServer({
           if (socket.readyState !== WebSocket.OPEN) return;
           if (session.error) return send(socket, { type: 'browser:error', code: session.error });
           send(socket, { type: 'browser:session', token: session.token, expiresAt: session.expiresAt, subprotocol: session.subprotocol, wsPath: '/rb/ws', assetPath: '/rb' });
+          break;
+        }
+        case 'webproxy:open': {
+          // The browser window asks for a forwarder token. Only a socket that already joined a room gets one; it answers this socket only.
+          if (!webProxy) return send(socket, { type: 'webproxy:error', code: 'disabled' });
+          if (!takeToken(client.webProxyRate, 4, 0.1)) return send(socket, { type: 'webproxy:error', code: 'busy' });
+          const session = webProxy.openSession(participant.userId ?? participant.id);
+          if (session.error) return send(socket, { type: 'webproxy:error', code: session.error });
+          send(socket, { type: 'webproxy:session', token: session.token, expiresAt: session.expiresAt, forwardPath: '/api/web-proxy/f' });
           break;
         }
         case 'chat': {
