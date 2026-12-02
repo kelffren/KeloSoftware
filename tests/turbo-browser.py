@@ -32,6 +32,7 @@ with sync_playwright() as p:
  dialog.get_by_role('button',name='Salir de la demo').click()
  # Seller receives a specific decision and the selected recipient gets the approved conversation.
  for outcome in ['elsewhere','unqualified','closed']:
+  pg.wait_for_function("location.hash === ''")
   pg.goto('http://localhost:8872/#demo');pg.reload()
   dlg=pg.locator('#practiceDialog')
   dlg.get_by_role('button',name='Solicitar este chat',exact=True).click()

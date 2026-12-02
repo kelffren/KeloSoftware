@@ -44,3 +44,13 @@ export async function signIn(kind: 'login' | 'register', form: { email: string; 
   setSession(data.token); return { account: data.user };
 }
 export async function signOut() { const token = sessionToken(); setSession(''); if (token) await post('/api/logout', { token }).catch(() => undefined); }
+
+export function staffToken() {
+  try { return sessionStorage.getItem('kelo.office.access') ?? ''; } catch { return ''; }
+}
+export function workspaceRequest(path: string, options: RequestInit = {}) {
+  const headers = new Headers(options.headers);
+  const token = staffToken();
+  if(token) headers.set('Authorization','Bearer '+token);
+  return fetch(officeEndpoint(path),{...options,headers});
+}

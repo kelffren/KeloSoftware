@@ -1,3 +1,4 @@
+import {staffToken} from './config';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Interaction, CalendarEvent, Channel, ChatMessage, DirectoryUser, FocusRoom, Meetings, OfficeObject, Participant, Signal } from './types';
 import { createLocalOffice } from './localOffice.js';
@@ -88,7 +89,7 @@ export function useOffice(room: string, profile: {name: string;color: string;ava
       }
       const ws=new WebSocket(`${location.hostname === 'kelffren.github.io' ? 'wss://kelo-office-shared.onrender.com' : `${location.protocol==='https:'?'wss':'ws'}://${location.host}`}/ws?room=${encodeURIComponent(room)}`);
       socket.current=ws;
-      ws.onopen=()=>{retries=0;ws.send(JSON.stringify({type:'join',...profileRef.current,userId:userIdRef.current}));};
+      ws.onopen=()=>{retries=0;ws.send(JSON.stringify({type:'join',staffToken:staffToken(),...profileRef.current,userId:userIdRef.current}));};
       ws.onmessage=(event)=>{
         let data;try {data=JSON.parse(event.data);}catch{return;}
         apply(data);
