@@ -34,3 +34,5 @@ Para cada función que se toque, anotar por separado el estado de demo, el estad
 | Bandeja de 100 conversaciones y prioridad manual | Implementada en práctica, con orden por vendedor durante la sesión | Pendiente de integración | Validar el flujo con vendedores antes de persistir prioridades por usuario |
 
 Demo de chats: pendientes por vendedor, decisión motivada, asignación entre vendedores y avisos internos individuales. En real siguen pendientes los motivos y las notificaciones de esta demo.
+
+| Control de computadora del administrador | Interfaz de encender/apagar con confirmación y simulación aislada, probada a 390 y 1280 px | Panel visible solo a administradores; pendiente de conexión, sin órdenes reales | Conectar servicio autenticado en PC y emisor de activación en su red; probar desde suspensión |

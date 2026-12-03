@@ -35,35 +35,7 @@ Validar en el número piloto una respuesta de vendedor a un destinatario de prue
 ## Registro de cada intervención
 Añadir una línea al finalizar, incluso si falla:
 Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y resultado (PASS/FAIL/NO PROBADO) | siguiente paso/bloqueo.
-2026-11-28 | ChatGPT | M07 | memoria y coordinación | docs/PROJECT_MEMORY.md | creación documental, sin prueba funcional | completar flujo vendedor.
-
-2026-11-28 | ChatGPT | M08/R11 | registrar oficina virtual para cohesión del equipo | docs/ROADMAP.md | documentación; NO PROBADO | implementar presencia tras validar identidad.
-
-2026-11-28 | ChatGPT | M09/R12 | registrar reputación y vitrina de seis logros | docs/ROADMAP.md | documentación; NO PROBADO | conservar prioridad R02; implementar R12 tras datos comerciales verificables.
-
-2026-11-29 UTC | Codex | CRM y vendedores | migraciones commercial_crm y commercial_agenda en Supabase, Edge kelo-crm-send v1 y vista CRM en Pages. Se reutiliza la oportunidad de WhatsApp. tests/commercial-crm.sql PASS con rollback (admin + dos vendedores, roles, agenda, no duplicación de reserva); prueba móvil de interfaz con API de prueba PASS para ambos roles; POST sin sesión 401. Entrega WhatsApp desde este flujo NO PROBADA. Umbral inicial 60 minutos.
-
-2026-11-29 UTC | ChatGPT | A00 modular foundation | extracción HTTP/identificadores y Analytics, contratos de frontera y registro de propietarios, smoke test añadido | 50fa700, 5c3ed68, 100d09c, ca6d2da, d3ab3df, c3d4334, a3e844d | NO PROBADO en navegador/CI | ejecutar pruebas y revisión PR antes de integrar; producción intacta.
-
-2026-11-29 UTC | ChatGPT | A00 QA | smoke Analytics, runner Node 22 y workflow modular-checks con permisos de lectura | d08399d, 96e4bf0, a78bc9a | ejecución CI pendiente | verificar PR 4 y conflictos antes de merge.
-
-2026-11-29 UTC | ChatGPT | A00 merge / A01 storage | PR4 merged 03160c3 after Modular checks and Inbox CI PASS; extracted session storage and trusted role predicate | 3484e3b, b49fae4 | A01 CI pendiente | isolate renewal state next.
-
-2026-11-29 UTC | ChatGPT | A01 renewal | PR5 merged 67f3eed after both CI PASS; renewal isolated by epoch, concurrent refresh deduplicated | 5fe24a3, 84b2cfd | new CI pendiente | verify before merge.
-
-2026-11-29 UTC | ChatGPT | A01 navigation | PR6 merged 7445a24 after both CI PASS; extracted navigation and UI role guard (not backend authorization) | f97459e, 28ca305 | new CI pendiente | verify before merge; auth state still in app.js.
-
-2026-11-29 UTC | ChatGPT | A01 auth state | PR7 merged 8cf1b49 after both CI PASS; private session state, token, role and epoch extracted | 23b2fd4, d159683 | CI pendiente | verify before merge; browser pilot pending.
-
-2026-11-29 UTC | ChatGPT | A00 boundaries | PR8 merged 91ee71d after both CI PASS; static dependency check and agent task template added | adc2938, d440da9, a02c0e0 | CI pendiente | verify before merge; path ownership and mandatory checks not enforced yet.
-
-2026-11-29 UTC | ChatGPT | A02 directory foundation | PR9 merged 1ba3836 after both CI PASS; directory adapter strips private fields and invalidates stale loads | 72f8f22, 587994a, bb6a88f, 9f415e5 | CI pendiente; no backend/UI integration | tenant-scoped directory RPC and authorization next. File ownership enforcement remains pending.
-
-2026-11-30 UTC | Grok | Turbo integrate | Une `5264783` con el arreglo de caché de `278d60e`. Cuarentena de arranque, desalojo, delta de WhatsApp en Connect Preview, anotación de envíos inciertos sin reintento, diagnóstico de admin. | este commit | Node turbo/modular PASS; navegador y Pages de este commit NO PROBADO | esperar el workflow Deploy y abrir la app publicada.
-
-2026-11-30 UTC | Codex | Turbo workspace | CRM virtualizado, Connect sin recarga, DDD y reclamaciones offline por usuario. Rama turbo/workspace-performance, migración turbo_crm_receipts aplicada. Prueba SQL transaccional PASS, Chromium CI 14 filas visibles de 1.000 y replay único, Node y Guardian aprobados. Validar Safari y uso con sesión real.
-
-2026-11-30 UTC | Grok | Meet float drag | El arrastre se cancelaba si el dedo se movía antes de 180 ms y Safari soltaba la captura. Ahora el movimiento inicia el arrastre, el toque se escucha en la capa superior y el iframe minimizado no recibe el dedo. | este commit | tests/meet-float.mjs y Chromium PASS; iPhone físico NO PROBADO | volver a abrir la app y arrastrar la ventana minimizada.
+Intervenciones de noviembre: [historial preservado](history/2026-11.md).
 
 ## Perfiles numerados de WhatsApp
 2026-12-01 UTC · Codex · Migración 20261201030000: numeración transaccional por cuenta sobre la ficha CRM, aplicada en Supabase. Prueba SQL con rollback: dos mensajes del mismo remitente conservan su ficha, un segundo remitente obtiene otra y el RPC de teléfonos requiere administrador. Alias en cola y agenda. Cambio de bandeja probado sintácticamente y con los ocho controles modulares; pendiente prueba visual tras publicación.
@@ -91,6 +63,8 @@ Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y r
 2026-12-01 UTC · Grok · Televisor: botón Completa (vídeo a toda la pantalla, Ventana para salir), Mini (ventana pequeña sobre la oficina) y Cristal (fondo translúcido). Mini arranca abajo a la izquierda y se puede arrastrar.
 
 2026-12-02 UTC · Codex · Registro de vendedores en /registro/, revisión en Admin Center, aislamiento RLS con rol candidato y autorización de oficina online. Migración seller_registration aplicada. Pruebas SQL transaccionales y móvil local ejecutadas. Pendiente correo de confirmación en producción.
+
+2026-12-03 UTC | Codex | Control de computadora, interfaz solicitada | Tarjeta compartida en Inicio y parte superior de Admin Center; visible a admin, demo aislada, confirmación de apagado, sin secretos ni llamadas de energía. | Rama codex/admin-computer-power, este commit; sin migración | PASS sintaxis, siete controles modulares y navegador Edge a 390/1280 px (admin/vendedor, logout, demo, cancelar/confirmar); integración física NO PROBADA | Conectar servicio autenticado en PC y emisor de activación en la LAN; suspensión primero.
 
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
