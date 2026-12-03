@@ -21,7 +21,7 @@ test('closing immediately persists latest movement and furniture', () => {
     const reopened = createLocalOffice('flush-test');
     assert.equal(reopened.debug().x, expected.x);
     assert.equal(reopened.debug().y, expected.y);
-    assert.deepEqual(reopened.debug().objects, expected.objects);
+    assert.deepEqual(reopened.debug().objects, JSON.parse(JSON.stringify(expected.objects)));
     assert.equal(reopened.debug().objects.length, 1);
     reopened.close();
   } finally {
