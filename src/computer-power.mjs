@@ -1,3 +1,4 @@
+import {createRemotePairing} from './remote-pairing.mjs';
 import {createHash, timingSafeEqual} from 'node:crypto';
 
 export function mountComputerPower(app,{agentHash,ownerId,lookupUser,now=Date.now,audit=entry=>console.info('computer-power',JSON.stringify(entry))}) {
@@ -27,6 +28,21 @@ export function mountComputerPower(app,{agentHash,ownerId,lookupUser,now=Date.no
       n();
     }catch{s.status(503).json({error:'No se pudo verificar tu sesión'})}
   };
+  const pairing=createRemotePairing({now});
+  app.post('/computer-api/agent/pairing',device,(_q,s)=>{
+    try{s.json(pairing.issue(ownerId,'primary-windows'))}
+    catch{s.status(429).json({error:'Pairing unavailable'})}
+  });
+  app.post('/computer-api/pairing/redeem',admin,(q,s)=>{
+    if(!enabled)return s.sendStatus(503);
+    const {id,secret}=q.body||{};
+    const result=pairing.redeem({id,secret,ownerId});
+    if(!result)return s.status(400).json({error:'Código inválido o caducado'});
+    s.json({deviceId:result.deviceId,verified:true});
+  });
+  app.post('/computer-api/agent/pairing/cancel',device,(_q,s)=>{
+    pairing.cancel(ownerId,'primary-windows');s.sendStatus(204);
+  });
   app.post('/computer-api/agent/poll',device,(q,s)=>{
     clean();lastSeen=now();
     const result=q.body?.result,command=result&&commands.get(result.id);
