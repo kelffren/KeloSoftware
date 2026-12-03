@@ -42,6 +42,15 @@ export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,
     shutdown.disabled=(practicing?!awake:!remote?.online)||confirming||busy||(!practicing&&remote?.lastCommand&&Date.now()-remote.lastCommand.createdAt<30000);
     controls.append(wake,shutdown);
     card.append(header,state,description,controls);
+    const remoteEntry=button('KELO Remote · Probar',()=>{
+      const panel=node('section');
+      panel.setAttribute('role','region');
+      panel.append(node('h3','KELO Remote'),node('p','Vista previa: la vinculación QR y el escritorio remoto todavía no están conectados.'));
+      const close=button('Cerrar',()=>{panel.remove();remoteEntry.disabled=false;remoteEntry.focus()});
+      panel.append(close);card.append(panel);remoteEntry.disabled=true;close.focus();
+    });
+    controls.append(remoteEntry);
+
     if(!practicing){
       if(readState)controls.append(button('Actualizar conexión',refresh));
       if(sendCommand){const check=button('Probar conexión',()=>command('check'));check.disabled=!remote?.online||busy||confirming;controls.append(check)}
