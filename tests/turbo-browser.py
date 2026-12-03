@@ -127,12 +127,20 @@ with sync_playwright() as p:
  offline=b.new_context()
  shell=offline.new_page()
  shell.goto('http://localhost:8872/')
- shell.wait_for_function("""async () => {
+ # Evaluate the async readiness result explicitly before disconnecting the browser.
+ # wait_for_function can resolve on the Promise itself before cache staging finishes.
+ for attempt in range(300):
+  ready = shell.evaluate("""async () => {
    const cache=await caches.open('kelo-os-objects-v1');
    const ready=await cache.match(location.origin+'/__kelo_meta__/ready');
-   return !!navigator.serviceWorker.controller && ready && await ready.json() ===
+   return !!navigator.serviceWorker.controller && !!ready && await ready.json() ===
      document.querySelector('meta[name=kelo-build]').content;
- }""")
+  }""")
+  if ready:
+   break
+  shell.wait_for_timeout(100)
+ else:
+  raise AssertionError('Release was not staged before the offline check')
  offline.set_offline(True)
  shell.reload(wait_until='domcontentloaded')
  shell.wait_for_selector('#login')

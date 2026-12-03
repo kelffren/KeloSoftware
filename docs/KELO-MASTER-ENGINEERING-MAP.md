@@ -4,6 +4,7 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 | Qué buscas | Dónde empezar | Símbolo / responsabilidad |
 |---|---|---|
 | App comercial, login, administración | site/index.html, site/app.js, site/style.css | login, restore, enter, mountTeam, renderTeamDirectory, openSellerEditor, loadTeam |
+| Control de computadora (interfaz) | site/core/computer-power.js; site/app.js; site/core/community-demo.js | mountComputerPower; Inicio y Admin Center, demo aislada; servicio real pendiente |
 | Inicio y práctica | site/core/community-home.js, site/app.js | drawHome, homeAction, demoEnabled, practice |
 | Sesión y roles | site/core/auth-state.js, site/core/session-storage.js, site/core/navigation.js | createAuthState, authorized, createNavigation; permisos reales en backend |
 | CRM, oportunidades, agenda | site/commercial.js | commercialWorkspace; RPC y envío |

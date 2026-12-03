@@ -1,3 +1,4 @@
+import {mountComputerPower} from './computer-power.js';
 import {sellers,submitRequest,decide} from './practice-requests.js';
 import {action,drawHome,homeAction,node} from './community-home.js';
 import {createPracticeInbox,renderPracticeInbox} from './practice-inbox.js';
@@ -60,6 +61,7 @@ export function startPractice(dialog,onClose,initial='home'){
       }));
     }
     const body=node('div');dialog.replaceChildren(bar,roles,body);
+    if(role==='admin'&&['home','admin'].includes(view)){const power=node('div');body.append(power);mountComputerPower(power,{isAdmin:()=>role==='admin',demo:true})}
     if(view==='notices'){
       body.append(node('h2','Mis avisos'),action('Volver a la bandeja',()=>move('inbox')));
       const mine=model.notices.filter(n=>n.to===model.seller);
