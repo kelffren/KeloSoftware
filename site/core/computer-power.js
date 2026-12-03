@@ -1,8 +1,22 @@
 import {node} from './community-home.js';
 
-// Interface only. No power command or credentials are sent by this module.
-export function mountComputerPower(root,{isAdmin=()=>false,demo=false}={}) {
+export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,sendCommand}={}) {
   let practicing=demo,awake=false,stopped=false,confirming=false;
+  let remote=null,busy=false,message='',epoch=0;
+  async function refresh(){
+    if(!isAdmin()||practicing||busy||!readState)return;
+    const current=epoch;
+    try{const value=await readState();if(current!==epoch||!isAdmin())return;remote=value;message=''}
+    catch{if(current!==epoch)return;remote=null;message='No se pudo consultar la conexión. Vuelve a actualizar.'}
+    paint();
+  }
+  async function command(action){
+    if(!isAdmin()||practicing||busy||!sendCommand||!remote?.online)return;
+    const current=epoch;busy=true;confirming=false;message='Enviando orden…';paint();
+    try{const result=await sendCommand({id:crypto.randomUUID(),action,confirmed:action==='shutdown'});if(current!==epoch)return;remote={...remote,lastCommand:result};message='Orden enviada. Esperando respuesta del equipo.'}
+    catch(error){if(current!==epoch)return;message=error.message||'No se pudo confirmar la orden. Actualiza antes de repetirla.'}
+    finally{if(current===epoch){busy=false;paint()}}
+  }
   function paint() {
     root.replaceChildren();
     root.hidden=!isAdmin();
@@ -12,38 +26,46 @@ export function mountComputerPower(root,{isAdmin=()=>false,demo=false}={}) {
     const header=node('div');header.className='computer-power-header';
     const title=node('div');
     title.append(node('small','ADMINISTRACIÓN / EQUIPO'),node('h2','Mi computadora'));
-    const badge=node('span',practicing?'DEMO · Sin acciones reales':'Pendiente de conexión');
+    const badge=node('span',practicing?'DEMO · Sin acciones reales':remote?.online?'Conectada':remote?.configured?'Sin conexión':'Pendiente de conexión');
     badge.className='computer-power-badge';header.append(title,badge);
-    const state=node('p',practicing?(awake?'Encendida · Simulación':stopped?'Apagada · Simulación':'En suspensión · Simulación'):'Estado del equipo: sin verificar');
+    const state=node('p',practicing?(awake?'Encendida · Simulación':stopped?'Apagada · Simulación':'En suspensión · Simulación'):remote?.online?'Tu computadora está encendida y conectada.':remote?.lastSeen?'Última conexión: '+new Date(remote.lastSeen).toLocaleString():'Estado del equipo: sin verificar');
     state.className='computer-power-state';state.setAttribute('role','status');
-    const description=node('p',practicing?'Prueba los botones. Esta demo no enciende ni apaga tu computadora.':'Conecta tu computadora para controlarla desde este panel.');
+    const description=node('p',practicing?'Prueba los botones. Esta demo no enciende ni apaga tu computadora.':remote?.configured?'Puedes apagarla cuando esté conectada. El encendido está pendiente de configurar en tu red.':'Conecta tu computadora para controlarla desde este panel.');
     const controls=node('div');controls.className='computer-power-actions';
     function button(label,run,className='') {
       const el=node('button',label);el.type='button';el.className=className;
       el.onclick=()=>{if(!isAdmin())return paint();run()};return el;
     }
     const wake=button('Encender',()=>{if(!practicing)return;awake=true;confirming=false;paint()},'primary');
-    const shutdown=button('Apagar',()=>{if(!practicing||!awake)return;confirming=true;paint();root.querySelector('[data-cancel-power]')?.focus()},'computer-power-off');
+    const shutdown=button('Apagar',()=>{if(practicing?!awake:!remote?.online)return;confirming=true;paint();root.querySelector('[data-cancel-power]')?.focus()},'computer-power-off');
     wake.disabled=!practicing||awake||confirming;
-    shutdown.disabled=!practicing||!awake||confirming;
+    shutdown.disabled=(practicing?!awake:!remote?.online)||confirming||busy||(!practicing&&remote?.lastCommand&&Date.now()-remote.lastCommand.createdAt<30000);
     controls.append(wake,shutdown);
     card.append(header,state,description,controls);
+    if(!practicing){
+      if(readState)controls.append(button('Actualizar conexión',refresh));
+      if(sendCommand){const check=button('Probar conexión',()=>command('check'));check.disabled=!remote?.online||busy||confirming;controls.append(check)}
+      const last=remote?.lastCommand;
+      const statuses={pending:'Orden pendiente de recepción.',delivered:'Orden entregada. Esperando confirmación; no la repitas.',accepted:last?.action==='check'?'Conexión comprobada: el equipo respondió.':'Windows aceptó la orden de apagado. Las aplicaciones con trabajo sin guardar pueden impedirlo.',failed:'El equipo no pudo ejecutar la orden.',expired:'La orden caducó sin ejecutarse.'};
+      const notice=node('p',message||statuses[last?.status]||'');notice.setAttribute('role','status');card.append(notice);
+    }
     if(confirming) {
       const confirmation=node('div');confirmation.className='computer-power-confirm';
-      confirmation.setAttribute('role','group');confirmation.setAttribute('aria-label','Confirmar apagado de práctica');
-      confirmation.append(node('strong','¿Apagar la computadora de prueba?'),node('p','En el uso real, guarda tu trabajo antes de apagar. Aquí solo cambia la simulación.'));
+      confirmation.setAttribute('role','group');confirmation.setAttribute('aria-label',practicing?'Confirmar apagado de práctica':'Confirmar apagado real');
+      confirmation.append(node('strong',practicing?'¿Apagar la computadora de prueba?':'¿Apagar tu computadora ahora?'),node('p',practicing?'En el uso real, guarda tu trabajo antes de apagar. Aquí solo cambia la simulación.':'Guarda tu trabajo. Se cerrará esta sesión de Windows. Aún no podrás encenderla desde esta aplicación: necesitarás su botón físico.'));
       const cancel=button('Cancelar',()=>{confirming=false;paint();root.querySelector('.computer-power-off')?.focus()});
       cancel.dataset.cancelPower='';
-      confirmation.append(cancel,button('Confirmar apagado de prueba',()=>{awake=false;stopped=true;confirming=false;paint();root.querySelector('.primary')?.focus()},'computer-power-off'));
+      confirmation.append(cancel,button(practicing?'Confirmar apagado de prueba':'Sí, apagar mi computadora',()=>{if(!practicing)return command('shutdown');awake=false;stopped=true;confirming=false;paint();root.querySelector('.primary')?.focus()},'computer-power-off'));
       card.append(confirmation);
     }
-    const help=node('details'),summary=node('summary','Qué falta para conectarla');
+    const help=node('details'),summary=node('summary','Cómo funciona la conexión');
     help.append(summary,node('p','Para apagar: conectar un servicio autorizado en tu computadora. Para encender: un dispositivo encendido dentro de tu red debe enviar la señal de activación.'));
     help.append(node('p','La primera prueba será desde suspensión. Encender desde un apagado completo depende de la compatibilidad del equipo y aún no está comprobado.'));
     card.append(help);
-    if(!demo)card.append(button(practicing?'Salir de la demo':'Probar botones en demo',()=>{practicing=!practicing;awake=false;stopped=false;confirming=false;paint();root.querySelector('button:not(:disabled)')?.focus()},'computer-power-demo'));
+    if(!demo)card.append(button(practicing?'Salir de la demo':'Probar botones en demo',()=>{epoch++;busy=false;message='';practicing=!practicing;awake=false;stopped=false;confirming=false;paint();if(!practicing)refresh();root.querySelector('button:not(:disabled)')?.focus()},'computer-power-demo'));
     root.append(card);
   }
   paint();
-  return {reset(){practicing=demo;awake=false;stopped=false;confirming=false;paint()}};
+  if(readState)setInterval(()=>{if(!document.hidden&&root.getClientRects().length&&!confirming)refresh()},10000);
+  return {reset(){epoch++;remote=null;busy=false;message='';practicing=demo;awake=false;stopped=false;confirming=false;paint();refresh()}};
 }

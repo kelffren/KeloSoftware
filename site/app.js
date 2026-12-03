@@ -18,7 +18,15 @@ import {mountRequests} from './core/seller-requests.js';
 let refreshRequests;
 const $=id=>document.getElementById(id);let demo=false,demoMessages=[],account='',peer='',messages=[],generation=0,busy=false;const status=t=>$('status').textContent=t;
 const sessionStorage=createSessionStorage({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},status);const auth=createAuthState({storage:sessionStorage,onToken:token=>{try{if(token)window.sessionStorage.setItem('kelo.office.access',token);else window.sessionStorage.removeItem('kelo.office.access')}catch{}},requestToken:token=>request(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:token})})});
-const computerPanels=['homeComputerPower','adminComputerPower'].map(id=>mountComputerPower($(id),{isAdmin:()=>auth.isAdmin()}));
+const computerPanels=['homeComputerPower','adminComputerPower'].map(id=>mountComputerPower($(id),{isAdmin:()=>auth.isAdmin(),readState:()=>computerRequest('/status'),sendCommand:body=>computerRequest('/commands',body)}));
+async function computerRequest(path,body){
+ await ensureSession();
+ if(!auth.isAdmin())throw Error('Solo el propietario puede controlar el equipo');
+ const response=await fetch('https://kelo-software-inbox.onrender.com/computer-api'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',signal:AbortSignal.timeout(20000)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data.error||'No se pudo confirmar la orden. Actualiza la conexión antes de repetirla.');
+ return data;
+}
 const ensureSession=()=>auth.ensure();
 const updateSessionKey='kelo-update-session-v1';
 window.addEventListener('kelo:before-update',e=>{
