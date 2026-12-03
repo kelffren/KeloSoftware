@@ -62,6 +62,15 @@ export function createLocalOffice(room = 'kelo') {
   };
   let self = null;
   let writeTimer = 0;
+  let pendingWrite = null;
+
+  function flush() {
+    clearTimeout(writeTimer);
+    writeTimer = 0;
+    const write = pendingWrite;
+    pendingWrite = null;
+    if (write) write();
+  }
 
   function persist() {
     const snapshot = {
@@ -72,7 +81,8 @@ export function createLocalOffice(room = 'kelo') {
     const write = () => { try { store().setItem(storageKey(room), JSON.stringify(snapshot)); } catch { /* quota */ } };
     if (typeof setTimeout !== 'function') { write(); return; }
     clearTimeout(writeTimer);
-    writeTimer = setTimeout(write, 120);
+    pendingWrite = write;
+    writeTimer = setTimeout(flush, 120);
   }
 
   function emit(message) {
@@ -270,7 +280,7 @@ export function createLocalOffice(room = 'kelo') {
   return {
     receive,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-    close() { listeners.clear(); clearTimeout(writeTimer); },
+    close() { listeners.clear(); flush(); },
     debug: () => ({ ...state, self }),
   };
 }
