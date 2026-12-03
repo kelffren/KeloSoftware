@@ -15,11 +15,13 @@ const browser=await chromium.launch(process.env.KELO_CHROME?{executablePath:proc
 try{
   for(const width of [390,1280]){
     const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
-    const page=await context.newPage(),errors=[];let role='kelo_admin';
+    const page=await context.newPage(),errors=[];let role='kelo_admin',connected=false;const sent=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.route('https://**/*',route=>{
       const url=route.request().url();
       let json=[];
+      if(url.includes('/computer-api/status'))json={configured:connected,online:connected,lastSeen:connected?new Date().toISOString():null,lastCommand:null};
+      if(url.includes('/computer-api/commands')){const body=route.request().postDataJSON();sent.push(body);json={...body,status:'pending',createdAt:Date.now()}}
       if(url.includes('grant_type'))json={user:{id:'qa-user',app_metadata:{[role]:true}},access_token:'qa',refresh_token:'qa',expires_at:4000000000};
       if(url.includes('kelo_home'))json={team:[],activity:[],requests:0,candidate:null};
       return route.fulfill({json});
@@ -41,6 +43,18 @@ try{
     await card.getByRole('button',{name:'Confirmar apagado de prueba'}).click();
     await card.getByText('Apagada · Simulación',{exact:true}).waitFor();
     await card.getByRole('button',{name:'Salir de la demo',exact:true}).click();
+    connected=true;
+    await card.getByRole('button',{name:'Actualizar conexión'}).click();
+    await card.getByText('Tu computadora está encendida y conectada.',{exact:true}).waitFor();
+    await card.getByRole('button',{name:'Apagar',exact:true}).click();
+    await card.getByRole('button',{name:'Cancelar',exact:true}).click();
+    assert.equal(sent.length,0,'cancel sends no power command');
+    await card.getByRole('button',{name:'Apagar',exact:true}).click();
+    await card.getByRole('button',{name:'Sí, apagar mi computadora',exact:true}).click();
+    await card.getByText('Orden enviada. Esperando respuesta del equipo.',{exact:true}).waitFor();
+    assert.equal(sent.length,1);assert.equal(sent[0].action,'shutdown');assert.equal(sent[0].confirmed,true);
+    assert.equal(await card.getByRole('button',{name:'Apagar',exact:true}).isDisabled(),true);
+    connected=false;
     await page.locator('[data-view="admin"]').click();
     await page.locator('#adminComputerPower').getByText('Pendiente de conexión',{exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no horizontal overflow');

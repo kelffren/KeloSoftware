@@ -1,3 +1,4 @@
+import {mountComputerPower} from './src/computer-power.mjs';
 import express from 'express';
 import {mountMeet} from './meet.mjs';
 
@@ -33,7 +34,12 @@ async function saveSession(session){try{await store('signup_sessions','on_confli
 async function syncAlready(id,type){if(syncMemory.has(id+':'+type))return true;try{const rows=await store('sync_jobs','account='+eq(id)+'&sync_type='+eq(type)+'&select=account&limit=1');if(rows?.[0]){syncMemory.add(id+':'+type);return true}}catch{}return false}
 async function syncMark(id,type){syncMemory.add(id+':'+type);try{await store('sync_jobs','on_conflict=account,sync_type',{account:id,sync_type:type,state:'requested'},'resolution=merge-duplicates,return=minimal')}catch{}}
 app.post('/webhook',express.raw({type:'application/json',limit:'1mb'}),async(q,s)=>{const result=await handleWebhook({raw:q.body,signature:q.get('x-hub-signature-256'),secret:APP_SECRET&&VERIFY_TOKEN?APP_SECRET:'',ingest:payload=>webhookIngest(payload,{knownAccount:async id=>Boolean(await accountById(id)),saveMessage,saveStatus,saveContact})});s.sendStatus(result.status)});
-app.use(express.json({limit:'32kb'}));const loginAttempts=new Map(), browserSessions=new Map();
+app.use(express.json({limit:'32kb'}));
+mountComputerPower(app,{agentHash:process.env.COMPUTER_AGENT_HASH,ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async token=>{
+ const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});
+ return r.ok?r.json():null;
+}});
+const loginAttempts=new Map(), browserSessions=new Map();
 const sessionTTL=8*3600000;
 app.post('/auth/login',(q,s)=>{s.set('Cache-Control','no-store');if(q.get('origin')!=='https://'+q.get('host'))return s.sendStatus(403);const now=Date.now();for(const [k,v] of loginAttempts)if(v.until<=now)loginAttempts.delete(k);for(const [k,v] of browserSessions)if(v<=now)browserSessions.delete(k);const ip=q.get('x-forwarded-for')?.split(',').at(-1)?.trim()||q.ip;const hit=loginAttempts.get(ip)||{count:0,until:now+900000};if(hit.count>=5)return s.sendStatus(429);hit.count++;loginAttempts.set(ip,hit);if(!process.env.KELO_LOGIN_PASSWORD||typeof q.body?.password!=='string'||!equal(q.body.password,process.env.KELO_LOGIN_PASSWORD))return s.sendStatus(401);loginAttempts.delete(ip);const token=randomBytes(32).toString('hex');browserSessions.set(token,now+sessionTTL);s.cookie('__Host-kelo_session',token,{httpOnly:true,secure:true,sameSite:'strict',path:'/',maxAge:sessionTTL});s.json({ok:true})});
 app.use((q,s,n)=>{const token=(q.get('cookie')||'').match(/(?:^|;\s*)__Host-kelo_session=([a-f0-9]{64})(?:;|$)/)?.[1];if(token&&browserSessions.get(token)>Date.now()&&(!q.get('authorization')||q.get('authorization')==='Bearer session')&&(q.method==='GET'||q.get('origin')==='https://'+q.get('host')))q.headers.authorization='Bearer '+ADMIN_KEY;n()});
