@@ -47,3 +47,6 @@ Home one-button entry and local browser inference implemented; Pages deployment 
 
 ## KELO Remote P2P
 JPEG relay confirmed by owner; direct WebRTC video pilot uses vendored simple-peer and existing authenticated pairing, with JPEG fallback. CI, deployment and physical direct-route validation pending. No paid TURN configured.
+
+## KELO Desktop Agent
+Private MeshCentral/MeshAgent deployment package and admin launch integration implemented on feature branch; server, trusted TLS/private routing, enrollment and physical consent tests pending. No paid service activated.
