@@ -1,0 +1,14 @@
+KELO Desktop Agent — servidor local de prueba
+============================================
+1. Instala Node.js 22.12 o superior desde https://nodejs.org/
+2. Extrae todos los archivos de este ZIP en una carpeta.
+3. Abre KELO-Iniciar-Servidor.cmd y autoriza con S.
+4. El servidor escucha exclusivamente en https://localhost:8443/.
+   El certificado inicial puede ser local/autofirmado: verifica su identidad antes de confiar en él.
+5. Crea el administrador inicial y activa MFA. Mantén desactivados registros públicos y acceso de invitados.
+6. Crea un grupo privado y exige consentimiento visible. Desde Añadir agente descarga el instalador oficial MeshAgent asociado a ese grupo.
+7. Instálalo solo en un equipo propio/autorizado, revisando los permisos. Comprueba que rechazar una solicitud deniega el acceso.
+8. Cierra el navegador de la PC; el agente no depende de él. El servidor debe permanecer en ejecución.
+9. Para conectarte desde el iPhone, primero configura una red privada y TLS confiable. Este paquete es solo para prueba local y no abre puertos, no cambia firewall ni instala MeshAgent por sí mismo.
+10. Ctrl+C detiene el servidor. Los datos quedan en %LOCALAPPDATA%\KELO\NativeDesktopServer. No compartas esa carpeta.
+Guía oficial: https://docs.meshcentral.com/install/windows/
