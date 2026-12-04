@@ -74,3 +74,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - Native local starter: `modules/native-desktop/windows/` CMD launcher and Node bootstrap, `tests/native-local-bootstrap.test.mjs`, Pages ZIP generated from sources. Loopback-only, explicit install, persistent LOCALAPPDATA, no automatic agent installation.
 
 - Direct Windows local server download: `site/native-desktop/KELO-Crear-Servidor.cmd`, linked in `site/core/native-desktop.js` admin card; existing ZIP remains alternative. Local setup only.
+
+## KELO AI Windows local installer
+- `site/index.html` (`downloadLocalAI`): visible one-click download from commercial home. `site/ai/KELO-AI-Instalar-v0.2.cmd`: user-confirmed Ollama/Qwen installation, loopback API and diagnostic. Separate from browser AI; does not grant tools or remote access. `tests/ai-browser-entry.test.mjs`: download contract. Windows runtime pending.
