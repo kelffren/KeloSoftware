@@ -1,14 +1,34 @@
-KELO Desktop Agent — servidor local de prueba
-============================================
-1. Instala Node.js 22.12 o superior desde https://nodejs.org/
-2. Extrae todos los archivos de este ZIP en una carpeta.
-3. Abre KELO-Iniciar-Servidor.cmd y autoriza con S.
-4. El servidor escucha exclusivamente en https://localhost:8443/.
-   El certificado inicial puede ser local/autofirmado: verifica su identidad antes de confiar en él.
-5. Crea el administrador inicial y activa MFA. Mantén desactivados registros públicos y acceso de invitados.
-6. Crea un grupo privado y exige consentimiento visible. Desde Añadir agente descarga el instalador oficial MeshAgent asociado a ese grupo.
-7. Instálalo solo en un equipo propio/autorizado, revisando los permisos. Comprueba que rechazar una solicitud deniega el acceso.
-8. Cierra el navegador de la PC; el agente no depende de él. El servidor debe permanecer en ejecución.
-9. Para conectarte desde el iPhone, primero configura una red privada y TLS confiable. Este paquete es solo para prueba local y no abre puertos, no cambia firewall ni instala MeshAgent por sí mismo.
-10. Ctrl+C detiene el servidor. Los datos quedan en %LOCALAPPDATA%\KELO\NativeDesktopServer. No compartas esa carpeta.
-Guía oficial: https://docs.meshcentral.com/install/windows/
+KELO Desktop Agent - instalacion local simplificada
+==================================================
+1. Extrae todos los archivos del ZIP en una carpeta propia.
+2. Abre KELO-Instalar.cmd y acepta el permiso de Windows si aparece.
+3. Espera LISTO. Comprueba Mis Dispositivos en https://localhost:8443/.
+
+Si aun no descargaste el agente, abre Agregar Agente en tu servidor
+local autenticado y guarda el EXE en Descargas. Repite KELO-Instalar.cmd.
+El paquete detecta el grupo y los certificados de tu propio servidor;
+no contiene un agente de otra persona, contrasenas ni claves privadas.
+
+Si todavia no tienes servidor:
+- Instala Node.js 22.12 o superior desde https://nodejs.org/.
+- Abre KELO-Iniciar-Servidor.cmd y autoriza con S.
+- Abre https://localhost:8443/, verifica su certificado local, crea
+  tu administrador y grupo privado, y descarga el agente del portal.
+- Vuelve a los tres pasos de arriba. Activa MFA para tu administrador.
+
+KELO-Comprobar.cmd revisa el estado sin cambiar el sistema y guarda
+un registro. El instalador guarda copias antes de cambiar el agente.
+Si ya funciona, no lo reinstala ni reinicia. No modifica el servidor
+existente, el firewall, el antivirus ni los avisos de consentimiento.
+La identidad del servidor se valida con su certificado de agentes.
+El servicio de Windows se registra sin reglas entrantes de firewall.
+
+Solo para el servidor local en 127.0.0.1:8443. No conecta automaticamente
+el iPhone ni otros equipos: eso requiere red privada y TLS confiable.
+El servidor debe seguir encendido. No configura su inicio automatico.
+Conserva los registros en privado: describen tu equipo.
+Prueba rechazar el consentimiento antes de habilitar uso remoto.
+
+Validado: comprobacion e idempotencia en Windows con agente instalado.
+Pendiente: instalacion en un Windows limpio y reinicio completo.
+Guia oficial: https://docs.meshcentral.com/meshcentral/agents/

@@ -55,3 +55,5 @@ First adapter: explicitly opted-in computer hardware diagnostics plus links to e
 Native MeshAgent setup package and private portal launch reconciled with Universal Bridge on feature branch. No browser required on controlled PC once official agent is installed and enrolled. Private server provisioning, TLS, consent and physical tests pending; no paid service.
 
 Native Desktop PR #58 merged after Inbox CI and Modular checks PASS; local Windows starter in next feature branch, private routing and enrollment remain unverified.
+
+2026-12-04: local Windows server, native service, enrollment and appearance in Mis Dispositivos physically verified. IPv4 endpoint repair and repeat-safe package implemented; public download resolves identity from the local server. Demo: configuration regression checks PASS. Real: public checker against running Windows service PASS. Fresh-machine installation, server autostart, cross-device private routing and remote consent rejection remain pending; see modules/native-desktop/WINDOWS-INSTALLER.md.
