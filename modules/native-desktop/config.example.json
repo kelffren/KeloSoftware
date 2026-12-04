@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "cert": "localhost",
+    "WANonly": true,
+    "port": 443,
+    "redirPort": 0,
+    "mpsPort": 0
+  },
+  "domains": {
+    "": {
+      "title": "KELO Desktop Agent",
+      "title2": "Acceso autorizado",
+      "newAccounts": false,
+      "guestDeviceSharing": false,
+      "allowSavingDeviceCredentials": false,
+      "userSessionIdleTimeout": 15,
+      "logoutOnIdleSessionTimeout": true,
+      "userConsentFlags": {
+        "desktopnotify": true,
+        "terminalnotify": true,
+        "filenotify": true,
+        "desktopprompt": true,
+        "terminalprompt": true,
+        "fileprompt": true,
+        "desktopprivacybar": true
+      },
+      "consentMessages": {
+        "autoAcceptOnTimeout": false
+      }
+    }
+  }
+}
