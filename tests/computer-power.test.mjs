@@ -19,6 +19,15 @@ test('computer relay authenticates both sides, expires and delivers commands at 
     assert.equal((await call('/commands','owner',{id:randomUUID(),action:'shutdown',confirmed:true})).status,409);
     assert.equal((await call('/agent/poll',token,{})).status,200);
     assert.equal((await (await call('/status','owner')).json()).online,true);
+    const report={version:1,cpuCount:8,ramTotalMiB:16000,ramFreeMiB:8000,diskTotalMiB:500000,diskFreeMiB:300000,uptimeSeconds:3600};
+    await call('/agent/poll',token,{diagnostics:report});
+    assert.equal((await (await call('/status','owner')).json()).bridge.report.cpuCount,8);
+    assert.equal((await call('/status','other-admin')).status,403);
+    await call('/agent/poll',token,{diagnostics:{...report,token:'secret'}});
+    assert.equal((await (await call('/status','owner')).json()).bridge.available,false);
+    await call('/agent/poll',token,{diagnostics:report});
+    await call('/agent/poll',token,{});
+    assert.equal((await (await call('/status','owner')).json()).bridge.available,false);
     assert.equal((await call('/commands','owner',{id:randomUUID(),action:'shutdown'})).status,400);
     assert.equal((await call('/commands','owner',{id:randomUUID(),action:'shell'})).status,400);
     const id=randomUUID(),body={id,action:'check'};
