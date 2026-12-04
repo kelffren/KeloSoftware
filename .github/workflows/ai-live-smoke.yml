@@ -4,6 +4,7 @@ on:
     paths:
       - 'src/ai-gateway/**'
       - 'scripts/kelo-ai-live.mjs'
+      - 'scripts/kelo-ai-ui-live.mjs'
       - 'scripts/kelo-opencode-probe.mjs'
       - '.github/workflows/ai-live-smoke.yml'
   workflow_dispatch:
@@ -30,6 +31,10 @@ jobs:
           docker exec kelo-ollama ollama pull smollm2:135m
       - name: Generate real response through KELO
         run: node scripts/kelo-ai-live.mjs
+      - name: Real local chat HTTP response
+        run: node scripts/kelo-ai-ui-live.mjs
+      - name: Local UI access control tests
+        run: node --test tests/ai-local-ui.test.mjs
   opencode-anonymous:
     runs-on: ubuntu-latest
     timeout-minutes: 6
