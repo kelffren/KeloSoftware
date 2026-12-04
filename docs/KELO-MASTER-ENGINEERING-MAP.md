@@ -55,3 +55,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `modules/transfer/vendor/croc`: vendored upstream source (pinned commit); `modules/transfer/README.md`: checkout instructions. Integration pending.
 
 - Transfer pilot: `site/transfer/index.html` (official Croc web handoff), entry in `site/core/computer-power.js` and `site/remote/index.html`; `modules/transfer/windows/KELO-Transfer.ps1` interactive launcher; `.github/workflows/build-croc.yml` Windows build. No automatic remote file access.
+
+## KELO AI Gateway
+- `src/ai-gateway/router.mjs`: `freeModels`, `createGateway` (Ollama local and approved OpenRouter free models); `scripts/kelo-ai.mjs` CLI; `tests/ai-gateway.test.mjs` mocked tests; `docs/KELO-AI-GATEWAY.md` setup. Isolated pilot; no CRM or phone integration yet.

@@ -78,3 +78,5 @@ Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. 
 2026-12-04 UTC | GitHub Actions | KELO Transfer | Vendored pinned Croc tracked source and verified MIT license | This commit | Source download PASS; build and integration NOT TESTED | Integrate and test.
 
 2026-12-04 UTC | ChatGPT | KELO Transfer pilot | Button on admin computer card and Remote, transfer center with official Croc browser send/receive, interactive Windows launcher and build CI | This commit | UI and CLI build NOT TESTED yet | Check CI/Pages; real iPhone-Windows test, own gateway and agent automation pending.
+
+2026-12-04 UTC | ChatGPT | KELO AI Gateway | Local-first router, free-only catalog and opt-in external provider with fallback, CLI and tests; no production data or new spend authorized | feat/kelo-free-ai-gateway, this commit | Mock tests added; execution and live providers not yet verified | Run CI/local tests; configure Ollama and approved free key; connect authenticated Remote later.
