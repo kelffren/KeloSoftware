@@ -20,6 +20,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test local agent installer on Windows PowerShell
+        shell: powershell
+        run: ./tests/native-agent-installer.ps1
       - name: Compile portable Windows agent
         shell: powershell
         run: |
@@ -102,7 +105,8 @@ jobs:
         run: |
           node --test tests/native-local-bootstrap.test.mjs
           mkdir -p site/native-desktop
-          zip -j site/native-desktop/KELO-Native-Server.zip modules/native-desktop/windows/KELO-Iniciar-Servidor.cmd modules/native-desktop/windows/bootstrap-local.cjs modules/native-desktop/windows/LEEME.txt
+          zip -j site/native-desktop/KELO-Native-Server.zip modules/native-desktop/windows/KELO-Iniciar-Servidor.cmd modules/native-desktop/windows/bootstrap-local.cjs modules/native-desktop/windows/LEEME.txt modules/native-desktop/windows/KELO-Instalar.cmd modules/native-desktop/windows/KELO-Comprobar.cmd modules/native-desktop/windows/KELO-Preparar.ps1
+          cp site/native-desktop/KELO-Native-Server.zip site/native-desktop/KELO-Instalador-Local.zip
       - name: Generate verified delta manifest
         run: node scripts/kelo-update-manifest.mjs
       - name: KELO Guardian release integrity gate

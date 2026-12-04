@@ -69,9 +69,11 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `src/universal-bridge.mjs`: typed diagnostic validation and expiry; `src/computer-power.mjs`: existing authenticated relay; `scripts/computer-agent.ps1`: local opt-in diagnostics; `site/core/universal-bridge.js`: admin panel and existing tool shortcuts. `tests/universal-bridge.test.mjs`, `tests/computer-power.test.mjs`: validation and authorization tests. No remote shell added.
 
 ## KELO Desktop Agent (native MeshCentral/MeshAgent)
-- `modules/native-desktop/`: private Docker server configuration pinned to upstream 1.3.2, official Windows server setup instructions and enrollment procedure. `site/core/native-desktop.js` opens private authenticated portal from `site/core/computer-power.js` alongside Universal Bridge. `tests/native-desktop.test.mjs` validates URL and safe config defaults. No live instance or enrolled agent yet.
+- `modules/native-desktop/`: private Docker server configuration pinned to upstream 1.3.2, official Windows server setup instructions and enrollment procedure. `site/core/native-desktop.js` opens private authenticated portal from `site/core/computer-power.js` alongside Universal Bridge. `tests/native-desktop.test.mjs` validates URL and safe config defaults. Local Windows instance and enrolled agent verified 2026-12-04; cross-device private routing and remote consent interaction remain unverified.
 
 - Native local starter: `modules/native-desktop/windows/` CMD launcher and Node bootstrap, `tests/native-local-bootstrap.test.mjs`, Pages ZIP generated from sources. Loopback-only, explicit install, persistent LOCALAPPDATA, no automatic agent installation.
+
+- Local agent installer: `modules/native-desktop/windows/KELO-Preparar.ps1`, `KELO-Instalar.cmd`, `KELO-Comprobar.cmd`; validates local certificates, preserves consent, backs up and repairs IPv4 endpoint or registers the Windows service. `tests/native-agent-installer.ps1`; `.github/workflows/pages.yml` tests on Windows and generates both old/new ZIP URLs. `site/core/native-desktop.js` promotes the new package; `modules/native-desktop/WINDOWS-INSTALLER.md` records evidence and limits. Public package has no enrollment identity or private logs.
 
 - Direct Windows local server download: `site/native-desktop/KELO-Crear-Servidor.cmd`, linked in `site/core/native-desktop.js` admin card; existing ZIP remains alternative. Local setup only.
 
