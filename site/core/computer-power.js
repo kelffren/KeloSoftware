@@ -1,5 +1,6 @@
 import {node} from './community-home.js';
 import {mountUniversalBridge} from './universal-bridge.js';
+import {mountNativeDesktop} from './native-desktop.js';
 
 export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,sendCommand}={}) {
   let practicing=demo,awake=false,stopped=false,confirming=false;
@@ -48,6 +49,7 @@ export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,
     transfer.style.cssText='width:100%;margin-top:8px;min-height:52px;font-weight:800';
     transfer.disabled=practicing;
     card.append(header,state,description,access,transfer,controls);
+    mountNativeDesktop(card,{isAdmin,practicing});
     mountUniversalBridge(card,{remote,practicing});
     if(!practicing){
       if(readState)controls.append(button('Actualizar conexión',refresh));
@@ -73,6 +75,6 @@ export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,
     root.append(card);
   }
   paint();
-  if(readState)setInterval(()=>{if(!document.hidden&&root.getClientRects().length&&!confirming)refresh()},10000);
+  if(readState)setInterval(()=>{if(!document.hidden&&root.getClientRects().length&&!confirming&&!root.contains(document.activeElement))refresh()},10000);
   return {reset(){epoch++;remote=null;busy=false;message='';practicing=demo;awake=false;stopped=false;confirming=false;paint();refresh()}};
 }
