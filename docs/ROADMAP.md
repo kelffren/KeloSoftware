@@ -44,3 +44,6 @@ Transfer pilot UI and Windows launcher implemented in branch; CI and physical tr
 
 ## KELO AI browser pilot
 Home one-button entry and local browser inference implemented; Pages deployment and actual device inference pending. No commercial AI enabled, no remote actions or external paid API. Gateway PR #52 remains independent.
+
+## KELO Remote P2P
+JPEG relay confirmed by owner; direct WebRTC video pilot uses vendored simple-peer and existing authenticated pairing, with JPEG fallback. CI, deployment and physical direct-route validation pending. No paid TURN configured.

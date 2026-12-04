@@ -22,8 +22,9 @@ async function call(path, body) {
 function point(event, image) {
   const rect = event.currentTarget.getBoundingClientRect();
   let left = rect.left, top = rect.top, width = rect.width, height = rect.height;
-  if (image.naturalWidth > 0 && width > 0 && height > 0) {
-    const videoRatio = image.naturalWidth / image.naturalHeight;
+  const iw = image.videoWidth || image.naturalWidth || 0, ih = image.videoHeight || image.naturalHeight || 0;
+  if (iw > 0 && ih > 0 && width > 0 && height > 0) {
+    const videoRatio = iw / ih;
     const rectRatio = width / height;
     if (videoRatio > rectRatio) {
       const next = width / videoRatio;
@@ -41,19 +42,73 @@ function point(event, image) {
   };
 }
 
+// simple-peer v9.11.1 (MIT), vendored from upstream; no hosted signaling.
+const rtcConfig = {iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const rtcSignal = (token, payload) => call('/remote-api/signal', {token, type:'rtc', payload:{type:payload.type,sdp:payload.sdp}});
+function newPeer(options) {
+  if (typeof window.SimplePeer !== 'function' || !window.SimplePeer.WEBRTC_SUPPORT) return null;
+  return new window.SimplePeer({...options, trickle:false, config:rtcConfig});
+}
+// Serialize polls to avoid accumulating requests on slower mobile networks.
+function poll(fn, delay) {
+  let stopped=false, timer;
+  const tick=async()=>{try{await fn();}catch{}finally{if(!stopped)timer=setTimeout(tick,delay());}};
+  tick();
+  return ()=>{stopped=true;clearTimeout(timer);};
+}
 $('watch').onclick = async () => {
   try {
     const opened = await call('/remote-api/open', {});
     $('choose').hidden = true;
     $('view').hidden = false;
     $('code').textContent = opened.code;
-    let since = 0;
+    let since = 0, signalSince=0, peer=null, direct=false, rtcTimer, active=true;
     let seq = 1;
+    const video=$('directVideo'), picture=$('picture');
+    const fallback=()=>{
+      direct=false; video.onplaying=null; video.hidden=true; video.srcObject=null; picture.hidden=false;
+      clearTimeout(rtcTimer);
+      const old=peer; peer=null; if(old&&!old.destroyed)old.destroy();
+      if(active)status('Modo respaldo · vídeo por servidor');
+    };
+    const stopSignals=poll(async()=>{
+      const result=await call('/remote-api/pull',{token:opened.viewerToken,since:signalSince});
+      for(const msg of result.messages||[]){
+        signalSince=Math.max(signalSince,msg.seq);
+        if(msg.type!=='rtc'||msg.payload?.type!=='offer'||peer||direct||!active)continue;
+        try{
+          peer=newPeer({initiator:false});
+          if(!peer)continue;
+          const current=peer;
+          let playing=false, connected=false, acked=false;
+          const ready=()=>{
+            if(!active||peer!==current||!playing||!connected||acked)return;
+            try{current.send('kelo-video-ready-v1');acked=true;}catch{fallback();return;}
+            direct=true;clearTimeout(rtcTimer);picture.hidden=true;video.hidden=false;$('waiting').hidden=true;
+            status('P2P directo · vídeo sin pasar por Render');
+          };
+          current.on('error',()=>{if(peer===current)fallback();});
+          current.on('close',()=>{if(peer===current)fallback();});
+          current.on('signal',data=>rtcSignal(opened.viewerToken,data).catch(()=>{if(peer===current)fallback();}));
+          current.on('connect',()=>{connected=true;ready();});
+          current.on('stream',stream=>{
+            if(peer!==current)return;
+            video.srcObject=stream;video.hidden=false;
+            video.onplaying=()=>{playing=true;ready();};
+            stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(peer===current)fallback();},{once:true}));
+            video.play().catch(()=>{if(peer===current)fallback();});
+          });
+          rtcTimer=setTimeout(()=>{if(peer===current&&!direct)fallback();},18000);
+          current.signal(msg.payload);
+          status('Negociando conexión P2P…');
+        }catch{fallback();}
+      }
+    },()=>direct?3000:500);
     let lastMove = 0;
     const send = async command => call('/remote-api/signal', { token: opened.viewerToken, type: 'cmd', payload: { ...command, seq: seq++ } }).catch(() => undefined);
     $('stage').onpointerdown = event => {
       event.preventDefault();
-      const at = point(event, $('picture'));
+      const at = point(event, direct ? video : picture);
       send({ t: 'button', button: 'left', down: true, x: at.x, y: at.y });
       send({ t: 'button', button: 'left', down: false, x: at.x, y: at.y });
     };
@@ -62,17 +117,18 @@ $('watch').onclick = async () => {
       const now = performance.now();
       if (now - lastMove < 120) return;
       lastMove = now;
-      const at = point(event, $('picture'));
+      const at = point(event, direct ? video : picture);
       send({ t: 'move', x: at.x, y: at.y });
     };
     $('click').onclick = () => send({ t: 'tap', x: 0.5, y: 0.5 });
-    setInterval(async () => {
-      const pulled = await call('/remote-api/frame/pull', { token: opened.viewerToken, since }).catch(() => null);
-      if (!pulled?.frame) return;
-      since = pulled.seq;
-      $('picture').src = 'data:image/jpeg;base64,' + pulled.frame;
-      $('waiting').hidden = true;
-    }, 250);
+    const stopFrames=poll(async()=>{
+      if(direct||!active)return;
+      const pulled=await call('/remote-api/frame/pull',{token:opened.viewerToken,since});
+      if(direct||!active||!pulled?.frame)return;
+      since=pulled.seq;picture.src='data:image/jpeg;base64,'+pulled.frame;
+      $('waiting').hidden=true;
+    },()=>direct?2000:250);
+    window.addEventListener('pagehide',()=>{active=false;stopSignals();stopFrames();fallback();},{once:true});
     status('Listo. El código es de un solo uso.');
   } catch (error) {
     status(error.message);
@@ -98,7 +154,7 @@ async function forward(command, pin) {
 $('go').onclick = async () => {
   const button = $('go');
   button.disabled = true;
-  let stream;
+  let stream, peer, stopFrames, stopSignals, active=true, rtcReady=false, rtcTimer;
   try {
     stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
     const claimed = await call('/remote-api/claim', { code: $('pair').value });
@@ -111,41 +167,71 @@ $('go').onclick = async () => {
     await video.play();
     $('preview').srcObject = stream;
     $('preview').hidden = false;
+    const resetRtc=()=>{
+      rtcReady=false;clearTimeout(rtcTimer);
+      const old=peer;peer=null;if(old&&!old.destroyed)old.destroy();
+      if(active)status('Modo respaldo · vídeo por servidor');
+    };
+    try{
+      peer=newPeer({initiator:true,stream});
+      if(peer){
+        const current=peer;
+        current.on('error',()=>{if(peer===current)resetRtc();});
+        current.on('close',()=>{if(peer===current)resetRtc();});
+        current.on('signal',data=>rtcSignal(claimed.hostToken,data).catch(()=>{if(peer===current)resetRtc();}));
+        current.on('data',data=>{
+          if(peer!==current||!active||String(data)!=='kelo-video-ready-v1')return;
+          rtcReady=true;clearTimeout(rtcTimer);status('P2P directo · envío JPEG pausado');
+        });
+        rtcTimer=setTimeout(()=>{if(peer===current&&!rtcReady)resetRtc();},20000);
+      }
+    }catch{resetRtc();}
+    const stop=()=>{
+      if(!active)return;active=false;stopFrames?.();stopSignals?.();resetRtc();
+      stream.getTracks().forEach(t=>t.stop());video.remove();
+      $('preview').hidden=true;button.disabled=false;status('Pantalla detenida. Genera un nuevo código para reconectar.');
+    };
+    stream.getVideoTracks().forEach(t=>t.addEventListener('ended',stop,{once:true}));
+    window.addEventListener('pagehide',stop,{once:true});
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { alpha: false });
     let busy = false;
     let since = 0;
-    setInterval(() => {
-      if (busy || !ctx || video.videoWidth < 2) return;
+    stopFrames=poll(async()=>{
+      if (!active || rtcReady || busy || !ctx || video.videoWidth < 2) return;
       busy = true;
       const scale = Math.min(1, 640 / video.videoWidth);
       canvas.width = Math.max(2, Math.round(video.videoWidth * scale));
       canvas.height = Math.max(2, Math.round(video.videoHeight * scale));
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(async blob => {
+      await new Promise(resolve=>canvas.toBlob(async blob => {
         try {
-          if (!blob) return;
+          if (!blob || rtcReady || !active) return;
           const bytes = new Uint8Array(await blob.arrayBuffer());
           let binary = '';
           for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
           const jpeg = btoa(binary);
           if (jpeg.length < 800 || jpeg.length > 100000) return;
-          await call('/remote-api/frame', { token: claimed.hostToken, jpeg });
-        } finally { busy = false; }
-      }, 'image/jpeg', 0.42);
-    }, 250);
-    setInterval(async () => {
+          if(!rtcReady&&active)await call('/remote-api/frame', { token: claimed.hostToken, jpeg });
+        } catch{} finally { busy = false;resolve(); }
+      }, 'image/jpeg', 0.42));
+    },()=>rtcReady?1500:250);
+    stopSignals=poll(async()=>{
       const pulled = await call('/remote-api/pull', { token: claimed.hostToken, since }).catch(() => null);
       if (!pulled?.messages) return;
       for (const message of pulled.messages) {
         since = Math.max(since, message.seq);
-        if (message.type === 'cmd' && message.payload?.t && message.payload.t !== 'ping') {
+        if(message.type==='rtc'&&message.payload?.type==='answer'&&peer){
+          try{peer.signal(message.payload);}catch{resetRtc();}
+        }
+        if (active && message.type === 'cmd' && message.payload?.t && message.payload.t !== 'ping') {
           await forward(message.payload, $('pin').value.replace(/\D/g, ''));
         }
       }
-    }, 250);
-    status('Pantalla en camino. El teléfono puede estar en otra red.');
+    },()=>rtcReady?500:250);
+    status(peer?'Negociando P2P · respaldo activo':'Modo respaldo · vídeo por servidor');
   } catch (error) {
+    active=false;stopFrames?.();stopSignals?.();clearTimeout(rtcTimer);peer?.destroy();
     stream?.getTracks().forEach(track => track.stop());
     status(error.message || 'No se compartió la pantalla.');
     $('status').className = 'error';

@@ -58,3 +58,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO AI browser pilot
 - `site/index.html`: Home one-button link to `site/ai/`; `site/ai/chat.js`, `model-worker.js`, `chat.css`, `index.html`: self-contained browser inference with Transformers.js WASM and public SmolLM2 weights. No CRM integration or remote execution. `tests/ai-browser-entry.test.mjs` validates entry/syntax. Separate from server gateway PR #52.
+
+## KELO Remote P2P
+- `site/remote/app.js`, `index.html`: existing owner-authenticated pairing, simple-peer video and JPEG fallback; `site/remote/vendor/`: upstream simple-peer v9.11.1 MIT bundle; `src/remote-desk.mjs`: bounded role-checked SDP signaling and existing relay. `tests/remote-p2p.test.mjs`: signaling and syntax checks. Physical P2P test pending.

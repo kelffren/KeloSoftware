@@ -89,14 +89,24 @@ export function mountRemoteDesk(app, {ownerId, lookupUser, now = Date.now}) {
     if (!found || !ROLES.has(found.role)) return s.status(401).json({error: 'unauthorized'});
     const {room, role} = found;
     const type = q.body?.type;
-    if (!['cmd', 'bye', 'hello'].includes(type)) return s.status(400).json({error: 'payload'});
+    if (!['cmd', 'bye', 'hello', 'rtc'].includes(type)) return s.status(400).json({error: 'payload'});
     const payload = q.body?.payload;
-    if (!payload || typeof payload !== 'object' || JSON.stringify(payload).length > 2000) return s.status(400).json({error: 'payload'});
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return s.status(400).json({error: 'payload'});
+    if (type === 'rtc') {
+      // Non-trickle SDP only, restricted to the authenticated pair and its role.
+      const expected = role === 'host' ? 'offer' : 'answer';
+      if (room.state !== 'authorized' || payload.type !== expected ||
+          typeof payload.sdp !== 'string' || !payload.sdp.startsWith('v=0') ||
+          payload.sdp.length > 48000 || Object.keys(payload).some(k => !['type', 'sdp'].includes(k))) {
+        return s.status(400).json({error: 'rtc_payload'});
+      }
+      if (room.signals.filter(item => item.from === role && item.type === 'rtc' && item.at > now() - 20000).length >= 3) return s.status(429).json({error: 'rate'});
+    } else if (JSON.stringify(payload).length > 2000) return s.status(400).json({error: 'payload'});
     const recent = room.signals.filter(item => item.from === role && item.at > now() - 10000);
     if (recent.length >= 90) return s.status(429).json({error: 'rate'});
     room.seq += 1;
     room.signals.push({seq: room.seq, target: role === 'host' ? 'viewer' : 'host', from: role, type, payload, at: now()});
-    room.signals = room.signals.filter(item => item.at > now() - 20000);
+    room.signals = room.signals.filter(item => item.at > now() - 20000).slice(-160);
     room.expires = Math.max(room.expires, now() + 120000);
     if (type === 'bye') room.state = 'ended';
     s.json({ok: true, seq: room.seq});
