@@ -64,3 +64,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Remote Windows download
 - `site/remote/index.html` links to generated `site/remote/KELO-Remote-Agent.exe`; source `scripts/remote-agent/KELORemoteAgent.cs`, compiled by `.github/workflows/pages.yml`. Local-only listener, PIN and explicit visible consent. Legacy PowerShell source remains at `site/remote/kelo-remote-agent.ps1`. Windows build and physical session must be verified separately.
+
+## KELO Desktop Agent (MeshCentral pilot)
+- `modules/native-desktop/`: pinned upstream MeshCentral container, private config and enrollment instructions for native MeshAgent; `site/core/native-desktop.js` provides HTTPS launch from `site/core/computer-power.js`; `tests/native-desktop.test.mjs` validates URL restrictions and consent configuration. Separate authentication; no live instance yet.
