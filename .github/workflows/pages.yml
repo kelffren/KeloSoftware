@@ -98,6 +98,11 @@ jobs:
         with:
           name: kelo-remote-windows
           path: site/remote
+      - name: Package native Windows local server starter
+        run: |
+          node --test tests/native-local-bootstrap.test.mjs
+          mkdir -p site/native-desktop
+          zip -j site/native-desktop/KELO-Native-Server.zip modules/native-desktop/windows/KELO-Iniciar-Servidor.cmd modules/native-desktop/windows/bootstrap-local.cjs modules/native-desktop/windows/LEEME.txt
       - name: Generate verified delta manifest
         run: node scripts/kelo-update-manifest.mjs
       - name: KELO Guardian release integrity gate

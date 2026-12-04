@@ -53,3 +53,5 @@ First adapter: explicitly opted-in computer hardware diagnostics plus links to e
 
 ## KELO Desktop Agent
 Native MeshAgent setup package and private portal launch reconciled with Universal Bridge on feature branch. No browser required on controlled PC once official agent is installed and enrolled. Private server provisioning, TLS, consent and physical tests pending; no paid service.
+
+Native Desktop PR #58 merged after Inbox CI and Modular checks PASS; local Windows starter in next feature branch, private routing and enrollment remain unverified.
