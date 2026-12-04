@@ -36,3 +36,8 @@ Para cada función que se toque, anotar por separado el estado de demo, el estad
 Demo de chats: pendientes por vendedor, decisión motivada, asignación entre vendedores y avisos internos individuales. En real siguen pendientes los motivos y las notificaciones de esta demo.
 
 | Control de computadora del administrador | Interfaz de encender/apagar con confirmación y simulación aislada, probada a 390 y 1280 px | Relay de apagado y comprobación implementado para propietario; agente Windows con credencial DPAPI. Encendido pendiente | Verificar agente en despliegue, identificar router/emisor LAN y probar activación desde suspensión |
+
+## KELO Transfer
+Croc MIT source vendored; build validation, KELO Remote integration and UI pending. No paid relay enabled.
+
+Transfer pilot UI and Windows launcher implemented in branch; CI and physical transfer pending. Own web gateway, automatic agent and personal inbox pending.

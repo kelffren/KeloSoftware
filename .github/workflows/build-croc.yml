@@ -1,0 +1,38 @@
+name: Build KELO Croc Windows
+on:
+  push:
+    branches: [feat/kelo-transfer-croc, main]
+    paths:
+      - 'modules/transfer/**'
+      - '.github/workflows/build-croc.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: modules/transfer/vendor/croc/go.mod
+          cache-dependency-path: modules/transfer/vendor/croc/go.sum
+      - name: Build Windows and smoke test Linux
+        working-directory: modules/transfer/vendor/croc
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/kelo-transfer"
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -buildvcs=false -trimpath -tags netgo,osusergo -o "$RUNNER_TEMP/kelo-transfer/croc.exe" .
+          CGO_ENABLED=0 go build -buildvcs=false -trimpath -tags netgo,osusergo -o "$RUNNER_TEMP/croc" .
+          "$RUNNER_TEMP/croc" --version
+          cp LICENSE "$RUNNER_TEMP/kelo-transfer/LICENSE"
+          cp ../../windows/KELO-Transfer.ps1 "$RUNNER_TEMP/kelo-transfer/"
+          cd "$RUNNER_TEMP/kelo-transfer"
+          sha256sum croc.exe > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KELO-Transfer-Windows-x64
+          path: ${{ runner.temp }}/kelo-transfer/
+          if-no-files-found: error
+          retention-days: 7

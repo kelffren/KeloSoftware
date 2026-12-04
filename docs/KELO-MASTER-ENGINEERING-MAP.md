@@ -50,3 +50,8 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 ## Documentos canónicos
 [AGENTS](../AGENTS.md) · [Memoria](PROJECT_MEMORY.md) · [Roadmap](ROADMAP.md) · [Especificación](ESPECIFICACION-DE-SOFTWARE.md) · [Turbo](KELO-TURBO-ENGINE.md).
 Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaustivo de cada archivo ni auditoría de todos los despliegues.
+
+## KELO Transfer
+- `modules/transfer/vendor/croc`: vendored upstream source (pinned commit); `modules/transfer/README.md`: checkout instructions. Integration pending.
+
+- Transfer pilot: `site/transfer/index.html` (official Croc web handoff), entry in `site/core/computer-power.js` and `site/remote/index.html`; `modules/transfer/windows/KELO-Transfer.ps1` interactive launcher; `.github/workflows/build-croc.yml` Windows build. No automatic remote file access.
