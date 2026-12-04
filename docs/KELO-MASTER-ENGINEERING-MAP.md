@@ -50,3 +50,6 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 ## Documentos canónicos
 [AGENTS](../AGENTS.md) · [Memoria](PROJECT_MEMORY.md) · [Roadmap](ROADMAP.md) · [Especificación](ESPECIFICACION-DE-SOFTWARE.md) · [Turbo](KELO-TURBO-ENGINE.md).
 Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaustivo de cada archivo ni auditoría de todos los despliegues.
+
+## KELO Transfer
+- `modules/transfer/vendor/croc`: pinned upstream source submodule; `modules/transfer/README.md`: checkout instructions. Integration pending.

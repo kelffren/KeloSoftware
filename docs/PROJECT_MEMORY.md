@@ -72,3 +72,5 @@ Intervenciones de noviembre: [historial preservado](history/2026-11.md).
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
 
 2026-12-03 UTC | ChatGPT | Oficina offline | Guardado pendiente se vacía al cerrar, manteniendo debounce de 120 ms durante movimiento | 142913490d0a3b3523cc641148280853ef76baac | Prueba de regresión añadida; CI pendiente | Validar CI y publicación; no cambia integración real.
+
+2026-12-04 UTC | ChatGPT | KELO Transfer | Pin upstream Croc MIT as source submodule | feat/kelo-transfer-croc, this commit | Upstream SHA and license verified; checkout/build not tested (local DNS unavailable) | Download submodule on network-enabled runner and integrate.
