@@ -47,3 +47,6 @@ Home one-button entry and local browser inference implemented; Pages deployment 
 
 ## KELO Remote P2P
 JPEG relay confirmed by owner; direct WebRTC video pilot uses vendored simple-peer and existing authenticated pairing, with JPEG fallback. CI, deployment and physical direct-route validation pending. No paid TURN configured.
+
+## Universal Bridge
+First adapter: explicitly opted-in computer hardware diagnostics plus links to existing remote, transfer and AI. Backend, Windows agent and UI code implemented on feature branch; live agent and Render verification pending. MeshCentral pilot remains independent.
