@@ -1,9 +1,11 @@
 name: KELO Remote pairing
 on:
   push:
-    branches: [feat/kelo-remote-connect]
+    branches: [feat/kelo-remote-connect, feat/kelo-remote-engine, feat/kelo-remote-pairing-ui]
   pull_request:
     paths:
+      - 'site/core/computer-power.js'
+      - 'site/app.js'
       - 'src/remote-pairing.mjs'
       - 'tests/remote-pairing.test.mjs'
       - '.github/workflows/remote-pairing.yml'
@@ -17,4 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --input-type=module --check < site/core/computer-power.js
+      - run: node --input-type=module --check < site/app.js
       - run: node --test tests/remote-pairing.test.mjs
