@@ -41,3 +41,10 @@ Demo de chats: pendientes por vendedor, decisión motivada, asignación entre ve
 Croc MIT source vendored; build validation, KELO Remote integration and UI pending. No paid relay enabled.
 
 Transfer pilot UI and Windows launcher implemented in branch; CI and physical transfer pending. Own web gateway, automatic agent and personal inbox pending.
+
+## KELO AI Gateway (owner-authorized engineering pilot)
+Local CLI/library and mock tests proposed in branch; commercial AI remains disabled. Real gates: install local model, approve provider terms, verify live free inference, integrate authenticated owner-only remote bridge. No automatic spend.
+
+Live verification jobs added: real local Ollama on CPU and anonymous OpenCode CLI smoke. No production enablement; external integration requires verified access and zero-spend account configuration.
+
+Ollama live inference verified on CI. Local chat HTTP UI implemented in branch; smoke pending. OpenCode anonymous probe failed; official account connection needed. Physical PC/phone still pending.

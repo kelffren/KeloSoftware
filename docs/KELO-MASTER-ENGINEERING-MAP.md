@@ -55,3 +55,10 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `modules/transfer/vendor/croc`: vendored upstream source (pinned commit); `modules/transfer/README.md`: checkout instructions. Integration pending.
 
 - Transfer pilot: `site/transfer/index.html` (official Croc web handoff), entry in `site/core/computer-power.js` and `site/remote/index.html`; `modules/transfer/windows/KELO-Transfer.ps1` interactive launcher; `.github/workflows/build-croc.yml` Windows build. No automatic remote file access.
+
+## KELO AI Gateway
+- `src/ai-gateway/router.mjs`: `freeModels`, `createGateway` (Ollama local and approved OpenRouter free models); `scripts/kelo-ai.mjs` CLI; `tests/ai-gateway.test.mjs` mocked tests; `docs/KELO-AI-GATEWAY.md` setup. Isolated pilot; no CRM or phone integration yet.
+
+- Live AI verification: `scripts/kelo-ai-live.mjs` (real Ollama response), `scripts/kelo-opencode-probe.mjs` (isolated anonymous official CLI probe), `.github/workflows/ai-live-smoke.yml`. External OpenCode integration remains a probe, not general routing.
+
+- Local chat: `src/ai-gateway/local-ui.mjs` (`createLocalUI`), `scripts/kelo-ai-ui.mjs` (loopback launcher), `scripts/kelo-ai-ui-live.mjs` (real HTTP inference test), `tests/ai-local-ui.test.mjs`. No public route or remote commands.
