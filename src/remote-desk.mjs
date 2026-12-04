@@ -1,9 +1,10 @@
-import {randomBytes} from 'node:crypto';
+import {randomBytes, timingSafeEqual} from 'node:crypto';
 import express from 'express';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const JPEG = /^\/9j\/[A-Za-z0-9+/]+={0,2}$/;
 const ROLES = new Set(['host', 'viewer']);
+const PIN = /^\d{6}$/;
 
 function codeOf() {
   const bytes = randomBytes(8);
@@ -16,9 +17,17 @@ function tokenOf() {
   return randomBytes(32).toString('hex');
 }
 
+function pinsEqual(a, b) {
+  const left = Buffer.from(String(a));
+  const right = Buffer.from(String(b));
+  return left.length === right.length && left.length > 0 && timingSafeEqual(left, right);
+}
+
 export function mountRemoteDesk(app, {ownerId, lookupUser, now = Date.now}) {
   const rooms = new Map();
   const tokens = new Map();
+  const misses = [];
+  let waitingPolls = 0;
   app.use('/remote-api', (_q, s, n) => {
     s.set('Cache-Control', 'no-store');
     n();
@@ -46,6 +55,15 @@ export function mountRemoteDesk(app, {ownerId, lookupUser, now = Date.now}) {
     return {room, role: found.role};
   }
 
+  function roomByPin(pin) {
+    if (!PIN.test(pin)) return null;
+    for (const room of rooms.values()) {
+      if (room.expires < now() || !room.agentPin) continue;
+      if (pinsEqual(room.agentPin, pin)) return room;
+    }
+    return null;
+  }
+
   function sweep() {
     for (const [id, room] of rooms) {
       if (room.expires >= now()) continue;
@@ -53,6 +71,11 @@ export function mountRemoteDesk(app, {ownerId, lookupUser, now = Date.now}) {
       if (room.hostToken) tokens.delete(room.hostToken);
       rooms.delete(id);
     }
+  }
+
+  function commandsFor(room, since) {
+    return room.signals.filter(item => item.target === 'host' && item.type === 'cmd' && item.seq > since).slice(0, 40)
+      .map(({seq, type, payload}) => ({seq, type, payload}));
   }
 
   app.post('/remote-api/open', admin, (_q, s) => {
@@ -65,6 +88,7 @@ export function mountRemoteDesk(app, {ownerId, lookupUser, now = Date.now}) {
       id, code, viewerToken, hostToken: null, state: 'waiting',
       expires: now() + 15 * 60 * 1000, signals: [], seq: 0,
       frame: '', frameSeq: 0, frameAt: 0,
+      agentPin: null, agentAt: 0,
     };
     rooms.set(id, room);
     tokens.set(viewerToken, {roomId: id, role: 'viewer'});
@@ -82,6 +106,69 @@ export function mountRemoteDesk(app, {ownerId, lookupUser, now = Date.now}) {
     room.expires = now() + 2 * 60 * 60 * 1000;
     tokens.set(room.hostToken, {roomId: room.id, role: 'host'});
     s.json({hostToken: room.hostToken});
+  });
+
+  app.post('/remote-api/bind', admin, (q, s) => {
+    sweep();
+    const found = roomOf(q.body?.token);
+    if (!found || found.role !== 'host') return s.status(401).json({error: 'unauthorized'});
+    const pin = String(q.body?.pin || '');
+    if (!PIN.test(pin)) return s.status(400).json({error: 'El PIN tiene 6 dígitos'});
+    for (const room of rooms.values()) {
+      if (room !== found.room && room.agentPin && pinsEqual(room.agentPin, pin)) {
+        return s.status(409).json({error: 'Ese PIN ya está en uso. Cierra el otro agente.'});
+      }
+    }
+    found.room.agentPin = pin;
+    found.room.expires = Math.max(found.room.expires, now() + 120000);
+    s.json({ok: true, linked: found.room.agentAt > now() - 5000});
+  });
+
+  // The Windows agent calls this directly. The 6-digit PIN is the secret;
+  // it only exists after the signed-in PC page binds it. No user JWT here,
+  // because the agent is not the browser.
+  app.post('/remote-api/agent/pull', (q, s) => {
+    sweep();
+    const pin = String(q.body?.pin || '');
+    const since = Number(q.body?.since) || 0;
+    const wait = Math.min(2000, Math.max(0, Number(q.body?.wait) || 0));
+    if (!PIN.test(pin)) return s.status(400).json({error: 'pin'});
+    const finish = () => {
+      if (s.headersSent || s.writableEnded) return;
+      try {
+        const room = roomByPin(pin);
+        if (!room) {
+          const t = now();
+          while (misses.length && misses[0] < t - 10000) misses.shift();
+          if (misses.length >= 40) return s.status(429).json({error: 'rate'});
+          misses.push(t);
+          return s.json({ok: true, linked: false, messages: []});
+        }
+        room.agentAt = now();
+        room.expires = Math.max(room.expires, now() + 120000);
+        s.json({ok: true, linked: true, messages: commandsFor(room, since)});
+      } catch {}
+    };
+    const room = roomByPin(pin);
+    if (!room || wait === 0 || commandsFor(room, since).length) return finish();
+    if (waitingPolls >= 4) return finish();
+    waitingPolls += 1;
+    let settled = false;
+    const started = now();
+    const stop = () => {
+      if (settled) return;
+      settled = true;
+      clearInterval(timer);
+      waitingPolls -= 1;
+    };
+    const timer = setInterval(() => {
+      const current = roomByPin(pin);
+      if (now() >= started + wait || (current && commandsFor(current, since).length)) {
+        stop();
+        finish();
+      }
+    }, 80);
+    q.on('close', stop);
   });
 
   app.post('/remote-api/signal', admin, (q, s) => {
