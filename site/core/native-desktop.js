@@ -1,0 +1,30 @@
+// User-configured HTTPS handoff; MeshCentral remains the authorization boundary.
+const KEY='kelo.native-desktop.v1';
+export function nativeDesktopURL(value,device=''){
+  const url=new URL(String(value).trim());
+  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.pathname!=='/')throw new Error('Introduce la dirección HTTPS del servidor, sin ruta ni credenciales.');
+  const name=String(device).trim();
+  if(name.length>128||/[\x00-\x1f\x7f]/.test(name))throw new Error('Nombre de equipo no válido.');
+  if(name){url.searchParams.set('gotodevicename',name);url.searchParams.set('viewmode','11');}
+  return url.href;
+}
+export function mountNativeDesktop(parent,{isAdmin,practicing}){
+  if(!isAdmin()||practicing)return;
+  const details=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent='Agente nativo · MeshCentral';details.append(summary);
+  const note=document.createElement('p');note.textContent='Conecta tu servidor privado autorizado. El portal solicita su propio inicio de sesión; KELO no guarda sus credenciales.';
+  const form=document.createElement('form');
+  const address=document.createElement('input');address.type='url';address.placeholder='https://servidor-privado.example';address.setAttribute('aria-label','Servidor privado HTTPS');address.required=true;
+  const name=document.createElement('input');name.placeholder='Nombre de mi computadora (opcional)';name.setAttribute('aria-label','Nombre del equipo');name.maxLength=128;
+  const save=document.createElement('button');save.type='submit';save.textContent='Guardar conexión';
+  const clear=document.createElement('button');clear.type='button';clear.textContent='Desvincular acceso directo';
+  const launch=document.createElement('button');launch.type='button';launch.textContent='Conectar agente nativo';launch.className='primary';launch.style.cssText='width:100%;margin-top:8px;min-height:52px';
+  const status=document.createElement('p');status.setAttribute('role','status');
+  let configured=null;
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved){nativeDesktopURL(saved.address,saved.name);configured=saved;address.value=saved.address;name.value=saved.name||'';}}catch{}
+  launch.disabled=!configured;details.open=!configured;
+  form.addEventListener('submit',event=>{event.preventDefault();if(!isAdmin()||practicing)return;try{nativeDesktopURL(address.value,name.value);configured={address:address.value.trim(),name:name.value.trim()};localStorage.setItem(KEY,JSON.stringify(configured));launch.disabled=false;status.textContent='Dirección guardada. La conexión y permisos se verifican en MeshCentral.';details.open=false;}catch(e){status.textContent=e.message;}});
+  clear.onclick=()=>{if(!isAdmin()||practicing)return;try{localStorage.removeItem(KEY);}catch{}configured=null;address.value='';name.value='';launch.disabled=true;status.textContent='Acceso directo eliminado. Revoca los permisos también en MeshCentral.';};
+  launch.onclick=()=>{if(!isAdmin()||practicing||!configured)return;try{location.assign(nativeDesktopURL(configured.address,configured.name));}catch(e){status.textContent=e.message;}};
+  form.append(address,name,save,clear);details.append(note,form);parent.append(launch,details,status);
+}
