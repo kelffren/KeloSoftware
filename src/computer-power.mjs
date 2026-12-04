@@ -1,7 +1,8 @@
 import {createHash, timingSafeEqual} from 'node:crypto';
+import {validateBridgeReport,bridgeState} from './universal-bridge.mjs';
 
 export function mountComputerPower(app,{agentHash,ownerId,lookupUser,now=Date.now,audit=entry=>console.info('computer-power',JSON.stringify(entry))}) {
-  let lastSeen=0,lastCommand=null;
+  let lastSeen=0,lastCommand=null,bridgeReport=null;
   const commands=new Map();
   const enabled=/^[a-f0-9]{64}$/.test(agentHash||'')&&Boolean(ownerId);
   const online=()=>lastSeen>0&&now()-lastSeen<25000;
@@ -29,6 +30,8 @@ export function mountComputerPower(app,{agentHash,ownerId,lookupUser,now=Date.no
   };
   app.post('/computer-api/agent/poll',device,(q,s)=>{
     clean();lastSeen=now();
+    const report=validateBridgeReport(q.body?.diagnostics);
+    bridgeReport=report?{at:now(),value:report}:null;
     const result=q.body?.result,command=result&&commands.get(result.id);
     if(command&&command.status==='delivered'&&['accepted','failed'].includes(result.status)){
       command.status=result.status;log(command,result.status);
@@ -39,7 +42,7 @@ export function mountComputerPower(app,{agentHash,ownerId,lookupUser,now=Date.no
     s.json({online:true,command:pending?{id:pending.id,action:pending.action,expiresAt:pending.expiresAt}:null});
   });
   app.get('/computer-api/status',admin,(_q,s)=>{
-    clean();s.json({configured:enabled,online:online(),lastSeen:lastSeen?new Date(lastSeen).toISOString():null,wakeAvailable:false,lastCommand});
+    clean();s.json({configured:enabled,online:online(),lastSeen:lastSeen?new Date(lastSeen).toISOString():null,wakeAvailable:false,lastCommand,bridge:bridgeState(bridgeReport,now())});
   });
   app.post('/computer-api/commands',admin,(q,s)=>{
     clean();
