@@ -39,3 +39,5 @@ Demo de chats: pendientes por vendedor, decisión motivada, asignación entre ve
 
 ## KELO Transfer
 Croc MIT source vendored; build validation, KELO Remote integration and UI pending. No paid relay enabled.
+
+Transfer pilot UI and Windows launcher implemented in branch; CI and physical transfer pending. Own web gateway, automatic agent and personal inbox pending.
