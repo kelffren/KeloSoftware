@@ -1,0 +1,17 @@
+services:
+  meshcentral:
+    image: ghcr.io/ylianst/meshcentral:1.3.2
+    restart: unless-stopped
+    environment:
+      DYNAMIC_CONFIG: "false"
+    ports:
+      - "${KELO_MESH_BIND:-127.0.0.1}:443:443"
+    volumes:
+      - ./private-data:/opt/meshcentral/meshcentral-data
+      - mesh-files:/opt/meshcentral/meshcentral-files
+      - mesh-backups:/opt/meshcentral/meshcentral-backups
+      - mesh-web:/opt/meshcentral/meshcentral-web
+volumes:
+  mesh-files:
+  mesh-backups:
+  mesh-web:
