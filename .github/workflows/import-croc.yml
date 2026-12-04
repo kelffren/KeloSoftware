@@ -1,0 +1,60 @@
+name: Import pinned Croc source
+on:
+  push:
+    branches: [feat/kelo-transfer-croc]
+    paths:
+      - '.github/workflows/import-croc.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.ref == 'refs/heads/feat/kelo-transfer-croc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/kelo-transfer-croc
+      - name: Download exact upstream source and verify license
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream=26fd69cce12b6e7ff5ebca829956e924f33730e4
+          target=modules/transfer/vendor/croc
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          git clone --no-checkout https://github.com/schollz/croc.git "$tmp/croc"
+          git -C "$tmp/croc" cat-file -e "$upstream^{commit}"
+          git -C "$tmp/croc" archive "$upstream" > "$tmp/croc.tar"
+          git -C "$tmp/croc" show "$upstream:LICENSE" | grep -Fx 'MIT License'
+          test "$(git ls-files --stage "$target" | awk '{print $1 " " $2}')" = "160000 $upstream"
+          git rm --cached "$target"
+          git config -f .gitmodules --remove-section "submodule.$target"
+          if ! grep -q '[^[:space:]]' .gitmodules; then
+            rm .gitmodules
+          fi
+          mkdir -p "$target"
+          tar -xf "$tmp/croc.tar" -C "$target"
+          test -f "$target/go.mod"
+          test -f "$target/LICENSE"
+          git add -f -- "$target"
+          git add -u -- .gitmodules
+          printf '# KELO Transfer — Croc upstream\n\nComplete tracked upstream source imported from schollz/croc at commit %s. MIT license preserved in vendor/croc/LICENSE.\n\nIntegration and build tests pending. No paid relay enabled.\n' "$upstream" > modules/transfer/README.md
+          git add modules/transfer/README.md
+          printf '\n2026-12-04 UTC | GitHub Actions | KELO Transfer | Vendored pinned Croc tracked source and verified MIT license | This commit | Source download PASS; build and integration NOT TESTED | Integrate and test.\n' >> docs/PROJECT_MEMORY.md
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("docs/KELO-MASTER-ENGINEERING-MAP.md")
+          p.write_text(p.read_text().replace("pinned upstream source submodule", "vendored upstream source (pinned commit)"))
+          p = Path("docs/ROADMAP.md")
+          p.write_text(p.read_text().replace("Croc MIT source submodule pinned; download and build validation", "Croc MIT source vendored; build validation"))
+          PY
+          git add docs/PROJECT_MEMORY.md docs/KELO-MASTER-ENGINEERING-MAP.md docs/ROADMAP.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --stat
+          git commit -m "Vendor complete pinned Croc MIT source"
+          git push origin HEAD:feat/kelo-transfer-croc
