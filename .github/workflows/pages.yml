@@ -3,15 +3,39 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/remote-agent/**'
+      - 'site/remote/**'
+      - '.github/workflows/pages.yml'
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
   cancel-in-progress: true
 jobs:
+  remote-agent:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile portable Windows agent
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          & $csc /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll /out:out/KELO-Remote-Agent.exe scripts/remote-agent/KELORemoteAgent.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path out/KELO-Remote-Agent.exe)) { throw 'Missing agent executable' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kelo-remote-windows
+          path: out/KELO-Remote-Agent.exe
+          if-no-files-found: error
   deploy:
+    if: github.event_name != 'pull_request'
+    needs: remote-agent
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -68,6 +92,10 @@ jobs:
         run: node tests/turbo-worker.mjs
       - name: Test experimental DDD chunk reconstruction
         run: node tests/ddd-chunk.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: kelo-remote-windows
+          path: site/remote
       - name: Generate verified delta manifest
         run: node scripts/kelo-update-manifest.mjs
       - name: KELO Guardian release integrity gate
