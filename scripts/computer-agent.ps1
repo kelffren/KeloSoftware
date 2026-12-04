@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$ConfigPath)
+param([Parameter(Mandatory=$true)][string]$ConfigPath,[switch]$EnableDiagnostics)
 $ErrorActionPreference = 'Stop'
 $config = Import-Clixml -LiteralPath $ConfigPath
 if ($config.Endpoint -ne 'https://kelo-software-inbox.onrender.com') { throw 'Servidor no autorizado' }
@@ -10,11 +10,21 @@ $runtime = Split-Path -Parent $ConfigPath
 $receiptPath = Join-Path $runtime 'last-command.txt'
 $statePath = Join-Path $runtime 'status.json'
 $result = $null
+$diagnosticsAllowed = $false
+if ($EnableDiagnostics) {
+  $diagnosticsAllowed = (Read-Host 'Compartir CPU, RAM, disco y tiempo encendido con el propietario autenticado de KELO? Escribe SI') -ceq 'SI'
+}
+function Get-KeloDiagnostics {
+  $os = Get-CimInstance -ClassName Win32_OperatingSystem -OperationTimeoutSec 5
+  $disk = [System.IO.DriveInfo]::new($env:SystemDrive + '\')
+  return @{ version=1; cpuCount=[int][Environment]::ProcessorCount; ramTotalMiB=[long][Math]::Floor($os.TotalVisibleMemorySize / 1024); ramFreeMiB=[long][Math]::Floor($os.FreePhysicalMemory / 1024); diskTotalMiB=[long][Math]::Floor($disk.TotalSize / 1MB); diskFreeMiB=[long][Math]::Floor($disk.AvailableFreeSpace / 1MB); uptimeSeconds=[long][Math]::Max(0,[Math]::Floor(((Get-Date)-$os.LastBootUpTime).TotalSeconds)) }
+}
 try {
   while ($true) {
     try {
       $body = @{}
       if ($result) { $body.result = $result }
+      if ($diagnosticsAllowed) { try { $body.diagnostics = Get-KeloDiagnostics } catch { } }
       $response = Invoke-RestMethod -Uri ($config.Endpoint + '/computer-api/agent/poll') -Method Post -Headers $headers -ContentType 'application/json' -Body ($body | ConvertTo-Json -Compress) -TimeoutSec 20
       $result = $null
       @{ connected=$true; checkedAt=[DateTime]::UtcNow.ToString('o') } | ConvertTo-Json | Set-Content -LiteralPath $statePath
