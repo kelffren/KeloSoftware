@@ -18,6 +18,17 @@ test('authenticated signaling accepts full SDP only in the correct direction',as
  assert.equal((await post('signal',{token:v.viewerToken,type:'rtc',payload:{type:'answer',sdp:'v=0\r\n'+'b'.repeat(6000)}})).status,200);
  assert.equal((await post('signal',{token:h.hostToken,type:'rtc',payload:{type:'offer',sdp:'v=0'+'x'.repeat(49000)}})).status,400);
  assert.equal((await post('signal',{token:v.viewerToken,type:'cmd',payload:{t:'tap',x:.5,y:.5}})).status,200);
+ assert.equal((await post('bind',{token:v.viewerToken,pin:'123456'})).status,401);
+ assert.equal((await post('bind',{token:h.hostToken,pin:'123456'})).status,200);
+ const agent=await fetch('http://127.0.0.1:'+server.address().port+'/remote-api/agent/pull',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:'123456',since:0,wait:0})});
+ const agentBody=await agent.json();
+ assert.equal(agent.status,200);
+ assert.equal(agentBody.linked,true);
+ assert.equal(agentBody.messages.at(-1).payload.t,'tap');
+ const miss=await fetch('http://127.0.0.1:'+server.address().port+'/remote-api/agent/pull',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:'000000',since:0,wait:0})});
+ const missBody=await miss.json();
+ assert.equal(missBody.linked,false);
+ assert.deepEqual(missBody.messages,[]);
  }finally{server.closeAllConnections();await new Promise(r=>server.close(r));}
 });
 test('local upstream bundle and remote integration parse',()=>{
@@ -25,4 +36,6 @@ test('local upstream bundle and remote integration parse',()=>{
  for(const p of ['site/remote/app.js','site/remote/vendor/simplepeer-9.11.1.min.js'])assert.doesNotThrow(()=>new Script(read(p)));
  assert.match(read('site/remote/index.html'),/vendor\/simplepeer-9\.11\.1\.min\.js/);
  assert.match(read('site/remote/app.js'),/if \(!active \|\| rtcReady \|\| busy/);
+ assert.match(read('site/remote/app.js'),/targetAddressSpace: 'loopback'/);
+ assert.doesNotMatch(read('site/remote/app.js'),/targetAddressSpace: 'local'/);
 });

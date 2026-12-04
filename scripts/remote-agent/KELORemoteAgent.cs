@@ -18,14 +18,20 @@ internal static class Agent {
     const int Port = 9477;
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x,int y);
     [DllImport("user32.dll")] static extern void mouse_event(uint flags,uint x,uint y,uint data,UIntPtr extra);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk,byte scan,uint flags,UIntPtr extra);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern short VkKeyScan(char ch);
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     static volatile bool running, allowed;
     static string pin;
     static DateTime expires;
     static int failures;
+    static int cloudSince;
+    static string shown;
     static TcpListener listener;
     static Label state;
     static bool leftDown, rightDown, middleDown;
-    static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 8192 };
+    static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 65536 };
+    const string Relay = "https://kelo-software-inbox.onrender.com/remote-api/agent/pull";
     static string NewPin() {
         using(var rng = RandomNumberGenerator.Create()) {
             var bytes = new byte[4];
@@ -34,6 +40,8 @@ internal static class Agent {
         }
     }
     [STAThread] static void Main() {
+        try { SetProcessDPIAware(); } catch {}
+        try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; } catch {}
         Application.EnableVisualStyles();
         using(var mutex = new Mutex(false, @"Local\KeloRemoteEngine")) {
             if(!mutex.WaitOne(0)) { MessageBox.Show("KELO Remote ya está abierto."); return; }
@@ -47,12 +55,14 @@ internal static class Agent {
                 state=new Label { Text="Escribe el PIN en la página KELO de esta PC.\nEl control está desactivado hasta que lo autorices.",Left=20,Top=75,Width=370,Height=55 };
                 var start=new Button { Text="Autorizar control (30 min)",Left=20,Top=140,Width=210,Height=35 };
                 var stop=new Button { Text="Detener y cerrar",Left=240,Top=140,Width=150,Height=35 };
-                start.Click += delegate { if(allowed)return; failures=0; expires=DateTime.UtcNow.AddMinutes(30); allowed=true; start.Enabled=false; state.Text="Control autorizado. Cierra esta ventana para detenerlo."; };
+                start.Click += delegate { if(allowed)return; failures=0; expires=DateTime.UtcNow.AddMinutes(30); allowed=true; start.Enabled=false; SetState("Control autorizado. Escribe el PIN en la página de esta PC."); };
                 stop.Click += delegate { form.Close(); };
                 form.FormClosing += delegate { allowed=false; running=false; listener.Stop(); };
                 form.Controls.AddRange(new Control[]{label,state,start,stop});
                 var worker=new Thread(Serve){ IsBackground=true };
+                var cloud=new Thread(PollCloud){ IsBackground=true };
                 worker.Start();
+                cloud.Start();
                 Application.Run(form);
                 worker.Join(3000);
                 ReleaseButtons();
@@ -121,14 +131,16 @@ internal static class Agent {
             if(!double.TryParse(Get(cmd,"x"),NumberStyles.Float,CultureInfo.InvariantCulture,out x)||!double.TryParse(Get(cmd,"y"),NumberStyles.Float,CultureInfo.InvariantCulture,out y)||double.IsNaN(x)||double.IsNaN(y)||x<0||x>1||y<0||y>1)return false;
             var screen=Screen.PrimaryScreen.Bounds;
             SetCursorPos(screen.X+(int)(x*(screen.Width-1)),screen.Y+(int)(y*(screen.Height-1)));
-            if(type=="tap"){mouse_event(2,0,0,0,UIntPtr.Zero);mouse_event(4,0,0,0,UIntPtr.Zero);}
+            if(type=="tap"){
+                uint downFlag,upFlag;
+                string which=button=="right"?"right":button=="middle"?"middle":"left";
+                if(!Track(which,true,out downFlag)||!Track(which,false,out upFlag))return false;
+                mouse_event(downFlag,0,0,0,UIntPtr.Zero);mouse_event(upFlag,0,0,0,UIntPtr.Zero);
+            }
             if(type=="button"){
                 bool down; if(!bool.TryParse(Get(cmd,"down"),out down))return false;
                 uint flags;
-                if(button=="left"){flags=down?2u:4u;leftDown=down;}
-                else if(button=="right"){flags=down?8u:16u;rightDown=down;}
-                else if(button=="middle"){flags=down?32u:64u;middleDown=down;}
-                else return false;
+                if(!Track(button,down,out flags))return false;
                 mouse_event(flags,0,0,0,UIntPtr.Zero);
             }
             return true;
@@ -137,6 +149,85 @@ internal static class Agent {
             double dy;if(!double.TryParse(Get(cmd,"dy"),NumberStyles.Float,CultureInfo.InvariantCulture,out dy)||double.IsNaN(dy))return false;
             mouse_event(0x800,0,0,unchecked((uint)(int)(Math.Max(-240,Math.Min(240,dy))*4)),UIntPtr.Zero);return true;
         }
+        if(type=="key"){
+            bool down; if(!bool.TryParse(Get(cmd,"down"),out down))return false;
+            byte vk; bool shift;
+            if(!TryVk(Get(cmd,"code"),out vk,out shift))return false;
+            if(shift&&down) keybd_event(0x10,0,0,UIntPtr.Zero);
+            keybd_event(vk,0,down?0u:2u,UIntPtr.Zero);
+            if(shift&&!down) keybd_event(0x10,0,2u,UIntPtr.Zero);
+            return true;
+        }
         return false;
+    }
+    static bool Track(string button,bool down,out uint flags){
+        if(button=="left"||button==""){flags=down?2u:4u;leftDown=down;return true;}
+        if(button=="right"){flags=down?8u:16u;rightDown=down;return true;}
+        if(button=="middle"){flags=down?32u:64u;middleDown=down;return true;}
+        flags=0;return false;
+    }
+    static bool TryVk(string code,out byte vk,out bool shift){
+        vk=0;shift=false;
+        if(code=="Backspace"){vk=0x08;return true;}
+        if(code=="Enter"){vk=0x0D;return true;}
+        if(code=="Tab"){vk=0x09;return true;}
+        if(code=="Escape"){vk=0x1B;return true;}
+        if(code==" "||code=="Space"){vk=0x20;return true;}
+        if(code=="ArrowLeft"){vk=0x25;return true;}
+        if(code=="ArrowUp"){vk=0x26;return true;}
+        if(code=="ArrowRight"){vk=0x27;return true;}
+        if(code=="ArrowDown"){vk=0x28;return true;}
+        if(code!=null&&code.Length==1){
+            short scan=VkKeyScan(code[0]);
+            if(scan==-1)return false;
+            vk=(byte)(scan&0xFF);
+            shift=((scan>>8)&1)==1;
+            return true;
+        }
+        return false;
+    }
+    static void SetState(string text){
+        if(text==shown)return;
+        shown=text;
+        var label=state;
+        if(label==null||label.IsDisposed)return;
+        try{
+            if(label.InvokeRequired) label.BeginInvoke((Action)delegate{ if(!label.IsDisposed) label.Text=text; });
+            else label.Text=text;
+        }catch{}
+    }
+    static void PollCloud(){
+        while(running){
+            if(!allowed||DateTime.UtcNow>=expires){Thread.Sleep(400);continue;}
+            try{
+                var req=(HttpWebRequest)WebRequest.Create(Relay);
+                req.Method="POST";
+                req.ContentType="application/json";
+                req.Timeout=8000;
+                req.ReadWriteTimeout=8000;
+                byte[] body=Encoding.UTF8.GetBytes("{\"pin\":\""+pin+"\",\"since\":"+cloudSince.ToString(CultureInfo.InvariantCulture)+",\"wait\":1500}");
+                using(var stream=req.GetRequestStream()) stream.Write(body,0,body.Length);
+                using(var res=(HttpWebResponse)req.GetResponse())
+                using(var reader=new StreamReader(res.GetResponseStream())) HandleCloud(reader.ReadToEnd());
+            }catch{Thread.Sleep(800);}
+        }
+    }
+    static void HandleCloud(string json){
+        var root=Json.Deserialize<Dictionary<string,object>>(json);
+        if(root==null)return;
+        object linked; bool on=root.TryGetValue("linked",out linked)&&Convert.ToBoolean(linked);
+        SetState(on?"Enlazado. El teléfono controla esta PC.":"Autorizado. Escribe este PIN en la página de esta PC.");
+        if(!on)return;
+        object raw; if(!root.TryGetValue("messages",out raw))return;
+        var list=raw as System.Collections.ArrayList;
+        if(list==null)return;
+        foreach(var item in list){
+            var msg=item as Dictionary<string,object>;
+            if(msg==null)continue;
+            object seq; if(msg.TryGetValue("seq",out seq)) cloudSince=Math.Max(cloudSince,Convert.ToInt32(seq));
+            object payload; if(!msg.TryGetValue("payload",out payload))continue;
+            var cmd=payload as Dictionary<string,object>;
+            if(cmd!=null&&allowed) Apply(cmd);
+        }
     }
 }

@@ -15,7 +15,11 @@ async function call(path, body) {
     body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(data.error || 'No se pudo conectar con KELO');
+  if (!response.ok) {
+    const error = Error(data.error || 'No se pudo conectar con KELO');
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 
@@ -105,22 +109,60 @@ $('watch').onclick = async () => {
       }
     },()=>direct?3000:500);
     let lastMove = 0;
-    const send = async command => call('/remote-api/signal', { token: opened.viewerToken, type: 'cmd', payload: { ...command, seq: seq++ } }).catch(() => undefined);
+    let touching = null;
+    const send = async command => {
+      try {
+        await call('/remote-api/signal', { token: opened.viewerToken, type: 'cmd', payload: { ...command, seq: seq++ } });
+        $('touchState').textContent = 'Toque enviado a la computadora';
+      } catch (error) {
+        $('touchState').textContent = error.message;
+      }
+    };
+    const aim = event => point(event, direct ? video : picture);
     $('stage').onpointerdown = event => {
       event.preventDefault();
-      const at = point(event, direct ? video : picture);
-      send({ t: 'button', button: 'left', down: true, x: at.x, y: at.y });
-      send({ t: 'button', button: 'left', down: false, x: at.x, y: at.y });
+      try { $('stage').setPointerCapture(event.pointerId); } catch {}
+      touching = event.pointerId;
+      const at = aim(event);
+      send({ t: 'move', x: at.x, y: at.y });
+      send({ t: 'button', button: event.button === 2 ? 'right' : 'left', down: true, x: at.x, y: at.y });
     };
     $('stage').onpointermove = event => {
-      if (event.buttons !== 1) return;
+      if (touching !== event.pointerId) return;
       const now = performance.now();
-      if (now - lastMove < 120) return;
+      if (now - lastMove < 70) return;
       lastMove = now;
-      const at = point(event, direct ? video : picture);
+      const at = aim(event);
       send({ t: 'move', x: at.x, y: at.y });
     };
+    const release = event => {
+      if (touching !== event.pointerId) return;
+      touching = null;
+      const at = aim(event);
+      send({ t: 'button', button: 'left', down: false, x: at.x, y: at.y });
+    };
+    $('stage').onpointerup = release;
+    $('stage').onpointercancel = release;
+    $('stage').oncontextmenu = event => event.preventDefault();
     $('click').onclick = () => send({ t: 'tap', x: 0.5, y: 0.5 });
+    $('right').onclick = () => send({ t: 'tap', button: 'right', x: 0.5, y: 0.5 });
+    $('wheel').onclick = () => send({ t: 'wheel', dy: -80 });
+    let typed = '';
+    const key = code => { send({ t: 'key', code, down: true }); send({ t: 'key', code, down: false }); };
+    $('keys').addEventListener('keydown', event => {
+      if (event.key === 'Unidentified' || event.isComposing) return;
+      if (event.key === 'Backspace' || event.key === 'Enter' || event.key.startsWith('Arrow')) {
+        event.preventDefault();
+        key(event.key);
+      }
+    });
+    $('keys').addEventListener('input', () => {
+      const next = $('keys').value;
+      if (next.startsWith(typed)) { for (const ch of next.slice(typed.length)) key(ch); }
+      else if (typed.startsWith(next)) { for (let i = 0; i < typed.length - next.length; i++) key('Backspace'); }
+      else if (next.length) key(next.slice(-1));
+      typed = next;
+    });
     const stopFrames=poll(async()=>{
       if(direct||!active)return;
       const pulled=await call('/remote-api/frame/pull',{token:opened.viewerToken,since});
@@ -142,19 +184,28 @@ $('host').onclick = () => {
 };
 
 async function forward(command, pin) {
-  if (pin.length < 4) return;
-  await fetch('http://127.0.0.1:9477/input', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...command, pin }),
-    targetAddressSpace: 'local',
-  }).catch(() => undefined);
+  if (pin.length < 6) return 'pin';
+  try {
+    const response = await fetch('http://127.0.0.1:9477/input', {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...command, pin }),
+      targetAddressSpace: 'loopback',
+    });
+    if (response.status === 401) return 'pin';
+    if (response.status === 403) return 'off';
+    if (!response.ok) return 'bad';
+    return 'ok';
+  } catch {
+    return 'blocked';
+  }
 }
 
 $('go').onclick = async () => {
   const button = $('go');
   button.disabled = true;
-  let stream, peer, stopFrames, stopSignals, active=true, rtcReady=false, rtcTimer;
+  let stream, peer, stopFrames, stopSignals, stopBind, active=true, rtcReady=false, rtcTimer;
   try {
     stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
     const claimed = await call('/remote-api/claim', { code: $('pair').value });
@@ -187,7 +238,7 @@ $('go').onclick = async () => {
       }
     }catch{resetRtc();}
     const stop=()=>{
-      if(!active)return;active=false;stopFrames?.();stopSignals?.();resetRtc();
+      if(!active)return;active=false;stopFrames?.();stopSignals?.();stopBind?.();resetRtc();
       stream.getTracks().forEach(t=>t.stop());video.remove();
       $('preview').hidden=true;button.disabled=false;status('Pantalla detenida. Genera un nuevo código para reconectar.');
     };
@@ -197,6 +248,33 @@ $('go').onclick = async () => {
     const ctx = canvas.getContext('2d', { alpha: false });
     let busy = false;
     let since = 0;
+    let linked = false;
+    let localState = '';
+    const pinValue = () => $('pin').value.replace(/\D/g, '').slice(0, 6);
+    const explain = () => {
+      if (linked) return status('Agente enlazado. El teléfono ya mueve el ratón, aunque el navegador bloquee el puerto local.');
+      if (pinValue().length !== 6) return status('Escribe el PIN de 6 dígitos de la ventana KELO Remote.');
+      if (localState === 'ok') return status('Ratón por el agente local. Si no se mueve, pulsa Autorizar control.');
+      if (localState === 'pin') return status('El agente rechazó el PIN. Copia los 6 dígitos de su ventana.');
+      if (localState === 'off') return status('Abre KELO Remote y pulsa Autorizar control (30 min).');
+      if (localState === 'blocked') return status('Chrome bloqueó 127.0.0.1. Permite el acceso a dispositivos en esta red, o espera a que el agente diga Enlazado.');
+      status('PIN guardado. En el agente pulsa Autorizar control y deja esa ventana abierta.');
+    };
+    const syncPin = async () => {
+      const pin = pinValue();
+      if (pin.length !== 6) { linked = false; explain(); return; }
+      try {
+        const data = await call('/remote-api/bind', { token: claimed.hostToken, pin });
+        linked = !!data.linked;
+      } catch (error) {
+        if (error.status === 404) linked = false;
+      }
+      explain();
+    };
+    $('pin').addEventListener('input', () => { syncPin(); });
+    syncPin();
+    const stopBindTimer = poll(syncPin, () => 2000);
+    stopBind = stopBindTimer;
     stopFrames=poll(async()=>{
       if (!active || rtcReady || busy || !ctx || video.videoWidth < 2) return;
       busy = true;
@@ -225,13 +303,13 @@ $('go').onclick = async () => {
           try{peer.signal(message.payload);}catch{resetRtc();}
         }
         if (active && message.type === 'cmd' && message.payload?.t && message.payload.t !== 'ping') {
-          await forward(message.payload, $('pin').value.replace(/\D/g, ''));
+          if (!linked) localState = await forward(message.payload, pinValue());
         }
       }
     },()=>rtcReady?500:250);
     status(peer?'Negociando P2P · respaldo activo':'Modo respaldo · vídeo por servidor');
   } catch (error) {
-    active=false;stopFrames?.();stopSignals?.();clearTimeout(rtcTimer);peer?.destroy();
+    active=false;stopFrames?.();stopSignals?.();stopBind?.();clearTimeout(rtcTimer);peer?.destroy();
     stream?.getTracks().forEach(track => track.stop());
     status(error.message || 'No se compartió la pantalla.');
     $('status').className = 'error';
