@@ -10,7 +10,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
-      - run: node --test tests/computer-power.test.mjs
+      - run: node --test tests/computer-power.test.mjs tests/remote-p2p.test.mjs
       - run: node --check server.mjs && node --check gateway/worker.mjs
       - run: |
           npm start > /tmp/kelo.log 2>&1 &
