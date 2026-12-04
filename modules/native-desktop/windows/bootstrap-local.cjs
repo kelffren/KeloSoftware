@@ -12,7 +12,7 @@ function prepare(root){
  const file=path.join(root,'meshcentral-data','config.json');
  try{fs.writeFileSync(file,JSON.stringify(makeConfig(),null,2),{flag:'wx',mode:0o600});}catch(e){if(e.code!=='EEXIST')throw e;}
  const cfg=JSON.parse(fs.readFileSync(file,'utf8'));
- if(cfg.settings?.portBind!=='127.0.0.1'||cfg.settings?.port!==8443||cfg.settings?.redirPort!==0||cfg.settings?.mpsPort!==0||cfg.domains?.['']?.newAccounts!==false||cfg.domains?.['']?.guestDeviceSharing!==false)throw new Error('Configuracion no coincide con el piloto local. Revisala manualmente.');
+ if(cfg.settings?.portBind!=='127.0.0.1'||cfg.settings?.port!==8443||cfg.settings?.redirPort!==0||cfg.settings?.mpsPort!==0||cfg.domains?.['']?.newAccounts!==false||cfg.domains?.['']?.guestDeviceSharing!==false||cfg.domains?.['']?.consentMessages?.autoAcceptOnTimeout!==false||!['desktopnotify','terminalnotify','filenotify','desktopprompt','terminalprompt','fileprompt','desktopprivacybar'].every(k=>cfg.domains?.['']?.userConsentFlags?.[k]===true))throw new Error('Configuracion no coincide con el piloto local. Revisala manualmente.');
  return file;
 }
 function main(){
@@ -26,7 +26,7 @@ function main(){
  let installed;try{installed=JSON.parse(fs.readFileSync(packagePath,'utf8')).version;}catch{}
  if(installed!==VERSION){
   console.log('Instalando MeshCentral '+VERSION+' desde npm oficial...');
-  const result=spawnSync('npm.cmd',['install','--save-exact','meshcentral@'+VERSION],{cwd:root,stdio:'inherit',shell:true});
+  const result=spawnSync('npm.cmd',['install','--save-exact','--registry=https://registry.npmjs.org','meshcentral@'+VERSION],{cwd:root,stdio:'inherit',shell:true});
   if(result.status!==0)throw new Error('Instalacion npm fallida.');
   if(JSON.parse(fs.readFileSync(packagePath,'utf8')).version!==VERSION)throw new Error('Version no coincide.');
  }
