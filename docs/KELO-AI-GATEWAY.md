@@ -16,3 +16,6 @@ Import createGateway from src/ai-gateway/router.mjs; call complete({prompt, sens
 ## Tests
 node --test tests/ai-gateway.test.mjs
 Tests use mocked network responses only. Live Ollama/OpenRouter and Windows integration require owner setup.
+
+## Live verification
+Run `node scripts/kelo-ai-live.mjs` with local Ollama running and installed `smollm2:135m` (or KELO_OLLAMA_MODEL). It fails unless a real nonempty response returns. The `KELO AI live smoke` workflow starts CPU Ollama and runs it without credentials. The separate `scripts/kelo-opencode-probe.mjs` uses the official CLI in an isolated Linux temporary profile and only a fixed synthetic prompt on explicitly documented free DeepSeek. It never uses existing credentials; if anonymous access is unavailable, the job fails and reports that fact. The probe is not an authenticated production adapter. No paid fallback. Docs: https://opencode.ai/docs/console/models/ and https://opencode.ai/docs/console/api/inference/.

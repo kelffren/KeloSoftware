@@ -1,0 +1,46 @@
+name: KELO AI live smoke
+on:
+  pull_request:
+    paths:
+      - 'src/ai-gateway/**'
+      - 'scripts/kelo-ai-live.mjs'
+      - 'scripts/kelo-opencode-probe.mjs'
+      - '.github/workflows/ai-live-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ollama-real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start local CPU inference server
+        run: |
+          docker run -d --name kelo-ollama -e OLLAMA_NO_CLOUD=1 -p 127.0.0.1:11434:11434 ollama/ollama:0.13.5
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:11434/api/version; then break; fi
+            sleep 2
+          done
+          docker exec kelo-ollama ollama pull smollm2:135m
+      - name: Generate real response through KELO
+        run: node scripts/kelo-ai-live.mjs
+  opencode-anonymous:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install official client
+        run: npm install --global @opencode/cli
+      - name: Probe anonymous free model without credentials
+        run: node scripts/kelo-opencode-probe.mjs

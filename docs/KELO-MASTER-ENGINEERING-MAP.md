@@ -58,3 +58,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO AI Gateway
 - `src/ai-gateway/router.mjs`: `freeModels`, `createGateway` (Ollama local and approved OpenRouter free models); `scripts/kelo-ai.mjs` CLI; `tests/ai-gateway.test.mjs` mocked tests; `docs/KELO-AI-GATEWAY.md` setup. Isolated pilot; no CRM or phone integration yet.
+
+- Live AI verification: `scripts/kelo-ai-live.mjs` (real Ollama response), `scripts/kelo-opencode-probe.mjs` (isolated anonymous official CLI probe), `.github/workflows/ai-live-smoke.yml`. External OpenCode integration remains a probe, not general routing.
