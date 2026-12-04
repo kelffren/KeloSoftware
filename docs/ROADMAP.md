@@ -50,3 +50,6 @@ JPEG relay confirmed by owner; direct WebRTC video pilot uses vendored simple-pe
 
 ## Universal Bridge
 First adapter: explicitly opted-in computer hardware diagnostics plus links to existing remote, transfer and AI. Backend, Windows agent and UI code implemented on feature branch; live agent and Render verification pending. MeshCentral pilot remains independent.
+
+## KELO Desktop Agent
+Native MeshAgent setup package and private portal launch reconciled with Universal Bridge on feature branch. No browser required on controlled PC once official agent is installed and enrolled. Private server provisioning, TLS, consent and physical tests pending; no paid service.
