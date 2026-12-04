@@ -18,3 +18,6 @@ Deployment package and KELO launch integration only; no server has been provisio
 
 ## Windows without Docker
 Use the official Windows server installation guide https://docs.meshcentral.com/install/windows/ or the isolated Docker configuration above. Start with LAN/private testing, not public exposure. The official installer can change firewall rules; review them before installation. Use supported current security-patched releases, create an authenticated device group, disable public registrations and require consent before enrolling MeshAgent. The phone may use a private VPN for cross-network access once routing and TLS are verified. Do not confuse the MeshCentral server installer with the enrolled MeshAgent executable.
+
+## KELO local Windows starter
+Download the ZIP from the native-agent panel after Pages publication. Requires Node.js >=22.12, runs the pinned upstream npm package in the foreground, persists config under LOCALAPPDATA, and binds only to 127.0.0.1:8443. It never opens firewall ports or installs MeshAgent. Follow LEEME.txt. This is a local bootstrap, not yet an iPhone-accessible server.
