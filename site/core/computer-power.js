@@ -1,4 +1,5 @@
 import {node} from './community-home.js';
+import {mountNativeDesktop} from './native-desktop.js';
 
 export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,sendCommand}={}) {
   let practicing=demo,awake=false,stopped=false,confirming=false;
@@ -47,6 +48,7 @@ export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,
     transfer.style.cssText='width:100%;margin-top:8px;min-height:52px;font-weight:800';
     transfer.disabled=practicing;
     card.append(header,state,description,access,transfer,controls);
+    mountNativeDesktop(card,{isAdmin,practicing});
     if(!practicing){
       if(readState)controls.append(button('Actualizar conexión',refresh));
       if(sendCommand){const check=button('Probar conexión',()=>command('check'));check.disabled=!remote?.online||busy||confirming;controls.append(check)}
