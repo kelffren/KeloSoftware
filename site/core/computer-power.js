@@ -73,6 +73,6 @@ export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,
     root.append(card);
   }
   paint();
-  if(readState)setInterval(()=>{if(!document.hidden&&root.getClientRects().length&&!confirming)refresh()},10000);
+  if(readState)setInterval(()=>{if(!document.hidden&&root.getClientRects().length&&!confirming&&!root.contains(document.activeElement))refresh()},10000);
   return {reset(){epoch++;remote=null;busy=false;message='';practicing=demo;awake=false;stopped=false;confirming=false;paint();refresh()}};
 }
