@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KELO — Acceso Remote</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #f4f7f6; color: #16332c; font-family: system-ui, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
+  a { color: #087f69; font-weight: 700; text-decoration: none; }
+  h1 { font-size: 34px; margin: 12px 0; }
+  p { line-height: 1.45; }
+  button { font: inherit; cursor: pointer; }
+  .primary, .ghost { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 10px; border-radius: 16px; font-weight: 800; }
+  .primary { border: 0; background: #087f69; color: #fff; }
+  .ghost { border: 1px solid #d5e0db; background: #fff; color: #16332c; }
+  .code { font-size: 40px; letter-spacing: .18em; text-align: center; margin: 12px 0; }
+  .stage { position: relative; margin-top: 12px; aspect-ratio: 16/9; overflow: hidden; border-radius: 18px; border: 1px solid #e4ece9; background: #fff; touch-action: none; }
+  .stage img, .stage video { width: 100%; height: 100%; object-fit: contain; background: #0d1714; }
+  input { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 8px; border-radius: 14px; border: 1px solid #d5e0db; text-align: center; font-size: 22px; letter-spacing: .14em; }
+  .muted { color: #66756f; font-size: 14px; }
+  .error { color: #8a3b2f; }
+</style>
+</head>
+<body>
+<main>
+  <a href="../">Inicio</a>
+  <h1>Acceso Remote</h1>
+  <p class="muted">El teléfono y la computadora abren esta misma página, aunque estén en otra Wi‑Fi o en datos. Sin pagar y sin abrir puertos.</p>
+  <p id="status" role="status"></p>
+  <section id="choose">
+    <button class="primary" id="watch" type="button">Ver mi computadora</button>
+    <button class="ghost" id="host" type="button">Soy la computadora</button>
+  </section>
+  <section id="view" hidden>
+    <p class="code" id="code"></p>
+    <p class="muted">En la computadora: Inicio → Acceso Remote → Soy la computadora, y escribe este código.</p>
+    <div class="stage" id="stage"><img id="picture" alt=""><p class="muted" id="waiting" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px">Cuando la PC comparta, la pantalla aparece aquí.</p></div>
+    <button class="ghost" id="click" type="button">Clic</button>
+  </section>
+  <section id="share" hidden>
+    <input id="pair" inputmode="text" autocapitalize="characters" placeholder="AB23-CD45" aria-label="Código del teléfono">
+    <button class="primary" id="go" type="button">Compartir esta pantalla</button>
+    <video id="preview" hidden playsinline muted autoplay style="width:100%;margin-top:12px;border-radius:16px;background:#0d1714"></video>
+    <p class="muted">Para el ratón, descarga el agente, ejecútalo en PowerShell y escribe el PIN.</p>
+    <a class="ghost" id="agent" href="./kelo-remote-agent.ps1" download>Descargar agente gratis</a>
+    <input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="PIN del agente">
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

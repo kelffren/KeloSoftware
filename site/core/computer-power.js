@@ -41,7 +41,9 @@ export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,
     wake.disabled=!practicing||awake||confirming;
     shutdown.disabled=(practicing?!awake:!remote?.online)||confirming||busy||(!practicing&&remote?.lastCommand&&Date.now()-remote.lastCommand.createdAt<30000);
     controls.append(wake,shutdown);
-    card.append(header,state,description,controls);
+    const access=button('Acceso Remote',()=>location.assign(new URL('remote/',location.href).href),'primary');
+    access.style.cssText='width:100%;margin-top:12px;min-height:52px;font-weight:800';
+    card.append(header,state,description,access,controls);
     if(!practicing){
       if(readState)controls.append(button('Actualizar conexión',refresh));
       if(sendCommand){const check=button('Probar conexión',()=>command('check'));check.disabled=!remote?.online||busy||confirming;controls.append(check)}
