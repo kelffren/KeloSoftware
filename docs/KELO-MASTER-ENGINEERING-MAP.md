@@ -67,3 +67,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Universal Bridge
 - `src/universal-bridge.mjs`: typed diagnostic validation and expiry; `src/computer-power.mjs`: existing authenticated relay; `scripts/computer-agent.ps1`: local opt-in diagnostics; `site/core/universal-bridge.js`: admin panel and existing tool shortcuts. `tests/universal-bridge.test.mjs`, `tests/computer-power.test.mjs`: validation and authorization tests. No remote shell added.
+
+## KELO Desktop Agent (native MeshCentral/MeshAgent)
+- `modules/native-desktop/`: private Docker server configuration pinned to upstream 1.3.2, official Windows server setup instructions and enrollment procedure. `site/core/native-desktop.js` opens private authenticated portal from `site/core/computer-power.js` alongside Universal Bridge. `tests/native-desktop.test.mjs` validates URL and safe config defaults. No live instance or enrolled agent yet.
