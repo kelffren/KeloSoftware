@@ -70,3 +70,5 @@ Intervenciones de noviembre: [historial preservado](history/2026-11.md).
 
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
+
+- 2026-12-04 UTC | ChatGPT | KELO Remote pairing UI | formulario admin con código temporal, separado de demo, endpoint autenticado y pausa de refresco mientras se introduce código; no habilita pantalla | 3940403, 3fd519b | CI solicitado, Windows/Render NO PROBADOS | integrar rama con motor y validar en PC real; falta captura y señalización productiva.
