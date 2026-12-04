@@ -61,3 +61,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Remote P2P
 - `site/remote/app.js`, `index.html`: existing owner-authenticated pairing, simple-peer video and JPEG fallback; `site/remote/vendor/`: upstream simple-peer v9.11.1 MIT bundle; `src/remote-desk.mjs`: bounded role-checked SDP signaling and existing relay. `tests/remote-p2p.test.mjs`: signaling and syntax checks. Physical P2P test pending.
+
+## KELO Remote Windows download
+- `site/remote/index.html` links to generated `site/remote/KELO-Remote-Agent.exe`; source `scripts/remote-agent/KELORemoteAgent.cs`, compiled by `.github/workflows/pages.yml`. Local-only listener, PIN and explicit visible consent. Legacy PowerShell source remains at `site/remote/kelo-remote-agent.ps1`. Windows build and physical session must be verified separately.
