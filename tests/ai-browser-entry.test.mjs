@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {Script} from 'node:vm';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('home one-button route and chat controls exist',()=>{assert.match(read('site/index.html'),/href="\.\/ai\/"[^>]*>[^<]*Hablar con KELO AI/);const h=read('site/ai/index.html');for(const id of ['chat','prompt','send','stop','messages','status'])assert.ok(h.includes('id="'+id+'"'));});
+test('browser entry and worker parse and use local inference',()=>{for(const p of ['site/ai/chat.js','site/ai/model-worker.js'])assert.doesNotThrow(()=>new Script(read(p).replace('import.meta.url','"https://example.invalid/"')));const w=read('site/ai/model-worker.js');assert.match(w,/device:'wasm',dtype:'q8'/);assert.match(w,/await generator\(messages/);assert.doesNotMatch(w,/api\.openrouter|api\.openai/);});

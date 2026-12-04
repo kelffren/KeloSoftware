@@ -41,3 +41,6 @@ Demo de chats: pendientes por vendedor, decisión motivada, asignación entre ve
 Croc MIT source vendored; build validation, KELO Remote integration and UI pending. No paid relay enabled.
 
 Transfer pilot UI and Windows launcher implemented in branch; CI and physical transfer pending. Own web gateway, automatic agent and personal inbox pending.
+
+## KELO AI browser pilot
+Home one-button entry and local browser inference implemented; Pages deployment and actual device inference pending. No commercial AI enabled, no remote actions or external paid API. Gateway PR #52 remains independent.

@@ -55,3 +55,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `modules/transfer/vendor/croc`: vendored upstream source (pinned commit); `modules/transfer/README.md`: checkout instructions. Integration pending.
 
 - Transfer pilot: `site/transfer/index.html` (official Croc web handoff), entry in `site/core/computer-power.js` and `site/remote/index.html`; `modules/transfer/windows/KELO-Transfer.ps1` interactive launcher; `.github/workflows/build-croc.yml` Windows build. No automatic remote file access.
+
+## KELO AI browser pilot
+- `site/index.html`: Home one-button link to `site/ai/`; `site/ai/chat.js`, `model-worker.js`, `chat.css`, `index.html`: self-contained browser inference with Transformers.js WASM and public SmolLM2 weights. No CRM integration or remote execution. `tests/ai-browser-entry.test.mjs` validates entry/syntax. Separate from server gateway PR #52.

@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>KELO AI</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="stylesheet" href="./chat.css"></head><body><main>
+<header><a href="../">‹ Volver a KELO</a><span>EXPERIMENTAL</span></header><h1>KELO AI</h1>
+<p class="subtitle">IA en tu dispositivo · sin API de pago</p><p id="status" role="status">Escribe un mensaje. La primera consulta descarga un modelo de aproximadamente 137 MB más archivos auxiliares. Recomendamos Wi-Fi.</p>
+<section id="messages" role="log" aria-live="polite"><p class="hint">Prueba una pregunta sencilla. Este modelo pequeño puede equivocarse y no controla tu computadora. No introduzcas datos privados de clientes.</p></section>
+<form id="chat"><label for="prompt">Tu mensaje</label><textarea id="prompt" maxlength="1200" required rows="3" placeholder="Hola KELO, ¿qué puedes hacer?"></textarea><button id="send" type="submit">Enviar</button><button id="stop" type="button" hidden>Detener</button></form>
+<small>Modelo: SmolLM2 135M Instruct · ejecución WASM en navegador. No conectado al servidor Director.</small>
+</main><script type="module" src="./chat.js"></script></body></html>
