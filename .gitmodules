@@ -1,3 +1,0 @@
-[submodule "modules/transfer/vendor/croc"]
-	path = modules/transfer/vendor/croc
-	url = https://github.com/schollz/croc.git

@@ -38,4 +38,4 @@ Demo de chats: pendientes por vendedor, decisión motivada, asignación entre ve
 | Control de computadora del administrador | Interfaz de encender/apagar con confirmación y simulación aislada, probada a 390 y 1280 px | Relay de apagado y comprobación implementado para propietario; agente Windows con credencial DPAPI. Encendido pendiente | Verificar agente en despliegue, identificar router/emisor LAN y probar activación desde suspensión |
 
 ## KELO Transfer
-Croc MIT source submodule pinned; download and build validation, KELO Remote integration and UI pending. No paid relay enabled.
+Croc MIT source vendored; build validation, KELO Remote integration and UI pending. No paid relay enabled.

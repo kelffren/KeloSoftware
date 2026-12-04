@@ -52,4 +52,4 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaustivo de cada archivo ni auditoría de todos los despliegues.
 
 ## KELO Transfer
-- `modules/transfer/vendor/croc`: pinned upstream source submodule; `modules/transfer/README.md`: checkout instructions. Integration pending.
+- `modules/transfer/vendor/croc`: vendored upstream source (pinned commit); `modules/transfer/README.md`: checkout instructions. Integration pending.
