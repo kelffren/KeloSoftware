@@ -1,13 +1,13 @@
 import {node} from './community-home.js';
 
-export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,sendCommand}={}) {
+export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,sendCommand,redeemPairing}={}) {
   let practicing=demo,awake=false,stopped=false,confirming=false;
-  let remote=null,busy=false,message='',epoch=0;
+  let remote=null,busy=false,message='',epoch=0,pairingOpen=false;
   async function refresh(){
-    if(!isAdmin()||practicing||busy||!readState)return;
+    if(!isAdmin()||practicing||busy||pairingOpen||!readState)return;
     const current=epoch;
-    try{const value=await readState();if(current!==epoch||!isAdmin())return;remote=value;message=''}
-    catch{if(current!==epoch)return;remote=null;message='No se pudo consultar la conexión. Vuelve a actualizar.'}
+    try{const value=await readState();if(current!==epoch||!isAdmin()||pairingOpen)return;remote=value;message=''}
+    catch{if(current!==epoch||pairingOpen)return;remote=null;message='No se pudo consultar la conexión. Vuelve a actualizar.'}
     paint();
   }
   async function command(action){
@@ -18,6 +18,7 @@ export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,
     finally{if(current===epoch){busy=false;paint()}}
   }
   function paint() {
+    pairingOpen=false;
     root.replaceChildren();
     root.hidden=!isAdmin();
     if(root.hidden)return;
@@ -42,13 +43,49 @@ export function mountComputerPower(root,{isAdmin=()=>false,demo=false,readState,
     shutdown.disabled=(practicing?!awake:!remote?.online)||confirming||busy||(!practicing&&remote?.lastCommand&&Date.now()-remote.lastCommand.createdAt<30000);
     controls.append(wake,shutdown);
     card.append(header,state,description,controls);
-    const remoteEntry=button('KELO Remote · Probar',()=>{
+    const remoteEntry=button('KELO Remote',()=>{
       const panel=node('section');
       panel.setAttribute('role','region');
-      panel.append(node('h3','KELO Remote'),node('p','Vista previa: la vinculación QR y el escritorio remoto todavía no están conectados.'));
-      const close=button('Cerrar',()=>{panel.remove();remoteEntry.disabled=false;remoteEntry.focus()});
-      panel.append(close);card.append(panel);remoteEntry.disabled=true;close.focus();
+      panel.setAttribute('aria-label','Vincular computadora');
+      panel.append(node('h3','KELO Remote'));
+      const close=button('Cerrar',()=>{paint();root.querySelector('[data-remote-entry]')?.focus()});
+      if(practicing){
+        panel.append(node('p','DEMO: aquí puedes practicar. No se conecta ningún equipo real.'),close);
+      }else if(!redeemPairing||!remote?.configured){
+        panel.append(node('p','Primero configura el agente Windows y actualiza la conexión.'),close);
+      }else{
+        panel.append(node('p','Genera un código temporal en tu computadora con computer-pair.ps1. Caduca en dos minutos. No lo compartas.'));
+        const form=node('form');
+        const label=node('label','Código de vinculación');
+        const input=node('input');
+        input.type='password';input.required=true;input.autocomplete='off';input.spellcheck=false;input.maxLength=97;
+        input.placeholder='Código temporal de tu PC';label.append(input);
+        const submit=node('button','Vincular computadora');submit.type='submit';
+        const notice=node('p');notice.setAttribute('role','status');
+        form.append(label,submit,notice);
+        form.onsubmit=async event=>{
+          event.preventDefault();
+          if(!isAdmin()||practicing||submit.disabled||!panel.isConnected)return;
+          const match=/^([a-f0-9]{32})\.([a-f0-9]{64})$/i.exec(input.value.trim());
+          if(!match){notice.textContent='El formato del código no es válido.';return}
+          input.value='';submit.disabled=true;
+          notice.textContent='Verificando código…';
+          const current=epoch;
+          try{
+            const result=await redeemPairing({id:match[1].toLowerCase(),secret:match[2].toLowerCase()});
+            if(current!==epoch||!isAdmin()||!panel.isConnected)return;
+            if(result?.verified!==true||typeof result.deviceId!=='string')throw Error('No se pudo verificar el equipo.');
+            notice.textContent='Código verificado. La pantalla remota aún no está disponible.';
+          }catch{
+            if(current===epoch&&panel.isConnected){notice.textContent='No se pudo verificar el código. Genera otro en la PC.';submit.disabled=false}
+          }
+        };
+        panel.append(form,close);
+      }
+      pairingOpen=true;
+      card.append(panel);remoteEntry.disabled=true;close.focus();
     });
+    remoteEntry.dataset.remoteEntry='';
     controls.append(remoteEntry);
 
     if(!practicing){
