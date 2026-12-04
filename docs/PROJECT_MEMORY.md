@@ -78,3 +78,5 @@ Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. 
 2026-12-04 UTC | GitHub Actions | KELO Transfer | Vendored pinned Croc tracked source and verified MIT license | This commit | Source download PASS; build and integration NOT TESTED | Integrate and test.
 
 2026-12-04 UTC | ChatGPT | KELO Transfer pilot | Button on admin computer card and Remote, transfer center with official Croc browser send/receive, interactive Windows launcher and build CI | This commit | UI and CLI build NOT TESTED yet | Check CI/Pages; real iPhone-Windows test, own gateway and agent automation pending.
+
+2026-12-04 UTC | ChatGPT | KELO Remote: integración Render | Redespliegue del servicio gratuito kelo-software-inbox para incorporar mountRemoteDesk y rutas /remote-api/*, sin cambiar credenciales ni plan | 720dd59cf07cdb99d9b2c41f960d557b5067b86d; Render dep-dc93j449v7es7394fqq0 | Inbox CI PASS; Render build PASS, npm start PASS, LIVE 03:55:25 UTC; prueba HTTP directa no disponible por DNS del entorno, sesión física NO PROBADA | Probar apertura autenticada desde iPhone, captura consentida en Windows y agente PIN por separado.
