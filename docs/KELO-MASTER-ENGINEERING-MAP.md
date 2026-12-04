@@ -64,3 +64,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Remote Windows download
 - `site/remote/index.html` links to generated `site/remote/KELO-Remote-Agent.exe`; source `scripts/remote-agent/KELORemoteAgent.cs`, compiled by `.github/workflows/pages.yml`. Local-only listener, PIN and explicit visible consent. Legacy PowerShell source remains at `site/remote/kelo-remote-agent.ps1`. Windows build and physical session must be verified separately.
+
+## KELO Universal Bridge
+- `src/universal-bridge.mjs`: typed diagnostic validation and expiry; `src/computer-power.mjs`: existing authenticated relay; `scripts/computer-agent.ps1`: local opt-in diagnostics; `site/core/universal-bridge.js`: admin panel and existing tool shortcuts. `tests/universal-bridge.test.mjs`, `tests/computer-power.test.mjs`: validation and authorization tests. No remote shell added.
