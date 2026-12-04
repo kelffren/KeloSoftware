@@ -14,7 +14,9 @@ export function mountNativeDesktop(parent,{isAdmin,practicing}){
   summary.textContent='Agente nativo · MeshCentral';details.append(summary);
   const note=document.createElement('p');note.textContent='El agente nativo no necesita Chrome abierto en la PC. Primero vincula tu servidor privado; su portal autentica y autoriza cada sesión. KELO no guarda sus credenciales.';
   const setup=document.createElement('a');setup.href='https://docs.meshcentral.com/install/windows/';setup.target='_blank';setup.rel='noopener noreferrer';setup.textContent='Preparar servidor privado Windows (guía oficial)';
-  const download=document.createElement('a');download.href=new URL('native-desktop/KELO-Native-Server.zip',location.href).href;download.download='KELO-Native-Server.zip';download.textContent='Descargar lanzador de servidor local Windows (ZIP)';
+  const direct=document.createElement('a');direct.href=new URL('../native-desktop/KELO-Crear-Servidor.cmd',import.meta.url).href;direct.download='KELO-Crear-Servidor.cmd';direct.textContent='Descargar instalador del servidor Windows';direct.className='primary';direct.style.cssText='display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:8px;border-radius:12px;text-align:center;text-decoration:none;font-weight:700';
+  const instructions=document.createElement('p');instructions.textContent='En Windows: descarga, abre el archivo y pulsa S para autorizar. Instala el servidor local; todavía no vincula el iPhone.';
+  const download=document.createElement('a');download.href=new URL('../native-desktop/KELO-Native-Server.zip',import.meta.url).href;download.download='KELO-Native-Server.zip';download.textContent='Descargar lanzador de servidor local Windows (ZIP)';
   const enroll=document.createElement('p');enroll.textContent='El instalador MeshAgent se obtiene en Añadir agente, dentro de tu servidor autenticado. No uses el EXE de Acceso Remote para este modo.';
   const form=document.createElement('form');
   const address=document.createElement('input');address.type='url';address.placeholder='https://servidor-privado.example';address.setAttribute('aria-label','Servidor privado HTTPS');address.required=true;
@@ -29,5 +31,5 @@ export function mountNativeDesktop(parent,{isAdmin,practicing}){
   form.addEventListener('submit',event=>{event.preventDefault();if(!isAdmin()||practicing)return;try{nativeDesktopURL(address.value,name.value);configured={address:address.value.trim(),name:name.value.trim()};localStorage.setItem(KEY,JSON.stringify(configured));launch.disabled=false;status.textContent='Dirección guardada. La conexión y permisos se verifican en MeshCentral.';details.open=false;}catch(e){status.textContent=e.message;}});
   clear.onclick=()=>{if(!isAdmin()||practicing)return;try{localStorage.removeItem(KEY);}catch{}configured=null;address.value='';name.value='';launch.disabled=true;status.textContent='Acceso directo eliminado. Revoca los permisos también en MeshCentral.';};
   launch.onclick=()=>{if(!isAdmin()||practicing||!configured)return;try{location.assign(nativeDesktopURL(configured.address,configured.name));}catch(e){status.textContent=e.message;}};
-  form.append(address,name,save,clear);details.append(note,download,document.createElement('br'),setup,enroll,form);parent.append(launch,details,status);
+  form.append(address,name,save,clear);details.append(note,download,document.createElement('br'),setup,enroll,form);parent.append(direct,instructions,launch,details,status);
 }

@@ -94,3 +94,5 @@ Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. 
 2026-12-04 UTC | ChatGPT | Native Desktop Agent | Reconcile PR #56 with integrated Universal Bridge, add distinct native launch and official Windows setup/enrollment guidance; pin upstream 1.3.2 | feat/kelo-native-desktop-integrated | Tests defined; CI and physical connection pending | provision private server and enroll Windows agent, verify consent/revocation; no paid service.
 
 2026-12-04 UTC | ChatGPT | Native Desktop setup | PR #58 merged after Inbox CI/Modular PASS; local Windows starter with explicit approval and loopback-only persisted server, Pages ZIP and validation | feat/kelo-native-local-setup | Tests added; Windows startup and physical enrollment NOT VERIFIED | Verify CI, launch on PC and configure trusted private routing. No paid service.
+
+2026-12-04 UTC | ChatGPT | Native server download | Add previously provided single-file Windows local server setup to Pages and visible admin download link; retain ZIP fallback | feat/kelo-server-direct-download | CI and Windows execution pending | Verify publication and physical installation. No public listener or paid resources.

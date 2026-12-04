@@ -72,3 +72,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `modules/native-desktop/`: private Docker server configuration pinned to upstream 1.3.2, official Windows server setup instructions and enrollment procedure. `site/core/native-desktop.js` opens private authenticated portal from `site/core/computer-power.js` alongside Universal Bridge. `tests/native-desktop.test.mjs` validates URL and safe config defaults. No live instance or enrolled agent yet.
 
 - Native local starter: `modules/native-desktop/windows/` CMD launcher and Node bootstrap, `tests/native-local-bootstrap.test.mjs`, Pages ZIP generated from sources. Loopback-only, explicit install, persistent LOCALAPPDATA, no automatic agent installation.
+
+- Direct Windows local server download: `site/native-desktop/KELO-Crear-Servidor.cmd`, linked in `site/core/native-desktop.js` admin card; existing ZIP remains alternative. Local setup only.
