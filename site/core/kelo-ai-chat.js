@@ -95,7 +95,7 @@ export function mountKeloAI({auth,api}){
  toolSelect.onchange=()=>{toolArgs.value=JSON.stringify(toolChoices.get(toolSelect.value)?.example||{},null,2)};
  const localSection=el('section');localSection.style.cssText='border:1px solid #8886;border-radius:12px;padding:12px;margin:10px 0';
  const localStatus=el('p','Comprobando PC…'),localJobs=el('div'),localForm=el('div');let localSignature='',localTimer=null,localRefreshing=false,localState=null;
- const installer=el('a','Descargar KELO Herramientas para Windows');installer.href=new URL('./tools/KELO-Herramientas.zip',location.href).href;installer.download='KELO-Herramientas.zip';
+ const installer=el('a','Descargar KELO Herramientas para Windows');installer.href=new URL('../tools/KELO-Herramientas.zip',import.meta.url).href;installer.download='KELO-Herramientas.zip';
  function localPaint(d){
   localState=d;localStatus.textContent=d.online?'🟢 Computadora conectada':'Computadora desconectada · abre el trabajador KELO en Windows.';
   const signature=JSON.stringify([d.tools,d.jobs.filter(j=>j.status==='completed'&&j.mime==='image/png').map(j=>j.filename)]);
@@ -112,7 +112,7 @@ export function mountKeloAI({auth,api}){
  async function refreshLocal(){if(localRefreshing||!toolPanel.open||!auth.isAdmin())return;localRefreshing=true;const e=epoch;try{const d=await api('local-tools');if(e===epoch&&toolPanel.open)localPaint(d)}catch{if(e===epoch){localStatus.textContent='Puente de PC no disponible o reservado al propietario.';localSignature='';localForm.replaceChildren();localJobs.replaceChildren()}}finally{localRefreshing=false}}
  localSection.append(el('h3','Mi computadora'),localStatus,installer,btn('Actualizar conexión',()=>void refreshLocal()),localForm,localJobs);
  toolPanel.addEventListener('close',()=>{clearInterval(localTimer);localTimer=null;localSignature='';localForm.replaceChildren();localJobs.replaceChildren()});
- toolPanel.append(el('h2','Herramientas KELO'),localSection,modeButton,el('p','Modo creación usa el modelo elegido para generar un SVG o documento. Las demás operaciones requieren seleccionar y ejecutar explícitamente.'),toolState,toolList,toolSelect,toolArgs,runTool,toolResult,btn('Cerrar',()=>toolPanel.close()));
+ toolPanel.append(el('h2','Herramientas KELO'),localSection,modeButton,el('p','Modo creación puede generar SVG, documentos o solicitar trabajos creativos a tu computadora conectada. Las demás operaciones requieren selección explícita.'),toolState,toolList,toolSelect,toolArgs,runTool,toolResult,btn('Cerrar',()=>toolPanel.close()));
  dialog.append(toolPanel);
  async function openTools(){
   if(!auth.isAdmin())return;if(!toolPanel.open)toolPanel.showModal();void refreshLocal();clearInterval(localTimer);localTimer=setInterval(()=>void refreshLocal(),5000);toolState.textContent='Consultando herramientas…';runTool.disabled=true;const e=epoch;
