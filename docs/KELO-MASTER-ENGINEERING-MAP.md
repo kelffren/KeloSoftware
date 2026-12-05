@@ -89,3 +89,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## Memoria empresarial y monetización
 - [Plan maestro de monetización](KELO-MONETIZATION-PLAN.md): cuatro fuentes, inventario comercial por función, experimentos, costes y KPI. No certifica ingresos ni aprobaciones.
 - [Registro de ideas y decisiones](KELO-IDEA-LEDGER.md): conservar propuestas, decisiones, alternativas y estados; actualizar junto a AGENTS y PROJECT_MEMORY. Revisión semestral sin pérdida de historial.
+
+## Constitución fundacional
+- [KELO-CONSTITUTION.md](KELO-CONSTITUTION.md): mandato del fundador sobre edición gratuita adaptable, mínimo 80% de educación gratis, remuneración y voluntariado; gate de producto y monetización. Licencia y salón de estudio pendientes de implementación/validación. Leer con AGENTS y plan comercial.
