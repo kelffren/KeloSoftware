@@ -89,3 +89,6 @@ KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; p
 
 ## Tool Engine fase 3 (2026-12-05 UTC)
 - Implementado y verificado localmente: folleto PDF, reel 720×1280 con texto/fades, reintentos de fragmentos/final, cancelación previa a ejecución, Recursos; 25/25 PASS. Fase 2 CI y Pages PASS; fase 3 despliegue y Huawei física pendientes. No repetir trabajos inciertos, cola no durable. Resto de conectores sujetos a dependencias y prueba local; no gastar.
+
+## KELO Social Intelligence
+- Fundador autoriza piloto reutilizable sin suscripciones. Base local de importación, clasificación y exportación implementada; demo ficticia separada de real; API oficial YouTube con mocks, clave y cuota propias. 9/9 Node PASS. Cierre real: importar conversación autorizada de cada red, comprobar cobertura, fuentes y tiempos en Huawei; verificar API con clave real; automatización TikTok/Meta solo con permiso. [Evidencia](KELO-SOCIAL-INTELLIGENCE.md).

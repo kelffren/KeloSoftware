@@ -1,0 +1,62 @@
+name: Social Intelligence checks
+on:
+  pull_request:
+    paths:
+      - 'site/social-intelligence/**'
+      - 'tests/social-intelligence.test.mjs'
+      - '.github/workflows/social-intelligence.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'site/social-intelligence/**'
+      - 'tests/social-intelligence.test.mjs'
+      - '.github/workflows/social-intelligence.yml'
+permissions:
+  contents: read
+jobs:
+  social:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/social-intelligence.test.mjs
+      - name: Mobile browser smoke
+        run: |
+          python -m pip install --quiet playwright==1.55.0
+          python -m http.server 8873 --directory site >/tmp/social-browser.log 2>&1 &
+          python - <<'PY'
+          import shutil
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as p:
+              b = p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'), args=['--no-sandbox'])
+              page = b.new_page(viewport={'width':390,'height':844}, accept_downloads=True, service_workers='block')
+              errors=[]
+              page.on('pageerror', lambda err: errors.append(str(err)))
+              page.goto('http://localhost:8873/social-intelligence/')
+              page.locator('#demo').click()
+              expect(page.locator('#mode')).to_contain_text('DEMO')
+              page.locator('#url').fill('https://www.tiktok.com/@example/video/1')
+              page.locator('#paste').fill('Bought a Nissan for $800 at a tow yard and sold for $5000')
+              page.locator('#import').click()
+              expect(page.locator('#count')).to_have_text('1')
+              expect(page.locator('#target')).to_have_text('1')
+              expect(page.locator('#mode')).to_have_text('REAL · no verificado')
+              page.locator('#platform').select_option('facebook')
+              page.locator('#url').fill('https://www.facebook.com/example/posts/1')
+              page.locator('#paste').fill('Car auction <img src=x onerror=alert(1)>')
+              page.locator('#import').click()
+              expect(page.locator('#count')).to_have_text('2')
+              expect(page.locator('#results img')).to_have_count(0)
+              expect(page.locator('#results a')).to_have_count(2)
+              with page.expect_download() as d:
+                  page.locator('#export').click()
+              assert d.value.suggested_filename=='KELO-evidencia-social.json'
+              assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+              page.locator('#clear').click()
+              expect(page.locator('#count')).to_have_text('0')
+              assert not errors, errors
+              print('PASS: mobile demo, import, export, source safety and clear')
+              b.close()
+          PY
