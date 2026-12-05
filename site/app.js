@@ -1,3 +1,4 @@
+import {mountApiCenter} from './core/api-center.js';
 import {mountSalesCoach} from './core/sales-coach.js';
 import {mountComputerPower} from './core/computer-power.js';
 import {drawHome,homeAction,demoEnabled} from './core/community-home.js';
@@ -30,6 +31,8 @@ async function computerRequest(path,body){
 }
 const ensureSession=()=>auth.ensure();
 const salesCoach=mountSalesCoach({auth,ensureSession});
+const apiCenter=mountApiCenter({auth,ensureSession});
+$('logout').addEventListener('click',()=>apiCenter.reset());
 $('logout').addEventListener('click',()=>salesCoach.reset());
 const updateSessionKey='kelo-update-session-v1';
 window.addEventListener('kelo:before-update',e=>{

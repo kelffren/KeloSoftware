@@ -60,3 +60,6 @@ Native Desktop PR #58 merged after Inbox CI and Modular checks PASS; local Windo
 
 ## KELO AI Sales Coach
 Piloto de formación en CRM: interfaz y ocho adaptadores implementados; texto libre local, laboratorio remoto sintético, siete proveedores con activación explícita tras verificación y Horde anónimo. Validación de CI, despliegue y llamadas reales pendiente. No se habilita IA comercial ni envío WhatsApp.
+
+## KELO API Center
+Baúl cifrado y conexión dinámica de IA implementados; tabla real creada y permisos comprobados. Falta verificar CI, Pages/Render y primera llave real. No servicio nuevo ni facturación habilitada.

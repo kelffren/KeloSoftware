@@ -60,7 +60,8 @@ async function invoke(p,messages,fetcher){
  const usage=result.usage||{};
  return {text:answer.trim().slice(0,6000),provider:p.id,model,usage:{input:usage.prompt_tokens??usage.tokens?.input_tokens??null,output:usage.completion_tokens??usage.tokens?.output_tokens??null}};
 }
-export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now}={}){
+export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loadVaultConfig=null}={}){
+ const configured=async()=>providerConfig({...env,...(loadVaultConfig?await loadVaultConfig():{})});
  const providers=providerConfig(env);let day='',counts=new Map(),cool=new Map(),busy=new Set();
  function rollover(){const d=new Date(now()).toISOString().slice(0,10);if(d!==day){day=d;counts.clear();cool.clear()}}
  function reserve(k,max){const n=counts.get(k)||0;if(n>=max)return false;counts.set(k,n+1);return true}
@@ -75,7 +76,7 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now}={}
   if(busy.has(user)||busy.size>=3||!reserve('user:'+user,10))throw Object.assign(Error('Límite temporal de pruebas alcanzado'),{status:429});
   busy.add(user);
   try{
-   const candidates=providers.filter(p=>p.ready&&(requested==='auto'||p.id===requested)&&(cool.get(p.id)||0)<=now());
+   const candidates=(await configured()).filter(p=>p.ready&&(requested==='auto'||p.id===requested)&&(cool.get(p.id)||0)<=now());
    const errors=[];
    for(const p of candidates.slice(0,2)){
     if(!reserve(p.id,p.limit))continue;
@@ -86,10 +87,10 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now}={}
    return {text:localGuide(preset),provider:'rules',mode:'rules',unavailable:errors,notice:'Guía por reglas, no respuesta de IA. Proveedor sin configurar, ocupado o cuota agotada.'};
   }finally{busy.delete(user)}
  }
- return {status,chat};
+ return {status,chat,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
 }
-export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch}){
- const coach=createSalesCoach({env,fetcher});
+export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,loadVaultConfig=null}){
+ const coach=createSalesCoach({env,fetcher,loadVaultConfig});
  const auth=async(req,res,next)=>{
   res.set('Cache-Control','no-store');
   const header=req.get('authorization')||'';
@@ -99,6 +100,6 @@ export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch}){
    req.coachUser=user.id;next();
   }catch{return res.sendStatus(503)}
  };
- app.get('/coach-api/status',auth,(_q,s)=>s.json({providers:coach.status(),mode:'synthetic-only'}));
+ app.get('/coach-api/status',auth,async(_q,s)=>{try{s.json({providers:await coach.liveStatus(),mode:'synthetic-only'})}catch{s.status(503).json({error:'Configuración de IA no disponible'})}});
  app.post('/coach-api/chat',auth,async(q,s)=>{try{s.json(await coach.chat(q.coachUser,q.body))}catch(e){s.status(e.status===400||e.status===429?e.status:503).json({error:e.status===400||e.status===429?e.message:'Motor temporalmente no disponible'})}});
 }

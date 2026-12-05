@@ -82,3 +82,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO AI Sales Coach (piloto CRM)
 - `site/core/sales-coach.js`, `site/app.js`: guía móvil y laboratorio de ocho proveedores; `src/ai-gateway/sales-coach.mjs`, `server.mjs`: API con autorización Supabase, ejercicios sintéticos y cuotas. `tests/ai-sales-coach.test.mjs`: mocks. Ver [runtime](KELO-AI-SALES-COACH-RUNTIME.md). Texto libre local por worker existente; integración privada, pruebas reales y credenciales pendientes. PR #52 separado.
+
+## KELO API Center / Baúl
+- `site/core/api-center.js`, `site/app.js`: admin UI; `src/ai-gateway/api-vault.mjs`, `server.mjs`: encrypted owner-scoped storage and endpoints; `src/ai-gateway/sales-coach.mjs`: runtime config. `public.kelo_api_vault` RLS/service-only; `docs/sql/kelo_api_vault.sql` applied via MCP. `tests/api-vault.test.mjs`. [Runbook](KELO-API-CENTER.md).
