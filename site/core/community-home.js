@@ -1,3 +1,4 @@
+import {activityFeed,avatar,avatarStack,backdrop,emptyState,greeting,liveCounter,presencePill,skeleton} from '../shared/kelo-ui/src/index.js';
 export const demoEnabled = true;
 const titles = {claim:'Un vendedor solicitó un chat',approve:'Solicitud de chat aprobada',assign:'Chat asignado',schedule:'Seguimiento programado',complete:'Seguimiento completado'};
 export function node(tag,text) {
@@ -11,24 +12,39 @@ export function action(label,run) {
     try{await run()}finally{btn.disabled=false}
   };return btn;
 }
+// Visual layer: @kelo/ui community components (site/shared copy). Only real data from kelo_home and this browser's Academy progress.
+const ICONS={claim:'t-message',approve:'done',assign:'user',schedule:'clock-3',complete:'t-circleCheck'};
+/** Real Academy progress stored by this browser (no network, no other users). */
+export function academyProgress(storage=globalThis.localStorage){
+  try{const s=JSON.parse(storage?.getItem('kelo-academy-guest-v1')||'null');const lessons=Object.values(s?.lessons||{});return {mastered:lessons.filter(l=>l?.mastered).length,started:lessons.length}}catch{return {mastered:0,started:0}}
+}
+export function homeSkeleton(root){
+  const wrap=node('div');wrap.className='community-home community-loading';wrap.setAttribute('aria-busy','true');
+  const label=node('span','Cargando tu comunidad…');label.className='sr-only';wrap.append(label);
+  for(const cls of ['home-next','home-team','home-feed']){const a=node('article');a.className=cls+' skeleton-card';a.setAttribute('aria-hidden','true');for(const w of ['40%','85%','60%'])a.append(skeleton({width:w,height:14}));wrap.append(a)}
+  root.replaceChildren(wrap);
+}
 export function drawHome(root,data,handlers){
+  const team=(data.team||[]).filter(n=>String(n||'').trim()),activity=data.activity||[],academy=academyProgress();
   const panel=node('section');panel.className='community-home';
+  const hello=node('div');hello.className='home-hello';
+  const greet=node('p',greeting());greet.className='home-greeting';
+  hello.append(greet,team.length?presencePill(team.length===1?'1 persona en tu equipo':team.length+' personas en tu equipo'):presencePill('Sé el primero de tu equipo'));
   const next=node('article');next.className='home-next';
-  next.append(node('h2',data.title),node('p',data.description),action(data.primary,handlers.primary));
-  const team=node('article');team.append(node('h2','Tu equipo'));
-  const people=node('ul');people.className='home-people';
-  for(const name of data.team){
-    const person=node('li'),avatar=node('span',name.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase()||'K');
-    avatar.setAttribute('aria-hidden','true');person.append(avatar,document.createTextNode(name));people.append(person);
-  }
-  team.append(data.team.length?people:node('p','Todavía no hay miembros en el directorio.'),action('Abrir chat del equipo',handlers.team));
+  next.append(backdrop(),node('h2',data.title),node('p',data.description),action(data.primary,handlers.primary));
+  const people=node('article');people.className='home-team';people.append(node('h2','Tu equipo'));
+  const stack=avatarStack(team,{max:6,label:'Tu equipo'});
+  if(stack){const list=node('ul');list.className='home-people';for(const name of team.slice(0,8)){const li=node('li');li.append(avatar(name,{size:30}),document.createTextNode(name));list.append(li)}people.append(stack,list)}
+  else people.append(emptyState({icon:'users',title:'Sé el primero',description:'Todavía no hay miembros en el directorio.',compact:true}));
+  people.append(action('Abrir chat del equipo',handlers.team));
+  const pulse=node('div');pulse.className='home-counters';
+  pulse.append(liveCounter(team.length,'miembros del equipo',{icon:'users'}),liveCounter(activity.length,'novedades recientes',{icon:'sparkles'}),liveCounter(academy.mastered,'lecciones dominadas en este navegador',{icon:'learning'}));
+  if(data.requests)pulse.append(liveCounter(data.requests,'solicitudes pendientes',{icon:'t-message'}));
   const feed=node('article');feed.className='home-feed';feed.append(node('h2','Actividad reciente'));
-  if(!data.activity.length)feed.append(node('p','Aquí aparecerán las novedades de tus conversaciones.'));
-  for(const item of data.activity){
-    const line=node('p'),time=node('time',new Date(item.at).toLocaleString('es',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}));
-    line.append(node('span',item.text||titles[item.kind]||'Actividad comercial'),time);feed.append(line);
-  }
-  panel.append(next,team,feed);root.replaceChildren(panel);
+  const items=activity.map(item=>({text:item.text||titles[item.kind]||'Actividad comercial',at:item.at,icon:ICONS[item.kind]||'sparkles',tone:item.kind==='complete'?'gold':item.kind==='claim'?'info':''}));
+  if(academy.mastered)items.push({text:'Llevas '+academy.mastered+(academy.mastered===1?' lección dominada':' lecciones dominadas')+' en KELO Academy',icon:'achievements',tone:'gold'});
+  feed.append(activityFeed(items,{max:8})||emptyState({icon:'inbox',title:'Aquí aparecerán las novedades de tus conversaciones.',description:'Cuando tu equipo atienda chats o completes lecciones, lo verás en este muro.',compact:true}));
+  panel.append(hello,next,people,pulse,feed);root.replaceChildren(panel);
 }
 export function homeAction(data,boss){
   const c=data.candidate;
