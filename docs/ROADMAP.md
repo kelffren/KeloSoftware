@@ -99,3 +99,6 @@ KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; p
 - Agente creativo y metadatos de modelo implementados y probados localmente (34/34) en rama separada, revisión e integración pendientes. F066 no es agente autónomo todavía. Próximo: streaming/cancelación, persistencia opt-in, sandbox y permisos; ver [auditoría](KELO-OPENCODE-EXTRACTION.md).
 
 - OpenCode fase 2: streaming Groq a través de AI SDK, memoria de dispositivo opt-in y equipo acotado de especialistas/código implementados; 52/52 local. Pendiente CI, piloto físico, sincronización multi-dispositivo por RLS y sandbox de ejecución con consentimiento. Sin gastos nuevos.
+
+## Gobernanza multiagente (2026-12-05)
+KELO Agent Ledger: protocolo, eventos por tarea, validador SHA-256, pruebas y workflow; 7/7 pruebas unitarias locales. Adoptar por todos los agentes; cierre con evidencia y sin bloqueos. Ver [Ledger](agent-ledger/README.md). CI remoto y obligatoriedad por protección de rama pendientes de verificación; no afecta demo/real ni fases de producto.
