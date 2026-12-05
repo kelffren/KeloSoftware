@@ -254,6 +254,46 @@ html.kai-page-locked .kelo-ai textarea{color-scheme:dark!important}
 .kelo-ai.kai-floating .kai-window-bar{position:absolute;inset:0 0 auto;height:40px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--kai-panel);touch-action:none;cursor:grab;z-index:20}.kai-window-bar strong{flex:1;font-size:13px}.kai-window-bar button{min-width:36px;min-height:34px}
 .kelo-ai.kai-floating .kai-window-grip{display:block;position:absolute;right:0;bottom:0;width:28px;height:28px;z-index:21;touch-action:none;cursor:nwse-resize;background:linear-gradient(135deg,transparent 65%,#888 66%,#888 70%,transparent 71%,transparent 80%,#888 81%,#888 85%,transparent 86% )}
 `));
+ dialog.append(el('style',`
+/* Window-relative layout: also applies inside the virtual-office iframe. */
+.kelo-ai.kelo-ai .kai-shell{container-type:size;container-name:kai-window}
+.kelo-ai.kelo-ai .kai-top{align-items:flex-start;gap:6px;min-width:0;padding:clamp(6px,3cqw,16px)!important}
+.kelo-ai.kelo-ai .kai-top>strong{display:none!important}
+.kelo-ai.kelo-ai .kai-glass{min-width:0;max-width:calc(100% - 52px);max-height:calc(100cqh - 16px);display:flex;flex-direction:column;overflow:hidden}
+.kelo-ai.kelo-ai .kai-glass-controls{flex:none;gap:0}
+.kelo-ai.kelo-ai .kai-glass-controls button{min-width:36px;min-height:40px;padding:4px 8px}
+.kelo-ai.kelo-ai .kai-glass-options:not([hidden]){min-height:0;overflow:auto;overscroll-behavior:contain;max-width:100%;width:min(290px,100%);gap:4px;padding:6px 8px 12px;align-content:start}
+.kelo-ai.kelo-ai .kai-glass-options>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.kelo-ai.kelo-ai .kai-glass-options select{width:100%!important;max-width:100%!important;margin:0;font-size:14px}
+.kelo-ai.kelo-ai .kai-glass-options button{text-align:left;min-height:40px;padding:6px 8px;line-height:1.25}
+.kelo-ai.kelo-ai .kai-log{padding:clamp(58px,20cqw,90px) clamp(12px,4cqw,32px) 12px!important}
+.kelo-ai.kelo-ai .kai-form{min-width:0;padding:6px clamp(8px,3cqw,18px) 8px!important}
+.kelo-ai.kelo-ai .kai-msg-foot{flex-wrap:wrap;overflow-wrap:anywhere}
+.kelo-ai.kelo-ai .kai-notice:empty{display:none!important;min-height:0!important}
+.kelo-ai.kelo-ai .kai-window-bar strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container kai-window (max-width:480px){
+ .kelo-ai.kelo-ai .kai-welcome h1{font-size:clamp(18px,6cqw,24px)!important}
+ .kelo-ai.kelo-ai .kai-top>button{width:40px;height:40px;min-height:40px;padding:0;font-size:18px}
+ .kelo-ai.kelo-ai .kai-glass-controls button{font-size:18px}
+ .kelo-ai.kelo-ai .kai-glass-options button{font-size:14px}
+ .kelo-ai.kelo-ai .kai-text{font-size:14px!important;line-height:1.5!important}
+ .kelo-ai.kelo-ai .kai-side{padding:12px!important;gap:6px}
+ .kelo-ai.kelo-ai .kai-side-heading{margin-top:4px}
+ .kelo-ai.kelo-ai .kai-composer{gap:0 4px!important;padding:5px 8px!important}
+ .kelo-ai.kelo-ai .kai-model-panel{padding:10px!important;gap:8px}
+ .kelo-ai.kelo-ai .kai-model-filters{grid-template-columns:1fr}
+}
+@container kai-window (max-height:320px){
+ .kelo-ai.kelo-ai .kai-log{padding-top:54px!important;gap:8px}
+ .kelo-ai.kelo-ai .kai-welcome h1{font-size:18px!important;margin:0}
+ .kelo-ai.kelo-ai .kai-composer textarea{max-height:48px!important;padding:4px 0!important}
+ .kelo-ai.kelo-ai.kai-writing .kai-composer{grid-template-rows:auto 30px}
+ .kelo-ai.kelo-ai.kai-writing .kai-composer .kai-send{transform:translateY(15px)}
+ .kelo-ai.kelo-ai .kai-notice:not(:empty){max-height:2.8em;overflow:auto}
+ .kelo-ai.kelo-ai .kai-side{padding:8px!important;gap:4px}
+ .kelo-ai.kelo-ai .kai-side-heading{margin-top:0}
+}
+`));
  const entry=document.getElementById('openKeloAI');function openChat(){dock.hidden=true;mini=false;if(!dialog.open)showMode();if(!canChat()){notice.textContent='Inicia sesión para conectar tu IA.';send.disabled=true;input.disabled=true;return}if(!auth.isAdmin()&&!personalRows.size){sharedRows=[];mergeCatalog(sharedRows);openCatalog()}if(!active())newChat();else render();if(auth.isAdmin()&&!activeModels.size){activeModels.add('groq|auto');sharedRows=[{value:'groq|auto',provider:'groq',model:'auto',name:'Groq',available:true}];mergeCatalog(sharedRows)}if(Date.now()-lastCatalogAt>120000)void refresh();input.blur();syncViewport()}if(entry)entry.onclick=openChat;
  dialog.addEventListener('close',()=>{if(dialog.open)return;side.classList.remove('kai-visible');panel.hidden=true;keyInput.value=''});
  return {open:openChat,reset(){hideChat();floating=false;toolMode=false;modeButton.textContent="Activar creación con IA";if(toolPanel.open)toolPanel.close();localDrafts.clear();toolResult.replaceChildren();epoch++;loading=false;personalKeys.clear();personalRows.clear();activeModels.clear();observed.clear();sharedRows=[];catalogRows=[];choices.clear();model.replaceChildren();panel.hidden=true;keyInput.value='';chats=[];drafts.clear();lastCatalogAt=0;current=null;model.value='';consentCopy();updateCaption();input.value='';render();if(dialog.open)dialog.close()}};
