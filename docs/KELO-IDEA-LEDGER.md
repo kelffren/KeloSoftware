@@ -52,3 +52,5 @@ I022 | 2026-12-05 UTC | IMPLEMENTADO PARCIAL / VERIFICADO LOCALMENTE | Fundador 
 - I022 — avance 2026-12-05 UTC: puente saliente autenticado implementado y verificado en HTTP local para PNG y MP4; tarjetas opcionales, chat y panel propietario. No abrir puertos ni shell. 24/24 PASS; Huawei física y despliegue autenticado pendientes. Sin nuevo gasto; mantener alternativas y KPI previos.
 
 - 2026-12-05 · Fundador: botón para abrir teclado móvil en oficina virtual; implementado ac48277, prueba iOS pendiente.
+
+- 2026-12-05 · Fundador: UI profesional, estilizada y organizada por función. IMPLEMENTADO en main (PR #72): sidebar desktop, acceso directo a tareas en móvil, Más contextual, herramientas agrupadas y administración separada. Alternativa descartada: multiplicar pestañas horizontales o duplicar módulos. Pruebas de contrato 3/3; experiencia visual y física pendientes.
