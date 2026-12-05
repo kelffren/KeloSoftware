@@ -17,7 +17,7 @@ export function mountKeloAI({auth,api}){
  const consent=el('input');consent.type='checkbox';const consentText=el('span'),consentLabel=el('label',undefined,'kai-consent');consentLabel.append(consent,consentText);
  const retry=btn('Reintentar',()=>{const c=active();if(c?.failed)void submit(c.failed,true)},'kai-plain');retry.hidden=true;
  form.append(composer,consentLabel,notice,retry);
- let chats=[],current=null,serial=0,epoch=0,loading=false;
+ let chats=[],current=null,serial=0,epoch=0,loading=false,lastCatalogAt=0;const drafts=new Map();
  const active=()=>chats.find(c=>c.id===current);
  let choices=new Map([['groq|auto',{provider:'groq',model:'auto',name:'Groq'}]]);
  function addOption(value,label,disabled=false){const o=el('option',label);o.value=value;o.disabled=disabled;model.append(o)}
@@ -25,11 +25,11 @@ export function mountKeloAI({auth,api}){
  function selected(){return choices.get(model.value)||choices.get('groq|auto')}
  function consentCopy(){consentText.textContent='Autorizo enviar este mensaje y el contexto reciente a '+selected().name+'. No incluyas datos privados ni llaves.'}
  consentCopy();model.onchange=()=>{consent.checked=false;consentCopy()};
- function newChat(){if(chats.length>=20){const idx=chats.findIndex(c=>!c.busy&&c.id!==current);if(idx<0)return;chats.splice(idx,1)}const c={id:++serial,title:'Nueva conversación',messages:[],busy:false,failed:null,status:''};chats.push(c);current=c.id;input.value='';render();side.classList.remove('kai-visible');input.blur()}
+ function newChat(){if(chats.length>=20){const idx=chats.findIndex(c=>!c.busy&&c.id!==current);if(idx<0)return;chats.splice(idx,1)}const c={id:++serial,title:'Nueva conversación',messages:[],busy:false,failed:null,status:''};drafts.set(current,input.value);chats.push(c);current=c.id;input.value='';render();side.classList.remove('kai-visible');input.blur()}
  let renderedChat=null,renderedMessages=[],historyKey='',thinking=null,scrollFrame=0;
  function render(){
   const c=active(),key=JSON.stringify(chats.map(item=>[item.id,item.title,item.id===current]));
-  if(key!==historyKey){historyKey=key;const fragment=document.createDocumentFragment();for(const item of [...chats].reverse()){const b=btn(item.title,()=>{current=item.id;input.value='';input.style.height='auto';render();side.classList.remove('kai-visible')},'kai-history-item');b.setAttribute('aria-current',item.id===current?'true':'false');fragment.append(b)}history.replaceChildren(fragment)}
+  if(key!==historyKey){historyKey=key;const fragment=document.createDocumentFragment();for(const item of [...chats].reverse()){const b=btn(item.title,()=>{drafts.set(current,input.value);current=item.id;input.value=drafts.get(current)||'';input.style.height='auto';render();side.classList.remove('kai-visible')},'kai-history-item');b.setAttribute('aria-current',item.id===current?'true':'false');fragment.append(b)}history.replaceChildren(fragment)}
   const messages=c?.messages||[],changed=renderedChat!==current,nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<100;
   const rebuild=changed||renderedMessages.length>messages.length||renderedMessages.some((m,i)=>m!==messages[i]);
   if(changed){log.classList.remove('kai-switch');requestAnimationFrame(()=>{if(renderedChat===current)log.classList.add('kai-switch')})}if(rebuild){log.replaceChildren();renderedMessages=[];thinking=null;renderedChat=current}
@@ -49,7 +49,7 @@ export function mountKeloAI({auth,api}){
     if(p.id!=='groq'){const v=p.id+'|auto',o=el('option','Automático · '+p.remaining+' restantes');o.value=v;o.disabled=!p.available;choices.set(v,{provider:p.id,model:'auto',name:p.name});group.append(o)}
     for(const m of p.models||[]){const v=p.id+'|'+m.id,o=el('option',m.name+(p.catalogVerified?' · verificado':' · configurado'));o.value=v;o.disabled=!p.available;choices.set(v,{provider:p.id,model:m.id,name:p.name});group.append(o)}
    }
-   model.value=choices.has(prior)?prior:'groq|auto';if(model.value!==prior)consent.checked=false;consentCopy();catalog.textContent=data.catalog?.available?'Models.dev · '+data.catalog.providers+' proveedores · '+data.catalog.models+' modelos registrados':'Catálogo externo no disponible · puedes utilizar Groq'; 
+   model.value=choices.has(prior)?prior:'groq|auto';if(model.value!==prior)consent.checked=false;consentCopy();lastCatalogAt=Date.now();catalog.textContent=data.catalog?.available?'Models.dev · '+data.catalog.providers+' proveedores · '+data.catalog.models+' modelos registrados':'Catálogo externo no disponible · puedes utilizar Groq'; 
   }catch{if(e===epoch)catalog.textContent='Catálogo no disponible · puedes utilizar Groq'}finally{if(e===epoch)loading=false}
  }
  async function submit(text,retrying=false){
@@ -123,9 +123,14 @@ export function mountKeloAI({auth,api}){
 @keyframes kai-switch{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes kai-pulse{0%,100%{opacity:.45;transform:scale(.75)}50%{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.kelo-ai.kelo-ai[open] .kai-shell,.kelo-ai.kelo-ai .kai-log.kai-switch,.kelo-ai.kelo-ai .kai-thinking::before{animation:none!important}}
-`));log.addEventListener('animationend',e=>{if(e.target===log)log.classList.remove('kai-switch')});document.body.append(dialog);
- const entry=document.getElementById('openKeloAI');if(entry)entry.onclick=()=>{if(!dialog.open){dialog.showModal();lockPage()}if(!auth.isAdmin()){notice.textContent='Disponible para administración.';send.disabled=true;input.disabled=true;return}if(!active())newChat();else render();void refresh();input.blur();syncViewport()};
+`));log.addEventListener('animationend',e=>{if(e.target===log)log.classList.remove('kai-switch')});dialog.append(el('style',`
+.kelo-ai.kelo-ai button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.kelo-ai.kelo-ai .kai-log,.kelo-ai.kelo-ai .kai-history{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.kelo-ai.kelo-ai .kai-msg{flex-shrink:0}
+.kelo-ai.kelo-ai .kai-notice{overflow-wrap:anywhere}
+`));document.body.append(dialog);
+ const entry=document.getElementById('openKeloAI');if(entry)entry.onclick=()=>{if(!dialog.open){dialog.showModal();lockPage()}if(!auth.isAdmin()){notice.textContent='Disponible para administración.';send.disabled=true;input.disabled=true;return}if(!active())newChat();else render();if(Date.now()-lastCatalogAt>120000)void refresh();input.blur();syncViewport()};
  dialog.addEventListener('close',()=>{consent.checked=false;side.classList.remove('kai-visible')});
- return {reset(){epoch++;loading=false;chats=[];current=null;consent.checked=false;model.value='groq|auto';consentCopy();input.value='';render();if(dialog.open)dialog.close()}};
+ return {reset(){epoch++;loading=false;chats=[];drafts.clear();lastCatalogAt=0;current=null;consent.checked=false;model.value='groq|auto';consentCopy();input.value='';render();if(dialog.open)dialog.close()}};
 }
 
