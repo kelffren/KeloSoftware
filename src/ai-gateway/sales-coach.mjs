@@ -1,3 +1,4 @@
+import {createModelDiscovery} from './model-discovery.mjs';
 // Provider keys remain server-side. Cloud requests are development-only.
 export const PRESETS=Object.freeze({
  price:'Un cliente ficticio dice que el producto es demasiado caro. Sugiere una respuesta respetuosa y una pregunta para entender su presupuesto.',
@@ -63,8 +64,8 @@ async function invoke(p,messages,fetcher){
 async function invokeGroqChat(p,messages,fetcher){
  try{return await invoke(p,messages,fetcher)}catch(e){
   if(e.status!==404&&e.status!==400)throw e;
-  const catalog=await json(fetcher,'https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+p.key}});
-  const available=new Set((catalog.data||[]).filter(m=>m.active!==false).map(m=>m.id));
+  const catalog=await createModelDiscovery({fetcher}).groq(p.key);
+  const available=new Set(catalog.map(m=>m.id));
   const model=['openai/gpt-oss-20b','openai/gpt-oss-120b','llama-3.1-8b-instant','llama-3.3-70b-versatile'].find(id=>id!==p.model&&available.has(id));
   if(!model)throw Object.assign(Error('No hay modelo alternativo compatible'),{status:404});
   return invoke({...p,model},messages,fetcher);
