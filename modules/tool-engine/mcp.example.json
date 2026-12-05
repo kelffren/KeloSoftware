@@ -99,11 +99,12 @@
       "openvoice"
     ],
     "allow": [
-      "convert_voice"
+      "synthesize_voice"
     ],
     "envKeys": [
       "KELO_TOOL_WORKSPACE",
-      "KELO_TOOL_OPENVOICE_CHECKPOINTS"
+      "KELO_TOOL_OPENVOICE_CHECKPOINTS",
+      "KELO_TOOL_OPENVOICE_MODELS"
     ]
   },
   "github": {
