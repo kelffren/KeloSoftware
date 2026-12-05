@@ -166,3 +166,5 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Academy PR #88 | CI remoto f0921bb: Modular 47548731711 PASS (prueba navegador móvil 390px incluyendo exámenes/autoría/descargas), Inbox 47548731640 PASS, Ledger 47548731706 PASS. Preparado para merge tras registro FINISH, sin pagos ni acceso autenticado; las copias de referencia se mantienen.
 
 - 2026-12-05 UTC | ChatGPT | 20261205-chatgpt-academy-media-tutor-001 | Despiece fase 2 Headless/Euron/Mentingo: reproductor video/audio local y subtítulos, rangos únicos anti-salto, restauración por SHA; tutor local real y borrador contextual al chat KELO AI existing (sin autoenvío). 11 capacidades Academy; 16/16 Academy + 26/26 Core PASS, Guardian 16 PASS. CI navegador pendiente; IA real no invocada. Sin gasto ni nuevo servicio; sin catálogo multimedia ni sincronización. [Fuentes](KELO-ACADEMY-SOURCES.md).
+
+- Academy PR #89 | CI sobre ce008891: Modular 47550035274 paso navegador PASS (audio real, reanudación tras recarga y tutor contextual con sesión sintética sin envío), Inbox 47550035270 PASS; cierre registrado, publicación pendiente.
