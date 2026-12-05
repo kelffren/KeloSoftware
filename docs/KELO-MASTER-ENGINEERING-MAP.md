@@ -141,3 +141,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## PDF reference technology (isolated)
 - `Tecnologías para Despiezar/pdfcraft-rust/` and `Tecnologías para Despiezar/embedpdf/`: upstream source snapshots; `UPSTREAM.txt` records URL/SHA. `.github/workflows/kelo-pdf-import.yml`: import workflow verified run 47492268246. EmbedPDF packages only; no FCL server. Not a runtime module; dependency review pending.
+
+## KELO PDF pilot
+- `site/pdf/index.html`, `app.js`, `engine.js`: local editor and lazy PDF library; `src/pdf-share.mjs`: authenticated bounded ephemeral sharing, mounted in `server.mjs`; `tests/pdf-share.test.mjs`: expiry/ownership/limits. No persistent storage; runtime verification pending.
