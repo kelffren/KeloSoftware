@@ -8,3 +8,5 @@ Evidence: pilot commit 9f59dbb05500dfd24f4ac5dd94ec0435a87ed0b5; branch feat/kel
 
 ## 2026-12-05 — automatic phrase pilot
 Commit 41447d6: independent ES/EN input/output, automatic phrase recognition, bounded in-memory translation cache, device TTS and volume, microphone pause during playback. Browser Translator and SpeechRecognition only; no paid API. Not tested on physical devices. Vosk/Apertium integration, per-listener meeting routing, original audio mixer and Zoom bridge remain pending. No production deployment. Business value: multilingual sales and Academy accessibility; free base retained; optional managed hosting hypothesis only. KPI: phrase latency, translation accuracy, successful bilingual meetings, cost/minute. Risks: browser compatibility, recognition provider privacy, GPL review before distribution.
+
+2026-12-05: typed fallback and speech capability check (81a8fec); MeetingView shortcut (86352ce) opens standalone interpreter, not meeting audio. No paid APIs. Build and physical tests pending. Multilingual sales/accessibility value; measure successful translations and time to access. Browser compatibility remains a risk.
