@@ -19,6 +19,8 @@ No es certificación técnica. Conservar ideas aunque aún no sean viables; sepa
 | I012 / 2026-12-04 | DECISIÓN | Constitución fundacional: edición funcional gratuita y adaptable, 80% mínimo de formación gratis y máximo 20% de pago/personalizada, compensación humana y voluntariado libre. | [Constitución](KELO-CONSTITUTION.md); definir licencia y medición. |
 | I013 / 2026-12-04 | DECISIÓN | Salón de estudio: vendedores experimentados pueden dar directos/conferencias gratuitos voluntarios; profesores contratados reciben compensación. | Diseñar calendario, inscripción, Meet, preguntas y grabación consentida; implementación pendiente. |
 
+| I014 / 2026-12-04 | DECISIÓN | Conservar catálogo de 100 funcionalidades para «Haz mucho dinero desde tu teléfono», diez familias y propuesta Money Engine; selección futura del fundador. | [Catálogo](KELO-FEATURE-CATALOG.md), F001–F100; prioridad sugerida no aprobada. Commit 7dd6f8b. |
+
 ## Plantilla para futuras entradas
 ID estable | fecha | agente/fuente accesible | módulo | estado | idea y problema | alternativas | decisión y razón (si existe) | fuente/enlace | hipótesis comercial/coste/KPI | dependencias/riesgos | acción siguiente | evidencia/commit.
 
