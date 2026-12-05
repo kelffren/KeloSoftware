@@ -114,3 +114,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO TS
 - `modules/kelo-ts/engine.py`: local CPU voice adapter, consented enrollment, single-language model, benchmark. `test_engine.py` and `.github/workflows/kelo-ts-test.yml`: mock contracts. Imported upstream sources under `Tecnologías para Despiezar/`. No meeting bridge or physical inference yet.
+
+## KELO AI Connect y catálogo personal
+- `site/core/kelo-ai-chat.js`: panel Modelos y conexiones, filtros, selector de hasta diez activos, claves solo en memoria de sesión. `src/ai-gateway/personal-connect.mjs`: endpoints oficiales permitidos, validación de catálogo y chat personal; `src/ai-gateway/sales-coach.mjs`: rutas POST `/coach-api/personal-models` y `/coach-api/personal-chat`, autenticación, cuotas y consentimiento. `tests/ai-personal-connect.test.mjs`: pruebas mock; proveedor real pendiente. El catálogo compartido sigue reservado a admins.
