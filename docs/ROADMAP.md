@@ -89,3 +89,6 @@ KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; p
 
 ## Tool Engine fase 3 (2026-12-05 UTC)
 - Implementado y verificado localmente: folleto PDF, reel 720×1280 con texto/fades, reintentos de fragmentos/final, cancelación previa a ejecución, Recursos; 25/25 PASS. Fase 2 CI y Pages PASS; fase 3 despliegue y Huawei física pendientes. No repetir trabajos inciertos, cola no durable. Resto de conectores sujetos a dependencias y prueba local; no gastar.
+
+## OpenCode / agente KELO siguiente fase
+- Agente creativo y metadatos de modelo implementados y probados localmente (34/34) en rama separada, revisión e integración pendientes. F066 no es agente autónomo todavía. Próximo: streaming/cancelación, persistencia opt-in, sandbox y permisos; ver [auditoría](KELO-OPENCODE-EXTRACTION.md).
