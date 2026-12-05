@@ -38,3 +38,5 @@ Registrar al terminar cada conversación o intervención relevante cuando haya a
 I020 | 2026-12-05 UTC | IMPLEMENTADO pendiente verificación | Chat libre KELO AI desde Inicio, Groq admin, contexto temporal y consentimiento; sin persistencia ni herramientas. Ver mapa y roadmap.
 
 - 2026-12-05 UTC · ChatGPT · Inicio: botón único Groq enlazado al diálogo existente; retirada de accesos locales de Inicio, archivos históricos conservados. Sin gasto nuevo autorizado; valor indirecto activación, KPI primera respuesta real, riesgo cuota/latencia, dependencia Render y baúl. Edición gratuita preservada. Prueba estática actualizada; CI y respuesta real pendientes.
+
+I021 | 2026-12-05 UTC | IMPLEMENTADO (pruebas mock) | KELO AI propio inspirado en arquitectura OpenCode (Models.dev + adaptadores; SDK Vercel pendiente), interacción conversacional familiar e identidad KELO. Fundador confirmó Groq anterior real. Alternativas: no hospedar modelos, no clonar interfaz propietaria. F066/F098 base habilitadora, no agentes completos. Valor indirecto activación, tiempo de respuesta; coste y privacidad controlados con cuotas/consentimiento. Ver KELO-AI-ARCHITECTURE.md.

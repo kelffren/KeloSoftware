@@ -1,0 +1,17 @@
+# KELO AI — arquitectura propia
+2026-12-05 UTC. Decisión del fundador: continuar deconstruyendo OpenCode, conservar Groq real y ofrecer interacción conversacional familiar con identidad visual KELO.
+
+## Diseño implementado
+1. Catálogo público de metadatos: https://models.dev/api.json (cache de una hora; no se envían mensajes ni claves). No implica conexión o gratuidad.
+2. Autorización: API Center/baúl existente, modelos aprobados, admin, consentimiento por proveedor y límites vigentes.
+3. Motor de adaptadores: KELO mantiene integración HTTP propia de siete proveedores privados. Groq verifica su catálogo; modo automático recupera modelos compatibles dentro de Groq. Elección explícita nunca cambia silenciosamente de modelo. AI Horde sigue exclusivamente en laboratorio sintético.
+4. Interfaz KELO AI: chats de sesión, consultas, historial temporal, selector, estado, reintento, copia, diseño móvil y escritorio. Sin almacenamiento persistente ni transmisión a terceros distintos del proveedor elegido.
+5. El catálogo global cuenta metadatos registrados; solo los modelos autorizados son seleccionables. API keys nunca llegan a navegador. El chat no ejecuta código ni acciones externas.
+
+## Investigación y siguiente arquitectura
+- OpenCode https://opencode.ai/docs/providers/ separa catálogo, conexión y elección de modelo; inspiración de arquitectura, no copia de interfaz o activos.
+- Models.dev https://models.dev/ aporta datos de capacidades y precios de catálogo. No equivale a saldo ni a acceso gratuito.
+- Vercel AI SDK https://ai-sdk.dev/ es candidato para unificar adapters y streaming posterior. En esta versión se conserva el adapter HTTP funcional para evitar regresión; SDK aún no integrado.
+- Siguiente: evaluar SDK, streaming y cancelación, chats persistentes opt-in con RLS, herramientas de lectura de proyecto, sandbox aislado, permisos explícitos y revisión antes de ejecutar o modificar archivos. No hay agente autónomo actualmente.
+
+Prueba: motor y pruebas estáticas Node, mocks de proveedor y catálogo. Prueba física y autenticada de la UI nueva pendiente. No se autorizan costes nuevos; no se modifican credenciales, límites, ni roles.

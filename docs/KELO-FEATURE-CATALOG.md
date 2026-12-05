@@ -190,3 +190,6 @@ Para cada ID seleccionado, registrar estado (PROPUESTA / DECISIÓN / EN INVESTIG
 
 ## Investigación relacionada
 [KELO First Sale](KELO-FIRST-SALE.md): hipótesis de primera oportunidad comercial en 24 horas, referencias Hormozi, plataformas y repositorios, piloto y métricas. Propuesta sin ejecución autorizada; vincula F001/F002/F006/F013/F031/F038/F039/F073/F085/F086.
+
+## Evidencia de avance F066 / F098 (2026-12-05 UTC)
+Base IMPLEMENTADA, no agente de programación ni integrador universal completo: motor de chat con catálogo Models.dev, adaptadores aprobados y UI conversacional KELO. Selección de fundador, pruebas mock PASS, prueba previa de Groq real confirmada por fundador. Dependencias: API Center, Render, Pages, proveedores. Criterio siguiente: verificar nueva UI en teléfono y rutas de agente con consentimiento, límites y revisión humana. Sin gasto ni ingresos nuevos; valor indirecto, medir respuesta real y tiempo hasta tarea. Compatible con edición gratuita; catálogo no garantiza acceso gratis. Ver KELO-AI-ARCHITECTURE.md.

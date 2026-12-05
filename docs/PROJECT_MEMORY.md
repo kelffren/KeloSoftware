@@ -56,41 +56,7 @@ Intervenciones de noviembre: [historial preservado](history/2026-11.md).
 ## Compactación
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
 
-2026-12-03 UTC | ChatGPT | Oficina offline | Guardado pendiente se vacía al cerrar, manteniendo debounce de 120 ms durante movimiento | 142913490d0a3b3523cc641148280853ef76baac | Prueba de regresión añadida; CI pendiente | Validar CI y publicación; no cambia integración real.
-
-2026-12-04 UTC | ChatGPT | KELO Transfer | Pin upstream Croc MIT as source submodule | feat/kelo-transfer-croc, this commit | Upstream SHA and license verified; checkout/build not tested (local DNS unavailable) | Download submodule on network-enabled runner and integrate.
-
-2026-12-04 UTC | GitHub Actions | KELO Transfer | Vendored pinned Croc tracked source and verified MIT license | This commit | Source download PASS; build and integration NOT TESTED | Integrate and test.
-
-2026-12-04 UTC | ChatGPT | KELO Transfer pilot | Button on admin computer card and Remote, transfer center with official Croc browser send/receive, interactive Windows launcher and build CI | This commit | UI and CLI build NOT TESTED yet | Check CI/Pages; real iPhone-Windows test, own gateway and agent automation pending.
-
-2026-12-04 UTC | ChatGPT | KELO Remote: integración Render | Redespliegue del servicio gratuito kelo-software-inbox para incorporar mountRemoteDesk y rutas /remote-api/*, sin cambiar credenciales ni plan | 720dd59cf07cdb99d9b2c41f960d557b5067b86d; Render dep-dc93j449v7es7394fqq0 | Inbox CI PASS; Render build PASS, npm start PASS, LIVE 03:55:25 UTC; prueba HTTP directa no disponible por DNS del entorno, sesión física NO PROBADA | Probar apertura autenticada desde iPhone, captura consentida en Windows y agente PIN por separado.
-
-2026-12-04 UTC | ChatGPT | KELO AI one-button browser pilot | Home link and browser WASM inference for SmolLM2 135M Instruct with no PC installation or API key; independent of Gateway PR #52 | this commit | Entry/syntax checks added; real browser inference and Pages deployment NOT VERIFIED | Validate on physical iPhone and desktop; integrate owner remote gateway separately.
-
-2026-12-04 UTC | ChatGPT | KELO Remote P2P | Owner confirmed JPEG screen sharing works; vendored upstream simple-peer v9.11.1 MIT, direct video via existing authenticated SDP signaling, JPEG pauses after playback ACK and resumes on disconnect | this commit | Regression tests added; CI/deploy and real P2P NOT VERIFIED at commit time | Validate Render/Pages and iPhone-Windows, same Wi-Fi and cellular. No paid TURN.
-
-2026-12-04 UTC | ChatGPT | KELO Remote Windows download | Replace PS1 download with portable WinForms EXE; compile on Windows CI and publish through Pages; explicit local consent, PIN, loopback and no elevation; legacy script retained | branch fix/kelo-remote-windows-download | Windows CI and physical test NOT VERIFIED | Verify executable build, Pages deploy and phone mouse control. No new paid services.
-
-2026-12-04 UTC | Grok | KELO Remote control desde el teléfono | El navegador marcaba el agente como red local, pero 127.0.0.1 es loopback: Chrome descartaba el ratón en silencio. Ahora la página usa loopback, muestra el fallo y el agente también recoge los toques por internet con el PIN. | esta rama | node --test tests/remote-p2p.test.mjs PASS; prueba física iPhone-Windows NO PROBADA | Publicar Pages y Render. En la PC: agente, Autorizar, PIN, compartir toda la pantalla y permitir red local.
-
-2026-12-04 UTC | ChatGPT | Universal Bridge | Add typed opt-in hardware diagnostics to authenticated computer relay; expiry, revocation, admin card and existing feature shortcuts; regression tests | feat/kelo-universal-bridge | CI and physical Windows test pending | Deploy after tests, enable diagnostics on owner PC. No additional paid service.
-
-2026-12-04 UTC | ChatGPT | Native Desktop Agent | Reconcile PR #56 with integrated Universal Bridge, add distinct native launch and official Windows setup/enrollment guidance; pin upstream 1.3.2 | feat/kelo-native-desktop-integrated | Tests defined; CI and physical connection pending | provision private server and enroll Windows agent, verify consent/revocation; no paid service.
-
-2026-12-04 UTC | ChatGPT | Native Desktop setup | PR #58 merged after Inbox CI/Modular PASS; local Windows starter with explicit approval and loopback-only persisted server, Pages ZIP and validation | feat/kelo-native-local-setup | Tests added; Windows startup and physical enrollment NOT VERIFIED | Verify CI, launch on PC and configure trusted private routing. No paid service.
-
-2026-12-04 UTC | ChatGPT | Native server download | Add previously provided single-file Windows local server setup to Pages and visible admin download link; retain ZIP fallback | feat/kelo-server-direct-download | CI and Windows execution pending | Verify publication and physical installation. No public listener or paid resources.
-
-2026-12-04 UTC | ChatGPT | KELO AI Windows download | Published installer source on feature branch (41f6eaa) and added prominent Home download link; no automatic execution or remote access | feat/kelo-ai-windows-download | structural checks to follow; Windows execution NO PROBADO | integrate via PR and verify Pages; owner runs installer on Windows.
-
-Historial reciente anterior: [diciembre preservado](history/2026-12.md).
-
-2026-12-04 UTC | Codex | Actualizar descarga de agente nativo solicitada por propietario | Paquete sin datos personales, deteccion de agente/certificado/grupo local, reparacion IPv4 con respaldo y consentimiento intacto; ambos enlaces ZIP generados por Pages; boton existente actualizado | Este commit / rama fix/native-agent-download | PASS pruebas Node y Windows PowerShell; version publica comprueba conexion real del servicio. Instalacion limpia y despliegue pendientes al crear commit | Verificar CI y descarga publicada; rutas privadas entre dispositivos pendientes.
-
-2026-12-05 UTC | ChatGPT | KELO Sales Coach | Piloto CRM, ocho adaptadores, local worker, Horde anónimo solo ejemplos ficticios, cuotas y fallback etiquetado | este commit | Tests mock incorporados; CI/Pages/Render y proveedores reales pendientes al crear commit | Verificar publicación y credenciales free-only. [Runtime](KELO-AI-SALES-COACH-RUNTIME.md).
-
-2026-12-05 UTC | ChatGPT | API Center / Baúl | Admin UI, AES-GCM storage, owner isolation, hot-loading AI provider config, reveal/edit/remove | this commit; migration kelo_api_vault applied | DB RLS true, anon/authenticated SELECT false, service_role access true; CI and physical credential flow pending | Verify Pages/Render and first free-provider test. No new spend.
+Historial anterior: [diciembre preservado](history/2026-12.md).
 
 2026-12-05 UTC | ChatGPT | Memoria empresarial y monetización | Publicados [plan maestro](KELO-MONETIZATION-PLAN.md) y [registro de ideas](KELO-IDEA-LEDGER.md); AGENTS y mapa técnico actualizados para documentación y análisis económico permanente por función | 96fac670, 94034916, c1b21de9, af3e8d53 | GitHub confirmó commits; sin cambios de runtime ni gastos | Validar demanda, cuarta fuente propuesta (publicidad/creativos) por ratificar, IBKR sujeto a contrato y revisión legal; revisión semestral objetivo 2027-06-04.
 
@@ -124,3 +90,5 @@ Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 - 2026-12-05 UTC · ChatGPT · KELO AI: error de modelo no disponible reportado en chat libre. Ampliada selección de fallback del catálogo Groq a GPT-OSS 20B/120B, priorizando 20B; commit 02337d855955f6179db10d6706daa272ef619cc8. Fuente https://console.groq.com/docs/models. Sin cambios de cuotas, credenciales, cobros ni acceso; valor indirecto activación, KPI primera respuesta, riesgo disponibilidad y facturación del plan existente. Edición gratuita preservada. Commit confirmado; CI, despliegue Render, elegibilidad gratuita y respuesta real pendientes de verificar.
 
 - 2026-12-05 UTC · ChatGPT · KELO AI: fundador reportó persistencia de error. Render seguía LIVE en 28f659e (sin GPT-OSS) pese a main d29f7e9 y autoDeploy yes. Redespliegue manual con caché limpia dep-dc9oqcjrjlhs73fo5230; LIVE 04:04:43 UTC en d29f7e9. /health HTTP 200, /coach-api/free-chat sin token HTTP 401, arranque npm start PASS, Inbox CI previo PASS, 8/8 pruebas Node mock PASS, regresión GPT-OSS 20B publicada 37f0af5570ec484b370a48bef954bbb82dbb47f1. Sin modificar secretos, cuotas, precios ni plan gratuito. Fundador/admin beneficiario, valor indirecto activación, KPI primera respuesta y latencia, dependencia Groq/Render/Baúl y riesgo de disponibilidad/cuota. Edición gratuita preservada. Próximo: prueba real en sesión admin con consentimiento; no hay token de usuario disponible en este entorno.
+
+- 2026-12-05 UTC · ChatGPT · Fundador confirmó Groq anterior real y solicitó continuar OpenCode propio, interfaz conversacional. Implementados catálogo Models.dev, modelos autorizados por proveedor, selector, historial efímero, reintento/copia, CSS responsive y pruebas. Este commit; Node 20/20 PASS (mock y estático); navegador no disponible (Chromium sin binario), despliegue/prueba física nueva pendientes. Sin gasto, roles ni credenciales nuevos; valor activación, KPI primera respuesta/latencia, dependencia baúl/Render/Pages. Ver KELO-AI-ARCHITECTURE.md. Próximo verificar publicación y luego SDK/streaming/agentes.

@@ -102,3 +102,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - KELO AI chat libre: `site/core/sales-coach.js` (botón Inicio, diálogo independiente), `src/ai-gateway/sales-coach.mjs` (`freeChat`, `/coach-api/free-chat`, admin y consentimiento); reutiliza baúl y cuotas. Sin persistencia ni herramientas.
 
 - 2026-12-05 UTC · ChatGPT · Inicio: botón único Groq enlazado al diálogo existente; retirada de accesos locales de Inicio, archivos históricos conservados. Sin gasto nuevo autorizado; valor indirecto activación, KPI primera respuesta real, riesgo cuota/latencia, dependencia Render y baúl. Edición gratuita preservada. Prueba estática actualizada; CI y respuesta real pendientes.
+
+## KELO AI — núcleo multimodelo
+- Interfaz independiente: `site/core/kelo-ai-chat.js` (`mountKeloAI`), `site/core/kelo-ai-chat.css`; montada desde `site/core/sales-coach.js` y botón `openKeloAI`. Historial efímero en memoria, se elimina en logout.
+- Motor: `src/ai-gateway/sales-coach.mjs` (`models`, `freeChat`, `groqModels`); GET `/coach-api/models`, POST `/coach-api/free-chat`, ambos admin. Models.dev aporta metadatos; Groq verifica IDs en catálogo oficial; otros proveedores solo modelo configurado y aprobado. Auto fallback solo dentro de Groq. Sin herramientas ni persistencia. Ver [arquitectura](KELO-AI-ARCHITECTURE.md).

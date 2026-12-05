@@ -14,3 +14,28 @@ test('free chat requires consent, preserves bounded context, and uses Groq',asyn
 test('free chat recovers unavailable Groq model using live catalog',async()=>{const calls=[];const c=createSalesCoach({env,fetcher:async(url,o)=>{calls.push(url);if(url.endsWith('/models'))return Response.json({data:[{id:'llama-3.1-8b-instant',active:true}]});if(JSON.parse(o.body).model==='test-model')return new Response('',{status:404});return Response.json({choices:[{message:{content:'Hola'}}]})}});const r=await c.freeChat('u',{consent:true,messages:[{role:'user',content:'hola'}]});assert.equal(r.model,'llama-3.1-8b-instant');assert.equal(calls.length,3)});
 
 test('free chat recovers using GPT OSS 20B when Llama is absent',async()=>{let models=[];const c=createSalesCoach({env,fetcher:async(url,o)=>{if(url.endsWith('/models'))return Response.json({data:[{id:'openai/gpt-oss-20b',active:true}]});const model=JSON.parse(o.body).model;models.push(model);if(model==='test-model')return new Response('',{status:404});return Response.json({choices:[{message:{content:'Hola'}}]})}});const r=await c.freeChat('u',{consent:true,messages:[{role:'user',content:'hola'}]});assert.equal(r.model,'openai/gpt-oss-20b');assert.deepEqual(models,['test-model','openai/gpt-oss-20b'])});
+
+test('model directory discloses metadata and live Groq IDs, never keys or unapproved models',async()=>{
+ const c=createSalesCoach({env,fetcher:async(url,o)=>{
+  if(url==='https://models.dev/api.json'){assert.equal(o.headers,undefined);return Response.json({groq:{models:{'openai/gpt-oss-20b':{name:'GPT OSS',limit:{context:131072}}}},other:{models:{m:{}}}})}
+  assert.equal(o.headers.Authorization,'Bearer test');return Response.json({data:[{id:'openai/gpt-oss-20b'},{id:'paid-unknown'},{id:'test-model',active:false}]});
+ }});
+ const d=await c.models();assert.equal(d.catalog.models,2);const g=d.providers.find(p=>p.id==='groq');assert.deepEqual(g.models,[{id:'openai/gpt-oss-20b',name:'GPT OSS',context:131072}]);assert.equal(g.catalogVerified,true);assert.equal(d.providers.some(p=>p.id==='horde'),false);assert.equal(JSON.stringify(d).includes('Bearer'),false);
+});
+test('explicit provider routes only to an approved configured model, never Horde',async()=>{
+ const e={...env,KELO_AI_GEMINI_KEY:'gem',KELO_AI_GEMINI_MODEL:'gem-model',KELO_AI_GEMINI_FREE_APPROVED:'1'};
+ const calls=[];const c=createSalesCoach({env:e,fetcher:async(url,o)=>{calls.push(url);assert.equal(JSON.parse(o.body).model,'gem-model');return Response.json({choices:[{message:{content:'Hola'}}]})}});
+ const messages=[{role:'user',content:'hola'}];
+ await assert.rejects(c.freeChat('u',{messages,consent:true,provider:'horde'}),/inválido/);
+ await assert.rejects(c.freeChat('u',{messages,consent:true,provider:'gemini',model:'unapproved'}),/autorizado/);
+ await assert.rejects(c.freeChat('u',{messages,provider:'gemini'}),/Google Gemini/);
+ assert.equal((await c.freeChat('u',{messages,consent:true,provider:'gemini'})).provider,'gemini');
+ assert.deepEqual(calls,['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions']);
+});
+test('explicit Groq model must be in allowlist and live catalog; does not silently fall back',async()=>{
+ let calls=0;const c=createSalesCoach({env,fetcher:async(url,o)=>{calls++;if(url.endsWith('/models'))return Response.json({data:[{id:'openai/gpt-oss-20b'}]});return new Response('',{status:404})}});
+ const messages=[{role:'user',content:'hola'}];
+ await assert.rejects(c.freeChat('u',{messages,consent:true,model:'arbitrary'}),/autorizado/);assert.equal(calls,0);
+ await assert.rejects(c.freeChat('u',{messages,consent:true,model:'openai/gpt-oss-20b'}),/modelo no disponible/);assert.equal(calls,2);
+});
+test('catalog outage leaves configured Groq available',async()=>{const c=createSalesCoach({env,fetcher:async()=>{throw Error('network')}});const d=await c.models();assert.equal(d.catalog.available,false);assert.equal(d.providers.find(p=>p.id==='groq').models[0].id,'test-model')});

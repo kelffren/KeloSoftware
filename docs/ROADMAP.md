@@ -77,3 +77,6 @@ KELO Capital / nivel 7: APLAZADO por el fundador; sin desarrollo ni presupuesto.
 API Center: owner confirmed key saved; real inference failed. Sanitized diagnostics implemented, deployment and real response pending.
 
 KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; pendiente CI, publicación y prueba real. Laboratorio sintético separado.
+
+## KELO AI — evolución del chat (2026-12-05 UTC)
+- Fundador confirmó que Groq responde realmente tras el despliegue anterior. Implementado: interfaz conversacional propia, selector y catálogo, historial de sesión, reintento y copia; rutas administrativas, proveedores aprobados y consentimiento específico. Pruebas automáticas de adaptadores y conexión UI PASS; publicación nueva y prueba visual/real pendientes. Siguiente: streaming, persistencia opt-in, SDK de proveedores y agente de código F066 con permisos acotados; no autorizados para ejecución autónoma en este cambio.
