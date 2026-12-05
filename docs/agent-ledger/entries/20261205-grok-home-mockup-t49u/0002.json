@@ -1,0 +1,65 @@
+{
+  "task": "20261205-grok-home-mockup-t49u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "feat/home-mockup",
+  "base": "7529e4204b4ebb8ff4a000d29604d277e2af4baf",
+  "summary": "Inicio igual que la maqueta: cabecera, buscador, oficina virtual, Mis herramientas con Editar, Mi teléfono y barra inferior; desplegado en Pages (PR #94, b7bf2ea7)",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/app.js",
+    "site/assets/home/",
+    "site/core/home-screen.js",
+    "site/core/sales-coach.js",
+    "site/home.css",
+    "site/index.html",
+    "site/pwa-update.js"
+  ],
+  "changes": [
+    "Pantalla de Inicio rehecha según la maqueta del dueño en site/home.css, site/core/home-screen.js y site/assets/home/ (recortes WebP propios + Inter OFL)",
+    "Buscador que filtra herramientas, modo Editar (localStorage), aforo real desde /api/workspaces, menú de cuenta y barra inferior fija con panel Más",
+    "Cambios mínimos en site/index.html, site/app.js (evento kelo:home-data), site/core/sales-coach.js y site/pwa-update.js; memoria, mapa e idea ledger actualizados",
+    "Al fusionar main se conservó el acceso a KeloLingo (Más y botón bajo Mi teléfono). Entrega en PR #94, squash b7bf2ea79df5ff75f1d40a45a736a6c92645ee8e",
+    "Este evento se publica a posteriori: el squash de #94 no llevó registro y el check Agent Ledger falló en ese push a main"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/workspace-ui.test.mjs tests/lingo.test.mjs tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "30 pass, 0 fail tras el merge con KeloLingo"
+    },
+    {
+      "command": "python3 tests/academy-browser.py (puerto libre)",
+      "result": "PASS",
+      "evidence": "PASS Academy Chromium 390px: navegación, examen, autoevaluación, constancia, autoría/exportación, persistencia, licencia, audio con reanudación y tutor contextual sin envío"
+    },
+    {
+      "command": "python3 tests/turbo-browser.py (puerto libre, release estampado)",
+      "result": "PASS",
+      "evidence": "Verified offline shell and module boot from staged release; el panel Más vuelve a exponer Vendedores y solicitudes (smoke roto desde cdd74eb)"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/evergreen/validate-manifests.mjs && check-contracts.mjs && check-core-size.mjs",
+      "result": "PASS",
+      "evidence": "18 capabilities valid; 18 locked contracts compatible; every file <= 300 lines"
+    },
+    {
+      "command": "live Pages https://kelffren.github.io/KeloSoftware/?cb=<ts> a 375px (sesión simulada)",
+      "result": "PASS",
+      "evidence": "kelo-build b7bf2ea7; similitud 97,11 % (3,68 % px>40); buscador, Entrar, Probar demo, barra, Más, Editar y CRM verificados; visitante sin sesión ve el login"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-grok-shell-community-7c1e/0002"
+  ],
+  "next": "Revisión del fundador en el dispositivo real; Inventario sigue siendo un marcador hasta que exista el módulo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T20:44:50.167Z",
+  "previous": "2e32e7e41b4623737cf628b2610aeebc1fe532ff8ea1ed427564f3d44210ddb9"
+}
