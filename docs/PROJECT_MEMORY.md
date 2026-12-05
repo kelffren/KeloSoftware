@@ -105,3 +105,5 @@ Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 - Vinculado desde AGENTS, idea I014, roadmap, plan comercial y mapa técnico. Evidencia: confirmación GitHub de escritura documental; sin cambios de runtime, cobros o gastos. Próximo paso: selección explícita del fundador y validación de estado real por ID, sin duplicar módulos ni vulnerar constitución.
 
 - 2026-12-05 UTC | ChatGPT | KELO First Sale | Investigación documental de Hormozi, Groupon, CommissionCrowd, Meta, GitHub y piloto de 5–10 alumnos. [Documento](KELO-FIRST-SALE.md), commit 3726f5d7ca5362c28c7c28f93a6da73ab65ce9dc. No software externo ejecutado/auditado, no gastos ni pruebas comerciales; próximo paso seleccionar oferta y comercio con demanda y obtener autorización.
+
+2026-12-05 UTC | ChatGPT | API Center 404 | Owner reported save failure; Render live on old 269cfa5 despite autoDeploy enabled. Preserve masked input on failed save, clear only on confirmed success/close/logout; require returned id. | this commit | CI and live deploy pending; no credential copied to Git. | Verify Render and retry with rotated key.

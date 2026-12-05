@@ -66,3 +66,5 @@ Baúl cifrado y conexión dinámica de IA implementados; tabla real creada y per
 
 ## Backlog estratégico — 100 funcionalidades
 [Catálogo maestro F001–F100](KELO-FEATURE-CATALOG.md): diez familias del ecosistema económico y Money Engine transversal. Propuestas conservadas por decisión del fundador, sin sustituir prioridades vigentes ni autorizar desarrollo. Tras selección, vincular IDs al módulo y criterio de cierre existente; verificar estado real, demo, dependencias y constitución antes de programar. Commit de catálogo 7dd6f8b.
+
+API Center: owner observed HTTP 404; Render stale. Form retry fix preserves masked key on error, pending deployment verification.
