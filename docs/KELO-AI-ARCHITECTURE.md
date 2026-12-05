@@ -15,3 +15,6 @@
 - Siguiente: evaluar SDK, streaming y cancelación, chats persistentes opt-in con RLS, herramientas de lectura de proyecto, sandbox aislado, permisos explícitos y revisión antes de ejecutar o modificar archivos. No hay agente autónomo actualmente.
 
 Prueba: motor y pruebas estáticas Node, mocks de proveedor y catálogo. Prueba física y autenticada de la UI nueva pendiente. No se autorizan costes nuevos; no se modifican credenciales, límites, ni roles.
+
+## Evidencia de publicación
+Commit d9a06b8b791094dd693ccad9d5e8d6efb6596d3d: 23/23 pruebas Node PASS; Inbox CI y Pages PASS; Render LIVE; health 200 y catálogo sin sesión 401. Prueba visual y autenticada nueva pendiente.
