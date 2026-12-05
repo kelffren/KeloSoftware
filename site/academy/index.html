@@ -1,11 +1,12 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>KELO Academy</title>
-<link rel="stylesheet" href="../shared/kelo-ui/src/tokens.css"><link rel="stylesheet" href="../shared/kelo-motion/src/motion.css"><link rel="stylesheet" href="../shared/kelo-ui/src/ui.css"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./kelo-lingo.css"></head><body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0e1316"><link rel="icon" href="data:,"><title>KELO Academy</title>
+<link rel="stylesheet" href="../shared/kelo-ui/src/tokens.css"><link rel="stylesheet" href="../shared/kelo-motion/src/motion.css"><link rel="stylesheet" href="../shared/kelo-ui/src/ui.css"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./explore.css"><link rel="stylesheet" href="./kelo-lingo.css"></head><body>
 <div class="shell">
-<header class="top"><div class="brand"><span class="logo kelo-motion-breathe" aria-hidden="true">K</span><div class="brand-text"><strong>KELO Academy</strong><small>Aprende. Aplica. Avanza.</small></div></div><div class="top-end"><div id="me" class="me"></div><a id="back" href="../">Volver a KELO</a></div></header>
-<div class="tabs-wrap" id="tabs"></div>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">K</span><strong class="brand-name">KELO Academy</strong></div><div class="top-end"><button type="button" id="bell" class="icon-btn" aria-label="Avisos"></button><button type="button" id="me" class="me-btn" aria-label="Perfil y herramientas" aria-haspopup="true" aria-expanded="false" aria-controls="menu"></button></div>
+<div id="menu" class="menu" hidden></div></header>
 <main id="scroll">
-<p class="notice" id="status" role="status">Modo invitado · progreso compartido por invitados de este navegador; no guardes datos privados. No se requiere cuenta ni pago.</p>
+<p class="notice" id="status" role="status"></p>
 <section id="content" aria-live="polite"><h1 class="sr-only">Preparando tu academia…</h1></section>
 </main>
+<nav id="nav" class="bottom-nav" aria-label="Academia"></nav>
 </div>
 <script type="module" src="./app.mjs"></script></body></html>

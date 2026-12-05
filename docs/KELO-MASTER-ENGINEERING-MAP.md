@@ -193,3 +193,10 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## KeloLingo (2026-12-05 UTC)
 - `site/lingo/`: módulo estático (cursos, ruta, lección SELECT/ASSIST, vidas, XP, misiones, ranking, tienda sin pagos, autoría local). Ventana flotante vía `KeloPhone.open('lingo')`; la pestaña Academy monta el mismo módulo.
 - Componentes reutilizables en `packages/kelo-ui/src/game.js`. Progreso en `localStorage` (`kelo-lingo-v2`), con aviso de modo invitado. Pruebas: `tests/lingo.test.mjs`, `tests/lingo-browser.py`.
+
+## Academia según maqueta iPhone (2026-12-05 UTC)
+- `site/academy/explore.mjs` + `explore-model.mjs` + `explore.css`: pantalla «Explorar» (título, buscador con filtros y orden, tarjeta «Continúa aprendiendo», chips por categoría real, cuadrícula de 2–4 columnas). El modelo es puro y está probado en `tests/academy-explore.test.mjs`.
+- `site/academy/profile.mjs`: avatar real de la cuenta KELO si hay sesión en la pestaña (token de `sessionStorage`, solo lectura); si no, icono de invitado. Nunca una cara de stock.
+- Navegación inferior de 3 pestañas (Explorar, Mi aprendizaje, KeloLingo); Repasar, Logros, Crear curso, Multimedia y Tutor viven en el menú del avatar. La campana solo muestra punto con repasos reales pendientes.
+- Arte 3D propio en `packages/kelo-assets/src/art/*.webp` (`artImage`, `artUrl`), carga perezosa, nunca empaquetado en JS.
+- Etiqueta de la tarjeta: categoría real en mayúsculas; «KELOLINGO» solo para progreso de KeloLingo.

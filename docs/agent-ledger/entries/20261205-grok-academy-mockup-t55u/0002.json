@@ -1,0 +1,75 @@
+{
+  "task": "20261205-grok-academy-mockup-t55u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/academy-mockup",
+  "base": "1095db5fdcadcc9c0c86f002559ec47dabb15946",
+  "summary": "Academia igual a la maqueta iPhone: cabecera, Explorar con búsqueda real, tarjeta Continúa aprendiendo con progreso real, chips por categoría, cuadrícula con 7 ilustraciones 3D propias y barra inferior de 3 pestañas; herramientas en el menú del avatar",
+  "paths": [
+    "site/academy/",
+    "packages/kelo-assets/",
+    "site/shared/",
+    "tests/academy-browser.py",
+    "tests/academy-layout.py",
+    "tests/academy-explore.test.mjs",
+    "docs/"
+  ],
+  "changes": [
+    "explore.mjs, explore-model.mjs, profile.mjs, explore.css",
+    "art.js y 7 WebP en kelo-assets",
+    "index.html, app.mjs, style.css rediseñados"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "110 pass, 0 fail (incluye academy-explore.test.mjs)"
+    },
+    {
+      "command": "node --test test/*.test.mjs en packages/kelo-*",
+      "result": "PASS",
+      "evidence": "0 fail"
+    },
+    {
+      "command": "node tests/module-boundaries.mjs",
+      "result": "PASS",
+      "evidence": "module boundaries PASS"
+    },
+    {
+      "command": "python3 tests/academy-browser.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "python3 tests/academy-layout.py",
+      "result": "PASS",
+      "evidence": "PASS 390/300/240"
+    },
+    {
+      "command": "python3 tests/shell-layout.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "python3 tests/lingo-browser.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "node scripts/evergreen/check-bundle.mjs",
+      "result": "SKIP",
+      "evidence": "No se tocó modules/virtual-office; el presupuesto de 140 KB aplica a su build"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-grok-kelolingo-a1b2/0002"
+  ],
+  "next": "Probar en el móvil; datos de avatar solo si hay sesión KELO en la pestaña",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T21:54:51.958Z",
+  "previous": "7e1c1e7362456501a0edef395b5edd72f7c7476059955d9484fd875fed3d103c"
+}

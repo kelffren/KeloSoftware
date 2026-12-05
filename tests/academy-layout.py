@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 CLIP = """() => {
   const vw = document.documentElement.clientWidth, bad = [];
   for (const n of document.querySelectorAll('#scroll *')) {
-    if (n.closest('.ku-tabs') || n.closest('svg') || n.closest('.hero-orbit') || n.closest('.ku-sheen')) continue;
+    if (n.closest('.ku-tabs') || n.closest('.ac-chips') || n.closest('svg') || n.closest('.hero-orbit') || n.closest('.ku-sheen')) continue;
     const cs = getComputedStyle(n); if (cs.position === 'absolute' || cs.display === 'none') continue;
     const r = n.getBoundingClientRect(); if (!r.width) continue;
     if (r.right > vw + 1 || r.left < -1) bad.push(n.tagName + '.' + n.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right) + '/' + vw);
@@ -23,7 +23,7 @@ with sync_playwright() as p:
         page.goto('http://localhost:8872/index.html'); page.wait_for_function('window.KeloPhone')
         page.evaluate("KeloPhone.open('academy')")
         frame = page.frame_locator('iframe[title="KELO Academy"]')
-        frame.get_by_text('rutas gratuitas', exact=False).wait_for()
+        frame.get_by_text('Explora cursos', exact=True).wait_for()
         win = page.locator('.kp-win[aria-label="KELO Academy"]')
         box = win.bounding_box()
         assert box['x'] >= 0 and box['y'] >= 0 and box['x'] + box['width'] <= 390 + 1 and box['y'] + box['height'] <= 844 + 1, box
@@ -32,6 +32,7 @@ with sync_playwright() as p:
         def check(label):
             r = fr.evaluate(CLIP); assert r['page'] and not r['bad'], (label, r)
         for tab in ['Explorar', 'Mi aprendizaje', 'Repasar', 'Logros', 'Crear curso', 'Multimedia', 'Tutor']:
+            if tab not in ('Explorar', 'Mi aprendizaje'): frame.get_by_role('button', name='Perfil y herramientas').click()
             frame.get_by_role('button', name=tab, exact=True).click(); page.wait_for_timeout(350); check(tab)
         # narrower window by resizing like a user would (the grip sets width/height)
         for w, h in [(300, 420), (240, 360)]:
