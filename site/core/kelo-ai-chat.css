@@ -4,3 +4,4 @@
 
 
 .kai-top{height:auto!important;min-height:60px;flex:0 0 auto}.kai-main,.kai-msg{background:transparent;box-shadow:none;border:0}.kai-user{background:#deeee4}.kai-form{flex:0 0 auto;max-width:none!important}.kai-composer textarea{margin:0!important}.kai-side{margin:0!important;max-width:none}.kai-top select{width:auto!important}.kai-side .kai-history{margin:0;padding:0}.kai-msg{margin:0}
+.kelo-ai .kai-live{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;max-width:100%;align-self:stretch;line-height:1.6;padding:0 4px;color:var(--kai-fg)}
