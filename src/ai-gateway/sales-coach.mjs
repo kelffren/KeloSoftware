@@ -1,3 +1,4 @@
+import {personalModels,personalChat} from './personal-connect.mjs';
 // Provider keys remain server-side. Cloud requests are development-only.
 export const PRESETS=Object.freeze({
  price:'Un cliente ficticio dice que el producto es demasiado caro. Sugiere una respuesta respetuosa y una pregunta para entender su presupuesto.',
@@ -153,6 +154,11 @@ export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,lo
  };
  app.get('/coach-api/status',auth,async(_q,s)=>{try{s.json({providers:await coach.liveStatus(),mode:'synthetic-only'})}catch{s.status(503).json({error:'Configuración de IA no disponible'})}});
  app.get('/coach-api/models',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);try{s.json(await coach.models())}catch{s.status(503).json({error:'Catálogo temporalmente no disponible'})}});
+ const personalHits=new Map(),personalBusy=new Set();
+ function takePersonal(user){const t=Date.now();for(const [id,h] of personalHits)if(h.until<t)personalHits.delete(id);const h=personalHits.get(user)||{count:0,until:t+60000};personalHits.set(user,h);if(++h.count>12||personalBusy.has(user)||personalBusy.size>=8)throw Object.assign(Error('Intenta de nuevo en un minuto'),{status:429});personalBusy.add(user)}
+ async function own(q,s,fn){let acquired=false;try{takePersonal(q.coachUser);acquired=true;s.json(await fn())}catch(e){const status=[400,429,502].includes(e.status)?e.status:503;s.status(status).json({error:status===503?'Conexión temporalmente no disponible':e.message})}finally{if(acquired)personalBusy.delete(q.coachUser)}}
+ app.post('/coach-api/personal-models',auth,(q,s)=>own(q,s,()=>personalModels(q.body,fetcher)));
+ app.post('/coach-api/personal-chat',auth,(q,s)=>own(q,s,()=>{const b=q.body,raw=b?.messages;if(b?.consent!==true||!Array.isArray(raw)||!raw.length||raw.length>12||raw.at(-1)?.role!=='user'||raw.some(m=>!m||!['user','assistant'].includes(m.role)||typeof m.content!=='string'||!m.content.trim()||m.content.length>4000)||raw.reduce((n,m)=>n+m.content.length,0)>16000)throw Object.assign(Error('Conversación o consentimiento inválido'),{status:400});return personalChat(b,raw.map(({role,content})=>({role,content})),fetcher)}));
  app.post('/coach-api/free-chat',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);try{s.json(await coach.freeChat(q.coachUser,q.body))}catch(e){const status=[400,429,502,503].includes(e.status)?e.status:503;s.status(status).json({error:e.status===status?e.message:'Motor temporalmente no disponible'})}});
  app.post('/coach-api/chat',auth,async(q,s)=>{try{s.json(await coach.chat(q.coachUser,q.body))}catch(e){s.status(e.status===400||e.status===429?e.status:503).json({error:e.status===400||e.status===429?e.message:'Motor temporalmente no disponible'})}});
 }
