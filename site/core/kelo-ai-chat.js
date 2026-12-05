@@ -146,6 +146,14 @@ html.kai-page-locked .kelo-ai textarea{color-scheme:dark!important}
 .kelo-ai.kelo-ai .kai-composer-plus{background:transparent!important;border:0!important;color:inherit!important;font-size:24px!important;padding:0 6px!important;min-height:32px!important}
 .kelo-ai.kelo-ai .kai-composer-model{font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.kelo-ai.kelo-ai .kai-composer,.kelo-ai.kelo-ai .kai-composer-tools,.kelo-ai.kelo-ai .kai-composer .kai-send{transition:none!important}}
+`));dialog.append(el('style',`
+.kelo-ai.kelo-ai .kai-composer{transition-duration:460ms,460ms,460ms,240ms!important;transition-timing-function:cubic-bezier(.22,.72,.22,1)!important}
+.kelo-ai.kelo-ai .kai-composer-tools{transition-duration:300ms,460ms,0s!important}
+.kelo-ai.kelo-ai .kai-composer .kai-send{transition-duration:460ms,240ms!important}
+.kelo-ai.kelo-ai.kai-keyboard .kai-form{padding-bottom:3px!important;gap:3px!important}
+.kelo-ai.kelo-ai.kai-keyboard .kai-notice:empty{display:none!important;min-height:0!important}
+.kelo-ai.kelo-ai.kai-keyboard .kai-consent{font-size:11px!important;line-height:1.2!important}
+@media(prefers-reduced-motion:reduce){.kelo-ai.kelo-ai .kai-composer,.kelo-ai.kelo-ai .kai-composer-tools,.kelo-ai.kelo-ai .kai-composer .kai-send{transition:none!important}}
 `));document.body.append(dialog);
  const entry=document.getElementById('openKeloAI');if(entry)entry.onclick=()=>{if(!dialog.open){dialog.showModal();lockPage()}if(!auth.isAdmin()){notice.textContent='Disponible para administración.';send.disabled=true;input.disabled=true;return}if(!active())newChat();else render();if(Date.now()-lastCatalogAt>120000)void refresh();input.blur();syncViewport()};
  dialog.addEventListener('close',()=>{consent.checked=false;side.classList.remove('kai-visible')});
