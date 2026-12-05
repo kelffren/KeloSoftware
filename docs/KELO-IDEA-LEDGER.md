@@ -16,6 +16,9 @@ No es certificación técnica. Conservar ideas aunque aún no sean viables; sepa
 | I010 / 2026-12-04 | PROPUESTA | Negocios locales ofrecen membresías y productos; vendedores a comisión generan demanda, CRM atribuye ventas. | Piloto con oferta legítima, acuerdo y conciliación. |
 | I011 / 2026-12-04 | DECISIÓN | Infraestructura inicial con equipos existentes, APIs oficiales, demo/real separados y cero gasto nuevo sin autorización. | Validar antes de escalar servidores. |
 
+| I012 / 2026-12-04 | DECISIÓN | Constitución fundacional: edición funcional gratuita y adaptable, 80% mínimo de formación gratis y máximo 20% de pago/personalizada, compensación humana y voluntariado libre. | [Constitución](KELO-CONSTITUTION.md); definir licencia y medición. |
+| I013 / 2026-12-04 | DECISIÓN | Salón de estudio: vendedores experimentados pueden dar directos/conferencias gratuitos voluntarios; profesores contratados reciben compensación. | Diseñar calendario, inscripción, Meet, preguntas y grabación consentida; implementación pendiente. |
+
 ## Plantilla para futuras entradas
 ID estable | fecha | agente/fuente accesible | módulo | estado | idea y problema | alternativas | decisión y razón (si existe) | fuente/enlace | hipótesis comercial/coste/KPI | dependencias/riesgos | acción siguiente | evidencia/commit.
 
