@@ -1,4 +1,6 @@
 import {lingoScreen} from './kelo-lingo.mjs';
+import {discoverScreen} from './explore.mjs';
+import {loadProfile} from './profile.mjs';
 import {mediaScreen} from './media-ui.mjs';
 import {tutorScreen} from './tutor-ui.mjs';
 import {coursePercent,resumeLesson} from './learning-tools.mjs';
@@ -11,27 +13,48 @@ const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), sc
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const store=createStore(storage);
 let courses=[], view='discover',query='',category='',offset=0,active=null;
-if(window.parent!==window){$('#back').hidden=true;document.documentElement.classList.add('embedded')}
 status.title='Pulsa para ver el aviso completo';status.onclick=()=>status.classList.toggle('open');
 staggerIn(box);
 
-const TABS=[['lingo','KeloLingo','learning'],['discover','Explorar','explore'],['mine','Mi aprendizaje','learning'],['review','Repasar','review'],['achievements','Logros','achievements'],['author','Crear curso','author'],['media','Multimedia','media'],['tutor','Tutor','tutor']];
-const tabs=segmentedControl(TABS.map(([value,label,iconName])=>({value,label,icon:iconName})),{value:view,label:'Academia',onChange:show});
-$('#tabs').append(tabs.element);
-const lockTabs=on=>{for(const b of tabs.element.querySelectorAll('button'))b.disabled=on};lockTabs(true); // no navigation until the catalog has loaded (avoids a late first render replacing the current screen)
+const NAV=[['discover','Explorar','compass'],['mine','Mi aprendizaje','book-open'],['lingo','KeloLingo','messages-square']];
+const TOOLS=[['review','Repasar','review'],['achievements','Logros','achievements'],['author','Crear curso','author'],['media','Multimedia','media'],['tutor','Tutor','tutor']];
+const nav=$('#nav'),menu=$('#menu'),meBtn=$('#me'),bell=$('#bell'),bellDot=el('span',undefined,'bell-dot');
+bell.append(icon('bell',24),bellDot);bellDot.hidden=true;
+const navButtons=NAV.map(([value,label,iconName])=>{const b=btn(undefined,()=>show(value),'nav-btn');b.dataset.view=value;b.append(icon(iconName,24),el('span',label));nav.append(b);return b});
+const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
+for(const [value,label,iconName] of TOOLS){const b=btn(undefined,()=>show(value),'menu-item');b.dataset.view=value;b.append(icon(iconName,18),el('span',label));menuTools.append(b)}
+menu.append(menuHead,el('p','Modo invitado · tu progreso se guarda solo en este navegador; no guardes datos privados. Sin cuenta ni pago.','menu-note'),menuTools);
+if(window.parent===window){const a=el('a','Volver a KELO','menu-back');a.href='../';menu.append(a)}else document.documentElement.classList.add('embedded');
+function openMenu(){menu.hidden=false;meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');void menu.offsetWidth;menu.classList.add('kelo-motion-pop-in')}
+function closeMenu(){if(menu.hidden)return;menu.hidden=true;meBtn.setAttribute('aria-expanded','false')}
+meBtn.onclick=e=>{e.stopPropagation();menu.hidden?openMenu():closeMenu()};
+document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!meBtn.contains(e.target))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();meBtn.focus()}});
+bell.onclick=()=>show('review');
+const lockTabs=on=>{for(const b of [...navButtons,meBtn,bell])b.disabled=on};lockTabs(true); // no navigation until the catalog has loaded (avoids a late first render replacing the current screen)
 
 function persist(s){if(!store.save(s))status.textContent='No se pudo guardar el progreso; seguirá disponible durante esta sesión.'}
 if(!store.persistent())status.textContent='Modo invitado · almacenamiento local no disponible.';
-function show(name){view=name;active=null;tabs.set(name);tabs.scrollActiveIntoView();render()}
+function markNav(){for(const b of [...navButtons,...menuTools.children]){const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
+function show(name){view=name;active=null;closeMenu();render()}
 function clear(){box.replaceChildren()}
 function top(){scroller.scrollTo({top:0})}
 const levelProgress=stats=>Math.round(((stats.passed%5)/5)*100);
 
-/* header: avatar with level + progress to next level */
-function paintMe(stats){
- const me=$('#me');me.replaceChildren(avatar('Invitado KELO',{size:32,level:stats.level}));
- const xp=el('div',undefined,'me-xp');xp.append(el('span','Nivel '+stats.level),progressBar(levelProgress(stats),{label:'Progreso al siguiente nivel'}));me.append(xp);
+/* header: real KELO account avatar when signed in (profile.mjs), otherwise a neutral guest avatar; bell dot = real due reviews */
+let profile=null;
+function guestAvatar(size){const s=el('span',undefined,'me-guest');s.style.setProperty('--me-size',size+'px');s.append(icon('user-round',Math.round(size*.55)));return s}
+function avatarNode(size){
+ if(profile?.avatar){const i=el('img',undefined,'me-img');i.src=profile.avatar;i.alt='';i.referrerPolicy='no-referrer';i.width=i.height=size;i.onerror=()=>i.replaceWith(profile.name?avatar(profile.name,{size}):guestAvatar(size));return i}
+ return profile?.name?avatar(profile.name,{size}):guestAvatar(size);
 }
+function paintMe(stats){
+ meBtn.replaceChildren(avatarNode(38));meBtn.setAttribute('aria-label',(profile?.name?profile.name+' · ':'')+'Perfil y herramientas');
+ const text=el('div',undefined,'menu-who');text.append(el('strong',profile?.name||'Invitado KELO'),el('span','Nivel '+stats.level,'muted'),progressBar(levelProgress(stats),{label:'Progreso al siguiente nivel'}));
+ menuHead.replaceChildren(avatarNode(44),text);
+ const n=stats.due.length;bellDot.hidden=!n;bell.setAttribute('aria-label',n?'Avisos: '+n+(n===1?' repaso pendiente':' repasos pendientes'):'Avisos: no hay repasos pendientes');
+}
+loadProfile().then(p=>{if(p){profile=p;paintMe(learningStats(store.get(),courses))}});
 function head(title,subtitle,iconName){
  const row=el('div',undefined,'screen-head');
  if(iconName){const art=el('span',undefined,'ku-empty-art');art.append(icon(iconName,24));row.append(art)}
@@ -46,30 +69,7 @@ function card(c){
 }
 function cards(list){const grid=el('div',undefined,'grid');for(const c of list)grid.append(card(c));return grid}
 
-function discover(state){
- const hero=el('div',undefined,'hero'),o1=el('span',undefined,'hero-orbit kelo-motion-orbit'),o2=el('span',undefined,'hero-orbit inner kelo-motion-orbit');
- hero.append(o1,o2,sheen(),el('span','TU FUTURO EMPIEZA AQUÍ','chip'),el('h1','Aprende habilidades reales'),el('p',courses.length+' rutas gratuitas · '+courses.reduce((s,c)=>s+c.lessons.length,0)+' lecciones internas · sin salir de KELO'));
- box.append(hero);
- if(state.last){
-  const [ci,li]=state.last.split('/');const c=courses.find(x=>x.id===ci),l=c?.lessons.find(x=>x.id===li);
-  if(l){const done=courseProgress(state,c);box.append(continueHero({title:c.title,category:c.category,tone:toneForSeed(c.category),subtitle:'Última lección: '+l.title,percent:coursePercent(done,c.lessons.length),actionLabel:'Continuar última lección',onAction:()=>openLesson(c,l)}))}
- }
- const filters=el('div',undefined,'filters'), input=el('input');input.placeholder='Buscar una habilidad…';input.setAttribute('aria-label','Buscar cursos');input.value=query;
- const sel=el('select');sel.setAttribute('aria-label','Categoría');for(const k of ['',...new Set(courses.map(c=>c.category))]){const o=el('option',k||'Todas las categorías');o.value=k;sel.append(o)}sel.value=category;
- filters.append(input,sel);box.append(filters);
- const results=el('div');box.append(results);
- function paint(){
-  results.replaceChildren();const r=searchCourses(courses,{query,category,offset,limit:6});
-  results.append(el('p',r.total+' resultados','muted result-count'));
-  results.append(cards(r.items.map(item=>courses.find(c=>c.id===item.id))));
-  if(!r.total)results.append(emptyState({illustration:'empty-library',title:'No hay cursos con estos filtros.',description:'Prueba con otra palabra o elige todas las categorías.'}));
-  const pager=el('div',undefined,'pager');
-  if(offset>0)pager.append(btn('Anterior',()=>{offset-=6;paint()}));
-  if(offset+6<r.total)pager.append(btn('Siguiente',()=>{offset+=6;paint()}));
-  if(pager.children.length)results.append(pager);
- }
- input.oninput=()=>{query=input.value;offset=0;paint()};sel.onchange=()=>{category=sel.value;offset=0;paint()};paint();
-}
+function discover(state){discoverScreen(box,{courses,state,storage,openCourse,openLesson,showLingo:()=>show('lingo')})}
 
 function mine(state,stats){
  box.append(head('Mi aprendizaje',null,'learning'));
@@ -94,7 +94,7 @@ function review(state,stats){
 }
 
 function render(){
- clear();const state=store.get(), stats=learningStats(state,courses);paintMe(stats);
+ clear();const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
  if(view==='lingo')lingoScreen(box,storage);
  else if(view==='discover')discover(state);
  else if(view==='mine')mine(state,stats);
@@ -164,7 +164,7 @@ function openLesson(c,l,dir){
 
 /* first paint: skeleton cards + a text that changes if loading is slow */
 {const wait=el('div');const loader=loaderWithTextSequence([{time:2500,text:'Preparando tu academia…'},{time:0,text:'Tardando más de lo normal…'}]);wait.append(loader.element);const grid=el('div',undefined,'grid');for(let i=0;i<3;i++){const c=el('div',undefined,'card');c.append(skeleton({height:90,radius:'12px'}),skeleton({width:'70%',height:16}),skeleton({height:10}),skeleton({width:'45%',height:10}));c.style.display='grid';c.style.gap='10px';grid.append(c)}wait.append(grid);box.append(wait);globalThis.__academyLoader=loader.stop}
-try{const response=await fetch('./imported.json');if(!response.ok)throw Error('No se pudo cargar material externo');courses=validateCatalog([...original,...await response.json()]);}catch{courses=validateCatalog(original);status.textContent+=' · Material externo temporalmente no disponible.'}
+try{const response=await fetch('./imported.json');if(!response.ok)throw Error('No se pudo cargar material externo');courses=validateCatalog([...original,...await response.json()]);}catch{courses=validateCatalog(original);status.textContent=[status.textContent,'Material externo temporalmente no disponible.'].filter(Boolean).join(' · ')}
 globalThis.__academyLoader?.();
 const pending=box.firstElementChild;
 if(pending&&!matchMedia('(prefers-reduced-motion: reduce)').matches){pending.classList.add('kelo-motion-fade-out');pending.style.animationFillMode='forwards';await new Promise(r=>setTimeout(r,130))}

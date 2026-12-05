@@ -10,9 +10,12 @@ with sync_playwright() as p:
     try:
         page = b.new_page(viewport={'width': 390, 'height': 844})
         errors = []
+        def tool(name):
+            page.get_by_role('button', name='Perfil y herramientas').click()
+            page.get_by_role('button', name=name, exact=True).click()
         page.on('pageerror', lambda err: errors.append(str(err)))
         page.goto('http://localhost:8872/academy/')
-        page.get_by_text('7 rutas gratuitas', exact=False).wait_for()
+        page.get_by_text('Explora cursos', exact=True).wait_for()
         page.get_by_role('button', name='Empezar').first.click()
         page.get_by_role('button', name='Descubrir la necesidad').click()
         page.get_by_role('radio', name='Preguntar por la necesidad').check()
@@ -21,13 +24,13 @@ with sync_playwright() as p:
         page.get_by_role('textbox', name='Apuntes').fill('Prueba local')
         page.get_by_role('button', name='Guardar marcador').click()
         page.reload()
-        page.get_by_role('button', name='Continuar última lección').click()
+        page.get_by_role('button', name='Continuar lección').click()
         assert page.get_by_role('textbox', name='Apuntes').input_value() == 'Prueba local'
         assert page.get_by_role('button', name='Quitar marcador').is_visible()
         page.get_by_role('button', name='Mi aprendizaje').click()
         page.get_by_text('10 XP', exact=False).wait_for()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        page.get_by_role('button', name='Logros').click()
+        tool('Logros')
         page.get_by_text('Primer paso').wait_for()
         page.get_by_text('Conseguido', exact=True).first.wait_for()
         page.get_by_role('button', name='Explorar').click()
@@ -46,11 +49,11 @@ with sync_playwright() as p:
         page.get_by_role('radio', name='Acordar fecha y respetar preferencias').check()
         page.get_by_role('button', name='Comprobar respuesta').click()
         page.get_by_text('Correcto.', exact=False).wait_for()
-        page.get_by_role('button', name='Logros').click()
+        tool('Logros')
         with page.expect_download() as info:
             page.get_by_role('button', name='Descargar constancia personal').click()
         assert info.value.suggested_filename.endswith('.txt')
-        page.get_by_role('button', name='Crear curso').click()
+        tool('Crear curso')
         page.get_by_role('textbox', name='Título del curso', exact=True).fill('Mi curso propio')
         page.get_by_role('textbox', name='Descripción', exact=True).fill('Un curso de prueba')
         page.get_by_role('textbox', name='Categoría del curso', exact=True).fill('Ventas')
@@ -61,7 +64,7 @@ with sync_playwright() as p:
             page.get_by_role('textbox', name=f'Opción {i} · lección 1', exact=True).fill(f'Respuesta {i}')
         page.get_by_role('textbox', name='Explicación 1', exact=True).fill('Explicación original')
         page.reload()
-        page.get_by_role('button', name='Crear curso').click()
+        tool('Crear curso')
         assert page.get_by_role('textbox', name='Título del curso', exact=True).input_value() == 'Mi curso propio'
         page.get_by_role('button', name='Vista previa y exportación').click()
         page.get_by_text('Borrador completo. No se ha publicado.').wait_for()
@@ -75,7 +78,7 @@ with sync_playwright() as p:
         page.get_by_role('button', name='Tipos de datos').click()
         page.get_by_text('Autoría y licencia MIT').wait_for()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        page.get_by_role('button', name='Multimedia', exact=True).click()
+        tool('Multimedia')
         audio = io.BytesIO()
         with wave.open(audio, 'wb') as f:
             f.setnchannels(1)
@@ -91,10 +94,10 @@ with sync_playwright() as p:
         page.wait_for_function('document.querySelector("audio").currentTime >= 4.9 && !document.querySelector("audio").seeking')
         assert int(page.get_by_role('progressbar', name='Contenido reproducido').get_attribute('value')) < 50
         page.reload()
-        page.get_by_role('button', name='Multimedia', exact=True).click()
+        tool('Multimedia')
         page.get_by_label('Seleccionar material multimedia').set_input_files(payload)
         page.wait_for_function('document.querySelector("audio")?.currentTime >= 4.9')
-        page.get_by_role('button', name='Tutor', exact=True).click()
+        tool('Tutor')
         page.get_by_role('heading', name='Guía gratuita · Descubrir la necesidad').wait_for()
         page.get_by_label('Tipo de ayuda').select_option('practice')
         # Only controlled, synthetic credentials in this test; no public AI request.

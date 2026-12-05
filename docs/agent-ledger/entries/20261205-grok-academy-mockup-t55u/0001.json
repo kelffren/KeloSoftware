@@ -1,0 +1,29 @@
+{
+  "task": "20261205-grok-academy-mockup-t55u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/academy-mockup",
+  "base": "1095db5fdcadcc9c0c86f002559ec47dabb15946",
+  "summary": "Academy idéntica al mockup iPhone: cabecera KELO Academy con campana y avatar real, Explorar con búsqueda, tarjeta Continúa aprendiendo, chips por categoría, cuadrícula de cursos con ilustraciones 3D propias y barra inferior de 3 pestañas",
+  "paths": [
+    "site/academy/",
+    "packages/kelo-assets/",
+    "site/shared/",
+    "tests/academy-browser.py",
+    "tests/academy-layout.py",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-grok-kelolingo-a1b2/0002"
+  ],
+  "next": "Generar ilustraciones, rediseñar Explorar y navegación, pruebas, capturas, PR y despliegue",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T21:46:15.217Z",
+  "previous": null
+}

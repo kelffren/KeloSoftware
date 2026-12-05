@@ -41,3 +41,20 @@ test('svgIcon builds an aria-hidden currentColor SVG and falls back safely', () 
   assert.equal(svg.innerHTML, iconMarkup('trophy'));
   assert.match(svgIcon('unknown-icon', { doc }).innerHTML, /^<path d="M12 12h\.01"\/>$/);
 });
+
+test('raster art: own transparent WebP files, lazy URLs, small', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { ART, artNames, artUrl } = await import('../src/index.js');
+  assert.deepEqual(artNames().sort(), ['code', 'data', 'economy', 'headset', 'marketing', 'megaphone', 'robot']);
+  for (const name of artNames()) {
+    assert.ok(ART[name].length > 5);
+    const url = artUrl(name);
+    assert.match(url, new RegExp(`/art/${name}\\.webp$`));
+    const bytes = await readFile(new URL(url));
+    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+    assert.ok(bytes.length < 40_000, `${name} is ${bytes.length} bytes`);
+  }
+  assert.throws(() => artUrl('nope'), RangeError);
+  assert.equal(artUrl('robot', 'https://example.invalid/x/'), 'https://example.invalid/x/robot.webp');
+});

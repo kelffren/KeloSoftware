@@ -51,3 +51,6 @@ Puerto de Lingo (sanidhyy/duolingo-clone @ d55da958, MIT) a un módulo estático
 | Sonidos de acierto/error/cierre y pronunciación | Web Audio y síntesis del navegador (no se copiaron wav/mp3) | `site/lingo/sounds.mjs` |
 
 Cursos semilla propios: Inglés desde cero (6 lecciones), Fonética del inglés americano (las 4 lecciones del primer KeloLingo, con migración de `kelo-lingo-v1`) y Atención al cliente KELO (3 lecciones). La clasificación solo muestra al aprendiz local. Pro es un interruptor gratuito, sin pagos. Autoría local con export/import JSON. Atribución: `site/lingo/NOTICE.md`.
+
+## Arte 3D de la Academia (t55u)
+Siete ilustraciones raster propias (auriculares, megáfono, robot, marketing, hucha, portátil, datos) generadas para KELO, con fondo transparente y ≤ 24 KB cada una, en `packages/kelo-assets/src/art/`. No proceden de ninguna carpeta de despiece ni se recortaron de la maqueta.

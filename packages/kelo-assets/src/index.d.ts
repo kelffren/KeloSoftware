@@ -8,3 +8,8 @@ export declare const ILLUSTRATIONS: Readonly<Record<IllustrationName, string>>;
 export declare function illustration(name: IllustrationName): string;
 export declare function illustrationNames(): IllustrationName[];
 export declare function illustrationElement(name: IllustrationName, doc?: Document): HTMLSpanElement;
+export type ArtName = 'headset' | 'megaphone' | 'robot' | 'marketing' | 'economy' | 'code' | 'data';
+export declare const ART: Readonly<Record<ArtName, string>>;
+export declare function artNames(): ArtName[];
+export declare function artUrl(name: ArtName, base?: URL | string): string;
+export declare function artImage(name: ArtName, options?: { alt?: string; size?: number; doc?: Document }): HTMLImageElement;
