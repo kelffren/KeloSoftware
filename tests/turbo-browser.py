@@ -117,7 +117,11 @@ with sync_playwright() as p:
   page.route('https://*.supabase.co/**',admin_api)
   page.goto('http://localhost:8872'+path+'#solicitudes-chat')
   page.locator('#email').fill('admin');page.locator('#key').fill('abcdefgh1234');page.locator('#login button').click()
-  page.get_by_role('button',name='Administrar vendedores' if path == '/' else 'Solicitudes de chat',exact=True).click()
+  if path == '/':
+   page.get_by_role('button',name='Más',exact=True).click()
+   page.get_by_role('button',name='Vendedores y solicitudes',exact=True).click()
+  else:
+   page.get_by_role('button',name='Solicitudes de chat',exact=True).click()
   page.get_by_role('button',name='Rechazar',exact=True).click()
   page.get_by_text('Sin solicitudes pendientes.',exact=True).wait_for()
   assert not pending and not page_errors,page_errors
