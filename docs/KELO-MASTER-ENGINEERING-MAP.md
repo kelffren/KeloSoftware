@@ -151,3 +151,4 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Agent Engine / OpenCode (2026-12-05 UTC)
 - `src/ai-gateway/agent-loop.mjs` (`runAgent`, `compactContext`), `vendor/opencode/primitives.mjs` (MIT, SHA fijado), `sales-coach.mjs` (`freeChat`, `agentMode`, `modelMetadata`), `site/core/kelo-ai-chat.js` (opt-in, múltiples descargas); `tests/agent-loop.test.mjs`. Solo SVG/Markdown, 3 consultas/2 herramientas y cuotas vigentes. Ver [auditoría](KELO-OPENCODE-EXTRACTION.md). No shell, no cambio de credenciales o roles.
+- Cancelación: `site/core/sales-coach.js` (`api`, señal cliente), `site/core/kelo-ai-chat.js` (Detener y logout), `sales-coach.mjs` (`freeChat`, cierre HTTP, señal de proveedor), `agent-loop.mjs` (no nuevas acciones tras aborto). 35/35 local, ver auditoría.
