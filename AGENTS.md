@@ -46,3 +46,6 @@ Leer [manual universal de ingeniería](docs/KELO-AGENT-ONBOARDING.md) antes de t
 - **Antes de cualquier cambio**, leer [KELO Agent Ledger](docs/agent-ledger/README.md), revisar tareas activas y PR y publicar un evento START con agente/modelo, UTC, tarea, rama, SHA base y alcance. Usar rama propia y PR borrador cuando se pueda.
 - Registrar UPDATE durante el trabajo y cada retirada parcial; al entregar, añadir FINISH (pruebas satisfactorias y sin bloqueos), BLOCKED, CANCELLED o REVERT con referencia al evento original. No modificar/borrar eventos ni inventar evidencia.
 - Sin registro publicado, la tarea no está terminada. Ejecutar `node scripts/agent-ledger.mjs verify` y `node scripts/agent-ledger.mjs check <SHA-base>`; preservar la memoria operativa y demás documentos. Un mismo procedimiento para ChatGPT, Grok, DeepSeek, OpenCode y humanos.
+
+## Regla número uno de experiencia
+Mantener el flujo dentro de KELO según la regla de experiencia interna de la Constitución. Priorizar integración nativa y autorizada; no sustituir un módulo por un directorio de enlaces ni eludir restricciones de terceros.

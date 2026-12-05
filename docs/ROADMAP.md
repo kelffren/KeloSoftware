@@ -102,3 +102,6 @@ KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; p
 
 ## Gobernanza multiagente (2026-12-05)
 KELO Agent Ledger: protocolo, eventos por tarea, validador SHA-256, pruebas y workflow; 7/7 pruebas unitarias locales. Adoptar por todos los agentes; cierre con evidencia y sin bloqueos. Ver [Ledger](agent-ledger/README.md). CI remoto y obligatoriedad por protección de rama pendientes de verificación; no afecta demo/real ni fases de producto.
+
+## KELO Academy (2026-12-05)
+Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local interno y tres capacidades Evergreen; pruebas Node y Guardian satisfactorias en rama. Pendiente CI/Pages y móvil, 100/1.000 cursos completos verificados, sincronización de alumnos, comercio sandbox, autoría, IA, multimedia y demás integraciones. No cobros. [Evidencia](KELO-ACADEMY.md).

@@ -1,0 +1,60 @@
+{
+  "task": "20261205-chatgpt-academy-foundation-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "branch": "feat/kelo-academy-foundation-20261205",
+  "base": "7f9e03ad44184146b2ccc49bc8034f76267556f4",
+  "summary": "Núcleo interno y contenido adaptado más tres contratos Evergreen",
+  "paths": [
+    "site/academy/",
+    "site/index.html",
+    "site/kelo-phone.js",
+    "modules/virtual-office/src/App.tsx",
+    "modules/virtual-office/src/PhoneHome.tsx",
+    "tests/academy.test.mjs",
+    "packages/kelo-core/contracts.lock.json",
+    "scripts/evergreen/capabilities-list.mjs",
+    "AGENTS.md",
+    "docs/KELO-CONSTITUTION.md",
+    "docs/KELO-ACADEMY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-FEATURE-CATALOG.md",
+    "docs/KELO-CAPABILITIES.md"
+  ],
+  "changes": [
+    "7 rutas breves, 16 lecciones locales gratuitas; lector, evaluaciones, progreso, repaso, XP, notas, marcadores",
+    "Adaptador de snapshots MIT con atribución y catálogo por categoría",
+    "Registro Evergreen y accesos internos en ambos teléfonos",
+    "Regla número uno documentada"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "7/7 local"
+    },
+    {
+      "command": "npm test --prefix packages/kelo-core",
+      "result": "PASS",
+      "evidence": "26/26 local"
+    },
+    {
+      "command": "Guardian validate-manifests + check-contracts",
+      "result": "PASS",
+      "evidence": "8 contratos"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Publicar PR y comprobar CI; Chromium no disponible localmente",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T17:07:26.478Z",
+  "previous": "5c77f4af79f526401dc67f238ce1d85eccd6d389ab730522f198d3f0246e058b"
+}

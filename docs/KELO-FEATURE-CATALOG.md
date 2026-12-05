@@ -208,3 +208,6 @@ Implementado piloto de reel vertical y folleto PDF con herramientas ya presentes
 ## F066/F067/F098 — Agente creativo (2026-12-05 UTC)
 IMPLEMENTADO PARCIAL, 34/34 pruebas locales: orquestación de hasta dos archivos nativos con tres consultas máximas, cuota vigente, catálogo enriquecido. Sin programación autónoma ni integraciones universales; revisión de rama, CI, prueba física y despliegue pendientes. [Matriz y análisis comercial](KELO-OPENCODE-EXTRACTION.md).
 - F066/F067/F098 fase 2: streaming Groq, historial persistente local opt-in, especialistas y generación/revisión de archivo. IMPLEMENTADO PARCIAL, 52/52 local; no se ejecuta ni edita código real, sin memoria multi-dispositivo, CI y piloto pendientes. [Auditoría](KELO-OPENCODE-EXTRACTION.md).
+
+### Actualización Academy 2026-12-05
+F031, F032, F033, F034: piloto parcial en rama foundation, 7 rutas breves de aprendizaje local (no formación completa), pruebas de dominio y contratos; estado y evidencia en KELO-ACADEMY.md. El catálogo y demás IDs permanecen sin renumerar.

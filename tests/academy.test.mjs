@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {createKelo} from '../packages/kelo-core/src/index.js';
+import {ACADEMY_CAPABILITIES} from '../site/academy/capabilities.mjs';
+import {original} from '../site/academy/original.mjs';
+import {validateCatalog,searchCourses,recordAnswer,emptyProgress,learningStats,createStore,courseProgress} from '../site/academy/engine.mjs';
+const imported=JSON.parse(await fs.readFile(new URL('../site/academy/imported.json',import.meta.url),'utf8'));
+const courses=[...original,...imported], course=courses[0], l=course.lessons[0];
+test('catálogo real con licencias y sin pago; rechaza duplicados o ausencia de licencia',()=>{
+ assert.equal(validateCatalog(courses).length,7);assert.equal(courses.reduce((n,c)=>n+c.lessons.length,0),16);
+ assert.throws(()=>validateCatalog([...courses,courses[0]]));
+ const copy=structuredClone(imported);delete copy[0].lessons[0].source.licenseNotice;assert.throws(()=>validateCatalog(copy));
+ assert.throws(()=>validateCatalog([{...course,access:'paid'}]));
+});
+test('búsqueda con acentos, categorías y paginación',()=>{assert.equal(searchCourses(courses,{query:'economia'}).total,1);assert.equal(searchCourses(courses,{offset:6,limit:6}).items.length,1);assert.equal(searchCourses(courses,{category:'Ventas'}).items[0].id,course.id)});
+test('quiz, progreso, XP sin duplicación y repaso',()=>{const now=1700000000000;let s=recordAnswer(emptyProgress(),course,l,1,now);assert.equal(s.result.passed,false);assert.equal(learningStats(s.state,courses,now).xp,0);s=recordAnswer(s.state,course,l,0,now);assert.equal(s.result.passed,true);assert.equal(courseProgress(s.state,course),1);s=recordAnswer(s.state,course,l,0,now);assert.equal(learningStats(s.state,courses,now).xp,10);assert.equal(learningStats(s.state,courses,now+2*86400000).due.length,1);assert.throws(()=>recordAnswer(s.state,course,l,99,now))});
+test('persistencia local y fallback si almacenamiento bloqueado',()=>{const cache=new Map(),storage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)};let x=createStore(storage);x.save(recordAnswer(x.get(),course,l,0).state);assert.equal(courseProgress(createStore(storage).get(),course),1);const blocked=createStore({getItem(){throw Error()},setItem(){throw Error()}});assert.equal(blocked.save(emptyProgress()),false)});
+test('Evergreen academy.catalog.search, academy.assess.answer, academy.review.record',async()=>{const k=createKelo();assert.equal(k.register(ACADEMY_CAPABILITIES).registered,3);for(const [id,params] of [['academy.catalog.search',{courses,query:'ventas'}],['academy.assess.answer',{lesson:l,selection:0}],['academy.review.record',{state:emptyProgress(),course,lesson:l,selection:0,now:1700000000000}]]){const result=await k.execute(id,params);assert.equal(result.ok,true,JSON.stringify(result))}});
+test('entradas internas en ambos teléfonos y shell',async()=>{for(const [path,needle] of [['site/index.html',"KeloPhone.open('academy')"],['site/kelo-phone.js',"f.src='./academy/'"],['modules/virtual-office/src/App.tsx',"new URL('../academy/'"],['modules/virtual-office/src/PhoneHome.tsx','onAcademy']])assert.ok((await fs.readFile(new URL('../'+path,import.meta.url),'utf8')).includes(needle));});
+test('importador revisado preserva código, no incorpora medios ni enlaces activos',async()=>{const {adaptMarkdown,importReviewedLesson}=await import('../site/academy/importer.mjs');const md='## Tema\nTexto [referencia](https://e.test)\n![foto](a.png)\n```js\nif (x < 3 && y > 1) {}\n```\n## Otra\nNo';const out=adaptMarkdown(md,['Tema']);assert.ok(out.includes('x < 3 && y > 1'));assert.ok(!out.includes('https://'));assert.ok(!out.includes('foto'));assert.ok(!out.includes('Otra'));assert.throws(()=>adaptMarkdown(md,['Falta']));assert.throws(()=>importReviewedLesson({markdown:md,sections:['Tema'],source:{license:'unknown'}}))});
