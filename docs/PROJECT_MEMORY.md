@@ -100,3 +100,5 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - 2026-12-05 UTC | ChatGPT | Interpreter | Typed fallback and meeting shortcut | 81a8fec, 86352ce | NO PROBADO | Verify build, URL, browser support and real meeting audio integration; $0 new spend.
 
 - 2026-12-05 UTC | ChatGPT | Founder clone convention recorded in AGENTS; OpenVoice/MeloTTS source import workflow 83ae504 | execution pending verification; Windows adaptation reference https://github.com/pedronav17/OpenVoice-Voice-Cloner (redistribution license not verified). No model weights or runtime installation; consent required for voice cloning; $0 new authorized spend.
+
+- 2026-12-05 UTC | KELO TS | Import succeeded run 47489501588; CPU adapter 22da2ef, local checkpoint preflight and warm benchmark 8954f8a, mock tests 4d80b41. No physical inference verified; meeting bridge pending. $0 new spend. Consent and free base preserved.
