@@ -294,6 +294,33 @@ html.kai-page-locked .kelo-ai textarea{color-scheme:dark!important}
  .kelo-ai.kelo-ai .kai-side-heading{margin-top:0}
 }
 `));
+ dialog.append(el('style',`
+/* Compact floating layout: reserve separate rows for navigation, chat and composer. */
+.kelo-ai.kelo-ai.kai-floating .kai-main{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.kelo-ai.kelo-ai.kai-floating .kai-top{position:relative!important;inset:auto!important;min-height:0!important;padding:6px 10px!important;align-items:center}
+.kelo-ai.kelo-ai.kai-floating .kai-log{padding:8px 12px!important;gap:clamp(8px,3cqh,18px);min-height:0!important;max-height:100%;overflow:auto!important;scroll-padding-block:8px}
+.kelo-ai.kelo-ai.kai-floating .kai-glass{overflow:visible;max-height:none;position:relative}
+.kelo-ai.kelo-ai.kai-floating .kai-glass-options:not([hidden]){position:absolute;top:calc(100% + 4px);right:0;width:min(270px,calc(100cqw - 20px));max-width:none;max-height:max(60px,calc(100cqh - 64px));overflow:auto;background:var(--kai-panel);border:1px solid var(--kai-border);border-radius:16px;box-shadow:0 8px 20px #0004;display:flex;flex-direction:column}
+.kelo-ai.kelo-ai.kai-floating .kai-glass-options>*{flex:none}
+.kelo-ai.kelo-ai.kai-floating .kai-form{width:100%!important;min-height:0!important;padding:4px 10px 10px!important;gap:3px!important}
+.kelo-ai.kelo-ai.kai-floating .kai-composer{padding:4px 8px!important;grid-template-columns:minmax(0,1fr) 36px;gap:0 4px!important}
+.kelo-ai.kelo-ai.kai-floating .kai-composer textarea{min-height:32px!important;max-height:min(90px,24cqh)!important;padding:4px 0!important;text-align:left;line-height:1.3!important}
+.kelo-ai.kelo-ai.kai-floating .kai-send{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;font-size:20px!important}
+.kelo-ai.kelo-ai.kai-floating .kai-notice:not(:empty){max-height:2.6em;overflow:auto;line-height:1.2!important;margin:0!important}
+.kelo-ai.kelo-ai.kai-floating .kai-msg-foot{gap:4px;margin-top:3px}
+.kelo-ai.kelo-ai.kai-floating .kai-msg-foot button{min-height:30px;padding:3px 6px}
+.kelo-ai.kelo-ai.kai-floating .kai-user .kai-text{padding:6px 10px!important}
+@container kai-window (max-height:340px){
+ .kelo-ai.kelo-ai.kai-floating .kai-top{padding:4px 8px!important}
+ .kelo-ai.kelo-ai.kai-floating .kai-glass-controls button,.kelo-ai.kelo-ai.kai-floating .kai-top>button{min-height:34px;height:34px}
+ .kelo-ai.kelo-ai.kai-floating .kai-form{padding-bottom:6px!important}
+ .kelo-ai.kelo-ai.kai-floating .kai-log{gap:8px}
+ .kelo-ai.kelo-ai.kai-floating .kai-msg-foot{font-size:10px}
+}
+`));
+ // Keep the latest message in view when a resize or keyboard changes the scroll area.
+ let followLatest=true;log.addEventListener('scroll',()=>{followLatest=log.scrollHeight-log.scrollTop-log.clientHeight<32},{passive:true});
+ if(typeof ResizeObserver==='function'){const resizeLog=new ResizeObserver(()=>{if(dialog.open&&followLatest){log.scrollTop=log.scrollHeight}});resizeLog.observe(log)}
  const entry=document.getElementById('openKeloAI');function openChat(){dock.hidden=true;mini=false;if(!dialog.open)showMode();if(!canChat()){notice.textContent='Inicia sesión para conectar tu IA.';send.disabled=true;input.disabled=true;return}if(!auth.isAdmin()&&!personalRows.size){sharedRows=[];mergeCatalog(sharedRows);openCatalog()}if(!active())newChat();else render();if(auth.isAdmin()&&!activeModels.size){activeModels.add('groq|auto');sharedRows=[{value:'groq|auto',provider:'groq',model:'auto',name:'Groq',available:true}];mergeCatalog(sharedRows)}if(Date.now()-lastCatalogAt>120000)void refresh();input.blur();syncViewport()}if(entry)entry.onclick=openChat;
  dialog.addEventListener('close',()=>{if(dialog.open)return;side.classList.remove('kai-visible');panel.hidden=true;keyInput.value=''});
  return {open:openChat,reset(){hideChat();floating=false;toolMode=false;modeButton.textContent="Activar creación con IA";if(toolPanel.open)toolPanel.close();localDrafts.clear();toolResult.replaceChildren();epoch++;loading=false;personalKeys.clear();personalRows.clear();activeModels.clear();observed.clear();sharedRows=[];catalogRows=[];choices.clear();model.replaceChildren();panel.hidden=true;keyInput.value='';chats=[];drafts.clear();lastCatalogAt=0;current=null;model.value='';consentCopy();updateCaption();input.value='';render();if(dialog.open)dialog.close()}};
