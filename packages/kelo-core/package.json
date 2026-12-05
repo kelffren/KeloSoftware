@@ -1,0 +1,16 @@
+{
+  "name": "@kelo/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KELO Evergreen Engine: capability registry, lazy execution engine, workflows and AI discovery. Zero runtime dependencies; browser + Node.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "bench": "node bench/scale.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "license": "UNLICENSED"
+}
