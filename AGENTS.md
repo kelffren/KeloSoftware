@@ -27,3 +27,6 @@ Aplica a ChatGPT, Grok, otros agentes y humanos. Estas instrucciones requieren q
 - Preservar edición funcional gratuita con código accesible bajo licencia que permita copiar y adaptar; no sustituir por demo. Verificar derechos de terceros; licencia concreta pendiente de aprobación.
 - Academy: mínimo 80% gratuito sin suscripción, máximo 20% de pago/personalizado. No exigir trabajo voluntario; remunerar docentes contratados, facilitar conferencias gratuitas voluntarias de vendedores en salón de estudio.
 - Cada nueva función o cambio de precio/acceso debe documentar compatibilidad constitucional y evidencia. Si hay conflicto, bloquear o reformular; no modificar artículos ni inventar excepciones sin autorización explícita del fundador registrada en Git.
+
+## Catálogo de oportunidades de producto
+- Consultar [catálogo maestro de 100 funcionalidades](docs/KELO-FEATURE-CATALOG.md) para planificación y nuevas propuestas. Mantener IDs F001–F100; ampliar con IDs nuevos, sin renumerar. Antes de desarrollar, comprobar selección del fundador, código existente, dependencias, hipótesis comercial y constitución. Actualizar estado y evidencia en el mismo cambio; no tratar el catálogo como autorización de ejecución.
