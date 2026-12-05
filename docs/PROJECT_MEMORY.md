@@ -117,3 +117,5 @@ Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 2026-12-05 UTC | ChatGPT | KELO AI chat libre solicitado por fundador | Inicio, chat admin Groq con consentimiento, contexto limitado en memoria, cuotas existentes, sin herramientas ni persistencia | este commit | CI y despliegue pendientes; no gasto nuevo | probar respuesta real.
 
 - 2026-12-05 UTC · ChatGPT · Inicio: botón único Groq enlazado al diálogo existente; retirada de accesos locales de Inicio, archivos históricos conservados. Sin gasto nuevo autorizado; valor indirecto activación, KPI primera respuesta real, riesgo cuota/latencia, dependencia Render y baúl. Edición gratuita preservada. Prueba estática actualizada; CI y respuesta real pendientes.
+
+- 2026-12-05 UTC · ChatGPT · Groq HTTP 404 observado después de desplegar ruta. Recuperación acotada mediante catálogo oficial y modelos conversacionales permitidos; no cambia credencial ni plan, conserva consentimiento y cuotas. Prueba mock añadida; respuesta real pendiente. KPI primera respuesta, riesgo disponibilidad/cuota, sin gasto nuevo autorizado.

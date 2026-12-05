@@ -60,6 +60,16 @@ async function invoke(p,messages,fetcher){
  const usage=result.usage||{};
  return {text:answer.trim().slice(0,6000),provider:p.id,model,usage:{input:usage.prompt_tokens??usage.tokens?.input_tokens??null,output:usage.completion_tokens??usage.tokens?.output_tokens??null}};
 }
+async function invokeGroqChat(p,messages,fetcher){
+ try{return await invoke(p,messages,fetcher)}catch(e){
+  if(e.status!==404&&e.status!==400)throw e;
+  const catalog=await json(fetcher,'https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+p.key}});
+  const available=new Set((catalog.data||[]).filter(m=>m.active!==false).map(m=>m.id));
+  const model=['llama-3.1-8b-instant','llama-3.3-70b-versatile'].find(id=>id!==p.model&&available.has(id));
+  if(!model)throw Object.assign(Error('No hay modelo alternativo compatible'),{status:404});
+  return invoke({...p,model},messages,fetcher);
+ }
+}
 export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loadVaultConfig=null}={}){
  const configured=async()=>providerConfig({...env,...(loadVaultConfig?await loadVaultConfig():{})});
  const providers=providerConfig(env);let day='',counts=new Map(),cool=new Map(),busy=new Set();
@@ -92,7 +102,7 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
   rollover();const raw=body?.messages;if(!Array.isArray(raw)||raw.length<1||raw.length>12||raw.some(m=>!m||!['user','assistant'].includes(m.role)||typeof m.content!=='string'||!m.content.trim()||m.content.length>4000)||raw.at(-1).role!=='user'||raw.reduce((n,m)=>n+m.content.length,0)>16000)throw Object.assign(Error('Conversación inválida o demasiado larga'),{status:400});
   if(body.consent!==true)throw Object.assign(Error('Autoriza el envío a Groq'),{status:400});
   const p=(await configured()).find(p=>p.id==='groq'&&p.ready);if(!p)throw Object.assign(Error('Groq no configurado'),{status:503});
-  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserve('user:'+user,10)||!reserve(p.id,p.limit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{return {...await invoke(p,[{role:'system',content:'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error('Groq: '+(Number.isInteger(e.status)?'HTTP '+e.status:'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
+  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserve('user:'+user,10)||!reserve(p.id,p.limit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{return {...await invokeGroqChat(p,[{role:'system',content:'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error('Groq: '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
  }
  return {status,chat,freeChat,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
 }
