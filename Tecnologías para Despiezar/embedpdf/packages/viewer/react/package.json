@@ -1,0 +1,94 @@
+{
+  "name": "@embedpdf/viewer-react",
+  "version": "3.6.0",
+  "private": false,
+  "description": "A complete PDF viewer as a React component: toolbars, annotations, forms and signatures, with the PDF engine built in.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./component": {
+      "development": "./src/parts.ts",
+      "import": "./dist/component.js",
+      "require": "./dist/component.cjs"
+    },
+    "./core": {
+      "development": "./src/core.ts",
+      "import": "./dist/core.js",
+      "require": "./dist/core.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "epdf-build",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@embedpdf/react": "workspace:*",
+    "@embedpdf/viewer": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@embedpdf/tooling-build": "workspace:*",
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.63.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.0.0",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.9"
+  },
+  "license": "Apache-2.0",
+  "sideEffects": [
+    "./src/index.ts",
+    "./src/core.ts",
+    "./dist/index.js",
+    "./dist/index.cjs",
+    "./dist/core.js",
+    "./dist/core.cjs"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      },
+      "./component": {
+        "import": "./dist/component.js",
+        "require": "./dist/component.cjs"
+      },
+      "./core": {
+        "import": "./dist/core.js",
+        "require": "./dist/core.cjs"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embedpdf/embed-pdf-viewer.git",
+    "directory": "packages/viewer/react"
+  },
+  "epdf": {
+    "devExports": "development"
+  }
+}
