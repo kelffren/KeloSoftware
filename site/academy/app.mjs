@@ -1,3 +1,4 @@
+import {lingoScreen} from './kelo-lingo.mjs';
 import {mediaScreen} from './media-ui.mjs';
 import {tutorScreen} from './tutor-ui.mjs';
 import {coursePercent,resumeLesson} from './learning-tools.mjs';
@@ -14,7 +15,7 @@ if(window.parent!==window){$('#back').hidden=true;document.documentElement.class
 status.title='Pulsa para ver el aviso completo';status.onclick=()=>status.classList.toggle('open');
 staggerIn(box);
 
-const TABS=[['discover','Explorar','explore'],['mine','Mi aprendizaje','learning'],['review','Repasar','review'],['achievements','Logros','achievements'],['author','Crear curso','author'],['media','Multimedia','media'],['tutor','Tutor','tutor']];
+const TABS=[['lingo','KeloLingo','learning'],['discover','Explorar','explore'],['mine','Mi aprendizaje','learning'],['review','Repasar','review'],['achievements','Logros','achievements'],['author','Crear curso','author'],['media','Multimedia','media'],['tutor','Tutor','tutor']];
 const tabs=segmentedControl(TABS.map(([value,label,iconName])=>({value,label,icon:iconName})),{value:view,label:'Academia',onChange:show});
 $('#tabs').append(tabs.element);
 const lockTabs=on=>{for(const b of tabs.element.querySelectorAll('button'))b.disabled=on};lockTabs(true); // no navigation until the catalog has loaded (avoids a late first render replacing the current screen)
@@ -94,7 +95,8 @@ function review(state,stats){
 
 function render(){
  clear();const state=store.get(), stats=learningStats(state,courses);paintMe(stats);
- if(view==='discover')discover(state);
+ if(view==='lingo')lingoScreen(box,storage);
+ else if(view==='discover')discover(state);
  else if(view==='mine')mine(state,stats);
  else if(view==='achievements')achievementScreen(box,state,courses);
  else if(view==='author')authorScreen(box,storage);
