@@ -1,0 +1,17 @@
+{
+  "title": "Discussion",
+  "description": "Learner comments, replies, reactions and moderation",
+  "pages": [
+    "listComments",
+    "listActivityComments",
+    "createActivityComment",
+    "editComment",
+    "removeComment",
+    "restoreComment",
+    "approveComment",
+    "clearCommentReaction",
+    "setCommentReaction",
+    "flagComment",
+    "resolveCommentFlags"
+  ]
+}

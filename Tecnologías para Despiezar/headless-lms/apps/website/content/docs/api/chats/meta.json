@@ -1,0 +1,31 @@
+{
+  "title": "Chats",
+  "description": "Direct and group chats inside one community",
+  "pages": [
+    "listChats",
+    "streamChatEvents",
+    "startDirectChat",
+    "startGroupChat",
+    "listBlocks",
+    "unblockMember",
+    "blockMember",
+    "getChat",
+    "addChatParticipant",
+    "leaveChat",
+    "acceptChat",
+    "declineChat",
+    "sendChatTyping",
+    "listMessages",
+    "sendChatMessage",
+    "markChatRead",
+    "setChatSubscription",
+    "lockChat",
+    "unlockChat",
+    "editChatMessage",
+    "deleteChatMessage",
+    "clearMessageReaction",
+    "setMessageReaction",
+    "flagMessage",
+    "resolveMessageFlags"
+  ]
+}

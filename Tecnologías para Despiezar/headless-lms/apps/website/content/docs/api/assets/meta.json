@@ -1,0 +1,12 @@
+{
+  "title": "Assets",
+  "description": "The org media library: uploads, serving and lifecycle",
+  "pages": [
+    "listAssets",
+    "requestUpload",
+    "confirmAsset",
+    "getAsset",
+    "deleteAsset",
+    "listAssetUses"
+  ]
+}

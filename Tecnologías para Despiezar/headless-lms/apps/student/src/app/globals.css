@@ -1,0 +1,309 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* The content editor (@headless-lms/content-plate) ships Tailwind-styled TS
+   source from the workspace; scan it so its utilities are generated. */
+@source "../../../../plugins/content-plate/src";
+
+/* =========================================================================
+   Design tokens — Headless LMS "Course Platform" handoff (high-fidelity).
+   The handoff's brand accent is exposed as `--brand` (utilities: brand,
+   brand-strong, brand-soft, brand-contrast) to avoid colliding with shadcn's
+   own `--accent` hover token. shadcn `--primary` is mapped onto `--brand` so
+   shadcn primitives inherit the design.
+
+   Theming: light values live on :root, dark overrides on `.dark` (applied to
+   <html> by next-themes; system-preference by default). Components style with
+   tokens, so most need no `dark:` variants.
+   ========================================================================= */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* neutrals (clean gray) */
+  --page: #fafafa;
+  --surface: #ffffff;
+  --surface-warm: #fbfbfb;
+  --surface-warm-2: #f8f8f8;
+  --ink: #171717;
+  --ink-2: #636363;
+  --ink-3: #8a8a8a;
+  --ink-4: #a3a3a3;
+  --ink-faint: #b8b8b8;
+  --ink-faintest: #cccccc;
+  --ink-btn: #454545;
+  --line: #e7e7e7;
+  --line-strong: #e2e2e2;
+  --line-divider: #ededed;
+  --line-btn: #dedede;
+  --line-dashed: #d4d4d4;
+  --line-hover: #cfcfcf;
+  --hover-surface: #efefef;
+  --hover-surface-2: #f1f1f1;
+  --track-seg: #efefef;
+  --track-card: #ececec;
+  --track-side: #e8e8e8;
+  --ring-conic: #e6e6e6;
+  --toast-bg: #1f1f1f;
+
+  /* status / semantic */
+  --status-progress-bg: #f8f1dd;
+  --status-progress-fg: #96731d;
+  --status-idle-bg: #f0f0f0;
+  --status-idle-fg: #808080;
+  --quiz-wrong-bg: #fbf1f1;
+  --quiz-wrong-border: #e6c7c7;
+  --quiz-wrong-fg: #a14444;
+  --quiz-wrong-mark: #c25b5b;
+  --expired-gate-bg: #f6efe0;
+  --expired-gate-fg: #ac8544;
+  --expired-bar: #c6c6c6;
+
+  /* accent — Indigo (default). Re-themeable via [data-accent]. */
+  --brand: #4f46e5;
+  --brand-strong: #4338ca;
+  --brand-soft: #eef1fe;
+  --brand-contrast: #ffffff;
+
+  /* radius */
+  --radius: 0.5rem; /* 8px base for small controls */
+  --radius-card: 16px;
+
+  /* ---- shadcn semantic tokens, mapped onto the design ---- */
+  --background: var(--page);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-contrast);
+  --secondary: var(--surface-warm);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-warm);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--hover-surface); /* shadcn hover surface (NOT the brand) */
+  --accent-foreground: var(--ink);
+  --destructive: var(--quiz-wrong-fg);
+  --destructive-foreground: #ffffff;
+  --border: var(--line);
+  --input: var(--line-btn);
+  --ring: var(--brand);
+}
+
+/* Accent themes (handoff: indigo default, emerald, orange, ink) */
+[data-accent="emerald"] {
+  --brand: #059669;
+  --brand-strong: #047857;
+  --brand-soft: #e6f6ef;
+  --brand-contrast: #ffffff;
+}
+[data-accent="orange"] {
+  --brand: #ea580c;
+  --brand-strong: #c2410c;
+  --brand-soft: #fdeee4;
+  --brand-contrast: #ffffff;
+}
+[data-accent="ink"] {
+  --brand: #1f1e1b;
+  --brand-strong: #000000;
+  --brand-soft: #edece7;
+  --brand-contrast: #ffffff;
+}
+
+/* Dark theme — same contrast relationships, not an inversion. Cards sit one
+   step above the page; brand fills flip to indigo-400 with dark contrast text
+   so accent text stays readable on dark surfaces. */
+.dark {
+  color-scheme: dark;
+
+  --page: #0a0a0a;
+  --surface: #171717;
+  --surface-warm: #141414;
+  --surface-warm-2: #101010;
+  --ink: #f2f2f2;
+  --ink-2: #a8a8a8;
+  --ink-3: #8a8a8a;
+  --ink-4: #707070;
+  --ink-faint: #575757;
+  --ink-faintest: #454545;
+  --ink-btn: #d6d6d6;
+  --line: #262626;
+  --line-strong: #262626;
+  --line-divider: #222222;
+  --line-btn: #363636;
+  --line-dashed: #3f3f3f;
+  --line-hover: #454545;
+  --hover-surface: #262626;
+  --hover-surface-2: #222222;
+  --track-seg: #1c1c1c;
+  --track-card: #303030;
+  --track-side: #2e2e2e;
+  --ring-conic: #333333;
+  --toast-bg: #2a2a2a;
+
+  --status-progress-bg: #2c2410;
+  --status-progress-fg: #d3ac52;
+  --status-idle-bg: #262626;
+  --status-idle-fg: #9a9a9a;
+  --quiz-wrong-bg: #2a1616;
+  --quiz-wrong-border: #4d2323;
+  --quiz-wrong-fg: #f0a5a5;
+  --quiz-wrong-mark: #e07a7a;
+  --expired-gate-bg: #2b2413;
+  --expired-gate-fg: #cfa658;
+  --expired-bar: #4d4d4d;
+
+  --brand: #818cf8;
+  --brand-strong: #a5b4fc;
+  --brand-soft: #262a58;
+  --brand-contrast: #1e1b4b;
+
+  --destructive-foreground: #2a1010;
+}
+
+/* =========================================================================
+   Tailwind v4 theme — generate utilities from the tokens above.
+   ========================================================================= */
+@theme inline {
+  --font-sans: var(--font-pretendard), system-ui, sans-serif;
+
+  /* neutrals */
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-warm: var(--surface-warm);
+  --color-surface-warm-2: var(--surface-warm-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-ink-faint: var(--ink-faint);
+  --color-ink-faintest: var(--ink-faintest);
+  --color-ink-btn: var(--ink-btn);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-divider: var(--line-divider);
+  --color-line-btn: var(--line-btn);
+  --color-line-dashed: var(--line-dashed);
+  --color-line-hover: var(--line-hover);
+  --color-hover-surface: var(--hover-surface);
+  --color-hover-surface-2: var(--hover-surface-2);
+  --color-track-seg: var(--track-seg);
+  --color-track-card: var(--track-card);
+  --color-track-side: var(--track-side);
+  --color-ring-conic: var(--ring-conic);
+  --color-toast: var(--toast-bg);
+
+  /* brand accent */
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-contrast: var(--brand-contrast);
+
+  /* status */
+  --color-status-progress-bg: var(--status-progress-bg);
+  --color-status-progress-fg: var(--status-progress-fg);
+  --color-status-idle-bg: var(--status-idle-bg);
+  --color-status-idle-fg: var(--status-idle-fg);
+  --color-quiz-wrong-bg: var(--quiz-wrong-bg);
+  --color-quiz-wrong-border: var(--quiz-wrong-border);
+  --color-quiz-wrong-fg: var(--quiz-wrong-fg);
+  --color-quiz-wrong-mark: var(--quiz-wrong-mark);
+  --color-expired-gate-bg: var(--expired-gate-bg);
+  --color-expired-gate-fg: var(--expired-gate-fg);
+  --color-expired-bar: var(--expired-bar);
+
+  /* shadcn semantic colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* radii */
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: 11px;
+  --radius-card: var(--radius-card);
+  --radius-xl: 18px;
+  --radius-2xl: 20px;
+
+  /* prototype animations */
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-pulse-dot: pulseDot 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes barPulse {
+  0%,
+  100% {
+    transform: scaleY(0.5);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums; /* align %, counts, timecodes */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 16%, transparent);
+  }
+  button {
+    cursor: pointer;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Entitlements",
+  "description": "Access grants to content",
+  "pages": [
+    "listEntitlements",
+    "grantEntitlement",
+    "listEnrollmentSeries",
+    "revokeEntitlement",
+    "listCourseLearners"
+  ]
+}

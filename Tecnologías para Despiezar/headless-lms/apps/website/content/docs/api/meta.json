@@ -1,0 +1,27 @@
+{
+  "title": "API reference",
+  "root": true,
+  "pages": [
+    "index",
+    "organizations",
+    "roles",
+    "people",
+    "notifications",
+    "apps",
+    "content",
+    "communities",
+    "events",
+    "profile",
+    "progress",
+    "discussion",
+    "posts",
+    "entitlements",
+    "automations",
+    "reporting",
+    "assets",
+    "integrations",
+    "access",
+    "chats",
+    "platform"
+  ]
+}

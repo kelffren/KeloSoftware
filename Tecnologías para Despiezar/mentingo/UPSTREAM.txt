@@ -1,0 +1,3 @@
+https://github.com/Selleo/mentingo
+e09759f22a7edf17c03cc89a95d6f80bf3eff57d
+MIT (root LICENSE; per-file rights still require review)

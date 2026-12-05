@@ -1,0 +1,14 @@
+{
+  "title": "Integrations",
+  "description": "Connections to external services",
+  "pages": [
+    "listAvailableIntegrations",
+    "listConnections",
+    "connectIntegration",
+    "getConnection",
+    "configureConnection",
+    "disconnectIntegration",
+    "reconnectIntegration",
+    "invokeConnectionAction"
+  ]
+}

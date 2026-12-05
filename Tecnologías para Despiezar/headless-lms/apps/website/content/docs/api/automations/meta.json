@@ -1,0 +1,23 @@
+{
+  "title": "Automations",
+  "description": "Workflows and webhooks that react to system events",
+  "pages": [
+    "listAutomations",
+    "createAutomation",
+    "listAutomationActions",
+    "listAutomationTriggers",
+    "getAutomation",
+    "updateAutomation",
+    "deleteAutomation",
+    "listAutomationRuns",
+    "getAutomationRun",
+    "rerunAutomationRun",
+    "listWebhooks",
+    "createWebhook",
+    "getWebhook",
+    "updateWebhook",
+    "deleteWebhook",
+    "getWebhookSecret",
+    "rotateWebhookSecret"
+  ]
+}

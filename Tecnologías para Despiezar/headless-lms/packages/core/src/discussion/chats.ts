@@ -1,0 +1,1259 @@
+import { genId } from '../shared/id.js';
+import {
+  ConflictError,
+  ForbiddenError,
+  InvalidInputError,
+  NotFoundError,
+  UnavailableError,
+} from '../shared/errors.js';
+import type { Logger, PubSub } from '../shared/ports.js';
+import { noopLogger } from '../shared/logger.js';
+import type { DmSettings } from '../content/index.js';
+import type { MemberImageReader } from '../assets/index.js';
+import type {
+  Chat,
+  ChatLiveEvent,
+  ChatUser,
+  Message,
+  MessageFlag,
+  MessageFlagResolution,
+  ReactionCounts,
+  ReactionEmoji,
+} from '../types/index.js';
+import type { Actor } from '../shared/actor.js';
+import type { NewDiscussionEvent } from './events.js';
+import { discussionEvents } from './events.js';
+import { keepAllowed, mentionTokens } from './mentions.js';
+import { isTeam } from './rules.js';
+import { TYPING, publishChange, type ChatHub } from './live.js';
+import type {
+  AuthorPermissionReader,
+  ChatLiveReads,
+  DiscussionRepository,
+  ChatService,
+  ChatUnread,
+  DiscussionUnitOfWork,
+  SendMessageInput,
+  StartDirectInput,
+  StartGroupInput,
+  CommunityAccess,
+  SpaceReader,
+} from './ports.js';
+
+const TYPING_FOR_MS = 5000;
+const TYPING_REPEAT_MS = 2000;
+
+export type ChatServiceParams = {
+  repo: DiscussionRepository;
+  access: CommunityAccess;
+  content: Pick<SpaceReader, 'getDmSettings'>;
+  authors: AuthorPermissionReader;
+  images: MemberImageReader;
+  uow: DiscussionUnitOfWork;
+  pubsub?: PubSub;
+  hub?: () => Pick<ChatHub, 'open'> | null;
+  logger?: Logger;
+};
+
+function eventMessage(message: Message): Omit<Message, 'clientId'> {
+  const { clientId: _clientId, ...rest } = message;
+  return rest;
+}
+
+type Teams = { asked: ReadonlySet<string>; team: Map<string, boolean> };
+
+export class ChatServiceImpl implements ChatService, ChatLiveReads {
+  private readonly hub: () => Pick<ChatHub, 'open'> | null;
+  private readonly repo: DiscussionRepository;
+  private readonly access: CommunityAccess;
+  private readonly content: Pick<SpaceReader, 'getDmSettings'>;
+  private readonly authors: AuthorPermissionReader;
+  private readonly images: MemberImageReader;
+  private readonly uow: DiscussionUnitOfWork;
+  private readonly pubsub: PubSub | null;
+  private readonly logger: Logger;
+  private readonly typed = new Map<string, number>();
+
+  constructor(params: ChatServiceParams) {
+    this.repo = params.repo;
+    this.access = params.access;
+    this.content = params.content;
+    this.authors = params.authors;
+    this.images = params.images;
+    this.uow = params.uow;
+    this.pubsub = params.pubsub ?? null;
+    this.logger = params.logger ?? noopLogger;
+    this.hub = params.hub ?? (() => null);
+  }
+
+  async startDirect(input: StartDirectInput, actor: Actor): Promise<Chat> {
+    const orgId = actor.orgId;
+    if (actor.id === input.orgUserId) {
+      throw new InvalidInputError('You cannot message yourself');
+    }
+    const first: SendMessageInput | null =
+      input.body === null && input.assetIds.length === 0
+        ? null
+        : { body: input.body ?? '', replyToId: null, assetIds: input.assetIds };
+    if (first) {
+      this.assertContent(first.body, first.assetIds);
+    }
+    const settings = await this.requireSettings(orgId, input.communityId);
+    await this.requireActor(actor, input.communityId);
+    const targetTeam = await this.requirePerson(orgId, input.communityId, input.orgUserId);
+    const actorTeam = isTeam(actor.permissions, input.communityId);
+    this.assertMayMessage(settings, actorTeam, targetTeam);
+    await this.requireOwnedImages(orgId, actor.id, input.assetIds);
+    const teams: Teams = {
+      asked: new Set([input.orgUserId]),
+      team: new Map([[input.orgUserId, targetTeam]]),
+    };
+    const saved = await this.uow.run(async ({ discussion, outbox }) => {
+      await discussion.lockDirectPair(orgId, input.communityId, actor.id, input.orgUserId);
+      const existing = await discussion.findDirectChat(
+        orgId,
+        input.communityId,
+        actor.id,
+        input.orgUserId,
+      );
+      if (existing) {
+        const users = await discussion.chatParticipants(orgId, existing.id);
+        const rejoin = users.some((user) => user.orgUserId === actor.id && user.leftAt !== null);
+        const present = users.map((user) =>
+          user.orgUserId === actor.id ? { ...user, leftAt: null } : user,
+        );
+        if (first) {
+          await this.assertMaySend(
+            discussion,
+            orgId,
+            actor,
+            existing,
+            present,
+            settings,
+            first,
+            teams,
+          );
+        }
+        if (rejoin) {
+          await discussion.joinChat(
+            orgId,
+            this.memberRow(orgId, existing.communityId, existing.id, actor.id, new Date()),
+          );
+        }
+        const written = first
+          ? await this.writeMessage(discussion, orgId, actor, existing, present, first)
+          : null;
+        const chat = written?.chat ?? existing;
+        const events: NewDiscussionEvent[] = [];
+        if (rejoin || written?.opened) {
+          events.push(
+            this.updatedEvent(orgId, actor, chat, present, written?.opened ? 'pending' : undefined),
+          );
+        }
+        if (written) {
+          events.push(
+            this.sentEvent(orgId, actor, written.chat, written.message, written.mentioned),
+          );
+        }
+        if (events.length > 0) {
+          await outbox.append(events);
+        }
+        return { chat, created: false };
+      }
+      if (await discussion.isBlocked(orgId, input.communityId, actor.id, input.orgUserId)) {
+        throw new ForbiddenError('You cannot message this person');
+      }
+      const request = settings.firstMessageIsRequest && !actorTeam && !targetTeam;
+      if (request && !first) {
+        throw new InvalidInputError('A message request needs a message');
+      }
+      const now = new Date();
+      const chat = await discussion.insertChat(orgId, {
+        orgId,
+        id: genId('chat'),
+        communityId: input.communityId,
+        kind: 'direct',
+        status: request ? 'pending' : 'open',
+        createdBy: actor.id,
+        lockedAt: null,
+        lockedBy: null,
+        createdAt: now,
+        updatedAt: now,
+      });
+      const users = [actor.id, input.orgUserId].map((orgUserId) =>
+        this.memberRow(orgId, chat.communityId, chat.id, orgUserId, now),
+      );
+      for (const user of users) {
+        await discussion.joinChat(orgId, user);
+      }
+      const events: NewDiscussionEvent[] = [this.createdEvent(orgId, actor, chat, users)];
+      if (first) {
+        const written = await this.writeMessage(discussion, orgId, actor, chat, users, first);
+        events.push(this.sentEvent(orgId, actor, written.chat, written.message, written.mentioned));
+      }
+      await outbox.append(events);
+      return { chat, created: true };
+    });
+    if (saved.created) {
+      this.logger.info('direct chat started', {
+        orgId,
+        communityId: input.communityId,
+        chatId: saved.chat.id,
+        status: saved.chat.status,
+        actorId: actor.id,
+      });
+    } else {
+      this.logger.debug('direct chat already exists', {
+        orgId,
+        communityId: input.communityId,
+        chatId: saved.chat.id,
+      });
+    }
+    return saved.chat;
+  }
+
+  async startGroup(input: StartGroupInput, actor: Actor): Promise<Chat> {
+    const orgId = actor.orgId;
+    const settings = await this.requireSettings(orgId, input.communityId);
+    this.assertGroup(settings);
+    await this.requireActor(actor, input.communityId);
+    const others = [...new Set(input.orgUserIds.filter((id) => id !== actor.id))].sort();
+    if (others.length < 2) {
+      throw new InvalidInputError('A group chat needs three people');
+    }
+    if (others.length + 1 > settings.groupSize) {
+      throw new ConflictError('This group is full');
+    }
+    const actorTeam = isTeam(actor.permissions, input.communityId);
+    for (const orgUserId of others) {
+      const targetTeam = await this.requirePerson(orgId, input.communityId, orgUserId);
+      this.assertMayMessage(settings, actorTeam, targetTeam);
+    }
+    const saved = await this.uow.run(async ({ discussion, outbox }) => {
+      if (await discussion.anyBlockedAmong(orgId, input.communityId, [actor.id, ...others])) {
+        throw new ForbiddenError('You cannot message this person');
+      }
+      const now = new Date();
+      const chat = await discussion.insertChat(orgId, {
+        orgId,
+        id: genId('chat'),
+        communityId: input.communityId,
+        kind: 'group',
+        status: 'open',
+        createdBy: actor.id,
+        lockedAt: null,
+        lockedBy: null,
+        createdAt: now,
+        updatedAt: now,
+      });
+      const ids = [actor.id, ...others];
+      const users = ids.map((orgUserId) =>
+        this.memberRow(orgId, chat.communityId, chat.id, orgUserId, now),
+      );
+      for (const user of users) {
+        await discussion.joinChat(orgId, user);
+      }
+      const events: NewDiscussionEvent[] = [
+        this.createdEvent(orgId, actor, chat, users),
+        ...others.map((orgUserId) => this.addedEvent(orgId, actor, chat, orgUserId)),
+      ];
+      await outbox.append(events);
+      return chat;
+    });
+    this.logger.info('group chat started', {
+      orgId,
+      communityId: input.communityId,
+      chatId: saved.id,
+      actorId: actor.id,
+    });
+    return saved;
+  }
+
+  async addParticipant(chatId: string, orgUserId: string, actor: Actor): Promise<Chat> {
+    const orgId = actor.orgId;
+    const chat = await this.mustChat(this.repo, orgId, chatId);
+    await this.requireActor(actor, chat.communityId);
+    await this.requireActive(this.repo, orgId, chat.id, actor.id);
+    if (chat.kind !== 'group') {
+      throw new ConflictError('This chat is not a group');
+    }
+    const settings = await this.requireSettings(orgId, chat.communityId);
+    this.assertGroup(settings);
+    const targetTeam = await this.requirePerson(orgId, chat.communityId, orgUserId);
+    this.assertMayMessage(settings, isTeam(actor.permissions, chat.communityId), targetTeam);
+    const saved = await this.uow.run(async ({ discussion, outbox }) => {
+      const current = await this.mustChat(discussion, orgId, chatId);
+      const users = await discussion.chatParticipants(orgId, chatId);
+      this.assertActive(users, actor.id);
+      const existing = users.find((user) => user.orgUserId === orgUserId);
+      if (existing && existing.leftAt === null) {
+        throw new ConflictError('That person is already in this chat');
+      }
+      const active = users.filter((user) => user.leftAt === null);
+      if (active.length + 1 > settings.groupSize) {
+        throw new ConflictError('This group is full');
+      }
+      const blocked = await discussion.blockedWith(
+        orgId,
+        current.communityId,
+        orgUserId,
+        active.map((user) => user.orgUserId),
+      );
+      if (blocked.length > 0) {
+        throw new ForbiddenError('You cannot message this person');
+      }
+      const now = new Date();
+      await discussion.joinChat(
+        orgId,
+        this.memberRow(orgId, current.communityId, current.id, orgUserId, now),
+      );
+      await outbox.append([this.addedEvent(orgId, actor, current, orgUserId)]);
+      return current;
+    });
+    this.logger.info('chat participant added', { orgId, chatId, orgUserId, actorId: actor.id });
+    return saved;
+  }
+
+  async leave(chatId: string, actor: Actor): Promise<Chat> {
+    const orgId = actor.orgId;
+    const chat = await this.mustChat(this.repo, orgId, chatId);
+    await this.requireActor(actor, chat.communityId);
+    await this.requireActive(this.repo, orgId, chat.id, actor.id);
+    const saved = await this.uow.run(async ({ discussion, outbox }) => {
+      const current = await this.mustChat(discussion, orgId, chatId);
+      const users = await discussion.chatParticipants(orgId, chatId);
+      this.assertActive(users, actor.id);
+      const now = new Date();
+      if (!(await discussion.markLeftChat(orgId, chatId, actor.id, now))) {
+        throw new ForbiddenError('You are not in this chat');
+      }
+      const remaining = users.map((user) =>
+        user.orgUserId === actor.id ? { ...user, leftAt: now } : user,
+      );
+      await outbox.append([this.updatedEvent(orgId, actor, current, remaining)]);
+      return current;
+    });
+    this.logger.info('chat left', { orgId, chatId, actorId: actor.id });
+    return saved;
+  }
+
+  async accept(chatId: string, actor: Actor): Promise<Chat> {
+    return this.answerRequest(chatId, actor, 'open');
+  }
+
+  async decline(chatId: string, actor: Actor): Promise<Chat> {
+    return this.answerRequest(chatId, actor, 'closed');
+  }
+
+  private async answerRequest(
+    chatId: string,
+    actor: Actor,
+    status: 'open' | 'closed',
+  ): Promise<Chat> {
+    const orgId = actor.orgId;
+    const verb = status === 'open' ? 'accept' : 'decline';
+    const chat = await this.mustChat(this.repo, orgId, chatId);
+    await this.requireActor(actor, chat.communityId);
+    await this.requireActive(this.repo, orgId, chat.id, actor.id);
+    if (chat.createdBy === actor.id) {
+      throw new ForbiddenError(`You cannot ${verb} this request`);
+    }
+    if (chat.kind !== 'direct' || chat.status !== 'pending') {
+      throw new ConflictError('This chat is not a request');
+    }
+    const saved = await this.uow.run(async ({ discussion, outbox }) => {
+      const current = await this.mustChat(discussion, orgId, chatId);
+      if (current.kind !== 'direct' || current.status !== 'pending') {
+        throw new ConflictError('This chat is not a request');
+      }
+      const next = await discussion.updateChat(orgId, chatId, { status }, { status: 'pending' });
+      if (!next) {
+        throw new ConflictError('This chat is not a request');
+      }
+      const users = await discussion.chatParticipants(orgId, chatId);
+      await outbox.append([this.updatedEvent(orgId, actor, next, users, 'pending')]);
+      return next;
+    });
+    this.logger.info(status === 'open' ? 'chat accepted' : 'chat declined', {
+      orgId,
+      chatId,
+      actorId: actor.id,
+    });
+    return saved;
+  }
+
+  async send(chatId: string, input: SendMessageInput, actor: Actor): Promise<Message> {
+    const orgId = actor.orgId;
+    this.assertContent(input.body, input.assetIds);
+    const preview = await this.mustChat(this.repo, orgId, chatId);
+    await this.requireActor(actor, preview.communityId);
+    const settings = await this.requireSettings(orgId, preview.communityId);
+    if (!settings.enabled) {
+      throw new ForbiddenError('Direct messages are off');
+    }
+    const clientId = input.clientId;
+    const before = await this.repo.chatParticipants(orgId, chatId);
+    const teams = await this.teamsOf(
+      orgId,
+      preview.communityId,
+      before.map((user) => user.orgUserId).filter((orgUserId) => orgUserId !== actor.id),
+    );
+    await this.requireOwnedImages(orgId, actor.id, input.assetIds);
+    let saved: { message: Message; repeat: boolean };
+    try {
+      saved = await this.uow.run(async ({ discussion, outbox }) => {
+        const chat = await this.mustChat(discussion, orgId, chatId);
+        if (clientId) {
+          const stored = await discussion.findMessageByClientId(orgId, chatId, actor.id, clientId);
+          if (stored) {
+            return { message: stored, repeat: true };
+          }
+        }
+        const users = await discussion.chatParticipants(orgId, chatId);
+        await this.assertMaySend(discussion, orgId, actor, chat, users, settings, input, teams);
+        const written = await this.writeMessage(discussion, orgId, actor, chat, users, input);
+        const events: NewDiscussionEvent[] = [];
+        if (written.opened) {
+          events.push(this.updatedEvent(orgId, actor, written.chat, users, 'pending'));
+        }
+        events.push(this.sentEvent(orgId, actor, written.chat, written.message, written.mentioned));
+        await outbox.append(events);
+        return { message: written.message, repeat: false };
+      });
+    } catch (error) {
+      const stored =
+        clientId && error instanceof ConflictError
+          ? await this.repo.findMessageByClientId(orgId, chatId, actor.id, clientId)
+          : null;
+      if (!stored) {
+        throw error;
+      }
+      saved = { message: stored, repeat: true };
+    }
+    if (saved.repeat) {
+      this.logger.debug('message send repeated', {
+        orgId,
+        chatId,
+        messageId: saved.message.id,
+      });
+    } else {
+      this.logger.info('message sent', {
+        orgId,
+        chatId,
+        messageId: saved.message.id,
+        actorId: actor.id,
+      });
+    }
+    return saved.message;
+  }
+
+  async editMessage(messageId: string, body: string, actor: Actor): Promise<Message> {
+    const orgId = actor.orgId;
+    const message = await this.mustMessage(this.repo, orgId, messageId);
+    await this.requireWritableChat(actor, message.chatId);
+    if (message.orgUserId !== actor.id) {
+      throw new ForbiddenError('You can change only your own message');
+    }
+    if (message.deletedAt) {
+      throw new ConflictError('This message was deleted');
+    }
+    if (message.body === body) {
+      return message;
+    }
+    if (body.trim() === '' && !(await this.repo.messageHasAttachments(orgId, messageId))) {
+      throw new InvalidInputError('A message needs text or an attachment');
+    }
+    const now = new Date();
+    const saved = await this.uow.run(async ({ discussion, outbox }) => {
+      const next = await discussion.updateMessage(
+        orgId,
+        messageId,
+        { body, editedAt: now },
+        { deleted: false, bodyOtherThan: body },
+      );
+      if (!next) {
+        return null;
+      }
+      const chat = await this.mustChat(discussion, orgId, next.chatId);
+      const users = await discussion.chatParticipants(orgId, next.chatId);
+      const candidates = this.mentionable(body, users);
+      const added = await discussion.syncMentions(orgId, 'message', messageId, candidates, now);
+      await outbox.append([
+        discussionEvents.messageUpdated.make({
+          orgId,
+          data: { ...eventMessage(next), mentionedOrgUserIds: keepAllowed(candidates, added) },
+          metadata: { ...this.meta(actor), chatStatus: chat.status },
+        }),
+      ]);
+      return next;
+    });
+    if (!saved) {
+      const current = await this.mustMessage(this.repo, orgId, messageId);
+      if (current.deletedAt) {
+        throw new ConflictError('This message was deleted');
+      }
+      return current;
+    }
+    this.logger.info('message edited', { orgId, messageId, actorId: actor.id });
+    return saved;
+  }
+
+  async deleteMessage(messageId: string, actor: Actor): Promise<Message> {
+    const orgId = actor.orgId;
+    const message = await this.mustMessage(this.repo, orgId, messageId);
+    await this.requireActor(actor, message.communityId);
+    if (!actor.permissions.has('communities:moderate', message.communityId)) {
+      if (message.orgUserId !== actor.id) {
+        this.logger.warn('message delete refused — not the sender or a moderator', {
+          orgId,
+          messageId,
+          actorId: actor.id,
+        });
+        throw new ForbiddenError('You cannot delete this message');
+      }
+      await this.requireWritableChat(actor, message.chatId);
+    }
+    if (message.deletedAt) {
+      throw new ConflictError('This message was deleted');
+    }
+    const now = new Date();
+    const saved = await this.uow.run(async ({ discussion, outbox }) => {
+      const next = await discussion.updateMessage(
+        orgId,
+        messageId,
+        { deletedAt: now },
+        { deleted: false },
+      );
+      if (!next) {
+        throw new ConflictError('This message was deleted');
+      }
+      await discussion.removeMentions(orgId, 'message', messageId);
+      await discussion.resolveMessageFlags(orgId, messageId, {
+        resolvedAt: now,
+        resolvedBy: actor.id,
+        resolution: 'deleted',
+      });
+      await outbox.append([
+        discussionEvents.messageDeleted.make({
+          orgId,
+          data: eventMessage(next),
+          metadata: this.meta(actor),
+        }),
+      ]);
+      return next;
+    });
+    this.logger.info('message deleted', { orgId, messageId, actorId: actor.id });
+    return saved;
+  }
+
+  async setReaction(messageId: string, emoji: ReactionEmoji | null, actor: Actor): Promise<void> {
+    const orgId = actor.orgId;
+    const message = await this.mustMessage(this.repo, orgId, messageId);
+    await this.requireActor(actor, message.communityId);
+    await this.requireActive(this.repo, orgId, message.chatId, actor.id);
+    await this.uow.run(async ({ discussion, outbox }) => {
+      const change = await discussion.setMessageReaction(
+        orgId,
+        message.communityId,
+        messageId,
+        actor.id,
+        emoji,
+      );
+      if (!change.changed) {
+        return;
+      }
+      const where = {
+        messageId,
+        chatId: message.chatId,
+        communityId: message.communityId,
+        orgUserId: actor.id,
+      };
+      const events: NewDiscussionEvent[] = [];
+      if (change.inserted && emoji !== null) {
+        events.push(
+          discussionEvents.messageReactionAdded.make({
+            orgId,
+            data: { ...where, reaction: emoji },
+            metadata: this.meta(actor),
+          }),
+        );
+      }
+      events.push(
+        discussionEvents.messageReactionsChanged.make({
+          orgId,
+          data: { ...where, reaction: emoji },
+          metadata: this.meta(actor),
+        }),
+      );
+      await outbox.append(events);
+    });
+    this.logger.debug('message reaction set', { orgId, messageId });
+  }
+
+  async markRead(chatId: string, messageId: string, actor: Actor): Promise<void> {
+    const orgId = actor.orgId;
+    const chat = await this.mustChat(this.repo, orgId, chatId);
+    await this.requireActor(actor, chat.communityId);
+    await this.requireActive(this.repo, orgId, chat.id, actor.id);
+    const message = await this.mustMessage(this.repo, orgId, messageId);
+    if (message.chatId !== chatId) {
+      throw new NotFoundError('Message', messageId);
+    }
+    const moved = await this.uow.run(async ({ discussion, outbox }) => {
+      if (!(await discussion.setChatRead(orgId, chatId, actor.id, messageId))) {
+        return false;
+      }
+      await outbox.append([
+        discussionEvents.chatRead.make({
+          orgId,
+          data: {
+            chatId,
+            communityId: chat.communityId,
+            orgUserId: actor.id,
+            lastReadMessageId: messageId,
+          },
+          metadata: this.meta(actor),
+        }),
+      ]);
+      return true;
+    });
+    this.logger.debug(moved ? 'chat marked read' : 'chat read mark kept', {
+      orgId,
+      chatId,
+      messageId,
+    });
+  }
+
+  async block(communityId: string, orgUserId: string, actor: Actor): Promise<void> {
+    const orgId = actor.orgId;
+    if (actor.id === orgUserId) {
+      throw new InvalidInputError('You cannot block yourself');
+    }
+    await this.requireSettings(orgId, communityId);
+    await this.requireActor(actor, communityId);
+    await this.requirePerson(orgId, communityId, orgUserId);
+    await this.uow.run(async ({ discussion, outbox }) => {
+      await discussion.lockDirectPair(orgId, communityId, actor.id, orgUserId);
+      if (!(await discussion.blockMember(orgId, communityId, actor.id, orgUserId))) {
+        return;
+      }
+      await outbox.append([
+        discussionEvents.memberBlocked.make({
+          orgId,
+          data: { communityId, orgUserId: actor.id, blockedOrgUserId: orgUserId },
+          metadata: this.meta(actor),
+        }),
+      ]);
+    });
+    this.logger.info('user blocked', { orgId, communityId, actorId: actor.id });
+  }
+
+  async unblock(communityId: string, orgUserId: string, actor: Actor): Promise<void> {
+    const orgId = actor.orgId;
+    if (actor.id === orgUserId) {
+      throw new InvalidInputError('You cannot block yourself');
+    }
+    await this.requireSettings(orgId, communityId);
+    await this.requireActor(actor, communityId);
+    await this.uow.run(async ({ discussion, outbox }) => {
+      await discussion.lockDirectPair(orgId, communityId, actor.id, orgUserId);
+      if (!(await discussion.unblockMember(orgId, communityId, actor.id, orgUserId))) {
+        return;
+      }
+      await outbox.append([
+        discussionEvents.memberUnblocked.make({
+          orgId,
+          data: { communityId, orgUserId: actor.id, blockedOrgUserId: orgUserId },
+          metadata: this.meta(actor),
+        }),
+      ]);
+    });
+    this.logger.info('user unblocked', { orgId, communityId, actorId: actor.id });
+  }
+
+  async flagMessage(messageId: string, reason: string, actor: Actor): Promise<MessageFlag> {
+    const orgId = actor.orgId;
+    const message = await this.mustMessage(this.repo, orgId, messageId);
+    await this.requireActor(actor, message.communityId);
+    await this.requireActive(this.repo, orgId, message.chatId, actor.id);
+    const now = new Date();
+    const saved = await this.uow.run(async ({ discussion, outbox }) => {
+      const flag = await discussion.insertMessageFlag(orgId, {
+        orgId,
+        id: genId('messageFlag'),
+        communityId: message.communityId,
+        messageId,
+        orgUserId: actor.id,
+        reason,
+        resolvedAt: null,
+        resolution: null,
+        resolvedBy: null,
+        createdAt: now,
+        updatedAt: now,
+      });
+      if (!flag) {
+        const existing = await discussion.findOpenMessageFlag(orgId, messageId, actor.id);
+        if (!existing) {
+          throw new NotFoundError('Message', messageId);
+        }
+        return existing;
+      }
+      await outbox.append([
+        discussionEvents.messageReported.make({
+          orgId,
+          data: flag,
+          metadata: this.meta(actor),
+        }),
+      ]);
+      return flag;
+    });
+    this.logger.info('message flagged', { orgId, messageId, actorId: actor.id });
+    return saved;
+  }
+
+  async resolveMessageFlags(
+    messageId: string,
+    resolution: Extract<MessageFlagResolution, 'dismissed'>,
+    actor: Actor,
+  ): Promise<void> {
+    const orgId = actor.orgId;
+    const message = await this.mustMessage(this.repo, orgId, messageId);
+    this.requireModerator(actor, message.communityId, 'resolve message flags');
+    await this.requireActor(actor, message.communityId);
+    const resolvedAt = new Date();
+    await this.uow.run(async ({ discussion, outbox }) => {
+      const resolved = await discussion.resolveMessageFlags(orgId, messageId, {
+        resolvedAt,
+        resolvedBy: actor.id,
+        resolution,
+      });
+      if (resolved === 0) {
+        return;
+      }
+      await outbox.append([
+        discussionEvents.messageFlagsResolved.make({
+          orgId,
+          data: {
+            messageId,
+            chatId: message.chatId,
+            communityId: message.communityId,
+            resolution,
+            resolvedBy: actor.id,
+            resolvedAt,
+          },
+          metadata: this.meta(actor),
+        }),
+      ]);
+    });
+    this.logger.info('message flags resolved', {
+      orgId,
+      communityId: message.communityId,
+      messageId,
+      resolution,
+      actorId: actor.id,
+    });
+  }
+
+  async lock(chatId: string, actor: Actor): Promise<Chat> {
+    return this.setLock(actor, chatId, true);
+  }
+
+  async unlock(chatId: string, actor: Actor): Promise<Chat> {
+    return this.setLock(actor, chatId, false);
+  }
+
+  async typing(chatId: string, actor: Actor): Promise<void> {
+    const orgId = actor.orgId;
+    const chat = await this.mustChat(this.repo, orgId, chatId);
+    await this.requireActor(actor, chat.communityId);
+    await this.requireActive(this.repo, orgId, chat.id, actor.id);
+    if (chat.lockedAt || chat.status === 'closed') {
+      throw new ForbiddenError('You cannot send in this chat');
+    }
+    if (!this.pubsub) {
+      return;
+    }
+    const now = Date.now();
+    const key = `${orgId}:${chatId}:${actor.id}`;
+    const last = this.typed.get(key);
+    if (last !== undefined && now - last < TYPING_REPEAT_MS) {
+      return;
+    }
+    this.typed.set(key, now);
+    for (const [seen, at] of this.typed) {
+      if (now - at >= TYPING_REPEAT_MS) {
+        this.typed.delete(seen);
+      }
+    }
+    await publishChange(
+      this.pubsub,
+      {
+        event: TYPING,
+        orgId,
+        communityId: chat.communityId,
+        chatId,
+        orgUserId: actor.id,
+        until: new Date(now + TYPING_FOR_MS).toISOString(),
+      },
+      this.logger,
+    );
+  }
+
+  async watch(communityId: string, actor: Actor): Promise<AsyncIterable<ChatLiveEvent>> {
+    const hub = this.hub();
+    if (!hub) {
+      throw new UnavailableError('Live chat is not available');
+    }
+    await this.requireSettings(actor.orgId, communityId);
+    await this.requireActor(actor, communityId);
+    return hub.open({ communityId, actor });
+  }
+
+  activeParticipants(orgId: string, chatId: string): Promise<string[]> {
+    return this.repo.activeChatParticipants(orgId, chatId);
+  }
+
+  async messageReactions(orgId: string, messageId: string): Promise<ReactionCounts> {
+    const counts = await this.repo.messageReactionsOf(orgId, [messageId], '');
+    return counts[messageId]?.reactions ?? {};
+  }
+
+  async chatSummary(
+    orgId: string,
+    chatId: string,
+  ): Promise<{ chat: Chat; participants: ChatUser[] } | null> {
+    const chat = await this.repo.findChat(orgId, chatId);
+    if (!chat) {
+      return null;
+    }
+    const participants = await this.repo.chatParticipants(orgId, chatId);
+    return { chat, participants };
+  }
+
+  unreadInChat(orgId: string, chatId: string, orgUserId: string): Promise<ChatUnread> {
+    return this.repo.chatUnreadFor(orgId, chatId, orgUserId);
+  }
+
+  findMessage(orgId: string, messageId: string): Promise<Message | null> {
+    return this.repo.findMessage(orgId, messageId);
+  }
+
+  latestMessageBody(orgId: string, chatId: string): Promise<string | null> {
+    return this.repo.latestMessageBody(orgId, chatId);
+  }
+
+  isBlocked(orgId: string, communityId: string, a: string, b: string): Promise<boolean> {
+    return this.repo.isBlocked(orgId, communityId, a, b);
+  }
+
+  private async setLock(actor: Actor, chatId: string, locked: boolean): Promise<Chat> {
+    const orgId = actor.orgId;
+    const chat = await this.mustChat(this.repo, orgId, chatId);
+    this.requireModerator(actor, chat.communityId, locked ? 'lock chat' : 'unlock chat');
+    await this.requireActor(actor, chat.communityId);
+    if (Boolean(chat.lockedAt) === locked) {
+      return chat;
+    }
+    const now = new Date();
+    const saved = await this.uow.run(async ({ discussion, outbox }) => {
+      const next = await discussion.updateChat(
+        orgId,
+        chatId,
+        { lockedAt: locked ? now : null, lockedBy: locked ? actor.id : null },
+        { locked: !locked },
+      );
+      if (!next) {
+        return null;
+      }
+      if (locked) {
+        await discussion.resolveOpenFlagsForChat(orgId, chatId, {
+          resolvedAt: now,
+          resolvedBy: actor.id,
+          resolution: 'locked',
+        });
+      }
+      const users = await discussion.chatParticipants(orgId, chatId);
+      await outbox.append([this.updatedEvent(orgId, actor, next, users)]);
+      return next;
+    });
+    if (!saved) {
+      return this.mustChat(this.repo, orgId, chatId);
+    }
+    this.logger.info(locked ? 'chat locked' : 'chat unlocked', {
+      orgId,
+      chatId,
+      actorId: actor.id,
+    });
+    return saved;
+  }
+
+  private requireModerator(actor: Actor, communityId: string, action: string): void {
+    if (!actor.permissions.has('communities:moderate', communityId)) {
+      this.logger.warn('chat moderation refused — not a moderator', {
+        orgId: actor.orgId,
+        communityId,
+        action,
+        actorId: actor.id,
+      });
+      throw new ForbiddenError('You need communities:moderate');
+    }
+  }
+
+  private async requireSettings(orgId: string, communityId: string): Promise<DmSettings> {
+    const settings = await this.content.getDmSettings(orgId, communityId);
+    if (!settings) {
+      throw new NotFoundError('Community', communityId);
+    }
+    return settings;
+  }
+
+  private async requireActor(actor: Actor, communityId: string): Promise<void> {
+    if (!(await this.access.isCommunityMember(communityId, actor))) {
+      throw new ForbiddenError('You are not a member of this community');
+    }
+  }
+
+  /** Whether the person is team in the community; throws when they are not a
+   *  member of it. */
+  private async requirePerson(
+    orgId: string,
+    communityId: string,
+    orgUserId: string,
+  ): Promise<boolean> {
+    const teams = await this.membersTeam(orgId, communityId, [orgUserId]);
+    const team = teams.get(orgUserId);
+    if (team === undefined) {
+      throw new ForbiddenError('That person is not a member of this community');
+    }
+    return team;
+  }
+
+  /** Each member of the community among the given people, with whether they
+   *  are team there. People who are not members are left out. */
+  private async membersTeam(
+    orgId: string,
+    communityId: string,
+    orgUserIds: string[],
+  ): Promise<Map<string, boolean>> {
+    const members = await this.access.communityMembersAmong(orgId, communityId, orgUserIds);
+    if (members.length === 0) {
+      return new Map();
+    }
+    const permissions = await this.authors.permissionsOfMany(orgId, members);
+    return new Map(
+      members.map((orgUserId) => {
+        const held = permissions.get(orgUserId);
+        return [orgUserId, held !== undefined && isTeam(held, communityId)];
+      }),
+    );
+  }
+
+  private async teamsOf(orgId: string, communityId: string, orgUserIds: string[]): Promise<Teams> {
+    return {
+      asked: new Set(orgUserIds),
+      team: await this.membersTeam(orgId, communityId, orgUserIds),
+    };
+  }
+
+  private async assertMaySend(
+    discussion: DiscussionRepository,
+    orgId: string,
+    actor: Actor,
+    chat: Chat,
+    users: ChatUser[],
+    settings: DmSettings,
+    input: SendMessageInput,
+    teams: Teams,
+  ): Promise<void> {
+    this.assertActive(users, actor.id);
+    if (chat.lockedAt) {
+      throw new ForbiddenError('This chat is locked');
+    }
+    if (chat.status === 'closed') {
+      throw new ForbiddenError('You cannot send in this chat');
+    }
+    if (this.pendingCreator(chat, actor)) {
+      throw new ForbiddenError('You cannot send in this chat');
+    }
+    const others = users
+      .filter(
+        (other) =>
+          other.orgUserId !== actor.id && (chat.kind === 'direct' || other.leftAt === null),
+      )
+      .map((other) => other.orgUserId);
+    if (others.some((other) => !teams.asked.has(other))) {
+      throw new ConflictError('This chat changed while you were sending; send again');
+    }
+    if (others.length > 0) {
+      const recipients =
+        chat.kind === 'group' ? others.filter((other) => teams.team.has(other)) : others;
+      const actorTeam = isTeam(actor.permissions, chat.communityId);
+      for (const other of recipients) {
+        const team = teams.team.get(other);
+        if (team === undefined || !this.mayMessage(settings, actorTeam, team)) {
+          throw new ForbiddenError('You cannot send in this chat');
+        }
+      }
+      if (recipients.length > 0) {
+        const blocked = await discussion.blockedWith(orgId, chat.communityId, actor.id, recipients);
+        if (blocked.length > 0) {
+          throw new ForbiddenError('You cannot send in this chat');
+        }
+      }
+    }
+    if (input.replyToId) {
+      const reply = await discussion.findMessage(orgId, input.replyToId);
+      if (!reply || reply.chatId !== chat.id) {
+        throw new NotFoundError('Message', input.replyToId);
+      }
+    }
+  }
+
+  private mentionable(body: string, users: ChatUser[]): string[] {
+    return keepAllowed(
+      mentionTokens(body),
+      users.filter((user) => user.leftAt === null).map((user) => user.orgUserId),
+    );
+  }
+
+  private async writeMessage(
+    discussion: DiscussionRepository,
+    orgId: string,
+    actor: Actor,
+    chat: Chat,
+    users: ChatUser[],
+    input: SendMessageInput,
+  ): Promise<{ chat: Chat; message: Message; opened: boolean; mentioned: string[] }> {
+    const opened =
+      chat.kind === 'direct' && chat.status === 'pending' && chat.createdBy !== actor.id;
+    const current = opened
+      ? await this.mustUpdate(discussion, orgId, chat.id, { status: 'open' })
+      : chat;
+    const message = await discussion.insertMessage(
+      orgId,
+      this.newMessage(orgId, current, actor, input, new Date()),
+    );
+    if (input.assetIds.length > 0) {
+      await discussion.attachToMessage(orgId, current.communityId, message.id, input.assetIds);
+    }
+    const mentioned = this.mentionable(input.body, users);
+    await discussion.syncMentions(orgId, 'message', message.id, mentioned, message.createdAt);
+    return { chat: current, message, opened, mentioned };
+  }
+
+  private assertContent(body: string, assetIds: string[]): void {
+    if (body.trim() === '' && assetIds.length === 0) {
+      throw new InvalidInputError('A message needs text or an attachment');
+    }
+  }
+
+  private assertMayMessage(settings: DmSettings, actorTeam: boolean, targetTeam: boolean): void {
+    if (!settings.enabled) {
+      throw new ForbiddenError('Direct messages are off');
+    }
+    if (!this.mayMessage(settings, actorTeam, targetTeam)) {
+      throw new ForbiddenError('You cannot message this person');
+    }
+  }
+
+  private assertGroup(settings: DmSettings): void {
+    if (!settings.enabled) {
+      throw new ForbiddenError('Direct messages are off');
+    }
+    if (!settings.groupChats) {
+      throw new ForbiddenError('Group chats are off');
+    }
+  }
+
+  private mayMessage(settings: DmSettings, actorTeam: boolean, targetTeam: boolean): boolean {
+    if (actorTeam) {
+      return settings.teamToAnyone;
+    }
+    if (targetTeam) {
+      return settings.memberToTeam;
+    }
+    return settings.memberToMember;
+  }
+
+  private async requireActive(
+    repo: DiscussionRepository,
+    orgId: string,
+    chatId: string,
+    orgUserId: string,
+  ): Promise<void> {
+    const users = await repo.chatParticipants(orgId, chatId);
+    this.assertActive(users, orgUserId);
+  }
+
+  private assertActive(users: ChatUser[], orgUserId: string): void {
+    if (!users.some((user) => user.orgUserId === orgUserId && user.leftAt === null)) {
+      throw new ForbiddenError('You are not in this chat');
+    }
+  }
+
+  private async requireOwnedImages(
+    orgId: string,
+    orgUserId: string,
+    assetIds: string[],
+  ): Promise<void> {
+    for (const assetId of assetIds) {
+      if (!(await this.images.ownsImage(orgId, assetId, orgUserId))) {
+        this.logger.debug('attachment refused', { orgId, orgUserId, assetId });
+        throw new NotFoundError('Asset', assetId);
+      }
+    }
+  }
+
+  private async requireWritableChat(actor: Actor, chatId: string): Promise<void> {
+    const chat = await this.mustChat(this.repo, actor.orgId, chatId);
+    await this.requireActor(actor, chat.communityId);
+    await this.requireActive(this.repo, actor.orgId, chat.id, actor.id);
+    if (chat.lockedAt || chat.status === 'closed') {
+      throw new ForbiddenError('You cannot send in this chat');
+    }
+  }
+
+  private pendingCreator(chat: Chat, actor: Actor): boolean {
+    return chat.kind === 'direct' && chat.status === 'pending' && chat.createdBy === actor.id;
+  }
+
+  private async mustChat(repo: DiscussionRepository, orgId: string, chatId: string): Promise<Chat> {
+    const chat = await repo.findChat(orgId, chatId);
+    if (!chat) {
+      throw new NotFoundError('Chat', chatId);
+    }
+    return chat;
+  }
+
+  private async mustMessage(
+    repo: DiscussionRepository,
+    orgId: string,
+    messageId: string,
+  ): Promise<Message> {
+    const message = await repo.findMessage(orgId, messageId);
+    if (!message) {
+      throw new NotFoundError('Message', messageId);
+    }
+    return message;
+  }
+
+  private async mustUpdate(
+    discussion: DiscussionRepository,
+    orgId: string,
+    chatId: string,
+    patch: Partial<Pick<Chat, 'status' | 'lockedAt' | 'lockedBy'>>,
+  ): Promise<Chat> {
+    const next = await discussion.updateChat(orgId, chatId, patch);
+    if (!next) {
+      throw new NotFoundError('Chat', chatId);
+    }
+    return next;
+  }
+
+  private memberRow(
+    orgId: string,
+    communityId: string,
+    chatId: string,
+    orgUserId: string,
+    now: Date,
+  ): ChatUser {
+    return {
+      orgId,
+      communityId,
+      chatId,
+      orgUserId,
+      joinedAt: now,
+      leftAt: null,
+      lastReadMessageId: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  private newMessage(
+    orgId: string,
+    chat: Chat,
+    actor: Actor,
+    input: SendMessageInput,
+    now: Date,
+  ): Message {
+    return {
+      orgId,
+      id: genId('message'),
+      communityId: chat.communityId,
+      chatId: chat.id,
+      orgUserId: actor.id,
+      body: input.body,
+      replyToId: input.replyToId,
+      clientId: input.clientId ?? null,
+      editedAt: null,
+      deletedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  private activeIds(users: ChatUser[]): string[] {
+    return users
+      .filter((user) => user.leftAt === null)
+      .map((user) => user.orgUserId)
+      .sort();
+  }
+
+  private chatData(chat: Chat, users: ChatUser[]) {
+    return { ...chat, participantIds: this.activeIds(users) };
+  }
+
+  private meta(actor: Actor) {
+    return { actorId: actor.id };
+  }
+
+  private createdEvent(orgId: string, actor: Actor, chat: Chat, users: ChatUser[]) {
+    return discussionEvents.chatCreated.make({
+      orgId,
+      data: this.chatData(chat, users),
+      metadata: this.meta(actor),
+    });
+  }
+
+  private updatedEvent(
+    orgId: string,
+    actor: Actor,
+    chat: Chat,
+    users: ChatUser[],
+    previousStatus?: Chat['status'],
+  ) {
+    return discussionEvents.chatUpdated.make({
+      orgId,
+      data: this.chatData(chat, users),
+      metadata: previousStatus ? { ...this.meta(actor), previousStatus } : this.meta(actor),
+    });
+  }
+
+  private addedEvent(orgId: string, actor: Actor, chat: Chat, orgUserId: string) {
+    return discussionEvents.chatParticipantAdded.make({
+      orgId,
+      data: {
+        chatId: chat.id,
+        communityId: chat.communityId,
+        orgUserId,
+        addedBy: actor.id,
+      },
+      metadata: this.meta(actor),
+    });
+  }
+
+  private sentEvent(
+    orgId: string,
+    actor: Actor,
+    chat: Chat,
+    message: Message,
+    mentionedOrgUserIds: string[],
+  ) {
+    return discussionEvents.messageSent.make({
+      orgId,
+      data: { ...eventMessage(message), mentionedOrgUserIds },
+      metadata: { ...this.meta(actor), chatStatus: chat.status },
+    });
+  }
+}

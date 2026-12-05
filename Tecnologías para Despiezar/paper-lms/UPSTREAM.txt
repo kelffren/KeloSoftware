@@ -1,0 +1,3 @@
+https://github.com/kocherm/paper-lms
+543c3417892c3768a5d2a70a5e3cbe2f680623ee
+MIT (root LICENSE; per-file rights still require review)

@@ -1,0 +1,463 @@
+import type { DbExecutor } from "../client.js";
+import type {
+  ChatUnread,
+  DiscussionRepository,
+  MessageReactions,
+  ChatGuard,
+  MessageGuard,
+  PostGuard,
+  PostPatch,
+  PublishedPost,
+  ReactionChange,
+} from "@headless-lms/core/discussion";
+import type {
+  Chat,
+  ChatUser,
+  Comment,
+  CommentFlag,
+  CommentFlagResolution,
+  DigestRun,
+  Logger,
+  MentionItemType,
+  Message,
+  MessageFlag,
+  MessageFlagResolution,
+  Post,
+  PostFlag,
+  PostFlagResolution,
+  PostStatus,
+  ReactionEmoji,
+  Subscription,
+  SubscriptionItemType,
+} from "@headless-lms/core/types";
+import { noopLogger } from "@headless-lms/core/shared/logger";
+import { translateDbErrors } from "../sql/pg-errors.js";
+import * as commentQueries from "./discussion/comments.js";
+import * as postQueries from "./discussion/posts.js";
+import * as chatQueries from "./discussion/chats.js";
+import * as subscriptionQueries from "./discussion/subscriptions.js";
+import * as mentionQueries from "./discussion/mentions.js";
+import * as digestRunQueries from "./discussion/digest-runs.js";
+
+export class DrizzleDiscussionRepository implements DiscussionRepository {
+  constructor(
+    private readonly db: DbExecutor,
+    private readonly logger: Logger = noopLogger,
+  ) {}
+
+  insertComment(orgId: string, comment: Comment): Promise<Comment> {
+    return commentQueries.insertComment(this.db, orgId, comment);
+  }
+
+  findComment(orgId: string, id: string): Promise<Comment | null> {
+    return commentQueries.findComment(this.db, orgId, id);
+  }
+
+  commenterIds(
+    orgId: string,
+    target: { postId: string } | { activityId: string },
+  ): Promise<string[]> {
+    return commentQueries.commenterIds(this.db, orgId, target);
+  }
+
+  updateComment(
+    orgId: string,
+    id: string,
+    patch: Partial<Pick<Comment, "body" | "status" | "removedBy" | "editedAt" | "updatedAt">>,
+    status?: Comment["status"],
+  ): Promise<Comment | null> {
+    return commentQueries.updateComment(this.db, orgId, id, patch, status);
+  }
+
+  setCommentReaction(
+    orgId: string,
+    commentId: string,
+    orgUserId: string,
+    emoji: ReactionEmoji | null,
+  ): Promise<boolean> {
+    return commentQueries.setCommentReaction(this.db, orgId, commentId, orgUserId, emoji);
+  }
+
+  insertCommentFlag(orgId: string, flag: CommentFlag): Promise<CommentFlag | null> {
+    return commentQueries.insertCommentFlag(this.db, orgId, flag);
+  }
+
+  findOpenCommentFlag(
+    orgId: string,
+    commentId: string,
+    orgUserId: string,
+  ): Promise<CommentFlag | null> {
+    return commentQueries.findOpenCommentFlag(this.db, orgId, commentId, orgUserId);
+  }
+
+  resolveCommentFlags(
+    orgId: string,
+    commentId: string,
+    resolved: {
+      resolvedAt: Date;
+      resolvedBy: string;
+      resolution: CommentFlagResolution;
+    },
+  ): Promise<number> {
+    return commentQueries.resolveCommentFlags(this.db, orgId, commentId, resolved);
+  }
+
+  insertPost(orgId: string, post: Post): Promise<Post> {
+    return postQueries.insertPost(this.db, this.logger, orgId, post);
+  }
+
+  updatePost(orgId: string, id: string, patch: PostPatch): Promise<Post | null> {
+    return postQueries.updatePost(this.db, orgId, id, patch);
+  }
+
+  updatePostIf(
+    orgId: string,
+    id: string,
+    guard: PostGuard,
+    patch: PostPatch,
+  ): Promise<Post | null> {
+    return postQueries.updatePostIf(this.db, orgId, id, guard, patch);
+  }
+
+  deletePost(orgId: string, id: string, statuses: readonly PostStatus[]): Promise<boolean> {
+    return postQueries.deletePost(this.db, orgId, id, statuses);
+  }
+
+  findPost(orgId: string, id: string): Promise<Post | null> {
+    return postQueries.findPost(this.db, orgId, id);
+  }
+
+  findPosts(orgId: string, ids: string[]): Promise<Post[]> {
+    return postQueries.findPosts(this.db, orgId, ids);
+  }
+
+  publishedPostsBetween(
+    orgId: string,
+    communityId: string,
+    from: Date,
+    to: Date,
+  ): Promise<PublishedPost[]> {
+    return postQueries.publishedPostsBetween(this.db, orgId, communityId, from, to);
+  }
+
+  setPostReaction(
+    orgId: string,
+    postId: string,
+    orgUserId: string,
+    emoji: ReactionEmoji | null,
+  ): Promise<boolean> {
+    return postQueries.setPostReaction(this.db, orgId, postId, orgUserId, emoji);
+  }
+
+  bookmarkPost(orgId: string, postId: string, orgUserId: string): Promise<void> {
+    return postQueries.bookmarkPost(this.db, orgId, postId, orgUserId);
+  }
+
+  unbookmarkPost(orgId: string, postId: string, orgUserId: string): Promise<void> {
+    return postQueries.unbookmarkPost(this.db, orgId, postId, orgUserId);
+  }
+
+  topicsInUse(orgId: string, spaceId: string, topicIds: string[]): Promise<string[]> {
+    return postQueries.topicsInUse(this.db, orgId, spaceId, topicIds);
+  }
+
+  assetsInUse(orgId: string, assetIds: string[]): Promise<string[]> {
+    return postQueries.assetsInUse(this.db, orgId, assetIds);
+  }
+
+  insertPostFlag(orgId: string, flag: PostFlag): Promise<PostFlag | null> {
+    return postQueries.insertPostFlag(this.db, orgId, flag);
+  }
+
+  findOpenPostFlag(orgId: string, postId: string, orgUserId: string): Promise<PostFlag | null> {
+    return postQueries.findOpenPostFlag(this.db, orgId, postId, orgUserId);
+  }
+
+  resolvePostFlags(
+    orgId: string,
+    postId: string,
+    resolved: { resolvedAt: Date; resolvedBy: string; resolution: PostFlagResolution },
+  ): Promise<number> {
+    return postQueries.resolvePostFlags(this.db, orgId, postId, resolved);
+  }
+
+  lockDirectPair(
+    orgId: string,
+    communityId: string,
+    orgUserId: string,
+    otherOrgUserId: string,
+  ): Promise<void> {
+    return chatQueries.lockDirectPair(this.db, orgId, communityId, orgUserId, otherOrgUserId);
+  }
+
+  findDirectChat(
+    orgId: string,
+    communityId: string,
+    orgUserId: string,
+    otherOrgUserId: string,
+  ): Promise<Chat | null> {
+    return chatQueries.findDirectChat(this.db, orgId, communityId, orgUserId, otherOrgUserId);
+  }
+
+  insertChat(orgId: string, chat: Chat): Promise<Chat> {
+    return chatQueries.insertChat(this.db, this.logger, orgId, chat);
+  }
+
+  updateChat(
+    orgId: string,
+    id: string,
+    patch: Partial<Pick<Chat, "status" | "lockedAt" | "lockedBy">>,
+    guard?: ChatGuard,
+  ): Promise<Chat | null> {
+    return chatQueries.updateChat(this.db, orgId, id, patch, guard);
+  }
+
+  findChat(orgId: string, id: string): Promise<Chat | null> {
+    return chatQueries.findChat(this.db, orgId, id);
+  }
+
+  activeChatParticipants(orgId: string, chatId: string): Promise<string[]> {
+    return chatQueries.activeChatParticipants(this.db, orgId, chatId);
+  }
+
+  findMessageByClientId(
+    orgId: string,
+    chatId: string,
+    orgUserId: string,
+    clientId: string,
+  ): Promise<Message | null> {
+    return chatQueries.findMessageByClientId(this.db, orgId, chatId, orgUserId, clientId);
+  }
+
+  chatParticipants(orgId: string, chatId: string): Promise<ChatUser[]> {
+    return chatQueries.chatParticipants(this.db, orgId, chatId);
+  }
+
+  joinChat(orgId: string, user: ChatUser): Promise<void> {
+    return chatQueries.joinChat(this.db, orgId, user);
+  }
+
+  markLeftChat(orgId: string, chatId: string, orgUserId: string, leftAt: Date): Promise<boolean> {
+    return chatQueries.markLeftChat(this.db, orgId, chatId, orgUserId, leftAt);
+  }
+
+  setChatRead(
+    orgId: string,
+    chatId: string,
+    orgUserId: string,
+    messageId: string,
+  ): Promise<boolean> {
+    return chatQueries.setChatRead(this.db, orgId, chatId, orgUserId, messageId);
+  }
+
+  chatUnreadFor(orgId: string, chatId: string, orgUserId: string): Promise<ChatUnread> {
+    return chatQueries.chatUnreadFor(this.db, orgId, chatId, orgUserId);
+  }
+
+  insertMessage(orgId: string, message: Message): Promise<Message> {
+    return chatQueries.insertMessage(this.db, this.logger, orgId, message);
+  }
+
+  updateMessage(
+    orgId: string,
+    id: string,
+    patch: Partial<Pick<Message, "body" | "editedAt" | "deletedAt">>,
+    guard?: MessageGuard,
+  ): Promise<Message | null> {
+    return chatQueries.updateMessage(this.db, orgId, id, patch, guard);
+  }
+
+  findMessage(orgId: string, id: string): Promise<Message | null> {
+    return chatQueries.findMessage(this.db, orgId, id);
+  }
+
+  latestMessageBody(orgId: string, chatId: string): Promise<string | null> {
+    return chatQueries.latestMessageBody(this.db, orgId, chatId);
+  }
+
+  messageHasAttachments(orgId: string, messageId: string): Promise<boolean> {
+    return chatQueries.messageHasAttachments(this.db, orgId, messageId);
+  }
+
+  attachToMessage(
+    orgId: string,
+    communityId: string,
+    messageId: string,
+    assetIds: string[],
+  ): Promise<void> {
+    return chatQueries.attachToMessage(this.db, orgId, communityId, messageId, assetIds);
+  }
+
+  setMessageReaction(
+    orgId: string,
+    communityId: string,
+    messageId: string,
+    orgUserId: string,
+    emoji: ReactionEmoji | null,
+  ): Promise<ReactionChange> {
+    return chatQueries.setMessageReaction(this.db, orgId, communityId, messageId, orgUserId, emoji);
+  }
+
+  messageReactionsOf(
+    orgId: string,
+    messageIds: string[],
+    viewerId: string,
+  ): Promise<Record<string, MessageReactions>> {
+    return chatQueries.messageReactionsOf(this.db, orgId, messageIds, viewerId);
+  }
+
+  blockMember(
+    orgId: string,
+    communityId: string,
+    blockerOrgUserId: string,
+    blockedOrgUserId: string,
+  ): Promise<boolean> {
+    return chatQueries.blockMember(this.db, orgId, communityId, blockerOrgUserId, blockedOrgUserId);
+  }
+
+  unblockMember(
+    orgId: string,
+    communityId: string,
+    blockerOrgUserId: string,
+    blockedOrgUserId: string,
+  ): Promise<boolean> {
+    return chatQueries.unblockMember(
+      this.db,
+      orgId,
+      communityId,
+      blockerOrgUserId,
+      blockedOrgUserId,
+    );
+  }
+
+  isBlocked(orgId: string, communityId: string, a: string, b: string): Promise<boolean> {
+    return chatQueries.isBlocked(this.db, orgId, communityId, a, b);
+  }
+
+  anyBlockedAmong(orgId: string, communityId: string, orgUserIds: string[]): Promise<boolean> {
+    return chatQueries.anyBlockedAmong(this.db, orgId, communityId, orgUserIds);
+  }
+
+  blockedWith(
+    orgId: string,
+    communityId: string,
+    orgUserId: string,
+    otherIds: string[],
+  ): Promise<string[]> {
+    return chatQueries.blockedWith(this.db, orgId, communityId, orgUserId, otherIds);
+  }
+
+  insertMessageFlag(orgId: string, flag: MessageFlag): Promise<MessageFlag | null> {
+    return chatQueries.insertMessageFlag(this.db, orgId, flag);
+  }
+
+  findOpenMessageFlag(
+    orgId: string,
+    messageId: string,
+    orgUserId: string,
+  ): Promise<MessageFlag | null> {
+    return chatQueries.findOpenMessageFlag(this.db, orgId, messageId, orgUserId);
+  }
+
+  chatSummaries(
+    orgId: string,
+    chatIds: string[],
+  ): Promise<{ chat: Chat; participantIds: string[] }[]> {
+    return chatQueries.chatSummaries(this.db, orgId, chatIds);
+  }
+
+  resolveOpenFlagsForChat(
+    orgId: string,
+    chatId: string,
+    resolved: { resolvedAt: Date; resolvedBy: string; resolution: MessageFlagResolution },
+  ): Promise<void> {
+    return chatQueries.resolveOpenFlagsForChat(this.db, orgId, chatId, resolved);
+  }
+
+  resolveMessageFlags(
+    orgId: string,
+    messageId: string,
+    resolved: { resolvedAt: Date; resolvedBy: string; resolution: MessageFlagResolution },
+  ): Promise<number> {
+    return chatQueries.resolveMessageFlags(this.db, orgId, messageId, resolved);
+  }
+
+  upsertSubscription(orgId: string, subscription: Subscription): Promise<void> {
+    return subscriptionQueries.upsertSubscription(this.db, this.logger, orgId, subscription);
+  }
+
+  removeSubscription(
+    orgId: string,
+    orgUserId: string,
+    itemType: SubscriptionItemType,
+    itemId: string,
+  ): Promise<void> {
+    return subscriptionQueries.removeSubscription(this.db, orgId, orgUserId, itemType, itemId);
+  }
+
+  subscriptionsForViewer(
+    orgId: string,
+    orgUserId: string,
+    itemType: SubscriptionItemType,
+    itemIds: string[],
+  ): Promise<Subscription[]> {
+    return subscriptionQueries.subscriptionsForViewer(this.db, orgId, orgUserId, itemType, itemIds);
+  }
+
+  subscriptionsOfItem(
+    orgId: string,
+    itemType: SubscriptionItemType,
+    itemId: string,
+  ): Promise<Subscription[]> {
+    return subscriptionQueries.subscriptionsOfItem(this.db, orgId, itemType, itemId);
+  }
+
+  followerIds(orgId: string, postId: string): Promise<string[]> {
+    return subscriptionQueries.followerIds(this.db, orgId, postId);
+  }
+
+  mutedAmong(
+    orgId: string,
+    itemType: SubscriptionItemType,
+    itemId: string,
+    orgUserIds: string[],
+    at: Date,
+  ): Promise<string[]> {
+    return subscriptionQueries.mutedAmong(this.db, orgId, itemType, itemId, orgUserIds, at);
+  }
+
+  mentionsOfItem(orgId: string, itemType: MentionItemType, itemId: string): Promise<string[]> {
+    return mentionQueries.mentionsOfItem(this.db, orgId, itemType, itemId);
+  }
+
+  syncMentions(
+    orgId: string,
+    itemType: MentionItemType,
+    itemId: string,
+    orgUserIds: string[],
+    at: Date,
+  ): Promise<string[]> {
+    return mentionQueries.syncMentions(
+      this.db,
+      this.logger,
+      orgId,
+      itemType,
+      itemId,
+      orgUserIds,
+      at,
+    );
+  }
+
+  removeMentions(orgId: string, itemType: MentionItemType, itemId: string): Promise<void> {
+    return mentionQueries.removeMentions(this.db, orgId, itemType, itemId);
+  }
+
+  listDigestRuns(): Promise<DigestRun[]> {
+    return digestRunQueries.listDigestRuns(this.db);
+  }
+
+  advanceDigestRun(orgId: string, communityId: string, dueAt: Date): Promise<boolean> {
+    return digestRunQueries.advanceDigestRun(this.db, this.logger, orgId, communityId, dueAt);
+  }
+}
+translateDbErrors(DrizzleDiscussionRepository);

@@ -1,0 +1,251 @@
+// progress context — service implementation (inbound port).
+// The frontend only reports usage; this service makes every completion
+// decision. One report batch runs in one UoW transaction: ensure the record,
+// merge item payloads into the per-subject state map, evaluate the activity's
+// completion rule, then module/course against current published structure —
+// appending events with the writes. The container is resolved from the
+// hierarchy (activity → module → course), never supplied by the caller.
+// Percentage/resume are derived by readers, never stored here.
+import { genId } from '../shared/id.js';
+import { NotFoundError } from '../shared/errors.js';
+import type { ProgressRecord } from './model.js';
+import type {
+  ContentAccessReader,
+  CourseReader,
+  ProgressService,
+  ProgressUnitOfWork,
+  ProgressWriteScope,
+  SystemActors,
+} from './ports.js';
+import type { ProgressReportItem, ProgressTarget, ReportProgressInput } from './types.js';
+import { progressEvents, type NewProgressEvent } from './events.js';
+import type { ActivityCourseStructure } from '../content/index.js';
+import type { Actor } from '../shared/actor.js';
+import type { JsonValue } from '../types/index.js';
+import type { Logger } from '../shared/ports.js';
+import { noopLogger } from '../shared/logger.js';
+
+/** Fold a report batch into the record's per-subject state map. Reserved keys
+ *  (`asset` = subject, `completed` = claim) are stripped; the rest is the asset
+ *  type's own vocabulary, stored opaquely — latest report per subject wins. */
+function mergeReports(
+  position: unknown,
+  items: ProgressReportItem[],
+): { map: Record<string, JsonValue>; changed: boolean; claimed: boolean } {
+  const map = { ...((position as Record<string, JsonValue> | null) ?? {}) };
+  let changed = false;
+  let claimed = false;
+  for (const item of items) {
+    const { asset, completed, ...payload } = item;
+    if (completed === true) {
+      claimed = true;
+    }
+    if (Object.keys(payload).length > 0) {
+      map[asset ?? 'self'] = payload;
+      changed = true;
+    }
+  }
+  return { map, changed, claimed };
+}
+
+/** The completion-rule seam. Only `manual` ships: no authored rule → the
+ *  learner's claim decides. Authored rules are never satisfied until their
+ *  evaluators exist. Future rules evaluate against the accumulated state map. */
+function completionSatisfied(completion: JsonValue | null, claimed: boolean): boolean {
+  const rule = (completion as { rule?: string } | null)?.rule;
+  if (!rule || rule === 'manual') {
+    return claimed;
+  }
+  return false;
+}
+
+type Reporter = ReportProgressInput & { orgUserId: string };
+
+export type ProgressServiceParams = {
+  content: CourseReader;
+  access: ContentAccessReader;
+  system: SystemActors;
+  uow: ProgressUnitOfWork;
+  logger?: Logger;
+};
+
+export class ProgressServiceImpl implements ProgressService {
+  private readonly content: CourseReader;
+  private readonly access: ContentAccessReader;
+  private readonly system: SystemActors;
+  private readonly uow: ProgressUnitOfWork;
+  private readonly logger: Logger;
+
+  constructor(params: ProgressServiceParams) {
+    this.content = params.content;
+    this.access = params.access;
+    this.system = params.system;
+    this.uow = params.uow;
+    this.logger = params.logger ?? noopLogger;
+  }
+
+  async report(report: ReportProgressInput, actor: Actor): Promise<ProgressRecord> {
+    const orgId = actor.orgId;
+    const input: Reporter = { ...report, orgUserId: actor.id };
+    const system = this.system.systemActor(orgId);
+    const structure = await this.content.findActivityCourseStructure(input.activityId, system);
+    if (!structure) {
+      throw new NotFoundError('Activity', input.activityId);
+    }
+    const { courseId, modules } = structure;
+    const opens =
+      actor.permissions.has('courses:read', courseId) ||
+      (structure.courseStatus === 'published' &&
+        (await this.access.hasAccess(orgId, actor.id, courseId)));
+    if (!opens) {
+      this.logger.warn('progress report refused — course not open', {
+        orgId,
+        activityId: input.activityId,
+        actorId: actor.id,
+      });
+      throw new NotFoundError('Activity', input.activityId);
+    }
+    return this.uow.run(async (scope) => {
+      // Serializes concurrent reports for this student+course (locks are tx-scoped;
+      // both racers lock in the same order, the loser waits and then sees committed state).
+      const lockIds = [
+        ...modules.flatMap((m) => m.activityIds),
+        ...modules.map((m) => m.id),
+        courseId,
+      ];
+      await scope.progress.findByTargets(orgId, input.orgUserId, lockIds, { forUpdate: true });
+      const events: NewProgressEvent[] = [];
+      let record = await this.ensureActivityRecord(orgId, input, scope, events);
+      const state = mergeReports(record.position, input.reports);
+      if (state.changed) {
+        record = (await scope.progress.update(orgId, record.id, { position: state.map })) ?? record;
+      }
+      if (!record.completedAt && completionSatisfied(structure.completion, state.claimed)) {
+        record =
+          (await scope.progress.update(orgId, record.id, {
+            completedAt: new Date(),
+          })) ?? record;
+        events.push(progressEvents.progressCompleted.make({ orgId, data: record }));
+        await this.completeContainers(orgId, input, courseId, modules, scope, events);
+        this.logger.info('progress completed', { orgId, recordId: record.id });
+      }
+      if (events.length > 0) {
+        await scope.outbox.append(events);
+      }
+      return record;
+    });
+  }
+
+  private async ensureActivityRecord(
+    orgId: string,
+    input: Reporter,
+    scope: ProgressWriteScope,
+    events: NewProgressEvent[],
+  ): Promise<ProgressRecord> {
+    const target: ProgressTarget = {
+      orgUserId: input.orgUserId,
+      targetType: 'activity',
+      targetId: input.activityId,
+    };
+    const existing = await scope.progress.findByTarget(orgId, target);
+    if (existing) {
+      return existing;
+    }
+    const now = new Date();
+    const record = await scope.progress.insert(orgId, {
+      id: genId('progress'),
+      orgId,
+      orgUserId: input.orgUserId,
+      targetType: 'activity',
+      targetId: input.activityId,
+      startedAt: now,
+      position: null,
+      completedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    if (!record) {
+      // Lost a concurrent first-touch insert: the winner owns the row and emitted
+      // progress.started. Return its row without re-emitting.
+      const winner = await scope.progress.findByTarget(orgId, target);
+      if (!winner) {
+        throw new Error('progress record vanished after insert conflict');
+      }
+      return winner;
+    }
+    events.push(progressEvents.progressStarted.make({ orgId, data: record }));
+    this.logger.info('progress started', { orgId, recordId: record.id });
+    return record;
+  }
+
+  /** After an activity completes: newly-complete containers get their records
+   *  (created complete) and a progress.completed event — same transaction. */
+  private async completeContainers(
+    orgId: string,
+    input: Reporter,
+    courseId: string,
+    modules: ActivityCourseStructure['modules'],
+    scope: ProgressWriteScope,
+    events: NewProgressEvent[],
+  ): Promise<void> {
+    const allIds = modules.flatMap((m) => m.activityIds);
+    const records = await scope.progress.findByTargets(orgId, input.orgUserId, allIds);
+    const done = new Set(
+      records.filter((r) => r.targetType === 'activity' && r.completedAt).map((r) => r.targetId),
+    );
+    const containing = modules.find((m) => m.activityIds.includes(input.activityId));
+    if (containing && containing.activityIds.every((id) => done.has(id))) {
+      await this.ensureContainerComplete(orgId, input, 'module', containing.id, scope, events);
+    }
+    if (allIds.length > 0 && allIds.every((id) => done.has(id))) {
+      await this.ensureContainerComplete(orgId, input, 'course', courseId, scope, events);
+    }
+  }
+
+  private async ensureContainerComplete(
+    orgId: string,
+    input: Reporter,
+    targetType: 'module' | 'course',
+    targetId: string,
+    scope: ProgressWriteScope,
+    events: NewProgressEvent[],
+  ): Promise<void> {
+    const target: ProgressTarget = { orgUserId: input.orgUserId, targetType, targetId };
+    let existing = await scope.progress.findByTarget(orgId, target);
+    if (existing?.completedAt) {
+      return;
+    }
+    if (!existing) {
+      const now = new Date();
+      const inserted = await scope.progress.insert(orgId, {
+        id: genId('progress'),
+        orgId,
+        orgUserId: input.orgUserId,
+        targetType,
+        targetId,
+        startedAt: now,
+        position: null,
+        completedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      });
+      if (inserted) {
+        events.push(progressEvents.progressCompleted.make({ orgId, data: inserted }));
+        return;
+      }
+      // Lost a concurrent insert: re-read the winner's row.
+      existing = await scope.progress.findByTarget(orgId, target);
+      if (existing?.completedAt) {
+        return;
+      }
+      if (!existing) {
+        throw new Error('progress container record vanished after insert conflict');
+      }
+    }
+    const record =
+      (await scope.progress.update(orgId, existing.id, {
+        completedAt: new Date(),
+      })) ?? existing;
+    events.push(progressEvents.progressCompleted.make({ orgId, data: record }));
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Notifications",
+  "description": "What happened to the signed-in member, and how they want to be told",
+  "pages": [
+    "listNotificationTypes",
+    "listNotificationChannels",
+    "getOrgNotificationCategories",
+    "resetOrgNotificationCategories",
+    "replaceOrgNotificationCategories",
+    "getCommunityNotificationCategories",
+    "resetCommunityNotificationCategories",
+    "replaceCommunityNotificationCategories",
+    "listMemberNotifications",
+    "getMemberNotificationUnreadCounts",
+    "getMemberNotification",
+    "markMemberNotificationRead",
+    "markAllMemberNotificationsRead",
+    "getMemberCommunityNotificationSettings",
+    "setMemberCommunityNotificationSettings",
+    "getMemberNotificationSettings",
+    "setMemberNotificationSettings",
+    "listMemberDevices",
+    "registerMemberDevice",
+    "removeMemberDevice",
+    "getMemberPushConfig"
+  ]
+}

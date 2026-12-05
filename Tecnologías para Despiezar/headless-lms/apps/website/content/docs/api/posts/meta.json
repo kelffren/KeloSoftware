@@ -1,0 +1,30 @@
+{
+  "title": "Posts",
+  "description": "Posts in a community's spaces: writing, reactions, bookmarks, flags and moderation",
+  "pages": [
+    "listPostComments",
+    "createPostComment",
+    "listPosts",
+    "createPost",
+    "getPost",
+    "updatePost",
+    "submitPost",
+    "schedulePost",
+    "unschedulePost",
+    "approvePost",
+    "removePost",
+    "restorePost",
+    "pinPost",
+    "unpinPost",
+    "closePostComments",
+    "openPostComments",
+    "setPostReactionPolicy",
+    "clearPostReaction",
+    "setPostReaction",
+    "setPostSubscription",
+    "bookmarkPost",
+    "unbookmarkPost",
+    "flagPost",
+    "resolvePostFlags"
+  ]
+}

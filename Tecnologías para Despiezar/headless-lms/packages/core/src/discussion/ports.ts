@@ -1,0 +1,556 @@
+// discussion context — ports.
+// Inbound: the use cases the service implements.
+// Outbound: the persistence contract the repository fulfils.
+import type {
+  Activity,
+  Chat,
+  ChatDetail,
+  ChatLiveEvent,
+  ChatStates,
+  ChatUser,
+  CommentFlagResolution,
+  CourseSettings,
+  DigestRun,
+  JsonValue,
+  MentionItemType,
+  Message,
+  MessageDetail,
+  MessageFlag,
+  MessageFlagResolution,
+  Post,
+  PostFlag,
+  PostFlagResolution,
+  PostStatus,
+  SubjectRef,
+  Subscription,
+  SubscriptionItemType,
+  SubscriptionDetail,
+} from '../types/index.js';
+import type { CommunityDigest, DmSettings, SpaceAggregate } from '../content/index.js';
+import type { OrgUser } from '../organizations/index.js';
+import type { OutboxAppender, UnitOfWork } from '../shared/ports.js';
+import type { Actor, EffectivePermissions } from '../shared/actor.js';
+import type { Comment, CommentFlag } from './model.js';
+import type { ReactionCounts, ReactionEmoji } from './types.js';
+
+export type { Actor } from '../shared/actor.js';
+export type PostCommentInput = {
+  parentId: string | null;
+  body: string;
+} & ({ activityId: string; postId?: undefined } | { postId: string; activityId?: undefined });
+
+export interface OrgUserReader {
+  getOrgUsersByIds(orgId: string, ids: string[]): Promise<OrgUser[]>;
+}
+
+export interface DiscussionService {
+  /** Post a root comment or a reply and return its id. Lands pending where
+   *  review is required and the poster does not skip review. */
+  postComment(input: PostCommentInput, actor: Actor): Promise<string>;
+  /** Author-only. Throws ForbiddenError for anyone else, moderators included. */
+  edit(commentId: string, body: string, actor: Actor): Promise<void>;
+  /** The author, or a moderator of where the comment is. */
+  remove(commentId: string, actor: Actor): Promise<void>;
+  /** A moderator of where the comment is. Returns the comment to published. */
+  restore(commentId: string, actor: Actor): Promise<void>;
+  /** A moderator of where the comment is. Publishes a pending comment. */
+  approve(commentId: string, actor: Actor): Promise<void>;
+
+  setReaction(commentId: string, emoji: ReactionEmoji | null, actor: Actor): Promise<void>;
+
+  /** A moderator of where the comment is. Closes every open flag on it. */
+  resolveFlags(
+    commentId: string,
+    resolution: Extract<CommentFlagResolution, 'dismissed'>,
+    actor: Actor,
+  ): Promise<void>;
+
+  /** Accepted even on locked comments — a locked activity can still hold
+   *  something a moderator needs to see. Flagging again returns the flag the
+   *  person already raised. */
+  flag(commentId: string, reason: string, actor: Actor): Promise<CommentFlag>;
+
+  /** Plain read of one comment — no rules applied. */
+  getComment(orgId: string, commentId: string): Promise<Comment | null>;
+  commenterIds(
+    orgId: string,
+    target: { postId: string } | { activityId: string },
+  ): Promise<string[]>;
+  assetsInUse(orgId: string, assetIds: string[]): Promise<string[]>;
+}
+
+export interface ContentAccessReader {
+  hasAccess(orgId: string, orgUserId: string, contentId: string): Promise<boolean>;
+}
+
+export interface ActivityGetter {
+  lookupActivity(orgId: string, activityId: string): Promise<Activity | null>;
+  lessonPublished(orgId: string, activityId: string): Promise<boolean>;
+  getCourseSettings(orgId: string, courseId: string): Promise<CourseSettings | null>;
+}
+
+export interface SpaceReader {
+  lookupSpace(orgId: string, spaceId: string): Promise<SpaceAggregate | null>;
+  getDmSettings(orgId: string, communityId: string): Promise<DmSettings | null>;
+}
+
+export interface OpenableSpace {
+  id: string;
+  communityId: string;
+  accessRule: SpaceAggregate['accessRule'];
+}
+
+export interface CommunityAccess {
+  isCommunityMember(communityId: string, actor: Actor): Promise<boolean>;
+  canOpenSpace(spaceId: string, actor: Actor): Promise<boolean>;
+  canOpen(space: OpenableSpace, actor: Actor): Promise<boolean>;
+  openSpaceIds(communityId: string, actor: Actor): Promise<string[]>;
+  communityMembersAmong(
+    orgId: string,
+    communityId: string,
+    orgUserIds: string[],
+  ): Promise<string[]>;
+  spaceOpenersAmong(orgId: string, spaceId: string, orgUserIds: string[]): Promise<string[]>;
+}
+
+export interface DiscussionRepository {
+  insertComment(orgId: string, comment: Comment): Promise<Comment>;
+  findComment(orgId: string, id: string): Promise<Comment | null>;
+  commenterIds(
+    orgId: string,
+    target: { postId: string } | { activityId: string },
+  ): Promise<string[]>;
+  updateComment(
+    orgId: string,
+    id: string,
+    patch: Partial<Pick<Comment, 'body' | 'status' | 'removedBy' | 'editedAt' | 'updatedAt'>>,
+    status?: Comment['status'],
+  ): Promise<Comment | null>;
+  setCommentReaction(
+    orgId: string,
+    commentId: string,
+    orgUserId: string,
+    emoji: ReactionEmoji | null,
+  ): Promise<boolean>;
+  /** Returns null when this person has already flagged this comment. */
+  insertCommentFlag(orgId: string, flag: CommentFlag): Promise<CommentFlag | null>;
+  findOpenCommentFlag(
+    orgId: string,
+    commentId: string,
+    orgUserId: string,
+  ): Promise<CommentFlag | null>;
+  resolveCommentFlags(
+    orgId: string,
+    commentId: string,
+    resolved: {
+      resolvedAt: Date;
+      resolvedBy: string;
+      resolution: CommentFlagResolution;
+    },
+  ): Promise<number>;
+  insertPost(orgId: string, post: Post): Promise<Post>;
+  updatePost(orgId: string, id: string, patch: PostPatch): Promise<Post | null>;
+  updatePostIf(orgId: string, id: string, guard: PostGuard, patch: PostPatch): Promise<Post | null>;
+  deletePost(orgId: string, id: string, statuses: readonly PostStatus[]): Promise<boolean>;
+  findPost(orgId: string, id: string): Promise<Post | null>;
+  findPosts(orgId: string, ids: string[]): Promise<Post[]>;
+  publishedPostsBetween(
+    orgId: string,
+    communityId: string,
+    from: Date,
+    to: Date,
+  ): Promise<PublishedPost[]>;
+  setPostReaction(
+    orgId: string,
+    postId: string,
+    orgUserId: string,
+    emoji: ReactionEmoji | null,
+  ): Promise<boolean>;
+  bookmarkPost(orgId: string, postId: string, orgUserId: string): Promise<void>;
+  unbookmarkPost(orgId: string, postId: string, orgUserId: string): Promise<void>;
+  topicsInUse(orgId: string, spaceId: string, topicIds: string[]): Promise<string[]>;
+  assetsInUse(orgId: string, assetIds: string[]): Promise<string[]>;
+  insertPostFlag(orgId: string, flag: PostFlag): Promise<PostFlag | null>;
+  findOpenPostFlag(orgId: string, postId: string, orgUserId: string): Promise<PostFlag | null>;
+  resolvePostFlags(
+    orgId: string,
+    postId: string,
+    resolved: { resolvedAt: Date; resolvedBy: string; resolution: PostFlagResolution },
+  ): Promise<number>;
+  lockDirectPair(
+    orgId: string,
+    communityId: string,
+    orgUserId: string,
+    otherOrgUserId: string,
+  ): Promise<void>;
+  findDirectChat(
+    orgId: string,
+    communityId: string,
+    orgUserId: string,
+    otherOrgUserId: string,
+  ): Promise<Chat | null>;
+  insertChat(orgId: string, chat: Chat): Promise<Chat>;
+  updateChat(
+    orgId: string,
+    id: string,
+    patch: Partial<Pick<Chat, 'status' | 'lockedAt' | 'lockedBy'>>,
+    guard?: ChatGuard,
+  ): Promise<Chat | null>;
+  findChat(orgId: string, id: string): Promise<Chat | null>;
+  chatParticipants(orgId: string, chatId: string): Promise<ChatUser[]>;
+  activeChatParticipants(orgId: string, chatId: string): Promise<string[]>;
+  joinChat(orgId: string, user: ChatUser): Promise<void>;
+  markLeftChat(orgId: string, chatId: string, orgUserId: string, leftAt: Date): Promise<boolean>;
+  /** Moves the read mark to the message only when it is newer (by created
+   *  time, then id) than the current one. True when it moved. */
+  setChatRead(
+    orgId: string,
+    chatId: string,
+    orgUserId: string,
+    messageId: string,
+  ): Promise<boolean>;
+  chatUnreadFor(orgId: string, chatId: string, orgUserId: string): Promise<ChatUnread>;
+  findMessageByClientId(
+    orgId: string,
+    chatId: string,
+    orgUserId: string,
+    clientId: string,
+  ): Promise<Message | null>;
+  insertMessage(orgId: string, message: Message): Promise<Message>;
+  updateMessage(
+    orgId: string,
+    id: string,
+    patch: Partial<Pick<Message, 'body' | 'editedAt' | 'deletedAt'>>,
+    guard?: MessageGuard,
+  ): Promise<Message | null>;
+  findMessage(orgId: string, id: string): Promise<Message | null>;
+  latestMessageBody(orgId: string, chatId: string): Promise<string | null>;
+  messageHasAttachments(orgId: string, messageId: string): Promise<boolean>;
+  attachToMessage(
+    orgId: string,
+    communityId: string,
+    messageId: string,
+    assetIds: string[],
+  ): Promise<void>;
+  blockedWith(
+    orgId: string,
+    communityId: string,
+    orgUserId: string,
+    otherIds: string[],
+  ): Promise<string[]>;
+  setMessageReaction(
+    orgId: string,
+    communityId: string,
+    messageId: string,
+    orgUserId: string,
+    emoji: ReactionEmoji | null,
+  ): Promise<ReactionChange>;
+  messageReactionsOf(
+    orgId: string,
+    messageIds: string[],
+    viewerId: string,
+  ): Promise<Record<string, MessageReactions>>;
+  blockMember(
+    orgId: string,
+    communityId: string,
+    blockerOrgUserId: string,
+    blockedOrgUserId: string,
+  ): Promise<boolean>;
+  unblockMember(
+    orgId: string,
+    communityId: string,
+    blockerOrgUserId: string,
+    blockedOrgUserId: string,
+  ): Promise<boolean>;
+  isBlocked(orgId: string, communityId: string, a: string, b: string): Promise<boolean>;
+  anyBlockedAmong(orgId: string, communityId: string, orgUserIds: string[]): Promise<boolean>;
+  insertMessageFlag(orgId: string, flag: MessageFlag): Promise<MessageFlag | null>;
+  findOpenMessageFlag(
+    orgId: string,
+    messageId: string,
+    orgUserId: string,
+  ): Promise<MessageFlag | null>;
+  chatSummaries(orgId: string, chatIds: string[]): Promise<ChatSummary[]>;
+  resolveMessageFlags(
+    orgId: string,
+    messageId: string,
+    resolved: { resolvedAt: Date; resolvedBy: string; resolution: MessageFlagResolution },
+  ): Promise<number>;
+  resolveOpenFlagsForChat(
+    orgId: string,
+    chatId: string,
+    resolved: { resolvedAt: Date; resolvedBy: string; resolution: MessageFlagResolution },
+  ): Promise<void>;
+  upsertSubscription(orgId: string, subscription: Subscription): Promise<void>;
+  removeSubscription(
+    orgId: string,
+    orgUserId: string,
+    itemType: SubscriptionItemType,
+    itemId: string,
+  ): Promise<void>;
+  subscriptionsForViewer(
+    orgId: string,
+    orgUserId: string,
+    itemType: SubscriptionItemType,
+    itemIds: string[],
+  ): Promise<Subscription[]>;
+  subscriptionsOfItem(
+    orgId: string,
+    itemType: SubscriptionItemType,
+    itemId: string,
+  ): Promise<Subscription[]>;
+  followerIds(orgId: string, postId: string): Promise<string[]>;
+  mutedAmong(
+    orgId: string,
+    itemType: SubscriptionItemType,
+    itemId: string,
+    orgUserIds: string[],
+    at: Date,
+  ): Promise<string[]>;
+  mentionsOfItem(orgId: string, itemType: MentionItemType, itemId: string): Promise<string[]>;
+  syncMentions(
+    orgId: string,
+    itemType: MentionItemType,
+    itemId: string,
+    orgUserIds: string[],
+    at: Date,
+  ): Promise<string[]>;
+  removeMentions(orgId: string, itemType: MentionItemType, itemId: string): Promise<void>;
+  listDigestRuns(): Promise<DigestRun[]>;
+  advanceDigestRun(orgId: string, communityId: string, dueAt: Date): Promise<boolean>;
+}
+
+/** Writes that emit events run through this scope so the row and the outbox
+ *  entry commit in one transaction. */
+export interface DiscussionWriteScope {
+  discussion: DiscussionRepository;
+  outbox: OutboxAppender;
+}
+export type DiscussionUnitOfWork = UnitOfWork<DiscussionWriteScope>;
+
+export interface AuthorPermissionReader {
+  permissionsOfMany(
+    orgId: string,
+    orgUserIds: string[],
+  ): Promise<Map<string, EffectivePermissions>>;
+  actorFor(orgId: string, orgUserId: string): Promise<Actor | null>;
+  systemActor(orgId: string): Actor;
+}
+
+export type PostMode = 'draft' | 'submit' | 'schedule';
+
+export interface CreatePostInput {
+  communityId: string;
+  spaceId: string;
+  title: string;
+  body: string;
+  topicId: string | null;
+  extra: JsonValue;
+  coverAssetId: string | null;
+  mode: PostMode;
+  scheduledAt: Date | null;
+}
+
+export interface UpdatePostInput {
+  title?: string;
+  body?: string;
+  topicId?: string | null;
+  extra?: JsonValue;
+  coverAssetId?: string | null;
+}
+
+export type PostPatch = Partial<
+  Pick<
+    Post,
+    | 'title'
+    | 'body'
+    | 'topicId'
+    | 'extra'
+    | 'coverAssetId'
+    | 'status'
+    | 'scheduledAt'
+    | 'publishedAt'
+    | 'removedBy'
+    | 'pinned'
+    | 'commentsClosed'
+    | 'reactionsEnabled'
+  >
+>;
+
+export interface PublishedPost {
+  postId: string;
+  spaceId: string;
+  title: string;
+  orgUserId: string | null;
+  commentCount: number;
+}
+
+export interface PostService {
+  topicsInUse(orgId: string, spaceId: string, topicIds: string[]): Promise<string[]>;
+  publishedBetween(
+    orgId: string,
+    communityId: string,
+    from: Date,
+    to: Date,
+  ): Promise<PublishedPost[]>;
+  create(input: CreatePostInput, actor: Actor): Promise<Post>;
+  update(postId: string, patch: UpdatePostInput, actor: Actor): Promise<Post>;
+  submit(postId: string, actor: Actor): Promise<Post>;
+  schedule(postId: string, scheduledAt: Date, actor: Actor): Promise<Post>;
+  unschedule(postId: string, actor: Actor): Promise<Post>;
+  publishScheduled(orgId: string, postId: string, now: Date): Promise<void>;
+  approve(postId: string, actor: Actor): Promise<Post>;
+  remove(postId: string, actor: Actor): Promise<Post | null>;
+  restore(postId: string, actor: Actor): Promise<Post>;
+  pin(postId: string, actor: Actor): Promise<Post>;
+  unpin(postId: string, actor: Actor): Promise<Post>;
+  closeComments(postId: string, actor: Actor): Promise<Post>;
+  openComments(postId: string, actor: Actor): Promise<Post>;
+  setReactions(postId: string, enabled: boolean, actor: Actor): Promise<Post>;
+  setReaction(postId: string, emoji: ReactionEmoji | null, actor: Actor): Promise<void>;
+  bookmark(postId: string, actor: Actor): Promise<void>;
+  unbookmark(postId: string, actor: Actor): Promise<void>;
+  flag(postId: string, reason: string, actor: Actor): Promise<PostFlag>;
+  resolveFlags(
+    postId: string,
+    resolution: Extract<PostFlagResolution, 'dismissed'>,
+    actor: Actor,
+  ): Promise<void>;
+  visible(postId: string, actor: Actor): Promise<{ post: Post; space: SpaceAggregate }>;
+  find(orgId: string, postId: string): Promise<Post | null>;
+}
+
+export interface ChatGuard {
+  status?: Chat['status'];
+  locked?: boolean;
+}
+
+export interface MessageGuard {
+  deleted?: boolean;
+  bodyOtherThan?: string;
+}
+
+export interface PostGuard {
+  status: PostStatus;
+  scheduledAt?: Date;
+  dueBy?: Date;
+  pinned?: boolean;
+  commentsClosed?: boolean | null;
+  reactionsEnabled?: boolean | null;
+}
+
+export interface DigestScheduleReader {
+  communitiesWithDigest(): Promise<CommunityDigest[]>;
+}
+
+export interface DigestService {
+  openDue(now: Date): Promise<void>;
+}
+
+export interface StartDirectInput {
+  communityId: string;
+  orgUserId: string;
+  body: string | null;
+  assetIds: string[];
+}
+
+export interface StartGroupInput {
+  communityId: string;
+  orgUserIds: string[];
+}
+
+export interface SendMessageInput {
+  body: string;
+  replyToId: string | null;
+  assetIds: string[];
+  clientId?: string;
+}
+
+export interface ReactionChange {
+  inserted: boolean;
+  changed: boolean;
+}
+
+/** What the chat hub reads for each change, as current state. */
+export interface ChatLiveReads {
+  activeParticipants(orgId: string, chatId: string): Promise<string[]>;
+  messageReactions(orgId: string, messageId: string): Promise<ReactionCounts>;
+}
+
+/** The chat queries the hub renders each change with, for the stream's actor. */
+export interface ChatLiveViews {
+  getMessage(messageId: string, actor: Actor): Promise<MessageDetail>;
+  getChat(chatId: string, actor: Actor): Promise<ChatDetail>;
+  getChatStates(communityId: string, actor: Actor): Promise<ChatStates>;
+}
+
+export interface ChatUnread {
+  count: number;
+  latest: { messageId: string; senderOrgUserId: string | null; body: string } | null;
+}
+
+export interface MessageReactions {
+  reactions: ReactionCounts;
+  viewerReaction?: ReactionEmoji;
+}
+
+export interface ChatSummary {
+  chat: Chat;
+  participantIds: string[];
+}
+
+export interface ChatService extends ChatLiveReads {
+  startDirect(input: StartDirectInput, actor: Actor): Promise<Chat>;
+  startGroup(input: StartGroupInput, actor: Actor): Promise<Chat>;
+  addParticipant(chatId: string, orgUserId: string, actor: Actor): Promise<Chat>;
+  leave(chatId: string, actor: Actor): Promise<Chat>;
+  accept(chatId: string, actor: Actor): Promise<Chat>;
+  decline(chatId: string, actor: Actor): Promise<Chat>;
+  send(chatId: string, input: SendMessageInput, actor: Actor): Promise<Message>;
+  editMessage(messageId: string, body: string, actor: Actor): Promise<Message>;
+  deleteMessage(messageId: string, actor: Actor): Promise<Message>;
+  setReaction(messageId: string, emoji: ReactionEmoji | null, actor: Actor): Promise<void>;
+  markRead(chatId: string, messageId: string, actor: Actor): Promise<void>;
+  block(communityId: string, orgUserId: string, actor: Actor): Promise<void>;
+  unblock(communityId: string, orgUserId: string, actor: Actor): Promise<void>;
+  flagMessage(messageId: string, reason: string, actor: Actor): Promise<MessageFlag>;
+  resolveMessageFlags(
+    messageId: string,
+    resolution: Extract<MessageFlagResolution, 'dismissed'>,
+    actor: Actor,
+  ): Promise<void>;
+  lock(chatId: string, actor: Actor): Promise<Chat>;
+  unlock(chatId: string, actor: Actor): Promise<Chat>;
+  /** One live stream of the member's chat events in the community. */
+  watch(communityId: string, actor: Actor): Promise<AsyncIterable<ChatLiveEvent>>;
+  typing(chatId: string, actor: Actor): Promise<void>;
+  chatSummary(
+    orgId: string,
+    chatId: string,
+  ): Promise<{ chat: Chat; participants: ChatUser[] } | null>;
+  latestMessageBody(orgId: string, chatId: string): Promise<string | null>;
+  unreadInChat(orgId: string, chatId: string, orgUserId: string): Promise<ChatUnread>;
+  findMessage(orgId: string, messageId: string): Promise<Message | null>;
+  isBlocked(orgId: string, communityId: string, a: string, b: string): Promise<boolean>;
+}
+
+export type SubscriptionInput =
+  { state: 'following' } | { state: 'muted'; mutedUntil?: Date | null } | { state: 'none' };
+
+export type MuteInput = Exclude<SubscriptionInput, { state: 'following' }>;
+
+export interface SubscriptionService {
+  setPost(postId: string, input: SubscriptionInput, actor: Actor): Promise<void>;
+  setSpace(spaceId: string, input: MuteInput, actor: Actor): Promise<void>;
+  setChat(chatId: string, input: MuteInput, actor: Actor): Promise<void>;
+  viewerSubscriptions(
+    orgId: string,
+    orgUserId: string,
+    itemType: SubscriptionItemType,
+    itemIds: string[],
+    at: Date,
+  ): Promise<Record<string, SubscriptionDetail>>;
+  followerIds(orgId: string, postId: string): Promise<string[]>;
+  mutedAmong(orgId: string, item: SubjectRef, orgUserIds: string[], at: Date): Promise<string[]>;
+  itemSubscriptions(orgId: string, item: SubjectRef): Promise<Subscription[]>;
+}

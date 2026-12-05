@@ -1,0 +1,4708 @@
+{
+  "upstream": "euron-sde-team/euron-open-lms",
+  "sha": "612cbe22461c58b99e44ddf8413eb7b49fe7f5c6",
+  "license_blob": "046476bafb782aaacbd90771d81bd869b3c1f504",
+  "files": [
+    {
+      "path": ".editorconfig",
+      "sha256": "db0b5524e350c72589086a3e1f429f78873dbc164ea32e25effb370a973ccc5e",
+      "size": 219
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "28b3c239e524d40ee3283b3600a329e4c4179744dc52a5e11dfd802a5b4dc5ee",
+      "size": 590
+    },
+    {
+      "path": ".gitleaks.toml",
+      "sha256": "5c6a8b446df50c65d09bbff612ad1b067b4d443ec956a6e2ad1be9710ac247b5",
+      "size": 2077
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "sha256": "8a8ff96f876d6f3a499458eff0d74d3081c9ff38377f0489b94be219c6a25fd5",
+      "size": 977
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "a426918e86c937627bcbbb5758970244c066f78567f6bd246e61af144de4e8b6",
+      "size": 3977
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "80b497f17f952971f9891f50efac2a5eb3639c0acd9147e56112e199511f0c1e",
+      "size": 1132
+    },
+    {
+      "path": "Makefile",
+      "sha256": "9ad04039accc587f9bbcd89f0642fc8be84ccc1ff153f8e0fbfb25424ae0e4f2",
+      "size": 7057
+    },
+    {
+      "path": "README.md",
+      "sha256": "154af7ac3846504154e4857b35bfa487a25975e4ea2267b51f1bd68b89d63e68",
+      "size": 43762
+    },
+    {
+      "path": "SECURITY.md",
+      "sha256": "3de5acc56ff8a2a728b3e4c76e9c879e2a9d5ca9d896a78657320352a05146ae",
+      "size": 4262
+    },
+    {
+      "path": "apps/api/package.json",
+      "sha256": "e12b9f6acf8c4f436f779bcb1abdd1b1dee3e62f3277931080d94c9a10ec29e8",
+      "size": 2155
+    },
+    {
+      "path": "apps/api/scripts/patch-db-types.mjs",
+      "sha256": "d0237a18a4bee58cfed1d6b44c2de5d78a297be9a218f3d7efeea09b5f958f37",
+      "size": 639
+    },
+    {
+      "path": "apps/api/src/@types/express.d.ts",
+      "sha256": "0ee7363e2e553fd61a55554b151e0003c2003c9c4ea66d78b1e14d1844881f7e",
+      "size": 258
+    },
+    {
+      "path": "apps/api/src/app.ts",
+      "sha256": "51113bd9ea2ace4528a751b7e31368011f2ead0c2da5f17cd819c424111b96b2",
+      "size": 4451
+    },
+    {
+      "path": "apps/api/src/cli.ts",
+      "sha256": "17d5b7ded8d4834e112e42d42cb6420cf9891b8f543a76f0497d5c4158315547",
+      "size": 1846
+    },
+    {
+      "path": "apps/api/src/controllers/admin-commerce.controller.ts",
+      "sha256": "e88aa3c082376785b5b5c80b8384ef4c85c27f603e48272fd320781db3910fec",
+      "size": 7723
+    },
+    {
+      "path": "apps/api/src/controllers/admin-course.controller.ts",
+      "sha256": "b0c9e9473b493185234aebba4d79fda6acd464a00d11552379d956fe4a062380",
+      "size": 5017
+    },
+    {
+      "path": "apps/api/src/controllers/admin-learners.controller.ts",
+      "sha256": "cbe94d0f6f09a218356b73eea57e8f0e774383c323dbc44a7d24b4156ea25dd7",
+      "size": 3377
+    },
+    {
+      "path": "apps/api/src/controllers/admin.controller.ts",
+      "sha256": "68e3c6524a5e6f9df755336dbbbedfa1ce6166e3d75122e55a125ba07efe0cb1",
+      "size": 6713
+    },
+    {
+      "path": "apps/api/src/controllers/auth.controller.ts",
+      "sha256": "f599a55b2c096048df5fb23c17a3bf75187eee692bcb8cd152f8b6322be3e981",
+      "size": 7909
+    },
+    {
+      "path": "apps/api/src/controllers/billing-webhook.controller.ts",
+      "sha256": "e95c827f12ccbbcd09805273f0ec150a426382712e207c00b749228bf6e5a572",
+      "size": 589
+    },
+    {
+      "path": "apps/api/src/controllers/billing.controller.ts",
+      "sha256": "6c359b2f5b933801056f008ff1325d66c1711c10c5b33a9e781281039e766b4d",
+      "size": 1287
+    },
+    {
+      "path": "apps/api/src/controllers/catalog.controller.ts",
+      "sha256": "b78c7c0f55b6b4c2eb0b0520bf6a51e4410284cda6ec877ecc9812f53042ef6a",
+      "size": 3844
+    },
+    {
+      "path": "apps/api/src/controllers/category.controller.ts",
+      "sha256": "685a84ea89690292abee3f05f126cb5bb891319a73cce40091f7b61c1c1e37d4",
+      "size": 1531
+    },
+    {
+      "path": "apps/api/src/controllers/certificate.controller.ts",
+      "sha256": "eec7b32c6d495d44fb0b369f23fa2565760d52fa28b85eefee6229347673be16",
+      "size": 846
+    },
+    {
+      "path": "apps/api/src/controllers/checkout.controller.ts",
+      "sha256": "3516496f277aedfd20967f2254f89ef3f6e012053ad1a5481e4c0f318e156c0a",
+      "size": 2803
+    },
+    {
+      "path": "apps/api/src/controllers/classroom.controller.ts",
+      "sha256": "d2c02efa609e0493e738fa3052503f7c2dfa9e0859106948e32cb595d2501705",
+      "size": 3181
+    },
+    {
+      "path": "apps/api/src/controllers/curriculum.controller.ts",
+      "sha256": "e94566eaaa5ebe2dd92e66979a0c0f3eb0a52360887c03af68c42c558d9601d5",
+      "size": 6190
+    },
+    {
+      "path": "apps/api/src/controllers/device.controller.ts",
+      "sha256": "923631eddeab82dc1d7077cde5567fede997b0940c303a898f961734b2cc22a0",
+      "size": 2281
+    },
+    {
+      "path": "apps/api/src/controllers/evs.controller.ts",
+      "sha256": "90edd82ca637f4b2c11a5612c12649ae110f80b4618be23576d048cee1794f43",
+      "size": 842
+    },
+    {
+      "path": "apps/api/src/controllers/grading.controller.ts",
+      "sha256": "59ea87950bc74d02f995dadd5e7a990d5bf834bb75bb7bd81dcf07a64e14133c",
+      "size": 1893
+    },
+    {
+      "path": "apps/api/src/controllers/media.controller.ts",
+      "sha256": "efbdf4689b45769f7ca48970b89d5eb25e1fbb60a93efc922aa712a0667890af",
+      "size": 4268
+    },
+    {
+      "path": "apps/api/src/controllers/meta.controller.ts",
+      "sha256": "b09d35860f49da5144c551226724ae42d41c57cd2749662245561b079047d60d",
+      "size": 4965
+    },
+    {
+      "path": "apps/api/src/controllers/moderation.controller.ts",
+      "sha256": "5b99f612ed5a859ef8a58e540896c91d1e024dd11224c613522166fa8324eb3c",
+      "size": 963
+    },
+    {
+      "path": "apps/api/src/controllers/my-learning.controller.ts",
+      "sha256": "cf22210130c3477a846843933613fab439238757d614be6e34f103442dfff307",
+      "size": 1276
+    },
+    {
+      "path": "apps/api/src/controllers/notification.controller.ts",
+      "sha256": "bc1e910bdb69410ca3e79eb3bdb0236a67f283d8603d4ebcc66ad093af9e8437",
+      "size": 1053
+    },
+    {
+      "path": "apps/api/src/controllers/qa.controller.ts",
+      "sha256": "d5a5226174cf55c184770988f8a4f1fdbc133a130b88fa8c57a732e8759381ef",
+      "size": 3092
+    },
+    {
+      "path": "apps/api/src/controllers/question.controller.ts",
+      "sha256": "d6ad5e5c0ee5f9adbdaf758c9df8e2e76ffaf23fd427391e77d66366bf7ccd58",
+      "size": 2411
+    },
+    {
+      "path": "apps/api/src/controllers/quiz.controller.ts",
+      "sha256": "8a5ee38d2d797db40a8dcdf3a9d91d270c3c323fe1ceee53dcc8760432bef724",
+      "size": 1761
+    },
+    {
+      "path": "apps/api/src/controllers/report.controller.ts",
+      "sha256": "01862cc11bf42aa1aeb7c7dac8a2cf0f8d88a810c18f8c8ded20623c989a74a7",
+      "size": 736
+    },
+    {
+      "path": "apps/api/src/controllers/review.controller.ts",
+      "sha256": "3ad8c86a8f45be5e8f07d8984fa36dc795f5e8bf0b37ca193eaacc36f0c67822",
+      "size": 1424
+    },
+    {
+      "path": "apps/api/src/controllers/staff.controller.ts",
+      "sha256": "9d8124c1e8256add21ff982ddc021f6be1650ba44628b2d730d3bdfc6aaa356d",
+      "size": 1037
+    },
+    {
+      "path": "apps/api/src/controllers/submission.controller.ts",
+      "sha256": "869e3574a2056885f0086291cfbb443d383a6ed5836c83e99e72d78c0a02cbb2",
+      "size": 1000
+    },
+    {
+      "path": "apps/api/src/controllers/user.controller.ts",
+      "sha256": "06e73d5a2aa58d446c4d09dfaaa4ec01688847d3b2604611b83343eaefe7d238",
+      "size": 2091
+    },
+    {
+      "path": "apps/api/src/core/aws.ts",
+      "sha256": "1f6345c07beba873844a099d4cfc235f29ca7a3ce17bef064570e405581dd321",
+      "size": 530
+    },
+    {
+      "path": "apps/api/src/core/config.ts",
+      "sha256": "4dc745498a4196171dbb03d0203475113bf493fc5060368f318dfcb369610b98",
+      "size": 15801
+    },
+    {
+      "path": "apps/api/src/core/context.ts",
+      "sha256": "0d82c445e555b3ce659d101cea623e2d5eca3136fd58b07f1997413793914107",
+      "size": 2109
+    },
+    {
+      "path": "apps/api/src/core/cursor.ts",
+      "sha256": "934d90e426d6e73e708b6d9132cbd1724d36f458a37c684475575ac9a1261366",
+      "size": 2169
+    },
+    {
+      "path": "apps/api/src/core/data-dir.ts",
+      "sha256": "1a81ef51fa28d0ab14f6310e1138001e393faaa22a573c0a0edaefbfcdd57d03",
+      "size": 311
+    },
+    {
+      "path": "apps/api/src/core/effects.ts",
+      "sha256": "c8d9ef8fd3fb22ea6b6f6bec01a9fce63c53d5f2de6ef7db753123bf57263610",
+      "size": 1953
+    },
+    {
+      "path": "apps/api/src/core/errors.ts",
+      "sha256": "b149f5c9fdc25830a513a054bde67255ea8a5551306697fba928d1263d7331ad",
+      "size": 1844
+    },
+    {
+      "path": "apps/api/src/core/ids.ts",
+      "sha256": "e0f7025ec2b55aa776fafd2009e5cd6914fb44a3b97f93efc5ae7aea05b2963b",
+      "size": 366
+    },
+    {
+      "path": "apps/api/src/core/logger.ts",
+      "sha256": "27416ce64bdf488f0370579c518f8dc1d7c8c2eeb711cb55e90692a21556b480",
+      "size": 1682
+    },
+    {
+      "path": "apps/api/src/core/validate.ts",
+      "sha256": "9d1bce7df0b4a21e53570c7618906c9606f870815d7437cdcab2a1d030c0dce7",
+      "size": 1328
+    },
+    {
+      "path": "apps/api/src/db/connection-config.ts",
+      "sha256": "f6213e832363396604fccdb8fefb818b695eb0cd73277f2ea8da962aec6668bf",
+      "size": 5011
+    },
+    {
+      "path": "apps/api/src/db/kysely.ts",
+      "sha256": "15caf8b36c17bd7841c3c82ead8ed71ffe2bbcb911a86b70502fbfb6719d2807",
+      "size": 2504
+    },
+    {
+      "path": "apps/api/src/db/types.ts",
+      "sha256": "80a2e00e856a4bf3c90fbd7fce3362c7c99123cb9acee81d55637f9c75550c4e",
+      "size": 20545
+    },
+    {
+      "path": "apps/api/src/demo/commerce.ts",
+      "sha256": "cb3a40af7ec91e83e758eab769ec8336c87ebb744056049b239c1a0d40169240",
+      "size": 14596
+    },
+    {
+      "path": "apps/api/src/demo/content.ts",
+      "sha256": "8be6b13cbd811b5d30d4abd2a17514608e1d4472b2e66b85dbc9eb2a2aeaa65d",
+      "size": 29494
+    },
+    {
+      "path": "apps/api/src/demo/fulfil.ts",
+      "sha256": "3f4f0d22106bc4ec6bb61683cfd101ddf5506f1521bb5495280f74c944faf128",
+      "size": 2456
+    },
+    {
+      "path": "apps/api/src/demo/seed.ts",
+      "sha256": "b2116c7885bc732e00ce1825079bdcb33f2e36ff3f6306ec64d5ebf056e689ba",
+      "size": 32229
+    },
+    {
+      "path": "apps/api/src/domain/admin-permissions.ts",
+      "sha256": "2d2aec6e4309b8a5b9e42652e377a643ae4733a2334329c0364c7a691dbea7d0",
+      "size": 2078
+    },
+    {
+      "path": "apps/api/src/domain/authoring-rules.ts",
+      "sha256": "c51327275b17cdb9440c06a9a3942a788d90d6a109f9f7e249a64b747a708ef8",
+      "size": 11411
+    },
+    {
+      "path": "apps/api/src/domain/catalog-filters.ts",
+      "sha256": "03e1f2170c2049b3b48be34246e10bebfa99e1e7bac40151c505bd5e1e326c1d",
+      "size": 1805
+    },
+    {
+      "path": "apps/api/src/domain/curriculum.ts",
+      "sha256": "a30c95202d0cd67e1c5d1916c1d1c5251334d7e43434f841c4739614b402225b",
+      "size": 2225
+    },
+    {
+      "path": "apps/api/src/domain/display-name.ts",
+      "sha256": "2317760eb1ed6f4613f62cb51825286c03925da1439feaf2b8cdb8b202b92445",
+      "size": 983
+    },
+    {
+      "path": "apps/api/src/domain/entitlements.ts",
+      "sha256": "c9de57ee1dee5507179de69700558c6865fade330a786eba35a72f8c61236a30",
+      "size": 4865
+    },
+    {
+      "path": "apps/api/src/domain/markdown.ts",
+      "sha256": "e7eeba73c4f48ad321d8355f4559a52456a7af0e25c335f0952f1985af9bd347",
+      "size": 2694
+    },
+    {
+      "path": "apps/api/src/domain/media-rules.ts",
+      "sha256": "67d03a658811068abdbcd98a3266d5f19047dfbbf6a5c35cd3ba3f2928740e5e",
+      "size": 12977
+    },
+    {
+      "path": "apps/api/src/domain/orders.ts",
+      "sha256": "ace27bd2a599f93f88ea00623d82f06d41f6820f10f9baa5064957eee867ab3a",
+      "size": 2791
+    },
+    {
+      "path": "apps/api/src/domain/pricing.ts",
+      "sha256": "4a5f48a899aaefd962d28c1fa12c6c4896bd39f59e021cacfca08732bd539505",
+      "size": 6064
+    },
+    {
+      "path": "apps/api/src/domain/progress.ts",
+      "sha256": "5307154f8a67f06b7834cd28cce491332d48c8d49a2cb0901f1faac0771b2730",
+      "size": 3379
+    },
+    {
+      "path": "apps/api/src/domain/quiz.ts",
+      "sha256": "1a80214d1aa151a8edf967e97478288dc74fb466175b60be5dd494abf0e44379",
+      "size": 5347
+    },
+    {
+      "path": "apps/api/src/domain/rubric.ts",
+      "sha256": "d4e1de83bf7fb5cc1e8197b7d698de5a1d82945874aef338be13adcb4d0df30c",
+      "size": 2076
+    },
+    {
+      "path": "apps/api/src/domain/safe-url.ts",
+      "sha256": "f7613833be8b644e8e350dc3568fb0e0f8c2811724f983be220046c885001d72",
+      "size": 3514
+    },
+    {
+      "path": "apps/api/src/domain/search-text.ts",
+      "sha256": "a0d0783166ec6a35ccea4154905f98a7e6c199c27d81434b58c2cd7864ccea60",
+      "size": 977
+    },
+    {
+      "path": "apps/api/src/domain/slug.ts",
+      "sha256": "5d536038f7ec794c5eb755f6cb6dad703d452e1599b9254aa67bcd84378b490a",
+      "size": 478
+    },
+    {
+      "path": "apps/api/src/domain/username.ts",
+      "sha256": "2936028583edbd9d643ba012378226c12f02adde4a3ca1cf22dda2cdaa375f75",
+      "size": 1857
+    },
+    {
+      "path": "apps/api/src/index.ts",
+      "sha256": "dcef8e663d7e90c542a7694b05e9a75aca7ffb865bacb7561166edfade5900c4",
+      "size": 1953
+    },
+    {
+      "path": "apps/api/src/integrations/ai/gemini.ts",
+      "sha256": "eaabc77e81ddeb4d2603e49f0b1876f1b144ac79be64ac25125cebc335315b33",
+      "size": 2508
+    },
+    {
+      "path": "apps/api/src/integrations/ai/index.ts",
+      "sha256": "9835c69db88d952c300ef40131650bca7e22f45b759f787466275751e3000f7c",
+      "size": 1210
+    },
+    {
+      "path": "apps/api/src/integrations/ai/openai.ts",
+      "sha256": "099c92999afeb0df9bb8bc255cce8ad354544f7de070edc39149410ce7f31054",
+      "size": 1815
+    },
+    {
+      "path": "apps/api/src/integrations/ai/provider.ts",
+      "sha256": "130b82196393d40ee18640e6dc73622f520889f1048ae8edca10f75545240316",
+      "size": 682
+    },
+    {
+      "path": "apps/api/src/integrations/ai/tasks.ts",
+      "sha256": "764184ade1cdc1a0551526b01c098c9ffa2f2c9d04270be53a56ab1b8becd53e",
+      "size": 8404
+    },
+    {
+      "path": "apps/api/src/integrations/evs.ts",
+      "sha256": "4c9ea13657039e4b95d57825607f71f70b8026819049ce7e47f8e017d130dc6d",
+      "size": 6277
+    },
+    {
+      "path": "apps/api/src/integrations/mail/admin-templates.ts",
+      "sha256": "c6a07df3402b670d1e9b8f65c64a2576f2f2872f6fac859c450900755756ab37",
+      "size": 3838
+    },
+    {
+      "path": "apps/api/src/integrations/mail/commerce-templates.ts",
+      "sha256": "00db2f6b158ff58c4e173c941e66c64e76b9734295cacea2a191f4db480bd5b7",
+      "size": 2887
+    },
+    {
+      "path": "apps/api/src/integrations/mail/mailer.ts",
+      "sha256": "db802d1900b154e69b719dcdedf4e23c53864b214d364f60e7655826dacb61df",
+      "size": 3753
+    },
+    {
+      "path": "apps/api/src/integrations/mail/templates.ts",
+      "sha256": "6173c0aecaaa849b79a7f40a90bd41b247678525c1980d05252e1c4fa4fd6a1d",
+      "size": 4427
+    },
+    {
+      "path": "apps/api/src/integrations/push/fcm.ts",
+      "sha256": "a084b8cbb094f70615a26ddb8842fdcc7bfb44b5fbcb5427031021056159a806",
+      "size": 6176
+    },
+    {
+      "path": "apps/api/src/integrations/push/index.ts",
+      "sha256": "c8c36ff09702727c24c65af06a4b901a23e19f1ea84007102fd610c8834288b8",
+      "size": 1980
+    },
+    {
+      "path": "apps/api/src/integrations/push/provider.ts",
+      "sha256": "9bfea1074b94599b8ddd49cb8c11cc46f3bd501db726a6f80ba61f82420db24a",
+      "size": 677
+    },
+    {
+      "path": "apps/api/src/integrations/redis.ts",
+      "sha256": "c032e0f9bde61a846c3814d20ca200265c24461ef7e0f18573f13122a38924f3",
+      "size": 1201
+    },
+    {
+      "path": "apps/api/src/integrations/storage.ts",
+      "sha256": "2e8ce6ff28ad5eca46d149818708d2d5bfa5825c226b8d8e2832db6380d2902f",
+      "size": 8962
+    },
+    {
+      "path": "apps/api/src/jobs/assessment.jobs.ts",
+      "sha256": "a5ef49b798eeb04e8016beed84bf0a806f3cd261ff30b1f8f8370c75eed54869",
+      "size": 844
+    },
+    {
+      "path": "apps/api/src/jobs/billing.jobs.ts",
+      "sha256": "ad5fd6dc69a64c30fb3cafa8cf022b76f4e80444b5f01c80503dcbc87c3e8de3",
+      "size": 3734
+    },
+    {
+      "path": "apps/api/src/jobs/index.ts",
+      "sha256": "f13e6d1da7fc60236cffa86bed693ed8e424066356df5351d73ad9fc0ca70945",
+      "size": 666
+    },
+    {
+      "path": "apps/api/src/jobs/learning.jobs.ts",
+      "sha256": "a8de8c4df424aa6df38a847f4c019caa25a192f103064eac1fc6a9f801a56e55",
+      "size": 488
+    },
+    {
+      "path": "apps/api/src/jobs/maintenance.jobs.ts",
+      "sha256": "260965b0de1d80cae8f69f2fffb9634d82717a874a2f6f99d27a2765f9a27dbb",
+      "size": 11013
+    },
+    {
+      "path": "apps/api/src/jobs/registry.ts",
+      "sha256": "7c44d67ad50d3ad547aa7cfb149ef34f9110f6738054dc93f4cc22e5cc8ab20c",
+      "size": 3708
+    },
+    {
+      "path": "apps/api/src/middleware/auth.ts",
+      "sha256": "132e55d5de99b715de21e35fc6ab5f2eeae69ea750470d2634dec01be4f00b22",
+      "size": 2998
+    },
+    {
+      "path": "apps/api/src/middleware/http.ts",
+      "sha256": "054a6ee89755141c63af579fce7a5fc7c01b57b1c8c908aa4e4822a5bbe24072",
+      "size": 490
+    },
+    {
+      "path": "apps/api/src/middleware/rate-limit.ts",
+      "sha256": "752257c590c61d328e43e50fb8e98bfd61c2a954c5bf8880533d789c2178f916",
+      "size": 3957
+    },
+    {
+      "path": "apps/api/src/presenters/admin-course.presenter.ts",
+      "sha256": "1dbd3f06042ad38fdd91ea2acb3ee9cb5e55d7a48518d989131151841bd9bbb2",
+      "size": 5574
+    },
+    {
+      "path": "apps/api/src/presenters/admin-learners.presenter.ts",
+      "sha256": "fa76a6f520016c58645f7b55c0bdd6f804474f6a24069af978f3f56396bb4b05",
+      "size": 6258
+    },
+    {
+      "path": "apps/api/src/presenters/attempt.presenter.ts",
+      "sha256": "f720a7271c918405ce8add2c6b452536ac83f00a595ddc0740db98f371b178ab",
+      "size": 4009
+    },
+    {
+      "path": "apps/api/src/presenters/bundle-admin.presenter.ts",
+      "sha256": "86a80658febd0b97c65ea0c4c48978980fc1bb6e6618fffec204b0355f038e96",
+      "size": 1398
+    },
+    {
+      "path": "apps/api/src/presenters/catalog.presenter.ts",
+      "sha256": "d791314410cd1f65985fb830c14c9749d659f2adfe1afc459f8cfbdb5f171e9c",
+      "size": 3825
+    },
+    {
+      "path": "apps/api/src/presenters/category.presenter.ts",
+      "sha256": "a23b07e3b82722a69a5ee946a8ee4920b129afd00802cb86fab0db3974763dff",
+      "size": 342
+    },
+    {
+      "path": "apps/api/src/presenters/certificate.presenter.ts",
+      "sha256": "2dc98ef3992b1e098fc1d39e20665092d5668876f807bb6fd4a07a60b6077ff9",
+      "size": 1565
+    },
+    {
+      "path": "apps/api/src/presenters/classroom.presenter.ts",
+      "sha256": "33a64aee9069436f554a1511eb1fb02105bd09f5f5e548f52e6b43479f8fd27e",
+      "size": 1813
+    },
+    {
+      "path": "apps/api/src/presenters/coupon.presenter.ts",
+      "sha256": "667eb5662fff99cd130f08c8bdd0dd1521294738273522f3b070d7d727aecd37",
+      "size": 2112
+    },
+    {
+      "path": "apps/api/src/presenters/course-card.presenter.ts",
+      "sha256": "82ee97ae464ac6c3dec32f25856208aad11acad58069c58f5993bcd3d2456cea",
+      "size": 6331
+    },
+    {
+      "path": "apps/api/src/presenters/curriculum.presenter.ts",
+      "sha256": "ab072bd33fd77dc572dd059d00642acdeccd4d7f36d9d4d023a754d299ca59d8",
+      "size": 4142
+    },
+    {
+      "path": "apps/api/src/presenters/grading.presenter.ts",
+      "sha256": "5072d41a64f4c6fc5de7bede46b503a0242805dc505716707d0f6630311e35b2",
+      "size": 4299
+    },
+    {
+      "path": "apps/api/src/presenters/media.presenter.ts",
+      "sha256": "e7056eab0823f7e39e96a1cb49041918389d88a0ae1e24139f7697ff0fefb6d4",
+      "size": 2460
+    },
+    {
+      "path": "apps/api/src/presenters/note.presenter.ts",
+      "sha256": "98683f2d60dd388d154a23ae25c8bd2bc0fc63c2d9d2a1d0fe417058a48c3ba5",
+      "size": 550
+    },
+    {
+      "path": "apps/api/src/presenters/notification.presenter.ts",
+      "sha256": "cdb8b7948aabbc1254a8f47d0c98580180fb126cafd0907a0a75d15f78ffeb4e",
+      "size": 954
+    },
+    {
+      "path": "apps/api/src/presenters/order.presenter.ts",
+      "sha256": "6611accd211508e088ff7106a715d8bd508facabc7f790ec21119e568bf2ab6b",
+      "size": 7990
+    },
+    {
+      "path": "apps/api/src/presenters/plan.presenter.ts",
+      "sha256": "9b4fcb98acada36595cb82813938d4255a58562b3baf486cc8a2763fc97ed958",
+      "size": 3443
+    },
+    {
+      "path": "apps/api/src/presenters/qa.presenter.ts",
+      "sha256": "7c3f4141ac1a6dc620088c6af9b0b91815e7254a11ea6bb6c93fa30aa9b7eaa0",
+      "size": 2211
+    },
+    {
+      "path": "apps/api/src/presenters/question.presenter.ts",
+      "sha256": "04ad0c275cb9d09dee852da4d13c269fb3a6558abd1ec189b6ef7652b82b2656",
+      "size": 1036
+    },
+    {
+      "path": "apps/api/src/presenters/report.presenter.ts",
+      "sha256": "1c52099b1463087bc6c39ce9768782137dff4633bb6308f26ce84b5c51ac876c",
+      "size": 3774
+    },
+    {
+      "path": "apps/api/src/presenters/review.presenter.ts",
+      "sha256": "f73f7b4aba048b90c7a68465f582a35a9b76a5667fbd20331615b0c003e409c1",
+      "size": 1436
+    },
+    {
+      "path": "apps/api/src/presenters/submission.presenter.ts",
+      "sha256": "a1a7bf495c2b628c39bbea8664f652a5d46f49d347f7cca39be2020938778354",
+      "size": 1999
+    },
+    {
+      "path": "apps/api/src/presenters/subscription.presenter.ts",
+      "sha256": "27462be8214fb7935e163199f888be0291946b8f6cbe50ba0cdab3257e3cb67a",
+      "size": 3651
+    },
+    {
+      "path": "apps/api/src/presenters/user.presenter.ts",
+      "sha256": "b4c31a892fc3a0e378b31ff1a50a9812117c0a7264283f657557f674b718044d",
+      "size": 3020
+    },
+    {
+      "path": "apps/api/src/repositories/admin-course.repository.ts",
+      "sha256": "247e078a4a9e2137f16492063c77919b001f45651c128a23e67aaea36f61782f",
+      "size": 12146
+    },
+    {
+      "path": "apps/api/src/repositories/admin-learners.repository.ts",
+      "sha256": "d1f3fdca02e5cd5ae782da99010e0ac7339112400d7b5da5037d990d2f06dc53",
+      "size": 5547
+    },
+    {
+      "path": "apps/api/src/repositories/admin-stats.repository.ts",
+      "sha256": "f5cddf2c3311d8e8b538c2036d1c07476f807c630023942045c15e4b199c3ad3",
+      "size": 10344
+    },
+    {
+      "path": "apps/api/src/repositories/attempt.repository.ts",
+      "sha256": "b3aa89832b5fbc7949af52b1ae618f209cb75ace4bd3bb298439667a6099a01c",
+      "size": 4511
+    },
+    {
+      "path": "apps/api/src/repositories/audit.repository.ts",
+      "sha256": "fe6363c4d10315c3b20430739f8407a34a1c3f599775d5116dc5c118453fee73",
+      "size": 1456
+    },
+    {
+      "path": "apps/api/src/repositories/auth-token.repository.ts",
+      "sha256": "fe79a17f5b7bc44f1aa89d95a44fe556c8b8c7755d14f56d96868247d5a78887",
+      "size": 1188
+    },
+    {
+      "path": "apps/api/src/repositories/bundle-admin.repository.ts",
+      "sha256": "3af3488a5f0b51e15cb8770287a53fbf58664e96d0215a9c772bb4c0113de592",
+      "size": 1646
+    },
+    {
+      "path": "apps/api/src/repositories/catalog.repository.ts",
+      "sha256": "a97f95320ceddce6d76a19f9bf5f48c0523795709f945133815b1a4a2b5a6747",
+      "size": 17721
+    },
+    {
+      "path": "apps/api/src/repositories/category.repository.ts",
+      "sha256": "d698e99a2136b63664c39d4d041489adecf88ada09984ed4f22b34e2b53fd054",
+      "size": 3254
+    },
+    {
+      "path": "apps/api/src/repositories/certificate.repository.ts",
+      "sha256": "b2206d7517f22409c04b9bcc1e470ff462e6137f477b07a683b8b20146e507cb",
+      "size": 1530
+    },
+    {
+      "path": "apps/api/src/repositories/classroom.repository.ts",
+      "sha256": "4e51e8131a01bf964bde076bfa646c411972ff94e3d152596da51a1d0c5a8ecb",
+      "size": 6499
+    },
+    {
+      "path": "apps/api/src/repositories/coupon.repository.ts",
+      "sha256": "816a5340db330ace956a9157dbdfdc8a166838842d0a9e6cdd3bd30b3e335aa4",
+      "size": 4080
+    },
+    {
+      "path": "apps/api/src/repositories/course-card.repository.ts",
+      "sha256": "a05bb5a0deeb9919cdf57d0f9be0bf8bd0832fd7c5abde7228479c8355f78907",
+      "size": 3572
+    },
+    {
+      "path": "apps/api/src/repositories/curriculum.repository.ts",
+      "sha256": "1a4808600329e15b4368900c78b8cc6a457746f0f531de7d15bdb5d12beed564",
+      "size": 10127
+    },
+    {
+      "path": "apps/api/src/repositories/invoice.repository.ts",
+      "sha256": "2003ca7188c2d51094a406b8fd2893ac77006461f9234b450741c841d65d0a48",
+      "size": 3426
+    },
+    {
+      "path": "apps/api/src/repositories/keyset.ts",
+      "sha256": "cb2ef5d5632c20675c9846f9d544d4d3aa6fff7b54dbe4f4ec9a27b978ccc133",
+      "size": 4730
+    },
+    {
+      "path": "apps/api/src/repositories/media.repository.ts",
+      "sha256": "3e3efde431612461cc6a7bb8775f378153f594f1eac94ed7717890cc85783658",
+      "size": 3655
+    },
+    {
+      "path": "apps/api/src/repositories/my-learning.repository.ts",
+      "sha256": "adca90031f76aa62dc6f56dbb872c0f475f6b19bd6fbe682557e3923549126df",
+      "size": 8258
+    },
+    {
+      "path": "apps/api/src/repositories/note.repository.ts",
+      "sha256": "effa5a39b743548162e6bd96357ebfd99917e5f01c8b6e886ec9b68e483eb719",
+      "size": 2618
+    },
+    {
+      "path": "apps/api/src/repositories/notification.repository.ts",
+      "sha256": "0594790ebbcc1f2aab398b0632929dd75ab45a6f3a3a8d9e296066d168f32f68",
+      "size": 1442
+    },
+    {
+      "path": "apps/api/src/repositories/offline-download.repository.ts",
+      "sha256": "db462cd0e429db629438a29438aa5a0e53f44dc2d23bd834eb35ec2141708b46",
+      "size": 4785
+    },
+    {
+      "path": "apps/api/src/repositories/order.repository.ts",
+      "sha256": "2cd63dc0d230711d7030de013f9c6d1f91b08b5711efc1b26037ce140302f70b",
+      "size": 11095
+    },
+    {
+      "path": "apps/api/src/repositories/plan.repository.ts",
+      "sha256": "c21f0a79b328252d148a13bcf615cb93e293e626f6dc3fae79c493ae928d4139",
+      "size": 2841
+    },
+    {
+      "path": "apps/api/src/repositories/price.repository.ts",
+      "sha256": "0eeedbbcfebe9a1969fd6cfc9984dd2f468cbfae11e017b3a57495642448a9ca",
+      "size": 3002
+    },
+    {
+      "path": "apps/api/src/repositories/push-device.repository.ts",
+      "sha256": "dd59a75be73ddf8ef3f287c6521a4d3ed66d80669646499359c57bff1be77210",
+      "size": 1805
+    },
+    {
+      "path": "apps/api/src/repositories/qa.repository.ts",
+      "sha256": "3301f9c00c716c7c70bbae83eb0b6d76951961d2535251b7ed81c3fa9542acc5",
+      "size": 5318
+    },
+    {
+      "path": "apps/api/src/repositories/question.repository.ts",
+      "sha256": "5987704e34deaaec80e2f08acdfc2ba634616af8bdb7badaeba7c280dda2a81a",
+      "size": 3222
+    },
+    {
+      "path": "apps/api/src/repositories/quiz.repository.ts",
+      "sha256": "aacaf7e575a605d7462feaff29633022bd2ce78f569981a1bf6d8a2d7bc7cf5b",
+      "size": 3068
+    },
+    {
+      "path": "apps/api/src/repositories/recovery-code.repository.ts",
+      "sha256": "4ce94b3e741319b3c8fc1ef3ea344f21fb47209ae1323ec441e064c54dad7129",
+      "size": 1586
+    },
+    {
+      "path": "apps/api/src/repositories/refund.repository.ts",
+      "sha256": "3f3cb71ab2216fbfc5e45e4249b7c53337ebcb98efa03ab70286c95f8964b6da",
+      "size": 2440
+    },
+    {
+      "path": "apps/api/src/repositories/report.repository.ts",
+      "sha256": "07d456e4dbf6d37454554aa21e142f7d6d15ed9a6a6b51142e289d94cf340a6f",
+      "size": 3606
+    },
+    {
+      "path": "apps/api/src/repositories/review.repository.ts",
+      "sha256": "478cccab4612882864cb48776c12d6616d718613260f3b4bace367740daa3f51",
+      "size": 3921
+    },
+    {
+      "path": "apps/api/src/repositories/session.repository.ts",
+      "sha256": "7d1cac4996ad7d854c106d3ac9b1038b1f35413103d123b5728184c854b34eb1",
+      "size": 2029
+    },
+    {
+      "path": "apps/api/src/repositories/staff.repository.ts",
+      "sha256": "b3266ac3755468c62735a5303b5ca8efbe2861c80a8bf16d2a882d1bb2fc5238",
+      "size": 1411
+    },
+    {
+      "path": "apps/api/src/repositories/submission.repository.ts",
+      "sha256": "b06fe1a98de2e3e3d1132046958a7bf4afbee6eee382a41b8131bbacc492789a",
+      "size": 6205
+    },
+    {
+      "path": "apps/api/src/repositories/subscription.repository.ts",
+      "sha256": "995956ca396b3f0d172871a6f2053c4053e02b39165f22b2fed6031c4415fcc2",
+      "size": 5081
+    },
+    {
+      "path": "apps/api/src/repositories/text-search.ts",
+      "sha256": "2596e5e9e9dc439406ad743047a168a517be390c467d1129735a517bf63e542e",
+      "size": 1591
+    },
+    {
+      "path": "apps/api/src/repositories/user.repository.ts",
+      "sha256": "0f729789a09a3f12dd67f72b0b7e97e3ca173d79fc9107a0e47529ddae458842",
+      "size": 3560
+    },
+    {
+      "path": "apps/api/src/routes/admin-catalog.routes.ts",
+      "sha256": "8cb2d3221fc5c26e4dcae7d0be64abb4789ee89870024ed12aa612d59f1963bd",
+      "size": 1015
+    },
+    {
+      "path": "apps/api/src/routes/admin-commerce.routes.ts",
+      "sha256": "234378ba7bd07c029e0fd0785ad8513144defbe354c69d448f2f8a13d124a293",
+      "size": 3486
+    },
+    {
+      "path": "apps/api/src/routes/admin-courses.routes.ts",
+      "sha256": "e659368725438803bfffe407d00036824f6cb5f95b2a984e7106f9286ed25287",
+      "size": 6241
+    },
+    {
+      "path": "apps/api/src/routes/admin-evs.routes.ts",
+      "sha256": "554fcd904db429ef44f3f905fd932b0377c0dcfa2f7b8d794fc76a2d6e8d8b4b",
+      "size": 713
+    },
+    {
+      "path": "apps/api/src/routes/admin-grading.routes.ts",
+      "sha256": "69ced79fe4d8545c2bbe15237fa1a052fb1eb8b575627c6714778759bbd104d4",
+      "size": 1270
+    },
+    {
+      "path": "apps/api/src/routes/admin-moderation.routes.ts",
+      "sha256": "9ecfe48767278c6ef47a83cacb5b2ef4e8846b6dae55535b4fef464cff2d825a",
+      "size": 732
+    },
+    {
+      "path": "apps/api/src/routes/admin.routes.ts",
+      "sha256": "a14981d8b88471f8e63cdd731eb328f91c93be9fcec72f55e2d06b7ed595247b",
+      "size": 6265
+    },
+    {
+      "path": "apps/api/src/routes/assessments.routes.ts",
+      "sha256": "4557c1b1a872badf38735d27cd3e96bed63bb58a1476fd99df19f723a8a365ef",
+      "size": 2079
+    },
+    {
+      "path": "apps/api/src/routes/auth.routes.ts",
+      "sha256": "bb75e0170c123e01bf1d87a0672478b30368ce7fd6e937a450ff0e087e7ab5be",
+      "size": 2866
+    },
+    {
+      "path": "apps/api/src/routes/billing.routes.ts",
+      "sha256": "9a3e6f741b2f3dd9a789ded08b6a4ba0a9ee0db0651b437c98218efc13c1e310",
+      "size": 1286
+    },
+    {
+      "path": "apps/api/src/routes/catalog.routes.ts",
+      "sha256": "4f064d3b29eb8c7355eaffbbe0fd60a6326fac2f16f68deab50a6c351f7c2271",
+      "size": 3140
+    },
+    {
+      "path": "apps/api/src/routes/certificates.routes.ts",
+      "sha256": "a4dd5aa15464fd1b0b2e2e92c345849e807461dd4afeaf07c3406ba852d824fc",
+      "size": 806
+    },
+    {
+      "path": "apps/api/src/routes/checkout.routes.ts",
+      "sha256": "83112fd86216223c7e941c47bfa85eb21374a2455063141e25c55473224f9fd6",
+      "size": 2163
+    },
+    {
+      "path": "apps/api/src/routes/community.routes.ts",
+      "sha256": "bce490fac7104b5ea9ac0cb917588260ad3bfe9992032f215d98009bd6a4e17d",
+      "size": 2811
+    },
+    {
+      "path": "apps/api/src/routes/evs-webhook.routes.ts",
+      "sha256": "1f47000bd4123cfb97b1039439e8d4676af1bb0e35d36e6bd0cfecbaf6c28429",
+      "size": 587
+    },
+    {
+      "path": "apps/api/src/routes/index.ts",
+      "sha256": "6ac849c90d959cf57d38b2b6adb4b3622950786c64f0356199f1ce69dd84d23c",
+      "size": 2558
+    },
+    {
+      "path": "apps/api/src/routes/learn.routes.ts",
+      "sha256": "3654c1d38469a5c047e9bf5833b4cd48b9117de1eb38c2900e28b0274d7efd05",
+      "size": 3867
+    },
+    {
+      "path": "apps/api/src/routes/media.routes.ts",
+      "sha256": "28ef6571dc6440eebdb637b10256db92b6a969cce32efeb0ebfbb144089dd9cd",
+      "size": 1159
+    },
+    {
+      "path": "apps/api/src/routes/meta.routes.ts",
+      "sha256": "3972b7e03f4cb1fdc39c73f0451000215c599ba1f19ea50935253f91cfb21cb0",
+      "size": 566
+    },
+    {
+      "path": "apps/api/src/routes/my.routes.ts",
+      "sha256": "ae0e866c1877a9d41078faaf6f1e6facb858bf99f25604d7af1b2d06767340c2",
+      "size": 2317
+    },
+    {
+      "path": "apps/api/src/routes/notifications.routes.ts",
+      "sha256": "e24a6e2c204b0d51e2d543f82034492432db9777128cf08fff9d2fa31305aa49",
+      "size": 648
+    },
+    {
+      "path": "apps/api/src/routes/users.routes.ts",
+      "sha256": "b983e2e02482271403f030eff497d5bf594f3614d4a4311478b44bbd3d3313ba",
+      "size": 1559
+    },
+    {
+      "path": "apps/api/src/routes/webhooks.routes.ts",
+      "sha256": "eae71f1eda47e820a4609676bc07da4c4d869376aa527c6a8e42b685c67ed01a",
+      "size": 644
+    },
+    {
+      "path": "apps/api/src/security/passwords.ts",
+      "sha256": "a7f4f23022da815b143c702d1ec0a708fdaa32b7d0582d7b7d243bc3dbe78829",
+      "size": 1009
+    },
+    {
+      "path": "apps/api/src/security/tokens.ts",
+      "sha256": "6ede56a989311cfa8787377df699824eb469e8e9d4c7fcd514dfa19da85a8a62",
+      "size": 1891
+    },
+    {
+      "path": "apps/api/src/security/totp.ts",
+      "sha256": "b9d7d7bf5000940a191e24ccf1a204346614ca24a4dec7cbcb7a3a3c286bd60b",
+      "size": 3998
+    },
+    {
+      "path": "apps/api/src/services/access.service.ts",
+      "sha256": "4f45c913e3d3fcd1580ead1d085843261de9a00e9c300bdaa070fb4488644461",
+      "size": 10221
+    },
+    {
+      "path": "apps/api/src/services/account.service.ts",
+      "sha256": "829b4c05ad35c34e6525c5261acb12ac371b98cdbd49db300da2bac0cc2b73a8",
+      "size": 12731
+    },
+    {
+      "path": "apps/api/src/services/admin-bootstrap.service.ts",
+      "sha256": "4b9da1b6c8d67346b99218fdcd4f15fba85698374bc26fc39af195f70678615b",
+      "size": 7311
+    },
+    {
+      "path": "apps/api/src/services/admin-certificates.service.ts",
+      "sha256": "f36fdeaa08b50b049e56ea5a4444ee77bfc0898bcd94497f74ad21b40ab50fc4",
+      "size": 4586
+    },
+    {
+      "path": "apps/api/src/services/admin-commerce.service.ts",
+      "sha256": "2f9c24360bc4057663f94f74f0333ab55e398e0e4bede2e04ddffa50c2d6aa63",
+      "size": 23948
+    },
+    {
+      "path": "apps/api/src/services/admin-course.service.ts",
+      "sha256": "94eea05ef6946facb8149699c046ea128130ee70581d5e5e944403788faedae8",
+      "size": 18437
+    },
+    {
+      "path": "apps/api/src/services/admin-learners.service.ts",
+      "sha256": "d31b7b1497351b756f5abd7b7bcf5c1e203d0ef765b369a1af5032e9a9d4b355",
+      "size": 16234
+    },
+    {
+      "path": "apps/api/src/services/admin-settings.service.ts",
+      "sha256": "cc7875db5973990c8db728f6183deed897d90a07fc032f4ccc7cd8a18ac9034c",
+      "size": 3951
+    },
+    {
+      "path": "apps/api/src/services/admin-stats.service.ts",
+      "sha256": "b8b52c13fd2eaa41df85226558d5459e5d14469b051d3795baf9070da0fc55f8",
+      "size": 3896
+    },
+    {
+      "path": "apps/api/src/services/admin.service.ts",
+      "sha256": "fb07fdcb9e7c74523e83a9bbd16ecd1659a5e05892db1e744960e3f35ca26329",
+      "size": 4488
+    },
+    {
+      "path": "apps/api/src/services/audit.service.ts",
+      "sha256": "c32ca0c6144f301028f6645b4e9856e93973a8762e2edd1f527d2a06d2a1c6e6",
+      "size": 2034
+    },
+    {
+      "path": "apps/api/src/services/auth.service.ts",
+      "sha256": "481bc15731987193835f7db2cd0898ae8c44d873a8291f2736ed48d62f24d4fe",
+      "size": 21135
+    },
+    {
+      "path": "apps/api/src/services/authoring-access.service.ts",
+      "sha256": "caac4b355d3f32493e8f0badaa219e979cfcbaedb2fe19ba451817addefa3207",
+      "size": 1878
+    },
+    {
+      "path": "apps/api/src/services/authoring-ai.service.ts",
+      "sha256": "649461ade3acf13b706fd8c0809b6716a39a37832f3e85621d1615749a3a984d",
+      "size": 3054
+    },
+    {
+      "path": "apps/api/src/services/billing.service.ts",
+      "sha256": "183bbd8954c36779c09e940017a77014f5ce406751608114776823c379d6cb4e",
+      "size": 2277
+    },
+    {
+      "path": "apps/api/src/services/catalog.service.ts",
+      "sha256": "3374dabfc6a06d22d828702108b8e0b0e5ce0f4f7beae07325648ceb4d98ca8a",
+      "size": 13700
+    },
+    {
+      "path": "apps/api/src/services/category.service.ts",
+      "sha256": "ef24b67d8ea413c0fa6676a89495103285c12f0941bc176fa046e86cb6681ed5",
+      "size": 4869
+    },
+    {
+      "path": "apps/api/src/services/certificate.service.ts",
+      "sha256": "1c0807036e653a0d712afcc098098ab004ec43491b3292307cc37ac3c9d46bd2",
+      "size": 6427
+    },
+    {
+      "path": "apps/api/src/services/checkout.service.ts",
+      "sha256": "1e7b3c156662039c070031a9cfc3376c86e80c1e2c767a64dd472b7b4b4926d3",
+      "size": 29274
+    },
+    {
+      "path": "apps/api/src/services/classroom.service.ts",
+      "sha256": "913b9b49390cbdef17b9a5e2054f1a4b1712a25c12c492688604607cdd142d05",
+      "size": 12306
+    },
+    {
+      "path": "apps/api/src/services/curriculum.service.ts",
+      "sha256": "4902afab78878e09f1bf0213906cfec81790655c2ab63e117f38ebdbfd0fd259",
+      "size": 24479
+    },
+    {
+      "path": "apps/api/src/services/enrollment.service.ts",
+      "sha256": "5d44b5f6aaf01fc1b7e36600f3ff5d159a2dec40f3a036e30990ad1f7ce7f2a3",
+      "size": 6139
+    },
+    {
+      "path": "apps/api/src/services/evs.service.ts",
+      "sha256": "3d2a5f52ca974e9227e2f7594cca3dac96b0211f502a95ce092a5dcf0d2a6b9f",
+      "size": 4953
+    },
+    {
+      "path": "apps/api/src/services/grading.service.ts",
+      "sha256": "66f1d6d6eafa76f01df6b297c15df079a7f33a3f2c74470c1904b3ed8265be9f",
+      "size": 9300
+    },
+    {
+      "path": "apps/api/src/services/invoice.service.ts",
+      "sha256": "962d8436016999560ba152b34ecbd853cad4642d40da5b2c5863a44ca6749e10",
+      "size": 11234
+    },
+    {
+      "path": "apps/api/src/services/media-attach.service.ts",
+      "sha256": "0f7f75e6380f92795d6e793bcb0a7cf77f00af66372b0bb063d32e21133f938c",
+      "size": 3023
+    },
+    {
+      "path": "apps/api/src/services/media.service.ts",
+      "sha256": "a1e657aa41dc07dd221d2360e3ca286cff667e5bc61aa8acd6d721e92f4e85d2",
+      "size": 12938
+    },
+    {
+      "path": "apps/api/src/services/moderation.service.ts",
+      "sha256": "a7b2793276ae1017d14442f62d1a3cabf8f1e06d1f65b7b6b32c281e28681d9a",
+      "size": 4228
+    },
+    {
+      "path": "apps/api/src/services/my-learning.service.ts",
+      "sha256": "c1930f23929643c1aee415d9924b2637d81d1b416ea23d0bb40ec4cb1d9741f8",
+      "size": 6193
+    },
+    {
+      "path": "apps/api/src/services/note.service.ts",
+      "sha256": "86ad396e4216a5f3efcfc1d39420fc177891f3ea0d5f78cec6e52d9b21f3dac8",
+      "size": 3161
+    },
+    {
+      "path": "apps/api/src/services/notification.service.ts",
+      "sha256": "b6c8a258da5c3650b9110cfaea91ae1503d5f09b696c700dad07129e0a8b2ec7",
+      "size": 6631
+    },
+    {
+      "path": "apps/api/src/services/offline.service.ts",
+      "sha256": "22dfbbdff6d16fa5f62f1ae288183b306aa2d63821db209e011374262085b065",
+      "size": 6753
+    },
+    {
+      "path": "apps/api/src/services/payments/fulfilment.service.ts",
+      "sha256": "febfe66c9ebacbe3fd725dc3a9ff1a2c58c35ba20a1ad6ffd9c12c7301cf55f4",
+      "size": 11880
+    },
+    {
+      "path": "apps/api/src/services/payments/gateway.ts",
+      "sha256": "28c30293e3fd8b57f972db1ec8e0634897876ea82f18193e86b0dc507cb00b4b",
+      "size": 10973
+    },
+    {
+      "path": "apps/api/src/services/payments/gateways.ts",
+      "sha256": "41176687f842d488249a28501f4566d5705b028ab78b7fc4f240c20f01652725",
+      "size": 671
+    },
+    {
+      "path": "apps/api/src/services/payments/razorpay.ts",
+      "sha256": "97969ce834a47ff05f5c8c1f67e80b7ebf3a18278e3e9702bc908c8fe6331aab",
+      "size": 13695
+    },
+    {
+      "path": "apps/api/src/services/payments/redact.ts",
+      "sha256": "603924c8062754b0e608716e4c90072389763f021d7536d3207bf7773a65ec43",
+      "size": 1916
+    },
+    {
+      "path": "apps/api/src/services/payments/stripe.ts",
+      "sha256": "ac429d867ed6cf437b6fa40eaf945fb1665da5b37de97661b1c5f4b4e9103afb",
+      "size": 17497
+    },
+    {
+      "path": "apps/api/src/services/payments/webhook.service.ts",
+      "sha256": "fbc74c922fc8f32cfc4ee747f4cd742cbd92cb3627ce69e66c7d28dfbd62f2d0",
+      "size": 6353
+    },
+    {
+      "path": "apps/api/src/services/playback.service.ts",
+      "sha256": "73c6a160cea1e868603c6698c63b2a0625aceaf7491b0df608a260d65beba0ff",
+      "size": 2865
+    },
+    {
+      "path": "apps/api/src/services/progress.service.ts",
+      "sha256": "a935ca989e329234237a5972210236c0300e79bf3682870f2b18fc29ad1ee952",
+      "size": 6337
+    },
+    {
+      "path": "apps/api/src/services/push-device.service.ts",
+      "sha256": "fd86a27886e5e0b751849bd30721e7e51cbdb32044f7dc254b12b9dfff916ef6",
+      "size": 1736
+    },
+    {
+      "path": "apps/api/src/services/push.service.ts",
+      "sha256": "09e6458ccb6ac2830b02f2beeec1def2b3d48a9ddb89090b586dcb0ea281c532",
+      "size": 3399
+    },
+    {
+      "path": "apps/api/src/services/qa.service.ts",
+      "sha256": "a8f6c617a6d3a7e3ec9beda792e3a56fd1680b4e260124fc57ae7184ab18b60c",
+      "size": 10524
+    },
+    {
+      "path": "apps/api/src/services/question.service.ts",
+      "sha256": "588f083792e15c4e3845eac42817f5b0c44d07d3bc511d926eaf100f92273b66",
+      "size": 6295
+    },
+    {
+      "path": "apps/api/src/services/quiz.service.ts",
+      "sha256": "9cb925037a6b1daac991d4edcabd8d55a4cb2b98cda2050b7e15756efd406632",
+      "size": 13156
+    },
+    {
+      "path": "apps/api/src/services/refund.service.ts",
+      "sha256": "6aeb82f723db577e502537b7e309687435c0a6fb2ce805644e0f2215ff5d2909",
+      "size": 8956
+    },
+    {
+      "path": "apps/api/src/services/report.service.ts",
+      "sha256": "4bcb89539dd81ac1e4cd5ce2923e4f50efe9bda64669961fe4ad150da279c945",
+      "size": 2513
+    },
+    {
+      "path": "apps/api/src/services/review.service.ts",
+      "sha256": "30f705adfd8c5da39e20cd4ea3f1b6b9a776d62c0cd5010ec6aa7ea986867099",
+      "size": 5940
+    },
+    {
+      "path": "apps/api/src/services/settings.service.ts",
+      "sha256": "78bd85aaeb3fe8f728387ca17d02d7f3c63a10af6c12679bbc1e79a53f54a3e4",
+      "size": 3490
+    },
+    {
+      "path": "apps/api/src/services/staff.service.ts",
+      "sha256": "99e048d86113d637a282080109ae4140cd395f642d1454387feaca0b46ae0dee",
+      "size": 3895
+    },
+    {
+      "path": "apps/api/src/services/submission.service.ts",
+      "sha256": "b78629b16eb553add421fe5d422e2f14fd4a1f7227d95d41286d02b3715c28c5",
+      "size": 6974
+    },
+    {
+      "path": "apps/api/src/services/subscription.service.ts",
+      "sha256": "ac2b185b78866459531b33cdc2e8d8c5ad15cbaae94b04d13ec875bc986f2265",
+      "size": 18489
+    },
+    {
+      "path": "apps/api/src/services/user.service.ts",
+      "sha256": "e67bb746d4968905443f6bd6ed94334133e722dccaafe2e60647b0a5464445f0",
+      "size": 5528
+    },
+    {
+      "path": "apps/api/src/worker.ts",
+      "sha256": "360e06fdeb55bf34d99296f5806d876d5dfe2136402bc4ea2105ca4201481310",
+      "size": 2584
+    },
+    {
+      "path": "apps/api/test/integration/admin-authz.int.test.ts",
+      "sha256": "8191f2861985f83c5de317ef3b2baa36f0292e8887abb2a42c52e977c6186ea0",
+      "size": 4229
+    },
+    {
+      "path": "apps/api/test/integration/admin-jobs.int.test.ts",
+      "sha256": "c31a1b3c7d1e04b5251e95e1385b61df694e4010c002acc048565254fc09998c",
+      "size": 12380
+    },
+    {
+      "path": "apps/api/test/integration/admin-ops.int.test.ts",
+      "sha256": "243cab76e38ec45d0515523446e0e1a86910174c6221255f2fa5fabef53b477b",
+      "size": 37394
+    },
+    {
+      "path": "apps/api/test/integration/assessment-fixtures.ts",
+      "sha256": "0899cc232dd372591e9baa7beec7f860ab781cdf3f12a417e020db9aab9a6cc4",
+      "size": 5322
+    },
+    {
+      "path": "apps/api/test/integration/assessments-assignments.int.test.ts",
+      "sha256": "b640e78a785042d97a157edb8c3ef9e91e76ba55c378efef455b5bbc226e47e3",
+      "size": 13112
+    },
+    {
+      "path": "apps/api/test/integration/assessments-quiz.int.test.ts",
+      "sha256": "9117b8e8d54a8a3e8c3cc65976e372ec834529ef5a24b3874fd0ec5a948d69b9",
+      "size": 14670
+    },
+    {
+      "path": "apps/api/test/integration/authoring-courses.int.test.ts",
+      "sha256": "e71d8e4aff6b45dd37978d2eb6568d31dbd9f54beb5d5e237869ca636c233b24",
+      "size": 26846
+    },
+    {
+      "path": "apps/api/test/integration/authoring-curriculum.int.test.ts",
+      "sha256": "1e3ed93e268c15b5655adb07c75db435e0f65a33f522aedbfff31370f0cc2869",
+      "size": 25132
+    },
+    {
+      "path": "apps/api/test/integration/authoring-evs-ai.int.test.ts",
+      "sha256": "3093db191dee47dc61fb313d7d5863dedb6c925d402741b32fc3917074efc305",
+      "size": 15205
+    },
+    {
+      "path": "apps/api/test/integration/commerce-admin.int.test.ts",
+      "sha256": "e9cd18f6bd2320c5c21f0ed37db3809340154353f8d390ab0a3edba3ecfe124a",
+      "size": 18889
+    },
+    {
+      "path": "apps/api/test/integration/commerce-checkout.int.test.ts",
+      "sha256": "841bf807952a3bf4853c68691ef33a76fdde7605f2a4a2a8e3fa7cccb243da7b",
+      "size": 15752
+    },
+    {
+      "path": "apps/api/test/integration/commerce-helpers.ts",
+      "sha256": "f64097516f490f4a2ff6fc757fd3c5e539ea5a7d678c6ccd521fa046228dbdfd",
+      "size": 3982
+    },
+    {
+      "path": "apps/api/test/integration/commerce-invoice-admin.int.test.ts",
+      "sha256": "b9000406a2232321caba5e0bed22a662177b6bc4c09ea26ad1c94ea3da3861f3",
+      "size": 1899
+    },
+    {
+      "path": "apps/api/test/integration/commerce-mobile.int.test.ts",
+      "sha256": "94eb9157ec6d2a61b466f8d33661860d2ad767d663e564a3c8c741e1d646424c",
+      "size": 4406
+    },
+    {
+      "path": "apps/api/test/integration/commerce-razorpay.int.test.ts",
+      "sha256": "f937a92e03b14582730b0f3c6bdaa2a194aefaf1600be13675b70bb2132b77f4",
+      "size": 8948
+    },
+    {
+      "path": "apps/api/test/integration/commerce-setup.ts",
+      "sha256": "a369b03093d5082c0487b8511004880a7b65c09fcf6d0eca712ae15f3b9a2e77",
+      "size": 5885
+    },
+    {
+      "path": "apps/api/test/integration/commerce-stripe.int.test.ts",
+      "sha256": "6ce36c3fd4ccecbcd05b50b0406b2f1bd0fc449df115929f7f056e558c7e18ee",
+      "size": 11152
+    },
+    {
+      "path": "apps/api/test/integration/commerce-subscriptions.int.test.ts",
+      "sha256": "c4498d0846056603365f6c80ee6d5b07894fcb80dc44b771c134fd0b23890b70",
+      "size": 14224
+    },
+    {
+      "path": "apps/api/test/integration/community-qa.int.test.ts",
+      "sha256": "aba92782c027a1b5f3a56168d2536477593b3144338f48a7b0c35e398f9d276a",
+      "size": 9447
+    },
+    {
+      "path": "apps/api/test/integration/community-reviews.int.test.ts",
+      "sha256": "2d220e3edc0df73db08de2f6a6adc38a93e1d8fd3e6b41f76a07bfb3582f77e8",
+      "size": 10069
+    },
+    {
+      "path": "apps/api/test/integration/core-account.int.test.ts",
+      "sha256": "dba0111b9c328c047671358e8391fe3133d7156ca6c9501dfd3dc46bb4c5dcb3",
+      "size": 14675
+    },
+    {
+      "path": "apps/api/test/integration/core-auth.int.test.ts",
+      "sha256": "2374c0fb299271d40bb6b34e9e374ebad0d4a39a032b75b757b73ae9d867efc1",
+      "size": 27821
+    },
+    {
+      "path": "apps/api/test/integration/core-hardening.int.test.ts",
+      "sha256": "23d4a5840b1e4b12832b7bb687c303479fff34132ff94e37fc22dfad668edbeb",
+      "size": 11554
+    },
+    {
+      "path": "apps/api/test/integration/core-media.int.test.ts",
+      "sha256": "e09769fd44f880e0c334618996fe26ae9822e09c9753adabf5a2415da6ae98bc",
+      "size": 16202
+    },
+    {
+      "path": "apps/api/test/integration/core-native-auth.int.test.ts",
+      "sha256": "0566a944643cd5fa3cf9a8bacb71086f46c0a2b5371b5dca1f28d60c3dcf681c",
+      "size": 8764
+    },
+    {
+      "path": "apps/api/test/integration/core-notifications.int.test.ts",
+      "sha256": "4728aa90cadb221b9662f7018e8b8de6f1bf001cbffde9e56a462dd1634d273d",
+      "size": 4868
+    },
+    {
+      "path": "apps/api/test/integration/core-push.int.test.ts",
+      "sha256": "03ab0b36fedb84add9d1e87cf1509a566541d9d32de46d41fb18398391fe1aaf",
+      "size": 5281
+    },
+    {
+      "path": "apps/api/test/integration/env.ts",
+      "sha256": "f4f78011a7b627452aff8a1f9c5ea39ff5e99377ee2c664eeafc138eea421913",
+      "size": 996
+    },
+    {
+      "path": "apps/api/test/integration/global-setup.ts",
+      "sha256": "e7663740225124648d4fa87bd0c11e78d687341704d60df2b94830a76a881008",
+      "size": 795
+    },
+    {
+      "path": "apps/api/test/integration/guard.ts",
+      "sha256": "bd053bec64f39d4291f80fef5b6df98faa85723059eb1871e135dc0edf3d2646",
+      "size": 594
+    },
+    {
+      "path": "apps/api/test/integration/harness.ts",
+      "sha256": "07fcfb91286f6ac13d7a7abc93729825346b96e1635df1b230a3cfb42fc95f2c",
+      "size": 8656
+    },
+    {
+      "path": "apps/api/test/integration/learning-catalog.int.test.ts",
+      "sha256": "81054c30ac810c08a62b8538daa46d9c8dea92f4dbcd8c5f6d701dd2364b4fc3",
+      "size": 24611
+    },
+    {
+      "path": "apps/api/test/integration/learning-classroom.int.test.ts",
+      "sha256": "3a77b07b537565b89f1e573e4dc489187faaa33d65e5205642232d6d65626b01",
+      "size": 19226
+    },
+    {
+      "path": "apps/api/test/integration/learning-helpers.ts",
+      "sha256": "0c9ab41615e90bd862edde8b2a02614724bae4e90a2aa3d6f2a6996ed4527cee",
+      "size": 4125
+    },
+    {
+      "path": "apps/api/test/integration/learning-my.int.test.ts",
+      "sha256": "ffb2614f29dbbc069403afbed292a6b67808dee83e0845f96df72b79f4adb8f5",
+      "size": 9465
+    },
+    {
+      "path": "apps/api/test/integration/learning-offline.int.test.ts",
+      "sha256": "418a229ff8c09593cbf8d9fdba78a0ea16db6705db01c7824025068db8a383d1",
+      "size": 13452
+    },
+    {
+      "path": "apps/api/test/integration/learning-playback.int.test.ts",
+      "sha256": "7f001f065ddebf251476c2c754de7e25969e41f11bbf59cfd98a2e909bd2e0cc",
+      "size": 6211
+    },
+    {
+      "path": "apps/api/test/integration/media-helpers.ts",
+      "sha256": "beeb1029bf68765800da178906b91fd8f357fd4d0d4ba2fe565ba75f24b9138d",
+      "size": 2678
+    },
+    {
+      "path": "apps/api/test/integration/ops-fixtures.ts",
+      "sha256": "9625b286f7d70eecffeb9e558baf4f79bd9c76b25d547ce988ffba5a8e57d354",
+      "size": 3621
+    },
+    {
+      "path": "apps/api/test/integration/push-setup.ts",
+      "sha256": "70468f9a20a7bd61902d4d851cec1e0f5f4679797ad4d975255e1a2939aa6bc8",
+      "size": 1109
+    },
+    {
+      "path": "apps/api/test/unit/admin-ops.test.ts",
+      "sha256": "92f35407049704c168153f4fafad76b666a4d485ea4a40baa31880d936d692ba",
+      "size": 6228
+    },
+    {
+      "path": "apps/api/test/unit/admin-permissions.test.ts",
+      "sha256": "ea55c2207830184e26f39dff6530fe82339666ce433404da607837af472b814b",
+      "size": 2032
+    },
+    {
+      "path": "apps/api/test/unit/assessments-presenter.test.ts",
+      "sha256": "eff01f4b7aafa5d11dd734100a6018a479751d6c89b09b8756b0bb79a257d9e3",
+      "size": 3007
+    },
+    {
+      "path": "apps/api/test/unit/authoring-rules.test.ts",
+      "sha256": "5f74324225f5409bc8ec3b97ca6791b67e3b2c1ba32be5acbe863d61189dc34a",
+      "size": 8271
+    },
+    {
+      "path": "apps/api/test/unit/catalog-filters.test.ts",
+      "sha256": "da90d93af155ae752a66d9f2c030299fbe7dd34b0e49642437ca94a8550a6594",
+      "size": 1658
+    },
+    {
+      "path": "apps/api/test/unit/commerce-gateways.test.ts",
+      "sha256": "e97585fe745e1f7fa802974eaeb179cf2a2851eaaa26c5b59c238f388913f2ca",
+      "size": 10247
+    },
+    {
+      "path": "apps/api/test/unit/commerce-redact.test.ts",
+      "sha256": "06f07382a4c06edabffb5880855a87a3e1f5e4bff29bfc6a2fd251124770cd1e",
+      "size": 1827
+    },
+    {
+      "path": "apps/api/test/unit/display-name.test.ts",
+      "sha256": "5210a6b5a19253c78578318b4bec67a4885bd21730cac2bbf174d14dd52b1a9e",
+      "size": 2064
+    },
+    {
+      "path": "apps/api/test/unit/entitlements.test.ts",
+      "sha256": "f28ae472206a8f63151da337fbd06a9112b8647658f44a3bd374e3fc9ed30017",
+      "size": 7849
+    },
+    {
+      "path": "apps/api/test/unit/hardening.test.ts",
+      "sha256": "ea3cfbf458c60ec248b520ee02a43db62e523ebd6fec25a528c7794b29ca9ffb",
+      "size": 5131
+    },
+    {
+      "path": "apps/api/test/unit/learning-presenters.test.ts",
+      "sha256": "beb946e66e306c5d705836d869de88b47d6828987c749bfd62e63c31779421ee",
+      "size": 5012
+    },
+    {
+      "path": "apps/api/test/unit/logger-redaction.test.ts",
+      "sha256": "064e05fe4c308a2f1dde49342ca7ea30f7166cf1988060e7079bbfb563a351f7",
+      "size": 1494
+    },
+    {
+      "path": "apps/api/test/unit/media-rules.test.ts",
+      "sha256": "87076dfac04ff11153a71a3b8092667a6adb4b59f6c286baf283b126551d8d7b",
+      "size": 8704
+    },
+    {
+      "path": "apps/api/test/unit/mobile.test.ts",
+      "sha256": "8a90d915278bf1240377d9454da5259393d26af91ccb4a55459308d18ff86724",
+      "size": 6019
+    },
+    {
+      "path": "apps/api/test/unit/orders.test.ts",
+      "sha256": "0bd4491b788ffc5a2aa82f9a37d85af89adf64c1fdc2283872ef2e0f7403aeeb",
+      "size": 1893
+    },
+    {
+      "path": "apps/api/test/unit/pricing.test.ts",
+      "sha256": "c6107cb3bc77bd310ebfee75ece96828243eefe8f3c29144c78afc8d023db0ee",
+      "size": 5398
+    },
+    {
+      "path": "apps/api/test/unit/progress.test.ts",
+      "sha256": "1b84789ed7611c83f579649e8ca10626114aef19bd21f5feeecbad2399b4dd1a",
+      "size": 3482
+    },
+    {
+      "path": "apps/api/test/unit/quiz.test.ts",
+      "sha256": "249d831a6cc8cbf5d9e8bc060e87dc38c49052d9eab3314880e803dd9b8610e5",
+      "size": 4759
+    },
+    {
+      "path": "apps/api/test/unit/rubric-markdown.test.ts",
+      "sha256": "405bdd114e924b78445e662af5f5f5215c67905a388656d8ba3058d6c3ca7fef",
+      "size": 2913
+    },
+    {
+      "path": "apps/api/test/unit/safe-url.test.ts",
+      "sha256": "3ae03ff4dde06b35c2f540a21de2c6109e71bee38176a05eaedd60c5a208ce5b",
+      "size": 4540
+    },
+    {
+      "path": "apps/api/test/unit/slug.test.ts",
+      "sha256": "59953da416cce01b9c3517df2326ac16b029ae65952df152d6eec8ecf07edc0d",
+      "size": 1683
+    },
+    {
+      "path": "apps/api/test/unit/username.test.ts",
+      "sha256": "8515025c19b94836112c7c8fbcf4c287aea17149215ff49738bcc4ff0192e733",
+      "size": 2716
+    },
+    {
+      "path": "apps/api/tsconfig.json",
+      "sha256": "423dc7073ffcddd0c057d6ae24480f9a0738007e816df56ca3974f0b0d8dffb8",
+      "size": 222
+    },
+    {
+      "path": "apps/stubs/README.md",
+      "sha256": "53a18bb4f9591394c7784dcb7217d0781f3511aaa7ee4c721c840d31ea6fb78d",
+      "size": 10867
+    },
+    {
+      "path": "apps/stubs/package.json",
+      "sha256": "d1c04e2e771924e64f9ca21e564d643d1062db58922184f4d9955d3b3f79eccb",
+      "size": 468
+    },
+    {
+      "path": "apps/stubs/server.mjs",
+      "sha256": "5428bc4a8c5b5db13a946ac0b53821a664c1b5720f870e58ebe686024cc97627",
+      "size": 63203
+    },
+    {
+      "path": "apps/stubs/test/stubs.test.mjs",
+      "sha256": "891bc5a67416262d84f2e7cfcc8c2cbda5fd5f557aa48d4033c1801294403dd2",
+      "size": 13230
+    },
+    {
+      "path": "apps/stubs/vitest.config.mjs",
+      "sha256": "264d5f8ccd98a28aec4f5432eb2262f50afe444137d26ab63a96a3bdaa4e0d8f",
+      "size": 123
+    },
+    {
+      "path": "apps/web/DESIGN.md",
+      "sha256": "a30e873fc12daec249172b42cb6fafe996fd977c2cb5db66e660f3a2d7bf454d",
+      "size": 4768
+    },
+    {
+      "path": "apps/web/TESTIDS.md",
+      "sha256": "acdcedff01e2efdca2596ee55f4293a00be32835dabb2be2f96377903ea9bbc6",
+      "size": 35827
+    },
+    {
+      "path": "apps/web/eslint.config.mjs",
+      "sha256": "a735412bb69ed5224f7032602b43317af0b2e2c016c3c8fe94a197586d6d8793",
+      "size": 656
+    },
+    {
+      "path": "apps/web/next.config.ts",
+      "sha256": "64b2cca52b7c753104908f8c53abb6a77e469dc93ad6c62e72ba13dc106e83b5",
+      "size": 2191
+    },
+    {
+      "path": "apps/web/package.json",
+      "sha256": "d7561ebef3c43ed9ee3c5572f15fa9759f99240042441130627a2c7c9dc145bb",
+      "size": 1653
+    },
+    {
+      "path": "apps/web/postcss.config.mjs",
+      "sha256": "35f392a6cda661854aacbe91f12878b9944e624a681d723c78696b4cf58c9ea9",
+      "size": 94
+    },
+    {
+      "path": "apps/web/scripts/gen-testids.mjs",
+      "sha256": "d468fc0d6af6cb03bbb36d897c9cb3e43c67cb8d5680641aac9f349e9c85a903",
+      "size": 2740
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/audit/page.tsx",
+      "sha256": "1ed4b66a127b173d186010a74489c76f450ad578a53532d3b8b02df7ea093f0a",
+      "size": 217
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/categories/page.tsx",
+      "sha256": "8f2d8706f2af22bb9b7c985e8fe41c48fc3078250b67f19cff99662d07616812",
+      "size": 243
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/certificates/page.tsx",
+      "sha256": "0d3507295894efcf2681d7a1e728b44f35d5b8e9cf37a91149af1e01499f91f5",
+      "size": 241
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/coupons/page.tsx",
+      "sha256": "583f13d07c5ca4953665457913b8befbc3e07177b2b0b72ccd883e4429d22d4f",
+      "size": 231
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/courses/[id]/page.tsx",
+      "sha256": "4a240e68a4f06fa51ce5bb4a36b50f8b5b06b8aefbe0d285e04a160ade154619",
+      "size": 335
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/courses/page.tsx",
+      "sha256": "ee367f2c83c9e40b3a505848f392afc8fa28759ad7b48001d5c38f2adb61c50d",
+      "size": 228
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/grading/[submissionId]/page.tsx",
+      "sha256": "92dd929f291e2bc1b6b58eabefe0733da779b48b8c8bdef9d80fc783eda9606c",
+      "size": 384
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/grading/page.tsx",
+      "sha256": "b9d3364f26976e9dd643b906ad886ab484dd26d961f70394140915bfde3cc27c",
+      "size": 231
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/layout.tsx",
+      "sha256": "bb2cfe0c193240dfe728245cd0ab7685f8aa873c944fab45e2ec1d1a3f745edf",
+      "size": 370
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/learners/page.tsx",
+      "sha256": "dc3241a928d181e474a536ea127bbf030e769917fa6fa64fc84c911cd9e1f62d",
+      "size": 225
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/moderation/page.tsx",
+      "sha256": "6b33964ab1f2ae9d6b95724a7f04c7875127d84e9cf9e3cccfce649e448cff55",
+      "size": 243
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/orders/[id]/page.tsx",
+      "sha256": "808dab9406a57d5c57cb2cb9e8447a6e9fac21ea681eacd35ea1f54dbe9fb741",
+      "size": 329
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/orders/page.tsx",
+      "sha256": "0973c99d0fa485f100d35a500f282a970812b45b0d24ec0dcdde357f63059f6c",
+      "size": 227
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/orders/subscriptions/page.tsx",
+      "sha256": "9df767950d05fb1bf067ae6edaed523733218de97cb75fd4fd653d66ac73744d",
+      "size": 255
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/page.tsx",
+      "sha256": "01c5e3359211787c1a9d5fad7abdf31eb52352856dc222336e58a6787a17ce5b",
+      "size": 225
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/plans/page.tsx",
+      "sha256": "661624bc4b427b3fbc3cb01af9b245a15704addbc134569187c5a7cc806f9147",
+      "size": 235
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/settings/page.tsx",
+      "sha256": "6d9c60999a5c581f4dbb4abaf78702e05e913bdac877a46d11d7b9c53f1ccb3e",
+      "size": 225
+    },
+    {
+      "path": "apps/web/src/app/(admin)/admin/staff/page.tsx",
+      "sha256": "de00491fb152e29ef382cd03090e4b8dae9c4528333a650085eb8c9e1ecc1913",
+      "size": 213
+    },
+    {
+      "path": "apps/web/src/app/(auth)/forgot-password/page.tsx",
+      "sha256": "e46cb7235ae538fa532a9c18126f7839ed9e2f1c3f0f04045ecbe153b4a3e328",
+      "size": 312
+    },
+    {
+      "path": "apps/web/src/app/(auth)/goodbye/page.tsx",
+      "sha256": "fd6b049011de92715092139d63dca02282c1a2e0aabf1c889bd91a83325a6ed5",
+      "size": 214
+    },
+    {
+      "path": "apps/web/src/app/(auth)/layout.tsx",
+      "sha256": "cd3ccbf68dded1106b76db8bb5836f49d2f18c57a88a8681bd6de92e8b50a8de",
+      "size": 187
+    },
+    {
+      "path": "apps/web/src/app/(auth)/login/page.tsx",
+      "sha256": "2238313e8354871c043acaf1acad3bad7ad47f59abc82b51fbab994d929bcd10",
+      "size": 295
+    },
+    {
+      "path": "apps/web/src/app/(auth)/reset-password/page.tsx",
+      "sha256": "2fd11240ecd49e0b9862c03aee6243c9850561ae66c1119c14debfa23cc63f8a",
+      "size": 316
+    },
+    {
+      "path": "apps/web/src/app/(auth)/signup/page.tsx",
+      "sha256": "4e8822d78deabda0bd5d181a307c56ac60ccdd36f41da9332248629112db483d",
+      "size": 300
+    },
+    {
+      "path": "apps/web/src/app/(auth)/verify-email/page.tsx",
+      "sha256": "7d0ef7fa11ad28060ebe10b5f11322ba7706f5aa34326d054fd20a812e749bcb",
+      "size": 302
+    },
+    {
+      "path": "apps/web/src/app/(classroom)/layout.tsx",
+      "sha256": "47ac42a624dc535df42f68455be9804fd3b7665cf2422462d0df2ca15a458372",
+      "size": 228
+    },
+    {
+      "path": "apps/web/src/app/(classroom)/learn/[slug]/[itemId]/page.tsx",
+      "sha256": "1f922521b963b105c5ba4f8bd6635284f09ba39ef6152850c36e3dcaa6ffa7f4",
+      "size": 257
+    },
+    {
+      "path": "apps/web/src/app/(classroom)/learn/[slug]/layout.tsx",
+      "sha256": "bb09fcad1927a650772c596c263041d666c45c3fb1bfa04327dc1d28c3dfb1ed",
+      "size": 469
+    },
+    {
+      "path": "apps/web/src/app/(classroom)/learn/[slug]/page.tsx",
+      "sha256": "69244ba7350d5787adfc5c5bfa71bfc5cc31a39078ea8223fd5b77fcb8cfe1f6",
+      "size": 149
+    },
+    {
+      "path": "apps/web/src/app/(main)/account/layout.tsx",
+      "sha256": "8169d52312a5e81aa491dfbcb361b58b7e5ec36969eba361511bc65ef352bf90",
+      "size": 436
+    },
+    {
+      "path": "apps/web/src/app/(main)/account/notifications/page.tsx",
+      "sha256": "07b020499b651e174ed90dfc059e2851585cf14d6589b9f235aaf13f5143b8e7",
+      "size": 255
+    },
+    {
+      "path": "apps/web/src/app/(main)/account/orders/[orderId]/page.tsx",
+      "sha256": "20b1e93916965e2ffafaeade7f5a1e0d8bca5808744633d528076d6b59daef78",
+      "size": 354
+    },
+    {
+      "path": "apps/web/src/app/(main)/account/orders/page.tsx",
+      "sha256": "2cf30e6e064c3c0f5a1338a87fad4e0c44a25fb45f75dd2deaf56b4418e5aa7a",
+      "size": 227
+    },
+    {
+      "path": "apps/web/src/app/(main)/account/page.tsx",
+      "sha256": "73fb230358aabf37c32377247390ae8af40f0108b3bcb10c85d12cc902963468",
+      "size": 112
+    },
+    {
+      "path": "apps/web/src/app/(main)/account/privacy/page.tsx",
+      "sha256": "2b63106717d0ff206e08a0bcda9f5547b28bd02850f33eaa63579aaf09a9a66e",
+      "size": 240
+    },
+    {
+      "path": "apps/web/src/app/(main)/account/profile/page.tsx",
+      "sha256": "cd66001cbd3457c0bb416c53854c30a7aff864049df5e3b3f2d7d62764c0b844",
+      "size": 231
+    },
+    {
+      "path": "apps/web/src/app/(main)/account/security/page.tsx",
+      "sha256": "b5a036bf4984b9602bac2a091b9bbace047996d545b17f4be1ba33d2ea85b2b5",
+      "size": 235
+    },
+    {
+      "path": "apps/web/src/app/(main)/account/subscription/page.tsx",
+      "sha256": "64218b65fe92b2784a3b5b294536417deaf39260aa4be357f1572525eb5b0b70",
+      "size": 251
+    },
+    {
+      "path": "apps/web/src/app/(main)/bundles/[slug]/page.tsx",
+      "sha256": "82630f747447d9c236e19ad07e98581017b955fcb27c7d699280a4172d4c8d70",
+      "size": 841
+    },
+    {
+      "path": "apps/web/src/app/(main)/bundles/page.tsx",
+      "sha256": "fb68b6eea8933aaa1f84e4bdcc077a8abb5154b154efd862298f8ccfd2603da1",
+      "size": 297
+    },
+    {
+      "path": "apps/web/src/app/(main)/checkout/app-return/page.tsx",
+      "sha256": "2b24d172088aa9630c074ff7ecd5564e686c3191522c7bf158c7af2ebd968eab",
+      "size": 1156
+    },
+    {
+      "path": "apps/web/src/app/(main)/checkout/orders/[orderId]/page.tsx",
+      "sha256": "92e17cfd4c2f1559968e46ea69903592a767fc4082a3af29ad27297d9ae2d330",
+      "size": 505
+    },
+    {
+      "path": "apps/web/src/app/(main)/checkout/page.tsx",
+      "sha256": "47e18b25f22abbbea107fc2ef78069d14922021b60c86529e9ccca7c1fa5138b",
+      "size": 381
+    },
+    {
+      "path": "apps/web/src/app/(main)/courses/[slug]/page.tsx",
+      "sha256": "65c088a463c153d2ce8df16143825b78616935fd199b56191cfcfdc6de1a5f79",
+      "size": 3815
+    },
+    {
+      "path": "apps/web/src/app/(main)/courses/page.tsx",
+      "sha256": "fe4ddec8c09fb72c0b0925584d986481be8715a085dc142d2a38d8a913d686dc",
+      "size": 395
+    },
+    {
+      "path": "apps/web/src/app/(main)/instructors/[username]/page.tsx",
+      "sha256": "9fcdbbf0faa8d82dd116436b4cdf6fc3dd0e13c1e2c80c02ca8d731d1baad393",
+      "size": 1037
+    },
+    {
+      "path": "apps/web/src/app/(main)/layout.tsx",
+      "sha256": "846848ae4b23f685951b0638058082bd80ed06f45918065e6052deb134b21136",
+      "size": 674
+    },
+    {
+      "path": "apps/web/src/app/(main)/my-learning/page.tsx",
+      "sha256": "4b6a9bcf26743a6d7bfa866594887ac95f9f9dbbb988dce60e2d7e751d642399",
+      "size": 405
+    },
+    {
+      "path": "apps/web/src/app/(main)/notifications/page.tsx",
+      "sha256": "d12671247f06d408a334297ec59b985061c2ed9cb89fde447a9397335ae20775",
+      "size": 278
+    },
+    {
+      "path": "apps/web/src/app/(main)/page.tsx",
+      "sha256": "20b79a5edfb300d74f1de69286b4162dde830220c4e61d5246ec76448c0dfffc",
+      "size": 115
+    },
+    {
+      "path": "apps/web/src/app/(main)/plans/page.tsx",
+      "sha256": "5a14267a8740b8500625b3d62ea7cd9b8596d3bfe50a7d788ea546f7e0b85fbe",
+      "size": 292
+    },
+    {
+      "path": "apps/web/src/app/(main)/verify/[serial]/page.tsx",
+      "sha256": "5ed23dd5d992a4e8b88ad361e968e1ea52dbbbdacff4085e44b70c2ef7c568d6",
+      "size": 1112
+    },
+    {
+      "path": "apps/web/src/app/(main)/verify/page.tsx",
+      "sha256": "d1b554304adf4026fbb9f18002d91d1760626d707a5fa6ec09048d6507aa5895",
+      "size": 296
+    },
+    {
+      "path": "apps/web/src/app/env.js/route.ts",
+      "sha256": "6543f0d09209339d6ff224a93727dc827cdc9ae187f988882de95d4fb5d1e084",
+      "size": 326
+    },
+    {
+      "path": "apps/web/src/app/error.tsx",
+      "sha256": "72006910cb586d38d301d4ba7afc71200b3b82c81defb5f99bb2ab7c25f51a4b",
+      "size": 981
+    },
+    {
+      "path": "apps/web/src/app/fonts.ts",
+      "sha256": "8af51c987f29e09f751357006511ae5b905de31ec7b557657d51d54840b16ce9",
+      "size": 1173
+    },
+    {
+      "path": "apps/web/src/app/global-error.tsx",
+      "sha256": "a2b446bfb22c5f97a427b0f30536d77673dfbd3b18ebc5a04d587ff8512e8274",
+      "size": 903
+    },
+    {
+      "path": "apps/web/src/app/globals.css",
+      "sha256": "66eb7485363f16c34c6af674ffe1df2c152ddcca115c9a67f8750f96f9e1ba36",
+      "size": 3293
+    },
+    {
+      "path": "apps/web/src/app/layout.tsx",
+      "sha256": "156a9ef05fc74c76fa42b56202773604829bd30498ec107d710446167a85154b",
+      "size": 2126
+    },
+    {
+      "path": "apps/web/src/app/not-found.tsx",
+      "sha256": "01ddc1e73ac9f0bfdb21e515f727ed1b70dd3db836fe387179865ed8ca5453b8",
+      "size": 708
+    },
+    {
+      "path": "apps/web/src/app/robots.ts",
+      "sha256": "8712de32397c9bda93a17665b3183363767465ba833fcc54403a044c662324f8",
+      "size": 475
+    },
+    {
+      "path": "apps/web/src/app/sitemap.ts",
+      "sha256": "a03fadb13efd397d8d9498cb8e046b5185de89fac4e3d09f1df22b2006b4235d",
+      "size": 1525
+    },
+    {
+      "path": "apps/web/src/components/account/account-shell.tsx",
+      "sha256": "22902726a5c8aac66be730d09546149aa0a6b7d40c4a5924b544d03e25d22e26",
+      "size": 3692
+    },
+    {
+      "path": "apps/web/src/components/account/notifications-section.tsx",
+      "sha256": "815123ea762fdeb32231e24a6db8be2701c5ac068182b252a7573411649be317",
+      "size": 2767
+    },
+    {
+      "path": "apps/web/src/components/account/order-detail-section.tsx",
+      "sha256": "b5e38d04dbbaed8a6cbc55384a29493853d30466cc47d9af04f05e8c48766c66",
+      "size": 6470
+    },
+    {
+      "path": "apps/web/src/components/account/orders-section.tsx",
+      "sha256": "4e00acedb64a092404d01b52aa72a04614fa7cce24ab266de18e490a95b367da",
+      "size": 3883
+    },
+    {
+      "path": "apps/web/src/components/account/privacy-section.tsx",
+      "sha256": "3592b6f31438f5efb39139bce3f44cb03ed9ca011a66447b5879e76b6013da11",
+      "size": 6818
+    },
+    {
+      "path": "apps/web/src/components/account/profile-section.tsx",
+      "sha256": "8a27578b216789c1585aa07fb057eb74bb4839a6ac7a1124eeeec7d4e6f6c8f3",
+      "size": 9187
+    },
+    {
+      "path": "apps/web/src/components/account/section.tsx",
+      "sha256": "70c9f3b65d8e6d9af5e505882394924be5d3bba9435c62bda00b23ce26d10bc1",
+      "size": 1481
+    },
+    {
+      "path": "apps/web/src/components/account/security-section.tsx",
+      "sha256": "49e9a29e8523c93abea384ee8f73aeaf417192cfabd52daf5285cbb054ca4a79",
+      "size": 16727
+    },
+    {
+      "path": "apps/web/src/components/account/subscription-section.tsx",
+      "sha256": "6e18533b0a7930b1c919979bacfeb38b246663609eebe397522d0d8bccd02ad8",
+      "size": 5425
+    },
+    {
+      "path": "apps/web/src/components/admin/categories/categories-page.tsx",
+      "sha256": "14d947729832f9a5c86b3d914c72eba2cd4221dfd9438208203dcfe20faa64f0",
+      "size": 11589
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/bundle-sheet.tsx",
+      "sha256": "77a3f8d9457e0b649452c39988d8026e5d0e8db883bb81c7903445e67f9add46",
+      "size": 17211
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/commerce-bits.tsx",
+      "sha256": "56140c1ad2765c3b1393f01a9424da37d770bc1f35b69681db5fa23c95d35979",
+      "size": 3277
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/commerce-model.ts",
+      "sha256": "b45b883d7fa093af801b063734eae14f6a1659e3057b580191cfe5f3c7d2a0b4",
+      "size": 26052
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/coupon-sheet.tsx",
+      "sha256": "7762aae4d5e6a01db8f64fe82e8fada40793a05c9a592db521772bba691c5e12",
+      "size": 15109
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/coupons-page.tsx",
+      "sha256": "d8b462572b31a9c4f1c1a2bcfc231d315284f9ac5755ac9f766d51ee3c203182",
+      "size": 5628
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/order-detail.tsx",
+      "sha256": "43bfd798b5d145ed6a036a0dbf3b83bac544f7809065a34da00bf1af5dd55a7e",
+      "size": 19526
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/orders-page.tsx",
+      "sha256": "b72248f764c9a86c08a23e192ce21306f0b057d9a6a150e6b231942a90e84d61",
+      "size": 8545
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/plan-sheet.tsx",
+      "sha256": "569a6bc2dd0a4f42afcd7ba7e0668d8595444bc9bdc748e37ac6c487a408491b",
+      "size": 12700
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/plans-page.tsx",
+      "sha256": "7f4eaa5683721356e13fe887a68126cd4d91eab5fa87f3d78e6135c2f1fbf390",
+      "size": 6937
+    },
+    {
+      "path": "apps/web/src/components/admin/commerce/subscriptions-page.tsx",
+      "sha256": "07e488144acac06868b7466534222f6b36118d469d4eb5f72a06932edaf65215",
+      "size": 8466
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/authoring-model.ts",
+      "sha256": "7ca35e28d7b09501d84bdc6afb942d65f54f92c6926bd2f510e096bc98e02f0e",
+      "size": 11659
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/course-bits.tsx",
+      "sha256": "68cc5654970e9d937d1707502c23a138440babf844f9162f1a7fe612108fd00f",
+      "size": 11006
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/course-editor.tsx",
+      "sha256": "3545389218e0ce47a7682a9cbb6ead29ae1cd6d99caa00637c074c2dda5a98d4",
+      "size": 4916
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/courses-page.tsx",
+      "sha256": "b49022710d07525773e419ea02e0158ee7c6664e00f60e136179d9dad62c7fe9",
+      "size": 8733
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/curriculum-builder.tsx",
+      "sha256": "ce20cd60f78da9993902cd94d74bb2026b33cb4a61816e03c44a7af0e0000e51",
+      "size": 27772
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/curriculum-model.ts",
+      "sha256": "a1acaa67cde7a7a035cd3b5c7e0b9b62a8e179a9233f7ae59d0f9eff7c2a1f15",
+      "size": 7026
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/details-tab.tsx",
+      "sha256": "0e1b222fbf9f4668b95d3d377e2eac613821f43253b772f6f915d22c362aa1e1",
+      "size": 20645
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/evs-picker.tsx",
+      "sha256": "517ba5928c7dfafad214d7657f448cde55de92aaf00a5153c87e621d425ee41d",
+      "size": 5427
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/item-editor.tsx",
+      "sha256": "24482cfb36ddc0a1656ba7ab9cac239a5e788e9ae68d34e8bda719fd72c8d512",
+      "size": 38455
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/item-form.ts",
+      "sha256": "0182fe7ae085428e82518a90b4ab7ecd722ec39e6409cf57b67c3976fd578b29",
+      "size": 7202
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/learners-tab.tsx",
+      "sha256": "5660761232fac0e14696df8f457fa6449a349ae7aa43e3fe47c65a41bf18f953",
+      "size": 3262
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/markdown-preview.tsx",
+      "sha256": "2e3ee69fc775cd97d2213dd639dd7622eee7c4a1e48b80263c98db4d451e9b1e",
+      "size": 6771
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/pricing-tab.tsx",
+      "sha256": "222d1a5124979845a714609ae3702dcd44e2bd82033b90c75f3893aa11bc3ffc",
+      "size": 7316
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/publish-panel.tsx",
+      "sha256": "6969e25ec87ab9928a00991aab6bf197c1ee70c76b8e07a849e78ad533d7f8fa",
+      "size": 8413
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/questions-tab.tsx",
+      "sha256": "3e19ab8fd56d43b709f6aa69f18c57c6cbd2e0f1a0594ed988ad83aeca00f73d",
+      "size": 26911
+    },
+    {
+      "path": "apps/web/src/components/admin/courses/staff-tab.tsx",
+      "sha256": "df798100d4cd0d1d245b09a6d0dd242856e92ad23c5b02f814e776549d122fc6",
+      "size": 7824
+    },
+    {
+      "path": "apps/web/src/components/admin/grading/grading-detail.tsx",
+      "sha256": "fdf91d7b80260bf246110668b933ce81ccadd20425c4364b680a5401c8121835",
+      "size": 18413
+    },
+    {
+      "path": "apps/web/src/components/admin/grading/grading-queue.tsx",
+      "sha256": "7fcd6bfca63fde26bf81a8a0865247978e5199111b656f557c19173f78e2f97f",
+      "size": 5958
+    },
+    {
+      "path": "apps/web/src/components/admin/moderation/moderation-page.tsx",
+      "sha256": "a1f390bb93317bd966b760bd3757e19af7efae714b3299ee8df8dd8eae643636",
+      "size": 7708
+    },
+    {
+      "path": "apps/web/src/components/admin/ops/audit.tsx",
+      "sha256": "0c7f82343bd139285307e76099a073c184fc1eff3813f852c99b5ed25f584982",
+      "size": 8613
+    },
+    {
+      "path": "apps/web/src/components/admin/ops/certificates.tsx",
+      "sha256": "b0eb1bdadaf35d290b5a31dca2d1ea6406fa44646c805daab555929e9896d07a",
+      "size": 5245
+    },
+    {
+      "path": "apps/web/src/components/admin/ops/learners.tsx",
+      "sha256": "f6ebe9c399f04908f50ac38156cc81a153bb97f7128b357129e3ea58f9c99bff",
+      "size": 29143
+    },
+    {
+      "path": "apps/web/src/components/admin/ops/overview.tsx",
+      "sha256": "fc35e76c68eda777c8f5f14eaf74afb485be7647bd173acb47222c4de04ae2b4",
+      "size": 10579
+    },
+    {
+      "path": "apps/web/src/components/admin/ops/settings.tsx",
+      "sha256": "79e78631084d75eff5333e02f6010ae79479f082a0780cf128163fbc711f0863",
+      "size": 33181
+    },
+    {
+      "path": "apps/web/src/components/admin/ops/staff.tsx",
+      "sha256": "a4a37adc436e79feac12f2de7438353f8abb494294d67f93e47d175dfbeae957",
+      "size": 10974
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/admin-page.tsx",
+      "sha256": "25aed566a5b030e95fde354293f76f81e0408032b3f2b2b3bef9ea2455834472",
+      "size": 2788
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/admin-shell.tsx",
+      "sha256": "4d10f597910ce2817b55b0b1ac355aad4b9147eebcb458dd965cc34b7b1ce473",
+      "size": 8900
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/area-gate.tsx",
+      "sha256": "ac77073a2bbc2b2aa2e31abe649e8372d4ffed49056cc1f26a718268f21cf603",
+      "size": 528
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/chart.tsx",
+      "sha256": "e7dfde8254e35ebec31675f769270623dfdc1e3d7ac3e843c46803d65ebca8f6",
+      "size": 12220
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/data-table.tsx",
+      "sha256": "02b6516a9ef3db3ca42e420db514adb51f369dbb23d042c478326ddc45de2e7f",
+      "size": 8775
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/detail-sheet.tsx",
+      "sha256": "29d05f61e5013fbb1bc3ece6804deadad484057bb0c0f0e47c25892b89dff2af",
+      "size": 3795
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/filter-bar.tsx",
+      "sha256": "e75825f300958bc47dc480cc196e78416e2eed44a7ccb235fe1c5da845fbfe76",
+      "size": 3692
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/forbidden.tsx",
+      "sha256": "305b05b81ce189e9989d5573b2768d21028d6581e8b7f09760da803f50691746",
+      "size": 900
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/index.ts",
+      "sha256": "79ac5495f918790f64b54a3ec580a5b47e863d3f0c17f15f6b599e276a79070f",
+      "size": 1172
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/nav.ts",
+      "sha256": "75266aedfac1fbbbe33b644911a0fe382678e687567d8e600a0fc7a45a63fc75",
+      "size": 3733
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/placeholder.tsx",
+      "sha256": "3eb6e58895f0e2af3b74b3373dfe278ea4046d037d3efbd05c9d9eb90d6a02e1",
+      "size": 695
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/reason-dialog.tsx",
+      "sha256": "75ef8bf5a1579b4dfa24c2dc19c1a6ebfd408b1d331d12cb45d815c608a38ca9",
+      "size": 4983
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/session.tsx",
+      "sha256": "0d483e8fd15f4142a5c5fab44efde3bb9091be8a767ecc4cc91c47b6b695b24c",
+      "size": 1721
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/stat-line.tsx",
+      "sha256": "ec44558e16096b514714db3248d8ca40310241c3f1e8a577a0382b5d68f57772",
+      "size": 1624
+    },
+    {
+      "path": "apps/web/src/components/admin/shell/url-state.ts",
+      "sha256": "0870238dd6570a5592a5927918f9305af4b62d85bc43431b8db40b47d2d03f5c",
+      "size": 1117
+    },
+    {
+      "path": "apps/web/src/components/auth/auth-shell.tsx",
+      "sha256": "2cd866c7310bb85e01dc77365ea3c201726590d0cd4712dd581e619365c97eda",
+      "size": 2341
+    },
+    {
+      "path": "apps/web/src/components/auth/forgot-password.tsx",
+      "sha256": "453b22affec43fd370528ea4e2cc096bb140748ac74bd333fb8739b566b58e0c",
+      "size": 2730
+    },
+    {
+      "path": "apps/web/src/components/auth/goodbye.tsx",
+      "sha256": "24861f9c8de54fc25dbfded5833fffd4113838884a76b55981416e08de39621a",
+      "size": 887
+    },
+    {
+      "path": "apps/web/src/components/auth/login-form.tsx",
+      "sha256": "0655d0fb94458c69e11e2eda4da7aa1a28e7575b67681c23d6e269be0575828f",
+      "size": 8006
+    },
+    {
+      "path": "apps/web/src/components/auth/password-input.tsx",
+      "sha256": "f1821c09040969b92821ff65398c0af6e54a3d918ebe9672d09e058bd715b5bc",
+      "size": 1947
+    },
+    {
+      "path": "apps/web/src/components/auth/reset-password.tsx",
+      "sha256": "18616fde85e3a9c5a2f36c341ca99315586f18ff2c26334e9a41867396f45b18",
+      "size": 3090
+    },
+    {
+      "path": "apps/web/src/components/auth/signup-form.tsx",
+      "sha256": "7ed860998ba8ad560570361dbedde6538beb5da47973a8b0b9ba7b4620ca4565",
+      "size": 6879
+    },
+    {
+      "path": "apps/web/src/components/auth/verify-email.tsx",
+      "sha256": "0d35d17f6c2972d8c43b6a7cc0422a1e52007dfc94e147052e793e476d27fa31",
+      "size": 3054
+    },
+    {
+      "path": "apps/web/src/components/catalog/bundles.tsx",
+      "sha256": "8cb646e02306bbf0d97130cb7a660c739fc5bc61f8cf80660d9131f2f6339f0a",
+      "size": 7494
+    },
+    {
+      "path": "apps/web/src/components/catalog/catalog-page.tsx",
+      "sha256": "1fdb841d8ea4db8b6cdb08e0cd918c2d5c19eb896993a9ef226465cbc6bd72fe",
+      "size": 20138
+    },
+    {
+      "path": "apps/web/src/components/catalog/currency-menu.tsx",
+      "sha256": "36f1a41da209c9909af749d1fa0c5519cbaddb2170973b8bb785cf84b4cd0e1e",
+      "size": 1854
+    },
+    {
+      "path": "apps/web/src/components/checkout/app-return.tsx",
+      "sha256": "6d69c1dcafbde76e8c51ae57b1de67787e44af7a85562c5054ff98565caafef0",
+      "size": 2216
+    },
+    {
+      "path": "apps/web/src/components/checkout/checkout-page.tsx",
+      "sha256": "8e56486953abadd76fccdc9e991058fca09b7872d4877c21422d41173866226c",
+      "size": 13683
+    },
+    {
+      "path": "apps/web/src/components/checkout/order-status-page.tsx",
+      "sha256": "5d1b377e6be63cc5b27e188658d7d66dfa020f003aca53d5799a15063bdd4282",
+      "size": 8249
+    },
+    {
+      "path": "apps/web/src/components/checkout/order-summary.tsx",
+      "sha256": "6ef6b8e881d1706e312212f46de1c19d533f6e48bfb232f08607f62b335506d9",
+      "size": 7537
+    },
+    {
+      "path": "apps/web/src/components/checkout/use-invoice-download.ts",
+      "sha256": "68fba8086a5e56466a2aea5dbf06a67eef81b3d372b5b0dafce8b22f825c034e",
+      "size": 663
+    },
+    {
+      "path": "apps/web/src/components/classroom/assignment-panel.tsx",
+      "sha256": "22579fdd5f101aae62d86b54f92df0b6babee05f9e260dd7821a54b9b4dcf8ea",
+      "size": 15443
+    },
+    {
+      "path": "apps/web/src/components/classroom/classroom-context.tsx",
+      "sha256": "25b32e44996cf4afad9829d6d5a309f2e47341128e74a09a82cd5e615ccca8f6",
+      "size": 1190
+    },
+    {
+      "path": "apps/web/src/components/classroom/classroom-index.tsx",
+      "sha256": "ed20d36f2d7ea62e73c1baca8409a51e729f4bc44cd2fccc57606379aa595950",
+      "size": 2760
+    },
+    {
+      "path": "apps/web/src/components/classroom/classroom-shell.tsx",
+      "sha256": "759ad56b72d065622abebbf220e94d0fca9ca2b617813a0dfffbf89c05525e62",
+      "size": 9828
+    },
+    {
+      "path": "apps/web/src/components/classroom/completion.tsx",
+      "sha256": "6d1346e223e414ab09985328c9f73f8b17eabce385cce5d7a091b8126b0b9431",
+      "size": 3734
+    },
+    {
+      "path": "apps/web/src/components/classroom/curriculum-panel.tsx",
+      "sha256": "08cfc3bcb2798e51d7c281bc40cda3130d668cfa0d8c1595e7e36b9373b8565a",
+      "size": 8461
+    },
+    {
+      "path": "apps/web/src/components/classroom/item-view.tsx",
+      "sha256": "d2e9011caf7aab74f7a3963be1fe0fe4ba9bce63f308a4633925f2b8087b13da",
+      "size": 6926
+    },
+    {
+      "path": "apps/web/src/components/classroom/lecture-doc.tsx",
+      "sha256": "2c5ba1074324c6f20299eaa81f4ccc64702e1f7f1eee84dc6e7fbc2fa1073eda",
+      "size": 3701
+    },
+    {
+      "path": "apps/web/src/components/classroom/lecture-video.tsx",
+      "sha256": "f307427536170ab20943949d0fc896dbf01e955e7fc47aa4ee55b6f5f4ad794b",
+      "size": 8082
+    },
+    {
+      "path": "apps/web/src/components/classroom/notes-panel.tsx",
+      "sha256": "0dc4ecf97198ddda729870f291266a678525bef0f99ad51591c8b80fa20b7f5b",
+      "size": 11639
+    },
+    {
+      "path": "apps/web/src/components/classroom/overview-panel.tsx",
+      "sha256": "e72e4f1ef64c2d3cca1f7350933ed34759cf83fd92ba7c7a65af9013e0cd02e3",
+      "size": 5636
+    },
+    {
+      "path": "apps/web/src/components/classroom/qa-panel.tsx",
+      "sha256": "5b99487a4ba505dbe27aafdd6a0a0a29e7c97d3e4f2c5a72e9a0ba70d7cf8c3c",
+      "size": 19673
+    },
+    {
+      "path": "apps/web/src/components/classroom/quiz-runner.tsx",
+      "sha256": "bc2c725ff86d6ba4bef9920a1f2bedf6f871fe1fdb84bab63b743942ed44e695",
+      "size": 27033
+    },
+    {
+      "path": "apps/web/src/components/classroom/resources-panel.tsx",
+      "sha256": "92f1336aec88d826c5a261a751836e8d97f8e451758565196e02032943ed7a05",
+      "size": 1777
+    },
+    {
+      "path": "apps/web/src/components/classroom/use-progress.ts",
+      "sha256": "670f305b82470d62df22a8f3c2510f26ef0dfab00e947ad42d86287ba5c2e87e",
+      "size": 1788
+    },
+    {
+      "path": "apps/web/src/components/common/confirm-dialog.tsx",
+      "sha256": "b25f5aef3308e80794f5fb5c9324151522371b133696319ed2fc39a5240e6d40",
+      "size": 1938
+    },
+    {
+      "path": "apps/web/src/components/common/require-auth.tsx",
+      "sha256": "c59099af7f20610b61cc52e6f5a319f16b0a315d2e17edc3dabb368bf34cdfc8",
+      "size": 1497
+    },
+    {
+      "path": "apps/web/src/components/common/states.tsx",
+      "sha256": "5590e8b976f96db4afd8c7fb80be3583b5a67d2952e1bfd4cdfe7892d140f470",
+      "size": 3647
+    },
+    {
+      "path": "apps/web/src/components/common/time-ago.tsx",
+      "sha256": "d3fdccd0c9d526c01dba170472111983c5dc06cb39f5cca97a3456b2f432f345",
+      "size": 475
+    },
+    {
+      "path": "apps/web/src/components/common/underline-tabs.tsx",
+      "sha256": "99cdca040b48355a9fd4e5a0716522eff66ff7482e86802c9ed194a259024c98",
+      "size": 2041
+    },
+    {
+      "path": "apps/web/src/components/common/user-bits.tsx",
+      "sha256": "7b5ab79f469dfad1f4b3a4adb5ac92579dcbc70682976566b857cd02898218d6",
+      "size": 1511
+    },
+    {
+      "path": "apps/web/src/components/common/wordmark.tsx",
+      "sha256": "d9f94ce68f2b812c7fddffd0f059503cd6ba875e0aa7b119c60dff255f03de19",
+      "size": 1751
+    },
+    {
+      "path": "apps/web/src/components/course/course-card.tsx",
+      "sha256": "90905aa2fc94ae7ae067d553192e7eb5812fbf4f1a399b29d0800e8004231396",
+      "size": 4610
+    },
+    {
+      "path": "apps/web/src/components/course/course-cover.tsx",
+      "sha256": "3769f3267e1c2649a03197981f5e0231530ee3735590484ff6edc39cb8f165a1",
+      "size": 4169
+    },
+    {
+      "path": "apps/web/src/components/course/course-page.tsx",
+      "sha256": "ede528f4740d4f69540cc2394d77738f9df1303b2cecd0a78e2200aea1978692",
+      "size": 13446
+    },
+    {
+      "path": "apps/web/src/components/course/course-reviews.tsx",
+      "sha256": "1ad3b83b6285496a4cf216bb344dba26976ac56a99d899014ab275c87e0f7764",
+      "size": 5780
+    },
+    {
+      "path": "apps/web/src/components/course/curriculum.tsx",
+      "sha256": "dc5d243efd0b78511f4cd77037f22bbea8ad74429d56053f04d817a348ec085f",
+      "size": 5303
+    },
+    {
+      "path": "apps/web/src/components/course/preview-dialog.tsx",
+      "sha256": "553e036db6cea919aa59920f88d3914e4287fe4765716e331611d650c02e6d30",
+      "size": 3699
+    },
+    {
+      "path": "apps/web/src/components/course/price-tag.tsx",
+      "sha256": "23a8c3efe8636736d19e64d95f0577723d2464aaf6fd68215ee35da243ddaccb",
+      "size": 1106
+    },
+    {
+      "path": "apps/web/src/components/course/progress-line.tsx",
+      "sha256": "92686e85c5c2f4e77206b650cab7f75d0cccf9266172e0c8512e2788022a2cbd",
+      "size": 2587
+    },
+    {
+      "path": "apps/web/src/components/course/purchase-card.tsx",
+      "sha256": "7638eea0583c926310d5e5b1171911cfff71cc743a4029729713bb2ec2c9da9f",
+      "size": 7291
+    },
+    {
+      "path": "apps/web/src/components/course/stars.tsx",
+      "sha256": "67438e4f8e8563e99cf2c7ce72694e8c275e141cda787b483fbd6cd1461212e6",
+      "size": 1807
+    },
+    {
+      "path": "apps/web/src/components/home/course-rail.tsx",
+      "sha256": "e6905a8da3fa8888a1276eac5a98de6d11e28dbf3998e4c0604b65890b0ae012",
+      "size": 3018
+    },
+    {
+      "path": "apps/web/src/components/home/home-page.tsx",
+      "sha256": "836827852d20073aa18d8108114e017c13a9d956e37c67a59ce2e8cb14fd38fc",
+      "size": 10313
+    },
+    {
+      "path": "apps/web/src/components/instructor/instructor-page.tsx",
+      "sha256": "25f0481a1af38d801f96eaac3b91de2cef25b8ac8e097a2fdd0f88b42239b6cf",
+      "size": 3415
+    },
+    {
+      "path": "apps/web/src/components/media/lightbox.tsx",
+      "sha256": "69bec7eae03a891323d81e77312c2a29bc9ce87d456cb294e991e156878fed81",
+      "size": 2737
+    },
+    {
+      "path": "apps/web/src/components/my-learning/my-learning-page.tsx",
+      "sha256": "822e737cbd7cf0f5b287ef1b799b0f775b1fa2c878d9251d5208269a5296f423",
+      "size": 13711
+    },
+    {
+      "path": "apps/web/src/components/notifications/notification-item.tsx",
+      "sha256": "93730de024c729f0351df0cfa98542dbe06cd5f94897e092dfaec2f1c31e669e",
+      "size": 4023
+    },
+    {
+      "path": "apps/web/src/components/notifications/notifications-page.tsx",
+      "sha256": "5207e81b3b69fe6fa16f23c936b72b8ea0e9cc82c2b1077c5519a795580781f8",
+      "size": 2646
+    },
+    {
+      "path": "apps/web/src/components/plans/plans-page.tsx",
+      "sha256": "a4bb26749cfb718e2b805d5a6621eb91cb50f6546d85a2e685a227b353fdf200",
+      "size": 8328
+    },
+    {
+      "path": "apps/web/src/components/player/index.ts",
+      "sha256": "3e9c0f5efae4bd641bc84853bce265438427fd83530acdb7b6964662c13e3333",
+      "size": 457
+    },
+    {
+      "path": "apps/web/src/components/player/player-utils.ts",
+      "sha256": "bb09b673c93ebabfe893be392ee679ab5c9751fd5191619dbd69e690f54cfaa5",
+      "size": 10299
+    },
+    {
+      "path": "apps/web/src/components/player/thumbnails.ts",
+      "sha256": "976f73c174155a3041e7ac2df094f0596d0449e3c1cadee1189bf182065fb621",
+      "size": 1876
+    },
+    {
+      "path": "apps/web/src/components/player/video-player.tsx",
+      "sha256": "3c490e03e22957499a84f747994939732941875e7f9e844b4611ab99ebf2d441",
+      "size": 31487
+    },
+    {
+      "path": "apps/web/src/components/player/youtube-frame.tsx",
+      "sha256": "753cb884715b8e7a3ba8c5ede2c707dc1e72ac1f8f2da7dfd98d6709536e5f82",
+      "size": 6555
+    },
+    {
+      "path": "apps/web/src/components/shell/avatar-menu.tsx",
+      "sha256": "32731e308e876c9669ef3e9547752f8985277194da612d88a6a3db78f653101a",
+      "size": 3524
+    },
+    {
+      "path": "apps/web/src/components/shell/bottom-nav.tsx",
+      "sha256": "46189df6d8dcc1c3e597a15b0c3f78f1f368308d70eba279931840264d102774",
+      "size": 2008
+    },
+    {
+      "path": "apps/web/src/components/shell/footer.tsx",
+      "sha256": "52cf9dc4a74ea745900fd3da8cca926df1ac55f164bb37ce7e8fb8e8ddf84a1c",
+      "size": 2084
+    },
+    {
+      "path": "apps/web/src/components/shell/header.tsx",
+      "sha256": "a882417531f3143ff109f05ea5cdfac414eb630a0d155c08471e157d18d9ee05",
+      "size": 4789
+    },
+    {
+      "path": "apps/web/src/components/shell/layouts.tsx",
+      "sha256": "fb982f2db63162b372f7247f4f58c1d5676a894ff9aaf96dc460abba59ed73e7",
+      "size": 1657
+    },
+    {
+      "path": "apps/web/src/components/shell/nav-items.ts",
+      "sha256": "af2817435c428777bcee6f3c63acb9adc14ba7e6ac4d1f552e1e723a4c4379b5",
+      "size": 806
+    },
+    {
+      "path": "apps/web/src/components/shell/notifications-bell.tsx",
+      "sha256": "e8ea4e468b1ad744c074541700cd935dad06259254885fc67ceb5a2a02ff6196",
+      "size": 3497
+    },
+    {
+      "path": "apps/web/src/components/shell/restriction-banner.tsx",
+      "sha256": "d5680e23240834a64497383af92e918140b59e23435b3043795d53b195859803",
+      "size": 1102
+    },
+    {
+      "path": "apps/web/src/components/verify/verify.tsx",
+      "sha256": "34e5a3bf2a8c4cb622a5e5b68ceaafe7df64cc10cbd9d7aa27400c564dd4f600",
+      "size": 8095
+    },
+    {
+      "path": "apps/web/src/lib/account.ts",
+      "sha256": "cb83f39143302a3ff09539280739927e2453da1205193abd386e182b92cc770c",
+      "size": 862
+    },
+    {
+      "path": "apps/web/src/lib/admin-ops.ts",
+      "sha256": "a95b2827ccd25fff0eb7870366184ad4ae4988f0458a66f3e08e9aa2c96c0199",
+      "size": 4327
+    },
+    {
+      "path": "apps/web/src/lib/admin-settings.ts",
+      "sha256": "840ccb8b8a729d7bf00cec18c2aaea8c579c0ce0d8170886d969ab7761e79fa0",
+      "size": 13745
+    },
+    {
+      "path": "apps/web/src/lib/admin.ts",
+      "sha256": "aa2b84f2c6a36090c530bb1e46c631a3518c8c56e4ff28d82409441120e9f1ca",
+      "size": 7219
+    },
+    {
+      "path": "apps/web/src/lib/api.ts",
+      "sha256": "9c5b82bebbbc8371b3b277801ea692cd6bcc71accbe6a9c4be10e9cc1b8a9368",
+      "size": 974
+    },
+    {
+      "path": "apps/web/src/lib/app-return.ts",
+      "sha256": "f825e6b0fa3f6e345f23f6451c7847425fd488d7dbe20d7c4b17cb7162ea718a",
+      "size": 2044
+    },
+    {
+      "path": "apps/web/src/lib/auth.tsx",
+      "sha256": "c588a7e4d3faaf9022a250cee44bfd30c5b3cc99c3583d09af51bde1317b6bd0",
+      "size": 6030
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "sha256": "0fd9c503b8a44ffc245e27dfd6c489b0ee64c2ee47e99f13671ec3dd4e394dc7",
+      "size": 9630
+    },
+    {
+      "path": "apps/web/src/lib/catalog-filters.ts",
+      "sha256": "7485a4bbfd102839de57cd16d30efc55acafebcce0c9b3c882cb61522ef6efc7",
+      "size": 7174
+    },
+    {
+      "path": "apps/web/src/lib/checkout.ts",
+      "sha256": "e5ea39a95785924675141bfefc901b4a12292952245b188cf1be315a27a1a4e8",
+      "size": 18525
+    },
+    {
+      "path": "apps/web/src/lib/classroom/beat-accumulator.ts",
+      "sha256": "5fff8662d59c96b5c402480dcbdcd9fbeb0cfcd31573dbc9203481521362b9ef",
+      "size": 2318
+    },
+    {
+      "path": "apps/web/src/lib/classroom/curriculum.ts",
+      "sha256": "2cfcf12918a83ede2222c3ddfcdfa0f90bd5d8e59f9747bcaa7a4de41a895e8e",
+      "size": 5187
+    },
+    {
+      "path": "apps/web/src/lib/classroom/notes.ts",
+      "sha256": "e83e4719bb8188d239f7085f0bbadc29353c1f2f07dab90898e59e4bea1459ea",
+      "size": 2026
+    },
+    {
+      "path": "apps/web/src/lib/classroom/quiz-state.ts",
+      "sha256": "3bfe9030b3c19699032b0812ae7c0f16806c42ce7337daf5f96e6ef75572a028",
+      "size": 6358
+    },
+    {
+      "path": "apps/web/src/lib/course-access.ts",
+      "sha256": "f8c26546044a58d5e5c3e57c04ade0fbfbc8ac44248a492ade64d033cb7de60c",
+      "size": 6474
+    },
+    {
+      "path": "apps/web/src/lib/currency.ts",
+      "sha256": "156b2736a7ec167421e9570762587c7e2edffce5aca8d95111352e1898e1bbf9",
+      "size": 2547
+    },
+    {
+      "path": "apps/web/src/lib/download.ts",
+      "sha256": "895dc2aff41c69002cc285910c9457c1b471045e0ce03c406553f33dcff6b38b",
+      "size": 730
+    },
+    {
+      "path": "apps/web/src/lib/duration.ts",
+      "sha256": "311addd835256b9f1e2a12793416a0f03492f6c5574fb2af47e8b2afe327e2c8",
+      "size": 1290
+    },
+    {
+      "path": "apps/web/src/lib/errors.ts",
+      "sha256": "8f863eb1081fd49c3265c38c4e923a6a5f83dcdcd218ef58066ecaace40e57fb",
+      "size": 11248
+    },
+    {
+      "path": "apps/web/src/lib/hooks/queries.ts",
+      "sha256": "e836196d4191f9c095350ef9a511e21fe4966ad3165d18adb9126fc2ad66a2d2",
+      "size": 2493
+    },
+    {
+      "path": "apps/web/src/lib/hooks/use-debounced.ts",
+      "sha256": "5ca4c583cfc287bd6933ebb9ee84790f940380965ef9b3277d6f88a983c91f47",
+      "size": 291
+    },
+    {
+      "path": "apps/web/src/lib/hooks/use-infinite-scroll.ts",
+      "sha256": "5a5035327f82c2f8354a8a7fce303282e59ba854009e861417cdfb5773135493",
+      "size": 942
+    },
+    {
+      "path": "apps/web/src/lib/hooks/use-now.ts",
+      "sha256": "036a2b0d030a96dcddd8604e4425533677f754e709ed44e211ffdbf8991b7388",
+      "size": 385
+    },
+    {
+      "path": "apps/web/src/lib/hooks/use-save-course.ts",
+      "sha256": "b6631eca53f578ba797d767754303fe160050b245c7c26b2c04b5a436e371051",
+      "size": 3321
+    },
+    {
+      "path": "apps/web/src/lib/hooks/use-uploads.ts",
+      "sha256": "b1c8a9a1fc29fe66e489cdf603670963552e1a0239ff695f6ac9a005d51f693a",
+      "size": 4479
+    },
+    {
+      "path": "apps/web/src/lib/meta.ts",
+      "sha256": "ee2043cce305dfe72a7ece3ea958044310692103ec6abea1cdfb6cf89c474ead",
+      "size": 1066
+    },
+    {
+      "path": "apps/web/src/lib/money.ts",
+      "sha256": "2a3bc67aaa5cf93ab62c7a6cca892197692882bb9d4bf23800a51cf3d2372194",
+      "size": 2287
+    },
+    {
+      "path": "apps/web/src/lib/navigation.ts",
+      "sha256": "683fc741db11fba726fe8a59eaf7d3ce3a2ee22d06e13299b701604fae705895",
+      "size": 1722
+    },
+    {
+      "path": "apps/web/src/lib/og-card.tsx",
+      "sha256": "2d99096856ff4721cbd1c3254b88c5f46242b66f39d604abff19377029acb7b3",
+      "size": 2255
+    },
+    {
+      "path": "apps/web/src/lib/providers.tsx",
+      "sha256": "0b1c569f0fe842e2f5452aef01c67287afbf5cdf32a5752e51f38776c5a05e34",
+      "size": 2206
+    },
+    {
+      "path": "apps/web/src/lib/query-keys.ts",
+      "sha256": "473bb4e1f9fa534db0005c576d617450bf479af42917034fdd80895ce8bf2276",
+      "size": 2733
+    },
+    {
+      "path": "apps/web/src/lib/restriction.ts",
+      "sha256": "19d2a244cec3b89f9bd8bce345fa6b29e1047a1e5fc880a701e81be75a537bbf",
+      "size": 609
+    },
+    {
+      "path": "apps/web/src/lib/runtime-env.ts",
+      "sha256": "372dacf4107adae7dbe81681f4a3ea5d172d2425c84f51d4fe392f50a341aa22",
+      "size": 2285
+    },
+    {
+      "path": "apps/web/src/lib/server-api.ts",
+      "sha256": "63bdfb904ef5be55a90e488bacc687df490a7290eaa77da67b942fda4e1a42ea",
+      "size": 1386
+    },
+    {
+      "path": "apps/web/src/lib/session.ts",
+      "sha256": "c663b89680f3593705c0a7b18b11780882717bc749408e92a2c9baa00f2405b1",
+      "size": 2644
+    },
+    {
+      "path": "apps/web/src/lib/stores/dock.ts",
+      "sha256": "ee514c8e9e46810b849534a40465e1fc5b4e67864285723d8bd8b961afbfb6fd",
+      "size": 2444
+    },
+    {
+      "path": "apps/web/src/lib/stores/theme.ts",
+      "sha256": "245751c545d27cc8d101ef04f9151daf7b1bf70b487879b134e867bfb3bfc70a",
+      "size": 1947
+    },
+    {
+      "path": "apps/web/src/lib/text.ts",
+      "sha256": "7d7af268d453187124a04598a9d018a6512d939374fd8931edbd517a59926ec2",
+      "size": 6564
+    },
+    {
+      "path": "apps/web/src/lib/time.ts",
+      "sha256": "d8fd40b8149d43fb175d892ec5203f3750f889e277a262122a7d7c792658a669",
+      "size": 4277
+    },
+    {
+      "path": "apps/web/src/middleware.ts",
+      "sha256": "c4172603cf1aacfead682a5c44a8e310b2c3213b2fb5044b094a4923c6d62846",
+      "size": 3217
+    },
+    {
+      "path": "apps/web/src/types/razorpay.d.ts",
+      "sha256": "18dcd31ba5ed856215179c51a60d13c2cd46daf4e2a2cac32ebf6284a522782a",
+      "size": 1242
+    },
+    {
+      "path": "apps/web/tailwind.config.ts",
+      "sha256": "5b4d395cb7ebbba534eb77ff2a4d69b04966af2cfc346f6ba224038e54d6385f",
+      "size": 268
+    },
+    {
+      "path": "apps/web/test/account/account-sections.test.tsx",
+      "sha256": "6a173dc46a21dd59057bcf72e1d65e1a3f06e2a7e5bd3a5b2a911d7041b170fd",
+      "size": 3445
+    },
+    {
+      "path": "apps/web/test/account/subscription.test.tsx",
+      "sha256": "6486c7086361f294714c00c7740051d1c85e8165f6c34015e6a9a2ec0e8d1787",
+      "size": 5669
+    },
+    {
+      "path": "apps/web/test/admin-authoring/authoring-model.test.ts",
+      "sha256": "587fce20fcfc23e001f0f469bb25a5c6be5fc803bbf4bdaab5bafe9a5ed1d2df",
+      "size": 6908
+    },
+    {
+      "path": "apps/web/test/admin-authoring/curriculum-builder.test.tsx",
+      "sha256": "2c86300bff10820d322f500eab0cf1d052343e5b1ecab6bc683302cb2026c08f",
+      "size": 3571
+    },
+    {
+      "path": "apps/web/test/admin-authoring/curriculum-model.test.ts",
+      "sha256": "83338bd5b3cef17becefead6ddf7d4a48b7682e69759695d4a838f9091be601f",
+      "size": 5723
+    },
+    {
+      "path": "apps/web/test/admin-authoring/forms.test.ts",
+      "sha256": "49c7cd4c49ad2abb34cc3a89ca7d27aec72c15ec69f01251fabc427609c71a79",
+      "size": 4641
+    },
+    {
+      "path": "apps/web/test/admin-commerce/coupon.test.ts",
+      "sha256": "9ba6ff5dab74d09af07895e8c62fc32e96bdb67a965479ff4a8e781544b46a3d",
+      "size": 5800
+    },
+    {
+      "path": "apps/web/test/admin-commerce/prices.test.ts",
+      "sha256": "5f7e49735d6e61c61e876bc7285163f290ce0acf72b06e36a4d41d466c325548",
+      "size": 5496
+    },
+    {
+      "path": "apps/web/test/admin-commerce/refund.test.ts",
+      "sha256": "a9acc3cba206dbe9a11eb228d978c4c5bf2dfe571549611e0f92617a35f07e46",
+      "size": 3011
+    },
+    {
+      "path": "apps/web/test/admin/chart.test.ts",
+      "sha256": "1714bdaaf369926f66b682ce25589847a026c727e9fc5c05f33dfe7940ce364e",
+      "size": 2489
+    },
+    {
+      "path": "apps/web/test/admin/settings.test.ts",
+      "sha256": "95a75e324dc8cfee39256cfdb0a6c11f11dc939c88320daa48fe0fbb7fd00804",
+      "size": 7216
+    },
+    {
+      "path": "apps/web/test/admin/sidebar.test.ts",
+      "sha256": "27070e90357f6cf630399f2a3688f48cb86363a0d3bdfe0139bbdf2c759811e2",
+      "size": 4641
+    },
+    {
+      "path": "apps/web/test/auth/login-form.test.tsx",
+      "sha256": "0976dc71649f45f37d23fe64293c816bd9a1000ca5eab3d45793598c2d9e4b7c",
+      "size": 5446
+    },
+    {
+      "path": "apps/web/test/auth/safe-next.test.ts",
+      "sha256": "9609184bee04777600418155494ee2c8da27282c353ee79d078c26dd4526e357",
+      "size": 1068
+    },
+    {
+      "path": "apps/web/test/auth/signup-form.test.tsx",
+      "sha256": "aba2e05778f278d34d36855c58e1b1cee5a64236846345eb167f40df467dde9f",
+      "size": 2673
+    },
+    {
+      "path": "apps/web/test/catalog/access-cta.test.ts",
+      "sha256": "9a27b6d6b1b6ed812564cedf2e3ce179148f95a11bdce118aee2395697a51005",
+      "size": 5722
+    },
+    {
+      "path": "apps/web/test/catalog/filters.test.ts",
+      "sha256": "b23f753f3619df9c359b5e244c3263160058f60a76e0f609724cf7f87fbf4f26",
+      "size": 5720
+    },
+    {
+      "path": "apps/web/test/catalog/player.test.ts",
+      "sha256": "40b0a7be33203fc1e7d3bbaf96c33492f415fd12084311a0907c7f5e55090d1d",
+      "size": 6834
+    },
+    {
+      "path": "apps/web/test/checkout/app-return.test.tsx",
+      "sha256": "00afe85bae5a1aa701edd1e3b37ad8e888778333bf32f58d2232783e6523c22b",
+      "size": 3622
+    },
+    {
+      "path": "apps/web/test/checkout/checkout-lib.test.ts",
+      "sha256": "f34b2c662054489dfefb4e7ad3d1c8fbb483d3c41c3030692e8ad164ae9fc077",
+      "size": 13256
+    },
+    {
+      "path": "apps/web/test/checkout/coupon-summary.test.tsx",
+      "sha256": "b1bdad22e84eb112b39e72f32c9a694c4e21942a341e12000f191583a8e5d15c",
+      "size": 4198
+    },
+    {
+      "path": "apps/web/test/checkout/order-polling.test.tsx",
+      "sha256": "798cd52087648ab92ed5710c1cdea8d7ed574436e983c456816cbd5b6d6954ab",
+      "size": 6832
+    },
+    {
+      "path": "apps/web/test/checkout/plans.test.ts",
+      "sha256": "57baca6cb796498bab16ee031a9f87ec247881fa7123f5aed999e68cc82b95ae",
+      "size": 1898
+    },
+    {
+      "path": "apps/web/test/classroom/beat-accumulator.test.ts",
+      "sha256": "5ba71b31effab4398daee573db81ebc5c1d7956b7cac5eddf8e8686c8483610b",
+      "size": 2349
+    },
+    {
+      "path": "apps/web/test/classroom/curriculum.test.ts",
+      "sha256": "53ec551008fbcbcf385261b34d6ea11aa307920f4404300a858c21748a041fe0",
+      "size": 3698
+    },
+    {
+      "path": "apps/web/test/classroom/notes.test.ts",
+      "sha256": "2a57a3ab794bd5e96c3e82776202d17f777cddc20e46e977a023fcd8f1add3a5",
+      "size": 2275
+    },
+    {
+      "path": "apps/web/test/classroom/quiz-state.test.ts",
+      "sha256": "d07d21d3b90724202a7c977e66481562f2158b30f62cdc56d8f28907d42ea527",
+      "size": 3757
+    },
+    {
+      "path": "apps/web/test/classroom/thumbnails.test.ts",
+      "sha256": "613b702abb035149e2e41c2b33340ef267fcec03f1e0200ad14dfb08058a1add",
+      "size": 748
+    },
+    {
+      "path": "apps/web/test/fixtures.ts",
+      "sha256": "387998ef876f4c48f78dd68a520d76205aaefffea17fbba34f8745eef20f30b3",
+      "size": 774
+    },
+    {
+      "path": "apps/web/test/lib/account.test.ts",
+      "sha256": "d421a5acfaadcdd5d116fd90329c816964d213d11c42a7333e7ad350afe98798",
+      "size": 1937
+    },
+    {
+      "path": "apps/web/test/lib/csp.test.ts",
+      "sha256": "a928f7756752766c973e9f2c405a3d990fd4727862af44383c73d3e4513eb8c2",
+      "size": 2002
+    },
+    {
+      "path": "apps/web/test/lib/errors.test.ts",
+      "sha256": "9df08c884a8c445b70b549858d3a2b4ff6b6a27f211763d3e9c5e16dabb17625",
+      "size": 1073
+    },
+    {
+      "path": "apps/web/test/lib/paged-list.test.ts",
+      "sha256": "243e0eb8a15e066dc3910c4e32059b2c3015bd9f431e9c44b9ff6872e45e6a9b",
+      "size": 799
+    },
+    {
+      "path": "apps/web/test/lib/restriction.test.ts",
+      "sha256": "18534019d96e5c2c12503f63b14f1e40ad8250f7b2cef53231259acb0c0039ea",
+      "size": 668
+    },
+    {
+      "path": "apps/web/test/lib/session.test.ts",
+      "sha256": "09b7ef7990f2fa9a3c52ad3c3bc302d1a19d9528bce4b1f78c2d211307cc4031",
+      "size": 3873
+    },
+    {
+      "path": "apps/web/test/lib/text.test.ts",
+      "sha256": "a7388ad3e59ca264d2815093cb7cd0918596d69517f6dfa0d9d1c60bb010ede1",
+      "size": 3876
+    },
+    {
+      "path": "apps/web/test/lib/time.test.ts",
+      "sha256": "cc4310e1a66b8f194625f75cda6e35316a7201a2e5c12cb6b2ecd12638fd71d8",
+      "size": 1657
+    },
+    {
+      "path": "apps/web/test/setup.ts",
+      "sha256": "65075522a239dd0b3de4ed50a1d5eac411ee9eedf4eeedf1f42ac7509ef9cc09",
+      "size": 158
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "sha256": "157f27a2f30d96a1426e23b5eebdb405bd1c7894cf46e002264ec975cea47bad",
+      "size": 645
+    },
+    {
+      "path": "db/migrate.ts",
+      "sha256": "4852379741c8a7b756ed565509726b3b688d1f1953a80bd1c56f374b2d791c44",
+      "size": 3252
+    },
+    {
+      "path": "db/migrations/0001_init.sql",
+      "sha256": "75bca7e0c5d99f3a91efa8af435ee01d3618beae339e2b6fabaa109d37104d0d",
+      "size": 47279
+    },
+    {
+      "path": "db/migrations/0002_mobile.sql",
+      "sha256": "dcf29298ee1b483e58426d276a467c9dcfa5a94fc4be855cda905c298e67da5c",
+      "size": 2963
+    },
+    {
+      "path": "deploy/compose/compose.aws.yaml",
+      "sha256": "348daed27f9853d341026c0a5c98f96796c66409877800db0c7c284a601ace0f",
+      "size": 2209
+    },
+    {
+      "path": "deploy/compose/compose.floci.yaml",
+      "sha256": "235480ec8d78fc4fb093afb39b7b557f606d251c9f3fca119bc0c9fc966f3dcf",
+      "size": 4306
+    },
+    {
+      "path": "deploy/compose/compose.yaml",
+      "sha256": "dbb6b2bc6d3ca7e9d666930bfce741ce07a4ffaeeeb0cf0c364cd9d32eb5c489",
+      "size": 11300
+    },
+    {
+      "path": "docs/api/openapi.yaml",
+      "sha256": "80e1fe15df3f6658fe1962b77cb15a683941ffea10832c61f4b4591360ae9442",
+      "size": 115433
+    },
+    {
+      "path": "docs/api/rest-contract.md",
+      "sha256": "b8d0dcc30a048cdd948940645f6b3d4e9717077a3a34a601e5d9e43b04c55c4f",
+      "size": 23017
+    },
+    {
+      "path": "docs/api/webhooks.md",
+      "sha256": "b3e4607630125abe8c12637cc6ee54c85f51cf007935653feea75de0a30d2c9f",
+      "size": 7325
+    },
+    {
+      "path": "docs/architecture/HLD.md",
+      "sha256": "2c675c3d830996cca414769dceef5c5de6ff65a6c7d20ea405ad98b2dfc97c7f",
+      "size": 25914
+    },
+    {
+      "path": "docs/architecture/LLD.md",
+      "sha256": "2faa6da0714666a8f27546867570f1d998cfecacdd7f61733bab9dbc53071e33",
+      "size": 31481
+    },
+    {
+      "path": "docs/architecture/adr/0001-single-academy-per-deployment.md",
+      "sha256": "b42849ad8f70bb2387f9b3acb6fec7e3be56f6bee6cb27596ddba025603fdf48",
+      "size": 2521
+    },
+    {
+      "path": "docs/architecture/adr/0002-relational-schema-timestamptz3-ulids.md",
+      "sha256": "e5830c06cd9b288d2e69f461533ac29920098668f0c9e9edd284c4e316ff9668",
+      "size": 3061
+    },
+    {
+      "path": "docs/architecture/adr/0003-layered-repository-pattern.md",
+      "sha256": "d3b471b04e2e9b21df0c0db25132f2fb7be396c1858315db7d25d04198a622aa",
+      "size": 2376
+    },
+    {
+      "path": "docs/architecture/adr/0004-keyset-pagination.md",
+      "sha256": "ac6d0aeeb1a810e84a649250ec8c8c5762905b6e6864412c167f459d0d3af3f4",
+      "size": 1956
+    },
+    {
+      "path": "docs/architecture/adr/0005-refresh-rotation-cookie-and-memory-token.md",
+      "sha256": "18db51952ea6448f96ea221f9e3f16ca09b99419afd16049e035653319fa3213",
+      "size": 2744
+    },
+    {
+      "path": "docs/architecture/adr/0006-bullmq-on-redis.md",
+      "sha256": "7bfc1ed07fb3cdede3d4fe5ad4cb00aa8929c207adcc9aefc6b1550c248b3010",
+      "size": 2426
+    },
+    {
+      "path": "docs/architecture/adr/0007-after-commit-effects.md",
+      "sha256": "ab48497fc914cf0d24229053123ac0529b9662479a3aa3aca12a20ebcbc371c3",
+      "size": 2255
+    },
+    {
+      "path": "docs/architecture/adr/0008-presigned-uploads-by-upload-id.md",
+      "sha256": "57750ea81a915b7e1917b06db8f5b17b6a9d165c76c61e5aab11b77bd444deff",
+      "size": 2979
+    },
+    {
+      "path": "docs/architecture/adr/0009-fargate-behind-one-alb.md",
+      "sha256": "cfef5189bcc54bc81a1767ad901f434c96e6ee411244537ce58090c153a675d8",
+      "size": 2541
+    },
+    {
+      "path": "docs/architecture/adr/0010-floci-for-local-aws.md",
+      "sha256": "b422092ac548bba562f6801a8c60b531c96f79676768fb146bfc9b0dc3f956f9",
+      "size": 1957
+    },
+    {
+      "path": "docs/architecture/adr/0011-pluggable-ai-providers.md",
+      "sha256": "4e28abecb756e888d837729f3bedd16c5d62be4be9765e674c3c0febf55ad615",
+      "size": 2545
+    },
+    {
+      "path": "docs/architecture/adr/0012-entitlements-as-one-pure-function.md",
+      "sha256": "7bd3da4046906d951a3cc980499d0180eb152377e2a48dcf5f43b6a916c07449",
+      "size": 2672
+    },
+    {
+      "path": "docs/architecture/adr/0013-money-in-minor-units-with-a-server-price-book.md",
+      "sha256": "245ba73236c57ca571ba693ec33c82f3607f805025808af38796af695707f0ef",
+      "size": 2286
+    },
+    {
+      "path": "docs/architecture/adr/0014-one-fulfilment-path.md",
+      "sha256": "4a6ca7f05a5b6fa12f09ae7863596354e622ebf67a5bfb7c6502607a08a945f9",
+      "size": 2452
+    },
+    {
+      "path": "docs/architecture/adr/0015-video-delegated-to-euron-video-system.md",
+      "sha256": "cbdd0f2c14e546428325314afacbc95cf7fe856fb018865d2f1842f445c6737c",
+      "size": 2341
+    },
+    {
+      "path": "docs/architecture/adr/0016-quiz-attempt-snapshots.md",
+      "sha256": "736c1d98e3c30d0d69c1aad58f6009f8800088828be8bd925a5a91f0ef356713",
+      "size": 2112
+    },
+    {
+      "path": "docs/architecture/adr/0017-ai-drafts-never-auto-applied.md",
+      "sha256": "2f7dbba68c2e519bcb568e27a242bb76b3d1d7d489305d7e2162cb225fe5a159",
+      "size": 2006
+    },
+    {
+      "path": "docs/architecture/adr/0018-gap-free-invoice-numbering.md",
+      "sha256": "ae48c534a45cc0c9b538755047e27df0ecd2a42219b12ad5d7d62f2b4ec70144",
+      "size": 1870
+    },
+    {
+      "path": "docs/architecture/adr/0019-stubs-that-sign-with-real-secrets.md",
+      "sha256": "6855f6649d1e1393159e28d4ea91ec17b4001f4d2d8e815bce94484a4ced6f7c",
+      "size": 2609
+    },
+    {
+      "path": "docs/architecture/adr/0020-native-token-mode.md",
+      "sha256": "62013f9243ae04ebdd02d292a8286e715a83f4f0f22d50cd3b46dbb4f3bc0253",
+      "size": 2999
+    },
+    {
+      "path": "docs/architecture/adr/0021-push-through-fcm-http-v1.md",
+      "sha256": "cbe85be7c01454deb5eb5cf29956f28dd1343b81590443bad47a6287a4a5c525",
+      "size": 2977
+    },
+    {
+      "path": "docs/architecture/adr/0022-offline-downloads-inside-a-playback-session.md",
+      "sha256": "b73fe2b49ea537e595b5462e6518eb7d76d28ba897c4d33b777ac7063edc55e6",
+      "size": 2896
+    },
+    {
+      "path": "docs/architecture/adr/README.md",
+      "sha256": "efc5bd66b9f1f9a8dca2b85c2c480e522ea442a467c7c06bfa8512d9816d7d26",
+      "size": 2634
+    },
+    {
+      "path": "docs/architecture/assessments.md",
+      "sha256": "a618e24d398f7e45c968fd3e2b3cfb12b95d4d3b8435f459b41e5c6841cc94f5",
+      "size": 11337
+    },
+    {
+      "path": "docs/architecture/data-model.md",
+      "sha256": "75fd680ecea3120119412d521b8784a6f9562aeb3b7587a94255b8f3445c0e41",
+      "size": 18670
+    },
+    {
+      "path": "docs/architecture/entitlements.md",
+      "sha256": "2a912e4be6b894d290b36962581e14fff78ffe48a3043998449c0ed16353e3d6",
+      "size": 9163
+    },
+    {
+      "path": "docs/architecture/payments.md",
+      "sha256": "0d2a8d10cb6543af89c298a82267c9ec7e8ec150a9097492b168d0e7ae813e4f",
+      "size": 25279
+    },
+    {
+      "path": "docs/architecture/progress-and-certificates.md",
+      "sha256": "2962c6d9992a4d9181a67e0a59d2b580c251fe004c33ddebd5f3a55e97221d7d",
+      "size": 7644
+    },
+    {
+      "path": "docs/architecture/security.md",
+      "sha256": "f3ff29481abbdfbccd815d0ee975d3aa3ce4f198f36a9289c63ac92acb939aca",
+      "size": 21491
+    },
+    {
+      "path": "docs/architecture/threat-model.md",
+      "sha256": "5e10ff59870826be182032a9aed1d8d4bd2212989b09d6aa0bd70416f008977c",
+      "size": 15517
+    },
+    {
+      "path": "docs/architecture/video.md",
+      "sha256": "2a77086dcd1f65196ae91183cd06713962f2d190e350d3508ecba554a328b011",
+      "size": 8544
+    },
+    {
+      "path": "docs/guides/configuration.md",
+      "sha256": "df30cd550bb18a025fd5341ac0b29ea3ebf9e5bf49abb65f4d36c072c94b1139",
+      "size": 20064
+    },
+    {
+      "path": "docs/guides/deploy-aws.md",
+      "sha256": "0c66d9f144ae5958d66136b6c0afb10729fd37573e78e47ad86766dfbcf471a9",
+      "size": 13602
+    },
+    {
+      "path": "docs/guides/grading-and-moderation.md",
+      "sha256": "84cf33c80acac7755399f94574f850cef5dd8ecb70c94e3f178ea20d7b6e1af0",
+      "size": 8705
+    },
+    {
+      "path": "docs/guides/local-with-aws.md",
+      "sha256": "c0b3052929418a2c75339bdf7578415431deb296fbb53b594974f58f5ce85e86",
+      "size": 3665
+    },
+    {
+      "path": "docs/guides/operations.md",
+      "sha256": "1f117b55f7aa4145911ff774f4547ea46c67cdd1465d886fbcde8fb6576bef6f",
+      "size": 14081
+    },
+    {
+      "path": "docs/guides/payments.md",
+      "sha256": "fb8ede9e854d4faf5dde2a923c85e996dd2e9d1c48f22115e03968296e0543c3",
+      "size": 8426
+    },
+    {
+      "path": "docs/guides/quickstart-local.md",
+      "sha256": "a9b25d5b9a5cb00197984112c22734abbba02790dc27460d6d41fe96114fe4a7",
+      "size": 9338
+    },
+    {
+      "path": "docs/guides/testing.md",
+      "sha256": "ab5f0ba5ac08ff7667648d8197ee15957d367316ebca4d3f2fc07699396e3edd",
+      "size": 8215
+    },
+    {
+      "path": "docs/guides/troubleshooting.md",
+      "sha256": "12ab2ac58592424749f666befdeb76767ce65de398ce97457e17b709de5f955d",
+      "size": 10880
+    },
+    {
+      "path": "docs/guides/video-with-evs.md",
+      "sha256": "d9e710453a3ffbed7f8006cbfbe2e6569d76bd5d86905e48c00c06e50f979dd0",
+      "size": 6949
+    },
+    {
+      "path": "docs/guides/walkthrough.md",
+      "sha256": "7071eadad03d66b6013e1a1bd573474d9577e3df64823e18c57e9d8c5e9ff9ed",
+      "size": 10687
+    },
+    {
+      "path": "e2e/global-setup.ts",
+      "sha256": "23e3ba2dca338478fe049cea19976e66bb29696806229a4694c78e29d5522a7a",
+      "size": 913
+    },
+    {
+      "path": "e2e/helpers.ts",
+      "sha256": "4d2b013b1de98222c7207896cee40ca094312d9683fda18b126ff702254dac4c",
+      "size": 21017
+    },
+    {
+      "path": "e2e/playwright.config.ts",
+      "sha256": "b8b94350a4ffea8c62e50362b987f3c9a9cef589f75b28bde7349fd8d33bb617",
+      "size": 1844
+    },
+    {
+      "path": "e2e/tests/01-auth.spec.ts",
+      "sha256": "bed30bdd70b312fb488db61831d301a594a7f421b2cb8004713aeca1f07b16f7",
+      "size": 3426
+    },
+    {
+      "path": "e2e/tests/02-catalog.spec.ts",
+      "sha256": "2fe262ef8657c332a17cd8c315c40c2695e4c751fdc99a412158d62a6b219734",
+      "size": 5098
+    },
+    {
+      "path": "e2e/tests/03-free-enroll-classroom.spec.ts",
+      "sha256": "fc844e208e77398576a466a01c7d4f8790f7bad8e8b0b03e416bf626fc19d253",
+      "size": 5347
+    },
+    {
+      "path": "e2e/tests/04-buy-stripe.spec.ts",
+      "sha256": "f0e18c98d8bb4dc99c42651313c9b3dfd7785aea558f252be9446f4985f0c4b2",
+      "size": 2842
+    },
+    {
+      "path": "e2e/tests/05-buy-razorpay-coupon.spec.ts",
+      "sha256": "9ec3bb3f931f1da46b9b0e3287989a682797fa82203a0f8b6d832433bcd3bf00",
+      "size": 3146
+    },
+    {
+      "path": "e2e/tests/06-subscription.spec.ts",
+      "sha256": "7e45b75dcd1113097d105d48ab84ee3759896d98460fe88655f5e2cb2a0b5ae5",
+      "size": 3321
+    },
+    {
+      "path": "e2e/tests/07-quiz.spec.ts",
+      "sha256": "1e773f67d95fb9de554b0b1a7723ba027f96c88bde03b37bdd0318106dd30509",
+      "size": 4502
+    },
+    {
+      "path": "e2e/tests/08-assignment-grading.spec.ts",
+      "sha256": "2108e078905885a4704006ae7ef596755645cc840a18525de30ed01f00caf7c4",
+      "size": 5111
+    },
+    {
+      "path": "e2e/tests/09-certificate.spec.ts",
+      "sha256": "a4988d9712ab7a7e1e96dc6d89bd5b809e93f4439a074a27568b89cefb017219",
+      "size": 4093
+    },
+    {
+      "path": "e2e/tests/10-admin-course-builder.spec.ts",
+      "sha256": "1de29953a670730bbdc5153186b2ce35ac8c06724d8b1cbe996649f3c4540214",
+      "size": 8471
+    },
+    {
+      "path": "e2e/tests/11-admin-ops-refund.spec.ts",
+      "sha256": "2d61a33b72747a4d65f7c6e26f333ca46fd88a627f836586bf020badbc144f10",
+      "size": 3871
+    },
+    {
+      "path": "e2e/tests/12-review-qa-moderation.spec.ts",
+      "sha256": "b63fa1298ee72e503e6cf490f02c1ee6ce8e62d5eef8d973c5593412d4673b95",
+      "size": 5647
+    },
+    {
+      "path": "e2e/tests/13-access-guard.spec.ts",
+      "sha256": "6a28a4753eb9dd34f1e0485e5a2b464d9ebb36c57ad7a95fa7c987228247a0be",
+      "size": 4280
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha256": "2a66f40663271464eb163c0d405aea648913ec9f37776823f671fab9b2bd10cd",
+      "size": 1209
+    },
+    {
+      "path": "infra/docker/api.Dockerfile",
+      "sha256": "6a27348bb129962333d8bcd95413e0ef9e136deadd368050180c85ecd7a2453b",
+      "size": 3937
+    },
+    {
+      "path": "infra/docker/stubs.Dockerfile",
+      "sha256": "6b835b597ed3032cc6df7c08884a37e68a52b544532803c53d90b7831cf442ef",
+      "size": 798
+    },
+    {
+      "path": "infra/docker/web.Dockerfile",
+      "sha256": "0652fa32006db88be0be1d9874c74bf6a370eed24fbd681b14eee04362cd4755",
+      "size": 2872
+    },
+    {
+      "path": "infra/terraform/.checkov.yaml",
+      "sha256": "cd19cebb48976d4b60961018945cc0b28e3720b270b1fe4beba3c173b13a2f14",
+      "size": 323
+    },
+    {
+      "path": "infra/terraform/.tflint.hcl",
+      "sha256": "c8e16c0313ab69b84714e88cf0c8e63b585f2a4aab10de3daca8d70a3c4230bb",
+      "size": 351
+    },
+    {
+      "path": "infra/terraform/envs/aws-dev/main.tf",
+      "sha256": "854d3bdb24f1b86fc5819ab960cb0455a982b0bd672eeec5f65f6a18ca5e52cf",
+      "size": 3260
+    },
+    {
+      "path": "infra/terraform/envs/aws-dev/outputs.tf",
+      "sha256": "56ec7cbfab2800cf4e0e9a64b339c6bb3aabd6e1ec846d5be19649d5f45a402a",
+      "size": 2207
+    },
+    {
+      "path": "infra/terraform/envs/aws-dev/variables.tf",
+      "sha256": "80a12d9dedbf8e35b32bbe8beb66c3224040c52ebeb22da21008d716415c720d",
+      "size": 7181
+    },
+    {
+      "path": "infra/terraform/envs/aws-dev/versions.tf",
+      "sha256": "8945faa10694ee5895251c92de6db2400e5efce7f53bcaafa0d6f8747eae3768",
+      "size": 721
+    },
+    {
+      "path": "infra/terraform/envs/aws-prod/main.tf",
+      "sha256": "2ef04d466cdf40e2da65a63438a299c0f8f058283761eb2b6378ca29a8b49c37",
+      "size": 3312
+    },
+    {
+      "path": "infra/terraform/envs/aws-prod/outputs.tf",
+      "sha256": "56ec7cbfab2800cf4e0e9a64b339c6bb3aabd6e1ec846d5be19649d5f45a402a",
+      "size": 2207
+    },
+    {
+      "path": "infra/terraform/envs/aws-prod/variables.tf",
+      "sha256": "314ac04cb024ae1fec0499b5bc86ef62f89dc8e25679700a3379ec6ceed676ce",
+      "size": 7183
+    },
+    {
+      "path": "infra/terraform/envs/aws-prod/versions.tf",
+      "sha256": "8945faa10694ee5895251c92de6db2400e5efce7f53bcaafa0d6f8747eae3768",
+      "size": 721
+    },
+    {
+      "path": "infra/terraform/envs/local-floci/main.tf",
+      "sha256": "416d42e98457c243875f96e25e0bba582af41517928641d8a9411dfa1492b551",
+      "size": 2909
+    },
+    {
+      "path": "infra/terraform/envs/local-floci/outputs.tf",
+      "sha256": "eceaaaf7c71b5849c1977f537d8b8892d0cc698d573b157b6a50217f83e1877a",
+      "size": 723
+    },
+    {
+      "path": "infra/terraform/envs/local-floci/variables.tf",
+      "sha256": "d7f94d74e7153edc423ce2391d5b86f757a507667b10ec7028d85b7f23464476",
+      "size": 765
+    },
+    {
+      "path": "infra/terraform/envs/local-floci/versions.tf",
+      "sha256": "a6c28b28cbf423b9c9db16ea7b3bca23ebab85f5745bc7f2829a35907beb4b9c",
+      "size": 1136
+    },
+    {
+      "path": "infra/terraform/modules/cache/main.tf",
+      "sha256": "4f061d18b51e436c68e52cb69af29926527c37e1adab3285f44db62cbf968961",
+      "size": 6385
+    },
+    {
+      "path": "infra/terraform/modules/cache/outputs.tf",
+      "sha256": "79f4d56d23e18df7e2fc10c9563c1b3a656fa525e5f943aac48ce9166ef6d53b",
+      "size": 795
+    },
+    {
+      "path": "infra/terraform/modules/cache/variables.tf",
+      "sha256": "8e66900ca88a96c29d2832c854a61bf3cb61116d12f5be8f2e8c9e3695dd6608",
+      "size": 2305
+    },
+    {
+      "path": "infra/terraform/modules/cache/versions.tf",
+      "sha256": "3325a44a055569738f230dee8700c17d1109211e8d1049c07172fce7310be1a3",
+      "size": 231
+    },
+    {
+      "path": "infra/terraform/modules/cdn/main.tf",
+      "sha256": "e545c447215bc91afdb29d131a170413e693e53d952c42cd85683c1ab616bed3",
+      "size": 9986
+    },
+    {
+      "path": "infra/terraform/modules/cdn/outputs.tf",
+      "sha256": "4f2c169d74e73da616bc75335e3971cc464d0db720fae856be13bad8aa8d9795",
+      "size": 276
+    },
+    {
+      "path": "infra/terraform/modules/cdn/variables.tf",
+      "sha256": "42bee11705e2bf30d1ad8fab9060fddf93d876d73dfc26dbd8dd637f7ea4dc2a",
+      "size": 1263
+    },
+    {
+      "path": "infra/terraform/modules/cdn/versions.tf",
+      "sha256": "e4edeef17d9064d7ecb50f5c1b3fab83f11b0a083eaf3dfa1afa7603d20165cc",
+      "size": 269
+    },
+    {
+      "path": "infra/terraform/modules/database/README.md",
+      "sha256": "97ef97f7ce58ca8d87e30aeeee3f8438fda6932b963e45acca0f69315d546e1d",
+      "size": 2122
+    },
+    {
+      "path": "infra/terraform/modules/database/main.tf",
+      "sha256": "f98d793f5bd0c1bf07d46863b91d4eb9e839858c3569ddc6a5122eafaaaaaac2",
+      "size": 3434
+    },
+    {
+      "path": "infra/terraform/modules/database/outputs.tf",
+      "sha256": "0ec3d5afd95acc5f8b078b26a69c1ba7018900627f974219d565d2b6db15ab16",
+      "size": 992
+    },
+    {
+      "path": "infra/terraform/modules/database/variables.tf",
+      "sha256": "cd932ebd53f2ff204ca37e2ddac1c3fc91bdba5d0b325b092a7eb437060e9254",
+      "size": 1986
+    },
+    {
+      "path": "infra/terraform/modules/database/versions.tf",
+      "sha256": "3a135225d3b97474a1ec9913e8cf431e7b8f66864e7c5aa188bba408e2a6ed57",
+      "size": 150
+    },
+    {
+      "path": "infra/terraform/modules/deployment/main.tf",
+      "sha256": "a926e9bf85d8ea346d9f14b444e6a46b98d5f699b5b9bc4a10229f7b8914c503",
+      "size": 24715
+    },
+    {
+      "path": "infra/terraform/modules/deployment/outputs.tf",
+      "sha256": "d363f4ed6099d61a95811974915e13f9f1cc4eee83d919b3c37819bf0bfbec46",
+      "size": 3382
+    },
+    {
+      "path": "infra/terraform/modules/deployment/variables.tf",
+      "sha256": "65c0c93357e4cb3dd145c07fdd6462e80d108b8a3c49aa342f5dec02b0e98ff3",
+      "size": 17368
+    },
+    {
+      "path": "infra/terraform/modules/deployment/versions.tf",
+      "sha256": "57d7d253678399c4ec0e46a2e2ca665ecec8b5f168746ac302e48a1b1bb5156a",
+      "size": 305
+    },
+    {
+      "path": "infra/terraform/modules/ecr/main.tf",
+      "sha256": "4b62c2cc2722fbf672b49f84fc86b800394fb8c643813b2f36f0f9a39ec25a84",
+      "size": 1341
+    },
+    {
+      "path": "infra/terraform/modules/ecr/outputs.tf",
+      "sha256": "89d1572c5388e45595e5ca7984e4fd78761b7fe1b58ba22f0a8ac047d0ec5022",
+      "size": 318
+    },
+    {
+      "path": "infra/terraform/modules/ecr/variables.tf",
+      "sha256": "bb8a44aa202b67326f9e2fee6ac2214358dcd24d4879e0757e21474c1de22de9",
+      "size": 663
+    },
+    {
+      "path": "infra/terraform/modules/ecr/versions.tf",
+      "sha256": "3a135225d3b97474a1ec9913e8cf431e7b8f66864e7c5aa188bba408e2a6ed57",
+      "size": 150
+    },
+    {
+      "path": "infra/terraform/modules/edge/main.tf",
+      "sha256": "16214f1f912ec37fa9efc75bf21409279eb9039b59dad1971be25e5801363f8f",
+      "size": 6305
+    },
+    {
+      "path": "infra/terraform/modules/edge/outputs.tf",
+      "sha256": "e4a4888c129e2d078c8f8aa5da24d7820fb0aed4e48edc7b0bd9fed880c0ddc9",
+      "size": 999
+    },
+    {
+      "path": "infra/terraform/modules/edge/variables.tf",
+      "sha256": "d64b32573647cdd03d4ce1917f76d2455aa725df5aea59b924daeb746f2dda06",
+      "size": 1871
+    },
+    {
+      "path": "infra/terraform/modules/edge/versions.tf",
+      "sha256": "3a135225d3b97474a1ec9913e8cf431e7b8f66864e7c5aa188bba408e2a6ed57",
+      "size": 150
+    },
+    {
+      "path": "infra/terraform/modules/email/main.tf",
+      "sha256": "d60580931f5505d51f66a4cbe4b46f4f16f540872e36794debf3aa212dfe350e",
+      "size": 3390
+    },
+    {
+      "path": "infra/terraform/modules/email/outputs.tf",
+      "sha256": "1bc611c2638d84c50d23179e0ef9f735865c35cdb7383f8fcd2e9e9775f6b169",
+      "size": 1106
+    },
+    {
+      "path": "infra/terraform/modules/email/variables.tf",
+      "sha256": "2e2c927622096f8380a0b7549b306c29ed07c8962139cd724fc3c4506218c5f4",
+      "size": 1682
+    },
+    {
+      "path": "infra/terraform/modules/email/versions.tf",
+      "sha256": "3a135225d3b97474a1ec9913e8cf431e7b8f66864e7c5aa188bba408e2a6ed57",
+      "size": 150
+    },
+    {
+      "path": "infra/terraform/modules/kms/README.md",
+      "sha256": "d615c303ec15c0ab30838d824b367329cdaaf78c820eef894ce4df74f8ae502c",
+      "size": 824
+    },
+    {
+      "path": "infra/terraform/modules/kms/main.tf",
+      "sha256": "fb59e9d1897fb83d41d265333ea476d984b67c621146a2db7e84a4cc7b397272",
+      "size": 2847
+    },
+    {
+      "path": "infra/terraform/modules/kms/outputs.tf",
+      "sha256": "e46dafe169feba68ec67615c67011516bf943e1615888f90c24c68eab90c9420",
+      "size": 292
+    },
+    {
+      "path": "infra/terraform/modules/kms/variables.tf",
+      "sha256": "a71f1752f346d37c950a4b8ccb44d1689fc9d552cf9b45cb35f04f3283d604d0",
+      "size": 477
+    },
+    {
+      "path": "infra/terraform/modules/kms/versions.tf",
+      "sha256": "3a135225d3b97474a1ec9913e8cf431e7b8f66864e7c5aa188bba408e2a6ed57",
+      "size": 150
+    },
+    {
+      "path": "infra/terraform/modules/network/README.md",
+      "sha256": "4eb91cb157ecddf6af36958d546e955ad3a749ed4c8aa8911d78eb6b0773e06a",
+      "size": 1326
+    },
+    {
+      "path": "infra/terraform/modules/network/main.tf",
+      "sha256": "67cccea45d84ca3a0394643a3e6bc005ce157ffddab8d8d63a74bd175540ae8f",
+      "size": 6380
+    },
+    {
+      "path": "infra/terraform/modules/network/outputs.tf",
+      "sha256": "044cf21ad30fa1c586668680d2164035400cb73291513e78c770f108065cdbed",
+      "size": 430
+    },
+    {
+      "path": "infra/terraform/modules/network/variables.tf",
+      "sha256": "30f934976b6ea85afb948d0cadc7bc7ee5dbaa2667d97dd49be5886c1d66538d",
+      "size": 1334
+    },
+    {
+      "path": "infra/terraform/modules/network/versions.tf",
+      "sha256": "3a135225d3b97474a1ec9913e8cf431e7b8f66864e7c5aa188bba408e2a6ed57",
+      "size": 150
+    },
+    {
+      "path": "infra/terraform/modules/observability/main.tf",
+      "sha256": "cad288f22ae2da100d40984c0b36709abdf2b597d34bc2598e10e174df030831",
+      "size": 8569
+    },
+    {
+      "path": "infra/terraform/modules/observability/outputs.tf",
+      "sha256": "23909f3e1512d00c38bae37f42b8947f55a02b2131052f98228f3156e58c89b7",
+      "size": 251
+    },
+    {
+      "path": "infra/terraform/modules/observability/variables.tf",
+      "sha256": "845b55801da7dd4f86cf7f0da48a0b8144064fbd4c725784fb6abb136be51d08",
+      "size": 1404
+    },
+    {
+      "path": "infra/terraform/modules/observability/versions.tf",
+      "sha256": "3a135225d3b97474a1ec9913e8cf431e7b8f66864e7c5aa188bba408e2a6ed57",
+      "size": 150
+    },
+    {
+      "path": "infra/terraform/modules/secrets/main.tf",
+      "sha256": "e88a17134e94d113c70bfdd4cc8e85e369b86e2cc77c33e212e55c02db212bad",
+      "size": 9160
+    },
+    {
+      "path": "infra/terraform/modules/secrets/outputs.tf",
+      "sha256": "191d0e71b49ba5a939b81d718ebfd340d0b647a2410c4671403c75794e197536",
+      "size": 1612
+    },
+    {
+      "path": "infra/terraform/modules/secrets/variables.tf",
+      "sha256": "1413895f9b5be69cdea610e66aa8eedcdec1fb70732fedd87d75624c95fb36c8",
+      "size": 4095
+    },
+    {
+      "path": "infra/terraform/modules/secrets/versions.tf",
+      "sha256": "3325a44a055569738f230dee8700c17d1109211e8d1049c07172fce7310be1a3",
+      "size": 231
+    },
+    {
+      "path": "infra/terraform/modules/service/main.tf",
+      "sha256": "e9012d747330f008f8c7243ae0cf4330151b9e8805ef2f726a41dea5957fadb8",
+      "size": 13717
+    },
+    {
+      "path": "infra/terraform/modules/service/outputs.tf",
+      "sha256": "933a60a5026e80c5dde3fcf869e26cad2521c320c7416db284368d04a00f418b",
+      "size": 952
+    },
+    {
+      "path": "infra/terraform/modules/service/variables.tf",
+      "sha256": "d9a33d3c3f6d3bb8b05bbea313c80b0207dc73426dcc79a2d1816ae37ab803c8",
+      "size": 6382
+    },
+    {
+      "path": "infra/terraform/modules/service/versions.tf",
+      "sha256": "3a135225d3b97474a1ec9913e8cf431e7b8f66864e7c5aa188bba408e2a6ed57",
+      "size": 150
+    },
+    {
+      "path": "infra/terraform/modules/storage/main.tf",
+      "sha256": "57d6a1a4a8d7a2255fe175813c19e1eb3cef73da2397a7478929c3856933c395",
+      "size": 3957
+    },
+    {
+      "path": "infra/terraform/modules/storage/outputs.tf",
+      "sha256": "612aa0b764939f490f10b10861c127154398ab9d6f609249fa2d049e9b7b8d93",
+      "size": 236
+    },
+    {
+      "path": "infra/terraform/modules/storage/variables.tf",
+      "sha256": "96070b7ee409620a15ff8a725a78f517f500de558512f5b0c4e8f47bbf979c7d",
+      "size": 1156
+    },
+    {
+      "path": "infra/terraform/modules/storage/versions.tf",
+      "sha256": "3a135225d3b97474a1ec9913e8cf431e7b8f66864e7c5aa188bba408e2a6ed57",
+      "size": 150
+    },
+    {
+      "path": "package.json",
+      "sha256": "c84be203ebd4506a40db3f3254ef72b3a8443be617b9981ee4e1c0c1e93e69f4",
+      "size": 1642
+    },
+    {
+      "path": "packages/api-client/package.json",
+      "sha256": "40a22295093d248877c86426de44c0ef4f564b6d522fb6a51e739346ae7b2443",
+      "size": 558
+    },
+    {
+      "path": "packages/api-client/src/endpoints/admin.ts",
+      "sha256": "988b88e8391a10e3f218b94240f1da74445d21d1e3b15770726682ce27da79bf",
+      "size": 4762
+    },
+    {
+      "path": "packages/api-client/src/endpoints/assessments.ts",
+      "sha256": "b1de62f853a36bb38b6e6736605a98c950a38f9d9223ad7869b13c3006038454",
+      "size": 4800
+    },
+    {
+      "path": "packages/api-client/src/endpoints/authoring.ts",
+      "sha256": "2fb1bce3edf16d4d964ce2afc63f3081c40f9fc9b351377475a9d68b2595d4be",
+      "size": 7963
+    },
+    {
+      "path": "packages/api-client/src/endpoints/catalog.ts",
+      "sha256": "f22aa3bf226d6f54a7bedddc5954f12dfad07e29498c347adb1f2c7a43661885",
+      "size": 2730
+    },
+    {
+      "path": "packages/api-client/src/endpoints/commerce.ts",
+      "sha256": "be2750437221b1448271dd0a98e8f5072fa885dd17a67a47d71871552494f884",
+      "size": 6299
+    },
+    {
+      "path": "packages/api-client/src/endpoints/core.ts",
+      "sha256": "9379d79502da63dbb2f219a893a3c7483a01f76120289a576d8637682fbb8e24",
+      "size": 5171
+    },
+    {
+      "path": "packages/api-client/src/endpoints/helpers.ts",
+      "sha256": "48ab3d01ded5da658b1cc108ad76216cadce21772c0095c689976fd468f4ecfc",
+      "size": 1333
+    },
+    {
+      "path": "packages/api-client/src/endpoints/index.ts",
+      "sha256": "99904e33e2b1937af621e6963f1667d971907f3c1fa064b0226a0c1df562c746",
+      "size": 1125
+    },
+    {
+      "path": "packages/api-client/src/endpoints/learning.ts",
+      "sha256": "848e23742d95653c7d56546f9dd64ab6e80cb0e7e8817a2b0908e661aac7e964",
+      "size": 3640
+    },
+    {
+      "path": "packages/api-client/src/errors.ts",
+      "sha256": "e8a0a330c1b7298e1bf2a315fb5365e3313fa7b64e25a666f8432aecdfa16537",
+      "size": 3282
+    },
+    {
+      "path": "packages/api-client/src/http.ts",
+      "sha256": "dd4ca2a068522c5f078736c55f8bc26f4412a9f9e99c0836e9d0f30641da3570",
+      "size": 6758
+    },
+    {
+      "path": "packages/api-client/src/index.ts",
+      "sha256": "f57600e9727d171ba8be62ef0cefdccbf535bc1e370744387ba608213875132d",
+      "size": 1129
+    },
+    {
+      "path": "packages/api-client/src/pagination.ts",
+      "sha256": "02c92eadf73b4b58fbbe936957ed8650532131ba6bd1da1685cf0914e08a9b8c",
+      "size": 1956
+    },
+    {
+      "path": "packages/api-client/src/runtime-env.ts",
+      "sha256": "ee4ff476261032b2e6317685a07681996669ebf903eecf1c433df1ce54e29b02",
+      "size": 1003
+    },
+    {
+      "path": "packages/api-client/src/upload.ts",
+      "sha256": "3e517e068080a1b64e3a83c220197c7199f79b8619c0615efbab2d3b3257f47c",
+      "size": 5464
+    },
+    {
+      "path": "packages/api-client/test/fixtures.ts",
+      "sha256": "ad2263a21c4d401dadc7954a6e3d48158a03615011532fada4e235552a7b40bb",
+      "size": 1049
+    },
+    {
+      "path": "packages/api-client/test/http.test.ts",
+      "sha256": "429ba5706afab1b215c91bd25afbc3ac95423c8c40504323aecfde0c085cf829",
+      "size": 10447
+    },
+    {
+      "path": "packages/api-client/test/pagination.test.ts",
+      "sha256": "51fc04238a346d9a3dec46446331032a68391dc35e6ee538fe5a882dc54794fe",
+      "size": 1949
+    },
+    {
+      "path": "packages/api-client/test/upload.test.ts",
+      "sha256": "c974ef9828acbfd6865b5e26b9d5717d2f6b981d92fa7fbf70a9d91a4e1030fe",
+      "size": 5217
+    },
+    {
+      "path": "packages/api-client/tsconfig.json",
+      "sha256": "d4abaa299e513f7054357dc6a43c6909eb07a084aed1d676fd6d0a3f0821bf06",
+      "size": 164
+    },
+    {
+      "path": "packages/types/package.json",
+      "sha256": "439c097925307dab9ad13c83ecf8b654ee9dd8678c90428dfb8ff60a9bab0204",
+      "size": 439
+    },
+    {
+      "path": "packages/types/src/admin.ts",
+      "sha256": "57760495b5ac8c0f20d09af867f971d5619e8a274ecf4bb2e90b60fceb083f09",
+      "size": 16353
+    },
+    {
+      "path": "packages/types/src/commerce.ts",
+      "sha256": "18b2d93af70fe33a35ce348ac43ab7959511de9e88173b45f2dad00d83537bac",
+      "size": 6908
+    },
+    {
+      "path": "packages/types/src/index.ts",
+      "sha256": "29e39e2a0788a273494e9a42a148bf96e1399751a14e4d7d9b9020254ba78123",
+      "size": 8082
+    },
+    {
+      "path": "packages/types/src/learning.ts",
+      "sha256": "900281e23a00b7ef8f9891e2fd8275b2462354d1ab08d0db9bdc3274482ebf6f",
+      "size": 17553
+    },
+    {
+      "path": "packages/types/tsconfig.json",
+      "sha256": "8f6e85eeaa8025fe7b2f01763e03f32540d3e2869ae857490d685098460f4e3a",
+      "size": 66
+    },
+    {
+      "path": "packages/ui/eslint.config.mjs",
+      "sha256": "784532004952fd370be7d85bdf588db0e332c94d9c56e590a51f419b63f752db",
+      "size": 700
+    },
+    {
+      "path": "packages/ui/package.json",
+      "sha256": "b9b15af74f2959da18717418e8567e6e3058c61de2f6efb554c2e4a10229f0e6",
+      "size": 1744
+    },
+    {
+      "path": "packages/ui/src/components/avatar.tsx",
+      "sha256": "482ac259ae0cb88b1aa779314d26b0edd8381aaf37d8b111ffeec5c6a3869440",
+      "size": 2514
+    },
+    {
+      "path": "packages/ui/src/components/badge.tsx",
+      "sha256": "0052cc4b42b5a188b89e8b0057e26d1bde57e991835270f6b0bd6f6f4f51bfa5",
+      "size": 1747
+    },
+    {
+      "path": "packages/ui/src/components/button.tsx",
+      "sha256": "57d313c4540fde24d9508c9381e779b00f10a4c3b89661e1d15e712dba6852da",
+      "size": 4350
+    },
+    {
+      "path": "packages/ui/src/components/card.tsx",
+      "sha256": "88be25c929d0edd3b23babf95fa38d29b063ec15dc10d913bbea67904fb38f36",
+      "size": 1417
+    },
+    {
+      "path": "packages/ui/src/components/checkbox.tsx",
+      "sha256": "ebb347453a0639dcf040ca849d633f4b588ad5d28cf4b1c128a0d70b01e200b5",
+      "size": 2112
+    },
+    {
+      "path": "packages/ui/src/components/dialog.tsx",
+      "sha256": "c11fcdf985d215a90c58589fc9ef490b90d3b7b5308a30f81acfec848db2b80e",
+      "size": 5169
+    },
+    {
+      "path": "packages/ui/src/components/empty-state.tsx",
+      "sha256": "3ca60dad46cfa2f4bb1d51bb2d2cb34833cf4de0249758278c1a4614a210dd9e",
+      "size": 1074
+    },
+    {
+      "path": "packages/ui/src/components/input.tsx",
+      "sha256": "e18d3ec91a8b8f6b6b68ed96061bc6e118d3bf8cac286bbe6e9081c5107ba851",
+      "size": 2438
+    },
+    {
+      "path": "packages/ui/src/components/menu.tsx",
+      "sha256": "57f8cf381c09ed8bcd38ee6961f9b70833944d098c40533f5b61cc0e2a3b17a1",
+      "size": 4905
+    },
+    {
+      "path": "packages/ui/src/components/select.tsx",
+      "sha256": "43bbb8f8df38eb3a5a7cf1cf63b4f4f741c3153e204ceb3d8fe90dd0017840d9",
+      "size": 3440
+    },
+    {
+      "path": "packages/ui/src/components/skeleton.tsx",
+      "sha256": "6366b968ebaebe45ea1e026fdf78390000070bb42ff009abadd95b514ea45d34",
+      "size": 673
+    },
+    {
+      "path": "packages/ui/src/components/slider.tsx",
+      "sha256": "c9121285fca39a9a761b69be0b5c3e6ea89c5aed8db7b410012797d0dbbfd250",
+      "size": 1232
+    },
+    {
+      "path": "packages/ui/src/components/spinner.tsx",
+      "sha256": "aaa09876126b33451d931ab74fbfd298915831adde5c2653082cd68d62b1f0d3",
+      "size": 505
+    },
+    {
+      "path": "packages/ui/src/components/tabs.tsx",
+      "sha256": "83d67e98b2b424891e7da379f1df88bb5b940b86383528fe3473edd57a609c65",
+      "size": 3318
+    },
+    {
+      "path": "packages/ui/src/components/toast.tsx",
+      "sha256": "7b8a1d55c5e6357ff733dbb0c331018ba3515573e7d753f3c7424c04337b2582",
+      "size": 4271
+    },
+    {
+      "path": "packages/ui/src/index.ts",
+      "sha256": "e25bb5ff727790b3c5d8794577343da2f4806a3ddbfacbb7c7926d60608d8b75",
+      "size": 1698
+    },
+    {
+      "path": "packages/ui/src/lib/avatar.ts",
+      "sha256": "83d5e3c96b23f7649c2c2160ff0044d82dfad347d6a99d4013298138f60b6187",
+      "size": 1512
+    },
+    {
+      "path": "packages/ui/src/lib/cn.ts",
+      "sha256": "0190cb688860868660647285e34458acd5ea3771406dbf24e8f244a02b38d240",
+      "size": 266
+    },
+    {
+      "path": "packages/ui/src/styles/tokens.css",
+      "sha256": "d242b1da8ab1306609ef4fed36b6841cb5d9e25ab4d61881524e5a606f353617",
+      "size": 5249
+    },
+    {
+      "path": "packages/ui/tailwind-preset.ts",
+      "sha256": "116371c6d58decb355dab38c9a47ad40a657db06c71678b95751bf09220a7c8b",
+      "size": 4272
+    },
+    {
+      "path": "packages/ui/test/avatar.test.tsx",
+      "sha256": "3aaa1b61b9e37c92b12471b987e9149172413a7edb9c71145cbf54532e8562d4",
+      "size": 2017
+    },
+    {
+      "path": "packages/ui/test/cn.test.ts",
+      "sha256": "bfc265bdc4f5d51c42ab8a50ca31d43af67beb74118a04f9286399305042755c",
+      "size": 597
+    },
+    {
+      "path": "packages/ui/test/components.test.tsx",
+      "sha256": "42e323ff55f96cb9d67348ffa7f12e3b259a19bc59862d3ed13c903c00c0ae5b",
+      "size": 2960
+    },
+    {
+      "path": "packages/ui/test/setup.ts",
+      "sha256": "65075522a239dd0b3de4ed50a1d5eac411ee9eedf4eeedf1f42ac7509ef9cc09",
+      "size": 158
+    },
+    {
+      "path": "packages/ui/tsconfig.json",
+      "sha256": "6af24b0e4466bd4cded2b50ce9d28101a07154f591d414448b5b55650648dcc5",
+      "size": 286
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "72c896a7d14a987c095c79e0b734b9056f3f91d8b3a0d292ceaef52bcd24b889",
+      "size": 335863
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "sha256": "08d75840c97ab0e72d1d9b5b84a17e47a2e06cb159a5fbec5ee0a6a56682dad7",
+      "size": 40
+    },
+    {
+      "path": "scripts/aws-deploy.sh",
+      "sha256": "a9764d96bc12007f7f31669e910bb95d100f85eae98e454555da1262cc0d0a60",
+      "size": 5509
+    },
+    {
+      "path": "scripts/aws-run-task.sh",
+      "sha256": "2aa5a1c71564da220e1c58f98af63b9f48d3aed8f854460870fb7030cba1ac37",
+      "size": 2980
+    },
+    {
+      "path": "scripts/check-sanitization.sh",
+      "sha256": "a09949a178527d1bc98d6da590a9d7eda981566834e80269d1c7da9f52c984ff",
+      "size": 5693
+    },
+    {
+      "path": "scripts/gen-local-env.sh",
+      "sha256": "f8a9ff50dbe4b079b57d8ddb0b350af2756b7983d36d813cce7563baf5f9e7f4",
+      "size": 1903
+    },
+    {
+      "path": "scripts/gen-openapi.ts",
+      "sha256": "d45988febf913c496726dd8bf16e8c2310c6c5dc6f650ed9e7dd3a236e16372f",
+      "size": 10274
+    },
+    {
+      "path": "scripts/test-db.sh",
+      "sha256": "153a67b6093adc702b60747bf35ef79dad3a893480525d8f52ceb91e73e3af92",
+      "size": 834
+    },
+    {
+      "path": "scripts/test-matrix.sh",
+      "sha256": "7dd1e7bcfe3990fba1d958b80ce0fe9dca4ef3b54fa7dea61d269dc135f05a90",
+      "size": 4817
+    },
+    {
+      "path": "tsconfig.base.json",
+      "sha256": "7c60937475c14c38537041dff7f7a7d707cfa1443bcfc7c6271e1bf4ee94f54c",
+      "size": 407
+    },
+    {
+      "path": "turbo.json",
+      "sha256": "ff6edbe97daa762cc536cf82f49ee09ff97f646ee4460bce31d0b38108d7b4c1",
+      "size": 374
+    }
+  ],
+  "omitted": [
+    {
+      "path": ".dockerignore",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": ".gitattributes",
+      "reason": "configuration-or-secret-risk"
+    },
+    {
+      "path": ".github/CODEOWNERS",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/workflows-full/README.md",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/workflows-full/ci.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/workflows-full/docker.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/workflows-full/e2e.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/workflows-full/security.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/workflows-full/terraform.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/workflows/checks.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".nvmrc",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": ".prettierignore",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": ".prettierrc",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "apps/api/vitest.config.mts",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "apps/stubs/assets/hls/seg0.bin",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "apps/stubs/assets/hls/seg1.bin",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "apps/stubs/assets/hls/seg2.bin",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "apps/stubs/server.d.mts",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "apps/web/public/icon.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "apps/web/vitest.config.mts",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "deploy/compose/.env.aws.example",
+      "reason": "configuration-or-secret-risk"
+    },
+    {
+      "path": "deploy/compose/.env.example",
+      "reason": "configuration-or-secret-risk"
+    },
+    {
+      "path": "docs/assets/banner.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/brand/alpha-euron-dark.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/brand/alpha-euron-light.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/brand/euron-dark.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/brand/euron-light.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/brand/euron-systems-dark.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/brand/euron-systems-light.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/diagrams/assessments.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/diagrams/checkout-and-webhooks.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/diagrams/classroom-playback.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/diagrams/context.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/diagrams/data-model.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/diagrams/deployment-aws.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/diagrams/entitlements.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/diagrams/request-lifecycle.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "docs/assets/screenshots/00-home.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/01-catalog.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/02-course.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/03-curriculum.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/04-plans.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/05-verify.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/06-my-learning.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/07-classroom-video.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/08-quiz.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/09-checkout-inr.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/10-orders.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/11-article-notes.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/12-admin-overview.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/13-admin-curriculum.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/14-admin-grading.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/15-admin-order-refund.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/16-admin-settings.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/17-admin-learners.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/18-dark-course.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/19-mobile-classroom.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/screenshots/20-mobile-home.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "docs/assets/tour.gif",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "infra/terraform/envs/aws-dev/backend.tf.example",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "infra/terraform/envs/aws-dev/terraform.tfvars.example",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "infra/terraform/envs/aws-prod/backend.tf.example",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "infra/terraform/envs/aws-prod/terraform.tfvars.example",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "packages/api-client/vitest.config.mts",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "packages/ui/vitest.config.mts",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "vitest.integration.config.mts",
+      "reason": "binary-or-unknown-rights"
+    }
+  ],
+  "candidates": {
+    "learning": [
+      "apps/api/src/controllers/admin-course.controller.ts",
+      "apps/api/src/controllers/curriculum.controller.ts",
+      "apps/api/src/domain/curriculum.ts",
+      "apps/api/src/domain/entitlements.ts",
+      "apps/api/src/domain/progress.ts",
+      "apps/api/src/presenters/admin-course.presenter.ts",
+      "apps/api/src/presenters/course-card.presenter.ts",
+      "apps/api/src/presenters/curriculum.presenter.ts",
+      "apps/api/src/repositories/admin-course.repository.ts",
+      "apps/api/src/repositories/course-card.repository.ts",
+      "apps/api/src/repositories/curriculum.repository.ts",
+      "apps/api/src/routes/admin-courses.routes.ts",
+      "apps/api/src/services/admin-course.service.ts",
+      "apps/api/src/services/curriculum.service.ts",
+      "apps/api/src/services/enrollment.service.ts",
+      "apps/api/src/services/progress.service.ts",
+      "apps/api/test/integration/authoring-courses.int.test.ts",
+      "apps/api/test/integration/authoring-curriculum.int.test.ts",
+      "apps/api/test/unit/entitlements.test.ts",
+      "apps/api/test/unit/progress.test.ts",
+      "apps/web/src/app/(admin)/admin/courses/[id]/page.tsx",
+      "apps/web/src/app/(admin)/admin/courses/page.tsx",
+      "apps/web/src/app/(main)/courses/[slug]/page.tsx",
+      "apps/web/src/app/(main)/courses/page.tsx",
+      "apps/web/src/components/admin/courses/authoring-model.ts",
+      "apps/web/src/components/admin/courses/course-bits.tsx",
+      "apps/web/src/components/admin/courses/course-editor.tsx",
+      "apps/web/src/components/admin/courses/courses-page.tsx",
+      "apps/web/src/components/admin/courses/curriculum-builder.tsx",
+      "apps/web/src/components/admin/courses/curriculum-model.ts",
+      "apps/web/src/components/admin/courses/details-tab.tsx",
+      "apps/web/src/components/admin/courses/evs-picker.tsx",
+      "apps/web/src/components/admin/courses/item-editor.tsx",
+      "apps/web/src/components/admin/courses/item-form.ts",
+      "apps/web/src/components/admin/courses/learners-tab.tsx",
+      "apps/web/src/components/admin/courses/markdown-preview.tsx",
+      "apps/web/src/components/admin/courses/pricing-tab.tsx",
+      "apps/web/src/components/admin/courses/publish-panel.tsx",
+      "apps/web/src/components/admin/courses/questions-tab.tsx",
+      "apps/web/src/components/admin/courses/staff-tab.tsx",
+      "apps/web/src/components/classroom/curriculum-panel.tsx",
+      "apps/web/src/components/classroom/use-progress.ts",
+      "apps/web/src/components/course/course-card.tsx",
+      "apps/web/src/components/course/course-cover.tsx",
+      "apps/web/src/components/course/course-page.tsx",
+      "apps/web/src/components/course/course-reviews.tsx",
+      "apps/web/src/components/course/curriculum.tsx",
+      "apps/web/src/components/course/preview-dialog.tsx",
+      "apps/web/src/components/course/price-tag.tsx",
+      "apps/web/src/components/course/progress-line.tsx",
+      "apps/web/src/components/course/purchase-card.tsx",
+      "apps/web/src/components/course/stars.tsx",
+      "apps/web/src/components/home/course-rail.tsx",
+      "apps/web/src/lib/classroom/curriculum.ts",
+      "apps/web/src/lib/course-access.ts",
+      "apps/web/src/lib/hooks/use-save-course.ts",
+      "apps/web/test/admin-authoring/curriculum-builder.test.tsx",
+      "apps/web/test/admin-authoring/curriculum-model.test.ts",
+      "apps/web/test/classroom/curriculum.test.ts",
+      "docs/architecture/adr/0012-entitlements-as-one-pure-function.md",
+      "docs/architecture/entitlements.md",
+      "docs/architecture/progress-and-certificates.md",
+      "e2e/tests/03-free-enroll-classroom.spec.ts",
+      "e2e/tests/10-admin-course-builder.spec.ts"
+    ],
+    "assessment": [
+      "apps/api/src/controllers/quiz.controller.ts",
+      "apps/api/src/domain/quiz.ts",
+      "apps/api/src/domain/rubric.ts",
+      "apps/api/src/jobs/assessment.jobs.ts",
+      "apps/api/src/repositories/quiz.repository.ts",
+      "apps/api/src/routes/assessments.routes.ts",
+      "apps/api/src/services/quiz.service.ts",
+      "apps/api/test/integration/assessment-fixtures.ts",
+      "apps/api/test/integration/assessments-assignments.int.test.ts",
+      "apps/api/test/integration/assessments-quiz.int.test.ts",
+      "apps/api/test/unit/assessments-presenter.test.ts",
+      "apps/api/test/unit/quiz.test.ts",
+      "apps/api/test/unit/rubric-markdown.test.ts",
+      "apps/web/src/components/classroom/quiz-runner.tsx",
+      "apps/web/src/lib/classroom/quiz-state.ts",
+      "apps/web/test/classroom/quiz-state.test.ts",
+      "docs/architecture/adr/0016-quiz-attempt-snapshots.md",
+      "docs/architecture/assessments.md",
+      "e2e/tests/07-quiz.spec.ts",
+      "packages/api-client/src/endpoints/assessments.ts"
+    ],
+    "media": [
+      "apps/api/src/controllers/media.controller.ts",
+      "apps/api/src/domain/media-rules.ts",
+      "apps/api/src/presenters/media.presenter.ts",
+      "apps/api/src/repositories/media.repository.ts",
+      "apps/api/src/routes/media.routes.ts",
+      "apps/api/src/services/media-attach.service.ts",
+      "apps/api/src/services/media.service.ts",
+      "apps/api/test/integration/core-media.int.test.ts",
+      "apps/api/test/integration/media-helpers.ts",
+      "apps/api/test/unit/media-rules.test.ts",
+      "apps/web/src/components/classroom/lecture-video.tsx",
+      "apps/web/src/components/media/lightbox.tsx",
+      "apps/web/src/components/player/index.ts",
+      "apps/web/src/components/player/player-utils.ts",
+      "apps/web/src/components/player/thumbnails.ts",
+      "apps/web/src/components/player/video-player.tsx",
+      "apps/web/src/components/player/youtube-frame.tsx",
+      "apps/web/test/catalog/player.test.ts",
+      "docs/architecture/adr/0015-video-delegated-to-euron-video-system.md",
+      "docs/architecture/video.md",
+      "docs/guides/video-with-evs.md"
+    ],
+    "authoring": [
+      ".editorconfig",
+      "apps/api/src/domain/authoring-rules.ts",
+      "apps/api/src/services/authoring-access.service.ts",
+      "apps/api/src/services/authoring-ai.service.ts",
+      "apps/api/test/integration/authoring-courses.int.test.ts",
+      "apps/api/test/integration/authoring-curriculum.int.test.ts",
+      "apps/api/test/integration/authoring-evs-ai.int.test.ts",
+      "apps/api/test/unit/authoring-rules.test.ts",
+      "apps/web/src/app/(main)/instructors/[username]/page.tsx",
+      "apps/web/src/components/admin/courses/authoring-model.ts",
+      "apps/web/src/components/admin/courses/course-editor.tsx",
+      "apps/web/src/components/admin/courses/curriculum-builder.tsx",
+      "apps/web/src/components/admin/courses/item-editor.tsx",
+      "apps/web/src/components/instructor/instructor-page.tsx",
+      "apps/web/test/admin-authoring/authoring-model.test.ts",
+      "apps/web/test/admin-authoring/curriculum-builder.test.tsx",
+      "apps/web/test/admin-authoring/curriculum-model.test.ts",
+      "apps/web/test/admin-authoring/forms.test.ts",
+      "e2e/tests/10-admin-course-builder.spec.ts",
+      "packages/api-client/src/endpoints/authoring.ts"
+    ],
+    "commerce": [
+      "apps/api/src/controllers/billing-webhook.controller.ts",
+      "apps/api/src/controllers/billing.controller.ts",
+      "apps/api/src/controllers/checkout.controller.ts",
+      "apps/api/src/domain/pricing.ts",
+      "apps/api/src/jobs/billing.jobs.ts",
+      "apps/api/src/presenters/subscription.presenter.ts",
+      "apps/api/src/repositories/subscription.repository.ts",
+      "apps/api/src/routes/billing.routes.ts",
+      "apps/api/src/routes/checkout.routes.ts",
+      "apps/api/src/services/billing.service.ts",
+      "apps/api/src/services/checkout.service.ts",
+      "apps/api/src/services/payments/fulfilment.service.ts",
+      "apps/api/src/services/payments/gateway.ts",
+      "apps/api/src/services/payments/gateways.ts",
+      "apps/api/src/services/payments/razorpay.ts",
+      "apps/api/src/services/payments/redact.ts",
+      "apps/api/src/services/payments/stripe.ts",
+      "apps/api/src/services/payments/webhook.service.ts",
+      "apps/api/src/services/subscription.service.ts",
+      "apps/api/test/integration/commerce-checkout.int.test.ts",
+      "apps/api/test/integration/commerce-subscriptions.int.test.ts",
+      "apps/api/test/unit/pricing.test.ts",
+      "apps/web/src/app/(admin)/admin/orders/subscriptions/page.tsx",
+      "apps/web/src/app/(main)/account/subscription/page.tsx",
+      "apps/web/src/app/(main)/checkout/app-return/page.tsx",
+      "apps/web/src/app/(main)/checkout/orders/[orderId]/page.tsx",
+      "apps/web/src/app/(main)/checkout/page.tsx",
+      "apps/web/src/components/account/subscription-section.tsx",
+      "apps/web/src/components/admin/commerce/subscriptions-page.tsx",
+      "apps/web/src/components/admin/courses/pricing-tab.tsx",
+      "apps/web/src/components/checkout/app-return.tsx",
+      "apps/web/src/components/checkout/checkout-page.tsx",
+      "apps/web/src/components/checkout/order-status-page.tsx",
+      "apps/web/src/components/checkout/order-summary.tsx",
+      "apps/web/src/components/checkout/use-invoice-download.ts",
+      "apps/web/src/lib/billing.ts",
+      "apps/web/src/lib/checkout.ts",
+      "apps/web/test/account/subscription.test.tsx",
+      "apps/web/test/checkout/app-return.test.tsx",
+      "apps/web/test/checkout/checkout-lib.test.ts",
+      "apps/web/test/checkout/coupon-summary.test.tsx",
+      "apps/web/test/checkout/order-polling.test.tsx",
+      "apps/web/test/checkout/plans.test.ts",
+      "docs/architecture/payments.md",
+      "docs/guides/payments.md",
+      "e2e/tests/06-subscription.spec.ts"
+    ],
+    "gamification": [
+      "apps/api/src/controllers/certificate.controller.ts",
+      "apps/api/src/presenters/certificate.presenter.ts",
+      "apps/api/src/repositories/certificate.repository.ts",
+      "apps/api/src/routes/certificates.routes.ts",
+      "apps/api/src/services/admin-certificates.service.ts",
+      "apps/api/src/services/certificate.service.ts",
+      "apps/web/src/app/(admin)/admin/certificates/page.tsx",
+      "apps/web/src/components/admin/ops/certificates.tsx",
+      "docs/architecture/progress-and-certificates.md",
+      "e2e/tests/09-certificate.spec.ts",
+      "packages/ui/src/components/badge.tsx"
+    ],
+    "intelligence": [
+      "apps/api/src/integrations/ai/gemini.ts",
+      "apps/api/src/integrations/ai/index.ts",
+      "apps/api/src/integrations/ai/openai.ts",
+      "apps/api/src/integrations/ai/provider.ts",
+      "apps/api/src/integrations/ai/tasks.ts",
+      "apps/api/src/services/authoring-ai.service.ts",
+      "apps/api/test/integration/authoring-evs-ai.int.test.ts",
+      "docs/architecture/adr/0011-pluggable-ai-providers.md",
+      "docs/architecture/adr/0017-ai-drafts-never-auto-applied.md"
+    ],
+    "visual": [
+      "apps/web/src/app/(admin)/admin/audit/page.tsx",
+      "apps/web/src/app/(admin)/admin/categories/page.tsx",
+      "apps/web/src/app/(admin)/admin/certificates/page.tsx",
+      "apps/web/src/app/(admin)/admin/coupons/page.tsx",
+      "apps/web/src/app/(admin)/admin/courses/[id]/page.tsx",
+      "apps/web/src/app/(admin)/admin/courses/page.tsx",
+      "apps/web/src/app/(admin)/admin/grading/[submissionId]/page.tsx",
+      "apps/web/src/app/(admin)/admin/grading/page.tsx",
+      "apps/web/src/app/(admin)/admin/layout.tsx",
+      "apps/web/src/app/(admin)/admin/learners/page.tsx",
+      "apps/web/src/app/(admin)/admin/moderation/page.tsx",
+      "apps/web/src/app/(admin)/admin/orders/[id]/page.tsx",
+      "apps/web/src/app/(admin)/admin/orders/page.tsx",
+      "apps/web/src/app/(admin)/admin/orders/subscriptions/page.tsx",
+      "apps/web/src/app/(admin)/admin/page.tsx",
+      "apps/web/src/app/(admin)/admin/plans/page.tsx",
+      "apps/web/src/app/(admin)/admin/settings/page.tsx",
+      "apps/web/src/app/(admin)/admin/staff/page.tsx",
+      "apps/web/src/app/(auth)/forgot-password/page.tsx",
+      "apps/web/src/app/(auth)/goodbye/page.tsx",
+      "apps/web/src/app/(auth)/layout.tsx",
+      "apps/web/src/app/(auth)/login/page.tsx",
+      "apps/web/src/app/(auth)/reset-password/page.tsx",
+      "apps/web/src/app/(auth)/signup/page.tsx",
+      "apps/web/src/app/(auth)/verify-email/page.tsx",
+      "apps/web/src/app/(classroom)/layout.tsx",
+      "apps/web/src/app/(classroom)/learn/[slug]/[itemId]/page.tsx",
+      "apps/web/src/app/(classroom)/learn/[slug]/layout.tsx",
+      "apps/web/src/app/(classroom)/learn/[slug]/page.tsx",
+      "apps/web/src/app/(main)/account/layout.tsx",
+      "apps/web/src/app/(main)/account/notifications/page.tsx",
+      "apps/web/src/app/(main)/account/orders/[orderId]/page.tsx",
+      "apps/web/src/app/(main)/account/orders/page.tsx",
+      "apps/web/src/app/(main)/account/page.tsx",
+      "apps/web/src/app/(main)/account/privacy/page.tsx",
+      "apps/web/src/app/(main)/account/profile/page.tsx",
+      "apps/web/src/app/(main)/account/security/page.tsx",
+      "apps/web/src/app/(main)/account/subscription/page.tsx",
+      "apps/web/src/app/(main)/bundles/[slug]/page.tsx",
+      "apps/web/src/app/(main)/bundles/page.tsx",
+      "apps/web/src/app/(main)/checkout/app-return/page.tsx",
+      "apps/web/src/app/(main)/checkout/orders/[orderId]/page.tsx",
+      "apps/web/src/app/(main)/checkout/page.tsx",
+      "apps/web/src/app/(main)/courses/[slug]/page.tsx",
+      "apps/web/src/app/(main)/courses/page.tsx",
+      "apps/web/src/app/(main)/instructors/[username]/page.tsx",
+      "apps/web/src/app/(main)/layout.tsx",
+      "apps/web/src/app/(main)/my-learning/page.tsx",
+      "apps/web/src/app/(main)/notifications/page.tsx",
+      "apps/web/src/app/(main)/page.tsx",
+      "apps/web/src/app/(main)/plans/page.tsx",
+      "apps/web/src/app/(main)/verify/[serial]/page.tsx",
+      "apps/web/src/app/(main)/verify/page.tsx",
+      "apps/web/src/app/error.tsx",
+      "apps/web/src/app/global-error.tsx",
+      "apps/web/src/app/globals.css",
+      "apps/web/src/app/layout.tsx",
+      "apps/web/src/app/not-found.tsx",
+      "apps/web/src/components/account/account-shell.tsx",
+      "apps/web/src/components/account/notifications-section.tsx",
+      "apps/web/src/components/account/order-detail-section.tsx",
+      "apps/web/src/components/account/orders-section.tsx",
+      "apps/web/src/components/account/privacy-section.tsx",
+      "apps/web/src/components/account/profile-section.tsx",
+      "apps/web/src/components/account/section.tsx",
+      "apps/web/src/components/account/security-section.tsx",
+      "apps/web/src/components/account/subscription-section.tsx",
+      "apps/web/src/components/admin/categories/categories-page.tsx",
+      "apps/web/src/components/admin/commerce/bundle-sheet.tsx",
+      "apps/web/src/components/admin/commerce/commerce-bits.tsx",
+      "apps/web/src/components/admin/commerce/coupon-sheet.tsx",
+      "apps/web/src/components/admin/commerce/coupons-page.tsx",
+      "apps/web/src/components/admin/commerce/order-detail.tsx",
+      "apps/web/src/components/admin/commerce/orders-page.tsx",
+      "apps/web/src/components/admin/commerce/plan-sheet.tsx",
+      "apps/web/src/components/admin/commerce/plans-page.tsx",
+      "apps/web/src/components/admin/commerce/subscriptions-page.tsx",
+      "apps/web/src/components/admin/courses/course-bits.tsx",
+      "apps/web/src/components/admin/courses/course-editor.tsx",
+      "apps/web/src/components/admin/courses/courses-page.tsx",
+      "apps/web/src/components/admin/courses/curriculum-builder.tsx",
+      "apps/web/src/components/admin/courses/details-tab.tsx",
+      "apps/web/src/components/admin/courses/evs-picker.tsx",
+      "apps/web/src/components/admin/courses/item-editor.tsx",
+      "apps/web/src/components/admin/courses/learners-tab.tsx",
+      "apps/web/src/components/admin/courses/markdown-preview.tsx",
+      "apps/web/src/components/admin/courses/pricing-tab.tsx",
+      "apps/web/src/components/admin/courses/publish-panel.tsx",
+      "apps/web/src/components/admin/courses/questions-tab.tsx",
+      "apps/web/src/components/admin/courses/staff-tab.tsx",
+      "apps/web/src/components/admin/grading/grading-detail.tsx",
+      "apps/web/src/components/admin/grading/grading-queue.tsx",
+      "apps/web/src/components/admin/moderation/moderation-page.tsx",
+      "apps/web/src/components/admin/ops/audit.tsx",
+      "apps/web/src/components/admin/ops/certificates.tsx",
+      "apps/web/src/components/admin/ops/learners.tsx",
+      "apps/web/src/components/admin/ops/overview.tsx",
+      "apps/web/src/components/admin/ops/settings.tsx",
+      "apps/web/src/components/admin/ops/staff.tsx",
+      "apps/web/src/components/admin/shell/admin-page.tsx",
+      "apps/web/src/components/admin/shell/admin-shell.tsx",
+      "apps/web/src/components/admin/shell/area-gate.tsx",
+      "apps/web/src/components/admin/shell/chart.tsx",
+      "apps/web/src/components/admin/shell/data-table.tsx",
+      "apps/web/src/components/admin/shell/detail-sheet.tsx",
+      "apps/web/src/components/admin/shell/filter-bar.tsx",
+      "apps/web/src/components/admin/shell/forbidden.tsx",
+      "apps/web/src/components/admin/shell/placeholder.tsx",
+      "apps/web/src/components/admin/shell/reason-dialog.tsx",
+      "apps/web/src/components/admin/shell/session.tsx",
+      "apps/web/src/components/admin/shell/stat-line.tsx",
+      "apps/web/src/components/auth/auth-shell.tsx",
+      "apps/web/src/components/auth/forgot-password.tsx",
+      "apps/web/src/components/auth/goodbye.tsx",
+      "apps/web/src/components/auth/login-form.tsx",
+      "apps/web/src/components/auth/password-input.tsx",
+      "apps/web/src/components/auth/reset-password.tsx",
+      "apps/web/src/components/auth/signup-form.tsx",
+      "apps/web/src/components/auth/verify-email.tsx",
+      "apps/web/src/components/catalog/bundles.tsx",
+      "apps/web/src/components/catalog/catalog-page.tsx",
+      "apps/web/src/components/catalog/currency-menu.tsx",
+      "apps/web/src/components/checkout/app-return.tsx",
+      "apps/web/src/components/checkout/checkout-page.tsx",
+      "apps/web/src/components/checkout/order-status-page.tsx",
+      "apps/web/src/components/checkout/order-summary.tsx",
+      "apps/web/src/components/classroom/assignment-panel.tsx",
+      "apps/web/src/components/classroom/classroom-context.tsx",
+      "apps/web/src/components/classroom/classroom-index.tsx",
+      "apps/web/src/components/classroom/classroom-shell.tsx",
+      "apps/web/src/components/classroom/completion.tsx",
+      "apps/web/src/components/classroom/curriculum-panel.tsx",
+      "apps/web/src/components/classroom/item-view.tsx",
+      "apps/web/src/components/classroom/lecture-doc.tsx",
+      "apps/web/src/components/classroom/lecture-video.tsx",
+      "apps/web/src/components/classroom/notes-panel.tsx",
+      "apps/web/src/components/classroom/overview-panel.tsx",
+      "apps/web/src/components/classroom/qa-panel.tsx",
+      "apps/web/src/components/classroom/quiz-runner.tsx",
+      "apps/web/src/components/classroom/resources-panel.tsx",
+      "apps/web/src/components/common/confirm-dialog.tsx",
+      "apps/web/src/components/common/require-auth.tsx",
+      "apps/web/src/components/common/states.tsx",
+      "apps/web/src/components/common/time-ago.tsx",
+      "apps/web/src/components/common/underline-tabs.tsx",
+      "apps/web/src/components/common/user-bits.tsx",
+      "apps/web/src/components/common/wordmark.tsx",
+      "apps/web/src/components/course/course-card.tsx",
+      "apps/web/src/components/course/course-cover.tsx",
+      "apps/web/src/components/course/course-page.tsx",
+      "apps/web/src/components/course/course-reviews.tsx",
+      "apps/web/src/components/course/curriculum.tsx",
+      "apps/web/src/components/course/preview-dialog.tsx",
+      "apps/web/src/components/course/price-tag.tsx",
+      "apps/web/src/components/course/progress-line.tsx",
+      "apps/web/src/components/course/purchase-card.tsx",
+      "apps/web/src/components/course/stars.tsx",
+      "apps/web/src/components/home/course-rail.tsx",
+      "apps/web/src/components/home/home-page.tsx",
+      "apps/web/src/components/instructor/instructor-page.tsx",
+      "apps/web/src/components/media/lightbox.tsx",
+      "apps/web/src/components/my-learning/my-learning-page.tsx",
+      "apps/web/src/components/notifications/notification-item.tsx",
+      "apps/web/src/components/notifications/notifications-page.tsx",
+      "apps/web/src/components/plans/plans-page.tsx",
+      "apps/web/src/components/player/video-player.tsx",
+      "apps/web/src/components/player/youtube-frame.tsx",
+      "apps/web/src/components/shell/avatar-menu.tsx",
+      "apps/web/src/components/shell/bottom-nav.tsx",
+      "apps/web/src/components/shell/footer.tsx",
+      "apps/web/src/components/shell/header.tsx",
+      "apps/web/src/components/shell/layouts.tsx",
+      "apps/web/src/components/shell/notifications-bell.tsx",
+      "apps/web/src/components/shell/restriction-banner.tsx",
+      "apps/web/src/components/verify/verify.tsx",
+      "apps/web/src/lib/auth.tsx",
+      "apps/web/src/lib/og-card.tsx",
+      "apps/web/src/lib/providers.tsx",
+      "apps/web/test/account/account-sections.test.tsx",
+      "apps/web/test/account/subscription.test.tsx",
+      "apps/web/test/admin-authoring/curriculum-builder.test.tsx",
+      "apps/web/test/auth/login-form.test.tsx",
+      "apps/web/test/auth/signup-form.test.tsx",
+      "apps/web/test/checkout/app-return.test.tsx",
+      "apps/web/test/checkout/coupon-summary.test.tsx",
+      "apps/web/test/checkout/order-polling.test.tsx",
+      "packages/ui/src/components/avatar.tsx",
+      "packages/ui/src/components/badge.tsx",
+      "packages/ui/src/components/button.tsx",
+      "packages/ui/src/components/card.tsx",
+      "packages/ui/src/components/checkbox.tsx",
+      "packages/ui/src/components/dialog.tsx",
+      "packages/ui/src/components/empty-state.tsx",
+      "packages/ui/src/components/input.tsx",
+      "packages/ui/src/components/menu.tsx",
+      "packages/ui/src/components/select.tsx",
+      "packages/ui/src/components/skeleton.tsx",
+      "packages/ui/src/components/slider.tsx",
+      "packages/ui/src/components/spinner.tsx",
+      "packages/ui/src/components/tabs.tsx",
+      "packages/ui/src/components/toast.tsx",
+      "packages/ui/src/styles/tokens.css",
+      "packages/ui/test/avatar.test.tsx",
+      "packages/ui/test/components.test.tsx"
+    ]
+  },
+  "status": "Static reference only; candidates are not approved or integrated."
+}

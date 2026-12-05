@@ -1,0 +1,3 @@
+https://github.com/euron-sde-team/euron-open-multi-tenant-lms
+0ff040b89f0424e6070b71621ed914d4c9ca7eaf
+MIT (root LICENSE; per-file rights still require review)

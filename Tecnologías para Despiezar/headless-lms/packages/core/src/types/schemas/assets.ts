@@ -1,0 +1,167 @@
+import { z } from 'zod';
+import { idSchema } from './shared.js';
+
+export const assetKindSchema = z.enum(['image', 'video', 'audio', 'document']);
+export type AssetKind = z.infer<typeof assetKindSchema>;
+
+export const assetSourceSchema = z.enum(['library', 'member']);
+export type AssetSource = z.infer<typeof assetSourceSchema>;
+
+export const assetStatusSchema = z.enum(['pending', 'ready']);
+export type AssetStatus = z.infer<typeof assetStatusSchema>;
+
+export const assetSchema = z
+  .object({
+    orgId: idSchema,
+    id: idSchema,
+    key: z.string().trim().min(1),
+    kind: assetKindSchema,
+    source: assetSourceSchema,
+    filename: z.string().trim().min(1),
+    contentType: z.string().trim().min(1),
+    size: z.number().int().min(0),
+    status: assetStatusSchema,
+    uploadedBy: idSchema,
+    contentId: idSchema.nullable(),
+    createdAt: z.coerce.date(),
+    updatedAt: z.coerce.date(),
+  })
+  .strict();
+export type Asset = z.output<typeof assetSchema>;
+export type AssetInput = z.input<typeof assetSchema>;
+
+export const assetListItemSchema = z
+  .object({
+    orgId: idSchema.describe('The organization the file belongs to.'),
+    id: idSchema,
+    kind: assetKindSchema.describe(
+      'The media class, derived by the server from the content type. A member upload is an `image` only when it is PNG, JPEG, GIF, WebP or AVIF.',
+    ),
+    source: assetSourceSchema.describe(
+      "Where the file came from: `library` is the organization's media, `member` is a person's own upload.",
+    ),
+    filename: z.string().describe('The name the file was uploaded under.'),
+    contentType: z
+      .string()
+      .describe(
+        'The MIME type: the one declared when the upload was registered, replaced by the stored one when a library upload is confirmed.',
+      ),
+    size: z.number().int().min(0).describe('The stored size in bytes. 0 while pending.'),
+    status: assetStatusSchema.describe(
+      '`pending` from registering the upload until it is confirmed, `ready` afterwards.',
+    ),
+    uploadedBy: idSchema.describe('The org user id of the person who registered the upload.'),
+    contentId: idSchema
+      .nullable()
+      .describe(
+        'The course, download, community or event the file was uploaded for. Null for a library file uploaded for none and for every member upload.',
+      ),
+    url: z
+      .string()
+      .nullable()
+      .describe(
+        'A short-lived signed URL that shows the file, returned to every caller who may read the asset. Null while pending.',
+      ),
+    downloadUrl: z
+      .string()
+      .nullable()
+      .describe(
+        'A short-lived signed URL that downloads a ready library file under its filename. Null while pending and for every member upload.',
+      ),
+    createdAt: z.coerce.date(),
+    updatedAt: z.coerce.date(),
+  })
+  .strict();
+export type AssetListItem = z.infer<typeof assetListItemSchema>;
+
+export const assetDetailSchema = assetListItemSchema;
+export type AssetDetail = z.infer<typeof assetDetailSchema>;
+
+export const assetUseKindSchema = z.enum(['thumbnail', 'file', 'cover', 'background', 'icon']);
+export type AssetUseKind = z.infer<typeof assetUseKindSchema>;
+
+export const assetUseItemTypeSchema = z.enum([
+  'course',
+  'download',
+  'community',
+  'event',
+  'space',
+  'activity',
+]);
+export type AssetUseItemType = z.infer<typeof assetUseItemTypeSchema>;
+
+export const assetUseSchema = z
+  .object({
+    kind: assetUseKindSchema.describe(
+      'How the file is used: `thumbnail` of a course, download, community or event; `file` of a lesson, download or event; `cover`, `background` or `icon` of a space.',
+    ),
+    item: z
+      .object({
+        type: assetUseItemTypeSchema.describe('What the item is. `activity` is a lesson.'),
+        id: idSchema.describe('The id of the item.'),
+        title: z.string().describe('The title of the item, or the name of a space.'),
+        parentId: idSchema
+          .nullable()
+          .describe(
+            'The course a lesson belongs to, the community a space belongs to. Null for a course, download, community or event.',
+          ),
+      })
+      .strict()
+      .describe('The item that uses the file.'),
+  })
+  .strict();
+export type AssetUse = z.infer<typeof assetUseSchema>;
+
+export const requestUploadInputSchema = z
+  .object({
+    filename: z.string().trim().min(1).max(255),
+    contentType: z.string().trim().min(1).max(255),
+    source: assetSourceSchema.optional(),
+    contentId: idSchema.optional(),
+  })
+  .strict();
+export type RequestUploadInput = z.infer<typeof requestUploadInputSchema>;
+
+export const uploadTicketSchema = z
+  .object({
+    asset: assetDetailSchema.describe('The registered file, `pending` until it is confirmed.'),
+    uploadUrl: z
+      .string()
+      .trim()
+      .min(1)
+      .describe('The presigned storage URL to send the bytes of the file to.'),
+    method: z.literal('PUT').describe('The HTTP method to send them with.'),
+    expiresInSeconds: z
+      .number()
+      .int()
+      .positive()
+      .describe('How long `uploadUrl` accepts the upload, in seconds from now.'),
+    headers: z
+      .record(z.string(), z.string())
+      .describe('Headers to send with the upload, exactly as given.'),
+  })
+  .strict();
+export type UploadTicket = z.infer<typeof uploadTicketSchema>;
+
+export const assetSortSchema = z.enum([
+  'filename',
+  '-filename',
+  'size',
+  '-size',
+  'createdAt',
+  '-createdAt',
+]);
+export type AssetSort = z.infer<typeof assetSortSchema>;
+
+export const assetsQuerySchema = z
+  .object({
+    page: z.number().int().min(1),
+    pageSize: z.number().int().min(1),
+    search: z.string().optional(),
+    sort: assetSortSchema.optional(),
+    kind: assetKindSchema.optional(),
+    source: assetSourceSchema.optional(),
+    contentId: idSchema.optional(),
+  })
+  .strict();
+export type AssetsQuery = z.infer<typeof assetsQuerySchema>;

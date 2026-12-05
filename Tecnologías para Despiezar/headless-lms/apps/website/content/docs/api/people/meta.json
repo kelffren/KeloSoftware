@@ -1,0 +1,18 @@
+{
+  "title": "People",
+  "description": "The organization's people, invites and the roles they hold",
+  "pages": [
+    "listPeople",
+    "getPerson",
+    "removePerson",
+    "setOrgRole",
+    "unassignRole",
+    "assignRole",
+    "listRoleHolders",
+    "createInvite",
+    "resendInvite",
+    "cancelInvite",
+    "getInvite",
+    "acceptInvite"
+  ]
+}

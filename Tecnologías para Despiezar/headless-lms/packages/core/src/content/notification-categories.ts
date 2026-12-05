@@ -1,0 +1,97 @@
+import type { NotificationCategory } from '../types/index.js';
+import type {
+  ChannelRegistry,
+  Logger,
+  NotificationCategoryService,
+  NotificationTypeRegistry,
+} from '../shared/ports.js';
+import { NotFoundError } from '../shared/errors.js';
+import type { Actor } from '../shared/actor.js';
+import { noopLogger } from '../shared/logger.js';
+import {
+  assertValidCategoryList,
+  createNotificationCategoryLists,
+  offeringConfigured,
+} from '../shared/notification-categories.js';
+import type { ContentRepository } from './ports.js';
+
+export type CommunityNotificationCategoriesParams = {
+  repo: Pick<ContentRepository, 'findCommunityById' | 'findSettings' | 'patchSettings'>;
+  types: NotificationTypeRegistry;
+  channels: ChannelRegistry;
+  logger?: Logger;
+};
+
+export class CommunityNotificationCategories implements NotificationCategoryService {
+  private readonly repo: Pick<
+    ContentRepository,
+    'findCommunityById' | 'findSettings' | 'patchSettings'
+  >;
+  private readonly types: NotificationTypeRegistry;
+  private readonly channels: ChannelRegistry;
+  private readonly logger: Logger;
+
+  constructor(params: CommunityNotificationCategoriesParams) {
+    this.repo = params.repo;
+    this.types = params.types;
+    this.channels = params.channels;
+    this.logger = params.logger ?? noopLogger;
+  }
+
+  async get(
+    communityId: string,
+    actor: Actor,
+  ): Promise<{ categories: NotificationCategory[]; source: 'default' | 'stored' }> {
+    actor.permissions.require('communities:read', communityId);
+    const orgId = actor.orgId;
+    await this.assertCommunity(orgId, communityId);
+    const value = await this.repo.findSettings(orgId, communityId);
+    return createNotificationCategoryLists(this.types, this.channels).inUse(
+      'community',
+      value?.notificationCategories,
+    );
+  }
+
+  async replace(
+    communityId: string,
+    categories: NotificationCategory[],
+    actor: Actor,
+  ): Promise<void> {
+    actor.permissions.require('communities:write', communityId);
+    const orgId = actor.orgId;
+    await this.assertCommunity(orgId, communityId);
+    const configured = this.channels.list();
+    assertValidCategoryList(categories, 'community', this.types, configured);
+    const ordered = offeringConfigured(categories, configured);
+    await this.repo.patchSettings(orgId, communityId, {
+      notificationCategories: ordered,
+    });
+    this.logger.info('community notification categories replaced', {
+      orgId,
+      orgUserId: actor.id,
+      communityId,
+      keys: categories.map((category) => category.key),
+    });
+  }
+
+  async reset(communityId: string, actor: Actor): Promise<void> {
+    actor.permissions.require('communities:write', communityId);
+    const orgId = actor.orgId;
+    await this.assertCommunity(orgId, communityId);
+    await this.repo.patchSettings(orgId, communityId, {
+      notificationCategories: null,
+    });
+    this.logger.info('community notification categories reset', {
+      orgId,
+      orgUserId: actor.id,
+      communityId,
+    });
+  }
+
+  private async assertCommunity(orgId: string, communityId: string): Promise<void> {
+    const community = await this.repo.findCommunityById(orgId, communityId);
+    if (!community) {
+      throw new NotFoundError('Community', communityId);
+    }
+  }
+}

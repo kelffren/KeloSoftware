@@ -1,0 +1,13 @@
+{
+  "title": "Access",
+  "description": "Your permissions, connected apps and API keys",
+  "pages": [
+    "listPermissions",
+    "getMyPermissions",
+    "listConnectedApps",
+    "revokeConnectedApp",
+    "listApiKeys",
+    "createApiKey",
+    "deleteApiKey"
+  ]
+}

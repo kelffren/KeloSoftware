@@ -1,0 +1,261 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* The content editor (@headless-lms/content-plate) ships Tailwind-styled TS
+   source from the workspace; scan it so its utilities are generated. */
+@source "../../../../plugins/content-plate/src";
+
+/* =========================================================================
+   Headless LMS — Management dashboard (back-office).
+   A crisp, cool-neutral grayscale ramp, fully monochrome: the accent resolves
+   to the ink ramp (no brand hue) so primary actions and accents read as
+   high-contrast neutral. Depth comes from lifted cards on a white sheet: a
+   clearly-visible hairline border plus a real layered shadow, never a gray fill.
+   shadcn semantic tokens are mapped onto these primitives so restyled shadcn
+   primitives inherit the design automatically.
+   ========================================================================= */
+
+:root {
+  /* neutral ramp — cool gray, content-first */
+  --page: #ffffff; /* white content canvas — structure comes from borders/dividers, not a gray fill */
+  --surface: #ffffff;
+  --surface-2: #eff1f4; /* recessed wells, nested panels — deep enough to read against white */
+  --surface-3: #e6e8ed;
+  --ink: #18181b; /* primary text / headings */
+  --ink-2: #51525c; /* secondary text */
+  --ink-3: #70707b; /* muted labels */
+  --ink-4: #9395a1; /* faint / placeholder */
+  --ink-faint: #b6b8c0;
+  --line: #d7d9e0; /* hairline borders — clearly visible on white so card edges/dividers read */
+  --line-strong: #c6c9d2; /* emphasized dividers / inputs */
+  --hover: #f0f1f4; /* row / ghost hover surface */
+  --hover-2: #e8eaee;
+  --selected: #e9ebf0;
+
+  /* accent — ink/neutral (de-blued). Primary actions, focus rings, checked
+     fills and accent text all resolve to the ink ramp via these tokens. */
+  --brand: #18181b;
+  --brand-strong: #000000;
+  --brand-soft: #f0f1f3;
+  --brand-soft-2: #e4e4e7;
+  --brand-contrast: #ffffff;
+
+  /* semantic status (calm, single-hue families) */
+  --success: #15803d;
+  --success-soft: #e8f5ec;
+  --warning: #b45309;
+  --warning-soft: #fcf1e3;
+  --danger: #b91c1c;
+  --danger-soft: #fbeded;
+  --info: #4f46e5;
+  --info-soft: #eef0fe;
+  --neutral-soft: #f0f1f3;
+  --neutral-soft-fg: #51525c;
+
+  /* radius scale */
+  --radius: 0.5rem; /* 8px — base controls */
+  --radius-card: 0.75rem; /* 12px — panels/cards */
+
+  /* ---- shadcn semantic tokens, mapped onto the design ---- */
+  --background: var(--page);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-contrast);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--hover); /* shadcn hover surface (NOT the brand) */
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--brand);
+
+  /* ---- content-editor tokens, on the same palette ---- */
+  --brand-foreground: var(--brand-contrast);
+  --brand-active: var(--brand-strong);
+  --highlight: #ffd500; /* text highlight mark */
+  --subtle-foreground: var(--ink-3);
+}
+
+/* =========================================================================
+   Tailwind v4 theme — generate utilities from the tokens above.
+   ========================================================================= */
+@theme inline {
+  --font-sans: var(--font-pretendard), system-ui, sans-serif;
+
+  /* neutrals */
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-hover: var(--hover);
+  --color-hover-2: var(--hover-2);
+  --color-selected: var(--selected);
+
+  /* brand accent */
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-2: var(--brand-soft-2);
+  --color-brand-contrast: var(--brand-contrast);
+
+  /* status */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-soft-fg: var(--neutral-soft-fg);
+
+  /* shadcn semantic colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* radii */
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: 0.625rem;
+  --radius-card: var(--radius-card);
+  --radius-xl: 1rem;
+
+  /* elevation — depth on the white sheet comes from a real, layered shadow plus
+     the visible border, never a gray fill. Overlays (dialog/popover) keep their
+     own heavier shadows. */
+  --shadow-card:
+    0 1px 2px 0 rgb(24 24 27 / 0.06), 0 2px 5px -1px rgb(24 24 27 / 0.08),
+    0 6px 16px -5px rgb(24 24 27 / 0.1);
+  --shadow-card-hover:
+    0 2px 4px 0 rgb(24 24 27 / 0.07), 0 6px 14px -3px rgb(24 24 27 / 0.12),
+    0 14px 28px -8px rgb(24 24 27 / 0.16);
+
+  /* motion — calm, not flashy */
+  --animate-shimmer: shimmer 1.5s ease-in-out infinite;
+
+  /* ---- content editor ---- */
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-active: var(--brand-active);
+  --color-highlight: var(--highlight);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --shadow-floating:
+    rgba(16, 16, 16, 0.06) 0px 0px 0px 1px, rgba(16, 16, 16, 0.11) 0px 3px 7px,
+    rgba(16, 16, 16, 0.21) 0px 9px 25px;
+  --shadow-toolbar:
+    rgba(0, 0, 0, 0.08) 0px 16px 24px 0px, rgba(0, 0, 0, 0.1) 0px 2px 6px 0px,
+    rgba(0, 0, 0, 0.1) 0px 0px 1px 0px;
+  --animate-popover: popover 100ms ease-in;
+  --animate-zoom: zoom 100ms ease-in;
+}
+
+@keyframes popover {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes zoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Hide scrollbars (the editor's floating toolbar overflows horizontally). */
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14px base — appropriate density for a back office */
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums; /* align counts, %, dates in tables */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 18%, transparent);
+  }
+  button {
+    cursor: pointer;
+  }
+  /* Consistent, accessible focus rings everywhere */
+  :focus-visible {
+    outline: none;
+  }
+}
+
+/* Skeleton shimmer used by loading states */
+@utility skeleton {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-2) 0%,
+    var(--color-surface-3) 50%,
+    var(--color-surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}

@@ -1,0 +1,28 @@
+{
+  "task": "20261205-actions-academy-import-47547977457-1",
+  "agent": "GitHub Actions",
+  "model": "deterministic",
+  "type": "START",
+  "branch": "main",
+  "base": "1ea099c750f62ef6bbc9ba13e87f11a409c9a34d",
+  "summary": "Importar fuentes LMS estáticas fijadas por SHA",
+  "paths": [
+    "Tecnologías para Despiezar/headless-lms/",
+    "Tecnologías para Despiezar/mentingo/",
+    "Tecnologías para Despiezar/euron-open-lms/",
+    "Tecnologías para Despiezar/euron-open-multi-tenant-lms/",
+    "Tecnologías para Despiezar/paper-lms/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-chatgpt-academy-despiece-001/0001"
+  ],
+  "next": "Importar sin ejecutar código externo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T17:27:59.458Z",
+  "previous": null
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Organizations",
+  "description": "The tenant: its members, roles, invites and students",
+  "pages": [
+    "createOrganization",
+    "updateOrganization",
+    "getOrganization",
+    "transferOwnership"
+  ]
+}

@@ -1,0 +1,32 @@
+import { describe, expect, it, vi } from 'vitest';
+import { keepAllowed, mentionTokens, nameMentions } from './mentions.js';
+
+describe('mentionTokens', () => {
+  it('reads each <@orgUserId> token once, in order, across the texts', () => {
+    expect(
+      mentionTokens('Great take, <@orm_2ab9>', 'and <@orm_77> with <@orm_2ab9> again'),
+    ).toEqual(['orm_2ab9', 'orm_77']);
+  });
+
+  it('ignores text that is not a whole token', () => {
+    expect(mentionTokens('<@> <orm_1> @orm_2 <@orm 3> <@orm_4', 'email@x.com')).toEqual([]);
+    expect(mentionTokens('')).toEqual([]);
+  });
+});
+
+describe('keepAllowed', () => {
+  it('keeps the tokens in their order that the allowed list holds', () => {
+    expect(keepAllowed(['ou_3', 'ou_1', 'ou_2'], ['ou_1', 'ou_3'])).toEqual(['ou_3', 'ou_1']);
+    expect(keepAllowed(['ou_1'], [])).toEqual([]);
+  });
+});
+
+describe('nameMentions', () => {
+  it('replaces each token with the person name, once per person', async () => {
+    const nameOf = vi.fn(async (id: string) => (id === 'ou_1' ? 'Sarah' : 'James'));
+    await expect(nameMentions('Hi <@ou_1> and <@ou_2>, <@ou_1>', nameOf)).resolves.toBe(
+      'Hi Sarah and James, Sarah',
+    );
+    expect(nameOf).toHaveBeenCalledTimes(2);
+  });
+});

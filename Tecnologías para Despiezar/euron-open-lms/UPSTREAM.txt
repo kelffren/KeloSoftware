@@ -1,0 +1,3 @@
+https://github.com/euron-sde-team/euron-open-lms
+612cbe22461c58b99e44ddf8413eb7b49fe7f5c6
+MIT (root LICENSE; per-file rights still require review)

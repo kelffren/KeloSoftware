@@ -1,0 +1,3 @@
+https://github.com/mdwt/headless-lms
+9c484435e6b9d2a854eff91b0a6f740de3bf662b
+MIT (root LICENSE; per-file rights still require review)

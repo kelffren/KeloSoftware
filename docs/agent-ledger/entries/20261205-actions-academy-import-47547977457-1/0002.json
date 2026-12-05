@@ -1,0 +1,40 @@
+{
+  "task": "20261205-actions-academy-import-47547977457-1",
+  "agent": "GitHub Actions",
+  "model": "deterministic",
+  "type": "FINISH",
+  "branch": "main",
+  "base": "1ea099c750f62ef6bbc9ba13e87f11a409c9a34d",
+  "summary": "Snapshots de fuentes importados y licencias fijadas verificadas",
+  "paths": [
+    "Tecnologías para Despiezar/headless-lms/",
+    "Tecnologías para Despiezar/mentingo/",
+    "Tecnologías para Despiezar/euron-open-lms/",
+    "Tecnologías para Despiezar/euron-open-multi-tenant-lms/",
+    "Tecnologías para Despiezar/paper-lms/"
+  ],
+  "changes": [
+    "Tecnologías para Despiezar/headless-lms/: 1974 archivos; 227 omitidos",
+    "Tecnologías para Despiezar/mentingo/: 6804 archivos; 400 omitidos",
+    "Tecnologías para Despiezar/euron-open-lms/: 801 archivos; 70 omitidos",
+    "Tecnologías para Despiezar/euron-open-multi-tenant-lms/: 2648 archivos; 170 omitidos",
+    "Tecnologías para Despiezar/paper-lms/: 676 archivos; 9 omitidos"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python3 scripts/academy-source-import.py",
+      "result": "PASS",
+      "evidence": "5 SHA upstream y blobs LICENSE MIT comprobados; inventarios SHA256 generados"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-chatgpt-academy-despiece-001/0001"
+  ],
+  "next": "Revisar candidatos y extraer piezas con licencia; no borrar fuentes todavía",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T17:28:06.987Z",
+  "previous": "af7ae6786ed362bf3f43eadf6800d4651e56a116d7630e6f39eee9adb2b8a166"
+}

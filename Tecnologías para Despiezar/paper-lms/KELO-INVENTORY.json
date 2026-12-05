@@ -1,0 +1,3716 @@
+{
+  "upstream": "kocherm/paper-lms",
+  "sha": "543c3417892c3768a5d2a70a5e3cbe2f680623ee",
+  "license_blob": "a49ac107ac82702bbc5ef6df7cf9bae7a31ab04b",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "9071fed058698596db14b560fff98976bb778d19a321d543e7f5fb64862b55d7",
+      "size": 621
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "1a31b81d5ab2a2d762c04c90a11547f81bc858b4285b499fa3ed1cb79d6cb457",
+      "size": 10512
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "b29944476b3498fd18552b4bbb6e118eaa729d5f6235a312edeeeb35f9422c54",
+      "size": 16494
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "14a431bbe921203cd87463cc30053fcaf4ca50c1eaa2f5777d3de2d0150320c5",
+      "size": 3009
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "3df8d6baba56a47a8d203750ec29e9a3afcfa092d047c4cd3306c8c2935292ac",
+      "size": 1071
+    },
+    {
+      "path": "LICENSING.md",
+      "sha256": "acec1a2d5bf466fc12355957ac720c4669cdcb9a4673f28c1f7a1dbb726a2010",
+      "size": 1199
+    },
+    {
+      "path": "Makefile",
+      "sha256": "d2441cf6d50b0bcf8cf8d8cf2e499a0631d1d490ff8788be4177ed59217d123e",
+      "size": 1590
+    },
+    {
+      "path": "README.md",
+      "sha256": "48df9b443fd1e7f8fce52a35bcde396bcdd832a9178587875b3d9f67e0cd0e55",
+      "size": 8239
+    },
+    {
+      "path": "SECURITY.md",
+      "sha256": "3bb7c86ac7f940c56735259075508292d183bec96db8d4551da10d166d744b35",
+      "size": 3059
+    },
+    {
+      "path": "TechnicalDebt.md",
+      "sha256": "04520f4a5586c7032f4252d6905a3913fa4945d1c491255eb73f4c429baa67b2",
+      "size": 11357
+    },
+    {
+      "path": "VPAT-2.5-ACR.md",
+      "sha256": "84624544a019d2fcba32322b4b6a62f38cc11adc4c6cd6d455a0b949ee7f8840",
+      "size": 34518
+    },
+    {
+      "path": "cmd/genschema/main.go",
+      "sha256": "c9baf3b48e5b59534d7db4f9f59f76a0959c00d81b7cea6066dc137e5b0ae065",
+      "size": 6710
+    },
+    {
+      "path": "cmd/migrate/main.go",
+      "sha256": "a64ee8adaad68bec27634c90d4d16b96805378bb49dcd5f289e5519311e90ecc",
+      "size": 2314
+    },
+    {
+      "path": "cmd/server/main.go",
+      "sha256": "bc27fe6eecdef4ecd612991480b6b10a46961887c1b27691b442d864e4e56325",
+      "size": 33715
+    },
+    {
+      "path": "deployments/docker/docker-compose.prod.yml",
+      "sha256": "6550eb44b4e4fb89d1c705ea2270eb814e2c30aea37cc9683809df149d005a9f",
+      "size": 2225
+    },
+    {
+      "path": "deployments/docker/nginx.conf",
+      "sha256": "0374cc14f041377d9337c02eb7dde33a521e193f0b399bdbe29189bf1bf3434e",
+      "size": 4043
+    },
+    {
+      "path": "docker-compose.yml",
+      "sha256": "6fcfb7d4c09d505c191781720d9967adede0d211ee890a5f60e223ad9af42a14",
+      "size": 967
+    },
+    {
+      "path": "docs/deployment/EMERGENCY-HOTFIX.md",
+      "sha256": "3da22a7ce3207a4ce208693c06b8850478c16cccd9e898c17c2ac288b85ce28f",
+      "size": 3634
+    },
+    {
+      "path": "docs/deployment/QUARTERLY-RELEASE.md",
+      "sha256": "4886f5747fa49a475e469f3f49d6154c2ecfc9a71ee0e3d9d208121080a9e56b",
+      "size": 4290
+    },
+    {
+      "path": "go.mod",
+      "sha256": "4a6a375457ca57242c50db57aafa973b3d28467e6e2f1efdbc47791eaa972252",
+      "size": 3155
+    },
+    {
+      "path": "go.sum",
+      "sha256": "77a3082ea784d16a0305d8630d4afa09a6bfccb6da9154734dd07ea2009aa45c",
+      "size": 18235
+    },
+    {
+      "path": "internal/api/v1/handlers/access_tokens.go",
+      "sha256": "de4cc13774eb3aab4c4bbec76aef12da54893afd39447ed9f61df29567f1dddb",
+      "size": 4429
+    },
+    {
+      "path": "internal/api/v1/handlers/accommodations.go",
+      "sha256": "5271ed14354dade5c7b69dd8730835674f56ef7aa8923e4776c875489e4c36bc",
+      "size": 10714
+    },
+    {
+      "path": "internal/api/v1/handlers/accounts.go",
+      "sha256": "9197f3aeefb0cc9d245522ba5301834e9cf052ddbc19afa1b91c34748f57907e",
+      "size": 1633
+    },
+    {
+      "path": "internal/api/v1/handlers/ai_assist.go",
+      "sha256": "61fa6fa82143dbd3e2d3658d5ace463bce2a92ba4704012ebccb06de8779906e",
+      "size": 2410
+    },
+    {
+      "path": "internal/api/v1/handlers/analytics.go",
+      "sha256": "fb36a946a4afb85a65dda16ccb41961848a8f2ab2b61fd57c7a72fa69ca5bb24",
+      "size": 6844
+    },
+    {
+      "path": "internal/api/v1/handlers/announcements.go",
+      "sha256": "b6e7cbd54d2065ec73770e99c47dbbeffeef32527af88c5d1e8470e792c15f69",
+      "size": 14118
+    },
+    {
+      "path": "internal/api/v1/handlers/appointment_groups.go",
+      "sha256": "703755de5d8da777877c16426ad0d81d51cea15df8a82949d1ba58f54ca46b01",
+      "size": 12632
+    },
+    {
+      "path": "internal/api/v1/handlers/assignment_groups.go",
+      "sha256": "a21aeae94e182f2edbe8f64e0429d1d32da258b74363560fb5510cdd69b0af0f",
+      "size": 4536
+    },
+    {
+      "path": "internal/api/v1/handlers/assignment_overrides.go",
+      "sha256": "62e884e1d60cade8af993abec844eba2dbacf25c2434f59b6e39c6eb2afad91c",
+      "size": 7922
+    },
+    {
+      "path": "internal/api/v1/handlers/assignments.go",
+      "sha256": "f051a9df5722a641b7a135cf8142da7c8c5e80e1b48619d288fb08a79bd83cd0",
+      "size": 9206
+    },
+    {
+      "path": "internal/api/v1/handlers/attendance.go",
+      "sha256": "90b97995128ee733591ff52fe005523fcf0ac9325e1039a8349ee29c7a81b642",
+      "size": 7114
+    },
+    {
+      "path": "internal/api/v1/handlers/audit.go",
+      "sha256": "c2897827c0d5e7c5fe8aee12bf1871f01a14fa7fe27a543a68c4c1c4da0dbef2",
+      "size": 8491
+    },
+    {
+      "path": "internal/api/v1/handlers/auth_providers.go",
+      "sha256": "37604294bdd7a9ac743546aa2f798aefaef4c552e2abbee1893a4e44918d00aa",
+      "size": 10316
+    },
+    {
+      "path": "internal/api/v1/handlers/authz.go",
+      "sha256": "905e0ae313308e201bd5f718a21a006390d6c7b2a917224f80597701b9c73adc",
+      "size": 2847
+    },
+    {
+      "path": "internal/api/v1/handlers/batch.go",
+      "sha256": "27cd9c663994d95b5ad68241ba9cb9744b7b2778ad34d98921a31badbffdf4bf",
+      "size": 6414
+    },
+    {
+      "path": "internal/api/v1/handlers/blueprints.go",
+      "sha256": "7f2e261fb5ccfe9cbe0338918eee59567e81de3381e685dd3e145ba1ef7cdef9",
+      "size": 13023
+    },
+    {
+      "path": "internal/api/v1/handlers/calendar_events.go",
+      "sha256": "15688dffa61f678b5583a6ef585798b158ff520f57f0b288e7901aa2f7fda63d",
+      "size": 7250
+    },
+    {
+      "path": "internal/api/v1/handlers/canvas_aliases.go",
+      "sha256": "d44d6d2944818a4184c0ba92998fc44d4deb6cce2a49ce620426abcc2242351c",
+      "size": 8895
+    },
+    {
+      "path": "internal/api/v1/handlers/collaborations.go",
+      "sha256": "aa361f3b44edc8893e1c1b05b9b81841138c7b2bcfc1830bf2526232e6b55f36",
+      "size": 6977
+    },
+    {
+      "path": "internal/api/v1/handlers/comment_bank.go",
+      "sha256": "dae641534284f02d5d78564568f19c37292c89175e61c720882d07325f3d4cf1",
+      "size": 4033
+    },
+    {
+      "path": "internal/api/v1/handlers/commons.go",
+      "sha256": "a31d966e671f504af88cf70c065e68c03743e046a75dc87f80477ffe2e4997f5",
+      "size": 6810
+    },
+    {
+      "path": "internal/api/v1/handlers/conferences.go",
+      "sha256": "38e66de3e4acc8049abb3c170da86b9399c3c21664faf8743799b8d0fb27f526",
+      "size": 11015
+    },
+    {
+      "path": "internal/api/v1/handlers/content_export.go",
+      "sha256": "7c75b474fdf47c22e11d8944c4b2cd34d6777331b7440c7acecc9b0f1c3c8917",
+      "size": 4548
+    },
+    {
+      "path": "internal/api/v1/handlers/content_import.go",
+      "sha256": "ce4a11d51151b00a35460d16df7a58b17e9c1e929a2ed31386ba237b61491e73",
+      "size": 4878
+    },
+    {
+      "path": "internal/api/v1/handlers/content_migrations.go",
+      "sha256": "648ceb6f2ab606a29380f99da7a60861690414a5a91e46cefe570aba913741c1",
+      "size": 6140
+    },
+    {
+      "path": "internal/api/v1/handlers/conversations.go",
+      "sha256": "92eb62c9360076c05ae2c21372c366dd8a7ffc67920dfd8cf7b49155eb3370fc",
+      "size": 7547
+    },
+    {
+      "path": "internal/api/v1/handlers/coppa.go",
+      "sha256": "665a7dcc504534fd031d1e851bfae53b29abc34e33b7ca0f3633fb3967aea378",
+      "size": 7425
+    },
+    {
+      "path": "internal/api/v1/handlers/course_home.go",
+      "sha256": "aab0451a5df896ab1aeb80492ada67bd7d6a39d3e81c2570f88d3d4b55e81e9c",
+      "size": 9598
+    },
+    {
+      "path": "internal/api/v1/handlers/course_paces.go",
+      "sha256": "75f7044e55dacf93f38c8a0f00a15dbfc789f43ff1de234fae6868f088b45541",
+      "size": 7826
+    },
+    {
+      "path": "internal/api/v1/handlers/courses.go",
+      "sha256": "f25da52ff66f5bbf801f3568b79febbc63b4a02c5ac2b92a641da20b35b7e90c",
+      "size": 7658
+    },
+    {
+      "path": "internal/api/v1/handlers/courses_test.go",
+      "sha256": "1571cec19e466751b6637c6f3f8219b35cc98218bb665d7ddf1b1980f78cdaeb",
+      "size": 10784
+    },
+    {
+      "path": "internal/api/v1/handlers/custom_gradebook_columns.go",
+      "sha256": "2017cbaeaab535341a947ad2bea0b9dfc795b4580e6cd1eed3061e33545a5b55",
+      "size": 7270
+    },
+    {
+      "path": "internal/api/v1/handlers/custom_roles.go",
+      "sha256": "32bcec1ccd6077333b7693f9c19d34858baa5cf82f9526c68818d8a826a703d3",
+      "size": 9440
+    },
+    {
+      "path": "internal/api/v1/handlers/developer_keys.go",
+      "sha256": "3152449326b4f7d9fd13812af6220efada1ba65f6ebcb1f94a2b927ba6762979",
+      "size": 7140
+    },
+    {
+      "path": "internal/api/v1/handlers/discussion_checkpoints.go",
+      "sha256": "85ea6adcc6a8c43667129f996e9b994b331fa24bed921e73f5ce9bd414568d91",
+      "size": 5898
+    },
+    {
+      "path": "internal/api/v1/handlers/discussion_entries.go",
+      "sha256": "96d458b594e8d10a20490cf4a69ca2bad6dd3552bca8fcbbcf027a027f742f48",
+      "size": 5738
+    },
+    {
+      "path": "internal/api/v1/handlers/discussions.go",
+      "sha256": "8c7f4efc44504ec7e48eefa3a78716333c3f90178e8253a93cb414942f1ebcc6",
+      "size": 8166
+    },
+    {
+      "path": "internal/api/v1/handlers/discussions_v2.go",
+      "sha256": "ae634f8633c8968e7b529ae2f3429944bd04c8f608c8f79f12d5417d346a49f8",
+      "size": 7457
+    },
+    {
+      "path": "internal/api/v1/handlers/document_annotations.go",
+      "sha256": "1dc4f5aeb4115c322b37ad18d97b7fb00e000feee05669969134e49c013f8c05",
+      "size": 12702
+    },
+    {
+      "path": "internal/api/v1/handlers/enrollment_terms.go",
+      "sha256": "088f37c295df2d733e91caff01953e76295c67758872df34c0c2c7cb15794df0",
+      "size": 6516
+    },
+    {
+      "path": "internal/api/v1/handlers/enrollments.go",
+      "sha256": "68ce8a4cf90a43e4f6e0453fd2c4f68b542244e1d6bf42707dc63ed6fd1cb1fd",
+      "size": 3006
+    },
+    {
+      "path": "internal/api/v1/handlers/external_tools.go",
+      "sha256": "004306d2aef442f24e1b04994a5619bba127a3b1b938403f3f7fa1ea9c6b13b6",
+      "size": 7430
+    },
+    {
+      "path": "internal/api/v1/handlers/feature_flags.go",
+      "sha256": "18d128a3874f64dea87b706ee576bc12578bea1fbd07a300579c07e0e663d782",
+      "size": 8483
+    },
+    {
+      "path": "internal/api/v1/handlers/ferpa.go",
+      "sha256": "11a757af8250b611248342bbba769c258dacdd502b4e3ec1420034ae8327888c",
+      "size": 11076
+    },
+    {
+      "path": "internal/api/v1/handlers/files.go",
+      "sha256": "093a2a2dc9e817ac3285e4ac3e73b1731eb7a49c9a889a1aea2561f251011933",
+      "size": 6227
+    },
+    {
+      "path": "internal/api/v1/handlers/folders.go",
+      "sha256": "e9f765aa93f9d25fb18743eb0b95841012682c3abf7edf992c66ac1077930c4c",
+      "size": 5764
+    },
+    {
+      "path": "internal/api/v1/handlers/gradebook.go",
+      "sha256": "8ff0358e78012cc3e092563dd64cf19e0c434d88abaf541a63aa97d49a5253a9",
+      "size": 1558
+    },
+    {
+      "path": "internal/api/v1/handlers/grading_periods.go",
+      "sha256": "b30a1a3710453306692783c5bb792f4328ba1829783342832e34942def141d1f",
+      "size": 9177
+    },
+    {
+      "path": "internal/api/v1/handlers/grading_standards.go",
+      "sha256": "97864ede70cb5f60dd741d19f3c07dccfeca305bc3fbead652fa050c291eac0f",
+      "size": 4156
+    },
+    {
+      "path": "internal/api/v1/handlers/graphql.go",
+      "sha256": "ce8fe676f3abaadac36a211061dffd6fb49157d5ef197df0eeb518610ac71979",
+      "size": 1557
+    },
+    {
+      "path": "internal/api/v1/handlers/groups.go",
+      "sha256": "bfa5b7ac0189ccd3612d770988acbb9d9470fc0fc0c712c399b3ccb781fb03b7",
+      "size": 18085
+    },
+    {
+      "path": "internal/api/v1/handlers/health.go",
+      "sha256": "a01abd58a7f28742697ac784a614f0cbd8377bfb7cc94e5036b9bd1fab39b0d8",
+      "size": 1969
+    },
+    {
+      "path": "internal/api/v1/handlers/helpers.go",
+      "sha256": "55fccf5f0f8aedf3dc194199c31b4ac98c8e6541257ecfa3da874c514e4aac21",
+      "size": 451
+    },
+    {
+      "path": "internal/api/v1/handlers/late_policies.go",
+      "sha256": "423907042f9c1f07fffddfa7b3fa447b46dae87e8c263e91da1989b4c3581cbe",
+      "size": 6745
+    },
+    {
+      "path": "internal/api/v1/handlers/learning_outcomes.go",
+      "sha256": "c72f4ade0a02e970c59d76d9935c1b656473b7cb837be9e01a8033b19a772d3d",
+      "size": 16883
+    },
+    {
+      "path": "internal/api/v1/handlers/lti.go",
+      "sha256": "2cac2ce17bf481b8c204d0eb197381474255f6f40c9fcce68be14da095e28dcc",
+      "size": 23213
+    },
+    {
+      "path": "internal/api/v1/handlers/mastery_paths.go",
+      "sha256": "fbfcd4c03697b15c8d808cce4b62a027f232c3c5c14ec3af32389371d0e2c616",
+      "size": 5294
+    },
+    {
+      "path": "internal/api/v1/handlers/module_items.go",
+      "sha256": "5b70ab8b1154af9f24258685ee18f1774b46df1af64aea76c09a2e012a88bf01",
+      "size": 7564
+    },
+    {
+      "path": "internal/api/v1/handlers/modules.go",
+      "sha256": "f5d8e3c375da3aa5ac14748c526764fda5ed83b6fb9a10ec18aab0fb2927eaea",
+      "size": 8074
+    },
+    {
+      "path": "internal/api/v1/handlers/notification_delivery.go",
+      "sha256": "ef3b8ef2148e44ac74cbe9213b3b1511bdd32fa895b168cbb85dd93a9ee0de2a",
+      "size": 7097
+    },
+    {
+      "path": "internal/api/v1/handlers/notifications.go",
+      "sha256": "cfd971c48cea8b627047555a8e1eac9927e6aeadedce56d2d5f3a50104951a32",
+      "size": 6138
+    },
+    {
+      "path": "internal/api/v1/handlers/oauth2.go",
+      "sha256": "128309aaaa753c61e3c9a1be8a96310572c503e05b0e1c2b7efa7594978fe738",
+      "size": 10363
+    },
+    {
+      "path": "internal/api/v1/handlers/observers.go",
+      "sha256": "12be3fa4416676ac7642116debb06f1fbf539e5f4db896cb48edd62257fba388",
+      "size": 4213
+    },
+    {
+      "path": "internal/api/v1/handlers/oneroster.go",
+      "sha256": "04242d57a5d85cf019647f39b8060ab21bb97b44b729bdca0abd09b552f1054f",
+      "size": 9744
+    },
+    {
+      "path": "internal/api/v1/handlers/outcome_proficiency.go",
+      "sha256": "39b4d67a98e1751db7eb935f8ef509372f799c7dced62dee767617b4646801f5",
+      "size": 6121
+    },
+    {
+      "path": "internal/api/v1/handlers/pages.go",
+      "sha256": "424fa0e715eb7d7e91eb922ca2562f006d01d3d4b7144da963dac7c77b566d8f",
+      "size": 6628
+    },
+    {
+      "path": "internal/api/v1/handlers/pairing_codes.go",
+      "sha256": "0eaff9bbea4637c07f08dfe9b9c4d54dfbe131e843488c8dce40611459c6a0b1",
+      "size": 3054
+    },
+    {
+      "path": "internal/api/v1/handlers/peer_reviews.go",
+      "sha256": "cbea94038fd59fb24aec4099c4572f96caeebf5859b17cd526a383886ed39030",
+      "size": 2462
+    },
+    {
+      "path": "internal/api/v1/handlers/planner.go",
+      "sha256": "e1a10bd0c942176f6718128701c67ad3c83ea7e086f47d466272967cf06222d1",
+      "size": 6545
+    },
+    {
+      "path": "internal/api/v1/handlers/portfolio.go",
+      "sha256": "bdb9f0f856b47d3f809c94198b05411c7bc436c0d0c67100268c69fcacb035ba",
+      "size": 30260
+    },
+    {
+      "path": "internal/api/v1/handlers/question_banks.go",
+      "sha256": "3a4c36f3e4f9720e402be82d12f394f04304ffafd547022a927ea3010e4dc58b",
+      "size": 5171
+    },
+    {
+      "path": "internal/api/v1/handlers/quiz_question_groups.go",
+      "sha256": "ea5864196e41795bcc5b9cfade30502e686070ae7456fe0f982b2c25c26fe237",
+      "size": 4749
+    },
+    {
+      "path": "internal/api/v1/handlers/quiz_questions.go",
+      "sha256": "6f227537543b4b32b40af309dac2b1d2bc020d6d10fe6387dabc80131fe95f88",
+      "size": 6343
+    },
+    {
+      "path": "internal/api/v1/handlers/quiz_statistics.go",
+      "sha256": "eaf7bbab125a084367a8187675c785858bdc339269a04952cf8aa42afe34a874",
+      "size": 7457
+    },
+    {
+      "path": "internal/api/v1/handlers/quiz_submissions.go",
+      "sha256": "f271aa807c409230655d8fd8b78c95469db16a1f86e44ba67a1bb978a34ad8a1",
+      "size": 10120
+    },
+    {
+      "path": "internal/api/v1/handlers/quizzes.go",
+      "sha256": "3926c95d1815aa8c64b2b18f1d94578f34ac33d5bc69d5d0096601defeab4776",
+      "size": 6104
+    },
+    {
+      "path": "internal/api/v1/handlers/rubric_assessments.go",
+      "sha256": "81f225ae0b76d264ca1769b9a5ed56a2949942cd86c1b3d47d834b9c1b0efcf0",
+      "size": 4492
+    },
+    {
+      "path": "internal/api/v1/handlers/rubrics.go",
+      "sha256": "8296fcfc423dc0eae5352b413319750362fb658085fe825fca9f6e7a01b6e1ca",
+      "size": 7944
+    },
+    {
+      "path": "internal/api/v1/handlers/sections.go",
+      "sha256": "fcc513919a92bd147e55ec3e9fb6982e2e254c23191f79172a53ec75a2624411",
+      "size": 2613
+    },
+    {
+      "path": "internal/api/v1/handlers/setup.go",
+      "sha256": "06f634531bbae2ceadaaaf3145c32aa530a9576d247605539c9574fc3629df1c",
+      "size": 4219
+    },
+    {
+      "path": "internal/api/v1/handlers/sis_imports.go",
+      "sha256": "5c2e993c8c3131bb56b40b7cf21968102d615148224feea62aad72272baf903b",
+      "size": 5888
+    },
+    {
+      "path": "internal/api/v1/handlers/smart_search.go",
+      "sha256": "a68048bd4aa1321e7a040c4d5a3e996bec0d409fbc42d54a651016c9ba83c434",
+      "size": 3315
+    },
+    {
+      "path": "internal/api/v1/handlers/speedgrader.go",
+      "sha256": "5fe17ac6c3536ec76b24102b17e58ba39490a1161236dbb0a45edcf929c9f29a",
+      "size": 5210
+    },
+    {
+      "path": "internal/api/v1/handlers/submissions.go",
+      "sha256": "f31829a4bc53d60a9b877585e4fd5a534f6ad42e679ca2bb16d4a5b49eafa02a",
+      "size": 16398
+    },
+    {
+      "path": "internal/api/v1/handlers/submissions_test.go",
+      "sha256": "07e2bdef921238c930ac81532ac4a81104a64d3d5eb712be54073d1665254bc8",
+      "size": 11282
+    },
+    {
+      "path": "internal/api/v1/handlers/syllabus.go",
+      "sha256": "4f02d94806d982ec1856a3151806f4f90f37c192bba7b5319db82ff478eb9869",
+      "size": 8277
+    },
+    {
+      "path": "internal/api/v1/handlers/users.go",
+      "sha256": "084d3e11a7d5d3cbd9af0bd32370ef249027ba37f3fdd112a2cbad796007911a",
+      "size": 14109
+    },
+    {
+      "path": "internal/api/v1/handlers/users_test.go",
+      "sha256": "6726c5f5cf7190af21ed8654e4f72042047f024d56c5b652e97e611eb26bba0b",
+      "size": 11624
+    },
+    {
+      "path": "internal/api/v1/handlers/wiki_page_revisions.go",
+      "sha256": "805afebfab631ed037790553bf876444a090379905a10c6390eae3a9969786b0",
+      "size": 2877
+    },
+    {
+      "path": "internal/api/v1/middleware/auth.go",
+      "sha256": "286aa39a708611a8d29cad65640e1b1baf9c5c39c6effe943ed3b1238a2a9094",
+      "size": 3679
+    },
+    {
+      "path": "internal/api/v1/middleware/auth_test.go",
+      "sha256": "3f39cc8b46cb6fce1dbdd5fc4244c34fb2dd67a14e28535db929f31015ee887e",
+      "size": 7229
+    },
+    {
+      "path": "internal/api/v1/middleware/csp.go",
+      "sha256": "38c869bc5e62e63e7918eb481c030e3f7ba0b182ba29e5482b0ae6038432d94e",
+      "size": 2539
+    },
+    {
+      "path": "internal/api/v1/middleware/csrf.go",
+      "sha256": "02ae2fa1c8fc6cba3980fc2f136526895b2515ab660ebe81805d8f698f3b45ca",
+      "size": 1686
+    },
+    {
+      "path": "internal/api/v1/middleware/input_validation.go",
+      "sha256": "e840d71b02904d6d76410be126b841f09892fdba7d4acd0942ed934bc18b7d99",
+      "size": 819
+    },
+    {
+      "path": "internal/api/v1/middleware/pagination.go",
+      "sha256": "90adf8e4f1019f5310d156180bffb329fccf3045a8b511447c45dee2551ef5cd",
+      "size": 869
+    },
+    {
+      "path": "internal/api/v1/middleware/pagination_test.go",
+      "sha256": "e2675d46375d51efb9a9c8a211904bb79f10a1376d00a6dc99e3d19d55490f6d",
+      "size": 2939
+    },
+    {
+      "path": "internal/api/v1/middleware/permissions.go",
+      "sha256": "0a58b7fbaf762c943e58494fb31d9b74d74071ee902827d0e54df4379b7a2b8d",
+      "size": 6302
+    },
+    {
+      "path": "internal/api/v1/middleware/ratelimit.go",
+      "sha256": "c78eb8579c98200708076153a30a6e21bd80adcf0f1235031a6a425e74349077",
+      "size": 5400
+    },
+    {
+      "path": "internal/api/v1/middleware/ratelimit_test.go",
+      "sha256": "7c3f2a331afd5652038fd0d385d4bd2da68d514f55e3ad2d21738788a9e3b97b",
+      "size": 2453
+    },
+    {
+      "path": "internal/api/v1/middleware/requestid.go",
+      "sha256": "c02bf26740561734dd459f87c2d19c04ced7f121e9aff53b5c5082cfc8de6b78",
+      "size": 574
+    },
+    {
+      "path": "internal/api/v1/middleware/security.go",
+      "sha256": "1a854ef5fc7d22af4f31facf35d9269488f713d1cda4d1559a5659947f8dc7e3",
+      "size": 2145
+    },
+    {
+      "path": "internal/api/v1/middleware/slogger.go",
+      "sha256": "aa64e498cfc4b8689d9edc37ea8e224befa13860501099123a960ba555bb59a4",
+      "size": 1396
+    },
+    {
+      "path": "internal/api/v1/responses/errors.go",
+      "sha256": "666399bb8babf9af9a8945dea9a43e88b4b3561f6ee28554cc02f20b56743592",
+      "size": 687
+    },
+    {
+      "path": "internal/api/v1/responses/pagination.go",
+      "sha256": "b2600f1d1423dd8d8b49864579e01a6d7133ff2dbf6bf73f25999eb2450279ad",
+      "size": 1035
+    },
+    {
+      "path": "internal/api/v1/router.go",
+      "sha256": "3affea2e12311ca455eda4cbd1425d6712d04b80d410b6bd92f1943baa9f35e0",
+      "size": 71345
+    },
+    {
+      "path": "internal/auth/cas.go",
+      "sha256": "628cb564c928b6b4272149f8bcba325370278a277635414d70b5e86bf388f13c",
+      "size": 9836
+    },
+    {
+      "path": "internal/auth/jwt.go",
+      "sha256": "cbf139cf219434c1b13a3766f6b9df7ec794f06abc2513dd9ace3c486bf8a9a9",
+      "size": 1054
+    },
+    {
+      "path": "internal/auth/jwt_test.go",
+      "sha256": "5e572cdc763dce618517fc4dbf98e7a21bbfff327a740a093668dc2009b8fc93",
+      "size": 3390
+    },
+    {
+      "path": "internal/auth/ldap.go",
+      "sha256": "5a0112340054ec8a4cba17536437a3295aa7287992c3a43684f401ef32539b51",
+      "size": 21828
+    },
+    {
+      "path": "internal/auth/saml.go",
+      "sha256": "edc90fc9b0655d967d52ffadc83e5ce9f197e4f64e6e27c393a70dd99e4257e6",
+      "size": 24036
+    },
+    {
+      "path": "internal/auth/sso_handler.go",
+      "sha256": "9bf987db663f9e0796839595cea9435181e624c6ecf60896baa95858967fc60b",
+      "size": 8917
+    },
+    {
+      "path": "internal/config/config.go",
+      "sha256": "bcb6bc84a5cb04312f2bc7de5e118e1cbebe8e8103b8f78700be1828b906c7a6",
+      "size": 4341
+    },
+    {
+      "path": "internal/db/migrate.go",
+      "sha256": "6d0b4128216e68da66f4d08ea272fba70ce92c677e5a7d8c4a9f52b8bbad21e1",
+      "size": 4509
+    },
+    {
+      "path": "internal/db/migrations/000001_init.down.sql",
+      "sha256": "3c6df428f7e682e97b4d34e1609226676146206f474830e777ea71eef8df8c17",
+      "size": 4879
+    },
+    {
+      "path": "internal/db/migrations/000001_init.up.sql",
+      "sha256": "2c493c24b1ce8e3ab65a38a92aae0c2de13091d160e02585c0a4fdbbc7d700dc",
+      "size": 52615
+    },
+    {
+      "path": "internal/db/migrations/000002_perf_indexes.down.sql",
+      "sha256": "513f9d28ebb698db40c7d415e2982753ef26e5eb9ba7e86e56c4a1c7c2e92924",
+      "size": 936
+    },
+    {
+      "path": "internal/db/migrations/000002_perf_indexes.up.sql",
+      "sha256": "ff1612cda1d564fc5ecf6ad65888855df7f62cb8501133ec3b2b402c76d48fab",
+      "size": 1969
+    },
+    {
+      "path": "internal/db/migrations/000003_content_migration_settings_jsonb.down.sql",
+      "sha256": "f991ac0fde20dee4065d74c217b27d7199832d4efebb570aafa0baab4302cc3d",
+      "size": 325
+    },
+    {
+      "path": "internal/db/migrations/000003_content_migration_settings_jsonb.up.sql",
+      "sha256": "12d99a6f0557f5ebc12535bd3e0a1ee758d842e47243f4a926e167cfde60a344",
+      "size": 697
+    },
+    {
+      "path": "internal/db/migrations/000004_feature_flags.down.sql",
+      "sha256": "8bca41287ec155e6131132de21508a85120e9c1c856a328cfff0487c3eecc885",
+      "size": 140
+    },
+    {
+      "path": "internal/db/migrations/000004_feature_flags.up.sql",
+      "sha256": "c13c6b80f35730c90e5143b1638306b71ea4ce0c70af20a21876f434294deb17",
+      "size": 843
+    },
+    {
+      "path": "internal/db/migrations/000005_custom_gradebook_columns.down.sql",
+      "sha256": "38769f66b64d634dd219f703a089e7cd6744587dd288714822a0683ed4301d44",
+      "size": 331
+    },
+    {
+      "path": "internal/db/migrations/000005_custom_gradebook_columns.up.sql",
+      "sha256": "58843ac6d7be43a2664696d220aee28bf3c6cec5ffb262b191fa2a38edddf844",
+      "size": 1572
+    },
+    {
+      "path": "internal/db/migrations/000006_mastery_paths.down.sql",
+      "sha256": "dc35c8a668e9245a6645ae181d2af83653e4b17cacfb396a8c7c3f101f091103",
+      "size": 298
+    },
+    {
+      "path": "internal/db/migrations/000006_mastery_paths.up.sql",
+      "sha256": "995a5dc97cb44c29c1ffabe3968289ba9aafea6347deb2b7bc0d27b4192c835d",
+      "size": 3222
+    },
+    {
+      "path": "internal/db/migrations/000007_appointment_groups.down.sql",
+      "sha256": "53cc4cba5a4306d2cb85a8e84f522db24786a4c4cce37133d1555588fbcead7f",
+      "size": 128
+    },
+    {
+      "path": "internal/db/migrations/000007_appointment_groups.up.sql",
+      "sha256": "acde66091b4112eb0b12e3312c4c5fae01ed1797e9bf2e8dd8b3a2542eb4553b",
+      "size": 2073
+    },
+    {
+      "path": "internal/db/migrations/000008_outcome_proficiency.down.sql",
+      "sha256": "c093eea52be667592dae646107d2f5008dbaa23926b48ce168ae0852adcf9f63",
+      "size": 214
+    },
+    {
+      "path": "internal/db/migrations/000008_outcome_proficiency.up.sql",
+      "sha256": "a1627dd2f5a79872bd47d749bab2a95ce9fccb8a794c733844d728a9a856074f",
+      "size": 1302
+    },
+    {
+      "path": "internal/db/migrations/000009_pairing_codes.down.sql",
+      "sha256": "755c7e22835a5833aef0aa67279fa6ec09d495acb7bd77a513a2cdbd6f9d4e6b",
+      "size": 180
+    },
+    {
+      "path": "internal/db/migrations/000009_pairing_codes.up.sql",
+      "sha256": "7c2c3695748db2bf081a10b058c6c55916bde5eaead886b4a3fb02be3692fe94",
+      "size": 610
+    },
+    {
+      "path": "internal/db/migrations/000010_content_embeddings.down.sql",
+      "sha256": "461210209d2f0c553cb35932a7b2eca838059c0a9ba6a15bc001a896cbfd644e",
+      "size": 353
+    },
+    {
+      "path": "internal/db/migrations/000010_content_embeddings.up.sql",
+      "sha256": "f6bac0c7537def876ea7cf61e47eaea9304f6aa579cfdc0771e91b41c74ffd02",
+      "size": 3017
+    },
+    {
+      "path": "internal/db/migrations/000011_discussion_checkpoints.down.sql",
+      "sha256": "db096cceb918a5a6420aa8d01e1e011f205fb479be97c60f2568be934505a1f8",
+      "size": 101
+    },
+    {
+      "path": "internal/db/migrations/000011_discussion_checkpoints.up.sql",
+      "sha256": "fad70f15409ab46634c0935ed0670aade41739153e8cc9bf652e76e43f05d51c",
+      "size": 1939
+    },
+    {
+      "path": "internal/db/migrations/000012_commons.down.sql",
+      "sha256": "632e56412aca7b5f658a8938ee9e487c966484921304dca834401a0d9f05236d",
+      "size": 84
+    },
+    {
+      "path": "internal/db/migrations/000012_commons.up.sql",
+      "sha256": "8f9103a0d71af41a12a1ae7fdcd44b2423d036d5a969cf2e664c5b310d5d4733",
+      "size": 2405
+    },
+    {
+      "path": "internal/db/postgres.go",
+      "sha256": "17e5d004013bafa2a9012d5880a0b9264aa286f045c1f262260c75eece6510de",
+      "size": 5902
+    },
+    {
+      "path": "internal/domain/models/access_token.go",
+      "sha256": "6cb3c4b8b430c4780ef99b84f62978c75b0cfdea4eb33ba4820271b4da382ca8",
+      "size": 1253
+    },
+    {
+      "path": "internal/domain/models/account.go",
+      "sha256": "2373853e08b1b89b2e6b47e6fd68cc2fbd1d809a17c4923bcda9eb621d535c7c",
+      "size": 523
+    },
+    {
+      "path": "internal/domain/models/announcement.go",
+      "sha256": "f3dd4eacd14cf2629448fe6d08f3d1ee5f1bff4cd6ea9e7b813d82b0009c71cd",
+      "size": 988
+    },
+    {
+      "path": "internal/domain/models/announcement_read_receipt.go",
+      "sha256": "c8330301be323bfc6727e5d2331b55d614d81425d8af76465f98b5607a98555c",
+      "size": 472
+    },
+    {
+      "path": "internal/domain/models/appointment_group.go",
+      "sha256": "74e8887aee1165f9762b39e9c48f3d66754db91eb337306744e2237707564b06",
+      "size": 2772
+    },
+    {
+      "path": "internal/domain/models/assignment.go",
+      "sha256": "46b2ec3d7c3946e51a16cad8ae64729abfa4fda75a1689524b3cb1ac938dfb59",
+      "size": 1548
+    },
+    {
+      "path": "internal/domain/models/assignment_group.go",
+      "sha256": "d343b7d2595fac6622c15f63d17ce6918f8bcfb5a946eabe082546c3555e4c43",
+      "size": 586
+    },
+    {
+      "path": "internal/domain/models/assignment_override.go",
+      "sha256": "9755f9e32441eaaa3eba30c806793a2d77e1a7e0ce0557443cdecf9b1acd2878",
+      "size": 728
+    },
+    {
+      "path": "internal/domain/models/assignment_override_student.go",
+      "sha256": "6b5fcd2d0e9cb2c7c81454fc48db0e9ab0b3837666d0bb72316b618e8c1b7141",
+      "size": 497
+    },
+    {
+      "path": "internal/domain/models/attachment.go",
+      "sha256": "da3bf244f636fefbfa4c4c57d654e40c7ea48672ce88f98189f1d246ea78ad33",
+      "size": 1081
+    },
+    {
+      "path": "internal/domain/models/attendance.go",
+      "sha256": "7523d0302d2ce9e2722efd4da8dce5ebba073cb2d9d97ea5b306e43e34554a75",
+      "size": 1043
+    },
+    {
+      "path": "internal/domain/models/audit_log.go",
+      "sha256": "dd203ce77f295f0ff09f7919ac164ecd83dbc81ec6aab5ef92de848c037f83e0",
+      "size": 1145
+    },
+    {
+      "path": "internal/domain/models/authentication_provider.go",
+      "sha256": "30f3b14faaa4a153b71a21c090eab3ee8e20683d6d1656e4e98a36fca0324642",
+      "size": 1863
+    },
+    {
+      "path": "internal/domain/models/blueprint_migration.go",
+      "sha256": "73625410f624b6195658d6097b06b786d3f86f12e65e3e2eca84473282372242",
+      "size": 816
+    },
+    {
+      "path": "internal/domain/models/blueprint_subscription.go",
+      "sha256": "234504eaf3b6968bb742ae89639070726de683d7d18c48e47c2da0536ce0e0ae",
+      "size": 616
+    },
+    {
+      "path": "internal/domain/models/blueprint_template.go",
+      "sha256": "6a9b1c7bfc5a30484fe547e5b10f8e326579daa6c1e526d0c8da1c206c513c6c",
+      "size": 691
+    },
+    {
+      "path": "internal/domain/models/calendar_event.go",
+      "sha256": "434fc028bb416c32adc32e8573826a2bc445ead4b1ed9d63a10724de84d1cc30",
+      "size": 957
+    },
+    {
+      "path": "internal/domain/models/collaboration.go",
+      "sha256": "02f0a9a2f77f1ee184baaa8bc1f86b05457c91b342ef65fc99c044a517d59856",
+      "size": 883
+    },
+    {
+      "path": "internal/domain/models/comment_bank_item.go",
+      "sha256": "41ecd1c3214da8b74ef203bb2867d6ca1062536aed2321996d3dc65adf61e41e",
+      "size": 383
+    },
+    {
+      "path": "internal/domain/models/communication_channel.go",
+      "sha256": "8eb7f4a26be748d84d53e87a91ab26126943e60dbbe190ed5ea85610fb476289",
+      "size": 775
+    },
+    {
+      "path": "internal/domain/models/conference.go",
+      "sha256": "b6f152ec6865ed7d2f897e6db3c78474a7a473ce783e487d4a2fc09a2ae148c4",
+      "size": 1111
+    },
+    {
+      "path": "internal/domain/models/conference_participant.go",
+      "sha256": "0714ba86f5d060bfe891f8e7c4d8fc046c309ee805e3b8d39a5925fce3e12e68",
+      "size": 609
+    },
+    {
+      "path": "internal/domain/models/content_embedding.go",
+      "sha256": "74ffa1c7a25007790f2fe2f41c15d413976dbc68ceed85bcc5fa4052f37c3c00",
+      "size": 3371
+    },
+    {
+      "path": "internal/domain/models/content_migration.go",
+      "sha256": "37f1c771f9b4c080c3719402c9040bf5f57752fafcaa3782db374fdfe2647397",
+      "size": 3388
+    },
+    {
+      "path": "internal/domain/models/content_tag.go",
+      "sha256": "7ae04d0b03cabbd452b2ed1604e58649ec91b816cfdf51de15835805d893ba0a",
+      "size": 875
+    },
+    {
+      "path": "internal/domain/models/context_external_tool.go",
+      "sha256": "c19e4ee3e1b0eaa6037afef93809fbb5503f4801f0a7918a307ddc15128cbcbc",
+      "size": 1081
+    },
+    {
+      "path": "internal/domain/models/conversation.go",
+      "sha256": "a81a24410e09f0dd3545c24a7c40fc1746267722bf6b54a30bbb446effb9b9bb",
+      "size": 482
+    },
+    {
+      "path": "internal/domain/models/conversation_message.go",
+      "sha256": "ebed3af21a656d0de5d82cf151c87f2e3cad814125aa97ad95faddcbc823b2f7",
+      "size": 487
+    },
+    {
+      "path": "internal/domain/models/conversation_participant.go",
+      "sha256": "9400fb84a17a1e1d5f9e4b3146de282bd04f1e15fc880061ca38fdaf51f72f8b",
+      "size": 526
+    },
+    {
+      "path": "internal/domain/models/course.go",
+      "sha256": "d1fbcf50aa08ad316df71b69aaa70db44b98403bc956bd9fd4c61e764dae0533",
+      "size": 1197
+    },
+    {
+      "path": "internal/domain/models/course_home_button.go",
+      "sha256": "20b35b4ffa4a73da71301b91a3fcbd09f4c0754f0bd3ccfdcb533851d0403f03",
+      "size": 843
+    },
+    {
+      "path": "internal/domain/models/course_pace.go",
+      "sha256": "4e287c3f89503f9eece77745d4245e3935f0154a58032a0561dd212a721ab65c",
+      "size": 832
+    },
+    {
+      "path": "internal/domain/models/course_pace_module_item.go",
+      "sha256": "b6511e1f4cf5edc97997792345b8381d877ae7174c9d3f82f80c641cdf27e698",
+      "size": 480
+    },
+    {
+      "path": "internal/domain/models/course_visit.go",
+      "sha256": "fbac12a6bd6bcd59054b980678f30cded73b3a64ba25bdd33af1397df493c37b",
+      "size": 397
+    },
+    {
+      "path": "internal/domain/models/custom_gradebook_column.go",
+      "sha256": "dd08b2f7ce1728e2ad0a53d9631b89f2cda001d528f05840e6965e1e16f61ec6",
+      "size": 1948
+    },
+    {
+      "path": "internal/domain/models/custom_role.go",
+      "sha256": "41eb55b655ac21eb9c5d7c1595f8b83d4670052b1de8b4f58e2bc944abfa9126",
+      "size": 10317
+    },
+    {
+      "path": "internal/domain/models/developer_key.go",
+      "sha256": "237764a33e0741b7106c0c5bab8cbc02e358133985ebb74fa06699e350d4498b",
+      "size": 1164
+    },
+    {
+      "path": "internal/domain/models/discussion_checkpoint.go",
+      "sha256": "e41384160d5070435a49a037fe84eb037aaee0868a385ea52decae0f55ffa556",
+      "size": 2184
+    },
+    {
+      "path": "internal/domain/models/discussion_entry.go",
+      "sha256": "8e64ebb8e9aa725ba0ceaebdbee39587695047cb8ff3eee41c308109fac6aa07",
+      "size": 727
+    },
+    {
+      "path": "internal/domain/models/discussion_entry_participant.go",
+      "sha256": "0d4e8c6f5e35b4b96657168bf452c78d6341126ef497b0ca616987cf7b46b95b",
+      "size": 473
+    },
+    {
+      "path": "internal/domain/models/discussion_entry_rating.go",
+      "sha256": "263c004fc19be1aea408475849f732579805b27e5e2355b0ff582015cb6fba2f",
+      "size": 429
+    },
+    {
+      "path": "internal/domain/models/discussion_entry_version.go",
+      "sha256": "932a31b01f69e4ebe6451eba26b7c070c065a9d6558deb4a7167c20a7d574005",
+      "size": 454
+    },
+    {
+      "path": "internal/domain/models/discussion_topic.go",
+      "sha256": "3def541beebd5e3d38b9f48df9f922dbaf405cfcdb5f323f09f18e1fb61bdb4c",
+      "size": 1348
+    },
+    {
+      "path": "internal/domain/models/discussion_topic_participant.go",
+      "sha256": "38c76ca64bdfcf92104c7b283d55f2e49bb5a023d2adb1842c3e7e00b08dae2b",
+      "size": 622
+    },
+    {
+      "path": "internal/domain/models/document_annotation.go",
+      "sha256": "9f4abd316566176248b84fc50bbfd866e1e5c764c1af66b07e4f6c3a22f282a3",
+      "size": 2153
+    },
+    {
+      "path": "internal/domain/models/enrollment.go",
+      "sha256": "bdfde067030b757b702db7e831ebdbede860f50819c62287c53cce2761a1c407",
+      "size": 1073
+    },
+    {
+      "path": "internal/domain/models/enrollment_term.go",
+      "sha256": "cf9067e850f68561f051c380f5598a18d679db2db193f266cf642122469d74c4",
+      "size": 681
+    },
+    {
+      "path": "internal/domain/models/feature_flag.go",
+      "sha256": "d507e3fcd468695a8a80c007d600159d621374ccf46a5c8936dc3ed780750757",
+      "size": 5609
+    },
+    {
+      "path": "internal/domain/models/ferpa_compliance.go",
+      "sha256": "6e1b478e7dff5226e17e02f4ca360fe464e1a0d2a7d7f18ac8764ab9f13a9394",
+      "size": 3774
+    },
+    {
+      "path": "internal/domain/models/folder.go",
+      "sha256": "d948969b012f18d73310a70119a4ae3b0263f1b571d7d0b1896aa2382c40ca22",
+      "size": 694
+    },
+    {
+      "path": "internal/domain/models/grade_change_log.go",
+      "sha256": "e73f8dec217c531142c03c14acb83b4609961eb806d3f704667cb36d8ca9c572",
+      "size": 945
+    },
+    {
+      "path": "internal/domain/models/grading_period.go",
+      "sha256": "853cbf802e3c27940ce6bdb2d3835d95f91fe573e76612de46853b6412f37e41",
+      "size": 803
+    },
+    {
+      "path": "internal/domain/models/grading_period_group.go",
+      "sha256": "4d887e5fce81349bc7e13f4a22df295fb140a10215b068e45555c062514b77e3",
+      "size": 574
+    },
+    {
+      "path": "internal/domain/models/grading_standard.go",
+      "sha256": "d41352d3be09310274742f1e8fc8c1c21109fb886c68a2ebdb54bea8c9dae669",
+      "size": 536
+    },
+    {
+      "path": "internal/domain/models/group.go",
+      "sha256": "d25943ce57cfbfc56a5f44579e2527c718e3684677caea40b55c69e8f4779ab9",
+      "size": 907
+    },
+    {
+      "path": "internal/domain/models/group_category.go",
+      "sha256": "3a51869f22fb14cdea2fe7bb826603911e99dd3fa0554b0395e5d77644884643",
+      "size": 696
+    },
+    {
+      "path": "internal/domain/models/group_membership.go",
+      "sha256": "7f52c1c9b17c05ddd251cf324f2cd4283330201bf4ad90760c3240a66936a466",
+      "size": 622
+    },
+    {
+      "path": "internal/domain/models/late_policy.go",
+      "sha256": "efeffa217fd493d675d37e45ae6803796422bedbba1109a2de22505f0c7a3448",
+      "size": 1126
+    },
+    {
+      "path": "internal/domain/models/learning_outcome.go",
+      "sha256": "d6603cf937be8c41fc225b372f2cc5962b5729eba553de4d089d5ae32b43add7",
+      "size": 1236
+    },
+    {
+      "path": "internal/domain/models/learning_outcome_group.go",
+      "sha256": "f697725af34c9492cadf7f3663abf850190cf9dae91ed0011388b2389bfda3c0",
+      "size": 615
+    },
+    {
+      "path": "internal/domain/models/learning_outcome_result.go",
+      "sha256": "e2b44c0b69887005be9d638a44bda1a4dacd17b648b9c750fc31fb925a8928eb",
+      "size": 1090
+    },
+    {
+      "path": "internal/domain/models/lti_line_item.go",
+      "sha256": "5492d5e1a3c726640073030bc40777eacd297e0216b786cda22f2cd9ef704bcf",
+      "size": 1112
+    },
+    {
+      "path": "internal/domain/models/lti_resource_link.go",
+      "sha256": "fe2ec6499f6d31515431bd6298935589fe692baa16f32e9a4bd7810b62d2963e",
+      "size": 789
+    },
+    {
+      "path": "internal/domain/models/lti_result.go",
+      "sha256": "975a6773f816a130d902487b5df93f0189c0a82fcad9db5ac96fe05c4f8c18c9",
+      "size": 940
+    },
+    {
+      "path": "internal/domain/models/lti_tool_configuration.go",
+      "sha256": "e6ba7cc6af56cbe2dc1fae9d72f08b2e5ce38f79e273836e7fd8e5cf17385520",
+      "size": 1507
+    },
+    {
+      "path": "internal/domain/models/mastery_path.go",
+      "sha256": "7e82c01fc6e0a45d2b3b66715f9af1034c4a7f01a649a1c0ce1f4573c6cbb6e4",
+      "size": 5834
+    },
+    {
+      "path": "internal/domain/models/module.go",
+      "sha256": "fa5a13ff68b4ad9cf3fabc2a3021d9ef4adff83304d9ba83afe11a81bb34f029",
+      "size": 903
+    },
+    {
+      "path": "internal/domain/models/module_prerequisite.go",
+      "sha256": "2e4cd0cdb21880f68626d91f4e8a93528404b6d1913b2ea4bf6d707c243822fd",
+      "size": 251
+    },
+    {
+      "path": "internal/domain/models/nonce.go",
+      "sha256": "c1c065cac368ddeb6bf42a84b457964cc01fe2f67c5038f3a6203c3d78353815",
+      "size": 272
+    },
+    {
+      "path": "internal/domain/models/notification.go",
+      "sha256": "8f35d5184e2e52c0389e29effa9b210c6329f47a2503f033982bd4d32265aa8f",
+      "size": 753
+    },
+    {
+      "path": "internal/domain/models/notification_delivery.go",
+      "sha256": "6fa12cc1d52fdcec0fdf3acb70473dc8c8ec2e6dc61f78a3801093ad6cb0b765",
+      "size": 1178
+    },
+    {
+      "path": "internal/domain/models/notification_preference.go",
+      "sha256": "8462521783b14fed5868ece54c2bc2f45943d8fa5809ba8d385bcca6ce849026",
+      "size": 724
+    },
+    {
+      "path": "internal/domain/models/oneroster_connection.go",
+      "sha256": "6b62020755c2c292dca925a26fba7458644ef4d98bb1155ae97bb45a0e1d952c",
+      "size": 1350
+    },
+    {
+      "path": "internal/domain/models/oneroster_sync_log.go",
+      "sha256": "16d5c0043345a3e41e3e399ac0a271ace0e5863ebf557586fedd05bd0f01e2eb",
+      "size": 1267
+    },
+    {
+      "path": "internal/domain/models/outcome_alignment.go",
+      "sha256": "685cbec602c5277f7b78d76643fe4ee50e1ec3e8a969aeca8190e46c8feaaad9",
+      "size": 813
+    },
+    {
+      "path": "internal/domain/models/outcome_proficiency.go",
+      "sha256": "c4df161bd570ca008114c56934de42c5ebc9557cdaf7ef7eafbed01b380a54bf",
+      "size": 2700
+    },
+    {
+      "path": "internal/domain/models/page_view.go",
+      "sha256": "6207b570c9176b547b55f4bcf032350cadf0cae0acf17a1b3618eb39f4be4a36",
+      "size": 613
+    },
+    {
+      "path": "internal/domain/models/pairing_code.go",
+      "sha256": "178dc3f4d9f7aecabbdb96acc81c8272cb32dc4472760bfa40261463b88e7e56",
+      "size": 2024
+    },
+    {
+      "path": "internal/domain/models/parental_consent.go",
+      "sha256": "943a27f45fdeecb4391887c31689aed6baaa7514e75e453cf3a490e14e8e4ec4",
+      "size": 3106
+    },
+    {
+      "path": "internal/domain/models/peer_review.go",
+      "sha256": "398e70be5597ca0a3c70875e22de78f32f183640e55e3ec25b81059c309184dd",
+      "size": 633
+    },
+    {
+      "path": "internal/domain/models/planner.go",
+      "sha256": "f880e1f1915a9f6346b25c537af19f58fb057930d512755244ef5eb9c5754fcc",
+      "size": 1398
+    },
+    {
+      "path": "internal/domain/models/portfolio.go",
+      "sha256": "a0a9d56b0fab5f72970a8789c2bf86ce61e00e9554ce1015319fbe12f98883d9",
+      "size": 5304
+    },
+    {
+      "path": "internal/domain/models/question_bank.go",
+      "sha256": "c70e5eea4c23609f7b2dac4bde0611b733ec255e23529b64a9819a073dd5cdbd",
+      "size": 1267
+    },
+    {
+      "path": "internal/domain/models/quiz.go",
+      "sha256": "f3e53db16a0a8031b7cdb457c66789b6598418d696794fbbaaccf9421eeef771",
+      "size": 1022
+    },
+    {
+      "path": "internal/domain/models/quiz_question.go",
+      "sha256": "3d40cb037df4568665e4fee096b652e6552f3a4c1576ef347a1bfd28c70b2803",
+      "size": 1135
+    },
+    {
+      "path": "internal/domain/models/quiz_question_group.go",
+      "sha256": "347f7a14f155d3f54f126446401e6f799d1f854653b5fbb7ba6e9334b4e38fcc",
+      "size": 696
+    },
+    {
+      "path": "internal/domain/models/quiz_submission.go",
+      "sha256": "cbb1b57d45cf81c8a966808c866d1a34e4500b95e45cb09fb57d4b133d67579c",
+      "size": 1182
+    },
+    {
+      "path": "internal/domain/models/quiz_submission_answer.go",
+      "sha256": "e632baccf72005073321e725fda6eeee47c8fda96a4dcc3d490ba33bb0f8523b",
+      "size": 543
+    },
+    {
+      "path": "internal/domain/models/role_override.go",
+      "sha256": "304dcaf3cc688dada31445177cd02b3fdbb52dc91c08bb9b9eac82bb63919c81",
+      "size": 1433
+    },
+    {
+      "path": "internal/domain/models/rubric.go",
+      "sha256": "a49deeae4db877dab823779e94964cc00c2452e776f89c8f92b06904a684f3ae",
+      "size": 1140
+    },
+    {
+      "path": "internal/domain/models/rubric_assessment.go",
+      "sha256": "db7c3e06744b09af0ab467dcec6e12ad8d7b4bf0fcf72dc4a45e77999a112ada",
+      "size": 908
+    },
+    {
+      "path": "internal/domain/models/rubric_association.go",
+      "sha256": "3f5bf603523dabdd29a57c9eed44221012d9ca61c03ac52be4da3cdf96db0432",
+      "size": 992
+    },
+    {
+      "path": "internal/domain/models/section.go",
+      "sha256": "611f1e5fb4ff3ee2bcf61ef8b03079171a33d98fab4dd98661f810c86e300521",
+      "size": 570
+    },
+    {
+      "path": "internal/domain/models/shared_content.go",
+      "sha256": "433b08196b16d32ff3e220f97ee34afa4c3c0341f4eb75c1f5fd3fc14d9fa075",
+      "size": 2641
+    },
+    {
+      "path": "internal/domain/models/sis_batch.go",
+      "sha256": "edaf7a3ace3354932414dc949c76c9426a2279a14c15d1df6f67ba5167f21bc3",
+      "size": 1080
+    },
+    {
+      "path": "internal/domain/models/student_accommodation.go",
+      "sha256": "97458366d233ed6dcce2e206e919f20d36567997310bd4777b412db8cc38ad12",
+      "size": 2563
+    },
+    {
+      "path": "internal/domain/models/submission.go",
+      "sha256": "cd8100181ef67fcac4d5562d94717d463762a823f3aef118a047426a87df2290",
+      "size": 1261
+    },
+    {
+      "path": "internal/domain/models/submission_comment.go",
+      "sha256": "e35c2de429719e1f44f9971a6d47130a3de393c897bfe1175072c59bd25034ee",
+      "size": 456
+    },
+    {
+      "path": "internal/domain/models/todays_lesson_override.go",
+      "sha256": "1d4056d62cdaa32a2b83677ac1875f24308b3b84f2523d2b432a580421c40648",
+      "size": 454
+    },
+    {
+      "path": "internal/domain/models/user.go",
+      "sha256": "b98a6a16b6cec3f091499d3aee85eae5cf577c5e0c76657b509062a2c231dc3b",
+      "size": 1447
+    },
+    {
+      "path": "internal/domain/models/wiki_page.go",
+      "sha256": "d98d6ef913995e62c4ba2c273b0ae59c1cb756de428cd4e95c8658c28daa7654",
+      "size": 858
+    },
+    {
+      "path": "internal/domain/models/wiki_page_revision.go",
+      "sha256": "ae938b031be0bf93a88f1fae981224f48c0e6e9a22f1d545fc1dde186009385c",
+      "size": 496
+    },
+    {
+      "path": "internal/graphql/resolver.go",
+      "sha256": "5d3a806409a03eb49877b80eea2be4b0a5bff8c55e5a841c211a59a463a761c5",
+      "size": 14977
+    },
+    {
+      "path": "internal/graphql/schema.go",
+      "sha256": "d373bb747503bf1f5cb839df8a7aa2d98f1e13ab2e069419047d42e89d3a12e0",
+      "size": 8626
+    },
+    {
+      "path": "internal/repository/analytics_interfaces.go",
+      "sha256": "986d7d66dcbf5e088fd2e5b57afba150c49537a163a61c4888257c27ac0a429b",
+      "size": 635
+    },
+    {
+      "path": "internal/repository/appointment_group_interfaces.go",
+      "sha256": "10a3b8f11af31efb02600c5bb94cd243c0a777935baa96c2aced4254abe1a824",
+      "size": 1685
+    },
+    {
+      "path": "internal/repository/auth_provider_interfaces.go",
+      "sha256": "c6e07f4de1f580871674f2550ff98fdbc982cd231404651cdb4c4fe667a7c449",
+      "size": 680
+    },
+    {
+      "path": "internal/repository/collab_conference_interfaces.go",
+      "sha256": "b826cef01f1a3eb7593d324e7f206bc0ed9053ddf8421e8bf0d0a2f9d9e4932d",
+      "size": 1491
+    },
+    {
+      "path": "internal/repository/content_embedding_interfaces.go",
+      "sha256": "fe89b2ce5eca3983924fa9490df75967951d89f2bac9a5e4e3cdebb1b2ee5f6d",
+      "size": 1521
+    },
+    {
+      "path": "internal/repository/course_pace_interfaces.go",
+      "sha256": "bf6dd18a5d18e79818c83a130328ccfa564d62b002516b1fd6e58e32ae74cc7d",
+      "size": 1264
+    },
+    {
+      "path": "internal/repository/custom_role_interfaces.go",
+      "sha256": "f5b3d33e710c2ec4da830e052c4dd9a4be6b97d3922268cc4b4f747711d49989",
+      "size": 1464
+    },
+    {
+      "path": "internal/repository/discussion_checkpoint_interfaces.go",
+      "sha256": "e2b889865378201ae6265f91f6147ab9c47464a5e10edc387fcf3c2c6d7c94d6",
+      "size": 1310
+    },
+    {
+      "path": "internal/repository/discussion_v2_interfaces.go",
+      "sha256": "b01c7d8bf7a34c320cbe93bc92856c86ddda98bbb137ec98da63dc22fdfcd301",
+      "size": 1366
+    },
+    {
+      "path": "internal/repository/group_interfaces.go",
+      "sha256": "1d9b85d6ca1d7b6553ef2e061453d42f8d35552bbe392beffbd22374048c9037",
+      "size": 2096
+    },
+    {
+      "path": "internal/repository/interfaces.go",
+      "sha256": "1a44e1f7e025ad49b8ae826e31a9bed35814b58f73db3c959c3c860df4173980",
+      "size": 37471
+    },
+    {
+      "path": "internal/repository/postgres/access_token.go",
+      "sha256": "9311bb8811a6cc3315c3c8f838b0f6528cea9e7ccf8c2073f2e7f1c1fe905a88",
+      "size": 2646
+    },
+    {
+      "path": "internal/repository/postgres/account.go",
+      "sha256": "7e328bcc0d3da00dd276c86c62bc60441ecfd96f4a79b0dfb9785380e7d76755",
+      "size": 1424
+    },
+    {
+      "path": "internal/repository/postgres/announcement.go",
+      "sha256": "866406cc7f3ea776340cfdae250bbf731f621915179cecea05b19e0e8dfed6b2",
+      "size": 4915
+    },
+    {
+      "path": "internal/repository/postgres/announcement_read_receipt.go",
+      "sha256": "31d9d6ead7161bbc8e8db4c4ee4e3cc2573084e0443a1292d073e27db5a5c6ca",
+      "size": 5873
+    },
+    {
+      "path": "internal/repository/postgres/appointment_group.go",
+      "sha256": "51d2f7d1ab459d7363d076b7c447f16037bf7accd26e96fabe5c5da3871f1a26",
+      "size": 5418
+    },
+    {
+      "path": "internal/repository/postgres/assignment.go",
+      "sha256": "cea67ae26aa5f5c199645a543ea20764223d9cb11696c1ba417e52d3d6049c39",
+      "size": 2122
+    },
+    {
+      "path": "internal/repository/postgres/assignment_group.go",
+      "sha256": "ba2cec479ee1cf4b6e74e1b4d16bbb46f8b5e0a1a0f4cb887019f427d780dec8",
+      "size": 1842
+    },
+    {
+      "path": "internal/repository/postgres/assignment_override.go",
+      "sha256": "be5d9ff635be7e9fad107e9c57972ecf9136c33aec52c54d4a1f96750b85d849",
+      "size": 1588
+    },
+    {
+      "path": "internal/repository/postgres/assignment_override_student.go",
+      "sha256": "eca1f6480dcf9c0aa64e531bb73fb35970633d92b9908337d86bb51938162d63",
+      "size": 1566
+    },
+    {
+      "path": "internal/repository/postgres/attachment.go",
+      "sha256": "c099447bf658da131409fa202e2a2ac9d15428c253886de0c737571fce12fe5d",
+      "size": 2588
+    },
+    {
+      "path": "internal/repository/postgres/attendance.go",
+      "sha256": "9c08731448723ea4514277a1d2805dc165d139c84023ceaf1bee8f6272c9c4a0",
+      "size": 6999
+    },
+    {
+      "path": "internal/repository/postgres/audit_log.go",
+      "sha256": "571f9477dcd5750108260f75921efdfb964d2177757d8ad59fae4cbda07855e8",
+      "size": 4849
+    },
+    {
+      "path": "internal/repository/postgres/authentication_provider.go",
+      "sha256": "b9ff6e9dce8e093267d408ae6fa9f3920e480ce424136724f4a36d13f06e2ca3",
+      "size": 2409
+    },
+    {
+      "path": "internal/repository/postgres/blueprint_migration.go",
+      "sha256": "9aaac20bb4c252cf6a5007c5c0206794a73c73b597657b882a3ab2ab9cdc7e6f",
+      "size": 2851
+    },
+    {
+      "path": "internal/repository/postgres/blueprint_subscription.go",
+      "sha256": "d7f43799a9c1de958efca1ab03dfa525f6496ff3d5e0f13f6ee71b597cc6b665",
+      "size": 3334
+    },
+    {
+      "path": "internal/repository/postgres/blueprint_template.go",
+      "sha256": "9bddbd897e67cd22a4da098538f6ddb4cf5c28467138016c0b627452aa9725f1",
+      "size": 2287
+    },
+    {
+      "path": "internal/repository/postgres/calendar_event.go",
+      "sha256": "d6d23429cee95b2f57bd996c3a7af75a4d2a9c69582422dbd57d738fe0925d99",
+      "size": 2366
+    },
+    {
+      "path": "internal/repository/postgres/collaboration.go",
+      "sha256": "76f0adf787fcfdb6044096a9fee88874814384f53e858eac5ed49b107022318b",
+      "size": 1972
+    },
+    {
+      "path": "internal/repository/postgres/comment_bank_item.go",
+      "sha256": "f86fb780a830e35a5bfbbbb66899f01a65d62462e31193cbae118f58d5ee2e55",
+      "size": 2103
+    },
+    {
+      "path": "internal/repository/postgres/communication_channel.go",
+      "sha256": "ac7403fb2a3392a8f6652b693aab3b17ab9a5a76d6311ea8a6aab043f2900ae8",
+      "size": 3204
+    },
+    {
+      "path": "internal/repository/postgres/conference.go",
+      "sha256": "62c539105cbbb5464eb875cadbc2804ed7d4c5759c9834b14b8c4be179376f7e",
+      "size": 1888
+    },
+    {
+      "path": "internal/repository/postgres/conference_participant.go",
+      "sha256": "00081c047bf37f5b8ed35ccfd63bbd93c427d795dbb9e5934678b7c15e868def",
+      "size": 1772
+    },
+    {
+      "path": "internal/repository/postgres/content_embedding.go",
+      "sha256": "4279a68edc0a15141cb16788f8517f4f13cd1143641980430e2f9f1ffcf17c2e",
+      "size": 5299
+    },
+    {
+      "path": "internal/repository/postgres/content_migration.go",
+      "sha256": "30f78fb0c70b5df9162ab0db427a7443ab825d6326f911232fe518d01107a914",
+      "size": 1895
+    },
+    {
+      "path": "internal/repository/postgres/context_external_tool.go",
+      "sha256": "fd52e9c370c52dd114771358d84acbe46901904a1972eec3020ced07f6bfc88d",
+      "size": 1986
+    },
+    {
+      "path": "internal/repository/postgres/conversation.go",
+      "sha256": "09d549e50a8a2d5b8582787a587ca13a0e39735eb6f9c1632fd72ada26a5c463",
+      "size": 2084
+    },
+    {
+      "path": "internal/repository/postgres/conversation_message.go",
+      "sha256": "082b52a7873d887f2f0622f03e4691c09fac266222a3fbadf8b9ec96079dd4ab",
+      "size": 1952
+    },
+    {
+      "path": "internal/repository/postgres/conversation_participant.go",
+      "sha256": "8e77d7d5ab81b14d0bef17a761eda50906f6d072f674f9e7060d15c43e545376",
+      "size": 2183
+    },
+    {
+      "path": "internal/repository/postgres/course.go",
+      "sha256": "0662c4234a2e0bcf2ee45dace16eaeb14ee454cee913f92f4454416db93ba42b",
+      "size": 2721
+    },
+    {
+      "path": "internal/repository/postgres/course_home_button.go",
+      "sha256": "98b9fcafabea13d01819e33862ccb201b7905a7f09e18fef1e141b4b1a212c3a",
+      "size": 1916
+    },
+    {
+      "path": "internal/repository/postgres/course_pace.go",
+      "sha256": "6318bb95017f761a91b1c960d60774ca1b4810d7db54c7ec5edcb8a9ba1b01d2",
+      "size": 2878
+    },
+    {
+      "path": "internal/repository/postgres/course_pace_module_item.go",
+      "sha256": "d587dcdb8e0978fd037f00615bd759aaaddcd7ae8b417d84688da7dcf322e1b0",
+      "size": 1871
+    },
+    {
+      "path": "internal/repository/postgres/course_visit.go",
+      "sha256": "fa935da5d3316da2ad7b9037ff19e9da05534fa0fa0fef2b27bcfe4268fe7922",
+      "size": 1116
+    },
+    {
+      "path": "internal/repository/postgres/custom_gradebook_column.go",
+      "sha256": "26c2854a4f74adca0204c5cb81c4f232fb5210e97e16ce03260401ad3cd35fa8",
+      "size": 5931
+    },
+    {
+      "path": "internal/repository/postgres/custom_role.go",
+      "sha256": "cfc6e91133f426d36d7a2719dcd679a01e08fc3e232007289bc8b25bd839f877",
+      "size": 2893
+    },
+    {
+      "path": "internal/repository/postgres/developer_key.go",
+      "sha256": "e8210e207902575f752917a2ec306f83c210276bf5f6d5be918251cc9a92be8c",
+      "size": 2103
+    },
+    {
+      "path": "internal/repository/postgres/discussion_checkpoint.go",
+      "sha256": "30a70136987ba8aa074e0af3f5aae2f719ba5d5bee0ba126520bdd6ab33c5c37",
+      "size": 3895
+    },
+    {
+      "path": "internal/repository/postgres/discussion_entry.go",
+      "sha256": "537d7e94271b445d53fda63c73d80f702ae990732bd67c1e7b8035dacad28952",
+      "size": 2956
+    },
+    {
+      "path": "internal/repository/postgres/discussion_entry_participant.go",
+      "sha256": "600029f9efcb7f8ac4257b783c45b11d085cabdd9a7fd453980b2512fc251426",
+      "size": 3720
+    },
+    {
+      "path": "internal/repository/postgres/discussion_entry_rating.go",
+      "sha256": "33bffaffdf4420c4716f3e0ec41f231e7542346edd9bd887db58107ebb7271e1",
+      "size": 1352
+    },
+    {
+      "path": "internal/repository/postgres/discussion_entry_version.go",
+      "sha256": "1bfae868f0506fef57ea2d6cbc81596df650c5908af911919e1bcdf9a82f27de",
+      "size": 1170
+    },
+    {
+      "path": "internal/repository/postgres/discussion_topic.go",
+      "sha256": "83e14b62cf3c0757b5e7f7e2523b278fb24e4686d8a8bdcd01e05c8cbccee559",
+      "size": 1850
+    },
+    {
+      "path": "internal/repository/postgres/discussion_topic_participant.go",
+      "sha256": "39596e0cb79a231d5fe62474e2add534ad7033cea5529a7af0c290eb233c7bec",
+      "size": 2255
+    },
+    {
+      "path": "internal/repository/postgres/document_annotation.go",
+      "sha256": "7e29d17547d55cd0d5504bf4956c846e9d8fa05e4d734be3e561edacabeb0bcd",
+      "size": 4330
+    },
+    {
+      "path": "internal/repository/postgres/enrollment.go",
+      "sha256": "bd21b4503b6d6e2e2ff47ec1d9680f83bd9ee3cd12350a0b4eb178a67f462131",
+      "size": 2985
+    },
+    {
+      "path": "internal/repository/postgres/enrollment_term.go",
+      "sha256": "cd3bf2f9b7326642e5aae46c18605b3b49c804395030f6049cca355fdaef859e",
+      "size": 3418
+    },
+    {
+      "path": "internal/repository/postgres/feature_flag.go",
+      "sha256": "629390b75539378f00fb288ccd6e4fa6083d0d03032a17ecc91eda4748a0abb8",
+      "size": 2905
+    },
+    {
+      "path": "internal/repository/postgres/ferpa_compliance.go",
+      "sha256": "ba983a18c256660da7a606eaf719e3922f3b48c2eff084a774f80ce1f4f9d22b",
+      "size": 8871
+    },
+    {
+      "path": "internal/repository/postgres/folder.go",
+      "sha256": "4a3a28d70e9ba0eb5040f26c5d811f230f7df1466a819ecdc6fee4659c607c32",
+      "size": 2255
+    },
+    {
+      "path": "internal/repository/postgres/grade_change_log.go",
+      "sha256": "d708f43787559bad4c84b93bdb786eec87a8cf54efb8e151974436a81ace88b7",
+      "size": 4411
+    },
+    {
+      "path": "internal/repository/postgres/grading_period.go",
+      "sha256": "e959bcb1f3255ab631c9eb95028a0d8bfdfb238f3f3550e4c0d6efcc8f2f93d4",
+      "size": 1491
+    },
+    {
+      "path": "internal/repository/postgres/grading_period_group.go",
+      "sha256": "9893fa2cf4bb1075a28e4abd218ecc8300930b34ac077461283b7ddec7147b0c",
+      "size": 1937
+    },
+    {
+      "path": "internal/repository/postgres/grading_standard.go",
+      "sha256": "138b1b1f7c1c8c4d5491e112955357c6bebba39583dfc14252450e8e69004cab",
+      "size": 1890
+    },
+    {
+      "path": "internal/repository/postgres/group.go",
+      "sha256": "153ac2ab77420b60c20b75b2b53d784b21181ef95a400309334092cc9cf1238a",
+      "size": 3270
+    },
+    {
+      "path": "internal/repository/postgres/group_category.go",
+      "sha256": "b63f9022c3b7d8fc9c67b4f7c15736ef97c49a8efdcf928db19da7f7bba6de45",
+      "size": 2565
+    },
+    {
+      "path": "internal/repository/postgres/group_membership.go",
+      "sha256": "faa5176aa8f4ebfe6620d9639de4a50b0aeddb48d46be3554189c82e704d4345",
+      "size": 2727
+    },
+    {
+      "path": "internal/repository/postgres/late_policy.go",
+      "sha256": "bae19a4b894f30f38f70bc63d617a09a37621636309d5a1f5d1ed9d29a5465fa",
+      "size": 1061
+    },
+    {
+      "path": "internal/repository/postgres/learning_outcome.go",
+      "sha256": "21829aa2ef26e6231f6032580742468f8a919a58482a5ef88dcb8b16ee2867e4",
+      "size": 2664
+    },
+    {
+      "path": "internal/repository/postgres/learning_outcome_group.go",
+      "sha256": "4360bb83cec04c73a31936cb6f24599a482b408214c02cd1693e97416360f2ed",
+      "size": 2410
+    },
+    {
+      "path": "internal/repository/postgres/learning_outcome_result.go",
+      "sha256": "6caa60a9b7a19a7377d4ea5e983cd7d1edb6d267291a9cb6360d55825aa4911b",
+      "size": 3148
+    },
+    {
+      "path": "internal/repository/postgres/lti_line_item.go",
+      "sha256": "a79f20ee57c0ae152b71453dc58153636daa4c5b49a31029c9e71133041bebce",
+      "size": 1953
+    },
+    {
+      "path": "internal/repository/postgres/lti_resource_link.go",
+      "sha256": "dde743bc9bf4d4841c7f27f799ca3fd7b6fc59093e73902027ede01eac168dff",
+      "size": 1208
+    },
+    {
+      "path": "internal/repository/postgres/lti_result.go",
+      "sha256": "17b25a4c41d85e51c6b3d32c8bb5ef3cbae87131fa94bea2190630e074f25f06",
+      "size": 2093
+    },
+    {
+      "path": "internal/repository/postgres/lti_tool_configuration.go",
+      "sha256": "28bce74cbba5c56daaeb4225ceffc6df0631b7e47540c0b4a19937094e919a8d",
+      "size": 1440
+    },
+    {
+      "path": "internal/repository/postgres/mastery_path.go",
+      "sha256": "f9a7dc0dfbb879f22cd8c92c0804baac9c8f9a413d662d70ab287cf5f1947150",
+      "size": 9219
+    },
+    {
+      "path": "internal/repository/postgres/module.go",
+      "sha256": "f4551426771f7bb5a8f06db48561e49e8f5c564aafe7ec30e84e3e60ff0be586",
+      "size": 2793
+    },
+    {
+      "path": "internal/repository/postgres/module_item.go",
+      "sha256": "9e711e634eba1dfc0c175c19f12191310d9188c3dfb0240c34f9e497a129762a",
+      "size": 2463
+    },
+    {
+      "path": "internal/repository/postgres/module_prerequisite.go",
+      "sha256": "1cd4bc285339e5b03c38131087f77f5c8204fc98143d1dd4efd293b40eba5a7b",
+      "size": 1754
+    },
+    {
+      "path": "internal/repository/postgres/nonce.go",
+      "sha256": "1e1094941c79b65a027eef3f43c56a78fe085b4173daf174c1f5517a56dd5220",
+      "size": 891
+    },
+    {
+      "path": "internal/repository/postgres/notification.go",
+      "sha256": "baa63b09d49f497092843fa671578e45859d83609aac05c5fe221e9d079caeb8",
+      "size": 2979
+    },
+    {
+      "path": "internal/repository/postgres/notification_delivery.go",
+      "sha256": "e525c251654b8875b7c9eaa83add22526c833791e3274dad01e6b66aa97402cd",
+      "size": 7272
+    },
+    {
+      "path": "internal/repository/postgres/notification_preference.go",
+      "sha256": "30e1ac1d95c3bfb69257f16995067cc7436b9b72e01c5bc79120704ec86ceac3",
+      "size": 1196
+    },
+    {
+      "path": "internal/repository/postgres/oneroster_connection.go",
+      "sha256": "642e28655809d9e13721c8546df8854caed4b7af395744d9c5887683336124fa",
+      "size": 2628
+    },
+    {
+      "path": "internal/repository/postgres/oneroster_sync_log.go",
+      "sha256": "b7c01ea2c283ddf0a37d16a08ef5552cc494389a1b6c07e9261daeb19a88a6a9",
+      "size": 1682
+    },
+    {
+      "path": "internal/repository/postgres/outcome_alignment_repo.go",
+      "sha256": "a10e9a31c4916c5e52af4228d99b620aa2254a69c5d267932a6c478fc841edaa",
+      "size": 1198
+    },
+    {
+      "path": "internal/repository/postgres/outcome_proficiency.go",
+      "sha256": "400e535fb476967e354e542ace3fe17aa3d5430a879ad0a5feffa3d1bf733e6c",
+      "size": 4309
+    },
+    {
+      "path": "internal/repository/postgres/page.go",
+      "sha256": "478020a42a960cf9a554eebf86627b312a079a55ac06df589e6a75a60ffa82b8",
+      "size": 2352
+    },
+    {
+      "path": "internal/repository/postgres/page_view.go",
+      "sha256": "a195debb06d0db53974695ccecfb0f6792e1c610bc119cd60f2d1c8ab932d271",
+      "size": 2576
+    },
+    {
+      "path": "internal/repository/postgres/pairing_code.go",
+      "sha256": "1045a9752d5ac981553c45c6358e15ec45f652eb4c981f2b83560d9c321efb1e",
+      "size": 2722
+    },
+    {
+      "path": "internal/repository/postgres/parental_consent.go",
+      "sha256": "7b22b092013604c6454b63a41b0260637e626706e4114c6d6e94ae58037f2705",
+      "size": 7131
+    },
+    {
+      "path": "internal/repository/postgres/peer_review.go",
+      "sha256": "4f47ae76bac3f07c97d5604528b60b3d156df2c05e2476cc1338bfaa57daff4b",
+      "size": 2068
+    },
+    {
+      "path": "internal/repository/postgres/planner.go",
+      "sha256": "6ca7dedd3e6b4544b08e0667901d1a088c0262b69e17d6685ebb0d6adf862b98",
+      "size": 3447
+    },
+    {
+      "path": "internal/repository/postgres/portfolio.go",
+      "sha256": "eb9cec0628bb239c7640e04ab80172d8c4cdc949660f9f8a5e2d88e555ae2568",
+      "size": 14121
+    },
+    {
+      "path": "internal/repository/postgres/question_bank.go",
+      "sha256": "ac28f02c70f6e02c5f846238b208077e4306a60f56038274f8f7ad92926885cf",
+      "size": 3015
+    },
+    {
+      "path": "internal/repository/postgres/quiz.go",
+      "sha256": "0b985735160e786455599e11eb58e6a9b59f42a52cd5f09ab384dc8e3ac676e3",
+      "size": 1625
+    },
+    {
+      "path": "internal/repository/postgres/quiz_question.go",
+      "sha256": "0587560ede29399ddc3f1396c9a8dccfb0498de705c1e5099fe92b31a7c3f60f",
+      "size": 2487
+    },
+    {
+      "path": "internal/repository/postgres/quiz_question_group.go",
+      "sha256": "95405fa4d390fc8135c7b336d697f7144d4b380328eadc3d945006a5e9b85ae4",
+      "size": 1395
+    },
+    {
+      "path": "internal/repository/postgres/quiz_submission.go",
+      "sha256": "f440cce901ce4585932ab747a0254035527c18b8b500129ba81b44fe783e92cb",
+      "size": 2359
+    },
+    {
+      "path": "internal/repository/postgres/quiz_submission_answer.go",
+      "sha256": "cd972934a89800873cddec259bf9e1d38e7df3d5b3b09cc05df1bc7c0f34879c",
+      "size": 2246
+    },
+    {
+      "path": "internal/repository/postgres/role_override.go",
+      "sha256": "e828a8c48e1b58fd9cf2ebae9688384581a5a224fb71d789ce9ce00b0e7c34ec",
+      "size": 2570
+    },
+    {
+      "path": "internal/repository/postgres/rubric.go",
+      "sha256": "310ff0521b240529d3e6224d0caf2e25cadaf1866c2912a87fbaf5e54080fa4e",
+      "size": 1741
+    },
+    {
+      "path": "internal/repository/postgres/rubric_assessment.go",
+      "sha256": "a69e1c45c46a8dd44e0eb94e5a0b835cc747c29aac9f9cc78265d4da29cd9c4a",
+      "size": 2301
+    },
+    {
+      "path": "internal/repository/postgres/rubric_association.go",
+      "sha256": "09516f4faeef2c51d1c51b1b19b601a9199f8cba71183869668b31e6959e455b",
+      "size": 1453
+    },
+    {
+      "path": "internal/repository/postgres/section.go",
+      "sha256": "1f6f87aa17be1be61d9683f04e00e756f45a6125535b19dcb7ef93a630330a0e",
+      "size": 1730
+    },
+    {
+      "path": "internal/repository/postgres/shared_content.go",
+      "sha256": "826b96ab9e5c0c5f5e51dabd3cf8897ff6c5d54d75ec4592da9558e532d3b948",
+      "size": 5636
+    },
+    {
+      "path": "internal/repository/postgres/sis_batch.go",
+      "sha256": "db49730b2f05dc31b7c1a3e7cf7c239deccd10af2e8374ba0a980267621f23b2",
+      "size": 1494
+    },
+    {
+      "path": "internal/repository/postgres/sis_batch_error.go",
+      "sha256": "f56ceb244b34e33e9ef556d1b81e7ae989980662e2f50b42b0276bdd9b0fffc0",
+      "size": 797
+    },
+    {
+      "path": "internal/repository/postgres/student_accommodation.go",
+      "sha256": "4f2e02588ec35248cac761339ce2a9a28cb3d5f9afbe1c88704edb1ffbfebb7d",
+      "size": 5327
+    },
+    {
+      "path": "internal/repository/postgres/submission.go",
+      "sha256": "ecf0cb3569b5c13b2322f892477bac1f111b5281bdba841e64418a1269a816f6",
+      "size": 4481
+    },
+    {
+      "path": "internal/repository/postgres/submission_comment.go",
+      "sha256": "9f1e47ff6a980796b70cb35b9b3aaf0207f7dae67a9b99b9f9cf9dc1b02cfd4d",
+      "size": 856
+    },
+    {
+      "path": "internal/repository/postgres/todays_lesson_override.go",
+      "sha256": "1ed9749de36ed923f02273819f0543b15f71ec2493b0deeaa6ec29da18602005",
+      "size": 2242
+    },
+    {
+      "path": "internal/repository/postgres/user.go",
+      "sha256": "aeb5bf90e25f1d840bae6781e73a07916e382fb8976c95bb41e6b2d1ee0e65d6",
+      "size": 3367
+    },
+    {
+      "path": "internal/repository/postgres/wiki_page_revision.go",
+      "sha256": "2b489ccfa73cd3f922c52695a02f3f5ec2ef36bfeb4f1612a98be5492b6d98c7",
+      "size": 2199
+    },
+    {
+      "path": "internal/repository/shared_content_interfaces.go",
+      "sha256": "9d851943479287ebc545b904c873133055cefd80cfd83cf9de84b8387733e403",
+      "size": 1289
+    },
+    {
+      "path": "internal/scheduler/jobs.go",
+      "sha256": "ee3bb234d6721f468ea33324484cd8c9bdf4f205685b644899892ccc1845ce3a",
+      "size": 976
+    },
+    {
+      "path": "internal/scheduler/scheduler.go",
+      "sha256": "5c7136665f713cd6fa412e2587623e7aac59c50f630bed9916778502a896a84e",
+      "size": 4217
+    },
+    {
+      "path": "internal/scheduler/scheduler_test.go",
+      "sha256": "ba4997c819c85dbe0a69faa738e38732df39e7c20273c18dbe89b443860316ab",
+      "size": 1914
+    },
+    {
+      "path": "internal/service/access_token_service.go",
+      "sha256": "a034c9356989951c2cdea087621da7953042e9db3aee552754d914bb764dd75e",
+      "size": 7472
+    },
+    {
+      "path": "internal/service/access_token_service_test.go",
+      "sha256": "dc3b11229ad19cc1a517fd80bd4f6b787f8fd8db0a964c9f954c91b6571fcb87",
+      "size": 8475
+    },
+    {
+      "path": "internal/service/accommodation_service.go",
+      "sha256": "fb40dbc211efa76b0d52428cdd624c418892283fdd6b4b93a1bff0fef250b9c3",
+      "size": 7549
+    },
+    {
+      "path": "internal/service/ai_assist_service.go",
+      "sha256": "7c6d57bd5ac7fedfef8f502f58587912eafeb55fba20caebd183258638bad08b",
+      "size": 7399
+    },
+    {
+      "path": "internal/service/ai_assist_service_test.go",
+      "sha256": "3f0e565a81d3287e4d7e06221f21ec6209685deef2b824fad362868a629f021b",
+      "size": 5425
+    },
+    {
+      "path": "internal/service/analytics_service.go",
+      "sha256": "f77bf5b48289822128b15eea5b4eb7cc9277395298e365ffcccd1e1f81177dd1",
+      "size": 8374
+    },
+    {
+      "path": "internal/service/announcement_service.go",
+      "sha256": "5c8d5677fc1a1968f4eb087da3d32624b60a8e4e50f8a3928001f773a4c8151c",
+      "size": 9811
+    },
+    {
+      "path": "internal/service/appointment_group_service.go",
+      "sha256": "5896d7aef9eeec07b10176d033aefbb1d78f5da2bdc5bb4e87006f36c0d00844",
+      "size": 8701
+    },
+    {
+      "path": "internal/service/assignment_group_service.go",
+      "sha256": "c2751ae299402d4c4429ff61e6c69205af1cc13217de1c7463131c56855d9589",
+      "size": 1497
+    },
+    {
+      "path": "internal/service/assignment_service.go",
+      "sha256": "7d10868f9f836a8e2258bb5b77bfcf03088fd9a5039f4d11d466ff91d980a315",
+      "size": 1262
+    },
+    {
+      "path": "internal/service/assignment_service_test.go",
+      "sha256": "174741b5ff8efce0df137ca86f8ba4e851db2a6deb26c0c0d011634ad6dad4ec",
+      "size": 5848
+    },
+    {
+      "path": "internal/service/attendance_service.go",
+      "sha256": "cef40de43a1bae317bd9bcb7ccb156fc5b0b01f115a939d733743e2574d4cca8",
+      "size": 5008
+    },
+    {
+      "path": "internal/service/audit_service.go",
+      "sha256": "75ce7be64bc4cd3052862049838881f202ff677f23ab554dba17457c253d96e1",
+      "size": 6918
+    },
+    {
+      "path": "internal/service/auth_provider_service.go",
+      "sha256": "b950e0187fa493d317fe7ce913049e792a6c87a78293cce4e7b70050eeeac338",
+      "size": 5724
+    },
+    {
+      "path": "internal/service/batch_service.go",
+      "sha256": "5044e13e41baac8e6658a59b4e62d909748c6114089c7c9ced48c9785ddfbe28",
+      "size": 21651
+    },
+    {
+      "path": "internal/service/blueprint_service.go",
+      "sha256": "0272aa3599769042ce2a1d319874f74b6c4b563c4878b77cbfec59079c1f1ac5",
+      "size": 25130
+    },
+    {
+      "path": "internal/service/calendar_service.go",
+      "sha256": "24e937b2cc0e180e6502d49966004252b3ec756eeffc67e241f0485c59c81af4",
+      "size": 3308
+    },
+    {
+      "path": "internal/service/collaboration_service.go",
+      "sha256": "d238672952efb0ef7628e4d379b556de2fb2a8861a1a85a8d44685e17dea140a",
+      "size": 2079
+    },
+    {
+      "path": "internal/service/comment_bank_service.go",
+      "sha256": "ba5eca2facf73c8a8bba01429f54a87498ec15feb79233ea8b57d797982585b7",
+      "size": 2262
+    },
+    {
+      "path": "internal/service/commons_service.go",
+      "sha256": "d1b2f6cfdb464ce8604f846c71e27a0af99e169abde0a145e36c690c958e50e4",
+      "size": 13396
+    },
+    {
+      "path": "internal/service/conference_service.go",
+      "sha256": "851e479c625e99279eecdcfc5f4301e6f285549933df68302f931f3e479b285e",
+      "size": 5894
+    },
+    {
+      "path": "internal/service/content_migration_service.go",
+      "sha256": "35f9afdfdcd1df42a8030e4639ab695e609eb26c04f167400ded28153199257a",
+      "size": 1787
+    },
+    {
+      "path": "internal/service/conversation_service.go",
+      "sha256": "d69b789b579517ec9f4795d262aa88b73c9361e49afb47adf0602bcdde1ac7ad",
+      "size": 4539
+    },
+    {
+      "path": "internal/service/coppa_service.go",
+      "sha256": "60da161c7b01299d9c1cb9394aaff616757329e166c28247eea77c0766aa8786",
+      "size": 7743
+    },
+    {
+      "path": "internal/service/course_home_service.go",
+      "sha256": "97a5281e79bc608e084be1beb459b88f82da1b42c961de7b080cc6d30b3c11cf",
+      "size": 5081
+    },
+    {
+      "path": "internal/service/course_pace_service.go",
+      "sha256": "f627ddf2592bb70e841a61feae3b6b9aba11ccbbcbacab989f914322198e2553",
+      "size": 5709
+    },
+    {
+      "path": "internal/service/course_service.go",
+      "sha256": "5aca597ececdca445d7ffe0d4314aa6f4de85fddad29726fbaab8023358c20ae",
+      "size": 2262
+    },
+    {
+      "path": "internal/service/course_service_test.go",
+      "sha256": "1ccd82cb81d4c779b668e3c8a4930a22c234f5208d5ba6913f09cd0b12dd463c",
+      "size": 9122
+    },
+    {
+      "path": "internal/service/custom_gradebook_column_service.go",
+      "sha256": "18db38c5f7e4640370da1d2dc1e40cafe2bb504dbd7ff2215655cd1a3281a930",
+      "size": 6810
+    },
+    {
+      "path": "internal/service/custom_role_service.go",
+      "sha256": "73715994b40e9ee57ff2bc1d68189486e36427855a5fff50c8c617f45a5123ab",
+      "size": 14350
+    },
+    {
+      "path": "internal/service/developer_key_service.go",
+      "sha256": "f5fa9835610d00c8b8e2c5f53cbb891fd9842a0b3c537e4923df37481baa820e",
+      "size": 3864
+    },
+    {
+      "path": "internal/service/discussion_checkpoint_service.go",
+      "sha256": "81d21d86925004b04ab90e134fbb56dd882a4d92a0a4a1c31fea2b3d0a70b53c",
+      "size": 8189
+    },
+    {
+      "path": "internal/service/discussion_service.go",
+      "sha256": "b26d2338f1c27dfe25767b00ed20b5ab22e3e51496e7ecea92aa3d5387777074",
+      "size": 6061
+    },
+    {
+      "path": "internal/service/discussion_v2_service.go",
+      "sha256": "812f6d81f1f0d5296ddac2a67967f03c444fe354f00746c7e0791e46dc3956d8",
+      "size": 12644
+    },
+    {
+      "path": "internal/service/document_annotation_service.go",
+      "sha256": "30cbb7b70de20969ce86de53c0ae436b4671c9252dc42a19c7e864a2712c402a",
+      "size": 9260
+    },
+    {
+      "path": "internal/service/embedder.go",
+      "sha256": "3b46c0cbbd09711c8208897208dfa5e363429fd254ef7ae2b101e561892df8b3",
+      "size": 3421
+    },
+    {
+      "path": "internal/service/enrollment_service.go",
+      "sha256": "e5166862b26d38392386b1bb11d6d1321b51abb86bb610dd4e944bbe83b31de1",
+      "size": 1991
+    },
+    {
+      "path": "internal/service/enrollment_service_test.go",
+      "sha256": "b730bdfa3f079ce4624769f0e2df275f9713384927141e4befaac98e128ad65c",
+      "size": 7655
+    },
+    {
+      "path": "internal/service/enrollment_term_service.go",
+      "sha256": "4510946015acd49b8a23a7496195a7998e166ad338c326c3ac8fa80ab619d21d",
+      "size": 2942
+    },
+    {
+      "path": "internal/service/external_tool_service.go",
+      "sha256": "27dfc3c4756428209ad2568aadd4a4429b8ff148dd65eb1cd1c85c61eda57d31",
+      "size": 3309
+    },
+    {
+      "path": "internal/service/feature_flag_service.go",
+      "sha256": "3a5f4815756571769fb036f5119967e269dd42a570d343185dbee7ab99882dcc",
+      "size": 10723
+    },
+    {
+      "path": "internal/service/ferpa_service.go",
+      "sha256": "62e505800556f0cfc555267542a9f19e56151ecb54f5b04390c4e8332a817947",
+      "size": 10745
+    },
+    {
+      "path": "internal/service/file_service.go",
+      "sha256": "5adeb1508f9c9fc498df2e690c8e33bc4942fd46abe24d477ad2b291fdfeb3c6",
+      "size": 10357
+    },
+    {
+      "path": "internal/service/grading_period_service.go",
+      "sha256": "4ee1f6d40c72574e2f2d8b052c3209366f60e512d117137682a4e2103cc4bc76",
+      "size": 2645
+    },
+    {
+      "path": "internal/service/grading_service.go",
+      "sha256": "e631feac96e3955a3b2859375bb4c37f1219a61bb2d8c73363cd18f1d52df357",
+      "size": 11211
+    },
+    {
+      "path": "internal/service/grading_service_test.go",
+      "sha256": "d808d082c80fc481a9831190baef34d08a128d8eed044247dabce7d629f49d49",
+      "size": 14984
+    },
+    {
+      "path": "internal/service/group_service.go",
+      "sha256": "d8dbc341045b30251c0d1d8a82e76e58f396627bec76b227a785179951e9a66d",
+      "size": 6141
+    },
+    {
+      "path": "internal/service/html_sanitizer.go",
+      "sha256": "2d914b8a8d0aec0a08dca05ba2bea7cc5e1962c0411fb3554f9226d0b44453f3",
+      "size": 4030
+    },
+    {
+      "path": "internal/service/html_sanitizer_test.go",
+      "sha256": "938eb169fdc13f0d669330fb2c77ca650ccae7f7595b917176cf9fa359ca0b68",
+      "size": 3896
+    },
+    {
+      "path": "internal/service/imscc_exporter.go",
+      "sha256": "a4c23c9210c7907b01231c9d0b6ac486f394fbd0354e896d36f49152f4aa333a",
+      "size": 26764
+    },
+    {
+      "path": "internal/service/imscc_parser.go",
+      "sha256": "164c9d50fdf6af5eb6aef9c27ede593d86e0bf693042f0540eeb1909e85055de",
+      "size": 21599
+    },
+    {
+      "path": "internal/service/late_policy_service.go",
+      "sha256": "086a68a6ed1dd9111d3c5f630eb74f095998e2f00ee40c7d0dca9272fad65bde",
+      "size": 1493
+    },
+    {
+      "path": "internal/service/learning_outcome_service.go",
+      "sha256": "71be2ea058560903c4dbd92e666db1b16dfbf35f899080d9b4d02152ca702895",
+      "size": 10512
+    },
+    {
+      "path": "internal/service/lti_ags_service.go",
+      "sha256": "4309827213ea874f790563507adf7718e818469566d04726438aef906815c31d",
+      "size": 6608
+    },
+    {
+      "path": "internal/service/lti_nrps_service.go",
+      "sha256": "dd67caef04529749b7cb2bfa15b6c9333b2b820f89ba653189d112d81ca26805",
+      "size": 3786
+    },
+    {
+      "path": "internal/service/lti_service.go",
+      "sha256": "ecc0389037807d3ce141b3ca6f2d06dff50f34c3f4006b2996865014eab38994",
+      "size": 9627
+    },
+    {
+      "path": "internal/service/mastery_gradebook_service.go",
+      "sha256": "5fd5c5dbec36217a79dc5617a5ad15fe48c1bb74a931f282e15f60158fed3d3d",
+      "size": 5749
+    },
+    {
+      "path": "internal/service/mastery_path_service.go",
+      "sha256": "829fa9a76bd827e6a97dfefb27f91420ffc4a82f3f31f618c1bccf5fef233017",
+      "size": 7339
+    },
+    {
+      "path": "internal/service/module_service.go",
+      "sha256": "e434c112862b5196596e82c6615f64f878a4c615d8db20ed1fbe376228506f97",
+      "size": 3777
+    },
+    {
+      "path": "internal/service/module_service_test.go",
+      "sha256": "85aa55e4f91952b720bbc9e4e18f0c3f9510990cd8adc9733fa20b438f8e04ff",
+      "size": 6332
+    },
+    {
+      "path": "internal/service/notification_delivery_service.go",
+      "sha256": "26db8d1491a2bbc7bf8cfa48731386b931f06152a9b466e06deb1f9c45eb1292",
+      "size": 14922
+    },
+    {
+      "path": "internal/service/notification_service.go",
+      "sha256": "54cd577ba1be93ad2ac89457868e43d67c1781b62d14c1f91584f3871bd05916",
+      "size": 2738
+    },
+    {
+      "path": "internal/service/oauth2_service.go",
+      "sha256": "b6593cdf9dbeb0af368cdee58233e40e2fdfdcffbb172f8ffbba4e491e87de39",
+      "size": 4993
+    },
+    {
+      "path": "internal/service/observer_service.go",
+      "sha256": "030d0c0b30830a010aa9395035b2b221ce23b05210fcbfd50691e6248ae5c8a9",
+      "size": 17115
+    },
+    {
+      "path": "internal/service/oneroster_service.go",
+      "sha256": "14328536e79a606097f9cd4b9f9edbc5137d37354988a3ddb501a90647ee4e6f",
+      "size": 21807
+    },
+    {
+      "path": "internal/service/outcome_proficiency_service.go",
+      "sha256": "30fa97d82a4590375d75ff30c94e616eb10bf742b996534e506e16e5fbb41019",
+      "size": 3720
+    },
+    {
+      "path": "internal/service/override_service.go",
+      "sha256": "640686bdbc2338165b37949ac47ede0ca1ee2f733ff523e6da65fa163ab86d5a",
+      "size": 3884
+    },
+    {
+      "path": "internal/service/page_service.go",
+      "sha256": "872e4c6e40507c177062a08426f60ea2fdadcf93015a022e33a46efb97e45c13",
+      "size": 1785
+    },
+    {
+      "path": "internal/service/page_service_test.go",
+      "sha256": "4d94b4890107ab49fa2b386cf54bd4edba5e46bccccfd10912c7d7a2773b940a",
+      "size": 5268
+    },
+    {
+      "path": "internal/service/pairing_code_service.go",
+      "sha256": "fa88f122dab65e383614615ebd2be198166f30bd2d9b479ada509ec3df31893e",
+      "size": 5763
+    },
+    {
+      "path": "internal/service/peer_review_service.go",
+      "sha256": "a39ec5cf4407ae9927c2c563f5c64f8fa398809509635c1459ec4c24ea25b990",
+      "size": 3840
+    },
+    {
+      "path": "internal/service/planner_service.go",
+      "sha256": "fa66b645a3b9da54ddba93ec0894280e1e5df30badbbd80e1af28359bc9677f6",
+      "size": 9741
+    },
+    {
+      "path": "internal/service/portfolio_service.go",
+      "sha256": "ff67c662363e865d1f21deb0cf00f538a0a1e40cef25163ca3695382f9de75a8",
+      "size": 29733
+    },
+    {
+      "path": "internal/service/qti_parser.go",
+      "sha256": "e03ca274ce41832b1e5f832759e5c14336e43948a962799288ba52907cdd0326",
+      "size": 14977
+    },
+    {
+      "path": "internal/service/question_bank_service.go",
+      "sha256": "a26b62f2188eee0044349236946b171a6e6f1f8acc525e35a599ed3f1a7538a5",
+      "size": 3844
+    },
+    {
+      "path": "internal/service/quiz_service.go",
+      "sha256": "f27954a96236acdb9fe0826f2ad612381d5ef66d95609b693bf2ff1ad486c083",
+      "size": 20112
+    },
+    {
+      "path": "internal/service/quiz_service_test.go",
+      "sha256": "2f4e67483f3ed54c8a4d79fa5d439e2f5cda987eac7eb392cb73980f597ae50a",
+      "size": 26576
+    },
+    {
+      "path": "internal/service/rubric_service.go",
+      "sha256": "0af5634d1de318026d2cf2fb35a46787d896732a4ead7e71ad6865875f980cbe",
+      "size": 5515
+    },
+    {
+      "path": "internal/service/sis_import_service.go",
+      "sha256": "c553516ca4b68ef12861ec19e9a026e4cc3c3b87acdadcebf064595798443f03",
+      "size": 21492
+    },
+    {
+      "path": "internal/service/smart_search_service.go",
+      "sha256": "52803a008c96a1b782d8bdc0a1c19d840ff8dc99702c96dd1d1a9e8f4269d6bc",
+      "size": 4013
+    },
+    {
+      "path": "internal/service/speedgrader_service.go",
+      "sha256": "bceac1f33fc5e8a7450785c2b55305f3ef7ff136373ec4f40f9f764ab7f4b2e1",
+      "size": 5642
+    },
+    {
+      "path": "internal/service/submission_service.go",
+      "sha256": "94d729825df498b97c232157ded959a7340cbc192469cb170eb05e6a408607e7",
+      "size": 15129
+    },
+    {
+      "path": "internal/service/submission_service_test.go",
+      "sha256": "e6556d58ed355b492f3d64d424be829df6101bdd7e33f8ea7cd196ca1e940636",
+      "size": 15985
+    },
+    {
+      "path": "internal/service/token_blacklist.go",
+      "sha256": "1d66d980a3385e841c53e76f86b4f531461f4de99b8fbcbcaa921f48e285e928",
+      "size": 1473
+    },
+    {
+      "path": "internal/service/user_service.go",
+      "sha256": "dd54e9a9dbc72cfb4d213bf5685387c25a43d711c66ff2ab0d33c57b224190b1",
+      "size": 3613
+    },
+    {
+      "path": "internal/service/user_service_test.go",
+      "sha256": "e0069016eddf82fa4cefbec44eca1f29e6b3eb4838b9b4661ae666e80f1d2767",
+      "size": 7331
+    },
+    {
+      "path": "internal/service/wiki_page_revision_service.go",
+      "sha256": "7f94fb7706d21aed99453efe9e660d8b5f1869d47bf407afeb8ee99bdbb4ca45",
+      "size": 2117
+    },
+    {
+      "path": "internal/storage/local.go",
+      "sha256": "05caca5a5c4f5eb2fd2de0bc9b71b4a16983348e9110613830dd447a194be1fa",
+      "size": 1596
+    },
+    {
+      "path": "internal/storage/s3.go",
+      "sha256": "013f49d0c963e7267d0ea8cd592add8d84774d0283c59cbb4d4534a7a18332b1",
+      "size": 3096
+    },
+    {
+      "path": "internal/storage/storage.go",
+      "sha256": "655f0c81c4f3cb97a1fea2bf776956c37839a7558fac80919a5f6d3703c94482",
+      "size": 1007
+    },
+    {
+      "path": "internal/testutil/factories.go",
+      "sha256": "83b5168e296683aea11b6362bbb2bc4cde7a6851cb9fae46cca24249c3c6e8d9",
+      "size": 2735
+    },
+    {
+      "path": "internal/testutil/fiber_helpers.go",
+      "sha256": "e7494d9154565b55dac068c3054c9b4749de4494be1fc1782527486f4bb1b518",
+      "size": 2487
+    },
+    {
+      "path": "internal/testutil/mocks/mocks.go",
+      "sha256": "22029fd74e5bf05bd717b9079c1c87bf1ba088dc52ec083bff938e4e3c762c5a",
+      "size": 8176
+    },
+    {
+      "path": "internal/testutil/mocks/repository_mocks.go",
+      "sha256": "9ae5797a36280aee0d884c26e4799f6a0702fdfc11204e4af44647f77f192c69",
+      "size": 34925
+    },
+    {
+      "path": "scripts/backup.sh",
+      "sha256": "949f54efb70abd3231f52136088de8b431fea7f386a21e3da59078dc457c2d25",
+      "size": 1226
+    },
+    {
+      "path": "scripts/deploy-rollback.sh",
+      "sha256": "ba982c965baf3a412ac00c1525a5e5a3b81648430ff93d3a1dd6bf4c52d1e9ec",
+      "size": 8405
+    },
+    {
+      "path": "scripts/deploy.sh",
+      "sha256": "c725b85685e1e4b7738ecd9d4ef8c0083b2c7040d341fda3914a91cd48ed7a1c",
+      "size": 15069
+    },
+    {
+      "path": "scripts/restore.sh",
+      "sha256": "934a689e8d462c4662bb001f114dcadeb2082c7c47a767432b1491f73023e11a",
+      "size": 1003
+    },
+    {
+      "path": "web/.gitignore",
+      "sha256": "fe718e7babb14f3cbad2d97f08889b9ce5215ed3fe0e43b2b8cfbfb3b9b844e8",
+      "size": 253
+    },
+    {
+      "path": "web/README.md",
+      "sha256": "22ac249d3674c2fe6663bb77aafd74502a0103b7fac45ef395dfd09974da7561",
+      "size": 451
+    },
+    {
+      "path": "web/components.json",
+      "sha256": "75e434f51c1941516c66a9ede78e558a278abac5f91594658efad8a2e0f52279",
+      "size": 426
+    },
+    {
+      "path": "web/eslint.config.js",
+      "sha256": "af46c4208b39e0e9cdeed4109391dfd7053294d0f32a06a646b4b07d4abc4a96",
+      "size": 1003
+    },
+    {
+      "path": "web/index.html",
+      "sha256": "fed400bdab3aa21f2035c67f54e2d009da969f6f8dd2108065e591e53e98efb8",
+      "size": 563
+    },
+    {
+      "path": "web/package-lock.json",
+      "sha256": "3ef50748fbfd9d308ea3399f19f6b5d7b8e83885a856086cbae42e5997bbafa3",
+      "size": 368894
+    },
+    {
+      "path": "web/package.json",
+      "sha256": "04a3819057780b3f6e485af7a6181a056f2a93a7fb2fbf2bfd7bf51c94e9a915",
+      "size": 2779
+    },
+    {
+      "path": "web/postcss.config.js",
+      "sha256": "cbf726bea0e8d081c4e93e96d2a54d556056925b3b71acd809f15e3c60b9fa92",
+      "size": 89
+    },
+    {
+      "path": "web/public/manifest.json",
+      "sha256": "54d4ecdd28eb27ebd20e90774d2d3e751c0a6c3d7a82e2da96383fcb268efb2a",
+      "size": 644
+    },
+    {
+      "path": "web/public/offline.html",
+      "sha256": "0d8532d374275b6c688c40a1157c54534d6a9bfcbc1e2165585e9e4103703321",
+      "size": 4136
+    },
+    {
+      "path": "web/public/sw.js",
+      "sha256": "720255673a38b00be0be987555c5c3cfa4bb8def6041bf645cb5eec664f3f911",
+      "size": 6592
+    },
+    {
+      "path": "web/scripts/README.md",
+      "sha256": "5f1d329f53398d88583a09a8233201261432037ff173db9d797f735d688d5b7d",
+      "size": 977
+    },
+    {
+      "path": "web/scripts/run-axe.mjs",
+      "sha256": "eb8847473c7ebd97e8175cc0fc38a459397c03c8d025afb910cc103f14a9e979",
+      "size": 2969
+    },
+    {
+      "path": "web/src/App.css",
+      "sha256": "a0715e0a09edbd0fbde65816a75e0fa0fc8b314c5260c0768c19bf3aac22621a",
+      "size": 606
+    },
+    {
+      "path": "web/src/App.jsx",
+      "sha256": "d1ef2b078c05c03943530706eb4b6cb76d9d728715baa97dab50825b8fd00969",
+      "size": 16830
+    },
+    {
+      "path": "web/src/RTL_MIGRATION.md",
+      "sha256": "3cb7aa6de9d1f4d14057dfd928372d7ce9e16bb3d54cca8e2d0c3adc11082c1e",
+      "size": 3801
+    },
+    {
+      "path": "web/src/components/AdminNav.jsx",
+      "sha256": "0340821d837128f5490acab087f8490f95285caa11f50e80ea55e6e423f200ad",
+      "size": 2170
+    },
+    {
+      "path": "web/src/components/CommonsCard.jsx",
+      "sha256": "ed4f0baead6f0dffb59af2d2a7f552120d36736075447a00d8e8c90e4256d184",
+      "size": 3661
+    },
+    {
+      "path": "web/src/components/CourseDetail.jsx",
+      "sha256": "193397082c71b4eb65667bb0647547af1857fa2f738cb8ccb5697f5835ec8e98",
+      "size": 3180
+    },
+    {
+      "path": "web/src/components/CourseNav.jsx",
+      "sha256": "a90cea6eb118b18cb7a647d1019d873f5d151600a1ec893d93cac84996111a42",
+      "size": 9902
+    },
+    {
+      "path": "web/src/components/CrossCourseWarningDialog.jsx",
+      "sha256": "c30f43c110462fae765ebf872d5e2fdc84c186f4ec17606fc0c6585976c5ccf7",
+      "size": 2936
+    },
+    {
+      "path": "web/src/components/DiscussionCheckpointsPanel.jsx",
+      "sha256": "9ca88712e90820de6a05c75f5dc33fe969de4fa0cc65f839093baf8c46468a38",
+      "size": 12447
+    },
+    {
+      "path": "web/src/components/DocumentViewer.jsx",
+      "sha256": "f46b20c3e248af54f5a9e49aca7d8c98b623a19b26debde80588b0c4566ebd24",
+      "size": 32284
+    },
+    {
+      "path": "web/src/components/ErrorBoundary.jsx",
+      "sha256": "d0635a52a28323d31ff057d4ef273f4e0d30cb34d113e86767fd804cafd54766",
+      "size": 2281
+    },
+    {
+      "path": "web/src/components/FocusTrap.jsx",
+      "sha256": "24412f071565894c8a01de73b8bcabc1ab41ee14ffaefdc4203174710dedefc1",
+      "size": 1772
+    },
+    {
+      "path": "web/src/components/GradeInput.jsx",
+      "sha256": "5fba116048a2c10659183f0c1eb3fd416e65d4c66d1cbc7878777425c740567c",
+      "size": 3466
+    },
+    {
+      "path": "web/src/components/InstallPrompt.jsx",
+      "sha256": "e43ae9052198b263832454c07960a5741aab7bd42d26bd71f1664667fa4798fd",
+      "size": 3883
+    },
+    {
+      "path": "web/src/components/LanguageSwitcher.jsx",
+      "sha256": "6ed098e5f3e6c92ee26d88ac964e36a81cdb4873bfb4efb17ad1553c2a36280c",
+      "size": 1929
+    },
+    {
+      "path": "web/src/components/Layout.jsx",
+      "sha256": "c503b4b6ce6ee507804e44bc73e86fa4d542e09fc6149bbdd4e940ef217440e1",
+      "size": 14286
+    },
+    {
+      "path": "web/src/components/LiveRegion.jsx",
+      "sha256": "1c38addc4482e00f12e1b8cd2baad6dcc03b0ed2ca14bbd052e8e8734d35777e",
+      "size": 1116
+    },
+    {
+      "path": "web/src/components/MobileBottomNav.jsx",
+      "sha256": "e5b27a502872dfcc3a61308a7fd11225f6db3185fd8794a061c6df77fcce0d37",
+      "size": 3143
+    },
+    {
+      "path": "web/src/components/MobileBottomNav.test.jsx",
+      "sha256": "b2a394dde89170ee50004afc0c0231775ff1200a4ccb069fb9daa189163086e8",
+      "size": 1043
+    },
+    {
+      "path": "web/src/components/ModuleSettingsModal.jsx",
+      "sha256": "06b034fc79c2c6c9d783789e3147f44e8c25f881571baa1e4db385c1004e2cf0",
+      "size": 15921
+    },
+    {
+      "path": "web/src/components/NotificationBell.jsx",
+      "sha256": "ca456b0532239ee8f35b73ad25ca73c688db87b2d24209ee0acbcf6ee93c5c84",
+      "size": 17610
+    },
+    {
+      "path": "web/src/components/OfflineIndicator.jsx",
+      "sha256": "bf4f85ddb1055155516179ae844d6814fe84ca16393eea399f0bd4b0c23ca8ba",
+      "size": 1467
+    },
+    {
+      "path": "web/src/components/ProtectedRoute.jsx",
+      "sha256": "028b4d5932d11e97e2e4f6af540e69c88146b2fd37512ecf8ed3e1253a43cc7c",
+      "size": 526
+    },
+    {
+      "path": "web/src/components/ProtectedRoute.test.jsx",
+      "sha256": "bb7ae4a54348a6eb89c8c61395711514ea4084c702bd8090df5d58bd6968c926",
+      "size": 1900
+    },
+    {
+      "path": "web/src/components/RichContentEditor.jsx",
+      "sha256": "f0e8fcf80b07bc2a7987b31a130757622387583b3f12a6421b6a1a5cf976ad8a",
+      "size": 44225
+    },
+    {
+      "path": "web/src/components/RichContentViewer.jsx",
+      "sha256": "700a0b8c4c505874577a294733ad1ddfe987df9aad1923817e2b5a43b9aa4ca2",
+      "size": 8268
+    },
+    {
+      "path": "web/src/components/SkipToContent.jsx",
+      "sha256": "6b58ecfe3c2d3fb743e02b3d891bb1932e479842ccacb227ea27ebf5ffb6bcf5",
+      "size": 455
+    },
+    {
+      "path": "web/src/components/SubmissionComments.jsx",
+      "sha256": "e1a579ab9639c42f2037b1f170486697b7f64c37b7ec7db3d665c48f7c30c422",
+      "size": 5197
+    },
+    {
+      "path": "web/src/components/SubmissionForm.jsx",
+      "sha256": "ca6be4f8acededf55f030750ce361877a164c5b54ab5f007329d121c64fdae23",
+      "size": 10636
+    },
+    {
+      "path": "web/src/components/ThemeToggle.jsx",
+      "sha256": "718fbd09a52e191a73019c432944babe6f2000c87537a20298866d6700789fe8",
+      "size": 1491
+    },
+    {
+      "path": "web/src/components/appointments/SlotPicker.jsx",
+      "sha256": "3548c34f00cdbf79737d848ca29a4d45568f35475f49f5b389157790f5d4d3b1",
+      "size": 4624
+    },
+    {
+      "path": "web/src/components/gradebook/CustomColumns.jsx",
+      "sha256": "f66d6baf60dd254f9119154a1f868483aeedb7abb4f7f04d5b66b3aa9290d180",
+      "size": 13120
+    },
+    {
+      "path": "web/src/components/home/HomeButton.jsx",
+      "sha256": "7c6a7198e77260ab67d085b0106b13ecb86f210c4f836c0c7301a4a5cbae472e",
+      "size": 3521
+    },
+    {
+      "path": "web/src/components/home/HomeEngine.jsx",
+      "sha256": "1282144e6645e5e131675ff930471470aede1e89fef80c09f4061472bee7954d",
+      "size": 1401
+    },
+    {
+      "path": "web/src/components/home/K2Layout.jsx",
+      "sha256": "8c96e085d7f63b84ff28b53f988e8630ad50dbcee26c01f398fadcf53b655658",
+      "size": 3126
+    },
+    {
+      "path": "web/src/components/home/ModeAware.jsx",
+      "sha256": "ebeea57872d4ac5de87e91eeadd74258da0695ff918f8f1adab35eded5dc58b2",
+      "size": 909
+    },
+    {
+      "path": "web/src/components/k2/PictureCue.jsx",
+      "sha256": "26e13d495a3f515164ec53db127243308ae55cdd25fa2e8f68ebfb5b274bfd43",
+      "size": 1473
+    },
+    {
+      "path": "web/src/components/k2/ReadAloudButton.jsx",
+      "sha256": "28fe7bebe7c32d0b75375ae3d70cf8aa04b725016b1adf725c41220c57ddbcce",
+      "size": 906
+    },
+    {
+      "path": "web/src/components/mastery/ProficiencyDot.jsx",
+      "sha256": "d6d3c51eb05d8f156eb58f71f3595f07f8eff342683eca147ce734ae04363c24",
+      "size": 2691
+    },
+    {
+      "path": "web/src/components/mastery/ScoreRangeRow.jsx",
+      "sha256": "a8d4c3e313328b3cd0b2777809866af6e21631189066f28504bf9aadd93ae527",
+      "size": 6143
+    },
+    {
+      "path": "web/src/components/pairing/GenerateCodeDialog.jsx",
+      "sha256": "7a934f5b1dd07411ad7ab2cc846e4961fa290b94badd8fb4c95b4da81e4c00c7",
+      "size": 6735
+    },
+    {
+      "path": "web/src/components/pairing/RedeemCodeForm.jsx",
+      "sha256": "f1e10b3925c20f4f1b3438f7baec905d3761b8ba1663e3148c3bf5a6bbf4f680",
+      "size": 5452
+    },
+    {
+      "path": "web/src/components/quiz/AutoSaveIndicator.jsx",
+      "sha256": "9075e68c74b3bc29a1a15af137445dd772f37872a19daaa2ac5ca154d589bf10",
+      "size": 2075
+    },
+    {
+      "path": "web/src/components/quiz/QuestionPalette.jsx",
+      "sha256": "bb909eae2124703f70048326307d1c74ae536c5c8bc97e917af4ad0cde127ac2",
+      "size": 3175
+    },
+    {
+      "path": "web/src/components/quiz/QuizTimer.jsx",
+      "sha256": "4fa2913d7e024bfbfe90a5367c105d33df216f2b25ba1289b060d77cfe591ea1",
+      "size": 1062
+    },
+    {
+      "path": "web/src/components/quiz/RestoreAnswersDialog.jsx",
+      "sha256": "f40ee22339b4f1fc4e7db4b3d947f02e89a790a79486ff534757ce3ed4b79488",
+      "size": 1418
+    },
+    {
+      "path": "web/src/components/quiz/ShortcutsDialog.jsx",
+      "sha256": "ba29f468c36bf068b45a44ea80112fd66c7dac0238a5f52fac5612607588aae7",
+      "size": 1273
+    },
+    {
+      "path": "web/src/components/rce/ContentPicker.jsx",
+      "sha256": "0d852d8224c9dcc18dd35c9fba6a2d59a7500d3c4f4da6c2d45f2c175ec85147",
+      "size": 5470
+    },
+    {
+      "path": "web/src/components/rce/EmbedMediaDialog.jsx",
+      "sha256": "97998aa6036bdc9ead70fb3a095bc32e9e26682cedb65fbf3cd5f7c2a0db184d",
+      "size": 3569
+    },
+    {
+      "path": "web/src/components/rce/MathInputDialog.jsx",
+      "sha256": "df10ada33e5351614c865dced16557754b7c63adcbf0bc4a27c73d434512c072",
+      "size": 11094
+    },
+    {
+      "path": "web/src/components/rce/RCEToolbar.jsx",
+      "sha256": "df5ee22cc3edaacdd66e48eb6b82bdc08c178e04081e3ac696eb1294524bca49",
+      "size": 10272
+    },
+    {
+      "path": "web/src/components/rce/RestoreAutosaveModal.jsx",
+      "sha256": "8ca6dfef84ad36bb89321d8495d89e4a53b310ae81480057ad70ecfc20969ff4",
+      "size": 1862
+    },
+    {
+      "path": "web/src/components/rce/RichContentEditorV2.jsx",
+      "sha256": "8ae98e9f1748cd51a5f8879151276ba90fcd9bad70c300c25e70efef9a285820",
+      "size": 13944
+    },
+    {
+      "path": "web/src/components/rce/math/PaletteButton.jsx",
+      "sha256": "903c55fc68c8768ea19337ea7f453faff7f9ffb3c6f968c2f7e4a107a475612b",
+      "size": 1382
+    },
+    {
+      "path": "web/src/components/rce/math/palette.js",
+      "sha256": "f8ee89ac17ae3748d7f30a9d9d6338eacfe8268d3f85603a6d3387da55bbabe5",
+      "size": 11220
+    },
+    {
+      "path": "web/src/components/settings/ButtonEditor.jsx",
+      "sha256": "9a6b74145a37c772d6a5d0636b9317e8d235dce9620df9381d290a609c577df9",
+      "size": 5636
+    },
+    {
+      "path": "web/src/components/settings/ColorPicker.jsx",
+      "sha256": "d3764b7fbf9b0c37ea03dde27b87a898c19ee30044a7297951ca096e9e4e5131",
+      "size": 868
+    },
+    {
+      "path": "web/src/components/settings/IconPicker.jsx",
+      "sha256": "107c2e378fa61d8abba90d2adb599271c1843853ac5bae34c072b9f45ef92e81",
+      "size": 1252
+    },
+    {
+      "path": "web/src/components/settings/OverrideEditor.jsx",
+      "sha256": "336b97fb5cce19197fca94010dd93c6a9e9bb75261e027d5c5da2a7562b952ab",
+      "size": 4200
+    },
+    {
+      "path": "web/src/components/ui/avatar.jsx",
+      "sha256": "245283ce42115da078ecd4e812ac073f7ae640f4ac20e64d0d1d5de5375fe98a",
+      "size": 1012
+    },
+    {
+      "path": "web/src/components/ui/badge.jsx",
+      "sha256": "e1357ee11dfc2d73c59516df104be1eec1b8ddadf8f1ca099482c173a6774de8",
+      "size": 943
+    },
+    {
+      "path": "web/src/components/ui/button.jsx",
+      "sha256": "71988abca61097e2617e48301801bdd87f40e7013e474bfc260ff1a5812e12fe",
+      "size": 1634
+    },
+    {
+      "path": "web/src/components/ui/card.jsx",
+      "sha256": "a6d48dc049e8fd8db95eaae60187158ab2f90780b62b39c8ca2ecc87641cb9b5",
+      "size": 1431
+    },
+    {
+      "path": "web/src/components/ui/dialog.jsx",
+      "sha256": "77b7360b9ef908b6257d557ed4bbf12fb25150696d5da84fdb5122d119390a62",
+      "size": 3219
+    },
+    {
+      "path": "web/src/components/ui/dropdown-menu.jsx",
+      "sha256": "79f73206b4f12ac1e77cac7a97a0e1700dfec18eca32bb426b473fd52dba1fb3",
+      "size": 6176
+    },
+    {
+      "path": "web/src/components/ui/input.jsx",
+      "sha256": "50ddb461f132c0e07db7f5d1fe2b383c417fe07d632526602fdc71b72d12d827",
+      "size": 672
+    },
+    {
+      "path": "web/src/components/ui/label.jsx",
+      "sha256": "85e36a7f5270d25e947aa316c2f444d0ed2ebe96bbf357bce6e76a92bb5b5a31",
+      "size": 531
+    },
+    {
+      "path": "web/src/components/ui/popover.jsx",
+      "sha256": "1f99d9f9da2d6c3fdca2042a617138585c09b4f0af219dd63559e2d83378723a",
+      "size": 1176
+    },
+    {
+      "path": "web/src/components/ui/separator.jsx",
+      "sha256": "beb4df6e4f4a8d1cb48d8a18b39e0e70d1a3d08293d5e116bdcdfd81dc8abe0c",
+      "size": 629
+    },
+    {
+      "path": "web/src/components/ui/skeleton.jsx",
+      "sha256": "61b29ce092410a45e4e0204c8442d757dbd838e0fc9f8e168bb379780d91b93a",
+      "size": 222
+    },
+    {
+      "path": "web/src/components/ui/toast.jsx",
+      "sha256": "ea5fa3c4e44d64e6e176a2c65de630ece3d41059c9a325927ba58090b00ce95f",
+      "size": 3847
+    },
+    {
+      "path": "web/src/components/ui/toaster.jsx",
+      "sha256": "b70d1b19e6b152ecac4db6688fb718e5900db7cb785bdc059d850dc6fb1e06f9",
+      "size": 692
+    },
+    {
+      "path": "web/src/components/ui/tooltip.jsx",
+      "sha256": "eb8353a3b46422c18b0abe3658f1f6c4c621052a1db2ba8dcf5e2b6bc7c72463",
+      "size": 1029
+    },
+    {
+      "path": "web/src/contexts/AuthContext.jsx",
+      "sha256": "ad71fb328ff98c40595b17576af9d2292bb6e076df58fee8856634a8bc87cb28",
+      "size": 2621
+    },
+    {
+      "path": "web/src/contexts/AuthContext.test.jsx",
+      "sha256": "5a5148e6e8460941d02692d75d01958ce67fa876f3dc284c9d464aa1c61bfcfc",
+      "size": 4583
+    },
+    {
+      "path": "web/src/contexts/CourseUIContext.jsx",
+      "sha256": "c7ad9432170f6bd59f0486a26fd121ffaceaeef78d04947c9bc471077735a126",
+      "size": 3720
+    },
+    {
+      "path": "web/src/contexts/FeatureFlagContext.jsx",
+      "sha256": "0f48870d50038695616559f0d50b5e55c073308ba739508212c5b0fcef8fc7ac",
+      "size": 2504
+    },
+    {
+      "path": "web/src/contexts/ReadingPrefsContext.jsx",
+      "sha256": "f4e04a3ef930ff2c5d21e11982bc2d406fd98274044696ec0898c5adc7915f0f",
+      "size": 3827
+    },
+    {
+      "path": "web/src/contexts/ThemeContext.jsx",
+      "sha256": "93bab7a7febf1ddda417c974b1ff0d6a3fd1d19754d2cb752a634b29b17042e9",
+      "size": 563
+    },
+    {
+      "path": "web/src/hooks/use-toast.js",
+      "sha256": "e7b22a24357923e6bef223d60e547b1334bd8d1cc8dc5e20708a3c7ff5e4b664",
+      "size": 2824
+    },
+    {
+      "path": "web/src/hooks/useCourseVisitTracker.js",
+      "sha256": "11c2282d9241c3dfbe2e3e7d7e5b8f508114e2466fe837014c768047ea239ad4",
+      "size": 703
+    },
+    {
+      "path": "web/src/hooks/useCrossCourseCheck.js",
+      "sha256": "2bc59070530e7896530273186ac03253ed49ff748aa861462de1d941af61e69a",
+      "size": 875
+    },
+    {
+      "path": "web/src/hooks/useDismissable.js",
+      "sha256": "1a06dab54fbdca97de9f6b943a78e187783b2f8129525af7213f52286cc0909a",
+      "size": 1571
+    },
+    {
+      "path": "web/src/hooks/useDocumentTitle.js",
+      "sha256": "6f9795d8d394cea19164a0e116cca592ff9e981bed54d2fc7d2f9a505f9a181e",
+      "size": 310
+    },
+    {
+      "path": "web/src/hooks/useFeatureFlag.js",
+      "sha256": "8dcd4f81058350dae0549cb1054e7245dc85c2c060f569494aab87ec12882dac",
+      "size": 1277
+    },
+    {
+      "path": "web/src/hooks/useIsTeacher.js",
+      "sha256": "3cf4ff7194d255b8afabd098628542b2bffe5dee506438baf8363137b634537a",
+      "size": 1135
+    },
+    {
+      "path": "web/src/hooks/useTextToSpeech.js",
+      "sha256": "d3e361775542643f23ebbf53bba5429fcc2f7d316192ba067bd8f7149707657c",
+      "size": 3054
+    },
+    {
+      "path": "web/src/hooks/useTheme.js",
+      "sha256": "70b366014babfcfa14b64715dfbe9bc075c6858f26349079b9a7390a1060281f",
+      "size": 1278
+    },
+    {
+      "path": "web/src/hooks/useUnsavedChanges.js",
+      "sha256": "bdeaa007bde4ae9a0e9d50e34c016b8aab2f32f9fa2bb8b8347e9475d9124694",
+      "size": 1690
+    },
+    {
+      "path": "web/src/i18n/en.json",
+      "sha256": "ed3ce0f6b259f5cd8f510d1d031c26ea299d1baa111b970b8a8c38f161e98268",
+      "size": 9941
+    },
+    {
+      "path": "web/src/i18n/es.json",
+      "sha256": "22abe60d314d7c86482c52fd223ee19536f6340f998444c5b336b2d47ca55c5e",
+      "size": 11028
+    },
+    {
+      "path": "web/src/i18n/index.js",
+      "sha256": "c98d17e26aec428c9dd67511dcaacacb50ad1350d0c1f432fce0910e7f1f5fa8",
+      "size": 1103
+    },
+    {
+      "path": "web/src/index.css",
+      "sha256": "6df00b9dc16f0623f4edb3c9d790f82fa1d05686b55613e6fbe319aaf8ce40fc",
+      "size": 7417
+    },
+    {
+      "path": "web/src/lib/utils.js",
+      "sha256": "5c3b48f48299afa215a3748779d7c19e9db1b3e3687dcd656cc72cc135d2aba7",
+      "size": 138
+    },
+    {
+      "path": "web/src/main.jsx",
+      "sha256": "5d4eda5eec05fa05f7d64890b26248cb0111676d55e8377b1d72da66554fcb6c",
+      "size": 1138
+    },
+    {
+      "path": "web/src/pages/AccessTokensPage.jsx",
+      "sha256": "27ddbe138e15f1c653d7d3da4f5fa2618d238bde614ad9e6ec3c35db5fa3e8f4",
+      "size": 14168
+    },
+    {
+      "path": "web/src/pages/AccommodationsPage.jsx",
+      "sha256": "7af08463793488ef46b79dff47fb738c91185341be60b5bc67ccbc98f52fc860",
+      "size": 35517
+    },
+    {
+      "path": "web/src/pages/AnalyticsPage.jsx",
+      "sha256": "e8f44d1dfe4ee7ce8e64ebce8f5e13750150e02e4ed865cf518a36637df27501",
+      "size": 24618
+    },
+    {
+      "path": "web/src/pages/AnnouncementsPage.jsx",
+      "sha256": "4706bca4115238bc9234b41a911993e13c5464b55e0d9cfa0d455fc78ac6ef31",
+      "size": 27236
+    },
+    {
+      "path": "web/src/pages/AppointmentGroupEditorPage.jsx",
+      "sha256": "847fa3dc6416d32b22a7209b3d09c158c5dd4d6dd3e44f599f16554880a02ce0",
+      "size": 12227
+    },
+    {
+      "path": "web/src/pages/AppointmentGroupsPage.jsx",
+      "sha256": "e8f27a0fe3b9d0cbf2909cde99e801cd8dc3c8fd9b0ec0204c0e995476e726ad",
+      "size": 8646
+    },
+    {
+      "path": "web/src/pages/AssignmentOverridesPage.jsx",
+      "sha256": "fc48674c418611156ab4f372410397dd600e441f1c6fafcdc4152fe99bed1d75",
+      "size": 9503
+    },
+    {
+      "path": "web/src/pages/AssignmentPage.jsx",
+      "sha256": "79cf574e3d6f6320c300cb10e24a8dde7c83a0743b4c9a01211c8c4db05a8c4e",
+      "size": 47845
+    },
+    {
+      "path": "web/src/pages/AssignmentsPage.jsx",
+      "sha256": "672b2147706fb83253fe52f7bd8b37b067dd3791a580df98d9b3faa5c5bdcd5b",
+      "size": 20210
+    },
+    {
+      "path": "web/src/pages/AttendancePage.jsx",
+      "sha256": "7402718076073124621b94fa59bded3cb0a90d7934d8e7d3247504095a76eab1",
+      "size": 28309
+    },
+    {
+      "path": "web/src/pages/AuditLogPage.jsx",
+      "sha256": "342cbed6a349214c45dc979144dca09c940104eeb38044e54af839cdbe14586b",
+      "size": 31068
+    },
+    {
+      "path": "web/src/pages/AuthProvidersPage.jsx",
+      "sha256": "aa6453b9132600fd3988395c989e87aeddadf2c64cef027f8f8d03c328503dc0",
+      "size": 30448
+    },
+    {
+      "path": "web/src/pages/BlueprintPage.jsx",
+      "sha256": "e8efb73a850611228ced9f264c7f7a07961148c6110fa0c4de1dffa74773c31b",
+      "size": 25811
+    },
+    {
+      "path": "web/src/pages/CalendarPage.jsx",
+      "sha256": "0e4f3f84e7ba334ab4ed54c50e7e94ad72cb60b079969f856970568d8ed6fb26",
+      "size": 27235
+    },
+    {
+      "path": "web/src/pages/CollaborationsPage.jsx",
+      "sha256": "505353fb38d6e3163052c190011ec1134c57ccfef8a3637e30e265598e833008",
+      "size": 10618
+    },
+    {
+      "path": "web/src/pages/CommonsPage.jsx",
+      "sha256": "68b4082d1b23c73974ee37740434c32e068c45d610a3b4526f63f81621400d18",
+      "size": 12618
+    },
+    {
+      "path": "web/src/pages/CommonsPublishPage.jsx",
+      "sha256": "de1d7b19764d5728fea1bdba93f970bfb2f318d61c3400f6a60b93e8b4c142af",
+      "size": 10731
+    },
+    {
+      "path": "web/src/pages/ConferencesPage.jsx",
+      "sha256": "5029de8a8236d1cde7e5753d9b6829e6d833cca54b8e2ed1dc97d06792e4d5cb",
+      "size": 16932
+    },
+    {
+      "path": "web/src/pages/ContentImportPage.jsx",
+      "sha256": "9c7970a3cf13677ad597b14e8cdaadecab58ee061894abfc174716294d2baabf",
+      "size": 8915
+    },
+    {
+      "path": "web/src/pages/CoursePacingPage.jsx",
+      "sha256": "bec3e298ad54d6eb7ebc300120bff476c6d3fa0c2db6feaeda47da916f60fb3a",
+      "size": 18952
+    },
+    {
+      "path": "web/src/pages/CoursePage.jsx",
+      "sha256": "42c9c44d545e81af29160c2f90774a5bfdb1d1f4f4f59215bc2a569e26b32f73",
+      "size": 33025
+    },
+    {
+      "path": "web/src/pages/CourseSettingsPage.jsx",
+      "sha256": "7df1c1737e886a689b187534f042710d69b849d3045295b0b80180829aa16239",
+      "size": 39938
+    },
+    {
+      "path": "web/src/pages/CoursesPage.jsx",
+      "sha256": "ee105e4bdcbefe76dcb4b09531d1ab2ad7f9ec2a600d98338a2243ca516f0050",
+      "size": 7126
+    },
+    {
+      "path": "web/src/pages/CustomRolesPage.jsx",
+      "sha256": "dd7051c6812e770dda2b76564e866e5be57fd1f011bbe64ada4bfe9eb96174cb",
+      "size": 34342
+    },
+    {
+      "path": "web/src/pages/DashboardPage.jsx",
+      "sha256": "bd618aadfb8669169c2c4f7afbaae09b79b73ac69466c39ea7529ab23965d7ca",
+      "size": 25264
+    },
+    {
+      "path": "web/src/pages/DashboardPage.test.jsx",
+      "sha256": "160d11ceda257b834ff884f513f5b0608d0ca8e43835374186e7f2ad7c1c7252",
+      "size": 2806
+    },
+    {
+      "path": "web/src/pages/DeveloperKeysPage.jsx",
+      "sha256": "8149aa905517dd3d5253b5023019669a74a9b6ab38ebb963f05ad025e652f4ea",
+      "size": 19899
+    },
+    {
+      "path": "web/src/pages/DiscussionTopicPage.jsx",
+      "sha256": "975f47ddbd7035907a54f2e39ac641a25955df59262f5fe3608080c91a40be8c",
+      "size": 8501
+    },
+    {
+      "path": "web/src/pages/DiscussionTopicPageV2.jsx",
+      "sha256": "d229e665662146fda4338aadf6e5764fa9245ad39dbc05de0e2aaaeb8b961c67",
+      "size": 41975
+    },
+    {
+      "path": "web/src/pages/DiscussionsPage.jsx",
+      "sha256": "dae3ba870ea0c87652e567c5895dcff2df661bdd7a8c2526412eeddccbd57ceb",
+      "size": 10703
+    },
+    {
+      "path": "web/src/pages/DocViewerPage.jsx",
+      "sha256": "50d7ed5e282797da836a23c13e2ea6f8b691d339a68e610fa9e34beb81210776",
+      "size": 9626
+    },
+    {
+      "path": "web/src/pages/EnrollmentTermsPage.jsx",
+      "sha256": "01533b43ea5df4748e4641d92ff6f6a97c30901d4eab2a7f03d9f2c968dd533c",
+      "size": 16993
+    },
+    {
+      "path": "web/src/pages/ExternalToolsPage.jsx",
+      "sha256": "5527826ad6607e5559a5592af890b3df184d3c62f08883631de5543796137f18",
+      "size": 16461
+    },
+    {
+      "path": "web/src/pages/FERPAPage.jsx",
+      "sha256": "ddf1979c605652f1836a305520db66fd3b9113248d66a79e8509652f0dce5d86",
+      "size": 41528
+    },
+    {
+      "path": "web/src/pages/FeatureFlagsPage.jsx",
+      "sha256": "aeacd1dcfb0fe0231b051369af25279d7e5550154cccff081b4330273afca360",
+      "size": 8492
+    },
+    {
+      "path": "web/src/pages/FilesPage.jsx",
+      "sha256": "5f4d7ac6425e7271c22b966224febe8c7fd10f658c4c29064c251842c3595628",
+      "size": 10577
+    },
+    {
+      "path": "web/src/pages/GradebookPage.jsx",
+      "sha256": "86e7c1689589ed844d79d045b8ca5d7481fffa0095b0fffcac8c9aa9301e0161",
+      "size": 63807
+    },
+    {
+      "path": "web/src/pages/GradingPeriodsPage.jsx",
+      "sha256": "57164a7d71a0068172c66aac4dab037b71aa734bf39954f587f898c025d538ad",
+      "size": 9687
+    },
+    {
+      "path": "web/src/pages/GraphiQLPage.jsx",
+      "sha256": "97168af721d49612e1da57998978d450fb8e42777a0fb2430b47f376f4fb42fb",
+      "size": 13561
+    },
+    {
+      "path": "web/src/pages/GroupsPage.jsx",
+      "sha256": "818576579242ca5f5dc719960c793449333c1748b76bf60df713a2948f93559d",
+      "size": 25719
+    },
+    {
+      "path": "web/src/pages/InboxPage.jsx",
+      "sha256": "e17241a89a016046943ffdbbe0e01d90aa63c6bbbd8ad22d9d18698daab44d0f",
+      "size": 19788
+    },
+    {
+      "path": "web/src/pages/LearningOutcomesPage.jsx",
+      "sha256": "b691d2b5b1c622ed9cf486da1f59ce15fb8db5fe84b6602a76fa713f4e15f4d3",
+      "size": 44033
+    },
+    {
+      "path": "web/src/pages/LoginPage.jsx",
+      "sha256": "8c9ca0896dfb63a065a388d256a879e88e8b3b70df959321b15fffb9429d2d6f",
+      "size": 3097
+    },
+    {
+      "path": "web/src/pages/LoginPage.test.jsx",
+      "sha256": "84507eae188568123fff5ffd6c0670ff5ae8c11d77a51d01b6e6d7c97ba31e57",
+      "size": 4386
+    },
+    {
+      "path": "web/src/pages/LoginPageSSO.jsx",
+      "sha256": "eba216521509ef370aefc382cebbba990e3ce010e55c6f3999a9f304564822b4",
+      "size": 22364
+    },
+    {
+      "path": "web/src/pages/MasteryGradebookPage.jsx",
+      "sha256": "bc5a123a67264ff7cfac5bcd2b94b1cf7c56dc2a74cc1df1f4931efa394cfe6e",
+      "size": 7958
+    },
+    {
+      "path": "web/src/pages/MasteryPathsEditorPage.jsx",
+      "sha256": "a89a50d1994d8fa790c07ee3f0ce74197dff43189d076d466ad5ad178d35a2b6",
+      "size": 7727
+    },
+    {
+      "path": "web/src/pages/ModulesPage.jsx",
+      "sha256": "e5b0016a87f2da266f57061f3d752fa6fa106aa419dae89dec8eedd262b8bb3d",
+      "size": 47008
+    },
+    {
+      "path": "web/src/pages/NotFoundPage.jsx",
+      "sha256": "390bf883c800a57d7b3030957b4b77c8f59dd1cdc16459e0f9353b2b1155f6f6",
+      "size": 756
+    },
+    {
+      "path": "web/src/pages/NotificationDeliveryPage.jsx",
+      "sha256": "c07cca49cd6335bc5a3fc258294400b70edf5ab18cfda23f1079edd2a7c6f814",
+      "size": 19065
+    },
+    {
+      "path": "web/src/pages/NotificationPreferencesPage.jsx",
+      "sha256": "6a4d9e17b957d8e44a9339a765dffd119b5abfb6014012f168301b62c7c029f7",
+      "size": 8408
+    },
+    {
+      "path": "web/src/pages/NotificationsPage.jsx",
+      "sha256": "3d5ce9cce3bbb8758fd8e0711aae8eed9c5a3d1c283e1329fb03325d78a91f1f",
+      "size": 7254
+    },
+    {
+      "path": "web/src/pages/ObserverDashboardPage.jsx",
+      "sha256": "0dd61b687b1e491d836cb8019ef0013f5640fc456a61d009a92e1fbc0a73d36f",
+      "size": 27638
+    },
+    {
+      "path": "web/src/pages/OneRosterPage.jsx",
+      "sha256": "95e105292441b0b68341ad11c34662b2ab6402ec55a182ac73dec023b91a6b4b",
+      "size": 33722
+    },
+    {
+      "path": "web/src/pages/OutcomeProficiencyPage.jsx",
+      "sha256": "be48ab693e136770c7e85cda3dc90f2c3f88fc00a96325bda52641dcb9f50a33",
+      "size": 10698
+    },
+    {
+      "path": "web/src/pages/PageDetailPage.jsx",
+      "sha256": "83acbca760643b867feb3286fe98139dec1104a0cb47ffab97c6b59c789ef986",
+      "size": 7257
+    },
+    {
+      "path": "web/src/pages/PagesPage.jsx",
+      "sha256": "b95c988f594394660d5f5509c66f3c3f10800761c0bd1735542f25ab05ee1077",
+      "size": 7951
+    },
+    {
+      "path": "web/src/pages/ParentalConsentPage.jsx",
+      "sha256": "c6a1064782ef7773c29c5a645a3f80d41c393a804a59bed34b94d3c57090fa49",
+      "size": 13891
+    },
+    {
+      "path": "web/src/pages/PeoplePage.jsx",
+      "sha256": "e95a57a622487c20fdf0ab1e6f2eb5c6078f13e4c6eac0d2b1455c2abf2672d6",
+      "size": 16791
+    },
+    {
+      "path": "web/src/pages/PortfolioEditorPage.jsx",
+      "sha256": "09ba2c3afbd976e03499502eacd4bbe852181e72505f916c179e4437e01ea4fe",
+      "size": 67920
+    },
+    {
+      "path": "web/src/pages/PortfolioPublicPage.jsx",
+      "sha256": "7f40c995fa0c537578a5ede5b65b32e746605393ca0165cfc357ea5d6cf6ed21",
+      "size": 44012
+    },
+    {
+      "path": "web/src/pages/PortfoliosPage.jsx",
+      "sha256": "fec3b660d727add42477e338e5ddb392ecd71b72de17d6e1f292c94da2bbd54e",
+      "size": 35110
+    },
+    {
+      "path": "web/src/pages/PublicPageView.jsx",
+      "sha256": "fc6882b5f88a0123893f75e0210822aa18f950309cf279a8af1a62637dab249d",
+      "size": 3103
+    },
+    {
+      "path": "web/src/pages/QuestionBanksPage.jsx",
+      "sha256": "4f70f72c00e87b1afa6f8646627f3bdc258483179fbad66509b60bb60c52c689",
+      "size": 35760
+    },
+    {
+      "path": "web/src/pages/QuizEditorPage.jsx",
+      "sha256": "952ec5a948d10fd6f334989caf18678b865e045a38e970850e147d9698977876",
+      "size": 37255
+    },
+    {
+      "path": "web/src/pages/QuizReviewPage.jsx",
+      "sha256": "72ff9aef27d914321a6f567cf459479d57b52a867cc9e53fa2d189f61552a842",
+      "size": 10220
+    },
+    {
+      "path": "web/src/pages/QuizStatisticsPage.jsx",
+      "sha256": "ddab9de46bc4f2c9bed239adaad0f3cc9bce3e3842d6db23d97fad2e5f6bf36c",
+      "size": 11945
+    },
+    {
+      "path": "web/src/pages/QuizSubmissionsPage.jsx",
+      "sha256": "ba1bf15b7436315dd231f73f2c8b257f926211aac623ba12b3c87c4d87b46f19",
+      "size": 5757
+    },
+    {
+      "path": "web/src/pages/QuizTakePage.jsx",
+      "sha256": "4e6b9d6d0c77655f48aabea4ebb4c5d0f37748db09eeb4a3ffe1bbd0cc1dff3f",
+      "size": 26856
+    },
+    {
+      "path": "web/src/pages/QuizzesPage.jsx",
+      "sha256": "9071c4afc1b245609ac36d60ee6317619ffe189efbd2ad86ce9f2c58fe9d7a1a",
+      "size": 15042
+    },
+    {
+      "path": "web/src/pages/ReadingPreferencesPage.jsx",
+      "sha256": "9fbff79341bdbf1abbdc21c846ab5a1414285caa8787fe8335ccd0132fcf9abc",
+      "size": 10559
+    },
+    {
+      "path": "web/src/pages/RubricsPage.jsx",
+      "sha256": "1b2e9d1019bb50622ed26480b2f32e413001d285354f4148d47852ea9d52a445",
+      "size": 9171
+    },
+    {
+      "path": "web/src/pages/SISImportPage.jsx",
+      "sha256": "fb11d65334424702405850d13dbd09dc7d1db9887e0f1389ecda490da5ac36c1",
+      "size": 23355
+    },
+    {
+      "path": "web/src/pages/SetupWizardPage.jsx",
+      "sha256": "c4cfb997ccfd22900d46468821c19c589fab9e61ce1326097bed63152afff6b5",
+      "size": 12287
+    },
+    {
+      "path": "web/src/pages/SmartSearchPage.jsx",
+      "sha256": "2b7ef2f5f4fcca357e3466116df85543fd70c15b841d6826f7b7f2ac191c44de",
+      "size": 8949
+    },
+    {
+      "path": "web/src/pages/SpeedGraderPage.jsx",
+      "sha256": "5c7733b5b047d884619517f1dacf3fe3d656939bdef6a18eaca21ad2e0349f86",
+      "size": 34957
+    },
+    {
+      "path": "web/src/pages/StudentGradesPage.jsx",
+      "sha256": "390e44d802fd46efc4328ac5664dab7bb1b566d90b15b9e3d42709f68a2d6a10",
+      "size": 32485
+    },
+    {
+      "path": "web/src/pages/SyllabusPage.jsx",
+      "sha256": "22efb4ea47310639fb225c95638c6a572b7ebd7dab327925de8fd51ed4e39582",
+      "size": 19446
+    },
+    {
+      "path": "web/src/service-worker-register.js",
+      "sha256": "cb821e80122704a5a1f155765b5a54179c7666f95e7997c5f0c4ebd1cbec3bbb",
+      "size": 1107
+    },
+    {
+      "path": "web/src/services/api.js",
+      "sha256": "367782cd23b646d9034adf1ebb9589ae2a77050ac33a6f4433f068e746018fa8",
+      "size": 96041
+    },
+    {
+      "path": "web/src/services/api.test.js",
+      "sha256": "7c288047eb795f39b3d5bb555d941001872d971fb2d0d78c794e21701373d133",
+      "size": 7064
+    },
+    {
+      "path": "web/src/styles/reading-prefs.css",
+      "sha256": "8edcea7f816d0e3c02d8a5f2d98af4534a2fb71634adc08df378e346ccac8bdc",
+      "size": 2144
+    },
+    {
+      "path": "web/src/test/setup.js",
+      "sha256": "a46d66851af2c056e805fdd574bf5ec3adb1181c43c5e41f0a1c592e338afe64",
+      "size": 36
+    },
+    {
+      "path": "web/src/test/test-utils.jsx",
+      "sha256": "aefeb2652bdeb87fefd5359891762a38a7200d2df268a47bb01d400f9637e796",
+      "size": 551
+    },
+    {
+      "path": "web/src/utils/crossCourseLinks.js",
+      "sha256": "14709098d405da056675745a860f042c5d0f3d1a797792d11970476ecf31fb57",
+      "size": 1178
+    },
+    {
+      "path": "web/src/utils/grading.js",
+      "sha256": "71e2734644ab5588464c0667eefa7db354d608fb9f4d358fee88bd9effdf35f0",
+      "size": 1966
+    },
+    {
+      "path": "web/src/utils/iconResolver.js",
+      "sha256": "f11253fb51866ab18db0b427b298026bde9ea0e81d46e65a61ec9034041e93c2",
+      "size": 767
+    },
+    {
+      "path": "web/tailwind.config.js",
+      "sha256": "107123af560c0d422859fc50099b422dc668dd2bea913b7366e9460922002702",
+      "size": 5093
+    },
+    {
+      "path": "web/vite.config.js",
+      "sha256": "fc96f0a0a2671eb3fd9ad45f20880e093792000c2ef303fa37b344ad5ac766f7",
+      "size": 3012
+    }
+  ],
+  "omitted": [
+    {
+      "path": ".claude/settings.local.json",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".env.example",
+      "reason": "configuration-or-secret-risk"
+    },
+    {
+      "path": ".github/workflows/a11y.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": "deployments/docker/Dockerfile.backend",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "deployments/docker/Dockerfile.frontend",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "web/public/icons/icon.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "web/public/vite.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "web/src/assets/react.svg",
+      "reason": "visual-rights-review"
+    }
+  ],
+  "candidates": {
+    "learning": [
+      "internal/api/v1/handlers/course_home.go",
+      "internal/api/v1/handlers/course_paces.go",
+      "internal/api/v1/handlers/courses.go",
+      "internal/api/v1/handlers/courses_test.go",
+      "internal/api/v1/handlers/enrollment_terms.go",
+      "internal/api/v1/handlers/enrollments.go",
+      "internal/domain/models/course.go",
+      "internal/domain/models/course_home_button.go",
+      "internal/domain/models/course_pace.go",
+      "internal/domain/models/course_pace_module_item.go",
+      "internal/domain/models/course_visit.go",
+      "internal/domain/models/enrollment.go",
+      "internal/domain/models/enrollment_term.go",
+      "internal/domain/models/todays_lesson_override.go",
+      "internal/repository/course_pace_interfaces.go",
+      "internal/repository/postgres/course.go",
+      "internal/repository/postgres/course_home_button.go",
+      "internal/repository/postgres/course_pace.go",
+      "internal/repository/postgres/course_pace_module_item.go",
+      "internal/repository/postgres/course_visit.go",
+      "internal/repository/postgres/enrollment.go",
+      "internal/repository/postgres/enrollment_term.go",
+      "internal/repository/postgres/todays_lesson_override.go",
+      "internal/service/course_home_service.go",
+      "internal/service/course_pace_service.go",
+      "internal/service/course_service.go",
+      "internal/service/course_service_test.go",
+      "internal/service/enrollment_service.go",
+      "internal/service/enrollment_service_test.go",
+      "internal/service/enrollment_term_service.go",
+      "web/src/components/CourseDetail.jsx",
+      "web/src/components/CourseNav.jsx",
+      "web/src/components/CrossCourseWarningDialog.jsx",
+      "web/src/contexts/CourseUIContext.jsx",
+      "web/src/hooks/useCourseVisitTracker.js",
+      "web/src/hooks/useCrossCourseCheck.js",
+      "web/src/pages/CoursePacingPage.jsx",
+      "web/src/pages/CoursePage.jsx",
+      "web/src/pages/CourseSettingsPage.jsx",
+      "web/src/pages/CoursesPage.jsx",
+      "web/src/pages/EnrollmentTermsPage.jsx",
+      "web/src/utils/crossCourseLinks.js"
+    ],
+    "assessment": [
+      "internal/api/v1/handlers/custom_gradebook_columns.go",
+      "internal/api/v1/handlers/gradebook.go",
+      "internal/api/v1/handlers/quiz_question_groups.go",
+      "internal/api/v1/handlers/quiz_questions.go",
+      "internal/api/v1/handlers/quiz_statistics.go",
+      "internal/api/v1/handlers/quiz_submissions.go",
+      "internal/api/v1/handlers/quizzes.go",
+      "internal/api/v1/handlers/rubric_assessments.go",
+      "internal/api/v1/handlers/rubrics.go",
+      "internal/api/v1/handlers/speedgrader.go",
+      "internal/db/migrations/000005_custom_gradebook_columns.down.sql",
+      "internal/db/migrations/000005_custom_gradebook_columns.up.sql",
+      "internal/domain/models/custom_gradebook_column.go",
+      "internal/domain/models/grade_change_log.go",
+      "internal/domain/models/quiz.go",
+      "internal/domain/models/quiz_question.go",
+      "internal/domain/models/quiz_question_group.go",
+      "internal/domain/models/quiz_submission.go",
+      "internal/domain/models/quiz_submission_answer.go",
+      "internal/domain/models/rubric.go",
+      "internal/domain/models/rubric_assessment.go",
+      "internal/domain/models/rubric_association.go",
+      "internal/repository/postgres/custom_gradebook_column.go",
+      "internal/repository/postgres/grade_change_log.go",
+      "internal/repository/postgres/quiz.go",
+      "internal/repository/postgres/quiz_question.go",
+      "internal/repository/postgres/quiz_question_group.go",
+      "internal/repository/postgres/quiz_submission.go",
+      "internal/repository/postgres/quiz_submission_answer.go",
+      "internal/repository/postgres/rubric.go",
+      "internal/repository/postgres/rubric_assessment.go",
+      "internal/repository/postgres/rubric_association.go",
+      "internal/service/custom_gradebook_column_service.go",
+      "internal/service/mastery_gradebook_service.go",
+      "internal/service/quiz_service.go",
+      "internal/service/quiz_service_test.go",
+      "internal/service/rubric_service.go",
+      "internal/service/speedgrader_service.go",
+      "web/src/components/GradeInput.jsx",
+      "web/src/components/gradebook/CustomColumns.jsx",
+      "web/src/components/quiz/AutoSaveIndicator.jsx",
+      "web/src/components/quiz/QuestionPalette.jsx",
+      "web/src/components/quiz/QuizTimer.jsx",
+      "web/src/components/quiz/RestoreAnswersDialog.jsx",
+      "web/src/components/quiz/ShortcutsDialog.jsx",
+      "web/src/pages/GradebookPage.jsx",
+      "web/src/pages/MasteryGradebookPage.jsx",
+      "web/src/pages/QuizEditorPage.jsx",
+      "web/src/pages/QuizReviewPage.jsx",
+      "web/src/pages/QuizStatisticsPage.jsx",
+      "web/src/pages/QuizSubmissionsPage.jsx",
+      "web/src/pages/QuizTakePage.jsx",
+      "web/src/pages/QuizzesPage.jsx",
+      "web/src/pages/RubricsPage.jsx",
+      "web/src/pages/SpeedGraderPage.jsx",
+      "web/src/pages/StudentGradesPage.jsx"
+    ],
+    "media": [
+      "web/src/components/rce/EmbedMediaDialog.jsx"
+    ],
+    "authoring": [
+      "web/src/components/RichContentEditor.jsx",
+      "web/src/components/rce/RichContentEditorV2.jsx",
+      "web/src/components/settings/ButtonEditor.jsx",
+      "web/src/components/settings/OverrideEditor.jsx",
+      "web/src/pages/AppointmentGroupEditorPage.jsx",
+      "web/src/pages/MasteryPathsEditorPage.jsx",
+      "web/src/pages/PortfolioEditorPage.jsx",
+      "web/src/pages/QuizEditorPage.jsx"
+    ],
+    "commerce": [
+      "internal/domain/models/blueprint_subscription.go",
+      "internal/repository/postgres/blueprint_subscription.go"
+    ],
+    "gamification": [
+      "web/src/components/ui/badge.jsx"
+    ],
+    "intelligence": [
+      "internal/api/v1/handlers/ai_assist.go",
+      "internal/service/ai_assist_service.go",
+      "internal/service/ai_assist_service_test.go"
+    ],
+    "visual": [
+      "web/src/App.css",
+      "web/src/App.jsx",
+      "web/src/components/AdminNav.jsx",
+      "web/src/components/CommonsCard.jsx",
+      "web/src/components/CourseDetail.jsx",
+      "web/src/components/CourseNav.jsx",
+      "web/src/components/CrossCourseWarningDialog.jsx",
+      "web/src/components/DiscussionCheckpointsPanel.jsx",
+      "web/src/components/DocumentViewer.jsx",
+      "web/src/components/ErrorBoundary.jsx",
+      "web/src/components/FocusTrap.jsx",
+      "web/src/components/GradeInput.jsx",
+      "web/src/components/InstallPrompt.jsx",
+      "web/src/components/LanguageSwitcher.jsx",
+      "web/src/components/Layout.jsx",
+      "web/src/components/LiveRegion.jsx",
+      "web/src/components/MobileBottomNav.jsx",
+      "web/src/components/MobileBottomNav.test.jsx",
+      "web/src/components/ModuleSettingsModal.jsx",
+      "web/src/components/NotificationBell.jsx",
+      "web/src/components/OfflineIndicator.jsx",
+      "web/src/components/ProtectedRoute.jsx",
+      "web/src/components/ProtectedRoute.test.jsx",
+      "web/src/components/RichContentEditor.jsx",
+      "web/src/components/RichContentViewer.jsx",
+      "web/src/components/SkipToContent.jsx",
+      "web/src/components/SubmissionComments.jsx",
+      "web/src/components/SubmissionForm.jsx",
+      "web/src/components/ThemeToggle.jsx",
+      "web/src/components/appointments/SlotPicker.jsx",
+      "web/src/components/gradebook/CustomColumns.jsx",
+      "web/src/components/home/HomeButton.jsx",
+      "web/src/components/home/HomeEngine.jsx",
+      "web/src/components/home/K2Layout.jsx",
+      "web/src/components/home/ModeAware.jsx",
+      "web/src/components/k2/PictureCue.jsx",
+      "web/src/components/k2/ReadAloudButton.jsx",
+      "web/src/components/mastery/ProficiencyDot.jsx",
+      "web/src/components/mastery/ScoreRangeRow.jsx",
+      "web/src/components/pairing/GenerateCodeDialog.jsx",
+      "web/src/components/pairing/RedeemCodeForm.jsx",
+      "web/src/components/quiz/AutoSaveIndicator.jsx",
+      "web/src/components/quiz/QuestionPalette.jsx",
+      "web/src/components/quiz/QuizTimer.jsx",
+      "web/src/components/quiz/RestoreAnswersDialog.jsx",
+      "web/src/components/quiz/ShortcutsDialog.jsx",
+      "web/src/components/rce/ContentPicker.jsx",
+      "web/src/components/rce/EmbedMediaDialog.jsx",
+      "web/src/components/rce/MathInputDialog.jsx",
+      "web/src/components/rce/RCEToolbar.jsx",
+      "web/src/components/rce/RestoreAutosaveModal.jsx",
+      "web/src/components/rce/RichContentEditorV2.jsx",
+      "web/src/components/rce/math/PaletteButton.jsx",
+      "web/src/components/settings/ButtonEditor.jsx",
+      "web/src/components/settings/ColorPicker.jsx",
+      "web/src/components/settings/IconPicker.jsx",
+      "web/src/components/settings/OverrideEditor.jsx",
+      "web/src/components/ui/avatar.jsx",
+      "web/src/components/ui/badge.jsx",
+      "web/src/components/ui/button.jsx",
+      "web/src/components/ui/card.jsx",
+      "web/src/components/ui/dialog.jsx",
+      "web/src/components/ui/dropdown-menu.jsx",
+      "web/src/components/ui/input.jsx",
+      "web/src/components/ui/label.jsx",
+      "web/src/components/ui/popover.jsx",
+      "web/src/components/ui/separator.jsx",
+      "web/src/components/ui/skeleton.jsx",
+      "web/src/components/ui/toast.jsx",
+      "web/src/components/ui/toaster.jsx",
+      "web/src/components/ui/tooltip.jsx",
+      "web/src/contexts/AuthContext.jsx",
+      "web/src/contexts/AuthContext.test.jsx",
+      "web/src/contexts/CourseUIContext.jsx",
+      "web/src/contexts/FeatureFlagContext.jsx",
+      "web/src/contexts/ReadingPrefsContext.jsx",
+      "web/src/contexts/ThemeContext.jsx",
+      "web/src/index.css",
+      "web/src/main.jsx",
+      "web/src/pages/AccessTokensPage.jsx",
+      "web/src/pages/AccommodationsPage.jsx",
+      "web/src/pages/AnalyticsPage.jsx",
+      "web/src/pages/AnnouncementsPage.jsx",
+      "web/src/pages/AppointmentGroupEditorPage.jsx",
+      "web/src/pages/AppointmentGroupsPage.jsx",
+      "web/src/pages/AssignmentOverridesPage.jsx",
+      "web/src/pages/AssignmentPage.jsx",
+      "web/src/pages/AssignmentsPage.jsx",
+      "web/src/pages/AttendancePage.jsx",
+      "web/src/pages/AuditLogPage.jsx",
+      "web/src/pages/AuthProvidersPage.jsx",
+      "web/src/pages/BlueprintPage.jsx",
+      "web/src/pages/CalendarPage.jsx",
+      "web/src/pages/CollaborationsPage.jsx",
+      "web/src/pages/CommonsPage.jsx",
+      "web/src/pages/CommonsPublishPage.jsx",
+      "web/src/pages/ConferencesPage.jsx",
+      "web/src/pages/ContentImportPage.jsx",
+      "web/src/pages/CoursePacingPage.jsx",
+      "web/src/pages/CoursePage.jsx",
+      "web/src/pages/CourseSettingsPage.jsx",
+      "web/src/pages/CoursesPage.jsx",
+      "web/src/pages/CustomRolesPage.jsx",
+      "web/src/pages/DashboardPage.jsx",
+      "web/src/pages/DashboardPage.test.jsx",
+      "web/src/pages/DeveloperKeysPage.jsx",
+      "web/src/pages/DiscussionTopicPage.jsx",
+      "web/src/pages/DiscussionTopicPageV2.jsx",
+      "web/src/pages/DiscussionsPage.jsx",
+      "web/src/pages/DocViewerPage.jsx",
+      "web/src/pages/EnrollmentTermsPage.jsx",
+      "web/src/pages/ExternalToolsPage.jsx",
+      "web/src/pages/FERPAPage.jsx",
+      "web/src/pages/FeatureFlagsPage.jsx",
+      "web/src/pages/FilesPage.jsx",
+      "web/src/pages/GradebookPage.jsx",
+      "web/src/pages/GradingPeriodsPage.jsx",
+      "web/src/pages/GraphiQLPage.jsx",
+      "web/src/pages/GroupsPage.jsx",
+      "web/src/pages/InboxPage.jsx",
+      "web/src/pages/LearningOutcomesPage.jsx",
+      "web/src/pages/LoginPage.jsx",
+      "web/src/pages/LoginPage.test.jsx",
+      "web/src/pages/LoginPageSSO.jsx",
+      "web/src/pages/MasteryGradebookPage.jsx",
+      "web/src/pages/MasteryPathsEditorPage.jsx",
+      "web/src/pages/ModulesPage.jsx",
+      "web/src/pages/NotFoundPage.jsx",
+      "web/src/pages/NotificationDeliveryPage.jsx",
+      "web/src/pages/NotificationPreferencesPage.jsx",
+      "web/src/pages/NotificationsPage.jsx",
+      "web/src/pages/ObserverDashboardPage.jsx",
+      "web/src/pages/OneRosterPage.jsx",
+      "web/src/pages/OutcomeProficiencyPage.jsx",
+      "web/src/pages/PageDetailPage.jsx",
+      "web/src/pages/PagesPage.jsx",
+      "web/src/pages/ParentalConsentPage.jsx",
+      "web/src/pages/PeoplePage.jsx",
+      "web/src/pages/PortfolioEditorPage.jsx",
+      "web/src/pages/PortfolioPublicPage.jsx",
+      "web/src/pages/PortfoliosPage.jsx",
+      "web/src/pages/PublicPageView.jsx",
+      "web/src/pages/QuestionBanksPage.jsx",
+      "web/src/pages/QuizEditorPage.jsx",
+      "web/src/pages/QuizReviewPage.jsx",
+      "web/src/pages/QuizStatisticsPage.jsx",
+      "web/src/pages/QuizSubmissionsPage.jsx",
+      "web/src/pages/QuizTakePage.jsx",
+      "web/src/pages/QuizzesPage.jsx",
+      "web/src/pages/ReadingPreferencesPage.jsx",
+      "web/src/pages/RubricsPage.jsx",
+      "web/src/pages/SISImportPage.jsx",
+      "web/src/pages/SetupWizardPage.jsx",
+      "web/src/pages/SmartSearchPage.jsx",
+      "web/src/pages/SpeedGraderPage.jsx",
+      "web/src/pages/StudentGradesPage.jsx",
+      "web/src/pages/SyllabusPage.jsx",
+      "web/src/styles/reading-prefs.css",
+      "web/src/test/test-utils.jsx"
+    ]
+  },
+  "status": "Static reference only; candidates are not approved or integrated."
+}

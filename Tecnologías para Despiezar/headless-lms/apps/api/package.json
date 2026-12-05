@@ -1,0 +1,39 @@
+{
+  "name": "@headless-lms/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/main.ts | pino-pretty",
+    "build": "tsdown",
+    "start": "node --env-file=../../.env dist/main.js",
+    "gen:openapi": "tsx --env-file=../../.env scripts/gen-openapi.ts",
+    "gen:mcp-docs": "tsx scripts/gen-mcp-docs.ts",
+    "test": "vitest run",
+    "lint": "eslint src",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:migrate": "tsx --env-file=../../.env ../../packages/cli/src/index.ts migrate"
+  },
+  "dependencies": {
+    "@headless-lms/adapter-body-markdown": "workspace:*",
+    "@headless-lms/adapter-defaults": "workspace:*",
+    "@headless-lms/adapter-email-resend": "workspace:*",
+    "@headless-lms/adapter-email-templates": "workspace:*",
+    "@headless-lms/adapter-push": "workspace:*",
+    "@headless-lms/adapter-pubsub-postgres": "workspace:*",
+    "@headless-lms/adapter-storage-minio": "workspace:*",
+    "@headless-lms/adapter-workflow-hatchet": "workspace:*",
+    "@headless-lms/plugin-slack": "workspace:*",
+    "@headless-lms/server": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "pino-pretty": "^13.0.0",
+    "tsdown": "^0.22.9",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
