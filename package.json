@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.mjs",
+    "start": "node --experimental-strip-types --env-file-if-exists=.env server.mjs",
     "test": "node --test"
   },
   "engines": {

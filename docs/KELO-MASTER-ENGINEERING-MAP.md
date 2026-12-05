@@ -4,6 +4,7 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 | Qué buscas | Dónde empezar | Símbolo / responsabilidad |
 |---|---|---|
 | App comercial, login, administración | site/index.html, site/app.js, site/style.css | login, restore, enter, mountTeam, renderTeamDirectory, openSellerEditor, loadTeam |
+| KELO P2P / Transfer | site/core/p2p-engine.js, p2p-transfer.js, p2p-identity.js, p2p-panel.js; src/p2p.mjs | Motor compartido, identidad ECDSA local, DataChannels por bloques y señalización autenticada; reutiliza broker e ICE de remote-engine. Evidencia y límites en modules/remote-engine/docs/P2P-VALIDATION.md |
 | Control remoto de pantalla | modules/remote-engine/ | Motor WebRTC, broker y agente visible. No reemplaza computer-power |
 | Control de computadora | site/core/computer-power.js; src/computer-power.mjs; scripts/computer-agent.ps1 | Panel admin, relay /computer-api y agente Windows saliente; propietario validado en Supabase; encendido pendiente de emisor LAN |
 | Inicio y práctica | site/core/community-home.js, site/app.js | drawHome, homeAction, demoEnabled, practice |

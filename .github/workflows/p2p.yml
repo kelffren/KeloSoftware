@@ -1,0 +1,32 @@
+name: KELO P2P Engine
+on:
+  push:
+    branches: [feat/kelo-p2p-transfer]
+  pull_request:
+    paths:
+      - 'site/core/p2p-*'
+      - 'site/app.js'
+      - 'site/index.html'
+      - 'src/p2p.mjs'
+      - 'modules/remote-engine/**'
+      - 'tests/p2p*'
+      - 'scripts/p2p-*'
+      - 'server.mjs'
+      - '.github/workflows/p2p.yml'
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: node --check site/app.js && node --check site/core/p2p-panel.js && node --check server.mjs
+      - run: node --test tests/p2p.test.mjs tests/p2p-http.test.mjs tests/remote-pairing.test.mjs
+      - run: npm install --no-save --ignore-scripts playwright@1.61.1 uqr@0.1.2
+      - run: node --experimental-strip-types --test modules/remote-engine/tests/protocol.test.ts
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/p2p-browser-test.mjs

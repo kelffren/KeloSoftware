@@ -1,5 +1,14 @@
 # INTEGRATION.md — contrato para ChatGPT
 
+## Integración P2P añadida 2026-12-04
+
+`src/p2p.mjs` reutiliza este broker y `protocol/ice.ts` en Render bajo
+`/p2p-api/v1`, autenticando propietario mediante Supabase. El botón KELO P2P
+en Business OS usa la fachada `site/core/p2p-engine.js` y KELO Transfer.
+Consultar [validación y límites](P2P-VALIDATION.md) antes de afirmar despliegue
+o conectividad Windows–iPhone. [Investigación](P2P-RESEARCH.md).
+La referencia Remote de lienzo sigue siendo demo; no se activa captura Windows.
+
 Grok entrega el motor. ChatGPT lo conecta a KELO Business OS. No hace falta reconstruir captura, órdenes, QR ni el broker.
 
 ## Qué está implementado

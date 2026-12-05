@@ -88,11 +88,20 @@ export function createBroker(options: BrokerOptions = {}) {
   const sessions = new Map<string, SessionRecord>();
   const tokens = new Map<string, { id: string; role: "host" | "viewer" }>();
   const issues = new Map<string, number[]>();
+  let pendingCreates = 0;
 
   function sweep() {
     const time = now();
+    for (const [owner, stamps] of issues) if (!stamps.some(stamp => time - stamp < 60_000)) issues.delete(owner);
     for (const session of sessions.values()) {
-      if (DEAD.has(session.state)) continue;
+      if (DEAD.has(session.state)) {
+        if (time > session.expiresAt + 60_000) {
+          sessions.delete(session.id);
+          tokens.delete(session.hostToken);
+          if (session.viewerToken) tokens.delete(session.viewerToken);
+        }
+        continue;
+      }
       if (time > session.expiresAt) {
         session.state = "expired";
         session.audit.push({ at: time, event: "expired" });
@@ -106,8 +115,9 @@ export function createBroker(options: BrokerOptions = {}) {
     return count;
   }
 
-  function lookup(token: string) {
-    const found = tokens.get(token);
+  async function lookup(token: string) {
+    if (typeof token !== "string") return null;
+    const found = tokens.get(await sha256Hex(token));
     if (!found) return null;
     const session = sessions.get(found.id);
     if (!session) return null;
@@ -118,6 +128,8 @@ export function createBroker(options: BrokerOptions = {}) {
     const inbox = role === "host" ? session.viewerInbox : session.hostInbox;
     inbox.push(message);
     if (inbox.length > 200) inbox.splice(0, inbox.length - 200);
+    // Keep the free signaling process bounded even if a peer stops polling.
+    while (inbox.length > 1 && JSON.stringify(inbox).length > 256_000) inbox.shift();
   }
 
   return {
@@ -134,7 +146,8 @@ export function createBroker(options: BrokerOptions = {}) {
       const time = now();
       const recent = (issues.get(ownerKey) ?? []).filter((stamp) => time - stamp < 60_000);
       if (recent.length >= 8) return { error: "rate" };
-      if (activeCount() >= maxSessions) return { error: "capacity" };
+      if (activeCount() + pendingCreates >= maxSessions) return { error: "capacity" };
+      pendingCreates += 1;
       recent.push(time);
       issues.set(ownerKey, recent);
       const code = generatePairCode();
@@ -159,12 +172,15 @@ export function createBroker(options: BrokerOptions = {}) {
         viewerSignals: [],
         audit: [{ at: time, event: "created" }],
       };
+      const hostToken = session.hostToken;
       sessions.set(session.id, session);
-      tokens.set(session.hostToken, { id: session.id, role: "host" });
+      pendingCreates -= 1;
+      tokens.set(await sha256Hex(session.hostToken), { id: session.id, role: "host" });
+      session.hostToken = await sha256Hex(hostToken);
       return {
         sessionId: session.id,
         code,
-        hostToken: session.hostToken,
+        hostToken,
         expiresAt: session.expiresAt,
         mode: session.mode,
         state: "waiting",
@@ -184,13 +200,17 @@ export function createBroker(options: BrokerOptions = {}) {
       if (!isPairCodeShape(input.code)) return reject();
       const hash = await sha256Hex(normalizePairCode(input.code));
       if (!timingSafeEqualHex(hash, session.codeHash)) return reject();
+      // Recheck after asynchronous digest: only one concurrent redemption may win.
+      if (session.codeUsed || session.state !== "waiting") return null;
       session.codeUsed = true;
       session.viewerToken = randomHex(32);
       session.state = "authorized";
       session.viewerSeen = now();
-      tokens.set(session.viewerToken, { id: session.id, role: "viewer" });
+      tokens.set(await sha256Hex(session.viewerToken), { id: session.id, role: "viewer" });
       session.audit.push({ at: now(), event: "authorized" });
-      return { viewerToken: session.viewerToken, sessionId: session.id, state: "authorized" };
+      const viewerToken = session.viewerToken;
+      session.viewerToken = await sha256Hex(viewerToken);
+      return { viewerToken, sessionId: session.id, state: "authorized" };
     },
 
     async postSignal(input: {
@@ -199,7 +219,7 @@ export function createBroker(options: BrokerOptions = {}) {
       payload: unknown;
     }): Promise<{ ok: true; seq: number } | { ok: false; error: string }> {
       sweep();
-      const found = lookup(input.token);
+      const found = await lookup(input.token);
       if (!found) return { ok: false, error: "unauthorized" };
       const { session, role } = found;
       if (DEAD.has(session.state)) return { ok: false, error: session.state };
@@ -241,7 +261,7 @@ export function createBroker(options: BrokerOptions = {}) {
       { ok: true; state: SessionState; mode: "demo" | "real"; messages: SignalMessage[] } | { ok: false; error: string }
     > {
       sweep();
-      const found = lookup(input.token);
+      const found = await lookup(input.token);
       if (!found) return { ok: false, error: "unauthorized" };
       const { session, role } = found;
       const time = now();
@@ -261,7 +281,7 @@ export function createBroker(options: BrokerOptions = {}) {
 
     async revoke(input: { hostToken: string }): Promise<boolean> {
       sweep();
-      const found = lookup(input.hostToken);
+      const found = await lookup(input.hostToken);
       if (!found || found.role !== "host" || DEAD.has(found.session.state)) return false;
       found.session.state = "revoked";
       found.session.audit.push({ at: now(), event: "revoked" });
@@ -270,7 +290,7 @@ export function createBroker(options: BrokerOptions = {}) {
 
     async end(input: { token: string }): Promise<boolean> {
       sweep();
-      const found = lookup(input.token);
+      const found = await lookup(input.token);
       if (!found || DEAD.has(found.session.state)) return false;
       found.session.state = "ended";
       found.session.audit.push({ at: now(), event: "ended" });

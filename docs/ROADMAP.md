@@ -36,3 +36,15 @@ Para cada función que se toque, anotar por separado el estado de demo, el estad
 Demo de chats: pendientes por vendedor, decisión motivada, asignación entre vendedores y avisos internos individuales. En real siguen pendientes los motivos y las notificaciones de esta demo.
 
 | Control de computadora del administrador | Interfaz de encender/apagar con confirmación y simulación aislada, probada a 390 y 1280 px | Relay de apagado y comprobación implementado para propietario; agente Windows con credencial DPAPI. Encendido pendiente | Verificar agente en despliegue, identificar router/emisor LAN y probar activación desde suspensión |
+
+## KELO P2P Engine · prioridad del propietario, 2026-12-04
+
+KELO Transfer es el laboratorio inicial del transporte compartido. Implementados
+API autenticada de señalización, identidad firmada local, confianza explícita,
+transferencia por bloques, permisos de recepción, pausa/reanudación de sesión
+y diagnóstico ICE. Pruebas automatizadas y loopback WebRTC 1/100 MiB pasan;
+Windows–iPhone/5G y despliegue productivo pendientes. Ver
+[validación](../modules/remote-engine/docs/P2P-VALIDATION.md) y
+[decisiones tecnológicas](../modules/remote-engine/docs/P2P-RESEARCH.md).
+No cerrar fase hasta transferencia íntegra directa entre redes diferentes.
+Remote real, AI, Meet y Home deben reutilizar esta fachada; no habilitados aquí.

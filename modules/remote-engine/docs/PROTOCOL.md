@@ -1,5 +1,23 @@
 # PROTOCOL.md — KELO Remote Engine
 
+## Extensión KELO P2P / Transfer v1
+
+El adaptador `/p2p-api/v1` usa el mismo broker, requiere bearer Supabase del
+propietario en todas las rutas y no admite cargas de archivo ni mensajes de
+aplicación. Los tokens de sesión se guardan como hashes también en memoria.
+SDP `offer/answer` en P2P añade `identity: {publicKey, context, counter, signature}`:
+JWK público ECDSA P-256, contexto `sessionId:host|viewer`, contador creciente y
+firma SHA-256/ECDSA hexadecimal sobre JSON
+`["kelo-p2p-identity-v1",context,counter,type,sdp]`. El receptor verifica firma y
+anti-replay antes de `setRemoteDescription`. La referencia demo conserva SDP sin
+esta extensión; no puede usarse como cliente Transfer autenticado.
+
+`kelo-transfer-v1` transporta metadatos y bloques exclusivamente por DTLS/SCTP.
+Ver [P2P-VALIDATION](P2P-VALIDATION.md) para ACK persistido, límites, reanudación,
+verificación de huellas, confianza local y pruebas físicas pendientes. El
+estado `live` del broker significa que hubo respuesta SDP; la UI P2P no lo
+interpreta como una conexión de transporte comprobada.
+
 Contrato de comunicación entre el agente (host) y el visor. La señalización y el medio van separados. Este documento es la pieza que ChatGPT integra con Render y Supabase sin reescribir el motor.
 
 ## Transportes
