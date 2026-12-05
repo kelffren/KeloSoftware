@@ -1,0 +1,37 @@
+{
+  "task": "20261205-chatgpt-academy-foundation-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "branch": "feat/kelo-academy-foundation-20261205",
+  "base": "7f9e03ad44184146b2ccc49bc8034f76267556f4",
+  "summary": "Prueba de navegador y contratos integrada en CI existente",
+  "paths": [
+    ".github/workflows/modular-checks.yml",
+    "tests/academy-browser.py"
+  ],
+  "changes": [
+    "Añadido smoke Chromium en 390px y pruebas unitarias Academy/Guardian al workflow ya existente",
+    "Publicación de núcleo en b556011, PR #86"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python -m py_compile tests/academy-browser.py",
+      "result": "PASS",
+      "evidence": "Sintaxis local"
+    },
+    {
+      "command": "Chromium local",
+      "result": "SKIP",
+      "evidence": "Binario no instalado; CI debe ejecutar prueba real"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar CI remoto y estado de merge",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-05T17:08:45.168Z",
+  "previous": "2bd6e5b987fb8eafd6591184f92bcdc829098880bb45e955d0a9385869cc2fd8"
+}
