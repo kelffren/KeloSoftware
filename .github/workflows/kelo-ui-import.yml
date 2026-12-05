@@ -1,0 +1,34 @@
+name: Import KELO AI UI references
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/kelo-ui-import.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import source without executing it
+        run: |
+          set -euo pipefail
+          mkdir -p modules/ai-ui-lab
+          for spec in sachinandan-05/gptClone:gpt-clone Chirag-kadajji/ChatGPT-UI-Clone:chatgpt-ui-clone; do
+            upstream=${spec%:*}
+            name=${spec#*:}
+            tmp=$(mktemp -d)
+            git clone --depth 1 "https://github.com/$upstream.git" "$tmp"
+            dest="modules/ai-ui-lab/$name"
+            mkdir -p "$dest"
+            git -C "$tmp" archive HEAD | tar -x -C "$dest" --exclude='*.db' --exclude='.env*'
+            printf '%s\n%s\n' "https://github.com/$upstream" "$(git -C "$tmp" rev-parse HEAD)" > "$dest/UPSTREAM.txt"
+            rm -rf "$tmp"
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "lab/ai-ui-import-${GITHUB_RUN_ID}"
+          git add modules/ai-ui-lab
+          git commit -m 'Import upstream UI references for isolated review'
+          git push origin HEAD
