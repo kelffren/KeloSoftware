@@ -40,3 +40,5 @@ Implementación local real, sin instalar LMS externos, dependencias nuevas ni ll
 - Atribuciones y archivos exactos: [fuentes](KELO-ACADEMY-SOURCES.md). No copia de identidad visual, marcas, imágenes o fuentes de terceros.
 - Pruebas unitarias 12/12 Academy y 26/26 Core; Guardian 13 contratos compatibles. Prueba navegador ampliada para CI; entorno local sin binario Chromium funcional. Pendiente verificación remota y dispositivo físico.
 - Próximos: autenticación y RLS, autoría publicada con permisos, contenido OER verificado, vídeo/PDF interno real, tutor IA y comercio sandbox, certificación server-side. No afirmar que existan todavía.
+
+CI remoto sobre f0921bb2170b4f21c8908f9c3d4e792e6c4afdda / PR #88: Modular checks 47548731711 PASS (Chromium 390px: examen, autoevaluación, constancia y autoría con exportación, persistencia, flujos previos y sin overflow); Inbox CI 47548731640 PASS y Agent Ledger 47548731706 PASS. Se mantiene revisión del iPhone físico y despliegue tras merge.
