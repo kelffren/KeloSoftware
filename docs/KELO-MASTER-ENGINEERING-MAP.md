@@ -138,3 +138,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Tool Engine fase 3 (2026-12-05 UTC)
 - `local_mcp.py` comparte `promotional_image` (medición y ajuste de texto), `poster_pdf` y `promo_video` (Pillow + FFmpeg, 720×1280). `worker.py` anuncia según dependencias y reintenta solo transferencia idempotente; `tool-bridge.mjs` admite dos nuevos contratos, cancelación de pendientes y protege lease ante cambio de equipo. `site/core/kelo-ai-chat.js`: formularios, borradores efímeros y cancelar; `site/recursos/index.html`: enlace ZIP. Tests HTTP reales de cuatro formatos y pérdida intencionada de ACK; sin cola durable.
+
+## PDF reference technology (isolated)
+- `Tecnologías para Despiezar/pdfcraft-rust/` and `Tecnologías para Despiezar/embedpdf/`: upstream source snapshots; `UPSTREAM.txt` records URL/SHA. `.github/workflows/kelo-pdf-import.yml`: import workflow verified run 47492268246. EmbedPDF packages only; no FCL server. Not a runtime module; dependency review pending.
