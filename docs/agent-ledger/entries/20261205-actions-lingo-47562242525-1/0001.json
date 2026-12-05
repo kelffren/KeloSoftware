@@ -1,0 +1,22 @@
+{
+  "task": "20261205-actions-lingo-47562242525-1",
+  "agent": "GitHub Actions",
+  "model": "deterministic",
+  "type": "START",
+  "branch": "main",
+  "base": "ae3c72a679436d2da625678eda42f34356f3da4b",
+  "summary": "Import Lingo for isolated review",
+  "paths": [
+    "Tecnologías para Despiezar/lingo/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verify MIT and import static source",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T19:54:23.369Z",
+  "previous": null
+}

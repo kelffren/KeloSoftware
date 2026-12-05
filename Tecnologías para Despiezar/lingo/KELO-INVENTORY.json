@@ -1,0 +1,949 @@
+{
+  "upstream": "sanidhyy/duolingo-clone",
+  "sha": "d55da9588f92f08b3c704bd7efbf0bf131c0e5ca",
+  "license_blob": "8d0f5f0c2b21dd054e97bc52aa91ab1700308cc7",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "29926e4c6e2e7e652dce2e215888e14706447a8ab884fa023a5e69529f278c5a",
+      "size": 443
+    },
+    {
+      "path": ".prettierrc.json",
+      "sha256": "b04bf28e18bed45135628ca1c2cae519d7de61fa8cb86dae0b1d0fe2f7f5cd9c",
+      "size": 159
+    },
+    {
+      "path": ".vscode/settings.json",
+      "sha256": "cfad35fa29c9ff08ca305752e1f64950363768a7ac8f7ead14bbdd3977193eee",
+      "size": 461
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "sha256": "9da3a604d614b51aac16d64c16f315c71d793a15210dddbf430fa5a3dae7bb61",
+      "size": 4952
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "806940009b51e56b2cfdd143191c6b4fdc33b68bd5ae870644fab7ec729aa87c",
+      "size": 8569
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "e3bad28ea75195ea0dd197d64f21cefbd4b51a9f9feee7e2b0e775edbe37b2a6",
+      "size": 1077
+    },
+    {
+      "path": "SECURITY.md",
+      "sha256": "9575848dbc1838a7e10dcf07579b67ea03f3fc1874dfc4038a544c76f03ef941",
+      "size": 441
+    },
+    {
+      "path": "actions/challenge-progress.ts",
+      "sha256": "38fce20ff06e2683df9deb9b47b248b65ce5d7e77c786dd06b28e7ed3fb58f9d",
+      "size": 2371
+    },
+    {
+      "path": "actions/user-progress.ts",
+      "sha256": "c32641992dc63e753e020d8b443a79845dfcc130c4f43f35bdb3ca0309a80a87",
+      "size": 3553
+    },
+    {
+      "path": "actions/user-subscription.ts",
+      "sha256": "1ed48f504eed02064db6ec6cab47cdf5c586d3cb85c95ec1528705845c3d62a7",
+      "size": 1515
+    },
+    {
+      "path": "app/(auth)/header.tsx",
+      "sha256": "b85eafc50d8b2657f4602e5004bcae0d1754c7f7802903f135be483e599b5217",
+      "size": 2157
+    },
+    {
+      "path": "app/(auth)/layout.tsx",
+      "sha256": "9fc859df3582bafffece559239103f2c55419296f26bf5845889a447546174e6",
+      "size": 375
+    },
+    {
+      "path": "app/(auth)/sign-in/[[...sign-in]]/page.tsx",
+      "sha256": "cf70a60448982dbc7437f3e1255337dcaff2cf112e2030990bd8b5fc93ea6b05",
+      "size": 120
+    },
+    {
+      "path": "app/(auth)/sign-up/[[...sign-up]]/page.tsx",
+      "sha256": "c89ff93c6266253a31d09d7cb50321e47e7a2bd3dc2ae292409b589868a4eaf4",
+      "size": 120
+    },
+    {
+      "path": "app/(main)/courses/card.tsx",
+      "sha256": "7b0fe29c832ff98392a7bb7a33946a0b42072b173ed99328cc72772b943498e3",
+      "size": 1251
+    },
+    {
+      "path": "app/(main)/courses/list.tsx",
+      "sha256": "e4e1f05b6677069718a4b4a37447ee4d2f9f5b6999e626e3ab428be543aa55ec",
+      "size": 1238
+    },
+    {
+      "path": "app/(main)/courses/loading.tsx",
+      "sha256": "7776a7a1effdbf963a2167aaa25bd42b0db3c81b93164254dc8c4b6b8bbeda86",
+      "size": 260
+    },
+    {
+      "path": "app/(main)/courses/page.tsx",
+      "sha256": "954824e8415dff9cc9247caf2221392d5ffc074b45e97a2e29f82319390f3c52",
+      "size": 656
+    },
+    {
+      "path": "app/(main)/layout.tsx",
+      "sha256": "436b7d52da407bd830155954ae83d19fdf3b767f3e4e6a74619b928589ae2eb8",
+      "size": 500
+    },
+    {
+      "path": "app/(main)/leaderboard/loading.tsx",
+      "sha256": "7776a7a1effdbf963a2167aaa25bd42b0db3c81b93164254dc8c4b6b8bbeda86",
+      "size": 260
+    },
+    {
+      "path": "app/(main)/leaderboard/page.tsx",
+      "sha256": "b75b3dfda72bbefc2b4b2bbe872ccacfe0b35513c757c409e50188d3a52b9ae8",
+      "size": 2889
+    },
+    {
+      "path": "app/(main)/learn/header.tsx",
+      "sha256": "b24625e788e6bd02d296ee1184a053294d709416d2d510e7c0b91de67a4e9315",
+      "size": 661
+    },
+    {
+      "path": "app/(main)/learn/lesson-button.tsx",
+      "sha256": "1155dfc19c62f65c0c8b408867ea9a3f05e5bc0725800d5907e0a6a73e087575",
+      "size": 3515
+    },
+    {
+      "path": "app/(main)/learn/loading.tsx",
+      "sha256": "7776a7a1effdbf963a2167aaa25bd42b0db3c81b93164254dc8c4b6b8bbeda86",
+      "size": 260
+    },
+    {
+      "path": "app/(main)/learn/page.tsx",
+      "sha256": "22e4d8abc7fcc0e410a0b98fbe6c8145ea5ebfddd0f87f7272a530d8036b46eb",
+      "size": 2214
+    },
+    {
+      "path": "app/(main)/learn/unit-banner.tsx",
+      "sha256": "d57a03fce5d95f48058958b6b4beb49d98c9584b4e44c656413d8e26d21a8004",
+      "size": 838
+    },
+    {
+      "path": "app/(main)/learn/unit.tsx",
+      "sha256": "8cfa358ba8d980d69b3fa2f8b8a9d285abb5e523b7e985203481dababf187530",
+      "size": 1243
+    },
+    {
+      "path": "app/(main)/quests/loading.tsx",
+      "sha256": "7776a7a1effdbf963a2167aaa25bd42b0db3c81b93164254dc8c4b6b8bbeda86",
+      "size": 260
+    },
+    {
+      "path": "app/(main)/quests/page.tsx",
+      "sha256": "118d03085760bca2b2303d694829b08d84b6e1d11bd70c449e9248a2a4f0ef5f",
+      "size": 2602
+    },
+    {
+      "path": "app/(main)/shop/items.tsx",
+      "sha256": "61766fe95be1ed0c4c7549345e4ef3d77f4f57cb28c7261f01f64fc9064d22a3",
+      "size": 2561
+    },
+    {
+      "path": "app/(main)/shop/loading.tsx",
+      "sha256": "7776a7a1effdbf963a2167aaa25bd42b0db3c81b93164254dc8c4b6b8bbeda86",
+      "size": 260
+    },
+    {
+      "path": "app/(main)/shop/page.tsx",
+      "sha256": "3e2a5bdea9c34d3dd3c1c8906775753a0aab54ac6e436832b5b215948f1e15ec",
+      "size": 1846
+    },
+    {
+      "path": "app/(marketing)/footer.tsx",
+      "sha256": "baa151810c32a5521abab858ba948a092efef03ff3575d58fba4edf3ce7d0219",
+      "size": 1742
+    },
+    {
+      "path": "app/(marketing)/header.tsx",
+      "sha256": "0536921f4829ef4585be334933d07c4effc9b47d12e9604b437a950351e6ccf7",
+      "size": 2275
+    },
+    {
+      "path": "app/(marketing)/layout.tsx",
+      "sha256": "9af9d293f27c56fd5d58e9d96b8bed46d6f384340ea3ea4ec58ff6cc5baea997",
+      "size": 438
+    },
+    {
+      "path": "app/(marketing)/page.tsx",
+      "sha256": "761116627a528b2bd9407dcec8c752d054eb21701fa68e8837693c9055886445",
+      "size": 1877
+    },
+    {
+      "path": "app/admin/app-content.tsx",
+      "sha256": "bf7aba62074a94c843eaa93699fe95614387e38cfc45673a703d9a86e6f6d53e",
+      "size": 1986
+    },
+    {
+      "path": "app/admin/app.tsx",
+      "sha256": "a1329660f3a70a16eeae0ea5ebffb82fcd28bb144519e265af9d701806c2cf7f",
+      "size": 183
+    },
+    {
+      "path": "app/admin/challenge/create.tsx",
+      "sha256": "45e3da5b63cc076562f8f979e2faca8eb430d7718665992d2c1be34fe1a9cd98",
+      "size": 772
+    },
+    {
+      "path": "app/admin/challenge/edit.tsx",
+      "sha256": "9b595dbad5f82ed5f30f745b4adb57250a0749f4ace7251f9fa1dc391942dde1",
+      "size": 764
+    },
+    {
+      "path": "app/admin/challenge/list.tsx",
+      "sha256": "2ceb081e29693d2519306739596034233794425690691079968670774ec68d34",
+      "size": 687
+    },
+    {
+      "path": "app/admin/challengeOption/create.tsx",
+      "sha256": "3681ab4169e911bc50eef4ef2c54454020ff5bfc58dea408c5a3f3fc4abf2a5e",
+      "size": 570
+    },
+    {
+      "path": "app/admin/challengeOption/edit.tsx",
+      "sha256": "3b526b4babe0b3727096b298cfe4b01d3b691b10e79a7596a3db81de246ca46f",
+      "size": 562
+    },
+    {
+      "path": "app/admin/challengeOption/list.tsx",
+      "sha256": "fff4564fbe2725fa8448f6d95051faaa587a13179fd473b9eaaf8f3920222550",
+      "size": 516
+    },
+    {
+      "path": "app/admin/course/create.tsx",
+      "sha256": "c97cc98b6f49f71b2d0acc484508f37620a6c71871f17bf094dafcb52885b575",
+      "size": 346
+    },
+    {
+      "path": "app/admin/course/edit.tsx",
+      "sha256": "e25a48eca6b8f3ccaf965ed0f4dac9e10d452d126f7cd193812ff18d526555b4",
+      "size": 433
+    },
+    {
+      "path": "app/admin/course/list.tsx",
+      "sha256": "fa04475d7b6f33da2a42f5573ba240ca828954e4fdad43c65acbc83fe44cbfb2",
+      "size": 311
+    },
+    {
+      "path": "app/admin/lesson/create.tsx",
+      "sha256": "b5ac3a7154cee9169799b2b59bff12cb50a8c356d1ad21ba182e0238c00d0ec6",
+      "size": 446
+    },
+    {
+      "path": "app/admin/lesson/edit.tsx",
+      "sha256": "cd426e1d1f8149e7bb455c4051fa287cc4319652a3c721df576f8ebc6bee2b7c",
+      "size": 509
+    },
+    {
+      "path": "app/admin/lesson/list.tsx",
+      "sha256": "a53ab91e9a092f685228961004e29ee832ba6bef0222f2bf3323888d8caff472",
+      "size": 398
+    },
+    {
+      "path": "app/admin/page.tsx",
+      "sha256": "8fc2cd189c10b1d1c41f51a0478244d0730563ac498fd123c79549105ca60b5b",
+      "size": 338
+    },
+    {
+      "path": "app/admin/unit/create.tsx",
+      "sha256": "527ec0426bd645ac97a3813b504ce3779a4bb1c7055730f3fd4bbadb1f5f6f0e",
+      "size": 573
+    },
+    {
+      "path": "app/admin/unit/edit.tsx",
+      "sha256": "236ecc3ad74594e6c77f211fc7b6c0a77d8758e04e2016c570cd3ac139ffd671",
+      "size": 636
+    },
+    {
+      "path": "app/admin/unit/list.tsx",
+      "sha256": "b70a8e91d1ba924a9868116b1f90c7da8b4b20b51137315786bd94991deb84b2",
+      "size": 441
+    },
+    {
+      "path": "app/api/challengeOptions/[challengeOptionId]/route.ts",
+      "sha256": "b23c2820856a7a24c3e8ce33f5a6772d82a3fe363ebb937923f2c0abb48d5de9",
+      "size": 1692
+    },
+    {
+      "path": "app/api/challengeOptions/route.ts",
+      "sha256": "ccea8f26996b64512beb8c144b3b4db3f070025d65208332d4dfa7b26be723a2",
+      "size": 819
+    },
+    {
+      "path": "app/api/challenges/[challengeId]/route.ts",
+      "sha256": "1de175e795ccf77de1631774d246003d74c8a25e55f09b2328801bf7d8040264",
+      "size": 1590
+    },
+    {
+      "path": "app/api/challenges/route.ts",
+      "sha256": "40ad3665ca567730f07523ddf30ada996702bda85223219a91c7f8fe4c8d78d0",
+      "size": 795
+    },
+    {
+      "path": "app/api/courses/[courseId]/route.ts",
+      "sha256": "9aec842a7f7765c2bfc52cd61b339a109928e09df61f84299bbf8438c89bd32c",
+      "size": 1539
+    },
+    {
+      "path": "app/api/courses/route.ts",
+      "sha256": "881d0629a32107a4085a390b59622bc2c7565570a2e331a193476cf3a282c02e",
+      "size": 783
+    },
+    {
+      "path": "app/api/lessons/[lessonId]/route.ts",
+      "sha256": "d90ad50f72ba76d6d5e6e495224f3ea8b51a9495ca411d8210c03340d054ec37",
+      "size": 1539
+    },
+    {
+      "path": "app/api/lessons/route.ts",
+      "sha256": "3e1204e0db454fc4b4673832668c93f89211694f488c975a5e7a3d39cc51b1f7",
+      "size": 783
+    },
+    {
+      "path": "app/api/units/[unitId]/route.ts",
+      "sha256": "fdc4218108276ce2ecc03536bc45dbbd768c63249e162f55892f765215e1045d",
+      "size": 1505
+    },
+    {
+      "path": "app/api/units/route.ts",
+      "sha256": "937497ad6b031a94614cd9f5112da7aa6e804884bbbfc84251e9854bd97b5e11",
+      "size": 775
+    },
+    {
+      "path": "app/api/webhooks/stripe/route.ts",
+      "sha256": "6be0252d0b9ae817ad66ba5730fde64458d595b98618db3d9457d32e5cf7707e",
+      "size": 2044
+    },
+    {
+      "path": "app/globals.css",
+      "sha256": "fefad52c3a6d02bfe2a6e68659476ac5b1a539a4ca0c01566c857a0bbbd9faef",
+      "size": 1617
+    },
+    {
+      "path": "app/layout.tsx",
+      "sha256": "b219735b9733d0d1254e68ba4148026fb0800cbfe5d0fb5f9c5331bbb585c4be",
+      "size": 1235
+    },
+    {
+      "path": "app/lesson/[lessonId]/page.tsx",
+      "sha256": "c83a5ae9e84049254c9ae742352d202ef9196d12930306ceaf5996e38c47272b",
+      "size": 1309
+    },
+    {
+      "path": "app/lesson/card.tsx",
+      "sha256": "cc28ea1e2910b2a5167b4905ee7ce3a6c174310e69ef5a7f917ab5c45b8e24fb",
+      "size": 2791
+    },
+    {
+      "path": "app/lesson/challenge.tsx",
+      "sha256": "ef8d9591db0c56bc23312e4edb3f561d406748f10280cd659160130d0691efc9",
+      "size": 1175
+    },
+    {
+      "path": "app/lesson/footer.tsx",
+      "sha256": "55f034e3029a8b31758e5b3fa565c67e6daf38a7fc073fd7b8b3bfc0f3ed8b59",
+      "size": 2178
+    },
+    {
+      "path": "app/lesson/header.tsx",
+      "sha256": "168e75ec1e9b5d54b5908e2a41c45d6a40ced60e2e04e26e4222043cbe2445d0",
+      "size": 1106
+    },
+    {
+      "path": "app/lesson/layout.tsx",
+      "sha256": "b3e1c07d6abfbda75b72d06c4024702e2739002c233683f8130e6421e18df743",
+      "size": 280
+    },
+    {
+      "path": "app/lesson/page.tsx",
+      "sha256": "407c490db45c1db99c0aa8651eec0e8f33560c9bad463f420533bdbc2a790088",
+      "size": 1142
+    },
+    {
+      "path": "app/lesson/question-bubble.tsx",
+      "sha256": "db4cbcdeb284843551ecabf23399025790213da39bd5186e8e9da255afefd821",
+      "size": 827
+    },
+    {
+      "path": "app/lesson/quiz.tsx",
+      "sha256": "56a30e1859c4fd29b409e711a4c01f7c8fe28452f5d534adb42d6fbbab307c8e",
+      "size": 7274
+    },
+    {
+      "path": "app/lesson/result-card.tsx",
+      "sha256": "452650db3eaadbb50751ee00b9b5ece693beba7a304b22ff4ae74b9e1d64d92f",
+      "size": 1420
+    },
+    {
+      "path": "components.json",
+      "sha256": "1ba9b018a7f61af934461985a8e850030120e20d10f8d5f4af6a5f19427a35b4",
+      "size": 342
+    },
+    {
+      "path": "components/banner.tsx",
+      "sha256": "f666f0c70c3d2e3328f6a432dd10c5ed9ff1286806874643eb4c294638616da0",
+      "size": 2622
+    },
+    {
+      "path": "components/feed-wrapper.tsx",
+      "sha256": "c54edeae4579241f048da99e51756479b8b252f76dfe96a8bcfcf693085cbd58",
+      "size": 190
+    },
+    {
+      "path": "components/mobile-header.tsx",
+      "sha256": "fe88573d3b07772f6b65787c7014ce0749ff28600e9cf0bf97a18927fd3094a8",
+      "size": 251
+    },
+    {
+      "path": "components/mobile-sidebar.tsx",
+      "sha256": "016ff0d88100e39a1f635421214626b5813d744f952f9ce56ccb54966751e24b",
+      "size": 416
+    },
+    {
+      "path": "components/modals/exit-modal.tsx",
+      "sha256": "a11be252fa11f671fa70d37701cae290bbbff76eca645e67ee9381704306b050",
+      "size": 1969
+    },
+    {
+      "path": "components/modals/hearts-modal.tsx",
+      "sha256": "ad5b647d79c679fe97cf02648d7db64d9b9b48039641fa5eb2000af6f84ddc6e",
+      "size": 1984
+    },
+    {
+      "path": "components/modals/practice-modal.tsx",
+      "sha256": "31fd3e03c431af712877d40f7163e9cdbbe2533d86a17f37759acf2dff8115dc",
+      "size": 1602
+    },
+    {
+      "path": "components/promo.tsx",
+      "sha256": "2141575a3b8bf94a96955c9abbfd7532c8730634ae2acf5553de8b50fd88ad4f",
+      "size": 724
+    },
+    {
+      "path": "components/quests.tsx",
+      "sha256": "f17ab50a4ab02aca0a6a6e8688d0d1a83faa37bcbb0c5e7aec201401d10959ad",
+      "size": 1352
+    },
+    {
+      "path": "components/sidebar-item.tsx",
+      "sha256": "5ac31044ae631f5fe70e3e5e49523ff7639eb0c84711cf93cdd0d52eb791a6b0",
+      "size": 775
+    },
+    {
+      "path": "components/sidebar.tsx",
+      "sha256": "9af63924ccb94096d777885375e90c8680bc488ca2607a3373275e309bd5cae2",
+      "size": 1641
+    },
+    {
+      "path": "components/sticky-wrapper.tsx",
+      "sha256": "ffecab5f6344e6abf5779b02c9c95aa051f516e9fd1d0ab1fadfd3a1f75db132",
+      "size": 336
+    },
+    {
+      "path": "components/ui/avatar.tsx",
+      "sha256": "8926784205efe7bc6b3cceea75fffc55de687295574f804fc73f157584e85e25",
+      "size": 1431
+    },
+    {
+      "path": "components/ui/button.tsx",
+      "sha256": "856ceb3aa88419136e2f1171513fe1aaa53cd33e1de2d636882e423b9a65ec69",
+      "size": 2863
+    },
+    {
+      "path": "components/ui/dialog.tsx",
+      "sha256": "aec01f506d3d7e3dba4a695968055ddcde414fe3548d5f8d69949809f7108c14",
+      "size": 3871
+    },
+    {
+      "path": "components/ui/progress.tsx",
+      "sha256": "48f1173877e4e8713e9ed8f873aee80576044b21108d782c99b2fa65bfe85515",
+      "size": 801
+    },
+    {
+      "path": "components/ui/separator.tsx",
+      "sha256": "b95460d7dc908b5fd1a389c335ae8d1dfa97f066eee0ea46e32e8a8101f833df",
+      "size": 778
+    },
+    {
+      "path": "components/ui/sheet.tsx",
+      "sha256": "bf48f903f286c2136f78273cb2c43aa5b391fe3d206cf4a89c89a9298ed861bc",
+      "size": 4309
+    },
+    {
+      "path": "components/ui/sonner.tsx",
+      "sha256": "5dc3afa2d9958593c0bf2f4ace607443b5f1b79be15867aa2624877db5c796a2",
+      "size": 793
+    },
+    {
+      "path": "components/user-progress.tsx",
+      "sha256": "d6ba6f5b94709ab5a49be367c02c89d936064a2a3bf6db8025aaf3b02dfa0aa9",
+      "size": 1601
+    },
+    {
+      "path": "config/index.ts",
+      "sha256": "3f891c0a00e1ce27a716af432d1fa008c68fc11f8de2d2a4b497a97e019e53e1",
+      "size": 974
+    },
+    {
+      "path": "constants.ts",
+      "sha256": "0c39ea3d208c456f5284111e71065c5525d25c7519f1d95a5b99cf7583f360a5",
+      "size": 398
+    },
+    {
+      "path": "db/drizzle.ts",
+      "sha256": "91125869e9d79d2c5d66e5365e453bbcd213078e95a6ce27c99a4e5b62c116e1",
+      "size": 237
+    },
+    {
+      "path": "db/queries.ts",
+      "sha256": "3f0bd29c69d434a34b2395600f348b234915dc7c118621fea6a21adb83ac4f95",
+      "size": 6106
+    },
+    {
+      "path": "db/schema.ts",
+      "sha256": "cafec7683f07bb0befb955ca1e0a6d25be381f6fa7f24052c206aa9ef8ec508b",
+      "size": 4438
+    },
+    {
+      "path": "drizzle.config.ts",
+      "sha256": "638f50740c167588f3ee5b302863481fc03804f61f5205a61636b308ab2d473f",
+      "size": 360
+    },
+    {
+      "path": "environment.d.ts",
+      "sha256": "99825f38f255e411ba9319a0a261cb8745fcc6e8ab739732a10c367705addc9e",
+      "size": 459
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha256": "0214a6d9223ffd48b7c3e9cbd8e0f3a293110213b76cbb7354b734765c70d929",
+      "size": 550
+    },
+    {
+      "path": "lib/admin.ts",
+      "sha256": "ea7d3bd69519ec6e1446fd977164021317264ac0a8f871ce7d0c619d70ca45c2",
+      "size": 315
+    },
+    {
+      "path": "lib/stripe.ts",
+      "sha256": "31c558d9a00388d95a4e67516431cf57a2d0337ee8bbdf402ba6990e8ee7d0e9",
+      "size": 159
+    },
+    {
+      "path": "lib/utils.ts",
+      "sha256": "fc8e4d37ad097c2a9ffc54d5df420aa98942c228d5369ba0342fd77a53bce9cf",
+      "size": 270
+    },
+    {
+      "path": "next.config.ts",
+      "sha256": "151e5c3f59f920c0c3fb0bce497a522cd1d26df953474295af6899007a3f14e2",
+      "size": 670
+    },
+    {
+      "path": "package.json",
+      "sha256": "48ec3139f3c2d0251a3a5f8134959c64d95c505baf61c3e790b65ceed0519d54",
+      "size": 3079
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "e4801798698dc95ef14f91c848e9d16ad056c9a69eeb972333e6f40ca5a45a23",
+      "size": 248874
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "sha256": "286d4538a538048be2214548e5a3068bd1c1e3042d73d639a09b64cd65dd2fa9",
+      "size": 68
+    },
+    {
+      "path": "postcss.config.js",
+      "sha256": "fa650b380adfabb151a0b352f7135e107e6352345f899060f1c5c231228f94bf",
+      "size": 83
+    },
+    {
+      "path": "proxy.ts",
+      "sha256": "82cebd0e7c86349bf55f3b51c2765977e5fbd5b2ce4b51051dfd3c1182c9e307",
+      "size": 283
+    },
+    {
+      "path": "scripts/prod.ts",
+      "sha256": "43d50900a9e9b667458aacbfc51d819b5eed13fdd1b05ccc66b918291544ae71",
+      "size": 10402
+    },
+    {
+      "path": "store/use-exit-modal.ts",
+      "sha256": "7f52bf0fefc77f1a9a31bfa652aa44a88887bc8958fedfc5581cc4de9c4b2811",
+      "size": 284
+    },
+    {
+      "path": "store/use-hearts-modal.ts",
+      "sha256": "21e3c2c24e287ac84020e6f5e6e2a9bc667793cedce4ad1254042e0903a06d47",
+      "size": 290
+    },
+    {
+      "path": "store/use-practice-modal.ts",
+      "sha256": "e2c0cc8f1316384e0461513719d1cbfa140185d3b3edee0f05016e6931e18653",
+      "size": 296
+    },
+    {
+      "path": "tailwind.config.ts",
+      "sha256": "00770e87554d3248648bc20abf6164fb36cae737e0c876045ef9f2e15e364e64",
+      "size": 2220
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "6e6f9854f00ee7aa207ec3348e4e12c485807ce3d741eb795778f9e72080512c",
+      "size": 650
+    },
+    {
+      "path": "vercel.ts",
+      "sha256": "4a6d835bca1adfb684b493bb2924e905888827d75b27aa9b3b01bb19a8a8331c",
+      "size": 266
+    }
+  ],
+  "omitted": [
+    {
+      "path": ".env.example",
+      "reason": "configuration-or-secret-risk"
+    },
+    {
+      "path": ".github/FUNDING.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/images/img1.png",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/images/img2.png",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/images/img3.png",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/images/img_main.png",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/images/stats.svg",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".github/workflows/update-readme.yml",
+      "reason": "tooling-or-generated"
+    },
+    {
+      "path": ".prettierignore",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "README.md",
+      "reason": "excluded-documentation-secret-risk"
+    },
+    {
+      "path": "app/apple-icon.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "app/favicon.ico",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "app/icon1.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "app/icon2.png",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/boy.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/correct.wav",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/es.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/es_boy.mp3",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/es_girl.mp3",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/es_man.mp3",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/es_robot.mp3",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/es_woman.mp3",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/es_zombie.mp3",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/finish.mp3",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/finish.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/fr.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/girl.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/github.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/heart.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/hero.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/hr.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/incorrect.wav",
+      "reason": "binary-or-unknown-rights"
+    },
+    {
+      "path": "public/it.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/jp.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/leaderboard.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/learn.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/man.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/mascot.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/mascot_bad.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/mascot_sad.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/points.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/quests.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/robot.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/shop.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/unlimited.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/woman.svg",
+      "reason": "visual-rights-review"
+    },
+    {
+      "path": "public/zombie.svg",
+      "reason": "visual-rights-review"
+    }
+  ],
+  "candidates": {
+    "learning": [
+      "actions/challenge-progress.ts",
+      "actions/user-progress.ts",
+      "app/(main)/courses/card.tsx",
+      "app/(main)/courses/list.tsx",
+      "app/(main)/courses/loading.tsx",
+      "app/(main)/courses/page.tsx",
+      "app/(main)/learn/lesson-button.tsx",
+      "app/admin/course/create.tsx",
+      "app/admin/course/edit.tsx",
+      "app/admin/course/list.tsx",
+      "app/admin/lesson/create.tsx",
+      "app/admin/lesson/edit.tsx",
+      "app/admin/lesson/list.tsx",
+      "app/api/courses/[courseId]/route.ts",
+      "app/api/courses/route.ts",
+      "app/api/lessons/[lessonId]/route.ts",
+      "app/api/lessons/route.ts",
+      "app/lesson/[lessonId]/page.tsx",
+      "app/lesson/card.tsx",
+      "app/lesson/challenge.tsx",
+      "app/lesson/footer.tsx",
+      "app/lesson/header.tsx",
+      "app/lesson/layout.tsx",
+      "app/lesson/page.tsx",
+      "app/lesson/question-bubble.tsx",
+      "app/lesson/quiz.tsx",
+      "app/lesson/result-card.tsx",
+      "components/ui/progress.tsx",
+      "components/user-progress.tsx"
+    ],
+    "assessment": [
+      "app/lesson/quiz.tsx"
+    ],
+    "media": [],
+    "authoring": [],
+    "commerce": [
+      "actions/user-subscription.ts"
+    ],
+    "gamification": [],
+    "intelligence": [],
+    "visual": [
+      "app/(auth)/header.tsx",
+      "app/(auth)/layout.tsx",
+      "app/(auth)/sign-in/[[...sign-in]]/page.tsx",
+      "app/(auth)/sign-up/[[...sign-up]]/page.tsx",
+      "app/(main)/courses/card.tsx",
+      "app/(main)/courses/list.tsx",
+      "app/(main)/courses/loading.tsx",
+      "app/(main)/courses/page.tsx",
+      "app/(main)/layout.tsx",
+      "app/(main)/leaderboard/loading.tsx",
+      "app/(main)/leaderboard/page.tsx",
+      "app/(main)/learn/header.tsx",
+      "app/(main)/learn/lesson-button.tsx",
+      "app/(main)/learn/loading.tsx",
+      "app/(main)/learn/page.tsx",
+      "app/(main)/learn/unit-banner.tsx",
+      "app/(main)/learn/unit.tsx",
+      "app/(main)/quests/loading.tsx",
+      "app/(main)/quests/page.tsx",
+      "app/(main)/shop/items.tsx",
+      "app/(main)/shop/loading.tsx",
+      "app/(main)/shop/page.tsx",
+      "app/(marketing)/footer.tsx",
+      "app/(marketing)/header.tsx",
+      "app/(marketing)/layout.tsx",
+      "app/(marketing)/page.tsx",
+      "app/admin/app-content.tsx",
+      "app/admin/app.tsx",
+      "app/admin/challenge/create.tsx",
+      "app/admin/challenge/edit.tsx",
+      "app/admin/challenge/list.tsx",
+      "app/admin/challengeOption/create.tsx",
+      "app/admin/challengeOption/edit.tsx",
+      "app/admin/challengeOption/list.tsx",
+      "app/admin/course/create.tsx",
+      "app/admin/course/edit.tsx",
+      "app/admin/course/list.tsx",
+      "app/admin/lesson/create.tsx",
+      "app/admin/lesson/edit.tsx",
+      "app/admin/lesson/list.tsx",
+      "app/admin/page.tsx",
+      "app/admin/unit/create.tsx",
+      "app/admin/unit/edit.tsx",
+      "app/admin/unit/list.tsx",
+      "app/globals.css",
+      "app/layout.tsx",
+      "app/lesson/[lessonId]/page.tsx",
+      "app/lesson/card.tsx",
+      "app/lesson/challenge.tsx",
+      "app/lesson/footer.tsx",
+      "app/lesson/header.tsx",
+      "app/lesson/layout.tsx",
+      "app/lesson/page.tsx",
+      "app/lesson/question-bubble.tsx",
+      "app/lesson/quiz.tsx",
+      "app/lesson/result-card.tsx",
+      "components/banner.tsx",
+      "components/feed-wrapper.tsx",
+      "components/mobile-header.tsx",
+      "components/mobile-sidebar.tsx",
+      "components/modals/exit-modal.tsx",
+      "components/modals/hearts-modal.tsx",
+      "components/modals/practice-modal.tsx",
+      "components/promo.tsx",
+      "components/quests.tsx",
+      "components/sidebar-item.tsx",
+      "components/sidebar.tsx",
+      "components/sticky-wrapper.tsx",
+      "components/ui/avatar.tsx",
+      "components/ui/button.tsx",
+      "components/ui/dialog.tsx",
+      "components/ui/progress.tsx",
+      "components/ui/separator.tsx",
+      "components/ui/sheet.tsx",
+      "components/ui/sonner.tsx",
+      "components/user-progress.tsx"
+    ]
+  },
+  "status": "Static reference only; candidates are not approved or integrated."
+}

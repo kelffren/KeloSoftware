@@ -1,0 +1,3 @@
+https://github.com/sanidhyy/duolingo-clone
+d55da9588f92f08b3c704bd7efbf0bf131c0e5ca
+MIT (root LICENSE; per-file rights still require review)

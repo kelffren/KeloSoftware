@@ -1,0 +1,31 @@
+{
+  "task": "20261205-actions-lingo-47562242525-1",
+  "agent": "GitHub Actions",
+  "model": "deterministic",
+  "type": "FINISH",
+  "branch": "main",
+  "base": "ae3c72a679436d2da625678eda42f34356f3da4b",
+  "summary": "Import Lingo for isolated review",
+  "paths": [
+    "Tecnologías para Despiezar/lingo/"
+  ],
+  "changes": [
+    "{'path': 'Tecnologías para Despiezar/lingo/', 'included': 122, 'omitted': 52}",
+    "d55da9588f92f08b3c704bd7efbf0bf131c0e5ca"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "MIT license blob and static import",
+      "result": "PASS",
+      "evidence": "d55da9588f92f08b3c704bd7efbf0bf131c0e5ca"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Review individual asset rights and extract reusable capabilities",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T19:54:24.303Z",
+  "previous": "ad847d92448e37c6e9feeb8b5ea40fcb4c66d078be684982013c69488523904a"
+}
