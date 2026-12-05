@@ -16,7 +16,8 @@ export function mountKeloAI({auth,api}){
  const composer=el('div',undefined,'kai-composer');composer.append(input,send);
  const consentText=el('p',undefined,'kai-consent');
  const retry=btn('Reintentar',()=>{const c=active();if(c?.failed)void submit(c.failed,true)},'kai-plain');retry.hidden=true;
- form.append(composer,notice,retry);
+ const cancel=btn('Detener respuesta',()=>active()?.controller?.abort(),'kai-plain');cancel.hidden=true;
+ form.append(composer,notice,retry,cancel);
  let toolMode=false,agentMode=false;
  let chats=[],current=null,serial=0,epoch=0,loading=false,lastCatalogAt=0;const drafts=new Map();
  const active=()=>chats.find(c=>c.id===current);
@@ -48,7 +49,7 @@ export function mountKeloAI({auth,api}){
   if(!messages.length){if(!log.contains(welcome))log.append(welcome)}else{welcome.remove();const fragment=document.createDocumentFragment();for(const m of messages.slice(renderedMessages.length)){const row=el('article',undefined,'kai-msg kai-'+m.role);row.append(el('div',m.role==='user'?'Tú':'✦  KELO AI','kai-msg-label'),el('div',m.content,'kai-text'));if(m.role==='assistant'){const foot=el('div',undefined,'kai-msg-foot');foot.append(el('span',m.model||''),btn('Copiar',async()=>{try{await navigator.clipboard.writeText(m.content);notice.textContent='Respuesta copiada.'}catch{notice.textContent='Selecciona el texto para copiarlo.'}},'kai-plain'));if(m.job)foot.append(btn('Ver trabajo en PC',()=>void openTools(),'kai-plain'));if(m.artifact)foot.append(btn('Descargar '+m.artifact.name,()=>downloadArtifact(m.artifact),'kai-plain'));for(const a of m.artifacts||[])foot.append(btn('Descargar '+a.name,()=>downloadArtifact(a),'kai-plain'));if(m.agent)foot.append(el('span',`${m.agent.calls} consultas · ${m.agent.steps.length} herramientas · ${m.agent.status==='complete'?'Completo':'Detenido'}`));row.append(foot)}fragment.append(row)}log.append(fragment)}
   const added=messages.length>renderedMessages.length;renderedMessages=messages.slice();
   if(c?.busy){thinking=el('div','✦  Preparando respuesta…','kai-thinking');log.append(thinking)}
-  notice.textContent=c?.status||'';retry.hidden=!c?.failed||!!c.busy;send.disabled=!!c?.busy||!canChat()||!model.value;input.disabled=!canChat();model.disabled=!!c?.busy;
+  notice.textContent=c?.status||'';retry.hidden=!c?.failed||!!c.busy;cancel.hidden=!c?.busy;send.disabled=!!c?.busy||!canChat()||!model.value;input.disabled=!canChat();model.disabled=!!c?.busy;
   if(changed||nearBottom||added&&messages[messages.length-1]?.role==='user'){cancelAnimationFrame(scrollFrame);scrollFrame=requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight})}
  }
  async function refresh(){
@@ -62,11 +63,11 @@ export function mountKeloAI({auth,api}){
  async function submit(text,retrying=false){
   const c=active();if(!c||!text||c.busy||!canChat()||!model.value)return;
   if(!retrying){if(c.failed){notice.textContent='Reintenta el mensaje anterior o abre un chat nuevo.';return}c.messages.push({role:'user',content:text});if(c.messages.length===1)c.title=text.slice(0,42);input.value='';input.style.height='auto'}
-  const chosen=selected(),e=epoch;if(chosen.personal&&(toolMode||agentMode)){toolMode=false;agentMode=false;modeButton.textContent='Activar creación con IA';agentButton.textContent='Activar agente creativo'}if(chosen.personal&&!personalKeys.has(chosen.provider)){notice.textContent='Conecta tu cuenta primero';return}c.failed=null;c.busy=true;c.status=chosen.name+' está pensando…';render();
+  const chosen=selected(),e=epoch;if(chosen.personal&&(toolMode||agentMode)){toolMode=false;agentMode=false;modeButton.textContent='Activar creación con IA';agentButton.textContent='Activar agente creativo'}if(chosen.personal&&!personalKeys.has(chosen.provider)){notice.textContent='Conecta tu cuenta primero';return}c.failed=null;c.busy=true;const controller=new AbortController();c.controller=controller;c.status=chosen.name+' está pensando…';render();
   const messages=c.messages.slice(-11).map(({role,content})=>({role,content:content.slice(0,4000)}));while(messages.reduce((n,m)=>n+m.content.length,0)>16000)messages.shift();
-  try{const d=(chosen.personal?await api('personal-chat',{messages,consent:true,provider:chosen.provider,model:chosen.model,key:personalKeys.get(chosen.provider),costConsent:true}):await api('free-chat',{messages,consent:true,provider:chosen.provider,model:chosen.model,toolMode,agentMode}));observed.set(chosen.value,d.latencyMs);if(e!==epoch)return;if(d.mode!=='cloud-chat'||d.provider!==chosen.provider)throw Error('No hubo respuesta del proveedor elegido');c.messages.push({role:'assistant',content:d.text,model:d.model,artifact:d.artifact,job:d.job,artifacts:d.artifacts,agent:d.agent});c.status=d.model+' · '+d.latencyMs+' ms';if(c.messages.length>100)c.messages.splice(0,2)}
-  catch(err){if(e===epoch){c.failed=text;c.status=err.message}}
-  finally{if(e===epoch){c.busy=false;if(current===c.id)render()}}
+  try{const d=(chosen.personal?await api('personal-chat',{messages,consent:true,provider:chosen.provider,model:chosen.model,key:personalKeys.get(chosen.provider),costConsent:true},controller.signal):await api('free-chat',{messages,consent:true,provider:chosen.provider,model:chosen.model,toolMode,agentMode},controller.signal));observed.set(chosen.value,d.latencyMs);if(e!==epoch)return;if(d.mode!=='cloud-chat'||d.provider!==chosen.provider)throw Error('No hubo respuesta del proveedor elegido');c.messages.push({role:'assistant',content:d.text,model:d.model,artifact:d.artifact,job:d.job,artifacts:d.artifacts,agent:d.agent});c.status=d.model+' · '+d.latencyMs+' ms';if(c.messages.length>100)c.messages.splice(0,2)}
+  catch(err){if(e===epoch){c.failed=text;c.status=controller.signal.aborted?'Respuesta detenida. Puedes reintentar.':err.message}}
+  finally{if(e===epoch){c.busy=false;c.controller=null;if(current===c.id)render()}}
  }
  form.onsubmit=e=>{e.preventDefault();void submit(input.value.trim())};
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}});
@@ -257,5 +258,5 @@ html.kai-page-locked .kelo-ai textarea{color-scheme:dark!important}
 `));
  const entry=document.getElementById('openKeloAI');function openChat(){dock.hidden=true;mini=false;if(!dialog.open)showMode();if(!canChat()){notice.textContent='Inicia sesión para conectar tu IA.';send.disabled=true;input.disabled=true;return}if(!auth.isAdmin()&&!personalRows.size){sharedRows=[];mergeCatalog(sharedRows);openCatalog()}if(!active())newChat();else render();if(auth.isAdmin()&&!activeModels.size){activeModels.add('groq|auto');sharedRows=[{value:'groq|auto',provider:'groq',model:'auto',name:'Groq',available:true}];mergeCatalog(sharedRows)}if(Date.now()-lastCatalogAt>120000)void refresh();input.blur();syncViewport()}if(entry)entry.onclick=openChat;
  dialog.addEventListener('close',()=>{if(dialog.open)return;side.classList.remove('kai-visible');panel.hidden=true;keyInput.value=''});
- return {open:openChat,reset(){hideChat();floating=false;toolMode=false;agentMode=false;agentButton.textContent='Activar agente creativo';modeButton.textContent="Activar creación con IA";if(toolPanel.open)toolPanel.close();localDrafts.clear();toolResult.replaceChildren();epoch++;loading=false;personalKeys.clear();personalRows.clear();activeModels.clear();observed.clear();sharedRows=[];catalogRows=[];choices.clear();model.replaceChildren();panel.hidden=true;keyInput.value='';chats=[];drafts.clear();lastCatalogAt=0;current=null;model.value='';consentCopy();updateCaption();input.value='';render();if(dialog.open)dialog.close()}};
+ return {open:openChat,reset(){for(const c of chats)c.controller?.abort();hideChat();floating=false;toolMode=false;agentMode=false;agentButton.textContent='Activar agente creativo';modeButton.textContent="Activar creación con IA";if(toolPanel.open)toolPanel.close();localDrafts.clear();toolResult.replaceChildren();epoch++;loading=false;personalKeys.clear();personalRows.clear();activeModels.clear();observed.clear();sharedRows=[];catalogRows=[];choices.clear();model.replaceChildren();panel.hidden=true;keyInput.value='';chats=[];drafts.clear();lastCatalogAt=0;current=null;model.value='';consentCopy();updateCaption();input.value='';render();if(dialog.open)dialog.close()}};
 }
