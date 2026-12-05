@@ -93,3 +93,9 @@ Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 2026-12-05 UTC | ChatGPT | API Center / Baúl | Admin UI, AES-GCM storage, owner isolation, hot-loading AI provider config, reveal/edit/remove | this commit; migration kelo_api_vault applied | DB RLS true, anon/authenticated SELECT false, service_role access true; CI and physical credential flow pending | Verify Pages/Render and first free-provider test. No new spend.
 
 2026-12-05 UTC | ChatGPT | Memoria empresarial y monetización | Publicados [plan maestro](KELO-MONETIZATION-PLAN.md) y [registro de ideas](KELO-IDEA-LEDGER.md); AGENTS y mapa técnico actualizados para documentación y análisis económico permanente por función | 96fac670, 94034916, c1b21de9, af3e8d53 | GitHub confirmó commits; sin cambios de runtime ni gastos | Validar demanda, cuarta fuente propuesta (publicidad/creativos) por ratificar, IBKR sujeto a contrato y revisión legal; revisión semestral objetivo 2027-06-04.
+
+
+## 2026-12-04 — Constitución fundacional (ChatGPT)
+- Decisión del fundador: edición funcional gratuita con código copiable/adaptable bajo licencia adecuada; mínimo 80% Academy gratuito y máximo 20% de pago/personalizado; docentes contratados remunerados, vendedores experimentados pueden dar conferencias gratuitas voluntarias en salón de estudio.
+- Documento creado en main: docs/KELO-CONSTITUTION.md, commit 52023fb7150373789eae1a2fc806112b7598625c. Vincular con AGENTS, plan comercial, registro de ideas y mapa técnico.
+- Evidencia: documentación publicada; sin cambios de código, licencia, cobros, contratos ni despliegue funcional. Próximos pasos: revisar derechos/licencias, definir edición gratuita y medición 80/20, diseñar salón de estudio. No certificar cumplimiento técnico todavía.
