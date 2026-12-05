@@ -111,3 +111,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `site/index.html` enlace a `site/investments/index.html`; `site/investments/panel.js` consulta vPIC y calcula oferta máxima. [Mandato Auto Intelligence](KELO-AUTO-INTELLIGENCE.md). Scraper, histórico y ranking pendientes.
 
 - Biblioteca transversal `Tecnologías para Despiezar/` en raíz; `.github/workflows/kelo-investment-technology.yml` importa cinco snapshots upstream con SHA y licencias. No es dependencia runtime.
+
+## Capacidades reutilizables
+`src/capabilities/registry.mjs`: KELO.call(id,input), register, list, release; carga diferida y máximo dos llamadas simultáneas por registro. `valuation.mjs`: prediction.maxBid, prediction.comparables. `web.mjs`: web.extractData requiere Cheerio instalado. PDFPlumber/Crawlee/LightGBM/SHAP pendientes de adaptadores y aislamiento. Tests: node --test src/capabilities/registry.test.mjs (no ejecutados).
