@@ -18,3 +18,6 @@ Prueba: motor y pruebas estáticas Node, mocks de proveedor y catálogo. Prueba 
 
 ## Evidencia de publicación
 Commit d9a06b8b791094dd693ccad9d5e8d6efb6596d3d: 23/23 pruebas Node PASS; Inbox CI y Pages PASS; Render LIVE; health 200 y catálogo sin sesión 401. Prueba visual y autenticada nueva pendiente.
+
+## Evolución: KELO Tool Engine
+Se supera la limitación histórica «sin herramientas» para dos acciones nativas y operaciones MCP explícitas. `toolMode` envía al proveedor el contexto autorizado y un contrato de plan JSON; el backend valida y ejecuta exclusivamente poster/document. Los conectores externos son manuales, solo para admin, habilitados por configuración privada del host, sin shell ni comandos proporcionados por el cliente. Se incluyen ocho adaptadores opcionales y ejemplo GitHub MCP; OpenCut no tiene automatización verificada. Evidencia: 18/18 Node, PNG/MP4 reales locales, proveedor simulado para nuevo flujo. No prueba autenticada en producción. Ver [manual](../modules/tool-engine/README.md).
