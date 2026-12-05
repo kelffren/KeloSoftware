@@ -1,4 +1,16 @@
 {
+  "academy.assess.answer@1.0.0": {
+    "contract": "9e1e58d2bb0f6cfd",
+    "status": "beta"
+  },
+  "academy.catalog.search@1.0.0": {
+    "contract": "e79c4ef2c612c818",
+    "status": "beta"
+  },
+  "academy.review.record@1.0.0": {
+    "contract": "2d763a9a9cf8dc7d",
+    "status": "beta"
+  },
   "ai.generate@1.0.0": {
     "contract": "e7b3a3c904f7601a",
     "status": "beta"

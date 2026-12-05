@@ -8,3 +8,7 @@ Catálogo verificado por el Guardian (`scripts/evergreen/validate-manifests.mjs`
 | `office.web.normalize-url` | 1.0.0 | stable | Convierte la barra de direcciones en URL http(s) segura o búsqueda | — | none | `modules/virtual-office/src/capabilities/impl/normalizeUrl.ts` |
 | `office.tv.channels` | 1.0.0 | stable | Lista/filtra los canales IPTV de la tele de la oficina | — | none | `modules/virtual-office/src/capabilities/impl/tvChannels.ts` |
 | `office.tool.open` | 1.0.0 | beta | Abre una ventana flotante de la oficina (radio, web, navegador KELO, tele) | `office:ui` | local | `modules/virtual-office/src/capabilities/impl/openTool.ts` |
+
+| `academy.catalog.search` | 1.0.0 | beta | Búsqueda/paginación del catálogo | — | none | `site/academy/capability-impl.mjs` |
+| `academy.assess.answer` | 1.0.0 | beta | Evaluación objetiva local | — | none | `site/academy/capability-impl.mjs` |
+| `academy.review.record` | 1.0.0 | beta | Progreso y repaso espaciado | — | none | `site/academy/capability-impl.mjs` |

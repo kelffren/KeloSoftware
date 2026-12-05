@@ -70,3 +70,6 @@ I022 | 2026-12-05 UTC | IMPLEMENTADO PARCIAL / VERIFICADO LOCALMENTE | Fundador 
 
 ### Decisión del fundador · 2026-12-05 · KELO Agent Ledger
 Todos los agentes y humanos registran inicio, cambios, deshacer, pruebas, bloqueos y cierre con identidad y UTC. Eventos enlazados por SHA-256, Git y PR; no blockchain pública ni garantía contra reescritura por administrador. Implementación y evidencia: [Ledger](agent-ledger/README.md), tarea `20261205-chatgpt-agent-ledger-001`. Valor indirecto: evitar colisiones/retrabajo y diagnosticar regresiones; cero nuevo gasto; CI y protección de main por verificar.
+
+### 2026-12-05 · Academy / experiencia interna
+DECISIÓN del fundador: regla número uno, no salir de KELO si existe vía interna legítima; 80/20 y Evergreen; un núcleo y siete motores. IMPLEMENTACIÓN PARCIAL: 7 rutas breves / 16 lecciones internas gratuitas y tres capacidades; no confundir con catálogo de 100 cursos completos. Ver KELO-ACADEMY.md y Ledger. Pendientes importadores a escala, cuenta real, tutor, authoring, commerce sandbox y multimedia.

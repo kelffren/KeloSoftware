@@ -2,4 +2,6 @@
 import { aiGenerate } from '../../packages/kelo-core/src/index.js';
 import { OFFICE_CAPABILITIES } from '../../modules/virtual-office/src/capabilities/manifests.ts';
 
-export const ALL_CAPABILITIES = [aiGenerate, ...OFFICE_CAPABILITIES];
+import { ACADEMY_CAPABILITIES } from '../../modules/academy/capabilities.mjs';
+
+export const ALL_CAPABILITIES = [aiGenerate, ...OFFICE_CAPABILITIES, ...ACADEMY_CAPABILITIES];

@@ -1,0 +1,51 @@
+{
+  "task": "20261205-chatgpt-academy-foundation-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "branch": "feat/kelo-academy-foundation-20261205",
+  "base": "7f9e03ad44184146b2ccc49bc8034f76267556f4",
+  "summary": "Corregido límite site/ detectado por CI modular",
+  "paths": [
+    "site/academy/capabilities.mjs",
+    "modules/academy/capabilities.mjs",
+    "scripts/evergreen/capabilities-list.mjs",
+    "tests/academy.test.mjs",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md"
+  ],
+  "changes": [
+    "Manifiesto trasladado a modules/academy/; UI sigue usando engine local sin importaciones fuera de site"
+  ],
+  "undone": [
+    "Retirada ubicación anterior site/academy/capabilities.mjs"
+  ],
+  "tests": [
+    {
+      "command": "Modular checks 47546041125",
+      "result": "FAIL",
+      "evidence": "site/academy/capabilities.mjs escapes site; corregido localmente"
+    },
+    {
+      "command": "node tests/module-boundaries.mjs",
+      "result": "PASS",
+      "evidence": "Local, después del cambio"
+    },
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "7/7"
+    },
+    {
+      "command": "Guardian",
+      "result": "PASS",
+      "evidence": "8 manifiestos y contratos compatibles"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Publicar corrección y ejecutar CI nuevamente",
+  "version": 1,
+  "seq": 4,
+  "time": "2026-12-05T17:09:34.576Z",
+  "previous": "9f4152bcf3bbb34306fc1c36dd081625c96137e540cdff462f4c0cf0843df026"
+}
