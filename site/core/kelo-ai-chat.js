@@ -26,11 +26,19 @@ export function mountKeloAI({auth,api}){
  function consentCopy(){consentText.textContent='Autorizo enviar este mensaje y el contexto reciente a '+selected().name+'. No incluyas datos privados ni llaves.'}
  consentCopy();model.onchange=()=>{consent.checked=false;consentCopy()};
  function newChat(){if(chats.length>=20){const idx=chats.findIndex(c=>!c.busy&&c.id!==current);if(idx<0)return;chats.splice(idx,1)}const c={id:++serial,title:'Nueva conversación',messages:[],busy:false,failed:null,status:''};chats.push(c);current=c.id;input.value='';render();side.classList.remove('kai-visible');input.blur()}
+ let renderedChat=null,renderedMessages=[],historyKey='',thinking=null,scrollFrame=0;
  function render(){
-  const c=active();history.replaceChildren();for(const item of [...chats].reverse()){const b=btn(item.title,()=>{current=item.id;input.value='';render();side.classList.remove('kai-visible')},'kai-history-item');b.setAttribute('aria-current',item.id===current?'true':'false');history.append(b)}
-  log.replaceChildren();if(!c?.messages.length)log.append(welcome);else for(const m of c.messages){const row=el('article',undefined,'kai-msg kai-'+m.role);row.append(el('div',m.role==='user'?'Tú':'✦  KELO AI','kai-msg-label'),el('div',m.content,'kai-text'));if(m.role==='assistant'){const foot=el('div',undefined,'kai-msg-foot');foot.append(el('span',m.model||''),btn('Copiar',async()=>{try{await navigator.clipboard.writeText(m.content);notice.textContent='Respuesta copiada.'}catch{notice.textContent='Selecciona el texto para copiarlo.'}},'kai-plain'));row.append(foot)}log.append(row)}
-  if(c?.busy)log.append(el('div','✦  Preparando respuesta…','kai-thinking'));
-  notice.textContent=c?.status||'';retry.hidden=!c?.failed||!!c.busy;send.disabled=!!c?.busy||!auth.isAdmin();input.disabled=!auth.isAdmin();model.disabled=!!c?.busy;log.scrollTop=log.scrollHeight;
+  const c=active(),key=JSON.stringify(chats.map(item=>[item.id,item.title,item.id===current]));
+  if(key!==historyKey){historyKey=key;const fragment=document.createDocumentFragment();for(const item of [...chats].reverse()){const b=btn(item.title,()=>{current=item.id;input.value='';input.style.height='auto';render();side.classList.remove('kai-visible')},'kai-history-item');b.setAttribute('aria-current',item.id===current?'true':'false');fragment.append(b)}history.replaceChildren(fragment)}
+  const messages=c?.messages||[],changed=renderedChat!==current,nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<100;
+  const rebuild=changed||renderedMessages.length>messages.length||renderedMessages.some((m,i)=>m!==messages[i]);
+  if(rebuild){log.replaceChildren();renderedMessages=[];thinking=null;renderedChat=current}
+  if(thinking){thinking.remove();thinking=null}
+  if(!messages.length){if(!log.contains(welcome))log.append(welcome)}else{welcome.remove();const fragment=document.createDocumentFragment();for(const m of messages.slice(renderedMessages.length)){const row=el('article',undefined,'kai-msg kai-'+m.role);row.append(el('div',m.role==='user'?'Tú':'✦  KELO AI','kai-msg-label'),el('div',m.content,'kai-text'));if(m.role==='assistant'){const foot=el('div',undefined,'kai-msg-foot');foot.append(el('span',m.model||''),btn('Copiar',async()=>{try{await navigator.clipboard.writeText(m.content);notice.textContent='Respuesta copiada.'}catch{notice.textContent='Selecciona el texto para copiarlo.'}},'kai-plain'));row.append(foot)}fragment.append(row)}log.append(fragment)}
+  const added=messages.length>renderedMessages.length;renderedMessages=messages.slice();
+  if(c?.busy){thinking=el('div','✦  Preparando respuesta…','kai-thinking');log.append(thinking)}
+  notice.textContent=c?.status||'';retry.hidden=!c?.failed||!!c.busy;send.disabled=!!c?.busy||!auth.isAdmin();input.disabled=!auth.isAdmin();model.disabled=!!c?.busy;
+  if(changed||nearBottom||added&&messages[messages.length-1]?.role==='user'){cancelAnimationFrame(scrollFrame);scrollFrame=requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight})}
  }
  async function refresh(){
   if(loading||!auth.isAdmin())return;loading=true;const e=epoch;catalog.textContent='Consultando catálogo…';
@@ -46,7 +54,7 @@ export function mountKeloAI({auth,api}){
  }
  async function submit(text,retrying=false){
   const c=active();if(!c||!text||c.busy||!auth.isAdmin())return;if(!consent.checked){notice.textContent='Autoriza el envío al proveedor seleccionado.';return}
-  if(!retrying){if(c.failed){notice.textContent='Reintenta el mensaje anterior o abre un chat nuevo.';return}c.messages.push({role:'user',content:text});if(c.messages.length===1)c.title=text.slice(0,42);input.value=''}
+  if(!retrying){if(c.failed){notice.textContent='Reintenta el mensaje anterior o abre un chat nuevo.';return}c.messages.push({role:'user',content:text});if(c.messages.length===1)c.title=text.slice(0,42);input.value='';input.style.height='auto'}
   const chosen=selected(),e=epoch;c.failed=null;c.busy=true;c.status=chosen.name+' está pensando…';render();
   const messages=c.messages.slice(-11).map(({role,content})=>({role,content:content.slice(0,4000)}));while(messages.reduce((n,m)=>n+m.content.length,0)>16000)messages.shift();
   try{const d=await api('free-chat',{messages,consent:true,provider:chosen.provider,model:chosen.model});if(e!==epoch)return;if(d.mode!=='cloud-chat'||d.provider!==chosen.provider)throw Error('No hubo respuesta del proveedor elegido');c.messages.push({role:'assistant',content:d.text,model:d.model});c.status=d.model+' · '+d.latencyMs+' ms';if(c.messages.length>100)c.messages.splice(0,2)}
