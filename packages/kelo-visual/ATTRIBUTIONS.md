@@ -80,3 +80,5 @@ Generado por el motor de extracción. No publicar filas `unknown` o `denied`.
 - audio-license-unknown: 1
 - trademark: 1
 - visual-license-unknown: 1
+
+- Sonidos de interfaz: Kenney (www.kenney.nl), «Interface Sounds», CC0 1.0. Crédito voluntario.
