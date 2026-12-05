@@ -1,0 +1,49 @@
+{
+  "task": "20261205-chatgpt-academy-despiece-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "FINISH",
+  "branch": "agent/chatgpt/academy-despiece",
+  "base": "72b897c1133faa77e6a2f2b42c9e66b9b03342ee",
+  "summary": "Importador reproducible comprobado en laboratorio local; entrega de automatización",
+  "paths": [
+    ".github/workflows/kelo-academy-import.yml",
+    "scripts/academy-source-import.py",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [
+    "Workflow de importación y mapa de fuentes listos; prueba completa aislada: 12903 archivos, 876 omisiones",
+    "Los snapshots en main son responsabilidad de la tarea Actions posterior, no se declaran publicados"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python3 -m py_compile scripts/academy-source-import.py",
+      "result": "PASS",
+      "evidence": "Compilación correcta"
+    },
+    {
+      "command": "Filtro de rutas",
+      "result": "PASS",
+      "evidence": "7/7 casos de fuentes, recursos visuales, secretos y rutas prohibidas"
+    },
+    {
+      "command": "python3 scripts/academy-source-import.py (ensayo aislado)",
+      "result": "PASS",
+      "evidence": "5 commits y blobs LICENSE, 12903 huellas SHA256, 876 omisiones documentadas"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-chatgpt-academy-foundation-001/0001"
+  ],
+  "next": "Fusionar PR; Actions importará snapshots en main y registrará su propia evidencia; extracción de piezas pendiente",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-05T17:26:46.258Z",
+  "previous": "1b45eca850243ba4ebc21d76cb47980323e6ec1bf71af6dba88dfb9410ffa615"
+}

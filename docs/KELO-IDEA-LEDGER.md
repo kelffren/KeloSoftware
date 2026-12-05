@@ -73,3 +73,5 @@ Todos los agentes y humanos registran inicio, cambios, deshacer, pruebas, bloque
 
 ### 2026-12-05 · Academy / experiencia interna
 DECISIÓN del fundador: regla número uno, no salir de KELO si existe vía interna legítima; 80/20 y Evergreen; un núcleo y siete motores. IMPLEMENTACIÓN PARCIAL: 7 rutas breves / 16 lecciones internas gratuitas y tres capacidades; no confundir con catálogo de 100 cursos completos. Ver KELO-ACADEMY.md y Ledger. Pendientes importadores a escala, cuenta real, tutor, authoring, commerce sandbox y multimedia.
+
+- 2026-12-05 UTC — Academy / despiece aislado: decisión del fundador de importar fuentes autorizadas, auditar piezas y recursos visuales e integrar bajo Evergreen, retirar copias tras pruebas y preservar atribución. Estado: cinco licencias MIT confirmadas, importador preparado, EduFlow sin derechos de copia comprobados. Valor: reutilización y menor tiempo de desarrollo; KPI piezas probadas, cobertura de licencias, coste $0 nuevo, sin cobro. [Fuentes](KELO-ACADEMY-SOURCES.md).

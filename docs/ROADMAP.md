@@ -107,3 +107,5 @@ KELO Agent Ledger: protocolo, eventos por tarea, validador SHA-256, pruebas y wo
 Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local interno y tres capacidades Evergreen; pruebas Node y Guardian satisfactorias en rama. Pendiente CI/Pages y móvil, 100/1.000 cursos completos verificados, sincronización de alumnos, comercio sandbox, autoría, IA, multimedia y demás integraciones. No cobros. [Evidencia](KELO-ACADEMY.md).
 
 - Academy · CI sobre f565b4b/PR #86: cuatro checks PASS (Modular 47546216022 incluye Chromium 390px, Office Bridge 47546215937, Inbox 47546215906, Ledger 47546215923); fase fundacional verificada para integración. Continúan pendientes las siguientes fases y prueba física.
+
+- Academy: laboratorio de fuentes LMS fijadas por SHA para despiece; 5 licencias MIT confirmadas, EduFlow solo referencia. Importación Actions y extracción/validación pendientes. No sustituir los motores KELO por otras aplicaciones. [Fuentes](KELO-ACADEMY-SOURCES.md).

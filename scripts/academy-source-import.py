@@ -1,0 +1,112 @@
+"""Import pinned, MIT-licensed LMS source snapshots for isolated engineering review.
+No vendor code is executed; assets without verified rights are listed, not copied.
+"""
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+import tarfile
+import tempfile
+
+SOURCES = [
+    ("mdwt/headless-lms", "9c484435e6b9d2a854eff91b0a6f740de3bf662b", "f7bb0858a35b47d8c77d9d386d84c4f4a9c286d1"),
+    ("Selleo/mentingo", "e09759f22a7edf17c03cc89a95d6f80bf3eff57d", "28625a802002f7564564b9f7c5ca5e02facad9f8"),
+    ("euron-sde-team/euron-open-lms", "612cbe22461c58b99e44ddf8413eb7b49fe7f5c6", "046476bafb782aaacbd90771d81bd869b3c1f504"),
+    ("euron-sde-team/euron-open-multi-tenant-lms", "0ff040b89f0424e6070b71621ed914d4c9ca7eaf", "d731ea7e04509087cc5a3b6f9a1744591f9d32aa"),
+    ("kocherm/paper-lms", "543c3417892c3768a5d2a70a5e3cbe2f680623ee", "a49ac107ac82702bbc5ef6df7cf9bae7a31ab04b"),
+]
+ROOT = pathlib.Path("Tecnologías para Despiezar")
+TEXT_EXT = set(".ts .tsx .js .jsx .mjs .cjs .css .scss .sass .less .html .htm .vue .svelte .go .rs .py .sql .graphql .gql .json .yaml .yml .toml .md .mdx .txt .sh .bash .prisma .xml .ini .conf .lock .dockerfile .tf .hcl .proto .java .kt .php .rb .c .h .cpp .cs .ps1".split())
+GROUPS = {
+    "learning": r"lesson|curricul|course|progress|enroll|entitlement",
+    "assessment": r"quiz|exam|assessment|rubric|grade|competenc",
+    "media": r"player|video|media|caption|pdf|epub|hls",
+    "authoring": r"editor|author|builder|designer|instructor",
+    "commerce": r"payment|billing|checkout|subscription|pricing",
+    "gamification": r"certificate|badge|streak|achievement|gamif|flashcard",
+    "intelligence": r"assistant|tutor|ai[-_./]|adaptive|recommend",
+    "visual": r"\.(css|scss|sass|less|tsx|jsx|vue|svelte|svg)$",
+}
+def git(*args, cwd=None):
+    return subprocess.check_output(["git", *args], cwd=cwd)
+def reason(path, size):
+    p = pathlib.PurePosixPath(path)
+    n = p.name.lower()
+    parts = {x.lower() for x in p.parts}
+    if p.is_absolute() or ".." in p.parts or "\\" in path:
+        return "unsafe-path"
+    if parts & {".git", ".github", ".agents", ".claude", ".cursor", "node_modules", "vendor", ".next", "dist", "build"}:
+        return "tooling-or-generated"
+    if n.startswith(".env") or n in {".npmrc", ".netrc", ".gitconfig", ".gitattributes"} or p.suffix.lower() in {".pem", ".key", ".p12", ".pfx", ".db", ".sqlite", ".sqlite3"}:
+        return "configuration-or-secret-risk"
+    if n.startswith(("license", "licence", "notice", "copying", "copyright")):
+        return None
+    if size > 5_000_000:
+        return "oversize"
+    if p.suffix.lower() == ".svg":
+        # SVG may contain embedded third-party artwork or trademarks.
+        return "visual-rights-review"
+    if p.suffix.lower() in TEXT_EXT or n in {"dockerfile", "makefile", "go.mod", "go.sum", ".gitignore", ".editorconfig"}:
+        return None
+    return "binary-or-unknown-rights"
+
+def import_source(repo, sha, license_blob, dest):
+    if dest.exists():
+        raise RuntimeError(f"Destination already exists: {dest}")
+    with tempfile.TemporaryDirectory() as d:
+        git("init", "-q", cwd=d)
+        git("fetch", "--depth=1", "https://github.com/" + repo + ".git", sha, cwd=d)
+        assert git("rev-parse", "FETCH_HEAD", cwd=d).decode().strip() == sha
+        assert git("rev-parse", sha + ":LICENSE", cwd=d).decode().strip() == license_blob
+        license_text = git("show", sha + ":LICENSE", cwd=d)
+        assert b"MIT License" in license_text
+        archive = pathlib.Path(d) / "snapshot.tar"
+        git("archive", "--format=tar", "-o", str(archive), sha, cwd=d)
+        dest.mkdir(parents=True)
+        included, omitted, candidates = [], [], {k: [] for k in GROUPS}
+        with tarfile.open(archive) as tar:
+            for member in tar:
+                if member.isdir():
+                    continue
+                path = member.name
+                why = reason(path, member.size) if member.isfile() else "non-regular-file"
+                if why:
+                    omitted.append({"path":path, "reason":why})
+                    continue
+                data = tar.extractfile(member).read()
+                if b"\0" in data:
+                    omitted.append({"path":path, "reason":"binary"})
+                    continue
+                try:
+                    data.decode("utf-8")
+                except UnicodeDecodeError:
+                    omitted.append({"path":path, "reason":"not-utf8"})
+                    continue
+                out = dest / path
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(data)
+                included.append({"path": path, "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)})
+                for group, pattern in GROUPS.items():
+                    if re.search(pattern, path, re.I):
+                        candidates[group].append(path)
+        assert (dest / "LICENSE").read_bytes() == license_text
+        (dest / "UPSTREAM.txt").write_text(f"https://github.com/{repo}\n{sha}\nMIT (root LICENSE; per-file rights still require review)\n")
+        (dest / "KELO-INVENTORY.json").write_text(json.dumps({
+            "upstream":repo, "sha":sha, "license_blob":license_blob,
+            "files":included, "omitted":omitted, "candidates":candidates,
+            "status":"Static reference only; candidates are not approved or integrated."
+        }, indent=2)+"\n")
+        print(f"{repo}: {len(included)} source files; {len(omitted)} omissions", flush=True)
+        return {"path": str(dest) + "/", "included": len(included), "omitted": len(omitted)}
+
+def main():
+    for repo, _, _ in SOURCES:
+        if (ROOT / repo.split("/")[-1]).exists():
+            raise RuntimeError("Refusing to overwrite existing vendor source")
+    result = [import_source(repo, sha, lic, ROOT / repo.split("/")[-1]) for repo, sha, lic in SOURCES]
+    print(json.dumps(result))
+    pathlib.Path("/tmp/kelo-academy-import-results.json").write_text(json.dumps(result))
+
+if __name__ == "__main__":
+    main()

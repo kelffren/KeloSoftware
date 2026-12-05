@@ -1,0 +1,44 @@
+{
+  "task": "20261205-chatgpt-academy-despiece-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "branch": "agent/chatgpt/academy-despiece",
+  "base": "72b897c1133faa77e6a2f2b42c9e66b9b03342ee",
+  "summary": "Inventario de cinco repositorios MIT y filtro de fuentes",
+  "paths": [
+    ".github/workflows/kelo-academy-import.yml",
+    "scripts/academy-source-import.py",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [
+    "Fuente y SHA upstream comprobados, 13.779 rutas inspeccionadas; EduFlow sin LICENSE excluido",
+    "Importador y workflow aislados preparados"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python3 -m py_compile scripts/academy-source-import.py",
+      "result": "PASS",
+      "evidence": "Compilación correcta"
+    },
+    {
+      "command": "Filtro de rutas",
+      "result": "PASS",
+      "evidence": "7/7 casos de fuentes, recursos visuales, secretos y rutas prohibidas"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-chatgpt-academy-foundation-001/0001"
+  ],
+  "next": "Validar importador completo y publicar workflow",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T17:26:26.098Z",
+  "previous": "2d457f87d5ac98d07215d5218f1fbce9f83da1da72cdcb448fad7c52dd913a7d"
+}
