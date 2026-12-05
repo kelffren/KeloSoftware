@@ -78,29 +78,37 @@ export function mountRemoteDesk(app, {ownerId, lookupUser, now = Date.now}) {
       .map(({seq, type, payload}) => ({seq, type, payload}));
   }
 
-  app.post('/remote-api/open', admin, (_q, s) => {
+  app.post('/remote-api/open', admin, (q, s) => {
     sweep();
     if (rooms.size >= 8) return s.status(429).json({error: 'Demasiadas sesiones'});
     const id = randomBytes(8).toString('hex');
     const code = codeOf();
-    const viewerToken = tokenOf();
+    const hostFirst = q.body?.role === 'host';
+    const viewerToken = hostFirst ? null : tokenOf();
+    const hostToken = hostFirst ? tokenOf() : null;
     const room = {
-      id, code, viewerToken, hostToken: null, state: 'waiting',
+      id, code, viewerToken, hostToken, state: 'waiting',
       expires: now() + 15 * 60 * 1000, signals: [], seq: 0,
       frame: '', frameSeq: 0, frameAt: 0,
       agentPin: null, agentAt: 0,
     };
     rooms.set(id, room);
-    tokens.set(viewerToken, {roomId: id, role: 'viewer'});
-    s.json({code, viewerToken});
+    if (hostFirst) tokens.set(hostToken, {roomId: id, role: 'host'});
+    else tokens.set(viewerToken, {roomId: id, role: 'viewer'});
+    s.json(hostFirst ? {code, hostToken} : {code, viewerToken});
   });
 
   app.post('/remote-api/claim', admin, (q, s) => {
     sweep();
     const code = String(q.body?.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const normalized = code.length === 8 ? code.slice(0, 4) + '-' + code.slice(4) : '';
-    const room = [...rooms.values()].find(item => item.code === normalized && item.state === 'waiting' && !item.hostToken);
+    const room = [...rooms.values()].find(item => item.code === normalized && item.state === 'waiting' && (q.body?.role === 'viewer' ? !item.viewerToken : !item.hostToken));
     if (!room) return s.status(404).json({error: 'Ese código no sirve o ya se usó'});
+    if (q.body?.role === 'viewer') {
+      room.viewerToken = tokenOf(); room.state = 'authorized'; room.expires = now() + 2 * 60 * 60 * 1000;
+      tokens.set(room.viewerToken, {roomId: room.id, role: 'viewer'});
+      return s.json({viewerToken: room.viewerToken});
+    }
     room.hostToken = tokenOf();
     room.state = 'authorized';
     room.expires = now() + 2 * 60 * 60 * 1000;
