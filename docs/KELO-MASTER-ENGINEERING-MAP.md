@@ -130,3 +130,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Puente KELO Tool Engine / Huawei (fase 2, 2026-12-05 UTC)
 - `src/ai-gateway/tool-bridge.mjs`: cola efímera de propietario, `/coach-api/local-tools[-job|-result]`, `/computer-api/tools/{poll,chunk,finish}`; credencial existente, allowlist y resultados SHA-256. `modules/tool-engine/worker.py`, `KELO-Herramientas.{cmd,ps1}`: trabajador saliente Windows; ZIP generado en Pages. `site/core/kelo-ai-chat.js`: Mi computadora. `tests/tool-bridge.test.mjs`: transporte HTTP local real y planificación simulada. Sin cola durable ni OpenCut remoto; Windows físico/Render autenticado pendientes.
+
+- Oficina virtual: `App.tsx` (`toggleKeyboard`, `keyboardInput`, `keyboardInset`) activa compositor rápido con focus síncrono y ajuste visualViewport, reutiliza borradores y sendConversation.
