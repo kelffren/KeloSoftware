@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "task": "20261205-chatgpt-agent-ledger-001",
+  "seq": 2,
+  "time": "2026-12-05T14:39:11Z",
+  "agent": "ChatGPT",
+  "model": "not disclosed",
+  "type": "FINISH",
+  "previous": "f298ea149ee80375c0f433f669e3bfe01f81aad8a4266b9ce789ca9ec88ff3ad",
+  "branch": "feat/agent-ledger",
+  "base": "ae4f05f77a30365dad64e1429256f6ce2cf3393f",
+  "summary": "Entregado protocolo obligatorio y control técnico del registro de agentes.",
+  "paths": [
+    "docs/agent-ledger/README.md",
+    "scripts/agent-ledger.mjs",
+    "tests/agent-ledger.test.mjs",
+    ".github/workflows/agent-ledger.yml",
+    "AGENTS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-AGENT-ONBOARDING.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/ROADMAP.md"
+  ],
+  "changes": [
+    "Registro por tarea con cadena SHA-256 y eventos de inicio, progreso, cierre, bloqueo, cancelación y reversión.",
+    "CLI sin dependencias, pruebas de integridad, workflow PR/push main y reglas en AGENTS y documentación canónica.",
+    "Commits de implementación dff72c3, e8991ac, 5032318, 84d27f9; documentación hasta 453ff19."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/agent-ledger.test.mjs",
+      "result": "PASS",
+      "evidence": "Node v24.22.3: 7/7, 0 FAIL, incluye manipulación, diff, cierre, reversión y concurrencia."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Revisar CI del PR y verificar integración. La exigencia del check por protección de main sigue pendiente; no se ha modificado configuración de acceso."
+}
