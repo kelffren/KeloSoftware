@@ -178,3 +178,5 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 
 - 2026-12-05 UTC — Academia idéntica a la maqueta del dueño (t55u): Explorar, tarjeta Continúa aprendiendo, chips, cuadrícula con ilustraciones 3D propias, barra inferior de 3 pestañas y herramientas en el menú del avatar. Datos reales únicamente; el avatar es la cuenta real o un icono de invitado.
 - 2026-12-05 UTC | Grok | 20261205-grok-visual-engine-7f3a | Motor visual: política por archivo, importador incremental, @kelo/visual en KeloLingo y Academy. Audio y github.svg no publicados. Pruebas locales: Node 33/33, lingo-browser.py PASS (390 y 300), academy-browser.py PASS. Capturas de personajes Kenney, vocabulario game-icons y práctica en Academy. [Guía](KELO-VISUAL-ENGINE.md). $0. Pendiente: Pages tras el merge.
+
+- 2026-12-05 UTC — Audio y recursos de Despiezar (t56u): el audio de Lingo (Freesound/ElevenLabs sin licencia por archivo) y las imágenes sin permiso quedan en `quarantine/visual` con hash y motivo; los sonidos publicados son Kenney CC0 y suenan en KeloLingo y Academy.

@@ -1,0 +1,30 @@
+{
+  "task": "20261205-grok-visual-audio-t56u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/visual-audio",
+  "base": "c6bf583a52c7690230ab9994a51d3af5302e72b6",
+  "summary": "Terminar el motor visual: audio y recursos de Tecnologías para Despiezar a cuarentena con hash; sonidos CC0 publicados y conectados en KeloLingo y Academy",
+  "paths": [
+    "scripts/visual/",
+    "scripts/academy-source-import.py",
+    "quarantine/visual/",
+    "packages/kelo-visual/",
+    "site/shared/kelo-visual/",
+    "site/lingo/",
+    "site/academy/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Cuarentena, audio, cableado, pruebas, PR y despliegue",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T22:40:47.312Z",
+  "previous": null
+}

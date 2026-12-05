@@ -1,3 +1,4 @@
+import {sfx} from './sfx.mjs';
 import {buildPractice,gradePractice,achievements,recordPractice,scoreRubric} from './learning-tools.mjs';
 import {blankLesson,loadDraft,saveDraft,moveLesson,validateDraft} from './authoring.mjs';
 import {el,button as btn,icon,statChip,medal,emptyState,illustrationElement} from './ui.mjs';
@@ -11,6 +12,7 @@ export function practiceScreen(box,course,store,persist,back){
  }
  const submit=el('button','Calificar examen','primary');submit.type='submit';const results=el('section',undefined,'exam-result');results.setAttribute('role','status');form.append(submit,results);
  form.onsubmit=e=>{e.preventDefault();if(submit.disabled)return;const result=gradePractice(snapshot,answers);persist(recordPractice(store.get(),course,result));submit.disabled=true;for(const input of form.querySelectorAll('input'))input.disabled=true;
+ sfx(result.passed?'kelo.sfx.finish':'kelo.sfx.wrong');
  const summary=el('div',undefined,'result-head'),words=el('div');words.append(el('h2',result.percent+'% · '+(result.passed?'Aprobado':'Sigue practicando')),el('p',result.scorePoints+' de '+result.maxPoints+' respuestas correctas. El examen no concede XP adicional.'));
  if(result.passed){const art=illustrationElement('trophy');art.classList.add('kelo-motion-pop-in');summary.append(art)}summary.append(words);results.append(summary);
  for(const q of result.perQuestion)results.append(el('p',(q.correct?'✓ ':'• ')+snapshot.find(x=>x.id===q.id).title+': '+q.explanation));

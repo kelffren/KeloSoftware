@@ -87,3 +87,34 @@ export function rulesExport() {
     gameIconsRepo: 'game-icons/icons',
   };
 }
+
+/**
+ * Clasificación honesta de lo que queda en cuarentena (quarantine/visual). Nunca autoriza: solo explica por qué no se
+ * publica y qué lo sustituye en KELO. `kind` audio|image; `status` unknown|denied; `why` motivo concreto.
+ */
+const TRADEMARK = /(^|\/)(github|vite|react|next|vercel|nextjs|supabase|stripe|instagram|linkedin|whatsapp|youtube|facebook|twitter|x-logo|tiktok|appstore|app-store|play-store|google|apple|microsoft|discord|slack|paypal|visa|mastercard)[-_.]/i;
+const BRAND = /(brand|logo|favicon|apple-icon|(^|\/)icon\d*\.(png|svg|ico)$|og-image|opengraph|banner)/i;
+const SHOT = /(docs\/|\.github\/|screenshot|evidence|readme|preview|demo|\.agents\/|\.claude\/|release-film)/i;
+const LINGO_AUDIO = {
+  'public/correct.wav': ['lingo.sfx.correct', 'Kenney Interface Sounds confirmation_001 (CC0)'],
+  'public/incorrect.wav': ['lingo.sfx.wrong', 'Kenney Interface Sounds error_006 (CC0)'],
+  'public/finish.mp3': ['lingo.sfx.finish', 'Mezcla KELO de Kenney Interface Sounds maximize_006 + confirmation_003 (CC0)'],
+};
+export function classifyQuarantine({ repo = '', path = '', reason = '' }) {
+  const p = String(path).replaceAll('\\', '/'), name = p.split('/').pop().toLowerCase();
+  const kind = AUDIO_EXT.has(name.slice(name.lastIndexOf('.'))) ? 'audio' : 'image';
+  const d = decide({ repo, path: p });
+  if (d.publish) return { kind, status: d.status, license: d.license, why: 'Autorizado: ' + d.evidence + ' Publicado por el motor en @kelo/visual (copia de referencia aquí).', replacement: null };
+  if (kind === 'audio') {
+    if (repo === 'sanidhyy/duolingo-clone' && LINGO_AUDIO[p]) {
+      const [id, by] = LINGO_AUDIO[p];
+      return { kind, status: 'unknown', license: 'UNKNOWN', why: 'El README de Lingo solo acredita «Freesound» y «Elevenlabs AI» en general; el archivo no trae metadatos ni ID de Freesound (las licencias de Freesound van de CC0 a CC-BY-NC), así que no se puede demostrar el permiso comercial.', replacement: { id, source: by } };
+    }
+    if (/\/es_[a-z]+\.mp3$/.test(p)) return { kind, status: 'unknown', license: 'UNKNOWN', why: 'Voz generada con ElevenLabs por el autor upstream; los términos de ElevenLabs dependen del plan del autor (el gratuito exige atribución y no permite uso comercial) y no está declarado.', replacement: { id: 'speechSynthesis', source: 'Voz del navegador (Web Speech API), sin archivo; dice la palabra en el idioma del curso.' } };
+    return { kind, status: 'unknown', license: 'UNKNOWN', why: 'Audio sin licencia por archivo.', replacement: { id: 'kelo.sfx.*', source: 'Kenney Interface Sounds (CC0)' } };
+  }
+  if (name === 'github.svg' || TRADEMARK.test(p) || TRADEMARK.test('/' + name)) return { kind, status: 'denied', license: 'TRADEMARK', why: 'Logotipo o marca de un tercero; la licencia del código no concede uso de la marca.', replacement: { id: 'kelo-assets icons', source: 'Iconos Lucide (ISC) ya en @kelo/assets cuando hace falta un icono equivalente.' } };
+  if (BRAND.test(p)) return { kind, status: 'denied', license: 'TRADEMARK', why: 'Identidad de marca del proyecto upstream (logo, favicon, icono de app); no es un recurso genérico reutilizable.', replacement: { id: 'kelo logo', source: 'Logo «K» propio de KELO.' } };
+  if (SHOT.test(p)) return { kind, status: 'unknown', license: 'UNKNOWN', why: 'Captura o material de documentación del producto upstream (muestra su interfaz y marcas); no es un recurso de diseño.', replacement: null };
+  return { kind, status: 'unknown', license: 'UNKNOWN', why: 'Imagen sin licencia por archivo; la MIT del código no se hereda a ilustraciones/fotos sin declaración (' + (reason || 'visual-license-unknown') + ').', replacement: { id: 'kelo-assets art', source: 'Ilustraciones 3D propias de KELO (@kelo/assets art/*.webp) o game-icons CC-BY del motor.' } };
+}

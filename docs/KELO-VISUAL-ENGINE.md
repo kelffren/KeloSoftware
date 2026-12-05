@@ -33,3 +33,42 @@ Identificadores estables (`lingo.mascot`, `vocab.apple`). Cada ficha guarda repo
 `node --test tests/visual-extract.test.mjs`
 
 No ejecuta código upstream. No activa servicios de pago.
+
+## Audio y cuarentena (t56u)
+
+**Qué los dejaba fuera.** `decide()` en `scripts/visual/policy.mjs` marca toda extensión de audio como `unknown` (`audio-license-unknown`) y `github.svg` como `denied`. El importador `scripts/academy-source-import.py` aplicaba esa regla y simplemente *omitía* el archivo, así que no quedaba copia, hash ni motivo en ningún sitio.
+
+**Arreglo.** `scripts/visual/quarantine.mjs` (también lo llama el importador al terminar) recorre los `omitted` de cada `KELO-INVENTORY.json`:
+- descarga cada audio o imagen del commit fijado y calcula su sha256;
+- lo guarda en `quarantine/visual/<repo>/<ruta>`; es incremental (no vuelve a bajar lo que ya tiene), deduplica por hash y no pisa nada si el hash cambió;
+- de las capturas de documentación solo guarda el hash y el tamaño.
+
+Cada ficha de `quarantine/visual/MANIFEST.json` trae su estado, su motivo concreto y su sustituto, todo según `classifyQuarantine()`. `quarantine/` está fuera de `site/`, así que Pages nunca lo publica. Además, un test compara hashes para comprobar que ningún archivo en cuarentena aparece bajo `site/`.
+
+**Audio publicado.** `@kelo/visual` ahora incluye `audio.js`, con `getAudioUrl`, `getAudioLicense` y `playSound` (carga perezosa).
+
+Son 5 MP3 sacados de Kenney *Interface Sounds* 1.0 (CC0; zip de OpenGameArt; procedencia y hash en cada ficha):
+
+| Sonido | Archivo Kenney | Sustituye a |
+|---|---|---|
+| correct | confirmation_001 | `correct.wav` de Lingo |
+| wrong | error_006 | `incorrect.wav` |
+| finish | mezcla de maximize_006 y confirmation_003 | `finish.mp3` |
+| heart-lost | error_008 | — |
+| tap | click_002 | — |
+
+**Dónde suena:**
+- KeloLingo (`site/lingo/sounds.mjs`): correct, wrong, finish, heart-lost (cuando se pierde una vida) y tap (al elegir opción).
+- Academy (`site/academy/sfx.mjs`): correct o wrong al comprobar una lección, finish o wrong al calificar el examen, y tap en la barra inferior.
+
+Ambos usan el silencio de KeloLingo. Si el archivo no suena, se usa el tono sintetizado de `getSoundEffect()`.
+
+**Por qué el audio de Lingo sigue en cuarentena:**
+- `correct.wav`, `incorrect.wav` y `finish.mp3`: el README solo acredita «Freesound» en general. Freesound mezcla CC0, CC-BY y CC-BY-NC, y los archivos no traen ID ni metadatos.
+- `es_*.mp3`: son voces generadas con ElevenLabs. Su licencia depende del plan del autor, que no está declarado.
+
+La escucha de palabras usa la voz del navegador (Web Speech API).
+
+**Pendiente en el workflow (requiere permiso `workflow`).** En `.github/workflows/kelo-academy-import.yml`, junto a los `git add` de «Tecnologías para Despiezar», añadir: `git add -- quarantine/visual`.
+
+Pruebas: `tests/visual-extract.test.mjs` (hashes, cabeceras MP3, cuarentena, nada no autorizado en `site/`) y `tests/visual-audio-browser.py` (los 5 sonidos se decodifican por HTTP; el quiz de Academy reproduce `correct.mp3`; las ilustraciones cargan).

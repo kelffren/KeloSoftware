@@ -88,3 +88,43 @@ test('capacidades Evergreen visual.asset.get y visual.license.get', async () => 
   assert.equal(license.ok, true, JSON.stringify(license));
   assert.equal(license.data.authorization, 'commercial');
 });
+
+// t56u: audio autorizado, cuarentena honesta, nada no autorizado bajo site/
+import { AUDIO, audioIds, getAudioUrl, getAudioLicense } from '../packages/kelo-visual/src/index.js';
+import { classifyQuarantine } from '../scripts/visual/policy.mjs';
+import { createHash as hashOf } from 'node:crypto';
+import { readFileSync as rf, existsSync as ex, readdirSync as rd, statSync as st } from 'node:fs';
+test('audio del motor: 5 MP3 CC0 con procedencia, hash correcto y cabecera MP3 válida', () => {
+  assert.deepEqual(audioIds().sort(), ['kelo.sfx.correct', 'kelo.sfx.finish', 'kelo.sfx.heart-lost', 'kelo.sfx.tap', 'kelo.sfx.wrong']);
+  for (const id of audioIds()) {
+    const lic = getAudioLicense(id); assert.equal(lic.license, 'CC0-1.0'); assert.equal(lic.authorization, 'commercial'); assert.ok(lic.originalPath && lic.repository);
+    const bytes = rf(new URL(getAudioUrl(id)));
+    assert.equal(hashOf('sha256').update(bytes).digest('hex'), AUDIO[id].hash, id);
+    assert.ok(bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0 || bytes.subarray(0, 3).toString() === 'ID3', id + ' no es MP3');
+    assert.ok(bytes.length > 300 && bytes.length < 50_000);
+    const shared = new URL('../site/shared/kelo-visual/src/audio/' + AUDIO[id].file, import.meta.url);
+    assert.ok(ex(shared), 'publicado en site/shared: ' + id);
+  }
+});
+test('cuarentena: el audio de Lingo y github.svg no se publican, se explican y tienen sustituto', () => {
+  const m = JSON.parse(rf(new URL('../quarantine/visual/MANIFEST.json', import.meta.url), 'utf8'));
+  assert.equal(m.published, false);
+  const lingoAudio = m.entries.filter(e => e.repository === 'sanidhyy/duolingo-clone' && /\.(wav|mp3)$/.test(e.originalPath));
+  assert.equal(lingoAudio.length, 9);
+  for (const e of lingoAudio) { assert.equal(e.status, 'unknown'); assert.ok(e.why.length > 40); assert.ok(e.replacement); assert.ok(e.quarantinePath); }
+  assert.equal(m.entries.find(e => e.originalPath === 'public/github.svg').status, 'denied');
+  for (const e of m.entries.filter(e => e.quarantinePath).slice(0, 400)) {
+    const b = rf(new URL('../' + e.quarantinePath, import.meta.url));
+    assert.equal(hashOf('sha256').update(b).digest('hex'), e.hash, e.quarantinePath);
+  }
+  assert.equal(classifyQuarantine({ repo: 'x/y', path: 'public/instagram.svg' }).status, 'denied');
+  assert.equal(classifyQuarantine({ repo: 'sanidhyy/duolingo-clone', path: 'public/mascot.svg' }).status, 'commercial');
+});
+test('site/ no contiene audio ni imágenes de cuarentena', () => {
+  const quarantined = new Set(JSON.parse(rf(new URL('../quarantine/visual/MANIFEST.json', import.meta.url), 'utf8')).entries.filter(e => e.status === 'unknown' || e.status === 'denied').map(e => e.hash).filter(Boolean));
+  const walk = d => rd(d).flatMap(n => { const p = d + '/' + n; return st(p).isDirectory() ? walk(p) : [p]; });
+  const root = new URL('../site', import.meta.url).pathname;
+  for (const f of walk(root).filter(f => /\.(wav|mp3|ogg|svg|png|jpe?g|webp|gif|ico)$/i.test(f))) {
+    assert.ok(!quarantined.has(hashOf('sha256').update(rf(f)).digest('hex')), 'publicado sin autorización: ' + f);
+  }
+});

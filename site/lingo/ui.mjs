@@ -126,7 +126,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
     };
     win.addEventListener('keydown', onKey); lessonCleanup = () => win.removeEventListener('keydown', onKey);
     if (practice) modals.practice();
-    function pick(i) { if (status !== 'none') return; selected = i; const ch = challenges[index]; const opt = ch.options[i]; if (ch.type === 'SELECT') sounds.speak(opt.text, c.answerLang || c.lang); paintChallenge(); }
+    function pick(i) { if (status !== 'none') return; selected = i; sounds.tap(); const ch = challenges[index]; const opt = ch.options[i]; if (ch.type === 'SELECT') sounds.speak(opt.text, c.answerLang || c.lang); paintChallenge(); }
     function paintChallenge() {
       paintHead();
       const ch = challenges[index]; body.replaceChildren();
@@ -167,9 +167,9 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
         if (r.error === 'hearts') { modals.hearts(); return; }
         save(); sounds.correct(); status = 'correct'; percent = Math.min(100, percent + 100 / challenges.length);
       } else {
-        const r = E.answerWrong(state, ch);
+        const heartsBefore = state.hearts; const r = E.answerWrong(state, ch);
         if (r.error === 'hearts') { modals.hearts(); return; }
-        save(); sounds.wrong(); status = 'wrong';
+        save(); sounds.wrong(); if (state.hearts < heartsBefore) win?.setTimeout?.(() => sounds.heartLost(), 420); status = 'wrong';
       }
       drawTop(); paintChallenge();
     }

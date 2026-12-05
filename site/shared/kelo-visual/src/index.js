@@ -105,3 +105,4 @@ export function mountPictureChoice(parent, { prompt, options, onPick, doc = pare
 }
 
 export { getTheme, getDesignTokens, getAnimation, getSoundEffect, CATALOG };
+export { AUDIO, audioIds, getAudioUrl, getAudioLicense, playSound } from './audio.js';
