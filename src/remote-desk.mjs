@@ -88,7 +88,7 @@ export function mountRemoteDesk(app, {ownerId, lookupUser, now = Date.now}) {
     const hostToken = hostFirst ? tokenOf() : null;
     const room = {
       id, code, viewerToken, hostToken, state: 'waiting',
-      expires: now() + 15 * 60 * 1000, signals: [], seq: 0,
+      expires: now() + (hostFirst ? 5 : 15) * 60 * 1000, signals: [], seq: 0,
       frame: '', frameSeq: 0, frameAt: 0,
       agentPin: null, agentAt: 0,
     };
@@ -211,7 +211,7 @@ export function mountRemoteDesk(app, {ownerId, lookupUser, now = Date.now}) {
     const found = roomOf(q.body?.token);
     if (!found) return s.status(401).json({error: 'unauthorized'});
     const since = Number(q.body?.since) || 0;
-    found.room.expires = Math.max(found.room.expires, now() + 120000);
+    if (found.room.state === 'authorized') found.room.expires = Math.max(found.room.expires, now() + 120000);
     const messages = found.room.signals.filter(item => item.target === found.role && item.seq > since).slice(0, 80);
     s.json({ok: true, state: found.room.state, messages});
   });
