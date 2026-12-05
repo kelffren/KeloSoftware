@@ -52,3 +52,8 @@ I022 | 2026-12-05 UTC | IMPLEMENTADO PARCIAL / VERIFICADO LOCALMENTE | Fundador 
 - I022 — avance 2026-12-05 UTC: puente saliente autenticado implementado y verificado en HTTP local para PNG y MP4; tarjetas opcionales, chat y panel propietario. No abrir puertos ni shell. 24/24 PASS; Huawei física y despliegue autenticado pendientes. Sin nuevo gasto; mantener alternativas y KPI previos.
 
 - 2026-12-05 · Fundador: botón para abrir teclado móvil en oficina virtual; implementado ac48277, prueba iOS pendiente.
+
+
+## KELO Agent Engine — fase 1
+2026-12-05 UTC · ChatGPT · KELO Agent Engine: independent bounded loop and recent-context trimming, commits f1fb415 and 49b2cfc. Existing MCP and native registry reused as intended adapters; not yet wired to freeChat. No upstream code copied or executed. Reference https://opencode.ai/docs/tools/. Buyer: founder/SMB; value: reduce manual task steps; indirect monetization via optional managed services, free core preserved. Cost: no new service, future model calls must reserve quota per step. Risks: prompt injection, repeated actions, data exposure; allowlist, bounded steps and explicit authorization required. KPI: verified task completion, calls/task, latency, human interventions. Tests authored, execution pending. Next: wire consented native tools and provider quotas, inspect upstream source/license, CI and physical pilot.
+`src/ai-gateway/agent-loop.mjs`: runAgent, compactContext; `tests/agent-loop.test.mjs`: unit contracts.
