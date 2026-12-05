@@ -1,0 +1,43 @@
+{
+  "task": "20261205-actions-academy-import-47576761745-1",
+  "agent": "GitHub Actions",
+  "model": "deterministic",
+  "type": "FINISH",
+  "branch": "main",
+  "base": "e95c25ecf937234ef4a946ccee9815837be36482",
+  "summary": "Snapshots de fuentes importados y licencias fijadas verificadas",
+  "paths": [
+    "Tecnologías para Despiezar/headless-lms/",
+    "Tecnologías para Despiezar/mentingo/",
+    "Tecnologías para Despiezar/euron-open-lms/",
+    "Tecnologías para Despiezar/euron-open-multi-tenant-lms/",
+    "Tecnologías para Despiezar/paper-lms/",
+    "Tecnologías para Despiezar/duolingo-clone/",
+    "Tecnologías para Despiezar/lms-front/",
+    "Tecnologías para Despiezar/ucademy-reference/"
+  ],
+  "changes": [
+    "{'path': 'Tecnologías para Despiezar/headless-lms/', 'included': 1974, 'omitted': 227}",
+    "{'path': 'Tecnologías para Despiezar/mentingo/', 'included': 6804, 'omitted': 400}",
+    "{'path': 'Tecnologías para Despiezar/euron-open-lms/', 'included': 801, 'omitted': 70}",
+    "{'path': 'Tecnologías para Despiezar/euron-open-multi-tenant-lms/', 'included': 2648, 'omitted': 170}",
+    "{'path': 'Tecnologías para Despiezar/paper-lms/', 'included': 676, 'omitted': 9}",
+    "{'path': 'Tecnologías para Despiezar/lingo/', 'included': 146, 'omitted': 28}",
+    "{'path': 'Tecnologías para Despiezar/lms-front/', 'included': 3167, 'omitted': 1435}"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python3 scripts/academy-source-import.py",
+      "result": "PASS",
+      "evidence": "SHA upstream y blobs LICENSE MIT comprobados; inventarios SHA256 generados"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Revisar candidatos y extraer piezas con licencia; no borrar fuentes todavía",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T22:25:23.863Z",
+  "previous": "cf3cdd8ccaa18d836cba7b44be09825e86e9a93a85619e6af6133cc54e437f28"
+}

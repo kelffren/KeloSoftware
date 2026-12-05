@@ -1,5 +1,4 @@
 https://github.com/ICLIPTER/Ucademy
 a3e706015d3ec2a580fcff38d00fa9785fb6250f
-Private project. All rights reserved. (README.md)
-No source code imported per license restriction.
-Reference only.
+Private project. All rights reserved. (from README)
+No source code imported.

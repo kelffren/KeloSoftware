@@ -3411,15 +3411,15 @@
     },
     {
       "path": "web/public/icons/icon.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "web/public/vite.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "web/src/assets/react.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     }
   ],
   "candidates": {

@@ -1,0 +1,3 @@
+https://github.com/guillermoscript/lms-front
+f7f2b6ad8efe93d992f7f965eb04171c31e27b6e
+MIT (root LICENSE; per-file rights still require review)

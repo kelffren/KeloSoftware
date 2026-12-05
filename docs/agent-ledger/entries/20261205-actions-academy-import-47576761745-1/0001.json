@@ -1,0 +1,29 @@
+{
+  "task": "20261205-actions-academy-import-47576761745-1",
+  "agent": "GitHub Actions",
+  "model": "deterministic",
+  "type": "START",
+  "branch": "main",
+  "base": "e95c25ecf937234ef4a946ccee9815837be36482",
+  "summary": "Importar fuentes LMS y UI estáticas fijadas por SHA",
+  "paths": [
+    "Tecnologías para Despiezar/headless-lms/",
+    "Tecnologías para Despiezar/mentingo/",
+    "Tecnologías para Despiezar/euron-open-lms/",
+    "Tecnologías para Despiezar/euron-open-multi-tenant-lms/",
+    "Tecnologías para Despiezar/paper-lms/",
+    "Tecnologías para Despiezar/duolingo-clone/",
+    "Tecnologías para Despiezar/lms-front/",
+    "Tecnologías para Despiezar/ucademy-reference/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Importar sin ejecutar código externo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T22:25:10.314Z",
+  "previous": null
+}

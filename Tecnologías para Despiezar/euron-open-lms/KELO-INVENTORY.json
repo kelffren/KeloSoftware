@@ -4100,7 +4100,7 @@
     },
     {
       "path": "apps/web/public/icon.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/vitest.config.mts",
@@ -4116,151 +4116,151 @@
     },
     {
       "path": "docs/assets/banner.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/alpha-euron-dark.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/alpha-euron-light.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/euron-dark.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/euron-light.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/euron-systems-dark.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/euron-systems-light.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/assessments.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/checkout-and-webhooks.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/classroom-playback.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/context.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/data-model.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/deployment-aws.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/entitlements.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/request-lifecycle.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/00-home.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/01-catalog.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/02-course.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/03-curriculum.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/04-plans.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/05-verify.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/06-my-learning.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/07-classroom-video.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/08-quiz.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/09-checkout-inr.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/10-orders.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/11-article-notes.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/12-admin-overview.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/13-admin-curriculum.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/14-admin-grading.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/15-admin-order-refund.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/16-admin-settings.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/17-admin-learners.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/18-dark-course.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/19-mobile-classroom.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/20-mobile-home.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/tour.gif",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "infra/terraform/envs/aws-dev/backend.tf.example",

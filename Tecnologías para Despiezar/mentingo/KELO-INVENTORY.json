@@ -34659,23 +34659,23 @@
     },
     {
       "path": "apps/web/app/assets/brand.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/course-not-started.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/course-started.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/dashboard.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/eye.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/favicon.ico",
@@ -34683,27 +34683,27 @@
     },
     {
       "path": "apps/web/app/assets/hamburger.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/menitngo_logo dark.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/menitngo_logo.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/menitngo_logo_light_transparent.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/pencil.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/placeholders/card-placeholder.jpg",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/presentation-e2e.pptx",
@@ -34711,651 +34711,651 @@
     },
     {
       "path": "apps/web/app/assets/svgs/CMD+K.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/CTRL+K.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/amber/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/amber/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/amber/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/blue/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/blue/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/blue/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/cyan/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/cyan/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/cyan/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/dark_blue/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/dark_blue/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/dark_blue/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/green/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/green/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/green/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/indigo/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/indigo/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/indigo/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/magenta/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/magenta/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/magenta/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/mentingo/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/mentingo/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/mentingo/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/orange/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/orange/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/orange/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/pink/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/pink/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/pink/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/red/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/red/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/red/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/teal/tier_1.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/teal/tier_2.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/achievements/teal/tier_3.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/actions/play.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/actions/share.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/admin.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/app-email-border-circle.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/app-email-logo.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/app-logo.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/app-signet.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/archive.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/arrow-down.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/arrow-left.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/arrow-right.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/arrow-up-down.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/arrow-up.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/carret-down-large.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/carret-down.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/carret-right.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/chevron-left.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/arrows/chevron-right.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/article.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/articles.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/bell.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/blocked.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/book-open.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/calendar.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/categories.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/category.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/certificateTrophy.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/chart-no-axes.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/checkmark.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/course-empty-state.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/course.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/dashboard.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/default-photo-course.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/directory.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/drag-and-drop.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/edit.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/email.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/emptyCourse.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/enroll.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/entra-id.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/exclamation-triangle.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/eye.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/file-chart-column-increasing.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/flags/cs-flag.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/flags/de-flag.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/flags/es-flag.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/flags/fr-flag.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/flags/gb-flag.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/flags/lt-flag.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/flags/pl-flag.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/flame.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/free-right.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/google.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/group.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/hamburger-menu-close.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/hamburger-menu.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/hand-coins.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/hat.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/in-progress.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/info.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/input-rounded-marker-error.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/input-rounded-marker-success.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/input-rounded-marker.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/keyboardArrows.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/keyboardEnter.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/keyboardX.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/lesson-content.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/lesson-types/ai-mentor.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/lesson-types/content.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/lesson-types/embed.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/lesson-types/presentation.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/lesson-types/quiz.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/lesson-types/video.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/lesson.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/library.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/linkedin.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/logout.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/manage.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/megaphone.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/microsoft.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/multi.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/news.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/no-data.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/not-startet-rounded.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/panel-left-close.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/panel-left-open.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/phone.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/plus.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/pricing-illustration.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/private.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/brief-response.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/detailed-response.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/equal.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/fill-in-the-blanks.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/gap-fill.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/multi-select.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/photo-question.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/questionnaire.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/single-select.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/question-types/true-or-false.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/quiz-star.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/ribbon.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/route.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/search.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/send.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/settings.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/slack.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/smile.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/splash-screen-image.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/status-illustration.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/success.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/target.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/timeline.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/trash-icon.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/trophy.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/upload-illustration.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/upload-image.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/user.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/wand-sparkles.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/warning.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/x-icon.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/svgs/x.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/thumbnail-e2e.jpg",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/trash.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/app/assets/video-e2e.mp4",
@@ -35363,7 +35363,7 @@
     },
     {
       "path": "apps/web/e2e/data/curriculum/files/ai-mentor-avatar.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/e2e/data/curriculum/files/ai-mentor-resource.pdf",
@@ -35379,7 +35379,7 @@
     },
     {
       "path": "apps/web/e2e/data/curriculum/files/content-image.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/e2e/data/curriculum/files/content-presentation-download.pptx",
@@ -35395,11 +35395,11 @@
     },
     {
       "path": "apps/web/e2e/data/curriculum/files/quiz-photo-multiple-choice.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/e2e/data/curriculum/files/quiz-photo-single-choice.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/e2e/data/scorm/files/invalid-scorm.zip",
@@ -35415,11 +35415,11 @@
     },
     {
       "path": "apps/web/e2e/data/self-onboarding/cover.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/e2e/data/test-data/audio/lesson-tone.wav",
-      "reason": "binary-or-unknown-rights"
+      "reason": "audio-license-unknown"
     },
     {
       "path": "apps/web/e2e/data/users/files/users-import-200-valid-users.csv",
@@ -35443,31 +35443,31 @@
     },
     {
       "path": "docs/assets/mentingo-logo.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshot-admin.jpg",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshot-ai-mentor.jpg",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshot-certificate.jpg",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshot-course-catalog.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshot-lesson.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshot-quiz.jpg",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/evaluation-datasets/langfuse_judge_dataset.csv",
@@ -35491,127 +35491,127 @@
     },
     {
       "path": "docs/evidence/voice-mentor-preview/mentingo-voice-preview-controls.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/evidence/voice-mentor-preview/mentingo-voice-preview-mobile.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image1.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image10.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image11.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image12.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image13.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image14.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image15.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image16.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image17.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image18.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image19.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image2.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image20.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image23.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image24.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image25.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image26.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image27.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image28.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image29.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image3.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image30.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image31.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image32.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image5.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image6.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image7.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image8.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/images/image9.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "packages/performance-tests/.env.example",
@@ -35619,7 +35619,7 @@
     },
     {
       "path": "packages/scorm-export-runtime/src/player/assets/mentingo-signet.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "packages/ui/turbo/generators/templates/component.hbs",

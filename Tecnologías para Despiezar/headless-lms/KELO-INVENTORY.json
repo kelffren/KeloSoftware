@@ -10649,39 +10649,39 @@
     },
     {
       "path": "apps/website/app/icon.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/assets/backdrops/clouds-dawn.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/assets/backdrops/clouds-tall.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/assets/backdrops/dusk.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/assets/backdrops/golden.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/assets/backdrops/haze.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/assets/backdrops/meadow.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/assets/backdrops/sky.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/assets/backdrops/towers-hero.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/assets/fonts/Geist-Regular.ttf",
@@ -10697,67 +10697,67 @@
     },
     {
       "path": "apps/website/assets/og/towers.jpg",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/public/blog/headless-lms-core-domains.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/public/blog/headless-lms-domain-document.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/public/blog/headless-lms-enrollment-entities.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/public/blog/headless-lms-overview.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/public/logo.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/public/logo.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/public/screenshots/admin-course.jpg",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/website/public/screenshots/student-library.jpg",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/headless-lms-header.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/diagrams/architecture-request-flow.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/diagrams/chat-model.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/diagrams/data-model-part-1-structure-and-access.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/diagrams/data-model-part-2-what-members-write.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/diagrams/event-flow-published-post.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/diagrams/full-model-after-community.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "packages/core/.prettierrc",

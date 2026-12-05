@@ -4,5 +4,10 @@
   "license": "All rights reserved",
   "status": "Reference only; redistribution not permitted",
   "files": [],
-  "omitted": [{"path": "*", "reason": "license-does-not-permit-redistribution"}]
+  "omitted": [
+    {
+      "path": "*",
+      "reason": "license"
+    }
+  ]
 }

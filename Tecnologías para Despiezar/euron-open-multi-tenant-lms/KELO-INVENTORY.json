@@ -13319,7 +13319,7 @@
     },
     {
       "path": "apps/admin/public/brand-logo.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/favicon.ico",
@@ -13327,303 +13327,303 @@
     },
     {
       "path": "apps/admin/public/icons/footer/appstore.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/icons/footer/instagram.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/icons/footer/linkedin.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/icons/footer/play-store.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/icons/footer/whatsapp.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/icons/footer/youtube.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/images/book-placeholder.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/accounting-ca.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/arts-crafts.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/arts-gallery.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/arts-playful.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/astrology.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/basic.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/beauty-makeup.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/business-data.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/business.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/cloud-devops.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/code-tech.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/coding-for-kids.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/cooking-studio.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/cooking.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/corpupskill.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/cybersecurity.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/dance.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/data-science.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/design-studio.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/digital-marketing.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/entrepreneurship.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/examprep.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/fashion-design.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/film-content.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/finance-clean.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/finance-markets.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/finance.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/fitness-pro.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/fitness.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/govtexam.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/hospitality.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/interior-design.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/kids-friendly.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/kids-play.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/kids.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/language-fluent.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/language.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/law-clat.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/medical-nursing.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/mindfulness.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/music-vibe.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/music.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/photography.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/public-speaking.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/quant-finance.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/quant-institute.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/real-estate.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/skills.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/spirituality.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/study-abroad.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/template-thumbs/yoga-meditation.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/corpupskill/cloud-architecture.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/corpupskill/data-privacy.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/corpupskill/digital-transformation.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/corpupskill/leadership.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/corpupskill/team-communication.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/design-studio/logos/layer.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/design-studio/logos/nova.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/design-studio/logos/orbit.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/design-studio/logos/pixel.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/design-studio/logos/studio.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/quant-institute/hero.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/quant-institute/logos/bluestone-bank.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/quant-institute/logos/crestview-finance.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/quant-institute/logos/harborline-securities.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/quant-institute/logos/meridian-partners.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/quant-institute/logos/northpeak-capital.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/admin/public/templates/quant-institute/logos/summit-ridge-group.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/console/.env.example",
@@ -13647,11 +13647,11 @@
     },
     {
       "path": "apps/console/public/images/new-tab.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/console/public/svg/Logo.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/learner-api/src/services/member-form.service.ts",
@@ -13683,99 +13683,99 @@
     },
     {
       "path": "apps/web/public/icons/footer/appstore.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/icons/footer/instagram.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/icons/footer/linkedin.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/icons/footer/play-store.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/icons/footer/whatsapp.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/icons/footer/youtube.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/images/book-placeholder.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/corpupskill/cloud-architecture.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/corpupskill/data-privacy.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/corpupskill/digital-transformation.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/corpupskill/leadership.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/corpupskill/team-communication.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/design-studio/logos/layer.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/design-studio/logos/nova.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/design-studio/logos/orbit.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/design-studio/logos/pixel.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/design-studio/logos/studio.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/quant-institute/hero.webp",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/quant-institute/logos/bluestone-bank.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/quant-institute/logos/crestview-finance.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/quant-institute/logos/harborline-securities.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/quant-institute/logos/meridian-partners.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/quant-institute/logos/northpeak-capital.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "apps/web/public/templates/quant-institute/logos/summit-ridge-group.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "deploy/compose/.env.aws.example",
@@ -13787,107 +13787,107 @@
     },
     {
       "path": "docs/assets/banner.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/alpha-euron-dark.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/alpha-euron-light.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/euron-dark.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/euron-light.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/euron-systems-dark.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/brand/euron-systems-light.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/checkout-and-fulfillment.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/context.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/deployment.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/diagrams/request-and-tenant-resolution.svg",
-      "reason": "visual-rights-review"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/01-storefront-home.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/02-storefront-course.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/03-storefront-lesson.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/04-storefront-my-learning.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/05-admin-dashboard.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/06-admin-courses.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/07-admin-curriculum.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/08-admin-templates.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/09-admin-test-series.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/10-admin-dark.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/11-console-dashboard.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/12-console-tenants.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/13-console-plans.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/screenshots/14-storefront-acme.png",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/assets/tour.gif",
-      "reason": "binary-or-unknown-rights"
+      "reason": "visual-license-unknown"
     },
     {
       "path": "docs/diagrams/checkout-and-fulfillment.mmd",
