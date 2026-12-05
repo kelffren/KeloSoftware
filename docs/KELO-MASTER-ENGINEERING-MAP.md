@@ -119,7 +119,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `site/core/kelo-ai-chat.js`: panel Modelos y conexiones, filtros, selector de hasta diez activos, claves solo en memoria de sesión. `src/ai-gateway/personal-connect.mjs`: endpoints oficiales permitidos, validación de catálogo y chat personal; `src/ai-gateway/sales-coach.mjs`: rutas POST `/coach-api/personal-models` y `/coach-api/personal-chat`, autenticación, cuotas y consentimiento. `tests/ai-personal-connect.test.mjs`: pruebas mock; proveedor real pendiente. El catálogo compartido sigue reservado a admins.
 
 ## KELO Tool Engine (2026-12-05 UTC)
-- `src/ai-gateway/tool-engine.mjs`: native SVG/Markdown execution, validated model plan, opt-in MCP stdio allowlist; `src/ai-gateway/sales-coach.mjs`: admin `/coach-api/tools`, `/coach-api/tools-run`, freeChat toolMode; `site/core/kelo-ai-chat.js`: Herramientas panel and download. `modules/tool-engine/local_mcp.py`, `mcp.example.json`, `README.md`: optional local adapters, reuse KELO TS. `tests/tool-engine.test.mjs`: real PNG/MP4 with optional installed dependencies, mocks/auth. No remote PC bridge, queue or OpenCut automation yet.
+- `src/ai-gateway/tool-engine.mjs`: native SVG/Markdown execution, validated model plan, opt-in MCP stdio allowlist; `src/ai-gateway/sales-coach.mjs`: admin `/coach-api/tools`, `/coach-api/tools-run`, freeChat toolMode; `site/core/kelo-ai-chat.js`: Herramientas panel and download. `modules/tool-engine/local_mcp.py`, `mcp.example.json`, `README.md`: optional local adapters, reuse KELO TS. `tests/tool-engine.test.mjs`: real PNG/MP4 with optional installed dependencies, mocks/auth. Remote bridge and ephemeral queue implemented in phase 2 below; no OpenCut automation yet.
 
 - KELO AI multitarea: `site/core/kelo-ai-chat.js` (showMode, minimizeChat, restoreChat, fitWindow, magnet); `site/kelo-phone.js` (tile ai); `site/app.js` (entrada autenticada keloAI=embed); `modules/virtual-office/src/PhoneHome.tsx` y `App.tsx` (icono y FloatingWindow con interfaz comercial misma procedencia). Sin puente de credenciales ni bypass de login.
 
@@ -127,3 +127,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Recursos
 - `site/recursos/index.html`: searchable support inventory, existing installer links and pending support materials; entry in `site/index.html` home. No credentials or automatic installation.
+
+## Puente KELO Tool Engine / Huawei (fase 2, 2026-12-05 UTC)
+- `src/ai-gateway/tool-bridge.mjs`: cola efímera de propietario, `/coach-api/local-tools[-job|-result]`, `/computer-api/tools/{poll,chunk,finish}`; credencial existente, allowlist y resultados SHA-256. `modules/tool-engine/worker.py`, `KELO-Herramientas.{cmd,ps1}`: trabajador saliente Windows; ZIP generado en Pages. `site/core/kelo-ai-chat.js`: Mi computadora. `tests/tool-bridge.test.mjs`: transporte HTTP local real y planificación simulada. Sin cola durable ni OpenCut remoto; Windows físico/Render autenticado pendientes.

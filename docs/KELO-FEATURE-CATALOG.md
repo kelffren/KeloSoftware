@@ -196,3 +196,6 @@ Base IMPLEMENTADA, no agente de programación ni integrador universal completo: 
 
 ## Avance F022/F066/F098 — KELO Tool Engine
 IMPLEMENTADO PARCIAL: fundador autoriza diez tecnologías; piloto de creación SVG y Markdown, registro y ejecución MCP con adaptadores opcionales. PNG/MP4 reales por MCP en entorno de pruebas; nuevos resultados Groq con mock. No es agente autónomo de programación ni generador completo de imágenes IA. Dependencias y criterios: conexión real de Huawei, validación UI, OpenCut y modelos pesados pendientes; KPI tiempo a artefacto, éxito, CPU/RAM; $0 gasto nuevo, base gratuita. Ver modules/tool-engine/README.md y ROADMAP.
+
+## F022 / F066 / F098 — fase 2
+Puente saliente de equipo y ejecución remota creativa limitada implementados; panel propietario, PNG/MP4 reales en prueba local y tarjetas PNG opcionales. Agente de programación autónomo, imagen generativa pesada, otros integradores y OpenCut remoto pendientes. Infraestructura existente, $0 gasto nuevo. Evidencia: 24/24 pruebas; validación física y autenticada en producción pendiente.

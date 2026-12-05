@@ -107,6 +107,10 @@ jobs:
           mkdir -p site/native-desktop
           zip -j site/native-desktop/KELO-Native-Server.zip modules/native-desktop/windows/KELO-Iniciar-Servidor.cmd modules/native-desktop/windows/bootstrap-local.cjs modules/native-desktop/windows/LEEME.txt modules/native-desktop/windows/KELO-Instalar.cmd modules/native-desktop/windows/KELO-Comprobar.cmd modules/native-desktop/windows/KELO-Preparar.ps1
           cp site/native-desktop/KELO-Native-Server.zip site/native-desktop/KELO-Instalador-Local.zip
+      - name: Package KELO creative worker
+        run: |
+          mkdir -p site/tools
+          zip -j site/tools/KELO-Herramientas.zip modules/tool-engine/worker.py modules/tool-engine/local_mcp.py modules/tool-engine/KELO-Herramientas.ps1 modules/tool-engine/KELO-Herramientas.cmd
       - name: Generate verified delta manifest
         run: node scripts/kelo-update-manifest.mjs
       - name: KELO Guardian release integrity gate

@@ -77,7 +77,7 @@ async function invokeGroqChat(p,messages,fetcher){
   return invoke({...p,model},messages,fetcher);
  }
 }
-export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loadVaultConfig=null}={}){
+export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loadVaultConfig=null,toolBridge=null}={}){
  const configured=async()=>providerConfig({...env,...(loadVaultConfig?await loadVaultConfig():{})});
  const providers=providerConfig(env);let day='',counts=new Map(),cool=new Map(),busy=new Set();
  let metadata=null,metadataAt=0,metadataPending=null;
@@ -138,12 +138,12 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
    const live=await groqModels(p,fetcher).catch(()=>null);
    if(!live?.has(model))throw Object.assign(Error('Modelo no disponible en el catálogo actual'),{status:503});
   }
-  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserve('user:'+user,10)||!reserve(p.id,p.limit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION:'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher);return {...answer,...(body.toolMode===true?executePlan(answer.text):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
+  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserve('user:'+user,10)||!reserve(p.id,p.limit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION+(user===env.COMPUTER_OWNER_ID?toolBridge?.instruction()||'':''):'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher);return {...answer,...(body.toolMode===true?executePlan(answer.text,user===env.COMPUTER_OWNER_ID?toolBridge:null):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
  }
  return {status,chat,freeChat,models,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
 }
-export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,loadVaultConfig=null}){
- const coach=createSalesCoach({env,fetcher,loadVaultConfig});
+export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,loadVaultConfig=null,toolBridge=null}){
+ const coach=createSalesCoach({env,fetcher,loadVaultConfig,toolBridge});
  const toolEngine=createToolEngine({env});
  const auth=async(req,res,next)=>{
   res.set('Cache-Control','no-store');

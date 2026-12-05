@@ -83,3 +83,6 @@ KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; p
 
 ## KELO Tool Engine (fundador, 2026-12-05 UTC)
 - Implementado piloto F022/F066/F098: creación nativa SVG/Markdown, catálogo y ejecución MCP configurada, UI admin. Local 18/18 PASS, PNG/MP4 reales mediante MCP; demás adaptadores no probados. Cierre: verificar Pages/Render autenticado, conectar Huawei con transporte autorizado, validar herramientas ligeras una por una; OpenCut, cola durable, transferencia y ejecución automática externa pendientes. No gastar.
+
+## Avance Tool Engine fase 2 (2026-12-05 UTC)
+- Implementado puente HTTPS saliente, cola efímera, transferencia SHA-256 ≤2 MiB, panel propietario y paquete Windows de arranque. 24/24 pruebas locales PASS, PNG/MP4 reales. Cierre: despliegue, instalación de Huawei consentida, probar tarjetas Playwright; ampliar por dependencia y autorización. Cola durable y resto de operaciones remotas siguen pendientes. $0 gasto nuevo.
