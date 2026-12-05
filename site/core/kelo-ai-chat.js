@@ -134,7 +134,19 @@ html.kai-page-locked body>*:not(.kelo-ai):not(style):not(script){visibility:hidd
 html.kai-page-locked .kelo-ai[open]{visibility:visible!important;color-scheme:dark!important;background:#000!important;margin:0!important;position:fixed!important;max-height:none!important;max-width:none!important}
 html.kai-page-locked .kelo-ai::backdrop{background:#000!important;opacity:1!important}
 html.kai-page-locked .kelo-ai textarea{color-scheme:dark!important}
-`);document.head.append(pageShield);document.body.append(dialog);
+`);document.head.append(pageShield);const composerTools=el('div',undefined,'kai-composer-tools');const modelShortcut=btn('＋',()=>{input.blur();options.hidden=false;more.setAttribute('aria-expanded','true')},'kai-composer-plus');modelShortcut.setAttribute('aria-label','Opciones del chat');const modelCaption=el('span','','kai-composer-model');const updateCaption=()=>{modelCaption.textContent=selected().name+' · '+(selected().model==='auto'?'Automático':selected().model)};model.addEventListener('change',updateCaption);updateCaption();composerTools.append(modelShortcut,modelCaption);composer.append(composerTools);input.addEventListener('focus',()=>{updateCaption();dialog.classList.add('kai-writing')});input.addEventListener('blur',()=>{dialog.classList.remove('kai-writing')});dialog.addEventListener('close',()=>dialog.classList.remove('kai-writing'));dialog.append(el('style',`
+.kelo-ai.kelo-ai .kai-composer{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto 0px;align-items:center!important;gap:0 8px!important;border-radius:36px!important;padding:8px 12px!important;transition:border-radius .28s cubic-bezier(.22,.8,.25,1),grid-template-rows .28s cubic-bezier(.22,.8,.25,1),padding .28s cubic-bezier(.22,.8,.25,1),background-color .2s!important;overflow:hidden}
+.kelo-ai.kelo-ai .kai-composer textarea{grid-column:1;grid-row:1;width:100%!important;min-height:36px!important;max-height:120px!important;text-align:center;transition:padding .25s!important}
+.kelo-ai.kelo-ai .kai-composer .kai-send{grid-column:2;grid-row:1;align-self:center;transition:transform .28s cubic-bezier(.22,.8,.25,1),opacity .2s!important}
+.kelo-ai.kelo-ai .kai-composer-tools{grid-column:1;grid-row:2;display:flex;align-items:center;gap:12px;min-height:0;overflow:hidden;opacity:0;transform:translateY(8px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .28s,visibility 0s linear .28s}
+.kelo-ai.kelo-ai.kai-writing .kai-composer{grid-template-rows:auto 38px;border-radius:24px!important;padding:12px!important}
+.kelo-ai.kelo-ai.kai-writing .kai-composer textarea{text-align:left}
+.kelo-ai.kelo-ai.kai-writing .kai-composer .kai-send{transform:translateY(19px)}
+.kelo-ai.kelo-ai.kai-writing .kai-composer-tools{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition-delay:0s}
+.kelo-ai.kelo-ai .kai-composer-plus{background:transparent!important;border:0!important;color:inherit!important;font-size:24px!important;padding:0 6px!important;min-height:32px!important}
+.kelo-ai.kelo-ai .kai-composer-model{font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){.kelo-ai.kelo-ai .kai-composer,.kelo-ai.kelo-ai .kai-composer-tools,.kelo-ai.kelo-ai .kai-composer .kai-send{transition:none!important}}
+`));document.body.append(dialog);
  const entry=document.getElementById('openKeloAI');if(entry)entry.onclick=()=>{if(!dialog.open){dialog.showModal();lockPage()}if(!auth.isAdmin()){notice.textContent='Disponible para administración.';send.disabled=true;input.disabled=true;return}if(!active())newChat();else render();if(Date.now()-lastCatalogAt>120000)void refresh();input.blur();syncViewport()};
  dialog.addEventListener('close',()=>{consent.checked=false;side.classList.remove('kai-visible')});
  return {reset(){epoch++;loading=false;chats=[];drafts.clear();lastCatalogAt=0;current=null;consent.checked=false;model.value='groq|auto';consentCopy();input.value='';render();if(dialog.open)dialog.close()}};
