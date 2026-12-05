@@ -34,3 +34,6 @@ C. KELO Pay NFC y automatización del ciclo de venta; ejemplo de aretes y pedido
 D. Ecuador, transición de comisión a mayorista, precios propios, enlaces de pago con liquidación directa por tercero y riesgo legal.
 E. Decisión actual: nombrar La Escalera, acompañar toda la trayectoria, confianza y facilidades; convertir problemas del fundador en soluciones para otros.
 Estado: estrategia documentada, no ejecución de pagos, logística, impuestos, acuerdos ni nueva infraestructura. Próximo paso: validar primera venta y seleccionar piloto; medir esfuerzo real y revisar contratos antes de cobros.
+
+## Nivel 7 — KELO Capital (APLAZADO por el fundador, 2026-12-04 NY)
+Visión futura: educación financiera progresiva, acceso voluntario a inversión y posible fondo profesional por invitación sujeto a elegibilidad y regulación. Posible participación accionarial de la comunidad mediante ofertas legalmente autorizadas. No adoptar estrategias destinadas a alterar artificialmente la cotización; separar gestión de inversiones y política corporativa, con controles de conflictos. El fundador decidió aplazar por complejidad. Sin prioridad, presupuesto, captación, constitución de fondo ni implementación. Reconsiderar únicamente por decisión expresa tras crecimiento y revisión jurídica.

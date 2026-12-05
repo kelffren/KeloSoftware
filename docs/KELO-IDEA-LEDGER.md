@@ -27,6 +27,8 @@ No es certificación técnica. Conservar ideas aunque aún no sean viables; sepa
 | I017 / 2026-12-04 | PROPUESTA | KELO Pay, NFC, enlaces y automatización de pedido/contabilidad; liquidación directa por tercero. | Validar proveedor, país, contratos y permisos; sin custodia ni cobros activos. |
 | I018 / 2026-12-04 | DECISIÓN | La Escalera: de cero capital a vendedor, distribuidor y empresario; mayorista voluntario y confianza por valor. | [KELO Business Ladder](KELO-BUSINESS-LADDER.md); seis niveles propuestos, Ecuador ejemplo; sin garantía de ingresos. |
 
+| I019 / 2026-12-04 | DECISIÓN — APLAZADO | Nivel 7 KELO Capital: educación financiera, posible inversión comunitaria y fondo regulado. | Sin ejecución ni captación; revisión jurídica y autorización futura; excluir manipulación de mercado. |
+
 ## Plantilla para futuras entradas
 ID estable | fecha | agente/fuente accesible | módulo | estado | idea y problema | alternativas | decisión y razón (si existe) | fuente/enlace | hipótesis comercial/coste/KPI | dependencias/riesgos | acción siguiente | evidencia/commit.
 

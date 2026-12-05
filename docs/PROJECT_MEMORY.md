@@ -109,3 +109,5 @@ Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 2026-12-05 UTC | ChatGPT | API Center 404 | Owner reported save failure; Render live on old 269cfa5 despite autoDeploy enabled. Preserve masked input on failed save, clear only on confirmed success/close/logout; require returned id. | this commit | CI and live deploy pending; no credential copied to Git. | Verify Render and retry with rotated key.
 
 2026-12-05 UTC | ChatGPT | La Escalera | Mandato fundador primero, esfuerzo humano, investigación competitiva, KELO Pay y mayorista; síntesis de cinco intercambios visibles en [KELO Business Ladder](KELO-BUSINESS-LADDER.md), I016–I018 y reglas AGENTS | este commit | Documentación únicamente; sin pruebas comerciales, cambios runtime ni gastos | Seleccionar piloto y medir esfuerzo; validar proveedores y regulación.
+
+2026-12-05 UTC | ChatGPT | KELO Capital | Registrar decisión del fundador de aplazar nivel 7 por complejidad | este commit | Solo documentación; sin gasto ni implementación | Retomar únicamente con autorización expresa.
