@@ -89,21 +89,20 @@ def comfy(a):
     r=http_json(8188,"/prompt",{"prompt":data})
     return "Enviado a ComfyUI (no terminado): "+str(r.get("prompt_id","sin ID"))
 def voice(a):
-    # Tone conversion of locally owned recordings; no automatic weight download.
+    # Reuse the canonical KELO TS engine (OpenVoice/MeloTTS); no duplicate model runtime.
     if a.get("voiceConsent") is not True: raise ValueError("Se requiere autorización de la voz")
-    from openvoice.api import ToneColorConverter
-    from openvoice import se_extractor
-    import torch
-    source_audio=source(a.get("audio"),{".wav"})
     reference=source(a.get("reference"),{".wav"})
-    ckpt=Path(os.environ["KELO_TOOL_OPENVOICE_CHECKPOINTS"]).resolve(strict=True)
-    converter=ToneColorConverter(str(ckpt/"config.json"), device="cpu")
-    converter.load_ckpt(str(ckpt/"checkpoint.pth"))
-    src_se,_=se_extractor.get_se(str(source_audio),converter,vad=True)
-    tgt_se,_=se_extractor.get_se(str(reference),converter,vad=True)
+    text=bounded(a.get("text"),300)
+    language=bounded(a.get("language","ES"),2)
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"kelo-ts"))
+    from engine import Engine
+    runner=Engine(os.environ["KELO_TOOL_OPENVOICE_CHECKPOINTS"],os.environ["KELO_TOOL_OPENVOICE_MODELS"])
     out=output(".wav")
-    with torch.inference_mode():
-        converter.convert(audio_src_path=str(source_audio),src_se=src_se,tgt_se=tgt_se,output_path=str(out),message="@KELO")
+    try:
+        runner.enroll(reference,consent=True)
+        runner.synthesize(text,language,out)
+    finally:
+        runner.clear()
     return out.name
 def schema(props,required=()):
     return {"type":"object","properties":{k:{"type":v} for k,v in props.items()},"required":list(required),"additionalProperties":False}
@@ -115,7 +114,7 @@ TOOLS={
  "pyautogui":("desktop_screenshot",desktop,lambda:importlib.util.find_spec("pyautogui") is not None,schema({"confirmDesktop":"boolean"},["confirmDesktop"])),
  "node-red":("read_flows",node_red,lambda:True,schema({})),
  "comfyui":("queue_image",comfy,lambda:bool(os.environ.get("KELO_TOOL_COMFY_TEXT_NODE")),schema({"prompt":"string"},["prompt"])),
- "openvoice":("convert_voice",voice,lambda:bool(os.environ.get("KELO_TOOL_OPENVOICE_CHECKPOINTS")) and importlib.util.find_spec("openvoice") is not None,schema({"audio":"string","reference":"string","voiceConsent":"boolean"},["audio","reference","voiceConsent"]))
+ "openvoice":("synthesize_voice",voice,lambda:bool(os.environ.get("KELO_TOOL_OPENVOICE_CHECKPOINTS") and os.environ.get("KELO_TOOL_OPENVOICE_MODELS")) and importlib.util.find_spec("openvoice") is not None,schema({"text":"string","language":"string","reference":"string","voiceConsent":"boolean"},["text","reference","voiceConsent"]))
 }
 def dispatch(method,params):
     if method=="initialize":
