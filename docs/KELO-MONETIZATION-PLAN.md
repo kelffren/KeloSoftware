@@ -1,0 +1,54 @@
+# KELO — Plan maestro de monetización y memoria comercial
+Fecha de decisión: 2026-12-04 (Nueva York). Estado: estrategia propuesta, no ingresos ni acuerdos verificados.
+Propósito: «Ten una empresa en la palma de tu mano»; medir valor económico real para el usuario, no tiempo dentro de la app. Cero gasto nuevo sin permiso. Academia + software + oportunidades: enseñar, ejecutar, generar ingresos y administrar capital.
+
+## 1. Cuatro fuentes prioritarias
+La decisión del propietario enumera tres fuentes explícitas; la cuarta (publicidad y servicios creativos) se registra como propuesta de la conversación, pendiente de ratificación. Los importes son hipótesis de prueba, no tarifas aprobadas ni promesas.
+| ID | Fuente | Quién paga y por qué | Experimento inicial | KPI / condición de expansión |
+|---|---|---|---|---|
+| MZ01 | Suscripción SaaS | Negocios y vendedores por CRM, equipo, automatización, formación incluida y herramientas | Demo gratuita; probar $19/$49/$99 al mes según límites y valor, sin activar cobros aún | Activación, conversión, MRR, churn, margen bruto, CAC y recuperación |
+| MZ02 | Comisión marketplace | Negocio por venta incremental validada; vendedor recibe comisión contractual | Piloto con negocios locales y productos legítimos; probar tarifa fija o porcentaje acordado sobre venta liquidada, con devoluciones y atribución | GMV liquidado, take rate real, repetición, fraude, coste soporte |
+| MZ03 | Afiliación financiera | Socio regulado por publicidad/referido elegible según contrato | Educación y simulador; solicitar acuerdo comercial a IBKR (no usar programa personal como sustituto) | Clics consentidos, conversiones elegibles, ingreso liquidado; revisión legal y aprobación del socio |
+| MZ04 | Publicidad y servicios creativos (propuesta) | Negocios pagan por producción de anuncios, configuración/gestión, paquetes o créditos | Vender piloto de servicio con alcance, coste y resultados medidos; presupuesto Meta separado del ingreso KELO | Margen por proyecto, coste creativo, CAC cliente, renovación y resultados |
+
+Fuentes secundarias a estudiar, no aprobadas: IA premium por uso, mentoría avanzada, integraciones B2B/white-label y licencias de equipos. Evitar cobrar dos veces por el mismo valor. Ninguna inversión, ingreso o venta está garantizada.
+
+## 2. Inventario comercial por función
+Estado técnico se comprueba en [mapa](KELO-MASTER-ENGINEERING-MAP.md) y código; esta tabla no certifica producción. No vender una capacidad no probada.
+| Función | Cómo monetizar / beneficio | Medición y dependencia |
+|---|---|---|
+| Business OS, login, roles, administración | SaaS por empresa/equipo activo; permisos y seguridad básicos incluidos | Tiempo de alta, equipos activos, aislamiento probado |
+| CRM, bandeja, fichas, embudo, agenda y recuperación | SaaS por equipo o volumen razonable, automatización avanzada premium | Tiempo respuesta, ventas atribuidas, retención; consentimiento y pruebas |
+| WhatsApp / Connect | SaaS multi-cuenta y automatización; costes Meta transparentes separados | Conversaciones útiles, cierres; autorización Meta y cumplimiento |
+| Ads y atribución | SaaS panel avanzado o servicio de gestión MZ04 | CAC, margen atribuible, ROAS con devoluciones; no confundir gasto Ads con ingreso |
+| Marketplace, vendedores, oportunidades, inventario, ventas/comisiones | MZ02 por venta liquidada; herramientas pro de gestión MZ01 | GMV, conciliación, repetición, pagos, cancelaciones, privacidad, productos legales |
+| Analytics, gamificación, perfiles | Incluido para activación/retención; reportes avanzados para empresas | Usuarios activos, retención, cambios medibles; evitar incentivos al spam |
+| Academy, webinar, mentoría | Formación básica incluida en suscripción; webinar gratuito capta leads; formación avanzada opcional | Registro, asistencia, activación, primera venta, retención; no vender promesas de dinero |
+| Virtual Office, chat, clanes, teléfono, invitaciones | Colaboración incluida; espacios privados/administración B2B premium si hay demanda | Equipos activos, reuniones y retención; paridad online/offline y permisos |
+| Meet y pizarra | Incluido con límites de coste transparentes; equipos/salas avanzadas si justifican precio | Coste por minuto, calidad, uso; capacidad real verificada |
+| TV, radio, navegador | Retención y comodidad, no cobro directo inicial; posibles patrocinios autorizados | Uso incremental, coste y derechos de reproducción; no redistribuir contenido sin permiso |
+| KELO AI, Sales Coach, Consumer Intelligence | Asistencia básica y guía; cuotas de IA avanzada opcionales, sin vender datos personales | Coste por consulta, mejora de cierre mediante comparación, calidad, privacidad y licencias |
+| Creative Engine | MZ04: paquetes de creativos, edición, campañas; créditos premium si margen positivo | Coste de generación, aprobación, licencia, tiempo y margen |
+| Remote, Native Desktop, Universal Bridge, Wake-on-LAN | SaaS B2B para soporte y control autorizado; piloto incluido | Sesiones exitosas, coste relay, consentimiento/revocación y seguridad; WoL requiere validación |
+| Transfer / Croc | Transferencia básica incluida; gestión empresarial segura premium si existe demanda | Éxito, tamaño y coste, licencias y cifrado |
+| Turbo, PWA, fluidez y actualización | Valor indirecto: retención, reducción de coste y soporte; no cobrar por correcciones básicas | Latencia, errores, carga, consumo y churn |
+| API Center / Baúl | Seguridad básica incluida; administración de integraciones avanzada B2B | Rotación, aislamiento, incidencias; nunca vender credenciales |
+| KELO Finance (propuesta) | MZ03: educación, simulación, enlace de afiliación transparente, consulta de cartera tras autorización; operaciones reales solo si aprobadas | Conversión consentida, contrato, seguridad, costes de datos y revisión regulatoria |
+
+## 3. KELO Finance / IBKR
+Explorar APIs oficiales para saldos, posiciones, historial y mercado con autorización individual. No custodiar fondos, recibir claves de bróker, recomendar operaciones personalizadas por defecto ni ejecutar órdenes sin consentimiento específico. No incentivar operaciones excesivas. La afiliación debe divulgarse y cumplir normas aplicables; ningún contrato, licencia, tarifa o acceso de terceros está confirmado. Consultar condiciones vigentes antes de negociar:
+- https://www.interactivebrokers.com/campus/ibkr-api-page/web-api-trading/
+- https://www.interactivebrokers.com/es/general/about/affiliate-programs.php
+Fases: 1 educación/simulador; 2 solicitar contrato y aprobación; 3 lectura autorizada; 4 evaluar operaciones bajo revisión jurídica, seguridad y aceptación del socio. No confundir simulación y dinero real.
+
+## 4. Economía unitaria y ejecución
+Fase 0: mantener demo y validar flujo anuncio → WhatsApp → CRM → venta; medir línea base y entrevistar negocios. Fase 1: pilotos SaaS y marketplace, cobros solo tras aprobación. Fase 2: servicios creativos, academia como captación y retención; medir margen real y soporte. Fase 3: afiliación financiera y funcionalidades premium únicamente con aprobaciones y demanda.
+- MRR = suma de suscripciones recurrentes netas; margen de contribución = ingresos netos menos coste variable (infraestructura, IA, soporte, pagos, devoluciones y adquisición asignable).
+- Marketplace: GMV no es ingreso; ingreso KELO = comisión devengada neta de ajustes. Separar pago al vendedor y gasto Ads.
+- Ejemplo hipotético: 100 empresas × $49 = $4,900 MRR bruto; 200 ventas liquidadas × $100 × 5% = $1,000 comisión; no proyectar afiliación sin contrato. No sumar como beneficio.
+- Gate: probar disposición a pagar, margen positivo, retención y seguridad antes de escalar. Toda cifra debe indicar fecha, denominador, origen y si es estimación.
+
+## 5. Regla permanente: memoria comercial e innovación
+Cada agente, al añadir o cambiar una función, debe buscar su ficha aquí y registrar valor, comprador, fuente de ingreso, costes, dependencia, riesgo, experimento, KPI, evidencia y estado. Si no se monetiza directamente, documentar ahorro, activación o retención, o justificar por qué debe ser gratuita. Al disponer de tiempo autorizado, investigar casos reales, competidores, documentación oficial, precios/licencias con fecha y enlazar fuentes; no inventar ingresos ni acuerdos. Proponer sin activar gastos o cobros.
+Cada conversación de proyecto accesible al agente: capturar ideas, alternativas, decisiones, planes, problemas y resultados relevantes en [registro de ideas](KELO-IDEA-LEDGER.md), sin información privada ni secretos. Distinguir PROPUESTA, DECISIÓN, EN INVESTIGACIÓN, IMPLEMENTADO, VERIFICADO, DESCARTADO y BLOQUEADO. Actualizar en el mismo PR/commit y registrar intervención en PROJECT_MEMORY. No afirmar haber leído conversaciones inaccesibles.
+Revisión semestral: primera revisión objetivo 2027-06-04. Consolidar duplicados, archivar descartados con motivo, preservar links/IDs e historial Git; no borrar evidencia. No es automatización activa.
