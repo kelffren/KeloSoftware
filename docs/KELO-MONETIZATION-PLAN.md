@@ -91,3 +91,6 @@ Decisión del fundador: herramientas propias conectadas para operar desde el tel
 
 ### Tool Engine fase 3
 Comprador inicial fundador, después vendedor/empresa. Valor indirecto: ahorrar dos acciones y herramientas separadas para crear reel y folleto; MZ04 servicio creativo futuro no aprobado. Sin gasto nuevo, dependencias Pillow/FFmpeg existentes y CPU local; riesgos calidad visual, expiración y desconexión. Límite 10 s, 2 MiB, 2 hilos FFmpeg, cancelación solo en cola, reintentos sin duplicar generación. KPI éxito, tiempo y clics hasta archivo, RAM/CPU, retrabajo. 25/25 local y formatos reales; prueba física pendiente. No cobrar; constitución y edición gratuita preservadas.
+
+### KELO Agent Engine / OpenCode
+Fundador/SMB: valor indirecto por menor intervención, posible servicio gestionado opcional; núcleo gratuito preservado. $0 gasto nuevo, hasta 3 consultas contra cuotas existentes, 2 archivos locales; riesgos de errores del proveedor, privacidad, catálogo obsoleto y abuso, mitigados con consentimiento/allowlist. KPI éxito verificado, latencia, coste real y llamadas/tarea. 34/34 local con modelo simulado; despliegue y demanda no validados. [Auditoría](KELO-OPENCODE-EXTRACTION.md).
