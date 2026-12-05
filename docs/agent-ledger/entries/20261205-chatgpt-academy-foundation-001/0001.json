@@ -1,0 +1,28 @@
+{
+  "task": "20261205-chatgpt-academy-foundation-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "feat/kelo-academy-foundation-20261205",
+  "base": "7f9e03ad44184146b2ccc49bc8034f76267556f4",
+  "summary": "KELO Academy: fase funcional interna, núcleo y acceso desde shell",
+  "paths": [
+    "site/academy/",
+    "site/index.html",
+    "site/kelo-phone.js",
+    "modules/virtual-office/src/PhoneHome.tsx",
+    "modules/virtual-office/src/App.tsx",
+    "tests/academy.test.mjs",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Inspeccionar código, fuentes educativas y contratos; implementar pruebas.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T17:00:16.975Z",
+  "previous": null
+}
