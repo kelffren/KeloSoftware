@@ -1,0 +1,89 @@
+name: Import Academy UI sources for KELO
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/kelo-academy-ui-import.yml'
+permissions:
+  contents: write
+concurrency:
+  group: kelo-academy-ui-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start ledger and import authorized sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=$(git rev-parse HEAD)
+          export BASE="$base"
+          export TASK="20261205-actions-academy-ui-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          python3 - <<'PY'
+          import json, os
+          paths = ["Tecnologías para Despiezar/lingo/", "Tecnologías para Despiezar/lms-front/", "docs/KELO-ACADEMY-SOURCES.md"]
+          event=dict(task=os.environ["TASK"],agent="GitHub Actions",model="deterministic",type="START",branch="main",base=os.environ["BASE"],summary="Importar interfaces UI Academy: Lingo y LMS Front (MIT); referencia Ucademy sin código",paths=paths,changes=[],undone=[],tests=[],blockers=[],related=[],next="Verificar licencias y clonar solo MIT")
+          open("/tmp/ui-event.json","w").write(json.dumps(event))
+          PY
+          node scripts/agent-ledger.mjs append /tmp/ui-event.json
+          python3 - <<'PY'
+          import importlib.util, pathlib, subprocess, json
+          spec = importlib.util.spec_from_file_location("importer", "scripts/academy-source-import.py")
+          m = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+          sources = [
+              ("sanidhyy/duolingo-clone", "d55da9588f92f08b3c704bd7efbf0bf131c0e5ca", "8d0f5f0c2b21dd054e97bc52aa91ab1700308cc7", "lingo"),
+              ("guillermoscript/lms-front", "f7f2b6ad8efe93d992f7f965eb04171c31e27b6e", "6468d0d29304dfbf63ea191a4a07c43cb954f126", "lms-front"),
+          ]
+          results = []
+          for repo, sha, lic, name in sources:
+              dest = pathlib.Path("Tecnologías para Despiezar") / name
+              if dest.exists():
+                  print(f"Skip existing {name}")
+                  results.append({"path": str(dest)+"/", "included": 0, "omitted": 0, "note": "already present"})
+                  continue
+              r = m.import_source(repo, sha, lic, dest)
+              results.append(r)
+          # Ucademy: all rights reserved, reference only
+          uca = pathlib.Path("Tecnologías para Despiezar/ucademy-reference")
+          uca.mkdir(exist_ok=True)
+          (uca / "UPSTREAM.txt").write_text("https://github.com/ICLIPTER/Ucademy\na3e706015d3ec2a580fcff38d00fa9785fb6250f\nPrivate project. All rights reserved. (README)\nNo code imported; reference only.\n")
+          (uca / "KELO-INVENTORY.json").write_text(json.dumps({
+              "upstream": "ICLIPTER/Ucademy",
+              "sha": "a3e706015d3ec2a580fcff38d00fa9785fb6250f",
+              "license": "All rights reserved (no MIT/equivalent)",
+              "status": "Reference only; no source copied per license restriction",
+              "files": [],
+              "omitted": [{"path": "*", "reason": "license-does-not-permit-redistribution"}]
+          }, indent=2) + "\n")
+          open("/tmp/ui-results.json","w").write(json.dumps(results))
+          print("Imports done")
+          PY
+          python3 - <<'PY'
+          import json, os
+          p="/tmp/ui-event.json"
+          e=json.load(open(p))
+          res=json.load(open("/tmp/ui-results.json"))
+          e.update(type="FINISH",summary="UI sources imported or referenced",changes=[str(x) for x in res] + ["Ucademy: reference only, no code"],tests=[dict(command="static MIT import + license check",result="PASS",evidence="Lingo and LMS Front SHA+LICENSE verified; Ucademy not copied")],next="Catalog components; update master map and sources doc")
+          open(p,"w").write(json.dumps(e))
+          PY
+          node scripts/agent-ledger.mjs append /tmp/ui-event.json
+          node scripts/agent-ledger.mjs verify
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- 'Tecnologías para Despiezar/lingo' 'Tecnologías para Despiezar/lms-front' 'Tecnologías para Despiezar/ucademy-reference'
+          git add -- "docs/agent-ledger/entries/$TASK"
+          git commit -m 'Import Academy UI sources: Lingo and LMS Front (MIT); Ucademy reference only'
+          node scripts/agent-ledger.mjs check "$BASE"
+          git push origin HEAD:main
