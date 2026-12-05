@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { AtSign, Bold, Code, Hash, Italic, Link2, List, ListOrdered, MoreVertical, Paperclip, Quote, Radio, Send, Smile, SquareCode, Strikethrough, User } from 'lucide-react';
+import { AtSign, Bold, Code, Hash, Italic, Link2, List, ListOrdered, MoreVertical, Paperclip, Quote, Radio, Send, Smile, SquareCode, Square, Strikethrough, User, Volume2 } from 'lucide-react';
 import type { Channel, ChatMessage, DirectoryUser, Participant } from '../types';
 import { applyFormat, renderMessage } from './markdown';
+import { motionClass } from '../../../../packages/kelo-motion/src/index.js';
 import { locale, t } from '../i18n';
 
 /** A conversation the chat view can show: a company channel, a direct message, or the nearby chat. */
@@ -31,16 +32,19 @@ type Props = {
   onDraft: (text: string) => void;
   onSend: (text: string) => void;
   onTopic: (channelId: string, topic: string) => void;
+  /** Optional read-aloud: when present, every message gets a "Escuchar" button. */
+  voice?: { speak: (text: string) => Promise<unknown>; stop: () => void };
 };
 
 /** The reference's chat page: header, conversation introduction, grouped messages and a formatting composer. */
-export default function ChatView({ conversation, channels, users, participants, selfUserId, messages, online, draft, onDraft, onSend, onTopic }: Props) {
+export default function ChatView({ conversation, channels, users, participants, selfUserId, messages, online, draft, onDraft, onSend, onTopic, voice }: Props) {
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState(false);
   const [topic, setTopic] = useState('');
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const channel = conversation.kind === 'channel' ? channels.find(candidate => candidate.id === conversation.id) : undefined;
   const other = conversation.kind === 'dm' ? users.find(user => user.userId === conversation.userId) : undefined;
   const onlineIds = new Set(participants.map(person => person.userId));
@@ -51,6 +55,16 @@ export default function ChatView({ conversation, channels, users, participants, 
 
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [messages.length, conversation]);
   useEffect(() => { box.current?.focus(); setEditingTopic(false); setMenuOpen(false); }, [conversation]);
+
+  const toggleSpeak = (message: ChatMessage) => {
+    if (!voice) return;
+    if (speakingId === message.id) { voice.stop(); setSpeakingId(null); return; }
+    setSpeakingId(message.id);
+    void voice.speak(message.text).finally(() => setSpeakingId(current => (current === message.id ? null : current)));
+  };
+  const reading = useRef<{ id: string | null; stop?: () => void }>({ id: null });
+  reading.current = { id: speakingId, stop: voice?.stop };
+  useEffect(() => () => { if (reading.current.id) reading.current.stop?.(); }, []); // stop reading when the chat closes
 
   const send = () => { if (!draft.trim() || !online) return; onSend(draft.trim()); onDraft(''); };
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -107,12 +121,13 @@ export default function ChatView({ conversation, channels, users, participants, 
         const time = new Date(message.createdAt).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
         return <div key={message.id}>
           {newDay && <div className="chat-day"><span>{dayLabel(new Date(message.createdAt))}</span></div>}
-          <article className={`chat-message${grouped ? ' is-grouped' : ''}${message.userId === selfUserId ? ' is-own' : ''}`}>
+          <article className={`chat-message ${motionClass('slide-up')}${grouped ? ' is-grouped' : ''}${message.userId === selfUserId ? ' is-own' : ''}`}>
             {grouped ? <time className="chat-gutter-time">{time}</time> : <span className="chat-avatar" style={{ background: colorOf(message) }}>{initial(message.name)}</span>}
             <div>
               {!grouped && <header><strong>{message.name}</strong><time>{time}</time></header>}
               <div className="chat-body">{renderMessage(message.text, names)}</div>
             </div>
+            {voice && !message.system && <button type="button" className="chat-speak" aria-pressed={speakingId === message.id} aria-label={speakingId === message.id ? t('Detener lectura') : t('Escuchar mensaje')} title={speakingId === message.id ? t('Detener lectura') : t('Escuchar mensaje')} onClick={() => toggleSpeak(message)}>{speakingId === message.id ? <Square size={14} /> : <Volume2 size={14} />}</button>}
           </article>
         </div>;
       })}

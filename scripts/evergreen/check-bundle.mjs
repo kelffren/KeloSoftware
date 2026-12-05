@@ -9,7 +9,7 @@ const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
 const gz = Object.fromEntries(files.map(f => [f, zlib.gzipSync(fs.readFileSync(path.join(dir, f))).length / 1024]));
 const sum = (re) => Object.entries(gz).filter(([f]) => re.test(f)).reduce((a, [, s]) => a + s, 0);
 const problems = [];
-for (const chunk of ['RadioWindow', 'KeloTv', 'WebBrowserWindow', 'radioSearch', 'normalizeUrl', 'tvChannels', 'openTool']) if (!files.some(f => f.startsWith(chunk + '-'))) problems.push(`lazy chunk missing: ${chunk}`);
+for (const chunk of ['RadioWindow', 'KeloTv', 'WebBrowserWindow', 'radioSearch', 'normalizeUrl', 'tvChannels', 'openTool', 'voiceSpeak', 'voiceStop']) if (!files.some(f => f.startsWith(chunk + '-'))) problems.push(`lazy chunk missing: ${chunk}`);
 const app = Object.entries(gz).filter(([f]) => /^App-/.test(f)).map(([, s]) => s).sort((a, b) => b - a)[0] ?? 0;
 const index = Object.entries(gz).filter(([f]) => /^index-/.test(f)).map(([, s]) => s).sort((a, b) => b - a)[0] ?? 0;
 const total = sum(/./);

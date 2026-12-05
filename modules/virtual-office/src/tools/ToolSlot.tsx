@@ -3,6 +3,7 @@
 import { lazy, Suspense, useMemo, useState, type ComponentType } from 'react';
 import { ToolBoundary } from './ToolBoundary';
 import { shouldInjectFault } from './fault';
+import { motionClass } from '../../../../packages/kelo-motion/src/index.js';
 
 type Loader<P> = () => Promise<ComponentType<P>>;
 
@@ -12,7 +13,7 @@ function FaultProbe({ toolId, attempt }: { toolId: string; attempt: number }) {
 }
 
 function Loading({ title }: { title: string }) {
-  return <div role="status" aria-live="polite" data-testid="kelo-tool-loading" style={{ position: 'fixed', top: 72, right: 24, zIndex: 2147482000, padding: '8px 14px', borderRadius: 12, background: '#17212eeb', color: '#e2bc77', border: '1px solid #e2bc7766' }}>{title}…</div>;
+  return <div role="status" aria-live="polite" data-testid="kelo-tool-loading" className={motionClass('shimmer')} style={{ position: 'fixed', top: 72, right: 24, zIndex: 2147482000, padding: '8px 14px', borderRadius: 12, background: '#17212eeb', color: '#e2bc77', border: '1px solid #e2bc7766' }}>{title}…</div>;
 }
 
 export function ToolSlot<P extends object>({ toolId, title, load, props, onClose, onError }: { toolId: string; title: string; load: Loader<P>; props: P; onClose: () => void; onError?: (toolId: string, error: Error) => void }) {

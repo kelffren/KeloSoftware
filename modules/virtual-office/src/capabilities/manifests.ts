@@ -93,4 +93,48 @@ export const openTool = defineCapability({
   tags: ['abrir', 'ventana', 'radio', 'navegador', 'tele'],
 });
 
-export const OFFICE_CAPABILITIES = [radioSearch, normalizeUrl, tvChannels, openTool];
+export const voiceSpeak = defineCapability({
+  id: 'office.voice.speak',
+  name: 'Leer en voz alta',
+  description: 'Lee en voz alta un texto o mensaje del chat con la voz de la oficina (voz del navegador; KELO TS/MeloTTS como proveedor opcional). Detiene la lectura anterior.',
+  category: 'media',
+  version: '1.0.0',
+  input: { type: 'object', required: ['text'], additionalProperties: false, properties: { text: { type: 'string', minLength: 1, maxLength: 4000 }, lang: { type: 'string', maxLength: 16 }, rate: { type: 'number', minimum: 0.5, maximum: 2 } } },
+  output: { type: 'object', required: ['chunks', 'completed'], properties: { provider: { type: ['string', 'null'] }, chunks: { type: 'integer' }, completed: { type: 'boolean' } } },
+  dependencies: [],
+  permissions: ['office:audio'],
+  cost: { tier: 'free' },
+  resources: { timeoutMs: 180000 },
+  status: 'beta',
+  entry: 'modules/virtual-office/src/capabilities/impl/voiceSpeak.ts',
+  load: () => import('./impl/voiceSpeak.ts'),
+  tests: ['modules/virtual-office/tests/kelo-capabilities.test.mjs'],
+  compat: COMPAT,
+  effects: 'local',
+  idempotent: false,
+  tags: ['voz', 'leer', 'audio', 'tts', 'escuchar', 'accesibilidad'],
+});
+
+export const voiceStop = defineCapability({
+  id: 'office.voice.stop',
+  name: 'Detener lectura en voz alta',
+  description: 'Detiene la lectura en voz alta que esté sonando en la oficina.',
+  category: 'media',
+  version: '1.0.0',
+  input: { type: 'object', additionalProperties: false, properties: {} },
+  output: { type: 'object', required: ['stopped'], properties: { stopped: { type: 'boolean' } } },
+  dependencies: [],
+  permissions: ['office:audio'],
+  cost: { tier: 'free' },
+  resources: { timeoutMs: 2000 },
+  status: 'beta',
+  entry: 'modules/virtual-office/src/capabilities/impl/voiceStop.ts',
+  load: () => import('./impl/voiceStop.ts'),
+  tests: ['modules/virtual-office/tests/kelo-capabilities.test.mjs'],
+  compat: COMPAT,
+  effects: 'local',
+  idempotent: true,
+  tags: ['voz', 'parar', 'silencio', 'audio', 'tts'],
+});
+
+export const OFFICE_CAPABILITIES = [radioSearch, normalizeUrl, tvChannels, openTool, voiceSpeak, voiceStop];
