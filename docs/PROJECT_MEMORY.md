@@ -182,3 +182,4 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - 2026-12-05 UTC — Audio y recursos de Despiezar (t56u): el audio de Lingo (Freesound/ElevenLabs sin licencia por archivo) y las imágenes sin permiso quedan en `quarantine/visual` con hash y motivo; los sonidos publicados son Kenney CC0 y suenan en KeloLingo y Academy.
 
 - 2026-12-05 UTC — El dueño decidió que los 9 audios de Lingo se pueden usar por la MIT del repo (t57u). Están publicados y suenan en KeloLingo y Academy; se conserva la atribución a Freesound y ElevenLabs del README.
+- 2026-12-05 UTC — t58u: 89 clips de escucha (gTTS, voz en inglés de EE. UU. y español) para cada botón de oír en KeloLingo y en las frases en inglés de Academy. En el iPhone se desbloquea el audio con el primer toque.

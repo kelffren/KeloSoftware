@@ -23,8 +23,19 @@ with sync_playwright() as p:
         page.wait_for_timeout(600)
         page.evaluate("import('../shared/kelo-visual/src/audio.js').then(m => Promise.all([m.playSound('kelo.sfx.tap'), m.playSound('lingo.voice.man')]))")
         page.wait_for_function("() => { const n = performance.getEntriesByType('resource').map(e => e.name); return n.some(x => x.endsWith('/tap.mp3')) && n.some(x => x.includes('lingo-es-man.mp3')); }")
+
+        page.goto('http://localhost:8872/academy/')
+        page.get_by_text('Explora cursos', exact=True).wait_for()
+        page.get_by_role('textbox', name='Buscar cursos').fill('Inglés')
+        page.get_by_role('button', name='Empezar').first.click()
+        page.get_by_role('button', name='Saludar y preguntar').click()
+        page.get_by_role('button', name='Escuchar «Hello! How can I help you today?»').click()
+        page.wait_for_function("performance.getEntriesByType('resource').some(e => e.name.includes('/speech/') && e.name.endsWith('.mp3') && e.decodedBodySize>400)")
+        decoded_hello = page.evaluate("""async () => { const m = await import('../shared/kelo-visual/src/speech.js'); const url = m.getSpeechUrl('Hello! How can I help you today?', 'en-US'); const buf = await (await fetch(url)).arrayBuffer(); const ac = new OfflineAudioContext(1, 24000, 24000); const a = await ac.decodeAudioData(buf); return { ok: true, duration: a.duration, url }; }""")
+        assert decoded_hello['ok'] and decoded_hello['duration'] > 0.4, decoded_hello
+
         assert not bad, bad
         assert not errors, errors
-        print('PASS visual audio: engine sounds decode over HTTP', {k: round(v, 3) for k, v in decoded.items()}, '; Academy quiz plays lingo-correct.mp3; KeloLingo tap + es_man; course art loads; no 4xx')
+        print('PASS visual audio + Hello listen', decoded_hello, ' engine sounds decode over HTTP', {k: round(v, 3) for k, v in decoded.items()}, '; Academy quiz plays lingo-correct.mp3; KeloLingo tap + es_man; course art loads; no 4xx')
     finally:
         b.close()

@@ -1,0 +1,60 @@
+{
+  "task": "20261205-grok-speech-clips-t58u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/lingo-audio-mit",
+  "base": "09138b17fc867eef5cdb31bc548435bfae23ce35",
+  "summary": "89 clips de escucha (65 en-US, 24 es-ES) generados con gTTS; el botón Oír de Hello y de KeloLingo reproduce el MP3; unlockAudio para iPhone",
+  "paths": [
+    "packages/kelo-visual/src/speech/",
+    "packages/kelo-visual/src/speech.js",
+    "scripts/visual/generate-speech.py",
+    "scripts/visual/collect-speech.mjs",
+    "site/lingo/sounds.mjs",
+    "site/academy/app.mjs",
+    "site/shared/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "speech.js + 89 mp3 + manifest",
+    "botón Oír en lecciones de inglés de Academy",
+    "speak() usa el clip, voz del navegador solo de respaldo",
+    "unlockAudio en el primer toque"
+  ],
+  "undone": [
+    "MeloTTS no instalado; edge-tts devolvió 403, se usó gTTS"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "120 pass 0 fail"
+    },
+    {
+      "command": "python3 tests/visual-audio-browser.py",
+      "result": "PASS",
+      "evidence": "clic en Escuchar Hello reproduce y decodifica el MP3 (2.71 s)"
+    },
+    {
+      "command": "python3 tests/lingo-browser.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "python3 tests/academy-browser.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-grok-lingo-audio-mit-t57u/0002"
+  ],
+  "next": "Probar en el iPhone el botón Oír de Hello",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T23:25:10.538Z",
+  "previous": "225dd3d76124f50452167e2c60af7c12165002e3af62e067f800a392ab519a40"
+}

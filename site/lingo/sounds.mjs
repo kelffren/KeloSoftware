@@ -4,6 +4,7 @@
 // Character cards play the original es_*.mp3 clips; everything else uses the browser voice.
 import { getSoundEffect } from '../shared/kelo-visual/src/theme.js';
 import { playSound, VOICES } from '../shared/kelo-visual/src/audio.js';
+import { playSpeech, unlockAudio } from '../shared/kelo-visual/src/speech.js';
 let ctx = null;
 const audio = win => { try { ctx ??= new (win.AudioContext || win.webkitAudioContext)(); return ctx; } catch { return null; } };
 function tones(win, notes, type = 'sine') {
@@ -18,6 +19,10 @@ function tones(win, notes, type = 'sine') {
   return true;
 }
 export function createSounds(win = globalThis.window, { muted = () => false } = {}) {
+  if (win?.document) {
+    const once = () => unlockAudio(win);
+    for (const ev of ['pointerdown', 'touchstart', 'click', 'keydown']) win.document.addEventListener(ev, once, { once: true, capture: true });
+  }
   const synth = id => { const fx = getSoundEffect(id); return tones(win, fx.notes, fx.type); };
   const play = (audioId, fallbackAudioId, fallbackSynthId) => {
     if (muted() || !win) return false;
@@ -34,9 +39,13 @@ export function createSounds(win = globalThis.window, { muted = () => false } = 
     /** Character clip when `image` is man/woman/boy/girl/robot/zombie; otherwise the browser voice. */
     speak(text, lang = 'en-US', image) {
       if (muted() || !win) return false;
+      unlockAudio(win);
       if (image && characters.has(image)) return play('lingo.voice.' + image, null, null);
-      if (!win.speechSynthesis || !win.SpeechSynthesisUtterance) return false;
-      try { win.speechSynthesis.cancel(); const u = new win.SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.85; win.speechSynthesis.speak(u); return true; } catch { return false; }
+      playSpeech(text, lang, { win }).then(ok => {
+        if (ok || !win.speechSynthesis || !win.SpeechSynthesisUtterance) return;
+        try { win.speechSynthesis.cancel(); const u = new win.SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.85; win.speechSynthesis.speak(u); } catch {}
+      });
+      return true;
     },
   };
 }

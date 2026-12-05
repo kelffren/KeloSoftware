@@ -143,3 +143,26 @@ test('site/ no contiene audio ni imágenes de cuarentena, salvo los 9 audios de 
     assert.ok(!quarantined.has(hashOf('sha256').update(rf(f)).digest('hex')), 'publicado sin autorización: ' + f);
   }
 });
+
+import { SPEECH, getSpeechClip, getSpeechUrl, listSpeechClips } from '../packages/kelo-visual/src/index.js';
+import { collectSpeech } from '../scripts/visual/collect-speech.mjs';
+import { createHash as sha } from 'node:crypto';
+test('cada frase con botón de oír tiene un MP3 en el motor, incluido Hello', () => {
+  const needed = collectSpeech();
+  assert.ok(needed.some(p => p.text.startsWith('Hello! How can I help you today?')));
+  assert.ok(needed.length >= 80);
+  const listed = listSpeechClips();
+  assert.equal(listed.length, needed.length);
+  for (const p of needed) {
+    const clip = getSpeechClip(p.text, p.lang);
+    assert.ok(clip, 'falta clip para ' + p.lang + ' ' + p.text);
+    const bytes = rf(new URL(getSpeechUrl(p.text, p.lang)));
+    assert.equal(sha('sha256').update(bytes).digest('hex'), clip.sha256, p.text);
+    assert.ok(bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0 || bytes.subarray(0, 3).toString() === 'ID3');
+    assert.ok(bytes.length > 400, p.text);
+    assert.ok(ex(new URL('../site/shared/kelo-visual/src/speech/' + clip.file, import.meta.url)), clip.file);
+  }
+  const hello = getSpeechClip('Hello! How can I help you today?', 'en-US');
+  assert.equal(hello.lang, 'en-US');
+  assert.ok(hello.voice);
+});

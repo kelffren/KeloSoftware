@@ -86,3 +86,13 @@ El dueño de KELO decidió el 2026-12-05 que los 9 audios de `sanidhyy/duolingo-
 - `lingo.voice.{man,woman,boy,girl,robot,zombie}`: al elegir la tarjeta de ese personaje (como `audioSrc` en el Lingo original). El resto de «Escuchar» sigue usando la voz del navegador.
 
 Los originales wav/mp3 permanecen como copia de referencia en `quarantine/visual/lingo/public/`.
+
+## Clips de escucha (t58u)
+
+Cada palabra o frase con botón de oír tiene un MP3 en `packages/kelo-visual/src/speech/`. Identificador estable: `sha256(lang + "\n" + texto)[:20]`. Se cargan al pulsar, no van en el bundle JS.
+
+- Generador incremental: `python3 scripts/visual/generate-speech.py` (frase nueva = solo el clip que falta).
+- Voces: se intenta edge-tts (Jenny / Elvira). En esta máquina MeloTTS no estaba instalado y edge-tts respondió 403, así que los 89 clips se generaron con gTTS (inglés de EE. UU. `tld=us`, español `lang=es`), sin coste.
+- KeloLingo: `speak()` reproduce el clip; si no hay, usa la voz del navegador. Las tarjetas de personaje siguen usando `es_*.mp3`.
+- Academy (Inglés para atención al cliente): botón «Oír» junto a cada frase en inglés (`Hello! How can I help you today?`, etc.).
+- iOS: el primer toque llama a `unlockAudio` para desbloquear el audio.

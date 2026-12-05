@@ -1,0 +1,47 @@
+// Lists every phrase that has (or will have) a listen/speaker button in KeloLingo and Academy English lessons.
+import { writeFileSync } from 'node:fs';
+import { COURSES } from '../../site/lingo/content.mjs';
+import { original } from '../../site/academy/original.mjs';
+
+const chars = new Set(['man', 'woman', 'boy', 'girl', 'robot', 'zombie']);
+export function collectSpeech() {
+  const items = [];
+  for (const c of COURSES) {
+    const lang = c.lang || 'en-US';
+    const answerLang = c.answerLang || lang;
+    for (const u of c.units || []) for (const l of u.lessons || []) for (const ch of l.challenges || []) {
+      if (ch.type === 'ASSIST') items.push({ text: String(ch.say || ch.question || '').trim(), lang, why: 'assist-listen', course: c.id });
+      else if (ch.say) items.push({ text: String(ch.say).trim(), lang, why: 'say-button', course: c.id });
+      if (ch.type === 'SELECT') for (const o of ch.options || []) {
+        const text = String(o.text || '').trim();
+        if (!text) continue;
+        if (o.image && chars.has(o.image)) items.push({ text, lang: answerLang, why: 'character-option', course: c.id, image: o.image });
+        else items.push({ text, lang: answerLang, why: 'select-option', course: c.id });
+      }
+    }
+  }
+  for (const c of original.filter(x => x.id === 'english-sales' || x.language === 'en' || /ingl[eé]s/i.test(x.title + x.category))) {
+    for (const l of c.lessons) {
+      for (const line of String(l.body || '').split('\n')) {
+        const m = line.match(/^\s*([^—]+?)\s+—\s+/);
+        if (m) items.push({ text: m[1].trim(), lang: 'en-US', why: 'academy-phrase', course: c.id });
+      }
+    }
+  }
+  const uniq = new Map();
+  for (const i of items) {
+    if (!i.text) continue;
+    const k = i.lang + '\n' + i.text;
+    if (!uniq.has(k)) uniq.set(k, i);
+  }
+  return [...uniq.values()];
+}
+if (process.argv[1] && process.argv[1].endsWith('collect-speech.mjs')) {
+  const list = collectSpeech();
+  if (process.argv.includes('--json')) {
+    const out = process.argv[process.argv.indexOf('--json') + 1];
+    const json = JSON.stringify(list);
+    if (out && out !== '--json' && out !== '/dev/stdout') writeFileSync(out, json);
+    else process.stdout.write(json);
+  } else console.log(list.length + ' phrases\n' + list.map(i => i.lang + '\t' + i.why + '\t' + i.text).join('\n'));
+}

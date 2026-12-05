@@ -3,6 +3,7 @@ import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen} from './explore.mjs';
 import {loadProfile} from './profile.mjs';
 import {sfx} from './sfx.mjs';
+import {playSpeech,unlockAudio} from '../shared/kelo-visual/src/speech.js';
 import {mediaScreen} from './media-ui.mjs';
 import {tutorScreen} from './tutor-ui.mjs';
 import {coursePercent,resumeLesson} from './learning-tools.mjs';
@@ -15,6 +16,7 @@ const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), sc
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const store=createStore(storage);
 let courses=[], view='discover',query='',category='',offset=0,active=null;
+document.addEventListener('pointerdown',()=>unlockAudio(window),{once:true,capture:true});
 status.title='Pulsa para ver el aviso completo';status.onclick=()=>status.classList.toggle('open');
 staggerIn(box);
 
@@ -130,7 +132,28 @@ function openCourse(c){
  });
  box.append(list);top();
 }
-function renderText(body,parent){let code=false,lines=[];function flush(){if(lines.length){parent.append(el(code?'pre':'p',lines.join('\n')));lines=[]}}for(const line of body.split('\n')){if(/^\s*```/.test(line)){flush();code=!code;continue}if(!code&&/^#{1,6} /.test(line)){flush();parent.append(el('h2',line.replace(/^#+\s+/,'')))}else if(!code&&!line.trim())flush();else lines.push(line)}flush()}
+function phraseRow(line){
+ const i=line.indexOf(' — '); if(i<0)return el('p',line);
+ const en=line.slice(0,i).trim(), es=line.slice(i+3).trim();
+ const row=el('p',undefined,'ac-phrase');
+ const say=btn(undefined,()=>{unlockAudio(window);playSpeech(en,'en-US')},'ac-listen');
+ say.append(icon('volume-2',18),el('span','Oír')); say.setAttribute('aria-label','Escuchar «'+en+'»');
+ row.append(say,el('strong',en),el('span',' — '+es,'muted'));
+ return row;
+}
+function renderText(body,parent){
+ let code=false,lines=[];
+ function flush(){if(lines.length){parent.append(el(code?'pre':'p',lines.join('\n')));lines=[]}}
+ for(const line of body.split('\n')){
+  if(/^\s*```/.test(line)){flush();code=!code;continue}
+  if(!code&&/^#{1,6} /.test(line)){flush();parent.append(el('h2',line.replace(/^#+\s+/,'')));continue}
+  if(!code&&!line.trim()){flush();continue}
+  if(!code&&line.includes(' — ')){flush();parent.append(phraseRow(line));continue}
+  lines.push(line);
+ }
+ flush();
+}
+
 function openLesson(c,l,dir){
  clear();const k=lessonKey(c,l);persist({...store.get(),last:k});active=k;
  box.append(back('Temario',()=>openCourse(c)));

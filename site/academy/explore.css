@@ -108,3 +108,6 @@
 
 @media (prefers-reduced-motion:reduce){.ac-course,.ac-course:hover,.ac-course:active{transition:none;transform:none}.ac-track span{transition:none}}
 @media(max-width:340px){.ac-title{font-size:28px}.ac-continue h3{font-size:20px}.ac-cta{font-size:16px}.ac-chip{padding:0 14px;font-size:15px}.nav-btn{font-size:11px}}
+.ac-phrase{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0;line-height:1.45}
+.ac-listen{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;border-radius:99px;background:var(--ac-mint);color:var(--ac-mint-ink);font-weight:700;flex:none}
+.ac-listen:hover:not(:disabled){filter:brightness(1.05);border:0}

@@ -1,0 +1,29 @@
+{
+  "task": "20261205-grok-speech-clips-t58u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/lingo-audio-mit",
+  "base": "09138b17fc867eef5cdb31bc548435bfae23ce35",
+  "summary": "Un MP3 real por cada frase con botón de oír en KeloLingo y Academy, que suena también en iPhone",
+  "paths": [
+    "packages/kelo-visual/src/speech/",
+    "scripts/visual/",
+    "site/lingo/sounds.mjs",
+    "site/academy/app.mjs",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-grok-lingo-audio-mit-t57u/0002"
+  ],
+  "next": "Generar clips, cablear Oír, probar, incluir en el PR 99",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T23:25:02.538Z",
+  "previous": null
+}
