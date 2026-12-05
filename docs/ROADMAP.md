@@ -86,3 +86,8 @@ KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; p
 
 ## Avance Tool Engine fase 2 (2026-12-05 UTC)
 - Implementado puente HTTPS saliente, cola efímera, transferencia SHA-256 ≤2 MiB, panel propietario y paquete Windows de arranque. 24/24 pruebas locales PASS, PNG/MP4 reales. Cierre: despliegue, instalación de Huawei consentida, probar tarjetas Playwright; ampliar por dependencia y autorización. Cola durable y resto de operaciones remotas siguen pendientes. $0 gasto nuevo.
+
+
+## KELO Agent Engine — fase 1
+2026-12-05 UTC · ChatGPT · KELO Agent Engine: independent bounded loop and recent-context trimming, commits f1fb415 and 49b2cfc. Existing MCP and native registry reused as intended adapters; not yet wired to freeChat. No upstream code copied or executed. Reference https://opencode.ai/docs/tools/. Buyer: founder/SMB; value: reduce manual task steps; indirect monetization via optional managed services, free core preserved. Cost: no new service, future model calls must reserve quota per step. Risks: prompt injection, repeated actions, data exposure; allowlist, bounded steps and explicit authorization required. KPI: verified task completion, calls/task, latency, human interventions. Tests authored, execution pending. Next: wire consented native tools and provider quotas, inspect upstream source/license, CI and physical pilot.
+`src/ai-gateway/agent-loop.mjs`: runAgent, compactContext; `tests/agent-loop.test.mjs`: unit contracts.
