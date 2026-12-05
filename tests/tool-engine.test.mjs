@@ -52,3 +52,12 @@ test('tool routes are administrator only',async()=>{
  const res={set(){},sendStatus(n){status=n}};
  await auth(req,res,()=>handler(req,res));assert.equal(status,403);
 });
+
+test('external connectors require configured computer owner, not any administrator',async()=>{
+ const routes=new Map();const app={get:(path,...handlers)=>routes.set(path,handlers),post:(path,...handlers)=>routes.set(path,handlers)};
+ mountSalesCoach(app,{lookupUser:async()=>({id:'other-admin',app_metadata:{kelo_admin:true}}),env:{COMPUTER_OWNER_ID:'owner'}});
+ const [auth,handler]=routes.get('/coach-api/tools-run');let status;
+ const req={get:()=> 'Bearer fake',body:{tool:'github',consent:true}};
+ const res={set(){},sendStatus(n){status=n}};
+ await auth(req,res,()=>handler(req,res));assert.equal(status,403);
+});
