@@ -99,3 +99,7 @@ Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 - Decisión del fundador: edición funcional gratuita con código copiable/adaptable bajo licencia adecuada; mínimo 80% Academy gratuito y máximo 20% de pago/personalizado; docentes contratados remunerados, vendedores experimentados pueden dar conferencias gratuitas voluntarias en salón de estudio.
 - Documento creado en main: docs/KELO-CONSTITUTION.md, commit 52023fb7150373789eae1a2fc806112b7598625c. Vincular con AGENTS, plan comercial, registro de ideas y mapa técnico.
 - Evidencia: documentación publicada; sin cambios de código, licencia, cobros, contratos ni despliegue funcional. Próximos pasos: revisar derechos/licencias, definir edición gratuita y medición 80/20, diseñar salón de estudio. No certificar cumplimiento técnico todavía.
+
+## 2026-12-04 (Nueva York) / 2026-12-05 UTC — Catálogo estratégico (ChatGPT)
+- Solicitud del fundador: preservar todas las 100 funcionalidades de la sesión «Haz mucho dinero desde tu teléfono» para futura elección. [Catálogo F001–F100](KELO-FEATURE-CATALOG.md) creado en main, commit 7dd6f8b21c925d7a36ba6581e291c821d95b79ca. Incluye 10 familias, Money Engine, ciclo de valor, hipótesis comerciales y prioridades sugeridas no aprobadas.
+- Vinculado desde AGENTS, idea I014, roadmap, plan comercial y mapa técnico. Evidencia: confirmación GitHub de escritura documental; sin cambios de runtime, cobros o gastos. Próximo paso: selección explícita del fundador y validación de estado real por ID, sin duplicar módulos ni vulnerar constitución.
