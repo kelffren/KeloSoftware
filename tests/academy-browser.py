@@ -95,7 +95,7 @@ with sync_playwright() as p:
         page.get_by_label('Seleccionar material multimedia').set_input_files(payload)
         page.wait_for_function('document.querySelector("audio")?.currentTime >= 4.9')
         page.get_by_role('button', name='Tutor', exact=True).click()
-        page.get_by_text('Guía gratuita', exact=False).wait_for()
+        page.get_by_role('heading', name='Guía gratuita · Descubrir la necesidad').wait_for()
         page.get_by_label('Tipo de ayuda').select_option('practice')
         # Only controlled, synthetic credentials in this test; no public AI request.
         requests = []
