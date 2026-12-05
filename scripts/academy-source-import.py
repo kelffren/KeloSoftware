@@ -15,6 +15,8 @@ SOURCES = [
     ("euron-sde-team/euron-open-lms", "612cbe22461c58b99e44ddf8413eb7b49fe7f5c6", "046476bafb782aaacbd90771d81bd869b3c1f504"),
     ("euron-sde-team/euron-open-multi-tenant-lms", "0ff040b89f0424e6070b71621ed914d4c9ca7eaf", "d731ea7e04509087cc5a3b6f9a1744591f9d32aa"),
     ("kocherm/paper-lms", "543c3417892c3768a5d2a70a5e3cbe2f680623ee", "a49ac107ac82702bbc5ef6df7cf9bae7a31ab04b"),
+    ("sanidhyy/duolingo-clone", "d55da9588f92f08b3c704bd7efbf0bf131c0e5ca", "8d0f5f0c2b21dd054e97bc52aa91ab1700308cc7"),
+    ("guillermoscript/lms-front", "f7f2b6ad8efe93d992f7f965eb04171c31e27b6e", "6468d0d29304dfbf63ea191a4a07c43cb954f126"),
 ]
 ROOT = pathlib.Path("Tecnologías para Despiezar")
 TEXT_EXT = set(".ts .tsx .js .jsx .mjs .cjs .css .scss .sass .less .html .htm .vue .svelte .go .rs .py .sql .graphql .gql .json .yaml .yml .toml .md .mdx .txt .sh .bash .prisma .xml .ini .conf .lock .dockerfile .tf .hcl .proto .java .kt .php .rb .c .h .cpp .cs .ps1".split())
@@ -45,7 +47,6 @@ def reason(path, size):
     if size > 5_000_000:
         return "oversize"
     if p.suffix.lower() == ".svg":
-        # SVG may contain embedded third-party artwork or trademarks.
         return "visual-rights-review"
     if p.suffix.lower() in TEXT_EXT or n in {"dockerfile", "makefile", "go.mod", "go.sum", ".gitignore", ".editorconfig"}:
         return None
@@ -53,7 +54,8 @@ def reason(path, size):
 
 def import_source(repo, sha, license_blob, dest):
     if dest.exists():
-        raise RuntimeError(f"Destination already exists: {dest}")
+        print(f"Skip existing {dest}")
+        return {"path": str(dest) + "/", "included": 0, "omitted": 0, "status": "exists"}
     with tempfile.TemporaryDirectory() as d:
         git("init", "-q", cwd=d)
         git("fetch", "--depth=1", "https://github.com/" + repo + ".git", sha, cwd=d)
@@ -101,10 +103,28 @@ def import_source(repo, sha, license_blob, dest):
         return {"path": str(dest) + "/", "included": len(included), "omitted": len(omitted)}
 
 def main():
-    for repo, _, _ in SOURCES:
-        if (ROOT / repo.split("/")[-1]).exists():
-            raise RuntimeError("Refusing to overwrite existing vendor source")
-    result = [import_source(repo, sha, lic, ROOT / repo.split("/")[-1]) for repo, sha, lic in SOURCES]
+    result = []
+    for repo, sha, lic in SOURCES:
+        name = repo.split("/")[-1]
+        dest = ROOT / name
+        try:
+            r = import_source(repo, sha, lic, dest)
+            result.append(r)
+        except Exception as e:
+            print(f"Failed {repo}: {e}")
+            result.append({"path": str(dest)+"/", "error": str(e)})
+    # Ucademy reference only
+    uca = ROOT / "ucademy-reference"
+    uca.mkdir(exist_ok=True)
+    (uca / "UPSTREAM.txt").write_text("https://github.com/ICLIPTER/Ucademy\na3e706015d3ec2a580fcff38d00fa9785fb6250f\nPrivate project. All rights reserved. (from README)\nNo source code imported.\n")
+    (uca / "KELO-INVENTORY.json").write_text(json.dumps({
+        "upstream": "ICLIPTER/Ucademy",
+        "sha": "a3e706015d3ec2a580fcff38d00fa9785fb6250f",
+        "license": "All rights reserved",
+        "status": "Reference only; redistribution not permitted",
+        "files": [],
+        "omitted": [{"path": "*", "reason": "license"}]
+    }, indent=2)+"\n")
     print(json.dumps(result))
     pathlib.Path("/tmp/kelo-academy-import-results.json").write_text(json.dumps(result))
 

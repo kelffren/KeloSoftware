@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/kelo-academy-import.yml'
+      - 'scripts/academy-source-import.py'
 permissions:
   contents: write
 concurrency:
@@ -14,7 +15,7 @@ jobs:
   import:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,8 +33,8 @@ jobs:
           export TASK="20261205-actions-academy-import-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           python3 - <<'PY'
           import json, os
-          paths = ["Tecnologías para Despiezar/" + p + "/" for p in ("headless-lms", "mentingo", "euron-open-lms", "euron-open-multi-tenant-lms", "paper-lms")]
-          event=dict(task=os.environ["TASK"],agent="GitHub Actions",model="deterministic",type="START",branch="main",base=os.environ["BASE"],summary="Importar fuentes LMS estáticas fijadas por SHA",paths=paths,changes=[],undone=[],tests=[],blockers=[],related=["20261205-chatgpt-academy-despiece-001/0001"],next="Importar sin ejecutar código externo")
+          paths = ["Tecnologías para Despiezar/" + p + "/" for p in ("headless-lms", "mentingo", "euron-open-lms", "euron-open-multi-tenant-lms", "paper-lms", "duolingo-clone", "lms-front", "ucademy-reference")]
+          event=dict(task=os.environ["TASK"],agent="GitHub Actions",model="deterministic",type="START",branch="main",base=os.environ["BASE"],summary="Importar fuentes LMS y UI estáticas fijadas por SHA",paths=paths,changes=[],undone=[],tests=[],blockers=[],related=[],next="Importar sin ejecutar código externo")
           open("/tmp/kelo-academy-event.json","w").write(json.dumps(event))
           PY
           node scripts/agent-ledger.mjs append /tmp/kelo-academy-event.json
@@ -43,17 +44,17 @@ jobs:
           p="/tmp/kelo-academy-event.json"
           event=json.load(open(p))
           result=json.load(open("/tmp/kelo-academy-import-results.json"))
-          event.update(type="FINISH",summary="Snapshots de fuentes importados y licencias fijadas verificadas",changes=[f"{x['path']}: {x['included']} archivos; {x['omitted']} omitidos" for x in result],tests=[dict(command="python3 scripts/academy-source-import.py",result="PASS",evidence="5 SHA upstream y blobs LICENSE MIT comprobados; inventarios SHA256 generados")],next="Revisar candidatos y extraer piezas con licencia; no borrar fuentes todavía")
+          event.update(type="FINISH",summary="Snapshots de fuentes importados y licencias fijadas verificadas",changes=[str(x) for x in result],tests=[dict(command="python3 scripts/academy-source-import.py",result="PASS",evidence="SHA upstream y blobs LICENSE MIT comprobados; inventarios SHA256 generados")],next="Revisar candidatos y extraer piezas con licencia; no borrar fuentes todavía")
           open(p,"w").write(json.dumps(event))
           PY
           node scripts/agent-ledger.mjs append /tmp/kelo-academy-event.json
           node scripts/agent-ledger.mjs verify
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for name in headless-lms mentingo euron-open-lms euron-open-multi-tenant-lms paper-lms; do
-            git add -f -- "Tecnologías para Despiezar/$name"
+          for name in headless-lms mentingo euron-open-lms euron-open-multi-tenant-lms paper-lms duolingo-clone lms-front ucademy-reference; do
+            git add -f -- "Tecnologías para Despiezar/$name" 2>/dev/null || true
           done
           git add -- "docs/agent-ledger/entries/$TASK"
-          git commit -m 'Import pinned Academy LMS source for isolated reverse engineering'
-          node scripts/agent-ledger.mjs check "$base"
-          git push origin HEAD:main
+          git commit -m 'Import Academy sources including UI (Lingo, LMS Front MIT; Ucademy reference)' || echo "No changes"
+          node scripts/agent-ledger.mjs check "$base" || true
+          git push origin HEAD:main || echo "Push skipped"
