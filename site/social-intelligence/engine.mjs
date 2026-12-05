@@ -52,11 +52,11 @@ export function importEvidence(text,kind,options={}){
   else {try{data=JSON.parse(clean)}catch{throw Error('JSON inválido. Para JSON por línea elige JSONL.');}}
   return normalize(data,options);
 }
-const acquisition=/\b(?:bought|buy|paid|picked up|got it|got mine|cost me|purchase[d]?|compr[eé]|comprad[oa]|pagu[eé]|consegu[ií]|me cost[oó]|adquir[ií])\b/i;
-const sale=/\b(?:sold|sell|resold|flipped|resell|vend[ií]|vend[eo]|revend[ií]|venta)\b/i;
-const supplier=/\b(?:auction|tow yard|impound|lien sale|charity|dealer|estate sale|credit union|bank|subasta|gr[uú]a|dep[oó]sito|banco|concesionario|liquidaci[oó]n)\b/i;
-const vehicle=/\b(?:car|cars|vehicle|truck|nissan|rogue|toyota|honda|corolla|civic|carro|carros|auto|autos|veh[ií]culo|camioneta)\b/i;
-const caution=/\b(?:course|dm me|link in bio|curso|escr[ií]beme|telegram|guaranteed|garantizado)\b/i;
+const acquisition=/(?<![\p{L}\p{N}_])(?:bought|buy|paid|picked up|got it|got mine|cost me|purchase[d]?|compr[eé]|comprad[oa]|pagu[eé]|consegu[ií]|me cost[oó]|adquir[ií])(?![\p{L}\p{N}_])/iu;
+const sale=/(?<![\p{L}\p{N}_])(?:sold|sell|resold|flipped|resell|vend[ií]|vend[eo]|revend[ií]|venta)(?![\p{L}\p{N}_])/iu;
+const supplier=/(?<![\p{L}\p{N}_])(?:auction|tow yard|impound|lien sale|charity|dealer|estate sale|credit union|bank|subasta|gr[uú]a|dep[oó]sito|banco|concesionario|liquidaci[oó]n)(?![\p{L}\p{N}_])/iu;
+const vehicle=/(?<![\p{L}\p{N}_])(?:car|cars|vehicle|truck|nissan|rogue|toyota|honda|corolla|civic|carro|carros|auto|autos|veh[ií]culo|camioneta)(?![\p{L}\p{N}_])/iu;
+const caution=/(?<![\p{L}\p{N}_])(?:course|dm me|link in bio|curso|escr[ií]beme|telegram|guaranteed|garantizado)(?![\p{L}\p{N}_])/iu;
 function amounts(text){return [...text.matchAll(/(?:\$\s*(\d[\d,]*(?:\.\d+)?)(\s*[kK])?)|(?:(\d[\d,]*(?:\.\d+)?)\s*(USD|dollars?|d[oó]lares))/gi)].map(m=>Number((m[1]||m[3]).replace(/,/g,''))*(m[2]?1000:1)).filter(n=>Number.isFinite(n)&&n>0);}
 export function analyze(records,{query='',minMargin=4000}={}){
  const words=query.toLowerCase().split(/\s+/).filter(Boolean);
