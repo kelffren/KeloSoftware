@@ -37,3 +37,6 @@ Aplica a ChatGPT, Grok, otros agentes y humanos. Estas instrucciones requieren q
 
 ## Mandato del fundador: clonar tecnologías
 Cuando el fundador diga «clona», importar código fuente mediante GitHub Actions a `Tecnologías para Despiezar/<proyecto>/` en main, conservando licencia, URL y SHA upstream. No ejecutar código externo ni descargar pesos automáticamente. Si la licencia no permite redistribución, registrar referencia sin copiar. Verificar resultado de Actions antes de afirmar importación completada.
+
+## Incorporación universal de agentes
+Leer [manual universal de ingeniería](docs/KELO-AGENT-ONBOARDING.md) antes de trabajar. Aplicar auditoría remota por defecto; clonación solo según mandato explícito. El manual complementa, no sustituye, estas reglas.
