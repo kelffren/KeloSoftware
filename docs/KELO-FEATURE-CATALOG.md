@@ -193,3 +193,6 @@ Para cada ID seleccionado, registrar estado (PROPUESTA / DECISIÓN / EN INVESTIG
 
 ## Evidencia de avance F066 / F098 (2026-12-05 UTC)
 Base IMPLEMENTADA, no agente de programación ni integrador universal completo: motor de chat con catálogo Models.dev, adaptadores aprobados y UI conversacional KELO. Selección de fundador, pruebas mock PASS, prueba previa de Groq real confirmada por fundador. Dependencias: API Center, Render, Pages, proveedores. Criterio siguiente: verificar nueva UI en teléfono y rutas de agente con consentimiento, límites y revisión humana. Sin gasto ni ingresos nuevos; valor indirecto, medir respuesta real y tiempo hasta tarea. Compatible con edición gratuita; catálogo no garantiza acceso gratis. Ver KELO-AI-ARCHITECTURE.md.
+
+## Avance F022/F066/F098 — KELO Tool Engine
+IMPLEMENTADO PARCIAL: fundador autoriza diez tecnologías; piloto de creación SVG y Markdown, registro y ejecución MCP con adaptadores opcionales. PNG/MP4 reales por MCP en entorno de pruebas; nuevos resultados Groq con mock. No es agente autónomo de programación ni generador completo de imágenes IA. Dependencias y criterios: conexión real de Huawei, validación UI, OpenCut y modelos pesados pendientes; KPI tiempo a artefacto, éxito, CPU/RAM; $0 gasto nuevo, base gratuita. Ver modules/tool-engine/README.md y ROADMAP.
