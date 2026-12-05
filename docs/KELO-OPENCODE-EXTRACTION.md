@@ -25,3 +25,6 @@ Herramientas → Activar agente creativo → enviar petición con consentimiento
 
 ## Valor empresarial
 Comprador inicial fundador/SMB, F066/F067/F098: generar artefactos y reducir intervención manual. Valor indirecto activación/retención y potencial servicio gestionado opcional sin cobrar por el núcleo. KPI: éxito verificable, archivos por tarea, llamadas/tarea, coste real, latencia, acciones humanas; todavía no medidos con usuarios. Riesgos: instrucciones adversarias, límites, privacidad, errores de modelo, catálogo obsoleto. Mitigaciones: consentimiento, allowlist, cuotas, límites, sin shell, metadatos no equivalentes a acceso. Sin gasto nuevo, sin secretos o datos de clientes, edición gratuita y acceso educativo preservados. No ingresos asumidos.
+
+### Incremento de cancelación
+Botón Detener respuesta y limpieza en logout; cliente aborta fetch, API compartida conecta cierre de respuesta al AbortController y propaga la señal a generación/loop. Una cancelación impide nuevas consultas y herramientas; una externa ya iniciada no se revierte y el proveedor puede contabilizar consumo ya efectuado. Cuentas personales detienen espera en navegador (no garantizan aborto remoto). 35/35 local PASS, incluyendo cancelación durante decisión mock. Streaming real sigue pendiente.
