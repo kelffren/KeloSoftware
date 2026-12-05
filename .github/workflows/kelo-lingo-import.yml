@@ -40,6 +40,12 @@ jobs:
           spec.loader.exec_module(m)
           repo="sanidhyy/duolingo-clone"
           sha=subprocess.check_output(["git","ls-remote","https://github.com/"+repo+".git","HEAD"],text=True).split()[0]
+          original_reason=m.reason
+          def safe_reason(path,size):
+              if pathlib.PurePosixPath(path).name.lower() == "readme.md":
+                  return "excluded-documentation-secret-risk"
+              return original_reason(path,size)
+          m.reason=safe_reason
           result=m.import_source(repo,sha,"8d0f5f0c2b21dd054e97bc52aa91ab1700308cc7",pathlib.Path("Tecnologías para Despiezar/lingo"))
           p="/tmp/lingo-event.json"
           e=json.load(open(p))
