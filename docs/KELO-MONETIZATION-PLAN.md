@@ -84,3 +84,5 @@ Comprador inicial fundador, después vendedores y pequeños negocios. Valor: aho
 
 ### Tool Engine fase 2 (2026-12-05 UTC)
 Decisión del fundador: herramientas propias conectadas para operar desde el teléfono y aprovechar Huawei. Beneficiario: fundador/empresa, valor indirecto por tiempo de producción ahorrado. $0 gasto nuevo, infraestructura existente; sin cobro ni suscripción, constitución preservada. KPI éxito por trabajo, latencia, tiempo a artefacto y CPU/RAM. Riesgos: equipo desconectado, datos efímeros 15 minutos y límite 2 MiB; consentimiento, auth de propietario, integridad y no shell. Prueba local 24/24 PASS, Windows y producción pendientes.
+
+- UX teclado virtual: vendedor/empresa, valor indirecto menor fricción al escribir; coste nuevo cero, dependencia de comportamiento de navegador móvil; KPI tiempo hasta escritura, tasa de activación, evidencia código en main y prueba física pendiente. Edición gratuita preservada.
