@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "task": "20261205-chatgpt-agent-ledger-001",
+  "seq": 1,
+  "time": "2026-12-05T14:35:00Z",
+  "agent": "ChatGPT",
+  "model": "not disclosed",
+  "type": "START",
+  "previous": null,
+  "branch": "feat/agent-ledger",
+  "base": "ae4f05f77a30365dad64e1429256f6ce2cf3393f",
+  "summary": "Implementar registro obligatorio, auditable y concurrente de agentes.",
+  "paths": [
+    "AGENTS.md",
+    "docs/",
+    "scripts/agent-ledger.mjs",
+    "tests/agent-ledger.test.mjs",
+    ".github/workflows/agent-ledger.yml"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Publicar protocolo, validador y pruebas; abrir PR y comprobar CI."
+}
