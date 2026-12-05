@@ -57,3 +57,6 @@ Native MeshAgent setup package and private portal launch reconciled with Univers
 Native Desktop PR #58 merged after Inbox CI and Modular checks PASS; local Windows starter in next feature branch, private routing and enrollment remain unverified.
 
 2026-12-04: local Windows server, native service, enrollment and appearance in Mis Dispositivos physically verified. IPv4 endpoint repair and repeat-safe package implemented; public download resolves identity from the local server. Demo: configuration regression checks PASS. Real: public checker against running Windows service PASS. Fresh-machine installation, server autostart, cross-device private routing and remote consent rejection remain pending; see modules/native-desktop/WINDOWS-INSTALLER.md.
+
+## KELO AI Sales Coach
+Piloto de formación en CRM: interfaz y ocho adaptadores implementados; texto libre local, laboratorio remoto sintético, siete proveedores con activación explícita tras verificación y Horde anónimo. Validación de CI, despliegue y llamadas reales pendiente. No se habilita IA comercial ni envío WhatsApp.

@@ -1,3 +1,4 @@
+import {mountSalesCoach} from './src/ai-gateway/sales-coach.mjs';
 import {mountComputerPower} from './src/computer-power.mjs';
 import {mountRemoteDesk} from './src/remote-desk.mjs';
 import express from 'express';
@@ -40,6 +41,7 @@ mountRemoteDesk(app,{ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async toke
  return r.ok?r.json():null;
 }});
 app.use(express.json({limit:'32kb'}));
+mountSalesCoach(app,{lookupUser:async token=>{const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});return r.ok?r.json():null}});
 mountComputerPower(app,{agentHash:process.env.COMPUTER_AGENT_HASH,ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async token=>{
  const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});
  return r.ok?r.json():null;

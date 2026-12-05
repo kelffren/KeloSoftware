@@ -1,3 +1,4 @@
+import {mountSalesCoach} from './core/sales-coach.js';
 import {mountComputerPower} from './core/computer-power.js';
 import {drawHome,homeAction,demoEnabled} from './core/community-home.js';
 import { windowList } from './core/turbo-window.js';
@@ -28,6 +29,8 @@ async function computerRequest(path,body){
  return data;
 }
 const ensureSession=()=>auth.ensure();
+const salesCoach=mountSalesCoach({auth,ensureSession});
+$('logout').addEventListener('click',()=>salesCoach.reset());
 const updateSessionKey='kelo-update-session-v1';
 window.addEventListener('kelo:before-update',e=>{
   if($('workspace').hidden)return;

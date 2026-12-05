@@ -16,3 +16,5 @@ node --experimental-default-type=module tests/auth-state.mjs
 node --experimental-default-type=module tests/module-boundaries.mjs
 
 node --experimental-default-type=module tests/workspace-directory.mjs
+
+node --test tests/ai-sales-coach.test.mjs

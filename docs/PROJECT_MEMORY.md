@@ -87,3 +87,5 @@ Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. 
 Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 
 2026-12-04 UTC | Codex | Actualizar descarga de agente nativo solicitada por propietario | Paquete sin datos personales, deteccion de agente/certificado/grupo local, reparacion IPv4 con respaldo y consentimiento intacto; ambos enlaces ZIP generados por Pages; boton existente actualizado | Este commit / rama fix/native-agent-download | PASS pruebas Node y Windows PowerShell; version publica comprueba conexion real del servicio. Instalacion limpia y despliegue pendientes al crear commit | Verificar CI y descarga publicada; rutas privadas entre dispositivos pendientes.
+
+2026-12-05 UTC | ChatGPT | KELO Sales Coach | Piloto CRM, ocho adaptadores, local worker, Horde anónimo solo ejemplos ficticios, cuotas y fallback etiquetado | este commit | Tests mock incorporados; CI/Pages/Render y proveedores reales pendientes al crear commit | Verificar publicación y credenciales free-only. [Runtime](KELO-AI-SALES-COACH-RUNTIME.md).

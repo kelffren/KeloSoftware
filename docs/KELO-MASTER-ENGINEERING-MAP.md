@@ -79,3 +79,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO AI Windows local installer
 - `site/index.html` (`downloadLocalAI`): visible one-click download from commercial home. `site/ai/KELO-AI-Instalar-v0.2.cmd`: user-confirmed Ollama/Qwen installation, loopback API and diagnostic. Separate from browser AI; does not grant tools or remote access. `tests/ai-browser-entry.test.mjs`: download contract. Windows runtime pending.
+
+## KELO AI Sales Coach (piloto CRM)
+- `site/core/sales-coach.js`, `site/app.js`: guía móvil y laboratorio de ocho proveedores; `src/ai-gateway/sales-coach.mjs`, `server.mjs`: API con autorización Supabase, ejercicios sintéticos y cuotas. `tests/ai-sales-coach.test.mjs`: mocks. Ver [runtime](KELO-AI-SALES-COACH-RUNTIME.md). Texto libre local por worker existente; integración privada, pruebas reales y credenciales pendientes. PR #52 separado.
