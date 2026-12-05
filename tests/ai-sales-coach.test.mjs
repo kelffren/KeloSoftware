@@ -17,10 +17,10 @@ test('free chat recovers using GPT OSS 20B when Llama is absent',async()=>{let m
 
 test('model directory discloses metadata and live Groq IDs, never keys or unapproved models',async()=>{
  const c=createSalesCoach({env,fetcher:async(url,o)=>{
-  if(url==='https://models.dev/api.json'){assert.equal(o.headers,undefined);return Response.json({groq:{models:{'openai/gpt-oss-20b':{name:'GPT OSS',limit:{context:131072}}}},other:{models:{m:{}}}})}
+  if(url==='https://models.dev/api.json'){assert.equal(o.headers,undefined);return Response.json({groq:{models:{'openai/gpt-oss-20b':{name:'GPT OSS',limit:{context:131072,output:8192},tool_call:true,reasoning:true,cost:{input:0.1,output:0.3}}}},other:{models:{m:{}}}})}
   assert.equal(o.headers.Authorization,'Bearer test');return Response.json({data:[{id:'openai/gpt-oss-20b'},{id:'paid-unknown'},{id:'test-model',active:false}]});
  }});
- const d=await c.models();assert.equal(d.catalog.models,2);const g=d.providers.find(p=>p.id==='groq');assert.deepEqual(g.models,[{id:'openai/gpt-oss-20b',name:'GPT OSS',context:131072}]);assert.equal(g.catalogVerified,true);assert.equal(d.providers.some(p=>p.id==='horde'),false);assert.equal(JSON.stringify(d).includes('Bearer'),false);
+ const d=await c.models();assert.equal(d.catalog.models,2);const g=d.providers.find(p=>p.id==='groq');assert.deepEqual(g.models,[{id:'openai/gpt-oss-20b',name:'GPT OSS',context:131072,capabilities:{tool_call:true,reasoning:true},catalogPrice:{input:0.1,output:0.3,unit:'USD/1M tokens'},output:8192}]);assert.equal(g.catalogVerified,true);assert.equal(d.providers.some(p=>p.id==='horde'),false);assert.equal(JSON.stringify(d).includes('Bearer'),false);
 });
 test('explicit provider routes only to an approved configured model, never Horde',async()=>{
  const e={...env,KELO_AI_GEMINI_KEY:'gem',KELO_AI_GEMINI_MODEL:'gem-model',KELO_AI_GEMINI_FREE_APPROVED:'1'};
