@@ -66,6 +66,10 @@ $('watch').onclick = async () => {
     $('choose').hidden = true;
     $('view').hidden = false;
     $('code').textContent = opened.code;
+    const link = new URL(location.pathname, location.origin);
+    link.hash = 'pair=' + encodeURIComponent(opened.code);
+    try { const qr = window.qrcode(0, 'M'); qr.addData(link.href); qr.make(); $('pairQR').innerHTML = qr.createSvgTag(5, 20); $('pairQR').hidden = false; } catch { /* manual code remains available */ }
+    $('copyPair').onclick = async () => { try { await navigator.clipboard.writeText(link.href); status('Enlace copiado'); } catch { status('Copia el código manualmente'); } };
     let since = 0, signalSince=0, peer=null, direct=false, rtcTimer, active=true;
     let seq = 1;
     const video=$('directVideo'), picture=$('picture');
@@ -316,3 +320,11 @@ $('go').onclick = async () => {
     button.disabled = false;
   }
 };
+
+// Pairing links carry only the existing single-use code, never a session token.
+const incomingPair = new URLSearchParams(location.hash.slice(1)).get('pair');
+if (incomingPair && /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(incomingPair)) {
+  history.replaceState(null, '', location.pathname + location.search);
+  $('host').click(); $('pair').value = incomingPair;
+  status('Código recibido. Confirma Compartir esta pantalla para continuar.');
+}
