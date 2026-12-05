@@ -18,6 +18,8 @@ class Engine:
         self.converter = ToneColorConverter(str(self.root / "converter/config.json"), device="cpu")
         self.converter.load_ckpt(str(self.root / "converter/checkpoint.pth"))
         self.model = self.language = self.voice = None
+        self.source_embedding = None
+        self.speaker_id = None
 
     def enroll(self, reference, consent=False):
         if not consent:
@@ -26,6 +28,7 @@ class Engine:
         info = sf.info(reference)
         if not 3 <= info.duration <= 20:
             raise ValueError("Use a clean WAV reference of 3–20 seconds")
+        self.clear()
         self.voice = self.converter.extract_se(str(reference))
 
     def clear(self):
@@ -45,15 +48,16 @@ class Engine:
             if not all((folder / name).is_file() for name in ("config.json", "checkpoint.pth")):
                 raise FileNotFoundError("Install approved local language checkpoints first")
             self.model = TTS(language=language, device="cpu", config_path=str(folder / "config.json"), ckpt_path=str(folder / "checkpoint.pth"))
+            speakers = self.model.hps.data.spk2id
+            key = next(iter(speakers))
+            source = self.root / "base_speakers/ses" / (key.lower().replace("_", "-") + ".pth")
+            self.source_embedding = self.torch.load(str(source), map_location="cpu", weights_only=True)
+            self.speaker_id = speakers[key]
             self.language = language
-        speakers = self.model.hps.data.spk2id
-        key = next(iter(speakers))
-        source = self.root / "base_speakers/ses" / (key.lower().replace("_", "-") + ".pth")
-        embedding = self.torch.load(str(source), map_location="cpu", weights_only=True)
         with tempfile.TemporaryDirectory(prefix="kelo-ts-") as tmp:
             base = str(Path(tmp) / "base.wav")
-            self.model.tts_to_file(text, speakers[key], base, quiet=True)
-            self.converter.convert(base, embedding, self.voice, output_path=str(output), message="@KELO")
+            self.model.tts_to_file(text, self.speaker_id, base, quiet=True)
+            self.converter.convert(base, self.source_embedding, self.voice, output_path=str(output), message="@KELO")
         import soundfile as sf
         duration = sf.info(output).duration
         elapsed = time.perf_counter() - start
