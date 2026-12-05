@@ -1,5 +1,7 @@
 // Personal credentials are request-scoped, never stored or shared with the KELO vault.
 const providers={
+ deepseek:{name:'DeepSeek',base:'https://api.deepseek.com/v1',eligible:id=>/^deepseek-[a-z0-9.-]+$/i.test(id)},
+ openrouter:{name:'OpenRouter',base:'https://openrouter.ai/api/v1',eligible:id=>/^[a-z0-9._-]+\/[a-z0-9._:-]+$/i.test(id)&&!/embed|moderation|audio|tts/i.test(id)},
  groq:{name:'Groq',base:'https://api.groq.com/openai/v1',eligible:id=>/llama|gpt-oss|qwen|kimi|gemma|mixtral/i.test(id)&&!/guard|embed|whisper|tts|audio/i.test(id)},
  gemini:{name:'Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',eligible:id=>/^gemini-/.test(id)&&!/embed|image|audio|tts|live/i.test(id)},
  openai:{name:'OpenAI',base:'https://api.openai.com/v1',eligible:id=>/^(gpt-|o[134](?:-|$))/.test(id)&&!/audio|realtime|transcribe|tts|image|embedding|moderation/i.test(id)}
