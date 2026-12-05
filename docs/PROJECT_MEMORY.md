@@ -96,3 +96,5 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - 2026-12-05 UTC · ChatGPT · Verificación publicación KELO AI d9a06b8b791094dd693ccad9d5e8d6efb6596d3d: 23/23 Node PASS, Inbox CI 47478519625 PASS, Pages 47478519614 PASS, version.json coincide HTTP 200; Render dep-dc9p478jo6nc7395tf2g LIVE, /health 200 y /coach-api/models sin token 401. No prueba autenticada nueva ni visual (Chromium ausente). No gasto/credencial nueva. Próximo: fundador prueba selector y conversación en teléfono; SDK/agente pendientes.
 
 - 2026-12-05 UTC · ChatGPT · Inversiones: panel Carros/Mercado de valores, navegación, consulta VIN y calculadora (commits 7e518a7, bb3a96d, f9b84db). Mandato VIN por VIN y comparables en KELO-AUTO-INTELLIGENCE.md. Prueba runtime/CI y despliegue pendientes; siguiente: adaptadores autorizados e historial. Cero gasto.
+
+- 2026-12-05 UTC · ChatGPT · Fundador solicita biblioteca raíz Tecnologías para Despiezar, independiente de Inversiones. Workflow corregido en db5f065; importación y licencias pendientes de verificar. Sin ejecución de código upstream ni gasto nuevo autorizado.
