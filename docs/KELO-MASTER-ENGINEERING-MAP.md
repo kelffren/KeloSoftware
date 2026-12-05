@@ -109,3 +109,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Inversiones
 - `site/index.html` enlace a `site/investments/index.html`; `site/investments/panel.js` consulta vPIC y calcula oferta máxima. [Mandato Auto Intelligence](KELO-AUTO-INTELLIGENCE.md). Scraper, histórico y ranking pendientes.
+
+- Biblioteca transversal `Tecnologías para Despiezar/` en raíz; `.github/workflows/kelo-investment-technology.yml` importa cinco snapshots upstream con SHA y licencias. No es dependencia runtime.
