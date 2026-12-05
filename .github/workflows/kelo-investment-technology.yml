@@ -1,4 +1,4 @@
-name: Import investment technology
+name: Import technologies for study
 on:
   workflow_dispatch:
   push:
@@ -19,7 +19,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          root=modules/investments/technology
+          root="Tecnologías para Despiezar"
           mkdir -p "$root"
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
