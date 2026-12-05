@@ -1,0 +1,122 @@
+{
+  "pillow": {
+    "command": "C:/KELO/venv/Scripts/python.exe",
+    "args": [
+      "C:/KELO/KeloSoftware/modules/tool-engine/local_mcp.py",
+      "pillow"
+    ],
+    "allow": [
+      "poster_png"
+    ],
+    "envKeys": [
+      "KELO_TOOL_WORKSPACE"
+    ]
+  },
+  "ffmpeg": {
+    "command": "C:/KELO/venv/Scripts/python.exe",
+    "args": [
+      "C:/KELO/KeloSoftware/modules/tool-engine/local_mcp.py",
+      "ffmpeg"
+    ],
+    "allow": [
+      "image_video"
+    ],
+    "envKeys": [
+      "KELO_TOOL_WORKSPACE"
+    ]
+  },
+  "playwright": {
+    "command": "C:/KELO/venv/Scripts/python.exe",
+    "args": [
+      "C:/KELO/KeloSoftware/modules/tool-engine/local_mcp.py",
+      "playwright"
+    ],
+    "allow": [
+      "render_card"
+    ],
+    "envKeys": [
+      "KELO_TOOL_WORKSPACE"
+    ]
+  },
+  "docling": {
+    "command": "C:/KELO/venv/Scripts/python.exe",
+    "args": [
+      "C:/KELO/KeloSoftware/modules/tool-engine/local_mcp.py",
+      "docling"
+    ],
+    "allow": [
+      "document_markdown"
+    ],
+    "envKeys": [
+      "KELO_TOOL_WORKSPACE"
+    ]
+  },
+  "pyautogui": {
+    "command": "C:/KELO/venv/Scripts/python.exe",
+    "args": [
+      "C:/KELO/KeloSoftware/modules/tool-engine/local_mcp.py",
+      "pyautogui"
+    ],
+    "allow": [
+      "desktop_screenshot"
+    ],
+    "envKeys": [
+      "KELO_TOOL_WORKSPACE"
+    ]
+  },
+  "node-red": {
+    "command": "C:/KELO/venv/Scripts/python.exe",
+    "args": [
+      "C:/KELO/KeloSoftware/modules/tool-engine/local_mcp.py",
+      "node-red"
+    ],
+    "allow": [
+      "read_flows"
+    ],
+    "envKeys": [
+      "KELO_TOOL_WORKSPACE"
+    ]
+  },
+  "comfyui": {
+    "command": "C:/KELO/venv/Scripts/python.exe",
+    "args": [
+      "C:/KELO/KeloSoftware/modules/tool-engine/local_mcp.py",
+      "comfyui"
+    ],
+    "allow": [
+      "queue_image"
+    ],
+    "envKeys": [
+      "KELO_TOOL_WORKSPACE",
+      "KELO_TOOL_COMFY_WORKFLOW",
+      "KELO_TOOL_COMFY_TEXT_NODE"
+    ]
+  },
+  "openvoice": {
+    "command": "C:/KELO/venv/Scripts/python.exe",
+    "args": [
+      "C:/KELO/KeloSoftware/modules/tool-engine/local_mcp.py",
+      "openvoice"
+    ],
+    "allow": [
+      "convert_voice"
+    ],
+    "envKeys": [
+      "KELO_TOOL_WORKSPACE",
+      "KELO_TOOL_OPENVOICE_CHECKPOINTS"
+    ]
+  },
+  "github": {
+    "command": "C:/KELO/bin/github-mcp-server.exe",
+    "args": [
+      "stdio",
+      "--read-only"
+    ],
+    "allow": [
+      "get_file_contents"
+    ],
+    "envKeys": [
+      "GITHUB_PERSONAL_ACCESS_TOKEN"
+    ]
+  }
+}
