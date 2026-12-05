@@ -39,7 +39,7 @@ jobs:
           m=importlib.util.module_from_spec(spec)
           spec.loader.exec_module(m)
           repo="sanidhyy/duolingo-clone"
-          sha=subprocess.check_output(["git","ls-remote","https://github.com/"+repo+".git","HEAD"],text=True).split()[0]
+          sha="d55da9588f92f08b3c704bd7efbf0bf131c0e5ca"
           original_reason=m.reason
           def safe_reason(path,size):
               if pathlib.PurePosixPath(path).name.lower() == "readme.md":
