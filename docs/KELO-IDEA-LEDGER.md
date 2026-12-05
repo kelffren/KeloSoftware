@@ -67,3 +67,6 @@ I022 | 2026-12-05 UTC | IMPLEMENTADO PARCIAL / VERIFICADO LOCALMENTE | Fundador 
 
 - 2026-12-05 UTC · Fundador · reutilizar funciones compatibles de OpenCode; IMPLEMENTADO PARCIAL: agente creativo, helpers MIT y catálogo enriquecido, evidencia local 34/34; [matriz y pendientes](KELO-OPENCODE-EXTRACTION.md). Sin gasto nuevo, no ejecutar herramientas arbitrarias. F066/F067/F098.
 - 2026-12-05 UTC · OpenCode fase 2 · IMPLEMENTADO PARCIAL: SDK streaming real Groq, memoria local opt-in, equipo de especialistas y código descargable. 52/52 local; sincronización RLS, sandbox real, CI/producción pendientes. Ver [auditoría](KELO-OPENCODE-EXTRACTION.md).
+
+### Decisión del fundador · 2026-12-05 · KELO Agent Ledger
+Todos los agentes y humanos registran inicio, cambios, deshacer, pruebas, bloqueos y cierre con identidad y UTC. Eventos enlazados por SHA-256, Git y PR; no blockchain pública ni garantía contra reescritura por administrador. Implementación y evidencia: [Ledger](agent-ledger/README.md), tarea `20261205-chatgpt-agent-ledger-001`. Valor indirecto: evitar colisiones/retrabajo y diagnosticar regresiones; cero nuevo gasto; CI y protección de main por verificar.

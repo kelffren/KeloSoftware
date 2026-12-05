@@ -1,0 +1,40 @@
+name: Agent Ledger
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ledger:
+    name: Agent Ledger
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/agent-ledger.test.mjs
+      - run: node scripts/agent-ledger.mjs verify
+      - name: Verify diff and closure
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          PUSH_BASE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          if [[ "$EVENT" == "pull_request" ]]; then
+            if [[ "$DRAFT" == "true" ]]; then
+              node scripts/agent-ledger.mjs check "$PR_BASE" --allow-open
+            else
+              node scripts/agent-ledger.mjs check "$PR_BASE"
+            fi
+          elif [[ "$PUSH_BASE" =~ ^0+$ ]]; then
+            echo "Initial push; full ledger verified above."
+          else
+            node scripts/agent-ledger.mjs check "$PUSH_BASE"
+          fi
