@@ -10,3 +10,5 @@
 | `github.svg` | No publicado | Marca de GitHub. |
 
 Detalle por archivo: `ATTRIBUTIONS.md`.
+
+- **Audio** (`src/audio/*.mp3`): Kenney «Interface Sounds» 1.0, CC0 1.0 (License.txt del paquete; www.kenney.nl). Origen: confirmation_001, error_006, error_008, click_002, y la mezcla de maximize_006 con confirmation_003. Recodificado a MP3 mono de 64 kbps. El audio upstream de Lingo no se publica; ver `quarantine/visual/MANIFEST.json`.

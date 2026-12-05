@@ -200,3 +200,8 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - Navegación inferior de 3 pestañas (Explorar, Mi aprendizaje, KeloLingo); Repasar, Logros, Crear curso, Multimedia y Tutor viven en el menú del avatar. La campana solo muestra punto con repasos reales pendientes.
 - Arte 3D propio en `packages/kelo-assets/src/art/*.webp` (`artImage`, `artUrl`), carga perezosa, nunca empaquetado en JS.
 - Etiqueta de la tarjeta: categoría real en mayúsculas; «KELOLINGO» solo para progreso de KeloLingo.
+
+## Audio del motor visual y cuarentena (2026-12-05 UTC, t56u)
+- `packages/kelo-visual/src/audio.js` y `src/audio/*.mp3`: 5 efectos Kenney CC0 con procedencia y hash; `playSound` perezoso con respaldo sintetizado.
+- `scripts/visual/quarantine.mjs` y `quarantine/visual/`: todo lo omitido por licencia queda inventariado con hash, motivo y sustituto; no se publica.
+- Uso: `site/lingo/sounds.mjs` (correct, wrong, finish, heart-lost, tap) y `site/academy/sfx.mjs` (quiz, examen, barra inferior).

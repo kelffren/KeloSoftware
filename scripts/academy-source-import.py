@@ -150,6 +150,10 @@ def main():
         "files": [],
         "omitted": [{"path": "*", "reason": "license"}]
     }, indent=2)+"\n")
+    # Lo omitido (audio, imágenes sin licencia por archivo, marcas) no se pierde: va a quarantine/visual con hash,
+    # de forma incremental y deduplicada. Nunca bajo site/, así que no se publica (scripts/visual/quarantine.mjs).
+    q = subprocess.run(["node", "scripts/visual/quarantine.mjs"], text=True, capture_output=True)
+    result["quarantine"] = (q.stdout or q.stderr).strip()[-300:]
     print(json.dumps(result))
     pathlib.Path("/tmp/kelo-academy-import-results.json").write_text(json.dumps(result))
 

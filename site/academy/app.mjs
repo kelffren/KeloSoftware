@@ -2,6 +2,7 @@ import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen} from './explore.mjs';
 import {loadProfile} from './profile.mjs';
+import {sfx} from './sfx.mjs';
 import {mediaScreen} from './media-ui.mjs';
 import {tutorScreen} from './tutor-ui.mjs';
 import {coursePercent,resumeLesson} from './learning-tools.mjs';
@@ -21,7 +22,7 @@ const NAV=[['discover','Explorar','compass'],['mine','Mi aprendizaje','book-open
 const TOOLS=[['review','Repasar','review'],['achievements','Logros','achievements'],['author','Crear curso','author'],['media','Multimedia','media'],['tutor','Tutor','tutor']];
 const nav=$('#nav'),menu=$('#menu'),meBtn=$('#me'),bell=$('#bell'),bellDot=el('span',undefined,'bell-dot');
 bell.append(icon('bell',24),bellDot);bellDot.hidden=true;
-const navButtons=NAV.map(([value,label,iconName])=>{const b=btn(undefined,()=>show(value),'nav-btn');b.dataset.view=value;b.append(icon(iconName,24),el('span',label));nav.append(b);return b});
+const navButtons=NAV.map(([value,label,iconName])=>{const b=btn(undefined,()=>{sfx('kelo.sfx.tap');show(value)},'nav-btn');b.dataset.view=value;b.append(icon(iconName,24),el('span',label));nav.append(b);return b});
 const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
 for(const [value,label,iconName] of TOOLS){const b=btn(undefined,()=>show(value),'menu-item');b.dataset.view=value;b.append(icon(iconName,18),el('span',label));menuTools.append(b)}
 menu.append(menuHead,el('p','Modo invitado · tu progreso se guarda solo en este navegador; no guardes datos privados. Sin cuenta ni pago.','menu-note'),menuTools);
@@ -150,7 +151,7 @@ function openLesson(c,l,dir){
   const {state,result}=recordAnswer(store.get(),c,l,Number(answer.value));persist(state);
   feedback.hidden=false;feedback.className='feedback kelo-motion-pop-in '+(result.passed?'ok':'retry');
   feedback.replaceChildren(icon(result.passed?'done':'alert',18),document.createTextNode((result.passed?'Correcto. ':'Inténtalo de nuevo. ')+result.explanation));
-  submit.disabled=result.passed;paintMe(learningStats(state,courses));
+  sfx(result.passed?'kelo.sfx.correct':'kelo.sfx.wrong');submit.disabled=result.passed;paintMe(learningStats(state,courses));
  };
  reader.append(form,reflectionPanel(k,store,persist));
  const notes=el('textarea');notes.placeholder='Apuntes de esta lección';notes.setAttribute('aria-label','Apuntes');notes.value=store.get().notes[k]||'';notes.maxLength=8000;
