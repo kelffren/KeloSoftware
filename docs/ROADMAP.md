@@ -80,3 +80,6 @@ KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; p
 
 ## KELO AI — evolución del chat (2026-12-05 UTC)
 - Fundador confirmó que Groq responde realmente tras el despliegue anterior. Implementado: interfaz conversacional propia, selector y catálogo, historial de sesión, reintento y copia; rutas administrativas, proveedores aprobados y consentimiento específico. Pruebas automáticas de adaptadores y conexión UI PASS; publicación Render y Pages verificadas (d9a06b8, CI PASS), prueba visual y autenticada nueva pendientes. Siguiente: streaming, persistencia opt-in, SDK de proveedores y agente de código F066 con permisos acotados; no autorizados para ejecución autónoma en este cambio.
+
+## KELO Tool Engine (fundador, 2026-12-05 UTC)
+- Implementado piloto F022/F066/F098: creación nativa SVG/Markdown, catálogo y ejecución MCP configurada, UI admin. Local 18/18 PASS, PNG/MP4 reales mediante MCP; demás adaptadores no probados. Cierre: verificar Pages/Render autenticado, conectar Huawei con transporte autorizado, validar herramientas ligeras una por una; OpenCut, cola durable, transferencia y ejecución automática externa pendientes. No gastar.
