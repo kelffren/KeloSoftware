@@ -1,5 +1,7 @@
 export const views=Object.freeze(['home','inbox','crm','contacts','overview','roadmap','admin','connect']);
 export function createNavigation({getElement,getButtons,isAdmin,onHome,onCRM,onConnect,onAdmin,onError}){
+ const menu=()=>getElement('workspaceMenu');
+ function setMenu(open){menu()?.setAttribute('aria-expanded',String(open));}
  function show(name){
   if(!views.includes(name)||(!isAdmin()&&!['home','crm','connect'].includes(name)))return false;
   if(name==='home'&&onHome)Promise.resolve().then(onHome).catch(onError);
@@ -8,9 +10,10 @@ export function createNavigation({getElement,getButtons,isAdmin,onHome,onCRM,onC
   if(name==='crm')Promise.resolve().then(onCRM).catch(onError);
   for(const v of views)getElement(v+'View').hidden=v!==name;
   for(const b of getButtons()){if(b.dataset.view===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  setMenu(false);
   return true;
  }
- function applyRole(){for(const b of getButtons())b.hidden=!isAdmin()&&!['home','crm','connect'].includes(b.dataset.view)}
- function bind(){for(const b of getButtons())b.onclick=()=>show(b.dataset.view)}
+ function applyRole(){for(const b of getButtons())b.hidden=!isAdmin()&&!['home','crm','connect'].includes(b.dataset.view);const meet=getElement('workspaceMeet');if(meet)meet.hidden=!isAdmin();setMenu(false)}
+ function bind(){for(const b of getButtons())b.onclick=()=>{const wasOpen=menu()?.getAttribute('aria-expanded')==='true';if(show(b.dataset.view)){if(wasOpen&&b.closest?.('#workspaceMore'))menu()?.focus();globalThis.scrollTo?.(0,0)}};const toggle=menu();if(toggle){toggle.onclick=()=>setMenu(toggle.getAttribute('aria-expanded')!=='true');toggle.closest('nav')?.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){setMenu(false);toggle.focus()}})}}
  return {show,applyRole,bind};
 }
