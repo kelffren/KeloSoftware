@@ -20,14 +20,48 @@
     "art.js y 7 WebP en kelo-assets",
     "index.html, app.mjs, style.css rediseñados"
   ],
-  "undone": [
-    "Chequeo de bundle de modules/virtual-office no ejecutado: no se tocó ese módulo"
-  ],
+  "undone": [],
   "tests": [
-    "node --test tests/*.test.mjs 110 pass",
-    "paquetes kelo-* 0 fail",
-    "module-boundaries PASS",
-    "academy-browser, academy-layout, shell-layout, lingo-browser PASS"
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "110 pass, 0 fail (incluye academy-explore.test.mjs)"
+    },
+    {
+      "command": "node --test test/*.test.mjs en packages/kelo-*",
+      "result": "PASS",
+      "evidence": "0 fail"
+    },
+    {
+      "command": "node tests/module-boundaries.mjs",
+      "result": "PASS",
+      "evidence": "module boundaries PASS"
+    },
+    {
+      "command": "python3 tests/academy-browser.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "python3 tests/academy-layout.py",
+      "result": "PASS",
+      "evidence": "PASS 390/300/240"
+    },
+    {
+      "command": "python3 tests/shell-layout.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "python3 tests/lingo-browser.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "node scripts/evergreen/check-bundle.mjs",
+      "result": "SKIP",
+      "evidence": "No se tocó modules/virtual-office; el presupuesto de 140 KB aplica a su build"
+    }
   ],
   "blockers": [],
   "related": [
@@ -36,6 +70,6 @@
   "next": "Probar en el móvil; datos de avatar solo si hay sesión KELO en la pestaña",
   "version": 1,
   "seq": 2,
-  "time": "2026-12-05T21:54:41.847Z",
+  "time": "2026-12-05T21:54:51.958Z",
   "previous": "7e1c1e7362456501a0edef395b5edd72f7c7476059955d9484fd875fed3d103c"
 }
