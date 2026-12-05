@@ -1,3 +1,4 @@
+import {mountPdfShare} from './src/pdf-share.mjs';
 import {createApiVault,createVaultCipher,mountApiVault} from './src/ai-gateway/api-vault.mjs';
 import {mountSalesCoach} from './src/ai-gateway/sales-coach.mjs';
 import {mountToolBridge} from './src/ai-gateway/tool-bridge.mjs';
@@ -44,6 +45,7 @@ mountRemoteDesk(app,{ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async toke
 }});
 app.use(express.json({limit:'32kb'}));
 const vaultLookup=async token=>{const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});return r.ok?r.json():null};
+mountPdfShare(app,{lookupUser:vaultLookup,raw:express.raw({type:'application/pdf',limit:'5mb'})});
 const vaultWrite=async(method,query,body)=>{const r=await fetch(SUPABASE_URL+'/rest/v1/kelo_api_vault?'+query,{method,headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',Prefer:'return=minimal'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Vault storage unavailable')};
 const vault=createApiVault({cipher:createVaultCipher(ADMIN_KEY),store:{read:q=>store('api_vault',q),insert:b=>vaultWrite('POST','',b),update:(q,b)=>vaultWrite('PATCH',q,b),remove:q=>vaultWrite('DELETE',q)}});
 mountApiVault(app,{vault,lookupUser:vaultLookup,ownerId:process.env.COMPUTER_OWNER_ID});
