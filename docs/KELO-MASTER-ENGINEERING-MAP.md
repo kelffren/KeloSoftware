@@ -132,3 +132,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `src/ai-gateway/tool-bridge.mjs`: cola efímera de propietario, `/coach-api/local-tools[-job|-result]`, `/computer-api/tools/{poll,chunk,finish}`; credencial existente, allowlist y resultados SHA-256. `modules/tool-engine/worker.py`, `KELO-Herramientas.{cmd,ps1}`: trabajador saliente Windows; ZIP generado en Pages. `site/core/kelo-ai-chat.js`: Mi computadora. `tests/tool-bridge.test.mjs`: transporte HTTP local real y planificación simulada. Sin cola durable ni OpenCut remoto; Windows físico/Render autenticado pendientes.
 
 - Oficina virtual: `App.tsx` (`toggleKeyboard`, `keyboardInput`, `keyboardInset`) activa compositor rápido con focus síncrono y ajuste visualViewport, reutiliza borradores y sendConversation.
+
+## KELO Workspace UI (2026-12-05)
+- `site/index.html` (grupos `kelo-shell-nav`, `workspaceMenu`, `workspaceMore`, `workspaceTools`, tarjetas de Inicio), `site/style.css` (tokens y breakpoints del shell comercial), `site/core/navigation.js` (`createNavigation`, role filter, menú Más), `site/app.js` (montaje Meet y directorio de vendedores). `tests/workspace-ui.test.mjs`: contrato de ocho vistas, permisos UI y anclas. Backend, oficina virtual y permisos reales no cambiaron. PR #72, prueba visual móvil/desktop pendiente.
