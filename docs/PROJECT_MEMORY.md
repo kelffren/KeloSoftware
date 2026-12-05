@@ -105,3 +105,5 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 
 
 - 2026-12-05 UTC · ChatGPT · KELO AI Connect: conexión personal por API key de Groq, Gemini y OpenAI; catálogo filtrable, activación de máximo diez modelos en selector existente. Claves efímeras en memoria, envío TLS al gateway autenticado y proveedor fijo; no se reutiliza baúl global para vendedores. Motivo: reducir configuración manual. Prueba local: sintaxis de 3 módulos y 2 tests mock de catálogo/consentimiento aprobados. Pendiente: CI, publicación Render/Pages, validación real con cuentas propias. Clasificación orientativa, no benchmark; coste gratuito no garantizado. Commits 9ac4873, 88d1a1e, eca8aa6, fd16e62.
+
+- 2026-12-05 UTC | KELO TS | Inspected imported inference APIs and demo; cached source embedding 0b12f68; architecture documented modules/kelo-ts/ARCHITECTURE.md. Physical inference pending; BERT cache may retain RAM; no new spend.
