@@ -34,3 +34,6 @@ Aplica a ChatGPT, Grok, otros agentes y humanos. Estas instrucciones requieren q
 ## La Escalera y eliminación de esfuerzo humano
 - Leer [KELO Business Ladder](docs/KELO-BUSINESS-LADDER.md). Diseñar primero para el fundador como usuario real; identificar etapa empresarial, problema y esfuerzo eliminado. One Button First, fluidez, configuración automática segura y accesibilidad sin conocimientos técnicos.
 - Investigar flujos públicos de competidores y licencias compatibles; medir tiempo, clics, decisiones, errores y éxito antes/después. No confundir automatización con omitir consentimiento o seguridad. Facilitar independencia y portabilidad; no prometer ingresos. Pagos de terceros sin custodia propia como dirección de diseño, sujetos a validación y autorización.
+
+## Reutilización obligatoria (decisión fundador 2026-12-05)
+Antes de crear una función buscar en el registro de capacidades y mapa. Contratos estables, adaptadores independientes, carga diferida, límites de concurrencia/memoria/tiempo, aislamiento de tareas pesadas y pruebas. No importar todos los módulos al arranque ni duplicar lógica. Liberar recursos explícitamente; caché de módulos JS no equivale a descarga de memoria. Mantener permisos y licencias.
