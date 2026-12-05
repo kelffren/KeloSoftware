@@ -70,5 +70,13 @@
   "office.web.normalize-url@1.0.0": {
     "contract": "92afb3bb59d896b8",
     "status": "stable"
+  },
+  "visual.asset.get@1.0.0": {
+    "contract": "0de05af3821ba938",
+    "status": "beta"
+  },
+  "visual.license.get@1.0.0": {
+    "contract": "0a2ab58b5c717f5f",
+    "status": "beta"
   }
 }

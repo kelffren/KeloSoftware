@@ -32,7 +32,11 @@ GROUPS = {
 }
 def git(*args, cwd=None):
     return subprocess.check_output(["git", *args], cwd=cwd)
-def reason(path, size):
+def rules():
+    if not hasattr(rules, "cache"):
+        rules.cache = json.loads(subprocess.check_output(["node", "scripts/visual/decide.mjs", "--rules"], text=True))
+    return rules.cache
+def reason(path, size, repo=""):
     p = pathlib.PurePosixPath(path)
     n = p.name.lower()
     parts = {x.lower() for x in p.parts}
@@ -46,16 +50,23 @@ def reason(path, size):
         return None
     if size > 5_000_000:
         return "oversize"
-    if p.suffix.lower() == ".svg":
-        return "visual-rights-review"
-    if p.suffix.lower() in TEXT_EXT or n in {"dockerfile", "makefile", "go.mod", "go.sum", ".gitignore", ".editorconfig"}:
+    policy = rules()
+    ext = p.suffix.lower()
+    if n in {x.lower() for x in policy["denyNames"]} or n.startswith("github."):
+        return "trademark"
+    if ext in set(policy["audioExt"]):
+        return "audio-license-unknown"
+    if ext == ".svg" and repo == policy["lingoRepo"] and n in {x.lower() for x in policy["kenneySvg"] + policy["flagpackSvg"]}:
+        return None
+    if ext == ".svg" or ext in set(policy["visualExt"]):
+        return "visual-license-unknown"
+    if ext in TEXT_EXT or n in {"dockerfile", "makefile", "go.mod", "go.sum", ".gitignore", ".editorconfig"}:
         return None
     return "binary-or-unknown-rights"
 
 def import_source(repo, sha, license_blob, dest):
-    if dest.exists():
-        print(f"Skip existing {dest}")
-        return {"path": str(dest) + "/", "included": 0, "omitted": 0, "status": "exists"}
+    """Importa el snapshot. Si la carpeta ya existe, solo añade archivos que ahora están autorizados y faltan. No pisa bytes distintos."""
+    incremental = dest.exists()
     with tempfile.TemporaryDirectory() as d:
         git("init", "-q", cwd=d)
         git("fetch", "--depth=1", "https://github.com/" + repo + ".git", sha, cwd=d)
@@ -65,14 +76,15 @@ def import_source(repo, sha, license_blob, dest):
         assert b"MIT License" in license_text
         archive = pathlib.Path(d) / "snapshot.tar"
         git("archive", "--format=tar", "-o", str(archive), sha, cwd=d)
-        dest.mkdir(parents=True)
+        if not incremental:
+            dest.mkdir(parents=True)
         included, omitted, candidates = [], [], {k: [] for k in GROUPS}
         with tarfile.open(archive) as tar:
             for member in tar:
                 if member.isdir():
                     continue
                 path = member.name
-                why = reason(path, member.size) if member.isfile() else "non-regular-file"
+                why = reason(path, member.size, repo) if member.isfile() else "non-regular-file"
                 if why:
                     omitted.append({"path":path, "reason":why})
                     continue
@@ -80,15 +92,26 @@ def import_source(repo, sha, license_blob, dest):
                 if b"\0" in data:
                     omitted.append({"path":path, "reason":"binary"})
                     continue
+                if path.lower().endswith(".svg") and (b"<script" in data.lower() or b"javascript:" in data.lower() or b"<foreignobject" in data.lower()):
+                    omitted.append({"path": path, "reason": "active-content"})
+                    continue
                 try:
                     data.decode("utf-8")
                 except UnicodeDecodeError:
                     omitted.append({"path":path, "reason":"not-utf8"})
                     continue
                 out = dest / path
-                out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_bytes(data)
-                included.append({"path": path, "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)})
+                digest = hashlib.sha256(data).hexdigest()
+                if out.exists():
+                    prev = out.read_bytes()
+                    if prev != data:
+                        omitted.append({"path": path, "reason": "local-differs-not-overwritten"})
+                        included.append({"path": path, "sha256": hashlib.sha256(prev).hexdigest(), "size": len(prev), "kept": True})
+                        continue
+                else:
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_bytes(data)
+                included.append({"path": path, "sha256": digest, "size": len(data)})
                 for group, pattern in GROUPS.items():
                     if re.search(pattern, path, re.I):
                         candidates[group].append(path)
@@ -106,6 +129,8 @@ def main():
     result = []
     for repo, sha, lic in SOURCES:
         name = repo.split("/")[-1]
+        if name == "duolingo-clone" and (ROOT / "lingo").exists():
+            name = "lingo"
         dest = ROOT / name
         try:
             r = import_source(repo, sha, lic, dest)

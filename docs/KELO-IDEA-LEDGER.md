@@ -29,6 +29,7 @@ No es certificación técnica. Conservar ideas aunque aún no sean viables; sepa
 
 | I019 / 2026-12-04 | DECISIÓN — APLAZADO | Nivel 7 KELO Capital: educación financiera, posible inversión comunitaria y fondo regulado. | Sin ejecución ni captación; revisión jurídica y autorización futura; excluir manipulación de mercado. |
 | I020 / 2026-12-05 | IMPLEMENTACIÓN | Despiece modular: @kelo/motion y @kelo/voice reutilizables; lectura en voz alta en chat de la oficina. | [Despiece](KELO-DESPIECE-TECNOLOGIAS.md); gratuito, sin ingresos supuestos; valor indirecto accesibilidad y velocidad de desarrollo. |
+| I021 / 2026-12-05 | IMPLEMENTACIÓN | Motor visual: reutilizar ilustraciones con licencia comprobada en Academy y KeloLingo, sin copiar audio ni marcas. | [Motor](KELO-VISUAL-ENGINE.md). Coste $0. Valor indirecto: lecciones con imagen, menos redibujo. Riesgo: una MIT de código no cubre assets de terceros; el motor los deja fuera. |
 
 ## Plantilla para futuras entradas
 ID estable | fecha | agente/fuente accesible | módulo | estado | idea y problema | alternativas | decisión y razón (si existe) | fuente/enlace | hipótesis comercial/coste/KPI | dependencias/riesgos | acción siguiente | evidencia/commit.

@@ -6,7 +6,7 @@
 .kl-brand:hover{background:var(--brand-soft)}
 .kl-flag{display:block;height:auto;border-radius:6px;flex:none}
 .kl-stats{display:flex;align-items:center;gap:clamp(6px,2cqw,16px);flex:none}
-.kl-streak{color:#ea580c}.kl-streak svg{fill:currentColor}
+.ku-hearts svg,.ku-xp svg,.kl-shop-icon svg{width:22px;height:22px}
 .kl-icon-btn{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:10px;background:none;color:var(--muted);cursor:pointer}
 .kl-icon-btn:hover{background:var(--brand-soft);color:var(--brand)}
 .kl-icon-btn[aria-pressed=true]{color:#94a3b8;text-decoration:line-through}
@@ -33,7 +33,13 @@
 .kl-btn-primary.is-danger{background:#e11d48;border-color:#9f1239}
 .is-danger-text{color:#e11d48}
 .kl-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.kl-hero .kelo-illustration-wrap{width:min(180px,40cqw);flex:none}
+.kl-hero .kelo-illustration-wrap,.kl-hero .kelo-visual{width:min(140px,34cqw);flex:none}
+.kelo-visual{display:inline-block;max-width:100%;min-width:0}
+.kelo-visual svg{width:100%;height:auto;display:block;min-width:0;max-width:100%}
+.ku-option{min-width:0}
+.ku-option-art{min-width:0;max-width:100%}
+.ku-option-art .kelo-visual{width:min(72px,100%)}
+.kelo-visual-ink{color:#17212b}
 .kl-hero>div{flex:1 1 240px;min-width:0}
 .kl-hero h1{margin:0 0 6px;font-size:clamp(22px,4.5cqw,34px);line-height:1.15}
 .kl-page h2{margin:4px 0 0}
@@ -68,7 +74,7 @@
 .kl-tip{margin:0;padding:12px 14px;border-radius:14px;background:var(--brand-soft);color:var(--brand-ink,#064e3b)}
 .kl-say{display:inline-flex;align-items:center;gap:8px;justify-self:start;color:var(--brand)}
 .kl-bubble{display:flex;align-items:center;gap:12px}
-.kl-bubble .kelo-illustration-wrap{width:96px;flex:none}
+.kl-bubble .kelo-illustration-wrap,.kl-bubble .kelo-visual{width:96px;flex:none}
 .kl-bubble-text{position:relative;display:flex;align-items:center;gap:8px;padding:12px 16px;border:2px solid var(--line);border-radius:16px;font-weight:700;font-size:17px}
 .kl-bubble-text::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--line);border-left:0}
 .kl-options{display:grid;gap:10px}
@@ -83,7 +89,7 @@
 .kl-foot-msg{display:flex;align-items:center;gap:10px;font-size:18px;min-width:0}
 .kl-foot-msg:empty{display:none}
 .kl-finish{max-width:520px;margin:0 auto;display:grid;justify-items:center;gap:14px;text-align:center;padding-top:10px}
-.kl-finish .kelo-illustration-wrap{width:min(200px,50cqw)}
+.kl-finish .kelo-illustration-wrap,.kl-finish .kelo-visual{width:min(160px,46cqw)}
 .kl-finish h1{margin:0;font-size:clamp(20px,4cqw,28px)}
 .kl-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
 .kl-result{display:grid;border:2px solid;border-radius:16px;overflow:hidden;font-weight:800}
@@ -95,7 +101,7 @@
 .kl-modal{border:0;padding:0;border-radius:22px;max-width:min(420px,calc(100vw - 24px));box-shadow:var(--shadow-lift)}
 .kl-modal::backdrop{background:#0f172a73}
 .kl-modal-box{display:grid;justify-items:center;gap:10px;padding:22px;text-align:center}
-.kl-modal-box .kelo-illustration-wrap{width:140px}
+.kl-modal-box .kelo-illustration-wrap,.kl-modal-box .kelo-visual{width:120px}
 .kl-modal-box h2{margin:0}
 .kl-modal-actions{display:grid;gap:8px;width:100%;margin-top:8px}
 .kl-author label{display:grid;gap:4px;font-weight:700;font-size:13px}

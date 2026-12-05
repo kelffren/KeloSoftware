@@ -496,6 +496,53 @@ export const COURSES = [
         "say": "I'll send you the quote"
        }
       ]
+     },
+     {
+      "id": "en-l-visual",
+      "title": "Elige la imagen",
+      "challenges": [
+       {
+        "id": "en-v1",
+        "type": "SELECT",
+        "question": "¿Cuál de estas imágenes es «the apple»?",
+        "options": [
+         { "text": "apple", "correct": true, "image": "apple" },
+         { "text": "bread", "correct": false, "image": "bread" },
+         { "text": "water", "correct": false, "image": "water" }
+        ]
+       },
+       {
+        "id": "en-v2",
+        "type": "SELECT",
+        "question": "¿Cuál de estas imágenes es «the dog»?",
+        "options": [
+         { "text": "cat", "correct": false, "image": "cat" },
+         { "text": "dog", "correct": true, "image": "dog" },
+         { "text": "hammer", "correct": false, "image": "hammer" }
+        ]
+       },
+       {
+        "id": "en-v3",
+        "type": "SELECT",
+        "question": "¿Cuál de estas imágenes es «the house»?",
+        "options": [
+         { "text": "school", "correct": false, "image": "school" },
+         { "text": "car", "correct": false, "image": "car" },
+         { "text": "house", "correct": true, "image": "house" }
+        ]
+       },
+       {
+        "id": "en-v4",
+        "type": "ASSIST",
+        "question": "the book",
+        "say": "the book",
+        "options": [
+         { "text": "el libro", "correct": true },
+         { "text": "el martillo", "correct": false },
+         { "text": "correr", "correct": false }
+        ]
+       }
+      ]
      }
     ]
    }

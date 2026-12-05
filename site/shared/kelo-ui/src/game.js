@@ -50,16 +50,16 @@ export function optionCard({ text, shortcut, selected = false, status = 'none', 
   return card;
 }
 /** Hearts counter; `unlimited` (Pro) shows ∞. */
-export function heartsMeter(hearts, { max = 5, unlimited = false, doc = D() } = {}) {
+export function heartsMeter(hearts, { max = 5, unlimited = false, doc = D(), mark = null } = {}) {
   const node = el('span', undefined, 'ku-game-chip ku-hearts' + (!unlimited && hearts === 0 ? ' is-empty' : ''), doc);
-  node.append(icon('heart', 20, doc), el('b', unlimited ? '∞' : String(hearts), undefined, doc));
+  node.append(mark || icon('heart', 20, doc), el('b', unlimited ? '∞' : String(hearts), undefined, doc));
   node.setAttribute('aria-label', unlimited ? 'Vidas ilimitadas' : `${hearts} de ${max} vidas`);
   return node;
 }
 /** Points / XP chip. */
-export function xpChip(value, { label = 'XP', doc = D() } = {}) {
+export function xpChip(value, { label = 'XP', doc = D(), mark = null } = {}) {
   const node = el('span', undefined, 'ku-game-chip ku-xp', doc);
-  node.append(icon('bolt', 20, doc), el('b', String(value), undefined, doc));
+  node.append(mark || icon('bolt', 20, doc), el('b', String(value), undefined, doc));
   node.setAttribute('aria-label', `${value} ${label}`);
   return node;
 }

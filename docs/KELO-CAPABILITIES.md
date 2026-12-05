@@ -22,3 +22,5 @@ Catálogo verificado por el Guardian (`scripts/evergreen/validate-manifests.mjs`
 | `academy.media.track` | 1.0.0 | beta | Intervalos únicos de reproducción | — | none | `site/academy/capability-impl.mjs` |
 | `academy.tutor.context` | 1.0.0 | beta | Borrador de consulta contextual, sin envío | — | none | `site/academy/capability-impl.mjs` |
 | `academy.tutor.guide` | 1.0.0 | beta | Guía de recuperación activa local | — | none | `site/academy/capability-impl.mjs` |
+| `visual.asset.get` | 1.0.0 | beta | Lista o resuelve un recurso visual autorizado | — | none | `packages/kelo-visual/src/capability-impl.mjs` |
+| `visual.license.get` | 1.0.0 | beta | Licencia, atribución y hash de un recurso visual | — | none | `packages/kelo-visual/src/capability-impl.mjs` |

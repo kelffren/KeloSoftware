@@ -69,11 +69,13 @@ test('state persists and v1 KeloLingo progress migrates into the phonetics cours
   const junk = E.loadState(mem({ 'kelo-lingo-v2': JSON.stringify({ v: 2, hearts: 99, points: -4 }) }));
   assert.equal(junk.hearts, 5); assert.equal(junk.points, 0);
 });
-test('attribution, no payments and no copied upstream media', () => {
+test('atribución, sin pagos y sin audio de licencia desconocida', () => {
   const notice = readFileSync(new URL('../site/lingo/NOTICE.md', import.meta.url), 'utf8');
   assert.match(notice, /d55da9588f92f08b3c704bd7efbf0bf131c0e5ca/);
   assert.match(readFileSync(new URL('../site/lingo/LICENSE-DUOLINGO-CLONE-MIT.txt', import.meta.url), 'utf8'), /MIT License/);
   const ui = readFileSync(new URL('../site/lingo/ui.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(ui, /stripe|checkout|card number|\.wav|\.mp3|mascot\.svg/i);
+  assert.doesNotMatch(ui, /stripe|checkout|card number|\.wav|\.mp3|github\.svg/i);
+  assert.match(ui, /preloadArt/);
+  assert.match(readFileSync(new URL('../site/lingo/art.mjs', import.meta.url), 'utf8'), /lingo\.character\.man/);
   assert.match(readFileSync(new URL('../site/kelo-phone.js', import.meta.url), 'utf8'), /register\('lingo','KeloLingo'/);
 });
