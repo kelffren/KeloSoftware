@@ -151,3 +151,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Social Intelligence (2026-12-05 UTC)
 - `site/social-intelligence/engine.mjs` (`importEvidence`, `normalize`, `analyze`, `report`): funciones puras de evidencia, importación y ranking; `youtube.mjs` (`collectYouTube`): API oficial opt-in, `app.mjs`/`index.html`: interfaz local sin servidor. `site/recursos/index.html`: acceso. `tests/social-intelligence.test.mjs`: 9/9 PASS en Node, navegador físico y API real pendientes. [Runtime y permisos](KELO-SOCIAL-INTELLIGENCE.md). No automatiza Meta/TikTok sin autorización ni ejecuta referencias externas.
+
+- KELO AI catálogo global: `site/core/kelo-ai-chat.js` (`openCatalog`, `loadGlobal`, `paintGlobal`, `syncFavorites`) y `src/ai-gateway/sales-coach.mjs` (`publicCatalog`, GET `/coach-api/catalog` autenticado). Botón directo Catálogo y rueda del historial; conserva layout responsive. Diez favoritos de sesión, disponibilidad validada por conexión.
