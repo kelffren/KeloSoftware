@@ -1,0 +1,49 @@
+name: Import investment technology
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/kelo-investments-panel]
+    paths: ['.github/workflows/kelo-investment-technology.yml']
+permissions:
+  contents: write
+concurrency:
+  group: investment-technology-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import upstream tracked source and licenses
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=modules/investments/technology
+          mkdir -p "$root"
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          printf 'name\tupstream\tcommit\n' > "$root/UPSTREAM.tsv"
+          while read -r name repo; do
+            git clone --depth 1 "https://github.com/$repo.git" "$tmp/$name"
+            sha=$(git -C "$tmp/$name" rev-parse HEAD)
+            git -C "$tmp/$name" ls-files | grep -Ei '(^|/)(license|licence|copying)(\.|$)' > "$tmp/$name.licenses"
+            test -s "$tmp/$name.licenses"
+            mkdir -p "$tmp/export/$name"
+            git -C "$tmp/$name" archive HEAD | tar -x -C "$tmp/export/$name"
+            mkdir -p "$root/$name"
+            rsync -a --delete "$tmp/export/$name/" "$root/$name/"
+            printf '%s\t%s\t%s\n' "$name" "https://github.com/$repo" "$sha" >> "$root/UPSTREAM.tsv"
+          done <<'REPOS'
+          pdfplumber jsvine/pdfplumber
+          cheerio cheeriojs/cheerio
+          crawlee apify/crawlee
+          LightGBM microsoft/LightGBM
+          shap shap/shap
+          REPOS
+          git add "$root"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Vendor investment technology upstream snapshots'
+          git push origin "HEAD:${GITHUB_REF_NAME}"
