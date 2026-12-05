@@ -109,3 +109,5 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 - Academy · CI sobre f565b4b/PR #86: cuatro checks PASS (Modular 47546216022 incluye Chromium 390px, Office Bridge 47546215937, Inbox 47546215906, Ledger 47546215923); fase fundacional verificada para integración. Continúan pendientes las siguientes fases y prueba física.
 
 - Academy: laboratorio de fuentes LMS fijadas por SHA para despiece; 5 licencias MIT confirmadas, EduFlow solo referencia. Importación Actions y extracción/validación pendientes. No sustituir los motores KELO por otras aplicaciones. [Fuentes](KELO-ACADEMY-SOURCES.md).
+
+- Academy: importación 47547977457 verificada; fase 1 de piezas LMS implementada en rama (examen, logros/racha, rúbrica, autoría borrador), 12/12 Academy y 26/26 Core, Guardian PASS. CI/deploy pendientes; no certificados verificables ni publicación autenticada, IA/pagos/media siguen pendientes.

@@ -12,3 +12,8 @@ Catálogo verificado por el Guardian (`scripts/evergreen/validate-manifests.mjs`
 | `academy.catalog.search` | 1.0.0 | beta | Búsqueda/paginación del catálogo | — | none | `site/academy/capability-impl.mjs` |
 | `academy.assess.answer` | 1.0.0 | beta | Evaluación objetiva local | — | none | `site/academy/capability-impl.mjs` |
 | `academy.review.record` | 1.0.0 | beta | Progreso y repaso espaciado | — | none | `site/academy/capability-impl.mjs` |
+| `academy.practice.build` | 1.0.0 | beta | Mezcla determinista de examen y opciones | — | none | `site/academy/capability-impl.mjs` |
+| `academy.practice.grade` | 1.0.0 | beta | Calificación de instantánea local | — | none | `site/academy/capability-impl.mjs` |
+| `academy.learning.achievements` | 1.0.0 | beta | Rachas, medallas y rutas terminadas | — | none | `site/academy/capability-impl.mjs` |
+| `academy.rubric.score` | 1.0.0 | beta | Puntuación de criterios | — | none | `site/academy/capability-impl.mjs` |
+| `academy.author.validate` | 1.0.0 | beta | Validación de borrador local | — | none | `site/academy/capability-impl.mjs` |

@@ -1,5 +1,6 @@
+import {recordDay} from './learning-tools.mjs';
 // Shared pure domain logic; the UI and the Evergreen capability adapters use the same functions.
-export const emptyProgress = () => ({ version: 1, lessons: {}, notes: {}, bookmarks: {}, last: null });
+export const emptyProgress = () => ({ version: 1, lessons: {}, notes: {}, bookmarks: {}, last: null, activityDays: [], practice: {}, reflections: {} });
 const idPattern = /^[a-z0-9-]{1,80}$/;
 const own = (o,k) => Object.hasOwn(o,k);
 export const lessonKey = (course, lesson) => course.id + '/' + lesson.id;
@@ -38,7 +39,7 @@ export function recordAnswer(state, course, lesson, selection, now=Date.now()) {
   const mastered=!!old?.mastered || result.passed;
   const streak=result.passed?Math.min(8,(old?.streak||0)+1):0;
   const due=now+(result.passed?Math.min(30,2**(streak-1)):1)*86400000;
-  return {result,state:{...state,last:key,lessons:{...state.lessons,[key]:{mastered,streak,due,attempts:(old?.attempts||0)+1,lastAt:now}}}};
+  return {result,state:{...state,activityDays:recordDay(state,now),last:key,lessons:{...state.lessons,[key]:{mastered,streak,due,attempts:(old?.attempts||0)+1,lastAt:now}}}};
 }
 export function courseProgress(state,course) {
   return course.lessons.filter(l=>state.lessons[lessonKey(course,l)]?.mastered).length;
@@ -55,7 +56,7 @@ export function createStore(storage,key='kelo-academy-guest-v1'){
     const raw=storage.getItem(key);
     if(raw){
       const x=JSON.parse(raw);
-      if(x.version===1 && x.lessons && x.notes && x.bookmarks && [x.lessons,x.notes,x.bookmarks].every(v=>v!==null && typeof v==='object' && !Array.isArray(v)) && (x.last===null || typeof x.last==='string')) state=x;
+      if(x.version===1 && x.lessons && x.notes && x.bookmarks && [x.lessons,x.notes,x.bookmarks].every(v=>v!==null && typeof v==='object' && !Array.isArray(v)) && (x.last===null || typeof x.last==='string')) state={...emptyProgress(),...x};
       else persistent=false;
     }
   }catch{persistent=false}

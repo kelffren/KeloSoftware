@@ -3,12 +3,32 @@
     "contract": "9e1e58d2bb0f6cfd",
     "status": "beta"
   },
+  "academy.author.validate@1.0.0": {
+    "contract": "a1cd847631aa69fd",
+    "status": "beta"
+  },
   "academy.catalog.search@1.0.0": {
     "contract": "e79c4ef2c612c818",
     "status": "beta"
   },
+  "academy.learning.achievements@1.0.0": {
+    "contract": "039b020f9abf7881",
+    "status": "beta"
+  },
+  "academy.practice.build@1.0.0": {
+    "contract": "433f8f2c758bd9ed",
+    "status": "beta"
+  },
+  "academy.practice.grade@1.0.0": {
+    "contract": "48674024374bdcfb",
+    "status": "beta"
+  },
   "academy.review.record@1.0.0": {
     "contract": "2d763a9a9cf8dc7d",
+    "status": "beta"
+  },
+  "academy.rubric.score@1.0.0": {
+    "contract": "58ec3890b721052c",
     "status": "beta"
   },
   "ai.generate@1.0.0": {

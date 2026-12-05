@@ -27,3 +27,14 @@ Por pieza: revisar licencia exacta, dependencias transitivas y seguridad, atribu
 Sin nuevo servicio, suscripción, cobros o gasto autorizado. Beneficiarios estudiantes/docentes; menor esfuerzo de desarrollo, sin alterar acceso gratuito mínimo 80%. KPI: capacidades integradas y probadas, duplicación evitada, activos con licencia individual, flujo interno sin salida. Riesgos: tamaño del repositorio, dependencias, licencia de imágenes, componentes duplicados, cadenas de suministro. Importación no equivale a integración; se verifica el resultado de Actions antes de declarar éxito.
 
 Ensayo completo aislado (2026-12-05 UTC): 12.903 archivos de fuente y documentación copiados de los cinco SHA fijados, 876 omisiones, huellas SHA-256 comprobadas; publicación de snapshots en main pendiente de Actions.
+
+## Integración de piezas (2026-12-05)
+Importación remota 47547977457 PASS; commit 9ae302295af55bc54234eea92ffc0ecbbed302a2. Las cinco copias permanecen en laboratorio.
+| Proyecto / commit fijado arriba | Archivos auditados | Pieza KELO |
+|---|---|---|
+| Euron Open LMS | `apps/api/src/domain/quiz.ts`, `apps/api/src/domain/progress.ts` | Adaptación real de Fisher-Yates, evaluación por instantánea, porcentaje truncado y racha; `site/academy/learning-tools.mjs`, con validaciones propias. No REGEX arbitrarias ni servidor externo. |
+| Headless LMS | `apps/student/src/lib/progress.ts`, `apps/student/src/components/player/course-player.tsx` | Flujo de reanudar/navegar y progreso derivado, reimplementación propia DOM/JS; no copia visual literal ni Next. |
+| Paper LMS | `internal/service/rubric_service.go` | Modelo de criterios y suma de puntos reimplementado con límites y autoevaluación explícita. |
+| Mentingo | `apps/api/src/common/utils/certificate-renderer.ts`, `apps/api/src/courses/utils/course-progress-sql.ts` | Inspiración: progreso derivado y exportación aislada sin red; constancia local explícitamente no verificable; no se integra Puppeteer, servicios de certificados ni SQL. |
+| Euron Multi Tenant | `apps/admin/src/components/lms-editor/sortable-curriculum.tsx` | Concepto de ordenación de currículo, reimplementado con botones táctiles accesibles; borrador/preview/export local. |
+Avisos MIT completos junto al runtime: `site/academy/LICENSE-{EURON,HEADLESS,PAPER,MENTINGO,EURON-MULTI}.txt`. No se importan dependencias ni se ejecuta el contenido del laboratorio. Los diseños son nuevos KELO. Las correspondencias son adaptaciones de lógica o inspiración explícita, no cinco LMS integrados completos. Ningún recurso visual binario sin revisión de derechos fue reutilizado.

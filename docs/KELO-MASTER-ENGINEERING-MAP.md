@@ -171,3 +171,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Academy — laboratorio de despiece
 - `.github/workflows/kelo-academy-import.yml` y `scripts/academy-source-import.py`: importación aislada de cinco referencias MIT fijadas por SHA, inventario de candidatos por motor, exclusión de recursos sin derechos confirmados; no runtime. [Mapa de fuentes](KELO-ACADEMY-SOURCES.md). La ejecución de Actions es condición de importación verificada.
+
+- Academy despiece fase 1: `site/academy/learning-tools.mjs` (exámenes, racha, logros, rúbrica), `authoring.mjs` (validación y borradores), `tools-ui.mjs` (pantallas nativas), `engine.mjs` (estado local compatible v1); ocho capacidades en `modules/academy/capabilities.mjs`, sin dependencia del árbol de referencias. `tests/academy.test.mjs`, `tests/academy-browser.py`. [Fuentes/atribución](KELO-ACADEMY-SOURCES.md).
