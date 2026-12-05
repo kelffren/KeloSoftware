@@ -54,3 +54,5 @@ I022 | 2026-12-05 UTC | IMPLEMENTADO PARCIAL / VERIFICADO LOCALMENTE | Fundador 
 - 2026-12-05 · Fundador: botón para abrir teclado móvil en oficina virtual; implementado ac48277, prueba iOS pendiente.
 
 - 2026-12-05 · Fundador: UI profesional, estilizada y organizada por función. IMPLEMENTADO en main (PR #72): sidebar desktop, acceso directo a tareas en móvil, Más contextual, herramientas agrupadas y administración separada. Alternativa descartada: multiplicar pestañas horizontales o duplicar módulos. Pruebas de contrato 3/3; experiencia visual y física pendientes.
+
+- I022 — 2026-12-05 UTC, fase 3: piloto de composición de herramientas Pillow + FFmpeg para reel vertical con una orden, PDF sin dependencia nueva, reintento idempotente y cancelación en cola. 25/25 pruebas locales; evidencia real mediante HTTP y FFprobe. Sin coste nuevo; no instalar modelos pesados ni shell remoto. Pendiente Huawei/producción.

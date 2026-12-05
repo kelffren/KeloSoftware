@@ -80,7 +80,7 @@ export function mountKeloAI({auth,api}){
  }
  const toolPanel=el('dialog');toolPanel.setAttribute('aria-label','Herramientas KELO');toolPanel.style.cssText='width:min(92vw,560px);max-height:80dvh;overflow:auto;border:1px solid #999;border-radius:20px;background:var(--kai-panel);color:var(--kai-fg);padding:20px;box-sizing:border-box';
  const toolState=el('p','Consultando herramientas…');toolState.setAttribute('role','status');
- const modeButton=btn('Activar creación con IA',()=>{toolMode=!toolMode;modeButton.textContent=toolMode?'Desactivar creación con IA':'Activar creación con IA';toolPanel.close();notice.textContent=toolMode?'Modo creación: pide un diseño o documento.':'Modo conversación.'});
+ const modeButton=btn('Activar creación con IA',()=>{toolMode=!toolMode;modeButton.textContent=toolMode?'Desactivar creación con IA':'Activar creación con IA';toolPanel.close();notice.textContent=toolMode?'Modo creación: pide un diseño, un documento o un reel.':'Modo conversación.'});
  const toolSelect=el('select');toolSelect.setAttribute('aria-label','Herramienta');
  const toolArgs=el('textarea');toolArgs.rows=5;toolArgs.setAttribute('aria-label','Argumentos JSON');toolArgs.style.cssText='width:100%;min-height:110px';
  const toolResult=el('div');toolResult.setAttribute('role','status');toolResult.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
@@ -94,7 +94,7 @@ export function mountKeloAI({auth,api}){
  });
  toolSelect.onchange=()=>{toolArgs.value=JSON.stringify(toolChoices.get(toolSelect.value)?.example||{},null,2)};
  const localSection=el('section');localSection.style.cssText='border:1px solid #8886;border-radius:12px;padding:12px;margin:10px 0';
- const localStatus=el('p','Comprobando PC…'),localJobs=el('div'),localForm=el('div');let localSignature='',localTimer=null,localRefreshing=false,localState=null;
+ const localStatus=el('p','Comprobando PC…'),localJobs=el('div'),localForm=el('div');let localSignature='',localTimer=null,localRefreshing=false,localState=null;const localDrafts=new Map();
  const installer=el('a','Descargar KELO Herramientas para Windows');installer.href=new URL('../tools/KELO-Herramientas.zip',import.meta.url).href;installer.download='KELO-Herramientas.zip';
  function localPaint(d){
   localState=d;localStatus.textContent=d.online?'🟢 Computadora conectada':'Computadora desconectada · abre el trabajador KELO en Windows.';
@@ -103,15 +103,16 @@ export function mountKeloAI({auth,api}){
    localSignature=signature;localForm.replaceChildren();
    for(const t of d.tools){const form=el('form');form.style.cssText='display:grid;gap:8px;margin:12px 0';const inputs={};form.append(el('strong',t.name));
     for(const [key,value] of Object.entries(t.example)){const label=el('label',({title:'Título',subtitle:'Subtítulo',text:'Texto',seconds:'Segundos',image:'Imagen generada'})[key]||key);
-     const input=el(key==='image'?'select':'input');if(key==='image'){for(const j of d.jobs.filter(x=>x.status==='completed'&&x.mime==='image/png')){const o=el('option',j.filename);o.value=j.filename;input.append(o)}}else{input.type=typeof value==='number'?'number':'text';input.value=String(value);if(key==='seconds'){input.min='1';input.max='15'}}input.required=true;label.append(input);inputs[key]=input;form.append(label)}
+     const input=el(key==='image'?'select':'input');if(key==='image'){for(const j of d.jobs.filter(x=>x.status==='completed'&&x.mime==='image/png')){const o=el('option',j.filename);o.value=j.filename;input.append(o)}}else{input.type=typeof value==='number'?'number':'text';input.value=localDrafts.get(t.id+'|'+key)??String(value);input.addEventListener('input',()=>localDrafts.set(t.id+'|'+key,input.value));if(key==='seconds'){input.min='1';input.max=t.id==='promo_video'?'10':'15'}}input.required=true;label.append(input);inputs[key]=input;form.append(label)}
     const execute=el('button','Crear en mi PC');execute.type='submit';form.append(execute);form.onsubmit=async e=>{e.preventDefault();execute.disabled=true;const old=epoch;try{const args=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,k==='seconds'?Number(v.value):v.value]));await api('local-tools-job',{tool:t.id,args,consent:true});if(old===epoch)await refreshLocal()}catch(err){if(old===epoch)localStatus.textContent=err.message}finally{execute.disabled=false}};localForm.append(form)}
   }
-  localJobs.replaceChildren();for(const j of d.jobs){const row=el('div');row.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';row.append(el('span',j.tool+' · '+({queued:'En cola',running:'Ejecutando',completed:'Terminado',failed:'Fallido',expired:'Vencido'})[j.status]));
+  localJobs.replaceChildren();for(const j of d.jobs){const row=el('div');row.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';row.append(el('span',j.tool+' · '+({queued:'En cola',running:'Ejecutando',completed:'Terminado',failed:'Fallido',expired:'Vencido',cancelled:'Cancelado'})[j.status]));
+   if(j.status==='queued')row.append(btn('Cancelar',async()=>{try{await api('local-tools-cancel',{id:j.id});await refreshLocal()}catch(err){localStatus.textContent=err.message}}));
    if(j.status==='completed')row.append(btn('Descargar',async()=>{try{downloadRemote(await api('local-tools-result',{id:j.id}))}catch(err){localStatus.textContent=err.message}}));localJobs.append(row)}
  }
  async function refreshLocal(){if(localRefreshing||!toolPanel.open||!auth.isAdmin())return;localRefreshing=true;const e=epoch;try{const d=await api('local-tools');if(e===epoch&&toolPanel.open)localPaint(d)}catch{if(e===epoch){localStatus.textContent='Puente de PC no disponible o reservado al propietario.';localSignature='';localForm.replaceChildren();localJobs.replaceChildren()}}finally{localRefreshing=false}}
  localSection.append(el('h3','Mi computadora'),localStatus,installer,btn('Actualizar conexión',()=>void refreshLocal()),localForm,localJobs);
- toolPanel.addEventListener('close',()=>{clearInterval(localTimer);localTimer=null;localSignature='';localForm.replaceChildren();localJobs.replaceChildren()});
+ toolPanel.addEventListener('close',()=>{clearInterval(localTimer);localTimer=null;localSignature='';localForm.replaceChildren();localJobs.replaceChildren();localDrafts.clear()});
  toolPanel.append(el('h2','Herramientas KELO'),localSection,modeButton,el('p','Modo creación puede generar SVG, documentos o solicitar trabajos creativos a tu computadora conectada. Las demás operaciones requieren selección explícita.'),toolState,toolList,toolSelect,toolArgs,runTool,toolResult,btn('Cerrar',()=>toolPanel.close()));
  dialog.append(toolPanel);
  async function openTools(){
@@ -255,6 +256,5 @@ html.kai-page-locked .kelo-ai textarea{color-scheme:dark!important}
 `));
  const entry=document.getElementById('openKeloAI');function openChat(){dock.hidden=true;mini=false;if(!dialog.open)showMode();if(!canChat()){notice.textContent='Inicia sesión para conectar tu IA.';send.disabled=true;input.disabled=true;return}if(!auth.isAdmin()&&!personalRows.size){sharedRows=[];mergeCatalog(sharedRows);openCatalog()}if(!active())newChat();else render();if(auth.isAdmin()&&!activeModels.size){activeModels.add('groq|auto');sharedRows=[{value:'groq|auto',provider:'groq',model:'auto',name:'Groq',available:true}];mergeCatalog(sharedRows)}if(Date.now()-lastCatalogAt>120000)void refresh();input.blur();syncViewport()}if(entry)entry.onclick=openChat;
  dialog.addEventListener('close',()=>{if(dialog.open)return;side.classList.remove('kai-visible');panel.hidden=true;keyInput.value=''});
- return {open:openChat,reset(){hideChat();floating=false;toolMode=false;modeButton.textContent="Activar creación con IA";if(toolPanel.open)toolPanel.close();toolResult.replaceChildren();epoch++;loading=false;personalKeys.clear();personalRows.clear();activeModels.clear();observed.clear();sharedRows=[];catalogRows=[];choices.clear();model.replaceChildren();panel.hidden=true;keyInput.value='';chats=[];drafts.clear();lastCatalogAt=0;current=null;model.value='';consentCopy();updateCaption();input.value='';render();if(dialog.open)dialog.close()}};
+ return {open:openChat,reset(){hideChat();floating=false;toolMode=false;modeButton.textContent="Activar creación con IA";if(toolPanel.open)toolPanel.close();localDrafts.clear();toolResult.replaceChildren();epoch++;loading=false;personalKeys.clear();personalRows.clear();activeModels.clear();observed.clear();sharedRows=[];catalogRows=[];choices.clear();model.replaceChildren();panel.hidden=true;keyInput.value='';chats=[];drafts.clear();lastCatalogAt=0;current=null;model.value='';consentCopy();updateCaption();input.value='';render();if(dialog.open)dialog.close()}};
 }
-

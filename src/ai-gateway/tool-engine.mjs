@@ -32,7 +32,7 @@ export const PLAN_INSTRUCTION='Modo herramientas KELO: devuelve únicamente JSON
 export function executePlan(text,bridge=null){
  let plan;try{plan=JSON.parse(text.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''))}catch{throw error('El modelo no devolvió un plan válido; no se ejecutó nada',502)}
  if(plan?.tool==='none')return {text:str(plan.message,2000)||'No hay herramienta compatible.'};
- if(bridge&&['poster_png','image_video','render_card'].includes(plan?.tool)){const job=bridge.enqueue({tool:plan.tool,args:plan.args,consent:true});return {text:'Trabajo enviado a tu computadora. Puedes consultar el estado y descargar el resultado en Herramientas.',job};}
+ if(bridge&&['poster_png','image_video','render_card','poster_pdf','promo_video'].includes(plan?.tool)){const job=bridge.enqueue({tool:plan.tool,args:plan.args,consent:true});return {text:'Trabajo enviado a tu computadora. Puedes consultar el estado y descargar el resultado en Herramientas.',job};}
  return executeNative(plan?.tool,plan?.args);
 }
 function configs(env){

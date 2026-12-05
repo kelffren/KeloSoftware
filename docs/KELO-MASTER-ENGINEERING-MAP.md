@@ -135,3 +135,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Workspace UI (2026-12-05)
 - `site/index.html` (grupos `kelo-shell-nav`, `workspaceMenu`, `workspaceMore`, `workspaceTools`, tarjetas de Inicio), `site/style.css` (tokens y breakpoints del shell comercial), `site/core/navigation.js` (`createNavigation`, role filter, menú Más), `site/app.js` (montaje Meet y directorio de vendedores). `tests/workspace-ui.test.mjs`: contrato de ocho vistas, permisos UI y anclas. Backend, oficina virtual y permisos reales no cambiaron. PR #72, prueba visual móvil/desktop pendiente.
+
+## Tool Engine fase 3 (2026-12-05 UTC)
+- `local_mcp.py` comparte `promotional_image` (medición y ajuste de texto), `poster_pdf` y `promo_video` (Pillow + FFmpeg, 720×1280). `worker.py` anuncia según dependencias y reintenta solo transferencia idempotente; `tool-bridge.mjs` admite dos nuevos contratos, cancelación de pendientes y protege lease ante cambio de equipo. `site/core/kelo-ai-chat.js`: formularios, borradores efímeros y cancelar; `site/recursos/index.html`: enlace ZIP. Tests HTTP reales de cuatro formatos y pérdida intencionada de ACK; sin cola durable.

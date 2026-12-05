@@ -26,20 +26,61 @@ def bounded(v, n=300):
     if not isinstance(v, str) or not v.strip() or len(v) > n:
         raise ValueError("Texto inválido")
     return v.strip()
-def pillow(a):
+def promotional_image(a, width=1080, height=1080):
     from PIL import Image, ImageDraw, ImageFont
-    title=bounded(a.get("title"), 44)
-    im=Image.new("RGB",(1080,1080),"#16120e")
-    d=ImageDraw.Draw(im); d.rectangle((45,45,1035,1035),outline="#d8b578",width=4)
+    title=bounded(a.get("title"),44)
+    subtitle=bounded(a.get("subtitle","KELO"),72)
+    im=Image.new("RGB",(width,height),"#16120e")
+    d=ImageDraw.Draw(im)
+    margin=round(width*.05)
+    d.rounded_rectangle((margin,margin,width-margin,height-margin),radius=32,outline="#d8b578",width=4)
     def font_at(size):
         for name in ("DejaVuSans.ttf","arial.ttf"):
             try: return ImageFont.truetype(name,size)
             except OSError: pass
         return ImageFont.load_default(size=size)
-    font=font_at(min(72, max(25, 1200//len(title))))
-    d.text((540,490),title,font=font,fill="#d8b578",anchor="mm")
-    d.text((540,650),bounded(a.get("subtitle","KELO"),72),font=font_at(26),fill="white",anchor="mm")
-    p=output(".png");im.save(p);return p.name
+    # Measured wrapping, including long unbroken words; never crop promotional text.
+    def fit(text,maximum,minimum,max_lines,area):
+        for size in range(maximum,minimum-1,-2):
+            font=font_at(size)
+            lines=[]; line=""
+            for word in text.split():
+                candidate=(line+" "+word).strip()
+                if d.textlength(candidate,font=font)<=area:
+                    line=candidate
+                else:
+                    if line: lines.append(line)
+                    line=""
+                    for char in word:
+                        if line and d.textlength(line+char,font=font)>area:
+                            lines.append(line);line=""
+                        line+=char
+            if line: lines.append(line)
+            if len(lines)<=max_lines: return "\n".join(lines),font
+        raise ValueError("Texto demasiado ancho")
+    title_text,title_font=fit(title,88,28,3,width-4*margin)
+    sub_text,sub_font=fit(subtitle,44,22,4,width-4*margin)
+    x=width//2; y=round(height*.26); r=round(width*.075)
+    d.line([(x,y-r),(x+r,y),(x,y+r),(x-r,y),(x,y-r)],fill="#d8b578",width=5)
+    d.multiline_text((x,height*.49),title_text,font=title_font,fill="#d8b578",anchor="mm",align="center",spacing=12)
+    d.multiline_text((x,height*.69),sub_text,font=sub_font,fill="#ffffff",anchor="mm",align="center",spacing=10)
+    return im
+def pillow(a):
+    p=output(".png");promotional_image(a).save(p);return p.name
+def poster_pdf(a):
+    p=output(".pdf");promotional_image(a).save(p,"PDF",resolution=144);return p.name
+def promo_video(a):
+    duration=a.get("seconds",5)
+    if type(duration) is not int or not 1<=duration<=10: raise ValueError("Duración inválida")
+    frame=output(".png");out=output(".mp4")
+    try:
+        promotional_image(a,720,1280).save(frame)
+        # Safe, small vertical clip with fade-in/out; no network or downloaded assets.
+        end=max(0,duration-.35)
+        subprocess.run(["ffmpeg","-nostdin","-v","error","-loop","1","-i",str(frame),"-t",str(duration),"-vf",f"fade=t=in:st=0:d=0.35,fade=t=out:st={end}:d=0.35","-r","24","-threads","2","-pix_fmt","yuv420p","-movflags","+faststart",str(out)],check=True,timeout=60,capture_output=True)
+        return out.name
+    finally:
+        frame.unlink(missing_ok=True)
 def ffmpeg(a):
     p=source(a.get("image"),{".png",".jpg",".jpeg"}); duration=a.get("seconds",10)
     if type(duration) is not int or not 1<=duration<=30: raise ValueError("Duración inválida")

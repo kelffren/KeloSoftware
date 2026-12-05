@@ -24,3 +24,6 @@ Se supera la limitación histórica «sin herramientas» para dos acciones nativ
 
 ## Puente de herramientas locales fase 2
 `tool-bridge.mjs` gestiona trabajos autenticados por propietario y credencial existente del equipo. Worker Python de Windows consulta por HTTPS saliente, ejecuta únicamente poster_png, image_video y render_card con dependencias instaladas; resultados fragmentados con SHA-256, ≤2 MiB, 15 min de retención, máximo 4 activos/pendientes. Modo creación Groq puede encolar trabajos para el propietario, nunca para otro administrador. No shell, no cola durable, no puertos abiertos. 24/24 pruebas locales incluidas PNG/MP4 real vía HTTP, modelo simulado; Windows/Render autenticado pendientes. Ver [manual](../modules/tool-engine/README.md).
+
+## Composición de herramientas y resiliencia fase 3
+El plan validado puede encolar `poster_pdf` y `promo_video` además de tres contratos previos. El worker anuncia PDF con Pillow y reel solo con Pillow + FFmpeg; el reel es una ejecución local acotada, no generación de video IA. La transferencia admite repetición idéntica de fragmentos y final, no repetición de la orden. Cancelación propietario solo en cola. 25/25 pruebas, cuatro formatos reales y ACK perdido simulado sobre HTTP real; Huawei física pendiente.

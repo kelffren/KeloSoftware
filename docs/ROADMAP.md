@@ -86,3 +86,6 @@ KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; p
 
 ## Avance Tool Engine fase 2 (2026-12-05 UTC)
 - Implementado puente HTTPS saliente, cola efímera, transferencia SHA-256 ≤2 MiB, panel propietario y paquete Windows de arranque. 24/24 pruebas locales PASS, PNG/MP4 reales. Cierre: despliegue, instalación de Huawei consentida, probar tarjetas Playwright; ampliar por dependencia y autorización. Cola durable y resto de operaciones remotas siguen pendientes. $0 gasto nuevo.
+
+## Tool Engine fase 3 (2026-12-05 UTC)
+- Implementado y verificado localmente: folleto PDF, reel 720×1280 con texto/fades, reintentos de fragmentos/final, cancelación previa a ejecución, Recursos; 25/25 PASS. Fase 2 CI y Pages PASS; fase 3 despliegue y Huawei física pendientes. No repetir trabajos inciertos, cola no durable. Resto de conectores sujetos a dependencias y prueba local; no gastar.
