@@ -109,3 +109,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Interpreter
 - `site/interpreter/index.html`: standalone browser ES/EN phrase recognition, Translator, device TTS, volume and temporary cache. See `docs/KELO-LIVE-INTERPRETER.md`. Meeting routing and local Vosk/Apertium pending.
+
+- Interpreter shortcut: `modules/virtual-office/src/MeetingView.tsx` meeting-corner opens standalone `site/interpreter/`; no audio routing yet.
