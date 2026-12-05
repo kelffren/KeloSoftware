@@ -42,6 +42,8 @@ class Engine:
             self.model = self.language = None
             gc.collect()
             folder = self.models / language
+            if not all((folder / name).is_file() for name in ("config.json", "checkpoint.pth")):
+                raise FileNotFoundError("Install approved local language checkpoints first")
             self.model = TTS(language=language, device="cpu", config_path=str(folder / "config.json"), ckpt_path=str(folder / "checkpoint.pth"))
             self.language = language
         speakers = self.model.hps.data.spk2id
@@ -56,6 +58,16 @@ class Engine:
         duration = sf.info(output).duration
         elapsed = time.perf_counter() - start
         return {"seconds": elapsed, "audio_seconds": duration, "real_time_factor": elapsed / duration if duration else None}
+
+def benchmark(engine, phrases, language, output_dir):
+    """Reuse one enrolled voice and one loaded model across phrases."""
+    directory = Path(output_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    results = []
+    for i, phrase in enumerate(phrases):
+        result = engine.synthesize(phrase, language, directory / f"phrase-{i:03d}.wav")
+        results.append(result)
+    return {"cold": results[0] if results else None, "warm": results[1:]}
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
