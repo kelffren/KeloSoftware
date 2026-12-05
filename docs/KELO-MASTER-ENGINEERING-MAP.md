@@ -85,3 +85,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO API Center / Baúl
 - `site/core/api-center.js`, `site/app.js`: admin UI; `src/ai-gateway/api-vault.mjs`, `server.mjs`: encrypted owner-scoped storage and endpoints; `src/ai-gateway/sales-coach.mjs`: runtime config. `public.kelo_api_vault` RLS/service-only; `docs/sql/kelo_api_vault.sql` applied via MCP. `tests/api-vault.test.mjs`. [Runbook](KELO-API-CENTER.md).
+
+## Memoria empresarial y monetización
+- [Plan maestro de monetización](KELO-MONETIZATION-PLAN.md): cuatro fuentes, inventario comercial por función, experimentos, costes y KPI. No certifica ingresos ni aprobaciones.
+- [Registro de ideas y decisiones](KELO-IDEA-LEDGER.md): conservar propuestas, decisiones, alternativas y estados; actualizar junto a AGENTS y PROJECT_MEMORY. Revisión semestral sin pérdida de historial.
