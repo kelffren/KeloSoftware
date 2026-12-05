@@ -21,7 +21,7 @@ Los conectores se configuran **en el host donde corre el backend KELO**, no en e
 
 ## Arranque autoalojado (administrador)
 
-1. Mantener el backend actual y su configuración privada de Supabase/baúl. Ejecutar en un entorno local autorizado. No exponer públicamente el backend local.
+1. Mantener el backend actual y su configuración privada de Supabase/baúl, incluido COMPUTER_OWNER_ID: solo el propietario autenticado puede usar conectores externos. Ejecutar en un entorno local autorizado. No exponer públicamente el backend local.
 2. Instalar Python/Pillow y FFmpeg de fuentes oficiales si aún no están disponibles. Verificar rutas absolutas, usar un entorno virtual privado; instalar los demás individualmente.
 3. Copiar `mcp.example.json` como configuración local privada fuera del repositorio; adaptar rutas ejecutables, habilitar solo herramientas realmente instaladas. Establecer `KELO_TOOL_MCP_CONFIG` en el entorno del backend con el JSON y `KELO_TOOL_WORKSPACE` como directorio de trabajo privado. Cada operación se ejecuta en un proceso aislado de sesión sin shell, pero **no es un sandbox del sistema operativo**; ejecutar con cuenta de bajo privilegio.
 4. Para probar la conexión local por separado ejecutar `python modules/tool-engine/local_mcp.py pillow` y enviar JSON-RPC por stdin. La prueba `node --test tests/tool-engine.test.mjs` realiza negociación MCP y verifica PNG/MP4 automáticamente si ambas dependencias están instaladas.
