@@ -100,6 +100,7 @@ export default function App() {
   const [look, setLook] = useState<AvatarLook>(() => readLook(localStorage.getItem('office-name') || ''));
   const [lookEditor, setLookEditor] = useState(false);
   const [phoneOpen, setPhoneOpen] = useState(false);
+  const [aiOpen,setAiOpen]=useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
   const [phoneApp, setPhoneApp] = useState<"home" | "chat" | "calendar">("home");
   const [mobileDockOpen, setMobileDockOpen] = useState(true);
@@ -723,8 +724,9 @@ export default function App() {
     {webBrowserOpen && <WebBrowserWindow serverOrigin={officeEndpoint('/').replace(/\/$/, '') || location.origin} online={online} requestSession={office.requestWebProxy} subscribe={office.subscribeWebProxy} onClose={() => setWebBrowserOpen(false)} />}
     {radioOpen && <RadioWindow onClose={() => setRadioOpen(false)} />}
     {boardOpen && <FloatingWindow id="whiteboard" title="Pizarra KELO" onClose={() => setBoardOpen(false)}><Whiteboard storageKey={room + ':' + office.userId} /></FloatingWindow>}
+    {aiOpen && <FloatingWindow id="kelo-ai" title="KELO AI" onClose={()=>setAiOpen(false)}><iframe title="KELO AI" src={new URL('../?keloAI=embed',window.location.href).href} style={{width:'100%',height:'100%',border:0,display:'block'}} /></FloatingWindow>}
     {phoneOpen && <FloatingWindow id="phone" title="Teléfono KELO" onClose={() => setPhoneOpen(false)}>
-      <PhoneHome app={phoneApp} onHome={() => setPhoneApp('home')} onChat={() => setPhoneApp('chat')} onCalendar={() => setPhoneApp('calendar')} onBoard={() => setBoardOpen(true)} onBrowser={() => { setPhoneOpen(false); setBrowserOpen(true); }} onRadio={() => { setPhoneOpen(false); setRadioOpen(true); }} onInvite={showInvite} onMeeting={meetingArea ? () => {setMeetingView(false);setMeetingFloat(true);} : undefined} unread={totalUnread} online={online}>
+      <PhoneHome onAI={()=>{setPhoneOpen(false);setAiOpen(true)}} app={phoneApp} onHome={() => setPhoneApp('home')} onChat={() => setPhoneApp('chat')} onCalendar={() => setPhoneApp('calendar')} onBoard={() => setBoardOpen(true)} onBrowser={() => { setPhoneOpen(false); setBrowserOpen(true); }} onRadio={() => { setPhoneOpen(false); setRadioOpen(true); }} onInvite={showInvite} onMeeting={meetingArea ? () => {setMeetingView(false);setMeetingFloat(true);} : undefined} unread={totalUnread} online={online}>
       {phoneApp === 'chat' && <div style={{height:'calc(100% - 56px)',display:'flex',flexDirection:'column'}}><ChatView conversation={conversation} channels={office.channels} users={office.users} participants={office.participants} selfUserId={office.userId} messages={conversationMessages} online={online} draft={drafts[activeKey] ?? ''} onDraft={value => setDrafts(old => ({ ...old, [activeKey]: value }))} onSend={sendConversation} onTopic={(channelId, topic) => office.send({ type: 'channel:update', channelId, topic })} /></div>}
       {phoneApp === 'calendar' && <div style={{height:'calc(100% - 56px)'}}><CalendarView events={office.events} roomName={roomLabel} selfUserId={office.userId} selected={selectedEvent} online={online} onSelect={setSelectedEvent} onNew={openNewEvent} onJoin={areaId => { setSelectedEvent(null); setPanel('people'); joinMeeting(areaId); }} onDelete={id => { office.send({ type: 'event:delete', id }); setSelectedEvent(null); }} /></div>}
       </PhoneHome>

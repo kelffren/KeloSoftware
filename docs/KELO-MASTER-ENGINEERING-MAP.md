@@ -120,3 +120,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Tool Engine (2026-12-05 UTC)
 - `src/ai-gateway/tool-engine.mjs`: native SVG/Markdown execution, validated model plan, opt-in MCP stdio allowlist; `src/ai-gateway/sales-coach.mjs`: admin `/coach-api/tools`, `/coach-api/tools-run`, freeChat toolMode; `site/core/kelo-ai-chat.js`: Herramientas panel and download. `modules/tool-engine/local_mcp.py`, `mcp.example.json`, `README.md`: optional local adapters, reuse KELO TS. `tests/tool-engine.test.mjs`: real PNG/MP4 with optional installed dependencies, mocks/auth. No remote PC bridge, queue or OpenCut automation yet.
+
+- KELO AI multitarea: `site/core/kelo-ai-chat.js` (showMode, minimizeChat, restoreChat, fitWindow, magnet); `site/kelo-phone.js` (tile ai); `site/app.js` (entrada autenticada keloAI=embed); `modules/virtual-office/src/PhoneHome.tsx` y `App.tsx` (icono y FloatingWindow con interfaz comercial misma procedencia). Sin puente de credenciales ni bypass de login.

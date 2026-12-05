@@ -46,3 +46,5 @@ I021 | 2026-12-05 UTC | IMPLEMENTADO (pruebas mock) | KELO AI propio inspirado e
 I022 | 2026-12-05 UTC | IMPLEMENTADO PARCIAL / VERIFICADO LOCALMENTE | Fundador autoriza integrar diez tecnologías en KELO AI; decisión: registro MCP extensible, dos creadores nativos, ocho adaptadores opcionales, KELO TS reutilizado, GitHub MCP oficial configurable; OpenCut pendiente. Alternativa descartada: instalar todo o exponer shell/puertos. Valor indirecto ahorro y producción creativa; $0 gasto nuevo, KPI tiempo a artefacto/éxito, dependencia proveedor y host. Evidencia 18/18 Node y PNG/MP4 locales reales; falta UI autenticada y puente a Huawei. Ver modules/tool-engine/README.md.
 
 - 2026-12-05 · Decisión fundador: chat sin confirmaciones redundantes; pulsar enviar es suficiente. Mantener transparencia de proveedor y confirmaciones de coste/acciones sensibles. Implementado 3ed55db; prueba física pendiente.
+
+- 2026-12-05 · Fundador: KELO AI minimizable, ajustable y magnético; icono en teléfono comercial y virtual. Implementación en rama feat/kelo-ai-floating-phone, prueba física pendiente.
