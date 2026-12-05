@@ -114,3 +114,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Capacidades reutilizables
 `src/capabilities/registry.mjs`: KELO.call(id,input), register, list, release; carga diferida y máximo dos llamadas simultáneas por registro. `valuation.mjs`: prediction.maxBid, prediction.comparables. `web.mjs`: web.extractData requiere Cheerio instalado. PDFPlumber/Crawlee/LightGBM/SHAP pendientes de adaptadores y aislamiento. Tests: node --test src/capabilities/registry.test.mjs (no ejecutados).
+
+- [Arquitectura millón de capacidades](KELO-MILLION-CAPABILITIES.md): objetivo fundador; catálogo persistente, router y supervisor de workers pendientes. Registro actual es prototipo.
