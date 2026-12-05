@@ -179,3 +179,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## Paquetes reutilizables del despiece (2026-12-05 UTC)
 - `packages/kelo-motion/` (`@kelo/motion`): tokens, keyframes y `playMotion`/`motionClass`; usado en `FloatingWindow.tsx`, `tools/ToolSlot.tsx`, `chat/ChatView.tsx`, CSS cargado en `main.tsx`. Origen Euron Open LMS (MIT).
 - `packages/kelo-voice/` (`@kelo/voice`): `createVoice`, proveedores navegador/síntesis, `splitSentences` (MeloTTS MIT), `plainTextForSpeech`; usado por `modules/virtual-office/src/capabilities/officeVoice.ts` e `impl/voiceSpeak.ts`/`voiceStop.ts`. [Inventario y decisiones](KELO-DESPIECE-TECNOLOGIAS.md).
+
+## UI compartida de la Academia (2026-12-05 UTC)
+- `packages/kelo-ui/` (`@kelo/ui`): componentes DOM sin framework + `tokens.css` + `ui.css`; `packages/kelo-assets/` (`@kelo/assets`): iconos e ilustraciones SVG; `packages/kelo-motion/` ampliado a 20 animaciones con `ORIGINS`.
+- `scripts/sync-kelo-shared.mjs` copia los tres a `site/shared/` (Pages solo publica `site/`); test de deriva y de uso de animaciones en `tests/academy.test.mjs`; `tests/academy-layout.py` verifica que la ventana flotante no recorte contenido a 390×844 ni al redimensionar. `site/academy/` consume todo a través de `ui.mjs`.

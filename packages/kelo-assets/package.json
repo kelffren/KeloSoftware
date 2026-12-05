@@ -1,0 +1,13 @@
+{
+  "name": "@kelo/assets",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KELO visual assets: icon set (Lucide ISC + Tabler-style from EmbedPDF + KELO-drawn) and own-drawn illustrations as inline SVG. Zero dependencies; browser + Node.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "scripts": { "test": "node --test test/*.test.mjs", "harvest": "node scripts/harvest-icons.mjs" },
+  "engines": { "node": ">=22" },
+  "license": "UNLICENSED"
+}

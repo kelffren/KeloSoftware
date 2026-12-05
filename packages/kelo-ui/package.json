@@ -1,0 +1,13 @@
+{
+  "name": "@kelo/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KELO UI: framework-free DOM components (course cards, progress ring/bar, tabs, medals, empty states, skeletons...) harvested from open LMS projects and re-themed to KELO tokens.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": { ".": "./src/index.js", "./tokens.css": "./src/tokens.css", "./ui.css": "./src/ui.css" },
+  "sideEffects": ["./src/*.css"],
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=22" },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,37 @@
+{
+  "task": "20261205-grok-academy-ui-premium-470e57",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "branch": "agent/grok/academy-ui-premium",
+  "base": "4d06466a64a6f721a6e67268a65d7d4228e9e826",
+  "type": "START",
+  "summary": "Rediseño premium de KELO Academy (ventana flotante redimensionable) con piezas cosechadas del despiece: @kelo/ui, @kelo/assets y 20 animaciones en @kelo/motion",
+  "paths": [
+    "packages/kelo-ui/",
+    "packages/kelo-assets/",
+    "packages/kelo-motion/",
+    "site/shared/",
+    "site/academy/",
+    "site/kelo-phone.js",
+    "scripts/sync-kelo-shared.mjs",
+    "tests/academy.test.mjs",
+    "tests/academy-layout.py",
+    "docs/KELO-DESPIECE-TECNOLOGIAS.md",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-grok-despiece-modular-42d0cd/0002"
+  ],
+  "next": "Implementar, probar en Chromium 390x844 y fusionar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T19:01:43.871Z",
+  "previous": null
+}

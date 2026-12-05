@@ -1,7 +1,6 @@
 import {buildPractice,gradePractice,achievements,recordPractice,scoreRubric} from './learning-tools.mjs';
 import {blankLesson,loadDraft,saveDraft,moveLesson,validateDraft} from './authoring.mjs';
-const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
-const btn=(text,fn,cls)=>{const n=el('button',text,cls);n.type='button';n.onclick=fn;return n};
+import {el,button as btn,icon,statChip,medal,emptyState,illustrationElement} from './ui.mjs';
 function download(name,text,type='text/plain'){const url=URL.createObjectURL(new Blob([text],{type}));const link=el('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 export function practiceScreen(box,course,store,persist,back){
  box.replaceChildren(btn('← Temario',back),el('h1','Examen de práctica'),el('p',course.title+' · 80% para aprobar · orden aleatorio · resultado local'));
@@ -12,18 +11,20 @@ export function practiceScreen(box,course,store,persist,back){
  }
  const submit=el('button','Calificar examen','primary');submit.type='submit';const results=el('section',undefined,'exam-result');results.setAttribute('role','status');form.append(submit,results);
  form.onsubmit=e=>{e.preventDefault();if(submit.disabled)return;const result=gradePractice(snapshot,answers);persist(recordPractice(store.get(),course,result));submit.disabled=true;for(const input of form.querySelectorAll('input'))input.disabled=true;
- results.append(el('h2',result.percent+'% · '+(result.passed?'Aprobado':'Sigue practicando')),el('p',result.scorePoints+' de '+result.maxPoints+' respuestas correctas. El examen no concede XP adicional.'));
+ const summary=el('div',undefined,'result-head'),words=el('div');words.append(el('h2',result.percent+'% · '+(result.passed?'Aprobado':'Sigue practicando')),el('p',result.scorePoints+' de '+result.maxPoints+' respuestas correctas. El examen no concede XP adicional.'));
+ if(result.passed){const art=illustrationElement('trophy');art.classList.add('kelo-motion-pop-in');summary.append(art)}summary.append(words);results.append(summary);
  for(const q of result.perQuestion)results.append(el('p',(q.correct?'✓ ':'• ')+snapshot.find(x=>x.id===q.id).title+': '+q.explanation));
  results.append(btn('Repetir examen',()=>practiceScreen(box,course,store,persist,back),'primary'),btn('Volver al temario',back));results.scrollIntoView({block:'nearest'});
  };box.append(form);
 }
 export function achievementScreen(box,state,courses){
  const a=achievements(state,courses);
- box.append(el('h1','Mis logros'),el('p','Actividad y resultados de este navegador. No son acreditaciones oficiales.'));
- const stats=el('div',undefined,'stat-grid');for(const [label,value] of [['Días de racha',a.streak],['Lecciones dominadas',a.mastered],['Rutas completas',a.completed.length]]){const c=el('div',undefined,'stat');c.append(el('strong',String(value)),el('span',label));stats.append(c)}box.append(stats);
- const badges=el('div',undefined,'grid');for(const b of a.badges){const c=el('article',undefined,'card badge-card');c.append(el('span',b.earned?'✓':'○','badge-icon'),el('h2',b.title),el('p',b.earned?'Conseguido':'Pendiente','muted'));badges.append(c)}box.append(badges,el('h2','Constancias locales'));
- if(!a.completed.length)box.append(el('p','Completa todas las lecciones de una ruta para guardar una constancia personal.'));
- for(const c of a.completed){const n=el('article',undefined,'card');n.append(el('h2',c.title),el('p',c.examPassed?'Examen de práctica aprobado':'Examen final pendiente'),btn('Descargar constancia personal',()=>download('KELO-'+c.id+'.txt','KELO Academy\nConstancia personal no verificable\nRuta: '+c.title+'\nTodas las lecciones dominadas según el almacenamiento local.\nExamen de práctica: '+(c.examPassed?'aprobado':'pendiente')+'\nNo es una certificación oficial ni acredita identidad.')));box.append(n)}
+ const head=el('div',undefined,'screen-head'),art=el('span',undefined,'ku-empty-art');art.append(icon('achievements',24));const text=el('div');text.append(el('h1','Mis logros'),el('p','Actividad y resultados de este navegador. No son acreditaciones oficiales.'));head.append(art,text);box.append(head);
+ const stats=el('div',undefined,'stat-grid');
+ stats.append(statChip(a.streak,'Días de racha',{icon:'flame',tone:'gold'}),statChip(a.mastered,'Lecciones dominadas',{icon:'done'}),statChip(a.completed.length,'Rutas completas',{icon:'trophy',tone:'info'}));box.append(stats);
+ const badges=el('div',undefined,'grid');for(const b of a.badges)badges.append(medal({title:b.title,earned:b.earned}));box.append(badges,el('h2','Constancias locales'));
+ if(!a.completed.length)box.append(emptyState({illustration:'trophy',title:'Aún no hay constancias',description:'Completa todas las lecciones de una ruta para guardar una constancia personal.',compact:true}));
+ for(const c of a.completed){const n=el('article',undefined,'card constancia'),info=el('div');info.append(el('h2',c.title),el('p',c.examPassed?'Examen de práctica aprobado':'Examen final pendiente','muted'));n.append(info,btn('Descargar constancia personal',()=>download('KELO-'+c.id+'.txt','KELO Academy\nConstancia personal no verificable\nRuta: '+c.title+'\nTodas las lecciones dominadas según el almacenamiento local.\nExamen de práctica: '+(c.examPassed?'aprobado':'pendiente')+'\nNo es una certificación oficial ni acredita identidad.')));box.append(n)}
 }
 const CRITERIA=[{id:'concept',title:'Comprendo el concepto',max:2},{id:'application',title:'Puedo aplicarlo a una situación real',max:2},{id:'explain',title:'Puedo explicarlo con mis propias palabras',max:2}];
 export function reflectionPanel(key,store,persist){

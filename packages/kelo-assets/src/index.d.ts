@@ -1,0 +1,10 @@
+export declare const ICONS: Readonly<Record<string, string>>;
+export declare function iconMarkup(name: string): string | null;
+export declare function iconNames(): string[];
+export declare function iconOrigin(name: string): 'lucide' | 'tabler/embedpdf' | 'kelo' | null;
+export declare function svgIcon(name: string, options?: { size?: number; doc?: Document }): SVGSVGElement;
+export type IllustrationName = 'empty-library' | 'trophy' | 'lesson-done' | 'tutor';
+export declare const ILLUSTRATIONS: Readonly<Record<IllustrationName, string>>;
+export declare function illustration(name: IllustrationName): string;
+export declare function illustrationNames(): IllustrationName[];
+export declare function illustrationElement(name: IllustrationName, doc?: Document): HTMLSpanElement;
