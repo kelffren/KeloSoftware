@@ -37,3 +37,5 @@ Aplica a ChatGPT, Grok, otros agentes y humanos. Estas instrucciones requieren q
 
 ## Reutilización obligatoria (decisión fundador 2026-12-05)
 Antes de crear una función buscar en el registro de capacidades y mapa. Contratos estables, adaptadores independientes, carga diferida, límites de concurrencia/memoria/tiempo, aislamiento de tareas pesadas y pruebas. No importar todos los módulos al arranque ni duplicar lógica. Liberar recursos explícitamente; caché de módulos JS no equivale a descarga de memoria. Mantener permisos y licencias.
+
+- Objetivo de arquitectura: 1.000.000 capacidades direccionables, no simultáneas. Catálogo persistente indexado, caché acotada y workers aislados; no cargar todo al arranque. Validar mediante benchmark antes de afirmar capacidad. Ver docs/KELO-MILLION-CAPABILITIES.md.
