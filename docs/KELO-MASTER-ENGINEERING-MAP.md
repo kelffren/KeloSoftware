@@ -92,3 +92,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Constitución fundacional
 - [KELO-CONSTITUTION.md](KELO-CONSTITUTION.md): mandato del fundador sobre edición gratuita adaptable, mínimo 80% de educación gratis, remuneración y voluntariado; gate de producto y monetización. Licencia y salón de estudio pendientes de implementación/validación. Leer con AGENTS y plan comercial.
+
+## Catálogo estratégico de producto
+- [KELO-FEATURE-CATALOG.md](KELO-FEATURE-CATALOG.md): 100 propuestas con IDs estables F001–F100 y Money Engine transversal. No asigna rutas de código a funciones no localizadas; consultar mapa real antes de desarrollar. Vinculado a roadmap, constitución, monetización y registro de ideas.
