@@ -1,4 +1,5 @@
 import {personalModels,personalChat} from './personal-connect.mjs';
+import {createToolEngine, PLAN_INSTRUCTION, executePlan} from './tool-engine.mjs';
 // Provider keys remain server-side. Cloud requests are development-only.
 export const PRESETS=Object.freeze({
  price:'Un cliente ficticio dice que el producto es demasiado caro. Sugiere una respuesta respetuosa y una pregunta para entender su presupuesto.',
@@ -137,12 +138,13 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
    const live=await groqModels(p,fetcher).catch(()=>null);
    if(!live?.has(model))throw Object.assign(Error('Modelo no disponible en el catálogo actual'),{status:503});
   }
-  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserve('user:'+user,10)||!reserve(p.id,p.limit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{return {...await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
+  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserve('user:'+user,10)||!reserve(p.id,p.limit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION:'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher);return {...answer,...(body.toolMode===true?executePlan(answer.text):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
  }
  return {status,chat,freeChat,models,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
 }
 export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,loadVaultConfig=null}){
  const coach=createSalesCoach({env,fetcher,loadVaultConfig});
+ const toolEngine=createToolEngine({env});
  const auth=async(req,res,next)=>{
   res.set('Cache-Control','no-store');
   const header=req.get('authorization')||'';
@@ -160,5 +162,7 @@ export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,lo
  app.post('/coach-api/personal-models',auth,(q,s)=>own(q,s,()=>personalModels(q.body,fetcher)));
  app.post('/coach-api/personal-chat',auth,(q,s)=>own(q,s,()=>{const b=q.body,raw=b?.messages;if(b?.consent!==true||!Array.isArray(raw)||!raw.length||raw.length>12||raw.at(-1)?.role!=='user'||raw.some(m=>!m||!['user','assistant'].includes(m.role)||typeof m.content!=='string'||!m.content.trim()||m.content.length>4000)||raw.reduce((n,m)=>n+m.content.length,0)>16000)throw Object.assign(Error('Conversación o consentimiento inválido'),{status:400});return personalChat(b,raw.map(({role,content})=>({role,content})),fetcher)}));
  app.post('/coach-api/free-chat',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);try{s.json(await coach.freeChat(q.coachUser,q.body))}catch(e){const status=[400,429,502,503].includes(e.status)?e.status:503;s.status(status).json({error:e.status===status?e.message:'Motor temporalmente no disponible'})}});
+ app.get('/coach-api/tools',auth,(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);const c=toolEngine.catalog();if(!env.COMPUTER_OWNER_ID||q.coachUser!==env.COMPUTER_OWNER_ID)c.connectors=c.connectors.map(t=>({...t,configured:false,allowed:[]}));s.json(c)});
+ app.post('/coach-api/tools-run',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);if(!['poster','document'].includes(q.body?.tool)&&(!env.COMPUTER_OWNER_ID||q.coachUser!==env.COMPUTER_OWNER_ID))return s.sendStatus(403);try{s.json(await toolEngine.run(q.body))}catch(e){const status=[400,429,502,503].includes(e.status)?e.status:503;s.status(status).json({error:e.status===status?e.message:'Herramienta no disponible'})}});
  app.post('/coach-api/chat',auth,async(q,s)=>{try{s.json(await coach.chat(q.coachUser,q.body))}catch(e){s.status(e.status===400||e.status===429?e.status:503).json({error:e.status===400||e.status===429?e.message:'Motor temporalmente no disponible'})}});
 }

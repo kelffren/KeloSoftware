@@ -99,13 +99,13 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## Estrategia transversal
 - [KELO Business Ladder](KELO-BUSINESS-LADDER.md): mandato de simplicidad, fundador primero, escalera, pagos externos y ciclo comercial. Propuestas sin rutas de runtime nuevas; localizar módulos reales antes de implementar.
 
-- KELO AI chat libre: `site/core/sales-coach.js` (botón Inicio, diálogo independiente), `src/ai-gateway/sales-coach.mjs` (`freeChat`, `/coach-api/free-chat`, admin y consentimiento); reutiliza baúl y cuotas. Sin persistencia ni herramientas.
+- KELO AI chat libre: `site/core/sales-coach.js` (botón Inicio, diálogo independiente), `src/ai-gateway/sales-coach.mjs` (`freeChat`, `/coach-api/free-chat`, admin y consentimiento); reutiliza baúl y cuotas. Sin persistencia; ver evolución Tool Engine.
 
 - 2026-12-05 UTC · ChatGPT · Inicio: botón único Groq enlazado al diálogo existente; retirada de accesos locales de Inicio, archivos históricos conservados. Sin gasto nuevo autorizado; valor indirecto activación, KPI primera respuesta real, riesgo cuota/latencia, dependencia Render y baúl. Edición gratuita preservada. Prueba estática actualizada; CI y respuesta real pendientes.
 
 ## KELO AI — núcleo multimodelo
 - Interfaz independiente: `site/core/kelo-ai-chat.js` (`mountKeloAI`), `site/core/kelo-ai-chat.css`; montada desde `site/core/sales-coach.js` y botón `openKeloAI`. Historial efímero en memoria, se elimina en logout.
-- Motor: `src/ai-gateway/sales-coach.mjs` (`models`, `freeChat`, `groqModels`); GET `/coach-api/models`, POST `/coach-api/free-chat`, ambos admin. Models.dev aporta metadatos; Groq verifica IDs en catálogo oficial; otros proveedores solo modelo configurado y aprobado. Auto fallback solo dentro de Groq. Sin herramientas ni persistencia. Ver [arquitectura](KELO-AI-ARCHITECTURE.md).
+- Motor: `src/ai-gateway/sales-coach.mjs` (`models`, `freeChat`, `groqModels`); GET `/coach-api/models`, POST `/coach-api/free-chat`, ambos admin. Models.dev aporta metadatos; Groq verifica IDs en catálogo oficial; otros proveedores solo modelo configurado y aprobado. Auto fallback solo dentro de Groq. Sin persistencia; ver evolución Tool Engine. Ver [arquitectura](KELO-AI-ARCHITECTURE.md).
 
 ## KELO Interpreter
 - `site/interpreter/index.html`: standalone browser ES/EN phrase recognition, Translator, device TTS, volume and temporary cache. See `docs/KELO-LIVE-INTERPRETER.md`. Meeting routing and local Vosk/Apertium pending.
@@ -117,3 +117,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO AI Connect y catálogo personal
 - `site/core/kelo-ai-chat.js`: panel Modelos y conexiones, filtros, selector de hasta diez activos, claves solo en memoria de sesión. `src/ai-gateway/personal-connect.mjs`: endpoints oficiales permitidos, validación de catálogo y chat personal; `src/ai-gateway/sales-coach.mjs`: rutas POST `/coach-api/personal-models` y `/coach-api/personal-chat`, autenticación, cuotas y consentimiento. `tests/ai-personal-connect.test.mjs`: pruebas mock; proveedor real pendiente. El catálogo compartido sigue reservado a admins.
+
+## KELO Tool Engine (2026-12-05 UTC)
+- `src/ai-gateway/tool-engine.mjs`: native SVG/Markdown execution, validated model plan, opt-in MCP stdio allowlist; `src/ai-gateway/sales-coach.mjs`: admin `/coach-api/tools`, `/coach-api/tools-run`, freeChat toolMode; `site/core/kelo-ai-chat.js`: Herramientas panel and download. `modules/tool-engine/local_mcp.py`, `mcp.example.json`, `README.md`: optional local adapters, reuse KELO TS. `tests/tool-engine.test.mjs`: real PNG/MP4 with optional installed dependencies, mocks/auth. No remote PC bridge, queue or OpenCut automation yet.
