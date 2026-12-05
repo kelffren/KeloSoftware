@@ -35,13 +35,14 @@ import { sanitizeLook, type AvatarLook } from './avatarLook';
 import { currentAccount, loadConfig, rememberKeysFromUrl, sessionToken, signIn, signOut, storedKey, storeKey, type Account, type OfficeConfig } from './config';
 import { language, LANGUAGES, locale, onLanguageChange, setLanguage, t, type Language } from './i18n';
 import TouchPad from './TouchPad';
-import { KeloTv } from './keloTv/KeloTv';
 import { closeTelevision, getTvSnapshot, openTelevision, setTvMuted } from './keloTv/engine';
 import { isTelevisionId } from './keloTv/ids';
 
-import { RadioWindow } from './radio/RadioWindow';
 import { isComputerId } from './remoteBrowser/computers';
-import { WebBrowserWindow } from './webBrowser/WebBrowserWindow';
+import { ToolSlot } from './tools/ToolSlot';
+import { loadRadio, loadTelevision, loadWebBrowser } from './tools/lazyTools';
+import { createOfficeKelo } from './capabilities/officeKelo';
+import { OPEN_TOOL_EVENT, type OpenToolDetail } from './capabilities/openToolEvent';
 import { officeEndpoint } from './config';
 
 /** Looks are remembered per browser and name, so two people sharing a browser keep their own avatars. */
@@ -57,6 +58,8 @@ const room = new URLSearchParams(location.search).get('room')?.replace(/[^a-z0-9
 const instantPlay = new URLSearchParams(location.search).has('play');
 const initialWorkspaceName = knownWorkspaces().find(item => item.slug === room)?.name ?? (room === 'mi-oficina' ? 'Vivo' : room);
 rememberKeysFromUrl(room);
+/** Wall TV of the default office map, used when office.tool.open asks for the TV without an id. */
+const DEFAULT_TELEVISION_ID = '489f12f9';
 const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 type Theme = 'system' | 'light' | 'dark';
 type Panel = 'people' | 'chat' | 'calendar' | 'activity' | 'build' | 'meeting' | null;
@@ -190,6 +193,31 @@ export default function App() {
     else setOpenNotes(ids => ids.includes(id) ? ids : [...ids, id]);
     if (isTelevisionId(id, office.objects)) openTelevision(id);
   };
+  // KELO Evergreen Engine: office capabilities are metadata until executed (one instance per App mount, no globals).
+  const [kelo] = useState(() => createOfficeKelo());
+  const openObjectRef = useRef(openObject);
+  openObjectRef.current = openObject;
+  useEffect(() => {
+    const onOpenTool = (event: Event) => {
+      const detail = (event as CustomEvent<OpenToolDetail>).detail;
+      if (detail?.tool === 'radio') setRadioOpen(true);
+      else if (detail?.tool === 'web') setWebBrowserOpen(true);
+      else if (detail?.tool === 'remote-browser') setBrowserOpen(true);
+      else if (detail?.tool === 'tv') {
+        const id = detail.televisionId ?? (isTelevisionId(DEFAULT_TELEVISION_ID, office.objects) ? DEFAULT_TELEVISION_ID : office.objects.find(o => isTelevisionId(o.id, office.objects))?.id);
+        if (id) openObjectRef.current(id);
+      }
+    };
+    window.addEventListener(OPEN_TOOL_EVENT, onOpenTool);
+    return () => window.removeEventListener(OPEN_TOOL_EVENT, onOpenTool);
+  }, [office.objects]);
+  useEffect(() => {
+    // ?kelo-debug exposes the engine for live verification and support; absent by default.
+    if (!new URLSearchParams(location.search).has('kelo-debug')) return;
+    const w = window as unknown as { __kelo?: unknown };
+    w.__kelo = { execute: kelo.execute, search: kelo.search, discover: kelo.discover, stats: kelo.stats };
+    return () => { delete w.__kelo; };
+  }, [kelo]);
   // The workspace's own name, shown in the panel, the welcome screen and the tab title.
   const [workspaceName, setWorkspaceName] = useState(initialWorkspaceName);
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -665,7 +693,7 @@ export default function App() {
     </div>
     {newChannel && <div className="modal-backdrop" onClick={() => setNewChannel(null)}><form className="modal" role="dialog" aria-modal="true" aria-labelledby="channel-title" onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); if (!newChannel.name.trim()) return; office.send({ type: 'channel:create', name: newChannel.name, topic: newChannel.topic }); setNewChannel(null); }}><IconButton label={t('Cerrar ventana')} className="modal-close" onClick={() => setNewChannel(null)}><X size={19} /></IconButton><span className="dialog-icon"><Hash size={27} /></span><h2 id="channel-title">{t('Crear un canal')}</h2><p>{t('Los canales reúnen las conversaciones de un tema o equipo. Todos en la oficina pueden verlos.')}</p><label>{t('Nombre')}<input autoFocus value={newChannel.name} maxLength={40} placeholder={t('p. ej. diseño')} onChange={e => setNewChannel({ ...newChannel, name: e.target.value })} required /></label><label>{t('Descripción (opcional)')}<input value={newChannel.topic} maxLength={160} placeholder={t('¿De qué trata este canal?')} onChange={e => setNewChannel({ ...newChannel, topic: e.target.value })} /></label><button className="primary enter-button" type="submit" disabled={!online}>{t('Crear canal')}</button></form></div>}
     {newEvent && <div className="modal-backdrop" onClick={() => setNewEvent(null)}><form className="modal" role="dialog" aria-modal="true" aria-labelledby="event-title" onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); const start = new Date(`${newEvent.date}T${newEvent.start}`), end = new Date(`${newEvent.date}T${newEvent.end}`); if (end <= start) { setNotice(t('La reunión debe terminar después de empezar.')); return; } office.send({ type: 'event:create', title: newEvent.title, description: newEvent.description, start: start.toISOString(), end: end.toISOString(), areaId: newEvent.areaId || null }); setNewEvent(null); }}><IconButton label={t('Cerrar ventana')} className="modal-close" onClick={() => setNewEvent(null)}><X size={19} /></IconButton><span className="dialog-icon"><Calendar size={27} /></span><h2 id="event-title">{t('Nueva reunión')}</h2><p>{t('Todos en la oficina verán la reunión en su calendario.')}</p><label>{t('Título')}<input autoFocus required maxLength={120} value={newEvent.title} placeholder={t('p. ej. Planeación semanal')} onChange={e => setNewEvent({ ...newEvent, title: e.target.value })} /></label><div className="field-row"><label>{t('Fecha')}<input type="date" required value={newEvent.date} onChange={e => setNewEvent({ ...newEvent, date: e.target.value })} /></label><label>{t('Inicio')}<input type="time" required value={newEvent.start} onChange={e => setNewEvent({ ...newEvent, start: e.target.value })} /></label><label>{t('Fin')}<input type="time" required value={newEvent.end} onChange={e => setNewEvent({ ...newEvent, end: e.target.value })} /></label></div><label>{t('Sala')}<select value={newEvent.areaId} onChange={e => setNewEvent({ ...newEvent, areaId: e.target.value })}>{MEETING_ROOMS.map(area => <option key={area.id} value={area.id}>{roomLabel(area.id)}</option>)}<option value="">{t('Sin sala')}</option></select></label><label>{t('Descripción (opcional)')}<input maxLength={1000} value={newEvent.description} onChange={e => setNewEvent({ ...newEvent, description: e.target.value })} /></label><button className="primary enter-button" type="submit" disabled={!online}>{t('Programar reunión')}</button></form></div>}
-    {openInteraction && isTelevisionId(openInteraction, office.objects) && <KeloTv televisionId={openInteraction} onShare={online ? text => office.send({ type: 'chat', channel: 'nearby', text: text.slice(0, 240) }) : undefined} onClose={() => { closeTelevision(); setOpenInteraction(null); }} />}
+    {openInteraction && isTelevisionId(openInteraction, office.objects) && <ToolSlot toolId="tv" title={t('Tele KELO')} load={loadTelevision} onClose={() => { closeTelevision(); setOpenInteraction(null); }} props={{ televisionId: openInteraction, onShare: online ? (text: string) => office.send({ type: 'chat', channel: 'nearby', text: text.slice(0, 240) }) : undefined, onClose: () => { closeTelevision(); setOpenInteraction(null); } }} />}
     {openNotes.map(id => { const item = office.interactions[id]; if (!item) return null; return <FloatingWindow key={id} id={id} title={item.title || (item.type === 'link' ? t('Sitio web') : t('Nota'))} onClose={() => setOpenNotes(ids => ids.filter(x => x !== id))}>
       {item.type === 'link' ? <><a className="secondary" href={item.url} target="_blank" rel="noreferrer noopener">{t('Abrir en una pestaña')}</a><iframe style={{width:'100%',height:'90%',border:0}} src={item.url} title={item.title || item.url} sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerPolicy="no-referrer" /></> : <div className="interaction-note">{item.text}</div>}
     </FloatingWindow>; })}
@@ -728,9 +756,9 @@ export default function App() {
     <button type="button" className="kelo-phone-toggle" aria-label="Abrir teléfono KELO" aria-expanded={phoneOpen} onClick={() => setPhoneOpen(v => !v)}><span>☰ Menú</span>{totalUnread + activityUnread > 0 && <i>{totalUnread + activityUnread}</i>}</button>
     {meetingFloat && meetingArea && <FloatingWindow id="meeting" title={roomLabel(meetingArea.id)} onClose={() => setMeetingFloat(false)}><div style={{height:'100%',display:'flex',flexDirection:'column'}}><MeetingView reactions={office.reactions} roomName={roomLabel(meetingArea.id)} meeting={meeting} people={meetingPeople} selfId={office.selfId} localStream={media.localStream} remoteStreams={remoteStreams} messages={meetingMessages} panel={meetingPanel} online={online} onPanel={setMeetingPanel} onSend={value => office.send({ type: 'chat', text: value, channel: 'meeting' })} onCopyLink={() => void copyMeetingLink(meetingArea.id)} /></div></FloatingWindow>}
     <SmartDock />
-    {browserOpen && <FloatingWindow id="remote-browser" title="Navegador KELO" onClose={() => setBrowserOpen(false)}><DirectBrowser /></FloatingWindow>}
-    {webBrowserOpen && <WebBrowserWindow serverOrigin={officeEndpoint('/').replace(/\/$/, '') || location.origin} online={online} requestSession={office.requestWebProxy} subscribe={office.subscribeWebProxy} onClose={() => setWebBrowserOpen(false)} />}
-    {radioOpen && <RadioWindow onClose={() => setRadioOpen(false)} />}
+    {browserOpen && <ToolSlot toolId="remote-browser" title="Navegador KELO" load={loadRemoteBrowserPanel} onClose={() => setBrowserOpen(false)} props={{ onClose: () => setBrowserOpen(false) }} />}
+    {webBrowserOpen && <ToolSlot toolId="web" title={t('Navegador web')} load={loadWebBrowser} onClose={() => setWebBrowserOpen(false)} props={{ serverOrigin: officeEndpoint('/').replace(/\/$/, '') || location.origin, online, requestSession: office.requestWebProxy, subscribe: office.subscribeWebProxy, onClose: () => setWebBrowserOpen(false) }} />}
+    {radioOpen && <ToolSlot toolId="radio" title={t('Radio KELO')} load={loadRadio} onClose={() => setRadioOpen(false)} props={{ onClose: () => setRadioOpen(false) }} />}
     {boardOpen && <FloatingWindow id="whiteboard" title="Pizarra KELO" onClose={() => setBoardOpen(false)}><Whiteboard storageKey={room + ':' + office.userId} /></FloatingWindow>}
     {aiOpen && <FloatingWindow id="kelo-ai" title="KELO AI" onClose={()=>setAiOpen(false)}><iframe title="KELO AI" src={new URL('../?keloAI=embed',window.location.href).href} style={{width:'100%',height:'100%',border:0,display:'block'}} /></FloatingWindow>}
     {phoneOpen && <FloatingWindow id="phone" title="Teléfono KELO" onClose={() => setPhoneOpen(false)}>
@@ -743,6 +771,12 @@ export default function App() {
   </div>;
 }
 
+
+/** Remote browser window (kept in this file); wrapped by ToolSlot for crash isolation. */
+function RemoteBrowserPanel({ onClose }: { onClose: () => void }) {
+  return <FloatingWindow id="remote-browser" title="Navegador KELO" onClose={onClose}><DirectBrowser /></FloatingWindow>;
+}
+const loadRemoteBrowserPanel = () => Promise.resolve(RemoteBrowserPanel);
 
 function DirectBrowser() {
   const [address, setAddress] = useState('https://example.com/');

@@ -1,0 +1,96 @@
+// Office capabilities registered in the KELO Evergreen Engine. Metadata only: each `load` is a dynamic import,
+// so no implementation code is downloaded until a capability is executed.
+import { defineCapability } from '../../../../packages/kelo-core/src/index.js';
+
+const COMPAT = { platforms: ['browser' as const], core: '^0.1' };
+
+export const radioSearch = defineCapability({
+  id: 'office.radio.search',
+  name: 'Buscar emisoras de radio',
+  description: 'Busca emisoras en Radio Browser por nombre, país, idioma o género (solo HTTPS, con caché local y espejos).',
+  category: 'media',
+  version: '1.0.0',
+  input: { type: 'object', additionalProperties: false, properties: { name: { type: 'string', maxLength: 80 }, country: { type: 'string', maxLength: 2 }, language: { type: 'string', maxLength: 40 }, tag: { type: 'string', maxLength: 40 }, limit: { type: 'integer', minimum: 1, maximum: 100 } } },
+  output: { type: 'object', required: ['stations', 'cached'], properties: { stations: { type: 'array', items: { type: 'object', required: ['id', 'name', 'url'] } }, cached: { type: 'boolean' }, stale: { type: 'boolean' } } },
+  dependencies: [],
+  permissions: ['net:radio-browser'],
+  cost: { tier: 'free' },
+  resources: { timeoutMs: 15000, network: true },
+  status: 'stable',
+  entry: 'modules/virtual-office/src/capabilities/impl/radioSearch.ts',
+  load: () => import('./impl/radioSearch.ts'),
+  tests: ['modules/virtual-office/tests/kelo-capabilities.test.mjs'],
+  compat: COMPAT,
+  effects: 'none',
+  idempotent: true,
+  retry: { attempts: 1, backoffMs: 300 },
+  tags: ['radio', 'emisoras', 'musica', 'stream', 'radio-browser'],
+});
+
+export const normalizeUrl = defineCapability({
+  id: 'office.web.normalize-url',
+  name: 'Normalizar dirección web',
+  description: 'Convierte lo escrito en la barra del navegador en una URL http(s) segura o en una búsqueda; rechaza esquemas peligrosos.',
+  category: 'web',
+  version: '1.0.0',
+  input: { type: 'object', required: ['input'], additionalProperties: false, properties: { input: { type: 'string', maxLength: 4096 } } },
+  output: { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' }, url: { type: 'string' }, kind: { enum: ['url', 'search'] }, reason: { type: 'string' } } },
+  dependencies: [],
+  permissions: [],
+  cost: { tier: 'free' },
+  resources: { timeoutMs: 2000 },
+  status: 'stable',
+  entry: 'modules/virtual-office/src/capabilities/impl/normalizeUrl.ts',
+  load: () => import('./impl/normalizeUrl.ts'),
+  tests: ['modules/virtual-office/tests/kelo-capabilities.test.mjs'],
+  compat: { platforms: ['browser', 'node'], core: '^0.1' },
+  effects: 'none',
+  idempotent: true,
+  tags: ['url', 'navegador', 'web', 'direccion', 'busqueda'],
+});
+
+export const tvChannels = defineCapability({
+  id: 'office.tv.channels',
+  name: 'Canales de la tele KELO',
+  description: 'Lista los canales IPTV públicos de la tele de la oficina, filtrando por país, categoría o texto.',
+  category: 'media',
+  version: '1.0.0',
+  input: { type: 'object', additionalProperties: false, properties: { country: { type: 'string', maxLength: 2 }, category: { type: 'string', maxLength: 40 }, text: { type: 'string', maxLength: 80 }, limit: { type: 'integer', minimum: 1, maximum: 200 } } },
+  output: { type: 'object', required: ['channels', 'total'], properties: { channels: { type: 'array', items: { type: 'object', required: ['id', 'name', 'country'] } }, total: { type: 'integer' } } },
+  dependencies: [],
+  permissions: [],
+  cost: { tier: 'free' },
+  resources: { timeoutMs: 2000 },
+  status: 'stable',
+  entry: 'modules/virtual-office/src/capabilities/impl/tvChannels.ts',
+  load: () => import('./impl/tvChannels.ts'),
+  tests: ['modules/virtual-office/tests/kelo-capabilities.test.mjs'],
+  compat: { platforms: ['browser', 'node'], core: '^0.1' },
+  effects: 'none',
+  idempotent: true,
+  tags: ['tele', 'tv', 'iptv', 'canales', 'television'],
+});
+
+export const openTool = defineCapability({
+  id: 'office.tool.open',
+  name: 'Abrir herramienta de la oficina',
+  description: 'Abre una ventana flotante de la oficina (radio, navegador web, navegador KELO o tele) dentro de la escena.',
+  category: 'office',
+  version: '1.0.0',
+  input: { type: 'object', required: ['tool'], additionalProperties: false, properties: { tool: { enum: ['radio', 'web', 'remote-browser', 'tv'] }, televisionId: { type: 'string', maxLength: 64 } } },
+  output: { type: 'object', required: ['opened'], properties: { opened: { type: 'string' } } },
+  dependencies: [],
+  permissions: ['office:ui'],
+  cost: { tier: 'free' },
+  resources: { timeoutMs: 2000 },
+  status: 'beta',
+  entry: 'modules/virtual-office/src/capabilities/impl/openTool.ts',
+  load: () => import('./impl/openTool.ts'),
+  tests: ['modules/virtual-office/tests/kelo-capabilities.test.mjs'],
+  compat: COMPAT,
+  effects: 'local',
+  idempotent: true,
+  tags: ['abrir', 'ventana', 'radio', 'navegador', 'tele'],
+});
+
+export const OFFICE_CAPABILITIES = [radioSearch, normalizeUrl, tvChannels, openTool];

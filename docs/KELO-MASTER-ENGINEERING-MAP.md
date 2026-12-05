@@ -27,6 +27,9 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 | Agenda virtual | modules/virtual-office/src/calendar/CalendarView.tsx | CalendarView |
 | Reuniones virtuales | modules/virtual-office/src/MeetingView.tsx, useMedia.ts, useSfu.ts; shared/office-meetings.js | audio/video, salas |
 | Televisión | modules/virtual-office/src/keloTv/catalog.ts, VivoScene.tsx, App.tsx | TV_CHANNELS, isTelevision; rastrear componente importado desde App |
+| Evergreen: capacidades, motor, workflows | packages/kelo-core/src (registry/, engine.js, runtime/, providers.js, workflow.js, discovery.js, catalog/shards.js) | createKelo, createRegistry, createEngine, defineCapability; docs/adr/0001-kelo-evergreen-capability-engine.md |
+| Evergreen: capacidades de la oficina y aislamiento de ventanas | modules/virtual-office/src/capabilities/, modules/virtual-office/src/tools/ (ToolSlot, ToolBoundary, lazyTools, fault) | OFFICE_CAPABILITIES, createOfficeKelo, ToolSlot; App.tsx carga TV/radio/navegador con React.lazy |
+| Evergreen Guardian | scripts/evergreen/*.mjs, packages/kelo-core/contracts.lock.json, scripts/evergreen/evergreen-guardian.workflow.yml (pendiente de instalar en .github/workflows) | validate-manifests, check-contracts, check-bundle, check-scale-quick |
 | Offline / online | modules/virtual-office/src/useOffice.ts, localOffice.js, config.ts; modules/virtual-office/server/index.mjs | officeIsOffline, createLocalOffice; mismo frontend, adaptadores distintos |
 | Build y publicación | modules/virtual-office/vite.config.ts, package.json; .github/workflows/pages.yml | npm test, npm run build, salida site/oficina |
 | Datos y permisos | Supabase: Auth, Postgres, RPC, Edge Functions; consultar migraciones y memoria operativa | kelo_team, kelo_accounts, kelo_messages; no guardar secretos aquí |
@@ -141,3 +144,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## PDF reference technology (isolated)
 - `Tecnologías para Despiezar/pdfcraft-rust/` and `Tecnologías para Despiezar/embedpdf/`: upstream source snapshots; `UPSTREAM.txt` records URL/SHA. `.github/workflows/kelo-pdf-import.yml`: import workflow verified run 47492268246. EmbedPDF packages only; no FCL server. Not a runtime module; dependency review pending.
+
+## KELO Evergreen Engine fase 1 (2026-12-05 UTC)
+- `packages/kelo-core`: registro de capacidades (índice invertido paginado, versiones semver, shards), motor `execute` (carga perezosa con LRU, timeout, cancelación, cola acotada, reintentos idempotentes, idempotencia, circuit breaker), proveedores `ai.generate`, workflows DAG y descubrimiento top-k. Catálogo: `docs/KELO-CAPABILITIES.md`; guía: `docs/KELO-EVERGREEN-GUIA-CAPACIDADES.md`; medidas: `docs/KELO-EVERGREEN-SCALE.md`; decisión: `docs/adr/0001-kelo-evergreen-capability-engine.md`.
+- Oficina: `src/App.tsx` carga tele, radio, navegador web y navegador KELO con `ToolSlot` (lazy + error boundary); `?kelo-fault=<herramienta>` fuerza un fallo de prueba; `?kelo-debug` expone `window.__kelo`.

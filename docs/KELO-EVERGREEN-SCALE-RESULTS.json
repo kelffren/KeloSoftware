@@ -1,0 +1,612 @@
+[
+ {
+  "N": 100,
+  "mode": "memory",
+  "node": "v24.22.1",
+  "startupMs": 4.7,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 5.4,
+  "heapPerCapabilityBytes": 11534,
+  "search": {
+   "queries": 200,
+   "p50Ms": 0.003,
+   "p95Ms": 0.01,
+   "maxMs": 0.526,
+   "avgHits": 2
+  },
+  "categoryBrowse": {
+   "p50Ms": 0.006,
+   "p95Ms": 0.03
+  },
+  "idPrefix": {
+   "firstMs": 0.2,
+   "warmMs": 0.005
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 1.338,
+   "p95Us": 3.044
+  },
+  "discoverTop5": {
+   "p50Ms": 0.009,
+   "p95Ms": 0.331
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 100,
+   "concurrencyLimit": 64,
+   "wallMs": 323.1,
+   "throughputPerSec": 61905,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19936,
+   "p95TotalMs": 224.705,
+   "implementationsImported": 100
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 274,
+   "throughputPerSec": 72994,
+   "failed": 0,
+   "implementationsImported": 0
+  },
+  "final": {
+   "registered": 100,
+   "loaded": 100,
+   "executing": 0,
+   "lazyManifestsCached": 0
+  },
+  "heapEndMb": 36.5,
+  "rssEndMb": 309.6
+ },
+ {
+  "N": 1000,
+  "mode": "memory",
+  "node": "v24.22.1",
+  "startupMs": 30.6,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 7.5,
+  "heapPerCapabilityBytes": 3355,
+  "search": {
+   "queries": 200,
+   "p50Ms": 0.007,
+   "p95Ms": 0.05,
+   "maxMs": 0.914,
+   "avgHits": 20
+  },
+  "categoryBrowse": {
+   "p50Ms": 0.035,
+   "p95Ms": 0.115
+  },
+  "idPrefix": {
+   "firstMs": 0.64,
+   "warmMs": 0.005
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 1.362,
+   "p95Us": 2.991
+  },
+  "discoverTop5": {
+   "p50Ms": 0.036,
+   "p95Ms": 0.391
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 1000,
+   "concurrencyLimit": 64,
+   "wallMs": 425.6,
+   "throughputPerSec": 46990,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19936,
+   "p95TotalMs": 319.514,
+   "implementationsImported": 20000
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 277.5,
+   "throughputPerSec": 72074,
+   "failed": 0,
+   "implementationsImported": 3094
+  },
+  "final": {
+   "registered": 1000,
+   "loaded": 256,
+   "executing": 0,
+   "lazyManifestsCached": 0
+  },
+  "heapEndMb": 38.8,
+  "rssEndMb": 333.9
+ },
+ {
+  "N": 10000,
+  "mode": "memory",
+  "node": "v24.22.1",
+  "startupMs": 197.5,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 21.3,
+  "heapPerCapabilityBytes": 1783,
+  "search": {
+   "queries": 200,
+   "p50Ms": 0.047,
+   "p95Ms": 0.25,
+   "maxMs": 0.933,
+   "avgHits": 210
+  },
+  "categoryBrowse": {
+   "p50Ms": 0.216,
+   "p95Ms": 0.46
+  },
+  "idPrefix": {
+   "firstMs": 3.66,
+   "warmMs": 0.04
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 1.83,
+   "p95Us": 6.674
+  },
+  "discoverTop5": {
+   "p50Ms": 0.314,
+   "p95Ms": 0.789
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 2000,
+   "concurrencyLimit": 64,
+   "wallMs": 462.5,
+   "throughputPerSec": 43242,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19936,
+   "p95TotalMs": 372.933,
+   "implementationsImported": 20000
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 371.1,
+   "throughputPerSec": 53894,
+   "failed": 0,
+   "implementationsImported": 3627
+  },
+  "final": {
+   "registered": 10000,
+   "loaded": 256,
+   "executing": 0,
+   "lazyManifestsCached": 0
+  },
+  "heapEndMb": 53,
+  "rssEndMb": 350.6
+ },
+ {
+  "N": 100000,
+  "mode": "memory",
+  "node": "v24.22.1",
+  "startupMs": 1732.4,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 157.9,
+  "heapPerCapabilityBytes": 1611,
+  "search": {
+   "queries": 200,
+   "p50Ms": 1.533,
+   "p95Ms": 3.022,
+   "maxMs": 48.536,
+   "avgHits": 2217
+  },
+  "categoryBrowse": {
+   "p50Ms": 1.693,
+   "p95Ms": 2.711
+  },
+  "idPrefix": {
+   "firstMs": 42.09,
+   "warmMs": 0.082
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 2.6,
+   "p95Us": 4.24
+  },
+  "discoverTop5": {
+   "p50Ms": 1.706,
+   "p95Ms": 6.51
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 2000,
+   "concurrencyLimit": 64,
+   "wallMs": 409.7,
+   "throughputPerSec": 48814,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19936,
+   "p95TotalMs": 310.529,
+   "implementationsImported": 20000
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 327.1,
+   "throughputPerSec": 61138,
+   "failed": 0,
+   "implementationsImported": 3627
+  },
+  "final": {
+   "registered": 100000,
+   "loaded": 256,
+   "executing": 0,
+   "lazyManifestsCached": 0
+  },
+  "heapEndMb": 190.4,
+  "rssEndMb": 487.6
+ },
+ {
+  "N": 1000000,
+  "mode": "memory",
+  "node": "v24.22.1",
+  "startupMs": 19239.3,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 1534.7,
+  "heapPerCapabilityBytes": 1605,
+  "search": {
+   "queries": 200,
+   "p50Ms": 25.514,
+   "p95Ms": 37.774,
+   "maxMs": 86.34,
+   "avgHits": 22143
+  },
+  "categoryBrowse": {
+   "p50Ms": 25.724,
+   "p95Ms": 32.311
+  },
+  "idPrefix": {
+   "firstMs": 456.24,
+   "warmMs": 1.348
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 4.487,
+   "p95Us": 6.542
+  },
+  "discoverTop5": {
+   "p50Ms": 27.975,
+   "p95Ms": 92.054
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 2000,
+   "concurrencyLimit": 64,
+   "wallMs": 452.2,
+   "throughputPerSec": 44231,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19936,
+   "p95TotalMs": 330.621,
+   "implementationsImported": 20000
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 350.7,
+   "throughputPerSec": 57022,
+   "failed": 0,
+   "implementationsImported": 3627
+  },
+  "final": {
+   "registered": 1000000,
+   "loaded": 256,
+   "executing": 0,
+   "lazyManifestsCached": 0
+  },
+  "heapEndMb": 1576.4,
+  "rssEndMb": 1928
+ },
+ {
+  "N": 100,
+  "mode": "index",
+  "node": "v24.22.1",
+  "startupMs": 3.3,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 5.4,
+  "heapPerCapabilityBytes": 11534,
+  "search": {
+   "queries": 200,
+   "p50Ms": 0.003,
+   "p95Ms": 0.007,
+   "maxMs": 0.528,
+   "avgHits": 2
+  },
+  "categoryBrowse": {
+   "p50Ms": 0.005,
+   "p95Ms": 0.025
+  },
+  "idPrefix": {
+   "firstMs": 0.18,
+   "warmMs": 0.003
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 1.133,
+   "p95Us": 2.491
+  },
+  "discoverTop5": {
+   "p50Ms": 0.015,
+   "p95Ms": 0.416
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 100,
+   "concurrencyLimit": 64,
+   "wallMs": 404.9,
+   "throughputPerSec": 49390,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19936,
+   "p95TotalMs": 288.836,
+   "implementationsImported": 100
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 230.9,
+   "throughputPerSec": 86615,
+   "failed": 0,
+   "implementationsImported": 0
+  },
+  "final": {
+   "registered": 100,
+   "loaded": 100,
+   "executing": 0,
+   "lazyManifestsCached": 100
+  },
+  "heapEndMb": 36.6,
+  "rssEndMb": 323
+ },
+ {
+  "N": 1000,
+  "mode": "index",
+  "node": "v24.22.1",
+  "startupMs": 18.8,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 7.5,
+  "heapPerCapabilityBytes": 3355,
+  "search": {
+   "queries": 200,
+   "p50Ms": 0.006,
+   "p95Ms": 0.052,
+   "maxMs": 0.755,
+   "avgHits": 20
+  },
+  "categoryBrowse": {
+   "p50Ms": 0.021,
+   "p95Ms": 0.145
+  },
+  "idPrefix": {
+   "firstMs": 0.51,
+   "warmMs": 0.005
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 1.217,
+   "p95Us": 2.496
+  },
+  "discoverTop5": {
+   "p50Ms": 0.058,
+   "p95Ms": 0.462
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 1000,
+   "concurrencyLimit": 64,
+   "wallMs": 500.4,
+   "throughputPerSec": 39964,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19935,
+   "p95TotalMs": 350.401,
+   "implementationsImported": 18518
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 381,
+   "throughputPerSec": 52500,
+   "failed": 0,
+   "implementationsImported": 2115
+  },
+  "final": {
+   "registered": 1000,
+   "loaded": 256,
+   "executing": 0,
+   "lazyManifestsCached": 512
+  },
+  "heapEndMb": 39.1,
+  "rssEndMb": 370.6
+ },
+ {
+  "N": 10000,
+  "mode": "index",
+  "node": "v24.22.1",
+  "startupMs": 145.5,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 21.3,
+  "heapPerCapabilityBytes": 1783,
+  "search": {
+   "queries": 200,
+   "p50Ms": 0.039,
+   "p95Ms": 0.242,
+   "maxMs": 0.905,
+   "avgHits": 210
+  },
+  "categoryBrowse": {
+   "p50Ms": 0.149,
+   "p95Ms": 0.341
+  },
+  "idPrefix": {
+   "firstMs": 3.43,
+   "warmMs": 0.034
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 1.614,
+   "p95Us": 3.196
+  },
+  "discoverTop5": {
+   "p50Ms": 0.358,
+   "p95Ms": 0.889
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 2000,
+   "concurrencyLimit": 64,
+   "wallMs": 596.4,
+   "throughputPerSec": 33534,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19935,
+   "p95TotalMs": 441.981,
+   "implementationsImported": 19802
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 404.9,
+   "throughputPerSec": 49399,
+   "failed": 0,
+   "implementationsImported": 3132
+  },
+  "final": {
+   "registered": 10000,
+   "loaded": 256,
+   "executing": 0,
+   "lazyManifestsCached": 512
+  },
+  "heapEndMb": 53.3,
+  "rssEndMb": 384.4
+ },
+ {
+  "N": 100000,
+  "mode": "index",
+  "node": "v24.22.1",
+  "startupMs": 1454.5,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 158.2,
+  "heapPerCapabilityBytes": 1614,
+  "search": {
+   "queries": 200,
+   "p50Ms": 1.418,
+   "p95Ms": 2.992,
+   "maxMs": 5.824,
+   "avgHits": 2217
+  },
+  "categoryBrowse": {
+   "p50Ms": 1.45,
+   "p95Ms": 2.443
+  },
+  "idPrefix": {
+   "firstMs": 39.7,
+   "warmMs": 0.08
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 2.453,
+   "p95Us": 3.695
+  },
+  "discoverTop5": {
+   "p50Ms": 1.677,
+   "p95Ms": 6.245
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 2000,
+   "concurrencyLimit": 64,
+   "wallMs": 507,
+   "throughputPerSec": 39450,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19936,
+   "p95TotalMs": 364.598,
+   "implementationsImported": 19982
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 465.9,
+   "throughputPerSec": 42926,
+   "failed": 0,
+   "implementationsImported": 3133
+  },
+  "final": {
+   "registered": 100000,
+   "loaded": 256,
+   "executing": 0,
+   "lazyManifestsCached": 512
+  },
+  "heapEndMb": 191,
+  "rssEndMb": 533.7
+ },
+ {
+  "N": 1000000,
+  "mode": "index",
+  "node": "v24.22.1",
+  "startupMs": 18165.9,
+  "heapBaselineMb": 4.3,
+  "heapAfterRegisterMb": 1539.3,
+  "heapPerCapabilityBytes": 1610,
+  "search": {
+   "queries": 200,
+   "p50Ms": 32.848,
+   "p95Ms": 58.276,
+   "maxMs": 142.551,
+   "avgHits": 22143
+  },
+  "categoryBrowse": {
+   "p50Ms": 37.272,
+   "p95Ms": 65.533
+  },
+  "idPrefix": {
+   "firstMs": 529.26,
+   "warmMs": 1.566
+  },
+  "resolve": {
+   "samples": 5000,
+   "p50Us": 4.484,
+   "p95Us": 9.09
+  },
+  "discoverTop5": {
+   "p50Ms": 36.902,
+   "p95Ms": 137.812
+  },
+  "concurrency": {
+   "calls": 20000,
+   "distinct": 2000,
+   "concurrencyLimit": 64,
+   "wallMs": 625.8,
+   "throughputPerSec": 31957,
+   "failed": 0,
+   "peakExecuting": 64,
+   "peakQueued": 19936,
+   "p95TotalMs": 421.339,
+   "implementationsImported": 20000
+  },
+  "skewed": {
+   "calls": 20000,
+   "hotSet": 100,
+   "wallMs": 498.7,
+   "throughputPerSec": 40105,
+   "failed": 0,
+   "implementationsImported": 3133
+  },
+  "final": {
+   "registered": 1000000,
+   "loaded": 256,
+   "executing": 0,
+   "lazyManifestsCached": 512
+  },
+  "heapEndMb": 1581.3,
+  "rssEndMb": 1989.1
+ }
+]

@@ -1,0 +1,22 @@
+{
+  "ai.generate@1.0.0": {
+    "contract": "e7b3a3c904f7601a",
+    "status": "beta"
+  },
+  "office.radio.search@1.0.0": {
+    "contract": "319765148980bc12",
+    "status": "stable"
+  },
+  "office.tool.open@1.0.0": {
+    "contract": "7f16bccdfc39dd99",
+    "status": "beta"
+  },
+  "office.tv.channels@1.0.0": {
+    "contract": "97c1a2a63c19554b",
+    "status": "stable"
+  },
+  "office.web.normalize-url@1.0.0": {
+    "contract": "92afb3bb59d896b8",
+    "status": "stable"
+  }
+}

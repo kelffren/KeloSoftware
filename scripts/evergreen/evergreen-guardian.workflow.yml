@@ -1,0 +1,50 @@
+# PENDING INSTALL: copy to .github/workflows/evergreen-guardian.yml (the box token lacks the `workflow` scope, GitHub refused the push).
+name: KELO Evergreen Guardian
+# Critical architectural checks. Any failing step fails the workflow. Branch protection (making it required) is the owner's decision.
+on:
+  pull_request:
+  push:
+    branches: [main, 'feat/kelo-evergreen-**']
+permissions:
+  contents: read
+concurrency:
+  group: evergreen-guardian-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  guardian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install office dependencies
+        working-directory: modules/virtual-office
+        run: npm ci --no-audit --no-fund
+      - name: Circular dependencies (core)
+        run: npx --yes madge@8 --circular --extensions js packages/kelo-core/src
+      - name: Circular dependencies (office)
+        run: npx --yes madge@8 --circular --extensions ts,tsx,js --ts-config modules/virtual-office/tsconfig.json modules/virtual-office/src
+      - name: Duplicated code (jscpd, threshold 5%)
+        run: npx --yes jscpd@4 packages/kelo-core/src modules/virtual-office/src/capabilities modules/virtual-office/src/tools --min-lines 8 --min-tokens 70 --threshold 5 --reporters console --silent
+      - name: Core file size limit
+        run: node scripts/evergreen/check-core-size.mjs
+      - name: Capability manifests (valid, tested, documented)
+        run: node --experimental-strip-types scripts/evergreen/validate-manifests.mjs
+      - name: Contract compatibility (contracts.lock.json)
+        run: node --experimental-strip-types scripts/evergreen/check-contracts.mjs
+      - name: Core tests
+        run: npm test --prefix packages/kelo-core
+      - name: Office type-check and tests
+        working-directory: modules/virtual-office
+        run: |
+          npx tsc --noEmit
+          npm test
+      - name: Quick scale gate (10k capabilities)
+        run: node --experimental-strip-types scripts/evergreen/check-scale-quick.mjs
+      - name: Build office, bundle budget and lazy chunks
+        working-directory: modules/virtual-office
+        run: npx vite build
+      - name: Bundle budget
+        run: node scripts/evergreen/check-bundle.mjs

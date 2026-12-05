@@ -1,3 +1,6 @@
 .env
 node_modules/
 data/
+
+# KELO Evergreen benchmark output
+packages/kelo-core/bench/results/
