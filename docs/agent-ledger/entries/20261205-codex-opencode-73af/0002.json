@@ -1,0 +1,35 @@
+{
+  "task": "20261205-codex-opencode-73af",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "UPDATE",
+  "branch": "agent/codex/oc-73af",
+  "base": "e0d9eaa5338b95bb7a75f89578af07d005f6cab0",
+  "summary": "Extracción MIT reproducible, búsqueda en ambos catálogos, pausa por proveedor y cancelación. Corregido tratamiento de cabecera ausente.",
+  "paths": [
+    "src/ai-gateway/",
+    "site/core/",
+    "docs/",
+    "tests/opencode-port.test.mjs",
+    "scripts/extract-opencode.mjs",
+    "Tecnologías para Despiezar/opencode/"
+  ],
+  "changes": [
+    "Extracción MIT reproducible, búsqueda en ambos catálogos, pausa por proveedor y cancelación. Corregido tratamiento de cabecera ausente."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node scripts/extract-opencode.mjs + node --test tests/{opencode-port,agent-loop,ai-*,agent-ledger}.test.mjs",
+      "result": "PASS",
+      "evidence": "Fuentes verificadas contra Git y snapshot. 44 pruebas locales, proveedor simulado."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Validar CI, despliegue, proveedor real y dispositivo físico. Continuar por módulos.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T17:43:23.863Z",
+  "previous": "4945d400c6890ebe30ecda2dda96f7935e92347f8b13109798e7db09c60b24d6"
+}

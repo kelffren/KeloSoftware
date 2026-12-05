@@ -1,3 +1,5 @@
+import {abort} from './vendor/opencode/abort.mjs';
+import {providerPause} from './provider-pause.mjs';
 import {personalModels,personalChat} from './personal-connect.mjs';
 import {createToolEngine, PLAN_INSTRUCTION, executePlan} from './tool-engine.mjs';
 import {runTeam} from './agent-team.mjs';
@@ -38,7 +40,7 @@ export function localGuide(text){
 }
 async function json(fetcher,url,options={}){
  const r=await fetcher(url,{...options,redirect:'error',signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)});
- if(!r.ok){const e=Error('Proveedor no disponible');e.status=r.status;throw e}
+ if(!r.ok){const e=Error('Proveedor no disponible');e.status=r.status;e.responseHeaders={'retry-after':r.headers?.get?.('retry-after'),'retry-after-ms':r.headers?.get?.('retry-after-ms')};throw e}
  return r.json();
 }
 async function invoke(p,messages,fetcher,signal){
@@ -111,10 +113,14 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
   });
   return {providers:rows,catalog:{source:'models.dev',available:!!meta,providers:meta?Object.keys(meta).length:0,models:meta?Object.values(meta).reduce((sum,p)=>sum+Object.keys(p?.models||{}).length,0):0}};
  }
- function rollover(){const d=new Date(now()).toISOString().slice(0,10);if(d!==day){day=d;counts.clear();cool.clear()}}
+ function pause(id,error){
+  const time=now();
+  cool.set(id,Math.max(cool.get(id)||0,time+providerPause(error,time)));
+ }
+ function rollover(){const d=new Date(now()).toISOString().slice(0,10);if(d!==day){day=d;counts.clear()}}
  function reserve(k,max){const n=counts.get(k)||0;if(n>=max)return false;counts.set(k,n+1);return true}
  function reserveChat(user,p){rollover();const key='user:'+user;if((counts.get(key)||0)>=10||(counts.get(p.id)||0)>=p.limit)return false;return reserve(key,10)&&reserve(p.id,p.limit)}
- const status=()=>{rollover();return providers.map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))};
+ const status=()=>{rollover();return providers.map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now(),retryAfterMs:Math.max(0,(cool.get(p.id)||0)-now())}))};
  async function chat(user,body){
   rollover();
   const preset=typeof body?.preset==='string'&&Object.hasOwn(PRESETS,body.preset)?PRESETS[body.preset]:null;
@@ -132,7 +138,7 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
     if(!reserve(p.id,p.limit)){diagnostics.push({provider:p.id,code:'quota'});continue;}
     const start=now();
     try{return {...await invoke(p,[{role:'system',content:SYSTEM},{role:'user',content:preset}],fetcher),mode:'cloud-demo',latencyMs:now()-start}}
-    catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));errors.push(p.id);diagnostics.push({provider:p.id,code:Number.isInteger(e.status)?e.status:e.name==='TimeoutError'?'timeout':'network_or_invalid_response'})}
+    catch(e){pause(p.id,e);errors.push(p.id);diagnostics.push({provider:p.id,code:Number.isInteger(e.status)?e.status:e.name==='TimeoutError'?'timeout':'network_or_invalid_response'})}
    }
    return {text:localGuide(preset),provider:'rules',mode:'rules',unavailable:errors,diagnostics,notice:'Guía por reglas, no respuesta de IA. Proveedor sin configurar, ocupado o cuota agotada.'};
   }finally{busy.delete(user)}
@@ -155,21 +161,21 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
   signal?.throwIfAborted();
   if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserveChat(user,p))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{
   if(onDelta){const answer=await streamSdkChat({provider,model:streamModel,key:p.key,messages:[{role:'system',content:'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher,signal,onDelta});return {...answer,mode:'cloud-chat',latencyMs:now()-start}}
-  if(body.teamMode){let calls=0,last=null;const selected={...p,model:model==='auto'?p.model:model};const result=await runTeam({mode:body.teamMode,messages:raw,signal,invoke:async messages=>{if(calls>0&&((cool.get(p.id)||0)>now()||!reserveChat(user,p)))throw Object.assign(Error('Cuota agotada'),{status:429});calls++;try{last=await invoke(selected,messages,fetcher,signal)}catch(e){signal?.throwIfAborted();cool.set(p.id,now()+(e.status===429?120000:30000));throw e}return last.text}});return {...result,agent:{...result.agent,calls},provider:p.id,model:last?.model||selected.model,mode:'cloud-chat',latencyMs:now()-start}}
+  if(body.teamMode){let calls=0,last=null;const selected={...p,model:model==='auto'?p.model:model};const result=await runTeam({mode:body.teamMode,messages:raw,signal,invoke:async messages=>{if(calls>0&&((cool.get(p.id)||0)>now()||!reserveChat(user,p)))throw Object.assign(Error('Cuota agotada'),{status:429});calls++;try{last=await invoke(selected,messages,fetcher,signal)}catch(e){signal?.throwIfAborted();pause(p.id,e);throw e}return last.text}});return {...result,agent:{...result.agent,calls},provider:p.id,model:last?.model||selected.model,mode:'cloud-chat',latencyMs:now()-start}}
   if(body.agentMode===true){
    // Explicit mode only: every additional model request consumes existing quotas.
    // No fallback, paid provider discovery, MCP, PC jobs or external writes in this mode.
    let calls=0,last=null;const selected={...p,model:model==='auto'?p.model:model};
    const result=await runAgent({signal,messages:raw,tools:NATIVE_AGENT_TOOLS,allowed:Object.keys(NATIVE_AGENT_TOOLS),decide:async state=>{
     if(calls>0&&((cool.get(p.id)||0)>now()||!reserveChat(user,p)))throw Object.assign(Error('Cuota agotada'),{status:429});
-    calls++;try{last=await invoke(selected,agentContext(state),fetcher,signal)}catch(e){signal?.throwIfAborted();cool.set(p.id,now()+(e.status===429?120000:30000));throw e}return parseAgentDecision(last.text);
+    calls++;try{last=await invoke(selected,agentContext(state),fetcher,signal)}catch(e){signal?.throwIfAborted();pause(p.id,e);throw e}return parseAgentDecision(last.text);
    }});
    const descriptions={quota:'Cuota agotada',model_failed:'Proveedor no disponible',tool_not_allowed:'Respuesta o herramienta no autorizada',step_budget:'Límite de pasos alcanzado',repeated_action:'Acción repetida detenida',invalid_arguments:'Argumentos inválidos',tool_failed:'Herramienta no disponible'};
    return {provider:p.id,model:last?.model||selected.model,mode:'cloud-chat',latencyMs:now()-start,text:result.status==='complete'?result.text:'Agente detenido: '+(descriptions[result.reason]||'No completado')+'. Los archivos ya generados siguen disponibles.',artifacts:result.artifacts,agent:{status:result.status,reason:result.reason,calls,steps:result.trace.map(({name,status})=>({name,status})),omitted:result.omitted,...agentUsage(raw)}};
   }
-  const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION+(user===env.COMPUTER_OWNER_ID?toolBridge?.instruction()||'':''):'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher,signal);signal?.throwIfAborted();return {...answer,...(body.toolMode===true?executePlan(answer.text,user===env.COMPUTER_OWNER_ID?toolBridge:null):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){signal?.throwIfAborted();cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
+  const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION+(user===env.COMPUTER_OWNER_ID?toolBridge?.instruction()||'':''):'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher,signal);signal?.throwIfAborted();return {...answer,...(body.toolMode===true?executePlan(answer.text,user===env.COMPUTER_OWNER_ID?toolBridge:null):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){signal?.throwIfAborted();pause(p.id,e);throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
  }
- return {status,chat,freeChat,models,publicCatalog,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
+ return {status,chat,freeChat,models,publicCatalog,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now(),retryAfterMs:Math.max(0,(cool.get(p.id)||0)-now())}))}};
 }
 export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,loadVaultConfig=null,toolBridge=null}){
  const coach=createSalesCoach({env,fetcher,loadVaultConfig,toolBridge});
@@ -191,8 +197,8 @@ export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,lo
  async function own(q,s,fn){let acquired=false;try{takePersonal(q.coachUser);acquired=true;s.json(await fn())}catch(e){const status=[400,429,502].includes(e.status)?e.status:503;s.status(status).json({error:status===503?'Conexión temporalmente no disponible':e.message})}finally{if(acquired)personalBusy.delete(q.coachUser)}}
  app.post('/coach-api/personal-models',auth,(q,s)=>own(q,s,()=>personalModels(q.body,fetcher)));
  app.post('/coach-api/personal-chat',auth,(q,s)=>own(q,s,()=>{const b=q.body,raw=b?.messages;if(b?.consent!==true||!Array.isArray(raw)||!raw.length||raw.length>12||raw.at(-1)?.role!=='user'||raw.some(m=>!m||!['user','assistant'].includes(m.role)||typeof m.content!=='string'||!m.content.trim()||m.content.length>4000)||raw.reduce((n,m)=>n+m.content.length,0)>16000)throw Object.assign(Error('Conversación o consentimiento inválido'),{status:400});return personalChat(b,raw.map(({role,content})=>({role,content})),fetcher)}));
- app.post('/coach-api/free-chat',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);const controller=new AbortController(),cancel=()=>{if(!s.writableEnded)controller.abort()};s.once?.('close',cancel);try{const result=await coach.freeChat(q.coachUser,q.body,controller.signal);if(!controller.signal.aborted)s.json(result)}catch(e){if(controller.signal.aborted)return;const status=[400,429,502,503].includes(e.status)?e.status:503;s.status(status).json({error:e.status===status?e.message:'Motor temporalmente no disponible'})}finally{s.off?.('close',cancel)}});
- app.post('/coach-api/free-chat-stream',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);const controller=new AbortController(),cancel=()=>{if(!s.writableEnded)controller.abort()};s.once('close',cancel);const event=data=>{controller.signal.throwIfAborted();if(!s.headersSent){s.set('Content-Type','application/x-ndjson; charset=utf-8');s.set('X-Accel-Buffering','no');s.flushHeaders()}if(!s.write(JSON.stringify(data)+'\n'))return new Promise((resolve,reject)=>{const clean=()=>{s.off('drain',drain);controller.signal.removeEventListener('abort',abort)};const drain=()=>{clean();resolve()};const abort=()=>{clean();reject(controller.signal.reason)};s.once('drain',drain);controller.signal.addEventListener('abort',abort,{once:true})})};try{const result=await coach.freeChat(q.coachUser,q.body,controller.signal,text=>event({type:'delta',text}));await event({type:'done',result});s.end()}catch(e){if(controller.signal.aborted)return;const status=[400,429,502,503].includes(e.status)?e.status:503,message=e.status===status?e.message:'Motor temporalmente no disponible';if(s.headersSent){try{await event({type:'error',message});s.end()}catch{}}else s.status(status).json({error:message})}finally{s.off('close',cancel)}});
+ app.post('/coach-api/free-chat',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);const controller=new AbortController(),cancel=()=>{if(!s.writableEnded)abort(controller)};s.once?.('close',cancel);try{const result=await coach.freeChat(q.coachUser,q.body,controller.signal);if(!controller.signal.aborted)s.json(result)}catch(e){if(controller.signal.aborted)return;const status=[400,429,502,503].includes(e.status)?e.status:503;s.status(status).json({error:e.status===status?e.message:'Motor temporalmente no disponible'})}finally{s.off?.('close',cancel)}});
+ app.post('/coach-api/free-chat-stream',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);const controller=new AbortController(),cancel=()=>{if(!s.writableEnded)abort(controller)};s.once('close',cancel);const event=data=>{controller.signal.throwIfAborted();if(!s.headersSent){s.set('Content-Type','application/x-ndjson; charset=utf-8');s.set('X-Accel-Buffering','no');s.flushHeaders()}if(!s.write(JSON.stringify(data)+'\n'))return new Promise((resolve,reject)=>{const clean=()=>{s.off('drain',drain);controller.signal.removeEventListener('abort',abort)};const drain=()=>{clean();resolve()};const abort=()=>{clean();reject(controller.signal.reason)};s.once('drain',drain);controller.signal.addEventListener('abort',abort,{once:true})})};try{const result=await coach.freeChat(q.coachUser,q.body,controller.signal,text=>event({type:'delta',text}));await event({type:'done',result});s.end()}catch(e){if(controller.signal.aborted)return;const status=[400,429,502,503].includes(e.status)?e.status:503,message=e.status===status?e.message:'Motor temporalmente no disponible';if(s.headersSent){try{await event({type:'error',message});s.end()}catch{}}else s.status(status).json({error:message})}finally{s.off('close',cancel)}});
  app.get('/coach-api/tools',auth,(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);const c=toolEngine.catalog();if(!env.COMPUTER_OWNER_ID||q.coachUser!==env.COMPUTER_OWNER_ID)c.connectors=c.connectors.map(t=>({...t,configured:false,allowed:[]}));s.json(c)});
  app.post('/coach-api/tools-run',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);if(!['poster','document'].includes(q.body?.tool)&&(!env.COMPUTER_OWNER_ID||q.coachUser!==env.COMPUTER_OWNER_ID))return s.sendStatus(403);try{s.json(await toolEngine.run(q.body))}catch(e){const status=[400,429,502,503].includes(e.status)?e.status:503;s.status(status).json({error:e.status===status?e.message:'Herramienta no disponible'})}});
  app.post('/coach-api/chat',auth,async(q,s)=>{try{s.json(await coach.chat(q.coachUser,q.body))}catch(e){s.status(e.status===400||e.status===429?e.status:503).json({error:e.status===400||e.status===429?e.message:'Motor temporalmente no disponible'})}});
