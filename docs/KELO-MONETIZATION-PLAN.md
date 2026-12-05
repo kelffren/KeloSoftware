@@ -67,3 +67,5 @@ Cada ficha comercial debe incluir impacto sobre edición gratuita, acceso format
 
 ## KELO AI chat libre
 Usuario inicial fundador/admin; valor indirecto: asistencia y reducción de clics; sin cobro nuevo, cuota existente y cuenta Groq autorizada. Riesgos: privacidad de texto enviado, límites externos, errores del modelo. Consentimiento explícito, sin CRM automático ni almacenamiento persistente. KPI: primera respuesta real, latencia y éxito por sesión; pendiente medir. Edición gratuita preservada; sin gasto autorizado nuevo.
+
+- 2026-12-05 UTC · ChatGPT · Inicio: botón único Groq enlazado al diálogo existente; retirada de accesos locales de Inicio, archivos históricos conservados. Sin gasto nuevo autorizado; valor indirecto activación, KPI primera respuesta real, riesgo cuota/latencia, dependencia Render y baúl. Edición gratuita preservada. Prueba estática actualizada; CI y respuesta real pendientes.

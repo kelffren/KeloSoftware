@@ -20,3 +20,5 @@ Cobrar por valor añadido, servicios gestionados, comisiones transparentes, afil
 
 ## Artículo 6 — Permanencia y gobernanza
 Todo agente y colaborador debe leer esta constitución y comprobar cada propuesta, nueva función, precio y cambio de acceso frente a los artículos. Registrar evidencia, riesgos y excepciones propuestas en el plan de monetización y la memoria. No modificar, eliminar, debilitar ni reinterpretar los mínimos fundacionales sin autorización explícita del fundador registrada en Git; ningún agente puede crear excepciones unilateralmente. Si una propuesta entra en conflicto, reformularla o marcarla bloqueada. Revisar cumplimiento trimestralmente y preservar historia en revisión semestral. La revisión no es una automatización activa.
+
+- 2026-12-05 UTC · ChatGPT · Inicio: botón único Groq enlazado al diálogo existente; retirada de accesos locales de Inicio, archivos históricos conservados. Sin gasto nuevo autorizado; valor indirecto activación, KPI primera respuesta real, riesgo cuota/latencia, dependencia Render y baúl. Edición gratuita preservada. Prueba estática actualizada; CI y respuesta real pendientes.

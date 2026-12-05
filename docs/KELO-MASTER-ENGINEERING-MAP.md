@@ -100,3 +100,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - [KELO Business Ladder](KELO-BUSINESS-LADDER.md): mandato de simplicidad, fundador primero, escalera, pagos externos y ciclo comercial. Propuestas sin rutas de runtime nuevas; localizar módulos reales antes de implementar.
 
 - KELO AI chat libre: `site/core/sales-coach.js` (botón Inicio, diálogo independiente), `src/ai-gateway/sales-coach.mjs` (`freeChat`, `/coach-api/free-chat`, admin y consentimiento); reutiliza baúl y cuotas. Sin persistencia ni herramientas.
+
+- 2026-12-05 UTC · ChatGPT · Inicio: botón único Groq enlazado al diálogo existente; retirada de accesos locales de Inicio, archivos históricos conservados. Sin gasto nuevo autorizado; valor indirecto activación, KPI primera respuesta real, riesgo cuota/latencia, dependencia Render y baúl. Edición gratuita preservada. Prueba estática actualizada; CI y respuesta real pendientes.

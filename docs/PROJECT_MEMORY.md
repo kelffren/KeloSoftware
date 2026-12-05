@@ -115,3 +115,5 @@ Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 2026-12-05 UTC | ChatGPT | Groq | Owner confirmed saved/activated key; test returned generic fallback. Render cache-cleared deploy dep-dc9o13ojo6nc7392n7s0 initiated. Added sanitized provider diagnostics and visible actual response; regression test added. | this commit | CI/live verification pending; no secrets or new spending. | Verify deployment and retry.
 
 2026-12-05 UTC | ChatGPT | KELO AI chat libre solicitado por fundador | Inicio, chat admin Groq con consentimiento, contexto limitado en memoria, cuotas existentes, sin herramientas ni persistencia | este commit | CI y despliegue pendientes; no gasto nuevo | probar respuesta real.
+
+- 2026-12-05 UTC · ChatGPT · Inicio: botón único Groq enlazado al diálogo existente; retirada de accesos locales de Inicio, archivos históricos conservados. Sin gasto nuevo autorizado; valor indirecto activación, KPI primera respuesta real, riesgo cuota/latencia, dependencia Render y baúl. Edición gratuita preservada. Prueba estática actualizada; CI y respuesta real pendientes.
