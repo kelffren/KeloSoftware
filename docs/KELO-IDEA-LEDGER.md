@@ -64,3 +64,6 @@ I022 | 2026-12-05 UTC | IMPLEMENTADO PARCIAL / VERIFICADO LOCALMENTE | Fundador 
 - 2026-12-05 UTC · ChatGPT · KELO AI responsive por contenedor: ajuste de menú, selector, historial, mensajes y compositor al ancho/alto real de la ventana; scroll interno y modo compacto. Comprador fundador/vendedor, valor indirecto: multitarea sin controles cortados; $0 gasto nuevo, CSS nativo, edición gratuita preservada. KPI acceso a controles a 270×240 y 480×560; riesgo Safari/teclado, validación visual pendiente. Cambio 9e4a258, sin cambio backend.
 
 - 2026-12-05 | IMPLEMENTACIÓN | Recuperación del panel Inversiones (PR #66, rama feat/kelo-investments-panel); mandato VIN por VIN en KELO-AUTO-INTELLIGENCE.md. Mantener importaciones aisladas; no activar scraping ni cobros.
+
+- 2026-12-05 UTC · Fundador · reutilizar funciones compatibles de OpenCode; IMPLEMENTADO PARCIAL: agente creativo, helpers MIT y catálogo enriquecido, evidencia local 34/34; [matriz y pendientes](KELO-OPENCODE-EXTRACTION.md). Sin gasto nuevo, no ejecutar herramientas arbitrarias. F066/F067/F098.
+- 2026-12-05 UTC · OpenCode fase 2 · IMPLEMENTADO PARCIAL: SDK streaming real Groq, memoria local opt-in, equipo de especialistas y código descargable. 52/52 local; sincronización RLS, sandbox real, CI/producción pendientes. Ver [auditoría](KELO-OPENCODE-EXTRACTION.md).

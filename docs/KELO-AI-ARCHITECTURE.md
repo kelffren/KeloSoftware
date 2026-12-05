@@ -27,3 +27,9 @@ Se supera la limitación histórica «sin herramientas» para dos acciones nativ
 
 ## Composición de herramientas y resiliencia fase 3
 El plan validado puede encolar `poster_pdf` y `promo_video` además de tres contratos previos. El worker anuncia PDF con Pillow y reel solo con Pillow + FFmpeg; el reel es una ejecución local acotada, no generación de video IA. La transferencia admite repetición idéntica de fragmentos y final, no repetición de la orden. Cancelación propietario solo en cola. 25/25 pruebas, cuatro formatos reales y ACK perdido simulado sobre HTTP real; Huawei física pendiente.
+
+## Agente creativo acotado
+`agentMode` explícito sobre `freeChat`: máximo 3 consultas y 2 herramientas nativas, cuota por consulta, sin fallback nuevo ni shell. Resultados parciales y trazabilidad visible; Models.dev añade capacidades, contexto, salida y tarifas indicativas. Helpers MIT adaptados con licencia. 34/34 local; proveedor mock; CI y despliegue pendientes. Ver [auditoría](KELO-OPENCODE-EXTRACTION.md).
+
+## Fase 2 — streaming, memoria y especialistas
+Groq conversación por Vercel AI SDK compatible, URL fija y sin nuevos reintentos; API NDJSON, cancelación y texto incremental real. Historial local persistente opt-in, sin credenciales ni sincronización. Equipos de tres especialistas con cuota por consulta, código de un archivo descargable y revisión de modelo, nunca ejecutado. 52/52 Node y smoke modular local PASS; CI y prueba física pendientes. [Auditoría](KELO-OPENCODE-EXTRACTION.md).

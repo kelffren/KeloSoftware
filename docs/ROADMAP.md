@@ -94,3 +94,8 @@ KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; p
 - Fundador autoriza piloto reutilizable sin suscripciones. Base local de importación, clasificación y exportación implementada; demo ficticia separada de real; API oficial YouTube con mocks, clave y cuota propias. 9/9 Node PASS. Cierre real: importar conversación autorizada de cada red, comprobar cobertura, fuentes y tiempos en Huawei; verificar API con clave real; automatización TikTok/Meta solo con permiso. [Evidencia](KELO-SOCIAL-INTELLIGENCE.md).
 
 - Inversiones: panel VIN y calculadora recuperados del PR #66; acceso en Inicio y Más. Pendientes: vPIC en dispositivo real, scraper autorizado, historial, ranking, diagnóstico y mercado; sin órdenes automáticas.
+
+## OpenCode / agente KELO siguiente fase
+- Agente creativo y metadatos de modelo implementados y probados localmente (34/34) en rama separada, revisión e integración pendientes. F066 no es agente autónomo todavía. Próximo: streaming/cancelación, persistencia opt-in, sandbox y permisos; ver [auditoría](KELO-OPENCODE-EXTRACTION.md).
+
+- OpenCode fase 2: streaming Groq a través de AI SDK, memoria de dispositivo opt-in y equipo acotado de especialistas/código implementados; 52/52 local. Pendiente CI, piloto físico, sincronización multi-dispositivo por RLS y sandbox de ejecución con consentimiento. Sin gastos nuevos.
