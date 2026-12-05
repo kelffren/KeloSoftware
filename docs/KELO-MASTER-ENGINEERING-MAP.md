@@ -124,3 +124,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - KELO AI multitarea: `site/core/kelo-ai-chat.js` (showMode, minimizeChat, restoreChat, fitWindow, magnet); `site/kelo-phone.js` (tile ai); `site/app.js` (entrada autenticada keloAI=embed); `modules/virtual-office/src/PhoneHome.tsx` y `App.tsx` (icono y FloatingWindow con interfaz comercial misma procedencia). Sin puente de credenciales ni bypass de login.
 
 - Windows KELO TS pilot: `site/interpreter/KELO-TS-Instalar.cmd`, linked from interpreter index; user-local venv, pinned upstream sources, Spanish model and consented WAV test. Windows execution pending.
+
+## KELO Recursos
+- `site/recursos/index.html`: searchable support inventory, existing installer links and pending support materials; entry in `site/index.html` home. No credentials or automatic installation.
