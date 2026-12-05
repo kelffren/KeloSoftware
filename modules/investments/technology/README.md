@@ -1,2 +1,0 @@
-# Investment technology
-Upstream snapshots only; KELO adaptations live outside these five directories. Preserve all license and notice files. UPSTREAM.tsv records exact revisions after successful import. No runtime integration or license audit implied. LightGBM submodules are not included by git archive. Review upstream licenses and dependencies before distribution. Manual updates replace vendor snapshots only.
