@@ -111,3 +111,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `site/interpreter/index.html`: standalone browser ES/EN phrase recognition, Translator, device TTS, volume and temporary cache. See `docs/KELO-LIVE-INTERPRETER.md`. Meeting routing and local Vosk/Apertium pending.
 
 - Interpreter shortcut: `modules/virtual-office/src/MeetingView.tsx` meeting-corner opens standalone `site/interpreter/`; no audio routing yet.
+
+## KELO TS
+- `modules/kelo-ts/engine.py`: local CPU voice adapter, consented enrollment, single-language model, benchmark. `test_engine.py` and `.github/workflows/kelo-ts-test.yml`: mock contracts. Imported upstream sources under `Tecnologías para Despiezar/`. No meeting bridge or physical inference yet.
