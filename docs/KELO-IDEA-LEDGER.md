@@ -1,0 +1,23 @@
+# KELO — Registro permanente de ideas y decisiones
+Creado 2026-12-04 (Nueva York). Complementa [memoria operativa](PROJECT_MEMORY.md), [roadmap](ROADMAP.md), [mapa técnico](KELO-MASTER-ENGINEERING-MAP.md) y [plan de monetización](KELO-MONETIZATION-PLAN.md).
+No es certificación técnica. Conservar ideas aunque aún no sean viables; separar propuestas de decisiones, implementación y verificación. No registrar secretos ni datos personales. Registrar únicamente conversaciones y evidencia accesibles.
+
+| ID / fecha | Estado | Idea / decisión y motivo | Siguiente acción / evidencia |
+|---|---|---|---|
+| I001 / 2026-12-04 | DECISIÓN | Ecosistema económico: aprender, trabajar, vender, administrar dinero e invertir; valor económico medible al usuario. | Validar primero flujo comercial y demanda. |
+| I002 / 2026-12-04 | DECISIÓN | Academia como incentivo de compra y retención: conocimiento más software utilizable, no curso aislado. | Diseñar misiones prácticas y medir activación/primera venta. |
+| I003 / 2026-12-04 | PROPUESTA | Webinar gratuito: campaña Facebook → WhatsApp → CRM → cierre; mostrar resultados reales anonimizados, sin garantizar ingresos. | Piloto educativo, medir asistentes y activación. |
+| I004 / 2026-12-04 | PROPUESTA | KELO Finance: usar proveedor regulado IBKR, mostrar cuenta/cartera autorizada, afiliación empresarial y educación. | Contrato y revisión regulatoria pendientes; ver MZ03. |
+| I005 / 2026-12-04 | DECISIÓN | Suscripción SaaS, comisión marketplace, afiliación financiera; investigar rentabilidad de cada función. | Ver plan maestro; cuarta fuente creativos/publicidad propuesta, no ratificada. |
+| I006 / 2026-12-04 | DECISIÓN | Documentar ideas, decisiones, planes, cambios, bloqueos y resultados; revisión semestral sin perder historial. | Incorporar reglas a AGENTS y revisar el 2027-06-04. |
+| I007 / 2026-12-04 | PROPUESTA | Academia integrada en oficina virtual con directos, mentoría, salas y alumnos; reutilizar módulos existentes. | Identificar rutas, licencias y coste; prototipo sin gasto. |
+| I008 / 2026-12-04 | PROPUESTA | IA para guiar vendedores y mejorar cierres; modelos gratuitos primero, costes y privacidad medidos. | Consultar runtime Sales Coach y validar proveedores reales. |
+| I009 / 2026-12-04 | PROPUESTA | Servicios creativos y anuncios; generar piezas publicitarias para negocios y cobrar por valor. | Validar demanda y margen antes de comprar GPU. |
+| I010 / 2026-12-04 | PROPUESTA | Negocios locales ofrecen membresías y productos; vendedores a comisión generan demanda, CRM atribuye ventas. | Piloto con oferta legítima, acuerdo y conciliación. |
+| I011 / 2026-12-04 | DECISIÓN | Infraestructura inicial con equipos existentes, APIs oficiales, demo/real separados y cero gasto nuevo sin autorización. | Validar antes de escalar servidores. |
+
+## Plantilla para futuras entradas
+ID estable | fecha | agente/fuente accesible | módulo | estado | idea y problema | alternativas | decisión y razón (si existe) | fuente/enlace | hipótesis comercial/coste/KPI | dependencias/riesgos | acción siguiente | evidencia/commit.
+
+## Mantenimiento
+Registrar al terminar cada conversación o intervención relevante cuando haya acceso al repositorio; si está bloqueado, devolver el registro y señalar que falta publicarlo. No copiar conversaciones completas con información privada. Actualizar estado por ID y preservar cambios en Git. Revisar por semestre: consolidar, archivar en history/ con motivo, conservar IDs y enlaces, nunca eliminar secretos mediante un simple commit si ya se publicaron (rotar y tratar incidente). No confundir registro con automatización ejecutada.
