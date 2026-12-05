@@ -30,3 +30,7 @@ Aplica a ChatGPT, Grok, otros agentes y humanos. Estas instrucciones requieren q
 
 ## Catálogo de oportunidades de producto
 - Consultar [catálogo maestro de 100 funcionalidades](docs/KELO-FEATURE-CATALOG.md) para planificación y nuevas propuestas. Mantener IDs F001–F100; ampliar con IDs nuevos, sin renumerar. Antes de desarrollar, comprobar selección del fundador, código existente, dependencias, hipótesis comercial y constitución. Actualizar estado y evidencia en el mismo cambio; no tratar el catálogo como autorización de ejecución.
+
+## La Escalera y eliminación de esfuerzo humano
+- Leer [KELO Business Ladder](docs/KELO-BUSINESS-LADDER.md). Diseñar primero para el fundador como usuario real; identificar etapa empresarial, problema y esfuerzo eliminado. One Button First, fluidez, configuración automática segura y accesibilidad sin conocimientos técnicos.
+- Investigar flujos públicos de competidores y licencias compatibles; medir tiempo, clics, decisiones, errores y éxito antes/después. No confundir automatización con omitir consentimiento o seguridad. Facilitar independencia y portabilidad; no prometer ingresos. Pagos de terceros sin custodia propia como dirección de diseño, sujetos a validación y autorización.

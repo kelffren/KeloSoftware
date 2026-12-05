@@ -68,3 +68,6 @@ Baúl cifrado y conexión dinámica de IA implementados; tabla real creada y per
 [Catálogo maestro F001–F100](KELO-FEATURE-CATALOG.md): diez familias del ecosistema económico y Money Engine transversal. Propuestas conservadas por decisión del fundador, sin sustituir prioridades vigentes ni autorizar desarrollo. Tras selección, vincular IDs al módulo y criterio de cierre existente; verificar estado real, demo, dependencias y constitución antes de programar. Commit de catálogo 7dd6f8b.
 
 API Center: owner observed HTTP 404; Render stale. Form retry fix preserves masked key on error, pending deployment verification.
+
+## La Escalera Empresarial
+[KELO Business Ladder](KELO-BUSINESS-LADDER.md): estrategia decidida; seis niveles propuestos, primera venta, mayorista, KELO Pay y evolución empresarial. Priorizar validación de esfuerzo y selección del piloto; pagos y logística sujetos a aprobación, sin implementación nueva.

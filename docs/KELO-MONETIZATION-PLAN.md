@@ -61,3 +61,6 @@ Cada ficha comercial debe incluir impacto sobre edición gratuita, acceso format
 
 ## 7. Catálogo de expansión económica
 [KELO-FEATURE-CATALOG.md](KELO-FEATURE-CATALOG.md) conserva F001–F100 y Money Engine, con hipótesis de monetización y KPI por familia. Antes de seleccionar/implementar cada función, completar ficha individual conforme a secciones 5–6; mantener edición gratuita, formación 80/20 y no activar cobros ni gastos. Las prioridades sugeridas no han sido aprobadas. No equivale a 100 fuentes de ingresos ni a 100 funciones implementadas.
+
+## 8. La Escalera
+[KELO Business Ladder](KELO-BUSINESS-LADDER.md): hipótesis de mayorista, SaaS y pagos externos, activación por formación gratuita y primera venta. Medir margen, ahorro de esfuerzo, retención y riesgos por etapa. No sumar GMV como ingreso ni activar comisiones, contratos o gastos sin aprobación.

@@ -95,3 +95,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Catálogo estratégico de producto
 - [KELO-FEATURE-CATALOG.md](KELO-FEATURE-CATALOG.md): 100 propuestas con IDs estables F001–F100 y Money Engine transversal. No asigna rutas de código a funciones no localizadas; consultar mapa real antes de desarrollar. Vinculado a roadmap, constitución, monetización y registro de ideas.
+
+## Estrategia transversal
+- [KELO Business Ladder](KELO-BUSINESS-LADDER.md): mandato de simplicidad, fundador primero, escalera, pagos externos y ciclo comercial. Propuestas sin rutas de runtime nuevas; localizar módulos reales antes de implementar.

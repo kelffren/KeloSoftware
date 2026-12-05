@@ -23,6 +23,10 @@ No es certificación técnica. Conservar ideas aunque aún no sean viables; sepa
 
 | I015 / 2026-12-04 | EN INVESTIGACIÓN | KELO First Sale: reducir tiempo hasta primera venta mediante formación gratuita, ofertas validadas, leads de comercios y comisiones transparentes. | [Investigación y piloto](KELO-FIRST-SALE.md), commit 3726f5d; sin garantía de ingresos ni piloto autorizado. |
 
+| I016 / 2026-12-04 | DECISIÓN | Fundador primero, eliminar esfuerzo humano, fluidez y One Button First; investigación competitiva legítima. | [KELO Business Ladder](KELO-BUSINESS-LADDER.md); HEI propuesto, medir línea base. |
+| I017 / 2026-12-04 | PROPUESTA | KELO Pay, NFC, enlaces y automatización de pedido/contabilidad; liquidación directa por tercero. | Validar proveedor, país, contratos y permisos; sin custodia ni cobros activos. |
+| I018 / 2026-12-04 | DECISIÓN | La Escalera: de cero capital a vendedor, distribuidor y empresario; mayorista voluntario y confianza por valor. | [KELO Business Ladder](KELO-BUSINESS-LADDER.md); seis niveles propuestos, Ecuador ejemplo; sin garantía de ingresos. |
+
 ## Plantilla para futuras entradas
 ID estable | fecha | agente/fuente accesible | módulo | estado | idea y problema | alternativas | decisión y razón (si existe) | fuente/enlace | hipótesis comercial/coste/KPI | dependencias/riesgos | acción siguiente | evidencia/commit.
 
