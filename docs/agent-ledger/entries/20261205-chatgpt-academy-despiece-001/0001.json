@@ -1,0 +1,30 @@
+{
+  "task": "20261205-chatgpt-academy-despiece-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/academy-despiece",
+  "base": "72b897c1133faa77e6a2f2b42c9e66b9b03342ee",
+  "summary": "Importar referencias LMS licenciadas para despiece aislado",
+  "paths": [
+    ".github/workflows/kelo-academy-import.yml",
+    "scripts/academy-source-import.py",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-chatgpt-academy-foundation-001/0001"
+  ],
+  "next": "Verificar licencia y versiones; preparar importación aislada",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T17:23:32.161Z",
+  "previous": null
+}
