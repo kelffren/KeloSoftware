@@ -28,3 +28,17 @@ Objetivo por etapas: primero catálogo 100 cursos completos verificados, luego 1
 ## Negocio y constitución
 Beneficiario: alumno, vendedor y fundador; reduce tiempo de búsqueda y coste de aprendizaje. Modelo: acceso gratuito autónomo, retención y activación hacia herramientas KELO; opcionalmente formación propia premium y tutorías humanas remuneradas, sin precios aprobados. 100% de este catálogo es gratuito, no requiere suscripción: 7/7 rutas y 16/16 lecciones (minutos publicados 100% gratuitos; duraciones estimadas). Sin nuevos servicios o dependencias ni cobros. Riesgos: fidelidad/licencias de terceros, progresos manipulables o compartidos, material educativo insuficiente, cuota de IA futura. KPI: cursos completos con licencia, personas que terminan primera práctica, retención a 7 días, competencias medidas, coste por alumno y número de salidas externas imprescindibles. No inventar ingresos ni resultados.
 Reversión: revertir commits de esta fase de código conservando eventos append-only del Ledger; no tocar almacenamiento de otros módulos. Los apuntes locales permanecen en la clave kelo-academy-guest-v1.
+
+## Fase de despiece integrado — 2026-12-05 UTC
+Implementación local real, sin instalar LMS externos, dependencias nuevas ni llamadas de red.
+- Examen de ruta: mezcla preguntas y opciones conservando IDs, califica una instantánea, explicación por pregunta, reintentos y mejor resultado. 80% para aprobar; no otorga XP adicional.
+- Navegación del alumno: retomar la primera lección no dominada (o última pendiente), anterior/siguiente, porcentaje y temario.
+- Gamificación: días de actividad local, medallas derivadas, constancia personal descargable al dominar todas las lecciones; no es certificado verificable ni acredita identidad.
+- Autoevaluación por tres criterios, persistida por lección; no altera XP/examen.
+- Autoría: borrador local con lecciones y preguntas de tres opciones; añadir y reordenar, validación, vista previa y exportación JSON. Sin roles, publicación ni contenidos de terceros. No eleva el conteo de cursos públicos.
+- Cinco contratos Evergreen nuevos junto a los tres anteriores. Mantiene los 7 itinerarios gratuitos y los accesos existentes.
+- Atribuciones y archivos exactos: [fuentes](KELO-ACADEMY-SOURCES.md). No copia de identidad visual, marcas, imágenes o fuentes de terceros.
+- Pruebas unitarias 12/12 Academy y 26/26 Core; Guardian 13 contratos compatibles. Prueba navegador ampliada para CI; entorno local sin binario Chromium funcional. Pendiente verificación remota y dispositivo físico.
+- Próximos: autenticación y RLS, autoría publicada con permisos, contenido OER verificado, vídeo/PDF interno real, tutor IA y comercio sandbox, certificación server-side. No afirmar que existan todavía.
+
+CI remoto sobre f0921bb2170b4f21c8908f9c3d4e792e6c4afdda / PR #88: Modular checks 47548731711 PASS (Chromium 390px: examen, autoevaluación, constancia y autoría con exportación, persistencia, flujos previos y sin overflow); Inbox CI 47548731640 PASS y Agent Ledger 47548731706 PASS. Se mantiene revisión del iPhone físico y despliegue tras merge.

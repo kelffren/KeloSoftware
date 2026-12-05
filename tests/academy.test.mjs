@@ -16,6 +16,45 @@ test('catálogo real con licencias y sin pago; rechaza duplicados o ausencia de 
 test('búsqueda con acentos, categorías y paginación',()=>{assert.equal(searchCourses(courses,{query:'economia'}).total,1);assert.equal(searchCourses(courses,{offset:6,limit:6}).items.length,1);assert.equal(searchCourses(courses,{category:'Ventas'}).items[0].id,course.id)});
 test('quiz, progreso, XP sin duplicación y repaso',()=>{const now=1700000000000;let s=recordAnswer(emptyProgress(),course,l,1,now);assert.equal(s.result.passed,false);assert.equal(learningStats(s.state,courses,now).xp,0);s=recordAnswer(s.state,course,l,0,now);assert.equal(s.result.passed,true);assert.equal(courseProgress(s.state,course),1);s=recordAnswer(s.state,course,l,0,now);assert.equal(learningStats(s.state,courses,now).xp,10);assert.equal(learningStats(s.state,courses,now+2*86400000).due.length,1);assert.throws(()=>recordAnswer(s.state,course,l,99,now))});
 test('persistencia local y fallback si almacenamiento bloqueado',()=>{const cache=new Map(),storage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)};let x=createStore(storage);x.save(recordAnswer(x.get(),course,l,0).state);assert.equal(courseProgress(createStore(storage).get(),course),1);const blocked=createStore({getItem(){throw Error()},setItem(){throw Error()}});assert.equal(blocked.save(emptyProgress()),false)});
-test('Evergreen academy.catalog.search, academy.assess.answer, academy.review.record',async()=>{const k=createKelo();assert.equal(k.register(ACADEMY_CAPABILITIES).registered,3);for(const [id,params] of [['academy.catalog.search',{courses,query:'ventas'}],['academy.assess.answer',{lesson:l,selection:0}],['academy.review.record',{state:emptyProgress(),course,lesson:l,selection:0,now:1700000000000}]]){const result=await k.execute(id,params);assert.equal(result.ok,true,JSON.stringify(result))}});
+test('Evergreen academy.catalog.search, academy.assess.answer, academy.review.record',async()=>{const k=createKelo();assert.equal(k.register(ACADEMY_CAPABILITIES).registered,8);for(const [id,params] of [['academy.catalog.search',{courses,query:'ventas'}],['academy.assess.answer',{lesson:l,selection:0}],['academy.review.record',{state:emptyProgress(),course,lesson:l,selection:0,now:1700000000000}]]){const result=await k.execute(id,params);assert.equal(result.ok,true,JSON.stringify(result))}});
 test('entradas internas en ambos teléfonos y shell',async()=>{for(const [path,needle] of [['site/index.html',"KeloPhone.open('academy')"],['site/kelo-phone.js',"f.src='./academy/'"],['modules/virtual-office/src/App.tsx',"new URL('../academy/'"],['modules/virtual-office/src/PhoneHome.tsx','onAcademy']])assert.ok((await fs.readFile(new URL('../'+path,import.meta.url),'utf8')).includes(needle));});
 test('importador revisado preserva código, no incorpora medios ni enlaces activos',async()=>{const {adaptMarkdown,importReviewedLesson}=await import('../site/academy/importer.mjs');const md='## Tema\nTexto [referencia](https://e.test)\n![foto](a.png)\n```js\nif (x < 3 && y > 1) {}\n```\n## Otra\nNo';const out=adaptMarkdown(md,['Tema']);assert.ok(out.includes('x < 3 && y > 1'));assert.ok(!out.includes('https://'));assert.ok(!out.includes('foto'));assert.ok(!out.includes('Otra'));assert.throws(()=>adaptMarkdown(md,['Falta']));assert.throws(()=>importReviewedLesson({markdown:md,sections:['Tema'],source:{license:'unknown'}}))});
+
+import {buildPractice,gradePractice,recordPractice,activityStreak,calendarDay,achievements,resumeLesson,scoreRubric,coursePercent} from '../site/academy/learning-tools.mjs';
+import {blankDraft,blankLesson,moveLesson,validateDraft,loadDraft,saveDraft} from '../site/academy/authoring.mjs';
+test('Euron: examen mezclado preserva identidad de respuestas y no duplica XP',()=>{
+ const snapshot=buildPractice(course,()=>0), answers=Object.fromEntries(snapshot.map(q=>[q.id,q.options.find(o=>o.correct).id]));
+ assert.notEqual(snapshot[0].id,course.lessons[0].id);assert.equal(gradePractice(snapshot,answers).percent,100);
+ assert.equal(gradePractice(snapshot,{[snapshot[0].id]:'invented'}).percent,0);
+ assert.throws(()=>gradePractice([snapshot[0],snapshot[0]],answers));
+ const state=recordPractice(emptyProgress(),course,gradePractice(snapshot,answers),1700000000000);
+ assert.equal(state.practice[course.id].bestPercent,100);assert.equal(learningStats(state,courses).xp,0);
+ assert.equal(recordPractice(state,course,gradePractice(snapshot,{})).practice[course.id].passed,true);
+});
+test('progreso, rachas y reanudación',()=>{
+ assert.equal(coursePercent(999,1000),99);assert.equal(coursePercent(0,0),0);
+ assert.equal(activityStreak(['2026-12-03','2026-12-04','2026-12-04'],'2026-12-05'),2);
+ assert.equal(activityStreak(['2026-12-01'],'2026-12-05'),0);
+ const now=new Date(2026,11,5,12).getTime();
+ const state=recordAnswer(emptyProgress(),course,l,l.quiz.correct,now).state;
+ assert.equal(state.activityDays[0],calendarDay(now));assert.equal(resumeLesson(course,state).id,course.lessons[1].id);
+ assert.equal(achievements(state,courses,now).badges[0].earned,true);
+});
+test('Paper: rúbrica limitada a criterios declarados',()=>{
+ const c=[{id:'a',max:2},{id:'b',max:2}];assert.equal(scoreRubric(c,{a:2,b:1,extra:99}).percent,75);
+ assert.throws(()=>scoreRubric(c,{a:3,b:1}));assert.throws(()=>scoreRubric(c,{a:1}));assert.throws(()=>scoreRubric([c[0],c[0]],{a:1}));
+});
+test('autoría local: reordenar, persistir y exigir contenido antes de exportación',()=>{
+ const d=blankDraft();d.lessons.push({...blankLesson(),title:'Segunda'});
+ assert.equal(moveLesson(d,1,0).lessons[0].title,'Segunda');assert.throws(()=>moveLesson(d,0,2));assert.throws(()=>validateDraft(d,{complete:true}));
+ const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+ assert.equal(saveDraft(storage,d),true);assert.deepEqual(loadDraft(storage),d);
+ const ready={title:'Curso propio',description:'Descripción',category:'Ventas',lessons:[{title:'Lección',body:'Contenido educativo original. '.repeat(5),question:'¿Qué aprendiste?',options:['Uno','Dos','Tres'],correct:0,explanation:'Explicación'}]};
+ assert.deepEqual(validateDraft(ready,{complete:true}),ready);assert.throws(()=>validateDraft({...ready,lessons:[{...ready.lessons[0],options:['Uno',' Uno ','Tres']}]},{complete:true}));
+});
+test('cinco nuevas capacidades Evergreen invocables',async()=>{
+ const k=createKelo();k.register(ACADEMY_CAPABILITIES);
+ for(const [id,params] of [['academy.practice.build',{course,seed:1}],['academy.practice.grade',{questions:buildPractice(course,()=>0),answers:{}}],['academy.learning.achievements',{state:emptyProgress(),courses,now:1700000000000}],['academy.rubric.score',{criteria:[{id:'a',max:2}],ratings:{a:1}}],['academy.author.validate',{draft:blankDraft()}]]){
+  const r=await k.execute(id,params);assert.equal(r.ok,true,JSON.stringify(r));
+ }
+});

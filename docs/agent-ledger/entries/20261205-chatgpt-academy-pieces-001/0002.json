@@ -1,0 +1,61 @@
+{
+  "task": "20261205-chatgpt-academy-pieces-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "branch": "agent/chatgpt/academy-pieces",
+  "base": "9ae302295af55bc54234eea92ffc0ecbbed302a2",
+  "summary": "Piezas LMS integradas localmente con pruebas y atribución",
+  "paths": [
+    "site/academy/",
+    "modules/academy/",
+    "tests/academy.test.mjs",
+    "packages/kelo-core/contracts.lock.json",
+    "docs/KELO-ACADEMY.md",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/ROADMAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "tests/academy-browser.py",
+    "docs/KELO-CAPABILITIES.md"
+  ],
+  "changes": [
+    "Examen por instantánea y rachas adaptados de Euron; reanudar/navegar Headless, rúbrica Paper, constancia aislada Mentingo, currículo local Euron Multi: reimplementaciones",
+    "Ocho capacidades Academy; 5 nuevas; fuentes MIT preservadas",
+    "Autoría borrador local no publicación; 7 rutas y 16 lecciones se mantienen"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "12 de 12"
+    },
+    {
+      "command": "npm test --prefix packages/kelo-core",
+      "result": "PASS",
+      "evidence": "26 de 26"
+    },
+    {
+      "command": "Guardian manifests + contracts",
+      "result": "PASS",
+      "evidence": "13 contratos compatibles"
+    },
+    {
+      "command": "python tests/academy-browser.py",
+      "result": "SKIP",
+      "evidence": "Ejecutable chromium sin binario; prueba CI ampliada"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-actions-academy-import-47547977457-1/0002"
+  ],
+  "next": "Ejecutar CI remoto, verificar navegador y publicar",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T17:35:11.989Z",
+  "previous": "5bed022a57bf4d2cee5f000631ab5d1d159d529bc303681e09c4a300e365c3e4"
+}

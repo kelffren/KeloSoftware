@@ -1,0 +1,72 @@
+{
+  "task": "20261205-chatgpt-academy-pieces-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "FINISH",
+  "branch": "agent/chatgpt/academy-pieces",
+  "base": "9ae302295af55bc54234eea92ffc0ecbbed302a2",
+  "summary": "Fase 1 de despiece probada con Chromium móvil en CI",
+  "paths": [
+    "site/academy/",
+    "modules/academy/",
+    "tests/academy.test.mjs",
+    "packages/kelo-core/contracts.lock.json",
+    "docs/KELO-ACADEMY.md",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/ROADMAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "tests/academy-browser.py",
+    "docs/KELO-CAPABILITIES.md"
+  ],
+  "changes": [
+    "Examen por instantánea y rachas adaptados de Euron; reanudar/navegar Headless, rúbrica Paper, constancia aislada Mentingo, currículo local Euron Multi: reimplementaciones",
+    "Ocho capacidades Academy; 5 nuevas; fuentes MIT preservadas",
+    "Autoría borrador local no publicación; 7 rutas y 16 lecciones se mantienen",
+    "PR #88 f0921bb2170b4f21c8908f9c3d4e792e6c4afdda: CI remoto satisfactorio; atribuciones y pruebas preservadas"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "12 de 12"
+    },
+    {
+      "command": "npm test --prefix packages/kelo-core",
+      "result": "PASS",
+      "evidence": "26 de 26"
+    },
+    {
+      "command": "Guardian manifests + contracts",
+      "result": "PASS",
+      "evidence": "13 contratos compatibles"
+    },
+    {
+      "command": "python tests/academy-browser.py",
+      "result": "SKIP",
+      "evidence": "Ejecutable chromium sin binario; prueba CI ampliada"
+    },
+    {
+      "command": "Modular checks 47548731711",
+      "result": "PASS",
+      "evidence": "Chromium 390px: examen, rúbrica, constancia, autoría/exportación, persistencia y flujos previos"
+    },
+    {
+      "command": "Inbox CI 47548731640 y Agent Ledger 47548731706",
+      "result": "PASS",
+      "evidence": "jobs completados success"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-actions-academy-import-47547977457-1/0002"
+  ],
+  "next": "Fusionar y confirmar despliegue; siguientes capacidades autenticación, tutor, medios, comercio y catálogo",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-05T17:36:28.673Z",
+  "previous": "ac920a5b70f7e70e46de2f326a5084780375b96a77f969d0d6836169b54306d3"
+}
