@@ -21,6 +21,8 @@ No es certificación técnica. Conservar ideas aunque aún no sean viables; sepa
 
 | I014 / 2026-12-04 | DECISIÓN | Conservar catálogo de 100 funcionalidades para «Haz mucho dinero desde tu teléfono», diez familias y propuesta Money Engine; selección futura del fundador. | [Catálogo](KELO-FEATURE-CATALOG.md), F001–F100; prioridad sugerida no aprobada. Commit 7dd6f8b. |
 
+| I015 / 2026-12-04 | EN INVESTIGACIÓN | KELO First Sale: reducir tiempo hasta primera venta mediante formación gratuita, ofertas validadas, leads de comercios y comisiones transparentes. | [Investigación y piloto](KELO-FIRST-SALE.md), commit 3726f5d; sin garantía de ingresos ni piloto autorizado. |
+
 ## Plantilla para futuras entradas
 ID estable | fecha | agente/fuente accesible | módulo | estado | idea y problema | alternativas | decisión y razón (si existe) | fuente/enlace | hipótesis comercial/coste/KPI | dependencias/riesgos | acción siguiente | evidencia/commit.
 
