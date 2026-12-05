@@ -23,7 +23,7 @@ Rediseño de KELO Academy con piezas cosechadas de la carpeta. Nada AGPL ni de l
 | Paquete | Qué trae | De dónde | Dónde se usa |
 |---|---|---|---|
 | `@kelo/motion` (+12 animaciones, 20 en total) | `spin`; `pulse-dot`; `shimmer-sweep`, `progress-sweep`, `text-shimmer`; `orbit`, `breathe`, `halo-pulse`, `float`, `wave`, `equalizer`, `question-fade` | Euron Open LMS (spinner), Headless LMS (`pulseDot`), Mentingo (`shimmer-sweep-45deg`, `evaluation-progress`, `loading-text-shimmer`), Euron Multi-Tenant (`onb-*`, `notfound-*`, `muEq`, `questionFade`) | spin en cargadores; pulse-dot en el estado del tutor; shimmer-sweep en el banner de Explorar y el «Continuar»; progress-sweep al identificar un archivo en Multimedia; text-shimmer en el texto de carga inicial; orbit en el banner; breathe en el logo; halo-pulse y wave en el tutor; float en las ilustraciones; equalizer en el reproductor; question-fade en la pregunta del quiz; fade-in/fade-out en la guía del tutor y la carga; slide-in-left/right al pasar de lección |
-| `@kelo/assets` | 75 iconos (40 Lucide ISC de pdfcraft, 29 Tabler-style de EmbedPDF, 17 propios) y 4 ilustraciones propias | pdfcraft-rust, EmbedPDF (solo geometría de iconos; nada de su visor ni servidor) | pestañas, tarjetas, medallas, estados vacíos, tutor |
+| `@kelo/assets` | 75 iconos (40 Lucide ISC de pdfcraft, 29 Tabler-style de EmbedPDF, 17 propios) y 7 ilustraciones propias | pdfcraft-rust, EmbedPDF (solo geometría de iconos; nada de su visor ni servidor) | pestañas, tarjetas, medallas, estados vacíos, tutor |
 | `@kelo/ui` | avatar con color estable, skeleton, spinner, estado vacío, badge, chips de estadística, barra y anillo de progreso, progreso por lección, pestañas deslizables, portada y tarjeta de curso, héroe «Retoma donde lo dejaste», medalla, navegación de pie, loader con texto en secuencia | Euron Open LMS, Headless LMS, Mentingo, Paper LMS (solo idea de diseño) | toda la Academia |
 
 `site/shared/` es la copia publicable de los tres paquetes (GitHub Pages solo publica `site/`); `node scripts/sync-kelo-shared.mjs` la regenera y un test avisa si se desvía. Otro test exige que cada animación del catálogo se use en alguna pantalla.
@@ -39,3 +39,15 @@ Mismo enfoque aplicado al shell de KeloSoftware (Inicio, navegación, tarjetas d
 | `@kelo/motion` `breathe`, `float`, `halo-pulse`, `orbit`, `shimmer-sweep`, `pulse-dot` | ya cosechadas en fase 2 | fondo animado del login e Inicio, punto de salud, skeleton |
 
 Datos de comunidad, solo reales: equipo, actividad y solicitudes vienen del RPC `kelo_home` que ya usaba la app; «lecciones dominadas» viene del progreso local de la Academia en este navegador (y se rotula así); el panel del login muestra el tamaño real del catálogo de la Academia. Sin datos → «Sé el primero» o estado vacío. No se inventan usuarios ni cifras; no hay datos nuevos recogidos. Movimiento reducido respetado (contador instantáneo, sin animación). Prueba: `tests/shell-layout.py` (390×844 y 1280×800, sin recorte, error visible, `aria-busy`, Inicio desde `kelo_home` simulado).
+
+## Fase 4 · KeloLingo (2026-12-05)
+Puerto de Lingo (sanidhyy/duolingo-clone @ d55da958, MIT) a un módulo estático evergreen en `site/lingo/`, con ventana flotante como la Academia y pestaña en Academy. React/Next/Clerk/Stripe/Drizzle se reescribieron en ESM + DOM + tokens KELO. El progreso vive en este navegador (modo invitado, aviso en pantalla); no hay pagos.
+
+| Pieza | De dónde | Dónde se usa |
+|---|---|---|
+| Motor: vidas (máx. 5), recarga 10 XP, +10 XP por acierto, misiones, práctica | `constants.ts`, `actions/challenge-progress.ts`, `actions/user-progress.ts`, `db/queries.ts` | `site/lingo/engine.mjs` |
+| `@kelo/ui` juego: `lessonNode`, `optionCard`, `heartsMeter`, `xpChip`, `questCard`, `leaderboardRow`, `celebrate` | `lesson-button.tsx`, `card.tsx`, `quests.tsx`, leaderboard, confetti de la pantalla final | Inicio de ruta, lección, misiones, ranking |
+| Mascota (3 gestos), 6 personajes, 2 banderas | dibujo KELO (los SVG y audios de `public/` no se importaron: derechos no revisados) | `site/lingo/art.mjs`, `@kelo/assets` |
+| Sonidos de acierto/error/cierre y pronunciación | Web Audio y síntesis del navegador (no se copiaron wav/mp3) | `site/lingo/sounds.mjs` |
+
+Cursos semilla propios: Inglés desde cero (6 lecciones), Fonética del inglés americano (las 4 lecciones del primer KeloLingo, con migración de `kelo-lingo-v1`) y Atención al cliente KELO (3 lecciones). La clasificación solo muestra al aprendiz local. Pro es un interruptor gratuito, sin pagos. Autoría local con export/import JSON. Atribución: `site/lingo/NOTICE.md`.

@@ -11,10 +11,12 @@ Framework-free UI components for KELO surfaces (vanilla DOM + CSS, zero dependen
 
 | `greeting`, `avatarStack`, `countUp`, `liveCounter`, `presencePill`, `activityFeed`, `backdrop`, `brandPanel`, `toolCard` (community / "alive" components; empty input → `null` so callers show honest empty states, never invented data; count-up is instant under reduced motion) | Euron Open LMS avatar group; Euron Multi-Tenant `BespokeAccountingHero`, console activity feed, `AuthBrandPanel`, onboarding `onb-*` scene | MIT |
 
+| `lessonNode`, `pathOffset`, `optionCard`, `heartsMeter`, `xpChip`, `questCard`, `leaderboardRow`, `celebrate` (game / KeloLingo components; locked nodes disabled; confetti skipped under reduced motion) | sanidhyy/duolingo-clone `lesson-button.tsx`, `card.tsx`, `user-progress.tsx`, `quests.tsx`, leaderboard page, finish-screen confetti | MIT |
+
 Nothing is copied verbatim: the originals are React/Tailwind; these are re-implemented as DOM builders with `ku-` classes. Upstream URL/SHA and licenses: `NOTICE.md`, `licenses/`. Icons and illustrations live in `@kelo/assets`; animations in `@kelo/motion`.
 
 ```js
 import '…/kelo-motion/src/motion.css'; import '…/kelo-ui/src/tokens.css'; import '…/kelo-ui/src/ui.css';
 import { courseCard, segmentedControl, progressRing, emptyState } from '…/kelo-ui/src/index.js';
 ```
-Used by: KELO Academy window (`site/academy`) and the main shell — login and Inicio (`site/live.js`, `site/core/community-home.js`) — via the synced copy in `site/shared/`. `scope.css` scopes the tokens to `.ku-scope` (add `.ku-light` to pin the light theme) for pages that already have their own styles. Tests: `npm test` (pure logic + DOM builders on a minimal fake DOM); browser smoke in `tests/academy-browser.py`.
+Used by: KELO Academy (`site/academy`), KeloLingo (`site/lingo`) and the main shell (login and Inicio) — via the synced copy in `site/shared/`. `scope.css` scopes the tokens to `.ku-scope` (add `.ku-light` to pin the light theme) for pages that already have their own styles. Tests: `npm test` (pure logic + DOM builders on a minimal fake DOM); browser smoke in `tests/academy-browser.py`.
