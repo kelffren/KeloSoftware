@@ -98,3 +98,5 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - 2026-12-05 UTC | ChatGPT | KELO Interpreter | Founder authorized merge to main; automatic browser phrase translation and TTS | 9698786 / PR #67 | Merge confirmed; runtime NO PROBADO | Pages deployment, physical tests, meeting routing and Vosk/Apertium pending. No new spend.
 
 - 2026-12-05 UTC | ChatGPT | Interpreter | Typed fallback and meeting shortcut | 81a8fec, 86352ce | NO PROBADO | Verify build, URL, browser support and real meeting audio integration; $0 new spend.
+
+- 2026-12-05 UTC | ChatGPT | Founder clone convention recorded in AGENTS; OpenVoice/MeloTTS source import workflow 83ae504 | execution pending verification; Windows adaptation reference https://github.com/pedronav17/OpenVoice-Voice-Cloner (redistribution license not verified). No model weights or runtime installation; consent required for voice cloning; $0 new authorized spend.
