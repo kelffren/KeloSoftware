@@ -106,3 +106,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## KELO AI — núcleo multimodelo
 - Interfaz independiente: `site/core/kelo-ai-chat.js` (`mountKeloAI`), `site/core/kelo-ai-chat.css`; montada desde `site/core/sales-coach.js` y botón `openKeloAI`. Historial efímero en memoria, se elimina en logout.
 - Motor: `src/ai-gateway/sales-coach.mjs` (`models`, `freeChat`, `groqModels`); GET `/coach-api/models`, POST `/coach-api/free-chat`, ambos admin. Models.dev aporta metadatos; Groq verifica IDs en catálogo oficial; otros proveedores solo modelo configurado y aprobado. Auto fallback solo dentro de Groq. Sin herramientas ni persistencia. Ver [arquitectura](KELO-AI-ARCHITECTURE.md).
+
+## Inversiones
+- `site/index.html` enlace a `site/investments/index.html`; `site/investments/panel.js` consulta vPIC y calcula oferta máxima. [Mandato Auto Intelligence](KELO-AUTO-INTELLIGENCE.md). Scraper, histórico y ranking pendientes.
