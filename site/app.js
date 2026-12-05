@@ -153,6 +153,7 @@ async function refreshHome(){
     const data=await request(base+'/rest/v1/rpc/kelo_home',{method:'POST',headers:headers(),body:'{}'});
     if(epoch!==homeEpoch||$('homeView').hidden)return;
     const signature=JSON.stringify(data);
+    window.dispatchEvent(new CustomEvent('kelo:home-data',{detail:{requests:Number(data?.requests)||0,admin:admin()}}));
     if(homeSignature===signature)return;
     const task=homeAction(data,admin());
     drawHome(host,{...data,...task},{team:()=>showView(admin()?'admin':'connect'),primary:async()=>{
