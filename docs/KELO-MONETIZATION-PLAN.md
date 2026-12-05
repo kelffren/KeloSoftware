@@ -58,3 +58,6 @@ Revisión semestral: primera revisión objetivo 2027-06-04. Consolidar duplicado
 
 ## 6. Gate constitucional de monetización
 Cada ficha comercial debe incluir impacto sobre edición gratuita, acceso formativo, derechos de redistribución, costes externos, remuneración humana y evidencia de cumplimiento. Si falla, reformular o bloquear. Medir la proporción de formación gratuita por inventario y duración según criterio constitucional propuesto, sin duplicados; informar sesiones privadas aparte. Priorizar autoalojamiento documentado y cobrar valor adicional gestionado. No activar licencias, gastos, cobros ni contratación sin aprobación. Salón de estudio: piloto de conferencias gratuitas voluntarias y tutorías remuneradas opcionales, con calendario, consentimiento y moderación; implementación pendiente.
+
+## 7. Catálogo de expansión económica
+[KELO-FEATURE-CATALOG.md](KELO-FEATURE-CATALOG.md) conserva F001–F100 y Money Engine, con hipótesis de monetización y KPI por familia. Antes de seleccionar/implementar cada función, completar ficha individual conforme a secciones 5–6; mantener edición gratuita, formación 80/20 y no activar cobros ni gastos. Las prioridades sugeridas no han sido aprobadas. No equivale a 100 fuentes de ingresos ni a 100 funciones implementadas.
