@@ -1,5 +1,5 @@
 import {applyMediaTick,mediaProgress,mediaType,mediaIdentity,createMediaStore} from './media.mjs';
-const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+import {el,equalizer,indeterminateBar} from './ui.mjs';
 export function mediaScreen(box,storage){
  const store=createMediaStore(storage),host=el('section',undefined,'reader media-panel'),picker=el('input'),msg=el('p','Elige un archivo de audio o vídeo de tu dispositivo.','muted'),area=el('div');
  picker.type='file';picker.accept='video/mp4,video/webm,video/ogg,video/quicktime,audio/*';picker.setAttribute('aria-label','Seleccionar material multimedia');msg.setAttribute('role','status');
@@ -7,7 +7,7 @@ export function mediaScreen(box,storage){
  let generation=0,dispose=()=>{};
  picker.onchange=async()=>{
   const current=++generation;dispose();dispose=()=>{};area.replaceChildren();const file=picker.files?.[0];if(!file)return;
-  try{const kind=mediaType(file);msg.textContent='Identificando archivo local…';const id=await mediaIdentity(file);if(current!==generation||!host.isConnected)return;
+  try{const kind=mediaType(file);msg.textContent='Identificando archivo local…';area.replaceChildren(indeterminateBar({label:'Identificando archivo'}));const id=await mediaIdentity(file);if(current!==generation||!host.isConnected)return;
    let state=store.get(id),last=0,lastAt=performance.now(),steady=false,disposed=false,lastSaved=0;
    const player=el(kind);player.controls=true;player.preload='metadata';if(kind==='video')player.playsInline=true;
    const src=URL.createObjectURL(file);player.src=src;
@@ -23,7 +23,7 @@ export function mediaScreen(box,storage){
    const controls=el('div',undefined,'actions');controls.append(speed,start);
    let captionUrl=null;
    if(kind==='video'){const caption=el('input');caption.type='file';caption.accept='.vtt,text/vtt';caption.setAttribute('aria-label','Subtítulos WebVTT opcionales');caption.onchange=()=>{const f=caption.files?.[0];if(!f||f.size>1024*1024||!(/\.vtt$/i.test(f.name)||f.type==='text/vtt')){msg.textContent='Selecciona subtítulos WebVTT de hasta 1 MB.';return}player.querySelector('track')?.remove();if(captionUrl)URL.revokeObjectURL(captionUrl);captionUrl=URL.createObjectURL(f);const track=el('track');track.kind='subtitles';track.label='Subtítulos locales';track.srclang='es';track.default=true;track.src=captionUrl;player.append(track);};controls.append(caption)}
-   area.append(title,player,meter,stats,controls);paint();
+   const eq=equalizer();title.append(eq.element);for(const [evt,on] of [['play',true],['pause',false],['ended',false]])player.addEventListener(evt,()=>eq.setPlaying(on));area.replaceChildren(title,player,meter,stats,controls);paint();
    const flush=()=>{if(!disposed){tick();save()}};
    window.addEventListener('pagehide',flush);const observer=new MutationObserver(()=>{if(!host.isConnected)dispose()});observer.observe(box,{childList:true});
    dispose=()=>{if(disposed)return;flush();disposed=true;observer.disconnect();window.removeEventListener('pagehide',flush);player.pause();player.removeAttribute('src');player.load();URL.revokeObjectURL(src);if(captionUrl)URL.revokeObjectURL(captionUrl)};

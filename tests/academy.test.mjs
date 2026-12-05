@@ -92,3 +92,17 @@ test('tres nuevas capacidades Evergreen multimedia y tutor',async()=>{
   const r=await k.execute(id,params);assert.equal(r.ok,true,JSON.stringify(r));
  }
 });
+
+test('site/shared mirrors packages/ (run: node scripts/sync-kelo-shared.mjs)',async()=>{
+ const {sync}=await import('../scripts/sync-kelo-shared.mjs');
+ assert.deepEqual(sync({check:true}),[]);
+});
+test('every KELO motion in the catalog is used by a screen or component',async()=>{
+ const {MOTIONS}=await import('../packages/kelo-motion/src/index.js');
+ const {readdirSync,readFileSync,statSync}=await import('node:fs');
+ const {join}=await import('node:path');
+ const walk=d=>readdirSync(d).flatMap(n=>{const p=join(d,n);return statSync(p).isDirectory()?walk(p):/\.(m?js|tsx?)$/.test(n)?[p]:[]});
+ const sources=['site/academy','packages/kelo-ui/src','packages/kelo-assets/src','modules/virtual-office/src'].flatMap(walk).map(f=>readFileSync(f,'utf8')).join('\n')+readFileSync('site/academy/index.html','utf8');
+ const unused=Object.keys(MOTIONS).filter(name=>!sources.includes('kelo-motion-'+name)&&!new RegExp(`(motionClass|playMotion)\\([^)]*['"]${name}['"]`).test(sources));
+ assert.deepEqual(unused,[],'motions defined but never used: '+unused);
+});

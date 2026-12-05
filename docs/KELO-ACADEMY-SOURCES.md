@@ -55,3 +55,6 @@ Avisos MIT completos junto al runtime: `site/academy/LICENSE-{EURON,HEADLESS,PAP
 ### UI Sources (2026-12-05)
 - Lingo y LMS Front: MIT verificados. Workflow actualizado para importacion estatica. Catalogar camino de aprendizaje, gamificacion, catalogo, paneles y reproductor para despiece Evergreen.
 - Ucademy: solo referencia (All rights reserved). Buscar alternativa MIT si se requieren componentes de admin/marketplace.
+
+### UI harvest phase 2 (2026-12-05)
+Componentes, iconos y animaciones de la Academia vienen de `packages/kelo-ui`, `kelo-assets` y `kelo-motion` (copias publicables en `site/shared/`). Orígenes por componente en `packages/*/NOTICE.md`: Euron Open LMS @612cbe22, Headless LMS @9c484435, Mentingo @e09759f2, Euron Multi-Tenant @0ff040b8 (MIT); Lucide vía pdfcraft @e98542a0 (ISC); iconos Tabler vía EmbedPDF @909b4f2b (MIT/Apache-2.0, solo geometría); Paper LMS @543c3417 solo como idea de diseño. Ilustraciones y paleta: propias de KELO.

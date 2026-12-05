@@ -1,0 +1,67 @@
+{
+  "task": "20261205-grok-academy-ui-premium-470e57",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "branch": "agent/grok/academy-ui-premium",
+  "base": "4d06466a64a6f721a6e67268a65d7d4228e9e826",
+  "type": "FINISH",
+  "summary": "Academia rediseñada con UI reutilizable (kelo-ui, kelo-assets, kelo-motion) y copia publicable en site/shared; ventana flotante conservada",
+  "paths": [
+    "packages/kelo-ui/",
+    "packages/kelo-assets/",
+    "packages/kelo-motion/",
+    "site/shared/",
+    "site/academy/",
+    "site/kelo-phone.js",
+    "scripts/sync-kelo-shared.mjs",
+    "tests/academy.test.mjs",
+    "tests/academy-layout.py",
+    "docs/KELO-DESPIECE-TECNOLOGIAS.md",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [
+    "@kelo/ui: avatar, skeleton, spinner, estados vacíos, badges, chips, barras/anillos de progreso, pestañas deslizables, tarjeta/portada de curso, héroe, medallas, footer nav, loader en secuencia (Euron Open LMS, Headless LMS, Mentingo, Paper LMS idea; MIT)",
+    "@kelo/assets: 69 iconos (Lucide ISC, Tabler-style de EmbedPDF, propios) y 4 ilustraciones propias",
+    "@kelo/motion: +12 animaciones con ORIGINS (Headless, Mentingo, Euron Multi-Tenant; MIT)",
+    "Academia reescrita sobre los paquetes; cromo de ventana KeloPhone refinado sólo con CSS",
+    "Pruebas: deriva de site/shared, uso de animaciones y layout 390x844 sin recortes"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test packages/kelo-{motion,assets,ui,voice}/test",
+      "result": "PASS",
+      "evidence": "7+4+10+10"
+    },
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "18/18"
+    },
+    {
+      "command": "python3 tests/academy-browser.py",
+      "result": "PASS",
+      "evidence": "Chromium 390px"
+    },
+    {
+      "command": "python3 tests/academy-layout.py",
+      "result": "PASS",
+      "evidence": "7 pestañas y ventana 300x420/240x360 sin recortes"
+    },
+    {
+      "command": "modules/virtual-office npm test + build + check-bundle + validate-manifests + check-contracts",
+      "result": "PASS",
+      "evidence": "153/153; bundle OK; 18 capacidades"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Añadir tests de paquetes a modular-checks.yml con credencial con permiso workflow; resolver el FINISH sin START de 20261205-grok-academy-ui-import que deja Agent Ledger en rojo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T19:01:43.923Z",
+  "previous": "f59b7bf9faade15b5034d0d09e70d9a93f9456bc6a552f2706990a5481de39f9"
+}

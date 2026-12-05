@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DURATIONS, EASINGS, MOTIONS, motionClass, motionNames, playMotion, prefersReducedMotion } from '../src/index.js';
+import { DURATIONS, EASINGS, MOTIONS, ORIGINS, motionClass, motionNames, playMotion, prefersReducedMotion } from '../src/index.js';
 
 const css = readFileSync(new URL('../src/motion.css', import.meta.url), 'utf8');
 const ms = value => Number(/^(\d+)ms$/.exec(value)?.[1]);
@@ -50,4 +50,9 @@ test('playMotion uses the Web Animations API and respects reduced motion', () =>
 test('prefersReducedMotion is safe without a window', () => {
   assert.equal(prefersReducedMotion(undefined), false);
   assert.equal(prefersReducedMotion({ matchMedia: () => { throw new Error('no'); } }), false);
+});
+
+test('every motion declares its origin and the origin names a licence', () => {
+  assert.deepEqual(Object.keys(ORIGINS).sort(), Object.keys(MOTIONS).sort());
+  for (const [name, origin] of Object.entries(ORIGINS)) assert.match(origin, /\(MIT\)/, name);
 });

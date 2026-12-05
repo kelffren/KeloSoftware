@@ -25,6 +25,19 @@
 @keyframes kelo-slide-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes kelo-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes kelo-shimmer { 0% { opacity: 1; } 50% { opacity: 0.55; } 100% { opacity: 1; } }
+/* Harvested set (origins in src/index.js ORIGINS). */
+@keyframes kelo-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes kelo-pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes kelo-shimmer-sweep { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+@keyframes kelo-progress-sweep { from { transform: translateX(-110%); } to { transform: translateX(310%); } }
+@keyframes kelo-text-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes kelo-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes kelo-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes kelo-halo-pulse { 0%, 100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 0.62; transform: scale(1.12); } }
+@keyframes kelo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes kelo-wave { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes kelo-equalizer { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+@keyframes kelo-question-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 .kelo-motion-fade-in { animation: kelo-fade-in 150ms ease-out both; }
 .kelo-motion-fade-out { animation: kelo-fade-out 120ms ease-in both; }
@@ -34,6 +47,18 @@
 .kelo-motion-slide-up { animation: kelo-slide-up var(--kelo-duration-base) var(--kelo-ease-out) both; }
 .kelo-motion-rise { animation: kelo-rise var(--kelo-duration-entrance) var(--kelo-ease-gentle) both; }
 .kelo-motion-shimmer { animation: kelo-shimmer var(--kelo-duration-loop) var(--kelo-ease-standard) infinite; }
+.kelo-motion-spin { animation: kelo-spin 800ms linear infinite; }
+.kelo-motion-pulse-dot { animation: kelo-pulse-dot 1400ms var(--kelo-ease-standard) infinite; }
+.kelo-motion-shimmer-sweep { animation: kelo-shimmer-sweep 1600ms var(--kelo-ease-standard) infinite; }
+.kelo-motion-progress-sweep { animation: kelo-progress-sweep 1400ms linear infinite; }
+.kelo-motion-text-shimmer { animation: kelo-text-shimmer 3200ms var(--kelo-ease-standard) infinite; color: transparent; background: linear-gradient(90deg, currentColor 0%, currentColor 42%, #ffffffb3 50%, currentColor 58%, currentColor 100%) 200% 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; }
+.kelo-motion-orbit { animation: kelo-orbit 3200ms linear infinite; }
+.kelo-motion-breathe { animation: kelo-breathe 4800ms var(--kelo-ease-standard) infinite; }
+.kelo-motion-halo-pulse { animation: kelo-halo-pulse 5000ms var(--kelo-ease-standard) infinite; }
+.kelo-motion-float { animation: kelo-float 3000ms var(--kelo-ease-standard) infinite; }
+.kelo-motion-wave { animation: kelo-wave 1600ms var(--kelo-ease-standard) infinite; }
+.kelo-motion-equalizer { animation: kelo-equalizer 1000ms var(--kelo-ease-standard) infinite; transform-origin: bottom; }
+.kelo-motion-question-fade { animation: kelo-question-fade 220ms ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
   [class*="kelo-motion-"] { animation: none !important; }
