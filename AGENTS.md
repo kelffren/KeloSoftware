@@ -34,3 +34,6 @@ Aplica a ChatGPT, Grok, otros agentes y humanos. Estas instrucciones requieren q
 ## La Escalera y eliminación de esfuerzo humano
 - Leer [KELO Business Ladder](docs/KELO-BUSINESS-LADDER.md). Diseñar primero para el fundador como usuario real; identificar etapa empresarial, problema y esfuerzo eliminado. One Button First, fluidez, configuración automática segura y accesibilidad sin conocimientos técnicos.
 - Investigar flujos públicos de competidores y licencias compatibles; medir tiempo, clics, decisiones, errores y éxito antes/después. No confundir automatización con omitir consentimiento o seguridad. Facilitar independencia y portabilidad; no prometer ingresos. Pagos de terceros sin custodia propia como dirección de diseño, sujetos a validación y autorización.
+
+## Mandato del fundador: clonar tecnologías
+Cuando el fundador diga «clona», importar código fuente mediante GitHub Actions a `Tecnologías para Despiezar/<proyecto>/` en main, conservando licencia, URL y SHA upstream. No ejecutar código externo ni descargar pesos automáticamente. Si la licencia no permite redistribución, registrar referencia sin copiar. Verificar resultado de Actions antes de afirmar importación completada.
