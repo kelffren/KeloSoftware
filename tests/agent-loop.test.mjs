@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {runAgent,compactContext} from '../src/ai-gateway/agent-loop.mjs';
+test('executes allowed tool and returns final',async()=>{let calls=0;const r=await runAgent({messages:[],allowed:['doc'],tools:{doc:async()=>({ok:true})},decide:async()=>++calls===1?{type:'tool',name:'doc',args:{}}:{type:'final',text:'done'}});assert.equal(r.status,'complete');assert.equal(r.trace.length,1)});
+test('denies unapproved tools',async()=>{const r=await runAgent({messages:[],tools:{shell:()=>assert.fail()},decide:async()=>({type:'tool',name:'shell'})});assert.equal(r.reason,'tool_not_allowed')});
+test('blocks repeated actions',async()=>{const r=await runAgent({messages:[],allowed:['doc'],tools:{doc:()=>1},decide:async()=>({type:'tool',name:'doc',args:{}})});assert.equal(r.reason,'repeated_action')});
+test('context keeps recent messages',()=>{assert.deepEqual(compactContext([{role:'user',content:'old'},{role:'user',content:'new'}],{maxMessages:1}),{messages:[{role:'user',content:'new'}],omitted:1})});
