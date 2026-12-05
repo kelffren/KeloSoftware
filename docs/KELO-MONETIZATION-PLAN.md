@@ -91,3 +91,5 @@ Decisión del fundador: herramientas propias conectadas para operar desde el tel
 
 ### Tool Engine fase 3
 Comprador inicial fundador, después vendedor/empresa. Valor indirecto: ahorrar dos acciones y herramientas separadas para crear reel y folleto; MZ04 servicio creativo futuro no aprobado. Sin gasto nuevo, dependencias Pillow/FFmpeg existentes y CPU local; riesgos calidad visual, expiración y desconexión. Límite 10 s, 2 MiB, 2 hilos FFmpeg, cancelación solo en cola, reintentos sin duplicar generación. KPI éxito, tiempo y clics hasta archivo, RAM/CPU, retrabajo. 25/25 local y formatos reales; prueba física pendiente. No cobrar; constitución y edición gratuita preservadas.
+
+- 2026-12-05 UTC · ChatGPT · KELO AI responsive por contenedor: ajuste de menú, selector, historial, mensajes y compositor al ancho/alto real de la ventana; scroll interno y modo compacto. Comprador fundador/vendedor, valor indirecto: multitarea sin controles cortados; $0 gasto nuevo, CSS nativo, edición gratuita preservada. KPI acceso a controles a 270×240 y 480×560; riesgo Safari/teclado, validación visual pendiente. Cambio 9e4a258, sin cambio backend.
