@@ -51,7 +51,7 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 4. En el mismo cambio actualizar este índice si se añade, mueve, elimina o cambia responsabilidad de un archivo. Registrar estado, evidencia y bloqueo en memoria/roadmap.
 5. Si se desconoce ruta, marcar pendiente de localizar, nunca inventar. No usar porcentajes sin evidencia.
 ## Documentos canónicos
-[AGENTS](../AGENTS.md) · [Memoria](PROJECT_MEMORY.md) · [Roadmap](ROADMAP.md) · [Especificación](ESPECIFICACION-DE-SOFTWARE.md) · [Turbo](KELO-TURBO-ENGINE.md).
+[AGENTS](../AGENTS.md) · [Memoria](PROJECT_MEMORY.md) · [Roadmap](ROADMAP.md) · [Especificación](ESPECIFICACION-DE-SOFTWARE.md) · [Turbo](KELO-TURBO-ENGINE.md) · [Análisis técnico y traspaso](KELO-CODEBASE-ANALYSIS.md).
 Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaustivo de cada archivo ni auditoría de todos los despliegues.
 
 ## KELO Transfer
