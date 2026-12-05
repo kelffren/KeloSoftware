@@ -96,3 +96,5 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - 2026-12-05 UTC · ChatGPT · Verificación publicación KELO AI d9a06b8b791094dd693ccad9d5e8d6efb6596d3d: 23/23 Node PASS, Inbox CI 47478519625 PASS, Pages 47478519614 PASS, version.json coincide HTTP 200; Render dep-dc9p478jo6nc7395tf2g LIVE, /health 200 y /coach-api/models sin token 401. No prueba autenticada nueva ni visual (Chromium ausente). No gasto/credencial nueva. Próximo: fundador prueba selector y conversación en teléfono; SDK/agente pendientes.
 
 - 2026-12-05 UTC | ChatGPT | KELO Interpreter | Founder authorized merge to main; automatic browser phrase translation and TTS | 9698786 / PR #67 | Merge confirmed; runtime NO PROBADO | Pages deployment, physical tests, meeting routing and Vosk/Apertium pending. No new spend.
+
+- 2026-12-05 UTC | ChatGPT | Interpreter | Typed fallback and meeting shortcut | 81a8fec, 86352ce | NO PROBADO | Verify build, URL, browser support and real meeting audio integration; $0 new spend.
