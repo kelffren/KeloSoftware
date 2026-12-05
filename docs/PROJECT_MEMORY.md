@@ -100,3 +100,5 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - 2026-12-05 UTC · ChatGPT · Fundador solicita biblioteca raíz Tecnologías para Despiezar, independiente de Inversiones. Workflow corregido en db5f065; importación y licencias pendientes de verificar. Sin ejecución de código upstream ni gasto nuevo autorizado.
 
 - 2026-12-05 UTC · ChatGPT · Filosofía fundador: reutilizar capacidades por ID estable, cargar bajo demanda y limitar concurrencia. Registro, valoración y adaptador Cheerio creados (a897477, b9fb768, 6e6a6ec, 5eeda71). Tests escritos no ejecutados; dependencia Cheerio y otros cuatro adaptadores pendientes. Valor indirecto menor duplicación, KPI memoria/latencia y reutilización, riesgo saturación/errores; sin gasto, edición gratuita preservada. Próximo: workers aislados y pruebas.
+
+- 2026-12-05 UTC · ChatGPT · Objetivo fundador de 1M capacidades registrables; especificación y criterios de benchmark documentados. Sin prueba ni implementación de escala; siguiente catálogo persistente y workers. Cero gasto nuevo.
