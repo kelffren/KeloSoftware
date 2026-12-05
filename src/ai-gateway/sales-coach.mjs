@@ -1,5 +1,6 @@
 import {personalModels,personalChat} from './personal-connect.mjs';
 import {createToolEngine, PLAN_INSTRUCTION, executePlan} from './tool-engine.mjs';
+import {runAgent,agentContext,parseAgentDecision,NATIVE_AGENT_TOOLS,agentUsage} from './agent-loop.mjs';
 // Provider keys remain server-side. Cloud requests are development-only.
 export const PRESETS=Object.freeze({
  price:'Un cliente ficticio dice que el producto es demasiado caro. Sugiere una respuesta respetuosa y una pregunta para entender su presupuesto.',
@@ -63,6 +64,8 @@ async function invoke(p,messages,fetcher){
  return {text:answer.trim().slice(0,6000),provider:p.id,model,usage:{input:usage.prompt_tokens??usage.tokens?.input_tokens??null,output:usage.completion_tokens??usage.tokens?.output_tokens??null}};
 }
 const GROQ_MODELS=['openai/gpt-oss-20b','openai/gpt-oss-120b','llama-3.1-8b-instant','llama-3.3-70b-versatile'];
+const metadataNumber=x=>Number.isFinite(x)&&x>=0?x:null;
+function modelMetadata(id,m){const out={id,name:typeof m?.name==='string'?m.name:id,context:metadataNumber(m?.limit?.context)};if(!m)return out;const capabilities={};for(const key of ['tool_call','reasoning','attachment','structured_output'])if(typeof m[key]==='boolean')capabilities[key]=m[key];if(Object.keys(capabilities).length)out.capabilities=capabilities;const input=metadataNumber(m.cost?.input),output=metadataNumber(m.cost?.output);if(input!==null&&output!==null)out.catalogPrice={input,output,unit:'USD/1M tokens'};const limit=metadataNumber(m.limit?.output);if(limit!==null)out.output=limit;return out}
 const PROVIDER_NAMES={groq:'Groq',gemini:'Google Gemini',cloudflare:'Cloudflare',sambanova:'SambaNova',cohere:'Cohere',nvidia:'NVIDIA',ibm:'IBM watsonx'};
 async function groqModels(p,fetcher){
  const catalog=await json(fetcher,'https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+p.key}});
@@ -98,12 +101,13 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
    const source=meta?.[p.id==='gemini'?'google':p.id]?.models||{};
    const available=p.ready&&p.limit>(counts.get(p.id)||0)&&(cool.get(p.id)||0)<=now();
    const ids=p.ready?(p.id==='groq'&&live?[...new Set([p.model,...GROQ_MODELS])].filter(id=>live.has(id)):[p.model]):[];
-   return {id:p.id,name:PROVIDER_NAMES[p.id],configured:p.ready,available,remaining:p.ready?Math.max(0,p.limit-(counts.get(p.id)||0)):0,models:ids.map(id=>({id,name:typeof source[id]?.name==='string'?source[id].name:id,context:Number.isFinite(source[id]?.limit?.context)?source[id].limit.context:null})),catalogVerified:p.id==='groq'&&!!live};
+   return {id:p.id,name:PROVIDER_NAMES[p.id],configured:p.ready,available,remaining:p.ready?Math.max(0,p.limit-(counts.get(p.id)||0)):0,models:ids.map(id=>modelMetadata(id,source[id])),catalogVerified:p.id==='groq'&&!!live};
   });
   return {providers:rows,catalog:{source:'models.dev',available:!!meta,providers:meta?Object.keys(meta).length:0,models:meta?Object.values(meta).reduce((sum,p)=>sum+Object.keys(p?.models||{}).length,0):0}};
  }
  function rollover(){const d=new Date(now()).toISOString().slice(0,10);if(d!==day){day=d;counts.clear();cool.clear()}}
  function reserve(k,max){const n=counts.get(k)||0;if(n>=max)return false;counts.set(k,n+1);return true}
+ function reserveChat(user,p){rollover();const key='user:'+user;if((counts.get(key)||0)>=10||(counts.get(p.id)||0)>=p.limit)return false;return reserve(key,10)&&reserve(p.id,p.limit)}
  const status=()=>{rollover();return providers.map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))};
  async function chat(user,body){
   rollover();
@@ -138,7 +142,19 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
    const live=await groqModels(p,fetcher).catch(()=>null);
    if(!live?.has(model))throw Object.assign(Error('Modelo no disponible en el catálogo actual'),{status:503});
   }
-  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserve('user:'+user,10)||!reserve(p.id,p.limit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION+(user===env.COMPUTER_OWNER_ID?toolBridge?.instruction()||'':''):'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher);return {...answer,...(body.toolMode===true?executePlan(answer.text,user===env.COMPUTER_OWNER_ID?toolBridge:null):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
+  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserveChat(user,p))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{
+  if(body.agentMode===true){
+   // Explicit mode only: every additional model request consumes existing quotas.
+   // No fallback, paid provider discovery, MCP, PC jobs or external writes in this mode.
+   let calls=0,last=null;const selected={...p,model:model==='auto'?p.model:model};
+   const result=await runAgent({messages:raw,tools:NATIVE_AGENT_TOOLS,allowed:Object.keys(NATIVE_AGENT_TOOLS),decide:async state=>{
+    if(calls>0&&((cool.get(p.id)||0)>now()||!reserveChat(user,p)))throw Object.assign(Error('Cuota agotada'),{status:429});
+    calls++;try{last=await invoke(selected,agentContext(state),fetcher)}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw e}return parseAgentDecision(last.text);
+   }});
+   const descriptions={quota:'Cuota agotada',model_failed:'Proveedor no disponible',tool_not_allowed:'Respuesta o herramienta no autorizada',step_budget:'Límite de pasos alcanzado',repeated_action:'Acción repetida detenida',invalid_arguments:'Argumentos inválidos',tool_failed:'Herramienta no disponible'};
+   return {provider:p.id,model:last?.model||selected.model,mode:'cloud-chat',latencyMs:now()-start,text:result.status==='complete'?result.text:'Agente detenido: '+(descriptions[result.reason]||'No completado')+'. Los archivos ya generados siguen disponibles.',artifacts:result.artifacts,agent:{status:result.status,reason:result.reason,calls,steps:result.trace.map(({name,status})=>({name,status})),omitted:result.omitted,...agentUsage(raw)}};
+  }
+  const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION+(user===env.COMPUTER_OWNER_ID?toolBridge?.instruction()||'':''):'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher);return {...answer,...(body.toolMode===true?executePlan(answer.text,user===env.COMPUTER_OWNER_ID?toolBridge:null):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
  }
  return {status,chat,freeChat,models,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
 }
