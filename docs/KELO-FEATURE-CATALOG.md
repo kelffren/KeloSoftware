@@ -187,3 +187,6 @@ F001, F006, F013, F021, F028, F039, F073, F081, F085 y F086. El fundador aún no
 
 ## Gestión del backlog
 Para cada ID seleccionado, registrar estado (PROPUESTA / DECISIÓN / EN INVESTIGACIÓN / IMPLEMENTADO / VERIFICADO / BLOQUEADO / DESCARTADO), necesidad, usuario, responsable, prioridad del fundador, dependencias, ruta/símbolo real, demo/real, criterio de aceptación, hipótesis comercial, coste, KPI, fuentes oficiales fechadas, compatibilidad constitucional y evidencia/commit. Investigar con tiempo autorizado y actualizar documentos junto al cambio. En revisión semestral (objetivo 2027-06-04), consolidar o archivar conservando IDs e historial. No es una automatización activa.
+
+## Investigación relacionada
+[KELO First Sale](KELO-FIRST-SALE.md): hipótesis de primera oportunidad comercial en 24 horas, referencias Hormozi, plataformas y repositorios, piloto y métricas. Propuesta sin ejecución autorizada; vincula F001/F002/F006/F013/F031/F038/F039/F073/F085/F086.
