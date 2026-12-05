@@ -1,0 +1,33 @@
+{
+  "task": "20261205-grok-home-mockup-t49u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "branch": "feat/home-mockup",
+  "base": "7529e4204b4ebb8ff4a000d29604d277e2af4baf",
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/app.js",
+    "site/assets/home/",
+    "site/core/home-screen.js",
+    "site/core/sales-coach.js",
+    "site/home.css",
+    "site/index.html",
+    "site/pwa-update.js"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261205-grok-shell-community-7c1e/0002"
+  ],
+  "type": "START",
+  "summary": "Rehacer la pantalla de Inicio de KELO Business OS igual que la maqueta del dueño (móvil y escritorio), en kelffren/KeloSoftware",
+  "changes": [],
+  "tests": [],
+  "next": "Implementar Inicio, comparar con la maqueta, verificar en Pages y cerrar con evidencia",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T20:44:40.195Z",
+  "previous": null
+}
