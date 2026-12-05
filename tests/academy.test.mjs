@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {createKelo} from '../packages/kelo-core/src/index.js';
-import {ACADEMY_CAPABILITIES} from '../site/academy/capabilities.mjs';
+import {ACADEMY_CAPABILITIES} from '../modules/academy/capabilities.mjs';
 import {original} from '../site/academy/original.mjs';
 import {validateCatalog,searchCourses,recordAnswer,emptyProgress,learningStats,createStore,courseProgress} from '../site/academy/engine.mjs';
 const imported=JSON.parse(await fs.readFile(new URL('../site/academy/imported.json',import.meta.url),'utf8'));
