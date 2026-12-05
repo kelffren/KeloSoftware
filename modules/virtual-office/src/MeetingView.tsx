@@ -90,6 +90,7 @@ export default function MeetingView({ reactions, roomName, meeting, people, self
       </div>}
     </aside>}
     <div className="meeting-corner" aria-label={t('Paneles de la reunión')}>
+      <button type="button" title="Abrir intérprete independiente (no traduce la reunión todavía)" aria-label="Abrir intérprete independiente" onClick={() => window.open(new URL('../interpreter/', window.location.href).href, '_blank', 'noopener,noreferrer')}>🌐</button>
       <button type="button" className={panel === 'details' ? 'is-active' : ''} aria-label={t('Detalles de la reunión')} title={t('Detalles de la reunión')} aria-pressed={panel === 'details'} onClick={() => onPanel(panel === 'details' ? null : 'details')}><Info size={18} /></button>
       <button type="button" className={panel === 'people' ? 'is-active' : ''} aria-label={t('Personas')} title={t('Personas')} aria-pressed={panel === 'people'} onClick={() => onPanel(panel === 'people' ? null : 'people')}><Users size={18} /><span className="meeting-badge">{people.length}</span></button>
       <button type="button" className={panel === 'chat' ? 'is-active' : ''} aria-label={t('Chat de la reunión')} title={t('Chat de la reunión')} aria-pressed={panel === 'chat'} onClick={() => onPanel(panel === 'chat' ? null : 'chat')}><MessageCircle size={18} /></button>
