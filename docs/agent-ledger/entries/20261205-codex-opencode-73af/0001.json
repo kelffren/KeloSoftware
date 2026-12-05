@@ -1,0 +1,24 @@
+{
+  "task": "20261205-codex-opencode-73af",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "type": "START",
+  "branch": "agent/codex/oc-73af",
+  "base": "e0d9eaa5338b95bb7a75f89578af07d005f6cab0",
+  "summary": "Extraer e integrar funciones de OpenCode en KELO",
+  "paths": [
+    "src/ai-gateway/",
+    "docs/",
+    "tests/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar fuentes y probar consumidores",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T17:40:53.444Z",
+  "previous": null
+}
