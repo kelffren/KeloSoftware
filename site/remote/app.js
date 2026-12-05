@@ -60,12 +60,18 @@ function poll(fn, delay) {
   tick();
   return ()=>{stopped=true;clearTimeout(timer);};
 }
+let viewerPair = '';
 $('watch').onclick = async () => {
   try {
-    const opened = await call('/remote-api/open', {});
+    const opened = viewerPair ? await call('/remote-api/claim', {code:viewerPair, role:'viewer'}) : await call('/remote-api/open', {});
+    if (viewerPair) { opened.code = ''; $('copyPair').hidden = true; }
     $('choose').hidden = true;
     $('view').hidden = false;
     $('code').textContent = opened.code;
+    const link = new URL(location.pathname, location.origin);
+    link.hash = 'pair=' + encodeURIComponent(opened.code);
+    try { if (!opened.code) throw Error('joined'); const qr = window.qrcode(0, 'M'); qr.addData(link.href); qr.make(); $('pairQR').innerHTML = qr.createSvgTag(5, 20); $('pairQR').hidden = false; } catch { /* manual code remains available */ }
+    $('copyPair').onclick = async () => { try { await navigator.clipboard.writeText(link.href); status('Enlace copiado'); } catch { status('Copia el código manualmente'); } };
     let since = 0, signalSince=0, peer=null, direct=false, rtcTimer, active=true;
     let seq = 1;
     const video=$('directVideo'), picture=$('picture');
@@ -208,7 +214,22 @@ $('go').onclick = async () => {
   let stream, peer, stopFrames, stopSignals, stopBind, active=true, rtcReady=false, rtcTimer;
   try {
     stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-    const claimed = await call('/remote-api/claim', { code: $('pair').value });
+    const hostFirst = !$('pair').value.trim();
+    const claimed = hostFirst ? await call('/remote-api/open', {role:'host'}) : await call('/remote-api/claim', { code: $('pair').value });
+    if (hostFirst) {
+      const link = new URL(location.pathname, location.origin); link.hash = 'view=' + encodeURIComponent(claimed.code);
+      const qr = window.qrcode(0,'M'); qr.addData(link.href); qr.make();
+      $('hostQR').innerHTML = qr.createSvgTag(5,20); $('hostQR').hidden = false;
+      status('Escanea el QR con tu teléfono e inicia sesión como propietario.');
+      const deadline = Date.now()+5*60*1000;
+      while (Date.now()<deadline && stream.active) {
+        const state = await call('/remote-api/pull',{token:claimed.hostToken,since:0});
+        if(state.state==='authorized') break;
+        await new Promise(resolve=>setTimeout(resolve,1000));
+      }
+      $('hostQR').hidden=true;
+      if (!stream.active || Date.now()>=deadline) throw Error('Vinculación cancelada o caducada');
+    }
     const video = document.createElement('video');
     video.srcObject = stream;
     video.muted = true;
@@ -316,3 +337,17 @@ $('go').onclick = async () => {
     button.disabled = false;
   }
 };
+
+// Pairing links carry only the existing single-use code, never a session token.
+const params = new URLSearchParams(location.hash.slice(1));
+const incomingView = params.get('view');
+if (incomingView && /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(incomingView)) {
+  viewerPair = incomingView; history.replaceState(null,'',location.pathname+location.search);
+  status('Computadora detectada. Pulsa Ver mi computadora para confirmar.');
+}
+const incomingPair = params.get('pair');
+if (incomingPair && /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(incomingPair)) {
+  history.replaceState(null, '', location.pathname + location.search);
+  $('host').click(); $('pair').value = incomingPair;
+  status('Código recibido. Confirma Compartir esta pantalla para continuar.');
+}

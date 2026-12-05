@@ -37,6 +37,9 @@
   </section>
   <section id="view" hidden>
     <p class="code" id="code"></p>
+    <div id="pairQR" hidden style="text-align:center;background:white;padding:12px;border-radius:16px"></div>
+    <p class="muted">Escanea el QR con la cámara de la computadora o abre el enlace en ella. También puedes escribir el código.</p>
+    <button class="ghost" id="copyPair" type="button">Copiar enlace de vinculación</button>
     <p class="muted">En la computadora: Inicio → Acceso Remote → Soy la computadora, y escribe este código.</p>
     <div class="stage" id="stage"><img id="picture" alt=""><video id="directVideo" hidden autoplay muted playsinline></video><p class="muted" id="waiting" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px">Cuando la PC comparta, la pantalla aparece aquí. Toca para mover el ratón.</p></div>
     <p class="muted" id="touchState">Mantén el dedo para arrastrar. Suéltalo para hacer clic.</p>
@@ -47,6 +50,7 @@
   </section>
   <section id="share" hidden>
     <input id="pair" inputmode="text" autocapitalize="characters" placeholder="AB23-CD45" aria-label="Código del teléfono">
+    <p class="muted">Deja el código vacío para generar un QR en esta computadora y escanearlo desde el teléfono.</p><div id="hostQR" hidden style="text-align:center;background:white;padding:12px"></div>
     <button class="primary" id="go" type="button">Compartir esta pantalla</button>
     <video id="preview" hidden playsinline muted autoplay style="width:100%;margin-top:12px;border-radius:16px;background:#0d1714"></video>
     <p class="muted"><strong>Para mover el ratón desde el teléfono:</strong> en esta PC descarga el agente, ábrelo y pulsa <em>Autorizar control</em>. Escribe aquí el PIN de 6 dígitos. Comparte <strong>toda la pantalla</strong>, no una ventana. Si Windows dice que el editor no se reconoce: Más información → Ejecutar de todas formas. Si Chrome pregunta por dispositivos de la red local, permite.</p>
@@ -56,6 +60,7 @@
   </section>
 </main>
 <script src="./vendor/simplepeer-9.11.1.min.js"></script>
-<script type="module" src="./app.js?v=control2"></script>
+<script src="./vendor/qrcode.js"></script>
+<script type="module" src="./app.js?v=qr1"></script>
 </body>
 </html>

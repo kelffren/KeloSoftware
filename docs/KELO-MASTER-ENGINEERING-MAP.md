@@ -164,3 +164,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Agent Ledger (2026-12-05 UTC)
 - `docs/agent-ledger/README.md` (protocolo obligatorio), `docs/agent-ledger/entries/<task>/NNNN.json` (eventos append-only por tarea, SHA-256), `scripts/agent-ledger.mjs` (`append`, `verify`, `status`, `checkDiff`), `tests/agent-ledger.test.mjs`, `.github/workflows/agent-ledger.yml` (PR/push main). Trazabilidad multiagente, independiente del motor de usuario. No servicio nuevo; protección obligatoria del check depende de configuración del propietario.
+
+## 2026-12-05 UTC — ChatGPT — Remote QR
+Branch feat/remote-qr-pairing: site/remote/app.js, index.html, src/remote-desk.mjs: host-first QR with existing owner authentication and explicit screen consent; manual pairing retained. Local MIT QR generator upstream kazuhikoarase/qrcode-generator js/dist/qrcode.js blob df13f829bf41f36b82f0ed85751ed3b4c39cfeb8. Value: fewer manual steps for owner; free edition, no new spend, KPI successful pairing and time to connect. Risks: browser login context, Render restart, physical device consent. No persistent device enrollment or AI session sync; no OpenCode source extraction verified. Tests and deployment pending. Commits 7cad8264, 1e1d8d42, 3c473c95. No removals.
