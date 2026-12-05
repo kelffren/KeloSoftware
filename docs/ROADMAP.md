@@ -73,3 +73,5 @@ API Center: owner observed HTTP 404; Render stale. Form retry fix preserves mask
 [KELO Business Ladder](KELO-BUSINESS-LADDER.md): estrategia decidida; seis niveles propuestos, primera venta, mayorista, KELO Pay y evolución empresarial. Priorizar validación de esfuerzo y selección del piloto; pagos y logística sujetos a aprobación, sin implementación nueva.
 
 KELO Capital / nivel 7: APLAZADO por el fundador; sin desarrollo ni presupuesto. Ver KELO-BUSINESS-LADDER.md.
+
+API Center: owner confirmed key saved; real inference failed. Sanitized diagnostics implemented, deployment and real response pending.

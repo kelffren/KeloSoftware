@@ -5,3 +5,6 @@ For 7 AI providers, select provider, paste key, enter exact free model and requi
 Tests: node --test tests/api-vault.test.mjs tests/ai-sales-coach.test.mjs. Real key, mobile UI and deployment not yet verified. 
 
 Save retry: on HTTP error or missing returned record ID, keep the masked input in the open form; close/logout/cancel still clear it. No browser persistence. Render must serve vault routes before live save.
+
+## Diagnóstico de prueba
+Mostrar código HTTP o estado interno seguro, nunca cuerpo de error del proveedor ni credencial. Mostrar texto real solo si coincide el proveedor. Valor indirecto: menos reintentos y soporte; sin nuevo cobro ni servicio, mismas cuotas. KPI: tiempo hasta identificar fallo y primera respuesta real; pendiente medir. Compatible con edición gratuita.

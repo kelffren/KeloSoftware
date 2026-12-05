@@ -77,14 +77,15 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
   busy.add(user);
   try{
    const candidates=(await configured()).filter(p=>p.ready&&(requested==='auto'||p.id===requested)&&(cool.get(p.id)||0)<=now());
-   const errors=[];
+   const errors=[];const diagnostics=[];
+   if(requested!=='auto'&&!candidates.length)diagnostics.push({provider:requested,code:(cool.get(requested)||0)>now()?'cooldown':'not_configured'});
    for(const p of candidates.slice(0,2)){
-    if(!reserve(p.id,p.limit))continue;
+    if(!reserve(p.id,p.limit)){diagnostics.push({provider:p.id,code:'quota'});continue;}
     const start=now();
     try{return {...await invoke(p,[{role:'system',content:SYSTEM},{role:'user',content:preset}],fetcher),mode:'cloud-demo',latencyMs:now()-start}}
-    catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));errors.push(p.id)}
+    catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));errors.push(p.id);diagnostics.push({provider:p.id,code:Number.isInteger(e.status)?e.status:e.name==='TimeoutError'?'timeout':'network_or_invalid_response'})}
    }
-   return {text:localGuide(preset),provider:'rules',mode:'rules',unavailable:errors,notice:'Guía por reglas, no respuesta de IA. Proveedor sin configurar, ocupado o cuota agotada.'};
+   return {text:localGuide(preset),provider:'rules',mode:'rules',unavailable:errors,diagnostics,notice:'Guía por reglas, no respuesta de IA. Proveedor sin configurar, ocupado o cuota agotada.'};
   }finally{busy.delete(user)}
  }
  return {status,chat,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};

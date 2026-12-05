@@ -111,3 +111,5 @@ Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 2026-12-05 UTC | ChatGPT | La Escalera | Mandato fundador primero, esfuerzo humano, investigación competitiva, KELO Pay y mayorista; síntesis de cinco intercambios visibles en [KELO Business Ladder](KELO-BUSINESS-LADDER.md), I016–I018 y reglas AGENTS | este commit | Documentación únicamente; sin pruebas comerciales, cambios runtime ni gastos | Seleccionar piloto y medir esfuerzo; validar proveedores y regulación.
 
 2026-12-05 UTC | ChatGPT | KELO Capital | Registrar decisión del fundador de aplazar nivel 7 por complejidad | este commit | Solo documentación; sin gasto ni implementación | Retomar únicamente con autorización expresa.
+
+2026-12-05 UTC | ChatGPT | Groq | Owner confirmed saved/activated key; test returned generic fallback. Render cache-cleared deploy dep-dc9o13ojo6nc7392n7s0 initiated. Added sanitized provider diagnostics and visible actual response; regression test added. | this commit | CI/live verification pending; no secrets or new spending. | Verify deployment and retry.
