@@ -88,7 +88,13 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
    return {text:localGuide(preset),provider:'rules',mode:'rules',unavailable:errors,diagnostics,notice:'Guía por reglas, no respuesta de IA. Proveedor sin configurar, ocupado o cuota agotada.'};
   }finally{busy.delete(user)}
  }
- return {status,chat,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
+ async function freeChat(user,body){
+  rollover();const raw=body?.messages;if(!Array.isArray(raw)||raw.length<1||raw.length>12||raw.some(m=>!m||!['user','assistant'].includes(m.role)||typeof m.content!=='string'||!m.content.trim()||m.content.length>4000)||raw.at(-1).role!=='user'||raw.reduce((n,m)=>n+m.content.length,0)>16000)throw Object.assign(Error('Conversación inválida o demasiado larga'),{status:400});
+  if(body.consent!==true)throw Object.assign(Error('Autoriza el envío a Groq'),{status:400});
+  const p=(await configured()).find(p=>p.id==='groq'&&p.ready);if(!p)throw Object.assign(Error('Groq no configurado'),{status:503});
+  if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserve('user:'+user,10)||!reserve(p.id,p.limit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{return {...await invoke(p,[{role:'system',content:'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error('Groq: '+(Number.isInteger(e.status)?'HTTP '+e.status:'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
+ }
+ return {status,chat,freeChat,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
 }
 export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,loadVaultConfig=null}){
  const coach=createSalesCoach({env,fetcher,loadVaultConfig});
@@ -98,9 +104,10 @@ export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,lo
   if(!header.startsWith('Bearer '))return res.sendStatus(401);
   try{const user=await lookupUser(header.slice(7));if(!user?.id)return res.sendStatus(401);
    if(user.app_metadata?.kelo_admin!==true&&user.app_metadata?.kelo_seller!==true)return res.sendStatus(403);
-   req.coachUser=user.id;next();
+   req.coachUser=user.id;req.coachAdmin=user.app_metadata?.kelo_admin===true;next();
   }catch{return res.sendStatus(503)}
  };
  app.get('/coach-api/status',auth,async(_q,s)=>{try{s.json({providers:await coach.liveStatus(),mode:'synthetic-only'})}catch{s.status(503).json({error:'Configuración de IA no disponible'})}});
+ app.post('/coach-api/free-chat',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);try{s.json(await coach.freeChat(q.coachUser,q.body))}catch(e){const status=[400,429,502,503].includes(e.status)?e.status:503;s.status(status).json({error:e.status===status?e.message:'Motor temporalmente no disponible'})}});
  app.post('/coach-api/chat',auth,async(q,s)=>{try{s.json(await coach.chat(q.coachUser,q.body))}catch(e){s.status(e.status===400||e.status===429?e.status:503).json({error:e.status===400||e.status===429?e.message:'Motor temporalmente no disponible'})}});
 }

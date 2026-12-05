@@ -64,3 +64,6 @@ Cada ficha comercial debe incluir impacto sobre edición gratuita, acceso format
 
 ## 8. La Escalera
 [KELO Business Ladder](KELO-BUSINESS-LADDER.md): hipótesis de mayorista, SaaS y pagos externos, activación por formación gratuita y primera venta. Medir margen, ahorro de esfuerzo, retención y riesgos por etapa. No sumar GMV como ingreso ni activar comisiones, contratos o gastos sin aprobación.
+
+## KELO AI chat libre
+Usuario inicial fundador/admin; valor indirecto: asistencia y reducción de clics; sin cobro nuevo, cuota existente y cuenta Groq autorizada. Riesgos: privacidad de texto enviado, límites externos, errores del modelo. Consentimiento explícito, sin CRM automático ni almacenamiento persistente. KPI: primera respuesta real, latencia y éxito por sesión; pendiente medir. Edición gratuita preservada; sin gasto autorizado nuevo.

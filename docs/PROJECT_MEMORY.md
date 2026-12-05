@@ -113,3 +113,5 @@ Historial reciente anterior: [diciembre preservado](history/2026-12.md).
 2026-12-05 UTC | ChatGPT | KELO Capital | Registrar decisión del fundador de aplazar nivel 7 por complejidad | este commit | Solo documentación; sin gasto ni implementación | Retomar únicamente con autorización expresa.
 
 2026-12-05 UTC | ChatGPT | Groq | Owner confirmed saved/activated key; test returned generic fallback. Render cache-cleared deploy dep-dc9o13ojo6nc7392n7s0 initiated. Added sanitized provider diagnostics and visible actual response; regression test added. | this commit | CI/live verification pending; no secrets or new spending. | Verify deployment and retry.
+
+2026-12-05 UTC | ChatGPT | KELO AI chat libre solicitado por fundador | Inicio, chat admin Groq con consentimiento, contexto limitado en memoria, cuotas existentes, sin herramientas ni persistencia | este commit | CI y despliegue pendientes; no gasto nuevo | probar respuesta real.

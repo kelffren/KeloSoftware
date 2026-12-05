@@ -34,3 +34,5 @@ ID estable | fecha | agente/fuente accesible | módulo | estado | idea y problem
 
 ## Mantenimiento
 Registrar al terminar cada conversación o intervención relevante cuando haya acceso al repositorio; si está bloqueado, devolver el registro y señalar que falta publicarlo. No copiar conversaciones completas con información privada. Actualizar estado por ID y preservar cambios en Git. Revisar por semestre: consolidar, archivar en history/ con motivo, conservar IDs y enlaces, nunca eliminar secretos mediante un simple commit si ya se publicaron (rotar y tratar incidente). No confundir registro con automatización ejecutada.
+
+I020 | 2026-12-05 UTC | IMPLEMENTADO pendiente verificación | Chat libre KELO AI desde Inicio, Groq admin, contexto temporal y consentimiento; sin persistencia ni herramientas. Ver mapa y roadmap.

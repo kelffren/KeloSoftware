@@ -98,3 +98,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Estrategia transversal
 - [KELO Business Ladder](KELO-BUSINESS-LADDER.md): mandato de simplicidad, fundador primero, escalera, pagos externos y ciclo comercial. Propuestas sin rutas de runtime nuevas; localizar módulos reales antes de implementar.
+
+- KELO AI chat libre: `site/core/sales-coach.js` (botón Inicio, diálogo independiente), `src/ai-gateway/sales-coach.mjs` (`freeChat`, `/coach-api/free-chat`, admin y consentimiento); reutiliza baúl y cuotas. Sin persistencia ni herramientas.

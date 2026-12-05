@@ -75,3 +75,5 @@ API Center: owner observed HTTP 404; Render stale. Form retry fix preserves mask
 KELO Capital / nivel 7: APLAZADO por el fundador; sin desarrollo ni presupuesto. Ver KELO-BUSINESS-LADDER.md.
 
 API Center: owner confirmed key saved; real inference failed. Sanitized diagnostics implemented, deployment and real response pending.
+
+KELO AI: chat libre admin Groq, consentimiento explícito y contexto temporal; pendiente CI, publicación y prueba real. Laboratorio sintético separado.
