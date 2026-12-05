@@ -1,0 +1,35 @@
+{
+  "task": "20261205-chatgpt-academy-pieces-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/academy-pieces",
+  "base": "9ae302295af55bc54234eea92ffc0ecbbed302a2",
+  "summary": "Integrar piezas LMS auditadas en Academy nativa",
+  "paths": [
+    "site/academy/",
+    "modules/academy/",
+    "tests/academy.test.mjs",
+    "tests/academy-browser.cjs",
+    "packages/kelo-core/contracts.lock.json",
+    "docs/KELO-ACADEMY.md",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/ROADMAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MONETIZATION-PLAN.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-actions-academy-import-47547977457-1/0002"
+  ],
+  "next": "Auditar funciones puras y adaptar interfaz propia; medir y probar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T17:30:46.761Z",
+  "previous": null
+}
