@@ -1,0 +1,5 @@
+// Single list of every capability manifest in the repo (core + modules). Add new catalogs here.
+import { aiGenerate } from '../../packages/kelo-core/src/index.js';
+import { OFFICE_CAPABILITIES } from '../../modules/virtual-office/src/capabilities/manifests.ts';
+
+export const ALL_CAPABILITIES = [aiGenerate, ...OFFICE_CAPABILITIES];
