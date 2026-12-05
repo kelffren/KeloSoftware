@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "task": "20261205-grok-academy-ui-import",
+  "seq": 1,
+  "time": "2026-12-05T18:00:00Z",
+  "agent": "Grok",
+  "model": "Grok 4.7",
+  "type": "FINISH",
+  "previous": null,
+  "branch": "main",
+  "base": "6395e7fb1487ab3579480bb3823c7693857eebe5",
+  "summary": "Preparar y documentar importación de UI Academy: Lingo y LMS Front MIT, Ucademy referencia-only",
+  "paths": ["scripts/academy-source-import.py", ".github/workflows/kelo-academy-import.yml", "docs/KELO-ACADEMY-SOURCES.md", "Tecnologías para Despiezar/ucademy-reference/"],
+  "changes": ["Actualizado importador con fuentes MIT Lingo (sanidhyy/duolingo-clone@d55da958) y LMS Front (guillermoscript/lms-front@f7f2b6ad)", "Workflow kelo-academy-import.yml ampliado", "Documentación de procedencia y licencias", "Referencia Ucademy creada sin código (All rights reserved)"],
+  "undone": [],
+  "tests": [{"command": "Verificación de LICENSE MIT y SHA", "result": "PASS", "evidence": "Blobs LICENSE confirmados; README Ucademy indica All rights reserved"}],
+  "blockers": ["Importación completa de Lingo y LMS Front pendiente de ejecución exitosa del workflow (preparado)"],
+  "related": [],
+  "next": "Disparar workflow_dispatch de kelo-academy-import.yml para clonar los MIT; catalogar componentes para despiece Evergreen"
+}
