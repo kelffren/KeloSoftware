@@ -140,7 +140,7 @@ export function createSalesCoach({env=process.env,fetcher=fetch,now=Date.now,loa
   }
   if((cool.get(p.id)||0)>now()||busy.has(user)||busy.size>=3||!reserve('user:'+user,10)||!reserve(p.id,p.limit))throw Object.assign(Error('Límite temporal o diario alcanzado'),{status:429});busy.add(user);const start=now();try{const answer=await (provider==='groq'&&model==='auto'?invokeGroqChat:invoke)({...p,model:model==='auto'?p.model:model},[{role:'system',content:body.toolMode===true?PLAN_INSTRUCTION+(user===env.COMPUTER_OWNER_ID?toolBridge?.instruction()||'':''):'Eres KELO AI, un asistente general útil y preciso. Responde en el idioma del usuario. No afirmes haber ejecutado acciones externas.'},...raw.map(({role,content})=>({role,content}))],fetcher);return {...answer,...(body.toolMode===true?executePlan(answer.text,user===env.COMPUTER_OWNER_ID?toolBridge:null):{}),mode:'cloud-chat',latencyMs:now()-start}}catch(e){cool.set(p.id,now()+(e.status===429?120000:30000));throw Object.assign(Error(PROVIDER_NAMES[provider]+': '+(Number.isInteger(e.status)?(e.status===404?'modelo no disponible; revisa el catálogo':e.status===401?'llave no válida':e.status===429?'cuota agotada':'HTTP '+e.status):'error de conexión o respuesta')), {status:502})}finally{busy.delete(user)}
  }
- return {status,chat,freeChat,models,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
+ return {status,chat,freeChat,models,publicCatalog,async liveStatus(){rollover();return (await configured()).map(p=>({id:p.id,configured:p.ready,remaining:Math.max(0,p.limit-(counts.get(p.id)||0)),cooldown:(cool.get(p.id)||0)>now()}))}};
 }
 export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,loadVaultConfig=null,toolBridge=null}){
  const coach=createSalesCoach({env,fetcher,loadVaultConfig,toolBridge});
@@ -155,6 +155,7 @@ export function mountSalesCoach(app,{lookupUser,env=process.env,fetcher=fetch,lo
   }catch{return res.sendStatus(503)}
  };
  app.get('/coach-api/status',auth,async(_q,s)=>{try{s.json({providers:await coach.liveStatus(),mode:'synthetic-only'})}catch{s.status(503).json({error:'Configuración de IA no disponible'})}});
+ app.get('/coach-api/catalog',auth,async(_q,s)=>{try{const data=await coach.publicCatalog();if(!data)return s.status(503).json({error:'Catálogo temporalmente no disponible'});s.json(data)}catch{s.status(503).json({error:'Catálogo temporalmente no disponible'})}});
  app.get('/coach-api/models',auth,async(q,s)=>{if(!q.coachAdmin)return s.sendStatus(403);try{s.json(await coach.models())}catch{s.status(503).json({error:'Catálogo temporalmente no disponible'})}});
  const personalHits=new Map(),personalBusy=new Set();
  function takePersonal(user){const t=Date.now();for(const [id,h] of personalHits)if(h.until<t)personalHits.delete(id);const h=personalHits.get(user)||{count:0,until:t+60000};personalHits.set(user,h);if(++h.count>12||personalBusy.has(user)||personalBusy.size>=8)throw Object.assign(Error('Intenta de nuevo en un minuto'),{status:429});personalBusy.add(user)}
