@@ -1,0 +1,36 @@
+{
+  "task": "20261205-chatgpt-academy-media-tutor-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/academy-media-tutor",
+  "base": "e0d9eaa5338b95bb7a75f89578af07d005f6cab0",
+  "summary": "Despiece LMS fase 2: vídeo, seguimiento real, tutor contextual",
+  "paths": [
+    "site/academy/",
+    "modules/academy/",
+    "tests/academy.test.mjs",
+    "tests/academy-browser.py",
+    "packages/kelo-core/contracts.lock.json",
+    "docs/KELO-ACADEMY.md",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-CAPABILITIES.md",
+    "docs/ROADMAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MONETIZATION-PLAN.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-chatgpt-academy-pieces-001/0003"
+  ],
+  "next": "Inspeccionar fuentes MIT y API existente; integrar y probar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T17:41:28.683Z",
+  "previous": null
+}

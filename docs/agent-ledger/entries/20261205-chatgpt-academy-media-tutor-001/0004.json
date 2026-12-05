@@ -1,0 +1,73 @@
+{
+  "task": "20261205-chatgpt-academy-media-tutor-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "FINISH",
+  "branch": "agent/chatgpt/academy-media-tutor",
+  "base": "e0d9eaa5338b95bb7a75f89578af07d005f6cab0",
+  "summary": "Despiece medios y tutor verificado en CI móvil",
+  "paths": [
+    "site/academy/",
+    "modules/academy/",
+    "tests/academy.test.mjs",
+    "tests/academy-browser.py",
+    "packages/kelo-core/contracts.lock.json",
+    "docs/KELO-ACADEMY.md",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-CAPABILITIES.md",
+    "docs/ROADMAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "site/core/kelo-ai-chat.js"
+  ],
+  "changes": [
+    "Adaptación Headless/Euron: rangos únicos y posición por SHA; reproductor nativo vídeo/audio y subtítulos locales",
+    "Contexto acotado inspirado en Mentingo, guía local y puente a chat KELO AI existente, no autoenvío",
+    "Tres capacidades Evergreen nuevas, 11 Academy; sin nuevos proveedores o gastos",
+    "Selector de prueba ambiguo corregido; navegador CI 390px verifica audio, reanudación y entrega contextual sin envío"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "16/16"
+    },
+    {
+      "command": "npm test --prefix packages/kelo-core",
+      "result": "PASS",
+      "evidence": "26/26"
+    },
+    {
+      "command": "Guardian",
+      "result": "PASS",
+      "evidence": "16 contratos compatibles"
+    },
+    {
+      "command": "python3 -m py_compile tests/academy-browser.py",
+      "result": "PASS",
+      "evidence": "Prueba ampliada para CI sin navegador local funcional"
+    },
+    {
+      "command": "Modular checks 47550035274 / smoke 145767374597",
+      "result": "PASS",
+      "evidence": "Paso Turbo mobile workspace and reconnect completado; Academy audio real, reanudación tras recarga, tutor con sesión sintética y borrador sin petición al proveedor"
+    },
+    {
+      "command": "Inbox CI 47550035270",
+      "result": "PASS",
+      "evidence": "CI remoto"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-chatgpt-academy-pieces-001/0003"
+  ],
+  "next": "Merge y publicación Pages; siguientes fases: catálogo OER, PDF, RLS, autoría persistente y pagos sandbox. No se ha probado una llamada real al proveedor.",
+  "version": 1,
+  "seq": 4,
+  "time": "2026-12-05T17:50:06.631Z",
+  "previous": "5fa67e7821643a72e8566ec0d2b2e4bf6cad66e1acee49579c16df9e3d245a83"
+}
