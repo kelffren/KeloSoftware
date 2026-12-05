@@ -148,3 +148,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## KELO Evergreen Engine fase 1 (2026-12-05 UTC)
 - `packages/kelo-core`: registro de capacidades (índice invertido paginado, versiones semver, shards), motor `execute` (carga perezosa con LRU, timeout, cancelación, cola acotada, reintentos idempotentes, idempotencia, circuit breaker), proveedores `ai.generate`, workflows DAG y descubrimiento top-k. Catálogo: `docs/KELO-CAPABILITIES.md`; guía: `docs/KELO-EVERGREEN-GUIA-CAPACIDADES.md`; medidas: `docs/KELO-EVERGREEN-SCALE.md`; decisión: `docs/adr/0001-kelo-evergreen-capability-engine.md`.
 - Oficina: `src/App.tsx` carga tele, radio, navegador web y navegador KELO con `ToolSlot` (lazy + error boundary); `?kelo-fault=<herramienta>` fuerza un fallo de prueba; `?kelo-debug` expone `window.__kelo`.
+
+## KELO Agent Engine / OpenCode (2026-12-05 UTC)
+- `src/ai-gateway/agent-loop.mjs` (`runAgent`, `compactContext`), `vendor/opencode/primitives.mjs` (MIT, SHA fijado), `sales-coach.mjs` (`freeChat`, `agentMode`, `modelMetadata`), `site/core/kelo-ai-chat.js` (opt-in, múltiples descargas); `tests/agent-loop.test.mjs`. Solo SVG/Markdown, 3 consultas/2 herramientas y cuotas vigentes. Ver [auditoría](KELO-OPENCODE-EXTRACTION.md). No shell, no cambio de credenciales o roles.
