@@ -22,7 +22,7 @@ Objetivo por etapas: primero catálogo 100 cursos completos verificados, luego 1
 - `node --test tests/academy.test.mjs`: 7/7 PASS local.
 - `npm test --prefix packages/kelo-core`: 26/26 PASS.
 - Guardian: 8 manifiestos válidos, contratos compatibles.
-- Chromium local no ejecutado: wrapper /usr/bin/chromium apunta a binario inexistente; sin evidencia de iPhone/iframe real ni despliegue. Probar en Pages y móvil antes de marcar producción.
+- Chromium local no disponible; CI remoto Modular checks 47546216022 PASS: navegador real 390px, navegación, evaluación, persistencia, licencia, sin desbordamiento. Office Bridge 47546215937, Inbox CI 47546215906 y Agent Ledger 47546215923 PASS sobre f565b4b. No es prueba en iPhone físico ni despliegue Pages.
 - Alcance no completo: registro y roles reales, 100 cursos, licencia a escala, seguridad backend, pagos sandbox, tutor, CRM/Meet/PDF/marketplace/notificaciones y panel profesores siguen abiertos.
 
 ## Negocio y constitución
