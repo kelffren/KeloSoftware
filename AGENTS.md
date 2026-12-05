@@ -1,5 +1,6 @@
 # Instrucciones obligatorias para agentes de IA y colaboradores
 ## Antes de trabajar
+- Leer la [Constitución fundacional de KELO](docs/KELO-CONSTITUTION.md); es vinculante para decisiones de producto, acceso y monetización.
 0. Leer primero [KELO MASTER ENGINEERING MAP](docs/KELO-MASTER-ENGINEERING-MAP.md). Localizar archivo y símbolo; distinguir oficina virtual, comercial y salida generada. Actualizar el mapa en el mismo cambio si se modifica la estructura o responsabilidad de módulos.
 1. Leer [memoria operativa](docs/PROJECT_MEMORY.md), [roadmap](docs/ROADMAP.md) y [especificación](docs/ESPECIFICACION-DE-SOFTWARE.md).
 2. Consultar secciones aplicables de ambos documentos maestros y comprobar código, commits y estado real. Identificar tarea, alcance, dependencias y posibles conflictos con otros agentes.
@@ -21,3 +22,8 @@ Aplica a ChatGPT, Grok, otros agentes y humanos. Estas instrucciones requieren q
 - Al terminar cada intervención o conversación relevante accesible: preservar ideas, alternativas, decisiones, planes, cambios, bloqueos y resultados en el registro de ideas, memoria operativa y documentos canónicos según corresponda. Si no hay acceso al repo, indicar qué queda por publicar; no afirmar haber guardado lo que no se guardó. No copiar secretos o datos personales.
 - Distinguir propuesta, decisión, investigación, implementación, verificación, descarte y bloqueo. Conservar identificadores y enlaces; verificar antes de afirmar que funciona.
 - Revisión semestral objetivo 2027-06-04: consolidar duplicados y archivar con motivo e historial, sin destruir evidencia. Esta fecha no constituye por sí sola una tarea programada.
+
+## Control constitucional obligatorio
+- Preservar edición funcional gratuita con código accesible bajo licencia que permita copiar y adaptar; no sustituir por demo. Verificar derechos de terceros; licencia concreta pendiente de aprobación.
+- Academy: mínimo 80% gratuito sin suscripción, máximo 20% de pago/personalizado. No exigir trabajo voluntario; remunerar docentes contratados, facilitar conferencias gratuitas voluntarias de vendedores en salón de estudio.
+- Cada nueva función o cambio de precio/acceso debe documentar compatibilidad constitucional y evidencia. Si hay conflicto, bloquear o reformular; no modificar artículos ni inventar excepciones sin autorización explícita del fundador registrada en Git.
