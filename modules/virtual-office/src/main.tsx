@@ -1,6 +1,7 @@
 import { workspaceRequest } from './config';
 import { createRoot } from 'react-dom/client';
 import WorkspaceHome from './WorkspaceHome';
+import '../../../packages/kelo-motion/src/motion.css';
 import './styles.css';
 // KELO Pages has no office server. Open the original map immediately unless the workspace list is requested.
 const params = new URLSearchParams(location.search);

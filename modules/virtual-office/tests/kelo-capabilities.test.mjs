@@ -70,3 +70,32 @@ test('fault injection only with ?kelo-fault and floating tools are lazy + bounda
   for (const tool of ['tv', 'radio', 'web', 'remote-browser']) assert.match(app, new RegExp(`<ToolSlot toolId="${tool}"`));
   assert.doesNotMatch(app, /import \{ (KeloTv|RadioWindow|WebBrowserWindow) \}/, 'heavy tools must not be imported statically');
 });
+
+test('office.voice.speak reads chat Markdown aloud through @kelo/voice and office.voice.stop silences it', async () => {
+  const spoken = [];
+  let pending = null;
+  class Utterance { constructor(text) { this.text = text; } }
+  const synth = {
+    getVoices: () => [{ lang: 'es-ES', name: 'Lucía' }],
+    speak(u) { spoken.push({ text: u.text, lang: u.lang, voice: u.voice?.name }); pending = u; if (!u.text.startsWith('Larga')) queueMicrotask(() => { pending = null; u.onend(); }); },
+    cancel() { const u = pending; pending = null; u?.onerror({ error: 'interrupted' }); },
+  };
+  const restore = { speechSynthesis: globalThis.speechSynthesis, SpeechSynthesisUtterance: globalThis.SpeechSynthesisUtterance };
+  Object.assign(globalThis, { speechSynthesis: synth, SpeechSynthesisUtterance: Utterance });
+  try {
+    const kelo = createOfficeKelo();
+    const r = await kelo.execute('office.voice.speak', { text: '**Hola** equipo, mira [el plan](https://kelo.example/p).', lang: 'es' });
+    assert.equal(r.ok, true, JSON.stringify(r.error));
+    assert.deepEqual(r.data, { provider: 'browser-speech', chunks: 1, completed: true });
+    assert.deepEqual(spoken, [{ text: 'Hola equipo, mira el plan.', lang: 'es', voice: 'Lucía' }]);
+    const long = kelo.execute('office.voice.speak', { text: 'Larga lectura que se detiene.' });
+    await new Promise(resolve => setTimeout(resolve, 10));
+    const stop = await kelo.execute('office.voice.stop', {});
+    assert.deepEqual(stop.data, { stopped: true });
+    assert.equal((await long).data.completed, false);
+    const denied = await createOfficeKelo().execute('office.voice.speak', { text: 'hola' }, { permissions: ['office:ui'] });
+    assert.equal(denied.ok, false);
+  } finally {
+    Object.assign(globalThis, restore);
+  }
+});

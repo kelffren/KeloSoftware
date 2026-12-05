@@ -1,5 +1,7 @@
 /** English translations, keyed by the Spanish source text. Missing keys fall back to Spanish. */
 export const EN: Record<string, string> = {
+  "Escuchar mensaje": "Listen to message",
+  "Detener lectura": "Stop reading",
   "Sala": "Room",
   "Esta reunión está bloqueada.": "This meeting is locked.",
   "No quedan sillas libres en esta sala.": "There are no free chairs left in this room.",

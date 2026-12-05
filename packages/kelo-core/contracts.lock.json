@@ -59,6 +59,14 @@
     "contract": "97c1a2a63c19554b",
     "status": "stable"
   },
+  "office.voice.speak@1.0.0": {
+    "contract": "bb640dd253a33380",
+    "status": "beta"
+  },
+  "office.voice.stop@1.0.0": {
+    "contract": "4582c2e99f1564b1",
+    "status": "beta"
+  },
   "office.web.normalize-url@1.0.0": {
     "contract": "92afb3bb59d896b8",
     "status": "stable"

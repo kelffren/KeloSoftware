@@ -175,3 +175,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - Academy despiece fase 1: `site/academy/learning-tools.mjs` (exámenes, racha, logros, rúbrica), `authoring.mjs` (validación y borradores), `tools-ui.mjs` (pantallas nativas), `engine.mjs` (estado local compatible v1); ocho capacidades en `modules/academy/capabilities.mjs`, sin dependencia del árbol de referencias. `tests/academy.test.mjs`, `tests/academy-browser.py`. [Fuentes/atribución](KELO-ACADEMY-SOURCES.md).
 
 - Academy despiece fase 2: `site/academy/media.mjs` (identidad/intervalos/posición y almacenamiento), `media-ui.mjs` (reproductor nativo de archivos locales), `tutor.mjs` (guía/contexto), `tutor-ui.mjs` (flujo interno), `site/core/kelo-ai-chat.js` (puente same-origin de borrador sin autoenvío). Tres capacidades nuevas, 11 Academy; UI sin nuevo proveedor ni backend. Reutiliza KELO AI y sesiones existentes. [Fuentes](KELO-ACADEMY-SOURCES.md).
+
+## Paquetes reutilizables del despiece (2026-12-05 UTC)
+- `packages/kelo-motion/` (`@kelo/motion`): tokens, keyframes y `playMotion`/`motionClass`; usado en `FloatingWindow.tsx`, `tools/ToolSlot.tsx`, `chat/ChatView.tsx`, CSS cargado en `main.tsx`. Origen Euron Open LMS (MIT).
+- `packages/kelo-voice/` (`@kelo/voice`): `createVoice`, proveedores navegador/síntesis, `splitSentences` (MeloTTS MIT), `plainTextForSpeech`; usado por `modules/virtual-office/src/capabilities/officeVoice.ts` e `impl/voiceSpeak.ts`/`voiceStop.ts`. [Inventario y decisiones](KELO-DESPIECE-TECNOLOGIAS.md).

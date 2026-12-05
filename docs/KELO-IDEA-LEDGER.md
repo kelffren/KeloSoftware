@@ -28,6 +28,7 @@ No es certificación técnica. Conservar ideas aunque aún no sean viables; sepa
 | I018 / 2026-12-04 | DECISIÓN | La Escalera: de cero capital a vendedor, distribuidor y empresario; mayorista voluntario y confianza por valor. | [KELO Business Ladder](KELO-BUSINESS-LADDER.md); seis niveles propuestos, Ecuador ejemplo; sin garantía de ingresos. |
 
 | I019 / 2026-12-04 | DECISIÓN — APLAZADO | Nivel 7 KELO Capital: educación financiera, posible inversión comunitaria y fondo regulado. | Sin ejecución ni captación; revisión jurídica y autorización futura; excluir manipulación de mercado. |
+| I020 / 2026-12-05 | IMPLEMENTACIÓN | Despiece modular: @kelo/motion y @kelo/voice reutilizables; lectura en voz alta en chat de la oficina. | [Despiece](KELO-DESPIECE-TECNOLOGIAS.md); gratuito, sin ingresos supuestos; valor indirecto accesibilidad y velocidad de desarrollo. |
 
 ## Plantilla para futuras entradas
 ID estable | fecha | agente/fuente accesible | módulo | estado | idea y problema | alternativas | decisión y razón (si existe) | fuente/enlace | hipótesis comercial/coste/KPI | dependencias/riesgos | acción siguiente | evidencia/commit.

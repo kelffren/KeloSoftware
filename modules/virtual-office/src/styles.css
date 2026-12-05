@@ -1011,3 +1011,10 @@ button .avatar { pointer-events: none; }
 .kelo-yt-results em { font-style: normal; font-size: 12px; color: #b3b3b3; }
 /* While a floating window is being dragged, resized or pinched, the video frame must not swallow the pointer. */
 [data-dragging] iframe { pointer-events: none; }
+
+/* Read-aloud button on chat messages (@kelo/voice through office.voice.speak). */
+.chat-message { position: relative; }
+.chat-speak { position: absolute; top: 4px; right: 6px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 8px; opacity: 0; background: var(--chat-hover); color: var(--chat-text-2); transition: opacity var(--kelo-duration-fast) var(--kelo-ease-out); }
+.chat-message:hover .chat-speak, .chat-speak:focus-visible, .chat-speak[aria-pressed="true"] { opacity: 1; }
+.chat-speak[aria-pressed="true"] { color: inherit; }
+@media (hover: none) { .chat-speak { opacity: .75; } }

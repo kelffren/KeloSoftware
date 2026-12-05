@@ -1,0 +1,145 @@
+[
+ {
+  "input": "¡Claro! ¿En qué tema te gustaría que te hable en español? Puedo proporcionarte información o conversar contigo sobre una amplia variedad de temas, desde cultura y comida hasta viajes y tecnología. ¿Tienes alguna preferencia en particular?",
+  "latin": [
+   "¡Claro! ¿En qué tema te gustaría que te hable en español? Puedo proporcionarte información o conversar contigo sobre una amplia variedad de temas, desde cultura y comida hasta viajes y tecnología. ¿Tienes alguna preferencia en particular?"
+  ],
+  "small": [
+   "¡Claro! ¿En qué tema te gustaría que te hable en español?",
+   "Puedo proporcionarte información o conversar contigo sobre una amplia variedad",
+   "de temas, desde cultura y comida hasta viajes y tecnología.",
+   "¿Tienes alguna preferencia en particular?"
+  ]
+ },
+ {
+  "input": "I didn’t know what to do. I said please kill her because it would be better than being kidnapped,” Ben, whose surname CNN is not using for security concerns, said on Wednesday. “It’s a nightmare. I said ‘please kill her, don’t take her there.’",
+  "latin": [
+   "I didn't know what to do. I said please kill her because it would be better than being kidnapped, Ben, whose surname CNN is not using for security concerns, said on Wednesday. It's a nightmare. I said 'please kill her, don't take her there. '"
+  ],
+  "small": [
+   "I didn’t know what to do.",
+   "I said please kill her because it would be better than being kidnapped,",
+   "” Ben, whose surname CNN is not using for security concerns,",
+   "said on Wednesday. “It’s a nightmare. I said ‘please kill her,",
+   "don’t take her there. ’"
+  ]
+ },
+ {
+  "input": "Bien sûr ! En quelle matière voudriez-vous que je vous parle en français ? Je peux vous fournir des informations ou discuter avec vous sur une grande variété de sujets.",
+  "latin": [
+   "Bien sûr ! En quelle matière voudriez-vous que je vous parle en français ? Je peux vous fournir des informations ou discuter avec vous sur une grande variété de sujets."
+  ],
+  "small": [
+   "Bien sûr ! En quelle matière voudriez-vous que je vous parle en français ?",
+   "Je peux vous fournir des informations ou discuter avec vous sur une grande",
+   "variété de sujets."
+  ]
+ },
+ {
+  "input": "Hola.",
+  "latin": [
+   "Hola."
+  ],
+  "small": [
+   "Hola."
+  ]
+ },
+ {
+  "input": "",
+  "latin": [],
+  "small": []
+ },
+ {
+  "input": "...!!!",
+  "latin": [],
+  "small": []
+ },
+ {
+  "input": "Una frase sin puntuación final",
+  "latin": [
+   "Una frase sin puntuación final"
+  ],
+  "small": [
+   "Una frase sin puntuación final"
+  ]
+ },
+ {
+  "input": "Reunión a las 10 (sala B) con «Ventas» y [Marketing]. ¿Listo?\n\nSí!!! Vamos...",
+  "latin": [
+   "Reunión a las 10 sala B con Ventas y Marketing. ¿Listo? Sí! ! ! Vamos. . ."
+  ],
+  "small": [
+   "Reunión a las 10 (sala B) con «Ventas» y [Marketing].",
+   "¿Listo? Sí! ! ! Vamos. . ."
+  ]
+ },
+ {
+  "input": "Lista: uno, dos, tres. Luego \"una cita larga, con comas, dentro\" y fin.",
+  "latin": [
+   "Lista: uno, dos, tres. Luego una cita larga, con comas, dentro y fin."
+  ],
+  "small": [
+   "Lista: uno, dos, tres. Luego \"una cita larga, con comas, dentro\" y fin."
+  ]
+ },
+ {
+  "input": "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra. Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima. Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima. Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima. Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima. Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima. Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima. ",
+  "latin": [
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra.",
+   "Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima. Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima. Otra oración bastante larga que sigue después del bloque sin pausas,",
+   "para forzar el corte por longitud máxima. Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima. Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima.",
+   "Otra oración bastante larga que sigue después del bloque sin pausas, para forzar el corte por longitud máxima."
+  ],
+  "small": [
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra",
+   "Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra Palabra.",
+   "Otra oración bastante larga que sigue después del bloque sin pausas,",
+   "para forzar el corte por longitud máxima.",
+   "Otra oración bastante larga que sigue después del bloque sin pausas,",
+   "para forzar el corte por longitud máxima.",
+   "Otra oración bastante larga que sigue después del bloque sin pausas,",
+   "para forzar el corte por longitud máxima.",
+   "Otra oración bastante larga que sigue después del bloque sin pausas,",
+   "para forzar el corte por longitud máxima.",
+   "Otra oración bastante larga que sigue después del bloque sin pausas,",
+   "para forzar el corte por longitud máxima.",
+   "Otra oración bastante larga que sigue después del bloque sin pausas,",
+   "para forzar el corte por longitud máxima."
+  ]
+ },
+ {
+  "input": "Emoji 🎉 al inicio. Después 👍 texto normal, y un cierre 🙂!",
+  "latin": [
+   "Emoji 🎉 al inicio. Después 👍 texto normal, y un cierre 🙂!"
+  ],
+  "small": [
+   "Emoji 🎉 al inicio. Después 👍 texto normal,",
+   "y un cierre 🙂!"
+  ]
+ },
+ {
+  "input": "第一句。第二句！第三句？",
+  "latin": [
+   "第一句. 第二句. 第三句."
+  ],
+  "small": [
+   "第一句。第二句！第三句？"
+  ]
+ }
+]

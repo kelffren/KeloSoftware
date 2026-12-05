@@ -1,0 +1,13 @@
+{
+  "name": "@kelo/voice",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KELO voice: text-to-speech with pluggable providers (browser speech, KELO TS / MeloTTS + OpenVoice or any backend) and MeloTTS-style sentence chunking. Zero dependencies; browser + Node.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=22" },
+  "license": "UNLICENSED"
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type PointerEvent } from 'react';
 import { shownSize } from './windowBar';
 import { LAYER_CEIL, LAYER_FLOOR } from './windowLayer';
+import { playMotion } from '../../../packages/kelo-motion/src/index.js';
 let topLayer = 2000;
 let bottomLayer = 1999; // explicit "send behind" goes below every other window, never under LAYER_FLOOR
 let activeWindow='';
@@ -55,6 +56,7 @@ export function FloatingWindow({id,title,children,onClose,glass=false,minimizedB
  function hideGuides(){if(guideX.current)guideX.current.style.display='none';if(guideY.current)guideY.current.style.display='none';}
  const animation=useRef<Animation|null>(null);
  useEffect(()=>()=>animation.current?.cancel(),[]);
+ useEffect(()=>{const opening=playMotion(surface.current,'pop-in');return()=>opening?.cancel();},[]); // entrance animation, skipped with reduced motion
  const hold=useRef<number>(0);
  const suppressClick=useRef(false);
  const [organizing,setOrganizing]=useState(false);

@@ -8,6 +8,8 @@ Catálogo verificado por el Guardian (`scripts/evergreen/validate-manifests.mjs`
 | `office.web.normalize-url` | 1.0.0 | stable | Convierte la barra de direcciones en URL http(s) segura o búsqueda | — | none | `modules/virtual-office/src/capabilities/impl/normalizeUrl.ts` |
 | `office.tv.channels` | 1.0.0 | stable | Lista/filtra los canales IPTV de la tele de la oficina | — | none | `modules/virtual-office/src/capabilities/impl/tvChannels.ts` |
 | `office.tool.open` | 1.0.0 | beta | Abre una ventana flotante de la oficina (radio, web, navegador KELO, tele) | `office:ui` | local | `modules/virtual-office/src/capabilities/impl/openTool.ts` |
+| `office.voice.speak` | 1.0.0 | beta | Lee en voz alta un mensaje/texto con `@kelo/voice` (voz del navegador; KELO TS como proveedor enchufable) | `office:audio` | local | `modules/virtual-office/src/capabilities/impl/voiceSpeak.ts` |
+| `office.voice.stop` | 1.0.0 | beta | Detiene la lectura en voz alta | `office:audio` | local | `modules/virtual-office/src/capabilities/impl/voiceStop.ts` |
 
 | `academy.catalog.search` | 1.0.0 | beta | Búsqueda/paginación del catálogo | — | none | `site/academy/capability-impl.mjs` |
 | `academy.assess.answer` | 1.0.0 | beta | Evaluación objetiva local | — | none | `site/academy/capability-impl.mjs` |

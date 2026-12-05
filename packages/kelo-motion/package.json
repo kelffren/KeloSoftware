@@ -1,0 +1,17 @@
+{
+  "name": "@kelo/motion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KELO motion tokens: durations, easings, keyframes and CSS utility classes, with prefers-reduced-motion built in. Zero dependencies; browser + Node.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
+    "./motion.css": "./src/motion.css"
+  },
+  "sideEffects": ["./src/motion.css"],
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=22" },
+  "license": "UNLICENSED"
+}
