@@ -130,3 +130,8 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Puente KELO Tool Engine / Huawei (fase 2, 2026-12-05 UTC)
 - `src/ai-gateway/tool-bridge.mjs`: cola efímera de propietario, `/coach-api/local-tools[-job|-result]`, `/computer-api/tools/{poll,chunk,finish}`; credencial existente, allowlist y resultados SHA-256. `modules/tool-engine/worker.py`, `KELO-Herramientas.{cmd,ps1}`: trabajador saliente Windows; ZIP generado en Pages. `site/core/kelo-ai-chat.js`: Mi computadora. `tests/tool-bridge.test.mjs`: transporte HTTP local real y planificación simulada. Sin cola durable ni OpenCut remoto; Windows físico/Render autenticado pendientes.
+
+
+## KELO Agent Engine — fase 1
+2026-12-05 UTC · ChatGPT · KELO Agent Engine: independent bounded loop and recent-context trimming, commits f1fb415 and 49b2cfc. Existing MCP and native registry reused as intended adapters; not yet wired to freeChat. No upstream code copied or executed. Reference https://opencode.ai/docs/tools/. Buyer: founder/SMB; value: reduce manual task steps; indirect monetization via optional managed services, free core preserved. Cost: no new service, future model calls must reserve quota per step. Risks: prompt injection, repeated actions, data exposure; allowlist, bounded steps and explicit authorization required. KPI: verified task completion, calls/task, latency, human interventions. Tests authored, execution pending. Next: wire consented native tools and provider quotas, inspect upstream source/license, CI and physical pilot.
+`src/ai-gateway/agent-loop.mjs`: runAgent, compactContext; `tests/agent-loop.test.mjs`: unit contracts.
