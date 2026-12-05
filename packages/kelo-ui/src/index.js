@@ -8,3 +8,4 @@ export {
   medal, progressBar, progressRing, segmentedControl, segmentedProgress, skeleton, skeletonText, spinner, staggerIn, statChip, statusPill,
 } from './components.js';
 export { activityFeed, avatarStack, backdrop, brandPanel, countUp, greeting, liveCounter, presencePill, toolCard } from './community.js';
+export { celebrate, heartsMeter, leaderboardRow, lessonNode, optionCard, pathOffset, questCard, xpChip } from './game.js';

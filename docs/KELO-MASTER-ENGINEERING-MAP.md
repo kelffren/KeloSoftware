@@ -188,3 +188,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `site/live.js` + `site/live.css`: decoración del login (panel de comunidad, fondo animado, estados de carga y error con `role=alert`) sin tocar la autenticación; estilos de cabecera, navegación, Inicio y tarjetas de Herramientas.
 - `site/core/community-home.js`: `drawHome` con saludo, presencia, equipo (pila de avatares), contadores, feed de actividad; `homeSkeleton` mientras carga; `academyProgress(localStorage)`. Datos: RPC `kelo_home`.
 - Componentes en `packages/kelo-ui/src/community.js`, tokens con ámbito en `scope.css`; prueba `tests/shell-layout.py`.
+
+## KeloLingo (2026-12-05 UTC)
+- `site/lingo/`: módulo estático (cursos, ruta, lección SELECT/ASSIST, vidas, XP, misiones, ranking, tienda sin pagos, autoría local). Ventana flotante vía `KeloPhone.open('lingo')`; la pestaña Academy monta el mismo módulo.
+- Componentes reutilizables en `packages/kelo-ui/src/game.js`. Progreso en `localStorage` (`kelo-lingo-v2`), con aviso de modo invitado. Pruebas: `tests/lingo.test.mjs`, `tests/lingo-browser.py`.
