@@ -81,7 +81,20 @@ export function mountKeloAI({auth,api}){
 @keyframes kai-pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
 @media(prefers-color-scheme:dark){.kelo-ai.kelo-ai .kai-side{background:radial-gradient(ellipse at 70% 5%,#09212c 0%,transparent 32%),linear-gradient(110deg,#242424,#050505 80%)!important}}
 @media(prefers-reduced-motion:reduce){.kelo-ai.kelo-ai .kai-side,.kelo-ai.kelo-ai .kai-main{transition:none!important}.kelo-ai.kelo-ai .kai-glass-options{animation:none!important}}
-`));document.body.append(dialog);
+`));dialog.append(el('style',`
+.kelo-ai.kelo-ai button{transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .18s,opacity .18s}
+.kelo-ai.kelo-ai button:active:not(:disabled){transform:scale(.94)}
+.kelo-ai.kelo-ai .kai-composer{transition:box-shadow .22s,border-color .22s}
+.kelo-ai.kelo-ai .kai-composer:focus-within{border-color:var(--kai-muted)!important;box-shadow:0 3px 18px #8882}
+.kelo-ai.kelo-ai .kai-send:disabled{transform:scale(.9);opacity:.45}
+.kelo-ai.kelo-ai .kai-thinking{animation:kai-breathe 1.5s ease-in-out infinite;color:var(--kai-muted)!important}
+.kelo-ai.kelo-ai .kai-history-item{transition:background-color .18s,transform .16s}
+.kelo-ai.kelo-ai .kai-side.kai-visible .kai-side-heading,.kelo-ai.kelo-ai .kai-side.kai-visible .kai-side-bottom{animation:kai-rise .32s cubic-bezier(.22,.8,.25,1) both}
+.kelo-ai.kelo-ai .kai-log .kai-enter{animation:kai-rise .24s cubic-bezier(.22,.8,.25,1) both}
+@keyframes kai-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes kai-breathe{0%,100%{opacity:.45}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.kelo-ai.kelo-ai *{animation:none!important;transition:none!important}}
+`));let lastChat=null,lastCount=0;const animateNew=new MutationObserver(()=>{const c=active();if(!c)return;const count=c.messages.length;if(lastChat===c.id&&count>lastCount){const rows=log.querySelectorAll('.kai-msg');rows[rows.length-1]?.classList.add('kai-enter')}lastChat=c.id;lastCount=count});animateNew.observe(log,{childList:true});let gesture=null;dialog.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.touches[0];gesture={x:t.clientX,y:t.clientY,open:side.classList.contains('kai-visible')}},{passive:true});dialog.addEventListener('touchcancel',()=>{gesture=null},{passive:true});dialog.addEventListener('touchend',e=>{if(!gesture)return;const g=gesture;gesture=null;const t=e.changedTouches[0];if(!t)return;const dx=t.clientX-g.x,dy=t.clientY-g.y;if(Math.abs(dy)>Math.abs(dx)*.65)return;if(g.open&&dx< -65){side.classList.remove('kai-visible');toggle.focus()}else if(!g.open&&g.x<28&&dx>65){input.blur();side.classList.add('kai-visible')}},{passive:true});document.body.append(dialog);
  const entry=document.getElementById('openKeloAI');if(entry)entry.onclick=()=>{if(!dialog.open)dialog.showModal();if(!auth.isAdmin()){notice.textContent='Disponible para administración.';send.disabled=true;input.disabled=true;return}if(!active())newChat();else render();void refresh();input.focus()};
  dialog.addEventListener('close',()=>{consent.checked=false;side.classList.remove('kai-visible')});
  return {reset(){epoch++;loading=false;chats=[];current=null;consent.checked=false;model.value='groq|auto';consentCopy();input.value='';render();if(dialog.open)dialog.close()}};
