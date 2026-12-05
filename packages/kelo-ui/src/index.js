@@ -7,3 +7,4 @@ export {
   avatar, badge, button, continueHero, countBadge, courseCard, courseCover, el, emptyState, equalizer, footerNav, icon, indeterminateBar, liveDot, sheen, loaderWithTextSequence,
   medal, progressBar, progressRing, segmentedControl, segmentedProgress, skeleton, skeletonText, spinner, staggerIn, statChip, statusPill,
 } from './components.js';
+export { activityFeed, avatarStack, backdrop, brandPanel, countUp, greeting, liveCounter, presencePill, toolCard } from './community.js';

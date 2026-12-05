@@ -23,7 +23,19 @@ Rediseño de KELO Academy con piezas cosechadas de la carpeta. Nada AGPL ni de l
 | Paquete | Qué trae | De dónde | Dónde se usa |
 |---|---|---|---|
 | `@kelo/motion` (+12 animaciones, 20 en total) | `spin`; `pulse-dot`; `shimmer-sweep`, `progress-sweep`, `text-shimmer`; `orbit`, `breathe`, `halo-pulse`, `float`, `wave`, `equalizer`, `question-fade` | Euron Open LMS (spinner), Headless LMS (`pulseDot`), Mentingo (`shimmer-sweep-45deg`, `evaluation-progress`, `loading-text-shimmer`), Euron Multi-Tenant (`onb-*`, `notfound-*`, `muEq`, `questionFade`) | spin en cargadores; pulse-dot en el estado del tutor; shimmer-sweep en el banner de Explorar y el «Continuar»; progress-sweep al identificar un archivo en Multimedia; text-shimmer en el texto de carga inicial; orbit en el banner; breathe en el logo; halo-pulse y wave en el tutor; float en las ilustraciones; equalizer en el reproductor; question-fade en la pregunta del quiz; fade-in/fade-out en la guía del tutor y la carga; slide-in-left/right al pasar de lección |
-| `@kelo/assets` | 69 iconos (40 Lucide ISC de pdfcraft, 29 Tabler-style de EmbedPDF, 11 propios) y 4 ilustraciones propias | pdfcraft-rust, EmbedPDF (solo geometría de iconos; nada de su visor ni servidor) | pestañas, tarjetas, medallas, estados vacíos, tutor |
+| `@kelo/assets` | 70 iconos (40 Lucide ISC de pdfcraft, 29 Tabler-style de EmbedPDF, 12 propios) y 4 ilustraciones propias | pdfcraft-rust, EmbedPDF (solo geometría de iconos; nada de su visor ni servidor) | pestañas, tarjetas, medallas, estados vacíos, tutor |
 | `@kelo/ui` | avatar con color estable, skeleton, spinner, estado vacío, badge, chips de estadística, barra y anillo de progreso, progreso por lección, pestañas deslizables, portada y tarjeta de curso, héroe «Retoma donde lo dejaste», medalla, navegación de pie, loader con texto en secuencia | Euron Open LMS, Headless LMS, Mentingo, Paper LMS (solo idea de diseño) | toda la Academia |
 
 `site/shared/` es la copia publicable de los tres paquetes (GitHub Pages solo publica `site/`); `node scripts/sync-kelo-shared.mjs` la regenera y un test avisa si se desvía. Otro test exige que cada animación del catálogo se use en alguna pantalla.
+
+## Fase 3 · interfaz principal y login «vivos» (2026-12-05)
+Mismo enfoque aplicado al shell de KeloSoftware (Inicio, navegación, tarjetas de Herramientas, cabecera) y al login. Las ventanas siguen flotantes y redimensionables; no se tocó su comportamiento. El flujo de Supabase (llamadas, redirecciones, sesión) no cambió: `site/live.js` solo decora el login y observa el botón y el texto de estado.
+
+| Pieza | De dónde | Dónde se usa |
+|---|---|---|
+| `@kelo/ui` comunidad: `greeting`, `avatarStack`, `countUp`/`liveCounter`, `presencePill`, `activityFeed`, `backdrop`, `brandPanel`, `toolCard` | Euron Open LMS (grupo de avatares), Euron Multi-Tenant (`BespokeAccountingHero` contador, feed de actividad de la consola, `AuthBrandPanel`, escena `onb-*`), todo MIT y reescrito | Inicio (`site/core/community-home.js`), login (`site/live.js`) |
+| `@kelo/ui/src/scope.css` | tokens propios bajo `.ku-scope` (`.ku-light` fija el tema claro) | `site/index.html` |
+| `@kelo/assets` icono `users` (propio) | dibujo KELO | contadores y panel de comunidad |
+| `@kelo/motion` `breathe`, `float`, `halo-pulse`, `orbit`, `shimmer-sweep`, `pulse-dot` | ya cosechadas en fase 2 | fondo animado del login e Inicio, punto de salud, skeleton |
+
+Datos de comunidad, solo reales: equipo, actividad y solicitudes vienen del RPC `kelo_home` que ya usaba la app; «lecciones dominadas» viene del progreso local de la Academia en este navegador (y se rotula así); el panel del login muestra el tamaño real del catálogo de la Academia. Sin datos → «Sé el primero» o estado vacío. No se inventan usuarios ni cifras; no hay datos nuevos recogidos. Movimiento reducido respetado (contador instantáneo, sin animación). Prueba: `tests/shell-layout.py` (390×844 y 1280×800, sin recorte, error visible, `aria-busy`, Inicio desde `kelo_home` simulado).

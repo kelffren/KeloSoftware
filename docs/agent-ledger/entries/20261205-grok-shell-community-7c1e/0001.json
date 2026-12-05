@@ -1,0 +1,36 @@
+{
+  "task": "20261205-grok-shell-community-7c1e",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/shell-community",
+  "base": "9eed0727bab7524422ba56a709f27b793aa360d8",
+  "summary": "Interfaz principal y login de KeloSoftware vivos como comunidad: componentes de comunidad en @kelo/ui, Inicio con datos reales de kelo_home y login rediseñado sin tocar la autenticación Supabase",
+  "paths": [
+    "packages/kelo-ui/",
+    "packages/kelo-assets/",
+    "site/shared/",
+    "site/core/community-home.js",
+    "site/app.js",
+    "site/index.html",
+    "site/live.js",
+    "site/live.css",
+    "tests/shell-layout.py",
+    "docs/KELO-DESPIECE-TECNOLOGIAS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-grok-academy-ui-premium-470e57/0002"
+  ],
+  "next": "Crear componentes, rediseñar Inicio y login, probar a 390x844 y 1280x800, PR y despliegue",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T19:46:39.806Z",
+  "previous": null
+}

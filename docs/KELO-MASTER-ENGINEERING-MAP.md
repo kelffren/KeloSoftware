@@ -183,3 +183,8 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## UI compartida de la Academia (2026-12-05 UTC)
 - `packages/kelo-ui/` (`@kelo/ui`): componentes DOM sin framework + `tokens.css` + `ui.css`; `packages/kelo-assets/` (`@kelo/assets`): iconos e ilustraciones SVG; `packages/kelo-motion/` ampliado a 20 animaciones con `ORIGINS`.
 - `scripts/sync-kelo-shared.mjs` copia los tres a `site/shared/` (Pages solo publica `site/`); test de deriva y de uso de animaciones en `tests/academy.test.mjs`; `tests/academy-layout.py` verifica que la ventana flotante no recorte contenido a 390×844 ni al redimensionar. `site/academy/` consume todo a través de `ui.mjs`.
+
+## Shell y login vivos (2026-12-05 UTC)
+- `site/live.js` + `site/live.css`: decoración del login (panel de comunidad, fondo animado, estados de carga y error con `role=alert`) sin tocar la autenticación; estilos de cabecera, navegación, Inicio y tarjetas de Herramientas.
+- `site/core/community-home.js`: `drawHome` con saludo, presencia, equipo (pila de avatares), contadores, feed de actividad; `homeSkeleton` mientras carga; `academyProgress(localStorage)`. Datos: RPC `kelo_home`.
+- Componentes en `packages/kelo-ui/src/community.js`, tokens con ámbito en `scope.css`; prueba `tests/shell-layout.py`.

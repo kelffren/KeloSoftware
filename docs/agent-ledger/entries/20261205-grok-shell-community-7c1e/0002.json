@@ -1,0 +1,72 @@
+{
+  "task": "20261205-grok-shell-community-7c1e",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/shell-community",
+  "base": "9eed0727bab7524422ba56a709f27b793aa360d8",
+  "summary": "Inicio y login vivos con componentes de comunidad en @kelo/ui; datos solo reales (kelo_home, progreso local, catálogo Academy); autenticación Supabase intacta; ventanas sin cambios",
+  "paths": [
+    "packages/kelo-ui/",
+    "packages/kelo-assets/",
+    "site/shared/",
+    "site/core/community-home.js",
+    "site/app.js",
+    "site/index.html",
+    "site/live.js",
+    "site/live.css",
+    "tests/shell-layout.py",
+    "docs/KELO-DESPIECE-TECNOLOGIAS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [
+    "@kelo/ui community.js: greeting, avatarStack, countUp/liveCounter, presencePill, activityFeed, backdrop, brandPanel, toolCard (Euron MIT, reescritos); scope.css para tokens bajo .ku-scope.ku-light",
+    "Inicio: saludo, presencia, equipo, contadores, feed y skeleton; login: panel de comunidad, fondo animado, error role=alert y aria-busy; live.js solo decora, no toca auth",
+    "Icono users propio (12 KELO-drawn, 70 en total); prueba shell-layout.py 390x844 y 1280x800",
+    "Fondo del login anclado al padding box (grid-row -1 no cubre filas implícitas); glows sin filter:blur ni box-shadow para evitar recortes cuadrados"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "95/95"
+    },
+    {
+      "command": "node --test packages/kelo-motion,assets,ui,voice,core",
+      "result": "PASS",
+      "evidence": "motion 7, assets 4, ui 15, voice 10, core 26"
+    },
+    {
+      "command": "npm test && npm run build (modules/virtual-office)",
+      "result": "PASS",
+      "evidence": "153/153; built in 424ms"
+    },
+    {
+      "command": "check-bundle + validate-manifests + check-contracts + module-boundaries + sync --check",
+      "result": "PASS",
+      "evidence": "App 128.1 KB gzip, total JS 384.2 KB; 18 caps; 18 contracts; boundaries PASS; shared in sync"
+    },
+    {
+      "command": "python3 tests/academy-browser.py && tests/academy-layout.py && tests/shell-layout.py",
+      "result": "PASS",
+      "evidence": "Academy Chromium 390px; no clip 390x844; shell login+Inicio 390x844 y 1280x800"
+    },
+    {
+      "command": "python3 tests/turbo-browser.py",
+      "result": "NOT_RUN",
+      "evidence": "Falla igual en main limpio en este entorno (Release was not staged); CI lo decide"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-grok-academy-ui-premium-470e57/0002"
+  ],
+  "next": "Revisión y prueba del fundador en Pages; el check Agent Ledger sigue rojo por la entrada vieja 20261205-grok-academy-ui-import/0001; añadir pruebas de paquetes al workflow cuando haya permiso",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T19:51:15.789Z",
+  "previous": "ffe468f2fd2f66bad7de0b55190698ca3014cfe8150b434d68e3ac77afc87096"
+}

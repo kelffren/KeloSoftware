@@ -1,7 +1,7 @@
 import {mountApiCenter} from './core/api-center.js';
 import {mountSalesCoach} from './core/sales-coach.js';
 import {mountComputerPower} from './core/computer-power.js';
-import {drawHome,homeAction,demoEnabled} from './core/community-home.js';
+import {drawHome,homeAction,demoEnabled,homeSkeleton} from './core/community-home.js';
 import { windowList } from './core/turbo-window.js';
 import { scopedDraft } from './core/turbo-session.js';
 import { virtualThread } from './core/turbo-thread.js';
@@ -147,7 +147,7 @@ let homeEpoch=0,homeSignature='';
 async function refreshHome(){
   const epoch=++homeEpoch,host=$('communityBody');
   if(!auth.token()||$('homeView').hidden)return;
-  if(!host.children.length)host.textContent='Cargando tu comunidad…';
+  if(!host.children.length)homeSkeleton(host);
   try{
     await ensureSession();
     const data=await request(base+'/rest/v1/rpc/kelo_home',{method:'POST',headers:headers(),body:'{}'});
