@@ -40,6 +40,10 @@ Mismo enfoque aplicado al shell de KeloSoftware (Inicio, navegación, tarjetas d
 
 Datos de comunidad, solo reales: equipo, actividad y solicitudes vienen del RPC `kelo_home` que ya usaba la app; «lecciones dominadas» viene del progreso local de la Academia en este navegador (y se rotula así); el panel del login muestra el tamaño real del catálogo de la Academia. Sin datos → «Sé el primero» o estado vacío. No se inventan usuarios ni cifras; no hay datos nuevos recogidos. Movimiento reducido respetado (contador instantáneo, sin animación). Prueba: `tests/shell-layout.py` (390×844 y 1280×800, sin recorte, error visible, `aria-busy`, Inicio desde `kelo_home` simulado).
 
+## Motor visual (2026-12-05)
+
+`scripts/visual/policy.mjs` clasifica cada archivo. El importador ya no trata «la carpeta existe» como importación completa y ya no descarta todos los SVG: copia solo Kenney CC0 y Flagpack MIT desde el snapshot Lingo. El audio sigue fuera (Freesound / ElevenLabs, licencia por archivo desconocida). `github.svg` no se publica. La biblioteca `@kelo/visual` alimenta KeloLingo y la práctica visual de Academy. Ver [KELO-VISUAL-ENGINE.md](KELO-VISUAL-ENGINE.md).
+
 ## Fase 4 · KeloLingo (2026-12-05)
 Puerto de Lingo (sanidhyy/duolingo-clone @ d55da958, MIT) a un módulo estático evergreen en `site/lingo/`, con ventana flotante como la Academia y pestaña en Academy. React/Next/Clerk/Stripe/Drizzle se reescribieron en ESM + DOM + tokens KELO. El progreso vive en este navegador (modo invitado, aviso en pantalla); no hay pagos.
 

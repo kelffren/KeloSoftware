@@ -1,4 +1,5 @@
 import {lingoScreen} from './kelo-lingo.mjs';
+import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen} from './explore.mjs';
 import {loadProfile} from './profile.mjs';
 import {mediaScreen} from './media-ui.mjs';
@@ -80,6 +81,7 @@ function mine(state,stats){
  const chips=el('div',undefined,'stat-grid');
  chips.append(statChip(stats.xp,'puntos de experiencia',{icon:'bolt',tone:'gold'}),statChip(stats.passed,'lecciones dominadas',{icon:'done'}),statChip(stats.completed,'rutas completas',{icon:'trophy',tone:'info'}),statChip(stats.due.length,'repasos pendientes',{icon:'review'}));
  box.append(chips);
+ mountVisualPractice(box, storage);
  const mineCourses=courses.filter(c=>c.lessons.some(l=>state.lessons[lessonKey(c,l)]||state.bookmarks[lessonKey(c,l)]||state.last===lessonKey(c,l)));
  if(mineCourses.length)box.append(cards(mineCourses));
  else box.append(emptyState({illustration:'empty-library',title:'Aún no has empezado ninguna ruta',description:'Elige una y tu avance aparecerá aquí.',action:btn('Explorar cursos',()=>show('discover'),'primary')}));

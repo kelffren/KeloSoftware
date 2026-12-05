@@ -1,0 +1,12 @@
+{
+  "name": "@kelo/visual",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KELO Visual Library: recursos visuales autorizados, con licencia por archivo e identificadores estables. Carga perezosa por grupo.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "scripts": { "test": "node --test ../../tests/visual-extract.test.mjs" },
+  "engines": { "node": ">=22" },
+  "license": "UNLICENSED"
+}

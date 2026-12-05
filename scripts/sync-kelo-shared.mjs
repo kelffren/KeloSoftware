@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const PACKAGES = ['kelo-motion', 'kelo-assets', 'kelo-ui'];
+export const PACKAGES = ['kelo-motion', 'kelo-assets', 'kelo-ui', 'kelo-visual'];
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = new Set(['index.d.ts']);
 

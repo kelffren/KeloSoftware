@@ -1,10 +1,9 @@
 // KeloLingo UI: courses, learn path, lessons (SELECT / ASSIST), hearts, XP, quests, leaderboard, shop and authoring.
 // Behaviour and screens follow sanidhyy/duolingo-clone (MIT, see NOTICE.md); rebuilt as plain DOM on @kelo/ui, @kelo/assets, @kelo/motion.
 import { el, button, icon, progressBar, emptyState, lessonNode, optionCard, heartsMeter, xpChip, questCard, leaderboardRow, celebrate } from '../shared/kelo-ui/src/index.js';
-import { illustrationElement } from '../shared/kelo-assets/src/index.js';
 import * as E from './engine.mjs';
 import { COURSES, LEGACY_CHALLENGES } from './content.mjs';
-import { ART, FLAGS, artElement } from './art.mjs';
+import { ART, FLAGS, artElement, artSvg, preloadArt } from './art.mjs';
 import { createSounds } from './sounds.mjs';
 
 const VIEWS = [['learn', 'Aprender', 'cap'], ['leaderboard', 'Ranking', 'trophy'], ['quests', 'Misiones', 'target'], ['shop', 'Tienda', 'shop'], ['author', 'Crear', 'author']];
@@ -19,6 +18,10 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
   let view = 'courses', lessonCleanup = null;
 
   root.classList.add('kl-app');
+  const boot = el('p', 'Cargando ilustraciones…', 'kl-note', doc);
+  root.replaceChildren(boot);
+  preloadArt().then(() => bootApp()).catch(err => { boot.textContent = 'No se pudieron cargar las ilustraciones. ' + (err && err.message ? err.message : ''); });
+  function bootApp() {
   const top = el('header', undefined, 'kl-top', doc), main = el('main', undefined, 'kl-main', doc), nav = el('nav', undefined, 'kl-nav', doc);
   nav.setAttribute('aria-label', 'KeloLingo');
   const note = el('p', undefined, 'kl-note', doc); note.setAttribute('role', 'status');
@@ -32,7 +35,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
     brand.setAttribute('aria-label', c ? 'Cambiar de curso (actual: ' + c.title + ')' : 'Elegir curso');
     const streak = el('span', undefined, 'ku-game-chip kl-streak', doc); streak.append(icon('flame', 20, doc), el('b', String(state.streak), undefined, doc)); streak.setAttribute('aria-label', `Racha de ${state.streak} días`);
     const mute = button('', () => { state.muted = !state.muted; save(); drawTop(); }, 'kl-icon-btn', doc); mute.append(icon('volume-2', 18, doc)); mute.setAttribute('aria-pressed', state.muted ? 'true' : 'false'); mute.setAttribute('aria-label', state.muted ? 'Activar sonido' : 'Silenciar');
-    const stats = el('div', undefined, 'kl-stats', doc); stats.append(streak, xpChip(state.points, { doc }), heartsMeter(state.hearts, { unlimited: state.pro, doc }), mute);
+    const stats = el('div', undefined, 'kl-stats', doc); stats.append(streak, xpChip(state.points, { doc, mark: artSvg('points', doc) }), heartsMeter(state.hearts, { unlimited: state.pro, doc, mark: artSvg('heart', doc) }), mute);
     top.append(brand, stats);
   }
   function drawNav() {
@@ -55,7 +58,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
     const page = el('section', undefined, 'kl-page', doc);
     const hero = el('div', undefined, 'kl-hero', doc);
     const copy = el('div', undefined, undefined, doc); copy.append(el('h1', 'Aprende, practica y domina con KeloLingo', undefined, doc), el('p', 'Lecciones cortas con vidas, XP, rachas y misiones. Gratis y dentro de KELO.', 'kl-muted', doc));
-    hero.append(illustrationElement('mascot', doc), copy);
+    hero.append(artElement('mascot', 'Kelo', doc), copy);
     const grid = el('div', undefined, 'kl-course-grid', doc);
     for (const c of courses()) {
       const done = E.lessonsOf(c).filter(l => E.lessonDone(l, state)).length, total = E.lessonsOf(c).length;
@@ -134,7 +137,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
       if (ch.type === 'ASSIST') {
         const bubble = el('div', undefined, 'kl-bubble', doc), b = el('div', undefined, 'kl-bubble-text', doc);
         const say = button('', () => sounds.speak(ch.say || ch.question, c.lang), 'kl-icon-btn', doc); say.append(icon('volume-2', 18, doc)); say.setAttribute('aria-label', 'Escuchar');
-        b.append(el('span', ch.question, undefined, doc), say); bubble.append(illustrationElement('mascot', doc), b); wrap.append(bubble);
+        b.append(el('span', ch.question, undefined, doc), say); bubble.append(artElement('mascot', 'Kelo', doc), b); wrap.append(bubble);
       } else if (ch.say) {
         const say = button('', () => sounds.speak(ch.say, c.lang), 'kl-btn kl-say', doc); say.append(icon('volume-2', 18, doc), el('span', 'Escuchar «' + ch.say + '»', undefined, doc)); wrap.append(say);
       }
@@ -177,7 +180,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
       const results = el('div', undefined, 'kl-results', doc);
       const card = (title, value, cls, ic) => { const r = el('div', undefined, 'kl-result ' + cls, doc); const v = el('div', undefined, 'kl-result-v', doc); v.append(icon(ic, 22, doc), el('b', value, undefined, doc)); r.append(el('span', title, undefined, doc), v); return r; };
       results.append(card('XP ganada', String(challenges.length * E.POINTS_PER_CHALLENGE), 'is-points', 'bolt'), card('Vidas', state.pro ? '∞' : String(state.hearts), 'is-hearts', 'heart'));
-      done.append(illustrationElement('mascot-cheer', doc), el('h1', practice ? '¡Práctica completada!' : '¡Buen trabajo! Completaste la lección.', undefined, doc), results);
+      done.append(artElement('mascot-cheer', 'Kelo celebra', doc), el('h1', practice ? '¡Práctica completada!' : '¡Buen trabajo! Completaste la lección.', undefined, doc), results);
       body.replaceChildren(done); sounds.finish(); celebrate(shell, { win, doc });
     }
     paintChallenge();
@@ -205,7 +208,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
   function drawShop() {
     const p = pageWith('Tienda', 'Usa tu XP para recargar vidas.', icon('shop', 56, doc));
     const list = el('div', undefined, 'kl-card', doc);
-    const item = (ic, title, text, btn) => { const row = el('div', undefined, 'kl-shop-item', doc); const art = el('span', undefined, 'kl-shop-icon', doc); art.append(icon(ic, 26, doc)); const t = el('div', undefined, 'kl-shop-text', doc); t.append(el('strong', title, undefined, doc), el('span', text, 'kl-muted', doc)); row.append(art, t, btn); return row; };
+    const item = (ic, title, text, btn) => { const row = el('div', undefined, 'kl-shop-item', doc); const art = el('span', undefined, 'kl-shop-icon', doc); art.append(ic === 'heart' ? artSvg('heart', doc) : icon(ic, 26, doc)); const t = el('div', undefined, 'kl-shop-text', doc); t.append(el('strong', title, undefined, doc), el('span', text, 'kl-muted', doc)); row.append(art, t, btn); return row; };
     const full = state.hearts === E.MAX_HEARTS, poor = state.points < E.POINTS_TO_REFILL;
     const refill = button(full ? 'Lleno' : `${E.POINTS_TO_REFILL} XP`, () => { const r = E.refillHearts(state); if (r.ok) { save(); sounds.correct(); } go('shop'); }, 'kl-btn kl-btn-primary', doc);
     refill.disabled = full || poor || state.pro; refill.setAttribute('aria-label', full ? 'Vidas llenas' : `Recargar vidas por ${E.POINTS_TO_REFILL} XP`);
@@ -263,7 +266,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
       const h = el('h2', title, undefined, doc); h.id = 'kl-modal-title'; dlg.setAttribute('aria-labelledby', 'kl-modal-title');
       const row = el('div', undefined, 'kl-modal-actions', doc);
       for (const [label, fn, cls] of actions) row.append(button(label, () => { dlg.close(); fn?.(); }, 'kl-btn ' + (cls || ''), doc));
-      box.append(illustrationElement(art, doc), h, el('p', text, 'kl-muted', doc), row); dlg.append(box);
+      box.append(artElement(art, title, doc), h, el('p', text, 'kl-muted', doc), row); dlg.append(box);
       if (!dlg.open) dlg.showModal?.(); row.firstElementChild?.focus?.();
     };
     return {
@@ -277,4 +280,5 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
   const initial = hash ? String(win.location?.hash || '').slice(1) : '';
   go(VIEWS.some(v => v[0] === initial) || initial === 'courses' ? initial : course() ? 'learn' : 'courses');
   return { go, state };
+  }
 }

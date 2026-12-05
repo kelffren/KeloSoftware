@@ -1,0 +1,69 @@
+{
+  "task": "20261205-grok-visual-engine-7f3a",
+  "agent": "Grok",
+  "model": "Grok Build",
+  "type": "FINISH",
+  "branch": "agent/grok/visual-extraction-7f3a",
+  "base": "74e1469da6c84540a0b9720bd8147061da1370d3",
+  "summary": "Motor visual publicado en la rama: biblioteca @kelo/visual, importador incremental y uso real en KeloLingo y Academy",
+  "paths": [
+    "packages/kelo-visual/",
+    "scripts/visual/",
+    "scripts/visual-extract.mjs",
+    "scripts/academy-source-import.py",
+    "scripts/sync-kelo-shared.mjs",
+    "scripts/evergreen/capabilities-list.mjs",
+    "packages/kelo-ui/src/game.js",
+    "packages/kelo-core/contracts.lock.json",
+    "site/lingo/",
+    "site/academy/",
+    "site/shared/kelo-visual/",
+    "site/shared/kelo-ui/src/game.js",
+    "tests/visual-extract.test.mjs",
+    "tests/lingo.test.mjs",
+    "docs/KELO-VISUAL-ENGINE.md",
+    "docs/KELO-DESPIECE-TECNOLOGIAS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-CAPABILITIES.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/agent-ledger/entries/20261205-grok-visual-engine-7f3a/"
+  ],
+  "changes": [
+    "Política única en scripts/visual/policy.mjs: Kenney CC0 y Flagpack MIT se publican; audio y github.svg no; la bandera US es un dibujo KELO porque el SHA fijado no trae us.svg",
+    "scripts/visual-extract.mjs adapta game-icons CC-BY (quita el fondo negro y pasa el blanco a currentColor), aísla ids SVG y escribe el catálogo de 36 recursos",
+    "El importador Python ya no se detiene si la carpeta existe y usa la misma política; un archivo local distinto no se pisa",
+    "KeloLingo carga personajes, banderas, corazón, puntos y la lección Elige la imagen desde identificadores estables; Academy reutiliza picture-choice en Mi aprendizaje",
+    "Capacidades visual.asset.get y visual.license.get; contracts.lock.json a 20 contratos; site/shared sincronizado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy.test.mjs tests/lingo.test.mjs tests/visual-extract.test.mjs",
+      "result": "PASS",
+      "evidence": "33/33 pass, 0 fail, duration 347ms"
+    },
+    {
+      "command": "python3 tests/lingo-browser.py",
+      "result": "PASS",
+      "evidence": "PASS KeloLingo 390x844 + 300x420 including lesson, hearts, shop, Academy tab; no pageerror"
+    },
+    {
+      "command": "python3 tests/academy-browser.py",
+      "result": "PASS",
+      "evidence": "PASS Academy Chromium 390px: navegación, examen, autoría, audio y tutor"
+    },
+    {
+      "command": "node --experimental-strip-types scripts/evergreen/validate-manifests.mjs",
+      "result": "PASS",
+      "evidence": "20 capabilities valid, tested and documented"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Merge a main y confirmar el workflow de Pages. El push de academy-source-import.py dispara kelo-academy-import; no debe publicar wav, mp3 ni github.svg.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T22:23:26.541Z",
+  "previous": "224338b577406c39e9dadba0fb769d61c375e683b6b43d198377936cc94d3c90"
+}

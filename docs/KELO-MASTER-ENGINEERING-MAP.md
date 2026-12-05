@@ -183,7 +183,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## UI compartida de la Academia (2026-12-05 UTC)
 - `packages/kelo-ui/` (`@kelo/ui`): componentes DOM sin framework + `tokens.css` + `ui.css`; `packages/kelo-assets/` (`@kelo/assets`): iconos e ilustraciones SVG; `packages/kelo-motion/` ampliado a 20 animaciones con `ORIGINS`.
-- `scripts/sync-kelo-shared.mjs` copia los tres a `site/shared/` (Pages solo publica `site/`); test de deriva y de uso de animaciones en `tests/academy.test.mjs`; `tests/academy-layout.py` verifica que la ventana flotante no recorte contenido a 390×844 ni al redimensionar. `site/academy/` consume todo a través de `ui.mjs`.
+- `scripts/sync-kelo-shared.mjs` copia `@kelo/ui`, `@kelo/assets`, `@kelo/motion` y `@kelo/visual` a `site/shared/` (Pages solo publica `site/`); test de deriva y de uso de animaciones en `tests/academy.test.mjs`; `tests/academy-layout.py` verifica que la ventana flotante no recorte contenido a 390×844 ni al redimensionar. `site/academy/` consume la interfaz a través de `ui.mjs` y las ilustraciones de práctica a través de `visual-practice.mjs`.
 
 ## Shell y login vivos (2026-12-05 UTC)
 - `site/live.js` + `site/live.css`: decoración del login (panel de comunidad, fondo animado, estados de carga y error con `role=alert`) sin tocar la autenticación; estilos de cabecera, navegación, Inicio y tarjetas de Herramientas.
@@ -191,7 +191,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - Componentes en `packages/kelo-ui/src/community.js`, tokens con ámbito en `scope.css`; prueba `tests/shell-layout.py`.
 
 ## KeloLingo (2026-12-05 UTC)
-- `site/lingo/`: módulo estático (cursos, ruta, lección SELECT/ASSIST, vidas, XP, misiones, ranking, tienda sin pagos, autoría local). Ventana flotante vía `KeloPhone.open('lingo')`; la pestaña Academy monta el mismo módulo.
+- `packages/kelo-visual/` (`@kelo/visual`): biblioteca de recursos autorizados por identificador. Motor en `scripts/visual/` y `scripts/visual-extract.mjs`. Importador incremental en `scripts/academy-source-import.py`. Guía: [KELO-VISUAL-ENGINE.md](KELO-VISUAL-ENGINE.md). Lo usan `site/lingo/` y `site/academy/visual-practice.mjs`. Capacidades `visual.asset.get` y `visual.license.get`.
 - Componentes reutilizables en `packages/kelo-ui/src/game.js`. Progreso en `localStorage` (`kelo-lingo-v2`), con aviso de modo invitado. Pruebas: `tests/lingo.test.mjs`, `tests/lingo-browser.py`.
 
 ## Academia según maqueta iPhone (2026-12-05 UTC)
