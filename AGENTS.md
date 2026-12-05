@@ -13,3 +13,11 @@ Preservar originales, usar APIs oficiales, secretos fuera del repositorio, prueb
 - Releer memoria antes de escribir para preservar aportes concurrentes. Compactar según sus reglas.
 - Informar bloqueos y distinguir implementado de probado. La tarea no se considera cerrada sin registro.
 Aplica a ChatGPT, Grok, otros agentes y humanos. Estas instrucciones requieren que el agente las lea; no constituyen por sí mismas un control técnico de CI.
+
+## Memoria empresarial y monetización (obligatorio)
+- Antes de trabajar, leer también [plan maestro de monetización](docs/KELO-MONETIZATION-PLAN.md) y [registro de ideas](docs/KELO-IDEA-LEDGER.md).
+- Cada función nueva o modificada: documentar en el mismo cambio comprador, valor, hipótesis de ingresos o valor indirecto, costes, riesgos, dependencias, KPI, evidencia y estado. Si es gratuita, justificar su papel. No inventar ingresos ni activar cobros/gastos sin autorización.
+- Cuando haya tiempo de trabajo autorizado, investigar cómo rentabilizar funciones existentes y nuevas: casos reales, modelos comerciales, precios, licencias y fuentes oficiales fechadas. Registrar hipótesis y próximos experimentos; no desviar una tarea urgente sin motivo.
+- Al terminar cada intervención o conversación relevante accesible: preservar ideas, alternativas, decisiones, planes, cambios, bloqueos y resultados en el registro de ideas, memoria operativa y documentos canónicos según corresponda. Si no hay acceso al repo, indicar qué queda por publicar; no afirmar haber guardado lo que no se guardó. No copiar secretos o datos personales.
+- Distinguir propuesta, decisión, investigación, implementación, verificación, descarte y bloqueo. Conservar identificadores y enlaces; verificar antes de afirmar que funciona.
+- Revisión semestral objetivo 2027-06-04: consolidar duplicados y archivar con motivo e historial, sin destruir evidencia. Esta fecha no constituye por sí sola una tarea programada.
