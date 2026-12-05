@@ -204,3 +204,7 @@ Puente saliente de equipo y ejecución remota creativa limitada implementados; p
 Implementado piloto de reel vertical y folleto PDF con herramientas ya presentes, composición de dos tecnologías en una orden y resiliencia de transporte con cancelación de pendientes. 25/25 local, PDF y MP4 real confirmado por FFprobe. F066 no es agente de programación autónomo; F098 no integra todas las APIs. $0 gasto nuevo; depende de Huawei y despliegue autenticado; KPI tiempo, éxito, CPU/RAM.
 
 - 2026-12-05: F010/F026/F098 apoyo de investigación social autorizado mediante `site/social-intelligence/`; base local implementada, 9/9 pruebas de módulo PASS, captura y conectores externos reales todavía pendientes. [Runtime](KELO-SOCIAL-INTELLIGENCE.md). No implica que F010/F026/F098 estén completos.
+
+## F066/F067/F098 — Agente creativo (2026-12-05 UTC)
+IMPLEMENTADO PARCIAL, 34/34 pruebas locales: orquestación de hasta dos archivos nativos con tres consultas máximas, cuota vigente, catálogo enriquecido. Sin programación autónoma ni integraciones universales; revisión de rama, CI, prueba física y despliegue pendientes. [Matriz y análisis comercial](KELO-OPENCODE-EXTRACTION.md).
+- F066/F067/F098 fase 2: streaming Groq, historial persistente local opt-in, especialistas y generación/revisión de archivo. IMPLEMENTADO PARCIAL, 52/52 local; no se ejecuta ni edita código real, sin memoria multi-dispositivo, CI y piloto pendientes. [Auditoría](KELO-OPENCODE-EXTRACTION.md).
