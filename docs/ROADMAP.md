@@ -111,3 +111,5 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 - Academy: laboratorio de fuentes LMS fijadas por SHA para despiece; 5 licencias MIT confirmadas, EduFlow solo referencia. Importación Actions y extracción/validación pendientes. No sustituir los motores KELO por otras aplicaciones. [Fuentes](KELO-ACADEMY-SOURCES.md).
 
 - Academy: importación 47547977457 verificada; fase 1 de piezas LMS implementada en rama (examen, logros/racha, rúbrica, autoría borrador), 12/12 Academy y 26/26 Core, Guardian PASS. CI/deploy pendientes; no certificados verificables ni publicación autenticada, IA/pagos/media siguen pendientes.
+
+- Academy fase 2: multimedia local, seguimiento único y tutor gratuito/puente contextual a KELO AI implementados, test unitario 16/16 + Core 26/26, Guardian PASS; CI browser/deploy pendientes. No se ha publicado material vídeo ajeno ni se ha hecho consulta real a proveedor. Continúan autenticación de estudiante, publicación de cursos, catálogo, certificación server-side y comercio sandbox.

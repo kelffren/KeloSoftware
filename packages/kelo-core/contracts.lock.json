@@ -15,6 +15,10 @@
     "contract": "039b020f9abf7881",
     "status": "beta"
   },
+  "academy.media.track@1.0.0": {
+    "contract": "9b1b5dee8ac02a24",
+    "status": "beta"
+  },
   "academy.practice.build@1.0.0": {
     "contract": "433f8f2c758bd9ed",
     "status": "beta"
@@ -29,6 +33,14 @@
   },
   "academy.rubric.score@1.0.0": {
     "contract": "58ec3890b721052c",
+    "status": "beta"
+  },
+  "academy.tutor.context@1.0.0": {
+    "contract": "708d176db07d8937",
+    "status": "beta"
+  },
+  "academy.tutor.guide@1.0.0": {
+    "contract": "49b7a6899d5fb879",
     "status": "beta"
   },
   "ai.generate@1.0.0": {

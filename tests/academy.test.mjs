@@ -16,7 +16,7 @@ test('catálogo real con licencias y sin pago; rechaza duplicados o ausencia de 
 test('búsqueda con acentos, categorías y paginación',()=>{assert.equal(searchCourses(courses,{query:'economia'}).total,1);assert.equal(searchCourses(courses,{offset:6,limit:6}).items.length,1);assert.equal(searchCourses(courses,{category:'Ventas'}).items[0].id,course.id)});
 test('quiz, progreso, XP sin duplicación y repaso',()=>{const now=1700000000000;let s=recordAnswer(emptyProgress(),course,l,1,now);assert.equal(s.result.passed,false);assert.equal(learningStats(s.state,courses,now).xp,0);s=recordAnswer(s.state,course,l,0,now);assert.equal(s.result.passed,true);assert.equal(courseProgress(s.state,course),1);s=recordAnswer(s.state,course,l,0,now);assert.equal(learningStats(s.state,courses,now).xp,10);assert.equal(learningStats(s.state,courses,now+2*86400000).due.length,1);assert.throws(()=>recordAnswer(s.state,course,l,99,now))});
 test('persistencia local y fallback si almacenamiento bloqueado',()=>{const cache=new Map(),storage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)};let x=createStore(storage);x.save(recordAnswer(x.get(),course,l,0).state);assert.equal(courseProgress(createStore(storage).get(),course),1);const blocked=createStore({getItem(){throw Error()},setItem(){throw Error()}});assert.equal(blocked.save(emptyProgress()),false)});
-test('Evergreen academy.catalog.search, academy.assess.answer, academy.review.record',async()=>{const k=createKelo();assert.equal(k.register(ACADEMY_CAPABILITIES).registered,8);for(const [id,params] of [['academy.catalog.search',{courses,query:'ventas'}],['academy.assess.answer',{lesson:l,selection:0}],['academy.review.record',{state:emptyProgress(),course,lesson:l,selection:0,now:1700000000000}]]){const result=await k.execute(id,params);assert.equal(result.ok,true,JSON.stringify(result))}});
+test('Evergreen academy.catalog.search, academy.assess.answer, academy.review.record',async()=>{const k=createKelo();assert.equal(k.register(ACADEMY_CAPABILITIES).registered,11);for(const [id,params] of [['academy.catalog.search',{courses,query:'ventas'}],['academy.assess.answer',{lesson:l,selection:0}],['academy.review.record',{state:emptyProgress(),course,lesson:l,selection:0,now:1700000000000}]]){const result=await k.execute(id,params);assert.equal(result.ok,true,JSON.stringify(result))}});
 test('entradas internas en ambos teléfonos y shell',async()=>{for(const [path,needle] of [['site/index.html',"KeloPhone.open('academy')"],['site/kelo-phone.js',"f.src='./academy/'"],['modules/virtual-office/src/App.tsx',"new URL('../academy/'"],['modules/virtual-office/src/PhoneHome.tsx','onAcademy']])assert.ok((await fs.readFile(new URL('../'+path,import.meta.url),'utf8')).includes(needle));});
 test('importador revisado preserva código, no incorpora medios ni enlaces activos',async()=>{const {adaptMarkdown,importReviewedLesson}=await import('../site/academy/importer.mjs');const md='## Tema\nTexto [referencia](https://e.test)\n![foto](a.png)\n```js\nif (x < 3 && y > 1) {}\n```\n## Otra\nNo';const out=adaptMarkdown(md,['Tema']);assert.ok(out.includes('x < 3 && y > 1'));assert.ok(!out.includes('https://'));assert.ok(!out.includes('foto'));assert.ok(!out.includes('Otra'));assert.throws(()=>adaptMarkdown(md,['Falta']));assert.throws(()=>importReviewedLesson({markdown:md,sections:['Tema'],source:{license:'unknown'}}))});
 
@@ -55,6 +55,40 @@ test('autoría local: reordenar, persistir y exigir contenido antes de exportaci
 test('cinco nuevas capacidades Evergreen invocables',async()=>{
  const k=createKelo();k.register(ACADEMY_CAPABILITIES);
  for(const [id,params] of [['academy.practice.build',{course,seed:1}],['academy.practice.grade',{questions:buildPractice(course,()=>0),answers:{}}],['academy.learning.achievements',{state:emptyProgress(),courses,now:1700000000000}],['academy.rubric.score',{criteria:[{id:'a',max:2}],ratings:{a:1}}],['academy.author.validate',{draft:blankDraft()}]]){
+  const r=await k.execute(id,params);assert.equal(r.ok,true,JSON.stringify(r));
+ }
+});
+import {emptyMedia,applyMediaTick,mediaProgress,mergeRanges,mediaType,mediaIdentity,createMediaStore} from '../site/academy/media.mjs';
+import {tutorContext,studyGuide} from '../site/academy/tutor.mjs';
+test('media: cuenta intervalos únicos y no saltos ni repetición',()=>{
+ const tick=(s,previous,position,elapsed=1,continuous=true)=>applyMediaTick(s,{previous,position,elapsed,duration:10,continuous});
+ let s=tick(emptyMedia(),0,1);assert.equal(mediaProgress(s).percent,10);
+ s=tick(s,1,9);assert.equal(mediaProgress(s).percent,10);
+ s=tick(s,9,10);assert.equal(mediaProgress(s).percent,20);
+ s=tick(s,0,1);assert.equal(mediaProgress(s).percent,20);
+ s=tick(s,1,2,1,false);assert.equal(mediaProgress(s).percent,20);
+ assert.deepEqual(mergeRanges([[-1,2],[1,4],[9,15],[9,9],[NaN,1]],10),[[0,4],[9,10]]);
+ assert.throws(()=>tick(s,1,2,-1));
+});
+test('media: identidad de contenido y recuperación local, no URLs remotas',async()=>{
+ const a=new File(['test bytes'],'a.wav',{type:'audio/wav'}),b=new File(['test bytes'],'b.wav',{type:'audio/wav'});
+ assert.equal(mediaType(a),'audio');const id=await mediaIdentity(a);assert.equal(id,await mediaIdentity(b));
+ assert.throws(()=>mediaType(new File(['x'],'x.html',{type:'text/html'})));
+ const cache=new Map(),storage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)};
+ assert.equal(createMediaStore(storage).save(id,{position:2,duration:4,ranges:[[0,1]]}),true);
+ assert.equal(createMediaStore(storage).get(id).position,2);
+ assert.equal(createMediaStore(storage).get(id).ranges.length,1);
+});
+test('tutor: contexto acotado, guía auténtica local, no notas ni resultados enviados',()=>{
+ const p=tutorContext(course,l,'question','¿Cómo aplicarlo?').prompt;assert.ok(p.includes(l.title));assert.ok(p.includes('¿Cómo aplicarlo?'));assert.ok(p.length<=3900);
+ assert.throws(()=>tutorContext(course,l,'question',''));
+ assert.throws(()=>tutorContext(course,{...l,id:'wrong'}));
+ const state=recordAnswer(emptyProgress(),course,l,l.quiz.correct).state;
+ const g=studyGuide(course,l,state);assert.ok(g.steps[0].includes('Recuerda'));assert.ok(g.source.includes('no utiliza IA'));
+});
+test('tres nuevas capacidades Evergreen multimedia y tutor',async()=>{
+ const k=createKelo();k.register(ACADEMY_CAPABILITIES);
+ for(const [id,params] of [['academy.media.track',{state:emptyMedia(),tick:{position:1,previous:0,duration:3,elapsed:1,continuous:true}}],['academy.tutor.context',{course,lesson:l}],['academy.tutor.guide',{course,lesson:l,state:emptyProgress()}]]){
   const r=await k.execute(id,params);assert.equal(r.ok,true,JSON.stringify(r));
  }
 });

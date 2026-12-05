@@ -17,3 +17,6 @@ Catálogo verificado por el Guardian (`scripts/evergreen/validate-manifests.mjs`
 | `academy.learning.achievements` | 1.0.0 | beta | Rachas, medallas y rutas terminadas | — | none | `site/academy/capability-impl.mjs` |
 | `academy.rubric.score` | 1.0.0 | beta | Puntuación de criterios | — | none | `site/academy/capability-impl.mjs` |
 | `academy.author.validate` | 1.0.0 | beta | Validación de borrador local | — | none | `site/academy/capability-impl.mjs` |
+| `academy.media.track` | 1.0.0 | beta | Intervalos únicos de reproducción | — | none | `site/academy/capability-impl.mjs` |
+| `academy.tutor.context` | 1.0.0 | beta | Borrador de consulta contextual, sin envío | — | none | `site/academy/capability-impl.mjs` |
+| `academy.tutor.guide` | 1.0.0 | beta | Guía de recuperación activa local | — | none | `site/academy/capability-impl.mjs` |

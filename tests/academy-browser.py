@@ -1,9 +1,12 @@
 from playwright.sync_api import sync_playwright
 import os
 import shutil
+import io
+import wave
+import time
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=os.environ.get('KELO_CHROME') or shutil.which('google-chrome') or shutil.which('chromium'), args=['--no-sandbox'])
+    b = p.chromium.launch(executable_path=os.environ.get('KELO_CHROME') or shutil.which('google-chrome') or shutil.which('chromium'), args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     try:
         page = b.new_page(viewport={'width': 390, 'height': 844})
         errors = []
@@ -72,8 +75,51 @@ with sync_playwright() as p:
         page.get_by_role('button', name='Tipos de datos').click()
         page.get_by_text('Autoría y licencia MIT').wait_for()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.get_by_role('button', name='Multimedia', exact=True).click()
+        audio = io.BytesIO()
+        with wave.open(audio, 'wb') as f:
+            f.setnchannels(1)
+            f.setsampwidth(2)
+            f.setframerate(8000)
+            f.writeframes(b'\0\0' * 8000 * 6)
+        payload = dict(name='prueba-academy.wav', mimeType='audio/wav', buffer=audio.getvalue())
+        page.get_by_label('Seleccionar material multimedia').set_input_files(payload)
+        page.get_by_text('Archivo local listo', exact=False).wait_for()
+        page.locator('audio').evaluate('(a) => a.play()')
+        page.wait_for_function('document.querySelector("audio").currentTime > 1.1')
+        page.locator('audio').evaluate('(a) => {a.pause(); a.currentTime=5}')
+        page.wait_for_function('document.querySelector("audio").currentTime >= 4.9 && !document.querySelector("audio").seeking')
+        assert int(page.get_by_role('progressbar', name='Contenido reproducido').get_attribute('value')) < 50
+        page.reload()
+        page.get_by_role('button', name='Multimedia', exact=True).click()
+        page.get_by_label('Seleccionar material multimedia').set_input_files(payload)
+        page.wait_for_function('document.querySelector("audio")?.currentTime >= 4.9')
+        page.get_by_role('button', name='Tutor', exact=True).click()
+        page.get_by_text('Guía gratuita', exact=False).wait_for()
+        page.get_by_label('Tipo de ayuda').select_option('practice')
+        # Only controlled, synthetic credentials in this test; no public AI request.
+        requests = []
+        def fake_api(route):
+            url = route.request.url
+            requests.append((route.request.method, url))
+            headers = {'access-control-allow-origin':'*', 'access-control-allow-headers':'*', 'access-control-allow-methods':'GET,POST,OPTIONS'}
+            if route.request.method == 'OPTIONS':
+                return route.fulfill(status=204, headers=headers)
+            if '/auth/v1/token' in url:
+                return route.fulfill(status=200, headers=headers, json={'access_token':'test-only', 'refresh_token':'test-refresh', 'expires_at':int(time.time())+3600, 'user':{'id':'00000000-0000-4000-8000-000000000001','app_metadata':{'kelo_admin':True},'email':'test@example.invalid'}})
+            return route.fulfill(status=503, headers=headers, json={'error':'test only'})
+        page.route('https://**/*', fake_api)
+        page.evaluate("localStorage.setItem('kelo.auth.v1', JSON.stringify({refresh_token:'test-refresh'}))")
+        page.get_by_role('button', name='Abrir consulta en KELO AI').click()
+        page.get_by_text('Consulta preparada. Revisa y pulsa Enviar en KELO AI.', exact=True).wait_for(timeout=15000)
+        frame = page.frame_locator('iframe[title="Chat KELO AI para la lección"]')
+        draft = frame.locator('textarea[aria-label="Mensaje"]').input_value()
+        assert 'Propón un ejercicio original' in draft and 'Descubrir la necesidad' in draft
+        assert not any('/coach-api/free-chat' in url or '/coach-api/personal-chat' in url for _,url in requests)
+        page.get_by_role('button', name='Cerrar chat IA').click()
+        assert page.locator('iframe[title="Chat KELO AI para la lección"]').count() == 0
         assert not errors, errors
         assert page.url.endswith('/academy/')
-        print('PASS Academy Chromium 390px: navegación, examen, autoevaluación, constancia, autoría/exportación, persistencia, licencia, sin overflow')
+        print('PASS Academy Chromium 390px: navegación, examen, autoevaluación, constancia, autoría/exportación, persistencia, licencia, audio con reanudación y tutor contextual sin envío')
     finally:
         b.close()

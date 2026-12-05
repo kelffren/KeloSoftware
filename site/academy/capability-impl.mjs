@@ -9,3 +9,8 @@ export const practiceGrade={run:({questions,answers})=>gradePractice(questions,a
 export const learningAchievements={run:({state,courses,now})=>achievements(state,courses,now)};
 export const rubricScore={run:({criteria,ratings})=>scoreRubric(criteria,ratings)};
 export const authorValidate={run:({draft,complete})=>({draft:validateDraft(draft,{complete})})};
+import {applyMediaTick,mediaProgress} from './media.mjs';
+import {tutorContext,studyGuide} from './tutor.mjs';
+export const mediaTrack={run:({state,tick})=>{const next=applyMediaTick(state,tick);return {state:next,progress:mediaProgress(next)}}};
+export const tutorPrepare={run:({course,lesson,mode,question})=>tutorContext(course,lesson,mode,question)};
+export const tutorGuide={run:({course,lesson,state})=>studyGuide(course,lesson,state)};

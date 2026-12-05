@@ -1,0 +1,62 @@
+{
+  "task": "20261205-chatgpt-academy-media-tutor-001",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "branch": "agent/chatgpt/academy-media-tutor",
+  "base": "e0d9eaa5338b95bb7a75f89578af07d005f6cab0",
+  "summary": "Multimedia y tutor integrados en rama; contratos y pruebas locales verdes",
+  "paths": [
+    "site/academy/",
+    "modules/academy/",
+    "tests/academy.test.mjs",
+    "tests/academy-browser.py",
+    "packages/kelo-core/contracts.lock.json",
+    "docs/KELO-ACADEMY.md",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-CAPABILITIES.md",
+    "docs/ROADMAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "site/core/kelo-ai-chat.js"
+  ],
+  "changes": [
+    "Adaptación Headless/Euron: rangos únicos y posición por SHA; reproductor nativo vídeo/audio y subtítulos locales",
+    "Contexto acotado inspirado en Mentingo, guía local y puente a chat KELO AI existente, no autoenvío",
+    "Tres capacidades Evergreen nuevas, 11 Academy; sin nuevos proveedores o gastos"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "16/16"
+    },
+    {
+      "command": "npm test --prefix packages/kelo-core",
+      "result": "PASS",
+      "evidence": "26/26"
+    },
+    {
+      "command": "Guardian",
+      "result": "PASS",
+      "evidence": "16 contratos compatibles"
+    },
+    {
+      "command": "python3 -m py_compile tests/academy-browser.py",
+      "result": "PASS",
+      "evidence": "Prueba ampliada para CI sin navegador local funcional"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-chatgpt-academy-pieces-001/0003"
+  ],
+  "next": "CI móvil, prueba contextual con sesión sintética, merge y despliegue",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T17:46:50.190Z",
+  "previous": "107b08814aee64b8adfe921fa9061db21c663d3d01053627e5e75f63d40f9e26"
+}
