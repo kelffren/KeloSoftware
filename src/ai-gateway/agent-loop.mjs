@@ -16,7 +16,8 @@ export async function runAgent({messages,decide,tools,allowed=[],maxSteps=3,sign
  const blocked=reason=>({status:'blocked',reason,trace,artifacts,omitted:context.omitted});
  for(let i=0;i<maxSteps;i++){
   signal?.throwIfAborted();
-  let next;try{next=await decide({messages:context.messages,omitted:context.omitted,trace:structuredClone(trace),remaining:maxSteps-i})}catch(e){return blocked(e.status===429?'quota':'model_failed')}
+  let next;try{next=await decide({messages:context.messages,omitted:context.omitted,trace:structuredClone(trace),remaining:maxSteps-i})}catch(e){signal?.throwIfAborted();return blocked(e.status===429?'quota':'model_failed')}
+  signal?.throwIfAborted();
   if(next?.type==='final'&&typeof next.text==='string'&&next.text.trim())return {status:'complete',text:next.text.slice(0,6000),trace,artifacts,omitted:context.omitted};
   if(next?.type!=='tool'||!allowed.includes(next.name)||!Object.hasOwn(tools,next.name))return blocked('tool_not_allowed');
   if(i===maxSteps-1)return blocked('step_budget');
