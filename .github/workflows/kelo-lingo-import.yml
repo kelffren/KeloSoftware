@@ -1,0 +1,57 @@
+name: Import Lingo for KELO Academy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/kelo-lingo-import.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kelo-lingo-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Import static MIT source
+        shell: bash
+        run: |
+          set -euo pipefail
+          export BASE=$(git rev-parse HEAD)
+          export TASK="20261205-actions-lingo-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          python3 - <<'PY'
+          import json, os
+          e=dict(task=os.environ["TASK"],agent="GitHub Actions",model="deterministic",type="START",branch="main",base=os.environ["BASE"],summary="Import Lingo for isolated review",paths=["Tecnologías para Despiezar/lingo/"],changes=[],undone=[],tests=[],blockers=[],related=[],next="Verify MIT and import static source")
+          open("/tmp/lingo-event.json","w").write(json.dumps(e))
+          PY
+          node scripts/agent-ledger.mjs append /tmp/lingo-event.json
+          python3 - <<'PY'
+          import importlib.util, pathlib, subprocess, json
+          spec=importlib.util.spec_from_file_location("importer","scripts/academy-source-import.py")
+          m=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+          repo="sanidhyy/duolingo-clone"
+          sha=subprocess.check_output(["git","ls-remote","https://github.com/"+repo+".git","HEAD"],text=True).split()[0]
+          result=m.import_source(repo,sha,"8d0f5f0c2b21dd054e97bc52aa91ab1700308cc7",pathlib.Path("Tecnologías para Despiezar/lingo"))
+          p="/tmp/lingo-event.json"
+          e=json.load(open(p))
+          e.update(type="FINISH",changes=[str(result),sha],tests=[dict(command="MIT license blob and static import",result="PASS",evidence=sha)],next="Review individual asset rights and extract reusable capabilities")
+          open(p,"w").write(json.dumps(e))
+          PY
+          node scripts/agent-ledger.mjs append /tmp/lingo-event.json
+          node scripts/agent-ledger.mjs verify
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- 'Tecnologías para Despiezar/lingo'
+          git add -- "docs/agent-ledger/entries/$TASK"
+          git commit -m 'Import Lingo MIT source snapshot for Academy'
+          node scripts/agent-ledger.mjs check "$BASE"
+          git push origin HEAD:main
