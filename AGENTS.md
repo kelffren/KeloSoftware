@@ -49,3 +49,10 @@ Leer [manual universal de ingeniería](docs/KELO-AGENT-ONBOARDING.md) antes de t
 
 ## Regla número uno de experiencia
 Mantener el flujo dentro de KELO según la regla de experiencia interna de la Constitución. Priorizar integración nativa y autorizada; no sustituir un módulo por un directorio de enlaces ni eludir restricciones de terceros.
+
+## Regla del fundador: comprensión en 60 segundos
+- Toda funcionalidad, módulo, capacidad, API, configuración, migración y cambio debe quedar documentado en el mismo PR. Un desarrollador junior debe poder comprender su propósito, punto de entrada, flujo principal y forma de reutilización en menos de 60 segundos de lectura inicial.
+- Comentar íntegramente el código propio a nivel de archivos, funciones, clases, contratos y bloques lógicos: explicar qué hacen, por qué existen, entradas, salidas, dependencias, efectos secundarios, permisos, errores y decisiones no obvias. Usar JSDoc, docstrings o el formato idiomático del lenguaje. No sustituir claridad por comentarios redundantes línea a línea.
+- Cada módulo debe incluir una guía rápida con ejemplo ejecutable, ubicación, dependencias, instrucciones de prueba y solución de errores frecuentes. Mantener actualizado el mapa maestro y el registro de agentes; no documentar secretos ni afirmar pruebas no realizadas.
+- Usar nombres descriptivos, formato legible y funciones pequeñas. No minificar código fuente propio; minificar únicamente artefactos generados. Preservar licencias y fuentes de terceros; documentar sus adaptadores sin alterar copias upstream innecesariamente.
+- Antes de entregar, revisar documentación y comentarios junto al código; si faltan o están desactualizados, la tarea no está terminada. Aplicar a todo código nuevo o modificado y corregir deuda histórica progresivamente. La meta de 60 segundos requiere validación humana, no una afirmación automática.
