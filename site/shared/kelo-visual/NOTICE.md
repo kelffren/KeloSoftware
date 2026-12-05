@@ -11,4 +11,5 @@
 
 Detalle por archivo: `ATTRIBUTIONS.md`.
 
-- **Audio** (`src/audio/*.mp3`): Kenney «Interface Sounds» 1.0, CC0 1.0 (License.txt del paquete; www.kenney.nl). Origen: confirmation_001, error_006, error_008, click_002, y la mezcla de maximize_006 con confirmation_003. Recodificado a MP3 mono de 64 kbps. El audio upstream de Lingo no se publica; ver `quarantine/visual/MANIFEST.json`.
+- **Audio Kenney** (`src/audio/{correct,wrong,finish,heart-lost,tap}.mp3`): Kenney «Interface Sounds» 1.0, CC0 1.0 (License.txt del paquete; www.kenney.nl). heart-lost, tap, y respaldo de correct/wrong/finish.
+- **Audio Lingo** (`src/audio/lingo-*.mp3`): 9 archivos de [sanidhyy/duolingo-clone](https://github.com/sanidhyy/duolingo-clone) @ d55da9588f92f08b3c704bd7efbf0bf131c0e5ca, licencia MIT (LICENSE). El dueño de KELO autorizó su uso el 2026-12-05. El README del mismo commit acredita Freesound (https://freesound.org/) y ElevenLabs (https://elevenlabs.io/). `correct.wav` e `incorrect.wav` se recodificaron a MP3; el resto es idéntico al original.
