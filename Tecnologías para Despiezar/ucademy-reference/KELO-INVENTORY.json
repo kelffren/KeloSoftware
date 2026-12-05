@@ -1,0 +1,8 @@
+{
+  "upstream": "ICLIPTER/Ucademy",
+  "sha": "a3e706015d3ec2a580fcff38d00fa9785fb6250f",
+  "license": "All rights reserved",
+  "status": "Reference only; redistribution not permitted",
+  "files": [],
+  "omitted": [{"path": "*", "reason": "license-does-not-permit-redistribution"}]
+}
