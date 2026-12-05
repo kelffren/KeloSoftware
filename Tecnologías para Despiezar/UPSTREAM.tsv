@@ -1,0 +1,6 @@
+name	upstream	commit
+pdfplumber	https://github.com/jsvine/pdfplumber	af4c1b149d736e876197c345a6b0378d17b3d189
+cheerio	https://github.com/cheeriojs/cheerio	8eaa0ebc1e690ae2dc37de4a74bf6c12aeabe947
+crawlee	https://github.com/apify/crawlee	341eaace8df6d828217b599dd08f238aff697f6b
+LightGBM	https://github.com/microsoft/LightGBM	11f15cac26d2a03fe6730626f704bb25309437e0
+shap	https://github.com/shap/shap	9945d42fe09f9ae6ea1ad5a1d29eabf84b9a0f7b
