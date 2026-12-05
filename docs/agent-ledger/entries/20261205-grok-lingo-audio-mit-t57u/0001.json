@@ -1,0 +1,31 @@
+{
+  "task": "20261205-grok-lingo-audio-mit-t57u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/lingo-audio-mit",
+  "base": "09138b17fc867eef5cdb31bc548435bfae23ce35",
+  "summary": "Publicar los 9 audios originales de Lingo por decisión del dueño (MIT, 2026-12-05) y usarlos como sonido por defecto en KeloLingo y Academy",
+  "paths": [
+    "packages/kelo-visual/",
+    "site/shared/kelo-visual/",
+    "site/lingo/",
+    "site/academy/",
+    "scripts/visual/policy.mjs",
+    "quarantine/visual/MANIFEST.json",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-grok-visual-audio-t56u/0002"
+  ],
+  "next": "Publicar, cablear, probar, PR y desplegar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T23:19:29.054Z",
+  "previous": null
+}

@@ -7,7 +7,7 @@
   "stored": 342,
   "audio": 10,
   "image": 1141,
-  "unknown": 1032,
+  "unknown": 1023,
   "denied": 96
  },
  "entries": [
@@ -3376,13 +3376,10 @@
    "hash": "aaf949309a2a92704e959fa16c1ba0c32e1d180a4db187773cb832b2f8ae8809",
    "size": 56236,
    "kind": "audio",
-   "status": "unknown",
-   "license": "UNKNOWN",
-   "why": "El README de Lingo solo acredita «Freesound» y «Elevenlabs AI» en general; el archivo no trae metadatos ni ID de Freesound (las licencias de Freesound van de CC0 a CC-BY-NC), así que no se puede demostrar el permiso comercial.",
-   "replacement": {
-    "id": "lingo.sfx.correct",
-    "source": "Kenney Interface Sounds confirmation_001 (CC0)"
-   }
+   "status": "owner-approved",
+   "license": "MIT",
+   "why": "Autorizado: Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs. Publicado por el motor en @kelo/visual (copia de referencia aquí).",
+   "replacement": null
   },
   {
    "repository": "sanidhyy/duolingo-clone",
@@ -3407,13 +3404,10 @@
    "hash": "27aa5c51dcd3efde973009aa139344e01006feb2d68a3ecb5e27d79b16810be4",
    "size": 17554,
    "kind": "audio",
-   "status": "unknown",
-   "license": "UNKNOWN",
-   "why": "Voz generada con ElevenLabs por el autor upstream; los términos de ElevenLabs dependen del plan del autor (el gratuito exige atribución y no permite uso comercial) y no está declarado.",
-   "replacement": {
-    "id": "speechSynthesis",
-    "source": "Voz del navegador (Web Speech API), sin archivo; dice la palabra en el idioma del curso."
-   }
+   "status": "owner-approved",
+   "license": "MIT",
+   "why": "Autorizado: Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs. Publicado por el motor en @kelo/visual (copia de referencia aquí).",
+   "replacement": null
   },
   {
    "repository": "sanidhyy/duolingo-clone",
@@ -3424,13 +3418,10 @@
    "hash": "4bc0a4c6d821ced0e592891baaa335b6ab9c9dc1498e91645b2ee8dee6eb3a54",
    "size": 17136,
    "kind": "audio",
-   "status": "unknown",
-   "license": "UNKNOWN",
-   "why": "Voz generada con ElevenLabs por el autor upstream; los términos de ElevenLabs dependen del plan del autor (el gratuito exige atribución y no permite uso comercial) y no está declarado.",
-   "replacement": {
-    "id": "speechSynthesis",
-    "source": "Voz del navegador (Web Speech API), sin archivo; dice la palabra en el idioma del curso."
-   }
+   "status": "owner-approved",
+   "license": "MIT",
+   "why": "Autorizado: Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs. Publicado por el motor en @kelo/visual (copia de referencia aquí).",
+   "replacement": null
   },
   {
    "repository": "sanidhyy/duolingo-clone",
@@ -3441,13 +3432,10 @@
    "hash": "f26870258c70af81495030205be0fdc295d8dfbfb255d5067905d0707bb824f0",
    "size": 17136,
    "kind": "audio",
-   "status": "unknown",
-   "license": "UNKNOWN",
-   "why": "Voz generada con ElevenLabs por el autor upstream; los términos de ElevenLabs dependen del plan del autor (el gratuito exige atribución y no permite uso comercial) y no está declarado.",
-   "replacement": {
-    "id": "speechSynthesis",
-    "source": "Voz del navegador (Web Speech API), sin archivo; dice la palabra en el idioma del curso."
-   }
+   "status": "owner-approved",
+   "license": "MIT",
+   "why": "Autorizado: Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs. Publicado por el motor en @kelo/visual (copia de referencia aquí).",
+   "replacement": null
   },
   {
    "repository": "sanidhyy/duolingo-clone",
@@ -3458,13 +3446,10 @@
    "hash": "0c60834e33f023f647642f30baafe5ec957ed4f5441bbc3431c0eab3600bb9f2",
    "size": 17554,
    "kind": "audio",
-   "status": "unknown",
-   "license": "UNKNOWN",
-   "why": "Voz generada con ElevenLabs por el autor upstream; los términos de ElevenLabs dependen del plan del autor (el gratuito exige atribución y no permite uso comercial) y no está declarado.",
-   "replacement": {
-    "id": "speechSynthesis",
-    "source": "Voz del navegador (Web Speech API), sin archivo; dice la palabra en el idioma del curso."
-   }
+   "status": "owner-approved",
+   "license": "MIT",
+   "why": "Autorizado: Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs. Publicado por el motor en @kelo/visual (copia de referencia aquí).",
+   "replacement": null
   },
   {
    "repository": "sanidhyy/duolingo-clone",
@@ -3475,13 +3460,10 @@
    "hash": "1bfb75bc7994f0a40eb6c46e8e95daf16665e26d9d13616fac6a546796b1b02d",
    "size": 17136,
    "kind": "audio",
-   "status": "unknown",
-   "license": "UNKNOWN",
-   "why": "Voz generada con ElevenLabs por el autor upstream; los términos de ElevenLabs dependen del plan del autor (el gratuito exige atribución y no permite uso comercial) y no está declarado.",
-   "replacement": {
-    "id": "speechSynthesis",
-    "source": "Voz del navegador (Web Speech API), sin archivo; dice la palabra en el idioma del curso."
-   }
+   "status": "owner-approved",
+   "license": "MIT",
+   "why": "Autorizado: Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs. Publicado por el motor en @kelo/visual (copia de referencia aquí).",
+   "replacement": null
   },
   {
    "repository": "sanidhyy/duolingo-clone",
@@ -3492,13 +3474,10 @@
    "hash": "aa7f95db2e9126524e03ec3ebb7fe18c110c92ad740d9422a5105e4c68b03e0c",
    "size": 16300,
    "kind": "audio",
-   "status": "unknown",
-   "license": "UNKNOWN",
-   "why": "Voz generada con ElevenLabs por el autor upstream; los términos de ElevenLabs dependen del plan del autor (el gratuito exige atribución y no permite uso comercial) y no está declarado.",
-   "replacement": {
-    "id": "speechSynthesis",
-    "source": "Voz del navegador (Web Speech API), sin archivo; dice la palabra en el idioma del curso."
-   }
+   "status": "owner-approved",
+   "license": "MIT",
+   "why": "Autorizado: Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs. Publicado por el motor en @kelo/visual (copia de referencia aquí).",
+   "replacement": null
   },
   {
    "repository": "sanidhyy/duolingo-clone",
@@ -3509,13 +3488,10 @@
    "hash": "2aac70494cfb8e4442b815c9f8b9153ea55dda6626bd676d23cfe4a29a9a50dc",
    "size": 101181,
    "kind": "audio",
-   "status": "unknown",
-   "license": "UNKNOWN",
-   "why": "El README de Lingo solo acredita «Freesound» y «Elevenlabs AI» en general; el archivo no trae metadatos ni ID de Freesound (las licencias de Freesound van de CC0 a CC-BY-NC), así que no se puede demostrar el permiso comercial.",
-   "replacement": {
-    "id": "lingo.sfx.finish",
-    "source": "Mezcla KELO de Kenney Interface Sounds maximize_006 + confirmation_003 (CC0)"
-   }
+   "status": "owner-approved",
+   "license": "MIT",
+   "why": "Autorizado: Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs. Publicado por el motor en @kelo/visual (copia de referencia aquí).",
+   "replacement": null
   },
   {
    "repository": "sanidhyy/duolingo-clone",
@@ -3627,13 +3603,10 @@
    "hash": "902e8dfaaf45db41f480b46d87e8f5d06a2ed21cf83aa1d12fb9e336873bd5fc",
    "size": 49772,
    "kind": "audio",
-   "status": "unknown",
-   "license": "UNKNOWN",
-   "why": "El README de Lingo solo acredita «Freesound» y «Elevenlabs AI» en general; el archivo no trae metadatos ni ID de Freesound (las licencias de Freesound van de CC0 a CC-BY-NC), así que no se puede demostrar el permiso comercial.",
-   "replacement": {
-    "id": "lingo.sfx.wrong",
-    "source": "Kenney Interface Sounds error_006 (CC0)"
-   }
+   "status": "owner-approved",
+   "license": "MIT",
+   "why": "Autorizado: Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs. Publicado por el motor en @kelo/visual (copia de referencia aquí).",
+   "replacement": null
   },
   {
    "repository": "sanidhyy/duolingo-clone",

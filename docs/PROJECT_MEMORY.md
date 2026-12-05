@@ -180,3 +180,6 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - 2026-12-05 UTC | Grok | 20261205-grok-visual-engine-7f3a | Motor visual: política por archivo, importador incremental, @kelo/visual en KeloLingo y Academy. Audio y github.svg no publicados. Pruebas locales: Node 33/33, lingo-browser.py PASS (390 y 300), academy-browser.py PASS. Capturas de personajes Kenney, vocabulario game-icons y práctica en Academy. [Guía](KELO-VISUAL-ENGINE.md). $0. Pendiente: Pages tras el merge.
 
 - 2026-12-05 UTC — Audio y recursos de Despiezar (t56u): el audio de Lingo (Freesound/ElevenLabs sin licencia por archivo) y las imágenes sin permiso quedan en `quarantine/visual` con hash y motivo; los sonidos publicados son Kenney CC0 y suenan en KeloLingo y Academy.
+
+- 2026-12-05 UTC — El dueño decidió que los 9 audios de Lingo se pueden usar por la MIT del repo (t57u). Están publicados y suenan en KeloLingo y Academy; se conserva la atribución a Freesound y ElevenLabs del README.
+- 2026-12-05 UTC — t58u: 89 clips de escucha (gTTS, voz en inglés de EE. UU. y español) para cada botón de oír en KeloLingo y en las frases en inglés de Academy. En el iPhone se desbloquea el audio con el primer toque.

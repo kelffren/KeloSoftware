@@ -37,6 +37,10 @@ const GAME_ICONS_NOTE = 'game-icons.net, licencia CC-BY declarada en el README d
  * @param {{repo?: string, path: string, size?: number}} file
  * @returns {{status: string, license: string, attribution: string, evidence: string, reason: string|null, publish: boolean}}
  */
+/** 9 audios de Lingo: el dueño de KELO los autorizó el 2026-12-05 con la MIT del repo (t57u). */
+export const LINGO_AUDIO_FILES = new Set(['correct.wav', 'incorrect.wav', 'finish.mp3', 'es_boy.mp3', 'es_girl.mp3', 'es_man.mp3', 'es_woman.mp3', 'es_robot.mp3', 'es_zombie.mp3']);
+const LINGO_AUDIO_NOTE = 'sanidhyy/duolingo-clone, licencia MIT (LICENSE) @ d55da9588f92f08b3c704bd7efbf0bf131c0e5ca. Autorización del dueño de KELO el 2026-12-05. El README acredita además Freesound (https://freesound.org/) y ElevenLabs (https://elevenlabs.io/). Conservar este aviso.';
+
 export function decide(file) {
   const path = String(file.path || '').replaceAll('\\', '/');
   const name = path.split('/').pop().toLowerCase();
@@ -48,6 +52,9 @@ export function decide(file) {
   }
   if (name === 'github.svg' || name.startsWith('github-')) {
     return block('denied', 'UNLICENSED', '', 'Logotipo de GitHub: marca de terceros, la MIT del repo no la cubre.', 'trademark');
+  }
+  if (AUDIO_EXT.has(ext) && repo === 'sanidhyy/duolingo-clone' && LINGO_AUDIO_FILES.has(path.replace(/^public\//, '') || name)) {
+    return allow('owner-approved', 'MIT', LINGO_AUDIO_NOTE, 'Dueño de KELO, 2026-12-05: la MIT del repositorio cubre estos 9 archivos; el README también acredita Freesound y ElevenLabs.');
   }
   if (AUDIO_EXT.has(ext)) {
     return block('unknown', 'UNKNOWN', '', 'El README de Lingo acredita Freesound y ElevenLabs. Esas licencias no son la MIT del código y no hay licencia por archivo. No se copian wav/mp3.', 'audio-license-unknown');

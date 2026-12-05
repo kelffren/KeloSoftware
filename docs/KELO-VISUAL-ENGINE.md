@@ -15,7 +15,8 @@ El importador `scripts/academy-source-import.py` consulta la misma política (`n
 | `commercial` | Copia. CC0 Kenney en el snapshot Lingo. |
 | `attribution` | Copia y exige el aviso (Flagpack MIT, game-icons CC-BY). |
 | `original` | Dibujo o síntesis de KELO cuando el original no se puede reutilizar. |
-| `unknown` | No se publica. El audio de Lingo está aquí. |
+| `unknown` | No se publica. |
+| `owner-approved` | Copia. El dueño de KELO autorizó el uso el 2026-12-05 con la MIT del repo de origen. |
 | `denied` | No se publica. `github.svg` y SVG con `<script>`. |
 
 ## Salida
@@ -72,3 +73,26 @@ La escucha de palabras usa la voz del navegador (Web Speech API).
 **Pendiente en el workflow (requiere permiso `workflow`).** En `.github/workflows/kelo-academy-import.yml`, junto a los `git add` de «Tecnologías para Despiezar», añadir: `git add -- quarantine/visual`.
 
 Pruebas: `tests/visual-extract.test.mjs` (hashes, cabeceras MP3, cuarentena, nada no autorizado en `site/`) y `tests/visual-audio-browser.py` (los 5 sonidos se decodifican por HTTP; el quiz de Academy reproduce `correct.mp3`; las ilustraciones cargan).
+
+## Audio original de Lingo (t57u)
+
+El dueño de KELO decidió el 2026-12-05 que los 9 audios de `sanidhyy/duolingo-clone` se pueden usar porque el repositorio tiene licencia MIT. El motor los clasifica como `owner-approved` (MIT + nota de que el README también acredita Freesound y ElevenLabs).
+
+`correct.wav` e `incorrect.wav` se recodificaron a MP3 128 kbps estéreo (misma duración). `finish.mp3` y las seis voces `es_*.mp3` se publican byte a byte. Están en `packages/kelo-visual/src/audio/lingo-*.mp3` y se sirven con `getAudioUrl` / `playSound`.
+
+**Dónde suenan ahora:**
+- `lingo.sfx.correct` / `wrong` / `finish`: acierto, error y fin de lección en KeloLingo; acierto/error de pregunta y resultado del examen en Academy. Si fallan, suenan los Kenney CC0 y, si hace falta, el tono sintetizado.
+- `kelo.sfx.heart-lost` y `kelo.sfx.tap` siguen siendo Kenney.
+- `lingo.voice.{man,woman,boy,girl,robot,zombie}`: al elegir la tarjeta de ese personaje (como `audioSrc` en el Lingo original). El resto de «Escuchar» sigue usando la voz del navegador.
+
+Los originales wav/mp3 permanecen como copia de referencia en `quarantine/visual/lingo/public/`.
+
+## Clips de escucha (t58u)
+
+Cada palabra o frase con botón de oír tiene un MP3 en `packages/kelo-visual/src/speech/`. Identificador estable: `sha256(lang + "\n" + texto)[:20]`. Se cargan al pulsar, no van en el bundle JS.
+
+- Generador incremental: `python3 scripts/visual/generate-speech.py` (frase nueva = solo el clip que falta).
+- Voces: se intenta edge-tts (Jenny / Elvira). En esta máquina MeloTTS no estaba instalado y edge-tts respondió 403, así que los 89 clips se generaron con gTTS (inglés de EE. UU. `tld=us`, español `lang=es`), sin coste.
+- KeloLingo: `speak()` reproduce el clip; si no hay, usa la voz del navegador. Las tarjetas de personaje siguen usando `es_*.mp3`.
+- Academy (Inglés para atención al cliente): botón «Oír» junto a cada frase en inglés (`Hello! How can I help you today?`, etc.).
+- iOS: el primer toque llama a `unlockAudio` para desbloquear el audio.

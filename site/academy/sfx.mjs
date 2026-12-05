@@ -1,7 +1,9 @@
-// Academy sound effects through the visual engine (@kelo/visual audio.js, Kenney CC0), lazy-loaded on first play.
-// Shares KeloLingo's mute switch (kelo-lingo-v2.muted). If the file cannot play, the engine's synthesised tone is used.
+// Academy sound effects through the visual engine. correct, wrong and finish use the original Lingo files
+// (MIT, owner-approved 2026-12-05); Kenney CC0 and then a synthesised tone are the fallback.
+// Shares KeloLingo's mute switch (kelo-lingo-v2.muted). Sounds load on first play.
 import { playSound } from '../shared/kelo-visual/src/audio.js';
 import { getSoundEffect } from '../shared/kelo-visual/src/theme.js';
+const PRIMARY = { 'kelo.sfx.correct': 'lingo.sfx.correct', 'kelo.sfx.wrong': 'lingo.sfx.wrong', 'kelo.sfx.finish': 'lingo.sfx.finish' };
 const FALLBACK = { 'kelo.sfx.correct': 'lingo.sfx.correct', 'kelo.sfx.wrong': 'lingo.sfx.wrong', 'kelo.sfx.finish': 'lingo.sfx.finish' };
 export function isMuted(storage = globalThis.localStorage) { try { return JSON.parse(storage.getItem('kelo-lingo-v2') || '{}').muted === true; } catch { return false; } }
 let ctx;
@@ -14,6 +16,7 @@ function tone(win, id) {
 }
 export function sfx(id, { win = globalThis.window, storage } = {}) {
   if (!win || isMuted(storage ?? win.localStorage)) return false;
-  playSound(id, { win }).then(ok => { if (!ok && FALLBACK[id]) tone(win, FALLBACK[id]); });
+  const primary = PRIMARY[id] || id, fallback = PRIMARY[id] ? id : undefined;
+  playSound(primary, { win, fallback }).then(ok => { if (!ok && FALLBACK[id]) tone(win, FALLBACK[id]); });
   return true;
 }
