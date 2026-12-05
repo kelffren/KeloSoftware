@@ -1,0 +1,91 @@
+// KELO Inicio: buscador de herramientas, modo Editar, aforo real de la oficina,
+// campana y menú de cuenta. Sin dependencias; cada parte falla de forma aislada.
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const HIDDEN_KEY='kelo.home.hiddenTools.v1';
+const OFFICE_API='https://kelo-office-shared.onrender.com/api/workspaces';
+
+function readHidden(){try{const v=JSON.parse(localStorage.getItem(HIDDEN_KEY)||'[]');return new Set(Array.isArray(v)?v.filter(x=>typeof x==='string'):[])}catch{return new Set()}}
+function saveHidden(set){try{localStorage.setItem(HIDDEN_KEY,JSON.stringify([...set]))}catch{}}
+
+export function filterTools(root,query){
+  const q=norm(query),words=q.split(/\s+/).filter(Boolean);let shown=0;
+  for(const el of root.querySelectorAll('[data-tool]')){
+    const text=norm(el.dataset.tool+' '+el.textContent);
+    const match=!words.length||words.every(w=>text.includes(w));
+    el.classList.toggle('is-filtered',!match);
+    if(match&&el.classList.contains('kh-tool')&&!el.classList.contains('is-off'))shown++;
+  }
+  return shown;
+}
+
+function mountSearch(){
+  const input=$('homeToolSearch'),home=$('homeView'),empty=$('homeToolEmpty');if(!input||!home)return;
+  const run=()=>{const shown=filterTools(home,input.value);const anyVisible=home.querySelector('[data-tool]:not(.is-filtered)');if(empty)empty.hidden=!input.value.trim()||!!anyVisible;};
+  input.addEventListener('input',run);
+  input.addEventListener('keydown',e=>{if(e.key==='Escape'){input.value='';run()}if(e.key==='Enter'){const first=home.querySelector('.kh-grid .kh-tool:not(.is-filtered):not(.is-off),.kh-office:not(.is-filtered) .kh-enter,.kh-phone:not(.is-filtered)');if(first){e.preventDefault();first.click()}}});
+  run();
+}
+
+function note(text){const n=$('homeNote');if(!n)return;n.textContent=text;n.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>{n.hidden=true},4000)}
+
+function mountTools(){
+  const grid=$('homeTools'),edit=$('homeEdit');if(!grid)return;
+  const hidden=readHidden();
+  const paint=()=>{for(const t of grid.querySelectorAll('.kh-tool'))t.classList.toggle('is-off',hidden.has(t.dataset.id))};
+  paint();
+  grid.addEventListener('click',e=>{
+    const tool=e.target.closest('.kh-tool');if(!tool)return;
+    if(grid.classList.contains('is-editing')){
+      e.preventDefault();e.stopPropagation();
+      const id=tool.dataset.id;if(hidden.has(id))hidden.delete(id);else hidden.add(id);saveHidden(hidden);paint();
+      tool.setAttribute('aria-label',(hidden.has(id)?'Mostrar ':'Ocultar ')+tool.textContent.trim());
+      return;
+    }
+    if(tool.dataset.go){e.preventDefault();document.querySelector('[data-view="'+CSS.escape(tool.dataset.go)+'"]')?.click();return}
+    if(tool.dataset.soon){e.preventDefault();note(tool.dataset.soon+' llegará pronto a KELO. Mientras tanto, gestiona tus ventas desde CRM.')}
+  },true);
+  edit?.addEventListener('click',()=>{
+    const on=!grid.classList.contains('is-editing');grid.classList.toggle('is-editing',on);
+    edit.textContent=on?'Listo':'Editar';edit.setAttribute('aria-pressed',String(on));
+    for(const t of grid.querySelectorAll('.kh-tool')){if(on)t.setAttribute('aria-label',(hidden.has(t.dataset.id)?'Mostrar ':'Ocultar ')+t.textContent.trim());else t.removeAttribute('aria-label')}
+    if(on)note('Toca una herramienta para ocultarla o mostrarla. Pulsa Listo al terminar.');
+  });
+}
+
+let lastOnline=0;
+export async function refreshOnline(fetcher=globalThis.fetch){
+  const box=$('officeOnline'),count=$('officeOnlineCount');if(!box||!count)return;
+  if(Date.now()-lastOnline<30000)return;lastOnline=Date.now();
+  try{
+    const r=await fetcher(OFFICE_API,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+    if(!r.ok)throw Error(String(r.status));
+    const data=await r.json();
+    const total=(Array.isArray(data?.workspaces)?data.workspaces:[]).reduce((n,w)=>n+(Number.isFinite(+w?.online)?Math.max(0,+w.online):0),0);
+    count.textContent=String(total);box.classList.remove('is-off');box.title='Personas conectadas ahora en la oficina virtual';
+  }catch{
+    count.textContent='—';box.classList.add('is-off');box.title='No se pudo consultar la oficina ahora mismo';lastOnline=0;
+  }
+}
+
+function mountHeader(){
+  const avatar=$('homeAvatar'),bell=$('homeBell'),dot=$('homeBellDot');
+  let admin=false;
+  avatar?.addEventListener('click',()=>avatar.setAttribute('aria-expanded',String(avatar.getAttribute('aria-expanded')!=='true')));
+  document.addEventListener('click',e=>{if(avatar&&!e.target.closest('#homeAvatar,#homeAccount'))avatar.setAttribute('aria-expanded','false')});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&avatar?.getAttribute('aria-expanded')==='true'){avatar.setAttribute('aria-expanded','false');avatar.focus()}});
+  $('logout')?.addEventListener('click',()=>avatar?.setAttribute('aria-expanded','false'));
+  window.addEventListener('kelo:home-data',e=>{const d=e.detail||{};admin=!!d.admin;const n=Number(d.requests)||0;if(dot)dot.hidden=n<=0;if(bell)bell.setAttribute('aria-label',n>0?'Notificaciones: '+n+' pendientes':'Notificaciones')});
+  bell?.addEventListener('click',()=>{const target=document.querySelector(admin?'[data-view="admin"]':'[data-view="connect"]');target?.click();if(admin)requestAnimationFrame(()=>$('solicitudes-chat')?.scrollIntoView({block:'start'}))});
+}
+
+function watchHome(){
+  const home=$('homeView');if(!home)return;
+  const onShow=()=>{if(!home.hidden&&!$('workspace')?.hidden)refreshOnline()};
+  new MutationObserver(onShow).observe(home,{attributes:true,attributeFilter:['hidden']});
+  const ws=$('workspace');if(ws)new MutationObserver(onShow).observe(ws,{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)onShow()});
+  onShow();
+}
+
+for(const part of [mountSearch,mountTools,mountHeader,watchHome]){try{part()}catch(error){console.warn('KELO Inicio:',part.name,error)}}

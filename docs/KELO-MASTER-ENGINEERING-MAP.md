@@ -6,6 +6,7 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 | App comercial, login, administración | site/index.html, site/app.js, site/style.css | login, restore, enter, mountTeam, renderTeamDirectory, openSellerEditor, loadTeam |
 | Control de computadora | site/core/computer-power.js; src/computer-power.mjs; scripts/computer-agent.ps1 | Panel admin, relay /computer-api y agente Windows saliente; propietario validado en Supabase; encendido pendiente de emisor LAN |
 | Inicio y práctica | site/core/community-home.js, site/app.js | drawHome, homeAction, demoEnabled, practice |
+| Inicio (pantalla de la maqueta) y barra inferior móvil | site/home.css, site/core/home-screen.js, site/assets/home/, #homeView en site/index.html | filterTools, refreshOnline (aforo real de la oficina), modo Editar (localStorage `kelo.home.hiddenTools.v1`), menú de cuenta; evento `kelo:home-data` emitido en refreshHome |
 | Sesión y roles | site/core/auth-state.js, site/core/session-storage.js, site/core/navigation.js | createAuthState, authorized, createNavigation; permisos reales en backend |
 | CRM, oportunidades, agenda | site/commercial.js | commercialWorkspace; RPC y envío |
 | WhatsApp y Connect | site/core/whatsapp-connect.js, site/app.js, server.mjs, src/whatsapp/http.mjs | bindWhatsappConnect, openConnect, refresh, handleWebhook, mountWhatsappSignup |
