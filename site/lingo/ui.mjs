@@ -126,7 +126,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
     };
     win.addEventListener('keydown', onKey); lessonCleanup = () => win.removeEventListener('keydown', onKey);
     if (practice) modals.practice();
-    function pick(i) { if (status !== 'none') return; selected = i; sounds.tap(); const ch = challenges[index]; const opt = ch.options[i]; if (ch.type === 'SELECT') sounds.speak(opt.text, c.answerLang || c.lang); paintChallenge(); }
+    function pick(i) { if (status !== 'none') return; selected = i; sounds.tap(); const ch = challenges[index]; const opt = ch.options[i]; if (ch.type === 'SELECT' || opt.image) sounds.speak(opt.text, c.answerLang || c.lang, opt.image); paintChallenge(); }
     function paintChallenge() {
       paintHead();
       const ch = challenges[index]; body.replaceChildren();

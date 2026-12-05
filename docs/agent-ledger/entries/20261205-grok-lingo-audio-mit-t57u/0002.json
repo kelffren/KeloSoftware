@@ -1,0 +1,62 @@
+{
+  "task": "20261205-grok-lingo-audio-mit-t57u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/lingo-audio-mit",
+  "base": "09138b17fc867eef5cdb31bc548435bfae23ce35",
+  "summary": "9 audios de Lingo publicados como owner-approved (MIT, decisión del dueño 2026-12-05); correct/wrong/finish son el sonido por defecto; voces es_* en las tarjetas de personaje",
+  "paths": [
+    "packages/kelo-visual/",
+    "site/shared/kelo-visual/",
+    "site/lingo/",
+    "site/academy/",
+    "scripts/visual/policy.mjs",
+    "quarantine/visual/MANIFEST.json",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "audio.js: 9 ids lingo.sfx.* y lingo.voice.*",
+    "policy decide/classify owner-approved",
+    "sounds.mjs y sfx.mjs usan Lingo primero, Kenney de respaldo",
+    "ui.mjs reproduce es_* al elegir personaje"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "119 pass 0 fail"
+    },
+    {
+      "command": "python3 tests/visual-audio-browser.py",
+      "result": "PASS",
+      "evidence": "14 sonidos decodifican; Academy reproduce lingo-correct.mp3; KeloLingo tap y es_man"
+    },
+    {
+      "command": "python3 tests/lingo-browser.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "python3 tests/academy-browser.py",
+      "result": "PASS",
+      "evidence": "PASS"
+    },
+    {
+      "command": "node tests/module-boundaries.mjs",
+      "result": "PASS",
+      "evidence": "PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-grok-visual-audio-t56u/0002"
+  ],
+  "next": "Probar en el móvil los sonidos originales de Lingo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-05T23:19:39.731Z",
+  "previous": "f887942e4dd3dc4b1e3dac3a80f3e08112753bf6fb18955b38a10c33fbcac96e"
+}

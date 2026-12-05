@@ -205,3 +205,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `packages/kelo-visual/src/audio.js` y `src/audio/*.mp3`: 5 efectos Kenney CC0 con procedencia y hash; `playSound` perezoso con respaldo sintetizado.
 - `scripts/visual/quarantine.mjs` y `quarantine/visual/`: todo lo omitido por licencia queda inventariado con hash, motivo y sustituto; no se publica.
 - Uso: `site/lingo/sounds.mjs` (correct, wrong, finish, heart-lost, tap) y `site/academy/sfx.mjs` (quiz, examen, barra inferior).
+
+## Audio original de Lingo autorizado por el dueño (2026-12-05 UTC, t57u)
+- Estado `owner-approved` en `scripts/visual/policy.mjs` para los 9 wav/mp3 de sanidhyy/duolingo-clone (MIT @ d55da958; créditos Freesound y ElevenLabs en el README).
+- Publicados en `@kelo/visual` (`lingo.sfx.*`, `lingo.voice.*`). Por defecto en KeloLingo y Academy; Kenney queda como respaldo y para heart-lost/tap.

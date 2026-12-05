@@ -1,8 +1,9 @@
-// KeloLingo sounds. Real files come from the visual engine (@kelo/visual audio.js: Kenney Interface Sounds, CC0),
-// lazy-loaded on first play. Upstream correct.wav / incorrect.wav / finish.mp3 stay in quarantine/visual (per-file
-// licence unknown: Freesound / ElevenLabs). If a file cannot play, the synthesised notes of getSoundEffect() are the fallback.
+// KeloLingo sounds. Defaults for correct, wrong and finish are the original Lingo files
+// (sanidhyy/duolingo-clone, MIT; owner-approved 2026-12-05). Kenney CC0 covers heart-lost and tap,
+// and is the fallback if a Lingo file cannot play. After that, synthesised tones from getSoundEffect().
+// Character cards play the original es_*.mp3 clips; everything else uses the browser voice.
 import { getSoundEffect } from '../shared/kelo-visual/src/theme.js';
-import { playSound } from '../shared/kelo-visual/src/audio.js';
+import { playSound, VOICES } from '../shared/kelo-visual/src/audio.js';
 let ctx = null;
 const audio = win => { try { ctx ??= new (win.AudioContext || win.webkitAudioContext)(); return ctx; } catch { return null; } };
 function tones(win, notes, type = 'sine') {
@@ -18,20 +19,23 @@ function tones(win, notes, type = 'sine') {
 }
 export function createSounds(win = globalThis.window, { muted = () => false } = {}) {
   const synth = id => { const fx = getSoundEffect(id); return tones(win, fx.notes, fx.type); };
-  /** Plays the engine file; on failure falls back to the synthesised tone (or nothing for UI ticks). */
-  const play = (audioId, fallbackId) => {
+  const play = (audioId, fallbackAudioId, fallbackSynthId) => {
     if (muted() || !win) return false;
-    playSound(audioId, { win }).then(ok => { if (!ok && fallbackId) synth(fallbackId); });
+    playSound(audioId, { win, fallback: fallbackAudioId }).then(ok => { if (!ok && fallbackSynthId) synth(fallbackSynthId); });
     return true;
   };
+  const characters = new Set(VOICES);
   return {
-    correct: () => play('kelo.sfx.correct', 'lingo.sfx.correct'),
-    wrong: () => play('kelo.sfx.wrong', 'lingo.sfx.wrong'),
-    finish: () => play('kelo.sfx.finish', 'lingo.sfx.finish'),
-    heartLost: () => play('kelo.sfx.heart-lost', 'lingo.sfx.wrong'),
-    tap: () => play('kelo.sfx.tap', null),
-    speak(text, lang = 'en-US') {
-      if (muted() || !win?.speechSynthesis || !win.SpeechSynthesisUtterance) return false;
+    correct: () => play('lingo.sfx.correct', 'kelo.sfx.correct', 'lingo.sfx.correct'),
+    wrong: () => play('lingo.sfx.wrong', 'kelo.sfx.wrong', 'lingo.sfx.wrong'),
+    finish: () => play('lingo.sfx.finish', 'kelo.sfx.finish', 'lingo.sfx.finish'),
+    heartLost: () => play('kelo.sfx.heart-lost', null, 'lingo.sfx.wrong'),
+    tap: () => play('kelo.sfx.tap', null, null),
+    /** Character clip when `image` is man/woman/boy/girl/robot/zombie; otherwise the browser voice. */
+    speak(text, lang = 'en-US', image) {
+      if (muted() || !win) return false;
+      if (image && characters.has(image)) return play('lingo.voice.' + image, null, null);
+      if (!win.speechSynthesis || !win.SpeechSynthesisUtterance) return false;
       try { win.speechSynthesis.cancel(); const u = new win.SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.85; win.speechSynthesis.speak(u); return true; } catch { return false; }
     },
   };
