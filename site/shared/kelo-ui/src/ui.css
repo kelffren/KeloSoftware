@@ -149,3 +149,45 @@
 .ku-tool.ku-tone-info .ku-tool-icon{background:var(--info-soft);color:var(--info)}
 .ku-tool-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:auto;padding-top:var(--space-2)}
 @media(prefers-reduced-motion:reduce){.ku-tool,.ku-tool-icon{transition:none}.ku-tool:hover{transform:none}.ku-tool:hover .ku-tool-icon{transform:none}}
+/* game components (KeloLingo) — layout ideas from duolingo-clone (MIT), KELO tokens */
+.ku-node{display:grid;justify-items:center;position:relative;transform:translateX(var(--ku-node-shift,0));margin-top:22px}
+.ku-node-btn{display:grid;place-items:center;width:72px;height:68px;border-radius:50%;border:0;border-bottom:8px solid var(--brand-strong,#06614f);background:var(--brand);color:#fff;cursor:pointer;transition:transform .15s var(--ease),filter .15s}
+.ku-node-btn:hover:not(:disabled){filter:brightness(1.08)}
+.ku-node-btn:active:not(:disabled){transform:translateY(4px);border-bottom-width:4px}
+.ku-node-btn:focus-visible{outline:3px solid var(--brand-glow);outline-offset:3px}
+.ku-node-done .ku-node-btn svg{stroke-width:3}
+.ku-node-locked .ku-node-btn{background:var(--line);border-bottom-color:#b8c2cc;color:#94a3b8;cursor:not-allowed}
+.ku-node-ring{--ku-ring-color:var(--brand-glow)}
+.ku-node-bubble{position:absolute;top:-30px;z-index:2;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--brand);font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;box-shadow:var(--shadow-sm)}
+.ku-node-bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--line);border-bottom:0}
+.ku-option{display:grid;gap:10px;width:100%;padding:14px 16px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.ku-option:hover:not(:disabled){background:var(--brand-soft)}
+.ku-option:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.ku-option:focus-visible{outline:3px solid var(--brand-glow);outline-offset:2px}
+.ku-option:disabled{cursor:default}
+.ku-option.is-selected{border-color:#7dd3fc;background:#e0f2fe;color:#0369a1}
+.ku-option.is-correct{border-color:#86efac;background:#dcfce7;color:#15803d;animation:kelo-pop-in .3s var(--ease)}
+.ku-option.is-wrong{border-color:#fda4af;background:#ffe4e6;color:#be123c;animation:ku-shake .35s ease}
+.ku-option-art{display:grid;place-items:center;aspect-ratio:1;max-height:110px}
+.ku-option-art svg{width:100%;height:100%;max-height:110px}
+.ku-option-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ku-option-assist .ku-option-row{flex-direction:row-reverse;justify-content:flex-end}
+.ku-option-key{display:grid;place-items:center;min-width:26px;height:26px;border:2px solid currentColor;border-radius:8px;font:700 12px/1 var(--font);opacity:.55}
+@keyframes ku-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ku-game-chip{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:15px}
+.ku-hearts{color:#e11d48}.ku-hearts svg{fill:currentColor}.ku-hearts.is-empty{color:#94a3b8}
+.ku-xp{color:#d97706}.ku-xp svg{fill:currentColor}
+.ku-quest{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.ku-quest:first-child{border-top:0}
+.ku-quest-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--gold-soft,#fdf3dc);color:#d97706;flex:none}
+.ku-quest.is-done .ku-quest-icon{background:var(--brand-soft);color:var(--brand)}
+.ku-quest-body{display:grid;gap:8px;flex:1;min-width:0}
+.ku-rank-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px}
+.ku-rank-row.is-me{background:var(--brand-soft)}
+.ku-rank-n{width:24px;font-weight:800;color:var(--brand);text-align:center}
+.ku-rank-name{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ku-rank-xp{color:var(--muted);font-weight:600}
+.ku-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:50}
+.ku-confetti i{position:absolute;top:-12px;left:var(--ku-cx);width:9px;height:14px;border-radius:2px;background:var(--ku-cc);animation:ku-confetti 1.5s cubic-bezier(.2,.6,.4,1) var(--ku-cd) both}
+@keyframes ku-confetti{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--ku-cdx),110vh) rotate(var(--ku-cr));opacity:.2}}
+@media(prefers-reduced-motion:reduce){.ku-option.is-correct,.ku-option.is-wrong{animation:none}.ku-node-btn,.ku-option{transition:none}.ku-confetti{display:none}}

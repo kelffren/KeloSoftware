@@ -99,6 +99,6 @@ test('tokens define every var the component css reads (besides motion and per-co
   const css = readFileSync(new URL('../src/ui.css', import.meta.url), 'utf8');
   const tokens = readFileSync(new URL('../src/tokens.css', import.meta.url), 'utf8');
   const defined = new Set([...tokens.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]));
-  for (const m of css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(defined.has(m[1]) || m[1] === '--ku-size' || m[1] === '--kelo-ease-out', `undefined token ${m[1]}`);
+  for (const m of css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(defined.has(m[1]) || m[1] === '--ku-size' || m[1] === '--kelo-ease-out' || /^--ku-(node-shift|c[a-z]{1,2})$/.test(m[1]), `undefined token ${m[1]}`);
   assert.ok(readdirSync(new URL('../licenses', import.meta.url)).length >= 5);
 });

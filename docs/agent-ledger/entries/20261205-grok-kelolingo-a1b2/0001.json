@@ -1,0 +1,38 @@
+{
+  "task": "20261205-grok-kelolingo-a1b2",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelolingo",
+  "base": "7529e4204b4ebb8ff4a000d29604d277e2af4baf",
+  "summary": "KeloLingo: portar las funciones, la interfaz y las animaciones de la carpeta lingo (duolingo-clone MIT) a un módulo estático evergreen con ventana flotante, tokens KELO y progreso local honesto",
+  "paths": [
+    "packages/kelo-ui/",
+    "packages/kelo-assets/",
+    "site/lingo/",
+    "site/academy/kelo-lingo.mjs",
+    "site/academy/kelo-lingo.css",
+    "site/kelo-phone.js",
+    "site/index.html",
+    "site/shared/",
+    "tests/lingo.test.mjs",
+    "tests/lingo-browser.py",
+    "docs/KELO-DESPIECE-TECNOLOGIAS.md",
+    "docs/KELO-ACADEMY-SOURCES.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-grok-shell-community-7c1e/0002"
+  ],
+  "next": "Reescribir el módulo, probar flujo de lección y vidas, PR y despliegue",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T20:31:12.780Z",
+  "previous": null
+}

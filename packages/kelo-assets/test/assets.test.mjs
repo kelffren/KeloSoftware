@@ -22,7 +22,7 @@ test('origins are tracked and aliases resolve', () => {
 });
 
 test('illustrations are static, labelled SVG', () => {
-  assert.deepEqual(illustrationNames().sort(), ['empty-library', 'lesson-done', 'trophy', 'tutor']);
+  assert.deepEqual(illustrationNames().sort(), ['empty-library', 'lesson-done', 'mascot', 'mascot-cheer', 'mascot-sad', 'trophy', 'tutor']);
   for (const name of illustrationNames()) {
     const svg = illustration(name);
     assert.match(svg, /^<svg [^>]*viewBox="0 0 160 120"[^>]*role="img" aria-label="[^"]+"/, name);
