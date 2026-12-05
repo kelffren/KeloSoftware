@@ -1,0 +1,22 @@
+# Constitución fundacional de KELO
+Adoptada por decisión del fundador el 2026-12-04 (Nueva York). Norma interna de producto y negocio; no sustituye contratos, licencias ni legislación. Prevalece sobre hipótesis de monetización y hojas de ruta. No implica que todos los mecanismos técnicos ya existan.
+
+## Artículo 1 — Misión
+Ten una empresa en la palma de tu mano. KELO existe para reducir barreras de acceso al conocimiento y las herramientas económicas, medir valor real para sus usuarios y construir un negocio sostenible sin sacrificar su misión.
+
+## Artículo 2 — Software gratuito y adaptable
+Siempre deberá existir una edición funcional gratuita de KELO, con código fuente accesible y una licencia que permita a terceros copiar, modificar y adaptar esa edición a sus necesidades, respetando licencias de terceros. No sustituirla por una demo temporal ni exigir suscripción para usar su base funcional. Facilitar documentación de instalación y autoalojamiento; no publicar secretos, datos personales, credenciales ni componentes sin derechos de redistribución. La edición gestionada puede cobrar alojamiento, soporte, integraciones, capacidad y servicios adicionales. Gratis no significa que servicios externos, infraestructura propia o APIs de terceros carezcan de costes.
+La selección de la licencia concreta, alcance del código distribuible y auditoría de dependencias quedan pendientes; no afirmar que KELO ya es código abierto ni relicenciar código de terceros sin verificación y aprobación del fundador.
+
+## Artículo 3 — Educación accesible
+Como mínimo el 80% de la formación de KELO Academy será gratuita, accesible sin suscripción de pago; como máximo el 20% podrá ser formación de pago o personalizada. Proteger un itinerario gratuito completo y útil para aprender y ejecutar, no solo vídeos promocionales. La formación humana contratada, tutorías y mentorías personalizadas podrán cobrarse para remunerar dignamente el tiempo del profesional; no se exigirá trabajo gratuito. La formación premium es opcional. Ninguna compra ni ingreso está garantizado.
+Propuesta operativa de medición: inventario de unidades formativas sustantivas y minutos publicados por modalidad, sin duplicar ni inflar contenidos; publicar ambos porcentajes por trimestre y mantener mínimo 80% gratuito en catálogo y duración, con criterio definitivo sujeto a aprobación. Registrar precio, acceso, autor y condición de voluntario/remunerado. Las sesiones privadas personalizadas se contabilizan aparte de los contenidos reproducibles y se informa su volumen, evitando usar esta distinción para eludir el límite.
+
+## Artículo 4 — Comunidad y salón de estudio
+Un vendedor experimentado que quiera compartir su experiencia podrá ofrecer voluntariamente una conferencia o directo gratuito en el salón de estudio de KELO Virtual Office, utilizando KELO Meet si resulta apto. El voluntariado es libre, no condición de acceso, empleo o comisiones. Proteger al alumno con moderación, consentimiento de grabación, privacidad, calidad y ausencia de promesas engañosas. Profesores contratados recibirán compensación acordada; las sesiones de pago mostrarán precio y alcance antes de contratar. Diseñar calendario, inscripción, directo, preguntas y grabación opcional, según permisos y capacidad real. Estado: propuesta de implementación; no certifica que la sala exista o funcione.
+
+## Artículo 5 — Monetización compatible
+Cobrar por valor añadido, servicios gestionados, comisiones transparentes, afiliaciones autorizadas, capacidad y atención humana, sin suprimir la edición libre ni trasladar más del 20% de la formación a pago. No cobrar por seguridad básica ni ocultar costes externos. No vender datos personales ni promover inversiones u operaciones por incentivos opacos. La sostenibilidad financia el acceso gratuito: medir costes, margen, subvención cruzada y calidad antes de escalar.
+
+## Artículo 6 — Permanencia y gobernanza
+Todo agente y colaborador debe leer esta constitución y comprobar cada propuesta, nueva función, precio y cambio de acceso frente a los artículos. Registrar evidencia, riesgos y excepciones propuestas en el plan de monetización y la memoria. No modificar, eliminar, debilitar ni reinterpretar los mínimos fundacionales sin autorización explícita del fundador registrada en Git; ningún agente puede crear excepciones unilateralmente. Si una propuesta entra en conflicto, reformularla o marcarla bloqueada. Revisar cumplimiento trimestralmente y preservar historia en revisión semestral. La revisión no es una automatización activa.
