@@ -50,3 +50,5 @@ I022 | 2026-12-05 UTC | IMPLEMENTADO PARCIAL / VERIFICADO LOCALMENTE | Fundador 
 - 2026-12-05 · Fundador: KELO AI minimizable, ajustable y magnético; icono en teléfono comercial y virtual. Implementación en rama feat/kelo-ai-floating-phone, prueba física pendiente.
 
 - I022 — avance 2026-12-05 UTC: puente saliente autenticado implementado y verificado en HTTP local para PNG y MP4; tarjetas opcionales, chat y panel propietario. No abrir puertos ni shell. 24/24 PASS; Huawei física y despliegue autenticado pendientes. Sin nuevo gasto; mantener alternativas y KPI previos.
+
+- 2026-12-05 · Fundador: botón para abrir teclado móvil en oficina virtual; implementado ac48277, prueba iOS pendiente.
