@@ -1,3 +1,4 @@
+import {mountP2PPanel} from './core/p2p-panel.js';
 import {mountComputerPower} from './core/computer-power.js';
 import {drawHome,homeAction,demoEnabled} from './core/community-home.js';
 import { windowList } from './core/turbo-window.js';
@@ -28,10 +29,20 @@ async function computerRequest(path,body){
  return data;
 }
 const ensureSession=()=>auth.ensure();
+const p2pPanel=mountP2PPanel({button:$('keloP2P'),ownerId:()=>auth.userId(),isAllowed:()=>auth.isAdmin()&&!demo,request:async(path,body)=>{
+ await ensureSession();
+ if(!auth.isAdmin()||demo)throw Error('Se requiere sesión del propietario fuera de demo');
+ const response=await fetch('https://kelo-software-inbox.onrender.com/p2p-api/v1'+path,{method:'POST',headers:{Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(20000)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data.error||'Señalización no disponible ('+response.status+')');
+ return data;
+},openRemote:()=>{showView('home');$('homeComputerPower').querySelector('[data-remote-entry]')?.click()}});
+$('logout').addEventListener('click',()=>p2pPanel.reset());
+
 const updateSessionKey='kelo-update-session-v1';
 window.addEventListener('kelo:before-update',e=>{
   if($('workspace').hidden)return;
-  if(!$('remember').checked||busy||meet.isLive()||document.querySelector('form button:disabled,dialog[open]')){e.preventDefault();return}
+  if(!p2pPanel.engine.closed||!$('remember').checked||busy||meet.isLive()||document.querySelector('form button:disabled,dialog[open]')){e.preventDefault();return}
   try{window.sessionStorage.setItem(updateSessionKey,JSON.stringify({user:auth.userId(),view:document.querySelector('[data-view][aria-current="page"]')?.dataset.view,account,peer,scroll:window.scrollY,at:Date.now()}))}catch{e.preventDefault()}
 });
 function readUpdateSession(){try{const s=JSON.parse(window.sessionStorage.getItem(updateSessionKey)||'null');window.sessionStorage.removeItem(updateSessionKey);return s&&s.user===auth.userId()&&Date.now()-s.at<600000?s:null}catch{return null}}

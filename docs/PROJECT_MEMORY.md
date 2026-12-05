@@ -35,14 +35,12 @@ Validar en el número piloto una respuesta de vendedor a un destinatario de prue
 ## Registro de cada intervención
 Añadir una línea al finalizar, incluso si falla:
 Fecha UTC | agente | tarea/ID | cambio y motivo | commit/migración | prueba y resultado (PASS/FAIL/NO PROBADO) | siguiente paso/bloqueo.
+Intervenciones de diciembre: [historial preservado](history/2026-12.md).
 Intervenciones de noviembre: [historial preservado](history/2026-11.md).
 
 ## Perfiles numerados de WhatsApp
-2026-12-01 UTC · Codex · Migración 20261201030000: numeración transaccional por cuenta sobre la ficha CRM, aplicada en Supabase. Prueba SQL con rollback: dos mensajes del mismo remitente conservan su ficha, un segundo remitente obtiene otra y el RPC de teléfonos requiere administrador. Alias en cola y agenda. Cambio de bandeja probado sintácticamente y con los ocho controles modulares; pendiente prueba visual tras publicación.
 
-2026-12-01 UTC · Codex · Solicitudes de chat en Administración, vista previa, bandeja asignada y edición del nombre. Migración 20261201040000. SQL con rollback pasó con dos vendedores y un administrador, incluida denegación previa a asignación. Flujo DOM simulado y controles modulares PASS. Pendiente validación con dispositivos y mensaje real autorizado.
 
-2026-12-01 UTC · Codex · Acceso móvil a Solicitudes de chat en la app y en Connect. Se corrige el montaje del CRM en Connect y se incorpora rechazo individual con bloqueo de la oportunidad, auditoría y comprobación de rol. Migración 20261201080000 aplicada. Prueba SQL con rollback PASS, ocho controles modulares PASS. Prueba de interfaz móvil añadida para ambas rutas.
 
 2026-12-01 UTC · Codex · Inicio usa kelo_home con directorio de miembros activos, eventos visibles y acción por rol. Práctica temporal sin llamadas al backend; se descarta al salir. Migración 20261201100000 y prueba SQL transaccional de acceso; se añade recorrido móvil de práctica y regreso a Inicio. Pendiente validación en dispositivo físico.
 
@@ -72,3 +70,7 @@ Intervenciones de noviembre: [historial preservado](history/2026-11.md).
 Mantener esta memoria por debajo de 150 líneas, máximo 15 entradas recientes. Al superar límites, mover entradas antiguas a docs/history/YYYY-MM.md (sin perder evidencia); conservar aquí decisiones vigentes, estado y próximo paso. Git conserva versiones. No borrar fallos sin dejar referencia. Actualizar ROADMAP.md solo si cambia estado, prioridad o dependencia. No duplicar especificaciones ni código.
 
 - 2026-12-04 UTC | ChatGPT | KELO Remote pairing UI | formulario admin con código temporal, separado de demo, endpoint autenticado y pausa de refresco mientras se introduce código; no habilita pantalla | 3940403, 3fd519b | CI solicitado, Windows/Render NO PROBADOS | integrar rama con motor y validar en PC real; falta captura y señalización productiva.
+
+2026-12-04 UTC | Codex | KELO P2P Engine / Transfer | Rama independiente feat/kelo-p2p-transfer sobre PR #51; broker/ICE reutilizados, API propietaria Supabase, DataChannels por bloques a OPFS, identidad ECDSA persistente local, confianza explícita, controles de transferencia, diagnóstico y CI; corregidas carreras de canje/capacidad/logout. | Este commit, sin migración ni gasto nuevo | PASS 14 tests P2P, 1 HTTP, 3 pairing, 7 Remote; Edge loopback real 1 MiB SHA-256 y 100 MiB byte a byte, sin relay; iPhone/5G y Render productivo NO PROBADOS. | Publicar PR y completar matriz física; no declarar fase aceptada.
+
+2026-12-05 UTC | Codex | Continuación P2P | Revisión de cancelación/identidad, bloques adaptativos hasta 48 KiB según SCTP, test modular compatible con Windows y prueba LAN sin señalización externa; conservación de evidencia de fallo. | Este commit en feat/kelo-p2p-transfer | PASS pruebas focalizadas; primera prueba 1 GiB FAIL timeout 900 s, repetición con telemetría en curso; Windows–iPhone no ejecutado. | Publicar código/PR y registrar resultado final sin atribuir loopback a redes físicas.
