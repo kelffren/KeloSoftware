@@ -10,8 +10,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
-      - run: node --test tests/computer-power.test.mjs tests/remote-p2p.test.mjs
-      - run: node --check server.mjs && node --check gateway/worker.mjs
+      - run: node --test tests/computer-power.test.mjs tests/remote-p2p.test.mjs tests/ai-sales-coach.test.mjs
+      - run: node --check server.mjs && node --check gateway/worker.mjs && node --check src/ai-gateway/sales-coach.mjs && node --check site/core/sales-coach.js
       - run: |
           npm start > /tmp/kelo.log 2>&1 &
           for i in $(seq 1 20); do
