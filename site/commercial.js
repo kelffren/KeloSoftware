@@ -1,3 +1,4 @@
+import { localDateTime, reservationTimes } from './core/reservation-reminders.js';
 import { windowList } from './core/turbo-window.js';
 import { signatureFor } from './core/turbo-signature.js';
 import { claimOutbox } from './core/turbo-claims.js';
@@ -8,7 +9,7 @@ const actions = {reject:'Solicitud rechazada',claim:'Solicitud',approve:'Solicit
 const date = value => new Date(value).toLocaleString('es-US');
 const element = (tag,text) => Object.assign(document.createElement(tag),{textContent:text ?? ''});
 
-export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
+export function commercialWorkspace({rpc,send,admin,team,status,actor,enableNotifications}) {
   const list=document.getElementById('crmQueue'), card=document.getElementById('crmCard'), filter=document.getElementById('crmFilter');
   const showRows = windowList(list);
   let rows=[], agenda=[], selected='', version=0, selection=0, dirty=false, signature='';
@@ -164,6 +165,31 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor}) {
     submit(form,'Guardar ficha',()=>update('profile',{name:name.value,stage:stage.value,tags:tags.value,products:products.value}));card.append(form);
     const noteForm=element('form'),note=field(noteForm,'Nota interna','text');
     note.required=true;note.maxLength=2000;submit(noteForm,'Añadir nota',()=>update('note',{text:note.value}));card.append(noteForm);
+    // One-button reservation: existing buyer and product context, calendar preview, atomic RPC.
+    const reservePanel=element('section');reservePanel.style.cssText='border:1px solid #bbcbe0;border-radius:16px;padding:14px;margin:16px 0;display:grid;gap:10px';
+    button(reservePanel,'+ Registrar reserva',async()=>{
+      reservation.hidden=!reservation.hidden;dirty=!reservation.hidden;
+      if(!reservation.hidden)sale.focus();
+    }).className='primary';
+    const reservation=element('form');reservation.hidden=true;
+    const item=field(reservation,'Producto','text',detail.products||'');item.required=true;item.maxLength=500;
+    const amount=field(reservation,'Importe ($)','number');amount.min='0';amount.step='0.01';amount.required=true;
+    const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);tomorrow.setHours(15,0,0,0);
+    const sale=field(reservation,'Fecha y hora de venta','datetime-local',localDateTime(tomorrow));sale.required=true;
+    const preview=element('p');preview.setAttribute('aria-live','polite');reservation.append(preview);
+    let reservationId=crypto.randomUUID();
+    const previewTimes=()=>{try{const t=reservationTimes(sale.value);preview.textContent='Confirmar: '+date(t.confirmation)+' · Venta: '+date(t.sale)}catch(e){preview.textContent=e.message}};
+    reservation.addEventListener('input',()=>{reservationId=crypto.randomUUID();previewTimes()});
+    previewTimes();
+    submit(reservation,'Guardar reserva',async()=>{
+      const t=reservationTimes(sale.value);
+      const result=await rpc('reserve',{p_id:id,p_request:reservationId,p_product:item.value.trim(),p_amount:Number(amount.value),p_sale:t.sale,p_timezone:t.timezone});
+      status('Reserva guardada. Confirmar: '+date(result.confirmation_at)+' · Venta: '+date(result.sale_at));
+      if(selected===id){await refresh();if(selected===id)await open(id)}
+    });
+    reservePanel.append(reservation);
+    button(reservePanel,'Activar avisos en este celular',async()=>{await enableNotifications();status('Notificaciones activadas en este dispositivo.')});
+    card.append(reservePanel);
     const taskForm=element('form'),kind=field(taskForm,'Agenda','','follow_up',kinds),due=field(taskForm,'Fecha y hora local','datetime-local');
     due.required=true;submit(taskForm,'Programar',()=>update('schedule',{kind:kind.value,due:new Date(due.value).toISOString()}));card.append(taskForm);
     for(const t of detail.tasks)button(card,'Completar · '+kinds[t.kind]+' · '+date(t.due_at),()=>update('complete',{task:t.id}));
