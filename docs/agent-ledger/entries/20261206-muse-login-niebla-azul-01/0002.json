@@ -1,0 +1,31 @@
+{
+  "task": "20261206-muse-login-niebla-azul-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/login-niebla-azul",
+  "base": "c2462612988512a8e70b55886cca64d89583f4fe",
+  "summary": "Login cinematográfico publicado: hero, niebla azul viva y formulario de cristal",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/assets/login-hero.webp",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "site/assets/login-hero.webp: figura encapuchada con K luminosa y niebla (107 KB)",
+    "site/login-fog.css: dos capas de niebla derivando, solo sin sesión vía :has(#welcome)",
+    "site/index.html: enlace CSS + capas de niebla, sin tocar IDs ni lógica"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-05"
+  ],
+  "next": "Verificación del fundador en la app; botones sociales cuando se conecte el proveedor de acceso",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:22:06.300Z",
+  "previous": "3a8ec4f5bf1c2860a111527eaf58a902b4cf9269462ec96929b9d5cf38be155e"
+}
