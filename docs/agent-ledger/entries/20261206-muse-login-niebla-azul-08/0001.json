@@ -1,0 +1,26 @@
+{
+  "task": "20261206-muse-login-niebla-azul-08",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/login-halo-borde",
+  "base": "3c20cca6228d1824569370cd8094e00b750e0d46",
+  "summary": "Halo rayo recorriendo el borde del login",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-07"
+  ],
+  "next": "Mover el halo del titular al borde de la tarjeta y mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T05:19:41.857Z",
+  "previous": null
+}
