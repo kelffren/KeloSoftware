@@ -46,12 +46,15 @@ function continueCard(model,{onContinue,onStart,courses}){
   return card;
 }
 
-function cinematicCard(){
+function cinematicCard(state){
   const card=el('section',undefined,'ac-continue kelo-motion-rise');card.setAttribute('aria-label','Inglés cinematográfico');
   const text=el('div',undefined,'ac-continue-text');
-  text.append(el('span','INGLÉS CINEMATOGRÁFICO','ac-eyebrow'),el('h3','El cliente que entra'),el('p','Temporada 1 · Episodio 1 · Tú eres el vendedor: decide en inglés cada pocos segundos y cierra la venta','ac-sub'));
+  const ep=state?.episodes?.t1e01;
+  const phrases=Object.values(state?.phrases||{}).filter(p=>p?.episode==='t1e01').length;
+  const detail=ep?(ep.passed?'Completado':'En curso')+(ep.bestGrade?' · Nota '+ep.bestGrade:'')+' · '+phrases+(phrases===1?' frase en repaso':' frases en repaso'):'Temporada 1 · Episodio 1 · Tú eres el vendedor: decide en inglés cada pocos segundos y cierra la venta';
+  text.append(el('span','INGLÉS CINEMATOGRÁFICO','ac-eyebrow'),el('h3','El cliente que entra'),el('p',detail,'ac-sub'));
   const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));
-  const go=btn(undefined,()=>{location.href='./cinematic-english/'},'ac-cta');go.append(icon('play',18),el('span','Jugar episodio'));
+  const go=btn(undefined,()=>{location.href='./cinematic-english/'},'ac-cta');go.append(icon('play',18),el('span',ep?'Repetir episodio':'Jugar episodio'));
   const goVideo=btn(undefined,()=>{location.href='./cinematic-english/video/'},'ac-cta');goVideo.append(icon('play',18),el('span','Episodio 1 en video'));
   const goVideo2=btn(undefined,()=>{location.href='./cinematic-english/video/episodio-02/'},'ac-cta');goVideo2.append(icon('play',18),el('span','Episodio 2 en video'));
   card.append(text,art,go,goVideo,goVideo2);
@@ -87,7 +90,7 @@ export function discoverScreen(box,{courses,state,storage,openCourse,openLesson,
   if(academy)paintContinue(academy);else{paintContinue(null);lingoState(storage).then(m=>{if(m&&slot.isConnected)paintContinue(m)})}
   /* cinematic english entry */
   page.append(el('h2','Serie interactiva','ac-h2'));
-  page.append(cinematicCard());
+  page.append(cinematicCard(state));
   /* chips + grid */
   const head=el('div',undefined,'ac-row');head.append(el('h2','Explora cursos','ac-h2'));
   const all=btn(undefined,()=>{ui.group='Todos';ui.query='';ui.onlyStarted=false;input.value='';box1.checked=false;paint();grid.scrollIntoView({block:'nearest'})},'ac-link');all.append(el('span','Ver todos'),icon('next',16));head.append(all);page.append(head);

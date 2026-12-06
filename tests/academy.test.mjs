@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import {createKelo} from '../packages/kelo-core/src/index.js';
 import {ACADEMY_CAPABILITIES} from '../modules/academy/capabilities.mjs';
 import {original} from '../site/academy/original.mjs';
-import {validateCatalog,searchCourses,recordAnswer,emptyProgress,learningStats,createStore,courseProgress} from '../site/academy/engine.mjs';
+import {validateCatalog,searchCourses,recordAnswer,emptyProgress,learningStats,createStore,courseProgress,recordEpisode,reviewPhrase,duePhrases,phraseId,EPISODE_XP} from '../site/academy/engine.mjs';
 const imported=JSON.parse(await fs.readFile(new URL('../site/academy/imported.json',import.meta.url),'utf8'));
 const courses=[...original,...imported], course=courses[0], l=course.lessons[0];
 test('catálogo real con licencias y sin pago; rechaza duplicados o ausencia de licencia',()=>{
@@ -16,6 +16,39 @@ test('catálogo real con licencias y sin pago; rechaza duplicados o ausencia de 
 test('búsqueda con acentos, categorías y paginación',()=>{assert.equal(searchCourses(courses,{query:'economia'}).total,1);assert.equal(searchCourses(courses,{offset:6,limit:6}).items.length,1);assert.equal(searchCourses(courses,{category:'Ventas'}).items[0].id,course.id)});
 test('quiz, progreso, XP sin duplicación y repaso',()=>{const now=1700000000000;let s=recordAnswer(emptyProgress(),course,l,1,now);assert.equal(s.result.passed,false);assert.equal(learningStats(s.state,courses,now).xp,0);s=recordAnswer(s.state,course,l,0,now);assert.equal(s.result.passed,true);assert.equal(courseProgress(s.state,course),1);s=recordAnswer(s.state,course,l,0,now);assert.equal(learningStats(s.state,courses,now).xp,10);assert.equal(learningStats(s.state,courses,now+2*86400000).due.length,1);assert.throws(()=>recordAnswer(s.state,course,l,99,now))});
 test('persistencia local y fallback si almacenamiento bloqueado',()=>{const cache=new Map(),storage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)};let x=createStore(storage);x.save(recordAnswer(x.get(),course,l,0).state);assert.equal(courseProgress(createStore(storage).get(),course),1);const blocked=createStore({getItem(){throw Error()},setItem(){throw Error()}});assert.equal(blocked.save(emptyProgress()),false)});
+test('Cinematic English: XP única, progreso del episodio y frases con repaso 1/2/4/8',()=>{
+ const now=1700000000000, day=86400000;
+ const episode={id:'t1e01',season:1,number:1,title:'El cliente que entra',lesson:'Saludar y preguntar'};
+ const phrase={en:'Good morning! Welcome in.',es:'¡Buenos días! Bienvenida.',pron:'gud mórning, uélcom in'};
+ let out=recordEpisode(emptyProgress(),episode,{passed:false,grade:'C',meter:40,accuracy:20,phrases:[phrase]},now);
+ assert.equal(out.firstPass,false);assert.equal(out.xpAward,0);assert.equal(out.phrasesAdded,1);
+ assert.equal(learningStats(out.state,courses,now).xp,0);
+ assert.equal(duePhrases(out.state,now+day-1).length,0);
+ assert.equal(duePhrases(out.state,now+day).length,1);
+ const id=phraseId('t1e01',phrase.en);assert.equal(duePhrases(out.state,now+day)[0].id,id);
+ out=recordEpisode(out.state,episode,{passed:true,grade:'A',meter:75,accuracy:70,phrases:[phrase]},now+1);
+ assert.equal(out.firstPass,true);assert.equal(out.xpAward,EPISODE_XP);assert.equal(out.phrasesAdded,0);
+ let stats=learningStats(out.state,courses,now+1);assert.equal(stats.xp,EPISODE_XP);assert.equal(stats.level,1);assert.equal(stats.episodesPassed,1);
+ const retry=recordEpisode(out.state,episode,{passed:true,grade:'S',meter:90,accuracy:90,phrases:[phrase]},now+2);
+ assert.equal(retry.xpAward,0);assert.equal(retry.episode.bestGrade,'S');assert.equal(learningStats(retry.state,courses,now+2).xp,EPISODE_XP);
+ let reviewed=reviewPhrase(retry.state,id,true,now+day);
+ assert.equal(reviewed.phrases[id].streak,1);assert.equal(reviewed.phrases[id].due,now+2*day);
+ reviewed=reviewPhrase(reviewed,id,true,now+2*day);
+ assert.equal(reviewed.phrases[id].streak,2);assert.equal(reviewed.phrases[id].due,now+4*day);
+ reviewed=reviewPhrase(reviewed,id,false,now+4*day);
+ assert.equal(reviewed.phrases[id].streak,0);assert.equal(reviewed.phrases[id].due,now+5*day);
+ assert.equal(learningStats(reviewed,courses,now+4*day).phrasesDue.length,0);
+ assert.throws(()=>recordEpisode(emptyProgress(),{id:'BAD ID'},{passed:true}));
+});
+test('la página Cinematic English comparte el estado de Academy',async()=>{
+ const html=await fs.readFile(new URL('../site/academy/cinematic-english/index.html',import.meta.url),'utf8');
+ assert.match(html,/<script type="module">/);assert.ok(html.includes("await import('../engine.mjs')"));assert.ok(html.includes('recordEpisode('));assert.ok(html.includes('id="academy-save"'));
+ const data=JSON.parse(await fs.readFile(new URL('../site/academy/cinematic-english/episodio-01.json',import.meta.url),'utf8'));
+ assert.equal(data.id,'t1e01');assert.equal(data.episodio,1);assert.equal(data.titulo,'El cliente que entra');
+ assert.ok(html.includes("id:'"+data.id+"'"),'el reproductor y el JSON deben usar el mismo id de episodio');
+ const explore=await fs.readFile(new URL('../site/academy/explore.mjs',import.meta.url),'utf8');assert.ok(explore.includes('state?.episodes?.t1e01'));
+ const app=await fs.readFile(new URL('../site/academy/app.mjs',import.meta.url),'utf8');assert.ok(app.includes('openPhrase('));assert.ok(app.includes('phrasesDue'));
+});
 test('Evergreen academy.catalog.search, academy.assess.answer, academy.review.record',async()=>{const k=createKelo();assert.equal(k.register(ACADEMY_CAPABILITIES).registered,14);for(const [id,params] of [['academy.catalog.search',{courses,query:'ventas'}],['academy.assess.answer',{lesson:l,selection:0}],['academy.review.record',{state:emptyProgress(),course,lesson:l,selection:0,now:1700000000000}]]){const result=await k.execute(id,params);assert.equal(result.ok,true,JSON.stringify(result))}});
 test('entradas internas en ambos teléfonos y shell',async()=>{for(const [path,needle] of [['site/index.html',"KeloPhone.open('academy')"],['site/kelo-phone.js',"f.src='./academy/'"],['modules/virtual-office/src/App.tsx',"new URL('../academy/'"],['modules/virtual-office/src/PhoneHome.tsx','onAcademy']])assert.ok((await fs.readFile(new URL('../'+path,import.meta.url),'utf8')).includes(needle));});
 test('importador revisado preserva código, no incorpora medios ni enlaces activos',async()=>{const {adaptMarkdown,importReviewedLesson}=await import('../site/academy/importer.mjs');const md='## Tema\nTexto [referencia](https://e.test)\n![foto](a.png)\n```js\nif (x < 3 && y > 1) {}\n```\n## Otra\nNo';const out=adaptMarkdown(md,['Tema']);assert.ok(out.includes('x < 3 && y > 1'));assert.ok(!out.includes('https://'));assert.ok(!out.includes('foto'));assert.ok(!out.includes('Otra'));assert.throws(()=>adaptMarkdown(md,['Falta']));assert.throws(()=>importReviewedLesson({markdown:md,sections:['Tema'],source:{license:'unknown'}}))});
