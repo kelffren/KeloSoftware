@@ -24,3 +24,7 @@ Catálogo verificado por el Guardian (`scripts/evergreen/validate-manifests.mjs`
 | `academy.tutor.guide` | 1.0.0 | beta | Guía de recuperación activa local | — | none | `site/academy/capability-impl.mjs` |
 | `visual.asset.get` | 1.0.0 | beta | Lista o resuelve un recurso visual autorizado | — | none | `packages/kelo-visual/src/capability-impl.mjs` |
 | `visual.license.get` | 1.0.0 | beta | Licencia, atribución y hash de un recurso visual | — | none | `packages/kelo-visual/src/capability-impl.mjs` |
+
+| `academy.conversation.start` | Crear sesión del laboratorio local KELO Call | Beta |
+| `academy.conversation.turn` | Resolver turno determinista con memoria contextual | Beta |
+| `academy.conversation.report` | Informe de objetivos explícitos, sin certificación | Beta |

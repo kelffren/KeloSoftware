@@ -1,0 +1,28 @@
+{
+  "task": "20261206-chatgpt-conversation-pilot-01",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/conversation-engine-pilot",
+  "base": "7307c300615dee03c2124cee882d792e58a95575",
+  "summary": "Piloto de conversación educativa determinista, offline y sin APIs de pago; verificar voz antes de publicar en producción.",
+  "paths": [
+    "site/academy/conversation/",
+    "tests/conversation-engine.test.mjs",
+    "docs/KELO-CONVERSATION-ENGINE.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Auditar tecnologías y construir un piloto aislado, con pruebas locales.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T00:24:40.655Z",
+  "previous": null
+}

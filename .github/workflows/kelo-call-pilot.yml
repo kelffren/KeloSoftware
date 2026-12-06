@@ -1,0 +1,45 @@
+name: KELO Call local voice pilot
+on:
+  pull_request:
+    paths:
+      - 'site/academy/conversation/**'
+      - 'scripts/prepare-conversation-voice.py'
+      - 'scripts/kelo-call-prepare.sh'
+      - 'site/lingo/ui.mjs'
+      - 'site/academy/app.mjs'
+      - 'tests/conversation-*'
+      - '.github/workflows/kelo-call-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify deterministic dialogue and Evergreen
+        run: node --test tests/conversation-engine.test.mjs
+      - name: Prepare pinned voice assets (no third-party build scripts)
+        run: bash scripts/kelo-call-prepare.sh
+      - name: Prepare test fixture and browser
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install --quiet playwright==1.55.0
+          python -m playwright install --with-deps chromium
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i "flite=text='my car will not start':voice=kal16" -af "apad=pad_dur=2" -ar 16000 -ac 1 /tmp/kelo-test-speech.wav
+      - name: Verify offline conversation
+        run: |
+          export KELO_CHROME=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          python -m http.server 8873 --directory site > /tmp/kelo-call-http.log 2>&1 &
+          python tests/conversation-browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kelo-call-offline-pilot
+          path: site/academy/conversation/
+          retention-days: 3
+          if-no-files-found: error

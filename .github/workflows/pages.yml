@@ -115,6 +115,10 @@ jobs:
         run: node scripts/kelo-update-manifest.mjs
       - name: KELO Guardian release integrity gate
         run: node scripts/turbo-guardian.mjs
+      # The independent voice pack is prepared after the global precache manifest.
+      # Its own pinned SHA-256 verifier runs at build time; download is opt-in.
+      - name: Prepare optional KELO Call voice beta
+        run: bash scripts/kelo-call-prepare.sh
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

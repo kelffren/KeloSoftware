@@ -11,6 +11,18 @@
     "contract": "e79c4ef2c612c818",
     "status": "beta"
   },
+  "academy.conversation.report@1.0.0": {
+    "contract": "04e349ff150ab727",
+    "status": "beta"
+  },
+  "academy.conversation.start@1.0.0": {
+    "contract": "560baf005a54bf44",
+    "status": "beta"
+  },
+  "academy.conversation.turn@1.0.0": {
+    "contract": "9d757cf69399f185",
+    "status": "beta"
+  },
   "academy.learning.achievements@1.0.0": {
     "contract": "039b020f9abf7881",
     "status": "beta"
