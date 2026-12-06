@@ -1,0 +1,29 @@
+{
+  "task": "20261205-grok-dark-connect-t59u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/dark-connect",
+  "base": "7307c300615dee03c2124cee882d792e58a95575",
+  "summary": "KELO DARK CONNECT EXPERIENCE: login cinematográfico igual a la referencia aprobada, arte separado de UI real, módulos kelo-cinema (atmósfera, luz, transiciones, responsive, rendimiento)",
+  "paths": [
+    "packages/kelo-cinema/",
+    "packages/kelo-assets/",
+    "site/",
+    "scripts/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261205-grok-speech-clips-t58u/0002"
+  ],
+  "next": "Generar arte, construir módulos, integrar, probar, PR y merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-05T23:50:27.036Z",
+  "previous": null
+}

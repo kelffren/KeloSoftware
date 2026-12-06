@@ -90,3 +90,11 @@ DECISIÓN del fundador: regla número uno, no salir de KELO si existe vía inter
 - 2026-12-05 UTC — KeloLingo: el dueño pidió copiar las funciones, la interfaz y las animaciones de la carpeta `lingo` y adaptarlas al proyecto. Decisión: reescribir (no copiar media de derechos no revisados), progreso local honesto, Pro sin pagos, ranking solo con datos reales. Gratuito. KPI: lecciones completadas y rachas. Riesgo: el ranking de un solo navegador se ve pequeño (aceptado).
 
 - 2026-12-05 UTC — Academia según maqueta iPhone: el dueño pidió «exactamente la misma» interfaz. Se implementó con catálogo y progreso reales; diferencias deliberadas: avatar real o de invitado (sin cara de stock), títulos y lecciones del catálogo real, etiqueta honesta (categoría real; KELOLINGO solo para KeloLingo).
+
+## 2026-12-05 UTC — t59u KELO Dark Connect login (implementación)
+- Estado: implementado y probado en Chromium headless; despliegue en Pages verificado en el PR.
+- Comprador / valor: todo cliente de KELO Business OS; primera impresión de producto privado y premium (valor indirecto: conversión de demo → cuenta, confianza).
+- Hipótesis: un login cinematográfico y con estado real de conexión aumenta clics en «Probar demo» y retención del primer día. KPI: clics demo / visitas al login, tasa de inicio de sesión correcto, abandono en login.
+- Costes: 0 € (arte generado propio, sin servicios de pago; ~0,9 MB de recursos con AVIF/WebP y LQIP). Riesgos: rendimiento en móviles débiles (mitigado con niveles automáticos y pausa en pestaña oculta).
+- Constitución: no cambia acceso ni precios; edición gratuita intacta; demo sin sesión sigue disponible.
+- Pendiente: botones Apple/Google/Microsoft cuando el dueño los active en Supabase **y** exista el retorno OAuth con la misma autorización de vendedor/admin.

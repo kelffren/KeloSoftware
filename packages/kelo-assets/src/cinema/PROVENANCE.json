@@ -1,0 +1,15 @@
+{
+  "purpose": "KELO Dark Connect login art. Art only: no text, no UI elements are baked in.",
+  "reference": "Owner-approved mockup attached to task t59u (2026-12-05); used only as a visual reference for generation, not shipped.",
+  "generator": "Grok Bot image generation (GenerateImage) on 2026-12-05, prompted with the reference; post-processed with Pillow/numpy by scripts in this PR description.",
+  "owner": "KELO (generated for the project). No third-party photos, fonts or stock assets.",
+  "files": {
+    "bg-portrait.{avif,webp,jpg}": "1080x1920 plate (generated at 576x1024, Lanczos-upscaled + unsharp). Hooded figure, hood K, phone K, code screens, world map, fog.",
+    "bg-desktop.{avif,webp,jpg}": "1920x1080 plate (generated at 1024x576, upscaled). Figure on the right third; left half empty for the form.",
+    "bg-*-lqip.webp": "36x64 / 64x36 placeholders shown before the hi-res plate decodes.",
+    "fog-drift.webp": "Horizontal streak fog. Luminance→alpha, tinted, made seamless with a half-offset cross-fade. 640x360.",
+    "fog-cloud.webp": "Billowing cloud fog, seamless, 512x512.",
+    "fog-wisp.webp": "Thin diagonal wisps, seamless, 512x512.",
+    "k-glow.webp": "Separate glowing chrome K (alpha from luminance), 384x384, used for the K pulse over hood and phone."
+  }
+}

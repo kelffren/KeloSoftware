@@ -1,0 +1,74 @@
+{
+  "task": "20261205-grok-dark-connect-t59u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/dark-connect",
+  "base": "7307c300615dee03c2124cee882d792e58a95575",
+  "summary": "Login KELO Dark Connect igual a la referencia: arte separado de UI real, motores kelo-cinema, píldora Supabase y pie de versión reales, sociales ocultos (desactivados en Supabase)",
+  "paths": [
+    "packages/kelo-cinema/",
+    "packages/kelo-assets/",
+    "site/index.html",
+    "site/dark-connect.js",
+    "site/dark-connect.css",
+    "site/core/login-connection.js",
+    "site/live.js",
+    "site/live.css",
+    "site/pwa-update.js",
+    "site/shared/",
+    "scripts/sync-kelo-shared.mjs",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "packages/kelo-cinema: tokens, atmosphere, lighting, transitions, responsive, performance, cinema.css, README, tests",
+    "packages/kelo-assets/src/cinema: fondos AVIF/WebP/JPG+LQIP, 3 nieblas y K transparentes, PROVENANCE",
+    "site: marcado Dark Connect, dark-connect.js/css, login-connection.js, live.js sin panel de comunidad, pwa-update fase en span",
+    "tests: dark-connect.test.mjs, dark-connect-browser.py, shell-layout actualizado"
+  ],
+  "undone": [
+    "Botones Apple/Google/Microsoft ocultos: Supabase los reporta desactivados y no existe retorno OAuth"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "123 pass, 0 fail"
+    },
+    {
+      "command": "node --test test/*.test.mjs (kelo-cinema, kelo-assets y demás paquetes)",
+      "result": "PASS",
+      "evidence": "0 fail"
+    },
+    {
+      "command": "python3 tests/dark-connect-browser.py",
+      "result": "PASS",
+      "evidence": "60 fps, p95 16.7 ms, 0 long tasks a 390x844; reduced motion still; pausa con pestaña oculta"
+    },
+    {
+      "command": "python3 tests/shell-layout.py",
+      "result": "PASS",
+      "evidence": "390x844 + 1280x800"
+    },
+    {
+      "command": "academy-browser, academy-layout, lingo-browser, visual-audio-browser",
+      "result": "PASS",
+      "evidence": "todos PASS"
+    },
+    {
+      "command": "node tests/module-boundaries.mjs",
+      "result": "PASS",
+      "evidence": "module boundaries PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261205-grok-dark-connect-t59u/0001"
+  ],
+  "next": "Merge, verificar Pages; activar sociales solo con manejador de retorno OAuth",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T00:04:59.376Z",
+  "previous": "1b7fb78187e016439c43e9a1d8370425a53cf681a41f264e8b15fd660e67cd63"
+}

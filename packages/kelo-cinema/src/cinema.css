@@ -1,0 +1,62 @@
+/* @kelo/cinema styles — art stage, fog, lights, entrance/exit. Values come from --kc-* tokens written by tokens.js.
+   Only transform and opacity animate. Reduced motion / hidden tab / weak devices handled at the bottom. */
+.kc-root{--kc-px:0;--kc-py:0;--kc-intensity:1}
+.kc-stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--kc-void,#020509);pointer-events:none;contain:strict}
+
+/* Art plate: a "cover" box anchored to the top (portrait) or centre (wide) so light spots stay on the art. */
+.kc-art{position:absolute;left:50%;top:0;width:max(100vw,calc(100lvh * 9 / 16));aspect-ratio:9/16;transform:translateX(-50%);
+  background:var(--kc-lqip-portrait) center/cover no-repeat;transition:opacity 900ms ease,transform 1600ms cubic-bezier(.2,.7,.2,1)}
+.kc-plate{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 700ms ease}
+.kc-plate.is-loaded{opacity:1}
+.kc-lights{position:absolute;inset:0}
+.kc-lights-desktop{display:none}
+@media (min-aspect-ratio:1001/1000){
+  .kc-art{top:50%;width:max(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;transform:translate(-50%,-50%);background-image:var(--kc-lqip-desktop)}
+  .kc-lights-portrait{display:none}.kc-lights-desktop{display:block}
+}
+.kc-vignette{position:absolute;inset:0;background:
+  linear-gradient(180deg,transparent 0 30%,color-mix(in srgb,var(--kc-void) 45%,transparent) 42%,color-mix(in srgb,var(--kc-void) 70%,transparent) 62%,color-mix(in srgb,var(--kc-void) 82%,transparent) 100%)}
+@media (min-aspect-ratio:1001/1000){.kc-vignette{background:linear-gradient(90deg,color-mix(in srgb,var(--kc-void) 88%,transparent) 0 30%,color-mix(in srgb,var(--kc-void) 40%,transparent) 52%,transparent 70%)}}
+
+/* KeloLightingEngine */
+.kc-k-glow{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);background:var(--kc-k-url) center/contain no-repeat;mix-blend-mode:screen;
+  opacity:var(--kc-k-max);animation:kc-k-pulse var(--kc-k-pulse) ease-in-out infinite;will-change:opacity}
+.kc-k-glow+.kc-k-glow{animation-delay:calc(var(--kc-k-pulse) / -2)}
+.kc-k-glow+.kc-k-glow::after{content:"";position:absolute;inset:-30% -60%;background:linear-gradient(115deg,transparent 40%,#bfe2ff55 50%,transparent 60%);
+  animation:kc-reflect calc(var(--kc-k-pulse) * 1.6) ease-in-out infinite;mix-blend-mode:screen}
+.kc-screen-glow{position:absolute;background:radial-gradient(closest-side,#2a8cff40,transparent);mix-blend-mode:screen;opacity:1}
+@keyframes kc-k-pulse{0%,100%{opacity:var(--kc-k-min)}50%{opacity:var(--kc-k-max)}}
+@keyframes kc-reflect{0%,60%{transform:translateX(-40%);opacity:0}75%{opacity:1}100%{transform:translateX(40%);opacity:0}}
+
+/* KeloAtmosphereEngine */
+.kc-fog{position:absolute;inset:0;transition:opacity 1400ms ease}
+.kc-fog-layer{position:absolute;left:0;right:0;overflow:hidden;opacity:var(--kc-fog-opacity);
+  transform:translate3d(calc(var(--kc-px) * var(--kc-depth) * 1px),calc(var(--kc-py) * var(--kc-depth) * 1px),0);transition:transform 900ms cubic-bezier(.2,.7,.2,1);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.kc-band-low{top:42%;bottom:-4%}
+.kc-band-mid{top:22%;height:46%}
+.kc-band-full{top:0;bottom:0}
+.kc-fog-tex{position:absolute;left:0;top:0;width:calc(var(--kc-tile) * 3);height:var(--kc-tex-h);background:var(--kc-fog-url) 0 0/var(--kc-tile) auto repeat;
+  transform:translate3d(calc(var(--kc-tile) * -1),var(--kc-y0),0);animation:kc-fog var(--kc-fog-loop) linear infinite;will-change:transform}
+@keyframes kc-fog{to{transform:translate3d(calc(var(--kc-tile) * (-1 + var(--kc-dx))),calc(var(--kc-y0) + var(--kc-tile-h) * var(--kc-dy) * -1),0)}}
+
+/* KeloCinematicTransitions — entrance by step (0 black … 6 done). Without JS nothing is hidden. */
+.kc-root [data-kc-reveal]{transition:opacity 800ms ease,transform 900ms cubic-bezier(.2,.7,.2,1)}
+.kc-root[data-kc-step="0"] .kc-art{opacity:0;transform:translateX(-50%) scale(1.05)}
+@media (min-aspect-ratio:1001/1000){.kc-root[data-kc-step="0"] .kc-art{transform:translate(-50%,-50%) scale(1.05)}}
+.kc-root:is([data-kc-step="0"],[data-kc-step="1"]) .kc-fog{opacity:0}
+.kc-root:is([data-kc-step="0"],[data-kc-step="1"],[data-kc-step="2"]) :is(.kc-k-glow,[data-kc-reveal="k"]){opacity:0;animation-play-state:paused}
+.kc-root:is([data-kc-step="0"],[data-kc-step="1"],[data-kc-step="2"],[data-kc-step="3"]) [data-kc-reveal="headline"]{opacity:0;transform:translateY(14px)}
+.kc-root:is([data-kc-step="0"],[data-kc-step="1"],[data-kc-step="2"],[data-kc-step="3"],[data-kc-step="4"]) [data-kc-reveal="form"]{opacity:0;transform:translateY(22px)}
+.kc-exit{position:fixed;inset:0;z-index:2000;pointer-events:none;background:radial-gradient(circle at 50% 45%,#0a3f9e66,#020509 70%);
+  animation:kc-exit var(--kc-exit,650ms) ease forwards}
+.kc-exit::after{content:"";position:absolute;left:50%;top:45%;width:min(30vw,160px);aspect-ratio:1;transform:translate(-50%,-50%);background:var(--kc-k-url) center/contain no-repeat;mix-blend-mode:screen;animation:kc-exit-k var(--kc-exit,650ms) ease forwards}
+@keyframes kc-exit{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+@keyframes kc-exit-k{0%{transform:translate(-50%,-50%) scale(.7);opacity:0}40%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+
+/* KeloPerformanceManager hooks */
+.kc-root[data-kc-paused="1"] :is(.kc-stage,.kc-stage *,.kc-ui,.kc-ui *),.kc-root[data-kc-paused="1"] .kc-stage *::after{animation-play-state:paused!important}
+.kc-root[data-kc-tier="reduced"] .kc-fog-layer{transition:none}
+.kc-root[data-kc-tier="reduced"] .kc-k-glow+.kc-k-glow::after{display:none}
+.kc-root[data-kc-tier="still"] :is(.kc-stage *,.kc-ui *),.kc-root[data-kc-tier="still"] :is(.kc-stage,.kc-ui) *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.kc-stage *,.kc-stage *::after,.kc-exit,.kc-exit::after{animation:none!important;transition:none!important}.kc-exit{display:none}}
