@@ -1,0 +1,25 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-03",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/academy-cinematic-button",
+  "base": "3a1bf720bb792b6ae8df0acd097759ce89c273de",
+  "summary": "Botón de entrada a Inglés cinematográfico en la pantalla Explorar de Academy",
+  "paths": [
+    "site/academy/explore.mjs",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-02"
+  ],
+  "next": "Agregar tarjeta Serie interactiva en explore.mjs enlazando a cinematic-english/ y mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T03:59:57.755Z",
+  "previous": null
+}
