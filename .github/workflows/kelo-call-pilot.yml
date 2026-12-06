@@ -4,6 +4,9 @@ on:
     paths:
       - 'site/academy/conversation/**'
       - 'scripts/prepare-conversation-voice.py'
+      - 'scripts/kelo-call-prepare.sh'
+      - 'site/lingo/ui.mjs'
+      - 'site/academy/app.mjs'
       - 'tests/conversation-*'
       - '.github/workflows/kelo-call-pilot.yml'
   workflow_dispatch:
@@ -21,20 +24,7 @@ jobs:
       - name: Verify deterministic dialogue and Evergreen
         run: node --test tests/conversation-engine.test.mjs
       - name: Prepare pinned voice assets (no third-party build scripts)
-        shell: bash
-        run: |
-          set -euo pipefail
-          engine=$(mktemp -d)
-          models=$(mktemp -d)
-          for dir in "$engine" "$models"; do
-            git -C "$dir" init -q
-            git -C "$dir" remote add origin https://github.com/ccoreilly/vosk-browser.git
-          done
-          git -C "$engine" fetch --depth 1 --filter=blob:none origin 4b8eb257503108d96819854d3984372903c2259e
-          git -C "$engine" checkout FETCH_HEAD -- examples/modern-vanilla/vosk.js COPYING NOTICE
-          git -C "$models" fetch --depth 1 --filter=blob:none origin a4b0d0fe60359e5ea9800f810f6b6f6c1d2b03c6
-          git -C "$models" checkout FETCH_HEAD -- models/vosk-model-small-en-us-0.15.tar.gz models/COPYING
-          python scripts/prepare-conversation-voice.py --engine "$engine" --models "$models"
+        run: bash scripts/kelo-call-prepare.sh
       - name: Prepare test fixture and browser
         run: |
           sudo apt-get update -qq

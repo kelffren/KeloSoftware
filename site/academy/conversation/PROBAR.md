@@ -1,10 +1,18 @@
 # KELO Call — laboratorio gratuito
 
-Este paquete de pruebas NO es un despliegue de producción. No requiere clave API
+Esta beta de prueba no certifica compatibilidad física ni evaluación fonética. No requiere clave API
 ni suscripción. Incluye el paquete de voz local cuando se descarga como artefacto
 del workflow KELO Call local voice pilot.
 
-## En Windows / computadora
+## Desde KELO Academy y KeloLingo (beta HTTPS)
+Entra en KeloLingo → Practicar conversación → Iniciar con voz. Autoriza el
+micrófono únicamente cuando pulses Hablar. Se usa reconocimiento local si está
+disponible; si no, se prepara Vosk (~47 MB). El botón Iniciar llamada permite
+practicar sin instalar reconocimiento. El enlace de regreso mantiene el flujo
+interno. En iPhone/Android comprobar permisos, la descarga, modo avión y varias
+respuestas humanas; esta prueba física aún no está certificada.
+
+## En Windows / computadora (artefacto ZIP)
 1. Extrae el ZIP en una carpeta. Instala Python 3 si no está disponible.
 2. Abre una terminal en la carpeta que contiene index.html.
 3. Ejecuta `python -m http.server 8873 --bind 127.0.0.1`.

@@ -4,7 +4,9 @@ import {startSession,advance,hint,report,endSession} from './engine.mjs';
 import {createVoice} from './voice.mjs';
 import {browserLocalStatus,installBrowserLocal,listenBrowserLocal,loadVosk,listenVosk} from './speech.mjs';
 const $=id=>document.getElementById(id), voice=createVoice();
-let state=null,rate=1,lastAt=0,model=null,recognition=null,native=false,speaking=false,revision=0,micPending=false;
+let state=null,rate=1,lastAt=0,model=null,recognition=null,native=false,speaking=false,revision=0,micPending=false,preparing=false;
+const from=new URLSearchParams(location.search).get('from');
+if(from==='lingo'||from==='academy'){ $('back').href=from==='lingo'?'../../lingo/':'../?view=lingo';$('back').textContent='‹ KeloLingo'; }
 const status=message=>{$('status').textContent=message};
 const voiceStatus=message=>{$('voiceStatus').textContent=message};
 for(const s of scenarios){const o=document.createElement('option');o.value=s.id;o.textContent=s.title+' · '+s.level;$('scenario').append(o)}
@@ -33,11 +35,13 @@ function finish(){
   const p=document.createElement('p');p.textContent='Pistas: '+r.hints+' · Aclaraciones: '+r.unknown+' · Repeticiones: '+r.repeats;$('summary').append(p);
   try{const key='kelo-conversation-lab-v1';const previous=JSON.parse(localStorage.getItem(key)||'[]');localStorage.setItem(key,JSON.stringify([...(Array.isArray(previous)?previous:[]).slice(-29),{date:new Date().toISOString(),scenario:r.scenario,mode:r.mode,achieved:r.achieved,total:r.total,completed:r.completed}]))}catch{}
 }
-$('start').onclick=async()=>{
+/** Begin a local session; no microphone permission is requested until Hablar. */
+async function startCall(){
   state=startSession($('scenario').value,{mode:$('mode').value,personality:$('personality').value});
   $('character').textContent=scenarios.find(s=>s.id===state.scenario).character;
   $('setup').hidden=true;$('result').hidden=true;$('call').hidden=false;$('answer').value='';$('hintText').textContent='';lastAt=performance.now();paint();await say();lastAt=performance.now();
-};
+}
+$('start').onclick=startCall;
 $('turn').onsubmit=async e=>{
   e.preventDefault();if(!state||state.done||speaking||!$('answer').value.trim())return;
   cancelMic();state=advance(state,$('answer').value,performance.now()-lastAt);$('answer').value='';$('hintText').textContent='';paint();
@@ -48,30 +52,56 @@ $('slow').onclick=()=>{rate=rate===1?.8:1;$('slow').textContent='Velocidad: '+(r
 $('hint').onclick=()=>{const h=hint(state);state=h.state;$('hintText').textContent=h.text??''};
 $('hangup').onclick=()=>{state=endSession(state);finish()};
 $('again').onclick=()=>{$('result').hidden=true;$('setup').hidden=false};
+/** Install the lab's own service worker, not the parent KELO worker. */
+async function prepareOffline(){
+  if(!navigator.serviceWorker||!globalThis.caches)throw Error('Almacenamiento offline no compatible');
+  const swURL=new URL('./sw.js',location.href).href;
+  if(navigator.serviceWorker.controller?.scriptURL!==swURL)await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+  const until=Date.now()+25000;
+  while(navigator.serviceWorker.controller?.scriptURL!==swURL){
+    if(Date.now()>until)throw Error('No se activó la caché local. Recarga y reintenta.');
+    await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  const cache=await caches.open('kelo-call-lab-v2');
+  if(!await cache.match(new URL('./audio/dialogue.mp3',location.href)))throw Error('No se pudo guardar el audio');
+  return cache;
+}
 $('offline').onclick=async()=>{
-  try{
-    await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-    let timer;try{await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('El navegador no activó el almacenamiento offline')),20000)})])}finally{clearTimeout(timer)}
-    const cache=await caches.open('kelo-call-lab-v1');
-    if(!await cache.match(new URL('./audio/dialogue.mp3',location.href)))throw Error('No se pudo guardar el audio');
-    status('Práctica de texto y audio guardada. Abre de nuevo en modo avión para comprobarla. La voz se instala aparte.');
-  }catch(e){status('No se pudo preparar offline: '+e.message)}
+  try{await prepareOffline();status('Práctica de texto y audio guardada. Abre de nuevo en modo avión para comprobarla. La voz se instala aparte.')}
+  catch(e){status('No se pudo preparar offline: '+e.message)}
 };
-$('pack').onclick=async()=>{
-  $('pack').disabled=true;status('Preparando modelo local… puede tardar.');
+/** Only an explicit button press downloads the model. Native local recognition
+ * is preferred by the voice-start button, while the Vosk option remains available. */
+async function prepareVoice(forceVosk=false){
+  if(preparing)return false;
+  preparing=true;$('pack').disabled=true;$('voiceStart').disabled=true;
+  status('Preparando reconocimiento local… puede tardar.');
   try{
-    // Cache the same-origin pack BEFORE loading Vosk when the lab is controlled.
-    // This avoids a second model download; no external fallback is ever used.
-    if(navigator.serviceWorker?.controller){
-      const c=await caches.open('kelo-call-lab-v1');
-      for(const f of ['manifest.json','vosk.js','model.tar.gz']){
+    if(!forceVosk){
+      await checkNative();
+      if(native){status('Reconocimiento local del navegador preparado.');return true}
+    }
+    if(!model){
+      // Cache first to avoid duplicate initial model transfer. If caching is
+      // unavailable, Vosk can still run in this session from the same origin.
+      let c;try{c=await prepareOffline()}catch(e){status('Sin caché persistente: '+e.message)}
+      if(c)for(const f of ['manifest.json','vosk.js','model.tar.gz']){
         const url=new URL('./voice-pack/'+f,location.href);
         if(!await c.match(url))await c.add(url);
       }
+      model=await loadVosk();
     }
-    model??=await loadVosk();
-    status('Modelo Vosk local preparado. Las grabaciones no se guardan.');syncMic();
-  }catch(e){status('Paquete Vosk no instalado o incompatible. Sigue con texto: '+e.message);$('pack').disabled=false}
+    status('Modelo Vosk local preparado. Las grabaciones no se guardan.');syncMic();return true;
+  }catch(e){status('Voz local no disponible. Puedes iniciar llamada escribiendo: '+e.message);return false}
+  finally{preparing=false;$('pack').disabled=Boolean(model);$('voiceStart').disabled=false}
+}
+$('pack').onclick=()=>prepareVoice(true);
+$('voiceStart').onclick=async()=>{
+  // Unlock audio during the user's gesture, before awaiting a potentially long download.
+  voice.prepare().catch(()=>{});
+  $('start').disabled=true;
+  try{if(await prepareVoice())await startCall()}
+  finally{$('start').disabled=false}
 };
 async function checkNative(){const availability=await browserLocalStatus();native=availability==='available';$('native').hidden=!['downloadable','downloading'].includes(availability);syncMic()}
 checkNative();
@@ -80,13 +110,15 @@ $('mic').onclick=async()=>{
   if(recognition){recognition.stop?.();return}
   if(speaking||micPending||!state||state.done)return;
   const ticket=revision;micPending=true;syncMic();voiceStatus('Escuchando en tu dispositivo…');
-  const callbacks={onText:text=>{if(ticket===revision&&!state.done)$('answer').value=text},onError:e=>voiceStatus('No se pudo reconocer: '+e),onEnd:()=>{recognition=null;micPending=false;$('mic').textContent='Hablar (local)';syncMic()}};
+  const callbacks={onText:text=>{if(ticket===revision&&!state.done)$('answer').value=text},onError:e=>{if(ticket===revision)voiceStatus('No se pudo reconocer: '+e)},onEnd:()=>{if(ticket!==revision)return;recognition=null;micPending=false;$('mic').textContent='Hablar (local)';syncMic()}};
   try{
     let handle;
     if(model)handle=await listenVosk(model,callbacks);
-    else{const stop=await listenBrowserLocal(callbacks);handle={stop,cancel:stop}}
+    else{const stop=await listenBrowserLocal(callbacks);handle={stop,cancel:stop.cancel}}
     if(ticket!==revision||state.done||!micPending){handle.cancel();return}
     recognition=handle;micPending=false;$('mic').textContent='Terminar turno';syncMic();
   }catch(e){micPending=false;voiceStatus(e.message);syncMic()}
 };
-window.addEventListener('pagehide',()=>{cancelMic();voice.close();model?.terminate()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){revision++;cancelMic();voice.stop();speaking=false;syncMic();$('turn').querySelector('[type=submit]').disabled=false}});
+window.addEventListener('pagehide',()=>{revision++;cancelMic();voice.stop();model?.terminate();model=null});
+window.addEventListener('pageshow',event=>{if(event.persisted){$('pack').disabled=false;checkNative();syncMic()}});

@@ -26,8 +26,11 @@ export async function listenBrowserLocal({env=globalThis,onText,onEnd,onError}) 
   r.onresult=e=>{if(!ended)onText?.(e.results[e.resultIndex][0].transcript)};
   r.onerror=e=>{if(!ended)onError?.(e.error);finish()};
   r.onend=finish;
-  const stop=()=>{try{r.abort()}finally{finish()}};
-  try{r.start();timer=setTimeout(stop,20000)}catch(e){finish();throw e}
+  // A normal end requests the final transcript; cancel discards pending results.
+  const cancel=()=>{if(ended)return;try{r.abort()}finally{finish()}};
+  const stop=()=>{if(ended)return;try{r.stop();clearTimeout(timer);timer=setTimeout(cancel,3000)}catch{cancel()}};
+  stop.cancel=cancel;
+  try{r.start();timer=setTimeout(cancel,20000)}catch(e){finish();throw e}
   return stop;
 }
 /** Vosk-browser adapter for a reviewed, same-origin pack built by prepare-conversation-voice.py.

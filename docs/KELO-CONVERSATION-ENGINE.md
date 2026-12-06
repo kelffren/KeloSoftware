@@ -100,3 +100,23 @@ package, not a production deployment. `site/academy/conversation/PROBAR.md` expl
 how to serve it locally; real phones need an authorized HTTPS test origin.
 Repeated Chromium offline E2E after pre-caching the Vosk pack before loading:
 PASS with one model GET in the HTTP log instead of two. No user audio was used.
+
+## Integración beta autorizada por el fundador · 2026-12-06 UTC
+Continuación de PR #101 (Actions 47589113945: voz offline y artefacto PASS). La
+petición «impleméntala y funciona la» se aplica a una beta de práctica opt-in
+dentro de la plataforma. No se declara aceptación productiva física ni se
+habilita un servicio de pago. PR #102. Desde Academy → KeloLingo → Practicar
+conversación, o directamente desde un curso en inglés, entra en la misma ventana
+al simulador; el enlace de vuelta restaura KeloLingo. El alumno pulsa «Iniciar con
+voz», que prefiere reconocimiento nativo expresamente local y, si no disponible,
+descarga el paquete Vosk local; «Iniciar llamada» permite texto y audio sin modelo.
+El permiso del micrófono se pide solo cuando el alumno pulsa Hablar. Si la voz
+falla, texto permanece disponible. Paquete opcional generado por
+`scripts/kelo-call-prepare.sh` en Pages después del manifiesto global y Guardian
+(para no descargar 47 MB a cada usuario de KELO); verificación SHA-256 del pack
+independiente por el preparador. Scope de caché separado, v2; solo elimina v1 propio.
+El permiso de micrófono es por turno; al ocultar la página se cancela y no se
+envía/transfiere audio. Dependencias, limitaciones del motor y derechos anteriores
+se mantienen. KPI: toques hasta empezar, descarga real, fallos por dispositivo,
+tareas alcanzadas, tasa de correcciones. No resultados educativos ni financieros
+comprobados.

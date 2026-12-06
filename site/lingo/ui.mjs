@@ -53,6 +53,20 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
     main.firstElementChild?.classList?.add('kelo-motion-fade-in');
   }
 
+  // Open the same internal call simulator from either the English course or Academy's tab.
+  // Same-frame navigation preserves the existing KELO floating window.
+  function conversationCard() {
+    const box = el('section', undefined, 'kl-card kl-promo', doc);
+    const origin = hash ? 'lingo' : 'academy';
+    const url = new URL('../academy/conversation/', import.meta.url);
+    url.searchParams.set('from', origin);
+    const link = el('a', 'Practicar conversación', 'kl-btn kl-btn-primary', doc);
+    link.href = url.href;
+    box.append(el('strong', 'KELO Call · conversación en inglés (beta)', undefined, doc),
+      el('p', 'Llama a un mecánico, pide comida o practica una entrevista. Voz local gratuita, sin IA generativa.', 'kl-muted', doc), link);
+    return box;
+  }
+
   /* courses (app/(main)/courses + marketing hero) */
   function drawCourses() {
     const page = el('section', undefined, 'kl-page', doc);
@@ -68,7 +82,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
       if (c.id === state.activeCourse) { const chk = el('span', undefined, 'kl-course-check', doc); chk.append(icon('done', 16, doc)); card.append(chk); }
       grid.append(card);
     }
-    page.append(hero, el('h2', 'Cursos', undefined, doc), grid);
+    page.append(hero, conversationCard(), el('h2', 'Cursos', undefined, doc), grid);
     main.append(page);
   }
 
@@ -77,6 +91,7 @@ export function mountLingo(root, { storage = globalThis.localStorage, win = glob
     const c = course(), path = E.coursePath(c, state);
     const page = el('section', undefined, 'kl-page kl-learn', doc);
     const feed = el('div', undefined, 'kl-feed', doc), side = el('aside', undefined, 'kl-side', doc);
+    if (c.lang === 'en-US') feed.append(conversationCard());
     for (const u of path.units) {
       const banner = el('div', undefined, 'kl-unit', doc), txt = el('div', undefined, undefined, doc);
       txt.append(el('h2', u.title, undefined, doc), el('p', u.description || '', undefined, doc));

@@ -4,15 +4,18 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101721">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob:; style-src 'self'; media-src 'self' blob:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>KELO Call · English lab</title><link rel="stylesheet" href="./style.css">
+  <title>KELO Call · English beta</title><link rel="stylesheet" href="./style.css">
 </head>
 <body><main>
-<header><a href="../">‹ Academy</a><span>KELO <b>CALL</b></span><span class="pill">Laboratorio</span></header>
-<section class="hero"><div class="eyebrow">PRÁCTICA INMERSIVA · SIN IA GENERATIVA</div><h1>Tu primera conversación realista.</h1><p>Personajes programados, respuestas audibles y objetivos de inglés. No estás llamando a un negocio real.</p></section>
+<header><a id="back" href="../">‹ Academy</a><span>KELO <b>CALL</b></span><span class="pill">Beta</span></header>
+<section class="hero"><div class="eyebrow">PRÁCTICA INMERSIVA · SIN IA GENERATIVA</div><h1>Practica inglés en una llamada.</h1><p>Personajes programados, respuestas audibles y objetivos de inglés. No estás llamando a un negocio real.</p></section>
 <section id="setup" class="card"><h2>Elige una misión</h2><label for="scenario">Situación</label><select id="scenario"></select>
 <label for="mode">Modo</label><select id="mode"><option value="training">Entrenamiento · ayudas</option><option value="realistic">Simulación · sin pistas</option><option value="evaluation">Evaluación · sin pistas</option></select>
 <label for="personality">Personaje</label><select id="personality"><option value="friendly">Amable</option><option value="professional">Profesional</option></select>
-<button id="start" class="primary">Iniciar llamada</button>
+<button id="voiceStart" class="primary">Iniciar con voz</button>
+<p class="setup-note">Si tu dispositivo no tiene reconocimiento local, se descarga un paquete gratuito de unos 47 MB una sola vez. No se usa una API de voz.</p>
+<button id="start">Iniciar llamada</button>
+<p class="setup-note">Iniciar llamada sin instalar voz: escribe tu respuesta y escucha al personaje.</p>
 <button id="offline">Preparar práctica sin internet</button>
 <button id="pack">Preparar reconocimiento local (Vosk)</button>
 <button id="native" hidden>Instalar voz local del navegador</button>

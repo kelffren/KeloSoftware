@@ -14,8 +14,16 @@ with sync_playwright() as p:
     errors=[]; external=[]
     page.on('pageerror',lambda err:errors.append(str(err)))
     page.on('console',lambda msg:print('browser:',msg.type,msg.text[:250],flush=True) if msg.type=='error' else None)
+    requests=[]
+    page.on('request',lambda r: requests.append(r.url))
+    page.goto('http://localhost:8873/academy/?view=lingo')
+    page.get_by_role('link',name='Practicar conversación').first.click(timeout=30000)
+    page.wait_for_url('**/academy/conversation/?from=academy')
+    assert page.get_by_role('link',name='‹ KeloLingo').get_attribute('href')=='../?view=lingo'
+    assert not any('/voice-pack/' in url for url in requests)
+    requests.clear()
     page.on('request',lambda r: external.append(r.url) if not r.url.startswith(('http://localhost:8873/','blob:','data:')) else None)
-    page.goto('http://localhost:8873/academy/conversation/')
+    print('PASS: Academy → KeloLingo → same-window call entry',flush=True)
     if not os.environ.get('KELO_SKIP_RELOAD'):
         page.get_by_role('button',name='Preparar práctica sin internet').click()
         page.get_by_text('Práctica de texto y audio guardada',exact=False).wait_for(timeout=30000)
@@ -24,10 +32,10 @@ with sync_playwright() as p:
     if not os.environ.get('KELO_SKIP_RELOAD'):
         context.set_offline(True)
         page.reload(wait_until='domcontentloaded')
-        page.get_by_role('button',name='Preparar reconocimiento local (Vosk)').click()
-        page.get_by_text('Modelo Vosk local preparado',exact=False).wait_for(timeout=180000)
-    page.get_by_role('button',name='Iniciar llamada').click()
-    page.get_by_text('Escucha completada',exact=False).wait_for(timeout=15000)
+        page.get_by_role('button',name='Iniciar con voz').click()
+    else:
+        page.get_by_role('button',name='Iniciar llamada').click()
+    page.get_by_text('Escucha completada',exact=False).wait_for(timeout=180000)
     context.set_offline(True)
     page.get_by_role('button',name='Hablar (local)').click()
     deadline=time.monotonic()+40
@@ -51,4 +59,8 @@ with sync_playwright() as p:
     assert not errors,errors
     assert not external,external
     print('PASS: '+('in-session offline' if os.environ.get('KELO_SKIP_RELOAD') else 'offline reload')+', real Vosk audio-to-text, goal progression, prerecorded response playback, no external requests, 390px viewport',flush=True)
+    context.set_offline(False)
+    page.get_by_role('link',name='‹ KeloLingo').click()
+    page.get_by_role('link',name='Practicar conversación').first.wait_for(timeout=30000)
+    print('PASS: return to KeloLingo',flush=True)
     browser.close()
