@@ -1,0 +1,28 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-06",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/academy-cinematic-video-voz",
+  "base": "098fa4d245e50794e9006167b0c687a3d35c68da",
+  "summary": "Mrs. Johnson habla en los 5 clips con subtítulos sincronizados a su voz",
+  "paths": [
+    "site/academy/cinematic-english/video/",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "video/*.mp4: voz cálida en inglés mezclada sobre el ambiente, 3 líneas por clip",
+    "video/index.html: cues de subtítulos ajustados a las nuevas líneas"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-05"
+  ],
+  "next": "Verificación del fundador; Episodio 1 completo en video con voz en todas las escenas",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:32:09.489Z",
+  "previous": "fa073627f6213d4a39126eb46a4a9d3ac988c510d1cbbc267bf047e253d5ca7a"
+}

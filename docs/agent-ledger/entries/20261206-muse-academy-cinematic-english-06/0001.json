@@ -1,0 +1,25 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-06",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/academy-cinematic-video-voz",
+  "base": "098fa4d245e50794e9006167b0c687a3d35c68da",
+  "summary": "Voz real de Mrs. Johnson en los 5 clips: que hable más y no pase tanto tiempo callada",
+  "paths": [
+    "site/academy/cinematic-english/video/",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-05"
+  ],
+  "next": "Mezclar voz en cada clip, sincronizar subtítulos y mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T04:32:04.489Z",
+  "previous": null
+}
