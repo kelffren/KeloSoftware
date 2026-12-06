@@ -1,0 +1,29 @@
+{
+  "task": "20261206-muse-login-niebla-azul-08",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/login-halo-borde",
+  "base": "3c20cca6228d1824569370cd8094e00b750e0d46",
+  "summary": "Halo en el borde del login publicado",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "dos arcos eléctricos azules recorren el borde de la tarjeta sin parar",
+    "titular conserva respiración y clic al usuario, sin halo"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-07"
+  ],
+  "next": "Verificación del fundador con el hash nuevo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T05:19:46.857Z",
+  "previous": "974436b20e6e76caa5f05499243192b3cb306665addfd3cecafc0b88f457a043"
+}
