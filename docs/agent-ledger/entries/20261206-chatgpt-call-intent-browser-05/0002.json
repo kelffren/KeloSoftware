@@ -1,0 +1,47 @@
+{
+  "task": "20261206-chatgpt-call-intent-browser-05",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "branch": "agent/chatgpt/conversation-intent-engine",
+  "base": "e4384feadfcbefb719e1a10e2f1918284700bf0d",
+  "summary": "Ajustada espera final E2E; revalidación CI y prueba física pendientes",
+  "paths": [
+    "tests/conversation-browser.py",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-CONVERSATION-ENGINE.md"
+  ],
+  "changes": [
+    "CI 47596511369: ambas frases del fundador aceptadas con audio, caché migrada, transcripción Vosk offline exacta; test falló por esperar texto de estado oculto tras finalizar.",
+    "Cambio únicamente en test: esperar resultado visible 5/5 y comprobar texto de audio completado aunque oculto."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "CI 47596511369 reported phrases and migration",
+      "result": "PASS",
+      "evidence": "logs: PASS both founder-reported replies with audible contextual follow-up; natural audio and previous recognition cache migrated; offline microphone transcription my car will not start"
+    },
+    {
+      "command": "CI 47596511369 terminal audio status visibility expectation",
+      "result": "FAIL",
+      "evidence": "Timeout waiting for hidden p#voiceStatus after completion; corrected test"
+    },
+    {
+      "command": "python -m py_compile tests/conversation-browser.py",
+      "result": "PASS",
+      "evidence": "syntax verified"
+    }
+  ],
+  "blockers": [
+    "Repeat full CI with corrected wait, Pages and human-device acceptance pending."
+  ],
+  "related": [
+    "20261206-chatgpt-call-intent-engine-04/0003"
+  ],
+  "next": "Repeat CI, merge only after success and verify Pages.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T02:10:04.714Z",
+  "previous": "8e14c1e0196ef361cf51242105dfb47645ff28be7cc9b97f498a08bd124788c8"
+}

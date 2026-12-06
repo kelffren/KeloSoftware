@@ -1,0 +1,26 @@
+{
+  "task": "20261206-chatgpt-call-intent-browser-05",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/conversation-intent-engine",
+  "base": "e4384feadfcbefb719e1a10e2f1918284700bf0d",
+  "summary": "Corregir comprobación E2E de la pantalla final oculta luego de la reproducción; verificar el cambio v4",
+  "paths": [
+    "tests/conversation-browser.py",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-CONVERSATION-ENGINE.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-chatgpt-call-intent-engine-04/0003"
+  ],
+  "next": "Ajustar espera final a informe visible; repetir CI y publicación.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T02:09:35.928Z",
+  "previous": null
+}

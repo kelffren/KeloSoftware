@@ -1,0 +1,33 @@
+{
+  "task": "20261206-chatgpt-call-intent-engine-04",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/conversation-intent-engine",
+  "base": "e4384feadfcbefb719e1a10e2f1918284700bf0d",
+  "summary": "Corregir rechazo de respuestas humanas válidas en KELO Call; clasificador determinista de intenciones, variantes, contexto y clarificación sin IA generativa.",
+  "paths": [
+    "site/academy/conversation/",
+    "scripts/conversation-audio.py",
+    "tests/conversation-engine.test.mjs",
+    "tests/conversation-browser.py",
+    "docs/KELO-CONVERSATION-ENGINE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-chatgpt-call-natural-voice-03/0002"
+  ],
+  "next": "Implementar reconocimiento de intenciones contextual, casos de captura, pruebas negativas y conversación fuera de orden; publicar beta gratuita.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T01:55:25.697Z",
+  "previous": null
+}

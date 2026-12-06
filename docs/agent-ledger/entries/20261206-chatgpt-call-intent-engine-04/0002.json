@@ -1,0 +1,57 @@
+{
+  "task": "20261206-chatgpt-call-intent-engine-04",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "branch": "agent/chatgpt/conversation-intent-engine",
+  "base": "e4384feadfcbefb719e1a10e2f1918284700bf0d",
+  "summary": "Motor contextual implementado y pruebas locales satisfactorias",
+  "paths": [
+    "site/academy/conversation/",
+    "scripts/conversation-audio.py",
+    "tests/conversation-engine.test.mjs",
+    "tests/conversation-browser.py",
+    "docs/KELO-CONVERSATION-ENGINE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [
+    "Commit local 44afb9d8980d07e4a5835ad2c5069b562dd3e5a1: language.mjs, 14 conceptos, 58 paráfrasis, memoria y rutas de aclaración; audio nuevo 76 clips, caché v4.",
+    "Se corrigieron fallos hallados por corpus: puncture, something is wrong, windshield is broken, only happens in the morning; negación de respuesta y de problema."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/conversation-engine.test.mjs tests/academy.test.mjs tests/lingo.test.mjs tests/agent-ledger.test.mjs",
+      "result": "PASS",
+      "evidence": "98/98"
+    },
+    {
+      "command": "npm test --prefix packages/kelo-core",
+      "result": "PASS",
+      "evidence": "26/26"
+    },
+    {
+      "command": "node scripts/evergreen/validate-manifests.mjs && node scripts/evergreen/check-contracts.mjs",
+      "result": "PASS",
+      "evidence": "23/23 contratos"
+    },
+    {
+      "command": "ffprobe / ffmpeg indexed PCM decode",
+      "result": "PASS",
+      "evidence": "76 clips, 24kHz/64kbps, 1,579,244 bytes, peak 29693, min RMS 1929"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261206-chatgpt-call-natural-voice-03/0002"
+  ],
+  "next": "Publicar y comprobar CI navegador con frases del fundador.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T02:06:27.347Z",
+  "previous": "8243dc1b6ed883889454a809a518428cfb688024c50e810cfa0761f14aff8292"
+}

@@ -1,6 +1,6 @@
 // Scope is this lab alone; never touches the parent KELO PWA or its caches.
-const CACHE='kelo-call-lab-v3';
-const APP=['./','./index.html','./style.css','./app.mjs?v=3','./engine.mjs','./scenarios.mjs','./speech.mjs','./voice.mjs?v=3','./audio/index.mjs?v=3','./audio/dialogue-natural.mp3'];
+const CACHE='kelo-call-lab-v4';
+const APP=['./','./index.html','./style.css','./app.mjs?v=4','./engine.mjs?v=4','./scenarios.mjs?v=4','./language.mjs?v=4','./speech.mjs','./voice.mjs?v=4','./audio/intent-index.mjs','./audio/dialogue-intent.mp3'];
 const PACK=['./voice-pack/manifest.json','./voice-pack/vosk.js','./voice-pack/model.tar.gz'];
 
 // Force revalidation of versioned assets before switching worker versions.
@@ -15,8 +15,9 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 // Only delete our previous caches after copying available pack files.
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const current=await caches.open(CACHE);
-  if(await caches.has('kelo-call-lab-v2')){
-    const previous=await caches.open('kelo-call-lab-v2');
+  for(const previousName of ['kelo-call-lab-v3','kelo-call-lab-v2']){
+    if(!await caches.has(previousName))continue;
+    const previous=await caches.open(previousName);
     for(const path of PACK){
       const url=new URL(path,self.registration.scope).href;
       const response=await previous.match(url);
@@ -25,6 +26,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   }
   await caches.delete('kelo-call-lab-v1');
   await caches.delete('kelo-call-lab-v2');
+  await caches.delete('kelo-call-lab-v3');
   await self.clients.claim();
 })()));
 
