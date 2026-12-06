@@ -1,0 +1,25 @@
+{
+  "task": "20261206-muse-academy-video-02",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/video-senora-mas-interactivo",
+  "base": "d9525f26021d839ec56168cfcae39ec5bbfdcb10",
+  "summary": "Mrs. Johnson habla más, más decisiones y desconstrucción final",
+  "paths": [
+    "site/academy/cinematic-english/video/",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-video-01"
+  ],
+  "next": "Publicar 3 clips nuevos con voz y reproductor ampliado; mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T05:00:26.783Z",
+  "previous": null
+}

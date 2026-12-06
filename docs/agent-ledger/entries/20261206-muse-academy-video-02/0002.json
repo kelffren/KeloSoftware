@@ -1,0 +1,29 @@
+{
+  "task": "20261206-muse-academy-video-02",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/video-senora-mas-interactivo",
+  "base": "d9525f26021d839ec56168cfcae39ec5bbfdcb10",
+  "summary": "Episodio en video ampliado publicado en main",
+  "paths": [
+    "site/academy/cinematic-english/video/",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "3 clips nuevos con voz: duda del precio, pregunta por dorado, compra con tarjeta",
+    "5 decisiones con botón de escucha por opción y práctica de pronunciación",
+    "final con desconstrucción de 11 oraciones: palabras, significado, pronunciación y audio lento"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-video-01"
+  ],
+  "next": "Verificación del fundador en la app; siguiente episodio si aprueba",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T05:00:31.783Z",
+  "previous": "a686269d4acdee58c6f435baa14eec4f7de1ae750d0a0f1610030412b62665be"
+}
