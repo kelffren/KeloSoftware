@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "task": "20261206-chatgpt-activate-notifications-02",
+  "seq": 2,
+  "time": "2026-12-06T02:17:48.556Z",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "previous": "6962d40f19035cd127337ed430b9cc2b20080ecccce825375bcf2c0fc09fb8f4",
+  "branch": "agent/chatgpt/activate-smart-notifications-1206",
+  "base": "29de5ac5e52ec040acbcda87d7c641d1e2d49e0a",
+  "summary": "Backend Web Push activo y probado; frontend de reserva y aviso real listo para publicación, validación física pendiente",
+  "paths": [
+    "site/commercial.js",
+    "site/app.js",
+    "site/sw.js",
+    "site/core/reservation-reminders.js",
+    "supabase/migrations/20261206015000_smart_notifications.sql",
+    "supabase/migrations/20261206021000_notification_runtime.sql",
+    "supabase/functions/kelo-reminders/index.ts",
+    "tests/reservation-reminders.test.mjs",
+    "docs/KELO-SMART-NOTIFICATIONS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [
+    "Migraciones smart_notifications y notification_runtime aplicadas al proyecto KELO",
+    "Vault persistente para VAPID y cron; secretos generados en servidor, no en Git",
+    "Edge Function kelo-reminders v1 desplegada, cron activo con ejecución registrada",
+    "Botón de registro y prueba Web Push real autenticada; CRM y agenda existentes",
+    "PR #106 sobre main actualizado, reemplaza alcance de PR #104"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/reservation-reminders.test.mjs",
+      "result": "PASS",
+      "evidence": "7/7, incluidas reglas de fecha DST y contrato runtime"
+    },
+    {
+      "command": "node --check site/app.js site/commercial.js site/sw.js site/core/reservation-reminders.js",
+      "result": "PASS",
+      "evidence": "Comprobaciones individuales JS"
+    },
+    {
+      "command": "Supabase SQL fixture transaction rollback",
+      "result": "PASS",
+      "evidence": "Reserva/2 tareas, idempotencia, inscripción, claim y rate limit; sin datos de fixture persistidos"
+    },
+    {
+      "command": "pg_net health/dispatch/unauthorized",
+      "result": "PASS",
+      "evidence": "HTTP 200 ready:true; 200 sent:0 failed:0; 401 sin secreto"
+    },
+    {
+      "command": "cron.job_run_details",
+      "result": "PASS",
+      "evidence": "2026-12-06 02:17 UTC succeeded"
+    },
+    {
+      "command": "RPC grants and security advisor",
+      "result": "PASS",
+      "evidence": "Anónimo sin permisos, servicio solo para worker; RLS deny all intencional en tablas"
+    },
+    {
+      "command": "iPhone físico",
+      "result": "NOT_RUN",
+      "evidence": "Necesita instalación de PWA y permiso del propietario"
+    }
+  ],
+  "blockers": [
+    "Recepción iPhone físico requiere activar dispositivo; CI y publicación Pages deben comprobarse"
+  ],
+  "related": [],
+  "next": "Publicar frontend en main tras verificar PR y CI; abrir KELO instalado y pulsar activar avisos y enviar prueba."
+}
