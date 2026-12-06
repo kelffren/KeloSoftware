@@ -118,7 +118,7 @@ with sync_playwright() as p:
   page.goto('http://localhost:8872'+path+'#solicitudes-chat')
   page.locator('#email').fill('admin');page.locator('#key').fill('abcdefgh1234');page.locator('#login button.primary').click()
   if path == '/':
-   page.get_by_role('button',name='Más',exact=True).click()
+   page.locator('#workspaceMenu').click()
    page.get_by_role('button',name='Vendedores y solicitudes',exact=True).click()
   else:
    page.get_by_role('button',name='Solicitudes de chat',exact=True).click()
