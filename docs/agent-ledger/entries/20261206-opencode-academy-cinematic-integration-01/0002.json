@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "task": "20261206-opencode-academy-cinematic-integration-01",
+  "seq": 2,
+  "time": "2026-12-06T16:08:11.463Z",
+  "agent": "OpenCode",
+  "model": "DeepSeek V4.1 Flash Free",
+  "type": "FINISH",
+  "previous": "e68dda6f0c165c3b8a7a5a151970e5de0db90782cc086db55119220fbce6254a",
+  "branch": "agent/opencode/academy-cinematic-integration-01",
+  "base": "ce478dff9a54bd5814a9abc33450f9035ebf726c",
+  "summary": "Cinematic English comparte progreso, XP y repaso con Academy; documentación y pruebas locales completas",
+  "paths": [
+    "site/academy/app.mjs",
+    "site/academy/engine.mjs",
+    "site/academy/explore.mjs",
+    "site/academy/cinematic-english/index.html",
+    "site/academy/cinematic-english/README.md",
+    "tests/academy.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-CINEMATIC-ENGINE.md",
+    "docs/KELO-ACADEMY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "Commit 921996eac58d47b3daab1ee80d8b261299bcc6fc: engine.mjs añade phrases/episodes compatibles con kelo-academy-guest-v1, recordEpisode (+10 XP una sola vez por episodio aprobado), reviewPhrase/duePhrases (1/2/4/8…30 días) y estadísticas de aprendizaje.",
+    "app.mjs muestra episodios en Mi aprendizaje, mezcla frases vencidas en Repasar con tarjeta de recuerdo activo y cuenta la campana; explore.mjs muestra estado, mejor nota y frases del episodio.",
+    "cinematic-english/index.html importa engine.mjs, guarda el resultado en el estado compartido, informa si el XP ya estaba contado y enlaza de vuelta a Academy; mantiene fallback jugable si se abre por file://.",
+    "tests/academy.test.mjs cubre identidad de frases, XP única, reintentos, repaso y normalización de estados antiguos.",
+    "Documentación canónica actualizada: memoria, roadmap, mapa maestro, guía cinemática, Academy, registro de ideas, monetización y README del curso."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "54/54 pruebas PASS, incluidas las nuevas de episodios, XP única y frases en repaso"
+    },
+    {
+      "command": "node --test tests/academy-explore.test.mjs",
+      "result": "PASS",
+      "evidence": "6/6 pruebas PASS"
+    },
+    {
+      "command": "node scripts/sync-kelo-shared.mjs --check",
+      "result": "PASS",
+      "evidence": "site/shared in sync"
+    },
+    {
+      "command": "Recorrido E2E con Chrome headless/CDP en local (script fuera del repo)",
+      "result": "PASS",
+      "evidence": "15 escenas y 12 frases completadas; +10 XP solo en la primera partida, sin duplicar XP ni frases al reintentar; progreso visible en Explorar y Mi aprendizaje; frase revisada y reprogramada a 1 día; sin errores de página"
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS",
+      "evidence": "Sin errores de espacios ni finales de línea"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Unificar el render desde episodio-01.json (14 escenas) con el guion inline actual (15 pasos), completar la temporada 1 y validar CI/Pages e iPhone físico. El verificador global del Ledger sigue fallando por cadenas ajenas preexistentes; esta tarea se validó en aislamiento y no se modificó historial ajeno."
+}

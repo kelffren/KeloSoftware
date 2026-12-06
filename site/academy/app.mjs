@@ -11,7 +11,7 @@ import {tutorScreen} from './tutor-ui.mjs';
 import {coursePercent,resumeLesson} from './learning-tools.mjs';
 import {practiceScreen,achievementScreen,reflectionPanel,authorScreen} from './tools-ui.mjs';
 import {original} from './original.mjs';
-import {validateCatalog,searchCourses,createStore,courseProgress,lessonKey,recordAnswer,learningStats} from './engine.mjs';
+import {validateCatalog,searchCourses,createStore,courseProgress,lessonKey,recordAnswer,learningStats,reviewPhrase,duePhrases} from './engine.mjs';
 import {el,button as btn,icon,avatar,badge,courseCard,courseCover,continueHero,emptyState,illustrationElement,sheen,loaderWithTextSequence,progressBar,progressRing,segmentedControl,segmentedProgress,skeleton,staggerIn,statChip,toneForSeed} from './ui.mjs';
 
 const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), scroller=$('#scroll');
@@ -47,7 +47,7 @@ function show(name){view=name;active=null;closeMenu();render()}
 let disposeCinema;
 function clear(){disposeCinema?.();disposeCinema=null;box.replaceChildren()}
 function top(){scroller.scrollTo({top:0})}
-const levelProgress=stats=>Math.round(((stats.passed%5)/5)*100);
+const levelProgress=stats=>Math.round(((stats.xp%50)/50)*100);
 
 /* header: real KELO account avatar when signed in (profile.mjs), otherwise a neutral guest avatar; bell dot = real due reviews */
 let profile=null;
@@ -60,7 +60,7 @@ function paintMe(stats){
  meBtn.replaceChildren(avatarNode(38));meBtn.setAttribute('aria-label',(profile?.name?profile.name+' · ':'')+'Perfil y herramientas');
  const text=el('div',undefined,'menu-who');text.append(el('strong',profile?.name||'Invitado KELO'),el('span','Nivel '+stats.level,'muted'),progressBar(levelProgress(stats),{label:'Progreso al siguiente nivel'}));
  menuHead.replaceChildren(avatarNode(44),text);
- const n=stats.due.length;bellDot.hidden=!n;bell.setAttribute('aria-label',n?'Avisos: '+n+(n===1?' repaso pendiente':' repasos pendientes'):'Avisos: no hay repasos pendientes');
+ const n=stats.due.length+stats.phrasesDue.length;bellDot.hidden=!n;bell.setAttribute('aria-label',n?'Avisos: '+n+(n===1?' repaso pendiente':' repasos pendientes'):'Avisos: no hay repasos pendientes');
 }
 loadProfile().then(p=>{if(p){profile=p;paintMe(learningStats(store.get(),courses))}});
 function head(title,subtitle,iconName){
@@ -86,20 +86,71 @@ function mine(state,stats){
  const text=el('div');text.append(el('strong','Nivel '+stats.level),el('p',stats.xp+' XP · Nivel '+stats.level+' · '+stats.completed+' rutas completadas','muted'),el('p','El progreso y los logros son locales, no certificaciones verificadas.','muted'));
  level.append(ring,text);box.append(level);
  const chips=el('div',undefined,'stat-grid');
- chips.append(statChip(stats.xp,'puntos de experiencia',{icon:'bolt',tone:'gold'}),statChip(stats.passed,'lecciones dominadas',{icon:'done'}),statChip(stats.completed,'rutas completas',{icon:'trophy',tone:'info'}),statChip(stats.due.length,'repasos pendientes',{icon:'review'}));
+ chips.append(statChip(stats.xp,'puntos de experiencia',{icon:'bolt',tone:'gold'}),statChip(stats.passed,'lecciones dominadas',{icon:'done'}),statChip(stats.completed,'rutas completas',{icon:'trophy',tone:'info'}),statChip(stats.due.length+stats.phrasesDue.length,'repasos pendientes',{icon:'review'}));
  box.append(chips);
  mountVisualPractice(box, storage);
+ const episodes=Object.values(state.episodes||{}).filter(e=>e&&typeof e==='object');
+ if(episodes.length){
+  box.append(head('Serie interactiva','KELO Cinematic English comparte tu XP y tu repaso.','headset'));
+  const list=el('div',undefined,'lesson-list');
+  for(const ep of episodes.sort((a,b)=>(b.lastAt||0)-(a.lastAt||0))){
+   const row=btn(undefined,()=>{location.href='./cinematic-english/'},'lesson-row'+(ep.passed?' done':''));
+   row.append(icon('headset',18),el('span',ep.title+' · '+(ep.passed?'Completado':'En curso')+(ep.bestGrade?' · Nota '+ep.bestGrade:'')+' · '+ep.phraseCount+' frases','lesson-title'));
+   list.append(row);
+  }
+  box.append(list);
+ }
  const mineCourses=courses.filter(c=>c.lessons.some(l=>state.lessons[lessonKey(c,l)]||state.bookmarks[lessonKey(c,l)]||state.last===lessonKey(c,l)));
  if(mineCourses.length)box.append(cards(mineCourses));
- else box.append(emptyState({illustration:'empty-library',title:'Aún no has empezado ninguna ruta',description:'Elige una y tu avance aparecerá aquí.',action:btn('Explorar cursos',()=>show('discover'),'primary')}));
+ else if(!episodes.length)box.append(emptyState({illustration:'empty-library',title:'Aún no has empezado ninguna ruta',description:'Elige una y tu avance aparecerá aquí.',action:btn('Explorar cursos',()=>show('discover'),'primary')}));
 }
 
 function review(state,stats){
  box.append(head('Repaso espaciado','Vuelve a practicar cuando las preguntas estén programadas.','review'));
- const list=el('div',undefined,'lesson-list');
- for(const c of courses)for(const l of c.lessons)if(stats.due.includes(lessonKey(c,l))){const row=btn(undefined,()=>openLesson(c,l),'lesson-row');row.append(icon('review',18),el('span',c.title+' · '+l.title,'lesson-title'));list.append(row)}
- if(list.children.length)box.append(list);
- else box.append(emptyState({illustration:'lesson-done',title:'No hay repasos pendientes.',description:'Cuando domines lecciones, aquí aparecerá lo que toca repasar.'}));
+ let pending=false;
+ if(stats.phrasesDue.length){
+  pending=true;
+  box.append(el('h2','Frases de KELO Cinematic English'));
+  const list=el('div',undefined,'lesson-list');
+  for(const p of stats.phrasesDue){
+   const row=btn(undefined,()=>openPhrase(p),'lesson-row');
+   row.append(icon('headset',18),el('span',p.en+' — '+p.es,'lesson-title'));
+   list.append(row);
+  }
+  box.append(list);
+ }
+ if(stats.due.length){
+  pending=true;
+  if(stats.phrasesDue.length)box.append(el('h2','Lecciones'));
+  const list=el('div',undefined,'lesson-list');
+  for(const c of courses)for(const l of c.lessons)if(stats.due.includes(lessonKey(c,l))){const row=btn(undefined,()=>openLesson(c,l),'lesson-row');row.append(icon('review',18),el('span',c.title+' · '+l.title,'lesson-title'));list.append(row)}
+  box.append(list);
+ }
+ if(!pending)box.append(emptyState({illustration:'lesson-done',title:'No hay repasos pendientes.',description:'Cuando domines lecciones o ganes frases en la serie, aquí aparecerá lo que toca repasar.'}));
+}
+
+/* Active-recall card for one earned phrase. The meaning stays hidden until the learner asks for it. */
+function openPhrase(p){
+ clear();box.append(back('Repaso',()=>show('review')));
+ const article=el('article',undefined,'reader');
+ article.append(el('span','KELO Cinematic English · frase ganada','chip'),el('h1',p.en));
+ const say=btn(undefined,()=>{unlockAudio(window);playSpeech(p.en,'en-US')},'primary');
+ say.append(icon('volume-2',18),el('span','Oír la frase'));article.append(say);
+ const answer=el('div');answer.hidden=true;
+ answer.append(el('p',p.es),el('p','🔊 '+(p.pron||'Sin guía de pronunciación'),'muted'));
+ const actions=el('div',undefined,'actions');actions.hidden=true;
+ actions.append(
+  btn('Otra vez',()=>ratePhrase(p.id,false)),
+  btn('Ya la sé',()=>ratePhrase(p.id,true),'primary'),
+ );
+ const reveal=btn('Mostrar significado y pronunciación',()=>{answer.hidden=false;reveal.hidden=true;actions.hidden=false});
+ article.append(reveal,answer,actions);box.append(article);top();
+}
+function ratePhrase(id,known){
+ const state=reviewPhrase(store.get(),id,known,Date.now());persist(state);
+ paintMe(learningStats(state,courses));
+ const next=duePhrases(state).find(p=>p.id!==id);
+ if(next)openPhrase(next);else show('review');
 }
 
 function render(){

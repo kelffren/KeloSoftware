@@ -68,16 +68,21 @@ El detalle vive en `mapa-curso.json`.
 
 Cada episodio es un JSON en esta carpeta (`episodio-01.json` es el piloto
 completo): escenas con narración, diálogo, decisión con opciones y
-consecuencias, frase ganada y finales. El motor de Academy solo tiene que
-renderizar escenas; agregar un episodio nuevo es agregar un archivo, sin
-tocar código. El esquema está documentado dentro del propio JSON piloto.
+consecuencias, frase ganada y finales. El objetivo es que el motor de Academy
+renderice las escenas desde ese JSON; hoy el episodio jugable conserva su
+guion inline y la integración comparte estado, XP y repaso. El esquema está
+documentado dentro del propio JSON piloto.
 
 ## Estado
 
-- Piloto jugable de demostración construido fuera del repo para validación del
-  fundador (misma historia y mecánica de `episodio-01.json`).
-- Este cambio agrega arquitectura, mapa completo y el episodio 1 como datos.
-  No modifica el motor existente ni el catálogo actual de Academy.
-- Siguiente paso: aprobación del fundador del formato y del piloto; luego
-  integrar el render de escenas en `site/academy/` reutilizando progreso, XP
-  y repaso existentes, y producir la temporada 1 completa.
+- Episodio 1 jugable y conectado a Academy: +10 XP la primera vez que se
+  cierra la venta, 12 frases al repaso 1/2/4/8…30 días, progreso en Explorar
+  y Mi aprendizaje. Reintentar no duplica XP ni frases.
+- El piloto también se puede abrir por separado; fuera del sitio avisa de que
+  no puede guardar el progreso.
+- Pruebas 2026-12-06: 54/54 `tests/academy.test.mjs`, 6/6
+  `tests/academy-explore.test.mjs` y recorrido headless Chrome/CDP PASS;
+  CI/Pages e iPhone físico pendientes.
+- Siguiente paso: unificar el render desde `episodio-01.json` (14 escenas) con
+  el guion inline actual (15 pasos), completar la temporada 1 y validar en
+  teléfono real.

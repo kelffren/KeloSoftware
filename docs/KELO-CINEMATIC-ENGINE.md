@@ -10,7 +10,16 @@ Open Academy → Fundamentos de inteligencia artificial → Introducción a IA. 
 - No runtime import from the source snapshots. Deletion of “Tecnologías para Despiezar” is a future explicit maintenance action; never delete it before auditing other modules.
 
 ## Evidence
-Run `node --test tests/academy-cinematic.test.mjs tests/academy.test.mjs` (52 passing locally). `python tests/academy-cinematic-browser.py` exercises the full journey at 390px; local Chromium executable is missing, so browser verification and deployment remain pending. The existing reader renders Markdown tables through safe text nodes.
+Run `node --test tests/academy-cinematic.test.mjs tests/academy.test.mjs` (54 passing locally after the Cinematic English integration; see below). `python tests/academy-cinematic-browser.py` exercises the full AI journey at 390px; local Python/Playwright is missing, so CI remains the browser authority. The existing reader renders Markdown tables through safe text nodes.
+
+## Cinematic English in Academy (2026-12-06 UTC)
+- Entry: Academy → Explorar → Serie interactiva → El cliente que entra. The episode page `site/academy/cinematic-english/index.html` loads `site/academy/engine.mjs` and shares the same guest state (`kelo-academy-guest-v1`) instead of keeping a parallel progress store.
+- Pure state: `recordEpisode`, `reviewPhrase`, `duePhrases`, `phraseId` and `EPISODE_XP` in `site/academy/engine.mjs`. A passed episode grants +10 Academy XP once; retries keep the best grade/meter and never duplicate XP or phrases. Earned phrases enter the existing 1/2/4/8…30-day review.
+- UI: `site/academy/app.mjs` lists played episodes in Mi aprendizaje, mixes due phrases into Repasar with an active-recall card, and counts phrase reviews in the bell. `site/academy/explore.mjs` shows episode status, best grade and phrase count. The player's result panel says whether XP was awarded or already counted, and links back to Academy.
+- Evidence 2026-12-06 UTC: `node --test tests/academy.test.mjs` 54/54 PASS; `node --test tests/academy-explore.test.mjs` 6/6 PASS; ad-hoc headless Chrome CDP journey PASS (15 scenes, 12 phrases, +10 XP once across two runs, phrase card reviewed and rescheduled to the next day). CI/Pages and physical iPhone remain pending.
+- Current limit: the player still keeps its inline script. `episodio-01.json` is the reviewed pilot data (14 scenes) while the inline player has 15 steps, so do not claim new episodes are data-only yet. Unifying the renderer to read the JSON is the next step, followed by season 1 production.
+- Free, no new service or API; 80/20 unchanged. Local state remains manipulable and is not a verified certificate.
+
 ## Commercial hypothesis
 Learners and prospective teachers: faster active learning, better differentiation and Academy retention. Free local pilot, no APIs, no subscription or new service. Constitution 80/20 unchanged. KPI: interaction interval, first-scene completion, correct answers, transfer/retention, load time, dropped frames; no measured commercial results. Risks: device performance, content quality, user fatigue, external asset licensing. No production activation or billing approved here.
 
