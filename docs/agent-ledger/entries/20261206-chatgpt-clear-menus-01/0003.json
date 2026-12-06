@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "task": "20261206-chatgpt-clear-menus-01",
+  "seq": 3,
+  "time": "2026-12-06T11:49:28.212Z",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "previous": "c07388eeac7ef32155b2508904b5e30350556581e27f75cf103bd4bb13c039ed",
+  "branch": "agent/chatgpt/clear-commercial-navigation",
+  "base": "e71a7938d14fff7f238c1ac869266cc5cb5aa66d",
+  "summary": "Aislar prueba visual y corregir selector de login anterior al cambio de menús",
+  "paths": [
+    "site/index.html",
+    "site/home.css",
+    "site/core/home-screen.js",
+    "site/app.js",
+    "site/commercial.js",
+    "site/core/navigation.js",
+    "tests/clear-menus.test.mjs",
+    "docs/KELO-SMART-NOTIFICATIONS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    ".github/workflows/modular-checks.yml",
+    "tests/clear-menus-browser.py",
+    "tests/turbo-browser.py"
+  ],
+  "changes": [
+    "Se actualiza selector antiguo de inicio de sesión para apuntar al botón primario, no a las cinco opciones existentes.",
+    "Se ejecuta primero la prueba visual propia para separar fallos previos."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "CI Modular 47645695414",
+      "result": "FAIL",
+      "evidence": "Suite Academy PASS; turbo-browser falló por selector de login ambiguo anterior al cambio."
+    },
+    {
+      "command": "CI Ledger 47645695486",
+      "result": "FAIL",
+      "evidence": "main base contiene FINISH de Muse 20261206-muse-academy-cinematic-english-05/0002 sin evidencia tests."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify (cadena aislada de esta tarea)",
+      "result": "PASS",
+      "evidence": "2 eventos, 1 tarea"
+    }
+  ],
+  "blockers": [
+    "Validador global bloqueado por evento ajeno ya integrado; no modificar ese historial.",
+    "Prueba visual pendiente en CI."
+  ],
+  "related": [],
+  "next": "Reejecutar CI tras corrección del selector."
+}

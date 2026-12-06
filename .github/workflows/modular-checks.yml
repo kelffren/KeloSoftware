@@ -22,7 +22,7 @@ jobs:
           python -m pip install --quiet playwright==1.55.0
           node scripts/kelo-update-manifest.mjs
           python -m http.server 8872 --directory site >/tmp/kelo-browser.log 2>&1 &
-          python tests/academy-browser.py
-          python tests/turbo-browser.py
           python tests/clear-menus-browser.py
           node --test tests/clear-menus.test.mjs tests/reservation-reminders.test.mjs
+          python tests/academy-browser.py
+          python tests/turbo-browser.py
