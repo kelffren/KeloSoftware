@@ -1,0 +1,29 @@
+{
+  "task": "20261206-chatgpt-conversation-integration-02",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/conversation-academy-live",
+  "base": "c1a7683ed3816482ee1100220e7056b72038a481",
+  "summary": "Fundador solicita implementar y hacer funcionar KELO Call dentro de la academia; preparar beta voluntaria HTTPS y voz local bajo demanda.",
+  "paths": [
+    "site/academy/",
+    "site/lingo/",
+    "scripts/",
+    "tests/",
+    ".github/workflows/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-chatgpt-conversation-pilot-01/0003"
+  ],
+  "next": "Publicar inicio; integrar entrada KeloLingo, preparar paquete bajo demanda y probar navegador.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T01:08:25.745Z",
+  "previous": null
+}
