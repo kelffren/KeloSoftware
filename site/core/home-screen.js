@@ -75,8 +75,24 @@ function mountHeader(){
   document.addEventListener('click',e=>{if(avatar&&!e.target.closest('#homeAvatar,#homeAccount'))avatar.setAttribute('aria-expanded','false')});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&avatar?.getAttribute('aria-expanded')==='true'){avatar.setAttribute('aria-expanded','false');avatar.focus()}});
   $('logout')?.addEventListener('click',()=>avatar?.setAttribute('aria-expanded','false'));
-  window.addEventListener('kelo:home-data',e=>{const d=e.detail||{};admin=!!d.admin;const n=Number(d.requests)||0;if(dot)dot.hidden=n<=0;if(bell)bell.setAttribute('aria-label',n>0?'Notificaciones: '+n+' pendientes':'Notificaciones')});
-  bell?.addEventListener('click',()=>{const target=document.querySelector(admin?'[data-view="admin"]':'[data-view="connect"]');target?.click();if(admin)requestAnimationFrame(()=>$('solicitudes-chat')?.scrollIntoView({block:'start'}))});
+  const panel=$('notificationPanel'),team=$('notificationTeam');
+  // A real modal supplies Escape, focus management and background isolation.
+  const openAlerts=()=>{if(!$('workspace')?.hidden&&panel&&!panel.open){avatar?.setAttribute('aria-expanded','false');panel.showModal()}};
+  for(const id of ['homeBell','homeAlerts','crmAlerts'])$(id)?.addEventListener('click',openAlerts);
+  $('notificationClose')?.addEventListener('click',()=>panel?.close());
+  window.addEventListener('kelo:home-data',e=>{
+    const d=e.detail||{};admin=!!d.admin;const n=Number(d.requests)||0;
+    if(dot)dot.hidden=n<=0;
+    if(bell)bell.setAttribute('aria-label',n>0?'Notificaciones: '+n+' solicitudes pendientes':'Notificaciones');
+    if($('notificationTeamCount'))$('notificationTeamCount').textContent=n>0?n+' solicitudes pendientes':'Ver solicitudes';
+  });
+  team?.addEventListener('click',()=>{
+    panel?.close();
+    // Existing role-gated team destination is preserved.
+    const target=document.querySelector(admin?'[data-view="admin"]':'[data-view="connect"]');
+    target?.click();
+    if(admin)requestAnimationFrame(()=>$('solicitudes-chat')?.scrollIntoView({block:'start'}));
+  });
 }
 
 function watchHome(){

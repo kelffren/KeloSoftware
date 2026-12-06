@@ -8,7 +8,7 @@ import { scopedDraft } from './core/turbo-session.js';
 import { virtualThread } from './core/turbo-thread.js';
 import {createMessageSync} from './core/turbo-message-sync.js';
 const messageSync=createMessageSync();
-import { createNavigation } from './core/navigation.js?v=workspace-ui-1';
+import { createNavigation } from './core/navigation.js?v=clear-menus-1';
 import { createAuthState } from './core/auth-state.js';
 import { createSessionStorage, authorized } from './core/session-storage.js';
 import { adminMetrics as renderMetrics, drawAnalytics as renderCharts } from './modules/analytics/index.js';
@@ -97,17 +97,32 @@ async function openSellerEditor(id){if(!admin())return;let d=$('sellerEditor');i
 async function loadTeam(){await ensureSession();const directory=await request(base+'/functions/v1/kelo-team-edit',{method:'POST',headers:headers(),body:JSON.stringify({action:'list'})});teamRows=directory.rows;renderTeamDirectory();assignmentRows=await request(base+'/rest/v1/kelo_assignments?select=account,peer,seller_id',{headers:headers()});adminMetrics();drawAnalytics()}
 function adminMetrics(){renderMetrics({$,admin,teamRows,assignmentRows,account,messages})}
 function drawAnalytics(){renderCharts({$,admin,assignmentRows,account,messages})}
-const crm=commercialWorkspace({
-  actor:()=>auth.userId(),
-  enableNotifications:async()=>{const endpoint=await enableMobile({
-    owner:auth.userId(),isCurrent:owner=>!!owner&&auth.userId()===owner,
-    key:async()=>{await ensureSession();const result=await request(base+'/functions/v1/kelo-reminders',{method:'POST',headers:headers(),body:JSON.stringify({action:'key'})});return result.publicKey},
-    subscribe:async subscription=>{await ensureSession();return request(base+'/rest/v1/rpc/kelo_crm_push_subscribe',{method:'POST',headers:headers(),body:JSON.stringify({p_subscription:subscription})})}
+/** Shared push activation: called directly by a user gesture from the notification panel. */
+async function enableNotifications(){
+  const owner=auth.userId();
+  if(!owner||$('workspace').hidden)throw Error('Inicia sesión para activar avisos.');
+  const checkOwner=()=>{if(auth.userId()!==owner)throw Error('La sesión cambió.')};
+  const endpoint=await enableMobile({
+    owner,isCurrent:owner=>!!owner&&auth.userId()===owner,
+    key:async()=>{await ensureSession();checkOwner();const result=await request(base+'/functions/v1/kelo-reminders',{method:'POST',headers:headers(),body:JSON.stringify({action:'key'})});return result.publicKey},
+    subscribe:async subscription=>{await ensureSession();checkOwner();return request(base+'/rest/v1/rpc/kelo_crm_push_subscribe',{method:'POST',headers:headers(),body:JSON.stringify({p_subscription:subscription})})}
   });
-  await ensureSession();
+  await ensureSession();checkOwner();
   const result=await request(base+'/functions/v1/kelo-reminders',{method:'POST',headers:headers(),body:JSON.stringify({action:'test',endpoint})});
   if(!result.accepted)throw Error('Dispositivo registrado, pero el aviso de prueba no fue aceptado.');
-  },
+}
+// Local feedback persists in the panel; never claim delivery before the phone receives it.
+$('notificationEnable').onclick=async()=>{
+  const button=$('notificationEnable'),message=$('notificationStatus'),owner=auth.userId();
+  button.disabled=true;message.textContent='Activando avisos…';
+  try{await enableNotifications();if(auth.userId()===owner)message.textContent='Prueba aceptada por el servicio push. Comprueba tu celular.'}
+  catch(error){if(auth.userId()===owner)message.textContent=error.message}
+  finally{button.disabled=false}
+};
+$('logout').addEventListener('click',()=>{if($('notificationPanel').open)$('notificationPanel').close();$('notificationStatus').textContent='Activa los avisos en este dispositivo.'});
+const crm=commercialWorkspace({
+  actor:()=>auth.userId(),
+  enableNotifications,
   rpc: async(name, data={}, owner)=>{
     await ensureSession();
     if(owner && auth.userId()!==owner)throw Error('Sesión cambiada');
@@ -124,6 +139,8 @@ const crm=commercialWorkspace({
   send: async data=>{await ensureSession();try{return await request(base+'/functions/v1/kelo-crm-send',{method:'POST',headers:headers(),body:JSON.stringify(data)})}catch(error){if(window.keloIsUncertain?.(error))await window.keloNoteUncertain?.({scope:'crm-send',key:String(data.request_id||crypto.randomUUID()),reason:error.message});throw error}},
   admin, team:()=>teamRows.filter(t=>t.active), status
 });
+// Open the existing CRM, then choose only clients the signed-in user can edit.
+$('homeReserve').onclick=()=>{if(showView('crm'))crm.startReservation()};
 let connect;
 async function openConnect() {
   if (!document.querySelector('#connectStyles')) {
