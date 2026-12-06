@@ -1,0 +1,27 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-05",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/academy-cinematic-video-subs",
+  "base": "fe28d09055ffce35a39f6bef0ab4527903b1cc0b",
+  "summary": "Subtítulos EN por defecto, conmutables a ES o apagados, en los 5 clips",
+  "paths": [
+    "site/academy/cinematic-english/video/index.html",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "video/index.html: cues sincronizados por clip con líneas de Mrs. Johnson en inglés y español"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-04"
+  ],
+  "next": "Mejoras que pida el fundador tras probar; Episodio 1 completo en video",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:20:08.561Z",
+  "previous": "467e442c3c696062f9b9af39b5cbf36bba3caeb712ae7cab02191241fb232a96"
+}
