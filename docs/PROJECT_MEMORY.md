@@ -196,3 +196,5 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - 2026-12-06 UTC | ChatGPT | 20261206-chatgpt-academy-cinematic-01 | Seven-scene cinematic AI pilot + permanent licensed asset inventory; safe table rendering | branch agent/chatgpt/academy-cinematic | 52 node tests PASS, browser blocked by missing Chromium executable | CI/mobile and further source extraction pending.
 
 - 2026-12-06 UTC | ChatGPT | 20261206-chatgpt-cinematic-browser-02 | CI existing Academy journey PASS; cinematic selector clicked covered heading; corrected to real button | PR #108 | recheck pending.
+
+- 2026-12-06 UTC: corrected Chromium mobile journey (390px) and existing Academy browser suite PASS in [Modular checks 47598484442](https://github.com/kelffren/KeloSoftware/actions/runs/47598484442). Agent Ledger and 52 unit tests PASS. Physical iPhone and release still pending; PR #108.
