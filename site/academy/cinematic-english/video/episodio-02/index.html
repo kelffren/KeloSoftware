@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1316">
+<title>KELO Academy — Inglés cinematográfico en video</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0e1316;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100dvh;display:flex;justify-content:center}
+  .stage{position:relative;width:min(100vw,480px);height:100dvh;max-height:920px;overflow:hidden;background:#000}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,20,.55),transparent 30%,transparent 55%,rgba(10,14,20,.88));pointer-events:none}
+  .hud{position:absolute;top:0;left:0;right:0;padding:16px;display:flex;flex-direction:column;gap:8px;z-index:3}
+  .hud-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;letter-spacing:.04em}
+  .eyebrow{color:#5eead4;text-transform:uppercase}
+  .hearts{font-size:16px;letter-spacing:2px}
+  .meter{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+  .meter>i{display:block;height:100%;width:50%;border-radius:99px;background:linear-gradient(90deg,#2dd4bf,#5eead4);transition:width .6s ease}
+  .panel{position:absolute;left:0;right:0;bottom:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));z-index:4;max-height:82dvh;overflow-y:auto}
+  .prompt{font-size:20px;font-weight:800;line-height:1.25;margin-bottom:6px;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+  .sub{font-size:14px;color:#dbe7ea;margin-bottom:14px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+  .timer{height:6px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-bottom:14px}
+  .timer>i{display:block;height:100%;width:100%;background:#fbbf24;border-radius:99px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  button{font:inherit;cursor:pointer;border:0}
+  .opt-row{display:flex;gap:8px}
+  .opt{flex:1;text-align:left;padding:15px 16px;border-radius:16px;background:rgba(18,28,38,.88);color:#fff;font-size:16px;font-weight:700;border:1.5px solid rgba(94,234,212,.45);backdrop-filter:blur(6px)}
+  .opt:active{transform:scale(.985)}
+  .opt.good{background:#0f766e;border-color:#5eead4}
+  .opt.bad{background:#7f1d1d;border-color:#f87171}
+  .say{flex:none;width:52px;border-radius:16px;background:rgba(18,28,38,.88);color:#5eead4;font-size:20px;border:1.5px solid rgba(94,234,212,.45)}
+  .say:active{transform:scale(.94)}
+  .cta{width:100%;padding:17px;border-radius:18px;background:#5eead4;color:#06281f;font-size:18px;font-weight:900}
+  .card{background:rgba(14,20,28,.94);border:1px solid rgba(94,234,212,.35);border-radius:20px;padding:18px;backdrop-filter:blur(8px)}
+  .phrase{font-size:19px;font-weight:800;color:#5eead4}
+  .meaning{font-size:14px;color:#dbe7ea;margin-top:4px}
+  .pron{font-size:13px;color:#fbbf24;margin-top:2px}
+  .listen-row{display:flex;gap:8px;margin-top:12px}
+  .listen{flex:1;padding:12px;border-radius:14px;background:rgba(94,234,212,.14);color:#5eead4;font-size:15px;font-weight:800;border:1.5px solid rgba(94,234,212,.5)}
+  .listen:active{transform:scale(.97)}
+  .decon{margin-top:16px;border-top:1px solid rgba(94,234,212,.3);padding-top:14px}
+  .decon h3{font-size:16px;color:#fff;margin-bottom:4px}
+  .sentence{margin-top:14px;padding:13px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+  .sentence .en{font-size:17px;font-weight:800;color:#5eead4}
+  .sentence .es{font-size:13.5px;color:#dbe7ea;margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{padding:6px 9px;border-radius:10px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);font-size:12.5px;color:#e6fffa}
+  .chip b{color:#fff}
+  .chip span{color:#9fd8cf}
+  .hidden{display:none!important}
+  .subs{position:absolute;left:12px;right:12px;bottom:190px;z-index:3;text-align:center;pointer-events:none}
+  .subs span{display:inline-block;background:rgba(0,0,0,.78);color:#fff;font-size:19px;font-weight:700;line-height:1.35;padding:6px 14px;border-radius:10px}
+  .subs .who{color:#5eead4}
+  .sub-toggle{position:absolute;top:96px;right:16px;z-index:5;display:flex;gap:6px}
+  .sub-toggle button{padding:7px 12px;border-radius:99px;background:rgba(18,28,38,.85);color:#dbe7ea;font-size:13px;font-weight:800;border:1.5px solid rgba(255,255,255,.25)}
+  .sub-toggle button.on{background:#5eead4;color:#06281f;border-color:#5eead4}
+  .shake{animation:shake .45s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .flash{position:absolute;inset:0;background:rgba(220,38,38,.35);opacity:0;pointer-events:none;z-index:2;transition:opacity .15s}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <video id="vid" playsinline preload="auto"></video>
+  <div class="flash" id="flash"></div>
+  <div class="shade"></div>
+  <div class="hud">
+    <div class="hud-row"><span class="eyebrow">Inglés cinematográfico · Video</span><span class="hearts" id="hearts">♥♥♥</span></div>
+    <div class="hud-row"><span>Medidor de venta</span><span id="score">50%</span></div>
+    <div class="meter"><i id="meterFill"></i></div>
+  </div>
+  <div class="sub-toggle" role="group" aria-label="Subtítulos">
+    <button id="subEn" class="on">EN</button><button id="subEs">ES</button><button id="subOff">Off</button>
+  </div>
+  <div class="subs" id="subs"></div>
+  <div class="panel" id="panel"></div>
+</div>
+<script>
+const CLIPS={entrada:'entrada.mp4',bien:'saludo.mp4',mal:'seva.mp4',talla:'talla.mp4',probador:'probador.mp4',compra:'compra.mp4',seva:'seva.mp4'};
+Object.values(CLIPS).forEach(src=>{const l=document.createElement('link');l.rel='preload';l.as='video';l.href=src;document.head.append(l)});
+const vid=document.getElementById('vid'),panel=document.getElementById('panel'),
+      meterFill=document.getElementById('meterFill'),scoreEl=document.getElementById('score'),
+      heartsEl=document.getElementById('hearts'),stage=document.getElementById('stage'),
+      flash=document.getElementById('flash');
+let meter=50,hearts=3,learned=[],timerId=null;
+
+/* Voz del navegador para escuchar y practicar pronunciación */
+function speak(text,rate){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.rate=rate||0.92;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('en'));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+
+/* Subtítulos sincronizados por clip: [inicio, fin, inglés, español] */
+const SUBS={
+  'entrada.mp4':[[0.9,2.8,'Hello! Excuse me.','¡Hola! Disculpe.'],[3.4,6.2,"I'm looking for a jacket.",'Busco una chaqueta.']],
+  'saludo.mp4':[[0.9,3.4,'Good afternoon!','¡Buenas tardes!'],[3.9,6.4,'I need a jacket for work.','Necesito una chaqueta para el trabajo.'],[6.9,9.6,'Can you help me?','¿Puede ayudarme?']],
+  'talla.mp4':[[0.9,3.4,'This one is small.','Esta es pequeña.'],[3.9,7.0,'Do you have it in medium?','¿La tiene en mediana?']],
+  'probador.mp4':[[0.9,2.6,'Great.','Genial.'],[3.1,5.8,'Where is the fitting room?','¿Dónde está el probador?'],[6.3,9.6,'I want to try it on.','Quiero probármela.']],
+  'compra.mp4':[[0.9,3.8,'It fits perfectly!','¡Me queda perfecta!'],[4.3,6.4,"I'll take it.",'Me la llevo.'],[6.9,9.6,'Thank you so much!','¡Muchas gracias!']],
+  'seva.mp4':[[0.9,3.2,'Never mind. Thanks anyway.','No importa. Gracias de todos modos.'],[3.8,7.2,"I'll look somewhere else.",'Buscaré en otro lugar.']]
+};
+let subLang='en',currentClip='';
+const subsEl=document.getElementById('subs');
+function paintSubs(){
+  const cues=SUBS[currentClip]||[],t=vid.currentTime;
+  const cue=subLang==='off'?null:cues.find(c=>t>=c[0]&&t<c[1]);
+  subsEl.innerHTML=cue?`<span><span class="who">Mr. Carter:</span> ${subLang==='en'?cue[2]:cue[3]}</span>`:'';
+}
+vid.addEventListener('timeupdate',paintSubs);
+for(const [id,lang] of [['subEn','en'],['subEs','es'],['subOff','off']]){
+  document.getElementById(id).onclick=()=>{
+    subLang=lang;
+    for(const b of document.querySelectorAll('.sub-toggle button'))b.classList.toggle('on',b.id===id);
+    paintSubs();
+  };
+}
+
+function hud(){meter=Math.max(0,Math.min(100,meter));meterFill.style.width=meter+'%';scoreEl.textContent=meter+'%';heartsEl.textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts)}
+function playClip(src,then){
+  currentClip=src;paintSubs();
+  vid.onended=()=>{vid.pause();then&&then()};
+  vid.src=src;vid.currentTime=0;
+  vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})});
+}
+function show(html){panel.innerHTML=html;panel.scrollTop=0}
+function lose(points){meter-=points;hearts--;hud();punish()}
+function fail(){playClip(CLIPS.seva,()=>ending(false))}
+
+function startScreen(){
+  meter=50;hearts=3;learned=[];hud();
+  currentClip=CLIPS.entrada;subsEl.innerHTML='';
+  vid.src=CLIPS.entrada;vid.pause();
+  show(`<div class="card">
+    <p class="prompt">🎬 Episodio 2 · ¿Qué talla busca?</p>
+    <p class="sub">Mr. Carter busca una chaqueta para trabajar. Habla, la historia se pausa y tú decides en inglés antes de que se acabe el tiempo. Toca 🔊 para escuchar cada opción. Al final desarmamos cada oración palabra por palabra.</p>
+    <button class="cta" id="start">▶ Empezar la historia</button></div>`);
+  document.getElementById('start').onclick=()=>{
+    show('');
+    playClip(CLIPS.entrada,()=>decision({
+      prompt:'Mr. Carter acaba de entrar. ¿Qué le dices?',
+      sub:'Saluda como un profesional, antes de que se acabe el tiempo.',
+      seconds:8,
+      options:[
+        {text:'Good afternoon! Welcome in.',good:true,phrase:'Good afternoon! Welcome in.',meaning:'¡Buenas tardes! Bienvenido.',pron:'gud af-ter-NÚN · UÉL-com in'},
+        {text:'What do you want?',good:false},
+        {text:"We're closed.",good:false}
+      ],
+      onGood:()=>{meter+=12;hud();playClip(CLIPS.bien,decision2)},
+      onBad:badGreeting
+    }));
+  };
+}
+function decision2(){
+  decision({
+    prompt:'Necesita una chaqueta para trabajar. ¿Qué le preguntas?',
+    sub:'Pregunta la talla como un profesional.',
+    seconds:7,
+    options:[
+      {text:'What size are you looking for?',good:true,phrase:'What size are you looking for?',meaning:'¿Qué talla busca?',pron:'uat sáis ar iu LÚ-king for'},
+      {text:'What is your name?',good:false},
+      {text:'Where do you live?',good:false}
+    ],
+    onGood:()=>{meter+=12;hud();playClip(CLIPS.talla,decision3)},
+    onBad:()=>{lose(30);fail()}
+  });
+}
+function decision3(){
+  decision({
+    prompt:'🎧 Comprensión: ¿qué talla pidió Mr. Carter?',
+    sub:'Escuchaste: "This one is small. Do you have it in…?"',
+    seconds:6,
+    options:[
+      {text:'Medium. Perfect, right here.',good:true,phrase:'Medium. Perfect, right here.',meaning:'Mediana. Perfecto, aquí mismo.',pron:'MÍ-dium · PÉR-fect · rait jír'},
+      {text:'Small. Perfect, right here.',good:false},
+      {text:'Large. Perfect, right here.',good:false}
+    ],
+    onGood:()=>{meter+=12;hud();playClip(CLIPS.probador,decision4)},
+    onBad:()=>{lose(20);playClip(CLIPS.probador,decision4)}
+  });
+}
+function decision4(){
+  decision({
+    prompt:'Pregunta: "Where is the fitting room?" Guíalo.',
+    sub:'Indícale dónde probársela.',
+    seconds:7,
+    options:[
+      {text:'The fitting room is over there.',good:true,phrase:'The fitting room is over there.',meaning:'El probador está por allá.',pron:'da FÍ-ting rum is ÓU-ver der'},
+      {text:'The fitting room is closed.',good:false},
+      {text:'Try it here, please.',good:false}
+    ],
+    onGood:()=>{meter+=12;hud();decision5()},
+    onBad:()=>{lose(25);fail()}
+  });
+}
+function decision5(){
+  decision({
+    prompt:'Le quedó perfecta y quiere pagar. Cierra la venta.',
+    sub:'Precio y pago en una sola frase.',
+    seconds:8,
+    options:[
+      {text:"It's sixty dollars. We accept cards and cash.",good:true,phrase:"It's sixty dollars. We accept cards and cash.",meaning:'Son sesenta dólares. Aceptamos tarjetas y efectivo.',pron:'its SÍX-ti DÓ-lars · ui ak-SÉPT cards and cash'},
+      {text:"It's free today.",good:false},
+      {text:'Pay me tomorrow.',good:false}
+    ],
+    onGood:()=>{meter+=14;hud();playClip(CLIPS.compra,()=>ending(true))},
+    onBad:()=>{lose(25);fail()}
+  });
+}
+function badGreeting(){
+  lose(18);
+  decision({
+    prompt:'Se incomodó y mira la puerta. ¡Rescátalo!',
+    sub:'Una sola oportunidad antes de que se vaya.',
+    seconds:7,
+    options:[
+      {text:"I'm so sorry. Good afternoon! Welcome in.",good:true,phrase:"I'm so sorry. Good afternoon! Welcome in.",meaning:'Perdóneme. ¡Buenas tardes! Bienvenido.',pron:'aim sou SÓ-ri · gud af-ter-NÚN · UÉL-com in'},
+      {text:'Wait, wait, wait!',good:false},
+      {text:'No problem, bye.',good:false}
+    ],
+    onGood:()=>{meter+=8;hud();playClip(CLIPS.bien,decision2)},
+    onBad:()=>{lose(30);fail()}
+  });
+}
+function punish(){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');flash.style.opacity=1;setTimeout(()=>flash.style.opacity=0,220)}
+function decision({prompt,sub,seconds,options,onGood,onBad}){
+  const order=[...options].sort(()=>Math.random()-.5);
+  show(`<p class="prompt">${prompt}</p><p class="sub">${sub}</p>
+        <div class="timer"><i id="timerFill"></i></div>
+        <div class="opts">${order.map((o,i)=>`<div class="opt-row"><button class="opt" data-i="${i}">${o.text}</button><button class="say" data-say="${i}" aria-label="Escuchar la opción">🔊</button></div>`).join('')}</div>`);
+  panel.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();speak(order[+b.dataset.say].text)});
+  const fill=document.getElementById('timerFill');
+  const t0=performance.now();
+  let done=false;
+  const tick=()=>{if(done)return;const left=1-(performance.now()-t0)/(seconds*1000);fill.style.width=Math.max(0,left*100)+'%';
+    if(left<=0){finish(null)}else{timerId=requestAnimationFrame(tick)}};
+  timerId=requestAnimationFrame(tick);
+  function finish(choice){
+    if(done)return;done=true;cancelAnimationFrame(timerId);
+    panel.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(order[i].good)b.classList.add('good');else if(choice===order[i])b.classList.add('bad')});
+    setTimeout(()=>{
+      if(choice&&choice.good){
+        learned.push(choice);
+        show(`<div class="card"><p class="phrase">“${choice.phrase}”</p><p class="meaning">${choice.meaning}</p><p class="pron">🗣 ${choice.pron}</p>
+          <div class="listen-row"><button class="listen" id="hearFast">🔊 Escuchar</button><button class="listen" id="hearSlow">🐢 Lento, repite</button></div></div>`);
+        document.getElementById('hearFast').onclick=()=>speak(choice.phrase,0.92);
+        document.getElementById('hearSlow').onclick=()=>speak(choice.phrase,0.55);
+        speak(choice.phrase,0.92);
+        setTimeout(onGood,2600);
+      } else onBad();
+    },650);
+  }
+  panel.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>finish(order[i]));
+}
+
+/* Desconstrucción final: cada oración palabra por palabra */
+const DECON=[
+  {en:"I'm looking for a jacket.",es:'Busco una chaqueta.',pron:'aim LÚ-king for a YÁ-ket',
+   words:[["I'm",'yo estoy'],['looking for','buscando'],['a jacket','una chaqueta']]},
+  {en:'Good afternoon! Welcome in.',es:'¡Buenas tardes! Bienvenido.',pron:'gud af-ter-NÚN · UÉL-com in',
+   words:[['Good','buena'],['afternoon','tarde'],['Welcome','bienvenido'],['in','adentro']]},
+  {en:'I need a jacket for work.',es:'Necesito una chaqueta para el trabajo.',pron:'ai nid a YÁ-ket for uérk',
+   words:[['I need','yo necesito'],['a jacket','una chaqueta'],['for work','para el trabajo']]},
+  {en:'Can you help me?',es:'¿Puede ayudarme?',pron:'can iu JELP mi',
+   words:[['Can you','puede usted'],['help','ayudar'],['me','a mí']]},
+  {en:'What size are you looking for?',es:'¿Qué talla busca?',pron:'uat sáis ar iu LÚ-king for',
+   words:[['What size','qué talla'],['are you','está usted'],['looking for','buscando']]},
+  {en:'This one is small. Do you have it in medium?',es:'Esta es pequeña. ¿La tiene en mediana?',pron:'dis uán is smol · du iu jav it in MÍ-dium',
+   words:[['This one','esta'],['is small','es pequeña'],['Do you have','tiene usted'],['it','la'],['in medium','en mediana']]},
+  {en:'Where is the fitting room?',es:'¿Dónde está el probador?',pron:'uér is da FÍ-ting rum',
+   words:[['Where','dónde'],['is','está'],['the fitting room','el probador']]},
+  {en:'The fitting room is over there.',es:'El probador está por allá.',pron:'da FÍ-ting rum is ÓU-ver der',
+   words:[['The fitting room','el probador'],['is','está'],['over there','por allá']]},
+  {en:'I want to try it on.',es:'Quiero probármela.',pron:'ai uánt tu trái it on',
+   words:[['I want','yo quiero'],['to try on','probarme'],['it','la']]},
+  {en:'It fits perfectly!',es:'¡Me queda perfecta!',pron:'it fits PÉR-fect-li',
+   words:[['It','ella (la chaqueta)'],['fits','queda'],['perfectly','perfectamente']]},
+  {en:"It's sixty dollars. We accept cards and cash.",es:'Son sesenta dólares. Aceptamos tarjetas y efectivo.',pron:'its SÍX-ti DÓ-lars · ui ak-SÉPT cards and cash',
+   words:[["It's",'son'],['sixty','sesenta'],['dollars','dólares'],['We accept','aceptamos'],['cards','tarjetas'],['and cash','y efectivo']]}
+];
+function ending(won){
+  const grade=won?(meter>=90?'S':meter>=70?'A':'B'):'C';
+  show(`<div class="card">
+    <p class="prompt">${won?'🏆 ¡Venta cerrada!':'🚪 Se fue sin comprar'}</p>
+    <p class="sub">${won?'Mr. Carter se lleva su chaqueta perfecta. Así se atiende en inglés.':'La próxima, saluda en los primeros segundos. En ventas, el saludo es la venta.'}</p>
+    <p class="sub"><strong>Nota ${grade}</strong> · Medidor final ${meter}% · Frases ganadas: ${learned.length} de 5</p>
+    <div class="decon">
+      <h3>🔍 Desarmemos las oraciones</h3>
+      <p class="sub">Palabra por palabra, con su pronunciación. Toca 🔊 para escuchar y 🐢 para practicar lento en voz alta.</p>
+      ${DECON.map((s,i)=>`<div class="sentence">
+        <p class="en">“${s.en}”</p>
+        <p class="es">${s.es}</p>
+        <p class="pron">🗣 ${s.pron}</p>
+        <div class="chips">${s.words.map(w=>`<span class="chip"><b>${w[0]}</b> <span>= ${w[1]}</span></span>`).join('')}</div>
+        <div class="listen-row"><button class="listen" data-hear="${i}">🔊 Escuchar</button><button class="listen" data-slow="${i}">🐢 Lento, repite</button></div>
+      </div>`).join('')}
+    </div>
+    <button class="cta" id="retry" style="margin-top:16px">↻ Jugar otra vez</button></div>`);
+  panel.querySelectorAll('[data-hear]').forEach(b=>b.onclick=()=>speak(DECON[+b.dataset.hear].en,0.92));
+  panel.querySelectorAll('[data-slow]').forEach(b=>b.onclick=()=>speak(DECON[+b.dataset.slow].en,0.55));
+  document.getElementById('retry').onclick=startScreen;
+}
+startScreen();
+</script>
+</body>
+</html>

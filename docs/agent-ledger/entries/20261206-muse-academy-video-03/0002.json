@@ -1,0 +1,31 @@
+{
+  "task": "20261206-muse-academy-video-03",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/academy-episodio-02-video",
+  "base": "327afd5115ccbbe0b14381e871e68de38b794457",
+  "summary": "Episodio 2 en video publicado con botones en Explorar",
+  "paths": [
+    "site/academy/cinematic-english/video/episodio-02/",
+    "site/academy/explore.mjs",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "6 clips de Mr. Carter con voz: entrada, saludo, talla, probador, compra, se va",
+    "5 decisiones contra el reloj, una de comprensión auditiva, escucha por opción",
+    "desconstrucción de 11 oraciones palabra por palabra con pronunciación y audio lento",
+    "Explorar: botones Episodio 1 en video y Episodio 2 en video"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-video-02"
+  ],
+  "next": "Verificación del fundador; Episodio 3 según su ritmo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T13:39:27.244Z",
+  "previous": "fdc1fa03c527884bd6ab371641f456a6db2ea5b2554bd7cee1bd31ab07059f75"
+}
