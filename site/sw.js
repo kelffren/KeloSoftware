@@ -69,3 +69,25 @@ while(queue.length){const n=lanes();if(!n)return;const batch=queue.splice(0,n);c
 await write(c,'build-'+m.commit,m);const previous=await read(c,'ready');if(previous&&previous!==m.commit)await write(c,'previous',previous);await write(c,'ready',m.commit);await evict(c);await write(c,'metrics',{commit:m.commit,bytes,hits,ms:Date.now()-start});for(const client of await self.clients.matchAll({type:'window'}))client.postMessage({type:'KELO_READY',commit:m.commit,bytes,hits,ms:Date.now()-start});
 }catch(err){e.source?.postMessage({type:'KELO_RETRY',reason:String(err.message)})}finally{staging=false}})());});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return;let p=u.pathname.slice(root.pathname.length);if(!p||p.endsWith('/'))p+='index.html';if(!/\.(html|js|css|svg|png|webmanifest)$/.test(p)||p==='sw.js')return;e.respondWith((async()=>{const c=await caches.open(objects);const nav=e.request.mode==='navigate';const id=nav?e.resultingClientId:e.clientId;let build=nav?await read(c,'ready'):id?await read(c,'client-'+id):null;if(nav&&build){const candidate=await read(c,'build-'+build);if(!await complete(c,candidate))build=await rollback(c,build,'missing')}if(build){const m=await read(c,'build-'+build);const f=m?.files.find(x=>x.path===p);if(f){const hit=await c.match(key(f.sha));if(hit){if(nav&&id)await write(c,'client-'+id,build);return hit}return Response.error()}}return fetch(e.request,{cache:'no-cache'});})());});
+
+
+// Standard Web Push: only generic text is visible on a locked phone.
+self.addEventListener('push', event => {
+  let payload={};try{payload=event.data?.json()||{}}catch{}
+  const confirmation=payload.kind==='follow_up', test=payload.kind==='test';
+  event.waitUntil(self.registration.showNotification(test?'KELO · Avisos activos':confirmation?'Confirmar reserva':'Venta programada',{
+    body:test?'Este es un aviso real de prueba de KELO.':confirmation?'Abre KELO para confirmar con tu cliente.':'Abre KELO y consulta la entrega de hoy.',
+    tag:typeof payload.tag==='string'?payload.tag:'kelo-reminder',
+    icon:new URL('icons/kelo.svg',root).href
+  }));
+});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const target=new URL('./#agenda-recordatorios',root).href;
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const current=windows.find(client=>client.url.startsWith(root.href));
+    if(current){await current.navigate(target);return current.focus()}
+    return self.clients.openWindow(target);
+  })());
+});
