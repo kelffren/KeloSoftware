@@ -1,7 +1,7 @@
 // Browser orchestrator. Rendering uses textContent; no transcript is persisted or uploaded.
-import {scenarios} from './scenarios.mjs?v=4';
-import {startSession,advance,hint,report,endSession,currentTask} from './engine.mjs?v=4';
-import {createVoice} from './voice.mjs?v=4';
+import {scenarios} from './scenarios.mjs?v=5';
+import {startSession,advance,hint,report,endSession,currentTask} from './engine.mjs?v=5';
+import {createVoice} from './voice.mjs?v=5';
 import {browserLocalStatus,installBrowserLocal,listenBrowserLocal,loadVosk,listenVosk} from './speech.mjs';
 const $=id=>document.getElementById(id), voice=createVoice();
 let state=null,rate=1,lastAt=0,model=null,recognition=null,native=false,speaking=false,revision=0,micPending=false,preparing=false;
@@ -32,7 +32,7 @@ function finish(){
   const r=report(state);$('summary').replaceChildren();
   const h=document.createElement('h3');h.textContent=r.achieved+' de '+r.total+' objetivos';$('summary').append(h);
   for(const goal of r.goals){const row=document.createElement('div');row.className='goal';row.textContent=(goal.achieved?'✓ ':'○ ')+goal.label;$('summary').append(row)}
-  const p=document.createElement('p');p.textContent='Pistas: '+r.hints+' · Aclaraciones: '+r.unknown+' · Repeticiones: '+r.repeats;$('summary').append(p);
+  const p=document.createElement('p');p.textContent='Pistas: '+r.hints+' · Sin reconocer: '+r.unknown+' · Aclaraciones: '+r.clarifications+' · Repeticiones: '+r.repeats;$('summary').append(p);
   try{const key='kelo-conversation-lab-v1';const previous=JSON.parse(localStorage.getItem(key)||'[]');localStorage.setItem(key,JSON.stringify([...(Array.isArray(previous)?previous:[]).slice(-29),{date:new Date().toISOString(),scenario:r.scenario,mode:r.mode,achieved:r.achieved,total:r.total,completed:r.completed}]))}catch{}
 }
 /** Begin a local session; no microphone permission is requested until Hablar. */
@@ -53,6 +53,7 @@ $('turn').onsubmit=async e=>{
     'Te entendió. Una forma más natural: '+state.feedback:missing?
       'No identifiqué la intención; esto no es una nota de inglés. Ejemplo: '+(currentTask(state)?.hint??''):
       ambiguous?'Hay varias opciones. Aclara cuál quieres.':'';
+  if(state.slowRequested){rate=.8;$('slow').textContent='Velocidad: lenta'}
   paint();
   await say();lastAt=performance.now();if(state.done&&!$('call').hidden)finish();
 };
@@ -66,7 +67,7 @@ async function prepareOffline(){
   if(!navigator.serviceWorker||!globalThis.caches)throw Error('Almacenamiento offline no compatible');
   const swURL=new URL('./sw.js',location.href).href;
   const spriteURL=new URL('./audio/dialogue-intent.mp3',location.href);
-  const cache=await caches.open('kelo-call-lab-v4');
+  const cache=await caches.open('kelo-call-lab-v5');
   // An older controller has the same script URL. Require the new sprite too,
   // and explicitly check for an update when migrating a previous offline pack.
   if(navigator.serviceWorker.controller?.scriptURL!==swURL||!await cache.match(spriteURL)){

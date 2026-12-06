@@ -206,3 +206,11 @@ migración v3→v4 y Vosk offline («my car will not start») PASS. La última e
 automatizada falló porque la pantalla de llamada se oculta al concluir ya
 reproducido el audio; se corrige el test para esperar el informe visible y
 comprobar el estado final de escucha oculto. No es un fallo de reconocimiento.
+
+## v5 · 70 rondas reproducibles · PR #107
+- Punto de entrada `advance(state,text)` en engine.mjs; mismo contrato v1. Los patrones revisados de scenarios.mjs amplían paráfrasis, síntomas, incertidumbre, fechas abreviadas, precio, experiencia y salario. No requiere red ni nueva dependencia.
+- El planificador conserva la pregunta concreta; una repetición genérica no borra el problema ni confunde una petición de precio/cita con un síntoma. Correcciones explícitas actualizan hechos; pedidos de bebida adelantados y correcciones de comida conservan objetivos. Preguntas de disponibilidad del menú no cuentan como pedido. Pedir hablar lentamente reduce la velocidad de audio al 80%. Declinar preguntas de entrevista es un cierre válido.
+- Cache v5: conserva exactamente el sprite Kokoro y sus offsets, migra Vosk desde v4/v3/v2. Para actualizar un teléfono que tenga caché anterior: abrir conectado, recargar tras activación del worker; preparar offline si aún no estaba instalado. No borra progreso.
+- Ejemplo: `node --input-type=module -e "import {startSession,advance} from './site/academy/conversation/engine.mjs'; let s=advance(startSession('mechanic'),'I got a flat tire'); console.log(advance(s,'my car not working').last)"`.
+- [Matriz de 70 casos antes/después](KELO-CONVERSATION-70-ROUNDS.md): 11/70 → 70/70, 59 fallos corregidos y 11 controles conservados. Suite diálogo 103/103; Academy/Lingo/Ledger/Core 138/138. El binario Chromium local no está instalado; CI navegador con micrófono sintético y prueba física pendientes al escribir. No interprete el corpus diseñado como precisión sobre conversaciones abiertas, ni como certificación de pronunciación.
+- Próximo: corpus independiente de alumnos con consentimiento, más situaciones y voz/clarificaciones nuevas solo si tienen audio auditado. No se recopilan transcripciones ni se activa IA generativa.

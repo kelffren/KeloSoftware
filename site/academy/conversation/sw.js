@@ -1,10 +1,10 @@
 // Scope is this lab alone; never touches the parent KELO PWA or its caches.
-const CACHE='kelo-call-lab-v4';
-const APP=['./','./index.html','./style.css','./app.mjs?v=4','./engine.mjs?v=4','./scenarios.mjs?v=4','./language.mjs?v=4','./speech.mjs','./voice.mjs?v=4','./audio/intent-index.mjs','./audio/dialogue-intent.mp3'];
+const CACHE='kelo-call-lab-v5';
+const APP=['./','./index.html','./style.css','./app.mjs?v=5','./engine.mjs?v=5','./scenarios.mjs?v=5','./language.mjs?v=5','./speech.mjs','./voice.mjs?v=5','./audio/intent-index.mjs','./audio/dialogue-intent.mp3'];
 const PACK=['./voice-pack/manifest.json','./voice-pack/vosk.js','./voice-pack/model.tar.gz'];
 
 // Force revalidation of versioned assets before switching worker versions.
-// The sprite has a new filename so stale tabs cannot play it using old offsets.
+// v5 preserves the exact v4 audio sprite and offsets; only language changes.
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll(APP.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));
@@ -15,7 +15,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 // Only delete our previous caches after copying available pack files.
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const current=await caches.open(CACHE);
-  for(const previousName of ['kelo-call-lab-v3','kelo-call-lab-v2']){
+  for(const previousName of ['kelo-call-lab-v4','kelo-call-lab-v3','kelo-call-lab-v2']){
     if(!await caches.has(previousName))continue;
     const previous=await caches.open(previousName);
     for(const path of PACK){
@@ -27,6 +27,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await caches.delete('kelo-call-lab-v1');
   await caches.delete('kelo-call-lab-v2');
   await caches.delete('kelo-call-lab-v3');
+  await caches.delete('kelo-call-lab-v4');
   await self.clients.claim();
 })()));
 

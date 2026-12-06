@@ -1,8 +1,8 @@
 // Pure local dialogue engine. No network, models, or executable learner content.
 // Recognize intentions separately from dialogue state, then plan the next goal.
-import {scenarios,common} from './scenarios.mjs?v=4';
-import {normalizeText,matchIntent,grammarHint} from './language.mjs?v=4';
-export {normalizeText} from './language.mjs?v=4';
+import {scenarios,common} from './scenarios.mjs?v=5';
+import {normalizeText,matchIntent,grammarHint} from './language.mjs?v=5';
+export {normalizeText} from './language.mjs?v=5';
 export const VERSION=1; // Existing Evergreen state contract remains compatible.
 
 /** Validate bounded, locally authored scenarios; do not import arbitrary regex. */
@@ -46,7 +46,7 @@ export function startSession(id,{mode='training',personality='friendly'}={}){
 function withReply(state,text,lines,delta={}){
   const reply=[...new Set(lines.filter(Boolean))];
   const history=[...state.history,{role:'student',text},...reply.map(text=>({role:'character',text}))].slice(-80);
-  return {...state,feedback:null,...delta,turn:state.turn+1,last:reply,history};
+  return {...state,feedback:null,slowRequested:false,...delta,turn:state.turn+1,last:reply,history};
 }
 export function currentTask(state){
   return state.done?null:getScenario(state.scenario).tasks[state.stage]??null;
@@ -72,10 +72,23 @@ function progress(state,s,raw,text,facts,lines,{elapsedMs,pendingDay=state.pendi
   const done=stage===s.tasks.length;
   const nxt=s.tasks[stage];
   if(!done&&nxt.id!==followUp){
-    lines.push(choose(nxt.prompt,state.turn));
+    lines.push(outstandingQuestion({...state,facts},s,nxt));
   }
   return withReply(state,raw,lines,{facts,stage,done,reason:done?'completed':null,pendingDay,
     feedback:state.mode==='training'?grammarHint(text):null,times:timed(state,elapsedMs)});
+}
+/** Recover the concrete outstanding question rather than resetting to the generic
+ * stage prompt. Store no additional personal information. */
+function outstandingQuestion(state,s,task){
+  if(state.stage===s.tasks.indexOf(task)){
+    const lastQuestion=state.last.findLast(line=>line.endsWith('?'));
+    if(lastQuestion)return lastQuestion;
+  }
+  if(s.id==='mechanic'&&task.id==='symptom')
+    return s.tasks[0].replies[state.facts.problem]?.[0]??task.prompt[0];
+  if(s.id==='mechanic'&&task.id==='confirm')
+    return s.tasks[3].replies[state.facts.day]?.[0]??task.prompt[0];
+  return choose(task.prompt,state.turn);
 }
 const bookingIntent=text=>/\b(?:appointment|schedule|book|bring|come|visit|drop off|availability|see me|fit me in)\b/.test(text);
 
@@ -85,11 +98,21 @@ const bookingIntent=text=>/\b(?:appointment|schedule|book|bring|come|visit|drop 
 function mechanicTurn(state,s,raw,text,task,hits,elapsedMs){
   const facts={...state.facts};
   const problem=s.tasks[0],price=s.tasks[2],day=s.tasks[3];
-  const value=unique(hits);
+  let value=unique(hits);
   const date=unique(matchIntent(day,task.id==='confirm'&&/\binstead\b/.test(text)?text.replace(/^no\s+/,''):text));
-  const earlyPrice=state.stage<2&&!facts.price&&unique(matchIntent(price,text));
-  const earlyBooking=state.stage<3&&bookingIntent(text)&&date&&date!=='request';
+  const earlyPrice=state.stage<2&&unique(matchIntent(price,text));
+  const earlyBooking=state.stage<3&&bookingIntent(text)&&date&&date!=='request'&&!/\b(?:can't|cannot|not available|can't make it|cannot make it)\b/.test(text);
   const pendingDay=earlyBooking?date:state.pendingDay;
+  const asksPrice=unique(matchIntent(price,text));
+  // A question about price/booking is not a symptom, even when it mentions a
+  // tire or a date. A separate clause with a genuine symptom remains eligible.
+  if(task.id==='symptom'&&(asksPrice||earlyBooking)){
+    const clauses=raw.split(/[.!?;]+/).map(normalizeText).filter(Boolean);
+    const details=clauses.filter(c=>!unique(matchIntent(price,c))&&!bookingIntent(c));
+    value=unique(details.flatMap(c=>matchIntent(task,c)));
+  }
+  if(task.id==='day'&&date&&date!=='request'&&/\b(?:can't|cannot|not available|won't be able to)\b/.test(text))
+    return withReply(state,raw,[...task.incomplete],{pendingDay:null});
   if(task.id==='confirm'){
     if(value==='no'){
       delete facts.day;delete facts.confirm;
@@ -103,6 +126,18 @@ function mechanicTurn(state,s,raw,text,task,hits,elapsedMs){
       facts.day=date;
       return progress(state,s,raw,text,facts,[...day.replies[date]],{elapsedMs,pendingDay:null,followUp:'confirm'});
     }
+  }
+  // A correction changes the remembered problem and asks the matching
+  // follow-up; a vague restatement should not erase a specific known problem.
+  if(task.id==='symptom'){
+    const specific=unique(matchIntent(problem,text));
+    const correction=/\b(?:actually|instead|rather|i mean|not the)\b/.test(text);
+    if(specific&&specific!=='general'&&specific!==facts.problem&&facts.problem!=='general'&&correction){
+      facts.problem=specific;
+      return withReply(state,raw,[...problem.replies[specific]],{facts,pendingDay});
+    }
+    if(specific==='general'&&!value&&!earlyPrice&&!earlyBooking)
+      return withReply(state,raw,[outstandingQuestion(state,s,task)],{feedback:state.mode==='training'?grammarHint(text):null});
   }
   // A specific detail after a vague complaint refines the issue in memory.
   if(task.id==='symptom'&&facts.problem==='general'){
@@ -118,7 +153,10 @@ function mechanicTurn(state,s,raw,text,task,hits,elapsedMs){
   if(!value)return progress(state,s,raw,text,facts,lines,{elapsedMs,pendingDay});
   if(!task.replies[value]?.length)return null;
   facts[task.id]=value;
-  lines.push(...task.replies[value]);
+  // An oil leak/burning report is not a request for routine maintenance.
+  if(task.id==='problem'&&value==='oil'&&/\b(?:burning oil|low oil)\b/.test(text))
+    lines.push(...problem.replies.general);
+  else lines.push(...task.replies[value]);
   const next=s.tasks[firstUnmet(s,facts)];
   let followUp=null;
   if(task.id==='problem'||task.id==='day')followUp=task.id==='problem'?'symptom':'confirm';
@@ -131,6 +169,21 @@ function mechanicTurn(state,s,raw,text,task,hits,elapsedMs){
 /** Reusable slots: accept an explicit meal plus drink/location in a single
  * utterance; interview questions about multiple fields receive each answer. */
 function otherTurn(state,s,raw,text,task,hits,elapsedMs){
+  if(s.id==='restaurant'){
+    const food=s.tasks[0],drink=s.tasks[1];
+    const foodValue=unique(matchIntent(food,text)),drinkValue=unique(matchIntent(drink,text));
+    // Menu availability is distinct from ordering, even when it mentions food.
+    if(/^(?:do you have|is there|are there|do you serve)\b/.test(text)&&(foodValue||drinkValue&&drinkValue!=='none'))
+      return withReply(state,raw,[...common.repeat,outstandingQuestion(state,s,task)]);
+    if(task.id!=='food'&&foodValue&&/\b(?:actually|instead|rather|i mean)\b/.test(text)){
+      const facts={...state.facts,food:foodValue};
+      return progress(state,s,raw,text,facts,[...food.replies[foodValue]],{elapsedMs});
+    }
+    if(task.id==='food'&&!foodValue&&drinkValue&&drinkValue!=='none'){
+      const facts={...state.facts,drink:drinkValue};
+      return progress(state,s,raw,text,facts,[...drink.replies[drinkValue]],{elapsedMs});
+    }
+  }
   const value=unique(hits);
   const multiQuestion=s.id==='interview'&&task.id==='question'&&hits.length>1&&/\band\b/.test(text)&&!/\bor\b/.test(text);
   if(!value&&!multiQuestion)return null;
@@ -164,15 +217,18 @@ export function advance(state,raw,elapsedMs){
   if(!task)throw Error('Estado inválido');
   if(state.turn>=60||/^(?:goodbye|bye|i have to go)$/.test(text))
     return withReply(state,display,common.bye,{done:true,reason:'ended'});
-  if(/\b(?:repeat|say (?:that|it) again|did not understand|didn't understand|speak slower)\b/.test(text))
-    return withReply(state,display,[...common.repeat,...state.last.filter(line=>!common.repeat.includes(line))],{repeats:state.repeats+1});
+  // "The car will not slow down" describes a fault, not a request for slower speech.
+  const slower=/\b(?:speak slower|speak more slowly|talk slower)\b/.test(text)||
+    /^(?:(?:can|could|would) you |please )?slow down(?: please)?$/.test(text);
+  if(slower||/\b(?:repeat|say (?:that|it) again|say (?:that|it) one more time|did not understand|didn't understand)\b/.test(text)||/^(?:pardon|excuse me|sorry|what did you say)$/.test(text))
+    return withReply(state,display,[...common.repeat,...state.last.filter(line=>!common.repeat.includes(line))],{repeats:state.repeats+1,slowRequested:slower});
   const hits=matchIntent(task,text);
   const result=s.id==='mechanic'?mechanicTurn(state,s,display,text,task,hits,elapsedMs):otherTurn(state,s,display,text,task,hits,elapsedMs);
   if(result)return result;
-  if(/^(?:hi|hello|hey|good morning|good afternoon|good evening|how are you)(?: there)?$/.test(text))return withReply(state,display,[...common.greeting,choose(task.prompt,state.turn)]);
-  if(/^(?:thanks|thank you|thanks a lot|thank you very much)$/.test(text))return withReply(state,display,[...common.gratitude,choose(task.prompt,state.turn)]);
-  if(hits.length>1)return withReply(state,display,[...common.clarify,choose(task.prompt,state.turn)],{clarifications:(state.clarifications??0)+1});
-  return withReply(state,display,[choose(common.unknown,state.unknown),choose(task.prompt,state.turn)],{unknown:state.unknown+1});
+  if(/^(?:hi|hello|hey|good morning|good afternoon|good evening|how are you)(?: there)?$/.test(text))return withReply(state,display,[...common.greeting,outstandingQuestion(state,s,task)]);
+  if(/^(?:thanks|thank you|thanks a lot|thank you very much)$/.test(text))return withReply(state,display,[...common.gratitude,outstandingQuestion(state,s,task)]);
+  if(hits.length>1)return withReply(state,display,[...common.clarify,outstandingQuestion(state,s,task)],{clarifications:(state.clarifications??0)+1});
+  return withReply(state,display,[choose(common.unknown,state.unknown),outstandingQuestion(state,s,task)],{unknown:state.unknown+1});
 }
 /** Help remains optional, disabled in realistic/evaluation modes. */
 export function hint(state){

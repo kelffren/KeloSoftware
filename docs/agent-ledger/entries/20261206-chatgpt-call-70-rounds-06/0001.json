@@ -1,0 +1,26 @@
+{
+  "task": "20261206-chatgpt-call-70-rounds-06",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/conversation-70-rounds",
+  "base": "bdef9d6d5607495f6bee1d454e92ace566144433",
+  "summary": "70 rondas de mejora reproducibles en KELO Call, sin IA generativa ni gasto nuevo",
+  "paths": [
+    "site/academy/conversation/",
+    "tests/conversation-engine.test.mjs",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-chatgpt-call-intent-engine-04/0001"
+  ],
+  "next": "Medir corpus de 70 casos, corregir reglas y contexto sin cambiar voz.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T02:24:48.458Z",
+  "previous": null
+}

@@ -32,6 +32,18 @@ with sync_playwright() as p:
         page.get_by_text('1 / 5 objetivos').wait_for()
         assert reply in page.locator('#transcript').inner_text()
         page.get_by_text('Escucha completada',exact=False).wait_for(timeout=15000)
+        if phrase=='I got a flat tire':
+            # Exact founder sequence: the second generic reply retains the
+            # known tire and does not fail or falsely advance the symptom.
+            page.locator('#answer').fill('my car not working')
+            page.get_by_role('button',name='Responder').click()
+            page.get_by_text('Escucha completada',exact=False).wait_for(timeout=15000)
+            assert page.locator('#transcript .character').last.inner_text().endswith('Is the tire completely flat?')
+            assert '1 / 5 objetivos' in page.locator('#progress').inner_text()
+            page.locator('#answer').fill('It is totally deflated')
+            page.get_by_role('button',name='Responder').click()
+            page.get_by_text('2 / 5 objetivos').wait_for()
+            page.get_by_text('Escucha completada',exact=False).wait_for(timeout=15000)
         if phrase=='my car not working':
             assert "My car isn't working." in page.locator('#hintText').inner_text()
         page.get_by_role('button',name='Colgar').click()
@@ -39,17 +51,17 @@ with sync_playwright() as p:
     print('PASS: both founder-reported replies accepted with audible contextual follow-up',flush=True)
     if not os.environ.get('KELO_SKIP_RELOAD'):
         # Simulate the previous cache holding an installed recognition manifest.
-        # Verify the v3 voice update preserves it rather than forcing a download.
+        # Verify the v5 language update preserves it rather than forcing a download.
         page.evaluate('''async () => {
-          const previous=await caches.open('kelo-call-lab-v3');
+          const previous=await caches.open('kelo-call-lab-v4');
           const url=new URL('./voice-pack/manifest.json',location.href);
           await previous.add(url);
         }''')
         page.get_by_role('button',name='Preparar práctica sin internet').click()
         page.get_by_text('Práctica de texto y audio guardada',exact=False).wait_for(timeout=30000)
-        page.wait_for_function("async () => !await caches.has('kelo-call-lab-v3')")
+        page.wait_for_function("async () => !await caches.has('kelo-call-lab-v4')")
         assert page.evaluate('''async () => {
-          const current=await caches.open('kelo-call-lab-v4');
+          const current=await caches.open('kelo-call-lab-v5');
           return Boolean(await current.match(new URL('./voice-pack/manifest.json',location.href))) &&
                  Boolean(await current.match(new URL('./audio/dialogue-intent.mp3',location.href)));
         }''')
