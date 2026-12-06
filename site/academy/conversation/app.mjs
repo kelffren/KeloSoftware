@@ -1,7 +1,7 @@
 // Browser orchestrator. Rendering uses textContent; no transcript is persisted or uploaded.
 import {scenarios} from './scenarios.mjs';
 import {startSession,advance,hint,report,endSession} from './engine.mjs';
-import {createVoice} from './voice.mjs';
+import {createVoice} from './voice.mjs?v=3';
 import {browserLocalStatus,installBrowserLocal,listenBrowserLocal,loadVosk,listenVosk} from './speech.mjs';
 const $=id=>document.getElementById(id), voice=createVoice();
 let state=null,rate=1,lastAt=0,model=null,recognition=null,native=false,speaking=false,revision=0,micPending=false,preparing=false;
@@ -56,14 +56,19 @@ $('again').onclick=()=>{$('result').hidden=true;$('setup').hidden=false};
 async function prepareOffline(){
   if(!navigator.serviceWorker||!globalThis.caches)throw Error('Almacenamiento offline no compatible');
   const swURL=new URL('./sw.js',location.href).href;
-  if(navigator.serviceWorker.controller?.scriptURL!==swURL)await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+  const spriteURL=new URL('./audio/dialogue-natural.mp3',location.href);
+  const cache=await caches.open('kelo-call-lab-v3');
+  // An older controller has the same script URL. Require the new sprite too,
+  // and explicitly check for an update when migrating a previous offline pack.
+  if(navigator.serviceWorker.controller?.scriptURL!==swURL||!await cache.match(spriteURL)){
+    const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+    if(navigator.serviceWorker.controller?.scriptURL===swURL)await registration.update().catch(()=>{});
+  }
   const until=Date.now()+25000;
-  while(navigator.serviceWorker.controller?.scriptURL!==swURL){
+  while(navigator.serviceWorker.controller?.scriptURL!==swURL||!await cache.match(spriteURL)){
     if(Date.now()>until)throw Error('No se activó la caché local. Recarga y reintenta.');
     await new Promise(resolve=>setTimeout(resolve,150));
   }
-  const cache=await caches.open('kelo-call-lab-v2');
-  if(!await cache.match(new URL('./audio/dialogue.mp3',location.href)))throw Error('No se pudo guardar el audio');
   return cache;
 }
 $('offline').onclick=async()=>{

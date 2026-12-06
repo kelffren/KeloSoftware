@@ -1,6 +1,6 @@
 // Pre-rendered, original voice clips: one local audio sprite, no synthesis API.
 // AudioContext decodes once; offsets map directly to fixed validated response strings.
-import {clips} from './audio/index.mjs';
+import {clips,audioFile} from './audio/index.mjs?v=3';
 export function createVoice(env=globalThis) {
   let context,buffer,source,sequence=0;
   function stop(){sequence++;try{source?.stop()}catch{}source=null}
@@ -9,7 +9,7 @@ export function createVoice(env=globalThis) {
     if(!Context)throw Error('Audio no compatible');
     context??=new Context();
     await context.resume();
-    if(!buffer){const r=await env.fetch(new URL('./audio/dialogue.mp3',import.meta.url));if(!r.ok)throw Error('Audio no disponible');buffer=await context.decodeAudioData(await r.arrayBuffer())}
+    if(!buffer){const r=await env.fetch(new URL('./audio/'+audioFile,import.meta.url));if(!r.ok)throw Error('Audio no disponible');buffer=await context.decodeAudioData(await r.arrayBuffer())}
   }
   async function speak(lines,rate=1){
     stop();const ticket=sequence;await prepare();

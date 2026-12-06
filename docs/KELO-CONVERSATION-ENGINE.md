@@ -120,3 +120,38 @@ envía/transfiere audio. Dependencias, limitaciones del motor y derechos anterio
 se mantienen. KPI: toques hasta empezar, descarga real, fallos por dispositivo,
 tareas alcanzadas, tasa de correcciones. No resultados educativos ni financieros
 comprobados.
+
+## Corrección de voz metálica · 2026-12-06 UTC · PR #103
+El fundador reportó voz metálica. Se reemplazan las 53 respuestas del personaje por
+un sprite generado localmente con [Kokoro v1.0](https://huggingface.co/hexgrad/Kokoro-82M)
+(Apache-2.0) y [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT),
+voz estadounidense `am_michael`, ritmo 0.97. MP3 mono 24 kHz/64 kbps,
+1,103,852 bytes, 137.952 s. No se generan respuestas nuevas con IA durante la llamada:
+Kokoro solo produce los archivos iniciales; motor pedagógico, micrófono local y
+datos permanecen iguales. Coste API por llamada: cero; ancho de banda adicional
+~691 KB por primera carga del audio; ningún modelo TTS llega al alumno.
+La primera generación fue interrumpida por intento de telemetría del runtime;
+la regeneración final desactiva telemetría ONNX y bloquea sockets por kernel Linux
+(libseccomp), con prueba de socket denegado. Solo textos ficticios fueron procesados.
+
+Reproducir en un entorno de compilación (no en el dispositivo del estudiante):
+1. Python 3.12, Node 22, FFmpeg/libmp3lame, Linux con libseccomp2.
+2. Crear venv; `pip install kokoro-onnx==0.4.9 onnxruntime==1.32.0 numpy==2.5.5 espeakng-loader==0.2.4`.
+3. Obtener `kokoro-v1.0.onnx` y `voices-v1.0.bin` del
+   [release v1.0](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)
+   en un directorio externo al repositorio. El script verifica ambos hashes antes de abrirlos.
+4. `python scripts/conversation-audio.py --model-dir /ruta/modelos`.
+   Versionar conjuntamente el MP3, su índice, el hash de prueba y la atribución en
+   `site/academy/conversation/audio/KOKORO-NOTICE.txt`. No publicar los pesos.
+5. `node --test tests/conversation-engine.test.mjs`; comprobar FFmpeg/ffprobe y
+   escuchar en dispositivos reales. Error de hash: no proceder con otros pesos;
+   error de libseccomp: instalarlo o usar entorno de generación aislado aprobado.
+   Audio antiguo: volver a abrir online y refrescar para activar caché v3.
+   El SW conserva Vosk v2 al migrar; rutas de app, voz e índice versionadas y
+   nombre nuevo del sprite evitan mezclar tiempos con audio viejo. Se conserva el
+   MP3 de Flite solo para pestañas antiguas, no se precarga en v3.
+
+Evidencia local: 53/53 clips decodificados, no silenciosos ni saturados;
+pico 29243 de 32767, RMS mínimo 1941; 56/56 regresiones Node.
+La calidad perceptiva/fonética requiere que el fundador escuche la nueva voz;
+no se afirma voz humana ni aceptación física. CI y publicación se verifican aparte.

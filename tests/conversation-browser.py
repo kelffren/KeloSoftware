@@ -25,8 +25,22 @@ with sync_playwright() as p:
     page.on('request',lambda r: external.append(r.url) if not r.url.startswith(('http://localhost:8873/','blob:','data:')) else None)
     print('PASS: Academy → KeloLingo → same-window call entry',flush=True)
     if not os.environ.get('KELO_SKIP_RELOAD'):
+        # Simulate the previous cache holding an installed recognition manifest.
+        # Verify the v3 voice update preserves it rather than forcing a download.
+        page.evaluate('''async () => {
+          const previous=await caches.open('kelo-call-lab-v2');
+          const url=new URL('./voice-pack/manifest.json',location.href);
+          await previous.add(url);
+        }''')
         page.get_by_role('button',name='Preparar práctica sin internet').click()
         page.get_by_text('Práctica de texto y audio guardada',exact=False).wait_for(timeout=30000)
+        page.wait_for_function("async () => !await caches.has('kelo-call-lab-v2')")
+        assert page.evaluate('''async () => {
+          const current=await caches.open('kelo-call-lab-v3');
+          return Boolean(await current.match(new URL('./voice-pack/manifest.json',location.href))) &&
+                 Boolean(await current.match(new URL('./audio/dialogue-natural.mp3',location.href)));
+        }''')
+        print('PASS: new natural audio and previous recognition cache migrated',flush=True)
     page.get_by_role('button',name='Preparar reconocimiento local (Vosk)').click()
     page.get_by_text('Modelo Vosk local preparado',exact=False).wait_for(timeout=180000)
     if not os.environ.get('KELO_SKIP_RELOAD'):
