@@ -1,0 +1,30 @@
+{
+  "task": "20261206-muse-login-niebla-azul-04",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/login-composicion-niebla",
+  "base": "c8eaea373314106c44b14abaf7f5570edcebed01",
+  "summary": "Composición corregida y niebla reforzada publicadas en main",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/assets/login-hero-v3.webp",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "hero recortado al 62% superior, tamaño 100% para que la figura no se coma la pantalla",
+    "niebla canvas con más opacidad; botón flotante kp-launch oculto sin sesión"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-03"
+  ],
+  "next": "Verificación del fundador con el hash nuevo en su barra de versión",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:43:27.465Z",
+  "previous": "b80e4fcae1d06df0aba517440ddb8cf9bc1e70b5fe4d675ecb4f146e9ae6385a"
+}
