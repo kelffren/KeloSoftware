@@ -34,6 +34,12 @@
   .meaning{font-size:14px;color:#dbe7ea;margin-top:4px}
   .pron{font-size:13px;color:#fbbf24;margin-top:2px}
   .hidden{display:none!important}
+  .subs{position:absolute;left:12px;right:12px;bottom:190px;z-index:3;text-align:center;pointer-events:none}
+  .subs span{display:inline-block;background:rgba(0,0,0,.78);color:#fff;font-size:19px;font-weight:700;line-height:1.35;padding:6px 14px;border-radius:10px}
+  .subs .who{color:#5eead4}
+  .sub-toggle{position:absolute;top:96px;right:16px;z-index:5;display:flex;gap:6px}
+  .sub-toggle button{padding:7px 12px;border-radius:99px;background:rgba(18,28,38,.85);color:#dbe7ea;font-size:13px;font-weight:800;border:1.5px solid rgba(255,255,255,.25)}
+  .sub-toggle button.on{background:#5eead4;color:#06281f;border-color:#5eead4}
   .shake{animation:shake .45s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
   .flash{position:absolute;inset:0;background:rgba(220,38,38,.35);opacity:0;pointer-events:none;z-index:2;transition:opacity .15s}
@@ -49,6 +55,10 @@
     <div class="hud-row"><span>Medidor de venta</span><span id="score">50%</span></div>
     <div class="meter"><i id="meterFill"></i></div>
   </div>
+  <div class="sub-toggle" role="group" aria-label="Subtítulos">
+    <button id="subEn" class="on">EN</button><button id="subEs">ES</button><button id="subOff">Off</button>
+  </div>
+  <div class="subs" id="subs"></div>
   <div class="panel" id="panel"></div>
 </div>
 <script>
@@ -60,8 +70,33 @@ const vid=document.getElementById('vid'),panel=document.getElementById('panel'),
       flash=document.getElementById('flash');
 let meter=50,hearts=3,learned=[],timerId=null;
 
+/* Subtítulos sincronizados por clip: [inicio, fin, inglés, español] */
+const SUBS={
+  'entrada.mp4':[[1.2,3.6,'[door bell]','[campana de la puerta]'],[4.2,7,'Good morning…','Buenos días…'],[7.2,10,'(waiting to be greeted)','(esperando que la saluden)']],
+  'saludo-bien.mp4':[[0.8,3.8,'Good morning! What a lovely store.','¡Buenos días! Qué tienda tan bonita.'],[4.4,7.2,"I'm looking for a gift for my daughter.",'Busco un regalo para mi hija.'],[7.6,10,'These earrings are beautiful.','Estos aretes son hermosos.']],
+  'saludo-mal.mp4':[[0.8,3.4,'Hello? …Excuse me?','¿Hola? …¿Disculpe?'],[4,6.8,'Is anyone going to help me?','¿Alguien me va a atender?'],[7.2,10,'Hmm. Maybe I should come back later.','Mmm. Quizás vuelva más tarde.']],
+  'cierre-bien.mp4':[[0.8,3.8,"Oh, she'll love it. Thank you so much!",'¡Le va a encantar! ¡Muchas gracias!'],[4.4,7,'You have been very kind.','Ha sido usted muy amable.'],[7.4,10,'Have a wonderful day!','¡Que tenga un día maravilloso!']],
+  'se-va.mp4':[[0.8,3.4,'Never mind. Goodbye.','No importa. Adiós.'],[4,6.8,"I'll try another store.",'Probaré en otra tienda.'],[7.2,10,'(she leaves without buying)','(se va sin comprar)']]
+};
+let subLang='en',currentClip='';
+const subsEl=document.getElementById('subs');
+function paintSubs(){
+  const cues=SUBS[currentClip]||[],t=vid.currentTime;
+  const cue=subLang==='off'?null:cues.find(c=>t>=c[0]&&t<c[1]);
+  subsEl.innerHTML=cue?`<span><span class="who">Mrs. Johnson:</span> ${subLang==='en'?cue[2]:cue[3]}</span>`:'';
+}
+vid.addEventListener('timeupdate',paintSubs);
+for(const [id,lang] of [['subEn','en'],['subEs','es'],['subOff','off']]){
+  document.getElementById(id).onclick=()=>{
+    subLang=lang;
+    for(const b of document.querySelectorAll('.sub-toggle button'))b.classList.toggle('on',b.id===id);
+    paintSubs();
+  };
+}
+
 function hud(){meter=Math.max(0,Math.min(100,meter));meterFill.style.width=meter+'%';scoreEl.textContent=meter+'%';heartsEl.textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts)}
 function playClip(src,then){
+  currentClip=src;paintSubs();
   vid.onended=()=>{vid.pause();then&&then()};
   vid.src=src;vid.currentTime=0;
   vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})});
@@ -69,6 +104,7 @@ function playClip(src,then){
 function show(html){panel.innerHTML=html}
 function startScreen(){
   meter=50;hearts=3;learned=[];hud();
+  currentClip=CLIPS.entrada;subsEl.innerHTML='';
   vid.src=CLIPS.entrada;vid.pause();
   show(`<div class="card">
     <p class="prompt">🎬 El cliente que entra</p>
