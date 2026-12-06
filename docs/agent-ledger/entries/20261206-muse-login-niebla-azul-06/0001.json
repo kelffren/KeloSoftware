@@ -1,0 +1,25 @@
+{
+  "task": "20261206-muse-login-niebla-azul-06",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/login-frase-epica",
+  "base": "886ed924e13e54397dabb0ba2035137c6bd80d3b",
+  "summary": "Frase épica del login elegida por el fundador",
+  "paths": [
+    "site/index.html",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-05"
+  ],
+  "next": "Sustituir el subtítulo y mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T04:52:30.915Z",
+  "previous": null
+}
