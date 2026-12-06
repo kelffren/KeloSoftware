@@ -46,6 +46,16 @@ function continueCard(model,{onContinue,onStart,courses}){
   return card;
 }
 
+function cinematicCard(){
+  const card=el('section',undefined,'ac-continue kelo-motion-rise');card.setAttribute('aria-label','Inglés cinematográfico');
+  const text=el('div',undefined,'ac-continue-text');
+  text.append(el('span','INGLÉS CINEMATOGRÁFICO','ac-eyebrow'),el('h3','El cliente que entra'),el('p','Temporada 1 · Episodio 1 · Tú eres el vendedor: decide en inglés cada pocos segundos y cierra la venta','ac-sub'));
+  const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));
+  const go=btn(undefined,()=>{location.href='./cinematic-english/'},'ac-cta');go.append(icon('play',18),el('span','Jugar episodio'));
+  card.append(text,art,go);
+  return card;
+}
+
 function courseTile(c,state,onOpen){
   const art=artFor(c),[a,b]=ART_TONES[art],done=courseProgress(state,c),begun=courseStarted(state,c);
   const tile=el('article',undefined,'ac-course');tile.style.setProperty('--art-a',a);tile.style.setProperty('--art-b',b);
@@ -73,6 +83,9 @@ export function discoverScreen(box,{courses,state,storage,openCourse,openLesson,
   const academy=academyContinue(state,courses);
   const paintContinue=model=>slot.replaceChildren(continueCard(model,{courses,onContinue:()=>model.source==='academy'?openLesson(model.course,model.lesson):showLingo(),onStart:()=>courses[0]&&openCourse(courses[0])}));
   if(academy)paintContinue(academy);else{paintContinue(null);lingoState(storage).then(m=>{if(m&&slot.isConnected)paintContinue(m)})}
+  /* cinematic english entry */
+  page.append(el('h2','Serie interactiva','ac-h2'));
+  page.append(cinematicCard());
   /* chips + grid */
   const head=el('div',undefined,'ac-row');head.append(el('h2','Explora cursos','ac-h2'));
   const all=btn(undefined,()=>{ui.group='Todos';ui.query='';ui.onlyStarted=false;input.value='';box1.checked=false;paint();grid.scrollIntoView({block:'nearest'})},'ac-link');all.append(el('span','Ver todos'),icon('next',16));head.append(all);page.append(head);
