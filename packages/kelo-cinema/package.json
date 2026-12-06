@@ -1,0 +1,13 @@
+{
+  "name": "@kelo/cinema",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KELO cinema: atmosphere (texture fog), lighting, entrance transitions, responsive login and a performance manager for the Dark Connect login. Zero dependencies; browser + Node tests.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": { ".": "./src/index.js", "./cinema.css": "./src/cinema.css" },
+  "sideEffects": ["./src/cinema.css"],
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=22" },
+  "license": "UNLICENSED"
+}

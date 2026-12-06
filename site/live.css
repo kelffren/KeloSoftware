@@ -9,29 +9,11 @@ body.ku-scope #health{display:inline-flex;align-items:center;gap:6px;padding:4px
 body.ku-scope #health::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand-glow);flex:none;animation:kelo-pulse-dot 1400ms ease-in-out infinite}
 body.ku-scope #logout{border-radius:999px;font-weight:650}
 
-/* login */
-#welcome.live-login{position:relative;isolation:isolate;max-width:1120px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);column-gap:clamp(24px,5vw,64px);align-items:start;padding-inline:clamp(16px,4vw,32px);overflow:hidden}
-#welcome.live-login>*{grid-column:1;position:relative;z-index:1}
-#welcome.live-login>.ku-backdrop{grid-area:auto;position:absolute;inset:0;width:auto;height:auto;z-index:0}
-#welcome.live-login>.login-community{grid-column:2;grid-row:1 / span 8;align-self:center;padding:clamp(20px,3vw,28px);border-radius:var(--radius-lg);background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--line);box-shadow:var(--shadow-md);backdrop-filter:blur(10px)}
-.login-community .ku-presence{justify-self:start}
-#welcome.live-login h1 i{background:linear-gradient(90deg,var(--brand),#16b394,var(--brand));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:kelo-text-shimmer 6s ease-in-out infinite}
-#welcome.live-login #login{border-radius:var(--radius-lg);box-shadow:var(--shadow-md);background:var(--surface)}
-#welcome.live-login #login input:not([type=checkbox]){border-radius:12px;min-height:48px;transition:border-color .15s,box-shadow .15s}
-#welcome.live-login #login input:not([type=checkbox]):focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-glow) 35%,transparent);outline:none}
-#welcome.live-login #login input[type=checkbox]{width:18px!important;height:18px;accent-color:var(--brand);flex:none}
-#welcome.live-login #login button.primary{border-radius:12px;min-height:48px;font-weight:700;background:linear-gradient(180deg,var(--brand),var(--brand-strong));box-shadow:0 10px 20px -12px var(--brand);transition:filter .15s,transform .15s}
-#welcome.live-login #login button.primary:hover:not(:disabled){filter:brightness(1.07)}
-#welcome.live-login #login button.primary:active:not(:disabled){transform:scale(.98)}
-#welcome.live-login :is(input,button,a):focus-visible{outline:3px solid var(--brand-glow);outline-offset:2px}
+/* login: the Dark Connect login is styled in dark-connect.css (busy spinner + error kept here, shared with it) */
 #login.is-busy button.primary{position:relative;color:transparent!important}
 #login.is-busy button.primary::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;border:2px solid #fff;border-right-color:transparent;animation:kelo-spin 800ms linear infinite}
 .login-error{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-weight:600;font-size:14px;line-height:1.4}
 .login-error[hidden]{display:none}
-@media(max-width:860px){
- #welcome.live-login{grid-template-columns:minmax(0,1fr)}
- #welcome.live-login>.login-community{grid-column:1;grid-row:auto;margin-top:24px}
-}
 
 /* navigation */
 #workspace>.kelo-shell-nav :is(button,a){border-radius:12px;transition:background .15s,color .15s,transform .15s}

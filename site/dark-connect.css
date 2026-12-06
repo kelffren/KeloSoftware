@@ -1,0 +1,121 @@
+/* KELO Dark Connect login — page layout of the REAL DOM (text, fields, buttons) over the cinema stage.
+   Colours/timings: --kc-* tokens from shared/kelo-cinema/src/tokens.js. Art/fog/lights: shared/kelo-cinema/src/cinema.css.
+   Phone first (390×844 matches the approved reference), then tablet and desktop. */
+body:has(#welcome.dark-connect:not([hidden])){background:#020509;color:#f2f6fb;overscroll-behavior:none}
+body:has(#welcome.dark-connect:not([hidden]))>header,body:has(#welcome.dark-connect:not([hidden]))>footer,body:has(#welcome.dark-connect:not([hidden])) .modules{display:none!important}
+/* KeloPhone launcher (kelo-phone.js) stays available; only its colours follow the dark login. */
+body:has(#welcome.dark-connect:not([hidden])) .kp-launch{background:#05090fdd;border:1px solid #3d9dffaa;box-shadow:0 0 14px #1e8bff55;width:46px;height:46px;font-size:21px;border-radius:14px}
+body:has(#welcome.dark-connect:not([hidden])) main{max-width:none;margin:0;padding:0}
+body:has(#welcome.dark-connect:not([hidden])) #status{position:relative;z-index:2;margin:0;padding:0 16px 12px;text-align:center;color:#a9b6c7;font-size:12px}
+body:has(#welcome.dark-connect:not([hidden])) #status:empty{display:none}
+
+#welcome.dark-connect{--dc-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  position:relative;isolation:isolate;max-width:none;margin:0;padding:0;min-height:100svh;background:none;border:0;box-shadow:none;color:var(--kc-text,#f2f6fb);font-family:var(--dc-font);overflow:visible}
+#welcome.dark-connect .kc-ui{position:relative;z-index:1;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;
+  min-height:100svh;max-width:440px;margin:0 auto;
+  padding:max(14px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+
+/* top bar */
+.dc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.dc-logo{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#fff;padding:5px 8px 5px 6px;border-radius:6px;
+  border:1px solid #2f8dff66;box-shadow:inset 0 0 12px #1e8bff22,0 0 14px #1e8bff33;background:#03070dcc}
+.dc-k{font:italic 900 32px/1 var(--dc-font);letter-spacing:-2px;background:linear-gradient(180deg,#e9f5ff 0%,#7cc3ff 38%,#1e8bff 62%,#0b4fc4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 6px #1e8bffaa);animation:dc-k-breathe var(--kc-k-pulse,4200ms) ease-in-out infinite}
+.dc-word{display:flex;flex-direction:column;line-height:1}
+.dc-word b{font:italic 900 22px/1 var(--dc-font);letter-spacing:.5px;background:linear-gradient(180deg,#fff,#c9d6e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dc-word small{font:600 8.5px/1.2 var(--dc-font);letter-spacing:.22em;color:#cfe3ff;margin-top:3px}
+.dc-conn{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid #ffffff2e;background:#05090fcc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dc-dot{width:9px;height:9px;border-radius:50%;background:var(--kc-warn,#f5b83d);box-shadow:0 0 0 3px #f5b83d22;flex:none}
+.dc-conn[data-state=online] .dc-dot{background:var(--kc-ok,#2fd36b);box-shadow:0 0 0 3px #2fd36b26,0 0 8px #2fd36b}
+.dc-conn[data-state=offline] .dc-dot{background:var(--kc-danger,#ff5468);box-shadow:0 0 0 3px #ff546826}
+.dc-conn-text{display:flex;flex-direction:column;line-height:1.15}
+.dc-conn-text b{font:700 11.5px/1.15 var(--dc-font);color:#fff}
+.dc-conn-text small{font:500 10px/1.2 var(--dc-font);color:#c9d3df}
+.dc-shield{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:round;flex:none}
+
+/* headline block */
+.dc-spacer{flex:1 0 auto;min-height:clamp(140px,24svh,250px);max-height:34svh}
+#welcome.dark-connect .eyebrow{margin:0 0 6px;text-align:center;font:600 9.5px/1.4 var(--dc-font);letter-spacing:.38em;color:#e3ecf7;text-transform:uppercase;opacity:.92}
+#welcome.dark-connect h1{margin:0;text-align:center;font:800 clamp(30px,8.6vw,40px)/1.06 var(--dc-font);letter-spacing:-.02em;color:#fff;text-shadow:0 2px 18px #000a}
+#welcome.dark-connect h1 i{font-style:normal;color:var(--kc-blue,#1e8bff);background:none;-webkit-text-fill-color:currentColor;text-shadow:0 0 22px #1e8bff88;animation:none}
+.dc-sub{position:relative;margin:9px 6px 12px;padding:5px 16px;text-align:center;font:400 13.5px/1.45 var(--dc-font);color:#dfe7f1}
+.dc-sub::before,.dc-sub::after{content:"";position:absolute;top:0;bottom:0;width:9px;border:1.5px solid #4aa6ff;opacity:.85}
+.dc-sub::before{left:0;border-right:0}.dc-sub::after{right:0;border-left:0}
+
+/* glass card */
+#welcome.dark-connect #login{position:relative;margin:0;padding:12px 14px 12px;border-radius:20px;background:linear-gradient(180deg,#071222d9,#030810e6);
+  border:1.5px solid #3d9dff;box-shadow:0 0 0 1px #1e8bff33,0 0 26px #1e8bff66,inset 0 0 22px #1e8bff22;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
+#welcome.dark-connect #login::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--dc-sweep-angle,0deg),transparent 0 70%,#bfe3ff 80%,transparent 90%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:dc-sweep var(--kc-sweep,6500ms) linear infinite}
+@property --dc-sweep-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes dc-sweep{to{--dc-sweep-angle:360deg}}
+.dc-title{display:flex!important;align-items:center;gap:10px;margin:0 0 9px;font:700 16.5px/1.2 var(--dc-font)!important;color:#fff!important;text-transform:none!important;letter-spacing:0!important}
+.dc-ico{display:grid;place-items:center;width:32px;height:30px;border-radius:8px;background:#0f4fb8;box-shadow:0 0 12px #1e8bff88}
+.dc-ico svg{width:20px;height:20px;fill:#cfe6ff}
+#welcome.dark-connect #login .line{display:flex;flex-direction:column;gap:8px;margin:0}
+.dc-field{position:relative;display:flex;align-items:center}
+.dc-field>svg{position:absolute;left:13px;width:19px;height:19px;fill:none;stroke:#c3cedb;stroke-width:1.6;pointer-events:none}
+#welcome.dark-connect #login .dc-field input{box-sizing:border-box;width:100%;min-width:0;height:42px;min-height:42px;margin:0;padding:0 44px;border-radius:12px;border:1px solid #ffffff26;
+  background:#0b1320cc;color:#fff;font:400 15px var(--dc-font);transition:border-color .2s,box-shadow .2s}
+#welcome.dark-connect #login .dc-field input::placeholder{color:#9aa7b7}
+#welcome.dark-connect #login .dc-field input:focus{outline:none;border-color:var(--kc-blue-hot,#58b4ff);box-shadow:0 0 0 3px rgb(30 139 255 / var(--kc-focus-glow,.55)),0 0 18px #1e8bff66}
+.dc-eye{position:absolute;right:4px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;color:#c3cedb;cursor:pointer}
+.dc-eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.dc-eye[aria-pressed=true] .dc-eye-slash{display:none}
+#welcome.dark-connect #login button.primary{position:relative;overflow:hidden;width:100%;height:46px;min-height:46px;margin:2px 0 0;border:1px solid #6fbaff;border-radius:13px;
+  background:linear-gradient(180deg,#2d8fff,#0d56d6 55%,#0a3f9e);color:#fff;font:700 17px var(--dc-font);letter-spacing:.01em;
+  box-shadow:0 0 22px #1e8bffaa,inset 0 1px 0 #ffffff55,inset 0 -6px 14px #001a5566;transition:transform .15s,filter .15s}
+#welcome.dark-connect #login button.primary::before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:35%;background:linear-gradient(100deg,transparent,#ffffff40,transparent);
+  transform:skewX(-18deg);animation:dc-energy var(--kc-energy,2600ms) ease-in-out infinite}
+#welcome.dark-connect #login button.primary:hover:not(:disabled){filter:brightness(1.1)}
+#welcome.dark-connect #login button.primary:active:not(:disabled){transform:scale(.985)}
+@keyframes dc-energy{0%,55%{left:-40%}100%{left:120%}}
+.dc-remember{display:flex!important;align-items:center;gap:10px;margin:10px 0 0!important;padding:0!important;min-height:0!important;font:400 13.5px var(--dc-font)!important;color:#e6edf6!important;text-transform:none!important;letter-spacing:0!important}
+#welcome.dark-connect .dc-remember input{width:20px!important;height:20px;min-width:0;margin:0;accent-color:#1e8bff;flex:none}
+.dc-social[hidden]{display:none}
+.dc-or{display:flex;align-items:center;gap:10px;margin:10px 0 8px;font:400 12px var(--dc-font);color:#c3cedb}
+.dc-or::before,.dc-or::after{content:"";flex:1;height:1px;background:#ffffff22}
+.dc-social-row{display:flex;justify-content:center;gap:22px}
+.dc-social-row button{display:grid;place-items:center;width:62px;height:44px;border-radius:12px;border:1px solid #ffffff2a;background:#0b1320;padding:0}
+.dc-social-row button[hidden]{display:none}
+.dc-social-row svg{width:24px;height:24px}
+#welcome.dark-connect .login-error{background:#3a0b14cc;color:#ffb3bf;border:1px solid #ff546855}
+
+/* demo + footer pills */
+#welcome.dark-connect .dc-demo{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:42px;margin:12px 0 0;border-radius:999px;border:1px solid #3d9dffaa;
+  background:#030810cc;color:#fff;font:500 15px var(--dc-font);box-shadow:0 0 14px #1e8bff33}
+#welcome.dark-connect .dc-demo[hidden]{display:none}
+.dc-demo svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:round}
+.dc-footer{display:flex;justify-content:center;margin-top:10px}
+.dc-footer:empty{display:none}
+.dc-footer #keloRelease{position:static!important;display:inline-flex!important;align-items:center;flex-wrap:wrap;justify-content:center;gap:0 4px;max-width:100%!important;box-sizing:border-box;
+  padding:6px 12px!important;border-radius:999px!important;border:1px solid #ffffff24;background:#05090fcc!important;color:#e6edf6!important;font:500 11px/1.3 var(--dc-font)!important;box-shadow:none!important}
+.dc-footer #keloRelease::before{content:"i";display:inline-grid;place-items:center;width:17px;height:17px;margin-right:6px;border-radius:50%;background:#1e6fe0;color:#fff;font:italic 800 11px/1 Georgia,serif}
+.dc-footer #keloRelease .kr-phase::before{content:"";display:inline-block;width:8px;height:8px;margin:0 5px 1px 2px;border-radius:50%;background:var(--kc-warn,#f5b83d)}
+.dc-footer #keloRelease[data-phase=ok] .kr-phase::before{background:var(--kc-ok,#2fd36b);box-shadow:0 0 6px #2fd36b}
+
+@keyframes dc-k-breathe{0%,100%{filter:drop-shadow(0 0 4px #1e8bff88)}50%{filter:drop-shadow(0 0 10px #1e8bffee)}}
+
+/* keyboard open (visualViewport): collapse the art spacer so the focused field stays visible */
+#welcome.dark-connect[data-kc-keyboard="1"] .dc-spacer{min-height:12px;flex-grow:0}
+
+/* short phones (SE 375×667) */
+@media (max-height:720px){.dc-spacer{min-height:110px}.dc-top{margin-top:8px}#welcome.dark-connect .dc-sub{margin:8px 4px 10px}}
+
+/* tablet portrait: same column, a little larger */
+@media (min-width:700px) and (max-aspect-ratio:1/1){#welcome.dark-connect .kc-ui{max-width:480px}.dc-spacer{min-height:34svh}}
+
+/* desktop / wide: form column on the dark left half, the figure stays visible on the right */
+@media (min-aspect-ratio:1001/1000) and (min-width:900px){
+  #welcome.dark-connect .kc-ui{max-width:none;margin:0;width:min(540px,44vw);margin-left:clamp(28px,7vw,120px);justify-content:center}
+  .dc-top{position:fixed;left:clamp(20px,3vw,40px);right:clamp(20px,3vw,40px);top:max(18px,env(safe-area-inset-top));margin:0;z-index:3}
+  .dc-spacer{flex:0 0 auto;min-height:88px}
+  #welcome.dark-connect .eyebrow,#welcome.dark-connect h1,.dc-sub{text-align:left}
+  #welcome.dark-connect h1{font-size:clamp(34px,3vw,46px)}
+  .dc-sub{margin-left:0;margin-right:0}
+}
+/* motion preferences (the engines also stop JS-driven motion) */
+@media (prefers-reduced-motion:reduce){#welcome.dark-connect *,#welcome.dark-connect *::before,#welcome.dark-connect *::after{animation:none!important;transition:none!important}}
+#welcome.dark-connect:is([data-kc-tier=still]) *,#welcome.dark-connect:is([data-kc-tier=still]) *::before{animation:none!important}
+#welcome.dark-connect[data-kc-paused="1"] *,#welcome.dark-connect[data-kc-paused="1"] *::before{animation-play-state:paused!important}

@@ -186,7 +186,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `scripts/sync-kelo-shared.mjs` copia `@kelo/ui`, `@kelo/assets`, `@kelo/motion` y `@kelo/visual` a `site/shared/` (Pages solo publica `site/`); test de deriva y de uso de animaciones en `tests/academy.test.mjs`; `tests/academy-layout.py` verifica que la ventana flotante no recorte contenido a 390×844 ni al redimensionar. `site/academy/` consume la interfaz a través de `ui.mjs` y las ilustraciones de práctica a través de `visual-practice.mjs`.
 
 ## Shell y login vivos (2026-12-05 UTC)
-- `site/live.js` + `site/live.css`: decoración del login (panel de comunidad, fondo animado, estados de carga y error con `role=alert`) sin tocar la autenticación; estilos de cabecera, navegación, Inicio y tarjetas de Herramientas.
+- `site/live.js` + `site/live.css`: estados de carga y error del login (`role=alert`) sin tocar la autenticación; estilos de cabecera, navegación, Inicio y tarjetas de Herramientas. (El panel de comunidad y el fondo animado del login fueron sustituidos por Dark Connect.)
 - `site/core/community-home.js`: `drawHome` con saludo, presencia, equipo (pila de avatares), contadores, feed de actividad; `homeSkeleton` mientras carga; `academyProgress(localStorage)`. Datos: RPC `kelo_home`.
 - Componentes en `packages/kelo-ui/src/community.js`, tokens con ámbito en `scope.css`; prueba `tests/shell-layout.py`.
 
@@ -209,3 +209,10 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## Audio original de Lingo autorizado por el dueño (2026-12-05 UTC, t57u)
 - Estado `owner-approved` en `scripts/visual/policy.mjs` para los 9 wav/mp3 de sanidhyy/duolingo-clone (MIT @ d55da958; créditos Freesound y ElevenLabs en el README).
 - Publicados en `@kelo/visual` (`lingo.sfx.*`, `lingo.voice.*`). Por defecto en KeloLingo y Academy; Kenney queda como respaldo y para heart-lost/tap.
+
+## KELO Dark Connect login (2026-12-05 UTC, t59u)
+- Marcado real (textos, campos, botones): `site/index.html` `#welcome.dark-connect` (ids `login`, `email`, `key`, `remember`, `dcConn`, `dcEye`, `dcSocial`, `dcFooter`, `[data-practice]`).
+- Pegamento: `site/dark-connect.js` (mountDarkConnect, connection, eye, footer, exit) + `site/dark-connect.css` (maquetación 390×844 = referencia; tablet; escritorio con columna izquierda).
+- Datos reales: `site/core/login-connection.js` (readAuthSettings → GET `/auth/v1/settings`: píldora Supabase online/offline; socialToShow → Apple/Google/Microsoft solo si Supabase los activa **y** `OAUTH_RETURN_READY`; hoy los tres están desactivados y el retorno OAuth no existe → ocultos). Pie de versión = `#keloRelease` de `site/pwa-update.js` movido dentro del login (fase en `.kr-phase`).
+- Motores: `packages/kelo-cinema/src/{tokens,atmosphere,lighting,transitions,responsive,performance,index}.js` + `cinema.css` (README con guía junior). Arte: `packages/kelo-assets/src/cinema.js` + `src/cinema/` (AVIF/WebP/JPG + LQIP, niebla y K transparentes, `PROVENANCE.json`). Copias en `site/shared/` por `scripts/sync-kelo-shared.mjs`.
+- Pruebas: `packages/kelo-cinema/test/cinema.test.mjs`, `packages/kelo-assets/test/cinema.test.mjs`, `tests/dark-connect.test.mjs`, `tests/dark-connect-browser.py`, `tests/shell-layout.py`.

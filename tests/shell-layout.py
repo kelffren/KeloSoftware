@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 CLIP = """(root) => {
   const vw = document.documentElement.clientWidth, bad = [];
   for (const n of document.querySelectorAll(root + ' *')) {
-    if (n.closest('.ku-backdrop') || n.closest('svg')) continue;
+    if (n.closest('.ku-backdrop') || n.closest('.kc-stage') || n.closest('svg')) continue;
     const cs = getComputedStyle(n); if (cs.position === 'absolute' || cs.position === 'fixed' || cs.display === 'none') continue;
     const r = n.getBoundingClientRect(); if (!r.width) continue;
     if (r.right > vw + 1 || r.left < -1) bad.push(n.tagName + '.' + n.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right) + '/' + vw);
@@ -31,8 +31,8 @@ with sync_playwright() as p:
             fail_login['on'] = True
             ctx = b.new_context(viewport=vp, service_workers='block'); pg = ctx.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://*.supabase.co/**', api)
-            pg.goto('http://localhost:8872/'); pg.wait_for_selector('#welcome .login-community')
-            pg.get_by_text('KELO Academy:', exact=False).wait_for()
+            pg.goto('http://localhost:8872/'); pg.wait_for_selector('#welcome.dark-connect .kc-stage .kc-fog-layer')
+            pg.wait_for_function("() => document.getElementById('welcome').dataset.kcStep === '6'")
             r = pg.evaluate(CLIP, '#welcome'); assert r['page'] and not r['bad'], ('login', vp, r)
             assert pg.get_by_role('textbox', name='Usuario, teléfono o correo').count() == 1
             assert pg.get_by_label('Clave de acceso').count() == 1
