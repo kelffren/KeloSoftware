@@ -1,0 +1,27 @@
+{
+  "task": "20261206-muse-login-niebla-azul-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/login-niebla-azul",
+  "base": "c2462612988512a8e70b55886cca64d89583f4fe",
+  "summary": "Pantalla de inicio de sesión cinematográfica con niebla azul animada",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/assets/login-hero.webp",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-05"
+  ],
+  "next": "Publicar hero, CSS de niebla y ajustes mínimos en index.html; mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T04:22:01.300Z",
+  "previous": null
+}
