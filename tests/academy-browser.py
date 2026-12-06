@@ -126,3 +126,7 @@ with sync_playwright() as p:
         print('PASS Academy Chromium 390px: navegación, examen, autoevaluación, constancia, autoría/exportación, persistencia, licencia, audio con reanudación y tutor contextual sin envío')
     finally:
         b.close()
+
+# Run the cinematic integration after the existing browser suite.
+import subprocess, sys
+subprocess.run([sys.executable, "tests/academy-cinematic-browser.py"], check=True)
