@@ -209,3 +209,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## Audio original de Lingo autorizado por el dueño (2026-12-05 UTC, t57u)
 - Estado `owner-approved` en `scripts/visual/policy.mjs` para los 9 wav/mp3 de sanidhyy/duolingo-clone (MIT @ d55da958; créditos Freesound y ElevenLabs en el README).
 - Publicados en `@kelo/visual` (`lingo.sfx.*`, `lingo.voice.*`). Por defecto en KeloLingo y Academy; Kenney queda como respaldo y para heart-lost/tap.
+
+## KELO Call · Universal Conversation Engine (pilot)
+- `site/academy/conversation/`: independent local simulator; `engine.mjs` (startSession/advance/report), `scenarios.mjs` (three original scenarios), `speech.mjs` (local-only ASR), `voice.mjs` (prerecorded audio), `sw.js` (isolated cache), `app.mjs` (call UI). Academy tools link in draft. `modules/academy/conversation-capabilities.mjs` registers 3 pure Evergreen capabilities. `scripts/prepare-conversation-voice.py` prepares pinned reviewed pack; no automatic remote upload or service. [Guide/evidence](KELO-CONVERSATION-ENGINE.md). Not production; mobile voice acceptance pending.

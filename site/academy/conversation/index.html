@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101721">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob:; style-src 'self'; media-src 'self' blob:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>KELO Call · English lab</title><link rel="stylesheet" href="./style.css">
+</head>
+<body><main>
+<header><a href="../">‹ Academy</a><span>KELO <b>CALL</b></span><span class="pill">Laboratorio</span></header>
+<section class="hero"><div class="eyebrow">PRÁCTICA INMERSIVA · SIN IA GENERATIVA</div><h1>Tu primera conversación realista.</h1><p>Personajes programados, respuestas audibles y objetivos de inglés. No estás llamando a un negocio real.</p></section>
+<section id="setup" class="card"><h2>Elige una misión</h2><label for="scenario">Situación</label><select id="scenario"></select>
+<label for="mode">Modo</label><select id="mode"><option value="training">Entrenamiento · ayudas</option><option value="realistic">Simulación · sin pistas</option><option value="evaluation">Evaluación · sin pistas</option></select>
+<label for="personality">Personaje</label><select id="personality"><option value="friendly">Amable</option><option value="professional">Profesional</option></select>
+<button id="start" class="primary">Iniciar llamada</button>
+<button id="offline">Preparar práctica sin internet</button>
+<button id="pack">Preparar reconocimiento local (Vosk)</button>
+<button id="native" hidden>Instalar voz local del navegador</button>
+<p id="status" role="status">Texto y audio disponibles; la voz requiere un paquete local compatible.</p></section>
+<section id="call" class="card" hidden><div class="callheader"><div class="avatar" aria-hidden="true">☎</div><div><div class="eyebrow">LLAMADA SIMULADA</div><h2 id="character"></h2><p id="progress"></p></div></div>
+<div id="transcript" class="transcript" aria-live="polite"></div>
+<div class="controls"><button id="repeat">Repetir audio</button><button id="slow">Velocidad: normal</button><button id="hint">Pista</button></div>
+<p id="hintText" role="status"></p>
+<form id="turn"><label for="answer">Tu respuesta en inglés</label><textarea id="answer" maxlength="500" rows="2" placeholder="Write or dictate your answer…"></textarea><div class="controls"><button type="button" id="mic" disabled>Hablar (local)</button><button type="submit" class="primary">Responder</button></div></form>
+<p id="voiceStatus" role="status"></p><button class="danger" id="hangup">Colgar</button></section>
+<section id="result" class="card" hidden><div class="eyebrow">INFORME EDUCATIVO</div><h2>Tu práctica</h2><div id="summary"></div><p>Se evalúan objetivos reconocidos, no la corrección fonética ni la fluidez certificada.</p><button id="again" class="primary">Nueva llamada</button></section>
+<footer>Procesamiento del diálogo en este dispositivo · Sin claves API · Sin grabaciones guardadas.</footer>
+</main><script type="module" src="./app.mjs"></script></body></html>

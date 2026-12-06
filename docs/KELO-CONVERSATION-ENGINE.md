@@ -1,0 +1,86 @@
+# KELO Universal Conversation Engine — KELO Call laboratory
+2026-12-06 UTC · Task 20261206-chatgpt-conversation-pilot-01 · PR #101.
+**Scope:** isolated, free educational pilot; not production, not the complete 135-function specification.
+
+## Quick start (60 seconds)
+Serve `site/` with `python -m http.server 8873 --directory site`, then open
+`http://localhost:8873/academy/conversation/`. In Academy, the draft branch provides
+an internal link in the profile/tools menu. Start a simulated call, write a free-form
+reply or dictate it if local speech is available, correct the transcript if necessary,
+and press Responder. The character selects a finite rule, plays an original local clip,
+and tracks the explicit task goals. No real mechanic is called.
+Three scenarios: mechanic (five tasks), cafeteria (three), interview (three).
+Mode: training includes hints; realistic/evaluation omit hints (these two currently share
+rules, transcript remains visible; no certified independent assessment). Personalities:
+friendly/professional select introductory variation where present.
+
+## Implemented components
+- `scenarios.mjs`: bounded data-driven scenarios, known phrases, synonyms, prompts,
+  responses, goals and context. Only locally reviewed content, no arbitrary regex imports.
+- `engine.mjs`: language normalization, contextual intent matching, stage/slot memory,
+  ambiguity clarification, repeat, decline/reschedule, finite session (60 turns), bounded
+  transcript, hints and reporting. No generative model, no external request.
+- `speech.mjs`: browser recognition requires explicitly supported `processLocally=true`
+  and installed en-US pack. Vosk adapter takes a provisioned same-origin worker/model;
+  mic per turn, explicit stop, timeout, cancellation, no uploaded or stored recordings.
+  No cloud fallback. PCM uses ScriptProcessor in the pilot; AudioWorklet/mobile validation pending.
+- `voice.mjs` and `audio/`: 53 original lines, 137.52 s MP3 sprite, 412,784 bytes;
+  timestamps, playback, speed and stop. Synthetic local Flite kal16 (FFmpeg), not human voice;
+  provenance notice preserved. Regenerate with `python scripts/conversation-audio.py`.
+- `app.mjs`: mobile-first internal call UI, text fallback, local aggregate progress (last
+  30 sessions), no saved transcript; local storage is not shared across devices.
+- `sw.js`: isolated Service Worker scope + cache of core/audio; explicit download;
+  no interference with KELO's other caches. Browser eviction/permissions remain limitations.
+- `modules/academy/conversation-capabilities.mjs`: start/turn/report public Evergreen
+  capability contracts, loaded lazily and shared with browser logic; free, no external effects.
+
+## Local recognition pack: reproducible preparation
+Use reviewed snapshots of [vosk-browser](https://github.com/ccoreilly/vosk-browser)
+at `4b8eb257503108d96819854d3984372903c2259e` (Apache-2.0 + NOTICE) and its
+gh-pages model snapshot `a4b0d0fe60359e5ea9800f810f6b6f6c1d2b03c6`.
+The US English model `vosk-model-small-en-us-0.15` is Apache-2.0 per
+[upstream model catalog](https://alphacephei.com/vosk/models), copyright Alpha Cephei Inc.
+Download source/model into separate checkouts, not the production tree. Run:
+```sh
+python scripts/prepare-conversation-voice.py --engine /path/to/vosk-browser --models /path/to/vosk-browser-gh-pages
+```
+Script verifies SHA-256 of both upstream assets, copies Apache notices, patches the
+three embedded Emscripten dynamic-code generators to ordinary closures (no
+unsafe-eval CSP relaxation), records original and output hashes. This is an adaptation,
+not a claim that the upstream binary was built from audited source. No external code
+is executed during preparation. Pack is ~47 MB compressed; exact bytes in generated
+manifest. Model distribution and final security review remain pending. Git ignores pack
+to prevent accidental publishing; host static pack under the lab path only after acceptance.
+Vosklet MIT 1.2.1 (c64ae47ac7b9df3261c0c8c2d9c9ed112e4b044e) inspected:
+requires cross-origin isolation and starts around 315 MB linear memory, problematic
+for existing Pages/embedded Academy. Chose Vosk-browser as initial alternative
+because it uses a worker without that stated requirement. InkJS MIT and Compromise MIT
+reviewed by upstream license; not copied: finite stages and small reviewed patterns
+suffice for pilot. No third-party dialogue/graphics copied.
+
+## Cost / constitutional alignment
+Buyer/beneficiary: Spanish-speaking English learner, teacher, future KELO sales team.
+Free, no account or subscription required; no new paid service or inference API.
+Learning value: practice before making a real call, fewer barriers; optional human
+tutoring can be monetized later under Academy 80/20, no price approved. KPI: goal
+completion on unseen phrases, false positives/unknown rate, ASR WER by accent,
+time to first reply, return rate, actual download bytes, mobile memory/battery.
+No outcomes or revenue measured. Local inference $0 API fee; hosting/model distribution,
+maintenance and hardware electricity are not guaranteed $0. ~47 GB of first-download
+traffic per 1,000 voice installations, cache eviction can increase it. Text/audio core <1 MB.
+
+## Acceptance and limitations
+- Unit + existing Academy/Lingo/Ledger regressions: 51 PASS; Evergreen 23 manifests
+  and contracts pass; Core 26 PASS. Audio file parsed by ffprobe.
+- Real native Vosk test using locally generated synthetic WAV: model loaded 0.41 s,
+  processing 0.95 s in this environment, output "mine are will not start" for "my car will
+  not start". Imperfect recognition: editable transcript and no pronunciation scoring.
+- Browser trials ongoing; recorded first Chromium launch crash, second background worker
+  activation timeout, Chromium 131 discovered upstream dynamic-code CSP incompatibility.
+- Physical Safari/iPhone, Android, low-memory and ten-minute conversation: NOT RUN.
+- Not an open-domain bot. Cannot interpret all phrasings, grammar, context changes,
+  free questions or multi-goal turns. Goal completion not language mastery; phonetic
+  evaluator, visual articulation, grammar diagnostics, robust context/replanning,
+  visual editor/import schema, adaptive learning, multiple natural voices, sound effects,
+  account sync, device benchmarks and full library remain unimplemented.
+- Do not enable production or claim full offline voice until browser and real devices pass.

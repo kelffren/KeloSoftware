@@ -27,6 +27,7 @@ bell.append(icon('bell',24),bellDot);bellDot.hidden=true;
 const navButtons=NAV.map(([value,label,iconName])=>{const b=btn(undefined,()=>{sfx('kelo.sfx.tap');show(value)},'nav-btn');b.dataset.view=value;b.append(icon(iconName,24),el('span',label));nav.append(b);return b});
 const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
 for(const [value,label,iconName] of TOOLS){const b=btn(undefined,()=>show(value),'menu-item');b.dataset.view=value;b.append(icon(iconName,18),el('span',label));menuTools.append(b)}
+const callLink=el('a','KELO Call · laboratorio','menu-item');callLink.href='./conversation/';menuTools.append(callLink);
 menu.append(menuHead,el('p','Modo invitado · tu progreso se guarda solo en este navegador; no guardes datos privados. Sin cuenta ni pago.','menu-note'),menuTools);
 if(window.parent===window){const a=el('a','Volver a KELO','menu-back');a.href='../';menu.append(a)}else document.documentElement.classList.add('embedded');
 function openMenu(){menu.hidden=false;meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');void menu.offsetWidth;menu.classList.add('kelo-motion-pop-in')}
