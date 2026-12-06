@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startSession,advance,hint,report,audioLines,validateScenario,getScenario,endSession} from '../site/academy/conversation/engine.mjs';
-import {clips} from '../site/academy/conversation/audio/index.mjs';
+import {clips,audioFile} from '../site/academy/conversation/audio/index.mjs';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {browserLocalStatus,listenBrowserLocal} from '../site/academy/conversation/speech.mjs';
 const run=(id,turns,opts)=>turns.reduce((s,a)=>advance(s,a,1000),startSession(id,opts));
 
@@ -40,7 +42,17 @@ test('repeat does not multiply audio or advance, session bounded',()=>{
   assert.equal(s.done,true);
 });
 test('each scenario has complete static audible response coverage',()=>{
-  for(const line of audioLines())assert.ok(clips[line]?.[1]>0,line);
+  assert.equal(audioFile,'dialogue-natural.mp3');
+  assert.equal(Object.keys(clips).length,audioLines().length);
+  const sound=readFileSync(new URL('../site/academy/conversation/audio/'+audioFile,import.meta.url));
+  assert.equal(createHash('sha256').update(sound).digest('hex'),'cf69857ec860a93d52950cce08f1207caf72528d195621791d95b2ab8b029810');
+  let previousEnd=0;
+  for(const line of audioLines()){
+    const [start,duration]=clips[line]??[];
+    assert.ok(Number.isFinite(start)&&Number.isFinite(duration)&&duration>0,line);
+    assert.ok(start>=previousEnd-0.00001,'Clip overlap: '+line);
+    previousEnd=start+duration;
+  }
   assert.throws(()=>validateScenario({...getScenario('mechanic'),tasks:[{},{}]}));
 });
 test('legacy browser recognition must not start without on-device guarantee',async()=>{

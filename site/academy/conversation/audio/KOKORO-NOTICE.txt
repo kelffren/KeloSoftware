@@ -1,0 +1,16 @@
+KELO Call — natural dialogue sprite (2026-12-06 UTC)
+All dialogue text is original KELO scenario content; generated once locally.
+Synthetic American English voice am_michael, Kokoro v1.0 by hexgrad.
+Model card and Apache-2.0 license: https://huggingface.co/hexgrad/Kokoro-82M
+Voice descriptions: https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+ONNX implementation: https://github.com/thewh1teagle/kokoro-onnx (MIT)
+Model/voice pack: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
+Upstream acknowledges Koniwa tnc (CC BY 3.0) and SIWIS (CC BY 4.0) as training data;
+see attribution in upstream model card. No weights or third-party recordings are
+distributed here; only synthetic output from original scenario text.
+Build: Python 3.12, kokoro-onnx 0.4.9, onnxruntime 1.32.0, numpy 2.5.5,
+espeakng-loader 0.2.4, FFmpeg libmp3lame; 24 kHz mono, 64 kbps.
+ONNX source SHA256: 7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5
+Voice pack SHA256: bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d
+Generated MP3 SHA256: cf69857ec860a93d52950cce08f1207caf72528d195621791d95b2ab8b029810
+Previous Flite MP3/notice retained solely for compatibility with cached old tabs.

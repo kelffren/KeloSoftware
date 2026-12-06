@@ -27,5 +27,5 @@ offline necesitan contexto seguro. Para teléfono físico hace falta servir el p
 por HTTPS en una prueba autorizada; un servidor HTTP en el portátil no basta.
 
 El diálogo es determinista. Si no reconoce lo que dijiste, corrige el texto o
-repite; no se envía audio a servicios remotos. La voz sintética tiene limitaciones.
+repite; no se envía audio a servicios remotos. La voz del personaje se generó una vez con Kokoro; el MP3 se reproduce localmente. Si escuchas la voz antigua, vuelve a abrir la práctica estando conectado para actualizar la caché. La calidad de voz sigue pendiente de aceptación humana.
 No se certifica pronunciación ni se conecta con un taller real.

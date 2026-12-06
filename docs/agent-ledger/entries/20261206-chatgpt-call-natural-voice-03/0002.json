@@ -1,0 +1,62 @@
+{
+  "task": "20261206-chatgpt-call-natural-voice-03",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "branch": "agent/chatgpt/conversation-natural-voice",
+  "base": "268b257dac9c67a8a8df83082ec065d86a580e16",
+  "summary": "Nueva voz pregenerada y corrección de caché implementadas; aceptación perceptiva en dispositivo del fundador pendiente.",
+  "paths": [
+    "site/academy/conversation/",
+    "scripts/conversation-audio.py",
+    "tests/conversation-engine.test.mjs",
+    "tests/conversation-browser.py",
+    "docs/KELO-CONVERSATION-ENGINE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [
+    "PR #103, commit 902cddefe5b37af944cbd1d9962679164c436ddd: 53 clips originales con Kokoro v1.0 am_michael, 24kHz mono/64kbps, 1,103,852 bytes; no envío de voz ni nueva dependencia en runtime.",
+    "Regeneración local con telemetría ONNX desactivada, sockets bloqueados por kernel seccomp; no se distribuyen pesos.",
+    "Cache v3 migra archivos instalados de Vosk, URLs de módulos versionadas y nuevo sprite, anterior preservado para pestañas antiguas."
+  ],
+  "undone": [
+    "Flite deja de ser el audio de llamadas nuevas; primera generación interrumpida tras intento de telemetría del runtime."
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/conversation-engine.test.mjs tests/academy.test.mjs tests/lingo.test.mjs tests/agent-ledger.test.mjs",
+      "result": "PASS",
+      "evidence": "56/56"
+    },
+    {
+      "command": "ffprobe / ffmpeg decode indexed PCM",
+      "result": "PASS",
+      "evidence": "53/53 clips, pico máximo 29243 < 32767, RMS mínimo 1941, 137.952 s, sha256 cf69857ec860a93d52950cce08f1207caf72528d195621791d95b2ab8b029810"
+    },
+    {
+      "command": "Linux seccomp socket smoke test",
+      "result": "PASS",
+      "evidence": "PermissionError on socket creation before synthesis; ONNX telemetry disabled before session"
+    },
+    {
+      "command": "physical device voice acceptability",
+      "result": "NOT_RUN",
+      "evidence": "Requires founder listening on his device; audio is still synthetic"
+    }
+  ],
+  "blockers": [
+    "Naturalness subjective acceptance by founder on physical device is pending; CI and Pages publication require confirmation."
+  ],
+  "related": [
+    "20261206-chatgpt-conversation-integration-02/0002"
+  ],
+  "next": "Verify PR checks and release; open beta online, reload to activate v3, ask founder to listen. Adjust actor only if needed.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T01:44:52.775Z",
+  "previous": "fa8f5effd328d7dd13dac7310b3cdef6ff7482d6dc194b089431fd587a18eb43"
+}

@@ -1,0 +1,33 @@
+{
+  "task": "20261206-chatgpt-call-natural-voice-03",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/conversation-natural-voice",
+  "base": "268b257dac9c67a8a8df83082ec065d86a580e16",
+  "summary": "Corregir timbre metálico señalado por el fundador: regenerar respuestas con voz inglesa natural, conservar ejecución local y sin coste por llamada.",
+  "paths": [
+    "site/academy/conversation/",
+    "scripts/conversation-audio.py",
+    "tests/conversation-engine.test.mjs",
+    "tests/conversation-browser.py",
+    "docs/KELO-CONVERSATION-ENGINE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-chatgpt-conversation-integration-02/0002"
+  ],
+  "next": "Generar audio offline con Kokoro, verificar integridad, caché y reproducibilidad; publicar beta sin API de voz.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T01:39:16.138Z",
+  "previous": null
+}
