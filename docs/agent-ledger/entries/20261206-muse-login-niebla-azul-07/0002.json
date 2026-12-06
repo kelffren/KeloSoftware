@@ -1,0 +1,29 @@
+{
+  "task": "20261206-muse-login-niebla-azul-07",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/login-titular-vivo",
+  "base": "34183ff4b8547d82366defe5fdebe1b5d504fe50",
+  "summary": "Titular con respiración, halo rayo y clic al usuario publicado",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "respiración 4.6s con brillo; halo radial pulsante; anillo cónico girando con parpadeo eléctrico",
+    "clic en el titular: scroll suave y foco en el campo de usuario"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-06"
+  ],
+  "next": "Verificación del fundador con el hash nuevo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:54:43.365Z",
+  "previous": "6466e54588553a31f1d47496fd6bca72e48d93807a50efb742fb5fa6bf23c460"
+}
