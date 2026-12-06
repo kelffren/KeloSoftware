@@ -52,7 +52,8 @@ function cinematicCard(){
   text.append(el('span','INGLÉS CINEMATOGRÁFICO','ac-eyebrow'),el('h3','El cliente que entra'),el('p','Temporada 1 · Episodio 1 · Tú eres el vendedor: decide en inglés cada pocos segundos y cierra la venta','ac-sub'));
   const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));
   const go=btn(undefined,()=>{location.href='./cinematic-english/'},'ac-cta');go.append(icon('play',18),el('span','Jugar episodio'));
-  card.append(text,art,go);
+  const goVideo=btn(undefined,()=>{location.href='./cinematic-english/video/'},'ac-cta');goVideo.append(icon('play',18),el('span','Prototipo en video'));
+  card.append(text,art,go,goVideo);
   return card;
 }
 
