@@ -1,0 +1,27 @@
+{
+  "task": "20261206-muse-login-niebla-azul-02",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/login-exacto-maqueta",
+  "base": "87b69100e92b784b171545534c78adffdd1373de",
+  "summary": "Login exacto a la maqueta del fundador: frontal, barra superior, sociales y versión",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/assets/login-hero-v2.webp",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-01"
+  ],
+  "next": "Publicar hero frontal, CSS fiel a la maqueta y estructura completa; mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T04:34:23.960Z",
+  "previous": null
+}
