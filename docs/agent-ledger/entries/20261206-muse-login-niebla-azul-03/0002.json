@@ -1,0 +1,30 @@
+{
+  "task": "20261206-muse-login-niebla-azul-03",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/login-niebla-viva-codigo",
+  "base": "c6257dac8d1bbdaad224c497f6add81b270af0e2",
+  "summary": "Niebla azul viva en canvas publicada sobre la imagen del login",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "canvas con ~50 bocanadas de niebla azul derivando, subiendo y pulsando (screen/lighter)",
+    "titular degradado azul reforzado, tarjeta y campos oscuros contra el tema claro",
+    "composición del hero ajustada y píldora de versión duplicada eliminada"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-02"
+  ],
+  "next": "Verificación del fundador en la app con la versión nueva",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:41:36.242Z",
+  "previous": "b5cf4bb557c2407242448515402778edb3ea83685e3486249132507ce4e27930"
+}
