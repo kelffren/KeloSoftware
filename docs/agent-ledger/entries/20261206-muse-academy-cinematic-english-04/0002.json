@@ -1,0 +1,41 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-04",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/academy-cinematic-video-proto",
+  "base": "6ae6d6728fb3829048f4e09a71c8eb74021de7d1",
+  "summary": "Prototipo en video publicado: 5 clips ramificados, reproductor con pausa y decisiones",
+  "paths": [
+    "site/academy/cinematic-english/video/",
+    "site/academy/explore.mjs",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "site/academy/cinematic-english/video/: entrada, saludo-bien, saludo-mal, cierre-bien, se-va (720p, ~6.6 MB total)",
+    "site/academy/cinematic-english/video/index.html: reproductor con medidor, corazones, cuenta regresiva, rescate y finales",
+    "site/academy/explore.mjs: botón Prototipo en video"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "ffprobe de los 5 clips",
+      "result": "PASS",
+      "evidence": "768x1152, 10 s cada uno; fotogramas verificados: misma clienta y tienda en todos"
+    },
+    {
+      "command": "node --check explore.mjs editado",
+      "result": "PASS",
+      "evidence": "sintaxis válida"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-03"
+  ],
+  "next": "Verificación del fundador en la app; si aprueba el formato, producir el Episodio 1 completo en video (20-30 clips)",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:10:12.268Z",
+  "previous": "619412977f0dd1dc33e25733085a98163d636bbf545ab4eb78ddec83306165d1"
+}
