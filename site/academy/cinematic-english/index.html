@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>KELO Academy — Inglés cinematográfico</title>
+<style>
+  :root{
+    --bg:#070b16; --bg2:#0b1120; --panel:#101828; --panel2:#151f33;
+    --purple1:#5b21b6; --purple2:#7c3aed; --purple-soft:#2a1650;
+    --mint:#34d399; --mint2:#5eead4; --mint-dark:#065f46;
+    --white:#ffffff; --muted:#a7b3c9; --muted2:#7d8aa3;
+    --red:#f87171; --red-bg:rgba(248,113,113,.16);
+    --gold:#fbbf24;
+    --radius:26px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--white);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh;
+  }
+  button{font-family:inherit; cursor:pointer; border:none; min-height:48px;}
+  .wrap{max-width:560px; margin:0 auto; padding:18px 16px 40px;}
+
+  /* ---------- Brand header ---------- */
+  .brand{display:flex; align-items:center; gap:12px; padding:6px 2px 14px;}
+  .logo-k{
+    width:52px;height:52px;border-radius:16px;flex:0 0 auto;
+    background:linear-gradient(135deg,#10b981,#34d399 55%,#5eead4);
+    display:flex;align-items:center;justify-content:center;
+    font-size:30px;font-weight:900;color:#04241a;
+    box-shadow:0 8px 24px rgba(52,211,153,.35);
+  }
+  .brand h1{font-size:24px;margin:0;font-weight:900;letter-spacing:-.02em;}
+  .brand .tag{color:var(--muted);font-size:13px;font-weight:600;margin-top:1px;}
+  .avatar-k{
+    margin-left:auto;width:46px;height:46px;border-radius:50%;flex:0 0 auto;
+    background:linear-gradient(135deg,#b45309,#92400e);
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;
+    border:2px solid rgba(255,255,255,.25);
+  }
+  .bell{margin-left:auto;display:none;}
+
+  .searchbar{
+    display:flex;align-items:center;gap:10px;background:var(--panel);
+    border:1px solid #1e2a44;border-radius:18px;padding:0 16px;height:54px;color:var(--muted2);
+    font-size:16px;font-weight:600;margin-bottom:22px;
+  }
+  .searchbar svg{flex:0 0 auto;}
+
+  h2.section{font-size:27px;font-weight:900;letter-spacing:-.02em;margin:8px 0 14px;}
+  h3.section{font-size:22px;font-weight:900;margin:26px 0 12px;letter-spacing:-.01em;}
+
+  /* ---------- Course hero card ---------- */
+  .course-card{
+    background:linear-gradient(150deg,var(--purple1),var(--purple2) 70%,#8b5cf6);
+    border-radius:30px;padding:24px 22px 22px;position:relative;overflow:hidden;
+    box-shadow:0 18px 44px rgba(124,58,237,.35);
+  }
+  .course-card::after{
+    content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;
+    background:rgba(255,255,255,.08);
+  }
+  .course-kicker{color:#c4b5fd;font-weight:800;font-size:14px;letter-spacing:.14em;text-transform:uppercase;}
+  .course-title{font-size:31px;line-height:1.08;font-weight:900;margin:8px 0 6px;max-width:250px;letter-spacing:-.02em;position:relative;z-index:2;}
+  .course-sub{color:#ddd6fe;font-size:17px;font-weight:600;margin:0 0 14px;max-width:255px;position:relative;z-index:2;}
+  .course-art{position:absolute;right:10px;top:64px;width:138px;height:138px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.35));}
+  .progress-row{display:flex;align-items:center;gap:12px;margin:10px 0 18px;position:relative;z-index:2;}
+  .progress-track{flex:1;height:12px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;width:25%;background:linear-gradient(90deg,var(--mint),var(--mint2));border-radius:99px;}
+  .progress-pct{font-weight:800;font-size:17px;}
+  .btn-mint{
+    background:linear-gradient(90deg,var(--mint),var(--mint2));color:#03251b;
+    font-size:19px;font-weight:900;border-radius:18px;padding:16px 20px;width:100%;
+    display:flex;align-items:center;justify-content:center;gap:10px;position:relative;z-index:2;
+    box-shadow:0 10px 26px rgba(52,211,153,.35);
+  }
+  .btn-mint:active{transform:scale(.98);}
+  .btn-ghost{
+    background:var(--panel2);color:var(--white);font-size:16px;font-weight:800;
+    border-radius:16px;padding:14px 18px;width:100%;border:1px solid #263453;
+  }
+
+  .stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px;}
+  .stat{background:var(--panel);border:1px solid #1c2946;border-radius:18px;padding:12px 10px;text-align:center;}
+  .stat b{display:block;font-size:20px;font-weight:900;}
+  .stat span{color:var(--muted);font-size:12px;font-weight:700;}
+
+  /* ---------- Season map ---------- */
+  .ep-list{display:flex;flex-direction:column;gap:10px;}
+  .ep{
+    display:flex;align-items:center;gap:14px;background:var(--panel);
+    border:1px solid #1c2946;border-radius:20px;padding:14px 16px;text-align:left;width:100%;color:var(--white);
+  }
+  .ep .num{
+    width:46px;height:46px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:18px;background:var(--purple-soft);color:#c4b5fd;
+  }
+  .ep.playable .num{background:linear-gradient(135deg,var(--mint),var(--mint2));color:#03251b;}
+  .ep .ep-t{font-weight:800;font-size:16.5px;line-height:1.2;}
+  .ep .ep-s{color:var(--muted);font-size:13px;font-weight:600;margin-top:2px;}
+  .ep .ep-state{margin-left:auto;font-size:13px;font-weight:900;flex:0 0 auto;}
+  .ep.playable .ep-state{color:var(--mint2);}
+  .ep.locked{opacity:.62;}
+  .ep.locked .ep-state{color:var(--muted2);}
+  .season{
+    display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid #1c2946;
+    border-radius:20px;padding:15px 16px;margin-bottom:10px;
+  }
+  .season .s-ico{font-size:22px;width:44px;height:44px;border-radius:14px;background:#182238;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .season .s-t{font-weight:800;font-size:16.5px;}
+  .season .s-s{color:var(--muted);font-size:13px;font-weight:600;}
+  .season .soon{margin-left:auto;color:var(--gold);font-size:12.5px;font-weight:900;flex:0 0 auto;text-align:right;}
+  .foot-note{color:var(--muted2);font-size:13px;font-weight:600;text-align:center;margin-top:26px;line-height:1.5;}
+
+  /* ---------- Game screen ---------- */
+  .hidden{display:none !important;}
+  .hud{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;
+  }
+  .hearts{font-size:21px;letter-spacing:2px;color:#fb7185;line-height:1;}
+  .hearts .off{color:#334155;}
+  .hud-chip{background:var(--panel);border:1px solid #1e2a44;border-radius:99px;padding:7px 13px;font-weight:900;font-size:14px;}
+  .hud-chip.combo{color:#03251b;background:linear-gradient(90deg,var(--gold),#fde68a);border:none;}
+  .hud-chip.xp{color:var(--mint2);}
+  .meter-wrap{flex:1 1 100%;background:var(--panel);border:1px solid #1e2a44;border-radius:16px;padding:10px 14px 12px;}
+  .meter-labels{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:7px;}
+  .meter-labels b{color:var(--white);}
+  .meter-track{height:14px;background:#0a0f1e;border-radius:99px;overflow:hidden;}
+  .meter-fill{height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,var(--mint));transition:width .5s ease;}
+  .step-label{color:var(--muted);font-weight:800;font-size:13px;margin:2px 0 8px;}
+
+  /* Stage / cinema */
+  .stage{
+    position:relative;border-radius:28px;overflow:hidden;height:342px;
+    border:1px solid #263453;background:#0d1526;
+  }
+  .stage.shake{animation:shake .45s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-9px)}30%{transform:translateX(8px)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  .stage.pulse-ok{animation:pulseOk .6s ease;}
+  @keyframes pulseOk{0%{box-shadow:0 0 0 0 rgba(52,211,153,.0)}35%{box-shadow:0 0 0 6px rgba(52,211,153,.55)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+  .flash-red{position:absolute;inset:0;background:rgba(239,68,68,.4);opacity:0;pointer-events:none;z-index:30;}
+  .flash-red.on{animation:flashR .5s ease;}
+  @keyframes flashR{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+  .camera{position:absolute;inset:-24px;animation:kenburns 9s ease-in-out infinite alternate;}
+  @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.09) translate(-10px,-8px)}}
+  .scene-bg{position:absolute;inset:0;transition:opacity .7s ease;}
+  .scene-store{background:linear-gradient(180deg,#1b2440 0%,#2a2140 55%,#171126 100%);}
+  .scene-counter{background:linear-gradient(180deg,#241a38 0%,#33224d 55%,#1a102e 100%);}
+  .scene-product{background:radial-gradient(ellipse at 50% 38%,#3b2a63 0%,#1c1233 55%,#0d0819 100%);}
+  .scene-register{background:linear-gradient(180deg,#12291f 0%,#173a2a 55%,#0a1a12 100%);}
+  .scene-door{background:linear-gradient(180deg,#2b2118 0%,#40301d 55%,#1d150c 100%);}
+  .shelves{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:space-around;opacity:.85;}
+  .shelf{width:26%;height:86px;border-bottom:8px solid #4a3565;border-radius:4px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0));display:flex;align-items:flex-end;justify-content:space-around;padding-bottom:8px;}
+  .gem{width:20px;height:20px;border-radius:5px;transform:rotate(45deg);}
+  .counter-bar{position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(180deg,#3d2c58,#241739);border-top:4px solid #6d4fa3;}
+  .counter-bar::before{content:"";position:absolute;top:12px;left:6%;right:6%;height:3px;background:rgba(255,255,255,.12);border-radius:2px;}
+  .clock{position:absolute;top:14px;left:16px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 12px;font-weight:900;font-size:14px;letter-spacing:.04em;z-index:5;}
+  .loc-tag{position:absolute;top:14px;right:16px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 12px;font-weight:800;font-size:12.5px;color:#e9d5ff;z-index:5;}
+
+  /* Character */
+  .client{position:absolute;right:8%;bottom:84px;width:132px;text-align:center;z-index:6;transition:transform .8s ease, opacity .6s ease;}
+  .client.enter{animation:walkIn 1.1s ease;}
+  @keyframes walkIn{from{transform:translateX(90px);opacity:0}to{transform:translateX(0);opacity:1}}
+  .client .name-tag{display:inline-block;margin-top:6px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px;font-weight:800;border-radius:99px;padding:4px 11px;}
+  .you-badge{position:absolute;left:7%;bottom:96px;z-index:6;text-align:center;}
+  .you-badge .face{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#10b981,#34d399);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#04241a;border:3px solid rgba(255,255,255,.75);margin:0 auto;}
+  .you-badge span{display:inline-block;margin-top:6px;background:rgba(0,0,0,.55);border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800;}
+
+  /* Product */
+  .product{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:7;text-align:center;}
+  .sparkle{position:absolute;color:#fde68a;animation:twinkle 1.1s ease-in-out infinite;font-size:20px;pointer-events:none;}
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.25) rotate(25deg)}}
+  .price-tag{display:inline-block;margin-top:8px;background:var(--gold);color:#451a03;font-weight:900;font-size:15px;border-radius:10px;padding:5px 12px;transform:rotate(-3deg);box-shadow:0 6px 14px rgba(0,0,0,.35);}
+
+  /* Dialogue */
+  .bubble{
+    position:absolute;left:14px;right:14px;bottom:12px;z-index:12;
+    background:rgba(7,11,22,.88);border:1px solid rgba(255,255,255,.16);border-radius:18px;
+    padding:13px 16px;backdrop-filter:blur(4px);
+  }
+  .bubble .who{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--mint2);margin-bottom:4px;}
+  .bubble .who.client-who{color:#c4b5fd;}
+  .bubble p{margin:0;font-size:17.5px;font-weight:700;line-height:1.35;min-height:24px;}
+  .bubble p .cursor{display:inline-block;width:9px;height:17px;background:var(--mint2);vertical-align:-2px;margin-left:2px;animation:blink .7s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0}}
+
+  /* Decision area */
+  .timer-wrap{margin:16px 0 6px;}
+  .timer-head{display:flex;justify-content:space-between;align-items:baseline;}
+  .timer-head .decide{font-size:19px;font-weight:900;}
+  .timer-head .secs{font-size:15px;font-weight:900;color:var(--mint2);font-variant-numeric:tabular-nums;}
+  .timer-head .secs.low{color:var(--red);}
+  .timer-track{height:10px;background:#182238;border-radius:99px;overflow:hidden;margin-top:8px;}
+  .timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--mint),var(--mint2));border-radius:99px;}
+  .timer-fill.low{background:linear-gradient(90deg,#ef4444,#f87171);}
+  .prompt-es{color:var(--muted);font-weight:700;font-size:15px;margin:8px 0 12px;line-height:1.4;}
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    background:var(--panel2);border:2px solid #263453;color:var(--white);
+    border-radius:18px;padding:15px 16px;font-size:17px;font-weight:800;text-align:left;line-height:1.3;width:100%;
+  }
+  .opt:active{transform:scale(.985);}
+  .opt.correct{background:var(--mint-dark);border-color:var(--mint);color:#ecfdf5;}
+  .opt.wrong{background:#4c1d24;border-color:var(--red);color:#fee2e2;}
+  .opt:disabled{opacity:.92;cursor:default;}
+  .options.micro{flex-direction:row;}
+  .options.micro .opt{flex:1;text-align:center;font-size:21px;padding:20px 6px;}
+
+  /* Feedback card */
+  .feedback{margin-top:14px;border-radius:20px;padding:16px;display:none;}
+  .feedback.show{display:block;animation:popIn .3s ease;}
+  @keyframes popIn{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+  .feedback.good{background:linear-gradient(140deg,#064e3b,#065f46);border:1px solid var(--mint);}
+  .feedback.bad{background:linear-gradient(140deg,#450a0a,#571418);border:1px solid var(--red);}
+  .feedback .fb-head{font-weight:900;font-size:17px;margin-bottom:5px;}
+  .feedback .fb-story{color:#e7f6ef;font-size:14.5px;font-weight:600;line-height:1.45;}
+  .feedback.bad .fb-story{color:#fecaca;}
+  .phrase-earned{margin-top:12px;background:rgba(0,0,0,.32);border-radius:14px;padding:12px 14px;}
+  .phrase-earned .pe-label{font-size:11.5px;font-weight:900;letter-spacing:.1em;color:var(--mint2);text-transform:uppercase;}
+  .phrase-earned .pe-en{font-size:18px;font-weight:900;margin:3px 0 2px;}
+  .phrase-earned .pe-es{font-size:14.5px;font-weight:700;color:#d1fae5;}
+  .phrase-earned .pe-pron{font-size:14px;font-weight:700;color:#fde68a;margin-top:3px;}
+
+  .particle{position:absolute;width:9px;height:9px;border-radius:3px;z-index:40;pointer-events:none;animation:fall 1s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(190px) rotate(320deg);opacity:0}}
+
+  /* Intro card inside game */
+  .intro-card{
+    background:linear-gradient(150deg,var(--purple1),var(--purple2));border-radius:26px;padding:26px 22px;text-align:left;
+  }
+  .intro-card .ep-k{color:#c4b5fd;font-weight:900;letter-spacing:.13em;font-size:13px;text-transform:uppercase;}
+  .intro-card h2{font-size:30px;font-weight:900;margin:8px 0 6px;line-height:1.1;}
+  .intro-card p{color:#ede9fe;font-weight:600;font-size:16px;line-height:1.5;margin:0 0 18px;}
+  .intro-rules{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+  .intro-rules div{background:rgba(0,0,0,.28);border-radius:14px;padding:11px 14px;font-weight:700;font-size:14.5px;line-height:1.4;}
+
+  /* Results */
+  .grade-hero{text-align:center;padding:26px 10px 6px;}
+  .grade-letter{
+    font-size:110px;font-weight:900;line-height:1;letter-spacing:-.04em;
+    background:linear-gradient(180deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 10px 22px rgba(245,158,11,.3));
+  }
+  .grade-hero h2{font-size:27px;font-weight:900;margin:8px 0 6px;}
+  .grade-hero p{color:var(--muted);font-weight:600;font-size:16px;line-height:1.5;margin:0 auto;max-width:420px;}
+  .result-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 6px;}
+  .learned-list{display:flex;flex-direction:column;gap:10px;}
+  .learned-item{background:var(--panel);border:1px solid #1e2a44;border-left:5px solid var(--mint);border-radius:16px;padding:13px 15px;}
+  .learned-item .li-en{font-weight:900;font-size:16.5px;}
+  .learned-item .li-es{color:var(--muted);font-weight:700;font-size:14px;margin-top:2px;}
+  .learned-item .li-pron{color:var(--gold);font-weight:700;font-size:13.5px;margin-top:3px;}
+  .btn-stack{display:flex;flex-direction:column;gap:10px;margin-top:22px;}
+  .ending-banner{border-radius:22px;padding:20px;margin-top:16px;text-align:center;font-weight:700;line-height:1.5;font-size:16px;}
+  .ending-banner.win{background:linear-gradient(140deg,#064e3b,#065f46);border:1px solid var(--mint);}
+  .ending-banner.lose{background:linear-gradient(140deg,#3b0764,#450a0a);border:1px solid #7f1d1d;}
+
+  @media (max-width:480px){
+    .course-title{font-size:26px;max-width:196px;}
+    .course-sub{font-size:15px;max-width:200px;}
+    .course-art{width:104px;height:104px;top:88px;right:2px;}
+    .stage{height:322px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .camera{animation:none;}
+    .sparkle{animation:none;opacity:.8;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<main class="wrap" id="screen-home">
+  <div class="brand">
+    <div class="logo-k">K</div>
+    <div>
+      <h1>KELO Academy</h1>
+      <div class="tag">Aprende inglés viviendo la historia</div>
+    </div>
+    <div class="avatar-k">K</div>
+  </div>
+
+  <div class="searchbar" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    Buscar cursos
+  </div>
+
+  <h2 class="section">Continúa aprendiendo</h2>
+
+  <section class="course-card">
+    <div class="course-kicker">Inglés</div>
+    <div class="course-title">Inglés para atención al cliente</div>
+    <p class="course-sub">Temporada 1 · Episodio 1: Saludar y preguntar</p>
+    <svg class="course-art" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M20 78 v-14 a40 40 0 0 1 80 0 v14" fill="none" stroke="#a78bfa" stroke-width="11" stroke-linecap="round"/>
+      <rect x="10" y="70" width="24" height="36" rx="11" fill="#8b5cf6"/>
+      <rect x="86" y="70" width="24" height="36" rx="11" fill="#8b5cf6"/>
+      <path d="M98 106 q0 10 -16 10 h-8" fill="none" stroke="#a78bfa" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="90" cy="118" r="5" fill="#5eead4"/>
+      <g>
+        <rect x="38" y="34" width="46" height="34" rx="12" fill="#34d399"/>
+        <path d="M50 68 l-2 12 l14 -10" fill="#34d399"/>
+        <circle cx="51" cy="51" r="4.4" fill="#ecfdf5"/><circle cx="63" cy="51" r="4.4" fill="#ecfdf5"/><circle cx="75" cy="51" r="4.4" fill="#ecfdf5"/>
+      </g>
+    </svg>
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <div class="progress-pct">25 %</div>
+    </div>
+    <button class="btn-mint" id="btn-start-home" type="button">▶&nbsp; Continuar lección</button>
+  </section>
+
+  <div class="stats-row">
+    <div class="stat"><b>8</b><span>Temporadas</span></div>
+    <div class="stat"><b>15</b><span>Decisiones en el Ep. 1</span></div>
+    <div class="stat"><b>12</b><span>Frases reales de tienda</span></div>
+  </div>
+
+  <h3 class="section">Temporada 1 · La tienda</h3>
+  <div class="ep-list">
+    <button class="ep playable" id="ep1-btn" type="button">
+      <div class="num">1</div>
+      <div>
+        <div class="ep-t">El cliente que entra</div>
+        <div class="ep-s">Saludar y preguntar · Historia interactiva</div>
+      </div>
+      <div class="ep-state">▶ JUGAR</div>
+    </button>
+    <div class="ep locked">
+      <div class="num">2</div>
+      <div>
+        <div class="ep-t">El precio y los números</div>
+        <div class="ep-s">Decir precios sin trabarte</div>
+      </div>
+      <div class="ep-state">🔒</div>
+    </div>
+    <div class="ep locked">
+      <div class="num">3</div>
+      <div>
+        <div class="ep-t">“Es muy caro”</div>
+        <div class="ep-s">La objeción de precio</div>
+      </div>
+      <div class="ep-state">🔒</div>
+    </div>
+    <div class="ep locked">
+      <div class="num">4</div>
+      <div>
+        <div class="ep-t">Cerrar la venta</div>
+        <div class="ep-s">Envolver, cobrar y despedir</div>
+      </div>
+      <div class="ep-state">🔒</div>
+    </div>
+  </div>
+
+  <h3 class="section">Próximas temporadas</h3>
+  <div id="seasons-list"></div>
+
+  <p class="foot-note">KELO Academy · Inglés cinematográfico<br>Historias reales del Bronx, decisiones en segundos.</p>
+</main>
+
+<!-- ================= GAME ================= -->
+<main class="wrap hidden" id="screen-game">
+  <div class="brand" style="padding-bottom:8px;">
+    <div class="logo-k" style="width:44px;height:44px;font-size:25px;border-radius:13px;">K</div>
+    <div>
+      <h1 style="font-size:20px;">Episodio 1 · El cliente que entra</h1>
+      <div class="tag">Lección: Saludar y preguntar</div>
+    </div>
+  </div>
+
+  <!-- Intro -->
+  <div id="game-intro">
+    <div class="intro-card">
+      <div class="ep-k">Temporada 1 · La tienda · Bronx, NY</div>
+      <h2>9:00 a.m. Abriste la tienda. Ella está por entrar.</h2>
+      <p>Eres el vendedor. Mrs. Johnson busca un regalo para su hija y solo habla inglés. Cada decisión tuya sube o baja la venta. Piensa rápido: el reloj no perdona.</p>
+      <div class="intro-rules">
+        <div>⏱ <b>Decide en segundos.</b> La barra se acorta en cada escena. Si se acaba el tiempo, cuenta como error.</div>
+        <div>♥ <b>Tienes 3 corazones.</b> Cada error te cuesta uno y enfría a la clienta.</div>
+        <div>🔥 <b>Encadena aciertos</b> y el combo multiplica tus puntos y tu XP.</div>
+        <div>💬 <b>Cada frase correcta es tuya:</b> queda guardada con su significado y cómo se pronuncia.</div>
+      </div>
+      <button class="btn-mint" id="btn-begin" type="button">▶&nbsp; Empezar la historia</button>
+      <button class="btn-ghost" id="btn-back-home1" type="button" style="margin-top:10px;">Volver al inicio</button>
+    </div>
+  </div>
+
+  <!-- Play area -->
+  <div id="play-area" class="hidden">
+    <div class="hud">
+      <div class="hearts" id="hearts" aria-label="Corazones"></div>
+      <div class="hud-chip" id="points-chip">⭐ 0 pts</div>
+      <div class="hud-chip xp" id="xp-chip">XP 0</div>
+      <div class="hud-chip combo hidden" id="combo-chip">🔥 COMBO ×1</div>
+      <div class="meter-wrap">
+        <div class="meter-labels"><span>💰 MEDIDOR DE VENTA</span><b id="meter-pct">45%</b></div>
+        <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+      </div>
+    </div>
+    <div class="step-label" id="step-label">Escena 1 de 15</div>
+
+    <div class="stage" id="stage">
+      <div class="camera" id="camera">
+        <div class="scene-bg scene-store" id="scene-bg">
+          <div class="shelves" id="shelves">
+            <div class="shelf"><div class="gem" style="background:#f472b6"></div><div class="gem" style="background:#5eead4"></div><div class="gem" style="background:#fbbf24"></div></div>
+            <div class="shelf"><div class="gem" style="background:#93c5fd"></div><div class="gem" style="background:#f472b6"></div><div class="gem" style="background:#a78bfa"></div></div>
+            <div class="shelf"><div class="gem" style="background:#fbbf24"></div><div class="gem" style="background:#5eead4"></div><div class="gem" style="background:#93c5fd"></div></div>
+          </div>
+          <div class="counter-bar"></div>
+        </div>
+        <div class="product hidden" id="product">
+          <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
+            <g stroke="#e9d5ff" stroke-width="3" fill="none"><path d="M38 14 v14"/><path d="M82 14 v14"/></g>
+            <path d="M38 28 l-11 20 a11 13 0 0 0 22 0 z" fill="#c084fc" stroke="#f5d0fe" stroke-width="2.5"/>
+            <path d="M82 28 l-11 20 a11 13 0 0 0 22 0 z" fill="#c084fc" stroke="#f5d0fe" stroke-width="2.5"/>
+            <circle cx="38" cy="44" r="4" fill="#fdf4ff"/><circle cx="82" cy="44" r="4" fill="#fdf4ff"/>
+          </svg>
+          <span class="sparkle" style="left:-14px;top:2px;">✦</span>
+          <span class="sparkle" style="right:-10px;top:16px;animation-delay:.35s;">✦</span>
+          <span class="sparkle" style="left:44px;top:-12px;animation-delay:.7s;">✦</span>
+          <div><span class="price-tag" id="price-tag">$189</span></div>
+        </div>
+        <div class="client" id="client">
+          <svg width="104" height="128" viewBox="0 0 104 128" aria-hidden="true">
+            <circle cx="52" cy="30" r="21" fill="#f2c29b"/>
+            <path d="M31 30 a21 21 0 0 1 42 0 l0 -6 a21 15 0 0 0 -42 0 z" fill="#4b3621"/>
+            <circle cx="45" cy="29" r="2.6" fill="#1f2937"/><circle cx="59" cy="29" r="2.6" fill="#1f2937"/>
+            <path id="mouth" d="M45 40 q7 6 14 0" stroke="#7c2d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M52 51 c-17 0 -24 13 -26 34 l-2 30 a6 6 0 0 0 6 7 h44 a6 6 0 0 0 6 -7 l-2 -30 c-2 -21 -9 -34 -26 -34z" fill="#7c3aed"/>
+            <path d="M40 58 q12 8 24 0 l-3 10 h-18z" fill="#5eead4" opacity=".85"/>
+          </svg>
+          <div><span class="name-tag">Mrs. Johnson · clienta</span></div>
+        </div>
+        <div class="you-badge">
+          <div class="face">K</div>
+          <span>TÚ · vendedor</span>
+        </div>
+      </div>
+      <div class="clock">9:0<span id="clock-min">0</span> AM</div>
+      <div class="loc-tag">📍 El Bronx · Tu tienda</div>
+      <div class="flash-red" id="flash-red"></div>
+      <div class="bubble">
+        <div class="who" id="bubble-who">Narrador</div>
+        <p id="bubble-text"></p>
+      </div>
+    </div>
+
+    <div class="timer-wrap" id="timer-wrap">
+      <div class="timer-head">
+        <span class="decide" id="decide-label">¿Qué dices?</span>
+        <span class="secs" id="secs-label">6.0s</span>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+    </div>
+    <p class="prompt-es" id="prompt-es"></p>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+</main>
+
+<!-- ================= RESULTS ================= -->
+<main class="wrap hidden" id="screen-results">
+  <div class="brand">
+    <div class="logo-k">K</div>
+    <div>
+      <h1>KELO Academy</h1>
+      <div class="tag">Fin del Episodio 1</div>
+    </div>
+    <div class="avatar-k">K</div>
+  </div>
+
+  <div class="ending-banner" id="ending-banner"></div>
+
+  <div class="grade-hero">
+    <div class="grade-letter" id="grade-letter">S</div>
+    <h2 id="grade-title">¡Venta cerrada!</h2>
+    <p id="grade-sub"></p>
+  </div>
+
+  <div class="result-stats">
+    <div class="stat"><b id="r-xp">0</b><span>XP ganado</span></div>
+    <div class="stat"><b id="r-points">0</b><span>Puntos</span></div>
+    <div class="stat"><b id="r-acc">0%</b><span>Aciertos</span></div>
+    <div class="stat"><b id="r-combo">×1</b><span>Mejor combo</span></div>
+  </div>
+
+  <h3 class="section">💬 Tus frases aprendidas (<span id="learned-count">0</span>)</h3>
+  <div class="learned-list" id="learned-list"></div>
+  <p class="prompt-es" id="no-phrases" style="display:none;">Esta vez no ganaste frases. Reintenta y saluda como un pro desde la primera escena.</p>
+
+  <div class="btn-stack">
+    <button class="btn-mint" id="btn-retry" type="button">↻&nbsp; Reintentar episodio</button>
+    <button class="btn-ghost" id="btn-back-home2" type="button">Volver a KELO Academy</button>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Seasons (home) ---------- */
+  var seasons = [
+    {n:2, ico:"🎯", t:"Ventas y cierre", s:"Objeciones, upsell y cobrar sin miedo"},
+    {n:3, ico:"🛵", t:"Delivery y la calle", s:"Direcciones, entregas y puntos de encuentro"},
+    {n:4, ico:"📱", t:"Teléfono y WhatsApp", s:"Mensajes y llamadas con clientes"},
+    {n:5, ico:"💼", t:"Trabajo y entrevistas", s:"Conseguir el trabajo que quieres"},
+    {n:6, ico:"🏦", t:"Dinero y banco", s:"Cuentas, pagos y reclamos"},
+    {n:7, ico:"🚑", t:"Salud y emergencias", s:"Frases que importan cuando urge"},
+    {n:8, ico:"✈️", t:"Viajes", s:"Aeropuerto, hotel y moverte en inglés"}
+  ];
+  var sl = document.getElementById('seasons-list');
+  seasons.forEach(function(s){
+    var d = document.createElement('div');
+    d.className = 'season';
+    d.innerHTML = '<div class="s-ico">'+s.ico+'</div><div><div class="s-t">Temporada '+s.n+' · '+s.t+'</div><div class="s-s">'+s.s+'</div></div><div class="soon">PRÓXIMAMENTE 🔒</div>';
+    sl.appendChild(d);
+  });
+
+  /* ---------- Script ---------- */
+  // options: [text, isCorrect]
+  var STEPS = [
+    { scene:'store', who:'Narrador', bubble:'La campana de la puerta suena. Entra una clienta mirando los aretes del mostrador…',
+      decide:'¿Qué dices?', prompt:'Son las 9:00 a.m. La primera impresión lo es todo. Salúdala en inglés:',
+      options:[["Good morning! Welcome in.",1],["What do you want?",0],["Hey, you.",0]],
+      phrase:{en:"Good morning! Welcome in.", es:"Buenos días. ¡Bienvenida!", pron:"Se dice: “gud mórning, uélcom in”"},
+      good:'Mrs. Johnson sonríe. Entraste con el pie derecho: un saludo cálido abre cualquier venta.',
+      bad:'Ella se enfría al instante. En una tienda, saludar mal es perder la venta antes de empezar. Lo correcto era: “Good morning! Welcome in.”' },
+
+    { scene:'store', who:'Tú piensas…', bubble:'Ella se acerca al mostrador. Es tu momento de ofrecer ayuda sin presionarla.',
+      decide:'¿Qué dices?', prompt:'Ofrece tu ayuda como lo haría un vendedor profesional:',
+      options:[["How can I help you today?",1],["Buy something?",0],["Wait there.",0]],
+      phrase:{en:"How can I help you today?", es:"¿Cómo puedo ayudarle hoy?", pron:"Se dice: “jau can ai jelp iu tudéi”"},
+      good:'“Perfecto”, piensa ella. Preguntar así la hace sentir atendida, no perseguida.',
+      bad:'Sonó a orden, no a ayuda. La frase que abre puertas es: “How can I help you today?”' },
+
+    { scene:'counter', who:'Mrs. Johnson', bubble:'“I\'m looking for a gift for my daughter.”',
+      decide:'¿Qué respondes?', prompt:'Dijo: “Estoy buscando un regalo para mi hija”. Responde y sigue la conversación:',
+      options:[["Of course. What does she like?",1],["No gifts here.",0],["Daughter? Okay.",0]],
+      phrase:{en:"Of course. What does she like?", es:"Por supuesto. ¿Qué le gusta a ella?", pron:"Se dice: “of cors, uat das shi laik”"},
+      good:'Le preguntas por los gustos de la hija. Eso es vender: primero escuchas, después muestras.',
+      bad:'La conversación casi muere ahí. Preguntar “What does she like?” mantiene viva la venta.' },
+
+    { type:'micro', scene:'counter', who:'¡Escucha rápida!', bubble:'Ella dijo “a gift for my daughter”. Si no escuchas, vendes mal.',
+      decide:'Decisión rápida', prompt:'Toca la palabra correcta: ¿para quién es el regalo?',
+      options:[["DAUGHTER",1],["SON",0],["MOTHER",0]], microSecs:4,
+      good:'¡Oído fino! Es para su hija (daughter). Escuchar bien es la mitad de la venta.',
+      bad:'Era “daughter” — su hija. En inglés real, una palabra cambia todo el regalo.' },
+
+    { scene:'product', who:'Narrador', bubble:'Caminas al mostrador de aretes. Los de moissanita brillan bajo la luz.',
+      decide:'¿Qué dices?', prompt:'Presenta el producto estrella como un experto:',
+      options:[["These earrings are very popular.",1],["Take this.",0],["Expensive, yes?",0]],
+      phrase:{en:"These earrings are very popular.", es:"Estos aretes son muy populares.", pron:"Se dice: “dis írings ar veri pópiular”"},
+      good:'Ella mira los aretes con interés. “Very popular” es prueba social: si otros los quieren, ella también.',
+      bad:'Presentar sin ganas mata el deseo. La frase ganadora: “These earrings are very popular.”' },
+
+    { scene:'product', who:'Mrs. Johnson', bubble:'“How much is it?” — pregunta mirando la etiqueta.',
+      decide:'¿Qué respondes?', prompt:'Preguntó el precio. Dilo completo y con seguridad, en inglés:',
+      options:[["It's one hundred eighty-nine dollars.",1],["Cheap, cheap.",0],["Look at the tag.",0]],
+      phrase:{en:"It's one hundred eighty-nine dollars.", es:"Cuesta ciento ochenta y nueve dólares.", pron:"Se dice: “its uan jándred éiti-nain dólars”"},
+      good:'Precio dicho de frente, sin dudar. La seguridad vende tanto como el producto.',
+      bad:'Los precios se dicen completos y sin miedo: “It\'s one hundred eighty-nine dollars.”' },
+
+    { type:'micro', scene:'product', who:'¡Ojo rápido!', bubble:'La etiqueta marca el precio. Tu memoria tiene 4 segundos.',
+      decide:'Decisión rápida', prompt:'Toca el número exacto que dice la etiqueta:',
+      options:[["189",1],["198",0],["819",0]], microSecs:4,
+      good:'¡Exacto! 189. Confundir un dígito con un cliente real te cuesta dinero.',
+      bad:'Era 189. Ojo con 198 y 819: en inglés los números se escuchan parecidos y se cobran distinto.' },
+
+    { scene:'counter', who:'Mrs. Johnson', bubble:'“That\'s too expensive.” — dice, alejando un poco la caja.',
+      decide:'¿Qué respondes?', prompt:'Objeción de precio: el momento que separa al vendedor del que solo atiende. Responde:',
+      options:[["I understand. We also have this one for ninety-nine.",1],["Then leave.",0],["Price is price.",0]],
+      phrase:{en:"I understand. We also have this one for ninety-nine.", es:"Entiendo. También tenemos este otro por noventa y nueve.", pron:"Se dice: “ai anderstand, ui olso jav dis uan for náinti-nain”"},
+      good:'Empatía + alternativa. No peleaste con el precio: le diste una salida que sigue siendo venta.',
+      bad:'Con “price is price” la clienta se va. La jugada pro: entender y ofrecer la opción de $99.' },
+
+    { scene:'product', who:'Narrador', bubble:'Le muestras el modelo de $99 junto al de $189. Ambos brillan bajo la luz.',
+      decide:'¿Qué dices?', prompt:'Compara los dos modelos y defiende el brillo del más económico:',
+      options:[["This one is smaller, but it sparkles the same.",1],["This one is ugly.",0],["Smaller is worse.",0]],
+      phrase:{en:"This one is smaller, but it sparkles the same.", es:"Este es más pequeño, pero brilla igual.", pron:"Se dice: “dis uan is smóler, bat it spárkols de seim”"},
+      good:'Ella acerca el de $99 a la luz. Comparar con honestidad crea confianza, y la confianza cierra.',
+      bad:'Nunca hables mal de tu propio producto. Compara a favor: “smaller, but it sparkles the same.”' },
+
+    { type:'micro', scene:'product', who:'¡Palabra clave!', bubble:'Acabas de usar la palabra que vende joyas: la del brillo.',
+      decide:'Decisión rápida', prompt:'Toca la palabra que significa “brilla” en inglés:',
+      options:[["SPARKLES",1],["SMALLER",0],["CLOSER",0]], microSecs:4,
+      good:'¡Eso! “Sparkles” = brilla. Esa palabra, en una joyería, vale dinero.',
+      bad:'Era “sparkles” — brilla. “Smaller” es más pequeño y “closer” es más cerca.' },
+
+    { scene:'counter', who:'Mrs. Johnson', bubble:'“Hmm, I\'m not sure.” — duda, con los aretes todavía en la mano.',
+      decide:'¿Qué respondes?', prompt:'Está dudando. Nada de presión: dale tiempo y una razón para acercarse al producto:',
+      options:[["Take your time. Would you like to see it closer?",1],["Hurry up, decide.",0],["Don't touch anything.",0]],
+      phrase:{en:"Take your time. Would you like to see it closer?", es:"Tómese su tiempo. ¿Quiere verlo más de cerca?", pron:"Se dice: “teik ior taim, wud iu laik tu si it clóuser”"},
+      good:'Respira. Le diste tiempo y ahora lo mira de cerca: cuando el cliente toca el producto, ya casi es suyo.',
+      bad:'Presionar a alguien que duda lo espanta. “Take your time” baja la guardia y acerca la venta.' },
+
+    { scene:'register', who:'Narrador', bubble:'Ella sonríe y asiente: “Okay, I\'ll take it.” La venta respira. Falta el toque final.',
+      decide:'¿Qué dices?', prompt:'Es un regalo para su hija. Ofrece el detalle que convierte una compra en un recuerdo:',
+      options:[["Would you like me to wrap it as a gift?",1],["Pay now, fast.",0],["No bag for you.",0]],
+      phrase:{en:"Would you like me to wrap it as a gift?", es:"¿Quiere que se lo envuelva para regalo?", pron:"Se dice: “wud iu laik mi tu rap it as a gift”"},
+      good:'¡Clase! Ofrecer la envoltura hace sentir que compró algo especial, no solo unos aretes.',
+      bad:'Era el momento del detalle, no de la prisa: “Would you like me to wrap it as a gift?”' },
+
+    { scene:'register', who:'Narrador', bubble:'Caja envuelta, lazo listo. Llegó la hora de cobrar.',
+      decide:'¿Qué dices?', prompt:'Pregunta la forma de pago y menciona las opciones de tu tienda:',
+      options:[["Cash or card? We accept cash, card, and Zelle.",1],["Money now.",0],["Only gold coins.",0]],
+      phrase:{en:"Cash or card? We accept cash, card, and Zelle.", es:"¿Efectivo o tarjeta? Aceptamos efectivo, tarjeta y Zelle.", pron:"Se dice: “cash or card, ui acépt cash, card and zel”"},
+      good:'Cobro claro, opciones claras. Nombrar Zelle le quitó cualquier fricción al pago.',
+      bad:'Cobrar también se hace con palabras: “Cash or card? We accept cash, card, and Zelle.”' },
+
+    { scene:'register', who:'Mrs. Johnson', bubble:'Paga y toma la caja con una sonrisa. “I hope she likes it.”',
+      decide:'¿Qué respondes?', prompt:'Ella dice: “Espero que le guste”. Asegúrale que eligió bien:',
+      options:[["Great choice. She'll love it.",1],["Whatever, bye.",0],["She will hate it.",0]],
+      phrase:{en:"Great choice. She'll love it.", es:"Gran elección. Le va a encantar.", pron:"Se dice: “greit chois, shil lov it”"},
+      good:'Le confirmaste la compra. Un cliente seguro hoy es un cliente que vuelve mañana.',
+      bad:'Tras pagar, el cliente necesita escuchar que eligió bien: “Great choice. She\'ll love it.”' },
+
+    { scene:'door', who:'Narrador', bubble:'La acompañas a la puerta. La campana está a punto de sonar otra vez…',
+      decide:'¿Qué dices?', prompt:'Última frase de la escena. Despídete como se despide a alguien que quieres que regrese:',
+      options:[["Thank you for coming in. Have a great day!",1],["Go now.",0],["Come back never.",0]],
+      phrase:{en:"Thank you for coming in. Have a great day!", es:"Gracias por venir. ¡Que tenga un gran día!", pron:"Se dice: “zank iu for cámin in, jav a greit dei”"},
+      good:'Despedida de oro. Así termina una venta que se convierte en recomendación.',
+      bad:'La despedida es la última impresión: “Thank you for coming in. Have a great day!”' }
+  ];
+
+  /* ---------- State ---------- */
+  var S = {};
+  function resetState(){
+    S = { idx:0, hearts:3, meter:45, points:0, xp:0, streak:0, bestCombo:1, correct:0, learned:[], timerId:null, deadline:0, duration:0, locked:false };
+  }
+  resetState();
+
+  var $ = function(id){ return document.getElementById(id); };
+  var homeEl=$('screen-home'), gameEl=$('screen-game'), resEl=$('screen-results');
+  var stage=$('stage'), sceneBg=$('scene-bg'), clientEl=$('client'), productEl=$('product'),
+      bubbleWho=$('bubble-who'), bubbleText=$('bubble-text'),
+      optionsEl=$('options'), feedbackEl=$('feedback'),
+      timerFill=$('timer-fill'), secsLabel=$('secs-label'),
+      heartsEl=$('hearts'), pointsChip=$('points-chip'), xpChip=$('xp-chip'), comboChip=$('combo-chip'),
+      meterFill=$('meter-fill'), meterPct=$('meter-pct'), stepLabel=$('step-label'),
+      flashRed=$('flash-red'), decideLabel=$('decide-label'), promptEs=$('prompt-es'), clockMin=$('clock-min');
+
+  function showScreen(which){
+    homeEl.classList.toggle('hidden', which!=='home');
+    gameEl.classList.toggle('hidden', which!=='game');
+    resEl.classList.toggle('hidden', which!=='results');
+    window.scrollTo(0,0);
+  }
+  function startEpisode(){
+    resetState();
+    showScreen('game');
+    $('game-intro').classList.remove('hidden');
+    $('play-area').classList.add('hidden');
+    stopTimer();
+  }
+  $('btn-start-home').addEventListener('click', startEpisode);
+  $('ep1-btn').addEventListener('click', startEpisode);
+  $('btn-retry').addEventListener('click', function(){ startEpisode(); beginPlay(); });
+  $('btn-back-home1').addEventListener('click', function(){ showScreen('home'); });
+  $('btn-back-home2').addEventListener('click', function(){ showScreen('home'); });
+  $('btn-begin').addEventListener('click', beginPlay);
+
+  function beginPlay(){
+    $('game-intro').classList.add('hidden');
+    $('play-area').classList.remove('hidden');
+    clientEl.classList.remove('enter'); void clientEl.offsetWidth; clientEl.classList.add('enter');
+    updateHUD();
+    renderStep();
+  }
+
+  /* ---------- Typewriter ---------- */
+  var typeId=null;
+  function typewrite(text){
+    if(typeId) clearInterval(typeId);
+    bubbleText.innerHTML='';
+    var i=0;
+    var cur=document.createElement('span'); cur.className='cursor'; bubbleText.appendChild(cur);
+    typeId=setInterval(function(){
+      if(i>=text.length){ clearInterval(typeId); typeId=null; if(cur.parentNode) cur.parentNode.removeChild(cur); return; }
+      cur.insertAdjacentText('beforebegin', text.charAt(i)); i++;
+    }, 16);
+  }
+
+  /* ---------- HUD ---------- */
+  function updateHUD(){
+    var h='';
+    for(var i=0;i<3;i++){ h += '<span class="'+(i<S.hearts?'':'off')+'">♥</span>'; }
+    heartsEl.innerHTML=h;
+    pointsChip.textContent='⭐ '+S.points+' pts';
+    xpChip.textContent='XP '+S.xp;
+    var mult = multiplier();
+    if(S.streak>=2){ comboChip.classList.remove('hidden'); comboChip.textContent='🔥 RACHA '+S.streak+' · COMBO ×'+mult; }
+    else comboChip.classList.add('hidden');
+    meterFill.style.width=S.meter+'%';
+    meterPct.textContent=S.meter+'%';
+    stepLabel.textContent='Escena '+(S.idx+1)+' de '+STEPS.length;
+    clockMin.textContent = Math.min(9, Math.floor(S.idx/2));
+  }
+  function multiplier(){ return Math.min(4, 1 + Math.floor(S.streak/3)); }
+  function setMouth(kind){
+    var m=document.getElementById('mouth');
+    if(!m) return;
+    if(kind==='happy') m.setAttribute('d','M45 38 q7 8 14 0');
+    else if(kind==='sad') m.setAttribute('d','M45 43 q7 -6 14 0');
+    else m.setAttribute('d','M45 41 q7 2 14 0');
+  }
+  function setScene(name){
+    sceneBg.className='scene-bg scene-'+(name==='store'?'store':name);
+    productEl.classList.toggle('hidden', !(name==='product'));
+    $('shelves').style.opacity = (name==='store') ? '.85' : '.35';
+  }
+
+  /* ---------- Timer ---------- */
+  function stopTimer(){ if(S.timerId){ cancelAnimationFrame(S.timerId); S.timerId=null; } }
+  function startTimer(seconds){
+    stopTimer();
+    S.duration=seconds*1000; S.deadline=performance.now()+S.duration;
+    function tick(now){
+      var left=S.deadline-now;
+      if(left<=0){ timerFill.style.width='0%'; secsLabel.textContent='0.0s'; secsLabel.classList.add('low'); timerFill.classList.add('low'); S.timerId=null; onTimeout(); return; }
+      var pct=(left/S.duration)*100;
+      timerFill.style.width=pct+'%';
+      secsLabel.textContent=(left/1000).toFixed(1)+'s';
+      var low = left<2000;
+      secsLabel.classList.toggle('low', low); timerFill.classList.toggle('low', low);
+      S.timerId=requestAnimationFrame(tick);
+    }
+    S.timerId=requestAnimationFrame(tick);
+  }
+
+  /* ---------- Confetti ---------- */
+  function confetti(){
+    var colors=['#34d399','#5eead4','#fbbf24','#a78bfa','#f472b6'];
+    for(var i=0;i<22;i++){
+      var p=document.createElement('div');
+      p.className='particle';
+      p.style.left=(8+Math.random()*84)+'%';
+      p.style.top=(6+Math.random()*20)+'%';
+      p.style.background=colors[i%colors.length];
+      p.style.animationDelay=(Math.random()*0.25)+'s';
+      stage.appendChild(p);
+      (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1600); })(p);
+    }
+  }
+
+  /* ---------- Render step ---------- */
+  function shuffle(arr){
+    var a=arr.slice();
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function renderStep(){
+    var step=STEPS[S.idx];
+    S.locked=false;
+    feedbackEl.className='feedback'; feedbackEl.innerHTML='';
+    setScene(step.scene);
+    setMouth('neutral');
+    bubbleWho.textContent=step.who;
+    bubbleWho.className='who'+(step.who.indexOf('Johnson')>-1?' client-who':'');
+    typewrite(step.bubble);
+    decideLabel.textContent=step.decide;
+    promptEs.textContent=step.prompt;
+    optionsEl.className='options'+(step.type==='micro'?' micro':'');
+    optionsEl.innerHTML='';
+    shuffle(step.options).forEach(function(op){
+      var b=document.createElement('button');
+      b.type='button'; b.className='opt'; b.textContent=op[0];
+      b.addEventListener('click', function(){ answer(op[1]===1, b); });
+      optionsEl.appendChild(b);
+    });
+    updateHUD();
+    var secs = step.type==='micro' ? (step.microSecs||4) : Math.max(3.5, 6 - S.idx*0.18);
+    startTimer(secs);
+  }
+
+  function lockOptions(chosenBtn, correctText){
+    var btns=optionsEl.querySelectorAll('.opt');
+    btns.forEach(function(b){
+      b.disabled=true;
+      if(b.textContent===correctText) b.classList.add('correct');
+      else if(b===chosenBtn) b.classList.add('wrong');
+    });
+  }
+  function correctTextOf(step){
+    for(var i=0;i<step.options.length;i++) if(step.options[i][1]===1) return step.options[i][0];
+    return '';
+  }
+
+  function answer(isCorrect, btn){
+    if(S.locked) return;
+    S.locked=true; stopTimer();
+    var step=STEPS[S.idx];
+    lockOptions(btn, correctTextOf(step));
+    if(isCorrect) onCorrect(step); else onWrong(step, false);
+    setTimeout(nextStep, 2100);
+  }
+  function onTimeout(){
+    if(S.locked) return;
+    S.locked=true;
+    var step=STEPS[S.idx];
+    lockOptions(null, correctTextOf(step));
+    onWrong(step, true);
+    setTimeout(nextStep, 2100);
+  }
+
+  function onCorrect(step){
+    var mult=multiplier();
+    S.streak++; S.correct++;
+    var mult2=multiplier();
+    if(mult2>S.bestCombo) S.bestCombo=mult2;
+    var gain=(step.type==='micro'?60:100)*mult2;
+    S.points+=gain; S.xp+=Math.round(gain/5);
+    S.meter=Math.min(100, S.meter + (step.type==='micro'?4:7));
+    setMouth('happy');
+    stage.classList.remove('pulse-ok'); void stage.offsetWidth; stage.classList.add('pulse-ok');
+    confetti();
+    var html='<div class="fb-head">✅ ¡Correcto! +'+gain+' pts'+(mult2>1?' (combo ×'+mult2+')':'')+'</div><div class="fb-story">'+step.good+'</div>';
+    if(step.phrase){
+      S.learned.push(step.phrase);
+      html+='<div class="phrase-earned"><div class="pe-label">Frase ganada</div><div class="pe-en">“'+step.phrase.en+'”</div><div class="pe-es">'+step.phrase.es+'</div><div class="pe-pron">🔊 '+step.phrase.pron+'</div></div>';
+    }
+    feedbackEl.className='feedback show good'; feedbackEl.innerHTML=html;
+    updateHUD();
+  }
+  function onWrong(step, timedOut){
+    S.streak=0;
+    if(S.hearts>0) S.hearts--;
+    S.meter=Math.max(0, S.meter - (step.type==='micro'?6:10));
+    setMouth('sad');
+    stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
+    flashRed.classList.remove('on'); void flashRed.offsetWidth; flashRed.classList.add('on');
+    var head = timedOut ? '⏰ ¡Se acabó el tiempo!' : '❌ Esa no era…';
+    feedbackEl.className='feedback show bad';
+    feedbackEl.innerHTML='<div class="fb-head">'+head+' Pierdes un corazón ♥</div><div class="fb-story">'+step.bad+'</div>';
+    updateHUD();
+  }
+
+  function nextStep(){
+    S.idx++;
+    if(S.idx>=STEPS.length){ finish(); return; }
+    renderStep();
+    stage.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  /* ---------- Results ---------- */
+  function finish(){
+    stopTimer();
+    var total=STEPS.length;
+    var acc=Math.round((S.correct/total)*100);
+    var win = S.meter>=55;
+    var grade = S.correct>=14?'S':(S.correct>=11?'A':(S.correct>=8?'B':'C'));
+    var banner=$('ending-banner');
+    if(win){
+      banner.className='ending-banner win';
+      banner.innerHTML='🎉 <b>FINAL: VENTA CERRADA.</b> Mrs. Johnson sale con la caja envuelta y una sonrisa. Volverá — y traerá a sus amigas.';
+      $('grade-title').textContent='¡Venta cerrada!';
+      $('grade-sub').textContent='Atendiste a Mrs. Johnson en inglés de principio a fin: saludo, precio, objeción y cierre. Eso es exactamente lo que pasa en una tienda real del Bronx.';
+    } else {
+      banner.className='ending-banner lose';
+      banner.innerHTML='🚪 <b>FINAL: LA CLIENTA SE FUE.</b> El medidor de venta quedó en '+S.meter+'%. Mrs. Johnson salió sin comprar… esta vez. Cada frase que sí ganaste te acerca al cierre.';
+      $('grade-title').textContent='La venta se escapó';
+      $('grade-sub').textContent='La clienta necesitaba más confianza: saludos cálidos, precios seguros y cero presión. Reintenta y mantén el medidor de venta sobre 55%.';
+    }
+    var gl=$('grade-letter');
+    gl.textContent=grade;
+    gl.style.background = grade==='S' ? 'linear-gradient(180deg,#fde68a,#f59e0b)' : (grade==='A' ? 'linear-gradient(180deg,#6ee7b7,#10b981)' : (grade==='B' ? 'linear-gradient(180deg,#93c5fd,#3b82f6)' : 'linear-gradient(180deg,#d1d5db,#6b7280)'));
+    gl.style.webkitBackgroundClip='text'; gl.style.backgroundClip='text'; gl.style.color='transparent';
+    $('r-xp').textContent=S.xp;
+    $('r-points').textContent=S.points;
+    $('r-acc').textContent=acc+'%';
+    $('r-combo').textContent='×'+S.bestCombo;
+    $('learned-count').textContent=S.learned.length;
+    var list=$('learned-list'); list.innerHTML='';
+    S.learned.forEach(function(p){
+      var d=document.createElement('div'); d.className='learned-item';
+      d.innerHTML='<div class="li-en">“'+p.en+'”</div><div class="li-es">'+p.es+'</div><div class="li-pron">🔊 '+p.pron+'</div>';
+      list.appendChild(d);
+    });
+    $('no-phrases').style.display = S.learned.length? 'none':'block';
+    showScreen('results');
+    if(win) setTimeout(function(){ /* celebratory scroll top */ window.scrollTo(0,0); }, 50);
+  }
+})();
+</script>
+</body>
+</html>

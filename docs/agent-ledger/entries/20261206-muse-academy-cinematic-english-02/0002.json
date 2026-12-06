@@ -1,0 +1,33 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-02",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/academy-cinematic-english",
+  "base": "716b459136e7f18e349b4361bdf84ad5fb8e99a6",
+  "summary": "Reproductor del Episodio 1 publicado en la rama; merge a main autorizado por el fundador",
+  "paths": [
+    "site/academy/cinematic-english/",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "site/academy/cinematic-english/index.html: piloto jugable autocontenido (15 decisiones, medidor, racha, corazones, finales)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "GET /user con credencial del conector",
+      "result": "PASS",
+      "evidence": "autenticado como kelffren con acceso de escritura verificado al publicar"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-01"
+  ],
+  "next": "Integrar render nativo con progreso, XP y repaso de Academy; producir Episodio 2",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T03:49:02.174Z",
+  "previous": "60a7039b6fc5472947bae54153c7f01699361dbd316104f736de78819f06dc70"
+}

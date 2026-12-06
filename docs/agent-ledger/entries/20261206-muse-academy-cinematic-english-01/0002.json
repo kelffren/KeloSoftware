@@ -1,0 +1,41 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/academy-cinematic-english",
+  "base": "716b459136e7f18e349b4361bdf84ad5fb8e99a6",
+  "summary": "Arquitectura, mapa de 78 episodios y Episodio 1 completo publicados en rama con PR",
+  "paths": [
+    "site/academy/cinematic-english/",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "site/academy/cinematic-english/README.md: concepto serie interactiva, mecánica de decisión constante, constitución 80/20 y KPI",
+    "site/academy/cinematic-english/mapa-curso.json: 8 temporadas, 78 episodios, temporada 1 detallada",
+    "site/academy/cinematic-english/episodio-01.json: 14 decisiones ramificadas, medidor de venta, finales y banco de frases con pronunciación",
+    "Piloto jugable de demostración construido fuera del repo para validación del fundador"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python3 -m json.tool mapa-curso.json episodio-01.json",
+      "result": "PASS",
+      "evidence": "ambos JSON válidos antes de publicar"
+    },
+    {
+      "command": "GET /user y GET /user/repos con el token del conector",
+      "result": "PASS",
+      "evidence": "autenticado como kelffren, push en 21 repos"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261206-chatgpt-academy-cinematic-01"
+  ],
+  "next": "Aprobación del fundador del formato y del piloto; integrar render de escenas en site/academy reutilizando progreso, XP y repaso; producir temporada 1",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T03:37:29.530Z",
+  "previous": "4245c3127d811278e77ec0ee2db5dd2a5c61d3f5c206161d7cb2ba85fc6cc2cd"
+}

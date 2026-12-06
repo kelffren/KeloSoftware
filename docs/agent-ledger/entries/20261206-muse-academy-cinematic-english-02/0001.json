@@ -1,0 +1,25 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-02",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/academy-cinematic-english",
+  "base": "716b459136e7f18e349b4361bdf84ad5fb8e99a6",
+  "summary": "Reproductor jugable del Episodio 1 dentro de Academy y merge a main para previsualizar",
+  "paths": [
+    "site/academy/cinematic-english/",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-01"
+  ],
+  "next": "Subir index.html del piloto a la rama y mergear PR #109 con autorización del fundador",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T03:48:57.174Z",
+  "previous": null
+}
