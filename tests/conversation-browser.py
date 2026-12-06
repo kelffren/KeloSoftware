@@ -77,11 +77,16 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Responder').click()
     page.get_by_text('1 / 5 objetivos').wait_for()
     page.get_by_text('Escucha completada',exact=False).wait_for(timeout=15000)
-    for text in ['yes','how much does it cost','tomorrow','yes']:
+    turns=['yes','how much does it cost','tomorrow','yes']
+    for index,text in enumerate(turns):
         page.locator('#answer').fill(text)
         page.get_by_role('button',name='Responder').click()
-        page.get_by_text('Escucha completada',exact=False).wait_for(timeout=15000)
+        if index<len(turns)-1:
+            page.get_by_text('Escucha completada',exact=False).wait_for(timeout=15000)
+    # The final reply finishes playing before the UI switches to the summary.
+    # The audio status exists but is hidden after that transition.
     page.get_by_text('5 de 5 objetivos').wait_for(timeout=15000)
+    assert 'Escucha completada' in page.locator('#voiceStatus').text_content()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors,errors
     assert not external,external

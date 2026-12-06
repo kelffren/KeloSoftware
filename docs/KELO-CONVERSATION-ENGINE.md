@@ -200,3 +200,9 @@ validada de escenarios, aprendizaje adaptativo, pruebas de alumnos y
 una evaluación articulatoria real. Se recomienda ampliar mediante corpus de
 paráfrasis revisadas, preguntas de aclaración y casos negativos por escenario,
 nunca aceptar todo como correcto ni guardar audio/texto privado automáticamente.
+
+CI inicial v4 (47596511369): ambas respuestas del fundador con audio contextual,
+migración v3→v4 y Vosk offline («my car will not start») PASS. La última espera
+automatizada falló porque la pantalla de llamada se oculta al concluir ya
+reproducido el audio; se corrige el test para esperar el informe visible y
+comprobar el estado final de escucha oculto. No es un fallo de reconocimiento.
