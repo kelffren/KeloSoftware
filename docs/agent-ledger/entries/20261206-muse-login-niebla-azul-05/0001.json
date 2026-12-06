@@ -1,0 +1,26 @@
+{
+  "task": "20261206-muse-login-niebla-azul-05",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/login-elementos-en-su-sitio",
+  "base": "bf757b802b4c8d4acab2cbf279183cbde895a2e6",
+  "summary": "Elementos del login en su sitio; imagen intacta por orden del fundador",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-04"
+  ],
+  "next": "Canvas de niebla fuera del flujo y revertir recorte de imagen; mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T04:46:35.169Z",
+  "previous": null
+}
