@@ -72,11 +72,11 @@ let meter=50,hearts=3,learned=[],timerId=null;
 
 /* Subtítulos sincronizados por clip: [inicio, fin, inglés, español] */
 const SUBS={
-  'entrada.mp4':[[1.2,3.6,'[door bell]','[campana de la puerta]'],[4.2,7,'Good morning…','Buenos días…'],[7.2,10,'(waiting to be greeted)','(esperando que la saluden)']],
-  'saludo-bien.mp4':[[0.8,3.8,'Good morning! What a lovely store.','¡Buenos días! Qué tienda tan bonita.'],[4.4,7.2,"I'm looking for a gift for my daughter.",'Busco un regalo para mi hija.'],[7.6,10,'These earrings are beautiful.','Estos aretes son hermosos.']],
-  'saludo-mal.mp4':[[0.8,3.4,'Hello? …Excuse me?','¿Hola? …¿Disculpe?'],[4,6.8,'Is anyone going to help me?','¿Alguien me va a atender?'],[7.2,10,'Hmm. Maybe I should come back later.','Mmm. Quizás vuelva más tarde.']],
-  'cierre-bien.mp4':[[0.8,3.8,"Oh, she'll love it. Thank you so much!",'¡Le va a encantar! ¡Muchas gracias!'],[4.4,7,'You have been very kind.','Ha sido usted muy amable.'],[7.4,10,'Have a wonderful day!','¡Que tenga un día maravilloso!']],
-  'se-va.mp4':[[0.8,3.4,'Never mind. Goodbye.','No importa. Adiós.'],[4,6.8,"I'll try another store.",'Probaré en otra tienda.'],[7.2,10,'(she leaves without buying)','(se va sin comprar)']]
+  'entrada.mp4':[[1.0,2.6,'Good morning!','¡Buenos días!'],[3.2,5.2,'Hello? Is anyone here?','¿Hola? ¿Hay alguien aquí?'],[5.8,9.6,"I'm looking for a gift for my daughter.",'Busco un regalo para mi hija.']],
+  'saludo-bien.mp4':[[0.9,3.6,'Good morning! What a lovely store.','¡Buenos días! Qué tienda tan bonita.'],[4.2,6.6,"I'm looking for a gift for my daughter.",'Busco un regalo para mi hija.'],[7.0,10,'These earrings are beautiful. How much are they?','Estos aretes son hermosos. ¿Cuánto cuestan?']],
+  'saludo-mal.mp4':[[0.9,3.0,'Hello? Excuse me?','¿Hola? ¿Disculpe?'],[3.6,6.0,'Is anyone going to help me?','¿Alguien me va a atender?'],[6.6,10,'Hmm. Maybe I should come back later.','Mmm. Quizás vuelva más tarde.']],
+  'cierre-bien.mp4':[[0.9,3.8,"Oh, she'll love it! Thank you so much!",'¡Le va a encantar! ¡Muchas gracias!'],[4.3,6.2,'You have been very kind.','Ha sido usted muy amable.'],[6.6,9.6,'Have a wonderful day!','¡Que tenga un día maravilloso!']],
+  'se-va.mp4':[[0.9,3.0,'Never mind. Goodbye.','No importa. Adiós.'],[3.5,5.6,"I'll try another store.",'Probaré en otra tienda.'],[6.0,8.6,'What a shame.','Qué lástima.']]
 };
 let subLang='en',currentClip='';
 const subsEl=document.getElementById('subs');
