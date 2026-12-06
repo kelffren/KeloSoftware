@@ -1,0 +1,29 @@
+{
+  "task": "20261206-muse-login-niebla-azul-05",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/login-elementos-en-su-sitio",
+  "base": "bf757b802b4c8d4acab2cbf279183cbde895a2e6",
+  "summary": "Layout del login corregido sin tocar la imagen",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "canvas de niebla excluido del flujo (era el bloque que empujaba todo hacia abajo)",
+    "imagen revertida a login-hero-v2 tal como aprobó el fundador; titular sin corte"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-04"
+  ],
+  "next": "Verificación del fundador con el hash nuevo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:46:40.169Z",
+  "previous": "b4349543ea15e0a4916dec4e940caa9cdbe912acbd7207334f562a947f55d911"
+}
