@@ -1,0 +1,26 @@
+{
+  "task": "20261206-muse-login-niebla-azul-07",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/login-titular-vivo",
+  "base": "34183ff4b8547d82366defe5fdebe1b5d504fe50",
+  "summary": "Titular vivo: respiración, halo rayo y clic al usuario",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-06"
+  ],
+  "next": "Publicar CSS/JS del titular y mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T04:54:38.365Z",
+  "previous": null
+}
