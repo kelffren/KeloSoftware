@@ -1,0 +1,60 @@
+{
+  "task": "20261206-chatgpt-call-intent-engine-04",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "branch": "agent/chatgpt/conversation-intent-engine",
+  "base": "e4384feadfcbefb719e1a10e2f1918284700bf0d",
+  "summary": "Corrección implementada y verificada localmente; validación humana y publicación beta pendientes",
+  "paths": [
+    "site/academy/conversation/",
+    "scripts/conversation-audio.py",
+    "tests/conversation-engine.test.mjs",
+    "tests/conversation-browser.py",
+    "docs/KELO-CONVERSATION-ENGINE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [
+    "PR #105, commit local 44afb9d8980d07e4a5835ad2c5069b562dd3e5a1. Ambos textos de la captura avanzan a 1/5: flat tire → Is the tire completely flat?; car not working → Could you tell me a little more? y ayuda gramatical opcional.",
+    "Gramática declarativa y prioridades, exclusiones, 58 paráfrasis, 14 conceptos; precio/cita anticipados, nueva fecha, pedidos y preguntas combinados.",
+    "Sin IA generativa en runtime; 76 clips Kokoro pregenerados con telemetría desactivada y sockets bloqueados, caché v4 conserva Vosk; estado y contratos Evergreen v1."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "two exact report fixtures",
+      "result": "PASS",
+      "evidence": "I got a flat tire and my car not working both reach 1/5 with contextual reply"
+    },
+    {
+      "command": "Node regression suites",
+      "result": "PASS",
+      "evidence": "98/98; Core 26/26, 23 manifests/contracts valid"
+    },
+    {
+      "command": "audio decode",
+      "result": "PASS",
+      "evidence": "76/76 indexed clips not silent or clipped; SHA256 07135d2739976fe254974c25e9e876af0d3b19589a646eb2c63b1a11c82ee40b"
+    },
+    {
+      "command": "physical conversation with founder",
+      "result": "NOT_RUN",
+      "evidence": "Requires founder on handset"
+    }
+  ],
+  "blockers": [
+    "CI browser and Pages not verified yet; physical acceptance with human speech and wider coverage pending. Rules are domain-bound, not open-domain."
+  ],
+  "related": [
+    "20261206-chatgpt-call-natural-voice-03/0002"
+  ],
+  "next": "Review PR checks, merge and verify HTTPS beta, test human phrasing; extend reviewed corpus for uncovered variants.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-06T02:06:27.550Z",
+  "previous": "010c6749366c1b1ee9bcb3bb7079940db97603269761be8dc8329d35b9d581ee"
+}

@@ -155,3 +155,48 @@ Evidencia local: 53/53 clips decodificados, no silenciosos ni saturados;
 pico 29243 de 32767, RMS mínimo 1941; 56/56 regresiones Node.
 La calidad perceptiva/fonética requiere que el fundador escuche la nueva voz;
 no se afirma voz humana ni aceptación física. CI y publicación se verifican aparte.
+
+## Motor de intenciones determinista v4 · 2026-12-06 UTC · PR #105
+La evidencia del fundador mostró que «I got a flat tire» y «my car not working»
+recibían una disculpa y 0 objetivos. El defecto fue cobertura lingüística rígida,
+no el reconocedor acústico. Objetivo de esta revisión: entender significado
+comunicativo dentro de escenarios delimitados, sin IA generativa ni API de voz.
+
+### Comprender en 60 segundos
+- `language.mjs`: normalización, contracciones, inglés US/UK, correcciones explícitas
+  y una edición única en vocabulario del dominio (no números/días/yes/no), reglas
+  con evidencia, prioridad y exclusiones. Un empate ambiguo aclara; no inventa.
+- `scenarios.mjs`: 14 conceptos de problema mecánico, reglas de síntomas, precio,
+  citas de lunes a domingo/fecha relativa, confirmación, y gramática de cafetería
+  y entrevista. Texto propio y precios/citas ficticios. Añadir un concepto =
+  incluir patrones, exclusiones y respuesta revisada; no importar regex ajenas.
+- `engine.mjs`: estado del diálogo y hechos por objetivo, primera tarea faltante,
+  pregunta temprana de precio, cita pendiente hasta obtener información,
+  refinamiento de avería genérica, reprogramación, pedido combinado y
+  preguntas múltiples de entrevista. Mantiene contrato Evergreen v1.
+- `app.mjs`: en entrenamiento, sugerencia gramatical estrecha separada de la
+  intención (p. ej. «My car isn't working»); si no reconoce, muestra ayuda
+  sin inventar que la gramática está mal. En evaluación no dan pistas.
+- `voice.mjs`/ `audio/intent-index.mjs`: 76 clips originales con la misma
+  voz Kokoro pregrabada, 24 kHz/64 kbps; MP3 1,579,244 bytes, 197.376 s.
+  `sw.js` v4 migra Vosk v3/v2 y precarga módulos versionados, no vuelve a
+  descargarlo si existe. La llamada no usa modelo generativo ni APIs.
+- Comando de reproducción pura:
+  `node --input-type=module -e "import {startSession,advance} from './site/academy/conversation/engine.mjs'; console.log(advance(startSession('mechanic'),'I got a flat tire'))"`
+- `node --test tests/conversation-engine.test.mjs` prueba la lógica,
+  `tests/conversation-browser.py` prueba ambas frases reportadas, audio,
+  retorno a Academy, caché y Vosk offline. Para añadir audios, seguir guía
+  anterior usando el generador actualizado (salidas `intent-index.mjs` y
+  `dialogue-intent.mp3`), actualizar hash del test y aviso de procedencia.
+
+Evidencia local: 58 variantes de 14 conceptos, pruebas de negación, ambigüedad,
+preguntas adelantadas, reformulaciones, fechas y objetivos combinados;
+98/98 regresiones Node, 26/26 Core, 23 contratos Evergreen.
+76/76 clips decodificados no silenciosos ni saturados; pico 29693/32767,
+RMS mínimo 1929. Los dos textos exactos alcanzan 1/5 con preguntas pertinentes.
+CI navegador y publicación se verifican aparte. No confundir con una IA
+de conversación abierta: faltan vocabulario fuera de las reglas, autoría
+validada de escenarios, aprendizaje adaptativo, pruebas de alumnos y
+una evaluación articulatoria real. Se recomienda ampliar mediante corpus de
+paráfrasis revisadas, preguntas de aclaración y casos negativos por escenario,
+nunca aceptar todo como correcto ni guardar audio/texto privado automáticamente.

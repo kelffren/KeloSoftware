@@ -1,7 +1,7 @@
 // Browser orchestrator. Rendering uses textContent; no transcript is persisted or uploaded.
-import {scenarios} from './scenarios.mjs';
-import {startSession,advance,hint,report,endSession} from './engine.mjs';
-import {createVoice} from './voice.mjs?v=3';
+import {scenarios} from './scenarios.mjs?v=4';
+import {startSession,advance,hint,report,endSession,currentTask} from './engine.mjs?v=4';
+import {createVoice} from './voice.mjs?v=4';
 import {browserLocalStatus,installBrowserLocal,listenBrowserLocal,loadVosk,listenVosk} from './speech.mjs';
 const $=id=>document.getElementById(id), voice=createVoice();
 let state=null,rate=1,lastAt=0,model=null,recognition=null,native=false,speaking=false,revision=0,micPending=false,preparing=false;
@@ -13,7 +13,7 @@ for(const s of scenarios){const o=document.createElement('option');o.value=s.id;
 function cancelMic(){recognition?.cancel?.();recognition=null;micPending=false;$('mic').textContent='Hablar (local)'}
 function syncMic(){$('mic').disabled=!state||state.done||speaking||micPending||!(model||native)}
 async function say(){
-  cancelMic();const token=++revision;speaking=true;$('turn').querySelector('[type=submit]').disabled=true;syncMic();
+  cancelMic();const token=++revision;speaking=true;voiceStatus('Escuchando al personaje…');$('turn').querySelector('[type=submit]').disabled=true;syncMic();
   try{await voice.speak(state.last,rate);if(revision===token)voiceStatus('Escucha completada. Responde en inglés.')}
   catch(e){if(revision===token)voiceStatus('Audio no disponible: '+e.message+'. Puedes leer y responder.')}
   finally{if(revision===token){speaking=false;$('turn').querySelector('[type=submit]').disabled=false;syncMic()}}
@@ -44,7 +44,16 @@ async function startCall(){
 $('start').onclick=startCall;
 $('turn').onsubmit=async e=>{
   e.preventDefault();if(!state||state.done||speaking||!$('answer').value.trim())return;
-  cancelMic();state=advance(state,$('answer').value,performance.now()-lastAt);$('answer').value='';$('hintText').textContent='';paint();
+  cancelMic();const previous=state;state=advance(state,$('answer').value,performance.now()-lastAt);$('answer').value='';
+  // Communication success is independent from grammar. Offer coaching without
+  // labeling a valid beginner answer as wrong, and help when a rule is missing.
+  const missing=state.unknown>previous.unknown;
+  const ambiguous=(state.clarifications??0)>(previous.clarifications??0);
+  $('hintText').textContent=state.mode!=='training'?'':state.feedback?
+    'Te entendió. Una forma más natural: '+state.feedback:missing?
+      'No identifiqué la intención; esto no es una nota de inglés. Ejemplo: '+(currentTask(state)?.hint??''):
+      ambiguous?'Hay varias opciones. Aclara cuál quieres.':'';
+  paint();
   await say();lastAt=performance.now();if(state.done&&!$('call').hidden)finish();
 };
 $('repeat').onclick=()=>say();
@@ -56,8 +65,8 @@ $('again').onclick=()=>{$('result').hidden=true;$('setup').hidden=false};
 async function prepareOffline(){
   if(!navigator.serviceWorker||!globalThis.caches)throw Error('Almacenamiento offline no compatible');
   const swURL=new URL('./sw.js',location.href).href;
-  const spriteURL=new URL('./audio/dialogue-natural.mp3',location.href);
-  const cache=await caches.open('kelo-call-lab-v3');
+  const spriteURL=new URL('./audio/dialogue-intent.mp3',location.href);
+  const cache=await caches.open('kelo-call-lab-v4');
   // An older controller has the same script URL. Require the new sprite too,
   // and explicitly check for an update when migrating a previous offline pack.
   if(navigator.serviceWorker.controller?.scriptURL!==swURL||!await cache.match(spriteURL)){

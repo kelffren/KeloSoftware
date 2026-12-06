@@ -24,21 +24,34 @@ with sync_playwright() as p:
     requests.clear()
     page.on('request',lambda r: external.append(r.url) if not r.url.startswith(('http://localhost:8873/','blob:','data:')) else None)
     print('PASS: Academy → KeloLingo → same-window call entry',flush=True)
+    for phrase,reply in [('I got a flat tire','Is the tire completely flat?'),('my car not working','Could you tell me a little more?')]:
+        page.get_by_role('button',name='Iniciar llamada').click()
+        page.get_by_text('Escucha completada',exact=False).wait_for(timeout=15000)
+        page.locator('#answer').fill(phrase)
+        page.get_by_role('button',name='Responder').click()
+        page.get_by_text('1 / 5 objetivos').wait_for()
+        assert reply in page.locator('#transcript').inner_text()
+        page.get_by_text('Escucha completada',exact=False).wait_for(timeout=15000)
+        if phrase=='my car not working':
+            assert "My car isn't working." in page.locator('#hintText').inner_text()
+        page.get_by_role('button',name='Colgar').click()
+        page.get_by_role('button',name='Nueva llamada').click()
+    print('PASS: both founder-reported replies accepted with audible contextual follow-up',flush=True)
     if not os.environ.get('KELO_SKIP_RELOAD'):
         # Simulate the previous cache holding an installed recognition manifest.
         # Verify the v3 voice update preserves it rather than forcing a download.
         page.evaluate('''async () => {
-          const previous=await caches.open('kelo-call-lab-v2');
+          const previous=await caches.open('kelo-call-lab-v3');
           const url=new URL('./voice-pack/manifest.json',location.href);
           await previous.add(url);
         }''')
         page.get_by_role('button',name='Preparar práctica sin internet').click()
         page.get_by_text('Práctica de texto y audio guardada',exact=False).wait_for(timeout=30000)
-        page.wait_for_function("async () => !await caches.has('kelo-call-lab-v2')")
+        page.wait_for_function("async () => !await caches.has('kelo-call-lab-v3')")
         assert page.evaluate('''async () => {
-          const current=await caches.open('kelo-call-lab-v3');
+          const current=await caches.open('kelo-call-lab-v4');
           return Boolean(await current.match(new URL('./voice-pack/manifest.json',location.href))) &&
-                 Boolean(await current.match(new URL('./audio/dialogue-natural.mp3',location.href)));
+                 Boolean(await current.match(new URL('./audio/dialogue-intent.mp3',location.href)));
         }''')
         print('PASS: new natural audio and previous recognition cache migrated',flush=True)
     page.get_by_role('button',name='Preparar reconocimiento local (Vosk)').click()

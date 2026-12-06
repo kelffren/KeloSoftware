@@ -1,6 +1,6 @@
 // Pre-rendered, original voice clips: one local audio sprite, no synthesis API.
 // AudioContext decodes once; offsets map directly to fixed validated response strings.
-import {clips,audioFile} from './audio/index.mjs?v=3';
+import {clips,audioFile} from './audio/intent-index.mjs';
 export function createVoice(env=globalThis) {
   let context,buffer,source,sequence=0;
   function stop(){sequence++;try{source?.stop()}catch{}source=null}

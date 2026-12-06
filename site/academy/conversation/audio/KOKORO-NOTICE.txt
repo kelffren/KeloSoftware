@@ -14,3 +14,8 @@ ONNX source SHA256: 7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636
 Voice pack SHA256: bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d
 Generated MP3 SHA256: cf69857ec860a93d52950cce08f1207caf72528d195621791d95b2ab8b029810
 Previous Flite MP3/notice retained solely for compatibility with cached old tabs.
+
+2026-12-06 UTC: intent engine v4 (same voice, generator and approved model hashes).
+New artifact: dialogue-intent.mp3 (76 indexed original lines, 1,579,244 bytes);
+SHA256 07135d2739976fe254974c25e9e876af0d3b19589a646eb2c63b1a11c82ee40b.
+The previous natural sprite and index remain only for obsolete tabs.
