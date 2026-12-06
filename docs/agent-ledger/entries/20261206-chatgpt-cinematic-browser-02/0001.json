@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "task": "20261206-chatgpt-cinematic-browser-02",
+  "seq": 1,
+  "time": "2026-12-06T02:29:08.131Z",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/chatgpt/academy-cinematic",
+  "base": "c84789196d45109965d6096ae7ca42053f2e7afb",
+  "summary": "Fix browser test selector from CI evidence",
+  "paths": [
+    "tests/academy-cinematic-browser.py",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-chatgpt-academy-cinematic-01/0002"
+  ],
+  "next": "Click actual course button rather than its covered heading"
+}

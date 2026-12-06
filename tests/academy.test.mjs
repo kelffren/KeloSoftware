@@ -109,3 +109,6 @@ test('every KELO motion in the catalog is used by a screen or component',async()
 
 // Imported test registration: the established Academy CI also runs the local call core.
 await import('./conversation-engine.test.mjs');
+
+// Cinematic scene and persistent asset regression tests, included by Modular checks.
+import "./academy-cinematic.test.mjs";

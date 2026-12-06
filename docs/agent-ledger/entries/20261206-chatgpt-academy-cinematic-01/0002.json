@@ -1,0 +1,43 @@
+{
+  "task": "20261206-chatgpt-academy-cinematic-01",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "branch": "agent/chatgpt/academy-cinematic",
+  "base": "bdef9d6d5607495f6bee1d454e92ace566144433",
+  "summary": "Pilot and permanent asset extraction implemented; browser verification pending",
+  "paths": [
+    "site/academy/",
+    "packages/kelo-cinematic/",
+    "site/shared/kelo-cinematic/",
+    "scripts/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "Seven interaction-gated scenes, safe Markdown tables and local progress integration",
+    "Motion Canvas SVGs and Concept Canvas animation preserved; 3 CC0 sounds reused from permanent library; 1340 candidates inventoried"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy.test.mjs",
+      "result": "PASS",
+      "evidence": "52 tests passed"
+    },
+    {
+      "command": "python tests/academy-cinematic-browser.py",
+      "result": "FAIL",
+      "evidence": "Chromium binary missing locally; test queued in existing CI"
+    }
+  ],
+  "blockers": [
+    "Mobile browser/physical acceptance and production deployment not verified; other course scenes and asset rights pending"
+  ],
+  "related": [],
+  "next": "Review CI, then approve release after physical mobile acceptance",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T02:27:01.093Z",
+  "previous": "8245a442b9513cc7eb62ef808c5f8606b2e517029b7962a9176969592738bf5d"
+}

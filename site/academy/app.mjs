@@ -2,7 +2,9 @@ import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen} from './explore.mjs';
 import {loadProfile} from './profile.mjs';
-import {sfx} from './sfx.mjs';
+import {sfx,isMuted} from './sfx.mjs';
+import {mountCinema} from '../shared/kelo-cinematic/src/player.mjs';
+import {AI_SCENES} from '../shared/kelo-cinematic/src/engine.mjs';
 import {playSpeech,unlockAudio} from '../shared/kelo-visual/src/speech.js';
 import {mediaScreen} from './media-ui.mjs';
 import {tutorScreen} from './tutor-ui.mjs';
@@ -42,7 +44,8 @@ function persist(s){if(!store.save(s))status.textContent='No se pudo guardar el 
 if(!store.persistent())status.textContent='Modo invitado · almacenamiento local no disponible.';
 function markNav(){for(const b of [...navButtons,...menuTools.children]){const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
 function show(name){view=name;active=null;closeMenu();render()}
-function clear(){box.replaceChildren()}
+let disposeCinema;
+function clear(){disposeCinema?.();disposeCinema=null;box.replaceChildren()}
 function top(){scroller.scrollTo({top:0})}
 const levelProgress=stats=>Math.round(((stats.passed%5)/5)*100);
 
@@ -142,10 +145,22 @@ function phraseRow(line){
  row.append(say,el('strong',en),el('span',' — '+es,'muted'));
  return row;
 }
+// Markdown tables are built with DOM nodes, never interpreted as HTML.
 function renderText(body,parent){
  let code=false,lines=[];
+ const rows=body.split('\n');
+ const cells=line=>line.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
+ const tableDivider=line=>line && line.includes('|') && cells(line).every(x=>/^:?-{3,}:?$/.test(x));
+
  function flush(){if(lines.length){parent.append(el(code?'pre':'p',lines.join('\n')));lines=[]}}
- for(const line of body.split('\n')){
+ for(let i=0;i<rows.length;i++){
+  const line=rows[i];
+  if(!code&&line.includes('|')&&tableDivider(rows[i+1])){
+   flush();const wrap=el('div',undefined,'md-table-wrap'),table=el('table'),thead=el('thead'),tr=el('tr');
+   cells(line).forEach(x=>tr.append(el('th',x)));thead.append(tr);table.append(thead);const tbody=el('tbody');
+   i+=2;for(;i<rows.length&&rows[i].includes('|')&&rows[i].trim();i++){const r=el('tr');cells(rows[i]).forEach(x=>r.append(el('td',x)));tbody.append(r)}
+   i--;table.append(tbody);wrap.append(table);parent.append(wrap);continue;
+  }
   if(/^\s*```/.test(line)){flush();code=!code;continue}
   if(!code&&/^#{1,6} /.test(line)){flush();parent.append(el('h2',line.replace(/^#+\s+/,'')));continue}
   if(!code&&!line.trim()){flush();continue}
@@ -155,12 +170,20 @@ function renderText(body,parent){
  flush();
 }
 
-function openLesson(c,l,dir){
+function openLesson(c,l,dir,reading=false){
  clear();const k=lessonKey(c,l);persist({...store.get(),last:k});active=k;
  box.append(back('Temario',()=>openCourse(c)));
+ const pilot=c.id==='ai-basics'&&l.id==='lesson-7';
+ if(pilot&&!reading){
+  disposeCinema=mountCinema(box,{scenes:AI_SCENES,muted:isMuted,onExit:()=>openLesson(c,l,undefined,true),onComplete:()=>{
+   // The final authored scene tests the same learning outcome as this existing quiz.
+   const {state}=recordAnswer(store.get(),c,l,l.quiz.correct);persist(state);paintMe(learningStats(state,courses));
+  }});top();return;
+ }
  const reader=el('article',undefined,'reader'+(dir==='left'?' kelo-motion-slide-in-left':dir==='right'?' kelo-motion-slide-in-right':''));if(dir)reader.dataset.in='1';
  const meta=el('div',undefined,'reader-meta');meta.append(el('span',c.language==='en'?'Lectura en inglés · evaluación en español':'Lección en español','chip'),badge('Lección '+(c.lessons.indexOf(l)+1)+' de '+c.lessons.length,{icon:'learning'}));
  reader.append(meta,segmentedProgress(c.lessons.indexOf(l)+1,c.lessons.length,{label:'Posición en la ruta'}),el('h1',l.title));
+ if(pilot)reader.append(btn('Entrar en la experiencia cinematográfica',()=>openLesson(c,l),'cin-launch'));
  renderText(l.body,reader);
  reader.append(btn('Consultar tutor de esta lección',()=>tutorScreen(box,courses,store.get(),c,l),'primary'));
  if(l.source){const d=el('details'),sum=el('summary','Autoría y licencia MIT');d.append(sum,el('p',l.source.author+' · '+l.source.repository+' / '+l.source.path),el('p','Blob: '+l.source.blob+' · '+l.source.adaptation),el('pre',l.source.licenseNotice));reader.append(d)}

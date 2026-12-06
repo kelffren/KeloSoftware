@@ -1,0 +1,27 @@
+{
+  "task": "20261206-chatgpt-academy-cinematic-01",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "branch": "agent/chatgpt/academy-cinematic",
+  "base": "bdef9d6d5607495f6bee1d454e92ace566144433",
+  "summary": "Motor cinematográfico interactivo y recursos permanentes",
+  "paths": [
+    "site/academy/",
+    "packages/kelo-cinematic/",
+    "site/shared/kelo-cinematic/",
+    "scripts/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Auditar fuentes y montar piloto dentro de Academy",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T02:20:58.397Z",
+  "previous": null
+}
