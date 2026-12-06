@@ -1,0 +1,27 @@
+{
+  "task": "20261206-muse-login-niebla-azul-06",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/login-frase-epica",
+  "base": "886ed924e13e54397dabb0ba2035137c6bd80d3b",
+  "summary": "Subtítulo épico publicado en el login",
+  "paths": [
+    "site/index.html",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "subtítulo: Convierte conversaciones en clientes. Clientes en dinero."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-05"
+  ],
+  "next": "Verificación del fundador con el hash nuevo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:52:35.915Z",
+  "previous": "cfd52fd3222acd1d4b4880d122cee3b7795d74e7de0377d00418b8603207396f"
+}
