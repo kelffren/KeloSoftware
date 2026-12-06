@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "task": "20261206-chatgpt-clear-menus-01",
+  "seq": 6,
+  "time": "2026-12-06T11:56:07.819Z",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "previous": "a11ebc73e9d06069e0b4cc846691c53ff7f3495c3712634d9acec1f4c4277d79",
+  "branch": "agent/chatgpt/clear-commercial-navigation",
+  "base": "e71a7938d14fff7f238c1ac869266cc5cb5aa66d",
+  "summary": "Rediseño probado; cierre global bloqueado por evidencia histórica ajena",
+  "paths": [
+    "site/index.html",
+    "site/home.css",
+    "site/core/home-screen.js",
+    "site/app.js",
+    "site/commercial.js",
+    "site/core/navigation.js",
+    "tests/clear-menus.test.mjs",
+    "docs/KELO-SMART-NOTIFICATIONS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    ".github/workflows/modular-checks.yml",
+    "tests/clear-menus-browser.py",
+    "tests/turbo-browser.py"
+  ],
+  "changes": [
+    "Rediseño original, acciones directas, reserva prioritaria, Web Push reutilizado, accesibilidad y pruebas completas."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Modular checks 47646293966",
+      "result": "PASS",
+      "evidence": "Chromium 320,390,1280; Node 10/10; Academy, Turbo, Evergreen."
+    },
+    {
+      "command": "Inbox CI 47646293964",
+      "result": "PASS",
+      "evidence": "CI success."
+    },
+    {
+      "command": "Agent Ledger 47646293999",
+      "result": "FAIL",
+      "evidence": "Evento FINISH Muse ya presente en SHA base, tests vacío, no se modifica historial."
+    },
+    {
+      "command": "Recepción en iPhone físico",
+      "result": "NOT_RUN",
+      "evidence": "Requiere permiso del dispositivo del usuario."
+    }
+  ],
+  "blockers": [
+    "Validación global Ledger falla por evento histórico ajeno; no se corrige ni rebaja el validador.",
+    "Recepción física iPhone no probada."
+  ],
+  "related": [],
+  "next": "Publicar interfaz si main lo admite; propietario prueba aviso y responsable del historial resuelve fallo de auditoría."
+}

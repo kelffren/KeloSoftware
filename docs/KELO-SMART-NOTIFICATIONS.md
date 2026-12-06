@@ -26,3 +26,5 @@ Backend desplegado y verificado mediante pruebas HTTP y SQL reales. Frontend int
 
 ## Acceso directo a avisos (PR #123)
 Inicio → **Notificaciones** o campana → **Activar y enviar prueba**; el panel explica cómo instalar en iPhone, solicita permiso por gesto y conserva el acceso a solicitudes del equipo. La aceptación por el servicio push no garantiza recepción física. Si ya se concedió permiso, la misma acción vuelve a pedir una prueba (límite servidor de un minuto). No cambia el backend. Reserva: Inicio → Nueva reserva → cliente editable → producto, importe y fecha; el formulario se abre automáticamente. El filtro no concede permisos. Tests: Node y navegación PASS; navegador CI pendiente; dispositivo físico pendiente.
+
+- 2026-12-06 UTC: PR #123, Modular checks 47646293966 PASS (Chromium 320/390/1280, 10/10 Node, Academy y Turbo), Inbox CI 47646293964 PASS. El verificador global Agent Ledger 47646293999 falla por FINISH ajeno preexistente `20261206-muse-academy-cinematic-english-05/0002` sin tests; historial ajeno preservado. Validación propia aislada; recepción real en iPhone pendiente.
