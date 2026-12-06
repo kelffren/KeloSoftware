@@ -1,0 +1,26 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-04",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/academy-cinematic-video-proto",
+  "base": "6ae6d6728fb3829048f4e09a71c8eb74021de7d1",
+  "summary": "Prototipo de video interactivo ramificado del Episodio 1 (pausa, decisión, camino)",
+  "paths": [
+    "site/academy/cinematic-english/video/",
+    "site/academy/explore.mjs",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-03"
+  ],
+  "next": "Subir 5 clips y reproductor a cinematic-english/video/, botón en Explorar y merge a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T04:10:07.268Z",
+  "previous": null
+}
