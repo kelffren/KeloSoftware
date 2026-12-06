@@ -146,7 +146,7 @@ body:has(#workspace:not([hidden]))>header .kh-account #logout{width:100%;font:60
 #workspace .kelo-nav-more .kelo-nav-label{font-size:12px;letter-spacing:.02em;text-transform:none;color:#526660}
 #workspace .kelo-nav-more .kelo-nav-group{gap:5px}
 #workspace .kelo-nav-more :is(button,a){min-height:46px;border-radius:13px!important;white-space:normal;text-align:start}
-#workspace .kelo-nav-more :is(button,a)::after{content:'›';font-size:19px;color:#73847d;margin-left:auto}
+#workspace .kelo-nav-more :is(button,a)::after{content:'';width:7px;height:7px;border-top:2px solid #73847d;border-right:2px solid #73847d;transform:rotate(45deg);margin-left:auto;flex:none}
 body:has(#workspace:not([hidden]))>header .kh-bell{width:44px;height:44px;top:0;margin-right:4px}
 #workspace :is(button,a):focus-visible,.kh-notification :is(button,summary):focus-visible{outline:2px solid #076b58;outline-offset:2px}
 @media(max-width:999px){

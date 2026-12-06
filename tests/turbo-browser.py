@@ -119,7 +119,7 @@ with sync_playwright() as p:
   page.locator('#email').fill('admin');page.locator('#key').fill('abcdefgh1234');page.locator('#login button.primary').click()
   if path == '/':
    page.locator('#workspaceMenu').click()
-   page.get_by_role('button',name='Vendedores y solicitudes',exact=True).click()
+   page.locator('#workspaceMore [data-view=admin]').click()
   else:
    page.get_by_role('button',name='Solicitudes de chat',exact=True).click()
   page.get_by_role('button',name='Rechazar',exact=True).click()
