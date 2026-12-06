@@ -1,0 +1,33 @@
+{
+  "task": "20261206-muse-academy-cinematic-english-03",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/academy-cinematic-button",
+  "base": "3a1bf720bb792b6ae8df0acd097759ce89c273de",
+  "summary": "Tarjeta de Inglés cinematográfico visible en Explorar con botón Jugar episodio",
+  "paths": [
+    "site/academy/explore.mjs",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "site/academy/explore.mjs: cinematicCard() reutilizando clases ac-continue/ac-cta, enlace a ./cinematic-english/"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check explore.mjs editado",
+      "result": "PASS",
+      "evidence": "sintaxis válida antes de publicar"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-cinematic-english-02"
+  ],
+  "next": "Verificación del fundador en la app; integración nativa con progreso, XP y repaso; Episodio 2",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:00:02.755Z",
+  "previous": "4144ec5274468397e64e70b91be4ac2503f4a85d57591c74931aa45326618935"
+}
