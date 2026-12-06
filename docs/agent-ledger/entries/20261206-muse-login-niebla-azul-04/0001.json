@@ -1,0 +1,27 @@
+{
+  "task": "20261206-muse-login-niebla-azul-04",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/login-composicion-niebla",
+  "base": "c8eaea373314106c44b14abaf7f5570edcebed01",
+  "summary": "Composición del login según captura del fundador y niebla más visible",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/assets/login-hero-v3.webp",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-03"
+  ],
+  "next": "Hero recortado, niebla más densa, fuera botón flotante sin sesión; mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T04:43:22.465Z",
+  "previous": null
+}
