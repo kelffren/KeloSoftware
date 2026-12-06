@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "task": "20261206-opencode-academy-cinematic-integration-01",
+  "seq": 1,
+  "time": "2026-12-06T15:50:53.657Z",
+  "agent": "OpenCode",
+  "model": "DeepSeek V4.1 Flash Free",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/opencode/academy-cinematic-integration-01",
+  "base": "ce478dff9a54bd5814a9abc33450f9035ebf726c",
+  "summary": "Integrar KELO Cinematic English con el progreso, XP y repaso de Academy",
+  "paths": [
+    "site/academy/",
+    "tests/academy.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-CINEMATIC-ENGINE.md",
+    "docs/KELO-ACADEMY.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar estado de episodios y frases compartido, conectar el reproductor de Cinematic English, mostrar el progreso en Academy y probar el flujo."
+}
