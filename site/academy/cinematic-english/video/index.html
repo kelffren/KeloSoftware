@@ -17,22 +17,37 @@
   .hearts{font-size:16px;letter-spacing:2px}
   .meter{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
   .meter>i{display:block;height:100%;width:50%;border-radius:99px;background:linear-gradient(90deg,#2dd4bf,#5eead4);transition:width .6s ease}
-  .panel{position:absolute;left:0;right:0;bottom:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));z-index:4}
+  .panel{position:absolute;left:0;right:0;bottom:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));z-index:4;max-height:82dvh;overflow-y:auto}
   .prompt{font-size:20px;font-weight:800;line-height:1.25;margin-bottom:6px;text-shadow:0 2px 12px rgba(0,0,0,.7)}
   .sub{font-size:14px;color:#dbe7ea;margin-bottom:14px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
   .timer{height:6px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-bottom:14px}
   .timer>i{display:block;height:100%;width:100%;background:#fbbf24;border-radius:99px}
   .opts{display:flex;flex-direction:column;gap:10px}
   button{font:inherit;cursor:pointer;border:0}
-  .opt{text-align:left;padding:15px 16px;border-radius:16px;background:rgba(18,28,38,.88);color:#fff;font-size:16px;font-weight:700;border:1.5px solid rgba(94,234,212,.45);backdrop-filter:blur(6px)}
+  .opt-row{display:flex;gap:8px}
+  .opt{flex:1;text-align:left;padding:15px 16px;border-radius:16px;background:rgba(18,28,38,.88);color:#fff;font-size:16px;font-weight:700;border:1.5px solid rgba(94,234,212,.45);backdrop-filter:blur(6px)}
   .opt:active{transform:scale(.985)}
   .opt.good{background:#0f766e;border-color:#5eead4}
   .opt.bad{background:#7f1d1d;border-color:#f87171}
+  .say{flex:none;width:52px;border-radius:16px;background:rgba(18,28,38,.88);color:#5eead4;font-size:20px;border:1.5px solid rgba(94,234,212,.45)}
+  .say:active{transform:scale(.94)}
   .cta{width:100%;padding:17px;border-radius:18px;background:#5eead4;color:#06281f;font-size:18px;font-weight:900}
-  .card{background:rgba(14,20,28,.92);border:1px solid rgba(94,234,212,.35);border-radius:20px;padding:18px;backdrop-filter:blur(8px)}
+  .card{background:rgba(14,20,28,.94);border:1px solid rgba(94,234,212,.35);border-radius:20px;padding:18px;backdrop-filter:blur(8px)}
   .phrase{font-size:19px;font-weight:800;color:#5eead4}
   .meaning{font-size:14px;color:#dbe7ea;margin-top:4px}
   .pron{font-size:13px;color:#fbbf24;margin-top:2px}
+  .listen-row{display:flex;gap:8px;margin-top:12px}
+  .listen{flex:1;padding:12px;border-radius:14px;background:rgba(94,234,212,.14);color:#5eead4;font-size:15px;font-weight:800;border:1.5px solid rgba(94,234,212,.5)}
+  .listen:active{transform:scale(.97)}
+  .decon{margin-top:16px;border-top:1px solid rgba(94,234,212,.3);padding-top:14px}
+  .decon h3{font-size:16px;color:#fff;margin-bottom:4px}
+  .sentence{margin-top:14px;padding:13px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+  .sentence .en{font-size:17px;font-weight:800;color:#5eead4}
+  .sentence .es{font-size:13.5px;color:#dbe7ea;margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{padding:6px 9px;border-radius:10px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);font-size:12.5px;color:#e6fffa}
+  .chip b{color:#fff}
+  .chip span{color:#9fd8cf}
   .hidden{display:none!important}
   .subs{position:absolute;left:12px;right:12px;bottom:190px;z-index:3;text-align:center;pointer-events:none}
   .subs span{display:inline-block;background:rgba(0,0,0,.78);color:#fff;font-size:19px;font-weight:700;line-height:1.35;padding:6px 14px;border-radius:10px}
@@ -62,7 +77,7 @@
   <div class="panel" id="panel"></div>
 </div>
 <script>
-const CLIPS={entrada:'entrada.mp4',bien:'saludo-bien.mp4',mal:'saludo-mal.mp4',cierre:'cierre-bien.mp4',seva:'se-va.mp4'};
+const CLIPS={entrada:'entrada.mp4',bien:'saludo-bien.mp4',mal:'saludo-mal.mp4',duda:'duda-precio.mp4',oro:'pregunta-oro.mp4',compra:'compra-tarjeta.mp4',cierre:'cierre-bien.mp4',seva:'se-va.mp4'};
 Object.values(CLIPS).forEach(src=>{const l=document.createElement('link');l.rel='preload';l.as='video';l.href=src;document.head.append(l)});
 const vid=document.getElementById('vid'),panel=document.getElementById('panel'),
       meterFill=document.getElementById('meterFill'),scoreEl=document.getElementById('score'),
@@ -70,11 +85,27 @@ const vid=document.getElementById('vid'),panel=document.getElementById('panel'),
       flash=document.getElementById('flash');
 let meter=50,hearts=3,learned=[],timerId=null;
 
+/* Voz del navegador para escuchar y practicar pronunciación */
+function speak(text,rate){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.rate=rate||0.92;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('en'));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+
 /* Subtítulos sincronizados por clip: [inicio, fin, inglés, español] */
 const SUBS={
   'entrada.mp4':[[1.0,2.6,'Good morning!','¡Buenos días!'],[3.2,5.2,'Hello? Is anyone here?','¿Hola? ¿Hay alguien aquí?'],[5.8,9.6,"I'm looking for a gift for my daughter.",'Busco un regalo para mi hija.']],
   'saludo-bien.mp4':[[0.9,3.6,'Good morning! What a lovely store.','¡Buenos días! Qué tienda tan bonita.'],[4.2,6.6,"I'm looking for a gift for my daughter.",'Busco un regalo para mi hija.'],[7.0,10,'These earrings are beautiful. How much are they?','Estos aretes son hermosos. ¿Cuánto cuestan?']],
   'saludo-mal.mp4':[[0.9,3.0,'Hello? Excuse me?','¿Hola? ¿Disculpe?'],[3.6,6.0,'Is anyone going to help me?','¿Alguien me va a atender?'],[6.6,10,'Hmm. Maybe I should come back later.','Mmm. Quizás vuelva más tarde.']],
+  'duda-precio.mp4':[[0.9,3.2,'Forty-five dollars? Hmm.','¿Cuarenta y cinco dólares? Mmm.'],[3.8,6.0,"That's a lot.",'Eso es mucho.'],[6.5,9.6,'Is it real gold?','¿Es oro de verdad?']],
+  'pregunta-oro.mp4':[[0.9,3.2,'They are beautiful.','Son hermosos.'],[3.8,6.4,'Do you have them in gold?','¿Los tiene en dorado?'],[6.9,9.8,'My daughter loves gold.','A mi hija le encanta el dorado.']],
+  'compra-tarjeta.mp4':[[0.9,3.4,"Perfect! I'll take them.",'¡Perfecto! Me los llevo.'],[4.0,6.4,'Do you accept cards?','¿Aceptan tarjetas?'],[6.9,9.8,"I don't have cash.",'No tengo efectivo.']],
   'cierre-bien.mp4':[[0.9,3.8,"Oh, she'll love it! Thank you so much!",'¡Le va a encantar! ¡Muchas gracias!'],[4.3,6.2,'You have been very kind.','Ha sido usted muy amable.'],[6.6,9.6,'Have a wonderful day!','¡Que tenga un día maravilloso!']],
   'se-va.mp4':[[0.9,3.0,'Never mind. Goodbye.','No importa. Adiós.'],[3.5,5.6,"I'll try another store.",'Probaré en otra tienda.'],[6.0,8.6,'What a shame.','Qué lástima.']]
 };
@@ -101,58 +132,103 @@ function playClip(src,then){
   vid.src=src;vid.currentTime=0;
   vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})});
 }
-function show(html){panel.innerHTML=html}
+function show(html){panel.innerHTML=html;panel.scrollTop=0}
+function lose(points){meter-=points;hearts--;hud();punish()}
+function fail(){playClip(CLIPS.seva,()=>ending(false))}
+
 function startScreen(){
   meter=50;hearts=3;learned=[];hud();
   currentClip=CLIPS.entrada;subsEl.innerHTML='';
   vid.src=CLIPS.entrada;vid.pause();
   show(`<div class="card">
     <p class="prompt">🎬 El cliente que entra</p>
-    <p class="sub">Prototipo en video: la historia se pausa y tú decides en inglés. Según lo que digas, Mrs. Johnson se queda… o se va.</p>
+    <p class="sub">Mrs. Johnson habla, la historia se pausa y tú decides en inglés. Toca 🔊 para escuchar cada opción antes de elegir. Al final desarmamos cada oración palabra por palabra.</p>
     <button class="cta" id="start">▶ Empezar la historia</button></div>`);
   document.getElementById('start').onclick=()=>{
     show('');
     playClip(CLIPS.entrada,()=>decision({
       prompt:'Mrs. Johnson acaba de entrar. ¿Qué le dices?',
-      sub:'Elige antes de que se acabe el tiempo.',
-      seconds:7,
+      sub:'Saluda como un profesional, antes de que se acabe el tiempo.',
+      seconds:8,
       options:[
         {text:'Good morning! Welcome in.',good:true,phrase:'Good morning! Welcome in.',meaning:'¡Buenos días! Bienvenida.',pron:'gud MÓR-ning · UÉL-com in'},
         {text:'What do you want?',good:false},
         {text:"We're closed.",good:false}
       ],
-      onGood:()=>{meter+=20;hud();playClip(CLIPS.bien,decision2)},
+      onGood:()=>{meter+=12;hud();playClip(CLIPS.bien,decision2)},
       onBad:badGreeting
     }));
   };
 }
 function decision2(){
   decision({
-    prompt:'Sonríe y mira los aretes. ¿Cómo sigues?',
-    sub:'Ofrécele ayuda como un profesional.',
-    seconds:6,
+    prompt:'Sonríe y pregunta por los aretes. ¿Cómo sigues?',
+    sub:'Ofrécele ayuda.',
+    seconds:7,
     options:[
       {text:'How can I help you today?',good:true,phrase:'How can I help you today?',meaning:'¿En qué puedo ayudarle hoy?',pron:'jau can ai JELP iu tu-DÉI'},
       {text:'Buy something or leave.',good:false},
       {text:"I don't speak English.",good:false}
     ],
-    onGood:()=>{meter+=25;hud();playClip(CLIPS.cierre,()=>ending(true))},
-    onBad:()=>{meter-=30;hearts--;hud();punish();playClip(CLIPS.seva,()=>ending(false))}
+    onGood:()=>{meter+=12;hud();playClip(CLIPS.duda,decision3)},
+    onBad:()=>{lose(30);fail()}
+  });
+}
+function decision3(){
+  decision({
+    prompt:'Duda del precio: "Forty-five dollars? That\'s a lot." ¿Qué respondes?',
+    sub:'Defiende el valor sin pelear.',
+    seconds:8,
+    options:[
+      {text:"It's forty-five dollars. It's a great gift.",good:true,phrase:"It's forty-five dollars. It's a great gift.",meaning:'Son cuarenta y cinco dólares. Es un gran regalo.',pron:'its FÓR-ti faiv DÓ-lars · its a gréit guift'},
+      {text:'Take it or leave it.',good:false},
+      {text:"I don't know the price.",good:false}
+    ],
+    onGood:()=>{meter+=12;hud();playClip(CLIPS.oro,decision4)},
+    onBad:()=>{lose(25);fail()}
+  });
+}
+function decision4(){
+  decision({
+    prompt:'Pregunta: "Do you have them in gold?" ¿Qué le dices?',
+    sub:'Dile que sí y muéstraselos.',
+    seconds:7,
+    options:[
+      {text:'Yes, we do. Let me show you.',good:true,phrase:'Yes, we do. Let me show you.',meaning:'Sí, los tenemos. Déjeme mostrárselos.',pron:'ies ui du · let mi shóu iu'},
+      {text:'No gold here.',good:false},
+      {text:'Gold is expensive.',good:false}
+    ],
+    onGood:()=>{meter+=12;hud();playClip(CLIPS.compra,decision5)},
+    onBad:()=>{lose(25);fail()}
+  });
+}
+function decision5(){
+  decision({
+    prompt:'¡Quiere comprar! "Do you accept cards?" Cierra la venta.',
+    sub:'Última decisión.',
+    seconds:7,
+    options:[
+      {text:'Yes, we accept cards and cash.',good:true,phrase:'Yes, we accept cards and cash.',meaning:'Sí, aceptamos tarjetas y efectivo.',pron:'ies ui ak-SÉPT cards and cash'},
+      {text:'Cash only. Sorry.',good:false},
+      {text:'Pay tomorrow.',good:false}
+    ],
+    onGood:()=>{meter+=14;hud();playClip(CLIPS.cierre,()=>ending(true))},
+    onBad:()=>{lose(25);fail()}
   });
 }
 function badGreeting(){
-  meter-=20;hearts--;hud();punish();
+  lose(18);
   playClip(CLIPS.mal,()=>decision({
     prompt:'Se incomodó y mira su reloj. ¡Rescátala!',
     sub:'Una sola oportunidad antes de que se vaya.',
-    seconds:6,
+    seconds:7,
     options:[
-      {text:"I'm so sorry. Good morning! Welcome in.",good:true,phrase:"I'm so sorry. Good morning! Welcome in.",meaning:'Perdóneme. ¡Buenos días! Bienvenida.',pron:'aim sou SÓ-ri · gud MÓR-ning'},
+      {text:"I'm so sorry. Good morning! Welcome in.",good:true,phrase:"I'm so sorry. Good morning! Welcome in.",meaning:'Perdóneme. ¡Buenos días! Bienvenida.',pron:'aim sou SÓ-ri · gud MÓR-ning · UÉL-com in'},
       {text:'Wait, wait, wait!',good:false},
       {text:'No problem, bye.',good:false}
     ],
-    onGood:()=>{meter+=10;hud();playClip(CLIPS.bien,decision2)},
-    onBad:()=>{meter-=30;hearts--;hud();punish();playClip(CLIPS.seva,()=>ending(false))}
+    onGood:()=>{meter+=8;hud();playClip(CLIPS.bien,decision2)},
+    onBad:()=>{lose(30);fail()}
   }));
 }
 function punish(){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');flash.style.opacity=1;setTimeout(()=>flash.style.opacity=0,220)}
@@ -160,32 +236,77 @@ function decision({prompt,sub,seconds,options,onGood,onBad}){
   const order=[...options].sort(()=>Math.random()-.5);
   show(`<p class="prompt">${prompt}</p><p class="sub">${sub}</p>
         <div class="timer"><i id="timerFill"></i></div>
-        <div class="opts">${order.map((o,i)=>`<button class="opt" data-i="${i}">${o.text}</button>`).join('')}</div>`);
+        <div class="opts">${order.map((o,i)=>`<div class="opt-row"><button class="opt" data-i="${i}">${o.text}</button><button class="say" data-say="${i}" aria-label="Escuchar la opción">🔊</button></div>`).join('')}</div>`);
+  panel.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();speak(order[+b.dataset.say].text)});
   const fill=document.getElementById('timerFill');
   const t0=performance.now();
-  const tick=()=>{const left=1-(performance.now()-t0)/(seconds*1000);fill.style.width=Math.max(0,left*100)+'%';
+  let done=false;
+  const tick=()=>{if(done)return;const left=1-(performance.now()-t0)/(seconds*1000);fill.style.width=Math.max(0,left*100)+'%';
     if(left<=0){finish(null)}else{timerId=requestAnimationFrame(tick)}};
   timerId=requestAnimationFrame(tick);
-  let done=false;
   function finish(choice){
     if(done)return;done=true;cancelAnimationFrame(timerId);
-    const btns=[...panel.querySelectorAll('.opt')];
-    btns.forEach((b,i)=>{b.disabled=true;if(order[i].good)b.classList.add('good');else if(choice===order[i])b.classList.add('bad')});
+    panel.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(order[i].good)b.classList.add('good');else if(choice===order[i])b.classList.add('bad')});
     setTimeout(()=>{
-      if(choice&&choice.good){learned.push(choice);show(`<div class="card"><p class="phrase">“${choice.phrase}”</p><p class="meaning">${choice.meaning}</p><p class="pron">🔊 ${choice.pron}</p></div>`);setTimeout(onGood,1400)}
-      else onBad();
+      if(choice&&choice.good){
+        learned.push(choice);
+        show(`<div class="card"><p class="phrase">“${choice.phrase}”</p><p class="meaning">${choice.meaning}</p><p class="pron">🗣 ${choice.pron}</p>
+          <div class="listen-row"><button class="listen" id="hearFast">🔊 Escuchar</button><button class="listen" id="hearSlow">🐢 Lento, repite</button></div></div>`);
+        document.getElementById('hearFast').onclick=()=>speak(choice.phrase,0.92);
+        document.getElementById('hearSlow').onclick=()=>speak(choice.phrase,0.55);
+        speak(choice.phrase,0.92);
+        setTimeout(onGood,2600);
+      } else onBad();
     },650);
   }
   panel.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>finish(order[i]));
 }
+
+/* Desconstrucción final: cada oración palabra por palabra */
+const DECON=[
+  {en:"I'm looking for a gift for my daughter.",es:'Busco un regalo para mi hija.',pron:'aim LÚ-king for a guift for mai DÓ-ter',
+   words:[["I'm",'yo estoy'],['looking for','buscando'],['a gift','un regalo'],['for','para'],['my daughter','mi hija']]},
+  {en:'Good morning! Welcome in.',es:'¡Buenos días! Bienvenida.',pron:'gud MÓR-ning · UÉL-com in',
+   words:[['Good','bueno'],['morning','mañana'],['Welcome','bienvenido/a'],['in','adentro']]},
+  {en:'How can I help you today?',es:'¿En qué puedo ayudarle hoy?',pron:'jau can ai JELP iu tu-DÉI',
+   words:[['How','cómo'],['can I','puedo yo'],['help','ayudar'],['you','a usted'],['today','hoy']]},
+  {en:'How much are they?',es:'¿Cuánto cuestan?',pron:'jau mach ar déi',
+   words:[['How much','cuánto'],['are','son / están'],['they','ellos (los aretes)']]},
+  {en:"It's forty-five dollars. It's a great gift.",es:'Son cuarenta y cinco dólares. Es un gran regalo.',pron:'its FÓR-ti faiv DÓ-lars · its a gréit guift',
+   words:[["It's",'es / son'],['forty-five','cuarenta y cinco'],['dollars','dólares'],['great','gran / excelente'],['gift','regalo']]},
+  {en:'Do you have them in gold?',es:'¿Los tiene en dorado?',pron:'du iu jav dem in góuld',
+   words:[['Do you have','tiene usted'],['them','los'],['in gold','en dorado']]},
+  {en:'Yes, we do. Let me show you.',es:'Sí, los tenemos. Déjeme mostrárselos.',pron:'ies ui du · let mi shóu iu',
+   words:[['Yes','sí'],['we do','sí tenemos'],['Let me','déjeme'],['show you','mostrarle']]},
+  {en:"I'll take them.",es:'Me los llevo.',pron:'ail téik dem',
+   words:[["I'll",'yo voy a'],['take','llevar / tomar'],['them','los']]},
+  {en:'Do you accept cards?',es:'¿Aceptan tarjetas?',pron:'du iu ak-SÉPT cards',
+   words:[['Do you accept','aceptan ustedes'],['cards','tarjetas']]},
+  {en:'Yes, we accept cards and cash.',es:'Sí, aceptamos tarjetas y efectivo.',pron:'ies ui ak-SÉPT cards and cash',
+   words:[['Yes','sí'],['we accept','aceptamos'],['cards','tarjetas'],['and','y'],['cash','efectivo']]},
+  {en:'Have a wonderful day!',es:'¡Que tenga un día maravilloso!',pron:'jav a UÁN-der-ful déi',
+   words:[['Have','tenga'],['a wonderful','un maravilloso'],['day','día']]}
+];
 function ending(won){
   const grade=won?(meter>=90?'S':meter>=70?'A':'B'):'C';
   show(`<div class="card">
     <p class="prompt">${won?'🏆 ¡Venta cerrada!':'🚪 Se fue sin comprar'}</p>
     <p class="sub">${won?'Mrs. Johnson se lleva el regalo feliz. Así se atiende en inglés.':'La próxima, saluda en los primeros segundos. En ventas, el saludo es la venta.'}</p>
-    <p class="sub"><strong>Nota ${grade}</strong> · Medidor final ${meter}% · Frases ganadas: ${learned.length}</p>
-    ${learned.map(p=>`<p class="phrase">“${p.phrase}”</p><p class="meaning">${p.meaning}</p>`).join('')}
-    <button class="cta" id="retry" style="margin-top:14px">↻ Jugar otra vez</button></div>`);
+    <p class="sub"><strong>Nota ${grade}</strong> · Medidor final ${meter}% · Frases ganadas: ${learned.length} de 5</p>
+    <div class="decon">
+      <h3>🔍 Desarmemos las oraciones</h3>
+      <p class="sub">Palabra por palabra, con su pronunciación. Toca 🔊 para escuchar y 🐢 para practicar lento en voz alta.</p>
+      ${DECON.map((s,i)=>`<div class="sentence">
+        <p class="en">“${s.en}”</p>
+        <p class="es">${s.es}</p>
+        <p class="pron">🗣 ${s.pron}</p>
+        <div class="chips">${s.words.map(w=>`<span class="chip"><b>${w[0]}</b> <span>= ${w[1]}</span></span>`).join('')}</div>
+        <div class="listen-row"><button class="listen" data-hear="${i}">🔊 Escuchar</button><button class="listen" data-slow="${i}">🐢 Lento, repite</button></div>
+      </div>`).join('')}
+    </div>
+    <button class="cta" id="retry" style="margin-top:16px">↻ Jugar otra vez</button></div>`);
+  panel.querySelectorAll('[data-hear]').forEach(b=>b.onclick=()=>speak(DECON[+b.dataset.hear].en,0.92));
+  panel.querySelectorAll('[data-slow]').forEach(b=>b.onclick=()=>speak(DECON[+b.dataset.slow].en,0.55));
   document.getElementById('retry').onclick=startScreen;
 }
 startScreen();
