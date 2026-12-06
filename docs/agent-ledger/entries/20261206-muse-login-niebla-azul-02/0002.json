@@ -1,0 +1,31 @@
+{
+  "task": "20261206-muse-login-niebla-azul-02",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/login-exacto-maqueta",
+  "base": "87b69100e92b784b171545534c78adffdd1373de",
+  "summary": "Pantalla de acceso fiel a la maqueta publicada en main",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/assets/login-hero-v2.webp",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "hero frontal simétrico con niebla; barra superior KELO + Supabase; esquinas en el subtítulo",
+    "tarjeta con icono de equipo, campos con iconos, ojo funcional, divisor y botones Apple/Google/Microsoft",
+    "botón demo y píldora de versión con hash real de main"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-login-niebla-azul-01"
+  ],
+  "next": "Verificación del fundador en la app; conectar acceso social real cuando exista el proveedor",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T04:34:28.960Z",
+  "previous": "f55e1f2513ba5cf87884f1482a354ab9479841dfb8a0ab4e3a111069a38e3535"
+}
