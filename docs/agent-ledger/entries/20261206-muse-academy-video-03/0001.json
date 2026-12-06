@@ -1,0 +1,26 @@
+{
+  "task": "20261206-muse-academy-video-03",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/academy-episodio-02-video",
+  "base": "327afd5115ccbbe0b14381e871e68de38b794457",
+  "summary": "Episodio 2 en video: ¿Qué talla busca? con Mr. Carter",
+  "paths": [
+    "site/academy/cinematic-english/video/episodio-02/",
+    "site/academy/explore.mjs",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261206-muse-academy-video-02"
+  ],
+  "next": "Publicar clips, reproductor y botón en Explorar; mergear a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-06T13:38:52.280Z",
+  "previous": null
+}
