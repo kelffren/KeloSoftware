@@ -1,0 +1,47 @@
+{
+  "task": "20261206-chatgpt-call-70-rounds-06",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "branch": "agent/chatgpt/conversation-70-rounds",
+  "base": "bdef9d6d5607495f6bee1d454e92ace566144433",
+  "summary": "Implementación y corpus verificados; aceptación física aún pendiente",
+  "paths": [
+    "site/academy/conversation/",
+    "tests/conversation-engine.test.mjs",
+    "docs/"
+  ],
+  "changes": [
+    "Commit local f18a46e: 59 fallos del corpus corregidos, 11 controles, 1 guarda agrupada; 70 pruebas nuevas; caché v5; documentación",
+    "Repetición de pregunta contextual, correcciones y recuperación, fechas, precio y lenguaje de café/entrevista"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/conversation-engine.test.mjs",
+      "result": "PASS",
+      "evidence": "103/103, 70/70 nuevas; baseline 11/70"
+    },
+    {
+      "command": "node --test tests/academy.test.mjs tests/lingo.test.mjs tests/agent-ledger.test.mjs tests/modular-core.mjs",
+      "result": "PASS",
+      "evidence": "138/138"
+    },
+    {
+      "command": "python tests/conversation-browser.py",
+      "result": "FAIL",
+      "evidence": "Chromium local wrapper exists but binary /usr/lib/chromium/chromium missing; remote CI required"
+    }
+  ],
+  "blockers": [
+    "Prueba física iPhone/Android y percepción de voz no ejecutadas; CI navegador pendiente al registrar"
+  ],
+  "related": [
+    "20261206-chatgpt-call-intent-engine-04/0001"
+  ],
+  "next": "Verificar CI y publicación beta; confirmar conversación en teléfono, validar corpus independiente",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-06T02:29:35.687Z",
+  "previous": "44de63ec359dad449bb530befd2b547435c373df5bc14154ac921ac07ededb8c"
+}

@@ -1,0 +1,45 @@
+{
+  "task": "20261206-chatgpt-call-70-rounds-06",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "branch": "agent/chatgpt/conversation-70-rounds",
+  "base": "bdef9d6d5607495f6bee1d454e92ace566144433",
+  "summary": "70 rondas ejecutadas; v4 11/70, v5 70/70; preservado audio",
+  "paths": [
+    "site/academy/conversation/",
+    "tests/conversation-engine.test.mjs",
+    "docs/"
+  ],
+  "changes": [
+    "Commit local f18a46e: 59 fallos del corpus corregidos, 11 controles, 1 guarda agrupada; 70 pruebas nuevas; caché v5; documentación",
+    "Repetición de pregunta contextual, correcciones y recuperación, fechas, precio y lenguaje de café/entrevista"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/conversation-engine.test.mjs",
+      "result": "PASS",
+      "evidence": "103/103, 70/70 nuevas; baseline 11/70"
+    },
+    {
+      "command": "node --test tests/academy.test.mjs tests/lingo.test.mjs tests/agent-ledger.test.mjs tests/modular-core.mjs",
+      "result": "PASS",
+      "evidence": "138/138"
+    },
+    {
+      "command": "python tests/conversation-browser.py",
+      "result": "FAIL",
+      "evidence": "Chromium local wrapper exists but binary /usr/lib/chromium/chromium missing; remote CI required"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261206-chatgpt-call-intent-engine-04/0001"
+  ],
+  "next": "Ejecutar CI remoto, publicación beta y validación física.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T02:29:35.573Z",
+  "previous": "defa307e6069ae085428712a827a0d8e2adbff1e93b00b373b1cf8157977b50a"
+}

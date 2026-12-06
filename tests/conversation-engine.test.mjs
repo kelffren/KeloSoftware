@@ -160,3 +160,99 @@ test('combined restaurant order and multi-question interview work without script
   assert.ok(interview.last.includes('The practice shift is nine to five.'));
   assert.ok(interview.last.includes('The fictional starting pay is twenty dollars per hour.'));
 });
+
+// v5 improvement rounds: each authored case describes a concrete learner need.
+// Keep the original suite above as a non-regression gate; these cases also run on v4.
+const rounds = [];
+const problemRound = (phrase, expected) => rounds.push([phrase,'mechanic',[],phrase,'problem',expected]);
+for (const [phrase, expected] of [
+  ['My tire has gone flat','tire'], ['I have a slow puncture in my tyre','tire'],
+  ['My tire is losing air','tire'], ['I have a busted tire','tire'],
+  ['I have a tire that needs replacing','tire'],
+  ['The car will not crank over','start'], ['The car refuses to start','start'],
+  ['My engine fails to start','start'], ['Nothing happens when I turn the key','start'],
+  ['The motor turns but never starts','start'],
+  ['The battery keeps dying','battery'], ['I need a new alternator','battery'],
+  ['The battery is completely flat','battery'],
+  ['The car is running hot','overheat'], ['Steam is coming from under the hood','overheat'],
+  ['The car is burning oil','oil'], ['I need the oil replaced','oil'],
+  ['The brake pedal goes to the floor','brakes'],
+  ['The car makes a screeching sound','noise'], ['There is a clunking sound','noise'],
+  ['My car smells like gasoline','general'], ['The car keeps stalling','general'],
+  ['My car has lost power','general'], ['My car is misfiring','general'],
+  ['The car judders when I drive','noise']
+]) problemRound(phrase,expected);
+const add=(name,scenario,setup,phrase,key,value)=>rounds.push([name,scenario,setup,phrase,key,value]);
+const tire=['I got a flat tire'], general=['my car not working'];
+const symptom=(phrase,value,setup=tire)=>add(phrase,'mechanic',setup,phrase,'symptom',value);
+for(const [phrase,value] of [
+  ['It is totally deflated','detail'],['It went flat on the highway','detail'],
+  ['The air comes out quickly','detail'],['It is the front left one','detail'],
+  ['Only halfway','detail'],['A couple of hours back','detail'],
+  ['Since this weekend','detail'],['I think so','yes'],
+  ['I guess so','yes'],['Probably not','no'],['I cannot tell','unsure'],
+  ['Every now and then','sometimes'],['Not all the time','sometimes'],
+  ['It is intermittent','sometimes'],['It is completely flat','detail']
+]) symptom(phrase,value);
+const problemPrice=['I got a flat tire','yes'];
+for(const phrase of ['What would the bill be?','How much am I looking at?','Is there a diagnostic charge?',
+  'Do you offer a free estimate?','What do you charge for labor?','Can you give me a ballpark figure?'])
+  add(phrase,'mechanic',problemPrice,phrase,'price','asked');
+for(const [phrase,value] of [['Mon please','monday'],['Tues works','tuesday'],['Wed please','wednesday'],['Thurs please','thursday']])
+  add(phrase,'mechanic',[...problemPrice,'price'],phrase,'day',value);
+// Context repair is checked separately from goal advancement.
+for(const [name,setup,phrase,key,value] of [
+  ['generic restatement retains known tire',tire,'my car not working','@last','Is the tire completely flat?'],
+  ['vague restatement retains detail question',general,'my car broken','@unknown',0],
+  ['repeat symptom question after thanks',tire,'Thank you','@last','Is the tire completely flat?'],
+  ['repeat symptom question after greeting',tire,'Hello','@last','Is the tire completely flat?'],
+  ['repeat request in beginner English',tire,'Can you say it one more time?','@repeats',1],
+  ['repeat request with pardon',tire,'Pardon?','@repeats',1],
+  ['slow down request',tire,'Please slow down','@repeats',1],
+  ['booking date cannot count as symptom',tire,'Can I bring it tomorrow?','symptom',undefined],
+  ['price question cannot count as symptom',tire,'How much for the tire?','symptom',undefined],
+  ['correction of known tire',tire,'Actually it is my battery','problem','battery']
+]) add(name,'mechanic',setup,phrase,key,value);
+for(const [name,scenario,setup,phrase,key,value] of [
+  ['polite menu question not an order','restaurant',[],'Do you have soup?','food',undefined],
+  ['meal correction','restaurant',['sandwich'],'Actually I want salad','food','salad'],
+  ['drink before food','restaurant',[],'Coffee please','drink','coffee'],
+  ['no thanks after drink prompt','restaurant',['soup'],'No thanks','drink','none'],
+  ['takeaway shorthand','restaurant',['soup','water'],'Take it home','location','takeout'],
+  ['interview occupation paraphrase','interview',[],'I was a receptionist','experience','work'],
+  ['never held a job','interview',[],'I am new to the workforce','experience','none'],
+  ['availability in a fortnight','interview',['I am a cashier'],'In a fortnight','availability','soon'],
+  ['salary question phrased naturally','interview',['I am a cashier','tomorrow'],'What is the hourly rate?','question','pay'],
+  ['decline questions honestly','interview',['I am a cashier','tomorrow'],'No questions, thank you','question','none']
+]) add(name,scenario,setup,phrase,key,value);
+
+assert.equal(rounds.length,70);
+for(const [i,[name,scenario,setup,phrase,key,value]] of rounds.entries()){
+  test('v5 round '+String(i+1).padStart(2,'0')+' — '+name,()=>{
+    const s=advance(run(scenario,setup),phrase);
+    if(key==='@last')assert.ok(s.last.includes(value),JSON.stringify(s.last));
+    else if(key.startsWith('@'))assert.equal(s[key.slice(1)],value);
+    else assert.equal(s.facts[key],value);
+  });
+}
+
+test('v5 guards: question intent, negative availability, and slower speech vs car fault',()=>{
+  const s=run('mechanic',tire);
+  const early=advance(s,'How much for the tire?');
+  assert.equal(early.facts.price,'asked');
+  assert.equal(early.facts.symptom,undefined);
+  assert.ok(early.last.includes('Is the tire completely flat?'));
+  const booking=advance(s,'Can I bring it tomorrow?');
+  assert.equal(booking.pendingDay,'tomorrow');
+  assert.equal(booking.facts.symptom,undefined);
+  const negative=run('mechanic',[...problemPrice,'price',"I can't come Monday"]);
+  assert.equal(negative.facts.day,undefined);
+  assert.equal(advance(s,'Please slow down').slowRequested,true);
+  const brake=advance(startSession('mechanic'),'My car will not slow down');
+  assert.equal(brake.facts.problem,'brakes');
+  assert.equal(brake.repeats,0);
+  assert.equal(advance(startSession('restaurant'),'Do you have coffee?').facts.drink,undefined);
+  const oil=advance(startSession('mechanic'),'My car is burning oil');
+  assert.ok(oil.last.includes('Could you tell me a little more?'));
+  assert.ok(advance(oil,'Thank you').last.includes('Could you tell me a little more?'));
+});
