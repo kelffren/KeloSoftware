@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "task": "20261206-chatgpt-cinematic-browser-02",
+  "seq": 2,
+  "time": "2026-12-06T02:29:22.907Z",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "previous": "81a8a49314b4f495d39da4579f60b9a1a04acd790622839aa8251c19dcf9b136",
+  "branch": "agent/chatgpt/academy-cinematic",
+  "base": "c84789196d45109965d6096ae7ca42053f2e7afb",
+  "summary": "Corrected selector confirmed by CI failure log; rerun pending",
+  "paths": [
+    "tests/academy-cinematic-browser.py",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "Targeted actual accessible course button; previous test clicked covered heading"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Modular checks run 47598322570",
+      "result": "FAIL",
+      "evidence": "Existing Academy browser journey PASS; cinematic test timeout on covered heading"
+    }
+  ],
+  "blockers": [
+    "New CI result pending"
+  ],
+  "related": [
+    "20261206-chatgpt-academy-cinematic-01/0002"
+  ],
+  "next": "Verify corrected cinematic journey"
+}

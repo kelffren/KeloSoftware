@@ -8,7 +8,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda err:errors.append(str(err)))
     page.goto('http://localhost:8872/academy/')
     page.get_by_text('Explora cursos',exact=True).wait_for()
-    page.get_by_text('Fundamentos de inteligencia artificial',exact=True).first.click()
+    page.locator('button[aria-describedby="ac-t-ai-basics"]').click()
     page.get_by_role('button',name='Introducción a IA').click()
     page.get_by_role('button',name='Encender sensor').click()
     page.get_by_role('button',name='Siguiente escena').click()
