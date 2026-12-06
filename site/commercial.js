@@ -72,22 +72,28 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor,enableNoti
     }
   }
   document.getElementById('requestRefresh').onclick=()=>refreshRequests().catch(e=>status(e.message));
+  // Reservation mode lists only editable clients; the server remains authoritative.
+  const hint=document.getElementById('crmHint');
   const chooseFilter = value => {
+    if(hint){hint.hidden=value!=='reserve';hint.textContent='1. Elige el cliente de la lista. 2. Completa y guarda la reserva.';}
     filter.value=value;selection++;selected='';dirty=false;card.textContent='Selecciona un comprador.';
     renderQueue();refresh().catch(e=>status(e.message));
   };
   document.getElementById('activeChats').onclick=()=>chooseFilter('mine');
+  const startReservation=()=>chooseFilter('reserve');
+  document.getElementById('crmReserve')?.addEventListener('click',startReservation);
+  document.getElementById('crmAgenda')?.addEventListener('click',()=>chooseFilter('agenda'));
   document.getElementById('availableChats').onclick=()=>chooseFilter('available');
   function renderQueue() {
     if (filter.value === 'agenda') {
       showRows(agenda, t => button(null, date(t.due_at)+' · '+kinds[t.kind]+' · '+t.label, () => open(t.opportunity_id)), 'Sin resultados.');
       return;
     }
-    const visible = rows.filter(o => !filter.value || o.attention===filter.value || o[filter.value]===true);
+    const visible = rows.filter(o => filter.value==='reserve' ? o.can_edit : !filter.value || o.attention===filter.value || o[filter.value]===true);
     showRows(visible, o => {
       const wait=o.waiting_since?' · '+Math.max(0,Math.floor((Date.now()-Date.parse(o.waiting_since))/60000))+' min':'';
-      return button(null,[o.label,stages[o.stage],attention[o.attention]+wait,o.next_due?'Cita '+date(o.next_due):''].filter(Boolean).join(' · '),()=>open(o.id));
-    }, 'Sin resultados.');
+      return button(null,[o.label,stages[o.stage],attention[o.attention]+wait,o.next_due?'Cita '+date(o.next_due):''].filter(Boolean).join(' · '),()=>open(o.id,filter.value==='reserve'));
+    }, filter.value==='reserve'?'No hay clientes asignados que puedas editar.':'Sin resultados.');
   }
   // PostgREST applies a per-page limit even to table-valued functions.
   async function refresh() {
@@ -106,9 +112,9 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor,enableNoti
     if(previous && next && (previous.can_edit!==next.can_edit || previous.requested!==next.requested))await open(selected);
     if(changed)renderQueue();
     if(selected && !rows.some(o=>o.id===selected)){selection++;selected='';card.replaceChildren()}
-    if(!selected)card.textContent='Selecciona una oportunidad.';
+    if(!selected)card.textContent=filter.value==='reserve'?'Selecciona un cliente para crear la reserva.':'Selecciona una oportunidad.';
   }
-  async function open(id) {
+  async function open(id,showReservation=false) {
     const current=++selection;
     selected=id;dirty=false;card.replaceChildren();
     const row=rows.find(o=>o.id===id);
@@ -166,7 +172,8 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor,enableNoti
     const noteForm=element('form'),note=field(noteForm,'Nota interna','text');
     note.required=true;note.maxLength=2000;submit(noteForm,'Añadir nota',()=>update('note',{text:note.value}));card.append(noteForm);
     // One-button reservation: existing buyer and product context, calendar preview, atomic RPC.
-    const reservePanel=element('section');reservePanel.style.cssText='border:1px solid #bbcbe0;border-radius:16px;padding:14px;margin:16px 0;display:grid;gap:10px';
+    const reservePanel=element('section');reservePanel.className='kc-reservation';
+    reservePanel.append(element('h3','Reserva'),element('p','Programa la venta y KELO calcula la fecha de confirmación.'));
     button(reservePanel,'+ Registrar reserva',async()=>{
       reservation.hidden=!reservation.hidden;dirty=!reservation.hidden;
       if(!reservation.hidden)sale.focus();
@@ -188,8 +195,9 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor,enableNoti
       if(selected===id){await refresh();if(selected===id)await open(id)}
     });
     reservePanel.append(reservation);
-    button(reservePanel,'Activar avisos y enviar prueba',async()=>{await enableNotifications();status('Aviso de prueba enviado al servicio push. Comprueba tu celular.')});
-    card.append(reservePanel);
+    button(reservePanel,'Activar avisos',async()=>document.getElementById('notificationPanel')?.showModal());
+    card.querySelector('h2').after(reservePanel);
+    if(showReservation){reservation.hidden=false;dirty=true;reservePanel.scrollIntoView({block:'start'});sale.focus({preventScroll:true});}
     const taskForm=element('form'),kind=field(taskForm,'Agenda','','follow_up',kinds),due=field(taskForm,'Fecha y hora local','datetime-local');
     due.required=true;submit(taskForm,'Programar',()=>update('schedule',{kind:kind.value,due:new Date(due.value).toISOString()}));card.append(taskForm);
     for(const t of detail.tasks)button(card,'Completar · '+kinds[t.kind]+' · '+date(t.due_at),()=>update('complete',{task:t.id}));
@@ -224,7 +232,7 @@ export function commercialWorkspace({rpc,send,admin,team,status,actor,enableNoti
       if(selected && !dirty && !card.contains(document.activeElement))await open(selected);
     }catch(e){status(e.message)}
   },10000);
-  return {refresh,refreshRequests,lookup:(account,peer)=>rpc('lookup',{p_account:account,p_peer:peer}),
+  return {refresh,refreshRequests,startReservation,lookup:(account,peer)=>rpc('lookup',{p_account:account,p_peer:peer}),
     async openBuyer(id){await refresh();await open(id)},
-    reset(){requestEpoch++;requests.replaceChildren();version++;selection++;rows=[];agenda=[];selected='';signature='';filter.value='';card.replaceChildren();showRows([],null)}};
+    reset(){requestEpoch++;requests.replaceChildren();version++;selection++;rows=[];agenda=[];selected='';signature='';filter.value='';if(hint)hint.hidden=true;card.replaceChildren();showRows([],null)}};
 }

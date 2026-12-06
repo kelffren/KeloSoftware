@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "task": "20261206-chatgpt-clear-menus-01",
+  "seq": 2,
+  "time": "2026-12-06T11:47:28.172Z",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "previous": "5d834745c175adeaacd819b522ffe429cfff8c7133a71b96dd30ee1c73a39e32",
+  "branch": "agent/chatgpt/clear-commercial-navigation",
+  "base": "e71a7938d14fff7f238c1ac869266cc5cb5aa66d",
+  "summary": "Menús y acciones directas implementados; pruebas locales estáticas y unitarias satisfactorias",
+  "paths": [
+    "site/index.html",
+    "site/home.css",
+    "site/core/home-screen.js",
+    "site/app.js",
+    "site/commercial.js",
+    "site/core/navigation.js",
+    "tests/clear-menus.test.mjs",
+    "docs/KELO-SMART-NOTIFICATIONS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    ".github/workflows/modular-checks.yml",
+    "tests/clear-menus-browser.py"
+  ],
+  "changes": [
+    "Acciones visibles y diálogo de notificaciones, con prueba real reutilizada",
+    "Filtro de reserva de clientes editables y formularios reorganizados",
+    "CSS original KELO responsive y tests CI browser"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/clear-menus.test.mjs tests/reservation-reminders.test.mjs",
+      "result": "PASS",
+      "evidence": "10/10"
+    },
+    {
+      "command": "node tests/navigation.mjs; node --check source",
+      "result": "PASS",
+      "evidence": "navigation PASS, syntax PASS"
+    },
+    {
+      "command": "python tests/clear-menus-browser.py (local)",
+      "result": "FAIL",
+      "evidence": "Chromium wrapper present but executable /usr/lib/chromium/chromium missing; CI test added."
+    }
+  ],
+  "blockers": [
+    "Local browser missing; remote CI pending; physical push remains unverified."
+  ],
+  "related": [],
+  "next": "Run CI and finalize; validate mobile push on user's device."
+}

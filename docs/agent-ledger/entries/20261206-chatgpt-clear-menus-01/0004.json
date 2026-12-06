@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "task": "20261206-chatgpt-clear-menus-01",
+  "seq": 4,
+  "time": "2026-12-06T11:51:56.841Z",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "previous": "4c49c1ed68b893451e43e129a26161ea377f0507f5fbe4b78c6567c0f6483439",
+  "branch": "agent/chatgpt/clear-commercial-navigation",
+  "base": "e71a7938d14fff7f238c1ac869266cc5cb5aa66d",
+  "summary": "Verificada experiencia nueva en Chromium; actualizar selector del menú renombrado",
+  "paths": [
+    "site/index.html",
+    "site/home.css",
+    "site/core/home-screen.js",
+    "site/app.js",
+    "site/commercial.js",
+    "site/core/navigation.js",
+    "tests/clear-menus.test.mjs",
+    "docs/KELO-SMART-NOTIFICATIONS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    ".github/workflows/modular-checks.yml",
+    "tests/clear-menus-browser.py",
+    "tests/turbo-browser.py"
+  ],
+  "changes": [
+    "Cambiar selector del test de Más a ID estable workspaceMenu, conservando misma comprobación de administración."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "CI Modular 47645865498: tests/clear-menus-browser.py",
+      "result": "PASS",
+      "evidence": "320,390 y 1280 px; apertura y cierre de aviso, reserva sobre cliente autorizado, simulación RPC sin desbordamiento."
+    },
+    {
+      "command": "CI Modular 47645865498: Node",
+      "result": "PASS",
+      "evidence": "10/10; Academy 52/52 y browser 390px PASS."
+    },
+    {
+      "command": "CI Modular 47645865498: turbo-browser.py",
+      "result": "FAIL",
+      "evidence": "Reconciliación offline y navegación PASS; selector antiguo Más necesita usar workspaceMenu."
+    }
+  ],
+  "blockers": [
+    "Registro global falla por tarea ajena preexistente; recepción física pendiente."
+  ],
+  "related": [],
+  "next": "Reejecutar suite tras actualizar selector."
+}

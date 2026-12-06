@@ -83,7 +83,7 @@ with sync_playwright() as p:
   inbox.get_by_role('button',name='Aprobados',exact=True).click()
   assert ordered.first.get_attribute('data-id')=='91'
   practice.close()
- pg.locator('#email').fill('tester');pg.locator('#key').fill('abcdefgh1234');pg.locator('#login button').click()
+ pg.locator('#email').fill('tester');pg.locator('#key').fill('abcdefgh1234');pg.locator('#login button.primary').click()
  pg.wait_for_selector('#homeView .home-next')
  pg.locator('[data-view=crm]').click()
  pg.wait_for_selector('#crmQueue button'); print('mounted CRM rows:',pg.locator('#crmQueue button').count()); assert pg.locator('#crmQueue button').count()<30
@@ -116,10 +116,10 @@ with sync_playwright() as p:
    route.fulfill(json=value) if value is not None else route.fulfill(status=204)
   page.route('https://*.supabase.co/**',admin_api)
   page.goto('http://localhost:8872'+path+'#solicitudes-chat')
-  page.locator('#email').fill('admin');page.locator('#key').fill('abcdefgh1234');page.locator('#login button').click()
+  page.locator('#email').fill('admin');page.locator('#key').fill('abcdefgh1234');page.locator('#login button.primary').click()
   if path == '/':
-   page.get_by_role('button',name='Más',exact=True).click()
-   page.get_by_role('button',name='Vendedores y solicitudes',exact=True).click()
+   page.locator('#workspaceMenu').click()
+   page.locator('#workspaceMore [data-view=admin]').click()
   else:
    page.get_by_role('button',name='Solicitudes de chat',exact=True).click()
   page.get_by_role('button',name='Rechazar',exact=True).click()

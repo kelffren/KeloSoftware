@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "task": "20261206-chatgpt-clear-menus-01",
+  "seq": 5,
+  "time": "2026-12-06T11:54:20.603Z",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "UPDATE",
+  "previous": "52c87ebe1cbc8d2ed845217487ad5408da32a2c49d0126fb6b3954a3e5723e75",
+  "branch": "agent/chatgpt/clear-commercial-navigation",
+  "base": "e71a7938d14fff7f238c1ac869266cc5cb5aa66d",
+  "summary": "Asegurar accesibilidad de las flechas decorativas del menú",
+  "paths": [
+    "site/index.html",
+    "site/home.css",
+    "site/core/home-screen.js",
+    "site/app.js",
+    "site/commercial.js",
+    "site/core/navigation.js",
+    "tests/clear-menus.test.mjs",
+    "docs/KELO-SMART-NOTIFICATIONS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    ".github/workflows/modular-checks.yml",
+    "tests/clear-menus-browser.py",
+    "tests/turbo-browser.py"
+  ],
+  "changes": [
+    "Sustituir glifo generado por chevron CSS sin texto; selector admin estable por data-view."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "CI Modular 47646084362: tests/clear-menus-browser.py; Node",
+      "result": "PASS",
+      "evidence": "3 tamaños; 10/10 Node; Academy PASS"
+    },
+    {
+      "command": "CI Modular 47646084362: turbo-browser.py",
+      "result": "FAIL",
+      "evidence": "selector exacto de nombre de administración afectado por flecha decorativa; se elimina texto generado."
+    }
+  ],
+  "blockers": [
+    "Registro global falla por tarea ajena preexistente; recepción física pendiente."
+  ],
+  "related": [],
+  "next": "Verificar corrección y cerrar registro."
+}
