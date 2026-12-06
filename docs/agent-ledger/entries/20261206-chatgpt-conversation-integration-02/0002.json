@@ -1,0 +1,78 @@
+{
+  "task": "20261206-chatgpt-conversation-integration-02",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "branch": "agent/chatgpt/conversation-academy-live",
+  "base": "c1a7683ed3816482ee1100220e7056b72038a481",
+  "summary": "Integración beta real implementada y navegador offline probado; aceptación física de voz y producción estable aún no validada.",
+  "paths": [
+    ".github/workflows/kelo-call-pilot.yml",
+    ".github/workflows/pages.yml",
+    "docs/KELO-CONVERSATION-ENGINE.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "scripts/kelo-call-prepare.sh",
+    "site/academy/app.mjs",
+    "site/academy/conversation/PROBAR.md",
+    "site/academy/conversation/app.mjs",
+    "site/academy/conversation/index.html",
+    "site/academy/conversation/speech.mjs",
+    "site/academy/conversation/style.css",
+    "site/academy/conversation/sw.js",
+    "site/lingo/ui.mjs",
+    "tests/conversation-browser.py"
+  ],
+  "changes": [
+    "PR #102, commit d4e59dcd31e4524dcd58781036dc34ec90af867d: botón de conversación interno en Lingo y cursos en inglés, regreso al mismo módulo, preparación voz única/opt-in, caché aislada, paquete fijado en Pages independiente del manifiesto global.",
+    "Native stop finaliza y cancel aborta; libera micrófono al ocultar; sin transmisión de audio ni servicio de pago."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/conversation-engine.test.mjs tests/academy.test.mjs tests/lingo.test.mjs tests/agent-ledger.test.mjs",
+      "result": "PASS",
+      "evidence": "56/56"
+    },
+    {
+      "command": "npm test --prefix packages/kelo-core",
+      "result": "PASS",
+      "evidence": "26/26"
+    },
+    {
+      "command": "scripts/evergreen/validate-manifests.mjs + check-contracts.mjs",
+      "result": "PASS",
+      "evidence": "23 contratos"
+    },
+    {
+      "command": "Chromium 131 tests/conversation-browser.py",
+      "result": "PASS",
+      "evidence": "Academy → Lingo → Call, 390px, un GET model.tar.gz, offline reload voice start, Vosk fixture my power will not start corrected, 5/5 goals with four typed turns, audio, zero external requests, return to Lingo; repeated twice."
+    },
+    {
+      "command": "GitHub Actions 47589113945 prior pilot",
+      "result": "PASS",
+      "evidence": "Offline voice and artifact; new CI awaiting."
+    },
+    {
+      "command": "physical iPhone/Android human voice",
+      "result": "NOT_RUN",
+      "evidence": "Needs physical handset after authorized HTTPS beta deployment"
+    }
+  ],
+  "blockers": [
+    "Physical Safari/iPhone, Android and 10-minute human conversation not yet verified; full 135-function scope pending; beta only.",
+    "CI current head and Pages publication not yet confirmed."
+  ],
+  "related": [
+    "20261206-chatgpt-conversation-pilot-01/0003"
+  ],
+  "next": "Verify PR checks then publish opt-in beta for direct physical acceptance on founder devices. No stable-production claim or paid service.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-06T01:12:47.846Z",
+  "previous": "5b3555db49ab220693685352429a2dc304092552ebaf0a04596a48653d2e9779"
+}
