@@ -60,12 +60,16 @@ $('offline').onclick=async()=>{
 $('pack').onclick=async()=>{
   $('pack').disabled=true;status('Preparando modelo local… puede tardar.');
   try{
-    // Only an explicitly provisioned, same-origin pack; no cloud fallback.
-    model??=await loadVosk();
-    if('serviceWorker' in navigator){
+    // Cache the same-origin pack BEFORE loading Vosk when the lab is controlled.
+    // This avoids a second model download; no external fallback is ever used.
+    if(navigator.serviceWorker?.controller){
       const c=await caches.open('kelo-call-lab-v1');
-      await c.addAll(['manifest.json','vosk.js','model.tar.gz'].map(f=>new URL('./voice-pack/'+f,location.href)));
+      for(const f of ['manifest.json','vosk.js','model.tar.gz']){
+        const url=new URL('./voice-pack/'+f,location.href);
+        if(!await c.match(url))await c.add(url);
+      }
     }
+    model??=await loadVosk();
     status('Modelo Vosk local preparado. Las grabaciones no se guardan.');syncMic();
   }catch(e){status('Paquete Vosk no instalado o incompatible. Sigue con texto: '+e.message);$('pack').disabled=false}
 };

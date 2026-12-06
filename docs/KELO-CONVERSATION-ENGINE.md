@@ -75,12 +75,28 @@ traffic per 1,000 voice installations, cache eviction can increase it. Text/audi
 - Real native Vosk test using locally generated synthetic WAV: model loaded 0.41 s,
   processing 0.95 s in this environment, output "mine are will not start" for "my car will
   not start". Imperfect recognition: editable transcript and no pronunciation scoring.
-- Browser trials ongoing; recorded first Chromium launch crash, second background worker
-  activation timeout, Chromium 131 discovered upstream dynamic-code CSP incompatibility.
+- Chromium 131 (390×844), local loopback + browser offline mode: PASS after adapting the three
+  Embind wrappers. Loaded the pack, reloaded offline, played original response, processed the
+  synthetic microphone fixture locally (output "my power will not start", corrected in the
+  editable transcript), completed all five goals with the remaining turns typed, played
+  the concluding response, and detected zero external requests. Earlier browser launch,
+  worker activation, CSP and test harness failures were resolved for this desktop trial.
+- GitHub Actions workflow `.github/workflows/kelo-call-pilot.yml` builds the same pinned
+  pack, runs the offline browser test and uploads an isolated lab artifact if successful.
+  No deployment, no production changes, no new service.
 - Physical Safari/iPhone, Android, low-memory and ten-minute conversation: NOT RUN.
 - Not an open-domain bot. Cannot interpret all phrasings, grammar, context changes,
   free questions or multi-goal turns. Goal completion not language mastery; phonetic
   evaluator, visual articulation, grammar diagnostics, robust context/replanning,
   visual editor/import schema, adaptive learning, multiple natural voices, sound effects,
   account sync, device benchmarks and full library remain unimplemented.
-- Do not enable production or claim full offline voice until browser and real devices pass.
+- Do not enable production until physical mobile, multi-turn voice and sustained-session acceptance pass.
+
+### CI and finite proof
+First CI run 47588873413 passed deterministic tests and pack preparation but failed
+installing Playwright on ubuntu-latest (Ubuntu 26.04 unsupported by pinned version).
+Pinned ubuntu-24.04; retried. A successful CI artifact is a downloadable testing
+package, not a production deployment. `site/academy/conversation/PROBAR.md` explains
+how to serve it locally; real phones need an authorized HTTPS test origin.
+Repeated Chromium offline E2E after pre-caching the Vosk pack before loading:
+PASS with one model GET in the HTTP log instead of two. No user audio was used.

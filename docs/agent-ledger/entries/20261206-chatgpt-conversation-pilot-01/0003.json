@@ -1,0 +1,91 @@
+{
+  "task": "20261206-chatgpt-conversation-pilot-01",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "BLOCKED",
+  "branch": "agent/chatgpt/conversation-engine-pilot",
+  "base": "7307c300615dee03c2124cee882d792e58a95575",
+  "summary": "Piloto funcional probado en Chromium offline; no se habilita producción por aceptación física y alcance completo pendientes.",
+  "paths": [
+    "docs/KELO-CAPABILITIES.md",
+    "docs/KELO-CONVERSATION-ENGINE.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "modules/academy/capabilities.mjs",
+    "modules/academy/conversation-capabilities.mjs",
+    "packages/kelo-core/contracts.lock.json",
+    "scripts/conversation-audio.py",
+    "scripts/prepare-conversation-voice.py",
+    "site/academy/app.mjs",
+    "site/academy/conversation/.gitignore",
+    "site/academy/conversation/app.mjs",
+    "site/academy/conversation/audio/FLITE-NOTICE.txt",
+    "site/academy/conversation/audio/dialogue.mp3",
+    "site/academy/conversation/audio/index.mjs",
+    "site/academy/conversation/capability.mjs",
+    "site/academy/conversation/engine.mjs",
+    "site/academy/conversation/index.html",
+    "site/academy/conversation/scenarios.mjs",
+    "site/academy/conversation/speech.mjs",
+    "site/academy/conversation/style.css",
+    "site/academy/conversation/sw.js",
+    "site/academy/conversation/voice.mjs",
+    "tests/academy.test.mjs",
+    "tests/conversation-browser.py",
+    "tests/conversation-engine.test.mjs",
+    ".github/workflows/kelo-call-pilot.yml",
+    "site/academy/conversation/PROBAR.md"
+  ],
+  "changes": [
+    "PR #101: a5083b6 núcleo y audio; 61e5b5c workflow de prueba/artefacto, d316c36 fija Ubuntu 24.04.",
+    "Tres generadores Embind adaptados sin unsafe-eval; paquete 46,986,902 bytes, modelo inicial 1 GET tras precache.",
+    "Documentación de pruebas y costes actualizada; sin cobro ni producción."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Academy/Lingo/Ledger regression suites",
+      "result": "PASS",
+      "evidence": "51/51"
+    },
+    {
+      "command": "npm test --prefix packages/kelo-core",
+      "result": "PASS",
+      "evidence": "26/26"
+    },
+    {
+      "command": "Guardian validate manifests + contracts",
+      "result": "PASS",
+      "evidence": "23/23"
+    },
+    {
+      "command": "Chromium 131 tests/conversation-browser.py",
+      "result": "PASS",
+      "evidence": "390px; reload offline, Vosk mic fixture output my power will not start corrected, 5/5 goals, audio, no external requests; repeat after pre-cache PASS"
+    },
+    {
+      "command": "GitHub Actions run 47588873413",
+      "result": "FAIL",
+      "evidence": "Playwright 1.55 does not support runner Ubuntu 26.04; pin 24.04 and retry in run 47589001842"
+    },
+    {
+      "command": "Physical iPhone/Android and 10-minute multi-turn voice",
+      "result": "NOT_RUN",
+      "evidence": "No physical device/HTTPS deployment for pilot available in this session"
+    }
+  ],
+  "blockers": [
+    "Falta prueba física iPhone Safari/PWA, Android económico, Windows y conversación prolongada multipaso con voz real.",
+    "Alcance completo de 135 funciones, evaluación fonética, autoría, integración de progreso y distribución productiva pendientes.",
+    "CI inicial falló por versión OS; retry pendiente de resultado."
+  ],
+  "related": [],
+  "next": "Verificar CI y artefacto; habilitar una prueba HTTPS aislada autorizada y medir móviles antes de merge/despliegue. Continuar los motores pedagógicos en tareas dependientes.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-06T00:41:20.975Z",
+  "previous": "c3d944404c256af7e78808844e86c021682df4fc4a4d67186e8c119673924e8b"
+}
