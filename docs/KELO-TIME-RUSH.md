@@ -128,7 +128,7 @@ En vivo: https://kelffren.github.io/KeloSoftware/academy/time-rush/ · código: 
 - El constructor filtra los pares con español del lado inglés.
 
 ## Tests
-- `node --test tests/time-rush.test.mjs` cubre:
+- `node --test tests/time-rush.test.mjs` (13 tests) cubre también el Modo Dark: near-miss, pérdidas disfrazadas, jackpot tras error, economía de fichas, cofres, racha con pérdida y salvado, bonus relámpago, ranking simulado, métricas por modo y distractores. Además cubre:
   - integridad del corpus;
   - 45 s y reloj sin pausa;
   - Memory Loop: la fallada vuelve tras exactamente una pregunta;
@@ -144,10 +144,54 @@ En vivo: https://kelffren.github.io/KeloSoftware/academy/time-rush/ · código: 
   - persistencia tras recargar;
   - fin automático a los 45 s;
   - sin errores de consola y sin scroll horizontal.
+  - Modo Dark:
+    - botón de cambio recordado y `?modo=`;
+    - cofre;
+    - el mismo núcleo de aprendizaje: corrección y Memory Loop;
+    - near-miss en las tiradas;
+    - ranking simulado y tabla Ético vs Dark;
+    - «una más» tocada, automática y cancelada;
+    - métricas guardadas.
 
 ## Dependencias
 - Ninguna nueva.
 - Usa: Web Audio API, Canvas 2D, `speechSynthesis` (fallback), `localStorage`, `navigator.vibrate` (si existe) y los módulos compartidos citados.
+
+## Modos: Ético y Dark (t78u)
+- **Cambio de modo:** un solo botón en la cabecera, `#modeBtn` / `data-testid=mode-toggle`, visible en el inicio, en el juego y en el final.
+  - Se recuerda en `localStorage['kelo.timerush.mode']`.
+  - Para A/B: `?modo=dark` o `?modo=etico` (alias `?modo=clasico`).
+  - `?semilla=N` hace el azar reproducible, solo para pruebas.
+  - Cambiar de modo durante una partida la cierra; se registra en el modo que se jugaba.
+- **Arquitectura:**
+  - El motor de aprendizaje es el mismo en los dos modos: `session.mjs` + `memory.mjs`, con 45 s, corrección inmediata sin parar el reloj, Memory Loop, espaciado, multiplicadores y jefe.
+  - `game.mjs` llama a una capa de modo con la misma interfaz: `enter/leave/intro/start/tick/answer/end/stop`.
+  - `modes/etico.mjs`: el juego original; no añade nada.
+  - `modes/dark.mjs`: **experimental, solo para comparar diversión**. Funciones puras para tests y una capa UI.
+  - El Modo Dark usa **solo fichas ficticias**: sin dinero real, sin compras, sin enlaces ni servicios de pago, nada canjeable. Estado en `localStorage['kelo.timerush.dark.v1']`.
+- **Mecánicas de riesgo del Modo Dark:**
+
+| Mecánica de riesgo | Implementación |
+|---|---|
+| Recompensa variable / multiplicador sorpresa no ligado solo al acierto | `spin()`: una tirada por respuesta. Jackpot 3 % (+777) **también tras un error**. Multiplicador sorpresa ×2/×3/×5/×10 con prob. 15 % |
+| Near-miss | `spin().near` (35 %): dos 7️⃣ y el tercer rodillo se para un símbolo antes, más lento, en rosa, con «¡CASI JACKPOT!» |
+| Pérdidas disfrazadas de ganancias | cada tirada cuesta 10 fichas; tras un error paga 4 fichas (prob. 70 %) y se celebra con luces, cascada de monedas y «¡GANASTE +4!» (`disguised`) |
+| Fichas y cofres / loot boxes | `openChest()`: 200 fichas ganadas jugando, más uno gratis al día. Rarezas común 60 %, rara 28 %, épica 10 % («¡CASI LEGENDARIO!»), legendaria 2 %; insignias cosméticas. No se pueden comprar |
+| FOMO | `planFlash()`: bonus relámpago ×3 de 8 s en un momento aleatorio de la partida. Fichas ×2 durante 15 min tras jugar, con cuenta atrás. Cuenta atrás hasta el cofre gratis de mañana |
+| Racha diaria con pérdida | `streakStatus/playDay`: si faltas un día pierdes la racha. `saveStreak()` la salva por 300 fichas |
+| Juego continuo | al terminar, «UNA MÁS · +100 🪙» con cuenta atrás de 5 s que **arranca sola**. «No, gracias» la cancela |
+| Ranking ficticio | `fakeBoard()`: 7 jugadores inventados alrededor de tu puntuación, etiquetado «SIMULADO · jugadores ficticios» |
+| Sonidos de casino y flash | `audio.play('dk.spin'), 'dk.coins', 'dk.near', 'dk.jackpot', 'dk.flash', 'dk.chest'` y `#dkScreen` (flash de pantalla) |
+
+- **Métricas por modo:** `modes/metrics.mjs`, guardadas en `localStorage['kelo.timerush.metrics.v1']`.
+  - Por cada modo: sesiones, respuestas/min, % de aciertos, memoria demostrada por minuto (recuperadas + repasos + dominadas sobre el tiempo real jugado) y «una más» aceptadas (`auto` cuenta las automáticas).
+  - En Ético, «Otra vez» cuenta como «una más».
+  - La tabla «Ético vs Dark» aparece en la pantalla final de ambos modos.
+- **Distractores casi-sinónimos (arreglado):** `memory.mjs` → `stems()` / `tooSimilar()`.
+  - Compara las raíces de 5 letras de las palabras de contenido en español **y** en inglés.
+  - Si la mitad del conjunto más corto coincide, ese par no se usa como distractor. Ejemplo: «¿Puedes repetirlo?» frente a «¿Me lo puede repetir, por favor?».
+  - Si no quedan suficientes opciones, recurre al pool completo.
+  - El test comprueba los 139 ítems del corpus.
 
 ## Próximas iteraciones
 - Clips gTTS para todo el corpus, para no depender del sintetizador del sistema.

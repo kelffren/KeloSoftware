@@ -4,12 +4,21 @@ import { createGame, ask, answer, finish, left, MULT, TIERS, MODES, DURATION } f
 import { createMemory, isMastered } from './memory.mjs';
 import * as audio from './audio.mjs';
 import * as fx from './fx.mjs';
+import { createEtico } from './modes/etico.mjs';
+import { createDark } from './modes/dark.mjs';
+import { createMetrics, recordSession, recordOneMore, rates, ROWS } from './modes/metrics.mjs';
 
 const $ = id => document.getElementById(id);
 const KEY = 'kelo.timerush.v1', COLORS = ['#7854C8', '#237EAA', '#B66A36', '#A84979'];
 const FIRE = ['#FFFFFF', '#FFD46A', '#FF9B36', '#FF5B25', '#FF3859', '#8CCFFF'];
 const MSG = [[], ['¡Bien!', '¡Eso es!'], ['¡Vamos!', '¡Imparable!'], ['¡En llamas!', '¡Brutal!'], ['¡Inferno!', '¡Nadie te para!'], ['¡SUPERNOVA!', '¡Leyenda!']];
-let corpus = [], saved = {}, memory, g = null, raf = 0, token = 0, locked = false;
+let corpus = [], saved = {}, memory, g = null, raf = 0, token = 0, locked = false, layers = {}, mode = null, metrics;
+// Same learning engine in both modes; only the reward layer changes (modes/etico.mjs, modes/dark.mjs).
+const MKEY = 'kelo.timerush.metrics.v1', DKEY = 'kelo.timerush.dark.v1', MODEKEY = 'kelo.timerush.mode';
+const params = new URLSearchParams(location.search), seed = Number(params.get('semilla'));
+const rnd = seed ? (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(seed) : Math.random; // ?semilla=N → reproducible (tests)
+const readJSON = k => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 function load() { try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { saved = {}; } memory = createMemory(saved.memory); }
 function persist() { try { localStorage.setItem(KEY, JSON.stringify({ memory, best: saved.best || 0, prefs: prefs() })); } catch {} }
@@ -24,19 +33,35 @@ async function boot() {
   load();
   const s = saved.prefs || {}; for (const [k, id] of [['voice', 'pVoice'], ['music', 'pMusic'], ['sound', 'pSound'], ['fx', 'pFx']]) if (k in s) $(id).checked = s[k];
   fx.mountFx($('fx'), $('stage'));
+  metrics = createMetrics(readJSON(MKEY));
+  layers = { etico: createEtico(), dark: createDark({ $, audio, fx, rnd, load: () => readJSON(DKEY), save: st => writeJSON(DKEY, st), startOneMore: auto => { recordOneMore(metrics, 'dark', auto); writeJSON(MKEY, metrics); start(); } }) };
+  const q = params.get('modo'), want = q === 'dark' ? 'dark' : q === 'etico' || q === 'clasico' ? 'etico' : localStorage.getItem(MODEKEY) === 'dark' ? 'dark' : 'etico';
+  setMode(want);
+  $('modeBtn').onclick = () => { if (g?.running) end(false); setMode(mode.id === 'dark' ? 'etico' : 'dark'); showIntro(); };
   const c = await fetch('./corpus.json').then(r => r.json()); corpus = c.items;
   $('best').textContent = saved.best || 0; progressLine(); applyPrefs();
   ['pVoice', 'pMusic', 'pSound', 'pFx'].forEach(id => $(id).addEventListener('change', applyPrefs));
   $('testVoice').onclick = () => { audio.unlock(); audio.say('Hello! Can you hear me clearly?'); };
-  $('start').onclick = start; $('again').onclick = start; $('stop').onclick = () => end(false);
+  $('start').onclick = start; $('again').onclick = () => { recordOneMore(metrics, 'etico'); writeJSON(MKEY, metrics); start(); }; $('stop').onclick = () => end(false);
   $('prompt').onclick = () => { if (g?.q?.mode === 2) audio.say(g.q.item.en); };
   document.addEventListener('visibilitychange', () => { if (document.hidden && g?.running) end(false); }); // leaving = free exit, no penalty
   document.body.dataset.ready = '1';
 }
 
+function setMode(id) {
+  mode?.leave(); mode = layers[id]; try { localStorage.setItem(MODEKEY, id); } catch {}
+  document.body.classList.toggle('mode-dark', id === 'dark'); document.body.dataset.mode = id;
+  document.querySelector('meta[name=theme-color]').content = mode.theme;
+  $('modeBtn').textContent = id === 'dark' ? 'MODO DARK ⇄' : 'MODO ÉTICO ⇄';
+  $('modeBtn').setAttribute('aria-label', id === 'dark' ? 'Modo Dark activo. Cambiar a Ético' : 'Modo Ético activo. Cambiar a Dark');
+  document.querySelector('.tr-intro .tr-kicker').textContent = id === 'dark' ? 'Modo Dark · experimental' : '45 segundos · inglés de verdad';
+  mode.enter();
+}
+function showIntro() { mode.stop(); $('game').hidden = true; $('end').hidden = true; $('intro').hidden = false; $('app').dataset.state = 'intro'; mode.intro(); }
 function start() {
-  audio.unlock(); applyPrefs(); token++;
-  g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked });
+  audio.unlock(); applyPrefs(); token++; mode.stop();
+  g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked, rnd });
+  g.mode = mode.id; mode.start(g);
   $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play';
   renderFire(); render(); nextQuestion(); loop();
 }
@@ -48,7 +73,7 @@ function loop() {
     $('time').textContent = s.toFixed(1);
     const col = s > 15 ? 'var(--ok)' : s > 5 ? '#FFD166' : 'var(--bad)'; $('time').style.color = col; $('bar').style.color = col;
     $('bar').style.transform = `scaleX(${ms / DURATION})`;
-    audio.music(true, g.fire);
+    audio.music(true, g.fire); mode.tick(g, performance.now());
     if (ms <= 0) { end(true); return; }
     raf = requestAnimationFrame(tick);
   };
@@ -72,8 +97,9 @@ function nextQuestion() {
 }
 function pick(i, b) {
   if (!g?.running || locked) return; locked = true;
-  const q = g.q, r = answer(g, i, performance.now());
+  const t = performance.now(), q = g.q, r = answer(g, i, t);
   if (!g.running) { end(true); return; }
+  mode.answer(g, q, r, b, t); // reward layer reacts on top; learning feedback below is identical in both modes
   const right = $('answers').children[q.answer];
   if (r.ok) {
     b.classList.add('ok'); [...$('answers').children].forEach(x => x !== b && x.classList.add('dim'));
@@ -103,7 +129,7 @@ function pick(i, b) {
   }
   if (r.events.some(e => e.type === 'boss.appeared')) { feedback('¡APARECE EL JEFE! Cada acierto le quita vida', 'ok'); audio.play('boss'); }
   render(); persist();
-  const t = token; setTimeout(() => { if (t === token && g?.running) { feedback('', ''); nextQuestion(); } }, r.delay);
+  const tk = token; setTimeout(() => { if (tk === token && g?.running) { feedback('', ''); nextQuestion(); } }, r.delay);
 }
 function feedback(text, cls) { $('feedback').textContent = text; $('feedback').className = 'tr-feedback ' + cls; }
 function renderFire(msg) {
@@ -118,13 +144,27 @@ function render() {
 }
 function end(timeUp) {
   if (!g) return; token++; cancelAnimationFrame(raf);
-  const s = finish(g); audio.play('finish');
+  const played = Math.min(DURATION, performance.now() - g.start), s = finish(g); audio.play('finish');
+  recordSession(metrics, g.mode, s, played); writeJSON(MKEY, metrics);
   if (s.score > (saved.best || 0)) { saved.best = s.score; $('endKicker').textContent = '¡NUEVO RÉCORD!'; fx.rain(100); } else $('endKicker').textContent = timeUp ? 'Tiempo' : 'Sesión terminada';
   persist(); $('best').textContent = saved.best || 0;
   $('endScore').textContent = s.score;
   $('stats').replaceChildren(...[[s.hits + '/' + s.total, 'aciertos'], [Math.round(s.accuracy * 100) + '%', 'precisión'], [s.recovered, 'errores recuperados'], [s.reviews, 'repasos recordados'], [s.newSeen, 'nuevas vistas'], [s.mastered, 'dominadas hoy']]
     .map(([v, l]) => { const li = document.createElement('li'); li.innerHTML = '<b></b>'; li.firstChild.textContent = v; li.append(l); return li; }));
   $('retained').textContent = `Memoria demostrada: ${s.retainedPerMin} por minuto (recuperadas + repasos + dominadas).`;
-  $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; progressLine(); g = null;
+  renderCompare(g.mode);
+  $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; progressLine();
+  const playedMode = g.mode; g = null; if (layers[playedMode] === mode) mode.end(null, s, saved.best || 0);
+}
+function renderCompare(cur) {
+  const e = rates(metrics.etico), d = rates(metrics.dark), head = document.createElement('thead');
+  head.innerHTML = '<tr><th></th><th>ÉTICO</th><th>DARK</th></tr>';
+  const body = document.createElement('tbody');
+  for (const [k, label, f] of ROWS) {
+    const tr = document.createElement('tr'); tr.innerHTML = '<td></td><td></td><td></td>';
+    tr.children[0].textContent = label; tr.children[1].textContent = f(e[k]); tr.children[2].textContent = f(d[k]);
+    tr.children[cur === 'dark' ? 2 : 1].className = 'cur'; body.append(tr);
+  }
+  $('compare').replaceChildren(head, body);
 }
 boot();

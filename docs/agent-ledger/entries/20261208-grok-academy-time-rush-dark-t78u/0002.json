@@ -1,0 +1,56 @@
+{
+  "task": "20261208-grok-academy-time-rush-dark-t78u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/time-rush-dark-t78u",
+  "base": "99e6a82901d20323c5726aa05e0d26f857001c83",
+  "summary": "Modo Dark experimental publicado junto al Modo Ético: mismo núcleo de aprendizaje; recompensa variable, near-miss, pérdidas disfrazadas, fichas ficticias y cofres, FOMO, racha con pérdida, una más automática, ranking simulado, sonidos de casino y flash. Sin dinero real ni compras. Métricas Ético vs Dark en la pantalla final. Distractores casi-sinónimos excluidos.",
+  "paths": [
+    "site/academy/time-rush/",
+    "docs/KELO-TIME-RUSH.md",
+    "docs/KELO-TIME-RUSH-INVESTIGACION-RECOMPENSAS.md",
+    "docs/agent-ledger/entries/20261208-grok-academy-time-rush-dark-t78u/",
+    "tests/time-rush.test.mjs",
+    "tests/time-rush-browser.py"
+  ],
+  "changes": [
+    "modes/etico.mjs, modes/dark.mjs, modes/metrics.mjs",
+    "game.mjs: capa de modo, botón #modeBtn, ?modo=dark|etico, ?semilla=N, métricas por modo y tabla comparativa",
+    "index.html/time-rush.css: UI y tema Dark",
+    "audio.mjs: sonidos dk.*",
+    "memory.mjs: stems()/tooSimilar() en distractors()",
+    "docs actualizados",
+    "tests ampliados"
+  ],
+  "undone": [
+    "Probar en iPhone real",
+    "Añadir tests a CI (workflows no se tocan)"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/time-rush.test.mjs",
+      "result": "pass",
+      "evidence": "13/13 pass"
+    },
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "pass",
+      "evidence": "305 pass, 0 fail"
+    },
+    {
+      "command": "KELO_BASE=http://localhost:8766 python3 tests/time-rush-browser.py",
+      "result": "pass",
+      "evidence": "time-rush-browser ok (iPhone 13, Ético + Dark)"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-t76u"
+  ],
+  "next": "Comparar métricas Ético vs Dark con jugadores y decidir qué mecánicas conservar",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T23:34:24.524Z",
+  "previous": "8e09a3e23c7d7cfe2e60ab5b58af8eb33c8262eee383923a631ddfe99aaba199"
+}

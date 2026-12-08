@@ -60,9 +60,18 @@ export function answered(ss, id, ok) {
   if (ok && s.streak >= 2) delete ss.queue[id];
 }
 
-/** Distractors from the same kind and nearby level, never the answer itself. */
+// Near-synonym guard: «¿Puedes repetirlo?» vs «¿Me lo puede repetir, por favor?» are both right answers to "Can you repeat
+// that?". Compare 5-letter stems of content words (≥4 letters) on BOTH sides; if half of the shorter set overlaps, skip it.
+const STOP = new Set(['este', 'esta', 'para', 'como', 'pero', 'with', 'that', 'this', 'have', 'from', 'your', 'what', 'tengo', 'eres', 'estoy']);
+export const stems = t => new Set(String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z' ]+/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !STOP.has(w)).map(w => w.slice(0, 5)));
+const close = (a, b) => { const A = stems(a), B = stems(b); if (!A.size || !B.size) return false; let k = 0; for (const x of A) if (B.has(x)) k++; return k / Math.min(A.size, B.size) >= 0.5; };
+export const tooSimilar = (a, b) => close(a.es, b.es) || close(a.en, b.en);
+
+/** Distractors from the same kind and nearby level, never the answer itself nor a near-synonym of it. */
 export function distractors(items, target, n = 3, rnd = Math.random) {
-  const pool = items.filter(x => x.id !== target.id && x.kind === target.kind && x.es !== target.es && x.en !== target.en);
+  const all = items.filter(x => x.id !== target.id && x.kind === target.kind && x.es !== target.es && x.en !== target.en);
+  const clean = all.filter(x => !tooSimilar(x, target));
+  const pool = clean.length >= n ? clean : all;
   const near = pool.filter(x => Math.abs(x.level - target.level) <= 1);
   const src = near.length >= n ? near : pool;
   const out = []; const copy = [...src];

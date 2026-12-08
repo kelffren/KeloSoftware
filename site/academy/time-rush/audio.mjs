@@ -78,7 +78,7 @@ function note(freq, { dur = 0.14, vol = 0.18, type = 'triangle', bus = sfxBus, w
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.02);
 }
-/** Sound reactions to learning events (never to chance alone). */
+/** Sound reactions to learning events. The dk.* cases belong only to the experimental Modo Dark (slot-machine sounds). */
 export function play(event, data = {}) {
   if (!soundOn || !ctx || speaking) return;
   switch (event) {
@@ -90,6 +90,12 @@ export function play(event, data = {}) {
     case 'boss': note(80, { dur: 0.35, vol: 0.35, type: 'sawtooth', slide: 0.5 }); break;
     case 'mastery': [0, 4, 7, 9].forEach((s, i) => note(PENTA[s], { dur: 0.4, vol: 0.12, type: 'sine', when: i * 0.09 })); break;
     case 'finish': academySfx('kelo.sfx.finish'); break;
+    case 'dk.spin': for (let i = 0; i < 6; i++) note(1400 + (i % 2) * 300, { dur: 0.03, vol: 0.05, type: 'square', when: i * 0.07 }); break; // reel clicks
+    case 'dk.coins': for (let i = 0; i < (data.n || 5); i++) note([2093, 2637, 3136, 2349][i % 4], { dur: 0.09, vol: 0.09, type: 'triangle', when: 0.5 + i * 0.055 }); break; // coin cascade
+    case 'dk.near': note(880, { dur: 0.5, vol: 0.14, type: 'sawtooth', when: 0.7, slide: 0.5 }); break; // «so close» wah
+    case 'dk.jackpot': for (let i = 0; i < 16; i++) note(PENTA[i % 10] * (i > 9 ? 2 : 1), { dur: 0.12, vol: 0.1, type: 'square', when: 0.5 + i * 0.05 }); note(65, { dur: 0.8, vol: 0.3, type: 'sine', when: 0.5, slide: 0.5 }); break;
+    case 'dk.flash': [0, 4, 7, 9, 7, 9].forEach((k, i) => note(PENTA[k], { dur: 0.08, vol: 0.12, type: 'square', when: i * 0.05 })); break;
+    case 'dk.chest': note(220, { dur: 0.3, vol: 0.2, type: 'sawtooth', slide: 3 }); [0, 2, 4, 5, 7, 9].forEach((k, i) => note(PENTA[k], { dur: 0.2, vol: 0.1, when: 0.3 + i * 0.07 })); break;
   }
 }
 /** Dynamic soundtrack: call every frame; tempo and layers follow the combo tier. Silent while the voice speaks. */

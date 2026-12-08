@@ -1,7 +1,11 @@
 """KELO Time Rush (/academy/time-rush/) on an iPhone viewport: starts on a tap, 45 s clock counts down without pausing,
 a correct answer scores and raises the combo, a wrong answer shows the correction and the SAME item returns after exactly
 one different question (Memory Loop), the boss appears after 12 answers, «Terminar» exits at any time, progress persists,
-no console errors, no horizontal scroll. The clock is accelerated through the page's own performance.now (test only)."""
+no console errors, no horizontal scroll. The clock is accelerated through the page's own performance.now (test only).
+Modo Dark (experimental, fichas ficticias): one-button switch (remembered, and ?modo=dark|etico), same learning core
+(correction + Memory Loop), slot spin per answer with near-miss, chest opened with coins, simulated leaderboard,
+«una más» (tap and automatic countdown, cancellable), Ético-vs-Dark comparison table with per-mode metrics."""
+import json
 import os
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('KELO_BASE', 'http://localhost:8872')
@@ -58,6 +62,58 @@ with sync_playwright() as p:
     pg.evaluate("(() => { const real = performance.now.bind(performance); let skew = 0; performance.now = () => real() + skew; window.__skip = ms => skew += ms; })()")
     pg.locator('[data-testid=start]').tap(); pg.wait_for_selector('#answers button')
     pg.evaluate('window.__skip(46000)'); pg.wait_for_selector('[data-testid=end]:not([hidden])', timeout=3000)
+    # ───────── Modo Dark ─────────
+    pg.goto(URL); pg.wait_for_selector('body[data-ready="1"]')
+    assert pg.evaluate("document.body.dataset.mode") == 'etico'
+    assert pg.locator('[data-testid=dark-intro]').is_hidden()
+    pg.locator('[data-testid=mode-toggle]').tap()
+    assert pg.evaluate("document.body.dataset.mode") == 'dark' and 'DARK' in pg.locator('[data-testid=mode-toggle]').inner_text()
+    assert pg.locator('[data-testid=dark-intro]').is_visible()
+    assert pg.evaluate("localStorage.getItem('kelo.timerush.mode')") == 'dark'
+    pg.reload(); pg.wait_for_selector('body[data-ready="1"]')
+    assert pg.evaluate("document.body.dataset.mode") == 'dark', 'mode not remembered'
+    pg.goto(URL + '?modo=etico'); pg.wait_for_selector('body[data-ready="1"]'); assert pg.evaluate("document.body.dataset.mode") == 'etico'
+    pg.goto(URL + '?modo=dark&semilla=7'); pg.wait_for_selector('body[data-ready="1"]'); assert pg.evaluate("document.body.dataset.mode") == 'dark'
+    coins0 = int(pg.locator('#dkCoins').inner_text().replace('.', ''))
+    pg.locator('[data-testid=chest]').tap()
+    assert 'Cofre' in pg.locator('[data-testid=chest-out]').inner_text()
+    assert int(pg.locator('#dkCoins').inner_text().replace('.', '')) != coins0
+    pg.locator('[data-testid=start]').tap(); pg.wait_for_selector('#answers button')
+    assert pg.locator('[data-testid=slot]').is_visible()
+    # same learning core: correction + Memory Loop
+    failed = pg.locator('#prompt').get_attribute('data-item')
+    pg.locator('#answers button').nth((correct(pg) + 1) % 4).tap(); pg.wait_for_timeout(200)
+    assert ' = ' in pg.locator('#feedback').inner_text()
+    pg.wait_for_timeout(1500)
+    pg.locator('#answers button').nth(correct(pg)).tap(); pg.wait_for_timeout(400)
+    assert pg.locator('#prompt').get_attribute('data-item') == failed, 'Memory Loop differs in Dark'
+    nears, kinds = 0, set()
+    for _ in range(14):
+        pg.locator('#answers button').nth(correct(pg)).tap()
+        nears += pg.locator('[data-testid=slot]').get_attribute('data-near') == '1'
+        kinds.add(pg.locator('[data-testid=slot]').get_attribute('data-kind')); pg.wait_for_timeout(320)
+    assert nears >= 1, 'no near-miss in 14 spins'
+    assert kinds & {'win', 'jackpot'}, kinds
+    assert pg.evaluate('document.documentElement.scrollWidth') <= 390
+    pg.wait_for_timeout(800)
+    pg.screenshot(path=os.environ.get('SHOT_DIR', '/tmp') + '/dark-test-game.png')
+    pg.locator('[data-testid=stop]').tap(); pg.wait_for_selector('[data-testid=end]:not([hidden])')
+    assert pg.locator('[data-testid=again]').is_hidden() and pg.locator('[data-testid=one-more]').is_visible()
+    assert 'SIMULADO' in pg.locator('.dk-h').inner_text() and 'Tú' in pg.locator('[data-testid=board]').inner_text()
+    cmp = pg.locator('[data-testid=compare]').inner_text(); assert 'ÉTICO' in cmp and 'DARK' in cmp and 'Una más' in cmp
+    pg.locator('[data-testid=one-more]').tap(); pg.wait_for_selector('#answers button')
+    assert 'RONDA EXTRA' in pg.locator('[data-testid=dark-msg]').inner_text()
+    pg.locator('[data-testid=stop]').tap(); pg.wait_for_selector('[data-testid=end]:not([hidden])')
+    pg.wait_for_timeout(5600)  # automatic «una más» countdown
+    assert pg.evaluate("document.getElementById('app').dataset.state") == 'play', 'auto una más did not start'
+    pg.locator('[data-testid=stop]').tap(); pg.wait_for_selector('[data-testid=end]:not([hidden])')
+    pg.locator('[data-testid=no-more]').tap(); pg.wait_for_timeout(5600)
+    assert pg.evaluate("document.getElementById('app').dataset.state") == 'end', '«No, gracias» did not cancel'
+    m = json.loads(pg.evaluate("localStorage.getItem('kelo.timerush.metrics.v1')"))
+    assert m['dark']['sessions'] == 3 and m['dark']['oneMore'] == 2 and m['dark']['auto'] == 1, m
+    assert m['etico']['sessions'] >= 2 and m['dark']['answers'] >= 16, m
+    pg.locator('[data-testid=mode-toggle]').tap()
+    assert pg.evaluate("document.body.dataset.mode") == 'etico' and pg.locator('[data-testid=dark-intro]').is_hidden() and pg.locator('#intro').is_visible()
     assert not errs, errs
     b.close()
 print('time-rush-browser ok')

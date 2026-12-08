@@ -1,0 +1,29 @@
+{
+  "task": "20261208-grok-academy-time-rush-dark-t78u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/time-rush-dark-t78u",
+  "base": "99e6a82901d20323c5726aa05e0d26f857001c83",
+  "summary": "Modo Dark experimental de KELO Time Rush (todas las mecánicas de casino del doc de investigación, solo fichas ficticias) conmutado con un botón frente al Modo Ético, con métricas comparativas; arreglo de distractores casi-sinónimos.",
+  "paths": [
+    "site/academy/time-rush/",
+    "docs/KELO-TIME-RUSH.md",
+    "docs/KELO-TIME-RUSH-INVESTIGACION-RECOMPENSAS.md",
+    "docs/agent-ledger/entries/20261208-grok-academy-time-rush-dark-t78u/",
+    "tests/time-rush.test.mjs",
+    "tests/time-rush-browser.py"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-t76u"
+  ],
+  "next": "Implementar capa de modos sobre el mismo motor",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T23:34:24.486Z",
+  "previous": null
+}

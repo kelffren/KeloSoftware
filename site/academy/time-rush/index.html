@@ -11,10 +11,12 @@
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div class="dk-screen" id="dkScreen" aria-hidden="true"></div>
 <main id="app" class="tr" data-state="intro">
   <header class="tr-top">
     <a class="tr-back" href="../">‹ Academy</a>
     <span class="tr-brand">KELO <b>TIME RUSH</b></span>
+    <button class="tr-modebtn" id="modeBtn" type="button" data-testid="mode-toggle" aria-label="Cambiar de modo">ÉTICO ⇄ DARK</button>
     <span class="tr-best">Récord <b id="best">0</b></span>
   </header>
 
@@ -24,6 +26,15 @@
     <p class="tr-lede">Cada acierto explota. Cada combo sube el fuego. Lo que falles vuelve una pregunta después hasta que lo recuerdes.</p>
     <button class="tr-go" id="start" data-testid="start">JUGAR</button>
     <p class="tr-progress" id="progress"></p>
+    <div class="dk-only dk-intro" id="dkIntro" data-testid="dark-intro">
+      <p class="dk-wallet">🪙 <b id="dkCoins">0</b> fichas <small>(ficticias · sin dinero real)</small></p>
+      <p class="dk-streak" id="dkStreak"></p>
+      <button class="dk-btn" id="dkSave" type="button" hidden data-testid="save-streak">Salvar racha · 300 🪙</button>
+      <p class="dk-happy" id="dkHappy" hidden></p>
+      <div class="dk-row"><button class="dk-btn gold" id="dkDaily" type="button" data-testid="daily-chest"></button><button class="dk-btn" id="dkChest" type="button" data-testid="chest">Abrir cofre · 200 🪙</button></div>
+      <p class="dk-chestout" id="dkChestOut" hidden data-testid="chest-out"></p>
+      <p class="dk-badges" id="dkBadges"></p>
+    </div>
     <div class="tr-prefs">
       <label><input type="checkbox" id="pVoice" checked> Voz</label>
       <label><input type="checkbox" id="pMusic" checked> Música</label>
@@ -39,9 +50,12 @@
       <div class="tr-clock"><b id="time" data-testid="time">45.0</b><i><span id="bar"></span></i></div>
       <div><small>PRECISIÓN</small><b id="acc">—</b></div>
     </div>
+    <div class="dk-only dk-bar"><span>🪙 <b id="dkCoinsG">0</b></span><span class="dk-flash" id="dkFlash" hidden data-testid="flash"></span></div>
     <div class="tr-stage" id="stage">
       <div class="tr-multi" id="multi" data-testid="multi">×1</div>
       <div class="tr-hype" id="hype">CALENTANDO</div>
+      <div class="dk-only dk-slot" id="dkSlot" data-testid="slot"><span>7️⃣</span><span>7️⃣</span><span>7️⃣</span></div>
+      <p class="dk-only dk-msg" id="dkMsg" data-testid="dark-msg"></p>
       <div class="tr-meters">
         <div class="tr-reels" aria-label="Modalidades del triple"><span>ES</span><span>EN</span><span>OÍDO</span></div>
         <div class="tr-energy"><i><span id="energy"></span></i><small id="energyL">SUPERNOVA 0/10</small></div>
@@ -61,8 +75,20 @@
     <p class="tr-endscore" id="endScore">0</p>
     <ul class="tr-stats" id="stats"></ul>
     <p class="tr-retained" id="retained"></p>
-    <button class="tr-go" id="again" data-testid="again">OTRA VEZ</button>
-    <p class="tr-note">Sin anuncios, sin compras, sin apuestas. Puedes parar cuando quieras.</p>
+    <button class="tr-go et-only" id="again" data-testid="again">OTRA VEZ</button>
+    <div class="dk-only dk-end">
+      <button class="tr-go dk-go" id="dkOneMore" type="button" data-testid="one-more">UNA MÁS</button>
+      <button class="dk-link" id="dkNoMore" type="button" data-testid="no-more">No, gracias</button>
+      <p class="dk-happy" id="dkHappyE"></p>
+      <p class="dk-wallet">🪙 <b id="dkCoinsE">0</b> fichas ficticias</p>
+      <h2 class="dk-h">Ranking de hoy <small>SIMULADO · jugadores ficticios</small></h2>
+      <ol class="dk-board" id="dkBoard" data-testid="board"></ol>
+      <p class="dk-stats" id="dkStats"></p>
+    </div>
+    <h2 class="tr-h">Ético vs Dark <small>en este dispositivo</small></h2>
+    <table class="tr-compare" id="compare" data-testid="compare"></table>
+    <p class="tr-note et-only">Sin anuncios, sin compras, sin apuestas. Puedes parar cuando quieras.</p>
+    <p class="tr-note dk-only">Modo Dark experimental: fichas ficticias, sin dinero real, sin compras. Sirve para comparar con el Modo Ético.</p>
   </section>
 </main>
 <script type="module" src="./game.mjs"></script>
