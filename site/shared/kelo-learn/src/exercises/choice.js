@@ -2,7 +2,7 @@
 // { "type":"choice", "prompt":"Tu carro no arranca…", "say":"optional audio", "options":["…","…"], "answer":1, "speak":true, "explain":"…" }
 import { str, strArr, idx, optionList } from './_shared.js';
 export default {
-  type: 'choice', title: 'Selección múltiple', category: 'comprension',
+  type: 'choice', instant: true, title: 'Selección múltiple', category: 'comprension',
   description: 'Una pregunta y 2–5 opciones; una es correcta. Opcional: audio por opción.',
   validate: ex => [
     ...(str(ex.prompt) ? [] : ['falta prompt']),

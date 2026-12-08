@@ -65,7 +65,9 @@ test('schema reports readable errors', () => {
 });
 
 test('every engine grades right and wrong answers', () => {
-  for (const l of LESSONS) for (const ex of l.exercises) {
+  // Phase 5 engines have their own right/wrong table in kelo-learn-engines.test.mjs.
+  const PHASE5 = new Set(['error-spot', 'explain', 'drag-drop', 'classify', 'hotspot', 'shadowing', 'minimal-pairs', 'speed-listening', 'mission']);
+  for (const l of LESSONS) for (const ex of l.exercises.filter(e => !PHASE5.has(e.type))) {
     const def = getExercise(ex.type);
     assert.equal(def.check(ex, right(ex)).correct, true, l.id + '/' + ex.id + ' right');
     assert.equal(def.check(ex, WRONG[ex.type]).correct, false, l.id + '/' + ex.id + ' wrong');

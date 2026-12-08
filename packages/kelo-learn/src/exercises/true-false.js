@@ -2,7 +2,7 @@
 // { "type":"true-false", "statement":"…", "answer":true, "reasons":["…","…","…"], "reason":0, "explain":"…" }
 import { str, strArr, idx, optionList } from './_shared.js';
 export default {
-  type: 'true-false', title: 'Verdadero o falso con justificación', category: 'comprension',
+  type: 'true-false', instant: true, title: 'Verdadero o falso con justificación', category: 'comprension',
   description: 'Una afirmación: el estudiante elige verdadero/falso y la razón correcta.',
   validate: ex => [
     ...(str(ex.statement) ? [] : ['falta statement']),

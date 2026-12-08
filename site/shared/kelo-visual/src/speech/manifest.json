@@ -7,7 +7,7 @@
   "es-ES": "es-ES-ElviraNeural",
   "es": "es-ES-ElviraNeural"
  },
- "count": 114,
+ "count": 133,
  "clips": [
   {
    "id": "speech.e192d589e22c6b205c52",
@@ -16,7 +16,7 @@
    "text": "Breakfast is include?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-choice",
    "course": "hotel-llamada-whatsapp",
    "sha256": "184c81aaed028dba5821819f135e16ea9714cff7f61c433f289a1ed67cb2bdec",
@@ -55,11 +55,24 @@
    "text": "Do breakfast inside?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-choice",
    "course": "hotel-llamada-whatsapp",
    "sha256": "2d9d2129a5c203943378abbd4bd184cc0f7e8efca2eb7f1cdd1f3fcb994a5fb2",
    "bytes": 13676
+  },
+  {
+   "id": "speech.9ba0746667d9a9911e32",
+   "hash": "9ba0746667d9a9911e32",
+   "file": "9ba0746667d9a9911e32.mp3",
+   "text": "Do you want to grab a coffee?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-speed-listening",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "ea4c7a8ba7f81e12557fe58c0eb8eee4cfd8ec168eb524b1e195d9551d7d1f0c",
+   "bytes": 16940
   },
   {
    "id": "speech.ebb3888fd86fb3dea2a6",
@@ -68,7 +81,7 @@
    "text": "Good morning, Riverside Hotel. How can I help you?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-call-sim",
    "course": "hotel-llamada-whatsapp",
    "sha256": "8eb60b8fa0603a7d85bbebac80ddc793040aaf15b515e68f5f919184988727d7",
@@ -185,11 +198,24 @@
    "text": "I'd like to book a room.",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-flashcard",
    "course": "hotel-llamada-whatsapp",
    "sha256": "eb99c0437d145581436fc301af1f92fd16ac7dc8f1ac90466d6050020df313b5",
    "bytes": 15404
+  },
+  {
+   "id": "speech.f03f573cb385d171d41f",
+   "hash": "f03f573cb385d171d41f",
+   "file": "f03f573cb385d171d41f.mp3",
+   "text": "I'll be there in five minutes.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-speed-listening",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "f79b00e3be17dea944af45e560b77a0027e96cfac67ebb9f3c5232ccfe60beec",
+   "bytes": 19436
   },
   {
    "id": "speech.191944e45a4fae96198d",
@@ -211,7 +237,7 @@
    "text": "Is breakfast included?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-choice",
    "course": "hotel-llamada-whatsapp",
    "sha256": "50245b19f71fbbde9e8a828e136b217fd43e135ac5529c2e1c0b2df47b35cd37",
@@ -283,6 +309,19 @@
    "bytes": 14060
   },
   {
+   "id": "speech.7a36399f1aad945c37d3",
+   "hash": "7a36399f1aad945c37d3",
+   "file": "7a36399f1aad945c37d3.mp3",
+   "text": "Nice to meet you.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-shadowing",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "ea3d848dfc5371389764177727858425c720c8a718b9709036d9c9079ade25f5",
+   "bytes": 11564
+  },
+  {
    "id": "speech.1bf9df0812f73c846515",
    "hash": "1bf9df0812f73c846515",
    "file": "1bf9df0812f73c846515.mp3",
@@ -302,7 +341,7 @@
    "text": "Of course. May I have your name, please?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-call-sim",
    "course": "hotel-llamada-whatsapp",
    "sha256": "9dd73d8ace701301f97cffb004296312887dfb746149ec4939e19da7db993a08",
@@ -315,7 +354,7 @@
    "text": "Thank you. What time will you arrive?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-call-sim",
    "course": "hotel-llamada-whatsapp",
    "sha256": "ae81079dac32810fb0d70691534d29d8062d7d81a0d69d34c1aade04396e170a",
@@ -424,6 +463,45 @@
    "course": "english",
    "sha256": "0f72b6c4892e7558bcaa365d54fa801a71033d5ba4ae73f34327fddf2a885ebd",
    "bytes": 7340
+  },
+  {
+   "id": "speech.6c77bb39d16e2bed5775",
+   "hash": "6c77bb39d16e2bed5775",
+   "file": "6c77bb39d16e2bed5775.mp3",
+   "text": "ban",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "200cdabf79855620a2ad504b95b23ce9f9478464c1bf61d4b59f7a78c4c1c6d9",
+   "bytes": 6956
+  },
+  {
+   "id": "speech.0c25c0e8f0e30a4d1949",
+   "hash": "0c25c0e8f0e30a4d1949",
+   "file": "0c25c0e8f0e30a4d1949.mp3",
+   "text": "berry",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "38f272c14e812db266850736ec17b7c85d7b32950bb82cc159541e19b015ffea",
+   "bytes": 7340
+  },
+  {
+   "id": "speech.92737ca2cfb3bf54b57b",
+   "hash": "92737ca2cfb3bf54b57b",
+   "file": "92737ca2cfb3bf54b57b.mp3",
+   "text": "best",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "fe91e173721afe9fe70f47cbdec2032fb70e8105eae8a1026569b7e5c2b069d8",
+   "bytes": 7532
   },
   {
    "id": "speech.73690f67144b461fb63f",
@@ -569,6 +647,32 @@
    "bytes": 6956
   },
   {
+   "id": "speech.2f4a4971c2486186f7b5",
+   "hash": "2f4a4971c2486186f7b5",
+   "file": "2f4a4971c2486186f7b5.mp3",
+   "text": "fool",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "6dff32c4c3f874f9bee0718aeb82be985d104bbb3d6f5e63431a8366a4c4808b",
+   "bytes": 7148
+  },
+  {
+   "id": "speech.b90b8327ed018539b0d3",
+   "hash": "b90b8327ed018539b0d3",
+   "file": "b90b8327ed018539b0d3.mp3",
+   "text": "full",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "f2ec2122df5cd2a19b28ff02869a535f836ad58e9244d67cdc033253f5be423d",
+   "bytes": 6956
+  },
+  {
    "id": "speech.490db7029d8df924ac82",
    "hash": "490db7029d8df924ac82",
    "file": "490db7029d8df924ac82.mp3",
@@ -645,6 +749,32 @@
    "course": "english",
    "sha256": "c420983b2fce239ddeb17bf8277866c828519177b3c516645505bc14fd3e926e",
    "bytes": 8492
+  },
+  {
+   "id": "speech.f13e6fd947de1fae1036",
+   "hash": "f13e6fd947de1fae1036",
+   "file": "f13e6fd947de1fae1036.mp3",
+   "text": "leave",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "98f45179b0346e9f568571ee97af97337684d165442f9fc1754ceaaf55826b21",
+   "bytes": 6764
+  },
+  {
+   "id": "speech.52f1fede124d9306f91f",
+   "hash": "52f1fede124d9306f91f",
+   "file": "52f1fede124d9306f91f.mp3",
+   "text": "live",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "d3db5ead68ff276219910fdcaee499a7b973e96237e526d7877dcc8b1a01f860",
+   "bytes": 7532
   },
   {
    "id": "speech.d959f60e43496948800a",
@@ -790,6 +920,19 @@
    "bytes": 8300
   },
   {
+   "id": "speech.f03f074ec707f89365bd",
+   "hash": "f03f074ec707f89365bd",
+   "file": "f03f074ec707f89365bd.mp3",
+   "text": "seat",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "bbc48ac3f4273fcdb507025377a76ae606102656351786e390ff97f0c9db172b",
+   "bytes": 7532
+  },
+  {
    "id": "speech.7a890dccbc79e3e26324",
    "hash": "7a890dccbc79e3e26324",
    "file": "7a890dccbc79e3e26324.mp3",
@@ -842,6 +985,32 @@
    "bytes": 8300
   },
   {
+   "id": "speech.7c11cc51177c0695418a",
+   "hash": "7c11cc51177c0695418a",
+   "file": "7c11cc51177c0695418a.mp3",
+   "text": "sheep",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "ac5443483a10df1addbe6f540237e9cf38f5943155a44fd6d1cd78afb70b1371",
+   "bytes": 7340
+  },
+  {
+   "id": "speech.b17cddc8573da49fa5c5",
+   "hash": "b17cddc8573da49fa5c5",
+   "file": "b17cddc8573da49fa5c5.mp3",
+   "text": "ship",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "b40f0c389585ebf89c296555c14e91a5d72bed05e31eb8932561f0d090439d19",
+   "bytes": 6956
+  },
+  {
    "id": "speech.42080c8f02010a323d03",
    "hash": "42080c8f02010a323d03",
    "file": "42080c8f02010a323d03.mp3",
@@ -866,6 +1035,19 @@
    "course": "phonetics",
    "sha256": "b6bb437c3e904c7d7180441708a1a01d42d24e7d51af05e8a99923aebb8dbc7c",
    "bytes": 7724
+  },
+  {
+   "id": "speech.e594a9a9edf665b577cd",
+   "hash": "e594a9a9edf665b577cd",
+   "file": "e594a9a9edf665b577cd.mp3",
+   "text": "sit",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "f5795e13ace909b10679182ae01f14407b402a3b51c836baeafba9d5b1c1a26b",
+   "bytes": 6572
   },
   {
    "id": "speech.eff173aaa4bf72ade021",
@@ -933,6 +1115,19 @@
    "bytes": 7532
   },
   {
+   "id": "speech.2051f8ece47a8c6c1a9b",
+   "hash": "2051f8ece47a8c6c1a9b",
+   "file": "2051f8ece47a8c6c1a9b.mp3",
+   "text": "the engine",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-hotspot",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "41a119cea72e51349fa8bb83aeb60f717053834fe4ae8b741b389e19ad62ae2c",
+   "bytes": 8876
+  },
+  {
    "id": "speech.3c67eb3898075a15d8af",
    "hash": "3c67eb3898075a15d8af",
    "file": "3c67eb3898075a15d8af.mp3",
@@ -944,6 +1139,19 @@
    "course": "english",
    "sha256": "0d2ef33f90c6752a53919bbbf62b2aa2c8f7a6d7d6c2a29e571a664466329d9f",
    "bytes": 7724
+  },
+  {
+   "id": "speech.5c80492439a627056316",
+   "hash": "5c80492439a627056316",
+   "file": "5c80492439a627056316.mp3",
+   "text": "the headlight",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-hotspot",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "3a3c0d6e2b47489bfd45649a78814cb1c140f5fd8c0e64b02ba514f680274850",
+   "bytes": 9068
   },
   {
    "id": "speech.3b12a2b4f48880690797",
@@ -1074,6 +1282,45 @@
    "course": "english",
    "sha256": "94e4bfa4ea52251c07f0c075a077c16ce21a51154459609b5aeec3ec18214760",
    "bytes": 6764
+  },
+  {
+   "id": "speech.15c36fc5fce2223662c8",
+   "hash": "15c36fc5fce2223662c8",
+   "file": "15c36fc5fce2223662c8.mp3",
+   "text": "van",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "c156f68dcb8721f08b8515a49022cb5ed353ea383edc5b8d25c71d07c4e65ca6",
+   "bytes": 7340
+  },
+  {
+   "id": "speech.f858b3b8d2e3495da593",
+   "hash": "f858b3b8d2e3495da593",
+   "file": "f858b3b8d2e3495da593.mp3",
+   "text": "very",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "03063d9fbe1b1d7625b243c0abac86be037e2386e96796e7a5bf357bc23f0fca",
+   "bytes": 7532
+  },
+  {
+   "id": "speech.d6aa6e40e700aecb01a4",
+   "hash": "d6aa6e40e700aecb01a4",
+   "file": "d6aa6e40e700aecb01a4.mp3",
+   "text": "vest",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-minimal-pairs",
+   "course": "pronunciacion-errores-comunes",
+   "sha256": "f577ddcebed2a0ab4e5b29176f7fd8f6f23b59fd593f5078d063ec4149b85a05",
+   "bytes": 7532
   },
   {
    "id": "speech.4e20a7335dcebf83aafb",
@@ -1368,7 +1615,7 @@
    "text": "Te cuento: perdemos muchas citas porque la gente se olvida.",
    "lang": "es-ES",
    "voice": "gTTS es",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-call-sim",
    "course": "ventas-cierre-whatsapp",
    "sha256": "66a83a3824acc5155350535901a7c5a2b24443f94ee12d6a71b6a04d4871d97b",
@@ -1394,7 +1641,7 @@
    "text": "Unas cinco por semana, más o menos.",
    "lang": "es-ES",
    "voice": "gTTS es",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-call-sim",
    "course": "ventas-cierre-whatsapp",
    "sha256": "2aed2ffe2185c0b7270df941e3dddf78c70e02f17efb9de88d1e1b6147c644c4",
@@ -1446,7 +1693,7 @@
    "text": "¿Hola? Soy Laura, de la peluquería.",
    "lang": "es-ES",
    "voice": "gTTS es",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-call-sim",
    "course": "ventas-cierre-whatsapp",
    "sha256": "d23103d4e2178db05b6d3d47c7a44a5b00e4a9e6dfa1770fa2bb3d75a7b4e47c",

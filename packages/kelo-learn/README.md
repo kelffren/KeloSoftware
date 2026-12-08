@@ -25,7 +25,7 @@ run.next();
 console.log(run.state());     // { step: 2, total: 10, hearts: 5, xp: 10, … }
 ```
 
-## Catálogo de ejercicios (14 motores: 10 esenciales + 4 simuladores)
+## Catálogo de ejercicios (23 motores: 10 esenciales + 4 simuladores + 9 de la fase 5)
 
 | # orden | `type` | Nombre | Familia | Campos obligatorios | Respuesta |
 |---|---|---|---|---|---|
@@ -44,6 +44,16 @@ console.log(run.state());     // { step: 2, total: 10, hearts: 5, xp: 10, … }
 | 24 | `service-sim` | Atención al cliente | simulación | como `chat-sim` + `meters` (p. ej. satisfacción, meta ≥ 70) · opc. `outcome{win,lose}` | índice por turno |
 | 23 | `negotiation-sim` | Negociación | simulación | como `service-sim`, normalmente 2 indicadores (precio `better: down` + relación `up`) | índice por turno |
 
+| 9 | `error-spot` | Encuentra el error | comprensión | `text`, `errors[1–2]` (índices de palabra, 0 = primera), `fix` | índices tocados |
+| 10 | `explain` | Explica con tus palabras | comprensión | `prompt`, `concepts[[palabras]]` (cada grupo = una idea), `min`, `model` | texto (aprueba con `min` ideas y ≥ 4 palabras; rúbrica, no IA) |
+| 11 | `drag-drop` | Arrastrar y soltar | visual | `prompt`, `targets[{label, answer}]` (2–6), `chips[]` (incluye las respuestas; sobrantes = distractores) | pieza por hueco (arrastre o toque) |
+| 12 | `classify` | Clasificar | visual | `prompt`, `categories[2–4]`, `items[{text, category}]` (3–10) | categoría por elemento |
+| 13 | `hotspot` | Zonas de una imagen | visual | `prompt`, `image` (ruta desde `learn/`, p. ej. `media/car-parts.webp`), `alt`, `zones[{id,label,x,y,w,h}]` en %, `answer` (id) | id de zona |
+| 34 | `shadowing` | Repite después de mí | auditivo | `say` · opc. `tip` | voz (Web Speech, ≥ 70 % de parecido) o autoevaluación; no resta vidas |
+| 35 | `minimal-pairs` | Pares mínimos | auditivo | `rounds[{a, b, play: "a"\|"b"}]` (2–8) · opc. `tip` | `a`/`b` por ronda |
+| 38 | `speed-listening` | Escucha rápida | auditivo | `say`, `rate` (1–1,6), `options`, `answer` | índice |
+| 30 | `mission` | Misión con objetivos | simulación | `briefing`, `contact`, `turns[{objective, them, replies[…]}]` · opc. `outcome` | índice por turno (gana si todos los objetivos) |
+
 Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y opcionales `scene` (etiqueta, p. ej. `"SIMULACIÓN"`), `title`, `headline`, `hint` (pista que el runner registra), `lang`.
 
 ## Reglas del runner (lo que ve el estudiante)
@@ -54,6 +64,13 @@ Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y o
 - **XP real**: 10 al primer intento, 5 al reintento. El total guardado es el **mejor** intento de cada lección (repetir no infla puntos).
 - **Dominio** = aciertos al primer intento / ejercicios calificados. «Dominada» si ≥ `passMastery` (0,8) y quedan vidas.
 - **Progreso**: `site/academy/learn/progress.mjs` lo guarda en el mismo almacén invitado de Academy (`kelo-academy-guest-v1`, campo `learn`) con repaso espaciado 1-2-4-8…30 días.
+
+## Ritmo rápido (`"pace": "rapid"`, regla t64u: una decisión cada ~3 s)
+
+- Cada paso es un micro-paso que termina en **una** acción. Los motores de un toque (`instant: true`: choice, true-false, listen-select, decision, error-spot, hotspot, minimal-pairs, speed-listening) se corrigen al tocar, sin botón Comprobar.
+- Acierto → aviso compacto «¡Correcto! +10 XP» y paso siguiente a los **450 ms** (`RAPID_MS` en `ui.js`; tocar el aviso lo salta).
+- Fallo → hoja completa con la explicación y «Continuar» (ahí es donde se aprende).
+- Prueba: `tests/learn-engines-browser.py` mide aviso → paso siguiente (< 0,75 s con margen del navegador).
 
 ## Simuladores (fase 4, `src/exercises/_sim.js`, `call-sim.js`)
 

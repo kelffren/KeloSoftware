@@ -11,6 +11,7 @@
 //   "lang": "en-US",                     default language for audio in this lesson
 //   "minutes": 6,
 //   "hearts": 5,                         optional, default 5
+//   "pace": "rapid",                     optional: instant submit on single-tap steps + auto-advance < 0.5 s
 //   "passMastery": 0.8,                  optional, share of exercises right on the first try to «dominar»
 //   "exercises": [ { "id": "e1", "type": "choice", "difficulty": 1|2|3 (opcional, 2), "hint": "pista opcional", … } ]
 // }
@@ -32,6 +33,7 @@ export function validateLesson(lesson) {
   if (!Number.isFinite(lesson.minutes) || lesson.minutes <= 0) errors.push('minutes debe ser > 0');
   if (lesson.hearts !== undefined && !(Number.isInteger(lesson.hearts) && lesson.hearts >= 1 && lesson.hearts <= 10)) errors.push('hearts entre 1 y 10');
   if (lesson.passMastery !== undefined && !(lesson.passMastery > 0 && lesson.passMastery <= 1)) errors.push('passMastery entre 0 y 1');
+  if (lesson.pace !== undefined && !['normal', 'rapid'].includes(lesson.pace)) errors.push('pace debe ser normal o rapid');
   if (!Array.isArray(lesson.exercises) || !lesson.exercises.length) { errors.push('La lección necesita ejercicios'); return errors; }
   const seen = new Set();
   lesson.exercises.forEach((ex, i) => {

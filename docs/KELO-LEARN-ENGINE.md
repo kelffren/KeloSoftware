@@ -10,7 +10,8 @@ Orden t60u (2026-12-08): convertir cada lección de KELO Academy en entrenamient
 | 3 | Dificultad adaptativa y repetición espaciada por ejercicio (local): `adaptive.js` SM-2, sesión adaptada, pista guiada, Repaso inteligente, puntos débiles | **Hecho** |
 | 4 | Simuladores `chat-sim` (WhatsApp), `call-sim` (TTS + Web Speech con respaldo escrito), `service-sim`, `negotiation-sim`; lecciones «Hotel: WhatsApp, llamada y queja» (inglés) y «Del WhatsApp al cierre» (ventas) | **Hecho** |
 | 2 | Editor visual `/academy/learn/editor/` solo `kelo_admin`: plantillas válidas de los 14 tipos, formularios generados, validación en vivo, vista previa real, borradores locales, exportar/importar JSON | **Hecho** |
-| 5–6 | Experiencia cinematográfica completa y los 50 motores | Pendiente |
+| 5 (motores) | 9 motores nuevos: `error-spot`, `explain`, `drag-drop`, `classify`, `hotspot`, `shadowing`, `minimal-pairs`, `speed-listening`, `mission`; ritmo rápido `pace: "rapid"` (avance automático en 450 ms); lecciones «Sonidos y errores que delatan al hispanohablante» (inglés) y «Misión: primera visita a un cliente» (ventas). 23 tipos en total | **Hecho** |
+| 5–6 | Experiencia cinematográfica (`cinematic-scene`, tras PR #125) y los 27 motores restantes hasta 50 | Pendiente |
 
 ## Ficha de producto (AGENTS.md)
 

@@ -16,10 +16,10 @@ const el = (tag, text, cls) => { const n = document.createElement(tag); if (text
 const btn = (text, fn, cls = 'ed-btn') => { const b = el('button', text, cls); b.type = 'button'; b.addEventListener('click', fn); return b; };
 
 /** Spanish labels for the JSON keys the admin sees. Unknown keys show as-is. */
-const LABEL = { id: 'Identificador', prompt: 'Instrucción', headline: 'Titular grande', scene: 'Etiqueta de escena', title: 'Título', hint: 'Pista', explain: 'Explicación al corregir', say: 'Frase de audio', speak: 'Audio en opciones', options: 'Opciones', answer: 'Respuesta correcta', statement: 'Afirmación', reasons: 'Justificaciones', reason: 'Justificación correcta (n.º)', text: 'Texto', blanks: 'Respuestas por hueco', bank: 'Banco de palabras', extra: 'Palabras distractoras', alternatives: 'Otras respuestas válidas', items: 'Pasos (en orden correcto)', pairs: 'Parejas', front: 'Cara frontal', back: 'Reverso', situation: 'Situación', choices: 'Reacciones', quality: 'Calidad', consequence: 'Consecuencia', contact: 'Contacto', name: 'Nombre', status: 'Estado', context: 'Mensajes previos', from: 'De', turns: 'Turnos', them: 'Dice la otra persona', replies: 'Respuestas', reply: 'Reacción', effects: 'Efectos en indicadores', meters: 'Indicadores', label: 'Nombre visible', start: 'Inicio', target: 'Meta', better: 'Mejor si', unit: 'Unidad', max: 'Máximo', task: 'Objetivo del turno', accept: 'Palabras clave aceptadas', model: 'Frase modelo', outcome: 'Resultado', win: 'Si gana', lose: 'Si pierde', difficulty: 'Dificultad (1–3)', lang: 'Idioma', course: 'Curso', section: 'Sección', goal: 'Objetivo', minutes: 'Minutos', hearts: 'Vidas', passMastery: 'Dominio para aprobar (0–1)' };
-const SELECT = { quality: ['best', 'ok', 'bad'], better: ['up', 'down'], lang: ['en-US', 'es-ES'], from: ['them', 'me'] };
+const LABEL = { id: 'Identificador', prompt: 'Instrucción', headline: 'Titular grande', scene: 'Etiqueta de escena', title: 'Título', hint: 'Pista', explain: 'Explicación al corregir', say: 'Frase de audio', speak: 'Audio en opciones', options: 'Opciones', answer: 'Respuesta correcta', statement: 'Afirmación', reasons: 'Justificaciones', reason: 'Justificación correcta (n.º)', text: 'Texto', blanks: 'Respuestas por hueco', bank: 'Banco de palabras', extra: 'Palabras distractoras', alternatives: 'Otras respuestas válidas', items: 'Pasos (en orden correcto)', pairs: 'Parejas', front: 'Cara frontal', back: 'Reverso', situation: 'Situación', choices: 'Reacciones', quality: 'Calidad', consequence: 'Consecuencia', contact: 'Contacto', name: 'Nombre', status: 'Estado', context: 'Mensajes previos', from: 'De', turns: 'Turnos', them: 'Dice la otra persona', replies: 'Respuestas', reply: 'Reacción', effects: 'Efectos en indicadores', meters: 'Indicadores', label: 'Nombre visible', start: 'Inicio', target: 'Meta', better: 'Mejor si', unit: 'Unidad', max: 'Máximo', task: 'Objetivo del turno', accept: 'Palabras clave aceptadas', model: 'Frase modelo', outcome: 'Resultado', win: 'Si gana', lose: 'Si pierde', difficulty: 'Dificultad (1–3)', lang: 'Idioma', course: 'Curso', section: 'Sección', goal: 'Objetivo', minutes: 'Minutos', hearts: 'Vidas', passMastery: 'Dominio para aprobar (0–1)', pace: 'Ritmo (rapid = avance automático)', errors: 'Palabras con error (n.º, 0 = primera)', fix: 'Frase corregida', concepts: 'Ideas clave (grupos de palabras)', min: 'Ideas mínimas', targets: 'Huecos', chips: 'Piezas', categories: 'Categorías', category: 'Categoría (n.º)', image: 'Imagen (ruta en learn/)', alt: 'Texto alternativo', zones: 'Zonas', x: 'X %', y: 'Y %', w: 'Ancho %', h: 'Alto %', tip: 'Consejo', rounds: 'Rondas', a: 'Palabra A', b: 'Palabra B', play: 'Suena (a o b)', rate: 'Velocidad (1–1,6)', briefing: 'Briefing de la misión', objective: 'Objetivo' };
+const SELECT = { quality: ['best', 'ok', 'bad'], better: ['up', 'down'], lang: ['en-US', 'es-ES'], from: ['them', 'me'], pace: ['normal', 'rapid'], play: ['a', 'b'] };
 const OPTIONAL = ['scene', 'headline', 'hint', 'difficulty', 'say', 'lang'];
-const LONG = new Set(['prompt', 'explain', 'statement', 'situation', 'consequence', 'goal', 'back', 'reply', 'them', 'hint']);
+const LONG = new Set(['prompt', 'explain', 'statement', 'situation', 'consequence', 'goal', 'back', 'reply', 'them', 'hint', 'briefing', 'fix', 'model']);
 
 let lesson, open = -1, user = null;
 
@@ -51,7 +51,7 @@ function render() {
   /* lesson data */
   page.append(el('h2', 'Datos de la lección'));
   const meta = el('div', undefined, 'ed-card');
-  for (const k of ['id', 'course', 'section', 'title', 'goal', 'lang', 'minutes', 'hearts', 'passMastery']) meta.append(field(lesson, k, () => refreshErrors()));
+  for (const k of ['id', 'course', 'section', 'title', 'goal', 'lang', 'minutes', 'hearts', 'passMastery', 'pace']) meta.append(field(lesson, k, () => refreshErrors()));
   page.append(meta);
   /* exercises */
   page.append(el('h2', 'Ejercicios (' + lesson.exercises.length + ')'));
@@ -156,7 +156,7 @@ function preview() {
   const errors = validateLesson(lesson);
   if (errors.length) return say('Corrige los problemas antes de probar.');
   const layer = el('div', undefined, 'ed-preview'); document.body.append(layer);
-  mountLesson(layer, structuredClone(lesson), { sound: id => sfx(id), speak: (t, l) => playSpeech(t, l), onExit: () => layer.remove() });
+  mountLesson(layer, structuredClone(lesson), { sound: id => sfx(id), speak: (t, l, o) => playSpeech(t, l, o), onExit: () => layer.remove(), assetBase: new URL('../', location.href).href });
 }
 
 start();
