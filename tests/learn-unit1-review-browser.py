@@ -1,6 +1,7 @@
 # KELO English unit 1 review lessons (rapid pace) played through the real UI on a 390x844 phone. Each review
 # lesson stars a batch of new engines (en-repaso-u1-visual: recall, word-puzzle, chart-read, slider,
-# spot-difference, label-diagram, concept-map). Checks: every step answered, toast + auto-advance, no horizontal
+# spot-difference, label-diagram, concept-map; en-repaso-u1-habla: pronounce, intonation, voice-answer, process-cards,
+# budget-sim, lab-sim, problem-solve, interview-sim, free-chat). Checks: every step answered, toast + auto-advance, no horizontal
 # overflow, undo in the letter puzzle, progress saved, no page errors. Needs: python3 -m http.server 8872 -d site
 # Optional: KELO_SHOTS=/path saves learn-type-<type>.png for each new engine (answered state) + a finish shot.
 import json, os, re
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'site/academy/learn/lessons'
 SHOTS = os.environ.get('KELO_SHOTS')
 BASE = 'http://localhost:8872/academy/learn/'
-REVIEWS = ['en-repaso-u1-visual']
+REVIEWS = ['en-repaso-u1-visual', 'en-repaso-u1-habla']
 AUTO = {'chart-read', 'spot-difference', 'word-puzzle'}  # submit on the last tap in rapid pace
 
 def answer(page, ex, shot):
@@ -40,6 +41,30 @@ def answer(page, ex, shot):
     elif t == 'concept-map':
         for i, b in enumerate(ex['branches']):
             page.locator('.kl-bank .kl-tile', has_text=b['answer']).click(); page.locator('.kl-cmap-branch').nth(i).click()
+    elif t in ('problem-solve', 'process-cards', 'intonation'):
+        picks = [s['options'][s['answer']] for s in ex['stages']] if t == 'problem-solve' else ex['steps'] if t == 'process-cards' else [('↗ Sube' if i['tone'] == 'up' else '↘ Baja') for i in ex['items']]
+        for k, txt in enumerate(picks):
+            if k == len(picks) - 1: shot()
+            page.locator('.kl-stage-opt', has_text=re.compile('^' + re.escape(txt) + '$')).click()
+        return
+    elif t == 'pronounce':
+        shot(); page.get_by_role('radio', name=ex['options'][ex['answer']]).click(); return
+    elif t == 'voice-answer':
+        page.get_by_role('textbox', name='Tu respuesta').fill(ex['model'])
+    elif t == 'budget-sim':
+        for i, it in enumerate(ex['items']):
+            if it.get('need'): page.locator('.kl-budget-item').nth(i).click()
+    elif t == 'lab-sim':
+        for i, v in enumerate(ex['answer']):
+            page.get_by_role('group', name=ex['slots'][i]['label']).get_by_role('button', name=ex['slots'][i]['options'][v], exact=True).click()
+        assert page.locator('.kl-lab-out').inner_text() == ' '.join(s['options'][v] for s, v in zip(ex['slots'], ex['answer']))
+    elif t == 'interview-sim':
+        for turn in ex['turns']: page.get_by_role('button', name=next(r['text'] for r in turn['replies'] if r['quality'] == 'best'), exact=True).click()
+        page.get_by_text('Conversación terminada').wait_for()
+    elif t == 'free-chat':
+        for turn in ex['turns']:
+            page.get_by_role('textbox', name='Tu mensaje').fill(turn['model']); page.get_by_role('button', name='Enviar').click()
+        page.get_by_text('Conversación terminada').wait_for()
     shot()
     page.get_by_role('button', name='Comprobar').click()
 

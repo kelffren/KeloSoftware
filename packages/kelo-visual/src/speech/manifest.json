@@ -7,7 +7,7 @@
   "es-ES": "es-ES-ElviraNeural",
   "es": "es-ES-ElviraNeural"
  },
- "count": 251,
+ "count": 257,
  "clips": [
   {
    "id": "speech.55d56bb3a0995931552c",
@@ -21,6 +21,19 @@
    "course": "en-cap-06",
    "sha256": "03abf21c1291aa3afba8c7e0550efbb4e5362c2acd0ecbb43e8342d1da0d615d",
    "bytes": 20780
+  },
+  {
+   "id": "speech.b3ee08bdc598012cedce",
+   "hash": "b3ee08bdc598012cedce",
+   "file": "b3ee08bdc598012cedce.mp3",
+   "text": "A coffee is two fifty. A customer pays with five. How much change?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-interview-sim",
+   "course": "en-repaso-u1-habla",
+   "sha256": "ec73a4af087fa8f205db272849625301f947eacda2238ad07b9fef69b70e75b3",
+   "bytes": 46700
   },
   {
    "id": "speech.dc8e83a226d626f79f58",
@@ -88,6 +101,19 @@
    "bytes": 14060
   },
   {
+   "id": "speech.39f5774149b919b79efc",
+   "hash": "39f5774149b919b79efc",
+   "file": "39f5774149b919b79efc.mp3",
+   "text": "Can I pay with card?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-intonation",
+   "course": "en-repaso-u1-habla",
+   "sha256": "2fa6936adf13231889e584ef43d6fc56fb13f16d6c1217762de818007c14cf5a",
+   "bytes": 14444
+  },
+  {
    "id": "speech.a085830207a116e216b7",
    "hash": "a085830207a116e216b7",
    "file": "a085830207a116e216b7.mp3",
@@ -112,6 +138,19 @@
    "course": "en-cap-03",
    "sha256": "3cc21033196c47ac9b8fefb12647cfbad75096ea734f8163b64043ad9913cb56",
    "bytes": 11756
+  },
+  {
+   "id": "speech.536ad5b691f55a214d8d",
+   "hash": "536ad5b691f55a214d8d",
+   "file": "536ad5b691f55a214d8d.mp3",
+   "text": "Can you work in the morning? We open at seven.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-interview-sim",
+   "course": "en-repaso-u1-habla",
+   "sha256": "cf3f3577234005432ad224e5d7ce9664839b84b2a31b8e08141c6cc75cbd30e4",
+   "bytes": 28460
   },
   {
    "id": "speech.48912999cab37031c274",
@@ -463,6 +502,32 @@
    "course": "en-cap-01",
    "sha256": "2a17231e89974c6d45d803fafe5ef4af6956a7136139f3fa6f1a7188b38033ec",
    "bytes": 23852
+  },
+  {
+   "id": "speech.6adb4c9134d26bda4420",
+   "hash": "6adb4c9134d26bda4420",
+   "file": "6adb4c9134d26bda4420.mp3",
+   "text": "Hi! Tell me about yourself.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-interview-sim",
+   "course": "en-repaso-u1-habla",
+   "sha256": "2ab1b9e698305f9ffe4cfb9e17bba43131a7e7960593bb9a8e135db14b61e9e3",
+   "bytes": 19820
+  },
+  {
+   "id": "speech.4a91e9c02dfec79d0bf5",
+   "hash": "4a91e9c02dfec79d0bf5",
+   "file": "4a91e9c02dfec79d0bf5.mp3",
+   "text": "Hi! What's your phone number?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-voice-answer",
+   "course": "en-repaso-u1-habla",
+   "sha256": "0613c93328dfa8d40af2bc31284eb2e6bfdade6ac32da51aa2ccc5b712c9c9f8",
+   "bytes": 18092
   },
   {
    "id": "speech.e06a7855b7a6a5007017",
@@ -1531,6 +1596,19 @@
    "bytes": 19436
   },
   {
+   "id": "speech.99f23db59c477a309881",
+   "hash": "99f23db59c477a309881",
+   "file": "99f23db59c477a309881.mp3",
+   "text": "Where's the subway?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-intonation",
+   "course": "en-repaso-u1-habla",
+   "sha256": "03bfcc37b8af04c05d6fbe565a002b245d36beb9d431af3367eca7c248ed2cb1",
+   "bytes": 12524
+  },
+  {
    "id": "speech.875173ad7f70a9492541",
    "hash": "875173ad7f70a9492541",
    "file": "875173ad7f70a9492541.mp3",
@@ -1550,7 +1628,7 @@
    "text": "Your total is fifteen fifty.",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-slider",
    "course": "en-repaso-u1-visual",
    "sha256": "7e0ea12936586d2d2b588fba9f3813e99363f0ba800b418f6f4e8c53e07d80bb",
@@ -2044,7 +2122,7 @@
    "text": "left",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-recall",
    "course": "en-repaso-u1-visual",
    "sha256": "f3453e2bab701d51b53e96db1cb487c75f6b399d64a31deea4af8f9d8551c934",
@@ -2226,7 +2304,7 @@
    "text": "receipt",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-word-puzzle",
    "course": "en-repaso-u1-visual",
    "sha256": "71b57df13aed71a782bf58b427bf614a5c4c671049b702f100cb2e8d556b7a6d",

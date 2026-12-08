@@ -49,6 +49,17 @@ const T = {
   'concept-map': { prompt: 'Completa el mapa.', center: 'Pagar', branches: [{ label: 'Con', answer: 'cash' }, { label: 'Te dan', answer: 'change' }], chips: ['cash', 'change', 'menu'] },
   'chart-read': { prompt: '¿Qué cuesta más?', unit: ' $', data: [{ label: 'coffee', value: 2.5 }, { label: 'sandwich', value: 7 }], options: ['coffee', 'sandwich'], answer: 1 },
   'word-puzzle': { clue: 'recibo', answer: 'receipt' },
+  'process-cards': { prompt: 'Ordena los pasos.', steps: ['Saluda', 'Pide', 'Paga'], extra: ['Corre'] },
+  'problem-solve': { situation: 'Describe el problema.', stages: [{ prompt: '¿Qué haces primero?', options: ['Bien', 'Mal'], answer: 0 }, { prompt: '¿Y después?', options: ['Mal', 'Bien'], answer: 1 }] },
+  'interview-sim': { role: 'Puesto', contact: { name: 'Entrevistador', status: 'Entrevista' }, meters: [{ id: 'imp', label: 'Impresión', start: 40, target: 60, better: 'up', unit: '%' }], turns: [
+    { them: 'Tell me about yourself.', replies: [{ text: "I'm Ana, I live in the Bronx.", quality: 'best', reply: 'Nice.', effects: { imp: 20 } }, { text: 'No.', quality: 'bad', reply: 'Okay…', effects: { imp: -10 } }] },
+    { them: 'Can you start Monday?', replies: [{ text: 'Yes, I can.', quality: 'best', reply: 'Great.', effects: { imp: 10 } }, { text: 'Maybe.', quality: 'ok', reply: 'Hmm.' }] }] },
+  'budget-sim': { prompt: 'Tienes 10 $. Compra lo necesario.', budget: 10, unit: ' $', items: [{ label: 'coffee', price: 2.5, need: true }, { label: 'sandwich', price: 7, need: true }, { label: 'juice', price: 3.5 }] },
+  'lab-sim': { goal: 'Pregunta cuánto cuesta', slots: [{ label: 'Pregunta', options: ['How much', 'Where'] }, { label: 'Verbo', options: ['is', 'are'] }, { label: 'Cosa', options: ['it?', 'you?'] }], answer: [0, 0, 0] },
+  'pronounce': { say: 'receipt', options: ['ri-SIT', 're-SEIPT'], answer: 0 },
+  'voice-answer': { say: "What's your name?", task: 'Di tu nombre', accept: [['my name'], ["i'm"]], model: 'My name is Ana.' },
+  'intonation': { items: [{ text: 'Is it far?', tone: 'up' }, { text: "Where's the bank?", tone: 'down' }] },
+  'free-chat': { contact: { name: 'Rosa', status: 'en línea' }, min: 1, turns: [{ them: 'Hi! How are you?', accept: [['good'], ['fine'], ['great']], model: "I'm good, thanks!" }, { them: 'See you later?', accept: [['see you'], ['yes']], model: 'Yes, see you!' }] },
 };
 
 /** A fresh, valid exercise of `type` with a unique id (`<type>-<n>`). */

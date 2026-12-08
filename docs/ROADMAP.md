@@ -143,3 +143,4 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 - KELO Learn fase 6 lote 1 (2026-12-08): 6 motores de habla y retención (29 de 50) y capítulo 6 jugable. Siguiente: capítulos 7–10 y motores restantes (roleplay por voz, completar audio, memoria visual…).
 - KELO English unidad 1 completa (2026-12-08): capítulos 7–10 con jefe final y certificado real (solo al aprobar). Siguiente: tipos 30–50 en lotes de 7.
 - KELO Learn fase 6 lote 3 (2026-12-08): 7 motores visuales y de recuerdo (36 tipos) en el repaso visual de la unidad 1.
+- KELO Learn fase 6 lote 4 (2026-12-08): 9 motores de práctica y voz (45 tipos) en el repaso práctico de la unidad 1. Siguiente: dominio avanzado (orden 41–44, 46–50).
