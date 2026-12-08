@@ -62,3 +62,6 @@ export function tileBuilder(ctx, tiles, { label, vertical = false } = {}) {
   wrap.append(line, bank);
   return { node: wrap, picked: () => picked.slice(), lock(ok) { wrap.dataset.locked = '1'; wrap.classList.add(ok ? 'right' : 'wrong'); [...wrap.querySelectorAll('button')].forEach(b => b.disabled = true); } };
 }
+
+// Number shown to the learner: fixed decimals when the exercise sets "decimals" (prices: 2 → 2.50).
+export const fmt = (v, ex = {}) => (Number.isInteger(ex.decimals) ? Number(v).toFixed(ex.decimals) : String(v));

@@ -29,6 +29,13 @@ import buildDialogue from './build-dialogue.js';
 import listenAnswer from './listen-answer.js';
 import pictureWord from './picture-word.js';
 import sentenceTransform from './sentence-transform.js';
+import recall from './recall.js';
+import spotDifference from './spot-difference.js';
+import labelDiagram from './label-diagram.js';
+import slider from './slider.js';
+import conceptMap from './concept-map.js';
+import chartRead from './chart-read.js';
+import wordPuzzle from './word-puzzle.js';
 
 export const ESSENTIAL = [choice, trueFalse, fillBlanks, reconstruct, order, match, flashcard, listenSelect, dictation, decision];
 // Phase 4 simulators (WhatsApp, phone call, customer service, negotiation).
@@ -37,4 +44,6 @@ export const SIMULATIONS = [chatSim, callSim, serviceSim, negotiationSim];
 export const ENGINES_2 = [errorSpot, explain, dragDrop, classify, hotspot, shadowing, minimalPairs, speedListening, mission];
 // Speaking and retention engines (phase 6 batch 1).
 export const ENGINES_3 = [timedAnswer, translate, buildDialogue, listenAnswer, pictureWord, sentenceTransform];
-for (const def of [...ESSENTIAL, ...SIMULATIONS, ...ENGINES_2, ...ENGINES_3]) registerExercise(def);
+// Visual and recall engines (phase 6 batch 2, spec 8, 14, 15, 16, 18, 19, 20).
+export const ENGINES_4 = [recall, spotDifference, labelDiagram, slider, conceptMap, chartRead, wordPuzzle];
+for (const def of [...ESSENTIAL, ...SIMULATIONS, ...ENGINES_2, ...ENGINES_3, ...ENGINES_4]) registerExercise(def);
