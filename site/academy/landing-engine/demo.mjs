@@ -1,80 +1,161 @@
-// KELO Landing Engine · playable demo: 3 short exercises from product.json (no account, no paid API).
-// Audio: pre-generated kelo-visual clips via speaker.mjs.
+// KELO Landing Engine · the proof. A fresh 60-second micro-lesson on every visit: 4 exercises of different types
+// (listen, choose, build, speak, match) drawn at random from product.demo.pool, never the same set twice in a row.
+// Audio: pre-generated kelo-visual clips via speaker.mjs (browser voice as fallback); correct/wrong/finish sounds are
+// the Academy's own (../sfx.mjs). No account, no paid API, nothing heavy: all of it is text + on-demand audio.
 import { h, icon, money, section } from './core.mjs';
 import { track } from './analytics.mjs';
-import { say, stop, playing } from './speaker.mjs';
+import { say, stop } from './speaker.mjs';
+import { sfx } from '../sfx.mjs';
+import { pickSession, shuffle } from './demo-pick.mjs';
 
-/* ---------------- Demo: 3 exercises, no account, no paid API ---------------- */
+const LABEL = { listen: 'Escucha', choose: 'Elige', build: 'Arma la frase', speak: 'Dilo en voz alta', match: 'Une' };
+const norm = s => s.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean);
+
+const LAST = 'kelo.demo.last';
+const readLast = () => { try { return localStorage.getItem(LAST) || ''; } catch { return ''; } };
+const saveLast = set => { try { localStorage.setItem(LAST, set.map(x => x.id).sort().join(',')); } catch {} };
+
 export function demo(p, ctx) {
-  const d = p.demo, steps = 3; let step = 0; const done = { word: false, choice: false, build: false };
-  const fill = h('span'); const bar = h('div.lx-demo-bar', { role: 'progressbar', 'aria-label': 'Progreso de la práctica', 'aria-valuemin': 0, 'aria-valuemax': steps, 'aria-valuenow': 0 }, fill);
-  const counter = h('span.lx-demo-count'); const stage = h('div.lx-demo-stage', { tabindex: '-1' }); const foot = h('div.lx-demo-foot');
-  const app = h('div.lx-demo-app', { 'data-testid': 'demo' }, h('div.lx-demo-top', {}, bar, counter), stage, foot);
-  const progress = n => { fill.style.width = (n / steps * 100) + '%'; bar.setAttribute('aria-valuenow', String(n)); };
-  const next = h('button.lx-btn.lx-btn-primary.lx-btn-wide', { hidden: true, on: { click: () => go(step + 1) } }, h('span', { text: 'Continuar' }), icon('arrow', 18));
-  foot.append(next);
-  const audioBtn = (text, rate, label) => {
-    const key = text + '@' + rate;
-    const b = h('button.lx-chip-btn', { 'aria-label': label + ': escuchar', on: { click: async () => {
-      if (playing() === key) { stop(); return; }
-      track('demo_audio_played', { rate }); b.classList.add('on'); b.replaceChildren(icon('pause', 16), label);
-      await say(text, { rate, key }); b.classList.remove('on'); b.replaceChildren(icon('sound', 16), label);
-    } } }, icon('sound', 16), label);
+  const d = p.demo, n = d.perSession || 4;
+  let set = [], step = 0, xp = 0, tries = 0;
+  const dots = h('div.lx-dots', { role: 'progressbar', 'aria-label': 'Progreso de la lección', 'aria-valuemin': 0, 'aria-valuemax': n, 'aria-valuenow': 0 });
+  const xpEl = h('span.lx-xp', { 'aria-live': 'polite' });
+  const type = h('span.lx-demo-type');
+  const stage = h('div.lx-demo-stage', { tabindex: '-1' });
+  const next = h('button.lx-btn.lx-btn-primary.lx-btn-wide.lx-next', { hidden: true, on: { click: () => go(step + 1) } }, h('span', { text: 'Siguiente' }), icon('arrow', 18));
+  const app = h('div.lx-demo-app', { 'data-testid': 'demo' }, h('div.lx-demo-top', {}, dots, xpEl), type, stage, next);
+
+  const paintTop = () => {
+    dots.replaceChildren(...Array.from({ length: n }, (_, i) => h('span', { class: i < step ? 'done' : i === step ? 'now' : '' })));
+    dots.setAttribute('aria-valuenow', String(Math.min(step, n))); xpEl.textContent = xp + ' XP';
+  };
+  const bump = el => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
+  const audio = (text, label = 'Escuchar', big = false) => {
+    const b = h(big ? 'button.lx-play' : 'button.lx-chip-btn', { 'aria-label': label, on: { click: async () => {
+      track('demo_audio_played'); b.classList.add('on'); await say(text, { key: text }); b.classList.remove('on');
+    } } }, icon('sound', big ? 28 : 16), big ? null : label);
     return b;
   };
-  function go(n) {
-    stop(); step = n; next.hidden = true; counter.textContent = n < steps ? 'Ejercicio ' + (n + 1) + ' de ' + steps : 'Completado';
-    stage.replaceChildren(...[ex1, ex2, ex3, finish][n]()); stage.classList.remove('enter'); void stage.offsetWidth; stage.classList.add('enter');
-    if (n > 0) stage.focus({ preventScroll: true });
+  const slow = text => h('button.lx-chip-btn', { on: { click: () => say(text, { rate: 0.7, key: text + '@slow' }) } }, icon('sound', 16), 'Lenta');
+
+  // Correct/incorrect → instant feedback, then the "aha" that makes the exercise worth it.
+  function resolve(ok, lesson, fb) {
+    track('demo_answer_submitted', { lesson: lesson.id, type: lesson.type, correct: ok });
+    if (!ok) { tries++; sfx('kelo.sfx.wrong'); app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake'); return false; }
+    const gain = tries ? 5 : 10; xp += gain; tries = 0; sfx('kelo.sfx.correct'); paintTop(); bump(xpEl);
+    fb.replaceChildren(h('p.lx-aha-k', {}, icon('check', 16), '+' + gain + ' XP · ' + lesson.title), h('p.lx-aha', { text: lesson.explain }));
+    fb.hidden = false; next.hidden = false; next.querySelector('span').textContent = step === n - 1 ? 'Ver lo que aprendiste' : 'Siguiente';
+    requestAnimationFrame(() => next.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    return true;
   }
-  function ex1() {
-    const explain = h('div.lx-gloss', { 'aria-live': 'polite' }, h('p.lx-muted', { text: 'Toca una palabra para ver qué significa en esta frase.' }));
-    const words = d.glossary.map(g => h('button.lx-word', { on: { click: e => {
-      sentence.querySelectorAll('.lx-word').forEach(w => w.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true');
-      explain.replaceChildren(h('p.lx-gloss-w', { text: g.w }), h('p', { text: g.m }));
-      track('demo_word_clicked', { word: g.w }); if (!done.word) { done.word = true; progress(1); next.hidden = false; }
-    } }, 'aria-pressed': 'false' }, g.w));
-    const sentence = h('p.lx-sentence', { lang: 'en' }, ...words, h('span', { text: '.' }));
-    const trans = h('div.lx-trans', { hidden: true }, h('p', {}, h('strong', { text: 'Traducción natural: ' }), d.translation.natural), h('p', {}, h('strong', { text: 'Traducción estructural: ' }), d.translation.structural));
-    const tBtn = h('button.lx-link-btn', { 'aria-expanded': 'false', on: { click: () => { trans.hidden = !trans.hidden; tBtn.textContent = trans.hidden ? 'Ver traducción' : 'Ocultar traducción'; tBtn.setAttribute('aria-expanded', String(!trans.hidden)); } } }, 'Ver traducción');
-    return [h('p.lx-demo-scene', { text: d.scene }), sentence, h('div.lx-row', {}, audioBtn(d.sentence, 1, 'Normal'), audioBtn(d.sentence, 0.7, 'Lenta'), tBtn), trans, explain];
+  const aha = () => h('div.lx-aha-box', { hidden: true, 'aria-live': 'polite' });
+
+  function options(lesson, opts, answer, fb, { lang } = {}) {
+    let over = false;
+    return h('div.lx-options', {}, ...opts.map((o, i) => h('button.lx-option', { lang, on: { click: e => {
+      if (over) return; const b = e.currentTarget, ok = i === answer;
+      b.classList.add(ok ? 'ok' : 'bad'); bump(b);
+      if (ok) { over = true; b.parentElement.querySelectorAll('.lx-option').forEach(x => { if (x !== b) x.disabled = true; }); }
+      else { b.disabled = true; }
+      resolve(ok, lesson, fb);
+    } } }, h('span', { text: o }))));
   }
-  function ex2() {
-    const fb = h('div.lx-feedback', { 'aria-live': 'polite' });
-    const opts = d.options.map((o, i) => h('button.lx-option', { on: { click: e => {
-      const ok = i === d.answer, b = e.currentTarget; track('demo_answer_submitted', { exercise: 'choice', correct: ok });
-      if (ok) { b.classList.add('ok'); opts.forEach(x => x.disabled = true); fb.className = 'lx-feedback ok'; fb.textContent = 'Correcto. ' + d.explain; done.choice = true; progress(2); next.hidden = false; ctx.sfx?.('ok'); }
-      else { b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 900); fb.className = 'lx-feedback bad'; fb.textContent = d.wrong[i] + ' Prueba otra vez.'; }
-    } } }, h('span.lx-option-key', { text: 'ABC'[i] }), h('span', { text: o })));
-    return [h('p.lx-demo-q', { text: d.question }), h('p.lx-sentence.small', { lang: 'en', text: d.sentence }), h('div.lx-options', {}, ...opts), fb];
+
+  const R = {
+    choose(l) {
+      const fb = aha();
+      return [h('p.lx-demo-q', { text: l.prompt }), l.say ? h('div.lx-row', {}, audio(l.say)) : null, options(l, l.options, l.answer, fb, { lang: l.options.includes(l.say) ? 'en' : undefined }), fb];
+    },
+    listen(l) {
+      const v = shuffle(l.variants)[0], fb = aha();
+      const play = audio(v.say, 'Escuchar', true);
+      if (step > 0) setTimeout(() => { if (stage.contains(play)) play.click(); }, 300); // after a tap only (autoplay rules)
+      return [h('p.lx-demo-q', { text: l.prompt }), h('div.lx-listen', {}, play, slow(v.say)), options(l, l.options, v.answer, fb), fb];
+    },
+    build(l) {
+      const phrase = Array.isArray(l.answer), target = phrase ? l.answer : l.answer.replace(/[.?!]$/, '').split(' ');
+      const end = phrase ? '' : (l.answer.match(/[.?!]$/) || [''])[0];
+      const tiles = shuffle([...target, ...(l.extra || [])]); let picked = [], over = false; const fb = aha();
+      const zone = h('div.lx-zone', { 'aria-label': 'Tu respuesta', lang: 'en' }); const bank = h('div.lx-bank', { lang: 'en' });
+      const paint = () => {
+        zone.replaceChildren(...(picked.length ? picked.map((ti, k) => h('button.lx-tile.placed', { on: { click: () => { if (!over) { picked.splice(k, 1); paint(); } } } }, tiles[ti])) : [h('span.lx-muted.small', { text: phrase ? 'Toca las frases en orden' : 'Toca las palabras en orden' })]));
+        bank.replaceChildren(...tiles.map((t, i) => h('button.lx-tile', { disabled: picked.includes(i) || over, on: { click: () => { picked.push(i); paint(); check(); } } }, t)));
+      };
+      const check = () => {
+        if (picked.length !== target.length) return;
+        const ok = picked.map(i => tiles[i]).join(' ') === target.join(' ');
+        if (ok) { over = true; zone.classList.add('ok'); paint(); resolve(true, l, fb); say(phrase ? target.join(' ') : l.answer, { key: 'build' }); }
+        else { zone.classList.add('bad'); resolve(false, l, fb); setTimeout(() => { zone.classList.remove('bad'); picked = []; paint(); }, 650); }
+      };
+      paint();
+      return [h('p.lx-demo-q', { text: l.prompt }), zone, bank, end ? h('p.lx-muted.small', { text: 'Termina con «' + end + '»' }) : null, fb];
+    },
+    match(l) {
+      const fb = aha(); let sel = null, left = l.pairs.length;
+      const en = shuffle(l.pairs.map((x, i) => [x[0], i])), es = shuffle(l.pairs.map((x, i) => [x[1], i]));
+      const btn = ([t, i], side) => h('button.lx-match', { lang: side === 'en' ? 'en' : undefined, 'data-i': i, 'data-side': side, on: { click: e => {
+        const b = e.currentTarget;
+        if (!sel || sel.dataset.side === side) { sel?.classList.remove('sel'); sel = b; b.classList.add('sel'); if (side === 'en') say(t, { key: t }); return; }
+        const ok = sel.dataset.i === b.dataset.i;
+        if (ok) { [sel, b].forEach(x => { x.classList.remove('sel'); x.classList.add('ok'); x.disabled = true; bump(x); }); sel = null; sfx('kelo.sfx.correct'); if (--left === 0) resolve(true, l, fb); }
+        else { const a = sel; [a, b].forEach(x => x.classList.add('bad')); sel = null; a.classList.remove('sel'); tries++; sfx('kelo.sfx.wrong'); setTimeout(() => [a, b].forEach(x => x.classList.remove('bad')), 500); }
+      } } }, t);
+      return [h('p.lx-demo-q', { text: l.prompt }), h('div.lx-match-grid', {}, h('div', {}, ...en.map(x => btn(x, 'en'))), h('div', {}, ...es.map(x => btn(x, 'es')))), fb];
+    },
+    speak(l) {
+      const fb = aha(), SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+      const heard = h('p.lx-muted.small', { 'aria-live': 'polite' }); let over = false, SRoff = false;
+      const finish = () => { if (!over) { over = true; resolve(true, l, fb); } };
+      const mic = h('button.lx-btn.lx-btn-ghost.lx-mic', { on: { click: () => {
+        if (!SR) { finish(); return; }
+        const r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 3;
+        mic.classList.add('on'); heard.textContent = 'Te escucho…';
+        r.onresult = e => {
+          const alts = [...e.results[0]].map(a => a.transcript), want = norm(l.phrase);
+          const best = Math.max(...alts.map(a => { const got = norm(a); return want.filter(w => got.includes(w)).length / want.length; }));
+          heard.textContent = 'Oí: «' + alts[0] + '»';
+          if (best >= 0.6) finish(); else { tries++; heard.textContent += '. Casi: escúchala otra vez y repite.'; }
+        };
+        r.onerror = () => { heard.textContent = 'No pude usar el micrófono. Dila en voz alta y toca «Ya lo dije».'; mic.lastChild.textContent = 'Ya lo dije'; SRoff = true; };
+        r.onend = () => mic.classList.remove('on');
+        if (SRoff) { finish(); return; } try { r.start(); } catch { finish(); }
+      } } }, icon('sound', 18), h('span', { text: SR ? 'Tocar y decirlo' : 'Ya lo dije' }));
+      return [h('p.lx-demo-q', { text: l.prompt }), h('p.lx-say', { lang: 'en', text: l.phrase }), h('p.lx-muted', { text: l.meaning }),
+        h('div.lx-row', {}, audio(l.phrase), slow(l.phrase)), mic, heard, fb];
+    },
+  };
+
+  function go(k) {
+    stop(); step = k; tries = 0; next.hidden = true; paintTop();
+    const l = set[k];
+    type.textContent = l ? (k + 1) + ' de ' + n + ' · ' + LABEL[l.type] : ''; type.hidden = !l;
+    stage.replaceChildren(...(l ? R[l.type](l) : end()).filter(Boolean));
+    stage.dataset.lesson = l?.id || 'end'; stage.dataset.type = l?.type || 'end';
+    stage.classList.remove('enter'); void stage.offsetWidth; stage.classList.add('enter');
+    if (k > 0) { stage.focus({ preventScroll: true }); toApp(); }
   }
-  function ex3() {
-    const target = d.build.replace(/[.?!]$/, '').split(' '), punct = d.build.slice(target.join(' ').length);
-    const order = [3, 0, 5, 1, 4, 2, 6, 7]; const pool = [...target, ...d.extra]; const tiles = order.filter(i => i < pool.length).map(i => pool[i]);
-    let picked = []; const fb = h('div.lx-feedback', { 'aria-live': 'polite' });
-    const zone = h('div.lx-zone', { 'aria-label': 'Tu frase' }); const bank = h('div.lx-bank');
-    const paint = () => {
-      zone.replaceChildren(...(picked.length ? picked.map(i => h('span.lx-tile.placed', { text: tiles[i] })) : [h('span.lx-muted', { text: 'Toca las palabras en orden.' })]));
-      bank.replaceChildren(...tiles.map((w, i) => h('button.lx-tile', { disabled: picked.includes(i), on: { click: () => { picked.push(i); paint(); } } }, w)));
-    };
-    const undo = h('button.lx-chip-btn', { on: { click: () => { picked.pop(); paint(); } } }, icon('undo', 16), 'Deshacer');
-    const reset = h('button.lx-chip-btn', { on: { click: () => { picked = []; fb.textContent = ''; paint(); } } }, icon('restart', 16), 'Reiniciar');
-    const check = h('button.lx-btn.lx-btn-primary', { on: { click: () => {
-      const ok = picked.map(i => tiles[i]).join(' ') === target.join(' '); track('demo_answer_submitted', { exercise: 'build', correct: ok });
-      if (ok) { fb.className = 'lx-feedback ok'; fb.textContent = 'Correcto: «' + d.build + '» Me gustaría solicitarlo.'; done.build = true; progress(3); check.disabled = true; next.hidden = false; }
-      else { fb.className = 'lx-feedback bad'; fb.textContent = 'Casi. Empieza por «I», luego «would like» y termina con «to apply».'; }
-    } } }, 'Comprobar');
-    paint();
-    return [h('p.lx-demo-q', { text: 'Arma la frase: «Me gustaría solicitarlo.»' }), zone, bank, h('div.lx-row', {}, undo, reset, check), h('p.lx-muted.small', { text: 'Termina con: ' + (punct || '.') }), fb];
+  function toApp() {
+    const top = app.getBoundingClientRect().top + scrollY - 64;
+    scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
-  function finish() {
-    track('demo_completed'); progress(steps);
-    const got = [done.word && 'Una expresión laboral practicada', done.choice && 'Una actividad de comprensión completada', done.build && 'Una oración construida'].filter(Boolean);
-    return [h('h3.lx-h3', { text: 'Acabas de aprender tu primera frase de trabajo.' }), h('p.lx-muted', { text: got.join(' · ') + '.' }),
-      h('button.lx-btn.lx-btn-primary.lx-btn-wide', { on: { click: () => ctx.buy('demo-finish') } }, 'Seguir aprendiendo por ' + money(p.offer.introductoryPriceCents, p.currency)),
-      h('a.lx-link', { href: d.fullLesson }, 'Abrir la lección 1 del curso')];
+  function end() {
+    track('demo_completed', { xp, lessons: set.map(x => x.id).join(',') }); sfx('kelo.sfx.finish');
+    const locked = shuffle(d.pool.filter(x => !set.includes(x)))[0];
+    return [
+      h('h3.lx-h3.lx-end-t', { text: 'En un minuto aprendiste:' }),
+      h('ul.lx-learned', {}, ...set.map(x => h('li', {}, icon('check', 18), h('span', { text: x.title })))),
+      h('p.lx-end-use', { text: 'Esto lo usarás mañana en el trabajo.' }),
+      h('p.lx-end-more', { text: 'El curso son ' + d.lessons + ' lecciones y ' + d.days + ' días como este: cortos, con audio y en español.' }),
+      locked ? h('div.lx-locked', { 'aria-label': 'Siguiente lección, bloqueada' }, icon('lock', 18), h('div', {}, h('p.lx-locked-k', { text: 'Siguiente lección' }), h('p.lx-locked-t', { text: locked.title }))) : null,
+      h('button.lx-btn.lx-btn-primary.lx-btn-wide', { 'data-testid': 'demo-buy', on: { click: () => { track('demo_cta_clicked'); ctx.buy('demo-finish'); } } }, 'Empezar por ' + money(p.offer.introductoryPriceCents, p.currency)),
+      h('p.lx-fine', { text: p.hero.fine }),
+      h('button.lx-text-link.lx-again', { 'data-testid': 'demo-again', on: { click: () => { track('demo_restarted'); fresh(); } } }, icon('restart', 16), 'Otra lección'),
+    ];
   }
-  ctx.startDemo = () => { if (step === 0) stage.querySelector('.lx-word')?.focus({ preventScroll: true }); };
-  go(0);
-  return section('demo', { eyebrow: 'Pruébalo gratis', title: d.title, subtitle: d.subtitle, cls: 'lx-demo' }, h('div', { 'data-reveal': '' }, app));
+  function fresh() { set = pickSession(d.pool, n, readLast()); saveLast(set); xp = 0; go(0); app.dataset.set = set.map(x => x.id).join(','); }
+
+  ctx.startDemo = () => { setTimeout(toApp, 0); stage.querySelector('button')?.focus({ preventScroll: true }); };
+  fresh();
+  const again = h('button.lx-text-link', { 'data-testid': 'demo-new', on: { click: () => { track('demo_restarted', { from: 'head' }); fresh(); } } }, icon('restart', 16), 'Otra lección');
+  return section('demo', { eyebrow: 'La prueba · gratis', title: d.title, subtitle: d.subtitle, cls: 'lx-demo' }, h('div', { 'data-reveal': '' }, app, h('div.lx-demo-under', {}, again)));
 }

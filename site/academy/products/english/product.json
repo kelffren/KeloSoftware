@@ -20,59 +20,249 @@
     "beginnerFriendly": true
   },
   "demo": {
-    "title": "Antes de pagar, aprende algo.",
-    "subtitle": "Una frase de trabajo, en menos de un minuto. Sin registrarte.",
-    "scene": "Una tienda en Queens busca personal. Quieres pedir el puesto en inglés.",
-    "sentence": "I would like to apply for this position.",
-    "glossary": [
+    "title": "Aprende en 60 segundos algo que nadie te enseñó.",
+    "subtitle": "4 ejercicios rápidos, con audio. Cada vez que entras, una lección distinta. Sin registrarte.",
+    "perSession": 4,
+    "lessons": 22,
+    "days": 30,
+    "fullLesson": "../learn/#en-cap-01",
+    "pool": [
       {
-        "w": "I",
-        "m": "Yo. En inglés casi siempre dices quién hace la acción."
+        "id": "can-i-get",
+        "type": "choose",
+        "title": "Pedir con «Can I get…?» en vez de «I want»",
+        "prompt": "Estás en la caja de una cafetería. ¿Cuál suena natural y educado?",
+        "say": "Can I get a coffee?",
+        "options": [
+          "I want a coffee.",
+          "Can I get a coffee?",
+          "Give me a coffee."
+        ],
+        "answer": 1,
+        "explain": "«I want» suena brusco en inglés. Los americanos piden con «Can I get…?». Sirve para todo: «Can I get a receipt?», «Can I get the day off?»"
       },
       {
-        "w": "would like",
-        "m": "«Me gustaría». «Would» suaviza la frase: es una petición cortés, no una orden."
+        "id": "long-i",
+        "type": "listen",
+        "title": "La «i» larga que cambia el significado",
+        "prompt": "Escucha con atención. ¿Qué palabra es?",
+        "variants": [
+          {
+            "say": "leave",
+            "answer": 0
+          },
+          {
+            "say": "live",
+            "answer": 1
+          }
+        ],
+        "options": [
+          "leave · irse",
+          "live · vivir"
+        ],
+        "explain": "«Leave» lleva la i larga (liiv); «live», corta. Es el mismo error de «beach» y «sheet»: si la i te sale corta, suenan a palabrota."
       },
       {
-        "w": "to apply",
-        "m": "Solicitar un puesto de trabajo. «To» va antes de la acción."
+        "id": "more-hours",
+        "type": "build",
+        "title": "Pedir más horas en una frase",
+        "prompt": "Arma la frase: «¿Podría tener más horas esta semana?»",
+        "answer": "Could I get more hours this week?",
+        "extra": [
+          "want",
+          "give"
+        ],
+        "explain": "«Could I get…?» es la versión más educada de «Can I get…?». Con tu supervisor, usa siempre «could»."
       },
       {
-        "w": "for",
-        "m": "«Para» o «a». Indica qué solicitas."
+        "id": "raise",
+        "type": "choose",
+        "title": "Abrir la conversación del aumento",
+        "prompt": "Quieres hablar de tu sueldo con tu jefe. ¿Cómo empiezas?",
+        "say": "Can we talk about my pay?",
+        "options": [
+          "I want more money.",
+          "Can we talk about my pay?",
+          "You pay me too little."
+        ],
+        "answer": 1,
+        "explain": "«Can we talk about my pay?» abre la puerta sin exigir. Después das tu razón: «I've been here two years and I train the new people.»"
       },
       {
-        "w": "this",
-        "m": "Este. Señala algo concreto y cercano."
+        "id": "interview",
+        "type": "match",
+        "title": "Tres frases para la entrevista de trabajo",
+        "prompt": "Une cada frase con lo que significa.",
+        "pairs": [
+          [
+            "I'm a hard worker.",
+            "Soy muy trabajador."
+          ],
+          [
+            "I'm available on weekends.",
+            "Puedo trabajar fines de semana."
+          ],
+          [
+            "I learn fast.",
+            "Aprendo rápido."
+          ]
+        ],
+        "explain": "Con estas tres frases respondes a la mitad de una entrevista de trabajo."
       },
       {
-        "w": "position",
-        "m": "Puesto de trabajo. Más formal que «job»."
+        "id": "cover-shift",
+        "type": "listen",
+        "title": "Entender «cover my shift» al teléfono",
+        "prompt": "Tu supervisor te llama. Escucha: ¿qué te pide?",
+        "variants": [
+          {
+            "say": "Can you cover my shift tomorrow?",
+            "answer": 0
+          }
+        ],
+        "options": [
+          "Que trabajes su turno mañana",
+          "Que cierres la tienda mañana",
+          "Que llegues temprano mañana"
+        ],
+        "explain": "«Cover a shift» es trabajar el turno de otra persona. Lo vas a oír cada semana."
+      },
+      {
+        "id": "teen-ty",
+        "type": "listen",
+        "title": "Fifteen o fifty: que no te cobren de más",
+        "prompt": "Te dicen un precio. ¿Cuánto es?",
+        "variants": [
+          {
+            "say": "fifteen dollars",
+            "answer": 0
+          },
+          {
+            "say": "fifty dollars",
+            "answer": 1
+          },
+          {
+            "say": "thirteen dollars",
+            "answer": 2
+          },
+          {
+            "say": "thirty dollars",
+            "answer": 3
+          }
+        ],
+        "options": [
+          "$15",
+          "$50",
+          "$13",
+          "$30"
+        ],
+        "explain": "En «fifTEEN» la fuerza va al final y la «ee» es larga; en «FIFty», al principio. Con propinas y cambio, esto es dinero."
+      },
+      {
+        "id": "wednesday",
+        "type": "choose",
+        "title": "Las letras que no suenan",
+        "prompt": "¿Cómo se dice «Wednesday»? Escúchalo.",
+        "say": "Wednesday",
+        "options": [
+          "Güed-nes-dei",
+          "Uénz-dei",
+          "Ued-nés-di"
+        ],
+        "answer": 1,
+        "explain": "La primera «d» no suena: «Uénz-dei». Igual en «listen» (lísen) y «answer» (ánser)."
+      },
+      {
+        "id": "actually",
+        "type": "choose",
+        "title": "«Actually» no es «actualmente»",
+        "prompt": "«Actually, I'm off today.» ¿Qué significa?",
+        "say": "Actually, I'm off today.",
+        "options": [
+          "Actualmente estoy libre hoy.",
+          "En realidad, hoy tengo el día libre."
+        ],
+        "answer": 1,
+        "explain": "«Actually» es «en realidad». «Actualmente» se dice «currently». Es de los falsos amigos más comunes."
+      },
+      {
+        "id": "embarrassed",
+        "type": "choose",
+        "title": "«Embarrassed» no es «embarazada»",
+        "prompt": "Un compañero dice «I'm so embarrassed.» ¿Qué le pasa?",
+        "say": "I'm so embarrassed.",
+        "options": [
+          "Está embarazado.",
+          "Le da mucha vergüenza."
+        ],
+        "answer": 1,
+        "explain": "«Embarrassed» es «avergonzado». Embarazada se dice «pregnant». Confundirlas es un clásico, y muy incómodo."
+      },
+      {
+        "id": "complaint",
+        "type": "build",
+        "unit": "phrase",
+        "title": "Las 3 frases para un cliente molesto",
+        "prompt": "Un cliente se queja. Ordena tu respuesta.",
+        "answer": [
+          "I'm sorry about that.",
+          "Let me fix it for you.",
+          "Thank you for your patience."
+        ],
+        "explain": "Disculpa, solución, gracias. En ese orden calmas casi cualquier queja."
+      },
+      {
+        "id": "repeat",
+        "type": "speak",
+        "title": "La frase que te salva cuando no entiendes",
+        "prompt": "Escucha y repítela en voz alta.",
+        "phrase": "Could you say that again, please?",
+        "meaning": "¿Me lo puede repetir, por favor?",
+        "explain": "Con esta frase ya no tienes que fingir que entendiste. Es mucho más educada que «What?»."
+      },
+      {
+        "id": "how-much",
+        "type": "build",
+        "title": "Preguntar el precio sin el error típico",
+        "prompt": "Arma la frase: «¿Cuánto cuesta?»",
+        "answer": "How much is it?",
+        "extra": [
+          "costs",
+          "does"
+        ],
+        "explain": "«How much costs?» es el error más común. Lo correcto: «How much is it?» o «How much does it cost?»"
+      },
+      {
+        "id": "right-back",
+        "type": "speak",
+        "title": "«I'll be right back»: ahora vuelvo",
+        "prompt": "Escucha y repítela en voz alta.",
+        "phrase": "I'll be right back.",
+        "meaning": "Ahora vuelvo.",
+        "explain": "La dirás cien veces al día atendiendo clientes: vas a buscar algo y vuelves."
+      },
+      {
+        "id": "day-off",
+        "type": "match",
+        "title": "Las palabras de tu horario",
+        "prompt": "Une cada palabra con lo que significa.",
+        "pairs": [
+          [
+            "day off",
+            "día libre"
+          ],
+          [
+            "shift",
+            "turno"
+          ],
+          [
+            "overtime",
+            "horas extra"
+          ]
+        ],
+        "explain": "Son las tres palabras del horario. Con «Can I get a day off?» ya pides tu día libre."
       }
-    ],
-    "translation": {
-      "natural": "Me gustaría solicitar este puesto.",
-      "structural": "Me gustaría presentar una solicitud para este puesto."
-    },
-    "question": "¿Qué significa esta oración?",
-    "options": [
-      "Me gustaría solicitar este puesto.",
-      "Necesito cambiar mi horario.",
-      "Quiero hablar con mi supervisor."
-    ],
-    "answer": 0,
-    "explain": "«Apply for» + puesto = solicitar ese trabajo. Es la frase exacta de una solicitud.",
-    "wrong": [
-      "",
-      "«Cambiar mi horario» sería «change my schedule». Fíjate en «apply».",
-      "«Hablar con mi supervisor» sería «talk to my supervisor». Fíjate en «apply»."
-    ],
-    "build": "I would like to apply.",
-    "extra": [
-      "want",
-      "for"
-    ],
-    "fullLesson": "../learn/#en-cap-01"
+    ]
   },
   "legal": {
     "terms": "../../terms.html",
@@ -98,8 +288,8 @@
   "offerTag": "Edición Fundadores",
   "sectionOrder": [
     "hero",
-    "pain",
     "demo",
+    "transformation",
     "steps",
     "reviews",
     "offer",
@@ -119,24 +309,13 @@
     "subtitle": "Desde tu teléfono, desde cero y todo explicado en español. En 30 días, tu primera conversación de trabajo en inglés.",
     "cta": "Empezar por $1",
     "fine": "7 días por $1, luego $30 al mes. Cancela cuando quieras. Si no te gusta, te devolvemos tu $1.",
-    "secondary": "O prueba una lección gratis",
+    "secondary": "O prueba una lección gratis (60 s)",
     "quote": 3,
     "image": {
       "mobile": "media/hero-mobile.webp",
       "desktop": "media/hero-desktop.webp",
       "alt": "Un hombre regresa del trabajo en el metro de Nueva York al amanecer."
     }
-  },
-  "pain": {
-    "title": "Trabajas más que nadie. Y aun así te pagan menos.",
-    "text": "No es falta de ganas. Es que nadie te enseñó el inglés que se usa en el trabajo, en el orden correcto y en el tiempo que tienes.",
-    "diffPerHour": 5,
-    "hours": 40,
-    "figureLabel": "más al mes, a 40 horas por semana.",
-    "figureNote": "Es un ejemplo para que hagas tus propias cuentas: aprender inglés no garantiza un aumento ni un nuevo trabajo, te prepara para pedirlo.",
-    "close": "Probarlo cuesta $1.",
-    "figureIntro": "Si un trabajo que pide inglés te pagara $5 más por hora, serían",
-    "cta": "Empezar por $1"
   },
   "steps": {
     "title": "Diez minutos al día. Tres pasos.",
@@ -290,5 +469,29 @@
   },
   "links": {
     "film": "./film/"
+  },
+  "transformation": {
+    "eyebrow": "La transformación",
+    "title": "Mismo trabajo duro. Otra puerta.",
+    "text": "El inglés no te hace trabajar más. Te deja pedir puestos que hoy ni puedes solicitar: atención al cliente, supervisor, oficina, oficios con licencia.",
+    "before": {
+      "label": "Sin inglés",
+      "rate": 15,
+      "caption": "Los trabajos donde nadie te pregunta nada."
+    },
+    "after": {
+      "label": "Con inglés",
+      "rate": 35,
+      "caption": "Los trabajos donde tú hablas con el cliente y con el jefe."
+    },
+    "hours": 40,
+    "note": "Comparación de ejemplo, no una promesa: cada trabajo, ciudad y persona es distinto. Aprender inglés no garantiza un aumento; te prepara para pedirlo.",
+    "cta": "Empezar mi cambio por $1"
+  },
+  "founder": {
+    "name": "Kelffren",
+    "role": "Fundador de KELO Academy",
+    "photo": null,
+    "quote": "A mí el inglés me cambió la vida. Me abrió trabajos mejores que antes no podía ni pedir. Hice este curso para enseñarte justo eso: el inglés que se usa en el trabajo, explicado en español."
   }
 }

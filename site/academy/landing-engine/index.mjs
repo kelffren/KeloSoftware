@@ -8,7 +8,7 @@ import { demo } from './demo.mjs';
 
 /** Section renderers by id (product.sectionOrder). The hero carries its own review quote right after it. */
 export const SECTIONS = {
-  hero: (p, ctx) => [s.hero(p, ctx), s.heroQuote(p)], pain: s.pain, demo, steps: s.steps, reviews: s.reviews,
+  hero: (p, ctx) => [s.hero(p, ctx), s.heroQuote(p)], demo, transformation: s.transformation, steps: s.steps, reviews: s.reviews,
   offer: s.offer, faq: s.faq, closing: s.closing,
 };
 
@@ -29,7 +29,7 @@ export function mountLanding(root, product, opts) {
   };
   const main = h('main.lx-main', { id: 'contenido' });
   for (const id of product.sectionOrder) { const node = SECTIONS[id]?.(product, ctx); if (node) main.append(...[node].flat().filter(Boolean)); }
-  root.replaceChildren(h('a.lx-skip', { href: '#oferta' }, 'Saltar a la oferta'), s.header(product, ctx), main, s.footer(product, ctx), s.stickyBar(product, ctx));
+  root.replaceChildren(s.progressBar(), h('a.lx-skip', { href: '#oferta' }, 'Saltar a la oferta'), s.header(product, ctx), main, s.footer(product, ctx), s.stickyBar(product, ctx));
   reveal(root);
   track('landing_viewed', { product: product.id });
   return ctx;

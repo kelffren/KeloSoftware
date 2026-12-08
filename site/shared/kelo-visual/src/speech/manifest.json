@@ -7,7 +7,7 @@
   "es-ES": "es-ES-ElviraNeural",
   "es": "es-ES-ElviraNeural"
  },
- "count": 306,
+ "count": 324,
  "clips": [
   {
    "id": "speech.55d56bb3a0995931552c",
@@ -34,6 +34,19 @@
    "course": "en-repaso-u1-habla",
    "sha256": "ec73a4af087fa8f205db272849625301f947eacda2238ad07b9fef69b70e75b3",
    "bytes": 46700
+  },
+  {
+   "id": "speech.aea7744530a9f597a0d9",
+   "hash": "aea7744530a9f597a0d9",
+   "file": "aea7744530a9f597a0d9.mp3",
+   "text": "Actually, I'm off today.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "418056005fd50aae6255dcde8d27dbcca7310fc53c4400e69411dac9bfefe49b",
+   "bytes": 17708
   },
   {
    "id": "speech.dc8e83a226d626f79f58",
@@ -147,8 +160,8 @@
    "lang": "en-US",
    "voice": "gTTS en tld=us",
    "engine": "cached",
-   "why": "learn-listen-select",
-   "course": "en-cap-06",
+   "why": "landing-demo",
+   "course": "english-accelerator",
    "sha256": "5e17f89560d8c5fe14c937d3c162dd0b90d0892831a05e6f70647410ee4ca97d",
    "bytes": 14060
   },
@@ -166,6 +179,19 @@
    "bytes": 14444
   },
   {
+   "id": "speech.3242d438201796fc12b9",
+   "hash": "3242d438201796fc12b9",
+   "file": "3242d438201796fc12b9.mp3",
+   "text": "Can we talk about my pay?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "66de61926eef3190fade8bf7b78a0a8024548fdae97f0a39a0515dd13e2dc81b",
+   "bytes": 17324
+  },
+  {
    "id": "speech.a085830207a116e216b7",
    "hash": "a085830207a116e216b7",
    "file": "a085830207a116e216b7.mp3",
@@ -177,6 +203,19 @@
    "course": "taller-mecanico",
    "sha256": "171b5907aede81bde175b510d183e2fe246da40f993ada3b3fbdac83a08a5375",
    "bytes": 16172
+  },
+  {
+   "id": "speech.e2bc8335a1622b8fa1f4",
+   "hash": "e2bc8335a1622b8fa1f4",
+   "file": "e2bc8335a1622b8fa1f4.mp3",
+   "text": "Can you cover my shift tomorrow?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "4ec57d684ca03bbf59946818d2e469ba2ad0daa04f19fa1e4b2a38dd227919f1",
+   "bytes": 19820
   },
   {
    "id": "speech.3f32e47d91f695ff41b7",
@@ -268,6 +307,32 @@
    "course": "en-cine-ep01",
    "sha256": "fadce321e8a16484c2cf0ee68016a53d05b42289c8c1ef342e700355b9fca3f3",
    "bytes": 10028
+  },
+  {
+   "id": "speech.1eb839064ffa5d0fdd45",
+   "hash": "1eb839064ffa5d0fdd45",
+   "file": "1eb839064ffa5d0fdd45.mp3",
+   "text": "Could I get more hours this week?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "d1ef70aee206c34496e487bbc0ffeddb0e56f6dd2b5697fb7fbd2e2c266c60ed",
+   "bytes": 18668
+  },
+  {
+   "id": "speech.2da7c2b16432509768e3",
+   "hash": "2da7c2b16432509768e3",
+   "file": "2da7c2b16432509768e3.mp3",
+   "text": "Could you say that again, please?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "17858a4b51b8f89af563687292d48264839a05cbb28ae119735981c4b633f6fb",
+   "bytes": 19628
   },
   {
    "id": "speech.9d73e74738ac32e46a78",
@@ -959,6 +1024,19 @@
    "bytes": 16364
   },
   {
+   "id": "speech.6bc63d6181cd1e609c72",
+   "hash": "6bc63d6181cd1e609c72",
+   "file": "6bc63d6181cd1e609c72.mp3",
+   "text": "I learn fast.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "0a7ead85e506ecaab452808f84eef8368c94e6f318fdcb503db0b14feb5b2e24",
+   "bytes": 11756
+  },
+  {
    "id": "speech.f1244c041e9b39854744",
    "hash": "f1244c041e9b39854744",
    "file": "f1244c041e9b39854744.mp3",
@@ -1011,19 +1089,6 @@
    "bytes": 33644
   },
   {
-   "id": "speech.cbe30be08461c5b67975",
-   "hash": "cbe30be08461c5b67975",
-   "file": "cbe30be08461c5b67975.mp3",
-   "text": "I would like to apply for this position.",
-   "lang": "en-US",
-   "voice": "gTTS en tld=us",
-   "engine": "cached",
-   "why": "landing-demo",
-   "course": "english-accelerator",
-   "sha256": "694ccabd91c35bb4cf73d7814dac7c613987aa9e771e6d94a3b5ff29f56a75d5",
-   "bytes": 22508
-  },
-  {
    "id": "speech.cc94e63538ade28ab69b",
    "hash": "cc94e63538ade28ab69b",
    "file": "cc94e63538ade28ab69b.mp3",
@@ -1035,6 +1100,19 @@
    "course": "hotel-llamada-whatsapp",
    "sha256": "eb99c0437d145581436fc301af1f92fd16ac7dc8f1ac90466d6050020df313b5",
    "bytes": 15404
+  },
+  {
+   "id": "speech.919c9a4e508250f4fa1f",
+   "hash": "919c9a4e508250f4fa1f",
+   "file": "919c9a4e508250f4fa1f.mp3",
+   "text": "I'll be right back.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "c329a692c698d748ae6e00aeb6c7fcb47b08d2a57cfdd828f06e1177b66b975e",
+   "bytes": 11564
   },
   {
    "id": "speech.f03f573cb385d171d41f",
@@ -1076,6 +1154,32 @@
    "bytes": 23084
   },
   {
+   "id": "speech.8fc3d7628a499faf4d1a",
+   "hash": "8fc3d7628a499faf4d1a",
+   "file": "8fc3d7628a499faf4d1a.mp3",
+   "text": "I'm a hard worker.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "7b99c07f1fc1f74d1b4029109e2f127f24ec48d15183c2083de85ffd4cff6ac0",
+   "bytes": 13292
+  },
+  {
+   "id": "speech.df67296d6b8b6bd23657",
+   "hash": "df67296d6b8b6bd23657",
+   "file": "df67296d6b8b6bd23657.mp3",
+   "text": "I'm available on weekends.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "bf356982190c4722640b1309389d36e80d8f5a0d44a27e369dcbcf09444cc56a",
+   "bytes": 17708
+  },
+  {
    "id": "speech.e7bd9bf3e99b31f7cfb1",
    "hash": "e7bd9bf3e99b31f7cfb1",
    "file": "e7bd9bf3e99b31f7cfb1.mp3",
@@ -1113,6 +1217,32 @@
    "course": "en-cap-10",
    "sha256": "ebd4819d2ab6feb56b76411585fee4c2ce54fcc8a9ca8d6772e7645d3436735c",
    "bytes": 12332
+  },
+  {
+   "id": "speech.398fb2b3ff42967b77ae",
+   "hash": "398fb2b3ff42967b77ae",
+   "file": "398fb2b3ff42967b77ae.mp3",
+   "text": "I'm so embarrassed.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "2049f1e2d77a4d31753ae5d07f03425ddeeb6779f339d1c438b76ee353e7bfc3",
+   "bytes": 13100
+  },
+  {
+   "id": "speech.9c57c0b1cc96dc749902",
+   "hash": "9c57c0b1cc96dc749902",
+   "file": "9c57c0b1cc96dc749902.mp3",
+   "text": "I'm sorry about that. Let me fix it for you. Thank you for your patience.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "fc6887eabedea349e2a8bdb4328f53674d13f0636801ffe151e7a06bd86754b6",
+   "bytes": 42668
   },
   {
    "id": "speech.58ba0bee2e5c4b8b2542",
@@ -2012,6 +2142,19 @@
    "bytes": 24236
   },
   {
+   "id": "speech.fdd7eaf76b4b75096ff7",
+   "hash": "fdd7eaf76b4b75096ff7",
+   "file": "fdd7eaf76b4b75096ff7.mp3",
+   "text": "Wednesday",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "0d03455b8c81a9cd9f48c39c22e1fe96abd3b3dcb348123c3a5f8a1c4664b434",
+   "bytes": 9260
+  },
+  {
    "id": "speech.cb0865d12e72da444cec",
    "hash": "cb0865d12e72da444cec",
    "file": "cb0865d12e72da444cec.mp3",
@@ -2415,6 +2558,19 @@
    "bytes": 5804
   },
   {
+   "id": "speech.0ab016d1d52b6fae00ef",
+   "hash": "0ab016d1d52b6fae00ef",
+   "file": "0ab016d1d52b6fae00ef.mp3",
+   "text": "day off",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "f81755de229c944c86bfb9c4213c3012e8858961750d0c7860e0362c50d29059",
+   "bytes": 8876
+  },
+  {
    "id": "speech.d57b0c4d82a598b7555b",
    "hash": "d57b0c4d82a598b7555b",
    "file": "d57b0c4d82a598b7555b.mp3",
@@ -2506,6 +2662,19 @@
    "bytes": 9260
   },
   {
+   "id": "speech.17531e82d437bba5d5af",
+   "hash": "17531e82d437bba5d5af",
+   "file": "17531e82d437bba5d5af.mp3",
+   "text": "fifteen dollars",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "b7a5dec32cc0a94e9926fbbb5f22d589c5c9b60abb00604efffd7ab0de20de35",
+   "bytes": 13484
+  },
+  {
    "id": "speech.916974aaa7023f952712",
    "hash": "916974aaa7023f952712",
    "file": "916974aaa7023f952712.mp3",
@@ -2517,6 +2686,19 @@
    "course": "english",
    "sha256": "f67dd8e3110fe3e9847559a7b298f9c5a40b302cdca1a74865bcb2c9bf5f8aa8",
    "bytes": 8108
+  },
+  {
+   "id": "speech.7827f56452cb5779b2d4",
+   "hash": "7827f56452cb5779b2d4",
+   "file": "7827f56452cb5779b2d4.mp3",
+   "text": "fifty dollars",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "8bde7713ba1835203895bc738f4f175673988a5f17ba667ad1212134f2171afd",
+   "bytes": 12140
   },
   {
    "id": "speech.f261e5bb16f8a5c45aae",
@@ -2747,8 +2929,8 @@
    "lang": "en-US",
    "voice": "gTTS en tld=us",
    "engine": "cached",
-   "why": "learn-minimal-pairs",
-   "course": "en-cap-06",
+   "why": "landing-demo",
+   "course": "english-accelerator",
    "sha256": "98f45179b0346e9f568571ee97af97337684d165442f9fc1754ceaaf55826b21",
    "bytes": 6764
   },
@@ -2786,8 +2968,8 @@
    "lang": "en-US",
    "voice": "gTTS en tld=us",
    "engine": "cached",
-   "why": "learn-minimal-pairs",
-   "course": "en-cap-06",
+   "why": "landing-demo",
+   "course": "english-accelerator",
    "sha256": "d3db5ead68ff276219910fdcaee499a7b973e96237e526d7877dcc8b1a01f860",
    "bytes": 7532
   },
@@ -2894,6 +3076,19 @@
    "course": "english",
    "sha256": "95f5e45430711b41c851ba6b8d39a784b2a0e664bb2afd2d372171816b159094",
    "bytes": 10988
+  },
+  {
+   "id": "speech.f1662b2ee3fd9bdd7d86",
+   "hash": "f1662b2ee3fd9bdd7d86",
+   "file": "f1662b2ee3fd9bdd7d86.mp3",
+   "text": "overtime",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "be448e6854f0dfee0d49be1042278a80711539326ec3de5b1473595511ac91ec",
+   "bytes": 9644
   },
   {
    "id": "speech.bb7213cff83b0af6009a",
@@ -3089,6 +3284,19 @@
    "course": "pronunciacion-errores-comunes",
    "sha256": "ac5443483a10df1addbe6f540237e9cf38f5943155a44fd6d1cd78afb70b1371",
    "bytes": 7340
+  },
+  {
+   "id": "speech.a0a43b01a48eb47a7a74",
+   "hash": "a0a43b01a48eb47a7a74",
+   "file": "a0a43b01a48eb47a7a74.mp3",
+   "text": "shift",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "80177ae5112f90275c067ae67fb16cc7a53b0298b99ba9b744bc47461396f94b",
+   "bytes": 7724
   },
   {
    "id": "speech.b17cddc8573da49fa5c5",
@@ -3442,6 +3650,19 @@
    "bytes": 9068
   },
   {
+   "id": "speech.8d1e5873b9578159a1c6",
+   "hash": "8d1e5873b9578159a1c6",
+   "file": "8d1e5873b9578159a1c6.mp3",
+   "text": "thirteen dollars",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "7a7d3b98b2df4a264921ef2d4a07f9239bc5bb2ebe5fdfb70276cf751bb5d108",
+   "bytes": 13292
+  },
+  {
    "id": "speech.97674598ed7168e6cabf",
    "hash": "97674598ed7168e6cabf",
    "file": "97674598ed7168e6cabf.mp3",
@@ -3453,6 +3674,19 @@
    "course": "en-cap-03",
    "sha256": "8c40f05d13570a22d84886f933284d4a2aca46379b6eef76a4d71fb0364e1540",
    "bytes": 7340
+  },
+  {
+   "id": "speech.b0f72eeeef0c67874477",
+   "hash": "b0f72eeeef0c67874477",
+   "file": "b0f72eeeef0c67874477.mp3",
+   "text": "thirty dollars",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "landing-demo",
+   "course": "english-accelerator",
+   "sha256": "63595be96e4b8a92bec17d977c8f9dbfad31012f179224a52b2cf0f11ce2d6ba",
+   "bytes": 11564
   },
   {
    "id": "speech.0525686e1728b735fd90",
