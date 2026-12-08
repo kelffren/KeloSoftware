@@ -283,7 +283,7 @@
     "id": "jefe-semanal",
     "name": "Jefe semanal",
     "how": "Mini-jefe cada 5 capítulos y jefe de unidad cada 10 (≈ uno por semana a 1 capítulo por día laborable)",
-    "status": "parcial: decision existe; simulaciones de fase 4 y cinematic-scene (PR #125) pendientes"
+    "status": "parcial: decision y los 4 simuladores de fase 4 (chat-sim, call-sim, service-sim, negotiation-sim) existen; cinematic-scene (PR #125) pendiente"
    },
    {
     "id": "certificado",
@@ -365,20 +365,20 @@
    "status": "disponible"
   },
   {
-   "type": "whatsapp-sim",
-   "status": "planificado (fase 4 de KELO Learn)"
+   "type": "chat-sim",
+   "status": "disponible"
   },
   {
-   "type": "phone-call-sim",
-   "status": "planificado (fase 4 de KELO Learn)"
+   "type": "call-sim",
+   "status": "disponible"
   },
   {
-   "type": "customer-service-sim",
-   "status": "planificado (fase 4 de KELO Learn)"
+   "type": "service-sim",
+   "status": "disponible"
   },
   {
    "type": "negotiation-sim",
-   "status": "planificado (fase 4 de KELO Learn)"
+   "status": "disponible"
   },
   {
    "type": "cinematic-scene",
@@ -866,7 +866,7 @@
    },
    "mission": "Danny te pide tu número de teléfono",
    "speakingTask": "Da tu número a Danny y pídele que lo repita",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch003-l1",
@@ -987,12 +987,12 @@
      "title": "Da tu número a Danny y pídele que lo repita",
      "minutes": 6,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -1065,7 +1065,7 @@
    },
    "mission": "En la clínica del barrio te piden deletrear tu nombre",
    "speakingTask": "Deletrea tu nombre completo por teléfono",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch004-l1",
@@ -1186,12 +1186,12 @@
      "title": "Deletrea tu nombre completo por teléfono",
      "minutes": 6,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -1420,7 +1420,7 @@
    },
    "mission": "Compras café y un sándwich en la bodega de la esquina",
    "speakingTask": "Pide tu desayuno en la bodega",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch006-l1",
@@ -1541,12 +1541,12 @@
      "title": "Pide tu desayuno en la bodega",
      "minutes": 6,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -1619,7 +1619,7 @@
    },
    "mission": "Pagas en la caja y el total no cuadra",
    "speakingTask": "Pregunta el precio, paga y revisa el cambio",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch007-l1",
@@ -1740,12 +1740,12 @@
      "title": "Pregunta el precio, paga y revisa el cambio",
      "minutes": 6,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -2019,7 +2019,7 @@
    },
    "mission": "Tienes que llegar a una entrevista a las 9",
    "speakingTask": "Confirma una hora por teléfono",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch009-l1",
@@ -2140,12 +2140,12 @@
      "title": "Confirma una hora por teléfono",
      "minutes": 6,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -2578,7 +2578,7 @@
    },
    "mission": "Abres una cuenta de celular y piden tu dirección",
    "speakingTask": "Dicta tu dirección completa",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch012-l1",
@@ -2699,12 +2699,12 @@
      "title": "Dicta tu dirección completa",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -2978,7 +2978,7 @@
    },
    "mission": "Compras para la semana con poco dinero",
    "speakingTask": "Pregunta dónde está un producto y si está en oferta",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch014-l1",
@@ -3099,12 +3099,12 @@
      "title": "Pregunta dónde está un producto y si está en oferta",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -3333,7 +3333,7 @@
    },
    "mission": "Cenas con Danny en un diner",
    "speakingTask": "Pide la cena para ti y Danny",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch016-l1",
@@ -3454,12 +3454,12 @@
      "title": "Pide la cena para ti y Danny",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -3533,7 +3533,7 @@
    },
    "mission": "Hace frío en enero y necesitas un abrigo",
    "speakingTask": "Pregunta tallas en una tienda de ropa",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch017-l1",
@@ -3654,12 +3654,12 @@
      "title": "Pregunta tallas en una tienda de ropa",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -3733,7 +3733,7 @@
    },
    "mission": "Organizas tu semana de trabajo y estudio",
    "speakingTask": "Acuerda un día para verte con Rosa",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch018-l1",
@@ -3854,12 +3854,12 @@
      "title": "Acuerda un día para verte con Rosa",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -3933,7 +3933,7 @@
    },
    "mission": "Danny te invita a un partido y a comer",
    "speakingTask": "Acepta o rechaza una invitación con cortesía",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch019-l1",
@@ -4054,12 +4054,12 @@
      "title": "Acepta o rechaza una invitación con cortesía",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -4491,7 +4491,7 @@
    },
    "mission": "Llamas a la tienda para avisar que llegas tarde",
    "speakingTask": "Llama para avisar que llegas tarde",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch022-l1",
@@ -4612,12 +4612,12 @@
      "title": "Llama para avisar que llegas tarde",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -4691,7 +4691,7 @@
    },
    "mission": "Tu jefe te escribe por WhatsApp para cambiar el turno",
    "speakingTask": "Responde 5 mensajes del jefe",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch023-l1",
@@ -4812,12 +4812,12 @@
      "title": "Responde 5 mensajes del jefe",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -4890,7 +4890,7 @@
    },
    "mission": "Pides cita para el médico y para el pelo",
    "speakingTask": "Llama para pedir y luego cambiar una cita",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch024-l1",
@@ -5011,12 +5011,12 @@
      "title": "Llama para pedir y luego cambiar una cita",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -5077,7 +5077,7 @@
    },
    "mission": "Tres mensajes, una llamada y una cita en un día",
    "speakingTask": "Mini-jefe: resuelve el día por teléfono y WhatsApp",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch025-l1",
@@ -5165,12 +5165,12 @@
      "title": "Mini-jefe: resuelve el día por teléfono y WhatsApp",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -5245,7 +5245,7 @@
    },
    "mission": "Tienes gripe y vas a la farmacia",
    "speakingTask": "Explica qué tienes al farmacéutico",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch026-l1",
@@ -5366,12 +5366,12 @@
      "title": "Explica qué tienes al farmacéutico",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -5445,7 +5445,7 @@
    },
    "mission": "Primera visita con Dr. Lee en la clínica comunitaria",
    "speakingTask": "Describe tu dolor a Dr. Lee",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch027-l1",
@@ -5566,12 +5566,12 @@
      "title": "Describe tu dolor a Dr. Lee",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -6929,8 +6929,8 @@
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "negotiation-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -6991,7 +6991,7 @@
    },
    "mission": "Mr. Kim te llama para una segunda entrevista",
    "speakingTask": "Mini-jefe: segunda entrevista por teléfono",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch035-l1",
@@ -7079,12 +7079,12 @@
      "title": "Mini-jefe: segunda entrevista por teléfono",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -7759,7 +7759,7 @@
    },
    "mission": "Tu hijo está enfermo y no puedes ir",
    "speakingTask": "Escribe y luego llama para faltar",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch039-l1",
@@ -7880,12 +7880,12 @@
      "title": "Escribe y luego llama para faltar",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -8520,7 +8520,7 @@
    },
    "mission": "El precio de la etiqueta no coincide con la caja",
    "speakingTask": "Resuelve el error de precio (Episodio 3)",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch043-l1",
@@ -8641,12 +8641,12 @@
      "title": "Resuelve el error de precio (Episodio 3)",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -8847,8 +8847,8 @@
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "negotiation-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -8912,7 +8912,7 @@
    },
    "mission": "Tres clientes seguidos en hora pico",
    "speakingTask": "Mini-jefe: hora pico con 3 clientes",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch045-l1",
@@ -9000,12 +9000,12 @@
      "title": "Mini-jefe: hora pico con 3 clientes",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -9080,7 +9080,7 @@
    },
    "mission": "Mrs. Johnson no sabe qué regalar",
    "speakingTask": "Ayuda a Mrs. Johnson a elegir",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch046-l1",
@@ -9201,12 +9201,12 @@
      "title": "Ayuda a Mrs. Johnson a elegir",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -9282,7 +9282,7 @@
    },
    "mission": "Un cliente quiere devolver un producto",
    "speakingTask": "Haz una devolución con ticket y otra sin ticket",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch047-l1",
@@ -9403,12 +9403,12 @@
      "title": "Haz una devolución con ticket y otra sin ticket",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -9484,7 +9484,7 @@
    },
    "mission": "Un cliente grita porque su pedido llegó mal",
    "speakingTask": "Calma al cliente sin prometer lo que no puedes",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch048-l1",
@@ -9605,12 +9605,12 @@
      "title": "Calma al cliente sin prometer lo que no puedes",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -9686,7 +9686,7 @@
    },
    "mission": "Cobras con efectivo, tarjeta y cupón",
    "speakingTask": "Cobra a 4 clientes con pagos distintos",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch049-l1",
@@ -9807,12 +9807,12 @@
      "title": "Cobra a 4 clientes con pagos distintos",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -10171,8 +10171,8 @@
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "negotiation-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -10248,7 +10248,7 @@
    },
    "mission": "Abres tu primera cuenta en el banco",
    "speakingTask": "Abre una cuenta con la cajera del banco",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch052-l1",
@@ -10369,12 +10369,12 @@
      "title": "Abre una cuenta con la cajera del banco",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -10450,7 +10450,7 @@
    },
    "mission": "Llamas por un anuncio de apartamento en el Bronx",
    "speakingTask": "Llama por el anuncio y agenda una visita",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch053-l1",
@@ -10571,12 +10571,12 @@
      "title": "Llama por el anuncio y agenda una visita",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -10650,7 +10650,7 @@
    },
    "mission": "No hay calefacción en enero; hablas con Mr. Brooks, el landlord",
    "speakingTask": "Pide la reparación por WhatsApp y luego por teléfono",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch054-l1",
@@ -10771,12 +10771,12 @@
      "title": "Pide la reparación por WhatsApp y luego por teléfono",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -10837,7 +10837,7 @@
    },
    "mission": "Carro, banco y apartamento en la misma semana",
    "speakingTask": "Mini-jefe: tres llamadas de servicios",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch055-l1",
@@ -10925,12 +10925,12 @@
      "title": "Mini-jefe: tres llamadas de servicios",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -11005,7 +11005,7 @@
    },
    "mission": "Te llega una factura de luz más alta de lo normal",
    "speakingTask": "Llama a la compañía de luz por un cargo",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch056-l1",
@@ -11126,12 +11126,12 @@
      "title": "Llama a la compañía de luz por un cargo",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -11205,7 +11205,7 @@
    },
    "mission": "Tu internet no funciona y llamas a servicio al cliente",
    "speakingTask": "Navega un menú automático y habla con un agente",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch057-l1",
@@ -11326,12 +11326,12 @@
      "title": "Navega un menú automático y habla con un agente",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -11605,7 +11605,7 @@
    },
    "mission": "Tu paquete no llegó y vas al correo",
    "speakingTask": "Reclama un paquete perdido",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch059-l1",
@@ -11726,12 +11726,12 @@
      "title": "Reclama un paquete perdido",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -11961,7 +11961,7 @@
    },
    "mission": "Vuelves con Dr. Lee para un chequeo",
    "speakingTask": "Responde el cuestionario de Dr. Lee",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch061-l1",
@@ -12082,12 +12082,12 @@
      "title": "Responde el cuestionario de Dr. Lee",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -12363,7 +12363,7 @@
    },
    "mission": "Te preguntan por tu seguro en recepción",
    "speakingTask": "Pregunta en recepción qué cubre tu seguro",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch063-l1",
@@ -12484,12 +12484,12 @@
      "title": "Pregunta en recepción qué cubre tu seguro",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -12563,7 +12563,7 @@
    },
    "mission": "Tu vecino se cae en la escalera",
    "speakingTask": "Simulación 911 (sin presión de tiempo extra: la claridad manda)",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch064-l1",
@@ -12684,12 +12684,12 @@
      "title": "Simulación 911 (sin presión de tiempo extra: la claridad manda)",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -12750,7 +12750,7 @@
    },
    "mission": "Esperas en la clínica con tu hijo y te llaman varias veces",
    "speakingTask": "Mini-jefe: la visita médica de principio a fin",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch065-l1",
@@ -12838,12 +12838,12 @@
      "title": "Mini-jefe: la visita médica de principio a fin",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -13118,7 +13118,7 @@
    },
    "mission": "Te duele una muela",
    "speakingTask": "Pide cita urgente y pregunta el costo",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch067-l1",
@@ -13239,12 +13239,12 @@
      "title": "Pide cita urgente y pregunta el costo",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -13318,7 +13318,7 @@
    },
    "mission": "Te llaman con resultados de laboratorio",
    "speakingTask": "Llamada de resultados: confirma lo que tienes que hacer",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch068-l1",
@@ -13439,12 +13439,12 @@
      "title": "Llamada de resultados: confirma lo que tienes que hacer",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -13518,7 +13518,7 @@
    },
    "mission": "La escuela llama: tu hija tiene fiebre",
    "speakingTask": "Contesta la llamada de la enfermera escolar",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch069-l1",
@@ -13639,12 +13639,12 @@
      "title": "Contesta la llamada de la enfermera escolar",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -13874,7 +13874,7 @@
    },
    "mission": "Mr. Kim te deja a cargo del teléfono de la tienda",
    "speakingTask": "Contesta 5 llamadas de clientes",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch071-l1",
@@ -13995,12 +13995,12 @@
      "title": "Contesta 5 llamadas de clientes",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -14076,7 +14076,7 @@
    },
    "mission": "Alguien busca a Mr. Kim y no está",
    "speakingTask": "Toma un mensaje y repítelo",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch072-l1",
@@ -14197,12 +14197,12 @@
      "title": "Toma un mensaje y repítelo",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -14276,7 +14276,7 @@
    },
    "mission": "Un cliente pide por teléfono un pedido grande",
    "speakingTask": "Toma y confirma un pedido de 6 artículos",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch073-l1",
@@ -14397,12 +14397,12 @@
      "title": "Toma y confirma un pedido de 6 artículos",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -14476,7 +14476,7 @@
    },
    "mission": "Tienes que mover la cita de un proveedor",
    "speakingTask": "Reprograma por WhatsApp y confirma por llamada",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch074-l1",
@@ -14597,12 +14597,12 @@
      "title": "Reprograma por WhatsApp y confirma por llamada",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -14663,7 +14663,7 @@
    },
    "mission": "Suenan dos líneas y llega un WhatsApp",
    "speakingTask": "Mini-jefe: tres llamadas a la vez",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch075-l1",
@@ -14751,12 +14751,12 @@
      "title": "Mini-jefe: tres llamadas a la vez",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -14831,7 +14831,7 @@
    },
    "mission": "Clientes y proveedores te mandan notas de voz rápidas",
    "speakingTask": "Responde 3 notas de voz con la tuya",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch076-l1",
@@ -14952,12 +14952,12 @@
      "title": "Responde 3 notas de voz con la tuya",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -15031,7 +15031,7 @@
    },
    "mission": "Escribes a clientes por WhatsApp Business",
    "speakingTask": "Escribe 5 mensajes a clientes con KELO",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch077-l1",
@@ -15152,12 +15152,12 @@
      "title": "Escribe 5 mensajes a clientes con KELO",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -15231,7 +15231,7 @@
    },
    "mission": "Haces entregas en bicicleta para la tienda",
    "speakingTask": "Llama al cliente al llegar con el pedido",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch078-l1",
@@ -15352,12 +15352,12 @@
      "title": "Llama al cliente al llegar con el pedido",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -15558,8 +15558,8 @@
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "negotiation-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -17069,8 +17069,8 @@
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "negotiation-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -17700,7 +17700,7 @@
    },
    "mission": "El landlord no repara y tienes que explicar toda la historia",
    "speakingTask": "Explica el problema completo en 60 s",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch091-l1",
@@ -17821,12 +17821,12 @@
      "title": "Explica el problema completo en 60 s",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -17900,7 +17900,7 @@
    },
    "mission": "Escribes una queja formal a la administración",
    "speakingTask": "Escribe y lee tu queja",
-   "simulation": "whatsapp-sim",
+   "simulation": "chat-sim",
    "lessons": [
     {
      "id": "ch092-l1",
@@ -18021,12 +18021,12 @@
      "title": "Escribe y lee tu queja",
      "minutes": 10,
      "exerciseTypes": [
-      "whatsapp-sim",
+      "chat-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "chat-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -18225,8 +18225,8 @@
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "negotiation-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -18300,7 +18300,7 @@
    },
    "mission": "Quieres vender en el barrio y presentas tu idea",
    "speakingTask": "Pitch de 60 s de tu negocio",
-   "simulation": "customer-service-sim",
+   "simulation": "service-sim",
    "lessons": [
     {
      "id": "ch094-l1",
@@ -18421,12 +18421,12 @@
      "title": "Pitch de 60 s de tu negocio",
      "minutes": 10,
      "exerciseTypes": [
-      "customer-service-sim",
+      "service-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "service-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -18579,8 +18579,8 @@
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "negotiation-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,
@@ -18855,7 +18855,7 @@
    },
    "mission": "Llamas a una oficina pública por un trámite largo",
    "speakingTask": "Sigue tu trámite por teléfono",
-   "simulation": "phone-call-sim",
+   "simulation": "call-sim",
    "lessons": [
     {
      "id": "ch097-l1",
@@ -18976,12 +18976,12 @@
      "title": "Sigue tu trámite por teléfono",
      "minutes": 10,
      "exerciseTypes": [
-      "phone-call-sim",
+      "call-sim",
       "decision"
      ],
      "fallbackTypes": [
-      "decision",
-      "flashcard"
+      "call-sim",
+      "decision"
      ],
      "cadencia": {
       "targetSecPerDecision": 3,

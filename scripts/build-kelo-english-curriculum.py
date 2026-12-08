@@ -5,7 +5,7 @@ Cada línea de chapters.txt: n|título|situación|puedes…|frases;…|vocabular
 Las lecciones, la cadencia de 3 s, los minutos y las horas se derivan aquí (estimaciones de diseño, no medidas)."""
 import json, sys
 SRC = sys.argv[1]; OUT = sys.argv[2]
-SIM = {"D": "decision", "W": "whatsapp-sim", "P": "phone-call-sim", "C": "customer-service-sim", "N": "negotiation-sim", "K": "cinematic-scene"}
+SIM = {"D": "decision", "W": "chat-sim", "P": "call-sim", "C": "service-sim", "N": "negotiation-sim", "K": "cinematic-scene"}
 UNITS = [
  (1, "Llegada al Bronx", "Pre-A1", "Sobrevivir: saludar, números, precios, direcciones y horas", "Llegas al Bronx. Rosa, tu vecina, te ayuda los primeros días. Danny trabaja en la tienda de la esquina."),
  (2, "Mi barrio", "Pre-A1", "Familia, dirección, metro, supermercado, restaurante y planes", "Ya te mueves por el barrio. Danny se vuelve tu amigo y Mr. Carter aparece como cliente."),
@@ -33,8 +33,8 @@ EXERCISES = {
  "choice": "disponible", "true-false": "disponible", "fill-blanks": "disponible", "reconstruct": "disponible",
  "order": "disponible", "match": "disponible", "flashcard": "disponible", "listen-select": "disponible",
  "dictation": "disponible", "decision": "disponible",
- "whatsapp-sim": "planificado (fase 4 de KELO Learn)", "phone-call-sim": "planificado (fase 4 de KELO Learn)",
- "customer-service-sim": "planificado (fase 4 de KELO Learn)", "negotiation-sim": "planificado (fase 4 de KELO Learn)",
+ "chat-sim": "disponible", "call-sim": "disponible",
+ "service-sim": "disponible", "negotiation-sim": "disponible",
  "cinematic-scene": "planificado (PR #125, Cinematic English)", "shadowing": "pendiente (sin plan; requiere grabar voz)",
 }
 FALLBACK = "decision"  # mientras un tipo planificado no exista, la lección usa decision + flashcard «dilo en voz alta»
@@ -119,7 +119,7 @@ RETENTION = [
  {"id": "xp-niveles", "name": "XP y niveles", "how": "XP solo por respuestas reales; nivel por capítulos dominados, no por tiempo en pantalla", "status": "parcial: XP real en kelo-learn; faltan niveles"},
  {"id": "historia", "name": "Historia y personajes desbloqueables", "how": "Rosa, Danny, Mr. Kim y otros aparecen en orden; cada unidad avanza la historia de llegar al Bronx a abrir tu negocio", "status": "falta: Mrs. Johnson y Mr. Carter existen en Cinematic English; los demás son propuestos"},
  {"id": "cliffhanger", "name": "Cliffhanger entre capítulos", "how": "Cada capítulo termina con el avance del siguiente", "status": "contenido listo; falta la pantalla de cierre"},
- {"id": "jefe-semanal", "name": "Jefe semanal", "how": "Mini-jefe cada 5 capítulos y jefe de unidad cada 10 (≈ uno por semana a 1 capítulo por día laborable)", "status": "parcial: decision existe; simulaciones de fase 4 y cinematic-scene (PR #125) pendientes"},
+ {"id": "jefe-semanal", "name": "Jefe semanal", "how": "Mini-jefe cada 5 capítulos y jefe de unidad cada 10 (≈ uno por semana a 1 capítulo por día laborable)", "status": "parcial: decision y los 4 simuladores de fase 4 (chat-sim, call-sim, service-sim, negotiation-sim) existen; cinematic-scene (PR #125) pendiente"},
  {"id": "certificado", "name": "Certificados por hito", "how": "Al vencer cada jefe de unidad", "status": "parcial: constancias en Academy (site/academy/tools-ui.mjs)"},
  {"id": "repaso-diario", "name": "Cola de repaso diaria", "how": "Repaso espaciado SM-2 como primer paso de cada día", "status": "existe: Repaso inteligente en packages/kelo-learn/src/adaptive.js"},
  {"id": "recordatorio", "name": "Recordatorio a hora fija", "how": "El usuario elige su hora; máximo 1 aviso al día; nada de culpa", "status": "falta: requiere notificaciones web/PWA (en iPhone solo con la app instalada)"},
