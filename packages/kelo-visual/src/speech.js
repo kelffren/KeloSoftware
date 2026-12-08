@@ -30,7 +30,7 @@ export function unlockAudio(win = globalThis.window) {
 }
 
 const players = new Map();
-export function playSpeech(text, lang = 'en-US', { win = globalThis.window, muted = false, volume = 0.85 } = {}) {
+export function playSpeech(text, lang = 'en-US', { win = globalThis.window, muted = false, volume = 0.85, rate = 1 } = {}) {
   if (muted || !win?.Audio) return Promise.resolve(false);
   unlockAudio(win);
   const url = getSpeechUrl(text, lang);
@@ -44,6 +44,8 @@ export function playSpeech(text, lang = 'en-US', { win = globalThis.window, mute
       players.set(url, a);
     }
     a.volume = volume;
+    a.playbackRate = rate; // speed-listening uses 1.25–1.6×; browsers keep the pitch (preservesPitch)
+    a.preservesPitch = true;
     a.currentTime = 0;
     const p = a.play();
     return p && p.then ? p.then(() => true, () => false) : Promise.resolve(true);

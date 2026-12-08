@@ -4,7 +4,11 @@
 //   import { mountLesson } from '../shared/kelo-learn/src/ui.js';
 //   mountLesson(document.querySelector('#app'), lessonJson, {
 //     sound: id => sfx(id),                       // 'kelo.sfx.correct' | 'kelo.sfx.wrong' | 'kelo.sfx.finish' | 'kelo.sfx.heart-lost' | 'kelo.sfx.tap'
-//     speak: (text, lang) => Promise<boolean>,    // plays the pre-generated clip or a browser voice
+//     speak: (text, lang, {rate}) => Promise<boolean>, // plays the pre-generated clip or a browser voice
+//
+// Lesson "pace": "rapid" (owner rule: a decision every ~3 s): single-tap engines (def.instant) submit on the tap,
+// a correct answer shows a compact toast and auto-advances after RAPID_MS (< 0.5 s); a wrong answer keeps the full
+// sheet with the explanation, because that is where learning happens.
 //     onFinish: summary => saveProgress(summary), // called once with runner.summary()
 //     onExit: () => history.back(),
 //   });
@@ -12,9 +16,10 @@ import { createRunner } from './runner.js';
 import { getExercise } from './registry.js';
 import './exercises/index.js';
 
+export const RAPID_MS = 450;
 const CATEGORY_LABEL = { comprension: 'COMPRENSIÓN', visual: 'INTERACCIÓN VISUAL', simulacion: 'SIMULACIÓN', auditivo: 'AUDICIÓN', avanzado: 'DOMINIO' };
 
-export function mountLesson(root, lesson, { sound = () => {}, speak = async () => false, onFinish = () => {}, onExit = () => {}, win = globalThis.window, runnerOptions } = {}) {
+export function mountLesson(root, lesson, { sound = () => {}, speak = async () => false, onFinish = () => {}, onExit = () => {}, win = globalThis.window, runnerOptions, assetBase } = {}) {
   const doc = root.ownerDocument;
   const reduced = !!win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const runner = createRunner(lesson, runnerOptions);
@@ -40,10 +45,15 @@ export function mountLesson(root, lesson, { sound = () => {}, speak = async () =
   root.replaceChildren(shell);
 
   let view = null, def = null, autoplayed = false;
+  const rapid = lesson.pace === 'rapid';
+  if (rapid) shell.classList.add('kl-rapid');
   const ctx = {
     el, button, sound, reduced,
-    speak: (text, lang) => { if (text) speak(text, lang || lesson.lang)?.catch?.(() => {}); },
-    change: () => { check.disabled = !(view?.ready()); },
+    speak: (text, lang, opts) => { if (text) speak(text, lang || lesson.lang, opts)?.catch?.(() => {}); },
+    change: () => { check.disabled = !(view?.ready()); if (rapid && def?.instant && view?.ready()) trySubmit(); },
+    rapid,
+    // Lesson media paths ("media/car-parts.webp") resolve against assetBase (the folder of lessons/ parent).
+    asset: path => { try { return new URL(path, assetBase || doc.baseURI).href; } catch { return path; } },
     trySubmit: () => trySubmit(),
     submit: answer => grade(answer),
     speakButton(text, lang, label = 'Escuchar', size = '') {
@@ -88,7 +98,7 @@ export function mountLesson(root, lesson, { sound = () => {}, speak = async () =
     // Adaptive scaffolding: weak item (planLesson assist) or 2 misses in a row → start with the hint open.
     const helper = card.querySelector('.kl-hint');
     if (helper && (ex.assist || s.misses >= 2)) { helper.open = true; hintsUsed = 1; helper.querySelector('summary').textContent = 'Pista (te ayudo con esta)'; }
-    foot.hidden = !!def.autoSubmit;
+    foot.hidden = !!def.autoSubmit || (rapid && !!def.instant);
     check.textContent = 'Comprobar'; check.disabled = true;
     stage.focus({ preventScroll: true });
     stage.scrollTop = 0;
@@ -114,7 +124,19 @@ export function mountLesson(root, lesson, { sound = () => {}, speak = async () =
     const meta2 = el('p', undefined, 'kl-gain');
     meta2.textContent = (r.xpGained ? '+' + r.xpGained + ' XP' : '') + (r.requeued ? (r.xpGained ? ' · ' : '') + 'Volverá al final para repasar' : '') + (r.failed ? ' · Te quedaste sin vidas' : '');
     if (meta2.textContent) body.append(meta2);
-    const go = button(r.failed ? 'Ver resultado' : 'Continuar', () => { sheet.hidden = true; runner.next(); show(); }, 'kl-btn wide');
+    let advanced = false;
+    const advance = () => { if (advanced) return; advanced = true; clearTimeout(timer); sheet.hidden = true; runner.next(); show(); };
+    let timer = 0;
+    if (rapid && r.correct && !r.near && !r.failed) {
+      // Rapid pace: compact toast, then the next micro-step in RAPID_MS (feedback < 0.5 s). Tap skips the wait.
+      sheet.className = 'kl-sheet ok kl-toast' + (reduced ? '' : ' rise');
+      const t = el('button', title + (r.xpGained ? '  +' + r.xpGained + ' XP' : ''), 'kl-toast-btn'); t.type = 'button'; t.addEventListener('click', advance);
+      sheet.replaceChildren(t); sheet.hidden = false; foot.hidden = true;
+      live.textContent = title;
+      timer = setTimeout(advance, RAPID_MS);
+      return;
+    }
+    const go = button(r.failed ? 'Ver resultado' : 'Continuar', advance, 'kl-btn wide');
     sheet.replaceChildren(body, go); sheet.hidden = false; foot.hidden = true;
     live.textContent = title + '. ' + (r.correct ? '' : 'Respuesta: ' + r.expected);
     go.focus({ preventScroll: true });
@@ -143,7 +165,7 @@ export function mountLesson(root, lesson, { sound = () => {}, speak = async () =
       card.append(ul);
     }
     const row = el('div', undefined, 'kl-actions');
-    row.append(button('Repetir lección', () => mountLesson(root, lesson, { sound, speak, onFinish, onExit, win, runnerOptions }), 'kl-btn ghost'), button('Terminar', () => onExit(s), 'kl-btn'));
+    row.append(button('Repetir lección', () => mountLesson(root, lesson, { sound, speak, onFinish, onExit, win, runnerOptions, assetBase }), 'kl-btn ghost'), button('Terminar', () => onExit(s), 'kl-btn'));
     card.append(row);
     stage.replaceChildren(card);
     live.textContent = (s.passed ? 'Lección dominada. ' : 'Lección terminada. ') + s.xp + ' XP.';

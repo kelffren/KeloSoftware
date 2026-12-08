@@ -2,7 +2,7 @@
 // { "type":"listen-select", "say":"The battery is dead.", "lang":"en-US", "options":["…","…"], "answer":0, "explain":"…" }
 import { str, strArr, idx, optionList } from './_shared.js';
 export default {
-  type: 'listen-select', title: 'Escuchar y seleccionar', category: 'auditivo',
+  type: 'listen-select', instant: true, title: 'Escuchar y seleccionar', category: 'auditivo',
   description: 'Se reproduce una frase; el estudiante elige lo que significa o lo que oyó.',
   validate: ex => [
     ...(str(ex.say) ? [] : ['falta say (la frase que se escucha)']),

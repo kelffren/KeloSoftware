@@ -1,0 +1,227 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "ventas-mision-primera-visita",
+  "course": "Ventas prácticas",
+  "section": "Misiones",
+  "title": "Misión: primera visita a un cliente",
+  "goal": "Abrir una visita con preguntas, detectar la necesidad real, resolver una objeción y cerrar con un siguiente paso concreto.",
+  "lang": "es-ES",
+  "minutes": 5,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "exercises": [
+    {
+      "id": "senales",
+      "type": "classify",
+      "scene": "LECTURA DEL CLIENTE",
+      "title": "¿Señal de compra u objeción?",
+      "prompt": "Toca una frase del cliente y luego su categoría.",
+      "categories": [
+        "Señal de compra",
+        "Objeción"
+      ],
+      "items": [
+        {
+          "text": "«¿Cuánto tardaría la instalación?»",
+          "category": 0
+        },
+        {
+          "text": "«Ahora mismo no tenemos presupuesto.»",
+          "category": 1
+        },
+        {
+          "text": "«¿Se puede pagar en dos plazos?»",
+          "category": 0
+        },
+        {
+          "text": "«Ya trabajamos con otro proveedor.»",
+          "category": 1
+        }
+      ],
+      "explain": "Preguntar por plazos o forma de pago es imaginarse comprando: señal de compra. Presupuesto y proveedor actual son objeciones a resolver."
+    },
+    {
+      "id": "error-promesa",
+      "type": "error-spot",
+      "scene": "ERROR TÍPICO",
+      "title": "Promesas peligrosas",
+      "prompt": "Toca la palabra que no deberías decir.",
+      "text": "Le garantizo resultados siempre, sin excepciones.",
+      "errors": [
+        3
+      ],
+      "fix": "Le muestro los resultados que han tenido clientes parecidos.",
+      "explain": "Prometer «siempre» destruye la credibilidad y puede ser publicidad engañosa. Mejor mostrar casos reales."
+    },
+    {
+      "id": "mision",
+      "type": "mission",
+      "scene": "MISIÓN",
+      "title": "Visita a la clínica dental",
+      "briefing": "Visitas a Laura, gerente de una clínica dental, para ofrecer un sistema de citas online. Cumple los cuatro objetivos.",
+      "contact": {
+        "name": "Laura · Clínica Sonríe",
+        "status": "Reunión presencial"
+      },
+      "turns": [
+        {
+          "objective": "Abre con una pregunta, no con el catálogo",
+          "them": "Hola, tengo diez minutos. ¿Qué me traes?",
+          "replies": [
+            {
+              "text": "Gracias por el hueco. Antes de nada: ¿cómo gestionáis hoy las citas?",
+              "quality": "best",
+              "reply": "Por teléfono, y la recepcionista va desbordada."
+            },
+            {
+              "text": "Te traigo nuestro catálogo completo con 40 funciones.",
+              "quality": "bad",
+              "reply": "Uf… diez minutos no dan para eso."
+            }
+          ]
+        },
+        {
+          "objective": "Detecta la necesidad real",
+          "them": "Por teléfono, y la recepcionista no llega a todo.",
+          "replies": [
+            {
+              "text": "¿Cuántas llamadas perdéis a la semana, más o menos?",
+              "quality": "best",
+              "reply": "Unas treinta. Y cada una puede ser un paciente."
+            },
+            {
+              "text": "Nuestro sistema es el mejor del mercado.",
+              "quality": "bad",
+              "reply": "Eso dicen todos."
+            },
+            {
+              "text": "Vaya, qué pena.",
+              "quality": "ok",
+              "reply": "Sí… es lo que hay."
+            }
+          ]
+        },
+        {
+          "objective": "Resuelve la objeción del precio",
+          "them": "Suena bien, pero no sé si nos lo podemos permitir.",
+          "replies": [
+            {
+              "text": "Si recuperáis solo cinco de esas treinta citas al mes, el sistema se paga solo. ¿Lo calculamos juntas?",
+              "quality": "best",
+              "reply": "Visto así… vale, hagamos números."
+            },
+            {
+              "text": "Te hago un 40 % de descuento ahora mismo.",
+              "quality": "ok",
+              "reply": "Mmm, si bajas tanto, ¿qué estaba pagando antes?"
+            },
+            {
+              "text": "Es barato, de verdad.",
+              "quality": "bad",
+              "reply": "Barato para quién…"
+            }
+          ]
+        },
+        {
+          "objective": "Cierra con un siguiente paso concreto",
+          "them": "Me interesa, pero tengo que pensarlo.",
+          "replies": [
+            {
+              "text": "Perfecto. ¿Te va bien el jueves a las 10 una demo de 15 minutos con tu recepcionista?",
+              "quality": "best",
+              "reply": "El jueves a las 10 nos va bien. Apuntado."
+            },
+            {
+              "text": "Vale, ya me llamas tú cuando quieras.",
+              "quality": "bad",
+              "reply": "De acuerdo… (no volverá a llamar)."
+            }
+          ]
+        }
+      ],
+      "outcome": {
+        "win": "Misión cumplida: demo agendada con fecha y hora.",
+        "lose": "La visita terminó sin un siguiente paso claro."
+      },
+      "explain": "Una visita eficaz: pregunta antes de presentar, cuantifica el problema, responde al precio con valor y cierra con fecha y hora."
+    },
+    {
+      "id": "pasos",
+      "type": "drag-drop",
+      "scene": "ESTRUCTURA",
+      "title": "La visita en 3 tiempos",
+      "prompt": "Lleva cada acción a su momento (arrastra o toca).",
+      "targets": [
+        {
+          "label": "Al principio",
+          "answer": "Preguntar cómo trabajan hoy"
+        },
+        {
+          "label": "En medio",
+          "answer": "Cuantificar el problema"
+        },
+        {
+          "label": "Al final",
+          "answer": "Fijar fecha de la demo"
+        }
+      ],
+      "chips": [
+        "Preguntar cómo trabajan hoy",
+        "Cuantificar el problema",
+        "Fijar fecha de la demo",
+        "Enseñar el catálogo entero"
+      ],
+      "explain": "Primero escuchar, luego medir el dolor con números y al final un compromiso concreto. El catálogo entero no tiene sitio en diez minutos."
+    },
+    {
+      "id": "explica-abierta",
+      "type": "explain",
+      "scene": "DOMINIO",
+      "title": "Explícalo tú",
+      "prompt": "Explica con tus palabras por qué conviene empezar una visita con una pregunta abierta.",
+      "concepts": [
+        [
+          "escuchar",
+          "escucha",
+          "informacion",
+          "información",
+          "entender",
+          "conocer"
+        ],
+        [
+          "necesidad",
+          "problema",
+          "dolor",
+          "situacion",
+          "situación"
+        ],
+        [
+          "confianza",
+          "interes",
+          "interés",
+          "conversacion",
+          "conversación",
+          "participa"
+        ]
+      ],
+      "min": 2,
+      "model": "Porque haces hablar al cliente: escuchas su situación, descubres su necesidad real y generas confianza antes de presentar nada.",
+      "explain": "La pregunta abierta te da información y hace que el cliente participe; así lo que presentes después encaja con su problema."
+    },
+    {
+      "id": "cierre",
+      "type": "choice",
+      "scene": "DECISIÓN RÁPIDA",
+      "title": "El mejor cierre",
+      "prompt": "El cliente dice «me lo pienso». ¿Qué respondes?",
+      "options": [
+        "«¿Te va bien el jueves a las 10 para verlo con tu equipo?»",
+        "«Vale, sin prisa, llámame.»",
+        "«Si no firmas hoy pierdes la oferta.»"
+      ],
+      "answer": 0,
+      "explain": "Un siguiente paso con fecha y hora mantiene viva la venta sin presionar. La presión falsa rompe la confianza."
+    }
+  ]
+}

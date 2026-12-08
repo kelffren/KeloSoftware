@@ -25,6 +25,17 @@ const T = {
   'negotiation-sim': { prompt: 'Baja el precio sin romper la relación.', contact: { name: 'Proveedor', status: 'Negociación' }, meters: [{ id: 'price', label: 'Precio', start: 100, target: 85, better: 'down', unit: ' €', max: 150 }, { id: 'rel', label: 'Relación', start: 60, target: 50, better: 'up', unit: ' %' }], turns: [
     { them: 'El precio es 100 €.', replies: [{ text: 'Entiendo. Si compro dos, ¿lo dejas en 90?', quality: 'best', reply: 'Vale, 90.', effects: { price: -10 } }, { text: '¡Es un robo!', quality: 'bad', reply: 'Pues no.', effects: { rel: -30 } }] },
     { them: '90 es mi mejor precio.', replies: [{ text: 'Si pago hoy, ¿85?', quality: 'best', reply: 'Trato.', effects: { price: -5 } }, { text: 'Vale, 90.', quality: 'ok', reply: 'Hecho.' }] }] },
+  'error-spot': { prompt: 'Toca la palabra incorrecta.', text: 'She have two brothers.', errors: [1], fix: 'She has two brothers.' },
+  'explain': { prompt: 'Explica con tus palabras qué es…', concepts: [['idea uno', 'sinónimo'], ['idea dos']], min: 1, model: 'Una buena respuesta de ejemplo con la idea uno y la idea dos.' },
+  'drag-drop': { prompt: 'Arrastra cada palabra a su hueco.', targets: [{ label: 'Saludo', answer: 'Hello' }, { label: 'Despedida', answer: 'Goodbye' }], chips: ['Hello', 'Goodbye', 'Please'] },
+  'classify': { prompt: 'Clasifica cada frase.', categories: ['Formal', 'Informal'], items: [{ text: 'Good morning, sir.', category: 0 }, { text: 'Hey, what\'s up?', category: 1 }, { text: 'See ya!', category: 1 }] },
+  'hotspot': { prompt: 'Toca el motor.', image: 'media/car-parts.webp', alt: 'Coche visto de lado con el capó abierto', zones: [{ id: 'engine', label: 'engine', x: 33, y: 46, w: 21, h: 18 }, { id: 'wheel', label: 'wheel', x: 14, y: 54, w: 16, h: 19 }], answer: 'engine' },
+  'shadowing': { say: 'Nice to meet you.', tip: 'Une las palabras: «nais-tu-mí-chu».' },
+  'minimal-pairs': { rounds: [{ a: 'ship', b: 'sheep', play: 'a' }, { a: 'live', b: 'leave', play: 'b' }] },
+  'speed-listening': { say: 'Nice to meet you.', rate: 1.3, options: ['Encantado de conocerte', 'Hasta luego'], answer: 0 },
+  'mission': { briefing: 'Tu misión: describe el objetivo.', contact: { name: 'Contacto', status: 'Misión' }, turns: [
+    { objective: 'Saluda', them: 'Hola.', replies: [{ text: 'Hola, ¿qué tal?', quality: 'best', reply: 'Bien.' }, { text: '…', quality: 'bad', reply: '¿Hola?' }] },
+    { objective: 'Pide algo', them: '¿Qué necesitas?', replies: [{ text: 'Un café, por favor.', quality: 'best', reply: 'Claro.' }, { text: 'Café.', quality: 'ok', reply: 'Vale.' }] }] },
 };
 
 /** A fresh, valid exercise of `type` with a unique id (`<type>-<n>`). */
@@ -34,7 +45,7 @@ export function exerciseTemplate(type, existingIds = []) {
   return { id: type + '-' + n, type, ...structuredClone(T[type]), explain: 'Explica aquí por qué es la respuesta correcta.' };
 }
 export const templateTypes = () => Object.keys(T);
-/** Registers a starter for a type added later (the new engines of phase 6 do this). */
+/** Registers a starter for a type added later (engines outside this package). */
 export function addTemplate(type, data) { T[type] = data; }
 
 export function blankLesson(id = 'nueva-leccion') {

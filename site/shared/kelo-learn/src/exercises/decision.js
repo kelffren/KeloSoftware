@@ -4,7 +4,7 @@
 import { str, optionList } from './_shared.js';
 const Q = new Set(['best', 'ok', 'bad']);
 export default {
-  type: 'decision', title: 'Decisión con consecuencias', category: 'simulacion',
+  type: 'decision', instant: true, title: 'Decisión con consecuencias', category: 'simulacion',
   description: 'Situación real con 2–4 reacciones; cada una muestra su consecuencia. Solo una es la mejor.',
   validate: ex => [
     ...(str(ex.situation) ? [] : ['falta situation']),

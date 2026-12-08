@@ -1,0 +1,30 @@
+{
+  "task": "20261208-grok-kelo-learn-engines-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-engines",
+  "base": "b576c7f882e80412b911087d4b22f1ec08f6babc",
+  "summary": "KELO Learn fase 5: 9 motores nuevos (error-spot, explain, drag-drop, classify, hotspot, shadowing, minimal-pairs, speed-listening, mission) y ritmo rápido (pace rapid, avance automático < 0,5 s, regla t64u)",
+  "paths": [
+    "packages/kelo-learn/",
+    "packages/kelo-visual/",
+    "site/shared/",
+    "site/academy/learn/",
+    "scripts/visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-editor-t60u/0002"
+  ],
+  "next": "Motores, plantillas, 2 lecciones con micro-pasos, audio, pruebas, documentación",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T07:30:43.820Z",
+  "previous": null
+}

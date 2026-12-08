@@ -12,12 +12,12 @@ const store = openStore();
 let lessons = [], admin = false;
 
 /** Pre-generated clip first (gTTS, same as KeloLingo); browser voice only when no clip exists. */
-async function speak(text, lang = 'en-US') {
+async function speak(text, lang = 'en-US', { rate = 1 } = {}) {
   if (isMuted()) return false;
-  if (await playSpeech(text, lang)) return true;
+  if (await playSpeech(text, lang, { rate })) return true;
   try {
     const synth = window.speechSynthesis; if (!synth) return false;
-    synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.92; synth.speak(u); return true;
+    synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.92 * rate; synth.speak(u); return true;
   } catch { return false; }
 }
 
