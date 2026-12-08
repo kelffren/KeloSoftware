@@ -1,10 +1,10 @@
 // «Explorar» screen of KELO Academy, built to the iPhone mockup (t55u): title, search pill with filters, «Continúa
-// aprendiendo» card, category chips and a 2–4 column course grid with 3D art. Data: real catalog + real local progress.
+// aprendiendo» card (since t66u: the single «Inglés para Ganar Más» card), category chips and a 2–4 column course grid with 3D art. Data: real catalog + real local progress.
 import {el,button as btn,icon,artImage,staggerIn} from './ui.mjs';
 import {lessonKey,courseProgress} from './engine.mjs';
 import {coursePercent} from './learning-tools.mjs';
-import {learnCard} from './learn-card.mjs';
-import {chipsFor,artFor,ART_TONES,lessonsLabel,filterCourses,academyContinue,lingoContinue,courseStarted} from './explore-model.mjs';
+import {ganarMasCard} from './ganar-mas-ui.mjs';
+import {chipsFor,artFor,ART_TONES,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
 
 const SVG='http://www.w3.org/2000/svg';
 /** Sliders icon (own drawing, 3 lines with knobs) for the filter button. */
@@ -17,51 +17,6 @@ function slidersIcon(size=20){
 let ui={query:'',group:'Todos',sort:'recommended',onlyStarted:false,filtersOpen:false};
 export const resetExplore=()=>{ui={...ui,query:'',group:'Todos',onlyStarted:false}};
 
-async function lingoState(storage){
-  try{
-    const raw=JSON.parse(storage.getItem('kelo-lingo-v2')||'null');if(!raw||!raw.completed||!Object.keys(raw.completed).length)return null;
-    const [{COURSES},engine]=await Promise.all([import('../lingo/content.mjs'),import('../lingo/engine.mjs')]);
-    return lingoContinue(raw,[...COURSES,...(Array.isArray(raw.custom)?raw.custom.filter(c=>c&&Array.isArray(c.units)):[])],engine);
-  }catch{return null}
-}
-
-function continueCard(model,{onContinue,onStart,courses}){
-  const card=el('section',undefined,'ac-continue kelo-motion-rise');card.setAttribute('aria-label','Continúa aprendiendo');
-  const text=el('div',undefined,'ac-continue-text');
-  const art=el('div',undefined,'ac-continue-art');
-  if(model){
-    text.append(el('span',model.label,'ac-eyebrow'),el('h3',model.title),el('p',model.subtitle,'ac-sub'));
-    art.append(artImage(model.art,{size:200}));
-    const row=el('div',undefined,'ac-progress');const track=el('div',undefined,'ac-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progreso de '+model.title);track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(model.percent));
-    const fill=el('span');fill.style.width=model.percent+'%';track.append(fill);row.append(track,el('span',model.percent+' %','ac-pct'));
-    const go=btn(undefined,onContinue,'ac-cta');go.append(icon('play',18),el('span','Continuar lección'));
-    card.append(text,art,row,go);
-  }else{
-    const lessons=courses.reduce((n,c)=>n+c.lessons.length,0), first=courses[0];
-    text.append(el('span','KELO ACADEMY','ac-eyebrow'),el('h3','Empieza tu primer curso'),el('p',courses.length+' rutas gratuitas · '+lessons+' lecciones','ac-sub'));
-    art.append(artImage(first?artFor(first):'headset',{size:200}));
-    const row=el('div',undefined,'ac-progress');const track=el('div',undefined,'ac-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progreso total');track.setAttribute('aria-valuenow','0');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.append(el('span'));row.append(track,el('span','0 %','ac-pct'));
-    const go=btn(undefined,onStart,'ac-cta');go.append(icon('play',18),el('span','Comenzar ruta recomendada'));
-    card.append(text,art,row,go);
-  }
-  return card;
-}
-
-function cinematicCard(state){
-  const card=el('section',undefined,'ac-continue kelo-motion-rise');card.setAttribute('aria-label','Inglés cinematográfico');
-  const text=el('div',undefined,'ac-continue-text');
-  const ep=state?.episodes?.t1e01;
-  const phrases=Object.values(state?.phrases||{}).filter(p=>p?.episode==='t1e01').length;
-  const detail=ep?(ep.passed?'Completado':'En curso')+(ep.bestGrade?' · Nota '+ep.bestGrade:'')+' · '+phrases+(phrases===1?' frase en repaso':' frases en repaso'):'Temporada 1 · Episodio 1 · Tú eres el vendedor: decide en inglés cada pocos segundos y cierra la venta';
-  text.append(el('span','INGLÉS CINEMATOGRÁFICO','ac-eyebrow'),el('h3','El cliente que entra'),el('p',detail,'ac-sub'));
-  const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));
-  const go=btn(undefined,()=>{location.href='./cinematic-english/'},'ac-cta');go.append(icon('play',18),el('span',ep?'Repetir episodio':'Jugar episodio'));
-  const goVideo=btn(undefined,()=>{location.href='./cinematic-english/video/'},'ac-cta');goVideo.append(icon('play',18),el('span','Episodio 1 en video'));
-  const goVideo2=btn(undefined,()=>{location.href='./cinematic-english/video/episodio-02/'},'ac-cta');goVideo2.append(icon('play',18),el('span','Episodio 2 en video'));
-  card.append(text,art,go,goVideo,goVideo2);
-  return card;
-}
-
 function courseTile(c,state,onOpen){
   const art=artFor(c),[a,b]=ART_TONES[art],done=courseProgress(state,c),begun=courseStarted(state,c);
   const tile=el('article',undefined,'ac-course');tile.style.setProperty('--art-a',a);tile.style.setProperty('--art-b',b);
@@ -72,7 +27,7 @@ function courseTile(c,state,onOpen){
   tile.append(top,body,hit);return tile;
 }
 
-export function discoverScreen(box,{courses,state,storage,openCourse,openLesson,showLingo}){
+export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMas}){
   const page=el('div',undefined,'ac-explore');box.append(page);
   page.append(el('h1','Explorar','ac-title'));
   /* search pill */
@@ -83,17 +38,8 @@ export function discoverScreen(box,{courses,state,storage,openCourse,openLesson,
   const sort=el('select');sort.setAttribute('aria-label','Ordenar cursos');for(const [v,t] of [['recommended','Recomendados'],['az','Título (A–Z)'],['short','Menos lecciones']]){const o=el('option',t);o.value=v;sort.append(o)}sort.value=ui.sort;
   const only=el('label',undefined,'ac-check');const box1=el('input');box1.type='checkbox';box1.checked=ui.onlyStarted;only.append(box1,el('span','Solo cursos empezados'));
   panel.append(sort,only);page.append(panel);
-  /* continue learning */
-  page.append(el('h2','Continúa aprendiendo','ac-h2'));
-  const slot=el('div',undefined,'ac-continue-slot');page.append(slot);
-  const academy=academyContinue(state,courses);
-  const paintContinue=model=>slot.replaceChildren(continueCard(model,{courses,onContinue:()=>model.source==='academy'?openLesson(model.course,model.lesson):showLingo(),onStart:()=>courses[0]&&openCourse(courses[0])}));
-  if(academy)paintContinue(academy);else{paintContinue(null);lingoState(storage).then(m=>{if(m&&slot.isConnected)paintContinue(m)})}
-  /* kelo-learn interactive training entry */
-  page.append(el('h2','Entrenamiento interactivo','ac-h2'),learnCard(state));
-  /* cinematic english entry */
-  page.append(el('h2','Serie interactiva','ac-h2'));
-  page.append(cinematicCard(state));
+  /* one English course (t66u): replaces the «Continúa aprendiendo», «Entrenamiento interactivo» and «Serie interactiva» cards */
+  page.append(el('h2','Tu curso de inglés','ac-h2'),ganarMasCard(state,{onOpen:openGanarMas}));
   /* chips + grid */
   const head=el('div',undefined,'ac-row');head.append(el('h2','Explora cursos','ac-h2'));
   const all=btn(undefined,()=>{ui.group='Todos';ui.query='';ui.onlyStarted=false;input.value='';box1.checked=false;paint();grid.scrollIntoView({block:'nearest'})},'ac-link');all.append(el('span','Ver todos'),icon('next',16));head.append(all);page.append(head);

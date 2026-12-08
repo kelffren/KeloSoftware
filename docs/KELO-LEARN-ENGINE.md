@@ -37,3 +37,7 @@ Orden t60u (2026-12-08): convertir cada lección de KELO Academy en entrenamient
 - `site/academy/explore.mjs`: solo una importación y una línea nueva; `git merge-tree` contra PR #125 sin conflictos.
 - Cinematic English puede registrarse como tipo `cinematic-scene` (ejemplo en el README).
 - CI: `tests/learn-browser.py` no está aún en `.github/workflows/modular-checks.yml` (el token no tiene permiso `workflow`). Cambio propuesto: añadir `python tests/learn-browser.py` después de `python tests/academy-browser.py`.
+
+## Dentro del curso «Inglés para Ganar Más» (t66u)
+
+Las lecciones `KELO English` forman parte del curso único de inglés de Academy. Al crear una nueva, añádela a `MODULES` en `site/academy/ganar-mas-model.mjs` (ver docs/KELO-INGLES-GANAR-MAS.md); la prueba `tests/ganar-mas.test.mjs` lo exige.

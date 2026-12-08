@@ -127,11 +127,16 @@ with sync_playwright() as p:
         page.get_by_role('button', name=re.compile('12 pendientes')).wait_for()
         page.goto('http://localhost:8872/academy/')
         page.get_by_text('Explora cursos', exact=True).wait_for()
-        card = page.get_by_role('region', name='Entrenamiento interactivo')
-        assert '2 lecciones dominadas' in card.inner_text(), card.inner_text()
+        # since t66u the trainer is reached through the single «Inglés para Ganar Más» course card
+        card = page.get_by_role('region', name='Inglés para Ganar Más')
         card.scroll_into_view_if_needed(); shot(page, 'learn-explore-card.png')
-        card.get_by_role('button', name='Entrenar ahora').click()
-        page.wait_for_url(BASE)
+        card.get_by_role('button', name='Continuar').click()
+        page.get_by_role('button', name='Comienza hoy por solo $1.').click()
+        row = page.get_by_role('button', name='En el taller mecánico', exact=False)
+        assert 'done' in row.get_attribute('class'), 'mastered trainer lesson counts in the course'
+        row.click()
+        page.wait_for_url(BASE + '#taller-mecanico')
+        page.goto(BASE)
         page.get_by_role('heading', name='Entrenamiento').wait_for()
         # phase 4: simulators (WhatsApp, call with typed fallback, customer service, negotiation)
         for lid in ('hotel-llamada-whatsapp', 'ventas-cierre-whatsapp'):

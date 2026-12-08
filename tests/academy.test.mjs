@@ -46,7 +46,7 @@ test('la página Cinematic English comparte el estado de Academy',async()=>{
  const data=JSON.parse(await fs.readFile(new URL('../site/academy/cinematic-english/episodio-01.json',import.meta.url),'utf8'));
  assert.equal(data.id,'t1e01');assert.equal(data.episodio,1);assert.equal(data.titulo,'El cliente que entra');
  assert.ok(html.includes("id:'"+data.id+"'"),'el reproductor y el JSON deben usar el mismo id de episodio');
- const explore=await fs.readFile(new URL('../site/academy/explore.mjs',import.meta.url),'utf8');assert.ok(explore.includes('state?.episodes?.t1e01'));
+ const explore=await fs.readFile(new URL('../site/academy/explore.mjs',import.meta.url),'utf8');assert.ok(explore.includes('ganarMasCard('));const gm=await fs.readFile(new URL('../site/academy/ganar-mas-model.mjs',import.meta.url),'utf8');assert.ok(gm.includes("episode('t1e01'")&&gm.includes('obj(s.episodes)'),'Explorar (curso Inglés para Ganar Más) lee el episodio del estado de Academy');
  const app=await fs.readFile(new URL('../site/academy/app.mjs',import.meta.url),'utf8');assert.ok(app.includes('openPhrase('));assert.ok(app.includes('phrasesDue'));
 });
 test('Evergreen academy.catalog.search, academy.assess.answer, academy.review.record',async()=>{const k=createKelo();assert.equal(k.register(ACADEMY_CAPABILITIES).registered,14);for(const [id,params] of [['academy.catalog.search',{courses,query:'ventas'}],['academy.assess.answer',{lesson:l,selection:0}],['academy.review.record',{state:emptyProgress(),course,lesson:l,selection:0,now:1700000000000}]]){const result=await k.execute(id,params);assert.equal(result.ok,true,JSON.stringify(result))}});

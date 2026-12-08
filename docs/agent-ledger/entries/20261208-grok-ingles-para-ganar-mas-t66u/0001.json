@@ -1,0 +1,26 @@
+{
+  "task": "20261208-grok-ingles-para-ganar-mas-t66u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/ingles-para-ganar-mas",
+  "base": "aa6e081cbebda7d61d2fd88b77480894c1b7bf92",
+  "summary": "Un solo curso «Inglés para Ganar Más» en Academy: portada con el texto del dueño, módulos con todo el inglés, barra de progreso única calculada del progreso existente, plan de 30 días y una sola tarjeta en Explorar",
+  "paths": [
+    "site/academy/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-cinematic-xp-t65u/0002"
+  ],
+  "next": "Modelo puro, portada, pantalla del curso, tarjeta, pruebas, docs",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T14:24:36.849Z",
+  "previous": null
+}

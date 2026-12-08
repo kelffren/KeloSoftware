@@ -195,7 +195,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - Componentes reutilizables en `packages/kelo-ui/src/game.js`. Progreso en `localStorage` (`kelo-lingo-v2`), con aviso de modo invitado. Pruebas: `tests/lingo.test.mjs`, `tests/lingo-browser.py`.
 
 ## Academia según maqueta iPhone (2026-12-05 UTC)
-- `site/academy/explore.mjs` + `explore-model.mjs` + `explore.css`: pantalla «Explorar» (título, buscador con filtros y orden, tarjeta «Continúa aprendiendo», chips por categoría real, cuadrícula de 2–4 columnas). El modelo es puro y está probado en `tests/academy-explore.test.mjs`.
+- `site/academy/explore.mjs` + `explore-model.mjs` + `explore.css`: pantalla «Explorar» (título, buscador con filtros y orden, tarjeta única «Inglés para Ganar Más» (antes «Continúa aprendiendo»), chips por categoría real, cuadrícula de 2–4 columnas). El modelo es puro y está probado en `tests/academy-explore.test.mjs`.
 - `site/academy/profile.mjs`: avatar real de la cuenta KELO si hay sesión en la pestaña (token de `sessionStorage`, solo lectura); si no, icono de invitado. Nunca una cara de stock.
 - Navegación inferior de 3 pestañas (Explorar, Mi aprendizaje, KeloLingo); Repasar, Logros, Crear curso, Multimedia y Tutor viven en el menú del avatar. La campana solo muestra punto con repasos reales pendientes.
 - Arte 3D propio en `packages/kelo-assets/src/art/*.webp` (`artImage`, `artUrl`), carga perezosa, nunca empaquetado en JS.
@@ -227,7 +227,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO Interactive Learning Engine (2026-12-08)
 - `packages/kelo-learn/src/`: `registry.js` (tipos), `schema.js` (lección JSON), `runner.js` (vidas/XP/dominio, puro), `exercises/*.js` (10 motores), `ui.js` + `learn.css` (reproductor móvil), copiado a `site/shared/kelo-learn/` por `scripts/sync-kelo-shared.mjs`.
-- `site/academy/learn/`: `app.mjs` (lista y rutas `#id`), `progress.mjs` (campo `learn` del almacén invitado de Academy), `lessons/*.json`. Entrada: `site/academy/learn-card.mjs` en Explorar.
+- `site/academy/learn/`: `app.mjs` (lista y rutas `#id`), `progress.mjs` (campo `learn` del almacén invitado de Academy), `lessons/*.json`. Entrada: curso «Inglés para Ganar Más» en Explorar (`site/academy/ganar-mas-ui.mjs`; `learn-card.mjs` se retiró en t66u).
 - Audio: `scripts/visual/collect-speech.mjs` recoge los `say` de las lecciones; clips en `packages/kelo-visual/src/speech/`. Pruebas: `tests/kelo-learn.test.mjs`, `tests/learn-browser.py`. [Guía](KELO-LEARN-ENGINE.md).
 - Fase 4: `packages/kelo-learn/src/exercises/_sim.js` (núcleo de conversaciones con indicadores), `chat-sim.js`, `service-sim.js`, `negotiation-sim.js`, `call-sim.js` (Web Speech + respaldo escrito). Lecciones `hotel-llamada-whatsapp.json`, `ventas-cierre-whatsapp.json`. Pruebas `tests/kelo-learn-sims.test.mjs`.
 - Fase 2: `site/academy/learn/editor/` (`editor.mjs` formularios recursivos + vista previa con `mountLesson`), `site/academy/learn/drafts.mjs` (borradores, import/export, `isAdminUser`, `loadUser`), `packages/kelo-learn/src/templates.js`. Pruebas `tests/kelo-learn-editor.test.mjs`, `tests/learn-editor-browser.py`.
@@ -242,3 +242,4 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## KELO English · mapa del curso 1–100 (2026-12-08)
 - `content/kelo-english/curriculum.json` (datos, esquema `kelo-english/curriculum@1`) generado desde `content/kelo-english/chapters.txt` por `scripts/build-kelo-english-curriculum.py`. Prueba: `tests/kelo-english-curriculum.test.mjs`. Las lecciones jugables siguen en `site/academy/learn/lessons/` (kelo-learn). [Guía](../content/kelo-english/README.md).
+- `site/academy/ganar-mas-model.mjs` + `ganar-mas-ui.mjs` + `ganar-mas.css` (t66u): curso único de inglés; progreso leído de `kelo-academy-guest-v1` sin migrar, portada y plan en `kelo-ganar-mas-v1`, `CHECKOUT_URL` vacío. Ver docs/KELO-INGLES-GANAR-MAS.md.
