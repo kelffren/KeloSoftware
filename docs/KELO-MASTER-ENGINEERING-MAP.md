@@ -228,3 +228,6 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `packages/kelo-learn/src/`: `registry.js` (tipos), `schema.js` (lección JSON), `runner.js` (vidas/XP/dominio, puro), `exercises/*.js` (10 motores), `ui.js` + `learn.css` (reproductor móvil), copiado a `site/shared/kelo-learn/` por `scripts/sync-kelo-shared.mjs`.
 - `site/academy/learn/`: `app.mjs` (lista y rutas `#id`), `progress.mjs` (campo `learn` del almacén invitado de Academy), `lessons/*.json`. Entrada: `site/academy/learn-card.mjs` en Explorar.
 - Audio: `scripts/visual/collect-speech.mjs` recoge los `say` de las lecciones; clips en `packages/kelo-visual/src/speech/`. Pruebas: `tests/kelo-learn.test.mjs`, `tests/learn-browser.py`. [Guía](KELO-LEARN-ENGINE.md).
+
+## KELO English · mapa del curso 1–100 (2026-12-08)
+- `content/kelo-english/curriculum.json` (datos, esquema `kelo-english/curriculum@1`) generado desde `content/kelo-english/chapters.txt` por `scripts/build-kelo-english-curriculum.py`. Prueba: `tests/kelo-english-curriculum.test.mjs`. Las lecciones jugables siguen en `site/academy/learn/lessons/` (kelo-learn). [Guía](../content/kelo-english/README.md).
