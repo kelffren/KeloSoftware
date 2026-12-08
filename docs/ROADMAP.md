@@ -134,3 +134,5 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 - KELO Learn fase 3 hecha (2026-12-08): adaptativo + repaso espaciado por ejercicio, local. Siguiente: fase 4 simulaciones (WhatsApp, llamada, atención, negociación) y fase 2 editor admin.
 
 - KELO Learn fase 4 hecha (2026-12-08): 4 simuladores y 2 lecciones. Siguiente: fase 2 editor visual admin; después más motores (hasta 50) y experiencia cinematográfica.
+
+- KELO Learn fase 2 hecha (2026-12-08): editor admin con vista previa e import/export. Pendiente: publicar lecciones desde el editor a un backend (Supabase) y más motores hacia los 50.

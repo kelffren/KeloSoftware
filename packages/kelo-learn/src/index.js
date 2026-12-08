@@ -8,3 +8,4 @@ export { ESSENTIAL, SIMULATIONS } from './exercises/index.js';
 export { simulate, checkSim } from './exercises/_sim.js';
 export { matchTurn } from './exercises/call-sim.js';
 export { quality, updateItem, updateMemory, skillOf, planLesson, dueItems, reviewLesson, weakSpots, REVIEW_ID, MIN_SESSION, DAY } from './adaptive.js';
+export { exerciseTemplate, templateTypes, addTemplate, blankLesson } from './templates.js';

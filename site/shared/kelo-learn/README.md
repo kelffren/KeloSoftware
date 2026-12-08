@@ -69,6 +69,10 @@ Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y o
 - `weakSpots(memory)`: tipos con más errores. `skillOf`: nivel nuevo / aprendiendo / seguro.
 - Campos opcionales por ejercicio: `difficulty` (1–3, por defecto 2) y `hint`. Tras 2 fallos seguidos la siguiente pista se abre sola.
 
+## Editor visual (fase 2, solo administradores)
+
+`/academy/learn/editor/` · solo cuentas KELO con `app_metadata.kelo_admin` (misma regla que la oficina; el resto ve «Solo administradores»). Crear y editar lecciones con cualquiera de los tipos registrados desde una plantilla válida (`src/templates.js`), formularios generados para cada campo, subir/bajar/duplicar/eliminar, validación en vivo, **Probar** en el reproductor real, **Guardar** en este dispositivo (`localStorage` «kelo-learn-drafts-v1», donde Academy ya guarda sus borradores) y **Exportar/Importar JSON**. Las lecciones válidas guardadas aparecen en la lista como «Borrador · este dispositivo». Para publicarlas para todos: commit del JSON exportado en `site/academy/learn/lessons/` y su id en `index.json`. No hay backend de lecciones: es una barrera de interfaz, no una protección de servidor.
+
 ## Escribir una lección (sin programar)
 
 1. Copia `site/academy/learn/lessons/taller-mecanico.json` con otro nombre, p. ej. `economia-presupuesto.json`.

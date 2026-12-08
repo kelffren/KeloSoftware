@@ -1,0 +1,28 @@
+{
+  "task": "20261208-grok-kelo-learn-editor-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-editor",
+  "base": "ebf670a1c43a991adf18b5a4aabd71e3cd7cb1ab",
+  "summary": "KELO Learn fase 2: editor visual de lecciones solo para administradores (kelo_admin), con vista previa en el runner real, validación y exportar/importar JSON",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/kelo-learn/",
+    "site/academy/learn/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-sims-t60u/0002"
+  ],
+  "next": "templates.js, editor genérico por campos, almacenamiento local y archivo, pruebas",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T07:14:54.500Z",
+  "previous": null
+}

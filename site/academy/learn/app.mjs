@@ -5,10 +5,11 @@ import { validateLesson, listExercises, planLesson, reviewLesson, dueItems, weak
 import { playSpeech, unlockAudio } from '../../shared/kelo-visual/src/speech.js';
 import { sfx, isMuted } from '../sfx.mjs';
 import { recordLesson, learnStats, openStore } from './progress.mjs';
+import { playableDrafts, isAdminUser, loadUser } from './drafts.mjs';
 
 const app = document.getElementById('app');
 const store = openStore();
-let lessons = [];
+let lessons = [], admin = false;
 
 /** Pre-generated clip first (gTTS, same as KeloLingo); browser voice only when no clip exists. */
 async function speak(text, lang = 'en-US') {
@@ -61,6 +62,7 @@ function home() {
     b.append(el('span', l.course.toUpperCase() + ' · ' + l.section, 'kl-tag'), el('h2', l.title), el('p', l.goal));
     const row = el('div', undefined, 'kl-row');
     row.append(el('span', l.exercises.length + ' ejercicios', 'kl-pill'), el('span', l.minutes + ' min', 'kl-pill'));
+    if (l.draft) row.append(el('span', 'Borrador · este dispositivo', 'kl-pill due'));
     if (p?.mastered) row.append(el('span', 'Dominada · ' + p.best + ' %', 'kl-pill done'));
     else if (p) row.append(el('span', 'Mejor: ' + p.best + ' %', 'kl-pill'));
     if (p && p.due <= Date.now()) row.append(el('span', 'Repaso pendiente', 'kl-pill due'));
@@ -75,6 +77,7 @@ function home() {
   stage.append(el('p', 'Tipos de ejercicio activos: ' + listExercises().map(t => t.title).join(' · ') + '.', 'kl-types'));
   shell.append(stage);
   app.replaceChildren(shell);
+  if (admin) addEditorLink();
 }
 
 function play(source) {
@@ -96,5 +99,12 @@ function route() {
   if (lesson) play(lesson); else home();
 }
 
-load().then(list => { lessons = list; route(); window.addEventListener('hashchange', route); })
+load().then(list => { lessons = [...list, ...playableDrafts().filter(d => !list.some(l => l.id === d.id))]; route();
+  loadUser().then(u => { admin = isAdminUser(u); if (admin && !location.hash) addEditorLink(); }); window.addEventListener('hashchange', route); })
   .catch(err => { app.replaceChildren(el('p', 'No se pudieron cargar las lecciones. Revisa tu conexión y recarga.', 'kl-loading')); console.error(err); });
+
+/** Admins (KELO account with kelo_admin) get a link to the visual editor in the list header. */
+function addEditorLink() {
+  const top = document.querySelector('.kl-home .kl-top'); if (!top || top.querySelector('.kl-edit')) return;
+  const a = el('a', 'Editor de lecciones ›', 'kl-back kl-edit'); a.href = './editor/'; a.style.marginLeft = 'auto'; top.append(a);
+}
