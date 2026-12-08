@@ -1,0 +1,30 @@
+{
+  "task": "20261208-grok-kelo-learn-mastery-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-mastery",
+  "base": "4f7f2ca8216e42db04834c54cb3863ac9964b253",
+  "summary": "KELO Learn: 9 motores de dominio avanzado (orden 41–44, 46–50) que completan los 50 tipos, usados en el examen real en-examen-u1",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/",
+    "site/academy/learn/",
+    "scripts/visual/",
+    "packages/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-voice-sims-t60u/0002"
+  ],
+  "next": "Motores, examen, audio, pruebas, docs",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T08:40:02.945Z",
+  "previous": null
+}

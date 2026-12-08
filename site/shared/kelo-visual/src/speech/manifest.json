@@ -7,7 +7,7 @@
   "es-ES": "es-ES-ElviraNeural",
   "es": "es-ES-ElviraNeural"
  },
- "count": 257,
+ "count": 269,
  "clips": [
   {
    "id": "speech.55d56bb3a0995931552c",
@@ -29,7 +29,7 @@
    "text": "A coffee is two fifty. A customer pays with five. How much change?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-interview-sim",
    "course": "en-repaso-u1-habla",
    "sha256": "ec73a4af087fa8f205db272849625301f947eacda2238ad07b9fef69b70e75b3",
@@ -88,6 +88,19 @@
    "bytes": 49580
   },
   {
+   "id": "speech.4dfae62d7864143562cc",
+   "hash": "4dfae62d7864143562cc",
+   "file": "4dfae62d7864143562cc.mp3",
+   "text": "Can I get a coffee, please?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-teach-bot",
+   "course": "en-examen-u1",
+   "sha256": "f9b1b37b5266f650bc0be422b46d32b220945e8f0c120e8b1f2a11b93c0ff92e",
+   "bytes": 19244
+  },
+  {
    "id": "speech.c07b0cc2485be6afab47",
    "hash": "c07b0cc2485be6afab47",
    "file": "c07b0cc2485be6afab47.mp3",
@@ -107,7 +120,7 @@
    "text": "Can I pay with card?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-intonation",
    "course": "en-repaso-u1-habla",
    "sha256": "2fa6936adf13231889e584ef43d6fc56fb13f16d6c1217762de818007c14cf5a",
@@ -146,7 +159,7 @@
    "text": "Can you work in the morning? We open at seven.",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-interview-sim",
    "course": "en-repaso-u1-habla",
    "sha256": "cf3f3577234005432ad224e5d7ce9664839b84b2a31b8e08141c6cc75cbd30e4",
@@ -257,6 +270,19 @@
    "bytes": 16940
   },
   {
+   "id": "speech.9498fae9e5c5b2e67d56",
+   "hash": "9498fae9e5c5b2e67d56",
+   "file": "9498fae9e5c5b2e67d56.mp3",
+   "text": "Excuse me, my receipt is wrong.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-pro-sim",
+   "course": "en-examen-u1",
+   "sha256": "0b79875065f78a2af8b5fde6467a21c578590b4aaaacae2ddc35afeb1eaae8d4",
+   "bytes": 23660
+  },
+  {
    "id": "speech.cb0cdc2668f9f39cf52a",
    "hash": "cb0cdc2668f9f39cf52a",
    "file": "cb0cdc2668f9f39cf52a.mp3",
@@ -335,6 +361,19 @@
    "bytes": 9452
   },
   {
+   "id": "speech.9bf541062dc0fa112b93",
+   "hash": "9bf541062dc0fa112b93",
+   "file": "9bf541062dc0fa112b93.mp3",
+   "text": "Good morning!",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-mastery-mission",
+   "course": "en-examen-u1",
+   "sha256": "c965631caff9bc92c8aff875588ace68f5fb05089444f45ea0b1550d52da67b3",
+   "bytes": 9068
+  },
+  {
    "id": "speech.ebb3888fd86fb3dea2a6",
    "hash": "ebb3888fd86fb3dea2a6",
    "file": "ebb3888fd86fb3dea2a6.mp3",
@@ -398,6 +437,19 @@
    "course": "en-cap-09",
    "sha256": "d059e8db70e7fb11be553d002cd0436e4a6a283c127c6f6a5f0ad83141812818",
    "bytes": 29036
+  },
+  {
+   "id": "speech.248b5222661cbe171db9",
+   "hash": "248b5222661cbe171db9",
+   "file": "248b5222661cbe171db9.mp3",
+   "text": "Here's twenty.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-mastery-mission",
+   "course": "en-examen-u1",
+   "sha256": "d7b38dbbc3e500542427556eeb4e09998fcef3831736a10e8dd7456c07d358ef",
+   "bytes": 10412
   },
   {
    "id": "speech.d2c6db3b9f82a5bf1f65",
@@ -510,7 +562,7 @@
    "text": "Hi! Tell me about yourself.",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-interview-sim",
    "course": "en-repaso-u1-habla",
    "sha256": "2ab1b9e698305f9ffe4cfb9e17bba43131a7e7960593bb9a8e135db14b61e9e3",
@@ -523,7 +575,7 @@
    "text": "Hi! What's your phone number?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-voice-answer",
    "course": "en-repaso-u1-habla",
    "sha256": "0613c93328dfa8d40af2bc31284eb2e6bfdade6ac32da51aa2ccc5b712c9c9f8",
@@ -541,6 +593,19 @@
    "course": "en-cap-05",
    "sha256": "0aae592beaa95fa7003764595171f3c93d69739a0e0453b28d2385d00b37c520",
    "bytes": 73772
+  },
+  {
+   "id": "speech.cbcb3327c587a2d88652",
+   "hash": "cbcb3327c587a2d88652",
+   "file": "cbcb3327c587a2d88652.mp3",
+   "text": "Hi, I'm the new delivery guy. Where do I put this?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-pro-sim",
+   "course": "en-examen-u1",
+   "sha256": "5458dc86f341d66134d80eda64d580b227a94910b191177c738db8c715330ff4",
+   "bytes": 34412
   },
   {
    "id": "speech.c7dff366f627163fe176",
@@ -606,6 +671,19 @@
    "course": "english",
    "sha256": "c5b9bed99ee3c655895fcc06c875319810ce7bbee2f82005b3a355c2339fcd90",
    "bytes": 11564
+  },
+  {
+   "id": "speech.09134940f2ee4c7cc24e",
+   "hash": "09134940f2ee4c7cc24e",
+   "file": "09134940f2ee4c7cc24e.mp3",
+   "text": "How many is it?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-teach-bot",
+   "course": "en-examen-u1",
+   "sha256": "b41883e72739725703ab0befa649b9aed2b85556f96db70e32a859dfbf0e8355",
+   "bytes": 10412
   },
   {
    "id": "speech.05e5bc230a4e11f2fd77",
@@ -684,6 +762,19 @@
    "course": "en-cap-01",
    "sha256": "cdfa82505c09fe200a6ff6772be905697d9f5a4d8ed9d51d9f4b9bfafec09277",
    "bytes": 6380
+  },
+  {
+   "id": "speech.f303d83a6dd57cf52c62",
+   "hash": "f303d83a6dd57cf52c62",
+   "file": "f303d83a6dd57cf52c62.mp3",
+   "text": "I go pay with card.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-teach-bot",
+   "course": "en-examen-u1",
+   "sha256": "30ab159cd00c10816addfe592933de959c9e2514cdb5b36ff3e4100dee8f2cec",
+   "bytes": 15020
   },
   {
    "id": "speech.0bc608a4dfd1a5b900fc",
@@ -866,6 +957,19 @@
    "course": "en-cap-04",
    "sha256": "a32316c8025e3b6071e498219e77342cb223e1fe009c80e96a7797f592706453",
    "bytes": 14060
+  },
+  {
+   "id": "speech.b608e8b10dd69ad5e1e1",
+   "hash": "b608e8b10dd69ad5e1e1",
+   "file": "b608e8b10dd69ad5e1e1.mp3",
+   "text": "Is there a bank near here?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-mastery-mission",
+   "course": "en-examen-u1",
+   "sha256": "492ff7a9593f9b8ebc6982eecc7c6f49a86a76091823be3a91bc97e8e4bf6ed1",
+   "bytes": 16364
   },
   {
    "id": "speech.fdfef768f2f7c372a8a2",
@@ -1401,6 +1505,19 @@
    "bytes": 25580
   },
   {
+   "id": "speech.b2aeecf0b58a267e5fa6",
+   "hash": "b2aeecf0b58a267e5fa6",
+   "file": "b2aeecf0b58a267e5fa6.mp3",
+   "text": "Two coffees, please. How much?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-pro-sim",
+   "course": "en-examen-u1",
+   "sha256": "5a50fbb44852d10ca00bee1e3cdf23dd84ea9f0e2d3f7613d24fac79e782e2b1",
+   "bytes": 23276
+  },
+  {
    "id": "speech.8ed86ae1aff19e925d96",
    "hash": "8ed86ae1aff19e925d96",
    "file": "8ed86ae1aff19e925d96.mp3",
@@ -1451,6 +1568,32 @@
    "course": "english-sales",
    "sha256": "7c0b9fb4aa3f6a591ff24025a28a7a55a901dfb1e5d418e624e5850d4ac72062",
    "bytes": 14636
+  },
+  {
+   "id": "speech.dd5a5c027e6b5d580d55",
+   "hash": "dd5a5c027e6b5d580d55",
+   "file": "dd5a5c027e6b5d580d55.mp3",
+   "text": "What time do you close tonight?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-pro-sim",
+   "course": "en-examen-u1",
+   "sha256": "331ced2813b5c1582c16f92b10eacac3ef1c4baabcf57f48610a7ce3eedf3e3f",
+   "bytes": 17708
+  },
+  {
+   "id": "speech.b30519d14ad5676dada1",
+   "hash": "b30519d14ad5676dada1",
+   "file": "b30519d14ad5676dada1.mp3",
+   "text": "What time do you close?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-mastery-mission",
+   "course": "en-examen-u1",
+   "sha256": "3cd0abd2375cfc710d487342bb90d8b86d13c5eb5df6e1986f3df0b933508635",
+   "bytes": 16556
   },
   {
    "id": "speech.56d9e15c91393d43af61",
@@ -1583,6 +1726,19 @@
    "bytes": 10412
   },
   {
+   "id": "speech.68fefc8f4802fc7155ed",
+   "hash": "68fefc8f4802fc7155ed",
+   "file": "68fefc8f4802fc7155ed.mp3",
+   "text": "Where's the bank?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-transfer",
+   "course": "en-examen-u1",
+   "sha256": "18890de710e35fd5e191ea7b7e00f80ccd71b4a7b77c46a7e58e63de522d7969",
+   "bytes": 10604
+  },
+  {
    "id": "speech.c514e932cd66e9d044ef",
    "hash": "c514e932cd66e9d044ef",
    "file": "c514e932cd66e9d044ef.mp3",
@@ -1602,7 +1758,7 @@
    "text": "Where's the subway?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-intonation",
    "course": "en-repaso-u1-habla",
    "sha256": "03bfcc37b8af04c05d6fbe565a002b245d36beb9d431af3367eca7c248ed2cb1",

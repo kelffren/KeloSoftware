@@ -1,7 +1,8 @@
 # KELO English unit 1 review lessons (rapid pace) played through the real UI on a 390x844 phone. Each review
 # lesson stars a batch of new engines (en-repaso-u1-visual: recall, word-puzzle, chart-read, slider,
 # spot-difference, label-diagram, concept-map; en-repaso-u1-habla: pronounce, intonation, voice-answer, process-cards,
-# budget-sim, lab-sim, problem-solve, interview-sim, free-chat). Checks: every step answered, toast + auto-advance, no horizontal
+# budget-sim, lab-sim, problem-solve, interview-sim, free-chat; en-examen-u1: fact-check, incomplete-case, defend,
+# teach-bot, transfer, cumulative, adaptive-exam, mastery-mission, pro-sim). Checks: every step answered, toast + auto-advance, no horizontal
 # overflow, undo in the letter puzzle, progress saved, no page errors. Needs: python3 -m http.server 8872 -d site
 # Optional: KELO_SHOTS=/path saves learn-type-<type>.png for each new engine (answered state) + a finish shot.
 import json, os, re
@@ -12,11 +13,34 @@ ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'site/academy/learn/lessons'
 SHOTS = os.environ.get('KELO_SHOTS')
 BASE = 'http://localhost:8872/academy/learn/'
-REVIEWS = ['en-repaso-u1-visual', 'en-repaso-u1-habla']
+REVIEWS = ['en-repaso-u1-visual', 'en-repaso-u1-habla', 'en-examen-u1']
 AUTO = {'chart-read', 'spot-difference', 'word-puzzle'}  # submit on the last tap in rapid pace
+
+def stage_texts(ex):
+    t = ex['type']
+    if t == 'fact-check': return [('✓ Correcto' if c['ok'] else '✗ Falso') for c in ex['claims']]
+    if t == 'incomplete-case': return [ex['ask']['options'][ex['ask']['answer']], ex['decide']['options'][ex['decide']['answer']]]
+    if t == 'defend': return [ex['choices'][ex['answer']], ex['reasons'][ex['reason']]]
+    if t == 'teach-bot': return [x for l in ex['lines'] for x in (['✓ Bien dicho'] if l['ok'] else ['✗ Está mal', l['fix']['options'][l['fix']['answer']]])]
+    if t == 'cumulative': return [i['options'][i['answer']] for i in ex['items']]
+    return None
 
 def answer(page, ex, shot):
     t = ex['type']
+    texts = stage_texts(ex)
+    if t == 'adaptive-exam':
+        for k in range(ex['length']):
+            prompt = page.locator('.kl-stage-prompt').inner_text()
+            q = next(q for q in ex['pool'] if q['prompt'] == prompt)
+            if k == ex['length'] - 1: shot()
+            page.locator('.kl-stage-opt', has_text=re.compile('^' + re.escape(q['options'][q['answer']]) + '$')).click()
+        assert page.locator('.kl-stage-label').count() == 0
+        return
+    if texts:
+        for k, txt in enumerate(texts):
+            if k == len(texts) - 1: shot()
+            page.locator('.kl-stage-opt', has_text=re.compile('^' + re.escape(txt) + '$')).click()
+        return
     if t == 'recall':
         page.get_by_role('textbox', name='Tu respuesta').fill(ex['answers'][0])
     elif t == 'word-puzzle':
@@ -58,6 +82,11 @@ def answer(page, ex, shot):
         for i, v in enumerate(ex['answer']):
             page.get_by_role('group', name=ex['slots'][i]['label']).get_by_role('button', name=ex['slots'][i]['options'][v], exact=True).click()
         assert page.locator('.kl-lab-out').inner_text() == ' '.join(s['options'][v] for s, v in zip(ex['slots'], ex['answer']))
+    elif t == 'transfer':
+        for w in re.sub(r'[.,!?]', '', ex['answer']).split(): page.locator('.kl-bank .kl-tile:not(.used)', has_text=re.compile('^' + re.escape(w) + '$')).first.click()
+    elif t in ('mastery-mission', 'pro-sim'):
+        for turn in ex['turns']: page.get_by_role('button', name=next(r['text'] for r in turn['replies'] if r['quality'] == 'best'), exact=True).click()
+        page.get_by_text('Conversación terminada').wait_for()
     elif t == 'interview-sim':
         for turn in ex['turns']: page.get_by_role('button', name=next(r['text'] for r in turn['replies'] if r['quality'] == 'best'), exact=True).click()
         page.get_by_text('Conversación terminada').wait_for()

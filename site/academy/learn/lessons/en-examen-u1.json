@@ -1,0 +1,589 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-examen-u1",
+  "course": "KELO English",
+  "section": "Unidad 1 · Examen de dominio",
+  "title": "Demuestra tu dominio",
+  "goal": "Demuestras la unidad 1 en situaciones nuevas: detectas errores, decides, enseñas y trabajas un turno completo.",
+  "lang": "en-US",
+  "minutes": 7,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "exercises": [
+    {
+      "id": "x01",
+      "type": "fact-check",
+      "scene": "LEE EL TICKET",
+      "title": "¿Es verdad?",
+      "source": "BODEGA LA 149\nCoffee ......... 2.50\nSandwich ....... 7.00\nWater .......... 1.25\nTOTAL ......... 10.75\nOpen 7 a.m. – 8 p.m.",
+      "claims": [
+        {
+          "text": "The sandwich is seven dollars.",
+          "ok": true
+        },
+        {
+          "text": "The total is ten fifteen.",
+          "ok": false
+        },
+        {
+          "text": "They close at 8 p.m.",
+          "ok": true
+        },
+        {
+          "text": "The water is two fifty.",
+          "ok": false
+        }
+      ],
+      "explain": "Total = ten seventy-five (10,75), no ten fifteen. El agua es one twenty-five. Leer bien los números evita pagar de más."
+    },
+    {
+      "id": "x02",
+      "type": "incomplete-case",
+      "scene": "CASO INCOMPLETO",
+      "title": "Falta un dato",
+      "case": "Una clienta llama: quiere recoger su pedido hoy, pero no dice cuándo. La bodega abre de 7 a.m. a 8 p.m.",
+      "ask": {
+        "prompt": "¿Qué le preguntas?",
+        "options": [
+          "Where are you from?",
+          "What time can you come?",
+          "How do you spell it?"
+        ],
+        "answer": 1
+      },
+      "info": "«At ten thirty.»",
+      "decide": {
+        "prompt": "¿Qué le dices?",
+        "options": [
+          "Sorry, we're closed.",
+          "What time is it?",
+          "Perfect, see you at ten thirty."
+        ],
+        "answer": 2
+      },
+      "explain": "Primero pide el dato que falta (What time…?). 10:30 está dentro del horario: «Perfect, see you at ten thirty.»"
+    },
+    {
+      "id": "x03",
+      "type": "defend",
+      "scene": "DEFIÉNDETE",
+      "title": "El cambio no cuadra",
+      "situation": "Tu compra es 13,50 $. Pagas con 20 $ y te dan 4,50 $ de cambio.",
+      "choices": [
+        "Me voy sin decir nada.",
+        "Lo digo con calma en la caja.",
+        "Le grito al cajero."
+      ],
+      "answer": 1,
+      "reasons": [
+        "You are a thief!",
+        "Whatever.",
+        "Excuse me, I think the change is wrong. It's six fifty."
+      ],
+      "reason": 2,
+      "explain": "20 − 13,50 = 6,50. Con calma y con el número exacto: «Excuse me, I think the change is wrong. It's six fifty.»"
+    },
+    {
+      "id": "x04",
+      "type": "teach-bot",
+      "scene": "ENSÉÑALE",
+      "title": "Robo aprende inglés",
+      "bot": "Robo",
+      "topic": "pedir y pagar en la bodega",
+      "lines": [
+        {
+          "says": "Can I get a coffee, please?",
+          "ok": true
+        },
+        {
+          "says": "How many is it?",
+          "ok": false,
+          "fix": {
+            "options": [
+              "How many it is?",
+              "How much is it?",
+              "How much are it?"
+            ],
+            "answer": 1
+          }
+        },
+        {
+          "says": "I go pay with card.",
+          "ok": false,
+          "fix": {
+            "options": [
+              "Can I pay with card?",
+              "I pay card?",
+              "Card is pay?"
+            ],
+            "answer": 0
+          }
+        }
+      ],
+      "explain": "Enseñar fija lo aprendido: precio = How much (no how many); para pagar, «Can I pay with card?»."
+    },
+    {
+      "id": "x05",
+      "type": "transfer",
+      "scene": "OTRO LUGAR",
+      "title": "Úsalo en otro sitio",
+      "learned": {
+        "text": "Where's the subway?",
+        "es": "¿Dónde está el metro?"
+      },
+      "situation": "Ahora necesitas encontrar el banco. Pregúntalo.",
+      "answer": "Where's the bank?",
+      "extra": [
+        "What"
+      ],
+      "explain": "El mismo patrón sirve para cualquier lugar: Where's the + lugar?"
+    },
+    {
+      "id": "x06",
+      "type": "cumulative",
+      "scene": "DESAFÍO",
+      "title": "Toda la unidad",
+      "pass": 0.8,
+      "items": [
+        {
+          "prompt": "«Nice to meet you.»",
+          "options": [
+            "I'm fine.",
+            "Nice to meet you too.",
+            "Bye."
+          ],
+          "answer": 1,
+          "from": "Cap. 1",
+          "say": "Nice to meet you."
+        },
+        {
+          "prompt": "«Where are you from?»",
+          "options": [
+            "I'm from Mexico.",
+            "I'm Ana.",
+            "At nine."
+          ],
+          "answer": 0,
+          "from": "Cap. 2",
+          "say": "Where are you from?"
+        },
+        {
+          "prompt": "El 0 en un teléfono se dice…",
+          "options": [
+            "nothing",
+            "none",
+            "zero (u «oh»)"
+          ],
+          "answer": 2,
+          "from": "Cap. 3"
+        },
+        {
+          "prompt": "«Can you spell that?»",
+          "options": [
+            "Yes, that.",
+            "Sure: A-N-A.",
+            "Ana is spell."
+          ],
+          "answer": 1,
+          "from": "Cap. 4",
+          "say": "Can you spell that?"
+        },
+        {
+          "prompt": "«Is it far?» — «No, it's five minutes.»",
+          "options": [
+            "Está a 5 minutos.",
+            "Está muy lejos.",
+            "Cierra en 5 minutos."
+          ],
+          "answer": 0,
+          "from": "Cap. 8"
+        }
+      ],
+      "explain": "Repasar capítulos mezclados (intercalado) retiene más que repasar uno a uno."
+    },
+    {
+      "id": "x07",
+      "type": "adaptive-exam",
+      "scene": "EXAMEN",
+      "title": "Se adapta a ti",
+      "length": 4,
+      "start": 2,
+      "target": 3,
+      "pass": 0.6,
+      "pool": [
+        {
+          "level": 1,
+          "prompt": "«Hi, I'm Danny.»",
+          "options": [
+            "Thirty.",
+            "Hi Danny, I'm Ana."
+          ],
+          "answer": 1
+        },
+        {
+          "level": 1,
+          "prompt": "«left» significa…",
+          "options": [
+            "izquierda",
+            "derecha"
+          ],
+          "answer": 0
+        },
+        {
+          "level": 2,
+          "prompt": "«It's fifteen fifty.» ¿Cuánto es?",
+          "options": [
+            "50,15 $",
+            "15,50 $",
+            "5,50 $"
+          ],
+          "answer": 1
+        },
+        {
+          "level": 2,
+          "prompt": "«We close at 8 p.m.»",
+          "options": [
+            "Cerramos a las 8 de la noche.",
+            "Abrimos a las 8.",
+            "Son las 8."
+          ],
+          "answer": 0
+        },
+        {
+          "level": 3,
+          "prompt": "Llegas 10 minutos tarde a la entrevista. Al llamar dices…",
+          "options": [
+            "I'm late always.",
+            "Sorry, I'm running ten minutes late.",
+            "What time is it?"
+          ],
+          "answer": 1
+        },
+        {
+          "level": 3,
+          "prompt": "Te dan mal el cambio. Dices…",
+          "options": [
+            "Change bad!",
+            "Give me money.",
+            "Excuse me, I think the change is wrong."
+          ],
+          "answer": 2
+        }
+      ],
+      "explain": "Acertar sube el nivel y fallar lo baja; apruebas con ≥ 60 % y llegando al nivel 3."
+    },
+    {
+      "id": "x08",
+      "type": "mastery-mission",
+      "scene": "MISIÓN FINAL",
+      "title": "Tu primer turno",
+      "briefing": "Tu primer turno en la bodega: atiende a la Sra. Johnson de principio a fin.",
+      "skills": [
+        "saludar",
+        "precios",
+        "cambio",
+        "direcciones",
+        "horarios"
+      ],
+      "contact": {
+        "name": "Mrs. Johnson",
+        "status": "Clienta"
+      },
+      "meters": [
+        {
+          "id": "cli",
+          "label": "Clienta contenta",
+          "start": 40,
+          "target": 75,
+          "better": "up",
+          "unit": "%"
+        }
+      ],
+      "turns": [
+        {
+          "objective": "Saluda y ofrece ayuda",
+          "them": "Good morning!",
+          "say": "Good morning!",
+          "replies": [
+            {
+              "text": "Good morning! How can I help you?",
+              "quality": "best",
+              "reply": "A coffee and a sandwich, please.",
+              "effects": {
+                "cli": 10
+              }
+            },
+            {
+              "text": "Yes?",
+              "quality": "ok",
+              "reply": "Umm… a coffee and a sandwich.",
+              "effects": {
+                "cli": 0
+              }
+            },
+            {
+              "text": "We're busy.",
+              "quality": "bad",
+              "reply": "Oh. Okay.",
+              "effects": {
+                "cli": -15
+              }
+            }
+          ]
+        },
+        {
+          "objective": "Dile el total (9,50 $)",
+          "them": "How much is it?",
+          "say": "How much is it?",
+          "replies": [
+            {
+              "text": "Nine fifty.",
+              "quality": "ok",
+              "reply": "Okay, nine fifty.",
+              "effects": {
+                "cli": 0
+              }
+            },
+            {
+              "text": "It's nine fifty, please.",
+              "quality": "best",
+              "reply": "Here's twenty.",
+              "effects": {
+                "cli": 10
+              }
+            },
+            {
+              "text": "Ninety-five.",
+              "quality": "bad",
+              "reply": "What? That's a lot!",
+              "effects": {
+                "cli": -15
+              }
+            }
+          ]
+        },
+        {
+          "objective": "Dale el cambio correcto",
+          "them": "Here's twenty.",
+          "say": "Here's twenty.",
+          "replies": [
+            {
+              "text": "Here's your change: ten fifty.",
+              "quality": "best",
+              "reply": "Thank you!",
+              "effects": {
+                "cli": 10
+              }
+            },
+            {
+              "text": "Ten fifteen.",
+              "quality": "bad",
+              "reply": "Hmm, that's not right.",
+              "effects": {
+                "cli": -15
+              }
+            }
+          ]
+        },
+        {
+          "objective": "Indícale el banco",
+          "them": "Is there a bank near here?",
+          "say": "Is there a bank near here?",
+          "replies": [
+            {
+              "text": "Bank.",
+              "quality": "ok",
+              "reply": "Yes… where?",
+              "effects": {
+                "cli": 0
+              }
+            },
+            {
+              "text": "Yes, go straight and turn left. It's next to the subway.",
+              "quality": "best",
+              "reply": "Perfect, thanks!",
+              "effects": {
+                "cli": 10
+              }
+            }
+          ]
+        },
+        {
+          "objective": "Dile el horario y despídete",
+          "them": "What time do you close?",
+          "say": "What time do you close?",
+          "replies": [
+            {
+              "text": "We close at 8 p.m. Have a nice day!",
+              "quality": "best",
+              "reply": "You too! See you tomorrow.",
+              "effects": {
+                "cli": 10
+              }
+            },
+            {
+              "text": "Close.",
+              "quality": "bad",
+              "reply": "Okay…",
+              "effects": {
+                "cli": -10
+              }
+            },
+            {
+              "text": "At eight. Bye.",
+              "quality": "ok",
+              "reply": "Bye.",
+              "effects": {
+                "cli": 0
+              }
+            }
+          ]
+        }
+      ],
+      "explain": "Usaste toda la unidad 1 en una sola escena: saludo, precio, cambio (20 − 9,50 = 10,50), direcciones y horario."
+    },
+    {
+      "id": "x09",
+      "type": "pro-sim",
+      "scene": "SIMULACIÓN PRO",
+      "title": "Encargado/a de turno",
+      "role": "Encargado/a de turno",
+      "contact": {
+        "name": "Mr. Rivera",
+        "status": "Bodega La 149"
+      },
+      "meters": [
+        {
+          "id": "cli",
+          "label": "Clientes",
+          "start": 50,
+          "target": 70,
+          "better": "up",
+          "unit": "%"
+        },
+        {
+          "id": "caja",
+          "label": "Caja cuadrada",
+          "start": 50,
+          "target": 70,
+          "better": "up",
+          "unit": "%"
+        }
+      ],
+      "turns": [
+        {
+          "phase": "Recibir",
+          "them": "Hi, I'm the new delivery guy. Where do I put this?",
+          "say": "Hi, I'm the new delivery guy. Where do I put this?",
+          "replies": [
+            {
+              "text": "Hi! Put it next to the door, please.",
+              "quality": "best",
+              "reply": "Sure, no problem.",
+              "effects": {
+                "cli": 10
+              }
+            },
+            {
+              "text": "There.",
+              "quality": "ok",
+              "reply": "Where exactly?",
+              "effects": {
+                "cli": 0
+              }
+            },
+            {
+              "text": "Not my problem.",
+              "quality": "bad",
+              "reply": "Okay…",
+              "effects": {
+                "cli": -10
+              }
+            }
+          ]
+        },
+        {
+          "phase": "Cobrar",
+          "them": "Two coffees, please. How much?",
+          "say": "Two coffees, please. How much?",
+          "replies": [
+            {
+              "text": "Two fifty.",
+              "quality": "bad",
+              "reply": "For two? Great!",
+              "effects": {
+                "caja": -15
+              }
+            },
+            {
+              "text": "That's five dollars, please.",
+              "quality": "best",
+              "reply": "Here you go.",
+              "effects": {
+                "caja": 15
+              }
+            },
+            {
+              "text": "Fifty.",
+              "quality": "bad",
+              "reply": "Fifty dollars?!",
+              "effects": {
+                "cli": -10
+              }
+            }
+          ]
+        },
+        {
+          "phase": "Resolver",
+          "them": "Excuse me, my receipt is wrong.",
+          "say": "Excuse me, my receipt is wrong.",
+          "replies": [
+            {
+              "text": "Sorry about that. Let me check it.",
+              "quality": "best",
+              "reply": "Thank you.",
+              "effects": {
+                "cli": 10,
+                "caja": 5
+              }
+            },
+            {
+              "text": "No, it's fine.",
+              "quality": "bad",
+              "reply": "I want to see the manager.",
+              "effects": {
+                "cli": -15
+              }
+            }
+          ]
+        },
+        {
+          "phase": "Cerrar",
+          "them": "What time do you close tonight?",
+          "say": "What time do you close tonight?",
+          "replies": [
+            {
+              "text": "At 8 p.m. See you tomorrow!",
+              "quality": "best",
+              "reply": "Great, thanks!",
+              "effects": {
+                "cli": 5,
+                "caja": 5
+              }
+            },
+            {
+              "text": "Late.",
+              "quality": "ok",
+              "reply": "How late?",
+              "effects": {
+                "cli": 0
+              }
+            }
+          ]
+        }
+      ],
+      "explain": "Un turno real tiene fases: recibir, cobrar bien (2 × 2,50 = 5), resolver una queja y cerrar. Clientes y caja deben llegar al 70 %."
+    }
+  ]
+}

@@ -45,6 +45,15 @@ import pronounce from './pronounce.js';
 import voiceAnswer from './voice-answer.js';
 import intonation from './intonation.js';
 import freeChat from './free-chat.js';
+import factCheck from './fact-check.js';
+import incompleteCase from './incomplete-case.js';
+import defend from './defend.js';
+import teachBot from './teach-bot.js';
+import transfer from './transfer.js';
+import cumulative from './cumulative.js';
+import adaptiveExam from './adaptive-exam.js';
+import masteryMission from './mastery-mission.js';
+import proSim from './pro-sim.js';
 
 export const ESSENTIAL = [choice, trueFalse, fillBlanks, reconstruct, order, match, flashcard, listenSelect, dictation, decision];
 // Phase 4 simulators (WhatsApp, phone call, customer service, negotiation).
@@ -57,4 +66,6 @@ export const ENGINES_3 = [timedAnswer, translate, buildDialogue, listenAnswer, p
 export const ENGINES_4 = [recall, spotDifference, labelDiagram, slider, conceptMap, chartRead, wordPuzzle];
 // Practice simulators and voice engines (phase 6 batch 3, spec 17, 25, 27, 28, 29, 33, 37, 39, 40).
 export const ENGINES_5 = [processCards, problemSolve, interviewSim, budgetSim, labSim, pronounce, voiceAnswer, intonation, freeChat];
-for (const def of [...ESSENTIAL, ...SIMULATIONS, ...ENGINES_2, ...ENGINES_3, ...ENGINES_4, ...ENGINES_5]) registerExercise(def);
+// Advanced mastery engines (phase 6 batch 4, spec 41–44 and 46–50): the last of the 50.
+export const ENGINES_6 = [factCheck, incompleteCase, defend, teachBot, transfer, cumulative, adaptiveExam, masteryMission, proSim];
+for (const def of [...ESSENTIAL, ...SIMULATIONS, ...ENGINES_2, ...ENGINES_3, ...ENGINES_4, ...ENGINES_5, ...ENGINES_6]) registerExercise(def);

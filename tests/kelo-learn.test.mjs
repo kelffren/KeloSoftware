@@ -66,7 +66,7 @@ test('schema reports readable errors', () => {
 
 test('every engine grades right and wrong answers', () => {
   // Phase 5 engines have their own right/wrong table in kelo-learn-engines.test.mjs.
-  const PHASE5 = new Set(['error-spot', 'explain', 'drag-drop', 'classify', 'hotspot', 'shadowing', 'minimal-pairs', 'speed-listening', 'mission', 'timed-answer', 'translate', 'build-dialogue', 'listen-answer', 'picture-word', 'sentence-transform', 'recall', 'spot-difference', 'label-diagram', 'slider', 'concept-map', 'chart-read', 'word-puzzle', 'process-cards', 'problem-solve', 'interview-sim', 'budget-sim', 'lab-sim', 'pronounce', 'voice-answer', 'intonation', 'free-chat']);
+  const PHASE5 = new Set(['error-spot', 'explain', 'drag-drop', 'classify', 'hotspot', 'shadowing', 'minimal-pairs', 'speed-listening', 'mission', 'timed-answer', 'translate', 'build-dialogue', 'listen-answer', 'picture-word', 'sentence-transform', 'recall', 'spot-difference', 'label-diagram', 'slider', 'concept-map', 'chart-read', 'word-puzzle', 'process-cards', 'problem-solve', 'interview-sim', 'budget-sim', 'lab-sim', 'pronounce', 'voice-answer', 'intonation', 'free-chat', 'fact-check', 'incomplete-case', 'defend', 'teach-bot', 'transfer', 'cumulative', 'adaptive-exam', 'mastery-mission', 'pro-sim']);
   for (const l of LESSONS) for (const ex of l.exercises.filter(e => !PHASE5.has(e.type))) {
     const def = getExercise(ex.type);
     assert.equal(def.check(ex, right(ex)).correct, true, l.id + '/' + ex.id + ' right');

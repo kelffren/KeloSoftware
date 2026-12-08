@@ -83,6 +83,18 @@ Lote de práctica y voz (`ENGINES_5`). Los de etapas (`problem-solve`, `process-
 | 39 | `intonation` | Entonación | auditivo | `items[{text, tone: up\|down}]` (2–5) · opc. `tip` | `0` sube / `1` baja por frase |
 | 40 | `free-chat` | Conversación libre | auditivo | `contact`, `turns[{them, accept, model}]` (2–4), `min` | texto por turno (rúbrica de palabras clave, sin IA) |
 
+Lote de dominio avanzado (`ENGINES_6`). Con él están en vivo los 50 tipos de la orden (54 registrados: los 4 extra son `translate`, `listen-answer`, `picture-word` y `sentence-transform`).
+
+| 41 | `fact-check` | Detecta lo falso | avanzado | `source` (ticket, horario…), `claims[{text, ok}]` (2–5, al menos una falsa) | `0` correcto / `1` falso por afirmación |
+| 42 | `incomplete-case` | Caso incompleto | avanzado | `case`, `ask{prompt, options, answer}`, `info`, `decide{prompt, options, answer}` | `[pregunta, decisión]` |
+| 43 | `defend` | Defiende tu decisión | avanzado | `situation`, `choices[2–3]`, `answer`, `reasons[2–4]`, `reason` | `[decisión, argumento]` |
+| 44 | `teach-bot` | Enséñale a Robo | avanzado | `topic`, `lines[{says, ok, fix?{options, answer}}]` (2–4) · opc. `bot` | juicio por línea + corrección si está mal |
+| 46 | `transfer` | Úsalo en otro sitio | avanzado | `learned{text, es?}`, `situation`, `answer` (nueva) · opc. `extra`, `alternatives` | fichas en orden |
+| 47 | `cumulative` | Desafío acumulativo | avanzado | `items[{from?, prompt, options, answer, say?}]` (3–6) · opc. `pass` (0,8) | índice por pregunta |
+| 48 | `adaptive-exam` | Examen adaptativo | avanzado | `pool[{level 1–3, prompt, options, answer}]` (≥ 4, todos los niveles), `length` (3–6) · opc. `start` (2), `target` (3), `pass` (0,6) | índice por pregunta; acertar sube de nivel, fallar baja |
+| 49 | `mastery-mission` | Misión de dominio | avanzado | como `mission` + `skills[≥2]` + `meters` (≥ 4 turnos) | índice por turno |
+| 50 | `pro-sim` | Simulación profesional | avanzado | `role` + como `service-sim` con ≥ 2 `meters` y `phase` en cada turno | índice por turno |
+
 Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y opcionales `scene` (etiqueta, p. ej. `"SIMULACIÓN"`), `title`, `headline`, `hint` (pista que el runner registra), `lang`.
 
 ## Reglas del runner (lo que ve el estudiante)
