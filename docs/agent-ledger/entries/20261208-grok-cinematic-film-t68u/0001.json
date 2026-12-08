@@ -1,0 +1,24 @@
+{
+  "task": "20261208-grok-cinematic-film-t68u",
+  "agent": "Grok",
+  "model": "grok-build",
+  "branch": "agent/grok/cinematic-film",
+  "base": "b2412ef81d034c03004cc1a737ed9c509b7a4eb3",
+  "summary": "El tráiler de Academy pasa de cajas 3D a fotogramas cinematográficos a pantalla completa.",
+  "type": "START",
+  "paths": [
+    "site/academy/trailer/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-cinematic-trailer-t67u/0002"
+  ],
+  "next": "Publicar los fotogramas y cerrar.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T15:52:08.403Z",
+  "previous": null
+}

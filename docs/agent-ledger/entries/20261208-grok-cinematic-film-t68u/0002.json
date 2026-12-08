@@ -1,0 +1,42 @@
+{
+  "task": "20261208-grok-cinematic-film-t68u",
+  "agent": "Grok",
+  "model": "grok-build",
+  "branch": "agent/grok/cinematic-film",
+  "base": "b2412ef81d034c03004cc1a737ed9c509b7a4eb3",
+  "summary": "El tráiler de Academy pasa de cajas 3D a fotogramas cinematográficos a pantalla completa.",
+  "type": "FINISH",
+  "paths": [
+    "site/academy/trailer/"
+  ],
+  "changes": [
+    "site/academy/trailer/frames: cocina, metro, dinero, puertas, amanecer y teléfono a pantalla completa",
+    "site/academy/trailer/app.js: la cámara empuja y disuelve las fotos; se quitó el decorado de cajas",
+    "site/academy/trailer/film.css e index.html: viñeta para que el texto se lea sobre la foto"
+  ],
+  "undone": [
+    "Sigue sin checkout: el botón abre la academia",
+    "No evalúa pronunciación"
+  ],
+  "tests": [
+    {
+      "command": "node --experimental-strip-types --test src/cinematic/salary.test.ts",
+      "result": "PASS",
+      "evidence": "2 pass; $12,480 y la cámara se acerca"
+    },
+    {
+      "command": "playwright chromium 390x844 trailer",
+      "result": "PASS",
+      "evidence": "cocina, metro y amanecer fotográficos visibles, 0 errores de consola"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-cinematic-film-t68u/0001"
+  ],
+  "next": "Conectar el cobro de $1 cuando exista checkout.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T15:52:10.403Z",
+  "previous": "976195ff0793cb22d81173242ee804c1de1c959cec5a460e789cafe9583cf71d"
+}

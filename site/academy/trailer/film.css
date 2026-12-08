@@ -51,7 +51,7 @@ h1, h2, h3, p { margin: 0; }
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(5, 7, 10, 0.28) 0%, rgba(5, 7, 10, 0) 14%, rgba(5, 7, 10, 0) 46%, rgba(5, 7, 10, 0.84) 100%);
+  background: linear-gradient(180deg, rgba(5, 7, 10, 0.42) 0%, rgba(5, 7, 10, 0.08) 16%, rgba(5, 7, 10, 0.05) 40%, rgba(5, 7, 10, 0.82) 72%, rgba(5, 7, 10, 0.94) 100%);
 }
 .grain {
   position: fixed;
@@ -169,8 +169,9 @@ html.is-fallback .scene[data-scene="offer"] { background: #140e09; }
   line-height: 1.04;
   letter-spacing: -0.03em;
   text-wrap: balance;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.72);
 }
-.lede { max-width: 36rem; color: var(--color-paper); font-size: 1.12rem; line-height: 1.45; }
+.lede { max-width: 36rem; color: var(--color-paper); font-size: 1.12rem; line-height: 1.45; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); }
 .calc, .quiz, .plan, .terms, .faq, .lesson-copy .words { pointer-events: auto; }
 .calc {
   width: min(100%, 34rem);
