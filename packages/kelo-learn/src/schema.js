@@ -12,7 +12,7 @@
 //   "minutes": 6,
 //   "hearts": 5,                         optional, default 5
 //   "passMastery": 0.8,                  optional, share of exercises right on the first try to «dominar»
-//   "exercises": [ { "id": "e1", "type": "choice", … } ]
+//   "exercises": [ { "id": "e1", "type": "choice", "difficulty": 1|2|3 (opcional, 2), "hint": "pista opcional", … } ]
 // }
 import { getExercise } from './registry.js';
 
@@ -42,6 +42,8 @@ export function validateLesson(lesson) {
     const def = getExercise(ex.type);
     if (!def) return errors.push(at + ': tipo desconocido «' + ex.type + '»');
     if (typeof ex.explain !== 'string' || !ex.explain.trim()) errors.push(at + ': falta explain (la explicación que se muestra al corregir)');
+    if (ex.difficulty !== undefined && ![1, 2, 3].includes(ex.difficulty)) errors.push(at + ': difficulty debe ser 1, 2 o 3');
+    if (ex.hint !== undefined && (typeof ex.hint !== 'string' || !ex.hint.trim())) errors.push(at + ': hint debe ser texto');
     for (const e of def.validate(ex, lesson)) errors.push(at + ': ' + e);
   });
   return errors;

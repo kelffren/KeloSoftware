@@ -51,6 +51,14 @@ Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y o
 - **Dominio** = aciertos al primer intento / ejercicios calificados. «Dominada» si ≥ `passMastery` (0,8) y quedan vidas.
 - **Progreso**: `site/academy/learn/progress.mjs` lo guarda en el mismo almacén invitado de Academy (`kelo-academy-guest-v1`, campo `learn`) con repaso espaciado 1-2-4-8…30 días.
 
+## Aprendizaje adaptativo y repaso (fase 3, `src/adaptive.js`)
+
+- Cada respuesta real da una calidad 1–5 (5 = primer intento sin pista, 4 = con pista, 3 = acierto al reintento, 1 = fallo) y actualiza la memoria SM-2 del ejercicio: próximo repaso a 1 día, 3 días y luego intervalo × facilidad (máx. 60).
+- `planLesson(lesson, memory)`: la primera vez, lección completa; después salta lo perfecto y no vencido (mínimo 5) y abre la pista (`hint`) de lo débil.
+- `reviewLesson(lessons, memory)`: «Repaso inteligente» con hasta 8 ejercicios vencidos de todas las lecciones.
+- `weakSpots(memory)`: tipos con más errores. `skillOf`: nivel nuevo / aprendiendo / seguro.
+- Campos opcionales por ejercicio: `difficulty` (1–3, por defecto 2) y `hint`. Tras 2 fallos seguidos la siguiente pista se abre sola.
+
 ## Escribir una lección (sin programar)
 
 1. Copia `site/academy/learn/lessons/taller-mecanico.json` con otro nombre, p. ej. `economia-presupuesto.json`.
