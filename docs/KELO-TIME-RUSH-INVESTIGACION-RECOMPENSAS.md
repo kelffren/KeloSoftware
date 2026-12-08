@@ -7,6 +7,27 @@ Alcance: este documento sirve para diseñar KELO Time Rush.
 - Cada estímulo sensorial va ligado a un logro de aprendizaje real (principio del KELO-SENSORY-REWARD-BLUEPRINT del fundador).
 - Taxonomía original de 20 mecánicas: `conceptos/KELO-TIME-RUSH/paquete-original/blueprint/BLACK-LAB.md` (preservada).
 
+## 0. Modo Dark experimental (t78u)
+- Por petición del fundador existe un **Modo Dark**: `site/academy/time-rush/modes/dark.mjs`, activable con un botón o con `?modo=dark`.
+- **Implementa las mecánicas marcadas abajo como «SOLO INVESTIGACIÓN / prohibido»**, para comparar diversión y retención frente al Modo Ético con el mismo motor de aprendizaje.
+- Es **experimental y de comparación**, no el modo por defecto.
+- **No usa dinero real:** solo fichas ficticias, sin compras, sin enlaces ni servicios de pago, y nada canjeable.
+- Correspondencia mecánica → código: tabla en `docs/KELO-TIME-RUSH.md` §Modos.
+
+| Mecánica de riesgo (§2) | En el Modo Dark |
+|---|---|
+| Near-miss fabricado | sí: `spin().near`, dos 7️⃣ y el tercero se queda corto; cofre épico «¡casi legendario!» |
+| Pérdidas disfrazadas de ganancia | sí: una tirada de 10 fichas paga 4 tras un error y se celebra |
+| Monedas virtuales | sí, fichas **ficticias**, sin relación con dinero real |
+| Cajas de botín | sí: cofres abiertos **solo con fichas ganadas jugando**; no hay tiradas pagadas |
+| Ofertas / FOMO por tiempo limitado | sí, sin compra: bonus relámpago ×3, fichas ×2 durante 15 min, cuenta atrás del cofre diario |
+| Rachas que castigan | sí: la racha se pierde si faltas un día; se salva con 300 fichas |
+| Juego sin fin / autoplay | parcial: «una más» arranca sola a los 5 s (se puede cancelar); cada partida sigue durando 45 s y «Terminar» sigue visible |
+| Notificaciones push agresivas | no implementado: no hay notificaciones |
+| Rankings con presión social | ranking **simulado**, etiquetado como ficticio |
+
+- **Riesgo:** antes de exponer este modo a estudiantes reales, revisar los datos de la tabla «Ético vs Dark» y la confianza del usuario. Las mecánicas de engaño (near-miss, pérdidas disfrazadas) son las que más dañan la confianza según la literatura citada.
+
 ## 1. El «juice» de Candy Crush: por qué se siente tan bien
 | Efecto | Qué hace en el cerebro | Cómo lo usa Time Rush |
 |---|---|---|
