@@ -132,3 +132,5 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 - KELO Learn (2026-12-08): fase 1 hecha (motor + 10 ejercicios + 2 lecciones). Siguiente: fase 3 adaptativa/SRS por ejercicio, fase 4 simulaciones (WhatsApp, llamada, atención, negociación), fase 2 editor visual admin, después los 50 motores. Unificar XP con Academy tras PR #125. [Guía](KELO-LEARN-ENGINE.md).
 
 - KELO Learn fase 3 hecha (2026-12-08): adaptativo + repaso espaciado por ejercicio, local. Siguiente: fase 4 simulaciones (WhatsApp, llamada, atención, negociación) y fase 2 editor admin.
+
+- KELO Learn fase 4 hecha (2026-12-08): 4 simuladores y 2 lecciones. Siguiente: fase 2 editor visual admin; después más motores (hasta 50) y experiencia cinematográfica.

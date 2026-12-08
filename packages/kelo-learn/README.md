@@ -25,7 +25,7 @@ run.next();
 console.log(run.state());     // { step: 2, total: 10, hearts: 5, xp: 10, … }
 ```
 
-## Catálogo de ejercicios (fase 1: 10 motores)
+## Catálogo de ejercicios (14 motores: 10 esenciales + 4 simuladores)
 
 | # orden | `type` | Nombre | Familia | Campos obligatorios | Respuesta |
 |---|---|---|---|---|---|
@@ -39,6 +39,10 @@ console.log(run.state());     // { step: 2, total: 10, hearts: 5, xp: 10, … }
 | 31 | `listen-select` | Escuchar y seleccionar | auditivo | `say`, `options`, `answer` | índice |
 | 32 | `dictation` | Dictado | auditivo | `say` · opc. `answer` | texto (tolera tildes y 1 error / 12 letras) |
 | 26 | `decision` | Decisión con consecuencias | simulación | `situation`, `choices[{text, quality: best\|ok\|bad, consequence}]` (una `best`) | índice |
+| 21 | `chat-sim` | Chat de WhatsApp | simulación | `contact`, `turns[{them, replies[{text, quality, reply, effects?}]}]` · opc. `context`, `meters` | índice por turno |
+| 22 | `call-sim` | Llamada telefónica | simulación | `contact`, `turns[{say, task, model, accept[[palabras]]}]` | texto por turno (voz con Web Speech o escrito) |
+| 24 | `service-sim` | Atención al cliente | simulación | como `chat-sim` + `meters` (p. ej. satisfacción, meta ≥ 70) · opc. `outcome{win,lose}` | índice por turno |
+| 23 | `negotiation-sim` | Negociación | simulación | como `service-sim`, normalmente 2 indicadores (precio `better: down` + relación `up`) | índice por turno |
 
 Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y opcionales `scene` (etiqueta, p. ej. `"SIMULACIÓN"`), `title`, `headline`, `hint` (pista que el runner registra), `lang`.
 
@@ -50,6 +54,12 @@ Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y o
 - **XP real**: 10 al primer intento, 5 al reintento. El total guardado es el **mejor** intento de cada lección (repetir no infla puntos).
 - **Dominio** = aciertos al primer intento / ejercicios calificados. «Dominada» si ≥ `passMastery` (0,8) y quedan vidas.
 - **Progreso**: `site/academy/learn/progress.mjs` lo guarda en el mismo almacén invitado de Academy (`kelo-academy-guest-v1`, campo `learn`) con repaso espaciado 1-2-4-8…30 días.
+
+## Simuladores (fase 4, `src/exercises/_sim.js`, `call-sim.js`)
+
+- Conversación turno a turno: la otra persona escribe («escribiendo…»), eliges respuesta y ves su reacción real (`reply`). Cada respuesta puede mover indicadores (`effects`). Se aprueba si todos los indicadores llegan a su meta; sin indicadores, si todas las respuestas fueron `best`.
+- Llamada: la otra persona habla (clip gTTS pregenerado o voz del navegador). El estudiante responde con el micrófono (Web Speech API, si existe: Chrome, Safari) o escribiendo (siempre). Se acepta si contiene todas las palabras de una lista de `accept` (sin tildes ni mayúsculas) o se parece ≥ 75 % a `model`. El validador comprueba que el `model` cumpla sus propias palabras clave.
+- Lecciones: `hotel-llamada-whatsapp` (inglés) y `ventas-cierre-whatsapp` (ventas) usan los 4 simuladores.
 
 ## Aprendizaje adaptativo y repaso (fase 3, `src/adaptive.js`)
 

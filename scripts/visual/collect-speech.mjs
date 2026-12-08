@@ -38,6 +38,7 @@ export function collectSpeech() {
       if (ex.speak && Array.isArray(ex.options)) ex.options.forEach(add);
       if (ex.speak && Array.isArray(ex.choices)) ex.choices.forEach(c => add(c.text));
       if (ex.speak && ex.type === 'reconstruct') add(ex.answer);
+      for (const t of ex.turns || []) if (t.say) add(t.say); // call-sim lines (and any sim turn with audio)
     }
   }
   const uniq = new Map();

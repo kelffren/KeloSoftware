@@ -40,6 +40,15 @@ def answer(page, ex, wrong=False):
         for l, r in ex['pairs']: btn(l).click(); btn(r).click()
     elif t == 'flashcard':
         page.locator('.kl-flash').click(); btn('Lo sé').click(); return
+    elif t in ('chat-sim', 'service-sim', 'negotiation-sim'):
+        for turn in ex['turns']:
+            btn(next(r['text'] for r in turn['replies'] if r['quality'] == 'best')).click()
+        page.get_by_text('Conversación terminada').wait_for()
+    elif t == 'call-sim':
+        for turn in ex['turns']:
+            page.locator('.kl-call-task', has_text=turn['task']).wait_for()
+            page.get_by_role('textbox', name='Tu respuesta').fill(turn['model'])
+            btn('Responder').click()
     elif t == 'dictation':
         page.get_by_role('textbox', name='Escribe lo que oyes').fill(ex['say'])
     page.get_by_role('button', name='Comprobar').click()
@@ -79,7 +88,7 @@ with sync_playwright() as p:
         page.on('response', lambda r: bad.append(r.url) if r.status >= 400 and not r.url.endswith('favicon.ico') else None)
         page.goto(BASE)
         page.get_by_role('heading', name='Entrenamiento').wait_for()
-        assert page.locator('.kl-lesson').count() == 2
+        assert page.locator('.kl-lesson').count() == 4
         assert 'Dictado' in page.locator('.kl-types').inner_text()
         no_overflow(page); shot(page, 'learn-home.png')
         taller = json.loads((LESSONS / 'taller-mecanico.json').read_text())
@@ -124,8 +133,33 @@ with sync_playwright() as p:
         card.get_by_role('button', name='Entrenar ahora').click()
         page.wait_for_url(BASE)
         page.get_by_role('heading', name='Entrenamiento').wait_for()
+        # phase 4: simulators (WhatsApp, call with typed fallback, customer service, negotiation)
+        for lid in ('hotel-llamada-whatsapp', 'ventas-cierre-whatsapp'):
+            les = json.loads((LESSONS / (lid + '.json')).read_text())
+            def sim_shots(n, lid=lid):
+                if n == 'start': return
+                shot(page, 'learn-sim-' + lid + '-' + n + '.png')
+            def find(cur, les=les):
+                ex = next(e for e in les['exercises'] if e['id'] == cur)
+                if ex['type'] in ('chat-sim', 'call-sim', 'service-sim', 'negotiation-sim') and lid == 'hotel-llamada-whatsapp': page.wait_for_timeout(50)
+                return ex
+            page.goto(BASE + '#' + lid); page.locator('.kl-card-main').wait_for()
+            text = play(page, les, find=find, shots=sim_shots)
+            assert 'LECCIÓN DOMINADA' in text, text
+        # one screenshot per simulator mid-conversation
+        hotel = json.loads((LESSONS / 'hotel-llamada-whatsapp.json').read_text())
+        page.evaluate("() => { const k = 'kelo-academy-guest-v1', s = JSON.parse(localStorage.getItem(k)); for (const key of Object.keys(s.learn.memory)) if (key.startsWith('hotel-')) delete s.learn.memory[key]; localStorage.setItem(k, JSON.stringify(s)); }")
+        page.goto('about:blank'); page.goto(BASE + '#hotel-llamada-whatsapp'); page.locator('.kl-card-main').wait_for()
+        for ex in hotel['exercises']:
+            if ex['type'] in ('chat-sim', 'call-sim', 'service-sim', 'negotiation-sim'):
+                answer(page, ex)
+                shot(page, 'learn-sim-' + ex['type'] + '.png')
+            else:
+                answer(page, ex)
+            page.locator('.kl-sheet').wait_for(state='visible')
+            page.get_by_role('button', name=re.compile('Continuar|Ver resultado')).click()
         assert not errors, errors
         assert not bad, bad
-        print('PASS kelo-learn 390x844: 2 lessons, 10 engines, wrong answer + retry, feedback, audio, progress, adaptive replay 5/10, smart review 8 due, Explorar card')
+        print('PASS kelo-learn 390x844: 2 lessons, 10 engines, wrong answer + retry, feedback, audio, progress, adaptive replay 5/10, smart review 8 due, Explorar card, 4 simulators in 2 lessons')
     finally:
         b.close()

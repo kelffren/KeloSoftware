@@ -1,0 +1,52 @@
+{
+  "task": "20261208-grok-kelo-learn-sims-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-learn-sims",
+  "base": "f826bec79bdf1e2800bc38e859b438a1f52afb8c",
+  "summary": "Fase 4 de KELO Learn: simuladores de WhatsApp, llamada con voz y respaldo escrito, atención al cliente y negociación, con lecciones en inglés y ventas",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/kelo-learn/",
+    "site/academy/learn/",
+    "scripts/visual/collect-speech.mjs",
+    "packages/kelo-visual/src/speech/",
+    "site/shared/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "_sim.js: núcleo puro de conversaciones con indicadores (validateSim, simulate, checkSim) y UI con burbujas, escribiendo y barras de meta",
+    "chat-sim, service-sim y negotiation-sim registrados; call-sim con TTS, Web Speech API si existe y respuesta escrita, palabras clave o similitud ≥ 75 %",
+    "Lecciones hotel-llamada-whatsapp (KELO English) y ventas-cierre-whatsapp (Ventas) con los 4 simuladores; 10 clips gTTS nuevos (collect-speech lee turns[].say)",
+    "README, KELO-LEARN-ENGINE, PROJECT_MEMORY, ROADMAP y mapa maestro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "224 pass, 0 fail (6 nuevas en tests/kelo-learn-sims.test.mjs)"
+    },
+    {
+      "command": "python3 tests/learn-browser.py",
+      "result": "PASS",
+      "evidence": "390x844: 4 lecciones incluidas las 2 de simulación completas con respuestas escritas en la llamada; sin pageerror ni 4xx"
+    },
+    {
+      "command": "node tests/module-boundaries.mjs && node scripts/sync-kelo-shared.mjs --check",
+      "result": "PASS",
+      "evidence": "PASS; site/shared in sync"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-adaptive-t60u/0002"
+  ],
+  "next": "Fase 2: editor visual de lecciones solo para admin",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T07:04:12.613Z",
+  "previous": "621333f00de90e702c8894d4a39b432fd31f41ec88809739fc2db54c17174345"
+}
