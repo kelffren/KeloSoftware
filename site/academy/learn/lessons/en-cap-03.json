@@ -1,0 +1,272 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-03",
+  "course": "KELO English",
+  "section": "Capítulo 3 · Números del 0 al 20",
+  "title": "Números del 0 al 20",
+  "goal": "Al terminar puedes decir y entender tu número de teléfono.",
+  "lang": "en-US",
+  "minutes": 5,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 3,
+    "id": "ch003",
+    "situation": "Danny te pide tu número de teléfono",
+    "next": "Próximo: Deletrear tu nombre",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "What's your number?",
+      "options": [
+        "¿Cuál es tu número?",
+        "¿Cuántos años tienes?",
+        "Llámame mañana."
+      ],
+      "answer": 0,
+      "explain": "«What's your number?» = ¿Cuál es tu número?",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "What's your number?",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «What's your number?» = ¿Cuál es tu número?",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "It's seven one eight, five five five, zero one four two.",
+      "options": [
+        "¿Cuántos años tienes?",
+        "Llámame mañana.",
+        "Es el 718-555-0142."
+      ],
+      "answer": 2,
+      "explain": "«It's 718-555-0142.» = Es el 718-555-0142.",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Can you repeat that?",
+      "options": [
+        "¿Puedes repetirlo?",
+        "¿Cuántos años tienes?",
+        "Llámame mañana."
+      ],
+      "answer": 0,
+      "explain": "«Can you repeat that?» = ¿Puedes repetirlo?",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "number",
+          "número"
+        ],
+        [
+          "phone",
+          "teléfono"
+        ],
+        [
+          "repeat",
+          "repetir"
+        ],
+        [
+          "sorry",
+          "perdón"
+        ]
+      ],
+      "explain": "number = número · phone = teléfono · repeat = repetir · sorry = perdón",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "imperativo cortés: Can you…?",
+      "prompt": "Completa la frase.",
+      "text": "___ you repeat that?",
+      "blanks": [
+        [
+          "Can"
+        ]
+      ],
+      "bank": [
+        "Can",
+        "Are",
+        "Is"
+      ],
+      "explain": "«Can you…?» = ¿puedes…? Es la forma cortés de pedir algo.",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «¿Puedes repetirlo?»",
+      "answer": "Can you repeat that?",
+      "speak": true,
+      "explain": "«Can you repeat that?» = ¿Puedes repetirlo?",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "thirteen/thirty: acento en la sílaba final o inicial",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "thirTEEN lleva fuerza al final; THIRty al principio.",
+      "rounds": [
+        {
+          "a": "thirteen",
+          "b": "thirty",
+          "play": "a"
+        },
+        {
+          "a": "fourteen",
+          "b": "forty",
+          "play": "b"
+        },
+        {
+          "a": "fifteen",
+          "b": "fifty",
+          "play": "a"
+        }
+      ],
+      "explain": "thirTEEN lleva fuerza al final; THIRty al principio.",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "Danny dice su número muy rápido. ¿Qué dices?",
+      "options": [
+        "Sorry, one more time.",
+        "Got it, thanks.",
+        "Nice to meet you."
+      ],
+      "answer": 0,
+      "speak": true,
+      "explain": "Pedir que repitan es normal y educado: «Sorry, one more time».",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "Got it, thanks.",
+      "rate": 1.25,
+      "options": [
+        "Entendido, gracias.",
+        "Llámame mañana.",
+        "No tengo teléfono."
+      ],
+      "answer": 0,
+      "explain": "A velocidad real: «Got it, thanks.» = Entendido, gracias.",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "Can you repeat that?",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "call-sim",
+      "scene": "SIMULACIÓN",
+      "title": "Da tu número a Danny y pídele que lo repita",
+      "prompt": "Danny te pide tu número de teléfono.",
+      "contact": {
+        "name": "Danny",
+        "status": "Llamada"
+      },
+      "turns": [
+        {
+          "say": "What's your number?",
+          "task": "Dile tu número",
+          "accept": [
+            [
+              "it's",
+              "seven"
+            ],
+            [
+              "my number",
+              "seven"
+            ]
+          ],
+          "model": "It's seven one eight, five five five, zero one four two."
+        },
+        {
+          "say": "Sorry, can you repeat that?",
+          "task": "Repítelo",
+          "accept": [
+            [
+              "seven",
+              "two"
+            ]
+          ],
+          "model": "Sure. seven one eight, five five five, zero one four two."
+        },
+        {
+          "say": "Got it, thanks!",
+          "task": "Despídete",
+          "accept": [
+            [
+              "bye"
+            ],
+            [
+              "see you"
+            ],
+            [
+              "thank"
+            ]
+          ],
+          "model": "Thanks, bye!"
+        }
+      ],
+      "explain": "Misión del capítulo: Danny te pide tu número de teléfono. Al terminar puedes decir y entender tu número de teléfono.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Da tu número a Danny y pídele que lo repita",
+      "prompt": "Ahora tú: da tu número a Danny y pídele que lo repita.",
+      "say": "My number is seven one eight, five five five, zero one four two.",
+      "tip": "Al terminar puedes decir y entender tu número de teléfono.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}

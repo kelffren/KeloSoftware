@@ -1,0 +1,31 @@
+{
+  "task": "20261208-grok-kelo-english-cap1-5-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-english-cap1-5",
+  "base": "7fd7da3d6751c6eda2f524590d7be0588d792af0",
+  "summary": "KELO English capítulos 1–5 jugables: una lección pace rapid por capítulo desde content/kelo-english/curriculum.json, con turnos en voz alta y audio gTTS",
+  "paths": [
+    "scripts/build-kelo-english-lessons.py",
+    "site/academy/learn/",
+    "packages/kelo-visual/",
+    "site/shared/",
+    "scripts/visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-curriculum-t63u/0002",
+    "20261208-grok-kelo-learn-engines-t60u/0002"
+  ],
+  "next": "Generador reproducible, 5 lecciones, audio, pruebas, docs",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T07:44:31.567Z",
+  "previous": null
+}

@@ -164,3 +164,4 @@
 .kl-toast-btn{width:100%;min-height:52px;border:0;background:none;color:var(--kl-ok);font-size:20px;font-weight:800}
 .kl-rapid .kl-sheet.rise{animation-duration:.18s}
 @media (prefers-reduced-motion:reduce){.kl-zone,.kl-tile{transition:none}}
+.kl-next{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:rgba(124,92,255,.16);color:#d9d0ff;font-weight:650}

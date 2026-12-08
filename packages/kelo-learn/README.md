@@ -72,6 +72,10 @@ Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y o
 - Fallo → hoja completa con la explicación y «Continuar» (ahí es donde se aprende).
 - Prueba: `tests/learn-engines-browser.py` mide aviso → paso siguiente (< 0,75 s con margen del navegador).
 
+## KELO English: capítulos jugables
+
+`python3 scripts/build-kelo-english-lessons.py` convierte capítulos de `content/kelo-english/curriculum.json` en lecciones `en-cap-NN.json` (una por capítulo, `pace: "rapid"`, 13–16 micro-pasos): primera victoria → escucha → palabras → gramática → arma la frase → oído → decide rápido → velocidad real → repite → simulación del capítulo → tu turno en voz alta. Las traducciones y distractores se escriben a mano en `CHAPTERS` dentro del script; el campo `chapter.next` (cliffhanger) se muestra al terminar. Hoy: capítulos 1–5. Para añadir el 6: añade su entrada en `CHAPTERS`, ejecuta el script, `node scripts/visual/collect-speech.mjs`, `python3 scripts/visual/generate-speech.py`, `node scripts/sync-kelo-shared.mjs`. `--check` falla si los JSON no coinciden con el generador.
+
 ## Simuladores (fase 4, `src/exercises/_sim.js`, `call-sim.js`)
 
 - Conversación turno a turno: la otra persona escribe («escribiendo…»), eliges respuesta y ves su reacción real (`reply`). Cada respuesta puede mover indicadores (`effects`). Se aprueba si todos los indicadores llegan a su meta; sin indicadores, si todas las respuestas fueron `best`.
