@@ -1,0 +1,31 @@
+# KELO Interactive Learning Engine (kelo-learn)
+
+Orden t60u (2026-12-08): convertir cada lección de KELO Academy en entrenamiento interactivo. Guía técnica y catálogo: [packages/kelo-learn/README.md](../packages/kelo-learn/README.md).
+
+## Estado por fase
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Motor universal (registro, esquema JSON, runner con vidas/XP/dominio), 10 ejercicios esenciales, lecciones «En el taller mecánico» (KELO English) y «Está muy caro» (Ventas) | **Hecho** (este PR) |
+| 3 | Dificultad adaptativa y repetición espaciada por ejercicio (local) | Pendiente |
+| 4 | Simulaciones WhatsApp, llamada (TTS + Web Speech con respaldo escrito), atención al cliente y negociación | Pendiente |
+| 2 | Editor visual de lecciones (solo admin) | Pendiente |
+| 5–6 | Experiencia cinematográfica completa y los 50 motores | Pendiente |
+
+## Ficha de producto (AGENTS.md)
+
+- **Comprador**: estudiante de KELO Academy (gratis) y, más adelante, empresas que forman equipos de ventas/atención.
+- **Valor**: práctica activa con corrección inmediata en situaciones reales (taller, objeción de precio) en vez de leer y responder un test.
+- **Hipótesis de ingresos**: Academy sigue ≥80 % gratis; el motor permite producir cursos premium y paquetes B2B de entrenamiento sin coste por lección (una tecnología, cientos de cursos). Valor indirecto: retención y activación de usuarios de KELO.
+- **Costes**: $0. Estático en GitHub Pages; audio pregenerado con gTTS (MP3 ~10–30 KB por frase); sin backend ni IA de pago.
+- **Riesgos**: calidad de voz gTTS (sustituible por una voz local MIT/Apache cuando esté instalada); progreso solo local para invitados; contenido aún escaso (2 lecciones).
+- **KPI**: lecciones terminadas / iniciadas, % dominio al primer intento, repasos completados a tiempo, retorno a 7 días.
+- **Evidencia**: `tests/kelo-learn.test.mjs` (12 pruebas), `tests/learn-browser.py` (recorrido real a 390×844 con error, reintento, audio y progreso). Capturas: `learn-*.png` del PR.
+- **Estado**: beta pública en `/academy/learn/`, enlazada desde Explorar.
+
+## Integración y conflictos
+
+- Progreso en el almacén invitado existente (`kelo-academy-guest-v1`, campo nuevo `learn`), sin cambiar `engine.mjs`. XP de Academy (`learningStats`) aún no suma el XP de kelo-learn: se unificará cuando se fusione PR #125 (que también toca `engine.mjs`).
+- `site/academy/explore.mjs`: solo una importación y una línea nueva; `git merge-tree` contra PR #125 sin conflictos.
+- Cinematic English puede registrarse como tipo `cinematic-scene` (ejemplo en el README).
+- CI: `tests/learn-browser.py` no está aún en `.github/workflows/modular-checks.yml` (el token no tiene permiso `workflow`). Cambio propuesto: añadir `python tests/learn-browser.py` después de `python tests/academy-browser.py`.

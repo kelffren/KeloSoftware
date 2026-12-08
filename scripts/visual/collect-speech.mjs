@@ -1,5 +1,5 @@
 // Lists every phrase that has (or will have) a listen/speaker button in KeloLingo and Academy English lessons.
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { COURSES } from '../../site/lingo/content.mjs';
 import { original } from '../../site/academy/original.mjs';
 
@@ -26,6 +26,18 @@ export function collectSpeech() {
         const m = line.match(/^\s*([^—]+?)\s+—\s+/);
         if (m) items.push({ text: m[1].trim(), lang: 'en-US', why: 'academy-phrase', course: c.id });
       }
+    }
+  }
+  // kelo-learn lessons (site/academy/learn/lessons/*.json): every "say", plus options/answers marked "speak": true.
+  const dir = new URL('../../site/academy/learn/lessons/', import.meta.url);
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
+    const lesson = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+    for (const ex of lesson.exercises || []) {
+      const lang = ex.lang || lesson.lang || 'en-US', add = text => items.push({ text: String(text).trim(), lang, why: 'learn-' + ex.type, course: lesson.id });
+      if (ex.say) add(ex.say);
+      if (ex.speak && Array.isArray(ex.options)) ex.options.forEach(add);
+      if (ex.speak && Array.isArray(ex.choices)) ex.choices.forEach(c => add(c.text));
+      if (ex.speak && ex.type === 'reconstruct') add(ex.answer);
     }
   }
   const uniq = new Map();
