@@ -1,0 +1,41 @@
+name: Import AI NPC World
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-ai-npc-world.yml']
+permissions:
+  contents: write
+concurrency:
+  group: import-ai-npc-world
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Import MIT source for isolated review
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest='Tecnologías para Despiezar/ai-npc-world'
+          if test -e "$dest"; then
+            echo 'Destination already exists; refusing to overwrite.'
+            exit 1
+          fi
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          git clone --depth 1 https://github.com/ugonfor/ai-npc-world.git "$tmp/source"
+          grep -q 'MIT License' "$tmp/source/LICENSE"
+          mkdir -p "$dest"
+          # Archive tracked source only; never execute upstream code or fetch LFS weights.
+          git -C "$tmp/source" archive HEAD | tar -x -C "$dest" --exclude='.env' --exclude='.env.*' --exclude='*.safetensors' --exclude='*.gguf' --exclude='*.pt' --exclude='*.pth' --exclude='*.onnx'
+          printf '%s\n%s\n' 'https://github.com/ugonfor/ai-npc-world' "$(git -C "$tmp/source" rev-parse HEAD)" > "$dest/UPSTREAM.txt"
+          printf '%s\n' 'Isolated research import. Audit third-party assets and dependencies before integration. No upstream code executed.' > "$dest/KELO-IMPORT-NOTES.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dest"
+          git commit -m 'Import AI NPC World for isolated research'
+          git push origin HEAD:main
