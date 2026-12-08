@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "task": "20261208-grok-ingles-cinematic",
+  "seq": 2,
+  "time": "2026-12-08T15:12:00Z",
+  "agent": "Grok",
+  "model": "Grok Build",
+  "type": "FINISH",
+  "previous": null,
+  "branch": "agent/grok/ingles-cinematic",
+  "base": "bac27ef53786cf7c62c192e4712209885958b082",
+  "summary": "Página alterna publicada en site/academy/ingles",
+  "paths": ["site/academy/ingles/"],
+  "changes": [
+    "Landing cinematográfica con un canvas, scroll nativo, calculadora, lección y oferta",
+    "No reemplaza academy ni cinematic-english. No hay checkout inventado."
+  ],
+  "undone": [
+    "Cobro real de $1 / $30",
+    "Prueba en un iPhone físico"
+  ],
+  "tests": [
+    {
+      "command": "node --test src/cinematic/salary.test.ts",
+      "result": "PASS",
+      "evidence": "16 a 22 dólares, 40 horas, 12480 al año"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Conectar el botón al checkout cuando exista"
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "task": "20261208-grok-ingles-cinematic",
+  "seq": 1,
+  "time": "2026-12-08T15:05:00Z",
+  "agent": "Grok",
+  "model": "Grok Build",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/grok/ingles-cinematic",
+  "base": "bac27ef53786cf7c62c192e4712209885958b082",
+  "summary": "Landing cinematográfica alterna de Inglés para Ganar Más",
+  "paths": ["site/academy/ingles/"],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Publicar la página sin tocar la academia existente"
+}
