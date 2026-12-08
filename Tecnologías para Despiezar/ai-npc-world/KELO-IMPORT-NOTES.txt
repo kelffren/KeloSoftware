@@ -1,0 +1,1 @@
+Isolated research import. Audit third-party assets and dependencies before integration. No upstream code executed.
