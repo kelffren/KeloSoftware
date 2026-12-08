@@ -7,7 +7,7 @@
   "es-ES": "es-ES-ElviraNeural",
   "es": "es-ES-ElviraNeural"
  },
- "count": 269,
+ "count": 305,
  "clips": [
   {
    "id": "speech.55d56bb3a0995931552c",
@@ -49,6 +49,19 @@
    "bytes": 10988
   },
   {
+   "id": "speech.df663e1f43dfad47696f",
+   "hash": "df663e1f43dfad47696f",
+   "file": "df663e1f43dfad47696f.mp3",
+   "text": "Bag?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "147ab4cd26a431c2ff5c63be997f35056717d7e6be1041cc4147e96b2ce9b289",
+   "bytes": 6572
+  },
+  {
    "id": "speech.e192d589e22c6b205c52",
    "hash": "e192d589e22c6b205c52",
    "file": "e192d589e22c6b205c52.mp3",
@@ -62,6 +75,19 @@
    "bytes": 13676
   },
   {
+   "id": "speech.7930e3584df009a314a7",
+   "hash": "7930e3584df009a314a7",
+   "file": "7930e3584df009a314a7.mp3",
+   "text": "Buy something?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "f99572b9b1e144a671d2f5f21914aa0cdecce67110953e7d64be242f013586e0",
+   "bytes": 9644
+  },
+  {
    "id": "speech.d8f2d80f8b7f4db25a3b",
    "hash": "d8f2d80f8b7f4db25a3b",
    "file": "d8f2d80f8b7f4db25a3b.mp3",
@@ -73,6 +99,19 @@
    "course": "en-cap-01",
    "sha256": "56a0af098b9e08e1d65e981e0435d3a793b08939727977774a9b1acae88f75cf",
    "bytes": 12908
+  },
+  {
+   "id": "speech.1561af7a35fd288c2352",
+   "hash": "1561af7a35fd288c2352",
+   "file": "1561af7a35fd288c2352.mp3",
+   "text": "Bye.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "2ae52e4416957a2f456cce5896823ea737e4c0ebc753e03e5aca45287982aedb",
+   "bytes": 6572
   },
   {
    "id": "speech.12c28ce22be5870ee5a4",
@@ -94,7 +133,7 @@
    "text": "Can I get a coffee, please?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-teach-bot",
    "course": "en-examen-u1",
    "sha256": "f9b1b37b5266f650bc0be422b46d32b220945e8f0c120e8b1f2a11b93c0ff92e",
@@ -205,6 +244,32 @@
    "bytes": 11180
   },
   {
+   "id": "speech.5e6cc174f48af0fee37a",
+   "hash": "5e6cc174f48af0fee37a",
+   "file": "5e6cc174f48af0fee37a.mp3",
+   "text": "Cash or card? We accept cash, card, and Zelle.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "edb71f0dcae886951ac65b7d9918e04db3f37d0458906d4599a737defe0c45b1",
+   "bytes": 35756
+  },
+  {
+   "id": "speech.ed0d9608f70c3592be33",
+   "hash": "ed0d9608f70c3592be33",
+   "file": "ed0d9608f70c3592be33.mp3",
+   "text": "Choose now.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "fadce321e8a16484c2cf0ee68016a53d05b42289c8c1ef342e700355b9fca3f3",
+   "bytes": 10028
+  },
+  {
    "id": "speech.9d73e74738ac32e46a78",
    "hash": "9d73e74738ac32e46a78",
    "file": "9d73e74738ac32e46a78.mp3",
@@ -216,6 +281,19 @@
    "course": "english-sales",
    "sha256": "47c9dc838645d0ec96fab42cd8dc19789fa9951af1f5460659d8041c0b706dde",
    "bytes": 15980
+  },
+  {
+   "id": "speech.715c4c0bbdec6ee218a1",
+   "hash": "715c4c0bbdec6ee218a1",
+   "file": "715c4c0bbdec6ee218a1.mp3",
+   "text": "Daughter? Okay.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "5daa70f94c847c2bacbaf80162888bc37f8196e7c845572350781dad0630e178",
+   "bytes": 13292
   },
   {
    "id": "speech.7da5d30b3038c24fb5fb",
@@ -276,7 +354,7 @@
    "text": "Excuse me, my receipt is wrong.",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-pro-sim",
    "course": "en-examen-u1",
    "sha256": "0b79875065f78a2af8b5fde6467a21c578590b4aaaacae2ddc35afeb1eaae8d4",
@@ -320,6 +398,19 @@
    "course": "en-cap-08",
    "sha256": "266e4d61e261e6e6891b7bdb5d75718267ff256206b27baa5427c595ccc3cae9",
    "bytes": 30188
+  },
+  {
+   "id": "speech.8f5a4f882c535a34dc7f",
+   "hash": "8f5a4f882c535a34dc7f",
+   "file": "8f5a4f882c535a34dc7f.mp3",
+   "text": "Expensive, yes?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "eb3ed20b4e07504d9383cfd69ff80d05bc741a405b725a7c6ce88feb648b3734",
+   "bytes": 15020
   },
   {
    "id": "speech.400f30dfebc29bb3ee5c",
@@ -367,11 +458,24 @@
    "text": "Good morning!",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-mastery-mission",
    "course": "en-examen-u1",
    "sha256": "c965631caff9bc92c8aff875588ace68f5fb05089444f45ea0b1550d52da67b3",
    "bytes": 9068
+  },
+  {
+   "id": "speech.11f2d0c3aa8428f4a789",
+   "hash": "11f2d0c3aa8428f4a789",
+   "file": "11f2d0c3aa8428f4a789.mp3",
+   "text": "Good morning! Welcome in.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "4b7f36b4279b56f4627761cf22d500422656742be0e05c96281621d22ec4457e",
+   "bytes": 17708
   },
   {
    "id": "speech.ebb3888fd86fb3dea2a6",
@@ -413,6 +517,19 @@
    "bytes": 12332
   },
   {
+   "id": "speech.5cbc7e66f9975c5cf5ac",
+   "hash": "5cbc7e66f9975c5cf5ac",
+   "file": "5cbc7e66f9975c5cf5ac.mp3",
+   "text": "Great choice. She'll love it.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "dd3451e6a0d5806c05dc390577f607515b130085bada601cc6a06beb4f2dea58",
+   "bytes": 19628
+  },
+  {
    "id": "speech.3ad9056ff4eae249ca26",
    "hash": "3ad9056ff4eae249ca26",
    "file": "3ad9056ff4eae249ca26.mp3",
@@ -445,7 +562,7 @@
    "text": "Here's twenty.",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-mastery-mission",
    "course": "en-examen-u1",
    "sha256": "d7b38dbbc3e500542427556eeb4e09998fcef3831736a10e8dd7456c07d358ef",
@@ -478,6 +595,19 @@
    "bytes": 12908
   },
   {
+   "id": "speech.dbf900117e2e21da9462",
+   "hash": "dbf900117e2e21da9462",
+   "file": "dbf900117e2e21da9462.mp3",
+   "text": "Here.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "b08800b935366031ffa79d9d70660b41c11327f4506674974aaf478afd60131e",
+   "bytes": 6956
+  },
+  {
    "id": "speech.d71e507ebd0cd5d4167b",
    "hash": "d71e507ebd0cd5d4167b",
    "file": "d71e507ebd0cd5d4167b.mp3",
@@ -489,6 +619,19 @@
    "course": "en-cap-02",
    "sha256": "43d119c0d2f73e73483bc4c17f31e8e52384cf6a01888917962ec5f148236e29",
    "bytes": 16364
+  },
+  {
+   "id": "speech.04bdea017cbdc7d0e2bc",
+   "hash": "04bdea017cbdc7d0e2bc",
+   "file": "04bdea017cbdc7d0e2bc.mp3",
+   "text": "Hey, you.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "c6ce5dc69da374e8fa24110f8984a8dd2b6aaa38d298b9546d5fab55e8fc5799",
+   "bytes": 10988
   },
   {
    "id": "speech.05d9a98af8bdca58a8ef",
@@ -601,7 +744,7 @@
    "text": "Hi, I'm the new delivery guy. Where do I put this?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-pro-sim",
    "course": "en-examen-u1",
    "sha256": "5458dc86f341d66134d80eda64d580b227a94910b191177c738db8c715330ff4",
@@ -632,6 +775,19 @@
    "course": "en-cap-09",
    "sha256": "80db1476bef7e83b8c5df90206b5a18eded89437eb44996a8ebcbe02c3ba654d",
    "bytes": 38060
+  },
+  {
+   "id": "speech.64321a7ab9a53a98f79a",
+   "hash": "64321a7ab9a53a98f79a",
+   "file": "64321a7ab9a53a98f79a.mp3",
+   "text": "How can I help you today?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "5ffb321b8b6467cd80e372272c81c6b25244ea51a72e282579908045308a7db1",
+   "bytes": 15980
   },
   {
    "id": "speech.6de7435d79636c15bd1c",
@@ -679,7 +835,7 @@
    "text": "How many is it?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-teach-bot",
    "course": "en-examen-u1",
    "sha256": "b41883e72739725703ab0befa649b9aed2b85556f96db70e32a859dfbf0e8355",
@@ -751,6 +907,19 @@
    "bytes": 10412
   },
   {
+   "id": "speech.11049b102fb6c5f6e52d",
+   "hash": "11049b102fb6c5f6e52d",
+   "file": "11049b102fb6c5f6e52d.mp3",
+   "text": "Hurry, please.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "ae24b199379254eac7699c82f7ccfadcff4d7919db7e0f15734f898dafd0238d",
+   "bytes": 12332
+  },
+  {
    "id": "speech.205a41e89a554379367d",
    "hash": "205a41e89a554379367d",
    "file": "205a41e89a554379367d.mp3",
@@ -770,7 +939,7 @@
    "text": "I go pay with card.",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-teach-bot",
    "course": "en-examen-u1",
    "sha256": "30ab159cd00c10816addfe592933de959c9e2514cdb5b36ff3e4100dee8f2cec",
@@ -827,6 +996,19 @@
    "course": "taller-mecanico",
    "sha256": "83e2345b19db46a94bf1ea4eca958e5f988152e586933687590e257cd32f0df8",
    "bytes": 22316
+  },
+  {
+   "id": "speech.771f425839f3cd52715b",
+   "hash": "771f425839f3cd52715b",
+   "file": "771f425839f3cd52715b.mp3",
+   "text": "I understand. We also have this one for ninety-nine.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "54cc6b76031450923449157c15812f65392050e6a22d762f82247551234fafd7",
+   "bytes": 33644
   },
   {
    "id": "speech.cc94e63538ade28ab69b",
@@ -965,7 +1147,7 @@
    "text": "Is there a bank near here?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-mastery-mission",
    "course": "en-examen-u1",
    "sha256": "492ff7a9593f9b8ebc6982eecc7c6f49a86a76091823be3a91bc97e8e4bf6ed1",
@@ -1037,6 +1219,32 @@
    "bytes": 12140
   },
   {
+   "id": "speech.33c7f8152daabbd7268f",
+   "hash": "33c7f8152daabbd7268f",
+   "file": "33c7f8152daabbd7268f.mp3",
+   "text": "It's one hundred eighty-nine dollars.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "53e939bcee67d01227a66c68b95ff45576fdf7d1d49ef88c082541820ebf9b70",
+   "bytes": 21356
+  },
+  {
+   "id": "speech.6fa32cc76073603c90ef",
+   "hash": "6fa32cc76073603c90ef",
+   "file": "6fa32cc76073603c90ef.mp3",
+   "text": "It's one hundred ninety-eight dollars.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "6917542c89a06bb756835aec0f187f9ae63412b3bbb00ec1d37ef5943d9e6d79",
+   "bytes": 21164
+  },
+  {
    "id": "speech.4ed5664a6035e506e8fa",
    "hash": "4ed5664a6035e506e8fa",
    "file": "4ed5664a6035e506e8fa.mp3",
@@ -1087,6 +1295,32 @@
    "course": "en-cap-02",
    "sha256": "5b3bfb0c7455c7579aa5b67602342d26db994fb0c96e82a279eb984972a71e84",
    "bytes": 25004
+  },
+  {
+   "id": "speech.b5ecffa1880e723da24e",
+   "hash": "b5ecffa1880e723da24e",
+   "file": "b5ecffa1880e723da24e.mp3",
+   "text": "Money, please.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "8ccc4f1260d06725aeacb50a5f0278c3f18600180c692594258f24832ae37082",
+   "bytes": 11948
+  },
+  {
+   "id": "speech.3d2380539ee433c58cf1",
+   "hash": "3d2380539ee433c58cf1",
+   "file": "3d2380539ee433c58cf1.mp3",
+   "text": "Money?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "6560aa81cf302a3df9f37a34e21ba28f3a57a229a8a3b788fc567d1112da9eec",
+   "bytes": 6956
   },
   {
    "id": "speech.95d01851a016f5804c37",
@@ -1193,6 +1427,19 @@
    "bytes": 33260
   },
   {
+   "id": "speech.80fdde1417eac3519ca9",
+   "hash": "80fdde1417eac3519ca9",
+   "file": "80fdde1417eac3519ca9.mp3",
+   "text": "Next!",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "ef8b617b38e6ff70f1930bc2002dc936bec457798f43edbe5a7e0cf2b9ec218c",
+   "bytes": 8300
+  },
+  {
    "id": "speech.645205f3c8176184b901",
    "hash": "645205f3c8176184b901",
    "file": "645205f3c8176184b901.mp3",
@@ -1232,6 +1479,45 @@
    "bytes": 11564
   },
   {
+   "id": "speech.5f1891503384fa48ebcf",
+   "hash": "5f1891503384fa48ebcf",
+   "file": "5f1891503384fa48ebcf.mp3",
+   "text": "No gifts here.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "8fa91fc1d73893fd69b9859c73079d23d43ccf1883c5baa6293dd84e4a89d46e",
+   "bytes": 10988
+  },
+  {
+   "id": "speech.69ee37eabdd68fc1cb9a",
+   "hash": "69ee37eabdd68fc1cb9a",
+   "file": "69ee37eabdd68fc1cb9a.mp3",
+   "text": "No returns.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "d6c4184440aec55d0d282e7019dc824aedb25f839e583e529ac64355a70ae419",
+   "bytes": 12716
+  },
+  {
+   "id": "speech.e1934a21cd15e32606ac",
+   "hash": "e1934a21cd15e32606ac",
+   "file": "e1934a21cd15e32606ac.mp3",
+   "text": "No wrap.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "74f2dbc095b5be4680b9318997fe910903019b0ec28bc184eebbd143f5a78ad3",
+   "bytes": 8876
+  },
+  {
    "id": "speech.1bf9df0812f73c846515",
    "hash": "1bf9df0812f73c846515",
    "file": "1bf9df0812f73c846515.mp3",
@@ -1258,6 +1544,19 @@
    "bytes": 27500
   },
   {
+   "id": "speech.154f6b5f4533a4540dff",
+   "hash": "154f6b5f4533a4540dff",
+   "file": "154f6b5f4533a4540dff.mp3",
+   "text": "Of course. What does she like?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "2d9aefeac712d03b44c05ee4de9266546063c3f7515a97b974c3438cfa229ef4",
+   "bytes": 19820
+  },
+  {
    "id": "speech.b04197aaed5d12999c52",
    "hash": "b04197aaed5d12999c52",
    "file": "b04197aaed5d12999c52.mp3",
@@ -1271,6 +1570,32 @@
    "bytes": 38636
   },
   {
+   "id": "speech.551de4b0a932b76e2586",
+   "hash": "551de4b0a932b76e2586",
+   "file": "551de4b0a932b76e2586.mp3",
+   "text": "Okay, bye.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "3a653dfac70f4610e4eacebcd2fc99cc0b074e15db27187855297e4a03ed77c6",
+   "bytes": 11756
+  },
+  {
+   "id": "speech.b79357d421653f685917",
+   "hash": "b79357d421653f685917",
+   "file": "b79357d421653f685917.mp3",
+   "text": "Pay now.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "27c649a5cca1b38ce7e389424283fa0beb3e33094be55c6840135234addad761",
+   "bytes": 9068
+  },
+  {
    "id": "speech.d59b7eab7dfcf0778f50",
    "hash": "d59b7eab7dfcf0778f50",
    "file": "d59b7eab7dfcf0778f50.mp3",
@@ -1282,6 +1607,19 @@
    "course": "en-cap-09",
    "sha256": "8f0296d132e19d09a23ad5473adbae7b6d9dd81031339a1584c1f909bf716d5c",
    "bytes": 18668
+  },
+  {
+   "id": "speech.fff375ebf0eb3ed370cc",
+   "hash": "fff375ebf0eb3ed370cc",
+   "file": "fff375ebf0eb3ed370cc.mp3",
+   "text": "Price is price.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "17698926abd10b018fe4964a0159dc06fc54cc00827202d98e0d9f0d7f907a25",
+   "bytes": 12908
   },
   {
    "id": "speech.5318bcd7c77fce3ee633",
@@ -1321,6 +1659,19 @@
    "course": "en-cap-01",
    "sha256": "0b078f4292edcc1120adcc1c2065029d6faa601427f2feed2c47ca4dc72e5087",
    "bytes": 11180
+  },
+  {
+   "id": "speech.1bcfc49eb7144a607b0b",
+   "hash": "1bcfc49eb7144a607b0b",
+   "file": "1bcfc49eb7144a607b0b.mp3",
+   "text": "Small is bad.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "221ae53f993946d04aa48dc4a45ccb289026d216f792108f97a511ba83234a50",
+   "bytes": 11948
   },
   {
    "id": "speech.867cd5c241095c246b88",
@@ -1388,6 +1739,45 @@
    "bytes": 18476
   },
   {
+   "id": "speech.590b16ef7c93a58e1af5",
+   "hash": "590b16ef7c93a58e1af5",
+   "file": "590b16ef7c93a58e1af5.mp3",
+   "text": "Take this.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "48409c45a1d3d047b9ff768f02c3f0c0fd590ad08ca0dc8a227185d2f2310dec",
+   "bytes": 9644
+  },
+  {
+   "id": "speech.9e247aea43a1b442a5af",
+   "hash": "9e247aea43a1b442a5af",
+   "file": "9e247aea43a1b442a5af.mp3",
+   "text": "Take your time. Would you like to see it closer?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "fb4a1ad9a957b3ce29a959b060b7ed94fdb630bbc8d485e686d7100516e1952a",
+   "bytes": 27692
+  },
+  {
+   "id": "speech.23c06a7f9d80f30f7e64",
+   "hash": "23c06a7f9d80f30f7e64",
+   "file": "23c06a7f9d80f30f7e64.mp3",
+   "text": "Thank you for coming in. Have a great day!",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "3a3e40601094ad8ad3be7e9acc8a58bec3229fbc4a4e2a90c68440cf9bafa7da",
+   "bytes": 26156
+  },
+  {
    "id": "speech.ac6a61890fa2acb5d856",
    "hash": "ac6a61890fa2acb5d856",
    "file": "ac6a61890fa2acb5d856.mp3",
@@ -1453,6 +1843,19 @@
    "bytes": 19628
   },
   {
+   "id": "speech.35251d7f8ae256ecf19d",
+   "hash": "35251d7f8ae256ecf19d",
+   "file": "35251d7f8ae256ecf19d.mp3",
+   "text": "Then leave.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "747d41309f2a37cc1753bfebd7a5965cdedb48d34b5ea637c8789293568a3fc3",
+   "bytes": 9260
+  },
+  {
    "id": "speech.0211867ef2519cc10ee5",
    "hash": "0211867ef2519cc10ee5",
    "file": "0211867ef2519cc10ee5.mp3",
@@ -1464,6 +1867,32 @@
    "course": "en-cap-08",
    "sha256": "c36e235e0526dfe4d4453dda46d01d83ea2c11524616f46580cb8ad6b065fd03",
    "bytes": 27500
+  },
+  {
+   "id": "speech.96036636b774c76e6a69",
+   "hash": "96036636b774c76e6a69",
+   "file": "96036636b774c76e6a69.mp3",
+   "text": "These earrings are very popular.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "56f3773c2fb8090f815c13fb0037b49c5b2de00cfb46f55d3e5ecbad2075930e",
+   "bytes": 21356
+  },
+  {
+   "id": "speech.7af60ec63ee0dc50842f",
+   "hash": "7af60ec63ee0dc50842f",
+   "file": "7af60ec63ee0dc50842f.mp3",
+   "text": "This one is smaller, but it sparkles the same.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "2368cc87900ac9c4c388d39a2bb8c8940bd9703cba91dd0ea6e66baf1872761e",
+   "bytes": 27884
   },
   {
    "id": "speech.12f33090c573e0c06b26",
@@ -1511,11 +1940,24 @@
    "text": "Two coffees, please. How much?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-pro-sim",
    "course": "en-examen-u1",
    "sha256": "5a50fbb44852d10ca00bee1e3cdf23dd84ea9f0e2d3f7613d24fac79e782e2b1",
    "bytes": 23276
+  },
+  {
+   "id": "speech.8adbb677342596678e5c",
+   "hash": "8adbb677342596678e5c",
+   "file": "8adbb677342596678e5c.mp3",
+   "text": "Wait there.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "fd8b1b4bf36f80e51abaac49f6c7003f52967c8a1bad8da6bb54632c076cb8f2",
+   "bytes": 8684
   },
   {
    "id": "speech.8ed86ae1aff19e925d96",
@@ -1570,13 +2012,26 @@
    "bytes": 14636
   },
   {
+   "id": "speech.ce633cdf69a84e8f1970",
+   "hash": "ce633cdf69a84e8f1970",
+   "file": "ce633cdf69a84e8f1970.mp3",
+   "text": "What do you want?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "bf633c4b762aa05af485b615746ca8d6e6740b73c7de3d8182c36f4c42925f81",
+   "bytes": 9644
+  },
+  {
    "id": "speech.dd5a5c027e6b5d580d55",
    "hash": "dd5a5c027e6b5d580d55",
    "file": "dd5a5c027e6b5d580d55.mp3",
    "text": "What time do you close tonight?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-pro-sim",
    "course": "en-examen-u1",
    "sha256": "331ced2813b5c1582c16f92b10eacac3ef1c4baabcf57f48610a7ce3eedf3e3f",
@@ -1589,7 +2044,7 @@
    "text": "What time do you close?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-mastery-mission",
    "course": "en-examen-u1",
    "sha256": "3cd0abd2375cfc710d487342bb90d8b86d13c5eb5df6e1986f3df0b933508635",
@@ -1732,7 +2187,7 @@
    "text": "Where's the bank?",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-transfer",
    "course": "en-examen-u1",
    "sha256": "18890de710e35fd5e191ea7b7e00f80ccd71b4a7b77c46a7e58e63de522d7969",
@@ -1776,6 +2231,19 @@
    "course": "english-sales",
    "sha256": "fff337c9f06ba8179aa3df476854a19b798741014248cfab90ff3c2bfc8719c9",
    "bytes": 14636
+  },
+  {
+   "id": "speech.59de760353600f953558",
+   "hash": "59de760353600f953558",
+   "file": "59de760353600f953558.mp3",
+   "text": "Would you like me to wrap it as a gift?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-cinematic-scene",
+   "course": "en-cine-ep01",
+   "sha256": "6e858d78a8ac096c6221e2ce4aad58472782a62fd52abf1726efd0788b3a5c76",
+   "bytes": 20396
   },
   {
    "id": "speech.02db3f6e128d5704ce11",

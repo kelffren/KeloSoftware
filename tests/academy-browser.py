@@ -28,7 +28,8 @@ with sync_playwright() as p:
         assert page.get_by_role('textbox', name='Apuntes').input_value() == 'Prueba local'
         assert page.get_by_role('button', name='Quitar marcador').is_visible()
         page.get_by_role('button', name='Mi aprendizaje').click()
-        page.get_by_text('10 XP', exact=False).wait_for()
+        page.get_by_text('10 XP · Nivel 1', exact=False).wait_for()
+        page.get_by_text('10 XP de Academy y series + 0 XP de Entrenamiento', exact=False).wait_for()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         tool('Logros')
         page.get_by_text('Primer paso').wait_for()

@@ -20,6 +20,11 @@ Run `node --test tests/academy-cinematic.test.mjs tests/academy.test.mjs` (54 pa
 - Current limit: the player still keeps its inline script. `episodio-01.json` is the reviewed pilot data (14 scenes) while the inline player has 15 steps, so do not claim new episodes are data-only yet. Unifying the renderer to read the JSON is the next step, followed by season 1 production.
 - Free, no new service or API; 80/20 unchanged. Local state remains manipulable and is not a verified certificate.
 
+## Cinematic English en KELO Learn (2026-12-08)
+- Las 14 escenas de `episodio-01.json` se juegan también como lección del Entrenamiento: `python3 scripts/build-kelo-cinematic-lessons.py` genera `site/academy/learn/lessons/en-cine-ep01.json` con el tipo `cinematic-scene` (cuenta atrás de `segundos`, consecuencia de la historia al fallar, frase ganada al acertar, audio del diálogo y de las opciones). Los textos salen del JSON del episodio; el reproductor inline de `cinematic-english/index.html` no cambia.
+- XP único: `learningStats` suma Academy + series (`EPISODE_XP`) + Entrenamiento (`learnXp`). Nada se migra ni se borra del estado guardado (`kelo-academy-guest-v1`); un estado previo sin `learn` sigue dando el mismo XP.
+- Prueba: `tests/kelo-learn-cinematic.test.mjs` y `tests/learn-cinematic-browser.py`.
+
 ## Commercial hypothesis
 Learners and prospective teachers: faster active learning, better differentiation and Academy retention. Free local pilot, no APIs, no subscription or new service. Constitution 80/20 unchanged. KPI: interaction interval, first-scene completion, correct answers, transfer/retention, load time, dropped frames; no measured commercial results. Risks: device performance, content quality, user fatigue, external asset licensing. No production activation or billing approved here.
 

@@ -83,7 +83,7 @@ function mine(state,stats){
  box.append(head('Mi aprendizaje',null,'learning'));
  const level=el('div',undefined,'card level-card');
  const ring=progressRing(levelProgress(stats),{size:72,label:'Progreso al siguiente nivel',children:[el('span','Nv '+stats.level)]});
- const text=el('div');text.append(el('strong','Nivel '+stats.level),el('p',stats.xp+' XP · Nivel '+stats.level+' · '+stats.completed+' rutas completadas','muted'),el('p','El progreso y los logros son locales, no certificaciones verificadas.','muted'));
+ const text=el('div');text.append(el('strong','Nivel '+stats.level),el('p',stats.xp+' XP · Nivel '+stats.level+' · '+stats.completed+' rutas completadas','muted'),el('p',stats.academyXp+' XP de Academy y series + '+stats.learnXp+' XP de Entrenamiento: un solo contador.','muted'),el('p','El progreso y los logros son locales, no certificaciones verificadas.','muted'));
  level.append(ring,text);box.append(level);
  const chips=el('div',undefined,'stat-grid');
  chips.append(statChip(stats.xp,'puntos de experiencia',{icon:'bolt',tone:'gold'}),statChip(stats.passed,'lecciones dominadas',{icon:'done'}),statChip(stats.completed,'rutas completas',{icon:'trophy',tone:'info'}),statChip(stats.due.length+stats.phrasesDue.length,'repasos pendientes',{icon:'review'}));

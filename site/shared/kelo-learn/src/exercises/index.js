@@ -54,6 +54,7 @@ import cumulative from './cumulative.js';
 import adaptiveExam from './adaptive-exam.js';
 import masteryMission from './mastery-mission.js';
 import proSim from './pro-sim.js';
+import cinematicScene from './cinematic-scene.js';
 
 export const ESSENTIAL = [choice, trueFalse, fillBlanks, reconstruct, order, match, flashcard, listenSelect, dictation, decision];
 // Phase 4 simulators (WhatsApp, phone call, customer service, negotiation).
@@ -68,4 +69,6 @@ export const ENGINES_4 = [recall, spotDifference, labelDiagram, slider, conceptM
 export const ENGINES_5 = [processCards, problemSolve, interviewSim, budgetSim, labSim, pronounce, voiceAnswer, intonation, freeChat];
 // Advanced mastery engines (phase 6 batch 4, spec 41–44 and 46–50): the last of the 50.
 export const ENGINES_6 = [factCheck, incompleteCase, defend, teachBot, transfer, cumulative, adaptiveExam, masteryMission, proSim];
-for (const def of [...ESSENTIAL, ...SIMULATIONS, ...ENGINES_2, ...ENGINES_3, ...ENGINES_4, ...ENGINES_5, ...ENGINES_6]) registerExercise(def);
+// Cinematic English bridge (phase 5): scenes of the Academy series played as lessons.
+export const ENGINES_7 = [cinematicScene];
+for (const def of [...ESSENTIAL, ...SIMULATIONS, ...ENGINES_2, ...ENGINES_3, ...ENGINES_4, ...ENGINES_5, ...ENGINES_6, ...ENGINES_7]) registerExercise(def);

@@ -239,3 +239,8 @@ button.kl-spot-cell.on{border-color:var(--kl-accent);background:rgba(76,194,255,
 .kl-phases li{flex:1;text-align:center;padding:6px 4px;border-radius:10px;background:rgba(255,255,255,.05);color:var(--kl-dim);white-space:nowrap}
 .kl-phases li.now{background:rgba(76,194,255,.2);color:var(--kl-text)}.kl-phases li.done{color:var(--kl-ok)}
 .kl-transfer{display:grid;gap:6px;margin-bottom:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--kl-line)}.kl-transfer p{margin:0}
+/* Fase 5 · puente con Cinematic English */
+.kl-cine-place{margin:0 0 6px;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--kl-accent)}
+.kl-cine-narration{margin:0 0 10px;font-size:17px;line-height:1.4;font-style:italic;color:var(--kl-dim)}
+.kl-cine-line{display:grid;gap:4px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.35)}
+.kl-cine-line strong{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#cbbcff}.kl-cine-line span{font-size:19px;font-weight:700}.kl-cine-line small{color:var(--kl-dim)}
