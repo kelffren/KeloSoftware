@@ -1,0 +1,44 @@
+{
+  "task": "20261208-grok-cinematic-trailer-t67u",
+  "agent": "Grok",
+  "model": "grok-build",
+  "branch": "agent/grok/cinematic-trailer",
+  "base": "bac27ef53786cf7c62c192e4712209885958b082",
+  "summary": "Página alterna cinematográfica de KELO Academy en site/academy/trailer, sin reemplazar la academia.",
+  "type": "FINISH",
+  "paths": [
+    "site/academy/trailer/"
+  ],
+  "changes": [
+    "site/academy/trailer/index.html: historia comercial en HTML, con CTA, calculadora, lección y oferta de 7 días por $1",
+    "site/academy/trailer/app.js: KELO Cinematic Engine empaquetado con Three.js MIT, un solo canvas y scroll nativo",
+    "site/academy/trailer/film.css: paleta nocturna y amanecer",
+    "site/academy/trailer/LICENSES.md: Three.js MIT, geometría original, fuentes OFL"
+  ],
+  "undone": [
+    "No hay checkout: el botón abre la academia existente",
+    "No hay evaluación de pronunciación",
+    "La academia principal no se modificó"
+  ],
+  "tests": [
+    {
+      "command": "node --experimental-strip-types --test src/cinematic/salary.test.ts",
+      "result": "PASS",
+      "evidence": "2 pass, 0 fail; $16 vs $22 x 40 h = $12,480 al año"
+    },
+    {
+      "command": "playwright chromium 390x844 http://127.0.0.1:8098/",
+      "result": "PASS",
+      "evidence": "h1 visible, canvas WebGL 390x844, 0 errores de consola; capturas de cocina, metro y amanecer"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-cinematic-trailer-t67u/0001"
+  ],
+  "next": "Conectar el botón de $1 al checkout real cuando exista.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T15:21:07.741Z",
+  "previous": "9a3b01766c3c1542a7fc98b86b177c88108e83d31c2292c55263906321970a25"
+}

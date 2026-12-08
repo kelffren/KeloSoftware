@@ -1,0 +1,24 @@
+{
+  "task": "20261208-grok-cinematic-trailer-t67u",
+  "agent": "Grok",
+  "model": "grok-build",
+  "branch": "agent/grok/cinematic-trailer",
+  "base": "bac27ef53786cf7c62c192e4712209885958b082",
+  "summary": "Página alterna cinematográfica de KELO Academy en site/academy/trailer, sin reemplazar la academia.",
+  "type": "START",
+  "paths": [
+    "site/academy/trailer/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-ingles-para-ganar-mas-t66u/0002"
+  ],
+  "next": "Publicar el tráiler estático y cerrar el ledger.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T15:21:05.740Z",
+  "previous": null
+}
