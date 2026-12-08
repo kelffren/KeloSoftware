@@ -3,175 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#05070A">
-  <meta name="description" content="El inglés cuesta dinero. No saberlo también. Una historia para quien trabaja y quiere más opciones.">
-  <title>KELO Academy — Inglés para Ganar Más</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&family=Outfit:wght@400;500;600&display=swap">
-  <link rel="preload" as="image" href="./frames/kitchen.jpg">
-  <link rel="stylesheet" href="./film.css">
+  <meta name="theme-color" content="#070B12">
+  <meta name="color-scheme" content="dark">
+  <title>Inglés para Ganar Más · KELO Academy</title>
+  <meta name="description" content="Aprende el inglés que necesitas para trabajar, comunicarte y acceder a nuevas oportunidades. Comienza hoy por $1: 7 días de acceso, después $30/mes. Cancela cuando quieras.">
+  <meta property="og:title" content="Inglés para Ganar Más · KELO Academy">
+  <meta property="og:description" content="Tu primer trabajo en Estados Unidos no tiene por qué ser el último. Prueba una lección gratis.">
+  <meta property="og:image" content="../products/english/media/hero-desktop.webp">
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="../products/english/media/hero-mobile.webp" media="(max-width: 899px)">
+  <link rel="preload" as="image" href="../products/english/media/hero-desktop.webp" media="(min-width: 900px)">
+  <link rel="stylesheet" href="../landing-engine/landing.css">
 </head>
 <body>
-  <script>window.KELO_FRAMES="./frames"</script>
-  <div class="film">
-    <a class="skip" href="#oferta">Saltar a la oferta</a>
-    <canvas id="stage" class="stage" aria-hidden="true"></canvas>
-    <div class="vignette" aria-hidden="true"></div>
-    <div class="grain" aria-hidden="true"></div>
-    <header class="topbar">
-      <a class="brand" href="#inicio"><span>KELO Academy</span><small>Inglés para Ganar Más</small></a>
-      <p id="scene-label" class="scene-label">El sacrificio</p>
-      <div class="top-actions">
-        <button id="sound-btn" type="button" class="btn btn-ghost" aria-pressed="false">Sonido</button>
-        <a class="btn btn-gold js-cta" data-place="header" href="https://kelffren.github.io/KeloSoftware/academy/">Empezar por $1</a>
-      </div>
-    </header>
-    <div class="rail" aria-hidden="true"><span id="rail-bar"></span></div>
-    <main id="story">
-      <section id="inicio" class="scene" data-scene="sacrifice" data-from="0" data-to="0.12" style="min-height:140vh">
-        <div class="sticky-copy">
-          <p class="eyebrow">El sacrificio</p>
-          <h1 class="title">¿Cuántos años más vas a trabajar así?</h1>
-          <p class="lede">Tu esfuerzo merece mejores oportunidades.</p>
-          <a class="btn btn-gold js-cta" data-place="hero" href="https://kelffren.github.io/KeloSoftware/academy/">Quiero empezar a aprender inglés</a>
-        </div>
-      </section>
-      <section class="scene" data-scene="routine" data-from="0.12" data-to="0.25" style="min-height:150vh">
-        <div class="sticky-copy">
-          <p class="eyebrow">La rutina</p>
-          <h2 class="title">Trabajas. Pagas cuentas. Llegas agotado. Y mañana vuelves a empezar.</h2>
-          <p class="lede">El tiempo va a pasar de todas formas. La pregunta es qué vas a hacer con él.</p>
-        </div>
-      </section>
-      <section class="scene" data-scene="price" data-from="0.25" data-to="0.4" style="min-height:210vh">
-        <div class="sticky-copy dense-copy">
-          <h2 class="title">El inglés cuesta dinero. No saberlo también.</h2>
-          <p class="lede">Mueve los números. Esto es una simulación, no una promesa.</p>
-          <form class="calc" onsubmit="return false">
-            <div class="fields">
-              <label>Lo que ganas por hora<input id="wage-current" inputmode="decimal" value="16"></label>
-              <label>Lo que podría pagar otro puesto<input id="wage-target" inputmode="decimal" value="22"></label>
-              <label>Horas a la semana<input id="wage-hours" inputmode="decimal" value="40"></label>
-            </div>
-            <p class="result-kicker">Diferencia ilustrativa</p>
-            <p class="result" id="gap-year">$12,480</p>
-            <p class="result-caption">al año, si la diferencia se mantuviera</p>
-            <dl class="splits">
-              <div><dt>A la semana</dt><dd id="gap-week">$240</dd></div>
-              <div><dt>Al mes</dt><dd id="gap-month">$1,040</dd></div>
-              <div><dt>En cinco años</dt><dd id="gap-five">$62,400</dd></div>
-            </dl>
-            <p id="gap-note" class="fine">Simulación ilustrativa. No es una predicción ni una garantía de ingresos.</p>
-          </form>
-        </div>
-      </section>
-      <section class="scene" data-scene="doors" data-from="0.4" data-to="0.52" style="min-height:150vh">
-        <div class="sticky-copy">
-          <p class="eyebrow">Las oportunidades</p>
-          <h2 class="title">No permitas que el idioma sea una barrera entre tú y tus oportunidades.</h2>
-          <p class="lede">Entrevistas. Clientes. Tu supervisor. Un aumento. Otra puerta.</p>
-        </div>
-      </section>
-      <section class="scene" data-scene="dawn" data-from="0.52" data-to="0.62" style="min-height:140vh">
-        <div class="sticky-copy">
-          <p class="eyebrow">El amanecer</p>
-          <h2 class="title">Tu primer trabajo en Estados Unidos no tiene por qué ser el último.</h2>
-          <p class="lede">Llegaste buscando una vida mejor. El idioma no tiene que ser el techo.</p>
-        </div>
-      </section>
-      <section class="scene" data-scene="product" data-from="0.62" data-to="0.75" style="min-height:150vh">
-        <div class="sticky-copy">
-          <p class="eyebrow">KELO Academy</p>
-          <h2 class="title">Aprende el inglés que necesitas para avanzar.</h2>
-          <p class="lede">Treinta días de conversación para el trabajo. No es un curso académico. No prometemos fluidez de un día para otro.</p>
-        </div>
-      </section>
-      <section class="scene" data-scene="lesson" data-from="0.75" data-to="0.85" style="min-height:220vh">
-        <div class="sticky-copy lesson-copy">
-          <p class="eyebrow">Prueba el método</p>
-          <h2 class="title">I would like to apply for this position.</h2>
-          <p class="lede">Quiero solicitar este puesto.</p>
-          <div class="words">
-            <button type="button" class="js-word" data-word="I">I</button>
-            <button type="button" class="js-word" data-word="would">would</button>
-            <button type="button" class="js-word" data-word="like">like</button>
-            <button type="button" class="js-word" data-word="to">to</button>
-            <button type="button" class="js-word" data-word="apply">apply</button>
-            <button type="button" class="js-word" data-word="for">for</button>
-            <button type="button" class="js-word" data-word="this">this</button>
-            <button type="button" class="js-word" data-word="position">position</button>
-          </div>
-          <p id="word-gloss" class="gloss">Toca una palabra para ver qué hace en la frase.</p>
-          <div class="row">
-            <button type="button" class="btn btn-gold js-speak" data-text="I would like to apply for this position.">Escuchar</button>
-            <button type="button" class="btn btn-ghost js-speak" data-text="I would like to apply for this position.">Repetir</button>
-          </div>
-          <fieldset class="quiz">
-            <legend>¿Qué significa?</legend>
-            <button type="button" class="js-quiz" data-quiz="1" data-correct="1">Quiero solicitar este puesto.</button>
-            <button type="button" class="js-quiz" data-quiz="1" data-correct="0" data-wrong="Esa pregunta es para encontrar un lugar, no para pedir un trabajo.">¿Dónde está el baño?</button>
-            <button type="button" class="js-quiz" data-quiz="1" data-correct="0" data-wrong="Eso se dice al pagar en un restaurante, no en una entrevista.">La cuenta, por favor.</button>
-            <p id="lesson-feedback-1" class="fine" role="status"></p>
-          </fieldset>
-          <h3 class="subhead">Could we discuss my salary?</h3>
-          <p class="lede">¿Podríamos hablar de mi salario?</p>
-          <div class="words">
-            <button type="button" class="js-word" data-word="Could">Could</button>
-            <button type="button" class="js-word" data-word="we">we</button>
-            <button type="button" class="js-word" data-word="discuss">discuss</button>
-            <button type="button" class="js-word" data-word="my">my</button>
-            <button type="button" class="js-word" data-word="salary">salary</button>
-          </div>
-          <button type="button" class="btn btn-ghost js-speak" data-text="Could we discuss my salary?">Escuchar esta frase</button>
-          <fieldset class="quiz">
-            <legend>¿Cuál es la idea?</legend>
-            <button type="button" class="js-quiz" data-quiz="2" data-correct="1">¿Podríamos hablar de mi salario?</button>
-            <button type="button" class="js-quiz" data-quiz="2" data-correct="0" data-wrong="Eso pregunta un horario, no un salario.">¿A qué hora cierran?</button>
-            <button type="button" class="js-quiz" data-quiz="2" data-correct="0" data-wrong="Eso pide agua. La frase de arriba pide hablar de dinero.">Necesito un vaso de agua.</button>
-            <p id="lesson-feedback-2" class="fine" role="status"></p>
-          </fieldset>
-          <p id="speak-note" class="fine">El audio usa la voz del teléfono. No calificamos tu pronunciación: todavía no hay un motor de voz conectado.</p>
-        </div>
-      </section>
-      <section class="scene" data-scene="plan" data-from="0.85" data-to="0.94" style="min-height:180vh">
-        <div class="sticky-copy">
-          <p class="eyebrow">30 días</p>
-          <h2 class="title">Un plan corto, con un objetivo concreto.</h2>
-          <p class="lede">Son metas de estudio, no garantías de empleo ni de salario.</p>
-          <ol class="plan">
-            <li><button type="button" class="js-week" aria-expanded="true">Semana 1 · Lo esencial</button><p>Presentarte, saludar, pedir y pronunciar frases cortas del trabajo. Objetivo: que te entiendan en lo básico.</p></li>
-            <li><button type="button" class="js-week" aria-expanded="false">Semana 2 · En el trabajo</button><p hidden>Hablar con un supervisor, un compañero o un cliente sobre turnos, tareas y problemas concretos.</p></li>
-            <li><button type="button" class="js-week" aria-expanded="false">Semana 3 · Oído y respuesta</button><p hidden>Entender preguntas frecuentes y contestar sin leer. Objetivo: dejar de traducir palabra por palabra.</p></li>
-            <li><button type="button" class="js-week" aria-expanded="false">Semana 4 · Situaciones reales</button><p hidden>Entrevista, pedir un cambio y practicar «I would like to apply for this position». Evaluación funcional, no un diploma.</p></li>
-          </ol>
-        </div>
-      </section>
-      <section id="oferta" class="scene" data-scene="offer" data-from="0.94" data-to="1" style="min-height:230vh">
-        <div class="sticky-copy offer-copy">
-          <p class="eyebrow">Empieza hoy</p>
-          <h2 class="title">Tu futuro empieza con una conversación.</h2>
-          <p class="price"><strong>7 días por $1</strong><span>Después, $30 al mes.</span></p>
-          <a class="btn btn-gold btn-large js-cta" data-place="offer" href="https://kelffren.github.io/KeloSoftware/academy/">Quiero empezar a aprender inglés</a>
-          <a class="text-link" href="https://kelffren.github.io/KeloSoftware/academy/cinematic-english/">Ver una lección del curso</a>
-          <ul class="terms">
-            <li>Renueva cada mes hasta que canceles.</li>
-            <li>Puedes cancelar cuando quieras, antes del siguiente cobro. El acceso sigue hasta el fin del periodo ya pagado.</li>
-            <li>El objetivo son conversaciones de trabajo en 30 días, no fluidez completa ni un empleo garantizado.</li>
-            <li>Esta página todavía no cobra. El botón abre la academia. Cuando el pago esté conectado, aquí se usará ese mismo sistema.</li>
-          </ul>
-          <div class="faq">
-            <details><summary>¿Para quién es?</summary><p>Para quien ya trabaja — cocina, construcción, reparto, limpieza, servicio — y el inglés le cierra puertas mejores.</p></details>
-            <details><summary>¿Qué no prometemos?</summary><p>No prometemos fluidez, un aumento ni un trabajo. La calculadora es un ejemplo para pensar, no un contrato.</p></details>
-            <details><summary>¿Cómo cancelo?</summary><p>Cuando el cobro esté activo, cancelas desde tu cuenta antes de la renovación. No hay letra pequeña de permanencia.</p></details>
-          </div>
-        </div>
-      </section>
-    </main>
-    <div class="dock">
-      <a class="btn btn-gold js-cta" data-place="dock" href="#oferta">Ver la oferta</a>
-    </div>
+  <!-- KELO Landing Engine: the whole page is rendered from ../products/english/product.json (see docs/KELO-LANDING-ENGINE.md). -->
+  <div id="landing">
+    <noscript><main style="padding:96px 20px;max-width:640px;margin:auto"><h1>Inglés para Ganar Más</h1><p>Aprende el inglés que necesitas para trabajar, comunicarte y acceder a nuevas oportunidades.</p><p>Comienza hoy por $1. 7 días de acceso. Después $30/mes. Cancela cuando quieras.</p><p><a href="../?view=ganar-mas" style="color:#78B7FF">Abrir el curso</a> · <a href="./film/" style="color:#78B7FF">Ver el tráiler</a></p></main></noscript>
   </div>
-  <script type="module" src="./app.js"></script>
+  <script type="module">
+    import { mountLanding } from '../landing-engine/index.mjs';
+    import { CHECKOUT_URL, checkoutTarget, plan30 } from '../ganar-mas-model.mjs';
+    const root = document.getElementById('landing');
+    try {
+      const product = await (await fetch('../products/english/product.json')).json();
+      mountLanding(root, product, {
+        assetBase: '../products/english/',
+        checkoutUrl: checkoutTarget(CHECKOUT_URL),   // empty today → the sheet says payments are not active yet
+        planDays: plan30().days,                      // the real 30-day plan of the course
+        lessonsBase: '../learn/lessons/',
+        academyBase: '../',
+      });
+    } catch (e) {
+      root.innerHTML = '<main style="padding:96px 20px;max-width:640px;margin:auto"><h1>Inglés para Ganar Más</h1><p>No se pudo cargar la página. <a href="" style="color:#78B7FF">Reintentar</a> o <a href="../?view=ganar-mas" style="color:#78B7FF">abrir el curso</a>.</p></main>';
+      console.error(e);
+    }
+  </script>
 </body>
 </html>
