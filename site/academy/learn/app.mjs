@@ -1,7 +1,7 @@
 // KELO Academy · Entrenamiento interactivo. Lists the kelo-learn lessons, plays one with the shared player and
 // saves the real result in the Academy guest store. Route: #<lessonId> opens a lesson, empty hash = list.
 import { mountLesson } from '../../shared/kelo-learn/src/ui.js';
-import { validateLesson, listExercises } from '../../shared/kelo-learn/src/index.js';
+import { validateLesson, listExercises, planLesson, reviewLesson, dueItems, weakSpots, skillOf, REVIEW_ID } from '../../shared/kelo-learn/src/index.js';
 import { playSpeech, unlockAudio } from '../../shared/kelo-visual/src/speech.js';
 import { sfx, isMuted } from '../sfx.mjs';
 import { recordLesson, learnStats, openStore } from './progress.mjs';
@@ -40,6 +40,20 @@ function home() {
   const sum = el('div', undefined, 'kl-stats kl-summary');
   for (const [v, l] of [[stats.xp + ' XP', 'mejor resultado'], [stats.mastered + '/' + lessons.length, 'dominadas'], [String(stats.due.length), 'para repasar']]) { const x = el('div', undefined, 'kl-stat'); x.append(el('strong', v), el('span', l)); sum.append(x); }
   stage.append(sum);
+  /* smart review (phase 3): real due exercises from the SM-2 memory */
+  const memory = state.learn?.memory || {}, due = dueItems(memory).length;
+  if (due) {
+    const r = el('button', undefined, 'kl-lesson kl-review'); r.type = 'button';
+    r.append(el('span', 'REPASO INTELIGENTE', 'kl-tag'), el('h2', due + (due === 1 ? ' ejercicio para repasar hoy' : ' ejercicios para repasar hoy')), el('p', 'Justo antes de que se te olviden. Máximo 8 por sesión.'));
+    r.setAttribute('aria-label', 'Empezar repaso inteligente, ' + due + ' pendientes');
+    r.addEventListener('click', () => { unlockAudio(window); location.hash = REVIEW_ID; });
+    stage.append(r);
+  }
+  const weak = weakSpots(memory);
+  if (weak.length) {
+    const w = el('div', undefined, 'kl-weakspots'); w.append(el('p', 'Tus puntos débiles', 'kl-sub'));
+    const row = el('div', undefined, 'kl-row'); for (const t of weak) row.append(el('span', t.title + ' · ' + Math.round(t.rate * 100) + ' % errores', 'kl-pill due')); w.append(row); stage.append(w);
+  }
   const list = el('div', undefined, 'kl-lessons');
   for (const l of lessons) {
     const p = state.learn?.lessons?.[l.id];
@@ -50,6 +64,8 @@ function home() {
     if (p?.mastered) row.append(el('span', 'Dominada · ' + p.best + ' %', 'kl-pill done'));
     else if (p) row.append(el('span', 'Mejor: ' + p.best + ' %', 'kl-pill'));
     if (p && p.due <= Date.now()) row.append(el('span', 'Repaso pendiente', 'kl-pill due'));
+    const skill = skillOf(memory, l);
+    if (skill.level !== 'nuevo') row.append(el('span', 'Nivel: ' + skill.level, 'kl-pill'));
     b.append(row);
     b.setAttribute('aria-label', 'Empezar ' + l.title + ', ' + l.course);
     b.addEventListener('click', () => { unlockAudio(window); location.hash = l.id; });
@@ -61,12 +77,14 @@ function home() {
   app.replaceChildren(shell);
 }
 
-function play(lesson) {
+function play(source) {
+  // Adaptive plan: first time the full lesson; later only what is weak or due (min 5), weak items with hint open.
+  const lesson = source.id === REVIEW_ID ? source : planLesson(source, store.get().learn?.memory || {});
   document.title = lesson.title + ' · KELO Academy';
   mountLesson(app, lesson, {
     sound: id => sfx(id),
     speak,
-    onFinish: summary => { store.save(recordLesson(store.get(), summary)); },
+    onFinish: summary => { store.save(recordLesson(store.get(), summary, Date.now(), lesson)); },
     onExit: () => { location.hash = ''; },
   });
   window.scrollTo(0, 0);
@@ -74,7 +92,7 @@ function play(lesson) {
 
 function route() {
   const id = decodeURIComponent(location.hash.slice(1));
-  const lesson = lessons.find(l => l.id === id);
+  const lesson = id === REVIEW_ID ? reviewLesson(lessons, store.get().learn?.memory || {}) : lessons.find(l => l.id === id);
   if (lesson) play(lesson); else home();
 }
 

@@ -23,6 +23,7 @@
 .kl-card-main.enter{animation:kl-rise .42s cubic-bezier(.2,.8,.2,1) both}
 .kl-label{margin:0 0 10px;font-size:12px;color:var(--kl-dim);letter-spacing:.06em}
 .kl-tag{color:var(--kl-accent);font-weight:700;letter-spacing:.1em;font-size:12px}
+.kl-adaptive{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(52,211,153,.1);color:#9ff0cf;font-size:13px}
 .kl-retry{color:var(--kl-warn);font-weight:600}
 .kl-headline{font-size:28px;line-height:1.12;margin:4px 0 10px;letter-spacing:-.02em;font-weight:750}
 .kl-prompt{font-size:17px;line-height:1.45;margin:0 0 14px;color:#dfe7ec}

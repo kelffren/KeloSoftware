@@ -7,7 +7,7 @@ Orden t60u (2026-12-08): convertir cada lección de KELO Academy en entrenamient
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Motor universal (registro, esquema JSON, runner con vidas/XP/dominio), 10 ejercicios esenciales, lecciones «En el taller mecánico» (KELO English) y «Está muy caro» (Ventas) | **Hecho** (este PR) |
-| 3 | Dificultad adaptativa y repetición espaciada por ejercicio (local) | Pendiente |
+| 3 | Dificultad adaptativa y repetición espaciada por ejercicio (local): `adaptive.js` SM-2, sesión adaptada, pista guiada, Repaso inteligente, puntos débiles | **Hecho** |
 | 4 | Simulaciones WhatsApp, llamada (TTS + Web Speech con respaldo escrito), atención al cliente y negociación | Pendiente |
 | 2 | Editor visual de lecciones (solo admin) | Pendiente |
 | 5–6 | Experiencia cinematográfica completa y los 50 motores | Pendiente |

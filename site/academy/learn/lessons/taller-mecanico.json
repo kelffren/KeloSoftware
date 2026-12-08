@@ -10,85 +10,15 @@
   "hearts": 5,
   "passMastery": 0.8,
   "exercises": [
-    {
-      "id": "no-arranca", "type": "choice", "scene": "SIMULACIÓN", "title": "En el taller mecánico",
-      "headline": "My car won’t start.",
-      "prompt": "Tu carro no arranca. ¿Cómo se lo explicarías al mecánico?",
-      "options": ["My car doesn’t want.", "My car won’t start.", "My car is not walking."],
-      "answer": 1, "speak": true,
-      "explain": "«Won’t start» = no arranca. En inglés un carro no «quiere» ni «camina»: se dice start (arrancar) y run (funcionar)."
-    },
-    {
-      "id": "bateria", "type": "listen-select",
-      "prompt": "El mecánico revisa el carro y dice…",
-      "say": "The battery is dead.",
-      "options": ["La batería está descargada.", "El motor está roto.", "La llanta está pinchada."],
-      "answer": 0,
-      "explain": "«Dead battery» es batería descargada o muerta. Es la causa más común cuando el carro no arranca."
-    },
-    {
-      "id": "piezas", "type": "match",
-      "prompt": "Une cada pieza con su nombre en español.",
-      "pairs": [["battery", "batería"], ["tire", "llanta"], ["brakes", "frenos"], ["engine", "motor"]],
-      "explain": "Battery = batería, tire = llanta, brakes = frenos, engine = motor. Son las cuatro palabras que más vas a oír en un taller."
-    },
-    {
-      "id": "llanta", "type": "fill-blanks",
-      "prompt": "Se te pinchó una llanta. Completa la frase.",
-      "text": "I have a ___ tire.",
-      "blanks": [["flat"]],
-      "bank": ["flat", "dead", "broken"],
-      "say": "I have a flat tire.",
-      "explain": "Una llanta pinchada es «a flat tire». «Dead» se usa para la batería y «broken» para algo roto."
-    },
-    {
-      "id": "frenos", "type": "reconstruct",
-      "prompt": "Pídele al mecánico: «¿Puede revisar los frenos?»",
-      "answer": "Can you check the brakes?",
-      "extra": ["do", "see"],
-      "speak": true,
-      "explain": "«Can you check…?» es la forma educada y directa de pedir una revisión."
-    },
-    {
-      "id": "precio", "type": "true-false",
-      "statement": "«How much will it cost?» sirve para preguntar cuánto costará la reparación.",
-      "say": "How much will it cost?",
-      "answer": true,
-      "reasons": ["«Cost» habla de precio y «will» de algo futuro.", "«Will» indica que la reparación ya se hizo.", "Es una pregunta sobre la hora de entrega."],
-      "reason": 0,
-      "explain": "«How much will it cost?» = ¿cuánto costará? Úsala siempre antes de aceptar una reparación."
-    },
-    {
-      "id": "dialogo", "type": "order",
-      "prompt": "Ordena la conversación en el taller.",
-      "items": ["Hi, my car won’t start.", "Let me take a look.", "The battery is dead.", "How much will it cost?", "About eighty dollars."],
-      "explain": "Primero explicas el problema, el mecánico revisa, te da el diagnóstico, preguntas el precio y te responde."
-    },
-    {
-      "id": "listo", "type": "dictation",
-      "prompt": "Escucha y escribe la pregunta para saber cuándo estará listo.",
-      "say": "When will it be ready?",
-      "explain": "«When will it be ready?» = ¿cuándo estará listo? «Ready» se pronuncia «redi»."
-    },
-    {
-      "id": "ruido", "type": "flashcard",
-      "front": "It makes a strange noise.",
-      "back": "Hace un ruido extraño.",
-      "say": "It makes a strange noise.",
-      "explain": "«It makes a strange noise» te sirve para cualquier ruido raro: frenos, motor o suspensión."
-    },
-    {
-      "id": "hoy", "type": "decision", "scene": "SIMULACIÓN",
-      "situation": "El mecánico dice: «It will be ready tomorrow afternoon». Necesitas el carro hoy para ir a trabajar.",
-      "say": "It will be ready tomorrow afternoon.",
-      "prompt": "¿Qué le respondes?",
-      "choices": [
-        { "text": "I need it today. Is that possible?", "quality": "best", "consequence": "El mecánico revisa la agenda y te ofrece recogerlo hoy a las 5 pm." },
-        { "text": "OK.", "quality": "ok", "consequence": "Te quedas sin carro hasta mañana por la tarde." },
-        { "text": "Tomorrow is bad. You are bad.", "quality": "bad", "consequence": "El mecánico se ofende y la conversación se enfría." }
-      ],
-      "speak": true,
-      "explain": "Di lo que necesitas y pregunta si es posible: «I need it today. Is that possible?». Es claro y educado."
-    }
+    {"id": "no-arranca", "type": "choice", "scene": "SIMULACIÓN", "title": "En el taller mecánico", "headline": "My car won’t start.", "prompt": "Tu carro no arranca. ¿Cómo se lo explicarías al mecánico?", "options": ["My car doesn’t want.", "My car won’t start.", "My car is not walking."], "answer": 1, "speak": true, "explain": "«Won’t start» = no arranca. En inglés un carro no «quiere» ni «camina»: se dice start (arrancar) y run (funcionar).", "difficulty": 1, "hint": "«Start» = arrancar. Busca el verbo que se usa con motores."},
+    {"id": "bateria", "type": "listen-select", "prompt": "El mecánico revisa el carro y dice…", "say": "The battery is dead.", "options": ["La batería está descargada.", "El motor está roto.", "La llanta está pinchada."], "answer": 0, "explain": "«Dead battery» es batería descargada o muerta. Es la causa más común cuando el carro no arranca.", "difficulty": 1, "hint": "«Battery» suena casi igual que en español."},
+    {"id": "piezas", "type": "match", "prompt": "Une cada pieza con su nombre en español.", "pairs": [["battery", "batería"], ["tire", "llanta"], ["brakes", "frenos"], ["engine", "motor"]], "explain": "Battery = batería, tire = llanta, brakes = frenos, engine = motor. Son las cuatro palabras que más vas a oír en un taller.", "difficulty": 1},
+    {"id": "llanta", "type": "fill-blanks", "prompt": "Se te pinchó una llanta. Completa la frase.", "text": "I have a ___ tire.", "blanks": [["flat"]], "bank": ["flat", "dead", "broken"], "say": "I have a flat tire.", "explain": "Una llanta pinchada es «a flat tire». «Dead» se usa para la batería y «broken» para algo roto.", "difficulty": 2, "hint": "Piensa en una llanta «plana», sin aire."},
+    {"id": "frenos", "type": "reconstruct", "prompt": "Pídele al mecánico: «¿Puede revisar los frenos?»", "answer": "Can you check the brakes?", "extra": ["do", "see"], "speak": true, "explain": "«Can you check…?» es la forma educada y directa de pedir una revisión.", "difficulty": 2, "hint": "Empieza con «Can you…» y termina con «the brakes»."},
+    {"id": "precio", "type": "true-false", "statement": "«How much will it cost?» sirve para preguntar cuánto costará la reparación.", "say": "How much will it cost?", "answer": true, "reasons": ["«Cost» habla de precio y «will» de algo futuro.", "«Will» indica que la reparación ya se hizo.", "Es una pregunta sobre la hora de entrega."], "reason": 0, "explain": "«How much will it cost?» = ¿cuánto costará? Úsala siempre antes de aceptar una reparación.", "difficulty": 2, "hint": "«How much» siempre pregunta por cantidad o precio."},
+    {"id": "dialogo", "type": "order", "prompt": "Ordena la conversación en el taller.", "items": ["Hi, my car won’t start.", "Let me take a look.", "The battery is dead.", "How much will it cost?", "About eighty dollars."], "explain": "Primero explicas el problema, el mecánico revisa, te da el diagnóstico, preguntas el precio y te responde.", "difficulty": 2, "hint": "Primero habla el cliente, al final se dice el precio."},
+    {"id": "listo", "type": "dictation", "prompt": "Escucha y escribe la pregunta para saber cuándo estará listo.", "say": "When will it be ready?", "explain": "«When will it be ready?» = ¿cuándo estará listo? «Ready» se pronuncia «redi».", "difficulty": 3, "hint": "Son 5 palabras y empieza con «When»."},
+    {"id": "ruido", "type": "flashcard", "front": "It makes a strange noise.", "back": "Hace un ruido extraño.", "say": "It makes a strange noise.", "explain": "«It makes a strange noise» te sirve para cualquier ruido raro: frenos, motor o suspensión.", "difficulty": 2},
+    {"id": "hoy", "type": "decision", "scene": "SIMULACIÓN", "situation": "El mecánico dice: «It will be ready tomorrow afternoon». Necesitas el carro hoy para ir a trabajar.", "say": "It will be ready tomorrow afternoon.", "prompt": "¿Qué le respondes?", "choices": [{"text": "I need it today. Is that possible?", "quality": "best", "consequence": "El mecánico revisa la agenda y te ofrece recogerlo hoy a las 5 pm."}, {"text": "OK.", "quality": "ok", "consequence": "Te quedas sin carro hasta mañana por la tarde."}, {"text": "Tomorrow is bad. You are bad.", "quality": "bad", "consequence": "El mecánico se ofende y la conversación se enfría."}], "speak": true, "explain": "Di lo que necesitas y pregunta si es posible: «I need it today. Is that possible?». Es claro y educado.", "difficulty": 3, "hint": "Di lo que necesitas y pregunta si es posible."}
   ]
 }

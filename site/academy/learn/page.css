@@ -17,3 +17,5 @@ html,body{margin:0;background:#0b0f12;color:#f3f6f8}
 .kl-pill.due{background:rgba(255,200,87,.18);color:#ffd98a}
 .kl-back{display:inline-flex;align-items:center;gap:6px;color:#9aa7b1;text-decoration:none;min-height:44px;padding:0 6px}
 .kl-types{margin-top:24px;color:#9aa7b1;font-size:13px;line-height:1.6}
+.kl-review{margin:0 0 16px;background:linear-gradient(150deg,rgba(52,211,153,.18),rgba(76,194,255,.1) 60%,rgba(255,255,255,.03))!important;border-color:rgba(52,211,153,.35)}
+.kl-weakspots{margin:0 0 18px}

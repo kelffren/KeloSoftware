@@ -25,14 +25,14 @@ export function createRunner(lesson, { now = () => Date.now(), hearts } = {}) {
   const queue = lesson.exercises.map(ex => ex.id);           // ids still to play, in order
   const items = new Map(lesson.exercises.map(ex => [ex.id, { id: ex.id, type: ex.type, attempts: 0, correct: false, firstTry: false, ms: 0, hints: 0, answers: [] }]));
   const retried = new Set();
-  let pos = 0, left = maxHearts, xp = 0, streak = 0, bestStreak = 0, shownAt = now(), locked = false, failed = false;
+  let pos = 0, left = maxHearts, xp = 0, streak = 0, misses = 0, bestStreak = 0, shownAt = now(), locked = false, failed = false;
 
   const current = () => (pos < queue.length && !failed ? byId.get(queue[pos]) : null);
   const finished = () => !current();
 
   function state() {
     const ex = current();
-    return { exercise: ex, step: Math.min(pos + 1, queue.length), total: queue.length, done: pos, hearts: left, maxHearts, xp, streak, finished: finished(), failed, awaitingNext: locked, isRetry: !!ex && retried.has(ex.id) && items.get(ex.id).attempts > 0 };
+    return { exercise: ex, step: Math.min(pos + 1, queue.length), total: queue.length, done: pos, hearts: left, maxHearts, xp, streak, misses, finished: finished(), failed, awaitingNext: locked, isRetry: !!ex && retried.has(ex.id) && items.get(ex.id).attempts > 0 };
   }
 
   /**
@@ -52,9 +52,9 @@ export function createRunner(lesson, { now = () => Date.now(), hearts } = {}) {
     if (verdict.correct) {
       item.correct = true; item.firstTry = item.firstTry || first;
       gained = first ? XP_FIRST_TRY : XP_RETRY; xp += gained;
-      streak++; bestStreak = Math.max(bestStreak, streak);
+      streak++; misses = 0; bestStreak = Math.max(bestStreak, streak);
     } else {
-      streak = 0;
+      streak = 0; misses++;
       if (def.graded) { left--; heartLost = true; }
       if (!retried.has(ex.id)) { retried.add(ex.id); queue.push(ex.id); requeued = true; }
       if (left <= 0) failed = true;

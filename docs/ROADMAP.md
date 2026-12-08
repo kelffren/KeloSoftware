@@ -130,3 +130,5 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 - 2026-12-06 UTC: PR #123, Modular checks 47646293966 PASS (Chromium 320/390/1280, 10/10 Node, Academy y Turbo), Inbox CI 47646293964 PASS. El verificador global Agent Ledger 47646293999 falla por FINISH ajeno preexistente `20261206-muse-academy-cinematic-english-05/0002` sin tests; historial ajeno preservado. Validación propia aislada; recepción real en iPhone pendiente.
 
 - KELO Learn (2026-12-08): fase 1 hecha (motor + 10 ejercicios + 2 lecciones). Siguiente: fase 3 adaptativa/SRS por ejercicio, fase 4 simulaciones (WhatsApp, llamada, atención, negociación), fase 2 editor visual admin, después los 50 motores. Unificar XP con Academy tras PR #125. [Guía](KELO-LEARN-ENGINE.md).
+
+- KELO Learn fase 3 hecha (2026-12-08): adaptativo + repaso espaciado por ejercicio, local. Siguiente: fase 4 simulaciones (WhatsApp, llamada, atención, negociación) y fase 2 editor admin.

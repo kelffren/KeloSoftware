@@ -44,14 +44,14 @@ def answer(page, ex, wrong=False):
         page.get_by_role('textbox', name='Escribe lo que oyes').fill(ex['say'])
     page.get_by_role('button', name='Comprobar').click()
 
-def play(page, lesson, wrong_first=False, shots=None):
-    byid = {e['id']: e for e in lesson['exercises']}
+def play(page, lesson, wrong_first=False, shots=None, expect=None, find=None):
     page.goto(BASE + '#' + lesson['id'])
     page.locator('.kl-card-main').wait_for()
     seen, first = 0, True
     while True:
         if page.locator('.kl-finish').count(): break
-        ex = next(e for e in lesson['exercises'] if page.locator('.kl-card-main').get_attribute('data-ex') == e['id'])
+        cur = page.locator('.kl-card-main').get_attribute('data-ex')
+        ex = find(cur) if find else next(e for e in lesson['exercises'] if cur == e['id'])
         if shots and first: shots('start')
         wrong = wrong_first and first
         answer(page, ex, wrong)
@@ -66,7 +66,7 @@ def play(page, lesson, wrong_first=False, shots=None):
         page.get_by_role('button', name=re.compile('Continuar|Ver resultado')).click()
         first = False; seen += 1
         assert seen < 30
-    assert seen == len(lesson['exercises']) + (1 if wrong_first else 0), seen
+    assert seen == (expect or len(lesson['exercises'])) + (1 if wrong_first else 0), seen
     return page.locator('.kl-finish').inner_text()
 
 with sync_playwright() as p:
@@ -96,6 +96,26 @@ with sync_playwright() as p:
         assert 'Dominada' in page.locator('.kl-lesson').first.inner_text()
         text = play(page, ventas, shots=lambda n: shot(page, 'learn-ventas-' + n + '.png'))
         assert 'LECCIÓN DOMINADA' in text and '100 XP' in text, text
+        # phase 3: SM-2 memory saved per exercise; replay is adapted (only 5 of 10, author order)
+        mem = page.evaluate("JSON.parse(localStorage.getItem('kelo-academy-guest-v1')).learn.memory")
+        assert len(mem) == 20 and mem['taller-mecanico/no-arranca']['errors'] == 1 and mem['taller-mecanico/no-arranca']['lastQ'] == 3, len(mem)
+        page.goto(BASE); page.get_by_role('heading', name='Entrenamiento').wait_for()
+        assert 'Nivel: seguro' in page.locator('.kl-lesson').first.inner_text()
+        page.goto(BASE + '#ventas-objecion-precio'); page.locator('.kl-adaptive').wait_for()
+        assert 'Sesión adaptada a ti: 5 de 10' in page.locator('.kl-adaptive').inner_text()
+        shot(page, 'learn-adaptive.png')
+        text = play(page, ventas, expect=5)
+        assert 'LECCIÓN DOMINADA' in text, text
+        # «tomorrow»: move every due date to the past → smart review with 8 real due exercises
+        page.evaluate("""() => { const k = 'kelo-academy-guest-v1', s = JSON.parse(localStorage.getItem(k));
+          for (const r of Object.values(s.learn.memory)) r.due = Date.now() - 1000; localStorage.setItem(k, JSON.stringify(s)); }""")
+        page.goto(BASE); page.get_by_role('button', name=re.compile('Empezar repaso inteligente, 20 pendientes')).wait_for()
+        shot(page, 'learn-review-home.png')
+        allx = {l['id'] + '--' + e['id']: dict(e) for l in (taller, ventas) for e in l['exercises']}
+        text = play(page, {'id': 'repaso-inteligente', 'exercises': []}, expect=8, find=lambda cur: allx[cur])
+        assert 'Repaso inteligente' in page.locator('.kl-meta').inner_text()
+        page.get_by_role('button', name='Terminar').click()
+        page.get_by_role('button', name=re.compile('12 pendientes')).wait_for()
         page.goto('http://localhost:8872/academy/')
         page.get_by_text('Explora cursos', exact=True).wait_for()
         card = page.get_by_role('region', name='Entrenamiento interactivo')
@@ -106,6 +126,6 @@ with sync_playwright() as p:
         page.get_by_role('heading', name='Entrenamiento').wait_for()
         assert not errors, errors
         assert not bad, bad
-        print('PASS kelo-learn 390x844: 2 lessons, 10 engines, wrong answer + retry, feedback, audio, progress, Explorar card')
+        print('PASS kelo-learn 390x844: 2 lessons, 10 engines, wrong answer + retry, feedback, audio, progress, adaptive replay 5/10, smart review 8 due, Explorar card')
     finally:
         b.close()

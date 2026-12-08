@@ -73,6 +73,7 @@ export function mountLesson(root, lesson, { sound = () => {}, speak = async () =
     label.append(el('span', (ex.scene || CATEGORY_LABEL[def.category] || def.title.toUpperCase()), 'kl-tag'), el('span', ' · ' + (ex.title || lesson.title)));
     if (s.isRetry) label.append(el('span', ' · Repaso', 'kl-retry'));
     card.append(label);
+    if (s.done === 0 && lesson.adaptive?.skipped) card.append(el('p', 'Sesión adaptada a ti: ' + s.total + ' de ' + (s.total + lesson.adaptive.skipped) + ' ejercicios. Saltamos los que ya dominas.', 'kl-adaptive'));
     if (ex.headline) card.append(el('h2', ex.headline, 'kl-headline'));
     view = def.render({ ...ex, lang: ex.lang || lesson.lang }, ctx);
     card.append(view.node);
@@ -83,6 +84,9 @@ export function mountLesson(root, lesson, { sound = () => {}, speak = async () =
     }
     stage.replaceChildren(card);
     hintsUsed = 0;
+    // Adaptive scaffolding: weak item (planLesson assist) or 2 misses in a row → start with the hint open.
+    const helper = card.querySelector('.kl-hint');
+    if (helper && (ex.assist || s.misses >= 2)) { helper.open = true; hintsUsed = 1; helper.querySelector('summary').textContent = 'Pista (te ayudo con esta)'; }
     foot.hidden = !!def.autoSubmit;
     check.textContent = 'Comprobar'; check.disabled = true;
     stage.focus({ preventScroll: true });

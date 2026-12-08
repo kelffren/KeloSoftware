@@ -5,3 +5,4 @@ export { LESSON_SCHEMA, validateLesson, assertLesson } from './schema.js';
 export { createRunner, XP_FIRST_TRY, XP_RETRY } from './runner.js';
 export { normalize, levenshtein, seededShuffle, words } from './text.js';
 export { ESSENTIAL } from './exercises/index.js';
+export { quality, updateItem, updateMemory, skillOf, planLesson, dueItems, reviewLesson, weakSpots, REVIEW_ID, MIN_SESSION, DAY } from './adaptive.js';
