@@ -69,9 +69,9 @@ export function pain(p, ctx) {
     h('h2.lx-h2.lx-measure', { 'data-reveal': '', text: c.title }),
     h('p.lx-body.lx-measure', { 'data-reveal': '', text: c.text }),
     h('div.lx-figure', { 'data-reveal': '' },
-      h('p.lx-figure-n', { text: usd(monthly) }), h('p.lx-figure-l', { text: c.figureLabel }),
+      h('p.lx-figure-i', { text: c.figureIntro }), h('p.lx-figure-n', { text: usd(monthly) }), h('p.lx-figure-l', { text: c.figureLabel }),
       h('p.lx-fine.lx-measure', { text: c.figureNote })),
-    h('p.lx-h3.lx-pain-close', { 'data-reveal': '', text: c.close }));
+    h('div.lx-pain-close', { 'data-reveal': '' }, h('p.lx-h3', { text: c.close }), buyBtn(ctx, 'pain', c.cta)));
 }
 
 /* ---------- how it works: 3 steps, each on a real screen of the course ---------- */
@@ -116,6 +116,7 @@ export function offer(p, ctx) {
     h('p.lx-total', {}, h('span', { text: s.totalLabel }), h('s', { text: usd(total) })),
     h('div.lx-price', {}, h('span.lx-price-n', { text: price(p) }), h('span.lx-price-l', {}, 'hoy', h('br'), o.introductoryDays + ' días de acceso')),
     h('p.lx-body.lx-after', { text: 'Después ' + money(o.recurringPriceCents, p.currency) + ' al mes. Sin permanencia. Cancela cuando quieras.' }),
+    s.note ? h('p.lx-fine.lx-note-line', { text: s.note }) : null,
     buyBtn(ctx, 'offer', s.cta, { 'data-testid': 'offer-cta', class: 'lx-btn lx-btn-primary lx-btn-wide' }),
     h('div.lx-guarantee', {}, h('p', {}, h('strong', { text: s.guaranteeTitle }), ' ' + s.guarantee)),
     h('p.lx-fine', { text: s.urgency + ' ' + o.legalNote }));

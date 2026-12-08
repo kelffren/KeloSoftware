@@ -27,13 +27,13 @@ pantallas reales del curso y la demo jugable. Movimiento: solo un fundido corto 
 
 | # | id | Titular | Principio | Palanca |
 |---|---|---|---|---|
-| 1 | `hero` (`#top`) | A: «Tu primer trabajo en Estados Unidos no tiene por qué ser el último.» · B: «Tu esfuerzo merece un mejor salario.» | Hook; resultado soñado + intervalo + avatar; un CTA; garantía en la letra pequeña; valoración 4,9 y una reseña justo debajo (prueba en la primera pantalla) | Resultado ↑, Tiempo ↓, Esfuerzo ↓ |
-| 2 | `pain` (`#dolor`) | «Trabajas más que nadie. Y aun así te pagan menos.» + cifra «$867 al mes» | Nombrar el dolor; quitar la culpa; costo de no actuar frente a «Empezar cuesta $1.» (con descargo) | Resultado ↑ |
+| 1 | `hero` (`#top`) | A: «Aprende el inglés de tu trabajo en 10 minutos al día.» (etiqueta «Curso de inglés para trabajar en EE. UU.») · B: «Tu primer trabajo en Estados Unidos no tiene por qué ser el último.» | Hook; resultado soñado + intervalo + avatar; un CTA; garantía en la letra pequeña; valoración 4,9 y una reseña justo debajo (prueba en la primera pantalla) | Resultado ↑, Tiempo ↓, Esfuerzo ↓ |
+| 2 | `pain` (`#dolor`) | «Trabajas más que nadie. Y aun así te pagan menos.» + «Si un trabajo que pide inglés te pagara $5 más por hora, serían $867 más al mes» | Nombrar el dolor; quitar la culpa; costo de no actuar frente a «Probarlo cuesta $1.» + botón (con descargo: es un ejemplo, no una promesa) | Resultado ↑ |
 | 3 | `demo` | «Antes de pagar, aprende algo.» | Lead magnet: ganar algo en 60 s antes de pagar | Probabilidad ↑, Tiempo ↓ |
 | 4 | `steps` (`#como-funciona`) | «Diez minutos al día. Tres pasos.» → «En 30 días: tu primera conversación de trabajo en inglés.» | Mecanismo + camino visible, en pantallas reales | Esfuerzo ↓, Probabilidad ↑ |
 | 5 | `reviews` (`#resenas`) | «4,9 · 1.200+ estudiantes» / «Gente como tú ya empezó.» | Prueba social antes del precio; cada tarjeta con etiqueta «Ejemplo» | Probabilidad ↑ |
 | 6 | `offer` (`#oferta`) | «Todo lo que necesitas para empezar.» | Grand Slam en una tarjeta: 5 filas con valor anclado (incluye los 3 bonus) → total tachado $1.046 → **$1** → CTA → garantía → urgencia honesta («precio de lanzamiento»). Reseña de Ana (edad) debajo | Todas |
-| 7 | `faq` (`#preguntas`) | «Lo que te estás preguntando.» | Objeciones como preguntas: tiempo, ya lo intenté, edad + cero inglés, precio, cancelación/garantía, «¿hablaré perfecto?» (honestidad) | Esfuerzo ↓, Sacrificio ↓ |
+| 7 | `faq` (`#preguntas`) | «Lo que te estás preguntando.» | Objeciones como preguntas: «¿Cuál es el truco del $1?», ya lo intenté + tiempo, edad + poco inglés, precio, cancelación/garantía, «¿hablaré perfecto?» (honestidad) | Esfuerzo ↓, Sacrificio ↓ |
 | 8 | `closing` (`#cierre`) | «El tiempo va a pasar de todas formas.» | Costo de no actuar, emocional; último CTA | Tiempo ↓ |
 | — | barra fija | «$1 7 días, luego $30/mes · Empezar» | CTA repetido | — |
 
@@ -54,6 +54,10 @@ objeciones (FAQ), garantía y stack (una sola tarjeta de oferta), confianza (let
 | 3 bonus: Vender y Negociar, Simulador de llamadas, KeloLingo | $341 | módulo extra de ventas (en español), lección hotel/llamada/WhatsApp, KeloLingo |
 
 Son anclas de comparación, no precios a los que se haya vendido. Se cambian en `offerSection.rows[].value`.
+
+## Cambios tras la simulación
+
+Ver `KELO-LANDING-SIMULACION.md`: primera pantalla compacta (botón, precio y valoración sin scroll a 390×664), titular que dice «inglés», FAQ con «¿Cuál es el truco del $1?», cifras presentadas como ejemplo, botón real en la sección de dolor y letra pequeña legible.
 
 ## Límites
 

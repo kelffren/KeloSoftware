@@ -1,0 +1,668 @@
+[
+ {
+  "id": "p1",
+  "name": "María Elena R.",
+  "age": 34,
+  "job": "Camarera de hotel",
+  "city": "Orlando, FL",
+  "english": "casi nada",
+  "device": "móvil (Android de gama baja, datos 4G)",
+  "source": "TikTok, en su descanso de 15 minutos",
+  "skeptic": "medio-alto (\"a mí ya me estafaron con un curso\")",
+  "base": 24,
+  "before": {
+   "F1": -1,
+   "F2": -1,
+   "F3": -2,
+   "F4": -1,
+   "F5": 0,
+   "persist": {
+    "cara": -3,
+    "pago": -3,
+    "demo": -1,
+    "resenas": -2
+   }
+  },
+  "after": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "cara": -3,
+    "pago": -3,
+    "demo": -1,
+    "resenas": -2
+   }
+  },
+  "sections": {
+   "top": "Foto oscura de un metro, un hombre pensativo. \"Primer trabajo… no tiene por qué ser el último\": ¿es un empleo? Lee «Inglés para Ganar Más» en verde diminuto. No ve botón ni precio.",
+   "dolor": "Se reconoce en «Trabajas más que nadie». Pero «$867 al mes dejando en la mesa» le suena exagerado: ella no ganaría eso por saber inglés.",
+   "demo": "Una frase larga en inglés y nada que entienda. No ve que hay traducción (está plegada). Se intimida y sigue de largo."
+  },
+  "scroll_away": {
+   "before": "demo",
+   "after": "demo"
+  },
+  "first3_before": "«¿De qué es esto?» No ve qué venden ni cuánto cuesta; la foto es bonita pero triste.",
+  "first3_after": "«Curso de inglés, 10 minutos al día, $1, en español.» Lo entiende en un vistazo; el botón está ahí.",
+  "disbelieve_before": [
+   "«$867 al mes»",
+   "«1.200+ estudiantes»"
+  ],
+  "disbelieve_after": [
+   "«1.200+ estudiantes»"
+  ],
+  "unanswered_before": [
+   "truco_1usd",
+   "cobro_sorpresa",
+   "pago_seguro",
+   "quien_detras"
+  ],
+  "unanswered_after": [
+   "pago_seguro",
+   "quien_detras"
+  ],
+  "p_before": 10,
+  "p_after": 14,
+  "mobile": true
+ },
+ {
+  "id": "p2",
+  "name": "Rafael M.",
+  "age": 45,
+  "job": "Construcción",
+  "city": "Houston, TX",
+  "english": "entiende órdenes básicas",
+  "device": "móvil (iPhone), de noche en casa",
+  "source": "Anuncio de Facebook/Meta",
+  "skeptic": "alto (probó Duolingo y dos apps; «ya lo intenté»)",
+  "base": 26,
+  "before": {
+   "F1": -1,
+   "F2": -1,
+   "F3": -3,
+   "F4": -2,
+   "F5": 0,
+   "persist": {
+    "cara": -2,
+    "resenas": -3,
+    "relevancia": -1
+   }
+  },
+  "after": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": -1,
+   "F5": 0,
+   "persist": {
+    "cara": -2,
+    "resenas": -3,
+    "relevancia": -1
+   }
+  },
+  "sections": {
+   "top": "«Tu primer trabajo en EE. UU. no tiene por qué ser el último»: bonito, ¿pero qué venden? Baja buscando el qué; el $1 solo aparece en letra chica.",
+   "dolor": "Asiente. «$867 dejando en la mesa» le suena a gancho de vendedor; el descargo lo calma un poco.",
+   "demo": "La hace completa (30 s) y le gusta: «esto no es una lista de palabras». Es el mejor punto de la página para él.",
+   "como": "Tres pasos con pantallas reales: bien. Echa de menos cuántas lecciones hay y quién lo hizo.",
+   "resenas": "Tarjetas de texto, sin fotos ni video: «todos dicen lo mismo». No cree en «1.200+».",
+   "oferta": "«Valor total $1,046» tachado + «Edición Fundadores»: «marketing de gurú». Busca el truco del $1."
+  },
+  "scroll_away": {
+   "before": "preguntas",
+   "after": "resenas"
+  },
+  "first3_before": "Frase emotiva, pero no dice «inglés» hasta el subtítulo, que queda en el borde de la pantalla. Duda.",
+  "first3_after": "«Aprende el inglés de tu trabajo en 10 minutos al día»: claro. Ve el botón y «$1, cancela cuando quieras».",
+  "disbelieve_before": [
+   "«Valor total $1,046»",
+   "«1.200+ estudiantes»",
+   "«precio de lanzamiento»"
+  ],
+  "disbelieve_after": [
+   "«1.200+ estudiantes»",
+   "«precio de lanzamiento»"
+  ],
+  "unanswered_before": [
+   "truco_1usd",
+   "ya_intente_dif",
+   "quien_detras",
+   "comparacion_gratis"
+  ],
+  "unanswered_after": [
+   "quien_detras",
+   "comparacion_gratis"
+  ],
+  "p_before": 13,
+  "p_after": 18,
+  "mobile": true
+ },
+ {
+  "id": "p3",
+  "name": "Yesenia G.",
+  "age": 24,
+  "job": "Cajera (tienda grande)",
+  "city": "Los Ángeles, CA",
+  "english": "intermedio (entiende, no se atreve a hablar)",
+  "device": "móvil (iPhone)",
+  "source": "Reel de Instagram",
+  "skeptic": "bajo, impulsiva",
+  "base": 32,
+  "before": {
+   "F1": -2,
+   "F2": -1,
+   "F3": -1,
+   "F4": 0,
+   "F5": -1,
+   "persist": {
+    "temario": -2,
+    "pago": -1,
+    "cara": -1
+   }
+  },
+  "after": {
+   "F1": 0,
+   "F2": 0,
+   "F3": 0,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "temario": -2,
+    "pago": -1,
+    "cara": -1
+   }
+  },
+  "sections": {
+   "top": "Se ve limpio y moderno. No encuentra el botón sin hacer scroll; hace scroll.",
+   "dolor": "Se identifica, lee rápido. Pasa de largo el número.",
+   "demo": "La hace entera: «qué fácil, me encanta». Se emociona.",
+   "como": "Le gusta ver las pantallas reales. Se pregunta: «¿empieza desde cero? yo ya entiendo algo, ¿me sirve?»"
+  },
+  "scroll_away": {
+   "before": "como-funciona",
+   "after": "oferta"
+  },
+  "first3_before": "«Qué bonito». Ve el kicker «Inglés para Ganar Más» y entiende por el anuncio. Busca el botón y no está.",
+  "first3_after": "Titular claro, botón verde grande en la primera pantalla. Toca la demo o el botón.",
+  "disbelieve_before": [],
+  "disbelieve_after": [],
+  "unanswered_before": [
+   "nivel",
+   "certificado_temario"
+  ],
+  "unanswered_after": [
+   "certificado_temario"
+  ],
+  "p_before": 23,
+  "p_after": 28,
+  "mobile": true
+ },
+ {
+  "id": "p4",
+  "name": "Don Aurelio P.",
+  "age": 58,
+  "job": "Jardinería",
+  "city": "Dallas, TX",
+  "english": "nada",
+  "device": "móvil (Android grande), con ayuda de su nieta",
+  "source": "Video en Facebook",
+  "skeptic": "alto con las tarjetas («no doy mi tarjeta por internet»)",
+  "base": 16,
+  "before": {
+   "F1": -2,
+   "F2": -2,
+   "F3": -2,
+   "F4": -1,
+   "F5": -1,
+   "persist": {
+    "pago": -4,
+    "cara": -2
+   }
+  },
+  "after": {
+   "F1": -1,
+   "F2": 0,
+   "F3": -1,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "pago": -4,
+    "cara": -2
+   }
+  },
+  "sections": {
+   "top": "Letra grande, bien. Pero la foto es oscura y no sabe qué venden; no ve botón.",
+   "dolor": "Mucho texto para él. «$867» y «dejando en la mesa»: no entiende si se lo van a dar o se lo van a cobrar."
+  },
+  "scroll_away": {
+   "before": "dolor",
+   "after": "oferta"
+  },
+  "first3_before": "«¿Qué es esto?» Letras grandes, pero no hay botón ni nada que le diga qué hacer.",
+  "first3_after": "Entiende que es un curso de inglés y que cuesta $1. Aún así, la tarjeta le frena.",
+  "disbelieve_before": [
+   "«$867 al mes»"
+  ],
+  "disbelieve_after": [],
+  "unanswered_before": [
+   "pago_seguro",
+   "cobro_sorpresa",
+   "edad",
+   "quien_detras"
+  ],
+  "unanswered_after": [
+   "pago_seguro",
+   "quien_detras"
+  ],
+  "p_before": 2,
+  "p_after": 8,
+  "mobile": true
+ },
+ {
+  "id": "p5",
+  "name": "Katherine «Katy» S.",
+  "age": 29,
+  "job": "Mesera",
+  "city": "Miami, FL",
+  "english": "bajo-intermedio",
+  "device": "móvil (iPhone)",
+  "source": "TikTok",
+  "skeptic": "medio; mira cada dólar",
+  "base": 28,
+  "before": {
+   "F1": -2,
+   "F2": -1,
+   "F3": -2,
+   "F4": -1,
+   "F5": -1,
+   "persist": {
+    "pago": -4,
+    "precio": -2
+   }
+  },
+  "after": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "pago": -4,
+    "precio": -2
+   }
+  },
+  "sections": {
+   "top": "Le gusta el «$1», pero está en letra chica bajo la foto. El titular no dice inglés.",
+   "dolor": "Se identifica con lo de trabajar y que te paguen menos.",
+   "demo": "La prueba, le parece útil.",
+   "como": "Bien. 10 minutos al día cabe en su turno partido.",
+   "resenas": "Lee dos reseñas de gente como ella (mesera/cajera): le gustan, aunque «parecen perfectas».",
+   "oferta": "$1 hoy, pero luego $30 al mes. No ve si acepta débito o Cash App, y ella no tiene tarjeta de crédito."
+  },
+  "scroll_away": {
+   "before": "oferta",
+   "after": "oferta"
+  },
+  "first3_before": "Le atrae «$1»; tarda en entender de qué es porque el titular es emocional.",
+  "first3_after": "«Inglés para trabajar, $1». Botón visible. Lo toca si el pago la deja usar débito.",
+  "disbelieve_before": [
+   "«Valor total $1,046»"
+  ],
+  "disbelieve_after": [],
+  "unanswered_before": [
+   "pago_seguro",
+   "cobro_sorpresa",
+   "truco_1usd"
+  ],
+  "unanswered_after": [
+   "pago_seguro"
+  ],
+  "p_before": 15,
+  "p_after": 21,
+  "mobile": true
+ },
+ {
+  "id": "p6",
+  "name": "Jorge L.",
+  "age": 38,
+  "job": "Camionero (CDL)",
+  "city": "San Antonio, TX",
+  "english": "entiende palabras sueltas",
+  "device": "móvil (iPhone), en una parada de descanso",
+  "source": "Anuncio de Meta",
+  "skeptic": "alto con los «gurús» de internet",
+  "base": 26,
+  "before": {
+   "F1": -1,
+   "F2": -2,
+   "F3": -2,
+   "F4": -3,
+   "F5": 0,
+   "persist": {
+    "relevancia": -3,
+    "audio": -2,
+    "cara": -2
+   }
+  },
+  "after": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": -1,
+   "F5": 0,
+   "persist": {
+    "relevancia": -3,
+    "audio": -2,
+    "cara": -2
+   }
+  },
+  "sections": {
+   "top": "No dice nada de camioneros ni de inspecciones. Foto de un metro: no es su vida.",
+   "dolor": "Algo de razón, pero genérico.",
+   "demo": "La hace; buena, aunque pregunta «¿hay audio para escuchar sin mirar?»",
+   "como": "Pantallas reales: bien.",
+   "resenas": "Cocinera, repartidor, limpieza, construcción… ningún camionero. «No es para mí.»",
+   "oferta": "«Edición Fundadores», «precio de lanzamiento», valor tachado: patrón de curso de gurú. Duda."
+  },
+  "scroll_away": {
+   "before": "oferta",
+   "after": "oferta"
+  },
+  "first3_before": "Titular emocional pero vago. No sabe si es para su trabajo.",
+  "first3_after": "«El inglés de tu trabajo» le habla. Sigue sin ver nada de camioneros.",
+  "disbelieve_before": [
+   "«Valor total $1,046»",
+   "«precio de lanzamiento»",
+   "«4,9 · 1.200+»"
+  ],
+  "disbelieve_after": [
+   "«precio de lanzamiento»",
+   "«4,9 · 1.200+»"
+  ],
+  "unanswered_before": [
+   "relevancia_oficio",
+   "audio",
+   "truco_1usd",
+   "quien_detras"
+  ],
+  "unanswered_after": [
+   "relevancia_oficio",
+   "audio",
+   "quien_detras"
+  ],
+  "p_before": 11,
+  "p_after": 17,
+  "mobile": true
+ },
+ {
+  "id": "p7",
+  "name": "Lupita C.",
+  "age": 41,
+  "job": "Limpieza de casas (independiente)",
+  "city": "Phoenix, AZ",
+  "english": "bajo-medio",
+  "device": "móvil (iPhone)",
+  "source": "Reel de Instagram",
+  "skeptic": "medio",
+  "base": 30,
+  "before": {
+   "F1": -2,
+   "F2": -1,
+   "F3": -3,
+   "F4": -1,
+   "F5": -1,
+   "persist": {
+    "bonus": -2,
+    "cara": -2,
+    "pago": -2
+   }
+  },
+  "after": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "bonus": -2,
+    "cara": -2,
+    "pago": -2
+   }
+  },
+  "sections": {
+   "top": "Bonito. Entiende por el reel que es de inglés. Busca dónde tocar.",
+   "dolor": "Se reconoce: quiere cobrar más a sus clientes y no sabe decírselo.",
+   "demo": "La hace. «Me gusta que me explique en español».",
+   "como": "Bien.",
+   "resenas": "Se fija en Carmen (limpieza) y Pedro: «gente como yo».",
+   "oferta": "Ve «Vender y Negociar» enterrado en la última fila: justo lo que quería. Duda: «¿es suscripción? ¿me cobran todos los meses?»"
+  },
+  "scroll_away": {
+   "before": "preguntas",
+   "after": "preguntas"
+  },
+  "first3_before": "Le gusta el estilo; no ve cuánto cuesta ni dónde tocar.",
+  "first3_after": "Claro y directo; el botón y el precio están a la vista.",
+  "disbelieve_before": [
+   "«Valor total $1,046»"
+  ],
+  "disbelieve_after": [],
+  "unanswered_before": [
+   "truco_1usd",
+   "cobro_sorpresa",
+   "bonus_enterrado"
+  ],
+  "unanswered_after": [
+   "bonus_enterrado"
+  ],
+  "p_before": 16,
+  "p_after": 23,
+  "mobile": true
+ },
+ {
+  "id": "p8",
+  "name": "Wilmer T.",
+  "age": 31,
+  "job": "Repartidor de comida",
+  "city": "Queens, NY",
+  "english": "bajo-medio",
+  "device": "móvil (iPhone), en el metro",
+  "source": "TikTok",
+  "skeptic": "alto con los testimonios («todos son falsos»)",
+  "base": 26,
+  "before": {
+   "F1": -3,
+   "F2": -2,
+   "F3": -1,
+   "F4": -1,
+   "F5": -2,
+   "persist": {
+    "resenas": -3,
+    "cara": -2
+   }
+  },
+  "after": {
+   "F1": -1,
+   "F2": 0,
+   "F3": 0,
+   "F4": 0,
+   "F5": -1,
+   "persist": {
+    "resenas": -3,
+    "cara": -2
+   }
+  },
+  "sections": {
+   "top": "Foto y titular. No hay botón en la pantalla: no sabe qué hacer. Tiene 3 segundos.",
+   "dolor": "Párrafo largo, sin botón. Le gusta el número grande, pero no lo conecta con nada que pueda hacer ya."
+  },
+  "scroll_away": {
+   "before": "dolor",
+   "after": "resenas"
+  },
+  "first3_before": "Ve una foto triste y una frase larga; ningún botón. Siguiente video.",
+  "first3_after": "Titular, botón verde y «$1» en la misma pantalla. Le da una oportunidad.",
+  "disbelieve_before": [
+   "«1.200+ estudiantes»"
+  ],
+  "disbelieve_after": [
+   "«1.200+ estudiantes»",
+   "reseñas sin foto ni video"
+  ],
+  "unanswered_before": [
+   "truco_1usd",
+   "quien_detras"
+  ],
+  "unanswered_after": [
+   "quien_detras"
+  ],
+  "p_before": 12,
+  "p_after": 19,
+  "mobile": true
+ },
+ {
+  "id": "p9",
+  "name": "Sandra V.",
+  "age": 47,
+  "job": "Auxiliar de enfermería (CNA); contadora en su país",
+  "city": "Chicago, IL",
+  "english": "bajo-intermedio",
+  "device": "portátil (1440 px), de noche tras el turno",
+  "source": "Anuncio de Meta",
+  "skeptic": "medio; busca seriedad y credenciales",
+  "base": 30,
+  "before": {
+   "F1": 0,
+   "F2": -2,
+   "F3": -3,
+   "F4": -2,
+   "F5": 0,
+   "persist": {
+    "cara": -4,
+    "temario": -3,
+    "resenas": -1,
+    "pago": -1
+   }
+  },
+  "after": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": -1,
+   "F5": 0,
+   "persist": {
+    "cara": -4,
+    "temario": -3,
+    "resenas": -1,
+    "pago": -1
+   }
+  },
+  "sections": {
+   "top": "Hero grande, botón visible. Titular emocional; ella busca qué curso es, quién lo da y de qué nivel.",
+   "dolor": "Correcto; lo ve como publicidad.",
+   "demo": "Útil; confirma que hay algo real.",
+   "como": "Quiere el temario: «¿qué hay en los 7 módulos?» No está.",
+   "resenas": "Le gustan las reseñas; no hay forma de verificarlas.",
+   "oferta": "No dice quién está detrás ni da un certificado. Sale a Google a buscar «KELO Academy opiniones»."
+  },
+  "scroll_away": {
+   "before": "oferta",
+   "after": "oferta"
+  },
+  "first3_before": "Se ve profesional, pero no queda claro el producto hasta leer el subtítulo.",
+  "first3_after": "«Aprende el inglés de tu trabajo»: queda claro.",
+  "disbelieve_before": [
+   "«Valor total $1,046»",
+   "«1.200+ estudiantes»"
+  ],
+  "disbelieve_after": [
+   "«1.200+ estudiantes»"
+  ],
+  "unanswered_before": [
+   "quien_detras",
+   "certificado_temario",
+   "truco_1usd",
+   "nivel"
+  ],
+  "unanswered_after": [
+   "quien_detras",
+   "certificado_temario"
+  ],
+  "p_before": 14,
+  "p_after": 19,
+  "mobile": false
+ },
+ {
+  "id": "p10",
+  "name": "Ricardo A.",
+  "age": 52,
+  "job": "Dueño de un taller mecánico",
+  "city": "San Antonio, TX",
+  "english": "bajo",
+  "device": "portátil (1440 px)",
+  "source": "Anuncio de Meta",
+  "skeptic": "alto; compara con YouTube gratis",
+  "base": 26,
+  "before": {
+   "F1": 0,
+   "F2": -1,
+   "F3": -3,
+   "F4": -3,
+   "F5": 0,
+   "persist": {
+    "cara": -3,
+    "relevancia": -1,
+    "comparacion": -3
+   }
+  },
+  "after": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": -1,
+   "F5": 0,
+   "persist": {
+    "cara": -3,
+    "relevancia": -1,
+    "comparacion": -3
+   }
+  },
+  "sections": {
+   "top": "Hero claro en escritorio. Titular emocional; entiende por el anuncio que es de inglés.",
+   "dolor": "«$867 al mes»: lo considera un truco de ventas.",
+   "demo": "Le interesa; la hace.",
+   "como": "Bien.",
+   "resenas": "Bien pero «cualquiera escribe eso».",
+   "oferta": "$1 tachado y «valor $1,046»: «¿dónde está el truco?»"
+  },
+  "scroll_away": {
+   "before": "oferta",
+   "after": "oferta"
+  },
+  "first3_before": "Claro en escritorio, emocional.",
+  "first3_after": "Claro y directo.",
+  "disbelieve_before": [
+   "«$867 al mes»",
+   "«Valor total $1,046»",
+   "«precio de lanzamiento»"
+  ],
+  "disbelieve_after": [
+   "«precio de lanzamiento»"
+  ],
+  "unanswered_before": [
+   "truco_1usd",
+   "comparacion_gratis",
+   "quien_detras"
+  ],
+  "unanswered_after": [
+   "comparacion_gratis",
+   "quien_detras"
+  ],
+  "p_before": 12,
+  "p_after": 17,
+  "mobile": false
+ }
+]
