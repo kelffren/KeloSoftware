@@ -1,0 +1,386 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-07",
+  "course": "KELO English",
+  "section": "Capítulo 7 · ¿Cuánto cuesta?",
+  "title": "¿Cuánto cuesta?",
+  "goal": "Al terminar puedes preguntar y entender precios.",
+  "lang": "en-US",
+  "minutes": 7,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 7,
+    "id": "ch007",
+    "situation": "Pagas en la caja y el total no cuadra",
+    "next": "Próximo: ¿Dónde está…?",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "How much is it?",
+      "options": [
+        "¿Cuánto cuesta?",
+        "¿Dónde está la caja?",
+        "Son trece dólares."
+      ],
+      "answer": 0,
+      "explain": "«How much is it?» = ¿Cuánto cuesta?",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "How much is it?",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «How much is it?» = ¿Cuánto cuesta?",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "It's three fifty.",
+      "options": [
+        "¿Dónde está la caja?",
+        "Son trece dólares.",
+        "Son tres cincuenta."
+      ],
+      "answer": 2,
+      "explain": "«It's three fifty.» = Son tres cincuenta.",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Cash is fine.",
+      "options": [
+        "Efectivo está bien.",
+        "¿Dónde está la caja?",
+        "Son trece dólares."
+      ],
+      "answer": 0,
+      "explain": "«Cash is fine.» = Efectivo está bien.",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Here's your change.",
+      "options": [
+        "¿Dónde está la caja?",
+        "Aquí tiene su cambio.",
+        "Son trece dólares."
+      ],
+      "answer": 1,
+      "explain": "«Here's your change.» = Aquí tiene su cambio.",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "cash",
+          "efectivo"
+        ],
+        [
+          "change",
+          "cambio"
+        ],
+        [
+          "price",
+          "precio"
+        ],
+        [
+          "receipt",
+          "recibo"
+        ]
+      ],
+      "explain": "cash = efectivo · change = cambio · price = precio · receipt = recibo",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "this / that",
+      "prompt": "Completa la frase.",
+      "text": "How much is ___ coffee?",
+      "blanks": [
+        [
+          "this"
+        ]
+      ],
+      "bank": [
+        "this",
+        "these",
+        "it"
+      ],
+      "explain": "this = esto/este (cerca), that = eso/ese (lejos). «How much is this?» señalando el producto.",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «¿Aceptan tarjeta?»",
+      "answer": "Do you take cards?",
+      "speak": true,
+      "explain": "«Do you take cards?» = ¿Aceptan tarjeta?",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "fifteen vs fifty",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "fifTEEN (15) carga la fuerza al final; FIFty (50) al principio. Un error aquí cuesta 35 dólares.",
+      "rounds": [
+        {
+          "a": "fifteen",
+          "b": "fifty",
+          "play": "b"
+        },
+        {
+          "a": "thirteen",
+          "b": "thirty",
+          "play": "a"
+        },
+        {
+          "a": "sixteen",
+          "b": "sixty",
+          "play": "a"
+        }
+      ],
+      "explain": "fifTEEN (15) carga la fuerza al final; FIFty (50) al principio. Un error aquí cuesta 35 dólares.",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "Pagaste con 5 dólares por algo de 3,50 y te dan 1 dólar. ¿Qué dices?",
+      "options": [
+        "Cash is fine.",
+        "Sorry, I think it's a dollar fifty.",
+        "How much is it?"
+      ],
+      "answer": 1,
+      "speak": true,
+      "explain": "Revisa el cambio siempre y dilo con educación: «Sorry, I think it's…».",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "Here's your change.",
+      "rate": 1.25,
+      "options": [
+        "Son trece dólares.",
+        "Aquí tiene su cambio.",
+        "No tengo dinero."
+      ],
+      "answer": 1,
+      "explain": "A velocidad real: «Here's your change.» = Aquí tiene su cambio.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "Do you take cards?",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p12",
+      "difficulty": 2
+    },
+    {
+      "type": "listen-answer",
+      "scene": "ESCUCHA Y RESPONDE",
+      "title": "En la caja",
+      "say": "Cash or card?",
+      "options": [
+        "Card, please.",
+        "It's three fifty.",
+        "Nice to meet you."
+      ],
+      "answer": 0,
+      "speak": true,
+      "explain": "«Cash or card?» = ¿efectivo o tarjeta? Responde con una palabra + please.",
+      "id": "p13",
+      "difficulty": 2
+    },
+    {
+      "type": "picture-word",
+      "scene": "PALABRAS",
+      "title": "Toca la imagen",
+      "word": "receipt",
+      "pictures": [
+        {
+          "emoji": "💵",
+          "label": "cash"
+        },
+        {
+          "emoji": "💳",
+          "label": "card"
+        },
+        {
+          "emoji": "🧾",
+          "label": "receipt"
+        },
+        {
+          "emoji": "🪙",
+          "label": "change"
+        }
+      ],
+      "answer": 2,
+      "explain": "receipt = recibo (la p no suena: «ri-SIIT»).",
+      "id": "p14",
+      "difficulty": 2
+    },
+    {
+      "type": "timed-answer",
+      "scene": "CONTRARRELOJ",
+      "title": "Como en la fila",
+      "prompt": "La cajera: «Do you need a bag?» No la necesitas. ¡Rápido!",
+      "say": "Do you need a bag?",
+      "seconds": 5,
+      "options": [
+        "No, thanks. I'm good.",
+        "Yes, cash.",
+        "Fifty, please."
+      ],
+      "answer": 0,
+      "explain": "«No, thanks. I'm good» = no, gracias, así está bien.",
+      "id": "p15",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "service-sim",
+      "scene": "SIMULACIÓN",
+      "title": "Pregunta el precio, paga y revisa el cambio",
+      "prompt": "Pagas en la caja y el total no cuadra.",
+      "contact": {
+        "name": "Caja del supermercado",
+        "status": "Cajera · el total no cuadra"
+      },
+      "meters": [
+        {
+          "id": "dinero",
+          "label": "Tu dinero bien contado",
+          "start": 40,
+          "target": 70,
+          "better": "up",
+          "unit": " %"
+        }
+      ],
+      "turns": [
+        {
+          "them": "That's fifty dollars.",
+          "say": "That's fifty dollars.",
+          "replies": [
+            {
+              "text": "Sorry, fifteen or fifty?",
+              "quality": "best",
+              "reply": "Oh, sorry! Fifteen. One five.",
+              "effects": {
+                "dinero": 30
+              }
+            },
+            {
+              "text": "Okay, here you go.",
+              "quality": "bad",
+              "reply": "(pagas 35 dólares de más)",
+              "effects": {
+                "dinero": -30
+              }
+            }
+          ]
+        },
+        {
+          "them": "Cash or card?",
+          "say": "Cash or card?",
+          "replies": [
+            {
+              "text": "Do you take cards?",
+              "quality": "best",
+              "reply": "Sure, tap here.",
+              "effects": {
+                "dinero": 10
+              }
+            },
+            {
+              "text": "Money.",
+              "quality": "ok",
+              "reply": "Uh… cash?",
+              "effects": {
+                "dinero": -5
+              }
+            }
+          ]
+        },
+        {
+          "them": "Here's your change and your receipt.",
+          "say": "Here's your change and your receipt.",
+          "replies": [
+            {
+              "text": "Thanks! Have a good day.",
+              "quality": "best",
+              "reply": "You too!",
+              "effects": {
+                "dinero": 5
+              }
+            },
+            {
+              "text": "…",
+              "quality": "bad",
+              "reply": "Okay… next!",
+              "effects": {
+                "dinero": -5
+              }
+            }
+          ]
+        }
+      ],
+      "outcome": {
+        "win": "Detectaste el error del total y pagaste lo justo.",
+        "lose": "Pagaste de más: repasa fifteen/fifty y vuelve a la caja."
+      },
+      "explain": "Misión del capítulo: Pagas en la caja y el total no cuadra. Al terminar puedes preguntar y entender precios.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Pregunta el precio, paga y revisa el cambio",
+      "prompt": "Ahora tú: pregunta el precio, paga y revisa el cambio.",
+      "say": "How much is it? Fifteen? Do you take cards?",
+      "tip": "Al terminar puedes preguntar y entender precios.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}

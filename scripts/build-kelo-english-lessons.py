@@ -9,7 +9,7 @@ Una lección por capítulo, en micro-pasos de ~3 s que terminan en UNA acción (
 6 papeles del mapa: primera victoria → escucha → palabras → frase → oído y boca → simulación, con turnos de
 habla en voz alta (shadowing) repartidos.
 
-Capítulos 1–6 (el 6 estrena los motores de habla: picture-word, listen-answer, translate,
+Capítulos 1–10 (el 10 es el JEFE de la unidad 1: 3 vidas y certificado al dominarlo; el 6 estrena los motores de habla: picture-word, listen-answer, translate,
 sentence-transform, build-dialogue y timed-answer).
 
 Uso:  python3 scripts/build-kelo-english-lessons.py           (escribe)
@@ -134,6 +134,91 @@ CHAPTERS = {
       'outcome': {'win': 'Desayuno pedido en 10 segundos. La fila ni se enteró.', 'lose': 'La fila se impacientó: repasa las tres frases y vuelve.'}},
     'speak': "Can I get a coffee and a bacon egg and cheese? To go, please. That's it, thanks.",
   },
+  7: {
+    'listen': ["It's three fifty.", 'Cash is fine.', "Here's your change."],
+    'es': {'How much is it?': '¿Cuánto cuesta?', "It's three fifty.": 'Son tres cincuenta.', 'Do you take cards?': '¿Aceptan tarjeta?', 'Cash is fine.': 'Efectivo está bien.', "Here's your change.": 'Aquí tiene su cambio.'},
+    'wrong': ['¿Dónde está la caja?', 'Son trece dólares.', 'No tengo dinero.'],
+    'pairs': [['cash', 'efectivo'], ['change', 'cambio'], ['price', 'precio'], ['receipt', 'recibo']],
+    'fill': {'text': 'How much is ___ coffee?', 'blanks': [['this']], 'bank': ['this', 'these', 'it'], 'explain': 'this = esto/este (cerca), that = eso/ese (lejos). «How much is this?» señalando el producto.'},
+    'build': 'Do you take cards?',
+    'sounds': {'tip': 'fifTEEN (15) carga la fuerza al final; FIFty (50) al principio. Un error aquí cuesta 35 dólares.', 'rounds': [{'a': 'fifteen', 'b': 'fifty', 'play': 'b'}, {'a': 'thirteen', 'b': 'thirty', 'play': 'a'}, {'a': 'sixteen', 'b': 'sixty', 'play': 'a'}]},
+    'react': ('Pagaste con 5 dólares por algo de 3,50 y te dan 1 dólar. ¿Qué dices?', ["Sorry, I think it's a dollar fifty.", 'Cash is fine.', 'How much is it?'], 'Revisa el cambio siempre y dilo con educación: «Sorry, I think it\'s…».'),
+    'more': [
+      {'type': 'listen-answer', 'scene': 'ESCUCHA Y RESPONDE', 'title': 'En la caja', 'say': 'Cash or card?', 'options': ['Card, please.', "It's three fifty.", 'Nice to meet you.'], 'answer': 0, 'speak': True, 'explain': '«Cash or card?» = ¿efectivo o tarjeta? Responde con una palabra + please.'},
+      {'type': 'picture-word', 'scene': 'PALABRAS', 'title': 'Toca la imagen', 'word': 'receipt', 'pictures': [{'emoji': '💵', 'label': 'cash'}, {'emoji': '💳', 'label': 'card'}, {'emoji': '🧾', 'label': 'receipt'}, {'emoji': '🪙', 'label': 'change'}], 'answer': 2, 'explain': 'receipt = recibo (la p no suena: «ri-SIIT»).'},
+      {'type': 'timed-answer', 'scene': 'CONTRARRELOJ', 'title': 'Como en la fila', 'prompt': 'La cajera: «Do you need a bag?» No la necesitas. ¡Rápido!', 'say': 'Do you need a bag?', 'seconds': 5, 'options': ["No, thanks. I'm good.", 'Yes, cash.', 'Fifty, please.'], 'answer': 0, 'explain': '«No, thanks. I\'m good» = no, gracias, así está bien.'},
+    ],
+    'sim': {'type': 'service-sim', 'contact': {'name': 'Caja del supermercado', 'status': 'Cajera · el total no cuadra'}, 'meters': [{'id': 'dinero', 'label': 'Tu dinero bien contado', 'start': 40, 'target': 70, 'better': 'up', 'unit': ' %'}], 'turns': [
+      {'them': "That's fifty dollars.", 'say': "That's fifty dollars.", 'replies': [reply('Sorry, fifteen or fifty?', 'best', 'Oh, sorry! Fifteen. One five.') | {'effects': {'dinero': 30}}, reply('Okay, here you go.', 'bad', '(pagas 35 dólares de más)') | {'effects': {'dinero': -30}}]},
+      {'them': 'Cash or card?', 'say': 'Cash or card?', 'replies': [reply('Do you take cards?', 'best', 'Sure, tap here.') | {'effects': {'dinero': 10}}, reply('Money.', 'ok', 'Uh… cash?') | {'effects': {'dinero': -5}}]},
+      {'them': "Here's your change and your receipt.", 'say': "Here's your change and your receipt.", 'replies': [reply('Thanks! Have a good day.', 'best', 'You too!') | {'effects': {'dinero': 5}}, reply('…', 'bad', 'Okay… next!') | {'effects': {'dinero': -5}}]}],
+      'outcome': {'win': 'Detectaste el error del total y pagaste lo justo.', 'lose': 'Pagaste de más: repasa fifteen/fifty y vuelve a la caja.'}},
+    'speak': "How much is it? Fifteen? Do you take cards?",
+  },
+  8: {
+    'es': {"Excuse me, where's the subway?": 'Perdone, ¿dónde está el metro?', 'Go straight.': 'Siga recto.', 'Turn left on 149th Street.': 'Gire a la izquierda en la calle 149.', "It's next to the bank.": 'Está al lado del banco.', 'Is it far?': '¿Está lejos?'},
+    'wrong': ['Gire a la derecha.', 'Está cerca de la escuela.', '¿A qué hora abre?'],
+    'pairs': [['left', 'izquierda'], ['right', 'derecha'], ['near', 'cerca'], ['far', 'lejos']],
+    'fill': {'text': '___ is a pharmacy on the corner.', 'blanks': [['There']], 'bank': ['There', 'It', 'Is'], 'explain': '«There is» = hay (uno). «There are» = hay (varios).'},
+    'build': 'Is it far?',
+    'sounds': {'tip': 'La r inglesa no vibra: la lengua no toca el paladar.', 'rounds': [{'a': 'right', 'b': 'light', 'play': 'a'}, {'a': 'read', 'b': 'lead', 'play': 'b'}, {'a': 'rock', 'b': 'lock', 'play': 'a'}]},
+    'react': ('Te dicen «It\'s two blocks» y no entendiste. ¿Qué dices?', ['Sorry, can you repeat that?', 'Go straight.', "It's next to the bank."], 'Pedir que repitan es lo normal; nadie se molesta.'),
+    'more': [
+      {'type': 'classify', 'scene': 'ORDENA TU CABEZA', 'title': '¿Indicación o lugar?', 'prompt': 'Toca una expresión y luego su categoría.', 'categories': ['Indicación', 'Lugar'], 'items': [{'text': 'Go straight', 'category': 0}, {'text': 'the bank', 'category': 1}, {'text': 'Turn left', 'category': 0}, {'text': 'the pharmacy', 'category': 1}, {'text': 'next to', 'category': 0}], 'explain': 'Indicaciones: go straight, turn left, next to. Lugares: the bank, the pharmacy.'},
+      {'type': 'build-dialogue', 'scene': 'DIÁLOGO', 'title': 'En la esquina', 'prompt': 'Toca las líneas en el orden de la conversación.', 'lines': [{'who': 'Tú', 'text': "Excuse me, where's the subway?"}, {'who': 'Señora', 'text': 'Go straight and turn left on 149th Street.'}, {'who': 'Tú', 'text': 'Is it far?'}, {'who': 'Señora', 'text': "No, it's two blocks. It's next to the bank."}], 'explain': 'Pedir direcciones: excuse me → pregunta → confirma la distancia.'},
+      {'type': 'translate', 'scene': 'TRADUCE', 'title': 'Pregunta tú', 'source': 'Perdone, ¿dónde está la farmacia?', 'answer': "Excuse me, where's the pharmacy?", 'alternatives': ['Excuse me, where is the pharmacy?'], 'extra': ['what'], 'explain': '«Excuse me» abre cualquier pregunta a un desconocido.'},
+    ],
+    'sim': {'type': 'chat-sim', 'contact': {'name': 'Desconocido en la calle', 'status': 'Esquina de la 149'}, 'turns': [
+      {'them': 'Hi, can I help you?', 'say': 'Hi, can I help you?', 'replies': [reply("Yes, please. Where's the subway?", 'best', 'Go straight two blocks.'), reply('Subway.', 'ok', 'The subway? Go straight.'), reply('No.', 'bad', 'Okay…')]},
+      {'them': 'Then turn left on 149th Street.', 'say': 'Then turn left on 149th Street.', 'replies': [reply('Left on 149th. Is it far?', 'best', "No, it's five minutes."), reply('Right?', 'bad', 'No, LEFT.')]},
+      {'them': "It's next to the bank.", 'say': "It's next to the bank.", 'replies': [reply('Next to the bank. Thank you so much!', 'best', "You're welcome!"), reply('Bank?', 'ok', 'Yes, the bank.')]}]},
+    'speak': "Excuse me, where's the subway? Is it far?",
+  },
+  9: {
+    'listen': ['We close at 8 p.m.', 'See you at ten.', "It's nine thirty."],
+    'es': {'What time is it?': '¿Qué hora es?', "It's nine thirty.": 'Son las nueve y media.', 'What time do you open?': '¿A qué hora abren?', 'We close at 8 p.m.': 'Cerramos a las 8 de la noche.', 'See you at ten.': 'Nos vemos a las diez.'},
+    'wrong': ['Son las diez y media.', '¿Dónde está la oficina?', 'Abrimos el lunes.'],
+    'pairs': [['early', 'temprano'], ['late', 'tarde'], ['morning', 'mañana'], ['night', 'noche']],
+    'fill': {'text': 'The interview is ___ nine.', 'blanks': [['at']], 'bank': ['at', 'in', 'on'], 'explain': 'Con la hora se usa «at»: at nine, at 9:30.'},
+    'build': 'What time do you open?',
+    'sounds': {'tip': 'thirty empieza con th (lengua entre los dientes), no con t.', 'rounds': [{'a': 'thirty', 'b': 'dirty', 'play': 'a'}, {'a': 'three', 'b': 'tree', 'play': 'a'}, {'a': 'thirteen', 'b': 'thirty', 'play': 'b'}]},
+    'react': ('La entrevista es a las 9 y vas a llegar 10 minutos tarde. ¿Qué dices al llamar?', ["Sorry, I'm running ten minutes late.", 'See you at ten.', 'What time is it?'], 'Avisar antes de llegar tarde es lo profesional: «I\'m running X minutes late».'),
+    'more': [
+      {'type': 'picture-word', 'scene': 'PALABRAS', 'title': 'Toca la imagen', 'word': 'night', 'pictures': [{'emoji': '🌅', 'label': 'morning'}, {'emoji': '🌙', 'label': 'night'}, {'emoji': '☀️', 'label': 'afternoon'}, {'emoji': '⏰', 'label': 'alarm'}], 'answer': 1, 'explain': 'night = noche.'},
+      {'type': 'sentence-transform', 'scene': 'TRANSFORMA', 'title': 'Hazla pregunta', 'base': 'You open at nine.', 'instruction': 'Pregunta la hora de apertura: What time…?', 'answer': 'What time do you open?', 'extra': ['are'], 'explain': 'Pregunta con hora: What time + do + you + verbo?'},
+      {'type': 'timed-answer', 'scene': 'CONTRARRELOJ', 'title': 'Te paran en la calle', 'prompt': 'Alguien: «Excuse me, what time is it?» Son las 9:30. ¡Rápido!', 'say': 'Excuse me, what time is it?', 'seconds': 5, 'options': ["It's nine thirty.", "It's nineteen.", 'At nine.'], 'answer': 0, 'explain': '9:30 = nine thirty (o half past nine).'},
+    ],
+    'sim': {'type': 'call-sim', 'contact': {'name': 'Oficina de empleo', 'status': 'Llamada'}, 'turns': [
+      {'say': 'Hello, Bronx Works. How can I help you?', 'task': 'Pregunta a qué hora abren', 'accept': [['what time', 'open']], 'model': 'Hi, what time do you open?'},
+      {'say': 'We open at nine and close at 8 p.m.', 'task': 'Confirma tu cita a las nueve y media', 'accept': [['nine thirty'], ['9:30'], ['nine', 'thirty']], 'model': 'Great. My interview is at nine thirty.'},
+      {'say': 'Perfect. See you tomorrow!', 'task': 'Despídete', 'accept': [['see you'], ['bye'], ['thank']], 'model': 'Thank you, see you tomorrow!'}]},
+    'speak': "Hi, what time do you open? My interview is at nine thirty.",
+  },
+  10: {
+    'boss': True,
+    'es': {"Hi! I'm Ana.": '¡Hola! Soy Ana.', "I'm from Mexico.": 'Soy de México.', 'Can you repeat that?': '¿Puedes repetirlo?', 'How much is it?': '¿Cuánto cuesta?', "Excuse me, where's the subway?": 'Perdone, ¿dónde está el metro?', "It's nine thirty.": 'Son las nueve y media.'},
+    'listen': ['Can you repeat that?', "Excuse me, where's the subway?", "It's nine thirty."],
+    'wrong': ['¿Cómo te llamas?', 'Nos vemos mañana.', 'Gire a la derecha.'],
+    'pairs': [['cash', 'efectivo'], ['left', 'izquierda'], ['late', 'tarde'], ['spell', 'deletrear']],
+    'fill': {'text': 'She ___ from Mexico and she lives in the Bronx.', 'blanks': [['is']], 'bank': ['is', 'are', 'am'], 'explain': 'Repaso de be: he/she is.'},
+    'build': 'Can you repeat that?',
+    'sounds': {'tip': 'Cuatro voces, todos los sonidos de la unidad: h, th, r, 15/50.', 'rounds': [{'a': 'hi', 'b': 'I', 'play': 'a'}, {'a': 'three', 'b': 'tree', 'play': 'b'}, {'a': 'fifteen', 'b': 'fifty', 'play': 'a'}, {'a': 'right', 'b': 'light', 'play': 'a'}]},
+    'react': ('Mrs. Johnson habla muy rápido y no entendiste nada. ¿Qué dices?', ['Sorry, can you speak slowly, please?', 'Bye, see you!', 'How much is it?'], 'Pedir que hablen más despacio te salva cualquier conversación.'),
+    'more': [
+      {'type': 'listen-answer', 'scene': 'ESCUCHA Y RESPONDE', 'title': 'Repaso de la unidad', 'say': 'Where do you live?', 'options': ['I live in the Bronx.', "I'm nine thirty.", 'Cash is fine.'], 'answer': 0, 'speak': True, 'explain': '«Where do you live?» → «I live in…».'},
+      {'type': 'translate', 'scene': 'TRADUCE', 'title': 'Repaso de la unidad', 'source': '¿Aceptan tarjeta?', 'answer': 'Do you take cards?', 'extra': ['have'], 'explain': '«Do you take cards?» = ¿aceptan tarjeta?'},
+      {'type': 'timed-answer', 'scene': 'CONTRARRELOJ', 'title': 'Calentamiento del jefe', 'prompt': '«Nice to meet you!» ¡Responde ya!', 'say': 'Nice to meet you!', 'seconds': 4, 'options': ['Nice to meet you too!', "I'm from Mexico.", 'Turn left.'], 'answer': 0, 'explain': 'Respuesta automática: «Nice to meet you too!».'},
+    ],
+    'sim': {'type': 'mission', 'briefing': 'JEFE DE LA UNIDAD 1: Mrs. Johnson, clienta de la tienda, te para en la calle. Sostén 2 minutos de conversación: decide en cada línea.', 'contact': {'name': 'Mrs. Johnson', 'status': 'Clienta de la tienda · habla rápido'}, 'turns': [
+      {'objective': 'Saluda y preséntate', 'them': "Oh hi! You work at the store, right? I'm Mrs. Johnson.", 'say': "Oh hi! You work at the store, right? I'm Mrs. Johnson.", 'replies': [reply("Hi Mrs. Johnson! Yes, I'm Luis. Nice to meet you.", 'best', 'Nice to meet you, Luis!'), reply('Yes.', 'ok', 'Oh… okay.'), reply('Bye!', 'bad', 'Oh! Well…')]},
+      {'objective': 'Di de dónde eres', 'them': 'Where are you from, honey?', 'say': 'Where are you from, honey?', 'replies': [reply("I'm from Mexico. I live in the Bronx.", 'best', 'Oh, I love Mexico!'), reply('Mexico Bronx.', 'ok', 'Mexico? Nice.')]},
+      {'objective': 'Pide que repita sin perderte', 'them': '(habla rapidísimo) My-son-in-law-lived-in-Guadalajara-for-twenty-years!', 'say': 'My son-in-law lived in Guadalajara for twenty years!', 'replies': [reply('Sorry, can you repeat that, please?', 'best', 'Ha! My son-in-law lived in Guadalajara.'), reply('Yes, yes.', 'bad', '…You understood?')]},
+      {'objective': 'Responde a la pregunta de precio', 'them': 'How much is the coffee at the store now?', 'say': 'How much is the coffee at the store now?', 'replies': [reply("It's two fifty.", 'best', 'Still cheap!'), reply('Coffee is coffee.', 'bad', 'Well… okay.')]},
+      {'objective': 'Da direcciones', 'them': "Where's the pharmacy around here?", 'say': "Where's the pharmacy around here?", 'replies': [reply("Go straight and turn left. It's next to the bank.", 'best', 'Next to the bank. Got it!'), reply('Far.', 'ok', 'Far? Hmm.')]},
+      {'objective': 'Despídete con una hora', 'them': 'What time do you work tomorrow?', 'say': 'What time do you work tomorrow?', 'replies': [reply('At nine. See you at the store!', 'best', 'See you tomorrow, Luis!'), reply('Tomorrow.', 'ok', 'Okay… see you.')]}],
+      'outcome': {'win': '¡Jefe superado! Sostuviste tu primera conversación real en inglés.', 'lose': 'Mrs. Johnson te ganó esta vez. Repasa la unidad y vuelve: la conversación te espera.'}},
+    'speak': "Hi! I'm Luis. I'm from Mexico. Sorry, can you repeat that? It's two fifty. See you at the store!",
+  },
 }
 
 def build(ch, data):
@@ -180,6 +265,7 @@ def build(ch, data):
         'section': 'Capítulo %d · %s' % (n, ch['title']), 'title': ch['title'], 'goal': ch['canDo'],
         'lang': 'en-US', 'minutes': max(4, round(len(ex) * 0.4)), 'hearts': 5, 'passMastery': 0.8, 'pace': 'rapid',
         'chapter': {'n': n, 'id': ch['id'], 'situation': ch['situation'], 'next': ch['cliffhanger'], 'source': 'content/kelo-english/curriculum.json'},
+        **({'hearts': 3, 'certificate': {'id': 'kelo-english-unidad-1', 'title': 'Certificado KELO English · Unidad 1', 'skill': ch.get('milestone') or ch['canDo']}} if data.get('boss') else {}),
         'exercises': ex,
     }
 

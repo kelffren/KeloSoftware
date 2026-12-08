@@ -1,0 +1,361 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-08",
+  "course": "KELO English",
+  "section": "Capítulo 8 · ¿Dónde está…?",
+  "title": "¿Dónde está…?",
+  "goal": "Al terminar puedes preguntar y seguir direcciones simples.",
+  "lang": "en-US",
+  "minutes": 6,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 8,
+    "id": "ch008",
+    "situation": "Buscas la estación del metro y la farmacia",
+    "next": "Próximo: ¿Qué hora es?",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "Excuse me, where's the subway?",
+      "options": [
+        "Perdone, ¿dónde está el metro?",
+        "Gire a la derecha.",
+        "Está cerca de la escuela."
+      ],
+      "answer": 0,
+      "explain": "«Excuse me, where's the subway?» = Perdone, ¿dónde está el metro?",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "Excuse me, where's the subway?",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «Excuse me, where's the subway?» = Perdone, ¿dónde está el metro?",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Go straight.",
+      "options": [
+        "Gire a la derecha.",
+        "Está cerca de la escuela.",
+        "Siga recto."
+      ],
+      "answer": 2,
+      "explain": "«Go straight.» = Siga recto.",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Turn left on 149th Street.",
+      "options": [
+        "Gire a la izquierda en la calle 149.",
+        "Gire a la derecha.",
+        "Está cerca de la escuela."
+      ],
+      "answer": 0,
+      "explain": "«Turn left on 149th Street.» = Gire a la izquierda en la calle 149.",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "left",
+          "izquierda"
+        ],
+        [
+          "right",
+          "derecha"
+        ],
+        [
+          "near",
+          "cerca"
+        ],
+        [
+          "far",
+          "lejos"
+        ]
+      ],
+      "explain": "left = izquierda · right = derecha · near = cerca · far = lejos",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "there is / there are",
+      "prompt": "Completa la frase.",
+      "text": "___ is a pharmacy on the corner.",
+      "blanks": [
+        [
+          "There"
+        ]
+      ],
+      "bank": [
+        "There",
+        "It",
+        "Is"
+      ],
+      "explain": "«There is» = hay (uno). «There are» = hay (varios).",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «¿Está lejos?»",
+      "answer": "Is it far?",
+      "speak": true,
+      "explain": "«Is it far?» = ¿Está lejos?",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "left/right: la r inglesa sin vibrar",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "La r inglesa no vibra: la lengua no toca el paladar.",
+      "rounds": [
+        {
+          "a": "right",
+          "b": "light",
+          "play": "a"
+        },
+        {
+          "a": "read",
+          "b": "lead",
+          "play": "b"
+        },
+        {
+          "a": "rock",
+          "b": "lock",
+          "play": "a"
+        }
+      ],
+      "explain": "La r inglesa no vibra: la lengua no toca el paladar.",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "Te dicen «It's two blocks» y no entendiste. ¿Qué dices?",
+      "options": [
+        "Sorry, can you repeat that?",
+        "Go straight.",
+        "It's next to the bank."
+      ],
+      "answer": 0,
+      "speak": true,
+      "explain": "Pedir que repitan es lo normal; nadie se molesta.",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "Is it far?",
+      "rate": 1.25,
+      "options": [
+        "¿Está lejos?",
+        "Está cerca de la escuela.",
+        "¿A qué hora abre?"
+      ],
+      "answer": 0,
+      "explain": "A velocidad real: «Is it far?» = ¿Está lejos?",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "Turn left on 149th Street.",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "type": "classify",
+      "scene": "ORDENA TU CABEZA",
+      "title": "¿Indicación o lugar?",
+      "prompt": "Toca una expresión y luego su categoría.",
+      "categories": [
+        "Indicación",
+        "Lugar"
+      ],
+      "items": [
+        {
+          "text": "Go straight",
+          "category": 0
+        },
+        {
+          "text": "the bank",
+          "category": 1
+        },
+        {
+          "text": "Turn left",
+          "category": 0
+        },
+        {
+          "text": "the pharmacy",
+          "category": 1
+        },
+        {
+          "text": "next to",
+          "category": 0
+        }
+      ],
+      "explain": "Indicaciones: go straight, turn left, next to. Lugares: the bank, the pharmacy.",
+      "id": "p12",
+      "difficulty": 2
+    },
+    {
+      "type": "build-dialogue",
+      "scene": "DIÁLOGO",
+      "title": "En la esquina",
+      "prompt": "Toca las líneas en el orden de la conversación.",
+      "lines": [
+        {
+          "who": "Tú",
+          "text": "Excuse me, where's the subway?"
+        },
+        {
+          "who": "Señora",
+          "text": "Go straight and turn left on 149th Street."
+        },
+        {
+          "who": "Tú",
+          "text": "Is it far?"
+        },
+        {
+          "who": "Señora",
+          "text": "No, it's two blocks. It's next to the bank."
+        }
+      ],
+      "explain": "Pedir direcciones: excuse me → pregunta → confirma la distancia.",
+      "id": "p13",
+      "difficulty": 2
+    },
+    {
+      "type": "translate",
+      "scene": "TRADUCE",
+      "title": "Pregunta tú",
+      "source": "Perdone, ¿dónde está la farmacia?",
+      "answer": "Excuse me, where's the pharmacy?",
+      "alternatives": [
+        "Excuse me, where is the pharmacy?"
+      ],
+      "extra": [
+        "what"
+      ],
+      "explain": "«Excuse me» abre cualquier pregunta a un desconocido.",
+      "id": "p14",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "chat-sim",
+      "scene": "SIMULACIÓN",
+      "title": "Pide direcciones a un desconocido",
+      "prompt": "Buscas la estación del metro y la farmacia.",
+      "contact": {
+        "name": "Desconocido en la calle",
+        "status": "Esquina de la 149"
+      },
+      "turns": [
+        {
+          "them": "Hi, can I help you?",
+          "say": "Hi, can I help you?",
+          "replies": [
+            {
+              "text": "Yes, please. Where's the subway?",
+              "quality": "best",
+              "reply": "Go straight two blocks."
+            },
+            {
+              "text": "Subway.",
+              "quality": "ok",
+              "reply": "The subway? Go straight."
+            },
+            {
+              "text": "No.",
+              "quality": "bad",
+              "reply": "Okay…"
+            }
+          ]
+        },
+        {
+          "them": "Then turn left on 149th Street.",
+          "say": "Then turn left on 149th Street.",
+          "replies": [
+            {
+              "text": "Left on 149th. Is it far?",
+              "quality": "best",
+              "reply": "No, it's five minutes."
+            },
+            {
+              "text": "Right?",
+              "quality": "bad",
+              "reply": "No, LEFT."
+            }
+          ]
+        },
+        {
+          "them": "It's next to the bank.",
+          "say": "It's next to the bank.",
+          "replies": [
+            {
+              "text": "Next to the bank. Thank you so much!",
+              "quality": "best",
+              "reply": "You're welcome!"
+            },
+            {
+              "text": "Bank?",
+              "quality": "ok",
+              "reply": "Yes, the bank."
+            }
+          ]
+        }
+      ],
+      "explain": "Misión del capítulo: Buscas la estación del metro y la farmacia. Al terminar puedes preguntar y seguir direcciones simples.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Pide direcciones a un desconocido",
+      "prompt": "Ahora tú: pide direcciones a un desconocido.",
+      "say": "Excuse me, where's the subway? Is it far?",
+      "tip": "Al terminar puedes preguntar y seguir direcciones simples.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}

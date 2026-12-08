@@ -35,7 +35,10 @@ export function recordLesson(state, summary, now = Date.now(), lesson = null) {
     due: now + (passed ? Math.min(30, 2 ** (streak - 1)) : 1) * DAY,
     lastAt: now,
   };
-  return { ...state, activityDays: recordDay(state, now), learn: { ...learn, lessons: { ...learn.lessons, [summary.lessonId]: entry } } };
+  // Certificates (boss lessons): earned once, on a real pass; the date is when it was earned.
+  const certificates = { ...(learn.certificates || {}) };
+  if (passed && !summary.failed && lesson?.certificate && !certificates[lesson.certificate.id]) certificates[lesson.certificate.id] = { title: lesson.certificate.title, lessonId: summary.lessonId, at: now };
+  return { ...state, activityDays: recordDay(state, now), learn: { ...learn, certificates, lessons: { ...learn.lessons, [summary.lessonId]: entry } } };
 }
 
 /** Totals for the lesson list header. */
