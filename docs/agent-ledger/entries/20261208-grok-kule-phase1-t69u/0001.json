@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "task": "20261208-grok-kule-phase1-t69u",
+  "agent": "Grok",
+  "model": "grok-build",
+  "branch": "agent/grok/kule-phase1",
+  "base": "ea76a6658e91ba88f0f47fe3b33e36d2168a257e",
+  "type": "START",
+  "seq": 1,
+  "time": "2026-12-08T17:00:27Z",
+  "previous": null,
+  "summary": "Fase 1 de KULE: importar NGSL-Spoken 1.2 sin inventar estadísticas y publicar 20 clases generadas dentro de kelo-learn.",
+  "paths": [
+    "packages/kelo-language/",
+    "site/academy/learn/lessons/",
+    "site/academy/ganar-mas-model.mjs",
+    "tests/kule.test.mjs",
+    "scripts/build-kule-lessons.mjs",
+    "docs/KELO-UNIVERSAL-LANGUAGE-ENGINE.md",
+    "docs/KELO-LANGUAGE-TECH-AUDIT.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Importar el CSV, realizar el fragmento y conectar las 20 lecciones."
+}

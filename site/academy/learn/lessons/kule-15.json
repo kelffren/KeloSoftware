@@ -1,0 +1,81 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "kule-15",
+  "course": "KELO English",
+  "section": "Motor lingüístico · 20 primeras",
+  "title": "Ella no quiere agua",
+  "goal": "Entender y reconocer: She doesn't want to drink water.",
+  "lang": "en-US",
+  "minutes": 4,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "source": "kule/lesson@1",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": "¿Qué significa «doesn't» aquí?",
+      "options": [
+        "hola",
+        "no",
+        "gracias"
+      ],
+      "answer": 1,
+      "explain": "«She doesn't want to drink water.» = Ella no quiere beber agua."
+    },
+    {
+      "id": "e2",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cómo se dice «no» en inglés, en esta frase?",
+      "options": [
+        "hello",
+        "please",
+        "doesn't"
+      ],
+      "answer": 2,
+      "explain": "«She doesn't want to drink water.» = Ella no quiere beber agua."
+    },
+    {
+      "id": "e3",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Qué significa la oración?",
+      "options": [
+        "Ella no quiere beber agua.",
+        "Quiero trabajar.",
+        "Buenas noches."
+      ],
+      "answer": 0,
+      "explain": "«She doesn't want to drink water.» = Ella no quiere beber agua."
+    },
+    {
+      "id": "e4",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál es la frase correcta?",
+      "options": [
+        "She want to work.",
+        "She doesn't want to drink water.",
+        "Does she wants to work?"
+      ],
+      "answer": 1,
+      "explain": "«She doesn't want to drink water.» = Ella no quiere beber agua."
+    },
+    {
+      "id": "e5",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál de estas ideas es cierta?",
+      "options": [
+        "She want es una frase correcta.",
+        "Does she wants es una frase correcta.",
+        "Se dice doesn't want, no doesn't wants."
+      ],
+      "answer": 2,
+      "explain": "Se dice doesn't want, no doesn't wants."
+    }
+  ]
+}

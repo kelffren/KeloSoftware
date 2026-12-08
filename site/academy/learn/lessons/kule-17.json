@@ -1,0 +1,81 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "kule-17",
+  "course": "KELO English",
+  "section": "Motor lingüístico · 20 primeras",
+  "title": "Él quiere agua",
+  "goal": "Entender y reconocer: He wants water.",
+  "lang": "en-US",
+  "minutes": 4,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "source": "kule/lesson@1",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": "¿Qué significa «wants» aquí?",
+      "options": [
+        "hola",
+        "quiere",
+        "gracias"
+      ],
+      "answer": 1,
+      "explain": "«He wants water.» = Él quiere agua."
+    },
+    {
+      "id": "e2",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cómo se dice «quiere» en inglés, en esta frase?",
+      "options": [
+        "hello",
+        "please",
+        "wants"
+      ],
+      "answer": 2,
+      "explain": "«He wants water.» = Él quiere agua."
+    },
+    {
+      "id": "e3",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Qué significa la oración?",
+      "options": [
+        "Él quiere agua.",
+        "Quiero trabajar.",
+        "Buenas noches."
+      ],
+      "answer": 0,
+      "explain": "«He wants water.» = Él quiere agua."
+    },
+    {
+      "id": "e4",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál es la frase correcta?",
+      "options": [
+        "She want to work.",
+        "He wants water.",
+        "Does she wants to work?"
+      ],
+      "answer": 1,
+      "explain": "«He wants water.» = Él quiere agua."
+    },
+    {
+      "id": "e5",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál de estas ideas es cierta?",
+      "options": [
+        "She want es una frase correcta.",
+        "Does she wants es una frase correcta.",
+        "Want no siempre lleva to. He wants water = Él quiere agua."
+      ],
+      "answer": 2,
+      "explain": "Want no siempre lleva to. He wants water = Él quiere agua."
+    }
+  ]
+}

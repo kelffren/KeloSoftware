@@ -1,0 +1,81 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "kule-03",
+  "course": "KELO English",
+  "section": "Motor lingüístico · 20 primeras",
+  "title": "No quiero trabajar",
+  "goal": "Entender y reconocer: I don't want to work.",
+  "lang": "en-US",
+  "minutes": 4,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "source": "kule/lesson@1",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": "¿Qué significa «don't» aquí?",
+      "options": [
+        "hola",
+        "no",
+        "gracias"
+      ],
+      "answer": 1,
+      "explain": "«I don't want to work.» = No quiero trabajar."
+    },
+    {
+      "id": "e2",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cómo se dice «no» en inglés, en esta frase?",
+      "options": [
+        "hello",
+        "please",
+        "don't"
+      ],
+      "answer": 2,
+      "explain": "«I don't want to work.» = No quiero trabajar."
+    },
+    {
+      "id": "e3",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Qué significa la oración?",
+      "options": [
+        "No quiero trabajar.",
+        "Quiero trabajar.",
+        "Buenas noches."
+      ],
+      "answer": 0,
+      "explain": "«I don't want to work.» = No quiero trabajar."
+    },
+    {
+      "id": "e4",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál es la frase correcta?",
+      "options": [
+        "She want to work.",
+        "I don't want to work.",
+        "Does she wants to work?"
+      ],
+      "answer": 1,
+      "explain": "«I don't want to work.» = No quiero trabajar."
+    },
+    {
+      "id": "e5",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál de estas ideas es cierta?",
+      "options": [
+        "She want es una frase correcta.",
+        "Does she wants es una frase correcta.",
+        "don't es la forma corta de do not. Se usa con I, you, we y they."
+      ],
+      "answer": 2,
+      "explain": "don't es la forma corta de do not. Se usa con I, you, we y they."
+    }
+  ]
+}

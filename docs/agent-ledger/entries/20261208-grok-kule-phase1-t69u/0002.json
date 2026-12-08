@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "task": "20261208-grok-kule-phase1-t69u",
+  "agent": "Grok",
+  "model": "grok-build",
+  "branch": "agent/grok/kule-phase1",
+  "base": "ea76a6658e91ba88f0f47fe3b33e36d2168a257e",
+  "type": "FINISH",
+  "seq": 2,
+  "time": "2026-12-08T17:00:27Z",
+  "previous": "0dc52430156347230e5b116129746dffb2b192cc865fd32ba430153ddd110565",
+  "summary": "KULE fase 1 operativa: 720 rangos NGSL reales, 20 lecciones jugables, lote de 10092 candidatos medido. No es la fábrica completa.",
+  "paths": [
+    "packages/kelo-language/",
+    "site/academy/learn/lessons/",
+    "site/academy/ganar-mas-model.mjs",
+    "tests/kule.test.mjs",
+    "scripts/build-kule-lessons.mjs",
+    "docs/KELO-UNIVERSAL-LANGUAGE-ENGINE.md",
+    "docs/KELO-LANGUAGE-TECH-AUDIT.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [
+    "packages/kelo-language: importador NGSL, realizador, 20 semillas y compilación a kelo-learn",
+    "site/academy/learn/lessons/kule-01…20 y módulo 8 de Inglés para Ganar Más",
+    "docs: guía, auditoría de licencias, mapa, memoria e ideas"
+  ],
+  "undone": [
+    "No se clonaron jsRealB, WordNet, CMUdict, GF, SimpleNLG, LanguageTool ni ERG",
+    "No hay IPA ni audio",
+    "No hay 1000 oraciones publicadas"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/kule.test.mjs",
+      "result": "PASS",
+      "evidence": "6/6: 721 filas, concordancia, mesa rechazada, 20 lecciones, 10092 candidatos"
+    },
+    {
+      "command": "node --test tests/ganar-mas.test.mjs tests/kelo-learn.test.mjs",
+      "result": "PASS",
+      "evidence": "6/6 y 12/12; las lecciones nuevas validan y no piden audio"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kule-phase1-t69u/0001"
+  ],
+  "next": "Extraer solo las pronunciaciones CMUdict cuya licencia quede leída, y revisar otras 20 frases antes de escalar."
+}
