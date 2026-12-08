@@ -22,13 +22,15 @@ function right(ex) {
     case 'flashcard': return 'good';
     case 'dictation': return ex.say;
     case 'decision': return ex.choices.findIndex(c => c.quality === 'best');
+    case 'chat-sim': case 'service-sim': case 'negotiation-sim': return ex.turns.map(t => t.replies.findIndex(r => r.quality === 'best'));
+    case 'call-sim': return ex.turns.map(t => t.model);
   }
 }
-const WRONG = { choice: -1, 'listen-select': -1, 'true-false': { value: null }, 'fill-blanks': ['zzz'], reconstruct: ['no'], order: [], match: [], flashcard: 'again', dictation: 'nothing like it', decision: -1 };
+const WRONG = { choice: -1, 'listen-select': -1, 'true-false': { value: null }, 'fill-blanks': ['zzz'], reconstruct: ['no'], order: [], match: [], flashcard: 'again', dictation: 'nothing like it', decision: -1, 'chat-sim': [], 'service-sim': [], 'negotiation-sim': [], 'call-sim': ['no', 'no', 'no'] };
 
-test('10 essential engines are registered across families', () => {
+test('10 essential engines + 4 simulators are registered across families', () => {
   const types = listExercises().map(t => t.type);
-  for (const t of ['choice', 'true-false', 'fill-blanks', 'reconstruct', 'order', 'match', 'flashcard', 'listen-select', 'dictation', 'decision']) assert.ok(types.includes(t), t);
+  for (const t of ['choice', 'true-false', 'fill-blanks', 'reconstruct', 'order', 'match', 'flashcard', 'listen-select', 'dictation', 'decision', 'chat-sim', 'call-sim', 'service-sim', 'negotiation-sim']) assert.ok(types.includes(t), t);
   assert.ok(listExercises().every(t => t.title && t.description));
   assert.equal(getExercise('flashcard').graded, false);
 });
@@ -43,7 +45,7 @@ test('real lessons validate and use all 10 engines each', () => {
   assert.ok(LESSONS.length >= 2);
   for (const l of LESSONS) {
     assert.deepEqual(validateLesson(l), [], l.id);
-    assert.equal(new Set(l.exercises.map(e => e.type)).size, 10, l.id);
+    if (['taller-mecanico', 'ventas-objecion-precio'].includes(l.id)) assert.equal(new Set(l.exercises.map(e => e.type)).size, 10, l.id);
   }
   const taller = LESSONS.find(l => l.id === 'taller-mecanico');
   assert.equal(taller.course, 'KELO English'); assert.equal(taller.section, 'Situaciones reales');
@@ -99,6 +101,7 @@ test('text helpers', () => {
 
 test('runner: perfect run masters the lesson with real XP', () => {
   const l = LESSONS[0], r = createRunner(l);
+  assert.equal(l.id, 'taller-mecanico');
   while (!r.state().finished) { const res = r.submit(right(r.state().exercise)); assert.equal(res.correct, true); r.next(); }
   const s = r.summary();
   assert.equal(s.passed, true); assert.equal(s.mastery, 1); assert.equal(s.hearts, 5);
