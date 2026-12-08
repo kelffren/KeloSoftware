@@ -1,0 +1,1268 @@
+{
+ "schema": "kelo-time-rush/corpus@1",
+ "generated": "scripts/build-time-rush-corpus.mjs",
+ "targets": {
+  "words": 731,
+  "sentences": 1000
+ },
+ "have": {
+  "words": 77,
+  "sentences": 62,
+  "fromLessons": 84,
+  "demo": 55
+ },
+ "note": "Solo pares ya revisados del repo. Las listas de 731 palabras y 1.000 oraciones no están en el repo; al añadirlas (content/kelo-english/time-rush-*.json) entran por delante del nivel demo.",
+ "items": [
+  {
+   "id": "tr-1",
+   "en": "Hi! I'm Ana.",
+   "es": "¡Hola! Soy Ana.",
+   "kind": "sentence",
+   "level": 1,
+   "source": "learn/en-cap-01#p01",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-2",
+   "en": "Nice to meet you.",
+   "es": "Encantado de conocerte.",
+   "kind": "sentence",
+   "level": 1,
+   "source": "learn/en-cap-01#p03",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-3",
+   "en": "What's your name?",
+   "es": "¿Cómo te llamas?",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-01#p04",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-4",
+   "en": "hi",
+   "es": "hola",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-01#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-5",
+   "en": "name",
+   "es": "nombre",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-01#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-6",
+   "en": "nice",
+   "es": "agradable",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-01#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-7",
+   "en": "bye",
+   "es": "adiós",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-01#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-8",
+   "en": "My name is Luis.",
+   "es": "Me llamo Luis.",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-01#p07",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-9",
+   "en": "Bye, see you!",
+   "es": "¡Adiós, nos vemos!",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-01#p10",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-a",
+   "en": "Where are you from?",
+   "es": "¿De dónde eres?",
+   "kind": "sentence",
+   "level": 1,
+   "source": "learn/en-cap-02#p01",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-b",
+   "en": "I'm from Mexico.",
+   "es": "Soy de México.",
+   "kind": "sentence",
+   "level": 1,
+   "source": "learn/en-cap-02#p03",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-c",
+   "en": "I live in the Bronx.",
+   "es": "Vivo en el Bronx.",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-02#p04",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-d",
+   "en": "where",
+   "es": "dónde",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-02#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-e",
+   "en": "live",
+   "es": "vivir",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-02#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-f",
+   "en": "city",
+   "es": "ciudad",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-02#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-g",
+   "en": "country",
+   "es": "país",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-02#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-h",
+   "en": "Really? Cool.",
+   "es": "¿En serio? Genial.",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-02#p10",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-i",
+   "en": "What's your number?",
+   "es": "¿Cuál es tu número?",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-03#p01",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-j",
+   "en": "It's seven one eight, five five five, zero one four two.",
+   "es": "Es el 718-555-0142.",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-03#p03",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-k",
+   "en": "Can you repeat that?",
+   "es": "¿Puedes repetirlo?",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-03#p04",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-l",
+   "en": "number",
+   "es": "número",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-03#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-m",
+   "en": "phone",
+   "es": "teléfono",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-03#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-n",
+   "en": "repeat",
+   "es": "repetir",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-03#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-o",
+   "en": "sorry",
+   "es": "perdón",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-03#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-p",
+   "en": "How do you spell that?",
+   "es": "¿Cómo se escribe?",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-04#p01",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-q",
+   "en": "It's R-A-M-I-R-E-Z.",
+   "es": "Es R-A-M-I-R-E-Z.",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-04#p03",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-r",
+   "en": "Last name?",
+   "es": "¿Apellido?",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-04#p04",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-s",
+   "en": "spell",
+   "es": "deletrear",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-04#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-t",
+   "en": "last",
+   "es": "último",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-04#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-u",
+   "en": "first",
+   "es": "primero",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-04#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-v",
+   "en": "letter",
+   "es": "letra",
+   "kind": "word",
+   "level": 2,
+   "source": "learn/en-cap-04#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-w",
+   "en": "Is that with a Z?",
+   "es": "¿Es con Z?",
+   "kind": "sentence",
+   "level": 2,
+   "source": "learn/en-cap-04#p10",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-x",
+   "en": "Can I get a coffee?",
+   "es": "¿Me pones un café?",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/en-cap-06#p01",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-y",
+   "en": "A bacon egg and cheese, please.",
+   "es": "Un sándwich de bacon, huevo y queso, por favor.",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/en-cap-06#p03",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-z",
+   "en": "For here or to go?",
+   "es": "¿Para tomar aquí o para llevar?",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/en-cap-06#p04",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-10",
+   "en": "That's it, thanks.",
+   "es": "Eso es todo, gracias.",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/en-cap-06#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-11",
+   "en": "coffee",
+   "es": "café",
+   "kind": "word",
+   "level": 3,
+   "source": "learn/en-cap-06#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-12",
+   "en": "water",
+   "es": "agua",
+   "kind": "word",
+   "level": 3,
+   "source": "learn/en-cap-06#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-13",
+   "en": "small",
+   "es": "pequeño",
+   "kind": "word",
+   "level": 3,
+   "source": "learn/en-cap-06#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-14",
+   "en": "large",
+   "es": "grande",
+   "kind": "word",
+   "level": 3,
+   "source": "learn/en-cap-06#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-15",
+   "en": "To go, please.",
+   "es": "Para llevar, por favor.",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/en-cap-06#p08",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-16",
+   "en": "How much is it?",
+   "es": "¿Cuánto cuesta?",
+   "kind": "sentence",
+   "level": 4,
+   "source": "learn/en-cap-07#p01",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-17",
+   "en": "Cash is fine.",
+   "es": "Efectivo está bien.",
+   "kind": "sentence",
+   "level": 4,
+   "source": "learn/en-cap-07#p04",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-18",
+   "en": "Here's your change.",
+   "es": "Aquí tiene su cambio.",
+   "kind": "sentence",
+   "level": 4,
+   "source": "learn/en-cap-07#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-19",
+   "en": "cash",
+   "es": "efectivo",
+   "kind": "word",
+   "level": 4,
+   "source": "learn/en-cap-07#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1a",
+   "en": "change",
+   "es": "cambio",
+   "kind": "word",
+   "level": 4,
+   "source": "learn/en-cap-07#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1b",
+   "en": "price",
+   "es": "precio",
+   "kind": "word",
+   "level": 4,
+   "source": "learn/en-cap-07#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1c",
+   "en": "receipt",
+   "es": "recibo",
+   "kind": "word",
+   "level": 4,
+   "source": "learn/en-cap-07#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1d",
+   "en": "Do you take cards?",
+   "es": "¿Aceptan tarjeta?",
+   "kind": "sentence",
+   "level": 4,
+   "source": "learn/en-cap-07#p08",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1e",
+   "en": "Excuse me, where's the subway?",
+   "es": "Perdone, ¿dónde está el metro?",
+   "kind": "sentence",
+   "level": 4,
+   "source": "learn/en-cap-08#p01",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1f",
+   "en": "Turn left on 149th Street.",
+   "es": "Gire a la izquierda en la calle 149.",
+   "kind": "sentence",
+   "level": 4,
+   "source": "learn/en-cap-08#p04",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1g",
+   "en": "left",
+   "es": "izquierda",
+   "kind": "word",
+   "level": 4,
+   "source": "learn/en-cap-08#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1h",
+   "en": "right",
+   "es": "derecha",
+   "kind": "word",
+   "level": 4,
+   "source": "learn/en-cap-08#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1i",
+   "en": "near",
+   "es": "cerca",
+   "kind": "word",
+   "level": 4,
+   "source": "learn/en-cap-08#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1j",
+   "en": "far",
+   "es": "lejos",
+   "kind": "word",
+   "level": 4,
+   "source": "learn/en-cap-08#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1k",
+   "en": "Is it far?",
+   "es": "¿Está lejos?",
+   "kind": "sentence",
+   "level": 4,
+   "source": "learn/en-cap-08#p07",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1l",
+   "en": "Excuse me, where's the pharmacy?",
+   "es": "Perdone, ¿dónde está la farmacia?",
+   "kind": "sentence",
+   "level": 4,
+   "source": "learn/en-cap-08#p14",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1m",
+   "en": "What time is it?",
+   "es": "¿Qué hora es?",
+   "kind": "sentence",
+   "level": 5,
+   "source": "learn/en-cap-09#p01",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1n",
+   "en": "We close at 8 p.m.",
+   "es": "Cerramos a las 8 de la noche.",
+   "kind": "sentence",
+   "level": 5,
+   "source": "learn/en-cap-09#p03",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1o",
+   "en": "See you at ten.",
+   "es": "Nos vemos a las diez.",
+   "kind": "sentence",
+   "level": 5,
+   "source": "learn/en-cap-09#p04",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1p",
+   "en": "It's nine thirty.",
+   "es": "Son las nueve y media.",
+   "kind": "sentence",
+   "level": 5,
+   "source": "learn/en-cap-09#p05",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1q",
+   "en": "early",
+   "es": "temprano",
+   "kind": "word",
+   "level": 5,
+   "source": "learn/en-cap-09#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1r",
+   "en": "late",
+   "es": "tarde",
+   "kind": "word",
+   "level": 5,
+   "source": "learn/en-cap-09#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1s",
+   "en": "morning",
+   "es": "mañana",
+   "kind": "word",
+   "level": 5,
+   "source": "learn/en-cap-09#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1t",
+   "en": "night",
+   "es": "noche",
+   "kind": "word",
+   "level": 5,
+   "source": "learn/en-cap-09#p06",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1u",
+   "en": "What time do you open?",
+   "es": "¿A qué hora abren?",
+   "kind": "sentence",
+   "level": 5,
+   "source": "learn/en-cap-09#p08",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1v",
+   "en": "I'd like to book a room.",
+   "es": "Me gustaría reservar una habitación.",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/hotel-llamada-whatsapp#frases-clave",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1w",
+   "en": "Do you want to grab a coffee?",
+   "es": "¿Quieres ir a tomar un café?",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/pronunciacion-errores-comunes#rapido-cafe",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1x",
+   "en": "I'll be there in five minutes.",
+   "es": "Llego en cinco minutos.",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/pronunciacion-errores-comunes#rapido-ok",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1y",
+   "en": "The battery is dead.",
+   "es": "La batería está descargada.",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/taller-mecanico#bateria",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-1z",
+   "en": "battery",
+   "es": "batería",
+   "kind": "word",
+   "level": 3,
+   "source": "learn/taller-mecanico#piezas",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-20",
+   "en": "tire",
+   "es": "llanta",
+   "kind": "word",
+   "level": 3,
+   "source": "learn/taller-mecanico#piezas",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-21",
+   "en": "brakes",
+   "es": "frenos",
+   "kind": "word",
+   "level": 3,
+   "source": "learn/taller-mecanico#piezas",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-22",
+   "en": "engine",
+   "es": "motor",
+   "kind": "word",
+   "level": 3,
+   "source": "learn/taller-mecanico#piezas",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-23",
+   "en": "Can you check the brakes?",
+   "es": "¿Puede revisar los frenos?",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/taller-mecanico#frenos",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-24",
+   "en": "It makes a strange noise.",
+   "es": "Hace un ruido extraño.",
+   "kind": "sentence",
+   "level": 3,
+   "source": "learn/taller-mecanico#ruido",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-25",
+   "en": "I'm a hard worker.",
+   "es": "Soy muy trabajador.",
+   "kind": "sentence",
+   "level": 2,
+   "source": "landing/interview",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-26",
+   "en": "I'm available on weekends.",
+   "es": "Puedo trabajar fines de semana.",
+   "kind": "sentence",
+   "level": 2,
+   "source": "landing/interview",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-27",
+   "en": "I learn fast.",
+   "es": "Aprendo rápido.",
+   "kind": "sentence",
+   "level": 2,
+   "source": "landing/interview",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-28",
+   "en": "Could you say that again, please?",
+   "es": "¿Me lo puede repetir, por favor?",
+   "kind": "sentence",
+   "level": 2,
+   "source": "landing/repeat",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-29",
+   "en": "I'll be right back.",
+   "es": "Ahora vuelvo.",
+   "kind": "sentence",
+   "level": 2,
+   "source": "landing/right-back",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-2a",
+   "en": "day off",
+   "es": "día libre",
+   "kind": "word",
+   "level": 2,
+   "source": "landing/day-off",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-2b",
+   "en": "shift",
+   "es": "turno",
+   "kind": "word",
+   "level": 2,
+   "source": "landing/day-off",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-2c",
+   "en": "overtime",
+   "es": "horas extra",
+   "kind": "word",
+   "level": 2,
+   "source": "landing/day-off",
+   "origin": "lesson"
+  },
+  {
+   "id": "tr-2d",
+   "en": "House",
+   "es": "Casa",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2e",
+   "en": "Money",
+   "es": "Dinero",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2f",
+   "en": "Work",
+   "es": "Trabajo",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2g",
+   "en": "Word",
+   "es": "Palabra",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2h",
+   "en": "Play",
+   "es": "Jugar",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2i",
+   "en": "Good",
+   "es": "Bueno",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2j",
+   "en": "Time",
+   "es": "Tiempo",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2k",
+   "en": "Need",
+   "es": "Necesitar",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2l",
+   "en": "Help",
+   "es": "Ayudar",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2m",
+   "en": "Today",
+   "es": "Hoy",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2n",
+   "en": "People",
+   "es": "Personas",
+   "kind": "word",
+   "level": 1,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2o",
+   "en": "Always",
+   "es": "Siempre",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2p",
+   "en": "Never",
+   "es": "Nunca",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2q",
+   "en": "Before",
+   "es": "Antes",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2r",
+   "en": "After",
+   "es": "Después",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2s",
+   "en": "Enough",
+   "es": "Suficiente",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2t",
+   "en": "Already",
+   "es": "Ya",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2u",
+   "en": "Without",
+   "es": "Sin",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2v",
+   "en": "Together",
+   "es": "Juntos",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2w",
+   "en": "Almost",
+   "es": "Casi",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2x",
+   "en": "Something",
+   "es": "Algo",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2y",
+   "en": "Although",
+   "es": "Aunque",
+   "kind": "word",
+   "level": 3,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-2z",
+   "en": "Instead",
+   "es": "En lugar de",
+   "kind": "word",
+   "level": 3,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-30",
+   "en": "Perhaps",
+   "es": "Quizás",
+   "kind": "word",
+   "level": 3,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-31",
+   "en": "Whether",
+   "es": "Si",
+   "kind": "word",
+   "level": 3,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-32",
+   "en": "During",
+   "es": "Durante",
+   "kind": "word",
+   "level": 3,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-33",
+   "en": "However",
+   "es": "Sin embargo",
+   "kind": "word",
+   "level": 3,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-34",
+   "en": "Rather",
+   "es": "Más bien",
+   "kind": "word",
+   "level": 3,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-35",
+   "en": "Either",
+   "es": "Cualquiera de los dos",
+   "kind": "word",
+   "level": 3,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-36",
+   "en": "I need help",
+   "es": "Necesito ayuda",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-37",
+   "en": "I have enough",
+   "es": "Tengo suficiente",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-38",
+   "en": "What happened?",
+   "es": "¿Qué pasó?",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-39",
+   "en": "I am ready",
+   "es": "Estoy listo",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3a",
+   "en": "I will be there",
+   "es": "Estaré allí",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3b",
+   "en": "I have never seen it",
+   "es": "Nunca lo he visto",
+   "kind": "sentence",
+   "level": 5,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3c",
+   "en": "Let me know",
+   "es": "Avísame",
+   "kind": "sentence",
+   "level": 5,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3d",
+   "en": "It depends on you",
+   "es": "Depende de ti",
+   "kind": "sentence",
+   "level": 5,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3e",
+   "en": "I used to work here",
+   "es": "Antes trabajaba aquí",
+   "kind": "sentence",
+   "level": 5,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3f",
+   "en": "I would rather stay",
+   "es": "Preferiría quedarme",
+   "kind": "sentence",
+   "level": 5,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3g",
+   "en": "I am looking forward to it",
+   "es": "Lo espero con ilusión",
+   "kind": "sentence",
+   "level": 5,
+   "source": "prototype/V5.1",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3h",
+   "en": "Tomorrow",
+   "es": "Mañana",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3i",
+   "en": "I am looking for work",
+   "es": "Estoy buscando trabajo",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3j",
+   "en": "Can you help me?",
+   "es": "¿Puedes ayudarme?",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3k",
+   "en": "I understand",
+   "es": "Entiendo",
+   "kind": "word",
+   "level": 4,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3l",
+   "en": "I have to go",
+   "es": "Tengo que irme",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3m",
+   "en": "Usually",
+   "es": "Normalmente",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3n",
+   "en": "Maybe",
+   "es": "Tal vez",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3o",
+   "en": "Sometimes",
+   "es": "A veces",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3p",
+   "en": "Because",
+   "es": "Porque",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3q",
+   "en": "Everything",
+   "es": "Todo",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3r",
+   "en": "Nothing",
+   "es": "Nada",
+   "kind": "word",
+   "level": 2,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3s",
+   "en": "I agree",
+   "es": "Estoy de acuerdo",
+   "kind": "word",
+   "level": 4,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3t",
+   "en": "I am tired",
+   "es": "Estoy cansado",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3u",
+   "en": "Where are you?",
+   "es": "¿Dónde estás?",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  },
+  {
+   "id": "tr-3v",
+   "en": "I can do it",
+   "es": "Puedo hacerlo",
+   "kind": "sentence",
+   "level": 4,
+   "source": "prototype/SUPERNOVA",
+   "origin": "demo"
+  }
+ ]
+}
