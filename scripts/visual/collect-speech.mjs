@@ -33,6 +33,10 @@ export function collectSpeech() {
   for (const id of readdirSync(pdir)) {
     let p; try { p = JSON.parse(readFileSync(new URL(id + '/product.json', pdir), 'utf8')); } catch { continue; }
     if (p.demo?.sentence) items.push({ text: p.demo.sentence, lang: 'en-US', why: 'landing-demo', course: p.id });
+    for (const l of p.demo?.pool || []) {
+      const t = [l.say, l.phrase, ...(l.variants || []).map(v => v.say), ...(l.pairs || []).map(x => x[0]), Array.isArray(l.answer) ? l.answer.join(' ') : typeof l.answer === 'string' ? l.answer : null];
+      for (const text of t) if (text) items.push({ text, lang: 'en-US', why: 'landing-demo', course: p.id });
+    }
     for (const c of p.situations?.cards || []) for (const [, en] of c.dialogue || []) items.push({ text: en, lang: 'en-US', why: 'landing-situation', course: p.id });
     for (const s of p.trailer?.scenes || []) items.push({ text: s.lines.join(' '), lang: 'es-US', why: 'landing-trailer', course: p.id });
   }

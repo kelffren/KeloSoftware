@@ -63,15 +63,34 @@ export function hero(p, ctx) {
 }
 
 /* ---------- pain + cost of inaction (one idea: waiting is what costs money) ---------- */
-export function pain(p, ctx) {
-  const c = p.pain, monthly = Math.round(c.diffPerHour * c.hours * 52 / 12);
-  return section('dolor', { cls: 'lx-pain' },
-    h('h2.lx-h2.lx-measure', { 'data-reveal': '', text: c.title }),
+export function transformation(p, ctx) {
+  const c = p.transformation, f = p.founder, month = r => usd(Math.round(r * c.hours * 52 / 12));
+  const side = (x, cls) => h('div.lx-tf-side.' + cls, {},
+    h('p.lx-tf-l', { text: x.label }), h('p.lx-tf-n', {}, '$' + x.rate, h('span', { text: ' la hora' })),
+    h('p.lx-tf-m', { text: '≈ ' + month(x.rate) + ' al mes' }), h('p.lx-tf-c', { text: x.caption }));
+  const founder = f && h('figure.lx-founder', { 'data-reveal': '', 'data-testid': 'founder' },
+    h('blockquote', {}, h('p', { text: '«' + f.quote + '»' })),
+    h('figcaption', {},
+      f.photo ? h('img.lx-founder-img', { src: ctx.asset(f.photo), alt: f.name, width: 56, height: 56, loading: 'lazy' }) : h('span.lx-founder-img.lx-mono', { 'aria-hidden': 'true', text: f.name.slice(0, 1) }),
+      h('span', {}, h('strong', { text: f.name }), h('span.lx-muted', { text: f.role }))));
+  return section('transformacion', { eyebrow: c.eyebrow, title: c.title, cls: 'lx-tf' },
     h('p.lx-body.lx-measure', { 'data-reveal': '', text: c.text }),
-    h('div.lx-figure', { 'data-reveal': '' },
-      h('p.lx-figure-i', { text: c.figureIntro }), h('p.lx-figure-n', { text: usd(monthly) }), h('p.lx-figure-l', { text: c.figureLabel }),
-      h('p.lx-fine.lx-measure', { text: c.figureNote })),
-    h('div.lx-pain-close', { 'data-reveal': '' }, h('p.lx-h3', { text: c.close }), buyBtn(ctx, 'pain', c.cta)));
+    h('div.lx-tf-pair', { 'data-reveal': '', 'aria-label': 'Ejemplo: $' + c.before.rate + ' la hora sin inglés frente a $' + c.after.rate + ' la hora hablando inglés' },
+      side(c.before, 'before'), h('span.lx-tf-arrow', { 'aria-hidden': 'true' }, icon('arrow', 22)), side(c.after, 'after')),
+    h('p.lx-fine.lx-measure', { 'data-reveal': '', 'data-testid': 'tf-note' }, h('span.lx-tag.lx-tf-tag', { text: 'Ejemplo' }), ' ' + c.note),
+    founder,
+    h('div.lx-tf-cta', { 'data-reveal': '' }, buyBtn(ctx, 'transformation', c.cta)));
+}
+
+/** Thin accent bar at the very top that fills as the visitor scrolls (tells them there is more below). */
+export function progressBar() {
+  const fill = h('span');
+  const bar = h('div.lx-progress', { 'aria-hidden': 'true', 'data-testid': 'scroll-progress' }, fill);
+  let queued = false;
+  const paint = () => { queued = false; const el = document.documentElement, max = el.scrollHeight - innerHeight; fill.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(4) + ')'; };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask, { passive: true }); setTimeout(paint, 0);
+  return bar;
 }
 
 /* ---------- how it works: 3 steps, each on a real screen of the course ---------- */
@@ -174,13 +193,17 @@ export function stickyBar(p, ctx) {
   const bar = h('div.lx-sticky', { 'aria-hidden': 'true', 'data-testid': 'sticky' },
     h('p.lx-sticky-price', {}, h('strong', { text: price(p) }), ' ' + p.offer.introductoryDays + ' días, luego ' + money(p.offer.recurringPriceCents, p.currency) + '/mes'),
     h('button.lx-btn.lx-btn-primary', { tabindex: '-1', on: { click: () => ctx.buy('sticky') } }, 'Empezar'));
-  let heroOut = false, finalIn = false;
-  const set = () => { const show = heroOut && !finalIn; bar.classList.toggle('show', show); bar.setAttribute('aria-hidden', String(!show)); bar.querySelector('button').tabIndex = show ? 0 : -1; };
+  let heroOut = false, finalIn = false, demoIn = false, inlineIn = false;
+  const set = () => { const show = heroOut && !finalIn && !demoIn && !inlineIn; /* the demo gets the whole screen */ bar.classList.toggle('show', show); bar.setAttribute('aria-hidden', String(!show)); bar.querySelector('button').tabIndex = show ? 0 : -1; };
   queueMicrotask(() => {
     const heroCta = document.querySelector('[data-testid=hero-cta]'), finalCta = document.querySelector('[data-final-cta]');
     if (!('IntersectionObserver' in globalThis)) return;
     if (heroCta) new IntersectionObserver(([e]) => { heroOut = !e.isIntersecting && e.boundingClientRect.top < 0; set(); }).observe(heroCta);
     if (finalCta) new IntersectionObserver(([e]) => { finalIn = e.isIntersecting; set(); }).observe(finalCta);
+    const inline = document.querySelector('.lx-tf-cta');
+    if (inline) new IntersectionObserver(([e]) => { inlineIn = e.isIntersecting; set(); }).observe(inline);
+    const app = document.querySelector('[data-testid=demo]');
+    if (app) new IntersectionObserver(([e]) => { demoIn = e.intersectionRatio > 0.35; set(); }, { threshold: [0, 0.35, 0.6] }).observe(app);
   });
   return bar;
 }
