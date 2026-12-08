@@ -80,10 +80,12 @@ def lessons_for(n, kind, title, sim, phrases, vocab, grammar, pron, speak):
         exc = EXC.get(role, 0)
         decisions = round((mins * 60 - exc) / 3)
         avail = [x for x in types if EXERCISES[x] == "disponible"]
+        talk = {"primera-victoria": 1, "escucha": 2, "palabras": 2, "frase": 3, "oido": 5, "simulacion": 4, "repaso": 2, "historia": 2, "jefe": 6, "cierre": 1}[role]
         out.append({
             "id": f"ch{n:03d}-l{i}", "n": i, "role": role, "title": t, "minutes": mins,
             "exerciseTypes": types, "fallbackTypes": avail if len(avail) == len(types) else sorted(set(avail + [FALLBACK, "flashcard"])),
             "cadencia": {"targetSecPerDecision": 3, "estimatedDecisions": decisions, "exceptionSec": exc, "pattern": PATTERN[role]},
+            "talkAloud": {"steps": talk, "how": "dilo en voz alta (4–8 s) → un toque para autoevaluar: lo dije bien / otra vez"},
         })
     return out
 
@@ -146,6 +148,8 @@ for r in rows:
         "corePhrases": phrases, "vocabulary": {"count": len(vocab), "words": vocab, "basis": "alta frecuencia + palabras de la situación" if vocab else "repaso de capítulos anteriores"},
         "grammar": grammar, "pronunciation": pron,
         "listening": "Clips de 1–3 s con al menos 2 voces distintas" + (" y ruido real de la situación" if n > 20 else ""),
+        "inputClip": {"seconds": "6–20 en total, partido en tomas de 1–3 s", "subtitles": "español" if unit <= 3 else ("inglés (con español a un toque)" if unit <= 7 else "sin subtítulos (inglés a un toque)"), "actionAfterEachCut": "elige qué significa, qué responderías o qué pasa después", "status": "planificado: requiere clips con derechos claros (Cinematic English o producción propia)"},
+        "mission": situation,
         "speakingTask": speak, "simulation": SIM[sim],
         "lessons": lessons,
         "review": {"spacedQueue": True, "reviewChapter": kind != "contenido", "estimatedMinutes": REVIEW_MIN},
@@ -169,8 +173,14 @@ data = {
    "engineStatus": "El motor ya corrige al instante; el avance automático y la cuenta regresiva suave aún no existen (hoy hay un botón Continuar)."
  },
  "levels": [{"unit": u, "title": t, "cefrTarget": c, "theme": th, "story": s, "chapters": [u*10-9, u*10]} for u, t, c, th, s in UNITS],
+ "userEvidence": {
+   "source": "Comentarios públicos de Reddit, YouTube y X recogidos para la página de investigación (2,421 comentarios; 593 cuentan qué les funcionó). Conteos aproximados; no es un estudio.",
+   "helped": ["Series, películas, YouTube y podcasts con subtítulos (primero en español, luego en inglés)", "Hablar en voz alta, incluso solo", "Un poco cada día", "Videojuegos", "Algo de gramática", "Música, subtítulos, pronunciación y lectura"],
+   "didNotHelp": ["Años de inglés escolar", "Solo una app", "Listas de palabras sin contexto", "«Fluido en 30 días»"],
+   "appliedAs": ["Cada capítulo trae un clip corto subtitulado con una acción justo después (inputClip); los subtítulos pasan de español a inglés y luego a sin subtítulos", "Cada lección tiene pasos de hablar en voz alta (talkAloud)", "Diseño de hábito diario: meta mínima de 10 min, repaso primero, racha con congelador", "Capa de juego: misiones, personajes, jefes y una historia continua", "Vocabulario siempre dentro de una frase y una situación, nunca en listas sueltas", "Gramática mínima en contexto", "El curso no promete fluidez: dice qué podrás hacer en cada capítulo"]
+ },
  "characters": CHARACTERS,
- "retentionSystem": {"principles": ["Sin patrones oscuros: sin vidas de pago, sin culpa, sin cuentas regresivas falsas", "Un día perdido no borra el progreso", "Solo números y usuarios reales"], "hooks": RETENTION},
+ "retentionSystem": {"dailyHabit": {"minimumMinutes": 10, "order": ["repaso vencido", "1 lección nueva", "clip subtitulado del capítulo", "1 frase en voz alta para cerrar"], "graceDaysPerWeek": 1}, "principles": ["Sin patrones oscuros: sin vidas de pago, sin culpa, sin cuentas regresivas falsas", "Un día perdido no borra el progreso", "Solo números y usuarios reales"], "hooks": RETENTION},
  "exerciseCatalog": [{"type": k, "status": v} for k, v in EXERCISES.items()],
  "hoursReference": {"source": "Cambridge English, Guided learning hours", "url": "https://support.cambridgeenglish.org/hc/en-gb/articles/202838506-Guided-learning-hours", "A1": "90–100 h guiadas", "A2": "180–200 h guiadas", "B1": "350–400 h guiadas", "note": "Las horas por capítulo son estimaciones de diseño de KELO, no horas guiadas de Cambridge. Con unas 83 h estimadas, el curso completo queda cerca de las horas de A1; A2 pide unas 180–200 h y B1 350–400 h, así que hace falta práctica extra (escucha y conversación) o una temporada 2.", "levelNote": "cefrTarget por unidad se fija según las horas acumuladas, no según los temas: los temas de A2 se practican en situaciones concretas antes de alcanzar las horas de A2."},
  "chapters": chapters,

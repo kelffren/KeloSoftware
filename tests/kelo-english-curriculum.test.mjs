@@ -25,6 +25,8 @@ test('cabecera y reglas de cadencia', () => {
   assert.ok(data.cadenceRules.maxAudioBeforeActionSec <= 3);
   assert.ok(data.cadenceRules.exceptions.length >= 2);
   assert.equal(data.levels.length, 10);
+  assert.ok(data.userEvidence.helped.length && data.userEvidence.didNotHelp.length);
+  assert.equal(data.retentionSystem.dailyHabit.minimumMinutes, 10);
 });
 
 test('100 capítulos completos y en orden', () => {
@@ -35,6 +37,7 @@ test('100 capítulos completos y en orden', () => {
     assert.equal(c.unit, Math.floor(i / 10) + 1);
     for (const f of ['title', 'situation', 'canDo', 'grammar', 'pronunciation', 'speakingTask', 'cliffhanger']) assert.ok(c[f], `${c.id}: falta ${f}`);
     assert.ok(c.corePhrases.length >= 1, `${c.id}: sin frases`);
+    assert.ok(c.inputClip.subtitles && c.inputClip.actionAfterEachCut, `${c.id}: sin clip subtitulado`);
     assert.equal(c.vocabulary.count, c.vocabulary.words.length);
     if (c.kind === 'contenido') assert.ok(c.vocabulary.count >= 5, `${c.id}: vocabulario corto`);
     assert.ok(c.lessons.length >= 3 && c.lessons.length <= 6, `${c.id}: ${c.lessons.length} lecciones`);
@@ -45,6 +48,7 @@ test('100 capítulos completos y en orden', () => {
       assert.ok(l.minutes > 0 && l.minutes <= 15);
       assert.equal(l.cadencia.targetSecPerDecision, 3);
       assert.ok(l.cadencia.estimatedDecisions > 0 && l.cadencia.pattern);
+      assert.ok(l.talkAloud.steps >= 1, `${l.id}: sin paso en voz alta`);
       for (const t of l.exerciseTypes) assert.ok(catalog.has(t), `${l.id}: tipo desconocido ${t}`);
       for (const t of l.fallbackTypes) assert.equal(catalog.get(t), 'disponible', `${l.id}: respaldo no disponible ${t}`);
     }

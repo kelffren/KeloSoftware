@@ -11,12 +11,13 @@ Mapa completo del curso de inglés para adultos hispanohablantes en EE. UU. que 
 | Campo | Qué es |
 |---|---|
 | `decisionCadenceSec` / `cadenceRules` | Regla del fundador: **una decisión cada 3 s**. Audio ≤ 3 s antes de actuar, feedback ≤ 0,5 s, avance automático, y las excepciones honestas (turno de habla, audio de jefe algo más largo, 911, accesibilidad). |
+| `userEvidence` | Lo que dicen los comentarios de usuarios reales (Reddit, YouTube, X) que funcionó y no funcionó, y cómo se aplica en el curso. |
 | `levels[]` | Las 10 unidades: título, objetivo MCER según horas, tema e historia. |
 | `characters[]` | Personajes; `status: existe` (Mrs. Johnson, Mr. Carter de Cinematic English) o `propuesto`. |
 | `retentionSystem.hooks[]` | Ganchos de retención con `status` real en la app (existe / parcial / falta). |
 | `exerciseCatalog[]` | Tipos: los 10 `disponible` de kelo-learn, simulaciones `planificado` (fase 4, PR #125) y `shadowing` pendiente. |
-| `chapters[]` | `n`, `kind` (`contenido`, `repaso` cada 5, `jefe` cada 10), situación, `canDo`, `corePhrases` (inglés real), `vocabulary`, gramática, pronunciación para hispanohablantes, escucha, tarea de habla, `simulation`, `lessons[]`, `cliffhanger`, `existingContent` (rutas reales del repo), `milestone`, minutos y `cumulativeHours`. |
-| `lessons[]` | `role` (escucha, palabras, frase, oido, simulacion, repaso, historia, jefe, cierre, primera-victoria), `minutes`, `exerciseTypes`, `fallbackTypes` (solo tipos ya disponibles, para construir la lección hoy) y `cadencia` (`targetSecPerDecision: 3`, `estimatedDecisions`, `exceptionSec`, `pattern`). |
+| `chapters[]` | `n`, `kind` (`contenido`, `repaso` cada 5, `jefe` cada 10), situación, `canDo`, `corePhrases` (inglés real), `vocabulary`, gramática, pronunciación para hispanohablantes, escucha, tarea de habla, `simulation`, `lessons[]`, `cliffhanger`, `inputClip` (clip corto subtitulado: español → inglés → sin subtítulos, con acción tras cada toma), `mission`, `existingContent` (rutas reales del repo), `milestone`, minutos y `cumulativeHours`. |
+| `lessons[]` | `role` (escucha, palabras, frase, oido, simulacion, repaso, historia, jefe, cierre, primera-victoria), `minutes`, `exerciseTypes`, `fallbackTypes` (solo tipos ya disponibles, para construir la lección hoy) `cadencia` (`targetSecPerDecision: 3`, `estimatedDecisions`, `exceptionSec`, `pattern`) y `talkAloud` (pasos de hablar en voz alta con autoevaluación de un toque). |
 
 Ejemplo:
 
