@@ -71,6 +71,18 @@ Lote visual y de recuerdo (`ENGINES_4`; el número es el de la orden de 50 tipos
 | 19 | `chart-read` | Lee el gráfico | visual | `prompt`, `data[{label, value}]` (2–6), `options[2–4]`, `answer` · opc. `unit`, `decimals` | índice (toque único) |
 | 20 | `word-puzzle` | Rompecabezas de letras | comprensión | `clue` (español), `answer` (3–10 letras) | letras en orden (se envía sola al poner la última; tocar una letra puesta la quita) |
 
+Lote de práctica y voz (`ENGINES_5`). Los de etapas (`problem-solve`, `process-cards`, `intonation`) usan `_stages.js`: una decisión por toque y en ritmo rápido se envían solos al terminar.
+
+| 17 | `process-cards` | Organiza el proceso | visual | `prompt`, `steps[3–6]` en orden · opc. `extra[0–2]` | tarjeta elegida por paso (índice entre las que quedan) |
+| 25 | `problem-solve` | Resuelve el problema | simulación | `situation`, `stages[{prompt, options[2–4], answer}]` (2–4) | índice por etapa |
+| 27 | `interview-sim` | Entrevista de trabajo | simulación | `role` + como `service-sim` (`meters` obligatorio) | índice por turno |
+| 28 | `budget-sim` | Administra tu dinero | simulación | `prompt`, `budget`, `items[{label, price, need?}]` (3–8) · opc. `unit` | índices comprados (aprueba si cubre los `need` sin pasarse) |
+| 29 | `lab-sim` | Laboratorio de frases | simulación | `goal`, `slots[{label, options[2–4]}]` (2–4), `answer[]` | índice por pieza; la frase se ve al momento |
+| 33 | `pronounce` | Pronúnciala | auditivo | `say`, `options[2–3]` (cómo suena), `answer` · opc. `tip` | micrófono (≥ 75 % de parecido) o índice |
+| 37 | `voice-answer` | Responde con tu voz | auditivo | `say`, `task`, `accept[[palabras]]`, `model` | texto hablado o escrito (palabras clave o ≥ 75 % al modelo) |
+| 39 | `intonation` | Entonación | auditivo | `items[{text, tone: up\|down}]` (2–5) · opc. `tip` | `0` sube / `1` baja por frase |
+| 40 | `free-chat` | Conversación libre | auditivo | `contact`, `turns[{them, accept, model}]` (2–4), `min` | texto por turno (rúbrica de palabras clave, sin IA) |
+
 Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y opcionales `scene` (etiqueta, p. ej. `"SIMULACIÓN"`), `title`, `headline`, `hint` (pista que el runner registra), `lang`.
 
 ## Reglas del runner (lo que ve el estudiante)

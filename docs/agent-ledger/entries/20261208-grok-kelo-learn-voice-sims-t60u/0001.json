@@ -1,0 +1,30 @@
+{
+  "task": "20261208-grok-kelo-learn-voice-sims-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-voice-sims",
+  "base": "809ca4c9ca07156584b2180d56bc47155f8a0e89",
+  "summary": "KELO Learn: 9 motores de práctica y voz (orden 17, 25, 27, 28, 29, 33, 37, 39, 40) usados en la lección real en-repaso-u1-habla",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/",
+    "site/academy/learn/",
+    "scripts/visual/",
+    "packages/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-visual-recall-t60u/0002"
+  ],
+  "next": "Motores, lección, audio, pruebas, docs",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T08:33:24.097Z",
+  "previous": null
+}

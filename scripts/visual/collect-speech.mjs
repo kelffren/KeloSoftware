@@ -40,6 +40,8 @@ export function collectSpeech() {
       if (ex.speak && ex.type === 'reconstruct') add(ex.answer);
       for (const t of ex.turns || []) if (t.say) add(t.say); // call-sim lines (and any sim turn with audio)
       for (const r of ex.rounds || []) { add(r.a); add(r.b); } // minimal-pairs: both words, so editing «play» needs no new clip
+      if (ex.type === 'intonation') ex.items.forEach(i => add(i.text));
+      if (ex.type === 'lab-sim') add(ex.slots.map((s, i) => s.options[ex.answer[i]]).join(' ').replace(/\s+([?.!,])/g, '$1')); // spoken when built right
       if (ex.type === 'word-puzzle' || ex.type === 'recall') add(ex.type === 'recall' ? ex.answers[0] : ex.answer); // spoken on a correct answer
     }
   }

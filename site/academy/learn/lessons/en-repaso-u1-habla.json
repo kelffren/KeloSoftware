@@ -1,0 +1,397 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-repaso-u1-habla",
+  "course": "KELO English",
+  "section": "Unidad 1 · Repaso práctico",
+  "title": "Habla y resuelve",
+  "goal": "Usas lo de la unidad 1 hablando, escuchando la entonación, administrando 10 $ y pasando una entrevista.",
+  "lang": "en-US",
+  "minutes": 5,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "exercises": [
+    {
+      "id": "h01",
+      "type": "pronounce",
+      "scene": "TU BOCA",
+      "title": "Pronúnciala",
+      "say": "thirty",
+      "options": [
+        "zér-ti (lengua entre los dientes)",
+        "tér-ti",
+        "dér-ti"
+      ],
+      "answer": 0,
+      "tip": "th: saca un poco la lengua entre los dientes y sopla.",
+      "explain": "thirty empieza con th, como una z española suave. «tér-ti» suena a «tirty» y no te entienden."
+    },
+    {
+      "id": "h02",
+      "type": "intonation",
+      "scene": "TU OÍDO",
+      "title": "¿Sube o baja?",
+      "items": [
+        {
+          "text": "Is it far?",
+          "tone": "up"
+        },
+        {
+          "text": "Where's the subway?",
+          "tone": "down"
+        },
+        {
+          "text": "Can I pay with card?",
+          "tone": "up"
+        },
+        {
+          "text": "It's next to the bank.",
+          "tone": "down"
+        }
+      ],
+      "tip": "Preguntas de sí/no suben; con where/what/how y las afirmaciones bajan.",
+      "explain": "Is it…? / Can I…? → ↗. Where…? y una afirmación → ↘."
+    },
+    {
+      "id": "h03",
+      "type": "voice-answer",
+      "scene": "TU VOZ",
+      "title": "Responde",
+      "say": "Hi! What's your phone number?",
+      "task": "Te piden tu teléfono. Dilo (usa 718-555-0142).",
+      "accept": [
+        [
+          "718"
+        ],
+        [
+          "seven",
+          "one",
+          "eight"
+        ]
+      ],
+      "model": "It's 718-555-0142.",
+      "explain": "Los números de teléfono se dicen cifra a cifra: seven one eight, five five five…"
+    },
+    {
+      "id": "h04",
+      "type": "process-cards",
+      "scene": "EN LA CAJA",
+      "title": "Ordena la escena",
+      "prompt": "Pagas en la bodega. ¿En qué orden pasa?",
+      "steps": [
+        "Hi! How much is it?",
+        "It's fifteen fifty.",
+        "Can I pay with card?",
+        "Here's your receipt."
+      ],
+      "extra": [
+        "Turn left on 149th."
+      ],
+      "explain": "Preguntas el precio, te lo dicen, pagas y te dan el recibo. «Turn left» es de direcciones, no de la caja."
+    },
+    {
+      "id": "h05",
+      "type": "budget-sim",
+      "scene": "TU DINERO",
+      "title": "Desayuno con 10 $",
+      "prompt": "Tienes 10 $. Necesitas café y sándwich. ¿Qué compras?",
+      "budget": 10,
+      "unit": " $",
+      "items": [
+        {
+          "label": "coffee",
+          "price": 2.5,
+          "need": true
+        },
+        {
+          "label": "sandwich",
+          "price": 7,
+          "need": true
+        },
+        {
+          "label": "water",
+          "price": 1.25
+        },
+        {
+          "label": "juice",
+          "price": 3.5
+        },
+        {
+          "label": "lottery ticket",
+          "price": 5
+        }
+      ],
+      "explain": "Café 2,50 + sándwich 7 = 9,50 $. Te sobran 0,50: nada más cabe. «That's it, thanks!»"
+    },
+    {
+      "id": "h06",
+      "type": "lab-sim",
+      "scene": "LABORATORIO",
+      "title": "Arma la pregunta",
+      "goal": "Pregunta a qué hora abren.",
+      "slots": [
+        {
+          "label": "Pregunta",
+          "options": [
+            "What time",
+            "Where",
+            "How much"
+          ]
+        },
+        {
+          "label": "Verbo",
+          "options": [
+            "do you",
+            "are you",
+            "is it"
+          ]
+        },
+        {
+          "label": "Acción",
+          "options": [
+            "open?",
+            "close?",
+            "cost?"
+          ]
+        }
+      ],
+      "answer": [
+        0,
+        0,
+        0
+      ],
+      "explain": "What time + do you + open? = ¿A qué hora abren? Cambia una pieza y cambia el sentido: close = cerrar."
+    },
+    {
+      "id": "h07",
+      "type": "problem-solve",
+      "scene": "PROBLEMA REAL",
+      "title": "No te encuentran",
+      "situation": "Llegas a tu entrevista a las 9:20 y el guardia no encuentra tu nombre en la lista.",
+      "stages": [
+        {
+          "prompt": "¿Qué le dices primero?",
+          "options": [
+            "Hi, I have an interview at nine thirty.",
+            "Let me in, please!",
+            "I'm late."
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "«What's your name?»",
+          "options": [
+            "My name is Ana Pérez.",
+            "Nine thirty.",
+            "I'm from Mexico."
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": "«How do you spell your last name?»",
+          "options": [
+            "P-E-R-E-Z.",
+            "Pérez, Pérez.",
+            "My last name."
+          ],
+          "answer": 0
+        }
+      ],
+      "explain": "Di para qué vienes, tu nombre y deletréalo: capítulos 1, 4 y 9 juntos resuelven el problema."
+    },
+    {
+      "id": "h08",
+      "type": "interview-sim",
+      "scene": "ENTREVISTA",
+      "title": "Tu primer trabajo",
+      "role": "Cajero/a en la bodega",
+      "contact": {
+        "name": "Mr. Rivera",
+        "status": "Bodega La 149"
+      },
+      "meters": [
+        {
+          "id": "imp",
+          "label": "Impresión",
+          "start": 40,
+          "target": 70,
+          "better": "up",
+          "unit": "%"
+        }
+      ],
+      "turns": [
+        {
+          "them": "Hi! Tell me about yourself.",
+          "say": "Hi! Tell me about yourself.",
+          "replies": [
+            {
+              "text": "Hi, I'm Ana. I'm from Mexico and I live in the Bronx.",
+              "quality": "best",
+              "reply": "Nice to meet you, Ana.",
+              "effects": {
+                "imp": 15
+              }
+            },
+            {
+              "text": "I'm Ana.",
+              "quality": "ok",
+              "reply": "Okay… anything else?",
+              "effects": {
+                "imp": 5
+              }
+            },
+            {
+              "text": "Why?",
+              "quality": "bad",
+              "reply": "Well, it's an interview.",
+              "effects": {
+                "imp": -10
+              }
+            }
+          ]
+        },
+        {
+          "them": "Can you work in the morning? We open at seven.",
+          "say": "Can you work in the morning? We open at seven.",
+          "replies": [
+            {
+              "text": "Yes, I can work early. Seven is fine.",
+              "quality": "best",
+              "reply": "Perfect.",
+              "effects": {
+                "imp": 15
+              }
+            },
+            {
+              "text": "Yes.",
+              "quality": "ok",
+              "reply": "Good.",
+              "effects": {
+                "imp": 5
+              }
+            },
+            {
+              "text": "No, I'm always late.",
+              "quality": "bad",
+              "reply": "Hmm, that's a problem.",
+              "effects": {
+                "imp": -15
+              }
+            }
+          ]
+        },
+        {
+          "them": "A coffee is two fifty. A customer pays with five. How much change?",
+          "say": "A coffee is two fifty. A customer pays with five. How much change?",
+          "replies": [
+            {
+              "text": "Two fifty.",
+              "quality": "best",
+              "reply": "Correct! You start Monday.",
+              "effects": {
+                "imp": 15
+              }
+            },
+            {
+              "text": "I'm not sure.",
+              "quality": "ok",
+              "reply": "Okay, we can practice.",
+              "effects": {
+                "imp": 0
+              }
+            },
+            {
+              "text": "Fifty.",
+              "quality": "bad",
+              "reply": "No, that's not right.",
+              "effects": {
+                "imp": -10
+              }
+            }
+          ]
+        }
+      ],
+      "explain": "Preséntate completo, di que puedes (I can…) y cuenta bien el cambio: 5 − 2,50 = 2,50."
+    },
+    {
+      "id": "h09",
+      "type": "free-chat",
+      "scene": "CHAT LIBRE",
+      "title": "Rosa te escribe",
+      "contact": {
+        "name": "Rosa",
+        "status": "en línea"
+      },
+      "min": 2,
+      "turns": [
+        {
+          "them": "Hey! Where are you? 😊",
+          "accept": [
+            [
+              "i'm at"
+            ],
+            [
+              "i'm in"
+            ],
+            [
+              "i'm near"
+            ],
+            [
+              "im at"
+            ],
+            [
+              "at the"
+            ],
+            [
+              "next to"
+            ]
+          ],
+          "model": "I'm at the bodega on 149th Street."
+        },
+        {
+          "them": "Cool! What time is your interview?",
+          "accept": [
+            [
+              "nine"
+            ],
+            [
+              "ten"
+            ],
+            [
+              "eight"
+            ],
+            [
+              "thirty"
+            ],
+            [
+              "o'clock"
+            ]
+          ],
+          "model": "It's at nine thirty."
+        },
+        {
+          "them": "Good luck! See you later?",
+          "accept": [
+            [
+              "see you"
+            ],
+            [
+              "yes"
+            ],
+            [
+              "sure"
+            ],
+            [
+              "thanks"
+            ],
+            [
+              "thank you"
+            ]
+          ],
+          "model": "Yes, see you later. Thanks!"
+        }
+      ],
+      "explain": "Escribe con tus palabras: dónde estás (I'm at…), la hora (at nine thirty) y despídete. Se corrige por ideas clave."
+    }
+  ]
+}
