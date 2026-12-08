@@ -200,8 +200,8 @@ export function stickyBar(p, ctx) {
     if (!('IntersectionObserver' in globalThis)) return;
     if (heroCta) new IntersectionObserver(([e]) => { heroOut = !e.isIntersecting && e.boundingClientRect.top < 0; set(); }).observe(heroCta);
     if (finalCta) new IntersectionObserver(([e]) => { finalIn = e.isIntersecting; set(); }).observe(finalCta);
-    const inline = document.querySelector('.lx-tf-cta');
-    if (inline) new IntersectionObserver(([e]) => { inlineIn = e.isIntersecting; set(); }).observe(inline);
+    const inline = document.querySelector('#transformacion .lx-wrap');
+    if (inline) new IntersectionObserver(([e]) => { inlineIn = e.isIntersecting; set(); }, { rootMargin: '0px 0px -96px 0px' }).observe(inline);
     const app = document.querySelector('[data-testid=demo]');
     if (app) new IntersectionObserver(([e]) => { demoIn = e.intersectionRatio > 0.35; set(); }, { threshold: [0, 0.35, 0.6] }).observe(app);
   });

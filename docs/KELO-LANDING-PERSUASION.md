@@ -28,8 +28,8 @@ pantallas reales del curso y la demo jugable. Movimiento: solo un fundido corto 
 | # | id | Titular | Principio | Palanca |
 |---|---|---|---|---|
 | 1 | `hero` (`#top`) | A: «Aprende el inglés de tu trabajo en 10 minutos al día.» (etiqueta «Curso de inglés para trabajar en EE. UU.») · B: «Tu primer trabajo en Estados Unidos no tiene por qué ser el último.» | Hook; resultado soñado + intervalo + avatar; un CTA; garantía en la letra pequeña; valoración 4,9 y una reseña justo debajo (prueba en la primera pantalla) | Resultado ↑, Tiempo ↓, Esfuerzo ↓ |
-| 2 | `pain` (`#dolor`) | «Trabajas más que nadie. Y aun así te pagan menos.» + «Si un trabajo que pide inglés te pagara $5 más por hora, serían $867 más al mes» | Nombrar el dolor; quitar la culpa; costo de no actuar frente a «Probarlo cuesta $1.» + botón (con descargo: es un ejemplo, no una promesa) | Resultado ↑ |
-| 3 | `demo` | «Antes de pagar, aprende algo.» | Lead magnet: ganar algo en 60 s antes de pagar | Probabilidad ↑, Tiempo ↓ |
+| 2 | `demo` | «Aprende en 60 segundos algo que nadie te enseñó.» | **La prueba es el lead magnet**: 4 ejercicios rápidos de tipos distintos (escuchar, elegir, armar la frase, decirlo en voz alta, unir) sacados al azar de un fondo de 15 minilecciones de trabajo; cada visita trae un set distinto y «Otra lección» cambia el set sin recargar. Feedback inmediato, XP y puntos de progreso. Final: «En un minuto aprendiste:» + las 4 cosas, «Esto lo usarás mañana en el trabajo.», «El curso son 22 lecciones y 30 días como este», vista bloqueada de la siguiente y **«Empezar por $1»** | Probabilidad ↑, Tiempo ↓, Esfuerzo ↓ |
+| 3 | `transformation` (`#transformacion`) | «Mismo trabajo duro. Otra puerta.» + dos tarjetas «Sin inglés $15 la hora» → «Con inglés $35 la hora» + bloque del fundador «A mí el inglés me cambió la vida…» | **Resultado soñado** en positivo (transformación, no pérdida): qué vida abre el inglés. Etiqueta EJEMPLO y «no garantiza un aumento». El fundador en primera persona da una cara y una razón para confiar | Resultado ↑, Probabilidad ↑ |
 | 4 | `steps` (`#como-funciona`) | «Diez minutos al día. Tres pasos.» → «En 30 días: tu primera conversación de trabajo en inglés.» | Mecanismo + camino visible, en pantallas reales | Esfuerzo ↓, Probabilidad ↑ |
 | 5 | `reviews` (`#resenas`) | «4,9 · 1.200+ estudiantes» / «Gente como tú ya empezó.» | Prueba social antes del precio; cada tarjeta con etiqueta «Ejemplo» | Probabilidad ↑ |
 | 6 | `offer` (`#oferta`) | «Todo lo que necesitas para empezar.» | Grand Slam en una tarjeta: 5 filas con valor anclado (incluye los 3 bonus) → total tachado $1.046 → **$1** → CTA → garantía → urgencia honesta («precio de lanzamiento»). Reseña de Ana (edad) debajo | Todas |
@@ -37,7 +37,11 @@ pantallas reales del curso y la demo jugable. Movimiento: solo un fundido corto 
 | 8 | `closing` (`#cierre`) | «El tiempo va a pasar de todas formas.» | Costo de no actuar, emocional; último CTA | Tiempo ↓ |
 | — | barra fija | «$1 7 días, luego $30/mes · Empezar» | CTA repetido | — |
 
-Un solo CTA primario: **«Empezar por $1»** (hero, oferta, cierre, demo terminada, barra fija). Lo secundario es solo la demo gratis.
+Un solo CTA primario: **«Empezar por $1»** (hero, transformación, oferta, cierre, demo terminada, barra fija). Lo secundario es el enlace del hero «O prueba una lección gratis (60 s)», que baja a la prueba.
+
+**Barra de progreso** arriba (5 px, verde a contraste completo sobre una pista tenue): dice «hay más abajo» y empuja a seguir deslizando hasta la prueba y la oferta (retain, $100M Leads).
+
+Las 15 minilecciones: «Can I get…?» en vez de «I want»; la «i» larga que cambia el significado (leave/live, beach/sheet); pedir más horas; abrir la conversación del aumento; 3 frases para la entrevista; entender «cover my shift» por teléfono; fifteen/fifty; «Wednesday» y las letras mudas; «actually» ≠ «actualmente»; «embarrassed» ≠ «embarazada»; 3 frases para un cliente molesto; «Could you say that again, please?»; «How much is it?»; «I'll be right back»; day off / shift / overtime.
 
 Lo que se quitó y dónde quedó: tráiler (enlace en el pie, `./film/`), situaciones y método (dentro de «Cómo funciona» y la
 demo), plan de 30 días (paso 3 y fila de la oferta), calculadora (la cifra de la sección 2), problemas→soluciones y
@@ -58,6 +62,13 @@ Son anclas de comparación, no precios a los que se haya vendido. Se cambian en 
 ## Cambios tras la simulación
 
 Ver `KELO-LANDING-SIMULACION.md`: primera pantalla compacta (botón, precio y valoración sin scroll a 390×664), titular que dice «inglés», FAQ con «¿Cuál es el truco del $1?», cifras presentadas como ejemplo, botón real en la sección de dolor y letra pequeña legible.
+
+## Ronda 3 (feedback t74u)
+
+- Sección de dolor y «$867 al mes» eliminados: se pasa de la pérdida a la **transformación** ($15 → $35 como ejemplo).
+- La prueba sube al puesto 2 y se vuelve dinámica (15 minilecciones, sets aleatorios, XP, final con 22 lecciones / 30 días).
+- Barra de progreso arriba; bloque del fundador (`founder.name`, `founder.photo` en config; hoy sin foto).
+- Pulido: barra de 5 px con pista detrás; la barra fija de compra se oculta mientras se ve la sección de transformación (no tapa la nota del ejemplo); la nota dice «Comparación orientativa» junto a la etiqueta EJEMPLO (sin repetir «ejemplo»).
 
 ## Límites
 

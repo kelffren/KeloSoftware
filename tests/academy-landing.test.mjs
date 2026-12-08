@@ -28,11 +28,13 @@ test('FAQ absorbs the five objections, max six questions', () => {
   const qs = p.faq.map(([q]) => q.toLowerCase()).join(' ');
   for (const o of ['truco', 'intenté', 'tiempo', '40', 'caro', 'cancelo']) assert.ok(qs.includes(o), o);
 });
-test('no fluency or guaranteed-raise promises; $15 → $35 is labelled as an example', () => {
+test('no fluency or guaranteed-raise promises; $15 → $35 is labelled as an example', async () => {
   for (const bad of ['garantizamos', 'serás fluido', 'hablarás fluido', 'aumento garantizado', 'te garantizamos']) assert.ok(!all.includes(bad), bad);
   const t = p.transformation;
   assert.equal(t.before.rate, 15); assert.equal(t.after.rate, 35);
-  assert.match(t.note, /ejemplo/i); assert.match(t.note, /no garantiza/);
+  assert.match(t.note, /no garantiza/); assert.ok(!/ejemplo/i.test(t.note), 'no doubled «ejemplo» next to the EJEMPLO tag');
+  const sec = await fs.readFile(new URL('../site/academy/landing-engine/sections.mjs', import.meta.url), 'utf8');
+  assert.match(sec, /lx-tag\.lx-tf-tag', \{ text: 'Ejemplo' \}/, 'note carries the EJEMPLO tag');
   assert.ok(!all.includes('867') && !all.includes('dejas en la mesa'), 'loss framing gone');
 });
 test('founder block: name and photo slot are config, quote stays within what the founder said', () => {
@@ -57,6 +59,10 @@ test('simulation data: 10 personas, 80% mobile, probabilities equal base + penal
   for (const x of P) for (const w of ['before', 'after']) {
     const s = x[w], sum = x.base + ['F1', 'F2', 'F3', 'F4', 'F5'].reduce((n, k) => n + s[k], 0) + Object.values(s.persist).reduce((n, v) => n + v, 0);
     assert.equal(x['p_' + w], Math.max(1, Math.min(60, sum)), x.name + ' ' + w);
+  }
+  for (const x of P) { // round 3: same base and round-2 fixes + demo / transformation / founder / progress bar
+    const s = x.r3, sum = x.base + ['F1', 'F2', 'F3', 'F4', 'F5', 'demo', 'tf', 'fundador', 'progreso'].reduce((n, k) => n + s[k], 0) + Object.values(s.persist).reduce((n, v) => n + v, 0);
+    assert.equal(x.p_r3, Math.max(1, Math.min(60, sum)), x.name + ' r3');
   }
 });
 

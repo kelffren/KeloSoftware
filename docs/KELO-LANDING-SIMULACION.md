@@ -8,6 +8,60 @@
 - **Hoy el pago no está activo**: quien toca el botón llega a «El pago todavía no está activo». Conversión de pago real = **0 %** hasta que se configure `CHECKOUT_URL`. Es el bloqueo n.º 1 y no depende del diseño.
 - Los 5 arreglos hechos empujan la tasa de toque. Los problemas que quedan (quién está detrás, métodos de pago, reseñas con cara) necesitan datos del dueño (ver «Qué falta»).
 
+## Ronda 3 · prueba dinámica, transformación $15 → $35, fundador y barra de progreso (t74u)
+
+> **Simulado, no datos reales**, con el mismo método y las mismas 10 personas. Se revisó la página con el recorrido a 390 px (una captura por sección) y jugando la prueba entera.
+
+Cambios evaluados: la prueba pasa a ser la sección 2, con 4 ejercicios de 5 tipos sacados de 15 minilecciones y un set distinto en cada visita; la sección de dolor y el «$867» se sustituyen por la transformación «Sin inglés $15 la hora → Con inglés $35 la hora» (con etiqueta EJEMPLO) y el bloque del fundador en primera persona («A mí el inglés me cambió la vida…», firmado «Kelffren»); barra de progreso arriba.
+
+**Resultado simulado:** probabilidad media de tocar «Empezar por $1»: **18.4 % → 22.5 %** (+22 % relativo; desde el inicio, 12.8 %). Solo móvil: **18.5 % → 22.75 %**.
+
+| Persona | Inicio | Ronda 2 | Ronda 3 |
+|---|---|---|---|
+| María Elena R. (móvil) | 10 % | 14 % | 20 % |
+| Rafael M. (móvil) | 13 % | 18 % | 22 % |
+| Yesenia G. (móvil) | 23 % | 28 % | 32 % |
+| Don Aurelio P. (móvil) | 2 % | 8 % | 10 % |
+| Katherine «Katy» S. (móvil) | 15 % | 21 % | 26 % |
+| Jorge L. (móvil) | 11 % | 17 % | 21 % |
+| Lupita C. (móvil) | 16 % | 23 % | 28 % |
+| Wilmer T. (móvil) | 12 % | 19 % | 23 % |
+| Sandra V. (portátil) | 14 % | 19 % | 23 % |
+| Ricardo A. (portátil) | 12 % | 17 % | 20 % |
+| **Media (10)** | **12.8 %** | **18.4 %** | **22.5 %** |
+
+**Efecto de cada cambio** (puntos sobre la media):
+
+| Cambio | Puntos |
+|---|---|
+| Prueba dinámica como centro (aprende algo útil en 60 s, set distinto cada vez, XP, final con 22 lecciones) | +2.2 |
+| Bloque del fundador (nombre y voz en primera persona; sin foto todavía) | +1.0 |
+| Transformación $15 → $35 (ejemplo) en lugar de la pérdida | +0.8 |
+| Barra de progreso | +0.1 |
+
+**Reacciones por persona (ronda 3):**
+
+- **María Elena R.**: Toca «Escuchar» en la prueba y contesta bien a la segunda; lee la explicación de «embarrassed». «Aprendí algo y no pagué nada.» El $35 le parece mucho para un hotel, pero ve la etiqueta EJEMPLO. Kelffren tiene nombre; falta su cara.
+- **Rafael M.**: Ya probó apps: le sorprende que cada visita traiga ejercicios distintos y que lo del «cover my shift» le sirva para el capataz. Se queda a jugar «Otra lección». $15/$35: «depende del trabajo». Sigue sin ver cara del fundador.
+- **Yesenia G.**: Impulsiva: termina la prueba en 50 s, 35 XP y toca «Empezar por $1» en el final de la prueba. El $35 al lado del $15 le gusta como meta.
+- **Don Aurelio P.**: La nieta le ayuda a tocar. Le gusta oír el audio, pero el ejercicio de «decirlo en voz alta» le da vergüenza y lo salta con «Ya lo dije». No confía en las tarjetas por internet: eso no cambia.
+- **Katherine «Katy» S.**: Mesera: «Can I get…?» y «fifteen/fifty» son exactamente su trabajo. Siente que probó el producto antes de pagar. Mira el precio de la oferta igual.
+- **Jorge L.**: Camionero: la prueba le enseña a entender al jefe por teléfono; piensa «esto sí es de trabajar». Sigue preguntando si hay inglés de camioneros. Desconfía de «gurús», pero el fundador habla en primera persona y sin promesas.
+- **Lupita C.**: Limpieza: las 3 frases para un cliente molesto le tocan de cerca. $15/$35: se ve en el «antes»; con clientes que hablan inglés cobraría más.
+- **Wilmer T.**: Cree que los testimonios son falsos: la prueba no es un testimonio, es algo que él mismo hace, y eso sí lo cree. $35 lo descarta como ejemplo.
+- **Sandra V.**: Busca seriedad: la prueba le parece bien hecha, y ahora hay un nombre, Kelffren, detrás. Sigue sin foto ni credenciales y sin temario completo.
+- **Ricardo A.**: Compara con YouTube: admite que en YouTube no practica ni recibe corrección. $35 no le convence. Quiere ver quién es Kelffren.
+
+**Hallazgos principales**
+
+1. **La prueba es lo que más convence**, sobre todo a los más escépticos con los testimonios (Wilmer, Rafael): no es una afirmación, es algo que hacen ellos mismos y les sale bien. El final («Esto lo usarás mañana en el trabajo» + vista bloqueada de la siguiente lección) lleva al «quiero más».
+2. **$15 → $35 funciona como meta, pero no convence a todos**: la mitad lo lee como «depende del trabajo». La etiqueta EJEMPLO y «no garantiza un aumento» evitan que parezca promesa.
+3. **«¿Quién está detrás?» baja pero no desaparece**: hay nombre (Kelffren) y una frase personal, pero sin foto ni video.
+4. **El pago sigue sin estar activo**: quien toca «Empezar por $1» llega a «El pago todavía no está activo». Conversión real de pago 0 % hasta configurar `CHECKOUT_URL`.
+5. **Dónde se van ahora**: 8 de 10 abandonos simulados en la oferta, 1 en preguntas frecuentes y 1 al final; nadie en la prueba ni en la transformación.
+6. **Carga (medida en vivo)**: 95 KB al cargar / 145 KB tras recorrer la página (antes 82 / 132 KB); 18 peticiones (antes 14); LCP 1.67 s en 4G lenta, CLS 0. Sube poco por los clips y sonidos de la prueba; sin terceros.
+7. **Pulido**: barra de progreso de 5 px con pista detrás, visible desde el primer scroll; la barra fija de compra se oculta en toda la sección de transformación, así no tapa la nota «EJEMPLO · Comparación orientativa…»; la nota ya no repite «ejemplo».
+
 ## Método
 
 1. **10 personas** hispanohablantes que trabajan en EE. UU.: edad 24–58, 10 oficios, nivel de inglés de «nada» a intermedio, escepticismo de bajo a alto, que llegan en frío desde TikTok, Instagram o Meta. **8 móvil y 2 portátil (80 % móvil).**
