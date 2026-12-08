@@ -19,6 +19,7 @@ export function openCheckout(product, { source = 'unknown', checkoutUrl = null, 
   const wrap = h('div.lx-sheet', {}, h('div.lx-sheet-scrim', { on: { click: close } }), panel);
   const closeBtn = h('button.lx-icon-btn.lx-sheet-close', { 'aria-label': 'Cerrar', on: { click: close } }, icon('close'));
   const rows = [['Hoy pagas', fmt(o.introductoryPriceCents)], ['Acceso inicial', o.introductoryDays + ' días'], ['Después', fmt(o.recurringPriceCents) + ' al mes'], ['Próximo cobro estimado', next], ['Permanencia', 'Ninguna. Cancela cuando quieras.']];
+  if (product.offerSection?.guaranteeTitle) rows.push(['Garantía', o.introductoryDays + ' días: si no te gusta, te devolvemos tu ' + fmt(o.introductoryPriceCents)]);
   const summary = h('div.lx-sheet-body', {},
     h('p.lx-eyebrow', { text: product.brand }), h('h2.lx-sheet-title', { id: 'lx-sheet-title', text: product.name }),
     h('dl.lx-summary', {}, rows.map(([k, v]) => h('div', {}, h('dt', { text: k }), h('dd', { text: v })))),

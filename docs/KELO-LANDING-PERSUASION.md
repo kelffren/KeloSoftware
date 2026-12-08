@@ -1,71 +1,67 @@
 # KELO Landing · Mapa de persuasión (Hormozi)
 
-Página: `/academy/trailer/` · Config: `site/academy/products/english/product.json` · Motor: `site/academy/landing-engine/`.
+Página: `/academy/trailer/` · Config: `site/academy/products/english/product.json` · Motor: `site/academy/landing-engine/`
+(`index.mjs`, `sections.mjs`, `demo.mjs`, `checkout.mjs`, `landing.css`).
 
-Marco: **$100M Offers** (ecuación de valor, Grand Slam Offer, nombre MAGIC, garantía, escasez/urgencia honesta, bonus) y **$100M Leads** (hook → retain → reward, lead magnet que resuelve un problema pequeño gratis, CTA repetido y único).
+Marco: **$100M Offers** (ecuación de valor, Grand Slam Offer, nombre MAGIC, garantía, urgencia honesta, bonus) y
+**$100M Leads** (hook → retain → reward, lead magnet que resuelve un problema pequeño gratis, un solo CTA repetido).
 
-Ecuación de valor: `Valor = (Resultado soñado × Probabilidad percibida) / (Tiempo de espera × Esfuerzo y sacrificio)`. Cada sección empuja al menos una palanca.
+`Valor = (Resultado soñado × Probabilidad percibida) / (Tiempo de espera × Esfuerzo y sacrificio)`
+
+## Diseño: contención
+
+Versión 2 (tras «se ve abarrotada, como hecha con IA»): de 17 secciones a **8**. Una idea por sección, texto corto,
+mucho aire, tipografía editorial grande, fondo casi negro + **un** acento (verde, el color de acción del propio curso),
+sin emoji, sin degradados decorativos, sin insignias brillantes, sin rejillas de iconos ni listas largas. Las imágenes son
+pantallas reales del curso y la demo jugable. Movimiento: solo un fundido corto (y nada con `prefers-reduced-motion`).
 
 ## Oferta
 
 - Producto: **Inglés para Ganar Más**.
-- Nombre de la oferta (MAGIC): **Reto 30 Días: Tu Primera Conversación de Trabajo en Inglés · Edición Fundadores**
-  - **M**agnetic reason why: «Edición Fundadores» / precio de lanzamiento.
-  - **A**vatar: latinos que trabajan en EE. UU. (eyebrow del hero).
-  - **G**oal: primera conversación de trabajo en inglés (objetivo concreto; **no** fluidez ni aumento garantizado).
-  - **I**nterval: 30 días.
-  - **C**ontainer: «Reto».
-- Precio: $1 los primeros 7 días, luego $30/mes, sin permanencia.
-- Garantía: si en los primeros 7 días no le gusta, se devuelve el $1. **Es un compromiso real: el dueño tiene que cumplirlo cuando el cobro esté activo.**
+- Nombre MAGIC: **Reto 30 Días: Tu Primera Conversación de Trabajo en Inglés · Edición Fundadores**
+  (razón magnética «Fundadores», avatar latinos que trabajan en EE. UU., meta «primera conversación de trabajo», intervalo 30 días, contenedor «Reto»).
+- Precio: $1 por 7 días, luego $30/mes, sin permanencia. Garantía: si no le gusta en 7 días, se devuelve el $1.
+  **Es un compromiso real: el proveedor de pago tiene que poder reembolsar antes de activar `CHECKOUT_URL`.**
 
-## Sección por sección
+## Las 8 secciones
 
-| # | Sección (id) | Titular | Principio Hormozi | Palanca |
+| # | id | Titular | Principio | Palanca |
 |---|---|---|---|---|
-| 1 | Hero (`hero`) | A: «Tu primer trabajo en Estados Unidos no tiene por qué ser el último.» · B: «¿Cuántos años más vas a vivir así? Tu esfuerzo merece un mejor salario.» | Hook (Leads); resultado soñado + intervalo + avatar; CTA único; garantía en la primera pantalla | Resultado ↑, Tiempo ↓, Esfuerzo ↓ (10 min/día) |
-| 2 | Dolor (`pain`) | «Trabajas más que nadie. Y aun así te pagan menos.» | Nombrar el problema con las palabras del cliente; reencuadre «no es falta de ganas» (quita la culpa → sube la probabilidad percibida) | Probabilidad ↑ |
-| 3 | Costo de no actuar (`costOfInaction`) | «Lo caro no es aprender inglés. Lo caro es seguir sin hablarlo.» | Costo de la inacción: diferencia mensual/anual hipotética frente a $1 hoy; descargo legal | Resultado ↑ |
-| 4 | Demo (`demo`) | «Antes de pagar, aprende algo nuevo.» | Lead magnet: resolver un problema pequeño gratis ahora («give away the secrets, sell the implementation») | Probabilidad ↑, Tiempo ↓ (gana en 60 s) |
-| 5 | Tráiler (`trailer`) | «Descubre cómo funciona» | Retain: historia y prueba del producto | Probabilidad ↑ |
-| 6 | Por qué esta vez sí (`problems`) | «Todo lo que te frenó antes, resuelto.» | Grand Slam paso 1–2: lista de problemas → cada uno convertido en solución | Las cuatro (marcada por ítem en `lever`) |
-| 7 | Situaciones (`situations`) | «El inglés que vas a usar el lunes, no el del libro de la escuela.» | Resultado soñado concreto y visualizable | Resultado ↑ |
-| 8 | Producto (`product`) | «Tu academia de inglés. Siempre en tu bolsillo.» | Prueba: pantallas reales, no promesas | Probabilidad ↑, Esfuerzo ↓ |
-| 9 | Método (`method`) | «No memorices inglés. Entrénalo como un músculo.» | Mecanismo único («por qué funciona») | Probabilidad ↑ |
-| 10 | Plan 30 días (`plan`) | «10 minutos al día. 30 días. Un objetivo claro.» | Intervalo corto y camino visible | Tiempo ↓, Esfuerzo ↓ |
-| 11 | Prueba social (`socialProof`) | «Gente como tú ya empezó.» | Prueba (antes → después). **Datos de EJEMPLO**, etiquetados; ver `KELO-LANDING-SOCIAL-PROOF.md` | Probabilidad ↑ |
-| 12 | Todo incluido (`stack`) | «Lo que te llevas hoy por $1.» | Value stack con valor anclado por entregable + 3 bonus con nombre; total tachado ($1.046) vs $1; escasez honesta «precio de lanzamiento» | Resultado ↑ (precio relativo ↓) |
-| 13 | Garantía (`guarantee`) | «Garantía de 7 días: o te gusta, o te devolvemos tu $1.» | Inversión del riesgo | Probabilidad ↑, Sacrificio ↓ |
-| 14 | Objeciones (`objections`) | «"Sí, pero…"» — no tengo tiempo / ya lo intenté / soy muy mayor / es caro / no sé nada | Manejo de objeciones antes del precio final | Esfuerzo ↓, Probabilidad ↑ |
-| 15 | Oferta (`offer`) | «Empieza hoy. Tu primera conversación de trabajo está a 30 días.» | Cierre: resumen del stack + garantía + transparencia de renovación | Todas |
-| 16 | FAQ (`faq`) | «Preguntas frecuentes» | Objeciones restantes (cobro, cancelación, garantía) | Sacrificio ↓ |
-| 17 | Cierre (`closing`) | «El tiempo va a pasar de todas formas.» | Costo de no actuar, emocional; último CTA | Tiempo ↓ |
-| — | Barra fija móvil | «7 días por $1 · Empezar» | CTA repetido, una sola acción | — |
+| 1 | `hero` (`#top`) | A: «Tu primer trabajo en Estados Unidos no tiene por qué ser el último.» · B: «Tu esfuerzo merece un mejor salario.» | Hook; resultado soñado + intervalo + avatar; un CTA; garantía en la letra pequeña; valoración 4,9 y una reseña justo debajo (prueba en la primera pantalla) | Resultado ↑, Tiempo ↓, Esfuerzo ↓ |
+| 2 | `pain` (`#dolor`) | «Trabajas más que nadie. Y aun así te pagan menos.» + cifra «$867 al mes» | Nombrar el dolor; quitar la culpa; costo de no actuar frente a «Empezar cuesta $1.» (con descargo) | Resultado ↑ |
+| 3 | `demo` | «Antes de pagar, aprende algo.» | Lead magnet: ganar algo en 60 s antes de pagar | Probabilidad ↑, Tiempo ↓ |
+| 4 | `steps` (`#como-funciona`) | «Diez minutos al día. Tres pasos.» → «En 30 días: tu primera conversación de trabajo en inglés.» | Mecanismo + camino visible, en pantallas reales | Esfuerzo ↓, Probabilidad ↑ |
+| 5 | `reviews` (`#resenas`) | «4,9 · 1.200+ estudiantes» / «Gente como tú ya empezó.» | Prueba social antes del precio; cada tarjeta con etiqueta «Ejemplo» | Probabilidad ↑ |
+| 6 | `offer` (`#oferta`) | «Todo lo que necesitas para empezar.» | Grand Slam en una tarjeta: 5 filas con valor anclado (incluye los 3 bonus) → total tachado $1.046 → **$1** → CTA → garantía → urgencia honesta («precio de lanzamiento»). Reseña de Ana (edad) debajo | Todas |
+| 7 | `faq` (`#preguntas`) | «Lo que te estás preguntando.» | Objeciones como preguntas: tiempo, ya lo intenté, edad + cero inglés, precio, cancelación/garantía, «¿hablaré perfecto?» (honestidad) | Esfuerzo ↓, Sacrificio ↓ |
+| 8 | `closing` (`#cierre`) | «El tiempo va a pasar de todas formas.» | Costo de no actuar, emocional; último CTA | Tiempo ↓ |
+| — | barra fija | «$1 7 días, luego $30/mes · Empezar» | CTA repetido | — |
 
-Un único CTA primario en toda la página: **«Empezar por $1»** (hero, costo, por qué, stack, objeciones, oferta, cierre, barra fija). El secundario es solo la demo gratis.
+Un solo CTA primario: **«Empezar por $1»** (hero, oferta, cierre, demo terminada, barra fija). Lo secundario es solo la demo gratis.
 
-## Valores anclados (stack)
+Lo que se quitó y dónde quedó: tráiler (enlace en el pie, `./film/`), situaciones y método (dentro de «Cómo funciona» y la
+demo), plan de 30 días (paso 3 y fila de la oferta), calculadora (la cifra de la sección 2), problemas→soluciones y
+objeciones (FAQ), garantía y stack (una sola tarjeta de oferta), confianza (letra pequeña de la oferta y del checkout).
 
-| Entregable | Valor | Real en el repo |
+## Valores anclados
+
+| Fila | Valor | Real en el repo |
 |---|---|---|
-| 7 módulos de Inglés para Ganar Más (22 lecciones) | $297 | `site/academy/learn/lessons/` (curso Ganar Más) |
-| Plan de 30 días | $97 | `site/academy/` plan de 30 días |
-| Serie cinematográfica interactiva | $147 | lecciones `en-cine-*` |
-| Entrenador de pronunciación | $97 | ejercicios de pronunciación |
-| Repasos inteligentes 1-2-4-8 | $67 | motor de repasos |
-| Acceso móvil | Incluido | web |
-| Bonus 1 · Módulo «Vender y Negociar» | $197 | módulo extra de ventas |
-| Bonus 2 · Simulador de llamadas y WhatsApp | $97 | lección hotel/llamada/WhatsApp |
-| Bonus 3 · KeloLingo | $47 | KeloLingo |
+| Curso completo: 7 módulos, 22 lecciones | $297 | `ganar-mas-model.mjs` (MODULES 1–7) |
+| Plan de 30 días | $97 | plan de 30 días del curso |
+| Serie interactiva: atiende a un cliente | $147 | Módulo 7 · lecciones `en-cine-*` |
+| Pronunciación y repasos inteligentes | $164 | ejercicios de pronunciación + repasos 1-2-4-8 |
+| 3 bonus: Vender y Negociar, Simulador de llamadas, KeloLingo | $341 | módulo extra de ventas (en español), lección hotel/llamada/WhatsApp, KeloLingo |
 
-Los valores son anclas de comparación definidas por el dueño (precio de referencia), no precios a los que se haya vendido. Ajustarlos en `stack.items[].value`.
+Son anclas de comparación, no precios a los que se haya vendido. Se cambian en `offerSection.rows[].value`.
 
-## Límites que no se cruzan
+## Límites
 
-- No se promete fluidez ni aumento: el objetivo es «tu primera conversación de trabajo»; la calculadora lleva descargo.
-- Sin contadores falsos. La urgencia es el precio de lanzamiento; si deja de ser cierto, cambiar `stack.urgency`.
-- Testimonios y cifras de ejemplo siempre con etiqueta «EJEMPLO» hasta tener reales (`socialProof.showExamples`).
-- La garantía del $1 tiene que poder cumplirse en el proveedor de pago antes de activar `checkoutUrl`.
+- Nada de fluidez ni aumento garantizado: la meta es «tu primera conversación de trabajo»; la cifra lleva descargo y la FAQ lo dice claro.
+- Sin contadores falsos. Si el precio de lanzamiento deja de ser cierto, cambiar `offerSection.urgency`.
+- Reseñas y cifras inventadas siempre con etiqueta «Ejemplo» (`reviews.showExamples`). Ver `KELO-LANDING-SOCIAL-PROOF.md`.
 
-## A/B
+## A/B y eventos
 
-`?v=a|b` o sesión: titular del hero (resultado soñado vs dolor). Eventos en `dataLayer` (`cta_click` con `source`).
+`?variant=a|b` (o la sesión) cambia el titular del hero. Eventos en `dataLayer`: `landing_viewed`, `hero_cta_clicked`,
+`checkout_opened` (`source`), `checkout_unavailable`, `pricing_viewed`, `demo_*`, `faq_opened`, `reviews_expanded`.
