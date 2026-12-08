@@ -1,0 +1,19 @@
+/* Lesson list page around the kelo-learn player. Same palette as learn.css. */
+html,body{margin:0;background:#0b0f12;color:#f3f6f8}
+.kl-loading{font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;padding:40px 20px;color:#9aa7b1}
+.kl-home{gap:0}
+.kl-home .kl-stage{padding-bottom:40px}
+.kl-home h1{font-size:34px;letter-spacing:-.03em;margin:6px 4px 4px}
+.kl-home .kl-intro{color:#9aa7b1;margin:0 4px 16px;line-height:1.45}
+.kl-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}
+.kl-lessons{display:grid;gap:14px}
+.kl-lesson{position:relative;text-align:left;width:100%;border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:18px;background:linear-gradient(150deg,rgba(76,194,255,.14),rgba(124,92,255,.08) 60%,rgba(255,255,255,.03));display:grid;gap:6px;min-height:44px}
+.kl-lesson:nth-child(2n){background:linear-gradient(150deg,rgba(255,200,87,.14),rgba(255,107,107,.08) 60%,rgba(255,255,255,.03))}
+.kl-lesson h2{margin:0;font-size:21px;letter-spacing:-.01em}
+.kl-lesson p{margin:0;color:#c9d4dc;line-height:1.4;font-size:15px}
+.kl-lesson .kl-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.kl-pill{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:#dfe7ec}
+.kl-pill.done{background:rgba(52,211,153,.18);color:#6ee7b7}
+.kl-pill.due{background:rgba(255,200,87,.18);color:#ffd98a}
+.kl-back{display:inline-flex;align-items:center;gap:6px;color:#9aa7b1;text-decoration:none;min-height:44px;padding:0 6px}
+.kl-types{margin-top:24px;color:#9aa7b1;font-size:13px;line-height:1.6}

@@ -1,0 +1,65 @@
+{
+  "task": "20261208-grok-kelo-learn-phase1-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-learn-phase1",
+  "base": "ce478dff9a54bd5814a9abc33450f9035ebf726c",
+  "summary": "Fase 1 de KELO Learn: motor universal con 10 ejercicios, lecciones reales Taller mecánico y Está muy caro, página /academy/learn/ y tarjeta en Explorar",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/kelo-learn/",
+    "site/academy/learn/",
+    "site/academy/explore.mjs",
+    "site/academy/learn-card.mjs",
+    "scripts/sync-kelo-shared.mjs",
+    "scripts/visual/collect-speech.mjs",
+    "packages/kelo-visual/src/speech/",
+    "site/shared/kelo-visual/",
+    "tests/",
+    "docs/",
+    "docs/KELO-LEARN-ENGINE.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md"
+  ],
+  "changes": [
+    "packages/kelo-learn: registro de tipos, esquema kelo-learn/lesson@1 con errores en español, runner puro con vidas, XP 10/5, dominio y reintento al final",
+    "10 motores: choice, true-false, fill-blanks, reconstruct, order, match, flashcard, listen-select, dictation, decision; reproductor móvil ui.js y learn.css con reduced motion",
+    "site/academy/learn: lista, rutas #id, progreso en kelo-academy-guest-v1.learn con repaso espaciado; tarjeta Entrenamiento interactivo en Explorar (learn-card.mjs)",
+    "Lecciones JSON taller-mecanico (KELO English) y ventas-objecion-precio (Ventas), cada una con los 10 tipos; 15 clips gTTS nuevos vía collect-speech",
+    "README con catálogo y guía para escribir lecciones; docs/KELO-LEARN-ENGINE.md con ficha de producto"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "210 pass, 0 fail (incluye 12 de tests/kelo-learn.test.mjs)"
+    },
+    {
+      "command": "python3 tests/learn-browser.py",
+      "result": "PASS",
+      "evidence": "390x844: 2 lecciones completas, error con vida perdida y reintento, audio speech MP3 cargado, progreso guardado, tarjeta Explorar; sin pageerror ni 4xx"
+    },
+    {
+      "command": "python3 tests/academy-browser.py && python3 tests/academy-layout.py && python3 tests/visual-audio-browser.py",
+      "result": "PASS",
+      "evidence": "suites Academy existentes sin regresión"
+    },
+    {
+      "command": "node tests/module-boundaries.mjs && node scripts/sync-kelo-shared.mjs --check",
+      "result": "PASS",
+      "evidence": "module boundaries PASS; site/shared in sync"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-phase1-t60u/0001"
+  ],
+  "next": "Fase 3: dificultad adaptativa y repaso espaciado por ejercicio; luego fase 4 simulaciones",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T06:37:45.393Z",
+  "previous": "09a669393cbdeca59e730c2f3f7457754e3a9a9321b2c8579c8139e405f33bf0"
+}

@@ -3,6 +3,7 @@
 import {el,button as btn,icon,artImage,staggerIn} from './ui.mjs';
 import {lessonKey,courseProgress} from './engine.mjs';
 import {coursePercent} from './learning-tools.mjs';
+import {learnCard} from './learn-card.mjs';
 import {chipsFor,artFor,ART_TONES,lessonsLabel,filterCourses,academyContinue,lingoContinue,courseStarted} from './explore-model.mjs';
 
 const SVG='http://www.w3.org/2000/svg';
@@ -85,6 +86,8 @@ export function discoverScreen(box,{courses,state,storage,openCourse,openLesson,
   const academy=academyContinue(state,courses);
   const paintContinue=model=>slot.replaceChildren(continueCard(model,{courses,onContinue:()=>model.source==='academy'?openLesson(model.course,model.lesson):showLingo(),onStart:()=>courses[0]&&openCourse(courses[0])}));
   if(academy)paintContinue(academy);else{paintContinue(null);lingoState(storage).then(m=>{if(m&&slot.isConnected)paintContinue(m)})}
+  /* kelo-learn interactive training entry */
+  page.append(el('h2','Entrenamiento interactivo','ac-h2'),learnCard(state));
   /* cinematic english entry */
   page.append(el('h2','Serie interactiva','ac-h2'));
   page.append(cinematicCard());

@@ -1,0 +1,111 @@
+# kelo-learn: plays the two real lessons through the UI on a 390x844 phone, including a wrong answer (heart lost,
+# retry at the end), checks feedback, audio clip loading, no horizontal overflow, saved progress and the
+# Explorar entry card. Needs: python3 -m http.server 8872 -d site
+# Optional: KELO_SHOTS=/path saves phone screenshots.
+import json, os, re, shutil
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+LESSONS = ROOT / 'site/academy/learn/lessons'
+SHOTS = os.environ.get('KELO_SHOTS')
+BASE = 'http://localhost:8872/academy/learn/'
+def words(s): return [w for w in re.sub(r'[.,!?¿¡;:]+', ' ', s).split() if w]
+
+def shot(page, name):
+    if SHOTS: page.wait_for_timeout(650); page.screenshot(path=os.path.join(SHOTS, name))
+
+def no_overflow(page):
+    w = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+    assert w <= 1, 'horizontal overflow %s' % w
+
+def answer(page, ex, wrong=False):
+    t = ex['type']; btn = lambda n: page.get_by_role('button', name=n, exact=True)
+    if t in ('choice', 'listen-select'):
+        i = (ex['answer'] + 1) % len(ex['options']) if wrong else ex['answer']
+        page.get_by_role('radio', name=ex['options'][i]).click()
+    elif t == 'decision':
+        i = next(k for k, c in enumerate(ex['choices']) if (c['quality'] != 'best') == wrong)
+        page.get_by_role('radio', name=ex['choices'][i]['text']).click()
+    elif t == 'true-false':
+        page.get_by_role('radio', name='Verdadero' if ex['answer'] else 'Falso', exact=True).click()
+        page.get_by_role('radio', name=ex['reasons'][ex['reason']]).click()
+    elif t == 'fill-blanks':
+        for b in ex['blanks']: btn(next(w for w in ex['bank'] if w in b)).click()
+    elif t == 'reconstruct':
+        for w in words(ex['answer']): page.locator('.kl-bank .kl-tile', has_text=re.compile('^' + re.escape(w) + '$')).first.click()
+    elif t == 'order':
+        for it in ex['items']: page.locator('.kl-bank .kl-tile', has_text=it).click()
+    elif t == 'match':
+        for l, r in ex['pairs']: btn(l).click(); btn(r).click()
+    elif t == 'flashcard':
+        page.locator('.kl-flash').click(); btn('Lo sé').click(); return
+    elif t == 'dictation':
+        page.get_by_role('textbox', name='Escribe lo que oyes').fill(ex['say'])
+    page.get_by_role('button', name='Comprobar').click()
+
+def play(page, lesson, wrong_first=False, shots=None):
+    byid = {e['id']: e for e in lesson['exercises']}
+    page.goto(BASE + '#' + lesson['id'])
+    page.locator('.kl-card-main').wait_for()
+    seen, first = 0, True
+    while True:
+        if page.locator('.kl-finish').count(): break
+        ex = next(e for e in lesson['exercises'] if page.locator('.kl-card-main').get_attribute('data-ex') == e['id'])
+        if shots and first: shots('start')
+        wrong = wrong_first and first
+        answer(page, ex, wrong)
+        sheet = page.locator('.kl-sheet')
+        sheet.wait_for(state='visible')
+        cls = sheet.get_attribute('class')
+        assert ('ko' in cls) == wrong, (ex['id'], cls)
+        if wrong: assert page.locator('.kl-hearts').inner_text().strip() == str(lesson.get('hearts', 5) - 1)
+        if shots and ex['type'] == 'decision' and not wrong: shots('decision')
+        if shots and first: shots('feedback-wrong' if wrong else 'feedback')
+        no_overflow(page)
+        page.get_by_role('button', name=re.compile('Continuar|Ver resultado')).click()
+        first = False; seen += 1
+        assert seen < 30
+    assert seen == len(lesson['exercises']) + (1 if wrong_first else 0), seen
+    return page.locator('.kl-finish').inner_text()
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get('KELO_CHROME') or shutil.which('google-chrome') or shutil.which('chromium'), args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
+    try:
+        page = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
+        errors, bad = [], []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        page.on('response', lambda r: bad.append(r.url) if r.status >= 400 and not r.url.endswith('favicon.ico') else None)
+        page.goto(BASE)
+        page.get_by_role('heading', name='Entrenamiento').wait_for()
+        assert page.locator('.kl-lesson').count() == 2
+        assert 'Dictado' in page.locator('.kl-types').inner_text()
+        no_overflow(page); shot(page, 'learn-home.png')
+        taller = json.loads((LESSONS / 'taller-mecanico.json').read_text())
+        ventas = json.loads((LESSONS / 'ventas-objecion-precio.json').read_text())
+        text = play(page, taller, wrong_first=True, shots=lambda n: shot(page, 'learn-taller-' + n + '.png'))
+        assert 'LECCIÓN DOMINADA' in text and '95 XP' in text and '4/5' in text, text
+        shot(page, 'learn-taller-finish.png')
+        page.wait_for_function("performance.getEntriesByType('resource').some(e => /kelo-visual\\/src\\/speech\\/[0-9a-f]{20}\\.mp3/.test(e.name))")
+        stored = page.evaluate("JSON.parse(localStorage.getItem('kelo-academy-guest-v1')).learn.lessons['taller-mecanico']")
+        assert stored['mastered'] and stored['bestXp'] == 95 and stored['attempts'] == 1, stored
+        page.get_by_role('button', name='Terminar').click()
+        page.get_by_role('heading', name='Entrenamiento').wait_for()
+        assert '95 XP' in page.locator('.kl-summary').inner_text()
+        assert 'Dominada' in page.locator('.kl-lesson').first.inner_text()
+        text = play(page, ventas, shots=lambda n: shot(page, 'learn-ventas-' + n + '.png'))
+        assert 'LECCIÓN DOMINADA' in text and '100 XP' in text, text
+        page.goto('http://localhost:8872/academy/')
+        page.get_by_text('Explora cursos', exact=True).wait_for()
+        card = page.get_by_role('region', name='Entrenamiento interactivo')
+        assert '2 lecciones dominadas' in card.inner_text(), card.inner_text()
+        card.scroll_into_view_if_needed(); shot(page, 'learn-explore-card.png')
+        card.get_by_role('button', name='Entrenar ahora').click()
+        page.wait_for_url(BASE)
+        page.get_by_role('heading', name='Entrenamiento').wait_for()
+        assert not errors, errors
+        assert not bad, bad
+        print('PASS kelo-learn 390x844: 2 lessons, 10 engines, wrong answer + retry, feedback, audio, progress, Explorar card')
+    finally:
+        b.close()

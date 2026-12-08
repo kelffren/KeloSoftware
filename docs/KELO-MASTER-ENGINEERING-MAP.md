@@ -223,3 +223,8 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## Menús comerciales claros (2026-12-06 UTC)
 - `site/index.html`, `site/home.css`: Inicio, Ventas, Menú y diálogo nativo de avisos; `site/core/home-screen.js`: campana y accesos al diálogo, acceso a solicitudes; `site/app.js`: enableNotifications con sesión y prueba real; `site/commercial.js`: startReservation, filtro reserve de clientes editables, formulario prioritario. `site/core/navigation.js`: cierre al tocar fuera. Pruebas: `node --test tests/clear-menus.test.mjs tests/reservation-reminders.test.mjs` y `python tests/clear-menus-browser.py` con servidor site en 8872. Si el permiso está rechazado, revisar Ajustes; si iPhone, instalar desde Safari. [Guía](KELO-SMART-NOTIFICATIONS.md).
+
+## KELO Interactive Learning Engine (2026-12-08)
+- `packages/kelo-learn/src/`: `registry.js` (tipos), `schema.js` (lección JSON), `runner.js` (vidas/XP/dominio, puro), `exercises/*.js` (10 motores), `ui.js` + `learn.css` (reproductor móvil), copiado a `site/shared/kelo-learn/` por `scripts/sync-kelo-shared.mjs`.
+- `site/academy/learn/`: `app.mjs` (lista y rutas `#id`), `progress.mjs` (campo `learn` del almacén invitado de Academy), `lessons/*.json`. Entrada: `site/academy/learn-card.mjs` en Explorar.
+- Audio: `scripts/visual/collect-speech.mjs` recoge los `say` de las lecciones; clips en `packages/kelo-visual/src/speech/`. Pruebas: `tests/kelo-learn.test.mjs`, `tests/learn-browser.py`. [Guía](KELO-LEARN-ENGINE.md).

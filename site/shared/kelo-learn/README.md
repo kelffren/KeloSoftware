@@ -1,0 +1,95 @@
+# @kelo/learn · KELO Interactive Learning Engine
+
+Motor reutilizable de lecciones interactivas para KELO Academy: **registro de tipos de ejercicio**, **esquema JSON de lección**, **runner** (corrección inmediata, vidas, XP y dominio) y **reproductor móvil** (390×844, respeta «reducir movimiento»). Sin dependencias, sin servidor, $0.
+
+- Código: `packages/kelo-learn/src/` (fuente de verdad) → copiado a `site/shared/kelo-learn/` con `node scripts/sync-kelo-shared.mjs`.
+- Página: `site/academy/learn/` (lista de lecciones + reproductor). Lecciones: `site/academy/learn/lessons/*.json`.
+- Pruebas: `node --test tests/kelo-learn.test.mjs` y `python3 tests/learn-browser.py` (con `python3 -m http.server 8872 -d site`).
+
+## Probarlo en 30 segundos
+
+```bash
+node scripts/sync-kelo-shared.mjs
+python3 -m http.server 8872 -d site
+# abre http://localhost:8872/academy/learn/#taller-mecanico
+```
+
+En Node (sin navegador):
+
+```js
+import { createRunner } from './packages/kelo-learn/src/index.js';
+import lesson from './site/academy/learn/lessons/taller-mecanico.json' with { type: 'json' };
+const run = createRunner(lesson);
+console.log(run.submit(1));   // { correct: true, xpGained: 10, hearts: 5, explain: '«Won’t start» = …' }
+run.next();
+console.log(run.state());     // { step: 2, total: 10, hearts: 5, xp: 10, … }
+```
+
+## Catálogo de ejercicios (fase 1: 10 motores)
+
+| # orden | `type` | Nombre | Familia | Campos obligatorios | Respuesta |
+|---|---|---|---|---|---|
+| 1 | `choice` | Selección múltiple | comprensión | `prompt`, `options[2–5]`, `answer` (índice) · opc. `say`, `speak` | índice |
+| 2 | `true-false` | Verdadero o falso con justificación | comprensión | `statement`, `answer` (bool), `reasons[]`, `reason` | `{value, reason}` |
+| 3 | `fill-blanks` | Completar espacios | comprensión | `text` con `___`, `blanks[[válidas…]]` · opc. `bank` (si falta, se escribe) | `string[]` |
+| 4 | `reconstruct` | Reconstruir la oración | comprensión | `prompt`, `answer` · opc. `extra`, `alternatives`, `speak` | `string[]` palabras |
+| 5 | `order` | Ordenar pasos | comprensión | `prompt`, `items[3–8]` **en el orden correcto** | índices originales |
+| 6 | `match` | Emparejar | comprensión | `prompt`, `pairs[[izq, der]]` (3–6) | `answer[i] = j` |
+| 7 | `flashcard` | Tarjeta de memoria | comprensión | `front`, `back` · opc. `say` | `'good'` / `'again'` (no resta vidas) |
+| 31 | `listen-select` | Escuchar y seleccionar | auditivo | `say`, `options`, `answer` | índice |
+| 32 | `dictation` | Dictado | auditivo | `say` · opc. `answer` | texto (tolera tildes y 1 error / 12 letras) |
+| 26 | `decision` | Decisión con consecuencias | simulación | `situation`, `choices[{text, quality: best\|ok\|bad, consequence}]` (una `best`) | índice |
+
+Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y opcionales `scene` (etiqueta, p. ej. `"SIMULACIÓN"`), `title`, `headline`, `hint` (pista que el runner registra), `lang`.
+
+## Reglas del runner (lo que ve el estudiante)
+
+- **Corrección inmediata** con explicación, respuesta esperada y, en `decision`, la consecuencia de lo que eligió.
+- **Vidas**: cada error en un ejercicio calificado resta 1 (5 por defecto, `hearts`). Con 0 vidas la lección termina y se informa sin maquillar.
+- **Repaso dentro de la lección**: el ejercicio fallado vuelve **una vez** al final.
+- **XP real**: 10 al primer intento, 5 al reintento. El total guardado es el **mejor** intento de cada lección (repetir no infla puntos).
+- **Dominio** = aciertos al primer intento / ejercicios calificados. «Dominada» si ≥ `passMastery` (0,8) y quedan vidas.
+- **Progreso**: `site/academy/learn/progress.mjs` lo guarda en el mismo almacén invitado de Academy (`kelo-academy-guest-v1`, campo `learn`) con repaso espaciado 1-2-4-8…30 días.
+
+## Escribir una lección (sin programar)
+
+1. Copia `site/academy/learn/lessons/taller-mecanico.json` con otro nombre, p. ej. `economia-presupuesto.json`.
+2. Cambia `id` (igual que el nombre del archivo), `course`, `section`, `title`, `goal`, `lang` (`en-US` o `es-ES`) y `minutes`.
+3. Escribe los ejercicios usando la tabla de arriba. Alterna tipos: no más de dos seguidos del mismo.
+4. Añade el `id` a `site/academy/learn/lessons/index.json`.
+5. Audio: cada `say` (y las opciones con `"speak": true`) necesita su MP3. Ejecuta `python3 scripts/visual/generate-speech.py` y luego `node scripts/sync-kelo-shared.mjs`. Si falta un clip, el navegador usa su voz como respaldo.
+6. Comprueba: `node --test tests/kelo-learn.test.mjs` (valida todas las lecciones) y abre `/academy/learn/#<id>`.
+
+Errores típicos que el validador te dirá en español: `answer` fuera de rango, `___` y `blanks` que no cuadran, `decision` sin exactamente una `best`, `explain` vacío, `id` repetido.
+
+## Crear un tipo de ejercicio nuevo
+
+```js
+import { registerExercise } from '../shared/kelo-learn/src/index.js';
+registerExercise({
+  type: 'cinematic-scene', title: 'Escena cinematográfica', category: 'simulacion',
+  description: 'Reproduce una escena de KELO Cinematic English y pide una decisión.',
+  validate: ex => (ex.episode && ex.scene ? [] : ['faltan episode/scene']),
+  check: (ex, answer) => ({ correct: answer === ex.answer, expected: ex.options[ex.answer] }),
+  render(ex, ctx) {           // ctx: el, button, speakButton, sound, change, submit, trySubmit, autoplay, reduced
+    const node = ctx.el('div'); /* … dibuja, llama ctx.change() cuando haya respuesta … */
+    return { node, ready: () => true, answer: () => 0, reveal: result => {} };
+  },
+});
+```
+
+Reglas: `validate` y `check` son **puras** (se prueban en Node); `render` solo dibuja; nada de `innerHTML` con datos de la lección (usa `ctx.el`, que escribe `textContent`). Añade su fila al catálogo y un caso a `tests/kelo-learn.test.mjs`.
+
+**Cinematic English (PR #125)** puede entrar así como un tipo más (`cinematic-scene`), reutilizando `packages/kelo-cinematic/src/player.mjs` dentro de `render`; no hace falta tocar el runner ni el esquema.
+
+## Archivos
+
+| Archivo | Qué hace |
+|---|---|
+| `src/registry.js` | registro de motores (`registerExercise`, `listExercises`) |
+| `src/schema.js` | esquema `kelo-learn/lesson@1` y `validateLesson` |
+| `src/runner.js` | máquina de estado pura: vidas, XP, dominio, cola de repaso |
+| `src/text.js` | normalización, distancia de edición, barajado determinista |
+| `src/exercises/*.js` | los 10 motores; `_shared.js` = lista de opciones y constructor de piezas |
+| `src/ui.js` | reproductor DOM (`mountLesson`) |
+| `src/learn.css` | estilos `kl-*` (oscuro premium, 44 px mínimo por objetivo táctil, `prefers-reduced-motion`) |

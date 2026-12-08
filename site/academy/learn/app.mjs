@@ -1,0 +1,82 @@
+// KELO Academy · Entrenamiento interactivo. Lists the kelo-learn lessons, plays one with the shared player and
+// saves the real result in the Academy guest store. Route: #<lessonId> opens a lesson, empty hash = list.
+import { mountLesson } from '../../shared/kelo-learn/src/ui.js';
+import { validateLesson, listExercises } from '../../shared/kelo-learn/src/index.js';
+import { playSpeech, unlockAudio } from '../../shared/kelo-visual/src/speech.js';
+import { sfx, isMuted } from '../sfx.mjs';
+import { recordLesson, learnStats, openStore } from './progress.mjs';
+
+const app = document.getElementById('app');
+const store = openStore();
+let lessons = [];
+
+/** Pre-generated clip first (gTTS, same as KeloLingo); browser voice only when no clip exists. */
+async function speak(text, lang = 'en-US') {
+  if (isMuted()) return false;
+  if (await playSpeech(text, lang)) return true;
+  try {
+    const synth = window.speechSynthesis; if (!synth) return false;
+    synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.92; synth.speak(u); return true;
+  } catch { return false; }
+}
+
+async function load() {
+  const index = await (await fetch('./lessons/index.json')).json();
+  const all = await Promise.all(index.lessons.map(async id => (await fetch('./lessons/' + id + '.json')).json()));
+  return all.filter(l => { const errors = validateLesson(l); if (errors.length) console.error('Lección ' + l.id + ' no válida:', errors); return !errors.length; });
+}
+
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+
+function home() {
+  document.title = 'Entrenamiento interactivo · KELO Academy';
+  const state = store.get(), stats = learnStats(state, lessons.map(l => l.id));
+  const shell = el('div', undefined, 'kl-shell kl-home');
+  const top = el('header', undefined, 'kl-top');
+  const back = el('a', '‹ Academy', 'kl-back'); back.href = '../';
+  top.append(back); shell.append(top);
+  const stage = el('main', undefined, 'kl-stage');
+  stage.append(el('h1', 'Entrenamiento'), el('p', 'Lecciones interactivas: decides, escuchas, escribes y practicas situaciones reales. Corrección inmediata, vidas y repaso.', 'kl-intro'));
+  const sum = el('div', undefined, 'kl-stats kl-summary');
+  for (const [v, l] of [[stats.xp + ' XP', 'mejor resultado'], [stats.mastered + '/' + lessons.length, 'dominadas'], [String(stats.due.length), 'para repasar']]) { const x = el('div', undefined, 'kl-stat'); x.append(el('strong', v), el('span', l)); sum.append(x); }
+  stage.append(sum);
+  const list = el('div', undefined, 'kl-lessons');
+  for (const l of lessons) {
+    const p = state.learn?.lessons?.[l.id];
+    const b = el('button', undefined, 'kl-lesson'); b.type = 'button';
+    b.append(el('span', l.course.toUpperCase() + ' · ' + l.section, 'kl-tag'), el('h2', l.title), el('p', l.goal));
+    const row = el('div', undefined, 'kl-row');
+    row.append(el('span', l.exercises.length + ' ejercicios', 'kl-pill'), el('span', l.minutes + ' min', 'kl-pill'));
+    if (p?.mastered) row.append(el('span', 'Dominada · ' + p.best + ' %', 'kl-pill done'));
+    else if (p) row.append(el('span', 'Mejor: ' + p.best + ' %', 'kl-pill'));
+    if (p && p.due <= Date.now()) row.append(el('span', 'Repaso pendiente', 'kl-pill due'));
+    b.append(row);
+    b.setAttribute('aria-label', 'Empezar ' + l.title + ', ' + l.course);
+    b.addEventListener('click', () => { unlockAudio(window); location.hash = l.id; });
+    list.append(b);
+  }
+  stage.append(list);
+  stage.append(el('p', 'Tipos de ejercicio activos: ' + listExercises().map(t => t.title).join(' · ') + '.', 'kl-types'));
+  shell.append(stage);
+  app.replaceChildren(shell);
+}
+
+function play(lesson) {
+  document.title = lesson.title + ' · KELO Academy';
+  mountLesson(app, lesson, {
+    sound: id => sfx(id),
+    speak,
+    onFinish: summary => { store.save(recordLesson(store.get(), summary)); },
+    onExit: () => { location.hash = ''; },
+  });
+  window.scrollTo(0, 0);
+}
+
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const lesson = lessons.find(l => l.id === id);
+  if (lesson) play(lesson); else home();
+}
+
+load().then(list => { lessons = list; route(); window.addEventListener('hashchange', route); })
+  .catch(err => { app.replaceChildren(el('p', 'No se pudieron cargar las lecciones. Revisa tu conexión y recarga.', 'kl-loading')); console.error(err); });
