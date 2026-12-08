@@ -1,0 +1,35 @@
+{
+  "task": "20261208-grok-kelo-english-curriculum-users-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-english-curriculum",
+  "base": "ebf670a1c43a991adf18b5a4aabd71e3cd7cb1ab",
+  "summary": "Mapa KELO English con evidencia de usuarios: userEvidence, inputClip por capítulo (subtítulos español → inglés → sin), talkAloud por lección, dailyHabit",
+  "paths": [
+    "content/kelo-english/",
+    "scripts/build-kelo-english-curriculum.py",
+    "tests/kelo-english-curriculum.test.mjs"
+  ],
+  "changes": [
+    "build-kelo-english-curriculum.py: userEvidence, inputClip, mission, talkAloud, retentionSystem.dailyHabit; curriculum.json regenerado",
+    "Prueba ampliada (clip, voz alta, hábito); README actualizado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelo-english-curriculum.test.mjs",
+      "result": "PASS",
+      "evidence": "5 pass, 0 fail"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-curriculum-users-t63u/0001"
+  ],
+  "next": "Construir lecciones jugables; clips con derechos claros; avance automático en kelo-learn",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T07:12:47.380Z",
+  "previous": "7b74afd31f9713c8cd8d07a75737256f794b4068e71b759d49b59cccca72f4cb"
+}

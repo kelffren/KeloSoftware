@@ -1,0 +1,26 @@
+{
+  "task": "20261208-grok-kelo-english-curriculum-users-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-english-curriculum",
+  "base": "ebf670a1c43a991adf18b5a4aabd71e3cd7cb1ab",
+  "summary": "Continuación: incorporar al mapa KELO English la evidencia de comentarios de usuarios (clips subtitulados, hablar en voz alta, hábito diario, capa de juego)",
+  "paths": [
+    "content/kelo-english/",
+    "scripts/build-kelo-english-curriculum.py",
+    "tests/kelo-english-curriculum.test.mjs"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-curriculum-t63u/0002"
+  ],
+  "next": "Regenerar curriculum.json y probar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T07:12:46.321Z",
+  "previous": null
+}

@@ -1,0 +1,36 @@
+{
+  "task": "20261208-grok-kelo-english-curriculum-sims-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-english-curriculum",
+  "base": "ebf670a1c43a991adf18b5a4aabd71e3cd7cb1ab",
+  "summary": "Mapa usa chat-sim, call-sim, service-sim y negotiation-sim (disponibles en kelo-learn); fusión de main resuelta en memoria y mapa maestro conservando ambas entradas",
+  "paths": [
+    "content/kelo-english/",
+    "scripts/build-kelo-english-curriculum.py",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md"
+  ],
+  "changes": [
+    "Tipos renombrados a los nombres reales del registro y marcados disponible; curriculum.json regenerado",
+    "Conflicto de main en PROJECT_MEMORY y mapa maestro resuelto conservando la entrada de fase 4 y la del mapa"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelo-english-curriculum.test.mjs tests/kelo-learn*.test.mjs",
+      "result": "PASS",
+      "evidence": "31 pass, 0 fail"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-curriculum-sims-t63u/0001"
+  ],
+  "next": "Construir lecciones jugables desde el mapa",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T07:14:14.905Z",
+  "previous": "4bc7f68ac6d4e231b5874e438dc75cdfadb3c348eed5810ea0bad9052ccf33f2"
+}

@@ -1,0 +1,27 @@
+{
+  "task": "20261208-grok-kelo-english-curriculum-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-english-curriculum",
+  "base": "f826bec79bdf1e2800bc38e859b438a1f52afb8c",
+  "summary": "Mapa del curso KELO English capítulos 1–100 como datos (curriculum.json), con cadencia de decisión cada 3 s; solo datos, sin tocar el motor kelo-learn",
+  "paths": [
+    "content/kelo-english/",
+    "scripts/build-kelo-english-curriculum.py",
+    "tests/kelo-english-curriculum.test.mjs",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-adaptive-t60u/0002"
+  ],
+  "next": "Generar curriculum.json, README, prueba de esquema, memoria y mapa",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T07:09:22.602Z",
+  "previous": null
+}
