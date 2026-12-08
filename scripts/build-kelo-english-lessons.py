@@ -9,6 +9,9 @@ Una lección por capítulo, en micro-pasos de ~3 s que terminan en UNA acción (
 6 papeles del mapa: primera victoria → escucha → palabras → frase → oído y boca → simulación, con turnos de
 habla en voz alta (shadowing) repartidos.
 
+Capítulos 1–6 (el 6 estrena los motores de habla: picture-word, listen-answer, translate,
+sentence-transform, build-dialogue y timed-answer).
+
 Uso:  python3 scripts/build-kelo-english-lessons.py           (escribe)
       python3 scripts/build-kelo-english-lessons.py --check   (falla si los JSON no coinciden)
 Después: node scripts/visual/collect-speech.mjs && python3 scripts/visual/generate-speech.py
@@ -107,6 +110,30 @@ CHAPTERS = {
       'outcome': {'win': '¡Mini-jefe superado! Ya te presentas completo en inglés.', 'lose': 'Casi: repasa la presentación completa y vuelve a la reunión.'}},
     'speak': "Hi, I'm Luis. I'm from Mexico. My number is " + PHONE + '.',
   },
+  6: {
+    'es': {'Can I get a coffee?': '¿Me pones un café?', 'A bacon egg and cheese, please.': 'Un sándwich de bacon, huevo y queso, por favor.', 'For here or to go?': '¿Para tomar aquí o para llevar?', 'To go, please.': 'Para llevar, por favor.', "That's it, thanks.": 'Eso es todo, gracias.'},
+    'listen': ['A bacon egg and cheese, please.', 'For here or to go?', "That's it, thanks."],
+    'wrong': ['¿Cuánto cuesta?', '¿Tienes agua?', 'Quiero un té.'],
+    'pairs': [['coffee', 'café'], ['water', 'agua'], ['small', 'pequeño'], ['large', 'grande']],
+    'fill': {'text': '___ I get a coffee?', 'blanks': [['Can']], 'bank': ['Can', 'Do', 'Am'], 'explain': '«Can I get…?» es la forma natural de pedir en una tienda o cafetería de EE. UU.'},
+    'build': 'To go, please.',
+    'sounds': {'tip': 'it es corta y relajada; eat es larga: «iit».', 'rounds': [{'a': 'it', 'b': 'eat', 'play': 'b'}, {'a': 'live', 'b': 'leave', 'play': 'a'}, {'a': 'fill', 'b': 'feel', 'play': 'b'}]},
+    'react': ('El cajero te pregunta: «Anything else?» y ya terminaste. ¿Qué dices?', ["That's it, thanks.", 'For here or to go?', 'Can I get a coffee?'], '«That\'s it, thanks» = eso es todo, gracias.'),
+    'more': [
+      {'type': 'picture-word', 'scene': 'PALABRAS', 'title': 'Toca la imagen', 'word': 'coffee', 'pictures': [{'emoji': '🥪', 'label': 'sandwich'}, {'emoji': '☕', 'label': 'coffee'}, {'emoji': '💧', 'label': 'water'}, {'emoji': '🍳', 'label': 'egg'}], 'answer': 1, 'explain': 'coffee = café.'},
+      {'type': 'listen-answer', 'scene': 'ESCUCHA Y RESPONDE', 'title': 'En la caja', 'say': 'For here or to go?', 'options': ['To go, please.', "I'm from Mexico.", 'Nice to meet you.'], 'answer': 0, 'speak': True, 'explain': 'A «For here or to go?» se responde «For here» (aquí) o «To go» (para llevar).'},
+      {'type': 'translate', 'scene': 'TRADUCE', 'title': 'Pide tú', 'source': '¿Me pones un café?', 'answer': 'Can I get a coffee?', 'alternatives': ['Can I have a coffee?'], 'extra': ['want'], 'explain': '«¿Me pones…?» = «Can I get…?» (o «Can I have…?»). «I want» suena brusco.'},
+      {'type': 'sentence-transform', 'scene': 'TRANSFORMA', 'title': 'Más educado', 'base': 'I want water.', 'instruction': 'Pídelo con educación: Can I get…?', 'answer': 'Can I get a water, please?', 'alternatives': ['Can I get a water?', 'Can I get water, please?'], 'extra': ['want'], 'explain': '«I want…» es correcto pero seco; «Can I get…, please?» es lo que dice un nativo.'},
+      {'type': 'build-dialogue', 'scene': 'DIÁLOGO', 'title': 'En la bodega', 'prompt': 'Toca las líneas en el orden de la conversación.', 'lines': [{'who': 'Cajero', 'text': "Hey, what can I get you?"}, {'who': 'Tú', 'text': 'Can I get a coffee?'}, {'who': 'Cajero', 'text': 'For here or to go?'}, {'who': 'Tú', 'text': 'To go, please.'}], 'explain': 'Pedir en la bodega: saludo → pides → ¿aquí o para llevar? → respondes.'},
+      {'type': 'timed-answer', 'scene': 'CONTRARRELOJ', 'title': 'Como en la fila', 'prompt': 'El cajero: «Anything else?» Ya terminaste. ¡Rápido!', 'say': 'Anything else?', 'seconds': 5, 'options': ["That's it, thanks.", 'Can I get a coffee?', 'For here.'], 'answer': 0, 'explain': 'En la fila de la bodega se responde en 2 segundos: «That\'s it, thanks».'},
+    ],
+    'sim': {'type': 'service-sim', 'contact': {'name': 'Bodega de la esquina', 'status': 'Cajero · hay fila'}, 'meters': [{'id': 'fila', 'label': 'Paciencia de la fila', 'start': 60, 'target': 60, 'better': 'up', 'unit': ' %'}], 'turns': [
+      {'them': 'Next! What can I get you?', 'say': 'Next! What can I get you?', 'replies': [reply('Can I get a coffee and a bacon egg and cheese?', 'best', 'Sure thing.', ) | {'effects': {'fila': 15}}, reply('Ehh… coffee… sandwich…', 'ok', 'Okay… which sandwich?') | {'effects': {'fila': -10}}, reply('I want food.', 'bad', 'Uh… what food?') | {'effects': {'fila': -20}}]},
+      {'them': 'For here or to go?', 'say': 'For here or to go?', 'replies': [reply('To go, please.', 'best', 'Got it.') | {'effects': {'fila': 10}}, reply('Yes.', 'bad', 'Yes… what?') | {'effects': {'fila': -15}}]},
+      {'them': 'Anything else?', 'say': 'Anything else?', 'replies': [reply("That's it, thanks.", 'best', "That's seven fifty.") | {'effects': {'fila': 10}}, reply('Mmm… let me think…', 'ok', '(la fila suspira)') | {'effects': {'fila': -15}}]}],
+      'outcome': {'win': 'Desayuno pedido en 10 segundos. La fila ni se enteró.', 'lose': 'La fila se impacientó: repasa las tres frases y vuelve.'}},
+    'speak': "Can I get a coffee and a bacon egg and cheese? To go, please. That's it, thanks.",
+  },
 }
 
 def build(ch, data):
@@ -140,6 +167,8 @@ def build(ch, data):
     o3, a3 = rot([es[fast]] + data['wrong'][1:3], es[fast], k[0])
     add(type='speed-listening', scene='VELOCIDAD REAL', title='Como en la calle', say=say(fast), rate=1.25, options=o3, answer=a3, explain='A velocidad real: «' + fast + '» = ' + es[fast])
     add(type='shadowing', scene='HABLA', title='Repite después de mí', say=say(core[min(2, len(core) - 1)]), tip='Repite al mismo ritmo, aunque no salga perfecto.', explain='Repetir en voz alta entrena la boca y el oído a la vez.')
+    # Pasos propios del capítulo (motores de habla y retención: traducir, transformar, contrarreloj…)
+    for e in data.get('more', []): add(**e)
     # 6 · simulación (misión del capítulo) y turno final de habla
     sim = dict(data['sim']); t = sim.pop('type')
     extra = {'prompt': ch['situation'] + '.'} if t != 'mission' else {}

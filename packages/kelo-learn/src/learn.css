@@ -165,3 +165,18 @@
 .kl-rapid .kl-sheet.rise{animation-duration:.18s}
 @media (prefers-reduced-motion:reduce){.kl-zone,.kl-tile{transition:none}}
 .kl-next{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:rgba(124,92,255,.16);color:#d9d0ff;font-weight:650}
+/* ---- speaking & retention engines ---- */
+.kl-timer{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 0 4px}
+.kl-timer span{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--kl-accent),var(--kl-accent-2));transition:width .1s linear}
+.kl-timer.low span{background:var(--kl-ko)}
+.kl-timer-label{display:block;text-align:right;color:var(--kl-dim);font-size:13px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.kl-source{font-size:22px}
+.kl-pictures{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.kl-picture{position:relative;aspect-ratio:1/1;border-radius:20px;border:1.5px solid var(--kl-line);background:var(--kl-card);display:grid;place-items:center;overflow:hidden}
+.kl-picture.on{border-color:var(--kl-accent);background:rgba(76,194,255,.12)}
+.kl-picture.right{border-color:var(--kl-ok);background:rgba(52,211,153,.14)}.kl-picture.wrong{border-color:var(--kl-ko);background:rgba(255,107,107,.13)}
+.kl-picture img{width:100%;height:100%;object-fit:cover}
+.kl-emoji{font-size:64px;line-height:1}
+.kl-picture-label{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-weight:700;font-size:14px}
+.kl-thread button.kl-bubble{border:0;font-family:inherit;color:inherit;text-align:left;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.kl-timer span{transition:none}}

@@ -1,0 +1,30 @@
+{
+  "task": "20261208-grok-kelo-learn-speaking-engines-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-speaking-engines",
+  "base": "bd26ecb999184f2ad19ad028ca1652a82ad5692a",
+  "summary": "KELO Learn: 6 motores más para hablar y retener (timed-answer, translate, build-dialogue, listen-answer, picture-word, sentence-transform) usados en el capítulo 6 de KELO English",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/",
+    "site/academy/learn/",
+    "scripts/",
+    "packages/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-cap1-5-t63u/0002"
+  ],
+  "next": "Motores, plantillas, capítulo 6 jugable, audio, pruebas, docs",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T07:57:15.007Z",
+  "previous": null
+}

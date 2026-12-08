@@ -36,6 +36,12 @@ const T = {
   'mission': { briefing: 'Tu misión: describe el objetivo.', contact: { name: 'Contacto', status: 'Misión' }, turns: [
     { objective: 'Saluda', them: 'Hola.', replies: [{ text: 'Hola, ¿qué tal?', quality: 'best', reply: 'Bien.' }, { text: '…', quality: 'bad', reply: '¿Hola?' }] },
     { objective: 'Pide algo', them: '¿Qué necesitas?', replies: [{ text: 'Un café, por favor.', quality: 'best', reply: 'Claro.' }, { text: 'Café.', quality: 'ok', reply: 'Vale.' }] }] },
+  'timed-answer': { prompt: 'Rápido: te dicen «Thank you!» ¿Qué respondes?', seconds: 5, options: ["You're welcome!", 'Me too!', 'Bye!'], answer: 0 },
+  'translate': { source: '¿Me pones un café?', answer: 'Can I get a coffee?', extra: ['want'] },
+  'build-dialogue': { prompt: 'Ordena la conversación.', lines: [{ who: 'Danny', text: 'Hi! How are you?' }, { who: 'Tú', text: "I'm good, thanks. And you?" }, { who: 'Danny', text: 'Great!' }] },
+  'listen-answer': { say: 'How are you?', options: ["I'm good, thanks.", "I'm from Mexico."], answer: 0, speak: true },
+  'picture-word': { word: 'coffee', pictures: [{ emoji: '☕', label: 'coffee' }, { emoji: '🥪', label: 'sandwich' }, { emoji: '💧', label: 'water' }], answer: 0 },
+  'sentence-transform': { base: 'I want a coffee.', instruction: 'Pídelo con educación (Can I get…?)', answer: 'Can I get a coffee?', extra: ['want'] },
 };
 
 /** A fresh, valid exercise of `type` with a unique id (`<type>-<n>`). */
