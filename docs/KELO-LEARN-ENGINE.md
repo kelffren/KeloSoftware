@@ -16,6 +16,7 @@ Orden t60u (2026-12-08): convertir cada lección de KELO Academy en entrenamient
 | 6 (lote 2) | Capítulos 7–10 en ritmo rápido: 7 «¿Cuánto cuesta?», 8 «¿Dónde está…?», 9 «¿Qué hora es?», 10 jefe de la unidad 1 (misión de 6 turnos con la Sra. Johnson, 3 vidas, certificado `kelo-english-unidad-1` guardado en `learn.certificates`) | **Hecho** |
 | 6 (lote 3) | 7 motores visuales y de recuerdo (orden 8, 14, 15, 16, 18, 19, 20): `recall`, `spot-difference`, `label-diagram`, `slider`, `concept-map`, `chart-read`, `word-puzzle`; usados en la lección real `en-repaso-u1-visual` «Ver y recordar» (repaso de la unidad 1, mapa `media/street-map.svg`). 36 tipos en total | **Hecho** |
 | 6 (lote 4) | 9 motores de práctica y voz (orden 17, 25, 27, 28, 29, 33, 37, 39, 40): `process-cards`, `problem-solve`, `interview-sim`, `budget-sim`, `lab-sim`, `pronounce`, `voice-answer`, `intonation`, `free-chat`; lección real `en-repaso-u1-habla` «Habla y resuelve». 45 tipos en total | **Hecho** |
+| 6 (lote 5) | 9 motores de dominio avanzado (orden 41–44, 46–50): `fact-check`, `incomplete-case`, `defend`, `teach-bot`, `transfer`, `cumulative`, `adaptive-exam`, `mastery-mission`, `pro-sim`; examen real `en-examen-u1` «Demuestra tu dominio». **Los 50 tipos de la orden en vivo** (54 registrados) | **Hecho** |
 | 5–6 | Experiencia cinematográfica (`cinematic-scene`, tras PR #125) y los 21 motores restantes hasta 50 | Pendiente |
 
 ## Ficha de producto (AGENTS.md)
