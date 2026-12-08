@@ -1,0 +1,27 @@
+{
+  "task": "20261208-grok-kelo-english-curriculum-sims-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-english-curriculum",
+  "base": "ebf670a1c43a991adf18b5a4aabd71e3cd7cb1ab",
+  "summary": "Continuación: alinear el mapa KELO English con los simuladores de fase 4 ya fusionados (#128)",
+  "paths": [
+    "content/kelo-english/",
+    "scripts/build-kelo-english-curriculum.py",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-curriculum-users-t63u/0002"
+  ],
+  "next": "Renombrar tipos y regenerar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T07:14:13.867Z",
+  "previous": null
+}
