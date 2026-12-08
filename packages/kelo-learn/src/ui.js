@@ -42,6 +42,7 @@ export function mountLesson(root, lesson, { sound = () => {}, speak = async () =
   let view = null, def = null, autoplayed = false;
   const ctx = {
     el, button, sound, reduced,
+    speak: (text, lang) => { if (text) speak(text, lang || lesson.lang)?.catch?.(() => {}); },
     change: () => { check.disabled = !(view?.ready()); },
     trySubmit: () => trySubmit(),
     submit: answer => grade(answer),
