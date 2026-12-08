@@ -7,7 +7,7 @@
   "es-ES": "es-ES-ElviraNeural",
   "es": "es-ES-ElviraNeural"
  },
- "count": 200,
+ "count": 248,
  "clips": [
   {
    "id": "speech.55d56bb3a0995931552c",
@@ -16,7 +16,7 @@
    "text": "A bacon egg and cheese, please.",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-listen-select",
    "course": "en-cap-06",
    "sha256": "03abf21c1291aa3afba8c7e0550efbb4e5362c2acd0ecbb43e8342d1da0d615d",
@@ -114,6 +114,45 @@
    "bytes": 11756
   },
   {
+   "id": "speech.48912999cab37031c274",
+   "hash": "48912999cab37031c274",
+   "file": "48912999cab37031c274.mp3",
+   "text": "Card, please.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-answer",
+   "course": "en-cap-07",
+   "sha256": "48760ab90f827302b8d393a112c8323ebabdf0869644e5d9e6001c634524cb18",
+   "bytes": 12140
+  },
+  {
+   "id": "speech.c57e85b9941664804f9c",
+   "hash": "c57e85b9941664804f9c",
+   "file": "c57e85b9941664804f9c.mp3",
+   "text": "Cash is fine.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-select",
+   "course": "en-cap-07",
+   "sha256": "d9af0787eaebbb919855defa73c947891cbc203d655a56c21009c7673978d80a",
+   "bytes": 11948
+  },
+  {
+   "id": "speech.eba5e7aad7492192024a",
+   "hash": "eba5e7aad7492192024a",
+   "file": "eba5e7aad7492192024a.mp3",
+   "text": "Cash or card?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-answer",
+   "course": "en-cap-07",
+   "sha256": "86116ce08378622014a5e6365dbb0f4bd6575d6e34051824c6ee358ea1d514ac",
+   "bytes": 11180
+  },
+  {
    "id": "speech.9d73e74738ac32e46a78",
    "hash": "9d73e74738ac32e46a78",
    "file": "9d73e74738ac32e46a78.mp3",
@@ -140,6 +179,32 @@
    "bytes": 13676
   },
   {
+   "id": "speech.13430ba5ff12b14c5737",
+   "hash": "13430ba5ff12b14c5737",
+   "file": "13430ba5ff12b14c5737.mp3",
+   "text": "Do you need a bag?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-timed-answer",
+   "course": "en-cap-07",
+   "sha256": "85dc6814342acc3896792892e7643c1429853289590be400d95367c1d882077b",
+   "bytes": 13484
+  },
+  {
+   "id": "speech.26857bf8035374a6c157",
+   "hash": "26857bf8035374a6c157",
+   "file": "26857bf8035374a6c157.mp3",
+   "text": "Do you take cards?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-reconstruct",
+   "course": "en-cap-07",
+   "sha256": "b0608e24fa5d9dbd58ed1ee09a294cac2fa87ab479baa14610c320075cd2edff",
+   "bytes": 13484
+  },
+  {
    "id": "speech.9ba0746667d9a9911e32",
    "hash": "9ba0746667d9a9911e32",
    "file": "9ba0746667d9a9911e32.mp3",
@@ -151,6 +216,45 @@
    "course": "pronunciacion-errores-comunes",
    "sha256": "ea4c7a8ba7f81e12557fe58c0eb8eee4cfd8ec168eb524b1e195d9551d7d1f0c",
    "bytes": 16940
+  },
+  {
+   "id": "speech.cb0cdc2668f9f39cf52a",
+   "hash": "cb0cdc2668f9f39cf52a",
+   "file": "cb0cdc2668f9f39cf52a.mp3",
+   "text": "Excuse me, what time is it?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-timed-answer",
+   "course": "en-cap-09",
+   "sha256": "1e62e7e31853ee4247c0ee7621ed46749fa7c6ffc40bcb5ebd0eada8a9adda63",
+   "bytes": 20012
+  },
+  {
+   "id": "speech.8c403f39648e6a643321",
+   "hash": "8c403f39648e6a643321",
+   "file": "8c403f39648e6a643321.mp3",
+   "text": "Excuse me, where's the subway?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-select",
+   "course": "en-cap-08",
+   "sha256": "d249fd4eb9f7dab7a3128d955f65e6e961e21b8f0e9a26bd25450271ae326200",
+   "bytes": 21740
+  },
+  {
+   "id": "speech.5590a31eacc96aa55500",
+   "hash": "5590a31eacc96aa55500",
+   "file": "5590a31eacc96aa55500.mp3",
+   "text": "Excuse me, where's the subway? Is it far?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-shadowing",
+   "course": "en-cap-08",
+   "sha256": "266e4d61e261e6e6891b7bdb5d75718267ff256206b27baa5427c595ccc3cae9",
+   "bytes": 30188
   },
   {
    "id": "speech.400f30dfebc29bb3ee5c",
@@ -177,6 +281,19 @@
    "course": "en-cap-06",
    "sha256": "de6f5fea083017687f8712af9fc668386eccb3373dcaee172ad149ad6c7a3c91",
    "bytes": 13484
+  },
+  {
+   "id": "speech.8e422d9285d2ea32e45b",
+   "hash": "8e422d9285d2ea32e45b",
+   "file": "8e422d9285d2ea32e45b.mp3",
+   "text": "Go straight.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-select",
+   "course": "en-cap-08",
+   "sha256": "cb7ef3b011aaf13b7ce9fefeef0a8c96437b5a8ee1fc6b988600d756c616fd16",
+   "bytes": 9452
   },
   {
    "id": "speech.ebb3888fd86fb3dea2a6",
@@ -231,6 +348,45 @@
    "bytes": 22316
   },
   {
+   "id": "speech.cb41b232f17cfefd4292",
+   "hash": "cb41b232f17cfefd4292",
+   "file": "cb41b232f17cfefd4292.mp3",
+   "text": "Hello, Bronx Works. How can I help you?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-call-sim",
+   "course": "en-cap-09",
+   "sha256": "d059e8db70e7fb11be553d002cd0436e4a6a283c127c6f6a5f0ad83141812818",
+   "bytes": 29036
+  },
+  {
+   "id": "speech.d2c6db3b9f82a5bf1f65",
+   "hash": "d2c6db3b9f82a5bf1f65",
+   "file": "d2c6db3b9f82a5bf1f65.mp3",
+   "text": "Here's your change and your receipt.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-service-sim",
+   "course": "en-cap-07",
+   "sha256": "f00f3434f006413787efb91c95104aee6a60e7955ed7c7024941cf59c69cd983",
+   "bytes": 19436
+  },
+  {
+   "id": "speech.2134db4c510d363c4a7b",
+   "hash": "2134db4c510d363c4a7b",
+   "file": "2134db4c510d363c4a7b.mp3",
+   "text": "Here's your change.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-select",
+   "course": "en-cap-07",
+   "sha256": "ecea89aa9043b9434c8b740e6b39b8c2235a15bda087a852b5e182aae1408fcb",
+   "bytes": 12908
+  },
+  {
    "id": "speech.d71e507ebd0cd5d4167b",
    "hash": "d71e507ebd0cd5d4167b",
    "file": "d71e507ebd0cd5d4167b.mp3",
@@ -270,6 +426,19 @@
    "bytes": 13100
   },
   {
+   "id": "speech.b0f1364f4f826cff3be6",
+   "hash": "b0f1364f4f826cff3be6",
+   "file": "b0f1364f4f826cff3be6.mp3",
+   "text": "Hi! I'm Luis. I'm from Mexico. Sorry, can you repeat that? It's two fifty. See you at the store!",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-shadowing",
+   "course": "en-cap-10",
+   "sha256": "aa7e843a083982c00ab1e717119b0c3bb911e1776a06757082baa0f1e22b5061",
+   "bytes": 69164
+  },
+  {
    "id": "speech.48f78df719843e5a35f3",
    "hash": "48f78df719843e5a35f3",
    "file": "48f78df719843e5a35f3.mp3",
@@ -307,6 +476,32 @@
    "course": "en-cap-05",
    "sha256": "0aae592beaa95fa7003764595171f3c93d69739a0e0453b28d2385d00b37c520",
    "bytes": 73772
+  },
+  {
+   "id": "speech.c7dff366f627163fe176",
+   "hash": "c7dff366f627163fe176",
+   "file": "c7dff366f627163fe176.mp3",
+   "text": "Hi, can I help you?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-chat-sim",
+   "course": "en-cap-08",
+   "sha256": "f79294fdc715958aa289fea1e3174d68af5120593a11d0c4d25c2bcb8b07c441",
+   "bytes": 15596
+  },
+  {
+   "id": "speech.11b0f635f92ab2d93504",
+   "hash": "11b0f635f92ab2d93504",
+   "file": "11b0f635f92ab2d93504.mp3",
+   "text": "Hi, what time do you open? My interview is at nine thirty.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-shadowing",
+   "course": "en-cap-09",
+   "sha256": "80db1476bef7e83b8c5df90206b5a18eded89437eb44996a8ebcbe02c3ba654d",
+   "bytes": 38060
   },
   {
    "id": "speech.6de7435d79636c15bd1c",
@@ -359,6 +554,32 @@
    "course": "english",
    "sha256": "4b11ed1e2f463605de21d572ceff231b578ec7b15b06fcd7cc390ea802873e22",
    "bytes": 10220
+  },
+  {
+   "id": "speech.3a15c2da407449ed8d7a",
+   "hash": "3a15c2da407449ed8d7a",
+   "file": "3a15c2da407449ed8d7a.mp3",
+   "text": "How much is it? Fifteen? Do you take cards?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-shadowing",
+   "course": "en-cap-07",
+   "sha256": "10092e6529ee0fe57ceac3fad29a1ab6e23aaada42637003962ec43e189f686a",
+   "bytes": 29612
+  },
+  {
+   "id": "speech.8d87847fe0a6b96e80b0",
+   "hash": "8d87847fe0a6b96e80b0",
+   "file": "8d87847fe0a6b96e80b0.mp3",
+   "text": "How much is the coffee at the store now?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-mission",
+   "course": "en-cap-10",
+   "sha256": "74ed1db4fa2988f9cbb24b0ab639bfc0bfc0e0d7355f209a0d1f5abdb09c6c11",
+   "bytes": 22124
   },
   {
    "id": "speech.dcd273f013e7bd5f2357",
@@ -530,6 +751,19 @@
    "bytes": 13292
   },
   {
+   "id": "speech.1df022909734cc45f5c8",
+   "hash": "1df022909734cc45f5c8",
+   "file": "1df022909734cc45f5c8.mp3",
+   "text": "I'm nine thirty.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-answer",
+   "course": "en-cap-10",
+   "sha256": "ebd4819d2ab6feb56b76411585fee4c2ce54fcc8a9ca8d6772e7645d3436735c",
+   "bytes": 12332
+  },
+  {
    "id": "speech.58ba0bee2e5c4b8b2542",
    "hash": "58ba0bee2e5c4b8b2542",
    "file": "58ba0bee2e5c4b8b2542.mp3",
@@ -541,6 +775,19 @@
    "course": "hotel-llamada-whatsapp",
    "sha256": "50245b19f71fbbde9e8a828e136b217fd43e135ac5529c2e1c0b2df47b35cd37",
    "bytes": 14636
+  },
+  {
+   "id": "speech.573ed7421c3e97bb2364",
+   "hash": "573ed7421c3e97bb2364",
+   "file": "573ed7421c3e97bb2364.mp3",
+   "text": "Is it far?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-reconstruct",
+   "course": "en-cap-08",
+   "sha256": "8f850613d965c388c171ee77457369f93499d5b290618d13c33380c06f656197",
+   "bytes": 9644
   },
   {
    "id": "speech.884fe05ffdceb7b484f7",
@@ -595,6 +842,32 @@
    "bytes": 20588
   },
   {
+   "id": "speech.e367f69f53f37e7ac917",
+   "hash": "e367f69f53f37e7ac917",
+   "file": "e367f69f53f37e7ac917.mp3",
+   "text": "It's next to the bank.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-choice",
+   "course": "en-cap-08",
+   "sha256": "ede7cba4e1246e838367e9403c92270b04258d660b88d70c66bec2591d41f3fc",
+   "bytes": 15212
+  },
+  {
+   "id": "speech.90d82d05765540edd6b0",
+   "hash": "90d82d05765540edd6b0",
+   "file": "90d82d05765540edd6b0.mp3",
+   "text": "It's nine thirty.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-select",
+   "course": "en-cap-09",
+   "sha256": "50377e2a450740f648818a94c63320d64866cb1a4620fc19887dfc9dd185a554",
+   "bytes": 12140
+  },
+  {
    "id": "speech.4ed5664a6035e506e8fa",
    "hash": "4ed5664a6035e506e8fa",
    "file": "4ed5664a6035e506e8fa.mp3",
@@ -606,6 +879,19 @@
    "course": "en-cap-03",
    "sha256": "14081537318f283ebb83177a74e50e8fea6b87adb337b7885773e1652315307c",
    "bytes": 44204
+  },
+  {
+   "id": "speech.795d47df27ae97f534e7",
+   "hash": "795d47df27ae97f534e7",
+   "file": "795d47df27ae97f534e7.mp3",
+   "text": "It's three fifty.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-select",
+   "course": "en-cap-07",
+   "sha256": "15cb93409890c7f8d5aea41a458b33d17f02c3bd82e14ea5bc604d3924bf84e7",
+   "bytes": 12716
   },
   {
    "id": "speech.eb1df540afb26ef7567d",
@@ -725,6 +1011,19 @@
    "bytes": 48236
   },
   {
+   "id": "speech.4b61b7228113672bb1d0",
+   "hash": "4b61b7228113672bb1d0",
+   "file": "4b61b7228113672bb1d0.mp3",
+   "text": "My son-in-law lived in Guadalajara for twenty years!",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-mission",
+   "course": "en-cap-10",
+   "sha256": "a264cc6c89849a18ec60a32d4d7bcf72d4f4faed4b46d0d7ab4b8d17b1c95915",
+   "bytes": 33260
+  },
+  {
    "id": "speech.645205f3c8176184b901",
    "hash": "645205f3c8176184b901",
    "file": "645205f3c8176184b901.mp3",
@@ -790,6 +1089,32 @@
    "bytes": 27500
   },
   {
+   "id": "speech.b04197aaed5d12999c52",
+   "hash": "b04197aaed5d12999c52",
+   "file": "b04197aaed5d12999c52.mp3",
+   "text": "Oh hi! You work at the store, right? I'm Mrs. Johnson.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-mission",
+   "course": "en-cap-10",
+   "sha256": "de26f8b987accf683fce5d6f76ec2436305ea7e9a1df82f55060d3efcecdc609",
+   "bytes": 38636
+  },
+  {
+   "id": "speech.d59b7eab7dfcf0778f50",
+   "hash": "d59b7eab7dfcf0778f50",
+   "file": "d59b7eab7dfcf0778f50.mp3",
+   "text": "Perfect. See you tomorrow!",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-call-sim",
+   "course": "en-cap-09",
+   "sha256": "8f0296d132e19d09a23ad5473adbae7b6d9dd81031339a1584c1f909bf716d5c",
+   "bytes": 18668
+  },
+  {
    "id": "speech.5318bcd7c77fce3ee633",
    "hash": "5318bcd7c77fce3ee633",
    "file": "5318bcd7c77fce3ee633.mp3",
@@ -801,6 +1126,19 @@
    "course": "en-cap-02",
    "sha256": "26110d0af20c7ff16ad7cd2fa2a9856cc3c89148ea6bc1b98d3c43417da2d7ff",
    "bytes": 12716
+  },
+  {
+   "id": "speech.702729f9678191c83604",
+   "hash": "702729f9678191c83604",
+   "file": "702729f9678191c83604.mp3",
+   "text": "See you at ten.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-select",
+   "course": "en-cap-09",
+   "sha256": "bac0708647882ee5a1cd7a7db28f33c57c23267c6fe59b9d5f91388f94e954a1",
+   "bytes": 11948
   },
   {
    "id": "speech.65f41ab2d129de237c02",
@@ -816,6 +1154,32 @@
    "bytes": 11180
   },
   {
+   "id": "speech.867cd5c241095c246b88",
+   "hash": "867cd5c241095c246b88",
+   "file": "867cd5c241095c246b88.mp3",
+   "text": "Sorry, I think it's a dollar fifty.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-choice",
+   "course": "en-cap-07",
+   "sha256": "62c15c706c6129d0a325c999cca7fa36dcbdeb61b794303abf45bdf04d54cd00",
+   "bytes": 23852
+  },
+  {
+   "id": "speech.cf95bc331325f305595b",
+   "hash": "cf95bc331325f305595b",
+   "file": "cf95bc331325f305595b.mp3",
+   "text": "Sorry, I'm running ten minutes late.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-choice",
+   "course": "en-cap-09",
+   "sha256": "252325813fff6abdc2fee24617f5ff02dff9b90261d07d35480a6d9c8da336f1",
+   "bytes": 23084
+  },
+  {
    "id": "speech.a34de1cb3633d20482a6",
    "hash": "a34de1cb3633d20482a6",
    "file": "a34de1cb3633d20482a6.mp3",
@@ -827,6 +1191,19 @@
    "course": "en-cap-03",
    "sha256": "f492a6a792b3ad481b224b1b94404c9dfe3adf7a41ec09575c6f3f4babec4f61",
    "bytes": 18668
+  },
+  {
+   "id": "speech.ad12b4704d855259a2bb",
+   "hash": "ad12b4704d855259a2bb",
+   "file": "ad12b4704d855259a2bb.mp3",
+   "text": "Sorry, can you speak slowly, please?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-choice",
+   "course": "en-cap-10",
+   "sha256": "735446b6acf12e1a02e88522259975e2f8b348add53a54cec6db8d818c59f0cf",
+   "bytes": 25772
   },
   {
    "id": "speech.9f7d2980c865e72c5fb4",
@@ -853,6 +1230,19 @@
    "course": "hotel-llamada-whatsapp",
    "sha256": "ae81079dac32810fb0d70691534d29d8062d7d81a0d69d34c1aade04396e170a",
    "bytes": 22508
+  },
+  {
+   "id": "speech.814d27d436af8db120e3",
+   "hash": "814d27d436af8db120e3",
+   "file": "814d27d436af8db120e3.mp3",
+   "text": "That's fifty dollars.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-service-sim",
+   "course": "en-cap-07",
+   "sha256": "aff45f6d8e4a435801994e354edcff06d383a49caf030bbea0f451840361cc3c",
+   "bytes": 14636
   },
   {
    "id": "speech.41d9ecb3f98f56aa3451",
@@ -894,6 +1284,19 @@
    "bytes": 19628
   },
   {
+   "id": "speech.0211867ef2519cc10ee5",
+   "hash": "0211867ef2519cc10ee5",
+   "file": "0211867ef2519cc10ee5.mp3",
+   "text": "Then turn left on 149th Street.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-chat-sim",
+   "course": "en-cap-08",
+   "sha256": "c36e235e0526dfe4d4453dda46d01d83ea2c11524616f46580cb8ad6b065fd03",
+   "bytes": 27500
+  },
+  {
    "id": "speech.12f33090c573e0c06b26",
    "hash": "12f33090c573e0c06b26",
    "file": "12f33090c573e0c06b26.mp3",
@@ -920,6 +1323,19 @@
    "bytes": 21164
   },
   {
+   "id": "speech.fc5e6948b86b1f378d97",
+   "hash": "fc5e6948b86b1f378d97",
+   "file": "fc5e6948b86b1f378d97.mp3",
+   "text": "Turn left on 149th Street.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-select",
+   "course": "en-cap-08",
+   "sha256": "7ca10298e56395aa2d650766afce14ef11ca4499abd257d43ab00c488c33c042",
+   "bytes": 25580
+  },
+  {
    "id": "speech.8ed86ae1aff19e925d96",
    "hash": "8ed86ae1aff19e925d96",
    "file": "8ed86ae1aff19e925d96.mp3",
@@ -933,6 +1349,32 @@
    "bytes": 16556
   },
   {
+   "id": "speech.0852b296be4fdeb3d0c3",
+   "hash": "0852b296be4fdeb3d0c3",
+   "file": "0852b296be4fdeb3d0c3.mp3",
+   "text": "We close at 8 p.m.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-listen-select",
+   "course": "en-cap-09",
+   "sha256": "68cc75507d4e194ddaf9c422ac01bc8b0c093e29fb2bb246bc0cf94129b19cba",
+   "bytes": 16748
+  },
+  {
+   "id": "speech.d4fe14f4eb36a7944e7e",
+   "hash": "d4fe14f4eb36a7944e7e",
+   "file": "d4fe14f4eb36a7944e7e.mp3",
+   "text": "We open at nine and close at 8 p.m.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-call-sim",
+   "course": "en-cap-09",
+   "sha256": "4d23d36565967453965fc3592d49eafa0856e7531745aefb078b5342d891f67a",
+   "bytes": 24236
+  },
+  {
    "id": "speech.cb0865d12e72da444cec",
    "hash": "cb0865d12e72da444cec",
    "file": "cb0865d12e72da444cec.mp3",
@@ -944,6 +1386,45 @@
    "course": "english-sales",
    "sha256": "7c0b9fb4aa3f6a591ff24025a28a7a55a901dfb1e5d418e624e5850d4ac72062",
    "bytes": 14636
+  },
+  {
+   "id": "speech.56d9e15c91393d43af61",
+   "hash": "56d9e15c91393d43af61",
+   "file": "56d9e15c91393d43af61.mp3",
+   "text": "What time do you open?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-reconstruct",
+   "course": "en-cap-09",
+   "sha256": "cdd7206132027884eb47f421fa0e8656bf9ac108727e40d3c092252aa33368d9",
+   "bytes": 15020
+  },
+  {
+   "id": "speech.a9582d32c2082a55fb05",
+   "hash": "a9582d32c2082a55fb05",
+   "file": "a9582d32c2082a55fb05.mp3",
+   "text": "What time do you work tomorrow?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-mission",
+   "course": "en-cap-10",
+   "sha256": "2ec550b001af28d143c873864abcea483bfd178ff3c6751073cffd3359617865",
+   "bytes": 17900
+  },
+  {
+   "id": "speech.37e51d93a401b9190d3d",
+   "hash": "37e51d93a401b9190d3d",
+   "file": "37e51d93a401b9190d3d.mp3",
+   "text": "What time is it?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-listen-select",
+   "course": "en-cap-09",
+   "sha256": "b2769a07aba3a7caf8ed4ecfd6f216618189a26f553e2972972cf67580ca4b6a",
+   "bytes": 10604
   },
   {
    "id": "speech.cd9894d2c2a2f88cf4fc",
@@ -998,6 +1479,19 @@
    "bytes": 14060
   },
   {
+   "id": "speech.cc053e923494aa56212b",
+   "hash": "cc053e923494aa56212b",
+   "file": "cc053e923494aa56212b.mp3",
+   "text": "Where are you from, honey?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-mission",
+   "course": "en-cap-10",
+   "sha256": "af53784710189fb006126d6447066a246372e2bc2f396926f7974c1ff220bcd4",
+   "bytes": 17708
+  },
+  {
    "id": "speech.2702487e59c9f80ef0ad",
    "hash": "2702487e59c9f80ef0ad",
    "file": "2702487e59c9f80ef0ad.mp3",
@@ -1022,6 +1516,19 @@
    "course": "en-cap-02",
    "sha256": "d7ee46d77783f36c4e52e2e3acf42418f8a52bc91b0fcadb6e4cf81c63b07c60",
    "bytes": 10412
+  },
+  {
+   "id": "speech.c514e932cd66e9d044ef",
+   "hash": "c514e932cd66e9d044ef",
+   "file": "c514e932cd66e9d044ef.mp3",
+   "text": "Where's the pharmacy around here?",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-mission",
+   "course": "en-cap-10",
+   "sha256": "7473fcf29257e93bdecd35ba7faef2bf712ea67e9e483dcf2161bf1492fff676",
+   "bytes": 19436
   },
   {
    "id": "speech.875173ad7f70a9492541",
@@ -1178,6 +1685,19 @@
    "course": "phonetics",
    "sha256": "0bbe6e5ef553c4928fed504422148e86c7acc4d5f18e0df2f1f079f090e24048",
    "bytes": 5804
+  },
+  {
+   "id": "speech.d57b0c4d82a598b7555b",
+   "hash": "d57b0c4d82a598b7555b",
+   "file": "d57b0c4d82a598b7555b.mp3",
+   "text": "dirty",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-minimal-pairs",
+   "course": "en-cap-09",
+   "sha256": "27a9611e06ae754f2363fd44ee672e8208c5fe30b3b3334fee3c04f45b737105",
+   "bytes": 7148
   },
   {
    "id": "speech.86e473fbbaa6aaa9b908",
@@ -1479,6 +1999,19 @@
    "bytes": 5228
   },
   {
+   "id": "speech.dff78139fb79ab4c4576",
+   "hash": "dff78139fb79ab4c4576",
+   "file": "dff78139fb79ab4c4576.mp3",
+   "text": "lead",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-minimal-pairs",
+   "course": "en-cap-08",
+   "sha256": "07ccec29960d4fd2dfc77266937c48a01fb05a7d3ede7db6eac6b63d13b897c1",
+   "bytes": 6956
+  },
+  {
    "id": "speech.f13e6fd947de1fae1036",
    "hash": "f13e6fd947de1fae1036",
    "file": "f13e6fd947de1fae1036.mp3",
@@ -1492,6 +2025,19 @@
    "bytes": 6764
   },
   {
+   "id": "speech.efe87ea0205b8e0c7730",
+   "hash": "efe87ea0205b8e0c7730",
+   "file": "efe87ea0205b8e0c7730.mp3",
+   "text": "light",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-minimal-pairs",
+   "course": "en-cap-08",
+   "sha256": "d2012021aa14ad0252be3cc9d9852b2af387eaf8cd2cae1735607b3f4f81bee2",
+   "bytes": 6380
+  },
+  {
    "id": "speech.52f1fede124d9306f91f",
    "hash": "52f1fede124d9306f91f",
    "file": "52f1fede124d9306f91f.mp3",
@@ -1503,6 +2049,19 @@
    "course": "en-cap-06",
    "sha256": "d3db5ead68ff276219910fdcaee499a7b973e96237e526d7877dcc8b1a01f860",
    "bytes": 7532
+  },
+  {
+   "id": "speech.24901e032d8d0d3d05e8",
+   "hash": "24901e032d8d0d3d05e8",
+   "file": "24901e032d8d0d3d05e8.mp3",
+   "text": "lock",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-minimal-pairs",
+   "course": "en-cap-08",
+   "sha256": "faac2503f75e73898d0d9f22db766d1bd8b054af7e1aae89b5eaa58abf934d85",
+   "bytes": 6956
   },
   {
    "id": "speech.d959f60e43496948800a",
@@ -1620,6 +2179,45 @@
    "course": "english",
    "sha256": "83125400faabc8fb5688232821b77cff2773b6ac330c7a54a9dfc6152f22ae59",
    "bytes": 8108
+  },
+  {
+   "id": "speech.412e4878f8382c857af8",
+   "hash": "412e4878f8382c857af8",
+   "file": "412e4878f8382c857af8.mp3",
+   "text": "read",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-minimal-pairs",
+   "course": "en-cap-08",
+   "sha256": "55df9c041cba9e7d0964678bf811c2a9df4b2267493daa8c824d416b950275ba",
+   "bytes": 6764
+  },
+  {
+   "id": "speech.b082c14890ba2a8a5c89",
+   "hash": "b082c14890ba2a8a5c89",
+   "file": "b082c14890ba2a8a5c89.mp3",
+   "text": "right",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-minimal-pairs",
+   "course": "en-cap-08",
+   "sha256": "c6d27bfdb3ff16a58bbcb23a243063117435c196fdaa03de17cda66ce3538fad",
+   "bytes": 6188
+  },
+  {
+   "id": "speech.0b98042f24ea6f224dea",
+   "hash": "0b98042f24ea6f224dea",
+   "file": "0b98042f24ea6f224dea.mp3",
+   "text": "rock",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-minimal-pairs",
+   "course": "en-cap-08",
+   "sha256": "15ce6d06a3a1fe1d9d25c7462af79268196f2ed83a572a64bc16ad878f09cc63",
+   "bytes": 7148
   },
   {
    "id": "speech.0033cd61bb27691a2edc",
@@ -1789,6 +2387,32 @@
    "course": "pronunciacion-errores-comunes",
    "sha256": "f5795e13ace909b10679182ae01f14407b402a3b51c836baeafba9d5b1c1a26b",
    "bytes": 6572
+  },
+  {
+   "id": "speech.b70264c51fe670e110b9",
+   "hash": "b70264c51fe670e110b9",
+   "file": "b70264c51fe670e110b9.mp3",
+   "text": "sixteen",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-minimal-pairs",
+   "course": "en-cap-07",
+   "sha256": "4a37245f050fd84cf36a3877bcea03ff46d29bc9049e5aa2311ea19337f4d231",
+   "bytes": 10220
+  },
+  {
+   "id": "speech.9b253854ec619c8d6dc7",
+   "hash": "9b253854ec619c8d6dc7",
+   "file": "9b253854ec619c8d6dc7.mp3",
+   "text": "sixty",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "cached",
+   "why": "learn-minimal-pairs",
+   "course": "en-cap-07",
+   "sha256": "abf6b5936dadebded361ac672475d9f6c0113e3de6f14a39a56108f08821e5c4",
+   "bytes": 9068
   },
   {
    "id": "speech.eff173aaa4bf72ade021",

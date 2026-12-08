@@ -1,0 +1,348 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-09",
+  "course": "KELO English",
+  "section": "Capítulo 9 · ¿Qué hora es?",
+  "title": "¿Qué hora es?",
+  "goal": "Al terminar puedes decir la hora y hablar de horarios.",
+  "lang": "en-US",
+  "minutes": 7,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 9,
+    "id": "ch009",
+    "situation": "Tienes que llegar a una entrevista a las 9",
+    "next": "Próximo: JEFE: tu primera conversación real",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "What time is it?",
+      "options": [
+        "¿Qué hora es?",
+        "Son las diez y media.",
+        "¿Dónde está la oficina?"
+      ],
+      "answer": 0,
+      "explain": "«What time is it?» = ¿Qué hora es?",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "What time is it?",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «What time is it?» = ¿Qué hora es?",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "We close at 8 p.m.",
+      "options": [
+        "Son las diez y media.",
+        "¿Dónde está la oficina?",
+        "Cerramos a las 8 de la noche."
+      ],
+      "answer": 2,
+      "explain": "«We close at 8 p.m.» = Cerramos a las 8 de la noche.",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "See you at ten.",
+      "options": [
+        "Nos vemos a las diez.",
+        "Son las diez y media.",
+        "¿Dónde está la oficina?"
+      ],
+      "answer": 0,
+      "explain": "«See you at ten.» = Nos vemos a las diez.",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "It's nine thirty.",
+      "options": [
+        "Son las diez y media.",
+        "Son las nueve y media.",
+        "¿Dónde está la oficina?"
+      ],
+      "answer": 1,
+      "explain": "«It's nine thirty.» = Son las nueve y media.",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "early",
+          "temprano"
+        ],
+        [
+          "late",
+          "tarde"
+        ],
+        [
+          "morning",
+          "mañana"
+        ],
+        [
+          "night",
+          "noche"
+        ]
+      ],
+      "explain": "early = temprano · late = tarde · morning = mañana · night = noche",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "at + hora",
+      "prompt": "Completa la frase.",
+      "text": "The interview is ___ nine.",
+      "blanks": [
+        [
+          "at"
+        ]
+      ],
+      "bank": [
+        "at",
+        "in",
+        "on"
+      ],
+      "explain": "Con la hora se usa «at»: at nine, at 9:30.",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «¿A qué hora abren?»",
+      "answer": "What time do you open?",
+      "speak": true,
+      "explain": "«What time do you open?» = ¿A qué hora abren?",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "thirty /θ/ sin convertirlo en t",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "thirty empieza con th (lengua entre los dientes), no con t.",
+      "rounds": [
+        {
+          "a": "thirty",
+          "b": "dirty",
+          "play": "a"
+        },
+        {
+          "a": "three",
+          "b": "tree",
+          "play": "a"
+        },
+        {
+          "a": "thirteen",
+          "b": "thirty",
+          "play": "b"
+        }
+      ],
+      "explain": "thirty empieza con th (lengua entre los dientes), no con t.",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "La entrevista es a las 9 y vas a llegar 10 minutos tarde. ¿Qué dices al llamar?",
+      "options": [
+        "See you at ten.",
+        "Sorry, I'm running ten minutes late.",
+        "What time is it?"
+      ],
+      "answer": 1,
+      "speak": true,
+      "explain": "Avisar antes de llegar tarde es lo profesional: «I'm running X minutes late».",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "It's nine thirty.",
+      "rate": 1.25,
+      "options": [
+        "¿Dónde está la oficina?",
+        "Son las nueve y media.",
+        "Abrimos el lunes."
+      ],
+      "answer": 1,
+      "explain": "A velocidad real: «It's nine thirty.» = Son las nueve y media.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "What time do you open?",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p12",
+      "difficulty": 2
+    },
+    {
+      "type": "picture-word",
+      "scene": "PALABRAS",
+      "title": "Toca la imagen",
+      "word": "night",
+      "pictures": [
+        {
+          "emoji": "🌅",
+          "label": "morning"
+        },
+        {
+          "emoji": "🌙",
+          "label": "night"
+        },
+        {
+          "emoji": "☀️",
+          "label": "afternoon"
+        },
+        {
+          "emoji": "⏰",
+          "label": "alarm"
+        }
+      ],
+      "answer": 1,
+      "explain": "night = noche.",
+      "id": "p13",
+      "difficulty": 2
+    },
+    {
+      "type": "sentence-transform",
+      "scene": "TRANSFORMA",
+      "title": "Hazla pregunta",
+      "base": "You open at nine.",
+      "instruction": "Pregunta la hora de apertura: What time…?",
+      "answer": "What time do you open?",
+      "extra": [
+        "are"
+      ],
+      "explain": "Pregunta con hora: What time + do + you + verbo?",
+      "id": "p14",
+      "difficulty": 2
+    },
+    {
+      "type": "timed-answer",
+      "scene": "CONTRARRELOJ",
+      "title": "Te paran en la calle",
+      "prompt": "Alguien: «Excuse me, what time is it?» Son las 9:30. ¡Rápido!",
+      "say": "Excuse me, what time is it?",
+      "seconds": 5,
+      "options": [
+        "It's nine thirty.",
+        "It's nineteen.",
+        "At nine."
+      ],
+      "answer": 0,
+      "explain": "9:30 = nine thirty (o half past nine).",
+      "id": "p15",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "call-sim",
+      "scene": "SIMULACIÓN",
+      "title": "Confirma una hora por teléfono",
+      "prompt": "Tienes que llegar a una entrevista a las 9.",
+      "contact": {
+        "name": "Oficina de empleo",
+        "status": "Llamada"
+      },
+      "turns": [
+        {
+          "say": "Hello, Bronx Works. How can I help you?",
+          "task": "Pregunta a qué hora abren",
+          "accept": [
+            [
+              "what time",
+              "open"
+            ]
+          ],
+          "model": "Hi, what time do you open?"
+        },
+        {
+          "say": "We open at nine and close at 8 p.m.",
+          "task": "Confirma tu cita a las nueve y media",
+          "accept": [
+            [
+              "nine thirty"
+            ],
+            [
+              "9:30"
+            ],
+            [
+              "nine",
+              "thirty"
+            ]
+          ],
+          "model": "Great. My interview is at nine thirty."
+        },
+        {
+          "say": "Perfect. See you tomorrow!",
+          "task": "Despídete",
+          "accept": [
+            [
+              "see you"
+            ],
+            [
+              "bye"
+            ],
+            [
+              "thank"
+            ]
+          ],
+          "model": "Thank you, see you tomorrow!"
+        }
+      ],
+      "explain": "Misión del capítulo: Tienes que llegar a una entrevista a las 9. Al terminar puedes decir la hora y hablar de horarios.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Confirma una hora por teléfono",
+      "prompt": "Ahora tú: confirma una hora por teléfono.",
+      "say": "Hi, what time do you open? My interview is at nine thirty.",
+      "tip": "Al terminar puedes decir la hora y hablar de horarios.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}

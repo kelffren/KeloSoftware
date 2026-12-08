@@ -180,3 +180,5 @@
 .kl-picture-label{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-weight:700;font-size:14px}
 .kl-thread button.kl-bubble{border:0;font-family:inherit;color:inherit;text-align:left;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.kl-timer span{transition:none}}
+.kl-cert{display:grid;justify-items:center;gap:4px;margin:14px 0 4px;padding:16px;border-radius:20px;border:1.5px solid #f5c84c;background:linear-gradient(160deg,rgba(245,200,76,.18),rgba(124,92,255,.12));text-align:center}
+.kl-cert-icon{font-size:40px}.kl-cert strong{font-size:17px;color:#ffe29a}.kl-cert p{margin:0;color:var(--kl-dim);font-size:14px}.kl-cert-date{font-size:12px;color:var(--kl-dim)}

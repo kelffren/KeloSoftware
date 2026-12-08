@@ -156,6 +156,12 @@ export function mountLesson(root, lesson, { sound = () => {}, speak = async () =
       el('p', lesson.goal, 'kl-goal'),
     );
     // Course chapters (KELO English) end on a cliffhanger: the next chapter, to bring the learner back.
+    // Boss lessons carry a certificate: shown only when the lesson is really mastered (no fake awards).
+    if (lesson.certificate && s.passed && !s.failed) {
+      const c = el('div', undefined, 'kl-cert'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', lesson.certificate.title);
+      c.append(el('span', '🏆', 'kl-cert-icon'), el('strong', lesson.certificate.title), el('p', lesson.certificate.skill), el('span', new Date().toLocaleDateString('es'), 'kl-cert-date'));
+      card.append(c);
+    } else if (lesson.certificate) card.append(el('p', 'El certificado se gana dominando este jefe (≥ ' + Math.round((lesson.passMastery ?? 0.8) * 100) + ' % al primer intento).', 'kl-sub'));
     if (lesson.chapter?.next) card.append(el('p', lesson.chapter.next, 'kl-next'));
     const stats = el('div', undefined, 'kl-stats');
     for (const [v, l] of [[s.xp + ' XP', 'ganados'], [pct + ' %', 'al primer intento'], [s.hearts + '/' + s.maxHearts, 'vidas']]) { const x = el('div', undefined, 'kl-stat'); x.append(el('strong', v), el('span', l)); stats.append(x); }

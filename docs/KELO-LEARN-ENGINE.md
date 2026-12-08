@@ -13,6 +13,7 @@ Orden t60u (2026-12-08): convertir cada lección de KELO Academy en entrenamient
 | 5 (motores) | 9 motores nuevos: `error-spot`, `explain`, `drag-drop`, `classify`, `hotspot`, `shadowing`, `minimal-pairs`, `speed-listening`, `mission`; ritmo rápido `pace: "rapid"` (avance automático en 450 ms); lecciones «Sonidos y errores que delatan al hispanohablante» (inglés) y «Misión: primera visita a un cliente» (ventas). 23 tipos en total | **Hecho** |
 | — | KELO English capítulos 1–5 jugables (`en-cap-01…05`, ritmo rápido, 68 micro-pasos, 3+ turnos en voz alta por capítulo, simulación y cliffhanger) generados desde el mapa 1–100 | **Hecho** |
 | 6 (lote 1) | 6 motores de habla y retención: `timed-answer`, `translate`, `build-dialogue`, `listen-answer`, `picture-word`, `sentence-transform`; capítulo 6 «En la bodega» jugable (20 micro-pasos, `service-sim`). 29 tipos en total | **Hecho** |
+| 6 (lote 2) | Capítulos 7–10 en ritmo rápido: 7 «¿Cuánto cuesta?», 8 «¿Dónde está…?», 9 «¿Qué hora es?», 10 jefe de la unidad 1 (misión de 6 turnos con la Sra. Johnson, 3 vidas, certificado `kelo-english-unidad-1` guardado en `learn.certificates`) | **Hecho** |
 | 5–6 | Experiencia cinematográfica (`cinematic-scene`, tras PR #125) y los 21 motores restantes hasta 50 | Pendiente |
 
 ## Ficha de producto (AGENTS.md)

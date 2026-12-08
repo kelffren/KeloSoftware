@@ -1,0 +1,412 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-10",
+  "course": "KELO English",
+  "section": "Capítulo 10 · JEFE: tu primera conversación real",
+  "title": "JEFE: tu primera conversación real",
+  "goal": "Al terminar puedes sostener una conversación de supervivencia de 2 minutos.",
+  "lang": "en-US",
+  "minutes": 7,
+  "hearts": 3,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 10,
+    "id": "ch010",
+    "situation": "Mrs. Johnson, clienta de la tienda, te para en la calle y te hace preguntas",
+    "next": "Próximo: Mi familia",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "certificate": {
+    "id": "kelo-english-unidad-1",
+    "title": "Certificado KELO English · Unidad 1",
+    "skill": "Conversación de supervivencia (2 min)"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "Can you repeat that?",
+      "options": [
+        "¿Puedes repetirlo?",
+        "¿Cómo te llamas?",
+        "Nos vemos mañana."
+      ],
+      "answer": 0,
+      "explain": "«Can you repeat that?» = ¿Puedes repetirlo?",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "Can you repeat that?",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «Can you repeat that?» = ¿Puedes repetirlo?",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Can you repeat that?",
+      "options": [
+        "¿Cómo te llamas?",
+        "Nos vemos mañana.",
+        "¿Puedes repetirlo?"
+      ],
+      "answer": 2,
+      "explain": "«Can you repeat that?» = ¿Puedes repetirlo?",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Excuse me, where's the subway?",
+      "options": [
+        "Perdone, ¿dónde está el metro?",
+        "¿Cómo te llamas?",
+        "Nos vemos mañana."
+      ],
+      "answer": 0,
+      "explain": "«Excuse me, where's the subway?» = Perdone, ¿dónde está el metro?",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "It's nine thirty.",
+      "options": [
+        "¿Cómo te llamas?",
+        "Son las nueve y media.",
+        "Nos vemos mañana."
+      ],
+      "answer": 1,
+      "explain": "«It's nine thirty.» = Son las nueve y media.",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "cash",
+          "efectivo"
+        ],
+        [
+          "left",
+          "izquierda"
+        ],
+        [
+          "late",
+          "tarde"
+        ],
+        [
+          "spell",
+          "deletrear"
+        ]
+      ],
+      "explain": "cash = efectivo · left = izquierda · late = tarde · spell = deletrear",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "repaso unidad 1",
+      "prompt": "Completa la frase.",
+      "text": "She ___ from Mexico and she lives in the Bronx.",
+      "blanks": [
+        [
+          "is"
+        ]
+      ],
+      "bank": [
+        "is",
+        "are",
+        "am"
+      ],
+      "explain": "Repaso de be: he/she is.",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «¿Puedes repetirlo?»",
+      "answer": "Can you repeat that?",
+      "speak": true,
+      "explain": "«Can you repeat that?» = ¿Puedes repetirlo?",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "oído con 4 voces distintas",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "Cuatro voces, todos los sonidos de la unidad: h, th, r, 15/50.",
+      "rounds": [
+        {
+          "a": "hi",
+          "b": "I",
+          "play": "a"
+        },
+        {
+          "a": "three",
+          "b": "tree",
+          "play": "b"
+        },
+        {
+          "a": "fifteen",
+          "b": "fifty",
+          "play": "a"
+        },
+        {
+          "a": "right",
+          "b": "light",
+          "play": "a"
+        }
+      ],
+      "explain": "Cuatro voces, todos los sonidos de la unidad: h, th, r, 15/50.",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "Mrs. Johnson habla muy rápido y no entendiste nada. ¿Qué dices?",
+      "options": [
+        "Bye, see you!",
+        "Sorry, can you speak slowly, please?",
+        "How much is it?"
+      ],
+      "answer": 1,
+      "speak": true,
+      "explain": "Pedir que hablen más despacio te salva cualquier conversación.",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "It's nine thirty.",
+      "rate": 1.25,
+      "options": [
+        "Nos vemos mañana.",
+        "Son las nueve y media.",
+        "Gire a la derecha."
+      ],
+      "answer": 1,
+      "explain": "A velocidad real: «It's nine thirty.» = Son las nueve y media.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "How much is it?",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p12",
+      "difficulty": 2
+    },
+    {
+      "type": "listen-answer",
+      "scene": "ESCUCHA Y RESPONDE",
+      "title": "Repaso de la unidad",
+      "say": "Where do you live?",
+      "options": [
+        "I live in the Bronx.",
+        "I'm nine thirty.",
+        "Cash is fine."
+      ],
+      "answer": 0,
+      "speak": true,
+      "explain": "«Where do you live?» → «I live in…».",
+      "id": "p13",
+      "difficulty": 2
+    },
+    {
+      "type": "translate",
+      "scene": "TRADUCE",
+      "title": "Repaso de la unidad",
+      "source": "¿Aceptan tarjeta?",
+      "answer": "Do you take cards?",
+      "extra": [
+        "have"
+      ],
+      "explain": "«Do you take cards?» = ¿aceptan tarjeta?",
+      "id": "p14",
+      "difficulty": 2
+    },
+    {
+      "type": "timed-answer",
+      "scene": "CONTRARRELOJ",
+      "title": "Calentamiento del jefe",
+      "prompt": "«Nice to meet you!» ¡Responde ya!",
+      "say": "Nice to meet you!",
+      "seconds": 4,
+      "options": [
+        "Nice to meet you too!",
+        "I'm from Mexico.",
+        "Turn left."
+      ],
+      "answer": 0,
+      "explain": "Respuesta automática: «Nice to meet you too!».",
+      "id": "p15",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "mission",
+      "scene": "SIMULACIÓN",
+      "title": "Jefe: conversación de 2 minutos con Mrs. Johnson (decisión cada 3 s)",
+      "briefing": "JEFE DE LA UNIDAD 1: Mrs. Johnson, clienta de la tienda, te para en la calle. Sostén 2 minutos de conversación: decide en cada línea.",
+      "contact": {
+        "name": "Mrs. Johnson",
+        "status": "Clienta de la tienda · habla rápido"
+      },
+      "turns": [
+        {
+          "objective": "Saluda y preséntate",
+          "them": "Oh hi! You work at the store, right? I'm Mrs. Johnson.",
+          "say": "Oh hi! You work at the store, right? I'm Mrs. Johnson.",
+          "replies": [
+            {
+              "text": "Hi Mrs. Johnson! Yes, I'm Luis. Nice to meet you.",
+              "quality": "best",
+              "reply": "Nice to meet you, Luis!"
+            },
+            {
+              "text": "Yes.",
+              "quality": "ok",
+              "reply": "Oh… okay."
+            },
+            {
+              "text": "Bye!",
+              "quality": "bad",
+              "reply": "Oh! Well…"
+            }
+          ]
+        },
+        {
+          "objective": "Di de dónde eres",
+          "them": "Where are you from, honey?",
+          "say": "Where are you from, honey?",
+          "replies": [
+            {
+              "text": "I'm from Mexico. I live in the Bronx.",
+              "quality": "best",
+              "reply": "Oh, I love Mexico!"
+            },
+            {
+              "text": "Mexico Bronx.",
+              "quality": "ok",
+              "reply": "Mexico? Nice."
+            }
+          ]
+        },
+        {
+          "objective": "Pide que repita sin perderte",
+          "them": "(habla rapidísimo) My-son-in-law-lived-in-Guadalajara-for-twenty-years!",
+          "say": "My son-in-law lived in Guadalajara for twenty years!",
+          "replies": [
+            {
+              "text": "Sorry, can you repeat that, please?",
+              "quality": "best",
+              "reply": "Ha! My son-in-law lived in Guadalajara."
+            },
+            {
+              "text": "Yes, yes.",
+              "quality": "bad",
+              "reply": "…You understood?"
+            }
+          ]
+        },
+        {
+          "objective": "Responde a la pregunta de precio",
+          "them": "How much is the coffee at the store now?",
+          "say": "How much is the coffee at the store now?",
+          "replies": [
+            {
+              "text": "It's two fifty.",
+              "quality": "best",
+              "reply": "Still cheap!"
+            },
+            {
+              "text": "Coffee is coffee.",
+              "quality": "bad",
+              "reply": "Well… okay."
+            }
+          ]
+        },
+        {
+          "objective": "Da direcciones",
+          "them": "Where's the pharmacy around here?",
+          "say": "Where's the pharmacy around here?",
+          "replies": [
+            {
+              "text": "Go straight and turn left. It's next to the bank.",
+              "quality": "best",
+              "reply": "Next to the bank. Got it!"
+            },
+            {
+              "text": "Far.",
+              "quality": "ok",
+              "reply": "Far? Hmm."
+            }
+          ]
+        },
+        {
+          "objective": "Despídete con una hora",
+          "them": "What time do you work tomorrow?",
+          "say": "What time do you work tomorrow?",
+          "replies": [
+            {
+              "text": "At nine. See you at the store!",
+              "quality": "best",
+              "reply": "See you tomorrow, Luis!"
+            },
+            {
+              "text": "Tomorrow.",
+              "quality": "ok",
+              "reply": "Okay… see you."
+            }
+          ]
+        }
+      ],
+      "outcome": {
+        "win": "¡Jefe superado! Sostuviste tu primera conversación real en inglés.",
+        "lose": "Mrs. Johnson te ganó esta vez. Repasa la unidad y vuelve: la conversación te espera."
+      },
+      "explain": "Misión del capítulo: Mrs. Johnson, clienta de la tienda, te para en la calle y te hace preguntas. Al terminar puedes sostener una conversación de supervivencia de 2 minutos.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Jefe: conversación de 2 minutos con Mrs. Johnson (decisión cada 3 s)",
+      "prompt": "Ahora tú: jefe: conversación de 2 minutos con Mrs. Johnson (decisión cada 3 s).",
+      "say": "Hi! I'm Luis. I'm from Mexico. Sorry, can you repeat that? It's two fifty. See you at the store!",
+      "tip": "Al terminar puedes sostener una conversación de supervivencia de 2 minutos.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}
