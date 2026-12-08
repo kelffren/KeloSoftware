@@ -1,6 +1,8 @@
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen} from './explore.mjs';
+import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs';
+import {readCourseMeta} from './ganar-mas-model.mjs';
 import {loadProfile} from './profile.mjs';
 import {sfx,isMuted} from './sfx.mjs';
 import {mountCinema} from '../shared/kelo-cinematic/src/player.mjs';
@@ -77,7 +79,10 @@ function card(c){
 }
 function cards(list){const grid=el('div',undefined,'grid');for(const c of list)grid.append(card(c));return grid}
 
-function discover(state){discoverScreen(box,{courses,state,storage,openCourse,openLesson,showLingo:()=>show('lingo')})}
+function discover(state){discoverScreen(box,{courses,state,storage,openCourse,openGanarMas:()=>readCourseMeta(storage).introSeen?openGanarMas():openGanarMasCover()})}
+/* «Inglés para Ganar Más» (t66u): course screen and sales cover; both render inside the Explorar tab. */
+function openGanarMas(){clear();view='discover';markNav();ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover')});top()}
+function openGanarMasCover(){clear();view='discover';markNav();disposeCinema=ganarMasCover(box,{storage,onStart:openGanarMas,onClose:openGanarMas});top()}
 
 function mine(state,stats){
  box.append(head('Mi aprendizaje',null,'learning'));
@@ -271,4 +276,4 @@ const pending=box.firstElementChild;
 if(pending&&!matchMedia('(prefers-reduced-motion: reduce)').matches){pending.classList.add('kelo-motion-fade-out');pending.style.animationFillMode='forwards';await new Promise(r=>setTimeout(r,130))}
 // Restore the Lingo tab when returning from the simulator, keeping navigation inside KELO.
 if(new URLSearchParams(location.search).get('view')==='lingo')view='lingo';
-render();lockTabs(false);
+if(new URLSearchParams(location.search).get('view')==='ganar-mas')openGanarMas();else render();lockTabs(false);

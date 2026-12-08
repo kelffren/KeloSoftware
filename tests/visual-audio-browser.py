@@ -14,7 +14,7 @@ with sync_playwright() as p:
           for (const id of m.audioIds()) { const buf = await (await fetch(m.getAudioUrl(id))).arrayBuffer(); const a = await ac.decodeAudioData(buf); out[id] = a.duration; } return out; }""")
         assert len(decoded) >= 14 and all(d > 0.03 for d in decoded.values()), decoded
         page.wait_for_function("[...document.querySelectorAll('img.kelo-art')].length >= 4 && [...document.querySelectorAll('img.kelo-art')].slice(0,2).every(i => i.complete && i.naturalWidth > 0)")
-        page.get_by_role('button', name='Empezar').first.click()
+        page.locator('.ac-grid').get_by_role('button', name='Empezar').first.click()
         page.get_by_role('button', name='Descubrir la necesidad').click()
         page.get_by_role('radio', name='Preguntar por la necesidad').check()
         page.get_by_role('button', name='Comprobar respuesta').click()
@@ -27,7 +27,7 @@ with sync_playwright() as p:
         page.goto('http://localhost:8872/academy/')
         page.get_by_text('Explora cursos', exact=True).wait_for()
         page.get_by_role('textbox', name='Buscar cursos').fill('Inglés')
-        page.get_by_role('button', name='Empezar').first.click()
+        page.locator('.ac-grid').get_by_role('button', name='Empezar').first.click()
         page.get_by_role('button', name='Saludar y preguntar').click()
         page.get_by_role('button', name='Escuchar «Hello! How can I help you today?»').click()
         page.wait_for_function("performance.getEntriesByType('resource').some(e => e.name.includes('/speech/') && e.name.endsWith('.mp3') && e.decodedBodySize>400)")

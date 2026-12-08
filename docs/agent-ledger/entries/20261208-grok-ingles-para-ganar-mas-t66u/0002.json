@@ -1,0 +1,56 @@
+{
+  "task": "20261208-grok-ingles-para-ganar-mas-t66u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/ingles-para-ganar-mas",
+  "base": "aa6e081cbebda7d61d2fd88b77480894c1b7bf92",
+  "summary": "Un solo curso «Inglés para Ganar Más» en Academy: portada con el texto del dueño, módulos con todo el inglés, barra de progreso única calculada del progreso existente, plan de 30 días y una sola tarjeta en Explorar",
+  "paths": [
+    "site/academy/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "site/academy/ganar-mas-model.mjs: modelo puro del curso único «Inglés para Ganar Más» (texto literal del dueño, 7 módulos + extra de ventas en español, progreso leído del estado existente sin migrar, plan de 30 días, CHECKOUT_URL vacío)",
+    "site/academy/ganar-mas-ui.mjs + ganar-mas.css: tarjeta única de Explorar, portada con líneas una a una (movimiento reducido: todas a la vez), pantalla del curso con barra única y plan",
+    "explore.mjs: una sola tarjeta «Tu curso de inglés» en vez de «Continúa aprendiendo», «Entrenamiento interactivo» y «Serie interactiva»; learn-card.mjs retirado; app.mjs abre curso/portada y ?view=ganar-mas",
+    "pruebas academy-browser, learn-browser, visual-audio-browser y academy.test ajustadas a la tarjeta única",
+    "docs: KELO-INGLES-GANAR-MAS.md nuevo; PROJECT_MEMORY, ROADMAP, mapa maestro, KELO-LEARN-ENGINE"
+  ],
+  "undone": [
+    "No hay sistema de pago: el botón de $1 solo empieza el curso (CHECKOUT_URL vacío)",
+    "Los videos no guardan progreso y no cuentan en la barra"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "282 pass, 0 fail (6 de tests/ganar-mas.test.mjs)"
+    },
+    {
+      "command": "python3 tests/ganar-mas-browser.py",
+      "result": "PASS",
+      "evidence": "390x844: tarjeta única, portada literal línea a línea y movimiento reducido, $1 sin checkout, progreso antiguo 3/20 = 15 % sin cambios, plan de 30 días, lecciones Academy/Learn/episodio/video abren"
+    },
+    {
+      "command": "academy-browser, academy-cinematic-browser, academy-layout, lingo-browser, visual-audio-browser, learn-browser, learn-cinematic-browser, learn-editor-browser, learn-engines-browser, learn-unit1-review-browser, learn-english-chapters-browser, clear-menus-browser, shell-layout",
+      "result": "PASS",
+      "evidence": "tras ajustar los selectores «Empezar» a la cuadrícula de cursos"
+    },
+    {
+      "command": "node scripts/sync-kelo-shared.mjs --check",
+      "result": "PASS",
+      "evidence": "site/shared in sync"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-ingles-para-ganar-mas-t66u/0001"
+  ],
+  "next": "Checkout real cuando exista; progreso de videos; añadir tests/ganar-mas-browser.py a CI",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T14:47:08.933Z",
+  "previous": "65cdfb87f05c01be2090958d7f29e9ec6dc4c6901edef563e59f582632f96423"
+}
