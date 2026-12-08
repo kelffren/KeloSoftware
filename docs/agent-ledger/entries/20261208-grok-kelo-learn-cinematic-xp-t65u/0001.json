@@ -1,0 +1,30 @@
+{
+  "task": "20261208-grok-kelo-learn-cinematic-xp-t65u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-cinematic-xp",
+  "base": "dda0543f3ccfe3290cb5b838258c53a8ec4c777b",
+  "summary": "KELO Learn: tipo cinematic-scene con las escenas del episodio 1 de Cinematic English y contador de XP único Learn + Academy sin perder progreso",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/",
+    "site/academy/",
+    "scripts/",
+    "packages/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-merge-pr125-t65u/0002"
+  ],
+  "next": "Motor, lección en-cine-ep01, XP unificado, pruebas, docs",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T13:15:45.327Z",
+  "previous": null
+}

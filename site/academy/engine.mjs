@@ -52,6 +52,10 @@ export function recordAnswer(state, course, lesson, selection, now=Date.now()) {
 export function courseProgress(state,course) {
   return course.lessons.filter(l=>state.lessons[lessonKey(course,l)]?.mastered).length;
 }
+/** XP of the interactive trainer (site/academy/learn): best run of each lesson + smart-review sessions. Never double counted. */
+export function learnXp(state){const l=state.learn;if(!l||typeof l!=='object')return 0;return Object.values(l.lessons||{}).reduce((n,r)=>n+(Number.isFinite(r?.bestXp)?r.bestXp:0),0)+(Number.isFinite(l.reviewXp)?l.reviewXp:0)}
+/** XP of Academy lessons (10 each, once) and of passed cinematic episodes. */
+export function academyXp(state,courses){const keys=courses.flatMap(c=>c.lessons.map(l=>lessonKey(c,l)));const passed=keys.filter(k=>state.lessons[k]?.mastered).length;const episodes=Object.values(state.episodes||{}).filter(e=>e&&typeof e==='object');return passed*10+episodes.reduce((n,e)=>n+(Number.isFinite(e.xpAwarded)?e.xpAwarded:0),0)}
 export function learningStats(state,courses,now=Date.now()){
   const keys=courses.flatMap(c=>c.lessons.map(l=>lessonKey(c,l)));
   const passed=keys.filter(k=>state.lessons[k]?.mastered).length;
@@ -59,8 +63,8 @@ export function learningStats(state,courses,now=Date.now()){
   const phrasesDue=duePhrases(state,now);
   const episodes=Object.values(state.episodes||{}).filter(e=>e&&typeof e==='object');
   const episodeXp=episodes.reduce((n,e)=>n+(Number.isFinite(e.xpAwarded)?e.xpAwarded:0),0);
-  const xp=passed*10+episodeXp;
-  return {passed,xp,level:1+Math.floor(xp/50),due,phrasesDue,episodesPassed:episodes.filter(e=>e.passed).length,completed:courses.filter(c=>courseProgress(state,c)===c.lessons.length).length};
+  const xp=passed*10+episodeXp+learnXp(state); // ONE counter: Academy + cinematic episodes + interactive trainer
+  return {passed,xp,academyXp:passed*10+episodeXp,learnXp:learnXp(state),level:1+Math.floor(xp/50),due,phrasesDue,episodesPassed:episodes.filter(e=>e.passed).length,completed:courses.filter(c=>courseProgress(state,c)===c.lessons.length).length};
 }
 
 /** Stable identity for an earned phrase inside one episode: retries update it instead of duplicating it. */

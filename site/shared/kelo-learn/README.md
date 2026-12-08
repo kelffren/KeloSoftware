@@ -95,6 +95,14 @@ Lote de dominio avanzado (`ENGINES_6`). Con él están en vivo los 50 tipos de l
 | 49 | `mastery-mission` | Misión de dominio | avanzado | como `mission` + `skills[≥2]` + `meters` (≥ 4 turnos) | índice por turno |
 | 50 | `pro-sim` | Simulación profesional | avanzado | `role` + como `service-sim` con ≥ 2 `meters` y `phase` en cada turno | índice por turno |
 
+Puente con Cinematic English (`ENGINES_7`, tipo 51: no está en la lista de 50 de la orden):
+
+| 51 | `cinematic-scene` | Escena de la serie | simulación | `prompt`, `options[2–4]`, `answer` · opc. `place`, `narration` (o `dialogue{who, en, es}`), `seconds` (3–10, cuenta atrás), `meanings[]` y `consequences[]` (una por opción), `phrase{en, es}`, `speak` | índice (`-1` = tiempo agotado); el error enseña la consecuencia de la historia |
+
+`python3 scripts/build-kelo-cinematic-lessons.py` convierte cada `site/academy/cinematic-english/episodio-NN.json` en la lección `en-cine-epNN` (una escena = un paso; no se inventa texto). `--check` falla si no coinciden. Después `node scripts/visual/collect-speech.mjs` y `python3 scripts/visual/generate-speech.py`.
+
+**XP único**: `learningStats()` de `site/academy/engine.mjs` suma Academy (10 por lección + episodios) y Entrenamiento (`learnXp`: mejor resultado de cada lección + repasos). El estado guardado no cambia de forma: solo se suma al mostrarlo, así que nada se pierde ni se duplica. El Entrenamiento y «Mi aprendizaje» muestran el mismo número.
+
 Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y opcionales `scene` (etiqueta, p. ej. `"SIMULACIÓN"`), `title`, `headline`, `hint` (pista que el runner registra), `lang`.
 
 ## Reglas del runner (lo que ve el estudiante)

@@ -49,6 +49,7 @@ const T = {
   'concept-map': { prompt: 'Completa el mapa.', center: 'Pagar', branches: [{ label: 'Con', answer: 'cash' }, { label: 'Te dan', answer: 'change' }], chips: ['cash', 'change', 'menu'] },
   'chart-read': { prompt: '¿Qué cuesta más?', unit: ' $', data: [{ label: 'coffee', value: 2.5 }, { label: 'sandwich', value: 7 }], options: ['coffee', 'sandwich'], answer: 1 },
   'word-puzzle': { clue: 'recibo', answer: 'receipt' },
+  'cinematic-scene': { place: 'Tu tienda en el Bronx', narration: 'Entra una clienta.', dialogue: { who: 'Mrs. Johnson', en: 'Hello!', es: '¡Hola!' }, prompt: '¿Cómo respondes?', seconds: 6, options: ['Hello! Welcome in.', 'What do you want?'], meanings: ['¡Hola! Bienvenida.', '¿Qué quieres?'], consequences: ['Sonríe.', 'Se frena en la puerta.'], answer: 0, phrase: { en: 'Welcome in.', es: 'Bienvenida.' } },
   "fact-check": {"source": "Coffee 2.50\nTOTAL 2.50", "claims": [{"text": "The coffee is two fifty.", "ok": true}, {"text": "The total is five.", "ok": false}]},
   "incomplete-case": {"case": "Describe el caso.", "ask": {"prompt": "¿Qué preguntas?", "options": ["La buena", "Otra"], "answer": 0}, "info": "La respuesta.", "decide": {"prompt": "¿Qué haces?", "options": ["Mal", "Bien"], "answer": 1}},
   "defend": {"situation": "Describe la situación.", "choices": ["Opción buena", "Opción mala"], "answer": 0, "reasons": ["Buen argumento", "Mal argumento"], "reason": 0},

@@ -1,0 +1,453 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cine-ep01",
+  "course": "KELO English",
+  "section": "Serie · Episodio 1",
+  "title": "El cliente que entra",
+  "goal": "Atenderla bien y cerrar la venta. El medidor de venta empieza en 50: si termina en 70 o más, vendes; si baja de 40, se va.",
+  "lang": "en-US",
+  "minutes": 4,
+  "hearts": 3,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 101,
+    "id": "t1e01",
+    "situation": "Tu tienda en el Bronx, 9:00 a.m.",
+    "next": "Próximo: Episodio 2",
+    "source": "site/academy/cinematic-english/episodio-01.json"
+  },
+  "exercises": [
+    {
+      "id": "e01",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "place": "Tu tienda en el Bronx, 9:00 a.m.",
+      "narration": "9:00 a.m. Abres la tienda. Suena la campana de la puerta y entra Mrs. Johnson mirando las vitrinas.",
+      "prompt": "¿Cómo la saludas?",
+      "seconds": 6,
+      "options": [
+        "Good morning! Welcome in.",
+        "What do you want?",
+        "Hey, you."
+      ],
+      "meanings": [
+        "¡Buenos días! Bienvenida.",
+        "¿Qué quieres?",
+        "Oye, tú."
+      ],
+      "consequences": [
+        "Sonríe. Entró a una tienda, no a una oficina.",
+        "Se frena en la puerta. Eso sonó a regaño.",
+        "Te mira raro. Demasiado seco para una clienta."
+      ],
+      "answer": 0,
+      "phrase": {
+        "en": "Good morning! Welcome in.",
+        "es": "¡Buenos días! Bienvenida."
+      },
+      "speak": true,
+      "explain": "Sonríe. Entró a una tienda, no a una oficina. «Good morning! Welcome in.» = ¡Buenos días! Bienvenida."
+    },
+    {
+      "id": "e02",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "narration": "Se acerca al mostrador, todavía mirando todo. Es tu momento.",
+      "prompt": "¿Cómo ofreces ayuda?",
+      "seconds": 6,
+      "options": [
+        "Buy something?",
+        "How can I help you today?",
+        "Wait there."
+      ],
+      "meanings": [
+        "¿Compras algo?",
+        "¿En qué puedo ayudarla hoy?",
+        "Espera ahí."
+      ],
+      "consequences": [
+        "Presión sin ayuda. Se pone a la defensiva.",
+        "Se relaja. Ahora sí va a hablar.",
+        "¿Esperar? Ella vino a comprar, no a hacer fila."
+      ],
+      "answer": 1,
+      "phrase": {
+        "en": "How can I help you today?",
+        "es": "¿En qué puedo ayudarla hoy?"
+      },
+      "speak": true,
+      "explain": "Se relaja. Ahora sí va a hablar. «How can I help you today?» = ¿En qué puedo ayudarla hoy?"
+    },
+    {
+      "id": "e03",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "prompt": "¿Qué respondes?",
+      "seconds": 6,
+      "options": [
+        "No gifts here.",
+        "Daughter? Okay.",
+        "Of course. What does she like?"
+      ],
+      "meanings": [
+        "Aquí no hay regalos.",
+        "¿Hija? Está bien.",
+        "Claro. ¿Qué le gusta a ella?"
+      ],
+      "consequences": [
+        "Mató la venta en una frase.",
+        "No dijiste nada malo, pero tampoco ayudaste.",
+        "Sus ojos brillan. Hablar de su hija abre la venta."
+      ],
+      "answer": 2,
+      "dialogue": {
+        "who": "Mrs. Johnson",
+        "en": "I'm looking for a gift for my daughter.",
+        "es": "Busco un regalo para mi hija."
+      },
+      "phrase": {
+        "en": "Of course. What does she like?",
+        "es": "Claro. ¿Qué le gusta a ella?"
+      },
+      "speak": true,
+      "explain": "Sus ojos brillan. Hablar de su hija abre la venta. «Of course. What does she like?» = Claro. ¿Qué le gusta a ella?"
+    },
+    {
+      "id": "e04",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "narration": "\"She loves sparkly things\", dice. Le gustan las cosas que brillan. Sacas los aretes estrella de la tienda.",
+      "prompt": "¿Cómo presentas el producto?",
+      "seconds": 5,
+      "options": [
+        "These earrings are very popular.",
+        "Take this.",
+        "Expensive, yes?"
+      ],
+      "meanings": [
+        "Estos aretes son muy populares.",
+        "Toma esto.",
+        "Caro, ¿sí?"
+      ],
+      "consequences": [
+        "Los mira con interés. Popular = confianza.",
+        "Sonó a orden, no a recomendación.",
+        "Le vendiste el precio antes que el brillo."
+      ],
+      "answer": 0,
+      "phrase": {
+        "en": "These earrings are very popular.",
+        "es": "Estos aretes son muy populares."
+      },
+      "speak": true,
+      "explain": "Los mira con interés. Popular = confianza. «These earrings are very popular.» = Estos aretes son muy populares."
+    },
+    {
+      "id": "e05",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "prompt": "El precio es $189. ¿Cómo lo dices?",
+      "seconds": 5,
+      "options": [
+        "It's one hundred eighty-nine dollars.",
+        "It's one hundred ninety-eight dollars.",
+        "Money, please."
+      ],
+      "meanings": [
+        "Cuesta ciento ochenta y nueve dólares.",
+        "Cuesta ciento noventa y ocho dólares.",
+        "Dinero, por favor."
+      ],
+      "consequences": [
+        "Claro y sin miedo. El precio dicho con calma pesa menos.",
+        "Dijiste 198. Nueve dólares de confusión.",
+        "Todavía no compró y ya le cobras."
+      ],
+      "answer": 0,
+      "dialogue": {
+        "who": "Mrs. Johnson",
+        "en": "They're beautiful. How much is it?",
+        "es": "Son hermosos. ¿Cuánto cuesta?"
+      },
+      "phrase": {
+        "en": "It's one hundred eighty-nine dollars.",
+        "es": "Cuesta ciento ochenta y nueve dólares."
+      },
+      "speak": true,
+      "explain": "Claro y sin miedo. El precio dicho con calma pesa menos. «It's one hundred eighty-nine dollars.» = Cuesta ciento ochenta y nueve dólares."
+    },
+    {
+      "id": "e05b",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "narration": "Rápido: toca el número que acabas de decir.",
+      "prompt": "one hundred eighty-nine =",
+      "seconds": 4,
+      "options": [
+        "198",
+        "189",
+        "819"
+      ],
+      "consequences": [
+        "Ese es ninety-eight.",
+        "Exacto. Los números ya no te asustan.",
+        "Ese es eight hundred nineteen."
+      ],
+      "answer": 1,
+      "explain": "Exacto. Los números ya no te asustan."
+    },
+    {
+      "id": "e06",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "prompt": "Objeción de precio. ¿Qué haces?",
+      "seconds": 5,
+      "options": [
+        "Then leave.",
+        "I understand. We also have this one for ninety-nine.",
+        "Price is price."
+      ],
+      "meanings": [
+        "Entonces váyase.",
+        "Entiendo. También tenemos este por noventa y nueve.",
+        "El precio es el precio."
+      ],
+      "consequences": [
+        "Puerta cerrada. Literalmente.",
+        "Empatía + alternativa. La venta respira otra vez.",
+        "Verdad sin salida. Ella buscaba una salida."
+      ],
+      "answer": 1,
+      "dialogue": {
+        "who": "Mrs. Johnson",
+        "en": "Oh... that's too expensive.",
+        "es": "Oh... eso es muy caro."
+      },
+      "phrase": {
+        "en": "I understand. We also have this one for ninety-nine.",
+        "es": "Entiendo. También tenemos este por noventa y nueve."
+      },
+      "speak": true,
+      "explain": "Empatía + alternativa. La venta respira otra vez. «I understand. We also have this one for ninety-nine.» = Entiendo. También tenemos este por noventa y nueve."
+    },
+    {
+      "id": "e07",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "narration": "Compara los dos pares, uno en cada mano. Necesita una razón para decidir.",
+      "prompt": "¿Cómo comparas sin bajar el producto?",
+      "seconds": 5,
+      "options": [
+        "This one is smaller, but it sparkles the same.",
+        "Small is bad.",
+        "Choose now."
+      ],
+      "meanings": [
+        "Este es más pequeño, pero brilla igual.",
+        "Pequeño es malo.",
+        "Elige ya."
+      ],
+      "consequences": [
+        "Honesto y vendedor a la vez. Asiente.",
+        "Acabas de matar tu propia alternativa.",
+        "La presión espanta más que el precio."
+      ],
+      "answer": 0,
+      "phrase": {
+        "en": "This one is smaller, but it sparkles the same.",
+        "es": "Este es más pequeño, pero brilla igual."
+      },
+      "speak": true,
+      "explain": "Honesto y vendedor a la vez. Asiente. «This one is smaller, but it sparkles the same.» = Este es más pequeño, pero brilla igual."
+    },
+    {
+      "id": "e08",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "prompt": "Está dudando. ¿Qué dices?",
+      "seconds": 5,
+      "options": [
+        "Take your time. Would you like to see it closer?",
+        "Hurry, please.",
+        "Okay, bye."
+      ],
+      "meanings": [
+        "Tómese su tiempo. ¿Quiere verlo más de cerca?",
+        "Apúrese, por favor.",
+        "Está bien, adiós."
+      ],
+      "consequences": [
+        "Se lo acercas a la luz. El brillo hace el resto.",
+        "Nadie compra apurado un regalo para su hija.",
+        "Te rendiste a un paso del cierre."
+      ],
+      "answer": 0,
+      "dialogue": {
+        "who": "Mrs. Johnson",
+        "en": "Hmm, I'm not sure...",
+        "es": "Mmm, no estoy segura..."
+      },
+      "phrase": {
+        "en": "Take your time. Would you like to see it closer?",
+        "es": "Tómese su tiempo. ¿Quiere verlo más de cerca?"
+      },
+      "speak": true,
+      "explain": "Se lo acercas a la luz. El brillo hace el resto. «Take your time. Would you like to see it closer?» = Tómese su tiempo. ¿Quiere verlo más de cerca?"
+    },
+    {
+      "id": "e09",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "narration": "\"Okay, I'll take the ninety-nine one.\" ¡Compró! Ahora cierra como profesional.",
+      "prompt": "¿Qué ofreces antes de cobrar?",
+      "seconds": 4,
+      "options": [
+        "Would you like me to wrap it as a gift?",
+        "Bag?",
+        "No wrap."
+      ],
+      "meanings": [
+        "¿Quiere que se lo envuelva como regalo?",
+        "¿Bolsa?",
+        "Sin envolver."
+      ],
+      "consequences": [
+        "\"Oh, yes please!\" El detalle que se recuerda.",
+        "Funciona, pero perdiste el momento bonito.",
+        "Un regalo sin envolver es medio regalo."
+      ],
+      "answer": 0,
+      "phrase": {
+        "en": "Would you like me to wrap it as a gift?",
+        "es": "¿Quiere que se lo envuelva como regalo?"
+      },
+      "speak": true,
+      "explain": "\"Oh, yes please!\" El detalle que se recuerda. «Would you like me to wrap it as a gift?» = ¿Quiere que se lo envuelva como regalo?"
+    },
+    {
+      "id": "e10",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "narration": "En la caja, con la cajita envuelta. Momento de cobrar sin incomodar.",
+      "prompt": "¿Cómo preguntas el pago?",
+      "seconds": 4,
+      "options": [
+        "Cash or card? We accept cash, card, and Zelle.",
+        "Pay now.",
+        "Money?"
+      ],
+      "meanings": [
+        "¿Efectivo o tarjeta? Aceptamos efectivo, tarjeta y Zelle.",
+        "Pague ahora.",
+        "¿Dinero?"
+      ],
+      "consequences": [
+        "Opciones claras, cero fricción. Saca la tarjeta.",
+        "Sonó a cobro de deuda, no a tienda.",
+        "Una palabra no es atención al cliente."
+      ],
+      "answer": 0,
+      "phrase": {
+        "en": "Cash or card? We accept cash, card, and Zelle.",
+        "es": "¿Efectivo o tarjeta? Aceptamos efectivo, tarjeta y Zelle."
+      },
+      "speak": true,
+      "explain": "Opciones claras, cero fricción. Saca la tarjeta. «Cash or card? We accept cash, card, and Zelle.» = ¿Efectivo o tarjeta? Aceptamos efectivo, tarjeta y Zelle."
+    },
+    {
+      "id": "e10b",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "narration": "Rápido: ella paga con tarjeta. Toca la palabra correcta.",
+      "prompt": "tarjeta =",
+      "seconds": 4,
+      "options": [
+        "cash",
+        "card",
+        "gift"
+      ],
+      "consequences": [
+        "Cash es efectivo.",
+        "Card. Ya piensas en inglés.",
+        "Gift es regalo."
+      ],
+      "answer": 1,
+      "explain": "Card. Ya piensas en inglés."
+    },
+    {
+      "id": "e11",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "narration": "Pago listo. Le entregas la cajita con las dos manos.",
+      "prompt": "¿Qué le dices al entregar?",
+      "seconds": 4,
+      "options": [
+        "Great choice. She'll love it.",
+        "Here.",
+        "No returns."
+      ],
+      "meanings": [
+        "Excelente elección. A ella le va a encantar.",
+        "Aquí tiene.",
+        "Sin devoluciones."
+      ],
+      "consequences": [
+        "Sonríe imaginando a su hija. Vendiste la emoción.",
+        "Correcto, pero frío. El final también vende.",
+        "Le sembraste una duda al salir."
+      ],
+      "answer": 0,
+      "phrase": {
+        "en": "Great choice. She'll love it.",
+        "es": "Excelente elección. A ella le va a encantar."
+      },
+      "speak": true,
+      "explain": "Sonríe imaginando a su hija. Vendiste la emoción. «Great choice. She'll love it.» = Excelente elección. A ella le va a encantar."
+    },
+    {
+      "id": "e12",
+      "type": "cinematic-scene",
+      "scene": "SERIE · EPISODIO 1",
+      "title": "El cliente que entra",
+      "narration": "Camina hacia la puerta con su regalo. Última impresión.",
+      "prompt": "¿Cómo te despides?",
+      "seconds": 4,
+      "options": [
+        "Thank you for coming in. Have a great day!",
+        "Bye.",
+        "Next!"
+      ],
+      "meanings": [
+        "Gracias por venir. ¡Que tenga un gran día!",
+        "Adiós.",
+        "¡Siguiente!"
+      ],
+      "consequences": [
+        "\"Thank you! I'll be back.\" Cliente para siempre.",
+        "Se fue contenta, pero no enamorada.",
+        "Eso es de fila de banco, no de tu tienda."
+      ],
+      "answer": 0,
+      "phrase": {
+        "en": "Thank you for coming in. Have a great day!",
+        "es": "Gracias por venir. ¡Que tenga un gran día!"
+      },
+      "speak": true,
+      "explain": "\"Thank you! I'll be back.\" Cliente para siempre. «Thank you for coming in. Have a great day!» = Gracias por venir. ¡Que tenga un gran día!"
+    }
+  ]
+}

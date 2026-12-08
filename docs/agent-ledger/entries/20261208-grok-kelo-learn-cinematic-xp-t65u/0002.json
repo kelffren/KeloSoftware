@@ -1,0 +1,57 @@
+{
+  "task": "20261208-grok-kelo-learn-cinematic-xp-t65u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-learn-cinematic-xp",
+  "base": "dda0543f3ccfe3290cb5b838258c53a8ec4c777b",
+  "summary": "KELO Learn: tipo cinematic-scene con las escenas del episodio 1 de Cinematic English y contador de XP único Learn + Academy sin perder progreso",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/",
+    "site/academy/",
+    "scripts/",
+    "packages/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "packages/kelo-learn: tipo 51 cinematic-scene (ENGINES_7, instantáneo, 3-10 s, consecuencia + significado + frase ganada) con plantilla y estilos .kl-cine-*",
+    "scripts/build-kelo-cinematic-lessons.py y lección en-cine-ep01 (14 escenas reales del episodio 1 de Cinematic English) en el índice de lecciones",
+    "XP único: engine.mjs learningStats suma passed*10 + XP de episodios + XP de Entrenamiento calculado al mostrar, sin migrar el estado guardado; Academy y Learn muestran el mismo total",
+    "tests/academy-browser.py ajustado a las dos líneas de XP; audio gTTS nuevo en kelo-visual",
+    "docs: README kelo-learn, KELO-LEARN-ENGINE, KELO-CINEMATIC-ENGINE, ROADMAP, PROJECT_MEMORY, mapa maestro; site/shared sincronizado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "276 pass, 0 fail"
+    },
+    {
+      "command": "python3 tests/learn-cinematic-browser.py",
+      "result": "PASS",
+      "evidence": "15 escenas, 155 XP unificados, progreso antiguo intacto"
+    },
+    {
+      "command": "academy-browser, academy-cinematic-browser, learn-browser, learn-editor-browser, learn-engines-browser, learn-unit1-review-browser, learn-english-chapters-browser",
+      "result": "PASS",
+      "evidence": "todos pasan en 390x844"
+    },
+    {
+      "command": "node scripts/sync-kelo-shared.mjs --check",
+      "result": "PASS",
+      "evidence": "site/shared in sync"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-cinematic-xp-t65u/0001"
+  ],
+  "next": "Añadir a CI las líneas de tests/learn-*.py (sin permiso de workflow); probar tipos de micrófono en iPhone real",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T13:27:33.137Z",
+  "previous": "fb82dacc4b2bab1510e49f9f1029457343ca6885746f5772adb0a8096a28ada8"
+}

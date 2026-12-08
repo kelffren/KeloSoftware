@@ -5,11 +5,14 @@ import { validateLesson, listExercises, planLesson, reviewLesson, dueItems, weak
 import { playSpeech, unlockAudio } from '../../shared/kelo-visual/src/speech.js';
 import { sfx, isMuted } from '../sfx.mjs';
 import { recordLesson, learnStats, openStore } from './progress.mjs';
+import { learningStats } from '../engine.mjs';
+import { original } from '../original.mjs';
 import { playableDrafts, isAdminUser, loadUser } from './drafts.mjs';
 
 const app = document.getElementById('app');
 const store = openStore();
-let lessons = [], admin = false;
+let lessons = [], admin = false, courses = original; // courses = the Academy catalog, to show the ONE XP counter shared with Academy
+fetch('../imported.json').then(r => r.ok ? r.json() : []).then(x => { courses = [...original, ...x]; }).catch(() => {});
 
 /** Pre-generated clip first (gTTS, same as KeloLingo); browser voice only when no clip exists. */
 async function speak(text, lang = 'en-US', { rate = 1 } = {}) {
@@ -31,7 +34,7 @@ const el = (tag, text, cls) => { const n = document.createElement(tag); if (text
 
 function home() {
   document.title = 'Entrenamiento interactivo · KELO Academy';
-  const state = store.get(), stats = learnStats(state, lessons.map(l => l.id));
+  const state = store.get(), stats = learnStats(state, lessons.map(l => l.id)), total = learningStats(state, courses);
   const shell = el('div', undefined, 'kl-shell kl-home');
   const top = el('header', undefined, 'kl-top');
   const back = el('a', '‹ Academy', 'kl-back'); back.href = '../';
@@ -39,7 +42,7 @@ function home() {
   const stage = el('main', undefined, 'kl-stage');
   stage.append(el('h1', 'Entrenamiento'), el('p', 'Lecciones interactivas: decides, escuchas, escribes y practicas situaciones reales. Corrección inmediata, vidas y repaso.', 'kl-intro'));
   const sum = el('div', undefined, 'kl-stats kl-summary');
-  for (const [v, l] of [[stats.xp + ' XP', 'mejor resultado'], [stats.mastered + '/' + lessons.length, 'dominadas'], [String(stats.due.length), 'para repasar']]) { const x = el('div', undefined, 'kl-stat'); x.append(el('strong', v), el('span', l)); sum.append(x); }
+  for (const [v, l] of [[total.xp + ' XP', 'Nivel ' + total.level + ' · mismo contador que Academy'], [stats.mastered + '/' + lessons.length, 'dominadas'], [String(stats.due.length), 'para repasar']]) { const x = el('div', undefined, 'kl-stat'); x.append(el('strong', v), el('span', l)); sum.append(x); }
   stage.append(sum);
   /* smart review (phase 3): real due exercises from the SM-2 memory */
   const memory = state.learn?.memory || {}, due = dueItems(memory).length;
