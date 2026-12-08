@@ -229,6 +229,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `site/academy/learn/`: `app.mjs` (lista y rutas `#id`), `progress.mjs` (campo `learn` del almacén invitado de Academy), `lessons/*.json`. Entrada: `site/academy/learn-card.mjs` en Explorar.
 - Audio: `scripts/visual/collect-speech.mjs` recoge los `say` de las lecciones; clips en `packages/kelo-visual/src/speech/`. Pruebas: `tests/kelo-learn.test.mjs`, `tests/learn-browser.py`. [Guía](KELO-LEARN-ENGINE.md).
 - Fase 4: `packages/kelo-learn/src/exercises/_sim.js` (núcleo de conversaciones con indicadores), `chat-sim.js`, `service-sim.js`, `negotiation-sim.js`, `call-sim.js` (Web Speech + respaldo escrito). Lecciones `hotel-llamada-whatsapp.json`, `ventas-cierre-whatsapp.json`. Pruebas `tests/kelo-learn-sims.test.mjs`.
+- Fase 2: `site/academy/learn/editor/` (`editor.mjs` formularios recursivos + vista previa con `mountLesson`), `site/academy/learn/drafts.mjs` (borradores, import/export, `isAdminUser`, `loadUser`), `packages/kelo-learn/src/templates.js`. Pruebas `tests/kelo-learn-editor.test.mjs`, `tests/learn-editor-browser.py`.
 
 ## KELO English · mapa del curso 1–100 (2026-12-08)
 - `content/kelo-english/curriculum.json` (datos, esquema `kelo-english/curriculum@1`) generado desde `content/kelo-english/chapters.txt` por `scripts/build-kelo-english-curriculum.py`. Prueba: `tests/kelo-english-curriculum.test.mjs`. Las lecciones jugables siguen en `site/academy/learn/lessons/` (kelo-learn). [Guía](../content/kelo-english/README.md).

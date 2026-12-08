@@ -1,0 +1,42 @@
+// Starter exercise per type for the visual editor: each one is VALID as-is (tests check it), so an admin always
+// starts from something playable and edits the texts. Keep them short and generic.
+import { LESSON_SCHEMA } from './schema.js';
+
+const T = {
+  'choice': { prompt: '¿Cuál es la respuesta correcta?', options: ['Opción A', 'Opción B', 'Opción C'], answer: 0 },
+  'true-false': { statement: 'Escribe una afirmación.', answer: true, reasons: ['Razón correcta', 'Razón incorrecta'], reason: 0 },
+  'fill-blanks': { prompt: 'Completa la frase.', text: 'I ___ English.', blanks: [['speak']], bank: ['speak', 'speaks', 'speaking'] },
+  'reconstruct': { prompt: 'Ordena las palabras.', answer: 'How are you today?', extra: ['is'] },
+  'order': { prompt: 'Ordena los pasos.', items: ['Primero', 'Después', 'Al final'] },
+  'match': { prompt: 'Une cada palabra con su traducción.', pairs: [['hello', 'hola'], ['thanks', 'gracias'], ['bye', 'adiós']] },
+  'flashcard': { front: 'Good morning', back: 'Buenos días', say: 'Good morning' },
+  'listen-select': { say: 'Good morning', options: ['Buenos días', 'Buenas noches'], answer: 0 },
+  'dictation': { say: 'Nice to meet you' },
+  'decision': { situation: 'Describe la situación.', prompt: '¿Qué haces?', choices: [{ text: 'La mejor reacción', quality: 'best', consequence: 'Lo que pasa si eliges esto.' }, { text: 'Una reacción floja', quality: 'bad', consequence: 'Lo que pasa si eliges esto.' }] },
+  'chat-sim': { prompt: 'Responde los mensajes.', contact: { name: 'Contacto', status: 'en línea' }, turns: [
+    { them: 'Hola, ¿qué tal?', replies: [{ text: 'Respuesta buena', quality: 'best', reply: 'Reacción a la buena' }, { text: 'Respuesta mala', quality: 'bad', reply: 'Reacción a la mala' }] },
+    { them: 'Segundo mensaje', replies: [{ text: 'Respuesta buena', quality: 'best', reply: 'Reacción' }, { text: 'Respuesta mala', quality: 'bad', reply: 'Reacción' }] }] },
+  'call-sim': { prompt: 'Responde la llamada.', contact: { name: 'Contacto', status: 'Llamada' }, turns: [
+    { say: 'Hello, how can I help you?', task: 'Pide información', accept: [['information']], model: 'I would like some information, please.' },
+    { say: 'Sure. What is your name?', task: 'Di tu nombre', accept: [['my name is']], model: 'My name is Ana.' }] },
+  'service-sim': { prompt: 'Sube la satisfacción del cliente.', contact: { name: 'Cliente', status: 'Pedido' }, meters: [{ id: 'sat', label: 'Satisfacción', start: 30, target: 70, better: 'up', unit: ' %' }], turns: [
+    { them: 'Tengo un problema.', replies: [{ text: 'Lo siento, lo reviso ahora mismo.', quality: 'best', reply: 'Gracias.', effects: { sat: 25 } }, { text: 'No es mi problema.', quality: 'bad', reply: 'Vaya…', effects: { sat: -20 } }] },
+    { them: '¿Cuándo estará?', replies: [{ text: 'Hoy antes de las 5.', quality: 'best', reply: 'Perfecto.', effects: { sat: 20 } }, { text: 'No sé.', quality: 'bad', reply: 'Mal.', effects: { sat: -10 } }] }] },
+  'negotiation-sim': { prompt: 'Baja el precio sin romper la relación.', contact: { name: 'Proveedor', status: 'Negociación' }, meters: [{ id: 'price', label: 'Precio', start: 100, target: 85, better: 'down', unit: ' €', max: 150 }, { id: 'rel', label: 'Relación', start: 60, target: 50, better: 'up', unit: ' %' }], turns: [
+    { them: 'El precio es 100 €.', replies: [{ text: 'Entiendo. Si compro dos, ¿lo dejas en 90?', quality: 'best', reply: 'Vale, 90.', effects: { price: -10 } }, { text: '¡Es un robo!', quality: 'bad', reply: 'Pues no.', effects: { rel: -30 } }] },
+    { them: '90 es mi mejor precio.', replies: [{ text: 'Si pago hoy, ¿85?', quality: 'best', reply: 'Trato.', effects: { price: -5 } }, { text: 'Vale, 90.', quality: 'ok', reply: 'Hecho.' }] }] },
+};
+
+/** A fresh, valid exercise of `type` with a unique id (`<type>-<n>`). */
+export function exerciseTemplate(type, existingIds = []) {
+  if (!T[type]) throw Error('Sin plantilla para ' + type);
+  let n = 1; while (existingIds.includes(type + '-' + n)) n++;
+  return { id: type + '-' + n, type, ...structuredClone(T[type]), explain: 'Explica aquí por qué es la respuesta correcta.' };
+}
+export const templateTypes = () => Object.keys(T);
+/** Registers a starter for a type added later (the new engines of phase 6 do this). */
+export function addTemplate(type, data) { T[type] = data; }
+
+export function blankLesson(id = 'nueva-leccion') {
+  return { schema: LESSON_SCHEMA, id, course: 'KELO English', section: 'Borrador', title: 'Nueva lección', goal: 'Qué podrá hacer el estudiante al terminar.', lang: 'en-US', minutes: 5, hearts: 5, exercises: [exerciseTemplate('choice')] };
+}

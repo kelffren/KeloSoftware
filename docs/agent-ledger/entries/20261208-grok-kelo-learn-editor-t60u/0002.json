@@ -1,0 +1,49 @@
+{
+  "task": "20261208-grok-kelo-learn-editor-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-learn-editor",
+  "base": "ebf670a1c43a991adf18b5a4aabd71e3cd7cb1ab",
+  "summary": "Fase 2 de KELO Learn: editor visual de lecciones solo para administradores con vista previa real, validación y exportar/importar JSON",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/kelo-learn/",
+    "site/academy/learn/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "templates.js: plantilla válida para los 14 tipos y blankLesson",
+    "drafts.mjs: borradores locales, playableDrafts, parseImport/exportText, isAdminUser y loadUser con el rol kelo_admin",
+    "editor/: formularios recursivos por campo, añadir/subir/bajar/duplicar/eliminar, campos opcionales, validación en vivo, Probar con mountLesson, Guardar, Exportar e Importar",
+    "Lista de lecciones: borradores válidos del dispositivo y enlace al editor para administradores; docs"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "228 pass, 0 fail (4 nuevas en tests/kelo-learn-editor.test.mjs)"
+    },
+    {
+      "command": "python3 tests/learn-editor-browser.py",
+      "result": "PASS",
+      "evidence": "390x844: sin sesión y vendedor rechazados; admin crea, edita, reordena, valida, prueba en el reproductor, guarda, exporta e importa; borradores en la lista"
+    },
+    {
+      "command": "node scripts/sync-kelo-shared.mjs --check",
+      "result": "PASS",
+      "evidence": "site/shared in sync"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-sims-t60u/0002"
+  ],
+  "next": "Fase 6 parcial: nuevos motores (identificar errores, explicar con tus palabras, arrastrar, clasificar, zonas de imagen, shadowing, pares mínimos, escucha rápida, misión) y ritmo rápido",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T07:18:02.054Z",
+  "previous": "da718af88bc267359239ce6c38da302637df97ec7a32fa750fb520a1d08f2902"
+}
