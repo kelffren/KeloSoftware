@@ -107,16 +107,16 @@
     "closing"
   ],
   "hero": {
-    "eyebrow": "Inglés para Ganar Más",
+    "eyebrow": "Curso de inglés para trabajar en EE. UU.",
     "variants": {
       "a": {
-        "title": "Tu primer trabajo en Estados Unidos no tiene por qué ser el último."
+        "title": "Aprende el inglés de tu trabajo en 10 minutos al día."
       },
       "b": {
-        "title": "Tu esfuerzo merece un mejor salario."
+        "title": "Tu primer trabajo en Estados Unidos no tiene por qué ser el último."
       }
     },
-    "subtitle": "Diez minutos al día desde tu teléfono. En 30 días, tu primera conversación de trabajo en inglés.",
+    "subtitle": "Desde tu teléfono, desde cero y todo explicado en español. En 30 días, tu primera conversación de trabajo en inglés.",
     "cta": "Empezar por $1",
     "fine": "7 días por $1, luego $30 al mes. Cancela cuando quieras. Si no te gusta, te devolvemos tu $1.",
     "secondary": "O prueba una lección gratis",
@@ -132,9 +132,11 @@
     "text": "No es falta de ganas. Es que nadie te enseñó el inglés que se usa en el trabajo, en el orden correcto y en el tiempo que tienes.",
     "diffPerHour": 5,
     "hours": 40,
-    "figureLabel": "al mes que puedes estar dejando en la mesa",
-    "figureNote": "Si un trabajo que pide inglés pagara $5 más por hora, a 40 horas por semana. Es un ejemplo: aprender inglés no garantiza un aumento, te prepara para pedirlo.",
-    "close": "Empezar cuesta $1."
+    "figureLabel": "más al mes, a 40 horas por semana.",
+    "figureNote": "Es un ejemplo para que hagas tus propias cuentas: aprender inglés no garantiza un aumento ni un nuevo trabajo, te prepara para pedirlo.",
+    "close": "Probarlo cuesta $1.",
+    "figureIntro": "Si un trabajo que pide inglés te pagara $5 más por hora, serían",
+    "cta": "Empezar por $1"
   },
   "steps": {
     "title": "Diez minutos al día. Tres pasos.",
@@ -247,25 +249,26 @@
         "value": 341
       }
     ],
-    "totalLabel": "Valor total",
+    "totalLabel": "Valor de referencia",
     "cta": "Empezar por $1",
     "guaranteeTitle": "Garantía de 7 días.",
     "guarantee": "Si no te gusta, te devolvemos tu $1 y no se te cobra nada más.",
     "urgency": "Precio de lanzamiento para los primeros estudiantes. No será permanente.",
-    "quote": 4
+    "quote": 4,
+    "note": "Funciona en el navegador de tu teléfono. No tienes que instalar nada."
   },
   "faq": [
     [
-      "No tengo tiempo.",
-      "Si tienes diez minutos para mirar el teléfono, tienes tiempo. Las lecciones duran de 4 a 8 minutos y el plan te dice cuál toca cada día. Muchos estudian en el bus o en el break."
+      "¿Cuál es el truco del $1?",
+      "No hay truco: pagas $1 por 7 días para que lo pruebes de verdad. Si te gusta, sigues por $30 al mes; si no, cancelas o te devolvemos tu $1. Antes de pagar ves el precio y la fecha del primer cobro, y no hay permanencia."
     ],
     [
-      "Ya lo intenté y lo dejé.",
-      "Probaste con listas de palabras y reglas. Aquí tomas decisiones en situaciones de trabajo, el sistema te corrige al momento y te repite lo que fallas. Prueba la lección gratis de arriba y júzgalo tú."
+      "Ya lo intenté y lo dejé. Y casi no tengo tiempo.",
+      "Las lecciones duran de 4 a 8 minutos y el plan te dice cuál toca cada día: se hacen en el bus o en el break. Y no es lo que probaste: aquí no memorizas listas, tomas decisiones en situaciones de trabajo y el sistema te repite lo que fallas. Prueba la lección gratis de arriba y júzgalo tú."
     ],
     [
-      "Tengo más de 40 y no sé nada de inglés.",
-      "Empiezas desde «Hello, my name is…», con todo explicado en español. No necesitas acento perfecto ni gramática de escuela: necesitas frases que funcionen en tu trabajo, y eso se entrena a cualquier edad."
+      "Tengo más de 40 y casi no sé inglés.",
+      "Empiezas desde «Hello, my name is…», con todo explicado en español. Si ya entiendes algo, las primeras lecciones se pasan rápido. No necesitas acento perfecto ni gramática de escuela: necesitas frases que funcionen en tu trabajo, y eso se entrena a cualquier edad."
     ],
     [
       "¿$30 al mes no es caro?",
