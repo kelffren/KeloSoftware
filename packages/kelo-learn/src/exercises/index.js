@@ -1,4 +1,4 @@
-// The 10 essential engines of phase 1 + 4 simulators of phase 4 + 9 engines of phase 5. Importing this file registers all of them.
+// The 10 essential engines of phase 1 + 4 simulators of phase 4 + 9 engines of phase 5 + 6 speaking/retention engines. Importing this file registers all of them.
 import { registerExercise } from '../registry.js';
 import choice from './choice.js';
 import trueFalse from './true-false.js';
@@ -23,10 +23,18 @@ import shadowing from './shadowing.js';
 import minimalPairs from './minimal-pairs.js';
 import speedListening from './speed-listening.js';
 import mission from './mission.js';
+import timedAnswer from './timed-answer.js';
+import translate from './translate.js';
+import buildDialogue from './build-dialogue.js';
+import listenAnswer from './listen-answer.js';
+import pictureWord from './picture-word.js';
+import sentenceTransform from './sentence-transform.js';
 
 export const ESSENTIAL = [choice, trueFalse, fillBlanks, reconstruct, order, match, flashcard, listenSelect, dictation, decision];
 // Phase 4 simulators (WhatsApp, phone call, customer service, negotiation).
 export const SIMULATIONS = [chatSim, callSim, serviceSim, negotiationSim];
 // Phase 5 engines (toward the 50 of the spec): comprehension, visual, listening and the role-play mission.
 export const ENGINES_2 = [errorSpot, explain, dragDrop, classify, hotspot, shadowing, minimalPairs, speedListening, mission];
-for (const def of [...ESSENTIAL, ...SIMULATIONS, ...ENGINES_2]) registerExercise(def);
+// Speaking and retention engines (phase 6 batch 1).
+export const ENGINES_3 = [timedAnswer, translate, buildDialogue, listenAnswer, pictureWord, sentenceTransform];
+for (const def of [...ESSENTIAL, ...SIMULATIONS, ...ENGINES_2, ...ENGINES_3]) registerExercise(def);

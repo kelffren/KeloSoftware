@@ -25,7 +25,7 @@ run.next();
 console.log(run.state());     // { step: 2, total: 10, hearts: 5, xp: 10, … }
 ```
 
-## Catálogo de ejercicios (23 motores: 10 esenciales + 4 simuladores + 9 de la fase 5)
+## Catálogo de ejercicios (29 motores: 10 esenciales + 4 simuladores + 9 de la fase 5 + 6 de habla y retención)
 
 | # orden | `type` | Nombre | Familia | Campos obligatorios | Respuesta |
 |---|---|---|---|---|---|
@@ -54,6 +54,13 @@ console.log(run.state());     // { step: 2, total: 10, hearts: 5, xp: 10, … }
 | 38 | `speed-listening` | Escucha rápida | auditivo | `say`, `rate` (1–1,6), `options`, `answer` | índice |
 | 30 | `mission` | Misión con objetivos | simulación | `briefing`, `contact`, `turns[{objective, them, replies[…]}]` · opc. `outcome` | índice por turno (gana si todos los objetivos) |
 
+| 39 | `timed-answer` | Contrarreloj | dominio | `prompt`, `seconds` (3–10), `options[2–4]`, `answer` · opc. `say` | índice (`-1` = tiempo agotado, cuenta como fallo) |
+| 14 | `translate` | Traduce la frase | comprensión | `source` (español), `answer` (inglés, 2–10 palabras) · opc. `alternatives`, `extra` | fichas en orden |
+| 27 | `build-dialogue` | Construye el diálogo | simulación | `prompt`, `lines[{who, text}]` (3–6, en orden) | orden de líneas; cada una suena al colocarla |
+| 33 | `listen-answer` | Escucha y responde | auditivo | `say`, `options[2–4]`, `answer` · opc. `speak` | índice (qué contestarías, no qué significa) |
+| 15 | `picture-word` | Imagen y palabra | visual | `word`, `pictures[{label, emoji \| image}]` (2–4), `answer` | índice |
+| 16 | `sentence-transform` | Transforma la frase | dominio | `base`, `instruction`, `answer` · opc. `alternatives`, `extra` | fichas en orden |
+
 Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y opcionales `scene` (etiqueta, p. ej. `"SIMULACIÓN"`), `title`, `headline`, `hint` (pista que el runner registra), `lang`.
 
 ## Reglas del runner (lo que ve el estudiante)
@@ -74,7 +81,7 @@ Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y o
 
 ## KELO English: capítulos jugables
 
-`python3 scripts/build-kelo-english-lessons.py` convierte capítulos de `content/kelo-english/curriculum.json` en lecciones `en-cap-NN.json` (una por capítulo, `pace: "rapid"`, 13–16 micro-pasos): primera victoria → escucha → palabras → gramática → arma la frase → oído → decide rápido → velocidad real → repite → simulación del capítulo → tu turno en voz alta. Las traducciones y distractores se escriben a mano en `CHAPTERS` dentro del script; el campo `chapter.next` (cliffhanger) se muestra al terminar. Hoy: capítulos 1–5. Para añadir el 6: añade su entrada en `CHAPTERS`, ejecuta el script, `node scripts/visual/collect-speech.mjs`, `python3 scripts/visual/generate-speech.py`, `node scripts/sync-kelo-shared.mjs`. `--check` falla si los JSON no coinciden con el generador.
+`python3 scripts/build-kelo-english-lessons.py` convierte capítulos de `content/kelo-english/curriculum.json` en lecciones `en-cap-NN.json` (una por capítulo, `pace: "rapid"`, 13–16 micro-pasos): primera victoria → escucha → palabras → gramática → arma la frase → oído → decide rápido → velocidad real → repite → simulación del capítulo → tu turno en voz alta. Las traducciones y distractores se escriben a mano en `CHAPTERS` dentro del script; el campo `chapter.next` (cliffhanger) se muestra al terminar. Hoy: capítulos 1–6 (el 6 usa los 6 motores de habla y retención). Para añadir el 6: añade su entrada en `CHAPTERS`, ejecuta el script, `node scripts/visual/collect-speech.mjs`, `python3 scripts/visual/generate-speech.py`, `node scripts/sync-kelo-shared.mjs`. `--check` falla si los JSON no coinciden con el generador.
 
 ## Simuladores (fase 4, `src/exercises/_sim.js`, `call-sim.js`)
 

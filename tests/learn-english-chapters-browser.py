@@ -1,7 +1,7 @@
-# KELO English chapters 1–5 (rapid pace) played through the real UI on a 390x844 phone: every step answered,
+# KELO English chapters 1–6 (rapid pace) played through the real UI on a 390x844 phone: every step answered,
 # single-tap steps submit on the tap, correct answers auto-advance, talk-aloud turns, the simulation, the
 # cliffhanger on the finish card, no horizontal overflow, progress saved. Needs: python3 -m http.server 8872 -d site
-# Optional: KELO_SHOTS=/path saves screenshots of chapter 1.
+# Optional: KELO_SHOTS=/path saves screenshots of chapter 1 and of the new engines in chapter 6.
 import json, os, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -10,12 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'site/academy/learn/lessons'
 SHOTS = os.environ.get('KELO_SHOTS')
 BASE = 'http://localhost:8872/academy/learn/'
-INSTANT = {'choice', 'listen-select', 'speed-listening', 'error-spot', 'minimal-pairs', 'hotspot', 'decision', 'true-false'}
+INSTANT = {'timed-answer', 'listen-answer', 'picture-word', 'choice', 'listen-select', 'speed-listening', 'error-spot', 'minimal-pairs', 'hotspot', 'decision', 'true-false'}
 def words(s): return [w for w in re.sub(r'[.,!?¿¡;:]+', ' ', s).split() if w]
 
 def answer(page, ex):
     t = ex['type']; btn = lambda n: page.get_by_role('button', name=n, exact=True)
-    if t in ('choice', 'listen-select', 'speed-listening'):
+    if t in ('choice', 'listen-select', 'speed-listening', 'listen-answer', 'timed-answer'):
         page.get_by_role('radio', name=ex['options'][ex['answer']]).click()
     elif t == 'shadowing':
         btn('Lo dije bien').click(); return
@@ -29,7 +29,13 @@ def answer(page, ex):
         for i in ex['errors']: page.locator('.kl-spot .kl-tile').nth(i).click()
     elif t == 'minimal-pairs':
         for r in ex['rounds']: page.locator('.kl-segment .kl-seg', has_text=re.compile('^' + re.escape(r[r['play']]) + '$')).click()
-    elif t in ('chat-sim', 'mission'):
+    elif t == 'picture-word':
+        page.locator('.kl-picture').nth(ex['answer']).click()
+    elif t in ('translate', 'sentence-transform'):
+        for w in words(ex['answer']): page.locator('.kl-bank .kl-tile:not(.used)', has_text=re.compile('^' + re.escape(w) + '$')).first.click()
+    elif t == 'build-dialogue':
+        for l in ex['lines']: page.locator('.kl-replies .kl-reply', has_text=l['who'] + ': ' + l['text']).click()
+    elif t in ('chat-sim', 'mission', 'service-sim'):
         for turn in ex['turns']: btn(next(r['text'] for r in turn['replies'] if r['quality'] == 'best')).click()
         page.get_by_text('Conversación terminada').wait_for()
     elif t == 'call-sim':
@@ -37,6 +43,8 @@ def answer(page, ex):
             page.locator('.kl-call-task', has_text=turn['task']).wait_for()
             page.get_by_role('textbox', name='Tu respuesta').fill(turn['model']); btn('Responder').click()
     if t not in INSTANT: page.get_by_role('button', name='Comprobar').click()
+
+NEW = {'timed-answer', 'translate', 'build-dialogue', 'listen-answer', 'picture-word', 'sentence-transform', 'service-sim'}
 
 def play(page, lesson, shots=False):
     page.goto(BASE + '#' + lesson['id']); page.locator('.kl-card-main').wait_for()
@@ -52,6 +60,10 @@ def play(page, lesson, shots=False):
             if ex['type'] == 'call-sim': page.locator('.kl-call-task').first.wait_for()
             page.wait_for_timeout(650); n += 1
             page.screenshot(path=os.path.join(SHOTS, 'en-cap-01-%02d-%s.png' % (n, ex['type'])))
+        if SHOTS and lesson['id'] == 'en-cap-06' and ex['type'] in NEW:
+            if ex['type'] == 'service-sim': page.locator('.kl-reply').first.wait_for()
+            page.wait_for_timeout(500 if ex['type'] != 'timed-answer' else 1200)
+            page.screenshot(path=os.path.join(SHOTS, 'learn-type-%s.png' % ex['type']))
         answer(page, ex)
         page.locator('.kl-sheet.kl-toast').wait_for(timeout=4000); toasts += 1
         page.wait_for_function("id => !document.querySelector('.kl-card-main[data-ex=\"' + id + '\"]') || document.querySelector('.kl-finish')", arg=ex_id, timeout=3000)
@@ -68,12 +80,12 @@ with sync_playwright() as p:
     assert 'CAPÍTULO 1' in first.upper(), first
     if SHOTS: page.wait_for_timeout(650); page.screenshot(path=os.path.join(SHOTS, 'en-chapters-home.png'))
     total = 0
-    for n in range(1, 6):
+    for n in range(1, 7):
         lesson = json.loads((LESSONS / ('en-cap-%02d.json' % n)).read_text())
         steps, toasts = play(page, lesson, shots=(n == 1))
         assert steps == toasts == len(lesson['exercises']); total += steps
     state = page.evaluate("JSON.parse(localStorage.getItem('kelo-academy-guest-v1'))")
-    for n in range(1, 6): assert ('en-cap-%02d' % n) in state['learn']['lessons']
+    for n in range(1, 7): assert ('en-cap-%02d' % n) in state['learn']['lessons']
     assert not errors, errors
     b.close()
-    print('PASS KELO English chapters 1–5 at 390x844: %d micro-steps, all auto-advanced, talk-aloud turns, simulations, cliffhangers, progress saved' % total)
+    print('PASS KELO English chapters 1–6 at 390x844: %d micro-steps, all auto-advanced, talk-aloud turns, simulations, cliffhangers, progress saved' % total)

@@ -140,3 +140,4 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 - KELO Learn motores fase 5 (2026-12-08): 9 motores más (23 de 50) y ritmo rápido con avance automático < 0,5 s (regla t64u). Siguiente: convertir el mapa KELO English 1–100 en lecciones `pace: rapid`, `cinematic-scene` tras PR #125, motores restantes.
 
 - KELO English capítulos 1–5 jugables (2026-12-08): `scripts/build-kelo-english-lessons.py` → `en-cap-01…05` en ritmo rápido con audio gTTS. Siguiente: capítulos 6–10 y más motores de habla.
+- KELO Learn fase 6 lote 1 (2026-12-08): 6 motores de habla y retención (29 de 50) y capítulo 6 jugable. Siguiente: capítulos 7–10 y motores restantes (roleplay por voz, completar audio, memoria visual…).

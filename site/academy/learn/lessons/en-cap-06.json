@@ -1,0 +1,455 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-06",
+  "course": "KELO English",
+  "section": "Capítulo 6 · En la bodega",
+  "title": "En la bodega",
+  "goal": "Al terminar puedes pedir comida y bebida básica.",
+  "lang": "en-US",
+  "minutes": 8,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 6,
+    "id": "ch006",
+    "situation": "Compras café y un sándwich en la bodega de la esquina",
+    "next": "Próximo: ¿Cuánto cuesta?",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "Can I get a coffee?",
+      "options": [
+        "¿Me pones un café?",
+        "¿Cuánto cuesta?",
+        "¿Tienes agua?"
+      ],
+      "answer": 0,
+      "explain": "«Can I get a coffee?» = ¿Me pones un café?",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "Can I get a coffee?",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «Can I get a coffee?» = ¿Me pones un café?",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "A bacon egg and cheese, please.",
+      "options": [
+        "¿Cuánto cuesta?",
+        "¿Tienes agua?",
+        "Un sándwich de bacon, huevo y queso, por favor."
+      ],
+      "answer": 2,
+      "explain": "«A bacon egg and cheese, please.» = Un sándwich de bacon, huevo y queso, por favor.",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "For here or to go?",
+      "options": [
+        "¿Para tomar aquí o para llevar?",
+        "¿Cuánto cuesta?",
+        "¿Tienes agua?"
+      ],
+      "answer": 0,
+      "explain": "«For here or to go?» = ¿Para tomar aquí o para llevar?",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "That's it, thanks.",
+      "options": [
+        "¿Cuánto cuesta?",
+        "Eso es todo, gracias.",
+        "¿Tienes agua?"
+      ],
+      "answer": 1,
+      "explain": "«That's it, thanks.» = Eso es todo, gracias.",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "coffee",
+          "café"
+        ],
+        [
+          "water",
+          "agua"
+        ],
+        [
+          "small",
+          "pequeño"
+        ],
+        [
+          "large",
+          "grande"
+        ]
+      ],
+      "explain": "coffee = café · water = agua · small = pequeño · large = grande",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "Can I get…? (pedir)",
+      "prompt": "Completa la frase.",
+      "text": "___ I get a coffee?",
+      "blanks": [
+        [
+          "Can"
+        ]
+      ],
+      "bank": [
+        "Can",
+        "Do",
+        "Am"
+      ],
+      "explain": "«Can I get…?» es la forma natural de pedir en una tienda o cafetería de EE. UU.",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «Para llevar, por favor.»",
+      "answer": "To go, please.",
+      "speak": true,
+      "explain": "«To go, please.» = Para llevar, por favor.",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "vocal corta de it vs larga de eat",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "it es corta y relajada; eat es larga: «iit».",
+      "rounds": [
+        {
+          "a": "it",
+          "b": "eat",
+          "play": "b"
+        },
+        {
+          "a": "live",
+          "b": "leave",
+          "play": "a"
+        },
+        {
+          "a": "fill",
+          "b": "feel",
+          "play": "b"
+        }
+      ],
+      "explain": "it es corta y relajada; eat es larga: «iit».",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "El cajero te pregunta: «Anything else?» y ya terminaste. ¿Qué dices?",
+      "options": [
+        "For here or to go?",
+        "That's it, thanks.",
+        "Can I get a coffee?"
+      ],
+      "answer": 1,
+      "speak": true,
+      "explain": "«That's it, thanks» = eso es todo, gracias.",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "That's it, thanks.",
+      "rate": 1.25,
+      "options": [
+        "¿Tienes agua?",
+        "Eso es todo, gracias.",
+        "Quiero un té."
+      ],
+      "answer": 1,
+      "explain": "A velocidad real: «That's it, thanks.» = Eso es todo, gracias.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "For here or to go?",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p12",
+      "difficulty": 2
+    },
+    {
+      "type": "picture-word",
+      "scene": "PALABRAS",
+      "title": "Toca la imagen",
+      "word": "coffee",
+      "pictures": [
+        {
+          "emoji": "🥪",
+          "label": "sandwich"
+        },
+        {
+          "emoji": "☕",
+          "label": "coffee"
+        },
+        {
+          "emoji": "💧",
+          "label": "water"
+        },
+        {
+          "emoji": "🍳",
+          "label": "egg"
+        }
+      ],
+      "answer": 1,
+      "explain": "coffee = café.",
+      "id": "p13",
+      "difficulty": 2
+    },
+    {
+      "type": "listen-answer",
+      "scene": "ESCUCHA Y RESPONDE",
+      "title": "En la caja",
+      "say": "For here or to go?",
+      "options": [
+        "To go, please.",
+        "I'm from Mexico.",
+        "Nice to meet you."
+      ],
+      "answer": 0,
+      "speak": true,
+      "explain": "A «For here or to go?» se responde «For here» (aquí) o «To go» (para llevar).",
+      "id": "p14",
+      "difficulty": 2
+    },
+    {
+      "type": "translate",
+      "scene": "TRADUCE",
+      "title": "Pide tú",
+      "source": "¿Me pones un café?",
+      "answer": "Can I get a coffee?",
+      "alternatives": [
+        "Can I have a coffee?"
+      ],
+      "extra": [
+        "want"
+      ],
+      "explain": "«¿Me pones…?» = «Can I get…?» (o «Can I have…?»). «I want» suena brusco.",
+      "id": "p15",
+      "difficulty": 2
+    },
+    {
+      "type": "sentence-transform",
+      "scene": "TRANSFORMA",
+      "title": "Más educado",
+      "base": "I want water.",
+      "instruction": "Pídelo con educación: Can I get…?",
+      "answer": "Can I get a water, please?",
+      "alternatives": [
+        "Can I get a water?",
+        "Can I get water, please?"
+      ],
+      "extra": [
+        "want"
+      ],
+      "explain": "«I want…» es correcto pero seco; «Can I get…, please?» es lo que dice un nativo.",
+      "id": "p16",
+      "difficulty": 2
+    },
+    {
+      "type": "build-dialogue",
+      "scene": "DIÁLOGO",
+      "title": "En la bodega",
+      "prompt": "Toca las líneas en el orden de la conversación.",
+      "lines": [
+        {
+          "who": "Cajero",
+          "text": "Hey, what can I get you?"
+        },
+        {
+          "who": "Tú",
+          "text": "Can I get a coffee?"
+        },
+        {
+          "who": "Cajero",
+          "text": "For here or to go?"
+        },
+        {
+          "who": "Tú",
+          "text": "To go, please."
+        }
+      ],
+      "explain": "Pedir en la bodega: saludo → pides → ¿aquí o para llevar? → respondes.",
+      "id": "p17",
+      "difficulty": 2
+    },
+    {
+      "type": "timed-answer",
+      "scene": "CONTRARRELOJ",
+      "title": "Como en la fila",
+      "prompt": "El cajero: «Anything else?» Ya terminaste. ¡Rápido!",
+      "say": "Anything else?",
+      "seconds": 5,
+      "options": [
+        "That's it, thanks.",
+        "Can I get a coffee?",
+        "For here."
+      ],
+      "answer": 0,
+      "explain": "En la fila de la bodega se responde en 2 segundos: «That's it, thanks».",
+      "id": "p18",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "service-sim",
+      "scene": "SIMULACIÓN",
+      "title": "Pide tu desayuno en la bodega",
+      "prompt": "Compras café y un sándwich en la bodega de la esquina.",
+      "contact": {
+        "name": "Bodega de la esquina",
+        "status": "Cajero · hay fila"
+      },
+      "meters": [
+        {
+          "id": "fila",
+          "label": "Paciencia de la fila",
+          "start": 60,
+          "target": 60,
+          "better": "up",
+          "unit": " %"
+        }
+      ],
+      "turns": [
+        {
+          "them": "Next! What can I get you?",
+          "say": "Next! What can I get you?",
+          "replies": [
+            {
+              "text": "Can I get a coffee and a bacon egg and cheese?",
+              "quality": "best",
+              "reply": "Sure thing.",
+              "effects": {
+                "fila": 15
+              }
+            },
+            {
+              "text": "Ehh… coffee… sandwich…",
+              "quality": "ok",
+              "reply": "Okay… which sandwich?",
+              "effects": {
+                "fila": -10
+              }
+            },
+            {
+              "text": "I want food.",
+              "quality": "bad",
+              "reply": "Uh… what food?",
+              "effects": {
+                "fila": -20
+              }
+            }
+          ]
+        },
+        {
+          "them": "For here or to go?",
+          "say": "For here or to go?",
+          "replies": [
+            {
+              "text": "To go, please.",
+              "quality": "best",
+              "reply": "Got it.",
+              "effects": {
+                "fila": 10
+              }
+            },
+            {
+              "text": "Yes.",
+              "quality": "bad",
+              "reply": "Yes… what?",
+              "effects": {
+                "fila": -15
+              }
+            }
+          ]
+        },
+        {
+          "them": "Anything else?",
+          "say": "Anything else?",
+          "replies": [
+            {
+              "text": "That's it, thanks.",
+              "quality": "best",
+              "reply": "That's seven fifty.",
+              "effects": {
+                "fila": 10
+              }
+            },
+            {
+              "text": "Mmm… let me think…",
+              "quality": "ok",
+              "reply": "(la fila suspira)",
+              "effects": {
+                "fila": -15
+              }
+            }
+          ]
+        }
+      ],
+      "outcome": {
+        "win": "Desayuno pedido en 10 segundos. La fila ni se enteró.",
+        "lose": "La fila se impacientó: repasa las tres frases y vuelve."
+      },
+      "explain": "Misión del capítulo: Compras café y un sándwich en la bodega de la esquina. Al terminar puedes pedir comida y bebida básica.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Pide tu desayuno en la bodega",
+      "prompt": "Ahora tú: pide tu desayuno en la bodega.",
+      "say": "Can I get a coffee and a bacon egg and cheese? To go, please. That's it, thanks.",
+      "tip": "Al terminar puedes pedir comida y bebida básica.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}
