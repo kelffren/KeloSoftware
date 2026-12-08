@@ -50,3 +50,10 @@ CI remoto sobre f0921bb2170b4f21c8908f9c3d4e792e6c4afdda / PR #88: Modular check
 - UI original KELO; fuentes exactas y licencias en [mapa](KELO-ACADEMY-SOURCES.md). No borrar copias ni afirmar integración de todo el LMS.
 
 - CI remoto del PR #89, commit ce008891: Modular checks 47550035274, paso navegador Chromium 390px PASS (audio real, reanudación y tutor contextual sin envío); Inbox 47550035270 PASS. IA real y teléfono físico no probados; pendiente despliegue Pages.
+
+## Cinematic English integrado (2026-12-06 UTC)
+- `site/academy/cinematic-english/index.html` comparte `kelo-academy-guest-v1` con Academy mediante `engine.mjs`; ya no mantiene un XP o banco de frases paralelo. Al abrir el HTML directamente desde disco el episodio sigue jugable, pero avisa que no puede guardar.
+- `emptyProgress` v1 añade `phrases` y `episodes`; los estados antiguos se normalizan al cargar. `recordEpisode` guarda el episodio, otorga +10 XP solo en la primera venta cerrada y conserva mejores nota/medidor; `reviewPhrase`/`duePhrases` usan el repaso 1/2/4/8…30 días.
+- UI: «Mi aprendizaje» lista el episodio y su nota; «Repasar» mezcla frases con lecciones y ofrece tarjeta de recuerdo activo; la campana cuenta frases; «Explorar» muestra estado y frases en repaso.
+- Evidencia local: 54/54 `tests/academy.test.mjs`, 6/6 `tests/academy-explore.test.mjs`; recorrido headless Chrome/CDP PASS (15 escenas, 12 frases, +10 XP única en dos partidas, repaso de frase al día siguiente). CI/Pages e iPhone físico pendientes.
+- Límite actual: el reproductor conserva su guion inline (15 pasos) y el JSON piloto tiene 14 escenas; unificar el render data-driven es el siguiente paso. Todo sigue gratuito y local; el progreso no es certificado verificable.

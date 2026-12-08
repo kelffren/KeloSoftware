@@ -258,6 +258,9 @@
   .ending-banner{border-radius:22px;padding:20px;margin-top:16px;text-align:center;font-weight:700;line-height:1.5;font-size:16px;}
   .ending-banner.win{background:linear-gradient(140deg,#064e3b,#065f46);border:1px solid var(--mint);}
   .ending-banner.lose{background:linear-gradient(140deg,#3b0764,#450a0a);border:1px solid #7f1d1d;}
+  .academy-save{display:flex;flex-direction:column;gap:5px;margin-top:18px;background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.35);border-radius:16px;padding:14px 16px;font-size:14px;font-weight:700;color:var(--muted);}
+  .academy-save strong{color:var(--mint2);font-size:12px;letter-spacing:.08em;text-transform:uppercase;}
+  .academy-save a{color:var(--mint2);font-weight:900;margin-top:4px;}
 
   @media (max-width:480px){
     .course-title{font-size:26px;max-width:196px;}
@@ -328,8 +331,9 @@
         <div class="ep-t">El cliente que entra</div>
         <div class="ep-s">Saludar y preguntar · Historia interactiva</div>
       </div>
-      <div class="ep-state">▶ JUGAR</div>
+      <div class="ep-state" id="ep1-state">▶ JUGAR</div>
     </button>
+    <div class="foot-note" id="ep1-note" role="status" style="margin:2px 0 14px;">Tu progreso, XP y frases se guardan en KELO Academy.</div>
     <div class="ep locked">
       <div class="num">2</div>
       <div>
@@ -359,7 +363,7 @@
   <h3 class="section">Próximas temporadas</h3>
   <div id="seasons-list"></div>
 
-  <p class="foot-note">KELO Academy · Inglés cinematográfico<br>Historias reales del Bronx, decisiones en segundos.</p>
+  <p class="foot-note">KELO Academy · Inglés cinematográfico<br>Historias reales del Bronx, decisiones en segundos.<br><a href="../" style="color:var(--mint2);font-weight:900;">Volver a KELO Academy</a></p>
 </main>
 
 <!-- ================= GAME ================= -->
@@ -483,7 +487,7 @@
   </div>
 
   <div class="result-stats">
-    <div class="stat"><b id="r-xp">0</b><span>XP ganado</span></div>
+    <div class="stat"><b id="r-xp">0</b><span>XP de la escena</span></div>
     <div class="stat"><b id="r-points">0</b><span>Puntos</span></div>
     <div class="stat"><b id="r-acc">0%</b><span>Aciertos</span></div>
     <div class="stat"><b id="r-combo">×1</b><span>Mejor combo</span></div>
@@ -493,15 +497,31 @@
   <div class="learned-list" id="learned-list"></div>
   <p class="prompt-es" id="no-phrases" style="display:none;">Esta vez no ganaste frases. Reintenta y saluda como un pro desde la primera escena.</p>
 
+  <div class="academy-save" id="academy-save" role="status"></div>
+
   <div class="btn-stack">
     <button class="btn-mint" id="btn-retry" type="button">↻&nbsp; Reintentar episodio</button>
     <button class="btn-ghost" id="btn-back-home2" type="button">Volver a KELO Academy</button>
   </div>
 </main>
 
-<script>
+<script type="module">
+/* Academy bridge: the shared store is imported dynamically so the episode still runs when this
+   file is opened directly from disk (file:// blocks module imports). In that fallback the game
+   works but progress cannot be saved; the UI says so instead of breaking the page. */
+let createStore=null, recordEpisode=null;
+try {
+  ({createStore, recordEpisode} = await import('../engine.mjs'));
+} catch (error) {
+  console.warn('KELO Academy no disponible; el episodio se juega sin guardar progreso.', error);
+}
 (function(){
   "use strict";
+
+  /* Episode metadata shared with the Academy bridge. Keep the id stable: it is the state key. */
+  var EPISODE = {id:'t1e01', season:1, number:1, title:'El cliente que entra', lesson:'Saludar y preguntar'};
+  var store = null;
+  if (createStore) { try { store = createStore(localStorage); } catch (e) { store = null; } }
 
   /* ---------- Seasons (home) ---------- */
   var seasons = [
@@ -650,6 +670,54 @@
     resEl.classList.toggle('hidden', which!=='results');
     window.scrollTo(0,0);
   }
+
+  /* ---------- Academy bridge (same localStorage state as site/academy) ---------- */
+  function academyState(){
+    try { return store ? store.get() : null; } catch (e) { return null; }
+  }
+  function paintAcademyStatus(){
+    var st = academyState();
+    var ep = st && st.episodes ? st.episodes[EPISODE.id] : null;
+    var label = $('ep1-state');
+    if (label) label.textContent = ep && ep.passed ? '✓ COMPLETADO' : (ep ? '▶ CONTINUAR' : '▶ JUGAR');
+    var note = $('ep1-note');
+    if (!note) return;
+    if (!store) { note.textContent = 'Modo local: ábrelo desde KELO Academy para guardar XP y frases en tu progreso.'; return; }
+    if (!ep) { note.textContent = 'Tu progreso, XP y frases se guardan en KELO Academy.'; return; }
+    var phrases = Object.keys(st.phrases || {}).filter(function(k){ return st.phrases[k] && st.phrases[k].episode === EPISODE.id; }).length;
+    note.textContent = 'Academy: ' + (ep.passed ? 'completado' : 'en curso') + (ep.bestGrade ? ' · nota ' + ep.bestGrade : '') + ' · ' + phrases + ' frases en repaso.';
+  }
+  function paintSave(saved, error){
+    var box = $('academy-save');
+    if (!box) return;
+    box.replaceChildren();
+    var head = document.createElement('strong'); head.textContent = 'KELO Academy';
+    var msg = document.createElement('span');
+    if (error) msg.textContent = error;
+    else if (saved) {
+      var xp = saved.xpAward ? '+' + saved.xpAward + ' XP' : (saved.episode && saved.episode.passed ? 'Sin XP adicional (ya contaba)' : 'Sin XP todavía: cierra la venta para ganarlo');
+      var phrases = saved.phrasesAdded === 1 ? '1 frase nueva en tu repaso' : saved.phrasesAdded + ' frases nuevas en tu repaso';
+      msg.textContent = xp + ' · ' + phrases + '.';
+    }
+    box.append(head, msg);
+    if (saved) {
+      var link = document.createElement('a'); link.href = '../'; link.textContent = 'Volver a Academy →'; box.append(link);
+    }
+  }
+  function saveEpisodeResult(win, grade, acc){
+    if (!store || !recordEpisode) { paintSave(null, 'KELO Academy no está disponible aquí; el progreso no se guardó.'); return; }
+    try {
+      var result = recordEpisode(store.get(), EPISODE, {
+        passed: win, meter: S.meter, grade: grade, accuracy: acc,
+        correct: S.correct, total: STEPS.length, phrases: S.learned
+      }, Date.now());
+      if (store.save(result.state)) paintSave(result, '');
+      else paintSave(null, 'El navegador no permitió guardar el progreso.');
+    } catch (e) {
+      paintSave(null, 'No se pudo guardar el progreso en Academy.');
+    }
+    paintAcademyStatus();
+  }
   function startEpisode(){
     resetState();
     showScreen('game');
@@ -661,8 +729,9 @@
   $('ep1-btn').addEventListener('click', startEpisode);
   $('btn-retry').addEventListener('click', function(){ startEpisode(); beginPlay(); });
   $('btn-back-home1').addEventListener('click', function(){ showScreen('home'); });
-  $('btn-back-home2').addEventListener('click', function(){ showScreen('home'); });
+  $('btn-back-home2').addEventListener('click', function(){ location.href='../'; });
   $('btn-begin').addEventListener('click', beginPlay);
+  paintAcademyStatus();
 
   function beginPlay(){
     $('game-intro').classList.add('hidden');
@@ -882,6 +951,7 @@
     });
     $('no-phrases').style.display = S.learned.length? 'none':'block';
     showScreen('results');
+    saveEpisodeResult(win, grade, acc);
     if(win) setTimeout(function(){ /* celebratory scroll top */ window.scrollTo(0,0); }, 50);
   }
 })();

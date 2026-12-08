@@ -1,0 +1,42 @@
+{
+  "task": "20261208-grok-merge-pr125-t65u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/opencode/academy-cinematic-integration-01",
+  "base": "0a9d4183d5375c2b43d94a8cf6bbf3c73bf2c2df",
+  "summary": "Main fusionado en la rama del PR #125 sin reescribir historia; conflictos solo en docs/PROJECT_MEMORY.md y docs/ROADMAP.md, conservando ambos lados",
+  "paths": [
+    "docs/"
+  ],
+  "changes": [
+    "Merge de origin/main en la rama de OpenCode (sin force-push ni rebase); en PROJECT_MEMORY y ROADMAP se conservan la línea de OpenCode y las de KELO Learn"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "270 pass, 0 fail"
+    },
+    {
+      "command": "python3 tests/academy-browser.py && academy-cinematic-browser.py && academy-layout.py",
+      "result": "PASS",
+      "evidence": "Academy 390px, viaje cinematográfico y layout sin errores"
+    },
+    {
+      "command": "python3 tests/learn-*.py (5 pruebas)",
+      "result": "PASS",
+      "evidence": "kelo-learn, editor, motores, capítulos 1–10 y repasos de la unidad 1 sin regresiones"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-merge-pr125-t65u/0001"
+  ],
+  "next": "Añadir cinematic-scene a kelo-learn y unificar XP",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T13:10:39.828Z",
+  "previous": "aecfac035eb412d9dd47d2a0c19c81e40a487687075d8f377435fc9261935925"
+}
