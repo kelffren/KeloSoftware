@@ -43,7 +43,8 @@
   },
   "scroll_away": {
    "before": "demo",
-   "after": "demo"
+   "after": "demo",
+   "r3": "oferta"
   },
   "first3_before": "«¿De qué es esto?» No ve qué venden ni cuánto cuesta; la foto es bonita pero triste.",
   "first3_after": "«Curso de inglés, 10 minutos al día, $1, en español.» Lo entiende en un vistazo; el botón está ahí.",
@@ -66,7 +67,26 @@
   ],
   "p_before": 10,
   "p_after": 14,
-  "mobile": true
+  "mobile": true,
+  "r3": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "cara": -3,
+    "pago": -3,
+    "demo": -1,
+    "resenas": -2
+   },
+   "demo": 3,
+   "tf": 1,
+   "fundador": 1,
+   "progreso": 1
+  },
+  "p_r3": 20,
+  "r3_nota": "Toca «Escuchar» en la prueba y contesta bien a la segunda; lee la explicación de «embarrassed». «Aprendí algo y no pagué nada.» El $35 le parece mucho para un hotel, pero ve la etiqueta EJEMPLO. Kelffren tiene nombre; falta su cara."
  },
  {
   "id": "p2",
@@ -113,7 +133,8 @@
   },
   "scroll_away": {
    "before": "preguntas",
-   "after": "resenas"
+   "after": "resenas",
+   "r3": "oferta"
   },
   "first3_before": "Frase emotiva, pero no dice «inglés» hasta el subtítulo, que queda en el borde de la pantalla. Duda.",
   "first3_after": "«Aprende el inglés de tu trabajo en 10 minutos al día»: claro. Ve el botón y «$1, cancela cuando quieras».",
@@ -138,7 +159,25 @@
   ],
   "p_before": 13,
   "p_after": 18,
-  "mobile": true
+  "mobile": true,
+  "r3": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": -1,
+   "F5": 0,
+   "persist": {
+    "cara": -2,
+    "resenas": -3,
+    "relevancia": -1
+   },
+   "demo": 3,
+   "tf": 0,
+   "fundador": 1,
+   "progreso": 0
+  },
+  "p_r3": 22,
+  "r3_nota": "Ya probó apps: le sorprende que cada visita traiga ejercicios distintos y que lo del «cover my shift» le sirva para el capataz. Se queda a jugar «Otra lección». $15/$35: «depende del trabajo». Sigue sin ver cara del fundador."
  },
  {
   "id": "p3",
@@ -183,7 +222,8 @@
   },
   "scroll_away": {
    "before": "como-funciona",
-   "after": "oferta"
+   "after": "oferta",
+   "r3": "cierre"
   },
   "first3_before": "«Qué bonito». Ve el kicker «Inglés para Ganar Más» y entiende por el anuncio. Busca el botón y no está.",
   "first3_after": "Titular claro, botón verde grande en la primera pantalla. Toca la demo o el botón.",
@@ -198,7 +238,25 @@
   ],
   "p_before": 23,
   "p_after": 28,
-  "mobile": true
+  "mobile": true,
+  "r3": {
+   "F1": 0,
+   "F2": 0,
+   "F3": 0,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "temario": -2,
+    "pago": -1,
+    "cara": -1
+   },
+   "demo": 2,
+   "tf": 2,
+   "fundador": 0,
+   "progreso": 0
+  },
+  "p_r3": 32,
+  "r3_nota": "Impulsiva: termina la prueba en 50 s, 35 XP y toca «Empezar por $1» en el final de la prueba. El $35 al lado del $15 le gusta como meta."
  },
  {
   "id": "p4",
@@ -239,7 +297,8 @@
   },
   "scroll_away": {
    "before": "dolor",
-   "after": "oferta"
+   "after": "oferta",
+   "r3": "oferta"
   },
   "first3_before": "«¿Qué es esto?» Letras grandes, pero no hay botón ni nada que le diga qué hacer.",
   "first3_after": "Entiende que es un curso de inglés y que cuesta $1. Aún así, la tarjeta le frena.",
@@ -259,7 +318,24 @@
   ],
   "p_before": 2,
   "p_after": 8,
-  "mobile": true
+  "mobile": true,
+  "r3": {
+   "F1": -1,
+   "F2": 0,
+   "F3": -1,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "pago": -4,
+    "cara": -2
+   },
+   "demo": 1,
+   "tf": 0,
+   "fundador": 1,
+   "progreso": 0
+  },
+  "p_r3": 10,
+  "r3_nota": "La nieta le ayuda a tocar. Le gusta oír el audio, pero el ejercicio de «decirlo en voz alta» le da vergüenza y lo salta con «Ya lo dije». No confía en las tarjetas por internet: eso no cambia."
  },
  {
   "id": "p5",
@@ -304,7 +380,8 @@
   },
   "scroll_away": {
    "before": "oferta",
-   "after": "oferta"
+   "after": "oferta",
+   "r3": "oferta"
   },
   "first3_before": "Le atrae «$1»; tarda en entender de qué es porque el titular es emocional.",
   "first3_after": "«Inglés para trabajar, $1». Botón visible. Lo toca si el pago la deja usar débito.",
@@ -322,7 +399,24 @@
   ],
   "p_before": 15,
   "p_after": 21,
-  "mobile": true
+  "mobile": true,
+  "r3": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "pago": -4,
+    "precio": -2
+   },
+   "demo": 3,
+   "tf": 1,
+   "fundador": 1,
+   "progreso": 0
+  },
+  "p_r3": 26,
+  "r3_nota": "Mesera: «Can I get…?» y «fifteen/fifty» son exactamente su trabajo. Siente que probó el producto antes de pagar. Mira el precio de la oferta igual."
  },
  {
   "id": "p6",
@@ -369,7 +463,8 @@
   },
   "scroll_away": {
    "before": "oferta",
-   "after": "oferta"
+   "after": "oferta",
+   "r3": "oferta"
   },
   "first3_before": "Titular emocional pero vago. No sabe si es para su trabajo.",
   "first3_after": "«El inglés de tu trabajo» le habla. Sigue sin ver nada de camioneros.",
@@ -395,7 +490,25 @@
   ],
   "p_before": 11,
   "p_after": 17,
-  "mobile": true
+  "mobile": true,
+  "r3": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": -1,
+   "F5": 0,
+   "persist": {
+    "relevancia": -3,
+    "audio": -2,
+    "cara": -2
+   },
+   "demo": 2,
+   "tf": 1,
+   "fundador": 1,
+   "progreso": 0
+  },
+  "p_r3": 21,
+  "r3_nota": "Camionero: la prueba le enseña a entender al jefe por teléfono; piensa «esto sí es de trabajar». Sigue preguntando si hay inglés de camioneros. Desconfía de «gurús», pero el fundador habla en primera persona y sin promesas."
  },
  {
   "id": "p7",
@@ -442,7 +555,8 @@
   },
   "scroll_away": {
    "before": "preguntas",
-   "after": "preguntas"
+   "after": "preguntas",
+   "r3": "preguntas"
   },
   "first3_before": "Le gusta el estilo; no ve cuánto cuesta ni dónde tocar.",
   "first3_after": "Claro y directo; el botón y el precio están a la vista.",
@@ -460,7 +574,25 @@
   ],
   "p_before": 16,
   "p_after": 23,
-  "mobile": true
+  "mobile": true,
+  "r3": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": 0,
+   "F5": 0,
+   "persist": {
+    "bonus": -2,
+    "cara": -2,
+    "pago": -2
+   },
+   "demo": 2,
+   "tf": 2,
+   "fundador": 1,
+   "progreso": 0
+  },
+  "p_r3": 28,
+  "r3_nota": "Limpieza: las 3 frases para un cliente molesto le tocan de cerca. $15/$35: se ve en el «antes»; con clientes que hablan inglés cobraría más."
  },
  {
   "id": "p8",
@@ -501,7 +633,8 @@
   },
   "scroll_away": {
    "before": "dolor",
-   "after": "resenas"
+   "after": "resenas",
+   "r3": "oferta"
   },
   "first3_before": "Ve una foto triste y una frase larga; ningún botón. Siguiente video.",
   "first3_after": "Titular, botón verde y «$1» en la misma pantalla. Le da una oportunidad.",
@@ -521,7 +654,24 @@
   ],
   "p_before": 12,
   "p_after": 19,
-  "mobile": true
+  "mobile": true,
+  "r3": {
+   "F1": -1,
+   "F2": 0,
+   "F3": 0,
+   "F4": 0,
+   "F5": -1,
+   "persist": {
+    "resenas": -3,
+    "cara": -2
+   },
+   "demo": 3,
+   "tf": 0,
+   "fundador": 1,
+   "progreso": 0
+  },
+  "p_r3": 23,
+  "r3_nota": "Cree que los testimonios son falsos: la prueba no es un testimonio, es algo que él mismo hace, y eso sí lo cree. $35 lo descarta como ejemplo."
  },
  {
   "id": "p9",
@@ -570,7 +720,8 @@
   },
   "scroll_away": {
    "before": "oferta",
-   "after": "oferta"
+   "after": "oferta",
+   "r3": "oferta"
   },
   "first3_before": "Se ve profesional, pero no queda claro el producto hasta leer el subtítulo.",
   "first3_after": "«Aprende el inglés de tu trabajo»: queda claro.",
@@ -593,7 +744,26 @@
   ],
   "p_before": 14,
   "p_after": 19,
-  "mobile": false
+  "mobile": false,
+  "r3": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": -1,
+   "F5": 0,
+   "persist": {
+    "cara": -4,
+    "temario": -3,
+    "resenas": -1,
+    "pago": -1
+   },
+   "demo": 1,
+   "tf": 1,
+   "fundador": 2,
+   "progreso": 0
+  },
+  "p_r3": 23,
+  "r3_nota": "Busca seriedad: la prueba le parece bien hecha, y ahora hay un nombre, Kelffren, detrás. Sigue sin foto ni credenciales y sin temario completo."
  },
  {
   "id": "p10",
@@ -640,7 +810,8 @@
   },
   "scroll_away": {
    "before": "oferta",
-   "after": "oferta"
+   "after": "oferta",
+   "r3": "oferta"
   },
   "first3_before": "Claro en escritorio, emocional.",
   "first3_after": "Claro y directo.",
@@ -663,6 +834,24 @@
   ],
   "p_before": 12,
   "p_after": 17,
-  "mobile": false
+  "mobile": false,
+  "r3": {
+   "F1": 0,
+   "F2": 0,
+   "F3": -1,
+   "F4": -1,
+   "F5": 0,
+   "persist": {
+    "cara": -3,
+    "relevancia": -1,
+    "comparacion": -3
+   },
+   "demo": 2,
+   "tf": 0,
+   "fundador": 1,
+   "progreso": 0
+  },
+  "p_r3": 20,
+  "r3_nota": "Compara con YouTube: admite que en YouTube no practica ni recibe corrección. $35 no le convence. Quiere ver quién es Kelffren."
  }
 ]
