@@ -1,0 +1,27 @@
+/* Visual lesson editor (admin). Same dark palette as the player. */
+.ed{font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;color:#f3f6f8;max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 120px}
+.ed h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.02em}.ed h2{font-size:18px;margin:22px 0 10px}
+.ed .muted{color:#9aa7b1;font-size:14px;line-height:1.45}
+.ed-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ed button,.ed select,.ed input,.ed textarea{font:inherit;color:inherit}
+.ed-btn{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);cursor:pointer}
+.ed-btn.primary{background:linear-gradient(135deg,#4cc2ff,#38a1ff);color:#04121b;border:0;font-weight:700}
+.ed-btn.danger{border-color:rgba(255,107,107,.5);color:#ffb4b4}
+.ed-card{border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(255,255,255,.04);padding:14px;margin-bottom:12px}
+.ed-card.open{border-color:rgba(76,194,255,.45)}
+.ed-ex-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ed-ex-head strong{flex:1;min-width:140px}
+.ed-type{font-size:11px;letter-spacing:.08em;color:#4cc2ff;font-weight:700;text-transform:uppercase}
+.ed-icon{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:transparent;cursor:pointer}
+.ed-field{display:grid;gap:4px;margin:8px 0}
+.ed-field>span{font-size:12px;color:#9aa7b1;font-weight:600}
+.ed-field input,.ed-field textarea,.ed-field select{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:9px 10px;font-size:16px}
+.ed-field textarea{min-height:64px;resize:vertical}
+.ed-group{border-left:2px solid rgba(76,194,255,.3);padding-left:10px;margin:8px 0}
+.ed-row{display:flex;gap:6px;align-items:flex-start}.ed-row>.ed-group,.ed-row>.ed-field{flex:1}
+.ed-errors{border-radius:14px;padding:10px 14px;margin:12px 0;font-size:14px}
+.ed-errors.ok{background:rgba(52,211,153,.12);color:#9ff0cf}.ed-errors.ko{background:rgba(255,107,107,.12);color:#ffc4c4}
+.ed-errors ul{margin:6px 0 0;padding-left:18px}
+.ed-drafts{display:grid;gap:8px}
+.ed-preview{position:fixed;inset:0;z-index:20;background:#0b0f12;overflow:auto}
+.ed-deny{max-width:420px;margin:80px auto;padding:20px;text-align:center}

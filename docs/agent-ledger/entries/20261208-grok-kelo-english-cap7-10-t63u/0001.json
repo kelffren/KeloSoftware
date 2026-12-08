@@ -1,0 +1,30 @@
+{
+  "task": "20261208-grok-kelo-english-cap7-10-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-english-cap7-10",
+  "base": "532f58cea15bd8ad76666b8b5b4d6f91c78e65dc",
+  "summary": "KELO English capítulos 7–10 jugables en ritmo rápido: fin de la unidad 1 con el jefe Mrs. Johnson y su certificado",
+  "paths": [
+    "scripts/build-kelo-english-lessons.py",
+    "site/academy/learn/",
+    "packages/kelo-learn/",
+    "packages/kelo-visual/",
+    "site/shared/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-speaking-engines-t60u/0002"
+  ],
+  "next": "Datos 7–10, jefe con certificado, audio, pruebas, docs",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T08:10:22.706Z",
+  "previous": null
+}

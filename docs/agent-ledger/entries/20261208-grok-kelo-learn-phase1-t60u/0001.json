@@ -1,0 +1,32 @@
+{
+  "task": "20261208-grok-kelo-learn-phase1-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-phase1",
+  "base": "ce478dff9a54bd5814a9abc33450f9035ebf726c",
+  "summary": "KELO Interactive Learning Engine fase 1: paquete kelo-learn (registro de ejercicios, esquema JSON de lección, runner con vidas, XP y dominio), 10 ejercicios esenciales y lecciones reales Taller mecánico (inglés) y Objeciones (ventas)",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/kelo-learn/",
+    "site/academy/learn/",
+    "site/academy/explore.mjs",
+    "site/academy/learn-card.mjs",
+    "scripts/sync-kelo-shared.mjs",
+    "scripts/visual/collect-speech.mjs",
+    "packages/kelo-visual/src/speech/",
+    "site/shared/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Crear paquete, ejercicios, lecciones, pruebas unitarias y de navegador; PR, merge y Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T06:27:00.458Z",
+  "previous": null
+}

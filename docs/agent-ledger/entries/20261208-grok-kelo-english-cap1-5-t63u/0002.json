@@ -1,0 +1,50 @@
+{
+  "task": "20261208-grok-kelo-english-cap1-5-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-english-cap1-5",
+  "base": "7fd7da3d6751c6eda2f524590d7be0588d792af0",
+  "summary": "KELO English capítulos 1–5 jugables en ritmo rápido, generados desde el mapa del curso, con turnos en voz alta y audio gTTS",
+  "paths": [
+    "scripts/build-kelo-english-lessons.py",
+    "site/academy/learn/",
+    "packages/kelo-visual/",
+    "packages/kelo-learn/",
+    "site/shared/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "scripts/build-kelo-english-lessons.py: genera en-cap-NN.json desde content/kelo-english/curriculum.json con --check",
+    "Lecciones en-cap-01…05 (68 micro-pasos, pace rapid) primeras en index.json; ui.js muestra el cliffhanger chapter.next al terminar",
+    "Audio: 188 clips gTTS (55 nuevos); docs README, KELO-LEARN-ENGINE, ROADMAP, PROJECT_MEMORY, mapa maestro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "246 pass, 0 fail (4 nuevas en tests/kelo-english-lessons.test.mjs)"
+    },
+    {
+      "command": "python3 tests/learn-english-chapters-browser.py",
+      "result": "PASS",
+      "evidence": "capítulos 1–5 a 390x844, 68 micro-pasos con avance automático, simulaciones, cliffhanger, progreso guardado"
+    },
+    {
+      "command": "python3 tests/learn-browser.py && python3 tests/learn-engines-browser.py && python3 tests/learn-editor-browser.py",
+      "result": "PASS",
+      "evidence": "sin regresiones"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-cap1-5-t63u/0001"
+  ],
+  "next": "Capítulos 6–10; más motores de habla y retención",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T07:53:14.600Z",
+  "previous": "f09cd58b1f823730693d70b26f3947e6a9ced5b8fb127ef6d85ee695bc402874"
+}

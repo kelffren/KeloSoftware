@@ -1,0 +1,31 @@
+{
+  "task": "20261208-grok-kelo-learn-sims-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-sims",
+  "base": "f826bec79bdf1e2800bc38e859b438a1f52afb8c",
+  "summary": "KELO Learn fase 4: simuladores de WhatsApp, llamada (TTS + Web Speech con respaldo escrito), atención al cliente y negociación como tipos de ejercicio, con lecciones reales en inglés y ventas",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/kelo-learn/",
+    "site/academy/learn/",
+    "scripts/visual/collect-speech.mjs",
+    "packages/kelo-visual/src/speech/",
+    "site/shared/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-adaptive-t60u/0002"
+  ],
+  "next": "4 motores de simulación, 2 lecciones, audio, pruebas",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T06:51:43.032Z",
+  "previous": null
+}

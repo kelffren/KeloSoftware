@@ -1,0 +1,324 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "pronunciacion-errores-comunes",
+  "course": "KELO English",
+  "section": "Oído y errores típicos",
+  "title": "Sonidos y errores que delatan al hispanohablante",
+  "goal": "Distinguir sonidos que el español no tiene y corregir los errores más comunes al hablar inglés.",
+  "lang": "en-US",
+  "minutes": 5,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "exercises": [
+    {
+      "id": "pares-i",
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "i corta o i larga",
+      "prompt": "¿Qué palabra oíste? Decide rápido.",
+      "tip": "«sheep» alarga la i (ii); «ship» es corta y relajada.",
+      "rounds": [
+        {
+          "a": "ship",
+          "b": "sheep",
+          "play": "b"
+        },
+        {
+          "a": "live",
+          "b": "leave",
+          "play": "a"
+        },
+        {
+          "a": "sit",
+          "b": "seat",
+          "play": "b"
+        },
+        {
+          "a": "full",
+          "b": "fool",
+          "play": "a"
+        }
+      ],
+      "explain": "El español tiene una sola i y una sola u. En inglés la duración cambia la palabra: ship (barco) ≠ sheep (oveja), full (lleno) ≠ fool (tonto).",
+      "difficulty": 2
+    },
+    {
+      "id": "pares-v",
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "b y v",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "La v inglesa vibra: dientes de arriba sobre el labio de abajo.",
+      "rounds": [
+        {
+          "a": "very",
+          "b": "berry",
+          "play": "a"
+        },
+        {
+          "a": "vest",
+          "b": "best",
+          "play": "b"
+        },
+        {
+          "a": "van",
+          "b": "ban",
+          "play": "a"
+        }
+      ],
+      "explain": "En inglés v y b son sonidos distintos: very (muy) ≠ berry (baya). La v se hace con los dientes sobre el labio.",
+      "difficulty": 2
+    },
+    {
+      "id": "error-edad",
+      "type": "error-spot",
+      "scene": "ERROR TÍPICO",
+      "title": "La edad",
+      "prompt": "Toca la palabra incorrecta.",
+      "text": "I have 25 years.",
+      "errors": [
+        1
+      ],
+      "fix": "I am 25 years old.",
+      "explain": "La edad en inglés se dice con «to be»: I am 25 (years old). «Tener años» es un calco del español.",
+      "hint": "En inglés no «tienes» años: los «eres»."
+    },
+    {
+      "id": "error-dont",
+      "type": "error-spot",
+      "scene": "ERROR TÍPICO",
+      "title": "Tercera persona",
+      "prompt": "Toca la palabra incorrecta.",
+      "text": "She don't like coffee.",
+      "errors": [
+        1
+      ],
+      "fix": "She doesn't like coffee.",
+      "explain": "Con he, she e it el auxiliar es «does»: she doesn't like coffee."
+    },
+    {
+      "id": "rapido-cafe",
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Inglés de la calle",
+      "say": "Do you want to grab a coffee?",
+      "rate": 1.3,
+      "options": [
+        "¿Quieres ir a tomar un café?",
+        "¿Quieres comprar una cafetera?",
+        "¿Te gusta el café?"
+      ],
+      "answer": 0,
+      "explain": "«Grab a coffee» = ir a tomar un café rápido. A velocidad real, «want to» suena casi «wanna»."
+    },
+    {
+      "id": "rapido-ok",
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Respuesta rápida",
+      "say": "I'll be there in five minutes.",
+      "rate": 1.4,
+      "options": [
+        "Llego en cinco minutos.",
+        "Estuve allí cinco minutos.",
+        "Son las cinco."
+      ],
+      "answer": 0,
+      "explain": "«I'll be there in…» = llego en… «I'll» es la contracción de «I will»."
+    },
+    {
+      "id": "auto-motor",
+      "type": "hotspot",
+      "scene": "VOCABULARIO VISUAL",
+      "title": "El coche",
+      "prompt": "Toca: the engine",
+      "say": "the engine",
+      "image": "media/car-parts.webp",
+      "alt": "Coche visto de lado con el capó cortado y el motor a la vista",
+      "zones": [
+        {
+          "id": "headlight",
+          "label": "headlight",
+          "x": 3,
+          "y": 45,
+          "w": 12,
+          "h": 10
+        },
+        {
+          "id": "wheel",
+          "label": "front wheel",
+          "x": 16,
+          "y": 55,
+          "w": 14,
+          "h": 17
+        },
+        {
+          "id": "engine",
+          "label": "engine",
+          "x": 33,
+          "y": 45,
+          "w": 21,
+          "h": 19
+        },
+        {
+          "id": "rear-wheel",
+          "label": "rear wheel",
+          "x": 75,
+          "y": 55,
+          "w": 15,
+          "h": 17
+        }
+      ],
+      "answer": "engine",
+      "explain": "The engine = el motor. Útil en el taller: «There is a problem with the engine»."
+    },
+    {
+      "id": "auto-faro",
+      "type": "hotspot",
+      "scene": "VOCABULARIO VISUAL",
+      "title": "El coche",
+      "prompt": "Toca: the headlight",
+      "say": "the headlight",
+      "image": "media/car-parts.webp",
+      "alt": "Coche visto de lado con el capó cortado y el motor a la vista",
+      "zones": [
+        {
+          "id": "headlight",
+          "label": "headlight",
+          "x": 3,
+          "y": 45,
+          "w": 12,
+          "h": 10
+        },
+        {
+          "id": "wheel",
+          "label": "front wheel",
+          "x": 16,
+          "y": 55,
+          "w": 14,
+          "h": 17
+        },
+        {
+          "id": "engine",
+          "label": "engine",
+          "x": 33,
+          "y": 45,
+          "w": 21,
+          "h": 19
+        },
+        {
+          "id": "rear-wheel",
+          "label": "rear wheel",
+          "x": 75,
+          "y": 55,
+          "w": 15,
+          "h": 17
+        }
+      ],
+      "answer": "headlight",
+      "explain": "The headlight = el faro. «My headlight is broken» = tengo un faro roto."
+    },
+    {
+      "id": "falsos-amigos",
+      "type": "classify",
+      "scene": "FALSOS AMIGOS",
+      "title": "¿Significa lo que parece?",
+      "prompt": "Toca una frase y luego su categoría.",
+      "categories": [
+        "Significa lo que parece",
+        "Falso amigo"
+      ],
+      "items": [
+        {
+          "text": "hospital = hospital",
+          "category": 0
+        },
+        {
+          "text": "embarrassed = embarazada",
+          "category": 1
+        },
+        {
+          "text": "actually = actualmente",
+          "category": 1
+        },
+        {
+          "text": "important = importante",
+          "category": 0
+        },
+        {
+          "text": "library = librería",
+          "category": 1
+        }
+      ],
+      "explain": "embarrassed = avergonzado; actually = en realidad; library = biblioteca. Los demás sí coinciden.",
+      "hint": "Tres de las cinco son trampa."
+    },
+    {
+      "id": "to-be",
+      "type": "drag-drop",
+      "scene": "ESTRUCTURA",
+      "title": "am / is / are",
+      "prompt": "Lleva cada verbo a su frase (arrastra o toca).",
+      "targets": [
+        {
+          "label": "I ___ 25 years old.",
+          "answer": "am"
+        },
+        {
+          "label": "She ___ a nurse.",
+          "answer": "is"
+        },
+        {
+          "label": "They ___ from Mexico.",
+          "answer": "are"
+        }
+      ],
+      "chips": [
+        "am",
+        "is",
+        "are",
+        "have"
+      ],
+      "explain": "I am · he/she/it is · you/we/they are. «Have» no va en ninguna: la edad y la profesión van con «to be»."
+    },
+    {
+      "id": "repite",
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "Nice to meet you.",
+      "tip": "Une las palabras: «nais-tu-mí-chu». La t + y suena «ch».",
+      "explain": "En inglés hablado las palabras se encadenan: «meet you» suena «mí-chu»."
+    },
+    {
+      "id": "explica-edad",
+      "type": "explain",
+      "scene": "DOMINIO",
+      "title": "Explícalo tú",
+      "prompt": "Explica con tus palabras por qué «I have 25 years» está mal y cómo se dice bien.",
+      "concepts": [
+        [
+          "to be",
+          "be ",
+          "am",
+          "verbo ser",
+          "verbo estar"
+        ],
+        [
+          "have",
+          "tener",
+          "tengo"
+        ],
+        [
+          "years old",
+          "old",
+          "edad"
+        ]
+      ],
+      "min": 2,
+      "model": "En inglés la edad se dice con el verbo to be, no con have (tener): I am 25 years old.",
+      "explain": "Explicar una regla con tus palabras la fija mejor que leerla. Lo clave: edad = to be (I am 25 years old)."
+    }
+  ]
+}

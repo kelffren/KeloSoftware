@@ -1,0 +1,50 @@
+{
+  "task": "20261208-grok-kelo-learn-speaking-engines-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-learn-speaking-engines",
+  "base": "bd26ecb999184f2ad19ad028ca1652a82ad5692a",
+  "summary": "KELO Learn fase 6 lote 1: 6 motores de habla y retención (29 tipos en vivo) usados en el capítulo 6 jugable de KELO English",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/",
+    "site/academy/learn/",
+    "scripts/",
+    "packages/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "exercises/: timed-answer, translate, build-dialogue, listen-answer, picture-word, sentence-transform (ENGINES_3) con plantillas, etiquetas del editor y estilos",
+    "build-kelo-english-lessons.py: capítulo 6 «En la bodega» (en-cap-06, 20 micro-pasos, service-sim) con pasos propios 'more'",
+    "Audio 200 clips gTTS; docs README, KELO-LEARN-ENGINE, ROADMAP, PROJECT_MEMORY, mapa maestro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "251 pass, 0 fail (5 nuevas en tests/kelo-learn-speaking.test.mjs)"
+    },
+    {
+      "command": "python3 tests/learn-english-chapters-browser.py",
+      "result": "PASS",
+      "evidence": "capítulos 1–6 a 390x844, 88 micro-pasos con avance automático, los 6 motores nuevos jugados en el capítulo 6"
+    },
+    {
+      "command": "python3 tests/learn-browser.py && python3 tests/learn-engines-browser.py && python3 tests/learn-editor-browser.py",
+      "result": "PASS",
+      "evidence": "sin regresiones"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-speaking-engines-t60u/0001"
+  ],
+  "next": "Capítulos 7–10 y motores restantes hasta 50",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T08:04:30.491Z",
+  "previous": "f5d79dbcb882c66a6b805db19825ba63bf0e0cf4d268dd826e1803770062df77"
+}

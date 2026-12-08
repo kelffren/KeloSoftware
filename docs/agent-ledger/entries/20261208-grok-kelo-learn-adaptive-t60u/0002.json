@@ -1,0 +1,49 @@
+{
+  "task": "20261208-grok-kelo-learn-adaptive-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-learn-adaptive",
+  "base": "89f08309703927f95f15b59dd9233042f67f4d38",
+  "summary": "Fase 3 de KELO Learn: memoria SM-2 por ejercicio, sesión adaptada, pista guiada, Repaso inteligente y puntos débiles",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/kelo-learn/",
+    "site/academy/learn/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "adaptive.js: quality, updateItem SM-2, updateMemory, skillOf, planLesson (mínimo 5, orden de autor, assist), dueItems, reviewLesson (8 vencidos), weakSpots",
+    "runner cuenta fallos seguidos; ui abre la pista tras 2 fallos o en ejercicios débiles y muestra «Sesión adaptada»",
+    "progress.mjs guarda learn.memory y reviewXp; app.mjs con tarjeta Repaso inteligente, puntos débiles y nivel por lección",
+    "Lecciones con difficulty y hint; esquema valida ambos; README y docs"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "218 pass, 0 fail (8 nuevas en tests/kelo-learn-adaptive.test.mjs)"
+    },
+    {
+      "command": "python3 tests/learn-browser.py",
+      "result": "PASS",
+      "evidence": "390x844: memoria 20 ejercicios, repetición adaptada 5/10, repaso inteligente de 8 vencidos y quedan 12"
+    },
+    {
+      "command": "node scripts/sync-kelo-shared.mjs --check",
+      "result": "PASS",
+      "evidence": "site/shared in sync"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-phase1-t60u/0002"
+  ],
+  "next": "Fase 4: simulaciones WhatsApp, llamada, atención al cliente y negociación",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T06:47:20.509Z",
+  "previous": "0d4f5e7b7e4f019cfa51f021f222608d5e9b13f9ea7d5d142cfdc159d0aa8f88"
+}

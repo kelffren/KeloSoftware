@@ -1,0 +1,28 @@
+{
+  "task": "20261208-grok-kelo-learn-adaptive-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-adaptive",
+  "base": "89f08309703927f95f15b59dd9233042f67f4d38",
+  "summary": "KELO Learn fase 3: dificultad adaptativa y repetición espaciada por ejercicio, local, sobre el almacén de Academy",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/kelo-learn/",
+    "site/academy/learn/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-phase1-t60u/0002"
+  ],
+  "next": "adaptive.js (memoria por ejercicio SM-2, plan de sesión, repaso inteligente, puntos débiles) + UI + pruebas",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T06:42:44.449Z",
+  "previous": null
+}

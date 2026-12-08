@@ -129,4 +129,20 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 
 - 2026-12-06 UTC: PR #123, Modular checks 47646293966 PASS (Chromium 320/390/1280, 10/10 Node, Academy y Turbo), Inbox CI 47646293964 PASS. El verificador global Agent Ledger 47646293999 falla por FINISH ajeno preexistente `20261206-muse-academy-cinematic-english-05/0002` sin tests; historial ajeno preservado. Validación propia aislada; recepción real en iPhone pendiente.
 
+- KELO Learn (2026-12-08): fase 1 hecha (motor + 10 ejercicios + 2 lecciones). Siguiente: fase 3 adaptativa/SRS por ejercicio, fase 4 simulaciones (WhatsApp, llamada, atención, negociación), fase 2 editor visual admin, después los 50 motores. Unificar XP con Academy tras PR #125. [Guía](KELO-LEARN-ENGINE.md).
+
+- KELO Learn fase 3 hecha (2026-12-08): adaptativo + repaso espaciado por ejercicio, local. Siguiente: fase 4 simulaciones (WhatsApp, llamada, atención, negociación) y fase 2 editor admin.
+
+- KELO Learn fase 4 hecha (2026-12-08): 4 simuladores y 2 lecciones. Siguiente: fase 2 editor visual admin; después más motores (hasta 50) y experiencia cinematográfica.
+
+- KELO Learn fase 2 hecha (2026-12-08): editor admin con vista previa e import/export. Pendiente: publicar lecciones desde el editor a un backend (Supabase) y más motores hacia los 50.
+
+- KELO Learn motores fase 5 (2026-12-08): 9 motores más (23 de 50) y ritmo rápido con avance automático < 0,5 s (regla t64u). Siguiente: convertir el mapa KELO English 1–100 en lecciones `pace: rapid`, `cinematic-scene` tras PR #125, motores restantes.
+
+- KELO English capítulos 1–5 jugables (2026-12-08): `scripts/build-kelo-english-lessons.py` → `en-cap-01…05` en ritmo rápido con audio gTTS. Siguiente: capítulos 6–10 y más motores de habla.
+- KELO Learn fase 6 lote 1 (2026-12-08): 6 motores de habla y retención (29 de 50) y capítulo 6 jugable. Siguiente: capítulos 7–10 y motores restantes (roleplay por voz, completar audio, memoria visual…).
+- KELO English unidad 1 completa (2026-12-08): capítulos 7–10 con jefe final y certificado real (solo al aprobar). Siguiente: tipos 30–50 en lotes de 7.
+- KELO Learn fase 6 lote 3 (2026-12-08): 7 motores visuales y de recuerdo (36 tipos) en el repaso visual de la unidad 1.
+- KELO Learn fase 6 lote 4 (2026-12-08): 9 motores de práctica y voz (45 tipos) en el repaso práctico de la unidad 1. Siguiente: dominio avanzado (orden 41–44, 46–50).
+- KELO Learn fase 6 completa (2026-12-08): 9 motores de dominio avanzado en el examen de la unidad 1; los 50 tipos de la orden en vivo (54 registrados). Siguiente: unidad 2 (capítulos 11–20) usando todos los tipos.
 - Academy · Cinematic English integrado (2026-12-06 UTC): Episodio 1 comparte el estado invitado de Academy; +10 XP una sola vez por episodio aprobado, frases al repaso 1/2/4/8…30 días y progreso visible en Explorar/Mi aprendizaje/Repasar. PR #125. Evidencia local: 54/54 Academy, 6/6 Explore y recorrido headless Chrome PASS; CI/Pages e iPhone físico pendientes. Siguiente: renderizar escenas desde el JSON (hoy el reproductor usa guion inline), unificar los 15 pasos con las 14 escenas del piloto y producir la temporada 1.

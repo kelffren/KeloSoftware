@@ -1,0 +1,73 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "ventas-cierre-whatsapp",
+  "course": "Ventas prácticas",
+  "section": "Simulaciones",
+  "title": "Del WhatsApp al cierre",
+  "goal": "Convertir un mensaje de WhatsApp en una llamada, resolver una reclamación y negociar un descuento sin perder margen.",
+  "lang": "es-ES",
+  "minutes": 8,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "exercises": [
+    {"id": "lead-whatsapp", "type": "chat-sim", "scene": "SIMULACIÓN · WHATSAPP", "difficulty": 2,
+     "prompt": "Una persona escribe a tu negocio de software de reservas. Consigue una llamada.",
+     "contact": {"name": "Laura · Peluquería Brillo", "status": "en línea"},
+     "context": [{"from": "them", "text": "Hola, vi vuestro anuncio 👋"}],
+     "turns": [
+       {"them": "¿Cuánto cuesta el programa de citas?", "replies": [
+         {"text": "¡Hola Laura! Depende de cuántas personas trabajen contigo. ¿Cuántas sois en la peluquería?", "quality": "best", "reply": "Somos 3 y ahora apuntamos todo en una libreta."},
+         {"text": "49 € al mes.", "quality": "ok", "reply": "Uf, vale, lo pensaré."},
+         {"text": "Te paso el catálogo completo de 40 páginas.", "quality": "bad", "reply": "Vale… ya lo miraré."}]},
+       {"them": "¿Y eso me sirve a mí?", "replies": [
+         {"text": "Sí: tus clientas reservan solas por WhatsApp y te llegan recordatorios. ¿Te va bien una llamada de 10 minutos mañana a las 11?", "quality": "best", "reply": "¡Perfecto, mañana a las 11!"},
+         {"text": "Claro, sirve para todo.", "quality": "ok", "reply": "Bueno, ya te diré."},
+         {"text": "Si no lo compras hoy, sube el precio.", "quality": "bad", "reply": "Mejor no, gracias."}]}
+     ],
+     "explain": "Por WhatsApp no sueltes el precio sin contexto: pregunta, conecta con su problema (la libreta) y propone un siguiente paso concreto con día y hora."},
+    {"id": "llamada-seguimiento", "type": "call-sim", "scene": "SIMULACIÓN · LLAMADA", "difficulty": 3, "lang": "es-ES",
+     "prompt": "Es la llamada con Laura. Escucha y responde hablando o escribiendo.",
+     "contact": {"name": "Laura", "status": "Peluquería Brillo"},
+     "hint": "Saluda por su nombre, pregunta por su día a día y termina proponiendo una prueba.",
+     "turns": [
+       {"say": "¿Hola? Soy Laura, de la peluquería.", "task": "Salúdala por su nombre y di quién eres", "accept": [["hola", "laura"], ["buenos dias", "laura"]], "model": "Hola Laura, soy Ana de KELO, gracias por atenderme."},
+       {"say": "Te cuento: perdemos muchas citas porque la gente se olvida.", "task": "Pregunta cuántas citas pierden a la semana", "accept": [["cuantas", "semana"], ["cuantas", "citas"]], "model": "¿Cuántas citas perdéis más o menos a la semana?"},
+       {"say": "Unas cinco por semana, más o menos.", "task": "Propón una prueba gratis de una semana", "accept": [["prueba", "semana"], ["prob", "semana"], ["gratis", "semana"]], "model": "¿Te parece si lo probáis gratis una semana y medimos cuántas citas recuperáis?"}
+     ],
+     "explain": "En la llamada: saludo con nombre, pregunta que cuantifique el problema y propuesta de prueba medible."},
+    {"id": "reclamacion", "type": "service-sim", "scene": "SIMULACIÓN · ATENCIÓN", "difficulty": 2,
+     "prompt": "Un cliente reclama porque le cobraron dos veces. Lleva su satisfacción al 70 %.",
+     "contact": {"name": "Jorge", "status": "Cliente · factura 1093"},
+     "meters": [{"id": "sat", "label": "Satisfacción", "start": 25, "target": 70, "better": "up", "unit": " %"}],
+     "turns": [
+       {"them": "¡Me habéis cobrado la cuota dos veces este mes!", "replies": [
+         {"text": "Tienes toda la razón en estar molesto, Jorge. Lo reviso ahora mismo contigo.", "quality": "best", "reply": "Vale, gracias por mirarlo.", "effects": {"sat": 20}},
+         {"text": "Eso es cosa del banco.", "quality": "bad", "reply": "¿En serio? Ya es la segunda vez.", "effects": {"sat": -15}},
+         {"text": "Mándame un correo.", "quality": "ok", "reply": "¿Otra vez esperar?", "effects": {"sat": -5}}]},
+       {"them": "¿Y cuándo me devolvéis el dinero?", "replies": [
+         {"text": "Ya está hecha la devolución: la verás en 3 días hábiles. Además, te dejo este mes sin coste por las molestias.", "quality": "best", "reply": "Así sí. Gracias por resolverlo rápido.", "effects": {"sat": 30}},
+         {"text": "Cuando el sistema lo procese.", "quality": "ok", "reply": "Eso no me dice nada.", "effects": {"sat": 0}},
+         {"text": "No se puede devolver.", "quality": "bad", "reply": "Pues me doy de baja.", "effects": {"sat": -25}}]}
+     ],
+     "outcome": {"win": "Jorge se queda como cliente y lo cuenta bien.", "lose": "Jorge pide la baja."},
+     "explain": "Reclamación: valida la emoción, actúa en el momento y da plazo concreto; un gesto compensa la molestia."},
+    {"id": "descuento", "type": "negotiation-sim", "scene": "SIMULACIÓN · NEGOCIACIÓN", "difficulty": 3,
+     "prompt": "Laura quiere un 30 % de descuento. Cierra la venta con 15 % o menos y buena relación.",
+     "contact": {"name": "Laura", "status": "Peluquería Brillo"},
+     "meters": [{"id": "disc", "label": "Descuento", "start": 30, "target": 15, "better": "down", "unit": " %", "max": 50}, {"id": "rel", "label": "Relación", "start": 60, "target": 60, "better": "up", "unit": " %"}],
+     "turns": [
+       {"them": "Me encanta, pero si no me haces un 30 % no puedo.", "replies": [
+         {"text": "Entiendo. Si recuperas 5 citas por semana, ¿cuánto supone eso al mes para ti?", "quality": "best", "reply": "Pues… unos 400 €. Vale, igual el 30 % es mucho.", "effects": {"disc": -10, "rel": 5}},
+         {"text": "Vale, 30 %.", "quality": "bad", "reply": "¡Genial!", "effects": {}},
+         {"text": "Imposible, el precio es fijo.", "quality": "ok", "reply": "Pues lo dejamos.", "effects": {"rel": -25}}]},
+       {"them": "¿Qué me puedes ofrecer entonces?", "replies": [
+         {"text": "Si pagas el año por adelantado, te dejo un 10 % y la formación incluida.", "quality": "best", "reply": "Trato hecho, ¡pásame el contrato!", "effects": {"disc": -10, "rel": 5}},
+         {"text": "Un 20 % y no se hable más.", "quality": "ok", "reply": "Vale, 20 %.", "effects": {"disc": -10}},
+         {"text": "Si no aceptas hoy, se acaba la oferta.", "quality": "bad", "reply": "No me gusta que me presionen.", "effects": {"rel": -30}}]}
+     ],
+     "outcome": {"win": "Cierras con 10 % de descuento, pago anual y una clienta contenta.", "lose": "Regalas margen o pierdes la venta."},
+     "explain": "Negociar descuento: cuantifica el valor primero y concede solo a cambio de algo (pago anual)."},
+    {"id": "regla-whatsapp", "type": "true-false", "difficulty": 1, "statement": "Por WhatsApp, lo mejor es responder siempre con el precio en el primer mensaje.", "answer": false, "reasons": ["Sin contexto el precio parece caro; primero pregunta por su necesidad.", "WhatsApp no permite escribir números.", "El precio nunca se dice."], "reason": 0, "explain": "Primero entiende a la persona; el precio llega con contexto de valor."},
+    {"id": "concesion", "type": "flashcard", "difficulty": 1, "front": "Regla de oro al conceder un descuento", "back": "Nunca concedas sin recibir algo a cambio (pago anual, más usuarios, testimonio).", "explain": "Cada concesión debe tener contrapartida."}
+  ]
+}

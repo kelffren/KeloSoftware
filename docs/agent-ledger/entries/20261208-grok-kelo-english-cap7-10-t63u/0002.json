@@ -1,0 +1,50 @@
+{
+  "task": "20261208-grok-kelo-english-cap7-10-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-english-cap7-10",
+  "base": "532f58cea15bd8ad76666b8b5b4d6f91c78e65dc",
+  "summary": "KELO English unidad 1 completa: capítulos 7–10 en ritmo rápido, jefe final con 3 vidas y certificado real guardado en el progreso",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/",
+    "site/academy/learn/",
+    "scripts/",
+    "packages/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "build-kelo-english-lessons.py: capítulos 7 «¿Cuánto cuesta?», 8 «¿Dónde está…?», 9 «¿Qué hora es?» y 10 jefe (misión de 6 turnos, 3 vidas, certificate)",
+    "ui.js: tarjeta .kl-cert al aprobar el jefe; progress.mjs: learn.certificates[id] una sola vez",
+    "Audio 248 clips gTTS; docs README del paquete, KELO-LEARN-ENGINE, ROADMAP, PROJECT_MEMORY, mapa maestro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "252 pass, 0 fail (nueva prueba de jefe y certificado en tests/kelo-english-lessons.test.mjs)"
+    },
+    {
+      "command": "python3 tests/learn-english-chapters-browser.py",
+      "result": "PASS",
+      "evidence": "capítulos 1–10 a 390x844, 155 micro-pasos con avance automático, certificado guardado (capturas en-cap-10-boss.png y en-cap-10-certificate.png)"
+    },
+    {
+      "command": "python3 tests/learn-browser.py",
+      "result": "PASS",
+      "evidence": "sin regresiones, 16 lecciones"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-cap7-10-t63u/0001"
+  ],
+  "next": "Tipos 30–50 en lotes de 7 (lote 1: recall, spot-difference, label-diagram, slider, concept-map, chart-read, word-puzzle)",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T08:18:25.936Z",
+  "previous": "ed19753cf9cf2c7df7afedbedd2280ff26272d6129fdc5fac4a45188e2395a0c"
+}

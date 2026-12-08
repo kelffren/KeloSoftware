@@ -1,0 +1,73 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "hotel-llamada-whatsapp",
+  "course": "KELO English",
+  "section": "Situaciones reales",
+  "title": "Hotel: WhatsApp, llamada y queja",
+  "goal": "Reservar por WhatsApp y por teléfono, atender una queja y negociar una salida tarde, todo en inglés.",
+  "lang": "en-US",
+  "minutes": 8,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "exercises": [
+    {"id": "frases-clave", "type": "flashcard", "difficulty": 1, "front": "I'd like to book a room.", "back": "Me gustaría reservar una habitación.", "say": "I'd like to book a room.", "explain": "«I'd like to…» es la forma educada de pedir algo. «Book» = reservar."},
+    {"id": "whatsapp-reserva", "type": "chat-sim", "scene": "SIMULACIÓN · WHATSAPP", "difficulty": 2,
+     "prompt": "Escribes al hotel por WhatsApp para reservar. Elige cada mensaje.",
+     "contact": {"name": "Riverside Hotel", "status": "en línea"},
+     "context": [{"from": "them", "text": "Hi! Thanks for contacting Riverside Hotel 😊"}],
+     "turns": [
+       {"them": "How can we help you today?", "replies": [
+         {"text": "Hi! Do you have a double room for this Friday and Saturday?", "quality": "best", "reply": "Yes, we do! It's $95 per night, breakfast included."},
+         {"text": "Room.", "quality": "bad", "reply": "Sorry, could you give us more details? 🙂"},
+         {"text": "I want hotel.", "quality": "ok", "reply": "Sure! For which dates?"}]},
+       {"them": "Would you like me to reserve it for you?", "replies": [
+         {"text": "Yes, please. Is parking included?", "quality": "best", "reply": "Parking is free for guests. Reserved! See you on Friday."},
+         {"text": "Maybe.", "quality": "ok", "reply": "No problem, let us know when you decide."},
+         {"text": "Why so expensive?", "quality": "bad", "reply": "That's our standard rate, sorry."}]}
+     ],
+     "explain": "Por escrito: da toda la información en un mensaje (tipo de habitación y fechas) y confirma con «Yes, please»."},
+    {"id": "llamada-recepcion", "type": "call-sim", "scene": "SIMULACIÓN · LLAMADA", "difficulty": 3,
+     "prompt": "Llamas a recepción. Escucha y responde hablando o escribiendo.",
+     "contact": {"name": "Front desk", "status": "Riverside Hotel"},
+     "hint": "Usa «I'd like to…» y di siempre el número de noches.",
+     "turns": [
+       {"say": "Good morning, Riverside Hotel. How can I help you?", "task": "Pide una habitación para dos noches", "accept": [["room", "two nights"], ["room", "2 nights"], ["book", "two nights"]], "model": "I'd like to book a room for two nights."},
+       {"say": "Of course. May I have your name, please?", "task": "Di tu nombre (por ejemplo: My name is Ana Pérez)", "accept": [["my name is"], ["name is"], ["this is"]], "model": "My name is Ana Pérez."},
+       {"say": "Thank you. What time will you arrive?", "task": "Di que llegas a las 6 de la tarde", "accept": [["six"], ["6"]], "model": "I will arrive at six in the evening."}
+     ],
+     "explain": "En una llamada: pide claro («I'd like to book a room for two nights»), di tu nombre con «My name is…» y la hora con «at six»."},
+    {"id": "queja-huesped", "type": "service-sim", "scene": "SIMULACIÓN · ATENCIÓN", "difficulty": 2,
+     "prompt": "Ahora trabajas en recepción. Un huésped llega molesto. Sube su satisfacción al 70 %.",
+     "contact": {"name": "Mr. Lee", "status": "Huésped · habitación 214"},
+     "meters": [{"id": "sat", "label": "Satisfacción", "start": 30, "target": 70, "better": "up", "unit": " %"}],
+     "turns": [
+       {"them": "The air conditioning in my room doesn't work!", "replies": [
+         {"text": "I'm so sorry about that, Mr. Lee. Let me fix it right away.", "quality": "best", "reply": "Thank you. It's really hot in there.", "effects": {"sat": 20}},
+         {"text": "That's not my department.", "quality": "bad", "reply": "Unbelievable…", "effects": {"sat": -20}},
+         {"text": "OK.", "quality": "ok", "reply": "OK? That's it?", "effects": {"sat": -5}}]},
+       {"them": "How long will it take?", "replies": [
+         {"text": "The technician can be there in 15 minutes. Meanwhile, would you like a cold drink at the bar, on us?", "quality": "best", "reply": "That sounds good, thank you.", "effects": {"sat": 25}},
+         {"text": "I don't know.", "quality": "bad", "reply": "That's not very helpful.", "effects": {"sat": -15}},
+         {"text": "Soon.", "quality": "ok", "reply": "How soon?", "effects": {"sat": 0}}]}
+     ],
+     "outcome": {"win": "Mr. Lee se queda tranquilo y deja una buena reseña.", "lose": "Mr. Lee pide hablar con el gerente."},
+     "explain": "Atención al cliente: disculpa con su nombre, solución concreta con tiempo («in 15 minutes») y un gesto amable."},
+    {"id": "salida-tarde", "type": "negotiation-sim", "scene": "SIMULACIÓN · NEGOCIACIÓN", "difficulty": 3,
+     "prompt": "Quieres salir del hotel a las 2 pm sin pagar los $40 de «late checkout». Baja el precio a $20 o menos sin perder la relación.",
+     "contact": {"name": "Hotel manager", "status": "Riverside Hotel"},
+     "meters": [{"id": "price", "label": "Precio late checkout", "start": 40, "target": 20, "better": "down", "unit": " $", "max": 60}, {"id": "rel", "label": "Relación", "start": 60, "target": 50, "better": "up", "unit": " %"}],
+     "turns": [
+       {"them": "Late checkout at 2 pm is $40.", "replies": [
+         {"text": "I understand. I'm staying two nights — could you make it a bit cheaper?", "quality": "best", "reply": "Well… I could do $30.", "effects": {"price": -10, "rel": 5}},
+         {"text": "That's a robbery!", "quality": "bad", "reply": "Sorry, the price is the price.", "effects": {"rel": -30}},
+         {"text": "OK, I'll pay $40.", "quality": "ok", "reply": "Great, done.", "effects": {}}]},
+       {"them": "$30 is my best offer.", "replies": [
+         {"text": "If I leave at 1 pm instead of 2, could it be $20?", "quality": "best", "reply": "Deal — 1 pm for $20.", "effects": {"price": -10, "rel": 5}},
+         {"text": "Then I'll write a bad review.", "quality": "bad", "reply": "I'm sorry you feel that way.", "effects": {"rel": -40}},
+         {"text": "Fine, $30.", "quality": "ok", "reply": "Perfect.", "effects": {}}]}
+     ],
+     "outcome": {"win": "Sales a la 1 pm pagando $20 y el gerente te despide con una sonrisa.", "lose": "Pagas más de lo necesario o la relación se rompe."},
+     "explain": "Negociar: reconoce su postura, da una razón («I'm staying two nights») y ofrece algo a cambio («If I leave at 1 pm…»)."},
+    {"id": "cuanto-cuesta", "type": "choice", "difficulty": 1, "prompt": "¿Cómo preguntas si el desayuno está incluido?", "options": ["Is breakfast included?", "Breakfast is include?", "Do breakfast inside?"], "answer": 0, "speak": true, "explain": "«Is breakfast included?» = ¿está incluido el desayuno? «Included» lleva -ed."}
+  ]
+}

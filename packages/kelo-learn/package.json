@@ -1,0 +1,12 @@
+{
+  "name": "@kelo/learn",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KELO Interactive Learning Engine: registro de tipos de ejercicio, esquema JSON de lección, runner con vidas, XP y dominio, y la interfaz móvil que reproduce una lección.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": { ".": "./src/index.js", "./ui": "./src/ui.js" },
+  "scripts": { "test": "node --test ../../tests/kelo-learn.test.mjs" },
+  "engines": { "node": ">=22" },
+  "license": "UNLICENSED"
+}

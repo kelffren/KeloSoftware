@@ -1,0 +1,50 @@
+{
+  "task": "20261208-grok-kelo-learn-visual-recall-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-learn-visual-recall",
+  "base": "a8c554f823e34621a3134b2f9886d2e47a40cbd7",
+  "summary": "KELO Learn: 7 motores visuales y de recuerdo (36 tipos en vivo) usados en la lección real en-repaso-u1-visual",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/",
+    "site/academy/learn/",
+    "scripts/visual/",
+    "packages/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "exercises/: recall, spot-difference, label-diagram, slider, concept-map, chart-read, word-puzzle (ENGINES_4) con plantillas y estilos; fmt para precios",
+    "Lección en-repaso-u1-visual (8 micro-pasos, mapa media/street-map.svg) tras el jefe de la unidad 1",
+    "collect-speech: respuestas de word-puzzle y recall; audio 251 clips; docs README, KELO-LEARN-ENGINE, ROADMAP, PROJECT_MEMORY, mapa maestro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "257 pass, 0 fail (5 nuevas en tests/kelo-learn-visual2.test.mjs)"
+    },
+    {
+      "command": "python3 tests/learn-unit1-review-browser.py",
+      "result": "PASS",
+      "evidence": "390x844, 8 micro-pasos, los 7 motores jugados con avance automático, deshacer letra, progreso guardado"
+    },
+    {
+      "command": "python3 tests/learn-browser.py && python3 tests/learn-editor-browser.py && python3 tests/learn-engines-browser.py",
+      "result": "PASS",
+      "evidence": "sin regresiones (17 lecciones)"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-visual-recall-t60u/0001"
+  ],
+  "next": "Lotes siguientes hasta cubrir los 50 tipos de la orden",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T08:26:23.053Z",
+  "previous": "bc84b1bd1597b1c9b6e56b9f42865952bb9b238001c472770cba9b606cd53bd9"
+}

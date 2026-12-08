@@ -1,0 +1,283 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-01",
+  "course": "KELO English",
+  "section": "Capítulo 1 · Hola, me llamo…",
+  "title": "Hola, me llamo…",
+  "goal": "Al terminar puedes saludar y decir tu nombre.",
+  "lang": "en-US",
+  "minutes": 5,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 1,
+    "id": "ch001",
+    "situation": "Primer día en el Bronx: Rosa, tu vecina, te saluda en la escalera",
+    "next": "Próximo: ¿De dónde eres?",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "Hi! I'm Ana.",
+      "options": [
+        "¡Hola! Soy Ana.",
+        "¿Dónde vives?",
+        "Buenas noches."
+      ],
+      "answer": 0,
+      "explain": "«Hi! I'm Ana.» = ¡Hola! Soy Ana.",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "Hi! I'm Ana.",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «Hi! I'm Ana.» = ¡Hola! Soy Ana.",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Nice to meet you.",
+      "options": [
+        "¿Dónde vives?",
+        "Buenas noches.",
+        "Encantado de conocerte."
+      ],
+      "answer": 2,
+      "explain": "«Nice to meet you.» = Encantado de conocerte.",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "What's your name?",
+      "options": [
+        "¿Cómo te llamas?",
+        "¿Dónde vives?",
+        "Buenas noches."
+      ],
+      "answer": 0,
+      "explain": "«What's your name?» = ¿Cómo te llamas?",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "hi",
+          "hola"
+        ],
+        [
+          "name",
+          "nombre"
+        ],
+        [
+          "nice",
+          "agradable"
+        ],
+        [
+          "bye",
+          "adiós"
+        ]
+      ],
+      "explain": "hi = hola · name = nombre · nice = agradable · bye = adiós",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "I'm = I am",
+      "prompt": "Completa la frase.",
+      "text": "___ Ana.",
+      "blanks": [
+        [
+          "I'm"
+        ]
+      ],
+      "bank": [
+        "I'm",
+        "I",
+        "Am"
+      ],
+      "explain": "I'm = I am («yo soy»). En inglés el «yo» (I) nunca se omite.",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «Me llamo Luis.»",
+      "answer": "My name is Luis.",
+      "speak": true,
+      "explain": "«My name is Luis.» = Me llamo Luis.",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "h aspirada de hi/hello (no es jota)",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "La h de hi/hello es aire suave, como al empañar un cristal. No es jota.",
+      "rounds": [
+        {
+          "a": "hi",
+          "b": "I",
+          "play": "a"
+        },
+        {
+          "a": "hold",
+          "b": "old",
+          "play": "b"
+        },
+        {
+          "a": "hear",
+          "b": "ear",
+          "play": "a"
+        }
+      ],
+      "explain": "La h de hi/hello es aire suave, como al empañar un cristal. No es jota.",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "Rosa te dice: «Hi! I'm Rosa.» ¿Qué respondes?",
+      "options": [
+        "Hi Rosa! Nice to meet you.",
+        "Bye, see you!",
+        "What's your number?"
+      ],
+      "answer": 0,
+      "speak": true,
+      "explain": "Al conocer a alguien: saludo + «Nice to meet you».",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "Bye, see you!",
+      "rate": 1.25,
+      "options": [
+        "¡Adiós, nos vemos!",
+        "Buenas noches.",
+        "¿Cuántos años tienes?"
+      ],
+      "answer": 0,
+      "explain": "A velocidad real: «Bye, see you!» = ¡Adiós, nos vemos!",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "What's your name?",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "chat-sim",
+      "scene": "SIMULACIÓN",
+      "title": "Preséntate a Rosa en voz alta",
+      "prompt": "Primer día en el Bronx: Rosa, tu vecina, te saluda en la escalera.",
+      "contact": {
+        "name": "Rosa",
+        "status": "Vecina · escalera"
+      },
+      "turns": [
+        {
+          "them": "Hi! I'm Rosa. What's your name?",
+          "say": "Hi! I'm Rosa. What's your name?",
+          "replies": [
+            {
+              "text": "Hi Rosa! My name is Luis.",
+              "quality": "best",
+              "reply": "Nice to meet you, Luis!"
+            },
+            {
+              "text": "Luis.",
+              "quality": "ok",
+              "reply": "Oh… okay, Luis."
+            },
+            {
+              "text": "Bye!",
+              "quality": "bad",
+              "reply": "Oh! Bye…"
+            }
+          ]
+        },
+        {
+          "them": "Nice to meet you!",
+          "say": "Nice to meet you!",
+          "replies": [
+            {
+              "text": "Nice to meet you too!",
+              "quality": "best",
+              "reply": "Welcome to the building!"
+            },
+            {
+              "text": "What?",
+              "quality": "bad",
+              "reply": "Never mind…"
+            }
+          ]
+        },
+        {
+          "them": "See you later!",
+          "say": "See you later!",
+          "replies": [
+            {
+              "text": "Bye, see you!",
+              "quality": "best",
+              "reply": "Bye!"
+            },
+            {
+              "text": "Hello!",
+              "quality": "bad",
+              "reply": "…Hello?"
+            }
+          ]
+        }
+      ],
+      "explain": "Misión del capítulo: Primer día en el Bronx: Rosa, tu vecina, te saluda en la escalera. Al terminar puedes saludar y decir tu nombre.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Preséntate a Rosa en voz alta",
+      "prompt": "Ahora tú: preséntate a Rosa en voz alta.",
+      "say": "Hi! I'm Luis. Nice to meet you.",
+      "tip": "Al terminar puedes saludar y decir tu nombre.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}

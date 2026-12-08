@@ -1,0 +1,336 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-05",
+  "course": "KELO English",
+  "section": "Capítulo 5 · Repaso + mini-jefe: la escalera",
+  "title": "Repaso + mini-jefe: la escalera",
+  "goal": "Al terminar puedes presentarte completo: nombre, origen, número.",
+  "lang": "en-US",
+  "minutes": 6,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 5,
+    "id": "ch005",
+    "situation": "Rosa organiza una reunión de vecinos y no conoces a nadie",
+    "next": "Próximo: En la bodega",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "Hi! I'm Ana.",
+      "options": [
+        "¡Hola! Soy Ana.",
+        "¿Cómo te llamas?",
+        "Nos vemos mañana."
+      ],
+      "answer": 0,
+      "explain": "«Hi! I'm Ana.» = ¡Hola! Soy Ana.",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "Hi! I'm Ana.",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «Hi! I'm Ana.» = ¡Hola! Soy Ana.",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "I'm from Mexico.",
+      "options": [
+        "¿Cómo te llamas?",
+        "Nos vemos mañana.",
+        "Soy de México."
+      ],
+      "answer": 2,
+      "explain": "«I'm from Mexico.» = Soy de México.",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "How do you spell that?",
+      "options": [
+        "¿Cómo se escribe?",
+        "¿Cómo te llamas?",
+        "Nos vemos mañana."
+      ],
+      "answer": 0,
+      "explain": "«How do you spell that?» = ¿Cómo se escribe?",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Can you repeat that?",
+      "options": [
+        "¿Cómo te llamas?",
+        "¿Puedes repetirlo?",
+        "Nos vemos mañana."
+      ],
+      "answer": 1,
+      "explain": "«Can you repeat that?» = ¿Puedes repetirlo?",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "I live in the Bronx.",
+      "options": [
+        "¿Cómo te llamas?",
+        "Nos vemos mañana.",
+        "Vivo en el Bronx."
+      ],
+      "answer": 2,
+      "explain": "«I live in the Bronx.» = Vivo en el Bronx.",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "name",
+          "nombre"
+        ],
+        [
+          "live",
+          "vivir"
+        ],
+        [
+          "number",
+          "número"
+        ],
+        [
+          "spell",
+          "deletrear"
+        ]
+      ],
+      "explain": "name = nombre · live = vivir · number = número · spell = deletrear",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "repaso de be",
+      "prompt": "Completa la frase.",
+      "text": "She ___ from Mexico.",
+      "blanks": [
+        [
+          "is"
+        ]
+      ],
+      "bank": [
+        "is",
+        "are",
+        "am"
+      ],
+      "explain": "Repaso de be: I am · you are · he/she is.",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «¡Hola! Soy Ana.»",
+      "answer": "Hi! I'm Ana.",
+      "speak": true,
+      "explain": "«Hi! I'm Ana.» = ¡Hola! Soy Ana.",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "error-spot",
+      "scene": "ERROR TÍPICO",
+      "title": "Encuentra el error",
+      "prompt": "Toca la palabra incorrecta.",
+      "text": "She are from Mexico.",
+      "errors": [
+        1
+      ],
+      "fix": "She is from Mexico.",
+      "explain": "Con he/she/it se usa is: she is from Mexico.",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "mezcla de h, th y números",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "Mezcla: h suave, th con la lengua, acento de thirteen/thirty.",
+      "rounds": [
+        {
+          "a": "hi",
+          "b": "I",
+          "play": "a"
+        },
+        {
+          "a": "three",
+          "b": "tree",
+          "play": "b"
+        },
+        {
+          "a": "thirteen",
+          "b": "thirty",
+          "play": "b"
+        },
+        {
+          "a": "the letter A",
+          "b": "the letter I",
+          "play": "a"
+        }
+      ],
+      "explain": "Mezcla: h suave, th con la lengua, acento de thirteen/thirty.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "Un vecino te dice: «Sorry, what's your name again?» ¿Qué respondes?",
+      "options": [
+        "I'm Luis. L-U-I-S.",
+        "I'm from Mexico.",
+        "Got it, thanks."
+      ],
+      "answer": 0,
+      "speak": true,
+      "explain": "Si no lo entendieron, repite y deletrea: es lo que hace un nativo.",
+      "id": "p12",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "I live in the Bronx.",
+      "rate": 1.25,
+      "options": [
+        "Vivo en el Bronx.",
+        "Nos vemos mañana.",
+        "Soy de Colombia."
+      ],
+      "answer": 0,
+      "explain": "A velocidad real: «I live in the Bronx.» = Vivo en el Bronx.",
+      "id": "p13",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "Can you repeat that?",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p14",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "mission",
+      "scene": "SIMULACIÓN",
+      "title": "Mini-jefe: preséntate a tres vecinos sin ayuda",
+      "briefing": "Mini-jefe: en la reunión de vecinos de Rosa preséntate a tres vecinos sin ayuda: nombre, origen y número.",
+      "contact": {
+        "name": "Reunión de vecinos",
+        "status": "Sala del edificio"
+      },
+      "turns": [
+        {
+          "objective": "Preséntate a Mr. Diaz",
+          "them": "Hello! I'm Mr. Diaz, from apartment 2B.",
+          "replies": [
+            {
+              "text": "Hi! I'm Luis. Nice to meet you.",
+              "quality": "best",
+              "reply": "Nice to meet you, Luis!"
+            },
+            {
+              "text": "Apartment.",
+              "quality": "bad",
+              "reply": "Sorry?"
+            }
+          ]
+        },
+        {
+          "objective": "Dile a Grace de dónde eres",
+          "them": "Hi Luis, I'm Grace. Where are you from?",
+          "replies": [
+            {
+              "text": "I'm from Mexico. I live in 4C.",
+              "quality": "best",
+              "reply": "Welcome, neighbor!"
+            },
+            {
+              "text": "I live from Mexico.",
+              "quality": "ok",
+              "reply": "Oh, from Mexico? Welcome!"
+            },
+            {
+              "text": "Yes.",
+              "quality": "bad",
+              "reply": "Hmm… okay."
+            }
+          ]
+        },
+        {
+          "objective": "Dale tu número a Kevin y deletrea tu nombre",
+          "them": "I'm Kevin. Can I have your number for the building chat?",
+          "replies": [
+            {
+              "text": "Sure. It's seven one eight, five five five, zero one four two. I'm Luis, L-U-I-S.",
+              "quality": "best",
+              "reply": "Got it, thanks, Luis!"
+            },
+            {
+              "text": "No number.",
+              "quality": "bad",
+              "reply": "Oh… okay."
+            }
+          ]
+        }
+      ],
+      "outcome": {
+        "win": "¡Mini-jefe superado! Ya te presentas completo en inglés.",
+        "lose": "Casi: repasa la presentación completa y vuelve a la reunión."
+      },
+      "explain": "Misión del capítulo: Rosa organiza una reunión de vecinos y no conoces a nadie. Al terminar puedes presentarte completo: nombre, origen, número.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Mini-jefe: preséntate a tres vecinos sin ayuda",
+      "prompt": "Ahora tú: mini-jefe: preséntate a tres vecinos sin ayuda.",
+      "say": "Hi, I'm Luis. I'm from Mexico. My number is seven one eight, five five five, zero one four two.",
+      "tip": "Al terminar puedes presentarte completo: nombre, origen, número.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}

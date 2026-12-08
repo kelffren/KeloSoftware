@@ -1,5 +1,5 @@
 // Lists every phrase that has (or will have) a listen/speaker button in KeloLingo and Academy English lessons.
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { COURSES } from '../../site/lingo/content.mjs';
 import { original } from '../../site/academy/original.mjs';
 
@@ -26,6 +26,25 @@ export function collectSpeech() {
         const m = line.match(/^\s*([^—]+?)\s+—\s+/);
         if (m) items.push({ text: m[1].trim(), lang: 'en-US', why: 'academy-phrase', course: c.id });
       }
+    }
+  }
+  // kelo-learn lessons (site/academy/learn/lessons/*.json): every "say", plus options/answers marked "speak": true.
+  const dir = new URL('../../site/academy/learn/lessons/', import.meta.url);
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json')) {
+    const lesson = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+    for (const ex of lesson.exercises || []) {
+      const lang = ex.lang || lesson.lang || 'en-US', add = text => items.push({ text: String(text).trim(), lang, why: 'learn-' + ex.type, course: lesson.id });
+      if (ex.say) add(ex.say);
+      if (ex.speak && Array.isArray(ex.options)) ex.options.forEach(add);
+      if (ex.speak && Array.isArray(ex.choices)) ex.choices.forEach(c => add(c.text));
+      if (ex.speak && ex.type === 'reconstruct') add(ex.answer);
+      for (const t of ex.turns || []) if (t.say) add(t.say); // call-sim lines (and any sim turn with audio)
+      for (const r of ex.rounds || []) { add(r.a); add(r.b); } // minimal-pairs: both words, so editing «play» needs no new clip
+      if (ex.type === 'teach-bot') ex.lines.forEach(l => add(l.says));
+      if (ex.type === 'transfer') add(ex.answer);
+      if (ex.type === 'intonation') ex.items.forEach(i => add(i.text));
+      if (ex.type === 'lab-sim') add(ex.slots.map((s, i) => s.options[ex.answer[i]]).join(' ').replace(/\s+([?.!,])/g, '$1')); // spoken when built right
+      if (ex.type === 'word-puzzle' || ex.type === 'recall') add(ex.type === 'recall' ? ex.answers[0] : ex.answer); // spoken on a correct answer
     }
   }
   const uniq = new Map();

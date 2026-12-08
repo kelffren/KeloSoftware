@@ -1,0 +1,51 @@
+{
+  "task": "20261208-grok-kelo-learn-engines-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-learn-engines",
+  "base": "b576c7f882e80412b911087d4b22f1ec08f6babc",
+  "summary": "KELO Learn fase 5: 9 motores nuevos (23 tipos en vivo) y ritmo rápido con avance automático en 450 ms (regla t64u), usados en 2 lecciones nuevas",
+  "paths": [
+    "packages/kelo-learn/",
+    "packages/kelo-visual/",
+    "site/shared/",
+    "site/academy/learn/",
+    "scripts/visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "exercises/: error-spot, explain, drag-drop, classify, hotspot, shadowing, minimal-pairs, speed-listening, mission (ENGINES_2) con plantillas en templates.js y etiquetas en el editor",
+    "ui.js: pace rapid (instant submit, aviso compacto, RAPID_MS 450), assetBase para imágenes; schema.js valida pace; playSpeech acepta rate",
+    "Lecciones pronunciacion-errores-comunes y ventas-mision-primera-visita (micro-pasos, pace rapid); imagen media/car-parts.webp; collect-speech recoge pares mínimos; 133 clips gTTS",
+    "Docs: README catálogo y ritmo rápido, KELO-LEARN-ENGINE, ROADMAP, PROJECT_MEMORY, mapa maestro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "PASS",
+      "evidence": "242 pass, 0 fail (9 nuevas en tests/kelo-learn-engines.test.mjs)"
+    },
+    {
+      "command": "python3 tests/learn-engines-browser.py",
+      "result": "PASS",
+      "evidence": "9 motores en 2 lecciones rápidas a 390x844, arrastre real, 18 avances automáticos, aviso→paso siguiente máx. 0,46 s"
+    },
+    {
+      "command": "python3 tests/learn-browser.py && python3 tests/learn-editor-browser.py",
+      "result": "PASS",
+      "evidence": "lecciones previas, adaptativo, repaso y editor sin regresiones"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-learn-engines-t60u/0001"
+  ],
+  "next": "Convertir el mapa KELO English 1–100 en lecciones pace rapid; cinematic-scene tras PR #125; motores restantes hasta 50",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T07:38:07.330Z",
+  "previous": "9b88c0c166880a4b415433750242d7ec7b613ffc8fc5041357d11c537af2c2d9"
+}

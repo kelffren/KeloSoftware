@@ -1,0 +1,37 @@
+{
+  "task": "20261208-grok-kelo-english-curriculum-t63u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/kelo-english-curriculum",
+  "base": "f826bec79bdf1e2800bc38e859b438a1f52afb8c",
+  "summary": "Mapa KELO English 1–100 como datos: 100 capítulos, 480 lecciones, cadencia de una decisión cada 3 s, ganchos de retención con estado real",
+  "paths": [
+    "content/kelo-english/",
+    "scripts/build-kelo-english-curriculum.py",
+    "tests/kelo-english-curriculum.test.mjs",
+    "docs/"
+  ],
+  "changes": [
+    "content/kelo-english/chapters.txt (fuente) y curriculum.json (esquema kelo-english/curriculum@1) generado por scripts/build-kelo-english-curriculum.py, commit 3bba35b9",
+    "Cadencia t64u: decisionCadenceSec 3, feedback ≤ 0,5 s, avance automático, excepciones; cadencia por lección",
+    "README del contenido, PROJECT_MEMORY y mapa maestro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelo-english-curriculum.test.mjs tests/kelo-learn.test.mjs",
+      "result": "PASS",
+      "evidence": "17 pass, 0 fail"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-curriculum-t63u/0001"
+  ],
+  "next": "Construir las lecciones jugables capítulo por capítulo; añadir avance automático y simulaciones de fase 4 en kelo-learn (otro trabajador)",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T07:10:46.181Z",
+  "previous": "8e666cbb476ca2e214be9f838b0bbada48be31f38c42d6033fe2d82ec67d6a01"
+}
