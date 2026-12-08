@@ -28,6 +28,14 @@ export function collectSpeech() {
       }
     }
   }
+  // KELO Landing Engine products (site/academy/products/*/product.json): demo sentence, situation dialogues, trailer narration.
+  const pdir = new URL('../../site/academy/products/', import.meta.url);
+  for (const id of readdirSync(pdir)) {
+    let p; try { p = JSON.parse(readFileSync(new URL(id + '/product.json', pdir), 'utf8')); } catch { continue; }
+    if (p.demo?.sentence) items.push({ text: p.demo.sentence, lang: 'en-US', why: 'landing-demo', course: p.id });
+    for (const c of p.situations?.cards || []) for (const [, en] of c.dialogue || []) items.push({ text: en, lang: 'en-US', why: 'landing-situation', course: p.id });
+    for (const s of p.trailer?.scenes || []) items.push({ text: s.lines.join(' '), lang: 'es-US', why: 'landing-trailer', course: p.id });
+  }
   // kelo-learn lessons (site/academy/learn/lessons/*.json): every "say", plus options/answers marked "speak": true.
   const dir = new URL('../../site/academy/learn/lessons/', import.meta.url);
   for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json')) {

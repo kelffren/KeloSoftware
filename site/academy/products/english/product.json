@@ -1,0 +1,804 @@
+{
+  "$schema": "kelo-landing/product@1",
+  "id": "english-accelerator",
+  "name": "Inglés para Ganar Más",
+  "brand": "KELO Academy",
+  "currency": "USD",
+  "locale": "es-US",
+  "theme": {
+    "accent": "#2878FF",
+    "accentLight": "#78B7FF"
+  },
+  "offer": {
+    "introductoryPriceCents": 100,
+    "introductoryDays": 7,
+    "recurringPriceCents": 3000,
+    "recurringInterval": "month",
+    "renewalNote": "7 días de acceso. Después $30/mes. Cancela cuando quieras.",
+    "legalNote": "Suscripción con renovación automática. Cancela antes de la próxima renovación para evitar el siguiente cobro.",
+    "checkoutFrom": "ganar-mas-model",
+    "startCourseUrl": "../?view=ganar-mas"
+  },
+  "learning": {
+    "programDays": 30,
+    "beginnerFriendly": true
+  },
+  "sectionOrder": [
+    "hero",
+    "pain",
+    "costOfInaction",
+    "demo",
+    "trailer",
+    "problems",
+    "situations",
+    "product",
+    "method",
+    "plan",
+    "socialProof",
+    "stack",
+    "guarantee",
+    "objections",
+    "offer",
+    "faq",
+    "closing"
+  ],
+  "hero": {
+    "eyebrow": "PARA LATINOS QUE TRABAJAN EN ESTADOS UNIDOS",
+    "variants": {
+      "a": {
+        "titleLead": "Tu primer trabajo en Estados Unidos",
+        "titleAccent": "no tiene por qué ser el último."
+      },
+      "b": {
+        "titleLead": "¿Cuántos años más vas a vivir así?",
+        "titleAccent": "Tu esfuerzo merece un mejor salario."
+      }
+    },
+    "subtitle": "En 30 días, con 10 minutos al día desde tu teléfono, vas a tener tu primera conversación de trabajo en inglés: presentarte, entender a tu supervisor y pedir lo que necesitas.",
+    "promise": "30 días para empezar a comunicarte en inglés.",
+    "cta": "Empezar por $1",
+    "secondary": "Prueba una lección gratis (60 segundos)",
+    "image": {
+      "mobile": "media/hero-mobile.webp",
+      "desktop": "media/hero-desktop.webp",
+      "alt": "Un hombre regresa del trabajo en el metro de Nueva York al amanecer."
+    },
+    "guarantee": "Si no te gusta, te devolvemos tu $1."
+  },
+  "trailer": {
+    "title": "Descubre cómo funciona",
+    "fullFilm": "./film/",
+    "sceneSeconds": 5.5,
+    "scenes": [
+      {
+        "frame": "../trailer/frames/kitchen.jpg",
+        "lines": [
+          "¿Cuántos años más vas a vivir así?",
+          "Levantándote temprano. Llegando a casa agotado."
+        ]
+      },
+      {
+        "frame": "../trailer/frames/subway.jpg",
+        "lines": [
+          "Trabajando horas extras para poder pagar las cuentas."
+        ]
+      },
+      {
+        "frame": "../trailer/frames/doors.jpg",
+        "lines": [
+          "Viendo oportunidades laborales que no puedes aprovechar porque te piden inglés."
+        ]
+      },
+      {
+        "frame": "../trailer/frames/dawn.jpg",
+        "lines": [
+          "Llegaste a Estados Unidos buscando una vida mejor. No renuncies a ese objetivo."
+        ]
+      },
+      {
+        "frame": "../trailer/frames/phone.jpg",
+        "lines": [
+          "Inglés para Ganar Más. Aprende desde cero el inglés que necesitas para trabajar, comunicarte, negociar y buscar mejores oportunidades."
+        ]
+      },
+      {
+        "frame": "../trailer/frames/dawn.jpg",
+        "lines": [
+          "El tiempo va a pasar de todas formas. Tu esfuerzo merece un mejor futuro."
+        ]
+      }
+    ]
+  },
+  "demo": {
+    "title": "Antes de pagar, aprende algo nuevo.",
+    "subtitle": "60 segundos. Sin registrarte. Así se siente cada lección.",
+    "scene": "Una tienda en Queens busca personal. Quieres pedir el puesto en inglés.",
+    "sentence": "I would like to apply for this position.",
+    "glossary": [
+      {
+        "w": "I",
+        "m": "Yo. En inglés casi siempre dices quién hace la acción."
+      },
+      {
+        "w": "would like",
+        "m": "«Me gustaría». «Would» suaviza la frase: es una petición cortés, no una orden."
+      },
+      {
+        "w": "to apply",
+        "m": "Solicitar un puesto de trabajo. «To» va antes de la acción."
+      },
+      {
+        "w": "for",
+        "m": "«Para» o «a». Indica qué solicitas."
+      },
+      {
+        "w": "this",
+        "m": "Este. Señala algo concreto y cercano."
+      },
+      {
+        "w": "position",
+        "m": "Puesto de trabajo. Más formal que «job»."
+      }
+    ],
+    "translation": {
+      "natural": "Me gustaría solicitar este puesto.",
+      "structural": "Me gustaría presentar una solicitud para este puesto."
+    },
+    "question": "¿Qué significa esta oración?",
+    "options": [
+      "Me gustaría solicitar este puesto.",
+      "Necesito cambiar mi horario.",
+      "Quiero hablar con mi supervisor."
+    ],
+    "answer": 0,
+    "explain": "«Apply for» + puesto = solicitar ese trabajo. Es la frase exacta de una solicitud.",
+    "wrong": [
+      "",
+      "«Cambiar mi horario» sería «change my schedule». Fíjate en «apply».",
+      "«Hablar con mi supervisor» sería «talk to my supervisor». Fíjate en «apply»."
+    ],
+    "build": "I would like to apply.",
+    "extra": [
+      "want",
+      "for"
+    ],
+    "fullLesson": "../learn/#en-cap-01"
+  },
+  "situations": {
+    "title": "El inglés que vas a usar el lunes, no el del libro de la escuela.",
+    "cards": [
+      {
+        "id": "interview",
+        "title": "Entrevistas de trabajo",
+        "image": "media/sit-interview.webp",
+        "phrase": "Tell me about yourself.",
+        "es": "Háblame de ti.",
+        "dialogue": [
+          [
+            "Them",
+            "Tell me about yourself.",
+            "Háblame de ti."
+          ],
+          [
+            "You",
+            "I have three years of experience in restaurants.",
+            "Tengo tres años de experiencia en restaurantes."
+          ]
+        ],
+        "practice": {
+          "q": "Te dicen «Tell me about yourself». ¿Qué hablas?",
+          "options": [
+            "De tu experiencia y lo que sabes hacer",
+            "Del clima"
+          ],
+          "answer": 0
+        }
+      },
+      {
+        "id": "supervisor",
+        "title": "Comunicación con tu supervisor",
+        "image": "media/sit-supervisor.webp",
+        "phrase": "Could you explain that again?",
+        "es": "¿Podría explicarlo otra vez?",
+        "dialogue": [
+          [
+            "Them",
+            "Move these boxes to dock three.",
+            "Mueve estas cajas al muelle tres."
+          ],
+          [
+            "You",
+            "Could you explain that again?",
+            "¿Podría explicarlo otra vez?"
+          ]
+        ],
+        "practice": {
+          "q": "No entendiste una instrucción. ¿Qué dices?",
+          "options": [
+            "Could you explain that again?",
+            "I'm fine, thank you."
+          ],
+          "answer": 0
+        }
+      },
+      {
+        "id": "salary",
+        "title": "Negociación salarial",
+        "image": "media/sit-salary.webp",
+        "phrase": "Is there room for a higher salary?",
+        "es": "¿Hay margen para un salario más alto?",
+        "dialogue": [
+          [
+            "Them",
+            "We can offer eighteen dollars an hour.",
+            "Podemos ofrecer dieciocho dólares la hora."
+          ],
+          [
+            "You",
+            "Is there room for a higher salary?",
+            "¿Hay margen para un salario más alto?"
+          ]
+        ],
+        "practice": {
+          "q": "¿Cuál pide más dinero con respeto?",
+          "options": [
+            "Is there room for a higher salary?",
+            "Give me more money."
+          ],
+          "answer": 0
+        }
+      },
+      {
+        "id": "everyday",
+        "title": "Situaciones cotidianas",
+        "image": "media/sit-everyday.webp",
+        "phrase": "Could you help me, please?",
+        "es": "¿Me podría ayudar, por favor?",
+        "dialogue": [
+          [
+            "You",
+            "Could you help me, please?",
+            "¿Me podría ayudar, por favor?"
+          ],
+          [
+            "Them",
+            "Of course. What do you need?",
+            "Claro. ¿Qué necesita?"
+          ]
+        ],
+        "practice": {
+          "q": "¿Cómo pides ayuda con cortesía?",
+          "options": [
+            "Could you help me, please?",
+            "Help."
+          ],
+          "answer": 0
+        }
+      },
+      {
+        "id": "phone",
+        "title": "Llamadas telefónicas",
+        "image": "media/sit-phone.webp",
+        "phrase": "I'm calling to make an appointment.",
+        "es": "Llamo para pedir una cita.",
+        "dialogue": [
+          [
+            "You",
+            "I'm calling to make an appointment.",
+            "Llamo para pedir una cita."
+          ],
+          [
+            "Them",
+            "Sure. Does Monday work for you?",
+            "Claro. ¿Le sirve el lunes?"
+          ]
+        ],
+        "practice": {
+          "q": "«Does Monday work for you?» significa…",
+          "options": [
+            "¿Le sirve el lunes?",
+            "¿Trabaja el lunes?"
+          ],
+          "answer": 0
+        }
+      },
+      {
+        "id": "help",
+        "title": "Emergencias y necesidades básicas",
+        "image": "media/sit-help.webp",
+        "phrase": "I need help.",
+        "es": "Necesito ayuda.",
+        "dialogue": [
+          [
+            "You",
+            "I need help. My son is sick.",
+            "Necesito ayuda. Mi hijo está enfermo."
+          ],
+          [
+            "Them",
+            "Okay. Tell me what happened.",
+            "De acuerdo. Dígame qué pasó."
+          ]
+        ],
+        "practice": {
+          "q": "«Tell me what happened» significa…",
+          "options": [
+            "Dígame qué pasó",
+            "Dígame su nombre"
+          ],
+          "answer": 0
+        }
+      }
+    ]
+  },
+  "product": {
+    "title": "Tu academia de inglés. Siempre en tu bolsillo.",
+    "features": [
+      {
+        "id": "lessons",
+        "title": "Lecciones",
+        "benefit": "Aprendes haciendo, no mirando.",
+        "text": "Cada paso es una decisión corta con corrección al instante.",
+        "shot": "media/screens/lessons.webp"
+      },
+      {
+        "id": "pronunciation",
+        "title": "Pronunciación",
+        "benefit": "Oyes la diferencia que te delata.",
+        "text": "Pares como «ship» y «sheep» con audio real, a tu ritmo.",
+        "shot": "media/screens/pronunciation.webp"
+      },
+      {
+        "id": "vocabulary",
+        "title": "Vocabulario en contexto",
+        "benefit": "Frases que usarás mañana.",
+        "text": "Escuchas la frase dentro de una situación, no en una lista.",
+        "shot": "media/screens/vocabulary.webp"
+      },
+      {
+        "id": "simulation",
+        "title": "Simulaciones",
+        "benefit": "Practicas antes de la vida real.",
+        "text": "Una escena, una cuenta atrás, y tú decides qué decir.",
+        "shot": "media/screens/simulation.webp"
+      },
+      {
+        "id": "lingo",
+        "title": "KeloLingo",
+        "benefit": "Práctica diaria en minutos.",
+        "text": "Lecciones cortas con vidas, retos y conversación de práctica.",
+        "shot": "media/screens/lingo.webp"
+      },
+      {
+        "id": "progress",
+        "title": "Progreso",
+        "benefit": "Sabes qué toca hoy.",
+        "text": "Un curso, una barra de progreso y un plan de 30 días.",
+        "shot": "media/screens/progress.webp"
+      },
+      {
+        "id": "review",
+        "title": "Repasos inteligentes",
+        "benefit": "Lo que aprendes se queda.",
+        "text": "El sistema te devuelve cada frase justo antes de olvidarla.",
+        "shot": "media/screens/review.webp"
+      }
+    ]
+  },
+  "method": {
+    "title": "No memorices inglés. Entrénalo como un músculo.",
+    "stages": [
+      {
+        "id": "discover",
+        "title": "Descubrir",
+        "does": "Entras en una escena real y decides qué decir.",
+        "skill": "Entender para qué sirve una frase antes de estudiarla.",
+        "lesson": "en-cine-ep01",
+        "type": "cinematic-scene"
+      },
+      {
+        "id": "understand",
+        "title": "Comprender",
+        "does": "Eliges la respuesta correcta en segundos.",
+        "skill": "Relacionar la frase con su significado sin traducir palabra por palabra.",
+        "lesson": "en-cap-01",
+        "type": "choice"
+      },
+      {
+        "id": "listen",
+        "title": "Escuchar",
+        "does": "Oyes la frase y eliges qué significa.",
+        "skill": "Reconocer el inglés hablado a velocidad real.",
+        "lesson": "en-cap-06",
+        "type": "listen-select"
+      },
+      {
+        "id": "pronounce",
+        "title": "Pronunciar",
+        "does": "Distingues sonidos que en español no existen.",
+        "skill": "Que te entiendan a la primera.",
+        "lesson": "pronunciacion-errores-comunes",
+        "type": "minimal-pairs"
+      },
+      {
+        "id": "build",
+        "title": "Construir",
+        "does": "Armas la frase palabra por palabra.",
+        "skill": "Ordenar el inglés sin pensar en español.",
+        "lesson": "en-cap-02",
+        "type": "reconstruct"
+      },
+      {
+        "id": "talk",
+        "title": "Conversar",
+        "does": "Respondes en un chat o una llamada simulada.",
+        "skill": "Mantener una conversación corta con un objetivo.",
+        "lesson": "hotel-llamada-whatsapp",
+        "type": "chat-sim"
+      },
+      {
+        "id": "remember",
+        "title": "Recordar",
+        "does": "Repasas cada frase a los 1, 2, 4 y 8 días.",
+        "skill": "Recordar sin volver a estudiar desde cero.",
+        "lesson": null,
+        "type": "review"
+      }
+    ]
+  },
+  "plan": {
+    "title": "10 minutos al día. 30 días. Un objetivo claro.",
+    "subtitle": "Unos minutos al día con las lecciones reales del curso.",
+    "note": "Los resultados dependen de tu nivel inicial, del tiempo que practiques y de tu constancia.",
+    "weeks": [
+      {
+        "title": "Semana 1 — Rompe la barrera",
+        "goals": [
+          "Primeras expresiones útiles",
+          "Sonidos esenciales",
+          "Presentaciones personales",
+          "Comprensión básica"
+        ]
+      },
+      {
+        "title": "Semana 2 — Empieza a comunicarte",
+        "goals": [
+          "Construcción de oraciones",
+          "Preguntas y respuestas",
+          "Situaciones laborales"
+        ]
+      },
+      {
+        "title": "Semana 3 — Desarrolla comprensión",
+        "goals": [
+          "Escucha en contexto",
+          "Variaciones de expresiones",
+          "Respuestas con menos ayuda"
+        ]
+      },
+      {
+        "title": "Semana 4 — Conversaciones funcionales",
+        "goals": [
+          "Simulaciones",
+          "Recuperación espontánea",
+          "Evaluación de capacidades"
+        ]
+      }
+    ]
+  },
+  "calculator": {
+    "title": "¿Cuánto podría representar una nueva oportunidad laboral?",
+    "current": 17,
+    "potential": 22,
+    "hours": 40,
+    "disclaimer": "Ejemplo hipotético antes de impuestos. Aprender inglés no garantiza un aumento salarial ni un nuevo empleo.",
+    "cta": "Quiero prepararme para nuevas oportunidades"
+  },
+  "socialProof": {
+    "showExamples": true,
+    "title": "Gente como tú ya empezó.",
+    "note": "Los elementos marcados con «EJEMPLO» son simulaciones para decidir qué testimonios y cifras reales conseguir. Pon showExamples en false para ocultarlos.",
+    "stats": [
+      {
+        "value": "12.400+",
+        "label": "estudiantes empezaron su prueba",
+        "example": true
+      },
+      {
+        "value": "4,8",
+        "label": "valoración media de 1.230 reseñas",
+        "example": true,
+        "rating": 4.8
+      },
+      {
+        "value": "87 %",
+        "label": "completa su primera semana",
+        "example": true
+      },
+      {
+        "value": "21 días",
+        "label": "de media hasta su primera entrevista en inglés",
+        "example": true
+      }
+    ],
+    "testimonials": [
+      {
+        "example": true,
+        "name": "María G.",
+        "job": "Cocinera",
+        "city": "Houston, TX",
+        "story": "Llevaba seis años en la cocina sin hablar con los clientes. Practicaba 10 minutos en el bus al trabajo.",
+        "before": "Pedía a un compañero que hablara por mí.",
+        "after": "Me ascendieron a encargada de turno: ahora hablo con los proveedores.",
+        "photo": null
+      },
+      {
+        "example": true,
+        "name": "José R.",
+        "job": "Conductor de reparto",
+        "city": "Queens, NY",
+        "story": "Me daba vergüenza llamar al cliente cuando no encontraba la dirección.",
+        "before": "Dejaba los paquetes sin preguntar.",
+        "after": "Llamo, me explico y termino mi ruta una hora antes.",
+        "photo": null
+      },
+      {
+        "example": true,
+        "name": "Carmen L.",
+        "job": "Limpieza de oficinas",
+        "city": "Miami, FL",
+        "story": "Quería pedir más horas pero no sabía cómo decirlo.",
+        "before": "$15 la hora, 25 horas a la semana.",
+        "after": "$19 la hora en un turno completo, tras mi primera entrevista en inglés.",
+        "photo": null
+      },
+      {
+        "example": true,
+        "name": "Luis M.",
+        "job": "Construcción",
+        "city": "Phoenix, AZ",
+        "story": "Las órdenes del supervisor me llegaban siempre por otra persona.",
+        "before": "Esperaba a que alguien me tradujera.",
+        "after": "Pregunto «Could you explain that again?» y sigo trabajando.",
+        "photo": null
+      }
+    ]
+  },
+  "trust": {
+    "title": "Lo que ves es lo que hay.",
+    "points": [
+      {
+        "title": "Producto real",
+        "text": "La demostración de arriba funciona igual que las lecciones del curso."
+      },
+      {
+        "title": "Capturas reales",
+        "text": "Las pantallas son de la academia tal como está hoy."
+      },
+      {
+        "title": "Condiciones claras",
+        "text": "$1 los primeros 7 días. Después $30 al mes. Sin permanencia."
+      },
+      {
+        "title": "Contacto directo",
+        "text": "Escríbenos y te responde una persona."
+      }
+    ]
+  },
+  "offerSection": {
+    "title": "Empieza hoy. Tu primera conversación de trabajo está a 30 días.",
+    "includes": [
+      "Los 7 módulos y el plan de 30 días",
+      "Serie cinematográfica interactiva",
+      "Entrenador de pronunciación y repasos inteligentes",
+      "3 bonus: Vender y Negociar, Simulador de llamadas, KeloLingo",
+      "Garantía de 7 días: te devolvemos tu $1"
+    ],
+    "cta": "Empezar por $1"
+  },
+  "faq": [
+    [
+      "¿Necesito saber inglés?",
+      "No. El programa empieza desde cero, con explicaciones en español."
+    ],
+    [
+      "¿Cuánto cuesta?",
+      "$1 por los primeros 7 días. Después $30 USD al mes con renovación automática."
+    ],
+    [
+      "¿Voy a hablar inglés en 30 días?",
+      "El programa busca que empieces a comunicarte con frases útiles mediante práctica constante. Los resultados dependen de cada estudiante: de su nivel, su tiempo y su constancia."
+    ],
+    [
+      "¿Puedo estudiar desde mi teléfono?",
+      "Sí. La academia funciona en el navegador del teléfono, sin instalar nada."
+    ],
+    [
+      "¿Cómo cancelo?",
+      "Escríbenos al correo de soporte antes de que termine tu periodo y cancelamos. Si es dentro de tus primeros 7 días y no te gustó, te devolvemos tu $1."
+    ],
+    [
+      "¿Necesito descargar una aplicación?",
+      "No. Entras desde el navegador. En el iPhone puedes añadirla a la pantalla de inicio desde Compartir."
+    ],
+    [
+      "¿Tengo acceso inmediatamente?",
+      "Sí. En cuanto se confirma el pago, entras al curso y empiezas tu primera lección."
+    ],
+    [
+      "¿Y si no me gusta?",
+      "Tienes 7 días de garantía: te devolvemos tu $1 y no se te cobra nada más."
+    ]
+  ],
+  "closing": {
+    "image": "../trailer/frames/dawn.jpg",
+    "title": "El tiempo va a pasar de todas formas.",
+    "text": "Dentro de 30 días puedes seguir igual, o puedes haber tenido tu primera conversación de trabajo en inglés. Cuesta $1 averiguarlo.",
+    "cta": "Empezar por $1"
+  },
+  "legal": {
+    "terms": "../../terms.html",
+    "privacy": "../../privacy.html",
+    "support": "gracerosedelrosario@gmail.com",
+    "subscription": [
+      "Inglés para Ganar Más es una suscripción mensual.",
+      "Hoy pagas $1 por 7 días de acceso. Al terminar esos 7 días, la suscripción se renueva automáticamente por $30 USD al mes.",
+      "No hay permanencia: puedes cancelar cuando quieras.",
+      "Los precios definitivos se confirman en la pantalla de pago antes de pagar."
+    ],
+    "cancellation": [
+      "Garantía de 7 días: si en tus primeros 7 días no te gusta, te devolvemos tu $1. Escríbenos al correo de soporte.",
+      "Para no pagar la siguiente renovación, cancela antes de la fecha de renovación escribiendo al correo de soporte desde el correo de tu cuenta con el asunto «Cancelar suscripción». Te confirmamos la cancelación por correo.",
+      "Mantienes el acceso hasta el final del periodo ya pagado.",
+      "Si tienes un problema con un cobro, escríbenos y lo revisamos contigo."
+    ]
+  },
+  "offerName": "Reto 30 Días: Tu Primera Conversación de Trabajo en Inglés",
+  "offerTag": "Edición Fundadores",
+  "pain": {
+    "eyebrow": "¿Te suena?",
+    "title": "Trabajas más que nadie. Y aun así te pagan menos.",
+    "lines": [
+      "Te levantas antes que el sol.",
+      "Llegas a casa agotado.",
+      "Haces horas extras para pagar las cuentas.",
+      "Ves trabajos mejores pasar delante de ti porque te piden inglés.",
+      "Asientes con la cabeza aunque no entendiste la instrucción.",
+      "Y alguien que lleva menos tiempo que tú habla con el jefe y sube."
+    ],
+    "turn": "No es falta de ganas. Nadie te enseñó el inglés que se usa en el trabajo, en el orden correcto, en el tiempo que tienes."
+  },
+  "costOfInaction": {
+    "eyebrow": "Lo que cuesta esperar",
+    "title": "Lo caro no es aprender inglés. Lo caro es seguir sin hablarlo.",
+    "current": 17,
+    "potential": 22,
+    "hours": 40,
+    "disclaimer": "Ejemplo hipotético antes de impuestos. Aprender inglés no garantiza un aumento ni un nuevo empleo: te prepara para pedirlo.",
+    "compareLabel": "Lo que cuesta empezar hoy",
+    "cta": "Empezar por $1"
+  },
+  "problems": {
+    "eyebrow": "Por qué esta vez sí",
+    "title": "Todo lo que te frenó antes, resuelto.",
+    "items": [
+      {
+        "problem": "«No tengo tiempo.»",
+        "solution": "Lecciones de 4 a 8 minutos. Un plan que te dice qué hacer cada día. Lo haces en el bus, en el break o antes de dormir.",
+        "lever": "esfuerzo"
+      },
+      {
+        "problem": "«Ya lo intenté y lo dejé.»",
+        "solution": "Aquí no lees reglas: decides cada pocos segundos, con corrección al instante. Si fallas, el sistema te repite justo eso hasta que sale solo.",
+        "lever": "probabilidad"
+      },
+      {
+        "problem": "«No sé ni por dónde empezar.»",
+        "solution": "Empiezas desde cero, con explicaciones en español, en un orden fijo: primero lo que vas a usar mañana en el trabajo.",
+        "lever": "probabilidad"
+      },
+      {
+        "problem": "«Me da vergüenza hablar.»",
+        "solution": "Practicas primero con simulaciones: un cliente, una llamada, un WhatsApp. Cuando llega la vida real, ya lo dijiste antes.",
+        "lever": "esfuerzo"
+      },
+      {
+        "problem": "«Tardaré años.»",
+        "solution": "El objetivo no es «ser fluido». Es tu primera conversación de trabajo en 30 días. Un paso concreto, medible, que sí se alcanza.",
+        "lever": "tiempo"
+      }
+    ]
+  },
+  "stack": {
+    "eyebrow": "Todo lo que recibes",
+    "title": "Lo que te llevas hoy por $1.",
+    "items": [
+      {
+        "name": "Los 7 módulos de Inglés para Ganar Más",
+        "detail": "22 lecciones interactivas: primer contacto, presentarte, moverte y comprar, repaso y examen, oído y pronunciación, e inglés en el trabajo.",
+        "value": 297
+      },
+      {
+        "name": "Plan de 30 días, 10 minutos al día",
+        "detail": "Cada día sabes exactamente qué lección toca. Sin pensar, sin perderte.",
+        "value": 97
+      },
+      {
+        "name": "Serie cinematográfica: atiende a un cliente en inglés",
+        "detail": "Episodios interactivos: tú eres el empleado y decides qué decir antes de que se acabe el tiempo.",
+        "value": 147
+      },
+      {
+        "name": "Entrenador de pronunciación",
+        "detail": "Los sonidos que delatan al hispanohablante, con audio real a velocidad normal y lenta.",
+        "value": 97
+      },
+      {
+        "name": "Repasos inteligentes",
+        "detail": "El sistema te devuelve cada frase a los 1, 2, 4 y 8 días, justo antes de olvidarla.",
+        "value": 67
+      },
+      {
+        "name": "Acceso desde tu teléfono",
+        "detail": "Sin descargar nada. Entras desde el navegador cuando quieras.",
+        "value": 0
+      }
+    ],
+    "bonuses": [
+      {
+        "name": "Bonus 1 · Módulo «Vender y Negociar»",
+        "detail": "En español: cómo responder a «está muy caro», cerrar por WhatsApp y preparar tu primera visita a un cliente.",
+        "value": 197
+      },
+      {
+        "name": "Bonus 2 · Simulador de llamadas y WhatsApp",
+        "detail": "Llama a un hotel, reserva, reclama. Practica la llamada que hoy te da miedo hacer.",
+        "value": 97
+      },
+      {
+        "name": "Bonus 3 · KeloLingo",
+        "detail": "Práctica diaria de 3 minutos con retos y racha para no perder el hábito.",
+        "value": 47
+      }
+    ],
+    "totalLabel": "Valor total",
+    "todayLabel": "Hoy, precio de fundador",
+    "urgency": "Precio de lanzamiento: los $1 de los primeros 7 días son para los primeros estudiantes. Este precio no será permanente."
+  },
+  "guarantee": {
+    "eyebrow": "Cero riesgo",
+    "title": "Garantía de 7 días: o te gusta, o te devolvemos tu $1.",
+    "text": "Haz las lecciones de tu primera semana. Si sientes que no aprendiste nada útil para tu trabajo, escríbenos y te devolvemos tu $1. Y si cancelas antes del día 7, no pagas nada más. Todo el riesgo es nuestro.",
+    "points": [
+      "Sin permanencia",
+      "Cancelas con un correo",
+      "Ves el precio antes de pagar"
+    ]
+  },
+  "objections": {
+    "eyebrow": "Lo que estás pensando",
+    "title": "«Sí, pero…»",
+    "items": [
+      [
+        "«No tengo tiempo.»",
+        "Si tienes 10 minutos para mirar el teléfono, tienes tiempo. Las lecciones duran de 4 a 8 minutos y el plan te dice cuál toca."
+      ],
+      [
+        "«Ya lo intenté antes.»",
+        "Probaste con listas de palabras y reglas. Esto es otra cosa: tomas decisiones en situaciones de trabajo y el sistema repite lo que fallas. Pruébalo gratis arriba antes de pagar."
+      ],
+      [
+        "«Soy muy mayor para aprender.»",
+        "No necesitas acento perfecto ni gramática de escuela. Necesitas frases que funcionen en tu trabajo. Eso se entrena a cualquier edad."
+      ],
+      [
+        "«Es caro.»",
+        "Hoy cuesta $1. Después, $30 al mes: menos de lo que ganas en dos horas. Y si en 7 días no te sirve, te devolvemos el $1."
+      ],
+      [
+        "«No sé nada de inglés.»",
+        "Mejor. Empiezas desde «Hello, my name is…», con todo explicado en español."
+      ]
+    ]
+  }
+}
