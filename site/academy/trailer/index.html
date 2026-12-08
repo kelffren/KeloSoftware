@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#070B12">
+  <meta name="theme-color" content="#0A0A0B">
   <meta name="color-scheme" content="dark">
   <title>Inglés para Ganar Más · KELO Academy</title>
   <meta name="description" content="Aprende el inglés que necesitas para trabajar, comunicarte y acceder a nuevas oportunidades. Comienza hoy por $1: 7 días de acceso, después $30/mes. Cancela cuando quieras.">
@@ -18,23 +18,20 @@
 <body>
   <!-- KELO Landing Engine: the whole page is rendered from ../products/english/product.json (see docs/KELO-LANDING-ENGINE.md). -->
   <div id="landing">
-    <noscript><main style="padding:96px 20px;max-width:640px;margin:auto"><h1>Inglés para Ganar Más</h1><p>Aprende el inglés que necesitas para trabajar, comunicarte y acceder a nuevas oportunidades.</p><p>Comienza hoy por $1. 7 días de acceso. Después $30/mes. Cancela cuando quieras.</p><p><a href="../?view=ganar-mas" style="color:#78B7FF">Abrir el curso</a> · <a href="./film/" style="color:#78B7FF">Ver el tráiler</a></p></main></noscript>
+    <noscript><main style="padding:96px 20px;max-width:640px;margin:auto"><h1>Inglés para Ganar Más</h1><p>Aprende el inglés que necesitas para trabajar, comunicarte y acceder a nuevas oportunidades.</p><p>Comienza hoy por $1. 7 días de acceso. Después $30/mes. Cancela cuando quieras.</p><p><a href="../?view=ganar-mas" style="color:#3AD07A">Abrir el curso</a> · <a href="./film/" style="color:#3AD07A">Ver el tráiler</a></p></main></noscript>
   </div>
   <script type="module">
     import { mountLanding } from '../landing-engine/index.mjs';
-    import { CHECKOUT_URL, checkoutTarget, plan30 } from '../ganar-mas-model.mjs';
+    import { CHECKOUT_URL, checkoutTarget } from '../ganar-mas-model.mjs';
     const root = document.getElementById('landing');
     try {
       const product = await (await fetch('../products/english/product.json')).json();
       mountLanding(root, product, {
         assetBase: '../products/english/',
         checkoutUrl: checkoutTarget(CHECKOUT_URL),   // empty today → the sheet says payments are not active yet
-        planDays: plan30().days,                      // the real 30-day plan of the course
-        lessonsBase: '../learn/lessons/',
-        academyBase: '../',
       });
     } catch (e) {
-      root.innerHTML = '<main style="padding:96px 20px;max-width:640px;margin:auto"><h1>Inglés para Ganar Más</h1><p>No se pudo cargar la página. <a href="" style="color:#78B7FF">Reintentar</a> o <a href="../?view=ganar-mas" style="color:#78B7FF">abrir el curso</a>.</p></main>';
+      root.innerHTML = '<main style="padding:96px 20px;max-width:640px;margin:auto"><h1>Inglés para Ganar Más</h1><p>No se pudo cargar la página. <a href="" style="color:#3AD07A">Reintentar</a> o <a href="../?view=ganar-mas" style="color:#3AD07A">abrir el curso</a>.</p></main>';
       console.error(e);
     }
   </script>
