@@ -88,7 +88,7 @@ with sync_playwright() as p:
         page.on('response', lambda r: bad.append(r.url) if r.status >= 400 and not r.url.endswith('favicon.ico') else None)
         page.goto(BASE)
         page.get_by_role('heading', name='Entrenamiento').wait_for()
-        assert page.locator('.kl-lesson').count() == 6
+        assert page.locator('.kl-lesson').count() == 11
         assert 'Dictado' in page.locator('.kl-types').inner_text()
         no_overflow(page); shot(page, 'learn-home.png')
         taller = json.loads((LESSONS / 'taller-mecanico.json').read_text())
@@ -102,14 +102,14 @@ with sync_playwright() as p:
         page.get_by_role('button', name='Terminar').click()
         page.get_by_role('heading', name='Entrenamiento').wait_for()
         assert '95 XP' in page.locator('.kl-summary').inner_text()
-        assert 'Dominada' in page.locator('.kl-lesson').first.inner_text()
+        assert 'Dominada' in page.locator('.kl-lesson', has_text='En el taller mecánico').first.inner_text()
         text = play(page, ventas, shots=lambda n: shot(page, 'learn-ventas-' + n + '.png'))
         assert 'LECCIÓN DOMINADA' in text and '100 XP' in text, text
         # phase 3: SM-2 memory saved per exercise; replay is adapted (only 5 of 10, author order)
         mem = page.evaluate("JSON.parse(localStorage.getItem('kelo-academy-guest-v1')).learn.memory")
         assert len(mem) == 20 and mem['taller-mecanico/no-arranca']['errors'] == 1 and mem['taller-mecanico/no-arranca']['lastQ'] == 3, len(mem)
         page.goto(BASE); page.get_by_role('heading', name='Entrenamiento').wait_for()
-        assert 'Nivel: seguro' in page.locator('.kl-lesson').first.inner_text()
+        assert 'Nivel: seguro' in page.locator('.kl-lesson', has_text='En el taller mecánico').first.inner_text()
         page.goto(BASE + '#ventas-objecion-precio'); page.locator('.kl-adaptive').wait_for()
         assert 'Sesión adaptada a ti: 5 de 10' in page.locator('.kl-adaptive').inner_text()
         shot(page, 'learn-adaptive.png')

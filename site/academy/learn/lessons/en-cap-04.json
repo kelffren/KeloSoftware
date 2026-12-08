@@ -1,0 +1,268 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-04",
+  "course": "KELO English",
+  "section": "Capítulo 4 · Deletrear tu nombre",
+  "title": "Deletrear tu nombre",
+  "goal": "Al terminar puedes deletrear nombre y apellido.",
+  "lang": "en-US",
+  "minutes": 5,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 4,
+    "id": "ch004",
+    "situation": "En la clínica del barrio te piden deletrear tu nombre",
+    "next": "Próximo: Repaso + mini-jefe: la escalera",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "How do you spell that?",
+      "options": [
+        "¿Cómo se escribe?",
+        "¿Cuál es tu número?",
+        "¿De dónde eres?"
+      ],
+      "answer": 0,
+      "explain": "«How do you spell that?» = ¿Cómo se escribe?",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "How do you spell that?",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «How do you spell that?» = ¿Cómo se escribe?",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "It's R-A-M-I-R-E-Z.",
+      "options": [
+        "¿Cuál es tu número?",
+        "¿De dónde eres?",
+        "Es R-A-M-I-R-E-Z."
+      ],
+      "answer": 2,
+      "explain": "«It's R-A-M-I-R-E-Z.» = Es R-A-M-I-R-E-Z.",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "Last name?",
+      "options": [
+        "¿Apellido?",
+        "¿Cuál es tu número?",
+        "¿De dónde eres?"
+      ],
+      "answer": 0,
+      "explain": "«Last name?» = ¿Apellido?",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "spell",
+          "deletrear"
+        ],
+        [
+          "last",
+          "último"
+        ],
+        [
+          "first",
+          "primero"
+        ],
+        [
+          "letter",
+          "letra"
+        ]
+      ],
+      "explain": "spell = deletrear · last = último · first = primero · letter = letra",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "alfabeto en inglés",
+      "prompt": "Completa la frase.",
+      "text": "How do you ___ that?",
+      "blanks": [
+        [
+          "spell"
+        ]
+      ],
+      "bank": [
+        "spell",
+        "say",
+        "name"
+      ],
+      "explain": "«How do you spell…?» = ¿cómo se escribe…? En EE. UU. te lo preguntarán siempre.",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «¿Cómo se escribe?»",
+      "answer": "How do you spell that?",
+      "speak": true,
+      "explain": "«How do you spell that?» = ¿Cómo se escribe?",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "vocales del alfabeto: A /ei/, E /i/, I /ai/",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "En inglés: A suena «ei», E suena «i», I suena «ai».",
+      "rounds": [
+        {
+          "a": "the letter A",
+          "b": "the letter E",
+          "play": "b"
+        },
+        {
+          "a": "the letter I",
+          "b": "the letter E",
+          "play": "a"
+        },
+        {
+          "a": "the letter G",
+          "b": "the letter J",
+          "play": "a"
+        }
+      ],
+      "explain": "En inglés: A suena «ei», E suena «i», I suena «ai».",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "No sabes si el apellido es con S o con Z. ¿Qué preguntas?",
+      "options": [
+        "Is that with a Z?",
+        "Last name?",
+        "Got it, thanks."
+      ],
+      "answer": 0,
+      "speak": true,
+      "explain": "«Is that with a Z?» = ¿es con Z?",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "Is that with a Z?",
+      "rate": 1.25,
+      "options": [
+        "¿Es con Z?",
+        "¿De dónde eres?",
+        "Más despacio, por favor."
+      ],
+      "answer": 0,
+      "explain": "A velocidad real: «Is that with a Z?» = ¿Es con Z?",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "Last name?",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "call-sim",
+      "scene": "SIMULACIÓN",
+      "title": "Deletrea tu nombre completo por teléfono",
+      "prompt": "En la clínica del barrio te piden deletrear tu nombre.",
+      "contact": {
+        "name": "Clínica del barrio",
+        "status": "Recepción"
+      },
+      "turns": [
+        {
+          "say": "What's your last name?",
+          "task": "Di tu apellido",
+          "accept": [
+            [
+              "last name"
+            ],
+            [
+              "it's"
+            ]
+          ],
+          "model": "My last name is Ramirez."
+        },
+        {
+          "say": "How do you spell that?",
+          "task": "Deletréalo",
+          "accept": [
+            [
+              "r",
+              "m",
+              "z"
+            ]
+          ],
+          "model": "It's R, A, M, I, R, E, Z."
+        },
+        {
+          "say": "First name, please.",
+          "task": "Di tu nombre",
+          "accept": [
+            [
+              "first name"
+            ],
+            [
+              "it's"
+            ]
+          ],
+          "model": "My first name is Luis."
+        }
+      ],
+      "explain": "Misión del capítulo: En la clínica del barrio te piden deletrear tu nombre. Al terminar puedes deletrear nombre y apellido.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Deletrea tu nombre completo por teléfono",
+      "prompt": "Ahora tú: deletrea tu nombre completo por teléfono.",
+      "say": "My last name is Ramirez. R, A, M, I, R, E, Z.",
+      "tip": "Al terminar puedes deletrear nombre y apellido.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}

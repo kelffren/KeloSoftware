@@ -102,7 +102,7 @@ test('text helpers', () => {
 });
 
 test('runner: perfect run masters the lesson with real XP', () => {
-  const l = LESSONS[0], r = createRunner(l);
+  const l = LESSONS.find(x => x.id === 'taller-mecanico'), r = createRunner(l);
   assert.equal(l.id, 'taller-mecanico');
   while (!r.state().finished) { const res = r.submit(right(r.state().exercise)); assert.equal(res.correct, true); r.next(); }
   const s = r.summary();
@@ -113,7 +113,7 @@ test('runner: perfect run masters the lesson with real XP', () => {
 });
 
 test('runner: wrong answer costs a heart, requeues once, retry earns less XP', () => {
-  const l = LESSONS[0], r = createRunner(l), first = r.state().exercise;
+  const l = LESSONS.find(x => x.id === 'taller-mecanico'), r = createRunner(l), first = r.state().exercise;
   const bad = r.submit(WRONG[first.type]);
   assert.equal(bad.correct, false); assert.equal(bad.heartLost, true); assert.equal(bad.hearts, 4); assert.equal(bad.requeued, true);
   assert.throws(() => r.submit(right(first)), /continuar/);
@@ -127,7 +127,7 @@ test('runner: wrong answer costs a heart, requeues once, retry earns less XP', (
 });
 
 test('runner: flashcard «Otra vez» never costs a heart; 0 hearts ends the lesson', () => {
-  const l = LESSONS[0];
+  const l = LESSONS.find(x => x.id === 'taller-mecanico');
   const r = createRunner({ ...l, exercises: [l.exercises.find(e => e.type === 'flashcard')] });
   const res = r.submit('again'); assert.equal(res.heartLost, false); assert.equal(res.hearts, 5); assert.equal(res.requeued, true);
   const r2 = createRunner(l, { hearts: 2 });

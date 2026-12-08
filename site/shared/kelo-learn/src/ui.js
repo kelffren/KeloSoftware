@@ -155,6 +155,8 @@ export function mountLesson(root, lesson, { sound = () => {}, speak = async () =
       el('h2', s.failed ? 'Casi lo tienes' : s.passed ? '¡Lo dominas!' : 'Buen entrenamiento', 'kl-headline'),
       el('p', lesson.goal, 'kl-goal'),
     );
+    // Course chapters (KELO English) end on a cliffhanger: the next chapter, to bring the learner back.
+    if (lesson.chapter?.next) card.append(el('p', lesson.chapter.next, 'kl-next'));
     const stats = el('div', undefined, 'kl-stats');
     for (const [v, l] of [[s.xp + ' XP', 'ganados'], [pct + ' %', 'al primer intento'], [s.hearts + '/' + s.maxHearts, 'vidas']]) { const x = el('div', undefined, 'kl-stat'); x.append(el('strong', v), el('span', l)); stats.append(x); }
     card.append(stats);

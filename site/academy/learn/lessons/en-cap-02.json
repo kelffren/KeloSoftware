@@ -1,0 +1,283 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-cap-02",
+  "course": "KELO English",
+  "section": "Capítulo 2 · ¿De dónde eres?",
+  "title": "¿De dónde eres?",
+  "goal": "Al terminar puedes decir de dónde eres y dónde vives.",
+  "lang": "en-US",
+  "minutes": 5,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "chapter": {
+    "n": 2,
+    "id": "ch002",
+    "situation": "Rosa te presenta a Danny, que trabaja en la tienda de la esquina",
+    "next": "Próximo: Números del 0 al 20",
+    "source": "content/kelo-english/curriculum.json"
+  },
+  "exercises": [
+    {
+      "type": "listen-select",
+      "scene": "PRIMERA VICTORIA",
+      "title": "Tu primera frase",
+      "say": "Where are you from?",
+      "options": [
+        "¿De dónde eres?",
+        "¿Cómo te llamas?",
+        "Vivo en México."
+      ],
+      "answer": 0,
+      "explain": "«Where are you from?» = ¿De dónde eres?",
+      "id": "p01",
+      "difficulty": 1
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Dilo en voz alta",
+      "say": "Where are you from?",
+      "tip": "Dilo en voz alta, sin miedo: 2 segundos.",
+      "explain": "Hablar desde el minuto 1 fija la frase. «Where are you from?» = ¿De dónde eres?",
+      "id": "p02",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "I'm from Mexico.",
+      "options": [
+        "¿Cómo te llamas?",
+        "Vivo en México.",
+        "Soy de México."
+      ],
+      "answer": 2,
+      "explain": "«I'm from Mexico.» = Soy de México.",
+      "id": "p03",
+      "difficulty": 1
+    },
+    {
+      "type": "listen-select",
+      "scene": "ESCUCHA",
+      "title": "¿Qué significa?",
+      "say": "I live in the Bronx.",
+      "options": [
+        "Vivo en el Bronx.",
+        "¿Cómo te llamas?",
+        "Vivo en México."
+      ],
+      "answer": 0,
+      "explain": "«I live in the Bronx.» = Vivo en el Bronx.",
+      "id": "p04",
+      "difficulty": 2
+    },
+    {
+      "type": "match",
+      "scene": "PALABRAS",
+      "title": "Une cada palabra",
+      "prompt": "Toca una palabra y luego su traducción.",
+      "pairs": [
+        [
+          "where",
+          "dónde"
+        ],
+        [
+          "live",
+          "vivir"
+        ],
+        [
+          "city",
+          "ciudad"
+        ],
+        [
+          "country",
+          "país"
+        ]
+      ],
+      "explain": "where = dónde · live = vivir · city = ciudad · country = país",
+      "id": "p05",
+      "difficulty": 2
+    },
+    {
+      "type": "fill-blanks",
+      "scene": "GRAMÁTICA",
+      "title": "be: I am / you are / he is",
+      "prompt": "Completa la frase.",
+      "text": "You ___ from Mexico.",
+      "blanks": [
+        [
+          "are"
+        ]
+      ],
+      "bank": [
+        "are",
+        "is",
+        "am"
+      ],
+      "explain": "Verbo be: I am · you are · he/she is.",
+      "id": "p06",
+      "difficulty": 2
+    },
+    {
+      "type": "reconstruct",
+      "scene": "ARMA LA FRASE",
+      "title": "Toca las palabras en orden",
+      "prompt": "Arma: «Vivo en el Bronx.»",
+      "answer": "I live in the Bronx.",
+      "speak": true,
+      "explain": "«I live in the Bronx.» = Vivo en el Bronx.",
+      "id": "p07",
+      "difficulty": 2
+    },
+    {
+      "type": "minimal-pairs",
+      "scene": "OÍDO",
+      "title": "th de the (lengua entre dientes)",
+      "prompt": "¿Qué palabra oíste?",
+      "tip": "th de the/three: la punta de la lengua entre los dientes y sopla.",
+      "rounds": [
+        {
+          "a": "three",
+          "b": "tree",
+          "play": "a"
+        },
+        {
+          "a": "think",
+          "b": "sink",
+          "play": "a"
+        },
+        {
+          "a": "thank",
+          "b": "tank",
+          "play": "b"
+        }
+      ],
+      "explain": "th de the/three: la punta de la lengua entre los dientes y sopla.",
+      "id": "p08",
+      "difficulty": 2
+    },
+    {
+      "type": "choice",
+      "scene": "DECIDE RÁPIDO",
+      "title": "¿Qué dices?",
+      "prompt": "Danny te pregunta: «Where are you from?» ¿Qué respondes?",
+      "options": [
+        "I'm from Mexico.",
+        "I live in.",
+        "My name is Mexico."
+      ],
+      "answer": 0,
+      "speak": true,
+      "explain": "«I'm from + país» = soy de…",
+      "id": "p09",
+      "difficulty": 2
+    },
+    {
+      "type": "speed-listening",
+      "scene": "VELOCIDAD REAL",
+      "title": "Como en la calle",
+      "say": "Really? Cool.",
+      "rate": 1.25,
+      "options": [
+        "¿En serio? Genial.",
+        "Vivo en México.",
+        "Nos vemos mañana."
+      ],
+      "answer": 0,
+      "explain": "A velocidad real: «Really? Cool.» = ¿En serio? Genial.",
+      "id": "p10",
+      "difficulty": 2
+    },
+    {
+      "type": "shadowing",
+      "scene": "HABLA",
+      "title": "Repite después de mí",
+      "say": "I live in the Bronx.",
+      "tip": "Repite al mismo ritmo, aunque no salga perfecto.",
+      "explain": "Repetir en voz alta entrena la boca y el oído a la vez.",
+      "id": "p11",
+      "difficulty": 2
+    },
+    {
+      "id": "sim",
+      "type": "chat-sim",
+      "scene": "SIMULACIÓN",
+      "title": "Dile a Danny de dónde eres y dónde vives",
+      "prompt": "Rosa te presenta a Danny, que trabaja en la tienda de la esquina.",
+      "contact": {
+        "name": "Danny",
+        "status": "Tienda de la esquina"
+      },
+      "turns": [
+        {
+          "them": "Hey! Where are you from?",
+          "say": "Hey! Where are you from?",
+          "replies": [
+            {
+              "text": "I'm from Mexico. And you?",
+              "quality": "best",
+              "reply": "I'm from the Dominican Republic!"
+            },
+            {
+              "text": "Mexico is big.",
+              "quality": "ok",
+              "reply": "Yeah… it is."
+            },
+            {
+              "text": "I am Luis.",
+              "quality": "bad",
+              "reply": "Cool, but where are you from?"
+            }
+          ]
+        },
+        {
+          "them": "Where do you live?",
+          "say": "Where do you live?",
+          "replies": [
+            {
+              "text": "I live in the Bronx.",
+              "quality": "best",
+              "reply": "Me too!"
+            },
+            {
+              "text": "I from Bronx.",
+              "quality": "bad",
+              "reply": "Sorry?"
+            }
+          ]
+        },
+        {
+          "them": "Me too! I live on 3rd Avenue.",
+          "say": "Me too! I live on third Avenue.",
+          "replies": [
+            {
+              "text": "Really? Cool.",
+              "quality": "best",
+              "reply": "See you at the store!"
+            },
+            {
+              "text": "Bye.",
+              "quality": "bad",
+              "reply": "Oh… okay."
+            }
+          ]
+        }
+      ],
+      "explain": "Misión del capítulo: Rosa te presenta a Danny, que trabaja en la tienda de la esquina. Al terminar puedes decir de dónde eres y dónde vives.",
+      "difficulty": 2
+    },
+    {
+      "id": "habla-final",
+      "type": "shadowing",
+      "scene": "TU TURNO",
+      "title": "Dile a Danny de dónde eres y dónde vives",
+      "prompt": "Ahora tú: dile a Danny de dónde eres y dónde vives.",
+      "say": "I'm from Mexico and I live in the Bronx.",
+      "tip": "Al terminar puedes decir de dónde eres y dónde vives.",
+      "explain": "Cerrar cada capítulo hablando es lo que más se recuerda al día siguiente.",
+      "difficulty": 2
+    }
+  ]
+}
