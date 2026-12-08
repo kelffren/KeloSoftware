@@ -1,0 +1,61 @@
+{
+  "task": "20261208-grok-academy-time-rush-t76u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/time-rush-t76u",
+  "base": "c47d16091c3975c2d4959d8c51280c8db3e27ef5",
+  "summary": "Primera versión jugable de KELO Time Rush publicada en site/academy/time-rush/: sesión de 45 s, Memory Loop, repetición espaciada entre días, multiplicadores, combos, jefe, SUPERNOVA, partículas y música dinámica ligadas a logros de aprendizaje; voz con volumen corregido; corpus real parcial (139/1731, sin traducciones inventadas); investigación de recompensas con mecánicas de riesgo solo documentadas.",
+  "paths": [
+    "conceptos/KELO-TIME-RUSH/",
+    "site/academy/time-rush/",
+    "docs/KELO-TIME-RUSH.md",
+    "docs/KELO-TIME-RUSH-INVESTIGACION-RECOMPENSAS.md",
+    "docs/agent-ledger/entries/20261208-grok-academy-time-rush-t76u/",
+    "scripts/build-time-rush-corpus.mjs",
+    "tests/time-rush.test.mjs",
+    "tests/time-rush-browser.py"
+  ],
+  "changes": [
+    "conceptos/KELO-TIME-RUSH/: paquete original intacto + ZIP + SHA256SUMS",
+    "site/academy/time-rush/{index.html,time-rush.css,game.mjs,session.mjs,memory.mjs,audio.mjs,fx.mjs,corpus.json}",
+    "scripts/build-time-rush-corpus.mjs: corpus desde lecciones KELO Learn, demo de la landing y semilla demo de prototipos",
+    "audio.mjs: normalización de pico + 6 dB + compresor/limitador, ducking de música, audioSession playback, unlock iOS",
+    "docs/KELO-TIME-RUSH.md y docs/KELO-TIME-RUSH-INVESTIGACION-RECOMPENSAS.md",
+    "tests/time-rush.test.mjs y tests/time-rush-browser.py (iPhone 13)"
+  ],
+  "undone": [
+    "Listas de 731 palabras y 1.000 oraciones: no existen en el repo ni en el ZIP; corpus 77 palabras / 62 frases",
+    "Clips gTTS para todo el corpus (fallback speechSynthesis)",
+    "Enlace desde la portada de Academy",
+    "Verificación de volumen en iPhone real",
+    "Añadir los tests nuevos a .github/workflows (no se tocan workflows)"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/time-rush.test.mjs",
+      "result": "pass",
+      "evidence": "5/5 pass"
+    },
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "pass",
+      "evidence": "297 pass, 0 fail"
+    },
+    {
+      "command": "KELO_BASE=http://localhost:8766 python3 tests/time-rush-browser.py",
+      "result": "pass",
+      "evidence": "time-rush-browser ok (iPhone 13 viewport)"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "conceptos/KELO-TIME-RUSH/paquete-original/SUPERNOVA.html",
+    "conceptos/KELO-TIME-RUSH/paquete-original/blueprint/KELO-TIME-RUSH-V5.1-VOICE.html"
+  ],
+  "next": "Iterar: importar listas 731/1000 cuando lleguen, clips gTTS del corpus, enlace en Academy, prueba en iPhone real",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-08T23:17:53.982Z",
+  "previous": "b4b30ca28a8ef8f62fa3c289eda6e9f4da1cd85fe1d2cc39d176fe032b7fadd7"
+}

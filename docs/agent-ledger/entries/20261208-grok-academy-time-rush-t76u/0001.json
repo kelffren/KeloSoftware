@@ -1,0 +1,29 @@
+{
+  "task": "20261208-grok-academy-time-rush-t76u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/time-rush-t76u",
+  "base": "c47d16091c3975c2d4959d8c51280c8db3e27ef5",
+  "summary": "Integrar KELO Time Rush (SUPERNOVA + V5.1) en KELO Academy: conservar el paquete en conceptos/KELO-TIME-RUSH/, motor de memoria adaptativa, sesión de 45 s, audio con voz prioritaria y volumen corregido, partículas ligadas a aciertos, corpus real, investigación casino/Candy Crush separada, pruebas y publicación en site/academy/time-rush/",
+  "paths": [
+    "conceptos/KELO-TIME-RUSH/",
+    "site/academy/time-rush/",
+    "docs/",
+    "scripts/",
+    "tests/",
+    "packages/kelo-visual/src/speech/",
+    "site/shared/kelo-visual/src/speech/",
+    "site/academy/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Inventario de funcionalidades existentes, preservar paquete, implementar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T23:10:40.910Z",
+  "previous": null
+}

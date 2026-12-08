@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0716">
+<title>KELO Time Rush · 45 segundos de inglés</title>
+<meta name="description" content="Un videojuego de inglés de 45 segundos: aciertos que explotan, combos, jefe y memoria que te devuelve lo que fallaste.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./time-rush.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main id="app" class="tr" data-state="intro">
+  <header class="tr-top">
+    <a class="tr-back" href="../">‹ Academy</a>
+    <span class="tr-brand">KELO <b>TIME RUSH</b></span>
+    <span class="tr-best">Récord <b id="best">0</b></span>
+  </header>
+
+  <section class="tr-intro" id="intro">
+    <p class="tr-kicker">45 segundos · inglés de verdad</p>
+    <h1>TIME<br>RUSH</h1>
+    <p class="tr-lede">Cada acierto explota. Cada combo sube el fuego. Lo que falles vuelve una pregunta después hasta que lo recuerdes.</p>
+    <button class="tr-go" id="start" data-testid="start">JUGAR</button>
+    <p class="tr-progress" id="progress"></p>
+    <div class="tr-prefs">
+      <label><input type="checkbox" id="pVoice" checked> Voz</label>
+      <label><input type="checkbox" id="pMusic" checked> Música</label>
+      <label><input type="checkbox" id="pSound" checked> Sonidos</label>
+      <label><input type="checkbox" id="pFx" checked> Efectos</label>
+      <button class="tr-test" id="testVoice" type="button">Probar voz</button>
+    </div>
+  </section>
+
+  <section class="tr-game" id="game" hidden>
+    <div class="tr-hud">
+      <div><small>PUNTOS</small><b id="score" data-testid="score">0</b></div>
+      <div class="tr-clock"><b id="time" data-testid="time">45.0</b><i><span id="bar"></span></i></div>
+      <div><small>PRECISIÓN</small><b id="acc">—</b></div>
+    </div>
+    <div class="tr-stage" id="stage">
+      <div class="tr-multi" id="multi" data-testid="multi">×1</div>
+      <div class="tr-hype" id="hype">CALENTANDO</div>
+      <div class="tr-meters">
+        <div class="tr-reels" aria-label="Modalidades del triple"><span>ES</span><span>EN</span><span>OÍDO</span></div>
+        <div class="tr-energy"><i><span id="energy"></span></i><small id="energyL">SUPERNOVA 0/10</small></div>
+        <span class="tr-shield" id="shield" hidden>ESCUDO</span>
+      </div>
+      <div class="tr-boss" id="boss" hidden><small>JEFE</small><i><span id="hp"></span></i></div>
+    </div>
+    <p class="tr-mode" id="mode" data-testid="mode"></p>
+    <button class="tr-prompt" id="prompt" data-testid="prompt"></button>
+    <div class="tr-answers" id="answers" data-testid="answers"></div>
+    <p class="tr-feedback" id="feedback" role="status" aria-live="polite"></p>
+    <button class="tr-stop" id="stop" data-testid="stop">Terminar</button>
+  </section>
+
+  <section class="tr-end" id="end" hidden data-testid="end">
+    <p class="tr-kicker" id="endKicker">Sesión completa</p>
+    <p class="tr-endscore" id="endScore">0</p>
+    <ul class="tr-stats" id="stats"></ul>
+    <p class="tr-retained" id="retained"></p>
+    <button class="tr-go" id="again" data-testid="again">OTRA VEZ</button>
+    <p class="tr-note">Sin anuncios, sin compras, sin apuestas. Puedes parar cuando quieras.</p>
+  </section>
+</main>
+<script type="module" src="./game.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+// KELO Time Rush · UI glue. State lives in session.mjs/memory.mjs; this file only renders and routes learning events
+// to the Impact Engine (fx.mjs) and the Sound Engine (audio.mjs). The clock runs on performance.now() and never pauses.
+import { createGame, ask, answer, finish, left, MULT, TIERS, MODES, DURATION } from './session.mjs';
+import { createMemory, isMastered } from './memory.mjs';
+import * as audio from './audio.mjs';
+import * as fx from './fx.mjs';
+
+const $ = id => document.getElementById(id);
+const KEY = 'kelo.timerush.v1', COLORS = ['#7854C8', '#237EAA', '#B66A36', '#A84979'];
+const FIRE = ['#FFFFFF', '#FFD46A', '#FF9B36', '#FF5B25', '#FF3859', '#8CCFFF'];
+const MSG = [[], ['¡Bien!', '¡Eso es!'], ['¡Vamos!', '¡Imparable!'], ['¡En llamas!', '¡Brutal!'], ['¡Inferno!', '¡Nadie te para!'], ['¡SUPERNOVA!', '¡Leyenda!']];
+let corpus = [], saved = {}, memory, g = null, raf = 0, token = 0, locked = false;
+
+function load() { try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { saved = {}; } memory = createMemory(saved.memory); }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ memory, best: saved.best || 0, prefs: prefs() })); } catch {} }
+const prefs = () => ({ voice: $('pVoice').checked, music: $('pMusic').checked, sound: $('pSound').checked, fx: $('pFx').checked });
+function applyPrefs() { const p = prefs(); audio.setPrefs(p); fx.setFx(p.fx); persist(); }
+function progressLine() {
+  const seen = Object.keys(memory.items).filter(id => corpus.some(c => c.id === id)).length, mastered = corpus.filter(c => isMastered(memory, c.id)).length;
+  $('progress').textContent = `${corpus.length} palabras y frases · vistas ${seen} · dominadas ${mastered}`;
+}
+
+async function boot() {
+  load();
+  const s = saved.prefs || {}; for (const [k, id] of [['voice', 'pVoice'], ['music', 'pMusic'], ['sound', 'pSound'], ['fx', 'pFx']]) if (k in s) $(id).checked = s[k];
+  fx.mountFx($('fx'), $('stage'));
+  const c = await fetch('./corpus.json').then(r => r.json()); corpus = c.items;
+  $('best').textContent = saved.best || 0; progressLine(); applyPrefs();
+  ['pVoice', 'pMusic', 'pSound', 'pFx'].forEach(id => $(id).addEventListener('change', applyPrefs));
+  $('testVoice').onclick = () => { audio.unlock(); audio.say('Hello! Can you hear me clearly?'); };
+  $('start').onclick = start; $('again').onclick = start; $('stop').onclick = () => end(false);
+  $('prompt').onclick = () => { if (g?.q?.mode === 2) audio.say(g.q.item.en); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && g?.running) end(false); }); // leaving = free exit, no penalty
+  document.body.dataset.ready = '1';
+}
+
+function start() {
+  audio.unlock(); applyPrefs(); token++;
+  g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked });
+  $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play';
+  renderFire(); render(); nextQuestion(); loop();
+}
+function loop() {
+  cancelAnimationFrame(raf);
+  const tick = () => {
+    if (!g?.running) return;
+    const ms = left(g, performance.now()), s = ms / 1000;
+    $('time').textContent = s.toFixed(1);
+    const col = s > 15 ? 'var(--ok)' : s > 5 ? '#FFD166' : 'var(--bad)'; $('time').style.color = col; $('bar').style.color = col;
+    $('bar').style.transform = `scaleX(${ms / DURATION})`;
+    audio.music(true, g.fire);
+    if (ms <= 0) { end(true); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+function nextQuestion() {
+  if (!g?.running) return; locked = false;
+  const q = ask(g, performance.now()), it = q.item;
+  $('mode').textContent = (q.golden ? '✦ RETO DORADO · ' : q.recovery ? '↺ RECUPERA · ' : '') + MODES[q.mode];
+  $('mode').classList.toggle('gold', q.golden);
+  $('prompt').textContent = q.mode === 2 ? '🔊 Escucha' : q.mode === 1 ? it.es : it.en;
+  $('prompt').lang = q.mode === 1 ? 'es' : 'en';
+  $('answers').replaceChildren(...q.options.map((o, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = q.mode === 1 ? o.en : o.es; b.style.background = COLORS[i]; b.dataset.i = i;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); pick(i, b); }); b.addEventListener('click', () => pick(i, b)); // pointerdown = instant on iPhone
+    return b;
+  }));
+  $('prompt').dataset.item = it.id; $('answers').dataset.answer = q.answer; $('answers').dataset.mode = q.mode;
+  if (q.mode === 2) audio.say(it.en);
+  audio.preload(q.options.map(x => x.en));
+}
+function pick(i, b) {
+  if (!g?.running || locked) return; locked = true;
+  const q = g.q, r = answer(g, i, performance.now());
+  if (!g.running) { end(true); return; }
+  const right = $('answers').children[q.answer];
+  if (r.ok) {
+    b.classList.add('ok'); [...$('answers').children].forEach(x => x !== b && x.classList.add('dim'));
+    const tierUp = r.events.some(e => e.type === 'combo.up');
+    fx.burst(b, $('score'), { count: 10 + g.fire * 6 }); fx.floatText(b, '+' + r.points, FIRE[Math.max(1, g.fire)]);
+    audio.play('correct', { combo: g.hits ? g.streak + g.fire * 3 : 1 }); audio.haptic(12);
+    let msg = '¡Correcto!';
+    for (const e of r.events) {
+      if (e.type === 'answer.perfect') msg = 'PERFECT STRIKE';
+      if (e.type === 'memory.review') msg = 'LO RECORDASTE · +30';
+      if (e.type === 'memory.recovered') { msg = '¡RECUPERADA! · ESCUDO'; audio.play('recovered'); fx.shockwave($('multi'), '#6FD3FF'); }
+      if (e.type === 'reward.lucky') { msg += ' · ×2 SUERTE'; fx.shockwave(b, '#FFE27A'); }
+      if (e.type === 'reward.golden') msg += ' · ORO ×2';
+      if (e.type === 'reward.triple') { msg = 'TRIPLE: ES · EN · OÍDO +300'; fx.rain(30); }
+      if (e.type === 'reward.supernova') { msg = 'SUPERNOVA +500'; audio.play('supernova'); fx.rain(80); fx.shake(4); audio.haptic([20, 40, 20]); }
+      if (e.type === 'boss.hit') fx.shake(1);
+      if (e.type === 'boss.defeated') { msg = '¡JEFE DERROTADO! +500'; audio.play('boss'); fx.rain(90); fx.shake(5); }
+      if (e.type === 'mastery.earned') { msg = 'DOMINADA: ' + e.item.en; audio.play('mastery'); fx.rain(50); }
+    }
+    if (tierUp) { audio.play('combo', { fire: g.fire }); fx.shake(g.fire); const m = MSG[g.fire]; renderFire(m[Math.floor(Math.random() * m.length)]); $('multi').classList.remove('pop'); void $('multi').offsetWidth; $('multi').classList.add('pop'); }
+    else renderFire();
+    feedback(msg, 'ok');
+  } else {
+    b.classList.add('bad'); right.classList.add('ok'); audio.play('wrong'); audio.haptic(30);
+    feedback(q.item.en + ' = ' + q.item.es, 'bad'); renderFire(r.events.some(e => e.type === 'shield.used') ? 'ESCUDO USADO' : 'SIGUE');
+    audio.say(q.item.en); // correction + pronunciation, clock keeps running
+  }
+  if (r.events.some(e => e.type === 'boss.appeared')) { feedback('¡APARECE EL JEFE! Cada acierto le quita vida', 'ok'); audio.play('boss'); }
+  render(); persist();
+  const t = token; setTimeout(() => { if (t === token && g?.running) { feedback('', ''); nextQuestion(); } }, r.delay);
+}
+function feedback(text, cls) { $('feedback').textContent = text; $('feedback').className = 'tr-feedback ' + cls; }
+function renderFire(msg) {
+  const c = FIRE[g.fire]; $('multi').textContent = '×' + MULT[g.fire]; $('multi').style.color = c; $('multi').style.textShadow = `0 0 ${g.fire * 10 + 4}px ${c}`;
+  $('hype').textContent = msg || TIERS[g.fire];
+}
+function render() {
+  $('score').textContent = g.score; $('acc').textContent = g.total ? Math.round(g.hits / g.total * 100) + '%' : '—';
+  $('energy').style.width = g.energy * 10 + '%'; $('energyL').textContent = `SUPERNOVA ${g.energy}/10`;
+  document.querySelectorAll('.tr-reels span').forEach((s, i) => s.classList.toggle('lit', g.reels[i]));
+  $('shield').hidden = !g.shield; $('boss').hidden = !g.boss; $('hp').style.width = g.boss + '%';
+}
+function end(timeUp) {
+  if (!g) return; token++; cancelAnimationFrame(raf);
+  const s = finish(g); audio.play('finish');
+  if (s.score > (saved.best || 0)) { saved.best = s.score; $('endKicker').textContent = '¡NUEVO RÉCORD!'; fx.rain(100); } else $('endKicker').textContent = timeUp ? 'Tiempo' : 'Sesión terminada';
+  persist(); $('best').textContent = saved.best || 0;
+  $('endScore').textContent = s.score;
+  $('stats').replaceChildren(...[[s.hits + '/' + s.total, 'aciertos'], [Math.round(s.accuracy * 100) + '%', 'precisión'], [s.recovered, 'errores recuperados'], [s.reviews, 'repasos recordados'], [s.newSeen, 'nuevas vistas'], [s.mastered, 'dominadas hoy']]
+    .map(([v, l]) => { const li = document.createElement('li'); li.innerHTML = '<b></b>'; li.firstChild.textContent = v; li.append(l); return li; }));
+  $('retained').textContent = `Memoria demostrada: ${s.retainedPerMin} por minuto (recuperadas + repasos + dominadas).`;
+  $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; progressLine(); g = null;
+}
+boot();
