@@ -7,7 +7,7 @@
   "es-ES": "es-ES-ElviraNeural",
   "es": "es-ES-ElviraNeural"
  },
- "count": 248,
+ "count": 251,
  "clips": [
   {
    "id": "speech.55d56bb3a0995931552c",
@@ -1355,7 +1355,7 @@
    "text": "We close at 8 p.m.",
    "lang": "en-US",
    "voice": "gTTS en tld=us",
-   "engine": "gtts",
+   "engine": "cached",
    "why": "learn-listen-select",
    "course": "en-cap-09",
    "sha256": "68cc75507d4e194ddaf9c422ac01bc8b0c093e29fb2bb246bc0cf94129b19cba",
@@ -1542,6 +1542,19 @@
    "course": "english-sales",
    "sha256": "fff337c9f06ba8179aa3df476854a19b798741014248cfab90ff3c2bfc8719c9",
    "bytes": 14636
+  },
+  {
+   "id": "speech.02db3f6e128d5704ce11",
+   "hash": "02db3f6e128d5704ce11",
+   "file": "02db3f6e128d5704ce11.mp3",
+   "text": "Your total is fifteen fifty.",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-slider",
+   "course": "en-repaso-u1-visual",
+   "sha256": "7e0ea12936586d2d2b588fba9f3813e99363f0ba800b418f6f4e8c53e07d80bb",
+   "bytes": 20780
   },
   {
    "id": "speech.f37c5bafd3c395d51081",
@@ -2025,6 +2038,19 @@
    "bytes": 6764
   },
   {
+   "id": "speech.b6a0238d75ed21064689",
+   "hash": "b6a0238d75ed21064689",
+   "file": "b6a0238d75ed21064689.mp3",
+   "text": "left",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-recall",
+   "course": "en-repaso-u1-visual",
+   "sha256": "f3453e2bab701d51b53e96db1cb487c75f6b399d64a31deea4af8f9d8551c934",
+   "bytes": 6956
+  },
+  {
    "id": "speech.efe87ea0205b8e0c7730",
    "hash": "efe87ea0205b8e0c7730",
    "file": "efe87ea0205b8e0c7730.mp3",
@@ -2192,6 +2218,19 @@
    "course": "en-cap-08",
    "sha256": "55df9c041cba9e7d0964678bf811c2a9df4b2267493daa8c824d416b950275ba",
    "bytes": 6764
+  },
+  {
+   "id": "speech.3891e347aecc910d29ff",
+   "hash": "3891e347aecc910d29ff",
+   "file": "3891e347aecc910d29ff.mp3",
+   "text": "receipt",
+   "lang": "en-US",
+   "voice": "gTTS en tld=us",
+   "engine": "gtts",
+   "why": "learn-word-puzzle",
+   "course": "en-repaso-u1-visual",
+   "sha256": "71b57df13aed71a782bf58b427bf614a5c4c671049b702f100cb2e8d556b7a6d",
+   "bytes": 7916
   },
   {
    "id": "speech.b082c14890ba2a8a5c89",

@@ -61,6 +61,16 @@ console.log(run.state());     // { step: 2, total: 10, hearts: 5, xp: 10, … }
 | 15 | `picture-word` | Imagen y palabra | visual | `word`, `pictures[{label, emoji \| image}]` (2–4), `answer` | índice |
 | 16 | `sentence-transform` | Transforma la frase | dominio | `base`, `instruction`, `answer` · opc. `alternatives`, `extra` | fichas en orden |
 
+Lote visual y de recuerdo (`ENGINES_4`; el número es el de la orden de 50 tipos):
+
+| 8 | `recall` | Recuerda sin pistas | comprensión | `prompt`, `answers[]` · opc. `say` | texto (tolera tildes, puntuación y 1 error / 8 letras) |
+| 14 | `spot-difference` | Encuentra las diferencias | visual | `prompt`, `left[]`, `right[]` (4–12, mismo largo, 1–3 diferencias) | índices tocados (toque único) |
+| 15 | `label-diagram` | Etiqueta el diagrama | visual | `prompt`, `image`, `alt`, `zones[{id,label,x,y,w,h}]` (2–5) · opc. `extra` | `{zona: etiqueta}` |
+| 16 | `slider` | Ajusta el valor | visual | `prompt`, `min`, `max`, `step`, `answer` · opc. `tolerance`, `unit`, `start`, `decimals`, `say` | número |
+| 18 | `concept-map` | Completa el mapa | visual | `prompt`, `center`, `branches[{label, answer}]` (2–5), `chips[]` | pieza por rama |
+| 19 | `chart-read` | Lee el gráfico | visual | `prompt`, `data[{label, value}]` (2–6), `options[2–4]`, `answer` · opc. `unit`, `decimals` | índice (toque único) |
+| 20 | `word-puzzle` | Rompecabezas de letras | comprensión | `clue` (español), `answer` (3–10 letras) | letras en orden (se envía sola al poner la última; tocar una letra puesta la quita) |
+
 Todos aceptan `id`, `type`, `explain` (obligatoria: se muestra al corregir), y opcionales `scene` (etiqueta, p. ej. `"SIMULACIÓN"`), `title`, `headline`, `hint` (pista que el runner registra), `lang`.
 
 ## Reglas del runner (lo que ve el estudiante)

@@ -42,6 +42,13 @@ const T = {
   'listen-answer': { say: 'How are you?', options: ["I'm good, thanks.", "I'm from Mexico."], answer: 0, speak: true },
   'picture-word': { word: 'coffee', pictures: [{ emoji: '☕', label: 'coffee' }, { emoji: '🥪', label: 'sandwich' }, { emoji: '💧', label: 'water' }], answer: 0 },
   'sentence-transform': { base: 'I want a coffee.', instruction: 'Pídelo con educación (Can I get…?)', answer: 'Can I get a coffee?', extra: ['want'] },
+  'recall': { prompt: '¿Cómo se dice «gracias»?', answers: ['thank you', 'thanks'] },
+  'spot-difference': { prompt: '¿Qué cambió en la escena 2?', left: ['☕', '🥪', '💧', '🧾'], right: ['☕', '🍩', '💧', '🧾'] },
+  'label-diagram': { prompt: 'Pon cada palabra en su sitio.', image: 'media/car-parts.webp', alt: 'Coche visto de lado con el capó abierto', zones: [{ id: 'engine', label: 'engine', x: 33, y: 45, w: 21, h: 19 }, { id: 'wheel', label: 'wheel', x: 75, y: 55, w: 15, h: 17 }], extra: ['mirror'] },
+  'slider': { prompt: 'Pagas con 20 $. Son 15,50 $. ¿Cuánto cambio?', min: 0, max: 10, step: 0.5, answer: 4.5, unit: ' $' },
+  'concept-map': { prompt: 'Completa el mapa.', center: 'Pagar', branches: [{ label: 'Con', answer: 'cash' }, { label: 'Te dan', answer: 'change' }], chips: ['cash', 'change', 'menu'] },
+  'chart-read': { prompt: '¿Qué cuesta más?', unit: ' $', data: [{ label: 'coffee', value: 2.5 }, { label: 'sandwich', value: 7 }], options: ['coffee', 'sandwich'], answer: 1 },
+  'word-puzzle': { clue: 'recibo', answer: 'receipt' },
 };
 
 /** A fresh, valid exercise of `type` with a unique id (`<type>-<n>`). */

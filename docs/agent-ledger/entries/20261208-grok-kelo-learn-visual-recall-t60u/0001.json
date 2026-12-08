@@ -1,0 +1,30 @@
+{
+  "task": "20261208-grok-kelo-learn-visual-recall-t60u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/kelo-learn-visual-recall",
+  "base": "a8c554f823e34621a3134b2f9886d2e47a40cbd7",
+  "summary": "KELO Learn fase 6 lote 2: 7 motores visuales y de recuerdo (spec 8, 14, 15, 16, 18, 19, 20) usados en la lección real de repaso de la unidad 1",
+  "paths": [
+    "packages/kelo-learn/",
+    "site/shared/",
+    "site/academy/learn/",
+    "scripts/visual/",
+    "packages/kelo-visual/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-kelo-english-cap7-10-t63u/0002"
+  ],
+  "next": "Motores, lección en-repaso-u1-visual, audio, pruebas, docs",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T08:24:50.030Z",
+  "previous": null
+}

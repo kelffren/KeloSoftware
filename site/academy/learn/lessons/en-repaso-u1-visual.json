@@ -1,0 +1,190 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "en-repaso-u1-visual",
+  "course": "KELO English",
+  "section": "Unidad 1 · Repaso visual",
+  "title": "Ver y recordar",
+  "goal": "Recuerdas sin pistas precios, cambio, direcciones y horarios de la unidad 1.",
+  "lang": "en-US",
+  "minutes": 4,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "exercises": [
+    {
+      "id": "r01",
+      "type": "recall",
+      "scene": "DE MEMORIA",
+      "title": "Sin pistas",
+      "prompt": "¿Cómo se pregunta «¿Cuánto cuesta?» en inglés?",
+      "answers": [
+        "How much is it?",
+        "How much is this?",
+        "How much?"
+      ],
+      "explain": "How much is it? = ¿Cuánto cuesta? (capítulo 7). Recordar sin opciones es lo que más fija la memoria."
+    },
+    {
+      "id": "r02",
+      "type": "word-puzzle",
+      "scene": "LETRAS",
+      "title": "Forma la palabra",
+      "clue": "recibo",
+      "answer": "receipt",
+      "explain": "receipt = recibo. La p no suena: «ri-SIT»."
+    },
+    {
+      "id": "r03",
+      "type": "chart-read",
+      "scene": "EN LA BODEGA",
+      "title": "Mira los precios",
+      "prompt": "¿Qué es lo más caro?",
+      "unit": " $",
+      "data": [
+        {
+          "label": "coffee",
+          "value": 2.5
+        },
+        {
+          "label": "sandwich",
+          "value": 7
+        },
+        {
+          "label": "water",
+          "value": 1.25
+        }
+      ],
+      "options": [
+        "coffee",
+        "sandwich",
+        "water"
+      ],
+      "answer": 1,
+      "explain": "The sandwich is seven dollars: lo más caro. «How much is the sandwich?» — «It's seven dollars.»",
+      "decimals": 2
+    },
+    {
+      "id": "r04",
+      "type": "slider",
+      "scene": "EN LA CAJA",
+      "title": "Cuenta tu cambio",
+      "prompt": "«Your total is fifteen fifty.» Pagas con 20 $. ¿Cuánto cambio te dan?",
+      "say": "Your total is fifteen fifty.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "start": 0,
+      "answer": 4.5,
+      "unit": " $",
+      "explain": "20 − 15,50 = 4,50 $ de cambio (change). Fifteen fifty = 15,50; no lo confundas con fifty (50).",
+      "decimals": 2
+    },
+    {
+      "id": "r05",
+      "type": "spot-difference",
+      "scene": "TU PEDIDO",
+      "title": "¿Qué cambió?",
+      "prompt": "A la izquierda, lo que pediste; a la derecha, lo que te dieron. Toca lo que cambió.",
+      "left": [
+        "☕",
+        "🥪",
+        "💧",
+        "🧾"
+      ],
+      "right": [
+        "☕",
+        "🍩",
+        "💧",
+        "🧾"
+      ],
+      "explain": "Te dieron un donut (🍩) en vez del sándwich. Dilo: «Sorry, I ordered a sandwich.»"
+    },
+    {
+      "id": "r06",
+      "type": "label-diagram",
+      "scene": "EL BARRIO",
+      "title": "Etiqueta el mapa",
+      "prompt": "Toca una palabra y luego su sitio en el mapa.",
+      "image": "media/street-map.svg",
+      "alt": "Mapa de una esquina: banco arriba a la izquierda, metro arriba a la derecha, bodega abajo a la izquierda y el cruce en el centro",
+      "zones": [
+        {
+          "id": "bank",
+          "label": "bank",
+          "x": 10,
+          "y": 12,
+          "w": 25,
+          "h": 26
+        },
+        {
+          "id": "subway",
+          "label": "subway",
+          "x": 65,
+          "y": 16,
+          "w": 20,
+          "h": 21
+        },
+        {
+          "id": "corner",
+          "label": "corner",
+          "x": 43,
+          "y": 40,
+          "w": 14,
+          "h": 20
+        },
+        {
+          "id": "bodega",
+          "label": "bodega",
+          "x": 10,
+          "y": 66,
+          "w": 25,
+          "h": 24
+        }
+      ],
+      "extra": [
+        "hospital"
+      ],
+      "explain": "bank = banco, subway = metro, corner = esquina. «The subway is on the corner, next to the bank.»"
+    },
+    {
+      "id": "r07",
+      "type": "concept-map",
+      "scene": "HORARIOS",
+      "title": "Completa el mapa",
+      "prompt": "Toca una frase y luego su rama.",
+      "center": "What time…?",
+      "branches": [
+        {
+          "label": "Abren",
+          "answer": "We open at nine."
+        },
+        {
+          "label": "Cierran",
+          "answer": "We close at 8 p.m."
+        },
+        {
+          "label": "La hora ahora",
+          "answer": "It's nine thirty."
+        }
+      ],
+      "chips": [
+        "We open at nine.",
+        "We close at 8 p.m.",
+        "It's nine thirty.",
+        "Go straight."
+      ],
+      "explain": "Open = abrir, close = cerrar; la hora se dice con «It's…» y el horario con «at»."
+    },
+    {
+      "id": "r08",
+      "type": "recall",
+      "scene": "DE MEMORIA",
+      "title": "Sin pistas",
+      "prompt": "Te indican: «Turn ___ » (a la izquierda). Escribe la palabra que falta.",
+      "answers": [
+        "left"
+      ],
+      "explain": "left = izquierda, right = derecha. «Turn left on 149th Street.»"
+    }
+  ]
+}

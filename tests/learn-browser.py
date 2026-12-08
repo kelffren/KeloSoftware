@@ -88,7 +88,7 @@ with sync_playwright() as p:
         page.on('response', lambda r: bad.append(r.url) if r.status >= 400 and not r.url.endswith('favicon.ico') else None)
         page.goto(BASE)
         page.get_by_role('heading', name='Entrenamiento').wait_for()
-        assert page.locator('.kl-lesson').count() == 16
+        assert page.locator('.kl-lesson').count() == len(json.loads((LESSONS / 'index.json').read_text())['lessons'])
         assert 'Dictado' in page.locator('.kl-types').inner_text()
         no_overflow(page); shot(page, 'learn-home.png')
         taller = json.loads((LESSONS / 'taller-mecanico.json').read_text())
