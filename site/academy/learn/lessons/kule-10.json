@@ -1,0 +1,81 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "kule-10",
+  "course": "KELO English",
+  "section": "Motor lingüístico · 20 primeras",
+  "title": "Necesito dinero",
+  "goal": "Entender y reconocer: I need money.",
+  "lang": "en-US",
+  "minutes": 4,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "source": "kule/lesson@1",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": "¿Qué significa «need» aquí?",
+      "options": [
+        "hola",
+        "necesito",
+        "gracias"
+      ],
+      "answer": 1,
+      "explain": "«I need money.» = Necesito dinero."
+    },
+    {
+      "id": "e2",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cómo se dice «necesito» en inglés, en esta frase?",
+      "options": [
+        "hello",
+        "please",
+        "need"
+      ],
+      "answer": 2,
+      "explain": "«I need money.» = Necesito dinero."
+    },
+    {
+      "id": "e3",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Qué significa la oración?",
+      "options": [
+        "Necesito dinero.",
+        "Quiero trabajar.",
+        "Buenas noches."
+      ],
+      "answer": 0,
+      "explain": "«I need money.» = Necesito dinero."
+    },
+    {
+      "id": "e4",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál es la frase correcta?",
+      "options": [
+        "She want to work.",
+        "I need money.",
+        "Does she wants to work?"
+      ],
+      "answer": 1,
+      "explain": "«I need money.» = Necesito dinero."
+    },
+    {
+      "id": "e5",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál de estas ideas es cierta?",
+      "options": [
+        "She want es una frase correcta.",
+        "Does she wants es una frase correcta.",
+        "Need puede ir con una cosa. I need money = Necesito dinero."
+      ],
+      "answer": 2,
+      "explain": "Need puede ir con una cosa. I need money = Necesito dinero."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "kelo-learn/lesson@1",
+  "id": "kule-18",
+  "course": "KELO English",
+  "section": "Motor lingüístico · 20 primeras",
+  "title": "Me gusta trabajar",
+  "goal": "Entender y reconocer: I like to work.",
+  "lang": "en-US",
+  "minutes": 4,
+  "hearts": 5,
+  "passMastery": 0.8,
+  "pace": "rapid",
+  "source": "kule/lesson@1",
+  "exercises": [
+    {
+      "id": "e1",
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": "¿Qué significa «like» aquí?",
+      "options": [
+        "hola",
+        "me gusta",
+        "gracias"
+      ],
+      "answer": 1,
+      "explain": "«I like to work.» = Me gusta trabajar."
+    },
+    {
+      "id": "e2",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cómo se dice «me gusta» en inglés, en esta frase?",
+      "options": [
+        "hello",
+        "please",
+        "like"
+      ],
+      "answer": 2,
+      "explain": "«I like to work.» = Me gusta trabajar."
+    },
+    {
+      "id": "e3",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Qué significa la oración?",
+      "options": [
+        "Me gusta trabajar.",
+        "Quiero trabajar.",
+        "Buenas noches."
+      ],
+      "answer": 0,
+      "explain": "«I like to work.» = Me gusta trabajar."
+    },
+    {
+      "id": "e4",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál es la frase correcta?",
+      "options": [
+        "She want to work.",
+        "I like to work.",
+        "Does she wants to work?"
+      ],
+      "answer": 1,
+      "explain": "«I like to work.» = Me gusta trabajar."
+    },
+    {
+      "id": "e5",
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": "¿Cuál de estas ideas es cierta?",
+      "options": [
+        "She want es una frase correcta.",
+        "Does she wants es una frase correcta.",
+        "I like to work se dice Me gusta trabajar. No se traduce yo gusto trabajar."
+      ],
+      "answer": 2,
+      "explain": "I like to work se dice Me gusta trabajar. No se traduce yo gusto trabajar."
+    }
+  ]
+}

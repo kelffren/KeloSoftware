@@ -1,0 +1,5067 @@
+{
+  "schema": "kule/ngsl-spoken@1",
+  "sourceFile": "NGSL-Spoken_12_stats.csv",
+  "sourceUrl": "https://www.newgeneralservicelist.com/s/NGSL-Spoken_12_stats.csv",
+  "license": "CC BY-SA 4.0",
+  "attribution": "New General Service List-Spoken by Browne, C. and Culligan, B.",
+  "dataRows": 721,
+  "withStatistics": 720,
+  "defects": 1,
+  "missingRanks": [
+    337
+  ],
+  "entries": [
+    {
+      "lemma": "be",
+      "rank": 1,
+      "sfi": 87.95,
+      "u": 62378.07,
+      "statistics": "original"
+    },
+    {
+      "lemma": "the",
+      "rank": 2,
+      "sfi": 87.03,
+      "u": 50498.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "you",
+      "rank": 3,
+      "sfi": 83.68,
+      "u": 23349.51,
+      "statistics": "original"
+    },
+    {
+      "lemma": "and",
+      "rank": 4,
+      "sfi": 84.92,
+      "u": 31027.07,
+      "statistics": "original"
+    },
+    {
+      "lemma": "it",
+      "rank": 5,
+      "sfi": 83.1,
+      "u": 20435.84,
+      "statistics": "original"
+    },
+    {
+      "lemma": "to",
+      "rank": 6,
+      "sfi": 84.52,
+      "u": 28336.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "a",
+      "rank": 7,
+      "sfi": 84.24,
+      "u": 26519.71,
+      "statistics": "original"
+    },
+    {
+      "lemma": "have",
+      "rank": 8,
+      "sfi": 82.58,
+      "u": 18117.94,
+      "statistics": "original"
+    },
+    {
+      "lemma": "of",
+      "rank": 9,
+      "sfi": 83.79,
+      "u": 23918.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "do",
+      "rank": 10,
+      "sfi": 81.3,
+      "u": 13493.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "not",
+      "rank": 11,
+      "sfi": 81.37,
+      "u": 13700.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "that",
+      "rank": 12,
+      "sfi": 81.8,
+      "u": 15146,
+      "statistics": "original"
+    },
+    {
+      "lemma": "they",
+      "rank": 13,
+      "sfi": 81.39,
+      "u": 13785.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "we",
+      "rank": 14,
+      "sfi": 81.48,
+      "u": 14058.04,
+      "statistics": "original"
+    },
+    {
+      "lemma": "in",
+      "rank": 15,
+      "sfi": 82.59,
+      "u": 18173.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "he",
+      "rank": 16,
+      "sfi": 80.31,
+      "u": 10738.3,
+      "statistics": "original"
+    },
+    {
+      "lemma": "know",
+      "rank": 17,
+      "sfi": 78.25,
+      "u": 6683,
+      "statistics": "original"
+    },
+    {
+      "lemma": "get",
+      "rank": 18,
+      "sfi": 77.67,
+      "u": 5853.25,
+      "statistics": "original"
+    },
+    {
+      "lemma": "go",
+      "rank": 19,
+      "sfi": 78.16,
+      "u": 6548.15,
+      "statistics": "original"
+    },
+    {
+      "lemma": "so",
+      "rank": 20,
+      "sfi": 77.86,
+      "u": 6112.59,
+      "statistics": "original"
+    },
+    {
+      "lemma": "this",
+      "rank": 21,
+      "sfi": 79.55,
+      "u": 9015.97,
+      "statistics": "original"
+    },
+    {
+      "lemma": "but",
+      "rank": 22,
+      "sfi": 78.41,
+      "u": 6930.22,
+      "statistics": "original"
+    },
+    {
+      "lemma": "on",
+      "rank": 23,
+      "sfi": 78.93,
+      "u": 7812.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "pause",
+      "rank": 24,
+      "sfi": 71.07,
+      "u": 1278.01,
+      "statistics": "original"
+    },
+    {
+      "lemma": "I",
+      "rank": 25,
+      "sfi": 77.43,
+      "u": 5527.54,
+      "statistics": "original"
+    },
+    {
+      "lemma": "unclear",
+      "rank": 26,
+      "sfi": 70.88,
+      "u": 1224.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "for",
+      "rank": 27,
+      "sfi": 79.28,
+      "u": 8469.82,
+      "statistics": "original"
+    },
+    {
+      "lemma": "think",
+      "rank": 28,
+      "sfi": 77.47,
+      "u": 5590.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "like",
+      "rank": 29,
+      "sfi": 76.22,
+      "u": 4190.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "there",
+      "rank": 30,
+      "sfi": 77.19,
+      "u": 5234.66,
+      "statistics": "original"
+    },
+    {
+      "lemma": "will",
+      "rank": 31,
+      "sfi": 77.06,
+      "u": 5081.15,
+      "statistics": "original"
+    },
+    {
+      "lemma": "say",
+      "rank": 32,
+      "sfi": 77.8,
+      "u": 6023.85,
+      "statistics": "original"
+    },
+    {
+      "lemma": "she",
+      "rank": 33,
+      "sfi": 76.28,
+      "u": 4243.7,
+      "statistics": "original"
+    },
+    {
+      "lemma": "what",
+      "rank": 34,
+      "sfi": 76.88,
+      "u": 4873.06,
+      "statistics": "original"
+    },
+    {
+      "lemma": "just",
+      "rank": 35,
+      "sfi": 76.06,
+      "u": 4037.55,
+      "statistics": "original"
+    },
+    {
+      "lemma": "well",
+      "rank": 36,
+      "sfi": 75.85,
+      "u": 3847.5,
+      "statistics": "original"
+    },
+    {
+      "lemma": "one",
+      "rank": 37,
+      "sfi": 76.02,
+      "u": 4001.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "with",
+      "rank": 38,
+      "sfi": 77.82,
+      "u": 6052.93,
+      "statistics": "original"
+    },
+    {
+      "lemma": "if",
+      "rank": 39,
+      "sfi": 75.92,
+      "u": 3904.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "at",
+      "rank": 40,
+      "sfi": 76.98,
+      "u": 4993.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "all",
+      "rank": 41,
+      "sfi": 75.76,
+      "u": 3770.24,
+      "statistics": "original"
+    },
+    {
+      "lemma": "about",
+      "rank": 42,
+      "sfi": 76.84,
+      "u": 4829.99,
+      "statistics": "original"
+    },
+    {
+      "lemma": "or",
+      "rank": 43,
+      "sfi": 75.9,
+      "u": 3887.1,
+      "statistics": "original"
+    },
+    {
+      "lemma": "as",
+      "rank": 44,
+      "sfi": 76.96,
+      "u": 4966,
+      "statistics": "original"
+    },
+    {
+      "lemma": "would",
+      "rank": 45,
+      "sfi": 75.03,
+      "u": 3185.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "then",
+      "rank": 46,
+      "sfi": 73.55,
+      "u": 2265.59,
+      "statistics": "original"
+    },
+    {
+      "lemma": "because",
+      "rank": 47,
+      "sfi": 74.65,
+      "u": 2915.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "right",
+      "rank": 48,
+      "sfi": 74.19,
+      "u": 2627.03,
+      "statistics": "original"
+    },
+    {
+      "lemma": "can",
+      "rank": 49,
+      "sfi": 74.82,
+      "u": 3030.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "no",
+      "rank": 50,
+      "sfi": 73.7,
+      "u": 2345.09,
+      "statistics": "original"
+    },
+    {
+      "lemma": "up",
+      "rank": 51,
+      "sfi": 74.59,
+      "u": 2876.07,
+      "statistics": "original"
+    },
+    {
+      "lemma": "mean",
+      "rank": 52,
+      "sfi": 73.38,
+      "u": 2178.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "out",
+      "rank": 53,
+      "sfi": 74.75,
+      "u": 2983.09,
+      "statistics": "original"
+    },
+    {
+      "lemma": "see",
+      "rank": 54,
+      "sfi": 74.19,
+      "u": 2625.08,
+      "statistics": "original"
+    },
+    {
+      "lemma": "thing",
+      "rank": 55,
+      "sfi": 73.99,
+      "u": 2508.68,
+      "statistics": "original"
+    },
+    {
+      "lemma": "yes",
+      "rank": 56,
+      "sfi": 71.82,
+      "u": 1521.78,
+      "statistics": "original"
+    },
+    {
+      "lemma": "when",
+      "rank": 57,
+      "sfi": 74.52,
+      "u": 2832.66,
+      "statistics": "original"
+    },
+    {
+      "lemma": "really",
+      "rank": 58,
+      "sfi": 73.63,
+      "u": 2308.57,
+      "statistics": "original"
+    },
+    {
+      "lemma": "want",
+      "rank": 59,
+      "sfi": 73.76,
+      "u": 2375.4,
+      "statistics": "original"
+    },
+    {
+      "lemma": "come",
+      "rank": 60,
+      "sfi": 74.05,
+      "u": 2542.3,
+      "statistics": "original"
+    },
+    {
+      "lemma": "now",
+      "rank": 61,
+      "sfi": 74.4,
+      "u": 2751.82,
+      "statistics": "original"
+    },
+    {
+      "lemma": "some",
+      "rank": 62,
+      "sfi": 74.26,
+      "u": 2666.38,
+      "statistics": "original"
+    },
+    {
+      "lemma": "good",
+      "rank": 63,
+      "sfi": 73.39,
+      "u": 2180.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "from",
+      "rank": 64,
+      "sfi": 75.75,
+      "u": 3759.43,
+      "statistics": "original"
+    },
+    {
+      "lemma": "time",
+      "rank": 65,
+      "sfi": 73.79,
+      "u": 2391.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "people",
+      "rank": 66,
+      "sfi": 75.33,
+      "u": 3415.01,
+      "statistics": "original"
+    },
+    {
+      "lemma": "very",
+      "rank": 67,
+      "sfi": 74.19,
+      "u": 2624.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "yeah",
+      "rank": 68,
+      "sfi": 68.53,
+      "u": 713.64,
+      "statistics": "original"
+    },
+    {
+      "lemma": "make",
+      "rank": 69,
+      "sfi": 73.88,
+      "u": 2442.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "look",
+      "rank": 70,
+      "sfi": 72.75,
+      "u": 1882.7,
+      "statistics": "original"
+    },
+    {
+      "lemma": "two",
+      "rank": 71,
+      "sfi": 72,
+      "u": 1583.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "take",
+      "rank": 72,
+      "sfi": 73.24,
+      "u": 2110.76,
+      "statistics": "original"
+    },
+    {
+      "lemma": "here",
+      "rank": 73,
+      "sfi": 72.93,
+      "u": 1962.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "which",
+      "rank": 74,
+      "sfi": 72.78,
+      "u": 1895.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "could",
+      "rank": 75,
+      "sfi": 72.29,
+      "u": 1692.45,
+      "statistics": "original"
+    },
+    {
+      "lemma": "work",
+      "rank": 76,
+      "sfi": 72.31,
+      "u": 1702.31,
+      "statistics": "original"
+    },
+    {
+      "lemma": "more",
+      "rank": 77,
+      "sfi": 73.91,
+      "u": 2462.78,
+      "statistics": "original"
+    },
+    {
+      "lemma": "who",
+      "rank": 78,
+      "sfi": 74.52,
+      "u": 2828.51,
+      "statistics": "original"
+    },
+    {
+      "lemma": "other",
+      "rank": 79,
+      "sfi": 72.85,
+      "u": 1927.94,
+      "statistics": "original"
+    },
+    {
+      "lemma": "laugh",
+      "rank": 80,
+      "sfi": 66.33,
+      "u": 429.52,
+      "statistics": "original"
+    },
+    {
+      "lemma": "where",
+      "rank": 81,
+      "sfi": 72.04,
+      "u": 1600.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "use",
+      "rank": 82,
+      "sfi": 71.3,
+      "u": 1349.49,
+      "statistics": "original"
+    },
+    {
+      "lemma": "something",
+      "rank": 83,
+      "sfi": 71.19,
+      "u": 1314.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "how",
+      "rank": 84,
+      "sfi": 72.23,
+      "u": 1669.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "back",
+      "rank": 85,
+      "sfi": 71.94,
+      "u": 1562.14,
+      "statistics": "original"
+    },
+    {
+      "lemma": "year",
+      "rank": 86,
+      "sfi": 73.39,
+      "u": 2183.84,
+      "statistics": "original"
+    },
+    {
+      "lemma": "by",
+      "rank": 87,
+      "sfi": 73.71,
+      "u": 2351.36,
+      "statistics": "original"
+    },
+    {
+      "lemma": "any",
+      "rank": 88,
+      "sfi": 71.03,
+      "u": 1266.46,
+      "statistics": "original"
+    },
+    {
+      "lemma": "lot",
+      "rank": 89,
+      "sfi": 72.06,
+      "u": 1607.02,
+      "statistics": "original"
+    },
+    {
+      "lemma": "way",
+      "rank": 90,
+      "sfi": 72.25,
+      "u": 1679.82,
+      "statistics": "original"
+    },
+    {
+      "lemma": "put",
+      "rank": 91,
+      "sfi": 70.45,
+      "u": 1108.95,
+      "statistics": "original"
+    },
+    {
+      "lemma": "down",
+      "rank": 92,
+      "sfi": 70.69,
+      "u": 1171.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "give",
+      "rank": 93,
+      "sfi": 71.08,
+      "u": 1282.8,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sort",
+      "rank": 94,
+      "sfi": 69.89,
+      "u": 975.83,
+      "statistics": "original"
+    },
+    {
+      "lemma": "three",
+      "rank": 95,
+      "sfi": 69.95,
+      "u": 988.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "much",
+      "rank": 96,
+      "sfi": 71.91,
+      "u": 1550.87,
+      "statistics": "original"
+    },
+    {
+      "lemma": "actually",
+      "rank": 97,
+      "sfi": 70.15,
+      "u": 1035.68,
+      "statistics": "original"
+    },
+    {
+      "lemma": "need",
+      "rank": 98,
+      "sfi": 70.64,
+      "u": 1157.93,
+      "statistics": "original"
+    },
+    {
+      "lemma": "talk",
+      "rank": 99,
+      "sfi": 72.17,
+      "u": 1647.55,
+      "statistics": "original"
+    },
+    {
+      "lemma": "kind",
+      "rank": 100,
+      "sfi": 70.98,
+      "u": 1253.04,
+      "statistics": "original"
+    },
+    {
+      "lemma": "tell",
+      "rank": 101,
+      "sfi": 70.7,
+      "u": 1174.38,
+      "statistics": "original"
+    },
+    {
+      "lemma": "only",
+      "rank": 102,
+      "sfi": 70.3,
+      "u": 1070.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "should",
+      "rank": 103,
+      "sfi": 70.03,
+      "u": 1006.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "over",
+      "rank": 104,
+      "sfi": 71.15,
+      "u": 1303.89,
+      "statistics": "original"
+    },
+    {
+      "lemma": "little",
+      "rank": 105,
+      "sfi": 69.91,
+      "u": 979.22,
+      "statistics": "original"
+    },
+    {
+      "lemma": "day",
+      "rank": 106,
+      "sfi": 70.98,
+      "u": 1254.33,
+      "statistics": "original"
+    },
+    {
+      "lemma": "into",
+      "rank": 107,
+      "sfi": 71.26,
+      "u": 1336.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bit",
+      "rank": 108,
+      "sfi": 68.17,
+      "u": 656.16,
+      "statistics": "original"
+    },
+    {
+      "lemma": "try",
+      "rank": 109,
+      "sfi": 70.58,
+      "u": 1143.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "why",
+      "rank": 110,
+      "sfi": 69.84,
+      "u": 963.02,
+      "statistics": "original"
+    },
+    {
+      "lemma": "okay",
+      "rank": 111,
+      "sfi": 66.45,
+      "u": 441.95,
+      "statistics": "original"
+    },
+    {
+      "lemma": "off",
+      "rank": 112,
+      "sfi": 69.2,
+      "u": 831.66,
+      "statistics": "original"
+    },
+    {
+      "lemma": "first",
+      "rank": 113,
+      "sfi": 70.9,
+      "u": 1229.54,
+      "statistics": "original"
+    },
+    {
+      "lemma": "than",
+      "rank": 114,
+      "sfi": 71.02,
+      "u": 1265.58,
+      "statistics": "original"
+    },
+    {
+      "lemma": "too",
+      "rank": 115,
+      "sfi": 69,
+      "u": 795.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "five",
+      "rank": 116,
+      "sfi": 67.5,
+      "u": 562.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "let",
+      "rank": 117,
+      "sfi": 69.94,
+      "u": 986.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "call",
+      "rank": 118,
+      "sfi": 71.06,
+      "u": 1276.6,
+      "statistics": "original"
+    },
+    {
+      "lemma": "four",
+      "rank": 119,
+      "sfi": 67.83,
+      "u": 606.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "last",
+      "rank": 120,
+      "sfi": 70.02,
+      "u": 1004.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "start",
+      "rank": 121,
+      "sfi": 69.36,
+      "u": 863.3,
+      "statistics": "original"
+    },
+    {
+      "lemma": "quite",
+      "rank": 122,
+      "sfi": 67.07,
+      "u": 509.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "still",
+      "rank": 123,
+      "sfi": 69.51,
+      "u": 892.29,
+      "statistics": "original"
+    },
+    {
+      "lemma": "find",
+      "rank": 124,
+      "sfi": 69.92,
+      "u": 981.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "probably",
+      "rank": 125,
+      "sfi": 67.57,
+      "u": 572.06,
+      "statistics": "original"
+    },
+    {
+      "lemma": "even",
+      "rank": 126,
+      "sfi": 69.99,
+      "u": 997.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "might",
+      "rank": 127,
+      "sfi": 68.36,
+      "u": 685.22,
+      "statistics": "original"
+    },
+    {
+      "lemma": "through",
+      "rank": 128,
+      "sfi": 69.41,
+      "u": 872.25,
+      "statistics": "original"
+    },
+    {
+      "lemma": "point",
+      "rank": 129,
+      "sfi": 69.35,
+      "u": 861.68,
+      "statistics": "original"
+    },
+    {
+      "lemma": "anything",
+      "rank": 130,
+      "sfi": 67.28,
+      "u": 534.5,
+      "statistics": "original"
+    },
+    {
+      "lemma": "laughter",
+      "rank": 131,
+      "sfi": 62.08,
+      "u": 161.46,
+      "statistics": "original"
+    },
+    {
+      "lemma": "week",
+      "rank": 132,
+      "sfi": 69,
+      "u": 794.17,
+      "statistics": "original"
+    },
+    {
+      "lemma": "before",
+      "rank": 133,
+      "sfi": 69.09,
+      "u": 811.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "again",
+      "rank": 134,
+      "sfi": 68.46,
+      "u": 700.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "problem",
+      "rank": 135,
+      "sfi": 68.92,
+      "u": 779.01,
+      "statistics": "original"
+    },
+    {
+      "lemma": "never",
+      "rank": 136,
+      "sfi": 68.2,
+      "u": 660.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "same",
+      "rank": 137,
+      "sfi": 68.44,
+      "u": 697.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "big",
+      "rank": 138,
+      "sfi": 69.18,
+      "u": 828.24,
+      "statistics": "original"
+    },
+    {
+      "lemma": "feel",
+      "rank": 139,
+      "sfi": 69.18,
+      "u": 828.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "ask",
+      "rank": 140,
+      "sfi": 68.78,
+      "u": 754.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "question",
+      "rank": 141,
+      "sfi": 69.35,
+      "u": 861.46,
+      "statistics": "original"
+    },
+    {
+      "lemma": "also",
+      "rank": 142,
+      "sfi": 70.61,
+      "u": 1151.51,
+      "statistics": "original"
+    },
+    {
+      "lemma": "different",
+      "rank": 143,
+      "sfi": 68.53,
+      "u": 712.54,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sure",
+      "rank": 144,
+      "sfi": 67.82,
+      "u": 604.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "long",
+      "rank": 145,
+      "sfi": 68.69,
+      "u": 739.85,
+      "statistics": "original"
+    },
+    {
+      "lemma": "always",
+      "rank": 146,
+      "sfi": 67.79,
+      "u": 601.38,
+      "statistics": "original"
+    },
+    {
+      "lemma": "school",
+      "rank": 147,
+      "sfi": 68.15,
+      "u": 653.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "happen",
+      "rank": 148,
+      "sfi": 69.25,
+      "u": 842.23,
+      "statistics": "original"
+    },
+    {
+      "lemma": "course",
+      "rank": 149,
+      "sfi": 67.69,
+      "u": 587.66,
+      "statistics": "original"
+    },
+    {
+      "lemma": "keep",
+      "rank": 150,
+      "sfi": 67.9,
+      "u": 616.66,
+      "statistics": "original"
+    },
+    {
+      "lemma": "another",
+      "rank": 151,
+      "sfi": 68.42,
+      "u": 694.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "nice",
+      "rank": 152,
+      "sfi": 65.17,
+      "u": 329.2,
+      "statistics": "original"
+    },
+    {
+      "lemma": "read",
+      "rank": 153,
+      "sfi": 67.07,
+      "u": 509.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hundred",
+      "rank": 154,
+      "sfi": 65.25,
+      "u": 335.1,
+      "statistics": "original"
+    },
+    {
+      "lemma": "leave",
+      "rank": 155,
+      "sfi": 67.8,
+      "u": 602.06,
+      "statistics": "original"
+    },
+    {
+      "lemma": "many",
+      "rank": 156,
+      "sfi": 69.69,
+      "u": 931.8,
+      "statistics": "original"
+    },
+    {
+      "lemma": "after",
+      "rank": 157,
+      "sfi": 69.46,
+      "u": 882.93,
+      "statistics": "original"
+    },
+    {
+      "lemma": "thank",
+      "rank": 158,
+      "sfi": 69.43,
+      "u": 876.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "meet",
+      "rank": 159,
+      "sfi": 67.47,
+      "u": 558.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "stuff",
+      "rank": 160,
+      "sfi": 65.36,
+      "u": 343.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "end",
+      "rank": 161,
+      "sfi": 68.11,
+      "u": 646.45,
+      "statistics": "original"
+    },
+    {
+      "lemma": "number",
+      "rank": 162,
+      "sfi": 68.32,
+      "u": 678.71,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hear",
+      "rank": 163,
+      "sfi": 68.9,
+      "u": 776.63,
+      "statistics": "original"
+    },
+    {
+      "lemma": "next",
+      "rank": 164,
+      "sfi": 68.15,
+      "u": 653.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "six",
+      "rank": 165,
+      "sfi": 65.75,
+      "u": 375.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "pay",
+      "rank": 166,
+      "sfi": 67.21,
+      "u": 526.26,
+      "statistics": "original"
+    },
+    {
+      "lemma": "money",
+      "rank": 167,
+      "sfi": 68.11,
+      "u": 646.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "place",
+      "rank": 168,
+      "sfi": 68.15,
+      "u": 652.79,
+      "statistics": "original"
+    },
+    {
+      "lemma": "remember",
+      "rank": 169,
+      "sfi": 66.22,
+      "u": 418.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "maybe",
+      "rank": 170,
+      "sfi": 67.08,
+      "u": 510.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "old",
+      "rank": 171,
+      "sfi": 67.15,
+      "u": 518.34,
+      "statistics": "original"
+    },
+    {
+      "lemma": "test",
+      "rank": 172,
+      "sfi": 65.81,
+      "u": 381.36,
+      "statistics": "original"
+    },
+    {
+      "lemma": "home",
+      "rank": 173,
+      "sfi": 67.83,
+      "u": 607.19,
+      "statistics": "original"
+    },
+    {
+      "lemma": "change",
+      "rank": 174,
+      "sfi": 68.52,
+      "u": 710.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "though",
+      "rank": 175,
+      "sfi": 66.54,
+      "u": 450.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "house",
+      "rank": 176,
+      "sfi": 67.05,
+      "u": 507.01,
+      "statistics": "original"
+    },
+    {
+      "lemma": "new",
+      "rank": 177,
+      "sfi": 69.75,
+      "u": 944.32,
+      "statistics": "original"
+    },
+    {
+      "lemma": "live",
+      "rank": 178,
+      "sfi": 67.87,
+      "u": 611.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "part",
+      "rank": 179,
+      "sfi": 68.85,
+      "u": 767.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "kid",
+      "rank": 180,
+      "sfi": 66.95,
+      "u": 495.93,
+      "statistics": "original"
+    },
+    {
+      "lemma": "interest",
+      "rank": 181,
+      "sfi": 68.03,
+      "u": 635.54,
+      "statistics": "original"
+    },
+    {
+      "lemma": "around",
+      "rank": 182,
+      "sfi": 68.19,
+      "u": 658.85,
+      "statistics": "original"
+    },
+    {
+      "lemma": "write",
+      "rank": 183,
+      "sfi": 67.73,
+      "u": 592.81,
+      "statistics": "original"
+    },
+    {
+      "lemma": "most",
+      "rank": 184,
+      "sfi": 69.33,
+      "u": 857.84,
+      "statistics": "original"
+    },
+    {
+      "lemma": "move",
+      "rank": 185,
+      "sfi": 67.38,
+      "u": 546.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "every",
+      "rank": 186,
+      "sfi": 67.65,
+      "u": 581.99,
+      "statistics": "original"
+    },
+    {
+      "lemma": "today",
+      "rank": 187,
+      "sfi": 69.75,
+      "u": 943.02,
+      "statistics": "original"
+    },
+    {
+      "lemma": "twenty",
+      "rank": 188,
+      "sfi": 59.9,
+      "u": 97.64,
+      "statistics": "original"
+    },
+    {
+      "lemma": "else",
+      "rank": 189,
+      "sfi": 65.63,
+      "u": 365.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "anyway",
+      "rank": 190,
+      "sfi": 63.25,
+      "u": 211.17,
+      "statistics": "original"
+    },
+    {
+      "lemma": "child",
+      "rank": 191,
+      "sfi": 67.71,
+      "u": 589.79,
+      "statistics": "original"
+    },
+    {
+      "lemma": "buy",
+      "rank": 192,
+      "sfi": 65.86,
+      "u": 385.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fact",
+      "rank": 193,
+      "sfi": 67.9,
+      "u": 616.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "play",
+      "rank": 194,
+      "sfi": 68.04,
+      "u": 636.68,
+      "statistics": "original"
+    },
+    {
+      "lemma": "great",
+      "rank": 195,
+      "sfi": 68.4,
+      "u": 692.54,
+      "statistics": "original"
+    },
+    {
+      "lemma": "job",
+      "rank": 196,
+      "sfi": 67.16,
+      "u": 520.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "seem",
+      "rank": 197,
+      "sfi": 67.16,
+      "u": 519.63,
+      "statistics": "original"
+    },
+    {
+      "lemma": "man",
+      "rank": 198,
+      "sfi": 68.26,
+      "u": 670.02,
+      "statistics": "original"
+    },
+    {
+      "lemma": "night",
+      "rank": 199,
+      "sfi": 66.34,
+      "u": 430.25,
+      "statistics": "original"
+    },
+    {
+      "lemma": "away",
+      "rank": 200,
+      "sfi": 66.55,
+      "u": 452.13,
+      "statistics": "original"
+    },
+    {
+      "lemma": "pound",
+      "rank": 201,
+      "sfi": 62.13,
+      "u": 163.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "issue",
+      "rank": 202,
+      "sfi": 68.59,
+      "u": 722.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "own",
+      "rank": 203,
+      "sfi": 67.54,
+      "u": 567.85,
+      "statistics": "original"
+    },
+    {
+      "lemma": "area",
+      "rank": 204,
+      "sfi": 66.36,
+      "u": 432.16,
+      "statistics": "original"
+    },
+    {
+      "lemma": "half",
+      "rank": 205,
+      "sfi": 65.37,
+      "u": 344.09,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bad",
+      "rank": 206,
+      "sfi": 66.67,
+      "u": 464.99,
+      "statistics": "original"
+    },
+    {
+      "lemma": "round",
+      "rank": 207,
+      "sfi": 62.9,
+      "u": 194.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "eight",
+      "rank": 208,
+      "sfi": 64.17,
+      "u": 261.13,
+      "statistics": "original"
+    },
+    {
+      "lemma": "help",
+      "rank": 209,
+      "sfi": 68.02,
+      "u": 634.21,
+      "statistics": "original"
+    },
+    {
+      "lemma": "ten",
+      "rank": 210,
+      "sfi": 63.5,
+      "u": 223.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "whole",
+      "rank": 211,
+      "sfi": 66.14,
+      "u": 411.34,
+      "statistics": "original"
+    },
+    {
+      "lemma": "everything",
+      "rank": 212,
+      "sfi": 65.5,
+      "u": 354.76,
+      "statistics": "original"
+    },
+    {
+      "lemma": "minute",
+      "rank": 213,
+      "sfi": 65.65,
+      "u": 367.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "may",
+      "rank": 214,
+      "sfi": 67.92,
+      "u": 619.81,
+      "statistics": "original"
+    },
+    {
+      "lemma": "whether",
+      "rank": 215,
+      "sfi": 66.91,
+      "u": 491.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "student",
+      "rank": 216,
+      "sfi": 65.64,
+      "u": 366.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "guess",
+      "rank": 217,
+      "sfi": 64.79,
+      "u": 301.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "whatever",
+      "rank": 218,
+      "sfi": 64.55,
+      "u": 285.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "car",
+      "rank": 219,
+      "sfi": 65.39,
+      "u": 346.14,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sit",
+      "rank": 220,
+      "sfi": 65.29,
+      "u": 338.01,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bring",
+      "rank": 221,
+      "sfi": 67.15,
+      "u": 518.97,
+      "statistics": "original"
+    },
+    {
+      "lemma": "book",
+      "rank": 222,
+      "sfi": 67.37,
+      "u": 545.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "name",
+      "rank": 223,
+      "sfi": 66.31,
+      "u": 427.54,
+      "statistics": "original"
+    },
+    {
+      "lemma": "run",
+      "rank": 224,
+      "sfi": 67.31,
+      "u": 538.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "show",
+      "rank": 225,
+      "sfi": 68.21,
+      "u": 662.23,
+      "statistics": "original"
+    },
+    {
+      "lemma": "word",
+      "rank": 226,
+      "sfi": 65.91,
+      "u": 389.55,
+      "statistics": "original"
+    },
+    {
+      "lemma": "suppose",
+      "rank": 227,
+      "sfi": 63.73,
+      "u": 236.13,
+      "statistics": "original"
+    },
+    {
+      "lemma": "morning",
+      "rank": 228,
+      "sfi": 65.03,
+      "u": 318.59,
+      "statistics": "original"
+    },
+    {
+      "lemma": "must",
+      "rank": 229,
+      "sfi": 64.69,
+      "u": 294.58,
+      "statistics": "original"
+    },
+    {
+      "lemma": "understand",
+      "rank": 230,
+      "sfi": 66.52,
+      "u": 448.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "month",
+      "rank": 231,
+      "sfi": 66.86,
+      "u": 485.03,
+      "statistics": "original"
+    },
+    {
+      "lemma": "both",
+      "rank": 232,
+      "sfi": 67.14,
+      "u": 517.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "idea",
+      "rank": 233,
+      "sfi": 66.27,
+      "u": 423.32,
+      "statistics": "original"
+    },
+    {
+      "lemma": "seven",
+      "rank": 234,
+      "sfi": 63.79,
+      "u": 239.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "pretty",
+      "rank": 235,
+      "sfi": 65.57,
+      "u": 360.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "somebody",
+      "rank": 236,
+      "sfi": 65.03,
+      "u": 318.08,
+      "statistics": "original"
+    },
+    {
+      "lemma": "able",
+      "rank": 237,
+      "sfi": 66.41,
+      "u": 437.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "item",
+      "rank": 238,
+      "sfi": 61.28,
+      "u": 134.15,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hour",
+      "rank": 239,
+      "sfi": 66.23,
+      "u": 419.56,
+      "statistics": "original"
+    },
+    {
+      "lemma": "side",
+      "rank": 240,
+      "sfi": 65.94,
+      "u": 392.82,
+      "statistics": "original"
+    },
+    {
+      "lemma": "enough",
+      "rank": 241,
+      "sfi": 65.92,
+      "u": 390.5,
+      "statistics": "original"
+    },
+    {
+      "lemma": "ever",
+      "rank": 242,
+      "sfi": 65.84,
+      "u": 383.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "important",
+      "rank": 243,
+      "sfi": 66.64,
+      "u": 461.83,
+      "statistics": "original"
+    },
+    {
+      "lemma": "late",
+      "rank": 244,
+      "sfi": 67.09,
+      "u": 511.67,
+      "statistics": "original"
+    },
+    {
+      "lemma": "turn",
+      "rank": 245,
+      "sfi": 66.55,
+      "u": 451.77,
+      "statistics": "original"
+    },
+    {
+      "lemma": "between",
+      "rank": 246,
+      "sfi": 66.74,
+      "u": 472.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "thousand",
+      "rank": 247,
+      "sfi": 64.38,
+      "u": 274.26,
+      "statistics": "original"
+    },
+    {
+      "lemma": "few",
+      "rank": 248,
+      "sfi": 66.61,
+      "u": 457.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "term",
+      "rank": 249,
+      "sfi": 66.23,
+      "u": 419.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "life",
+      "rank": 250,
+      "sfi": 67.94,
+      "u": 622.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "nine",
+      "rank": 251,
+      "sfi": 62.49,
+      "u": 177.59,
+      "statistics": "original"
+    },
+    {
+      "lemma": "believe",
+      "rank": 252,
+      "sfi": 67.11,
+      "u": 513.57,
+      "statistics": "original"
+    },
+    {
+      "lemma": "far",
+      "rank": 253,
+      "sfi": 65.92,
+      "u": 391.19,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sorry",
+      "rank": 254,
+      "sfi": 62.56,
+      "u": 180.48,
+      "statistics": "original"
+    },
+    {
+      "lemma": "set",
+      "rank": 255,
+      "sfi": 65.84,
+      "u": 383.71,
+      "statistics": "original"
+    },
+    {
+      "lemma": "thirty",
+      "rank": 256,
+      "sfi": 58.68,
+      "u": 73.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "nothing",
+      "rank": 257,
+      "sfi": 64.86,
+      "u": 306.03,
+      "statistics": "original"
+    },
+    {
+      "lemma": "case",
+      "rank": 258,
+      "sfi": 67.4,
+      "u": 549.28,
+      "statistics": "original"
+    },
+    {
+      "lemma": "real",
+      "rank": 259,
+      "sfi": 65.81,
+      "u": 381.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "second",
+      "rank": 260,
+      "sfi": 65.52,
+      "u": 356.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "mind",
+      "rank": 261,
+      "sfi": 64.41,
+      "u": 276.07,
+      "statistics": "original"
+    },
+    {
+      "lemma": "woman",
+      "rank": 262,
+      "sfi": 67.57,
+      "u": 571.57,
+      "statistics": "original"
+    },
+    {
+      "lemma": "guy",
+      "rank": 263,
+      "sfi": 65.78,
+      "u": 378.57,
+      "statistics": "original"
+    },
+    {
+      "lemma": "each",
+      "rank": 264,
+      "sfi": 65.32,
+      "u": 340.53,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hard",
+      "rank": 265,
+      "sfi": 66.04,
+      "u": 401.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "couple",
+      "rank": 266,
+      "sfi": 64.99,
+      "u": 315.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "love",
+      "rank": 267,
+      "sfi": 66.03,
+      "u": 400.43,
+      "statistics": "original"
+    },
+    {
+      "lemma": "speak",
+      "rank": 268,
+      "sfi": 66.78,
+      "u": 476.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "group",
+      "rank": 269,
+      "sfi": 66.6,
+      "u": 457.2,
+      "statistics": "original"
+    },
+    {
+      "lemma": "together",
+      "rank": 270,
+      "sfi": 65.31,
+      "u": 339.93,
+      "statistics": "original"
+    },
+    {
+      "lemma": "high",
+      "rank": 271,
+      "sfi": 66.88,
+      "u": 487.82,
+      "statistics": "original"
+    },
+    {
+      "lemma": "friend",
+      "rank": 272,
+      "sfi": 65.07,
+      "u": 321.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "build",
+      "rank": 273,
+      "sfi": 65.82,
+      "u": 382.22,
+      "statistics": "original"
+    },
+    {
+      "lemma": "family",
+      "rank": 274,
+      "sfi": 66.81,
+      "u": 479.38,
+      "statistics": "original"
+    },
+    {
+      "lemma": "watch",
+      "rank": 275,
+      "sfi": 65.05,
+      "u": 319.82,
+      "statistics": "original"
+    },
+    {
+      "lemma": "country",
+      "rank": 276,
+      "sfi": 68.72,
+      "u": 745.25,
+      "statistics": "original"
+    },
+    {
+      "lemma": "plan",
+      "rank": 277,
+      "sfi": 65.93,
+      "u": 391.31,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fifty",
+      "rank": 278,
+      "sfi": 58.37,
+      "u": 68.77,
+      "statistics": "original"
+    },
+    {
+      "lemma": "send",
+      "rank": 279,
+      "sfi": 65.05,
+      "u": 320,
+      "statistics": "original"
+    },
+    {
+      "lemma": "obviously",
+      "rank": 280,
+      "sfi": 63.85,
+      "u": 242.87,
+      "statistics": "original"
+    },
+    {
+      "lemma": "reason",
+      "rank": 281,
+      "sfi": 65.51,
+      "u": 355.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "yet",
+      "rank": 282,
+      "sfi": 64.79,
+      "u": 301.48,
+      "statistics": "original"
+    },
+    {
+      "lemma": "walk",
+      "rank": 283,
+      "sfi": 64.23,
+      "u": 264.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "either",
+      "rank": 284,
+      "sfi": 64.12,
+      "u": 258.08,
+      "statistics": "original"
+    },
+    {
+      "lemma": "wait",
+      "rank": 285,
+      "sfi": 64.26,
+      "u": 266.83,
+      "statistics": "original"
+    },
+    {
+      "lemma": "already",
+      "rank": 286,
+      "sfi": 65.05,
+      "u": 319.99,
+      "statistics": "original"
+    },
+    {
+      "lemma": "person",
+      "rank": 287,
+      "sfi": 65.57,
+      "u": 360.43,
+      "statistics": "original"
+    },
+    {
+      "lemma": "open",
+      "rank": 288,
+      "sfi": 65.43,
+      "u": 349.14,
+      "statistics": "original"
+    },
+    {
+      "lemma": "once",
+      "rank": 289,
+      "sfi": 65.04,
+      "u": 318.96,
+      "statistics": "original"
+    },
+    {
+      "lemma": "deal",
+      "rank": 290,
+      "sfi": 66.19,
+      "u": 416.22,
+      "statistics": "original"
+    },
+    {
+      "lemma": "report",
+      "rank": 291,
+      "sfi": 67.68,
+      "u": 586.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "stop",
+      "rank": 292,
+      "sfi": 65.02,
+      "u": 317.7,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hand",
+      "rank": 293,
+      "sfi": 65.08,
+      "u": 322.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "alright",
+      "rank": 294,
+      "sfi": 57.59,
+      "u": 57.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "example",
+      "rank": 295,
+      "sfi": 65.03,
+      "u": 318.74,
+      "statistics": "original"
+    },
+    {
+      "lemma": "cause",
+      "rank": 296,
+      "sfi": 64.45,
+      "u": 278.5,
+      "statistics": "original"
+    },
+    {
+      "lemma": "information",
+      "rank": 297,
+      "sfi": 64.63,
+      "u": 290.67,
+      "statistics": "original"
+    },
+    {
+      "lemma": "please",
+      "rank": 298,
+      "sfi": 62.49,
+      "u": 177.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "exactly",
+      "rank": 299,
+      "sfi": 64.8,
+      "u": 302.25,
+      "statistics": "original"
+    },
+    {
+      "lemma": "ago",
+      "rank": 300,
+      "sfi": 66.39,
+      "u": 435.54,
+      "statistics": "original"
+    },
+    {
+      "lemma": "room",
+      "rank": 301,
+      "sfi": 63.65,
+      "u": 231.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "answer",
+      "rank": 302,
+      "sfi": 64.55,
+      "u": 285.04,
+      "statistics": "original"
+    },
+    {
+      "lemma": "spend",
+      "rank": 303,
+      "sfi": 65.48,
+      "u": 352.99,
+      "statistics": "original"
+    },
+    {
+      "lemma": "stay",
+      "rank": 304,
+      "sfi": 64.86,
+      "u": 306.33,
+      "statistics": "original"
+    },
+    {
+      "lemma": "rather",
+      "rank": 305,
+      "sfi": 63.61,
+      "u": 229.51,
+      "statistics": "original"
+    },
+    {
+      "lemma": "certainly",
+      "rank": 306,
+      "sfi": 65.28,
+      "u": 337.31,
+      "statistics": "original"
+    },
+    {
+      "lemma": "breath",
+      "rank": 307,
+      "sfi": 59.01,
+      "u": 79.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "while",
+      "rank": 308,
+      "sfi": 65.52,
+      "u": 356.46,
+      "statistics": "original"
+    },
+    {
+      "lemma": "everybody",
+      "rank": 309,
+      "sfi": 64.34,
+      "u": 271.56,
+      "statistics": "original"
+    },
+    {
+      "lemma": "clear",
+      "rank": 310,
+      "sfi": 64.43,
+      "u": 277.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "eat",
+      "rank": 311,
+      "sfi": 63.08,
+      "u": 203.16,
+      "statistics": "original"
+    },
+    {
+      "lemma": "perhaps",
+      "rank": 312,
+      "sfi": 63.59,
+      "u": 228.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "early",
+      "rank": 313,
+      "sfi": 66.03,
+      "u": 400.76,
+      "statistics": "original"
+    },
+    {
+      "lemma": "care",
+      "rank": 314,
+      "sfi": 65.31,
+      "u": 339.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "pick",
+      "rank": 315,
+      "sfi": 63.71,
+      "u": 235.08,
+      "statistics": "original"
+    },
+    {
+      "lemma": "type",
+      "rank": 316,
+      "sfi": 62.84,
+      "u": 192.27,
+      "statistics": "original"
+    },
+    {
+      "lemma": "matter",
+      "rank": 317,
+      "sfi": 64.64,
+      "u": 290.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "such",
+      "rank": 318,
+      "sfi": 65.26,
+      "u": 335.57,
+      "statistics": "original"
+    },
+    {
+      "lemma": "until",
+      "rank": 319,
+      "sfi": 64.69,
+      "u": 294.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hope",
+      "rank": 320,
+      "sfi": 65.64,
+      "u": 366.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "level",
+      "rank": 321,
+      "sfi": 64.58,
+      "u": 287.38,
+      "statistics": "original"
+    },
+    {
+      "lemma": "small",
+      "rank": 322,
+      "sfi": 64.91,
+      "u": 309.71,
+      "statistics": "original"
+    },
+    {
+      "lemma": "line",
+      "rank": 323,
+      "sfi": 65.64,
+      "u": 366.18,
+      "statistics": "original"
+    },
+    {
+      "lemma": "close",
+      "rank": 324,
+      "sfi": 65.79,
+      "u": 379.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "phone",
+      "rank": 325,
+      "sfi": 63.93,
+      "u": 247.29,
+      "statistics": "original"
+    },
+    {
+      "lemma": "least",
+      "rank": 326,
+      "sfi": 65.14,
+      "u": 326.79,
+      "statistics": "original"
+    },
+    {
+      "lemma": "under",
+      "rank": 327,
+      "sfi": 65.49,
+      "u": 353.85,
+      "statistics": "original"
+    },
+    {
+      "lemma": "someone",
+      "rank": 328,
+      "sfi": 64.75,
+      "u": 298.25,
+      "statistics": "original"
+    },
+    {
+      "lemma": "system",
+      "rank": 329,
+      "sfi": 65.82,
+      "u": 381.55,
+      "statistics": "original"
+    },
+    {
+      "lemma": "cost",
+      "rank": 330,
+      "sfi": 63.99,
+      "u": 250.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "state",
+      "rank": 331,
+      "sfi": 67.83,
+      "u": 606.58,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sometimes",
+      "rank": 332,
+      "sfi": 63.96,
+      "u": 248.84,
+      "statistics": "original"
+    },
+    {
+      "lemma": "paper",
+      "rank": 333,
+      "sfi": 62.52,
+      "u": 178.52,
+      "statistics": "original"
+    },
+    {
+      "lemma": "top",
+      "rank": 334,
+      "sfi": 64.66,
+      "u": 292.29,
+      "statistics": "original"
+    },
+    {
+      "lemma": "concern",
+      "rank": 335,
+      "sfi": 64.85,
+      "u": 305.18,
+      "statistics": "original"
+    },
+    {
+      "lemma": "since",
+      "rank": 336,
+      "sfi": 65.71,
+      "u": 372.38,
+      "statistics": "original"
+    },
+    {
+      "lemma": "order",
+      "rank": 338,
+      "sfi": 64.1,
+      "u": 256.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "government",
+      "rank": 339,
+      "sfi": 67.85,
+      "u": 610.04,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sound",
+      "rank": 340,
+      "sfi": 64.17,
+      "u": 260.97,
+      "statistics": "original"
+    },
+    {
+      "lemma": "tomorrow",
+      "rank": 341,
+      "sfi": 63.29,
+      "u": 213.32,
+      "statistics": "original"
+    },
+    {
+      "lemma": "service",
+      "rank": 342,
+      "sfi": 64.09,
+      "u": 256.18,
+      "statistics": "original"
+    },
+    {
+      "lemma": "wrong",
+      "rank": 343,
+      "sfi": 63.63,
+      "u": 230.43,
+      "statistics": "original"
+    },
+    {
+      "lemma": "lose",
+      "rank": 344,
+      "sfi": 65.45,
+      "u": 350.87,
+      "statistics": "original"
+    },
+    {
+      "lemma": "easy",
+      "rank": 345,
+      "sfi": 63.44,
+      "u": 220.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "water",
+      "rank": 346,
+      "sfi": 64.17,
+      "u": 260.93,
+      "statistics": "original"
+    },
+    {
+      "lemma": "program",
+      "rank": 347,
+      "sfi": 66.18,
+      "u": 414.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "parent",
+      "rank": 348,
+      "sfi": 64.02,
+      "u": 252.5,
+      "statistics": "original"
+    },
+    {
+      "lemma": "break",
+      "rank": 349,
+      "sfi": 64.69,
+      "u": 294.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "agree",
+      "rank": 350,
+      "sfi": 64.42,
+      "u": 276.43,
+      "statistics": "original"
+    },
+    {
+      "lemma": "business",
+      "rank": 351,
+      "sfi": 65.6,
+      "u": 362.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "within",
+      "rank": 352,
+      "sfi": 63.6,
+      "u": 229.19,
+      "statistics": "original"
+    },
+    {
+      "lemma": "door",
+      "rank": 353,
+      "sfi": 62.16,
+      "u": 164.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "drive",
+      "rank": 354,
+      "sfi": 63.86,
+      "u": 243.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sense",
+      "rank": 355,
+      "sfi": 65.01,
+      "u": 316.71,
+      "statistics": "original"
+    },
+    {
+      "lemma": "stand",
+      "rank": 356,
+      "sfi": 64.46,
+      "u": 279.07,
+      "statistics": "original"
+    },
+    {
+      "lemma": "basically",
+      "rank": 357,
+      "sfi": 63.71,
+      "u": 234.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "process",
+      "rank": 358,
+      "sfi": 64.54,
+      "u": 284.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hold",
+      "rank": 359,
+      "sfi": 65.08,
+      "u": 322.31,
+      "statistics": "original"
+    },
+    {
+      "lemma": "cut",
+      "rank": 360,
+      "sfi": 64.18,
+      "u": 261.55,
+      "statistics": "original"
+    },
+    {
+      "lemma": "moment",
+      "rank": 361,
+      "sfi": 64.39,
+      "u": 274.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "girl",
+      "rank": 362,
+      "sfi": 62.75,
+      "u": 188.51,
+      "statistics": "original"
+    },
+    {
+      "lemma": "past",
+      "rank": 363,
+      "sfi": 64.74,
+      "u": 297.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "without",
+      "rank": 364,
+      "sfi": 64.59,
+      "u": 287.43,
+      "statistics": "original"
+    },
+    {
+      "lemma": "learn",
+      "rank": 365,
+      "sfi": 64.57,
+      "u": 286.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "young",
+      "rank": 366,
+      "sfi": 65.41,
+      "u": 347.45,
+      "statistics": "original"
+    },
+    {
+      "lemma": "anybody",
+      "rank": 367,
+      "sfi": 62.6,
+      "u": 182.04,
+      "statistics": "original"
+    },
+    {
+      "lemma": "teacher",
+      "rank": 368,
+      "sfi": 62.26,
+      "u": 168.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "become",
+      "rank": 369,
+      "sfi": 66.36,
+      "u": 432.59,
+      "statistics": "original"
+    },
+    {
+      "lemma": "member",
+      "rank": 370,
+      "sfi": 65.01,
+      "u": 316.67,
+      "statistics": "original"
+    },
+    {
+      "lemma": "train",
+      "rank": 371,
+      "sfi": 63.31,
+      "u": 214.09,
+      "statistics": "original"
+    },
+    {
+      "lemma": "class",
+      "rank": 372,
+      "sfi": 62.62,
+      "u": 182.95,
+      "statistics": "original"
+    },
+    {
+      "lemma": "forty",
+      "rank": 373,
+      "sfi": 57,
+      "u": 50.07,
+      "statistics": "original"
+    },
+    {
+      "lemma": "company",
+      "rank": 374,
+      "sfi": 66.07,
+      "u": 404.26,
+      "statistics": "original"
+    },
+    {
+      "lemma": "begin",
+      "rank": 375,
+      "sfi": 66.11,
+      "u": 408.01,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fine",
+      "rank": 376,
+      "sfi": 61.85,
+      "u": 153.04,
+      "statistics": "original"
+    },
+    {
+      "lemma": "support",
+      "rank": 377,
+      "sfi": 65.26,
+      "u": 335.78,
+      "statistics": "original"
+    },
+    {
+      "lemma": "head",
+      "rank": 378,
+      "sfi": 64.74,
+      "u": 298.15,
+      "statistics": "original"
+    },
+    {
+      "lemma": "world",
+      "rank": 379,
+      "sfi": 67.8,
+      "u": 602.23,
+      "statistics": "original"
+    },
+    {
+      "lemma": "nineteen",
+      "rank": 380,
+      "sfi": 55.98,
+      "u": 39.64,
+      "statistics": "original"
+    },
+    {
+      "lemma": "dad",
+      "rank": 381,
+      "sfi": 60.65,
+      "u": 116.08,
+      "statistics": "original"
+    },
+    {
+      "lemma": "view",
+      "rank": 382,
+      "sfi": 63.83,
+      "u": 241.3,
+      "statistics": "original"
+    },
+    {
+      "lemma": "decide",
+      "rank": 383,
+      "sfi": 64.14,
+      "u": 259.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "finish",
+      "rank": 384,
+      "sfi": 61.75,
+      "u": 149.71,
+      "statistics": "original"
+    },
+    {
+      "lemma": "expect",
+      "rank": 385,
+      "sfi": 64.59,
+      "u": 287.64,
+      "statistics": "original"
+    },
+    {
+      "lemma": "particular",
+      "rank": 386,
+      "sfi": 63,
+      "u": 199.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "percent",
+      "rank": 387,
+      "sfi": 65.11,
+      "u": 324.63,
+      "statistics": "original"
+    },
+    {
+      "lemma": "shop",
+      "rank": 388,
+      "sfi": 61.27,
+      "u": 134.1,
+      "statistics": "original"
+    },
+    {
+      "lemma": "situation",
+      "rank": 389,
+      "sfi": 64.31,
+      "u": 269.81,
+      "statistics": "original"
+    },
+    {
+      "lemma": "involve",
+      "rank": 390,
+      "sfi": 64.04,
+      "u": 253.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "check",
+      "rank": 391,
+      "sfi": 62.85,
+      "u": 192.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "along",
+      "rank": 392,
+      "sfi": 63.82,
+      "u": 241.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "full",
+      "rank": 393,
+      "sfi": 62.64,
+      "u": 183.71,
+      "statistics": "original"
+    },
+    {
+      "lemma": "form",
+      "rank": 394,
+      "sfi": 62.78,
+      "u": 189.51,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sell",
+      "rank": 395,
+      "sfi": 63.64,
+      "u": 230.97,
+      "statistics": "original"
+    },
+    {
+      "lemma": "story",
+      "rank": 396,
+      "sfi": 66.94,
+      "u": 494.28,
+      "statistics": "original"
+    },
+    {
+      "lemma": "certain",
+      "rank": 397,
+      "sfi": 63.5,
+      "u": 223.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "local",
+      "rank": 398,
+      "sfi": 63.32,
+      "u": 214.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "ring",
+      "rank": 399,
+      "sfi": 59.68,
+      "u": 92.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "figure",
+      "rank": 400,
+      "sfi": 63.51,
+      "u": 224.51,
+      "statistics": "original"
+    },
+    {
+      "lemma": "twelve",
+      "rank": 401,
+      "sfi": 56.05,
+      "u": 40.23,
+      "statistics": "original"
+    },
+    {
+      "lemma": "wonder",
+      "rank": 402,
+      "sfi": 62.9,
+      "u": 195.08,
+      "statistics": "original"
+    },
+    {
+      "lemma": "boy",
+      "rank": 403,
+      "sfi": 62.25,
+      "u": 167.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "usually",
+      "rank": 404,
+      "sfi": 61.49,
+      "u": 141.03,
+      "statistics": "original"
+    },
+    {
+      "lemma": "public",
+      "rank": 405,
+      "sfi": 65.4,
+      "u": 346.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "less",
+      "rank": 406,
+      "sfi": 64.19,
+      "u": 262.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "worry",
+      "rank": 407,
+      "sfi": 63.09,
+      "u": 203.89,
+      "statistics": "original"
+    },
+    {
+      "lemma": "funny",
+      "rank": 408,
+      "sfi": 60.99,
+      "u": 125.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "yesterday",
+      "rank": 409,
+      "sfi": 62.99,
+      "u": 199.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "road",
+      "rank": 410,
+      "sfi": 62.33,
+      "u": 170.81,
+      "statistics": "original"
+    },
+    {
+      "lemma": "discussion",
+      "rank": 411,
+      "sfi": 61.61,
+      "u": 144.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "front",
+      "rank": 412,
+      "sfi": 62.7,
+      "u": 186.31,
+      "statistics": "original"
+    },
+    {
+      "lemma": "record",
+      "rank": 413,
+      "sfi": 64.61,
+      "u": 289.07,
+      "statistics": "original"
+    },
+    {
+      "lemma": "across",
+      "rank": 414,
+      "sfi": 64.15,
+      "u": 259.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "absolutely",
+      "rank": 415,
+      "sfi": 63.84,
+      "u": 241.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "short",
+      "rank": 416,
+      "sfi": 62.59,
+      "u": 181.59,
+      "statistics": "original"
+    },
+    {
+      "lemma": "policy",
+      "rank": 417,
+      "sfi": 64.38,
+      "u": 274.03,
+      "statistics": "original"
+    },
+    {
+      "lemma": "difficult",
+      "rank": 418,
+      "sfi": 63.41,
+      "u": 219.04,
+      "statistics": "original"
+    },
+    {
+      "lemma": "teach",
+      "rank": 419,
+      "sfi": 62.45,
+      "u": 175.8,
+      "statistics": "original"
+    },
+    {
+      "lemma": "mine",
+      "rank": 420,
+      "sfi": 60.83,
+      "u": 120.95,
+      "statistics": "original"
+    },
+    {
+      "lemma": "piece",
+      "rank": 421,
+      "sfi": 62.87,
+      "u": 193.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "provide",
+      "rank": 422,
+      "sfi": 63.18,
+      "u": 207.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "comment",
+      "rank": 423,
+      "sfi": 62.26,
+      "u": 168.08,
+      "statistics": "original"
+    },
+    {
+      "lemma": "cover",
+      "rank": 424,
+      "sfi": 62.96,
+      "u": 197.78,
+      "statistics": "original"
+    },
+    {
+      "lemma": "mother",
+      "rank": 425,
+      "sfi": 63.02,
+      "u": 200.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "almost",
+      "rank": 426,
+      "sfi": 64.39,
+      "u": 274.93,
+      "statistics": "original"
+    },
+    {
+      "lemma": "list",
+      "rank": 427,
+      "sfi": 62.15,
+      "u": 163.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "difference",
+      "rank": 428,
+      "sfi": 63.26,
+      "u": 211.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "ninety",
+      "rank": 429,
+      "sfi": 55.24,
+      "u": 33.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "against",
+      "rank": 430,
+      "sfi": 66.05,
+      "u": 402.64,
+      "statistics": "original"
+    },
+    {
+      "lemma": "forget",
+      "rank": 431,
+      "sfi": 61.32,
+      "u": 135.44,
+      "statistics": "original"
+    },
+    {
+      "lemma": "page",
+      "rank": 432,
+      "sfi": 60.92,
+      "u": 123.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "light",
+      "rank": 433,
+      "sfi": 62.49,
+      "u": 177.29,
+      "statistics": "original"
+    },
+    {
+      "lemma": "happy",
+      "rank": 434,
+      "sfi": 62.3,
+      "u": 169.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "yourself",
+      "rank": 435,
+      "sfi": 61.75,
+      "u": 149.58,
+      "statistics": "original"
+    },
+    {
+      "lemma": "myself",
+      "rank": 436,
+      "sfi": 62.15,
+      "u": 164.2,
+      "statistics": "original"
+    },
+    {
+      "lemma": "dollar",
+      "rank": 437,
+      "sfi": 63.3,
+      "u": 213.8,
+      "statistics": "original"
+    },
+    {
+      "lemma": "cough",
+      "rank": 438,
+      "sfi": 57.3,
+      "u": 53.67,
+      "statistics": "original"
+    },
+    {
+      "lemma": "tape",
+      "rank": 439,
+      "sfi": 60.62,
+      "u": 115.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "allow",
+      "rank": 440,
+      "sfi": 63.87,
+      "u": 244.06,
+      "statistics": "original"
+    },
+    {
+      "lemma": "wear",
+      "rank": 441,
+      "sfi": 61.34,
+      "u": 136,
+      "statistics": "original"
+    },
+    {
+      "lemma": "forward",
+      "rank": 442,
+      "sfi": 62.31,
+      "u": 170.27,
+      "statistics": "original"
+    },
+    {
+      "lemma": "follow",
+      "rank": 443,
+      "sfi": 63.57,
+      "u": 227.54,
+      "statistics": "original"
+    },
+    {
+      "lemma": "experience",
+      "rank": 444,
+      "sfi": 64.19,
+      "u": 262.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "clock",
+      "rank": 445,
+      "sfi": 59.03,
+      "u": 79.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "listen",
+      "rank": 446,
+      "sfi": 64.41,
+      "u": 276.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "decision",
+      "rank": 447,
+      "sfi": 63.85,
+      "u": 242.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "mention",
+      "rank": 448,
+      "sfi": 62.8,
+      "u": 190.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "somewhere",
+      "rank": 449,
+      "sfi": 60.28,
+      "u": 106.63,
+      "statistics": "original"
+    },
+    {
+      "lemma": "eighty",
+      "rank": 450,
+      "sfi": 55.52,
+      "u": 35.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bloody",
+      "rank": 451,
+      "sfi": 57.09,
+      "u": 51.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "age",
+      "rank": 452,
+      "sfi": 62.92,
+      "u": 195.71,
+      "statistics": "original"
+    },
+    {
+      "lemma": "outside",
+      "rank": 453,
+      "sfi": 62.75,
+      "u": 188.45,
+      "statistics": "original"
+    },
+    {
+      "lemma": "letter",
+      "rank": 454,
+      "sfi": 61.36,
+      "u": 136.8,
+      "statistics": "original"
+    },
+    {
+      "lemma": "during",
+      "rank": 455,
+      "sfi": 64.37,
+      "u": 273.34,
+      "statistics": "original"
+    },
+    {
+      "lemma": "language",
+      "rank": 456,
+      "sfi": 62.36,
+      "u": 172.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "card",
+      "rank": 457,
+      "sfi": 61.05,
+      "u": 127.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "large",
+      "rank": 458,
+      "sfi": 64.46,
+      "u": 279.3,
+      "statistics": "original"
+    },
+    {
+      "lemma": "stick",
+      "rank": 459,
+      "sfi": 61,
+      "u": 125.95,
+      "statistics": "original"
+    },
+    {
+      "lemma": "base",
+      "rank": 460,
+      "sfi": 63.52,
+      "u": 225.15,
+      "statistics": "original"
+    },
+    {
+      "lemma": "picture",
+      "rank": 461,
+      "sfi": 62.44,
+      "u": 175.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "table",
+      "rank": 462,
+      "sfi": 61.23,
+      "u": 132.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "enjoy",
+      "rank": 463,
+      "sfi": 60.93,
+      "u": 123.94,
+      "statistics": "original"
+    },
+    {
+      "lemma": "party",
+      "rank": 464,
+      "sfi": 64.46,
+      "u": 279.21,
+      "statistics": "original"
+    },
+    {
+      "lemma": "continue",
+      "rank": 465,
+      "sfi": 64.84,
+      "u": 304.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "pass",
+      "rank": 466,
+      "sfi": 63.18,
+      "u": 208.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "add",
+      "rank": 467,
+      "sfi": 62.35,
+      "u": 171.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sixty",
+      "rank": 468,
+      "sfi": 54.98,
+      "u": 31.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "often",
+      "rank": 469,
+      "sfi": 63.21,
+      "u": 209.56,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fall",
+      "rank": 470,
+      "sfi": 63.59,
+      "u": 228.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "grow",
+      "rank": 471,
+      "sfi": 64.23,
+      "u": 265.06,
+      "statistics": "original"
+    },
+    {
+      "lemma": "general",
+      "rank": 472,
+      "sfi": 63.17,
+      "u": 207.45,
+      "statistics": "original"
+    },
+    {
+      "lemma": "drink",
+      "rank": 473,
+      "sfi": 60.61,
+      "u": 115.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "carry",
+      "rank": 474,
+      "sfi": 62.19,
+      "u": 165.76,
+      "statistics": "original"
+    },
+    {
+      "lemma": "response",
+      "rank": 475,
+      "sfi": 61.36,
+      "u": 136.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "price",
+      "rank": 476,
+      "sfi": 63.88,
+      "u": 244.2,
+      "statistics": "original"
+    },
+    {
+      "lemma": "include",
+      "rank": 477,
+      "sfi": 64.56,
+      "u": 285.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bed",
+      "rank": 478,
+      "sfi": 59.33,
+      "u": 85.66,
+      "statistics": "original"
+    },
+    {
+      "lemma": "position",
+      "rank": 479,
+      "sfi": 62.79,
+      "u": 190.3,
+      "statistics": "original"
+    },
+    {
+      "lemma": "soon",
+      "rank": 480,
+      "sfi": 62.04,
+      "u": 160.07,
+      "statistics": "original"
+    },
+    {
+      "lemma": "suggest",
+      "rank": 481,
+      "sfi": 62.09,
+      "u": 161.8,
+      "statistics": "original"
+    },
+    {
+      "lemma": "office",
+      "rank": 482,
+      "sfi": 63.63,
+      "u": 230.6,
+      "statistics": "original"
+    },
+    {
+      "lemma": "possible",
+      "rank": 483,
+      "sfi": 63.08,
+      "u": 203.21,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fifteen",
+      "rank": 484,
+      "sfi": 55.18,
+      "u": 32.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sign",
+      "rank": 485,
+      "sfi": 63.13,
+      "u": 205.56,
+      "statistics": "original"
+    },
+    {
+      "lemma": "face",
+      "rank": 486,
+      "sfi": 64.11,
+      "u": 257.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "draw",
+      "rank": 487,
+      "sfi": 61.44,
+      "u": 139.36,
+      "statistics": "original"
+    },
+    {
+      "lemma": "low",
+      "rank": 488,
+      "sfi": 63.47,
+      "u": 222.31,
+      "statistics": "original"
+    },
+    {
+      "lemma": "although",
+      "rank": 489,
+      "sfi": 61.68,
+      "u": 147.27,
+      "statistics": "original"
+    },
+    {
+      "lemma": "dog",
+      "rank": 490,
+      "sfi": 60.63,
+      "u": 115.64,
+      "statistics": "original"
+    },
+    {
+      "lemma": "present",
+      "rank": 491,
+      "sfi": 61.61,
+      "u": 144.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "amount",
+      "rank": 492,
+      "sfi": 62.12,
+      "u": 162.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "market",
+      "rank": 493,
+      "sfi": 64.64,
+      "u": 290.99,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sing",
+      "rank": 494,
+      "sfi": 63.01,
+      "u": 200.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "save",
+      "rank": 495,
+      "sfi": 62.15,
+      "u": 164.08,
+      "statistics": "original"
+    },
+    {
+      "lemma": "game",
+      "rank": 496,
+      "sfi": 64.24,
+      "u": 265.3,
+      "statistics": "original"
+    },
+    {
+      "lemma": "lovely",
+      "rank": 497,
+      "sfi": 56.93,
+      "u": 49.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "choice",
+      "rank": 498,
+      "sfi": 61.87,
+      "u": 153.76,
+      "statistics": "original"
+    },
+    {
+      "lemma": "ready",
+      "rank": 499,
+      "sfi": 61.69,
+      "u": 147.6,
+      "statistics": "original"
+    },
+    {
+      "lemma": "food",
+      "rank": 500,
+      "sfi": 63.14,
+      "u": 206.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "die",
+      "rank": 501,
+      "sfi": 63.35,
+      "u": 216.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "health",
+      "rank": 502,
+      "sfi": 63.88,
+      "u": 244.22,
+      "statistics": "original"
+    },
+    {
+      "lemma": "color",
+      "rank": 503,
+      "sfi": 60.62,
+      "u": 115.38,
+      "statistics": "original"
+    },
+    {
+      "lemma": "community",
+      "rank": 504,
+      "sfi": 64.75,
+      "u": 298.24,
+      "statistics": "original"
+    },
+    {
+      "lemma": "mathematics",
+      "rank": 505,
+      "sfi": 58.57,
+      "u": 72.01,
+      "statistics": "original"
+    },
+    {
+      "lemma": "miss",
+      "rank": 506,
+      "sfi": 61.4,
+      "u": 137.96,
+      "statistics": "original"
+    },
+    {
+      "lemma": "address",
+      "rank": 507,
+      "sfi": 62.36,
+      "u": 172.19,
+      "statistics": "original"
+    },
+    {
+      "lemma": "town",
+      "rank": 508,
+      "sfi": 62.74,
+      "u": 187.94,
+      "statistics": "original"
+    },
+    {
+      "lemma": "win",
+      "rank": 509,
+      "sfi": 65.2,
+      "u": 330.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "foot",
+      "rank": 510,
+      "sfi": 61.22,
+      "u": 132.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "raise",
+      "rank": 511,
+      "sfi": 63.28,
+      "u": 212.63,
+      "statistics": "original"
+    },
+    {
+      "lemma": "discuss",
+      "rank": 512,
+      "sfi": 61.53,
+      "u": 142.34,
+      "statistics": "original"
+    },
+    {
+      "lemma": "committee",
+      "rank": 513,
+      "sfi": 61.2,
+      "u": 131.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "pull",
+      "rank": 514,
+      "sfi": 61.6,
+      "u": 144.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "box",
+      "rank": 515,
+      "sfi": 60.11,
+      "u": 102.59,
+      "statistics": "original"
+    },
+    {
+      "lemma": "dear",
+      "rank": 516,
+      "sfi": 56.79,
+      "u": 47.77,
+      "statistics": "original"
+    },
+    {
+      "lemma": "consider",
+      "rank": 517,
+      "sfi": 63.05,
+      "u": 202.02,
+      "statistics": "original"
+    },
+    {
+      "lemma": "rest",
+      "rank": 518,
+      "sfi": 61.96,
+      "u": 157.05,
+      "statistics": "original"
+    },
+    {
+      "lemma": "increase",
+      "rank": 519,
+      "sfi": 62.9,
+      "u": 194.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "nobody",
+      "rank": 520,
+      "sfi": 61.31,
+      "u": 135.29,
+      "statistics": "original"
+    },
+    {
+      "lemma": "computer",
+      "rank": 521,
+      "sfi": 61.72,
+      "u": 148.58,
+      "statistics": "original"
+    },
+    {
+      "lemma": "budget",
+      "rank": 522,
+      "sfi": 60.91,
+      "u": 123.38,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fun",
+      "rank": 523,
+      "sfi": 60.72,
+      "u": 117.95,
+      "statistics": "original"
+    },
+    {
+      "lemma": "depend",
+      "rank": 524,
+      "sfi": 60.65,
+      "u": 116.09,
+      "statistics": "original"
+    },
+    {
+      "lemma": "particularly",
+      "rank": 525,
+      "sfi": 61.96,
+      "u": 156.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "study",
+      "rank": 526,
+      "sfi": 63.76,
+      "u": 237.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "tonight",
+      "rank": 527,
+      "sfi": 61.9,
+      "u": 154.78,
+      "statistics": "original"
+    },
+    {
+      "lemma": "everyone",
+      "rank": 528,
+      "sfi": 62.2,
+      "u": 166.02,
+      "statistics": "original"
+    },
+    {
+      "lemma": "afternoon",
+      "rank": 529,
+      "sfi": 60.37,
+      "u": 108.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "notice",
+      "rank": 530,
+      "sfi": 60.26,
+      "u": 106.19,
+      "statistics": "original"
+    },
+    {
+      "lemma": "baby",
+      "rank": 531,
+      "sfi": 61.1,
+      "u": 128.74,
+      "statistics": "original"
+    },
+    {
+      "lemma": "chance",
+      "rank": 532,
+      "sfi": 62.54,
+      "u": 179.56,
+      "statistics": "original"
+    },
+    {
+      "lemma": "standard",
+      "rank": 533,
+      "sfi": 60.98,
+      "u": 125.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "especially",
+      "rank": 534,
+      "sfi": 62.57,
+      "u": 180.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "middle",
+      "rank": 535,
+      "sfi": 61.51,
+      "u": 141.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "press",
+      "rank": 536,
+      "sfi": 61.61,
+      "u": 144.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "till",
+      "rank": 537,
+      "sfi": 57.21,
+      "u": 52.58,
+      "statistics": "original"
+    },
+    {
+      "lemma": "million",
+      "rank": 538,
+      "sfi": 65.04,
+      "u": 319.28,
+      "statistics": "original"
+    },
+    {
+      "lemma": "seventy",
+      "rank": 539,
+      "sfi": 54.65,
+      "u": 29.21,
+      "statistics": "original"
+    },
+    {
+      "lemma": "city",
+      "rank": 540,
+      "sfi": 64.94,
+      "u": 311.82,
+      "statistics": "original"
+    },
+    {
+      "lemma": "realize",
+      "rank": 541,
+      "sfi": 61.71,
+      "u": 148.39,
+      "statistics": "original"
+    },
+    {
+      "lemma": "score",
+      "rank": 542,
+      "sfi": 60.4,
+      "u": 109.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "weekend",
+      "rank": 543,
+      "sfi": 61.33,
+      "u": 135.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "black",
+      "rank": 544,
+      "sfi": 64.94,
+      "u": 312.17,
+      "statistics": "original"
+    },
+    {
+      "lemma": "lead",
+      "rank": 545,
+      "sfi": 64.57,
+      "u": 286.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "result",
+      "rank": 546,
+      "sfi": 62.64,
+      "u": 183.63,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fit",
+      "rank": 547,
+      "sfi": 59.51,
+      "u": 89.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "staff",
+      "rank": 548,
+      "sfi": 60.63,
+      "u": 115.49,
+      "statistics": "original"
+    },
+    {
+      "lemma": "control",
+      "rank": 549,
+      "sfi": 63.29,
+      "u": 213.36,
+      "statistics": "original"
+    },
+    {
+      "lemma": "definitely",
+      "rank": 550,
+      "sfi": 60.84,
+      "u": 121.21,
+      "statistics": "original"
+    },
+    {
+      "lemma": "conversation",
+      "rank": 551,
+      "sfi": 62.59,
+      "u": 181.48,
+      "statistics": "original"
+    },
+    {
+      "lemma": "further",
+      "rank": 552,
+      "sfi": 60.47,
+      "u": 111.45,
+      "statistics": "original"
+    },
+    {
+      "lemma": "straight",
+      "rank": 553,
+      "sfi": 59.93,
+      "u": 98.29,
+      "statistics": "original"
+    },
+    {
+      "lemma": "free",
+      "rank": 554,
+      "sfi": 62.24,
+      "u": 167.55,
+      "statistics": "original"
+    },
+    {
+      "lemma": "shall",
+      "rank": 555,
+      "sfi": 57.06,
+      "u": 50.83,
+      "statistics": "original"
+    },
+    {
+      "lemma": "develop",
+      "rank": 556,
+      "sfi": 62.01,
+      "u": 158.89,
+      "statistics": "original"
+    },
+    {
+      "lemma": "college",
+      "rank": 557,
+      "sfi": 61.84,
+      "u": 152.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "opportunity",
+      "rank": 558,
+      "sfi": 62.25,
+      "u": 167.98,
+      "statistics": "original"
+    },
+    {
+      "lemma": "near",
+      "rank": 559,
+      "sfi": 61.2,
+      "u": 131.8,
+      "statistics": "original"
+    },
+    {
+      "lemma": "ought",
+      "rank": 560,
+      "sfi": 59.77,
+      "u": 94.89,
+      "statistics": "original"
+    },
+    {
+      "lemma": "per",
+      "rank": 561,
+      "sfi": 59.81,
+      "u": 95.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bear",
+      "rank": 562,
+      "sfi": 61.51,
+      "u": 141.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "date",
+      "rank": 563,
+      "sfi": 60.01,
+      "u": 100.22,
+      "statistics": "original"
+    },
+    {
+      "lemma": "offer",
+      "rank": 564,
+      "sfi": 62.39,
+      "u": 173.23,
+      "statistics": "original"
+    },
+    {
+      "lemma": "grade",
+      "rank": 565,
+      "sfi": 58.47,
+      "u": 70.25,
+      "statistics": "original"
+    },
+    {
+      "lemma": "toward",
+      "rank": 566,
+      "sfi": 62.13,
+      "u": 163.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "war",
+      "rank": 567,
+      "sfi": 65.22,
+      "u": 332.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "throw",
+      "rank": 568,
+      "sfi": 61.02,
+      "u": 126.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "major",
+      "rank": 569,
+      "sfi": 63.06,
+      "u": 202.46,
+      "statistics": "original"
+    },
+    {
+      "lemma": "charge",
+      "rank": 570,
+      "sfi": 62.9,
+      "u": 194.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "rate",
+      "rank": 571,
+      "sfi": 63.21,
+      "u": 209.27,
+      "statistics": "original"
+    },
+    {
+      "lemma": "individual",
+      "rank": 572,
+      "sfi": 61.89,
+      "u": 154.56,
+      "statistics": "original"
+    },
+    {
+      "lemma": "music",
+      "rank": 573,
+      "sfi": 64.07,
+      "u": 255.2,
+      "statistics": "original"
+    },
+    {
+      "lemma": "doctor",
+      "rank": 574,
+      "sfi": 61.93,
+      "u": 155.93,
+      "statistics": "original"
+    },
+    {
+      "lemma": "husband",
+      "rank": 575,
+      "sfi": 60.7,
+      "u": 117.6,
+      "statistics": "original"
+    },
+    {
+      "lemma": "force",
+      "rank": 576,
+      "sfi": 64.58,
+      "u": 286.84,
+      "statistics": "original"
+    },
+    {
+      "lemma": "load",
+      "rank": 577,
+      "sfi": 57.89,
+      "u": 61.54,
+      "statistics": "original"
+    },
+    {
+      "lemma": "effect",
+      "rank": 578,
+      "sfi": 62.32,
+      "u": 170.7,
+      "statistics": "original"
+    },
+    {
+      "lemma": "wish",
+      "rank": 579,
+      "sfi": 60.04,
+      "u": 100.96,
+      "statistics": "original"
+    },
+    {
+      "lemma": "team",
+      "rank": 580,
+      "sfi": 63.64,
+      "u": 231.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "eleven",
+      "rank": 581,
+      "sfi": 54.66,
+      "u": 29.22,
+      "statistics": "original"
+    },
+    {
+      "lemma": "worth",
+      "rank": 582,
+      "sfi": 60.4,
+      "u": 109.55,
+      "statistics": "original"
+    },
+    {
+      "lemma": "brief",
+      "rank": 583,
+      "sfi": 58.81,
+      "u": 76.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "law",
+      "rank": 584,
+      "sfi": 64.43,
+      "u": 277.05,
+      "statistics": "original"
+    },
+    {
+      "lemma": "unless",
+      "rank": 585,
+      "sfi": 59.82,
+      "u": 95.85,
+      "statistics": "original"
+    },
+    {
+      "lemma": "future",
+      "rank": 586,
+      "sfi": 62.74,
+      "u": 188.03,
+      "statistics": "original"
+    },
+    {
+      "lemma": "behind",
+      "rank": 587,
+      "sfi": 62.42,
+      "u": 174.57,
+      "statistics": "original"
+    },
+    {
+      "lemma": "site",
+      "rank": 588,
+      "sfi": 62.7,
+      "u": 186.25,
+      "statistics": "original"
+    },
+    {
+      "lemma": "white",
+      "rank": 589,
+      "sfi": 63.21,
+      "u": 209.49,
+      "statistics": "original"
+    },
+    {
+      "lemma": "special",
+      "rank": 590,
+      "sfi": 61.88,
+      "u": 154.1,
+      "statistics": "original"
+    },
+    {
+      "lemma": "main",
+      "rank": 591,
+      "sfi": 60.49,
+      "u": 111.85,
+      "statistics": "original"
+    },
+    {
+      "lemma": "trouble",
+      "rank": 592,
+      "sfi": 61.65,
+      "u": 146.18,
+      "statistics": "original"
+    },
+    {
+      "lemma": "project",
+      "rank": 593,
+      "sfi": 61.44,
+      "u": 139.23,
+      "statistics": "original"
+    },
+    {
+      "lemma": "father",
+      "rank": 594,
+      "sfi": 62.19,
+      "u": 165.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "quality",
+      "rank": 595,
+      "sfi": 60.03,
+      "u": 100.77,
+      "statistics": "original"
+    },
+    {
+      "lemma": "themselves",
+      "rank": 596,
+      "sfi": 62.48,
+      "u": 177.01,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sleep",
+      "rank": 597,
+      "sfi": 59.64,
+      "u": 92.02,
+      "statistics": "original"
+    },
+    {
+      "lemma": "share",
+      "rank": 598,
+      "sfi": 62.25,
+      "u": 168.05,
+      "statistics": "original"
+    },
+    {
+      "lemma": "available",
+      "rank": 599,
+      "sfi": 60.52,
+      "u": 112.81,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hit",
+      "rank": 600,
+      "sfi": 62.91,
+      "u": 195.32,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fair",
+      "rank": 601,
+      "sfi": 60.61,
+      "u": 115.05,
+      "statistics": "original"
+    },
+    {
+      "lemma": "news",
+      "rank": 602,
+      "sfi": 65.12,
+      "u": 325.32,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bottom",
+      "rank": 603,
+      "sfi": 59.26,
+      "u": 84.32,
+      "statistics": "original"
+    },
+    {
+      "lemma": "strong",
+      "rank": 604,
+      "sfi": 62.94,
+      "u": 196.87,
+      "statistics": "original"
+    },
+    {
+      "lemma": "note",
+      "rank": 605,
+      "sfi": 60.87,
+      "u": 122.14,
+      "statistics": "original"
+    },
+    {
+      "lemma": "step",
+      "rank": 606,
+      "sfi": 62.74,
+      "u": 188.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "subject",
+      "rank": 607,
+      "sfi": 60.42,
+      "u": 110.05,
+      "statistics": "original"
+    },
+    {
+      "lemma": "clean",
+      "rank": 608,
+      "sfi": 59.95,
+      "u": 98.85,
+      "statistics": "original"
+    },
+    {
+      "lemma": "wife",
+      "rank": 609,
+      "sfi": 61.45,
+      "u": 139.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "machine",
+      "rank": 610,
+      "sfi": 59.66,
+      "u": 92.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "cool",
+      "rank": 611,
+      "sfi": 59.56,
+      "u": 90.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "drop",
+      "rank": 612,
+      "sfi": 61.29,
+      "u": 134.47,
+      "statistics": "original"
+    },
+    {
+      "lemma": "land",
+      "rank": 613,
+      "sfi": 61.62,
+      "u": 145.32,
+      "statistics": "original"
+    },
+    {
+      "lemma": "period",
+      "rank": 614,
+      "sfi": 61.35,
+      "u": 136.43,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bother",
+      "rank": 615,
+      "sfi": 57.73,
+      "u": 59.34,
+      "statistics": "original"
+    },
+    {
+      "lemma": "development",
+      "rank": 616,
+      "sfi": 60.56,
+      "u": 113.64,
+      "statistics": "original"
+    },
+    {
+      "lemma": "detail",
+      "rank": 617,
+      "sfi": 60.8,
+      "u": 120.09,
+      "statistics": "original"
+    },
+    {
+      "lemma": "marry",
+      "rank": 618,
+      "sfi": 59.94,
+      "u": 98.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "power",
+      "rank": 619,
+      "sfi": 63.96,
+      "u": 248.87,
+      "statistics": "original"
+    },
+    {
+      "lemma": "tax",
+      "rank": 620,
+      "sfi": 61.7,
+      "u": 147.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "benefit",
+      "rank": 621,
+      "sfi": 61.25,
+      "u": 133.23,
+      "statistics": "original"
+    },
+    {
+      "lemma": "cold",
+      "rank": 622,
+      "sfi": 60.06,
+      "u": 101.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "imagine",
+      "rank": 623,
+      "sfi": 60.54,
+      "u": 113.32,
+      "statistics": "original"
+    },
+    {
+      "lemma": "vote",
+      "rank": 624,
+      "sfi": 65.91,
+      "u": 389.99,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hang",
+      "rank": 625,
+      "sfi": 59.57,
+      "u": 90.62,
+      "statistics": "original"
+    },
+    {
+      "lemma": "education",
+      "rank": 626,
+      "sfi": 61.77,
+      "u": 150.37,
+      "statistics": "original"
+    },
+    {
+      "lemma": "anyone",
+      "rank": 627,
+      "sfi": 60.96,
+      "u": 124.6,
+      "statistics": "original"
+    },
+    {
+      "lemma": "national",
+      "rank": 628,
+      "sfi": 63.46,
+      "u": 221.7,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fire",
+      "rank": 629,
+      "sfi": 62.64,
+      "u": 183.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "council",
+      "rank": 630,
+      "sfi": 58.98,
+      "u": 79.03,
+      "statistics": "original"
+    },
+    {
+      "lemma": "instead",
+      "rank": 631,
+      "sfi": 61.1,
+      "u": 128.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bill",
+      "rank": 632,
+      "sfi": 62.31,
+      "u": 170.12,
+      "statistics": "original"
+    },
+    {
+      "lemma": "catch",
+      "rank": 633,
+      "sfi": 60.99,
+      "u": 125.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "tend",
+      "rank": 634,
+      "sfi": 60.33,
+      "u": 107.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "account",
+      "rank": 635,
+      "sfi": 60.24,
+      "u": 105.63,
+      "statistics": "original"
+    },
+    {
+      "lemma": "statement",
+      "rank": 636,
+      "sfi": 61.05,
+      "u": 127.45,
+      "statistics": "original"
+    },
+    {
+      "lemma": "board",
+      "rank": 637,
+      "sfi": 60.77,
+      "u": 119.53,
+      "statistics": "original"
+    },
+    {
+      "lemma": "summer",
+      "rank": 638,
+      "sfi": 60.56,
+      "u": 113.76,
+      "statistics": "original"
+    },
+    {
+      "lemma": "text",
+      "rank": 639,
+      "sfi": 56.99,
+      "u": 50.02,
+      "statistics": "original"
+    },
+    {
+      "lemma": "brother",
+      "rank": 640,
+      "sfi": 60.3,
+      "u": 107.24,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fairly",
+      "rank": 641,
+      "sfi": 59.29,
+      "u": 84.88,
+      "statistics": "original"
+    },
+    {
+      "lemma": "holiday",
+      "rank": 642,
+      "sfi": 59.74,
+      "u": 94.18,
+      "statistics": "original"
+    },
+    {
+      "lemma": "dinner",
+      "rank": 643,
+      "sfi": 58.43,
+      "u": 69.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fund",
+      "rank": 644,
+      "sfi": 62.03,
+      "u": 159.67,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sister",
+      "rank": 645,
+      "sfi": 59.06,
+      "u": 80.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "noise",
+      "rank": 646,
+      "sfi": 56.66,
+      "u": 46.31,
+      "statistics": "original"
+    },
+    {
+      "lemma": "push",
+      "rank": 647,
+      "sfi": 61.47,
+      "u": 140.21,
+      "statistics": "original"
+    },
+    {
+      "lemma": "accept",
+      "rank": 648,
+      "sfi": 60.84,
+      "u": 121.28,
+      "statistics": "original"
+    },
+    {
+      "lemma": "police",
+      "rank": 649,
+      "sfi": 63.01,
+      "u": 200.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "kill",
+      "rank": 650,
+      "sfi": 63.83,
+      "u": 241.78,
+      "statistics": "original"
+    },
+    {
+      "lemma": "travel",
+      "rank": 651,
+      "sfi": 61.42,
+      "u": 138.7,
+      "statistics": "original"
+    },
+    {
+      "lemma": "explain",
+      "rank": 652,
+      "sfi": 61.45,
+      "u": 139.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "movie",
+      "rank": 653,
+      "sfi": 63.26,
+      "u": 211.9,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hair",
+      "rank": 654,
+      "sfi": 58.76,
+      "u": 75.17,
+      "statistics": "original"
+    },
+    {
+      "lemma": "specific",
+      "rank": 655,
+      "sfi": 59.78,
+      "u": 95.03,
+      "statistics": "original"
+    },
+    {
+      "lemma": "tea",
+      "rank": 656,
+      "sfi": 55.61,
+      "u": 36.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hate",
+      "rank": 657,
+      "sfi": 59.45,
+      "u": 88.02,
+      "statistics": "original"
+    },
+    {
+      "lemma": "center",
+      "rank": 658,
+      "sfi": 61.74,
+      "u": 149.38,
+      "statistics": "original"
+    },
+    {
+      "lemma": "degree",
+      "rank": 659,
+      "sfi": 60.27,
+      "u": 106.35,
+      "statistics": "original"
+    },
+    {
+      "lemma": "choose",
+      "rank": 660,
+      "sfi": 61.06,
+      "u": 127.61,
+      "statistics": "original"
+    },
+    {
+      "lemma": "research",
+      "rank": 661,
+      "sfi": 61.87,
+      "u": 153.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "body",
+      "rank": 662,
+      "sfi": 61.6,
+      "u": 144.56,
+      "statistics": "original"
+    },
+    {
+      "lemma": "rule",
+      "rank": 663,
+      "sfi": 62.95,
+      "u": 197.08,
+      "statistics": "original"
+    },
+    {
+      "lemma": "produce",
+      "rank": 664,
+      "sfi": 61.15,
+      "u": 130.26,
+      "statistics": "original"
+    },
+    {
+      "lemma": "size",
+      "rank": 665,
+      "sfi": 59.25,
+      "u": 84.21,
+      "statistics": "original"
+    },
+    {
+      "lemma": "ahead",
+      "rank": 666,
+      "sfi": 62.72,
+      "u": 187.1,
+      "statistics": "original"
+    },
+    {
+      "lemma": "fill",
+      "rank": 667,
+      "sfi": 59.9,
+      "u": 97.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": "extra",
+      "rank": 668,
+      "sfi": 58.84,
+      "u": 76.5,
+      "statistics": "original"
+    },
+    {
+      "lemma": "value",
+      "rank": 669,
+      "sfi": 61.34,
+      "u": 136.24,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bag",
+      "rank": 670,
+      "sfi": 58.33,
+      "u": 68.13,
+      "statistics": "original"
+    },
+    {
+      "lemma": "stage",
+      "rank": 671,
+      "sfi": 60.9,
+      "u": 122.97,
+      "statistics": "original"
+    },
+    {
+      "lemma": "eye",
+      "rank": 672,
+      "sfi": 61.09,
+      "u": 128.41,
+      "statistics": "original"
+    },
+    {
+      "lemma": "window",
+      "rank": 673,
+      "sfi": 59.01,
+      "u": 79.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "park",
+      "rank": 674,
+      "sfi": 59.77,
+      "u": 94.92,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hot",
+      "rank": 675,
+      "sfi": 59.9,
+      "u": 97.64,
+      "statistics": "original"
+    },
+    {
+      "lemma": "document",
+      "rank": 676,
+      "sfi": 60.11,
+      "u": 102.66,
+      "statistics": "original"
+    },
+    {
+      "lemma": "relate",
+      "rank": 677,
+      "sfi": 59.68,
+      "u": 92.89,
+      "statistics": "original"
+    },
+    {
+      "lemma": "evening",
+      "rank": 678,
+      "sfi": 59.73,
+      "u": 93.87,
+      "statistics": "original"
+    },
+    {
+      "lemma": "itself",
+      "rank": 679,
+      "sfi": 61.37,
+      "u": 136.96,
+      "statistics": "original"
+    },
+    {
+      "lemma": "several",
+      "rank": 680,
+      "sfi": 62.83,
+      "u": 191.84,
+      "statistics": "original"
+    },
+    {
+      "lemma": "product",
+      "rank": 681,
+      "sfi": 60.8,
+      "u": 120.34,
+      "statistics": "original"
+    },
+    {
+      "lemma": "wonderful",
+      "rank": 682,
+      "sfi": 60.66,
+      "u": 116.45,
+      "statistics": "original"
+    },
+    {
+      "lemma": "relationship",
+      "rank": 683,
+      "sfi": 61.61,
+      "u": 144.72,
+      "statistics": "original"
+    },
+    {
+      "lemma": "floor",
+      "rank": 684,
+      "sfi": 59.33,
+      "u": 85.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "hospital",
+      "rank": 685,
+      "sfi": 60.72,
+      "u": 118.09,
+      "statistics": "original"
+    },
+    {
+      "lemma": "plus",
+      "rank": 686,
+      "sfi": 58.67,
+      "u": 73.65,
+      "statistics": "original"
+    },
+    {
+      "lemma": "quick",
+      "rank": 687,
+      "sfi": 59.44,
+      "u": 87.91,
+      "statistics": "original"
+    },
+    {
+      "lemma": "lady",
+      "rank": 688,
+      "sfi": 58.99,
+      "u": 79.28,
+      "statistics": "original"
+    },
+    {
+      "lemma": "mile",
+      "rank": 689,
+      "sfi": 60.77,
+      "u": 119.42,
+      "statistics": "original"
+    },
+    {
+      "lemma": "aware",
+      "rank": 690,
+      "sfi": 58.97,
+      "u": 78.86,
+      "statistics": "original"
+    },
+    {
+      "lemma": "contact",
+      "rank": 691,
+      "sfi": 58.98,
+      "u": 79.16,
+      "statistics": "original"
+    },
+    {
+      "lemma": "single",
+      "rank": 692,
+      "sfi": 60.87,
+      "u": 122.06,
+      "statistics": "original"
+    },
+    {
+      "lemma": "copy",
+      "rank": 693,
+      "sfi": 57.99,
+      "u": 62.97,
+      "statistics": "original"
+    },
+    {
+      "lemma": "effort",
+      "rank": 694,
+      "sfi": 62.3,
+      "u": 169.99,
+      "statistics": "original"
+    },
+    {
+      "lemma": "review",
+      "rank": 695,
+      "sfi": 59.63,
+      "u": 91.82,
+      "statistics": "original"
+    },
+    {
+      "lemma": "trade",
+      "rank": 696,
+      "sfi": 61.39,
+      "u": 137.74,
+      "statistics": "original"
+    },
+    {
+      "lemma": "sale",
+      "rank": 697,
+      "sfi": 60.3,
+      "u": 107.18,
+      "statistics": "original"
+    },
+    {
+      "lemma": "totally",
+      "rank": 698,
+      "sfi": 59.21,
+      "u": 83.31,
+      "statistics": "original"
+    },
+    {
+      "lemma": "therefore",
+      "rank": 699,
+      "sfi": 59.05,
+      "u": 80.31,
+      "statistics": "original"
+    },
+    {
+      "lemma": "air",
+      "rank": 700,
+      "sfi": 62.57,
+      "u": 180.76,
+      "statistics": "original"
+    },
+    {
+      "lemma": "church",
+      "rank": 701,
+      "sfi": 61.27,
+      "u": 133.99,
+      "statistics": "original"
+    },
+    {
+      "lemma": "visit",
+      "rank": 702,
+      "sfi": 62.11,
+      "u": 162.58,
+      "statistics": "original"
+    },
+    {
+      "lemma": "awful",
+      "rank": 703,
+      "sfi": 57.67,
+      "u": 58.45,
+      "statistics": "original"
+    },
+    {
+      "lemma": "action",
+      "rank": 704,
+      "sfi": 62.09,
+      "u": 161.77,
+      "statistics": "original"
+    },
+    {
+      "lemma": "completely",
+      "rank": 705,
+      "sfi": 60.32,
+      "u": 107.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "affect",
+      "rank": 706,
+      "sfi": 61.21,
+      "u": 132.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "cheap",
+      "rank": 707,
+      "sfi": 58.31,
+      "u": 67.8,
+      "statistics": "original"
+    },
+    {
+      "lemma": "receive",
+      "rank": 708,
+      "sfi": 60.93,
+      "u": 123.84,
+      "statistics": "original"
+    },
+    {
+      "lemma": "require",
+      "rank": 709,
+      "sfi": 60.49,
+      "u": 112.01,
+      "statistics": "original"
+    },
+    {
+      "lemma": "street",
+      "rank": 710,
+      "sfi": 62.09,
+      "u": 161.69,
+      "statistics": "original"
+    },
+    {
+      "lemma": "red",
+      "rank": 711,
+      "sfi": 59.53,
+      "u": 89.84,
+      "statistics": "original"
+    },
+    {
+      "lemma": "focus",
+      "rank": 712,
+      "sfi": 62.2,
+      "u": 166.15,
+      "statistics": "original"
+    },
+    {
+      "lemma": "surprise",
+      "rank": 713,
+      "sfi": 61.4,
+      "u": 138.11,
+      "statistics": "original"
+    },
+    {
+      "lemma": "apply",
+      "rank": 714,
+      "sfi": 59.31,
+      "u": 85.36,
+      "statistics": "original"
+    },
+    {
+      "lemma": "correct",
+      "rank": 715,
+      "sfi": 60.14,
+      "u": 103.22,
+      "statistics": "original"
+    },
+    {
+      "lemma": "various",
+      "rank": 716,
+      "sfi": 59.4,
+      "u": 87.07,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bet",
+      "rank": 717,
+      "sfi": 58.34,
+      "u": 68.28,
+      "statistics": "original"
+    },
+    {
+      "lemma": "normally",
+      "rank": 718,
+      "sfi": 57.75,
+      "u": 59.58,
+      "statistics": "original"
+    },
+    {
+      "lemma": "purpose",
+      "rank": 719,
+      "sfi": 58.74,
+      "u": 74.81,
+      "statistics": "original"
+    },
+    {
+      "lemma": "bus",
+      "rank": 720,
+      "sfi": 58.56,
+      "u": 71.73,
+      "statistics": "original"
+    },
+    {
+      "lemma": "create",
+      "rank": 721,
+      "sfi": 63.3,
+      "u": 213.75,
+      "statistics": "original"
+    },
+    {
+      "lemma": null,
+      "rawLemma": "TRUE",
+      "rank": null,
+      "sfi": null,
+      "u": null,
+      "statistics": "missing",
+      "sourceDefect": "unparseable-statistics",
+      "suspectedLemma": "true",
+      "note": "El CSV oficial trae esta fila sin números. No se rellenan Rank, SFI ni U. Si rawLemma es TRUE, Excel suele convertir la palabra true en booleano; eso no se da por verificado."
+    }
+  ],
+  "sha256": "07708940c50a07cac4f507fd1e87bdd50081d7b87713a66a99beb3c8c4d11ac8"
+}
