@@ -1,0 +1,22 @@
+{
+  "task": "20261208-grok-merge-pr125-t65u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/opencode/academy-cinematic-integration-01",
+  "base": "0a9d4183d5375c2b43d94a8cf6bbf3c73bf2c2df",
+  "summary": "Fusionar el PR #125 (OpenCode Cinematic English): merge de main en su rama, conflictos solo de docs",
+  "paths": [
+    "docs/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Resolver conflictos, pruebas, fusión",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-08T13:10:39.787Z",
+  "previous": null
+}
