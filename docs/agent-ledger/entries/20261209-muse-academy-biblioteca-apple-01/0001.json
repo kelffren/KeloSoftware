@@ -1,0 +1,34 @@
+{
+  "task": "20261209-muse-academy-biblioteca-apple-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/academy-biblioteca-apple",
+  "base": "3b2371dfcfd5cd03991058f8b1aad7925dc58937",
+  "summary": "Rediseño Apple de Biblioteca y organización de Explorar",
+  "paths": [
+    "site/academy/biblioteca/index.html",
+    "site/academy/explore.mjs",
+    "site/academy/explore.css",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "Biblioteca: hero simple, libros protagonistas uno por sección, lector limpio, oferta elegante",
+    "Explorar: secciones con subtítulo y aire, tarjeta biblioteca con 3 portadas"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "buyer": "Latinos en USA que empiezan inglés desde cero",
+  "value": "Biblioteca y Explorar limpios estilo Apple: menos fricción, más lectura de muestra y captación",
+  "kpi": "Aperturas de biblioteca, lecturas de muestra, comentarios 100/MAPA/ESCUCHA, conversión a prueba $1/7 días",
+  "related": [
+    "20261208-muse-academy-biblioteca-01"
+  ],
+  "next": "Fundador previsualiza en su app; conectar entrega PDF y checkout cuando autorice",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T14:09:00.799431Z",
+  "previous": null
+}
