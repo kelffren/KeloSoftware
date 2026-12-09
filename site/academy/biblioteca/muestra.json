@@ -1,0 +1,387 @@
+{
+ "codigo": {
+  "estructuras": [
+   {
+    "numero": 1,
+    "titulo": "Di lo que necesitas",
+    "estructura": "I need to",
+    "significado": "Necesito…",
+    "explicacion": "Cuando necesites hacer algo, empieza con I need to y añade la acción. Nada más.",
+    "ejemplos": [
+     {
+      "en": "I need to work.",
+      "es": "Necesito trabajar."
+     },
+     {
+      "en": "I need to sleep.",
+      "es": "Necesito dormir."
+     },
+     {
+      "en": "I need to rest.",
+      "es": "Necesito descansar."
+     },
+     {
+      "en": "I need to learn English.",
+      "es": "Necesito aprender inglés."
+     },
+     {
+      "en": "I need to find a better job.",
+      "es": "Necesito encontrar un mejor trabajo."
+     }
+    ]
+   },
+   {
+    "numero": 2,
+    "titulo": "Di lo que quieres",
+    "estructura": "I want to",
+    "significado": "Quiero…",
+    "explicacion": "Para decir lo que deseas, usa I want to y después la acción. Suena natural y directo.",
+    "ejemplos": [
+     {
+      "en": "I want to rest.",
+      "es": "Quiero descansar."
+     },
+     {
+      "en": "I want to learn English.",
+      "es": "Quiero aprender inglés."
+     },
+     {
+      "en": "I want to find a better job.",
+      "es": "Quiero encontrar un mejor trabajo."
+     },
+     {
+      "en": "I want to call my family.",
+      "es": "Quiero llamar a mi familia."
+     },
+     {
+      "en": "I want to save money.",
+      "es": "Quiero ahorrar dinero."
+     }
+    ]
+   },
+   {
+    "numero": 3,
+    "titulo": "Di lo que puedes hacer",
+    "estructura": "I can",
+    "significado": "Puedo…",
+    "explicacion": "Cuando quieras decir que puedes hacer algo, di I can y añade lo que puedes hacer.",
+    "ejemplos": [
+     {
+      "en": "I can drive.",
+      "es": "Puedo conducir."
+     },
+     {
+      "en": "I can cook.",
+      "es": "Puedo cocinar."
+     },
+     {
+      "en": "I can study.",
+      "es": "Puedo estudiar."
+     },
+     {
+      "en": "I can exercise.",
+      "es": "Puedo hacer ejercicio."
+     },
+     {
+      "en": "I can speak English.",
+      "es": "Puedo hablar inglés."
+     }
+    ]
+   },
+   {
+    "numero": 4,
+    "titulo": "Di lo que tienes que hacer",
+    "estructura": "I have to",
+    "significado": "Tengo que…",
+    "explicacion": "Para una obligación, usa I have to. Es la frase del trabajo, de las cuentas y de la vida real.",
+    "ejemplos": [
+     {
+      "en": "I have to go home.",
+      "es": "Tengo que ir a casa."
+     },
+     {
+      "en": "I have to eat lunch.",
+      "es": "Tengo que almorzar."
+     },
+     {
+      "en": "I have to buy food.",
+      "es": "Tengo que comprar comida."
+     },
+     {
+      "en": "I have to pay the rent.",
+      "es": "Tengo que pagar la renta."
+     },
+     {
+      "en": "I have to take the bus.",
+      "es": "Tengo que tomar el autobús."
+     }
+    ]
+   },
+   {
+    "numero": 5,
+    "titulo": "Habla de tus planes",
+    "estructura": "I’m going to",
+    "significado": "Voy a…",
+    "explicacion": "Para decir lo que vas a hacer, usa I’m going to y la acción. Así se habla de planes todos los días.",
+    "ejemplos": [
+     {
+      "en": "I’m going to find a better job.",
+      "es": "Voy a encontrar un mejor trabajo."
+     },
+     {
+      "en": "I’m going to call my family.",
+      "es": "Voy a llamar a mi familia."
+     },
+     {
+      "en": "I’m going to save money.",
+      "es": "Voy a ahorrar dinero."
+     },
+     {
+      "en": "I’m going to practice every day.",
+      "es": "Voy a practicar todos los días."
+     },
+     {
+      "en": "I’m going to wake up early.",
+      "es": "Voy a despertar temprano."
+     }
+    ]
+   },
+   {
+    "numero": 6,
+    "titulo": "Di lo que te gusta",
+    "estructura": "I like",
+    "significado": "Me gusta…",
+    "explicacion": "Usa I like para hablar de lo que disfrutas. Después puedes poner una actividad o una comida.",
+    "ejemplos": [
+     {
+      "en": "I like working with people.",
+      "es": "Me gusta trabajar con personas."
+     },
+     {
+      "en": "I like cooking at home.",
+      "es": "Me gusta cocinar en casa."
+     },
+     {
+      "en": "I like learning new things.",
+      "es": "Me gusta aprender cosas nuevas."
+     },
+     {
+      "en": "I like walking in the morning.",
+      "es": "Me gusta caminar en la mañana."
+     },
+     {
+      "en": "I like listening to music.",
+      "es": "Me gusta escuchar música."
+     }
+    ]
+   },
+   {
+    "numero": 7,
+    "titulo": "Di lo que no te gusta",
+    "estructura": "I don’t like",
+    "significado": "No me gusta…",
+    "explicacion": "Con I don’t like dices lo que no disfrutas, sin sonar grosero.",
+    "ejemplos": [
+     {
+      "en": "I don’t like walking in the morning.",
+      "es": "No me gusta caminar en la mañana."
+     },
+     {
+      "en": "I don’t like listening to music.",
+      "es": "No me gusta escuchar música."
+     },
+     {
+      "en": "I don’t like helping my family.",
+      "es": "No me gusta ayudar a mi familia."
+     },
+     {
+      "en": "I don’t like driving at night.",
+      "es": "No me gusta conducir de noche."
+     },
+     {
+      "en": "I don’t like speaking English.",
+      "es": "No me gusta hablar inglés."
+     }
+    ]
+   }
+  ]
+ },
+ "mapa": {
+  "ruta": [
+   {
+    "etapa": "Etapa 1 · Empieza a construir",
+    "titulo": "Las 100 estructuras",
+    "descripcion": "Primero aprendes las piezas que se repiten. Con una estructura y cambiando el final, dices cientos de cosas. Sin esto, memorizas frases sueltas que se olvidan."
+   },
+   {
+    "etapa": "Etapa 2 · Llena las piezas",
+    "titulo": "Las palabras que más vas a usar",
+    "descripcion": "Después añades las palabras de todos los días: trabajo, dinero, tiempo, familia, ciudad. Palabras que sí aparecen en conversaciones reales."
+   },
+   {
+    "etapa": "Etapa 3 · Multiplica",
+    "titulo": "Los 50 verbos fundamentales",
+    "descripcion": "Hay acciones que sirven para todo. Aprendes a usarlas en varias situaciones, no solo su traducción."
+   },
+   {
+    "etapa": "Etapa 4 · Responde sin pensar",
+    "titulo": "100 bloques de conversación",
+    "descripcion": "Expresiones completas que salen solas: para ganar tiempo, pedir que repitan, estar de acuerdo. Así dejas de traducir palabra por palabra."
+   },
+   {
+    "etapa": "Etapa 5 · Vive las situaciones",
+    "titulo": "30 conversaciones reales",
+    "descripcion": "Practicas la vida real: el trabajo, el médico, el supermercado, la entrevista. Llegas a cada situación habiéndola vivido antes en el libro."
+   },
+   {
+    "etapa": "Etapa 6 · Mantén la conversación",
+    "titulo": "Preguntas y respuestas",
+    "descripcion": "Aprendes a preguntar y a responder, y a devolver la pregunta. Una conversación no muere si sabes seguirla."
+   },
+   {
+    "etapa": "Todos los días · Suena claro",
+    "titulo": "Pronunciación sin miedo",
+    "descripcion": "Unos minutos diarios colocando bien la boca. No para sonar perfecto: para que te entiendan a la primera."
+   },
+   {
+    "etapa": "El plan · 30 días",
+    "titulo": "Calendario de entrenamiento",
+    "descripcion": "Todo lo anterior, repartido día por día. No decides qué estudiar: abres el día que toca y entrenas."
+   }
+  ]
+ },
+ "escucha": {
+  "expresiones": [
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "going to",
+    "suena_como": "gonna",
+    "significado": "voy a / va a",
+    "ejemplo_rapido": "I'm gonna call you tonight.",
+    "ejemplo_es": "Te voy a llamar esta noche.",
+    "uso": "ambos"
+   },
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "want to",
+    "suena_como": "wanna",
+    "significado": "querer",
+    "ejemplo_rapido": "I wanna learn English.",
+    "ejemplo_es": "Quiero aprender inglés.",
+    "uso": "ambos"
+   },
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "have got to",
+    "suena_como": "gotta",
+    "significado": "tener que",
+    "ejemplo_rapido": "I gotta go to work.",
+    "ejemplo_es": "Tengo que ir a trabajar.",
+    "uso": "ambos"
+   },
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "have to",
+    "suena_como": "hafta",
+    "significado": "tener que",
+    "ejemplo_rapido": "I hafta wake up early.",
+    "ejemplo_es": "Tengo que levantarme temprano.",
+    "uso": "reconocer"
+   },
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "kind of",
+    "suena_como": "kinda",
+    "significado": "más o menos / un poco",
+    "ejemplo_rapido": "I'm kinda tired today.",
+    "ejemplo_es": "Estoy un poco cansado hoy.",
+    "uso": "ambos"
+   },
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "sort of",
+    "suena_como": "sorta",
+    "significado": "más o menos",
+    "ejemplo_rapido": "It sorta looks like rain.",
+    "ejemplo_es": "Como que parece que va a llover.",
+    "uso": "reconocer"
+   },
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "a lot of",
+    "suena_como": "lotta",
+    "significado": "mucho / muchos",
+    "ejemplo_rapido": "There are lotta people here.",
+    "ejemplo_es": "Hay mucha gente aquí.",
+    "uso": "reconocer"
+   },
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "a couple of",
+    "suena_como": "coupla",
+    "significado": "un par de",
+    "ejemplo_rapido": "Give me a coupla minutes.",
+    "ejemplo_es": "Dame un par de minutos.",
+    "uso": "reconocer"
+   },
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "out of",
+    "suena_como": "outta",
+    "significado": "fuera de / sin",
+    "ejemplo_rapido": "We're outta time.",
+    "ejemplo_es": "Se nos acabó el tiempo.",
+    "uso": "reconocer"
+   },
+   {
+    "familia": "Los que más vas a oír",
+    "forma_escrita": "because",
+    "suena_como": "'cause",
+    "significado": "porque",
+    "ejemplo_rapido": "I stayed home 'cause I was tired.",
+    "ejemplo_es": "Me quedé en casa porque estaba cansado.",
+    "uso": "ambos"
+   },
+   {
+    "familia": "Preguntas que se pegan",
+    "forma_escrita": "What are you doing?",
+    "suena_como": "Whatcha doin'?",
+    "significado": "¿Qué estás haciendo?",
+    "ejemplo_rapido": "Whatcha doin' this weekend?",
+    "ejemplo_es": "¿Qué vas a hacer este fin de semana?",
+    "uso": "reconocer"
+   },
+   {
+    "familia": "Preguntas que se pegan",
+    "forma_escrita": "Did you eat?",
+    "suena_como": "Didja eat?",
+    "significado": "¿Ya comiste?",
+    "ejemplo_rapido": "Didja eat lunch yet?",
+    "ejemplo_es": "¿Ya almorzaste?",
+    "uso": "reconocer"
+   }
+  ],
+  "razones": [
+   {
+    "titulo": "1. Las palabras se pegan",
+    "texto": "En el papel cada palabra va separada. En la boca, el inglés las une como vagones de un tren: «What are you» se vuelve un solo sonido, whatcha. Tu ojo busca tres palabras; tu oído recibe una."
+   },
+   {
+    "titulo": "2. Las palabras pequeñas se achican",
+    "texto": "To, for, you, them, him casi desaparecen: ta, fer, ya, 'em, 'im. No es que el estadounidense hable mal: es que esas palabras no llevan el mensaje, y el idioma las trata como relleno."
+   },
+   {
+    "titulo": "3. Solo unas pocas palabras llevan la fuerza",
+    "texto": "En cada frase hay 2 o 3 palabras fuertes —las que cargan el significado— y el resto pasa rápido y suave. Si tu oído espera todo al mismo volumen, se pierde. Aprende a cazar las fuertes."
+   },
+   {
+    "titulo": "4. Te enseñaron la versión lenta",
+    "texto": "La escuela te dio el inglés de diccionario, palabra por palabra. La calle habla la versión real. No te falta vocabulario: te falta la traducción entre las dos versiones. Eso es este libro."
+   },
+   {
+    "titulo": "5. Tu cerebro traduce y llega tarde",
+    "texto": "Mientras traduces la primera parte, la frase ya terminó. Por eso el entrenamiento no es estudiar más palabras: es reconocer bloques completos al instante, sin pasar por el español."
+   }
+  ]
+ }
+}
