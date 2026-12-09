@@ -1,0 +1,45 @@
+{
+  "task": "20261209-muse-library-apps-script-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "branch": "agent/muse/library-apps-script-01",
+  "base": "6b74991fd4bde5a958fac8e8d8bb9640d64fb531",
+  "paths": [
+    "src/library/delivery.mjs",
+    "server.mjs",
+    "tests/library-delivery.test.mjs",
+    ".env.example",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-library-apps-script-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-library-delivery-01/0002"
+  ],
+  "type": "FINISH",
+  "summary": "Apps Script conectado: createEmailSender prioridad Apps Script (Gmail) > Resend > pending_provider; solo APPS_SCRIPT_TOKEN en Render, URL /exec pública por defecto en código",
+  "changes": [
+    "src/library/delivery.mjs: createAppsScriptSender (POST {nombre,correo,libro,token}, redirect follow, ok:false lanza) + createEmailSender + DEFAULT_APPS_SCRIPT_URL; sendEmail recibe name/bookSlug; health expone emailProviderName",
+    "server.mjs: createEmailSender(process.env)",
+    ".env.example: APPS_SCRIPT_TOKEN/APPS_SCRIPT_URL/RESEND_API_KEY/LIBRARY_FROM/WHATSAPP_COMMUNITY_URL documentadas",
+    "docs/PROJECT_MEMORY.md: registro de la tarea"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/library-delivery.test.mjs",
+      "result": "PASS",
+      "evidence": "15/15: 11 previos + Apps Script éxito/token rechazado/HTTP/red/no-JSON, prioridad Apps Script>Resend>ninguno, lead sent/failed sin bloquear descarga"
+    },
+    {
+      "command": "POST real al endpoint Apps Script con token inválido (fetch Node, redirect follow)",
+      "result": "PASS",
+      "evidence": "Responde {\"ok\":false,\"error\":\"token_invalido\"} ~1.5s sin enviar correo; el remitente nuevo lanza \"Apps Script token_invalido\""
+    }
+  ],
+  "next": "Fundador: APPS_SCRIPT_TOKEN en Render (kelo-software-inbox) con el valor de Propiedades del script + Manual Deploy latest commit (activa PvP+Library); pedir un libro y confirmar correo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T23:29:16.000Z",
+  "previous": "decebf99c3b012041f6b0c659cce34dc4ebefd6b89cf2d53bf23a0bd27591ee3"
+}
