@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camille Navarro — The Love You Deserve</title>
+<meta name="description" content="A book about love — and everything that keeps us from it. Forthcoming 30 April 2026 from Navarro House.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#faf7f1; --ink:#2b2320; --muted:#8a7a72; --mauve:#a97c72;
+  --plum:#5c2e4a; --plum-deep:#4e2740; --gold:#c9a24b; --line:#e7ddd2;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.label{font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.32em;font-size:10px;font-weight:500}
+
+/* ---------- Top bar ---------- */
+.topbar{max-width:1440px;margin:0 auto;padding:26px 56px 22px;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;border-bottom:1px solid var(--line)}
+.edition .label{color:var(--muted)}
+.edition em{display:block;margin-top:5px;font-size:15px;color:var(--muted)}
+.brand{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:500;line-height:1;padding-top:2px}
+.brand svg{width:24px;height:24px;stroke:var(--mauve)}
+.brand em{color:var(--mauve);font-weight:400}
+nav{justify-self:end;display:flex;gap:38px;padding-top:9px}
+nav a{font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.3em;font-size:10.5px;font-weight:500;color:var(--ink)}
+nav a:hover{color:var(--mauve)}
+
+/* ---------- Hero ---------- */
+.hero{max-width:1440px;margin:0 auto;padding:104px 56px 110px;display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:clamp(48px,8vw,128px);align-items:start}
+.book-wrap{justify-self:end;width:min(100%,404px)}
+.book{position:relative;aspect-ratio:404/598;background:linear-gradient(155deg,#653354 0%,var(--plum) 45%,var(--plum-deep) 100%);color:#f5ecec;box-shadow:28px 42px 70px rgba(60,35,50,.28),0 4px 14px rgba(60,35,50,.18);padding:34px 30px;display:flex;flex-direction:column}
+.book::before{content:"";position:absolute;inset:16px;border:1px solid rgba(245,236,236,.35);pointer-events:none}
+.book .imprint{font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.34em;font-size:9.5px;color:#e8d8dc}
+.book .crest{margin-top:10px;color:var(--gold);font-size:22px;line-height:1}
+.book .title{margin:auto;text-align:center;padding:0 18px}
+.book .title h2{font-size:clamp(38px,3.4vw,50px);font-weight:500;line-height:1.18}
+.book .title h2 em{display:block;color:var(--gold);font-weight:400}
+.book .rule{width:44px;height:1px;background:rgba(245,236,236,.55);margin:26px auto}
+.book .subtitle{font-style:italic;font-size:17.5px;line-height:1.5;color:#ecdcdf}
+.book .author{text-align:center}
+.book .author .name{font-size:21px}
+.book .author .edition-line{margin-top:12px;font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.34em;font-size:9px;color:#d9c3cb}
+
+.hero-copy{padding-top:14px;max-width:660px}
+.pill{display:inline-flex;align-items:center;gap:10px;border:1px solid #e3cfc6;background:#f6ece6;border-radius:999px;padding:9px 20px;font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.3em;font-size:10px;font-weight:500;color:#9a6f63}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mauve)}
+h1{margin-top:34px;font-size:clamp(52px,5.6vw,82px);font-weight:500;line-height:1.08;letter-spacing:-.01em}
+h1 em{color:var(--mauve);font-weight:400}
+.lede{margin-top:34px;font-style:italic;font-size:clamp(21px,1.9vw,26px);line-height:1.5;max-width:560px}
+.facts{margin-top:52px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:24px 0;display:grid;grid-template-columns:1fr 1.6fr .6fr;gap:24px}
+.facts .label{color:var(--muted);display:block;margin-bottom:10px}
+.facts .value{font-size:20px}
+.facts .value em{color:var(--mauve)}
+.actions{margin-top:44px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.btn{display:inline-flex;align-items:center;gap:16px;padding:21px 34px;font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.3em;font-size:11px;font-weight:600;transition:background .25s,color .25s,border-color .25s}
+.btn-dark{background:#241d1b;color:#faf7f1}
+.btn-dark:hover{background:var(--plum)}
+.btn-ghost{border:1px solid #cfc0b4;color:var(--ink);background:transparent}
+.btn-ghost:hover{border-color:var(--mauve);color:var(--mauve)}
+
+/* ---------- Sections ---------- */
+section.block{max-width:1440px;margin:0 auto;padding:96px 56px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(200px,340px) 1fr;gap:clamp(40px,7vw,110px)}
+section.block .label{color:var(--mauve);padding-top:14px}
+section.block h3{font-size:clamp(36px,3.6vw,54px);font-weight:500;line-height:1.15;max-width:640px}
+section.block h3 em{color:var(--mauve)}
+section.block p{margin-top:26px;font-size:22px;line-height:1.6;max-width:620px;color:#4a3d38}
+section.block p em{color:var(--ink)}
+footer{max-width:1440px;margin:0 auto;padding:34px 56px 46px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer .label{color:var(--muted)}
+footer em{color:var(--muted);font-size:16px}
+
+@media(max-width:900px){
+  .topbar{padding:20px 24px 18px;grid-template-columns:1fr auto}
+  .edition{display:none}
+  .brand{font-size:25px}
+  nav{gap:20px}
+  nav a{letter-spacing:.2em;font-size:9.5px}
+  .hero{grid-template-columns:1fr;padding:56px 24px 72px;gap:56px}
+  .book-wrap{justify-self:center;width:min(88vw,380px)}
+  .hero-copy{padding-top:0}
+  .facts{grid-template-columns:1fr 1.4fr .6fr;gap:14px}
+  section.block{grid-template-columns:1fr;padding:64px 24px;gap:20px}
+  footer{padding:28px 24px 38px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="edition">
+    <span class="label">Navarro House · First Edition</span>
+    <em>Forthcoming Spring MMXXVI</em>
+  </div>
+  <a class="brand" href="#" aria-label="Camille Navarro">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" aria-hidden="true"><path d="M12 6c-1.8-1.6-4.2-2.4-8-2.4v14.4c3.8 0 6.2.8 8 2.4 1.8-1.6 4.2-2.4 8-2.4V3.6c-3.8 0-6.2.8-8 2.4Z"/><path d="M12 6v14.4"/></svg>
+    <span>Camille&nbsp;<em>Navarro</em></span>
+  </a>
+  <nav>
+    <a href="#the-book">The Book</a>
+    <a href="#the-author">The Author</a>
+    <a href="#pre-order">Pre-Order</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="book-wrap">
+      <div class="book" role="img" aria-label="Book cover: The Love You Deserve by Camille Navarro, Navarro House, First Edition MMXXVI">
+        <div>
+          <div class="imprint">Navarro House</div>
+          <div class="crest" aria-hidden="true">❦</div>
+        </div>
+        <div class="title">
+          <h2>The Love You <em>Deserve</em></h2>
+          <div class="rule"></div>
+          <p class="subtitle">A reckoning with the patterns we inherit — and the love we learn to give ourselves.</p>
+        </div>
+        <div class="author">
+          <div class="name">Camille Navarro</div>
+          <div class="edition-line">First Edition · MMXXVI</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-copy">
+      <span class="pill">Forthcoming 30 April 2026</span>
+      <h1>A book about <em>love</em> — and everything that keeps us from it.</h1>
+      <p class="lede">Ten years in practice, distilled into 288 pages. For anyone who has ever wondered why they love the way they do.</p>
+
+      <div class="facts">
+        <div><span class="label">Imprint</span><span class="value">Navarro House</span></div>
+        <div><span class="label">Formats</span><span class="value"><em>Hardcover</em> · eBook · Audio</span></div>
+        <div><span class="label">Pages</span><span class="value">288</span></div>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-dark" href="#pre-order">Reserve Your Copy <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#the-book">Read an Excerpt</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="block" id="the-book">
+    <span class="label">The Book</span>
+    <div>
+      <h3>The patterns we inherit, <em>and the love we learn.</em></h3>
+      <p>We learn how to love long before we choose whom to love — at the kitchen table, in the silences, in what was praised and what was never said. <em>The Love You Deserve</em> traces those early lessons with tenderness and precision, and asks what becomes possible when we finally see them clearly.</p>
+      <p>Across 288 pages, Camille Navarro distils a decade of practice into a reckoning that is also an invitation: to give ourselves, at last, the love we have been waiting to receive.</p>
+    </div>
+  </section>
+
+  <section class="block" id="the-author">
+    <span class="label">The Author</span>
+    <div>
+      <h3>Camille <em>Navarro</em></h3>
+      <p>For ten years, Camille Navarro has sat with people in the most honest room of their lives, listening for the moment a pattern becomes a choice. Her writing carries that same quality of attention — unhurried, exact, and quietly hopeful.</p>
+      <p><em>The Love You Deserve</em> is her first book, published by Navarro House in a first edition for Spring MMXXVI.</p>
+    </div>
+  </section>
+
+  <section class="block" id="pre-order">
+    <span class="label">Pre-Order</span>
+    <div>
+      <h3>Reserve your copy for <em>30 April 2026.</em></h3>
+      <p>The first edition will be available in hardcover, eBook and audio. Reserve today and your copy will be held for publication day.</p>
+      <div class="actions">
+        <a class="btn btn-dark" href="#pre-order">Reserve Your Copy <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="label">Navarro House · First Edition · MMXXVI</span>
+  <em>The Love You Deserve — forthcoming 30 April 2026</em>
+</footer>
+
+</body>
+</html>
