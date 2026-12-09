@@ -29,14 +29,24 @@ function courseTile(c,state,onOpen){
 
 /* Biblioteca del Inglés Esencial: 3 libros gratuitos (embudo editorial) */
 function bibliotecaCard(){
-  const card=el('article',undefined,'ac-continue');
-  const text=el('div',undefined,'ac-continue-text');
-  text.append(el('p','3 libros gratuitos','ac-kicker'),
+  const card=el('article',undefined,'ac-lib');
+  const covers=el('div',undefined,'ac-lib-covers');
+  for(const img of ['portada-codigo.webp','portada-mapa.webp','portada-escucha.webp']){
+    const im=el('img');im.src='./biblioteca/'+img;im.alt='';im.loading='lazy';covers.append(im);
+  }
+  const text=el('div',undefined,'ac-lib-text');
+  text.append(el('p','3 libros gratuitos','ac-lib-kicker'),
     el('h3','Biblioteca del Inglés Esencial'),
-    el('p','El código del inglés · El mapa completo · El secreto del inglés rápido. Lee una muestra y pide el libro gratis.','ac-meta'));
-  const go=btn(undefined,()=>{location.href='./biblioteca/'},'ac-cta');
-  go.append(icon('play',18),el('span','Abrir la biblioteca'));
-  card.append(text,go);return card;
+    el('p','Tres libros. Un nuevo comienzo.','ac-lib-sub'));
+  const go=btn(undefined,()=>{location.href='./biblioteca/'},'ac-lib-cta');
+  go.append(el('span','Abrir la biblioteca'));
+  card.append(covers,text,go);return card;
+}
+function sectionHead(title,sub){
+  const head=el('div',undefined,'ac-sec');
+  head.append(el('h2',title,'ac-h2'));
+  if(sub)head.append(el('p',sub,'ac-sec-sub'));
+  return head;
 }
 
 export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMas}){
@@ -51,10 +61,10 @@ export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMa
   const only=el('label',undefined,'ac-check');const box1=el('input');box1.type='checkbox';box1.checked=ui.onlyStarted;only.append(box1,el('span','Solo cursos empezados'));
   panel.append(sort,only);page.append(panel);
   /* one English course (t66u): replaces the «Continúa aprendiendo», «Entrenamiento interactivo» and «Serie interactiva» cards */
-  page.append(el('h2','Tu curso de inglés','ac-h2'),ganarMasCard(state,{onOpen:openGanarMas}));
-  page.append(el('h2','Biblioteca gratuita','ac-h2'),bibliotecaCard());
+  page.append(sectionHead('Tu curso','Un solo camino, paso a paso.'),ganarMasCard(state,{onOpen:openGanarMas}));
+  page.append(sectionHead('Biblioteca','Lee gratis. Empieza hoy.'),bibliotecaCard());
   /* chips + grid */
-  const head=el('div',undefined,'ac-row');head.append(el('h2','Explora cursos','ac-h2'));
+  const head=el('div',undefined,'ac-row');head.append(sectionHead('Explora cursos','Elige tu siguiente paso.'));
   const all=btn(undefined,()=>{ui.group='Todos';ui.query='';ui.onlyStarted=false;input.value='';box1.checked=false;paint();grid.scrollIntoView({block:'nearest'})},'ac-link');all.append(el('span','Ver todos'),icon('next',16));head.append(all);page.append(head);
   const chips=el('div',undefined,'ac-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Categorías');page.append(chips);
   const count=el('p',undefined,'sr-only');count.setAttribute('role','status');page.append(count);
