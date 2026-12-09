@@ -259,7 +259,7 @@ export const EN: Record<string, string> = {
   "No se pudo abrir {kind}. Puede estar en uso por otra aplicación.": "Could not open {kind}. Another app may be using it.",
   "No se pudo activar {kind}. {detail}": "Could not turn on {kind}. {detail}",
   "Inténtalo de nuevo.": "Try again.",
-  "No se pudo conectar el audio o video con esta persona. Para conexiones entre redes distintas se necesita configurar STUN/TURN.": "Could not connect audio or video with this person. Connections across different networks need STUN/TURN configured.",
+  "No pudimos conectar el audio o video con esta persona. No es tu culpa: a veces la red de uno de los dos bloquea la conexión directa. Acérquense de nuevo para reintentar, o prueben cambiando de red (Wi-Fi o datos móviles).": "We could not connect audio or video with this person. It is not your fault: sometimes one of the two networks blocks the direct connection. Move close again to retry, or try switching networks (Wi-Fi or mobile data).",
   "No se pudo iniciar la conexión de audio y video.": "Could not start the audio and video connection.",
   "Este navegador no pudo preparar una conexión de audio y video.": "This browser could not prepare an audio and video connection.",
   "No se pudo actualizar el audio o video de la llamada.": "Could not update the call's audio or video.",

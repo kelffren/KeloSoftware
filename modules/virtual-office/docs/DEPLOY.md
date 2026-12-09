@@ -44,7 +44,9 @@ This guide puts your office on the internet with HTTPS, an invite key, admin-onl
 | `OFFICE_ACCESS_KEY` | Invite key required to enter. Leave empty for an open office. |
 | `OFFICE_ADMIN_KEY` | Key that grants the admin role (`?admin=` in the URL). |
 | `EDIT_POLICY` | `admins` or `everyone`. Defaults to `admins` when an admin key is set. |
-| `ICE_SERVERS` | JSON list of STUN/TURN servers sent to browsers at runtime. |
+| `ICE_SERVERS` | JSON list of STUN/TURN servers sent to browsers at runtime. Wins over `TURN_*`. |
+| `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` | Your own TURN relay for calls between different networks (comma-separate several URLs in `TURN_URL`). With neither this nor `ICE_SERVERS` set, browsers get public STUN plus the Open Relay Project's free shared TURN with ephemeral credentials — best-effort, not a production guarantee. |
+| `ICE_PUBLIC_RELAY` | Set to `off` to disable the shared public TURN relay (public STUN only). |
 | `ALLOWED_ORIGINS` | Extra origins allowed to open the WebSocket. The office's own domain is always allowed. |
 | `HOST`, `PORT` | Listening address of the Node process (`0.0.0.0:3001` in Docker). |
 | `SERVE_CLIENT` | Set to `false` if another web server hosts the built client. |

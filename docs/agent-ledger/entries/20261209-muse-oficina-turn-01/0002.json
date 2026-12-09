@@ -1,0 +1,55 @@
+{
+  "task": "20261209-muse-oficina-turn-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/oficina-turn-proximidad",
+  "base": "12db65e2b4eb45343d266f078b4986d6f64a881c",
+  "summary": "Causa raíz: /config servía iceServers:[] (sin STUN/TURN) y Meet solo STUN; ahora STUN públicos + TURN Open Relay efímero por defecto, configurable por env, con ICE restart",
+  "paths": [
+    "modules/virtual-office/server/index.mjs",
+    "modules/virtual-office/src/useMedia.ts",
+    "modules/virtual-office/src/i18n/en.ts",
+    "modules/virtual-office/.env.example",
+    "modules/virtual-office/docs/DEPLOY.md",
+    "modules/virtual-office/tests/deploy.test.mjs",
+    "public/meet.html",
+    "site/meet.html",
+    "public/meet-mesh.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-oficina-turn-01/"
+  ],
+  "changes": [
+    "modules/virtual-office/server/index.mjs: resolveIceServers() — default STUN Cloudflare/Google + TURN Open Relay (staticauth.openrelay.metered.ca 80/443/443-TCP) con credenciales efímeras 24h; TURN_URL/TURN_USERNAME/TURN_CREDENTIAL para TURN propio; ICE_SERVERS gana; ICE_PUBLIC_RELAY=off desactiva relay compartido",
+    "modules/virtual-office/src/useMedia.ts: reintento ICE restart (hasta 2) en failed/disconnected y mensaje que no culpa al usuario",
+    "public/meet.html, site/meet.html, public/meet-mesh.html: mismo ICE (STUN + TURN efímero) en vez de un solo STUN; mensaje de fallo amable en 1:1",
+    "modules/virtual-office/tests/deploy.test.mjs: default ICE con STUN+TURN y resolución por env",
+    "Docs: DEPLOY.md y .env.example con variables TURN y aviso de relay compartido best-effort",
+    "Registro en docs/PROJECT_MEMORY.md"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node lógica resolveIceServers extraída",
+      "result": "PASS",
+      "evidence": "default STUN+TURN efímero, TURN propio reemplaza relay, ICE_SERVERS gana, relay off solo STUN"
+    },
+    {
+      "command": "node --check server/index.mjs, tests/deploy.test.mjs y scripts inline Meet",
+      "result": "PASS",
+      "evidence": "sintaxis OK en servidor, test y 3 páginas Meet"
+    },
+    {
+      "command": "GET https://kelo-office-shared.onrender.com/config",
+      "result": "PASS",
+      "evidence": "antes del arreglo: iceServers:[] confirmado en vivo (causa raíz)"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Redesplegar Render (kelo-office-shared y kelo-software-inbox) y GitHub Pages; probar proximidad con su hermana desde otra red; para producción crear TURN propio y setear TURN_URL/TURN_USERNAME/TURN_CREDENTIAL",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T20:02:23.000Z",
+  "previous": "8d5dc8e0ece73e2a93d61a2d40d863cf223fd680eb119c37002b556574c34360"
+}
