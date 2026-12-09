@@ -1,0 +1,27 @@
+{
+  "task": "20261209-muse-kelobiblioteca-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/kelobiblioteca-01",
+  "base": "2655ad7711dbd697807a8f2f02b20eae3bdd2c9b",
+  "summary": "Transformar landing camille-navarro en KeloBiblioteca: panel central con filtros gratis/pago y temas + landing única por libro",
+  "paths": [
+    "site/kelobiblioteca/",
+    "site/camille-navarro/index.html",
+    "docs/agent-ledger/",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-academy-biblioteca-apple-01"
+  ],
+  "next": "Publicar panel y landings, redirigir ruta vieja, verificar URLs",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T15:46:37.603Z",
+  "previous": null
+}
