@@ -1,0 +1,45 @@
+{
+  "task": "20261209-muse-libros-pdf-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/libros-pdf",
+  "base": "04058b51f638be73ecbb1fa9d37f0f5640582cac",
+  "summary": "Los 3 PDF completos quedaron en libros/ con README, verificados por SHA de blob contra el hash git local",
+  "paths": [
+    "libros/",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-libros-pdf-01/"
+  ],
+  "changes": [
+    "libros/libro-01-el-codigo-del-ingles.pdf (19,554,333 bytes, palabra clave 100)",
+    "libros/libro-10-el-mapa-completo-del-ingles.pdf (20,804,877 bytes, palabra clave MAPA)",
+    "libros/libro-03-el-secreto-del-ingles-rapido.pdf (7,557,689 bytes, palabra clave ESCUCHA)",
+    "libros/README.md con título, palabra clave y tamaño de cada libro",
+    "Registro en docs/PROJECT_MEMORY.md"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Git Data API blobs + comparación SHA remoto vs git hash-object local",
+      "result": "PASS",
+      "evidence": "los 3 SHA de blob devueltos por GitHub coinciden con el hash local de cada PDF"
+    },
+    {
+      "command": "verificación en main tras merge (contents API)",
+      "result": "PENDING",
+      "evidence": "tras merge del PR"
+    }
+  ],
+  "blockers": [
+    "Entrega automática de PDF y checkout aún sin conectar; depuración de hosting pendiente según fundador"
+  ],
+  "related": [
+    "20261209-muse-kelo-library-fase1-01"
+  ],
+  "next": "Fundador: depurar hosting/entrega automática cuando se conecte el embudo comenta-palabra-clave",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T19:05:39.790Z",
+  "previous": "c7d2f4fee612b841df76a809bbfbf787db8e3fb22bfba0cf9df37aa9f9604510"
+}

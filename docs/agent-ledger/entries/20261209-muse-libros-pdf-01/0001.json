@@ -1,0 +1,28 @@
+{
+  "task": "20261209-muse-libros-pdf-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/libros-pdf",
+  "base": "04058b51f638be73ecbb1fa9d37f0f5640582cac",
+  "summary": "Subir los 3 PDF completos de la Biblioteca del Inglés Esencial a libros/ por orden del fundador",
+  "paths": [
+    "libros/",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-libros-pdf-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [
+    "Entrega automática de PDF y checkout aún sin conectar; depuración de hosting pendiente según fundador"
+  ],
+  "related": [
+    "20261209-muse-kelo-library-fase1-01"
+  ],
+  "next": "Crear blobs de los 3 PDF, README, commit en rama propia, PR y merge a main con verificación en remoto",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T19:05:34.790Z",
+  "previous": null
+}
