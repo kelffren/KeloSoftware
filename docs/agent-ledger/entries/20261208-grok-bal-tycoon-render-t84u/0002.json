@@ -1,0 +1,62 @@
+{
+  "task": "20261208-grok-bal-tycoon-render-t84u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/bal-tycoon-render-blueprint",
+  "base": "cafc7df1818c1f5e18668a09f3b797dce253f7d0",
+  "summary": "Backend de Bal Tycoon Online listo para el plan gratuito de Render vía Blueprint; sin cuentas creadas ni pagos activados",
+  "paths": [
+    "render.yaml",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/backend/src/index.ts",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/backend/scripts/ensure-schema.mjs",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/backend/src/data/products.ts",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/BACKEND_DEPLOY.md",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/RENDER_DEPLOY.md",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/.env.example"
+  ],
+  "changes": [
+    "render.yaml (commit 7de3db37): web service Node free + Postgres 16 free + Key Value free, JWT con generateValue, DATABASE_URL/REDIS_URL desde los recursos, CORS_ORIGIN=https://kelffren.github.io, health check /health",
+    "backend/src/index.ts: CORS de Express y Socket.IO leen CORS_ORIGIN (antes false en producción, bloqueaba GitHub Pages); por defecto sigue localhost:5173",
+    "backend/scripts/ensure-schema.mjs: aplica docker/postgres/init.sql solo si la BD está vacía (Render no tiene docker-entrypoint-initdb.d ni preDeploy en free)",
+    "backend/src/data/products.ts restaurado del upstream fijado a7937084 (ignorado por data/ en .gitignore raíz; el backend no arrancaba: Cannot find package '@/data')",
+    "RENDER_DEPLOY.md: pasos, enlace de Blueprint, limitaciones free (15 min sueño, ~1 min arranque, Postgres caduca a 30 días), despertar/reiniciar, gh variable set, problemas conocidos"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Simulación local del build/start de Render con Postgres 17 + Redis 7 (sin Docker) sobre BD vacía",
+      "result": "PASS",
+      "evidence": "schema + seed creados (25 edificios, 14 misiones), /health ok; reinicio salta el esquema y conserva usuarios"
+    },
+    {
+      "command": "curl register/login/CORS preflight con Origin https://kelffren.github.io",
+      "result": "PASS",
+      "evidence": "201 en registro, login OK, ACAO correcto; origen ajeno sin ACAO"
+    },
+    {
+      "command": "node socket-test.mjs (socket.io-client, websocket + polling)",
+      "result": "PASS",
+      "evidence": "chat global entregado de A a B, historial REST 200, token inválido rechazado"
+    },
+    {
+      "command": "Playwright Chrome 390px: frontend Vite build con base /KeloSoftware/games/bal-tycoon/ apuntando al backend local",
+      "result": "PASS",
+      "evidence": "registro y login desde la UI, token guardado, '🔌 Socket connected', sin errores CORS"
+    },
+    {
+      "command": "npx tsc --noEmit (backend)",
+      "result": "PASS",
+      "evidence": "sin errores"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-bal-tycoon-render-t84u/0001"
+  ],
+  "next": "El dueño abre https://render.com/deploy?repo=https://github.com/kelffren/KeloSoftware, despliega, y se fijan BAL_TYCOON_API_URL/BAL_TYCOON_WS_URL con gh variable set y se relanza pages.yml",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T01:43:06.194Z",
+  "previous": "fa3f7a2a0536286aa7f59fc88f7e4d12edac48c4eb22c74e33c97678077b8106"
+}
