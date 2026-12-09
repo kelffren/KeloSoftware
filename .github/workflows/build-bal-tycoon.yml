@@ -1,0 +1,53 @@
+name: Build and publish Bal Tycoon Online
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Tecnologías para Despiezar/Bal-Tycoon-Online/**'
+      - '.github/workflows/build-bal-tycoon.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'Tecnologías para Despiezar/Bal-Tycoon-Online/package-lock.json'
+
+      - name: Install and build offline single-player version
+        working-directory: Tecnologías para Despiezar/Bal-Tycoon-Online
+        run: |
+          npm ci
+          npm run build -- --base=/KeloSoftware/games/bal-tycoon/
+
+      - name: Publish to site/games/bal-tycoon
+        run: |
+          mkdir -p site/games/bal-tycoon
+          rm -rf site/games/bal-tycoon/*
+          cp -a "Tecnologías para Despiezar/Bal-Tycoon-Online/dist/." site/games/bal-tycoon/
+          # Ensure index.html is present
+          test -f site/games/bal-tycoon/index.html
+
+      - name: Commit built game if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/games/bal-tycoon
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: update Bal Tycoon Online static build for Pages"
+            git push
+          fi
