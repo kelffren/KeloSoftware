@@ -1,5 +1,6 @@
 import {createApiVault,createVaultCipher,mountApiVault} from './src/ai-gateway/api-vault.mjs';
 import {mountSalesCoach} from './src/ai-gateway/sales-coach.mjs';
+import {mountNpcLab} from './src/ai-gateway/npc-lab.mjs';
 import {mountToolBridge} from './src/ai-gateway/tool-bridge.mjs';
 import {mountComputerPower} from './src/computer-power.mjs';
 import {mountRemoteDesk} from './src/remote-desk.mjs';
@@ -49,6 +50,7 @@ const vault=createApiVault({cipher:createVaultCipher(ADMIN_KEY),store:{read:q=>s
 mountApiVault(app,{vault,lookupUser:vaultLookup,ownerId:process.env.COMPUTER_OWNER_ID});
 const toolBridge=mountToolBridge(app,{ownerId:process.env.COMPUTER_OWNER_ID,agentHash:process.env.COMPUTER_AGENT_HASH,lookupUser:vaultLookup});
 mountSalesCoach(app,{lookupUser:vaultLookup,loadVaultConfig:()=>vault.config(),toolBridge});
+mountNpcLab(app,{loadVaultConfig:()=>vault.config()});
 mountComputerPower(app,{agentHash:process.env.COMPUTER_AGENT_HASH,ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async token=>{
  const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});
  return r.ok?r.json():null;

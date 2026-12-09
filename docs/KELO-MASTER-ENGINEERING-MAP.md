@@ -17,6 +17,7 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 | PWA, icono y actualización | site/pwa-update.js, site/sw.js, site/manifest.webmanifest, site/icons/kelo.svg | actualización, caché, instalación |
 | Turbo | site/core/turbo-runtime.js y turbo-*.js, docs/KELO-TURBO-ENGINE.md | warm, resourceBudget, delta, queue, leader, diagnostics, virtualThread, windowList |
 | API comercial | server.mjs, site/core/api-client.js | /health, /webhook, /api/accounts, /api/crm, /meet-api/create |
+| Laboratorio AI NPC World | site/lab/ai-npc-world/, src/ai-gateway/npc-lab.mjs, server.mjs | PlaygroundWorld.init, mountNpcLab, POST /lab-api/npc-chat; copia jugable, upstream intacto. Guía: docs/KELO-AI-NPC-WORLD-LAB.md |
 | Oficina virtual: entrada | modules/virtual-office/src/App.tsx, main.tsx, config.ts | React; composición de ventanas, escena, chat, sesión |
 | Ventanas, minimizar, arrastrar, z-index | modules/virtual-office/src/FloatingWindow.tsx | FloatingWindow, SmartDock; no confundir con Meet comercial |
 | Teléfono virtual | modules/virtual-office/src/PhoneHome.tsx, phone-home.css (misma carpeta) | PhoneHome |

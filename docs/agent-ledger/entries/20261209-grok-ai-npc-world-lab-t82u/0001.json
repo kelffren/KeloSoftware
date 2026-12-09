@@ -1,0 +1,29 @@
+{
+  "task": "20261209-grok-ai-npc-world-lab-t82u",
+  "agent": "Grok",
+  "model": "Grok Build",
+  "type": "START",
+  "branch": "main",
+  "base": "85a08dafa382da9732337810a84c730dace275a1",
+  "summary": "Habilitar una copia jugable de AI NPC World en Pages y conectarla al AI Gateway existente, sin alterar la importación upstream.",
+  "paths": [
+    "site/lab/ai-npc-world/",
+    "src/ai-gateway/npc-lab.mjs",
+    "tests/npc-lab.test.mjs",
+    "server.mjs",
+    "docs/KELO-AI-NPC-WORLD-LAB.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-IDEA-LEDGER.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Publicar la copia, comprobar HTTP 200 y el mundo 3D, y ver si Render sirve /lab-api/npc-chat.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T00:37:18.312Z",
+  "previous": null
+}
