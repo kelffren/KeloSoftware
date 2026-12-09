@@ -30,7 +30,7 @@ import { categoryOf, colorName, facingName, objectDescription, objectName, searc
 import { MeetingMusic } from './meetingMusic';
 import { MeetingRecorder } from './meetingRecorder';
 import { createPortal, flushSync } from 'react-dom';
-import { Tile } from './MeetingView';
+import { Tile, useSpeaking } from './MeetingView';
 import { sanitizeLook, type AvatarLook } from './avatarLook';
 import { currentAccount, loadConfig, rememberKeysFromUrl, sessionToken, signIn, signOut, storedKey, storeKey, type Account, type OfficeConfig } from './config';
 import { language, LANGUAGES, locale, onLanguageChange, setLanguage, t, type Language } from './i18n';
@@ -131,6 +131,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [text, setText] = useState('');
   const [channel, setChannel] = useState<'office' | 'nearby' | 'meeting'>('office');
+  const [stripFocus, setStripFocus] = useState<string | null>(null);
   const [areaCard, setAreaCard] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [areaCardIdle, setAreaCardIdle] = useState(0);
@@ -255,6 +256,7 @@ export default function App() {
   }, [media.localStream]);
   const sfu = useSfu({ areaId: sfuArea, enabled: !!config.sfu, token: office.mediaToken, localStream: media.localStream, send: office.send });
   const remoteStreams = { ...media.remoteStreams, ...sfu.remoteStreams };
+  const stripSpeaking = useSpeaking({ ...(office.selfId ? { [office.selfId]: media.localStream } : {}), ...remoteStreams }).speaking;
   const recordingMine = !!selfForSfu && !!sfuAreaForRecording(selfForSfu) && office.meetings[sfuAreaForRecording(selfForSfu)!]?.recordingBy === selfForSfu.id;
   const recordStreams = [media.localStream, ...Object.entries(remoteStreams).filter(([id]) => { const person = office.participants.find(p => p.id === id); return person && selfForSfu && meetingRoomOf(person)?.id === meetingRoomOf(selfForSfu)?.id; }).map(([, stream]) => stream)].filter((stream): stream is MediaStream => !!stream);
   useEffect(() => {
@@ -686,7 +688,7 @@ export default function App() {
         {!online && profile && <div className="connection-banner" role="status">{t('Reconectando a la oficina…')}</div>}
         {panel === 'build' && <div className="edit-banner"><Sparkles size={16} /><span>{editItem ? t('Clic para colocar · R gira · Esc termina') : t('Modo edición · arrastra para mover · R gira · Suprimir elimina')}</span><button type="button" className="edit-exit" disabled={!editHistory.canUndo} aria-label={t('Deshacer (⌘ Z)')} title={t('Deshacer (⌘ Z)')} onClick={() => { editHistory.undo(); setSelectedObject(null); }}><Undo2 size={14} /></button><button type="button" className="edit-exit" disabled={!editHistory.canRedo} aria-label={t('Rehacer (⌘ ⇧ Z)')} title={t('Rehacer (⌘ ⇧ Z)')} onClick={() => { editHistory.redo(); setSelectedObject(null); }}><Redo2 size={14} /></button><button type="button" className="edit-exit" onClick={() => { setEditItem(null); setSelectedObject(null); setPanel('people'); }}><DoorOpen size={14} />{t('Salir de edición')}</button></div>}
         {selectedPerson && <div className="person-popover"><IconButton label={t('Cerrar perfil')} className="close-profile" onClick={() => setSelected(null)}><X size={15} /></IconButton><Avatar person={selectedPerson} size={54} /><h2>{selectedPerson.name}</h2><span className="muted">{STATUS[selectedPerson.status]}</span><div>{selectedPerson.id === office.selfId ? <button className="secondary" onClick={() => { setDialog('profile'); setSelected(null); }}>{t('Editar perfil')}</button> : <button className="primary" onClick={() => { move(selectedPerson.x - 32, selectedPerson.y); setSelected(null); }}>Acercarme <ArrowRight size={15} /></button>}</div></div>}
-        {!showMeetingView && !meetingFloat && (media.localStream || Object.keys(remoteStreams).length > 0) && <div className="video-strip">{media.localStream && <div className="video-tile"><StreamVideo stream={media.localStream} muted /><span>{self?.name} · Tú</span></div>}{Object.entries(remoteStreams).map(([id, stream]) => <div className="video-tile" key={id}><StreamVideo stream={stream} /><span>{office.participants.find(p => p.id === id)?.name || t('Participante')}</span></div>)}</div>}
+        {!showMeetingView && !meetingFloat && (media.localStream || Object.keys(remoteStreams).length > 0) && <div className="video-strip">{media.localStream && <div className={`video-tile${stripSpeaking.has(office.selfId ?? '') ? ' speaking' : ''}${stripFocus === office.selfId ? ' is-focused' : ''}`} onClick={() => setStripFocus(current => current === office.selfId ? null : office.selfId)} title={t('Toca para ver en grande')}><StreamVideo stream={media.localStream} muted /><span>{self?.name} · Tú</span></div>}{Object.entries(remoteStreams).map(([id, stream]) => <div className={`video-tile${stripSpeaking.has(id) ? ' speaking' : ''}${stripFocus === id ? ' is-focused' : ''}`} key={id} onClick={() => setStripFocus(current => current === id ? null : id)} title={t('Toca para ver en grande')}><StreamVideo stream={stream} /><span>{office.participants.find(p => p.id === id)?.name || t('Participante')}</span></div>)}</div>}
         {!showMeetingView && !pageView && <div className="zoom-controls" aria-label={t('Controles del mapa')}>
           <IconButton label="Acercar" disabled={zoom >= 4} onClick={() => setZoom(v => Math.min(4, Math.round(v * 1.25 * 100) / 100))}><Plus size={19} /></IconButton>
           <IconButton label="Alejar" disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(v => Math.max(MIN_ZOOM, Math.round(v / 1.25 * 100) / 100))}><Minus size={19} /></IconButton>
