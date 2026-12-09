@@ -6,6 +6,7 @@ import {mountRemoteDesk} from './src/remote-desk.mjs';
 import express from 'express';
 import {mountMeet} from './meet.mjs';
 import {mountPvp} from './src/pvp/http.mjs';
+import {mountLibrary,createResendSender} from './src/library/delivery.mjs';
 import {readFileSync} from 'node:fs';
 
 
@@ -47,6 +48,8 @@ mountRemoteDesk(app,{ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async toke
 app.use(express.json({limit:'32kb'}));
 // KELO Time Rush PvP: duelo 1v1 sin registro, servidor autoritativo (src/pvp/). Antes del guard /api admin a propósito: el invitado no tiene cuenta; la seguridad vive en los tokens de sala. Persistencia best-effort a kelo_pvp_matches si la migración está aplicada.
 try{mountPvp(app,{corpus:JSON.parse(readFileSync(new URL('./site/academy/time-rush/corpus.json',import.meta.url),'utf8')).items,persist:row=>store('pvp_matches','',row)})}catch(e){console.error('[pvp] desactivado:',e.message)}
+// KELO Library: entrega de libros gratis (src/library/). Antes del guard /api admin: el lector no tiene cuenta; token HMAC de entrega. Correo real solo con RESEND_API_KEY+LIBRARY_FROM; sin eso pending_provider honesto y el libro se entrega en pantalla.
+try{mountLibrary(app,{secret:process.env.LIBRARY_SECRET||ADMIN_KEY,whatsappUrl:process.env.WHATSAPP_COMMUNITY_URL||'',sendEmail:createResendSender(process.env),saveLead:async lead=>{const r=await fetch(SUPABASE_URL+'/rest/v1/library_leads?on_conflict=email,book',{method:'POST',headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(lead),signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('library_leads '+r.status)}})}catch(e){console.error('[library] desactivado:',e.message)}
 const vaultLookup=async token=>{const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});return r.ok?r.json():null};
 const vaultWrite=async(method,query,body)=>{const r=await fetch(SUPABASE_URL+'/rest/v1/kelo_api_vault?'+query,{method,headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',Prefer:'return=minimal'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Vault storage unavailable')};
 const vault=createApiVault({cipher:createVaultCipher(ADMIN_KEY),store:{read:q=>store('api_vault',q),insert:b=>vaultWrite('POST','',b),update:(q,b)=>vaultWrite('PATCH',q,b),remove:q=>vaultWrite('DELETE',q)}});

@@ -129,7 +129,7 @@ footer{padding:44px 22px 60px;text-align:center;color:var(--mut);font-size:13px;
 
     <form class="formcard" id="leadForm" novalidate>
       <h2>Quiero mi libro gratis</h2>
-      <p>Al registrarte recibirás un correo con las instrucciones para acceder al libro mediante nuestra comunidad de WhatsApp. Si prefieres no entrar en el grupo, el mismo correo incluye una alternativa privada de acceso.</p>
+      <p>Déjanos tu nombre y tu correo y el libro aparece aquí mismo, al instante, listo para descargar en tu teléfono. Sin tarjeta y sin letra pequeña.</p>
       <label for="name">NOMBRE</label>
       <input type="text" id="name" name="name" autocomplete="name" required placeholder="Tu nombre">
       <label for="email">CORREO ELECTRÓNICO</label>
@@ -280,54 +280,8 @@ function myBooks(){try{const b=JSON.parse(localStorage.getItem('kelo-library-boo
   if(b.length)$('#myBooks').innerHTML='En este dispositivo pediste: <strong>'+b.join(', ')+'</strong>. Revisa tu correo para acceder.';}catch{}}
 myBooks();
 
-// Captación
-const params=new URLSearchParams(location.search);
-let lastLead=null,lastSend=0;
-$('#leadForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const name=$('#name').value.trim(),email=$('#email').value.trim(),err=$('#formErr');
-  if($('#website').value){err.textContent='No pudimos procesar el registro.';return}
-  if(name.length<2){err.textContent='Escribe tu nombre para personalizar tu correo.';return}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.textContent='Revisa tu correo: parece incompleto.';return}
-  const now=Date.now();
-  if(now-lastSend<15000){err.textContent='Espera unos segundos antes de intentarlo otra vez.';return}
-  lastSend=now;err.textContent='';const btn=$('#submitBtn');btn.disabled=true;btn.textContent='REGISTRANDO…';
-  const lead={id:crypto.randomUUID(),name,email,book:'el-codigo-del-ingles',
-    platform:params.get('utm_source')||document.referrer||'directo',
-    campaign:params.get('utm_campaign')||'',video_id:params.get('video')||params.get('utm_content')||'',
-    utm:Object.fromEntries([...params].filter(([k])=>k.startsWith('utm_'))),
-    marketing_consent:$('#consent').checked,consent_at:new Date().toISOString(),consent_version:'v1-2026-12-09',
-    email_status:'pending_provider',created_at:new Date().toISOString()};
-  lastLead=lead;
-  let saved='local';
-  try{
-    const r=await fetch(`${SB_URL}/rest/v1/library_leads`,{method:'POST',
-      headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify(lead)});
-    if(r.ok)saved='supabase'; else if(r.status===409)saved='duplicate';
-  }catch{}
-  if(saved==='local'){try{const q=JSON.parse(localStorage.getItem('kelo-library-queue')||'[]');
-    if(!q.some(x=>x.email===email&&x.book===lead.book))q.push(lead);
-    localStorage.setItem('kelo-library-queue',JSON.stringify(q));}catch{}}
-  try{const b=JSON.parse(localStorage.getItem('kelo-library-books')||'[]');
-    if(!b.includes('El Código del Inglés'))b.push('El Código del Inglés');
-    localStorage.setItem('kelo-library-books',JSON.stringify(b));}catch{}
-  myBooks();
-  $('#leadForm').style.display='none';const c=$('#confirm');c.classList.add('show');
-  $('#confirmText').textContent = saved==='duplicate'
-    ? `${name}, ya estabas registrado con ${email}. Tu libro sigue listo: sigue estos pasos.`
-    : saved==='supabase'
-    ? `${name}, tu registro quedó guardado. El correo de entrega se activa en cuanto conectemos el proveedor; mientras tanto guarda esta página y lee la muestra gratis.`
-    : `${name}, tu registro quedó guardado en este dispositivo y se enviará en cuanto activemos la conexión. No te fingimos un correo que aún no salió: lee la muestra gratis mientras tanto.`;
-  c.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
-  btn.disabled=false;btn.textContent='QUIERO MI LIBRO GRATIS';
-});
-$('#fixEmail').onclick=()=>{$('#confirm').classList.remove('show');
-  const f=$('#leadForm');f.style.display='';$('#email').focus();f.scrollIntoView({behavior:'smooth'})};
-let resends=0;
-$('#resend').onclick=()=>{resends++;
-  $('#resendMsg').textContent=resends>2?'Ya pediste varios reenvíos. Revisa Spam y Promociones, o corrige tu correo.'
-   :'Anotado. El reenvío real se activa con el proveedor de correo; tu registro ya está guardado.'};
+// Captación y entrega: ver entrega.mjs (workflow completo link → libro).
 </script>
+<script type="module" src="./entrega.mjs"></script>
 </body>
 </html>

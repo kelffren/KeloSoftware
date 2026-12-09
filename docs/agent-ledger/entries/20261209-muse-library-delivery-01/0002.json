@@ -1,0 +1,47 @@
+{
+  "task": "20261209-muse-library-delivery-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/library-delivery-01",
+  "base": "949319d5eb9b6fb1174bc02ba8c17d4b3a2d798b",
+  "summary": "Workflow completo: landing ?libro=slug → formulario → libro ligero descargable al instante (con o sin backend/correo), lead guardado, token HMAC 30 días, correo Resend listo para activar, CTA en las 3 páginas de libro",
+  "paths": [
+    "docs/KELO-LIBRARY-EDITORIAL-ENGINE.md",
+    "docs/PROJECT_MEMORY.md",
+    "libros/libro-01-el-codigo-del-ingles-telefono.pdf",
+    "libros/libro-03-el-secreto-del-ingles-rapido-telefono.pdf",
+    "libros/libro-10-el-mapa-completo-del-ingles-telefono.pdf",
+    "server.mjs",
+    "site/kelobiblioteca/el-codigo-del-ingles/index.html",
+    "site/kelobiblioteca/el-mapa-completo/index.html",
+    "site/kelobiblioteca/el-secreto-del-ingles-rapido/index.html",
+    "site/kelobiblioteca/entrega.mjs",
+    "site/kelobiblioteca/index.html",
+    "src/library/delivery.mjs",
+    "tests/library-delivery.test.mjs",
+    "docs/agent-ledger/entries/20261209-muse-library-delivery-01/"
+  ],
+  "changes": [
+    "src/library/delivery.mjs + montaje en server.mjs (/library-api/*)",
+    "site/kelobiblioteca/entrega.mjs + landing sin handler viejo",
+    "libros/*-telefono.pdf ligeros (8.4/8.7/3.2 MB)",
+    "Páginas de libro: CTA directo al formulario",
+    "Docs workflow + PROJECT_MEMORY"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/library-delivery.test.mjs",
+      "result": "PASS",
+      "evidence": "11/11: entrega con/sin proveedor, validación/honeypot, token manipulado/caducado 410, fallos sin bloquear entrega, rate limits, resend genérico, email honesto"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador: Manual Deploy Render (activa PvP+Library), Resend + variables para correo real, prueba iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T22:56:23.000Z",
+  "previous": "e2888357b51698eb64c00c604a1e7a45dc21b4f8ceaa027539fd77ef03b7be6b"
+}
