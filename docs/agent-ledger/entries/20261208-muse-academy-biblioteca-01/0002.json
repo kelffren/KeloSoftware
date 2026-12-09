@@ -1,0 +1,38 @@
+{
+  "task": "20261208-muse-academy-biblioteca-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/academy-biblioteca-libros",
+  "base": "dbf51b3c1872633549b6d858aef07b7f6d2d1e75",
+  "summary": "Biblioteca publicada: 3 libros, muestra navegable, embudo y tarjeta en Explorar",
+  "paths": [
+    "site/academy/biblioteca/",
+    "site/academy/explore.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "site/academy/biblioteca/index.html + muestra.json + 3 portadas webp optimizadas (~30 KB c/u)",
+    "Muestra real: 7 estructuras del Libro 01, ruta de 8 etapas del Mapa, 5 razones + 12 expresiones del Inglés rápido",
+    "Botón Quiero el libro gratis con palabra clave 100/MAPA/ESCUCHA; PDF no subidos por peso",
+    "Cierre de oferta $1/7 días → $30/mes con condiciones claras, sin afirmar cobro activo",
+    "Explorar: tarjeta Biblioteca del Inglés Esencial bajo Tu curso de inglés"
+  ],
+  "undone": [],
+  "tests": [
+    "Verificación de archivos y tarjeta en main tras merge (API)"
+  ],
+  "blockers": [],
+  "buyer": "Latinos en USA que empiezan inglés desde cero; captación orgánica y pagada",
+  "value": "3 libros gratuitos como puerta de entrada y embudo hacia KELO Academy",
+  "kpi": "Comentarios con palabra clave (100/MAPA/ESCUCHA), lecturas de muestra y conversión a prueba $1/7 días",
+  "related": [
+    "20261206-muse-academy-video-03"
+  ],
+  "next": "Fundador previsualiza en su app; conectar entrega de PDF y checkout cuando autorice",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T04:48:19.240Z",
+  "previous": "86a8c609599a0df57cc10680c3ed3eb5a2dea1b7047df82af05f81f8d071245f"
+}
