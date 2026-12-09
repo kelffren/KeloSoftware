@@ -101,3 +101,34 @@ body.mode-dark .dk-bar{display:flex!important}
 .dk-board{margin:0;padding:0;list-style:none;font-size:14px}.dk-board li{display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid rgba(255,213,74,.15)}.dk-board li.you{background:rgba(255,46,136,.25);border-radius:8px;font-weight:900}
 .dk-stats{margin:0;font-size:12px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.dk-slot span.spin,.dk-slot span.stop,.dk-go,.dk-flash{animation:none;filter:none}.dk-screen.on{animation:none}}
+
+/* ───────── Modo Dark v2 (t81u): meta visible, metas de sesión, ranking en vivo, celebración por niveles ───────── */
+body.mode-dark .tr-multi{font-size:56px}body.mode-dark .tr-stage{min-height:128px}
+.dk-bar{gap:10px}.dk-chestbar{flex:1;min-width:0}.dk-chestbar i{display:block;height:10px;border-radius:5px;background:rgba(255,213,74,.15);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,213,74,.35)}
+.dk-chestbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFD54A,#FF9F1C,#FF2E88);transition:width .35s cubic-bezier(.2,1.4,.4,1)}
+.dk-chestbar small{display:block;font-size:10px;font-weight:850;letter-spacing:.06em;color:#FFE08A;margin-top:2px;white-space:normal}
+.dk-chestbar.hot i{animation:hotbar .6s ease-in-out infinite alternate}@keyframes hotbar{to{box-shadow:inset 0 0 0 1px #FF2E88,0 0 16px #FF2E88}}
+.dk-chestbar.pop{animation:pop .4s}
+.dk-goals{display:none;flex-wrap:wrap;gap:4px 6px;margin:4px 0 0}body.mode-dark .dk-goals{display:flex!important}
+.dk-goals b{padding:3px 8px;border-radius:9px;font-size:11px;font-weight:850;background:rgba(255,255,255,.07);color:var(--mute);box-shadow:inset 0 0 0 1px rgba(255,213,74,.25)}
+.dk-goals b.done{background:#FFD54A;color:#2A1A00;box-shadow:0 0 12px rgba(255,213,74,.7)}
+.dk-rank{margin:3px 0 0;font-size:11px;font-weight:800;color:#FF9BE0;letter-spacing:.04em}.dk-rank.up{animation:rankup .7s}@keyframes rankup{30%{color:#FFD54A;transform:scale(1.08)}}
+.dk-flash{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap}
+.dk-msg.t-small{font-size:14px}.dk-msg.t-medium{font-size:16px}.dk-msg.t-big{font-size:20px;color:#FFF3B0}.dk-msg.t-mega,.dk-msg.welcome{font-size:21px;color:#FFF3B0;text-shadow:0 0 18px #FFD54A,0 0 36px #FF2E88}
+.dk-slot span.big{box-shadow:inset 0 -6px 10px rgba(0,0,0,.25),0 0 0 3px #FFD54A,0 0 34px #FFD54A,0 0 60px #FF2E88}
+body.dk-final{box-shadow:inset 0 0 0 4px #FFD54A,inset 0 0 60px rgba(255,213,74,.5)}body.dk-final .tr-clock b{text-shadow:0 0 14px #FFD54A}
+.dk-endgoal{margin:2px 0}.dk-endgoal i{display:block;height:12px;border-radius:6px;background:rgba(255,213,74,.15);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,213,74,.35)}
+.dk-endgoal span{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFD54A,#FF9F1C,#FF2E88)}
+.dk-endgoal p{margin:4px 0 0;font-weight:900;color:#FFE08A}.dk-endgoal .dk-hat{font-size:12px;font-weight:600;color:var(--mute)}
+.dk-endgoal{display:none}body.mode-dark .dk-endgoal{display:block!important}
+@media (prefers-reduced-motion:reduce){.dk-chestbar.hot i,.dk-rank.up,.dk-chestbar.pop{animation:none}}
+/* Modo Dark: el juego completo debe caber en un iPhone (≈ 390×664 con la barra de Safari) */
+body.mode-dark .tr-multi{font-size:44px}body.mode-dark .tr-stage{min-height:96px;margin:0 0 2px}body.mode-dark .tr-hype{min-height:14px;font-size:11px}
+body.mode-dark .tr-meters{margin-top:4px}body.mode-dark .tr-prompt{min-height:56px;margin-bottom:6px;font-size:clamp(24px,7vw,32px)}
+body.mode-dark .tr-answers button{min-height:62px}body.mode-dark .tr-feedback{min-height:24px;margin:4px 0 0}
+body.mode-dark .tr-hud{margin:2px 0 4px}body.mode-dark .tr-clock b{font-size:32px}body.mode-dark .tr-hud b{font-size:20px}
+body.mode-dark .tr-mode{margin:2px 0}body.mode-dark .dk-slot{margin-top:2px}body.mode-dark .dk-slot span{width:52px;height:52px;font-size:30px}
+body.mode-dark .dk-msg{min-height:22px;margin:2px 0 0}.dk-msg.t-mega,.dk-msg.welcome,.dk-msg.t-big{font-size:17px}
+body.mode-dark .tr-stop{min-height:36px;margin-top:4px}body.mode-dark .tr-boss{margin-top:4px}body.mode-dark .tr{padding-top:calc(4px + env(safe-area-inset-top))}
+body.mode-dark .tr-top{min-height:34px}
+body.mode-dark .tr-stage{min-height:112px;padding-top:22px}body.mode-dark .tr-feedback{min-height:20px}body.mode-dark .tr-prompt{min-height:50px}

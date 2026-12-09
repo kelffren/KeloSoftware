@@ -61,13 +61,13 @@ test('boss appears after 12 answers and only correct answers damage it', () => {
 });
 
 // ───────── Modo Dark (experimental) + metrics + distractor guard ─────────
-import { spin, applySpin, createDarkState, openChest, streakStatus, playDay, saveStreak, fakeBoard, planFlash, dayNum, SPIN_COST, CHEST_COST, SAVE_COST, JACK, LDW, P } from '../site/academy/time-rush/modes/dark.mjs';
+import { spin, applySpin, createDarkState, openChest, streakStatus, playDay, saveStreak, fakeBoard, planFlash, dayNum, SPIN_COST, CHEST_COST, SAVE_COST, JACK, LDW, P, WINS, WELCOME, CHEST_GOAL, welcomeSpin, tierOf, addProgress, chestLeft, chainBonus, hatTrick, pickGoals, checkGoals, GOALS, rankInfo } from '../site/academy/time-rush/modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, rates } from '../site/academy/time-rush/modes/metrics.mjs';
 import { distractors, tooSimilar } from '../site/academy/time-rush/memory.mjs';
 const fixed = (...v) => { let i = 0; return () => v[i++ % v.length]; };
 
 test('dark spin: near-miss shows two sevens and the third one short', () => {
-  const s = spin(fixed(0.5, 0.1, 0.1, 0.1, 0.9), { ok: true }); // no jackpot, win (2 picks), near (0.1 < P.near), no surprise
+  const s = spin(fixed(0.5, 0.1, 0.1, 0.0, 0.1, 0.9), { ok: true }); // no jackpot, win (2 picks), base 20, near (0.1 < P.near), no surprise
   assert.equal(s.kind, 'win'); assert.ok(s.near); assert.deepEqual(s.reels.slice(0, 2), [JACK, JACK]); assert.notEqual(s.reels[2], JACK);
 });
 test('dark spin: loss disguised as a win is celebrated although net is negative', () => {
@@ -79,7 +79,7 @@ test('dark spin: jackpot and surprise multipliers can land on a miss (variable r
   const s = spin(fixed(0.5, 0.1, 0.9, 0.01, 0.99), { ok: false }); assert.ok(s.mult >= 2 && s.payout > LDW);
   const sim = { j: 0, n: 0 }; let x = 42; const r = () => (x = (x * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 4000; i++) { const z = spin(r, { ok: i % 2 === 0 }); sim.j += z.kind === 'jackpot'; sim.n += z.near; }
-  assert.ok(Math.abs(sim.j / 4000 - P.jackpot) < 0.012 && Math.abs(sim.n / 4000 - P.near * (1 - P.jackpot)) < 0.04);
+  assert.ok(Math.abs(sim.j / 4000 - P.jackpot) < 0.012 && sim.n / 4000 <= P.near + 0.02 && sim.n > 100);
 });
 test('dark economy: coins only, spins never push below zero, chest needs coins', () => {
   const st = createDarkState({ coins: 5 }); applySpin(st, { payout: 0, kind: 'lose' }); assert.equal(st.coins, 5);
@@ -116,4 +116,47 @@ test('distractors skip near-synonyms («¿Puedes repetirlo?» vs «¿Me lo puede
     const d = distractors(corpus.items, t, 3, seq(5)); assert.equal(d.length, 3, t.id);
     assert.ok(d.every(x => !tooSimilar(x, t)), t.id);
   }
+});
+
+// ───────── Modo Dark v2 (t81u): diagnóstico «aburre en 10-30 s» → top 10 ─────────
+test('welcome prize: big, labelled, mega tier, pays +150 and funds the chest bar at once', () => {
+  const w = welcomeSpin(); assert.equal(w.kind, 'welcome'); assert.equal(w.payout, WELCOME); assert.equal(w.tier, 'mega'); assert.deepEqual(w.reels, [JACK, JACK, JACK]);
+  const st = createDarkState(); const coins = applySpin(st, w); assert.equal(coins, 500 - SPIN_COST + WELCOME);
+  addProgress(st, w.payout); assert.equal(st.chestProgress, WELCOME); assert.equal(chestLeft(st), CHEST_GOAL - WELCOME);
+});
+test('visible chest meter: payouts fill it, completing awards ready chests, ready chest opens without coins', () => {
+  const st = createDarkState({ coins: 0 }); assert.equal(addProgress(st, CHEST_GOAL * 2 + 50), 2); assert.equal(st.chestsReady, 2); assert.equal(st.chestProgress, 50);
+  const c = openChest(st, fixed(0.1), { ready: true }); assert.ok(c && st.chestsReady === 1 && st.coins === c.coins);
+  openChest(st, fixed(0.1), { ready: true }); assert.equal(openChest(st, fixed(0.1), { ready: true }), null);
+});
+test('celebration scale has 4 levels that follow the prize', () => {
+  assert.deepEqual([10, 40, 100, 250].map(p => tierOf(p, 'win')), ['small', 'medium', 'big', 'mega']); assert.equal(tierOf(5, 'jackpot'), 'mega');
+  const seen = new Set(); let x = 9; const r = () => (x = (x * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 400; i++) seen.add(spin(r, { ok: i % 6 !== 0 }).tier);
+  assert.ok(seen.size >= 3, [...seen].join());
+  assert.ok(new Set(WINS.map(w => w[0])).size >= 4 && Math.abs(WINS.reduce((s, w) => s + w[1], 0) - 1) < 1e-9);
+});
+test('near-miss never sits next to a big payout (it contradicted itself)', () => {
+  let x = 5; const r = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 6000; i++) { const z = spin(r, { ok: true, bonus: i % 3 ? 1 : 3 }); if (z.near) assert.ok(z.payout < 75); }
+});
+test('chain rounds pay a growing bonus, capped; hat-trick on the 3rd round of the day, once', () => {
+  assert.deepEqual([0, 1, 2, 3, 9].map(chainBonus), [0, 100, 200, 300, 500]);
+  const st = createDarkState(), d = Date.UTC(2026, 11, 8, 15);
+  assert.deepEqual([hatTrick(st, d), hatTrick(st, d + 1e3), hatTrick(st, d + 2e3), hatTrick(st, d + 3e3)], [false, false, true, false]); assert.equal(st.chestsReady, 1);
+  assert.equal(hatTrick(st, d + 864e5), false); assert.equal(st.todayN, 1);
+});
+test('session goals: one easy, one medium, one hard; checked against the shared engine counters; each completes once', () => {
+  const goals = pickGoals(() => 0); assert.equal(goals.length, 3); assert.ok(GOALS.every(t => t.length >= 2));
+  assert.deepEqual(checkGoals(goals, { hits: 8, perfects: 0, fire: 0, recovered: 0, score: 0 }).map(x => x.id), ['h8']);
+  assert.deepEqual(checkGoals(goals, { hits: 8, perfects: 0, fire: 0, recovered: 0, score: 0 }), []);
+  assert.equal(checkGoals(goals, { hits: 20, perfects: 5, fire: 3, recovered: 2, score: 9000 }).length, 2); assert.ok(goals.every(x => x.done));
+});
+test('live rank: gap to the next simulated player shrinks as the score grows', () => {
+  const a = rankInfo(500, 3000, 4), b = rankInfo(1200, 3000, 4); assert.ok(a.rank >= b.rank); assert.ok(a.gap > 0 && b.gap >= 0 && b.gap < a.gap + 1);
+  assert.equal(rankInfo(99999, 3000, 4).rank, 1); assert.equal(rankInfo(99999, 3000, 4).gap, 0);
+});
+test('golden word ×5 and golden final round multiply the payout (capped at ×10), only on correct/final spins', () => {
+  const base = spin(fixed(0.5, 0.1, 0.1, 0.0, 0.9, 0.9), { ok: true }).payout;
+  assert.equal(spin(fixed(0.5, 0.1, 0.1, 0.0, 0.9, 0.9), { ok: true, bonus: 5 }).payout, base * 5);
+  assert.equal(spin(fixed(0.5, 0.1, 0.1, 0.0, 0.9, 0.9), { ok: true, bonus: 99 }).payout, base * 10);
 });

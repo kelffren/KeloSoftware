@@ -193,6 +193,31 @@ En vivo: https://kelffren.github.io/KeloSoftware/academy/time-rush/ · código: 
   - Si no quedan suficientes opciones, recurre al pool completo.
   - El test comprueba los 139 ítems del corpus.
 
+### Modo Dark v2 (t81u)
+Motivo: el dueño probó el Dark y «se aburrió enseguida». Diagnóstico y las 49 funciones en `docs/KELO-TIME-RUSH-DARK-49.md`.
+
+- **Diagnóstico medido** con la partida en vivo (iPhone 13) y 3.000 sesiones simuladas:
+  - 84 % de las tiradas pagaban 25 o menos y solo 9 % pagaban 100 o más.
+  - El casi-jackpot salía en 34 % de las tiradas, casi siempre junto a un premio chico.
+  - 47 % de las sesiones no veían ningún jackpot.
+  - No había meta visible durante los 45 s, y el cofre solo se veía en el inicio.
+- **Cambios** (solo en `modes/dark.mjs`, `index.html`, `time-rush.css` y los sonidos `dk.*` de `audio.mjs`; el núcleo de aprendizaje y el modo Ético no cambian):
+  - Premio de bienvenida a la primera respuesta correcta, +150 fichas y ×3 durante 5 s.
+  - Barra «Cofre» en la partida: 600 fichas ganadas dan un cofre gratis. Hay cofres «listos» para abrir en el inicio y al final.
+  - 3 metas de sesión: una fácil, una media y una difícil. Cada una suma 60 de progreso y las tres, 100 más.
+  - Celebración en 4 niveles: pequeña, media, grande y mega, con sonido, partículas, temblor y flash crecientes. Mensajes variados.
+  - Premios de 20/40/75/150 fichas en vez de siempre 25.
+  - Casi-jackpot al ~15 % y nunca junto a un premio grande.
+  - Ritmo de máquina: los rodillos paran a 110/220/350 ms; solo premios grandes y casi-jackpot tienen suspenso de 900 ms con un sonido de tensión.
+  - Últimos 5 s «ronda dorada» con pagos ×2.
+  - «Puesto N · a X pts de [rival]» en vivo, con rivales ficticios fijos según tu récord.
+  - Hat-trick: la 3.ª ronda del día da un cofre.
+  - «UNA MÁS» encadenado: +100, +200… hasta +500, con «¡Te faltan N fichas para el cofre!».
+  - Palabra dorada ×5.
+  - Interfaz compactada para que todo el juego quepa en un iPhone sin scroll.
+- **Sigue siendo experimental, con fichas ficticias y sin dinero real.** Las funciones de riesgo alto del listado (ruleta, doble o nada, multilínea, vidas, avisos de racha, «a un paso del puesto» fabricado) **no** se implementaron.
+- **Tests:** 21 en `tests/time-rush.test.mjs` y la prueba de iPhone ampliada. Cubren el premio de bienvenida en el primer segundo, la barra de cofre, 3 metas, el ranking en vivo, los niveles de celebración, la ronda dorada, la cadena y que todo cabe sin scroll. El modo Ético no muestra nada de esto.
+
 ## Próximas iteraciones
 - Clips gTTS para todo el corpus, para no depender del sintetizador del sistema.
 - Enlace desde la portada de Academy.

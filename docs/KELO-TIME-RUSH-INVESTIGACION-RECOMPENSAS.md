@@ -28,6 +28,11 @@ Alcance: este documento sirve para diseñar KELO Time Rush.
 
 - **Riesgo:** antes de exponer este modo a estudiantes reales, revisar los datos de la tabla «Ético vs Dark» y la confianza del usuario. Las mecánicas de engaño (near-miss, pérdidas disfrazadas) son las que más dañan la confianza según la literatura citada.
 
+### 0.1 Ampliación (t80u/t81u)
+- 49 funciones nuevas investigadas con fuentes: `docs/KELO-TIME-RUSH-DARK-49.md`. Cada una lleva impacto, esfuerzo, riesgo y fuentes.
+- 10 de ellas (el top 10) ya están implementadas en el Modo Dark v2; las de riesgo alto siguen **solo como investigación**.
+- Nuevas referencias: Nunes y Drèze 2006 (progreso dotado), Kivetz et al. 2006 (gradiente de meta), Kahneman 1999 y NN/g (pico-final), Wilson et al. 2019 (regla del 85 %), FTC 2022 y el caso Epic (patrones oscuros), Zendle y Cairns 2018 y el meta-análisis de 2021 (cajas de botín), casinos sociales (PMC5264407, PMC4651986).
+
 ## 1. El «juice» de Candy Crush: por qué se siente tan bien
 | Efecto | Qué hace en el cerebro | Cómo lo usa Time Rush |
 |---|---|---|

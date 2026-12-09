@@ -1,0 +1,57 @@
+{
+  "task": "20261208-grok-academy-time-rush-dark49-t81u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/time-rush-dark-49-t81u",
+  "base": "377c6a60ae3c2c8bda8dcb3f92d82d50bf0dbe85",
+  "summary": "49 funciones investigadas con fuentes (Page y docs/KELO-TIME-RUSH-DARK-49.md) y top 10 implementado en el Modo Dark: premio de bienvenida, barra de cofre en vivo, metas de sesión, celebración en 4 niveles, ritmo de máquina, ronda dorada final, ranking en vivo, hat-trick, cadena de una más y palabra dorada ×5. Fichas ficticias, sin dinero real, Ético y núcleo de aprendizaje intactos; las funciones de riesgo alto no se implementaron.",
+  "paths": [
+    "site/academy/time-rush/",
+    "docs/KELO-TIME-RUSH.md",
+    "docs/KELO-TIME-RUSH-INVESTIGACION-RECOMPENSAS.md",
+    "docs/KELO-TIME-RUSH-DARK-49.md",
+    "docs/agent-ledger/entries/20261208-grok-academy-time-rush-dark49-t81u/",
+    "tests/time-rush.test.mjs",
+    "tests/time-rush-browser.py"
+  ],
+  "changes": [
+    "docs/KELO-TIME-RUSH-DARK-49.md",
+    "modes/dark.mjs: funciones puras (welcomeSpin, tierOf, addProgress, chainBonus, hatTrick, pickGoals/checkGoals, rankInfo) y capa UI v2",
+    "index.html y time-rush.css: barra de cofre, metas, ranking, final con meta, compactado para iPhone",
+    "audio.mjs: dk.suspense",
+    "docs/KELO-TIME-RUSH.md y docs/KELO-TIME-RUSH-INVESTIGACION-RECOMPENSAS.md",
+    "tests/time-rush.test.mjs (21) y tests/time-rush-browser.py"
+  ],
+  "undone": [
+    "Probar en iPhone real",
+    "Añadir tests a CI (workflows no se tocan)",
+    "Funciones 11-49 del listado sin implementar"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/time-rush.test.mjs",
+      "result": "pass",
+      "evidence": "21/21 pass"
+    },
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "pass",
+      "evidence": "313 pass, 0 fail"
+    },
+    {
+      "command": "KELO_BASE=http://localhost:8767 python3 tests/time-rush-browser.py",
+      "result": "pass",
+      "evidence": "time-rush-browser ok (iPhone 13, Ético + Dark v2)"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-dark-t78u"
+  ],
+  "next": "Medir Ético vs Dark con la tabla de métricas y decidir el siguiente sprint de las 49",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T00:05:39.613Z",
+  "previous": "b19969845a8ea60e2c3533754dd4d7e6d569dce6958c9bfc30aa7c922d32a818"
+}
