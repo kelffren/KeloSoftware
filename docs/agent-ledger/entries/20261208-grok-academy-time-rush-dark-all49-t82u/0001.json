@@ -1,0 +1,29 @@
+{
+  "task": "20261208-grok-academy-time-rush-dark-all49-t82u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/time-rush-dark-all49-t82u",
+  "base": "f950428767527ba01acfc201dc19a7f3e14b6de1",
+  "summary": "Implementar en el Modo Dark las 49 funciones investigadas (incluidas las de riesgo alto) a pedido del dueño; fichas ficticias, Ético y núcleo de aprendizaje intactos.",
+  "paths": [
+    "site/academy/time-rush/",
+    "docs/KELO-TIME-RUSH.md",
+    "docs/KELO-TIME-RUSH-DARK-49.md",
+    "docs/agent-ledger/entries/20261208-grok-academy-time-rush-dark-all49-t82u/",
+    "tests/time-rush.test.mjs",
+    "tests/time-rush-browser.py"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-dark49-t81u"
+  ],
+  "next": "Implementación, tests, docs, PR",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T00:49:04.510Z",
+  "previous": null
+}

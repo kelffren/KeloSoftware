@@ -100,10 +100,13 @@ export function play(event, data = {}) {
   }
 }
 /** Dynamic soundtrack: call every frame; tempo and layers follow the combo tier. Silent while the voice speaks. */
+let tempo = 1;
+/** Modo Dark frenzy (last 10 s) speeds the soundtrack up; Ético never calls it. */
+export function setTempo(k = 1) { tempo = k; }
 export function music(running, fire = 0) {
   if (!ctx || !running || !musicOn) return; tier = fire;
   const now = ctx.currentTime; if (now < nextBeat) return;
-  const step = beat++ % 8, bpm = 104 + fire * 10, dt = 60 / bpm / 2; nextBeat = now + dt;
+  const step = beat++ % 8, bpm = (104 + fire * 10) * tempo, dt = 60 / bpm / 2; nextBeat = now + dt;
   const bass = [110, 110, 165, 110, 130.8, 130.8, 98, 123.5][step];
   note(bass, { dur: dt * 0.9, vol: 0.12, type: 'sine', bus: musicBus });
   if (step % 2 === 0) note(2800, { dur: 0.03, vol: fire > 0 ? 0.03 : 0.015, type: 'square', bus: musicBus });

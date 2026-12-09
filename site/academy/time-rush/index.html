@@ -27,14 +27,45 @@
     <button class="tr-go" id="start" data-testid="start">JUGAR</button>
     <p class="tr-progress" id="progress"></p>
     <div class="dk-only dk-intro" id="dkIntro" data-testid="dark-intro">
-      <p class="dk-wallet">🪙 <b id="dkCoins">0</b> fichas <small>(ficticias · sin dinero real)</small></p>
-      <p class="dk-streak" id="dkStreak"></p>
-      <button class="dk-btn" id="dkSave" type="button" hidden data-testid="save-streak">Salvar racha · 300 🪙</button>
-      <p class="dk-happy" id="dkHappy" hidden></p>
-      <div class="dk-row"><button class="dk-btn gold" id="dkDaily" type="button" data-testid="daily-chest"></button><button class="dk-btn" id="dkChest" type="button" data-testid="chest">Abrir cofre · 200 🪙</button></div>
-      <button class="dk-btn gold" id="dkReadyI" type="button" hidden data-testid="ready-chest-i"></button>
-      <p class="dk-chestout" id="dkChestOut" hidden data-testid="chest-out"></p>
-      <p class="dk-badges" id="dkBadges"></p>
+      <p class="dk-wallet"><span id="dkAvatar">😎</span> 🪙 <b id="dkCoins">0</b> fichas <small>(ficticias · sin dinero real)</small></p>
+      <p class="dk-lives" id="dkLives" data-testid="lives"></p>
+      <p class="dk-remind" id="dkRemind" hidden data-testid="remind"></p>
+      <nav class="dk-tabs" id="dkTabs" role="tablist"><button type="button" data-tab="play" class="on">Jugar</button><button type="button" data-tab="chests" data-testid="tab-chests">Cofres</button><button type="button" data-tab="prog" data-testid="tab-prog">Progreso</button><button type="button" data-tab="shop" data-testid="tab-shop">Tienda</button></nav>
+      <div class="dk-pane" data-pane="play">
+        <p class="dk-streak" id="dkStreak" data-testid="streak"></p>
+        <button class="dk-btn" id="dkSave" type="button" hidden data-testid="save-streak">Salvar racha · 1000 🪙</button>
+        <button class="dk-btn" id="dkRefill" type="button" hidden data-testid="refill"></button>
+        <div class="dk-row"><button class="dk-btn gold" id="dkWheelBtn" type="button" data-testid="wheel-btn"></button><button class="dk-btn gold" id="dkDaily" type="button" data-testid="daily-chest"></button></div>
+        <button class="dk-btn gold" id="dkReadyI" type="button" hidden data-testid="ready-chest-i"></button>
+        <button class="dk-btn" id="dkResume" type="button" hidden data-testid="resume"></button>
+        <p class="dk-happy" id="dkHappy" hidden></p>
+        <p class="dk-line" id="dkReturn" hidden data-testid="return"></p>
+        <p class="dk-line" id="dkChallenge" data-testid="challenge"></p>
+        <p class="dk-line" id="dkDanger" data-testid="danger"></p>
+        <div class="dk-boosters" id="dkBoosters" data-testid="boosters"></div>
+      </div>
+      <div class="dk-pane" data-pane="chests" hidden>
+        <div class="dk-slots" id="dkSlots" data-testid="slots"></div>
+        <p class="dk-odds" id="dkOdds" data-testid="odds"></p>
+        <button class="dk-btn" id="dkChest" type="button" data-testid="chest">Abrir cofre · 500 🪙</button>
+        <p class="dk-chestout" id="dkChestOut" hidden data-testid="chest-out"></p>
+        <div class="dk-album" id="dkAlbum" data-testid="album"></div>
+        <div class="dk-row"><select id="dkCraftSel" aria-label="Insignia a fabricar"></select><button class="dk-btn" id="dkCraft" type="button" data-testid="craft"></button></div>
+        <p class="dk-badges" id="dkBadges"></p>
+      </div>
+      <div class="dk-pane" data-pane="prog" hidden>
+        <p class="dk-line" id="dkPath" data-testid="path"></p><i class="dk-meter"><span id="dkPathFill"></span></i>
+        <p class="dk-line" id="dkPass" data-testid="pass"></p><i class="dk-meter"><span id="dkPassFill"></span></i>
+        <p class="dk-line" id="dkLeague" data-testid="league"></p>
+        <ol class="dk-mini" id="dkLeagueBoard"></ol>
+        <p class="dk-line" id="dkGarden" data-testid="garden"></p>
+        <button class="dk-btn gold" id="dkPrestige" type="button" hidden data-testid="prestige"></button>
+      </div>
+      <div class="dk-pane" data-pane="shop" hidden>
+        <p class="dk-line">Rodillos</p><div class="dk-row" id="dkSkins" data-testid="skins"></div>
+        <p class="dk-line">Avatar</p><div class="dk-avatars" id="dkAvatars" data-testid="avatars"></div>
+        <p class="dk-line"><small>Todo se paga con fichas ficticias ganadas jugando. No hay compras con dinero.</small></p>
+      </div>
     </div>
     <div class="tr-prefs">
       <label><input type="checkbox" id="pVoice" checked> Voz</label>
@@ -59,6 +90,8 @@
       <div class="tr-multi" id="multi" data-testid="multi">×1</div>
       <div class="tr-hype" id="hype">CALENTANDO</div>
       <div class="dk-only dk-slot" id="dkSlot" data-testid="slot"><span>7️⃣</span><span>7️⃣</span><span>7️⃣</span></div>
+      <div class="dk-only dk-lines" id="dkLines" data-testid="lines" aria-label="Líneas de pago"><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="dk-only dk-double" id="dkDouble" type="button" hidden data-testid="double"></button>
       <p class="dk-only dk-msg" id="dkMsg" data-testid="dark-msg"></p>
       <div class="tr-meters">
         <div class="tr-reels" aria-label="Modalidades del triple"><span>ES</span><span>EN</span><span>OÍDO</span></div>
@@ -81,11 +114,19 @@
     <p class="tr-retained" id="retained"></p>
     <button class="tr-go et-only" id="again" data-testid="again">OTRA VEZ</button>
     <div class="dk-only dk-end">
+      <p class="dk-stars" id="dkStarsE" data-testid="stars"></p>
+      <p class="dk-line" id="dkRival" data-testid="rival"></p>
+      <p class="dk-line" id="dkGhost" data-testid="ghost"></p>
       <div class="dk-endgoal"><i><span id="dkEndFill"></span></i><p id="dkEndGoal" data-testid="end-goal"></p><p class="dk-hat" id="dkHat" data-testid="hat"></p></div>
       <button class="dk-btn gold" id="dkReadyE" type="button" hidden data-testid="ready-chest-e"></button>
       <p class="dk-chestout" id="dkChestOutE" hidden></p>
       <button class="tr-go dk-go" id="dkOneMore" type="button" data-testid="one-more">UNA MÁS</button>
       <button class="dk-link" id="dkNoMore" type="button" data-testid="no-more">No, gracias</button>
+      <p class="dk-line" id="dkLivesE" data-testid="lives-e"></p>
+      <button class="dk-btn" id="dkPause" type="button" hidden data-testid="pause"></button>
+      <p class="dk-line" id="dkCliff" data-testid="cliff"></p>
+      <p class="dk-line" id="dkNews" data-testid="news"></p>
+      <button class="dk-btn" id="dkShare" type="button" data-testid="share">📋 Copiar resultado</button>
       <p class="dk-happy" id="dkHappyE"></p>
       <p class="dk-wallet">🪙 <b id="dkCoinsE">0</b> fichas ficticias</p>
       <h2 class="dk-h">Ranking de hoy <small>SIMULADO · jugadores ficticios</small></h2>
@@ -98,6 +139,12 @@
     <p class="tr-note dk-only">Modo Dark experimental: fichas ficticias, sin dinero real, sin compras. Sirve para comparar con el Modo Ético.</p>
   </section>
 </main>
+<div class="dk-modal" id="dkWheelBox" hidden data-testid="wheel">
+  <div class="dk-wheelwrap"><div class="dk-wheel" id="dkWheel"></div><b class="dk-needle">▼</b></div>
+  <p class="dk-wheelout" id="dkWheelOut" data-testid="wheel-out"></p>
+  <button class="dk-btn gold" id="dkWheelGo" type="button" data-testid="wheel-go">GIRAR</button>
+  <button class="dk-link" id="dkWheelClose" type="button" data-testid="wheel-close">Cerrar</button>
+</div>
 <script type="module" src="./game.mjs"></script>
 </body>
 </html>

@@ -61,8 +61,9 @@ test('boss appears after 12 answers and only correct answers damage it', () => {
 });
 
 // ───────── Modo Dark (experimental) + metrics + distractor guard ─────────
-import { spin, applySpin, createDarkState, openChest, streakStatus, playDay, saveStreak, fakeBoard, planFlash, dayNum, SPIN_COST, CHEST_COST, SAVE_COST, JACK, LDW, P, WINS, WELCOME, CHEST_GOAL, welcomeSpin, tierOf, addProgress, chestLeft, chainBonus, hatTrick, pickGoals, checkGoals, GOALS, rankInfo } from '../site/academy/time-rush/modes/dark.mjs';
-import { createMetrics, recordSession, recordOneMore, rates } from '../site/academy/time-rush/modes/metrics.mjs';
+import { spin, applySpin, createDarkState, openChest, streakStatus, playDay, saveStreak, fakeBoard, planFlash, dayNum, SPIN_COST, CHEST_COST, SAVE_COST, JACK, LDW, P, WINS, WELCOME, CHEST_GOAL, welcomeSpin, tierOf, addProgress, chestLeft, chainBonus, hatTrick, pickGoals, checkGoals, GOALS, rankInfo, START_COINS, MAX_MULT, chestPoints, readyCount, slotTick, CHEST_PTS } from '../site/academy/time-rush/modes/dark.mjs';
+import * as X from '../site/academy/time-rush/modes/dark.mjs';
+import { createMetrics, recordSession, recordOneMore, recordVisit, rates } from '../site/academy/time-rush/modes/metrics.mjs';
 import { distractors, tooSimilar } from '../site/academy/time-rush/memory.mjs';
 const fixed = (...v) => { let i = 0; return () => v[i++ % v.length]; };
 
@@ -93,7 +94,7 @@ test('dark streak: lost after a missed day, can be saved with coins once', () =>
   const st = createDarkState(), d0 = Date.UTC(2026, 11, 1, 15), D = 864e5;
   playDay(st, d0); playDay(st, d0 + D); assert.equal(st.streak, 2); assert.equal(streakStatus(st, d0 + D), 'today');
   assert.equal(streakStatus(st, d0 + 3 * D), 'broken');
-  assert.ok(saveStreak(st, d0 + 3 * D)); assert.equal(st.coins, 500 - SAVE_COST); assert.equal(playDay(st, d0 + 3 * D), 3);
+  assert.ok(saveStreak(st, d0 + 3 * D)); assert.equal(st.coins, START_COINS - SAVE_COST); assert.equal(playDay(st, d0 + 3 * D), 3);
   const lost = createDarkState(); playDay(lost, d0); playDay(lost, d0 + D); assert.equal(playDay(lost, d0 + 4 * D), 1);
   assert.equal(dayNum(d0 + D) - dayNum(d0), 1);
 });
@@ -121,13 +122,16 @@ test('distractors skip near-synonyms («¿Puedes repetirlo?» vs «¿Me lo puede
 // ───────── Modo Dark v2 (t81u): diagnóstico «aburre en 10-30 s» → top 10 ─────────
 test('welcome prize: big, labelled, mega tier, pays +150 and funds the chest bar at once', () => {
   const w = welcomeSpin(); assert.equal(w.kind, 'welcome'); assert.equal(w.payout, WELCOME); assert.equal(w.tier, 'mega'); assert.deepEqual(w.reels, [JACK, JACK, JACK]);
-  const st = createDarkState(); const coins = applySpin(st, w); assert.equal(coins, 500 - SPIN_COST + WELCOME);
-  addProgress(st, w.payout); assert.equal(st.chestProgress, WELCOME); assert.equal(chestLeft(st), CHEST_GOAL - WELCOME);
+  const st = createDarkState(); const coins = applySpin(st, w); assert.equal(coins, START_COINS - SPIN_COST + WELCOME);
+  addProgress(st, chestPoints(w)); assert.equal(st.chestProgress, CHEST_PTS.mega); assert.equal(chestLeft(st), CHEST_GOAL - CHEST_PTS.mega);
 });
-test('visible chest meter: payouts fill it, completing awards ready chests, ready chest opens without coins', () => {
-  const st = createDarkState({ coins: 0 }); assert.equal(addProgress(st, CHEST_GOAL * 2 + 50), 2); assert.equal(st.chestsReady, 2); assert.equal(st.chestProgress, 50);
-  const c = openChest(st, fixed(0.1), { ready: true }); assert.ok(c && st.chestsReady === 1 && st.coins === c.coins);
-  openChest(st, fixed(0.1), { ready: true }); assert.equal(openChest(st, fixed(0.1), { ready: true }), null);
+test('visible chest meter: chest points fill it, a full bar fills a slot, correct answers unlock it, ready chest opens without coins', () => {
+  const st = createDarkState({ coins: 0 }); assert.equal(addProgress(st, CHEST_GOAL * 2 + 50, fixed(0.1)), 2); assert.equal(st.slots.length, 2); assert.equal(st.chestProgress, 50);
+  assert.equal(readyCount(st), 0); assert.equal(openChest(st, fixed(0.1), { ready: true }), null);
+  let opened = null; for (let i = 0; i < 20 && !opened; i++) opened = slotTick(st); assert.ok(opened); assert.equal(readyCount(st), 1);
+  const c = openChest(st, fixed(0.1), { ready: true }); assert.ok(c && st.slots.length === 1 && st.coins === c.coins);
+  assert.equal(openChest(st, fixed(0.1), { ready: true }), null);
+  assert.equal(chestPoints({ kind: 'lose', payout: 6, tier: 'small' }), 0, 'payline crumbs do not fill the chest');
 });
 test('celebration scale has 4 levels that follow the prize', () => {
   assert.deepEqual([10, 40, 100, 250].map(p => tierOf(p, 'win')), ['small', 'medium', 'big', 'mega']); assert.equal(tierOf(5, 'jackpot'), 'mega');
@@ -140,9 +144,9 @@ test('near-miss never sits next to a big payout (it contradicted itself)', () =>
   for (let i = 0; i < 6000; i++) { const z = spin(r, { ok: true, bonus: i % 3 ? 1 : 3 }); if (z.near) assert.ok(z.payout < 75); }
 });
 test('chain rounds pay a growing bonus, capped; hat-trick on the 3rd round of the day, once', () => {
-  assert.deepEqual([0, 1, 2, 3, 9].map(chainBonus), [0, 100, 200, 300, 500]);
+  assert.deepEqual([0, 1, 2, 3, 9].map(chainBonus), [0, 200, 400, 600, 1000]);
   const st = createDarkState(), d = Date.UTC(2026, 11, 8, 15);
-  assert.deepEqual([hatTrick(st, d), hatTrick(st, d + 1e3), hatTrick(st, d + 2e3), hatTrick(st, d + 3e3)], [false, false, true, false]); assert.equal(st.chestsReady, 1);
+  assert.deepEqual([hatTrick(st, d), hatTrick(st, d + 1e3), hatTrick(st, d + 2e3), hatTrick(st, d + 3e3)], [false, false, true, false]); assert.equal(st.slots.length, 1); assert.ok(st.slots[0].r >= 1);
   assert.equal(hatTrick(st, d + 864e5), false); assert.equal(st.todayN, 1);
 });
 test('session goals: one easy, one medium, one hard; checked against the shared engine counters; each completes once', () => {
@@ -155,8 +159,97 @@ test('live rank: gap to the next simulated player shrinks as the score grows', (
   const a = rankInfo(500, 3000, 4), b = rankInfo(1200, 3000, 4); assert.ok(a.rank >= b.rank); assert.ok(a.gap > 0 && b.gap >= 0 && b.gap < a.gap + 1);
   assert.equal(rankInfo(99999, 3000, 4).rank, 1); assert.equal(rankInfo(99999, 3000, 4).gap, 0);
 });
-test('golden word ×5 and golden final round multiply the payout (capped at ×10), only on correct/final spins', () => {
+test('golden word and golden final round multiply the payout (capped at MAX_MULT), only on correct/final spins', () => {
   const base = spin(fixed(0.5, 0.1, 0.1, 0.0, 0.9, 0.9), { ok: true }).payout;
   assert.equal(spin(fixed(0.5, 0.1, 0.1, 0.0, 0.9, 0.9), { ok: true, bonus: 5 }).payout, base * 5);
-  assert.equal(spin(fixed(0.5, 0.1, 0.1, 0.0, 0.9, 0.9), { ok: true, bonus: 99 }).payout, base * 10);
+  assert.equal(spin(fixed(0.5, 0.1, 0.1, 0.0, 0.9, 0.9), { ok: true, bonus: 99 }).payout, base * MAX_MULT);
+});
+
+// ───────── Modo Dark v3 (t82u): las 49 funciones ─────────
+const day0 = Date.UTC(2026, 11, 8, 15), DY = 864e5;
+const R = seed => { let x = seed; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
+test('n.º 11 pity: the jackpot chance grows with dry spins and is certain on the 25th', () => {
+  assert.equal(X.jackpotChance(P.jackpot, 0), P.jackpot); assert.ok(X.jackpotChance(P.jackpot, 10) > P.jackpot); assert.equal(X.jackpotChance(P.jackpot, X.PITY - 1), 1);
+  const st = createDarkState(); const r = R(3); let longest = 0, dry = 0;
+  for (let i = 0; i < 3000; i++) { const s = spin(r, { ok: i % 3 !== 0, dry: st.dry }); applySpin(st, s); dry = s.kind === 'jackpot' ? 0 : dry + 1; longest = Math.max(longest, dry); }
+  assert.ok(longest < X.PITY, longest);
+});
+test('n.º 13 stars, n.º 24 hot reels, n.º 33 paylines', () => {
+  assert.equal(X.starsOf({ score: 9000, recovered: 0, hits: 9, total: 10 }), 2); assert.equal(X.starsOf({ score: 9000, recovered: 1, hits: 9, total: 10 }), 3); assert.equal(X.nextStar(3000), 5000);
+  assert.equal(X.heat({ fire: 0, streak: 0 }), 0); assert.equal(X.heat({ fire: 4, streak: 3 }), 1);
+  const avg = hot => { const r = R(8); let s = 0; for (let i = 0; i < 3000; i++) s += spin(r, { ok: true, hot }).payout; return s / 3000; };
+  assert.ok(avg(1) > avg(0) * 1.2, 'hot reels pay more');
+  const r = R(4); let lit = 0, crumbs = 0; for (let i = 0; i < 2000; i++) { const s = spin(r, { ok: false, lines: true }); lit += s.lines.some(Boolean); crumbs += s.kind === 'lose' && s.linePay > 0; assert.equal(s.lines.length, 5); }
+  assert.ok(lit / 2000 > 0.75, 'almost every spin lights a line'); assert.ok(crumbs > 0);
+});
+test('n.º 14 freezer + n.º 23 milestones + n.º 35 in-page reminder + n.º 37 welcome-back', () => {
+  const st = createDarkState(); for (let i = 0; i < 10; i++) X.earnFreeze(st); assert.equal(st.freezes, 2);
+  playDay(st, day0); playDay(st, day0 + DY); assert.equal(X.applyFreezes(st, day0 + 3 * DY), 1); assert.equal(playDay(st, day0 + 3 * DY), 3); assert.equal(st.freezes, 1);
+  assert.deepEqual(X.streakMilestone(st), { days: 3, rarity: 1, badge: 'Llama 3' }); assert.equal(X.streakMilestone(st), null);
+  const rem = X.streakReminder(st, day0 + 4 * DY); assert.ok(rem && rem.streak === 3 && rem.ms > 0); assert.equal(X.streakReminder(st, day0 + 4 * DY + 1000), null, 'once a day');
+  assert.equal(X.returnBonus(st, day0 + 4 * DY), null); assert.deepEqual(X.returnBonus(st, day0 + 9 * DY), { away: 6, coins: 1800, rarity: 1 });
+});
+test('n.º 15 cliffhanger, n.º 16 words in danger, n.º 38 garden, n.º 39 prestige (learning state is only read)', () => {
+  const mem = createMemory(), items = corpus.items.slice(0, 6); let t = day0;
+  for (const it of items.slice(0, 3)) for (let k = 0; k < 4; k++) record(mem, it.id, true, t += ACROSS[1] + 1);
+  record(mem, items[3].id, true, t);
+  const snap = JSON.stringify(mem);
+  const cl = X.cliffhanger(mem, items, isMastered); assert.ok(cl && cl.en === items[3].en && cl.left >= 1);
+  const gd = X.garden(mem, items, isMastered, t); assert.equal(gd.length, 3); assert.ok(X.garden(mem, items, isMastered, t + 30 * DY).every(x => !x.lit), 'overdue gems go dark');
+  assert.ok(X.dangerWords(mem, items, t + 8 * DY).length >= 1);
+  assert.equal(JSON.stringify(mem), snap, 'dark helpers never write the memory');
+  const st = createDarkState(); assert.equal(X.prestige(st, 49), false); assert.equal(X.prestige(st, 50), true); assert.equal(X.prestigeMult(st), 1.1); assert.equal(X.canPrestige(st, 99), false);
+});
+test('n.º 17 interrupted round, n.º 20 daily challenge, n.º 21 share grid, n.º 22 ghost, n.º 40 85 % zone', () => {
+  const st = createDarkState(); assert.equal(X.savePending(st, 3000, day0), null); assert.ok(X.savePending(st, 18000, day0)); assert.equal(X.pendingOffer(st, day0 + 1000).left, 18000); assert.equal(X.pendingOffer(st, day0 + 2 * DY), null);
+  const c = X.dailyChallenge(dayNum(day0)); assert.deepEqual(c, X.dailyChallenge(dayNum(day0)), 'same for everybody'); assert.ok(c.hits >= 10 && c.hits <= 16);
+  assert.ok(X.challengeDone(c, { hits: 20, total: 21 })); assert.ok(!X.challengeDone(c, { hits: 20, total: 40 }));
+  const g = X.shareGrid(['ok', 'bad', 'rec', 'ok'], { hits: 3, total: 4, recovered: 1, stars: 2 }, dayNum(day0)); assert.match(g, /🟩🟥🟨🟩/); assert.match(g, /★★☆/); assert.doesNotMatch(g, /[a-z]{4,}\s=\s/);
+  assert.equal(X.ghostAt([0, 100, 300], 1), 100); assert.equal(X.ghostAt([0, 100, 300], 99), 300); assert.equal(X.ghostAt(null, 3), 0);
+  assert.equal(X.zoneOf(['ok', 'ok']), null); assert.ok(X.zoneOf(['ok', 'ok', 'ok', 'ok', 'ok', 'bad', 'ok', 'ok']).inZone); assert.ok(!X.zoneOf(['bad', 'bad', 'ok', 'bad']).inZone);
+});
+test('n.º 18 weekly league with relegation zone; n.º 43 fabricated «one step» board; n.º 44 named rival', () => {
+  const st = createDarkState(), lg = X.leagueState(st, day0); assert.equal(lg.tier, 0);
+  const b = X.leagueBoard(lg, lg.week, 0.5); assert.equal(b.length, X.LEAGUE_SIZE); assert.equal(b.filter(x => x.zone === 'down').length, X.RELEGATE); assert.equal(b.find(x => x.you).zone, 'down');
+  lg.pts = 1e7; const next = X.leagueState(st, day0 + 7 * DY); assert.equal(next.tier, 1); assert.equal(next.last, 1); assert.equal(next.pts, 0);
+  const tb = X.tightBoard(fakeBoard(2000, 3000, 4), () => 0.5), me = tb.find(x => x.you), above = tb[me.rank - 2]; assert.ok(above.score - me.score > 0 && above.score - me.score <= 90 && above.tight);
+  const rv = X.rivalPlan(3000, 7); assert.ok(rv.name && rv.avatar && rv.target >= 1800); assert.equal(X.rivalScore(rv, 0), 0); assert.equal(X.rivalScore(rv, 45000), rv.target);
+});
+test('n.º 19 path with bosses, n.º 29 season pass, n.º 26 cascade, n.º 25 word reels', () => {
+  const st = createDarkState(); let r = X.pathAdvance(st, 39); assert.equal(r.node, 4); assert.deepEqual(r.bosses, []); r = X.pathAdvance(st, 1); assert.deepEqual(r.bosses, [5]);
+  const p = X.passAdd(st, X.PASS_XP * 10, day0); assert.equal(p.level, 10); assert.equal(p.rewards.length, 10); assert.ok(p.rewards[4].chest && p.rewards[9].skin);
+  assert.equal(X.passAdd(st, 1e6, day0).level, X.PASS_LEVELS); assert.equal(X.passAdd(st, 0, Date.UTC(2027, 1, 3)).level, 0, 'new season');
+  assert.equal(X.cascadeNext(0, 900, true), 1); assert.equal(X.cascadeNext(3, 900, true), 4); assert.equal(X.cascadeNext(4, 900, true), 4); assert.equal(X.cascadeNext(2, 2000, true), 0); assert.equal(X.cascadeNext(2, 500, false), 0);
+  const s0 = createDarkState({ coins: 100 }); applySpin(s0, { payout: 0, kind: 'lose' }, { free: true }); assert.equal(s0.coins, 100, 'cascade spin is free');
+  assert.ok(X.wordFits('cat') && !X.wordFits('Nice to meet you.'));
+});
+test('n.º 27 boosters, n.º 28 slots (overflow), n.º 47 visible odds + legendary pity, n.º 46 dust, n.º 45 album', () => {
+  const st = createDarkState({ coins: 300 }); assert.equal(X.buyBoosters(st, ['shield', 'start2', 'boost5']), null); assert.deepEqual(X.buyBoosters(st, ['shield']), ['shield']); assert.equal(st.coins, 150);
+  for (let i = 0; i < X.SLOTS; i++) assert.ok(!X.earnChest(st, () => 0.1).overflow); assert.ok(X.earnChest(st, () => 0.1).overflow); assert.equal(st.coins, 150 + X.OVERFLOW);
+  const p = createDarkState(); const seen = []; for (let i = 0; i < X.LEGEND_PITY; i++) seen.push(X.rollRarity(p, () => 0.1)); assert.equal(seen.at(-1), 3, 'legendary on the 20th'); assert.equal(X.pityLeft(p), X.LEGEND_PITY);
+  assert.ok(Math.abs(X.RARITY.reduce((s, r) => s + r[1], 0) - 1) < 1e-9);
+  const d = createDarkState(); assert.equal(X.addBadge(d, 'As dorado', 'épica'), 'new'); assert.equal(X.addBadge(d, 'As dorado', 'legendaria'), 'dust'); assert.equal(d.dust, 100); assert.ok(X.craft(d, 'Diamante KELO')); assert.equal(d.dust, 0); assert.equal(X.craft(d, 'Dado de fuego'), false);
+  const a = createDarkState(); assert.equal(X.albumAdd(a, '🍒'), null); assert.equal(X.albumAdd(a, '🍋'), 'Serie Frutas'); assert.equal(X.albumAdd(a, '🍋'), null); assert.ok(a.badges.includes('Serie Frutas'));
+});
+test('n.º 31 daily wheel with near-miss, n.º 32 double or nothing, n.º 34 lives, n.º 36 happy hour, n.º 48 skins, n.º 49 smart pause', () => {
+  const st = createDarkState(); const w = X.spinWheel(st, R(2), day0); assert.ok(w && X.WHEEL[w.i] === w.prize); assert.equal(X.spinWheel(st, R(2), day0 + 1000), null, 'once a day');
+  let nears = 0; for (let i = 0; i < 400; i++) { const s = createDarkState(); const z = X.spinWheel(s, R(i + 5), day0); nears += z.near; if (z.near) assert.ok(Math.abs(z.i - X.TOP) === 1); } assert.ok(nears > 100, nears);
+  const dn = createDarkState({ coins: 500 }); const r1 = X.doubleOrNothing(dn, 200, () => 0.1); assert.deepEqual([r1.win, dn.coins], [true, 700]); X.doubleOrNothing(dn, 900, () => 0.9); assert.equal(dn.coins, 0); assert.equal(X.doubleOrNothing(dn, 100, () => 0.1), null);
+  const lv = createDarkState({ coins: 1000 }); for (let i = 0; i < X.LIVES; i++) assert.ok(X.useLife(lv, day0)); assert.equal(X.useLife(lv, day0), false);
+  assert.equal(X.livesNow(lv, day0 + X.LIFE_MS + 5), 1); assert.ok(X.nextLifeMs(lv, day0 + X.LIFE_MS + 5) > 0); assert.ok(X.refillLives(lv, day0 + X.LIFE_MS + 5)); assert.equal(lv.lives, X.LIVES); assert.equal(lv.coins, 1000 - X.REFILL);
+  const hh = createDarkState(); assert.equal(X.happyHour(hh, day0), null); const at = new Date(2026, 11, 8, 19, 10).getTime(); for (let i = 0; i < 3; i++) X.noteHour(hh, at);
+  assert.ok(X.happyHour(hh, at).active); assert.ok(!X.happyHour(hh, at + 3 * 3600e3).active && X.happyHour(hh, at + 3 * 3600e3).startsIn > 0);
+  const sk = createDarkState({ coins: 100 }); assert.equal(X.buySkin(sk, 'espacio'), false); sk.coins = 5000; assert.ok(X.buySkin(sk, 'espacio')); assert.equal(X.skinSym(sk, '🍒', X.SKINS.clasico.sym), '🚀'); assert.equal(X.skinSym(sk, JACK, X.SKINS.clasico.sym), JACK);
+  const pz = createDarkState(); for (let i = 0; i < 9; i++) X.earnFreeze(pz); assert.ok(!X.pauseOffer(pz)); X.earnFreeze(pz); assert.ok(X.pauseOffer(pz));
+});
+test('v3 economy: a fast bot no longer opens a chest per answer; an average player earns ~1 chest every 1-2 rounds', () => {
+  const r = R(21); const pts = (n, acc) => { const st = createDarkState(); let p = CHEST_PTS.mega + 2 * 80; for (let i = 0; i < n; i++) { const s = spin(r, { ok: r() < acc, lines: true, dry: st.dry }); applySpin(st, s); p += chestPoints(s); } return p; };
+  let human = 0, bot = 0; for (let k = 0; k < 500; k++) { human += pts(20, 0.75); bot += pts(46, 0.7); }
+  human /= 500 * CHEST_GOAL; bot /= 500 * CHEST_GOAL; assert.ok(human > 0.4 && human < 1, human); assert.ok(bot < 2, bot);
+});
+test('metrics: visits, rounds per visit and visit length per mode', () => {
+  const m = createMetrics(), v = {};
+  recordVisit(m, v, 'dark', 0, 'start'); recordSession(m, 'dark', { total: 10, hits: 8, recovered: 0, reviews: 0, mastered: 0 }, 45000); recordVisit(m, v, 'dark', 45000, 'end');
+  recordVisit(m, v, 'dark', 50000, 'start'); recordSession(m, 'dark', { total: 10, hits: 8, recovered: 0, reviews: 0, mastered: 0 }, 45000); recordVisit(m, v, 'dark', 95000, 'end');
+  const d = rates(m.dark); assert.equal(d.visits, 1); assert.equal(d.perVisit, 2); assert.ok(Math.abs(d.visitMin - 95000 / 60000) < 1e-9);
 });
