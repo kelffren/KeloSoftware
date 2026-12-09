@@ -1,0 +1,25 @@
+{
+  "task": "20261208-grok-bal-tycoon-render-ascii-t84u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/bal-tycoon-render-ascii",
+  "base": "277172d55f9a8ce11b27dfbf73a5cce800e7319c",
+  "summary": "Arreglar el Blueprint de Render rechazado por la tilde de 'Tecnologías para Despiezar' en rootDir y buildFilter, sin renombrar la carpeta",
+  "paths": [
+    "render.yaml",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/RENDER_DEPLOY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-bal-tycoon-render-t84u/0002"
+  ],
+  "next": "Quitar rootDir, buildFilter ASCII, cd con comillas en comandos, validar y PR",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T01:53:16.611Z",
+  "previous": null
+}
