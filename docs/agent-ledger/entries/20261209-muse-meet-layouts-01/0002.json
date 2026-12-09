@@ -1,0 +1,45 @@
+{
+  "task": "20261209-muse-meet-layouts-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/meet-layouts-dinamicos",
+  "base": "3e2fadf99930b773a44323fc1e4d3a439d693091",
+  "summary": "Cámaras dinámicas KELO Meet: WhatsApp 1:1 PiP arrastrable/intercambio, mosaico 3-5 con hablante, modo clase profesor en grande sincronizado por el anfitrión, foco manual al tocar; mismo sistema en oficina virtual",
+  "paths": [
+    "public/meet.html",
+    "site/meet.html",
+    "public/meet-mesh.html",
+    "meet.mjs",
+    "modules/virtual-office/src/MeetingView.tsx",
+    "modules/virtual-office/src/App.tsx",
+    "modules/virtual-office/src/styles.css",
+    "tests/meet-layout.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-meet-layouts-01/"
+  ],
+  "changes": [
+    "meet-mesh: motor de layouts duo/grid/clase/foco, detección de hablante por nivel de audio, crecimiento del hablante sostenido, transiciones FLIP, botón Modo clase y 🎓 marcar profesor (solo anfitrión)",
+    "meet 1:1 (public+site): PiP local arrastrable, toque intercambia, anillo verde de hablante, pantalla compartida en escenario",
+    "meet.mjs: admisión devuelve rol, poll expone roles, mensaje layout solo-anfitrión con broadcast al resto",
+    "oficina: MeetingView con layoutRects/useSpeaking y modo clase; tira de proximidad con foco al tocar y anillo de hablante"
+  ],
+  "undone": [
+    "Prueba física en iPhone pendiente tras redesplegar Render (kelo-software-inbox y kelo-office-shared)",
+    "tsc completo de la oficina pendiente del build de despliegue (sintaxis TSX verificada con esbuild)"
+  ],
+  "tests": [
+    "node tests/meet-layout.test.mjs PASS",
+    "node tests/meet-join.test.mjs PASS",
+    "esbuild transform MeetingView.tsx y App.tsx OK"
+  ],
+  "blockers": [],
+  "related": [
+    "PR #165"
+  ],
+  "next": "Fundador redesplega Render y prueba 1:1, grupo 3-5 y clase profesor+estudiantes",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T20:20:08.000Z",
+  "previous": "e4f1490fe1ecd0711e54e295686bdbf4bcf26a84c5ba03a2479f36492d4aca8b"
+}
