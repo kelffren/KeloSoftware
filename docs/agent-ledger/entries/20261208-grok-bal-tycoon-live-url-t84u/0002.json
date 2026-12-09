@@ -1,0 +1,58 @@
+{
+  "task": "20261208-grok-bal-tycoon-live-url-t84u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/bal-tycoon-live-url",
+  "base": "38d66698cac674ea7aaf131e7fb112e4d6599072",
+  "summary": "Frontend de Bal Tycoon en Pages conectado al backend en vivo https://bal-tycoon-api.onrender.com; funciones online verificadas",
+  "paths": [
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/RENDER_DEPLOY.md"
+  ],
+  "changes": [
+    "Variables del repo (no archivos): BAL_TYCOON_API_URL=https://bal-tycoon-api.onrender.com/api/v1, BAL_TYCOON_WS_URL=https://bal-tycoon-api.onrender.com; pages.yml relanzado (run 48225769245, éxito)",
+    "RENDER_DEPLOY.md (commit 7a0ea643): sección 'Estado: EN VIVO' con URL, variables y verificación; instrucciones de despertar con la URL real"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "curl https://bal-tycoon-api.onrender.com/health + preflight CORS Origin https://kelffren.github.io",
+      "result": "PASS",
+      "evidence": "200 ok; ACAO https://kelffren.github.io"
+    },
+    {
+      "command": "Registro, esperar >1s, login, /auth/me",
+      "result": "PASS",
+      "evidence": "201, 200, 200"
+    },
+    {
+      "command": "API: game/state, click, buy_from_market, market/stocks + buy, buildings (25), clans crear/unirse, missions, underworld, leaderboard",
+      "result": "PASS",
+      "evidence": "todo 200; ranking con snapshot tras ~5 min"
+    },
+    {
+      "command": "Socket.IO en vivo (websocket + polling): chat global A->B, game:action, stock:buy, auction:bid",
+      "result": "PASS",
+      "evidence": "chat entregado; game:action_result; stock:trade_result; auction:bid_error 'Minimum bid is 1000'"
+    },
+    {
+      "command": "Bundle publicado https://kelffren.github.io/KeloSoftware/games/bal-tycoon/",
+      "result": "PASS",
+      "evidence": "index-Clw1Xo5s.js contiene https://bal-tycoon-api.onrender.com y /api/v1; ya no tu-backend.example.com"
+    },
+    {
+      "command": "Playwright Chromium, viewport iPhone 13, página publicada: registro y login UI",
+      "result": "PASS",
+      "evidence": "register 201, login 200, wss socket.io conectado, 'Socket connected', sin errores CORS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-bal-tycoon-live-url-t84u/0001"
+  ],
+  "next": "Probar en iPhone real; vigilar caducidad de Postgres free (30 días)",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T04:11:12.994Z",
+  "previous": "febe4d8304a1e4357afa375c98675e0bf2e8dd1dcae22a2e848a3cc5129321ea"
+}

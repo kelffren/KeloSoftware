@@ -1,5 +1,23 @@
 # Bal Tycoon Online — backend en Render (plan gratuito)
 
+## ✅ Estado: EN VIVO (8 dic 2026)
+
+| | |
+|---|---|
+| Backend | **https://bal-tycoon-api.onrender.com** (`/health` → `{"ok":true}`) |
+| API REST | `https://bal-tycoon-api.onrender.com/api/v1` |
+| Socket.IO | `wss://bal-tycoon-api.onrender.com/socket.io/` |
+| Juego (GitHub Pages) | https://kelffren.github.io/KeloSoftware/games/bal-tycoon/ |
+| Variables del repo | `BAL_TYCOON_API_URL=https://bal-tycoon-api.onrender.com/api/v1`, `BAL_TYCOON_WS_URL=https://bal-tycoon-api.onrender.com` |
+| Pages | relanzado con `workflow_dispatch` (run 48225769245, éxito); el bundle publicado contiene la URL de Render |
+
+Verificado contra el backend en vivo: CORS para `https://kelffren.github.io`, registro (201), login (200),
+`/auth/me`, estado del juego, clic, compra en el mercado, bolsa (22 acciones, compra REST y por socket),
+25 edificios (seed de `init.sql` → `ensure-schema` corrió), clanes (crear y unirse), ranking (snapshot cada
+5 min), misiones, underworld, chat global por Socket.IO entre dos usuarios (websocket y polling).
+En Chromium con viewport iPhone 13, el frontend publicado registró e inició sesión y abrió el websocket
+(`Socket connected`) sin errores CORS.
+
 El frontend ya se publica en GitHub Pages: https://kelffren.github.io/KeloSoftware/games/bal-tycoon/
 Este documento prepara el **backend** (Node 22 + Express + Socket.IO + PostgreSQL + Redis) en el plan
 **Free** de Render con un Blueprint (`render.yaml` en la raíz del repo). No crea cuentas ni activa pagos:
@@ -96,8 +114,8 @@ versionado `deploy/bal-tycoon -> "../Tecnologías para Despiezar/Bal-Tycoon-Onli
 
 ## Despertarlo y reiniciarlo
 
-- **Despertar:** abrir `https://<URL>/health` (o el juego) y esperar ~1 min.
-  `curl --retry 6 --retry-delay 10 --retry-all-errors https://<URL>/health`
+- **Despertar:** abrir `https://bal-tycoon-api.onrender.com/health` (o el juego) y esperar ~1 min.
+  `curl --retry 6 --retry-delay 10 --retry-all-errors https://bal-tycoon-api.onrender.com/health`
 - **Mantenerlo despierto (opcional):** un monitor externo gratis (UptimeRobot, cron-job.org) que haga GET a
   `/health` cada 10–14 min. Consume horas free (un servicio 24/7 ≈ 744 h/mes, dentro de las 750).
 - **Reiniciar:** Dashboard → `bal-tycoon-api` → *Manual Deploy* → *Restart service* (o *Deploy latest commit*).
