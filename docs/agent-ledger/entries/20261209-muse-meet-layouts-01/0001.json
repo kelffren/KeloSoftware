@@ -1,0 +1,31 @@
+{
+  "task": "20261209-muse-meet-layouts-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/meet-layouts-dinamicos",
+  "base": "3e2fadf99930b773a44323fc1e4d3a439d693091",
+  "summary": "Rediseño dinámico de cámaras KELO Meet aprobado por el fundador: WhatsApp 1:1 con PiP arrastrable, mosaico 3-5 con hablante activo, modo clase profesor en grande, foco manual al tocar",
+  "paths": [
+    "public/meet.html",
+    "site/meet.html",
+    "public/meet-mesh.html",
+    "meet.mjs",
+    "modules/virtual-office/src/MeetingView.tsx",
+    "modules/virtual-office/src/App.tsx",
+    "modules/virtual-office/src/styles.css",
+    "tests/meet-layout.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-meet-layouts-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar motor de layouts en Meet 1:1 y grupo, reutilizar en oficina virtual, tests, PR y merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T20:17:11.000Z",
+  "previous": null
+}
