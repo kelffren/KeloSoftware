@@ -238,3 +238,10 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor: latinos desde cero en USA; valor = catálogo consultable y páginas de captación por libro con palabra clave 100/MAPA/ESCUCHA. KPI: visitas al panel, uso de filtros, clics a cada landing, comentarios con palabra clave, conversión a prueba $1. Sin cobros activados: checkout y descarga automática de PDF pendientes, declarado en las páginas.
 - Prueba: verificación en main por API y URLs públicas de GitHub Pages (panel + 3 landings) tras el despliegue.
 - Próximo paso: fundador confirma visual; conectar entrega de PDF y checkout cuando lo pida.
+
+## 2026-12-09 — KELO Library Fase 1 (Muse)
+- Tarea: Prompt Maestro KELO Library & Editorial Engine, Fase 1, apariencia de software maduro editorial de lujo + Apple.
+- Cambio: `site/kelobiblioteca/index.html` rehecha como landing de El Código del Inglés (libro 3D CSS con giro al scroll, copy del prompt, formulario nombre/correo/consentimiento visible, confirmación honesta), navegación hamburguesa KELO LIBRARY con destinos reales, catálogo dinámico desde `catalog.json` (GRATIS/PREMIUM, filtros, buscador), ejemplos reales de muestra, oferta de suscripción sin cobro activado; OG/SEO en las 3 landings; migración `supabase/migrations/20261209120000_library_leads.sql` (RLS inserción pública sin lectura); blueprint `docs/KELO-LIBRARY-EDITORIAL-ENGINE.md` con plantilla de correo, proveedores gratuitos y configuración faltante.
+- Comprador/valor/KPI: latinos desde cero en USA; valor = convertir vistas en contactos y lectores; KPI registros/1.000 visitas, clic WhatsApp, conversión a prueba $1. Sin cobros ni ingresos inventados; constitución 80/20 intacta (libros gratis).
+- Estado real: captación intenta Supabase y, sin migración aplicada, guarda cola local declarándolo; correo automático NO conectado (falta proveedor, enlace WhatsApp y aplicar migración). Prueba: verificación en main y URL pública tras despliegue.
+- Próximo paso: fundador aplica migración, elige proveedor de correo y da enlace WhatsApp; luego Fase 2 (catálogo en Supabase + biblioteca personal).
