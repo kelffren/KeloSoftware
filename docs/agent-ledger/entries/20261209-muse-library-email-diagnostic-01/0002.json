@@ -1,0 +1,37 @@
+{
+  "task": "20261209-muse-library-email-diagnostic-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "branch": "agent/muse/library-email-diagnostic-01",
+  "base": "f73a1f80401e9fb120821da51b049d0fb779fa1f",
+  "paths": [
+    "src/library/delivery.mjs",
+    "tests/library-delivery.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-library-email-diagnostic-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-library-apps-script-01/0002"
+  ],
+  "type": "FINISH",
+  "summary": "lastEmail en /library-api/health (at/provider/ok/book/to enmascarado/error resumido, sin token ni correo completo) + trim de APPS_SCRIPT_TOKEN/URL y Resend; payload verificado correcto contra el script",
+  "changes": [
+    "src/library/delivery.mjs: recordEmail en lead/resend/pending_provider, maskEmail, summarizeEmailError, health.lastEmail, trim de variables de correo",
+    "tests/library-delivery.test.mjs: 3 tests nuevos de diagnóstico/máscara/trim",
+    "docs/PROJECT_MEMORY.md: causa probable (token distinto o autorización Gmail) y siguiente paso"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/library-delivery.test.mjs",
+      "result": "PASS",
+      "evidence": "18/18: 15 previos + lastEmail fallo token_invalido con correo enmascarado, éxito/resend actualiza, mask/summarize y token con espacios recortado"
+    }
+  ],
+  "next": "Fundador: Manual Deploy Render kelo-software-inbox (no auto-despliega), reintentar libro, leer lastEmail.error en health; si token_invalido re-pegar mismo TOKEN sin espacios en Propiedades del script y Render; si autorización, autorizar GmailApp y revisar Ejecuciones en Apps Script",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T23:46:21.000Z",
+  "previous": "83ce90948fdf7b905c3409b173b3e6efc4d1932897806c05a460c4f2a5f799ef"
+}

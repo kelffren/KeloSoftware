@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mountLibrary, buildEmail, createResendSender, createAppsScriptSender,
         createEmailSender, DEFAULT_APPS_SCRIPT_URL, signDeliveryToken,
-        verifyDeliveryToken, BOOKS} from '../src/library/delivery.mjs';
+        verifyDeliveryToken, maskEmail, summarizeEmailError, BOOKS} from '../src/library/delivery.mjs';
 
 const SECRET = 'secreto-de-prueba-0123456789';
 
@@ -271,4 +271,50 @@ test('lead con Apps Script: emailStatus=sent; si el script rechaza, failed y lib
   assert.equal(r2.body.ok, true);
   assert.equal(r2.body.emailStatus, 'failed');
   assert.match(r2.body.downloadUrl, /\.pdf$/);
+});
+
+
+test('health lastEmail: null al inicio; fallo registra motivo con correo enmascarado', async () => {
+  const badFetch = async () => ({ok:true, status:200, text:async () => '{"ok":false,"error":"token_invalido"}'});
+  const {call} = setup({sendEmail:createAppsScriptSender({APPS_SCRIPT_TOKEN:'malo'}, badFetch)});
+  const h0 = await call('GET', '/library-api/health');
+  assert.equal(h0.body.lastEmail, null);
+  assert.equal(h0.body.emailProviderName, 'apps-script');
+  const r = await call('POST', '/library-api/lead', {body: lead()});
+  assert.equal(r.body.emailStatus, 'failed');
+  const h = await call('GET', '/library-api/health');
+  assert.equal(h.body.lastEmail.ok, false);
+  assert.equal(h.body.lastEmail.provider, 'apps-script');
+  assert.equal(h.body.lastEmail.book, 'el-codigo-del-ingles');
+  assert.equal(h.body.lastEmail.to, 'a***@gmail.com'); // nunca el correo completo
+  assert.match(h.body.lastEmail.error, /token_invalido/);
+  assert.ok(h.body.lastEmail.at);
+  assert.doesNotMatch(JSON.stringify(h.body.lastEmail), /ana@gmail\.com|malo/);
+});
+
+test('health lastEmail: éxito y resend actualizan el diagnóstico', async () => {
+  const {call} = setup();
+  await call('POST', '/library-api/lead', {body: lead()});
+  let h = await call('GET', '/library-api/health');
+  assert.equal(h.body.lastEmail.ok, true);
+  assert.equal(h.body.lastEmail.error, null);
+  assert.equal(h.body.lastEmail.to, 'a***@gmail.com');
+  const {call: call2} = setup({sendEmail: async () => { throw new Error('Apps Script Exception: Authorization is required'); }});
+  await call2('POST', '/library-api/resend', {body:{email:'ana@gmail.com', book:'el-mapa-completo'}});
+  h = await call2('GET', '/library-api/health');
+  assert.equal(h.body.lastEmail.ok, false);
+  assert.equal(h.body.lastEmail.book, 'el-mapa-completo');
+  assert.match(h.body.lastEmail.error, /Authorization is required/);
+});
+
+test('maskEmail/summarizeEmailError y token con espacios se recorta', async () => {
+  assert.equal(maskEmail('KelffrenCC@Gmail.com'), 'k***@gmail.com');
+  assert.equal(maskEmail('basura'), '***');
+  assert.doesNotMatch(summarizeEmailError(new Error('fallo a ana@gmail.com en https://x.y/z')), /ana@gmail|https/);
+  let seen = null;
+  const fakeFetch = async (url, opts) => { seen = {url, opts};
+    return {ok:true, status:200, text:async () => '{"ok":true}'}; };
+  const send = createAppsScriptSender({APPS_SCRIPT_TOKEN:'  tok-con-espacios\n'}, fakeFetch);
+  await send({to:'a@b.com', name:'A', bookSlug:'el-codigo-del-ingles'});
+  assert.equal(JSON.parse(seen.opts.body).token, 'tok-con-espacios');
 });
