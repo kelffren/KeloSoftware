@@ -1,0 +1,28 @@
+{
+  "task": "20261209-muse-kelo-library-fase1-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/kelo-library-fase1",
+  "base": "ebdd8bcbcc3cb234a3acfcecdf6d11dae0e99ca8",
+  "summary": "KELO Library Fase 1: landing cinematográfica, catálogo dinámico y captación honesta",
+  "paths": [
+    "site/kelobiblioteca/",
+    "docs/KELO-LIBRARY-EDITORIAL-ENGINE.md",
+    "supabase/migrations/20261209120000_library_leads.sql"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [
+    "Migración library_leads sin aplicar en Supabase; proveedor de correo y enlace WhatsApp pendientes del fundador"
+  ],
+  "related": [
+    "20261209-muse-kelobiblioteca-01"
+  ],
+  "next": "Construir landing, catálogo, formulario, migración y blueprint; PR a main",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T15:53:43.468Z",
+  "previous": null
+}
