@@ -1,0 +1,25 @@
+{
+  "task": "20261208-grok-bal-tycoon-data-pages-t83u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/bal-tycoon-data-t83u",
+  "base": "cafc7df1818c1f5e18668a09f3b797dce253f7d0",
+  "summary": "Restaurar los datos de Bal Tycoon que falta (frontend/src/data/products) sin tocar .github/workflows para que Deploy KELO static UI vuelva a publicar.",
+  "paths": [
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/frontend/src/data/products.ts",
+    "docs/agent-ledger/entries/20261208-grok-bal-tycoon-data-pages-t83u/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-ui-apple-t83u"
+  ],
+  "next": "Build local, PR",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T01:38:34.019Z",
+  "previous": null
+}
