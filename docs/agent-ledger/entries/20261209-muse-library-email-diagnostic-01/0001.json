@@ -1,0 +1,27 @@
+{
+  "task": "20261209-muse-library-email-diagnostic-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "branch": "agent/muse/library-email-diagnostic-01",
+  "base": "f73a1f80401e9fb120821da51b049d0fb779fa1f",
+  "paths": [
+    "src/library/delivery.mjs",
+    "tests/library-delivery.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-library-email-diagnostic-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-library-apps-script-01/0002"
+  ],
+  "type": "START",
+  "summary": "Diagnosticar correo KELO Library que no salió con Apps Script activo: lastEmail seguro en health + trim de token",
+  "changes": [],
+  "tests": [],
+  "next": "Revisar sender vs script, implementar lastEmail, tests, PR/merge; fundador Manual Deploy y reintento",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T23:46:21.000Z",
+  "previous": null
+}

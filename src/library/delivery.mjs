@@ -26,7 +26,9 @@
 //   POST /library-api/lead            formulario → {ok,book,downloadUrl,deliveryUrl,emailStatus,saved}
 //   GET  /library-api/delivery/:token enlace del correo → {book,downloadUrl} | 410
 //   POST /library-api/resend          {email,book} → respuesta genérica siempre
-//   GET  /library-api/health          {ok,emailProvider,whatsapp,books}
+//   GET  /library-api/health          {ok,emailProvider,emailProviderName,lastEmail,whatsapp,books}
+//   lastEmail = último intento de correo {at,provider,ok,book,to(máscara),error}
+//   para diagnosticar sin logs de Render; nunca token ni correo completo.
 //
 // Seguridad: honeypot, rate limit por IP y por correo, token firmado con
 // timingSafeEqual, el correo nunca se expone en respuestas de terceros y
@@ -121,7 +123,7 @@ export function buildEmail({name, book, deliveryUrl, whatsappUrl}) {
  * fetchImpl inyectable para tests.
  */
 export function createResendSender(env = process.env, fetchImpl = fetch) {
-  const key = env.RESEND_API_KEY, from = env.LIBRARY_FROM;
+  const key = clean(env.RESEND_API_KEY, 500), from = clean(env.LIBRARY_FROM, 300);
   if (!key || !from) return null;
   const send = async ({to, subject, html, text}) => {
     const r = await fetchImpl('https://api.resend.com/emails', {
@@ -155,9 +157,9 @@ export const DEFAULT_APPS_SCRIPT_URL =
  * fetchImpl inyectable para tests.
  */
 export function createAppsScriptSender(env = process.env, fetchImpl = fetch) {
-  const token = env.APPS_SCRIPT_TOKEN;
+  const token = clean(env.APPS_SCRIPT_TOKEN, 500); // trim: pegar con espacios no debe romper el envío
   if (!token) return null;
-  const url = env.APPS_SCRIPT_URL || DEFAULT_APPS_SCRIPT_URL;
+  const url = clean(env.APPS_SCRIPT_URL, 500) || DEFAULT_APPS_SCRIPT_URL;
   const send = async ({to, name = '', bookSlug = ''}) => {
     const r = await fetchImpl(url, {
       method:'POST',
@@ -197,6 +199,21 @@ function limiter(max, windowMs, now) {
   };
 }
 
+
+/** Máscara segura para diagnóstico: k***@gmail.com (nunca el correo completo). */
+export function maskEmail(email) {
+  const e = clean(email, 200).toLowerCase();
+  const at = e.indexOf('@');
+  if (at < 1) return '***';
+  return e[0] + '***@' + e.slice(at + 1);
+}
+/** Resumen de error seguro para health: sin correos, sin URLs, máx. 160 chars. */
+export function summarizeEmailError(err) {
+  let msg = String(err?.message || err || 'error_desconocido');
+  msg = msg.replace(/[^\s@]+@[^\s@]+/g, '***').replace(/https?:\/\/\S+/g, '[url]');
+  return msg.replace(/\s+/g, ' ').trim().slice(0, 160) || 'error_desconocido';
+}
+
 /**
  * Monta las rutas de entrega en la app Express existente.
  * @param {object} app            app de Express (ya con express.json y CORS)
@@ -213,6 +230,12 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = ''
   const emailLimit = limiter(5, 24 * 3600 * 1000, now);   // 5 libros / día por correo
   const resendLimit = limiter(3, 60 * 60 * 1000, now);    // 3 reenvíos / hora por IP+correo
   const memory = []; // respaldo si saveLead falla: el lead no se pierde en silencio total
+  let lastEmail = null; // diagnóstico del último intento (ver health)
+  const recordEmail = (provider, ok, book, email, err) => {
+    lastEmail = {at:new Date(now()).toISOString(), provider:provider || null,
+      ok, book:book?.slug || null, to:maskEmail(email),
+      error: ok ? null : summarizeEmailError(err)};
+  };
   const ipOf = q => (q.get?.('x-forwarded-for')?.split(',').at(-1)?.trim()) || q.ip || 'unknown';
   const noStore = s => s.set('Cache-Control', 'no-store');
 
@@ -225,12 +248,17 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = ''
     const token = signDeliveryToken({book:book.slug, email:lead.email}, secret, now());
     const deliveryUrl = `${LANDING}?entrega=${token}`;
     let emailStatus = 'pending_provider';
+    if (!sendEmail) recordEmail(null, false, book, lead.email, new Error('pending_provider'));
     if (sendEmail) {
       try {
         const mail = buildEmail({name:lead.name, book, deliveryUrl, whatsappUrl});
         await sendEmail({to:lead.email, name:lead.name, bookSlug:book.slug, ...mail});
         emailStatus = 'sent';
-      } catch { emailStatus = 'failed'; }
+        recordEmail(sendEmail.provider, true, book, lead.email);
+      } catch (err) {
+        emailStatus = 'failed';
+        recordEmail(sendEmail.provider, false, book, lead.email, err);
+      }
     }
     return {ok:true, book:publicBook(book), downloadUrl:RAW_BASE + book.file,
             deliveryUrl, emailStatus, saved, whatsappUrl: whatsappUrl || null};
@@ -286,7 +314,8 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = ''
       try {
         const mail = buildEmail({name:'', book, deliveryUrl:`${LANDING}?entrega=${token}`, whatsappUrl});
         await sendEmail({to:email, name:'', bookSlug:book.slug, ...mail});
-      } catch { /* genérico también si el proveedor falla */ }
+        recordEmail(sendEmail.provider, true, book, email);
+      } catch (err) { recordEmail(sendEmail.provider, false, book, email, err); }
     }
     return s.json(generic);
   });
@@ -294,8 +323,8 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = ''
   app.get('/library-api/health', (q, s) => {
     noStore(s);
     s.json({ok:true, emailProvider:!!sendEmail, emailProviderName:sendEmail?.provider || null,
-            whatsapp:!!whatsappUrl,
+            whatsapp:!!whatsappUrl, lastEmail,
             books:BOOKS.map(b => b.slug), memoryLeads:memory.length});
   });
-  return {memory};
+  return {memory, get lastEmail() { return lastEmail; }};
 }
