@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WebSocket } from 'ws';
-import { startServer } from '../server/index.mjs';
+import { startServer, resolveIceServers } from '../server/index.mjs';
 
 async function fixture(t, options = {}) {
   const dataDir = await mkdtemp(join(tmpdir(), 'open-office-deploy-'));
@@ -24,7 +24,12 @@ function open(port, headers = {}) {
 test('an invite key is required to enter, and only admins decorate when an admin key is set', async t => {
   const server = await fixture(t, { accessKey: 'invite-123', adminKey: 'admin-456' });
   const config = await (await fetch(`http://127.0.0.1:${server.port}/config`)).json();
-  assert.deepEqual(config, { accessRequired: true, editPolicy: 'admins', iceServers: [], accounts: 'off', sfu: false, ytSearch: false, webProxy: false });
+  assert.equal(config.accessRequired, true);
+  assert.equal(config.editPolicy, 'admins');
+  assert.equal(config.accounts, 'off');
+  // Default ICE: public STUN plus a TURN relay, so proximity calls connect across networks.
+  assert.ok(config.iceServers.some(server => String(server.urls).startsWith('stun:')), 'default STUN present');
+  assert.ok(config.iceServers.some(server => String(server.urls).startsWith('turn:') && server.username && server.credential), 'default TURN relay with credentials present');
   const stranger = open(server.port); await stranger.ready;
   stranger.send({ type: 'join', name: 'Intruso', accessKey: 'wrong' });
   assert.equal((await stranger.next('error')).code, 'access_denied');
@@ -85,4 +90,16 @@ test('personal accounts: register, sign in, required login and logout', async t 
   assert.equal(welcome.userId, `acct-${login.user.id}`, 'the account is the identity, on any device');
   assert.equal((await post('/api/logout', { token: login.token })).status, 200);
   assert.equal((await post('/api/me', { token: login.token })).status, 401);
+});
+
+test('ICE resolution: own TURN and ICE_SERVERS win, public relay can be disabled', () => {
+  const own = resolveIceServers({ TURN_URL: 'turn:turn.example.org:3478,turns:turn.example.org:5349', TURN_USERNAME: 'u', TURN_CREDENTIAL: 'p' });
+  assert.ok(own.some(server => Array.isArray(server.urls) && server.urls.includes('turns:turn.example.org:5349') && server.username === 'u'));
+  assert.ok(!own.some(server => String(server.urls).includes('openrelay')), 'own TURN replaces the shared relay');
+  const exact = resolveIceServers({ ICE_SERVERS: '[{"urls":"stun:only.example.org:3478"}]' });
+  assert.deepEqual(exact, [{ urls: 'stun:only.example.org:3478' }]);
+  const stunOnly = resolveIceServers({ ICE_PUBLIC_RELAY: 'off' });
+  assert.ok(stunOnly.length > 0 && stunOnly.every(server => String(server.urls).startsWith('stun:')));
+  const fallback = resolveIceServers({});
+  assert.ok(fallback.some(server => String(server.urls).includes('staticauth.openrelay.metered.ca:443?transport=tcp')));
 });
