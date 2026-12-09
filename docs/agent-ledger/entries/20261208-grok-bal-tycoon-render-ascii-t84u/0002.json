@@ -1,0 +1,57 @@
+{
+  "task": "20261208-grok-bal-tycoon-render-ascii-t84u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/bal-tycoon-render-ascii",
+  "base": "277172d55f9a8ce11b27dfbf73a5cce800e7319c",
+  "summary": "Blueprint de Render corregido: sin rootDir, buildFilter con comodín ASCII y cd entre comillas a la carpeta del juego; carpeta no renombrada",
+  "paths": [
+    "render.yaml",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/RENDER_DEPLOY.md"
+  ],
+  "changes": [
+    "render.yaml (commit f1162619): eliminado rootDir; buildFilter.paths = 'Tecnolog?as para Despiezar/Bal-Tycoon-Online/backend/**' y '…/docker/postgres/init.sql'; buildCommand/startCommand = cd \"Tecnologías para Despiezar/Bal-Tycoon-Online/backend\" && …; comentarios en ASCII",
+    "RENDER_DEPLOY.md: sección sobre el rechazo de Render, el arreglo, la validación y la alternativa symlink"
+  ],
+  "undone": [
+    "rootDir: 'Tecnologías para Despiezar/Bal-Tycoon-Online' (Render lo rechazaba)"
+  ],
+  "tests": [
+    {
+      "command": "Script local que aplica los regex de Render a rootDir y buildFilter.paths",
+      "result": "PASS",
+      "evidence": "nuevo render.yaml: 0 violaciones; el anterior de main: 3 violaciones (las mismas que reportó Render)"
+    },
+    {
+      "command": "Validación contra https://render.com/schema/render.yaml.json (Draft 2020-12)",
+      "result": "PASS",
+      "evidence": "0 errores (el esquema no incluye los regex de caracteres)"
+    },
+    {
+      "command": "Glob del buildFilter contra git ls-files",
+      "result": "PASS",
+      "evidence": "49 archivos de backend + init.sql"
+    },
+    {
+      "command": "Simulación desde la raíz del repo: buildCommand y startCommand del render.yaml con Postgres + Redis",
+      "result": "PASS",
+      "evidence": "build ok, esquema+seed creados, /health ok, preflight 204, registro 201, login 200; cd funciona también con LC_ALL=C"
+    },
+    {
+      "command": "socket-test.mjs (websocket + polling)",
+      "result": "PASS",
+      "evidence": "chat global entregado, historial 200, token inválido rechazado"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-bal-tycoon-render-ascii-t84u/0001",
+    "20261208-grok-bal-tycoon-render-t84u/0002"
+  ],
+  "next": "El dueño reintenta https://render.com/deploy?repo=https://github.com/kelffren/KeloSoftware",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T01:53:24.879Z",
+  "previous": "d9fb6f0f78a29627941fa4c0677185acf0f82ca95140111303efb192bb5a6bbc"
+}

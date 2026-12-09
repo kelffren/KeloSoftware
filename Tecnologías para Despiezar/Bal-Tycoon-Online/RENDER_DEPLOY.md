@@ -5,11 +5,32 @@ Este documento prepara el **backend** (Node 22 + Express + Socket.IO + PostgreSQ
 **Free** de Render con un Blueprint (`render.yaml` en la raíz del repo). No crea cuentas ni activa pagos:
 ese paso lo hace el dueño iniciando sesión en Render.
 
+## Corrección: carpeta con tilde (Blueprint rechazado)
+
+Render rechazó el primer Blueprint con:
+`services[0].RootDir: RootDir must match re "^[A-Za-z0-9-_./ ]*$"` y lo mismo en `buildFilter.paths`
+(`^[A-Za-z0-9-_./\^*? \[\]]+$`), por la «í» de `Tecnologías para Despiezar/`.
+
+Arreglo sin renombrar la carpeta:
+- Se quitó `rootDir`; el servicio se construye desde la raíz del repo.
+- `buildCommand` y `startCommand` hacen `cd "Tecnologías para Despiezar/Bal-Tycoon-Online/backend" && …`
+  (bash, UTF-8 entre comillas).
+- `buildFilter.paths` usa `?` (un carácter cualquiera según la sintaxis glob de Render):
+  `Tecnolog?as para Despiezar/Bal-Tycoon-Online/backend/**` y `…/docker/postgres/init.sql`.
+- Los comentarios del `render.yaml` se pasaron a ASCII; solo los comandos conservan la tilde.
+- Comprobación local: script que aplica esos dos regex a `rootDir` y `buildFilter`, y validación contra el
+  esquema oficial https://render.com/schema/render.yaml.json (0 errores; ese esquema no incluye los regex de
+  caracteres, por eso hace falta el script).
+
+Si Render volviera a fallar por la tilde dentro de los comandos, la alternativa es un symlink ASCII
+versionado `deploy/bal-tycoon -> "../Tecnologías para Despiezar/Bal-Tycoon-Online"` y comandos
+`cd deploy/bal-tycoon/backend`. No se usa ahora porque añade otro archivo y depende de que Render conserve symlinks.
+
 ## Qué crea el Blueprint (`/render.yaml`)
 
 | Recurso | Tipo / plan | Notas |
 |---|---|---|
-| `bal-tycoon-api` | Web service, runtime Node, `plan: free`, Oregon | `rootDir` = `Tecnologías para Despiezar/Bal-Tycoon-Online`; health check `GET /health` |
+| `bal-tycoon-api` | Web service, runtime Node, `plan: free`, Oregon | Sin `rootDir` (se construye desde la raíz del repo); health check `GET /health` |
 | `bal-tycoon-db` | Render Postgres 16, `plan: free` | BD `nexus`, usuario `nexus`, solo red privada |
 | `bal-tycoon-kv` | Render Key Value (Redis), `plan: free` | Solo red privada, sin persistencia (plan free) |
 

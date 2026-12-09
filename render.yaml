@@ -1,6 +1,6 @@
-# Render Blueprint — Bal Tycoon Online (NEXUS) backend, plan GRATUITO.
+# Render Blueprint  Bal Tycoon Online (NEXUS) backend, plan GRATUITO.
 # Despliegue: https://render.com/deploy?repo=https://github.com/kelffren/KeloSoftware
-# Guía completa y limitaciones: Tecnologías para Despiezar/Bal-Tycoon-Online/RENDER_DEPLOY.md
+# Guia completa y limitaciones: RENDER_DEPLOY.md dentro de "Tecnologias para Despiezar/Bal-Tycoon-Online/"
 # Solo el backend (API + Socket.IO). El frontend sigue en GitHub Pages (pages.yml).
 # No hay secretos en este archivo: los JWT los genera Render (generateValue) y
 # DATABASE_URL / REDIS_URL salen de los recursos de abajo.
@@ -11,16 +11,17 @@ services:
     runtime: node
     plan: free
     region: oregon
-    rootDir: "Tecnologías para Despiezar/Bal-Tycoon-Online"
-    buildFilter: # rutas relativas a la raíz del repo
+    # Sin rootDir: Render rechaza la "i" acentuada de la carpeta del juego
+    # ("RootDir must match re ^[A-Za-z0-9-_./ ]*$"). Los comandos hacen cd con comillas.
+    buildFilter: # rutas relativas a la raiz del repo; "?" cubre la letra acentuada
       paths:
-        - "Tecnologías para Despiezar/Bal-Tycoon-Online/backend/**"
-        - "Tecnologías para Despiezar/Bal-Tycoon-Online/docker/postgres/init.sql"
-    # --include=dev: esbuild es devDependency y NODE_ENV=production la omitiría.
-    buildCommand: cd backend && npm ci --include=dev && npm run build
+        - "Tecnolog?as para Despiezar/Bal-Tycoon-Online/backend/**"
+        - "Tecnolog?as para Despiezar/Bal-Tycoon-Online/docker/postgres/init.sql"
+    # --include=dev: esbuild es devDependency y NODE_ENV=production la omitiria.
+    buildCommand: cd "Tecnologías para Despiezar/Bal-Tycoon-Online/backend" && npm ci --include=dev && npm run build
     # El plan gratis no tiene preDeployCommand: el esquema + seed (init.sql) se
-    # crea en el arranque solo si la BD está vacía; migrate() de index.ts hace el resto.
-    startCommand: cd backend && node scripts/ensure-schema.mjs && node dist/index.js
+    # crea en el arranque solo si la BD esta vacia; migrate() de index.ts hace el resto.
+    startCommand: cd "Tecnologías para Despiezar/Bal-Tycoon-Online/backend" && node scripts/ensure-schema.mjs && node dist/index.js
     healthCheckPath: /health
     autoDeployTrigger: commit
     envVars:
