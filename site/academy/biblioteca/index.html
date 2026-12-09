@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biblioteca del Inglés Esencial · KELO Academy</title>
+<meta name="description" content="Tres libros gratuitos de KELO Academy para empezar a hablar inglés: El código del inglés, El mapa completo y El secreto del inglés rápido.">
+<style>
+:root{--bg:#070d1f;--panel:#0d1730;--panel2:#111f3f;--ink:#f4f6fb;--mut:#aab6d3;--mint:#3ddc97;--gold:#d9b45b;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#16305f 0,transparent 60%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 18px 70px}
+header{display:flex;align-items:center;gap:12px;padding:8px 0 4px}
+.logo{width:44px;height:44px;border-radius:12px;background:#fff;color:#0a1128;font-weight:900;font-size:26px;display:grid;place-items:center}
+.brand{font-weight:800;letter-spacing:.14em;font-size:13px}.brand small{display:block;letter-spacing:.02em;color:var(--mut);font-weight:500}
+.back{margin-left:auto;color:var(--mint);text-decoration:none;font-weight:700;font-size:14px}
+.hero{padding:34px 0 8px}
+.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.16em;font-size:12px;text-transform:uppercase}
+h1{font-size:clamp(34px,7vw,58px);line-height:1.05;margin:10px 0 14px}
+.hero p{color:var(--mut);font-size:clamp(16px,2.6vw,20px);max-width:680px;margin:0}
+.win{margin:26px 0;background:linear-gradient(135deg,#0f2b22,#0d1730);border:1px solid rgba(61,220,151,.35);border-radius:20px;padding:22px}
+.win h2{margin:0 0 8px;font-size:22px}.win p{margin:0;color:var(--mut)}
+.win .say{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.say span{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700}
+.say b{color:var(--mint)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:30px}
+.book{background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.book img{width:100%;aspect-ratio:620/877;object-fit:cover;display:block}
+.book .body{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tag{align-self:flex-start;background:rgba(217,180,91,.16);color:var(--gold);border:1px solid rgba(217,180,91,.4);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.08em}
+.book h2{margin:0;font-size:26px;line-height:1.15}
+.sub{color:var(--mut);margin:0}
+.hook{font-size:17px;font-weight:700;margin:2px 0}
+.includes{margin:4px 0 0;padding-left:18px;color:var(--mut)} .includes li{margin:3px 0}
+.actions{margin-top:auto;display:grid;gap:10px;padding-top:14px}
+.btn{appearance:none;border:0;cursor:pointer;text-align:center;text-decoration:none;font-weight:800;font-size:16px;border-radius:14px;padding:14px 16px}
+.btn.free{background:var(--mint);color:#06251a}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.key{font-size:14px;color:var(--mut);text-align:center}.key b{color:var(--gold);letter-spacing:.1em}
+section.reader{margin-top:44px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}
+.reader h2{margin:0 0 6px;font-size:28px}.reader .lead{color:var(--mut);margin:0 0 18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+.tab.on{background:var(--gold);color:#241a02;border-color:var(--gold)}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.card h3{margin:0 0 4px;font-size:20px}.card p{color:var(--mut);margin:6px 0}
+.struct{font-size:30px;font-weight:900;color:#fff}.struct span{color:var(--mint)}
+.ex{margin:10px 0 0;padding:0;list-style:none}.ex li{padding:8px 0;border-top:1px solid var(--line)}
+.ex b{display:block}.ex span{color:var(--mut);font-size:14px}
+.step{display:flex;gap:14px}.num{flex:0 0 38px;height:38px;border-radius:50%;background:var(--gold);color:#241a02;font-weight:900;display:grid;place-items:center}
+.bridge{margin-top:44px;border:1px solid rgba(217,180,91,.4);background:linear-gradient(135deg,#1c1607,#0d1730);border-radius:24px;padding:26px}
+.bridge h2{margin:0 0 10px;font-size:28px}.bridge p{color:var(--mut)}
+.offer{margin-top:22px;background:#fff;color:#0a1128;border-radius:20px;padding:24px;display:grid;gap:6px}
+.offer .price{font-size:56px;font-weight:900;line-height:1}.offer small{color:#5a6478}
+.offer .btn{background:#0a1128;color:#fff;margin-top:12px}
+footer{color:var(--mut);font-size:13px;margin-top:36px;text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:#fff;color:#0a1128;font-weight:800;padding:14px 20px;border-radius:999px;transition:transform .3s;max-width:92vw;text-align:center;z-index:9}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:560px){.reader,.bridge{padding:18px}.book h2{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo" aria-hidden="true">K</div>
+  <div class="brand">KELO ACADEMY<small>Biblioteca del Inglés Esencial</small></div>
+  <a class="back" href="../">← Volver a Academy</a>
+</header>
+
+<div class="hero">
+  <div class="eyebrow">3 libros gratuitos · Sin palabras raras</div>
+  <h1>La biblioteca para empezar a hablar inglés</h1>
+  <p>Libros de verdad, de los que normalmente pagarías. Aquí son gratis: cada uno resuelve un problema distinto y te deja listo para entrenar en KELO Academy.</p>
+</div>
+
+<div class="win">
+  <h2>Tu victoria de 5 minutos</h2>
+  <p>Antes de elegir libro, di esto en voz alta. Ya estás hablando inglés útil:</p>
+  <div class="say">
+    <span><b>I need to</b> work</span><span><b>I can</b> learn</span><span><b>I'm gonna</b> practice today</span>
+  </div>
+</div>
+
+<main class="shelf" id="shelf"></main>
+
+<section class="reader" id="lector" aria-label="Muestra de los libros">
+  <h2>Lee una muestra ahora</h2>
+  <p class="lead">Contenido real de los libros, aquí mismo. El libro completo te lo enviamos gratis con su palabra clave.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="codigo" role="tab">El código</button>
+    <button class="tab" data-tab="mapa" role="tab">El mapa</button>
+    <button class="tab" data-tab="escucha" role="tab">Inglés rápido</button>
+  </div>
+  <div id="sample"><p class="lead">Cargando muestra…</p></div>
+</section>
+
+<section class="bridge">
+  <h2>Ya tienes el conocimiento. Ahora entrénalo.</h2>
+  <p>Los libros te dan las piezas, la ruta y el oído. Lo que un libro no puede darte es responder sin traducir, con presión de tiempo, y que te corrijan. Eso es KELO Academy: episodios cinematográficos interactivos donde decides contra el reloj, subtítulos en inglés y español, cada oración desarmada palabra por palabra y tu progreso medido.</p>
+  <div class="offer">
+    <div class="price">$1</div>
+    <strong>tus primeros 7 días en KELO Academy</strong>
+    <small>Después $30 al mes, con renovación automática. Cancela cuando quieras. Sin escasez inventada ni promesas de fluidez garantizada: entrenamiento constante, resultados reales.</small>
+    <button class="btn" id="offerBtn" type="button">Quiero entrenar con KELO Academy</button>
+    <small id="offerNote">El acceso de pago se activa muy pronto; mientras tanto, empieza gratis con los libros.</small>
+  </div>
+</section>
+
+<footer>KELO Academy · Biblioteca del Inglés Esencial · Libros 01, 10 y 03 de la colección</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const BOOKS=[
+ {id:'codigo',num:'Libro 01',img:'portada-codigo.webp',title:'El código del inglés',sub:'100 estructuras para construir miles de oraciones',hook:'Deja de memorizar oraciones. Aprende a construirlas.',key:'100',
+  includes:['100 estructuras que se repiten en todo el inglés','1.000 oraciones reales con traducción','Actividad de recuperación en cada estructura','120 páginas, cero vocabulario técnico']},
+ {id:'mapa',num:'Libro 10',img:'portada-mapa.webp',title:'El mapa completo del inglés',sub:'Todo lo que necesitas estudiar para comenzar a hablar, en el orden correcto',hook:'Si tuviera que aprender inglés desde cero, estudiaría exactamente esto y en este orden.',key:'MAPA',
+  includes:['La ruta completa en 8 etapas, en el orden correcto','240 palabras esenciales y 50 verbos fundamentales','100 bloques, 30 conversaciones y 300 preguntas','Calendario de entrenamiento de 30 días · 138 páginas']},
+ {id:'escucha',num:'Libro 03',img:'portada-escucha.webp',title:'El secreto del inglés rápido',sub:'Aprende a entender a los estadounidenses cuando hablan',hook:'¿Por qué entiendes el inglés cuando lo lees, pero no cuando un estadounidense te habla?',key:'ESCUCHA',
+  includes:['Las 5 razones por las que no entiendes al escuchar','50 expresiones reducidas: gonna, wanna, didja…','10 frases a velocidad real desarmadas pieza por pieza','Plan de entrenamiento de oído de 14 días · 57 páginas']}
+];
+const shelf=document.getElementById('shelf'),toast=document.getElementById('toast');
+function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(()=>toast.classList.remove('show'),4200)}
+for(const b of BOOKS){
+  const a=document.createElement('article');a.className='book';
+  a.innerHTML=`<img src="${b.img}" alt="Portada de ${b.title}" loading="lazy">
+   <div class="body"><span class="tag">${b.num} · GRATIS</span><h2>${b.title}</h2><p class="sub">${b.sub}</p>
+   <p class="hook">«${b.hook}»</p><ul class="includes">${b.includes.map(i=>`<li>${i}</li>`).join('')}</ul>
+   <div class="actions"><button class="btn free" type="button">Quiero el libro gratis</button>
+   <button class="btn ghost" type="button">Leer muestra</button>
+   <div class="key">Comenta <b>${b.key}</b> y te lo enviamos gratis</div></div></div>`;
+  const [free,ghost]=a.querySelectorAll('button');
+  free.onclick=()=>showToast(`Comenta ${b.key} en nuestras redes y te enviamos «${b.title}» gratis.`);
+  ghost.onclick=()=>{selectTab(b.id);document.getElementById('lector').scrollIntoView({behavior:'smooth'})};
+  shelf.append(a);
+}
+document.getElementById('offerBtn').onclick=()=>showToast('Muy pronto: $1 por 7 días. Empieza hoy con los libros gratis.');
+
+let DATA=null;
+const sample=document.getElementById('sample');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(id){
+  if(!DATA){sample.innerHTML='<p class="lead">Cargando muestra…</p>';return}
+  if(id==='codigo'){
+    sample.innerHTML=DATA.codigo.estructuras.map(e=>`<div class="card">
+      <p class="eyebrow">Estructura ${e.numero} de 100</p><h3>${esc(e.titulo)}</h3>
+      <div class="struct">${esc(e.estructura)} <span>+ la acción</span></div>
+      <p><strong>${esc(e.significado)}</strong> · ${esc(e.explicacion)}</p>
+      <ul class="ex">${e.ejemplos.map(x=>`<li><b>${esc(x.en)}</b><span>${esc(x.es)}</span></li>`).join('')}</ul></div>`).join('')
+      +'<p class="lead">Esto es solo el comienzo: el libro completo trae las 100 estructuras con 10 ejemplos cada una. Comenta <b>100</b> y te lo enviamos gratis.</p>';
+  }else if(id==='mapa'){
+    sample.innerHTML=DATA.mapa.ruta.map((r,i)=>`<div class="card step"><div class="num">${i+1}</div>
+      <div><p class="eyebrow">${esc(r.etapa)}</p><h3>${esc(r.titulo)}</h3><p>${esc(r.descripcion)}</p></div></div>`).join('')
+      +'<p class="lead">La ruta completa, con palabras, verbos, conversaciones y calendario de 30 días, está en el libro. Comenta <b>MAPA</b> y te lo enviamos gratis.</p>';
+  }else{
+    sample.innerHTML=DATA.escucha.razones.map(r=>`<div class="card"><h3>${esc(r.titulo)}</h3><p>${esc(r.texto)}</p></div>`).join('')
+      +DATA.escucha.expresiones.map(x=>`<div class="card"><div class="struct">${esc(x.suena_como)}</div>
+        <p>En el papel: <strong>${esc(x.forma_escrita)}</strong> · ${esc(x.significado)}</p>
+        <ul class="ex"><li><b>${esc(x.ejemplo_rapido)}</b><span>${esc(x.ejemplo_es)}</span></li></ul></div>`).join('')
+      +'<p class="lead">El libro completo trae las 50 expresiones y el plan de oído de 14 días. Comenta <b>ESCUCHA</b> y te lo enviamos gratis.</p>';
+  }
+}
+function selectTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===id));
+  render(id);
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>selectTab(t.dataset.tab));
+fetch('muestra.json').then(r=>r.json()).then(d=>{DATA=d;render('codigo')})
+ .catch(()=>{sample.innerHTML='<p class="lead">No se pudo cargar la muestra. Recarga la página.</p>'});
+</script>
+</body>
+</html>
