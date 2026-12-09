@@ -14,6 +14,17 @@ GitHub Pages cannot run Node.js servers or databases. You must host the backend 
 - Redis 7
 - Environment variables from `.env.example` (JWT secrets, DB password, etc.)
 
+## ✅ Ready-made: Render free plan (Blueprint)
+
+Everything is prepared in `/render.yaml` (repo root). One click, after signing in to Render:
+**https://render.com/deploy?repo=https://github.com/kelffren/KeloSoftware**
+
+Full guide (Spanish), free-tier limits (sleeps after 15 min, ~1 min cold start, free Postgres expires after
+30 days), how to wake/restart it and the exact `gh variable set` commands: [RENDER_DEPLOY.md](RENDER_DEPLOY.md).
+
+The backend now reads allowed browser origins from `CORS_ORIGIN` (comma-separated); set it to
+`https://kelffren.github.io` for the GitHub Pages frontend.
+
 ## Recommended free/cheap options
 
 1. **Render.com** (easiest)

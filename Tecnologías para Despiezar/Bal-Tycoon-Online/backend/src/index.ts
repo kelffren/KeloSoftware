@@ -29,10 +29,16 @@ const app = express();
 app.set("trust proxy", 1);
 const httpServer = createServer(app);
 
+// Allowed browser origins (comma-separated CORS_ORIGIN). Default keeps local
+// dev (http://localhost:5173). On Render set CORS_ORIGIN=https://kelffren.github.io
+// so the GitHub Pages frontend can call the API and open the Socket.IO socket.
+// Same-origin setups behind nginx (docker-compose) are unaffected.
+const allowedOrigins = env.CORS_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean);
+
 // ── Socket.io ──────────────────────────────────────────────────────
 export const io = new SocketIOServer(httpServer, {
   cors: {
-    origin: env.NODE_ENV === "production" ? false : ["http://localhost:5173"],
+    origin: allowedOrigins,
     credentials: true,
   },
   transports: ["websocket", "polling"],
@@ -41,7 +47,7 @@ export const io = new SocketIOServer(httpServer, {
 // ── Middlewares ────────────────────────────────────────────────────
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({
-  origin: env.NODE_ENV === "production" ? false : "http://localhost:5173",
+  origin: allowedOrigins,
   credentials: true,
 }));
 app.use(express.json({ limit: "1mb" }));
