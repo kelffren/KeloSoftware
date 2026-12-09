@@ -18,4 +18,39 @@ for(const [b,kind] of [['mic','audio'],['cam','video']])$(b).onclick=()=>{const 
 $('flip').onclick=async()=>{const b=$('flip');b.disabled=true;const old=stream.getVideoTracks()[0], next=facing==='user'?'environment':'user';let replacement;try{const camera=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:next}},audio:false});replacement=camera.getVideoTracks()[0];replacement.enabled=old.enabled;await pc.getSenders().find(s=>s.track===old).replaceTrack(replacement);stream.removeTrack(old);stream.addTrack(replacement);old.stop();facing=next;$('local').srcObject=stream}catch(e){replacement?.stop();status('No se pudo cambiar de cámara. La llamada continúa.')}finally{b.disabled=closed}};
 $('remote').onclick=()=>{$('remote').play().catch(()=>{})};$('share').onclick=async()=>{if(screenTrack){screenTrack.stop();await restoreCamera();return}try{const display=await navigator.mediaDevices.getDisplayMedia({video:true});screenTrack=display.getVideoTracks()[0];const sender=pc.getSenders().find(s=>s.track?.kind==='video');await sender.replaceTrack(screenTrack);$('flip').disabled=true;$('cam').disabled=true;paint('share','Dejar de compartir',true);screenTrack.onended=()=>restoreCamera().catch(e=>status(e.message))}catch(e){screenTrack?.stop();screenTrack=null;status(e.name==='NotAllowedError'?'Compartir pantalla cancelado o no permitido. La llamada continúa.':'No se pudo compartir pantalla. La llamada continúa.')}};async function restoreCamera(){if(!screenTrack)return;const track=screenTrack;screenTrack=null;track.stop();if(closed)return;await pc.getSenders().find(s=>s.track===track).replaceTrack(stream.getVideoTracks()[0]);$('flip').disabled=false;$('cam').disabled=false;paint('share','Compartir pantalla')};
 $('end').onclick=async()=>{try{await send('leave')}finally{stop();status('Reunión finalizada')}};
+/* ---- KELO Meet 1:1 dynamic layout (WhatsApp style, 2026-12-09) ----
+   Remote full-stage, local floating PiP you can drag; tapping the PiP
+   swaps who is big. Green ring on whoever is speaking (audio level).
+   Screen share takes the stage automatically. Smooth CSS transitions. */
+(function(){
+ const stage=document.querySelector('main>section:has(#remote)');if(!stage)return;
+ const localBox=$('local').parentElement,remoteBox=$('remote').parentElement;
+ localBox.id='localBox';remoteBox.id='remoteBox';
+ const style=document.createElement('style');style.textContent=`
+ #localBox,#remoteBox{transition:left .38s cubic-bezier(.22,.9,.28,1),top .38s cubic-bezier(.22,.9,.28,1),right .38s,width .38s cubic-bezier(.22,.9,.28,1),height .38s cubic-bezier(.22,.9,.28,1)}
+ #localBox{cursor:grab;touch-action:none}
+ #localBox.speaking,#remoteBox.speaking{outline:3px solid #22c55e;outline-offset:-3px}
+ section:has(#remote).swapped>div:first-child{position:absolute;inset:0;width:100%;height:100%;right:auto;top:auto;z-index:1;border:0;border-radius:0}
+ section:has(#remote).swapped>div:last-child{position:absolute;right:14px;top:14px;left:auto;inset:auto;width:clamp(96px,25%,200px);height:30%;z-index:2;border:2px solid #64748b;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #0006;cursor:pointer}
+ section:has(#remote).swapped #local{object-fit:contain}
+ @media(prefers-reduced-motion:reduce){#localBox,#remoteBox{transition:none}}`;
+ document.head.append(style);
+ let swapped=false,drag=null;
+ function setSwap(v){swapped=v;stage.classList.toggle('swapped',v);if(v){localBox.style.left=localBox.style.top=localBox.style.right=''}else if(pipPos){localBox.style.right='auto';localBox.style.left=pipPos.x+'px';localBox.style.top=pipPos.y+'px'}}
+ let pipPos=null;
+ localBox.addEventListener('pointerdown',e=>{if(swapped)return;drag={x:e.clientX,y:e.clientY,moved:false};localBox.setPointerCapture?.(e.pointerId)});
+ localBox.addEventListener('pointermove',e=>{if(!drag||swapped)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;if(!drag.moved)return;const r=stage.getBoundingClientRect(),b=localBox.getBoundingClientRect();pipPos={x:Math.min(r.width-b.width-6,Math.max(6,e.clientX-r.left-b.width/2)),y:Math.min(r.height-b.height-6,Math.max(6,e.clientY-r.top-b.height/2))};localBox.style.right='auto';localBox.style.left=pipPos.x+'px';localBox.style.top=pipPos.y+'px'});
+ localBox.addEventListener('pointerup',()=>{const moved=drag?.moved;drag=null;if(!moved)setSwap(!swapped)});
+ remoteBox.addEventListener('click',()=>{if(swapped)setSwap(false)});
+ /* Speaker ring via audio level on local + remote streams. */
+ let actx=null;const analysers=new Map();
+ function watch(id,stream){try{if(!stream?.getAudioTracks().length||analysers.has(id))return;actx??=new (window.AudioContext||window.webkitAudioContext)();const an=actx.createAnalyser();an.fftSize=512;actx.createMediaStreamSource(stream).connect(an);analysers.set(id,an)}catch{}}
+ setInterval(()=>{watch('local',stream);watch('remote',$('remote').srcObject);
+  for(const [id,an] of analysers){const buf=new Uint8Array(an.fftSize);an.getByteTimeDomainData(buf);let sum=0;for(const v of buf){const d=(v-128)/128;sum+=d*d}
+   const loud=Math.sqrt(sum/buf.length)>.035&&!(id==='local'&&!stream?.getAudioTracks()[0]?.enabled);
+   (id==='local'?localBox:remoteBox).classList.toggle('speaking',loud)}},160);
+ /* Screen share takes the stage; restoring the camera returns to WhatsApp mode. */
+ const shareBtn=$('share');let wasSwapped=false;
+ shareBtn?.addEventListener('click',()=>{setTimeout(()=>{if(screenTrack){wasSwapped=swapped;setSwap(true);localBox.querySelector('p').textContent='Tu pantalla'}else{setSwap(wasSwapped);localBox.querySelector('p').textContent='Tú'}},600)});
+})();
 </script></html>

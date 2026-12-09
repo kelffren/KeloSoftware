@@ -1018,3 +1018,15 @@ button .avatar { pointer-events: none; }
 .chat-message:hover .chat-speak, .chat-speak:focus-visible, .chat-speak[aria-pressed="true"] { opacity: 1; }
 .chat-speak[aria-pressed="true"] { color: inherit; }
 @media (hover: none) { .chat-speak { opacity: .75; } }
+
+/* KELO Meet dynamic camera layouts (2026-12-09): duo/grid/class/focus. */
+.meeting-stage.is-dynamic { position: relative; display: block; overflow: hidden; background: #0c1218; }
+.meeting-slot { position: absolute; padding: 3px; box-sizing: border-box; transition: left .38s cubic-bezier(.22,.9,.28,1), top .38s cubic-bezier(.22,.9,.28,1), width .38s cubic-bezier(.22,.9,.28,1), height .38s cubic-bezier(.22,.9,.28,1); }
+.meeting-slot .meeting-tile { width: 100%; height: 100%; cursor: pointer; border: 3px solid transparent; box-sizing: border-box; transition: border-color .15s; }
+.meeting-tile.speaking { border-color: #22c55e; box-shadow: 0 0 0 2px #22c55e66; }
+.meeting-teach { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; border-radius: 50%; background: #000a; display: grid; place-items: center; font-size: 17px; z-index: 4; border: 0; cursor: pointer; }
+.video-strip { pointer-events: none; }
+.video-tile { pointer-events: auto; cursor: pointer; transition: width .38s cubic-bezier(.22,.9,.28,1), height .38s cubic-bezier(.22,.9,.28,1), border-color .15s; }
+.video-tile.speaking { border-color: #22c55e; box-shadow: 0 0 0 2px #22c55e66; }
+.video-tile.is-focused { width: min(520px, 72vw); height: min(320px, 44vh); border-color: #38bdf8; }
+@media (prefers-reduced-motion: reduce) { .meeting-slot, .video-tile { transition: none; } }
