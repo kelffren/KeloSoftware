@@ -253,3 +253,16 @@ test('metrics: visits, rounds per visit and visit length per mode', () => {
   recordVisit(m, v, 'dark', 50000, 'start'); recordSession(m, 'dark', { total: 10, hits: 8, recovered: 0, reviews: 0, mastered: 0 }, 45000); recordVisit(m, v, 'dark', 95000, 'end');
   const d = rates(m.dark); assert.equal(d.visits, 1); assert.equal(d.perVisit, 2); assert.ok(Math.abs(d.visitMin - 95000 / 60000) < 1e-9);
 });
+
+test('ui (t83u): Apple layer is linked, animates only transform/opacity, respects reduced motion, DOBLE O NADA lives in the coin row', () => {
+  const dir = '../site/academy/time-rush/';
+  const html = readFileSync(new URL(dir + 'index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL(dir + 'ui-apple.css', import.meta.url), 'utf8');
+  assert.ok(html.indexOf('ui-apple.css') > html.indexOf('time-rush.css'), 'ui-apple.css loads after the base sheet');
+  for (const [, name, body] of css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g))
+    for (const [, props] of body.matchAll(/\{([^{}]*)\}/g))
+      for (const decl of props.split(';').filter(d => d.trim())) assert.match(decl.trim().split(':')[0], /^(transform|opacity)$/, `@keyframes ${name} animates only transform/opacity`);
+  assert.match(css, /prefers-reduced-motion:reduce/); assert.match(css, /safe-area-inset-bottom/);
+  assert.match(html, /class="dk-only dk-bar">.*id="dkDouble"[^>]*><\/button><\/div>/, 'double sits inside the coin row');
+  assert.doesNotMatch(html, /class="dk-only dk-double"/, 'no longer absolute over the stage');
+});

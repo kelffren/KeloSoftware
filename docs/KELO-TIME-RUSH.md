@@ -284,6 +284,19 @@ Motivo: «ponles todas, queremos experimentar qué tan adictivo podemos hacerlo�
 | 49 | Pausa inteligente con premio de despedida | t82u | `pauseOffer() + #dkPause` | |
 
 
+## Interfaz estilo Apple (t83u)
+
+Capa visual `site/academy/time-rush/ui-apple.css`, cargada después de `time-rush.css`, más un poco de JS de presentación (`ui.mjs`). No cambia ninguna regla del juego: las 49 funciones Dark, el núcleo de aprendizaje (45 s, corrección sin parar el reloj, recuperación, memoria) y las fichas ficticias siguen igual.
+
+- **Jerarquía.** Una sola acción principal, **JUGAR**, en una cápsula grande con un brillo que respira. Lo demás va en tarjetas de vidrio (`backdrop-filter`, translucidez, borde de 0,5 px, sombra suave). En la intro Dark se ven 4 bloques: título + JUGAR, tarjeta de estado (fichas y vidas), control segmentado y carrusel.
+- **Dark, pestaña Jugar.** Carrusel horizontal con *scroll-snap*: racha, ruleta, cofre diario, reto, peligro, potenciadores… Cada uno es una tarjeta. El desplazamiento es interno, así que la página no tiene scroll horizontal.
+- **Cofres, Progreso y Tienda.** Hojas inferiores al estilo iOS, con asa, título, botón «Listo» (`data-testid=sheet-close-<pane>`), fondo velado (`#dkScrim`, cierra al tocarlo) y Escape. Tienen su propio scroll (`overscroll-behavior: contain`), así que se acabó el scroll raro de la página. Las hojas se mueven a `<body>` para que ningún ancestro con `transform` o `backdrop-filter` las recorte.
+- **DOBLE O NADA.** Ahora vive en la fila de fichas (`.dk-bar`) y sustituye a la barra del cofre durante el frenesí (`:has`). Ya no pisa ES/EN/OÍDO; el test de navegador lo comprueba con las cajas de los dos elementos.
+- **Tipografía.** `system-ui` (SF Pro en iPhone), pesos 500/600/700/800, números tabulares, radios de 14, 20 y 28 px.
+- **Movimiento.** Muelle (`linear()` con *fallback* `cubic-bezier`) en los botones que se encogen al pulsar, en el pop del multiplicador y en el final. Hay transición de pantalla (opacidad + escala), entradas escalonadas, contadores que ruedan (`roll()`: fichas y puntuación final), hojas que suben con la curva de iOS, ruleta con curva de desaceleración larga, cofre que «carga» con un pulso de escala y partículas más finas. Solo se animan `transform` y `opacity` (lo comprueba un test de node), así que el iPhone mantiene 60 fps.
+- **Temas.** Ético es claro (fondo #F2F2F7, tinta #1D1D1F, colores de sistema de iOS en las respuestas, multiplicador oscuro que se colorea según el nivel de fuego). Dark es negro con aurora neón y oro tipo Apple Arcade, sin parpadeos de feria: el frenesí es un borde que respira en el escenario.
+- **Accesibilidad y rendimiento.** Con `prefers-reduced-motion` todo queda prácticamente instantáneo y la aurora se detiene. Se respetan las safe areas (las hojas usan `safe-area-inset-bottom`). En iPhone 13 (390×664) el juego Dark cabe sin scroll; lo comprueba `time-rush-browser.py`, también durante el frenesí. El sonido de efectos baja a 0,42. No se depende de la vibración.
+
 ## Próximas iteraciones
 - Clips gTTS para todo el corpus, para no depender del sintetizador del sistema.
 - Enlace desde la portada de Academy.

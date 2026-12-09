@@ -4,6 +4,7 @@ import { createGame, ask, answer, finish, left, MULT, TIERS, MODES, DURATION } f
 import { createMemory, isMastered } from './memory.mjs';
 import * as audio from './audio.mjs';
 import * as fx from './fx.mjs';
+import { roll } from './ui.mjs';
 import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
@@ -71,7 +72,7 @@ function loop() {
     if (!g?.running) return;
     const ms = left(g, performance.now()), s = ms / 1000;
     $('time').textContent = s.toFixed(1);
-    const col = s > 15 ? 'var(--ok)' : s > 5 ? '#FFD166' : 'var(--bad)'; $('time').style.color = col; $('bar').style.color = col;
+    const col = s > 15 ? 'var(--ok)' : s > 5 ? 'var(--warn, #FFD166)' : 'var(--bad)'; $('time').style.color = col; $('bar').style.color = col;
     $('bar').style.transform = `scaleX(${ms / DURATION})`;
     audio.music(true, g.fire); mode.tick(g, performance.now());
     if (ms <= 0) { end(true); return; }
@@ -87,7 +88,7 @@ function nextQuestion() {
   $('prompt').textContent = q.mode === 2 ? '🔊 Escucha' : q.mode === 1 ? it.es : it.en;
   $('prompt').lang = q.mode === 1 ? 'es' : 'en';
   $('answers').replaceChildren(...q.options.map((o, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = q.mode === 1 ? o.en : o.es; b.style.background = COLORS[i]; b.dataset.i = i;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = q.mode === 1 ? o.en : o.es; b.style.background = `var(--a${i}, ${COLORS[i]})`; b.dataset.i = i;
     b.addEventListener('pointerdown', e => { e.preventDefault(); pick(i, b); }); b.addEventListener('click', () => pick(i, b)); // pointerdown = instant on iPhone
     return b;
   }));
@@ -133,7 +134,7 @@ function pick(i, b) {
 }
 function feedback(text, cls) { $('feedback').textContent = text; $('feedback').className = 'tr-feedback ' + cls; }
 function renderFire(msg) {
-  const c = FIRE[g.fire]; $('multi').textContent = '×' + MULT[g.fire]; $('multi').style.color = c; $('multi').style.textShadow = `0 0 ${g.fire * 10 + 4}px ${c}`;
+  const c = FIRE[g.fire]; $('multi').textContent = '×' + MULT[g.fire]; $('multi').dataset.fire = g.fire; $('multi').style.color = c; $('multi').style.textShadow = `0 0 ${g.fire * 10 + 4}px ${c}`;
   $('hype').textContent = msg || TIERS[g.fire];
 }
 function render() {
@@ -148,7 +149,7 @@ function end(timeUp) {
   recordSession(metrics, g.mode, s, played); recordVisit(metrics, visit, g.mode, Date.now(), 'end'); writeJSON(MKEY, metrics);
   if (s.score > (saved.best || 0)) { saved.best = s.score; $('endKicker').textContent = '¡NUEVO RÉCORD!'; fx.rain(100); } else $('endKicker').textContent = timeUp ? 'Tiempo' : 'Sesión terminada';
   persist(); $('best').textContent = saved.best || 0;
-  $('endScore').textContent = s.score;
+  $('endScore').dataset.v = 0; roll($('endScore'), s.score, { ms: 700 });
   $('stats').replaceChildren(...[[s.hits + '/' + s.total, 'aciertos'], [Math.round(s.accuracy * 100) + '%', 'precisión'], [s.recovered, 'errores recuperados'], [s.reviews, 'repasos recordados'], [s.newSeen, 'nuevas vistas'], [s.mastered, 'dominadas hoy']]
     .map(([v, l]) => { const li = document.createElement('li'); li.innerHTML = '<b></b>'; li.firstChild.textContent = v; li.append(l); return li; }));
   $('retained').textContent = `Memoria demostrada: ${s.retainedPerMin} por minuto (recuperadas + repasos + dominadas).`;

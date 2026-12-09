@@ -83,7 +83,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1200)
     assert 'Cofre' in pg.locator('[data-testid=chest-out]').inner_text()
     assert int(pg.locator('#dkCoins').inner_text().replace('.', '')) != coins0
-    pg.locator('[data-tab=play]').tap()
+    pg.locator('[data-testid=sheet-close-chests]').tap()
     pg.locator('[data-testid=start]').tap(); pg.wait_for_selector('#answers button')
     assert pg.locator('[data-testid=slot]').is_visible()
     # v2 (t81u): visible chest bar, 3 session goals, live rank, everything fits one iPhone screen
@@ -162,6 +162,9 @@ with sync_playwright() as p:
     pg.evaluate('window.__skip(35500)'); pg.wait_for_function("document.body.classList.contains('dk-frenzy')", timeout=3000); pg.wait_for_timeout(120)
     assert 'FRENES' in pg.locator('[data-testid=flash]').inner_text(), pg.locator('[data-testid=flash]').inner_text()
     assert pg.locator('[data-testid=double]').is_visible(), 'double or nothing in the last 10 s'
+    d, r = pg.locator('[data-testid=double]').bounding_box(), pg.locator('.tr-reels').bounding_box()
+    assert d['y'] + d['height'] <= r['y'] or d['y'] >= r['y'] + r['height'], 'double or nothing does not overlap ES/EN/OÍDO (t83u)'
+    assert pg.evaluate('document.documentElement.scrollHeight') <= pg.evaluate('innerHeight') + 2, 'frenzy game fits (t83u)'
     pg.locator('[data-testid=double]').tap(); pg.wait_for_timeout(150)
     assert 'DOBLE' in pg.locator('[data-testid=dark-msg]').inner_text() or 'NADA' in pg.locator('[data-testid=dark-msg]').inner_text()
     pg.evaluate('window.__skip(5000)'); pg.wait_for_function("document.body.classList.contains('dk-final')", timeout=3000)
@@ -182,10 +185,12 @@ with sync_playwright() as p:
     assert 'fichas' in pg.locator('[data-testid=wheel-out]').inner_text(); pg.locator('[data-testid=wheel-close]').tap()
     assert pg.locator('[data-testid=wheel-btn]').is_disabled()
     # progress tab (path, pass, league, garden) and shop (n.º 48)
-    pg.locator('[data-testid=tab-prog]').tap()
+    pg.locator('[data-testid=tab-prog]').tap(); pg.wait_for_timeout(200)
     for k, w in [('path', 'Camino'), ('pass', 'Pase'), ('league', 'Liga'), ('garden', 'Jard')]: assert w in pg.locator(f'[data-testid={k}]').inner_text(), k
+    pg.locator('[data-testid=sheet-close-prog]').tap(); pg.wait_for_timeout(200)
     pg.locator('[data-testid=tab-shop]').tap(); pg.locator('[data-testid=skin-espacio]').tap(); assert '✓' in pg.locator('[data-testid=skin-espacio]').inner_text()
-    pg.locator('[data-tab=play]').tap()
+    pg.locator('[data-testid=sheet-close-shop]').tap(); pg.wait_for_timeout(200)
+    assert pg.locator('#dkScrim').is_hidden() and pg.locator('.dk-sheet:not([hidden])').count() == 0, 'sheets close (t83u)'
     # n.º 27 booster: shield bought before the round
     pg.locator('[data-testid=booster-shield]').tap(); c0 = int(pg.locator('#dkCoins').inner_text().replace('.', ''))
     pg.locator('[data-testid=start]').tap(); pg.wait_for_selector('#answers button')

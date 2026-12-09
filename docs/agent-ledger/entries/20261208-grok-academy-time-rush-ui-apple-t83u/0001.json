@@ -1,0 +1,28 @@
+{
+  "task": "20261208-grok-academy-time-rush-ui-apple-t83u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/time-rush-ui-apple-t83u",
+  "base": "e8f76700b643f4865dea8c435b7cd02b8cf48d81",
+  "summary": "Rediseño de interfaz estilo Apple (iOS/visionOS) de KELO Time Rush en ambos modos: vidrio, muelles, hojas inferiores, carrusel, contadores; arreglar el solape de DOBLE O NADA y el scroll de Cofres/Progreso/Tienda.",
+  "paths": [
+    "site/academy/time-rush/",
+    "docs/KELO-TIME-RUSH.md",
+    "docs/agent-ledger/entries/20261208-grok-academy-time-rush-ui-apple-t83u/",
+    "tests/time-rush.test.mjs",
+    "tests/time-rush-browser.py"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-dark-all49-t82u"
+  ],
+  "next": "CSS ui-apple, JS mínimo, tests, PR",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T01:27:28.260Z",
+  "previous": null
+}
