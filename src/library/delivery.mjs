@@ -1,0 +1,241 @@
+// KELO Library · Motor de entrega de libros gratuitos (workflow completo)
+//
+// GUÍA RÁPIDA (60 segundos)
+// --------------------------
+// Qué hace: recibe el formulario de la landing, guarda el contacto (best-effort),
+// firma un enlace de entrega personal (HMAC, 30 días), envía el correo si hay
+// proveedor conectado y SIEMPRE devuelve la descarga en la misma respuesta.
+// Principio: el libro llega aunque falle Supabase, aunque no haya correo y
+// aunque el correo falle. Nunca se finge un envío: emailStatus dice la verdad.
+//
+// Dónde vive: se monta en server.mjs (Render) junto a mountMeet/mountPvp.
+//   import {mountLibrary, createResendSender} from './src/library/delivery.mjs';
+//   mountLibrary(app,{secret,saveLead,sendEmail:createResendSender(process.env),whatsappUrl});
+// Sin dependencias nuevas: solo node:crypto y fetch global.
+//
+// Rutas (todas JSON, Cache-Control: no-store):
+//   POST /library-api/lead            formulario → {ok,book,downloadUrl,deliveryUrl,emailStatus,saved}
+//   GET  /library-api/delivery/:token enlace del correo → {book,downloadUrl} | 410
+//   POST /library-api/resend          {email,book} → respuesta genérica siempre
+//   GET  /library-api/health          {ok,emailProvider,whatsapp,books}
+//
+// Seguridad: honeypot, rate limit por IP y por correo, token firmado con
+// timingSafeEqual, el correo nunca se expone en respuestas de terceros y
+// /resend no revela si un correo existe.
+import {createHmac, randomUUID, timingSafeEqual} from 'node:crypto';
+
+/** Base pública de los PDF ligeros (versiones teléfono) en el repo. */
+const RAW_BASE = 'https://raw.githubusercontent.com/kelffren/KeloSoftware/main/libros/';
+/** Landing pública: el enlace de entrega del correo apunta aquí con ?entrega=TOKEN. */
+const LANDING = 'https://kelffren.github.io/KeloSoftware/kelobiblioteca/';
+
+/**
+ * Catálogo de libros gratuitos de captación. Única fuente de verdad del servidor:
+ * el cliente trae su copia mínima solo para el fallback sin backend.
+ * `file` = PDF ligero para teléfono; `size` = tamaño aproximado para la UI.
+ */
+export const BOOKS = [
+  {slug:'el-codigo-del-ingles', title:'El Código del Inglés', keyword:'100', pages:120,
+   file:'libro-01-el-codigo-del-ingles-telefono.pdf', size:'8.4 MB',
+   cover:'https://kelffren.github.io/KeloSoftware/academy/biblioteca/portada-codigo.webp',
+   tagline:'100 estructuras para construir miles de oraciones.'},
+  {slug:'el-mapa-completo', title:'El Mapa Completo del Inglés', keyword:'MAPA', pages:138,
+   file:'libro-10-el-mapa-completo-del-ingles-telefono.pdf', size:'8.7 MB',
+   cover:'https://kelffren.github.io/KeloSoftware/academy/biblioteca/portada-mapa.webp',
+   tagline:'Todo lo que necesitas estudiar, en el orden correcto.'},
+  {slug:'el-secreto-del-ingles-rapido', title:'El Secreto del Inglés Rápido', keyword:'ESCUCHA', pages:57,
+   file:'libro-03-el-secreto-del-ingles-rapido-telefono.pdf', size:'3.2 MB',
+   cover:'https://kelffren.github.io/KeloSoftware/academy/biblioteca/portada-escucha.webp',
+   tagline:'Entiende a los estadounidenses a velocidad real.'},
+];
+const bySlug = slug => BOOKS.find(b => b.slug === slug) || null;
+/** Vista pública de un libro (sin campos internos) + URL de descarga directa. */
+const publicBook = b => ({slug:b.slug, title:b.title, keyword:b.keyword, pages:b.pages,
+  size:b.size, cover:b.cover, tagline:b.tagline, downloadUrl:RAW_BASE + b.file});
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const clean = (v, max=200) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------------- Token de entrega firmado (HMAC-SHA256) ----------------
+   Formato: base64url(JSON{book,email,exp}) + '.' + base64url(HMAC).
+   No guarda estado en el servidor: verificar = recalcular la firma.       */
+const TOKEN_TTL_MS = 30 * 24 * 3600 * 1000; // 30 días
+export function signDeliveryToken({book, email}, secret, now = Date.now()) {
+  const payload = Buffer.from(JSON.stringify({book, email, exp: now + TOKEN_TTL_MS})).toString('base64url');
+  const sig = createHmac('sha256', secret).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+/** Devuelve {book,email,exp} si la firma y la caducidad son válidas; si no, null. */
+export function verifyDeliveryToken(token, secret, now = Date.now()) {
+  if (typeof token !== 'string' || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expected = createHmac('sha256', secret).update(payload).digest();
+  let given; try { given = Buffer.from(sig, 'base64url'); } catch { return null; }
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!bySlug(data.book) || typeof data.exp !== 'number' || data.exp < now) return null;
+    return data;
+  } catch { return null; }
+}
+
+/* ---------------- Correo de entrega ----------------
+   HTML sencillo premium editorial (crema/verde/dorado, serif). Sin promesas
+   falsas: dice exactamente lo que hay. WhatsApp solo si existe URL; si no,
+   el enlace de entrega es la alternativa privada.                          */
+export function buildEmail({name, book, deliveryUrl, whatsappUrl}) {
+  const first = clean(name, 60).split(' ')[0] || 'Hola';
+  const subject = '🎁 Tu libro gratis de inglés está listo';
+  const wa = whatsappUrl
+    ? `<p style="margin:0 0 18px;line-height:1.65">Y si quieres practicar con más gente que está aprendiendo como tú, entra a nuestra comunidad de WhatsApp (gratis, sin compromiso):<br><a href="${esc(whatsappUrl)}" style="color:#263D30;font-weight:700">Entrar a la comunidad →</a><br><span style="color:#756C5E;font-size:14px">¿Prefieres no entrar en ningún grupo? No hace falta: tu enlace de arriba es privado y el libro es tuyo igual.</span></p>`
+    : `<p style="margin:0 0 18px;line-height:1.65">Guarda este correo: tu enlace es privado y funciona durante 30 días, por si cambias de teléfono.</p>`;
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#F5F0E6;font-family:Georgia,'Times New Roman',serif;color:#25241F">
+<div style="max-width:560px;margin:0 auto;padding:36px 22px">
+  <p style="letter-spacing:.3em;font-size:11px;color:#B59A69;font-weight:700;font-family:Arial,sans-serif">KELO LIBRARY · BIBLIOTECA DEL INGLÉS ESENCIAL</p>
+  <h1 style="font-size:34px;line-height:1.1;margin:14px 0 10px">🎁 Tu libro está listo, ${esc(first)}</h1>
+  <p style="line-height:1.65;margin:0 0 8px">Aquí tienes <strong>${esc(book.title)}</strong> (${book.pages} páginas). ${esc(book.tagline)} Es la edición completa y gratuita, en PDF ligero para leer en tu teléfono (${book.size}).</p>
+  <p style="text-align:center;margin:28px 0"><a href="${esc(deliveryUrl)}" style="display:inline-block;background:#263D30;color:#F5F0E6;text-decoration:none;padding:17px 34px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:15px">DESCARGAR MI LIBRO</a></p>
+  ${wa}
+  <hr style="border:0;border-top:1px solid #E3DCCB;margin:26px 0">
+  <p style="line-height:1.65;margin:0 0 6px"><strong>¿Y después del libro?</strong> El libro te da el conocimiento; KELO Academy te lo entrena contra el reloj, con episodios interactivos y progreso medido. Cuando quieras, empieza aquí: <a href="https://kelffren.github.io/KeloSoftware/academy/biblioteca/" style="color:#263D30;font-weight:700">KELO Academy →</a></p>
+  <p style="color:#756C5E;font-size:13px;line-height:1.6;margin:18px 0 0">Recibiste este correo porque pediste este libro gratis en KELO Library. Sin tarjeta, sin suscripción obligatoria.</p>
+</div></body></html>`;
+  const text = `🎁 Tu libro está listo, ${first}\n\n${book.title} (${book.pages} páginas) — edición completa y gratuita, PDF ligero para tu teléfono (${book.size}).\nDescárgalo aquí: ${deliveryUrl}\n${whatsappUrl ? `\nComunidad de WhatsApp (opcional): ${whatsappUrl}\nSi prefieres no entrar en ningún grupo, tu enlace es privado y el libro es tuyo igual.\n` : '\nGuarda este correo: tu enlace funciona durante 30 días.\n'}\n¿Y después del libro? Entrénalo en KELO Academy: https://kelffren.github.io/KeloSoftware/academy/biblioteca/\n\nRecibiste este correo porque pediste este libro gratis en KELO Library.`;
+  return {subject, html, text};
+}
+
+/**
+ * Remitente con Resend (gratis hasta 3.000 correos/mes). Si faltan
+ * RESEND_API_KEY o LIBRARY_FROM devuelve null = «sin proveedor» y el
+ * workflow responde pending_provider sin fingir el envío.
+ * fetchImpl inyectable para tests.
+ */
+export function createResendSender(env = process.env, fetchImpl = fetch) {
+  const key = env.RESEND_API_KEY, from = env.LIBRARY_FROM;
+  if (!key || !from) return null;
+  return async ({to, subject, html, text}) => {
+    const r = await fetchImpl('https://api.resend.com/emails', {
+      method:'POST',
+      headers:{Authorization:`Bearer ${key}`, 'Content-Type':'application/json'},
+      body:JSON.stringify({from, to:[to], subject, html, text}),
+      signal:AbortSignal.timeout(10000),
+    });
+    if (!r.ok) throw new Error('Resend ' + r.status);
+    return r.json().catch(() => ({}));
+  };
+}
+
+/* ---------------- Rate limit sencillo en memoria ---------------- */
+function limiter(max, windowMs, now) {
+  const hits = new Map();
+  return key => {
+    const t = now(), list = (hits.get(key) || []).filter(x => t - x < windowMs);
+    if (list.length >= max) { hits.set(key, list); return false; }
+    list.push(t); hits.set(key, list);
+    if (hits.size > 5000) for (const [k, v] of hits) if (!v.some(x => t - x < windowMs)) hits.delete(k);
+    return true;
+  };
+}
+
+/**
+ * Monta las rutas de entrega en la app Express existente.
+ * @param {object} app            app de Express (ya con express.json y CORS)
+ * @param {object} opts
+ * @param {string} opts.secret    secreto HMAC (LIBRARY_SECRET o ADMIN_KEY)
+ * @param {Function} [opts.saveLead]  async (lead) => void; si lanza, se ignora
+ * @param {Function} [opts.sendEmail] async ({to,subject,html,text}); null = sin proveedor
+ * @param {string} [opts.whatsappUrl] enlace comunidad; vacío = no se menciona
+ * @param {Function} [opts.now]   reloj inyectable para tests
+ */
+export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = '', now = Date.now} = {}) {
+  if (!secret || secret.length < 16) throw new Error('mountLibrary: secret de 16+ caracteres requerido');
+  const ipLimit = limiter(10, 10 * 60 * 1000, now);      // 10 envíos / 10 min por IP
+  const emailLimit = limiter(5, 24 * 3600 * 1000, now);   // 5 libros / día por correo
+  const resendLimit = limiter(3, 60 * 60 * 1000, now);    // 3 reenvíos / hora por IP+correo
+  const memory = []; // respaldo si saveLead falla: el lead no se pierde en silencio total
+  const ipOf = q => (q.get?.('x-forwarded-for')?.split(',').at(-1)?.trim()) || q.ip || 'unknown';
+  const noStore = s => s.set('Cache-Control', 'no-store');
+
+  /** Entrega completa para un lead válido: guardar + firmar + correo (todo best-effort salvo la descarga). */
+  async function deliver(lead) {
+    const book = bySlug(lead.book);
+    let saved = 'memory';
+    if (saveLead) { try { await saveLead(lead); saved = 'supabase'; } catch { /* nunca bloquea */ } }
+    if (saved === 'memory') memory.push(lead);
+    const token = signDeliveryToken({book:book.slug, email:lead.email}, secret, now());
+    const deliveryUrl = `${LANDING}?entrega=${token}`;
+    let emailStatus = 'pending_provider';
+    if (sendEmail) {
+      try {
+        const mail = buildEmail({name:lead.name, book, deliveryUrl, whatsappUrl});
+        await sendEmail({to:lead.email, ...mail});
+        emailStatus = 'sent';
+      } catch { emailStatus = 'failed'; }
+    }
+    return {ok:true, book:publicBook(book), downloadUrl:RAW_BASE + book.file,
+            deliveryUrl, emailStatus, saved, whatsappUrl: whatsappUrl || null};
+  }
+
+  app.post('/library-api/lead', async (q, s) => {
+    noStore(s);
+    const b = q.body || {};
+    if (clean(b.website)) return s.status(400).json({error:'No pudimos procesar el registro.'}); // honeypot
+    const name = clean(b.name, 120), email = clean(b.email, 200).toLowerCase();
+    const book = bySlug(clean(b.book, 80));
+    if (name.length < 2) return s.status(400).json({error:'Escribe tu nombre para personalizar tu entrega.'});
+    if (!EMAIL_RE.test(email)) return s.status(400).json({error:'Revisa tu correo: parece incompleto.'});
+    if (!book) return s.status(400).json({error:'Ese libro no está en el catálogo gratuito.'});
+    if (!ipLimit(ipOf(q))) return s.status(429).json({error:'Demasiados intentos. Espera unos minutos.'});
+    if (!emailLimit(email)) return s.status(429).json({error:'Ya pediste varios libros hoy con este correo. Revisa tu bandeja o vuelve mañana.'});
+    const lead = {
+      id: randomUUID(), name, email, book: book.slug,
+      platform: clean(b.platform, 120) || clean(b.utm?.utm_source, 120) || 'directo',
+      campaign: clean(b.campaign, 120) || clean(b.utm?.utm_campaign, 120),
+      video_id: clean(b.video_id, 120) || clean(b.utm?.utm_content, 120),
+      utm: (b.utm && typeof b.utm === 'object') ? Object.fromEntries(
+        Object.entries(b.utm).filter(([k]) => k.startsWith('utm_')).slice(0, 8)
+          .map(([k, v]) => [k, clean(String(v), 200)])) : {},
+      marketing_consent: b.consent === true,
+      consent_at: new Date(now()).toISOString(), consent_version: 'v1-2026-12-09',
+      email_status: sendEmail ? 'queued' : 'pending_provider',
+      created_at: new Date(now()).toISOString(),
+    };
+    return s.json(await deliver(lead));
+  });
+
+  app.get('/library-api/delivery/:token', (q, s) => {
+    noStore(s);
+    const data = verifyDeliveryToken(q.params.token, secret, now());
+    if (!data) return s.status(410).json({
+      error:'Este enlace de entrega ya no es válido o caducó. Pide tu libro otra vez gratis en la página principal.'});
+    const book = bySlug(data.book);
+    return s.json({ok:true, book:publicBook(book), downloadUrl:RAW_BASE + book.file,
+                   whatsappUrl: whatsappUrl || null});
+  });
+
+  app.post('/library-api/resend', async (q, s) => {
+    noStore(s);
+    const email = clean(q.body?.email, 200).toLowerCase();
+    const book = bySlug(clean(q.body?.book, 80));
+    // Respuesta genérica SIEMPRE: no revela si el correo existe ni si el libro es válido.
+    const generic = {ok:true, message:'Si ese correo pidió este libro, te reenviamos el enlace. Revisa tu bandeja, Spam y Promociones.'};
+    if (!EMAIL_RE.test(email) || !book) return s.json(generic);
+    if (!resendLimit(ipOf(q) + '|' + email)) return s.json(generic);
+    if (sendEmail) {
+      const token = signDeliveryToken({book:book.slug, email}, secret, now());
+      try {
+        const mail = buildEmail({name:'', book, deliveryUrl:`${LANDING}?entrega=${token}`, whatsappUrl});
+        await sendEmail({to:email, ...mail});
+      } catch { /* genérico también si el proveedor falla */ }
+    }
+    return s.json(generic);
+  });
+
+  app.get('/library-api/health', (q, s) => {
+    noStore(s);
+    s.json({ok:true, emailProvider:!!sendEmail, whatsapp:!!whatsappUrl,
+            books:BOOKS.map(b => b.slug), memoryLeads:memory.length});
+  });
+  return {memory};
+}
