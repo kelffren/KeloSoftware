@@ -25,7 +25,11 @@ export function mountMeet(app,adminKey){
  app.post('/meet-api/:id/mesh/join',(q,s)=>{
   const {r,role}=q.meet;const now=Date.now();
   r.mesh??=new Map();for(const [id,p] of r.mesh)if(now-p.seen>45000)r.mesh.delete(id);
-  if(r.mesh.size>=5||role==='guest'&&[...r.mesh.values()].filter(p=>p.role==='guest').length>=4||role==='host'&&[...r.mesh.values()].some(p=>p.role==='host'))return s.sendStatus(409);
+  // Reconnecting host (reload, app update, dropped tab) replaces its previous
+  // session instead of being locked out with 409 until the stale entry expires.
+  // Safe: reaching here already required the room's host key.
+  if(role==='host')for(const [id,p] of r.mesh)if(p.role==='host')r.mesh.delete(id);
+  if(r.mesh.size>=5||role==='guest'&&[...r.mesh.values()].filter(p=>p.role==='guest').length>=4)return s.sendStatus(409);
   const id=token(),session=token();r.mesh.set(id,{role,session,seen:now,queue:[],seq:0,guardian:null});
   s.json({participant:id,session});
  });
