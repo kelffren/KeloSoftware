@@ -1,0 +1,34 @@
+{
+  "task": "20261209-muse-camille-navarro-landing-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/camille-navarro-landing",
+  "base": "bd7a6f14569ef855b16a241ca836e3f606cad7eb",
+  "summary": "Landing Camille Navarro publicada: hero fiel a captura, portada CSS ciruela, secciones ancladas, responsive",
+  "paths": [
+    "site/camille-navarro/index.html",
+    "docs/agent-ledger/",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "Barra superior editorial con edición, marca y enlaces THE BOOK/THE AUTHOR/PRE-ORDER",
+    "Portada CSS morado ciruela con marco fino, título, subtítulo y edición",
+    "Columna derecha: píldora fecha, titular serif con love en itálica malva, lede, datos imprint/formats/pages, botón Reserve Your Copy y secundario Read an Excerpt (inferido, captura cortada)",
+    "Secciones mínimas coherentes The Book / The Author / Pre-Order; móvil portada arriba"
+  ],
+  "undone": [
+    "Preventa real sin conectar: botón ancla a #pre-order"
+  ],
+  "tests": [
+    "Verificación en main por API tras merge",
+    "HEAD a URL pública de GitHub Pages"
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Confirmación visual del fundador; conectar preventa si lo pide",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T15:38:07.981Z",
+  "previous": "aeb953332e3293d7c5d91e97a0def5bfb21ab574bcf051bd1ebcd4f5fa969b78"
+}

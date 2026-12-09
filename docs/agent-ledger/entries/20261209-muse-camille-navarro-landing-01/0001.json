@@ -1,0 +1,23 @@
+{
+  "task": "20261209-muse-camille-navarro-landing-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/camille-navarro-landing",
+  "base": "bd7a6f14569ef855b16a241ca836e3f606cad7eb",
+  "summary": "Landing Camille Navarro fiel a captura del fundador en site/camille-navarro/",
+  "paths": [
+    "site/camille-navarro/index.html",
+    "docs/agent-ledger/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Publicar, merge a main y verificar URL de GitHub Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T15:38:07.981Z",
+  "previous": null
+}
