@@ -27,6 +27,18 @@ function courseTile(c,state,onOpen){
   tile.append(top,body,hit);return tile;
 }
 
+/* Biblioteca del Inglés Esencial: 3 libros gratuitos (embudo editorial) */
+function bibliotecaCard(){
+  const card=el('article',undefined,'ac-continue');
+  const text=el('div',undefined,'ac-continue-text');
+  text.append(el('p','3 libros gratuitos','ac-kicker'),
+    el('h3','Biblioteca del Inglés Esencial'),
+    el('p','El código del inglés · El mapa completo · El secreto del inglés rápido. Lee una muestra y pide el libro gratis.','ac-meta'));
+  const go=btn(undefined,()=>{location.href='./biblioteca/'},'ac-cta');
+  go.append(icon('play',18),el('span','Abrir la biblioteca'));
+  card.append(text,go);return card;
+}
+
 export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMas}){
   const page=el('div',undefined,'ac-explore');box.append(page);
   page.append(el('h1','Explorar','ac-title'));
@@ -40,6 +52,7 @@ export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMa
   panel.append(sort,only);page.append(panel);
   /* one English course (t66u): replaces the «Continúa aprendiendo», «Entrenamiento interactivo» and «Serie interactiva» cards */
   page.append(el('h2','Tu curso de inglés','ac-h2'),ganarMasCard(state,{onOpen:openGanarMas}));
+  page.append(el('h2','Biblioteca gratuita','ac-h2'),bibliotecaCard());
   /* chips + grid */
   const head=el('div',undefined,'ac-row');head.append(el('h2','Explora cursos','ac-h2'));
   const all=btn(undefined,()=>{ui.group='Todos';ui.query='';ui.onlyStarted=false;input.value='';box1.checked=false;paint();grid.scrollIntoView({block:'nearest'})},'ac-link');all.append(el('span','Ver todos'),icon('next',16));head.append(all);page.append(head);
