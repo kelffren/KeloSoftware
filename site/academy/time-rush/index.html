@@ -32,6 +32,7 @@
       <button class="dk-btn" id="dkSave" type="button" hidden data-testid="save-streak">Salvar racha · 300 🪙</button>
       <p class="dk-happy" id="dkHappy" hidden></p>
       <div class="dk-row"><button class="dk-btn gold" id="dkDaily" type="button" data-testid="daily-chest"></button><button class="dk-btn" id="dkChest" type="button" data-testid="chest">Abrir cofre · 200 🪙</button></div>
+      <button class="dk-btn gold" id="dkReadyI" type="button" hidden data-testid="ready-chest-i"></button>
       <p class="dk-chestout" id="dkChestOut" hidden data-testid="chest-out"></p>
       <p class="dk-badges" id="dkBadges"></p>
     </div>
@@ -50,8 +51,11 @@
       <div class="tr-clock"><b id="time" data-testid="time">45.0</b><i><span id="bar"></span></i></div>
       <div><small>PRECISIÓN</small><b id="acc">—</b></div>
     </div>
-    <div class="dk-only dk-bar"><span>🪙 <b id="dkCoinsG">0</b></span><span class="dk-flash" id="dkFlash" hidden data-testid="flash"></span></div>
+    <div class="dk-only dk-bar"><span>🪙 <b id="dkCoinsG">0</b></span><div class="dk-chestbar" id="dkChestBar" data-testid="chest-bar"><i><span id="dkChestFill"></span></i><small id="dkChestL"></small></div></div>
+    <div class="dk-only dk-goals" id="dkGoals" data-testid="goals"></div>
+    <p class="dk-only dk-rank" id="dkRank" data-testid="rank"></p>
     <div class="tr-stage" id="stage">
+      <span class="dk-only dk-flash" id="dkFlash" hidden data-testid="flash"></span>
       <div class="tr-multi" id="multi" data-testid="multi">×1</div>
       <div class="tr-hype" id="hype">CALENTANDO</div>
       <div class="dk-only dk-slot" id="dkSlot" data-testid="slot"><span>7️⃣</span><span>7️⃣</span><span>7️⃣</span></div>
@@ -77,6 +81,9 @@
     <p class="tr-retained" id="retained"></p>
     <button class="tr-go et-only" id="again" data-testid="again">OTRA VEZ</button>
     <div class="dk-only dk-end">
+      <div class="dk-endgoal"><i><span id="dkEndFill"></span></i><p id="dkEndGoal" data-testid="end-goal"></p><p class="dk-hat" id="dkHat" data-testid="hat"></p></div>
+      <button class="dk-btn gold" id="dkReadyE" type="button" hidden data-testid="ready-chest-e"></button>
+      <p class="dk-chestout" id="dkChestOutE" hidden></p>
       <button class="tr-go dk-go" id="dkOneMore" type="button" data-testid="one-more">UNA MÁS</button>
       <button class="dk-link" id="dkNoMore" type="button" data-testid="no-more">No, gracias</button>
       <p class="dk-happy" id="dkHappyE"></p>

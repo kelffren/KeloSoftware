@@ -1,0 +1,30 @@
+{
+  "task": "20261208-grok-academy-time-rush-dark49-t81u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/time-rush-dark-49-t81u",
+  "base": "377c6a60ae3c2c8bda8dcb3f92d82d50bf0dbe85",
+  "summary": "Investigación de 49 funciones para el Modo Dark (Page + docs), diagnóstico de por qué aburre en 10-30 s e implementación del top 10 de impacto/esfuerzo en modes/dark.mjs con fichas ficticias.",
+  "paths": [
+    "site/academy/time-rush/",
+    "docs/KELO-TIME-RUSH.md",
+    "docs/KELO-TIME-RUSH-INVESTIGACION-RECOMPENSAS.md",
+    "docs/KELO-TIME-RUSH-DARK-49.md",
+    "docs/agent-ledger/entries/20261208-grok-academy-time-rush-dark49-t81u/",
+    "tests/time-rush.test.mjs",
+    "tests/time-rush-browser.py"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-dark-t78u"
+  ],
+  "next": "Diagnóstico, investigación, implementación del top 10",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T00:05:39.576Z",
+  "previous": null
+}

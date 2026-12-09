@@ -80,6 +80,18 @@ with sync_playwright() as p:
     assert int(pg.locator('#dkCoins').inner_text().replace('.', '')) != coins0
     pg.locator('[data-testid=start]').tap(); pg.wait_for_selector('#answers button')
     assert pg.locator('[data-testid=slot]').is_visible()
+    # v2 (t81u): visible chest bar, 3 session goals, live rank, everything fits one iPhone screen
+    assert 'Cofre' in pg.locator('[data-testid=chest-bar]').inner_text()
+    assert pg.locator('[data-testid=goals] b').count() == 3 and 'Puesto' in pg.locator('[data-testid=rank]').inner_text()
+    assert pg.evaluate('document.documentElement.scrollHeight') <= pg.evaluate('innerHeight') + 2, 'dark game overflows the iPhone screen'
+    # 1) welcome prize: the FIRST correct answer pays +150 within ~1 s
+    c0 = int(pg.locator('#dkCoinsG').inner_text().replace('.', ''))
+    pg.locator('#answers button').nth(correct(pg)).tap(); pg.wait_for_timeout(1300)
+    assert 'REGALO DE BIENVENIDA' in pg.locator('[data-testid=dark-msg]').inner_text(), pg.locator('[data-testid=dark-msg]').inner_text()
+    assert int(pg.locator('#dkCoinsG').inner_text().replace('.', '')) >= c0 + 140
+    assert pg.locator('[data-testid=slot]').get_attribute('data-tier') == 'mega'
+    assert int(pg.locator('#dkChestL').inner_text().split('/')[0].split()[-1]) >= 140 or 'listo' in pg.locator('#dkChestL').inner_text()
+    pg.wait_for_timeout(500)
     # same learning core: correction + Memory Loop
     failed = pg.locator('#prompt').get_attribute('data-item')
     pg.locator('#answers button').nth((correct(pg) + 1) % 4).tap(); pg.wait_for_timeout(200)
@@ -87,22 +99,30 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1500)
     pg.locator('#answers button').nth(correct(pg)).tap(); pg.wait_for_timeout(400)
     assert pg.locator('#prompt').get_attribute('data-item') == failed, 'Memory Loop differs in Dark'
-    nears, kinds = 0, set()
-    for _ in range(14):
+    nears, kinds, tiers = 0, set(), set()
+    for _ in range(40):
+        if pg.locator('[data-testid=end]').is_visible(): break
         pg.locator('#answers button').nth(correct(pg)).tap()
         nears += pg.locator('[data-testid=slot]').get_attribute('data-near') == '1'
-        kinds.add(pg.locator('[data-testid=slot]').get_attribute('data-kind')); pg.wait_for_timeout(320)
-    assert nears >= 1, 'no near-miss in 14 spins'
+        kinds.add(pg.locator('[data-testid=slot]').get_attribute('data-kind')); tiers.add(pg.locator('[data-testid=slot]').get_attribute('data-tier')); pg.wait_for_timeout(320)
+        if nears and len(tiers) >= 3: break
+    assert nears >= 1, 'no near-miss in 40 spins'
     assert kinds & {'win', 'jackpot'}, kinds
+    assert len(tiers) >= 3, ('celebration tiers should vary', tiers)
+    assert any('✓' in b.inner_text() for b in pg.locator('[data-testid=goals] b').all()), 'no session goal completed after ~40 answers'
     assert pg.evaluate('document.documentElement.scrollWidth') <= 390
     pg.wait_for_timeout(800)
     pg.screenshot(path=os.environ.get('SHOT_DIR', '/tmp') + '/dark-test-game.png')
     pg.locator('[data-testid=stop]').tap(); pg.wait_for_selector('[data-testid=end]:not([hidden])')
     assert pg.locator('[data-testid=again]').is_hidden() and pg.locator('[data-testid=one-more]').is_visible()
+    assert 'cofre' in pg.locator('[data-testid=end-goal]').inner_text().lower() and 'Hoy' in pg.locator('[data-testid=hat]').inner_text()
+    assert 'CADENA' in pg.locator('[data-testid=one-more]').inner_text()
+    if pg.locator('[data-testid=ready-chest-e]').is_visible():
+        pg.locator('[data-testid=ready-chest-e]').tap(); pg.wait_for_timeout(200); assert 'Cofre' in pg.locator('#dkChestOutE').inner_text()
     assert 'SIMULADO' in pg.locator('.dk-h').inner_text() and 'Tú' in pg.locator('[data-testid=board]').inner_text()
     cmp = pg.locator('[data-testid=compare]').inner_text(); assert 'ÉTICO' in cmp and 'DARK' in cmp and 'Una más' in cmp
     pg.locator('[data-testid=one-more]').tap(); pg.wait_for_selector('#answers button')
-    assert 'RONDA EXTRA' in pg.locator('[data-testid=dark-msg]').inner_text()
+    assert 'CADENA ×1' in pg.locator('[data-testid=dark-msg]').inner_text() or 'HAT-TRICK' in pg.locator('[data-testid=dark-msg]').inner_text()
     pg.locator('[data-testid=stop]').tap(); pg.wait_for_selector('[data-testid=end]:not([hidden])')
     pg.wait_for_timeout(5600)  # automatic «una más» countdown
     assert pg.evaluate("document.getElementById('app').dataset.state") == 'play', 'auto una más did not start'
@@ -110,10 +130,21 @@ with sync_playwright() as p:
     pg.locator('[data-testid=no-more]').tap(); pg.wait_for_timeout(5600)
     assert pg.evaluate("document.getElementById('app').dataset.state") == 'end', '«No, gracias» did not cancel'
     m = json.loads(pg.evaluate("localStorage.getItem('kelo.timerush.metrics.v1')"))
-    assert m['dark']['sessions'] == 3 and m['dark']['oneMore'] == 2 and m['dark']['auto'] == 1, m
+    assert m['dark']['sessions'] == 3 and m['dark']['oneMore'] == 2 and m['dark']['auto'] == 1, m  # (read before the golden-round check below)
     assert m['etico']['sessions'] >= 2 and m['dark']['answers'] >= 16, m
     pg.locator('[data-testid=mode-toggle]').tap()
     assert pg.evaluate("document.body.dataset.mode") == 'etico' and pg.locator('[data-testid=dark-intro]').is_hidden() and pg.locator('#intro').is_visible()
+    # golden final round (last 5 s) via the test clock, only in Dark; Ético never shows dark UI
+    pg.goto(URL + '?modo=dark&semilla=3'); pg.wait_for_selector('body[data-ready="1"]')
+    pg.evaluate("(() => { const real = performance.now.bind(performance); let skew = 0; performance.now = () => real() + skew; window.__skip = ms => skew += ms; })()")
+    pg.locator('[data-testid=start]').tap(); pg.wait_for_selector('#answers button')
+    pg.evaluate('window.__skip(41000)'); pg.wait_for_function("document.body.classList.contains('dk-final')", timeout=3000)
+    assert 'DORADA' in pg.locator('[data-testid=dark-msg]').inner_text()
+    pg.evaluate('window.__skip(6000)'); pg.wait_for_selector('[data-testid=end]:not([hidden])', timeout=3000)
+    assert not pg.evaluate("document.body.classList.contains('dk-final')")
+    pg.goto(URL + '?modo=etico'); pg.wait_for_selector('body[data-ready="1"]'); pg.locator('[data-testid=start]').tap(); pg.wait_for_selector('#answers button')
+    assert pg.locator('[data-testid=chest-bar]').is_hidden() and pg.locator('[data-testid=goals]').is_hidden() and pg.locator('[data-testid=rank]').is_hidden()
+    pg.locator('[data-testid=stop]').tap()
     assert not errs, errs
     b.close()
 print('time-rush-browser ok')

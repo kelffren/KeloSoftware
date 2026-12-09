@@ -94,6 +94,7 @@ export function play(event, data = {}) {
     case 'dk.coins': for (let i = 0; i < (data.n || 5); i++) note([2093, 2637, 3136, 2349][i % 4], { dur: 0.09, vol: 0.09, type: 'triangle', when: 0.5 + i * 0.055 }); break; // coin cascade
     case 'dk.near': note(880, { dur: 0.5, vol: 0.14, type: 'sawtooth', when: 0.7, slide: 0.5 }); break; // «so close» wah
     case 'dk.jackpot': for (let i = 0; i < 16; i++) note(PENTA[i % 10] * (i > 9 ? 2 : 1), { dur: 0.12, vol: 0.1, type: 'square', when: 0.5 + i * 0.05 }); note(65, { dur: 0.8, vol: 0.3, type: 'sine', when: 0.5, slide: 0.5 }); break;
+    case 'dk.suspense': for (let i = 0; i < 10; i++) note(500 + i * 90, { dur: 0.05, vol: 0.06, type: 'square', when: 0.1 + i * 0.075 }); break; // rising ticks while the 3rd reel hangs
     case 'dk.flash': [0, 4, 7, 9, 7, 9].forEach((k, i) => note(PENTA[k], { dur: 0.08, vol: 0.12, type: 'square', when: i * 0.05 })); break;
     case 'dk.chest': note(220, { dur: 0.3, vol: 0.2, type: 'sawtooth', slide: 3 }); [0, 2, 4, 5, 7, 9].forEach((k, i) => note(PENTA[k], { dur: 0.2, vol: 0.1, when: 0.3 + i * 0.07 })); break;
   }
