@@ -1,0 +1,38 @@
+{
+  "task": "20261209-muse-academy-biblioteca-apple-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/academy-biblioteca-apple",
+  "base": "3b2371dfcfd5cd03991058f8b1aad7925dc58937",
+  "summary": "Biblioteca Apple y Explorar organizado publicados",
+  "paths": [
+    "site/academy/biblioteca/index.html",
+    "site/academy/explore.mjs",
+    "site/academy/explore.css",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "Biblioteca reescrita estilo Apple manteniendo libros, muestra y embudo",
+    "Explorar: secciones claras con subtítulos, tarjeta biblioteca con 3 portadas, más espaciado"
+  ],
+  "undone": [],
+  "tests": [
+    "node --check explore.mjs OK",
+    "grep términos técnicos prohibidos: ninguno",
+    "Verificación en main tras merge (API)"
+  ],
+  "blockers": [],
+  "buyer": "Latinos en USA que empiezan inglés desde cero",
+  "value": "Biblioteca y Explorar limpios estilo Apple: menos fricción, más lectura de muestra y captación",
+  "kpi": "Aperturas de biblioteca, lecturas de muestra, comentarios 100/MAPA/ESCUCHA, conversión a prueba $1/7 días",
+  "related": [
+    "20261208-muse-academy-biblioteca-01"
+  ],
+  "next": "Fundador previsualiza en su app; conectar entrega PDF y checkout cuando autorice",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T14:09:13.625684Z",
+  "previous": "af31b62349db12f9760deb1d7d37008232a28ae1ee62f2bc240a980c125cd0e1"
+}
