@@ -1,0 +1,24 @@
+{
+  "task": "20261208-grok-bal-tycoon-live-url-t84u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/bal-tycoon-live-url",
+  "base": "38d66698cac674ea7aaf131e7fb112e4d6599072",
+  "summary": "Conectar el frontend de Bal Tycoon publicado en Pages con el backend en vivo en Render (https://bal-tycoon-api.onrender.com), verificar funciones online y documentar la URL",
+  "paths": [
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/RENDER_DEPLOY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261208-grok-bal-tycoon-render-ascii-t84u/0002"
+  ],
+  "next": "gh variable set, relanzar pages.yml, verificar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T04:11:03.585Z",
+  "previous": null
+}
