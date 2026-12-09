@@ -1,0 +1,39 @@
+name: Import complete Loop source
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/import-loop.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Clone and verify complete tracked source
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$(mktemp -d)/loop"
+          git clone https://github.com/suhasbhairav/tiktok-clone.git "$src"
+          sha="$(git -C "$src" rev-parse HEAD)"
+          test -f "$src/LICENSE"
+          grep -q 'MIT License' "$src/LICENSE"
+          test -z "$(git -C "$src" ls-files --stage | grep '^160000 ' || true)"
+          dest='Tecnologías para Despiezar/Loop'
+          test ! -e "$dest"
+          mkdir -p "$dest"
+          # Copy the full checkout, including hidden and binary files, excluding Git internals.
+          rsync -a --exclude='/.git/' "$src/" "$dest/"
+          diff -r --exclude=.git "$src" "$dest"
+          printf 'Upstream: https://github.com/suhasbhairav/tiktok-clone\nSHA: %s\n' "$sha" > "$dest/KELO-UPSTREAM.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- "$dest"
+          # Verify every tracked upstream path exists in the staged import.
+          python -c 'import subprocess,sys; src,dest=sys.argv[1:]; a=set(subprocess.check_output(["git","-C",src,"ls-files","-z"]).split(b"\x00"))-{b""}; b=set(subprocess.check_output(["git","ls-files","-z","--",dest]).split(b"\x00")); missing={p for p in a if dest.encode()+b"/"+p not in b}; assert not missing, missing; print("Verified files:",len(a))' "$src" "$dest"
+          git commit -m "Import complete Loop upstream source at $sha"
+          git push origin HEAD:main
