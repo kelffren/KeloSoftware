@@ -1,0 +1,33 @@
+{
+  "task": "20261208-grok-bal-tycoon-data-pages-t83u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/bal-tycoon-data-t83u",
+  "base": "cafc7df1818c1f5e18668a09f3b797dce253f7d0",
+  "summary": "Añadido frontend/src/data/products.ts (37 564 B, copia exacta del upstream xandru582/Bal-Tycoon-Online@a7937084 src/data/products.ts, MIT) con git add -f porque .gitignore tiene «data/». characters.ts y lore.ts del upstream no los importa el frontend.",
+  "paths": [
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/frontend/src/data/products.ts",
+    "docs/agent-ledger/entries/20261208-grok-bal-tycoon-data-pages-t83u/"
+  ],
+  "changes": [
+    "Restaurado frontend/src/data/products.ts desde el upstream fijado (mismo commit que usaba el paso eliminado por e8f76700)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "npm ci && npm run build -- --base /KeloSoftware/games/bal-tycoon/ (frontend, mismo comando que pages.yml)",
+      "result": "pass",
+      "evidence": "vite built, dist/index.html generado; la pantalla de acceso de NEXUS carga en local"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-ui-apple-t83u"
+  ],
+  "next": "Merge y confirmar Pages en main",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T01:38:34.056Z",
+  "previous": "00d865957d4dc4ebc5d742ffa591a87fc5adccce0fa1e2df18bb772f6b4b4c99"
+}
