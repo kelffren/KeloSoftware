@@ -59,12 +59,20 @@ jobs:
       - name: Build Bal Tycoon Online (offline single-player)
         working-directory: 'Tecnologías para Despiezar/Bal-Tycoon-Online'
         run: |
+          # Ensure real data files from pinned upstream (stubs were imported)
+          mkdir -p src/data
+          for f in products.ts characters.ts lore.ts; do
+            if [ ! -s "src/data/$f" ] || [ "$(wc -c < src/data/$f)" -lt 200 ]; then
+              curl -sL "https://raw.githubusercontent.com/xandru582/Bal-Tycoon-Online/a7937084d4438e8e353ede38938fdea9a08cdf4e/src/data/$f" -o "src/data/$f"
+              echo "Fetched $f ($(wc -c < src/data/$f) bytes)"
+            fi
+          done
           npm ci
           npm run build -- --base /KeloSoftware/games/bal-tycoon/
           mkdir -p ../../site/games/bal-tycoon
           cp -r dist/* ../../site/games/bal-tycoon/
-          # Ensure index.html exists at the game root
           test -f ../../site/games/bal-tycoon/index.html
+          echo "Bal Tycoon offline build ready"
       - uses: actions/configure-pages@v5
       - name: Stamp release and generate install icons
         run: |
@@ -134,4 +142,4 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
 
-# Pages source configured; redeploy static workspace. Bal Tycoon offline included.
+# Pages source configured; redeploy static workspace. Bal Tycoon offline included with upstream data.
