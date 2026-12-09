@@ -9,8 +9,17 @@
 // aunque el correo falle. Nunca se finge un envío: emailStatus dice la verdad.
 //
 // Dónde vive: se monta en server.mjs (Render) junto a mountMeet/mountPvp.
-//   import {mountLibrary, createResendSender} from './src/library/delivery.mjs';
-//   mountLibrary(app,{secret,saveLead,sendEmail:createResendSender(process.env),whatsappUrl});
+//   import {mountLibrary, createEmailSender} from './src/library/delivery.mjs';
+//   mountLibrary(app,{secret,saveLead,sendEmail:createEmailSender(process.env),whatsappUrl});
+//
+// Proveedor de correo (prioridad en createEmailSender):
+//   1. Google Apps Script del fundador: el correo sale de su Gmail (gratis,
+//      ~100/día). Solo hace falta APPS_SCRIPT_TOKEN en Render (el mismo valor
+//      guardado en Propiedades del script; secreto, nunca en el repo).
+//      APPS_SCRIPT_URL es opcional: sin ella se usa DEFAULT_APPS_SCRIPT_URL
+//      (la URL /exec es pública; sin el token el script rechaza todo).
+//   2. Resend, si existen RESEND_API_KEY + LIBRARY_FROM.
+//   3. Ninguno: emailStatus='pending_provider' honesto, libro en pantalla igual.
 // Sin dependencias nuevas: solo node:crypto y fetch global.
 //
 // Rutas (todas JSON, Cache-Control: no-store):
@@ -114,7 +123,7 @@ export function buildEmail({name, book, deliveryUrl, whatsappUrl}) {
 export function createResendSender(env = process.env, fetchImpl = fetch) {
   const key = env.RESEND_API_KEY, from = env.LIBRARY_FROM;
   if (!key || !from) return null;
-  return async ({to, subject, html, text}) => {
+  const send = async ({to, subject, html, text}) => {
     const r = await fetchImpl('https://api.resend.com/emails', {
       method:'POST',
       headers:{Authorization:`Bearer ${key}`, 'Content-Type':'application/json'},
@@ -124,6 +133,56 @@ export function createResendSender(env = process.env, fetchImpl = fetch) {
     if (!r.ok) throw new Error('Resend ' + r.status);
     return r.json().catch(() => ({}));
   };
+  send.provider = 'resend';
+  return send;
+}
+
+/** URL pública del Apps Script de entrega (sin el token no sirve de nada). */
+export const DEFAULT_APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbw4qGWeaGv7HD9Aq-49CJe1mkW76o5KjgLmX6BZSEHUIXmo18agnhmBhrIy8LH1_2or/exec';
+
+/**
+ * Remitente con el Google Apps Script del fundador: POST {nombre, correo,
+ * libro, token} y el script envía desde su Gmail el correo con el enlace
+ * de descarga. Sin APPS_SCRIPT_TOKEN devuelve null = «sin proveedor».
+ * APPS_SCRIPT_URL solo hace falta si se reimplementa el script (nueva URL).
+ *
+ * Ojo redirección: Apps Script responde 302 a script.googleusercontent.com;
+ * fetch con redirect:'follow' lo sigue convirtiendo el POST en GET (así
+ * funciona Apps Script; verificado contra el endpoint real: responde el
+ * JSON final {ok:true|false}). ok:false (p. ej. token_invalido) lanza:
+ * emailStatus pasa a 'failed', nunca se finge el envío.
+ * fetchImpl inyectable para tests.
+ */
+export function createAppsScriptSender(env = process.env, fetchImpl = fetch) {
+  const token = env.APPS_SCRIPT_TOKEN;
+  if (!token) return null;
+  const url = env.APPS_SCRIPT_URL || DEFAULT_APPS_SCRIPT_URL;
+  const send = async ({to, name = '', bookSlug = ''}) => {
+    const r = await fetchImpl(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({nombre:name, correo:to, libro:bookSlug, token}),
+      redirect:'follow',
+      signal:AbortSignal.timeout(15000),
+    });
+    if (!r.ok) throw new Error('Apps Script HTTP ' + r.status);
+    let data = null;
+    try { data = JSON.parse(await r.text()); } catch { /* respuesta no JSON */ }
+    if (!data || data.ok !== true)
+      throw new Error('Apps Script ' + (data?.error || 'respuesta_invalida'));
+    return data;
+  };
+  send.provider = 'apps-script';
+  return send;
+}
+
+/**
+ * Proveedor de correo activo según el entorno, en orden de prioridad:
+ * Apps Script (Gmail del fundador) → Resend → null (pending_provider).
+ */
+export function createEmailSender(env = process.env, fetchImpl = fetch) {
+  return createAppsScriptSender(env, fetchImpl) || createResendSender(env, fetchImpl);
 }
 
 /* ---------------- Rate limit sencillo en memoria ---------------- */
@@ -144,7 +203,7 @@ function limiter(max, windowMs, now) {
  * @param {object} opts
  * @param {string} opts.secret    secreto HMAC (LIBRARY_SECRET o ADMIN_KEY)
  * @param {Function} [opts.saveLead]  async (lead) => void; si lanza, se ignora
- * @param {Function} [opts.sendEmail] async ({to,subject,html,text}); null = sin proveedor
+ * @param {Function} [opts.sendEmail] async ({to,name,bookSlug,subject,html,text}); null = sin proveedor
  * @param {string} [opts.whatsappUrl] enlace comunidad; vacío = no se menciona
  * @param {Function} [opts.now]   reloj inyectable para tests
  */
@@ -169,7 +228,7 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = ''
     if (sendEmail) {
       try {
         const mail = buildEmail({name:lead.name, book, deliveryUrl, whatsappUrl});
-        await sendEmail({to:lead.email, ...mail});
+        await sendEmail({to:lead.email, name:lead.name, bookSlug:book.slug, ...mail});
         emailStatus = 'sent';
       } catch { emailStatus = 'failed'; }
     }
@@ -226,7 +285,7 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = ''
       const token = signDeliveryToken({book:book.slug, email}, secret, now());
       try {
         const mail = buildEmail({name:'', book, deliveryUrl:`${LANDING}?entrega=${token}`, whatsappUrl});
-        await sendEmail({to:email, ...mail});
+        await sendEmail({to:email, name:'', bookSlug:book.slug, ...mail});
       } catch { /* genérico también si el proveedor falla */ }
     }
     return s.json(generic);
@@ -234,7 +293,8 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = ''
 
   app.get('/library-api/health', (q, s) => {
     noStore(s);
-    s.json({ok:true, emailProvider:!!sendEmail, whatsapp:!!whatsappUrl,
+    s.json({ok:true, emailProvider:!!sendEmail, emailProviderName:sendEmail?.provider || null,
+            whatsapp:!!whatsappUrl,
             books:BOOKS.map(b => b.slug), memoryLeads:memory.length});
   });
   return {memory};

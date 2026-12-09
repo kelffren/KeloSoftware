@@ -2,7 +2,8 @@
 // Ejecutar: node --test tests/library-delivery.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mountLibrary, buildEmail, createResendSender, signDeliveryToken,
+import {mountLibrary, buildEmail, createResendSender, createAppsScriptSender,
+        createEmailSender, DEFAULT_APPS_SCRIPT_URL, signDeliveryToken,
         verifyDeliveryToken, BOOKS} from '../src/library/delivery.mjs';
 
 const SECRET = 'secreto-de-prueba-0123456789';
@@ -64,6 +65,8 @@ test('lead válido: entrega inmediata con token, descarga y correo enviado', asy
   assert.equal(saved[0].email, 'ana@gmail.com');
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, 'ana@gmail.com');
+  assert.equal(sent[0].name, 'Ana Pérez');
+  assert.equal(sent[0].bookSlug, 'el-codigo-del-ingles');
   assert.match(sent[0].html, /DESCARGAR MI LIBRO/);
   assert.match(sent[0].html, /chat\.whatsapp\.com/);
 });
@@ -198,4 +201,74 @@ test('health: proveedor, WhatsApp y catálogo', async () => {
   const r2 = await call2('GET', '/library-api/health');
   assert.equal(r2.body.emailProvider, false);
   assert.equal(r2.body.whatsapp, false);
+});
+
+test('createAppsScriptSender: sin token = null; con token POST {nombre,correo,libro,token}', async () => {
+  assert.equal(createAppsScriptSender({}), null);
+  assert.equal(createAppsScriptSender({APPS_SCRIPT_URL:'https://ejemplo/exec'}), null);
+  let seen = null;
+  const fakeFetch = async (url, opts) => { seen = {url, opts};
+    return {ok:true, status:200, text:async () => '{"ok":true,"libro":"El código del inglés"}'}; };
+  const send = createAppsScriptSender({APPS_SCRIPT_TOKEN:'tok-secreto'}, fakeFetch);
+  assert.equal(send.provider, 'apps-script');
+  const r = await send({to:'ana@gmail.com', name:'Ana Pérez', bookSlug:'el-codigo-del-ingles',
+                        subject:'s', html:'<p>h</p>', text:'t'});
+  assert.equal(r.ok, true);
+  assert.equal(seen.url, DEFAULT_APPS_SCRIPT_URL); // URL pública por defecto
+  assert.equal(seen.opts.method, 'POST');
+  assert.equal(seen.opts.redirect, 'follow'); // sigue el 302 de Apps Script
+  assert.deepEqual(JSON.parse(seen.opts.body),
+    {nombre:'Ana Pérez', correo:'ana@gmail.com', libro:'el-codigo-del-ingles', token:'tok-secreto'});
+  // URL personalizada si se reimplementa el script:
+  const send2 = createAppsScriptSender(
+    {APPS_SCRIPT_TOKEN:'t', APPS_SCRIPT_URL:'https://script.google.com/macros/s/NUEVA/exec'}, fakeFetch);
+  await send2({to:'a@b.com', name:'', bookSlug:'el-mapa-completo'});
+  assert.equal(seen.url, 'https://script.google.com/macros/s/NUEVA/exec');
+});
+
+test('createAppsScriptSender: token rechazado, HTTP y red lanzan (no se finge envío)', async () => {
+  const rechazado = createAppsScriptSender({APPS_SCRIPT_TOKEN:'malo'},
+    async () => ({ok:true, status:200, text:async () => '{"ok":false,"error":"token_invalido"}'}));
+  await assert.rejects(
+    () => rechazado({to:'a@b.com', name:'A', bookSlug:'el-codigo-del-ingles'}), /token_invalido/);
+  const http500 = createAppsScriptSender({APPS_SCRIPT_TOKEN:'t'},
+    async () => ({ok:false, status:500, text:async () => 'error'}));
+  await assert.rejects(
+    () => http500({to:'a@b.com', name:'A', bookSlug:'el-codigo-del-ingles'}), /Apps Script HTTP 500/);
+  const sinRed = createAppsScriptSender({APPS_SCRIPT_TOKEN:'t'},
+    async () => { throw new Error('fetch failed'); });
+  await assert.rejects(
+    () => sinRed({to:'a@b.com', name:'A', bookSlug:'el-codigo-del-ingles'}), /fetch failed/);
+  const noJson = createAppsScriptSender({APPS_SCRIPT_TOKEN:'t'},
+    async () => ({ok:true, status:200, text:async () => '<html>login</html>'}));
+  await assert.rejects(
+    () => noJson({to:'a@b.com', name:'A', bookSlug:'el-codigo-del-ingles'}), /respuesta_invalida/);
+});
+
+test('createEmailSender: prioridad Apps Script > Resend > ninguno', async () => {
+  assert.equal(createEmailSender({}), null);
+  const soloResend = createEmailSender(
+    {RESEND_API_KEY:'k', LIBRARY_FROM:'f@x.com'}, async () => ({ok:true, json:async () => ({})}));
+  assert.equal(soloResend.provider, 'resend');
+  let url = null;
+  const fakeFetch = async u => { url = u;
+    return {ok:true, status:200, text:async () => '{"ok":true}'}; };
+  const ambos = createEmailSender(
+    {APPS_SCRIPT_TOKEN:'t', RESEND_API_KEY:'k', LIBRARY_FROM:'f@x.com'}, fakeFetch);
+  assert.equal(ambos.provider, 'apps-script');
+  await ambos({to:'a@b.com', name:'A', bookSlug:'el-mapa-completo', subject:'s', html:'h', text:'t'});
+  assert.equal(url, DEFAULT_APPS_SCRIPT_URL); // gana Apps Script, no llama a Resend
+});
+
+test('lead con Apps Script: emailStatus=sent; si el script rechaza, failed y libro igual', async () => {
+  const okFetch = async () => ({ok:true, status:200, text:async () => '{"ok":true,"libro":"El Código"}'});
+  const {call} = setup({sendEmail:createAppsScriptSender({APPS_SCRIPT_TOKEN:'t'}, okFetch)});
+  const r = await call('POST', '/library-api/lead', {body: lead()});
+  assert.equal(r.body.emailStatus, 'sent');
+  const badFetch = async () => ({ok:true, status:200, text:async () => '{"ok":false,"error":"token_invalido"}'});
+  const {call: call2} = setup({sendEmail:createAppsScriptSender({APPS_SCRIPT_TOKEN:'malo'}, badFetch)});
+  const r2 = await call2('POST', '/library-api/lead', {body: lead()});
+  assert.equal(r2.body.ok, true);
+  assert.equal(r2.body.emailStatus, 'failed');
+  assert.match(r2.body.downloadUrl, /\.pdf$/);
 });

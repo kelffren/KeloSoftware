@@ -1,0 +1,29 @@
+{
+  "task": "20261209-muse-library-apps-script-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "branch": "agent/muse/library-apps-script-01",
+  "base": "6b74991fd4bde5a958fac8e8d8bb9640d64fb531",
+  "paths": [
+    "src/library/delivery.mjs",
+    "server.mjs",
+    "tests/library-delivery.test.mjs",
+    ".env.example",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-library-apps-script-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-library-delivery-01/0002"
+  ],
+  "type": "START",
+  "summary": "Conectar el Google Apps Script del fundador al backend KELO Library: correo de entrega desde su Gmail, Resend como alternativa",
+  "changes": [],
+  "tests": [],
+  "next": "createAppsScriptSender + prioridad de proveedores + tests + PR/merge; fundador pone APPS_SCRIPT_TOKEN en Render",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T23:29:16.000Z",
+  "previous": null
+}
