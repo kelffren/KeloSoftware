@@ -1,0 +1,36 @@
+name: Import Bal Tycoon Online
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-bal-tycoon.yml']
+permissions:
+  contents: write
+concurrency:
+  group: import-bal-tycoon
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import source without executing upstream code
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest='Tecnologías para Despiezar/Bal-Tycoon-Online'
+          test ! -e "$dest"
+          tmp=$(mktemp -d)
+          git clone --depth 1 https://github.com/xandru582/Bal-Tycoon-Online.git "$tmp/source"
+          test -f "$tmp/source/LICENSE"
+          grep -qi 'MIT License' "$tmp/source/LICENSE"
+          sha=$(git -C "$tmp/source" rev-parse HEAD)
+          mkdir -p "$dest"
+          git -C "$tmp/source" archive HEAD | tar -x -C "$dest"
+          printf 'Upstream: https://github.com/xandru582/Bal-Tycoon-Online\nCommit: %s\nLicense: MIT (upstream declaration; assets pending audit)\n' "$sha" > "$dest/KELO-UPSTREAM.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dest"
+          git commit -m 'Import Bal Tycoon Online for source audit'
+          git push origin HEAD:main
