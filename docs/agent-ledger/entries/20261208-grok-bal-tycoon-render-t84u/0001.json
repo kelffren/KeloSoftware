@@ -1,0 +1,26 @@
+{
+  "task": "20261208-grok-bal-tycoon-render-t84u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/grok/bal-tycoon-render-blueprint",
+  "base": "cafc7df1818c1f5e18668a09f3b797dce253f7d0",
+  "summary": "Preparar el backend de Bal Tycoon Online para desplegarse en el plan gratuito de Render (Blueprint render.yaml, CORS para kelffren.github.io, esquema de BD al arrancar) sin crear cuentas ni activar pagos",
+  "paths": [
+    "render.yaml",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/backend/src/index.ts",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/backend/scripts/ensure-schema.mjs",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/BACKEND_DEPLOY.md",
+    "Tecnologías para Despiezar/Bal-Tycoon-Online/.env.example"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "CORS configurable, script de esquema, render.yaml, prueba local con Postgres y Redis",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T01:37:56.311Z",
+  "previous": null
+}

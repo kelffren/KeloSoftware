@@ -1,0 +1,68 @@
+# Render Blueprint — Bal Tycoon Online (NEXUS) backend, plan GRATUITO.
+# Despliegue: https://render.com/deploy?repo=https://github.com/kelffren/KeloSoftware
+# Guía completa y limitaciones: Tecnologías para Despiezar/Bal-Tycoon-Online/RENDER_DEPLOY.md
+# Solo el backend (API + Socket.IO). El frontend sigue en GitHub Pages (pages.yml).
+# No hay secretos en este archivo: los JWT los genera Render (generateValue) y
+# DATABASE_URL / REDIS_URL salen de los recursos de abajo.
+
+services:
+  - type: web
+    name: bal-tycoon-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: "Tecnologías para Despiezar/Bal-Tycoon-Online"
+    buildFilter: # rutas relativas a la raíz del repo
+      paths:
+        - "Tecnologías para Despiezar/Bal-Tycoon-Online/backend/**"
+        - "Tecnologías para Despiezar/Bal-Tycoon-Online/docker/postgres/init.sql"
+    # --include=dev: esbuild es devDependency y NODE_ENV=production la omitiría.
+    buildCommand: cd backend && npm ci --include=dev && npm run build
+    # El plan gratis no tiene preDeployCommand: el esquema + seed (init.sql) se
+    # crea en el arranque solo si la BD está vacía; migrate() de index.ts hace el resto.
+    startCommand: cd backend && node scripts/ensure-schema.mjs && node dist/index.js
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        value: https://kelffren.github.io
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRES
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES
+        value: 30d
+      # 0.1 CPU en el plan gratis: 12 rondas de bcrypt tardan varios segundos por login.
+      - key: BCRYPT_ROUNDS
+        value: "10"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bal-tycoon-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: bal-tycoon-kv
+          property: connectionString
+
+  - type: keyvalue
+    name: bal-tycoon-kv
+    plan: free
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: [] # solo red privada de Render
+
+databases:
+  - name: bal-tycoon-db
+    plan: free
+    region: oregon
+    databaseName: nexus
+    user: nexus
+    postgresMajorVersion: "16"
+    ipAllowList: [] # solo red privada de Render
