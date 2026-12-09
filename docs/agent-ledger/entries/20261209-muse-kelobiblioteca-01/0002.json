@@ -1,0 +1,41 @@
+{
+  "task": "20261209-muse-kelobiblioteca-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/kelobiblioteca-01",
+  "base": "2655ad7711dbd697807a8f2f02b20eae3bdd2c9b",
+  "summary": "KeloBiblioteca publicada: panel con filtros gratis/pago y temas, landing por libro, ruta camille-navarro redirigida",
+  "paths": [
+    "site/kelobiblioteca/index.html",
+    "site/kelobiblioteca/el-codigo-del-ingles/index.html",
+    "site/kelobiblioteca/el-mapa-completo/index.html",
+    "site/kelobiblioteca/el-secreto-del-ingles-rapido/index.html",
+    "site/camille-navarro/index.html",
+    "docs/agent-ledger/entries/20261209-muse-kelobiblioteca-01/",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "Panel central site/kelobiblioteca/ con filtros por precio (Gratis/De pago), tema (Estructuras/Ruta completa/Escucha/Entrenamiento) y buscador",
+    "Landing única por libro: El código del inglés (100), El mapa completo (MAPA), El secreto del inglés rápido (ESCUCHA)",
+    "KELO Academy en el catálogo como producto de pago $1/7 días, luego $30/mes, sin cobro activado",
+    "site/camille-navarro/ convertida en redirección a KeloBiblioteca"
+  ],
+  "undone": [
+    "Descarga automática de PDF y checkout: pendientes, declarados en las páginas"
+  ],
+  "tests": [
+    "grep sin vocabulario técnico ni marca anterior",
+    "verificación de archivos en main por API",
+    "URLs públicas HTTP 200"
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-academy-biblioteca-apple-01"
+  ],
+  "next": "Verificación visual del fundador; conectar entrega PDF/checkout si lo pide",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T15:46:59.900Z",
+  "previous": "40077190963f96daf063a876c0ec7ab81b2a93b933bd619555860641a996d42d"
+}
