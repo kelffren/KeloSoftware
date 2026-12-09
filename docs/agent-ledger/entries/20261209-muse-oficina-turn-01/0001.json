@@ -1,0 +1,32 @@
+{
+  "task": "20261209-muse-oficina-turn-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/oficina-turn-proximidad",
+  "base": "12db65e2b4eb45343d266f078b4986d6f64a881c",
+  "summary": "Videollamada por proximidad de la oficina virtual falla entre redes: falta STUN/TURN en producción",
+  "paths": [
+    "modules/virtual-office/server/index.mjs",
+    "modules/virtual-office/src/useMedia.ts",
+    "modules/virtual-office/src/i18n/en.ts",
+    "modules/virtual-office/.env.example",
+    "modules/virtual-office/docs/DEPLOY.md",
+    "modules/virtual-office/tests/deploy.test.mjs",
+    "public/meet.html",
+    "site/meet.html",
+    "public/meet-mesh.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-oficina-turn-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Añadir STUN públicos + TURN relay con fallback configurable, ICE restart, mensaje amable, PR y merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T20:01:57.000Z",
+  "previous": null
+}
