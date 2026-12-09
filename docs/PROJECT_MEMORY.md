@@ -245,3 +245,10 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: latinos desde cero en USA; valor = convertir vistas en contactos y lectores; KPI registros/1.000 visitas, clic WhatsApp, conversión a prueba $1. Sin cobros ni ingresos inventados; constitución 80/20 intacta (libros gratis).
 - Estado real: captación intenta Supabase y, sin migración aplicada, guarda cola local declarándolo; correo automático NO conectado (falta proveedor, enlace WhatsApp y aplicar migración). Prueba: verificación en main y URL pública tras despliegue.
 - Próximo paso: fundador aplica migración, elige proveedor de correo y da enlace WhatsApp; luego Fase 2 (catálogo en Supabase + biblioteca personal).
+
+## 2026-12-09 — PDF completos en libros/ (Muse)
+- Tarea: el fundador ordenó crear la carpeta `libros/` en el repo y meter ahí los PDF completos de la Biblioteca del Inglés Esencial («no te preocupes luego depuraremos»).
+- Cambio: `libros/libro-01-el-codigo-del-ingles.pdf` (19.6 MB, palabra clave 100), `libros/libro-10-el-mapa-completo-del-ingles.pdf` (20.8 MB, MAPA), `libros/libro-03-el-secreto-del-ingles-rapido.pdf` (7.6 MB, ESCUCHA) y `libros/README.md` con título/palabra clave/tamaño. Subidos vía Git Data API (blobs) en rama propia con PR a main.
+- Comprador/valor/KPI: latinos desde cero en USA; valor = los libros gratis del embudo viven en el repo junto a las landings de KeloBiblioteca; KPI comentarios con palabra clave y conversión a prueba $1. Sin cobros activados; libros gratis, constitución 80/20 intacta.
+- Prueba: SHA de blob remoto idéntico al `git hash-object` local en los 3 PDF; verificación en main tras el merge.
+- Próximo paso: depurar hosting y conectar entrega automática del PDF al comentar la palabra clave, cuando el fundador lo pida.
