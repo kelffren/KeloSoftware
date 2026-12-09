@@ -56,23 +56,19 @@ jobs:
           npm ci
           npm test
           npm run build
-      - name: Build Bal Tycoon Online (offline single-player)
-        working-directory: 'Tecnologías para Despiezar/Bal-Tycoon-Online'
+      - name: Build Bal Tycoon Online (full frontend UI)
+        working-directory: 'Tecnologías para Despiezar/Bal-Tycoon-Online/frontend'
+        env:
+          VITE_API_URL: ${{ vars.BAL_TYCOON_API_URL || 'https://tu-backend.example.com/api/v1' }}
+          VITE_WS_URL: ${{ vars.BAL_TYCOON_WS_URL || 'https://tu-backend.example.com' }}
         run: |
-          # Ensure real data files from pinned upstream (stubs were imported)
-          mkdir -p src/data
-          for f in products.ts characters.ts lore.ts; do
-            if [ ! -s "src/data/$f" ] || [ "$(wc -c < src/data/$f)" -lt 200 ]; then
-              curl -sL "https://raw.githubusercontent.com/xandru582/Bal-Tycoon-Online/a7937084d4438e8e353ede38938fdea9a08cdf4e/src/data/$f" -o "src/data/$f"
-              echo "Fetched $f ($(wc -c < src/data/$f) bytes)"
-            fi
-          done
           npm ci
           npm run build -- --base /KeloSoftware/games/bal-tycoon/
-          mkdir -p ../../site/games/bal-tycoon
-          cp -r dist/* ../../site/games/bal-tycoon/
-          test -f ../../site/games/bal-tycoon/index.html
-          echo "Bal Tycoon offline build ready"
+          mkdir -p ../../../site/games/bal-tycoon
+          rm -rf ../../../site/games/bal-tycoon/*
+          cp -r dist/* ../../../site/games/bal-tycoon/
+          test -f ../../../site/games/bal-tycoon/index.html
+          echo "Bal Tycoon full frontend build ready"
       - uses: actions/configure-pages@v5
       - name: Stamp release and generate install icons
         run: |
@@ -132,8 +128,6 @@ jobs:
         run: node scripts/kelo-update-manifest.mjs
       - name: KELO Guardian release integrity gate
         run: node scripts/turbo-guardian.mjs
-      # The independent voice pack is prepared after the global precache manifest.
-      # Its own pinned SHA-256 verifier runs at build time; download is opt-in.
       - name: Prepare optional KELO Call voice beta
         run: bash scripts/kelo-call-prepare.sh
       - uses: actions/upload-pages-artifact@v3
@@ -142,4 +136,4 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
 
-# Pages source configured; redeploy static workspace. Bal Tycoon offline included with upstream data. Re-triggered.
+# Full Bal Tycoon frontend deployed. Backend must be hosted separately (see BACKEND_DEPLOY.md).
