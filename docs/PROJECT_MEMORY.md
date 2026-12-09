@@ -231,3 +231,10 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor: visitante de la landing; valor = página de preventa editorial premium lista para compartir. KPI: visitas y clics en Reserve Your Copy. Sin cobros activados ni ingresos inventados.
 - Prueba: verificación en main por API y URL pública de GitHub Pages tras el despliegue.
 - Próximo paso: fundador confirma visual; conectar preventa real si lo pide.
+
+## 2026-12-09 — KeloBiblioteca (Muse)
+- Tarea: transformar la landing camille-navarro al estilo KELO con los libros propios; quitar el nombre camille-navarro y llamarla KeloBiblioteca.
+- Cambio: panel central `site/kelobiblioteca/index.html` (editorial crema/serif con identidad KELO, filtros funcionales por precio Gratis/De pago y por tema Estructuras/Ruta completa/Escucha/Entrenamiento + buscador; 3 libros gratis con portada real e insignia GRATIS y KELO Academy como producto de pago $1/7 días → $30/mes) y landing única por libro (`el-codigo-del-ingles/`, `el-mapa-completo/`, `el-secreto-del-ingles-rapido/`) con victoria rápida, puente y oferta elegante. `site/camille-navarro/` queda como redirección a KeloBiblioteca.
+- Comprador/valor: latinos desde cero en USA; valor = catálogo consultable y páginas de captación por libro con palabra clave 100/MAPA/ESCUCHA. KPI: visitas al panel, uso de filtros, clics a cada landing, comentarios con palabra clave, conversión a prueba $1. Sin cobros activados: checkout y descarga automática de PDF pendientes, declarado en las páginas.
+- Prueba: verificación en main por API y URLs públicas de GitHub Pages (panel + 3 landings) tras el despliegue.
+- Próximo paso: fundador confirma visual; conectar entrega de PDF y checkout cuando lo pida.
