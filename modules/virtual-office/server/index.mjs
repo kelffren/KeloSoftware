@@ -127,11 +127,41 @@ const sameSecret = (given, expected) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 function parseIceServers(value) {
-  if (!value) return [];
+  if (!value) return null;
   try {
     const servers = JSON.parse(value);
-    return Array.isArray(servers) ? servers.filter((server) => server && (typeof server.urls === 'string' || (Array.isArray(server.urls) && server.urls.every((url) => typeof url === 'string')))).slice(0, 8) : [];
-  } catch { console.warn('ICE_SERVERS is not valid JSON; calls will only work on local networks.'); return []; }
+    return Array.isArray(servers) ? servers.filter((server) => server && (typeof server.urls === 'string' || (Array.isArray(server.urls) && server.urls.every((url) => typeof url === 'string')))).slice(0, 8) : null;
+  } catch { console.warn('ICE_SERVERS is not valid JSON; falling back to the default STUN/TURN servers.'); return null; }
+}
+// Calls between different networks (home Wi-Fi vs mobile data, symmetric NAT) cannot connect
+// peer to peer with host candidates alone: they need STUN to discover public addresses and a
+// TURN relay when direct paths are blocked. Without configuration we serve public STUN plus
+// the Open Relay Project's shared TURN (metered.ca) with ephemeral credentials derived from
+// its documented public static-auth secret. That relay is a free shared service, NOT a
+// production guarantee: set TURN_URL/TURN_USERNAME/TURN_CREDENTIAL (or ICE_SERVERS) to use
+// your own TURN, or ICE_PUBLIC_RELAY=off to disable the shared relay.
+export const PUBLIC_STUN_SERVERS = [
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: 'stun:stun.l.google.com:19302' },
+];
+export function openRelayIceServers(now = Date.now()) {
+  const username = String(Math.floor(now / 1000) + 24 * 3600);
+  const credential = createHmac('sha1', 'openrelayprojectsecret').update(username).digest('base64');
+  return [
+    { urls: 'turn:staticauth.openrelay.metered.ca:80', username, credential },
+    { urls: 'turn:staticauth.openrelay.metered.ca:443', username, credential },
+    { urls: 'turn:staticauth.openrelay.metered.ca:443?transport=tcp', username, credential },
+  ];
+}
+export function resolveIceServers(env = process.env, now = Date.now()) {
+  const configured = parseIceServers(env.ICE_SERVERS);
+  if (configured) return configured;
+  const turnUrls = (env.TURN_URLS || env.TURN_URL || '').split(',').map((value) => value.trim()).filter(Boolean);
+  if (turnUrls.length && env.TURN_USERNAME && env.TURN_CREDENTIAL) {
+    return [...PUBLIC_STUN_SERVERS, { urls: turnUrls, username: env.TURN_USERNAME, credential: env.TURN_CREDENTIAL }];
+  }
+  if (env.ICE_PUBLIC_RELAY === 'off') return [...PUBLIC_STUN_SERVERS];
+  return [...PUBLIC_STUN_SERVERS, ...openRelayIceServers(now)];
 }
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
@@ -149,7 +179,7 @@ export async function startServer({
   adminKey = process.env.OFFICE_ADMIN_KEY || '',
   editPolicy = process.env.EDIT_POLICY === 'admins' || process.env.EDIT_POLICY === 'everyone' ? process.env.EDIT_POLICY : undefined,
   allowedOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean),
-  iceServers = parseIceServers(process.env.ICE_SERVERS),
+  iceServers = null,
   staticDir = process.env.SERVE_CLIENT === 'false' ? null : resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist'),
   // Personal accounts: 'off' (names only), 'optional' (guests or accounts) or 'required'.
   accounts: accountMode = ['optional', 'required'].includes(process.env.ACCOUNTS) ? process.env.ACCOUNTS : 'off',
@@ -470,7 +500,7 @@ export async function startServer({
     if (ytSearch?.handleHttp(request, response, { validOrigin: (req) => validOrigin(req.headers.origin, req.headers.host, allowedOrigins), security })) return;
     if (request.method === 'GET' && request.url === '/config') {
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...security });
-      response.end(JSON.stringify({ accessRequired: !!accessKey, editPolicy, iceServers, accounts: accountMode, sfu: !!livekit, ytSearch: !!ytSearch, webProxy: !!webProxy }));
+      response.end(JSON.stringify({ accessRequired: !!accessKey, editPolicy, iceServers: iceServers ?? resolveIceServers(), accounts: accountMode, sfu: !!livekit, ytSearch: !!ytSearch, webProxy: !!webProxy }));
       return;
     }
     if (request.method === 'POST' && request.url === '/api/guest/invite') {
