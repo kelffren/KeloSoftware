@@ -23,6 +23,7 @@ type Peer = {
   candidates: RTCIceCandidateInit[];
   operations: Promise<void>;
   makingOffer: boolean;
+  iceRestarts: number;
 };
 
 export function canHearEachOther(self: Participant, other: Participant): boolean {
@@ -31,7 +32,8 @@ export function canHearEachOther(self: Participant, other: Participant): boolean
 }
 
 function rtcConfiguration(): RTCConfiguration {
-  // STUN/TURN servers come from the server's runtime configuration (ICE_SERVERS); an empty list still works on a local network.
+  // STUN/TURN servers come from the server's runtime configuration (/config): public STUN
+  // plus a TURN relay by default, so calls also connect between different networks.
   return { iceServers: officeConfig().iceServers };
 }
 
@@ -106,7 +108,7 @@ export function useMedia({ selfId, participants, send, subscribeSignal, onError,
     const isOfferer = Boolean(current.current.selfId && current.current.selfId < id);
     const audio = isOfferer ? connection.addTransceiver(audioTrack.current ?? 'audio', { direction: 'sendrecv' }).sender : null;
     const video = isOfferer ? connection.addTransceiver(screenTrack.current ?? cameraTrack.current ?? 'video', { direction: 'sendrecv' }).sender : null;
-    const peer: Peer = { connection, audio, video, stream: new MediaStream(), candidates: [], operations: Promise.resolve(), makingOffer: false };
+    const peer: Peer = { connection, audio, video, stream: new MediaStream(), candidates: [], operations: Promise.resolve(), makingOffer: false, iceRestarts: 0 };
     peers.current.set(id, peer);
     const active = () => peers.current.get(id) === peer && eligible(id);
     connection.onicecandidate = event => {
@@ -118,9 +120,24 @@ export function useMedia({ selfId, participants, send, subscribeSignal, onError,
       if (mounted.current) setRemoteStreams(streams => ({ ...streams, [id]: peer.stream }));
     };
     connection.onconnectionstatechange = () => {
-      if (connection.connectionState === 'failed' && active()) {
+      if (!active()) return;
+      if (connection.connectionState === 'connected') { peer.iceRestarts = 0; return; }
+      if (connection.connectionState !== 'failed' && connection.connectionState !== 'disconnected') return;
+      // Networks change (Wi-Fi to mobile data, NAT rebinding): the offerer retries with an
+      // ICE restart before giving up, so a transient failure does not kill the call.
+      const isOfferer = Boolean(current.current.selfId && current.current.selfId < id);
+      if (isOfferer && peer.iceRestarts < 2 && connection.signalingState === 'stable') {
+        peer.iceRestarts += 1;
+        peer.operations = peer.operations.then(async () => {
+          if (!active() || connection.signalingState !== 'stable') return;
+          await connection.setLocalDescription(await connection.createOffer({ iceRestart: true }));
+          if (active() && connection.localDescription) current.current.send({ type: 'signal', to: id, data: { description: connection.localDescription.toJSON() } });
+        }).catch(() => { /* the next failed state reports the friendly message */ });
+        return;
+      }
+      if (connection.connectionState === 'failed') {
         closePeer(id);
-        reportError(t('No se pudo conectar el audio o video con esta persona. Para conexiones entre redes distintas se necesita configurar STUN/TURN.'));
+        reportError(t('No pudimos conectar el audio o video con esta persona. No es tu culpa: a veces la red de uno de los dos bloquea la conexión directa. Acérquense de nuevo para reintentar, o prueben cambiando de red (Wi-Fi o datos móviles).'));
       }
     };
     connection.onnegotiationneeded = () => {
