@@ -6,6 +6,7 @@
 // money, sold or cashed out. Reminders are in-page only (no push, no e-mail). Function → code map: docs/KELO-TIME-RUSH.md.
 import * as X from './dark-extra.mjs';
 import { jackpotChance, paylines, earnChest, readyCount, rollRarity, RARITY, addBadge, albumAdd, dayOf } from './dark-extra.mjs';
+import { roll } from '../ui.mjs';
 export * from './dark-extra.mjs';
 export const SYMBOLS = ['🍒', '🍋', '🔔', '⭐', '💎', '7️⃣'];
 export const JACK = '7️⃣';
@@ -157,7 +158,7 @@ export function createDark({ $, audio, fx, rnd, load, save, startOneMore, now = 
   const persist = () => save(st);
   const T = () => now();
   const mastered = () => corpus().filter(x => isMastered(memory(), x.id)).length;
-  const coins = () => { const v = st.coins.toLocaleString('es'); $('dkCoins').textContent = v; $('dkCoinsG').textContent = v; $('dkCoinsE').textContent = v; };
+  const coins = () => { const f = n => n.toLocaleString('es'); for (const id of ['dkCoins', 'dkCoinsG', 'dkCoinsE']) roll($(id), st.coins, { fmt: f }); };
   const screen = (color = '#FFD54A') => { const s = $('dkScreen'); s.style.background = color; s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); };
   const pct = () => Math.round(st.chestProgress / CHEST_GOAL * 100);
   const sym = s => X.skinSym(st, s, SYMBOLS);
@@ -184,7 +185,23 @@ export function createDark({ $, audio, fx, rnd, load, save, startOneMore, now = 
     $('dkRefill').hidden = n >= X.LIVES; $('dkRefill').textContent = `❤️ Recargar vidas · ${X.REFILL} 🪙`; $('dkRefill').disabled = st.coins < X.REFILL;
     return n;
   };
-  function tabs() { $('dkTabs').onclick = e => { const t = e.target.closest('button'); if (!t) return; for (const b of $('dkTabs').children) b.classList.toggle('on', b === t); document.querySelectorAll('.dk-pane').forEach(p => p.hidden = p.dataset.pane !== t.dataset.tab); }; }
+  /* t83u: Cofres/Progreso/Tienda are iOS bottom sheets (own scroll, grabber, «Listo»); «Jugar» stays as the snap carousel */
+  let closeSheets = () => {};
+  function tabs() {
+    const panes = [...document.querySelectorAll('.dk-pane')], scrim = $('dkScrim');
+    const show = tab => { for (const b of $('dkTabs').children) b.classList.toggle('on', b.dataset.tab === tab);
+      for (const p of panes) p.hidden = p.dataset.pane !== 'play' && p.dataset.pane !== tab;
+      scrim.hidden = tab === 'play'; document.body.classList.toggle('dk-sheet-open', tab !== 'play'); };
+    for (const p of panes) { if (p.dataset.pane === 'play' || p.classList.contains('dk-sheet')) continue;
+      p.classList.add('dk-sheet'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true');
+      const h = el('div', ''); h.className = 'dk-sheethead'; const g = el('i', ''); g.className = 'dk-grabber';
+      const t = el('b', $('dkTabs').querySelector(`[data-tab=${p.dataset.pane}]`).textContent);
+      const x = el('button', 'Listo'); x.type = 'button'; x.className = 'dk-sheetx'; x.dataset.testid = `sheet-close-${p.dataset.pane}`; x.onclick = () => show('play');
+      h.append(g, t, x); p.prepend(h); document.body.append(p); }
+    closeSheets = () => show('play');
+    $('dkTabs').onclick = e => { const t = e.target.closest('button'); if (t) show(t.dataset.tab); };
+    scrim.onclick = closeSheets; document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
+  }
   function boostersUI() {
     $('dkBoosters').replaceChildren(...Object.entries(X.BOOSTERS).map(([id, b]) => { const x = el('button', `${b.label} · ${b.cost}`, 'dk-chip' + (picks.has(id) ? ' on' : '')); x.type = 'button'; x.dataset.testid = 'booster-' + id;
       x.onclick = () => { picks.has(id) ? picks.delete(id) : picks.add(id); boostersUI(); }; return x; }));
@@ -259,7 +276,7 @@ export function createDark({ $, audio, fx, rnd, load, save, startOneMore, now = 
   $('dkWheelBtn').onclick = wheelUI; $('dkWheelClose').onclick = () => { $('dkWheelBox').hidden = true; intro(); };
   $('dkWheelGo').onclick = () => {
     const r = X.spinWheel(st, rnd, T()); if (!r) return; persist(); $('dkWheelGo').disabled = true; audio.play('dk.spin'); audio.play('dk.suspense');
-    const W = $('dkWheel'); void W.offsetWidth; W.style.transition = 'transform 2.6s cubic-bezier(.12,.8,.2,1)'; W.style.transform = `rotate(${r.angle}deg)`;
+    const W = $('dkWheel'); void W.offsetWidth; W.style.transition = 'transform 2.6s cubic-bezier(.16,1,.3,1)'; W.style.transform = `rotate(${r.angle}deg)`;
     setTimeout(() => { $('dkWheelOut').textContent = `+${r.prize} fichas${r.near ? ' · ¡CASI EL 💰5000!' : ''}`; audio.play(r.prize >= 1000 ? 'dk.jackpot' : r.near ? 'dk.near' : 'dk.coins', { n: 6 }); screen(r.near ? '#FF2E88' : '#FFD54A'); coins(); }, 2700);
   };
   $('dkChest').onclick = () => chest('paid'); $('dkDaily').onclick = () => chest('free');
@@ -314,7 +331,7 @@ export function createDark({ $, audio, fx, rnd, load, save, startOneMore, now = 
   function setFrenzy(on) { frenzyOn = on; document.body.classList.toggle('dk-frenzy', on); audio.setTempo?.(on ? X.FRENZY_TEMPO : 1); }
   return {
     id: 'dark', label: 'Dark', theme: '#05030A',
-    enter() { if (!remind) { const r = X.streakReminder(st, T()); if (r) { remind = { ...r, at: T() }; persist(); } } intro(); endGoal(); }, /* n.º 35: in-page only, once a day */ leave() { clearInterval(timer); clearInterval(oneMoreT); setFrenzy(false); $('dkWheelBox').hidden = true; },
+    enter() { if (!remind) { const r = X.streakReminder(st, T()); if (r) { remind = { ...r, at: T() }; persist(); } } intro(); endGoal(); }, /* n.º 35: in-page only, once a day */ leave() { closeSheets(); clearInterval(timer); clearInterval(oneMoreT); setFrenzy(false); $('dkWheelBox').hidden = true; },
     intro,
     /** n.º 34: a round costs one life. */
     canStart() { if (X.useLife(st, T())) { persist(); return true; } persist(); lives(); oneMoreLabel(); $('dkMsg').textContent = ''; return false; },

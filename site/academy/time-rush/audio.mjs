@@ -29,7 +29,7 @@ export function unlock() {
     voiceIn = ctx.createGain(); voiceIn.gain.value = 2.0; // +6 dB make-up after normalisation; compressor + limiter keep it clean
     voiceIn.connect(comp).connect(limit).connect(master);
     musicBus = ctx.createGain(); musicBus.gain.value = musicOn ? 0.5 : 0; musicBus.connect(master);
-    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.6; sfxBus.connect(master);
+    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.42; sfxBus.connect(master);
     const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); // iOS unlock
   }
   if (ctx.state !== 'running') ctx.resume().catch(() => {});

@@ -1,0 +1,47 @@
+{
+  "task": "20261208-grok-academy-time-rush-ui-apple-t83u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/time-rush-ui-apple-t83u",
+  "base": "e8f76700b643f4865dea8c435b7cd02b8cf48d81",
+  "summary": "Capa ui-apple.css + ui.mjs: Ético claro, Dark negro neón/oro estilo Apple Arcade; vidrio, muelles, transiciones, contadores que ruedan, partículas finas; Cofres/Progreso/Tienda como hojas inferiores; carrusel snap en Jugar; DOBLE O NADA en la fila de fichas.",
+  "paths": [
+    "site/academy/time-rush/",
+    "docs/KELO-TIME-RUSH.md",
+    "docs/agent-ledger/entries/20261208-grok-academy-time-rush-ui-apple-t83u/",
+    "tests/time-rush.test.mjs",
+    "tests/time-rush-browser.py"
+  ],
+  "changes": [
+    "ui-apple.css nueva (solo transform/opacity animados, reduced-motion, safe areas)",
+    "ui.mjs roll() para fichas y puntuación final",
+    "dark.mjs: hojas inferiores con Listo/scrim/Escape, coins() con roll, ruleta con easing largo",
+    "index.html: aurora, tarjeta de estado, dkDouble dentro de .dk-bar, #dkScrim",
+    "game.mjs: colores por variables CSS, data-fire, endScore rodando",
+    "fx.mjs partículas más finas; audio.mjs efectos a 0,42; tema Ético #F5F5F7",
+    "tests actualizados (sheet-close-*, no solape, frenesí cabe) + test node de la capa UI"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "pass",
+      "evidence": "325 pass, 0 fail"
+    },
+    {
+      "command": "KELO_BASE=http://localhost:8767 python3 tests/time-rush-browser.py",
+      "result": "pass",
+      "evidence": "time-rush-browser ok (iPhone 13, sin errores de consola)"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-dark-all49-t82u"
+  ],
+  "next": "Capturas después en vivo; iterar según feedback del dueño",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T01:27:37.556Z",
+  "previous": "dbf362f588bf2c1e97c6ba70d227c3fcbb259951fd7774752ced45becfef51c1"
+}
