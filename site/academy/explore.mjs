@@ -27,20 +27,23 @@ function courseTile(c,state,onOpen){
   tile.append(top,body,hit);return tile;
 }
 
-/* Biblioteca del Inglés Esencial: 3 libros gratuitos (embudo editorial) */
-function bibliotecaCard(){
-  const card=el('article',undefined,'ac-lib');
-  const covers=el('div',undefined,'ac-lib-covers');
-  for(const img of ['portada-codigo.webp','portada-mapa.webp','portada-escucha.webp']){
-    const im=el('img');im.src='./biblioteca/'+img;im.alt='';im.loading='lazy';covers.append(im);
+/* Biblioteca: tres portadas en fila, sin cartel encima. */
+function bookShelf(){
+  const shelf=el('div',undefined,'ac-shelf');
+  for(const [img,title] of [['portada-codigo.webp','El código del inglés'],['portada-mapa.webp','El mapa completo del inglés'],['portada-escucha.webp','El secreto del inglés rápido']]){
+    const a=el('a',undefined,'ac-book');a.href='./biblioteca/';
+    const im=el('img');im.src='./biblioteca/'+img;im.alt=title;im.loading='lazy';
+    a.append(im,el('span','Gratis','ac-book-note'));
+    shelf.append(a);
   }
-  const text=el('div',undefined,'ac-lib-text');
-  text.append(el('p','3 libros gratuitos','ac-lib-kicker'),
-    el('h3','Biblioteca del Inglés Esencial'),
-    el('p','Tres libros. Un nuevo comienzo.','ac-lib-sub'));
-  const go=btn(undefined,()=>{location.href='./biblioteca/'},'ac-lib-cta');
-  go.append(el('span','Abrir la biblioteca'));
-  card.append(covers,text,go);return card;
+  return shelf;
+}
+function citizenRow(){
+  const row=el('a',undefined,'ac-citizen');row.href='./ciudadania/';
+  const copy=el('span',undefined,'ac-citizen-copy');
+  copy.append(el('strong','Ciudadanía'),el('span','128 preguntas'));
+  row.append(icon('book-open',22),copy,icon('next',18));
+  return row;
 }
 function sectionHead(title,sub){
   const head=el('div',undefined,'ac-sec');
@@ -51,7 +54,12 @@ function sectionHead(title,sub){
 
 export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMas}){
   const page=el('div',undefined,'ac-explore');box.append(page);
-  page.append(el('h1','Explorar','ac-title'));
+  page.append(el('h1','Biblioteca','ac-title'),el('p','Empieza por aquí.','ac-lead'));
+  page.append(ganarMasCard(state,{onOpen:openGanarMas}),citizenRow());
+  const libHead=el('div',undefined,'ac-lib-head');
+  libHead.append(el('h2','Libros','ac-h2'),el('span','3','ac-count'));
+  page.append(libHead,bookShelf());
+  page.append(sectionHead('Cursos','El resto, cuando quieras.'));
   /* search pill */
   const search=el('div',undefined,'ac-search');const input=el('input');input.type='text';input.enterKeyHint='search';input.placeholder='Buscar cursos';input.setAttribute('aria-label','Buscar cursos');input.value=ui.query;input.autocomplete='off';
   const filt=btn(undefined,()=>{ui.filtersOpen=!ui.filtersOpen;panel.hidden=!ui.filtersOpen;filt.setAttribute('aria-expanded',String(ui.filtersOpen))},'ac-filter');filt.setAttribute('aria-label','Filtros y orden');filt.setAttribute('aria-expanded',String(ui.filtersOpen));filt.setAttribute('aria-controls','ac-filters');filt.append(slidersIcon());
@@ -60,11 +68,8 @@ export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMa
   const sort=el('select');sort.setAttribute('aria-label','Ordenar cursos');for(const [v,t] of [['recommended','Recomendados'],['az','Título (A–Z)'],['short','Menos lecciones']]){const o=el('option',t);o.value=v;sort.append(o)}sort.value=ui.sort;
   const only=el('label',undefined,'ac-check');const box1=el('input');box1.type='checkbox';box1.checked=ui.onlyStarted;only.append(box1,el('span','Solo cursos empezados'));
   panel.append(sort,only);page.append(panel);
-  /* one English course (t66u): replaces the «Continúa aprendiendo», «Entrenamiento interactivo» and «Serie interactiva» cards */
-  page.append(sectionHead('Tu curso','Un solo camino, paso a paso.'),ganarMasCard(state,{onOpen:openGanarMas}));
-  page.append(sectionHead('Biblioteca','Lee gratis. Empieza hoy.'),bibliotecaCard());
   /* chips + grid */
-  const head=el('div',undefined,'ac-row');head.append(sectionHead('Explora cursos','Elige tu siguiente paso.'));
+  const head=el('div',undefined,'ac-row');head.append(sectionHead('Catálogo'));
   const all=btn(undefined,()=>{ui.group='Todos';ui.query='';ui.onlyStarted=false;input.value='';box1.checked=false;paint();grid.scrollIntoView({block:'nearest'})},'ac-link');all.append(el('span','Ver todos'),icon('next',16));head.append(all);page.append(head);
   const chips=el('div',undefined,'ac-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Categorías');page.append(chips);
   const count=el('p',undefined,'sr-only');count.setAttribute('role','status');page.append(count);
