@@ -24,10 +24,21 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Ensure missing data files from upstream
+        run: |
+          mkdir -p "Tecnologías para Despiezar/Bal-Tycoon-Online/src/data"
+          cd "Tecnologías para Despiezar/Bal-Tycoon-Online/src/data"
+          for f in products.ts characters.ts lore.ts; do
+            if [ ! -s "$f" ]; then
+              curl -sL "https://raw.githubusercontent.com/xandru582/Bal-Tycoon-Online/a7937084d4438e8e353ede38938fdea9a08cdf4e/src/data/$f" -o "$f"
+              echo "Fetched $f"
+            fi
+          done
+          ls -la
+
       - name: Install and build offline single-player version
         run: |
           cd "Tecnologías para Despiezar/Bal-Tycoon-Online"
-          ls -la
           npm install
           npm run build -- --base=/KeloSoftware/games/bal-tycoon/
 
@@ -36,14 +47,14 @@ jobs:
           mkdir -p site/games/bal-tycoon
           rm -rf site/games/bal-tycoon/*
           cp -a "Tecnologías para Despiezar/Bal-Tycoon-Online/dist/." site/games/bal-tycoon/
-          ls -la site/games/bal-tycoon
           test -f site/games/bal-tycoon/index.html
+          echo "Build published"
 
       - name: Commit built game if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/games/bal-tycoon
+          git add site/games/bal-tycoon "Tecnologías para Despiezar/Bal-Tycoon-Online/src/data"
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
