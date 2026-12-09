@@ -23,13 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: 'Tecnologías para Despiezar/Bal-Tycoon-Online/package-lock.json'
 
       - name: Install and build offline single-player version
-        working-directory: Tecnologías para Despiezar/Bal-Tycoon-Online
         run: |
-          npm ci
+          cd "Tecnologías para Despiezar/Bal-Tycoon-Online"
+          ls -la
+          npm install
           npm run build -- --base=/KeloSoftware/games/bal-tycoon/
 
       - name: Publish to site/games/bal-tycoon
@@ -37,7 +36,7 @@ jobs:
           mkdir -p site/games/bal-tycoon
           rm -rf site/games/bal-tycoon/*
           cp -a "Tecnologías para Despiezar/Bal-Tycoon-Online/dist/." site/games/bal-tycoon/
-          # Ensure index.html is present
+          ls -la site/games/bal-tycoon
           test -f site/games/bal-tycoon/index.html
 
       - name: Commit built game if changed
