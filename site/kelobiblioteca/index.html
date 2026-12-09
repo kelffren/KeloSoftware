@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KeloBiblioteca — Biblioteca del Inglés Esencial · KELO Academy</title>
+<meta name="description" content="Tres libros gratuitos para comenzar a hablar inglés: El código del inglés, El mapa completo y El secreto del inglés rápido.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#faf7f1;--ink:#141a2e;--midnight:#0a1128;--muted:#7d7a6e;--gold:#b98a2f;--gold-soft:#c9a24b;--emerald:#0e8a5f;--line:#e7dfd0;--card:#fffdf8}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.label{font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.32em;font-size:10px;font-weight:600}
+.topbar{max-width:1440px;margin:0 auto;padding:26px 56px 22px;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;border-bottom:1px solid var(--line)}
+.edition .label{color:var(--muted)}
+.edition em{display:block;margin-top:5px;font-size:15px;color:var(--muted)}
+.brand{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:600;line-height:1;padding-top:2px}
+.brand .k{width:34px;height:34px;border-radius:9px;background:var(--midnight);color:#fff;font-family:Inter,sans-serif;font-weight:900;font-size:20px;display:grid;place-items:center}
+.brand em{color:var(--gold);font-weight:500}
+nav{justify-self:end;display:flex;gap:34px;padding-top:11px}
+nav a{font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.28em;font-size:10.5px;font-weight:600}
+nav a:hover{color:var(--gold)}
+.pill{display:inline-flex;align-items:center;gap:10px;border:1px solid #e3d5b8;background:#f7efdd;border-radius:999px;padding:9px 20px;font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.3em;font-size:10px;font-weight:600;color:#8a6a24}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--emerald)}
+.btn{display:inline-flex;align-items:center;gap:16px;padding:20px 34px;font-family:Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.28em;font-size:11px;font-weight:700;transition:background .25s,color .25s,border-color .25s;cursor:pointer;border:0}
+.btn-dark{background:var(--midnight);color:var(--cream)}
+.btn-dark:hover{background:#16224d}
+.btn-gold{background:var(--gold-soft);color:var(--midnight)}
+.btn-gold:hover{background:#d8b25e}
+.btn-ghost{border:1px solid #cfc4ae;color:var(--ink);background:transparent}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+footer{max-width:1440px;margin:0 auto;padding:34px 56px 46px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer .label{color:var(--muted)}
+footer em{color:var(--muted);font-size:16px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media(max-width:900px){.topbar{padding:20px 24px 18px;grid-template-columns:1fr auto}.edition{display:none}.brand{font-size:24px}nav{gap:18px}nav a{letter-spacing:.16em;font-size:9.5px}footer{padding:28px 24px 38px}}
+
+.hero{max-width:1100px;margin:0 auto;padding:96px 56px 40px;text-align:center}
+.hero h1{margin-top:32px;font-size:clamp(52px,6vw,88px);font-weight:500;line-height:1.06}
+.hero h1 em{color:var(--gold)}
+.hero .lede{margin:30px auto 0;font-style:italic;font-size:clamp(21px,2vw,26px);line-height:1.5;max-width:640px;color:#3d4152}
+.filters{max-width:1100px;margin:0 auto;padding:44px 56px 8px}
+.frow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin-bottom:16px}
+.frow .label{color:var(--muted);margin-right:6px}
+.chip{font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em;padding:11px 22px;border-radius:999px;border:1px solid #d8cdb4;background:transparent;color:var(--ink);cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--gold)}
+.chip.on{background:var(--midnight);color:var(--cream);border-color:var(--midnight)}
+.search{width:min(460px,100%);padding:15px 24px;border-radius:999px;border:1px solid #d8cdb4;background:var(--card);font-family:Inter,system-ui,sans-serif;font-size:14px;color:var(--ink);outline:none}
+.search:focus{border-color:var(--gold)}
+.count{text-align:center;font-style:italic;font-size:18px;color:var(--muted);padding:14px 24px 0}
+.grid{max-width:1240px;margin:0 auto;padding:48px 56px 110px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:56px 48px}
+.card{text-align:left}
+.card .cover{display:block;aspect-ratio:1240/1754;overflow:hidden;box-shadow:24px 36px 60px rgba(20,26,46,.22),0 4px 14px rgba(20,26,46,.14);transition:transform .35s ease}
+.card .cover:hover{transform:translateY(-6px)}
+.card .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover-css{background:linear-gradient(155deg,#16224d,var(--midnight) 60%);color:#f2ead8;display:flex;flex-direction:column;padding:34px 30px;position:relative}
+.cover-css::before{content:"";position:absolute;inset:16px;border:1px solid rgba(201,162,75,.45);pointer-events:none}
+.cover-css .imprint{font-family:Inter,sans-serif;text-transform:uppercase;letter-spacing:.34em;font-size:9.5px;color:#cbbd97}
+.cover-css .ct{margin:auto;text-align:center}
+.cover-css .ct h3{font-size:44px;font-weight:500;line-height:1.15}
+.cover-css .ct h3 em{display:block;color:var(--gold-soft)}
+.cover-css .rule{width:44px;height:1px;background:rgba(201,162,75,.7);margin:24px auto}
+.cover-css .cs{font-style:italic;font-size:17px;line-height:1.5;color:#ddd2b8}
+.cover-css .ca{text-align:center;font-size:19px}
+.badge{display:inline-block;margin-top:26px;font-family:Inter,sans-serif;text-transform:uppercase;letter-spacing:.26em;font-size:9.5px;font-weight:700;padding:7px 14px;border-radius:999px}
+.badge.free{background:#e2f2ea;color:var(--emerald)}
+.badge.paid{background:#f7efdd;color:#8a6a24}
+.card h2{margin-top:16px;font-size:34px;font-weight:600;line-height:1.15}
+.card h2 em{color:var(--gold);font-weight:500}
+.card .benefit{margin-top:10px;font-style:italic;font-size:20px;line-height:1.45;color:#3d4152}
+.card .meta{margin-top:16px;font-family:Inter,sans-serif;font-size:12.5px;letter-spacing:.06em;color:var(--muted)}
+.card .meta b{color:var(--ink)}
+.card .go{margin-top:22px}
+.empty{display:none;text-align:center;padding:30px 24px 110px;font-style:italic;font-size:22px;color:var(--muted)}
+.offer{max-width:1100px;margin:0 auto;padding:90px 56px;border-top:1px solid var(--line);text-align:center}
+.offer h2{font-size:clamp(38px,4.4vw,58px);font-weight:500;line-height:1.12}
+.offer h2 em{color:var(--gold)}
+.offer p{margin:26px auto 0;font-size:22px;line-height:1.6;max-width:620px;color:#3d4152}
+.offer .price{margin-top:36px;font-size:84px;font-weight:600;line-height:1}
+.offer .terms{margin-top:10px;font-family:Inter,sans-serif;font-size:13px;color:var(--muted)}
+.offer .btn{margin-top:34px}
+@media(max-width:900px){.hero{padding:60px 24px 24px}.filters{padding:32px 24px 4px}.grid{padding:36px 24px 80px;gap:64px}.offer{padding:64px 24px}}
+</style></head><body>
+<header class="topbar">
+  <div class="edition">
+    <span class="label">KELO Academy · Biblioteca del Inglés Esencial</span>
+    <em>Libros gratuitos, edición completa</em>
+  </div>
+  <a class="brand" href="./" aria-label="KeloBiblioteca">
+    <span class="k">K</span><span>Kelo<em>Biblioteca</em></span>
+  </a>
+  <nav><a href="#libros">Libros</a><a href="#academia">Academia</a><a href="../academy/biblioteca/">KELO Academy</a></nav>
+</header>
+
+<main>
+  <div class="hero">
+    <span class="pill">Biblioteca del Inglés Esencial</span>
+    <h1>Tres libros. <em>Un nuevo comienzo.</em></h1>
+    <p class="lede">Libros completos y gratuitos para personas que nunca han hablado inglés y quieren conversar en la vida real de Estados Unidos.</p>
+  </div>
+
+  <div class="filters" id="libros">
+    <div class="frow" role="group" aria-label="Filtrar por precio">
+      <span class="label">Precio</span>
+      <button class="chip on" data-f="price" data-v="todos">Todos</button>
+      <button class="chip" data-f="price" data-v="gratis">Gratis</button>
+      <button class="chip" data-f="price" data-v="pago">De pago</button>
+    </div>
+    <div class="frow" role="group" aria-label="Filtrar por tema">
+      <span class="label">Tema</span>
+      <button class="chip on" data-f="tema" data-v="todos">Todos</button>
+      <button class="chip" data-f="tema" data-v="estructuras">Estructuras</button>
+      <button class="chip" data-f="tema" data-v="ruta">Ruta completa</button>
+      <button class="chip" data-f="tema" data-v="escucha">Escucha</button>
+      <button class="chip" data-f="tema" data-v="entrenamiento">Entrenamiento</button>
+    </div>
+    <div class="frow">
+      <input class="search" id="q" type="search" placeholder="Buscar en la biblioteca…" aria-label="Buscar en la biblioteca">
+    </div>
+    <p class="count" id="count"></p>
+  </div>
+
+  <div class="grid" id="grid">
+
+    <article class="card reveal" data-price="gratis" data-tema="estructuras" data-search="codigo estructuras oraciones construir frases 100">
+      <a class="cover" href="el-codigo-del-ingles/"><img src="../academy/biblioteca/portada-codigo.webp" alt="Portada: El código del inglés" loading="lazy"></a>
+      <span class="badge free">Gratis · Edición completa</span>
+      <h2>El código <em>del inglés</em></h2>
+      <p class="benefit">Deja de memorizar oraciones. Aprende a construirlas.</p>
+      <p class="meta"><b>120</b> páginas · <b>100</b> estructuras · <b>1.000</b> oraciones · Comenta <b>100</b></p>
+      <a class="btn btn-ghost go" href="el-codigo-del-ingles/">Ver el libro →</a>
+    </article>
+    <article class="card reveal" data-price="gratis" data-tema="ruta" data-search="mapa ruta orden estudiar plan completo preguntas mapa">
+      <a class="cover" href="el-mapa-completo/"><img src="../academy/biblioteca/portada-mapa.webp" alt="Portada: El mapa completo del inglés" loading="lazy"></a>
+      <span class="badge free">Gratis · Edición completa</span>
+      <h2>El mapa completo <em>del inglés</em></h2>
+      <p class="benefit">Todo lo que necesitas estudiar para comenzar a hablar, en el orden correcto.</p>
+      <p class="meta"><b>138</b> páginas · Ruta de <b>8</b> etapas · <b>300</b> preguntas · Comenta <b>MAPA</b></p>
+      <a class="btn btn-ghost go" href="el-mapa-completo/">Ver el libro →</a>
+    </article>
+    <article class="card reveal" data-price="gratis" data-tema="escucha" data-search="secreto ingles rapido escucha entender oido pronunciacion gonna escucha">
+      <a class="cover" href="el-secreto-del-ingles-rapido/"><img src="../academy/biblioteca/portada-escucha.webp" alt="Portada: El secreto del inglés rápido" loading="lazy"></a>
+      <span class="badge free">Gratis · Edición completa</span>
+      <h2>El secreto del <em>inglés rápido</em></h2>
+      <p class="benefit">Por qué entiendes el inglés cuando lo lees, pero no cuando te hablan — y cómo resolverlo.</p>
+      <p class="meta"><b>57</b> páginas · <b>50</b> expresiones reales · Plan de oído <b>14</b> días · Comenta <b>ESCUCHA</b></p>
+      <a class="btn btn-ghost go" href="el-secreto-del-ingles-rapido/">Ver el libro →</a>
+    </article>
+
+    <article class="card reveal" data-price="pago" data-tema="entrenamiento" data-search="academia curso entrenamiento conversaciones pronunciacion progreso episodios">
+      <a class="cover cover-css" href="#academia">
+        <div class="imprint">KELO Academy</div>
+        <div class="ct"><h3>Inglés para <em>Ganar Más</em></h3><div class="rule"></div>
+        <p class="cs">Ya tienes el conocimiento. Ahora entrénalo: conversaciones, pronunciación y velocidad.</p></div>
+        <div class="ca">KELO Academy</div>
+      </a>
+      <span class="badge paid">De pago · $1 / 7 días</span>
+      <h2>KELO <em>Academy</em></h2>
+      <p class="benefit">Episodios interactivos contra el reloj, práctica de pronunciación y progreso medido.</p>
+      <p class="meta"><b>$1</b> primeros 7 días · Después <b>$30/mes</b> · Cancela cuando quieras</p>
+      <a class="btn btn-dark go" href="#academia">Conocer la academia →</a>
+    </article>
+  </div>
+  <p class="empty" id="empty">Nada por aquí con ese filtro. Prueba con «Todos».</p>
+
+  <section class="offer reveal" id="academia">
+    <span class="label" style="color:var(--gold)">KELO Academy</span>
+    <h2 style="margin-top:20px">Ya tienes el conocimiento.<br>Ahora <em>entrénalo.</em></h2>
+    <p>Los libros te dan las piezas. En la academia practicas conversaciones reales, entrenas tu pronunciación, escuchas inglés estadounidense y mides tu progreso, con episodios que te atrapan como una serie.</p>
+    <div class="price">$1</div>
+    <p class="terms">Tus primeros 7 días · Después $30 al mes · Cancela cuando quieras</p>
+    <a class="btn btn-gold" href="../academy/biblioteca/">Empezar en la academia →</a>
+    <p class="terms" style="margin-top:18px">El pago en línea se está conectando; por ahora entra, lee las muestras y conoce el curso.</p>
+  </section>
+</main>
+
+<footer>
+  <span class="label">KELO Academy · KeloBiblioteca</span>
+  <em>Deja de memorizar. Empieza a construir.</em>
+</footer>
+
+<script>
+const state={price:'todos',tema:'todos',q:''};
+const cards=[...document.querySelectorAll('#grid .card')];
+const count=document.getElementById('count'), empty=document.getElementById('empty');
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function apply(){
+  let n=0;
+  cards.forEach(c=>{
+    const ok=(state.price==='todos'||c.dataset.price===state.price)
+      &&(state.tema==='todos'||c.dataset.tema===state.tema)
+      &&(!state.q||norm(c.dataset.search+' '+c.textContent).includes(norm(state.q)));
+    c.style.display=ok?'':'none'; if(ok)n++;
+  });
+  count.textContent=n===1?'1 título en la biblioteca':n+' títulos en la biblioteca';
+  empty.style.display=n?'none':'block';
+}
+document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+  document.querySelectorAll('.chip[data-f="'+ch.dataset.f+'"]').forEach(x=>x.classList.remove('on'));
+  ch.classList.add('on'); state[ch.dataset.f]=ch.dataset.v; apply();
+}));
+document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim();apply()});
+apply();
+</script>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body></html>
