@@ -56,6 +56,15 @@ jobs:
           npm ci
           npm test
           npm run build
+      - name: Build Bal Tycoon Online (offline single-player)
+        working-directory: 'Tecnologías para Despiezar/Bal-Tycoon-Online'
+        run: |
+          npm ci
+          npm run build -- --base /KeloSoftware/games/bal-tycoon/
+          mkdir -p ../../site/games/bal-tycoon
+          cp -r dist/* ../../site/games/bal-tycoon/
+          # Ensure index.html exists at the game root
+          test -f ../../site/games/bal-tycoon/index.html
       - uses: actions/configure-pages@v5
       - name: Stamp release and generate install icons
         run: |
@@ -125,4 +134,4 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
 
-# Pages source configured; redeploy static workspace.
+# Pages source configured; redeploy static workspace. Bal Tycoon offline included.
