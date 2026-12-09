@@ -218,6 +218,72 @@ Motivo: el dueño probó el Dark y «se aburrió enseguida». Diagnóstico y las
 - **Sigue siendo experimental, con fichas ficticias y sin dinero real.** Las funciones de riesgo alto del listado (ruleta, doble o nada, multilínea, vidas, avisos de racha, «a un paso del puesto» fabricado) **no** se implementaron.
 - **Tests:** 21 en `tests/time-rush.test.mjs` y la prueba de iPhone ampliada. Cubren el premio de bienvenida en el primer segundo, la barra de cofre, 3 metas, el ranking en vivo, los niveles de celebración, la ronda dorada, la cadena y que todo cabe sin scroll. El modo Ético no muestra nada de esto.
 
+### Modo Dark v3 (t82u): las 49 funciones
+Motivo: «ponles todas, queremos experimentar qué tan adictivo podemos hacerlo». A pedido del dueño se implementan las 39 restantes de `docs/KELO-TIME-RUSH-DARK-49.md`, incluidas las de riesgo alto (ruleta diaria, doble o nada, multilínea, vidas, aviso de racha, «a un paso del puesto» fabricado). **Siempre fichas ficticias:** sin dinero real, compras, enlaces de pago ni canje; avisos solo dentro de la página (sin push ni e-mail). El modo Ético y el núcleo de aprendizaje (45 s, corrección sin parar el reloj, recuperación, memoria) no cambian.
+
+- **Archivos:** `modes/dark-extra.mjs` (nuevo, lógica pura de las funciones 11-49), `modes/dark.mjs` (UI), `index.html`, `time-rush.css`, `modes/metrics.mjs` y `audio.mjs` (`setTempo`). `game.mjs` solo conecta: comprueba las vidas antes de empezar (`canStart`), registra visitas y pasa a Dark la memoria **para leerla** (Dark nunca la escribe; hay prueba).
+- **Reparto por momentos:** antes de jugar, pestañas Jugar / Cofres / Progreso / Tienda en el inicio; durante la partida, una sola línea que rota cada 2,2 s (ranking, fantasma, rival, liga, zona 85 %, desafío) más la barra del cofre con ranuras y las metas con estrellas; después, pantalla final con el «UNA MÁS» arriba de las estadísticas.
+- **Economía v3:**
+  - El cofre ya no se llena con fichas, sino con **puntos de cofre** por nivel de premio (10/20/40/80) más las metas (80 cada una, 150 por las tres). Se completa con **1.000 puntos** y el cofre va a una de 4 ranuras (se desbloquea con 3/6/10/15 aciertos). Con 600 fichas un bot rápido abría más de 10 cofres por ronda; ahora la simulación da ~0,6 cofres por ronda para un jugador medio y ~1,4 para un bot rápido.
+  - Tope de multiplicador ×10 → ×6; sorpresa ×2/3/5; palabra dorada ×5 → ×3; jackpot base 3 % → 2 % con garantía en la 25.ª tirada.
+  - Fichas iniciales 1.000; cofre pagado 500; salvar racha 1.000; cadena de «una más» +200…+1.000; skins 3.000; avatar 800; boosters 150/200/250; recargar vidas 400; ruleta 100…5.000.
+  - **Pendiente de afinar:** un bot rápido todavía gana ~6.000 fichas por ronda, así que quizá haya que subir los precios de la tienda.
+- **Versiones más cercanas** (lo imposible sin tocar el núcleo o porque la web es estática): n.º 15 (la palabra a dominar se muestra junto a «UNA MÁS», la ronda no empieza con ella), n.º 17 (los segundos guardados vuelven como ventana ×2 en una ronda nueva de 45 s), n.º 20 (lo común a todos es el objetivo del día, no la lista de palabras), n.º 27 («+5 s» → «+5 s de ×3»), n.º 35 (banner en la página, no Web Push), n.º 40 (la dificultad la sigue adaptando el motor; Dark muestra la zona y paga bonus).
+- **Métricas Ético vs Dark:** nuevas filas Visitas, Rondas por visita y Duración media de visita (una visita = una carga de página, medida desde el primer inicio de ronda hasta el último final). «Una más» aceptadas y Memoria demostrada / min ya estaban.
+
+| n.º | Función | Versión | Código | Nota |
+|---|---|---|---|---|
+| 1 | Premio de bienvenida en 3 s | t81u | `welcomeSpin()` | |
+| 2 | Barra «Cofre en vivo» dentro de la partida | t81u | `addProgress() + barra #dkChestBar` | |
+| 3 | Escala de celebración de 4 niveles | t81u | `tierOf() + celebrate()` | |
+| 4 | Ritmo de máquina: tirada de 350 ms, suspenso solo en premios grandes | t81u | `paradas 110/220/350 ms en answer()` | |
+| 5 | «Te faltan N fichas» para el cofre al terminar | t81u | `endGoal()` | |
+| 6 | Cadena de rondas escalonada | t81u | `chainBonus()` | |
+| 7 | Ronda final dorada (cierre en pico) | t81u | `FINAL_MS en tick()` | |
+| 8 | Meta de sesión: 3 objetivos visibles | t81u | `pickGoals() / checkGoals()` | |
+| 9 | Palabra dorada ×5 | t81u | `GOLDEN_WORD` | |
+| 10 | Distancia al ranking en vivo | t81u | `rankInfo() + ticker()` | |
+| 11 | Jackpot progresivo con garantía (pity) | t82u | `jackpotChance() / PITY` | |
+| 12 | Racha de sesiones del día (Hat-trick) | t81u | `hatTrick()` | |
+| 13 | Estrellas ★ por sesión | t82u | `starsOf() / nextStar()` | |
+| 14 | Congelador de racha ganado jugando | t82u | `earnFreeze() / applyFreezes()` | |
+| 15 | Cliffhanger de fin de ronda | t82u | `cliffhanger()` | versión cercana |
+| 16 | Palabras «a punto de olvidarse» | t82u | `dangerWords() + bonus al repasarlas` | |
+| 17 | Ronda interrumpida que se puede retomar | t82u | `savePending() / pendingOffer()` | versión cercana |
+| 18 | Ligas semanales con zona de descenso | t82u | `leagueState() / leagueBoard()` | |
+| 19 | Mapa de progreso «Camino KELO» | t82u | `pathAdvance()` | |
+| 20 | Desafío del día con la misma ronda para todos | t82u | `dailyChallenge() / challengeDone()` | versión cercana |
+| 21 | Cuadrícula para compartir tipo Wordle | t82u | `shareGrid()` | |
+| 22 | Fantasma de tu mejor partida | t82u | `ghostAt() + ghostRun` | |
+| 23 | Racha con hitos 3/7/14/30 | t82u | `streakMilestone()` | |
+| 24 | Rodillos calientes por racha real | t82u | `heat() + spin({ hot })` | |
+| 25 | Rodillos con las palabras de la sesión | t82u | `wordFits() + WORD_REEL_P` | |
+| 26 | Cadena en cascada (estilo Candy Crush) | t82u | `cascadeNext() + applySpin({ free })` | |
+| 27 | Boosters previos a la ronda | t82u | `BOOSTERS / buyBoosters()` | versión cercana |
+| 28 | Ranuras de cofre con ronda (no con tiempo) | t82u | `earnChest() / slotTick() / readyCount()` | |
+| 29 | Pase de temporada gratuito de 30 niveles | t82u | `passAdd() / passReward()` | |
+| 30 | Revelado lento del cofre | t82u | `chest(): brillo de rareza 1,2 s` | |
+| 31 | Ruleta diaria | t82u | `spinWheel() + #dkWheelBox` | |
+| 32 | Doble o nada final | t82u | `doubleOrNothing() + #dkDouble` | |
+| 33 | Multilínea con pequeños premios constantes | t82u | `paylines() + spin({ lines })` | |
+| 34 | Vidas con recarga | t82u | `livesNow() / useLife() / refillLives() + canStart()` | |
+| 35 | Recordatorio de racha limitado a 1 al día | t82u | `streakReminder() + #dkRemind` | versión cercana |
+| 36 | Hora feliz personalizada | t82u | `noteHour() / happyHour()` | |
+| 37 | Bono de regreso tras ausencia | t82u | `returnBonus()` | |
+| 38 | Jardín de palabras dominadas | t82u | `garden()` | |
+| 39 | Prestigio tras 50 palabras dominadas | t82u | `canPrestige() / prestige()` | |
+| 40 | Dificultad en la zona del 85 % | t82u | `zoneOf()` | versión cercana |
+| 41 | Frenesí de los últimos 10 s | t82u | `FRENZY_MS + setFrenzy() + audio.setTempo()` | |
+| 42 | Voz de locutor con inglés | t82u | `ANNOUNCER + celebrate()` | |
+| 43 | Tabla «a un paso del puesto» | t82u | `tightBoard()` | |
+| 44 | Rival fantasma con nombre | t82u | `rivalPlan() / rivalScore()` | |
+| 45 | Álbum de símbolos y colecciones | t82u | `albumAdd() / SERIES` | |
+| 46 | Duplicados a polvo | t82u | `addBadge() / craft()` | |
+| 47 | Cofre con probabilidades visibles y garantía | t82u | `RARITY visible + rollRarity() (legendaria cada 20)` | |
+| 48 | Avatar y skins de rodillos | t82u | `SKINS / buySkin() / buyAvatar()` | |
+| 49 | Pausa inteligente con premio de despedida | t82u | `pauseOffer() + #dkPause` | |
+
+
 ## Próximas iteraciones
 - Clips gTTS para todo el corpus, para no depender del sintetizador del sistema.
 - Enlace desde la portada de Academy.

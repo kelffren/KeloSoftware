@@ -1,0 +1,58 @@
+{
+  "task": "20261208-grok-academy-time-rush-dark-all49-t82u",
+  "agent": "Grok Bot",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/grok/time-rush-dark-all49-t82u",
+  "base": "f950428767527ba01acfc201dc19a7f3e14b6de1",
+  "summary": "Las 49 funciones del listado están implementadas en el Modo Dark (38 nuevas en t82u, riesgo alto incluido, a pedido del dueño). Fichas ficticias, sin dinero real; Ético y núcleo de aprendizaje intactos. Economía del cofre ajustada a puntos de cofre con meta 1.000; métricas de visitas añadidas a la tabla Ético vs Dark.",
+  "paths": [
+    "site/academy/time-rush/",
+    "docs/KELO-TIME-RUSH.md",
+    "docs/KELO-TIME-RUSH-DARK-49.md",
+    "docs/agent-ledger/entries/20261208-grok-academy-time-rush-dark-all49-t82u/",
+    "tests/time-rush.test.mjs",
+    "tests/time-rush-browser.py"
+  ],
+  "changes": [
+    "modes/dark-extra.mjs (nuevo): lógica pura de las funciones 11-49",
+    "modes/dark.mjs: UI v3 (pestañas antes de jugar, línea que rota durante, final con UNA MÁS arriba)",
+    "index.html, time-rush.css: pestañas, ruleta, líneas de pago, doble o nada, ranuras, final reordenado",
+    "modes/metrics.mjs: visitas, rondas por visita, duración media de visita",
+    "game.mjs: canStart (vidas), visitas, datos de memoria de solo lectura para Dark",
+    "audio.mjs: setTempo para el frenesí",
+    "docs/KELO-TIME-RUSH.md (mapa función→código), docs/KELO-TIME-RUSH-DARK-49.md (estado implementada)",
+    "tests/time-rush.test.mjs (32) y tests/time-rush-browser.py ampliados"
+  ],
+  "undone": [
+    "Probar en iPhone real",
+    "Añadir tests a CI (workflows no se tocan)",
+    "Afinar precios de la tienda: un bot rápido gana ~6.000 fichas por ronda"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/time-rush.test.mjs",
+      "result": "pass",
+      "evidence": "32/32 pass"
+    },
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "pass",
+      "evidence": "324 pass, 0 fail"
+    },
+    {
+      "command": "KELO_BASE=http://localhost:8767 python3 tests/time-rush-browser.py",
+      "result": "pass",
+      "evidence": "time-rush-browser ok (iPhone 13), sin errores de consola"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261208-grok-academy-time-rush-dark49-t81u"
+  ],
+  "next": "Medir Ético vs Dark con rondas por visita y duración de visita; ajustar economía de tienda",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T00:50:17.109Z",
+  "previous": "b3ea2be8dcf28ba92d18481d743c6cde09eec8266dcc8787221b8e0815998b94"
+}

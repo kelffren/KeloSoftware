@@ -6,13 +6,13 @@ import * as audio from './audio.mjs';
 import * as fx from './fx.mjs';
 import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
-import { createMetrics, recordSession, recordOneMore, rates, ROWS } from './modes/metrics.mjs';
+import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
 
 const $ = id => document.getElementById(id);
 const KEY = 'kelo.timerush.v1', COLORS = ['#7854C8', '#237EAA', '#B66A36', '#A84979'];
 const FIRE = ['#FFFFFF', '#FFD46A', '#FF9B36', '#FF5B25', '#FF3859', '#8CCFFF'];
 const MSG = [[], ['¡Bien!', '¡Eso es!'], ['¡Vamos!', '¡Imparable!'], ['¡En llamas!', '¡Brutal!'], ['¡Inferno!', '¡Nadie te para!'], ['¡SUPERNOVA!', '¡Leyenda!']];
-let corpus = [], saved = {}, memory, g = null, raf = 0, token = 0, locked = false, layers = {}, mode = null, metrics;
+let visit = {}, corpus = [], saved = {}, memory, g = null, raf = 0, token = 0, locked = false, layers = {}, mode = null, metrics;
 // Same learning engine in both modes; only the reward layer changes (modes/etico.mjs, modes/dark.mjs).
 const MKEY = 'kelo.timerush.metrics.v1', DKEY = 'kelo.timerush.dark.v1', MODEKEY = 'kelo.timerush.mode';
 const params = new URLSearchParams(location.search), seed = Number(params.get('semilla'));
@@ -34,12 +34,12 @@ async function boot() {
   const s = saved.prefs || {}; for (const [k, id] of [['voice', 'pVoice'], ['music', 'pMusic'], ['sound', 'pSound'], ['fx', 'pFx']]) if (k in s) $(id).checked = s[k];
   fx.mountFx($('fx'), $('stage'));
   metrics = createMetrics(readJSON(MKEY));
-  layers = { etico: createEtico(), dark: createDark({ $, audio, fx, rnd, load: () => readJSON(DKEY), save: st => writeJSON(DKEY, st), startOneMore: auto => { recordOneMore(metrics, 'dark', auto); writeJSON(MKEY, metrics); start(); } }) };
+  layers = { etico: createEtico(), dark: createDark({ $, audio, fx, rnd, load: () => readJSON(DKEY), save: st => writeJSON(DKEY, st), memory: () => memory, corpus: () => corpus, isMastered, startOneMore: auto => { recordOneMore(metrics, 'dark', auto); writeJSON(MKEY, metrics); start(); } }) };
   const q = params.get('modo'), want = q === 'dark' ? 'dark' : q === 'etico' || q === 'clasico' ? 'etico' : localStorage.getItem(MODEKEY) === 'dark' ? 'dark' : 'etico';
   setMode(want);
   $('modeBtn').onclick = () => { if (g?.running) end(false); setMode(mode.id === 'dark' ? 'etico' : 'dark'); showIntro(); };
   const c = await fetch('./corpus.json').then(r => r.json()); corpus = c.items;
-  $('best').textContent = saved.best || 0; progressLine(); applyPrefs();
+  $('best').textContent = saved.best || 0; progressLine(); applyPrefs(); mode.intro();
   ['pVoice', 'pMusic', 'pSound', 'pFx'].forEach(id => $(id).addEventListener('change', applyPrefs));
   $('testVoice').onclick = () => { audio.unlock(); audio.say('Hello! Can you hear me clearly?'); };
   $('start').onclick = start; $('again').onclick = () => { recordOneMore(metrics, 'etico'); writeJSON(MKEY, metrics); start(); }; $('stop').onclick = () => end(false);
@@ -59,9 +59,9 @@ function setMode(id) {
 }
 function showIntro() { mode.stop(); $('game').hidden = true; $('end').hidden = true; $('intro').hidden = false; $('app').dataset.state = 'intro'; mode.intro(); }
 function start() {
-  audio.unlock(); applyPrefs(); token++; mode.stop();
+  audio.unlock(); applyPrefs(); if (mode.canStart && !mode.canStart()) return; token++; mode.stop();
   g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked, rnd });
-  g.mode = mode.id; mode.start(g);
+  g.mode = mode.id; recordVisit(metrics, visit, mode.id, Date.now(), 'start'); mode.start(g);
   $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play';
   renderFire(); render(); nextQuestion(); loop();
 }
@@ -145,7 +145,7 @@ function render() {
 function end(timeUp) {
   if (!g) return; token++; cancelAnimationFrame(raf);
   const played = Math.min(DURATION, performance.now() - g.start), s = finish(g); audio.play('finish');
-  recordSession(metrics, g.mode, s, played); writeJSON(MKEY, metrics);
+  recordSession(metrics, g.mode, s, played); recordVisit(metrics, visit, g.mode, Date.now(), 'end'); writeJSON(MKEY, metrics);
   if (s.score > (saved.best || 0)) { saved.best = s.score; $('endKicker').textContent = '¡NUEVO RÉCORD!'; fx.rain(100); } else $('endKicker').textContent = timeUp ? 'Tiempo' : 'Sesión terminada';
   persist(); $('best').textContent = saved.best || 0;
   $('endScore').textContent = s.score;
@@ -154,7 +154,7 @@ function end(timeUp) {
   $('retained').textContent = `Memoria demostrada: ${s.retainedPerMin} por minuto (recuperadas + repasos + dominadas).`;
   renderCompare(g.mode);
   $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; progressLine();
-  const playedMode = g.mode; g = null; if (layers[playedMode] === mode) mode.end(null, s, saved.best || 0);
+  const playedMode = g.mode; g = null; if (layers[playedMode] === mode) mode.end(null, s, saved.best || 0, { timeUp, played });
 }
 function renderCompare(cur) {
   const e = rates(metrics.etico), d = rates(metrics.dark), head = document.createElement('thead');
