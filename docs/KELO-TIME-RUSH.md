@@ -303,3 +303,203 @@ Capa visual `site/academy/time-rush/ui-apple.css`, cargada después de `time-rus
 - Importar las listas de 731 y 1.000 cuando lleguen.
 - Pantalla de progreso entre días.
 - Prueba en un iPhone real.
+
+<!-- Sección para insertar en docs/KELO-TIME-RUSH.md (sugerido: antes de «Próximas iteraciones») -->
+
+## Modo ético: las diez mejoras (blueprint) y PvP Engine (implementado)
+
+Dirección del modo ético: un videojuego genuinamente entretenido que enseña
+inglés mientras se juega. Las diez mejoras quedan documentadas aquí; **solo la
+n.º 9 (PvP) está implementada en esta fase**. No se implementan las diez a la
+vez: cada una entra cuando la anterior demuestra retención real.
+
+1. **Combos de conocimiento.** Racha visible que premia acertar seguido
+   (ya existe la semilla en session.mjs: tiers CALENTANDO→SUPERNOVA y, en PvP,
+   +50 cada 5 aciertos). Evolución: combos por familia de palabras y «combo
+   de recuperación» al acertar lo que antes se falló.
+2. **Competición contra récords personales.** El rival por defecto eres tú
+   ayer: fantasma de tu mejor partida, récord por modo y «supera tu marca»
+   sin presión social ni rankings públicos tóxicos.
+3. **Jefes finales educativos.** Cada cierto número de aciertos, un jefe con
+   barra de vida que solo baja con respuestas correctas de repaso (ya hay
+   semilla: boss en session.mjs). El jefe es un examen disfrazado de clímax.
+4. **Poderes desbloqueables mediante aprendizaje.** Escudo, tiempo extra o
+   pista se ganan demostrando conocimiento (recuperar un error, dominar un
+   ítem), nunca comprando ni por azar. Ya hay semilla: shield/supernova.
+5. **Mundos temáticos.** Aeropuerto, trabajo, restaurante, calle de Nueva
+   York… cada mundo filtra el corpus por contexto y da identidad visual a la
+   sesión. Requiere etiquetar el corpus por tema al crecer hacia 731/1.000.
+6. **Dificultad y ritmo adaptativos.** Nivel que sube/baja según precisión y
+   velocidad recientes (ya hay semilla en session.mjs), con objetivo de
+   flujo: ni aburrimiento ni frustración.
+7. **Personalización de personajes.** Avatar, colores y accesorios ganados
+   jugando (en PvP ya hay avatar emoji determinista por apodo). Sin tienda
+   con dinero: todo se desbloquea aprendiendo.
+8. **Satisfacción audiovisual.** Sonido, vibración y animación inmediata por
+   cada acierto, con controles de volumen/intensidad y respeto a
+   reduced-motion. Cada estímulo tiene función pedagógica o narrativa.
+9. **PvP y cooperación entre amigos.** ✅ **Implementado en esta fase** (ver
+   abajo). Después: modo cooperativo (sumar puntos contra el reloj entre
+   dos) reutilizando el mismo motor de salas.
+10. **Progreso intelectual visible y verificable.** Palabras dominadas,
+    precisión por tema y «conocimiento retenido por minuto» con datos que el
+    alumno puede enseñar: lo aprendido, no solo lo jugado.
+
+### KELO PvP Engine — duelo 1 contra 1 sin registro
+
+La idea comercial y pedagógica es la misma: cada alumno puede atraer a otro
+usuario invitándolo a jugar. Sin registro, sin descargar aplicaciones y sin
+formularios antes de la batalla.
+
+**Embudo:** alumno de Time Rush → envía el desafío por WhatsApp → el amigo
+entra sin registrarse → batalla de 60 segundos → revancha → descubre KELO
+Academy (solo tras los resultados se ofrece crear cuenta gratis; nunca se
+bloquea el juego ni los resultados).
+
+#### Arquitectura (verificada contra la infraestructura existente)
+
+- **Backend existente** Express en Render (`kelo-software-inbox`), mismo
+  patrón `mountX(app)` que `meet.mjs`. El CORS global ya permite
+  `https://kelffren.github.io`. Sin servicios de pago ni dependencias nuevas:
+  coste $0.
+- **Polling** cada 600 ms + respuesta inmediata al contestar (trae la
+  siguiente pregunta). Sin Supabase Realtime: para dos jugadores y salas de
+  15 minutos, polling es suficiente, más simple y no expone claves.
+- **Servidor autoritativo:** el cliente solo envía `{qIndex, optionIndex}`.
+  Validación, reloj y puntuación viven en el motor. Manipular el navegador
+  no cambia ni un punto (probado en tests).
+- **Salas en memoria, efímeras por diseño** (la invitación caduca a los
+  15 min). Métricas/resultados se persisten best-effort a Supabase si existe
+  la tabla `kelo_pvp_matches`; sin ella, el juego funciona igual.
+- **Módulos** (mapeo a los motores pedidos): Room + Invitation + Guest
+  Session + Battle Synchronization + Score Validation + Match Results +
+  Analytics viven como funciones puras en `src/pvp/engine.mjs`; la traducción
+  HTTP está en `src/pvp/http.mjs`; el cliente autocontenido en
+  `site/academy/time-rush/pvp.mjs` + `pvp.css` (no importa módulos del juego
+  individual: ético y Dark no se tocan). Matchmaking aleatorio no existe aún:
+  hoy es invitación privada, que es el canal de captación buscado.
+
+#### Flujo
+
+1. En la intro, botón **⚔️ Retar a un amigo** → crea sala privada, token de
+   invitación de 32 bytes aleatorios (base64url, impredecible), enlace
+   `…/academy/time-rush/?duel=TOKEN`, sala de espera con compartir por
+   WhatsApp / menú nativo / copiar, cuenta atrás de caducidad y cancelar.
+2. El invitado abre el enlace y ve directamente «¡Te han retado a una
+   batalla de inglés!» con apodo opcional y **Aceptar desafío**. Recibe una
+   identidad temporal segura (token de jugador; en el servidor solo se
+   guarda su hash). Cero registro, cero correo, cero contraseña.
+3. Lobby con avatares, nombres, conexión y preparación. Ambos listos →
+   cuenta atrás sincronizada **3… 2… 1… ¡TIME RUSH!** con sonido y vibración
+   (la hora de inicio la fija el servidor: `startsAt = ahora + 3,5 s`).
+4. **Batalla de 60 s:** mismo mazo de 40 preguntas del corpus, mismo orden,
+   mismas opciones y misma dificultad para ambos (modos rotando: EN→ES,
+   ES→EN, escucha con voz en-US). HUD en tiempo real: puntuación propia y
+   del rival con barras, tiempo sincronizado por offset con el servidor,
+   combo, aciertos y conexión del rival. Funciona entre dos teléfonos en
+   redes distintas; nada se simula con bots ni almacenamiento local.
+5. **Resultados cinematográficos:** ganador/empate, puntuaciones, precisión,
+   aciertos, tiempo medio, palabras/oraciones practicadas y errores para
+   repasar. Botones: Revancha (voto de ambos, mazo nuevo, misma sala cerrada
+   a terceros), Repasar mis errores, Volver a Time Rush, Invitar a otro
+   amigo. Solo entonces, al invitado: «¿Te ha gustado aprender inglés
+   jugando? Descubre todo lo que puedes aprender en KELO Academy.» con
+   Crear mi cuenta gratis / Seguir jugando / Ahora no.
+
+#### Puntuación justa (configurable en `PVP_DEFAULTS.scoring`)
+
+- Acierto: **100** + rapidez hasta **+25** (decae linealmente en 8 s).
+- Combo: **+50** cada 5 aciertos seguidos.
+- Fallo: **0** y reinicia el combo. Nunca resta puntos, monedas ni progreso.
+- Sin apuestas, sin recompensas aleatorias, sin presión comercial y salir
+  siempre es un toque.
+
+#### Seguridad e invitaciones
+
+- Caducidad de **15 min** sin usar, validada en el servidor. Al aceptarse,
+  la invitación queda vinculada a los dos participantes: un tercero recibe
+  409 y, tras la batalla, el enlace queda invalidado (410 con «Este desafío
+  ha terminado. Pide a tu amigo que te envíe uno nuevo.»). Revancha = nueva
+  partida en la misma sala; invitar a otra persona = sala nueva.
+- Tokens comparados con `timingSafeEqual` sobre su hash SHA-256; el servidor
+  nunca guarda tokens en claro. Sin claves privadas en el frontend.
+- El invitado solo puede tocar su sala: ningún acceso a KELO Business OS ni
+  a módulos privados. Rate limit por IP al crear/unirse (10/10 min), tope
+  de salas vivas, `Cache-Control: no-store`.
+- Crear/unirse son idempotentes por `clientKey`: si Render (free tier) tarda
+  en despertar y el teléfono reintenta, recibe la misma sala, no un duplicado.
+  El cliente muestra «Despertando el servidor… puede tardar unos segundos».
+
+#### Máquina de estados
+
+`waiting → ready → countdown → playing → finished` (revancha: `finished →
+ready`), con salidas a `expired` (15 min sin invitado), `cancelled` (salir en
+el lobby) y `abandoned` (salir en batalla o 45 s sin señal en plena partida:
+el rival gana y conserva su puntuación). Transiciones validadas en el motor;
+desconexión, recarga (la sesión vive en el token, no en la página), enlaces
+duplicados y abandono están contemplados. El tiempo de partida se sincroniza
+con `startsAt`/`endsAt` del servidor.
+
+#### Contratos API
+
+| Ruta | Auth | Devuelve |
+| --- | --- | --- |
+| `POST /pvp-api/rooms` `{name, clientKey?}` | — | `{roomId, playerToken, inviteToken, expiresAt, role}` |
+| `GET /pvp-api/invite/:token` | — | `{hostName, hostAvatar, state, expiresAt, serverNow}` |
+| `POST /pvp-api/invite/:token/join` `{name, clientKey?}` | — | `{roomId, playerToken, role, hostName}` |
+| `GET /pvp-api/rooms/:id/state` | Bearer | estado completo para ese jugador (pregunta actual **sin** respuesta correcta, resultados si terminó) |
+| `POST /pvp-api/rooms/:id/ready` | Bearer | estado completo |
+| `POST /pvp-api/rooms/:id/answer` `{qIndex, optionIndex}` | Bearer | `{ok, correctIndex, points, score, combo, nextQuestion}` |
+| `POST /pvp-api/rooms/:id/rematch` | Bearer | estado completo |
+| `POST /pvp-api/rooms/:id/leave` | Bearer | `{ok, state}` |
+
+Errores JSON en español con `code` estable: 410 desafío terminado, 409 sala
+llena / pregunta inválida, 401 sesión no válida, 404 sala inexistente,
+429 demasiados intentos.
+
+#### Métricas
+
+Contadores en memoria en el motor (`engine.metrics()`): invitaciones
+generadas/aceptadas/caducadas, batallas iniciadas/completadas, revanchas,
+respuestas y aciertos totales (precisión educativa). Cada batalla terminada
+se persiste best-effort en `kelo_pvp_matches` (migración
+`supabase/migrations/20261209210000_pvp_matches.sql`, RLS sin políticas
+públicas: solo service role). Tiempo de juego ≠ aprendizaje: se mide
+precisión y errores repasables, no solo minutos.
+
+#### Pruebas ejecutadas
+
+`node --test tests/pvp-engine.test.mjs` — **15/15** con reloj falso inyectado:
+flujo completo de dos jugadores, mismas preguntas/orden/opciones, puntuación
+exacta (rapidez, combo de 5, fallo), manipulación rechazada (saltar/repetir
+pregunta, opción inválida, fuera de tiempo, token ajeno), tercero rechazado,
+caducidad a los 15 min, invitación invalidada tras la batalla, revancha con
+voto de ambos, abandono a los 45 s, cancelación, empate y resultados con
+errores, apodo autogenerado/saneado, idempotencia, métricas y capa HTTP con
+dos sesiones independientes + rate limit. Además, simulación contra el
+corpus real (139 ítems): batalla completa, revancha y fila persistida.
+El modo individual no se modifica (cliente PvP autocontenido).
+
+#### Qué debe hacer el fundador
+
+1. **Render → `kelo-software-inbox` → Manual Deploy → Deploy latest commit**
+   tras publicar el PR (el backend no se actualiza solo). Sin este paso, el
+   botón PvP no podrá crear salas.
+2. Opcional: aplicar la migración de Supabase para guardar historial y
+   métricas. Sin ella todo funciona; simplemente no se guarda nada.
+3. Probar con dos teléfonos en redes distintas (p. ej. uno con Wi-Fi y otro
+   con datos móviles) antes de anunciar el PvP.
+
+#### Límites honestos
+
+- Las salas viven en memoria: si Render reinicia a mitad de batalla, esa
+  partida se pierde y hay que crear otro desafío (el cliente lo dice así,
+  sin fingir). Es el precio de coste $0 y cero infraestructura nueva.
+- El free tier de Render duerme: la primera sala del día puede tardar unos
+  segundos en despertar (el cliente lo avisa y reintenta sin duplicar).
+- En modo escucha, el texto en inglés viaja al navegador para poder
+  pronunciarlo con speechSynthesis (va oculto en pantalla). Un jugador muy
+  técnico podría verlo en las herramientas del navegador; ambos reciben lo
+  mismo y no hay dinero en juego, pero no es un examen vigilado.
+- Sin cuentas no hay historial personal del invitado: su identidad es
+  temporal por diseño. La conversión a cuenta se ofrece tras jugar.

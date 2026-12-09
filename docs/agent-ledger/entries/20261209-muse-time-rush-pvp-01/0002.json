@@ -1,0 +1,44 @@
+{
+  "task": "20261209-muse-time-rush-pvp-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/time-rush-pvp-01",
+  "base": "08d6410f69250e4621a72ff78baaa1c0864114e0",
+  "summary": "PvP funcional: invitación sin registro (15 min, servidor), sala privada 1v1, batalla 60 s sincronizada con puntuación autoritativa, revancha, resultados con repaso y conversión post-batalla; blueprint de las 10 mejoras documentado",
+  "paths": [
+    "docs/KELO-TIME-RUSH.md",
+    "docs/PROJECT_MEMORY.md",
+    "server.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "supabase/migrations/20261209210000_pvp_matches.sql",
+    "tests/pvp-engine.test.mjs",
+    "docs/agent-ledger/entries/20261209-muse-time-rush-pvp-01/"
+  ],
+  "changes": [
+    "src/pvp/engine.mjs + http.mjs: motor y API /pvp-api montados en server.mjs (Render existente, coste $0)",
+    "site/academy/time-rush/pvp.mjs + pvp.css: botón Retar a un amigo, ?duel=TOKEN, lobby, countdown, batalla, resultados",
+    "index.html: +2 líneas (pvp.css, pvp.mjs); modo individual y Dark intactos",
+    "supabase/migrations/20261209210000_pvp_matches.sql: historial opcional con RLS cerrado",
+    "docs/KELO-TIME-RUSH.md: blueprint 10 mejoras + PvP; docs/PROJECT_MEMORY.md: registro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test (tests/pvp-engine.test.mjs)",
+      "result": "PASS",
+      "evidence": "15/15: flujo 2 jugadores, mismas preguntas/orden, puntuación exacta 100+rapidez+combo, manipulación rechazada, tercero 409, caducidad 15 min, invitación invalidada, revancha, abandono, empate, HTTP dos sesiones, rate limit"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador: Manual Deploy en Render kelo-software-inbox, opcional migración Supabase, prueba con dos teléfonos en redes distintas",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-09T20:29:41.000Z",
+  "previous": "c0864cb1cf37ca14395b841dcfb08b37bbd1a5a4250d8d0c508b1e3cc2f00909"
+}

@@ -1,0 +1,160 @@
+// KELO Time Rush · PvP HTTP (adaptador Express del motor)
+// ============================================================================
+// GUÍA RÁPIDA
+// ----------------------------------------------------------------------------
+// Este archivo solo traduce HTTP ⇄ motor (engine.mjs). No contiene reglas del
+// juego: si mañana cambiamos Express por otra cosa, el motor no se toca.
+//
+// Se monta igual que meet.mjs (patrón mountMeet) sobre el backend existente
+// de Render. El CORS global de server.mjs ya permite https://kelffren.github.io,
+// así que aquí no se toca CORS. Debe montarse DESPUÉS de express.json() y
+// ANTES del guard de /api (admin), porque los invitados no tienen cuenta.
+//
+// Rutas (todas JSON, Cache-Control: no-store):
+//   POST /pvp-api/rooms                  {name, clientKey?}
+//        → {roomId, playerToken, inviteToken, expiresAt, role:'host'}
+//   GET  /pvp-api/invite/:token          → {hostName, hostAvatar, state, expiresAt}
+//   POST /pvp-api/invite/:token/join     {name, clientKey?}
+//        → {roomId, playerToken, role:'guest', hostName}
+//   GET  /pvp-api/rooms/:id/state        (Bearer playerToken) → estado completo
+//   POST /pvp-api/rooms/:id/ready        (Bearer) → estado completo
+//   POST /pvp-api/rooms/:id/answer       (Bearer) {qIndex, optionIndex}
+//        → {ok, correctIndex, points, score, combo, nextQuestion, …}
+//   POST /pvp-api/rooms/:id/rematch      (Bearer) → estado completo
+//   POST /pvp-api/rooms/:id/leave        (Bearer) → {ok, state}
+//
+// Seguridad:
+//   · Tokens de 32 bytes aleatorios; el motor guarda solo su hash y compara
+//     con timingSafeEqual. Sin registro, sin correo, sin contraseña.
+//   · El invitado solo puede tocar SU sala: ningún permiso de KELO Business OS.
+//   · Rate limit por IP al crear/unirse (10 cada 10 min) + tope de salas.
+//   · La puntuación la calcula el motor; el cliente nunca envía puntos.
+// ============================================================================
+
+import { createPvpEngine, PvpError } from './engine.mjs';
+
+const RATE_LIMIT = 10;              // creaciones + uniones por IP…
+const RATE_WINDOW_MS = 10 * 60e3;   // …cada 10 minutos
+
+/** IP real tras el proxy de Render (última de x-forwarded-for, como server.mjs). */
+function clientIp(req) {
+  return req.get?.('x-forwarded-for')?.split(',').at(-1)?.trim() || req.ip || 'desconocida';
+}
+
+/** Solo aceptamos claves de idempotencia con pinta de aleatorias. */
+function cleanClientKey(raw) {
+  return typeof raw === 'string' && /^[A-Za-z0-9_-]{16,80}$/.test(raw) ? raw : undefined;
+}
+
+/** Nombre libre pero acotado; el motor lo sanea de verdad. */
+function cleanName(raw) {
+  return typeof raw === 'string' ? raw.slice(0, 60) : '';
+}
+
+/**
+ * Monta las rutas PvP en la app Express existente.
+ * @param {object} app      App de Express.
+ * @param {object} opts
+ * @param {Array}  opts.corpus  Ítems {id,en,es,kind} de corpus.json.
+ * @param {Function} [opts.persist] async (fila) => void. Best-effort: guarda
+ *        el resultado en Supabase si la tabla existe. Si falla, el juego sigue.
+ * @param {Function} [opts.now] Reloj inyectable (tests).
+ * @returns {{engine: object}} El motor, por si se quieren leer métricas.
+ */
+export function mountPvp(app, { corpus, persist, now } = {}) {
+  const engine = createPvpEngine({ corpus, now });
+  const hitsByIp = new Map(); // ip -> [timestamps]
+
+  /** true si la IP puede seguir; registra el intento si puede. */
+  function allow(ip) {
+    const t = Date.now();
+    const hits = (hitsByIp.get(ip) ?? []).filter((x) => t - x < RATE_WINDOW_MS);
+    if (hits.length >= RATE_LIMIT) { hitsByIp.set(ip, hits); return false; }
+    hits.push(t);
+    hitsByIp.set(ip, hits);
+    if (hitsByIp.size > 5000) hitsByIp.clear(); // memoria acotada ante abuso
+    return true;
+  }
+
+  /**
+   * Persiste resultados recién terminados sin bloquear nunca la respuesta.
+   * La fila encaja con supabase/migrations/…_pvp_matches.sql (kelo_pvp_matches).
+   */
+  function flushResults() {
+    for (const r of engine.drainResults()) {
+      if (!persist) continue;
+      const row = {
+        host_name: r.host.name,
+        guest_name: r.guest.name,
+        host_score: r.host.score,
+        guest_score: r.guest.score,
+        host_accuracy: r.host.accuracy,
+        guest_accuracy: r.guest.accuracy,
+        winner: r.winner, // 'host' | 'guest' | 'draw' | null
+        duration_s: Math.round(r.durationMs / 1000),
+        rematch: r.rematchCount > 0,
+        meta: {
+          reason: r.reason,
+          rematchCount: r.rematchCount,
+          hostHits: r.host.hits, guestHits: r.guest.hits,
+          hostAnswered: r.host.answered, guestAnswered: r.guest.answered,
+          hostAvgMs: r.host.avgResponseMs, guestAvgMs: r.guest.avgResponseMs,
+        },
+      };
+      // Best-effort de verdad: ni await ni error visible para el jugador.
+      Promise.resolve().then(() => persist(row)).catch(() => {});
+    }
+  }
+
+  /** Envuelve un handler: no-store siempre, errores JSON en español. */
+  const route = (fn) => (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const out = fn(req);
+      flushResults();
+      res.json(out);
+    } catch (e) {
+      flushResults();
+      if (e instanceof PvpError) {
+        res.status(e.status).json({ error: e.message, code: e.code });
+      } else {
+        console.error('[pvp]', e);
+        res.status(500).json({ error: 'Algo salió mal en el servidor. Inténtalo de nuevo.', code: 'error_interno' });
+      }
+    }
+  };
+
+  const bearer = (req) => {
+    const h = req.get?.('authorization') ?? '';
+    return h.startsWith('Bearer ') ? h.slice(7) : '';
+  };
+
+  const rateLimited = (req) => {
+    if (!allow(clientIp(req))) {
+      throw new PvpError('demasiados_intentos', 429, 'Demasiados intentos seguidos. Espera unos minutos.');
+    }
+  };
+
+  // --- Invitaciones ---------------------------------------------------------
+  app.post('/pvp-api/rooms', route((req) => {
+    rateLimited(req);
+    return engine.createRoom(cleanName(req.body?.name), { clientKey: cleanClientKey(req.body?.clientKey) });
+  }));
+
+  app.get('/pvp-api/invite/:token', route((req) => engine.invitePreview(req.params.token)));
+
+  app.post('/pvp-api/invite/:token/join', route((req) => {
+    rateLimited(req);
+    return engine.joinRoom(req.params.token, cleanName(req.body?.name), { clientKey: cleanClientKey(req.body?.clientKey) });
+  }));
+
+  // --- Sala (requiere el token temporal del jugador) ------------------------
+  app.get('/pvp-api/rooms/:id/state', route((req) => engine.stateFor(req.params.id, bearer(req))));
+  app.post('/pvp-api/rooms/:id/ready', route((req) => engine.setReady(req.params.id, bearer(req))));
+  app.post('/pvp-api/rooms/:id/answer', route((req) =>
+    engine.answer(req.params.id, bearer(req), req.body?.qIndex, req.body?.optionIndex)));
+  app.post('/pvp-api/rooms/:id/rematch', route((req) => engine.voteRematch(req.params.id, bearer(req))));
+  app.post('/pvp-api/rooms/:id/leave', route((req) => engine.leave(req.params.id, bearer(req))));
+
+  return { engine };
+}

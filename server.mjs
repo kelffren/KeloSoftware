@@ -5,6 +5,8 @@ import {mountComputerPower} from './src/computer-power.mjs';
 import {mountRemoteDesk} from './src/remote-desk.mjs';
 import express from 'express';
 import {mountMeet} from './meet.mjs';
+import {mountPvp} from './src/pvp/http.mjs';
+import {readFileSync} from 'node:fs';
 
 
 import {createHmac,timingSafeEqual,createHash,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
@@ -43,6 +45,8 @@ mountRemoteDesk(app,{ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async toke
  return r.ok?r.json():null;
 }});
 app.use(express.json({limit:'32kb'}));
+// KELO Time Rush PvP: duelo 1v1 sin registro, servidor autoritativo (src/pvp/). Antes del guard /api admin a propósito: el invitado no tiene cuenta; la seguridad vive en los tokens de sala. Persistencia best-effort a kelo_pvp_matches si la migración está aplicada.
+try{mountPvp(app,{corpus:JSON.parse(readFileSync(new URL('./site/academy/time-rush/corpus.json',import.meta.url),'utf8')).items,persist:row=>store('pvp_matches','',row)})}catch(e){console.error('[pvp] desactivado:',e.message)}
 const vaultLookup=async token=>{const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});return r.ok?r.json():null};
 const vaultWrite=async(method,query,body)=>{const r=await fetch(SUPABASE_URL+'/rest/v1/kelo_api_vault?'+query,{method,headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',Prefer:'return=minimal'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Vault storage unavailable')};
 const vault=createApiVault({cipher:createVaultCipher(ADMIN_KEY),store:{read:q=>store('api_vault',q),insert:b=>vaultWrite('POST','',b),update:(q,b)=>vaultWrite('PATCH',q,b),remove:q=>vaultWrite('DELETE',q)}});

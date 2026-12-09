@@ -1,0 +1,32 @@
+{
+  "task": "20261209-muse-time-rush-pvp-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/time-rush-pvp-01",
+  "base": "08d6410f69250e4621a72ff78baaa1c0864114e0",
+  "summary": "KELO Time Rush PvP: documentar las 10 mejoras del modo ético e implementar el duelo 1v1 sin registro como primera gran mejora",
+  "paths": [
+    "docs/KELO-TIME-RUSH.md",
+    "docs/PROJECT_MEMORY.md",
+    "server.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "supabase/migrations/20261209210000_pvp_matches.sql",
+    "tests/pvp-engine.test.mjs",
+    "docs/agent-ledger/entries/20261209-muse-time-rush-pvp-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Motor PvP autoritativo en el backend Render existente + cliente en Time Rush + tests + PR/merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T20:29:41.000Z",
+  "previous": null
+}
