@@ -1,0 +1,33 @@
+{
+  "task": "20261208-muse-academy-biblioteca-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/academy-biblioteca-libros",
+  "base": "dbf51b3c1872633549b6d858aef07b7f6d2d1e75",
+  "summary": "Biblioteca del Inglés Esencial: app con los 3 libros editoriales en Academy",
+  "paths": [
+    "site/academy/biblioteca/",
+    "site/academy/explore.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/"
+  ],
+  "changes": [
+    "Nueva página site/academy/biblioteca/ con portadas reales, muestra navegable y embudo",
+    "Tarjeta de acceso en Explorar sin romper la tarjeta Inglés para Ganar Más"
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "buyer": "Latinos en USA que empiezan inglés desde cero; captación orgánica y pagada",
+  "value": "3 libros gratuitos como puerta de entrada y embudo hacia KELO Academy",
+  "kpi": "Comentarios con palabra clave (100/MAPA/ESCUCHA), lecturas de muestra y conversión a prueba $1/7 días",
+  "related": [
+    "20261206-muse-academy-video-03"
+  ],
+  "next": "Publicar, mergear a main y verificar; fundador previsualiza en su app",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-09T04:48:00.943Z",
+  "previous": null
+}
