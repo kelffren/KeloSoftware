@@ -7,6 +7,10 @@
   tras probar v6 en su iPhone — respaldo de voz del dispositivo robusto (precarga de
   voces, voz explícita por idioma, un solo reintento por fallo y aviso visible si el
   equipo no da voz) y temporizadores +50% (escucha 10→15 s, escena 12→18 s,
+  Conexión voz↔elemento (orden del fundador): presentación/oído → en/<slug>.mp3,
+  botón lento → en/<slug>-slow.mp3, frase-escena → en/<slug>-phrase.mp3,
+  significado (toca la línea «significa…») → es/<slug>.mp3; respaldo TTS solo
+  cuando la palabra sigue pending en el manifiesto (su ruta viene en null).
   verdadero/falso 7→11 s, ordena 18→27 s, jefe 9→14 s; siguiente tarjeta 0,8→1,2 s;
   el reloj se pausa mientras suena un audio). Solo código: datos y audios intactos.
   KELO Word Rush v6 (rediseño UI Apple aprobado por el fundador 2026-12-09: una idea por
@@ -64,6 +68,7 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 .gold{background:#263D30;color:#fff}
 .btn.attn{animation:attn 1s ease-in-out infinite}
 @keyframes attn{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.mean.tap{cursor:pointer}
 .voicenote{margin-top:12px;background:#FFF4D6;color:#7A5200;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
 .green{background:#E9F3EC;color:#1D5C3A;box-shadow:none}
 .purple{background:#F0EBFA;color:#4A2E8F;box-shadow:none}
@@ -248,9 +253,12 @@ function speakFallback(t,rate,lang){
   }catch(e){ voiceWarn(); }
 }
 let voiceAudio=null;
-function playVoice(file,text,rate,lang){
-  let settled=false; // un solo respaldo por fallo (antes onerror + catch disparaban dos y se cortaban)
-  const fall=()=>{ if(settled)return; settled=true; timerHeld=false; speakFallback(text,rate,lang); };
+function playVoice(file){
+  // La palabra tiene grabación (generated): suena SU archivo o no suena; el
+  // respaldo TTS es SOLO para palabras pending (las que traen la ruta en null).
+  // Si el archivo falla (red), aviso visible y botón listo para reintentar.
+  let settled=false;
+  const fall=()=>{ if(settled)return; settled=true; timerHeld=false; voiceWarn(); };
   try{
     if(voiceAudio){ voiceAudio.pause(); voiceAudio.currentTime=0; }
     try{ speechSynthesis.cancel(); }catch(e){}
@@ -264,12 +272,17 @@ function playVoice(file,text,rate,lang){
     if(p&&p.catch)p.catch(fall);
   }catch(e){ fall(); }
 }
+// CONEXIÓN VOZ↔ELEMENTO (orden del fundador): cada elemento dispara EXACTAMENTE
+// su audio de la ficha — palabra/presentación/oído → en (natural), botón lento →
+// enSlow, frase-escena → enPhrase, significado → es. Sin rutas cruzadas: la ruta
+// sale de la ficha de ESA palabra y de ESE elemento; si esa ruta es null la
+// palabra sigue pending en el manifiesto y solo entonces habla el dispositivo.
 function speakWord(w,slow){ const a=w[7]; const f=a?(slow?a.enSlow:a.en):null;
-  if(f)playVoice(AUDIO_BASE+f,w[0],slow?0.62:0.95,'en'); else speakFallback(w[0],slow?0.62:0.95,'en'); }
+  if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[0],slow?0.62:0.95,'en'); }
 function speakPhrase(w){ const a=w[7]; const f=a?a.enPhrase:null;
-  if(f)playVoice(AUDIO_BASE+f,w[4],0.95,'en'); else speakFallback(w[4],0.95,'en'); }
+  if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[4],0.95,'en'); }
 function speakMeaning(w){ const a=w[7]; const f=a?a.es:null;
-  if(f)playVoice(AUDIO_BASE+f,w[2],1,'es'); else speakFallback(w[2],0.95,'es'); }
+  if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[2],0.95,'es'); }
 // ---- Sonido en capas: pitch sube con el combo ----
 let AC=null;
 function tone(f,d,type,g,when){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -430,16 +443,17 @@ function intro(w){
   app.innerHTML = stage('wow','¡Palabra nueva! Mira cómo se escribe y escúchala… 👂','Zona '+w[3]+' · te pasa en NYC')
     +'<div class="card"><div class="kicker">✨ PALABRA NUEVA</div>'
     +wordHead(w)
-    +'<div class="mean">significa <b>'+w[2]+'</b></div>'
+    +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b> 🔊</div>'
     +'<div class="scene"><div class="kicker">🗽 EN LA CALLE SE DICE</div>'
     +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
     +'<div class="audiorow"><button class="btn green" id="hear">🔊 Escuchar</button>'
     +'<button class="btn ghost" id="hearSlow">🐢 Lento</button></div>'
     +'<button class="btn gold" id="go">A jugar</button></div>';
-  setTimeout(()=>speakWord(w,true),250);
+  setTimeout(()=>speakWord(w,false),250);
   setTimeout(()=>speakPhrase(w),1700);
   document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,false);});
   document.getElementById('hearSlow').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,true);});
+  document.getElementById('meanTap').addEventListener('pointerdown',e=>{e.preventDefault();speakMeaning(w);});
   document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); qi++; next(); },{once:true});
 }
 function roundShell(mood,line,small,body){
@@ -490,7 +504,7 @@ function renderRound(r){
       +'<button class="btn green" id="hear">🔊 Escuchar</button>'
       +optionsHTML(opts.map(o=>optLabel(o,true))));
     setTimeout(()=>speakWord(w,false),200);
-    document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,true);});
+    document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,false);});
     bindOptions(opts,ok,'Era <b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'.');
     startTimer(15,()=>timeout(w));
   }
