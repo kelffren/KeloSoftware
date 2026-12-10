@@ -1,23 +1,102 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>KELO Word Rush — Las 731 palabras</title><meta name="description" content="Conquista las palabras que más se usan en inglés, en escenas reales de Nueva York. Sin gramática aburrida."><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#0b1120;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background-image:radial-gradient(900px 500px at 80% -10%,#1d2c52 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#123524 0,transparent 55%)}
-.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px;min-height:100dvh}
-.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:950;letter-spacing:.04em;font-size:22px}.logo b{color:#FFD43B}.pill{background:#182540;border:1px solid #26365e;padding:7px 12px;border-radius:999px;font-size:13px;color:#c9d6e4}
-h1{font-size:42px;line-height:.98;margin:26px 0 10px;letter-spacing:-.02em}h1 span{color:#FFD43B}.sub{color:#aebdd2;font-size:17px;line-height:1.45}
-.map{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}.zone{background:linear-gradient(160deg,#16233f,#101827);border:1px solid #26365e;border-radius:18px;padding:16px}.zone b{font-size:17px}.zone small{display:block;color:#93a7c2;margin-top:5px}.bar{height:7px;background:#26334d;border-radius:99px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2ee6a8,#FFD43B);border-radius:99px;transition:width .6s}
-.card{background:linear-gradient(165deg,#16233f,#101827 60%);border:1px solid #2a3c66;border-radius:26px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{from{transform:scale(.96) translateY(10px);opacity:0}}
-.kicker{color:#FFD43B;font-size:12px;font-weight:900;letter-spacing:.16em}.phon{font-size:clamp(52px,15vw,78px);font-weight:950;color:#FFD43B;text-align:center;margin:14px 0 2px;letter-spacing:-.01em}.word{text-align:center;font-size:30px;font-weight:900;letter-spacing:.14em}.mean{text-align:center;font-size:26px;margin:12px 0}.mean b{color:#2ee6a8}
-.scene{background:#0e1830;border:1px solid #22345c;border-radius:18px;padding:16px;margin:16px 0;line-height:1.5}.scene .en{font-size:20px}.scene .ph{color:#FFD43B;font-size:18px;margin-top:5px}.scene .es{color:#9fb3c8;margin-top:5px}
-.btn{display:block;width:100%;border:0;border-radius:17px;padding:17px;font-size:18px;font-weight:900;cursor:pointer;margin-top:12px;transition:transform .12s}.btn:active{transform:scale(.97)}.gold{background:#FFD43B;color:#101827}.ghost{background:#1b2740;color:#fff;border:2px solid #2a3c66}.green{background:#2ee6a8;color:#101827}
-.hud{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#9fb3c8;margin-bottom:12px}.combo{color:#FFD43B;font-weight:950}.timer{height:9px;background:#26334d;border-radius:99px;overflow:hidden;margin-bottom:18px}.timer i{display:block;height:100%;background:#2ee6a8}
-.q{font-size:21px;line-height:1.5;margin:12px 0 16px}.opt{display:block;width:100%;text-align:left;background:#141f38;color:#fff;border:2px solid #26365e;border-radius:16px;padding:16px;margin:9px 0;font-size:18px;cursor:pointer;transition:.15s}.opt:active{transform:scale(.98)}.opt.ok{border-color:#2ee6a8;background:#123524}.opt.bad{border-color:#ff7a7a;background:#3a1a24}
-.fb{min-height:52px;margin-top:12px;line-height:1.45;color:#c9d6e4}.fb b{color:#2ee6a8}.center{text-align:center}.big{font-size:64px}.words{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{background:#182540;border:1px solid #26365e;border-radius:999px;padding:9px 13px;cursor:pointer;font-weight:700}.chip.done{border-color:#2ee6a8;color:#2ee6a8}.chip:hover{border-color:#FFD43B}
-.foot{color:#7186a3;font-size:13px;text-align:center;margin-top:22px;line-height:1.5}
-</style></head><body><div class="wrap">
-<div class="top"><div class="logo">KELO <b>WORD RUSH</b></div><div class="pill" id="streak">🔥 0 días</div></div>
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>KELO Word Rush — Juega y conquista las 731</title>
+<meta name="description" content="Inglés de Nueva York jugando: escucha, toca, acierta, sube tu combo y abre el cofre. Sin gramática aburrida.">
+<!--
+  KELO Word Rush v2 (rediseño anti-aburrimiento, 2026-12-09)
+  Qué es: sesión de ~90 s. Entras y juegas en <3 s: palabra nueva presentada en 5 s
+  dentro del juego (escucha → fonética española gigante → úsala) y luego rondas rápidas
+  mezcladas (oído, escena NYC, verdadero/falso, ordena la frase, jefe con barra de vida).
+  Juice: Daniel reacciona, botones 3D que se hunden al touch-down, partículas, combo con
+  fuego, sonido en capas con pitch por combo, háptica, cofre de recompensa variable.
+  Datos: mazo de 25 palabras [word, fonética ES, significado, zona, frase EN, frase fonética, frase ES].
+  Progreso: localStorage 'kelo-word-rush' {done[], streak, last, xp, gems} (compatible con v1).
+  Prueba: abrir la página, tocar JUGAR, completar una sesión hasta el cofre.
+-->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#0b1120;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;
+background-image:radial-gradient(800px 460px at 85% -10%,#22386b 0,transparent 60%),radial-gradient(650px 420px at -10% 110%,#0f3d2a 0,transparent 55%)}
+.wrap{max-width:520px;margin:0 auto;padding:14px 16px 34px;min-height:100dvh;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:950;letter-spacing:.03em;font-size:21px}.logo b{color:#FFD43B}
+.pills{display:flex;gap:7px}.pill{background:#182540;border:1px solid #2a3c66;padding:6px 11px;border-radius:999px;font-size:14px;font-weight:800}
+.pill.flame{color:#ffb03a}.pill.xp{color:#2ee6a8}
+.xpbar{height:12px;background:#182540;border:1px solid #2a3c66;border-radius:99px;margin:12px 0 4px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#2ee6a8,#FFD43B);border-radius:99px;transition:width .5s cubic-bezier(.2,1.4,.4,1)}
+.xplabel{font-size:12px;color:#93a7c2;font-weight:700;letter-spacing:.06em}
+/* Daniel: mascota SVG que reacciona (feliz / sorpresa / ánimo) */
+.stage{display:flex;align-items:flex-end;gap:12px;margin:14px 0 6px}
+.daniel{width:104px;flex:0 0 104px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));animation:bob 2.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+.daniel.jump{animation:jump .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes jump{30%{transform:translateY(-22px) scale(1.06,.94)}55%{transform:translateY(0) scale(.94,1.06)}}
+.daniel.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-6px) rotate(-3deg)}45%{transform:translateX(6px) rotate(3deg)}70%{transform:translateX(-4px)}}
+.bubble{flex:1;background:#fff;color:#101827;border-radius:18px;border-bottom-left-radius:4px;padding:13px 15px;font-weight:800;font-size:17px;line-height:1.35;box-shadow:0 10px 24px rgba(0,0,0,.35);animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
+.bubble small{display:block;color:#5b6b82;font-weight:700;font-size:13px;margin-top:3px}
+@keyframes pop{from{transform:scale(.9) translateY(8px);opacity:0}}
+/* Botones 3D táctiles: se hunden al touch-down */
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:18px;font-size:19px;font-weight:950;cursor:pointer;margin-top:12px;
+box-shadow:0 6px 0 rgba(0,0,0,.45);transition:transform .05s,box-shadow .05s;letter-spacing:.01em}
+.btn:active,.btn.down{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.gold{background:linear-gradient(180deg,#ffe066,#FFD43B);color:#101827;box-shadow:0 6px 0 #b8912a}
+.green{background:linear-gradient(180deg,#4df0b6,#2ee6a8);color:#0b2e20;box-shadow:0 6px 0 #149a6c}
+.purple{background:linear-gradient(180deg,#a78bfa,#8b5cf6);color:#fff;box-shadow:0 6px 0 #5b21b6}
+.ghost{background:#1b2740;color:#fff;border:2px solid #2a3c66;box-shadow:0 6px 0 #0d1526}
+.card{background:linear-gradient(165deg,#182747,#101827 62%);border:1px solid #2a3c66;border-radius:26px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop .32s cubic-bezier(.2,1.4,.4,1)}
+.kicker{color:#FFD43B;font-size:12px;font-weight:950;letter-spacing:.16em}
+.phon{font-size:clamp(54px,16vw,82px);font-weight:950;color:#FFD43B;text-align:center;margin:8px 0 0;line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.word{text-align:center;font-size:27px;font-weight:900;letter-spacing:.16em;color:#c9d6e4}
+.mean{text-align:center;font-size:25px;margin:10px 0 2px}.mean b{color:#2ee6a8}
+.scene{background:#0e1830;border:1px solid #22345c;border-radius:18px;padding:15px;margin:14px 0 4px;line-height:1.45}
+.scene .en{font-size:20px;font-weight:700}.scene .ph{color:#FFD43B;font-size:18px;margin-top:4px;font-weight:800}.scene .es{color:#9fb3c8;margin-top:4px}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:900;margin:6px 0 8px}
+.combo{color:#ffb03a;transition:transform .15s}.combo.hot{transform:scale(1.25) rotate(-2deg)}
+.timer{height:11px;background:#182540;border-radius:99px;overflow:hidden;margin-bottom:14px;border:1px solid #2a3c66}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#2ee6a8,#FFD43B);border-radius:99px}
+.timer i.low{background:linear-gradient(90deg,#ff7a7a,#ffb03a)}
+.q{font-size:21px;line-height:1.45;margin:8px 0 14px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;background:linear-gradient(180deg,#1c2c50,#141f38);color:#fff;border:2px solid #2a3c66;border-radius:17px;
+padding:16px;margin:9px 0;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #0d1526;transition:transform .05s,box-shadow .05s,background .1s,border-color .1s}
+.opt:active,.opt.down{transform:translateY(4px);box-shadow:0 1px 0 #0d1526}
+.opt.ok{border-color:#2ee6a8;background:linear-gradient(180deg,#175c3d,#123524);animation:squash .35s}
+.opt.bad{border-color:#ff7a7a;background:linear-gradient(180deg,#5c2434,#3a1a24)}
+.opt:disabled{opacity:.92}
+@keyframes squash{35%{transform:scale(1.04,.92)}65%{transform:scale(.98,1.03)}}
+.fb{min-height:30px;margin-top:12px;line-height:1.4;color:#c9d6e4;font-size:16px}.fb b{color:#2ee6a8}
+.tiles{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.tile{background:linear-gradient(180deg,#ffe066,#FFD43B);color:#101827;border:0;border-radius:13px;padding:12px 15px;font-size:18px;font-weight:950;cursor:pointer;box-shadow:0 4px 0 #b8912a;transition:transform .05s}
+.tile:active{transform:translateY(3px)}
+.tile.used{opacity:.25;pointer-events:none}
+.answer{min-height:56px;background:#0e1830;border:2px dashed #2a3c66;border-radius:16px;padding:12px;font-size:19px;font-weight:800;line-height:1.5}
+.bosshp{height:16px;background:#3a1a24;border:1px solid #ff7a7a;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bosshp i{display:block;height:100%;background:linear-gradient(90deg,#ff5252,#ffb03a);transition:width .35s cubic-bezier(.2,1.4,.4,1)}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.zone{background:linear-gradient(160deg,#182747,#101827);border:1px solid #2a3c66;border-radius:18px;padding:14px}
+.zone b{font-size:16px}.zone small{display:block;color:#93a7c2;margin-top:4px;font-size:12px}
+.bar{height:8px;background:#26334d;border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2ee6a8,#FFD43B);border-radius:99px;transition:width .6s}
+.chest{font-size:110px;text-align:center;cursor:pointer;animation:chestbob 1s ease-in-out infinite;filter:drop-shadow(0 16px 26px rgba(0,0,0,.5))}
+@keyframes chestbob{50%{transform:translateY(-10px) rotate(-2deg) scale(1.04)}}
+.flyxp{position:fixed;font-weight:950;color:#2ee6a8;font-size:24px;pointer-events:none;z-index:60;text-shadow:0 2px 0 rgba(0,0,0,.4);animation:fly 0.9s ease-out forwards}
+@keyframes fly{to{transform:translateY(-90px) scale(1.25);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.shakewrap{animation:shake .35s}
+.foot{color:#7186a3;font-size:13px;text-align:center;margin-top:20px;line-height:1.5}
+h1{font-size:40px;line-height:1;margin:14px 0 8px;letter-spacing:-.02em}h1 span{color:#FFD43B}
+.sub{color:#aebdd2;font-size:17px;line-height:1.45}
+</style></head><body>
+<canvas id="fx"></canvas>
+<div class="wrap" id="wrap">
+<div class="top"><div class="logo">KELO <b>WORD RUSH</b></div>
+<div class="pills"><span class="pill flame" id="streak">🔥 0</span><span class="pill xp" id="xp">⭐ 0 XP</span></div></div>
+<div class="xpbar"><i id="xpfill" style="width:2%"></i></div>
+<div class="xplabel" id="xplabel">0 / 731 palabras conquistadas</div>
 <div id="app"></div>
-<div class="foot">Las 731 palabras que más se usan en inglés · Prototipo: primeras 25<br>Escucha → dilo como suena → vívelo en NYC → conquístalo</div>
-</div><script>
+<div class="foot">Las 731 palabras que sí se usan en NYC · Mazo jugable: 25<br>Escucha → dilo como suena → úsalo en la calle → abre el cofre</div>
+</div>
+<script>
 const W=[
 ["because","bi-KOZ","porque","Calle","I'm late because the train is slow.","aim LEIT bi-KOZ da TREIN is SLOU","Llego tarde porque el tren va lento."],
 ["actually","AK-chu-a-li","en realidad","Trabajo","Actually, I work on Saturdays.","AK-chu-a-li, ai UORK on SA-ter-deis","En realidad, trabajo los sábados."],
@@ -45,66 +124,356 @@ const W=[
 ["expensive","eks-PEN-siv","caro","Dinero","New York is expensive.","niu york is eks-PEN-siv","Nueva York es caro."],
 ["lost","lost","perdido","Calle","I'm lost. Where is the subway?","aim lost. uer is da SOB-uei","Estoy perdido. ¿Dónde está el subway?"]];
 const ZONES=[["🚇","Calle"],["💼","Trabajo"],["🏠","Casa"],["💵","Dinero"],["🏥","Salud"]];
-let S=JSON.parse(localStorage.getItem('kelo-word-rush')||'{"done":[],"streak":0,"last":""}');
-let cur=0,step=0,score=0,combo=1,hearts=3,round=0,timer=null,time=15;
+
+// ---- Estado (compatible con v1: done/streak/last; suma xp/gems) ----
+let S; try{ S=JSON.parse(localStorage.getItem('kelo-word-rush')||'{}'); }catch(e){ S={}; }
+S.done=S.done||[]; S.streak=S.streak||0; S.last=S.last||''; S.xp=S.xp||0; S.gems=S.gems||0;
 const app=document.getElementById('app');
-function save(){localStorage.setItem('kelo-word-rush',JSON.stringify(S));document.getElementById('streak').textContent='🔥 '+S.streak+' días';}
-function speak(t,rate=0.92){try{let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-let AC;function beep(f,d=0.12,type='sine',g=0.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
-function ding(){beep(660+combo*90,.18,'sine',.18);setTimeout(()=>beep(990+combo*90,.22,'sine',.14),70);if(navigator.vibrate)navigator.vibrate(25);}
-function home(){clearInterval(timer);let pct=Math.round(S.done.length/731*1000)/10;
-app.innerHTML=`<h1>Conquista las <span>731 palabras</span> que sí se usan.</h1><p class="sub">Sin gramática aburrida. Escuchas, lo dices como suena, lo vives en Nueva York y lo conquistas jugando.</p>
-<div class="map">${ZONES.map(([e,z])=>{let tot=W.filter(w=>w[3]===z).length,dn=W.filter(w=>w[3]===z&&S.done.includes(w[0])).length;return `<div class="zone"><b>${e} ${z}</b><small>${dn}/${tot} en este mazo · zona de NYC</small><div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div></div>`}).join('')}
-<div class="zone"><b>🗺️ Tu mapa</b><small>${S.done.length}/731 palabras · ${pct}% del inglés diario</small><div class="bar"><i style="width:${Math.max(2,S.done.length/731*100)}%"></i></div></div></div>
-<button class="btn gold" onclick="start(${nextWord()})">▶ Jugar 90 segundos</button>
-<div class="kicker" style="margin-top:24px">ELIGE UNA PALABRA</div><div class="words">${W.map((w,i)=>`<span class="chip ${S.done.includes(w[0])?'done':''}" onclick="start(${i})">${S.done.includes(w[0])?'✓ ':''}${w[0]}</span>`).join('')}</div>`;save();}
-function nextWord(){let i=W.findIndex(w=>!S.done.includes(w[0]));return i<0?0:i;}
-function start(i){cur=i;step=0;score=0;combo=1;hearts=3;round=0;present();}
-function present(){let w=W[cur];let stages=[
-`<div class="kicker">👂 PASO 1 · ESCUCHA</div><div class="center"><div class="big">👂</div><p class="sub">Sin leer nada. Solo el sonido,<br>como aprende un bebé.</p><button class="btn green" onclick="speak('${w[0]}',0.65)">🔊 Lento</button><button class="btn ghost" onclick="speak('${w[0]}',0.95)">🔊 Como un americano</button></div>`,
-`<div class="kicker">🗣️ PASO 2 · SE DICE ASÍ</div><div class="phon">${w[1]}</div><p class="sub center">Léelo como español y ya suenas<br>90% americano.</p><div class="word">${w[0].toUpperCase()}</div><p class="sub center">así se escribe de verdad</p><button class="btn ghost" onclick="speak('${w[0]}')">🔊 Escuchar otra vez</button>`,
-`<div class="kicker">🎙️ PASO 3 · DILO TÚ</div><div class="phon">${w[1]}</div><p class="sub center">Dilo en voz alta. Sin miedo:<br>el 90% ya te entiende.</p><div id="mic"></div><button class="btn green" onclick="mic()">🎙️ Decirlo con micrófono</button><button class="btn ghost" onclick="step++;present()">Ya lo dije ✓</button>`,
-`<div class="kicker">💡 PASO 4 · SIGNIFICA Y SE VIVE ASÍ</div><div class="mean"><b>${w[1]}</b> = ${w[2]}</div><div class="scene"><div class="kicker">🗽 TE PASA EN NYC · ZONA ${w[3].toUpperCase()}</div><div class="en">${w[4]}</div><div class="ph">${w[5]}</div><div class="es">${w[6]}</div></div><button class="btn ghost" onclick="speak(\`${w[4]}\`)">🔊 Escuchar la frase</button>`];
-if(step>=stages.length){mission();return;}
-app.innerHTML=`<div class="card">${stages[step]}${step!==2?`<button class="btn gold" onclick="step++;present()">${['Ya la escuché','Repetirla en voz alta','', 'Ahora a conquistarla 🎮'][step]}</button>`:''}</div><button class="btn ghost" onclick="home()">← Mapa</button>`;
-if(step===0)setTimeout(()=>speak(w[0],0.8),350);}
-function mic(){let w=W[cur],box=document.getElementById('mic');let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){box.innerHTML='<p class="sub center">Tu navegador no deja micrófono aquí. Dilo en voz alta y toca «Ya lo dije».</p>';return;}
-let r=new SR();r.lang='en-US';box.innerHTML='<p class="sub center">🎙️ Escuchando… di <b>'+w[1]+'</b></p>';
-r.onresult=e=>{let said=e.results[0][0].transcript.toLowerCase();let ok=said.includes(w[0].split(' ')[0]);box.innerHTML=`<p class="center" style="font-size:20px">${ok?'✅ <b style="color:#2ee6a8">¡Te entendió!</b>':'Casi. Escuchó: «'+said+'»'}</p><button class="btn gold" onclick="step++;present()">Seguir</button>`;if(ok)ding();};
-r.onerror=()=>{box.innerHTML='<p class="sub center">No se pudo usar el micrófono. Dilo en voz alta y toca «Ya lo dije».</p>';};r.start();}
-function shuffle(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}
-function rounds(){let w=W[cur];let others=shuffle(W.filter(x=>x!==w)).slice(0,3);
-let blank=w[4].replace(new RegExp(w[0],'i'),'___');
-return [
-{tag:'🚇 RONDA 1 · DE OÍDO',q:`Escucha y elige la palabra que oíste.<br><button class="btn green" onclick="speak('${w[0]}')">🔊 Escuchar</button>`,opts:shuffle([w[0],...others.map(o=>o[0])]),ok:w[0],why:`Era <b>${w[0]}</b> (${w[1]}). Ya la reconoces de oído.`},
-{tag:'🏪 RONDA 2 · EN LA ESCENA',q:`Completa la frase real:<br><b>${blank}</b><br><span style="color:#9fb3c8">${w[6]}</span>`,opts:shuffle([w[0],...others.map(o=>o[0])]),ok:w[0],why:`<b>${w[4]}</b> — ${w[5]}`},
-{tag:'💼 RONDA 3 · SIGNIFICADO VIVO',q:`En la calle escuchas <b>«${w[1]}»</b>. ¿Qué te están diciendo?`,opts:shuffle([w[2],...others.map(o=>o[2])]),ok:w[2],why:`<b>${w[1]}</b> = ${w[2]}. Sin traducir en tu cabeza: directo.`},
-{tag:'👑 JEFE FINAL · SUENA AMERICANO',q:`¿Cuál frase diría un neoyorquino?`,opts:shuffle([w[4],w[4].split(' ').reverse().join(' '),others[0][4]]),ok:w[4],why:`<b>${w[4]}</b><br>${w[5]} — así, en ese orden, todos los días.`}];}
-let R=[];
-function mission(){R=rounds();round=0;play();}
-function play(){let w=W[cur];
-if(round>=R.length){win();return;}
-let r=R[round];time=15;
-app.innerHTML=`<div class="card"><div class="hud"><span>${'❤️'.repeat(hearts)}${'🖤'.repeat(3-hearts)}</span><span class="combo">COMBO ×${combo}</span><span>${score} pts</span></div>
-<div class="timer"><i id="tbar" style="width:100%"></i></div>
-<div class="kicker">${r.tag} · ${w[0].toUpperCase()}</div><div class="q">${r.q}</div>
-${r.opts.map(o=>`<button class="opt" onclick="pick(this,'${o.replace(/'/g,"\\'")}')">${o}</button>`).join('')}
-<div class="fb" id="fb"></div></div>`;
-clearInterval(timer);timer=setInterval(()=>{time-=0.1;let b=document.getElementById('tbar');if(b)b.style.width=Math.max(0,time/15*100)+'%';if(time<=3&&Math.abs(time-Math.round(time))<0.05)beep(880,.06,'square',.05);if(time<=0){clearInterval(timer);pick(null,'');}},100);}
-function pick(el,val){clearInterval(timer);let r=R[round],fb=document.getElementById('fb');
-document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.textContent===r.ok)o.classList.add('ok');});
-if(val===r.ok){score+=100*combo+Math.round(time*5);combo++;ding();if(el)el.classList.add('ok');fb.innerHTML='✅ <b>¡Eso!</b> '+r.why;}
-else{combo=1;hearts--;beep(180,.25,'sawtooth',.08);if(navigator.vibrate)navigator.vibrate([60,40,60]);if(el)el.classList.add('bad');fb.innerHTML='Casi. '+r.why+(hearts<=0?'<br><b>Sin corazones: la palabra vuelve mañana disfrazada.</b>':'');}
-round++;setTimeout(()=>{if(hearts<=0&&round<R.length){home();}else play();},2600);}
-function win(){let w=W[cur];if(!S.done.includes(w[0]))S.done.push(w[0]);
-let today=new Date().toDateString();if(S.last!==today){S.streak++;S.last=today;}save();
-beep(784,.2);setTimeout(()=>beep(988,.2),140);setTimeout(()=>beep(1319,.35),280);if(navigator.vibrate)navigator.vibrate([40,40,80]);
-app.innerHTML=`<div class="card center"><div class="big">🗽🏆</div><h1 style="font-size:34px">${w[0].toUpperCase()} conquistada</h1>
-<p class="sub">La escuchaste, la dijiste como <b style="color:#FFD43B">${w[1]}</b>,<br>la viviste en NYC y venciste al jefe.</p>
-<div class="scene" style="text-align:left"><div class="en">${w[4]}</div><div class="ph">${w[5]}</div><div class="es">${w[6]}</div></div>
-<p style="color:#FFD43B;font-weight:900">${score} pts · ${S.done.length}/731 en tu mapa 🗺️</p>
-<button class="btn gold" onclick="start(${nextWord()})">▶ Siguiente palabra</button>
-<button class="btn ghost" onclick="home()">Ver mi mapa</button></div>`;}
+function save(){ localStorage.setItem('kelo-word-rush',JSON.stringify(S)); hud(); }
+function hud(){
+  document.getElementById('streak').textContent='🔥 '+S.streak;
+  document.getElementById('xp').textContent='⭐ '+S.xp+' XP';
+  document.getElementById('xpfill').style.width=Math.max(2,S.done.length/731*100)+'%';
+  document.getElementById('xplabel').textContent=S.done.length+' / 731 palabras conquistadas · 💎 '+S.gems;
+}
+// ---- Voz del dispositivo (inglés americano) ----
+function speak(t,rate){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=rate||0.92;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+// ---- Sonido en capas: pitch sube con el combo ----
+let AC=null;
+function tone(f,d,type,g,when){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+(when||0);
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+  v.gain.setValueAtTime(g||0.16,t); v.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(v).connect(AC.destination); o.start(t); o.stop(t+d);}catch(e){} }
+function sfxPop(){ tone(520,.07,'triangle',.12); }
+function sfxGood(combo){ const base=620+Math.min(combo,8)*70;
+  tone(base,.14,'sine',.2); tone(base*1.5,.18,'sine',.16,.06); tone(base*2,.22,'triangle',.1,.12);
+  if(navigator.vibrate)navigator.vibrate(18); }
+function sfxBad(){ tone(220,.16,'triangle',.1); tone(185,.2,'triangle',.09,.09);
+  if(navigator.vibrate)navigator.vibrate([35,30,35]); }
+function sfxChest(){ [784,988,1175,1568].forEach((f,i)=>tone(f,.28,'triangle',.18,i*.11));
+  if(navigator.vibrate)navigator.vibrate([40,40,90]); }
+function sfxTick(){ tone(950,.05,'square',.045); }
+// ---- Partículas grandes y pocas ----
+const fx=document.getElementById('fx'),fc=fx.getContext('2d'); let parts=[];
+function sizeFx(){ fx.width=innerWidth; fx.height=innerHeight; } sizeFx(); addEventListener('resize',sizeFx);
+function burst(x,y,n,big){ const cols=['#FFD43B','#2ee6a8','#ff8a3d','#a78bfa','#fff'];
+  for(let i=0;i<(n||22);i++){ const a=Math.random()*6.28,sp=2+Math.random()*(big?8:5);
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,g:.28,life:1,
+      s:(big?7:5)+Math.random()*7,c:cols[i%cols.length],r:Math.random()*3}); } }
+(function loopFx(){ fc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.life-=.022; p.r+=.12;
+    fc.save(); fc.translate(p.x,p.y); fc.rotate(p.r); fc.globalAlpha=Math.max(0,p.life);
+    fc.fillStyle=p.c; fc.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62); fc.restore(); }
+  requestAnimationFrame(loopFx); })();
+function flyXP(txt,x,y){ const d=document.createElement('div'); d.className='flyxp'; d.textContent=txt;
+  d.style.left=(x-30)+'px'; d.style.top=(y-10)+'px'; document.body.appendChild(d);
+  setTimeout(()=>d.remove(),920); }
+// ---- Daniel: mascota SVG con 3 emociones ----
+function daniel(mood){
+  const mouth = mood==='happy' ? 'M38 66 Q50 78 62 66' : mood==='wow' ? '' : 'M40 68 Q50 74 60 68';
+  const mouthEl = mood==='wow'
+    ? '<ellipse cx="50" cy="70" rx="6" ry="8" fill="#7a3b2e"/>'
+    : '<path d="'+mouth+'" stroke="#7a3b2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  const brows = mood==='wow'
+    ? '<path d="M30 38 Q37 33 44 38 M56 38 Q63 33 70 38" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : '<path d="M30 40 Q37 37 44 40 M56 40 Q63 37 70 40" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const eyes = mood==='happy'
+    ? '<path d="M31 50 Q37 44 43 50 M57 50 Q63 44 69 50" stroke="#1c1410" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="37" cy="49" r="4" fill="#1c1410"/><circle cx="63" cy="49" r="4" fill="#1c1410"/>';
+  return '<svg class="daniel" id="daniel" viewBox="0 0 100 118" aria-label="Daniel">'
+    +'<rect x="26" y="86" width="48" height="30" rx="13" fill="#FFD43B"/>'
+    +'<rect x="42" y="86" width="16" height="30" fill="#101827" opacity=".14"/>'
+    +'<circle cx="50" cy="52" r="34" fill="#f2b98a"/>'
+    +'<path d="M16 50 Q14 16 50 15 Q86 16 84 50 Q78 30 62 29 Q40 27 26 34 Q18 39 16 50Z" fill="#2b2118"/>'
+    +brows+eyes
+    +'<circle cx="28" cy="61" r="5" fill="#f08a6b" opacity=".65"/><circle cx="72" cy="61" r="5" fill="#f08a6b" opacity=".65"/>'
+    +mouthEl+'</svg>';
+}
+function stage(mood,line,small){
+  return '<div class="stage">'+daniel(mood)+'<div class="bubble">'+line
+    +(small?'<small>'+small+'</small>':'')+'</div></div>';
+}
+function react(mood){ const d=document.getElementById('daniel'); if(!d)return;
+  const host=d.parentElement; const tmp=document.createElement('div');
+  tmp.innerHTML=daniel(mood); const nd=tmp.firstChild;
+  nd.classList.add(mood==='happy'?'jump':'shake'); host.replaceChild(nd,d); }
+// ---- Utilidades ----
+function shuffle(a){ return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
+function others(w,n){ return shuffle(W.filter(x=>x!==w)).slice(0,n||3); }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function nextWord(){ const i=W.findIndex(w=>!S.done.includes(w[0])); return i<0?Math.floor(Math.random()*W.length):i; }
+
+// ---- Sesión: palabra foco + rondas rápidas mezcladas ----
+let focus=null, queue=[], qi=0, combo=1, hearts=3, score=0, timer=null, timeLeft=0, bossHP=0, locked=false;
+function home(){
+  clearInterval(timer);
+  const pct=Math.round(S.done.length/731*1000)/10;
+  app.innerHTML = stage(S.done.length?'happy':'wow',
+      S.done.length? '¡Volviste! Tu mapa de NYC te espera 🗽' : '¡Soy Daniel! Acabo de llegar a NYC y necesito tu ayuda 🗽',
+      'Sesión de 90 segundos · sin gramática, solo juego')
+    +'<h1>Conquista las <span>731 palabras</span> jugando.</h1>'
+    +'<button class="btn gold" id="play">▶ ¡A JUGAR!</button>'
+    +'<div class="map">'+ZONES.map(([e,z])=>{
+        const tot=W.filter(w=>w[3]===z).length, dn=W.filter(w=>w[3]===z&&S.done.includes(w[0])).length;
+        return '<div class="zone"><b>'+e+' '+z+'</b><small>'+dn+'/'+tot+' en este mazo</small>'
+          +'<div class="bar"><i style="width:'+(tot?dn/tot*100:0)+'%"></i></div></div>';}).join('')
+    +'<div class="zone"><b>🗺️ Tu mapa</b><small>'+S.done.length+'/731 · '+pct+'% del inglés diario</small>'
+    +'<div class="bar"><i style="width:'+Math.max(2,S.done.length/731*100)+'%"></i></div></div></div>';
+  hud();
+  const b=document.getElementById('play');
+  b.addEventListener('pointerdown',()=>{ sfxPop(); startSession(); },{once:true});
+}
+function startSession(){
+  focus=W[nextWord()]; combo=1; hearts=3; score=0; qi=0;
+  const review=shuffle(W.filter(w=>w!==focus)).slice(0,3);
+  queue=[
+    {type:'intro', w:focus},
+    {type:'listen', w:focus},
+    {type:'scene', w:review[0]},
+    {type:'tf', w:focus},
+    {type:'order', w:focus},
+    {type:'scene', w:review[1]},
+    {type:'listen', w:review[2]},
+    {type:'boss', w:focus},
+  ];
+  next();
+}
+function hudGame(){
+  return '<div class="hud"><span>'+'❤️'.repeat(hearts)+'🖤'.repeat(Math.max(0,3-hearts))+'</span>'
+    +'<span class="combo'+(combo>=3?' hot':'')+'" id="combo">🔥 COMBO ×'+combo+'</span>'
+    +'<span>⭐ '+score+'</span></div>'
+    +'<div class="timer"><i id="tbar" style="width:100%"></i></div>';
+}
+function startTimer(sec,onOut){
+  clearInterval(timer); timeLeft=sec; const total=sec; let lastTick=99;
+  timer=setInterval(()=>{ timeLeft-=0.05;
+    const b=document.getElementById('tbar');
+    if(b){ b.style.width=Math.max(0,timeLeft/total*100)+'%';
+      if(timeLeft<3)b.classList.add('low'); }
+    const s=Math.ceil(timeLeft);
+    if(s<=3&&s!==lastTick&&s>0){ lastTick=s; sfxTick(); }
+    if(timeLeft<=0){ clearInterval(timer); onOut(); }
+  },50);
+}
+function next(){
+  clearInterval(timer); locked=false;
+  if(qi>=queue.length){ chest(); return; }
+  const r=queue[qi];
+  if(r.type==='intro')return intro(r.w);
+  if(r.type==='boss')return bossIntro(r.w);
+  renderRound(r);
+}
+// Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
+function intro(w){
+  app.innerHTML = stage('wow','¡Palabra nueva! Escúchala… 👂','Zona '+w[3]+' · te pasa en NYC')
+    +'<div class="card"><div class="kicker">✨ PALABRA NUEVA</div>'
+    +'<div class="phon">'+w[1]+'</div><div class="word">'+w[0].toUpperCase()+'</div>'
+    +'<div class="mean">significa <b>'+w[2]+'</b></div>'
+    +'<div class="scene"><div class="kicker">🗽 EN LA CALLE SE DICE</div>'
+    +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
+    +'<button class="btn green" id="hear">🔊 Escuchar otra vez</button>'
+    +'<button class="btn gold" id="go">¡La tengo! A jugar 🎮</button></div>';
+  setTimeout(()=>speak(w[0],0.8),250);
+  setTimeout(()=>speak(w[4],0.92),1500);
+  document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speak(w[0],0.8);});
+  document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); qi++; next(); },{once:true});
+}
+function roundShell(mood,line,small,body){
+  app.innerHTML = stage(mood,line,small)+'<div class="card">'+hudGame()+body
+    +'<div class="fb" id="fb"></div></div>';
+}
+function optionsHTML(opts){
+  return opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+esc(o)+'</button>').join('');
+}
+function bindOptions(opts,okIdx,why){
+  document.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault();
+      if(locked)return; locked=true; clearInterval(timer);
+      const i=+btn.dataset.i, ok=i===okIdx;
+      document.querySelectorAll('.opt').forEach((o,j)=>{
+        o.disabled=true; if(j===okIdx)o.classList.add('ok'); });
+      if(!ok)btn.classList.add('bad');
+      answer(ok,why,e.clientX,e.clientY);
+    });
+  });
+}
+function answer(ok,why,x,y){
+  const fb=document.getElementById('fb');
+  if(ok){
+    const pts=10*combo+Math.max(0,Math.round(timeLeft));
+    score+=pts; S.xp+=pts; combo++;
+    sfxGood(combo); react('happy');
+    burst(x||innerWidth/2,y||innerHeight/2,combo>=4?34:20,combo>=4);
+    flyXP('+'+pts+' XP',x||innerWidth/2,y||innerHeight/2);
+    if(fb)fb.innerHTML='✅ <b>¡Eso!</b> '+why;
+  }else{
+    combo=1; hearts--; sfxBad(); react('wow');
+    if(fb)fb.innerHTML='💪 <b>Casi.</b> '+why+'<br><span style="color:#93a7c2">Sin castigo: vuelve disfrazada.</span>';
+  }
+  save();
+  const c=document.getElementById('combo');
+  if(c){ c.textContent='🔥 COMBO ×'+combo; c.classList.toggle('hot',combo>=3); }
+  qi++;
+  setTimeout(()=>{ if(hearts<=0){ chest(true); } else next(); }, ok?950:1700);
+}
+function renderRound(r){
+  const w=r.w, os=others(w,3);
+  if(r.type==='listen'){
+    const opts=shuffle([w,...os]); const ok=opts.indexOf(w);
+    roundShell('wow','Escucha… ¿qué palabra oíste? 👂','Toca rápido, el combo paga más',
+      '<div class="kicker">👂 DE OÍDO</div>'
+      +'<button class="btn green" id="hear">🔊 Escuchar</button>'
+      +optionsHTML(opts.map(o=>o[1]+'  ·  '+o[2])));
+    setTimeout(()=>speak(w[0],0.9),200);
+    document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speak(w[0],0.75);});
+    bindOptions(opts,ok,'Era <b>'+w[1]+'</b> ('+w[0]+') = '+w[2]+'.');
+    startTimer(10,()=>timeout(w));
+  }
+  else if(r.type==='scene'){
+    const blank=w[4].replace(new RegExp(w[0],'i'),'______');
+    const opts=shuffle([w,...os]); const ok=opts.indexOf(w);
+    roundShell('happy','Estás en NYC. Completa la frase 🚇','Zona '+w[3],
+      '<div class="kicker">🗽 ESCENA REAL</div><div class="q">'+esc(blank)
+      +'<br><span style="color:#9fb3c8;font-size:17px">'+w[6]+'</span></div>'
+      +optionsHTML(opts.map(o=>o[0]+'  ('+o[1]+')')));
+    bindOptions(opts,ok,'<b>'+esc(w[4])+'</b><br>'+w[5]);
+    startTimer(12,()=>timeout(w));
+  }
+  else if(r.type==='tf'){
+    const lie=Math.random()<0.5;
+    const shown=lie?os[0][2]:w[2];
+    roundShell('wow','¿Verdad o mentira? ⚡','Rápido, como en la calle',
+      '<div class="kicker">⚡ VERDADERO O FALSO</div>'
+      +'<div class="q" style="text-align:center;font-size:26px"><b style="color:#FFD43B">'+w[1]+'</b> = '+shown+'</div>'
+      +optionsHTML(['✅ VERDAD','❌ MENTIRA']));
+    bindOptions(null,lie?1:0,'<b>'+w[1]+'</b> = '+w[2]+'. Directo, sin traducir en tu cabeza.');
+    startTimer(7,()=>timeout(w));
+  }
+  else if(r.type==='order'){
+    orderRound(w);
+  }
+}
+function timeout(w){
+  if(locked)return; locked=true;
+  document.querySelectorAll('.opt,.tile').forEach(o=>o.disabled=true);
+  answer(false,'Era <b>'+w[1]+'</b> = '+w[2]+'. El reloj también entrena.');
+}
+// Ordena la frase tocando fichas (gramática por imitación, sin explicarla)
+function orderRound(w){
+  const words=w[4].replace(/[.?!,]/g,'').split(' ');
+  const tiles=shuffle(words.map((t,i)=>({t,i})));
+  let picked=[];
+  roundShell('happy','Arma la frase como un neoyorquino 🧩','Toca las fichas en orden',
+    '<div class="kicker">🧩 ORDENA LA FRASE</div>'
+    +'<div class="q">'+w[6]+'<br><span style="color:#FFD43B;font-size:17px">'+w[5]+'</span></div>'
+    +'<div class="answer" id="ans">…</div>'
+    +'<div class="tiles">'+tiles.map((t,j)=>'<button class="tile" data-j="'+j+'">'+esc(t.t)+'</button>').join('')+'</div>');
+  speak(w[4],0.92);
+  document.querySelectorAll('.tile').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault();
+      if(locked||btn.classList.contains('used'))return;
+      btn.classList.add('used'); sfxPop();
+      picked.push(tiles[+btn.dataset.j]);
+      document.getElementById('ans').textContent=picked.map(p=>p.t).join(' ');
+      if(picked.length===words.length){
+        locked=true; clearInterval(timer);
+        const ok=picked.every((p,i)=>p.i===i);
+        answer(ok,'<b>'+esc(w[4])+'</b> — así, en ese orden, todos los días.',e.clientX,e.clientY);
+      }
+    });
+  });
+  startTimer(18,()=>timeout(w));
+}
+// Jefe final: barra de vida, 3 golpes rápidos, screen shake + hit-stop
+let bossHits=0;
+function bossIntro(w){
+  bossHP=3; bossHits=0;
+  app.innerHTML=stage('wow','¡JEFE FINAL! 👑 Derríbalo con <b>'+w[1]+'</b>','3 golpes · sin piedad, con cariño')
+    +'<div class="card center" style="text-align:center"><div style="font-size:84px">👑</div>'
+    +'<div class="phon" style="font-size:52px">'+w[1]+'</div>'
+    +'<button class="btn purple" id="go">¡A pelear! ⚔️</button></div>';
+  tone(196,.4,'sawtooth',.12); tone(147,.5,'sawtooth',.12,.18);
+  if(navigator.vibrate)navigator.vibrate([50,40,80]);
+  document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); bossRound(w); },{once:true});
+}
+function bossRound(w){
+  locked=false;
+  const os=others(w,3);
+  const kinds=[
+    {q:'¿Qué significa <b style="color:#FFD43B">'+w[1]+'</b>?',opts:shuffle([w,...os]),label:o=>o[2]},
+    {q:'Completa: <b>'+esc(w[4].replace(new RegExp(w[0],'i'),'______'))+'</b>',opts:shuffle([w,...os]),label:o=>o[0]},
+    {q:'¿Cómo se dice <b>'+w[2]+'</b> en la calle?',opts:shuffle([w,...os]),label:o=>o[1]},
+  ];
+  const k=kinds[bossHits%3], ok=k.opts.indexOf(w);
+  roundShell('wow','¡Golpea, golpea! ⚔️','Jefe: '+bossHP+' ❤️ de vida',
+    '<div class="kicker">👑 JEFE FINAL · '+w[0].toUpperCase()+'</div>'
+    +'<div class="bosshp"><i style="width:'+(bossHP/3*100)+'%"></i></div>'
+    +'<div class="q">'+k.q+'</div>'+optionsHTML(k.opts.map(k.label)));
+  document.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault();
+      if(locked)return; locked=true; clearInterval(timer);
+      const good=+btn.dataset.i===ok;
+      document.querySelectorAll('.opt').forEach((o,j)=>{ o.disabled=true; if(j===ok)o.classList.add('ok'); });
+      if(!good)btn.classList.add('bad');
+      const wrap=document.getElementById('wrap');
+      if(good){
+        bossHP--; bossHits++; combo++; score+=30*combo; S.xp+=30*combo;
+        sfxGood(combo); react('happy');
+        burst(e.clientX,e.clientY,36,true); flyXP('💥 -1 HP',e.clientX,e.clientY);
+        wrap.classList.remove('shakewrap'); void wrap.offsetWidth; wrap.classList.add('shakewrap');
+        if(navigator.vibrate)navigator.vibrate(45);
+      }else{
+        combo=1; hearts--; sfxBad(); react('wow');
+      }
+      save();
+      setTimeout(()=>{ // hit-stop breve antes del siguiente golpe
+        if(bossHP<=0){ qi++; chest(); }
+        else if(hearts<=0){ chest(true); }
+        else bossRound(w);
+      }, good?650:1400);
+    });
+  });
+  startTimer(9,()=>{ if(locked)return; locked=true; combo=1; hearts--; sfxBad();
+    setTimeout(()=>{ hearts<=0?chest(true):bossRound(w); },900); });
+}
+// Cofre de recompensa variable + cierre de sesión
+function chest(early){
+  clearInterval(timer);
+  const w=focus;
+  if(!S.done.includes(w[0]))S.done.push(w[0]);
+  const today=new Date().toDateString();
+  if(S.last!==today){ S.streak++; S.last=today; }
+  save();
+  app.innerHTML=stage('happy', early?'¡Buena pelea! La palabra ya es casi tuya 💪':'¡JEFE DERROTADO! 🎉',
+      w[1]+' = '+w[2]+' · '+S.done.length+'/731 en tu mapa')
+    +'<div class="card" style="text-align:center">'
+    +'<div class="kicker">🎁 COFRE DE LA SESIÓN</div>'
+    +'<div class="chest" id="chest">🎁</div>'
+    +'<p class="sub">Tócalo. Nunca sabes qué trae…</p>'
+    +'<div id="prize"></div></div>';
+  document.getElementById('chest').addEventListener('pointerdown',e=>{
+    const roll=Math.random();
+    let prize;
+    if(roll<0.45){ const xp=20+Math.floor(Math.random()*41); S.xp+=xp; prize='⭐ +'+xp+' XP extra'; }
+    else if(roll<0.8){ const g=1+Math.floor(Math.random()*3); S.gems+=g; prize='💎 +'+g+' gemas'; }
+    else { S.xp+=60; S.gems+=2; prize='👑 ¡JACKPOT! +60 XP y 💎 +2'; }
+    save(); sfxChest(); react('happy');
+    burst(e.clientX,e.clientY,60,true);
+    document.getElementById('chest').textContent='🎉';
+    document.getElementById('prize').innerHTML=
+      '<p style="font-size:24px;font-weight:950;color:#FFD43B">'+prize+'</p>'
+      +'<div class="scene" style="text-align:left"><div class="en">'+esc(w[4])+'</div>'
+      +'<div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
+      +'<button class="btn gold" id="again">▶ Otra sesión (90 s)</button>'
+      +'<button class="btn ghost" id="map">🗺️ Ver mi mapa</button>';
+    speak(w[4],0.92);
+    document.getElementById('again').addEventListener('pointerdown',()=>{sfxPop();startSession();},{once:true});
+    document.getElementById('map').addEventListener('pointerdown',()=>{sfxPop();home();},{once:true});
+  },{once:true});
+}
 home();
 </script></body></html>
