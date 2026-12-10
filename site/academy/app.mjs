@@ -14,8 +14,8 @@ import {coursePercent,resumeLesson} from './learning-tools.mjs';
 import {practiceScreen,achievementScreen,reflectionPanel,authorScreen} from './tools-ui.mjs';
 import {original} from './original.mjs';
 import {validateCatalog,searchCourses,createStore,courseProgress,lessonKey,recordAnswer,learningStats,reviewPhrase,duePhrases} from './engine.mjs';
-import {el,button as btn,icon,avatar,badge,courseCard,courseCover,continueHero,emptyState,illustrationElement,sheen,loaderWithTextSequence,progressBar,progressRing,segmentedControl,segmentedProgress,skeleton,staggerIn,statChip,toneForSeed} from './ui.mjs';
-import {mountNavigationWheel} from './navigation-wheel.mjs?v=fluid-1';
+import {el,button as btn,icon,avatar,badge,courseCard,courseCover,continueHero,emptyState,illustrationElement,sheen,progressBar,progressRing,segmentedControl,segmentedProgress,staggerIn,statChip,toneForSeed} from './ui.mjs';
+import {mountNavigationWheel} from './navigation-wheel.mjs?v=instant-1';
 
 const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), scroller=$('#scroll');
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
@@ -67,7 +67,7 @@ const callCopy=el('span',undefined,'menu-copy');callCopy.append(el('strong','KEL
 callLink.append(icon('messages-square',18),callCopy);menuTools.append(callLink);
 menu.append(menuHead,el('p','Modo invitado · tu progreso se guarda solo en este navegador; no guardes datos privados. Sin cuenta ni pago.','menu-note'),menuTools);
 if(window.parent===window){const a=el('a','Volver a KELO','menu-back');a.href='../';menu.append(a)}else document.documentElement.classList.add('embedded');
-function openMenu(){menu.hidden=false;meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');void menu.offsetWidth;menu.classList.add('kelo-motion-pop-in')}
+function openMenu(){menu.hidden=false;meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');requestAnimationFrame(()=>menu.classList.add('kelo-motion-pop-in'))}
 function closeMenu(){if(menu.hidden)return;menu.hidden=true;meBtn.setAttribute('aria-expanded','false')}
 meBtn.onclick=e=>{e.stopPropagation();menu.hidden?openMenu():closeMenu()};
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!meBtn.contains(e.target))closeMenu()});
@@ -81,8 +81,30 @@ if(!store.persistent())status.textContent='Modo invitado · almacenamiento local
 function markNav(){for(const b of menuTools.children){const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
 function show(name){view=name;active=null;closeMenu();try{if(SECTIONS.some(item=>item.id===name))sessionStorage.setItem('kelo.academy.view',name)}catch{}render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(name,{animate:true,silent:true})}
 let disposeCinema;
-function clear(){disposeCinema?.();disposeCinema=null;scroller.classList.remove('knw-fill');box.replaceChildren()}
-function top(){scroller.scrollTo({top:0})}
+function clear(){
+ const keptNode=box.querySelector(':scope > .ac-keep');
+ if(keptNode?.dataset.keep){keptNode.dataset.scroll=String(scroller.scrollTop);kept.set(keptNode.dataset.keep,keptNode);}
+ disposeCinema?.();disposeCinema=null;scroller.classList.remove('knw-fill');box.replaceChildren();
+}
+function top(){scroller.scrollTo({top:0,behavior:'auto'})}
+const KEEP=new Set(['discover','courses','library','mine','lingo','timerush','wordrush']);
+const kept=new Map();
+function showKept(name){
+ const node=kept.get(name);
+ if(!node)return false;
+ scroller.classList.toggle('knw-fill',name==='timerush'||name==='wordrush');
+ box.replaceChildren(node);
+ scroller.scrollTop=Number(node.dataset.scroll)||0;
+ return true;
+}
+function seal(name){
+ if(!KEEP.has(name)||box.querySelector(':scope > .ac-keep')||!box.firstChild)return;
+ const wrap=el('div',undefined,'ac-keep');
+ wrap.dataset.keep=name;
+ while(box.firstChild)wrap.append(box.firstChild);
+ box.append(wrap);
+ kept.set(name,wrap);
+}
 const levelProgress=stats=>Math.round(((stats.xp%50)/50)*100);
 
 /* header: real KELO account avatar when signed in (profile.mjs), otherwise a neutral guest avatar; bell dot = real due reviews */
@@ -231,20 +253,23 @@ function wordRush(){mountGame('wordrush','../word-rush/','WordRush',' is-word')}
 const games=new Map();
 function mountGame(id,src,title,extra=''){
  scroller.classList.add('knw-fill');
- let wrap=games.get(id);
- if(!wrap){
-  wrap=el('div',undefined,'knw-game');
-  const veil=el('div','Abriendo…','knw-veil');
-  const frame=el('iframe',undefined,'knw-frame'+extra);
-  frame.src=src;frame.title=title;
-  frame.addEventListener('load',()=>{veil.hidden=true},{once:true});
-  wrap.append(veil,frame);
-  games.set(id,wrap);
- }
- box.append(wrap);
+ if(!games.has(id))preloadGame(id,src,title,extra);
+ box.append(games.get(id));
+}
+function preloadGame(id,src,title,extra=''){
+ if(games.has(id))return;
+ const wrap=el('div',undefined,'knw-game');
+ const veil=el('div','Abriendo…','knw-veil');
+ const frame=el('iframe',undefined,'knw-frame'+extra);
+ frame.src=src;frame.title=title;
+ frame.addEventListener('load',()=>{veil.hidden=true},{once:true});
+ wrap.append(veil,frame);
+ games.set(id,wrap);
 }
 function render(){
- clear();const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
+ const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
+ if(KEEP.has(view)&&showKept(view))return;
+ clear();
  if(view==='lingo')lingoScreen(box,storage);
  else if(view==='discover')discover(state);
  else if(view==='courses')coursesView(state);
@@ -258,6 +283,7 @@ function render(){
  else if(view==='tutor')tutorScreen(box,courses,state);
  else review(state,stats);
  top();
+ seal(view);
 }
 
 function back(label,fn){const b=btn(undefined,fn,'back-btn');b.append(icon('previous',16),el('span',label));return b}
@@ -355,15 +381,23 @@ function openLesson(c,l,dir,reading=false){
  reader.append(nav);box.append(reader);top();
 }
 
-/* first paint: skeleton cards + a text that changes if loading is slow */
-{const wait=el('div');const loader=loaderWithTextSequence([{time:2500,text:'Preparando tu academia…'},{time:0,text:'Tardando más de lo normal…'}]);wait.append(loader.element);const grid=el('div',undefined,'grid');for(let i=0;i<3;i++){const c=el('div',undefined,'card');c.append(skeleton({height:90,radius:'12px'}),skeleton({width:'70%',height:16}),skeleton({height:10}),skeleton({width:'45%',height:10}));c.style.display='grid';c.style.gap='10px';grid.append(c)}wait.append(grid);box.append(wait);globalThis.__academyLoader=loader.stop}
-try{const response=await fetch('./imported.json');if(!response.ok)throw Error('No se pudo cargar material externo');courses=validateCatalog([...original,...await response.json()]);}catch{courses=validateCatalog(original);status.textContent=[status.textContent,'Material externo temporalmente no disponible.'].filter(Boolean).join(' · ')}
-globalThis.__academyLoader?.();
-const pending=box.firstElementChild;
-if(!navigated&&pending&&!matchMedia('(prefers-reduced-motion: reduce)').matches){pending.classList.add('kelo-motion-fade-out');pending.style.animationFillMode='forwards';await new Promise(r=>setTimeout(r,130))}
-const gameOpen=navigated&&(view==='timerush'||view==='wordrush'||view==='lingo');
-if(!gameOpen){
- if(requestedView==='ganar-mas')openGanarMas();
- else render();
-}
+/* Primera pintura al momento, con el material de este archivo. El catálogo grande llega después y solo refresca la pantalla de cursos. */
+courses=validateCatalog(original);
+if(requestedView==='ganar-mas')openGanarMas();
+else render();
 lockTabs(false);
+const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/','WordRush',' is-word')};
+if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
+else setTimeout(warm,300);
+(async()=>{
+ try{
+  const response=await fetch('./imported.json');
+  if(!response.ok)throw Error('No se pudo cargar material externo');
+  courses=validateCatalog([...original,...await response.json()]);
+  for(const id of ['discover','courses','library','mine'])kept.delete(id);
+  const showing=box.querySelector(':scope > .ac-keep');
+  if(showing&&['discover','courses','library','mine'].includes(showing.dataset.keep)){delete showing.dataset.keep;render()}
+ }catch{
+  status.textContent=[status.textContent,'Material externo temporalmente no disponible.'].filter(Boolean).join(' · ');
+ }
+})();

@@ -29,6 +29,9 @@
 
 html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 body{background:#000}
+#scroll,#content{background:#000}
+#scroll{scroll-behavior:auto}
+button{transition-duration:.1s}
 ::selection{background:rgba(255,255,255,.22);color:#fff}
 button,a{-webkit-tap-highlight-color:transparent}
 
