@@ -30,7 +30,9 @@ const SECTIONS=[
   {id:'timerush',label:'TimeRush',icon:'clock-3'},
 ];
 const requestedView=new URLSearchParams(location.search).get('view');
-let view=SECTIONS.some(item=>item.id===requestedView)?requestedView:'discover';
+let remembered='';
+try{remembered=sessionStorage.getItem('kelo.academy.view')||''}catch{remembered=''}
+let view=SECTIONS.some(item=>item.id===requestedView)?requestedView:SECTIONS.some(item=>item.id===remembered)?remembered:'discover';
 document.addEventListener('pointerdown',()=>unlockAudio(window),{once:true,capture:true});
 status.title='Pulsa para ver el aviso completo';status.onclick=()=>status.classList.toggle('open');
 staggerIn(box);
@@ -44,6 +46,7 @@ const wheel=mountNavigationWheel(nav,{
   renderIcon:item=>icon(item.icon,26),
   initialId:view,
   onSelect:id=>{if(id===view)return;sfx('kelo.sfx.tap');wheelSync=true;show(id);wheelSync=false},
+  onReselect:()=>{scroller.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},
 });
 const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
 for(const [value,label,iconName] of TOOLS){const b=btn(undefined,()=>show(value),'menu-item');b.dataset.view=value;b.append(icon(iconName,18),el('span',label));menuTools.append(b)}
@@ -61,7 +64,7 @@ const lockTabs=on=>{wheel.lock(on);for(const b of [meBtn,bell])b.disabled=on};lo
 function persist(s){if(!store.save(s))status.textContent='No se pudo guardar el progreso; seguirá disponible durante esta sesión.'}
 if(!store.persistent())status.textContent='Modo invitado · almacenamiento local no disponible.';
 function markNav(){for(const b of menuTools.children){const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
-function show(name){view=name;active=null;closeMenu();render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(name,{animate:true,silent:true})}
+function show(name){view=name;active=null;closeMenu();try{if(SECTIONS.some(item=>item.id===name))sessionStorage.setItem('kelo.academy.view',name)}catch{}render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(name,{animate:true,silent:true})}
 let disposeCinema;
 function clear(){disposeCinema?.();disposeCinema=null;scroller.classList.remove('knw-fill');box.replaceChildren()}
 function top(){scroller.scrollTo({top:0})}

@@ -54,7 +54,7 @@ const mod = (value, count) => ((value % count) + count) % count;
  *   onSelect?: (id: string, meta: {reason: string}) => void,
  * }} options
  */
-export function mountNavigationWheel(root, { items, renderIcon, initialId, onSelect } = {}) {
+export function mountNavigationWheel(root, { items, renderIcon, initialId, onSelect, onReselect } = {}) {
   if (!root) throw new Error('KELO Navigation Wheel necesita un elemento nav');
   const list = Array.isArray(items) ? items.filter(item => item && item.id) : [];
   if (!list.length) throw new Error('KELO Navigation Wheel necesita al menos una sección');
@@ -73,13 +73,20 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   hint.className = 'sr-only';
   hint.id = 'knw-hint';
   hint.textContent = 'Desliza a los lados o usa las flechas. La sección del centro es la que se abre. La rueda no tiene fin.';
+  const live = document.createElement('p');
+  live.className = 'sr-only';
+  live.setAttribute('aria-live', 'polite');
+  const caption = document.createElement('p');
+  caption.className = 'knw-caption';
+  caption.hidden = true;
+  caption.setAttribute('aria-hidden', 'true');
   const viewport = document.createElement('div');
   viewport.className = 'knw-viewport';
   const lens = document.createElement('div');
   lens.className = 'knw-lens';
   lens.setAttribute('aria-hidden', 'true');
   viewport.append(lens);
-  root.append(hint, viewport);
+  root.append(hint, live, caption, viewport);
   root.setAttribute('aria-describedby', 'knw-hint');
 
   const buttons = list.map((item, index) => {
@@ -90,6 +97,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     button.dataset.knwItem = item.id;
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-label', `${item.label}, ${index + 1} de ${list.length}`);
+    button.title = item.label;
     const glyph = document.createElement('span');
     glyph.className = 'knw-ico';
     glyph.append(renderIcon ? renderIcon(item) : document.createTextNode('•'));
@@ -106,7 +114,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   let velocity = 0;
   let mode = 'idle';
   let target = position;
-  let slot = Math.max(48, root.clientWidth / 3 || 120);
+  let slot = 112;
   let locked = false;
   let pointerId = null;
   let downItem = null;
@@ -117,7 +125,8 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   let snapFrom = 0;
   let snapTo = 0;
   let snapT0 = 0;
-  const SNAP_MS = 320;
+  let wheelLock = 0;
+  const SNAP_MS = 420;
 
   function beginSnap(next) {
     snapFrom = position;
@@ -125,6 +134,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     snapT0 = performance.now();
     target = next;
     mode = 'snap';
+    root.classList.add('is-moving');
   }
   let suppressSelect = false;
   let pendingReason = 'snap';
@@ -133,11 +143,12 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   let looping = false;
 
   const resize = new ResizeObserver(() => {
-    slot = Math.max(48, root.clientWidth / 3 || slot);
+    const width = viewport.clientWidth || root.clientWidth;
+    slot = Math.max(88, Math.min(132, width / 3));
     root.style.setProperty('--knw-slot', `${slot}px`);
     paint();
   });
-  resize.observe(root);
+  resize.observe(viewport);
 
   function paint() {
     const count = list.length;
@@ -174,9 +185,12 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     const changed = id !== selectedId;
     selectedId = id;
     const notify = changed && !suppressSelect;
+    const sameTap = !changed && pendingReason === 'tap';
     suppressSelect = false;
     paint();
+    live.textContent = list[mod(Math.round(position), list.length)].label;
     if (notify) onSelect?.(id, { reason: pendingReason });
+    else if (sameTap) onReselect?.(id);
   }
 
   function buzz() {
@@ -189,6 +203,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     const nearest = mod(Math.round(position), list.length);
     if (nearest === lastNearest) return;
     lastNearest = nearest;
+    caption.textContent = list[nearest].label;
     if (mode !== 'idle') buzz();
   }
 
@@ -202,7 +217,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     const dt = Math.min(0.034, Math.max(0.001, (now - lastFrame) / 1000));
     lastFrame = now;
     if (mode === 'coast') {
-      velocity *= Math.exp(-5.5 * dt);
+      velocity *= Math.exp(-7.4 * dt);
       position += velocity * dt;
       if (Math.abs(velocity) < 0.75) {
         pendingReason = 'snap';
@@ -210,12 +225,16 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
       }
     } else if (mode === 'snap') {
       const t = Math.min(1, (now - snapT0) / SNAP_MS);
-      const eased = 1 - (1 - t) ** 3;
+      const c1 = 1.12;
+      const c3 = c1 + 1;
+      const eased = 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
       position = snapFrom + (snapTo - snapFrom) * eased;
       if (t >= 1) {
         position = snapTo;
         velocity = 0;
         mode = 'idle';
+        root.classList.remove('is-moving', 'is-dragging');
+        caption.hidden = true;
         noteNearest();
         finishSelection();
         stopLoop();
@@ -267,11 +286,14 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     downItem = event.target?.closest?.('.knw-item') || null;
     root.setPointerCapture?.(pointerId);
     mode = 'drag';
+    root.classList.add('is-dragging', 'is-moving');
+    caption.hidden = false;
     velocity = 0;
     moved = 0;
     lastX = event.clientX;
     lastTime = event.timeStamp;
     stopLoop();
+    noteNearest();
   }
 
   function onPointerMove(event) {
@@ -325,11 +347,27 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     else if (event.key === 'End') { event.preventDefault(); animateTo(closestPosition(position, list.length - 1, list.length), 'key'); }
   }
 
+  function onWheel(event) {
+    if (locked) return;
+    const dominant = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (!dominant) return;
+    const now = performance.now();
+    if (now - wheelLock < 280) {
+      event.preventDefault();
+      return;
+    }
+    wheelLock = now;
+    event.preventDefault();
+    step(dominant > 0 ? 1 : -1, 'wheel');
+  }
+
   root.addEventListener('pointerdown', onPointerDown);
   root.addEventListener('pointermove', onPointerMove, { passive: false });
   root.addEventListener('pointerup', onPointerUp);
   root.addEventListener('pointercancel', onPointerCancel);
   root.addEventListener('keydown', onKeyDown);
+  root.addEventListener('wheel', onWheel, { passive: false });
+  root.addEventListener('lostpointercapture', onPointerCancel);
   root.style.setProperty('--knw-slot', `${slot}px`);
   paint();
 
@@ -372,6 +410,8 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
       root.removeEventListener('pointerup', onPointerUp);
       root.removeEventListener('pointercancel', onPointerCancel);
       root.removeEventListener('keydown', onKeyDown);
+      root.removeEventListener('wheel', onWheel);
+      root.removeEventListener('lostpointercapture', onPointerCancel);
       root.replaceChildren();
       root.classList.remove('knw', 'knw-locked');
     },
