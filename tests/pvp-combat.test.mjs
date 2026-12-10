@@ -1,4 +1,4 @@
-// KELO Time Rush · Combat Interaction Engine — pruebas (fase 1)
+// KELO Time Rush · Combat Interaction Engine — pruebas (fase 1 + fase 2)
 // Motor puro (solubilidad como propiedad), servidor autoritativo e
 // idempotencia, misma semilla = misma secuencia, KO/tiempo/revancha y
 // paridad byte a byte entre la copia del servidor y la de Pages (Lab).
@@ -268,12 +268,19 @@ test('servidor: tiempo agotado decide por vida; revancha conserva combate', () =
   const again = engine.voteRematch(host.roomId, guest.playerToken);
   assert.equal(again.mode, 'combat');
   assert.equal(again.state, 'ready');
-  assert.ok(again.combat, 'la revancha nace con batalla de combate nueva');
+  // El tablero sigue oculto hasta jugar (nadie memoriza parejas esperando);
+  // al arrancar la revancha, la batalla de combate nueva está ahí.
+  assert.equal(again.combat, null);
+  engine.setReady(host.roomId, host.playerToken);
+  engine.setReady(host.roomId, guest.playerToken);
+  nowRef.t += 4000;
+  assert.ok(engine.stateFor(host.roomId, host.playerToken).combat?.board,
+    'la revancha nace con batalla de combate nueva');
 });
 
-test('servidor: battle y race intactos; capacidades anuncian combat v1', () => {
+test('servidor: battle y race intactos; capacidades anuncian combat v2', () => {
   const engine = createPvpEngine({ corpus, rnd: () => 0.5 });
-  assert.equal(engine.capabilities().combat, 1);
+  assert.equal(engine.capabilities().combat, 2);
   assert.deepEqual(engine.capabilities().modes, ['battle', 'race', 'combat']);
   const classic = engine.createRoom('Ana', { mode: 'battle' });
   assert.equal(classic.mode, 'battle');
@@ -286,4 +293,218 @@ test('paridad: la copia de Pages (Lab) es byte a byte la del servidor', () => {
   const server = readFileSync(new URL('../src/pvp/combat-engine.mjs', import.meta.url));
   const client = readFileSync(new URL('../site/academy/time-rush/combat-engine.mjs', import.meta.url));
   assert.ok(server.equals(client), 'combat-engine.mjs divergió entre src/ y site/');
+});
+
+// --- Fase 2: contenido 721 + 5 mecánicas nuevas + Choque -------------------
+import {
+  forceMechanic, prepareCombatContent, availableMechanics, COMBAT_MECHANICS,
+  CLASH_MECHANIC,
+} from '../src/pvp/combat-engine.mjs';
+import COMBAT_CONTENT from '../src/pvp/combat-content.json' with { type: 'json' };
+
+const freshBattle = (seed = 42, config = {}) =>
+  createCombatBattle(COMBAT_CONTENT, { seed, config: { maxHp: 100000, ...config } });
+const botHit = (b, role = 'host') => act(b, role, combatBotAction(b, role, true, () => 0.42));
+const botMiss = (b, role = 'host') => act(b, role, combatBotAction(b, role, false, () => 0.42));
+
+test('contenido fase 2: 721 palabras con audio, curado validado, paridad src/site', () => {
+  assert.equal(COMBAT_CONTENT.words.length, 721);
+  assert.equal(COMBAT_CONTENT.words.filter((w) => w.audio).length, 721, 'audio real 721/721');
+  const pools = prepareCombatContent(COMBAT_CONTENT);
+  assert.ok(pools.words.length >= 500, `parejas limpias de las 721: ${pools.words.length}`);
+  assert.ok(pools.verbs.length >= 60, `verbos con pasado: ${pools.verbs.length}`);
+  assert.ok(pools.synonyms.length >= 30 && pools.antonyms.length >= 30);
+  assert.ok(Object.keys(pools.categories).length >= 8);
+  assert.ok(pools.chains.length >= 20 && pools.corrections.length >= 30 && pools.builds.length >= 30);
+  // Sin ambigüedad en la capa curada: expresiones con inicio/fin únicos,
+  // categorías sin solapes, correcciones coherentes.
+  const starts = pools.expressions.map((e) => e.a.toLowerCase());
+  const ends = pools.expressions.map((e) => e.b.toLowerCase());
+  assert.equal(new Set(starts).size, starts.length, 'expresiones: inicios únicos');
+  assert.equal(new Set(ends).size, ends.length, 'expresiones: finales únicos');
+  const seen = new Set();
+  for (const list of Object.values(pools.categories)) {
+    for (const w of list) {
+      assert.ok(!seen.has(w.toLowerCase()), `categoría solapada: ${w}`);
+      seen.add(w.toLowerCase());
+    }
+  }
+  for (const c of pools.corrections) {
+    const words = c.wrong.split(/\s+/);
+    assert.ok(c.errorIndex < words.length, `errorIndex en rango: ${c.wrong}`);
+    assert.ok(c.options.includes(c.correct));
+  }
+  assert.deepEqual(availableMechanics(pools), [...COMBAT_MECHANICS], 'las 9 mecánicas sostenidas');
+  const a = readFileSync(new URL('../src/pvp/combat-content.json', import.meta.url));
+  const b = readFileSync(new URL('../site/academy/time-rush/combat-content.json', import.meta.url));
+  assert.ok(a.equals(b), 'combat-content.json divergió entre src/ y site/');
+});
+
+test('director fase 2: 9 mecánicas + Choque único en su bloque, sin repetir', () => {
+  for (const seed of [1, 7, 42, 999]) {
+    const seq = buildBlockSequence(seed, 36, [...COMBAT_MECHANICS]);
+    assert.equal(seq[0], 'ContinuousMatchCombat');
+    assert.equal(seq[5], CLASH_MECHANIC, 'Choque en el bloque 5');
+    assert.equal(seq.filter((m) => m === CLASH_MECHANIC).length, 1, 'un solo Choque');
+    for (let i = 1; i < seq.length; i++) assert.notEqual(seq[i], seq[i - 1]);
+    for (const m of COMBAT_MECHANICS) assert.ok(seq.includes(m), `rota ${m}`);
+  }
+});
+
+test('parejas fase 2: variaciones pasado/sinónimo/antónimo/expresión resuelven', () => {
+  const seenVariants = new Set();
+  for (let seed = 1; seed <= 60 && seenVariants.size < 6; seed++) {
+    const b = freshBattle(seed);
+    // Recorre bloques de parejas forzando y cerrando para rotar variación.
+    for (let block = 0; block < 8; block++) {
+      forceMechanic(b, 'host', 'ContinuousMatchCombat');
+      seenVariants.add(b.players.host.board.variant);
+      const cards = b.players.host.board.cards;
+      const texts = cards.map((c) => c.text.toLowerCase());
+      assert.equal(new Set(texts).size, 12, `variación ${b.players.host.board.variant}: inequívoco`);
+      const r = botHit(b);
+      assert.equal(r.correct, true);
+      assert.ok(r.damage > 0);
+    }
+  }
+  for (const v of ['words', 'sentences', 'past', 'synonym', 'antonym', 'expression']) {
+    assert.ok(seenVariants.has(v), `variación ${v} aparece`);
+  }
+});
+
+test('intruso: único, golpe crítico y explicación al resolver (100 semillas)', () => {
+  for (let seed = 1; seed <= 100; seed++) {
+    const b = freshBattle(seed);
+    forceMechanic(b, 'host', 'OddOneOutCombat');
+    const board = b.players.host.board;
+    assert.equal(board.cards.filter((c) => c.isOdd).length, 1, `seed ${seed}: un solo intruso`);
+    assert.equal(new Set(board.cards.map((c) => c.text.toLowerCase())).size, board.cards.length);
+    const view = combatViewFor(b, 'host');
+    assert.ok(!JSON.stringify(view.board).includes('isOdd'), 'vista sin respuesta');
+    const hp = b.players.guest.hp;
+    const r = botHit(b);
+    assert.equal(r.correct, true);
+    assert.ok(r.events.some((e) => e.type === 'COMBAT_CRITICAL'), 'el intruso es crítico');
+    assert.ok(r.explanation, 'explicación educativa tras resolver');
+    assert.ok(b.players.guest.hp < hp);
+  }
+});
+
+test('dominó: cada conexión golpea, cadena completa remata', () => {
+  const b = freshBattle(7);
+  forceMechanic(b, 'host', 'LanguageChainCombat');
+  assert.equal(b.players.host.board.built.length, 1);
+  const r1 = botHit(b);
+  assert.equal(r1.correct, true); assert.ok(r1.damage > 0, 'primera conexión golpea');
+  const r2 = botHit(b);
+  assert.equal(r2.correct, true);
+  assert.ok(r2.events.some((e) => e.type === 'COMBAT_FINISHER'), 'cadena completa remata');
+  assert.ok(r2.explanation?.includes('Cadena completa'));
+  const miss = botMiss(b);
+  assert.equal(miss.correct, false);
+  assert.equal(miss.combo, 0, 'el fallo rompe el combo sin reiniciar la cadena');
+});
+
+test('corrección quirúrgica: dos golpes, el segundo mayor, oración correcta', () => {
+  const b = freshBattle(11);
+  forceMechanic(b, 'host', 'SentenceCorrectionCombat');
+  assert.equal(b.players.host.board.stage, 'find');
+  const r1 = botHit(b);
+  assert.equal(r1.correct, true); assert.ok(r1.damage > 0, 'tocar el error golpea');
+  assert.equal(b.players.host.board.stage, 'fix');
+  const view = combatViewFor(b, 'host');
+  assert.ok(!JSON.stringify(view.board).includes('isCorrect'), 'vista sin respuesta');
+  const r2 = botHit(b);
+  assert.equal(r2.correct, true);
+  assert.ok(r2.damage > r1.damage, `segundo golpe mayor (${r2.damage} > ${r1.damage})`);
+  assert.ok(r2.explanation, 'oración correcta + explicación');
+  assert.equal(b.players.host.board.stage, 'find', 'siguiente oración sin pantalla intermedia');
+});
+
+test('construcción: cada palabra golpea al instante, completar remata', () => {
+  const b = freshBattle(13);
+  forceMechanic(b, 'host', 'SentenceComboCombat');
+  const goal = b.players.host.board.goalHits;
+  assert.ok(goal >= 8, `meta del bloque = palabras de 2 oraciones (${goal})`);
+  let hits = 0; let finishers = 0;
+  const block0 = b.players.host.blockIndex;
+  while (b.players.host.blockIndex === block0 && hits < 30) {
+    const hp = b.players.guest.hp;
+    const r = botHit(b);
+    assert.equal(r.correct, true);
+    assert.ok(r.damage > 0 && b.players.guest.hp < hp, 'cada palabra colocada golpea ya');
+    finishers += r.events.filter((e) => e.type === 'COMBAT_FINISHER').length;
+    hits++;
+  }
+  assert.equal(hits, goal, 'el bloque cierra justo al completar las oraciones');
+  assert.ok(finishers >= 2, 'remate por oración + remate de bloque');
+});
+
+test('audio: opciones sin fuga del texto escuchado, acierto golpea', () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const b = freshBattle(seed);
+    forceMechanic(b, 'host', 'AudioMatchCombat');
+    const card = b.players.host.board.card;
+    assert.ok(card.audio?.endsWith('.mp3'), 'audio real de kelo-audio');
+    assert.equal(card.options.filter((o) => o.isCorrect).length, 1);
+    assert.equal(new Set(card.options.map((o) => o.text.toLowerCase())).size, card.options.length);
+    const view = combatViewFor(b, 'host');
+    // La ruta del mp3 lleva el nombre de la palabra (así vive la biblioteca
+    // en Pages); lo que no puede viajar es el texto ni cuál opción acierta.
+    const { audio: _ruta, ...sinRuta } = view.board.card;
+    const json = JSON.stringify(sinRuta);
+    assert.ok(!json.includes('isCorrect') && !json.includes(`"${card.en}"`),
+      `seed ${seed}: la vista no filtra lo escuchado`);
+    const r = botHit(b);
+    assert.equal(r.correct, true); assert.ok(r.damage > 0);
+  }
+});
+
+test('choque: frente compartido, primero en 3 gana bonus una sola vez', () => {
+  const b = freshBattle(17);
+  forceMechanic(b, 'host', CLASH_MECHANIC);
+  forceMechanic(b, 'guest', CLASH_MECHANIC);
+  botHit(b, 'host'); botHit(b, 'host');
+  assert.equal(b.clash.front, 2, 'cada acierto empuja el frente');
+  assert.equal(combatViewFor(b, 'guest').clash.front, -2, 'el rival lo ve al revés');
+  const hp = b.players.guest.hp;
+  const r = botHit(b, 'host');
+  assert.equal(b.clash.winner, 'host');
+  assert.ok(r.events.some((e) => e.impactType === 'clash'), 'bonus del Choque emitido');
+  assert.ok(hp - b.players.guest.hp >= 120, 'bonus de daño aplicado');
+  // El rival también cierra su bloque: sin segundo bonus.
+  botHit(b, 'guest'); botHit(b, 'guest');
+  const hp2 = b.players.host.hp;
+  const r2 = botHit(b, 'guest');
+  assert.ok(!r2.events.some((e) => e.impactType === 'clash'), 'bonus una sola vez');
+  assert.ok(hp2 - b.players.host.hp < 120 + 60 + 40, 'sin bonus duplicado');
+});
+
+test('fase 2: batalla completa rota las 9 mecánicas y el Choque en la misma batalla', () => {
+  const b = freshBattle(2026);
+  const seen = new Set();
+  for (let i = 0; i < 400 && seen.size < 10; i++) {
+    seen.add(b.players.host.mechanic);
+    const r = i % 4 === 3 ? botMiss(b) : botHit(b);
+    assert.ok(!r.invalid, `acción válida en ${b.players.host.mechanic}`);
+  }
+  for (const m of [...COMBAT_MECHANICS, CLASH_MECHANIC]) {
+    assert.ok(seen.has(m), `la batalla pasa por ${m}`);
+  }
+  assert.ok(b.players.host.combo >= 0 && b.players.guest.hp < 100000, 'vida/combo persisten entre mecánicas');
+});
+
+test('fase 2: misma semilla = mismos tableros nuevos; inválida no daña', () => {
+  const a = freshBattle(123); const b = freshBattle(123);
+  for (const m of COMBAT_MECHANICS) {
+    forceMechanic(a, 'host', m); forceMechanic(b, 'host', m);
+    assert.deepEqual(
+      JSON.stringify(combatViewFor(a, 'host').board),
+      JSON.stringify(combatViewFor(b, 'host').board),
+      `${m}: tablero idéntico con la misma semilla`);
+    const hp = a.players.guest.hp;
+    const bad = act(a, 'host', { actionId: `bad-${m}`, card: 'no-existe', cards: ['x', 'y'] });
+    assert.equal(bad.invalid, true);
+    assert.equal(a.players.guest.hp, hp, `${m}: inválida sin daño`);
+  }
 });

@@ -1,4 +1,4 @@
-// KELO Time Rush · Combat Interaction Engine — cliente (fase 1)
+// KELO Time Rush · Combat Interaction Engine — cliente (fase 2)
 // ============================================================================
 // Pinta el tablero de combate que manda el servidor (o el motor local en el
 // Combat Lab) y convierte toques/deslizamientos en ACCIONES. Nunca calcula
@@ -15,7 +15,7 @@
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
   forceMechanic, COMBAT_MECHANICS,
-} from './combat-engine.mjs?v=combat1';
+} from './combat-engine.mjs?v=combat2';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -26,6 +26,12 @@ export const MECHANIC_LABELS = {
   TargetEliminationCombat: '🎯 Objetivos',
   SwipeClassificationCombat: '👆 Clasifica',
   PairValidationCombat: '❓ ¿Coinciden?',
+  OddOneOutCombat: '🕵️ Intruso',
+  LanguageChainCombat: '🁢 Dominó',
+  SentenceCorrectionCombat: '🩹 Corrige',
+  SentenceComboCombat: '🧱 Construye',
+  AudioMatchCombat: '🎧 Escucha',
+  PowerClashCombat: '⚡ CHOQUE',
 };
 
 let actionCounter = 0;
@@ -44,6 +50,18 @@ const newActionId = () => `a${Date.now().toString(36)}-${++actionCounter}-${Math
 export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {}) {
   let signature = '';
   let selectedUid = null;
+  let audioEl = null;      // un solo audio a la vez, siempre
+  let lastAudioUid = null; // autoplay solo al cambiar de tarjeta
+  let explainTimer = null;
+
+  function playAudio(path) {
+    if (!path) return;
+    try {
+      audioEl?.pause();
+      audioEl = new Audio(new URL(`../../kelo-audio/${path}`, import.meta.url).href);
+      audioEl.play().catch(() => { /* iOS puede exigir toque: queda el botón 🔊 */ });
+    } catch { /* sin audio no se bloquea el combate */ }
+  }
   let queue = Promise.resolve();
   let destroyed = false;
 
@@ -88,6 +106,13 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
       dmg.textContent = `−${result.damage}`;
       dmg.classList.remove('cb-pop'); void dmg.offsetWidth; dmg.classList.add('cb-pop');
     }
+    const explain = root.querySelector('[data-cb-explain]');
+    if (explain && result.explanation) {
+      explain.textContent = result.explanation;
+      explain.hidden = false;
+      clearTimeout(explainTimer);
+      explainTimer = setTimeout(() => { explain.hidden = true; }, 2800);
+    }
     if (!result.correct && !result.invalid) {
       root.classList.remove('cb-shake'); void root.offsetWidth; root.classList.add('cb-shake');
       const uids = action.cards ?? [action.card];
@@ -103,9 +128,12 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
     const b = view.board;
     if (!b) return 'none';
     const cards = b.cards
-      ? b.cards.map((c) => `${c.uid}:${c.alive === false ? 0 : 1}`).join(',')
+      ? b.cards.map((c) => `${c.uid}:${c.alive === false ? 0 : 1}${c.used ? 'u' : ''}`).join(',')
       : b.card?.uid ?? '';
-    return `${view.mechanic}|${view.blockIndex}|${b.prompt}|${cards}`;
+    const extra = [b.stage ?? '', (b.built ?? []).join(' '),
+      (b.words ?? []).map((w) => w.uid).join(','),
+      view.mechanic === 'PowerClashCombat' ? `front${view.clash?.front ?? 0}` : ''].join('|');
+    return `${view.mechanic}|${view.blockIndex}|${b.prompt}|${cards}|${extra}`;
   }
 
   function header(view) {
@@ -117,7 +145,13 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
       <span class="cb-combo" data-cb-combo>${view.you.combo >= 2 ? `🔥 ×${view.you.combo}` : ''}</span>
       <b class="cb-damage" data-cb-damage aria-hidden="true"></b>
     </div>
-    <div class="cb-progress" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+    <div class="cb-progress" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    ${view.mechanic === 'PowerClashCombat' ? `<div class="cb-clash" aria-label="Frente del choque">
+      <span>Tú ${view.clash?.myHits ?? 0}/${view.clash?.need ?? 3}</span>
+      <div class="cb-clashbar"><i style="left:${Math.max(4, Math.min(96, 50 + (view.clash?.front ?? 0) * 12))}%"></i></div>
+      <span>Rival ${view.clash?.rivalHits ?? 0}/${view.clash?.need ?? 3}</span>
+    </div>` : ''}
+    <p class="cb-explain" data-cb-explain role="status" hidden></p>`;
   }
 
   function render(view, force = false) {
@@ -136,7 +170,39 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
     signature = sig;
     const b = view.board;
     let body = '';
-    if (b.kind === 'match' || b.kind === 'target') {
+    if (b.kind === 'odd' || b.kind === 'chain') {
+      body = `${b.kind === 'chain' ? `<div class="cb-built" aria-label="Cadena construida">${b.built.map((w) => `<span>${esc(w)}</span>`).join('<i>→</i>')}<i>→</i><span class="cb-slot">?</span></div>` : ''}
+      <div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
+        ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral"
+            data-uid="${esc(c.uid)}">${esc(c.text)}</button>`).join('')}
+      </div>`;
+    } else if (b.kind === 'correction') {
+      body = `<div class="cb-sentence" role="group" aria-label="${esc(b.prompt)}">
+          ${b.words.map((w) => `<button type="button"
+            class="cb-word${w.marked ? ' cb-marked' : ''}" data-uid="${esc(w.uid)}"
+            ${b.stage === 'fix' ? 'disabled' : ''}>${esc(w.text)}</button>`).join('')}
+        </div>
+        ${b.stage === 'fix' ? `<div class="cb-options" role="group" aria-label="Elige la corrección">
+          ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral" data-uid="${esc(c.uid)}">${esc(c.text === '' ? '✂ quitar la palabra' : c.text)}</button>`).join('')}
+        </div>` : ''}`;
+    } else if (b.kind === 'build') {
+      body = `<div class="cb-built" aria-label="Oración construida">${b.built.length
+          ? b.built.map((w) => `<span>${esc(w)}</span>`).join(' ')
+          : '<span class="cb-slot">toca la primera palabra…</span>'}</div>
+      <div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
+        ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.used ? ' cb-dead' : ''}"
+            data-uid="${esc(c.uid)}" ${c.used ? 'disabled' : ''}>${esc(c.text)}</button>`).join('')}
+      </div>`;
+    } else if (b.kind === 'audio') {
+      body = `<div class="cb-audio">
+          <button type="button" class="cb-listen" data-listen aria-label="Escuchar otra vez">🔊 Escuchar</button>
+          <span>${b.card.phrase ? 'frase completa' : 'una palabra'}</span>
+        </div>
+      <div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
+        ${b.card.options.map((c) => `<button type="button" class="cb-card cb-neutral"
+            data-uid="${esc(c.uid)}">${esc(c.text)}</button>`).join('')}
+      </div>`;
+    } else if (b.kind === 'match' || b.kind === 'clash' || b.kind === 'target') {
       body = `<div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
         ${b.cards.map((c) => `<button type="button"
             class="cb-card ${b.kind === 'match' ? `lang-${esc(c.lang)}` : 'cb-neutral'}${c.alive === false ? ' cb-dead' : ''}${c.uid === selectedUid ? ' cb-selected' : ''}"
@@ -163,11 +229,15 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
     }
     root.innerHTML = header(view) + body;
     bind(view);
+    if (b.kind === 'audio' && b.card.uid !== lastAudioUid) {
+      lastAudioUid = b.card.uid;
+      playAudio(b.card.audio);
+    }
   }
 
   function bind(view) {
     const b = view.board;
-    if (b.kind === 'match') {
+    if (b.kind === 'match' || b.kind === 'clash') {
       root.querySelectorAll('.cb-card').forEach((el) => {
         el.addEventListener('click', () => {
           const uid = el.dataset.uid;
@@ -189,6 +259,14 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
           el.classList.add('cb-pending');
           root.querySelector(`[data-uid="${first}"]`)?.classList.add('cb-pending');
           send({ cards: [first, uid] });
+        });
+      });
+    } else if (['odd', 'chain', 'correction', 'build', 'audio'].includes(b.kind)) {
+      root.querySelector('[data-listen]')?.addEventListener('click', () => playAudio(b.card.audio));
+      root.querySelectorAll('[data-uid]:not([disabled])').forEach((el) => {
+        el.addEventListener('click', () => {
+          el.classList.add('cb-pending');
+          send({ card: el.dataset.uid });
         });
       });
     } else if (b.kind === 'target') {
@@ -258,7 +336,7 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
       <label>Mecánica
         <select data-lab-mechanic>
           <option value="">Batalla completa (director)</option>
-          ${COMBAT_MECHANICS.map((m) => `<option value="${m}">${MECHANIC_LABELS[m]}</option>`).join('')}
+          ${[...COMBAT_MECHANICS, 'PowerClashCombat'].map((m) => `<option value="${m}">${MECHANIC_LABELS[m]}</option>`).join('')}
         </select>
       </label>
       <label>Daño base <input type="number" data-lab-damage value="60" min="5" max="300" step="5"></label>

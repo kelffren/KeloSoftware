@@ -264,3 +264,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - `site/assets/kelffren-escena/`: activos v1 idle/saluda/piensa/celebra (540×720 MP4), poster, `scene-player.mjs/css` y README. Doble buffer, regreso a idle, reduced-motion, pausa fuera de pantalla y preload lazy.
 - Consumidores no-PvP: `site/lingo/companion.mjs`, `site/word-rush/index.html` (copia en línea por HTML autónomo) y `site/academy/time-rush/kelffren.mjs` (capa DOM; cerebro/líneas y catálogo alfa se conservan porque PvP importa `KF_BASE`).
 - Login no consume esta carpeta; PvP/luchadores/backend no se modifican en esta extensión. Prueba: `tests/kelffren-escena.test.mjs`.
+
+## Time Rush PvP · Combat Interaction Engine fase 2 (2026-12-10 UTC)
+- Contenido: `scripts/build-combat-content.mjs` genera `combat-content.json` idéntico en `src/pvp/` y `site/academy/time-rush/` desde las 721 palabras (`site/kelo-audio/words-data.js`, audio 721/721), corpus de lecciones y capa curada editable `src/pvp/combat-curated.json`.
+- Mecánicas: 9 del director (parejas estrella, objetivos, clasifica, ¿coinciden?, intruso, dominó, corrección, construcción, audio) + Choque de Poderes como bloque especial con frente compartido. Capabilities `combat: 2` con degradación a fase 1 si Render aún no desplegó.
