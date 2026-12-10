@@ -27,6 +27,7 @@ const SECTIONS=[
   {id:'library',label:'Biblioteca',icon:'t-book'},
   {id:'mine',label:'Mi aprendizaje',icon:'book-open'},
   {id:'lingo',label:'KeloLingo',icon:'messages-square'},
+  {id:'tiktok',label:'KeloTok',icon:'play'},
   {id:'timerush',label:'TimeRush',icon:'clock-3'},
   {id:'wordrush',label:'WordRush',icon:'languages'},
 ];
@@ -87,12 +88,12 @@ function clear(){
  disposeCinema?.();disposeCinema=null;scroller.classList.remove('knw-fill');box.replaceChildren();
 }
 function top(){scroller.scrollTo({top:0,behavior:'auto'})}
-const KEEP=new Set(['discover','courses','library','mine','lingo','timerush','wordrush']);
+const KEEP=new Set(['discover','courses','library','mine','lingo','tiktok','timerush','wordrush']);
 const kept=new Map();
 function showKept(name){
  const node=kept.get(name);
  if(!node)return false;
- scroller.classList.toggle('knw-fill',name==='timerush'||name==='wordrush'||name==='lingo');
+ scroller.classList.toggle('knw-fill',name==='timerush'||name==='wordrush'||name==='lingo'||name==='tiktok');
  box.replaceChildren(node);
  scroller.scrollTop=Number(node.dataset.scroll)||0;
  return true;
@@ -250,6 +251,7 @@ function openLibraryReader(){
 }
 function timeRush(){mountGame('timerush','./time-rush/','TimeRush')}
 function wordRush(){mountGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word')}
+function keloTok(){mountGame('tiktok','./tiktok/?v=tok-1','KELO TikTok',' is-tiktok')}
 const games=new Map();
 function mountGame(id,src,title,extra=''){
  scroller.classList.add('knw-fill');
@@ -271,6 +273,7 @@ function render(){
  if(KEEP.has(view)&&showKept(view))return;
  clear();
  if(view==='lingo'){scroller.classList.add('knw-fill');lingoScreen(box,storage);}
+ else if(view==='tiktok')keloTok();
  else if(view==='discover')discover(state);
  else if(view==='courses')coursesView(state);
  else if(view==='library')library();
@@ -386,7 +389,7 @@ courses=validateCatalog(original);
 if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
-const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word')};
+const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word');preloadGame('tiktok','./tiktok/?v=tok-1','KELO TikTok',' is-tiktok')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);
 (async()=>{
