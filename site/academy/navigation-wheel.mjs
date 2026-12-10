@@ -126,7 +126,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   let snapTo = 0;
   let snapT0 = 0;
   let wheelLock = 0;
-  const SNAP_MS = 420;
+  const SNAP_MS = 520;
 
   function beginSnap(next) {
     snapFrom = position;
@@ -176,7 +176,9 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
       else button.removeAttribute('aria-current');
     });
     const tilt = reduced ? 0 : Math.max(-9, Math.min(9, velocity * 1.15));
+    const squish = reduced ? 1 : 1 + Math.min(0.04, Math.abs(velocity) * 0.006);
     viewport.style.transform = `rotateY(${tilt}deg)`;
+    root.style.setProperty('--knw-squish', squish.toFixed(3));
   }
 
   function rebase() {
@@ -225,7 +227,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     const dt = Math.min(0.034, Math.max(0.001, (now - lastFrame) / 1000));
     lastFrame = now;
     if (mode === 'coast') {
-      velocity *= Math.exp(-7.4 * dt);
+      velocity *= Math.exp(-4.6 * dt);
       position += velocity * dt;
       if (Math.abs(velocity) < 0.75) {
         pendingReason = 'snap';
@@ -233,7 +235,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
       }
     } else if (mode === 'snap') {
       const t = Math.min(1, (now - snapT0) / SNAP_MS);
-      const c1 = 1.12;
+      const c1 = 0.45;
       const c3 = c1 + 1;
       const eased = 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
       position = snapFrom + (snapTo - snapFrom) * eased;
@@ -381,6 +383,13 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   root.addEventListener('lostpointercapture', onPointerCancel);
   root.style.setProperty('--knw-slot', `${slot}px`);
   paint();
+  const scroller = document.getElementById('scroll');
+  const topbar = document.querySelector('.shell > .top');
+  if (scroller && topbar) {
+    const mark = () => topbar.classList.toggle('is-scrolled', scroller.scrollTop > 2);
+    scroller.addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
 
   return {
     /** Mueve la rueda hasta un id. silent evita avisar a onSelect (cuando la app ya cambió de sección). */
