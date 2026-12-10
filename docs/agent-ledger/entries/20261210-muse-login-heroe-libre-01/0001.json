@@ -1,0 +1,44 @@
+{
+  "agent": "Muse",
+  "base": "24f80d45f4987439e6c815ea5ca44e5b0dcab84b",
+  "blockers": [],
+  "branch": "agent/muse/login-heroe-libre-01",
+  "changes": [],
+  "model": "Muse Wonder",
+  "next": "Editar site/index.html (burbuja fuera de la tarjeta, chips dentro de la zona del héroe) y site/login-fog.css (héroe libre fundido, chips reposicionados), ampliar tests/login-amigable.test.mjs, verificar con captura local Chromium a 390×844, registrar FINISH y abrir PR sin mergear.",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "tests/login-amigable.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-login-heroe-libre-01/"
+  ],
+  "previous": null,
+  "related": [
+    "20261210-muse-login-amigable-01/0002"
+  ],
+  "seq": 1,
+  "summary": "Corrección de encuadre del personaje en el login amigable (PR #197 ya mergeado, merge cca7432), pedida por el fundador el 2026-12-10 02:08 EST tras probar en su iPhone: «se corta el movimiento; que tenga el efecto que tiene Muse». Evidencia: captura real del fundador — el video vertical (720×960, 3:4) vive en una tarjeta panorámica baja con object-fit:cover, la cara queda cortada a la derecha y pegada al borde superior, y los 3 chips flotantes se amontonan sobre la cara y tapan el texto de la burbuja. Alcance SOLO presentación de #welcome: (1) héroe LIBRE sin caja (sin borde, sin sombra, sin esquinas) con el mismo lenguaje del PR #200 en los juegos: mask-image de degradados que disuelve laterales e inferior del video en el fondo crema; aspecto cercano al nativo (4:5) y object-position center top verificado contra fotogramas reales de los 4 clips para que la cara quede completa con aire sobre la cabeza también en celebra (brazos arriba). (2) Chips reposicionados con medidas para un iPhone de 390px: sin tapar la cara ni encimarse entre sí. (3) Burbuja DEBAJO del personaje, sobre el fondo, siempre completa y legible. PROHIBIDO tocar lógica de acceso, IDs y el form#login (debe seguir byte a byte idéntico); se conservan reacciones, partículas, titular, subtítulo y botón con pulso.",
+  "task": "20261210-muse-login-heroe-libre-01",
+  "tests": [
+    {
+      "command": "GET /user y GET /pulls?state=open (API GitHub, conector custom.github-kelo)",
+      "evidence": "Autentica como kelffren; ningún PR abierto toca site/index.html ni site/login-fog.css.",
+      "result": "PASS"
+    },
+    {
+      "command": "git rev-parse origin/main + revisión de la captura del fundador (iPhone, 2026-12-10 02:08 EST)",
+      "evidence": "main verificado en 24f80d45f4987439e6c815ea5ca44e5b0dcab84b (tras merges PR #200 héroe libre y PR #202 KeloLingo). La captura confirma: cara cortada a la derecha/arriba en la tarjeta panorámica, chip «Venta +$55» sobre el texto de la burbuja y chips «Nuevo mensaje»/«Nuevo alumno» encimados a la izquierda.",
+      "result": "PASS"
+    },
+    {
+      "command": "Fotogramas reales de kelffren-idle/piensa/celebra/apura.mp4 (ffmpeg, frame ~30 y celebra ~2,5 s)",
+      "evidence": "Personaje centrado a cuerpo completo: gorro desde ~8% del alto, cara x≈36–60% / y≈8–27%; en celebra los puños llegan a y≈5% y x≈15–85%. Con contenedor 4:5 y object-position center top no hay recorte superior ni lateral de la cara en ningún clip.",
+      "result": "PASS"
+    }
+  ],
+  "time": "2026-12-10T07:19:26Z",
+  "type": "START",
+  "undone": [],
+  "version": 1
+}
