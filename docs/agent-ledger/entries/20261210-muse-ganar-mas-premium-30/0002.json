@@ -1,0 +1,54 @@
+{
+  "task": "20261210-muse-ganar-mas-premium-30",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/ganar-mas-premium-30",
+  "base": "755a2222fc315211938116f64b560cef029ce498",
+  "summary": "Ruta de 30 días publicada: contenido completo en ganar-mas-days.mjs, reproductor con voz 100% local y examen multi-pregunta con opciones barajadas, pantalla premium con hero/presión/ruta/SRS/metodología, auditoría premium y auditoría de diversión (2 rondas) firmadas en docs/GANAR-MAS-AUDITORIA.md",
+  "paths": [
+    "docs/GANAR-MAS-AUDITORIA.md",
+    "docs/KELO-INGLES-GANAR-MAS.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-days.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-premium.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas.css",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-premium-browser.py",
+    "docs/agent-ledger/entries/20261210-muse-ganar-mas-premium-30/"
+  ],
+  "changes": [
+    "site/academy/ganar-mas-days.mjs NUEVO: 30 días completos + shouldKnow/voiceScore/presión adaptativa/SRS/examQuestions/personalizeDay",
+    "site/academy/ganar-mas-player.mjs NUEVO: día jugable completo, voz local obligatoria, mecánicas Ordena/Oído cada 4 días",
+    "site/academy/ganar-mas-ui.mjs: pantalla premium (hero, presión, ruta 30, personalización, metodología, ecosistema) conservando tarjeta/portada/plan clásico",
+    "site/academy/ganar-mas.css reescrito monocromo + ganar-mas-premium.css NUEVO",
+    "site/academy/app.mjs: openGanarMasDay + onOpenDay (fusionado sobre Mis Cursos de main)",
+    "site/academy/index.html: CSS premium + cache-bust gm30-1",
+    "tests/ganar-mas-30.test.mjs + tests/ganar-mas-premium-browser.py NUEVOS",
+    "docs/KELO-INGLES-GANAR-MAS.md, docs/GANAR-MAS-AUDITORIA.md, docs/PROJECT_MEMORY.md"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-30.test.mjs tests/ganar-mas.test.mjs",
+      "result": "PASS",
+      "evidence": "17/17 PASS (integridad 30 días, voiceScore, SRS, examQuestions 3/5, personalizeDay) + suite clásica 6/6 dentro del mismo conteo"
+    },
+    {
+      "command": "python3 tests/ganar-mas-premium-browser.py (390x844, Chromium)",
+      "result": "PASS",
+      "evidence": "Día 1 completo con voz simulada a nivel de dispositivo y puntaje real ≥70; variantes día 2 (Ordena) y día 4 (Oído); XP/SRS guardados; solape título/subtítulo verificado arreglado por bounding boxes; suite vieja ganar-mas-browser.py PASS con adaptaciones de entorno"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificación post-merge blob a blob + Pages; prueba del fundador en iPhone (grabación de voz real del día 1)",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T09:33:34.000Z",
+  "previous": "accee2fd6f66d5a4625a5184c3336a76d02bcba1de249b4749308f0ff6e7b52e"
+}

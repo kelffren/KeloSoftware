@@ -50,6 +50,48 @@ cobrar. Cuando exista un checkout real, pon su URL `https://…` en `CHECKOUT_UR
 repaso (5 min). Con 22 piezas salen unos 5 minutos al día. El «hoy» se cuenta desde la fecha de inicio guardada. No promete
 resultados.
 
+## La ruta seria de 30 días (2026-12-10, orden del fundador)
+
+El fundador enseñó capturas del curso en su iPhone: 2 lecciones, pantalla plana y el título solapando el subtítulo
+(causa: `.ac-lead{margin:-18px 0 0}` en `explore.css`, que subía el subtítulo dentro del título; la regla ya no
+existe en el `explore.css` vigente tras la reordenación de Explorar, y esta rama NO toca ese archivo para no
+revertir «Mis cursos» — el arreglo se verifica por bounding boxes en `tests/ganar-mas-premium-browser.py`).
+Orden: meter el curso completo EN la app,
+experiencia premium tipo Apple, con **auditor de calidad** y **auditor de diversión** firmando antes del merge
+(veredicto y hallazgos en `docs/GANAR-MAS-AUDITORIA.md`).
+
+| Archivo | Qué hace |
+| --- | --- |
+| `site/academy/ganar-mas-days.mjs` | Modelo puro + contenido: los 30 días (30 conversaciones reales de NY), cada uno con escena, 5 frases EN/ES construidas con palabras frecuentes, estructura madre, decisión, frase de voz, examen, minutos y XP. Hitos 7/14/21/30, `shouldKnow()`, `voiceScore()`, presión adaptativa, SRS (+1/+3/+7/+14) y el plan en su clave propia `kelo-ganar-mas-v2` (no toca el estado histórico). |
+| `site/academy/ganar-mas-player.mjs` | El día jugable: Escena → Escucha (audio de la casa o TTS robusto, normal/lento; exige las 5 frases) → mecánica variable cada 4 días («Ordena la frase» / «Escucha y elige») → Decide (temporizador con presión adaptativa, opciones barajadas) → Habla (voz obligatoria 100% local) → Examen sin apuntes de 3 preguntas (5 en hitos; rescate por la voz si fallas) → Resultado (XP, tarjetas SRS, escena de mañana). La sección «Plan de 30 días» clásico salió de la pantalla (duplicaba la ruta); el modelo `plan30()` sigue disponible. |
+| `site/academy/ganar-mas-ui.mjs` | Pantalla premium del curso: hero con anillo y «Día X de 30», panel «Ya deberías saber», aviso de atraso, ruta de 30 nodos, repasos pendientes, documentación de la metodología y el panel curso serio vs práctica. Debajo, el plan clásico y los módulos quedan como «Profundiza». |
+| `site/academy/ganar-mas.css` + `ganar-mas-premium.css` | Monocromo del sistema (academy-feel): negro, grises de sistema, blanco; sin morado ni menta. Motion solo transform/opacity; `prefers-reduced-motion` respetado. |
+| `tests/ganar-mas-30.test.mjs` + `tests/ganar-mas-premium-browser.py` | Integridad de los 30 días y recorrido real 390×844 (día 1 completo: escena→escucha→decisión→voz→examen→XP/SRS guardados→día 2 abierto; y el solape título/subtítulo verificado arreglado). |
+
+### Reglas del curso (del fundador)
+
+- **El curso es la parte seria**: explica (metodología documentada en la propia pantalla) y exige. Word Rush, Time Rush
+  y KeloLingo son práctica voluntaria: sin obligación de hablar ni bloqueos. Esos archivos no se tocan.
+- **Hablar desde el día 1**: la frase de voz de cada día se construye solo con las frases de ese día, en orden.
+- **La ruta habla de ti**: la pantalla pide nombre y país y las frases de presentación/historia los usan
+  ({name}/{country}); sin perfil, valores por defecto. Examen nunca de una pregunta ni con la respuesta siempre
+  en el mismo sitio: opciones barajadas y formatos mezclados (exigencias de la auditoría de diversión).
+- **Voz 100% local**: la grabación vive en la memoria del dispositivo (MediaRecorder), el puntaje se calcula en el
+  teléfono (palabras reconocidas en el dispositivo cuando el navegador lo ofrece; si no, duración/energía/silencio) y
+  nada se sube a servidores. El puntaje es **aproximado** (umbral 70) y así se etiqueta en pantalla.
+- **Presión visible y honesta**: «Día X de 30», cuenta atrás por día, «Ya deberías saber» acumulado, aviso de atraso
+  con plan de rescate y exámenes sin apuntes que bloquean el avance hasta aprobar (con rescate guiado).
+- **Promesa honesta**: hablar en 30 días = conversar útil en los ~30 temas de tu vida (trabajo, clientes, dinero,
+  calle), con andamiaje decreciente; no C1 en un mes. Después de la ruta, el curso sigue hacia B1/B2 con «Profundiza».
+
+### Monetización y constitución
+
+Comprador: latino que trabaja en USA y pierde dinero por no hablar inglés. Valor: la ruta seria de 30 días es el
+corazón del curso de pago ($1/7 días → $30/mes, **sin cobro activado**: `CHECKOUT_URL` sigue vacío). Compatibilidad
+constitucional: la ruta es contenido de Academy y el curso mantiene ≥80% gratuito (la ruta no bloquea el resto de
+Academy; Word Rush, Time Rush y KeloLingo siguen gratis e intactos). KPI: días completados por alumno, % que aprueba
+la voz a la primera, repasos SRS hechos, llegada al hito del día 7.
+
 ## Añadir una lección al curso
 
 1. Crea la lección (KELO Learn: JSON en `site/academy/learn/lessons/` + `index.json`).
