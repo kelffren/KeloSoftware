@@ -1,0 +1,45 @@
+{
+  "task": "20261210-muse-pvp-pelea-viva-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/pvp-pelea-viva",
+  "base": "4489a280ac9ad987d8a76a586c2b2c2bc69285ab",
+  "summary": "Pelea viva entregada en PR (sin mergear): director de batalla puro + escenario DOM con Kelffren y la sombra rival, reacciones sincronizadas y coreografía de combate en Duelo y Carrera, reutilizando el catálogo del PR #200 sin assets nuevos",
+  "paths": [
+    "site/academy/time-rush/pvp-kelffren.mjs",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/pvp.css",
+    "tests/pvp-kelffren.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-pvp-pelea-viva-01/"
+  ],
+  "changes": [
+    "Módulo nuevo pvp-kelffren.mjs: director puro (pools por luchador, anti-repetición, primer fallo triste, pose del perdedor) y escenario DOM (ring sin caja, sombra con filtro CSS, coreografía WAAPI/CSS, pausa fuera de pantalla, slow-motion, ambiente)",
+    "pvp.mjs: ring en lobby/VS/batalla/resultados, 20 llamadas al director desde los hechos reales (answer, updateHud, updateFunHud, renderQuestion, poderes, tick, applyView), barra fantasma de HP, setArmed, raceProgress; EXP_BUILD v1.4-pelea-viva",
+    "pvp.css: ring y luchadores por tipo de pantalla, sombra, burbujas, aura, escudo, jefe, niebla, pista de Carrera, fantasma de HP y bloque de movimiento reducido",
+    "tests/pvp-kelffren.test.mjs: 17 pruebas nuevas del director, la coreografía y los enganches"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-kelffren.test.mjs tests/kelffren-reacciones.test.mjs tests/pvp-war.test.mjs tests/pvp-fun.test.mjs tests/pvp-race.test.mjs tests/pvp-exp.test.mjs tests/pvp-bot.test.mjs tests/pvp-engine.test.mjs tests/time-rush.test.mjs",
+      "result": "PASS",
+      "evidence": "152/152 PASS (135 previas intactas + 17 nuevas)"
+    },
+    {
+      "command": "node --check site/academy/time-rush/pvp.mjs && node --check site/academy/time-rush/pvp-kelffren.mjs",
+      "result": "PASS",
+      "evidence": "sintaxis OK en ambos módulos"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelffren-heroe-libre-01/0001"
+  ],
+  "next": "Revisión y merge del fundador; tras el Manual Deploy de Render, prueba física de una batalla y una carrera en dos teléfonos",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T07:19:31.000Z",
+  "previous": "c40f96f83a6b2acfe697d38caec2b5134ab76310c71100dd75ded558a4bf33e6"
+}
