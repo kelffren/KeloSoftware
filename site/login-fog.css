@@ -46,7 +46,7 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
 /* Barra superior: marca KELO + píldora blanca «Acceso al equipo» */
 .kelo-topbar{
   display:flex;justify-content:space-between;align-items:flex-start;
-  padding-top:calc(14px + env(safe-area-inset-top));text-align:left;
+  padding-top:calc(10px + env(safe-area-inset-top));text-align:left;
 }
 .kelo-logo{display:flex;align-items:center;gap:9px}
 .kelo-logo .k{font-size:42px;font-weight:900;font-style:italic;line-height:.9;color:#0E91A5}
@@ -63,7 +63,10 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
    verlo en su iPhone: «se corta el movimiento… que tenga el efecto que tiene
    Muse»): el anfitrión ya NO vive en una tarjeta. Sin borde, sin sombra de
    caja y sin esquinas que lo atrapen; el video ocupa el ancho de la columna
-   con aspecto 4:5 (cercano a su nativo 3:4) y DOS máscaras de degradado
+   con aspecto 1:1 desde el ajuste «sube Acceso al equipo» (2026-12-10;
+   antes 4:5: la escala la sigue mandando el ancho, así que el recorte
+   extra sale SOLO por abajo —la zona fundida— y la cara no se mueve) y
+   DOS máscaras de degradado
    anidadas —el mismo lenguaje del héroe libre del PR #200 en los juegos—
    disuelven sus bordes en el fondo crema de la página: la envolvente
    (.kelo-char-media) funde los laterales y el propio video funde arriba y
@@ -72,11 +75,11 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
    anidadas se multiplican sin depender de mask-composite.
    Encuadre verificado contra fotogramas reales de los clips (720×960):
    gorro desde ~8% del alto, cara x≈36–60% / y≈8–27%, y en celebra los
-   puños llegan a y≈5% / x≈15–85%. Con 4:5 y object-position:center top la
+   puños llegan a y≈5% / x≈15–85%. Con object-position:center top la
    escala la manda el ancho (sin recorte lateral) y el exceso vertical sale
    por abajo —justo la zona fundida—, así la cara queda COMPLETA y con aire
    sobre la cabeza en idle, piensa, celebra, apura y en la imagen anima. */
-.kelo-char-card{position:relative;margin-top:2px}
+.kelo-char-card{position:relative;margin-top:0}
 .kelo-hero{position:relative}
 .kelo-char-media{
   position:relative;
@@ -84,12 +87,12 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
   mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);
 }
 .kelo-char-media video{
-  display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;
+  display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center top;
   -webkit-mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
   mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
 }
 .kelo-char-media img#keloCharAnima{
-  display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;
+  display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center top;
   -webkit-mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
   mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
 }
@@ -99,7 +102,7 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
    texto se lee siempre completo. La cola apunta hacia arriba, al personaje.
    El texto lo actualiza login-amigable.js. */
 .kelo-bubble{
-  position:relative;margin:-12px 6px 0;
+  position:relative;margin:-20px 6px 0;
   background:#fff;color:#102A4A;border-radius:20px;
   padding:13px 18px;font-size:16.5px;font-weight:700;text-align:left;line-height:1.3;
   box-shadow:0 10px 26px rgba(16,42,74,.14);
@@ -110,8 +113,11 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
 }
 /* Chips flotantes decorativos de portada (sin datos reales ni backend).
    Reposicionados con medidas para un iPhone de 390px (columna de 354px,
-   héroe de 354×442): ancho máximo 47% de la columna y escalonados en
-   vertical (31% / 36% / 62% del héroe) para no encimarse entre sí ni tapar
+   héroe de 354×354 desde el ajuste «sube Acceso al equipo»): ancho máximo
+   47% de la columna y escalonados en vertical (38,7% / 45% / 77,4% del
+   héroe = los mismos 137/159/274px que tenían con el héroe de 442px de
+   alto, para seguir sobre los mismos puntos del personaje, cuya escala
+   no cambia) para no encimarse entre sí ni tapar
    la cara (que ocupa y≈8–29% del héroe mostrado, x≈36–60%): el de mensaje
    baja al hombro izquierdo, el de venta queda a media derecha bajo la
    barbilla y el de alumno va sobre la calle, abajo a la izquierda. La
@@ -129,9 +135,9 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
 .kelo-chip .dot.turq{background:#0E91A5}
 .kelo-chip b{display:block;font-size:13.5px;font-weight:800;color:#102A4A;line-height:1.15}
 .kelo-chip small{display:block;font-size:11px;color:#69717E;line-height:1.2;margin-top:1px}
-.kelo-chip.c1{left:-6px;top:31%;animation-delay:.8s,.8s}
-.kelo-chip.c2{right:-6px;top:36%;animation-delay:1.7s,1.7s}
-.kelo-chip.c3{left:-6px;top:62%;animation-delay:2.6s,2.6s}
+.kelo-chip.c1{left:-6px;top:38.7%;animation-delay:.8s,.8s}
+.kelo-chip.c2{right:-6px;top:45%;animation-delay:1.7s,1.7s}
+.kelo-chip.c3{left:-6px;top:77.4%;animation-delay:2.6s,2.6s}
 @keyframes kelo-chip-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes kelo-chip-bob{from{margin-top:0}to{margin-top:-8px}}
 @media (prefers-reduced-motion:reduce){
@@ -140,13 +146,39 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
 
 /* Titular y subtítulo del fundador */
 #welcome h1{
-  margin:16px 0 10px;font-size:clamp(36px,10vw,52px);line-height:1.06;
+  margin:8px 0 8px;font-size:clamp(36px,10vw,52px);line-height:1.06;
   font-weight:900;letter-spacing:-.015em;color:#102A4A;cursor:pointer;
 }
 #welcome.hero h1 i{font-style:normal;color:#0E91A5}
 #welcome>p{
   color:#5B6472;font-size:16.5px;line-height:1.45;font-weight:500;
-  margin:0 auto 14px;max-width:42ch;
+  margin:0 auto 8px;max-width:42ch;
+}
+
+/* Señal de scroll «Desliza para entrar» (orden del fundador 2026-12-10:
+   que se note que hay un login abajo y que hay que deslizar): píldora
+   pequeña estilo Apple entre el subtítulo y la tarjeta de acceso, con
+   doble chevrones y un rebote vertical suave; al tocarla hace scroll
+   suave hasta el formulario (onclick en el propio enlace, en #welcome).
+   Sin sonidos ni efectos estridentes; con reduced-motion queda quieta.
+   width:auto anula el ancho de columna de «#welcome.hero>*» a igual
+   especificidad por ir después en este mismo archivo. */
+#welcome .kelo-scroll-hint{
+  width:auto;display:inline-flex;align-items:center;gap:7px;align-self:center;
+  margin:0 auto 10px;padding:7px 14px;border-radius:99px;
+  background:rgba(255,255,255,.92);border:1px solid #E3E6EA;
+  box-shadow:0 6px 18px rgba(16,42,74,.10);
+  color:#0E91A5;font-size:13.5px;font-weight:800;letter-spacing:.01em;
+  text-decoration:none;cursor:pointer;
+  animation:kelo-hint-bob 1.9s ease-in-out infinite;
+}
+#welcome .kelo-scroll-hint svg{
+  width:15px;height:15px;stroke:#0E91A5;fill:none;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round;flex:none;
+}
+@keyframes kelo-hint-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){
+  #welcome .kelo-scroll-hint{animation:none}
 }
 
 /* Tarjeta de acceso: blanca, muy redondeada, sombra suave. El formulario y
