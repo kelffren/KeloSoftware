@@ -188,7 +188,3 @@ body.mode-dark .tr-boss{position:absolute;right:6px;top:92px;width:74px;margin:0
 body.mode-dark .dk-slot span.word{font-size:12px;font-weight:950;color:#2a1240}
 /* final en Dark: el «UNA MÁS» sube arriba de las estadísticas */
 body.mode-dark .tr-end:not([hidden]){display:flex;flex-direction:column}body.mode-dark #endKicker{order:-3}body.mode-dark #endScore{order:-2;font-size:64px}body.mode-dark .dk-end{order:-1}
-
-/* Lectura activa al acierto: la respuesta correcta «respira» mientras se lee en voz alta (reading.mjs/game.mjs). */
-@keyframes tr-read-pulse{from{transform:scale(1)}to{transform:scale(1.045)}}
-.tr-answers button.reading{animation:tr-read-pulse .45s ease-in-out infinite alternate;outline:3px solid #fff;outline-offset:2px}

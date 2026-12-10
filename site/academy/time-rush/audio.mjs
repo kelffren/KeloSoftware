@@ -71,53 +71,6 @@ export async function say(text, { rate = 1 } = {}) {
   });
 }
 
-const urlBuffers = new Map();
-/** Plays an arbitrary clip URL (KELO Audio Library) through the same voice bus as say(). Resolves {ok, via}. */
-export async function playClipUrl(url) {
-  if (!voiceOn || !url) return { ok: false, via: 'off' };
-  unlock(); if (!ctx) return { ok: false, via: 'none' };
-  if (!urlBuffers.has(url)) {
-    urlBuffers.set(url, fetch(url).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).then(buf => {
-      let peak = 0; const d = buf.getChannelData(0); for (let i = 0; i < d.length; i += 2) { const v = Math.abs(d[i]); if (v > peak) peak = v; }
-      return { buf, norm: Math.min(4, 0.89 / Math.max(peak, 0.05)) };
-    }).catch(() => null));
-  }
-  const clip = await urlBuffers.get(url);
-  if (!clip) return { ok: false, via: 'none' };
-  speaking++; duck(true);
-  return new Promise(res => {
-    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = clip.buf; g.gain.value = clip.norm;
-    s.connect(g).connect(voiceIn); s.onended = () => { speaking = Math.max(0, speaking - 1); if (!speaking) duck(false); res({ ok: true, via: 'library' }); }; s.start();
-  });
-}
-
-/** Browser-voice fallback in a specific language ('en' delegates to say(), which prefers pre-generated clips). */
-export async function sayIn(text, lang = 'en') {
-  if (lang === 'en') return say(text);
-  if (!voiceOn) return { ok: false, via: 'off' };
-  unlock(); speaking++; duck(true);
-  const done = () => { speaking = Math.max(0, speaking - 1); if (!speaking) duck(false); };
-  const synth = globalThis.speechSynthesis;
-  if (!synth || !globalThis.SpeechSynthesisUtterance) { done(); return { ok: false, via: 'none' }; }
-  return new Promise(res => {
-    try { synth.cancel(); } catch {}
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES'; u.rate = 0.95; u.volume = 1;
-    const v = synth.getVoices().filter(x => /^es([-_]|$)/i.test(x.lang)); u.voice = v.find(x => /premium|enhanced|natural|mónica|monica|paulina/i.test(x.name)) || v[0] || null;
-    const end = ok => { clearTimeout(t); done(); res({ ok, via: 'browser' }); };
-    const t = setTimeout(() => end(false), Math.max(4000, text.length * 170));
-    u.onend = () => end(true); u.onerror = () => end(false); synth.speak(u);
-  });
-}
-
-/**
- * LECTURA ACTIVA AL ACIERTO (reading.mjs decide texto/idioma/URL): library
- * clip if present, TTS fallback in the right language otherwise.
- */
-export async function readAloud({ text, lang, url }) {
-  if (url) { const r = await playClipUrl(url); if (r.ok) return r; }
-  return sayIn(text, lang);
-}
-
 function note(freq, { dur = 0.14, vol = 0.18, type = 'triangle', bus = sfxBus, when = 0, slide = 0 } = {}) {
   if (!ctx || !bus) return;
   const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();

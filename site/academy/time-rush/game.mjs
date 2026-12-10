@@ -8,13 +8,12 @@ import { roll } from './ui.mjs';
 import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
-import { resolveReading, estimateReadingMs, loadManifest } from './reading.mjs';
 
 const $ = id => document.getElementById(id);
 const KEY = 'kelo.timerush.v1', COLORS = ['#7854C8', '#237EAA', '#B66A36', '#A84979'];
 const FIRE = ['#FFFFFF', '#FFD46A', '#FF9B36', '#FF5B25', '#FF3859', '#8CCFFF'];
 const MSG = [[], ['¡Bien!', '¡Eso es!'], ['¡Vamos!', '¡Imparable!'], ['¡En llamas!', '¡Brutal!'], ['¡Inferno!', '¡Nadie te para!'], ['¡SUPERNOVA!', '¡Leyenda!']];
-let visit = {}, corpus = [], saved = {}, memory, g = null, raf = 0, token = 0, locked = false, layers = {}, mode = null, metrics, libraryManifest = null;
+let visit = {}, corpus = [], saved = {}, memory, g = null, raf = 0, token = 0, locked = false, layers = {}, mode = null, metrics;
 // Same learning engine in both modes; only the reward layer changes (modes/etico.mjs, modes/dark.mjs).
 const MKEY = 'kelo.timerush.metrics.v1', DKEY = 'kelo.timerush.dark.v1', MODEKEY = 'kelo.timerush.mode';
 const params = new URLSearchParams(location.search), seed = Number(params.get('semilla'));
@@ -41,7 +40,6 @@ async function boot() {
   setMode(want);
   $('modeBtn').onclick = () => { if (g?.running) end(false); setMode(mode.id === 'dark' ? 'etico' : 'dark'); showIntro(); };
   const c = await fetch('./corpus.json').then(r => r.json()); corpus = c.items;
-  loadManifest().then(m => { libraryManifest = m; }); // KELO Audio Library, para la lectura activa al acierto
   $('best').textContent = saved.best || 0; progressLine(); applyPrefs(); mode.intro();
   ['pVoice', 'pMusic', 'pSound', 'pFx'].forEach(id => $(id).addEventListener('change', applyPrefs));
   $('testVoice').onclick = () => { audio.unlock(); audio.say('Hello! Can you hear me clearly?'); };
@@ -104,16 +102,8 @@ function pick(i, b) {
   if (!g.running) { end(true); return; }
   mode.answer(g, q, r, b, t); // reward layer reacts on top; learning feedback below is identical in both modes
   const right = $('answers').children[q.answer];
-  let nextDelay = r.delay;
   if (r.ok) {
     b.classList.add('ok'); [...$('answers').children].forEach(x => x !== b && x.classList.add('dim'));
-    // LECTURA ACTIVA AL ACIERTO (regla del fundador 2026-12-09): leer la respuesta correcta en voz alta
-    // mientras queda resaltada, y compensar el reloj con el tiempo de escucha para que oír no castigue.
-    right.classList.add('reading');
-    const reading = resolveReading(q.item, q.mode, libraryManifest);
-    audio.readAloud(reading);
-    const listenMs = estimateReadingMs(reading.text);
-    g.end += listenMs; nextDelay = Math.max(r.delay, listenMs);
     const tierUp = r.events.some(e => e.type === 'combo.up');
     fx.burst(b, $('score'), { count: 10 + g.fire * 6 }); fx.floatText(b, '+' + r.points, FIRE[Math.max(1, g.fire)]);
     audio.play('correct', { combo: g.hits ? g.streak + g.fire * 3 : 1 }); audio.haptic(12);
@@ -140,7 +130,7 @@ function pick(i, b) {
   }
   if (r.events.some(e => e.type === 'boss.appeared')) { feedback('¡APARECE EL JEFE! Cada acierto le quita vida', 'ok'); audio.play('boss'); }
   render(); persist();
-  const tk = token; setTimeout(() => { if (tk === token && g?.running) { feedback('', ''); nextQuestion(); } }, nextDelay);
+  const tk = token; setTimeout(() => { if (tk === token && g?.running) { feedback('', ''); nextQuestion(); } }, r.delay);
 }
 function feedback(text, cls) { $('feedback').textContent = text; $('feedback').className = 'tr-feedback ' + cls; }
 function renderFire(msg) {

@@ -248,7 +248,3 @@
 @media (prefers-reduced-motion: reduce) {
   .pvp-overlay *, .pvp-challenge-btn { animation: none !important; transition: none !important; }
 }
-
-/* Lectura activa al acierto (PvP): la opción correcta late mientras se lee en voz alta. */
-@keyframes pvp-read-pulse{from{transform:scale(1)}to{transform:scale(1.04)}}
-.pvp-option.correct.reading{animation:pvp-read-pulse .45s ease-in-out infinite alternate;outline:3px solid #fff;outline-offset:2px}
