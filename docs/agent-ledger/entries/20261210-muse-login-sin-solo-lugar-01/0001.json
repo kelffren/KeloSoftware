@@ -1,0 +1,25 @@
+{
+  "task": "20261210-muse-login-sin-solo-lugar-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/login-sin-solo-lugar",
+  "base": "d1507b7d59ca593e5b07784933e690b1c223c97c",
+  "summary": "Orden del fundador: quitar la línea «en un solo lugar.» del titular del welcome para que la tarjeta del login se vea en el primer pantallazo del iPhone; titular queda «Tu negocio.»",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261210-muse-login-sin-solo-lugar-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Editar solo el h1 en site/index.html y los márgenes verticales del bloque titular/subtítulo en site/login-fog.css, simular a 390px, abrir PR, mergear y verificar blobs post-merge + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T08:55:06.000Z",
+  "previous": null
+}
