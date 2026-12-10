@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "task": "20261210-muse-word-rush-presion-adaptativa-01",
+  "seq": 1,
+  "time": "2026-12-10T05:02:27Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/word-rush-presion-adaptativa",
+  "base": "b6832909cbbf6c83c870cec9cbdec212f0a84260",
+  "summary": "Presión adaptativa en KELO Word Rush por orden del fundador (2026-12-09 23:52 EST): el temporizador se adapta al ritmo del jugador — si responde lento da más aire, si responde rápido acelera un poco cada vez — presión moderada sin frustración. Factor 0,70–1,60 persistido en el progreso, pisos = tiempos originales, anti-frustración tras fallos, reloj pausado al escuchar (timerHeld de la v6.1). Solo código en site/word-rush/index.html: no se tocan words-data.js, manifest.json ni audios (tandas en otros frentes). PR sin mergear; el merge lo decide el fundador.",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-word-rush-presion-adaptativa-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-ui-apple-01/0002"
+  ],
+  "next": "Auditar la build actual en main, implementar el factor adaptativo sobre la v6.1, verificar con arnés (perfiles rápido/lento/fallos, pausa por audio, migración) y abrir PR sin mergear."
+}
