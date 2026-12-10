@@ -1,0 +1,163 @@
+// «Inglés para Ganar Más» — RUTA DE 30 DÍAS (ganar-mas-days.mjs): integridad del contenido y del modelo puro.
+// Cada día debe ser jugable de principio a fin: escena, frases EN/ES, estructura madre, decisión válida, frase de
+// voz construida con las frases del día, examen válido y palabras clave que aparecen en las frases (nada suelto).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DAYS, MILESTONES, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, SRS_INTERVALS, normalizeWords, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, currentDay, dueCards, PLAN_KEY, personalizeDay, examQuestions } from '../site/academy/ganar-mas-days.mjs';
+
+test('30 days, in order, each one complete and playable', () => {
+  assert.equal(DAYS.length, 30);
+  DAYS.forEach((d, i) => {
+    assert.equal(d.n, i + 1, 'day sequence');
+    for (const k of ['title', 'hook']) assert.ok(d[k]?.length > 8, `day ${d.n} ${k}`);
+    assert.ok(d.place?.length > 3, `day ${d.n} place`);
+    assert.ok(d.structure.name && d.structure.pattern.includes(' '), `day ${d.n} structure`);
+    assert.ok(d.phrases.length >= 4 && d.phrases.length <= 6, `day ${d.n} phrases`);
+    for (const [en, es] of d.phrases) { assert.ok(en.length > 3 && es.length > 3, `day ${d.n} phrase pair`); }
+    assert.ok(d.words.length >= 4, `day ${d.n} words`);
+    for (const q of [d.decision, d.exam]) {
+      assert.ok(q.q && q.why, `day ${d.n} question text`);
+      assert.ok(q.options.length >= 3 && q.correct >= 0 && q.correct < q.options.length, `day ${d.n} options`);
+      assert.equal(new Set(q.options).size, q.options.length, `day ${d.n} unique options`);
+    }
+    assert.ok(d.minutes >= 10 && d.xp >= 40, `day ${d.n} minutes/xp`);
+  });
+});
+
+test('key words live inside the day phrases (never loose words)', () => {
+  for (const d of DAYS) {
+    const all = d.phrases.map(p => p[0].toLowerCase()).join(' ');
+    for (const w of d.words) assert.ok(all.includes(w.toLowerCase()), `day ${d.n}: «${w}» not in phrases`);
+  }
+});
+
+test('the voice phrase is built only from the day phrases, in order', () => {
+  for (const d of DAYS) {
+    const pool = normalizeWords(d.phrases.map(p => p[0]).join(' '));
+    let at = 0;
+    for (const w of normalizeWords(d.voice)) {
+      const i = pool.indexOf(w, at);
+      assert.ok(i >= at, `day ${d.n}: voice word «${w}» out of order or missing`);
+      at = i + 1;
+    }
+  }
+});
+
+test('day 1 reuses the existing customer-care lesson (the founder screenshots)', () => {
+  const d = DAYS[0];
+  assert.equal(d.title, 'Saludar y atender a un cliente');
+  for (const f of ['Hello! How can I help you today?', 'What are you looking for?', 'Could you tell me your budget?'])
+    assert.ok(d.phrases.some(p => p[0] === f), f);
+});
+
+test('milestones at 7/14/21/30 and shouldKnow accumulates real content', () => {
+  assert.deepEqual(Object.keys(MILESTONES).map(Number), [7, 14, 21, 30]);
+  assert.equal(shouldKnow(1).phrases, 0);
+  assert.equal(shouldKnow(8).conversations.length, 7);
+  assert.equal(shouldKnow(31).phrases, DAYS.reduce((t, d) => t + d.phrases.length, 0));
+  assert.equal(shouldKnow(31).structures.length, 30);
+});
+
+test('voiceScore: words mode rewards the real phrase, punishes silence and mumbling', () => {
+  const target = 'Hello! How can I help you today?';
+  assert.equal(voiceScore({ transcript: target, target, seconds: 3 }).score, 100);
+  assert.ok(voiceScore({ transcript: 'hello how can i help you', target, seconds: 3 }).score >= VOICE_PASS, 'missing one word still passes');
+  assert.ok(voiceScore({ transcript: 'hello', target, seconds: 1 }).score < VOICE_PASS, 'one word is not the phrase');
+  assert.equal(voiceScore({ transcript: '', target, seconds: 0, rms: 0, silence: 1 }).score, 0, 'silence scores zero');
+  const audio = voiceScore({ target, seconds: 2.9, rms: 0.08, silence: 0.2 });
+  assert.ok(audio.mode === 'audio' && audio.score >= VOICE_PASS && audio.score <= 85, 'audio fallback is capped and honest');
+  assert.ok(voiceScore({ target, seconds: 2.9, rms: 0.001, silence: 0.95 }).score < 30, 'noise/silence does not pass');
+  assert.equal(voiceScore({ target: '' }).score, 0);
+});
+
+test('voiceScore v2 (calibración del fundador): un profesor justo, no un juez de ortografía', () => {
+  const target = 'Hello! How can I help you today?';
+  assert.equal(VOICE_PASS, 50, 'umbral afinado: 50, no 70');
+  // Acento hispano que el reconocedor oye «mal» ya no hunde el puntaje: crédito por sonido y por edición.
+  assert.ok(voiceScore({ transcript: 'jelo how can i help you today', target, seconds: 3.2 }).score >= 90, '«jelo» por «hello» pasa holgado');
+  // Contracciones equivalentes: decir I'm contra un objetivo con I am compara igual.
+  assert.equal(voiceScore({ transcript: "my name is alex i'm from the dominican republic", target: 'My name is Alex. I am from the Dominican Republic.', seconds: 4 }).score, 100);
+  // El caso real del fundador: iPhone sin transcripción, medido EN VIVO — bien dicha con pausas o voz suave pasa.
+  const liveOk = voiceScore({ target, seconds: 4.5, rms: 0.05, silence: 0.45, metrics: 'live' });
+  assert.ok(liveOk.mode === 'audio' && liveOk.score >= VOICE_PASS && liveOk.validVoice, 'bien dicha despacio pasa en modo audio');
+  assert.ok(voiceScore({ target, seconds: 3.4, rms: 0.010, silence: 0.3, metrics: 'live' }).score >= VOICE_PASS, 'voz suave también pasa');
+  // Sin medición posible: beneficio de la duda SOLO con grabación real; el silencio comprimido no pasa.
+  assert.ok(voiceScore({ target, seconds: 3.2, metrics: 'none', blobBytes: 52000 }).score >= VOICE_PASS);
+  const noneSilence = voiceScore({ target, seconds: 3.2, metrics: 'none', blobBytes: 900 });
+  assert.ok(noneSilence.score < VOICE_PASS && !noneSilence.validVoice, 'silencio no pasa ni cuenta como intento');
+  // Lo que debe seguir bajo: otra frase, una palabra suelta, silencio y ruido.
+  assert.ok(voiceScore({ transcript: 'the weather is nice in new york', target, seconds: 3 }).score < 20, 'otra frase no pasa');
+  const partial = voiceScore({ transcript: 'hello how can i', target, seconds: 2 });
+  assert.ok(partial.score >= 40 && partial.score <= 65, 'la mitad de la frase queda CERCA del umbral, no en el suelo');
+  const silenceLive = voiceScore({ target, seconds: 3, rms: 0.001, silence: 0.97, metrics: 'live' });
+  assert.ok(silenceLive.score < VOICE_PASS && !silenceLive.validVoice, 'silencio en vivo: bajo y sin intento válido');
+  assert.ok(!voiceScore({ target, seconds: 3, rms: 0.002, silence: 0.9, metrics: 'live' }).validVoice, 'ruido no cuenta como intento');
+});
+
+test('regla de los 2 fallos: con voz detectada se pasa con ayuda; sin voz, nunca', () => {
+  assert.equal(VOICE_ATTEMPTS_TO_PASS, 2);
+  assert.equal(voiceAttemptOutcome({ score: 80, validVoice: true, attempts: 1 }), 'pass');
+  assert.equal(voiceAttemptOutcome({ score: 20, validVoice: true, attempts: 1 }), 'retry');
+  assert.equal(voiceAttemptOutcome({ score: 20, validVoice: true, attempts: 2 }), 'assisted');
+  assert.equal(voiceAttemptOutcome({ score: 5, validVoice: false, attempts: 9 }), 'retry', 'el silencio no desbloquea ni a los 9 intentos');
+  assert.equal(voiceAttemptOutcome({ score: 49, validVoice: true, attempts: 3 }), 'assisted');
+});
+
+test('adaptive pressure: fast correct tightens a little, errors give air, always bounded', () => {
+  assert.equal(adaptiveSeconds(20, 1), 20);
+  assert.equal(adaptiveSeconds(20, 0.7), 14);
+  assert.equal(adaptiveSeconds(20, 1.6), 32);
+  assert.equal(adaptiveSeconds(3, 1), 6, 'floor 6s');
+  assert.equal(adaptiveSeconds(90, 1), 40, 'ceiling 40s');
+  assert.ok(nextPace(1, true) < 1 && nextPace(1, false) > 1);
+  assert.ok(nextPace(0.7, true) >= 0.7 && nextPace(1.6, false) <= 1.6);
+});
+
+test('SRS: cards are born on completion and come due at +1/+3/+7/+14', () => {
+  assert.deepEqual(SRS_INTERVALS, [1, 3, 7, 14]);
+  assert.deepEqual(srsCardsFor(5).map(c => c.due), [6, 8, 12, 19]);
+  const plan = { days: { 5: { done: true } }, cards: srsCardsFor(5), pace: 1, xp: 0 };
+  assert.equal(dueCards(plan, 5).length, 0);
+  assert.equal(dueCards(plan, 8).length, 2);
+  plan.cards[0].done = true;
+  assert.equal(dueCards(plan, 8).length, 1);
+  assert.equal(currentDay({ days: { 1: { done: true }, 2: { done: true } } }), 3);
+  assert.equal(currentDay({ days: {} }), 1);
+});
+
+test('plan storage round-trips and survives corrupt data', () => {
+  const mem = {}; const storage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } };
+  assert.deepEqual(readPlan(storage), { days: {}, cards: [], pace: 1, xp: 0, profile: null });
+  const plan = { days: { 1: { done: true, voice: 88 } }, cards: [], pace: 0.92, xp: 40 };
+  assert.ok(writePlan(storage, plan)); assert.deepEqual(readPlan(storage), { ...plan, profile: null });
+  mem[PLAN_KEY] = '{bad'; assert.deepEqual(readPlan(storage), { days: {}, cards: [], pace: 1, xp: 0, profile: null });
+});
+
+test('exam is never one question: 3 mixed questions, 5 at milestones, all valid', () => {
+  for (const d of DAYS) {
+    const qs = examQuestions(d);
+    assert.equal(qs.length, MILESTONES[d.n] ? 5 : 3, `day ${d.n} question count`);
+    for (const q of qs) {
+      assert.ok(q.q.length > 8 && q.options.length === 3 && q.correct >= 0 && q.correct < 3, `day ${d.n} question shape`);
+      assert.equal(new Set(q.options).size, 3, `day ${d.n} distinct options`);
+    }
+    // La primera pregunta es la de uso del día; las demás son significados reales de frases del curso.
+    assert.equal(qs[0].q, d.exam.q);
+    const allEs = new Set(DAYS.flatMap(x => x.phrases.map(p => p[1])));
+    for (const q of qs.slice(1)) assert.ok(allEs.has(q.options[q.correct]), `day ${d.n} meaning answer is a real translation`);
+  }
+});
+
+test('personalization: defaults never leak braces; a real profile speaks in first person', () => {
+  for (const d of DAYS) {
+    const p = personalizeDay(d, null);
+    const blob = JSON.stringify(p);
+    assert.ok(!blob.includes('{name}') && !blob.includes('{country'), `day ${d.n} leaks a token`);
+  }
+  const prof = { name: 'María', country: 'Mexico', countryEs: 'México' };
+  const d2 = personalizeDay(DAYS[1], prof);
+  assert.equal(d2.voice, 'My name is María. I am from Mexico.');
+  assert.equal(d2.phrases[1][1], 'Soy de México.');
+  const d2def = personalizeDay(DAYS[1], null);
+  assert.equal(d2def.voice, 'My name is Alex. I am from the Dominican Republic.');
+});

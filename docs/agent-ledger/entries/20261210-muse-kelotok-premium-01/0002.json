@@ -1,0 +1,43 @@
+{
+  "task": "20261210-muse-kelotok-premium-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/kelotok-premium-01",
+  "base": "82b20a4bee1e8c19d855b43d9254e2b0999a736a",
+  "summary": "KeloTok premium entregado en PR abierto sin mergear: video a pantalla completa con recorte seguro medido + fondo ambiente desenfocado, overlays mínimos KELO (verde/crema/dorado, serif), sin marquesina, columna de cristal con etiquetas; tests 10/10; cero reversiones verificadas por blobs",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-premium-01/"
+  ],
+  "changes": [
+    "site/academy/tiktok/index.html: reescrita la capa visual — fit() con SAFE_H=0.10/SAFE_V=0.04 medido sobre fotogramas de L02, fondo ambiente .amb (miniatura blur 42px + tinte verde), topbar única (contador píldora + «Para ti» serif/dorado), meta mínima (categoría dorada, título serif 2 líneas, 1 píldora de pieza, 5 mini-píldoras de 30px), columna de cristal Corazón/Oír/Lento/Otra/Sonido, progreso dorado 2px, efectos Apple y reduced-motion; fuera marquesina, texto gigante, hoja de líneas e iconos huérfanos",
+    "site/academy/app.mjs: cache-bust tok-4 → tok-5 (solo 2 líneas, diff verificado)",
+    "tests/kelotok.test.mjs: 10 pruebas (datos, embed, técnica de video grande, sin marquesina, paleta, UI, efectos, tok-5)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelotok.test.mjs",
+      "result": "PASS",
+      "evidence": "10/10 en local sobre los archivos exactos publicados (blobs de la rama idénticos a los locales testeados)"
+    },
+    {
+      "command": "simulación PIL 390×844 y 360×780 con fotograma real de L02",
+      "result": "PASS",
+      "evidence": "video 475×844 / 439×780, recorte 8,9 %/9,0 % por lado (< cap 10 % y < margen seguro 15,1 % medido); píldora verde y subtítulos íntegros; overlays sin solapes ni desbordes"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-yt-01"
+  ],
+  "next": "Fundador: revisar y mergear; probar KeloTok en iPhone tras el merge (cache-bust tok-5)",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T09:42:43.000Z",
+  "previous": "3213205131b2210d8a8107d488b9c37461809b00a7c243d52c6d7ddac1d4b362"
+}

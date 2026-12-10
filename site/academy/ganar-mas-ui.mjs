@@ -1,8 +1,13 @@
-// «Inglés para Ganar Más» screens (t66u): the single course card for Explorar, the sales cover (owner's text, lines
-// appear one by one; reduced motion shows them all at once) and the course screen (modules, one progress bar, 30-day plan).
-// Progress comes from ganar-mas-model.mjs, which only READS the existing Academy state.
-import {el,button as btn,icon,artImage} from './ui.mjs';
-import {COVER,COURSE_TITLE,MODULES,pathItems,courseProgress,moduleProgress,nextItem,itemDone,itemStarted,plan30,planDay,readCourseMeta,writeCourseMeta,checkoutTarget} from './ganar-mas-model.mjs';
+// «Inglés para Ganar Más» screens: the single course card for Explorar, the sales cover (owner's text, lines appear
+// one by one; reduced motion shows them all at once) and the PREMIUM course screen (rediseño 2026-12-10):
+// hero con anillo de progreso y «Día X de 30», panel de presión «Ya deberías saber», la RUTA DE 30 DÍAS jugable
+// (ganar-mas-days.mjs + ganar-mas-player.mjs), repasos SRS vencidos, documentación de la metodología, panel del
+// ecosistema (curso serio vs apps de práctica) y, debajo, los módulos de siempre como «Profundiza».
+// El progreso clásico viene de ganar-mas-model.mjs (solo LEE el estado histórico); el de la ruta 30 vive en su
+// propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
+import {el,button as btn,icon,artImage,progressRing} from './ui.mjs';
+import {COVER,COURSE_TITLE,MODULES,pathItems,courseProgress,moduleProgress,nextItem,itemDone,itemStarted,planDay,readCourseMeta,writeCourseMeta,checkoutTarget} from './ganar-mas-model.mjs';
+import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=voz-2';
 
 const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const KIND={academy:'Lección',learn:'Entrenamiento',episode:'Episodio interactivo',video:'Video'};
@@ -50,9 +55,12 @@ export function ganarMasCover(box,{storage,onStart,onClose}){
   return ()=>clearTimeout(timer);
 }
 
-/** Course screen: single progress bar, 30-day plan and modules with every English lesson. */
-export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onBack}){
-  const p=courseProgress(state),next=nextItem(state),meta=readCourseMeta(storage),plan=plan30(),today=planDay(meta.startedAt);
+/** Course screen (premium): hero + presión + ruta 30 días jugable + SRS + metodología + ecosistema + profundiza. */
+export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onBack,onOpenDay}){
+  const p=courseProgress(state),next=nextItem(state),meta=readCourseMeta(storage),today=planDay(meta.startedAt);
+  const plan30d=readPlan(storage), cur=currentDay(plan30d);
+  const doneDays=Object.values(plan30d.days).filter(x=>x?.done).length;
+  const due=dueCards(plan30d,Math.min(cur,30));
   const open=item=>{
     const m=readCourseMeta(storage);if(m.startedAt==null)writeCourseMeta(storage,{...m,startedAt:Date.now()});
     if(item.kind==='academy'){const c=courses.find(x=>x.id===item.course),l=c?.lessons.find(x=>x.id===item.lesson);if(c&&l)openLesson(c,l);return}
@@ -60,24 +68,126 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   };
   const page=el('div',undefined,'gm-course');box.append(page);
   const back=btn(undefined,onBack,'back-btn');back.append(icon('previous',16),el('span','Explorar'));
+  page.append(back);
+
+  /* ——— HERO premium: titular a ancho completo; el anillo vive en la fila de estado, no roba columna ——— */
   const head=el('header',undefined,'gm-head');
-  head.append(el('span','KELO ACADEMY · INGLÉS','ac-eyebrow'),el('h1',COURSE_TITLE),el('p',p.done+' de '+p.total+' lecciones dominadas · tu progreso guardado cuenta aquí','ac-sub'),bar(p.percent,'Progreso del curso'));
+  const headText=el('div',undefined,'gm-head-text');
+  headText.append(el('span','KELO ACADEMY · EL CURSO SERIO','ac-eyebrow'),el('h1',COURSE_TITLE),
+    el('p','30 conversaciones reales en 30 días. Hablas desde el día 1 — hablar es el método, no el examen final.','gm-promise-line'));
+  head.append(headText);
+  const stats=el('div',undefined,'gm-head-stats');
+  const ring=progressRing(Math.round(doneDays*100/30),{size:64,label:'Ruta de 30 días: '+doneDays+' de 30 días'});
+  const ringInner=el('div',undefined,'gm-ring-num');ringInner.append(el('strong',String(doneDays)),el('span','de 30 días'));
+  ring.append(ringInner);
+  const chips=el('div',undefined,'gm-chips');
+  chips.append(el('span',cur>30?'Ruta completada':'Día '+cur+' de 30','gm-chip gm-chip-strong'));
+  if(doneDays)chips.append(el('span',(plan30d.xp||0)+' XP','gm-chip'),el('span',doneDays+(doneDays===1?' conversación tuya':' conversaciones tuyas'),'gm-chip'));
+  else chips.append(el('span','Tu primera conversación es hoy','gm-chip'));
+  if(meta.startedAt!=null)chips.append(el('span','Calendario: día '+today+' de 30','gm-chip'));
+  stats.append(ring,chips);
+  head.append(stats);
   const actions=el('div',undefined,'gm-actions');
-  if(next){const go=btn(undefined,()=>open(next),'ac-cta');go.append(icon('play',18),el('span',(p.started?'Continuar':'Empezar')+' · '+next.title));actions.append(go)}
-  actions.append(btn('Ver presentación',onCover,'gm-ghost'));head.append(actions);
-  page.append(back,head);
-  /* 30-day plan */
-  const planBox=el('section',undefined,'gm-plan');planBox.setAttribute('aria-label','Plan de 30 días');
-  planBox.append(el('h2','Plan de 30 días','ac-h2'),el('p','Unos '+plan.averageMinutes+' minutos al día con las lecciones de este curso, en orden. Los días de repaso refuerzan lo ya visto.'+(meta.startedAt!=null?' Hoy: día '+today+'.':''),'ac-sub'));
-  const days=el('ol',undefined,'gm-days');
-  for(const d of plan.days){
-    const li=el('li',undefined,'gm-day'+(meta.startedAt!=null&&d.day===today?' today':''));
-    const done=d.items.length&&d.items.every(i=>itemDone(state,i)!==false);
-    li.append(el('strong','Día '+d.day),el('span',d.review?'Repaso de lo visto':d.items.map(i=>i.title).join(' + '),'gm-day-what'),el('span',d.minutes+' min'+(done?' · hecho':''),'gm-day-min'));
-    days.append(li);
+  if(cur<=30){const go=btn(undefined,()=>onOpenDay?.(cur,'day'),'ac-cta gm-main-cta');go.append(icon('play',18),el('span',(doneDays?'Continuar':'Empezar')+' · Día '+cur));actions.append(go,el('p',DAYS[cur-1].title+' · '+DAYS[cur-1].minutes+' min','gm-main-sub'))}
+  if(due.length){const rv=btn(undefined,()=>onOpenDay?.(due[0].day,'review'),'gm-ghost');rv.append(icon('refresh',16),el('span','Repaso de hoy · '+due.length+' frase(s)'));actions.append(rv)}
+  actions.append(btn('Ver presentación',onCover,'gm-ghost'));
+  head.append(actions);
+  page.append(head);
+
+  /* ——— PRESIÓN: ya deberías saber + atraso ——— */
+  const pressure=el('section',undefined,'gm-pressure');pressure.setAttribute('aria-label','Lo que ya deberías saber');
+  pressure.append(el('h2','Ya deberías saber…','ac-h2'));
+  if(cur===1)pressure.append(el('p','Hoy empiezas de cero y hoy ya hablas: tu primera conversación sale en esta primera sesión. Sin prisa falsa y sin pausa: un día, una conversación.','ac-sub'));
+  else{
+    const know=shouldKnow(Math.min(cur,30));
+    pressure.append(el('p','Vas por el día '+cur+': ya son tuyas '+know.phrases+' frases y '+know.conversations.length+' conversaciones completas. El curso lo comprueba hablando, sin apuntes, antes de dejarte avanzar.','ac-sub'));
+    const ul=el('ul',undefined,'gm-know-list');
+    for(const t of know.conversations.slice(-4))ul.append(el('li','✓ '+t));
+    pressure.append(ul);
+    const lastMile=[7,14,21,30].filter(m=>m<cur).pop();
+    if(lastMile)pressure.append(el('p','Hito superado · día '+lastMile+': '+MILESTONES[lastMile],'gm-mile-line'));
   }
-  const det=el('details',undefined,'gm-plan-list');det.append(el('summary','Ver los 30 días'),days);planBox.append(det);page.append(planBox);
-  /* modules */
+  if(meta.startedAt!=null&&today>cur&&cur<=30)pressure.append(el('p','Vas '+(today-cur)+' día(s) por detrás de tu calendario. Ponte al día hoy: completa el día '+cur+' y tu repaso pendiente. El tiempo va a pasar igual; que te encuentre hablando.','gm-late'));
+  const nextMile=[7,14,21,30].find(m=>m>=cur);
+  if(nextMile)pressure.append(el('p','Próximo hito · día '+nextMile+': '+MILESTONES[nextMile],'gm-mile-next'));
+  page.append(pressure);
+
+  /* ——— PERSONALIZACIÓN: la ruta habla de ti (nombre y país reales en tus frases) ——— */
+  const prof=el('section',undefined,'gm-pressure gm-profile');prof.setAttribute('aria-label','Personaliza tu ruta');
+  const paintProfile=()=>{
+    prof.replaceChildren(el('h2','Tu ruta habla de ti','ac-h2'));
+    const cur2=readPlan(storage).profile;
+    if(cur2?.name)prof.append(el('p','Tus frases de presentación ya dicen: «My name is '+cur2.name+'. I am from '+(cur2.country||'')+'». Así se practica: con tu vida, no con la de otro.','ac-sub'));
+    else prof.append(el('p','Dinos tu nombre y tu país y las frases de presentación e historia del curso dirán tu nombre y tu país, no los de un personaje.','ac-sub'));
+    const form=el('div',undefined,'gm-profile-form');
+    const inName=el('input',undefined,'gm-input');inName.type='text';inName.placeholder='Tu nombre (ej.: María)';inName.value=cur2?.name||'';inName.setAttribute('aria-label','Tu nombre');
+    const inCountry=el('input',undefined,'gm-input');inCountry.type='text';inCountry.placeholder='Tu país, en inglés (ej.: Mexico)';inCountry.value=cur2?.country||'';inCountry.setAttribute('aria-label','Tu país en inglés');
+    const inCountryEs=el('input',undefined,'gm-input');inCountryEs.type='text';inCountryEs.placeholder='Tu país, en español (ej.: México)';inCountryEs.value=cur2?.countryEs||'';inCountryEs.setAttribute('aria-label','Tu país en español');
+    const save=btn(undefined,()=>{
+      const name=inName.value.trim(),country=inCountry.value.trim(),countryEs=inCountryEs.value.trim();
+      if(!name){inName.focus();return}
+      const p2=readPlan(storage);writePlan(storage,{...p2,profile:{name,country:country||'the Dominican Republic',countryEs:countryEs||'República Dominicana'}});
+      paintProfile();
+    },'gm-ghost');save.append(icon('done',16),el('span',cur2?.name?'Actualizar mis datos':'Guardar y hacerla mía'));
+    form.append(inName,inCountry,inCountryEs,save);prof.append(form);
+  };
+  paintProfile();page.append(prof);
+
+  /* ——— RUTA DE 30 DÍAS ——— */
+  const ruta=el('section',undefined,'gm-ruta');ruta.setAttribute('aria-label','Ruta de 30 días');
+  ruta.append(el('h2','Tu ruta · 30 conversaciones','ac-h2'),el('p','Una conversación por día, en orden. Cada día: escena → escucha → decide contra el reloj → habla en voz alta (obligatorio) → examen sin apuntes.','ac-sub'));
+  const list=el('ol',undefined,'gm-path');
+  for(const d of DAYS){
+    const st=plan30d.days[d.n], isDone=!!st?.done, isCur=d.n===cur, locked=d.n>cur;
+    const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d.n,'day')},'gm-node'+(isDone?' done':isCur?' current':'')+(locked?' locked':''));
+    row.disabled=locked;
+    row.setAttribute('aria-label','Día '+d.n+': '+d.title+(locked?' (se desbloquea al completar el día anterior)':isDone?' (completado)':''));
+    const num=el('span',isDone?'✓':String(d.n),'gm-node-num');
+    const texts=el('span',undefined,'gm-node-text');
+    texts.append(el('strong',d.title),el('span',d.place+' · '+d.minutes+' min'+(isDone&&st.voice?' · voz '+st.voice+'/100':''),'gm-node-sub'));
+    row.append(num,texts,icon(locked?'locked':isDone?'done':'next',18));
+    list.append(row);
+  }
+  ruta.append(list);page.append(ruta);
+
+  /* ——— SRS vencido ——— */
+  if(due.length){
+    const srs=el('section',undefined,'gm-srs');srs.setAttribute('aria-label','Repaso espaciado de hoy');
+    srs.append(el('h2','Repaso de hoy','ac-h2'),el('p','Tu memoria olvida en curva: estas frases vuelven justo antes de que las pierdas (días +1, +3, +7 y +14). Repásalas en voz alta.','ac-sub'));
+    for(const c of due.slice(0,5)){
+      const d=DAYS[c.day-1];if(!d)continue;
+      const b=btn(undefined,()=>onOpenDay?.(c.day,'review'),'gm-ghost gm-srs-btn');
+      b.append(icon('refresh',16),el('span','Día '+c.day+' · «'+personalizeText(d.voice,plan30d.profile)+'»'));
+      srs.append(b);
+    }
+    page.append(srs);
+  }
+
+  /* ——— METODOLOGÍA (documentación adjunta) ——— */
+  const method=el('details',undefined,'gm-method');
+  method.append(el('summary','Documentación de la metodología'));
+  const mBody=el('div',undefined,'gm-method-body');
+  mBody.append(
+    el('p','La fórmula: frecuencia (las 721 palabras de la NGSL-Spoken, Browne & Culligan 2017, hasta ~90% del inglés hablado) × frases completas, nunca palabras sueltas × recuperación espaciada × hablar desde el día 1 con corrección.'),
+    el('p','La evidencia manda: recordar sin mirar y espaciar son las técnicas de alta utilidad (Dunlosky et al., 2013); releer y subrayar, las de baja. Por eso aquí cada día se decide, se habla y se examina de memoria.'),
+    el('p','Tiempos honestos (Cambridge): A1 ≈ 90–100 h guiadas, A2 ≈ 180–200, B1 ≈ 350–400, B2 ≈ 500–600, C1 ≈ 700–800. Este curso no promete C1 en un mes: promete que en 30 días conversas de forma útil y real en los temas de tu vida (A2 sólido, B1 funcional en ellos) mientras sigues aprendiendo. La investigación completa vive en el repositorio (docs/KELO-INGLES-GANAR-MAS.md).'),
+    el('p','Tu voz se procesa solo en tu dispositivo: la grabación no se sube a ningún servidor y el puntaje (0–100, umbral '+VOICE_PASS+') es aproximado: sirve para obligarte a hablar y medir tu progreso, no es una certificación fonética.'));
+  method.append(mBody);page.append(method);
+
+  /* ——— ECOSISTEMA ——— */
+  const eco=el('section',undefined,'gm-eco');eco.setAttribute('aria-label','El curso y las apps de práctica');
+  eco.append(el('h2','Aquí se aprende. Fuera, se practica.','ac-h2'),
+    el('p','Este curso es la parte seria de KELO: explica, exige y comprueba. Word Rush, Time Rush y KeloLingo son práctica voluntaria y ligera: juego y refuerzo, sin obligación de hablar ni bloqueos. La práctica recomendada refuerza lo del día; nunca sustituye a la lección.','ac-sub'));
+  page.append(eco);
+
+  /* El plan clásico de 30 días se retiró de esta pantalla (auditoría premium: duplicaba la ruta día a día).
+   * El modelo plan30() sigue vivo para quien lo necesite; la ruta seria ES el plan ahora. */
+
+  /* ——— PROFUNDIZA: los módulos de siempre ——— */
+  const profHead=el('div',undefined,'gm-prof-head');
+  profHead.append(el('h2','Profundiza · las lecciones de siempre','ac-h2'),el('p','El material completo de Academy, KELO Learn y la serie, en orden. Tu progreso guardado cuenta en la barra general: '+p.done+' de '+p.total+' lecciones dominadas.','ac-sub'),bar(p.percent,'Progreso del curso'));
+  if(next){const go=btn(undefined,()=>open(next),'gm-ghost');go.append(icon('play',16),el('span','Continuar · '+next.title));profHead.append(go)}
+  page.append(profHead);
   for(const m of MODULES){
     const sec=el('section',undefined,'gm-module'+(m.extra?' extra':''));sec.setAttribute('aria-label',m.title);
     const mp=moduleProgress(state,m);

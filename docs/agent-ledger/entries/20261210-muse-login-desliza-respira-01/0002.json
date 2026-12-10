@@ -1,0 +1,50 @@
+{
+  "task": "20261210-muse-login-desliza-respira-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/login-desliza-respira",
+  "base": "7f469d0204f978e40cfd22e6439c94e08fc08996",
+  "summary": "Señal «Desliza para entrar» con respiración publicada: la señal completa respira en vaivén de 3,8s ease-in-out (escala 1→1,03, opacidad .78→1, transform-origin centro; keyframes kelo-hint-breathe en el enlace), deriva del chevrones retirada, quieta con reduced-motion; huella y comportamiento intactos",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261210-muse-login-desliza-respira-01/"
+  ],
+  "changes": [
+    "site/login-fog.css: solo el bloque .kelo-scroll-hint — el enlace gana transform-origin:center y animation:kelo-hint-breathe 3.8s ease-in-out infinite alternate (@keyframes nuevas: from scale(1)/opacity .78 a scale(1.03)/opacity 1); el svg pierde la animation kelo-hint-drift (keyframes eliminadas): la respiración es el único movimiento perceptible; @media prefers-reduced-motion pasa a quitar la animación del enlace (animation:none); comentario del bloque actualizado con la orden del fundador",
+    "docs/PROJECT_MEMORY.md: sección «Login: la señal «Desliza para entrar» RESPIRA» con la orden, parámetros de la respiración, la retirada de la deriva, valor y próximo paso"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Verificación de base: blobs de site/index.html y site/login-fog.css en main contra los del merge del PR #216 (15d0d2c)",
+      "result": "PASS",
+      "evidence": "index.html blob cbc2033b98a3 y login-fog.css blob 82d4d7a6b015 idénticos en el merge 15d0d2c y en los heads 755a2222 y 7f469d02 (main avanzó durante la tarea y se re-basificó el ledger sobre 7f469d02 comprobando los blobs); manifest 464e5773 sin cambios"
+    },
+    {
+      "command": "Diff byte a byte de site/login-fog.css contra main y cmp de site/index.html",
+      "result": "PASS",
+      "evidence": "login-fog.css difiere solo en el comentario y el bloque .kelo-scroll-hint (16611 -> 17337 bytes); sin comentarios, kelo-hint-drift ya no aparece en ninguna regla ni @keyframes; index.html idéntico byte a byte (no se publica)"
+    },
+    {
+      "command": "sha256 del <form id=\"login\"> y referencias de iconos",
+      "result": "PASS",
+      "evidence": "08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc: formulario intacto; kelo-180 en index y kelo-192/512 en manifest sin cambios; héroe aspect-ratio 1/1 y chips 38,7/45/77,4% del #213 intactos en el CSS"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs (validate de la cadena de la tarea y sus relacionadas + checkDiff contra el diff previsto)",
+      "result": "PASS",
+      "evidence": "Cadena START->FINISH válida con previous = sha256 exacto de 0001.json; checkDiff: rutas de trabajo registradas y tarea terminal. La validación del árbol histórico completo falla en tareas antiguas ajenas (fallo global preexistente, el mismo del workflow Agent Ledger)"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-login-desliza-profesional-01/0002"
+  ],
+  "next": "Merge del PR a main, verificación post-merge de blobs (incl. iconos del PR #209 e index intactos) y de Pages; el fundador lo confirma en su iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T09:38:11.000Z",
+  "previous": "22e2b1998cc8933b1fdcc5e5aa1e613d9caace92f6d5f32b78462521225a9c78"
+}

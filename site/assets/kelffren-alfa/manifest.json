@@ -1,0 +1,101 @@
+{
+  "clips": {
+    "anima": {
+      "webm_bytes": 424744,
+      "webp_anim_bytes": 2570902
+    },
+    "apura": {
+      "webm_bytes": 643297,
+      "webp_anim_bytes": 2465254
+    },
+    "baile": {
+      "webm_bytes": 560984,
+      "webp_anim_bytes": 2323350
+    },
+    "campeon": {
+      "webm_bytes": 222769,
+      "webp_anim_bytes": 1898740
+    },
+    "celebra": {
+      "webm_bytes": 292189,
+      "webp_anim_bytes": 1522264
+    },
+    "idle-loop": {
+      "webm_bytes": 241823,
+      "webp_anim_bytes": 3658018
+    },
+    "piensa": {
+      "webm_bytes": 293181,
+      "webp_anim_bytes": 2485268
+    },
+    "triste": {
+      "webm_bytes": 183605,
+      "webp_anim_bytes": 2450630
+    }
+  },
+  "expresiones": [
+    "kelffren-anima",
+    "kelffren-apura",
+    "kelffren-asentir",
+    "kelffren-baile",
+    "kelffren-bostezo",
+    "kelffren-campeon",
+    "kelffren-cansado",
+    "kelffren-celebra",
+    "kelffren-concentrado",
+    "kelffren-corazon",
+    "kelffren-determinado",
+    "kelffren-escucha",
+    "kelffren-explica",
+    "kelffren-fuego",
+    "kelffren-guino",
+    "kelffren-orgulloso",
+    "kelffren-piensa",
+    "kelffren-preocupado",
+    "kelffren-pulgar",
+    "kelffren-risa",
+    "kelffren-saludo",
+    "kelffren-senala",
+    "kelffren-sorprendido",
+    "kelffren-triste"
+  ],
+  "lite": {
+    "videos_lite": "320px, 12fps (idle-loop 8fps), WebP animado con alfa para Safari/iOS",
+    "clips": {
+      "anima": {
+        "webp_lite_bytes": 590212,
+        "poster_lite_bytes": 18620
+      },
+      "apura": {
+        "webp_lite_bytes": 579270,
+        "poster_lite_bytes": 19150
+      },
+      "baile": {
+        "webp_lite_bytes": 591386,
+        "poster_lite_bytes": 17862
+      },
+      "campeon": {
+        "webp_lite_bytes": 516144,
+        "poster_lite_bytes": 14706
+      },
+      "celebra": {
+        "webp_lite_bytes": 367770,
+        "poster_lite_bytes": 14014
+      },
+      "idle-loop": {
+        "webp_lite_bytes": 595130,
+        "poster_lite_bytes": 17092
+      },
+      "piensa": {
+        "webp_lite_bytes": 569976,
+        "poster_lite_bytes": 16998
+      },
+      "triste": {
+        "webp_lite_bytes": 558836,
+        "poster_lite_bytes": 17336
+      }
+    },
+    "expresiones_lite": "360px WebP con alfa, 1107728 bytes en total"
+  },
+  "conectado": "2026-12-10: login, KeloLingo, Word Rush y Time Rush usan este pack (WebM alfa en Chrome/Android, WebP lite en Safari/iOS). Los mp4 con fondo quedan en site/assets/ sin referenciar."
+}

@@ -1,0 +1,29 @@
+{
+  "task": "20261210-muse-kelffren-alfa-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelffren-alfa-01",
+  "base": "b970ff8c4d238617b34d10e2a6edf88793cd47ac",
+  "summary": "Publicación del pack «Kelffren en transparente» YA AUDITADO 8/8 (AUDITORIA.md y AUDITORIA-2/3/4/5-REGEN*.md: 4 clips corregidos por reencuadre con aire y 4 regenerados hasta pasar; márgenes ≥10 px en todo fotograma y zapatos completos) en carpeta nueva site/assets/kelffren-alfa/: 8 clips WebM VP9 con alfa + WebP animado con alfa + póster PNG, 24 expresiones WebP con alfa, base PNG/WebP, manifest.json y README. Cambio 100% aditivo, sin conectar a ninguna pantalla. La rama se reapunta de la base vieja 3ba4c36 al head fresco de main de esta sesión; el START anterior quedó solo como borrador local sin publicar y esta cadena lo sustituye.",
+  "paths": [
+    "site/assets/kelffren-alfa/videos/",
+    "site/assets/kelffren-alfa/expresiones/",
+    "site/assets/kelffren-alfa/base/",
+    "site/assets/kelffren-alfa/manifest.json",
+    "site/assets/kelffren-alfa/README.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-alfa-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelolingo-v5-01"
+  ],
+  "next": "Subir el set a la rama, abrir PR, mergear y verificar post-merge blob a blob contra los archivos locales",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T10:35:32.000Z",
+  "previous": null
+}

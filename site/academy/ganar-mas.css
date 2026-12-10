@@ -1,41 +1,39 @@
-/* «Inglés para Ganar Más» (t66u): course card, sales cover and course screen. Dark + purple + mint, mobile-first 390 px. */
-.gm-card{background:radial-gradient(120% 90% at 100% 0,#6c4bd055,transparent 60%),var(--ac-panel)}
-.gm-cover{position:relative;display:grid;gap:22px;padding:22px 4px 28px;color:#f1f5f4}
-.gm-close{position:absolute;top:6px;right:0;width:44px;height:44px;min-height:44px;display:grid;place-items:center;border:1px solid var(--ac-line);border-radius:50%;background:#0e1316cc;color:#f1f5f4;z-index:2}
-.gm-hero{display:grid;gap:10px;padding:26px 18px 22px;border-radius:24px;background:radial-gradient(90% 70% at 80% 10%,#7b5cff66,transparent 65%),radial-gradient(70% 60% at 0 100%,#5ef0c033,transparent 70%),linear-gradient(160deg,#1b1238,#0e1316 70%);border:1px solid #3b2d6b;overflow:hidden}
-.gm-eyebrow{margin:0;font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--ac-mint)}
-.gm-title{margin:0;font-size:clamp(34px,10vw,48px);line-height:1;font-weight:900;letter-spacing:-.01em;background:linear-gradient(90deg,#fff,#c9b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.gm-tagline{margin:0;font-size:20px;font-weight:750;color:#f1f5f4}
-.gm-promise{margin:0;font-size:16px;line-height:1.45;color:#c8d3d6}
+/* «Inglés para Ganar Más»: tarjeta de Explorar, portada de venta y piezas clásicas de la pantalla del curso.
+   PREMIUM (2026-12-10): alineado con el sistema Apple monocromo de Academy (academy-feel.css): negro, grises de
+   sistema (#1c1c1e / #2c2c2e) y blanco, con aire y jerarquía. Fuera el morado/menta anterior, que rompía la familia.
+   La ruta de 30 días y el reproductor viven en ganar-mas-premium.css. iPhone primero; reduced-motion respetado. */
+.gm-card{background:linear-gradient(150deg,#2c2c2e,#1c1c1e 55%)}
+.gm-cover{position:relative;display:grid;gap:22px;padding:22px 4px 28px;color:#f5f5f7}
+.gm-close{position:absolute;top:6px;right:0;width:44px;height:44px;min-height:44px;display:grid;place-items:center;border:1px solid var(--ac-line);border-radius:50%;background:rgba(28,28,30,.85);color:#f5f5f7;z-index:2}
+.gm-hero{display:grid;gap:10px;padding:28px 20px 24px;border-radius:26px;background:radial-gradient(90% 70% at 85% 0,rgba(255,255,255,.14),transparent 60%),linear-gradient(165deg,#2c2c2e,#111113 75%);border:1px solid var(--ac-line);overflow:hidden}
+.gm-eyebrow{margin:0;font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--ac-muted)}
+.gm-title{margin:0;font-size:clamp(34px,10vw,48px);line-height:1.02;font-weight:900;letter-spacing:-.02em;color:#fff}
+.gm-tagline{margin:0;font-size:20px;font-weight:750;color:#f5f5f7}
+.gm-promise{margin:0;font-size:16px;line-height:1.5;color:rgba(235,235,245,.72)}
 .gm-arts{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:4px 0}
-.gm-arts .kelo-art{filter:drop-shadow(0 14px 24px #7b5cff55)}
+.gm-arts .kelo-art{filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
 .gm-story{display:grid;gap:14px;padding:4px 6px}
-.gm-line{margin:0;font-size:19px;line-height:1.4;font-weight:600;color:#e7edf0;opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease,ease),transform .6s var(--ease,ease)}
+.gm-line{margin:0;font-size:19px;line-height:1.45;font-weight:600;color:#e7edf0;opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease,ease),transform .6s var(--ease,ease)}
 .gm-line.on{opacity:1;transform:none}
 .gm-q{font-size:26px;font-weight:850;color:#fff}
-.gm-brand{font-size:24px;font-weight:900;color:var(--ac-mint)}
+.gm-brand{font-size:24px;font-weight:900;color:#fff}
 .gm-skip{justify-self:start;min-height:40px;padding:0 14px;border:1px solid var(--ac-line);border-radius:99px;background:transparent;color:var(--ac-muted);font-weight:650}
 .gm-foot{position:sticky;bottom:0;display:grid;gap:8px;padding:12px 4px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--ac-bg) 30%)}
-.gm-cta{width:100%;font-size:19px}
-.gm-closing{margin:0;text-align:center;font-weight:700;color:#c9b8ff}
+.gm-cta{width:100%;font-size:19px;grid-area:auto}
+.gm-closing{margin:0;text-align:center;font-weight:700;color:rgba(235,235,245,.75)}
 .gm-static .gm-line{transition:none;transform:none}
-.gm-course{display:grid;gap:14px}
-.gm-head{display:grid;gap:8px;padding:18px;border-radius:22px;background:radial-gradient(90% 80% at 100% 0,#6c4bd055,transparent 60%),var(--ac-panel);border:1px solid var(--ac-line)}
-.gm-head h1{margin:0;font-size:28px}
-.gm-actions{display:grid;gap:8px}
-.gm-ghost{min-height:44px;border:1px solid var(--ac-line);border-radius:14px;background:transparent;color:var(--ac-mint);font-weight:700}
+.gm-course{display:grid;gap:26px}
+.gm-ghost{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ac-line);border-radius:14px;background:var(--ac-panel);color:#f5f5f7;font-weight:700}
 .gm-plan,.gm-module{display:grid;gap:8px}
-.gm-plan-list summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ac-mint);cursor:pointer}
+.gm-plan-list summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#f5f5f7;cursor:pointer}
 .gm-days{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .gm-day{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--ac-panel);font-size:14px}
-.gm-day.today{outline:2px solid var(--ac-mint)}
+.gm-day.today{outline:2px solid #fff}
 .gm-day-what{color:#e7edf0}
 .gm-day-min{color:var(--ac-muted);white-space:nowrap}
 .gm-row{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left}
 .gm-row .gm-kind{grid-column:2;font-size:13px;color:var(--ac-muted)}
-.gm-row.done{color:var(--ac-mint)}
+.gm-row.done{color:#fff}
 .gm-module.extra{opacity:.85;padding-top:8px;border-top:1px dashed var(--ac-line)}
-@media (prefers-reduced-motion: reduce){.gm-line{opacity:1;transform:none;transition:none}}
 .gm-row>svg{grid-row:span 2}
-.gm-head>*,.gm-actions>*,.gm-foot>*,.gm-hero>*{grid-area:auto}
-.gm-head .ac-progress{display:flex;align-items:center;gap:10px}.gm-head .ac-track{flex:1}
+@media (prefers-reduced-motion: reduce){.gm-line{opacity:1;transform:none;transition:none}}
