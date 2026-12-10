@@ -75,6 +75,12 @@
 // ============================================================================
 
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+// Combat Interaction Engine (fase 1): motor puro de golpes por acierto.
+// La sala 'combat' lo usa como árbitro; battle/race no lo tocan.
+import {
+  createCombatBattle, applyCombatAction, combatViewFor, combatSummary,
+  combatBotAction, COMBAT_DEFAULTS,
+} from './combat-engine.mjs';
 
 /** Configuración por defecto. Todo es ajustable sin tocar la lógica. */
 export const PVP_DEFAULTS = Object.freeze({
@@ -82,6 +88,7 @@ export const PVP_DEFAULTS = Object.freeze({
   countdownMs: 3500,           // 3… 2… 1… ¡TIME RUSH! (con margen de red)
   battleMs: 60 * 1000,         // Duelo Relámpago: 60 segundos
   raceMs: 45 * 1000,           // carrera: la duración normal de Time Rush
+  combatMs: 75 * 1000,         // combate: 75 s de golpes por acierto (KO o vida)
   deckSize: 40,                // preguntas por batalla (sobran para 60 s)
   abandonMs: 45 * 1000,        // sin señal durante la batalla = abandono
   suddenDeathMs: 15 * 1000,    // muerte súbita: 15 s para desempatar
@@ -177,7 +184,13 @@ export function eventAtIndex(calendar, qIndex) {
 }
 
 /** Modalidades de sala válidas. Cualquier otra se rechaza con 400. */
-export const PVP_MODES = Object.freeze(['battle', 'race']);
+export const PVP_MODES = Object.freeze(['battle', 'race', 'combat']);
+
+/** Capacidades del servidor: el cliente (Pages) las consulta antes de
+ * ofrecer 'combat'; si Render aún no desplegó, cae al duelo clásico. */
+export const PVP_CAPABILITIES = Object.freeze({
+  modes: PVP_MODES, combat: COMBAT_DEFAULTS.version, practice: true,
+});
 
 /**
  * Niveles del rival programado (modo práctica). Los PERFILES completos
@@ -480,6 +493,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     byMode: {
       battle: { started: 0, completed: 0 },
       race: { started: 0, completed: 0 },
+      combat: { started: 0, completed: 0 },
     },
   };
 
@@ -542,6 +556,8 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       winnerReason: winnerReason ?? (reason === 'abandoned' || reason === 'left' ? 'abandonment' : 'score'),
       winner, // 'host' | 'guest' | 'draw' | null (ambos abandonaron)
       boss: bossInfo, // null si el JEFE FINAL nunca entró en escena
+      // Combate: resumen de vida/daño/dominio por mecánica (o null).
+      combat: room.combat ? combatSummary(room.combat) : null,
       clash: clashInfo, // null si el CHOQUE nunca arrancó
       finishedAt: t,
       durationMs: room.startsAt ? Math.max(0, Math.min(t, room.endsAt ?? t) - room.startsAt) : 0,
@@ -584,8 +600,14 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       // sala solo cae si el HUMANO se va (él es quien está probando).
       const guestStale = !room.guest.isBot && t - room.guest.lastSeen > cfg.abandonMs;
       if (t >= room.endsAt) {
+        if (room.mode === 'combat' && room.combat) {
+          // Combate sin KO: decide la vida que queda (empate si igual).
+          const h = room.combat.players.host.hp;
+          const g = room.combat.players.guest.hp;
+          finishBattle(room, 'time', h === g ? 'draw' : h > g ? 'host' : 'guest', 'hp');
+        }
         // Empate exacto con la partida viva → muerte súbita; si no, cierre.
-        if (!trySuddenDeath(room)) finishBattle(room, 'time');
+        else if (!trySuddenDeath(room)) finishBattle(room, 'time');
       }
       else if (hostStale && guestStale) finishBattle(room, 'abandoned', null);
       else if (hostStale) finishBattle(room, 'abandoned', 'guest');
@@ -593,7 +615,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       // JEFE FINAL compartido: entra cuando quedan ≤15 s de reloj (y la
       // partida sigue viva tras los chequeos de arriba). Su HP lo bajan
       // AMBOS con sus aciertos; ver answer() y finishBattle().
-      if (room.state === 'playing' && !room.boss && room.endsAt - t <= cfg.fun.bossWindowMs) {
+      if (room.state === 'playing' && room.mode !== 'combat' && !room.boss && room.endsAt - t <= cfg.fun.bossWindowMs) {
         room.boss = {
           hp: cfg.fun.bossHp, maxHp: cfg.fun.bossHp,
           damage: { host: 0, guest: 0 }, defeated: false, bonusTo: null,
@@ -623,6 +645,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    * final). Devuelve true si la sala pasó a 'suddendeath'.
    */
   function trySuddenDeath(room) {
+    if (room.mode === 'combat') return false; // el combate decide por KO/vida
     if (room.host.score !== room.guest.score) return false;
     const last = Math.max(room.host.lastAnswerAt ?? -Infinity, room.guest.lastAnswerAt ?? -Infinity);
     if (last < room.endsAt - cfg.suddenDeathLiveWindowMs) return false; // partida dormida: empate y ya
@@ -693,7 +716,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    */
   function createRoom(rawName, { clientKey, mode = 'battle', cry } = {}) {
     if (!PVP_MODES.includes(mode)) {
-      throw err('modo_invalido', 400, 'Modalidad no válida: elige Duelo Relámpago o Carrera Time Rush.');
+      throw err('modo_invalido', 400, 'Modalidad no válida: elige Duelo Relámpago, Carrera Time Rush o Combate.');
     }
     sweep();
     if (clientKey && idempotency.has(`create:${clientKey}`)) {
@@ -713,7 +736,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       id: newId(),
       mode, // 'battle' | 'race': la revancha lo conserva tal cual
       practice: false, botLevel: null, // sala normal: hay invitación y humano rival
-      durationMs: mode === 'race' ? cfg.raceMs : cfg.battleMs,
+      durationMs: mode === 'race' ? cfg.raceMs : mode === 'combat' ? cfg.combatMs : cfg.battleMs,
+      // Combate: batalla sembrada (misma secuencia para ambos) o null.
+      combat: mode === 'combat' ? createCombatBattle(corpus, { seed }) : null,
       state: 'waiting',
       createdAt: t,
       stateChangedAt: t,
@@ -755,7 +780,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    */
   function createPracticeRoom(rawName, { mode = 'battle', botLevel = 'vecina', botName, botCry, botAvatar, cry } = {}) {
     if (!PVP_MODES.includes(mode)) {
-      throw err('modo_invalido', 400, 'Modalidad no válida: elige Duelo Relámpago o Carrera Time Rush.');
+      throw err('modo_invalido', 400, 'Modalidad no válida: elige Duelo Relámpago, Carrera Time Rush o Combate.');
     }
     if (!PVP_BOT_LEVELS.includes(botLevel)) {
       throw err('nivel_invalido', 400, 'Nivel de práctica no válido: elige Tito, la Vecina o KELO-BOT Leyenda.');
@@ -776,7 +801,8 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       id: newId(),
       mode,
       practice: true, botLevel,
-      durationMs: mode === 'race' ? cfg.raceMs : cfg.battleMs,
+      durationMs: mode === 'race' ? cfg.raceMs : mode === 'combat' ? cfg.combatMs : cfg.battleMs,
+      combat: mode === 'combat' ? createCombatBattle(corpus, { seed }) : null,
       state: 'ready', // nace con los dos dentro: sin fase de espera
       createdAt: t,
       stateChangedAt: t,
@@ -1005,6 +1031,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const t = now();
     me.lastSeen = t;
     const inSuddenDeath = room.state === 'suddendeath';
+    if (room.mode === 'combat') throw err('modo_combate', 409, 'En combate se golpea con acciones del tablero, no con opciones.');
     if (room.state !== 'playing' && !inSuddenDeath) throw err('no_jugando', 409, 'La batalla no está en curso.');
     if (!Number.isInteger(qIndex) || qIndex !== me.qIndex) {
       throw err('pregunta_invalida', 409, 'Esa no es tu pregunta actual.');
@@ -1244,6 +1271,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const { room, me } = auth(roomId, playerToken);
     const t = now();
     me.lastSeen = t;
+    if (room.mode === 'combat') throw err('modo_combate', 409, 'En combate no hay poderes: cada acierto es el golpe.');
     if (room.state !== 'playing') throw err('no_jugando', 409, 'Los poderes solo se usan durante la partida.');
     if (!POWER_IDS.includes(powerId)) throw err('poder_invalido', 400, 'Ese poder no existe.');
     const bankIdx = me.powers.indexOf(powerId);
@@ -1304,6 +1332,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const { room, me } = auth(roomId, playerToken);
     const t = now();
     me.lastSeen = t;
+    if (room.mode === 'combat') throw err('modo_combate', 409, 'En combate no hay doble o nada: cada acierto es el golpe.');
     if (room.state !== 'playing') throw err('no_jugando', 409, 'El doble o nada solo existe durante la partida.');
     if (me.gambleUsed) throw err('doble_usado', 409, 'El doble o nada es una sola vez por partida.');
     if (!Number.isInteger(qIndex) || qIndex !== me.qIndex) {
@@ -1357,6 +1386,8 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         room.deck.length, cfg.fun.eventTypes);
       room.boss = null;
       room.clash = null;
+      room.combat = room.mode === 'combat'
+        ? createCombatBattle(corpus, { seed: room.seed }) : null;
       room.startsAt = null;
       room.endsAt = null;
       room.sdQIndex = null;
@@ -1409,8 +1440,12 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       rematchCount: room.rematchCount,
       you: publicPlayer(me, t),
       rival: publicPlayer(rival, t),
-      question: room.state === 'playing' || room.state === 'suddendeath'
+      question: room.mode !== 'combat'
+        && (room.state === 'playing' || room.state === 'suddendeath')
         ? questionFor(room, me) : null,
+      // Combate: tablero propio sin respuestas + vida/combo/eventos.
+      combat: room.combat && room.state === 'playing'
+        ? combatViewFor(room.combat, me.role) : null,
       // JEFE FINAL compartido: vida, si cayó y cuánto daño hizo cada uno.
       boss: bossView(room, me, rival),
       // CHOQUE DE PODERES: frente, aciertos de la secuencia y ganador.
@@ -1426,6 +1461,76 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     };
   }
 
+  /**
+   * COMBATE: aplica una acción del tablero (parejas/objetivos/clasificar/
+   * ¿coinciden?). El servidor valida contra el tablero real de ese
+   * jugador y calcula daño/combo/vida/KO; el cliente jamás envía daño.
+   * Idempotencia por actionId dentro del motor de combate: un reintento
+   * de red devuelve el mismo resultado sin doble impacto.
+   */
+  function combatAction(roomId, playerToken, action) {
+    const { room, me, rival } = auth(roomId, playerToken);
+    const t = now();
+    me.lastSeen = t;
+    if (room.mode !== 'combat' || !room.combat) {
+      throw err('no_combate', 409, 'Esta sala no es de combate.');
+    }
+    if (!action || typeof action.actionId !== 'string' || !action.actionId) {
+      throw err('accion_invalida', 400, 'Falta el identificador de la acción.');
+    }
+    // Reintento tras KO/tiempo: devuelve lo guardado, sin error ni daño.
+    const seen = room.combat.seenActions.get(`${me.role}:${action.actionId}`);
+    if (seen && !seen.invalid) {
+      return { ...seen, deduplicated: true, view: combatViewFor(room.combat, me.role), state: room.state, serverNow: t };
+    }
+    if (room.state !== 'playing') throw err('no_jugando', 409, 'La batalla no está en curso.');
+    const result = applyCombatAction(room.combat, me.role, action, t);
+    if (result.invalid) {
+      if (result.reason === 'accion_rapida') throw err('accion_rapida', 429, 'Demasiado rápido: respira y golpea otra vez.');
+      throw err('accion_invalida', 409, 'Esa acción no encaja con tu tablero actual.');
+    }
+    syncCombatPlayers(room);
+    if (room.combat.finished && room.state === 'playing') {
+      finishBattle(room, 'ko', room.combat.winner, 'ko');
+    }
+    return {
+      ...result,
+      view: combatViewFor(room.combat, me.role),
+      state: room.state, serverNow: t,
+    };
+  }
+
+  /** Espejo combate → jugador clásico: score = daño, para HUD/resultados. */
+  function syncCombatPlayers(room) {
+    for (const p of [room.host, room.guest]) {
+      if (!p) continue;
+      const c = room.combat.players[p.role];
+      p.score = c.damageDealt;
+      p.combo = c.combo;
+      p.bestCombo = c.bestCombo;
+      p.hits = c.hits;
+      p.answered = c.actions;
+      p.qIndex = c.actions;
+      p.streak = c.combo;
+      p.practiced = c.practiced.map((x) => ({ ...x }));
+      p.mistakes = c.mistakes.map((x) => ({ ...x }));
+      p.responseMsTotal = c.responseMsTotal;
+      if (c.actions) p.lastAnswerAt = c.lastActionAt;
+    }
+  }
+
+  /**
+   * Acción del rival programado en combate (solo servidor): el bot decide
+   * si «sabe» según su perfil y el motor genera+aplica la acción real.
+   */
+  function combatBot(roomId, playerToken, knows, rng) {
+    const { room, me } = auth(roomId, playerToken);
+    if (room.mode !== 'combat' || !room.combat || room.state !== 'playing') return null;
+    const action = combatBotAction(room.combat, me.role, !!knows, rng);
+    if (!action) return null;
+    return combatAction(roomId, playerToken, action);
+  }
+
   /** Resultados terminados aún no persistidos (http.mjs los guarda best-effort). */
   function drainResults() {
     return pendingResults.splice(0, pendingResults.length);
@@ -1433,11 +1538,12 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
 
   return {
     createRoom, createPracticeRoom, invitePreview, joinRoom, setReady, answer, voteRematch,
-    usePower, gamble, react,
+    usePower, gamble, react, combatAction, combatBotAction: combatBot,
+    capabilities: () => ({ ...PVP_CAPABILITIES }),
     leave, stateFor, drainResults, sweep,
     metrics: () => ({
       ...counters,
-      byMode: { battle: { ...counters.byMode.battle }, race: { ...counters.byMode.race } },
+      byMode: { battle: { ...counters.byMode.battle }, race: { ...counters.byMode.race }, combat: { ...counters.byMode.combat } },
       activeRooms: rooms.size,
     }),
     config: cfg,
