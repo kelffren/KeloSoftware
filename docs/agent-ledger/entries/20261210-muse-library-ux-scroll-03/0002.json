@@ -1,0 +1,50 @@
+{
+  "task": "20261210-muse-library-ux-scroll-03",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/library-ux-scroll-03",
+  "base": "03b421f9bff7beb4b8fe1ada3066bc30a9bd6b39",
+  "paths": [
+    "site/kelobiblioteca/index.html",
+    "site/kelobiblioteca/entrega.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-library-ux-scroll-03/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-library-grupo-copy-02/0002"
+  ],
+  "version": 1,
+  "type": "FINISH",
+  "summary": "UX guiada publicada: la landing baja sola, despacio, hasta el formulario para que nadie se pierda el campo de correo. Sin tocar backend, correo ni la puerta del grupo.",
+  "changes": [
+    "index.html: auto-scroll guiado con easing propio (~2.1 s) una sola vez a los 1.5 s de cargar; cancelable al primer scroll/toque/tecla; desactivado con prefers-reduced-motion, ?entrega= o #leadForm",
+    "index.html: señal «Desliza para pedir tu libro ↓» con chevron dorado animado bajo la portada 3D",
+    "index.html: botón fijo inferior solo móvil «Quiero mi libro gratis» (baja al formulario y enfoca el correo; se oculta con el formulario a la vista o con la confirmación)",
+    "index.html: pulso de borde dorado x3 en la tarjeta al entrar en pantalla; etiquetas grandes «Tu nombre»/«Tu correo»; placeholders «Ej.: María»/«Ej.: maria@gmail.com»; microcopy «PASO 1 DE 3 · DEJA TU NOMBRE Y TU CORREO» y «Luego te unes al grupo de estudiantes y te sale tu enlace de descarga» bajo el botón",
+    "entrega.mjs: retirado su scroll rápido de 350 ms con ?libro= para no competir con la guía",
+    "docs/PROJECT_MEMORY.md: registro de la tarea"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/library-delivery.test.mjs",
+      "result": "PASS",
+      "evidence": "19/19 PASS"
+    },
+    {
+      "command": "node --check site/kelobiblioteca/entrega.mjs",
+      "result": "PASS",
+      "evidence": "sin errores de sintaxis"
+    },
+    {
+      "command": "node --check del script inline de site/kelobiblioteca/index.html (extraído)",
+      "result": "PASS",
+      "evidence": "sin errores de sintaxis; piezas UX presentes en el HTML (señal, sticky, pulso, microcopy)"
+    }
+  ],
+  "next": "Merge a main y verificación de lo servido en GitHub Pages; prueba física del fundador en su iPhone.",
+  "seq": 2,
+  "time": "2026-12-10T02:31:01.000Z",
+  "previous": "8066ab3f8f349b78f02b424bab0c601da92752ccbcfb106a54a27103cfb31ee7"
+}

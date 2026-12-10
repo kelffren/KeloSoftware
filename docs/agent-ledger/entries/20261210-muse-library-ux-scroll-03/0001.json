@@ -1,0 +1,27 @@
+{
+  "task": "20261210-muse-library-ux-scroll-03",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/library-ux-scroll-03",
+  "base": "03b421f9bff7beb4b8fe1ada3066bc30a9bd6b39",
+  "paths": [
+    "site/kelobiblioteca/index.html",
+    "site/kelobiblioteca/entrega.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-library-ux-scroll-03/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-library-grupo-copy-02/0002"
+  ],
+  "version": 1,
+  "type": "START",
+  "summary": "UX a prueba de tontos en la landing KELO Library por orden del fundador: que el visitante VEA el campo de correo. Auto-scroll guiado suave y lento (una sola vez, ~1.5 s tras cargar, cancelable al primer toque/scroll, respeta prefers-reduced-motion), señal visible «Desliza para pedir tu libro ↓» con chevron animado, botón fijo inferior en móvil «Quiero mi libro gratis» que baja al formulario y enfoca el correo, pulso de borde dorado en la tarjeta al llegar, etiquetas grandes «Tu nombre»/«Tu correo» con ejemplos y microcopy «Paso 1 de 3». Sin tocar backend, correo ni la puerta del grupo (PR #177/#178). Valor indirecto: menos visitantes perdidos antes del formulario = más leads del embudo gratuito; coste $0; compatible con la edición gratuita.",
+  "changes": [],
+  "tests": [],
+  "next": "Editar index.html (+ ajuste mínimo en entrega.mjs), correr tests, PR y merge a main; verificar lo servido en GitHub Pages.",
+  "seq": 1,
+  "time": "2026-12-10T02:29:43.000Z",
+  "previous": null
+}
