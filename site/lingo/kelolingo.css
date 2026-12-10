@@ -161,3 +161,123 @@ button,input{touch-action:manipulation}
 .kl-shop-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}
 .kl-shop-item p{margin:4px 0 0}
 @media (prefers-reduced-motion: reduce){.kl-node.is-current{animation:none}.kl-bar span,.kl-challenge.is-need,.kl-lesson.is-ok .kl-challenge{transition:none;animation:none}.klf-stage{animation:none}.klf-layer{transition:none}}
+
+/* ================================================================
+   v4 · ICONOS, ANIMACIONES Y PROFUNDIDAD (nivel de pulido tipo app
+   de lecciones, 100% estilo KELO: crema, verde y dorado).
+   Todo lo nuevo respeta prefers-reduced-motion (bloque final).
+   ================================================================ */
+
+/* Iconos SVG inline (icons.mjs): heredan color y se alinean al texto */
+.kl-icon{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px}
+.kl-chip .kl-icon{width:15px;height:15px;vertical-align:-2px}
+.kl-chip-streak{color:#B45A32}
+.kl-nav-icon{display:grid;place-items:center}
+.kl-nav-icon .kl-icon{width:24px;height:24px}
+.kl-nav-btn.is-active .kl-nav-icon{animation:kl-nav-pop .35s ease}
+@keyframes kl-nav-pop{0%{transform:scale(.8)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
+.kl-heart{display:inline-flex;align-items:center}
+.kl-heart .kl-icon{width:16px;height:16px;vertical-align:0}
+.kl-heart.is-full{color:#D6455B}
+.kl-heart.is-empty{color:#D8D2C2}
+.kl-heart.is-lost{animation:kl-heart-lost .55s ease}
+@keyframes kl-heart-lost{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-14deg)}70%{transform:scale(.72) rotate(8deg)}100%{transform:scale(1)}}
+.kl-node-icon{display:grid;place-items:center}
+.kl-node-icon .kl-icon{width:28px;height:28px}
+.kl-icon-btn{display:grid;place-items:center}
+.kl-listen{display:inline-flex;align-items:center;gap:8px}
+.kl-mission-reward{display:inline-flex;align-items:center;gap:5px}
+.kl-mission-reward .kl-icon,.kl-done-tag .kl-icon{width:16px;height:16px;vertical-align:-3px}
+.kl-mini b{display:flex;align-items:center;gap:7px}
+.kl-mini b .kl-icon{color:var(--gold)}
+.kl-chest{display:inline-flex;align-items:center;gap:8px}
+
+/* Botones 3D KELO: sombra inferior sólida de 4px; al pulsar, el botón
+   baja 2px y la sombra se encoge a 2px (tacto físico, sin exagerar) */
+.kl-btn{box-shadow:0 4px 0 rgba(38,61,48,.28);transition:transform .08s ease,box-shadow .08s ease,background .15s ease}
+.kl-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(38,61,48,.28)}
+.kl-btn-primary{box-shadow:0 4px 0 #16241B}
+.kl-btn-primary:active{box-shadow:0 2px 0 #16241B}
+.kl-btn-gold{box-shadow:0 4px 0 #8A744C}
+.kl-btn-gold:active{box-shadow:0 2px 0 #8A744C}
+.kl-btn-danger{box-shadow:0 4px 0 #7E2F2A}
+.kl-btn-danger:active{box-shadow:0 2px 0 #7E2F2A}
+.kl-btn:disabled{box-shadow:0 2px 0 rgba(38,61,48,.15)}
+.kl-listen{border:0;box-shadow:0 4px 0 #16241B;transition:transform .08s ease,box-shadow .08s ease}
+.kl-listen:active{transform:translateY(2px);box-shadow:0 2px 0 #16241B}
+.kl-option{box-shadow:0 4px 0 var(--line);transition:transform .08s ease,box-shadow .08s ease,border-color .15s ease,background .15s ease}
+.kl-option:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.kl-option.is-selected{box-shadow:0 4px 0 rgba(38,61,48,.35)}
+.kl-token{box-shadow:0 3px 0 var(--line);transition:transform .08s ease,box-shadow .08s ease}
+.kl-token:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.kl-token.is-placed{box-shadow:0 3px 0 #16241B}
+.kl-match-item{box-shadow:0 3px 0 var(--line);transition:transform .08s ease,box-shadow .08s ease,border-color .15s ease}
+.kl-match-item:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.kl-chest{box-shadow:0 4px 0 rgba(181,154,105,.55);transition:transform .08s ease,box-shadow .08s ease}
+.kl-chest:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(181,154,105,.55)}
+.kl-chest.is-open{box-shadow:none}
+
+/* Transiciones de pantalla: cada vista entra con fade + subida suave.
+   main.mjs reaplica .kl-enter en #app tras cada render. */
+#app.kl-enter .kl-main{animation:kl-screen-in .32s ease both}
+@keyframes kl-screen-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Entrada escalonada (stagger): nodos y tarjetas suben en cascada */
+.kl-node-row{animation:kl-rise .45s ease both;animation-delay:calc(var(--delay,0)*70ms)}
+.kl-screen>.kl-card,.kl-screen>.kl-grid2,.kl-screen>.kl-unit{animation:kl-rise .45s ease both}
+.kl-screen>.kl-card:nth-child(3),.kl-screen>.kl-grid2{animation-delay:.06s}
+.kl-screen>.kl-card:nth-child(4){animation-delay:.12s}
+.kl-screen>.kl-card:nth-child(5){animation-delay:.18s}
+@keyframes kl-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.kl-node-row{animation-name:kl-rise-x}
+@keyframes kl-rise-x{from{opacity:0;transform:translateX(calc(var(--off)*48px)) translateY(12px)}to{opacity:1;transform:translateX(calc(var(--off)*48px)) translateY(0)}}
+
+/* Camino con profundidad: nodo con sombra inferior gruesa y, el actual,
+   anillo pulsante + burbuja EMPIEZA que rebota sobre él */
+.kl-node{box-shadow:0 6px 0 rgba(38,61,48,.30),0 10px 18px rgba(38,61,48,.14);position:relative;transition:transform .08s ease,box-shadow .08s ease}
+.kl-node:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(38,61,48,.30)}
+.kl-node.is-done{box-shadow:0 6px 0 rgba(138,116,76,.6),0 10px 18px rgba(38,61,48,.12)}
+.kl-node.is-locked{box-shadow:0 3px 0 rgba(38,61,48,.12)}
+.kl-node.is-current::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid var(--gold);animation:kl-ring 1.6s ease-out infinite;pointer-events:none}
+@keyframes kl-ring{0%{transform:scale(.88);opacity:.9}70%{transform:scale(1.12);opacity:0}100%{transform:scale(1.12);opacity:0}}
+.kl-node-row{position:relative}
+.kl-node-bubble{position:absolute;top:-18px;left:50%;translate:-50% 0;z-index:2;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:3px 9px;font-size:11px;font-weight:900;letter-spacing:.07em;box-shadow:var(--shadow);animation:kl-bubble-bounce 1.15s ease-in-out infinite}
+.kl-node-bubble::after{content:"";position:absolute;left:50%;margin-left:-5px;bottom:-6px;width:10px;height:10px;background:var(--surface);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+@keyframes kl-bubble-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* Barra de progreso con brillo que la recorre */
+.kl-bar{position:relative}
+.kl-bar span{position:relative;overflow:hidden}
+.kl-bar span::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-110%);animation:kl-shine 2.4s ease-in-out infinite}
+@keyframes kl-shine{0%{transform:translateX(-110%)}55%,100%{transform:translateX(110%)}}
+
+/* Feedback: sube desde abajo; si es fallo, shake suave (nunca brusco) */
+.kl-feedback{animation:kl-slide-up .38s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes kl-slide-up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.kl-feedback.is-bad{animation:kl-slide-up .38s ease both,kl-shake .45s ease .05s}
+.kl-option.is-wrong{animation:kl-shake .45s ease}
+@keyframes kl-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
+
+/* Resultado: números con pop al entrar (el conteo lo anima main.mjs) */
+.kl-result{position:relative;overflow:hidden}
+.kl-result-card b{display:inline-block;animation:kl-pop .55s cubic-bezier(.2,.9,.3,1.4) both}
+.kl-result-card.is-acc b{animation-delay:.08s}
+.kl-result-card.is-gems b{animation-delay:.16s}
+@keyframes kl-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
+
+/* Confeti KELO (solo pantalla de resultado): piezas crema/verde/dorado
+   que caen girando con retraso escalonado; contenedor sin interacción */
+.kl-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.kl-confetti i{position:absolute;top:-18px;left:calc(var(--x)*1%);width:8px;height:13px;border-radius:2px;background:var(--gold);opacity:0;animation:kl-confetti-fall 2.6s ease-in both;animation-delay:calc(var(--d)*1s)}
+.kl-confetti i:nth-child(3n+2){background:var(--ink);width:7px;height:7px;border-radius:50%}
+.kl-confetti i:nth-child(3n){background:var(--gold-soft);border:1px solid var(--gold)}
+@keyframes kl-confetti-fall{0%{opacity:0;transform:translateY(0) rotate(0deg)}8%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(560px) rotate(calc(var(--r)*1deg + 340deg))}}
+
+/* v4: reduced-motion apaga TODO lo nuevo además de lo de la v3 */
+@media (prefers-reduced-motion: reduce){
+  #app.kl-enter .kl-main,.kl-screen>.kl-card,.kl-screen>.kl-grid2,.kl-screen>.kl-unit,.kl-node-row,.kl-feedback,.kl-feedback.is-bad,.kl-option.is-wrong,.kl-result-card b,.kl-nav-btn.is-active .kl-nav-icon,.kl-heart.is-lost{animation:none}
+  .kl-node.is-current::after,.kl-node-bubble,.kl-bar span::after,.kl-confetti i{animation:none}
+  .kl-confetti{display:none}
+  .kl-btn,.kl-listen,.kl-option,.kl-token,.kl-match-item,.kl-chest,.kl-node{transition:none}
+  .kl-btn:active,.kl-listen:active,.kl-option:active,.kl-token:active,.kl-match-item:active,.kl-chest:active,.kl-node:active{transform:none}
+}
