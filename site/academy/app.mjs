@@ -163,7 +163,7 @@ function card(c){
 }
 function cards(list){const grid=el('div',undefined,'grid');for(const c of list)grid.append(card(c));return grid}
 
-function discover(state){discoverScreen(box,{state,openGanarMas:()=>readCourseMeta(storage).introSeen?openGanarMas():openGanarMasCover(),onCourses:()=>show('courses'),onLibrary:()=>show('library'),onMine:()=>show('mycourses')})}
+function discover(state){discoverScreen(box,{state,openGanarMas:()=>readCourseMeta(storage).introSeen?openGanarMas():openGanarMasCover(),onCourses:()=>show('courses'),onLibrary:()=>show('library'),onMine:()=>show('mycourses'),onTok:()=>show('tiktok'),onLingo:()=>show('lingo'),onWords:()=>show('wordrush')})}
 /* «Mis cursos»: inscripciones del estudiante (my-courses.mjs). Añadir/quitar nunca borra progreso. */
 const myEnrollments=()=>readEnrollments(storage);
 function saveEnrollments(items){if(!writeEnrollments(storage,items))status.textContent='No se pudo guardar tu lista de cursos; seguirá disponible durante esta sesión.'}
