@@ -22,9 +22,9 @@
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
 import { playSpeech, unlockAudio } from '../shared/kelo-visual/src/speech.js';
 import { sfx } from './sfx.mjs';
-import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=explica-1';
-import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=explica-1';
-import { EPISODES, THEMES, STEP_SCENE, KELFFREN, actOf } from './ganar-mas-cine.mjs?v=explica-1';
+import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=ui-pro-1';
+import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=ui-pro-1';
+import { EPISODES, THEMES, STEP_SCENE, KELFFREN, actOf } from './ganar-mas-cine.mjs?v=ui-pro-1';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -79,6 +79,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
 
   const root = el('div', undefined, 'gm30-player');
+  /* Presentación (UI profesional): los botones de audio muestran estado cargando mientras suena la frase. */
+  root.addEventListener('click', e => {
+    const b = e.target.closest?.('.gm30-listen,.gm30-slow');
+    if (!b || b.disabled) return;
+    b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true');
+    later(() => { b.classList.remove('is-loading'); b.removeAttribute('aria-busy'); }, 1100);
+  });
   root.setAttribute('role', 'region');
   root.setAttribute('aria-label', (isReview ? 'Repaso del día ' : 'Día ') + d.n + ': ' + d.title);
   box.append(root);
@@ -107,7 +114,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const IX = { phrases: 1, pieces: 2, structure: 3, soft: 4, voice: 5, scaffold: 6, decide: 7, exam: 8 };
   function paintSteps(active) {
     stepsBar.replaceChildren(...STEP_NAMES.map((name, i) => {
-      const s = el('span', name, 'gm30-step' + (i < active ? ' done' : i === active ? ' now' : ''));
+      const s = el('span', name, 'gm30-step' + (i < active ? ' done' : i === active ? ' now' : '')); if (i === active) s.setAttribute('aria-current', 'step');
       return s;
     }));
   }

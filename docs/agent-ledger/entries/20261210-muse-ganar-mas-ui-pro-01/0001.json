@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "task": "20261210-muse-ganar-mas-ui-pro-01",
+  "seq": 1,
+  "time": "2026-12-10T17:03:13Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/ganar-mas-ui-profesional-01",
+  "base": "fd0216620232be504046b671e7b0da4e1a955deb",
+  "summary": "Pasada de interfaz profesional sofisticada tipo Apple del curso Ingles para Ganar Mas: sistema de botones consistente (jerarquia, estados, targets >=48px), tipografia/espaciado, superficies y movimiento, sin tocar pedagogia, contenido, historia ni logica.",
+  "paths": [
+    "site/academy/ganar-mas-premium.css",
+    "site/academy/ganar-mas.css",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-ui.test.mjs",
+    "tests/ganar-mas-premium-browser.py",
+    "docs/GANAR-MAS-AUDITORIA.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-ganar-mas-ui-pro-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-ganar-mas-explica-01/0002"
+  ],
+  "next": "Capturas antes 390x844, sistema de botones y auditor premium con antes/despues; intocables byte a byte."
+}

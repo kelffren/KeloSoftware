@@ -213,3 +213,40 @@ texto. Límite: las escenas son luz/ambiente web (gradientes, skyline, viñeta) 
 alfa que respira, no video ni 3D en tiempo real; el salto a escenas en video/3D es trabajo futuro y no
 se promete aquí. Premium/Apple: una idea por pantalla y aire se mantienen; diversión: microhooks entre
 pasos y consecuencia visible; pedagógico: el auditor sigue en 0 violaciones (la capa no pregunta nada).
+
+## Auditoría 5 · Interfaz profesional — «botones pulidos, sofisticada» (2026-12-10)
+
+**Orden.** El fundador aprobó explicar-primero + cinematográfico («vas bien, súper bien») y pidió:
+«ahora solo nos falta una interfaz de usuario profesional con botones pulidos, sofisticada».
+
+**Hallazgo del antes (capturas 390×844, mapa/apertura/frases/deconstrucción/voz/decide/examen/
+resultado).** La causa raíz era peor que estética: el tema mármol volvió crema `--ac-panel` y las
+superficies del reproductor oscuro heredaron **fondo crema con texto blanco** — las opciones de
+Decide/Examen y las frases en inglés eran prácticamente invisibles, «Ver presentación» blanco sobre
+crema, «Lento» ilegible y el kicker marrón sobre negro. Además: 10 pastillas de paso en dos filas,
+«Explorar» centrado a todo ancho, pieza elegida estirada a todo el ancho y botones de 44px mezclados
+con radios distintos por pantalla.
+
+**Sistema construido** (capa final de `ganar-mas-premium.css`, tokens KELO verde profundo
+`#1f3d2b` / dorado `#c4a36a` / crema `#fffcf7`): primario claro verde con sombra (58px), secundario
+crema con borde dorado (52px), terciario sin caja (48px); primario de cine dorado con tinta
+(CTA 58 / escuchar 48 / grabar 60), secundario de cine cristal oscuro (48px). Estados completos:
+presionado `scale(.98)`, foco visible dorado, cargando con anillo (botones de audio), deshabilitado
+con superficie y tinta propias — **nunca** el `opacity:.4` global. Opciones A–D con insignia de
+letra (correcta dorada con insignia verde, errónea legible), progreso segmentado fino con etiqueta
+solo del paso actual, nodos de episodio como tarjetas con disco de número (actual dorado pulsante,
+bloqueado legible con candado), portada y tarjeta de Explorar en verde de cine con dorado.
+Ninguna superficie del curso depende ya de `--ac-panel`: cada una declara fondo y tinta.
+`prefers-reduced-motion` apaga movimiento y pulsos. Solo presentación: pedagogía, contenido,
+historia y lógica intactos (JS tocado solo para estado cargando y `aria-current`).
+
+**Contraste AA medido** (calculado en `tests/ganar-mas-ui.test.mjs`): primario claro 10,78:1 ·
+secundario 17,11:1 · terciario 5,37:1 · primario cine 7,33:1 · opción 14,23:1 · kicker 10,22:1 ·
+muted 5,58:1. Targets ≥48px verificados por test en 15 clases de botón.
+
+**Veredicto del auditor premium: FIRMADA.** Antes/después en 390×844 de mapa, apertura, frases,
+deconstrucción, voz (+puntaje), decide, examen, resultado, nodos y portada: la jerarquía se
+entiende en un segundo (un primario por pantalla), no hay texto invisible ni solapes ni desborde
+horizontal, y el lenguaje es uno solo en claro y en cine. Suite: 35/35 (28 previas + 7 de interfaz;
+auditor pedagógico sigue en 0 violaciones). Límite honesto: la firma es sobre Chromium 390×844;
+el tacto y el render final los confirma el fundador en su iPhone.
