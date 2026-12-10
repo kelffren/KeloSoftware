@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "task": "20261210-muse-time-rush-audio-avatar-01",
+  "seq": 3,
+  "time": "2026-12-10T05:56:30Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "195f6960e8b6bb62753e084b54a296e709434ad649a025d15285e3d6b23ee19c",
+  "branch": "agent/muse/time-rush-audio-avatar",
+  "base": "fc0f63a22aa4edea2ac96ae88a391714d1ba5d9b",
+  "summary": "Entregado en PR #193 (sin mergear, lo decide el fundador): Time Rush con audios EN que suenan al pulsar (biblioteca KELO primero: 62/139 ítems; gTTS 48; TTS robusto 29; silencio mudo 0), lectura activa al acierto del PR #188 restaurada y ampliada, y el avatar 3D oficial del fundador como protagonista en Time Rush y Word Rush (sustituye a Daniel) desde una única copia en site/assets/kelffren-3d.webp byte-idéntica a la oficial.",
+  "paths": [
+    "site/academy/time-rush/",
+    "site/word-rush/index.html",
+    "site/assets/kelffren-3d.webp",
+    "tests/time-rush-reading.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-time-rush-audio-avatar-01/"
+  ],
+  "changes": [
+    "PR #193 abierto desde agent/muse/time-rush-audio-avatar (commit 0c03e4529117e5cff7be685eeab86b126b5358d7 + este FINISH): 12 archivos — reading.mjs (nuevo), audio.mjs, game.mjs, pvp.mjs (solo speak), index.html y ui-apple.css de Time Rush, index.html de Word Rush, site/assets/kelffren-3d.webp (nuevo), tests/time-rush-reading.test.mjs (nuevo), PROJECT_MEMORY y el ledger",
+    "Diagnóstico, corrección y diseño completos en el UPDATE 0002 de esta tarea y en el cuerpo del PR #193",
+    "Verificación por API de la rama: avatar blob 9f0c0002 con SHA-256 de contenido ff6a54c0fa799c1fdd6dd249a12d2aed911df74ba5f873cb970545f0c9f8857d y 285.870 bytes (idéntico al oficial local); compare contra base: 12 archivos, sin tocar words-data.js, manifest.json, MP3, corpus ni puntajes PvP"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/time-rush.test.mjs tests/time-rush-reading.test.mjs",
+      "result": "PASS",
+      "evidence": "41/41 PASS (33 del motor + 8 de resolución de audio contra corpus/manifiesto reales); la marca histórica 39/39 del #188 queda superada"
+    },
+    {
+      "command": "Arnés de despacho de audio en Node + curl a Pages",
+      "result": "PASS",
+      "evidence": "Muestra name/nice/where → en/<slug>.mp3, 'I live in the Bronx.' → en/I-phrase.mp3, acierto modo 0 de name → es/name.mp3, 'bye' → TTS en-US declarado, \"What's your name?\" → clip gTTS; todas las URLs de biblioteca de la muestra responden 200 en vivo y los archivos existen en el repo"
+    },
+    {
+      "command": "Arnés de Word Rush + node --check (script extraído)",
+      "result": "PASS",
+      "evidence": "10/10 aserciones: avatar único referenciado, sin daniel-*.webp ni texto visible «Daniel», .kelffren con jump/shake, paceAt/timerHeld/pickVoice y clave localStorage intactos; sintaxis OK"
+    },
+    {
+      "command": "Verificación de la rama por API GitHub (compare + contents)",
+      "result": "PASS",
+      "evidence": "12 archivos en el diff contra fc0f63a; avatar byte-idéntico; marcadores hearItem/resolveReading/speakTTS/pickVoice presentes en los blobs de la rama"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Revisión y merge del fundador en el PR #193; tras el merge, verificar que Pages sirve la build nueva (marcadores reading.mjs/kelffren-3d.webp) y que el fundador pruebe el sonido en su iPhone físico."
+}
