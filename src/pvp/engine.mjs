@@ -48,6 +48,13 @@
 //       también la calcula y valida el servidor. El HUD del rival muestra
 //       puntaje, pregunta actual (qIndex) y fuego (fire).
 //
+// MODO PRÁCTICA CONTRA IA (2026-12-10): createPracticeRoom crea la sala
+// con el segundo jugador siendo un BOT programado por KELO (bot.mjs):
+// sin invitación, ya listo, nunca abandona y su revancha la decide el
+// humano. No es un modelo de lenguaje ni una API externa: es un rival
+// virtual con perfiles de precisión/velocidad programados, $0. Juega por
+// las MISMAS operaciones públicas del motor (answer/usePower/react).
+//
 // PAQUETE «DIVERSIÓN» (2026-12-10): sobre la batalla y la carrera se
 // monta la capa de juego de verdad — poderes que se ganan SOLO sabiendo
 // (usePower), eventos sorpresa simétricos por índice de mazo (calendario
@@ -163,6 +170,13 @@ export function eventAtIndex(calendar, qIndex) {
 
 /** Modalidades de sala válidas. Cualquier otra se rechaza con 400. */
 export const PVP_MODES = Object.freeze(['battle', 'race']);
+
+/**
+ * Niveles del rival programado (modo práctica). Los PERFILES completos
+ * (precisión, velocidad, personalidad) viven en bot.mjs; aquí solo se
+ * valida el id, para que el motor no dependa del cerebro del bot.
+ */
+export const PVP_BOT_LEVELS = Object.freeze(['tito', 'vecina', 'leyenda']);
 
 /**
  * Puntuación de la CARRERA: espejo determinista de session.mjs (el Time Rush
@@ -327,9 +341,13 @@ function publicQuestion(deck, qIndex) {
 // Jugadores y salas
 // ---------------------------------------------------------------------------
 
-function newPlayer(role, name, token, now, cry = '') {
+function newPlayer(role, name, token, now, cry = '', extra = {}) {
   return {
-    role, name, avatar: avatarFor(name, role), cry,
+    role, name, avatar: extra.avatar ?? avatarFor(name, role), cry,
+    // Práctica contra IA: el rival puede ser un BOT programado por KELO
+    // (isBot). Un bot nunca abandona y en la revancha «vota» solo: la
+    // decide el humano. Su nivel viaja para pintar y persistir la partida.
+    isBot: !!extra.isBot, botLevel: extra.botLevel ?? null,
     tokenHash: hashToken(token),
     ready: false, left: false, rematchVote: false,
     score: 0, combo: 0, bestCombo: 0, hits: 0, answered: 0,
@@ -375,6 +393,7 @@ function publicPlayer(p, now) {
   if (!p) return null;
   return {
     role: p.role, name: p.name, avatar: p.avatar, cry: p.cry,
+    isBot: !!p.isBot, botLevel: p.botLevel ?? null,
     score: p.score, combo: p.combo, bestCombo: p.bestCombo,
     hits: p.hits, answered: p.answered, qIndex: p.qIndex,
     fire: p.fire, energy: p.energy,
@@ -394,6 +413,7 @@ function publicPlayer(p, now) {
 function playerSummary(p, mode = 'battle', bossDamage = 0) {
   return {
     role: p.role, name: p.name, avatar: p.avatar,
+    isBot: !!p.isBot, botLevel: p.botLevel ?? null,
     score: p.score, hits: p.hits, answered: p.answered,
     accuracy: p.answered ? +(p.hits / p.answered).toFixed(4) : 0,
     avgResponseMs: p.answered ? Math.round(p.responseMsTotal / p.answered) : 0,
@@ -445,6 +465,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
   const pendingResults = [];     // resultados terminados esperando persistencia
   const counters = {
     invitesCreated: 0, invitesAccepted: 0, invitesExpired: 0,
+    practiceCreated: 0, // salas de práctica contra la IA programada
     battlesStarted: 0, battlesCompleted: 0, rematches: 0,
     totalAnswered: 0, totalHits: 0,
     // Las dos modalidades se miden por separado (batalla ≠ carrera).
@@ -492,6 +513,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     }
     room.results = {
       mode: room.mode, // 'battle' | 'race' (la persistencia lo guarda)
+      // Práctica contra IA: la partida se marca para que el cliente la
+      // distinga (no alimenta series contra humanos) y sepa el nivel.
+      practice: !!room.practice, botLevel: room.botLevel ?? null,
       reason, // 'time' | 'deck' | 'abandoned' | 'left' | 'suddendeath'
       // Cómo se decidió: 'score' (puntaje), 'suddendeath' (desempate),
       // 'abandonment' (el rival se fue). El cliente lo pinta con orgullo.
@@ -522,7 +546,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     if (room.state === 'waiting' && t >= room.inviteExpiresAt) {
       setState(room, 'expired');
       counters.invitesExpired++;
-    } else if (room.state === 'ready' && t - Math.max(room.host.lastSeen, room.guest.lastSeen) > cfg.lobbyIdleMs) {
+    } else if (room.state === 'ready' && t - Math.max(...[room.host, room.guest].filter((p) => p && !p.isBot).map((p) => p.lastSeen)) > cfg.lobbyIdleMs) {
+      // El lobby se cierra por inactividad de los HUMANOS: un bot no
+      // «desconecta» nunca, así que su lastSeen no cuenta aquí.
       setState(room, 'abandoned');
     } else if (room.state === 'countdown' && t >= room.startsAt) {
       setState(room, 'playing');
@@ -533,7 +559,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     }
     if (room.state === 'playing') {
       const hostStale = t - room.host.lastSeen > cfg.abandonMs;
-      const guestStale = t - room.guest.lastSeen > cfg.abandonMs;
+      // Un bot NUNCA abandona: aunque su conductor deje de sondear, la
+      // sala solo cae si el HUMANO se va (él es quien está probando).
+      const guestStale = !room.guest.isBot && t - room.guest.lastSeen > cfg.abandonMs;
       if (t >= room.endsAt) {
         // Empate exacto con la partida viva → muerte súbita; si no, cierre.
         if (!trySuddenDeath(room)) finishBattle(room, 'time');
@@ -553,7 +581,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     }
     if (room.state === 'suddendeath') {
       const hostStale = t - room.host.lastSeen > cfg.abandonMs;
-      const guestStale = t - room.guest.lastSeen > cfg.abandonMs;
+      const guestStale = !room.guest.isBot && t - room.guest.lastSeen > cfg.abandonMs;
       if (t >= room.sdEndsAt) finishSuddenDeath(room);
       else if (hostStale && guestStale) finishBattle(room, 'abandoned', null);
       else if (hostStale) finishBattle(room, 'abandoned', 'guest');
@@ -660,6 +688,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const room = {
       id: newId(),
       mode, // 'battle' | 'race': la revancha lo conserva tal cual
+      practice: false, botLevel: null, // sala normal: hay invitación y humano rival
       durationMs: mode === 'race' ? cfg.raceMs : cfg.battleMs,
       state: 'waiting',
       createdAt: t,
@@ -687,6 +716,64 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const value = { roomId: room.id, playerToken, inviteToken, expiresAt: room.inviteExpiresAt, role: 'host', mode: room.mode };
     if (clientKey) idempotency.set(`create:${clientKey}`, { value, expiresAt: room.inviteExpiresAt });
     return value;
+  }
+
+  /**
+   * PRÁCTICA CONTRA LA IA PROGRAMADA: sala sin invitación ni token de
+   * invitado. El humano es el anfitrión y el segundo jugador es el BOT
+   * (perfil en bot.mjs), que entra YA listo: el humano solo pulsa «Listo»
+   * y arranca la cuenta atrás. Todo lo demás (mazo, eventos, poderes,
+   * jefe, muerte súbita) es la misma sala de siempre: el bot juega con
+   * las mismas reglas, llamando a las mismas operaciones del motor.
+   * Devuelve también el token del bot: SOLO lo usa el servidor (http.mjs)
+   * para conducirlo; jamás sale hacia un navegador.
+   */
+  function createPracticeRoom(rawName, { mode = 'battle', botLevel = 'vecina', botName, botCry, botAvatar, cry } = {}) {
+    if (!PVP_MODES.includes(mode)) {
+      throw err('modo_invalido', 400, 'Modalidad no válida: elige Duelo Relámpago o Carrera Time Rush.');
+    }
+    if (!PVP_BOT_LEVELS.includes(botLevel)) {
+      throw err('nivel_invalido', 400, 'Nivel de práctica no válido: elige Tito, la Vecina o KELO-BOT Leyenda.');
+    }
+    sweep();
+    const active = [...rooms.values()].filter((r) => !['expired', 'cancelled', 'abandoned'].includes(r.state)).length;
+    if (active >= cfg.maxRooms) throw err('servidor_lleno', 429, 'Hay demasiadas batallas ahora mismo. Inténtalo en un minuto.');
+
+    const t = now();
+    const playerToken = newToken();
+    const botToken = newToken();
+    const seed = Math.floor(rnd() * 2 ** 31);
+    const deck = buildDeck(corpus, { deckSize: cfg.deckSize, rnd });
+    const bot = newPlayer('guest', sanitizeName(botName || 'KELO-BOT', rnd), botToken, t, sanitizeCry(botCry),
+      { isBot: true, botLevel, avatar: botAvatar });
+    bot.ready = true; // el rival programado siempre está listo: «ya está aquí»
+    const room = {
+      id: newId(),
+      mode,
+      practice: true, botLevel,
+      durationMs: mode === 'race' ? cfg.raceMs : cfg.battleMs,
+      state: 'ready', // nace con los dos dentro: sin fase de espera
+      createdAt: t,
+      stateChangedAt: t,
+      inviteHashHex: hashToken(newToken()).toString('hex'), // sin invitación real: nadie puede unirse
+      inviteExpiresAt: t + cfg.inviteTtlMs,
+      inviteUsed: true,
+      host: newPlayer('host', sanitizeName(rawName, rnd), playerToken, t, sanitizeCry(cry)),
+      guest: bot,
+      deck,
+      seed,
+      events: buildEventCalendar(seed,
+        mode === 'race' ? cfg.fun.raceEventsAt : cfg.fun.battleEventsAt,
+        deck.length, cfg.fun.eventTypes),
+      boss: null,
+      startsAt: null, endsAt: null,
+      sdQIndex: null, sdEndsAt: null, regulationEndsAt: null,
+      rematchCount: 0,
+      results: null,
+    };
+    rooms.set(room.id, room);
+    counters.practiceCreated++;
+    return { roomId: room.id, playerToken, botToken, role: 'host', mode: room.mode, practice: true, botLevel };
   }
 
   /** Vista previa pública de una invitación (para la pantalla "¡Te han retado!"). */
@@ -1136,9 +1223,12 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     if (room.state !== 'finished') throw err('estado_invalido', 409, 'La revancha solo existe tras terminar la batalla.');
     if (!rival || rival.left) throw err('rival_fuera', 409, 'Tu rival ya salió de la sala.');
     me.rematchVote = true;
-    if (rival.rematchVote) {
+    // En práctica el bot «vota» solo: la revancha la decide el humano y
+    // nace al instante (misma sala, mazo y semilla nuevos, como siempre).
+    if (rival.rematchVote || rival.isBot) {
       resetPlayer(room.host);
       resetPlayer(room.guest);
+      if (room.guest.isBot) room.guest.ready = true; // el bot vuelve listo
       room.deck = buildDeck(corpus, { deckSize: cfg.deckSize, rnd });
       // Revancha = partida nueva de verdad: semilla, calendario y jefe
       // frescos (la modalidad se conserva, como siempre).
@@ -1189,6 +1279,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     return {
       roomId: room.id,
       mode: room.mode,
+      practice: !!room.practice, botLevel: room.botLevel ?? null,
       state: room.state,
       serverNow: t,
       inviteExpiresAt: room.inviteExpiresAt,
@@ -1219,7 +1310,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
   }
 
   return {
-    createRoom, invitePreview, joinRoom, setReady, answer, voteRematch,
+    createRoom, createPracticeRoom, invitePreview, joinRoom, setReady, answer, voteRematch,
     usePower, gamble, react,
     leave, stateFor, drainResults, sweep,
     metrics: () => ({
