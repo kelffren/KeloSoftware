@@ -54,5 +54,8 @@ propia de KELO sobre esa lista.
 Por tandas (ver `manifest.json` → `summary`): tanda 1 = 208 palabras con set
 completo (EN natural + lenta + frase y ES): rangos 1–200 y las palabras del mazo
 original que sí pertenecen a la lista NGSL-S. Tanda 2 = 200 palabras más
-(rangos 201–405): 408 palabras completas (1.632 audios). Quedan 313 `pending`
-y los juegos usan la voz del dispositivo como respaldo para esas.
+(rangos 201–405). Tanda final = las 313 restantes (rangos 406–721).
+**Biblioteca completa: 721/721 palabras con set completo, 2.884 audios,
+cero `pending`.** Cada ficha de `words-data.js` enlaza sus 4 audios
+(en→palabra, enSlow→escuchar despacio, enPhrase→frase-escena, es→significado);
+el manifiesto y las fichas coinciden 721/721.
