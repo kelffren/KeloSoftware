@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "task": "20261210-muse-word-rush-audio-tanda2-01",
+  "seq": 2,
+  "time": "2026-12-10T05:24:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "fddeecff86ccc1409e25364ae9d6c9205ccf814223a033c5d583825d81aaf515",
+  "branch": "agent/muse/word-rush-audio-tanda2",
+  "base": "f056884252e9a62a20b0499820f016163bdaa2ec",
+  "summary": "Entregado: tanda 2 de la KELO Audio Library — 800 MP3 (200 palabras, rangos 201-405 NGSL-Spoken 1.2; EN Aria natural/lenta/frase + ES significado, MP3 mono 64 kbps loudnorm -16 LUFS) y manifest.json en 408 palabras completas / 313 pending. PR #186 mergeado a main en bbffaac. El enlace voz↔elemento en las fichas de estas 200 palabras se entregó con la tanda final (PR #190) por la instrucción del fundador de 2026-12-09 23:27.",
+  "paths": [
+    "site/kelo-audio/en/",
+    "site/kelo-audio/es/",
+    "site/kelo-audio/manifest.json",
+    "site/kelo-audio/README.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-word-rush-audio-tanda2-01/"
+  ],
+  "changes": [
+    "800 MP3 nuevos (600 EN + 200 ES) en site/kelo-audio/",
+    "manifest.json: 200 palabras pending→generated con rutas; summary 408/408/408/408, wordsAllComplete 408",
+    "README de la biblioteca y PROJECT_MEMORY actualizados"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "ffprobe de los 800 archivos",
+      "result": "PASS",
+      "evidence": "800/800 decodifican, duración >= 0,15 s; conteo exacto 600 EN + 200 ES; especificaciones idénticas a la tanda 1 (mp3 48 kHz mono 64 kbps)"
+    },
+    {
+      "command": "verificación en vivo GitHub Pages tras merge",
+      "result": "PASS",
+      "evidence": "manifest.json 200 con summary 408; en/pound.mp3, es/pound.mp3 y en/public-phrase.mp3 200; workflow Deploy KELO static UI success en bbffaac"
+    },
+    {
+      "command": "Agent Ledger CI",
+      "result": "FAIL",
+      "evidence": "el check viene fallando también en merges anteriores (tandas 1-2, v2-v6); los eventos START/FINISH de ambas tareas quedan publicados en el repo"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-721-audio-library-01/0002",
+    "20261210-muse-word-rush-audio-tanda-final-01/0002"
+  ],
+  "next": "Tanda final entregada en PR #190 (biblioteca completa 721/721); revisión humana de fonéticas/frases por tandas; prueba física del fundador en iPhone."
+}
