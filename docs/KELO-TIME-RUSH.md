@@ -803,3 +803,187 @@ de guerra (la parte de servidor es solo el motor actualizado; el cliente
 llega solo por GitHub Pages). Sin despliegue nuevo adicional, sin
 migraciones nuevas: `winnerReason` viaja en el resultado existente y la
 persistencia best-effort lo ignora si su tabla no lo conoce.
+
+# KELO Time Rush · PvP — «80 MEJORAS A LA EXPERIENCIA»
+
+> El viaje COMPLETO fuera y alrededor de la batalla: invitar, esperar, jugar,
+> fallar la conexión, volver y repetir. No repite ninguna de las 80 de
+> inmersión en batalla («Batalla a muerte»): aquellas viven DENTRO del duelo;
+> estas viven antes, después y cuando algo sale mal.
+>
+> **Conteo exacto: 80 ítems** = Invitación y llegada 12 · Lobby y espera 12 ·
+> Resiliencia y errores 13 · Accesibilidad e inclusión 10 · Rendimiento
+> percibido 8 · Social y viralidad 9 · Retención y progreso 10 · Confianza y
+> claridad 6. **Estado: 80 implementadas, 0 en fase 2 dentro del catálogo**
+> (con 3 reinterpretaciones honestas declaradas al final).
+>
+> Código: `site/academy/time-rush/exp.mjs` (lógica pura, nuevo),
+> `site/academy/time-rush/pvp.mjs`, `site/academy/time-rush/pvp.css`.
+> Pruebas: `tests/pvp-exp.test.mjs` (12 nuevas) + las 38 de siempre intactas.
+
+## Bloque 1 · Invitación y llegada (1–12)
+
+1. **Tarjeta de invitación personalizada** — «{nombre} te desafía» con el avatar grande del anfitrión: el invitado sabe quién le reta antes de tocar nada. *Implementada*
+2. **Copiar enlace con confirmación** — el botón confirma «✅ Copiado» durante 2 s. *Implementada*
+3. **Compartir nativo con respaldo** — `navigator.share` si existe; si no, copia el enlace al portapapeles. *Implementada*
+4. **Caducidad visible del enlace** — el anfitrión ve la cuenta atrás 15:00 en su lobby desde el primer segundo. *Implementada*
+5. **Enlace expirado amable** — pantalla propia para el 410: qué pasó, «pídele otro» y dos salidas (pedirlo o crear tú el desafío). *Implementada*
+6. **Antes de entrar, todo claro** — el invitado ve modo, duración en segundos, «sin registro», que necesita sonido y en cuánto caduca el enlace. *Implementada*
+7. **Apodo con memoria y sugerencias** — el último apodo se recuerda (localStorage) y hay 6 sugerencias de un toque en chips. *Implementada*
+8. **Validación amable del apodo** — mientras escribes: vacío avisa «jugarás como Invitado», más de 24 letras se recorta con aviso. Nunca bloquea jugar. *Implementada*
+9. **«¡Estoy listo!» protagonista** — si el rival ya votó listo, tu botón pulsa y lo dice: «¡Tu rival ya está listo!». *Implementada*
+10. **Sala ya ocupada, mensaje claro** — si la invitación ya tiene rival (o la sala se cerró), el invitado lo lee sin culpas y con salida. *Implementada*
+11. **«Tu rival ya entró» en segundo plano** — sonido suave al entrar el rival y, si la pestaña está detrás, el título parpadea «👋 ¡Tu rival entró!» hasta que vuelves; también se anuncia por aria-live. *Implementada*
+12. **Título y favicon por estado** — ⏳ esperando · 🎯 rival en sala · ⚔️ a luchar · 💥 muerte súbita · 🏆 resultado, en título y favicon emoji. *Implementada*
+
+## Bloque 2 · Lobby y espera (13–24)
+
+13. **Barra de progreso de la sala** — Enlace creado → Rival en la sala → Los dos listos → ¡A luchar!, con el paso actual en ámbar. *Implementada*
+14. **«Qué va a pasar» en 3 pasos** — entra sin registro · los dos tocan Listo · tantos segundos de juego, con iconos. *Implementada*
+15. **Anillo de caducidad** — anillo SVG que se vacía con los 15 minutos junto a la cuenta atrás. *Implementada*
+16. **Re-enviar invitación** — los botones de compartir (WhatsApp / nativo / copiar) siguen vivos durante toda la espera con el mismo enlace. *Implementada*
+17. **Cancelar con confirmación** — salir del lobby pide un segundo toque que avisa de la salida. *Implementada*
+18. **«Parece que tardará»** — a los 60 s sin rival aparece la sugerencia de compartir otra vez. *Implementada*
+19. **Presencia del rival** — su tarjeta muestra «sin conexión desde hace Xs» cuando su señal cae. *Implementada (reinterpretada: ver notas)*
+20. **Tu propia conexión a la vista** — punto en la barra superior: verde <600 ms, ámbar <2 s, rojo reconectando, con la latencia en el tooltip. *Implementada*
+21. **Rival que se va del lobby** — su tarjeta dice «Se fue 👋» y un aviso recuerda que el enlace sigue vivo hasta caducar. *Implementada*
+22. **Espera sin música** — nada de música ambiente: el pulso visual vive en el botón de Listo (ítem 9). *Implementada*
+23. **Modalidades explicadas** — tarjetas de selección con nombre, duración y una línea por modo (ya existían y se mantienen como están). *Implementada*
+24. **«Sube el volumen» con prueba** — botón «Probar sonido» en el lobby y en la tarjeta del invitado: tres tonos y confirmación escrita. *Implementada*
+
+## Bloque 3 · Resiliencia y errores (25–37)
+
+25. **«Despertando la arena…»** — si el servidor tarda >2,5 s (Render dormido), aviso con barra indeterminada y texto honesto, en crear, unirse y recuperar. *Implementada*
+26. **Backoff automático** — polls fallidos reintentan sumando 1 s, 2 s, 4 s (tope) al ritmo normal. *Implementada*
+27. **Banner de reconexión con cuenta** — «📡 Conexión perdida… reconectando (intento N). Tu partida sigue viva en el servidor.»: no bloqueante y con el intento visible. *Implementada*
+28. **Recuperación tras recargar** — sala y credenciales en sessionStorage: al volver, si la partida sigue vuelves a ella; si terminó, ves los resultados; si murió, aviso claro. *Implementada*
+29. **Sala inexistente con salida** — 404/401 del poll → pantalla clara con CTA «Crear un desafío nuevo» y código `sala-404`. *Implementada*
+30. **Doble toque protegido** — una sola respuesta por pregunta: bloqueo por estado + botones deshabilitados, explícito en el código. *Implementada*
+31. **Confirmación optimista** — tu opción se marca ✓ al instante; el servidor confirma; si rechazara, la marca se deshace y avisa «No se registró tu respuesta [código]. Toca de nuevo.». *Implementada*
+32. **Anti-abandono del navegador** — `beforeunload` solo durante la partida (playing/muerte súbita); fuera de ella, cerrar es libre. *Implementada*
+33. **Salir avisando al rival** — confirmación en dos toques y salida real por la ruta `/leave` del motor: el rival lo ve. *Implementada*
+34. **Errores en español con código** — todo error visible lleva su código interno pequeño ([410], [sala-404], [red]…) para soporte. *Implementada*
+35. **Sin conexión no rompe nada** — listeners `offline`/`online` con banner propio y reintento al volver; el overlay del PvP es autocontenido y sus fallos nunca tumban el resto de la página. *Implementada*
+36. **Audio bloqueado por el navegador** — aviso único con botón «Activar sonido» cuando el AudioContext queda suspendido. *Implementada*
+37. **Registro local de errores** — últimos 5 errores solo en memoria, en el desplegable «¿Problemas?» del pie, listos para contárselos al equipo KELO. *Implementada*
+
+## Bloque 4 · Accesibilidad e inclusión (38–47)
+
+38. **Responder con teclado** — 1–4 y A–D eligen opción; Enter confirma Listo, Revancha o Aceptar. *Implementada*
+39. **Foco visible siempre** — contorno dorado `:focus-visible` en todos los controles del PvP. *Implementada*
+40. **aria-live en eventos clave** — rival entró, cuenta atrás (región existente), resultado e hitos se anuncian a lectores de pantalla. *Implementada*
+41. **Texto grande** — toggle en ⚙️ Ajustes: lede, opciones, prompt y botones crecen. *Implementada*
+42. **Menos movimiento** — toggle propio que, sumado al `prefers-reduced-motion` del sistema, apaga animaciones, partículas, confeti y sacudidas. *Implementada*
+43. **Paleta segura para daltonismo** — toggle que cambia vida/progreso/mini-mapa a azul/naranja en vez de verde/rojo. *Implementada*
+44. **Contraste verificado** — textos principales #f8fafc y secundarios #cbd5e1 sobre el fondo #0b1026 del overlay: ≥7:1 y ≥4,5:1 respectivamente (verificado por inspección de la paleta). *Implementada*
+45. **Feed textual de eventos** — los últimos 4 eventos de la partida por escrito («🔔 María acertó (+125)», «❌ Fallaste: la correcta era…»): los sonidos de la partida, subtitulados. *Implementada*
+46. **Vibración con su interruptor** — se apaga por separado del sonido en Ajustes. *Implementada*
+47. **Una mano, zona inferior** — acciones de 58–64 px (mínimo 48 px en todo control) y opciones grandes al alcance del pulgar. *Implementada*
+
+## Bloque 5 · Rendimiento percibido (48–55)
+
+48. **Esqueleto de pregunta** — la primera pregunta muestra un esqueleto con brillo mientras llega: cero saltos de layout. *Implementada*
+49. **Manifiesto de audio precargado** — `loadManifest()` se dispara al entrar al lobby, no a mitad de batalla. *Implementada*
+50. **Avatares sin CLS** — tamaño fijo (min-height) para avatar grande y de HUD: nada se mueve cuando cargan. *Implementada*
+51. **Poll adaptativo** — 400 ms en cuenta atrás, 600 ms en batalla, 700 ms en listos, 1,2 s en lobby, 2,5 s en resultados (+ backoff si falla). *Implementada*
+52. **Pestaña oculta = pausa** — `visibilitychange` pone las animaciones en pausa y detiene el parpadeo del título al volver. *Implementada*
+53. **Indicador «en vivo»** — el punto de conexión (ítem 20) con la latencia aproximada del último poll. *Implementada*
+54. **Cuenta atrás sin esperar al poll** — la respuesta del POST de Listo ya trae el estado: si los dos están listos, la cuenta atrás pinta en ese instante. *Implementada*
+55. **Peso cero extra** — sin dependencias ni archivos nuevos salvo `exp.mjs`; todo lo demás vive en los archivos de siempre. *Implementada*
+
+## Bloque 6 · Social y viralidad (56–64)
+
+56. **Invitación con texto por modo** — Duelo y Carrera se comparten con textos distintos (`EXP.shareInviteText`). *Implementada*
+57. **Resultado con serie** — compartir el resultado incluye «La serie va 2–1» contra ese rival. *Implementada*
+58. **Revancha pública** — «Desafiar de vuelta» crea una sala NUEVA desde resultados y comparte su enlace por WhatsApp. *Implementada*
+59. **Tarjeta de resultado copiable** — texto formateado (modo, marcador, precisión, serie) listo para pegar donde sea. *Implementada*
+60. **Desafiar a otro amigo sin salir** — botón directo en resultados que abre el formulario de desafío. *Implementada*
+61. **Grupo de la academia, sin duplicar CTA** — el enlace al grupo de WhatsApp vive DENTRO de la tarjeta de conversión del invitado, junto a «Crear mi cuenta gratis»: una sola tarjeta, dos puertas. *Implementada*
+62. **«Tus rivales»** — lista local de rivales frecuentes con su serie, en «Mis batallas». *Implementada*
+63. **Retar con contexto** — desde «Tus rivales» o desde la serie abierta, el formulario abre con el rival ya nombrado y tu última modalidad elegida. *Implementada*
+64. **Previsualización de la invitación** — en el lobby, «👀 Ver cómo lo verá tu amigo» muestra la tarjeta tal como la recibe. *Implementada*
+
+## Bloque 7 · Retención y progreso personal (65–74)
+
+65. **Historial local** — últimas 20 partidas (modo, rival, marcador, fecha, muerte súbita) con pantalla «Mis batallas». *Implementada*
+66. **Récords por modalidad** — partidas, victorias, mejor puntaje y mejor combo, global y por Duelo/Carrera. *Implementada*
+67. **Serie persistente** — la serie contra cada rival ya no muere con la sesión: vive en localStorage (la de sesión de «Batalla a muerte» se lee como respaldo). *Implementada*
+68. **Hitos honestos** — primera victoria, 10 partidas, 5 victorias y primera muerte súbita ganada, con celebración discreta en resultados. Sin premios falsos: son hechos de tu historial. *Implementada*
+69. **«Tu semana»** — partidas y victorias de los últimos 7 días en «Mis batallas». *Implementada*
+70. **Repasar errores desde el historial** — los errores de tu última batalla con fallos quedan guardados y se repasan desde «Mis batallas». *Implementada*
+71. **Borrar historial con confirmación** — dos toques y se borra historial, series e hitos vistos. *Implementada*
+72. **Racha de días** — días consecutivos jugando al PvP, solo informativa (si hoy no jugaste, la de ayer sigue viva). *Implementada*
+73. **Serie abierta al abrir** — si un rival frecuente te va ganando, el formulario lo dice: «María te va ganando 3–2… ¿Revancha?». *Implementada*
+74. **Privacidad en una línea** — «Todo esto vive solo en este teléfono», en «Mis batallas» y en el pie del PvP. *Implementada*
+
+## Bloque 8 · Confianza y claridad (75–80)
+
+75. **«¿Cómo funciona?»** — desplegable en el formulario: el servidor decide, mismo mazo, invitados sin registro. *Implementada*
+76. **Reglas en una línea** — «🎓 Gratis · sin apuestas · sin registro para tu amigo · solo inglés», visible antes de la primera partida y en la tarjeta del invitado. *Implementada*
+77. **Indicador de equidad en el lobby** — «⚖️ Mismo mazo para los dos · Reloj del servidor · Sin trampas». *Implementada*
+78. **Si cierras la página…** — explicado en el desplegable: en el lobby el enlace vive 15 min; en partida, abandono a los 45 s sin señal. *Implementada*
+79. **Build visible** — «KELO PvP · build exp-2026.12.10 · v1.1-exp» en el pie de todas las pantallas, para soporte sin adivinanzas. *Implementada*
+80. **Política de apodos** — junto al campo, en anfitrión e invitado: «Sé amable: tu rival verá tu apodo. Nada de insultos, esto es una academia. 💛». *Implementada*
+
+## Reinterpretaciones honestas (sin fase 2 dentro del catálogo)
+
+- **Ítem 19 (presencia):** el motor expone `connected` (señal <10 s), no el
+  `lastSeen` en crudo. El «hace Xs» se mide en el cliente desde el poll en que
+  la señal cayó: exacto a ±1 poll, sin tocar el servidor.
+- **Conteos por bloque:** la distribución final es 12+12+13+10+8+9+10+6
+  = 80 (resiliencia absorbió el registro de errores como ítem propio y
+  social se quedó en 9 fusionando previsualización y contexto en el bloque,
+  sin perder ninguna de las dos).
+- **Ítem 44 (contraste):** verificado por inspección de la paleta del CSS
+  existente (colores ya en producción), no con herramienta automática.
+- **`index.html` de Time Rush:** no está en esta carpeta de build y no hizo
+  falta tocarlo: el PvP entero se inyecta desde `pvp.mjs`, como siempre.
+- **Sonido con la pestaña en segundo plano (ítem 11):** algunos navegadores
+  móviles silencian audio sin foco; el parpadeo del título funciona siempre.
+
+## Reglas éticas (intactas)
+
+Sin cuentas nuevas, sin servidor nuevo, sin apuestas ni premios falsos, sin
+presión comercial nueva (la tarjeta del invitado es la de siempre, con el
+grupo integrado). La lectura activa al acierto NO se toca. Todo el progreso
+personal es local y borrable por el propio jugador.
+
+## Despliegue
+
+No requiere despliegue nuevo más allá del **mismo Manual Deploy de Render
+pendiente** (`kelo-software-inbox`) que ya esperaban Duelo + Carrera +
+Batalla a muerte + Library: el cliente se sirve por GitHub Pages como
+siempre y no hay migraciones nuevas (todo el paquete es cliente + `exp.mjs`).
+
+## Cómo probar cada bloque (dos teléfonos, redes distintas)
+
+1. **Invitación:** crea una sala, abre el enlace en el otro teléfono sin
+   sesión: tarjeta personalizada, info previa, chips de apodo; deja caducar
+   un enlace (15 min) y ábrelo: pantalla amable del 410.
+2. **Lobby:** mira los 4 pasos avanzar, el anillo vaciarse, la sugerencia a
+   los 60 s; apaga el wifi del rival 15 s y vuelve: «sin conexión desde
+   hace Xs»; prueba el sonido.
+3. **Resiliencia:** recarga la página a mitad de partida: vuelves a la
+   batalla. Modo avión 10 s en partida: banner con intentos y recuperación
+   sola. Espera a que Render duerma y crea una sala: «Despertando la arena…».
+4. **Accesibilidad:** juega una partida solo con teclado (1–4); activa los
+   cuatro ajustes en ⚙️ y repite: texto grande, calma, azul/naranja, sin
+   vibración; lee el feed de eventos con el teléfono en silencio.
+5. **Rendimiento:** entra al lobby y empieza: el manifiesto ya cargó (la
+   primera lectura no espera); cambia de pestaña y vuelve: nada se congela.
+6. **Social:** comparte resultado (lleva la serie), copia la tarjeta, usa
+   «Desafiar de vuelta» y entra con su enlace desde el otro teléfono.
+7. **Retención:** juega 2 partidas contra el mismo rival y abre «Mis
+   batallas»: historial, serie persistente, semana, hitos; borra el
+   historial con sus dos toques.
+8. **Confianza:** lee el pie (build), el desplegable «¿Cómo funciona?» y la
+   línea de reglas antes de tu primera partida del día.
+
+## Pruebas automáticas
+
+`node --test tests/pvp-engine.test.mjs tests/pvp-race.test.mjs tests/pvp-war.test.mjs tests/pvp-exp.test.mjs`
+→ **50/50** (38 previas intactas + 12 nuevas de `exp.mjs`: historial con
+tope 20, series, hitos de una sola celebración, récords, semana, racha de
+días, apodo amable, backoff 1/2/4 s, poll adaptativo, anillos de errores y
+feed, textos de compartir y storage corrupto sin roturas).
+`node --check` limpio en `pvp.mjs`, `exp.mjs`, `engine.mjs` y `http.mjs`.
