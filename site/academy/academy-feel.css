@@ -245,3 +245,12 @@ button.ac-inset-row,a.ac-inset-row{
 .screen-head h1{font-size:28px;letter-spacing:-.03em;font-weight:700}
 .reader{padding:20px;border-radius:16px}
 button:disabled{opacity:.4}
+div.ac-inset-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border-bottom:.5px solid rgba(84,84,88,.45)}
+div.ac-inset-row:last-child{border-bottom:0}
+.ac-empty button{margin-top:14px}
+.visual-practice{background:#1c1c1e;border:0;border-radius:16px;box-shadow:none}
+.ac-block .visual-practice>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.reader h1{font-size:28px;letter-spacing:-.03em;font-weight:700}
+.reader .ac-eyebrow{display:block;margin-bottom:8px}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.actions .ac-link{min-height:44px}

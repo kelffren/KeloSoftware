@@ -97,10 +97,34 @@ function paintMe(stats){
  const n=stats.due.length+stats.phrasesDue.length;bellDot.hidden=!n;bell.setAttribute('aria-label',n?'Avisos: '+n+(n===1?' repaso pendiente':' repasos pendientes'):'Avisos: no hay repasos pendientes');
 }
 loadProfile().then(p=>{if(p){profile=p;paintMe(learningStats(store.get(),courses))}});
-function head(title,subtitle,iconName){
- const row=el('div',undefined,'screen-head');
- if(iconName){const art=el('span',undefined,'ku-empty-art');art.append(icon(iconName,24));row.append(art)}
- const text=el('div');text.append(el('h1',title));if(subtitle)text.append(el('p',subtitle));row.append(text);return row;
+function block(title,sub,body){
+ const s=el('section',undefined,'ac-block');
+ const h=el('div',undefined,'ac-sec');
+ h.append(el('h2',title,'ac-h2'));
+ if(sub)h.append(el('p',sub,'ac-sec-sub'));
+ s.append(h,body);return s;
+}
+function listRows(rows){
+ const list=el('div',undefined,'ac-inset');list.setAttribute('role','list');
+ for(const row of rows){row.setAttribute('role','listitem');list.append(row)}
+ return list;
+}
+function infoRow(title,sub){
+ const row=el('div',undefined,'ac-inset-row');
+ const copy=el('span',undefined,'ac-inset-copy');
+ copy.append(el('strong',title),el('span',sub));
+ row.append(copy);return row;
+}
+function goRow(title,sub,onClick){
+ const row=btn(undefined,onClick,'ac-inset-row');
+ const copy=el('span',undefined,'ac-inset-copy');
+ copy.append(el('strong',title),el('span',sub));
+ row.append(copy,icon('next',16));return row;
+}
+function note(title,text,action){
+ const card=el('div',undefined,'ac-empty');
+ card.append(el('strong',title),el('p',text));
+ if(action)card.append(action);return card;
 }
 
 function card(c){
@@ -117,70 +141,67 @@ function openGanarMas(){clear();view='discover';markNav();wheel.setActive('disco
 function openGanarMasCover(){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=ganarMasCover(box,{storage,onStart:openGanarMas,onClose:openGanarMas});top()}
 
 function mine(state,stats){
- box.append(head('Mi aprendizaje',null,'learning'));
- const level=el('div',undefined,'card level-card');
- const ring=progressRing(levelProgress(stats),{size:72,label:'Progreso al siguiente nivel',children:[el('span','Nv '+stats.level)]});
- const text=el('div');text.append(el('strong','Nivel '+stats.level),el('p',stats.xp+' XP · Nivel '+stats.level+' · '+stats.completed+' rutas completadas','muted'),el('p',stats.academyXp+' XP de Academy y series + '+stats.learnXp+' XP de Entrenamiento: un solo contador.','muted'),el('p','El progreso y los logros son locales, no certificaciones verificadas.','muted'));
- level.append(ring,text);box.append(level);
- const chips=el('div',undefined,'stat-grid');
- chips.append(statChip(stats.xp,'puntos de experiencia',{icon:'bolt',tone:'gold'}),statChip(stats.passed,'lecciones dominadas',{icon:'done'}),statChip(stats.completed,'rutas completas',{icon:'trophy',tone:'info'}),statChip(stats.due.length+stats.phrasesDue.length,'repasos pendientes',{icon:'review'}));
- box.append(chips);
- mountVisualPractice(box, storage);
+ box.append(el('h1','Mi aprendizaje','ac-title'),el('p','Lo que ya empezaste. Solo en este navegador.','ac-lead'));
+ const due=stats.due.length+stats.phrasesDue.length;
+ const level=el('section',undefined,'ac-continue is-compact');
+ const text=el('div',undefined,'ac-continue-text');
+ text.append(el('span','Nivel '+stats.level,'ac-eyebrow'),el('h3',stats.xp+' XP'),el('p',stats.passed+' lecciones dominadas · '+stats.completed+' rutas completas','ac-sub'));
+ level.append(text,progressBar(levelProgress(stats),{label:'Progreso al siguiente nivel'}));
+ box.append(block('Nivel','Un contador. No es un certificado.',level));
+ const facts=listRows([
+  infoRow('Academy',stats.academyXp+' XP'),
+  infoRow('Entrenamiento',stats.learnXp+' XP'),
+  infoRow('Lecciones',stats.passed+' dominadas'),
+  infoRow('Rutas',stats.completed+' completas'),
+ ]);
+ box.append(block('El número','Academy y entrenamiento van juntos.',facts));
+ const practice=el('div');mountVisualPractice(practice,storage);
+ box.append(block('Práctica','Una imagen. Tres palabras.',practice));
+ if(due)box.append(block('Hoy',due+(due===1?' repaso pendiente':' repasos pendientes'),listRows([goRow('Abrir repaso','Frases y lecciones que tocan',()=>show('review'))])));
  const episodes=Object.values(state.episodes||{}).filter(e=>e&&typeof e==='object');
  if(episodes.length){
-  box.append(head('Serie interactiva','KELO Cinematic English comparte tu XP y tu repaso.','headset'));
-  const list=el('div',undefined,'lesson-list');
-  for(const ep of episodes.sort((a,b)=>(b.lastAt||0)-(a.lastAt||0))){
-   const row=btn(undefined,()=>{location.href='./cinematic-english/'},'lesson-row'+(ep.passed?' done':''));
-   row.append(icon('headset',18),el('span',ep.title+' · '+(ep.passed?'Completado':'En curso')+(ep.bestGrade?' · Nota '+ep.bestGrade:'')+' · '+ep.phraseCount+' frases','lesson-title'));
-   list.append(row);
-  }
-  box.append(list);
+  const rows=episodes.sort((a,b)=>(b.lastAt||0)-(a.lastAt||0)).map(ep=>goRow(ep.title||'Episodio',(ep.passed?'Completado':'En curso')+(ep.bestGrade?' · Nota '+ep.bestGrade:'')+' · '+ep.phraseCount+' frases',()=>{location.href='./cinematic-english/'}));
+  box.append(block('Serie',episodes.length+(episodes.length===1?' episodio':' episodios'),listRows(rows)));
  }
  const mineCourses=courses.filter(c=>c.lessons.some(l=>state.lessons[lessonKey(c,l)]||state.bookmarks[lessonKey(c,l)]||state.last===lessonKey(c,l)));
- if(mineCourses.length)box.append(cards(mineCourses));
- else if(!episodes.length)box.append(emptyState({illustration:'empty-library',title:'Aún no has empezado ninguna ruta',description:'Elige una y tu avance aparecerá aquí.',action:btn('Explorar cursos',()=>show('courses'),'primary')}));
+ if(mineCourses.length){
+  const rows=mineCourses.map(c=>{
+   const done=courseProgress(state,c);
+   return goRow(c.title,done+' de '+c.lessons.length+' lecciones',()=>openCourse(c));
+  });
+  box.append(block('Rutas empezadas',mineCourses.length+(mineCourses.length===1?' ruta':' rutas'),listRows(rows)));
+ }else if(!episodes.length)box.append(note('Nada empezado','Cuando abras un curso, aparecerá aquí.',btn('Ver cursos',()=>show('courses'),'primary')));
 }
 
 function review(state,stats){
- box.append(head('Repaso espaciado','Vuelve a practicar cuando las preguntas estén programadas.','review'));
+ box.append(el('h1','Repaso','ac-title'),el('p','Lo que toca volver a ver.','ac-lead'));
  let pending=false;
  if(stats.phrasesDue.length){
   pending=true;
-  box.append(el('h2','Frases de KELO Cinematic English'));
-  const list=el('div',undefined,'lesson-list');
-  for(const p of stats.phrasesDue){
-   const row=btn(undefined,()=>openPhrase(p),'lesson-row');
-   row.append(icon('headset',18),el('span',p.en+' — '+p.es,'lesson-title'));
-   list.append(row);
-  }
-  box.append(list);
+  const rows=stats.phrasesDue.map(p=>goRow(p.en,p.es,()=>openPhrase(p)));
+  box.append(block('Frases',stats.phrasesDue.length+(stats.phrasesDue.length===1?' frase':' frases'),listRows(rows)));
  }
  if(stats.due.length){
   pending=true;
-  if(stats.phrasesDue.length)box.append(el('h2','Lecciones'));
-  const list=el('div',undefined,'lesson-list');
-  for(const c of courses)for(const l of c.lessons)if(stats.due.includes(lessonKey(c,l))){const row=btn(undefined,()=>openLesson(c,l),'lesson-row');row.append(icon('review',18),el('span',c.title+' · '+l.title,'lesson-title'));list.append(row)}
-  box.append(list);
+  const rows=[];
+  for(const c of courses)for(const l of c.lessons)if(stats.due.includes(lessonKey(c,l)))rows.push(goRow(l.title,c.title,()=>openLesson(c,l)));
+  box.append(block('Lecciones',rows.length+(rows.length===1?' lección':' lecciones'),listRows(rows)));
  }
- if(!pending)box.append(emptyState({illustration:'lesson-done',title:'No hay repasos pendientes.',description:'Cuando domines lecciones o ganes frases en la serie, aquí aparecerá lo que toca repasar.'}));
+ if(!pending)box.append(note('Nada pendiente','Cuando domines una lección, el repaso aparece aquí.'));
 }
 
 /* Active-recall card for one earned phrase. The meaning stays hidden until the learner asks for it. */
 function openPhrase(p){
  clear();box.append(back('Repaso',()=>show('review')));
  const article=el('article',undefined,'reader');
- article.append(el('span','KELO Cinematic English · frase ganada','chip'),el('h1',p.en));
+ article.append(el('span','Frase','ac-eyebrow'),el('h1',p.en));
  const say=btn(undefined,()=>{unlockAudio(window);playSpeech(p.en,'en-US')},'primary');
- say.append(icon('volume-2',18),el('span','Oír la frase'));article.append(say);
+ say.append(el('span','Oír'));article.append(say);
  const answer=el('div');answer.hidden=true;
- answer.append(el('p',p.es),el('p','🔊 '+(p.pron||'Sin guía de pronunciación'),'muted'));
+ answer.append(el('p',p.es),el('p',p.pron||'Sin guía de pronunciación','muted'));
  const actions=el('div',undefined,'actions');actions.hidden=true;
- actions.append(
-  btn('Otra vez',()=>ratePhrase(p.id,false)),
-  btn('Ya la sé',()=>ratePhrase(p.id,true),'primary'),
- );
- const reveal=btn('Mostrar significado y pronunciación',()=>{answer.hidden=false;reveal.hidden=true;actions.hidden=false});
+ actions.append(btn('Otra vez',()=>ratePhrase(p.id,false)),btn('Ya la sé',()=>ratePhrase(p.id,true),'primary'));
+ const reveal=btn('Ver significado',()=>{answer.hidden=false;reveal.hidden=true;actions.hidden=false},'ac-link');
  article.append(reveal,answer,actions);box.append(article);top();
 }
 function ratePhrase(id,known){
@@ -228,23 +249,21 @@ function render(){
 function back(label,fn){const b=btn(undefined,fn,'back-btn');b.append(icon('previous',16),el('span',label));return b}
 function openCourse(c){
  clear();const state=store.get(),done=courseProgress(state,c),total=c.lessons.length;
- box.append(back('Volver',render));
- const headBox=el('section',undefined,'course-head');
- headBox.append(courseCover({title:c.title,category:c.category,tone:toneForSeed(c.category)}));
- const info=el('div');info.append(el('h1',c.title),el('p',c.description),el('p',c.kind==='adapted'?'Ruta adaptada de lecturas MIT. No es el curso completo ni una acreditación de Microsoft.':'Ruta práctica original de KELO.','muted'));
- const row=el('div',undefined,'course-progress-row');
- row.append(progressRing(coursePercent(done,total),{size:56,label:'Progreso de la ruta',children:[el('span',coursePercent(done,total)+'%')]}),segmentedProgress(done,total,{label:'Lecciones dominadas'}));
- info.append(row);
- const actions=el('div',undefined,'actions');actions.append(btn('Retomar ruta',()=>openLesson(c,resumeLesson(c,store.get())),'primary'),btn('Examen de práctica',()=>practiceScreen(box,c,store,persist,()=>openCourse(c))));
- info.append(actions);headBox.append(info);box.append(headBox);
- const list=el('div',undefined,'lesson-list');
- c.lessons.forEach((l,i)=>{
+ box.append(back('Cursos',()=>show('courses')));
+ box.append(el('h1',c.title,'ac-title'),el('p',c.description,'ac-lead'));
+ const bar=el('section',undefined,'ac-continue is-compact');
+ const text=el('div',undefined,'ac-continue-text');
+ text.append(el('span',c.category||'Ruta','ac-eyebrow'),el('h3',done+' de '+total),el('p',c.kind==='adapted'?'Lecturas adaptadas. No es un título de Microsoft.':'Ruta de KELO. No es un certificado.','ac-sub'));
+ bar.append(text,progressBar(coursePercent(done,total),{label:'Progreso de la ruta'}));
+ const actions=el('div',undefined,'actions');
+ actions.append(btn('Continuar',()=>openLesson(c,resumeLesson(c,store.get())),'primary'),btn('Examen',()=>practiceScreen(box,c,store,persist,()=>openCourse(c)),'ac-link'));
+ box.append(bar,actions);
+ const rows=c.lessons.map((l,i)=>{
   const mastered=!!state.lessons[lessonKey(c,l)]?.mastered;
-  const r=btn(undefined,()=>openLesson(c,l),'lesson-row'+(mastered?' done':''));
-  const no=el('span',undefined,'lesson-no');if(mastered)no.append(icon('done',16));else no.textContent=String(i+1);
-  r.append(no,el('span',l.title,'lesson-title'));list.append(r);
+  return goRow(l.title,mastered?'Dominada':'Lección '+(i+1),()=>openLesson(c,l));
  });
- box.append(list);top();
+ box.append(block('Lecciones',done+' de '+total,listRows(rows)));
+ top();
 }
 function phraseRow(line){
  const i=line.indexOf(' — '); if(i<0)return el('p',line);
