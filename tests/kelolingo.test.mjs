@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer } from '../site/lingo/content.mjs';
 import * as E from '../site/lingo/engine.mjs';
-import { reactionFor, CLIPS, LINES } from '../site/lingo/companion.mjs';
+import { reactionFor, CLIPS, LINES, companionHTML, LOOP, shouldCrossfade, otherLayer } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
 
 let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`); };
@@ -214,6 +214,54 @@ t('CSS con la paleta KELO oficial y sin placeholders en ningún archivo', () => 
     const text = readFileSync(new URL('../site/lingo/' + f, import.meta.url), 'utf8');
     assert.ok(!/\bTODO\b|\bPLACEHOLDER\b|Lorem ipsum/.test(text), `${f} contiene placeholder`);
   }
+});
+
+// ---------- Pose en reposo: loop perfecto y encuadre sin cortes (arreglo iPhone) ----------
+t('encuadre: la figura del compañero ya NO es un círculo que recorta (regresión cabeza cortada)', () => {
+  const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
+  const figure = css.match(/\.klf-figure\{([^}]*)\}/)[1];
+  assert.ok(!figure.includes('border-radius:50%'), 'la figura sigue siendo circular');
+  assert.ok(!figure.includes('overflow:hidden'), 'la figura sigue recortando con overflow');
+  assert.ok(figure.includes('aspect-ratio:3/4'), 'la figura no usa el aspecto real del clip (480×640)');
+  const media = css.match(/\.klf-media\{([^}]*)\}/)[1];
+  assert.ok(media.includes('object-fit:contain'), 'el video no garantiza personaje completo (contain)');
+  assert.ok(!media.includes('object-fit:cover'), 'cover vuelve a amputar al personaje');
+  assert.ok(css.includes('mask-image:radial-gradient'), 'sin bordes fundidos sobre la tarjeta');
+});
+t('loop perfecto: el idle se pinta en escenario con DOBLE capa para crossfade, sin loop nativo', () => {
+  const html = companionHTML(reactionFor('welcome', 'semilla'));
+  assert.ok(html.includes('data-klf-stage'), 'sin escenario del compañero');
+  assert.equal((html.match(/klf-layer/g) || []).length, 2, 'no hay dos capas de video apiladas');
+  assert.ok(html.includes('data-idle-src="../assets/kelffren-idle.mp4"'), 'sin fuente idle de retorno');
+  assert.ok(!/ loop /.test(html) && !html.includes('loop muted'), 'sigue el loop nativo que se cortaba');
+});
+t('reacción: la capa activa es la reacción y la segunda capa espera con el idle para volver sin corte', () => {
+  const html = companionHTML(reactionFor('correct', 'semilla'));
+  assert.ok(html.includes('kelffren-celebra.mp4'), 'la reacción no es la capa activa');
+  assert.equal((html.match(/kelffren-idle\.mp4/g) || []).length, 2, 'el idle no está en data-idle-src y en la capa de retorno');
+});
+t('crossfade: shouldCrossfade dispara a 0.45 s del final y otherLayer alterna las capas', () => {
+  assert.equal(LOOP.fadeSeconds, 0.45);
+  assert.equal(shouldCrossfade(3.6, 4), true);
+  assert.equal(shouldCrossfade(3.54, 4), false);
+  assert.equal(shouldCrossfade(2, 0), false);
+  assert.equal(shouldCrossfade(2, Number.NaN), false);
+  assert.equal(otherLayer(0), 1); assert.equal(otherLayer(1), 0);
+});
+t('respiración continua estilo Muse: keyframes infinitos y capas con transición de opacidad', () => {
+  const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('@keyframes klf-breathe'), 'sin keyframes de respiración');
+  assert.ok(css.includes('animation:klf-breathe 3.2s ease-in-out infinite alternate'), 'la respiración no es continua e infinita');
+  assert.equal(LOOP.breatheSeconds, 3.2);
+  const layer = css.match(/\.klf-layer\{([^}]*)\}/)[1];
+  assert.ok(layer.includes('transition:opacity .45s'), 'las capas no cruzan por opacidad');
+  const reduced = css.slice(css.indexOf('prefers-reduced-motion'));
+  assert.ok(reduced.includes('.klf-stage{animation:none}'), 'reduced-motion no apaga la respiración');
+});
+t('main.mjs monta el loop perfecto (enhanceCompanions) tras cada render', () => {
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.ok(main.includes("from './companion.mjs'") && main.includes('enhanceCompanions'), 'main no importa el montaje del loop');
+  assert.ok(main.includes('enhanceCompanions(root)'), 'show() no monta el loop tras pintar');
 });
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);

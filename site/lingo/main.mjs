@@ -9,7 +9,7 @@
 import { COURSE, ALL_EXERCISES, checkAnswer, spokenAnswer } from './content.mjs';
 import * as E from './engine.mjs';
 import * as R from './render.mjs';
-import { reactionFor, companionHTML } from './companion.mjs';
+import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs';
 import { createSounds } from './sounds.mjs';
 
@@ -26,7 +26,7 @@ const lessonById = new Map(COURSE.units.flatMap(u => u.lessons.map(l => [l.id, {
 let view = 'home';
 let session = null; // { queue, index, lessonId|null, practice, review, xp, errors[], attempts, correctFirst, combo }
 
-function show(html) { root.innerHTML = html; root.scrollTop = 0; const main = root.querySelector('.kl-main'); if (main) main.scrollTop = 0; }
+function show(html) { root.innerHTML = html; root.scrollTop = 0; const main = root.querySelector('.kl-main'); if (main) main.scrollTop = 0; enhanceCompanions(root); }
 
 function go(name) {
   session = null; view = name;
