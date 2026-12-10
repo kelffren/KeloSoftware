@@ -503,3 +503,121 @@ El modo individual no se modifica (cliente PvP autocontenido).
   mismo y no hay dinero en juego, pero no es un examen vigilado.
 - Sin cuentas no hay historial personal del invitado: su identidad es
   temporal por diseño. La conversión a cuenta se ofrece tras jugar.
+
+## Carrera Time Rush: la segunda modalidad PvP (2026-12-10)
+
+Nombres oficiales de las modalidades competitivas (decisión del fundador):
+
+| Nombre visible | `mode` interno | Duración | Qué es |
+|---|---|---|---|
+| **Time Rush** | — (individual) | 45 s | La partida de siempre, en solitario. |
+| **Duelo Relámpago** | `battle` | 60 s | Duelo directo: mismas preguntas a la vez, puntuación PvP (100 + rapidez ≤25 + combo 50/5). |
+| **Carrera Time Rush** | `race` | 45 s | Dos Time Rush completos en paralelo: cada uno juega SU partida a SU ritmo. |
+
+La Carrera **no sustituye** al Duelo Relámpago: al crear el desafío, el
+anfitrión elige modalidad con dos tarjetas («⚔️ Duelo Relámpago · 60s ·
+duelo directo» / «🏁 Carrera Time Rush · 45s · cada uno a su ritmo, mismo
+examen»). El invitado ve la modalidad y su duración en la pantalla de
+aceptación y en el lobby antes de jugar.
+
+### Reparto sincronizado, ritmos libres
+
+- **Mismo examen:** la sala genera UNA sola vez su mazo con `buildDeck`
+  (mismas preguntas, mismo orden, mismas opciones para los dos) y un único
+  arranque: cuando ambos pulsan «¡Estoy listo!», el servidor fija
+  `startsAt` (+3,5 s de cuenta atrás) y `endsAt = startsAt + 45.000 ms`.
+- **Ritmos libres:** cada jugador tiene su propio `qIndex`. Ana puede ir
+  por la pregunta 11 mientras Luis va por la 3: están en el mismo examen,
+  cada uno a su velocidad, como dos Time Rush normales en paralelo.
+- **El servidor sigue siendo el árbitro:** el cliente solo envía
+  «pregunta N, opción X»; la puntuación de carrera se calcula y valida en
+  `src/pvp/engine.mjs` (`scoreRaceAnswer`). Manipular puntos desde el
+  navegador es tan imposible como en el Duelo Relámpago.
+
+### Puntuación de carrera: espejo de session.mjs
+
+Determinista, sin azar, idéntica para ambos:
+
+| Evento | Regla (igual que `session.mjs`) |
+|---|---|
+| Acierto | `round(100 × MULT[fire])`, MULT = [1, 1.5, 2, 3, 4, 5] |
+| Subir de fuego | Racha de `NEED[fire]` aciertos, NEED = [3, 3, 4, 5, 5, ∞]; al subir, la racha vuelve a 0 |
+| Perfecto | +25 si responde en < 1.400 ms y el modo no es escucha (≠2) |
+| Energía / SUPERNOVA | Cada acierto +1 de energía; al llegar a 10 → **+500** y energía = 0 |
+| Jefe | Aparece con 100 HP tras la respuesta nº 12 de cada jugador; cada acierto −20 HP; al caer → **+500** |
+| Fallo | 0 puntos, racha a 0 y el fuego baja un nivel (si tenía) |
+
+**Exclusiones justificadas** (en el Duelo Relámpago tampoco hay azar en la
+base, pero la carrera es un examen comparado y debe ser exacta):
+
+- **Lucky ×2 y reto dorado ×2**: son azar de `session.mjs`; romperían la
+  igualdad del examen entre los dos jugadores.
+- **Triple +300 (ES·EN·OÍDO)**: en `session.mjs` depende del orden personal
+  de modos de cada sesión; en carrera el mazo es lineal y compartido.
+- **Recuperación / repaso / memoria (+50/+30/+200)**: pertenecen al modo en
+  solitario, que usa la memoria personal de cada jugador. En carrera ambos
+  parten de cero y ven el mismo mazo lineal.
+- **Escudo**: en carrera v1 no hay escudo; el fallo baja el fuego y ya.
+- **Nivel/dificultad adaptativa**: NO cambia el mazo. Mismo examen para
+  ambos, siempre; la única variable es cómo juega cada uno.
+
+### HUD en vivo
+
+Además de los puntajes, en carrera cada jugador ve del rival: **en qué
+pregunta va** (`qIndex`), su puntaje y su fuego implícito en el ritmo; y de
+sí mismo: «Pregunta N de 40», barras de progreso de preguntas de ambos,
+fuego actual (×MULT con su color) y energía «⚡ SUPERNOVA n/10». En el
+Duelo Relámpago el HUD queda como estaba.
+
+### Lectura activa también en el PvP
+
+Al acertar, la respuesta correcta se lee en voz alta en ese instante
+(regla del fundador de aprendizaje activo), en las DOS modalidades:
+`reading.mjs` (`resolveReading` + `loadManifest`) busca primero el clip de
+la **KELO Audio Library** (`../../kelo-audio/manifest.json`, cargado
+perezosamente una vez) y, si la palabra/frase no tiene clip, cae al TTS
+del dispositivo en el idioma correcto (inglés en el modo ES→EN, español en
+los demás). El ítem se reconstruye desde la pregunta pintada y la opción
+que el servidor confirmó correcta. La voz de lectura es la lección: el
+silencio de efectos no la apaga, y si falla nunca bloquea el juego.
+
+### API y datos
+
+- `POST /pvp-api/rooms` acepta `mode: 'battle' | 'race'` (default
+  `'battle'`; otro valor → 400 `modo_invalido`).
+- `invitePreview`, `joinRoom` y `stateFor` exponen `mode`; `stateFor`
+  devuelve `battleMs` según la sala (60.000 / 45.000) y el estado público
+  de cada jugador añade `fire` y `energy` (`qIndex` ya viajaba).
+- La revancha conserva la modalidad de la sala.
+- Métricas separadas por modo: `metrics().byMode.{battle,race}.{started,completed}`.
+- La fila persistida en `kelo_pvp_matches` incluye `mode` (y `duration_s`
+  pasa a ser 45 en carrera). Los resultados de carrera añaden `bestFire`
+  (fuego máximo alcanzado) a cada jugador.
+
+### Pruebas
+
+- `tests/pvp-race.test.mjs` — **12/12**: mode en preview/join/state,
+  duración 45 s exacta, puntuación paso a paso (125/125/100/175…,
+  SUPERNOVA +500 en la 10ª, jefe 100 HP tras la 12ª y +500 al caer en la
+  17ª, total 5.150), fallo que baja el fuego, perfecto <1.400 ms, ritmos
+  distintos con `qIndex` independientes y mismo mazo, ganador por puntaje,
+  empate, revancha que conserva el modo, métricas por modo y HTTP
+  (mode inválido 400, persistencia con `mode: 'race'`).
+- `tests/pvp-engine.test.mjs` (Duelo Relámpago, sin tocar) — **15/15**.
+- Total: **27/27**.
+
+### Despliegue y límites
+
+- El **mismo Manual Deploy de Render pendiente** (`kelo-software-inbox` →
+  Deploy latest commit) activa Duelo Relámpago + Carrera a la vez: es el
+  mismo backend y el mismo cliente. GitHub Pages publica el cliente solo.
+- La migración de `kelo_pvp_matches` debe aceptar la columna `mode` si se
+  quiere historial separado por modalidad (la persistencia es best-effort:
+  sin ella el juego funciona igual).
+- Límites heredados del PvP: salas en memoria (un reinicio de Render a
+  mitad de carrera la cierra, y el cliente lo dice), free tier que duerme
+  (~1 min el primer toque), y en modo escucha el texto EN viaja al
+  navegador para pronunciarlo.
+- El jefe y la SUPERNOVA son por jugador (cada uno en su partida): es
+  posible que solo uno de los dos se cruce con el jefe si el otro responde
+  menos de 12 preguntas. Es justo: mismo examen, distinto ritmo.

@@ -248,3 +248,44 @@
 @media (prefers-reduced-motion: reduce) {
   .pvp-overlay *, .pvp-challenge-btn { animation: none !important; transition: none !important; }
 }
+
+/* Selector de modalidad al crear el desafío (Batalla / Carrera) */
+
+.pvp-modepick { border: 0; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+
+.pvp-modepick legend { padding: 0; margin-bottom: 8px; }
+
+.pvp-modecard {
+ display: flex; gap: 12px; align-items: flex-start;
+ border: 1px solid rgba(255,255,255,.20); border-radius: 18px;
+ background: rgba(255,255,255,.06); padding: 14px 16px; cursor: pointer;
+ -webkit-tap-highlight-color: transparent;
+}
+
+.pvp-modecard input { margin-top: 4px; width: 20px; height: 20px; accent-color: #db2777; flex: none; }
+
+.pvp-modecard:has(input:checked) { border-color: #f9a8d4; background: rgba(219,39,119,.16); }
+
+.pvp-modecard-body b { display: block; font-size: 17px; }
+
+.pvp-modecard-body small { display: block; margin-top: 3px; color: #cbd5e1; font-size: 13.5px; line-height: 1.4; }
+
+/* HUD de carrera: pregunta de cada uno, progreso, fuego y energía */
+
+.pvp-racehud { margin-top: 12px; border-top: 1px solid rgba(255,255,255,.10); padding-top: 10px; }
+
+.pvp-qrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; color: #cbd5e1; }
+
+.pvp-fire { font-size: 17px; font-weight: 900; }
+
+.pvp-qbars { display: grid; gap: 5px; margin-top: 8px; }
+
+.pvp-qbar { height: 7px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+
+.pvp-qbar > i { display: block; height: 100%; border-radius: 999px; transition: width .45s ease; }
+
+.pvp-qbar.me > i { background: linear-gradient(90deg, #22c55e, #a3e635); }
+
+.pvp-qbar.rival > i { background: linear-gradient(90deg, #f43f5e, #fb923c); }
+
+.pvp-energy { margin: 8px 0 0; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .08em; color: #fde68a; }
