@@ -1,0 +1,42 @@
+{
+  "task": "20261210-muse-checkout-medicion-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/checkout-medicion-01",
+  "base": "49d91137ceb08389f798ff538d3fd58cd735c74c",
+  "summary": "Checkout (apagado, activable con 1 enlace) y medición del embudo de «Inglés para Ganar Más» por orden del fundador: eventos en español simple, panel legible, retorno de pago verificado, avisos de prueba días 5/6; PR sin mergear",
+  "paths": [
+    "docs/KELO-CHECKOUT-Y-MEDICION.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/checkout-config.mjs",
+    "site/academy/checkout/cancelado.html",
+    "site/academy/checkout/checkout.mjs",
+    "site/academy/checkout/exito.html",
+    "site/academy/checkout/exito.mjs",
+    "site/academy/checkout/index.html",
+    "site/academy/funnel-events.mjs",
+    "site/academy/funnel-sync.mjs",
+    "site/academy/medicion/index.html",
+    "site/academy/medicion/medicion.mjs",
+    "site/academy/my-courses.mjs",
+    "site/kelobiblioteca/entrega.mjs",
+    "tests/academy-funnel.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-checkout-medicion-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-kelo-library-fase1-01",
+    "20261210-muse-academy-mis-cursos-01"
+  ],
+  "next": "Construir módulos y páginas, correr tests, abrir PR sin mergear",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T10:06:53.000Z",
+  "previous": null
+}

@@ -19,6 +19,7 @@ import {original} from './original.mjs';
 import {validateCatalog,searchCourses,createStore,courseProgress,lessonKey,recordAnswer,learningStats,reviewPhrase,duePhrases} from './engine.mjs';
 import {el,button as btn,icon,avatar,badge,courseCard,courseCover,continueHero,emptyState,illustrationElement,sheen,progressBar,progressRing,segmentedControl,segmentedProgress,staggerIn,statChip,toneForSeed} from './ui.mjs';
 import {mountNavigationWheel} from './navigation-wheel.mjs?v=instant-1';
+import {recordEvent as funnelRecord,readTrial,trialReminder} from './funnel-events.mjs';
 
 const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), scroller=$('#scroll');
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
@@ -42,6 +43,10 @@ let view=SECTIONS.some(item=>item.id===requestedView)?requestedView:SECTIONS.som
 document.addEventListener('pointerdown',()=>unlockAudio(window),{once:true,capture:true});
 status.title='Pulsa para ver el aviso completo';status.onclick=()=>status.classList.toggle('open');
 staggerIn(box);
+/* Aviso de retención de la prueba (días 5 y 6): si en este navegador hay una prueba de $1
+ * registrada por el retorno de pago verificado y hoy toca aviso, se muestra en la barra de
+ * avisos. La lógica y el texto viven en funnel-events.mjs (trialReminder); aquí solo se pinta. */
+try{const trial=readTrial(storage);const reminder=trial?trialReminder(trial.startedAt):null;if(reminder&&!status.textContent)status.textContent=reminder.message;}catch{}
 
 const TOOLS=[
   ['review','Repasar','review','Lo que toca hoy'],
@@ -171,11 +176,11 @@ function saveEnrollments(items){if(!writeEnrollments(storage,items))status.textC
 function enrollCourse(id,source){const items=myEnrollments();if(!isEnrolled(items,id))saveEnrollments(enroll(items,id,{source}))}
 function myCourses(state){myCoursesScreen(box,{storage,state,courses,openCourse,openGanarMas,onExplore:()=>show('discover'),onCourses:()=>show('courses')})}
 /* «Inglés para Ganar Más» (t66u): course screen and sales cover; both render inside the Explorar tab. */
-function openGanarMas(){enrollCourse(PAID_COURSE.id,'paid');clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover'),onOpenDay:openGanarMasDay});top()}
+function openGanarMas(){funnelRecord(storage,'clic_empezar',{source:'portada-ganar-mas'},{search:location.search});enrollCourse(PAID_COURSE.id,'paid');clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover'),onOpenDay:openGanarMasDay});top()}
 /* Un día de la ruta seria de 30 días (ganar-mas-player.mjs). El dispose del reproductor vive en disposeCinema:
  * clear() lo apaga (micrófono, temporizadores y reconocimiento) al salir, como con el cine. */
 function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas});top()}
-function openGanarMasCover(){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=ganarMasCover(box,{storage,onStart:openGanarMas,onClose:openGanarMas});top()}
+function openGanarMasCover(){funnelRecord(storage,'vista_oferta',{source:'portada-ganar-mas'},{search:location.search});clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=ganarMasCover(box,{storage,onStart:openGanarMas,onClose:openGanarMas});top()}
 
 function mine(state,stats){
  box.append(el('h1','Mi aprendizaje','ac-title'),el('p','Lo que ya empezaste. Solo en este navegador.','ac-lead'));

@@ -1,0 +1,63 @@
+{
+  "task": "20261210-muse-checkout-medicion-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/checkout-medicion-01",
+  "base": "49d91137ceb08389f798ff538d3fd58cd735c74c",
+  "summary": "Entregado: funnel-events (6 etapas, cola local, tasas, avisos día 5/6), funnel-sync a Supabase si la tabla existe, checkout-config con CHECKOUT_URL vacío PENDIENTE DE ACTIVAR y classifyReturn de doble condición, páginas checkout/ (desglose cristalino, éxito verificado, sin cargo) y medicion/ (panel en español llano), fuente paid-verified en Mis cursos solo desde el retorno verificado, integraciones mínimas en app.mjs y entrega.mjs; tests 10/10 nuevos + 5/5 de Mis cursos",
+  "paths": [
+    "docs/KELO-CHECKOUT-Y-MEDICION.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/checkout-config.mjs",
+    "site/academy/checkout/cancelado.html",
+    "site/academy/checkout/checkout.mjs",
+    "site/academy/checkout/exito.html",
+    "site/academy/checkout/exito.mjs",
+    "site/academy/checkout/index.html",
+    "site/academy/funnel-events.mjs",
+    "site/academy/funnel-sync.mjs",
+    "site/academy/medicion/index.html",
+    "site/academy/medicion/medicion.mjs",
+    "site/academy/my-courses.mjs",
+    "site/kelobiblioteca/entrega.mjs",
+    "tests/academy-funnel.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-checkout-medicion-01/"
+  ],
+  "changes": [
+    "site/academy/funnel-events.mjs NUEVO: eventos del embudo (vista_oferta, clic_empezar, lead, inicio_prueba, pago_30, cancelacion) con fecha, sesión anónima y utm/campaña/video saneados; cola local kelo-embudo-v1; funnelSummary (hoy/total/tasas); trialReminder días 5/6 y registro de prueba kelo-prueba-v1",
+    "site/academy/checkout-config.mjs NUEVO: único punto de activación (PAYMENT_PROVIDER stripe, CHECKOUT_URL='' pendiente del enlace del fundador), intención de pago <24 h y classifyReturn (cs del proveedor + intención previa)",
+    "site/academy/funnel-sync.mjs NUEVO: vacía la cola a Supabase funnel_events solo si la tabla existe; estados honestos, nunca marca enviado lo no enviado",
+    "site/academy/checkout/ NUEVO (index.html, checkout.mjs, exito.html, exito.mjs, cancelado.html): desglose «Hoy $1 · en 7 días $30 automático · cancela en 1 clic» con fecha calculada; sin activar dice que el pago no está activo y ofrece empezar gratis; exito.mjs solo inscribe paid-verified e inicio_prueba tras retorno verificado",
+    "site/academy/medicion/ NUEVO (index.html, medicion.mjs): panel en español llano con conteos de hoy y totales, tasas «de cada 100», estado de la prueba y botón de subida con resultado real",
+    "site/academy/app.mjs: anota vista_oferta/clic_empezar en la portada de Ganar Más y pinta el aviso día 5/6 en la barra de avisos (3 ediciones mínimas)",
+    "site/academy/my-courses.mjs: nueva fuente de inscripción 'paid-verified' documentada; 'paid' conserva su significado (entró al curso de pago, sin afirmar cobro)",
+    "site/kelobiblioteca/entrega.mjs: anota el evento lead del embudo con campaña/video tras preparar el lead (import dinámico protegido, nunca bloquea la entrega)",
+    "tests/academy-funnel.test.mjs NUEVO (10 pruebas); docs/KELO-CHECKOUT-Y-MEDICION.md NUEVO (auditoría, diseño de verificación, activación en 2 pasos, SQL opcional); PROJECT_MEMORY y MASTER-ENGINEERING-MAP actualizados"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy-funnel.test.mjs",
+      "result": "PASS",
+      "evidence": "10/10 PASS sobre los archivos exactos del PR (etapas, saneamiento sin datos personales, tasas, avisos 5/6, checkout apagado por defecto, retorno verificado doble condición, paid-verified)"
+    },
+    {
+      "command": "node --test tests/academy-my-courses.test.mjs",
+      "result": "PASS",
+      "evidence": "5/5 PASS con el my-courses.mjs de este PR (sin regresión); node --check OK en todos los módulos nuevos y tocados"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-kelo-library-fase1-01",
+    "20261210-muse-academy-mis-cursos-01"
+  ],
+  "next": "El fundador: mergear el PR; crear en Stripe la suscripción y su Payment Link con retorno exito.html?cs={CHECKOUT_SESSION_ID} y pegar el enlace en checkout-config.mjs; opcional: migración funnel_events en Supabase",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T10:06:53.000Z",
+  "previous": "5d6db08e4227779ad6192fd0988763c48b976ae142132de32efae2688320acce"
+}

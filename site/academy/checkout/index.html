@@ -1,0 +1,46 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#263D30"><link rel="icon" href="data:,"><title>Empezar «Inglés para Ganar Más» — KELO Academy</title>
+<style>
+:root{--green:#263D30;--cream:#F5F0E6;--gold:#B59A69;--ink:#25241F;--mut:#756C5E;--line:#E3DCCB;--paper:#FFFDF7}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 -apple-system,system-ui,'Segoe UI',sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 20px 48px}
+.eyebrow{letter-spacing:.14em;font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1.15;margin:8px 0 6px;color:var(--green)}
+.sub{color:var(--mut);margin:0 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);padding:22px 20px;margin:0 0 18px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row dt{color:var(--mut)}.row dd{margin:0;font-weight:700;text-align:right}
+.big{font-size:20px;color:var(--green)}
+.btn{display:block;width:100%;text-align:center;padding:18px;border:0;cursor:pointer;font:inherit;font-weight:800;letter-spacing:.05em;text-decoration:none}
+.btn-go{background:var(--green);color:var(--cream)}.btn-go:active{transform:scale(.985)}
+.btn-ghost{background:transparent;color:var(--green);border:1px solid var(--green);margin-top:12px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.fine{font-size:13.5px;color:var(--mut);margin-top:16px}
+.notice{background:#FBF3DF;border:1px solid var(--gold);padding:16px 18px;margin:0 0 18px;font-size:15px}
+a{color:var(--green)}
+</style></head><body>
+<main>
+  <p class="eyebrow">KELO Academy</p>
+  <h1>Inglés para Ganar Más</h1>
+  <p class="sub">El curso serio de 30 días para hablar inglés en tu trabajo. Esto es exactamente lo que vas a pagar, sin letra pequeña:</p>
+
+  <section class="card" aria-label="Resumen de tu suscripción">
+    <dl style="margin:0">
+      <div class="row"><dt>Hoy pagas</dt><dd class="big">$1</dd></div>
+      <div class="row"><dt>Por ese $1 tienes</dt><dd>7 días de prueba, todo el curso</dd></div>
+      <div class="row"><dt>Después, automático</dt><dd class="big">$30 al mes</dd></div>
+      <div class="row"><dt>Primer cobro de $30</dt><dd id="chargeDate">al terminar tus 7 días</dd></div>
+      <div class="row"><dt>Permanencia</dt><dd>Ninguna</dd></div>
+      <div class="row"><dt>Cancelar</dt><dd>En 1 clic, cuando quieras</dd></div>
+    </dl>
+  </section>
+
+  <div id="zone"></div>
+
+  <p class="fine">Suscripción con renovación automática: hoy se cobra $1 y, si no cancelas antes,
+  al terminar el día 7 se cobran $30 y luego $30 cada mes. Te avisamos dentro de la app en los
+  días 5 y 6 de la prueba, antes del primer cobro. Los precios definitivos se confirman en la
+  pantalla del proveedor de pago antes de pagar. ¿Dudas? Escríbenos desde la app.</p>
+  <p class="fine"><a href="../medicion/">Ver cómo medimos las ventas (panel de medición)</a></p>
+</main>
+<script type="module" src="./checkout.mjs"></script>
+</body></html>
