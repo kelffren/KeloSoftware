@@ -123,3 +123,52 @@ test('Kelffren acompaña en cada pantalla: mapa, portada y todos los pasos del e
   assert.match(voz, /Repetir explicación/);
   assert.match(voz, /EXPLAIN_KEY/);
 });
+
+/* ——— Corrección visual del fundador (captura iPhone Ep.1, 2026-12-10) ———
+ * Antes: personajes semicírculo con etiquetas truncadas, burbuja tapando la escena y
+ * el slugline, Kelffren como caja pegada y fondo de franjas abstractas. Estos tests
+ * blindan que eso no vuelva. */
+import { characterArt, protagonistArt, setArt, shortWho } from '../site/academy/ganar-mas-cine.mjs';
+
+test('personajes de verdad: retrato SVG por personaje y protagonista, sin semicírculos', () => {
+  for (const who of ['Mrs. Johnson, tu primera clienta', 'Mr. Carter, tu jefe', 'Ana, tu compañera', 'Ms. Lee, la entrevistadora', 'Mr. Brooks, tu landlord'])
+    assert.match(characterArt(who), /<svg viewBox="0 0 200 240"/, who);
+  assert.notEqual(characterArt('Mrs. Johnson'), characterArt('Mr. Carter'), 'cada personaje tiene su retrato');
+  assert.match(protagonistArt(), /<svg viewBox="0 0 200 240"/);
+  assert.ok(!css.includes('.gm-fig::after'), 'sin cuerpo semicírculo abstracto');
+  assert.ok(!css.includes('.gm-fig-head'), 'sin cabeza-círculo con inicial');
+  assert.match(player, /characterArt\(ep0\.who\)/);
+  assert.match(player, /protagonistArt\(\)/);
+});
+
+test('etiquetas completas sin truncar en 390px', () => {
+  assert.equal(shortWho('Mrs. Johnson, tu primera clienta'), 'Mrs. Johnson');
+  const nameRule = css.match(/\.gm-fig-name\{[^}]*\}/)[0];
+  assert.ok(!nameRule.includes('ellipsis'), 'la etiqueta nunca se trunca con …');
+  assert.ok(!nameRule.includes('nowrap'), 'la etiqueta puede envolver en dos líneas');
+  assert.match(player, /shortWho\(ep0\.who\)\.toUpperCase\(\)/);
+  assert.match(player, /TÚ · PROTAGONISTA/);
+});
+
+test('burbuja de Kelffren en banda propia: nunca tapa escena, slugline ni subtítulos', () => {
+  assert.match(player, /gm-mentor-band/);
+  assert.match(player, /frame\.append\(stageBg, charFig, youFig/);
+  assert.match(player, /stage\.append\(frame, mentorBand\)/);
+  const bubbleRule = css.match(/\.gm-mentor-bubble\{[^}]*\}/)[0];
+  assert.ok(!bubbleRule.includes('position:absolute'), 'la burbuja no flota sobre la escena');
+  assert.match(css, /\.gm-mentor-band\{display:grid;grid-template-columns:96px 1fr/);
+  assert.match(css, /\.gm-slug\{[^}]*white-space:normal/, 'slugline completa, envuelve si hace falta');
+});
+
+test('escenario legible por localización y barras de cine finas', () => {
+  for (const theme of Object.keys(THEMES)) {
+    const art = setArt(theme);
+    assert.match(art, /viewBox="0 0 800 520"/, theme);
+    assert.ok(art.length > 3000, theme + ' tiene set de verdad, no franjas');
+  }
+  assert.match(setArt('tienda'), /OPEN/); assert.match(setArt('tienda'), /KELO/);
+  assert.match(setArt('deli'), /DELI/); assert.match(setArt('caja'), /\$ 40\.00/);
+  assert.ok(!css.includes('.gm-stage-props'), 'sin atrezzo de franjas abstractas');
+  assert.match(css, /\.gm-bar\{[^}]*height:14px/, 'barras finas con intención');
+  assert.match(player, /setArt\(ep0\.theme\)/);
+});

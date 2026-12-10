@@ -22,11 +22,11 @@
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
 import { playSpeech, unlockAudio } from '../shared/kelo-visual/src/speech.js';
 import { sfx } from './sfx.mjs';
-import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=cine-env-1';
-import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=cine-env-1';
-import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, tipFor, actOf } from './ganar-mas-cine.mjs?v=cine-env-1';
+import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
+import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premium-1';
+import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, tipFor, actOf, characterArt, protagonistArt, setArt } from './ganar-mas-cine.mjs?v=escena-premium-1';
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
-import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=cine-env-1';
+import { createNarrator, narratorControls } from './ganar-mas-voz.mjs?v=escena-premium-1';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -113,20 +113,31 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const stage = el('div', undefined, 'gm-stage gm-env--' + ep0.theme);
   stage.dataset.camera = 'open'; stage.dataset.speaker = 'none';
   stage.setAttribute('aria-label', 'Escena del episodio: ' + loc0.label);
+  /* Encuadre y banda de mentor SEPARADOS (corrección visual del fundador, captura Ep.1):
+   * la burbuja de Kelffren nunca tapa la escena, el slugline ni los subtítulos porque vive
+   * en su banda propia bajo el encuadre, con Kelffren integrado a la izquierda como mentor
+   * en primer plano — no una caja flotante sobre la película. */
+  const frame = el('div', undefined, 'gm-frame');
   const stageBg = el('div', undefined, 'gm-stage-bg'); stageBg.setAttribute('aria-hidden', 'true');
   stageBg.style.background = theme0.glow + ',' + theme0.sky;
-  const stageSky = el('div', undefined, 'gm-stage-skyline');
-  const stageProps = el('div', undefined, 'gm-stage-props');
-  const stageFloor = el('div', undefined, 'gm-stage-floor');
+  const stageSet = el('div', undefined, 'gm-stage-set'); stageSet.innerHTML = setArt(ep0.theme);
   const stageGrain = el('div', undefined, 'gm-stage-grain');
-  stageBg.append(stageSky, stageProps, stageFloor, stageGrain);
+  stageBg.append(stageSet, stageGrain);
+  /* Personajes de verdad: retrato SVG cuidado + nombre COMPLETO (nunca truncado). */
   const charFig = el('figure', undefined, 'gm-fig gm-fig--char');
-  const charHead = el('span', shortWho(ep0.who).replace(/^(Mr\.|Mrs\.|Ms\.)\s*/, '').charAt(0) || '•', 'gm-fig-head');
-  charFig.append(charHead, el('figcaption', shortWho(ep0.who), 'gm-fig-name'));
+  const charArt = el('span', undefined, 'gm-fig-art'); charArt.innerHTML = characterArt(ep0.who);
+  charFig.append(charArt, el('figcaption', shortWho(ep0.who).toUpperCase(), 'gm-fig-name'));
   const youFig = el('figure', undefined, 'gm-fig gm-fig--you');
-  youFig.append(el('span', 'TÚ', 'gm-fig-head gm-fig-head--you'), el('figcaption', 'Protagonista', 'gm-fig-name'));
+  const youArt = el('span', undefined, 'gm-fig-art'); youArt.innerHTML = protagonistArt();
+  const profLabel = (plan.profile?.name || '').trim();
+  youFig.append(youArt, el('figcaption', profLabel ? profLabel.toUpperCase() + ' · TÚ' : 'TÚ · PROTAGONISTA', 'gm-fig-name'));
+  const mentorBand = el('div', undefined, 'gm-mentor-band');
   const kfWrap = el('div', undefined, 'gm-kf'); kfWrap.setAttribute('aria-label', 'Kelffren, tu mentor');
+  const mentorText = el('div', undefined, 'gm-mentor-text');
+  const mentorName = el('span', 'KELFFREN · TU MENTOR', 'gm-mentor-name');
   const mentorBubble = el('p', '', 'gm-mentor-bubble'); mentorBubble.setAttribute('role', 'status');
+  mentorText.append(mentorName, mentorBubble);
+  mentorBand.append(kfWrap, mentorText);
   const barTop = el('div', undefined, 'gm-bar gm-bar--top'); const barBot = el('div', undefined, 'gm-bar gm-bar--bot');
   barTop.setAttribute('aria-hidden', 'true'); barBot.setAttribute('aria-hidden', 'true');
   const slugChip = el('span', 'EP. ' + d.n + ' · ' + theme0.slug, 'gm-slug');
@@ -138,7 +149,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const subEn = el('strong'), subEs = el('span'); stageSubs.append(subEn, subEs);
   const muteBtn = btn(undefined, () => toggleSound(), 'gm-mute');
   muteBtn.setAttribute('aria-label', 'Sonido ambiente de la escena');
-  stage.append(stageBg, charFig, youFig, kfWrap, mentorBubble, barTop, barBot, slugChip, speakerChip, freezeChip, recChip, stageClock, stageSubs, muteBtn);
+  frame.append(stageBg, charFig, youFig, barTop, barBot, slugChip, speakerChip, freezeChip, recChip, stageClock, stageSubs, muteBtn);
+  stage.append(frame, mentorBand);
   root.append(stage);
   try { kfScene = createKelffrenScene(kfWrap, { base: '../assets/kelffren-escena/', initial: 'saluda' }); } catch { kfScene = null; }
   if (!kfScene) { const f = el('img', undefined, 'gm-kf-fallback'); f.src = KELFFREN.saludo; f.alt = 'Kelffren, tu mentor'; kfWrap.append(f); }
@@ -157,8 +169,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
   function setSpeaker(who) { // 'tu' | 'otro' | 'kelffren'
     stage.dataset.speaker = who;
-    speakerChip.hidden = false;
-    speakerChip.textContent = who === 'tu' ? 'TÚ' : who === 'kelffren' ? 'KELFFREN' : shortWho(ep0.who).toUpperCase();
+    /* Sin chip duplicado: la etiqueta completa bajo cada retrato + la luz de foco ya dicen
+     * quién habla. El chip solo aparece cuando habla Kelffren desde la banda de mentor. */
+    speakerChip.hidden = true;
+    speakerChip.textContent = 'KELFFREN';
     speakerChip.className = 'gm-speaker gm-speaker--' + who;
   }
   let lastReactAt = 0;
@@ -176,10 +190,10 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   }
   function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
   function showSubs(en, es) {
-    stageSubs.hidden = false; subEn.textContent = en; subEs.textContent = es;
+    stageSubs.hidden = false; stage.classList.add('has-subs'); subEn.textContent = en; subEs.textContent = es;
     stageSubs.classList.remove('gm-subs-in'); void stageSubs.offsetWidth; stageSubs.classList.add('gm-subs-in');
   }
-  function hideSubs() { stageSubs.hidden = true; }
+  function hideSubs() { stageSubs.hidden = true; stage.classList.remove('has-subs'); }
   /* Ambiente sonoro generado en el dispositivo (WebAudio, sin archivos ni servidor): tono de sala
    * según el lugar, volumen muy bajo, solo tras el gesto de «Empezar el episodio» (política iOS)
    * y con mute visible persistente. Nunca compite con las voces de la escena. */
@@ -840,7 +854,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const nextEp = EPISODES[d.n + 1], nextTheme = THEMES[nextEp.theme];
       const mini = el('div', undefined, 'gm-next-poster gm-env--' + nextEp.theme);
       mini.style.background = nextTheme.glow + ',' + nextTheme.sky;
-      mini.append(el('span', 'PRÓXIMO EPISODIO · ' + (d.n + 1), 'gm30-poster-kicker'),
+      const miniSet = el('div', undefined, 'gm-next-set'); miniSet.setAttribute('aria-hidden', 'true'); miniSet.innerHTML = setArt(nextEp.theme);
+      mini.append(miniSet,el('span', 'PRÓXIMO EPISODIO · ' + (d.n + 1), 'gm30-poster-kicker'),
         el('strong', '«' + nextEp.title + '»', 'gm-next-title'),
         el('span', 'Con ' + nextEp.who, 'gm30-poster-who'));
       card.append(mini);
