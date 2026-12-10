@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-voces-timer-01",
+  "seq": 1,
+  "time": "2026-12-10T04:23:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/word-rush-voces-timer-01",
+  "base": "98618a434481cdad56c3bc925fcf66476715cbfa",
+  "summary": "Corrección pedida por el fundador tras probar Word Rush v6 en vivo (2026-12-09 23:17 EST): (1) algunas voces no suenan y (2) el temporizador va muy rápido. Diagnóstico con evidencia y arreglo SOLO en el código del juego (site/word-rush/index.html): fallback speechSynthesis robusto para iPhone/Safari (precarga de voces + voiceschanged, voz explícita por idioma, cancel previo, un solo fallback por fallo, aviso visual si el equipo no da voz) y ritmo más humano (+50% aprox. en tiempos por ronda, reloj en pausa mientras suena audio, siguiente tarjeta 0,8s→1,2s). NO se tocan audios, manifest.json ni words-data.js: las tandas de audio en curso van en otra rama (agent/muse/word-rush-audio-tanda2) y este PR no debe pisarlas.",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-word-rush-voces-timer-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-ui-apple-01/0002"
+  ],
+  "next": "Diagnosticar audio (muestra generated en vivo + ruta pending) y temporizador en el código de main, aplicar correcciones, verificar con arnés y abrir PR sin mergear."
+}
