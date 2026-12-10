@@ -8,12 +8,13 @@ import { roll } from './ui.mjs';
 import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
+import { resolveReading, resolveListen, estimateReadingMs, loadManifest } from './reading.mjs';
 
 const $ = id => document.getElementById(id);
 const KEY = 'kelo.timerush.v1', COLORS = ['#7854C8', '#237EAA', '#B66A36', '#A84979'];
 const FIRE = ['#FFFFFF', '#FFD46A', '#FF9B36', '#FF5B25', '#FF3859', '#8CCFFF'];
 const MSG = [[], ['¡Bien!', '¡Eso es!'], ['¡Vamos!', '¡Imparable!'], ['¡En llamas!', '¡Brutal!'], ['¡Inferno!', '¡Nadie te para!'], ['¡SUPERNOVA!', '¡Leyenda!']];
-let visit = {}, corpus = [], saved = {}, memory, g = null, raf = 0, token = 0, locked = false, layers = {}, mode = null, metrics;
+let visit = {}, corpus = [], saved = {}, memory, g = null, raf = 0, token = 0, locked = false, layers = {}, mode = null, metrics, libraryManifest = null;
 // Same learning engine in both modes; only the reward layer changes (modes/etico.mjs, modes/dark.mjs).
 const MKEY = 'kelo.timerush.metrics.v1', DKEY = 'kelo.timerush.dark.v1', MODEKEY = 'kelo.timerush.mode';
 const params = new URLSearchParams(location.search), seed = Number(params.get('semilla'));
@@ -30,6 +31,28 @@ function progressLine() {
   $('progress').textContent = `${corpus.length} palabras y frases · vistas ${seen} · dominadas ${mastered}`;
 }
 
+/**
+ * Hace sonar el inglés de un ítem con la mejor fuente disponible:
+ * clip real de la KELO Audio Library si su ficha lo tiene «generated»
+ * (reading.mjs lo resuelve), y si no, la cadena de audio.say (clip gTTS
+ * por texto → voz robusta del equipo). El toque del jugador ES el gesto:
+ * se llama síncronamente desde el handler, sin awaits previos.
+ */
+function hearItem(item) {
+  const r = resolveListen(item, libraryManifest);
+  if (r.url) audio.readAloud(r); else audio.say(item.en);
+}
+/** Aviso visible cuando el equipo no puede dar voz (lo dispara audio.mjs). */
+function showVoiceNote() {
+  for (const id of ['voiceNote', 'voiceNoteG']) { const el = $(id); if (el) { el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 6000); } }
+}
+/** Kelffren (avatar oficial) reacciona en la zona de juego: salto al acertar, sacudida suave al fallar. */
+function buddyReact(cls) {
+  const b = $('trBuddy'); if (!b) return;
+  b.classList.remove('cheer', 'shake'); void b.offsetWidth; b.classList.add(cls);
+  clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove(cls), 650);
+}
+
 async function boot() {
   load();
   const s = saved.prefs || {}; for (const [k, id] of [['voice', 'pVoice'], ['music', 'pMusic'], ['sound', 'pSound'], ['fx', 'pFx']]) if (k in s) $(id).checked = s[k];
@@ -40,11 +63,14 @@ async function boot() {
   setMode(want);
   $('modeBtn').onclick = () => { if (g?.running) end(false); setMode(mode.id === 'dark' ? 'etico' : 'dark'); showIntro(); };
   const c = await fetch('./corpus.json').then(r => r.json()); corpus = c.items;
+  loadManifest().then(m => { libraryManifest = m; }); // KELO Audio Library: clips reales antes que la voz del equipo
+  audio.setVoiceFailHandler(showVoiceNote); // si el equipo no da voz, aviso visible: nunca silencio mudo
   $('best').textContent = saved.best || 0; progressLine(); applyPrefs(); mode.intro();
   ['pVoice', 'pMusic', 'pSound', 'pFx'].forEach(id => $(id).addEventListener('change', applyPrefs));
-  $('testVoice').onclick = () => { audio.unlock(); audio.say('Hello! Can you hear me clearly?'); };
+  $('testVoice').onclick = async () => { audio.unlock(); const r = await audio.say('Hello! Can you hear me clearly?'); if (!r.ok) showVoiceNote(); };
   $('start').onclick = start; $('again').onclick = () => { recordOneMore(metrics, 'etico'); writeJSON(MKEY, metrics); start(); }; $('stop').onclick = () => end(false);
-  $('prompt').onclick = () => { if (g?.q?.mode === 2) audio.say(g.q.item.en); };
+  // Tocar la pregunta SIEMPRE la hace sonar: escucha (EN), traducción EN→ES (EN) o ES→EN (la frase en español).
+  $('prompt').onclick = () => { if (!g?.q) return; if (g.q.mode === 1) audio.readAloud(resolveReading(g.q.item, 0, libraryManifest)); else hearItem(g.q.item); };
   document.addEventListener('visibilitychange', () => { if (document.hidden && g?.running) end(false); }); // leaving = free exit, no penalty
   document.body.dataset.ready = '1';
 }
@@ -93,8 +119,9 @@ function nextQuestion() {
     return b;
   }));
   $('prompt').dataset.item = it.id; $('answers').dataset.answer = q.answer; $('answers').dataset.mode = q.mode;
-  if (q.mode === 2) audio.say(it.en);
+  if (q.mode === 2) hearItem(it);
   audio.preload(q.options.map(x => x.en));
+  audio.preloadClips(q.options.map(x => resolveListen(x, libraryManifest).url));
 }
 function pick(i, b) {
   if (!g?.running || locked) return; locked = true;
@@ -102,8 +129,17 @@ function pick(i, b) {
   if (!g.running) { end(true); return; }
   mode.answer(g, q, r, b, t); // reward layer reacts on top; learning feedback below is identical in both modes
   const right = $('answers').children[q.answer];
+  let nextDelay = r.delay;
   if (r.ok) {
     b.classList.add('ok'); [...$('answers').children].forEach(x => x !== b && x.classList.add('dim'));
+    // LECTURA ACTIVA AL ACIERTO (regla del fundador 2026-12-09): leer la respuesta correcta en voz alta
+    // mientras queda resaltada con pulso, y compensar el reloj con el tiempo de escucha: oír no castiga.
+    right.classList.add('reading');
+    const reading = resolveReading(q.item, q.mode, libraryManifest);
+    audio.readAloud(reading);
+    const listenMs = estimateReadingMs(reading.text);
+    g.end += listenMs; nextDelay = Math.max(r.delay, listenMs);
+    buddyReact('cheer');
     const tierUp = r.events.some(e => e.type === 'combo.up');
     fx.burst(b, $('score'), { count: 10 + g.fire * 6 }); fx.floatText(b, '+' + r.points, FIRE[Math.max(1, g.fire)]);
     audio.play('correct', { combo: g.hits ? g.streak + g.fire * 3 : 1 }); audio.haptic(12);
@@ -126,11 +162,12 @@ function pick(i, b) {
   } else {
     b.classList.add('bad'); right.classList.add('ok'); audio.play('wrong'); audio.haptic(30);
     feedback(q.item.en + ' = ' + q.item.es, 'bad'); renderFire(r.events.some(e => e.type === 'shield.used') ? 'ESCUDO USADO' : 'SIGUE');
-    audio.say(q.item.en); // correction + pronunciation, clock keeps running
+    hearItem(q.item); // correction + pronunciation, clock keeps running
+    buddyReact('shake');
   }
   if (r.events.some(e => e.type === 'boss.appeared')) { feedback('¡APARECE EL JEFE! Cada acierto le quita vida', 'ok'); audio.play('boss'); }
   render(); persist();
-  const tk = token; setTimeout(() => { if (tk === token && g?.running) { feedback('', ''); nextQuestion(); } }, r.delay);
+  const tk = token; setTimeout(() => { if (tk === token && g?.running) { feedback('', ''); nextQuestion(); } }, nextDelay);
 }
 function feedback(text, cls) { $('feedback').textContent = text; $('feedback').className = 'tr-feedback ' + cls; }
 function renderFire(msg) {

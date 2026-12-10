@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "task": "20261210-muse-time-rush-audio-avatar-01",
+  "seq": 1,
+  "time": "2026-12-10T05:51:33Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/time-rush-audio-avatar",
+  "base": "fc0f63a22aa4edea2ac96ae88a391714d1ba5d9b",
+  "summary": "Dos encargos del fundador (2026-12-10 00:46 EST) en un solo PR: (1) Time Rush — los audios EN no se escuchan al pulsar: diagnosticar con evidencia y corregir (biblioteca KELO Audio Library primero, TTS robusto tipo PR #187 después, aviso visible si el equipo no da voz) restaurando la lectura activa al acierto del PR #188, ausente de main; (2) el avatar 3D Pixar oficial del fundador (avatar-3d-oficial-v1.webp) como protagonista en Time Rush y Word Rush (sustituye a Daniel), subido una sola vez a site/assets/kelffren-3d.webp y referenciado desde ambos juegos.",
+  "paths": [
+    "site/academy/time-rush/",
+    "site/word-rush/index.html",
+    "site/assets/kelffren-3d.webp",
+    "tests/time-rush-reading.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-time-rush-audio-avatar-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/time-rush.test.mjs (línea base en main fc0f63a)",
+      "result": "PASS",
+      "evidence": "33/33 PASS antes de tocar código; la marca 39/39 del PR #188 incluía tests/time-rush-reading.test.mjs, archivo ausente de main hoy"
+    },
+    {
+      "command": "Auditoría de blobs por API: game.mjs/reading.mjs en el merge del PR #188 (66856c2) vs main actual (fc0f63a)",
+      "result": "PASS",
+      "evidence": "En 66856c2: game.mjs blob 7789852f y reading.mjs blob 4f84c5b6 existen; en main actual: game.mjs blob 668848ac (versión previa al #188) y reading.mjs 404 — la lectura activa y la conexión con la biblioteca se perdieron en merges posteriores (mismo patrón que el PR #190 con Word Rush)"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Diagnóstico completo del audio EN, corrección en audio.mjs/game.mjs/reading.mjs, avatar compartido en ambos juegos, arneses de verificación y FINISH con PR abierto sin mergear."
+}
