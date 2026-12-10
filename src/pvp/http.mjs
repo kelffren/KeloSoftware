@@ -44,6 +44,7 @@
 // ============================================================================
 
 import { createPvpEngine, PvpError } from './engine.mjs';
+import { readFileSync } from 'node:fs';
 import { botProfile, attachBotDriver } from './bot.mjs';
 
 const RATE_LIMIT = 10;              // creaciones + uniones por IP…
@@ -174,6 +175,24 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
   // Capacidades: el cliente pregunta antes de ofrecer el modo combate;
   // un servidor viejo responde 404 y el cliente cae al duelo clásico.
   app.get('/pvp-api/capabilities', route(() => engine.capabilities()));
+
+  // Audio de combate con token OPACO: la vista pública jamás lleva la ruta
+  // del mp3 (en/kill.mp3 filtraría la palabra a reconocer de oído). El
+  // servidor resuelve token→archivo solo si el token nació en una sala viva.
+  app.get('/pvp-api/combat-audio/:token', (req, res) => {
+    const rel = engine.combatAudioPath(req.params.token);
+    if (!rel || !/^(en|es)\/[a-z0-9-]+\.mp3$/.test(rel)) {
+      return res.status(404).json({ error: 'Audio no encontrado.', code: 'audio_no_encontrado' });
+    }
+    try {
+      const data = readFileSync(new URL(`../../site/kelo-audio/${rel}`, import.meta.url));
+      res.set('Content-Type', 'audio/mpeg');
+      res.set('Cache-Control', 'private, max-age=3600');
+      return res.send(data);
+    } catch {
+      return res.status(404).json({ error: 'Audio no encontrado.', code: 'audio_no_encontrado' });
+    }
+  });
 
   // --- Invitaciones ---------------------------------------------------------
   app.post('/pvp-api/rooms', route((req) => {

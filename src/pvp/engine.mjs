@@ -75,12 +75,15 @@
 // ============================================================================
 
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
-// Combat Interaction Engine (fase 1): motor puro de golpes por acierto.
+// Combat Interaction Engine (fase 2): motor puro de golpes por acierto.
 // La sala 'combat' lo usa como árbitro; battle/race no lo tocan.
+// Contenido: combat-content.json generado por scripts/build-combat-content.mjs
+// desde las 721 palabras + corpus + capa curada (fuente única, ver script).
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatSummary,
   combatBotAction, COMBAT_DEFAULTS,
 } from './combat-engine.mjs';
+import COMBAT_CONTENT from './combat-content.json' with { type: 'json' };
 
 /** Configuración por defecto. Todo es ajustable sin tocar la lógica. */
 export const PVP_DEFAULTS = Object.freeze({
@@ -738,7 +741,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       practice: false, botLevel: null, // sala normal: hay invitación y humano rival
       durationMs: mode === 'race' ? cfg.raceMs : mode === 'combat' ? cfg.combatMs : cfg.battleMs,
       // Combate: batalla sembrada (misma secuencia para ambos) o null.
-      combat: mode === 'combat' ? createCombatBattle(corpus, { seed }) : null,
+      combat: mode === 'combat' ? createCombatBattle(COMBAT_CONTENT, { seed }) : null,
       state: 'waiting',
       createdAt: t,
       stateChangedAt: t,
@@ -802,7 +805,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       mode,
       practice: true, botLevel,
       durationMs: mode === 'race' ? cfg.raceMs : mode === 'combat' ? cfg.combatMs : cfg.battleMs,
-      combat: mode === 'combat' ? createCombatBattle(corpus, { seed }) : null,
+      combat: mode === 'combat' ? createCombatBattle(COMBAT_CONTENT, { seed }) : null,
       state: 'ready', // nace con los dos dentro: sin fase de espera
       createdAt: t,
       stateChangedAt: t,
@@ -1387,7 +1390,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       room.boss = null;
       room.clash = null;
       room.combat = room.mode === 'combat'
-        ? createCombatBattle(corpus, { seed: room.seed }) : null;
+        ? createCombatBattle(COMBAT_CONTENT, { seed: room.seed }) : null;
       room.startsAt = null;
       room.endsAt = null;
       room.sdQIndex = null;
@@ -1536,8 +1539,23 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     return pendingResults.splice(0, pendingResults.length);
   }
 
+  /** Ruta real tras un token opaco de audio (la vista nunca la lleva:
+   * el nombre del mp3 es la palabra escuchada). Solo salas vivas. */
+  function combatAudioPath(token) {
+    if (typeof token !== 'string' || !/^a[0-9a-f]{16}$/.test(token)) return null;
+    for (const room of rooms.values()) {
+      if (!room.combat) continue;
+      for (const role of ['host', 'guest']) {
+        const path = room.combat.players[role]._audioTokens?.get(token);
+        if (path) return path;
+      }
+    }
+    return null;
+  }
+
   return {
     createRoom, createPracticeRoom, invitePreview, joinRoom, setReady, answer, voteRematch,
+    combatAudioPath,
     usePower, gamble, react, combatAction, combatBotAction: combatBot,
     capabilities: () => ({ ...PVP_CAPABILITIES }),
     leave, stateFor, drainResults, sweep,

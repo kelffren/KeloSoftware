@@ -1,0 +1,2223 @@
+{
+ "verbs": [
+  {
+   "base": "have",
+   "past": "had",
+   "es": "tener"
+  },
+  {
+   "base": "do",
+   "past": "did",
+   "es": "hacer"
+  },
+  {
+   "base": "know",
+   "past": "knew",
+   "es": "saber"
+  },
+  {
+   "base": "get",
+   "past": "got",
+   "es": "obtener"
+  },
+  {
+   "base": "go",
+   "past": "went",
+   "es": "ir"
+  },
+  {
+   "base": "think",
+   "past": "thought",
+   "es": "pensar"
+  },
+  {
+   "base": "say",
+   "past": "said",
+   "es": "decir"
+  },
+  {
+   "base": "make",
+   "past": "made",
+   "es": "hacer"
+  },
+  {
+   "base": "look",
+   "past": "looked",
+   "es": "mirar"
+  },
+  {
+   "base": "take",
+   "past": "took",
+   "es": "tomar"
+  },
+  {
+   "base": "work",
+   "past": "worked",
+   "es": "trabajar"
+  },
+  {
+   "base": "use",
+   "past": "used",
+   "es": "usar"
+  },
+  {
+   "base": "give",
+   "past": "gave",
+   "es": "dar"
+  },
+  {
+   "base": "need",
+   "past": "needed",
+   "es": "necesitar"
+  },
+  {
+   "base": "talk",
+   "past": "talked",
+   "es": "hablar"
+  },
+  {
+   "base": "tell",
+   "past": "told",
+   "es": "decir"
+  },
+  {
+   "base": "call",
+   "past": "called",
+   "es": "llamar"
+  },
+  {
+   "base": "start",
+   "past": "started",
+   "es": "empezar"
+  },
+  {
+   "base": "find",
+   "past": "found",
+   "es": "encontrar"
+  },
+  {
+   "base": "keep",
+   "past": "kept",
+   "es": "guardar"
+  },
+  {
+   "base": "leave",
+   "past": "left",
+   "es": "salir"
+  },
+  {
+   "base": "meet",
+   "past": "met",
+   "es": "conocer"
+  },
+  {
+   "base": "pay",
+   "past": "paid",
+   "es": "pagar"
+  },
+  {
+   "base": "remember",
+   "past": "remembered",
+   "es": "recordar"
+  },
+  {
+   "base": "live",
+   "past": "lived",
+   "es": "vivir"
+  },
+  {
+   "base": "buy",
+   "past": "bought",
+   "es": "comprar"
+  },
+  {
+   "base": "play",
+   "past": "played",
+   "es": "jugar"
+  },
+  {
+   "base": "help",
+   "past": "helped",
+   "es": "ayudar"
+  },
+  {
+   "base": "bring",
+   "past": "brought",
+   "es": "traer"
+  },
+  {
+   "base": "run",
+   "past": "ran",
+   "es": "correr"
+  },
+  {
+   "base": "show",
+   "past": "showed",
+   "es": "mostrar"
+  },
+  {
+   "base": "sit",
+   "past": "sat",
+   "es": "sentarse"
+  },
+  {
+   "base": "speak",
+   "past": "spoke",
+   "es": "hablar"
+  },
+  {
+   "base": "send",
+   "past": "sent",
+   "es": "enviar"
+  },
+  {
+   "base": "walk",
+   "past": "walked",
+   "es": "caminar"
+  },
+  {
+   "base": "wait",
+   "past": "waited",
+   "es": "esperar"
+  },
+  {
+   "base": "open",
+   "past": "opened",
+   "es": "abrir"
+  },
+  {
+   "base": "stop",
+   "past": "stopped",
+   "es": "parar"
+  },
+  {
+   "base": "eat",
+   "past": "ate",
+   "es": "comer"
+  },
+  {
+   "base": "pick",
+   "past": "picked",
+   "es": "escoger"
+  },
+  {
+   "base": "hope",
+   "past": "hoped",
+   "es": "esperar"
+  },
+  {
+   "base": "learn",
+   "past": "learned",
+   "es": "aprender"
+  },
+  {
+   "base": "become",
+   "past": "became",
+   "es": "volverse"
+  },
+  {
+   "base": "begin",
+   "past": "began",
+   "es": "empezar"
+  },
+  {
+   "base": "sell",
+   "past": "sold",
+   "es": "vender"
+  },
+  {
+   "base": "write",
+   "past": "wrote",
+   "es": "escribir"
+  },
+  {
+   "base": "move",
+   "past": "moved",
+   "es": "mudarse"
+  },
+  {
+   "base": "change",
+   "past": "changed",
+   "es": "cambiar"
+  },
+  {
+   "base": "try",
+   "past": "tried",
+   "es": "intentar"
+  },
+  {
+   "base": "ask",
+   "past": "asked",
+   "es": "preguntar"
+  },
+  {
+   "base": "feel",
+   "past": "felt",
+   "es": "sentir"
+  },
+  {
+   "base": "happen",
+   "past": "happened",
+   "es": "pasar"
+  },
+  {
+   "base": "drink",
+   "past": "drank",
+   "es": "beber"
+  },
+  {
+   "base": "drive",
+   "past": "drove",
+   "es": "manejar"
+  },
+  {
+   "base": "stand",
+   "past": "stood",
+   "es": "pararse"
+  },
+  {
+   "base": "break",
+   "past": "broke",
+   "es": "romper"
+  },
+  {
+   "base": "wear",
+   "past": "wore",
+   "es": "usar ropa"
+  },
+  {
+   "base": "follow",
+   "past": "followed",
+   "es": "seguir"
+  },
+  {
+   "base": "listen",
+   "past": "listened",
+   "es": "escuchar"
+  },
+  {
+   "base": "sleep",
+   "past": "slept",
+   "es": "dormir"
+  },
+  {
+   "base": "share",
+   "past": "shared",
+   "es": "compartir"
+  },
+  {
+   "base": "clean",
+   "past": "cleaned",
+   "es": "limpiar"
+  },
+  {
+   "base": "drop",
+   "past": "dropped",
+   "es": "soltar"
+  },
+  {
+   "base": "marry",
+   "past": "married",
+   "es": "casarse"
+  },
+  {
+   "base": "catch",
+   "past": "caught",
+   "es": "atrapar"
+  },
+  {
+   "base": "explain",
+   "past": "explained",
+   "es": "explicar"
+  },
+  {
+   "base": "choose",
+   "past": "chose",
+   "es": "elegir"
+  },
+  {
+   "base": "produce",
+   "past": "produced",
+   "es": "producir"
+  },
+  {
+   "base": "fill",
+   "past": "filled",
+   "es": "llenar"
+  },
+  {
+   "base": "receive",
+   "past": "received",
+   "es": "recibir"
+  },
+  {
+   "base": "require",
+   "past": "required",
+   "es": "requerir"
+  },
+  {
+   "base": "create",
+   "past": "created",
+   "es": "crear"
+  },
+  {
+   "base": "fall",
+   "past": "fell",
+   "es": "caer"
+  },
+  {
+   "base": "grow",
+   "past": "grew",
+   "es": "crecer"
+  },
+  {
+   "base": "carry",
+   "past": "carried",
+   "es": "cargar"
+  },
+  {
+   "base": "include",
+   "past": "included",
+   "es": "incluir"
+  },
+  {
+   "base": "sing",
+   "past": "sang",
+   "es": "cantar"
+  },
+  {
+   "base": "save",
+   "past": "saved",
+   "es": "ahorrar"
+  },
+  {
+   "base": "win",
+   "past": "won",
+   "es": "ganar"
+  },
+  {
+   "base": "raise",
+   "past": "raised",
+   "es": "subir"
+  },
+  {
+   "base": "discuss",
+   "past": "discussed",
+   "es": "discutir"
+  },
+  {
+   "base": "pull",
+   "past": "pulled",
+   "es": "halar"
+  },
+  {
+   "base": "consider",
+   "past": "considered",
+   "es": "considerar"
+  },
+  {
+   "base": "increase",
+   "past": "increased",
+   "es": "aumentar"
+  },
+  {
+   "base": "study",
+   "past": "studied",
+   "es": "estudiar"
+  },
+  {
+   "base": "notice",
+   "past": "noticed",
+   "es": "notar"
+  },
+  {
+   "base": "realize",
+   "past": "realized",
+   "es": "darse cuenta"
+  },
+  {
+   "base": "lose",
+   "past": "lost",
+   "es": "perder"
+  },
+  {
+   "base": "teach",
+   "past": "taught",
+   "es": "enseñar"
+  },
+  {
+   "base": "forget",
+   "past": "forgot",
+   "es": "olvidar"
+  },
+  {
+   "base": "allow",
+   "past": "allowed",
+   "es": "permitir"
+  },
+  {
+   "base": "enjoy",
+   "past": "enjoyed",
+   "es": "disfrutar"
+  },
+  {
+   "base": "continue",
+   "past": "continued",
+   "es": "seguir"
+  },
+  {
+   "base": "pass",
+   "past": "passed",
+   "es": "pasar"
+  },
+  {
+   "base": "add",
+   "past": "added",
+   "es": "añadir"
+  },
+  {
+   "base": "decide",
+   "past": "decided",
+   "es": "decidir"
+  },
+  {
+   "base": "expect",
+   "past": "expected",
+   "es": "esperar"
+  },
+  {
+   "base": "finish",
+   "past": "finished",
+   "es": "terminar"
+  },
+  {
+   "base": "offer",
+   "past": "offered",
+   "es": "ofrecer"
+  },
+  {
+   "base": "watch",
+   "past": "watched",
+   "es": "mirar"
+  },
+  {
+   "base": "build",
+   "past": "built",
+   "es": "construir"
+  },
+  {
+   "base": "plan",
+   "past": "planned",
+   "es": "planear"
+  },
+  {
+   "base": "love",
+   "past": "loved",
+   "es": "amar"
+  },
+  {
+   "base": "believe",
+   "past": "believed",
+   "es": "creer"
+  },
+  {
+   "base": "turn",
+   "past": "turned",
+   "es": "girar"
+  },
+  {
+   "base": "see",
+   "past": "saw",
+   "es": "ver"
+  },
+  {
+   "base": "come",
+   "past": "came",
+   "es": "venir"
+  },
+  {
+   "base": "want",
+   "past": "wanted",
+   "es": "querer"
+  },
+  {
+   "base": "laugh",
+   "past": "laughed",
+   "es": "reír"
+  },
+  {
+   "base": "mean",
+   "past": "meant",
+   "es": "significar"
+  },
+  {
+   "base": "understand",
+   "past": "understood",
+   "es": "entender"
+  },
+  {
+   "base": "spend",
+   "past": "spent",
+   "es": "gastar"
+  },
+  {
+   "base": "stay",
+   "past": "stayed",
+   "es": "quedarse"
+  },
+  {
+   "base": "answer",
+   "past": "answered",
+   "es": "responder"
+  },
+  {
+   "base": "agree",
+   "past": "agreed",
+   "es": "estar de acuerdo"
+  },
+  {
+   "base": "die",
+   "past": "died",
+   "es": "morir"
+  },
+  {
+   "base": "miss",
+   "past": "missed",
+   "es": "extrañar"
+  },
+  {
+   "base": "depend",
+   "past": "depended",
+   "es": "depender"
+  },
+  {
+   "base": "apply",
+   "past": "applied",
+   "es": "aplicar"
+  },
+  {
+   "base": "check",
+   "past": "checked",
+   "es": "revisar"
+  },
+  {
+   "base": "visit",
+   "past": "visited",
+   "es": "visitar"
+  },
+  {
+   "base": "travel",
+   "past": "traveled",
+   "es": "viajar"
+  },
+  {
+   "base": "hate",
+   "past": "hated",
+   "es": "odiar"
+  },
+  {
+   "base": "imagine",
+   "past": "imagined",
+   "es": "imaginar"
+  },
+  {
+   "base": "vote",
+   "past": "voted",
+   "es": "votar"
+  },
+  {
+   "base": "hang",
+   "past": "hung",
+   "es": "colgar"
+  },
+  {
+   "base": "kill",
+   "past": "killed",
+   "es": "matar"
+  },
+  {
+   "base": "push",
+   "past": "pushed",
+   "es": "empujar"
+  },
+  {
+   "base": "accept",
+   "past": "accepted",
+   "es": "aceptar"
+  },
+  {
+   "base": "affect",
+   "past": "affected",
+   "es": "afectar"
+  },
+  {
+   "base": "focus",
+   "past": "focused",
+   "es": "enfocarse"
+  }
+ ],
+ "synonyms": [
+  [
+   "big",
+   "large"
+  ],
+  [
+   "small",
+   "little"
+  ],
+  [
+   "fast",
+   "quick"
+  ],
+  [
+   "begin",
+   "start"
+  ],
+  [
+   "end",
+   "finish"
+  ],
+  [
+   "need",
+   "require"
+  ],
+  [
+   "choose",
+   "pick"
+  ],
+  [
+   "home",
+   "house"
+  ],
+  [
+   "kid",
+   "child"
+  ],
+  [
+   "dad",
+   "father"
+  ],
+  [
+   "speak",
+   "talk"
+  ],
+  [
+   "right",
+   "correct"
+  ],
+  [
+   "hard",
+   "difficult"
+  ],
+  [
+   "pretty",
+   "lovely"
+  ],
+  [
+   "happy",
+   "glad"
+  ],
+  [
+   "easy",
+   "simple"
+  ],
+  [
+   "strong",
+   "powerful"
+  ],
+  [
+   "cheap",
+   "inexpensive"
+  ],
+  [
+   "price",
+   "cost"
+  ],
+  [
+   "job",
+   "work"
+  ],
+  [
+   "money",
+   "cash"
+  ],
+  [
+   "car",
+   "automobile"
+  ],
+  [
+   "phone",
+   "telephone"
+  ],
+  [
+   "student",
+   "pupil"
+  ],
+  [
+   "buy",
+   "purchase"
+  ],
+  [
+   "help",
+   "assist"
+  ],
+  [
+   "answer",
+   "reply"
+  ],
+  [
+   "ask",
+   "inquire"
+  ],
+  [
+   "street",
+   "road"
+  ],
+  [
+   "city",
+   "town"
+  ],
+  [
+   "store",
+   "shop"
+  ],
+  [
+   "doctor",
+   "physician"
+  ],
+  [
+   "woman",
+   "lady"
+  ],
+  [
+   "man",
+   "guy"
+  ],
+  [
+   "important",
+   "essential"
+  ],
+  [
+   "maybe",
+   "perhaps"
+  ],
+  [
+   "often",
+   "frequently"
+  ]
+ ],
+ "antonyms": [
+  [
+   "hot",
+   "cold"
+  ],
+  [
+   "young",
+   "old"
+  ],
+  [
+   "new",
+   "used"
+  ],
+  [
+   "good",
+   "bad"
+  ],
+  [
+   "early",
+   "late"
+  ],
+  [
+   "open",
+   "close"
+  ],
+  [
+   "up",
+   "down"
+  ],
+  [
+   "in",
+   "out"
+  ],
+  [
+   "over",
+   "under"
+  ],
+  [
+   "before",
+   "after"
+  ],
+  [
+   "always",
+   "never"
+  ],
+  [
+   "love",
+   "hate"
+  ],
+  [
+   "win",
+   "lose"
+  ],
+  [
+   "give",
+   "take"
+  ],
+  [
+   "come",
+   "go"
+  ],
+  [
+   "sit",
+   "stand"
+  ],
+  [
+   "day",
+   "night"
+  ],
+  [
+   "morning",
+   "evening"
+  ],
+  [
+   "clean",
+   "dirty"
+  ],
+  [
+   "safe",
+   "dangerous"
+  ],
+  [
+   "rich",
+   "poor"
+  ],
+  [
+   "hungry",
+   "full"
+  ],
+  [
+   "sick",
+   "healthy"
+  ],
+  [
+   "high",
+   "low"
+  ],
+  [
+   "long",
+   "short"
+  ],
+  [
+   "near",
+   "far"
+  ],
+  [
+   "inside",
+   "outside"
+  ],
+  [
+   "first",
+   "last"
+  ],
+  [
+   "push",
+   "pull"
+  ],
+  [
+   "teach",
+   "learn"
+  ],
+  [
+   "remember",
+   "forget"
+  ],
+  [
+   "arrive",
+   "leave"
+  ],
+  [
+   "wet",
+   "dry"
+  ],
+  [
+   "heavy",
+   "light"
+  ],
+  [
+   "bright",
+   "dark"
+  ],
+  [
+   "quiet",
+   "loud"
+  ],
+  [
+   "true",
+   "false"
+  ],
+  [
+   "more",
+   "less"
+  ],
+  [
+   "many",
+   "few"
+  ],
+  [
+   "here",
+   "there"
+  ],
+  [
+   "boy",
+   "girl"
+  ],
+  [
+   "brother",
+   "sister"
+  ],
+  [
+   "husband",
+   "wife"
+  ],
+  [
+   "alive",
+   "dead"
+  ],
+  [
+   "on",
+   "off"
+  ],
+  [
+   "white",
+   "black"
+  ],
+  [
+   "awake",
+   "asleep"
+  ],
+  [
+   "enter",
+   "exit"
+  ]
+ ],
+ "categories": {
+  "animales": [
+   "dog",
+   "cat",
+   "bird",
+   "fish",
+   "horse",
+   "cow",
+   "pig",
+   "duck",
+   "mouse",
+   "rabbit"
+  ],
+  "dinero": [
+   "money",
+   "dollar",
+   "price",
+   "cost",
+   "bill",
+   "cash",
+   "coin",
+   "wallet",
+   "credit",
+   "budget"
+  ],
+  "trabajo": [
+   "job",
+   "work",
+   "office",
+   "boss",
+   "teacher",
+   "doctor",
+   "driver",
+   "cook",
+   "waiter",
+   "manager"
+  ],
+  "comida": [
+   "food",
+   "bread",
+   "milk",
+   "cheese",
+   "apple",
+   "banana",
+   "rice",
+   "egg",
+   "soup",
+   "salad",
+   "pizza",
+   "coffee",
+   "tea"
+  ],
+  "transporte": [
+   "car",
+   "bus",
+   "train",
+   "taxi",
+   "bike",
+   "plane",
+   "boat",
+   "truck",
+   "subway",
+   "motorcycle"
+  ],
+  "casa": [
+   "house",
+   "home",
+   "room",
+   "door",
+   "window",
+   "table",
+   "chair",
+   "bed",
+   "kitchen",
+   "bathroom"
+  ],
+  "tiempo": [
+   "today",
+   "tomorrow",
+   "yesterday",
+   "morning",
+   "afternoon",
+   "evening",
+   "night",
+   "week",
+   "month",
+   "year"
+  ],
+  "cuerpo": [
+   "head",
+   "hand",
+   "eye",
+   "ear",
+   "nose",
+   "mouth",
+   "foot",
+   "leg",
+   "arm",
+   "hair"
+  ],
+  "familia": [
+   "mother",
+   "father",
+   "sister",
+   "brother",
+   "husband",
+   "wife",
+   "son",
+   "daughter",
+   "baby",
+   "child"
+  ],
+  "ropa": [
+   "shirt",
+   "pants",
+   "dress",
+   "shoes",
+   "hat",
+   "coat",
+   "jacket",
+   "socks",
+   "skirt",
+   "gloves"
+  ]
+ },
+ "expressions": [
+  [
+   "good",
+   "morning"
+  ],
+  [
+   "thank",
+   "you"
+  ],
+  [
+   "excuse",
+   "me"
+  ],
+  [
+   "take",
+   "care"
+  ],
+  [
+   "of",
+   "course"
+  ],
+  [
+   "right",
+   "now"
+  ],
+  [
+   "last",
+   "night"
+  ],
+  [
+   "next",
+   "week"
+  ],
+  [
+   "every",
+   "day"
+  ],
+  [
+   "a",
+   "lot"
+  ],
+  [
+   "happy",
+   "birthday"
+  ],
+  [
+   "merry",
+   "christmas"
+  ],
+  [
+   "see",
+   "later"
+  ],
+  [
+   "call",
+   "back"
+  ],
+  [
+   "sit",
+   "down"
+  ],
+  [
+   "stand",
+   "up"
+  ],
+  [
+   "come",
+   "here"
+  ],
+  [
+   "go",
+   "home"
+  ],
+  [
+   "be",
+   "careful"
+  ],
+  [
+   "no",
+   "problem"
+  ],
+  [
+   "sounds",
+   "good"
+  ],
+  [
+   "too",
+   "late"
+  ],
+  [
+   "very",
+   "well"
+  ],
+  [
+   "first",
+   "time"
+  ]
+ ],
+ "chains": [
+  [
+   "go",
+   "went",
+   "yesterday"
+  ],
+  [
+   "eat",
+   "ate",
+   "breakfast"
+  ],
+  [
+   "drink",
+   "drank",
+   "coffee"
+  ],
+  [
+   "buy",
+   "bought",
+   "ticket"
+  ],
+  [
+   "sell",
+   "sold",
+   "car"
+  ],
+  [
+   "see",
+   "saw",
+   "doctor"
+  ],
+  [
+   "speak",
+   "spoke",
+   "english"
+  ],
+  [
+   "write",
+   "wrote",
+   "email"
+  ],
+  [
+   "teach",
+   "taught",
+   "class"
+  ],
+  [
+   "drive",
+   "drove",
+   "home"
+  ],
+  [
+   "run",
+   "ran",
+   "fast"
+  ],
+  [
+   "sleep",
+   "slept",
+   "well"
+  ],
+  [
+   "meet",
+   "met",
+   "friend"
+  ],
+  [
+   "pay",
+   "paid",
+   "rent"
+  ],
+  [
+   "send",
+   "sent",
+   "message"
+  ],
+  [
+   "bring",
+   "brought",
+   "food"
+  ],
+  [
+   "take",
+   "took",
+   "train"
+  ],
+  [
+   "make",
+   "made",
+   "dinner"
+  ],
+  [
+   "give",
+   "gave",
+   "money"
+  ],
+  [
+   "find",
+   "found",
+   "job"
+  ],
+  [
+   "lose",
+   "lost",
+   "key"
+  ],
+  [
+   "choose",
+   "chose",
+   "red"
+  ],
+  [
+   "begin",
+   "began",
+   "today"
+  ],
+  [
+   "win",
+   "won",
+   "game"
+  ],
+  [
+   "sing",
+   "sang",
+   "song"
+  ],
+  [
+   "good",
+   "morning",
+   "everyone"
+  ],
+  [
+   "happy",
+   "birthday",
+   "party"
+  ],
+  [
+   "wake",
+   "up",
+   "early"
+  ],
+  [
+   "sit",
+   "down",
+   "please"
+  ],
+  [
+   "call",
+   "back",
+   "later"
+  ]
+ ],
+ "corrections": [
+  {
+   "wrong": "She go to work every day.",
+   "errorIndex": 1,
+   "options": [
+    "goes",
+    "going",
+    "gone"
+   ],
+   "correct": "goes",
+   "fixed": "She goes to work every day.",
+   "explain": "Con she/he/it el verbo lleva -s: goes.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "He don't like coffee.",
+   "errorIndex": 1,
+   "options": [
+    "doesn't",
+    "don't",
+    "isn't"
+   ],
+   "correct": "doesn't",
+   "fixed": "He doesn't like coffee.",
+   "explain": "Con he/she/it se usa doesn't, no don't.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "They was at home last night.",
+   "errorIndex": 1,
+   "options": [
+    "were",
+    "was",
+    "is"
+   ],
+   "correct": "were",
+   "fixed": "They were at home last night.",
+   "explain": "Con they el pasado de be es were.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "I am go to school today.",
+   "errorIndex": 2,
+   "options": [
+    "going",
+    "go",
+    "goes"
+   ],
+   "correct": "going",
+   "fixed": "I am going to school today.",
+   "explain": "Después de am va el verbo con -ing: going.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "She have two kids.",
+   "errorIndex": 1,
+   "options": [
+    "has",
+    "have",
+    "having"
+   ],
+   "correct": "has",
+   "fixed": "She has two kids.",
+   "explain": "Con she/he/it, have cambia a has.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "We doesn't work on Sundays.",
+   "errorIndex": 1,
+   "options": [
+    "don't",
+    "doesn't",
+    "isn't"
+   ],
+   "correct": "don't",
+   "fixed": "We don't work on Sundays.",
+   "explain": "Con we se usa don't, no doesn't.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "He work in a restaurant.",
+   "errorIndex": 1,
+   "options": [
+    "works",
+    "work",
+    "working"
+   ],
+   "correct": "works",
+   "fixed": "He works in a restaurant.",
+   "explain": "Con he/she/it el verbo lleva -s: works.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "I didn't went to work yesterday.",
+   "errorIndex": 2,
+   "options": [
+    "go",
+    "went",
+    "gone"
+   ],
+   "correct": "go",
+   "fixed": "I didn't go to work yesterday.",
+   "explain": "Después de didn't el verbo va en su forma base: go.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "She can speaks English.",
+   "errorIndex": 2,
+   "options": [
+    "speak",
+    "speaks",
+    "speaking"
+   ],
+   "correct": "speak",
+   "fixed": "She can speak English.",
+   "explain": "Después de can el verbo va sin -s: speak.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "My brother live in Queens.",
+   "errorIndex": 2,
+   "options": [
+    "lives",
+    "live",
+    "living"
+   ],
+   "correct": "lives",
+   "fixed": "My brother lives in Queens.",
+   "explain": "Con he/she/it el verbo lleva -s: lives.",
+   "kind": "conjugacion"
+  },
+  {
+   "wrong": "I am a very happy today.",
+   "errorIndex": 2,
+   "options": [
+    "",
+    "a",
+    "the"
+   ],
+   "correct": "",
+   "fixed": "I am very happy today.",
+   "explain": "Aquí sobra 'a': happy es adjetivo, no lleva a.",
+   "kind": "extra"
+  },
+  {
+   "wrong": "She is more taller than me.",
+   "errorIndex": 2,
+   "options": [
+    "",
+    "more",
+    "most"
+   ],
+   "correct": "",
+   "fixed": "She is taller than me.",
+   "explain": "Taller ya compara; 'more' sobra.",
+   "kind": "extra"
+  },
+  {
+   "wrong": "I want to to learn English.",
+   "errorIndex": 3,
+   "options": [
+    "",
+    "to",
+    "for"
+   ],
+   "correct": "",
+   "fixed": "I want to learn English.",
+   "explain": "Hay un 'to' de más; sobra el segundo.",
+   "kind": "extra"
+  },
+  {
+   "wrong": "He is a good good teacher.",
+   "errorIndex": 4,
+   "options": [
+    "",
+    "good",
+    "well"
+   ],
+   "correct": "",
+   "fixed": "He is a good teacher.",
+   "explain": "Hay un 'good' de más; sobra el segundo.",
+   "kind": "extra"
+  },
+  {
+   "wrong": "We are go to the store now.",
+   "errorIndex": 1,
+   "options": [
+    "",
+    "are",
+    "is"
+   ],
+   "correct": "",
+   "fixed": "We go to the store now.",
+   "explain": "Sobra 'are': con go solo basta.",
+   "kind": "extra"
+  },
+  {
+   "wrong": "I have a money for lunch.",
+   "errorIndex": 2,
+   "options": [
+    "",
+    "a",
+    "the"
+   ],
+   "correct": "",
+   "fixed": "I have money for lunch.",
+   "explain": "Money no lleva 'a'; sobra.",
+   "kind": "extra"
+  },
+  {
+   "wrong": "I learn English becouse I need it.",
+   "errorIndex": 3,
+   "options": [
+    "because",
+    "becouse",
+    "becase"
+   ],
+   "correct": "because",
+   "fixed": "I learn English because I need it.",
+   "explain": "Se escribe because, con au.",
+   "kind": "ortografia"
+  },
+  {
+   "wrong": "See you tomorow at work.",
+   "errorIndex": 2,
+   "options": [
+    "tomorrow",
+    "tomorow",
+    "tommorow"
+   ],
+   "correct": "tomorrow",
+   "fixed": "See you tomorrow at work.",
+   "explain": "Tomorrow lleva doble r.",
+   "kind": "ortografia"
+  },
+  {
+   "wrong": "My freind lives in the Bronx.",
+   "errorIndex": 1,
+   "options": [
+    "friend",
+    "freind",
+    "frend"
+   ],
+   "correct": "friend",
+   "fixed": "My friend lives in the Bronx.",
+   "explain": "Se escribe friend: i antes que e.",
+   "kind": "ortografia"
+  },
+  {
+   "wrong": "I go to shcool every day.",
+   "errorIndex": 3,
+   "options": [
+    "school",
+    "shcool",
+    "scool"
+   ],
+   "correct": "school",
+   "fixed": "I go to school every day.",
+   "explain": "Se escribe school, con ch.",
+   "kind": "ortografia"
+  },
+  {
+   "wrong": "My techer is very good.",
+   "errorIndex": 1,
+   "options": [
+    "teacher",
+    "techer",
+    "teachar"
+   ],
+   "correct": "teacher",
+   "fixed": "My teacher is very good.",
+   "explain": "Se escribe teacher, con ea.",
+   "kind": "ortografia"
+  },
+  {
+   "wrong": "I need mony for the train.",
+   "errorIndex": 2,
+   "options": [
+    "money",
+    "mony",
+    "monney"
+   ],
+   "correct": "money",
+   "fixed": "I need money for the train.",
+   "explain": "Se escribe money, con ey.",
+   "kind": "ortografia"
+  },
+  {
+   "wrong": "I English learn every day.",
+   "errorIndex": 1,
+   "options": [
+    "learn",
+    "learning",
+    "learns"
+   ],
+   "correct": "learn",
+   "fixed": "I learn English every day.",
+   "explain": "El verbo va antes del objeto: learn English.",
+   "kind": "orden"
+  },
+  {
+   "wrong": "She coffee drinks in the morning.",
+   "errorIndex": 1,
+   "options": [
+    "drinks",
+    "drink",
+    "drinking"
+   ],
+   "correct": "drinks",
+   "fixed": "She drinks coffee in the morning.",
+   "explain": "El verbo va antes del objeto: drinks coffee.",
+   "kind": "orden"
+  },
+  {
+   "wrong": "I a car have.",
+   "errorIndex": 1,
+   "options": [
+    "have",
+    "has",
+    "having"
+   ],
+   "correct": "have",
+   "fixed": "I have a car.",
+   "explain": "El verbo va antes del objeto: have a car.",
+   "kind": "orden"
+  },
+  {
+   "wrong": "He to work goes by train.",
+   "errorIndex": 1,
+   "options": [
+    "goes",
+    "go",
+    "going"
+   ],
+   "correct": "goes",
+   "fixed": "He goes to work by train.",
+   "explain": "El verbo va antes de to work: goes to work.",
+   "kind": "orden"
+  },
+  {
+   "wrong": "They soccer play on Sundays.",
+   "errorIndex": 1,
+   "options": [
+    "play",
+    "plays",
+    "playing"
+   ],
+   "correct": "play",
+   "fixed": "They play soccer on Sundays.",
+   "explain": "El verbo va antes del objeto: play soccer.",
+   "kind": "orden"
+  },
+  {
+   "wrong": "We dinner eat at seven.",
+   "errorIndex": 1,
+   "options": [
+    "eat",
+    "eats",
+    "eating"
+   ],
+   "correct": "eat",
+   "fixed": "We eat dinner at seven.",
+   "explain": "El verbo va antes del objeto: eat dinner.",
+   "kind": "orden"
+  },
+  {
+   "wrong": "I go to work in train.",
+   "errorIndex": 4,
+   "options": [
+    "by",
+    "in",
+    "on"
+   ],
+   "correct": "by",
+   "fixed": "I go to work by train.",
+   "explain": "Para transporte se dice by train.",
+   "kind": "preposicion"
+  },
+  {
+   "wrong": "She lives in Monday in Queens.",
+   "errorIndex": 2,
+   "options": [
+    "on",
+    "in",
+    "at"
+   ],
+   "correct": "on",
+   "fixed": "She lives on Monday in Queens.",
+   "explain": "Con días se usa on: on Monday.",
+   "kind": "preposicion"
+  },
+  {
+   "wrong": "The class starts in seven o'clock.",
+   "errorIndex": 3,
+   "options": [
+    "at",
+    "in",
+    "on"
+   ],
+   "correct": "at",
+   "fixed": "The class starts at seven o'clock.",
+   "explain": "Con la hora se usa at.",
+   "kind": "preposicion"
+  },
+  {
+   "wrong": "I work in Monday every week.",
+   "errorIndex": 2,
+   "options": [
+    "on",
+    "in",
+    "at"
+   ],
+   "correct": "on",
+   "fixed": "I work on Monday every week.",
+   "explain": "Con días se usa on: on Monday.",
+   "kind": "preposicion"
+  },
+  {
+   "wrong": "He arrived to New York yesterday.",
+   "errorIndex": 2,
+   "options": [
+    "in",
+    "to",
+    "at"
+   ],
+   "correct": "in",
+   "fixed": "He arrived in New York yesterday.",
+   "explain": "Se dice arrived in con ciudades.",
+   "kind": "preposicion"
+  },
+  {
+   "wrong": "She is good in English.",
+   "errorIndex": 3,
+   "options": [
+    "at",
+    "in",
+    "on"
+   ],
+   "correct": "at",
+   "fixed": "She is good at English.",
+   "explain": "Se dice good at para habilidades.",
+   "kind": "preposicion"
+  },
+  {
+   "wrong": "We wait to the bus every morning.",
+   "errorIndex": 2,
+   "options": [
+    "for",
+    "to",
+    "at"
+   ],
+   "correct": "for",
+   "fixed": "We wait for the bus every morning.",
+   "explain": "Se dice wait for.",
+   "kind": "preposicion"
+  },
+  {
+   "wrong": "I listen for music on the train.",
+   "errorIndex": 2,
+   "options": [
+    "to",
+    "for",
+    "at"
+   ],
+   "correct": "to",
+   "fixed": "I listen to music on the train.",
+   "explain": "Se dice listen to.",
+   "kind": "preposicion"
+  }
+ ],
+ "builds": [
+  {
+   "es": "Quiero aprender inglés.",
+   "en": "I want to learn English",
+   "alt": [
+    "I want to learn English"
+   ]
+  },
+  {
+   "es": "Trabajo en un restaurante.",
+   "en": "I work in a restaurant",
+   "alt": [
+    "I work in a restaurant"
+   ]
+  },
+  {
+   "es": "Vivo en Nueva York.",
+   "en": "I live in New York",
+   "alt": [
+    "I live in New York"
+   ]
+  },
+  {
+   "es": "Necesito un trabajo nuevo.",
+   "en": "I need a new job",
+   "alt": [
+    "I need a new job"
+   ]
+  },
+  {
+   "es": "Ella habla inglés muy bien.",
+   "en": "She speaks English very well",
+   "alt": [
+    "She speaks English very well"
+   ]
+  },
+  {
+   "es": "Voy al trabajo en tren.",
+   "en": "I go to work by train",
+   "alt": [
+    "I go to work by train"
+   ]
+  },
+  {
+   "es": "Tengo dos hijos pequeños.",
+   "en": "I have two small kids",
+   "alt": [
+    "I have two small kids",
+    "I have two little kids"
+   ]
+  },
+  {
+   "es": "¿Dónde está la estación?",
+   "en": "Where is the station",
+   "alt": [
+    "Where is the station"
+   ]
+  },
+  {
+   "es": "Quiero un café con leche.",
+   "en": "I want coffee with milk",
+   "alt": [
+    "I want coffee with milk",
+    "I want a coffee with milk"
+   ]
+  },
+  {
+   "es": "Mi hermano vive en Queens.",
+   "en": "My brother lives in Queens",
+   "alt": [
+    "My brother lives in Queens"
+   ]
+  },
+  {
+   "es": "Hoy estoy muy cansado.",
+   "en": "I am very tired today",
+   "alt": [
+    "I am very tired today",
+    "Today I am very tired"
+   ]
+  },
+  {
+   "es": "Ella trabaja todos los días.",
+   "en": "She works every day",
+   "alt": [
+    "She works every day"
+   ]
+  },
+  {
+   "es": "Necesito ayuda con esto.",
+   "en": "I need help with this",
+   "alt": [
+    "I need help with this"
+   ]
+  },
+  {
+   "es": "El tren llega a las siete.",
+   "en": "The train arrives at seven",
+   "alt": [
+    "The train arrives at seven"
+   ]
+  },
+  {
+   "es": "Quiero comprar una casa grande.",
+   "en": "I want to buy a big house",
+   "alt": [
+    "I want to buy a big house",
+    "I want to buy a large house"
+   ]
+  },
+  {
+   "es": "Mi madre cocina muy bien.",
+   "en": "My mother cooks very well",
+   "alt": [
+    "My mother cooks very well"
+   ]
+  },
+  {
+   "es": "Estudio inglés en la noche.",
+   "en": "I study English at night",
+   "alt": [
+    "I study English at night"
+   ]
+  },
+  {
+   "es": "No entiendo esta palabra.",
+   "en": "I do not understand this word",
+   "alt": [
+    "I do not understand this word",
+    "I don't understand this word"
+   ]
+  },
+  {
+   "es": "Él maneja un taxi amarillo.",
+   "en": "He drives a yellow taxi",
+   "alt": [
+    "He drives a yellow taxi"
+   ]
+  },
+  {
+   "es": "Vamos a la escuela mañana.",
+   "en": "We go to school tomorrow",
+   "alt": [
+    "We go to school tomorrow",
+    "We are going to school tomorrow"
+   ]
+  },
+  {
+   "es": "Tengo hambre y sed.",
+   "en": "I am hungry and thirsty",
+   "alt": [
+    "I am hungry and thirsty"
+   ]
+  },
+  {
+   "es": "La tienda abre a las nueve.",
+   "en": "The store opens at nine",
+   "alt": [
+    "The store opens at nine",
+    "The shop opens at nine"
+   ]
+  },
+  {
+   "es": "Quiero hablar con el gerente.",
+   "en": "I want to talk to the manager",
+   "alt": [
+    "I want to talk to the manager",
+    "I want to speak to the manager"
+   ]
+  },
+  {
+   "es": "Ella tiene un carro nuevo.",
+   "en": "She has a new car",
+   "alt": [
+    "She has a new car"
+   ]
+  },
+  {
+   "es": "Trabajamos juntos en la oficina.",
+   "en": "We work together in the office",
+   "alt": [
+    "We work together in the office"
+   ]
+  },
+  {
+   "es": "Necesito dinero para la renta.",
+   "en": "I need money for the rent",
+   "alt": [
+    "I need money for the rent",
+    "I need money for rent"
+   ]
+  },
+  {
+   "es": "El niño juega en el parque.",
+   "en": "The kid plays in the park",
+   "alt": [
+    "The kid plays in the park",
+    "The child plays in the park"
+   ]
+  },
+  {
+   "es": "Hoy hace mucho frío.",
+   "en": "It is very cold today",
+   "alt": [
+    "It is very cold today",
+    "Today it is very cold"
+   ]
+  },
+  {
+   "es": "Quiero viajar a mi país.",
+   "en": "I want to travel to my country",
+   "alt": [
+    "I want to travel to my country"
+   ]
+  },
+  {
+   "es": "Ella canta muy bonito.",
+   "en": "She sings very beautifully",
+   "alt": [
+    "She sings very beautifully"
+   ]
+  },
+  {
+   "es": "Aprendo algo nuevo cada día.",
+   "en": "I learn something new every day",
+   "alt": [
+    "I learn something new every day"
+   ]
+  },
+  {
+   "es": "Mi trabajo empieza muy temprano.",
+   "en": "My job starts very early",
+   "alt": [
+    "My job starts very early"
+   ]
+  },
+  {
+   "es": "No tengo tiempo hoy.",
+   "en": "I do not have time today",
+   "alt": [
+    "I do not have time today",
+    "I don't have time today"
+   ]
+  },
+  {
+   "es": "Ellos viven cerca de aquí.",
+   "en": "They live near here",
+   "alt": [
+    "They live near here",
+    "They live close to here"
+   ]
+  }
+ ],
+ "misspellings": [
+  {
+   "wrong": "becouse",
+   "right": "because"
+  },
+  {
+   "wrong": "tomorow",
+   "right": "tomorrow"
+  },
+  {
+   "wrong": "yestarday",
+   "right": "yesterday"
+  },
+  {
+   "wrong": "busines",
+   "right": "business"
+  },
+  {
+   "wrong": "goverment",
+   "right": "government"
+  },
+  {
+   "wrong": "diferent",
+   "right": "different"
+  },
+  {
+   "wrong": "importent",
+   "right": "important"
+  },
+  {
+   "wrong": "quesiton",
+   "right": "question"
+  },
+  {
+   "wrong": "anser",
+   "right": "answer"
+  },
+  {
+   "wrong": "mony",
+   "right": "money"
+  },
+  {
+   "wrong": "peopel",
+   "right": "people"
+  },
+  {
+   "wrong": "freind",
+   "right": "friend"
+  },
+  {
+   "wrong": "famly",
+   "right": "family"
+  },
+  {
+   "wrong": "shcool",
+   "right": "school"
+  },
+  {
+   "wrong": "techer",
+   "right": "teacher"
+  },
+  {
+   "wrong": "mornig",
+   "right": "morning"
+  },
+  {
+   "wrong": "evennig",
+   "right": "evening"
+  },
+  {
+   "wrong": "tonigth",
+   "right": "tonight"
+  },
+  {
+   "wrong": "realy",
+   "right": "really"
+  },
+  {
+   "wrong": "probaly",
+   "right": "probably"
+  },
+  {
+   "wrong": "rember",
+   "right": "remember"
+  },
+  {
+   "wrong": "understnad",
+   "right": "understand"
+  },
+  {
+   "wrong": "languge",
+   "right": "language"
+  },
+  {
+   "wrong": "englsih",
+   "right": "english"
+  },
+  {
+   "wrong": "houes",
+   "right": "house"
+  },
+  {
+   "wrong": "watter",
+   "right": "water"
+  },
+  {
+   "wrong": "hapy",
+   "right": "happy"
+  },
+  {
+   "wrong": "wrok",
+   "right": "work"
+  },
+  {
+   "wrong": "studnet",
+   "right": "student"
+  },
+  {
+   "wrong": "hospitel",
+   "right": "hospital"
+  }
+ ]
+}

@@ -9,6 +9,14 @@ Nota previa: 2026-11-28, ChatGPT, piloto.
 - Monetización: sin cobro nuevo; valor = retención y finalización del curso serio. KPI: episodios completados y regreso al día siguiente. Cache-bust `cine-env-1`. Pendiente: veredicto del fundador en iPhone (voz de explicación y sensación de compañía).
 Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
 
+## 2026-12-10 · Time Rush PvP: Combat Interaction Engine fase 2 completa (Muse)
+- Orden del fundador: «Implementa la fase 2 completa» tras fase 1 mergeada (PR #233) y desplegada en Render.
+- Qué: capa de contenido (721 palabras NGSL + audio kelo-audio 721/721 + curado: 131 verbos con pasado, 37 sinónimos, 48 antónimos, 10 categorías, 24 expresiones, 30 cadenas, 36 correcciones, 34 construcciones, 30 ortografías; generador reproducible con paridad src/site), intruso/dominó/corrección/construcción/audio, director rotando 9 mecánicas, Choque de Poderes como bloque especial (frente compartido, bonus 120), Combat Lab completo, capabilities v2 con degradación a fase 1.
+- Justicia: misma semilla, servidor autoritativo, idempotencia, vista sin respuestas, bot juega todo; battle/race/invitación/práctica/individual intactos.
+- Prueba: tests/pvp-combat 27/27, suite pvp-* 137/138 (1 fallo por activo ausente en layout parcial, ajeno), DOM real Chromium 390×844 10/10 mecánicas con capturas, auditor independiente pre-merge.
+- Comprador/valor/KPI: jugadores PvP; captación orgánica WhatsApp; coste $0; KPI revanchas/KO vs tiempo y veredicto iPhone. Gratis, Academy ≥80% gratuito.
+- Pendiente: Manual Deploy en Render para activar v2 (sin él se juega fase 1) y prueba física dos teléfonos; fase 3 adaptativa documentada.
+
 ## 2026-12-10 · Time Rush PvP: Combat Interaction Engine fase 1 (Muse)
 - Orden del fundador: aplicar el prompt maestro de combate al PvP conservando lo existente; estrella el tablero continuo de parejas.
 - Qué: modalidad `combat` 75 s (battle/race/invitación/práctica/individual intactos), motor puro de eventos COMBAT_* (`src/pvp/combat-engine.mjs`, copia idéntica en site/ para el Lab), parejas continuas palabra/oración EN↔ES con renovación en posición, objetivos por categoría real del corpus, clasificación por deslizamiento/toque, ¿coinciden?, director determinista por bloques, combos x1–x1.75, daño base 60/1000 HP, KO o vida al tiempo, revancha, bot de práctica por la misma vía autoritativa, lectura activa conservada, Combat Lab `?combat-lab=1`.

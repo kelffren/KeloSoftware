@@ -1,4 +1,4 @@
-# TIMERUSH COMBAT INTERACTION ENGINE — adaptado a PvP (fase 1)
+# TIMERUSH COMBAT INTERACTION ENGINE — adaptado a PvP (fase 1 + fase 2 completa)
 
 > Orden del fundador (2026-12-10): aplicar el prompt maestro de combate al
 > PvP existente conservando lo que ya tenemos. Prioridad: múltiples
@@ -167,3 +167,96 @@ golpe por acierto, para subir retención y revanchas. Coste $0 (mismo
 Render free + polling). KPI: revanchas por partida, partidas completadas
 por KO vs tiempo, y veredicto del fundador en iPhone con dos teléfonos.
 Sin cobros ni gasto activados.
+
+---
+
+## Fase 2 completa (2026-12-10, orden del fundador)
+
+### Capa de contenido
+
+Fuente única, sin duplicar a mano: `scripts/build-combat-content.mjs`
+genera `combat-content.json` idéntico en `src/pvp/` (Render) y
+`site/academy/time-rush/` (Combat Lab) desde:
+
+- `site/kelo-audio/words-data.js` — **721 palabras** NGSL-Spoken con audio
+  real 721/721 (`site/kelo-audio/`, 2.884 mp3). Significado corto = primer
+  sentido; ~589 parejas limpias tras excluir ambiguos.
+- `site/academy/time-rush/corpus.json` — 62 oraciones + 77 palabras de lección.
+- `src/pvp/combat-curated.json` — capa curada **editable**: 131 verbos con
+  pasado, 37 sinónimos, 48 antónimos, 10 categorías semánticas (103
+  palabras, sin solapes), 24 expresiones, 30 cadenas, 36 correcciones,
+  34 construcciones, 30 ortografías. Calidad sobre cantidad: todo
+  inequívoco en tablero, validado por tests.
+
+Para corregir un dato: edita la fuente y ejecuta
+`node scripts/build-combat-content.mjs` (`--check` verifica paridad).
+
+### Mecánicas nuevas (sobre el mismo motor de eventos)
+
+5. **OddOneOutCombat** — 6 tarjetas, un intruso (categoría / tiempo verbal
+   / ortografía), golpe crítico ×1.5 y explicación al resolverlo.
+6. **LanguageChainCombat** — dominó solo con relaciones validadas
+   (go→went→yesterday); distractores verbales para que ningún objeto
+   alternativo encaje; cada conexión golpea, cadena completa remata.
+7. **SentenceCorrectionCombat** — tocar el error = golpe 1; elegir la
+   corrección = golpe 2 ×1.5; oración correcta + explicación en español.
+8. **SentenceComboCombat** — cada palabra bien colocada golpea al
+   instante (×0.6); completar la oración remata; acepta variantes `alt`.
+9. **AudioMatchCombat** — audio real de kelo-audio (palabra o frase),
+   tocar el significado entre 6 opciones; reescuchar gratis con 🔊, un
+   solo audio a la vez en el cliente. La vista pública lleva un token
+   opaco (la ruta del mp3 ES la palabra: en/kill.mp3 filtraría la
+   respuesta); el servidor resuelve token→archivo en
+   `GET /pvp-api/combat-audio/:token` solo para salas vivas.
+10. **PowerClashCombat (Choque de Poderes)** — bloque especial único en el
+    bloque 5: tablero de parejas con frente compartido en el servidor;
+    cada acierto empuja el frente, el fallo lo retrocede, el primero en
+    conectar 3 gana +120 de daño bonus (una sola vez). El Choque clásico
+    del duelo (secuencia de preguntas) no se tocó.
+
+La fase 1 se enriqueció con el contenido: parejas presente↔pasado,
+sinónimo, antónimo y expresión; objetivos por categoría semántica y por
+verbos en pasado; clasificación presente/pasado y verbo/sustantivo;
+¿coinciden? de pasado y sinónimos. El director rota las **9 mecánicas**
+por bloques cortos (parejas siempre abre, sin repetir seguidas, Choque
+una vez), conservando vida/combo y registrando dominio
+vocabulario×mecánica también en las nuevas. El bot de práctica las juega
+todas por la misma vía autoritativa.
+
+### Despliegue Pages ↔ Render (v2)
+
+`GET /pvp-api/capabilities` anuncia `combat: 2`. Si Pages publica antes
+que Render, el cliente detecta servidor v1 y **sigue jugando el combate
+de fase 1** con aviso (sus tableros se pintan igual); sin capacidad,
+cae al duelo clásico como antes. Para activar la fase 2 en producción:
+Manual Deploy en Render (`kelo-software-inbox`, Deploy latest commit).
+
+### Pruebas fase 2
+
+- `tests/pvp-combat.test.mjs` 29/29: contenido/paridad, director 9+Choque,
+  variaciones de parejas, intruso único+crítico+explicación (100
+  semillas), dominó remata, corrección dos golpes, construcción golpe por
+  palabra, audio con token opaco sin fuga, Choque sincronizado con bonus
+  único, alcance con config real (Choque en 60/60 batallas simuladas al
+  75%, ~5,9 mecánicas por batalla), misma semilla = mismos tableros,
+  inválida sin daño, más toda la
+  suite de fase 1 (solubilidad 200 semillas, servidor autoritativo,
+  idempotencia, KO/tiempo/revancha).
+- DOM real Chromium 390×844 con clics sobre el tablero real: 10/10
+  mecánicas golpean, sin scroll extra; capturas por mecánica.
+
+### Qué sigue (fase 3)
+
+Director adaptativo por rendimiento, introducción guiada de palabras
+nuevas antes de exigirlas, equilibrio fino tras partidas reales en
+iPhone, y variaciones con foto cuando exista ese activo. Sin animaciones
+nuevas: los personajes reaccionan por eventos, como pidió el prompt.
+
+### Auditoría independiente y rebalanceo
+
+El auditor dictó NO APTO con 3 bloqueantes, todos corregidos antes del
+merge: (B1) con daño 60 el KO caía en el bloque 2 y el Choque/mecánicas
+eran inalcanzables → daño base 30, bloques cortos, Choque en el bloque 3
+y test de alcance con config real; (B2) la ruta del mp3 filtraba la
+palabra → token opaco resuelto en servidor; (B3) el Choque era carrera
+asíncrona → entrada sincronizada que arrastra a ambos al frente.
