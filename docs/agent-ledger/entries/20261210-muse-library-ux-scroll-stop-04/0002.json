@@ -1,0 +1,47 @@
+{
+  "task": "20261210-muse-library-ux-scroll-stop-04",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/library-ux-scroll-stop-04",
+  "base": "9e33a2447b0f80f61fa2f747d51e0c25323a4482",
+  "paths": [
+    "site/kelobiblioteca/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-library-ux-scroll-stop-04/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-library-ux-scroll-03/0002"
+  ],
+  "version": 1,
+  "type": "FINISH",
+  "summary": "Parada exacta publicada: el auto-scroll de la landing ahora termina con los 3 pasos + «Tu nombre» + «Tu correo» a la vista bajo la cabecera, el encuadre exacto de la captura del fundador. Todo lo demás de la guía UX (PR #179) intacto.",
+  "changes": [
+    "index.html: el bloque de pasos dentro de la tarjeta del formulario lleva id=\"formSteps\"",
+    "index.html: scrollToFormSlow ancla ahora en #formSteps (fallback: la tarjeta) con offset = alto real de la cabecera fija .top + 10 px; fuera el destino anterior (tope de la tarjeta a 84 px o centrado), que escondía los pasos o dejaba campos fuera del encuadre pedido",
+    "index.html: comentario de la guía actualizado con el destino exacto y su motivo (captura del fundador, 2026-12-09)",
+    "docs/PROJECT_MEMORY.md: registro de la tarea"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/library-delivery.test.mjs",
+      "result": "PASS",
+      "evidence": "19/19 PASS"
+    },
+    {
+      "command": "node --check del script inline de site/kelobiblioteca/index.html (extraído)",
+      "result": "PASS",
+      "evidence": "sin errores de sintaxis; id formSteps y código de ancla presentes en el HTML"
+    },
+    {
+      "command": "node --check site/kelobiblioteca/entrega.mjs",
+      "result": "PASS",
+      "evidence": "sin errores de sintaxis (archivo no modificado)"
+    }
+  ],
+  "next": "Merge a main y verificación de lo servido en GitHub Pages; prueba física del fundador en su iPhone para confirmar el encuadre.",
+  "seq": 2,
+  "time": "2026-12-10T02:47:48.000Z",
+  "previous": "c1dfe7edaf95198bf8303f2a1c84118300b82dd1c994ed573329450e613daeab"
+}
