@@ -9,13 +9,13 @@
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font)}
-#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font)}
+#app{max-width:520px;margin:0 auto;height:100%;min-height:100%;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
 button{font:inherit;cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.55}
 
 /* Barra superior y navegación */
-.kl-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(250,246,237,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.kl-top{flex:none;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(250,246,237,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .kl-logo{font-weight:900;letter-spacing:.06em;color:var(--ink)}
 .kl-logo em{font-style:normal;color:var(--gold)}
 .kl-stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -23,10 +23,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .kl-chip-gems{color:var(--gold);border-color:var(--gold-soft);background:#FFFDF6}
 .kl-heart{color:#D6455B;font-size:13px}
 .kl-heart.is-empty{color:#D8D2C2}
-.kl-nav{position:sticky;bottom:0;z-index:5;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.kl-nav{flex:none;z-index:5;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .kl-nav-btn{flex:1;display:grid;justify-items:center;gap:2px;padding:7px 2px;border:0;border-radius:14px;background:none;color:var(--ink-soft);font-size:11px;font-weight:700}
 .kl-nav-btn.is-active{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.kl-main{flex:1;padding:16px 14px 24px}
+.kl-main{flex:1;min-height:0;overflow:auto;padding:16px 14px 24px;-webkit-overflow-scrolling:touch}
 .kl-screen{display:grid;gap:14px;align-content:start}
 
 /* Kelffren, tu compañero */
@@ -44,10 +44,11 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .kl-scene{color:var(--gold);font-weight:700}
 .kl-note{font-size:12px;color:var(--ink-soft);text-align:center;margin:0}
 .kl-progress-line{margin:0;font-size:13px;color:var(--ink-soft)}
-.kl-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:13px 18px;font-weight:800;font-size:15px}
-.kl-btn-primary{background:var(--ink);color:#fff;border-color:var(--ink)}
-.kl-btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
-.kl-btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.kl-btn{border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink);border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;min-height:52px}
+.kl-btn-primary{background:var(--ink);color:#fff;border-color:#1a2a20;border-bottom-color:#101910}
+.kl-btn-gold{background:var(--gold);color:#fff;border-color:#8C7348;border-bottom-color:#6E5A38}
+.kl-btn-danger{background:var(--danger);color:#fff;border-color:#8E2E29;border-bottom-color:#6E221E}
+.kl-btn:active{transform:translateY(2px);border-bottom-width:2px}
 .kl-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kl-mini{gap:4px;padding:14px}
 .kl-mini span{font-size:13px;color:var(--ink-soft)}
@@ -59,9 +60,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .kl-unit-head h2{margin:0;font-size:18px}
 .kl-unit-head p{margin:4px 0 0;opacity:.85;font-size:13px}
 .kl-unit-num{background:var(--gold);color:#fff;font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;white-space:nowrap}
-.kl-path{display:grid;gap:12px;padding:14px 4px}
-.kl-node-row{display:flex;align-items:center;gap:12px;transform:translateX(calc(var(--off)*26px))}
-.kl-node{width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;font-size:22px;flex:none;box-shadow:0 4px 0 rgba(38,61,48,.25)}
+.kl-path{display:flex;flex-direction:column;align-items:center;gap:22px;padding:18px 0 8px}
+.kl-node-row{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;transform:translateX(calc(var(--off)*48px))}
+.kl-node{width:74px;height:74px;border-radius:50%;border:0;border-bottom:5px solid rgba(22,34,28,.28);display:grid;place-items:center;font-size:24px;flex:none}
+.kl-node-label{display:grid;text-align:center;max-width:160px}
 .kl-node.is-done{background:var(--gold);color:#fff}
 .kl-node.is-current{background:var(--ink);color:#fff;animation:kl-pulse 1.6s ease-in-out infinite}
 .kl-node.is-locked{background:#E3DCC8;color:#9A917B;box-shadow:none}
@@ -87,10 +89,11 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .kl-fon-inline{color:var(--gold);font-weight:700}
 .kl-listen{justify-self:start;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:800}
 .kl-options{display:grid;gap:10px}
-.kl-option{text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16px;font-weight:600;color:var(--ink)}
-.kl-option.is-selected{border-color:var(--ink);background:#F2EFE3}
-.kl-option.is-correct{border-color:var(--ok);background:#EAF5EE}
-.kl-option.is-wrong{border-color:var(--danger);background:#FAECEA}
+.kl-option{text-align:left;background:#fff;border:2px solid #E4D9C4;border-bottom-width:4px;border-radius:16px;padding:16px 16px;min-height:56px;font-size:17px;font-weight:800;color:var(--ink)}
+.kl-option.is-selected{border-color:var(--ink);background:#F4F0E4}
+.kl-option.is-correct{border-color:var(--ok);background:#E7F6EC}
+.kl-option.is-wrong{border-color:var(--danger);background:#FDECEA}
+.kl-option:active{transform:translateY(2px);border-bottom-width:2px}
 .kl-tf{grid-template-columns:1fr 1fr}
 .kl-tf .kl-option{text-align:center}
 .kl-input{width:100%;font-size:17px;padding:14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}

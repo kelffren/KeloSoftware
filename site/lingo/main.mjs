@@ -6,7 +6,7 @@
 // Regla KELO de lectura activa: al acertar, la respuesta correcta se lee en voz
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
-import { COURSE, ALL_EXERCISES, checkAnswer, spokenAnswer } from './content.mjs';
+import { COURSE, ALL_EXERCISES, MEMORY_ROUNDS, checkAnswer, spokenAnswer } from './content.mjs';
 import * as E from './engine.mjs';
 import * as R from './render.mjs';
 import { reactionFor, companionHTML } from './companion.mjs';
@@ -21,6 +21,7 @@ let persistent = E.saveState(storage, state);
 const save = () => { persistent = E.saveState(storage, state) && persistent; };
 const sounds = createSounds(window, { muted: () => state.muted === true });
 const exerciseById = new Map(ALL_EXERCISES.map(e => [e.id, e]));
+for (const round of MEMORY_ROUNDS) exerciseById.set(round.id, round);
 const lessonById = new Map(COURSE.units.flatMap(u => u.lessons.map(l => [l.id, { lesson: l, unit: u }])));
 
 let view = 'home';
@@ -55,6 +56,15 @@ function startLesson(lessonId) {
   speakPrompt();
 }
 
+function startMemory() {
+  if (!E.canStartLesson(state)) { show(R.noHeartsHTML(state)); return; }
+  session = {
+    queue: MEMORY_ROUNDS.map(round => round.id), index: 0, lessonId: null, unitId: null,
+    practice: true, review: false, memory: true, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {},
+  };
+  paintExercise();
+  speakPrompt();
+}
 function startReview() {
   const ids = E.dueReviews(state).map(id => exerciseById.has(id) ? id : null).filter(Boolean).slice(0, 10);
   if (!ids.length) { go('review'); return; }
@@ -161,7 +171,7 @@ function finishSession(outOfHearts = false) {
   const total = s.queue.length ? Math.max(1, new Set(s.queue).size) : 1;
   const accuracy = Math.round(100 * s.correctFirst / total);
   show(R.resultHTML(state, {
-    lessonId: s.lessonId || 'review', practice: s.practice, xp: s.xp, gems,
+    lessonId: s.lessonId || (s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, xp: s.xp, gems,
     accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted,
   }, new Date()));
   if (outOfHearts) {
@@ -182,6 +192,7 @@ root.addEventListener('click', ev => {
   if (action === 'go') go(btn.dataset.view);
   else if (action === 'start-lesson') startLesson(btn.dataset.lesson);
   else if (action === 'start-review') startReview();
+  else if (action === 'start-memory') startMemory();
   else if (action === 'exit-lesson') { session = null; go('path'); }
   else if (action === 'listen') speakPrompt();
   else if (action === 'check') doCheck();

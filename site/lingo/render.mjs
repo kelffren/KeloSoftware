@@ -54,7 +54,8 @@ export function homeHTML(state, course, now = new Date()) {
       <p class="kl-eyebrow">Tu camino · ${esc(course.title)}</p>
       <h1>${doneCount === 0 ? 'Empieza tu primera lección' : 'Sigue donde ibas'}</h1>
       <p class="kl-muted">${esc(current.unit.title)} · <b>${esc(current.lesson.title)}</b><br><span class="kl-scene">${esc(current.lesson.scene)}</span></p>
-      <button class="kl-btn kl-btn-primary" data-action="start-lesson" data-lesson="${current.lesson.id}">Continuar lección</button>
+      <button class="kl-btn kl-btn-primary" data-action="start-lesson" data-lesson="${current.lesson.id}">Continuar</button>
+      <button class="kl-btn kl-btn-gold" data-action="start-memory">Memoria · 89 rondas</button>
       <p class="kl-progress-line">${doneCount} de ${states.length} lecciones completadas · ${state.xp} XP en total</p>
     </div>
     <div class="kl-grid2">
@@ -179,7 +180,7 @@ export function resultHTML(state, summary, now = new Date()) {
     : `<div class="kl-card"><h3>Sin errores</h3><p class="kl-muted">Nada que repasar de esta lección. Limpio.</p></div>`;
   const body = `<section class="kl-screen kl-result">
     ${companionHTML(reaction)}
-    <h1>${summary.practice ? '¡Práctica completada!' : '¡Lección completada!'}</h1>
+    <h1>${summary.memory ? '¡89 rondas de memoria!' : summary.practice ? '¡Práctica completada!' : '¡Lección completada!'}</h1>
     <div class="kl-results">
       <div class="kl-result-card is-xp"><span>XP ganada</span><b>+${summary.xp}</b></div>
       <div class="kl-result-card is-acc"><span>Precisión</span><b>${summary.accuracy}%</b></div>

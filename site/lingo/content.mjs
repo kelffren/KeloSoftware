@@ -263,3 +263,43 @@ export function spokenAnswer(exercise) {
   if (exercise.answer && typeof exercise.answer === 'string') return exercise.answer;
   return '';
 }
+
+/** 89 rondas de memoria: una palabra real del curso, tres señuelos, siempre las mismas. */
+export const MEMORY_COUNT = 89;
+export const MEMORY_ROUNDS = (() => {
+  const bank = [];
+  const seen = new Set();
+  for (const lesson of ALL_LESSONS) {
+    for (const word of lesson.words) {
+      const key = word.en.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      bank.push({ ...word, lessonId: lesson.id });
+    }
+  }
+  const rounds = [];
+  for (let i = 0; i < MEMORY_COUNT; i++) {
+    const word = bank[i % bank.length];
+    const decoys = [];
+    let step = 1;
+    while (decoys.length < 3) {
+      const other = bank[(i + step * 5) % bank.length];
+      if (other.es !== word.es && !decoys.some(item => item.es === other.es)) decoys.push(other);
+      step += 1;
+    }
+    const options = shuffled([
+      { text: word.es, correct: true },
+      ...decoys.map(item => ({ text: item.es, correct: false })),
+    ], `memoria-${i + 1}-${word.en}`);
+    rounds.push({
+      id: `mem-${String(i + 1).padStart(3, '0')}`,
+      type: 'SELECT',
+      lessonId: word.lessonId,
+      question: `Memoria ${i + 1} de ${MEMORY_COUNT}. ¿Qué significa «${word.en}»?`,
+      say: word.en,
+      fon: word.fon,
+      options,
+    });
+  }
+  return rounds;
+})();
