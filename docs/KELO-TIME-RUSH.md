@@ -621,3 +621,185 @@ silencio de efectos no la apaga, y si falla nunca bloquea el juego.
 - El jefe y la SUPERNOVA son por jugador (cada uno en su partida): es
   posible que solo uno de los dos se cruce con el jefe si el otro responde
   menos de 12 preguntas. Es justo: mismo examen, distinto ritmo.
+
+## «Batalla a muerte» — paquete de guerra del PvP (Duelo Relámpago + Carrera Time Rush)
+
+Orden del fundador (2026-12-10): que la batalla **se sienta a muerte** y den
+ganas de ganar, metiendo 80 mejoras de presencia, daño, tensión, sonido y
+micro-interacción. Todo el paquete es **escenografía audiovisual y
+competitiva**: ninguna mejora cambia reglas, puntos ni progreso, y se
+respetan las líneas del modo ético — sin apuestas, sin pérdidas de
+progreso ni de monedas, sin humillación, sin recompensas aleatorias
+nuevas y sin presión comercial. El aprendizaje sigue mandando: la
+**lectura activa al acierto no se ha tocado** (sigue sonando la respuesta
+correcta con la KELO Audio Library en el instante del acierto, en ambas
+modalidades, y el silencio de efectos no la apaga porque es la lección).
+
+La única pieza de servidor es la **muerte súbita** (`src/pvp/engine.mjs`);
+todo lo demás vive en el cliente (`pvp.mjs` + `pvp.css`), alimentado por
+lo que el estado del servidor ya exponía (puntaje, aciertos, respondidas,
+pregunta actual, fuego y energía del rival). Nada de bots ni datos
+inventados: cada efecto nace de un evento real del poll o de la respuesta
+del servidor.
+
+### Catálogo de las 80 mejoras
+
+#### A. Presencia del rival (1–15)
+
+1. **Pantalla VS pre-batalla**: avatares enfrentados en la cuenta atrás que chocan al encontrarse (animación de choque). — Implementada
+2. **Avatar del rival siempre visible en el HUD**, con marco que reacciona a los eventos. — Implementada
+3. **Pulso en el avatar del rival cuando acierta**, detectado por el poll (suben sus aciertos/puntos). — Implementada
+4. **Destello rojo en el marco del rival cuando falla** (responde sin acertar: suben sus respondidas, no sus aciertos). — Implementada
+5. **Ritmo del rival en vivo**: respuestas por minuto calculadas del poll. — Implementada
+6. **Diferencia de puntos en vivo** (+120 / −80) con color: verde si mandas, rojo si manda el rival. — Implementada
+7. **Flecha de quién va ganando** (▲ a tu favor / ▼ en contra) junto a la diferencia. — Implementada
+8. **El rival tiene nombre en los eventos**: «¡María te superó!», «Lo dio María», «Ritmo de María…». — Implementada
+9. **El avatar del líder se agranda** ligeramente y su lado del HUD se tiñe dorado. — Implementada
+10. **Silueta con «?»** en el lobby mientras el invitado no entra. — Implementada
+11. **Latido de conexión con milisegundos aproximados** del último poll («señal ≈123 ms») junto al punto de conexión. — Implementada
+12. **Barra de preguntas del rival como «sombra»** que avanza en Carrera (además de la tuya). — Implementada
+13. **Mini-mapa de carrera**: 40 casillas × 2 corredores que se pintan al avanzar (verde tú, rosa el rival, blanca parpadeante en la casilla actual). — Implementada
+14. **Marcador de «asaltos» en el Duelo**: preguntas respondidas por cada uno, siempre a la vista. — Implementada
+15. **Avisos de guerra de Carrera**: «¡María se enfrenta al JEFE!» cuando el rival llega a 12 respuestas y «¡María logró una SUPERNOVA!» cuando su energía se reinicia tras un acierto. — Implementada
+
+#### B. Combate y daño (16–30)
+
+16. **Barras de VIDA «tug-of-war»**: una sola barra dividida que se mueve con la diferencia de puntos. — Implementada
+17. **Números de HP derivados y honestos**: HP = 1000 ± diferencia/2 (mínimo 0) para cada jugador. — Implementada
+18. **«K.O. TÉCNICO» solo como texto** si la diferencia llega a ±1000: anuncia, pero **nunca corta la partida**; el final lo decide el reloj del servidor. — Implementada
+19. **Números de daño flotantes**: tus puntos vuelan como golpe (⚔️ N) sobre el avatar del rival al acertar. — Implementada
+20. **Golpe crítico visual**: respuesta perfecta = flash y banner dorados «¡CRÍTICO!» con partículas doradas. — Implementada
+21. **Sacudida de pantalla pequeña al recibir «daño»** (el rival acierta), desactivada con `prefers-reduced-motion`. — Implementada
+22. **Viñeta roja breve y persistente** en los bordes cuando vas perdiendo por más de 200 puntos. — Implementada
+23. **Flash verde al remontar**: destello verde en los bordes en el instante del sorpasso. — Implementada
+24. **Partículas al acertar**: explosión ligera de DOM sobre la opción correcta (sin canvas, rendimiento móvil primero). — Implementada
+25. **Estela de fuego según combo/fuego**: el combo ≥3 arde con resplandor CSS y el multiplicador de Carrera brilla con el color de su fuego. — Implementada
+26. **Contador de «golpes» de cada uno**: aciertos tuyos y del rival junto a los asaltos. — Implementada
+27. **Sonido de impacto con pitch por racha**: cada acierto suena más agudo según tu combo. — Implementada
+28. **Golpe final distinto**: el acierto que cierra la partida suena con tambor + campana, diferente a todos los demás. — Implementada
+29. **Su acierto también se oye como amenaza**: tono grave cuando el rival suma (ver también 63). — Implementada
+30. **Marco dorado del líder**: el lado del HUD de quien va ganando se ilumina; cambia de manos en vivo. — Implementada
+
+#### C. Tensión temporal (31–42)
+
+31. **Cuenta atrás 3-2-1 con zoom y golpe de tambor** en cada número (y tambor mayor en el «¡TIME RUSH!»). — Implementada
+32. **Últimos 10 s: reloj gigante pulsante** en rojo (clase de peligro sobre el cronómetro). — Implementada
+33. **Últimos 10 s: el borde de la pantalla respira en rojo** (viñeta animada). — Implementada
+34. **Últimos 10 s: tick sonoro cada segundo.** — Implementada
+35. **Últimos 5 s: latido + vibración corta por segundo** (si el dispositivo lo permite). — Implementada
+36. **Cámara lenta falsa al acabar**: congelamiento de 650 ms con «¡TIEMPO!» antes de los resultados. — Implementada
+37. **Aviso de mitad de partida**: «¡MITAD DE PARTIDA!» con tambor al cruzar el 50 % del reloj. — Implementada
+38. **«¡CUERPO A CUERPO!»**: si la diferencia es <50 en los últimos 10 s, banner y borde dorado. — Implementada
+39. **Racha de remontada**: pasar de perder a ganar dispara fanfarria y «¡REMONTADA!». — Implementada
+40. **«¡VICTORIA APLASTANTE!»** al ganar por más de 500 (celebración, no humillación: habla de tu victoria, no del rival). — Implementada
+41. **«¡POR UN PELO!»** al perder por menos de 50: la derrota se presenta como casi-victoria que pide revancha. — Implementada
+42. **La muerte súbita también aprieta el reloj**: sus 15 s heredan ticks, latido y viñeta de los últimos segundos. — Implementada
+
+#### D. Muerte súbita — servidor (43–47)
+
+43. **Activación justa**: al expirar el tiempo reglamentario con empate exacto **y partida viva** (alguien respondió en los últimos 10 s), la sala pasa al estado `suddendeath` durante 15 s. El empate con la partida dormida se cierra como empate de siempre: no se resucitan batallas muertas. — Implementada
+44. **La misma pregunta para los dos**: el desempate usa el índice mayor del mazo y quien iba detrás salta a ese índice (sus estadísticas no cambian; solo se iguala el examen final). — Implementada
+45. **El primer acierto gana al instante**; fallar no avanza de pregunta pero **bloquea 3 s** al que falla (y solo a él), dejando al rival libre para ganar. — Implementada
+46. **Si nadie acierta en 15 s, gana la mayor precisión**; si también empata, empate final honesto. Los resultados marcan `winnerReason: 'suddendeath'`. — Implementada
+47. **Cliente de muerte súbita**: anuncio a lo grande con tambores y vibración, banner permanente con la cuenta del bloqueo propio, y reloj de 15 s en el HUD. — Implementada
+
+#### E. Resultados y revancha (48–60)
+
+48. **Confeti de victoria** al ganar (lluvia CSS ligera). — Implementada
+49. **Confeti denso en victoria aplastante** (margen ≥500): más piezas, misma lluvia. — Implementada
+50. **Trofeo animado** que flota en la pantalla de resultados. — Implementada
+51. **«Momento decisivo»**: con el historial de puntajes del poll se calcula el segundo en que el ganador tomó la ventaja y no la soltó. — Implementada
+52. **Momento decisivo de reserva**: sin historial suficiente, se muestra la mejor racha de cada uno (dato real del resumen del servidor). — Implementada
+53. **Comparativa golpe a golpe**: precisión, aciertos/respondidas, tiempo medio, mejor combo (y fuego máximo en Carrera) frente a frente. — Implementada
+54. **Revancha con presión social sana**: si tu rival vota revancha, su aviso y el botón pulsan en dorado: «¡Tu rival quiere revancha!». — Implementada
+55. **Racha de victorias de la sesión en resultados**: «Contra María vas 2-1 en esta sesión» (sessionStorage, por rival). — Implementada
+56. **La misma racha en el lobby**: antes de la revancha ves cómo va vuestra serie de la sesión. — Implementada
+57. **Compartir resultado por WhatsApp** con texto guerrero según el resultado («Te gané 850-720 en el Duelo Relámpago de KELO… ¿te atreves?», variante de derrota con revancha y variante de empate). — Implementada
+58. **Frase de cierre según el resultado**: 3 variantes rotando para victoria, derrota y empate, siempre en tono deportivo y sin humillar. — Implementada
+59. **En derrota, «Repasar mis errores» va primero** y como botón principal: el aprendizaje manda incluso perdiendo. — Implementada
+60. **Titular de guerra en resultados**: «¡Ganada en MUERTE SÚBITA!», «¡VICTORIA APLASTANTE!», «¡POR UN PELO!» o «Nadie cedió ni un milímetro», según lo que pasó de verdad. — Implementada
+
+#### F. Audio y háptica (61–70)
+
+61. **Tambores de guerra en el lobby** cuando ambos jugadores están listos (dos golpes, una vez por partida). — Implementada
+62. **Golpe por acierto con pitch por racha** (ver 27): la racha se oye subir. — Implementada
+63. **Sonido grave de amenaza** cuando el rival acierta. — Implementada
+64. **Subida de tensión sonora** en los últimos 10 s (ticks) y 5 s (latido). — Implementada
+65. **Fanfarria de victoria**: arpegio ascendente de 5 notas. — Implementada
+66. **Sonido de derrota sobrio**: tres notas descendentes suaves, sin burla ni estridencia. — Implementada
+67. **Click de UI** en los botones del PvP. — Implementada
+68. **El toggle de silencio lo silencia TODO** lo de guerra (tambores, golpes, fanfarrias): una sola puerta, `beep()`. La única excepción es la lectura activa al acierto, que es la lección y sigue la regla del fundador. — Implementada
+69. **Volumen maestro constante**: los niveles de ganancia son fijos y moderados; la intensidad la dan timbre y ritmo, nunca un volumen que tape las oraciones en inglés. — Implementada
+70. **Háptica con criterio**: vibración en cuenta atrás, sorpasso, muerte súbita y últimos 5 s; nada con `prefers-reduced-motion`. — Implementada
+
+#### G. Micro-interacciones (71–80)
+
+71. **Botones con muelle (spring)** al pulsar: rebote físico suave en todos los botones del PvP. — Implementada
+72. **Las opciones «golpean» al elegirlas**: escala + flash instantáneos al toque. — Implementada
+73. **La correcta explota en partículas** (ver 24; doradas si fue perfecta). — Implementada
+74. **La incorrecta «se rompe»**: vibración visual con rotación de grieta (CSS) además del temblor clásico. — Implementada
+75. **Combo con llamas CSS** a partir de racha 3 (resplandor parpadeante). — Implementada
+76. **El multiplicador crece físicamente** con el fuego en Carrera (escala por nivel). — Implementada
+77. **Barra de tiempo con el borde «quemado»**: el extremo que avanza lleva brillo rojizo, como una mecha. — Implementada
+78. **La pregunta entra con slide** y su número se presenta como **«ASALTO N»**. — Implementada
+79. **Tu avatar celebra al acertar (bounce) y tiembla al fallar.** — Implementada
+80. **Las casillas del mini-mapa se pintan al avanzar** ambos corredores (ver 13), con la casilla actual pulsando. — Implementada
+
+**Conteo: 80 ítems — 80 implementadas, 0 dejadas a medias dentro del
+catálogo.** Lo que sigue NO forma parte de las 80 y queda anotado como
+fase 2, con su porqué:
+
+- **Aviso «¡El rival derrotó al JEFE!»**: el estado público no expone la
+  vida del jefe del rival (solo la propia, en la respuesta de cada
+  respuesta); anunciarlo exigiría exponer `bossHp` del rival en
+  `publicPlayer`. El aviso de *aparición* del jefe rival (ítem 15) sí es
+  exacto: el jefe aparece tras su respuesta nº 12.
+- **Perfectos del rival en la comparativa**: el resumen del servidor no
+  trae el conteo de perfectos por jugador; la comparativa usa los campos
+  reales que sí trae (ítem 53).
+- **Fantasma histórico de la mejor marca del rival**: no hay datos
+  históricos persistidos por rival (las salas son efímeras a propósito);
+  el registro de sesión (ítems 55-56) cubre la memoria dentro de la
+  sesión sin inventar marcas.
+- **HP que corta la partida antes de tiempo**: descartado por diseño, no
+  por fase: el reloj del servidor es el único juez del final (ítem 18).
+
+### Reglas éticas respetadas
+
+- Sin apuestas, sin monedas en juego, sin pérdidas de progreso ni de
+  conocimientos: el HP es una visualización de la ventaja, no un recurso.
+- Sin humillación: los textos celebran tu victoria o enmarcan la derrota
+  como casi-victoria con aprendizaje («¡POR UN PELO!», errores primero).
+- Sin recompensas aleatorias nuevas: la puntuación es exactamente la de
+  antes en ambas modalidades; la muerte súbita no da puntos extra, solo
+  desempata con la misma pregunta.
+- Sin presión comercial: nada del paquete vende nada; compartir el
+  resultado es opcional y lo escribe el propio jugador.
+- Accesibilidad: `prefers-reduced-motion` apaga sacudidas, partículas,
+  confeti, congelamiento y vibraciones; el volumen es constante y
+  moderado y nunca tapa la lectura de las oraciones.
+
+### Pruebas
+
+- Suites anteriores intactas: `tests/pvp-engine.test.mjs` 15/15 y
+  `tests/pvp-race.test.mjs` 12/12 (27/27 en total), incluida la prueba de
+  empate clásico, que sigue cerrando como `finished` con
+  `winnerReason: 'score'`: sus respuestas ocurren al principio y la
+  partida llega «dormida» al final, así que la muerte súbita no se activa.
+- Nueva suite `tests/pvp-war.test.mjs` (11 pruebas) para la muerte
+  súbita: activación con empate vivo, misma pregunta con salto al índice
+  mayor, primer acierto que gana y marca `winnerReason`, bloqueo de 3 s
+  solo para quien falla (con reintento rechazado y desbloqueo a los 3 s),
+  expiración por precisión, empate final si la precisión también empata,
+  empate dormido sin muerte súbita, no-empate sin muerte súbita, muerte
+  súbita en Carrera y abandono durante el desempate.
+- Cliente verificado con `node --check` sobre `pvp.mjs`.
+
+### Despliegue
+
+El mismo **Manual Deploy en Render (`kelo-software-inbox`)** que está
+pendiente activa a la vez el Duelo Relámpago, la Carrera y este paquete
+de guerra (la parte de servidor es solo el motor actualizado; el cliente
+llega solo por GitHub Pages). Sin despliegue nuevo adicional, sin
+migraciones nuevas: `winnerReason` viaja en el resultado existente y la
+persistencia best-effort lo ignora si su tabla no lo conoce.

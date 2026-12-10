@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "task": "20261210-muse-kelffren-animado-merge-01",
+  "seq": 2,
+  "time": "2026-12-10T06:28:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "6b3f49f2c1b636bc46b71c5fdbf1e716497d7b1ea3594095b635f79f4cbea581",
+  "branch": "agent/muse/kelffren-animado-reacciones",
+  "base": "3a04271357b6502ddf565a404a4522e20a63a4d7",
+  "summary": "Reconciliación completada: commit de merge 98e6a2f0 con dos padres (4d121ef de la rama y 3a04271 de main) cuyo árbol parte del árbol de main y superpone solo las 19 rutas del PR #195; el PR pasó de dirty a mergeable=true sin descartar ningún cambio de ninguna de las dos ramas.",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-animado-merge-01/"
+  ],
+  "changes": [
+    "Commit de merge 98e6a2f0186cd38cdc842624ac29b5d32bb6c2e1 (árbol 4817e537): base el árbol de main 3a04271 (con Carrera Time Rush del PR #194 y el ajuste de login intactos, incluidos src/pvp/, pvp.mjs y tests/pvp-race.test.mjs) + las rutas del PR #195 con sus blobs ya verificados",
+    "docs/PROJECT_MEMORY.md resultante = versión de main (110.079 B, con la sección de Carrera) + la sección «Kelffren ANIMADO» de esta entrega (113.659 B): ninguna sección se perdió; verificado por bytes antes de crear el árbol",
+    "Ningún archivo de código cambió en la reconciliación: los blobs de los dos juegos, los assets y los tests son idénticos a los ya probados (47/47)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "GET /repos/kelffren/KeloSoftware/pulls/195 tras el merge",
+      "result": "PASS",
+      "evidence": "state=open, mergeable=true (antes del merge: mergeable=false, mergeable_state=dirty); head=98e6a2f0, 6 commits, 19 archivos"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify (clon local con ambas cadenas)",
+      "result": "PASS",
+      "evidence": "Las cadenas 20261210-muse-kelffren-animado-01 (0001→0002→0003) y 20261210-muse-kelffren-animado-merge-01 (0001→0002) validan; la salida global es idéntica a la línea base de main: solo el fallo histórico ajeno 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelffren-animado-01/0003",
+    "20261210-muse-time-rush-carrera-01/0002"
+  ],
+  "next": "El fundador revisa y mergea el PR #195 cuando quiera; nada más pendiente en esta rama."
+}

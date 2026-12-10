@@ -26,6 +26,16 @@
 //                                                           │  └──────────┘ revancha
 //                                          sin señal 45 s ──▶ abandoned  (ambos votan)
 //
+// MUERTE SÚBITA (paquete «Batalla a muerte», 2026-12-10): si el tiempo
+// reglamentario acaba en EMPATE exacto y la partida está «viva» (alguien
+// respondió en los últimos 10 s), la sala pasa a 'suddendeath' 15 s: ambos
+// reciben la MISMA siguiente pregunta (el índice mayor del mazo; quien iba
+// detrás salta a ese índice), el primero que acierta gana al instante, un
+// fallo bloquea 3 s, y si nadie acierta decide la precisión (o empate
+// final). Si el empate llega con la partida dormida, se cierra como empate
+// de siempre: la muerte súbita premia las batallas vivas, no resucita las
+// abandonadas a medias.
+//
 // SEGUNDA MODALIDAD · CARRERA (orden del fundador, 2026-12-10):
 //   La batalla NO es la única forma de jugar. Al crear la sala se elige:
 //     · mode 'battle' (default): «Duelo Relámpago», 60 s, puntuación PvP
@@ -58,6 +68,9 @@ export const PVP_DEFAULTS = Object.freeze({
   raceMs: 45 * 1000,           // carrera: la duración normal de Time Rush
   deckSize: 40,                // preguntas por batalla (sobran para 60 s)
   abandonMs: 45 * 1000,        // sin señal durante la batalla = abandono
+  suddenDeathMs: 15 * 1000,    // muerte súbita: 15 s para desempatar
+  suddenDeathLockMs: 3 * 1000, // fallo en muerte súbita = 3 s bloqueado
+  suddenDeathLiveWindowMs: 10 * 1000, // «partida viva»: respuesta en los últimos 10 s
   lobbyIdleMs: 5 * 60 * 1000,  // lobby abandonado por ambos = se cierra
   roomKeepMs: 30 * 60 * 1000,  // cuánto se conserva una sala terminada
   maxRooms: 200,               // tope de salas vivas (protección antiabuso)
@@ -232,6 +245,8 @@ function newPlayer(role, name, token, now) {
     // Carrera (en batalla quedan a cero y no se usan): fuego/nivel de
     // multiplicador, energía hacia la SUPERNOVA y jefe personal.
     fire: 0, bestFire: 0, energy: 0, bossHp: 0, bossSpawned: false,
+    // Muerte súbita: última respuesta (¿partida viva?) y bloqueo temporal.
+    lastAnswerAt: null, sdLockedUntil: 0,
     lastSeen: now,
   };
 }
@@ -243,6 +258,7 @@ function resetPlayer(p) {
     hits: 0, answered: 0, qIndex: 0, questionShownAt: null,
     responseMsTotal: 0, mistakes: [], practiced: [],
     fire: 0, bestFire: 0, energy: 0, bossHp: 0, bossSpawned: false,
+    lastAnswerAt: null, sdLockedUntil: 0,
   });
 }
 
@@ -278,7 +294,8 @@ const TRANSITIONS = {
   waiting: ['ready', 'expired', 'cancelled'],
   ready: ['countdown', 'cancelled', 'abandoned'],
   countdown: ['playing', 'abandoned'],
-  playing: ['finished', 'abandoned'],
+  playing: ['finished', 'abandoned', 'suddendeath'],
+  suddendeath: ['finished', 'abandoned'],
   finished: ['ready'], // revancha votada por ambos
   expired: [], cancelled: [], abandoned: [],
 };
@@ -321,7 +338,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
   }
 
   /** Cierra la batalla y construye el resultado oficial (única fuente). */
-  function finishBattle(room, reason, forcedWinner = undefined) {
+  function finishBattle(room, reason, forcedWinner = undefined, winnerReason = undefined) {
     const t = now();
     const host = playerSummary(room.host, room.mode);
     const guest = playerSummary(room.guest, room.mode);
@@ -331,7 +348,10 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     }
     room.results = {
       mode: room.mode, // 'battle' | 'race' (la persistencia lo guarda)
-      reason, // 'time' | 'deck' | 'abandoned' | 'left'
+      reason, // 'time' | 'deck' | 'abandoned' | 'left' | 'suddendeath'
+      // Cómo se decidió: 'score' (puntaje), 'suddendeath' (desempate),
+      // 'abandonment' (el rival se fue). El cliente lo pinta con orgullo.
+      winnerReason: winnerReason ?? (reason === 'abandoned' || reason === 'left' ? 'abandonment' : 'score'),
       winner, // 'host' | 'guest' | 'draw' | null (ambos abandonaron)
       finishedAt: t,
       durationMs: room.startsAt ? Math.max(0, Math.min(t, room.endsAt ?? t) - room.startsAt) : 0,
@@ -369,12 +389,59 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     if (room.state === 'playing') {
       const hostStale = t - room.host.lastSeen > cfg.abandonMs;
       const guestStale = t - room.guest.lastSeen > cfg.abandonMs;
-      if (t >= room.endsAt) finishBattle(room, 'time');
+      if (t >= room.endsAt) {
+        // Empate exacto con la partida viva → muerte súbita; si no, cierre.
+        if (!trySuddenDeath(room)) finishBattle(room, 'time');
+      }
+      else if (hostStale && guestStale) finishBattle(room, 'abandoned', null);
+      else if (hostStale) finishBattle(room, 'abandoned', 'guest');
+      else if (guestStale) finishBattle(room, 'abandoned', 'host');
+    }
+    if (room.state === 'suddendeath') {
+      const hostStale = t - room.host.lastSeen > cfg.abandonMs;
+      const guestStale = t - room.guest.lastSeen > cfg.abandonMs;
+      if (t >= room.sdEndsAt) finishSuddenDeath(room);
       else if (hostStale && guestStale) finishBattle(room, 'abandoned', null);
       else if (hostStale) finishBattle(room, 'abandoned', 'guest');
       else if (guestStale) finishBattle(room, 'abandoned', 'host');
     }
     return room;
+  }
+
+  /**
+   * ¿Merece esta sala muerte súbita? Solo si el tiempo reglamentario acaba
+   * en empate EXACTO, alguien respondió en los últimos segundos (partida
+   * viva) y queda una pregunta común en el mazo. Si entra, ambos reciben
+   * LA MISMA pregunta: la del índice mayor; quien iba detrás salta a ese
+   * índice (sus respuestas anteriores no cambian: solo se iguala el examen
+   * final). Devuelve true si la sala pasó a 'suddendeath'.
+   */
+  function trySuddenDeath(room) {
+    if (room.host.score !== room.guest.score) return false;
+    const last = Math.max(room.host.lastAnswerAt ?? -Infinity, room.guest.lastAnswerAt ?? -Infinity);
+    if (last < room.endsAt - cfg.suddenDeathLiveWindowMs) return false; // partida dormida: empate y ya
+    const idx = Math.max(room.host.qIndex, room.guest.qIndex);
+    if (idx >= room.deck.length) return false; // sin pregunta común: empate y ya
+    const t = now();
+    room.sdQIndex = idx;
+    room.sdEndsAt = t + cfg.suddenDeathMs;
+    room.regulationEndsAt = room.endsAt;
+    room.endsAt = room.sdEndsAt; // el reloj del cliente muestra los 15 s
+    for (const p of [room.host, room.guest]) {
+      p.qIndex = idx;
+      p.questionShownAt = t;
+      p.sdLockedUntil = 0;
+    }
+    setState(room, 'suddendeath');
+    return true;
+  }
+
+  /** Nadie acertó en la muerte súbita: gana la mayor precisión (o empate). */
+  function finishSuddenDeath(room) {
+    const acc = (p) => (p.answered ? p.hits / p.answered : 0);
+    const winner = acc(room.host) === acc(room.guest) ? 'draw'
+      : acc(room.host) > acc(room.guest) ? 'host' : 'guest';
+    finishBattle(room, 'suddendeath', winner, 'suddendeath');
   }
 
   /** Borra salas viejas y claves de idempotencia caducadas. */
@@ -446,6 +513,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       guest: null,
       deck: buildDeck(corpus, { deckSize: cfg.deckSize, rnd }),
       startsAt: null, endsAt: null,
+      sdQIndex: null, sdEndsAt: null, regulationEndsAt: null, // muerte súbita
       rematchCount: 0,
       results: null,
     };
@@ -553,9 +621,15 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const { room, me } = auth(roomId, playerToken);
     const t = now();
     me.lastSeen = t;
-    if (room.state !== 'playing') throw err('no_jugando', 409, 'La batalla no está en curso.');
+    const inSuddenDeath = room.state === 'suddendeath';
+    if (room.state !== 'playing' && !inSuddenDeath) throw err('no_jugando', 409, 'La batalla no está en curso.');
     if (!Number.isInteger(qIndex) || qIndex !== me.qIndex) {
       throw err('pregunta_invalida', 409, 'Esa no es tu pregunta actual.');
+    }
+    if (inSuddenDeath && t < me.sdLockedUntil) {
+      // Falló la pregunta del desempate: 3 s mirando cómo el rival puede ganar.
+      throw err('bloqueado_muerte_subita', 409,
+        `¡Bloqueado! Tu fallo te deja ${Math.ceil((me.sdLockedUntil - t) / 1000)} s fuera de la muerte súbita.`);
     }
     const q = room.deck[qIndex];
     if (!q) throw err('sin_preguntas', 409, 'Ya terminaste todas las preguntas. Espera el resultado.');
@@ -565,6 +639,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
 
     const elapsedMs = Math.max(0, t - (me.questionShownAt ?? room.startsAt));
     const correct = optionIndex === q.correctIndex;
+    me.lastAnswerAt = t; // marca de «partida viva» para la muerte súbita
     const s = cfg.scoring;
     let points = 0;
     let comboBonus = 0;
@@ -601,8 +676,21 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     counters.totalAnswered++;
     if (correct) counters.totalHits++;
 
+    // Muerte súbita (tras registrar la respuesta en las estadísticas):
+    // acertar gana AL INSTANTE; fallar no avanza (la misma pregunta del
+    // desempate te espera) pero bloquea 3 s.
+    if (inSuddenDeath) {
+      if (correct) {
+        finishBattle(room, 'suddendeath', me.role, 'suddendeath');
+      } else {
+        me.qIndex--; // deshace el avance general: misma pregunta
+        me.sdLockedUntil = t + cfg.suddenDeathLockMs;
+        me.questionShownAt = me.sdLockedUntil; // la rapidez se mide desde el desbloqueo
+      }
+    }
+
     // Si ambos agotaron el mazo, no hace falta esperar a que acabe el reloj.
-    if (room.host.qIndex >= room.deck.length && room.guest.qIndex >= room.deck.length) {
+    if (room.state === 'playing' && room.host.qIndex >= room.deck.length && room.guest.qIndex >= room.deck.length) {
       finishBattle(room, 'deck');
     }
 
@@ -617,7 +705,16 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         perfect: race.perfect, supernova: race.supernova,
         bossDefeated: race.bossDefeated, fireUp: race.fireUp,
       } : {}),
-      nextQuestion: room.state === 'playing' ? publicQuestion(room.deck, me.qIndex) : null,
+      nextQuestion: room.state === 'playing' || room.state === 'suddendeath'
+        ? publicQuestion(room.deck, me.qIndex) : null,
+      // Muerte súbita: cuánto te queda de bloqueo (el cliente lo pinta).
+      ...(inSuddenDeath ? {
+        suddenDeath: {
+          endsAt: room.sdEndsAt,
+          lockedMs: correct ? 0 : Math.max(0, me.sdLockedUntil - t),
+          winner: room.state === 'finished' ? room.results?.winner ?? null : null,
+        },
+      } : {}),
       state: room.state,
       serverNow: t,
     };
@@ -636,6 +733,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       room.deck = buildDeck(corpus, { deckSize: cfg.deckSize, rnd });
       room.startsAt = null;
       room.endsAt = null;
+      room.sdQIndex = null;
+      room.sdEndsAt = null;
+      room.regulationEndsAt = null;
       room.results = null;
       room.rematchCount++;
       setState(room, 'ready'); // la invitación sigue cerrada a terceros
@@ -654,7 +754,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     me.left = true;
     if (room.state === 'waiting' || room.state === 'ready') {
       setState(room, 'cancelled');
-    } else if (room.state === 'countdown' || room.state === 'playing') {
+    } else if (room.state === 'countdown' || room.state === 'playing' || room.state === 'suddendeath') {
       finishBattle(room, 'left', rival.role);
     }
     return { ok: true, state: room.state };
@@ -682,7 +782,15 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       rematchCount: room.rematchCount,
       you: publicPlayer(me, t),
       rival: publicPlayer(rival, t),
-      question: room.state === 'playing' ? publicQuestion(room.deck, me.qIndex) : null,
+      question: room.state === 'playing' || room.state === 'suddendeath'
+        ? publicQuestion(room.deck, me.qIndex) : null,
+      // Muerte súbita en curso: fin, pregunta común y bloqueos de cada uno.
+      suddenDeath: room.state === 'suddendeath' ? {
+        endsAt: room.sdEndsAt,
+        qIndex: room.sdQIndex,
+        myLockedMs: Math.max(0, (me.sdLockedUntil ?? 0) - t),
+        rivalLocked: !!rival && (rival.sdLockedUntil ?? 0) > t,
+      } : null,
       results: ['finished', 'abandoned'].includes(room.state) ? room.results : null,
     };
   }
