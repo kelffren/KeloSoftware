@@ -241,3 +241,79 @@ body:has(#welcome:not([hidden])) .kp-launch{display:none!important}
 @media (prefers-reduced-motion:reduce){
   #welcome form#login::before,#welcome form#login::after{animation:none}
 }
+
+/* Acceso: sin demo, la tarjeta de la comunidad en el mismo vidrio. */
+#welcome [data-practice]{display:none!important}
+.kelo-spacer{height:18vh;min-height:120px}
+#welcome.hero{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+#welcome.hero ::selection{background:rgba(255,255,255,.22);color:#fff}
+.kelo-logo .k{filter:none}
+.kelo-supabase{box-shadow:none}
+.kelo-supabase i{background:#fff;box-shadow:none}
+#welcome .eyebrow{letter-spacing:.22em;font-size:11px;font-weight:600}
+#welcome.hero h1{animation-duration:7s}
+#welcome>p{font-size:16px;font-weight:500}
+#welcome form#login{
+  border-radius:22px;padding:18px 16px 16px;
+  border-color:rgba(255,255,255,.16)!important;
+  box-shadow:0 24px 50px rgba(0,0,0,.45)!important;
+}
+#welcome form#login::before,#welcome form#login::after{animation-duration:9s;opacity:.55}
+.kelo-form-head{margin-bottom:14px}
+.kelo-form-head .ic{width:40px;height:40px;border-radius:12px;box-shadow:none;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.kelo-form-head .ic svg{fill:#fff}
+.kelo-form-head h2{font-size:20px;font-weight:650;letter-spacing:-.02em}
+#welcome form#login .line{gap:10px}
+.kelo-field>svg{width:18px;height:18px;stroke:rgba(255,255,255,.55)}
+#welcome form#login input[type="text"],
+#welcome form#login input[type="password"]{
+  min-height:52px;padding:14px 48px;border-radius:14px;font-size:16px;
+  border-color:rgba(255,255,255,.16)!important;background:rgba(0,0,0,.35)!important;
+}
+#welcome form#login input::placeholder{color:rgba(255,255,255,.45)}
+#welcome form#login input:focus{border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.16)!important}
+#welcome form#login input:-webkit-autofill{
+  -webkit-text-fill-color:#fff;
+  -webkit-box-shadow:0 0 0 1000px #0b1628 inset;
+}
+#toggleKey{width:44px;height:44px}
+#toggleKey[aria-pressed="true"] svg{stroke:#fff}
+#welcome.live-login form#login button.primary,
+#welcome form#login button.primary{
+  min-height:52px;border-radius:14px;font-size:17px;font-weight:650;letter-spacing:-.02em;
+  background:#fff!important;color:#000!important;
+  box-shadow:none!important;
+}
+#welcome form#login button.primary:disabled{opacity:.45}
+#login.is-busy button.primary::after{border-color:#000;border-right-color:transparent}
+.kelo-remember{
+  display:flex;align-items:center;gap:10px;margin-top:14px;
+  color:#fff;font-size:15px;font-weight:500;min-height:44px;
+}
+#welcome #remember{width:22px;height:22px;accent-color:#fff;margin:0}
+.kelo-divider{margin:16px 0 12px;color:rgba(255,255,255,.5);font-size:13px}
+.kelo-social{gap:10px}
+.kelo-social button{min-height:52px;border-radius:14px;border-color:rgba(255,255,255,.16);background:rgba(0,0,0,.28)}
+.kelo-toast{color:rgba(255,255,255,.75);font-size:13px;font-weight:500;min-height:0}
+.kelo-toast:empty{display:none}
+.login-error{background:rgba(0,0,0,.45)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)}
+#welcome .login-community{
+  background:rgba(7,20,40,.82)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;
+  text-align:left;margin-top:18px;
+}
+#welcome .login-community h2{color:#fff;font-size:28px;font-weight:650;letter-spacing:-.03em}
+#welcome .login-community .ku-eyebrow,#welcome .login-community [class*="eyebrow"]{color:rgba(255,255,255,.55)!important;letter-spacing:.14em}
+#welcome .login-community p{color:rgba(255,255,255,.62)!important}
+#welcome .login-community .ku-brand-rows{border-color:rgba(255,255,255,.12)}
+#welcome .login-community .ku-brand-rows li{border-color:rgba(255,255,255,.12);color:#fff}
+#welcome .login-community .ku-brand-row-icon{background:rgba(255,255,255,.08);color:#fff}
+#welcome .login-community .ku-presence{background:rgba(255,255,255,.1);color:#fff}
+body:has(#welcome:not([hidden])) #keloRelease{
+  left:50%;right:auto;transform:translateX(-50%);
+  bottom:max(8px,env(safe-area-inset-bottom));
+  width:max-content;max-width:calc(100vw - 24px);
+  background:rgba(1,4,10,.55);border:1px solid rgba(255,255,255,.12);
+  box-shadow:none;color:rgba(255,255,255,.62);
+  font-size:11px;font-weight:500;padding:6px 12px;
+}

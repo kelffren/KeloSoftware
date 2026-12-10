@@ -1,5 +1,5 @@
 import {activityFeed,avatar,avatarStack,backdrop,emptyState,greeting,liveCounter,presencePill,skeleton} from '../shared/kelo-ui/src/index.js';
-export const demoEnabled = true;
+export const demoEnabled = false;
 const titles = {claim:'Un vendedor solicitó un chat',approve:'Solicitud de chat aprobada',assign:'Chat asignado',schedule:'Seguimiento programado',complete:'Seguimiento completado'};
 export function node(tag,text) {
   const el=document.createElement(tag);
