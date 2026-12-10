@@ -140,13 +140,13 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
 
 /* Titular y subtítulo del fundador */
 #welcome h1{
-  margin:26px 0 10px;font-size:clamp(36px,10vw,52px);line-height:1.06;
+  margin:16px 0 10px;font-size:clamp(36px,10vw,52px);line-height:1.06;
   font-weight:900;letter-spacing:-.015em;color:#102A4A;cursor:pointer;
 }
 #welcome.hero h1 i{font-style:normal;color:#0E91A5}
 #welcome>p{
   color:#5B6472;font-size:16.5px;line-height:1.45;font-weight:500;
-  margin:0 auto 22px;max-width:42ch;
+  margin:0 auto 14px;max-width:42ch;
 }
 
 /* Tarjeta de acceso: blanca, muy redondeada, sombra suave. El formulario y
