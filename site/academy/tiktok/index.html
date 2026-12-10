@@ -23,18 +23,21 @@ html,body{height:100%;margin:0;background:#000;color:var(--ink);font-family:-app
 .cap{position:absolute;left:20px;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:3;margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.25;text-shadow:0 1px 12px #000;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
 .cap small{display:block;margin-top:2px;font-size:14px;font-weight:500;opacity:.8}
 .cap.on{opacity:1;pointer-events:auto}
+.count{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:3;font-size:13px;font-weight:600;letter-spacing:.04em;text-shadow:0 1px 10px #000;opacity:0;transition:opacity .45s var(--ease);pointer-events:none}
+.count.on{opacity:.85}
 @media (prefers-reduced-motion:reduce){.feed,.cap{transition:none}}
 </style>
 </head>
 <body>
-<div class="viewport"><div class="feed" id="feed"></div></div>
+<div class="viewport"><div class="feed" id="feed"></div><div class="count" id="count" aria-live="polite"></div></div>
 <script>
 const CLIPS=[
   {id:'L02',yt:'1vQgEqd1ej4',tag:'Preguntas',category:'Comunicación',title:'5 preguntas en inglés para moverte por Nueva York sin ayuda',pieces:['Where is…?','How much is…?','Can you…?','Do you have…?','What time…?'],es:['¿Dónde está…?','¿Cuánto es…?','¿Puedes…?','¿Tienes…?','¿A qué hora…?']},
   {id:'L03',yt:'pzUwcEdinoU',tag:'Presentarte',category:'Identidad',title:'Cómo presentarse en inglés: di esto en tus primeros 10 segundos',pieces:['My name is',"I'm from",'I live in','I work as','I speak'],es:['Me llamo','Soy de','Vivo en','Trabajo de','Hablo']},
   {id:'L04',yt:'wpkR3fMkz0I',tag:'Pedir',category:'Supervivencia',title:'Cómo pedir en inglés en Nueva York: café, agua y direcciones',pieces:['Excuse me',"I'd like",'Can I have…?','How do I get to…?','I need'],es:['Disculpe','Quisiera','¿Me da…?','¿Cómo llego a…?','Necesito']},
   {id:'L05',yt:'3uia1aCZiNE',tag:'Trabajo',category:'Trabajo',title:'Inglés para conseguir trabajo en USA: 5 frases para la entrevista',pieces:["I'm looking for",'I have','I can','I worked as','I can start'],es:['Estoy buscando','Tengo','Puedo','Trabajé de','Puedo empezar']},
-  {id:'L06',yt:'VBxdH4q_FQ8',tag:'Pasado',category:'Historia',title:'Cómo contar tu historia en inglés en pasado con solo 5 verbos',pieces:['I was','I lived','I worked','I went','I started'],es:['Yo era','Viví','Trabajé','Fui','Empecé']}
+  {id:'L06',yt:'VBxdH4q_FQ8',tag:'Pasado',category:'Historia',title:'Cómo contar tu historia en inglés en pasado con solo 5 verbos',pieces:['I was','I lived','I worked','I went','I started'],es:['Yo era','Viví','Trabajé','Fui','Empecé']},
+  {id:'T01',yt:'hljBjCyPl2k',tag:'Aumento',category:'Trabajo',title:'5 frases para pedir un aumento sin miedo',pieces:['I work hard','I deserve more','Can we talk?','I need a raise','I bring results'],es:['trabajo duro','merezco más','¿podemos hablar?','necesito un aumento','traigo resultados']}
 ];
 const feed=document.getElementById('feed');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,6 +48,7 @@ let index=Number(sessionStorage.getItem('kelo.tok.at')||0)||0;
 if(index<0||index>=CLIPS.length)index=0;
 let sound=localStorage.getItem('kelo.tok.sound')==='1';
 let vol=Number(localStorage.getItem('kelo.tok.vol')||80)||80;
+let countTimer=0;
 let phrase=0,paused=false,dragging=false,holding=false,seeking=false,voluming=false;
 let startX=0,startY=0,lastY=0,lastT=0,vel=0,dy=0,travel=0,capTimer=0,arm=0,holdTimer=0,auto=false,lowBat=false;
 const players={}, ready=new Set(), mounted=new Set();
@@ -132,6 +136,9 @@ function showCap(titleFirst){
 }
 function activate(){
   sessionStorage.setItem('kelo.tok.at',String(index));
+  const count=document.getElementById('count');
+  count.textContent=(index+1)+' / '+CLIPS.length;count.classList.add('on');
+  clearTimeout(countTimer);countTimer=setTimeout(()=>count.classList.remove('on'),1800);
   paused=false;phrase=0;
   mount(index);
   mount(index+1);

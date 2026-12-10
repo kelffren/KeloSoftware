@@ -1,0 +1,42 @@
+{
+  "task": "20261210-muse-kelotok-tanda12m-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "BLOCKED",
+  "branch": "agent/muse/kelotok-tanda12m-01",
+  "base": "0abefb573308296f0180c1ba8b9ef8a3261aa30a",
+  "summary": "Estreno parcial: 01 subido no listado (hljBjCyPl2k) y en el feed (6 total) + contador efímero + tok-8, tests 7/7; 02–10 bloqueados por límite diario Buffer/YouTube (3/día)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-tanda12m-01/"
+  ],
+  "changes": [
+    "YouTube no listado «KeloTok | 5 frases para pedir un aumento sin miedo» hljBjCyPl2k vía Buffer draft+publishPostNow (privacy unlisted, Education, etiqueta kelotok), oembed verificado",
+    "site/academy/tiktok/index.html: CLIPS + T01 tras L02–L06, contador efímero n/total",
+    "site/academy/app.mjs: cache-bust tok-7 → tok-8",
+    "tests/kelotok.test.mjs: 7 pruebas (6 IDs, contador, sin botones)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelotok.test.mjs",
+      "result": "PASS",
+      "evidence": "7/7 sobre archivos exactos del PR"
+    }
+  ],
+  "blockers": [
+    "Buffer/YouTube límite diario 3 posts/día en el canal: 02–10 no pudieron subirse hoy por Buffer; requieren YouTube Studio (navegador) o cuota futura sin pisar la liberación pública 15–18 dic",
+    "Playlist «KeloTok» y renombrado L02–L06 no disponibles vía Buffer; requieren YouTube Studio"
+  ],
+  "related": [
+    "20261210-muse-kelotok-yt-01"
+  ],
+  "next": "Padre/navegador: subir 02–10 no listados «KeloTok | tema» + playlist KeloTok; después añadir T02–T10 al feed (15) y verificar Pages/iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T18:16:51.000Z",
+  "previous": "bf5090d41d14a193a9fdfb9fed9d9d89f3f20e560370fa59467135fda743fec2"
+}
