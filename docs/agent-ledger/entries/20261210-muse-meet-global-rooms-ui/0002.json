@@ -1,0 +1,70 @@
+{
+  "task": "20261210-muse-meet-global-rooms-ui",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelo-meet-global-rooms-ui",
+  "base": "dcab4f0b9ac5fa639e24f01fa0f208ba7ed48066",
+  "summary": "Interfaz del interprete Global Rooms integrada en la pantalla de videollamada de KELO Meet (mesh de grupo + 1:1): boton central VOZ NATURAL/TRADUCIDA con exclusividad real, modos de sala, Assisted English, subtitulos, insignias desde eventos reales, chip de estados reales y DataChannel kelo-interventions sobre las RTCPeerConnection existentes; camaras dinamicas e ICE intactos. Alcance = codigo + tests de logica; sin prueba fisica con 2 telefonos",
+  "paths": [
+    "site/meet-interpreter.mjs",
+    "public/meet-interpreter.mjs",
+    "site/meet.html",
+    "public/meet.html",
+    "public/meet-mesh.html",
+    "tests/meet-interpreter.test.mjs",
+    "docs/blueprints/KELO-GLOBAL-ROOMS.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/agent-ledger/entries/20261210-muse-meet-global-rooms-ui/"
+  ],
+  "changes": [
+    "Logica pura compartida en site/meet-interpreter.mjs con copia byte-identica en public/meet-interpreter.mjs (Render sirve public/, Pages sirve site/): ModeStateMachine (exclusividad natural/traducida), SubtitleQueue, BadgeStore (solo eventos reales), AssistedCard, protocolo con namespace/version, aviso de descarga ~178 MB, guardado de frases en kelo-phrases",
+    "public/meet-mesh.html (la pantalla que abre el boton de videollamada de site/app.js): panel del interprete, DataChannel por cada RTCPeerConnection del mapa peers creado en peer() antes de oferta/respuesta, insignia por tile sin tocar layout()/rectsFor, subtitulos sobre #grid, limpieza en stop()",
+    "site/meet.html y public/meet.html (1:1): mismo panel y cableado; DataChannel creado por el anfitrion en keloAttachPC(pc,host) justo tras crear la RTCPeerConnection; invitado lo recibe por ondatachannel; limpieza en stop()",
+    "Modo traducido: la pista de microfono enviada a los pares se silencia (con re-aseguramiento periodico) y se restaura el estado previo al volver a natural; la intervencion viaja como texto y el receptor la sintetiza con la voz de su dispositivo; motor local-voice con carga perezosa solo tras aviso/confirmacion de descarga",
+    "Docs: seccion de integracion con Meet en docs/blueprints/KELO-GLOBAL-ROOMS.md (que se ve, como probarlo con 2 telefonos, real vs Fase 3), entrada en docs/PROJECT_MEMORY.md y linea en docs/KELO-MASTER-ENGINEERING-MAP.md"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/meet-interpreter.test.mjs",
+      "result": "PASS",
+      "evidence": "10/10: exclusividad de modo, modos de sala y destinos, cola de subtitulos, insignias solo desde eventos, tarjeta Assisted, protocolo DataChannel, aviso 178 MB, guardado de frases, copias identicas site/public, marcadores en las 3 paginas"
+    },
+    {
+      "command": "node --test tests/local-voice.test.mjs tests/local-voice-phase2.test.mjs",
+      "result": "PASS",
+      "evidence": "13/13 tests existentes del motor local-voice, sin regresion"
+    },
+    {
+      "command": "node tests/meet-join.test.mjs && node tests/meet-layout.test.mjs",
+      "result": "PASS",
+      "evidence": "meet-join PASS y meet-layout PASS: parseo de los scripts inline de las 3 paginas de Meet, marcadores de layouts dinamicos y sync de clase solo-anfitrion intactos"
+    },
+    {
+      "command": "node --check site/meet-interpreter.mjs && node --check public/meet-interpreter.mjs",
+      "result": "PASS",
+      "evidence": "Sintaxis OK en los modulos nuevos"
+    },
+    {
+      "command": "Verificacion por API GitHub (contents ref=rama vs blob SHA y tamano locales)",
+      "result": "PASS",
+      "evidence": "10/10 archivos publicados coinciden (9 de codigo/docs/tests + evento START del ledger)"
+    },
+    {
+      "command": "Prueba fisica de llamada con 2 telefonos e interprete activo",
+      "result": "NOT_RUN",
+      "evidence": "Pendiente del fundador tras el merge y el Manual Deploy de Render; procedimiento de 7 pasos en el blueprint. No se declara cumplido el MVP de la spec"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-global-rooms-01/0002"
+  ],
+  "next": "Revision y merge del fundador (PR sin fusionar por el agente); Manual Deploy en Render (kelo-software-inbox) para public/; prueba fisica con 2 telefonos y Piloto 10",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T03:48:00.000Z",
+  "previous": "e1bf095670dfb9d8d199a71315a1e4904788af7dbb19d22d6b8e7446f6ef9e8a"
+}
