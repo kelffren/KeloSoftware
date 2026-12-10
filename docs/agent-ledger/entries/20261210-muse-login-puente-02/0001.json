@@ -1,0 +1,30 @@
+{
+  "task": "20261210-muse-login-puente-02",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/login-puente-02",
+  "base": "29320ef859114310853e3d8227656c730561b01b",
+  "summary": "Seguimiento del puente login: sustituir el asset v1 (PR #225, no firmado por el auditor independiente por cola congelada/pop) por el v2 FIRMADO como puente temporal pendiente de prueba del fundador en iPhone (sin crossfade). Loop v2 540x720 121 frames 5,04 s 369841 B sha256 6f8876968bc5f6e3a8484037ee673102547bfb4cdadc065be9c5fcbdc81c3e07; poster v2 WebP lossless 540x720 243070 B sha256 6c92ad9841bf01f36bed1818d86a469e6f221c05fa298634246d5e8786397c06 identico pixel a pixel al frame 0. Solo src/poster del video y cache-bust login-puente-1 -> login-puente-2 en site/index.html; assets v1 retirados para no dejar peso muerto; chips/burbuja/titular/scroll/formulario intactos (form sha256 08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc); login-fog.css/login-amigable.js, KeloLingo/juegos y pack alfa sin tocar.",
+  "paths": [
+    "site/index.html",
+    "tests/login-amigable.test.mjs",
+    "site/assets/login-escena/kelffren-login-escena-loop-v2.mp4",
+    "site/assets/login-escena/kelffren-login-escena-poster-v2.webp",
+    "site/assets/login-escena/kelffren-login-escena-loop-v1.mp4",
+    "site/assets/login-escena/kelffren-login-escena-poster-v1.webp",
+    "docs/agent-ledger/entries/20261210-muse-login-puente-02/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-login-puente-01/0002"
+  ],
+  "next": "Anadir assets v2, retirar v1, src/poster + cache-bust login-puente-2, contratos de test v2, pruebas login-amigable + ledger verify/check + hash form + simulacion 390 con poster v2, FINISH, merge y verificacion post-merge blob a blob + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T16:22:35.000Z",
+  "previous": null
+}
