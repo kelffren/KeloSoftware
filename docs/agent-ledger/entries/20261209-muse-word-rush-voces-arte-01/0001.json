@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-voces-arte-01",
+  "seq": 1,
+  "time": "2026-12-10T01:03:14Z",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/word-rush-voces-arte",
+  "base": "b951202c639f196600a4f3c3d6db4a99c90d0c87",
+  "summary": "Word Rush: voces pregrabadas y Daniel ilustrado (elección del fundador)",
+  "paths": [
+    "site/word-rush/index.html",
+    "site/word-rush/assets/audio/",
+    "site/word-rush/assets/img/",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": []
+}

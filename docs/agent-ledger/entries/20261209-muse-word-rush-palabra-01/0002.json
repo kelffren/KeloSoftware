@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-palabra-01",
+  "seq": 2,
+  "time": "2026-12-10T01:12:36Z",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "previous": "beba25286fbc4635ad664842100bf4bebe8f159c4b0db72e05a98a9c697c422b",
+  "branch": "agent/muse/word-rush-palabra-protagonista",
+  "base": "2e171e5d4e0dd20e42c394e274d171a39b19e876",
+  "summary": "Word Rush v4: escritura protagonista + fonética debajo en intro, rondas, feedback, jefe, cierre y colección",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "wordHead()/optLabel() reutilizables: palabra EN grande blanca, fonética ES dorada debajo",
+    "Opciones de oído/escena/jefe en dos líneas palabra+fonética; verdadero/falso y ordena con wordHead",
+    "Feedback, jefe, cofre y colección del mapa con WORD · fonética; fonética actually AK-chu-a-li→AK-chu-li, resto revisado legible como español"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check script extraído de index.html",
+      "result": "PASS",
+      "evidence": "JS parse OK"
+    },
+    {
+      "command": "grep superficies w[1]/o[1]",
+      "result": "PASS",
+      "evidence": "fonética solo debajo/al lado de la palabra en mayúsculas"
+    },
+    {
+      "command": "conteo mazo",
+      "result": "PASS",
+      "evidence": "25 palabras con fonética revisada"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-voces-arte-01/0002"
+  ],
+  "next": "Fundador prueba en iPhone (recargar si Safari cachea); siguiente salto mazo 731 o PvP"
+}
