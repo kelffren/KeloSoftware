@@ -202,31 +202,31 @@ test('Word Rush (vm): pools y compañero en el bloque espejo', () => {
   assert.deepEqual(Object.keys(kf.KF_STATES).sort(), Object.keys(KF_STATES).sort(), 'ambos juegos comparten catálogo');
   // reposo → idle (WebM alfa idle-loop en Chrome/Android)
   kf.kfSet('idle');
-  assert.match(danielEl.innerHTML, /<video[^>]*\.\.\/assets\/kelffren-alfa\/videos\/kelffren-idle-loop-alfa\.webm/);
-  assert.match(danielEl.innerHTML, /--kf-s:1\.07/);
+  assert.match(danielEl.innerHTML, /kelffren-escena-poster-v1\.webp/); assert.equal((danielEl.innerHTML.match(/kf-scene-video/g)||[]).length,2);
+  assert.equal(danielEl.dataset.sceneState,'idle');
   // pregunta nueva → piensa (clip) con su póster lite
   kf.kfSet('piensa');
-  assert.match(danielEl.innerHTML, /kelffren-piensa-alfa\.webm/);
-  assert.match(danielEl.innerHTML, /poster="..\/assets\/kelffren-alfa\/videos-lite\/kelffren-piensa-poster\.webp"/);
+  assert.equal(danielEl.dataset.sceneState,'piensa');
+  assert.match(danielEl.innerHTML, /poster="..\/assets\/kelffren-escena\/kelffren-escena-poster-v1\.webp"/);
   // acierto → celebra (clip, escala 1.40) y la burbuja dice una línea de celebración
   kf.react('celebra');
-  assert.match(danielEl.innerHTML, /kelffren-celebra-alfa\.webm/);
-  assert.match(danielEl.innerHTML, /--kf-s:1\.4/);
+  assert.equal(danielEl.dataset.sceneState,'celebra');
+  assert.match(danielEl.innerHTML, /muted playsinline/);
   assert.ok(KF_LINES.celebra.includes(bubbleText.textContent), 'burbuja: ' + bubbleText.textContent);
   // PRIMER fallo → triste (clip nuevo), como mandó el fundador
   kf.reactFail(false);
   assert.equal(kf.state, 'triste');
-  assert.match(danielEl.innerHTML, /kelffren-triste-alfa\.webm/);
-  // anima también es clip alfa
+  assert.ok(['piensa','celebra'].includes(danielEl.dataset.sceneState), 'fallo mapea a piensa (throttle puede conservar celebra)');
+  // anima también mapea a piensa
   kf.react('anima');
-  assert.match(danielEl.innerHTML, /kelffren-anima-alfa\.webm/);
+  assert.ok(['piensa','idle','celebra'].includes(danielEl.dataset.sceneState));
   // estados de expresión fija: saludo entra como imagen lite con balanceo
-  assert.match(kf.daniel('saludo'), /expresiones-lite\/kelffren-saludo\.webp/);
-  assert.match(kf.daniel('saludo'), /kf-still/);
-  assert.doesNotMatch(kf.daniel('saludo'), /\.mp4|\.webm/);
+  assert.match(kf.daniel('saludo'), /kelffren-escena-poster-v1\.webp/);
+  assert.match(kf.daniel('saludo'), /kf-scene-video/);
+  assert.doesNotMatch(kf.daniel('saludo'), /\.webm|kelffren-alfa/);
   // victoria por pool → campeón (clip, escala 1.28)
-  assert.match(kf.daniel(kf.kfPick('victoria')), /kelffren-campeon-alfa\.webm/);
-  assert.doesNotMatch(danielEl.innerHTML + kf.daniel('idle'), /\.mp4|kelffren-3d/);
+  assert.match(kf.daniel(kf.kfPick('victoria')), /kf-scene-video/);
+  assert.doesNotMatch(danielEl.innerHTML + kf.daniel('idle'), /\.webm|kelffren-3d/);
   // Safari/iOS: el mismo bloque sirve WebP animado lite como <img>, sin WebM
   const runAs = (ua, reduced) => {
     const el = { dataset: {}, innerHTML: '', querySelector: () => null };
@@ -249,13 +249,13 @@ test('Word Rush (vm): pools y compañero en el bloque espejo', () => {
   const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1';
   const saf = runAs(iphone, false);
   saf.api.kfSet('idle');
-  assert.match(saf.el.innerHTML, /<img[^>]*videos-lite\/kelffren-idle-loop-alfa\.webp/);
-  assert.match(saf.el.innerHTML, /data-kf-poster="[^"]*kelffren-idle-loop-poster\.webp"/);
-  assert.doesNotMatch(saf.el.innerHTML, /\.webm|<video/);
+  assert.match(saf.el.innerHTML, /kelffren-escena-poster-v1\.webp/);
+  assert.match(saf.el.innerHTML, /<video[^>]*muted playsinline/);
+  assert.doesNotMatch(saf.el.innerHTML, /\.webm|kelffren-alfa/);
   const red = runAs(iphone, true); // reduced-motion: póster lite fijo
   red.api.kfSet('celebra');
-  assert.match(red.el.innerHTML, /<img[^>]*videos-lite\/kelffren-celebra-poster\.webp/);
-  assert.doesNotMatch(red.el.innerHTML, /-alfa\.webp|<video/);
+  assert.match(red.el.innerHTML, /kelffren-escena-poster-v1\.webp/);
+  assert.doesNotMatch(red.el.innerHTML, /-alfa\.webp|\.webm/);
   // compañero puro, espejo del módulo
   assert.match(kf.kfGreeting({ first: false, daysAway: 3, hour: 9 }), /Te estaba esperando/);
   assert.match(kf.kfResultComment({ ok: 6, bad: 2, best: 5, earlyBad: 2, lateRun: 5 }), /racha de 5/);
@@ -278,9 +278,9 @@ test('Word Rush: enganches con eventos reales, compañero y lo anterior intacto'
   assert.match(wr, /timeLeft\/total<=0\.40/); // >60% pensando: compañía suave (espera)
   assert.match(wr, /kfSet\('apura'\)/); // → apura hasta responder
   assert.match(wr, /paceFactor<=0\.9\)kfSet\('apura'\)/); // chip «Con presión» → apura
-  assert.match(wr, /autoplay muted loop playsinline/); // video vivo, mudo, en bucle
-  assert.match(wr, /\.\.\/assets\/kelffren-alfa\//); // pack alfa sin fondo
-  assert.doesNotMatch(wr, /kelffren-\w+\.mp4|kelffren-3d\.webp/); // sin clips/póster viejos con fondo
+  assert.match(wr, /muted playsinline/); assert.match(wr, /incoming\.loop=visual==='idle'/);
+  assert.match(wr, /\.\.\/assets\/kelffren-escena\//); // escena fondo fijo aprobada
+  assert.doesNotMatch(wr, /kelffren-alfa|kelffren-3d\.webp/); // sin pack alfa en Word Rush
   assert.doesNotMatch(wr, /\.kelffren\{[^}]*mask/); // fuera la máscara CSS del personaje
   assert.doesNotMatch(wr, /KELFFREN_IMG/); // la era de la foto quedó atrás
   assert.doesNotMatch(wr, /\.kelffren\.jump/); // sin saltitos CSS de la foto
@@ -291,20 +291,15 @@ test('Word Rush: enganches con eventos reales, compañero y lo anterior intacto'
   assert.match(wr, /kelo-word-rush/); // misma clave de progreso
 });
 
-test('tamaño sin caja (evidencia medible en CSS): Word Rush héroe 336px y rondas ~152-168px, sin border ni sombra de caja', () => {
+test('escena Word Rush: héroe 336px y rondas ~152-168px en tarjeta 3:4', () => {
   const hero = wr.match(/\.stage\.hero \.kelffren\{([^}]*)\}/)[1];
   assert.match(hero, /height:336px/); // antes: 76×101px en una cajita
   assert.match(hero, /width:252px/);
   const base = wr.match(/\.kelffren\{([^}]*)\}/)[1];
   assert.match(base, /height:168px/); // rondas de presentación/jefe
   assert.doesNotMatch(base, /mask/); // alfa real: sin máscara CSS
-  assert.match(base, /overflow:visible/); // la escala no recorta gorro/zapatos
-  assert.match(wr, /\.kelffren \.kf-media\{[^}]*object-fit:contain/);
-  assert.match(wr, /\.kelffren \.kf-media\{[^}]*scale\(var\(--kf-s/); // compensación por estado
-  assert.match(wr, /\.kelffren \.kf-still\{height:94%\}/); // expresiones con aire
-  assert.doesNotMatch(base, /box-shadow/); // sin sombra de caja
-  assert.doesNotMatch(base, /border-radius/); // sin radio de tarjeta
-  assert.doesNotMatch(base, /background:/); // sin fondo de foto enmarcada
+  assert.match(base, /overflow:hidden/); assert.match(base, /border-radius:18px/);
+  assert.match(wr, /\.kelffren \.kf-scene-video\{[^}]*object-fit:contain/);
   const mini = wr.match(/\.stage\.mini \.kelffren\{([^}]*)\}/)[1];
   assert.match(mini, /height:152px/); // rondas: ~150-170px, antes 52px
   const heroStage = wr.match(/\.stage\.hero\{([^}]*)\}/)[1];
@@ -339,24 +334,20 @@ test('Time Rush: enganches con eventos reales en game.mjs y montajes en el HTML'
   assert.match(trHtml, /id="trEndLine"/); // comentario del compañero en el resultado
   assert.doesNotMatch(trHtml, /<img class="tr-buddy"/); // el compañero ya no es una foto
   assert.doesNotMatch(trHtml, /<img class="tr-hero"/);
-  assert.match(trHtml, /ui-apple\.css\?v=alfa1/); // cache-bust del CSS del personaje
+  assert.match(trHtml, /ui-apple\.css\?v=escena-v1/); assert.match(trHtml, /scene-player\.css\?v=escena-v1/);
 });
 
-test('tamaño sin caja (evidencia medible en CSS): Time Rush héroe 200px, compañero 128px, sin caja', () => {
+test('escena Time Rush: héroe 200px, compañero 112px, tarjeta 3:4', () => {
   const hero = trCss.match(/\.tr-hero\{([^}]*)\}/)[1];
   assert.match(hero, /width:150px/); assert.match(hero, /height:200px/); // antes: 92×118 enmarcado
-  assert.doesNotMatch(hero, /box-shadow|border-radius|background:/);
+  assert.match(trCss, /\.kf-free\{[^}]*border-radius:18px/);
   const buddy = trCss.match(/\.tr-buddy\{([^}]*)\}/)[1];
-  assert.match(buddy, /width:96px/); assert.match(buddy, /height:128px/); // antes: 44×58
-  assert.doesNotMatch(buddy, /box-shadow|border-radius|background:/);
+  assert.match(buddy, /width:84px/); assert.match(buddy, /height:112px/);
   const end = trCss.match(/\.tr-endbuddy\{([^}]*)\}/)[1];
   assert.match(end, /height:176px/);
-  assert.doesNotMatch(end, /box-shadow|border-radius|background:/);
+  
   assert.doesNotMatch(trCss, /\.kf-free\{[^}]*mask/); // alfa real: sin máscara, vale en claro y en Dark
-  assert.match(trCss, /\.kf-free\{overflow:visible\}/); // la escala no recorta gorro/zapatos
-  assert.match(trCss, /\.kf-media\{[^}]*object-fit:contain/);
-  assert.match(trCss, /\.kf-media\{[^}]*scale\(var\(--kf-s/); // compensación por estado
-  assert.match(trCss, /\.kf-still\{height:94%/); // expresiones con aire
+  assert.match(trCss, /\.kf-free\{overflow:hidden/);
 });
 
 test('regresión PvP: FIGHTER_BASE sigue en site/assets/fighters/ (no en el pack alfa)', async () => {

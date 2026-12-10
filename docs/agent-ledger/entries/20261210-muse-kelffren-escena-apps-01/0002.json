@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "task": "20261210-muse-kelffren-escena-apps-01",
+  "seq": 2,
+  "time": "2026-12-10T17:43:14.763670Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "UPDATE",
+  "previous": "b00082382fbd72000b1d3f893a984d1851e15f4694ba22a9765c9ff695f13803",
+  "branch": "agent/muse/kelffren-escena-apps-01",
+  "base": "c4c9d2387b428079ece4935a347e6c81b0a4620a",
+  "summary": "Implementación escena fondo fijo en KeloLingo, Word Rush y Time Rush no-PvP; main nuevo incorporado sin tocar login/PvP.",
+  "paths": [
+    "site/assets/kelffren-escena/README.md",
+    "site/assets/kelffren-escena/scene-player.mjs",
+    "site/assets/kelffren-escena/scene-player.css",
+    "site/assets/kelffren-escena/kelffren-idle-escena-v1.mp4",
+    "site/assets/kelffren-escena/kelffren-saluda-escena-v1.mp4",
+    "site/assets/kelffren-escena/kelffren-piensa-escena-v1.mp4",
+    "site/assets/kelffren-escena/kelffren-celebra-escena-v1.mp4",
+    "site/assets/kelffren-escena/kelffren-escena-poster-v1.webp",
+    "site/lingo/companion.mjs",
+    "site/lingo/kelolingo.css",
+    "site/lingo/index.html",
+    "site/word-rush/index.html",
+    "site/academy/time-rush/kelffren.mjs",
+    "site/academy/time-rush/ui-apple.css",
+    "site/academy/time-rush/index.html",
+    "tests/kelffren-escena.test.mjs",
+    "tests/kelolingo.test.mjs",
+    "tests/kelffren-reacciones.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-escena-apps-01/"
+  ],
+  "changes": [
+    "Reproductor compartido doble buffer + activos v1/poster.",
+    "Mapeo eventos con throttle; cerebro/líneas/progreso/audio intactos.",
+    "Tests de regresión actualizados a escena; capturas Chromium 390x844 locales.",
+    "Main e75d1d8 (Combat PvP) incorporado por merge; solapes docs/Time index reconciliados conservando Combat."
+  ],
+  "undone": [
+    "Pack alfa deja de ser la capa visual en las tres superficies no-PvP; se conserva catálogo/base para PvP."
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/kelffren-escena.test.mjs tests/kelolingo.test.mjs tests/kelffren-reacciones.test.mjs",
+      "result": "PASS",
+      "evidence": "17/17 node tests + KeloLingo 30/30; Chromium local saluda activo readyState 4 en las tres apps"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "CI/PR, merge si verde, verificar Pages y blobs; prueba iPhone del fundador."
+}
