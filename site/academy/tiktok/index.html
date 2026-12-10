@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KELO</title>
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.youtube.com">
 <style>
 :root{--ink:#f5f5f7;--ease:cubic-bezier(.22,.61,.36,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -14,40 +17,51 @@ html,body{height:100%;margin:0;background:#000;color:var(--ink);font-family:-app
 .yt{position:absolute;inset:0;background:#000 center/cover no-repeat}
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:transparent}
 .shield{position:absolute;inset:0;z-index:2}
-.line{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:4;background:transparent}
-.line i{display:block;height:100%;width:0;background:rgba(255,255,255,.92)}
-.cap{position:absolute;left:20px;right:20px;bottom:28px;z-index:3;margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.25;text-shadow:0 1px 12px #000;opacity:0;transition:opacity .45s var(--ease)}
-.cap.on{opacity:1}
-@media (prefers-reduced-motion:reduce){.cap{transition:none}}
+.line{position:absolute;left:0;right:0;bottom:0;height:28px;z-index:4;display:flex;align-items:flex-end}
+.line i{display:block;height:2px;width:0;background:rgba(255,255,255,.92)}
+.line s{position:absolute;bottom:0;width:2px;height:6px;background:rgba(255,255,255,.45)}
+.cap{position:absolute;left:20px;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:3;margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.25;text-shadow:0 1px 12px #000;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+.cap small{display:block;margin-top:2px;font-size:14px;font-weight:500;opacity:.8}
+.cap.on{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.feed,.cap{transition:none}}
 </style>
 </head>
 <body>
 <div class="viewport"><div class="feed" id="feed"></div></div>
 <script>
 const CLIPS=[
-  {id:'L02',yt:'1vQgEqd1ej4',tag:'Preguntas',category:'Comunicación',title:'5 preguntas en inglés para moverte por Nueva York sin ayuda',pieces:['Where is…?','How much is…?','Can you…?','Do you have…?','What time…?']},
-  {id:'L03',yt:'pzUwcEdinoU',tag:'Presentarte',category:'Identidad',title:'Cómo presentarse en inglés: di esto en tus primeros 10 segundos',pieces:['My name is',"I'm from",'I live in','I work as','I speak']},
-  {id:'L04',yt:'wpkR3fMkz0I',tag:'Pedir',category:'Supervivencia',title:'Cómo pedir en inglés en Nueva York: café, agua y direcciones',pieces:['Excuse me',"I'd like",'Can I have…?','How do I get to…?','I need']},
-  {id:'L05',yt:'3uia1aCZiNE',tag:'Trabajo',category:'Trabajo',title:'Inglés para conseguir trabajo en USA: 5 frases para la entrevista',pieces:["I'm looking for",'I have','I can','I worked as','I can start']},
-  {id:'L06',yt:'VBxdH4q_FQ8',tag:'Pasado',category:'Historia',title:'Cómo contar tu historia en inglés en pasado con solo 5 verbos',pieces:['I was','I lived','I worked','I went','I started']}
+  {id:'L02',yt:'1vQgEqd1ej4',tag:'Preguntas',category:'Comunicación',title:'5 preguntas en inglés para moverte por Nueva York sin ayuda',pieces:['Where is…?','How much is…?','Can you…?','Do you have…?','What time…?'],es:['¿Dónde está…?','¿Cuánto es…?','¿Puedes…?','¿Tienes…?','¿A qué hora…?']},
+  {id:'L03',yt:'pzUwcEdinoU',tag:'Presentarte',category:'Identidad',title:'Cómo presentarse en inglés: di esto en tus primeros 10 segundos',pieces:['My name is',"I'm from",'I live in','I work as','I speak'],es:['Me llamo','Soy de','Vivo en','Trabajo de','Hablo']},
+  {id:'L04',yt:'wpkR3fMkz0I',tag:'Pedir',category:'Supervivencia',title:'Cómo pedir en inglés en Nueva York: café, agua y direcciones',pieces:['Excuse me',"I'd like",'Can I have…?','How do I get to…?','I need'],es:['Disculpe','Quisiera','¿Me da…?','¿Cómo llego a…?','Necesito']},
+  {id:'L05',yt:'3uia1aCZiNE',tag:'Trabajo',category:'Trabajo',title:'Inglés para conseguir trabajo en USA: 5 frases para la entrevista',pieces:["I'm looking for",'I have','I can','I worked as','I can start'],es:['Estoy buscando','Tengo','Puedo','Trabajé de','Puedo empezar']},
+  {id:'L06',yt:'VBxdH4q_FQ8',tag:'Pasado',category:'Historia',title:'Cómo contar tu historia en inglés en pasado con solo 5 verbos',pieces:['I was','I lived','I worked','I went','I started'],es:['Yo era','Viví','Trabajé','Fui','Empecé']}
 ];
 const feed=document.getElementById('feed');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return{}}};
+const seen=read('kelo.tok.seen'), watch=read('kelo.tok.watch');
+let times={};try{times=JSON.parse(sessionStorage.getItem('kelo.tok.times')||'{}')}catch{}
 let index=Number(sessionStorage.getItem('kelo.tok.at')||0)||0;
 if(index<0||index>=CLIPS.length)index=0;
 let sound=localStorage.getItem('kelo.tok.sound')==='1';
-let dragging=false,startY=0,lastY=0,lastT=0,vel=0,dy=0,travel=0,paused=false,capTimer=0;
+let vol=Number(localStorage.getItem('kelo.tok.vol')||80)||80;
+let phrase=0,paused=false,dragging=false,holding=false,seeking=false,voluming=false;
+let startX=0,startY=0,lastY=0,lastT=0,vel=0,dy=0,travel=0,capTimer=0,arm=0,holdTimer=0,auto=false,lowBat=false;
 const players={}, ready=new Set(), mounted=new Set();
-feed.innerHTML=CLIPS.map(c=>`<section class="slide">
+feed.innerHTML=CLIPS.map(c=>`<section class="slide" aria-label="${c.title}">
   <div class="yt" style="background-image:url(https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg)"></div>
   <div class="shield"></div>
-  <p class="cap">${c.title}</p>
-  <div class="line"><i></i></div>
+  <p class="cap" aria-live="polite"><b></b><small></small></p>
+  <div class="line"><i></i>${[20,40,60,80,100].map(p=>`<s style="left:${p}%"></s>`).join('')}</div>
 </section>`).join('');
 const slides=[...feed.children];
 const H=()=>document.documentElement.clientHeight||innerHeight;
-const srcFor=c=>'https://www.youtube-nocookie.com/embed/'+c.yt+'?playsinline=1&rel=0&enablejsapi=1&modestbranding=1&controls=0&mute=1';
-function wrap(n){return (n+CLIPS.length)%CLIPS.length}
+const wrap=n=>(n+CLIPS.length)%CLIPS.length;
+const lean=()=>navigator.connection?.saveData||document.hidden||lowBat;
+function srcFor(c){
+  const origin=encodeURIComponent(location.origin);
+  return 'https://www.youtube-nocookie.com/embed/'+c.yt+'?playsinline=1&rel=0&enablejsapi=1&modestbranding=1&controls=0&mute=1&autoplay=1&origin='+origin;
+}
 function place(extra,animate){
   const h=H();
   feed.style.transition=animate&&!reduce?'transform .42s var(--ease)':'none';
@@ -61,19 +75,21 @@ function boot(n){
   players[n]=new YT.Player(id,{events:{
     onReady:e=>{
       ready.add(n);
-      e.target.mute();
-      if(n===index){e.target.playVideo();if(sound)e.target.unMute()}
-      else e.target.pauseVideo();
+      const back=Number(times[CLIPS[n].id]||0);
+      if(back>1){try{e.target.seekTo(back,true)}catch{}}
+      kick(n);
     },
     onStateChange:e=>{
-      if(e.data===YT.PlayerState.PLAYING && n!==index)e.target.pauseVideo();
-      if(n===index && e.data===YT.PlayerState.ENDED)go(1);
-    }
+      if(e.data===YT.PlayerState.PLAYING && n!==index && n!==wrap(index+1))e.target.pauseVideo();
+      if(n===index && e.data===YT.PlayerState.ENDED)finish();
+      if(n===index && e.data===YT.PlayerState.PAUSED && !paused && !dragging && !holding)setTimeout(()=>kick(n),180);
+    },
+    onError:()=>{if(n===index)finish()}
   }});
 }
 function mount(n){
   n=wrap(n);
-  if(mounted.has(n)){boot(n);return}
+  if(mounted.has(n)){boot(n);kick(n);return}
   mounted.add(n);
   const frame=document.createElement('iframe');
   frame.id='yt-'+CLIPS[n].id;
@@ -84,86 +100,170 @@ function mount(n){
   slides[n].querySelector('.yt').append(frame);
   boot(n);
 }
-function showCap(){
+function dropFar(){
+  const keep=new Set([wrap(index-1),index,wrap(index+1)]);
+  for(const n of [...mounted]){
+    if(keep.has(n))continue;
+    try{players[n]?.destroy()}catch{}
+    delete players[n];ready.delete(n);mounted.delete(n);
+    document.getElementById('yt-'+CLIPS[n].id)?.remove();
+  }
+}
+function kick(n){
+  const pl=players[n];
+  if(!pl||!ready.has(n)||typeof pl.playVideo!=='function')return;
+  try{
+    if(n===index){
+      if(sound){pl.unMute();pl.setVolume(vol)}else pl.mute();
+      if(!paused)pl.playVideo();
+    }else if(n===wrap(index+1)){pl.mute();pl.playVideo()}
+    else pl.pauseVideo();
+  }catch{}
+}
+function showCap(titleFirst){
+  const c=CLIPS[index], cap=slides[index].querySelector('.cap');
+  const b=cap.querySelector('b'), sm=cap.querySelector('small');
   slides.forEach((s,i)=>s.querySelector('.cap').classList.toggle('on',i===index));
+  const phraseNow=()=>{b.textContent=c.pieces[phrase]||'';sm.textContent=c.es[phrase]||''};
   clearTimeout(capTimer);
-  capTimer=setTimeout(()=>slides[index].querySelector('.cap').classList.remove('on'),2600);
+  if(titleFirst && !seen[c.id]){b.textContent=c.title;sm.textContent='';capTimer=setTimeout(phraseNow,2200)}
+  else phraseNow();
+  capTimer=setTimeout(()=>cap.classList.remove('on'), titleFirst&&!seen[c.id]?4600:2600);
 }
 function activate(){
   sessionStorage.setItem('kelo.tok.at',String(index));
-  paused=false;
+  paused=false;phrase=0;
   mount(index);
   mount(index+1);
-  for(const n of ready){
-    const pl=players[n];
-    if(n===index){pl.playVideo();if(sound)pl.unMute();else pl.mute()}
-    else pl.pauseVideo();
-  }
-  showCap();
+  for(const n of ready)kick(n);
+  setTimeout(()=>kick(index),120);
+  setTimeout(()=>kick(index),450);
+  dropFar();
+  showCap(true);
+  try{navigator.vibrate?.(8)}catch{}
 }
 function go(step){
   index=wrap(index+step);
   place(0,true);
   activate();
 }
-place(0,false);
-activate();
+function finish(){
+  if(auto||paused||dragging)return;
+  auto=true;go(1);setTimeout(()=>{auto=false},700);
+}
+place(0,false);activate();
 addEventListener('resize',()=>place(0,false));
+navigator.getBattery?.().then(b=>{
+  const sync=()=>{lowBat=b.level<0.2&&!b.charging};
+  sync();b.addEventListener('levelchange',sync);b.addEventListener('chargingchange',sync);
+}).catch(()=>{});
 feed.addEventListener('pointerdown',e=>{
-  dragging=true;startY=lastY=e.clientY;lastT=performance.now();vel=0;dy=0;travel=0;
+  if(e.target.closest('.line')){seeking=true;scrub(e.clientX);return}
+  dragging=true;holding=false;voluming=false;
+  startX=e.clientX;startY=lastY=e.clientY;lastT=performance.now();vel=0;dy=0;travel=0;
   feed.setPointerCapture?.(e.pointerId);
+  clearTimeout(holdTimer);
+  holdTimer=setTimeout(()=>{
+    if(travel>12||!dragging)return;
+    holding=true;dragging=false;
+    const pl=players[index];
+    try{pl?.setPlaybackRate(startX<innerWidth/2?0.75:2)}catch{}
+  },320);
 });
 feed.addEventListener('pointermove',e=>{
+  if(seeking){scrub(e.clientX);return}
   if(!dragging)return;
-  const now=performance.now();
+  const dx=e.clientX-startX, now=performance.now();
   vel=vel*0.5+((e.clientY-lastY)/Math.max(1,now-lastT))*0.5;
-  lastY=e.clientY;lastT=now;dy=e.clientY-startY;travel=Math.abs(dy);
+  lastY=e.clientY;lastT=now;dy=e.clientY-startY;travel=Math.max(travel,Math.abs(dy),Math.abs(dx));
+  if(travel>12)clearTimeout(holdTimer);
+  if(!voluming && startX>innerWidth-72 && Math.abs(dx)>18 && Math.abs(dx)>Math.abs(dy))voluming=true;
+  if(voluming){vol=Math.max(0,Math.min(100,vol-dx*0.15));localStorage.setItem('kelo.tok.vol',String(Math.round(vol)));try{players[index]?.setVolume(vol)}catch{}startX=e.clientX;return}
   place(dy,false);
 });
-function endPointer(){
+function scrub(x){
+  const pl=players[index];if(!ready.has(index)||!pl?.getDuration)return;
+  const d=pl.getDuration();if(!d)return;
+  const r=slides[index].querySelector('.line').getBoundingClientRect();
+  const p=Math.min(1,Math.max(0,(x-r.left)/Math.max(1,r.width)));
+  try{pl.seekTo(p*d,true)}catch{}
+  slides[index].querySelector('.line i').style.width=(p*100)+'%';
+}
+function endPointer(e){
+  clearTimeout(holdTimer);
+  if(holding){holding=false;try{players[index]?.setPlaybackRate(1)}catch{}return}
+  if(seeking){seeking=false;return}
   if(!dragging)return;dragging=false;
+  if(voluming){voluming=false;return}
   const h=H();
-  if(travel<12){tap();return}
-  const step=dy<-h*0.18||vel<-0.45?1:dy>h*0.18||vel>0.45?-1:0;
+  if(travel<12){tap(e.clientX);return}
+  const step=dy<-h*0.16||vel<-0.4?1:dy>h*0.16||vel>0.4?-1:0;
   if(!step){place(0,true);return}
   dy=0;go(step);
 }
-function tap(){
-  const pl=ready.has(index)?players[index]:null;
-  if(!sound){sound=true;localStorage.setItem('kelo.tok.sound','1');pl?.unMute();pl?.playVideo();return}
-  if(!pl)return;
-  if(paused){paused=false;pl.playVideo()}
-  else{paused=true;pl.pauseVideo()}
+function tap(x){
+  const now=performance.now(), pl=ready.has(index)?players[index]:null;
+  if(now-arm<280){
+    arm=0;
+    const d=pl?.getDuration?.()||0, t=pl?.getCurrentTime?.()||0;
+    if(d){try{pl.seekTo(Math.min(d-0.4,Math.max(0,t+(x<innerWidth/2?-5:5))),true)}catch{}}
+    return;
+  }
+  arm=now;
+  if(!sound){sound=true;localStorage.setItem('kelo.tok.sound','1');kick(index);return}
+  if(!pl){kick(index);return}
+  if(paused){paused=false;kick(index)}
+  else{paused=true;try{pl.pauseVideo()}catch{}}
 }
 feed.addEventListener('pointerup',endPointer);
-feed.addEventListener('pointercancel',()=>{if(dragging){dragging=false;place(0,true)}});
+feed.addEventListener('pointercancel',()=>{clearTimeout(holdTimer);if(dragging){dragging=false;place(0,true)}seeking=false;holding=false});
+feed.addEventListener('click',e=>{
+  const cap=e.target.closest('.cap.on');if(!cap)return;
+  const text=CLIPS[index].pieces[phrase];
+  if(!text||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=0.95;
+  const voice=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));
+  if(voice)u.voice=voice;
+  try{players[index]?.setVolume(Math.max(10,vol*0.4))}catch{}
+  u.onend=()=>{try{players[index]?.setVolume(vol)}catch{}};
+  speechSynthesis.speak(u);
+});
 let wheelLock=false;
 addEventListener('wheel',e=>{
   if(wheelLock||Math.abs(e.deltaY)<24)return;
-  e.preventDefault();
-  wheelLock=true;go(e.deltaY>0?1:-1);setTimeout(()=>wheelLock=false,460);
+  e.preventDefault();wheelLock=true;go(e.deltaY>0?1:-1);setTimeout(()=>{wheelLock=false},460);
 },{passive:false});
 addEventListener('keydown',e=>{
   if(e.key==='ArrowDown')go(1);
   else if(e.key==='ArrowUp')go(-1);
 });
 window.onYouTubeIframeAPIReady=()=>{mounted.forEach(n=>boot(n))};
-const ytTag=document.createElement('script');
-ytTag.src='https://www.youtube.com/iframe_api';
-document.head.append(ytTag);
+const ytTag=document.createElement('script');ytTag.src='https://www.youtube.com/iframe_api';document.head.append(ytTag);
 setInterval(()=>{
   const pl=ready.has(index)?players[index]:null;
-  if(!pl||!pl.getDuration)return;
-  const d=pl.getDuration();
-  if(!d)return;
-  slides[index].querySelector('.line i').style.width=((pl.getCurrentTime?.()||0)/d*100)+'%';
+  if(!pl?.getDuration)return;
+  const d=pl.getDuration(), t=pl.getCurrentTime?.()||0;
+  if(!Number.isFinite(d)||d<=0||!Number.isFinite(t))return;
+  const p=Math.max(0,Math.min(100,t/d*100));
+  slides[index].querySelector('.line i').style.width=p+'%';
+  const nextPhrase=Math.min(4,Math.floor(t/d*5));
+  if(nextPhrase!==phrase){phrase=nextPhrase;showCap(false)}
+  if(t>0.6 && t<d-1){times[CLIPS[index].id]=t;sessionStorage.setItem('kelo.tok.times',JSON.stringify(times))}
+  const prev=Number(watch[CLIPS[index].id]||0);
+  if(t>prev){watch[CLIPS[index].id]=Math.floor(t);localStorage.setItem('kelo.tok.watch',JSON.stringify(watch))}
+  if(!seen[CLIPS[index].id] && t>10 && t>d*0.85){seen[CLIPS[index].id]=1;localStorage.setItem('kelo.tok.seen',JSON.stringify(seen))}
+  if(!paused && !dragging && t>d-0.45)finish();
+  if(!lean() && p>50)mount(index+1);
 },250);
 document.addEventListener('visibilitychange',()=>{
   const pl=ready.has(index)?players[index]:null;
   if(!pl)return;
-  if(document.hidden)pl.pauseVideo();
-  else if(!paused)pl.playVideo();
+  if(document.hidden){try{pl.pauseVideo()}catch{}}
+  else if(!paused)kick(index);
 });
+addEventListener('pagehide',()=>{try{players[index]?.pauseVideo()}catch{}});
+if(window.speechSynthesis)speechSynthesis.getVoices();
 </script>
 </body>
 </html>

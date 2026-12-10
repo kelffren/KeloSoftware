@@ -72,6 +72,6 @@ test('el short se reproduce solo, no se acaba y el siguiente se precarga', () =>
 
 test('app.mjs sigue montando KeloTok', () => {
   const app = read('site/academy/app.mjs');
-  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-5'"), 'monta ./tiktok/');
+  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-7'"), 'monta ./tiktok/');
   assert.ok(app.includes("{id:'tiktok',label:'KeloTok',icon:'play'}"), 'la pestaña KeloTok sigue en la barra');
 });

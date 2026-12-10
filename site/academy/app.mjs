@@ -263,7 +263,7 @@ function openLibraryReader(){
 }
 function timeRush(){mountGame('timerush','./time-rush/','TimeRush')}
 function wordRush(){mountGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word')}
-function keloTok(){mountGame('tiktok','./tiktok/?v=tok-5','KELO TikTok',' is-tiktok')}
+function keloTok(){mountGame('tiktok','./tiktok/?v=tok-7','KELO TikTok',' is-tiktok')}
 const games=new Map();
 function mountGame(id,src,title,extra=''){
  scroller.classList.add('knw-fill');
@@ -275,7 +275,7 @@ function preloadGame(id,src,title,extra=''){
  const wrap=el('div',undefined,'knw-game');
  const veil=el('div','Abriendo…','knw-veil');
  const frame=el('iframe',undefined,'knw-frame'+extra);
- frame.src=src;frame.title=title;
+ frame.src=src;frame.title=title;frame.allow='autoplay; encrypted-media; picture-in-picture';
  frame.addEventListener('load',()=>{veil.hidden=true},{once:true});
  wrap.append(veil,frame);
  games.set(id,wrap);
@@ -408,7 +408,7 @@ courses=validateCatalog(original);
 if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
-const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word');preloadGame('tiktok','./tiktok/?v=tok-5','KELO TikTok',' is-tiktok')};
+const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word');preloadGame('tiktok','./tiktok/?v=tok-7','KELO TikTok',' is-tiktok')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);
 (async()=>{
