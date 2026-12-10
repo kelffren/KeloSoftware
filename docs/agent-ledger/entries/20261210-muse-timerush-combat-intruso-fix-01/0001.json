@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261210-muse-timerush-combat-intruso-fix-01",
+  "seq": 1,
+  "time": "2026-12-10T18:35:40Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-combat-intruso-fix-01",
+  "base": "eb3024417979d0707ba12992df2b02fee48e1815",
+  "summary": "Corrección urgente post-merge fase 2 Combate PvP: enunciado del intruso por tiempo verbal invertido respecto a la mayoría del tablero y explicación de la ronda anterior persistiendo sobre el tablero nuevo (captura 05-intruso).",
+  "paths": [
+    "src/pvp/combat-engine.mjs",
+    "site/academy/time-rush/combat-engine.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "tests/pvp-combat.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-timerush-combat-intruso-fix-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-timerush-combat-pvp-fase2-01"
+  ],
+  "next": "Confirmar causa en main fresco, corregir generación + test de propiedad (enunciado=mayoría, un intruso contrario; revisar categoría/ortografía), limpiar/etiquetar explicación al cambiar de tablero, captura 390x844, PR y merge si tests pasan. Sin desplegar Render."
+}

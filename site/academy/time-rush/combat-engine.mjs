@@ -574,10 +574,16 @@ function nextOddRound(p, pools) {
   } else if (mode === 'tense') {
     const pastRound = p._rng() < 0.5;
     const verbs = shuffle(pools.verbs, p._rng).slice(0, 6);
+    // La MAYORÍA manda el enunciado: si la ronda es de pasados, cinco
+    // tarjetas van en pasado (v.b) y solo el intruso (i===0) en presente
+    // (v.a); si es de presentes, al revés. (Antes el ternario estaba
+    // invertido y el enunciado describía lo contrario del tablero.)
     cards = verbs.map((v, i) => ({
-      text: (i === 0) !== pastRound ? v.a : v.b, odd: i === 0,
+      text: i === 0
+        ? (pastRound ? v.a : v.b)   // intruso: tiempo contrario a la mayoría
+        : (pastRound ? v.b : v.a),  // mayoría: el tiempo que anuncia el prompt
+      odd: i === 0,
     }));
-    // i===0 es el intruso: si la ronda es de pasados, él va en presente.
     explain = pastRound
       ? `«${verbs[0].a}» está en presente; los demás en pasado.`
       : `«${verbs[0].b}» está en pasado; los demás en presente.`;

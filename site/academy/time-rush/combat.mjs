@@ -15,7 +15,7 @@
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
   forceMechanic, COMBAT_MECHANICS,
-} from './combat-engine.mjs?v=combat2';
+} from './combat-engine.mjs?v=combat3';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -54,6 +54,16 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
   let lastAudioUid = null; // autoplay solo al cambiar de tarjeta
   let explainTimer = null;
   let explainText = ''; let explainUntil = 0;
+  // Firma del tablero sobre el que se está mostrando la explicación: en
+  // cuanto entra OTRO tablero (o el jugador toca el nuevo), se limpia para
+  // que nunca parezca parte del ejercicio actual.
+  let explainBoardSig = '';
+  function clearExplain() {
+    explainText = ''; explainUntil = 0; explainBoardSig = '';
+    clearTimeout(explainTimer);
+    const el = root.querySelector('[data-cb-explain]');
+    if (el) { el.hidden = true; el.textContent = ''; }
+  }
 
   function playAudio(token) {
     if (!token) return;
@@ -72,9 +82,12 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
   let destroyed = false;
 
   root.classList.add('cb-root');
+  // Primer toque sobre el tablero nuevo: fuera la explicación anterior.
+  root.addEventListener('pointerdown', () => { if (explainText) clearExplain(); }, true);
 
   function send(action) {
     const full = { actionId: newActionId(), ...action };
+    const boardSigAtSend = signature; // tablero sobre el que actuó el jugador
     // Cola en orden: dos parejas seguidas no se pisan en la red, pero el
     // jugador ya puede estar eligiendo la siguiente mientras tanto.
     queue = queue.then(async () => {
@@ -95,7 +108,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
         }
         if (destroyed || !result) return;
         if (result.view) render(result.view, true);
-        feedback(result, full);
+        feedback(result, full, boardSigAtSend);
         for (const ev of result.events ?? []) onEvent?.(ev, result);
         if (result.correct && result.correctText && result.mechanic !== 'AudioMatchCombat') onCorrectText?.(result.correctText);
       } catch {
@@ -106,7 +119,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
     return queue;
   }
 
-  function feedback(result, action) {
+  function feedback(result, action, boardSigAtSend) {
     const dmg = root.querySelector('[data-cb-damage]');
     if (dmg && result.damage > 0) {
       dmg.textContent = `−${result.damage}`;
@@ -114,12 +127,20 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
     }
     const explain = root.querySelector('[data-cb-explain]');
     if (explain && result.explanation) {
-      explainText = result.explanation;
-      explainUntil = Date.now() + 2800;
+      // El tablero nuevo ya entró (render va antes que feedback): la
+      // explicación es del golpe que se acaba de dar, no del ejercicio que
+      // se ve. Se etiqueta como ronda anterior, expira pronto y se limpia
+      // al primer toque o al siguiente cambio de tablero. Un solo sitio la
+      // muestra (este banner); ningún otro texto la repite.
+      explainText = boardSigAtSend && boardSigAtSend !== signature
+        ? `✔ Ronda anterior: ${result.explanation}`
+        : result.explanation;
+      explainBoardSig = signature;
+      explainUntil = Date.now() + 2400;
       explain.textContent = explainText;
       explain.hidden = false;
       clearTimeout(explainTimer);
-      explainTimer = setTimeout(() => { explain.hidden = true; }, 2800);
+      explainTimer = setTimeout(clearExplain, 2400);
     }
     if (!result.correct && !result.invalid) {
       root.classList.remove('cb-shake'); void root.offsetWidth; root.classList.add('cb-shake');
@@ -175,6 +196,9 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
     const keepSelection = selectedUid
       && view.board.cards?.some((c) => c.uid === selectedUid);
     if (!keepSelection) selectedUid = null;
+    // Tablero distinto al que acompañaba la explicación: se limpia antes de
+    // pintar (el feedback del golpe que lo trajo se pone después, etiquetado).
+    if (explainText && sig !== explainBoardSig) clearExplain();
     signature = sig;
     const b = view.board;
     let body = '';
@@ -322,7 +346,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
 
   return {
     render,
-    destroy() { destroyed = true; audioEl?.pause(); root.innerHTML = ''; },
+    destroy() { destroyed = true; clearTimeout(explainTimer); audioEl?.pause(); root.innerHTML = ''; },
   };
 }
 
