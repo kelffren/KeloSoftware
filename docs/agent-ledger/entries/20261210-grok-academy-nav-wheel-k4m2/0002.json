@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "task": "20261210-grok-academy-nav-wheel-k4m2",
+  "seq": 2,
+  "time": "2026-12-10T00:23:30Z",
+  "agent": "Grok",
+  "model": "Grok Build",
+  "type": "FINISH",
+  "previous": "564d78d09204af1d110804041444830efa1d2e0d0938b9fe2a34fef2a6ee0238",
+  "branch": "agent/grok/navigation-wheel",
+  "base": "b951202c639f196600a4f3c3d6db4a99c90d0c87",
+  "summary": "La barra inferior de Academy es una rueda de seis secciones. Explorar ya no se titula Biblioteca. Cursos conserva el catálogo y Biblioteca solo los tres libros.",
+  "paths": [
+    "site/academy/navigation-wheel.mjs",
+    "site/academy/navigation-wheel.css",
+    "site/academy/app.mjs",
+    "site/academy/explore.mjs",
+    "site/academy/index.html",
+    "tests/navigation-wheel.test.mjs",
+    "blueprints/KELO-NAVIGATION-WHEEL.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md"
+  ],
+  "changes": [
+    {
+      "what": "Nueva rueda con Pointer Events, inercia y snap",
+      "why": "Sentir un selector de iOS y no un carrusel",
+      "commit": "f59f8e749b56fdecab684f8cf7f84fab291632af"
+    },
+    {
+      "what": "Explorar, Cursos y Biblioteca separados",
+      "why": "La portada decía Biblioteca y mostraba cursos",
+      "commit": "f59f8e749b56fdecab684f8cf7f84fab291632af"
+    },
+    {
+      "what": "TimeRush y el lector de libros en iframe",
+      "why": "Reutilizar las rutas reales sin modificar esos módulos",
+      "commit": "f59f8e749b56fdecab684f8cf7f84fab291632af"
+    }
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/navigation-wheel.test.mjs",
+      "result": "PASS",
+      "evidence": "5 pruebas: tres iconos visibles, escala 0.86, opacidad 0.63, giro 28 grados, camino circular corto"
+    },
+    {
+      "command": "Chromium 1280x800 y emulación móvil 390x844 contra la academia servida",
+      "result": "PASS",
+      "evidence": "Tres iconos, sin scroll horizontal, sin error de página. Toque abre Cursos (7 tarjetas). Deslizamiento termina en Mi aprendizaje. Flecha abre KeloLingo. Biblioteca muestra 3 libros y 0 cursos. TimeRush carga iframe ./time-rush/."
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-grok-academy-nav-wheel-k4m2/0001"
+  ],
+  "next": "Fusionar la rama y comprobar el gesto en Safari de un iPhone físico. La vibración no existe en Safari."
+}
