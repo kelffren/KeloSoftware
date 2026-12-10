@@ -23,6 +23,10 @@ import { resolveReading, loadManifest } from './reading.mjs';
 // Experiencia alrededor de la batalla (historial local, series, hitos,
 // resiliencia, textos): lógica pura y testeable en exp.mjs.
 import * as EXP from './exp.mjs';
+// «Pelea viva»: Kelffren 3D y la sombra rival pelean en pantalla según la
+// batalla (director puro + escenario DOM). Solo presentación: si este
+// módulo fallara, el PvP seguiría jugándose igual que antes.
+import { createBattleDirector, mountBattleStage, warmBattle } from './pvp-kelffren.mjs';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const POLL_MS = 600;
@@ -34,7 +38,7 @@ const RECORDED_KEY = 'kelo-pvp-recorded-fin';
 /** Grupo de WhatsApp de la academia (el mismo del flujo de la Biblioteca). */
 const ACADEMY_GROUP_URL = 'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7';
 /** Versión visible en el pie del PvP: soporte sin adivinar qué build corre. */
-const EXP_BUILD = 'bot-2026.12.10 · v1.3-bot';
+const EXP_BUILD = 'pelea-2026.12.10 · v1.4-pelea-viva';
 /**
  * Niveles del rival PROGRAMADO (modo práctica): los perfiles de verdad
  * (precisión/velocidad) viven en el servidor (src/pvp/bot.mjs); aquí solo
@@ -149,6 +153,10 @@ const S = {
   confirmLeaveUntil: 0, // salida en dos toques: el primero avisa, el segundo sale
   audioHintShown: false,
   blinkTimer: null,
+  // --- «Pelea viva»: director de batalla y escenario de los dos luchadores ---
+  director: null,       // cerebro puro de pvp-kelffren.mjs (por partida)
+  stage: null,          // escenario DOM montado en la pantalla actual
+  stageKind: '',        // 'lobby' | 'vs' | 'battle' | 'results'
 };
 
 /** Ajustes de experiencia guardados en el teléfono (con valores por defecto). */
@@ -366,6 +374,44 @@ function freshFun() {
     powersUsed: {},         // poderes usados por mí (para el título «Muralla»)
   };
 }
+/**
+ * «Pelea viva»: monta (o remonta) el escenario de los dos luchadores 3D en
+ * el [data-stage] de la pantalla recién pintada y le pasa el guion inicial.
+ * El director se crea UNA vez por partida (en la cuenta atrás) y sobrevive
+ * a los cambios de pantalla: las poses no se reinician entre VS y batalla.
+ * Todo es presentación: cualquier fallo aquí dentro se traga y el PvP sigue.
+ */
+function setupStage(kind, script) {
+  try {
+    const host = $('[data-stage]');
+    if (!host) return;
+    if (!S.director) S.director = createBattleDirector();
+    if (S.stage) { S.stage.destroy(); S.stage = null; }
+    S.stageKind = kind;
+    S.stage = mountBattleStage(host, {
+      kind, still: calmMode(), race: S.view?.mode === 'race',
+      rivalName: esc(S.view?.rival?.name ?? 'Rival'), myName: esc(S.view?.you?.name ?? 'Tú'),
+    });
+    warmBattle(); // el pool de batalla se calienta al entrar en la sala, no antes
+    if (script) S.stage.play(script);
+  } catch { /* la pelea viva es cosmética: nunca rompe la partida */ }
+}
+
+/** Ejecuta un guion del director en el escenario actual, si lo hay. */
+function stagePlay(script) {
+  try { if (script && S.stage) S.stage.play(script); } catch { /* cosmético */ }
+}
+
+/** Atajo: guion del director actual (creándolo si la partida ya empezó). */
+function directorDo(method, ...args) {
+  try {
+    if (!S.director) S.director = createBattleDirector();
+    const script = S.director[method](...args);
+    stagePlay(script);
+    return script;
+  } catch { return null; }
+}
+
 /**
  * Título de combate en vivo, calculado de TUS datos reales de la partida:
  * precisión, velocidad media (tiempos locales), escudos usados por el
@@ -695,6 +741,7 @@ function openOverlay() {
 function closeOverlay() {
   stopLoops();
   stopBlink();
+  if (S.stage) { S.stage.destroy(); S.stage = null; } // la pelea viva se apaga con el overlay
   document.title = BASE_TITLE;
   clearSession();
   if (S.overlay) S.overlay.hidden = true;
@@ -1102,6 +1149,7 @@ function screenLobby(view) {
     ${roomStepsHtml(view)}
     ${view.practice ? `<p class="pvp-notice">🤖 <b>${esc(view.rival?.name ?? 'Tu rival programado')}</b> ya está dentro y listo: es un rival <b>programado por KELO</b> (sin IA de pago). Pulsa «¡Estoy listo!» y empieza la cuenta atrás. Esta práctica no cuenta para tus series.</p>` : ''}
     ${recLine}${rivalLeft}
+    <div class="pvp-stage" data-stage></div>
     <div class="pvp-versus${view.you.ready && view.rival?.ready ? ' clash' : ''}">
       ${playerCard(S.role === 'host' ? view.you : view.rival, 'Anfitrión', '…', S.role === 'guest')}
       <span class="pvp-vs">VS</span>
@@ -1118,14 +1166,18 @@ function screenLobby(view) {
     ${shareBlock}${readyBlock}
     <button type="button" class="pvp-btn ghost" data-act="leave">${waitingGuest ? 'Cancelar desafío' : 'Salir de la sala'}</button>
   </div>`, 'lobby');
+  setupStage('lobby'); // Kelffren saluda; la sombra espera en guardia
+  directorDo('lobby');
 }
 
 // --- Cuenta atrás y batalla --------------------------------------------------
 
 function screenCountdown() {
   S.lastCount = null;
+  S.director = createBattleDirector(); // partida nueva: director y rachas a cero
   const v = S.view;
   show(`<div class="pvp-countdown" aria-live="polite">
+    <div class="pvp-stage" data-stage></div>
     <div class="pvp-versus clash">
       <div class="pvp-player"><span class="pvp-avatar" aria-hidden="true">${esc(v?.you?.avatar ?? '🦁')}</span>
         <span class="pvp-pname">${esc(v?.you?.name ?? 'Tú')}</span>
@@ -1138,6 +1190,8 @@ function screenCountdown() {
     <div class="pvp-count-num" data-count>3</div>
     <p class="pvp-lede">${v?.mode === 'race' ? 'Mismo examen, cada uno a su ritmo. ¡Que gane el mejor inglés!' : 'Mismas preguntas para los dos. ¡Que gane el mejor inglés!'}</p>
   </div>`, 'countdown');
+  setupStage('vs'); // pantalla VS: los dos luchadores frente a frente
+  directorDo('start'); // ambos en fuego: grito de guerra visual
 }
 
 
@@ -1151,6 +1205,7 @@ function screenBattle(view) {
   show(`<div class="pvp-card pvp-battlecard" style="padding-top:18px">
     ${view.practice ? '<p class="pvp-practicebadge">🤖 PRÁCTICA · rival programado · no cuenta para tus series</p>' : ''}
     <div class="pvp-vignette" data-vignette aria-hidden="true"></div>
+    <div class="pvp-stage" data-stage></div>
     <div class="pvp-hud">
       <div class="pvp-scores">
         <div class="pvp-side me" data-my-frame>
@@ -1168,7 +1223,7 @@ function screenBattle(view) {
       </div>
       <div class="pvp-hp" aria-hidden="true">
         <span class="pvp-hp-num" data-my-hp>❤️ 1000</span>
-        <div class="pvp-hpbar"><i class="me" data-my-hpbar style="width:50%"></i><i class="rival" data-rival-hpbar style="width:50%"></i></div>
+        <div class="pvp-hpbar"><i class="ghost" data-my-hpghost style="width:50%"></i><i class="me" data-my-hpbar style="width:50%"></i><i class="ghost" data-rival-hpghost style="width:50%"></i><i class="rival" data-rival-hpbar style="width:50%"></i></div>
         <span class="pvp-hp-num" data-rival-hp>1000 ❤️</span>
       </div>
       <p class="pvp-ko" data-ko hidden></p>
@@ -1220,6 +1275,8 @@ function screenBattle(view) {
   </div>`, 'battle');
   S.feed = [];
   pushFeed('⚔️', '¡Que comience la batalla!');
+  setupStage('battle'); // el ring: Kelffren y la sombra, en guardia
+  directorDo('start');
   updateHud(view);
 }
 
@@ -1262,6 +1319,12 @@ function updateHud(view) {
         el.textContent = view.you.combo >= 2 ? `Racha ${view.you.combo}` : el.textContent;
       });
       updateMinimap(view); // la «sombra» del rival avanza casilla a casilla
+      // Carrera como persecución: los PERSONAJES son los marcadores vivos.
+      try {
+        S.stage?.raceProgress(view.you.qIndex / total, (view.rival?.qIndex ?? 0) / total);
+        directorDo('raceLead', view.you.qIndex > (view.rival?.qIndex ?? 0) ? 'me'
+          : view.you.qIndex < (view.rival?.qIndex ?? 0) ? 'rival' : null);
+      } catch { /* cosmético */ }
     }
   }
 
@@ -1289,6 +1352,12 @@ function updateHud(view) {
   set('[data-rival-hp]', (el) => { el.textContent = `${rivalHp} ❤️`; });
   set('[data-my-hpbar]', (el) => { el.style.width = `${(myHp / Math.max(1, myHp + rivalHp)) * 100}%`; });
   set('[data-rival-hpbar]', (el) => { el.style.width = `${(rivalHp / Math.max(1, myHp + rivalHp)) * 100}%`; });
+  // Barra fantasma del daño: mismo ancho pero con transición lenta y
+  // retraso (CSS), así tras cada golpe se VE drenar lo que acabas de perder.
+  set('[data-my-hpghost]', (el) => { el.style.width = `${(myHp / Math.max(1, myHp + rivalHp)) * 100}%`; });
+  set('[data-rival-hpghost]', (el) => { el.style.width = `${(rivalHp / Math.max(1, myHp + rivalHp)) * 100}%`; });
+  // Poderes armados persistentes en el ring: escudo visible y aura de ×2.
+  try { S.stage?.setArmed({ shield: !!view.you.shieldArmed, double: !!view.you.doubleArmed }); } catch { /* cosmético */ }
   set('[data-ko]', (el) => {
     el.hidden = Math.abs(diff) < 1000;
     el.textContent = diff >= 1000 ? '💥 ¡K.O. TÉCNICO! (el reloj manda: sigue sumando)' : '💥 ¡K.O. TÉCNICO EN CONTRA! (aún puedes remontar)';
@@ -1305,6 +1374,7 @@ function updateHud(view) {
   // Eventos del rival, detectados comparando con el poll anterior.
   const P = W.prevRival;
   if (rv.hits > P.hits) {
+    directorDo('rivalCorrect', { points: Math.max(0, rv.score - P.score) }); // la sombra ataca: tú recibes
     pulseAvatar('rival');
     sndThreat();
     pushFeed('🔔', `${rv.name} acertó (+${rv.score - P.score})`); // subtítulo del sonido de amenaza
@@ -1313,6 +1383,7 @@ function updateHud(view) {
     if (!W.firstBlood) { W.firstBlood = true; warEvent(`⚔️ ¡PRIMER GOLPE! Lo dio ${rv.name}`); }
     if (rv.score > my && P.score <= W.prevMyScore) warEvent(`⚠️ ¡${rv.name} te superó!`);
   } else if (rv.answered > P.answered) {
+    directorDo('rivalWrong'); // su golpe se va al aire; tú lo esquivas
     flashRivalFrame(); // respondió sin acertar: su marco destella en rojo
     pushFeed('💨', `${rv.name} falló una`);
   }
@@ -1334,6 +1405,9 @@ function updateHud(view) {
     warEvent('🚀 ¡REMONTADA!', 'good');
     sndFanfare();
     flashVignette('good');
+    directorDo('scoreSwing', diff, { comeback: true }); // Kelffren, orgulloso
+  } else {
+    directorDo('scoreSwing', diff); // bandas de HP: el que cae por >150 se cansa (solo al cambiar de banda)
   }
   if (diff < 0) W.wasLosing = true;
   // Viñeta roja persistente si vas perdiendo por más de 200.
@@ -1374,6 +1448,7 @@ function updateFunHud(view) {
   const lp = view.rival?.lastPower;
   if (lp && lp.at !== F.rivalPowerAt) {
     F.rivalPowerAt = lp.at;
+    directorDo('rivalPower', lp.power); // la sombra hace su gesto; tú te sorprendes
     const meta = POWER_META[lp.power];
     if (meta) {
       warEvent(`¡${view.rival.name} usó ${meta.icon} ${meta.name}!`, 'warn');
@@ -1393,6 +1468,7 @@ function updateFunHud(view) {
   if (boss) {
     if (!F.bossSeen) {
       F.bossSeen = true;
+      directorDo('bossStart'); // el JEFE entra en el ring: tercer objetivo
       F.lastBossHurtAt = serverNow();
       warEvent('👹 ¡EL JEFE FINAL HA LLEGADO! ¡Entre los dos!', 'warn');
       pushFeed('👹', '¡El JEFE FINAL entró! Cada acierto le baja vida');
@@ -1404,6 +1480,11 @@ function updateFunHud(view) {
     set('[data-boss-dmg]', (el) => {
       el.textContent = `Tu daño: ${boss.myDamage} · ${view.rival?.name ?? 'Rival'}: ${boss.rivalDamage}`;
     });
+    // Golpes al jefe: quien suba su daño, ataca AL CENTRO (no al rival).
+    const pd = F.prevBossDmg ?? (F.prevBossDmg = { me: 0, rival: 0 });
+    if (boss.myDamage > pd.me) directorDo('bossHit', 'me', { points: boss.myDamage - pd.me });
+    if (boss.rivalDamage > pd.rival) directorDo('bossHit', 'rival', { points: boss.rivalDamage - pd.rival });
+    F.prevBossDmg = { me: boss.myDamage, rival: boss.rivalDamage };
     if (F.lastBossHp !== null && boss.hp < F.lastBossHp) {
       F.lastBossHurtAt = serverNow(); // hubo daño: el jefe está despierto
       F.bossSleepShown = false;
@@ -1468,6 +1549,7 @@ function renderQuestion(view) {
     F.lastEventStart = q.qIndex;
     const meta = EVENT_META[q.event.type];
     if (meta) {
+      directorDo('questionEvent', q.event.type); // oro/niebla/espejo/relámpago: momento de pelea
       warEvent(`${meta.icon} ${meta.label}`, q.event.type === 'espejo' ? 'warn' : 'good');
       pushFeed(meta.icon, meta.label.replace(/^¡/, '').replace(/!$/, ''));
       if (q.event.type === 'oro') sndBell();
@@ -1543,6 +1625,12 @@ async function answer(optionIndex, qIndex, btn) {
       // Guerra visual del acierto: partículas, celebración y «daño» al rival.
       spawnParticles(btn, r.perfect ? ['#fbbf24', '#ffffff', '#f59e0b'] : ['#4ade80', '#a3e635', '#ffffff'], r.perfect ? 18 : 12);
       celebrateMine();
+      // Pelea viva: Kelffren ATACA con tus puntos reales (combo/crítico/final).
+      directorDo('myCorrect', {
+        combo: r.combo ?? 0, perfect: !!r.perfect, supernova: !!r.supernova,
+        points: r.points ?? 0, event: r.event ?? null,
+        final: r.state !== 'playing' && r.state !== 'suddendeath',
+      });
       floatTextFx($('[data-rival-avatar]'), `⚔️ ${r.points}`, 'dmg');
       if (S.war && !S.war.firstBlood && (S.view?.rival?.hits ?? 0) === 0) {
         S.war.firstBlood = true;
@@ -1564,6 +1652,7 @@ async function answer(optionIndex, qIndex, btn) {
       pushFeed('❌', `Fallaste: la correcta era «${correctText}»`);
       if (fb) { fb.textContent = 'Casi… la correcta está en verde. ¡La próxima es tuya!'; fb.className = 'pvp-feedback bad'; }
       sndWrong();
+      directorDo('myWrong', { shieldSaved: !!r.shieldSaved }); // tu golpe al aire; con escudo, te recompones
       shakeMine(); // tu avatar tiembla al fallar
       vibrate([40, 40, 40]);
     }
@@ -1790,6 +1879,7 @@ function screenResults(view) {
 
   const isRace = r.mode === 'race' || view.mode === 'race';
   show(`<div class="pvp-card">
+    <div class="pvp-stage" data-stage></div>
     <p class="pvp-kicker" style="text-align:center">${r.practice ? '🤖 PRÁCTICA contra la IA programada · ' : ''}${isRace ? '🏁 Carrera Time Rush terminada' : '⚔️ Duelo Relámpago terminado'}</p>
     <span class="pvp-trophy" aria-hidden="true">${draw ? '🤝' : iWon ? '🏆' : '💪'}</span>
     <h2 class="pvp-title" style="text-align:center">${title}</h2>
@@ -1846,6 +1936,10 @@ function screenResults(view) {
     <button type="button" class="pvp-btn ghost" data-act="close">Volver a Time Rush</button>
     ${convert}
   </div>`, 'results', '[data-act="rematch"]');
+  // Pelea viva en el veredicto: campeón/baile contra triste/cansado, en
+  // cámara lenta el clip del ganador; tu pose de derrota manda si perdiste.
+  setupStage('results');
+  directorDo('finish', { winner: draw ? 'draw' : iWon ? 'me' : 'rival', pose: S.pose });
   if (iWon) {
     sndFanfare();
     vibrate([60, 60, 120]);
@@ -1961,6 +2055,7 @@ function applyView(view) {
       if (view.state === 'suddendeath' && prevState === 'playing' && S._sdAnnouncedFor !== view.suddenDeath?.endsAt) {
         // La entrada en muerte súbita se anuncia a lo grande, una sola vez.
         S._sdAnnouncedFor = view.suddenDeath?.endsAt;
+        directorDo('suddenDeath'); // concentración extrema en el ring
         warEvent('💥 ¡MUERTE SÚBITA! El primer acierto gana', 'warn');
         sndDrums();
         vibrate([80, 60, 80]);
@@ -2175,12 +2270,14 @@ function tick() {
     const sec = Math.ceil(leftMs / 1000);
     if (leftMs <= 10000 && leftMs > 0 && sec !== W.lastSecond) {
       W.lastSecond = sec;
+      directorDo('lowTime'); // los dos luchadores apuran (el director lo hace una sola vez)
       sndTickWar();
       if (leftMs <= 5000) { sndHeart(); vibrate(35); }
       // Cuerpo a cuerpo: final apretado (<50) en los últimos 10 s.
       const diffNow = Math.abs((view.you?.score ?? 0) - (view.rival?.score ?? 0));
       if (!W.closeShown && diffNow < 50) {
         W.closeShown = true;
+        directorDo('closeCombat'); // concentrados y pegados al centro del ring
         warEvent('🔥 ¡CUERPO A CUERPO!', 'warn');
         $('[data-vignette]')?.classList.add('gold');
       }
@@ -2237,6 +2334,7 @@ async function usePowerAction(power, btn) {
     });
     const F = S.fun ?? (S.fun = freshFun());
     F.powersUsed[power] = (F.powersUsed[power] ?? 0) + 1;
+    directorDo('myPower', power); // tu gesto y el efecto del poder en el ring
     markGoalDone('power');
     if (S.view) {
       S.view.you.powers = r.powers;
@@ -2286,6 +2384,7 @@ async function gambleAction(btn) {
       method: 'POST', token: S.playerToken, body: { qIndex },
     });
     if (S.view?.you) S.view.you.gambleUsed = true;
+    directorDo('myPower', 'gamble'); // aura dorada de riesgo sobre tu luchador
     btn.outerHTML = '<span class="pvp-power armed">🎲 DOBLE O NADA · ACTIVADO</span>';
     const fb = $('[data-feedback]');
     if (fb) { fb.textContent = '🎲 ¡Doble o nada ACTIVADO en esta pregunta! Acierto ×2 · fallo −50.'; fb.className = 'pvp-feedback good'; }
@@ -2347,6 +2446,7 @@ async function onClick(event) {
       reactAction(btn.dataset.emoji, btn);
     } else if (act === 'pose') {
       S.pose = btn.dataset.pose;
+      directorDo('pose', S.pose); // tu luchador adopta la pose que TÚ elegiste
       const box = $('[data-posebox]');
       if (box) {
         box.innerHTML = S.pose === 'drama'
@@ -2429,6 +2529,7 @@ async function onClick(event) {
     } else if (act === 'answer') {
       answer(Number(btn.dataset.index), Number(btn.dataset.q), btn);
     } else if (act === 'hear') {
+      directorDo('hear'); // Repetir Audio: Kelffren escucha contigo, con ondas
       speak(btn.dataset.text);
     } else if (act === 'leave') {
       // Salida en DOS toques: el primero avisa (tu rival lo verá), el segundo

@@ -757,3 +757,80 @@
   border: 1px solid rgba(56,189,248,.45); border-radius: 999px;
   padding: 6px 12px; margin: 0 auto 10px; max-width: max-content;
 }
+
+/* --- «Pelea viva»: Kelffren 3D contra la sombra rival (pvp-kelffren.mjs) ---
+   Dos luchadores SIN caja (máscara de alfa como en el #200) sobre un ring.
+   La sombra es el mismo modelo con filtro oscuro/rojizo + insignia roja.
+   Todo el movimiento es transform/opacity (GPU); con movimiento reducido
+   quedan solo las poses. La coreografía la dispara el director de batalla
+   con Web Animations; aquí vive el aspecto persistente. */
+.pvp-stage { margin: 4px 0 8px; }
+.pvp-ring { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 6px 10px 0; overflow: visible; }
+.pvp-ring.close .pvp-fighter.me { transform: translateX(16px); }
+.pvp-ring.close .pvp-fighter.rival { transform: translateX(-16px); }
+.pvp-ring.mirrored { flex-direction: row-reverse; }
+.pvp-ring.golden { filter: drop-shadow(0 0 18px rgba(251,191,36,.35)); }
+.pvp-fighter { position: relative; flex: 0 0 auto; text-align: center; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+.pvp-fighter-media { margin: 0 auto; }
+.pvp-ring.kind-vs .pvp-fighter-media { width: 128px; height: 170px; }
+.pvp-ring.kind-lobby .pvp-fighter-media { width: 102px; height: 136px; }
+.pvp-ring.kind-battle .pvp-fighter-media { width: 88px; height: 118px; }
+.pvp-ring.kind-results .pvp-fighter-media { width: 116px; height: 154px; }
+@media (max-width: 380px) { .pvp-ring.kind-battle .pvp-fighter-media { width: 74px; height: 99px; } }
+/* La SOMBRA rival: mismo personaje, otro luchador (filtro + insignia). */
+.kf-shadow .kf-media { filter: hue-rotate(-38deg) saturate(1.4) brightness(.68) contrast(1.1); }
+.pvp-fighter.rival .pvp-fighter-name { color: #fca5a5; }
+.pvp-shadowtag { font-style: normal; font-size: 9.5px; font-weight: 900; letter-spacing: .08em; color: #fff; background: #dc2626; border-radius: 6px; padding: 2px 5px; vertical-align: 2px; }
+.pvp-fighter-name { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 800; color: #e2e8f0; text-shadow: 0 1px 6px rgba(0,0,0,.5); max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pvp-fighter-bubble {
+  position: absolute; left: 50%; bottom: calc(100% - 6px); transform: translateX(-50%);
+  background: #fff; color: #161A21; font-size: 12px; font-weight: 700; line-height: 1.3;
+  padding: 6px 9px; border-radius: 12px; border-bottom-left-radius: 4px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.28); width: max-content; max-width: 170px; z-index: 5;
+}
+.pvp-fighter.rival .pvp-fighter-bubble { border-bottom-left-radius: 12px; border-bottom-right-radius: 4px; }
+/* Aura dorada de ×2 / Doble o Nada: envuelve al luchador hasta que responde. */
+.pvp-fighter.aura .pvp-fighter-media { filter: drop-shadow(0 0 14px rgba(251,191,36,.85)); animation: pvp-aura-pulse 1s ease-in-out infinite alternate; }
+@keyframes pvp-aura-pulse { from { filter: drop-shadow(0 0 8px rgba(251,191,36,.6)); } to { filter: drop-shadow(0 0 18px rgba(251,191,36,.95)); } }
+/* Escudo armado: burbuja translúcida frente al luchador, visible mientras dure. */
+.pvp-shieldfx {
+  position: absolute; inset: -6px -10px 12px; border-radius: 50%;
+  border: 2px solid rgba(125,211,252,.75); background: radial-gradient(ellipse at 50% 40%, rgba(125,211,252,.10), rgba(125,211,252,.28));
+  box-shadow: inset 0 0 22px rgba(125,211,252,.35), 0 0 14px rgba(125,211,252,.3); z-index: 4; pointer-events: none;
+}
+/* Jefe Final en el ring: tercer objetivo, en el centro y arriba. */
+.pvp-bossfx { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); text-align: center; z-index: 3; pointer-events: none; }
+.pvp-bossicon { font-size: 44px; display: block; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+.pvp-bosslabel { font-size: 10px; font-weight: 900; letter-spacing: .1em; color: #fca5a5; }
+/* Capa de efectos y piezas de coreografía. */
+.pvp-fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.pvp-star { position: absolute; font-style: normal; font-size: 15px; color: #fde68a; text-shadow: 0 0 8px rgba(253,224,71,.8); }
+.pvp-star.gold { color: #fbbf24; font-size: 18px; }
+.pvp-dmgnum { position: absolute; font-size: 19px; font-weight: 900; color: #fca5a5; text-shadow: 0 2px 8px rgba(0,0,0,.65); font-variant-numeric: tabular-nums; }
+.pvp-dmgnum.gold { color: #fbbf24; font-size: 24px; }
+.pvp-wave-ring { position: absolute; width: 90px; height: 90px; border-radius: 50%; border: 3px solid rgba(251,191,36,.8); }
+.pvp-wave-ring.small { width: 54px; height: 54px; border-color: rgba(147,197,253,.8); }
+.pvp-lensfx { position: absolute; top: 2px; left: 0; font-style: normal; font-size: 26px; }
+.pvp-gold-drop { position: absolute; top: 0; font-style: normal; color: #fbbf24; font-size: 14px; text-shadow: 0 0 8px rgba(251,191,36,.8); }
+/* Niebla del evento: cubre la zona de pelea unos segundos. */
+.pvp-fogfx { position: absolute; inset: -6px -4px; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .8s ease;
+  background: radial-gradient(ellipse at 30% 60%, rgba(226,232,240,.5), transparent 60%), radial-gradient(ellipse at 70% 40%, rgba(203,213,225,.45), transparent 55%), linear-gradient(rgba(203,213,225,.28), rgba(203,213,225,.12)); backdrop-filter: blur(1.5px); }
+.pvp-fogfx.on { opacity: 1; }
+/* Carrera: el ring es una PISTA con dos carriles; los luchadores avanzan
+   por progreso real (left% lo fija raceProgress) inclinados corriendo. */
+.pvp-ring.race { display: block; height: 218px; padding: 0; }
+.pvp-ring.race .pvp-fighter { position: absolute; bottom: 24px; transition: left .7s cubic-bezier(.22,1,.36,1); }
+.pvp-ring.race .pvp-fighter.me { bottom: 2px; }
+.pvp-ring.race .pvp-fighter.rival { bottom: 108px; }
+.pvp-ring.race .pvp-fighter-media { width: 62px; height: 83px; transform: rotate(4deg); }
+.pvp-ring.race .pvp-bossfx { top: auto; bottom: 196px; }
+/* Barra fantasma del daño en el HP: se drena detrás de la barra real. */
+.pvp-hpbar { position: relative; }
+.pvp-hpbar > i.ghost { position: absolute; top: 0; bottom: 0; height: 100%; z-index: 2; pointer-events: none; background: rgba(255,255,255,.55); transition: width .9s ease .35s; }
+.pvp-hpbar > i.ghost[data-my-hpghost] { left: 0; }
+.pvp-hpbar > i.ghost[data-rival-hpghost] { right: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .pvp-fighter, .pvp-ring.race .pvp-fighter { transition: none; }
+  .pvp-fighter.aura .pvp-fighter-media { animation: none; }
+  .pvp-hpbar > i.ghost { transition: none; }
+}
