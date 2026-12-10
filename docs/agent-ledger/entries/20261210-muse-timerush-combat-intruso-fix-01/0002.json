@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "task": "20261210-muse-timerush-combat-intruso-fix-01",
+  "seq": 2,
+  "time": "2026-12-10T18:38:55Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "f8032c8da50ece49f88ae481c24630032968ef52147b6e361743683a07a7ffbe",
+  "branch": "agent/muse/timerush-combat-intruso-fix-01",
+  "base": "eb3024417979d0707ba12992df2b02fee48e1815",
+  "summary": "Intruso de tiempos corregido (mayoría = enunciado, un intruso contrario) con test de propiedad 300 semillas; explicación etiquetada ronda anterior, expira 2,4 s y se limpia al primer toque/cambio de tablero; cache-bust combat3.",
+  "paths": [
+    "src/pvp/combat-engine.mjs",
+    "site/academy/time-rush/combat-engine.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-timerush-combat-intruso-fix-01/"
+  ],
+  "changes": [
+    "commit de archivos 1fcc299",
+    "PR #240",
+    "causa raíz: ternario invertido en ambas ramas de nextOddRound (203/203 rondas de tiempo invertidas en 600 semillas); categoría/ortografía ya correctos",
+    "duplicación banner+texto era del arnés de capturas, no del producto; en producto la explicación vive solo en el banner"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-combat.test.mjs",
+      "result": "PASS",
+      "evidence": "30/30, incluye propiedad intruso 300 semillas (enunciado=mayoría, un intruso contrario, explicación nombra la tarjeta real; tiempo/categoría/ortografía)"
+    },
+    {
+      "command": "DOM real Chromium 390x844 con clics",
+      "result": "PASS",
+      "evidence": "enjoy/sent/spend/want/forget/hate con «todo está en presente menos uno»; explicación «✔ Ronda anterior» sin duplicar; pointerdown la limpia; captura 05-intruso-corregido-390x844.png"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-timerush-combat-pvp-fase2-01"
+  ],
+  "next": "Merge a main, verificar blobs y Pages; agente principal coordina redespliegue en Render (servidor autoritativo) y veredicto iPhone."
+}
