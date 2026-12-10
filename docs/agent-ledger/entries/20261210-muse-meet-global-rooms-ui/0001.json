@@ -1,0 +1,35 @@
+{
+  "task": "20261210-muse-meet-global-rooms-ui",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelo-meet-global-rooms-ui",
+  "base": "dcab4f0b9ac5fa639e24f01fa0f208ba7ed48066",
+  "summary": "Adaptar KELO Global Rooms a la videollamada de KELO Meet: interfaz del interprete dentro de la pantalla de llamada (boton central VOZ NATURAL/VOZ TRADUCIDA, modos de sala, Assisted English, subtitulos, insignias, chip de estado real) reutilizando las conexiones WebRTC y el motor local-voice ya fusionados en PR #183, sin tocar el comportamiento de camaras dinamicas (PR #165)",
+  "paths": [
+    "site/meet-interpreter.mjs",
+    "public/meet-interpreter.mjs",
+    "site/meet.html",
+    "public/meet.html",
+    "public/meet-mesh.html",
+    "tests/meet-interpreter.test.mjs",
+    "docs/blueprints/KELO-GLOBAL-ROOMS.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/agent-ledger/entries/20261210-muse-meet-global-rooms-ui/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [
+    "Sin prueba fisica entre dos dispositivos todavia; la integracion se entrega con tests de logica y queda pendiente la prueba del fundador con 2 telefonos"
+  ],
+  "related": [
+    "20261210-muse-global-rooms-01/0002"
+  ],
+  "next": "Auditoria de Meet por API, implementacion en las 3 paginas de llamada, tests, FINISH y PR sin fusionar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T03:43:00.000Z",
+  "previous": null
+}
