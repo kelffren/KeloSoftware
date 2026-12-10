@@ -1,0 +1,30 @@
+{
+  "task": "20261210-muse-login-puente-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/login-puente-01",
+  "base": "218d562f5ac19305ccb9f56f1deb77c8bff4d96d",
+  "summary": "Puente temporal del login (solo login) por decision del fundador mientras llega el 3D real: heroe = video de escena completa en loop fijo (Kelffren en stoop neoyorquino crema/verde a hora dorada, 540x720 6s), sin recorte transparente y sin cambios de clip por estado; variante B elegida (tarjeta centrada ~306x408 a 390px). Fuera reproductor alfa del login (el pack kelffren-alfa sigue vivo en KeloLingo/juegos, no se borra); burbuja por estado, chips, titular, scroll y formulario intactos (form sha256 08b3a240...). Cache-bust login-puente-1.",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/login-amigable.js",
+    "site/assets/login-escena/kelffren-login-escena-loop-v1.mp4",
+    "site/assets/login-escena/kelffren-login-escena-poster-v1.webp",
+    "tests/login-amigable.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-login-puente-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelffren-alfa-connect-01"
+  ],
+  "next": "Implementar escena puente, tests login-amigable, ledger verify/check, simulacion 390px con poster real, FINISH, merge y verificacion post-merge blob a blob + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T16:09:38.000Z",
+  "previous": null
+}
