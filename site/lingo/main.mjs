@@ -76,7 +76,7 @@ function startLesson(lessonId) {
   const found = lessonById.get(lessonId); if (!found) return;
   const { lesson, unit } = found;
   const practice = !!state.lessonsDone[lessonId];
-  if (!practice && !E.canStartLesson(state)) { show(R.noHeartsHTML(state)); return; }
+  if (!practice && !E.canStartLesson(state)) { show(R.auroraHTML() + R.noHeartsHTML(state)); return; }
   session = {
     queue: lesson.exercises.map(e => e.id), index: 0, lessonId, unitId: unit.id,
     practice, review: false, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0,
@@ -87,7 +87,7 @@ function startLesson(lessonId) {
 }
 
 function startMemory() {
-  if (!E.canStartLesson(state)) { show(R.noHeartsHTML(state)); return; }
+  if (!E.canStartLesson(state)) { show(R.auroraHTML() + R.noHeartsHTML(state)); return; }
   let resume = 0;
   try { resume = Number(sessionStorage.getItem('kelo.lingo.memory') || 0) || 0; } catch {}
   if (resume < 0 || resume >= MEMORY_ROUNDS.length) resume = 0;
@@ -127,7 +127,7 @@ function paintExercise(feedback = null) {
   const tip = session.index === 0 && lesson?.tip ? `<p class="kl-tip">${R.esc(lesson.tip)}</p>` : '';
   const ready = answerReady();
   const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : 'Elige una respuesta'}</button></div>`;
-  show(`<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}<div class="kl-lesson-body">${companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, session.ui)}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
+  show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, session.ui)}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
   if (feedback) root.querySelector('[data-action="next"]')?.focus({ preventScroll: true });
   else if (!feedback && (ex.type === 'LISTEN_SELECT' || ex.type === 'LISTEN_WRITE')) speakPrompt();
   if (session.memory) { try { sessionStorage.setItem('kelo.lingo.memory', String(session.index)); } catch {} }
