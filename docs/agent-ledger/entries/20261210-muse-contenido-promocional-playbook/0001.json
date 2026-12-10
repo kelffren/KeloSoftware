@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "task": "20261210-muse-contenido-promocional-playbook",
+  "seq": 1,
+  "time": "2026-12-10T01:15:39Z",
+  "agent": "Muse (Muse Spark)",
+  "model": "Muse Spark",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/contenido-promocional-playbook",
+  "base": "2b1c0d03873d20950fd082163f035aa0eb3dcde1",
+  "summary": "Publicar playbook de video KELO en docs/contenido-promocional/ por orden del fundador (que el metodo nunca se pierda)",
+  "paths": [
+    "docs/contenido-promocional/",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-contenido-promocional-playbook/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [
+    {
+      "command": "GET /user (conector custom.github-kelo)",
+      "result": "PASS",
+      "evidence": "autentica como kelffren; repo KeloSoftware con push"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Crear carpeta con README, playbook, reglas de voz y build de ejemplo; PR y merge a main; verificar desde main"
+}
