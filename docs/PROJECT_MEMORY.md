@@ -3,6 +3,15 @@ Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en ram
 Nota previa: 2026-11-28, ChatGPT, piloto.
 Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
 
+## 2026-12-09 · KELO Library: el grupo de WhatsApp es la puerta del libro
+- Qué: formulario solo nombre+correo (sin teléfono, corrección expresa del fundador) y sin descarga directa. La confirmación muestra «Unirme al grupo de WhatsApp» como acción principal («tu libro te espera dentro del grupo»); «DESCARGAR MI LIBRO» aparece bloqueado y se desbloquea tras tocar unirse y volver (sessionStorage). Correo Resend grupo-primero, sin alternativa privada.
+- Por qué: el fundador quiere que el libro se descargue solo entrando al grupo; captura en una sola interacción.
+- Dónde: `site/kelobiblioteca/entrega.mjs`, `site/kelobiblioteca/index.html`, `src/library/delivery.mjs` (buildEmail), `tests/library-delivery.test.mjs`. Rama `agent/muse/library-grupo-gate-01`, base `c99296a`. Autorizó continuar en el repo pese a la comprobación de seguridad («Sí, continúa en mi repo»).
+- Límite honesto: sin WhatsApp API no se verifica la unión real; el desbloqueo es tras tocar «Unirme». El correo de Apps Script v2 aún trae descarga directa al PDF y salta la puerta: pendiente editarlo en el navegador (botón al grupo + enlace a la landing, sin PDF directo).
+- Prueba: `node --test tests/library-delivery.test.mjs` 19/19 PASS; `node --check entrega.mjs` OK.
+- Monetización: gratis; valor indirecto = comunidad de WhatsApp como activo de captación/retención hacia KELO Academy. KPI: % leads que tocan unirse y descargan.
+- Próximo: Manual Deploy en Render `kelo-software-inbox` (correo Resend/backend); la landing en Pages vive al mergear. Editar Apps Script v3 en navegador.
+
 ## 2026-12-10 · KELO Navigation Wheel
 - Qué: la barra inferior de Academy pasa de tres pestañas fijas a una rueda horizontal (gestos, inercia, imán). Explorar deja de titularse Biblioteca. Cursos guarda el catálogo y las lecciones. Biblioteca queda solo con los tres libros reales. TimeRush y KeloLingo se abren sin modificar su código.
 - Por qué: el fundador pidió la sensación de un selector de iOS y corregir que la portada mezclara libros y cursos.

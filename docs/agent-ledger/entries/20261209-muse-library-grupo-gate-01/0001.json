@@ -1,0 +1,20 @@
+{
+  "task": "20261209-muse-library-grupo-gate-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "branch": "agent/muse/library-grupo-gate-01",
+  "base": "c99296a7b15133899c8b9e5e2d822e42b5bfcaea",
+  "paths": ["site/kelobiblioteca/entrega.mjs", "site/kelobiblioteca/index.html", "src/library/delivery.mjs", "tests/library-delivery.test.mjs", "docs/PROJECT_MEMORY.md", "docs/agent-ledger/entries/20261209-muse-library-grupo-gate-01/"],
+  "undone": [],
+  "blockers": [],
+  "related": ["20261209-muse-library-whatsapp-01/0002"],
+  "version": 1,
+  "type": "START",
+  "summary": "Fundador autorizó continuar en su repo pese a la comprobación de seguridad. Nuevo flujo: formulario solo nombre+correo (sin teléfono), sin descarga directa; el grupo de WhatsApp es la puerta y la descarga se desbloquea tras tocar unirse",
+  "changes": [],
+  "tests": [],
+  "next": "Implementar gate en confirmación, correo Resend grupo-primero, tests, PR/merge a main; fundador Manual Deploy en Render",
+  "seq": 1,
+  "time": "2026-12-10T01:37:48.000Z",
+  "previous": null
+}

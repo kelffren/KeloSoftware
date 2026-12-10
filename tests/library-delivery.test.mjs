@@ -68,7 +68,7 @@ test('lead válido: entrega inmediata con token, descarga y correo enviado', asy
   assert.equal(sent[0].to, 'ana@gmail.com');
   assert.equal(sent[0].name, 'Ana Pérez');
   assert.equal(sent[0].bookSlug, 'el-codigo-del-ingles');
-  assert.match(sent[0].html, /DESCARGAR MI LIBRO/);
+  assert.match(sent[0].html, /UNIRME AL GRUPO DE WHATSAPP/); // puerta del grupo: sin descarga directa en el correo
   assert.match(sent[0].html, /chat\.whatsapp\.com/);
 });
 
@@ -155,13 +155,17 @@ test('resend: genérico siempre, rate limit estricto, reenvía si hay proveedor'
   assert.equal(sent.length, before);
 });
 
-test('buildEmail: descarga, WhatsApp opcional, sin promesas falsas', () => {
+test('buildEmail: puerta del grupo primero, sin descarga directa ni alternativa privada', () => {
   const book = {...BOOKS[0], downloadUrl:'x'};
   const withWa = buildEmail({name:'Ana Pérez', book, deliveryUrl:'https://ejemplo/entrega',
     whatsappUrl:'https://chat.whatsapp.com/ejemplo'});
   assert.equal(withWa.subject, '🎁 Tu libro gratis de inglés está listo');
   assert.match(withWa.html, /https:\/\/ejemplo\/entrega/);
-  assert.match(withWa.html, /alternativa|privado/);
+  assert.match(withWa.html, /UNIRME AL GRUPO DE WHATSAPP/);
+  assert.match(withWa.html, /Ya me uní: desbloquear mi descarga/);
+  assert.doesNotMatch(withWa.html + withWa.text, /alternativa privada|opcional|el libro es tuyo igual/);
+  assert.ok(withWa.html.indexOf('UNIRME AL GRUPO') < withWa.html.indexOf('desbloquear mi descarga'),
+    'el grupo va antes que la descarga');
   assert.match(withWa.text, /https:\/\/ejemplo\/entrega/);
   const noWa = buildEmail({name:'Ana', book, deliveryUrl:'https://ejemplo/e', whatsappUrl:''});
   assert.doesNotMatch(noWa.html, /whatsapp/i);
