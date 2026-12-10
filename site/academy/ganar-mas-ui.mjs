@@ -5,10 +5,10 @@
 // ecosistema (curso serio vs apps de práctica) y, debajo, los módulos de siempre como «Profundiza».
 // El progreso clásico viene de ganar-mas-model.mjs (solo LEE el estado histórico); el de la ruta 30 vive en su
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
-import {el,button as btn,icon,artImage,progressRing} from './ui.mjs';
+import {el,button as btn,icon,artImage} from './ui.mjs';
 import {COVER,COURSE_TITLE,MODULES,pathItems,courseProgress,moduleProgress,nextItem,itemDone,itemStarted,planDay,readCourseMeta,writeCourseMeta,checkoutTarget} from './ganar-mas-model.mjs';
-import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=ui-pro-1';
-import {EPISODES,ACTS,actOf} from './ganar-mas-cine.mjs?v=ui-pro-1';
+import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=ui-pro-2';
+import {EPISODES,ACTS,actOf,THEMES,KELFFREN} from './ganar-mas-cine.mjs?v=ui-pro-2';
 
 const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const KIND={academy:'Lección',learn:'Entrenamiento',episode:'Episodio interactivo',video:'Video'};
@@ -71,28 +71,61 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   const back=btn(undefined,onBack,'back-btn');back.append(icon('previous',16),el('span','Explorar'));
   page.append(back);
 
-  /* ——— HERO premium: titular a ancho completo; el anillo vive en la fila de estado, no roba columna ——— */
-  const head=el('header',undefined,'gm-head');
+  /* ——— HÉROE DE SERIE (orden del fundador con captura: «hazme eso más interesante»):
+   * póster del episodio actual con la luz de su lugar, Kelffren vivo, gancho emocional en
+   * 1 segundo, progreso de temporada con actos y avance del próximo episodio. Nada de
+   * tarjeta crema con pared de texto: esto se lee como serie, no como documento. ——— */
+  const head=el('header',undefined,'gm-head gm-hero-serie');
+  const epCur=EPISODES[Math.min(cur,30)], themeCur=THEMES[epCur.theme], dayCur=DAYS[Math.min(cur,30)-1];
+  const poster=el('div',undefined,'gm-poster-hero');
+  poster.style.background=themeCur.glow+','+themeCur.sky;
+  const skyline=el('div',undefined,'gm30-skyline gm-hero-skyline');skyline.setAttribute('aria-hidden','true');
+  const face=el('img',undefined,'gm-hero-face');
+  face.src=KELFFREN[doneDays?'anima':'saludo'];face.alt='Kelffren, tu mentor';face.loading='eager';
+  const posterText=el('div',undefined,'gm-poster-text');
+  posterText.append(
+    el('span','TEMPORADA 1 · '+actOf(Math.min(cur,30)).name.split(' · ')[0].toUpperCase(),'gm-poster-kicker2'),
+    el('span','EPISODIO '+Math.min(cur,30),'gm-poster-ep'),
+    el('strong','«'+epCur.title+'»','gm-poster-name'),
+    el('span','Con '+epCur.who+' · '+dayCur.minutes+' min','gm-poster-who2'));
+  poster.append(skyline,posterText,face);
+  head.append(poster);
   const headText=el('div',undefined,'gm-head-text');
-  headText.append(el('span','KELO ACADEMY · EL CURSO SERIO','ac-eyebrow'),el('h1',COURSE_TITLE),
-    el('p','Temporada 1: llegas a Nueva York y, episodio a episodio, ganas tu trabajo, tu respeto y tu aumento. Te explicamos todo antes de preguntarte nada.','gm-promise-line'));
+  const hookParts=dayCur.hook.split('. ');
+  headText.append(el('span',COURSE_TITLE.toUpperCase()+' · EL CURSO SERIO','ac-eyebrow'),
+    el('h1',cur>30?'Temporada completada. Ya conversas.':hookParts[0]+'.'),
+    el('p',cur>30?'Treinta episodios después, la tienda es tuya. Sigue con tu repaso y las lecciones de profundización.':(hookParts.slice(1).join('. ')||'Te explicamos todo antes de preguntarte nada.'),'gm-promise-line'));
   head.append(headText);
-  const stats=el('div',undefined,'gm-head-stats');
-  const ring=progressRing(Math.round(doneDays*100/30),{size:64,label:'Ruta de 30 días: '+doneDays+' de 30 días'});
-  const ringInner=el('div',undefined,'gm-ring-num');ringInner.append(el('strong',String(doneDays)),el('span','de 30 días'));
-  ring.append(ringInner);
-  const chips=el('div',undefined,'gm-chips');
-  chips.append(el('span',cur>30?'Ruta completada':'Día '+cur+' de 30','gm-chip gm-chip-strong'));
-  if(doneDays)chips.append(el('span',(plan30d.xp||0)+' XP','gm-chip'),el('span',doneDays+(doneDays===1?' conversación tuya':' conversaciones tuyas'),'gm-chip'));
-  else chips.append(el('span','Tu primera conversación es hoy','gm-chip'));
-  if(meta.startedAt!=null)chips.append(el('span','Calendario: día '+today+' de 30','gm-chip'));
-  stats.append(ring,chips);
-  head.append(stats);
+  /* Progreso de temporada: barra con los 4 actos y sus finales (7/14/21/30), sin duplicar datos. */
+  const season=el('div',undefined,'gm-season');
+  season.setAttribute('role','progressbar');season.setAttribute('aria-label','Temporada 1: '+doneDays+' de 30 episodios');
+  season.setAttribute('aria-valuemin','0');season.setAttribute('aria-valuemax','30');season.setAttribute('aria-valuenow',String(doneDays));
+  for(const act of ACTS){
+    const seg=el('span',undefined,'gm-season-seg');
+    seg.style.flexGrow=String(act.to-act.from+1);
+    const fill=el('span',undefined,'gm-season-fill');
+    fill.style.width=Math.max(0,Math.min(100,(doneDays-act.from+1)/(act.to-act.from+1)*100))+'%';
+    seg.append(fill);season.append(seg);
+  }
+  const seasonMeta=el('div',undefined,'gm-season-meta');
+  seasonMeta.append(el('span',cur>30?'Temporada 1 · completa':'Día '+cur+' de 30','gm-season-now'),
+    el('span',(plan30d.xp||0)+' XP'+(doneDays?' · '+doneDays+(doneDays===1?' conversación tuya':' conversaciones tuyas') :' · hoy hablas'),'gm-season-xp'));
+  head.append(season,seasonMeta);
   const actions=el('div',undefined,'gm-actions');
-  if(cur<=30){const go=btn(undefined,()=>onOpenDay?.(cur,'day'),'ac-cta gm-main-cta');go.append(icon('play',18),el('span',(doneDays?'Continuar viendo':'Ver el episodio 1')+' · Ep. '+cur+' «'+EPISODES[cur].title+'»'));actions.append(go,el('p',actOf(cur).name+' · '+DAYS[cur-1].title+' · '+DAYS[cur-1].minutes+' min','gm-main-sub'))}
+  if(cur<=30){const go=btn(undefined,()=>onOpenDay?.(cur,'day'),'ac-cta gm-main-cta gm-play-cta');go.append(icon('play',20),el('span',(doneDays?'Seguir':'Ver')+' Ep. '+cur+' · '+epCur.title));actions.append(go)}
   if(due.length){const rv=btn(undefined,()=>onOpenDay?.(due[0].day,'review'),'gm-ghost');rv.append(icon('refresh',16),el('span','Repaso de hoy · '+due.length+' frase(s)'));actions.append(rv)}
-  actions.append(btn('Ver presentación',onCover,'gm-ghost'));
   head.append(actions);
+  /* Curiosidad: avance del próximo episodio, mini-póster bloqueado que invita a seguir. */
+  if(cur<30){
+    const nextEp=EPISODES[cur+1],nextTheme=THEMES[nextEp.theme];
+    const teaser=el('div',undefined,'gm-teaser');
+    const mini=el('span',undefined,'gm-teaser-mini');mini.style.background=nextTheme.glow+','+nextTheme.sky;
+    mini.append(el('span','EP. '+(cur+1),'gm-teaser-ep'),icon('locked',16));
+    const teaserText=el('span',undefined,'gm-teaser-text');
+    teaserText.append(el('strong','En el próximo episodio…'),el('span',epCur.cliff));
+    teaser.append(mini,teaserText);head.append(teaser);
+  }
+  const coverLink=btn('Ver presentación',onCover,'gm-cover-link');head.append(coverLink);
   page.append(head);
 
   /* ——— PRESIÓN: ya deberías saber + atraso ——— */
@@ -145,7 +178,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
     const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d.n,'day')},'gm-node'+(isDone?' done':isCur?' current':'')+(locked?' locked':''));
     row.disabled=locked;
     row.setAttribute('aria-label','Día '+d.n+': '+d.title+(locked?' (se desbloquea al completar el día anterior)':isDone?' (completado)':''));
-    const num=el('span',isDone?'✓':String(d.n),'gm-node-num');
+    const num=el('span',isDone?'✓':String(d.n),'gm-node-num');num.style.background=THEMES[EPISODES[d.n].theme].glow+','+THEMES[EPISODES[d.n].theme].sky;
     const texts=el('span',undefined,'gm-node-text');
     texts.append(el('strong','Ep. '+d.n+' · «'+EPISODES[d.n].title+'»'),el('span',d.title+' · '+d.place+' · '+d.minutes+' min'+(isDone&&st.voice?' · voz '+st.voice+'/100':''),'gm-node-sub'));
     row.append(num,texts,icon(locked?'locked':isDone?'done':'next',18));

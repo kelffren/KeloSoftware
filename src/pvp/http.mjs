@@ -129,6 +129,12 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
           bossDamageHost: r.boss?.damage.host ?? 0,
           bossDamageGuest: r.boss?.damage.guest ?? 0,
           bossBonusTo: r.boss?.bonusTo ?? null,
+          // Combate: vida final y daño de cada luchador.
+          combat: r.combat ? {
+            hostHp: r.combat.host.hp, guestHp: r.combat.guest.hp,
+            hostDamage: r.combat.host.damageDealt,
+            guestDamage: r.combat.guest.damageDealt,
+          } : null,
         },
       };
       // Best-effort de verdad: ni await ni error visible para el jugador.
@@ -164,6 +170,10 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
       throw new PvpError('demasiados_intentos', 429, 'Demasiados intentos seguidos. Espera unos minutos.');
     }
   };
+
+  // Capacidades: el cliente pregunta antes de ofrecer el modo combate;
+  // un servidor viejo responde 404 y el cliente cae al duelo clásico.
+  app.get('/pvp-api/capabilities', route(() => engine.capabilities()));
 
   // --- Invitaciones ---------------------------------------------------------
   app.post('/pvp-api/rooms', route((req) => {
@@ -227,6 +237,17 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
     engine.gamble(req.params.id, bearer(req), req.body?.qIndex)));
   app.post('/pvp-api/rooms/:id/react', route((req) =>
     engine.react(req.params.id, bearer(req), req.body?.emoji)));
+  // Combate: solo viaja la acción (tarjetas/lado/decisión + actionId);
+  // cualquier campo de daño/puntos que mande un cliente se descarta aquí.
+  app.post('/pvp-api/rooms/:id/combat-action', route((req) => {
+    const a = req.body ?? {};
+    const action = { actionId: typeof a.actionId === 'string' ? a.actionId.slice(0, 80) : '' };
+    if (Array.isArray(a.cards)) action.cards = a.cards.slice(0, 2).map((x) => String(x).slice(0, 40));
+    if (typeof a.card === 'string') action.card = a.card.slice(0, 40);
+    if (a.side === 'left' || a.side === 'right') action.side = a.side;
+    if (typeof a.saysValid === 'boolean') action.saysValid = a.saysValid;
+    return engine.combatAction(req.params.id, bearer(req), action);
+  }));
   app.post('/pvp-api/rooms/:id/rematch', route((req) => engine.voteRematch(req.params.id, bearer(req))));
   app.post('/pvp-api/rooms/:id/leave', route((req) => engine.leave(req.params.id, bearer(req))));
 

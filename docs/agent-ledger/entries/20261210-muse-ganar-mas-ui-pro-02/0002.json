@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "task": "20261210-muse-ganar-mas-ui-pro-02",
+  "seq": 2,
+  "time": "2026-12-10T17:28:10Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "44603a87e3714e432f6f0cbd871fb35c597ae90fb14164a49878836ca99964d1",
+  "branch": "agent/muse/ganar-mas-heroe-serie-01",
+  "base": "ea0319dfea0d5f0b22ab0a909999d560537a4c2a",
+  "summary": "Pantalla principal de serie: poster del episodio con luz del lugar y Kelffren, gancho emocional, progreso de temporada por actos sin duplicados, boton Ver Ep. corto, avance del proximo episodio y nodos mini-portada. Comparado contra la captura del fundador.",
+  "paths": [
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/ganar-mas-premium.css",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/GANAR-MAS-AUDITORIA.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-ganar-mas-ui-pro-02/"
+  ],
+  "changes": [
+    "Heroe cinematografico en la principal",
+    "Cache-bust ui-pro-2"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-ui.test.mjs tests/ganar-mas-explica.test.mjs tests/ganar-mas-30.test.mjs tests/ganar-mas.test.mjs",
+      "result": "PASS",
+      "evidence": "36/36"
+    },
+    {
+      "command": "Chromium 390x844 recorrido dia 1 + captura heroe",
+      "result": "PASS",
+      "evidence": "sin desborde ni errores; principal se lee como serie vs captura del fundador"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-ganar-mas-ui-pro-01/0002"
+  ],
+  "next": "Merge a main reconciliando PROJECT_MEMORY con el trabajo paralelo PvP, verificar blobs/intocables y Pages ui-pro-2; veredicto del fundador en iPhone."
+}

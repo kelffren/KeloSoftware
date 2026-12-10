@@ -81,9 +81,20 @@ test('contraste WCAG AA de los pares del sistema (calculado, no a ojo)', () => {
     assert.ok(ratio(f, b) >= 4.5, `${name}: ${ratio(f, b).toFixed(2)}:1`);
 });
 
-test('cache-bust ui-pro-1 en index y app (el iPhone no sirve la interfaz vieja)', () => {
-  assert.ok(index.includes('ganar-mas-premium.css?v=ui-pro-1'));
-  assert.ok(index.includes('app.mjs?v=ui-pro-1'));
-  assert.ok(app.includes('ganar-mas-ui.mjs?v=ui-pro-1'));
-  assert.ok(app.includes('ganar-mas-player.mjs?v=ui-pro-1'));
+test('cache-bust ui-pro-2 en index y app (el iPhone no sirve la interfaz vieja)', () => {
+  assert.ok(index.includes('ganar-mas-premium.css?v=ui-pro-2'));
+  assert.ok(index.includes('app.mjs?v=ui-pro-2'));
+  assert.ok(app.includes('ganar-mas-ui.mjs?v=ui-pro-2'));
+  assert.ok(app.includes('ganar-mas-player.mjs?v=ui-pro-2'));
+});
+
+test('héroe de serie: póster del episodio, Kelffren, actos y próximo episodio', () => {
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.match(ui, /gm-poster-hero/);
+  assert.match(ui, /KELFFREN\[doneDays\?'anima':'saludo'\]/);
+  assert.match(ui, /gm-season-seg/);
+  assert.match(ui, /En el próximo episodio/);
+  assert.ok(!ui.includes('Calendario: día'), 'sin chip duplicado de calendario');
+  assert.match(layer, /\.gm-poster-hero\{/);
+  assert.match(layer, /\.gm-play-cta\{min-height:62px/);
 });
