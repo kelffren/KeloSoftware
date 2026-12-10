@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "task": "20261210-muse-word-rush-presion-adaptativa-01",
+  "seq": 3,
+  "time": "2026-12-10T05:03:41Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "70e6918fd22f603b1ce4a98062290609fca2c8338f3fc741748c664f50a2e974",
+  "branch": "agent/muse/word-rush-presion-adaptativa",
+  "base": "b6832909cbbf6c83c870cec9cbdec212f0a84260",
+  "summary": "Entregado en PR #192 (sin mergear, lo decide el fundador): Word Rush v6.2 con presión adaptativa sobre la build v6.1 restaurada. Factor de ritmo por jugador 0,70–1,60 persistido en el progreso (pace/paceAt con migración), tiempo efectivo = base × factor con pisos originales (10/12/7/18/9) y techo base × 1,60; ajuste por tarjeta según fracción usada del reloj (rápido −0,05, normal −0,02, lento +0,08, fallo/timeout +0,12 con bloqueo de aceleración de 1 tarjeta y +0,08 extra tras 2 fallos seguidos); jefe con el mismo factor; regresión a mitad de camino hacia 1,00 tras >24 h; extra por rapidez con la fracción real; indicador mínimo de ritmo en el HUD y línea «El juego ajustó el ritmo a ti» en Resultado. Datos, manifiesto y audios intactos.",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-word-rush-presion-adaptativa-01/"
+  ],
+  "changes": [
+    "Restaurada la build v6.1 (ef245321) como base: el merge del PR #190 había devuelto el archivo a la v6 (378c62d5) en main; ver UPDATE 0002 de esta tarea",
+    "Motor de presión adaptativa en site/word-rush/index.html: constantes PACE_BASE {listen 15, scene 18, tf 11, order 27, boss 14} (la v6.1 traía escena/ordena transpuestos en código, 27/18, contra su especificación documentada 18/27; se sigue la especificación) y PACE_FLOOR {10, 12, 7, 18, 9}; paceTime() con piso y techo; settlePace() una vez por tarjeta con la fracción usada real (el reloj pausado por audio no cuenta); startPaceTimer() en las 5 rondas y en el jefe (bossHit extraído del handler, mismo factor por golpe)",
+    "Persistencia: S.pace/S.paceAt en el mismo localStorage 'kelo-word-rush' con migración sin pérdida (progreso viejo arranca en 1,00) y regresión factor = 1 + (factor−1)/2 al empezar sesión tras >24 h sin jugar",
+    "Señal visible limpia: chip #paceChip junto al temporizador con 3 estados («⚡ Con presión» / «⚡ Subiendo» / «🍃 A tu ritmo», sin números) y línea en Resultado «El juego ajustó el ritmo a ti»; el factor numérico nunca se muestra al jugador",
+    "Puntuación: el extra por rapidez en answer() ahora se calcula con la fracción usada real ((1−frac) × base de la ronda) en vez de los segundos restantes, para no premiar dos veces a quien juega con más aire",
+    "docs/PROJECT_MEMORY.md actualizado con la entrada v6.2 (orden, hallazgo de la regresión, reglas, valor/KPI, pruebas y próximo paso)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check del script extraído de la nueva build",
+      "result": "PASS",
+      "evidence": "sintaxis OK (script de 34.549 bytes)"
+    },
+    {
+      "command": "Arnés de presión adaptativa en Node (DOM que parsea botones reales + temporizadores virtuales, words-data.js real cee0b402)",
+      "result": "PASS",
+      "evidence": "17/17 PASS — (a) rápido (frac 0,20): factor 0,95→0,90→0,85→0,80→0,75→0,70 y se detiene; tiempos a 0,70 = 11/13/8/19/10, todos ≥ pisos 10/12/7/18/9; (b) lento (frac 0,90): +0,08 por tarjeta hasta 1,60 y se detiene, tiempos en el tope 24/43/22 = base×1,60; (c) fallos: timeout 1,12 (+0,12) → rápido bloqueado 1,12 → rápido 1,07 (−0,05) → fallo 1,19 (+0,12) → 2º fallo 1,39 (+0,20 respiro); (d) reloj congelado mientras suena el audio (timeLeft 17,75→17,75 con timerHeld) y corriendo al terminar (→17,25); (e) migración a 1,00, regresión 25 h 1,40→1,20 y 0,80→0,90, sin regresión a la hora, flujo completo hasta Resultado con progreso sembrado intacto y línea de ritmo en el resumen"
+    },
+    {
+      "command": "Arnés de flujo completo v6.1 sobre la build v6.2",
+      "result": "PASS",
+      "evidence": "10/10 PASS: Inicio→intro→escucha→escena→V/F→ordena→jefe→cofre→Resultado, progreso guardado"
+    },
+    {
+      "command": "Arnés de audio v6.1 sobre la build v6.2 y, como control, sobre la build v6.1 sin tocar",
+      "result": "PASS",
+      "evidence": "escenarios A (generated suena natural/frase por MP3, sin TTS) y C (pausa del reloj con TTS) en verde en ambas; el escenario B falla idéntico (3/3) en ambas porque «pound» ya no es pending tras la tanda final (words-data cee0b402): expectativa obsoleta del arnés, no regresión de este PR"
+    },
+    {
+      "command": "Verificación por API GitHub de la rama del PR #192",
+      "result": "PASS",
+      "evidence": "index.html de la rama byte-idéntico a la build probada (blob 9925a497); words-data.js (cee0b402) y manifest.json (795222d1) con el mismo SHA que en main: datos y biblioteca sin tocar"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-ui-apple-01/0002"
+  ],
+  "next": "Revisión y merge del fundador en el PR #192; tras el merge, verificar que Pages sirve la v6.2 y que el fundador calibre la sensación de presión en su iPhone."
+}
