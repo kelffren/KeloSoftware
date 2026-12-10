@@ -64,8 +64,9 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html{color-scheme:light;-webkit-text-size-adjust:100%}
-body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,"Segoe UI",sans-serif;overflow-x:hidden;overscroll-behavior:none}
-.wrap{max-width:520px;margin:0 auto;padding:20px 24px 40px;min-height:100dvh;position:relative}
+html,body{height:100%;margin:0}
+body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none}
+.wrap{max-width:520px;margin:0 auto;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:8px 14px 8px;position:relative}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .logo{font-weight:800;letter-spacing:-.01em;font-size:20px;color:#161A21;white-space:nowrap}.logo b{color:#A87B00;font-weight:800}
 .pills{display:flex;gap:8px}.pill{background:#fff;border:1px solid #EFE7D3;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(31,27,10,.05);min-height:36px;display:inline-flex;align-items:center}
@@ -193,8 +194,7 @@ h2{letter-spacing:-.02em}
 @media (prefers-reduced-motion:reduce){
   .kelffren,.kf-still,.chest,.combo.hot,.btn.attn,.bubble,.card,.shakewrap,.flyxp,.xpbar i,.timer i,.bar i,.bosshp i{animation:none;transition:none}
 }
-.wrap{padding:calc(12px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
-.btn,.opt,.tile,.navlink,.back,.collcard,.mean.tap{touch-action:manipulation}
+.wrap ::selection{background:#E7DFC9;color:#161A21}
 button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offset:2px}
 .zone{align-items:flex-start}
 .zone .copy{flex:1;min-width:0}
@@ -205,7 +205,36 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .q .hint{color:#7A7462;font-size:17px;font-weight:600}
 .fb .soft{color:#7A7462}
 .collcard .where,.mission .where{display:block;color:#5C5644;font-size:14px;font-weight:600;line-height:1.35;margin-top:6px}
-.chrome{position:sticky;top:0;z-index:5;background:#FAF6ED;padding-bottom:8px}
+.chrome{position:relative;z-index:5;background:#FAF6ED;flex:none;padding-bottom:4px}
+#app{flex:1;min-height:0;overflow:auto}
+#app:has(.card.fit){display:flex;flex-direction:column;overflow:hidden}
+#app:has(.card.fit) .stage.mini{flex:none;margin:0 0 4px;gap:8px}
+#app:has(.card.fit) .kelffren{width:52px;height:70px;flex-basis:52px}
+#app:has(.card.fit) .bubble{font-size:13px;line-height:1.25;padding:8px 10px;margin:0}
+.card.fit{flex:1;min-height:0;margin:0;padding:10px 12px 8px;display:flex;flex-direction:column;overflow:hidden;border-radius:18px}
+.card.fit .hud{margin:0 0 2px;font-size:14px}
+.card.fit .pacechip{margin:0}
+.card.fit .timer{margin-bottom:6px}
+.card.fit .kicker{margin:0}
+.card.fit .word,.card.fit .wordhead .word{font-size:clamp(26px,7vw,36px);margin:2px 0 0}
+.card.fit .phon,.card.fit .wordhead .phon{font-size:clamp(15px,4.2vw,20px);margin:0}
+.card.fit .q{font-size:16px;line-height:1.25;margin:4px 0}
+.card.fit .q .hint{font-size:14px}
+.card.fit .opts{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.card.fit .opt{flex:1;min-height:0;margin:0;padding:8px 12px;border-radius:14px;display:flex;flex-direction:column;justify-content:center}
+.card.fit .opt-word{font-size:17px}
+.card.fit .opt-phon{font-size:13px}
+.card.fit .btn{min-height:40px;padding:8px 12px;margin-top:6px;font-size:15px;border-radius:14px}
+.card.fit .build{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.card.fit .answer{min-height:36px;padding:8px 10px;font-size:16px}
+.card.fit .tiles{margin:0;gap:6px}
+.card.fit .tile{min-height:36px;padding:6px 10px;font-size:15px}
+.card.fit .fb{min-height:0;margin-top:4px;font-size:13px}
+.card.fit .scene{padding:8px;margin:6px 0}
+.wrap:has(.card.fit) .logo{font-size:15px}
+.wrap:has(.card.fit) .pill{min-height:28px;padding:3px 10px;font-size:12px}
+.wrap:has(.card.fit) .xpbar{height:4px;margin:4px 0 2px}
+.wrap:has(.card.fit) .xplabel{font-size:12px}
 #app:has(.card) ~ .foot,#app:has(.map) ~ .foot,#app:has(.collcard) ~ .foot,#app:has(.find) ~ .foot{display:none}
 .zone .pct,.scorelabel,.bigscore{font-variant-numeric:tabular-nums}
 .zone .where{overflow-wrap:anywhere}
@@ -215,6 +244,7 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .quiet{box-shadow:none}
 .wrap ::selection{background:#E7DFC9;color:#161A21}
 .audiorow{flex-wrap:nowrap}
+.btn,.opt,.tile,.navlink,.back,.collcard,.mean.tap{touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){.opt.ok{animation:none}}
 </style></head><body>
 <canvas id="fx"></canvas>
@@ -840,10 +870,10 @@ function roundShell(mood,line,small,body){
   const st=combo>=3?'celebra':mood; // combo alto: Kelffren sigue celebrando mientras dure la racha
   app.innerHTML = '<div class="stage mini">'+daniel(st)+'<div class="bubble">'+line
     +(small?'<small>'+small+'</small>':'')+'</div></div>'
-    +'<div class="card">'+hudGame()+body+'<div class="fb" id="fb"></div></div>';
+    +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb"></div></div>';
 }
 function optionsHTML(opts){
-  return opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('');
+  return '<div class="opts">'+opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div>';
 }
 function bindOptions(opts,okIdx,why){
   document.querySelectorAll('.opt').forEach(btn=>{
@@ -933,8 +963,8 @@ function orderRound(w){
   roundShell(kfPick('frase'),'Arma la frase como un neoyorquino 🧩','Toca las fichas en orden',
     '<div class="kicker">🧩 ORDENA LA FRASE</div>'+wordHead(w)
     +'<div class="q">'+esc(w[6])+'<br><span class="hint">'+esc(w[5])+'</span></div>'
-    +'<div class="answer" id="ans">…</div>'
-    +'<div class="tiles">'+tiles.map((t,j)=>'<button class="tile" data-j="'+j+'">'+esc(t.t)+'</button>').join('')+'</div>');
+    +'<div class="build"><div class="answer" id="ans">…</div>'
+    +'<div class="tiles">'+tiles.map((t,j)=>'<button class="tile" data-j="'+j+'">'+esc(t.t)+'</button>').join('')+'</div></div>');
   speakPhrase(w);
   document.querySelectorAll('.tile').forEach(btn=>{
     btn.addEventListener('pointerdown',e=>{ e.preventDefault();
