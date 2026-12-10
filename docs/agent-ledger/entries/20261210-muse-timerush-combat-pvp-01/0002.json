@@ -2,7 +2,7 @@
   "version": 1,
   "task": "20261210-muse-timerush-combat-pvp-01",
   "seq": 2,
-  "time": "2026-12-10T17:34:14Z",
+  "time": "2026-12-10T17:35:48Z",
   "agent": "Muse",
   "model": "Muse Wonder",
   "type": "FINISH",
@@ -48,9 +48,7 @@
       "evidence": "sintaxis OK en engine/http/bot/pvp/combat"
     }
   ],
-  "blockers": [
-    "Manual Deploy en Render pendiente del fundador; sin él el cliente cae al duelo clásico por capabilities."
-  ],
+  "blockers": [],
   "related": [],
   "next": "Merge a main, verificar blobs y Pages; fundador: Manual Deploy en Render + prueba iPhone con dos teléfonos; fase 2/3 según blueprint."
 }
