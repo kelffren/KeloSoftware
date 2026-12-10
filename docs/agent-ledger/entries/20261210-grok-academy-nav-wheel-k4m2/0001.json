@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "task": "20261210-grok-academy-nav-wheel-k4m2",
+  "seq": 1,
+  "time": "2026-12-10T00:21:30Z",
+  "agent": "Grok",
+  "model": "Grok Build",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/grok/navigation-wheel",
+  "base": "b951202c639f196600a4f3c3d6db4a99c90d0c87",
+  "summary": "Convertir la barra inferior de KELO Academy en una rueda horizontal tipo selector de iOS y separar Explorar, Cursos y Biblioteca sin perder progreso ni módulos.",
+  "paths": [
+    "site/academy/navigation-wheel.mjs",
+    "site/academy/navigation-wheel.css",
+    "site/academy/app.mjs",
+    "site/academy/explore.mjs",
+    "site/academy/index.html",
+    "tests/navigation-wheel.test.mjs",
+    "blueprints/KELO-NAVIGATION-WHEEL.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/agent-ledger/entries/20261210-grok-academy-nav-wheel-k4m2/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar la rueda, separar secciones y probar gestos."
+}
