@@ -15,6 +15,10 @@
 // - 'paid'  → el estudiante entra en un curso de pago (hoy: «Inglés para Ganar Más»). Todavía no
 //             hay cobro en la web (CHECKOUT_URL vacío en ganar-mas-model.mjs): inscribirse no
 //             cobra nada y la tarjeta lo dice («De pago» se refiere al tipo de curso).
+// - 'paid-verified' → el retorno del proveedor de pago volvió verificado según el diseño de
+//             checkout-config.mjs (id de sesión del proveedor + intención previa en este
+//             navegador) y la página checkout/exito.mjs inscribió el curso. Es la ÚNICA fuente
+//             que afirma un pago; un clic jamás la crea.
 // - 'started' → el estudiante abre su primera lección: el curso se añade solo.
 // - 'manual' → cualquier otra vía futura.
 //
@@ -43,7 +47,7 @@ export const PAID_COURSE = Object.freeze({
 
 const idOk = id => typeof id === 'string' && /^[a-z0-9-]{1,80}$/.test(id);
 const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-const SOURCES = new Set(['free', 'paid', 'started', 'manual']);
+const SOURCES = new Set(['free', 'paid', 'paid-verified', 'started', 'manual']);
 
 /** Lee las inscripciones guardadas. Datos corruptos o ajenos → lista vacía (nunca rompe la app). */
 export function readEnrollments(storage) {

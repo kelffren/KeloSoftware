@@ -215,6 +215,13 @@ async function submitLead(name, email, consent) {
     created_at: new Date().toISOString(),
   };
   lastLead = lead;
+  // Medición del embudo (site/academy/funnel-events.mjs): el lead de la Biblioteca es la
+  // etapa «lead» de la venta de Academy. Se anota en la cola local del mismo navegador, con
+  // el origen (campaña/video) que ya trae el lead; nunca bloquea ni cambia la entrega.
+  try {
+    const fe = await import('../academy/funnel-events.mjs');
+    fe.recordEvent(localStorage, 'lead', { source: 'biblioteca-' + current.slug, campaign: lead.campaign || '', video: lead.video_id || '' });
+  } catch { /* la medición es opcional: el libro se entrega igual */ }
   try {
     const r = await fetch(`${API}/library-api/lead`, {method:'POST',
       headers:{'Content-Type':'application/json'},
