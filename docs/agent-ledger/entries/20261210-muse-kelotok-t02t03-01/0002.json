@@ -1,0 +1,38 @@
+{
+  "task": "20261210-muse-kelotok-t02t03-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelotok-tanda12m-t02t03",
+  "base": "eb3024417979d0707ba12992df2b02fee48e1815",
+  "summary": "T02 y T03 en el feed (8 total L02–L06 + T01–T03), contador n/8, tok-9, tests 7/7; playlist KeloTok PLJQ3HV9xbdYs con 8 y L02–L06 renombrados; T04–T10 pendientes por límite diario de subidas de YouTube",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-t02t03-01/"
+  ],
+  "changes": [
+    "site/academy/tiktok/index.html: CLIPS + T02 (szRwbbVflTg) y T03 (THTJ3J9K2DI) tras T01, piezas/es desde data/ de la tanda",
+    "site/academy/app.mjs: cache-bust tok-8 → tok-9",
+    "tests/kelotok.test.mjs: 8 IDs en orden, contador n/8, conteo de piezas por cadenas entrecomilladas (comas dentro de piezas de T03)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelotok.test.mjs",
+      "result": "PASS",
+      "evidence": "7/7 sobre archivos exactos del PR"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-tanda12m-01"
+  ],
+  "next": "Subir T04–T10 no listados cuando YouTube lo permita (verificación única del fundador o 24 h) y añadirlos al feed (15 total); verificar Pages/iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T18:36:13.000Z",
+  "previous": "a28cb65ca1bceff9f94f3fdf78bc47bb5bc20e969417cf15654eddbce5c50e99"
+}
