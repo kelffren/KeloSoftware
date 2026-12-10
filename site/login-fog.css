@@ -155,30 +155,35 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
   margin:0 auto 8px;max-width:42ch;
 }
 
-/* Señal de scroll «Desliza para entrar» (orden del fundador 2026-12-10:
-   que se note que hay un login abajo y que hay que deslizar): píldora
-   pequeña estilo Apple entre el subtítulo y la tarjeta de acceso, con
-   doble chevrones y un rebote vertical suave; al tocarla hace scroll
-   suave hasta el formulario (onclick en el propio enlace, en #welcome).
-   Sin sonidos ni efectos estridentes; con reduced-motion queda quieta.
-   width:auto anula el ancho de columna de «#welcome.hero>*» a igual
-   especificidad por ir después en este mismo archivo. */
+/* Señal de scroll «Desliza para entrar» — versión PROFESIONAL (corrección
+   del fundador 2026-12-10: «no la quites, solo hazla más profesional»).
+   La píldora blanca con sombra, doble chevrones y rebote del PR #213 se
+   veía juvenil para un Business OS; ahora, tipo Apple: sin fondo, sin
+   borde y sin sombra — solo el texto fino en el gris-azulado del
+   subtítulo (#5B6472, peso 500, 12,5px, letter-spacing .04em) y UN
+   chevrones turquesa atenuado debajo, centrado. La animación ya no mueve
+   el bloque: el chevrones deriva 0→4px en vaivén muy lento (2,4s
+   ease-in-out) con un leve desvanecido de opacidad; con reduced-motion
+   queda totalmente quieta. Al tocarla sigue haciendo scroll suave hasta
+   el formulario (onclick en el propio enlace, en #welcome). Huella
+   vertical ~31,6px frente a los ~40,2px de la píldora: la tarjeta de
+   acceso no baja — sube ~9px más. width:auto anula el ancho de columna
+   de «#welcome.hero>*» a igual especificidad por ir después aquí. */
 #welcome .kelo-scroll-hint{
-  width:auto;display:inline-flex;align-items:center;gap:7px;align-self:center;
-  margin:0 auto 10px;padding:7px 14px;border-radius:99px;
-  background:rgba(255,255,255,.92);border:1px solid #E3E6EA;
-  box-shadow:0 6px 18px rgba(16,42,74,.10);
-  color:#0E91A5;font-size:13.5px;font-weight:800;letter-spacing:.01em;
+  width:auto;display:inline-flex;flex-direction:column;align-items:center;gap:1px;align-self:center;
+  margin:0 auto 2px;padding:0 10px;
+  background:none;border:none;box-shadow:none;
+  color:#5B6472;font-size:12.5px;font-weight:500;letter-spacing:.04em;line-height:1.25;
   text-decoration:none;cursor:pointer;
-  animation:kelo-hint-bob 1.9s ease-in-out infinite;
 }
 #welcome .kelo-scroll-hint svg{
-  width:15px;height:15px;stroke:#0E91A5;fill:none;stroke-width:2.4;
+  width:13px;height:13px;stroke:rgba(14,145,165,.55);fill:none;stroke-width:2;
   stroke-linecap:round;stroke-linejoin:round;flex:none;
+  animation:kelo-hint-drift 2.4s ease-in-out infinite alternate;
 }
-@keyframes kelo-hint-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes kelo-hint-drift{from{transform:translateY(0);opacity:.55}to{transform:translateY(4px);opacity:1}}
 @media (prefers-reduced-motion:reduce){
-  #welcome .kelo-scroll-hint{animation:none}
+  #welcome .kelo-scroll-hint svg{animation:none}
 }
 
 /* Tarjeta de acceso: blanca, muy redondeada, sombra suave. El formulario y
