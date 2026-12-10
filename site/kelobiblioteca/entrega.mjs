@@ -294,7 +294,6 @@ paintForm();
 wireForm();
 const token = params.get('entrega');
 if (token) openDeliveryToken(token);
-else if (params.get('libro') && BOOKS[params.get('libro')]) {
-  // Llegó desde un video o una página de libro: directo al formulario.
-  setTimeout(() => $('#leadForm')?.scrollIntoView({behavior:'smooth', block:'center'}), 350);
-}
+// Sin ?entrega no se hace scroll aquí: la guía UX de index.html (auto-scroll
+// suave y lento hasta el formulario, cancelable por la persona) es la única
+// dueña de ese movimiento; dos scrolls compitiendo se sentían bruscos.
