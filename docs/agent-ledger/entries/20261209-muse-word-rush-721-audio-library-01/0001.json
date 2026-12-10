@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-721-audio-library-01",
+  "seq": 1,
+  "time": "2026-12-10T02:38:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/word-rush-721-audio-library",
+  "base": "3bbea2c4607720017e05516af8ac745f8239ee85",
+  "summary": "Cargar las 721 palabras oficiales NGSL-Spoken 1.2 en KELO Word Rush como archivo de datos editable separado del juego (una ficha por palabra: palabra, fonética española, significado, zona NYC, frase-escena, referencia de audio) y crear la biblioteca de audio reutilizable site/kelo-audio/ (EN Aria + ES) con manifiesto; el juego solo lee los datos y presenta con su plantilla única.",
+  "paths": [
+    "site/kelo-audio/",
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-word-rush-721-audio-library-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-palabra-01/0002"
+  ],
+  "next": "Descargar lista oficial, generar fichas y audios por tandas, adaptar el juego, PR y verificación en vivo."
+}

@@ -1,9 +1,9 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>KELO Word Rush — Juega y conquista las 731</title>
-<meta name="description" content="Inglés de Nueva York jugando: escucha, toca, acierta, sube tu combo y abre el cofre. Sin gramática aburrida.">
+<title>KELO Word Rush — Juega y conquista las 721</title>
+<meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
 <!--
-  KELO Word Rush v4 (palabra protagonista + fonética debajo, 2026-12-09)
+  KELO Word Rush v5 (mazo completo NGSL-Spoken 1.2: 721 palabras, 2026-12-09)
   Voces: audios TTS pregrabados en assets/audio/ (palabra natural, palabra lenta y frase
   NYC por palabra; carga diferida, fallback a speechSynthesis si un archivo falta).
   Arte: Daniel ilustrado consistente en assets/img/daniel-{neutral,happy,wow,cheer,sleepy}.webp
@@ -12,8 +12,15 @@
   mezcladas (oído, escena NYC, verdadero/falso, ordena la frase, jefe con barra de vida).
   Juice: Daniel reacciona, botones 3D que se hunden al touch-down, partículas, combo con
   fuego, sonido en capas con pitch por combo, háptica, cofre de recompensa variable.
-  Datos: mazo de 25 palabras [word, fonética ES, significado, zona, frase EN, frase fonética, frase ES].
-  Progreso: localStorage 'kelo-word-rush' {done[], streak, last, xp, gems} (compatible con v1).
+  Datos: EDITABLES y externos — ../kelo-audio/words-data.js trae las 721 fichas
+  (una por línea: rank, word, phonetic, meaning, zone, phrase, phrasePhonetic,
+  phraseEs, audio). Este juego SOLO lee ese archivo y presenta con su plantilla:
+  corregir una palabra = editar su línea; cambiar el formato = tocar solo aquí.
+  Audios: biblioteca compartida ../kelo-audio/ (en/ Aria americana, es/ Aria
+  mexicana) según el manifiesto; si una ficha trae audio null, respaldo con la
+  voz del dispositivo sin romperse. Las 25 originales conservan sus pregrabados.
+  Progreso: localStorage 'kelo-word-rush' {done[], streak, last, xp, gems} por
+  palabra (migra solo: done guarda el slug de la palabra, no su posición).
   Prueba: abrir la página, tocar JUGAR, completar una sesión hasta el cofre.
 -->
 <style>
@@ -107,12 +114,13 @@ h1{font-size:40px;line-height:1;margin:14px 0 8px;letter-spacing:-.02em}h1 span{
 <div class="top"><div class="logo">KELO <b>WORD RUSH</b></div>
 <div class="pills"><span class="pill flame" id="streak">🔥 0</span><span class="pill xp" id="xp">⭐ 0 XP</span></div></div>
 <div class="xpbar"><i id="xpfill" style="width:2%"></i></div>
-<div class="xplabel" id="xplabel">0 / 731 palabras conquistadas</div>
+<div class="xplabel" id="xplabel">0 / 721 palabras conquistadas</div>
 <div id="app"></div>
-<div class="foot">Las 731 palabras que sí se usan en NYC · Mazo jugable: 25<br>Escucha → dilo como suena → úsalo en la calle → abre el cofre</div>
+<div class="foot">Las 721 palabras que sí se usan en NYC · cubren hasta el 90% de las conversaciones en inglés<br>Escucha → dilo como suena → úsalo en la calle → abre el cofre<br><span style="color:#54678a">Lista NGSL-Spoken 1.2 · Browne &amp; Culligan (2017), New General Service List Project · Licencia CC BY-SA 4.0 · Datos editables en kelo-audio/words-data.js</span></div>
 </div>
+<script src="../kelo-audio/words-data.js"></script>
 <script>
-const W=[
+const FALLBACK_W=[
 ["because","bi-KOZ","porque","Calle","I'm late because the train is slow.","aim LEIT bi-KOZ da TREIN is SLOU","Llego tarde porque el tren va lento."],
 ["actually","AK-chu-li","en realidad","Trabajo","Actually, I work on Saturdays.","AK-chu-li, ai UORK on SA-ter-deis","En realidad, trabajo los sábados."],
 ["available","a-VEI-la-bol","disponible","Trabajo","I'm available tomorrow.","aim a-VEI-la-bol tu-MO-rou","Estoy disponible mañana."],
@@ -138,7 +146,13 @@ const W=[
 ["cheap","chip","barato","Dinero","This store is cheap.","dis stor is chip","Esta tienda es barata."],
 ["expensive","eks-PEN-siv","caro","Dinero","New York is expensive.","niu york is eks-PEN-siv","Nueva York es caro."],
 ["lost","lost","perdido","Calle","I'm lost. Where is the subway?","aim lost. uer is da SOB-uei","Estoy perdido. ¿Dónde está el subway?"]];
-const ZONES=[["🚇","Calle"],["💼","Trabajo"],["🏠","Casa"],["💵","Dinero"],["🏥","Salud"]];
+const ZONES=[["🚇","Calle"],["💼","Trabajo"],["🏠","Casa"],["💵","Dinero"],["🏥","Salud"],["🎒","Escuela de los niños"]];
+// W sale de la biblioteca editable (words-data.js). Si el archivo no cargó,
+// se juega con las 25 originales embebidas: el juego nunca queda en blanco.
+const W=(window.KELO_WORDS&&window.KELO_WORDS.length===721)
+  ? window.KELO_WORDS.map(o=>[o.word,o.phonetic,o.meaning,o.zone,o.phrase,o.phrasePhonetic,o.phraseEs,o.audio])
+  : FALLBACK_W;
+const TOTAL=721, AUDIO_BASE='../kelo-audio/';
 
 // ---- Estado (compatible con v1: done/streak/last; suma xp/gems) ----
 let S; try{ S=JSON.parse(localStorage.getItem('kelo-word-rush')||'{}'); }catch(e){ S={}; }
@@ -148,8 +162,8 @@ function save(){ localStorage.setItem('kelo-word-rush',JSON.stringify(S)); hud()
 function hud(){
   document.getElementById('streak').textContent='🔥 '+S.streak;
   document.getElementById('xp').textContent='⭐ '+S.xp+' XP';
-  document.getElementById('xpfill').style.width=Math.max(2,S.done.length/731*100)+'%';
-  document.getElementById('xplabel').textContent=S.done.length+' / 731 palabras conquistadas · 💎 '+S.gems;
+  document.getElementById('xpfill').style.width=Math.max(2,S.done.length/721*100)+'%';
+  document.getElementById('xplabel').textContent=S.done.length+' / 721 palabras conquistadas · 💎 '+S.gems;
 }
 // ---- Voces pregrabadas (assets/audio) con fallback a la voz del dispositivo ----
 // Cada palabra tiene 3 audios: natural, lenta y frase NYC. Se cargan solo al usarse.
@@ -160,15 +174,20 @@ function playVoice(file,text,rate){
   try{
     if(voiceAudio){ voiceAudio.pause(); voiceAudio.currentTime=0; }
     try{ speechSynthesis.cancel(); }catch(e){}
-    voiceAudio=new Audio('assets/audio/'+file);
+    voiceAudio=new Audio(file);
     voiceAudio.preload='auto';
     voiceAudio.onerror=()=>speakFallback(text,rate);
     const p=voiceAudio.play();
     if(p&&p.catch)p.catch(()=>speakFallback(text,rate));
   }catch(e){ speakFallback(text,rate); }
 }
-function speakWord(w,slow){ playVoice(w[0]+(slow?'-slow':'')+'.mp3',w[0],slow?0.62:0.95); }
-function speakPhrase(w){ playVoice(w[0]+'-phrase.mp3',w[4],0.95); }
+function speakWord(w,slow){ const a=w[7]; const f=a?(slow?a.enSlow:a.en):null;
+  if(f)playVoice(AUDIO_BASE+f,w[0],slow?0.62:0.95); else speakFallback(w[0],slow?0.62:0.95); }
+function speakPhrase(w){ const a=w[7]; const f=a?a.enPhrase:null;
+  if(f)playVoice(AUDIO_BASE+f,w[4],0.95); else speakFallback(w[4],0.95); }
+function speakMeaning(w){ const a=w[7]; const f=a?a.es:null;
+  if(f)playVoice(AUDIO_BASE+f,w[2],1); else { try{ const u=new SpeechSynthesisUtterance(w[2]);
+    u.lang='es-ES'; u.rate=0.95; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} } }
 // ---- Sonido en capas: pitch sube con el combo ----
 let AC=null;
 function tone(f,d,type,g,when){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -233,11 +252,11 @@ function nextWord(){ const i=W.findIndex(w=>!S.done.includes(w[0])); return i<0?
 let focus=null, queue=[], qi=0, combo=1, hearts=3, score=0, timer=null, timeLeft=0, bossHP=0, locked=false;
 function home(){
   clearInterval(timer);
-  const pct=Math.round(S.done.length/731*1000)/10;
+  const pct=Math.round(S.done.length/721*1000)/10;
   app.innerHTML = stage(S.done.length?'happy':'wow',
       S.done.length? '¡Volviste! Tu mapa de NYC te espera 🗽' : '¡Soy Daniel! Acabo de llegar a NYC y necesito tu ayuda 🗽',
-      'Sesión de 90 segundos · sin gramática, solo juego')
-    +'<h1>Conquista las <span>731 palabras</span> jugando.</h1>'
+      'Sesión de 90 segundos · sin gramática, solo juego · el 90% de las conversaciones con 721 palabras')
+    +'<h1>Conquista las <span>721 palabras</span> jugando.</h1>'
     +'<button class="btn gold" id="play">▶ ¡A JUGAR!</button>'
     +'<div class="map">'+ZONES.map(([e,z])=>{
         const tot=W.filter(w=>w[3]===z).length, dn=W.filter(w=>w[3]===z&&S.done.includes(w[0])).length;
@@ -246,8 +265,8 @@ function home(){
     +(S.done.length? '<div class="kicker" style="margin-top:16px">🏆 TU COLECCIÓN</div><div class="chips">'
       +W.filter(w=>S.done.includes(w[0])).map(w=>'<div class="chip"><b>'+w[0].toUpperCase()
       +'</b><span>'+w[1]+'</span></div>').join('')+'</div>' : '')
-    +'<div class="zone"><b>🗺️ Tu mapa</b><small>'+S.done.length+'/731 · '+pct+'% del inglés diario</small>'
-    +'<div class="bar"><i style="width:'+Math.max(2,S.done.length/731*100)+'%"></i></div></div></div>';
+    +'<div class="zone"><b>🗺️ Tu mapa</b><small>'+S.done.length+'/721 · '+pct+'% del inglés diario</small>'
+    +'<div class="bar"><i style="width:'+Math.max(2,S.done.length/721*100)+'%"></i></div></div></div>';
   hud();
   const b=document.getElementById('play');
   b.addEventListener('pointerdown',()=>{ sfxPop(); startSession(); },{once:true});
@@ -301,10 +320,12 @@ function intro(w){
     +'<div class="scene"><div class="kicker">🗽 EN LA CALLE SE DICE</div>'
     +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
     +'<button class="btn green" id="hear">🔊 Escuchar otra vez</button>'
+    +'<button class="btn ghost" id="hearEs">🇪🇸 Escuchar el significado</button>'
     +'<button class="btn gold" id="go">¡La tengo! A jugar 🎮</button></div>';
   setTimeout(()=>speakWord(w,true),250);
   setTimeout(()=>speakPhrase(w),1700);
   document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,true);});
+  document.getElementById('hearEs').addEventListener('pointerdown',e=>{e.preventDefault();speakMeaning(w);});
   document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); qi++; next(); },{once:true});
 }
 function roundShell(mood,line,small,body){
@@ -474,7 +495,7 @@ function chest(early){
   if(S.last!==today){ S.streak++; S.last=today; }
   save();
   app.innerHTML=stage('happy', early?'¡Buena pelea! La palabra ya es casi tuya 💪':'¡JEFE DERROTADO! 🎉',
-      w[0].toUpperCase()+' · '+w[1]+' = '+w[2]+' · '+S.done.length+'/731 en tu mapa')
+      w[0].toUpperCase()+' · '+w[1]+' = '+w[2]+' · '+S.done.length+'/721 en tu mapa')
     +'<div class="card" style="text-align:center">'
     +'<div class="kicker">🎁 COFRE DE LA SESIÓN</div>'
     +'<div class="chest" id="chest">🎁</div>'
