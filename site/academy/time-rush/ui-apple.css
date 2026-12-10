@@ -227,13 +227,18 @@ body.mode-dark .tr-modebtn{border-color:rgba(255,255,255,.14);box-shadow:none;co
    sombra suave, sin deformar (es cuerpo completo vertical: object-fit cover
    con anclaje superior para no cortar la cara). */
 .tr-herorow{display:flex;align-items:flex-end;gap:14px}
-.tr-hero{width:92px;height:118px;flex:0 0 92px;object-fit:cover;object-position:50% 0;border-radius:24px;box-shadow:0 10px 26px rgba(0,0,0,.16)}
-.tr-buddy{position:absolute;left:10px;bottom:8px;width:44px;height:58px;object-fit:cover;object-position:50% 0;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.18);pointer-events:none;z-index:2}
-.tr-buddy.cheer{animation:trBuddyJump .55s cubic-bezier(.2,1.6,.4,1)}
-.tr-buddy.shake{animation:trBuddyShake .4s ease-in-out}
-@keyframes trBuddyJump{35%{transform:translateY(-12px) scale(1.05)}}
-@keyframes trBuddyShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* Kelffren ANIMADO (2026-12-10): los montajes ya no son <img> sino contenedores
+   que kelffren.mjs rellena con <video muted loop> (o el póster si el clip aún
+   no existe / no puede reproducirse). El medio llena el contenedor sin
+   deformarse: cover con anclaje superior para no cortar la cara. */
+.tr-hero{width:92px;height:118px;flex:0 0 92px;border-radius:24px;box-shadow:0 10px 26px rgba(0,0,0,.16);overflow:hidden;background:#0e1420}
+.tr-buddy{position:absolute;left:10px;bottom:8px;width:44px;height:58px;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.18);pointer-events:none;z-index:2;overflow:hidden;background:#0e1420}
+.tr-endbuddy{width:92px;height:118px;border-radius:24px;box-shadow:0 10px 26px rgba(0,0,0,.16);overflow:hidden;background:#0e1420;margin:10px auto 4px}
+.kf-media{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.kf-still{animation:kfSway 2.8s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes kfSway{0%,100%{transform:rotate(-1.1deg) translateY(0)}50%{transform:rotate(1.1deg) translateY(-2px)}}
+.tr-buddyline{position:absolute;left:60px;bottom:44px;z-index:3;background:#fff;color:#161A21;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:12px;border-bottom-left-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.16);pointer-events:none;max-width:180px}
 .tr-voicenote{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#FFF4D6;color:#6B5300;font-size:13.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .tr-answers button.reading{animation:trReadingPulse .5s ease-in-out infinite alternate}
 @keyframes trReadingPulse{from{transform:scale(1)}to{transform:scale(1.045)}}
-@media (prefers-reduced-motion:reduce){.tr-buddy.cheer,.tr-buddy.shake,.tr-answers button.reading{animation:none}}
+@media (prefers-reduced-motion:reduce){.kf-still,.tr-answers button.reading{animation:none}}

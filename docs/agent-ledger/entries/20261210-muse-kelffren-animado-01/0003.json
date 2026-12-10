@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "task": "20261210-muse-kelffren-animado-01",
+  "seq": 3,
+  "time": "2026-12-10T06:26:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "25d5105a6eee1c01fb6e37dd8290bb94f8cff6909b1fb2366d42b89088a77676",
+  "branch": "agent/muse/kelffren-animado-reacciones",
+  "base": "7b8498a48c98c91f8308b755bf7b3d83fa0bf4fb",
+  "summary": "Entregado en PR #195 (abierto SIN mergear; el merge lo decide el fundador): Kelffren animado de verdad en Word Rush y Time Rush — clips web (480×640, 24 fps, sin audio, 78–200 KB) que reaccionan por eventos reales del participante (idle/piensa/celebra/apura/anima) con burbujas rotando, precarga tras la primera interacción y pausa fuera de pantalla. El clip de anima queda pendiente de generar: su estado usa el póster kelffren-anima.webp y se enchufa con un campo por juego cuando el MP4 exista.",
+  "paths": [
+    "site/assets/kelffren-idle.mp4",
+    "site/assets/kelffren-celebra.mp4",
+    "site/assets/kelffren-piensa.mp4",
+    "site/assets/kelffren-apura.mp4",
+    "site/assets/kelffren-anima.webp",
+    "site/assets/kelffren-celebra.webp",
+    "site/assets/kelffren-piensa.webp",
+    "site/assets/kelffren-apura.webp",
+    "site/word-rush/index.html",
+    "site/academy/time-rush/kelffren.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/ui-apple.css",
+    "tests/kelffren-reacciones.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-animado-01/"
+  ],
+  "changes": [
+    "PR #195 abierto desde agent/muse/kelffren-animado-reacciones: commits b3f3d1f (START), c9c97a4 (assets web + pósteres), d479f19 (máquina de reacciones en ambos juegos), 4cc4d36 (tests + memoria + UPDATE) y este FINISH",
+    "Detalle completo de implementación, mapeo evento→clip y decisiones en el UPDATE 0002 de esta tarea, en el cuerpo del PR #195 y en la sección 2026-12-10 de docs/PROJECT_MEMORY.md",
+    "Verificación por API de la rama: los 8 assets con blob y SHA-256 idénticos a los archivos locales subidos; el diff contra la base 7b8498a contiene solo las rutas declaradas en paths (sin words-data.js, manifest.json, MP3, corpus ni pvp.mjs)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/time-rush.test.mjs tests/time-rush-reading.test.mjs tests/kelffren-reacciones.test.mjs",
+      "result": "PASS",
+      "evidence": "47/47 PASS (41/41 de Time Rush intactos + 6/6 del arnés de reacciones: assets y pesos <1 MB, secuencia del cerebro pregunta→acierto→combo→fallo→tiempo bajo→resultado, guardas lowtime/clip-ended, rotación de burbujas, arnés vm de Word Rush con el clip activo correcto por paso y anima sin .mp4, enganches estáticos en game.mjs/HTML de ambos juegos)"
+    },
+    {
+      "command": "ffprobe de los 4 clips web + node --check de kelffren.mjs, game.mjs y el script de Word Rush",
+      "result": "PASS",
+      "evidence": "Clips: H.264 480×640, 24 fps, 4,000 s, sin pista de audio, faststart; sintaxis OK en todo lo tocado"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify (clon local con la cadena de esta tarea)",
+      "result": "PASS",
+      "evidence": "La cadena 0001→0002→0003 valida; el verify global sigue mostrando SOLO el fallo histórico ajeno ya presente en main (20261206-muse-academy-cinematic-english-05/0002), idéntico antes y después de esta tarea; no se editó ningún evento publicado"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-time-rush-audio-avatar-01/0003"
+  ],
+  "next": "Revisión y merge del fundador en el PR #195; tras el merge, verificar que Pages sirve los MP4 y que el fundador pruebe las reacciones en su iPhone. Cuando el servidor de video genere kelffren-anima.mp4, enchufarlo (un campo en KF_STATES de cada juego) en una tarea nueva."
+}
