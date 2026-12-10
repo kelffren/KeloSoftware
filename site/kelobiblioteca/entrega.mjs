@@ -16,6 +16,10 @@
 // existente (crema #F5F0E6, verde #263D30, dorado #B59A69). iPhone primero.
 
 const API = 'https://kelo-software-inbox.onrender.com';
+// Grupo de WhatsApp del fundador (enlace público de invitación). Va también
+// en el cliente para que el botón aparezca aunque el backend aún no despliegue
+// o no responda (fallback): la confirmación siempre ofrece unirse al grupo.
+const WHATSAPP_URL = 'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7?s=cl&p=i&iam=2';
 const RAW = 'https://raw.githubusercontent.com/kelffren/KeloSoftware/main/libros/';
 // Copia mínima del catálogo SOLO para entregar sin backend (la verdad vive en
 // src/library/delivery.mjs). Si un archivo cambia, cambiar en los dos sitios.
@@ -42,6 +46,9 @@ style.textContent = `
 .ent-dl{display:block;background:var(--green,#263D30);color:#F5F0E6;text-decoration:none;text-align:center;
  padding:19px 18px;font-weight:800;letter-spacing:.1em;font-size:16px;margin:20px 0 12px;border:0;width:100%;cursor:pointer}
 .ent-dl:active{transform:scale(.985)}
+.ent-wa{display:block;background:#25D366;color:#0B2E1F;text-decoration:none;text-align:center;
+ padding:17px 18px;font-weight:800;letter-spacing:.04em;font-size:16px;margin:0 0 12px}
+.ent-wa:active{transform:scale(.985)}
 .ent-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .ent-btn{border:1px solid var(--line,#E3DCCB);background:var(--paper,#FFFDF7);padding:12px 18px;
  font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;color:inherit;display:inline-block}
@@ -100,7 +107,8 @@ function rememberBook(title) {
 }
 
 /* ---------- tarjeta de entrega (confirmación nueva) ---------- */
-function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus, whatsappUrl}) {
+function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus, whatsappUrl = WHATSAPP_URL}) {
+  whatsappUrl = whatsappUrl || WHATSAPP_URL; // backend viejo/sin desplegar: igual hay botón
   const form = $('#leadForm'), c = $('#confirm');
   if (form) form.style.display = 'none';
   if (!c) return;
@@ -117,14 +125,14 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     <img class="ent-cover" src="${esc(book.cover || BOOKS[book.slug]?.cover || '')}" alt="Portada de ${esc(book.title)}">
     <p style="color:var(--mut);line-height:1.65"><strong>${esc(book.title)}</strong> · ${book.pages} páginas · PDF ligero ${esc(book.size || '')} para tu teléfono.</p>
     <a class="ent-dl" href="${esc(downloadUrl)}" download>⬇ DESCARGAR MI LIBRO</a>
+    <a class="ent-wa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">💬 Unirme al grupo de WhatsApp</a>
     <div class="ent-row">
       <a class="ent-btn" href="${esc(downloadUrl)}" target="_blank" rel="noopener">Abrir en el teléfono</a>
       ${deliveryUrl ? `<button class="ent-btn" id="entCopy" type="button">Copiar mi enlace</button>` : ''}
       ${/@gmail\.com$/i.test(email || '') ? '<a class="ent-btn" href="https://mail.google.com" target="_blank" rel="noopener">Abrir Gmail</a>' : ''}
     </div>
     <p class="ent-status" role="status">${mailLine}</p>
-    ${whatsappUrl ? `<div class="ent-row"><a class="ent-btn" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">💬 Entrar a la comunidad de WhatsApp</a></div>
-    <p class="ent-status">La comunidad es opcional: tu enlace es privado y el libro es tuyo igual.</p>` : ''}
+    <p class="ent-status">En el grupo practicas con más gente que está aprendiendo como tú. Es opcional: tu enlace es privado y el libro es tuyo igual.</p>
     <div class="ent-row">
       <button class="linkbtn" id="entFix" type="button">Corregir mi correo</button>
       <button class="linkbtn" id="entResend" type="button">Reenviar el correo</button>
@@ -207,7 +215,7 @@ async function submitLead(name, email, consent) {
       await fallbackSave(lead);
       const book = BOOKS[current.slug];
       showDelivery({name, email, book, downloadUrl:RAW + book.file,
-        deliveryUrl:null, emailStatus:'pending_provider', whatsappUrl:null});
+        deliveryUrl:null, emailStatus:'pending_provider', whatsappUrl:WHATSAPP_URL});
     }
   } finally {
     clearTimeout(wake); busy = false;

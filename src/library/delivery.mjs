@@ -10,7 +10,8 @@
 //
 // Dónde vive: se monta en server.mjs (Render) junto a mountMeet/mountPvp.
 //   import {mountLibrary, createEmailSender} from './src/library/delivery.mjs';
-//   mountLibrary(app,{secret,saveLead,sendEmail:createEmailSender(process.env),whatsappUrl});
+//   mountLibrary(app,{secret,saveLead,sendEmail:createEmailSender(process.env),
+//                     whatsappUrl:resolveWhatsappUrl(process.env)});
 //
 // Proveedor de correo (prioridad en createEmailSender):
 //   1. Google Apps Script del fundador: el correo sale de su Gmail (gratis,
@@ -20,6 +21,9 @@
 //      (la URL /exec es pública; sin el token el script rechaza todo).
 //   2. Resend, si existen RESEND_API_KEY + LIBRARY_FROM.
 //   3. Ninguno: emailStatus='pending_provider' honesto, libro en pantalla igual.
+// Comunidad de WhatsApp: el enlace de invitación del fundador va por defecto
+// en código (DEFAULT_WHATSAPP_URL, público); WHATSAPP_COMMUNITY_URL en Render
+// solo hace falta para cambiarlo sin desplegar código nuevo.
 // Sin dependencias nuevas: solo node:crypto y fetch global.
 //
 // Rutas (todas JSON, Cache-Control: no-store):
@@ -139,6 +143,18 @@ export function createResendSender(env = process.env, fetchImpl = fetch) {
   return send;
 }
 
+/** Enlace público de invitación al grupo de WhatsApp del fundador (2026-12-09). */
+export const DEFAULT_WHATSAPP_URL =
+  'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7?s=cl&p=i&iam=2';
+
+/**
+ * Enlace de la comunidad a usar: WHATSAPP_COMMUNITY_URL de Render si existe
+ * (override, con trim), si no el enlace por defecto del fundador.
+ */
+export function resolveWhatsappUrl(env = process.env) {
+  return clean(env.WHATSAPP_COMMUNITY_URL, 500) || DEFAULT_WHATSAPP_URL;
+}
+
 /** URL pública del Apps Script de entrega (sin el token no sirve de nada). */
 export const DEFAULT_APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbw4qGWeaGv7HD9Aq-49CJe1mkW76o5KjgLmX6BZSEHUIXmo18agnhmBhrIy8LH1_2or/exec';
@@ -221,10 +237,10 @@ export function summarizeEmailError(err) {
  * @param {string} opts.secret    secreto HMAC (LIBRARY_SECRET o ADMIN_KEY)
  * @param {Function} [opts.saveLead]  async (lead) => void; si lanza, se ignora
  * @param {Function} [opts.sendEmail] async ({to,name,bookSlug,subject,html,text}); null = sin proveedor
- * @param {string} [opts.whatsappUrl] enlace comunidad; vacío = no se menciona
+ * @param {string} [opts.whatsappUrl] enlace comunidad; por defecto DEFAULT_WHATSAPP_URL; '' explícito = no se menciona
  * @param {Function} [opts.now]   reloj inyectable para tests
  */
-export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = '', now = Date.now} = {}) {
+export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DEFAULT_WHATSAPP_URL, now = Date.now} = {}) {
   if (!secret || secret.length < 16) throw new Error('mountLibrary: secret de 16+ caracteres requerido');
   const ipLimit = limiter(10, 10 * 60 * 1000, now);      // 10 envíos / 10 min por IP
   const emailLimit = limiter(5, 24 * 3600 * 1000, now);   // 5 libros / día por correo
