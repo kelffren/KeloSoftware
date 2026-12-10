@@ -1484,3 +1484,338 @@ arena, pasos de sala y botones con los colores reales del CSS).
 4. Resultados: ganador en pose win, perdedor en pose lose sentado.
 5. Con el ajuste «menos movimiento» activado: las poses cambian sin
    respiración ni lanzadas.
+
+# Pelea viva PREMIUM — luchadores recortados y ring Apple
+
+Reconstrucción completa de la presentación de batalla del PvP de Time Rush
+(Duelo Relámpago y Carrera) tras el veredicto del fundador: los luchadores
+salían girados 90°, eran rectángulos de video con la calle pegada, el rival
+era el mismo personaje oscurecido, no había golpe visible y la interfaz no
+parecía Apple.
+
+## Causa raíz del giro de 90° (verificada en el código)
+
+Colisión de nombres de clase CSS entre dos paquetes que nunca debieron
+compartir nombre:
+
+- El paquete «Experiencia» creó el anillo SVG de cuenta atrás del lobby:
+  `<svg class="pvp-ring">` en `pvp.mjs` (función del lobby), con su regla en
+  `pvp.css`: `.pvp-ring { width: 56px; height: 56px; flex: none; transform: rotate(-90deg); }`
+  (el −90° es correcto para un anillo de progreso SVG: empieza arriba).
+- El paquete «Pelea viva» montó el escenario de luchadores como
+  `<div class="pvp-ring kind-battle">` en `pvp-kelffren.mjs`, reutilizando
+  la MISMA clase. Su regla posterior en `pvp.css`
+  (`.pvp-ring { position: relative; display: flex; … }`) fijaba posición y
+  flex, pero **nunca reseteaba `width`, `height` ni `transform`**.
+- Por la cascada CSS (misma especificidad, propiedades no redefinidas), el
+  escenario heredó **56×56 px y rotate(−90°)** del anillo SVG: todo el ring
+  quedó girado de costado (cabeza a la izquierda), apretado en una esquina,
+  con los nombres en vertical y tapando textos — exactamente lo capturado
+  en vivo. El «segundo par derecho» que también se veía era el HUD de
+  avatares de la cabecera, no otro escenario.
+
+**Arreglo:** el escenario se llama ahora **`.pvp-arena`** (nombre único en
+todo el CSS) y el anillo SVG conserva `.pvp-ring` intacto. Regla para el
+futuro: ningún componente nuevo reutiliza una clase existente con otro
+significado.
+
+## Qué se eliminó
+
+- Los `<video>` rectangulares con fondo de calle NYC como «luchadores» en
+  el PvP (los clips siguen existiendo para el compañero del juego
+  individual, que no se tocó).
+- La «sombra rival»: el mismo clip de Kelffren con
+  `filter: hue-rotate(-38deg) saturate(1.4) brightness(.68)` y la etiqueta
+  «SOMBRA». Borradas la regla `.kf-shadow` y toda referencia.
+- Toda rotación aplicada a la figura del luchador en la coreografía
+  (knockback con `rotate(1.6deg)`, whiff con `rotate(3deg)`, el temblor del
+  jefe con `rotate(-2deg)` y el `rotate(4deg)` permanente de los corredores
+  en Carrera). La sacudida al recibir es ahora solo horizontal (±3 px).
+- Los avatares emoji como sustitutos en la cabecera de resultados: los
+  luchadores aparecen en el retrato final (win/lose).
+
+## Los luchadores (mapa de figuras y poses)
+
+Generados en estilo Pixar 3D sobre verde croma #00FF00 y recortados a alfa
+con PIL (llave por dominancia de color + despill + erosión de 1 px del
+alfa), verificados visualmente sobre fondo crema y fondo oscuro: sin halo
+verde y con gorra, puños y pies completos. Guardados en
+`site/assets/fighters/`, ancho 480 px, todos ≤ 120 KB:
+
+| Figura | Peso | | Figura | Peso |
+|---|---|---|---|---|
+| kel-idle.webp | 75 KB | | riv-idle.webp | 76 KB |
+| kel-hit.webp | 48 KB | | riv-hit.webp | 48 KB |
+| kel-hurt.webp | 77 KB | | riv-hurt.webp | 55 KB |
+| kel-win.webp | 77 KB | | riv-win.webp | 71 KB |
+| kel-lose.webp | 93 KB | | riv-lose.webp | 87 KB |
+
+- **Kelffren** (`kel-*`): él, desde su avatar 3D oficial (gorro mostaza,
+  chaqueta negra y camel, pantalón cargo caqui). Mira a la **derecha**.
+- **El Retador** (`riv-*`): personaje **distinto**, generado por separado
+  (joven latino, sudadera roja, gorra negra al revés, guantes dorados).
+  Mira a la **izquierda** de forma natural — no es un espejo ni un filtro
+  de Kelffren. Contra humanos es «el retador» con el nombre del invitado;
+  en práctica contra la IA lleva la misma figura con la insignia del nivel
+  (🐢/😤/👑) en su placa, vía la nueva opción `rivalBadge` del escenario.
+
+Poses: `idle` (guardia erguido), `hit` (puñetazo extendido), `hurt`
+(retroceso, mano al pecho), `win` (puño arriba), `lose` (cabizbajo).
+El director puro sigue hablando en estados del catálogo (fuego, celebra,
+triste, campeon…) y el escenario los traduce con `STATE_POSE`
+(guardia/gestos → idle · ataque → hit · golpe recibido → hurt ·
+victoria → win); cobertura verificada por script: los 21 estados que el
+director puede emitir tienen pose. Las poses hit/hurt se saborean ~1 s y
+vuelven solas a guardia; en resultados manda `stage.finishPose(winner)`:
+ganador en `win` con salto suave, perdedor en `lose` sentado
+(translateY +10 px, opacidad .85) — jamás tumbado ni girado. Si el perdedor
+eligió la pose divertida (risa), manda su elección.
+
+## El escenario (decisiones de tema)
+
+- **Tarjeta clara estilo Apple**: la arena es una tarjeta crema `#FAF6ED`
+  (degradado #FDFBF6 → #F3ECDB), radio 26 px, borde #EFE7D2 y sombra
+  suave, con mucho aire. En la primera pasada el resto del modal quedó
+  oscuro por cautela; la ronda post-auditoría (abajo) lo pasó TODO a
+  claro, como pidió el fundador sin matices.
+- Un solo ring: suelo elíptico suave compartido, luchadores DE PIE y
+  grandes (batalla 150 px · VS 190 px · lobby 165 px · resultados 180 px
+  de alto), enfrentados. Placa blanca bajo cada uno con su barra HP encima
+  del nombre (ámbar para ti, roja para el rival), alimentada por
+  `stage.setHp()` con la misma cuenta «tug-of-war» del HUD.
+- Animación del CUERPO con imágenes: respiración CSS (scale 1↔1.02 +
+  translateY 2 px, 2,4 s, desfasada 1,2 s entre luchadores), golpe = pose
+  hit + lanzada de 26 px en 120 ms, recepción = pose hurt + retroceso de
+  12 px + sacudida horizontal. Crossfade de poses de 120 ms entre dos
+  `<img>` apiladas (sin parpadeo). Con «menos movimiento» (ajuste del
+  jugador o del sistema) solo quedan las poses.
+- El Jefe Final sigue siendo el emoji 👹, centrado y DETRÁS (z-index menor),
+  sobre el mismo suelo: no tapa a los luchadores.
+- Carrera: la arena es una pista clara de dos carriles y las figuras
+  recortadas avanzan por progreso real (`raceProgress`), sin inclinación.
+
+## Archivos tocados
+
+- `site/academy/time-rush/pvp-kelffren.mjs` — director puro INTACTO;
+  escenario DOM reescrito (figuras, crossfade, coreografía sin rotación,
+  `setHp`, `finishPose`, `rivalBadge`); `warmBattle()` precarga las 10
+  figuras. La API que usa `pvp.mjs` no cambia de firmas.
+- `site/academy/time-rush/pvp.css` — bloque «Pelea viva» sustituido por el
+  de `.pvp-arena`; el anillo SVG `.pvp-ring` y el HP fantasma del HUD se
+  conservan.
+- `site/academy/time-rush/pvp.mjs` — solo 3 retoques: pasar `rivalBadge`
+  al montar, alimentar `setHp` junto a `setArmed`, y llamar a
+  `finishPose` tras el guion de fin en resultados.
+- `site/assets/fighters/*.webp` — las 10 figuras nuevas.
+
+## Pruebas
+
+- Suites PvP por archivo (`node --test tests/pvp-*.test.mjs` en lista):
+  **91/91** (engine 15 · race 12 · war 11 · exp 12 · fun 25 · bot 16).
+- `node --check` limpio en `pvp.mjs`, `pvp-kelffren.mjs`, `engine.mjs`,
+  `http.mjs` y `bot.mjs`.
+- Verificación de cobertura director→poses por script (21/21 estados).
+- Láminas de auditoría en `preview/` (390 px, figuras reales con los
+  tamaños y colores del CSS): `preview-vs.png`,
+  `preview-batalla.png` (hit contra hurt con el impacto cerrado, HP
+  62/38, daño −150), `preview-resultados.png` (win contra lose) y
+  `preview-modal-claro.png` (el modal completo en claro).
+
+## Ronda post-auditoría — los 5 defectos del auditor, corregidos
+
+Un auditor independiente devolvió la primera entrega con 5 defectos y el
+fundador ordenó no parar hasta premium. Correcciones:
+
+1. **`riv-lose.webp` desproporcionado** (cabeza/gorra/guantes grandes,
+   cuerpo corto, infantil junto al ganador). **Regenerado** desde
+   `riv-idle.webp` como referencia: mismo personaje (gorra negra al
+   revés, hoodie rojo, guantes dorados) con la proporción cabeza/cuerpo
+   EXACTA del idle — cuerpo adulto alto, piernas largas — en perfil
+   mirando a la izquierda, cabizbajo, guantes colgando. Mismo proceso
+   croma→alfa, 87 KB, verificado sobre crema junto a idle/win: misma
+   escala y misma cabeza.
+2. **El golpe no llegaba**: la lanzada fija de 26 px no cerraba el hueco
+   real entre cuerpos (~64 px entre bordes de figura: las poses tienen
+   anchos distintos y nacían ancladas a los bordes exteriores de cajas de
+   126 px separadas por `space-between`). Triple arreglo:
+   - En `kind-battle` (sin Carrera) los luchadores se plantan **cerca del
+     centro** (`justify-content:center; gap:20px`) y cada figura se ancla
+     a su **borde interior**, así el puño de la pose `hit` nace pegado a
+     un hueco corto y constante (~20 px).
+   - La lanzada es ahora **proporcional al hueco medido** entre las dos
+     figuras (`getBoundingClientRect`, avance = hueco − 4, clamp 18–110,
+     +3 por nivel): el puño toca/penetra unos px el cuerpo o guante
+     rival, **simétrico** cuando golpea el Retador.
+   - El impacto (pose `hurt` + estrellas) se dispara en el **pico de la
+     lanzada** (42 % de su duración, ya no un temporizador fijo de
+     130 ms) y el cuerpo receptor **aguanta el contacto** un instante
+     (22 % de la animación) antes de retroceder.
+   Verificado en la lámina de batalla nueva con la geometría real del
+   CSS: puño en x=203, guante rival en x=205 — se lee IMPACTO.
+3. **`kel-hurt.webp` frontal** mirando a cámara, rompía el duelo lateral.
+   **Regenerado** desde `kel-idle.webp`: perfil/tres cuartos mirando a la
+   DERECHA (hacia el Retador), retrocediendo, mano al pecho, boca
+   abierta. Mismo proceso, 77 KB, verificado sobre crema.
+4. **Alcance Apple completo**: el modal PvP entero pasa a **tema claro**
+   (restyle de `pvp.css`, sin tocar estructura): fondo crema
+   `#FAF6ED` con el mismo degradado de la arena, tarjetas blancas
+   `#FFFFFF` con borde `#EFE7D2` y sombra cálida suave, tinta `#1C2430`,
+   secundarios `#475569`/`#71809A`. Todos los estados revisados uno a
+   uno: lobby, cuenta atrás (número con degradado tinta→rosa), batalla
+   (HUD, HP tug-of-war, minimapa, feed de eventos), resultados, ajustes,
+   banners de conexión/audio, «Mis batallas» y los temas de partida
+   día/atardecer/noche (ahora tintes claros cálido/frío). Adaptaciones
+   con el mismo significado: la viñeta de peligro respira en rojo más
+   suave (.30–.38), los chips de evento/poderes/jefe usan su tinte claro
+   con texto oscuro de la misma familia, el número de daño HUD pasa a
+   ámbar oscuro con halo blanco, las partículas dejan de ser blancas
+   (invisibles sobre claro) y el texto en línea «Esperando a que acabe el
+   reloj…» pasa a gris legible. Los únicos textos blancos quedan sobre
+   rellenos saturados (botón primario, opción correcta/incorrecta). La
+   paleta daltónica del ajuste (`exp-cb`) sigue intacta — solo redefine
+   degradados de barras — y las suites siguen **91/91**.
+5. **Terminología interna**: «sombra» → «Retador» en los pools del
+   director (`retadorAcierto`, `retadorFallo`, `retadorContenida`) y en
+   todos los comentarios de `pvp-kelffren.mjs` y `pvp.mjs` (la marca del
+   minimapa ahora es «la marca del rival»). Sin cambios de lógica ni de
+   textos visibles. Verificado: 0 apariciones de «sombra» en ambos
+   archivos.
+
+Láminas regeneradas a 390 px con la geometría y colores nuevos:
+`preview-vs.png`, `preview-batalla.png` (impacto cerrado),
+`preview-resultados.png` (lose proporcionado) y la nueva
+`preview-modal-claro.png` (lobby completo en claro: tarjeta blanca,
+arena, pasos de sala y botones con los colores reales del CSS).
+
+## Cómo verificar en vivo
+
+1. Servir `site/` (o abrir la página publicada cuando se despliegue) y
+   entrar a Time Rush → «Retar a un amigo».
+2. Lobby: un solo escenario claro, dos luchadores de pie respirando,
+   placas con HP al 50%.
+3. Práctica contra la IA (cualquier nivel): el rival lleva su insignia
+   🐢/😤/👑 en la placa; al acertar, tu luchador cambia a pose hit y se
+   lanza; al acertar el rival, el tuyo pasa a hurt y retrocede — nadie se
+   gira nunca.
+4. Resultados: ganador en pose win, perdedor en pose lose sentado.
+5. Con el ajuste «menos movimiento» activado: las poses cambian sin
+   respiración ni lanzadas.
+
+---
+
+# Ronda de armonización: batalla SIN SCROLL y UI en una sola escala
+
+Queja del fundador probando en su iPhone: durante la batalla había que
+hacer scroll para llegar a las opciones de respuesta — inaceptable en un
+juego de 60 segundos — y la batalla debía verse más elegante, con la UI
+armonizada. Todo el trabajo vive en un bloque nuevo al final de
+`pvp.css` («ARMONIZACIÓN · BATALLA SIN SCROLL») más dos retoques mínimos
+en `pvp.mjs`. Nada de lógica de juego cambia: ni la coreografía del
+director, ni la lectura en voz alta al acertar, ni poderes, eventos,
+jefe, muerte súbita o Carrera.
+
+## El mecanismo
+
+- `show()` marca el overlay con la clase `in-battle` SOLO en la
+  pantalla `'battle'` (una línea en `pvp.mjs`). Lobby, VS, cuenta atrás
+  y resultados conservan su scroll y su aspecto aprobados.
+- Con `.in-battle`, el overlay pasa a columna flex de `100dvh` con
+  `overflow: hidden` y padding de solo safe-area + 6px; la tarjeta de
+  batalla (`.pvp-card.pvp-battlecard`, sin el `padding-top` inline que
+  rompía la escala) es una columna flex que llena el marco, y cada
+  bloque tiene presupuesto de altura.
+- En batalla se retiran la barra superior (marca/ajustes/sonido), la
+  ayuda «¿Problemas?» y el pie: durante 60 segundos solo existe la
+  partida; salir es «Abandonar partida». Todo vuelve en las demás
+  pantallas.
+
+## Las palancas (presupuesto por bloque)
+
+- **Arena de duelo**: luchadores con altura fluida
+  `clamp(90px, 12.6dvh, 110px)` (antes 150 fijos), suelo elíptico más
+  fino (34px) y placas compactas (HP de 5px, nombre 11.5px). Los de VS
+  (190px) y resultados (180px) siguen grandes: solo la batalla encoge.
+- **HUD compacto**: marcador 25px, reloj 23px, barras de 7/10/5px,
+  filas de diferencia/meta/ritmo a 12.5px, todo con márgenes de la
+  escala 4/8.
+- **Feed de eventos**: UNA línea rotativa (solo se pinta el último
+  `<li>`); el historial sigue llegando a lectores de pantalla por la
+  región aria-live.
+- **Poderes**: una sola fila de chips de 36px sin salto de línea (si un
+  día hay más chips que ancho, la fila se desplaza en horizontal); la
+  etiqueta «Tus poderes…» se retira en batalla.
+- **Reacciones y mini-objetivos**: filas finas (32px y 23px), también
+  en una línea con desplazamiento horizontal si hace falta.
+- **Pregunta**: modo a 10.5px, enunciado `clamp(20px, 5.8vw, 25px)`,
+  botón «Escuchar» fino (27px) en la misma respiración visual, botón de
+  solo-audio a 54px (antes 92px).
+- **Opciones**: rejilla **2×2** (antes 4 filas), botones de 50px
+  mínimos a 16px con el texto centrado; el corpus (mediana 9 caracteres,
+  p90 23) da 1–2 líneas por opción.
+- **Chip de evento**: FLOTA sobre la arena (posición absoluta sobre la
+  tarjeta) — anuncia sin empujar ni un píxel del layout.
+- **Jefe final**: barra compacta (48px) e icono del ring a 34px detrás
+  de los luchadores; mientras el jefe está en pantalla, feed y
+  mini-objetivos se retiran vía `:has()`. En muerte súbita se retiran
+  ritmo del rival y feed.
+- **Compensaciones `:has()`** (degradan sin romper si un navegador no
+  las soporta: el peor caso recorta el botón «Abandonar», nunca las
+  opciones): con el botón «Escuchar» visible, los luchadores ceden
+  ~12px; en práctica, la insignia 🤖 ocupa el sitio de los
+  mini-objetivos; en Carrera, los mini-objetivos ceden su fila al HUD
+  de carriles.
+- **Carrera**: pista de `clamp(146px, 20.5dvh, 182px)` (antes 252px),
+  corredores de 58–78px con carriles proporcionales (el rival cuelga
+  del borde superior), y fuera las barras de progreso y el minimapa del
+  HUD: la pista ES el mapa. Quedan la fila de preguntas con el fuego y
+  la línea SUPERNOVA.
+
+## Media queries
+
+- `@media (max-height: 720px)` — iPhone SE y pantallas bajas: se
+  retiran reacciones y mini-objetivos (diversión, no información),
+  luchadores a `clamp(80px, 12.5dvh, 92px)`, opciones de 44px a 15px,
+  marcador 22px, pista de Carrera a `clamp(120px, 20dvh, 138px)` con
+  corredores de 50–58px, y en Carrera se retiran además la línea de
+  energía y el feed (los eventos siguen llegando por el chip flotante
+  y el aviso central).
+- «Texto grande» (accesibilidad): con `.exp-bigtext` la batalla
+  acepta scroll — las opciones de 21.5px mandan sobre el sin-scroll.
+  La paleta daltónica (`.exp-cb`) y `prefers-reduced-motion` no se
+  tocan.
+- Armonía transversal: padding de tarjeta unificado (24px), márgenes
+  de la barra superior y del VS en la misma escala 4/8/16; radios y
+  sombras, los ya aprobados del tema claro Apple.
+
+## Verificación (Chromium real, DOM idéntico al de producción)
+
+Réplica exacta del DOM de `screenBattle` + `renderQuestion` +
+`mountBattleStage` contra el `pvp.css` real, medida con
+`getBoundingClientRect` en el peor caso común (pregunta con botón
+«Escuchar», ritmo del rival y título de combate con texto, feed con
+historial, un poder + Doble o Nada):
+
+| Bloque | 390×844 | 375×667 |
+|---|---|---|
+| Arena (luchador) | 157px (99px) | 133px (74px) |
+| HUD completo | 315px | 241px |
+| — marcadores + reloj | 73px | 70px |
+| — feed (1 línea) | 27px | 27px |
+| — poderes | 38px | 34px |
+| — reacciones / objetivos | 32 / 23px | retirados |
+| Pregunta (modo+enunciado+audio) | 92px | 77px |
+| Opciones 2×2 (cada una) | 121px (56px) | 112px (52px) |
+| Feedback + Abandonar | 22 + 34px | 18 + 32px |
+| **Desborde del overlay** | **0 (scrollH = 844)** | **0 (scrollH = 667)** |
+
+Las 4 opciones se ven COMPLETAS dentro del marco en ambos tamaños y el
+último elemento («Abandonar partida») también: en 844 sobran ~59px
+bajo el botón; en 667 la vista va justa pero entera. La Carrera mide
+igual de bien: sin desborde en 844 (botón a 820 de 838 de tarjeta) ni
+en 667 (658.8 de 661).
+
+Láminas nuevas en `preview/`: `preview-batalla-844.png` y
+`preview-batalla-667.png` (la batalla completa, con el CSS real), más
+`preview-carrera-844.png` y `preview-carrera-667.png` de la pista.
+Suites PvP: **91/91** intactas; `node --check` limpio en `pvp.mjs` y
+`pvp-kelffren.mjs`.

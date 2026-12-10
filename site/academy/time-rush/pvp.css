@@ -894,3 +894,220 @@
   .pvp-fighter-img { transition: none; }
   .pvp-hpbar > i.ghost { transition: none; }
 }
+
+/* ============ ARMONIZACIÓN · BATALLA SIN SCROLL (ronda del fundador) ====
+   Queja real en iPhone: durante la batalla había que hacer SCROLL para
+   llegar a las opciones — inaceptable en un juego de 60 segundos. Desde
+   esta ronda, con el overlay marcado .in-battle (lo pone show() en
+   pvp.mjs solo para la pantalla 'battle'), la vista es una columna flex
+   de 100dvh con overflow oculto y CADA bloque tiene presupuesto de
+   altura. El resto de pantallas (lobby, VS, resultados) no cambia de
+   comportamiento: siguen con su scroll normal.
+
+   PRESUPUESTO (batalla de duelo, modo normal, pregunta típica):
+   · 390×844 → bloques ≈ 730px (útil real con isla dinámica ≈ 751px) ✓
+   · 375×667 → bloques ≈ 606px con la media query de altura baja ✓
+   Las palancas: topbar/ayuda/pie ocultos en batalla (salir = «Abandonar
+   partida»), arena de batalla con luchadores de altura fluida
+   (clamp con dvh: 92–112px; los de VS/resultados siguen grandes), HUD
+   compacto, feed reducido a UNA línea rotativa (la última), poderes en
+   una fila de chips sin salto de línea, opciones en rejilla 2×2 y el
+   chip de evento FLOTANDO sobre la arena en vez de empujar el layout.
+   Compensaciones con :has() (si el navegador no lo soporta, simplemente
+   no se aplican y el peor caso recorta el botón «Abandonar», nunca las
+   opciones, que van antes en la columna):
+   · con botón «Escuchar» visible, la arena cede 14px de luchador;
+   · en práctica, la insignia 🤖 ocupa lo que ceden los mini-objetivos;
+   · con el JEFE en pantalla, feed y objetivos se retiran (manda el jefe);
+   · en muerte súbita se retiran ritmo del rival y feed.
+   Con «Texto grande» (accesibilidad) se acepta scroll: ver la última
+   regla de este bloque. La paleta daltónica y reduced-motion, intactas. */
+
+/* --- Marco: columna de 100dvh sin scroll, solo en batalla --- */
+.pvp-overlay.in-battle {
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 12px calc(env(safe-area-inset-bottom, 0px) + 6px);
+}
+.pvp-overlay.in-battle .pvp-shell {
+  flex: 1; min-height: 0; width: 100%;
+  display: flex; flex-direction: column;
+}
+/* En batalla sobra todo lo que no es jugar: marca, ayuda y pie vuelven
+   al salir (lobby/resultados). Salir de la partida = «Abandonar». */
+.pvp-overlay.in-battle .pvp-topbar,
+.pvp-overlay.in-battle .pvp-help,
+.pvp-overlay.in-battle .pvp-foot { display: none; }
+
+/* --- La tarjeta de batalla: columna con presupuesto --- */
+.pvp-card.pvp-battlecard {
+  position: relative;
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 12px 14px;
+  overflow: hidden;
+}
+.pvp-battlecard .pvp-practicebadge { margin-bottom: 8px; padding: 4px 10px; font-size: 11.5px; }
+.pvp-battlecard .pvp-stage { margin: 0 0 8px; }
+
+/* --- Arena de batalla: luchadores 92–112px según altura disponible --- */
+.pvp-battlecard .pvp-arena { padding: 10px 14px 8px; }
+.pvp-battlecard .pvp-arena.kind-battle .pvp-fighter-body {
+  width: auto; aspect-ratio: .84;
+  height: clamp(90px, 12.6dvh, 110px);
+}
+.pvp-battlecard .pvp-arena-floor { bottom: 38px; height: 34px; }
+.pvp-battlecard .pvp-fighter-plate { margin-top: 5px; padding: 4px 8px 5px; min-width: 92px; }
+.pvp-battlecard .pvp-fighter-hp { height: 5px; margin-bottom: 4px; }
+.pvp-battlecard .pvp-fighter-name { font-size: 11.5px; max-width: 112px; }
+/* El jefe, en la fase final: presente pero pequeño y detrás. */
+.pvp-battlecard .pvp-bossicon { font-size: 34px; }
+.pvp-battlecard .pvp-bosslabel { font-size: 9px; }
+
+/* --- Carrera: pista más baja y carriles proporcionales --- */
+.pvp-battlecard .pvp-arena.race { height: clamp(146px, 20.5dvh, 182px); }
+.pvp-battlecard .pvp-arena.race .pvp-fighter-body {
+  width: auto; aspect-ratio: .81; height: clamp(58px, 9dvh, 78px);
+}
+.pvp-battlecard .pvp-arena.race .pvp-fighter { bottom: 6px; }
+.pvp-battlecard .pvp-arena.race .pvp-fighter.rival { bottom: auto; top: 2px; }
+.pvp-battlecard .pvp-arena.race .pvp-arena-floor { top: 36%; }
+.pvp-battlecard .pvp-arena.race .pvp-bossfx { bottom: auto; top: 2px; }
+
+/* --- HUD compacto (misma escala 4/8 en todo el bloque) --- */
+.pvp-battlecard .pvp-hud { margin-bottom: 0; }
+.pvp-battlecard .pvp-scores { gap: 8px; }
+.pvp-battlecard .pvp-side { padding: 2px 6px; }
+.pvp-battlecard .pvp-side .pvp-who { font-size: 11.5px; }
+.pvp-battlecard .pvp-hudavatar { font-size: 16px; width: 20px; }
+.pvp-battlecard .pvp-side .pvp-score { font-size: 25px; }
+.pvp-battlecard .pvp-mytitle { min-height: 0; font-size: 11px; }
+.pvp-battlecard .pvp-bar { height: 7px; margin-top: 3px; }
+.pvp-battlecard .pvp-clock { min-width: 58px; }
+.pvp-battlecard .pvp-clock b { font-size: 23px; }
+.pvp-battlecard .pvp-clock small { font-size: 9.5px; }
+.pvp-battlecard .pvp-hp { margin-top: 6px; }
+.pvp-battlecard .pvp-hpbar { height: 10px; }
+.pvp-battlecard .pvp-diffrow { margin-top: 5px; font-size: 12.5px; }
+.pvp-battlecard .pvp-diff { font-size: 13.5px; }
+.pvp-battlecard .pvp-timebar { height: 5px; margin-top: 6px; }
+.pvp-battlecard .pvp-meta { margin-top: 5px; font-size: 12.5px; }
+.pvp-battlecard .pvp-pace { margin: 2px 0 0; font-size: 11.5px; }
+.pvp-battlecard .pvp-overtake { min-height: 0; font-size: 15.5px; margin: 2px 0 0; }
+.pvp-battlecard .pvp-ko { margin-top: 6px; font-size: 13.5px; }
+/* Feed de eventos: UNA línea rotativa (la última); el historial completo
+   sigue existiendo para lectores de pantalla vía la región aria-live. */
+.pvp-battlecard .pvp-feed { margin-top: 6px; }
+.pvp-battlecard .pvp-feed li { font-size: 12.5px; padding: 4px 9px; border-radius: 8px; }
+.pvp-battlecard .pvp-feed li:not(:last-child) { display: none; }
+/* Poderes: una sola fila de chips finos (con desplazamiento horizontal
+   si un día hay más chips que ancho: nunca una segunda fila). */
+.pvp-battlecard .pvp-powers {
+  margin-top: 8px; flex-wrap: nowrap; overflow-x: auto;
+  scrollbar-width: none; padding-bottom: 2px;
+}
+.pvp-battlecard .pvp-powers::-webkit-scrollbar { display: none; }
+.pvp-battlecard .pvp-powers-label { display: none; }
+.pvp-battlecard .pvp-power { min-height: 36px; padding: 6px 12px; font-size: 13px; flex: none; }
+/* Reacciones y mini-objetivos: filas finas de la misma escala. */
+.pvp-battlecard .pvp-reactions { margin-top: 6px; gap: 6px; }
+.pvp-battlecard .pvp-react { min-height: 32px; font-size: 17px; border-radius: 10px; }
+.pvp-battlecard .pvp-goals {
+  margin-top: 6px; gap: 5px;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+}
+.pvp-battlecard .pvp-goals::-webkit-scrollbar { display: none; }
+.pvp-battlecard .pvp-goals li { font-size: 11px; padding: 3px 8px; flex: none; white-space: nowrap; }
+/* Muerte súbita y JEFE: banners finos, sin empujar las opciones. */
+.pvp-battlecard .pvp-sd { margin-top: 8px; padding: 6px 10px; font-size: 14px; border-radius: 10px; }
+.pvp-battlecard .pvp-bossbar { margin-top: 8px; padding: 6px 10px; border-radius: 12px; }
+.pvp-battlecard .pvp-bosshead { font-size: 12px; }
+.pvp-battlecard .pvp-bossbar-track { height: 10px; margin-top: 4px; }
+.pvp-battlecard .pvp-bossdmg { margin-top: 4px; font-size: 12px; }
+/* HUD de carrera compacto; minimapa y barras de progreso se retiran:
+   la pista ES el mapa (las figuras avanzan por los carriles). Quedan la
+   fila de preguntas con el fuego y la línea de energía SUPERNOVA. */
+.pvp-battlecard .pvp-racehud { margin-top: 8px; padding-top: 6px; }
+.pvp-battlecard .pvp-qrow { font-size: 12px; }
+.pvp-battlecard .pvp-fire { font-size: 14px; }
+.pvp-battlecard .pvp-qbars, .pvp-battlecard .pvp-minimap { display: none; }
+.pvp-battlecard .pvp-energy { margin-top: 5px; font-size: 11.5px; }
+
+/* --- Pregunta compacta, con su audio en la misma respiración --- */
+.pvp-battlecard .pvp-mode { margin: 8px 0 2px; font-size: 10.5px; }
+.pvp-battlecard .pvp-prompt { font-size: clamp(20px, 5.8vw, 25px); line-height: 1.15; margin: 0 0 8px; }
+.pvp-battlecard .pvp-prompt.fun-reveal { font-size: clamp(17px, 5vw, 21px); }
+.pvp-battlecard .pvp-hear { margin: -2px auto 8px; padding: 5px 13px; font-size: 13px; }
+.pvp-battlecard .pvp-listen { min-height: 54px; border-radius: 16px; font-size: 16.5px; margin-bottom: 8px; gap: 8px; }
+.pvp-battlecard .pvp-listen .pvp-ear { font-size: 26px; }
+.pvp-battlecard .pvp-hintline { margin: 0 0 8px; font-size: 14px; }
+/* El chip de evento flota sobre la arena: anuncia sin empujar nada. */
+.pvp-battlecard .pvp-eventchip {
+  position: absolute; top: 8px; left: 0; right: 0; z-index: 8;
+  margin: 0 auto; width: fit-content; max-width: 92%;
+  font-size: 13px; padding: 6px 12px;
+  box-shadow: 0 8px 20px rgba(84, 62, 20, .18);
+}
+/* Esqueleto de la primera pregunta, a la misma escala compacta. */
+.pvp-battlecard .pvp-skel { gap: 8px; padding: 4px 0; }
+.pvp-battlecard .pvp-skel > i.c { height: 50px; }
+
+/* --- Opciones: rejilla 2×2, altura controlada, texto centrado --- */
+.pvp-battlecard .pvp-options { grid-template-columns: 1fr 1fr; gap: 8px; }
+.pvp-battlecard .pvp-option {
+  min-height: 50px; padding: 8px 12px;
+  font-size: 16px; line-height: 1.2; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+
+/* --- Cierre de la columna: feedback reservado y salida fina --- */
+.pvp-battlecard .pvp-feedback { min-height: 22px; font-size: 15.5px; margin: 8px 0 0; }
+.pvp-battlecard .pvp-btn.ghost { min-height: 34px; font-size: 14px; margin-top: 4px; padding: 6px 12px; }
+
+/* --- Compensaciones :has(): la vista cede donde la partida lo pide --- */
+/* Con «Escuchar» en pantalla, los luchadores ceden 14px (solo el ring de
+   duelo: la pista de Carrera tiene su propia escala y no se toca). */
+.pvp-battlecard:has(.pvp-hear) .pvp-arena.kind-battle:not(.race) .pvp-fighter-body { height: clamp(80px, 11.5dvh, 98px); }
+/* En práctica, la insignia 🤖 ocupa el sitio de los mini-objetivos. */
+.pvp-battlecard:has(.pvp-practicebadge) .pvp-goals { display: none; }
+/* Con el JEFE en pantalla, feed y objetivos se retiran: manda el jefe. */
+.pvp-battlecard:has(.pvp-bossbar:not([hidden])) .pvp-feed,
+.pvp-battlecard:has(.pvp-bossbar:not([hidden])) .pvp-goals { display: none; }
+/* En muerte súbita se retiran ritmo del rival y feed: solo la pregunta. */
+.pvp-battlecard:has(.pvp-sd:not([hidden])) .pvp-pace,
+.pvp-battlecard:has(.pvp-sd:not([hidden])) .pvp-feed { display: none; }
+/* En carrera, los mini-objetivos ceden su fila al HUD de carriles. */
+.pvp-battlecard:has(.pvp-arena.race) .pvp-goals { display: none; }
+
+/* --- Pantallas bajas (iPhone SE y similares): escala de emergencia ---
+   Se retiran reacciones y mini-objetivos (diversión, no información) y
+   todo lo demás baja un peldaño. Las opciones NUNCA salen del marco. */
+@media (max-height: 720px) {
+  .pvp-card.pvp-battlecard { padding: 10px 12px; }
+  .pvp-battlecard .pvp-goals, .pvp-battlecard .pvp-reactions { display: none; }
+  .pvp-battlecard .pvp-arena.kind-battle .pvp-fighter-body { height: clamp(80px, 12.5dvh, 92px); }
+  .pvp-battlecard:has(.pvp-hear) .pvp-arena.kind-battle:not(.race) .pvp-fighter-body { height: clamp(72px, 11dvh, 82px); }
+  .pvp-battlecard .pvp-arena.race { height: clamp(120px, 20dvh, 138px); }
+  .pvp-battlecard .pvp-arena.race .pvp-fighter-body { height: clamp(50px, 8.5dvh, 58px); }
+  /* Carrera en pantalla baja: la energía y el feed ceden su fila (los
+     eventos siguen llegando por el chip flotante y el aviso central). */
+  .pvp-battlecard:has(.pvp-arena.race) .pvp-energy,
+  .pvp-battlecard:has(.pvp-arena.race) .pvp-feed { display: none; }
+  .pvp-battlecard .pvp-side .pvp-score { font-size: 22px; }
+  .pvp-battlecard .pvp-prompt { font-size: clamp(18px, 5.4vw, 21px); }
+  .pvp-battlecard .pvp-option { min-height: 44px; padding: 7px 10px; font-size: 15px; }
+  .pvp-battlecard .pvp-power { min-height: 32px; }
+  .pvp-battlecard .pvp-feedback { min-height: 18px; margin-top: 6px; }
+  .pvp-battlecard .pvp-btn.ghost { min-height: 32px; margin-top: 2px; }
+}
+
+/* Accesibilidad primero: con «Texto grande» la batalla acepta scroll
+   (las opciones crecen a 21.5px y eso manda sobre el sin-scroll). */
+.pvp-overlay.in-battle.exp-bigtext { overflow-y: auto; display: block; }
+.pvp-overlay.in-battle.exp-bigtext .pvp-battlecard { flex: none; overflow: visible; }
+
+/* --- Armonía transversal del modal (misma escala en todas las
+   pantallas): la tarjeta respira igual en lobby, VS y resultados. --- */
+.pvp-topbar { margin-bottom: 8px; }
+.pvp-card { padding: 24px 22px; }
+.pvp-versus { gap: 8px; margin: 16px 0 6px; }

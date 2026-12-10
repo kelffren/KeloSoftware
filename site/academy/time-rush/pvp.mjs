@@ -791,6 +791,9 @@ function shell(inner) {
 function show(html, screen, focusSel) {
   openOverlay();
   S.screen = screen;
+  // La batalla vive en una columna de 100dvh SIN scroll (ver pvp.css,
+  // bloque «ARMONIZACIÓN»): el resto de pantallas sigue con scroll normal.
+  S.overlay.classList.toggle('in-battle', screen === 'battle');
   S.overlay.innerHTML = shell(html);
   S.overlay.scrollTop = 0;
   applySettings();
@@ -1203,7 +1206,7 @@ function screenBattle(view) {
   S.war = freshWar(); // historial y eventos de guerra de esta partida
   S.fun = freshFun(); // diversión: tiempos, objetivos, jefe y reacciones
   S.pose = '';
-  show(`<div class="pvp-card pvp-battlecard" style="padding-top:18px">
+  show(`<div class="pvp-card pvp-battlecard">
     ${view.practice ? '<p class="pvp-practicebadge">🤖 PRÁCTICA · rival programado · no cuenta para tus series</p>' : ''}
     <div class="pvp-vignette" data-vignette aria-hidden="true"></div>
     <div class="pvp-stage" data-stage></div>
