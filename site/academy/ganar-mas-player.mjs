@@ -22,9 +22,9 @@
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
 import { playSpeech, unlockAudio } from '../shared/kelo-visual/src/speech.js';
 import { sfx } from './sfx.mjs';
-import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=ui-pro-1';
-import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=ui-pro-1';
-import { EPISODES, THEMES, STEP_SCENE, KELFFREN, actOf } from './ganar-mas-cine.mjs?v=ui-pro-1';
+import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=ui-pro-2';
+import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=ui-pro-2';
+import { EPISODES, THEMES, STEP_SCENE, KELFFREN, actOf } from './ganar-mas-cine.mjs?v=ui-pro-2';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {

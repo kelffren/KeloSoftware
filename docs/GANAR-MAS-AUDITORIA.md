@@ -250,3 +250,16 @@ entiende en un segundo (un primario por pantalla), no hay texto invisible ni sol
 horizontal, y el lenguaje es uno solo en claro y en cine. Suite: 35/35 (28 previas + 7 de interfaz;
 auditor pedagógico sigue en 0 violaciones). Límite honesto: la firma es sobre Chromium 390×844;
 el tacto y el render final los confirma el fundador en su iPhone.
+
+**Adenda — pantalla principal «más interesante» (captura del fundador, PR #231).** Con la foto de su
+iPhone (tarjeta crema plana, pared de texto, cero imagen/Kelffren/póster, círculo «0 de 30» vacío,
+«Día 1 de 30» duplicado con «Calendario: día 1 de 30», botón dorado plano de dos líneas) el fundador
+ordenó: «asegúrate de hacerme eso más interesante». La principal ahora abre con **póster del episodio
+actual** (luz del lugar, skyline, viñeta, «TEMPORADA 1 · ACTO 1 / EPISODIO 1 / «El cliente que
+entra» / Con Mrs. Johnson · 10 min») y **Kelffren saludando** con respiración suave; gancho emocional
+como titular («Entra tu primer cliente y solo habla inglés.») y una sola línea de promesa; **progreso
+de temporada en 4 segmentos por acto** con «Día 1 de 30 · 0 XP · hoy hablas» (fuera el chip duplicado
+y el círculo vacío); botón de serie verde con play en círculo («Ver Ep. 1 · El cliente que entra»,
+62px); **avance del próximo episodio** con mini-póster bloqueado y su cliffhanger; y nodos del mapa
+como mini-portadas con la luz de cada lugar. Comparado contra la captura: se lee como serie en el
+primer segundo. Cache-bust `ui-pro-2`.
