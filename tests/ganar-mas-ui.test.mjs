@@ -81,11 +81,11 @@ test('contraste WCAG AA de los pares del sistema (calculado, no a ojo)', () => {
     assert.ok(ratio(f, b) >= 4.5, `${name}: ${ratio(f, b).toFixed(2)}:1`);
 });
 
-test('cache-bust ui-pro-2 en index y app (el iPhone no sirve la interfaz vieja)', () => {
-  assert.ok(index.includes('ganar-mas-premium.css?v=ui-pro-2'));
-  assert.ok(index.includes('app.mjs?v=ui-pro-2'));
-  assert.ok(app.includes('ganar-mas-ui.mjs?v=ui-pro-2'));
-  assert.ok(app.includes('ganar-mas-player.mjs?v=ui-pro-2'));
+test('cache-bust cine-env-1 en index y app (el iPhone no sirve la interfaz vieja)', () => {
+  assert.ok(index.includes('ganar-mas-premium.css?v=cine-env-1'));
+  assert.ok(index.includes('app.mjs?v=cine-env-1'));
+  assert.ok(app.includes('ganar-mas-ui.mjs?v=cine-env-1'));
+  assert.ok(app.includes('ganar-mas-player.mjs?v=cine-env-1'));
 });
 
 test('héroe de serie: póster del episodio, Kelffren, actos y próximo episodio', () => {

@@ -1,6 +1,12 @@
 # Memoria operativa KELO Software
 Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en rama, sin fusionar
 Nota previa: 2026-11-28, ChatGPT, piloto.
+
+## 2026-12-10 · Ganar Más: experiencia cinematográfica envolvente + Kelffren acompaña siempre (Muse)
+- Órdenes del fundador: «¿y dónde está lo cinematográfico, la experiencia envolvente?», explicación breve en cada página con voz en español + texto (inglés nativo al pronunciar frases, silenciable y repetible) y «que se sienta que acompaña siempre… la app viva, alguien contigo».
+- Qué: escenario persistente por episodio (localización CSS por lugar, barras de cine, cámara por hablante, subtítulos EN/ES, ambiente WebAudio local con mute, háptica), escena que se reproduce línea a línea (guion 30 días en `ganar-mas-cine.mjs`: quién habla + acotaciones), momento congelado al deconstruir, tu turno con reacción del personaje, decisión congelada con reloj en escena, créditos con el alumno protagonista. Kelffren en ventana de mentor con la escena fondo-fijo de `site/assets/kelffren-escena/` (saluda/idle/piensa/celebra con throttle) explicando en voz+texto en mapa, portada y todos los pasos (`ganar-mas-voz.mjs`: cola única sin solapes, es-MX/en-US por segmento, silencio persistente `kelo-ganar-mas-explica-voz`, repetir, nada antes del primer toque); consejos motivadores rotativos y reacciones habladas. Pedagogía explicar-primero y voz local 50/2-fallos intactas; login/PvP/juegos sin tocar.
+- Prueba: suite 43/43 (nueva `tests/ganar-mas-cine.test.mjs`: guion, escenario, narrador es/en, silencio persistente, sin solapes, acompañamiento en cada pantalla; auditor pedagógico 0 violaciones); Chromium 390×844 Ep. 1 completo con capturas mapa/apertura/escena/congelado/tu turno/decisión/créditos, sin desborde ni errores. Veredicto en `docs/GANAR-MAS-AUDITORIA.md` (Auditoría 6, firmada con límite honesto: no es video de actores ni 3D; TTS del dispositivo).
+- Monetización: sin cobro nuevo; valor = retención y finalización del curso serio. KPI: episodios completados y regreso al día siguiente. Cache-bust `cine-env-1`. Pendiente: veredicto del fundador en iPhone (voz de explicación y sensación de compañía).
 Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
 
 ## 2026-12-10 · Time Rush PvP: Combat Interaction Engine fase 1 (Muse)

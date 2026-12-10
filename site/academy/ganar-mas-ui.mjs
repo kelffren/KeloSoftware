@@ -7,8 +7,24 @@
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
 import {el,button as btn,icon,artImage} from './ui.mjs';
 import {COVER,COURSE_TITLE,MODULES,pathItems,courseProgress,moduleProgress,nextItem,itemDone,itemStarted,planDay,readCourseMeta,writeCourseMeta,checkoutTarget} from './ganar-mas-model.mjs';
-import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=ui-pro-2';
-import {EPISODES,ACTS,actOf,THEMES,KELFFREN} from './ganar-mas-cine.mjs?v=ui-pro-2';
+import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=cine-env-1';
+import {EPISODES,ACTS,actOf,THEMES,KELFFREN} from './ganar-mas-cine.mjs?v=cine-env-1';
+import {createNarrator,narratorControls} from './ganar-mas-voz.mjs?v=cine-env-1';
+
+/* Kelffren acompaña en CADA pantalla del curso (orden del fundador): avatar presente, explicación
+ * breve en voz en español + texto en burbuja, inglés nativo cuando pronuncia una frase, y controles
+ * «Silenciar explicación» / «Repetir» persistentes. Sin gesto previo, solo texto (política iOS). */
+function companion(storage,face,segments){
+  const wrap=el('div',undefined,'gm-companion');
+  const img=el('img',undefined,'gm-companion-face');img.src=KELFFREN[face]||KELFFREN.saludo;img.alt='Kelffren, tu mentor';img.loading='lazy';
+  const bubble=el('p',undefined,'gm-companion-bubble');bubble.setAttribute('role','status');
+  const narrator=createNarrator({storage,bubble});
+  const controls=narratorControls(narrator,{btn,el});
+  wrap.append(img,bubble,controls.wrap);
+  narrator.explain(segments);
+  wrap.addEventListener('pointerdown',()=>{const was=narrator.unlocked;narrator.unlock();if(!was)narrator.explain(segments)},{once:true});
+  return wrap;
+}
 
 const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const KIND={academy:'Lección',learn:'Entrenamiento',episode:'Episodio interactivo',video:'Video'};
@@ -27,7 +43,8 @@ export function ganarMasCard(state,{onOpen,compact}={}){
   const sub=p.started?(next?'Siguiente: '+next.title:'Curso completado')+' · '+p.done+' de '+p.total:total+' lecciones · '+MODULES.filter(m=>!m.extra).length+' módulos · 30 días';
   text.append(el('span','Inglés','ac-eyebrow'),el('h3',COURSE_TITLE),el('p',sub,'ac-sub'));
   const go=btn(undefined,()=>onOpen(),'ac-cta');go.append(el('span',p.started?'Seguir la clase':'Entrar a clase'));
-  card.append(text,bar(p.percent,'Progreso de '+COURSE_TITLE),go);
+  const face=el('img',undefined,'gm-card-face');face.src=KELFFREN.saludo;face.alt='Kelffren, tu mentor';face.loading='lazy';
+  card.append(text,bar(p.percent,'Progreso de '+COURSE_TITLE),go,face);
   if(!compact){const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));card.append(art)}
   return card;
 }
@@ -41,13 +58,14 @@ export function ganarMasCover(box,{storage,onStart,onClose}){
   const arts=el('div',undefined,'gm-arts');arts.append(artImage('headset',{size:150}),artImage('economy',{size:120}));
   hero.append(el('p',COVER.eyebrow,'gm-eyebrow'),el('h1',COVER.title,'gm-title'),el('p',COVER.tagline,'gm-tagline'),arts,el('p',COVER.promise,'gm-promise'));
   const story=el('div',undefined,'gm-story');
+  const comp=companion(storage,'saludo',[['es','Soy Kelffren y te acompaño en todo el curso. En 30 días vas a conversar en los temas de tu vida, empezando por saludar a un cliente así:'],['en','Hello! How can I help you today?'],['es','Primero te explico cada frase pieza por pieza; después practicas y hablas. Si quieres, silencia mi explicación y léela.']]);
   const lines=COVER.story.map((t,i)=>{const p=el('p',t,'gm-line'+(i===0?' gm-q':'')+(t===COVER.story[8]?' gm-brand':''));story.append(p);return p});
   const cta=btn(undefined,()=>{
     const m=readCourseMeta(storage);writeCourseMeta(storage,{...m,introSeen:true,startedAt:m.startedAt??Date.now()});
     const url=checkoutTarget();if(url)location.href=url;else onStart();
   },'ac-cta gm-cta');cta.append(el('span',COVER.cta));
   const foot=el('footer',undefined,'gm-foot');foot.append(cta,el('p',COVER.closing,'gm-closing'));
-  page.append(close,hero,story,foot);box.append(page);
+  page.append(close,hero,comp,story,foot);box.append(page);
   let timer=null;
   const showAll=()=>{clearTimeout(timer);for(const l of lines)l.classList.add('on');skip.hidden=true};
   const skip=btn('Ver todo',showAll,'gm-skip');story.append(skip);
@@ -127,6 +145,10 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   }
   const coverLink=btn('Ver presentación',onCover,'gm-cover-link');head.append(coverLink);
   page.append(head);
+  page.append(companion(storage,doneDays?'anima':'saludo',
+    [['es',cur>30?'Temporada completada, protagonista. Sigue con tu repaso para que nada se te olvide.':'Soy Kelffren. Hoy es el episodio '+cur+': «'+epCur.title+'». Toca «Ver Ep. '+cur+'» y entramos a la escena; primero te explico todo, después decides tú. Tu primera frase de hoy suena así:'],
+     ...(cur<=30?[['en',dayCur.phrases[0][0]]]:[]),
+     ['es','Si prefieres leer sin mi voz, toca «Silenciar explicación».']]));
 
   /* ——— PRESIÓN: ya deberías saber + atraso ——— */
   const pressure=el('section',undefined,'gm-pressure');pressure.setAttribute('aria-label','Lo que ya deberías saber');
