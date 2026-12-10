@@ -53,5 +53,6 @@ propia de KELO sobre esa lista.
 
 Por tandas (ver `manifest.json` → `summary`): tanda 1 = 208 palabras con set
 completo (EN natural + lenta + frase y ES): rangos 1–200 y las palabras del mazo
-original que sí pertenecen a la lista NGSL-S. El resto queda `pending` y los
-juegos usan la voz del dispositivo como respaldo.
+original que sí pertenecen a la lista NGSL-S. Tanda 2 = 200 palabras más
+(rangos 201–405): 408 palabras completas (1.632 audios). Quedan 313 `pending`
+y los juegos usan la voz del dispositivo como respaldo para esas.

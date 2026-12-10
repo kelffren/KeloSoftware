@@ -5023,20 +5023,20 @@
    "phrase": "A pound of rice, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/pound.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/pound-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/pound-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/pound.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5048,20 +5048,20 @@
    "phrase": "We have an issue with the rent.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/issue.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/issue-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/issue-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/issue.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5073,20 +5073,20 @@
    "phrase": "I want my own room.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/own.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/own-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/own-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/own.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5098,20 +5098,20 @@
    "phrase": "This area is safe.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/area.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/area-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/area-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/area.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5123,20 +5123,20 @@
    "phrase": "Half of the cake is mine.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/half.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/half-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/half-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/half.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5148,20 +5148,20 @@
    "phrase": "I feel bad today.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/bad.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/bad-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/bad-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/bad.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5173,20 +5173,20 @@
    "phrase": "The park has a round lake.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/round.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/round-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/round-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/round.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5198,20 +5198,20 @@
    "phrase": "The store opens at eight.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/eight.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/eight-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/eight-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/eight.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5248,20 +5248,20 @@
    "phrase": "Ten dollars is enough.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ten.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ten-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ten-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/ten.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5273,20 +5273,20 @@
    "phrase": "We ate the whole pizza.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/whole.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/whole-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/whole-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/whole.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5298,20 +5298,20 @@
    "phrase": "Everything is ready.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/everything.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/everything-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/everything-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/everything.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5323,20 +5323,20 @@
    "phrase": "Wait one minute, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/minute.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/minute-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/minute-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/minute.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5348,20 +5348,20 @@
    "phrase": "It may rain tonight.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/may.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/may-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/may-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/may.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5373,20 +5373,20 @@
    "phrase": "I don't know whether he's coming.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/whether.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/whether-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/whether-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/whether.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5398,20 +5398,20 @@
    "phrase": "My daughter is a student.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/student.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/student-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/student-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/student.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5423,20 +5423,20 @@
    "phrase": "I guess you're right.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/guess.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/guess-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/guess-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/guess.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5448,20 +5448,20 @@
    "phrase": "Whatever you want.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/whatever.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/whatever-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/whatever-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/whatever.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5473,20 +5473,20 @@
    "phrase": "My car is parked outside.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/car.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/car-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/car-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/car.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5498,20 +5498,20 @@
    "phrase": "Please, sit here.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sit.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sit-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sit-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/sit.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5523,20 +5523,20 @@
    "phrase": "Bring your ID, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/bring.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/bring-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/bring-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/bring.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5548,20 +5548,20 @@
    "phrase": "This book is for my class.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/book.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/book-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/book-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/book.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5573,20 +5573,20 @@
    "phrase": "My name is Daniel.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/name.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/name-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/name-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/name.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5598,20 +5598,20 @@
    "phrase": "I run in the park every morning.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/run.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/run-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/run-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/run.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5623,20 +5623,20 @@
    "phrase": "Show me your ticket.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/show.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/show-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/show-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/show.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5648,20 +5648,20 @@
    "phrase": "This word is new for me.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/word.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/word-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/word-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/word.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5673,20 +5673,20 @@
    "phrase": "I suppose he's at work.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/suppose.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/suppose-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/suppose-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/suppose.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5698,20 +5698,20 @@
    "phrase": "I start work in the morning.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/morning.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/morning-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/morning-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/morning.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5723,20 +5723,20 @@
    "phrase": "I must go now.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/must.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/must-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/must-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/must.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5773,20 +5773,20 @@
    "phrase": "I pay rent every month.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/month.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/month-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/month-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/month.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5798,20 +5798,20 @@
    "phrase": "Both stores are open.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/both.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/both-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/both-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/both.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5823,20 +5823,20 @@
    "phrase": "That's a great idea!",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/idea.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/idea-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/idea-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/idea.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5848,20 +5848,20 @@
    "phrase": "Seven people are in line.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/seven.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/seven-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/seven-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/seven.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5873,20 +5873,20 @@
    "phrase": "The park is pretty in spring.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/pretty.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/pretty-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/pretty-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/pretty.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5898,20 +5898,20 @@
    "phrase": "Somebody is at the door.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/somebody.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/somebody-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/somebody-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/somebody.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5923,20 +5923,20 @@
    "phrase": "I'm able to work weekends.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/able.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/able-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/able-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/able.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5948,20 +5948,20 @@
    "phrase": "Each item costs five dollars.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/item.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/item-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/item-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/item.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5973,20 +5973,20 @@
    "phrase": "I wait one hour.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hour.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hour-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hour-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/hour.mp3",
+     "status": "generated"
     }
    }
   },
@@ -5998,20 +5998,20 @@
    "phrase": "The store is on this side.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/side.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/side-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/side-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/side.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6023,20 +6023,20 @@
    "phrase": "I don't have enough money.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/enough.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/enough-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/enough-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/enough.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6048,20 +6048,20 @@
    "phrase": "Do you ever take the ferry?",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ever.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ever-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ever-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/ever.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6073,20 +6073,20 @@
    "phrase": "This meeting is important.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/important.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/important-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/important-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/important.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6123,20 +6123,20 @@
    "phrase": "It's your turn.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/turn.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/turn-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/turn-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/turn.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6148,20 +6148,20 @@
    "phrase": "The store is between two banks.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/between.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/between-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/between-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/between.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6173,20 +6173,20 @@
    "phrase": "It costs two thousand dollars.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/thousand.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/thousand-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/thousand-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/thousand.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6198,20 +6198,20 @@
    "phrase": "A few people are waiting.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/few.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/few-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/few-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/few.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6223,20 +6223,20 @@
    "phrase": "This term ends in June.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/term.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/term-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/term-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/term.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6248,20 +6248,20 @@
    "phrase": "Life in New York is fast.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/life.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/life-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/life-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/life.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6273,20 +6273,20 @@
    "phrase": "The class is at nine.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/nine.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/nine-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/nine-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/nine.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6298,20 +6298,20 @@
    "phrase": "I believe you.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/believe.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/believe-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/believe-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/believe.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6323,20 +6323,20 @@
    "phrase": "The airport is far.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/far.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/far-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/far-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/far.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6348,20 +6348,20 @@
    "phrase": "Sorry, I'm late.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sorry.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sorry-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sorry-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/sorry.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6373,20 +6373,20 @@
    "phrase": "Set the table, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/set.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/set-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/set-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/set.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6398,20 +6398,20 @@
    "phrase": "It costs thirty dollars.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/thirty.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/thirty-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/thirty-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/thirty.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6423,20 +6423,20 @@
    "phrase": "Nothing is wrong.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/nothing.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/nothing-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/nothing-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/nothing.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6448,20 +6448,20 @@
    "phrase": "In that case, we wait.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/case.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/case-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/case-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/case.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6473,20 +6473,20 @@
    "phrase": "Is this real gold?",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/real.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/real-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/real-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/real.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6498,20 +6498,20 @@
    "phrase": "Wait a second.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/second.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/second-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/second-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/second.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6523,20 +6523,20 @@
    "phrase": "Do you mind if I sit here?",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/mind.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/mind-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/mind-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/mind.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6548,20 +6548,20 @@
    "phrase": "That woman is a doctor.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/woman.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/woman-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/woman-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/woman.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6573,20 +6573,20 @@
    "phrase": "That guy works here.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/guy.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/guy-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/guy-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/guy.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6598,20 +6598,20 @@
    "phrase": "Each ticket costs ten dollars.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/each.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/each-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/each-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/each.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6623,20 +6623,20 @@
    "phrase": "This job is hard.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hard.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hard-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hard-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/hard.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6648,20 +6648,20 @@
    "phrase": "A couple of friends are coming.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/couple.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/couple-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/couple-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/couple.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6673,20 +6673,20 @@
    "phrase": "I love my family.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/love.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/love-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/love-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/love.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6723,20 +6723,20 @@
    "phrase": "Our group is small.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/group.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/group-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/group-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/group.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6748,20 +6748,20 @@
    "phrase": "We eat together on Sundays.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/together.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/together-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/together-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/together.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6773,20 +6773,20 @@
    "phrase": "The building is very high.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/high.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/high-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/high-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/high.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6798,20 +6798,20 @@
    "phrase": "My friend lives in Brooklyn.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/friend.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/friend-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/friend-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/friend.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6823,20 +6823,20 @@
    "phrase": "They build new houses here.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/build.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/build-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/build-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/build.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6848,20 +6848,20 @@
    "phrase": "My family is big.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/family.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/family-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/family-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/family.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6873,20 +6873,20 @@
    "phrase": "We watch a movie tonight.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/watch.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/watch-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/watch-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/watch.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6898,20 +6898,20 @@
    "phrase": "My country is beautiful.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/country.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/country-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/country-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/country.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6923,20 +6923,20 @@
    "phrase": "What's the plan for today?",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/plan.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/plan-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/plan-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/plan.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6948,20 +6948,20 @@
    "phrase": "It costs fifty dollars.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/fifty.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/fifty-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/fifty-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/fifty.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6973,20 +6973,20 @@
    "phrase": "I send money to my family.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/send.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/send-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/send-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/send.mp3",
+     "status": "generated"
     }
    }
   },
@@ -6998,20 +6998,20 @@
    "phrase": "Obviously, it's raining.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/obviously.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/obviously-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/obviously-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/obviously.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7023,20 +7023,20 @@
    "phrase": "What's the reason?",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/reason.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/reason-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/reason-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/reason.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7048,20 +7048,20 @@
    "phrase": "I'm not ready yet.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/yet.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/yet-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/yet-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/yet.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7073,20 +7073,20 @@
    "phrase": "I walk to work.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/walk.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/walk-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/walk-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/walk.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7098,20 +7098,20 @@
    "phrase": "I don't like it either.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/either.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/either-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/either-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/either.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7123,20 +7123,20 @@
    "phrase": "Wait for the green light.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/wait.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/wait-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/wait-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/wait.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7148,20 +7148,20 @@
    "phrase": "I already paid.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/already.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/already-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/already-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/already.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7173,20 +7173,20 @@
    "phrase": "That person is famous.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/person.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/person-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/person-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/person.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7198,20 +7198,20 @@
    "phrase": "The store is open.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/open.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/open-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/open-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/open.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7223,20 +7223,20 @@
    "phrase": "I call my mom once a week.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/once.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/once-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/once-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/once.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7248,20 +7248,20 @@
    "phrase": "It's a good deal.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/deal.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/deal-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/deal-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/deal.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7273,20 +7273,20 @@
    "phrase": "I report the problem today.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/report.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/report-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/report-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/report.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7298,20 +7298,20 @@
    "phrase": "This is my stop.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/stop.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/stop-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/stop-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/stop.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7323,20 +7323,20 @@
    "phrase": "My hand hurts.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hand.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hand-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hand-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/hand.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7348,20 +7348,20 @@
    "phrase": "Alright, let's start.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/alright.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/alright-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/alright-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/alright.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7373,20 +7373,20 @@
    "phrase": "Give me an example.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/example.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/example-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/example-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/example.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7398,20 +7398,20 @@
    "phrase": "Stress can cause pain.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/cause.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/cause-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/cause-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/cause.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7423,20 +7423,20 @@
    "phrase": "I need more information.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/information.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/information-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/information-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/information.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7448,20 +7448,20 @@
    "phrase": "Help me, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/please.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/please-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/please-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/please.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7473,20 +7473,20 @@
    "phrase": "That's exactly right.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/exactly.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/exactly-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/exactly-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/exactly.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7498,20 +7498,20 @@
    "phrase": "I arrived two days ago.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ago.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ago-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ago-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/ago.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7523,20 +7523,20 @@
    "phrase": "My room is small but clean.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/room.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/room-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/room-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/room.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7548,20 +7548,20 @@
    "phrase": "Answer the phone, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/answer.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/answer-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/answer-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/answer.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7573,20 +7573,20 @@
    "phrase": "I spend twenty dollars on food.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/spend.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/spend-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/spend-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/spend.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7598,20 +7598,20 @@
    "phrase": "I stay home on Sundays.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/stay.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/stay-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/stay-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/stay.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7623,20 +7623,20 @@
    "phrase": "I'd rather walk.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/rather.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/rather-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/rather-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/rather.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7648,20 +7648,20 @@
    "phrase": "Certainly, I can help you.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/certainly.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/certainly-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/certainly-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/certainly.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7673,20 +7673,20 @@
    "phrase": "Take a deep breath.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/breath.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/breath-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/breath-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/breath.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7698,20 +7698,20 @@
    "phrase": "I listen to music while I cook.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/while.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/while-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/while-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/while.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7723,20 +7723,20 @@
    "phrase": "Everybody is waiting.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/everybody.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/everybody-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/everybody-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/everybody.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7748,20 +7748,20 @@
    "phrase": "The sky is clear today.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/clear.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/clear-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/clear-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/clear.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7773,20 +7773,20 @@
    "phrase": "We eat at six.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/eat.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/eat-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/eat-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/eat.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7798,20 +7798,20 @@
    "phrase": "Perhaps he's busy.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/perhaps.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/perhaps-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/perhaps-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/perhaps.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7823,20 +7823,20 @@
    "phrase": "I wake up early.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/early.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/early-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/early-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/early.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7848,20 +7848,20 @@
    "phrase": "Take care of your health.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/care.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/care-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/care-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/care.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7873,20 +7873,20 @@
    "phrase": "Pick a card.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/pick.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/pick-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/pick-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/pick.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7898,20 +7898,20 @@
    "phrase": "What type of work do you do?",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/type.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/type-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/type-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/type.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7923,20 +7923,20 @@
    "phrase": "What's the matter?",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/matter.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/matter-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/matter-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/matter.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7948,20 +7948,20 @@
    "phrase": "It's such a nice day.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/such.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/such-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/such-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/such.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7973,20 +7973,20 @@
    "phrase": "I work until six.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/until.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/until-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/until-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/until.mp3",
+     "status": "generated"
     }
    }
   },
@@ -7998,20 +7998,20 @@
    "phrase": "I hope it doesn't rain.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hope.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hope-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hope-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/hope.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8023,20 +8023,20 @@
    "phrase": "My English level is growing.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/level.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/level-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/level-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/level.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8048,20 +8048,20 @@
    "phrase": "My apartment is small.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/small.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/small-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/small-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/small.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8073,20 +8073,20 @@
    "phrase": "Wait in line, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/line.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/line-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/line-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/line.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8098,20 +8098,20 @@
    "phrase": "The store is close to my house.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/close.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/close-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/close-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/close.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8123,20 +8123,20 @@
    "phrase": "My phone is dead.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/phone.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/phone-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/phone-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/phone.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8148,20 +8148,20 @@
    "phrase": "At least we tried.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/least.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/least-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/least-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/least.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8173,20 +8173,20 @@
    "phrase": "The cat is under the table.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/under.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/under-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/under-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/under.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8198,20 +8198,20 @@
    "phrase": "Someone is calling you.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/someone.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/someone-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/someone-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/someone.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8223,20 +8223,20 @@
    "phrase": "The system is down today.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/system.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/system-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/system-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/system.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8248,20 +8248,20 @@
    "phrase": "How much does it cost?",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/cost.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/cost-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/cost-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/cost.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8273,20 +8273,20 @@
    "phrase": "New York is a big state.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/state.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/state-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/state-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/state.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8298,20 +8298,20 @@
    "phrase": "Sometimes I take the bus.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sometimes.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sometimes-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sometimes-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/sometimes.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8323,20 +8323,20 @@
    "phrase": "I need a pen and paper.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/paper.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/paper-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/paper-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/paper.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8348,20 +8348,20 @@
    "phrase": "The shop is at the top of the hill.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/top.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/top-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/top-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/top.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8373,20 +8373,20 @@
    "phrase": "My concern is my health.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/concern.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/concern-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/concern-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/concern.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8398,20 +8398,20 @@
    "phrase": "That's true.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/true.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/true-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/true-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/true.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8423,20 +8423,20 @@
    "phrase": "I've worked here since June.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/since.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/since-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/since-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/since.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8448,20 +8448,20 @@
    "phrase": "I'd like to order a pizza.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/order.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/order-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/order-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/order.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8473,20 +8473,20 @@
    "phrase": "The government office is closed.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/government.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/government-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/government-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/government.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8498,20 +8498,20 @@
    "phrase": "That sounds good.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sound.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sound-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sound-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/sound.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8548,20 +8548,20 @@
    "phrase": "The service here is great.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/service.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/service-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/service-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/service.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8573,20 +8573,20 @@
    "phrase": "This is the wrong train.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/wrong.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/wrong-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/wrong-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/wrong.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8598,20 +8598,20 @@
    "phrase": "Don't lose your keys.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/lose.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/lose-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/lose-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/lose.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8623,20 +8623,20 @@
    "phrase": "English is easy with practice.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/easy.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/easy-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/easy-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/easy.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8648,20 +8648,20 @@
    "phrase": "I drink water every day.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/water.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/water-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/water-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/water.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8673,20 +8673,20 @@
    "phrase": "This program helps families.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/program.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/program-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/program-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/program.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8698,20 +8698,20 @@
    "phrase": "Parents meet the teacher today.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/parent.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/parent-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/parent-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/parent.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8723,20 +8723,20 @@
    "phrase": "Let's take a break.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/break.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/break-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/break-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/break.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8748,20 +8748,20 @@
    "phrase": "I agree with you.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/agree.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/agree-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/agree-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/agree.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8773,20 +8773,20 @@
    "phrase": "I want my own business.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/business.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/business-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/business-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/business.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8798,20 +8798,20 @@
    "phrase": "I'll pay within a week.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/within.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/within-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/within-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/within.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8823,20 +8823,20 @@
    "phrase": "Close the door, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/door.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/door-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/door-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/door.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8848,20 +8848,20 @@
    "phrase": "I drive to work.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/drive.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/drive-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/drive-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/drive.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8873,20 +8873,20 @@
    "phrase": "That makes sense.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sense.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sense-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sense-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/sense.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8898,20 +8898,20 @@
    "phrase": "Please stand here.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/stand.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/stand-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/stand-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/stand.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8923,20 +8923,20 @@
    "phrase": "Basically, it's simple.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/basically.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/basically-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/basically-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/basically.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8948,20 +8948,20 @@
    "phrase": "The process takes two days.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/process.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/process-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/process-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/process.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8973,20 +8973,20 @@
    "phrase": "Hold my bag, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hold.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hold-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/hold-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/hold.mp3",
+     "status": "generated"
     }
    }
   },
@@ -8998,20 +8998,20 @@
    "phrase": "I cut my finger.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/cut.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/cut-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/cut-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/cut.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9023,20 +9023,20 @@
    "phrase": "Wait a moment.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/moment.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/moment-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/moment-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/moment.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9048,20 +9048,20 @@
    "phrase": "The girl is my daughter.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/girl.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/girl-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/girl-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/girl.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9073,20 +9073,20 @@
    "phrase": "In the past, I lived in Ohio.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/past.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/past-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/past-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/past.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9098,20 +9098,20 @@
    "phrase": "Coffee without sugar, please.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/without.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/without-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/without-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/without.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9123,20 +9123,20 @@
    "phrase": "I learn English every day.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/learn.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/learn-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/learn-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/learn.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9148,20 +9148,20 @@
    "phrase": "She is young and strong.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/young.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/young-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/young-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/young.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9173,20 +9173,20 @@
    "phrase": "Anybody can learn English.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/anybody.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/anybody-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/anybody-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/anybody.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9198,20 +9198,20 @@
    "phrase": "My teacher is patient.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/teacher.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/teacher-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/teacher-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/teacher.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9223,20 +9223,20 @@
    "phrase": "I want to become a nurse.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/become.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/become-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/become-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/become.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9248,20 +9248,20 @@
    "phrase": "I'm a member of the gym.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/member.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/member-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/member-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/member.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9273,20 +9273,20 @@
    "phrase": "The train is late again.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/train.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/train-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/train-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/train.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9298,20 +9298,20 @@
    "phrase": "My class starts at nine.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/class.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/class-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/class-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/class.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9323,20 +9323,20 @@
    "phrase": "It costs forty dollars.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/forty.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/forty-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/forty-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/forty.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9348,20 +9348,20 @@
    "phrase": "The company is hiring.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/company.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/company-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/company-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/company.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9373,20 +9373,20 @@
    "phrase": "Let's begin the class.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/begin.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/begin-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/begin-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/begin.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9398,20 +9398,20 @@
    "phrase": "I'm fine, thank you.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/fine.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/fine-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/fine-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/fine.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9423,20 +9423,20 @@
    "phrase": "My family is my support.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/support.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/support-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/support-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/support.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9448,20 +9448,20 @@
    "phrase": "My head hurts.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/head.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/head-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/head-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/head.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9473,20 +9473,20 @@
    "phrase": "People from all over the world live here.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/world.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/world-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/world-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/world.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9498,20 +9498,20 @@
    "phrase": "He is nineteen years old.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/nineteen.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/nineteen-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/nineteen-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/nineteen.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9523,20 +9523,20 @@
    "phrase": "My dad lives in Florida.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/dad.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/dad-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/dad-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/dad.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9548,20 +9548,20 @@
    "phrase": "The view from here is amazing.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/view.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/view-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/view-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/view.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9573,20 +9573,20 @@
    "phrase": "I decide today.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/decide.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/decide-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/decide-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/decide.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9598,20 +9598,20 @@
    "phrase": "I finish work at five.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/finish.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/finish-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/finish-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/finish.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9623,20 +9623,20 @@
    "phrase": "I expect good news.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/expect.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/expect-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/expect-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/expect.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9648,20 +9648,20 @@
    "phrase": "Is there a particular reason?",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/particular.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/particular-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/particular-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/particular.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9673,20 +9673,20 @@
    "phrase": "Ten percent off today.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/percent.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/percent-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/percent-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/percent.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9698,20 +9698,20 @@
    "phrase": "I shop at this store.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/shop.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/shop-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/shop-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/shop.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9723,20 +9723,20 @@
    "phrase": "The situation is difficult.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/situation.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/situation-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/situation-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/situation.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9748,20 +9748,20 @@
    "phrase": "The job involves travel.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/involve.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/involve-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/involve-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/involve.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9773,20 +9773,20 @@
    "phrase": "Check your change.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/check.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/check-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/check-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/check.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9798,20 +9798,20 @@
    "phrase": "We walk along the river.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/along.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/along-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/along-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/along.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9823,20 +9823,20 @@
    "phrase": "The fridge is full.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/full.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/full-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/full-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/full.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9848,20 +9848,20 @@
    "phrase": "Fill out this form.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/form.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/form-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/form-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/form.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9873,20 +9873,20 @@
    "phrase": "They sell fresh fruit.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sell.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sell-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/sell-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/sell.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9898,20 +9898,20 @@
    "phrase": "Tell me a story.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/story.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/story-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/story-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/story.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9923,20 +9923,20 @@
    "phrase": "I'm not certain.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/certain.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/certain-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/certain-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/certain.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9948,20 +9948,20 @@
    "phrase": "This is a local store.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/local.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/local-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/local-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/local.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9973,20 +9973,20 @@
    "phrase": "The phone is ringing.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ring.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ring-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/ring-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/ring.mp3",
+     "status": "generated"
     }
    }
   },
@@ -9998,20 +9998,20 @@
    "phrase": "I can't figure it out.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/figure.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/figure-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/figure-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/figure.mp3",
+     "status": "generated"
     }
    }
   },
@@ -10023,20 +10023,20 @@
    "phrase": "Lunch is at twelve.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/twelve.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/twelve-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/twelve-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/twelve.mp3",
+     "status": "generated"
     }
    }
   },
@@ -10048,20 +10048,20 @@
    "phrase": "I wonder if he's coming.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/wonder.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/wonder-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/wonder-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/wonder.mp3",
+     "status": "generated"
     }
    }
   },
@@ -10073,20 +10073,20 @@
    "phrase": "The boy is my son.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/boy.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/boy-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/boy-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/boy.mp3",
+     "status": "generated"
     }
    }
   },
@@ -10098,20 +10098,20 @@
    "phrase": "I usually take the train.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/usually.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/usually-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/usually-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/usually.mp3",
+     "status": "generated"
     }
    }
   },
@@ -10123,20 +10123,20 @@
    "phrase": "This is a public library.",
    "audio": {
     "en": {
-     "path": null,
-     "status": "pending"
+     "path": "en/public.mp3",
+     "status": "generated"
     },
     "enSlow": {
-     "path": null,
-     "status": "pending"
+     "path": "en/public-slow.mp3",
+     "status": "generated"
     },
     "enPhrase": {
-     "path": null,
-     "status": "pending"
+     "path": "en/public-phrase.mp3",
+     "status": "generated"
     },
     "es": {
-     "path": null,
-     "status": "pending"
+     "path": "es/public.mp3",
+     "status": "generated"
     }
    }
   },
@@ -18043,11 +18043,11 @@
  },
  "summary": {
   "words": 721,
-  "en": 208,
-  "enSlow": 208,
-  "enPhrase": 208,
-  "es": 208,
-  "wordsEnComplete": 208,
-  "wordsAllComplete": 208
+  "en": 408,
+  "enSlow": 408,
+  "enPhrase": 408,
+  "es": 408,
+  "wordsEnComplete": 408,
+  "wordsAllComplete": 408
  }
 }
