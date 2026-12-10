@@ -1,0 +1,30 @@
+{
+  "task": "20261209-muse-library-whatsapp-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "branch": "agent/muse/library-whatsapp-01",
+  "base": "fbcecf67ea18505959c756aff399e71619910626",
+  "paths": [
+    "src/library/delivery.mjs",
+    "server.mjs",
+    "site/kelobiblioteca/entrega.mjs",
+    "tests/library-delivery.test.mjs",
+    ".env.example",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-library-whatsapp-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-library-email-diagnostic-01/0002"
+  ],
+  "version": 1,
+  "type": "START",
+  "summary": "Conectar el grupo de WhatsApp del fundador al workflow KELO Library: enlace por defecto en código (override WHATSAPP_COMMUNITY_URL) y botón prominente en la confirmación, también en fallback sin backend",
+  "changes": [],
+  "tests": [],
+  "next": "Implementar, tests, PR/merge a main; fundador Manual Deploy en Render",
+  "seq": 1,
+  "time": "2026-12-10T01:23:30.000Z",
+  "previous": null
+}

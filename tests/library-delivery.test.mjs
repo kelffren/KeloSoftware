@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mountLibrary, buildEmail, createResendSender, createAppsScriptSender,
-        createEmailSender, DEFAULT_APPS_SCRIPT_URL, signDeliveryToken,
+        createEmailSender, DEFAULT_APPS_SCRIPT_URL, DEFAULT_WHATSAPP_URL,
+        resolveWhatsappUrl, signDeliveryToken,
         verifyDeliveryToken, maskEmail, summarizeEmailError, BOOKS} from '../src/library/delivery.mjs';
 
 const SECRET = 'secreto-de-prueba-0123456789';
@@ -44,7 +45,7 @@ function setup(opts = {}) {
     saveLead: opts.saveLead ?? (async lead => { saved.push(lead); }),
     sendEmail: 'sendEmail' in opts ? opts.sendEmail
       : async mail => { sent.push(mail); },
-    whatsappUrl: opts.whatsappUrl ?? '',
+    whatsappUrl: 'whatsappUrl' in opts ? opts.whatsappUrl : '',
   });
   return {call, saved, sent, lib, advance: ms => { t += ms; }, now: () => t};
 }
@@ -317,4 +318,18 @@ test('maskEmail/summarizeEmailError y token con espacios se recorta', async () =
   const send = createAppsScriptSender({APPS_SCRIPT_TOKEN:'  tok-con-espacios\n'}, fakeFetch);
   await send({to:'a@b.com', name:'A', bookSlug:'el-codigo-del-ingles'});
   assert.equal(JSON.parse(seen.opts.body).token, 'tok-con-espacios');
+});
+
+test('WhatsApp por defecto: enlace del fundador sin variable en Render', async () => {
+  assert.match(DEFAULT_WHATSAPP_URL, /^https:\/\/chat\.whatsapp\.com\//);
+  assert.equal(resolveWhatsappUrl({}), DEFAULT_WHATSAPP_URL);
+  assert.equal(resolveWhatsappUrl({WHATSAPP_COMMUNITY_URL:'  https://chat.whatsapp.com/otro  '}),
+    'https://chat.whatsapp.com/otro'); // override con trim
+  // mountLibrary sin whatsappUrl: health true y la respuesta del lead trae la URL
+  const {app, call} = fakeApp();
+  mountLibrary(app, {secret: SECRET, saveLead: async () => {}, sendEmail: async () => {}});
+  const h = await call('GET', '/library-api/health');
+  assert.equal(h.body.whatsapp, true);
+  const r = await call('POST', '/library-api/lead', {body: lead()});
+  assert.equal(r.body.whatsappUrl, DEFAULT_WHATSAPP_URL);
 });
