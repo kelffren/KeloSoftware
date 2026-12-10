@@ -1,0 +1,35 @@
+{
+  "task": "20261210-muse-kelffren-alfa-connect-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelffren-alfa-connect-01",
+  "base": "f912bb990daa7a71cd06fc3ec5c1ea308abe1ac1",
+  "summary": "Conexión del pack «Kelffren en transparente» (PR #223, auditado 8/8) a las pantallas por orden del fundador: login (héroe idle-loop/piensa/celebra/anima), KeloLingo (compañero sin crossfade dual) y Word Rush + Time Rush (modo compañero, sin tocar PvP). Reproductor alfa: WebM VP9 en Chrome/Android, WebP animado lite como img en Safari/iOS, póster lite de respaldo; fuera máscaras de fundido; compensación de escala por clip (celebra ~62% del alto) para no encoger presencia; variantes lite 320px/12fps y expresiones-lite 360px para no servir másters de 1,5-3,7MB. Mp4 viejos quedan sin referenciar.",
+  "paths": [
+    "site/index.html",
+    "site/login-amigable.js",
+    "site/login-fog.css",
+    "site/lingo/",
+    "site/word-rush/index.html",
+    "site/academy/time-rush/kelffren.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/ui-apple.css",
+    "site/assets/kelffren-alfa/videos-lite/",
+    "site/assets/kelffren-alfa/expresiones-lite/",
+    "tests/",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-alfa-connect-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelffren-alfa-01"
+  ],
+  "next": "Implementar por superficie, simulaciones 390px, auditor visual independiente, tests, PR, merge y verificación post-merge blob a blob",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T13:58:04.000Z",
+  "previous": null
+}

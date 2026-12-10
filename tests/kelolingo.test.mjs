@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COURSE, ALL_LESSONS, ALL_EXERCISES, EXERCISE_TYPES, validateCourse, checkAnswer, normalizeAnswer } from '../site/lingo/content.mjs';
 import * as E from '../site/lingo/engine.mjs';
-import { reactionFor, CLIPS, LINES, companionHTML, LOOP, shouldCrossfade, otherLayer } from '../site/lingo/companion.mjs';
+import { reactionFor, CLIPS, LINES, companionHTML, clipUrls, alphaFormat, isSafariOrIOS, enhanceCompanions } from '../site/lingo/companion.mjs';
 import * as R from '../site/lingo/render.mjs';
 
 let n = 0; const t = (name, fn) => { fn(); n++; console.log(`ok ${n} - ${name}`); };
@@ -172,11 +172,20 @@ t('compañero: cada evento mapea a un clip real de site/assets y una frase', () 
     assert.ok(CLIPS[r.clip], `${ev} sin clip`);
     assert.ok(r.line.length > 5, `${ev} sin frase`);
   }
-  assert.equal(CLIPS.idle.src, '../assets/kelffren-idle.mp4');
-  assert.equal(CLIPS.celebra.src, '../assets/kelffren-celebra.mp4');
-  assert.equal(CLIPS.piensa.src, '../assets/kelffren-piensa.mp4');
-  assert.equal(CLIPS.apura.src, '../assets/kelffren-apura.mp4');
-  assert.equal(CLIPS.anima.src, '../assets/kelffren-anima.webp');
+  // Pack alfa: WebM máster + WebP lite + póster lite por clip (anima incluido).
+  assert.equal(clipUrls('idle').webm, '../assets/kelffren-alfa/videos/kelffren-idle-loop-alfa.webm');
+  assert.equal(clipUrls('idle').lite, '../assets/kelffren-alfa/videos-lite/kelffren-idle-loop-alfa.webp');
+  assert.equal(clipUrls('idle').poster, '../assets/kelffren-alfa/videos-lite/kelffren-idle-loop-poster.webp');
+  for (const name of ['celebra', 'piensa', 'apura', 'anima']) {
+    assert.equal(clipUrls(name).webm, `../assets/kelffren-alfa/videos/kelffren-${name}-alfa.webm`);
+    assert.equal(clipUrls(name).lite, `../assets/kelffren-alfa/videos-lite/kelffren-${name}-alfa.webp`);
+    assert.equal(clipUrls(name).poster, `../assets/kelffren-alfa/videos-lite/kelffren-${name}-poster.webp`);
+    assert.equal(CLIPS[name].durationMs, 4000, `${name} no dura 4 s`);
+  }
+  assert.equal(CLIPS.idle.durationMs, 6000, 'el idle-loop alfa no dura 6 s');
+  // Compensación de presencia del encuadre alfa (SPEC del pack).
+  assert.equal(CLIPS.idle.scale, 1.07); assert.equal(CLIPS.celebra.scale, 1.40);
+  assert.ok(CLIPS.celebra.dy > 0, 'celebra sin desplazamiento: flotaría sobre los pies');
   for (const k of Object.keys(LINES)) assert.ok(LINES[k].length >= 2, `frases cortas en ${k}`);
 });
 
@@ -216,52 +225,132 @@ t('CSS con la paleta KELO oficial y sin placeholders en ningún archivo', () => 
   }
 });
 
-// ---------- Pose en reposo: loop perfecto y encuadre sin cortes (arreglo iPhone) ----------
-t('encuadre: la figura del compañero ya NO es un círculo que recorta (regresión cabeza cortada)', () => {
+// ---------- Pack alfa: una sola capa, sin máscara, loop nativo ----------
+t('encuadre: figura 3:4 contain con overflow visible y SIN máscara radial (alfa real)', () => {
   const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
   const figure = css.match(/\.klf-figure\{([^}]*)\}/)[1];
   assert.ok(!figure.includes('border-radius:50%'), 'la figura sigue siendo circular');
   assert.ok(!figure.includes('overflow:hidden'), 'la figura sigue recortando con overflow');
+  assert.ok(figure.includes('overflow:visible'), 'la figura no deja respirar gorro/zapatos escalados');
   assert.ok(figure.includes('aspect-ratio:3/4'), 'la figura no usa el aspecto real del clip (480×640)');
   const media = css.match(/\.klf-media\{([^}]*)\}/)[1];
-  assert.ok(media.includes('object-fit:contain'), 'el video no garantiza personaje completo (contain)');
+  assert.ok(media.includes('object-fit:contain'), 'el medio no garantiza personaje completo (contain)');
   assert.ok(!media.includes('object-fit:cover'), 'cover vuelve a amputar al personaje');
-  assert.ok(css.includes('mask-image:radial-gradient'), 'sin bordes fundidos sobre la tarjeta');
+  assert.ok(media.includes('scale(var(--klf-scale,1))'), 'sin compensación de escala por clip');
+  assert.ok(media.includes('transform-origin:50% 100%'), 'la escala no nace de los pies');
+  assert.ok(!css.includes('mask-image'), 'quedó la máscara radial de la era con fondo');
+  assert.ok(!css.includes('.klf-layer'), 'quedó la doble capa del crossfade');
+  assert.ok(css.includes('.klf-stage::before'), 'sin sombra de suelo suave');
 });
-t('loop perfecto: el idle se pinta en escenario con DOBLE capa para crossfade, sin loop nativo', () => {
-  const html = companionHTML(reactionFor('welcome', 'semilla'));
-  assert.ok(html.includes('data-klf-stage'), 'sin escenario del compañero');
-  assert.equal((html.match(/klf-layer/g) || []).length, 2, 'no hay dos capas de video apiladas');
-  assert.ok(html.includes('data-idle-src="../assets/kelffren-idle.mp4"'), 'sin fuente idle de retorno');
-  assert.ok(!/ loop /.test(html) && !html.includes('loop muted'), 'sigue el loop nativo que se cortaba');
+t('una sola capa: el HTML pinta póster lite sin src (ningún clip se precarga) y loop solo en idle', () => {
+  const idle = companionHTML(reactionFor('welcome', 'semilla'));
+  assert.ok(idle.includes('data-klf-stage') && idle.includes('data-clip="idle"'), 'sin escenario idle');
+  assert.equal((idle.match(/class="klf-media"/g) || []).length, 1, 'no es una sola capa de medio');
+  assert.ok(idle.includes('poster="../assets/kelffren-alfa/videos-lite/kelffren-idle-loop-poster.webp"'), 'sin póster lite idle');
+  assert.ok(!/\ssrc=/.test(idle), 'el HTML descarga un clip antes de elegir formato');
+  assert.ok(idle.includes(' loop '), 'el idle alfa no lleva loop nativo');
+  assert.ok(idle.includes('--klf-scale:1.07'), 'idle sin compensación de presencia');
+  const celebra = companionHTML(reactionFor('correct', 'semilla'));
+  assert.ok(celebra.includes('data-clip="celebra"'), 'la reacción no es el clip en pantalla');
+  assert.ok(celebra.includes('kelffren-celebra-poster.webp'), 'sin póster lite de la reacción');
+  assert.ok(!celebra.includes(' loop '), 'la reacción no debe loopear: suena una vez');
+  assert.ok(celebra.includes('--klf-scale:1.4'), 'celebra sin su escala de compensación');
+  const anima = companionHTML(reactionFor('wrong', 'semilla'));
+  assert.ok(anima.includes('data-clip="anima"') && anima.includes('kelffren-anima-poster.webp'), 'anima no es clip alfa');
 });
-t('reacción: la capa activa es la reacción y la segunda capa espera con el idle para volver sin corte', () => {
-  const html = companionHTML(reactionFor('correct', 'semilla'));
-  assert.ok(html.includes('kelffren-celebra.mp4'), 'la reacción no es la capa activa');
-  assert.equal((html.match(/kelffren-idle\.mp4/g) || []).length, 2, 'el idle no está en data-idle-src y en la capa de retorno');
+t('formato por navegador: WebM solo fuera de Safari/iOS con VP9; lite en Safari; póster si reduced-motion', () => {
+  const chrome = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36';
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Version/17.5 Mobile/15E148 Safari/604.1';
+  const crios = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 CriOS/126.0 Mobile/15E148 Safari/604.1';
+  const macSafari = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 Version/17.5 Safari/605.1.15';
+  const vp9 = () => 'probably';
+  assert.equal(alphaFormat({ userAgent: chrome, canPlayType: vp9 }), 'webm');
+  assert.equal(alphaFormat({ userAgent: iphone, canPlayType: vp9 }), 'lite', 'iOS no debe usar WebM (sin alfa en video)');
+  assert.equal(alphaFormat({ userAgent: crios, canPlayType: vp9 }), 'lite', 'Chrome en iOS es WebKit: tampoco WebM');
+  assert.equal(alphaFormat({ userAgent: macSafari, canPlayType: vp9 }), 'lite');
+  assert.equal(alphaFormat({ userAgent: chrome, canPlayType: () => '' }), 'lite', 'sin VP9 debe caer al WebP lite');
+  assert.equal(alphaFormat({ userAgent: chrome, canPlayType: vp9, reducedMotion: true }), 'poster');
+  assert.equal(isSafariOrIOS(chrome), false); assert.equal(isSafariOrIOS(iphone), true);
 });
-t('crossfade: shouldCrossfade dispara a 0.45 s del final y otherLayer alterna las capas', () => {
-  assert.equal(LOOP.fadeSeconds, 0.45);
-  assert.equal(shouldCrossfade(3.6, 4), true);
-  assert.equal(shouldCrossfade(3.54, 4), false);
-  assert.equal(shouldCrossfade(2, 0), false);
-  assert.equal(shouldCrossfade(2, Number.NaN), false);
-  assert.equal(otherLayer(0), 1); assert.equal(otherLayer(1), 0);
+t('reproductor: reacción WebM una vez y vuelta a idle por ended; lite por timer; póster fijo si reduced', () => {
+  class FakeEl {
+    constructor(tag) {
+      this.tagName = tag.toUpperCase(); this.dataset = {}; this.children = [];
+      this.listeners = {}; this.parentNode = null; this.className = ''; this.attrs = {};
+      this.style = { props: {}, setProperty(k, v) { this.props[k] = v; } };
+    }
+    setAttribute(k, v) { this.attrs[k] = v; }
+    addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+    emit(type) { (this.listeners[type] || []).forEach(fn => fn()); }
+    querySelector() { return this.children[0] || null; }
+    append(c) { c.parentNode = this; this.children.push(c); return c; }
+    replaceChild(n, o) { this.children[this.children.indexOf(o)] = n; n.parentNode = this; return o; }
+    play() { this.played = true; return Promise.resolve(); }
+    pause() { this.paused = true; }
+  }
+  const makeStage = clip => {
+    const stage = new FakeEl('div'); stage.dataset.clip = clip;
+    const video = stage.append(new FakeEl('video'));
+    const doc = { hidden: false, defaultView: null, createElement: tag => new FakeEl(tag) };
+    const win = { navigator: { userAgent: '' }, matchMedia: () => ({ matches: false }), setTimeout, clearTimeout };
+    doc.defaultView = win;
+    const scope = { ownerDocument: doc, querySelectorAll: () => [stage] };
+    return { stage, video, scope };
+  };
+  const chrome = 'Mozilla/5.0 (Linux; Android 14) Chrome/126.0 Mobile Safari/537.36';
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) Version/17.5 Mobile Safari/604.1';
+  // Chrome: celebra WebM sin loop -> ended -> idle-loop WebM con loop.
+  {
+    const { stage, video, scope } = makeStage('celebra');
+    const timers = [];
+    const n = enhanceCompanions(scope, { userAgent: chrome, canPlayType: () => 'probably', reducedMotion: false, setTimeout: (fn, ms) => timers.push({ fn, ms }), clearTimeout: () => {} });
+    assert.equal(n, 1);
+    assert.equal(stage.dataset.klfFormat, 'webm');
+    assert.ok(video.src.endsWith('videos/kelffren-celebra-alfa.webm'), 'Chrome no carga el WebM alfa');
+    assert.equal(video.loop, false); assert.equal(video.played, true);
+    assert.equal(timers.length, 0, 'en WebM la vuelta es por ended, no por timer');
+    video.emit('ended');
+    assert.ok(video.src.endsWith('videos/kelffren-idle-loop-alfa.webm'), 'tras la reacción no vuelve al idle');
+    assert.equal(video.loop, true, 'el idle no queda en loop nativo');
+    assert.equal(stage.style.props['--klf-scale'], '1.07', 'la escala no vuelve a la del idle');
+  }
+  // Safari/iOS: celebra WebP lite en img -> timer de 4 s -> idle lite.
+  {
+    const { stage, scope } = makeStage('celebra');
+    const timers = [];
+    enhanceCompanions(scope, { userAgent: iphone, canPlayType: () => 'probably', reducedMotion: false, setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimeout: () => {} });
+    assert.equal(stage.dataset.klfFormat, 'lite');
+    const img = stage.children[0];
+    assert.equal(img.tagName, 'IMG', 'Safari no usa img lite');
+    assert.ok(img.src.endsWith('videos-lite/kelffren-celebra-alfa.webp'), 'Safari no carga el WebP lite');
+    img.emit('load');
+    assert.equal(timers.length, 1); assert.equal(timers[0].ms, 4000, 'el timer no es la duración del clip');
+    timers[0].fn();
+    assert.ok(img.src.endsWith('videos-lite/kelffren-idle-loop-alfa.webp'), 'la reacción lite no vuelve al idle');
+  }
+  // Reduced-motion: póster lite fijo, sin timers ni video.
+  {
+    const { stage, scope } = makeStage('idle');
+    const timers = [];
+    enhanceCompanions(scope, { userAgent: chrome, canPlayType: () => 'probably', reducedMotion: true, setTimeout: (fn, ms) => timers.push({ fn, ms }), clearTimeout: () => {} });
+    assert.equal(stage.dataset.klfFormat, 'poster');
+    const img = stage.children[0];
+    assert.equal(img.tagName, 'IMG');
+    assert.ok(img.src.endsWith('videos-lite/kelffren-idle-loop-poster.webp'), 'reduced-motion sin póster fijo');
+    assert.equal(timers.length, 0);
+  }
 });
-t('respiración continua estilo Muse: keyframes infinitos y capas con transición de opacidad', () => {
+t('respiración continua estilo Muse y reduced-motion que la apaga', () => {
   const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
   assert.ok(css.includes('@keyframes klf-breathe'), 'sin keyframes de respiración');
   assert.ok(css.includes('animation:klf-breathe 3.2s ease-in-out infinite alternate'), 'la respiración no es continua e infinita');
-  assert.equal(LOOP.breatheSeconds, 3.2);
-  const layer = css.match(/\.klf-layer\{([^}]*)\}/)[1];
-  assert.ok(layer.includes('transition:opacity .45s'), 'las capas no cruzan por opacidad');
   const reduced = css.slice(css.indexOf('prefers-reduced-motion'));
   assert.ok(reduced.includes('.klf-stage{animation:none}'), 'reduced-motion no apaga la respiración');
 });
-t('main.mjs monta el loop perfecto (enhanceCompanions) tras cada render', () => {
+t('main.mjs monta el reproductor alfa (enhanceCompanions) tras cada render', () => {
   const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
-  assert.ok(main.includes("from './companion.mjs'") && main.includes('enhanceCompanions'), 'main no importa el montaje del loop');
-  assert.ok(main.includes('enhanceCompanions(root)'), 'show() no monta el loop tras pintar');
+  assert.ok(main.includes("from './companion.mjs'") && main.includes('enhanceCompanions'), 'main no importa el montaje del compañero');
+  assert.ok(main.includes('enhanceCompanions(root)'), 'show() no monta el compañero tras pintar');
 });
 
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);

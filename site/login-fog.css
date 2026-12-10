@@ -59,50 +59,75 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
 }
 .kelo-access-pill i{width:10px;height:10px;border-radius:50%;background:#2EBE6E;flex:none}
 
-/* Héroe LIBRE del personaje (corrección 2026-12-10, orden del fundador tras
-   verlo en su iPhone: «se corta el movimiento… que tenga el efecto que tiene
-   Muse»): el anfitrión ya NO vive en una tarjeta. Sin borde, sin sombra de
-   caja y sin esquinas que lo atrapen; el video ocupa el ancho de la columna
-   con aspecto 1:1 desde el ajuste «sube Acceso al equipo» (2026-12-10;
-   antes 4:5: la escala la sigue mandando el ancho, así que el recorte
-   extra sale SOLO por abajo —la zona fundida— y la cara no se mueve) y
-   DOS máscaras de degradado
-   anidadas —el mismo lenguaje del héroe libre del PR #200 en los juegos—
-   disuelven sus bordes en el fondo crema de la página: la envolvente
-   (.kelo-char-media) funde los laterales y el propio video funde arriba y
-   abajo, así la calle de NYC se mezcla con la pantalla y el personaje
-   parece estar EN la página, no dentro de una caja. Al ser máscaras
-   anidadas se multiplican sin depender de mask-composite.
-   Encuadre verificado contra fotogramas reales de los clips (720×960):
-   gorro desde ~8% del alto, cara x≈36–60% / y≈8–27%, y en celebra los
-   puños llegan a y≈5% / x≈15–85%. Con object-position:center top la
-   escala la manda el ancho (sin recorte lateral) y el exceso vertical sale
-   por abajo —justo la zona fundida—, así la cara queda COMPLETA y con aire
-   sobre la cabeza en idle, piensa, celebra, apura y en la imagen anima. */
+/* Héroe del personaje en ALFA REAL (pack kelffren-alfa, 2026-12-10):
+   Kelffren ya no es un video con fondo NYC disuelto con máscaras: es una
+   capa suelta con transparencia sobre el crema de la página, de cuerpo
+   completo (gorro y zapatos enteros) con una sombra de suelo suave bajo
+   los pies. Fuera las dos máscaras de fundido CSS: ya no hay
+   fondo que disolver.
+   Encuadre: la caja del héroe conserva su huella viva 1:1 (354×354 en un
+   iPhone de 390px, columna de 354px) para que chips, burbuja, titular,
+   «Desliza para entrar» y la tarjeta de acceso no se muevan; dentro, el
+   medio 3:4 va con object-fit:contain (sin recorte lateral ni vertical:
+   el contenido ocupa todo el alto y 265,5px de ancho centrado).
+   Compensación de presencia por clip (el personaje ocupa una fracción
+   del alto del fotograma alfa; transform-origin en los pies, overflow
+   visible para que nada recorte gorro ni zapatos), verificada con
+   simulación a 390px con fotogramas reales sobre el degradado crema:
+     idle-loop / piensa / anima: ocupan ~93% del alto → scale(1.07);
+       el personaje mide ~352px de alto en el héroe de 354px, gorro a
+       ~-6px sobre el borde superior (visible, sin tocar la barra) y
+       suelas a ~347px, sobre la sombra.
+     celebra: ocupa ~71% del alto → scale(1.30) (el 1.40 teórico subía
+       los puños ~46px sobre el héroe y tapaba logo y píldora en la
+       simulación; con 1.30 mide ~326px, puños a ~-17px y libres).
+   El clip activo lo marca login-amigable.js con data-clip en
+   .kelo-char-media; la transición de transform suaviza el cambio de
+   escala al pasar de reposo a celebración. El reproductor (WebM alfa en
+   Chrome/Android, WebP animado lite como <img> en Safari/iOS, póster
+   lite de respaldo y con reduced-motion) vive en login-amigable.js. */
 .kelo-char-card{position:relative;margin-top:0}
 .kelo-hero{position:relative}
-.kelo-char-media{
-  position:relative;
-  -webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);
-  mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);
+.kelo-char-media{position:relative;overflow:visible}
+/* Sombra de suelo: elipse radial suave bajo los pies, sin caja */
+.kelo-char-shadow{
+  position:absolute;left:50%;bottom:1px;z-index:0;
+  width:min(58%,220px);height:24px;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,rgba(16,42,74,.20) 0%,rgba(16,42,74,.10) 45%,transparent 70%);
+  pointer-events:none;
 }
-.kelo-char-media video{
-  display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center top;
-  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
-  mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
+.kelo-char-media video,
+.kelo-char-media img#keloCharImg{
+  position:relative;z-index:1;
+  display:block;width:100%;aspect-ratio:1/1;
+  object-fit:contain;object-position:center bottom;
+  background:transparent;
+  transform-origin:50% 100%;
+  transition:transform .38s ease;
 }
-.kelo-char-media img#keloCharAnima{
-  display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center top;
-  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
-  mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
+.kelo-char-media video[hidden],
+.kelo-char-media img#keloCharImg[hidden]{display:none}
+.kelo-char-media[data-clip="idle-loop"] video,
+.kelo-char-media[data-clip="idle-loop"] img#keloCharImg,
+.kelo-char-media[data-clip="piensa"] video,
+.kelo-char-media[data-clip="piensa"] img#keloCharImg,
+.kelo-char-media[data-clip="anima"] video,
+.kelo-char-media[data-clip="anima"] img#keloCharImg{transform:scale(1.07)}
+.kelo-char-media[data-clip="celebra"] video,
+.kelo-char-media[data-clip="celebra"] img#keloCharImg{transform:scale(1.30)}
+@media (prefers-reduced-motion:reduce){
+  .kelo-char-media video,
+  .kelo-char-media img#keloCharImg{transition:none}
 }
-.kelo-char-media img#keloCharAnima[hidden]{display:none}
 /* Burbuja de diálogo: bloque en flujo DEBAJO del héroe, sobre el fondo de
    la página (ya no flota dentro del video): ningún chip puede taparla y su
    texto se lee siempre completo. La cola apunta hacia arriba, al personaje.
-   El texto lo actualiza login-amigable.js. */
+   El texto lo actualiza login-amigable.js. Con el personaje alfa de cuerpo
+   completo el margen superior pasa de -20px a -4px: con -20px la burbuja
+   tapaba los zapatos (suelas a ~347px del héroe de 354px); con -4px quedan
+   enteros sobre su sombra y la tarjeta de acceso baja solo 16px. */
 .kelo-bubble{
-  position:relative;margin:-20px 6px 0;
+  position:relative;margin:-4px 6px 0;
   background:#fff;color:#102A4A;border-radius:20px;
   padding:13px 18px;font-size:16.5px;font-weight:700;text-align:left;line-height:1.3;
   box-shadow:0 10px 26px rgba(16,42,74,.14);

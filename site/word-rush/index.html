@@ -4,6 +4,11 @@
 <title>KELO Word Rush — Juega y conquista las 721</title>
 <meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
 <!--
+  KELO Word Rush v6.4 (2026-12-10): PACK ALFA — Kelffren sin fondo (alfa
+  real, fuera la máscara CSS): WebM VP9 en Chrome/Android, WebP animado
+  lite en Safari/iOS, póster lite de respaldo y en reduced-motion,
+  expresiones fijas lite, escala de compensación por estado. Misma
+  máquina de reacciones, pools, burbujas, timers y lógica de juego.
   KELO Word Rush v6.3 (2026-12-10): KELFFREN ANIMADO — el personaje 3D ya no
   es una foto con saltitos CSS: son clips animados desde sus expresiones
   oficiales que reaccionan a lo que hace el participante (pregunta/escucha →
@@ -74,26 +79,24 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .xpbar{height:8px;background:#EDE6D2;border-radius:99px;margin:12px 0 6px;overflow:hidden}
 .xpbar i{display:block;height:100%;background:#263D30;border-radius:99px;transition:width .6s cubic-bezier(.2,1.2,.3,1)}
 .xplabel{font-size:13px;color:#7A7462;font-weight:600;font-variant-numeric:tabular-nums}
-/* Kelffren LIBRE (2026-12-10): el personaje ya no vive atrapado en una
-   cajita. Sin borde, sin radio de tarjeta, sin sombra de caja ni fondo: los
-   bordes de su clip/póster se funden con el fondo crema de la página con una
-   máscara CSS de degradado (mask-image), como si su calle se disolviera en
-   la pantalla. En Inicio es HÉROE a lo ancho (~336px de alto); en rondas
-   mide ~152px y se sale por arriba de la tarjeta de la palabra, sin taparla
-   jamás (la ortografía manda). Nunca compite con la palabra: la acompaña. */
+/* Kelffren LIBRE y ALFA (2026-12-10): el personaje ya no vive atrapado en
+   una cajita ni necesita máscara CSS: el pack alfa viene sin fondo y se
+   apoya directo sobre el crema de la página. Sin borde, sin radio, sin
+   sombra de caja. El medio va en contain con escala de compensación por
+   estado (--kf-s/--kf-y, origen en los zapatos) para que la presencia no
+   se encoja y gorro y zapatos queden completos; el contenedor no recorta
+   (overflow visible). En Inicio es HÉROE (~336px); en rondas ~152px y se
+   sale por arriba de la tarjeta, sin tapar la palabra jamás. */
 .stage{display:flex;align-items:flex-end;gap:12px;margin:18px 0 8px}
-.kelffren{display:block;width:126px;height:168px;flex:0 0 126px;animation:bob 2.4s ease-in-out infinite,kfIn .38s ease both;transform-origin:50% 90%;
-  -webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent 99%),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to bottom,#000 82%,transparent 99%),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
-  mask-composite:intersect}
-.kelffren .kf-media{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.kelffren{display:block;position:relative;overflow:visible;width:126px;height:168px;flex:0 0 126px;animation:bob 2.4s ease-in-out infinite,kfIn .38s ease both;transform-origin:50% 90%}
+.kelffren .kf-media{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;transform:translateY(var(--kf-y,0%)) scale(var(--kf-s,1));transform-origin:50% 100%}
+.kelffren .kf-still{height:94%}
 @keyframes kfIn{from{opacity:0;transform:scale(.94)}}
 .stage.hero{display:block;position:relative;height:332px;margin:14px -8px 2px}
 .stage.hero .kelffren{position:absolute;left:2px;bottom:-16px;width:252px;height:336px}
 .stage.hero .bubble{position:absolute;top:16px;right:0;width:min(56%,228px);z-index:2}
 .kf-still{animation:kfSway 2.8s ease-in-out infinite;transform-origin:50% 92%}
-@keyframes kfSway{0%,100%{transform:rotate(-1.1deg) translateY(0)}50%{transform:rotate(1.1deg) translateY(-2px)}}
+@keyframes kfSway{0%,100%{transform:translateY(var(--kf-y,3%)) scale(var(--kf-s,1)) rotate(-1.1deg)}50%{transform:translateY(calc(var(--kf-y,3%) - 2px)) scale(var(--kf-s,1)) rotate(1.1deg)}}
 .stage.mini{align-items:flex-end;margin:14px 0 -24px;position:relative;z-index:2}
 .stage.mini .kelffren{width:114px;height:152px;flex:0 0 114px}
 .stage.mini .bubble{font-size:14px;padding:10px 13px;margin-bottom:30px}
@@ -547,36 +550,32 @@ function flyXP(txt,x,y){ const d=document.createElement('div'); d.className='fly
 // resultado con datos reales de la partida (kfResultComment), acompaña
 // mientras piensas y bosteza si pasan ~20 s sin tocar nada en partida.
 // Diseño espejo de site/academy/time-rush/kelffren.mjs (allí es módulo; aquí
-// va en línea porque este HTML es autónomo). Assets únicos en ../assets/.
-// Si un video no puede reproducirse (autoplay bloqueado, ahorro de datos),
-// queda su póster fijo y el juego sigue perfecto.
-const KF_BASE='../assets/';
+// va en línea porque este HTML es autónomo). PACK ALFA (2026-12-10): el
+// personaje viene SIN fondo (alfa real) desde ../assets/kelffren-alfa/ —
+// fuera la máscara CSS. Chrome/Android: WebM VP9 con alfa (videos/);
+// Safari/iOS (no renderiza el alfa en <video>): WebP animado lite como
+// <img> (videos-lite/); respaldo y reduced-motion: póster lite fijo.
+// Expresiones fijas: expresiones-lite/. Si un medio no puede reproducirse
+// (autoplay bloqueado, ahorro de datos), queda el póster y el juego sigue.
+const KF_BASE='../assets/kelffren-alfa/';
+// clip = nombre en el pack alfa (idle → idle-loop); scale/y compensan el aire
+// del encuadre alfa (origen 50% 100%): la presencia no se encoge y gorro y
+// zapatos quedan completos (celebra/campeon traen más aire: y los apoya).
 const KF_STATES={
-  idle:        {video:'kelffren-idle.mp4',    poster:'kelffren-3d.webp'},
-  piensa:      {video:'kelffren-piensa.mp4',  poster:'kelffren-piensa.webp'},
-  celebra:     {video:'kelffren-celebra.mp4', poster:'kelffren-celebra.webp'},
-  apura:       {video:'kelffren-apura.mp4',   poster:'kelffren-apura.webp'},
-  anima:       {video:'kelffren-anima.mp4',   poster:'kelffren-anima.webp'},
-  triste:      {video:'kelffren-triste.mp4',  poster:'kelffren-triste.webp'},
-  campeon:     {video:'kelffren-campeon.mp4', poster:'kelffren-campeon.webp'},
-  baile:       {video:'kelffren-baile.mp4',   poster:'kelffren-baile.webp'},
-  sorprendido: {video:null, poster:'kelffren-sorprendido.webp'},
-  escucha:     {video:null, poster:'kelffren-escucha.webp'},
-  orgulloso:   {video:null, poster:'kelffren-orgulloso.webp'},
-  guino:       {video:null, poster:'kelffren-guino.webp'},
-  risa:        {video:null, poster:'kelffren-risa.webp'},
-  concentrado: {video:null, poster:'kelffren-concentrado.webp'},
-  asentir:     {video:null, poster:'kelffren-asentir.webp'},
-  saludo:      {video:null, poster:'kelffren-saludo.webp'},
-  senala:      {video:null, poster:'kelffren-senala.webp'},
-  pulgar:      {video:null, poster:'kelffren-pulgar.webp'},
-  preocupado:  {video:null, poster:'kelffren-preocupado.webp'},
-  bostezo:     {video:null, poster:'kelffren-bostezo.webp'},
-  determinado: {video:null, poster:'kelffren-determinado.webp'},
-  corazon:     {video:null, poster:'kelffren-corazon.webp'},
-  fuego:       {video:null, poster:'kelffren-fuego.webp'},
-  cansado:     {video:null, poster:'kelffren-cansado.webp'},
-  explica:     {video:null, poster:'kelffren-explica.webp'},
+  idle:        {clip:'idle-loop', scale:1.07, y:0},
+  piensa:      {clip:'piensa',    scale:1.07, y:0},
+  celebra:     {clip:'celebra',   scale:1.40, y:11.7},
+  apura:       {clip:'apura',     scale:1.07, y:0},
+  anima:       {clip:'anima',     scale:1.07, y:0},
+  triste:      {clip:'triste',    scale:1.07, y:0},
+  campeon:     {clip:'campeon',   scale:1.28, y:0.9},
+  baile:       {clip:'baile',     scale:1.05, y:0},
+  sorprendido: {clip:null}, escucha: {clip:null}, orgulloso: {clip:null},
+  guino: {clip:null}, risa: {clip:null}, concentrado: {clip:null},
+  asentir: {clip:null}, saludo: {clip:null}, senala: {clip:null},
+  pulgar: {clip:null}, preocupado: {clip:null}, bostezo: {clip:null},
+  determinado: {clip:null}, corazon: {clip:null}, fuego: {clip:null},
+  cansado: {clip:null}, explica: {clip:null},
 };
 const KF_LINES={
   idle:[],
@@ -657,10 +656,35 @@ function kfResultComment(st){ st=st||{};
 function kfNorm(st){ return KF_STATES[st]?st:(KF_ALIAS[st]||'idle'); }
 function kfLine(st){ const L=KF_LINES[st]||[]; if(!L.length)return '';
   kfLineIdx[st]=(kfLineIdx[st]||0)+1; return L[(kfLineIdx[st]-1)%L.length]; }
-function kfMedia(st){ const a=KF_STATES[st]||KF_STATES.idle;
-  if(a.video)return '<video class="kf-media" src="'+KF_BASE+a.video+'" poster="'+KF_BASE+a.poster
+// Reproductor alfa: WebM solo si el navegador lo reproduce Y no es
+// Safari/iOS (allí el alfa del <video> no se renderiza: va el WebP animado
+// lite como <img>, que hace loop nativo). reduced-motion → póster fijo.
+function kfUseWebm(ua,canPlay){ const u=ua||'';
+  const safari=/iP(hone|ad|od)/.test(u)||(/Safari/.test(u)&&!/Chrome|Chromium|CriOS|Edg|OPR/.test(u));
+  return !safari&&!!canPlay; }
+let kfWebmCache=null;
+function kfEnv(){ if(kfWebmCache===null){ let canPlay='';
+    try{ const v=document.createElement('video'); canPlay=v.canPlayType?v.canPlayType('video/webm; codecs="vp9"'):''; }catch(e){}
+    kfWebmCache=kfUseWebm((typeof navigator!=='undefined'&&navigator.userAgent)||'',canPlay); }
+  let reduced=false;
+  try{ reduced=!!matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  return {webm:kfWebmCache,reduced}; }
+function kfAsset(st){ const a=KF_STATES[st]||KF_STATES.idle; const env=kfEnv();
+  if(!a.clip)return {kind:'image',src:KF_BASE+'expresiones-lite/kelffren-'+st+'.webp',
+    poster:KF_BASE+'videos-lite/kelffren-idle-loop-poster.webp',scale:1,y:3};
+  const poster=KF_BASE+'videos-lite/kelffren-'+a.clip+'-poster.webp';
+  if(env.reduced)return {kind:'poster',src:poster,poster,scale:a.scale,y:a.y};
+  if(env.webm)return {kind:'video',src:KF_BASE+'videos/kelffren-'+a.clip+'-alfa.webm',poster,scale:a.scale,y:a.y};
+  return {kind:'anim',src:KF_BASE+'videos-lite/kelffren-'+a.clip+'-alfa.webp',poster,scale:a.scale,y:a.y}; }
+function kfMedia(st){ const a=kfAsset(st);
+  const style=' style="--kf-s:'+a.scale+';--kf-y:'+a.y+'%"';
+  if(a.kind==='video')return '<video class="kf-media"'+style+' src="'+a.src+'" poster="'+a.poster
     +'" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>';
-  return '<img class="kf-media kf-still" src="'+KF_BASE+a.poster+'" alt="Kelffren" decoding="async">'; }
+  if(a.kind==='anim')return '<img class="kf-media"'+style+' src="'+a.src+'" alt="Kelffren" decoding="async"'
+    +' data-kf-anim="'+a.src+'" data-kf-poster="'+a.poster+'"'
+    +' onerror="this.onerror=null;this.src=\''+a.poster+'\'">';
+  return '<img class="kf-media'+(a.kind==='image'?' kf-still':'')+'"'+style+' src="'+a.src
+    +'" alt="Kelffren" decoding="async" onerror="this.onerror=null;this.src=\''+a.poster+'\'">'; }
 function kfArmRelax(){ clearTimeout(kfRelaxT);
   if(KF_QUESTION_STATES.includes(kfState))kfRelaxT=setTimeout(()=>{ if(KF_QUESTION_STATES.includes(kfState))kfSet('idle'); },4200); } // el momento de pregunta pasó: a respirar
 let kfIO=null;
@@ -709,9 +733,11 @@ function reactCorrect(fast){ kfFailStreak=0; reactPool(fast?'combo':'acierto'); 
 const kfWarmed={};
 function kfWarm(names){ for(const n of names||[]){
   const states=KF_POOLS[n]||[n];
-  for(const st of states){ const a=KF_STATES[st]; if(!a||kfWarmed[st])continue; kfWarmed[st]=1;
-    if(a.video){ const l=document.createElement('link'); l.rel='preload'; l.as='video'; l.href=KF_BASE+a.video; document.head.appendChild(l); }
-    const im=new Image(); im.src=KF_BASE+a.poster; } } }
+  for(const st of states){ if(!KF_STATES[st]||kfWarmed[st])continue; kfWarmed[st]=1;
+    const a=kfAsset(st); // calienta SOLO el formato que usará este navegador
+    if(a.kind==='video'){ const l=document.createElement('link'); l.rel='preload'; l.as='video'; l.href=a.src; document.head.appendChild(l);
+      const im=new Image(); im.src=a.poster; }
+    else { const im=new Image(); im.src=a.src; } } } }
 // Modo Compañero en partida: ~20 s sin tocar nada → bosteza; luego, a respirar.
 function kfCompanionArm(on){ kfCompanionOn=!!on; kfLastAct=Date.now(); }
 setInterval(()=>{ if(!kfCompanionOn)return;
@@ -719,9 +745,12 @@ setInterval(()=>{ if(!kfCompanionOn)return;
   if(idleMs>20000&&kfState==='idle')kfSet('bostezo');
   else if(idleMs>24000&&kfState==='bostezo')kfSet('idle'); },2000);
 document.addEventListener('pointerdown',()=>{ kfLastAct=Date.now(); });
-// Con la pestaña oculta, el clip no quema batería.
-document.addEventListener('visibilitychange',()=>{ const v=document.querySelector('#daniel video'); if(!v)return;
-  if(document.hidden)v.pause(); else { const pr=v.play&&v.play(); if(pr&&pr.catch)pr.catch(()=>{}); } });
+// Con la pestaña oculta, el clip no quema batería (el WebP animado de
+// Safari se cambia por su póster y vuelve al regresar).
+document.addEventListener('visibilitychange',()=>{ const v=document.querySelector('#daniel video');
+  if(v){ if(document.hidden)v.pause(); else { const pr=v.play&&v.play(); if(pr&&pr.catch)pr.catch(()=>{}); } }
+  const im=document.querySelector('#daniel img[data-kf-anim]');
+  if(im)im.src=document.hidden?im.dataset.kfPoster:im.dataset.kfAnim; });
 // Precarga inteligente: solo el clip del estado actual al entrar; el resto
 // baja en segundo plano tras la primera interacción del jugador.
 document.addEventListener('pointerdown',()=>{ kfWarm(['piensa','celebra','apura','anima']); },{once:true});
