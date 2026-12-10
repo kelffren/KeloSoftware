@@ -1,0 +1,28 @@
+{
+  "task": "20261210-muse-kelotok-tanda12m-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelotok-tanda12m-01",
+  "base": "0abefb573308296f0180c1ba8b9ef8a3261aa30a",
+  "summary": "KeloTok tanda 12M-01: subir los 10 v2 no listados «KeloTok | tema» y meterlos en el feed (15 total), estreno alumnos antes de la liberación pública gradual",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-tanda12m-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-yt-01"
+  ],
+  "next": "Subir no listados vía Buffer, añadir CLIPS T01–T10, tests, PR y merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T18:16:51.000Z",
+  "previous": null
+}
