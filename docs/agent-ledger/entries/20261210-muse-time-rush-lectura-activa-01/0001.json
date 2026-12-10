@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "task": "20261210-muse-time-rush-lectura-activa-01",
+  "seq": 1,
+  "time": "2026-12-10T04:40:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/time-rush-lectura-activa-01",
+  "base": "17b6a9d9cfae05526385296ca85c118094523477",
+  "summary": "Lectura activa al acierto en KELO Time Rush (regla del fundador 2026-12-09 23:38): al acertar, el sistema lee la respuesta correcta en voz alta en ese instante en todos los modos (EN→ES, ES→EN, escucha) y en PvP. Inglés con audio natural de la KELO Audio Library (site/kelo-audio/, por slug/manifiesto) si existe y TTS en-US de respaldo; español con audio ES de la biblioteca o TTS es. La respuesta correcta queda resaltada mientras suena y el reloj se compensa con el tiempo de escucha para no castigar. PvP solo cliente: sin tocar autoridad del servidor ni puntajes.",
+  "paths": [
+    "site/academy/time-rush/reading.mjs",
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/time-rush.css",
+    "site/academy/time-rush/pvp.css",
+    "tests/time-rush-reading.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-time-rush-lectura-activa-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-721-audio-library-01/0002"
+  ],
+  "next": "Crear reading.mjs (resolución pura palabra/idioma/URL), integrar en game.mjs y pvp.mjs, tests, PR, merge y verificación."
+}
