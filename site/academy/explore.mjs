@@ -5,6 +5,7 @@ import {courseProgress} from './engine.mjs';
 import {coursePercent} from './learning-tools.mjs';
 import {ganarMasCard} from './ganar-mas-ui.mjs';
 import {chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
+import {courseProgress as englishProgress,nextItem} from './ganar-mas-model.mjs';
 
 const SVG='http://www.w3.org/2000/svg';
 /** Sliders icon (own drawing, 3 lines with knobs) for the filter button. */
@@ -59,16 +60,41 @@ const LIBRARY = Object.freeze([
   ['portada-escucha.webp','El secreto del inglés rápido','Recurso de escucha'],
 ]);
 
-export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary}){
+function hourLine(){
+  const h=new Date().getHours();
+  if(h<12)return 'Buenos días. Empieza por la lección de hoy.';
+  if(h<19)return 'Sigue donde lo dejaste.';
+  return 'Una frase basta para cerrar el día.';
+}
+function wordRushLine(){
+  try{
+    const s=JSON.parse(localStorage.getItem('kelo-word-rush')||'{}');
+    const n=Array.isArray(s.done)?s.done.length:0;
+    return n+' de 721 palabras'+(s.streak?' · racha de '+s.streak+(s.streak===1?' día':' días'):'');
+  }catch{return '721 palabras de Nueva York'}
+}
+
+export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onTok,onLingo,onWords}){
   const page=el('div',undefined,'ac-explore');box.append(page);
-  page.append(el('h1','Explorar','ac-title'),el('p','Tres sitios. Elige uno.','ac-lead'));
-  const rows=[
+  const next=nextItem(state);
+  const progress=englishProgress(state);
+  page.append(el('h1','Explorar','ac-title'),el('p',hourLine(),'ac-lead'));
+  const hoy=group('Hoy',next?'Siguiente: '+next.title:'El curso que sigues.',ganarMasCard(state,{onOpen:openGanarMas,compact:true}));
+  hoy.classList.add('is-live');
+  const note=el('p',progress.started?progress.done+' de '+progress.total+' lecciones.':'Aún no empiezas. El botón de abajo abre la primera.','ac-sec-sub');
+  hoy.append(note);
+  page.append(hoy);
+  const now=[
+    onTok&&insetRow({title:'Ver una frase',sub:'KeloTok · cinco videos de la tienda',iconName:'play',onClick:onTok}),
+    onLingo&&insetRow({title:'Practicar',sub:'KeloLingo · el camino de hoy',iconName:'messages-square',onClick:onLingo}),
+    onWords&&insetRow({title:'Word Rush',sub:wordRushLine(),iconName:'languages',onClick:onWords}),
+    insetRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',iconName:'book-open',href:'./ciudadania/'}),
+  ].filter(Boolean);
+  page.append(group('Ahora','Entra en una. No es un menú para mirar.',inset(now)));
+  page.append(group('Sitios','Cursos y lectura, cuando los busques.',inset([
     insetRow({title:'Cursos',sub:'Lecciones y formación',iconName:'book-open',onClick:onCourses}),
     insetRow({title:'Biblioteca',sub:'Libros, guías y escucha',iconName:'book-open',onClick:onLibrary}),
-    insetRow({title:'Ciudadanía',sub:'128 preguntas',iconName:'book-open',href:'./ciudadania/'}),
-  ];
-  page.append(group('Ir a un sitio','Cada cosa vive en su pantalla.',inset(rows)));
-  page.append(group('Hoy','El curso que sigues.',ganarMasCard(state,{onOpen:openGanarMas,compact:true})));
+  ])));
 }
 
 export function coursesScreen(box,{courses,state,openCourse}){
