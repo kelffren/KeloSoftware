@@ -5,7 +5,7 @@ import {courseProgress} from './engine.mjs';
 import {coursePercent} from './learning-tools.mjs';
 import {ganarMasCard} from './ganar-mas-ui.mjs';
 import {chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
-import {courseProgress as englishProgress,nextItem} from './ganar-mas-model.mjs';
+import {courseProgress as englishProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 
 const SVG='http://www.w3.org/2000/svg';
 /** Sliders icon (own drawing, 3 lines with knobs) for the filter button. */
@@ -45,6 +45,7 @@ function insetRow({title, sub, iconName, href, onClick, leading}){
   const copy=el('span',undefined,'ac-inset-copy');
   copy.append(el('strong',title),el('span',sub));
   row.append(leading||icon(iconName,22),copy,icon('next',16));
+  row.addEventListener('pointerdown',()=>{try{navigator.vibrate?.(6)}catch{}},{passive:true});
   return row;
 }
 function inset(rows){
@@ -66,6 +67,14 @@ function hourLine(){
   if(h<19)return 'Sigue donde lo dejaste.';
   return 'Una frase basta para cerrar el día.';
 }
+function dayLine(){
+  const name=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][new Date().getDay()];
+  try{
+    const meta=readCourseMeta(localStorage);
+    if(meta.startedAt!=null)return name+' · día '+planDay(meta.startedAt)+' de 30';
+  }catch{/* el día sigue sin el plan */}
+  return name;
+}
 function wordRushLine(){
   try{
     const s=JSON.parse(localStorage.getItem('kelo-word-rush')||'{}');
@@ -78,8 +87,13 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onTok
   const page=el('div',undefined,'ac-explore');box.append(page);
   const next=nextItem(state);
   const progress=englishProgress(state);
-  page.append(el('h1','Explorar','ac-title'),el('p',hourLine(),'ac-lead'));
-  const hoy=group('Hoy',next?'Siguiente: '+next.title:'El curso que sigues.',ganarMasCard(state,{onOpen:openGanarMas,compact:true}));
+  page.append(el('h1','Explorar','ac-title'),el('p',hourLine(),'ac-lead'),el('p',dayLine(),'ac-sec-sub'));
+  const search=el('div',undefined,'ac-search');
+  const input=el('input');
+  input.type='text';input.enterKeyHint='search';input.placeholder='Buscar aquí';input.setAttribute('aria-label','Buscar en Explorar');input.autocomplete='off';
+  search.append(icon('search',18),input);
+  page.append(search);
+  const hoy=group('Hoy',next?( 'Siguiente: '+next.title+(next.minutes?' · '+next.minutes+' min':'') ):'El curso que sigues.',ganarMasCard(state,{onOpen:openGanarMas,compact:true}));
   hoy.classList.add('is-live');
   const note=el('p',progress.started?progress.done+' de '+progress.total+' lecciones.':'Aún no empiezas. El botón de abajo abre la primera.','ac-sec-sub');
   hoy.append(note);
@@ -95,6 +109,17 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onTok
     insetRow({title:'Cursos',sub:'Lecciones y formación',iconName:'book-open',onClick:onCourses}),
     insetRow({title:'Biblioteca',sub:'Libros, guías y escucha',iconName:'book-open',onClick:onLibrary}),
   ])));
+  const empty=el('p','Nada con esa palabra.','ac-sec-sub');empty.hidden=true;page.append(empty);
+  input.oninput=()=>{
+    const q=input.value.trim().toLowerCase();
+    const rows=[...page.querySelectorAll('.ac-inset-row')];
+    for(const row of rows)row.hidden=!!q&&!(row.textContent||'').toLowerCase().includes(q);
+    for(const block of page.querySelectorAll('.ac-block')){
+      const own=[...block.querySelectorAll('.ac-inset-row')];
+      if(own.length)block.hidden=own.every(r=>r.hidden);
+    }
+    empty.hidden=!q||rows.some(r=>!r.hidden);
+  };
 }
 
 export function coursesScreen(box,{courses,state,openCourse}){
