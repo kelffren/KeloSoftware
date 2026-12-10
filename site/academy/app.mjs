@@ -3,8 +3,8 @@ import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs';
 import {myCoursesScreen} from './my-courses-ui.mjs';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
-import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs?v=voz-2';
-import {mountDayPlayer} from './ganar-mas-player.mjs?v=voz-2';
+import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs?v=explica-1';
+import {mountDayPlayer} from './ganar-mas-player.mjs?v=explica-1';
 import {readCourseMeta} from './ganar-mas-model.mjs';
 import {loadProfile} from './profile.mjs';
 import {sfx,isMuted} from './sfx.mjs';
@@ -25,7 +25,9 @@ let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},set
 const store=createStore(storage);
 let courses=[], query='',category='',offset=0,active=null;
 const SECTIONS=[
+  {id:'tutor',label:'IA',icon:'ia'},
   {id:'discover',label:'Clase',icon:'compass'},
+  {id:'meet',label:'Llamadas',icon:'video'},
   {id:'mycourses',label:'Mis cursos',icon:'cap'},
   {id:'courses',label:'Cursos',icon:'presentation'},
   {id:'library',label:'Biblioteca',icon:'t-book'},
@@ -275,7 +277,7 @@ function preloadGame(id,src,title,extra=''){
  const wrap=el('div',undefined,'knw-game');
  const veil=el('div','Abriendo…','knw-veil');
  const frame=el('iframe',undefined,'knw-frame'+extra);
- frame.src=src;frame.title=title;frame.allow='autoplay; encrypted-media; picture-in-picture';
+ frame.src=src;frame.title=title;frame.allow='autoplay; camera; microphone; encrypted-media; picture-in-picture';
  frame.addEventListener('load',()=>{veil.hidden=true},{once:true});
  wrap.append(veil,frame);
  games.set(id,wrap);
@@ -292,6 +294,7 @@ function render(){
  else if(view==='library')library();
  else if(view==='timerush')timeRush();
  else if(view==='wordrush')wordRush();
+ else if(view==='meet')mountGame('meet','../meet.html','Videollamada');
  else if(view==='mine')mine(state,stats);
  else if(view==='achievements')achievementScreen(box,state,courses);
  else if(view==='author')authorScreen(box,storage);

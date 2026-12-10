@@ -143,3 +143,64 @@
 .gm-chip-strong,.gm-late{background:#c4a36a;color:#1c1915;border-color:#c4a36a}
 .gm-node.current{background:#f3e6d4;border-color:#c4a36a}
 .gm-node.done .gm-node-num,.gm-node.current .gm-node-num{background:#c4a36a;color:#1c1915}
+
+/* ——— Explicar primero (2026-12-10): por qué, bloques tocables, plantilla ——— */
+.gm30-steps{flex-wrap:wrap}
+.gm30-step{flex:1 1 17%;font-size:10.5px}
+.gm30-why{display:grid;gap:5px;padding:15px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--ac-line)}
+.gm30-why p{margin:0;font-size:15px;line-height:1.55;color:rgba(235,235,245,.85)}
+.gm30-blocks{display:flex;flex-wrap:wrap;gap:8px}
+.gm30-block{display:grid;gap:2px;justify-items:start;text-align:left;padding:11px 13px;border-radius:16px;border:1px solid var(--ac-line);background:var(--ac-panel);color:#f5f5f7;cursor:pointer;animation:gm30-block-in .45s var(--ease,ease) both;transition:transform .15s,border-color .15s,background .15s}
+.gm30-block:active{transform:scale(.97)}
+.gm30-block.now{background:#fff;color:#000;border-color:#fff}
+.gm30-block strong{font-size:17px;letter-spacing:-.01em}
+.gm30-block-es{font-size:13px;font-weight:650;opacity:.85}
+.gm30-block-sound{font-size:12px;font-weight:700;letter-spacing:.04em;opacity:.6}
+@keyframes gm30-block-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.gm30-block-note{margin:0;font-size:14.5px;line-height:1.55;color:rgba(235,235,245,.85);min-height:44px}
+.gm30-literal{display:grid;gap:3px;padding:15px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--ac-line)}
+.gm30-literal p{margin:0 0 8px;font-size:15px;line-height:1.5;color:rgba(235,235,245,.9)}
+.gm30-literal p:last-child{margin-bottom:0}
+.gm30-soundline{font-weight:700;letter-spacing:.02em}
+.gm30-template{display:grid;gap:6px;padding:17px 16px;border-radius:18px;background:#fff;color:#000}
+.gm30-template strong{font-size:19px;letter-spacing:-.015em;line-height:1.3}
+.gm30-template p{margin:0;font-size:14.5px;line-height:1.55;color:#333}
+@media (prefers-reduced-motion:reduce){.gm30-block{animation:none}.gm30-in{animation:none}}
+
+/* ——— Capa cinematográfica (2026-12-10): escena, cartel, mentor, subtítulos ——— */
+.gm30-card{color:#f5f5f7}
+.gm30-title,.gm30-structure strong{color:#fff}
+.gm30-back,.gm30-chip{background:#1c1c1e;color:#f5f5f7;border-color:rgba(255,255,255,.18)}
+.gm30-chip.gm30-xp{background:#fff;color:#000}
+.gm30-step{background:#e9e2d4;color:#6b6252}
+.gm30-step.done{background:#3a3a3c;color:#fff}
+.gm30-step.now{background:#111;color:#fff}
+.gm30-block{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16)}
+.gm30-scene{position:relative;margin:-22px -18px 2px;padding:16px 18px 14px;overflow:hidden;border-bottom:3px solid #000}
+.gm30-scene::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.gm30-skyline{position:absolute;left:0;right:0;bottom:0;height:64px;opacity:.5;background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.85) 0 26px,transparent 26px 34px,rgba(0,0,0,.7) 34px 52px,transparent 52px 63px,rgba(0,0,0,.9) 63px 84px,transparent 84px 96px);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 55%);mask-image:linear-gradient(180deg,transparent 0,#000 55%);
+  animation:gm30-parallax 26s ease-in-out infinite alternate}
+@keyframes gm30-parallax{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+.gm30-slug{position:relative;z-index:1;display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.18em;color:rgba(255,255,255,.85);background:rgba(0,0,0,.45);padding:5px 9px;border-radius:6px}
+.gm30-mentor{position:relative;z-index:1;display:flex;gap:12px;align-items:flex-end;margin-top:10px}
+.gm30-mentor-face{width:74px;height:92px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));animation:gm30-breathe 3.6s ease-in-out infinite}
+@keyframes gm30-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.gm30-mentor-line{margin:0 0 8px;max-width:240px;padding:10px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.94);color:#111;font-size:13.5px;line-height:1.45;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.gm30-poster{display:grid;gap:5px;padding:16px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18)}
+.gm30-poster-kicker{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:rgba(255,255,255,.65)}
+.gm30-poster-title{font-size:26px;letter-spacing:-.02em;color:#fff;line-height:1.1}
+.gm30-poster-open{margin:0;font-size:15px;line-height:1.55;color:rgba(235,235,245,.88)}
+.gm30-poster-who{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.6)}
+.gm30-subs{display:grid;gap:1px;justify-items:center;text-align:center;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.82);border:1px solid rgba(255,255,255,.14)}
+.gm30-subs strong{font-size:16px;color:#fff}
+.gm30-subs span{font-size:13.5px;color:#ffd98a}
+.gm30-subs-in{animation:gm30-sub-in .35s var(--ease,ease)}
+@keyframes gm30-sub-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.gm30-cliff{display:grid;gap:5px;padding:15px 16px;border-radius:18px;background:#000;border:1px solid rgba(255,255,255,.22)}
+.gm30-cliff p{margin:0;font-size:15.5px;line-height:1.55;color:#fff;font-weight:600}
+.gm-act-head{margin:16px 2px 2px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ac-muted)}
+.gm-node .gm-node-num{background:linear-gradient(160deg,#3a3a3c,#141416);color:#fff}
+.gm-node.done .gm-node-num{background:#fff;color:#000}
+@media (prefers-reduced-motion:reduce){.gm30-skyline,.gm30-mentor-face,.gm30-subs-in{animation:none}}

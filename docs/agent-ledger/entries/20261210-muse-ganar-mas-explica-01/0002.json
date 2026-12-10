@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "task": "20261210-muse-ganar-mas-explica-01",
+  "seq": 2,
+  "time": "2026-12-10T16:51:09Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "376cc6981ca3c07e2deb3ae755b8c9c0595c8c3b99c32388d89149675fb4b9e7",
+  "branch": "agent/muse/ganar-mas-explica-primero-01",
+  "base": "b88363bac748c295b7fa861b878acef74c1ebaa0",
+  "summary": "Ganar Mas: explicar primero (deconstruccion de las 150 frases, plantilla, comprension suave, andamio; Decide/examen al final) + capa cinematografica Temporada 1 (4 actos, episodios, personajes recurrentes, Kelffren mentor, consecuencias, anticipacion). Auditor pedagogico mecanico en 0 violaciones.",
+  "paths": [
+    "site/academy/ganar-mas-explica.mjs",
+    "site/academy/ganar-mas-cine.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-days.mjs",
+    "site/academy/ganar-mas-premium.css",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "site/academy/ganar-mas-ui.mjs",
+    "tests/ganar-mas-explica.test.mjs",
+    "tests/ganar-mas-premium-browser.py",
+    "docs/GANAR-MAS-AUDITORIA.md",
+    "docs/KELO-INGLES-GANAR-MAS.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-ganar-mas-explica-01/"
+  ],
+  "changes": [
+    "Nuevo orden de leccion en 30 dias",
+    "21 opciones Decide/examen reescritas con vocabulario ya explicado",
+    "Temporada 1 cinematografica completa",
+    "Cache-bust explica-1"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-explica.test.mjs tests/ganar-mas-30.test.mjs tests/ganar-mas.test.mjs",
+      "result": "PASS",
+      "evidence": "28/28, auditor pedagogico 0 violaciones con caso roto cazado"
+    },
+    {
+      "command": "Chromium 390x844 recorrido dia 1 completo nuevo orden",
+      "result": "PASS",
+      "evidence": "hook+por que, frases, piezas, plantilla, suave sin reloj, voz 100, andamio, decide con reloj, examen, XP/SRS, sin errores ni desborde"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-ganar-mas-premium-30/0002",
+    "20261210-muse-voz-afinada-01/0002"
+  ],
+  "next": "Merge a main, verificar blobs post-merge e intocables, verificar Pages con explica-1 y prueba del fundador en iPhone (dia 1 completo)."
+}

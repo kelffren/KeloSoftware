@@ -134,3 +134,82 @@ daño colateral.»
   prístino d1507b7).
 - Límite honesto: la grabación de voz real con micrófono no se puede probar en el entorno de auditoría; se probó
   el flujo con dispositivo simulado y el camino de error sin micrófono. La prueba real es del fundador en su iPhone.
+
+## Auditoría 3 · Pedagógica — «explicar primero, preguntar después» (2026-12-10)
+
+**Causa.** El fundador probó el curso en la app real y lo devolvió con razón: «tú nunca me explicaste
+nada. Me estás preguntando cosas pero nunca me explicaste; tienes que explicarme las cosas primero y el
+por qué, para luego preguntarme. Me preguntas cómo le dices a un cliente "How can I help you today?",
+pero ¿y si yo no sé qué es how, ni can, ni help, ni you? Tienes que deconstruirme eso». El flujo
+publicado (escena → escucha → Decide contra el reloj → voz → examen) examinaba frases que el alumno
+desde cero nunca vio explicadas: escuchar una frase con su traducción no es explicarla.
+
+**Nuevo orden obligatorio de cada lección** (los 30 días, `ganar-mas-player.mjs` +
+`ganar-mas-explica.mjs`): 1 gancho + por qué te sirve hoy → 2 las 5 frases completas con audio normal y
+lento → 3 deconstrucción pieza por pieza de cada frase (bloques tocables que aparecen uno a uno: qué
+significa cada pieza, cómo suena leído en español, el por qué cuando importa, traducción pieza por pieza
+vs. natural y cómo suena junto) → 4 estructura madre como plantilla con huecos y ejemplos armados
+delante del alumno + por qué va en ese orden → 5 comprensión suave sin reloj ni castigo → 6 repetición
+guiada en voz alta (sistema PR #222 intacto: umbral 50, 2 fallos con voz = pasa por constancia) →
+7 práctica con andamio (completar el hueco + ordenar la frase / entrenar el oído) → 8 recién entonces
+Decide contra el reloj → 9 examen sin apuntes. Cero jerga en pantalla: «la palabra que abre la
+pregunta», «la pieza que ofrece ayuda con cortesía».
+
+**Datos.** `ganar-mas-explica.mjs`: glosario de las 200 palabras de las 150 frases (significado en
+español cotidiano, sonido y por qué), bloques que se enseñan como una pieza (`looking for`,
+`would like`, `there is`…), y por día: el por qué en su vida (30–60 palabras), plantilla con huecos,
+ejemplos armados solo con palabras ya explicadas y el por qué del orden. Ejemplo día 1:
+`Hello! How can I help you today?` = hello (hola) · how (cómo, la palabra que abre la pregunta) ·
+can (puedo; aquí ofrece ayuda con cortesía) · I (yo) · help (ayudar) · you (a ti/usted, va después de
+la acción) · today (hoy, suena tu-DÉI).
+
+**Auditor pedagógico mecánico** (`auditCourse()`, en la suite: `tests/ganar-mas-explica.test.mjs`).
+Recorre los 30 días en orden y verifica que ningún paso de pregunta (voz, Decide y examen generado,
+opciones incluidas) use una palabra inglesa no explicada antes en la misma lección o en una anterior;
+que las 150 frases se deconstruyan completas; que cada día traiga por qué, plantilla y ejemplos; y que
+no haya jerga. La prueba incluye un caso roto a propósito («It is raining» como opción del día 1) para
+demostrar que el auditor caza violaciones y no es un sello vacío.
+
+**Violaciones encontradas en la primera pasada y corregidas** (21 opciones de Decide/examen reescritas
+con vocabulario ya explicado, sin cambiar la respuesta correcta ni el sentido): día 1 «See you
+tomorrow»/«It is raining»/«Where is the gift?»/«How old are you?» preguntaban palabras de días
+posteriores o nunca enseñadas; día 2 «Good night», «Nice to meet you too» (too sin explicar) y «How much
+is it?» (del día 3); día 3 «The total is Friday»; día 4 «Good morning» y «Give sandwich now»; día 11
+«Good night»; día 12 «I am the manager»; día 13 «You are a thief!»; día 14 «Can you pay me?» (pay es del
+día 24); días 18/19/22/23/24/25/26/27/28/29 distractores con palabras nunca enseñadas (bad, stupid,
+know, buy, free, quit, calm down, wrong, plan, who, maybe/never). Resultado final del auditor:
+**0 violaciones en los 30 días**.
+
+**Límite honesto.** La deconstrucción es por bloques con sonido leído en español (aproximación útil,
+no fonética exacta) y el audio de cada pieza usa el clip de la casa o la voz del dispositivo. La prueba
+real de si ahora se entiende es del fundador en su iPhone, día 1 completo.
+
+## Auditoría 4 · Cinematográfica — «una experiencia cinematográfica» (2026-12-10)
+
+**Orden.** Sobre el nuevo orden explicar→practicar→examinar, el fundador pidió: «ahora intenta crearme
+una experiencia cinematográfica». Revisión aplicada: ¿se siente una serie que quieres seguir mañana o
+una app con decoración? Si parece decoración, no firma.
+
+**Lo construido** (`ganar-mas-cine.mjs` + reproductor + ruta): los 30 días son la **Temporada 1** en
+4 actos (Llegar / El trabajo / Tu vida / Ganar más; finales de acto en 7/14/21/30). Cada día es un
+**episodio con título de cartel** («El cliente que entra», «El cheque corto», «El aumento», «Diez
+minutos»), apertura en frío, slugline de guion (INT. LA TIENDA — MAÑANA), escena visual por lugar
+(luz/ambiente de Nueva York con gradientes, skyline con parallax suave, viñeta) y cierre con
+anticipación del siguiente episodio. **Personajes que vuelven con memoria**: Mrs. Johnson (días
+1/3/7/21/30), Mr. Carter (2/6/11/13/14/24/30), Ana (10/12/20/26/27), Mr. Brooks (14→15→30) y Kelffren
+como mentor que reacciona en cada paso con sus expresiones reales del repo
+(`kelffren-alfa/expresiones-lite/`: saluda, escucha, **congela el momento para desarmar la frase**,
+señala la plantilla, anima tu voz, apura en la decisión, celebra el episodio). Las decisiones contra el
+reloj son **decisiones de la historia con consecuencia inmediata** (Mrs. Johnson sonríe y se queda / se
+va; Mr. Carter aprueba / la escena se rebobina). Subtítulos EN/ES sincronizados al sonar la frase.
+Ruta como **mapa de episodios** por actos con «Continuar viendo · Ep. N». Movimiento suave y estímulo
+frecuente sin flashes ni sonidos estridentes; `prefers-reduced-motion` lo apaga todo.
+
+**Veredicto de la revisión cinematográfica: FIRMADA, con límite honesto.** Se siente serie y no
+decoración porque la historia avanza de verdad (primer cliente → primer trabajo → negociación → aumento
+→ conversación de 10 minutos), los personajes recuerdan y vuelven, cada episodio termina queriendo ver
+el siguiente y la explicación vive dentro de la escena (Kelffren congela el momento), no como pared de
+texto. Límite: las escenas son luz/ambiente web (gradientes, skyline, viñeta) y Kelffren es imagen con
+alfa que respira, no video ni 3D en tiempo real; el salto a escenas en video/3D es trabajo futuro y no
+se promete aquí. Premium/Apple: una idea por pantalla y aire se mantienen; diversión: microhooks entre
+pasos y consecuencia visible; pedagógico: el auditor sigue en 0 violaciones (la capa no pregunta nada).
