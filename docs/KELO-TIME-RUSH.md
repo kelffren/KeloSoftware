@@ -1162,3 +1162,109 @@ Experiencia: el motor nuevo entra con el backend y el cliente nuevo
 con GitHub Pages. Sin migraciones nuevas: el JEFE FINAL y los poderes
 viven en la sala en memoria, como todo el PvP; la persistencia
 best-effort solo añade el daño al jefe dentro de `meta`.
+
+## «Práctica contra IA» — el rival programado de KELO (PvP: Duelo Relámpago + Carrera)
+
+Pedido expreso del fundador (2026-12-10): «agrega un modo de prueba con
+IA — pero no IA de pago, una que programemos». Hasta ahora el PvP solo se
+podía probar contra otra persona; con este modo, el fundador (y cualquier
+jugador) puede **probar y jugar el PvP solo**, sin esperar a nadie.
+
+### Qué es y qué NO es
+
+- **ES** un rival virtual con comportamiento **programado por KELO**:
+  perfiles de precisión y velocidad escritos a mano en
+  `src/pvp/bot.mjs`, con variación aleatoria. Vive en el mismo servidor
+  (Render) que el resto del PvP y juega por las mismas rutas del motor.
+- **NO es** un modelo de lenguaje, ni llama a ninguna API externa, ni
+  cuesta un centavo: $0 por partida, $0 por mes, sin claves de terceros.
+- El bot juega **con las reglas de todos**: entra como segundo jugador de
+  una sala normal (`createPracticeRoom` en `src/pvp/engine.mjs`), gana y
+  usa poderes, vive los eventos sorpresa, pega al JEFE FINAL, reacciona
+  (😤🔥👏😅) y puede ganar o perder una muerte súbita. Su conductor
+  (`attachBotDriver`) responde llamando a la MISMA `engine.answer` que
+  usa un humano desde su teléfono: no hay atajos ni trampas de motor.
+- El token del bot **nunca sale del servidor**: la respuesta de
+  `POST /pvp-api/practice` solo trae el token del humano y la ficha
+  pública del rival.
+
+### Los tres niveles (perfiles)
+
+| Nivel | Personaje | Precisión base | Responde en | Usa poderes | Reacciona |
+|---|---|---|---|---|---|
+| `tito` | 🐢 **Tito el Tranquilo** — «Sin prisa, pero sin pausa» | ~55 % | 2,5–4,2 s | 30 % de las veces | 15 % |
+| `vecina` | 😤 **La Vecina Competitiva** — «¡A mí no me gana cualquiera!» | ~70 % | 1,5–3,0 s | 70 % | 35 % |
+| `leyenda` | 👑 **KELO-BOT Leyenda** — «Modo leyenda: activado» | ~85 % | 0,9–1,8 s | 90 % | 50 % |
+
+La precisión y los tiempos son los de la ficha que el jugador ve al
+elegir nivel en el selector («🤖 Practicar contra la IA», tercera tarjeta
+del formulario, junto a Duelo y Carrera; el modo elegido arriba —Duelo
+60 s o Carrera 45 s— también manda en la práctica).
+
+### Ajustes «humanos», declarados (sin trampas ocultas)
+
+La precisión base se ajusta por pregunta y por momento, y **todo está
+declarado** en la ficha del selector y en `effectiveAccuracy` (bot.mjs):
+
+- **Escucha cuesta más**: las preguntas de solo audio bajan la precisión
+  ×0,9 — a todos los niveles, como a cualquier humano.
+- **Frases largas**: ×0,95.
+- **Fatiga**: en el último tercio de la partida, −0,03.
+- **Rubber-band SUAVE**: si el bot va perdiendo por más de 300 puntos,
+  aprieta +0,05; si va ganando por más de 300, afloja −0,05. Mantiene la
+  partida interesante en los dos sentidos, sin convertir al bot en un
+  tramposo: su precisión efectiva nunca sale del rango 0,05–0,97 y
+  sigue fallando según su nivel.
+- Cuando «no sabe» una respuesta, elige una incorrecta **plausible**
+  (baraja las falsas y toma la primera), sin patrones fijos. En ESPEJO
+  juega al revés, como manda el evento: quien sabe, evita la correcta.
+
+### Flujo (pensado para probar solo)
+
+1. Selector → tarjeta del nivel → «🤖 Practicar contra la IA».
+2. La sala nace con el bot **ya dentro y listo** (sin invitación de
+   15 min, sin enlace, sin token de invitado): el lobby dice «El rival
+   ya está aquí» y basta pulsar **«¡Estoy listo!»** para la cuenta atrás.
+3. Durante la partida y en resultados se ve el distintivo **🤖 PRÁCTICA**
+   (y el avatar emoji grande del bot en el VS/HUD, como cualquier rival).
+4. Resultados: CTA principal **«⚔️ Ahora reta a un amigo de verdad»** y
+   secundario **«🤖 Otra práctica»** (la revancha la decide solo el
+   humano: el bot «vota» solo y vuelve listo al instante).
+5. La práctica se guarda en **Mis batallas** con su marca 🤖, pero **no**
+   alimenta las series contra humanos, ni «Tus rivales», ni los récords
+   personales (cuenta aparte en su propio contador de prácticas).
+
+El bot **nunca abandona**: el motor lo exime del cierre por inactividad
+(si el humano sigue, la sala sigue; si el humano se va 45 s, la partida
+se cierra como siempre). Tampoco puede entrar un tercero: la sala de
+práctica no registra ninguna invitación en el índice.
+
+### Pruebas
+
+`tests/pvp-bot.test.mjs` — **16/16**, con reloj falso y semillas fijas:
+
+- Perfiles y números declarados; `decideAnswer` determinista, tiempos en
+  rango y precisión **medida** en 500 decisiones dentro de ±0,07 por nivel.
+- `effectiveAccuracy` número a número (escucha, frase, fatiga, rubber-band).
+- Partidas completas con el conductor: Duelo ganado y perdido por el
+  humano, Carrera en paralelo, y el bot **usando sus poderes** al ganarlos.
+- Muerte súbita contra el bot (empate vivo → desempate → el bot gana) y
+  revancha decidida solo por el humano.
+- El bot nunca abandona (50 s sin sondeos suyos: la sala sigue viva).
+- HTTP: `POST /pvp-api/practice` crea y el bot responde solo; nivel/modo
+  inválidos → 400; el token del bot no aparece en la respuesta.
+- `exp.mjs`: la práctica entra en el historial marcada y no toca series
+  ni récords contra humanos.
+
+Total del PvP tras este paquete: **91/91** (75 anteriores intactas + 16).
+
+### Despliegue
+
+**El mismo Manual Deploy de Render pendiente lo activa TODO.** No hace
+falta ninguna migración nueva ni variable de entorno: la persistencia
+best-effort existente guarda las prácticas marcadas con
+`meta.practice`/`meta.botLevel` si la tabla está. En cuanto el fundador
+haga ese único despliegue (`kelo-software-inbox` → Deploy latest
+commit), podrá **probar él solo** el Duelo, la Carrera, los poderes, los
+eventos, el Jefe Final y la muerte súbita contra Tito, la Vecina o la
+Leyenda — sin necesitar a una segunda persona con otro teléfono.

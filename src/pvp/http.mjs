@@ -14,6 +14,13 @@
 //   POST /pvp-api/rooms                  {name, clientKey?, mode?}
 //        → {roomId, playerToken, inviteToken, expiresAt, role:'host', mode}
 //        mode: 'battle' (default, 60 s) | 'race' (carrera, 45 s). Otro → 400.
+//   POST /pvp-api/practice               {name, mode?, level?, cry?}
+//        → {roomId, playerToken, role:'host', mode, practice:true, botLevel,
+//           bot:{name, emoji, cry}}
+//        Práctica contra la IA PROGRAMADA de KELO (bot.mjs): sin invitación,
+//        el rival virtual ya está dentro y listo. level: 'tito' (🐢) |
+//        'vecina' (😤, default) | 'leyenda' (👑). Nivel inválido → 400.
+//        El token del bot NUNCA sale del servidor: lo usa el conductor.
 //   GET  /pvp-api/invite/:token          → {hostName, hostAvatar, state, mode, expiresAt}
 //   POST /pvp-api/invite/:token/join     {name, clientKey?}
 //        → {roomId, playerToken, role:'guest', hostName}
@@ -37,6 +44,7 @@
 // ============================================================================
 
 import { createPvpEngine, PvpError } from './engine.mjs';
+import { botProfile, attachBotDriver } from './bot.mjs';
 
 const RATE_LIMIT = 10;              // creaciones + uniones por IP…
 const RATE_WINDOW_MS = 10 * 60e3;   // …cada 10 minutos
@@ -69,9 +77,12 @@ function cleanCry(raw) {
  * @param {Function} [opts.persist] async (fila) => void. Best-effort: guarda
  *        el resultado en Supabase si la tabla existe. Si falla, el juego sigue.
  * @param {Function} [opts.now] Reloj inyectable (tests).
+ * @param {object} [opts.bot] Inyección del conductor del bot para tests:
+ *        { schedule(fn,ms), rng(), now() }. En producción no se pasa nada:
+ *        el bot piensa con setTimeout y Math.random de verdad.
  * @returns {{engine: object}} El motor, por si se quieren leer métricas.
  */
-export function mountPvp(app, { corpus, persist, now } = {}) {
+export function mountPvp(app, { corpus, persist, now, bot } = {}) {
   const engine = createPvpEngine({ corpus, now });
   const hitsByIp = new Map(); // ip -> [timestamps]
 
@@ -106,6 +117,9 @@ export function mountPvp(app, { corpus, persist, now } = {}) {
         rematch: r.rematchCount > 0,
         meta: {
           reason: r.reason,
+          // Práctica contra IA: marcada para no mezclarla con duelos reales.
+          practice: r.practice ?? false,
+          botLevel: r.botLevel ?? null,
           rematchCount: r.rematchCount,
           hostHits: r.host.hits, guestHits: r.guest.hits,
           hostAnswered: r.host.answered, guestAnswered: r.guest.answered,
@@ -160,6 +174,35 @@ export function mountPvp(app, { corpus, persist, now } = {}) {
       mode: typeof req.body?.mode === 'string' ? req.body.mode : undefined,
       cry: cleanCry(req.body?.cry),
     });
+  }));
+
+  // --- Práctica contra la IA programada ------------------------------------
+  // Sin invitación: la sala nace con el bot dentro y listo, y su conductor
+  // empieza a jugar en cuanto el humano pulse «Listo». Mismo rate limit
+  // que crear salas: practicar es gratis, pero no infinito por IP.
+  app.post('/pvp-api/practice', route((req) => {
+    rateLimited(req);
+    const level = typeof req.body?.level === 'string' ? req.body.level : 'vecina';
+    const profile = botProfile(level);
+    if (!profile) {
+      throw new PvpError('nivel_invalido', 400, 'Nivel de práctica no válido: elige Tito 🐢, la Vecina 😤 o KELO-BOT Leyenda 👑.');
+    }
+    const created = engine.createPracticeRoom(cleanName(req.body?.name), {
+      mode: typeof req.body?.mode === 'string' ? req.body.mode : undefined,
+      botLevel: profile.id,
+      botName: profile.name,
+      botCry: profile.cry,
+      botAvatar: profile.emoji,
+      cry: cleanCry(req.body?.cry),
+    });
+    attachBotDriver(engine, created.roomId, created.botToken, {
+      profile, corpus,
+      rng: bot?.rng, schedule: bot?.schedule, now: bot?.now ?? now,
+    });
+    // El token del bot se queda en el servidor: la respuesta solo trae lo
+    // del humano y la ficha pública del rival programado.
+    const { botToken: _secreto, ...pub } = created;
+    return { ...pub, bot: { name: profile.name, emoji: profile.emoji, cry: profile.cry } };
   }));
 
   app.get('/pvp-api/invite/:token', route((req) => engine.invitePreview(req.params.token)));

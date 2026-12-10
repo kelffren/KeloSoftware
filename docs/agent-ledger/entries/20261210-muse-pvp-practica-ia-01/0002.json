@@ -1,0 +1,43 @@
+{
+  "task": "20261210-muse-pvp-practica-ia-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/time-rush-practica-ia-01",
+  "base": "e0e4ce53558e2647283d72f19cbf694f943dd3c9",
+  "summary": "Práctica contra IA completa: el bot juega por las mismas reglas; suites 91/91",
+  "paths": [
+    "docs/KELO-TIME-RUSH.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/exp.mjs",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "src/pvp/bot.mjs",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "tests/pvp-bot.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-pvp-practica-ia-01/"
+  ],
+  "changes": [
+    "src/pvp/bot.mjs: perfiles + conductor con reloj inyectable",
+    "engine.mjs: createPracticeRoom y exenciones del bot",
+    "http.mjs: POST /pvp-api/practice",
+    "cliente: tarjeta de práctica, distintivo y CTA a desafío real",
+    "tests/pvp-bot.test.mjs: 16 pruebas"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test (6 suites PvP)",
+      "result": "PASS",
+      "evidence": "91/91: 75 previas intactas + 16 del bot"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador: Manual Deploy Render y a probar el PvP solo contra la IA",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T07:09:21.000Z",
+  "previous": "6cc0c0e6957bed15d3825a480d064cfb7645eae14fff7a8f050404b69df7c180"
+}

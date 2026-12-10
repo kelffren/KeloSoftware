@@ -1,0 +1,31 @@
+{
+  "task": "20261210-muse-pvp-practica-ia-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/time-rush-practica-ia-01",
+  "base": "e0e4ce53558e2647283d72f19cbf694f943dd3c9",
+  "summary": "Modo práctica contra IA programada: 3 perfiles de rival virtual en el servidor, $0, sin IA de pago",
+  "paths": [
+    "docs/KELO-TIME-RUSH.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/exp.mjs",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "src/pvp/bot.mjs",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "tests/pvp-bot.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-pvp-practica-ia-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "bot.mjs + createPracticeRoom + HTTP practice + cliente + tests + PR/merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T07:09:21.000Z",
+  "previous": null
+}

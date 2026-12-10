@@ -84,7 +84,10 @@ export function milestonesStatus(history) {
  * @param {Storage} storage
  * @param {{at:number, mode:string, rival:string, myScore:number, rivalScore:number,
  *          outcome:'win'|'lose'|'draw', bestCombo?:number, suddenDeath?:boolean,
- *          mistakes?:Array}} entry
+ *          mistakes?:Array, practice?:boolean}} entry
+ *          `practice:true` = partida contra la IA programada: entra en el
+ *          historial MARCADA, pero NO alimenta la serie contra ese rival
+ *          (las series son contra humanos) ni los récords personales.
  * @returns {{history:Array, series:object, newMilestones:Array}}
  */
 export function recordMatch(storage, entry) {
@@ -97,17 +100,22 @@ export function recordMatch(storage, entry) {
     outcome: ['win', 'lose', 'draw'].includes(entry.outcome) ? entry.outcome : 'lose',
     bestCombo: entry.bestCombo | 0,
     suddenDeath: !!entry.suddenDeath,
+    practice: !!entry.practice,
     mistakes: Array.isArray(entry.mistakes) ? entry.mistakes.slice(0, 20) : [],
   };
   const history = [clean, ...loadHistory(storage)].slice(0, MAX_HISTORY);
   saveJSON(storage, HISTORY_KEY, history);
 
+  // Serie contra el rival: SOLO partidas contra humanos. La práctica se
+  // devuelve tal cual estaba la serie, sin tocarla.
   const all = loadSeries(storage);
   const s = { w: 0, l: 0, d: 0, ...(all[clean.rival] ?? {}) };
-  if (clean.outcome === 'win') s.w++; else if (clean.outcome === 'lose') s.l++; else s.d++;
-  s.lastAt = clean.at;
-  all[clean.rival] = s;
-  saveJSON(storage, SERIES_KEY, all);
+  if (!clean.practice) {
+    if (clean.outcome === 'win') s.w++; else if (clean.outcome === 'lose') s.l++; else s.d++;
+    s.lastAt = clean.at;
+    all[clean.rival] = s;
+    saveJSON(storage, SERIES_KEY, all);
+  }
 
   const seen = new Set(loadJSON(storage, MILESTONE_SEEN_KEY, []));
   const newMilestones = milestonesStatus(history).filter((m) => m.done && !seen.has(m.id));
@@ -133,12 +141,18 @@ export function frequentRivals(storage) {
     .sort((a, b) => b.games - a.games || b.lastAt - a.lastAt);
 }
 
-/** Récords personales, global y por modalidad, calculados del historial. */
+/**
+ * Récords personales, global y por modalidad, calculados del historial.
+ * Las prácticas contra la IA cuentan APARTE (bucket `practice`): ganarle
+ * a Tito no infla tu récord contra humanos, pero tu progreso practicando
+ * también merece verse.
+ */
 export function personalRecords(history) {
   const blank = () => ({ games: 0, wins: 0, losses: 0, draws: 0, bestScore: 0, bestCombo: 0 });
-  const rec = { ...blank(), byMode: { battle: blank(), race: blank() } };
+  const rec = { ...blank(), byMode: { battle: blank(), race: blank() }, practice: blank() };
   for (const e of history) {
-    for (const bucket of [rec, rec.byMode[e.mode === 'race' ? 'race' : 'battle']]) {
+    const buckets = e.practice ? [rec.practice] : [rec, rec.byMode[e.mode === 'race' ? 'race' : 'battle']];
+    for (const bucket of buckets) {
       bucket.games++;
       if (e.outcome === 'win') bucket.wins++; else if (e.outcome === 'lose') bucket.losses++; else bucket.draws++;
       bucket.bestScore = Math.max(bucket.bestScore, e.myScore | 0);

@@ -34,7 +34,18 @@ const RECORDED_KEY = 'kelo-pvp-recorded-fin';
 /** Grupo de WhatsApp de la academia (el mismo del flujo de la Biblioteca). */
 const ACADEMY_GROUP_URL = 'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7';
 /** Versión visible en el pie del PvP: soporte sin adivinar qué build corre. */
-const EXP_BUILD = 'fun-2026.12.10 · v1.2-fun';
+const EXP_BUILD = 'bot-2026.12.10 · v1.3-bot';
+/**
+ * Niveles del rival PROGRAMADO (modo práctica): los perfiles de verdad
+ * (precisión/velocidad) viven en el servidor (src/pvp/bot.mjs); aquí solo
+ * se pinta la ficha honesta para elegir. Nada de IA de pago: es un
+ * jugador virtual programado por KELO, y se dice tal cual.
+ */
+const BOT_LEVELS = [
+  { id: 'tito', emoji: '🐢', name: 'Tito el Tranquilo', desc: 'Acierta ~55% y piensa 2,5–4 s por pregunta. Para calentar y aprender el juego.' },
+  { id: 'vecina', emoji: '😤', name: 'La Vecina Competitiva', desc: 'Acierta ~70%, ritmo humano (1,5–3 s) y usa sus poderes. El examen justo.' },
+  { id: 'leyenda', emoji: '👑', name: 'KELO-BOT Leyenda', desc: 'Acierta ~85% y responde en 0,9–1,8 s. Para cuando te creas mucho.' },
+];
 const FUN_CRY_KEY = 'kelo-pvp-cry';
 /** Poderes (los valida el servidor): nombre e icono para botones y avisos. */
 const POWER_META = {
@@ -133,6 +144,8 @@ const S = {
   waitingSince: 0,      // desde cuándo espera el anfitrión (sugerencia a los 60 s)
   recordedFor: null,    // finishedAt ya guardado en el historial local
   rivalTarget: '',      // rival al que se quiere retar desde «Tus rivales»
+  practice: false,      // la sala actual es práctica contra la IA programada
+  botLevel: 'vecina',   // nivel elegido del rival programado
   confirmLeaveUntil: 0, // salida en dos toques: el primero avisa, el segundo sale
   audioHintShown: false,
   blinkTimer: null,
@@ -791,6 +804,32 @@ function screenHostForm() {
         </span>
       </label>
     </fieldset>
+    <fieldset class="pvp-modepick pvp-botpick">
+      <legend class="pvp-label">🤖 Practicar contra la IA</legend>
+      <label class="pvp-modecard pvp-botcard">
+        <input type="radio" name="pvpBotLevel" value="tito" ${S.botLevel === 'tito' ? 'checked' : ''}>
+        <span class="pvp-modecard-body">
+          <b>🐢 Tito el Tranquilo</b>
+          <small>Acierta ~55% y piensa 2,5–4 s por pregunta. Para calentar y aprender el juego.</small>
+        </span>
+      </label>
+      <label class="pvp-modecard pvp-botcard">
+        <input type="radio" name="pvpBotLevel" value="vecina" ${S.botLevel === 'vecina' ? 'checked' : ''}>
+        <span class="pvp-modecard-body">
+          <b>😤 La Vecina Competitiva</b>
+          <small>Acierta ~70%, ritmo humano (1,5–3 s) y usa sus poderes. El examen justo.</small>
+        </span>
+      </label>
+      <label class="pvp-modecard pvp-botcard">
+        <input type="radio" name="pvpBotLevel" value="leyenda" ${S.botLevel === 'leyenda' ? 'checked' : ''}>
+        <span class="pvp-modecard-body">
+          <b>👑 KELO-BOT Leyenda</b>
+          <small>Acierta ~85% y responde en 0,9–1,8 s. Para cuando te creas mucho.</small>
+        </span>
+      </label>
+      <p class="pvp-hint">Rival <b>programado por KELO</b>: no es una IA de pago ni un modelo de lenguaje; es un jugador virtual con la precisión y la velocidad de su ficha. Juega al instante, sin esperar a nadie, y la práctica <b>no cuenta</b> para tus series contra humanos. Su único ajuste, declarado: si va perdiendo por más de 300 aprieta un poco (+5%) y si te va aplastando afloja (−5%).</p>
+      <button type="button" class="pvp-btn secondary" data-act="practice-create">🤖 Practicar contra la IA (modo elegido arriba)</button>
+    </fieldset>
     <label class="pvp-label" for="pvpName">Tu apodo (opcional)</label>
     <input class="pvp-input" id="pvpName" maxlength="24" autocomplete="nickname"
       placeholder="Ej.: Ana" value="${esc(savedName())}">
@@ -831,6 +870,7 @@ async function createRoom() {
     S.playerToken = data.playerToken;
     S.inviteToken = data.inviteToken;
     S.role = 'host';
+    S.practice = false;
     S.rivalWasPresent = false;
     saveSession();
     startLoops();
@@ -855,12 +895,50 @@ async function createRoomQuick(mode) {
   S.playerToken = data.playerToken;
   S.inviteToken = data.inviteToken;
   S.role = 'host';
+  S.practice = false;
   S.modeChoice = mode;
   S.rivalWasPresent = false;
   saveSession();
   startLoops();
   await poll();
   return data;
+}
+
+/**
+ * Crea una PRÁCTICA contra la IA programada: sin invitación ni espera.
+ * El servidor crea la sala con el bot ya dentro y listo; aquí solo falta
+ * que el humano pulse «¡Estoy listo!» en el lobby para que arranque la
+ * cuenta atrás. Modo = el elegido en el formulario; nivel = la tarjeta.
+ */
+async function createPractice() {
+  if (S.busy) return;
+  S.busy = true;
+  const btn = $('[data-act="practice-create"]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Despertando a tu rival programado…'; }
+  const name = EXP.validateNickname($('#pvpName')?.value ?? '').name; // amable: nunca bloquea
+  rememberName(name);
+  const cry = ($('#pvpCry')?.value ?? savedCry()).trim().slice(0, 40);
+  rememberCry(cry);
+  S.modeChoice = S.overlay.querySelector('input[name="pvpMode"]:checked')?.value === 'race' ? 'race' : 'battle';
+  S.botLevel = S.overlay.querySelector('input[name="pvpBotLevel"]:checked')?.value ?? 'vecina';
+  try {
+    const data = await api('/pvp-api/practice', {
+      method: 'POST', body: { name, mode: S.modeChoice, level: S.botLevel, cry }, onWake: showWake,
+    });
+    S.roomId = data.roomId;
+    S.playerToken = data.playerToken;
+    S.inviteToken = null; // no hay enlace que compartir: el rival ya está dentro
+    S.role = 'host';
+    S.practice = true;
+    S.rivalWasPresent = true; // el bot «ya estaba»: sin aviso de «acaba de entrar»
+    saveSession();
+    startLoops();
+    await poll();
+  } catch (e) {
+    logError(e, 'crear práctica');
+    showError(e.message, e.code ?? e.status);
+    if (btn) { btn.disabled = false; btn.textContent = '🤖 Practicar contra la IA (modo elegido arriba)'; }
+  } finally { S.busy = false; }
 }
 
 // --- Flujo invitado ----------------------------------------------------------
@@ -936,6 +1014,7 @@ async function acceptChallenge(inviteToken) {
     S.playerToken = data.playerToken;
     S.inviteToken = null;
     S.role = 'guest';
+    S.practice = false;
     S.rivalWasPresent = true; // el anfitrión ya estaba: no es «acaba de entrar»
     saveSession();
     startLoops();
@@ -1018,9 +1097,10 @@ function screenLobby(view) {
   const rivalLeft = view.rival?.left
     ? '<p class="pvp-notice">👋 Tu rival se fue… si vuelve a entrar, el enlace sigue vivo hasta que caduque.</p>' : '';
   show(`<div class="pvp-card">
-    <p class="pvp-kicker">${waitingGuest ? 'Sala creada' : '¡Rival en la sala!'} · ${meta.icon} ${esc(meta.name)} ${meta.seconds}s</p>
-    <h2 class="pvp-title" style="font-size:30px">${waitingGuest ? 'Esperando a tu amigo…' : 'Prepárense…'}</h2>
+    <p class="pvp-kicker">${view.practice ? '🤖 PRÁCTICA · ' : ''}${waitingGuest ? 'Sala creada' : '¡Rival en la sala!'} · ${meta.icon} ${esc(meta.name)} ${meta.seconds}s</p>
+    <h2 class="pvp-title" style="font-size:30px">${waitingGuest ? 'Esperando a tu amigo…' : view.practice ? 'El rival ya está aquí' : 'Prepárense…'}</h2>
     ${roomStepsHtml(view)}
+    ${view.practice ? `<p class="pvp-notice">🤖 <b>${esc(view.rival?.name ?? 'Tu rival programado')}</b> ya está dentro y listo: es un rival <b>programado por KELO</b> (sin IA de pago). Pulsa «¡Estoy listo!» y empieza la cuenta atrás. Esta práctica no cuenta para tus series.</p>` : ''}
     ${recLine}${rivalLeft}
     <div class="pvp-versus${view.you.ready && view.rival?.ready ? ' clash' : ''}">
       ${playerCard(S.role === 'host' ? view.you : view.rival, 'Anfitrión', '…', S.role === 'guest')}
@@ -1029,8 +1109,10 @@ function screenLobby(view) {
     </div>
     <p class="pvp-fair">⚖️ Mismo mazo para los dos · Reloj del servidor · Sin trampas</p>
     <ol class="pvp-steps3">
-      <li>👋 Tu amigo entra con el enlace, sin registro.</li>
-      <li>✅ Los dos tocáis «¡Estoy listo!».</li>
+      ${view.practice
+        ? '<li>🤖 El rival es un programa de KELO: precisión y velocidad según su nivel.</li>'
+        : '<li>👋 Tu amigo entra con el enlace, sin registro.</li>'}
+      <li>✅ ${view.practice ? 'Tú tocas «¡Estoy listo!» (él ya lo está).' : 'Los dos tocáis «¡Estoy listo!».'}</li>
       <li>${meta.icon} ${meta.seconds} s de ${view.mode === 'race' ? 'carrera' : 'preguntas'}: gana el conocimiento.</li>
     </ol>
     ${shareBlock}${readyBlock}
@@ -1067,6 +1149,7 @@ function screenBattle(view) {
   S.fun = freshFun(); // diversión: tiempos, objetivos, jefe y reacciones
   S.pose = '';
   show(`<div class="pvp-card pvp-battlecard" style="padding-top:18px">
+    ${view.practice ? '<p class="pvp-practicebadge">🤖 PRÁCTICA · rival programado · no cuenta para tus series</p>' : ''}
     <div class="pvp-vignette" data-vignette aria-hidden="true"></div>
     <div class="pvp-hud">
       <div class="pvp-scores">
@@ -1707,7 +1790,7 @@ function screenResults(view) {
 
   const isRace = r.mode === 'race' || view.mode === 'race';
   show(`<div class="pvp-card">
-    <p class="pvp-kicker" style="text-align:center">${isRace ? '🏁 Carrera Time Rush terminada' : '⚔️ Duelo Relámpago terminado'}</p>
+    <p class="pvp-kicker" style="text-align:center">${r.practice ? '🤖 PRÁCTICA contra la IA programada · ' : ''}${isRace ? '🏁 Carrera Time Rush terminada' : '⚔️ Duelo Relámpago terminado'}</p>
     <span class="pvp-trophy" aria-hidden="true">${draw ? '🤝' : iWon ? '🏆' : '💪'}</span>
     <h2 class="pvp-title" style="text-align:center">${title}</h2>
     <p class="pvp-lede" style="text-align:center">${esc(subtitle)}</p>
@@ -1746,8 +1829,9 @@ function screenResults(view) {
     </table>
     <p class="pvp-expiry">Practicaste ${me.practiced.length} palabras y oraciones en esta ${isRace ? 'carrera' : 'partida'}.</p>
     ${!iWon && !draw ? `<button type="button" class="pvp-btn" data-act="mistakes">📚 Repasar mis errores (${me.mistakes.length})</button>` : ''}
+    ${r.practice ? '<button type="button" class="pvp-btn" data-act="challenge">⚔️ Ahora reta a un amigo de verdad</button>' : ''}
     <button type="button" class="pvp-btn" data-act="rematch" ${view.you.rematchVote ? 'disabled' : ''}>
-      ${view.you.rematchVote ? 'Esperando la revancha de tu rival…' : iWon ? '🔁 ¡Otra, otra!' : '🔁 Revancha'}</button>
+      ${view.you.rematchVote ? (r.practice ? 'Preparando otra práctica…' : 'Esperando la revancha de tu rival…') : r.practice ? '🤖 Otra práctica' : iWon ? '🔁 ¡Otra, otra!' : '🔁 Revancha'}</button>
     <p class="pvp-expiry" data-rematch-status>${view.rival?.rematchVote && !view.you.rematchVote ? '¡Tu rival quiere revancha!' : ''}</p>
     ${iWon || draw ? `<button type="button" class="pvp-btn secondary" data-act="mistakes">📚 Repasar mis errores (${me.mistakes.length})</button>` : ''}
     ${mistakes}
@@ -1757,7 +1841,7 @@ function screenResults(view) {
     <button type="button" class="pvp-btn secondary" data-act="share-result">📲 Compartir resultado por WhatsApp</button>
     <button type="button" class="pvp-btn secondary" data-act="copy-card">📋 Copiar tarjeta de resultado</button>
     <button type="button" class="pvp-btn secondary" data-act="share-back">🔁 Desafiar de vuelta (sala nueva)</button>
-    <button type="button" class="pvp-btn secondary" data-act="challenge">⚔️ Invitar a otro amigo</button>
+    ${r.practice ? '' : '<button type="button" class="pvp-btn secondary" data-act="challenge">⚔️ Invitar a otro amigo</button>'}
     <button type="button" class="pvp-btn ghost" data-act="history">🏅 Mis batallas</button>
     <button type="button" class="pvp-btn ghost" data-act="close">Volver a Time Rush</button>
     ${convert}
@@ -1790,7 +1874,7 @@ function screenHistory() {
   const rows = history.length ? history.map((e) => `
     <li class="pvp-hrow">
       <span>${outcomeIcon(e.outcome)}</span>
-      <span class="pvp-hmain"><b>${esc(e.rival)}</b> · ${modeName(e.mode)}${e.suddenDeath ? ' · 💥 muerte súbita' : ''}
+      <span class="pvp-hmain"><b>${esc(e.rival)}</b> · ${modeName(e.mode)}${e.practice ? ' · 🤖 práctica' : ''}${e.suddenDeath ? ' · 💥 muerte súbita' : ''}
         <small>${new Date(e.at).toLocaleDateString()} ${new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></span>
       <b>${e.myScore}–${e.rivalScore}</b>
     </li>`).join('') : '<li class="pvp-hrow"><span>🌱</span><span class="pvp-hmain">Aún no hay batallas guardadas. ¡La primera te espera!</span></li>';
@@ -1812,6 +1896,7 @@ function screenHistory() {
       <span><b>${streak}</b> días seguidos</span>
     </div>
     <p class="pvp-hint">⚔️ Duelo: ${rec.byMode.battle.games} partidas · mejor ${rec.byMode.battle.bestScore} — 🏁 Carrera: ${rec.byMode.race.games} partidas · mejor ${rec.byMode.race.bestScore}</p>
+    ${rec.practice.games ? `<p class="pvp-hint">🤖 Prácticas contra la IA: ${rec.practice.games} partidas · ${rec.practice.wins} victorias · mejor ${rec.practice.bestScore} (aparte: no inflan tus récords contra humanos)</p>` : ''}
     <h3 class="pvp-h3">Hitos</h3>
     <ul class="pvp-hlist">${milestones.map((m) => `<li class="${m.done ? 'done' : ''}">${m.done ? '✅' : '⬜'} ${esc(m.label)}</li>`).join('')}</ul>
     <h3 class="pvp-h3">Tus rivales</h3>
@@ -1833,6 +1918,8 @@ function screenHistory() {
 function applyView(view) {
   const prevState = S.view?.state;
   S.view = view;
+  if (typeof view.practice === 'boolean') S.practice = view.practice;
+  if (view.botLevel) S.botLevel = view.botLevel;
   S.offset = view.serverNow - Date.now();
   // --- Experiencia: título, presencia y avisos de entrada/salida ---
   if (view.state !== prevState) setDocTitle(view.state);
@@ -1944,8 +2031,9 @@ function onResultsShown(view) {
   let already = false;
   try { already = localStorage.getItem(RECORDED_KEY) === String(r.finishedAt); } catch { /* sin storage: manda la marca en memoria */ }
   if (already || S.recordedFor === r.finishedAt) {
-    const rec = sessionRecord(rival.name);
-    if (recordEl) recordEl.textContent = `🗡️ Contra ${rival.name} vas ${rec.w}–${rec.l}${rec.d ? ` (${rec.d} empates)` : ''} en total (este teléfono).`;
+    if (recordEl) recordEl.textContent = r.practice
+      ? '🤖 Práctica guardada en Mis batallas con su marca: no cuenta en series ni en récords contra humanos.'
+      : `🗡️ Contra ${rival.name} vas ${sessionRecord(rival.name).w}–${sessionRecord(rival.name).l}${sessionRecord(rival.name).d ? ` (${sessionRecord(rival.name).d} empates)` : ''} en total (este teléfono).`;
     return;
   }
   S.recordedFor = r.finishedAt;
@@ -1959,9 +2047,12 @@ function onResultsShown(view) {
     outcome: EXP.outcomeOf(r.winner, S.role),
     bestCombo: me.bestCombo,
     suddenDeath: r.winnerReason === 'suddendeath',
+    practice: !!r.practice, // contra la IA: historial sí, serie contra humanos no
     mistakes: me.mistakes,
   });
-  if (recordEl) recordEl.textContent = `🗡️ Contra ${rival.name} vas ${series.w}–${series.l}${series.d ? ` (${series.d} empates)` : ''} en total (este teléfono).`;
+  if (recordEl) recordEl.textContent = r.practice
+    ? '🤖 Práctica guardada en Mis batallas con su marca: no cuenta en series ni en récords contra humanos.'
+    : `🗡️ Contra ${rival.name} vas ${series.w}–${series.l}${series.d ? ` (${series.d} empates)` : ''} en total (este teléfono).`;
   if (newMilestones.length) {
     const el = $('[data-milestone]');
     if (el) {
@@ -2325,6 +2416,8 @@ async function onClick(event) {
       screenHostForm();
     } else if (act === 'create') {
       createRoom();
+    } else if (act === 'practice-create') {
+      createPractice();
     } else if (act === 'accept') {
       acceptChallenge(btn.dataset.token);
     } else if (act === 'ready') {
@@ -2376,7 +2469,7 @@ async function onClick(event) {
         const text = EXP.shareResultText({
           mode: r.mode, outcome: EXP.outcomeOf(r.winner, S.role),
           myScore: meR.score, rivalScore: rvR.score, rivalName: rvR.name,
-          series: sessionRecord(rvR.name),
+          series: r.practice ? undefined : sessionRecord(rvR.name), // la práctica no presume serie
           badge: S.funBadge || undefined, // tu premio de papel viaja en el texto
           url: `${location.origin}${location.pathname}`,
         });
@@ -2392,7 +2485,7 @@ async function onClick(event) {
           myName: meR.name, rivalName: rvR.name,
           myScore: meR.score, rivalScore: rvR.score,
           accuracyPct: Math.round((meR.accuracy ?? 0) * 100),
-          series: sessionRecord(rvR.name),
+          series: r.practice ? undefined : sessionRecord(rvR.name),
           suddenDeath: r.winnerReason === 'suddendeath',
         }));
         btn.textContent = '✅ Tarjeta copiada';
