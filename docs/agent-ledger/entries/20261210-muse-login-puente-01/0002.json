@@ -1,0 +1,52 @@
+{
+  "task": "20261210-muse-login-puente-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/login-puente-01",
+  "base": "218d562f5ac19305ccb9f56f1deb77c8bff4d96d",
+  "summary": "Puente del login publicado en rama (commit e3c9eea243c236d88263fa71b398f3c74b320cd0): heroe = escena completa en loop fijo variante B (tarjeta 3:4, width min(86.5%,340px), 306x408 medido a 390px, radio 28px, sombra premium), sin data-clip/sombra/img alfa y sin referencias kelffren-alfa en el login; JS sin reproductor alfa (burbuja por estado, input piensa vuelta 2,6s, submit en captura sin preventDefault, checkError/MutationObserver, pausa al ocultar welcome y reanuda al volver, reduced-motion pausado con poster, error de video deja poster, particulas intactas); chips 38.7/45/77.4 y burbuja -4px conservados; formulario byte a byte sha256 08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc; cache-bust login-puente-1; assets loop 214962 B + poster 39736 B. KeloLingo/juegos y pack alfa intactos.",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/login-amigable.js",
+    "site/assets/login-escena/kelffren-login-escena-loop-v1.mp4",
+    "site/assets/login-escena/kelffren-login-escena-poster-v1.webp",
+    "tests/login-amigable.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-login-puente-01/"
+  ],
+  "changes": [
+    "site/index.html: fragmento .kelo-char-media sustituido (video src+poster+autoplay escena, fuera shadow/img/data-clip) y cache-bust login-puente-1 en CSS+JS",
+    "site/login-fog.css: bloque heroe reescrito a tarjeta de escena 3:4 variante B; fuera elipse/escalas/mascaras/transform del personaje",
+    "site/login-amigable.js: reproductor alfa retirado completo; react() solo burbuja; video unico con pausa/reanudacion/reduced-motion/error a poster",
+    "site/assets/login-escena/: loop v1 mp4 540x720 6s (214962 B, sha256 7820f8cf...) y poster webp (39736 B, sha256 b80305e2...)",
+    "tests/login-amigable.test.mjs: contratos alfa reescritos a escena puente; hash form/IDs/chips/burbuja/no preventDefault conservados"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/login-amigable.test.mjs",
+      "result": "PASS",
+      "evidence": "13 pass, 1 skipped (site/app.js no esta en la copia parcial local; en el repo completo corre), 0 fail"
+    },
+    {
+      "command": "simulacion 390px Chrome headless con CSS/markup modificados y poster/video reales",
+      "result": "PASS",
+      "evidence": "video medido en DOM 306x408 en x=42; chips a 158/184/316px del heroe (38.7/45/77.4% de 408) sin tapar la cara; gorro y zapatos completos; burbuja debajo; captura simulacion-login-puente-final.png revisada visualmente"
+    },
+    {
+      "command": "sha256 del form#login en index modificado",
+      "result": "PASS",
+      "evidence": "08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc, identico a la linea base PR #197"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelffren-alfa-connect-01/0001"
+  ],
+  "next": "PR listo y merge a main sobre head fresco, verificacion post-merge blob a blob, Pages sirviendo login-puente-1 + assets 200, y prueba fisica del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T16:11:51.000Z",
+  "previous": "1f2cea22602b3ede6ec1542ae6dea7ad74f197f5082d9992f28e0af7611671ad"
+}
