@@ -987,3 +987,178 @@ tope 20, series, hitos de una sola celebración, récords, semana, racha de
 días, apodo amable, backoff 1/2/4 s, poll adaptativo, anillos de errores y
 feed, textos de compartir y storage corrupto sin roturas).
 `node --check` limpio en `pvp.mjs`, `exp.mjs`, `engine.mjs` y `http.mjs`.
+
+## «Diversión» — tercer paquete de 80 mejoras del PvP (Duelo Relámpago + Carrera Time Rush)
+
+Orden del fundador (2026-12-10): la batalla ya se siente a muerte (paquete
+«Batalla a muerte») y el viaje ya es impecable (paquete «Experiencia»);
+ahora toca que sea **divertida por dentro**: variedad, sorpresas justas,
+poderes que se ganan sabiendo, humor y personalización.
+
+Reglas duras que este paquete NO rompe:
+
+- **Modo ético intacto**: sin apuestas con dinero, sin premios aleatorios
+  comprables, sin pérdidas de progreso. El único azar es el calendario de
+  eventos, y es **simétrico y anunciado**: mismo índice de mazo = mismo
+  evento para los dos, y se anuncia con fanfarria al llegar.
+- **Ningún poder ataca al rival.** Todos te ayudan a ti. «Congelar rival»
+  se rechazó por diseño: frustrar no es divertir.
+- **La lectura activa al acierto no se toca**: sigue sonando la respuesta
+  correcta con la KELO Audio Library en el instante del acierto (en
+  ESPEJO se lee la correcta REAL, que es la lección del giro).
+- **El servidor sigue siendo el juez**: poderes, eventos, doble o nada,
+  jefe y reacciones los valida `src/pvp/engine.mjs`; el cliente solo pide
+  y pinta. Sin archivos de audio nuevos: todo es WebAudio/TTS existente.
+- **La muerte súbita se juega a cara descubierta**: sin eventos, sin
+  poderes, sin doble o nada. Solo reacciones.
+
+Decisiones de adaptación (relojes compartidos): el «+3 segundos» clásico
+no existe aquí porque el reloj es UNICO y compartido (en Duelo y en
+Carrera manda el mismo `endsAt` del servidor); por eso el premio a los
+perfectos es el 50/50, válido en ambos modos. El ESCUDO se **arma con
+botón** en vez de ser automático: elegir cuándo jugártela es la decisión
+divertida, y de paso ningún fallo «gratis» contamina las reglas de
+combo/fuego de siempre.
+
+### Catálogo de las 80 mejoras
+
+#### A. Poderes ganados por saber — servidor (1–14)
+
+1. **ESCUDO se gana a racha 3**: tres aciertos seguidos y el poder entra en tu banco. — Implementada
+2. **ESCUDO se arma con botón grande**: tu próximo fallo no rompe tu racha ni tu fuego, no deja error para repasar y no baja tu precisión de golpe; se consume al salvarte. — Implementada
+3. **×2 SIGUIENTE se gana a racha 5**: el poder de duplicar se gana con la misma racha que ya daba el bonus de combo. — Implementada
+4. **×2 SIGUIENTE se arma y se gasta solo al acertar**: si fallas, sigue armado esperándote; al acertar, tus puntos de esa respuesta se duplican (tras eventos y doble o nada). — Implementada
+5. **LUPA se gana a racha 4.** — Implementada
+6. **LUPA revela la primera letra** de la respuesta correcta de tu pregunta actual, validada por el servidor. — Implementada
+7. **50/50 se gana con 3 perfectos acumulados** (aciertos en <1,4 s fuera del modo escucha, como en session.mjs). — Implementada
+8. **50/50 elimina 2 opciones falsas de TU pregunta**: el servidor marca cuáles; el rival no ve tus eliminadas, son tu poder. — Implementada
+9. **SEGUNDA OPORTUNIDAD se gana a racha 7.** — Implementada
+10. **SEGUNDA OPORTUNIDAD repite la pregunta que acabas de fallar**: 50 puntos planos si aciertas, sin rapidez ni combo; si vuelves a fallar, no se duplica el error. Caduca en cuanto respondes otra pregunta. — Implementada
+11. **COMODÍN DE FRASE se gana acertando una pregunta de escucha.** — Implementada
+12. **COMODÍN DE FRASE revela el texto de la frase** en una pregunta de escucha (usando la misma resolución de audio de `reading.mjs` para escucharla): la escucha se convierte en lectura, una vez. — Implementada
+13. **Banco máximo de 2 poderes**: si está lleno, el nuevo no entra. Úsalos o piérdelos: esa tensión es parte del juego. — Implementada
+14. **El rival VE cuando usas un poder**: el uso queda registrado en el servidor (`lastPower`) y su pantalla anuncia «¡María usó 🎯 50/50!». — Implementada
+
+#### B. Eventos sorpresa simétricos — servidor (15–26)
+
+15. **Calendario determinista por semilla de sala**: la misma semilla produce el mismo calendario en cualquier máquina (`buildEventCalendar` + mulberry32), y la revancha estrena calendario. — Implementada
+16. **Espejo de índices**: el evento depende del ÍNDICE del mazo, así que el rival vive exactamente el mismo evento al llegar a esa pregunta, también en Carrera (donde cada uno va a su ritmo). En Batalla el calendario cae en las preguntas 10/20/30; en Carrera en la 20/30/40, para que su primera mitad siga siendo el espejo prístino de session.mjs. — Implementada
+17. **Anuncio con fanfarria al empezar cada evento**: banner de color propio, sonido propio y línea en el feed de eventos, en la pantalla de quien llega a esa pregunta. — Implementada
+18. **PREGUNTA DE ORO**: esa pregunta vale ×3. — Implementada
+19. **RONDA RELÁMPAGO**: durante 3 preguntas, acertar en menos de 2 s vale ×2. — Implementada
+20. **ESPEJO**: la pregunta pide la opción INCORRECTA y el motor valida al revés (acertar = evitar la correcta). — Implementada
+21. **ESPEJO justo y pedagógico**: fallar el espejo no deja error para repasar (¡sabías la respuesta!) y al resolverlo la lectura activa lee la correcta REAL en voz alta. — Implementada
+22. **CADENA**: durante 5 preguntas, tus aciertos seguidos suman +10, +20, +30… extra; un fallo rompe la cadena (no el evento). — Implementada
+23. **PREGUNTA GIGANTE**: la pregunta de frase completa suma +100 al acierto (en Batalla equivale a una base de 200). — Implementada
+24. **NIEBLA**: la pregunta se presenta solo en audio (como las de escucha) y vale ×2. — Implementada
+25. **DOBLE O NADA personal y opcional**: botón explícito sobre tu pregunta actual, una vez por partida; acierto ×2, fallo −50 puntos con suelo en 0. Lo activas tú: nunca es azar impuesto y jamás es dinero. — Implementada
+26. **Los eventos nunca contaminan el desempate**: en muerte súbita no hay eventos ni poderes (ver Reglas duras). — Implementada
+
+#### C. El JEFE FINAL compartido — servidor + cliente (27–34)
+
+27. **Entra en los últimos 15 segundos de AMBAS modalidades**, con redoble de tambores y anuncio a los dos. — Implementada
+28. **HP compartido de 600**: un solo jefe para los dos, no uno por jugador (el jefe personal de Carrera sigue siendo otra cosa y no se toca). — Implementada
+29. **Tu daño son tus puntos**: cada acierto le baja al jefe exactamente los puntos que acabas de ganar (con eventos y ×2 incluidos). — Implementada
+30. **Barra del jefe en vivo para ambos**, con el daño de cada jugador siempre visible: sabes quién está cargando al equipo… contra el otro. — Implementada
+31. **Si cae, +150 al que más daño hizo**, sumado por el servidor al cierre ANTES de decidir el ganador (puede voltear la partida, y es justo: lo ganaste pegando). — Implementada
+32. **Empate de daño: +150 para los dos.** El jefe cayó entre ambos y ambos cobran. — Implementada
+33. **Si escapa, no pasa nada**: ni castigo ni puntos. El jefe es una oportunidad, no una amenaza. — Implementada
+34. **Resultados con el daño al jefe por jugador** y el bonus explicado en una línea («Bonus +150 para ti»). — Implementada
+
+#### D. Personalización y humor — cliente + servidor (35–50)
+
+35. **Grito de guerra elegible en el lobby**: 6 presets («¡Sin miedo al éxito!», «¡Modo bestia!»…). — Implementada
+36. **Tu grito propio escrito** (máx. 40 letras), saneado en el servidor como el apodo. — Implementada
+37. **Los dos gritos se ven en la pantalla VS**: el grito viaja con el jugador (`cry` en crear/unirse) y el rival lo lee en la cuenta atrás. — Implementada
+38. **Tu grito aparece al llegar a racha de 5**, como banner en tu pantalla. — Implementada
+39. **Título de combate «Francotirador»** en vivo bajo tu marcador cuando tu precisión llega al 90 % con 5+ respuestas. — Implementada
+40. **Títulos «Relámpago» (velocidad media <1,2 s), «La Muralla» (usaste tu escudo), «El Regreso» (remontaste) y «Rey del Combo» (combo 8+)**, calculados de tus datos reales de la partida. — Implementada
+41. **Marcos de avatar por hitos locales**: los hitos de `exp.mjs` visten tu avatar del HUD (bronce, plata, oro, diamante). Sin servidor: tu progreso vive en tu teléfono. — Implementada
+42. **Celebraciones elegibles al ganar**: confeti, lluvia de palabras o tambores, desde los ajustes (se guarda en tu teléfono). — Implementada
+43. **El jefe se duerme si nadie le pega en 5 s**: «💤 El jefe se durmió… ¡despiértalo a golpes!» (cliente, medido con los polls). — Implementada
+44. **Frases del jefe al caer y al escapar**, en resultados y en el feed («El jefe escapó… ¡la próxima vez cae!»). — Implementada
+45. **Apodos automáticos divertidos** para quien entra sin nombre: «Valiente Sin Nombre», «El Misterioso», «Agente Secreto», «Turista Perdido»… (servidor, en `sanitizeName`). — Implementada
+46. **Reacciones rápidas durante la partida**: 4 botones (😤 🔥 👏 😅), sin texto libre: es imposible insultar con ellas. — Implementada
+47. **El rival ve tu reacción flotando sobre tu avatar** (~2 s): la reacción viaja por el servidor y llega con el poll. — Implementada
+48. **Enfriamiento de 3 s entre reacciones, validado en el servidor** (429 si te pasas): diversión sin spam. — Implementada
+49. **Bocina divertida al reaccionar** (WebAudio, dos tonos de bocina de payaso serio). — Implementada
+50. **Pose de derrota elegida por el propio perdedor** en resultados (🎭 dramática o 😂 divertida): el humor de la derrota lo firma quien perdió, nadie se burla de nadie. Es local: se elige tras el cierre. — Implementada
+
+#### E. Variedad de rondas — cliente + motor (51–62)
+
+51. **Cambio de ritmo visual: tema DÍA** en los asaltos 1–10 (el fondo de la arena amanece). — Implementada
+52. **Tema ATARDECER** en los asaltos 11–20. — Implementada
+53. **Tema NOCHE DE NYC** del asalto 21 en adelante: la partida «entra en la noche» mientras aprieta. — Implementada
+54. **Asaltos con nombre propio**: la cabecera numera cada pregunta como asalto y la última se anuncia como ASALTO FINAL. — Implementada
+55. **«LA ÚLTIMA»**: la pregunta 40 lleva chip especial de cierre. — Implementada
+56. **Hitos sonoros de Carrera** a las 10, 20 y 30 respuestas (tambor + campana, y línea en el feed). — Implementada
+57. **Mini-objetivo: acierta 3 seguidas** (check visual al cumplirlo). — Implementada
+58. **Mini-objetivo: haz un perfecto** (<1,4 s). — Implementada
+59. **Mini-objetivo: usa un poder.** — Implementada
+60. **Insignia «Partida completa» en resultados** si cumples los 3 mini-objetivos. Sin puntos extra: el orgullo es el premio. — Implementada
+61. **Racha de perfectos con contador propio** («Perfectos ×3» en el feedback) **y medalla de velocidad de tu último acierto** (⚡ <1 s · 🐢 >4 s, «sin prisa, pero seguro»). — Implementada
+62. **El mazo «habla»**: cada 10 preguntas, un dato curioso del inglés aparece en el feed de eventos sin interrumpir el juego (lista local de 12). — Implementada
+
+#### F. Resultados divertidos — cliente (63–72)
+
+63. **Titulares según el guion de la partida**: remontada → «¡REMONTADA LEGENDARIA!», jefe cazado → «¡CAZASTE AL JEFE FINAL!», primera partida de tu historia → «¡DEBUT SOÑADO!». — Implementada
+64. **«Premios de papel» para AMBOS jugadores**: las insignias se calculan de los datos reales del resumen; el perdedor también se lleva las suyas. — Implementada
+65. **Premio «Francotirador»**: mejor precisión (con 5+ respuestas y ≥70 %). — Implementada
+66. **Premio «Rey del Combo»**: mejor racha de la partida (5+). — Implementada
+67. **Premio «Cazador del Jefe»**: más daño al JEFE FINAL. — Implementada
+68. **Premio «Corazón de Acero»** para quien gana una muerte súbita (y «La Muralla» para quien usó su escudo, «Relámpago» para el más rápido, «El Regreso» para el que remontó desde −150). — Implementada
+69. **Tu mejor momento**: tu acierto más rápido de la partida, con su tiempo («un acierto en 0,8 s»). — Implementada
+70. **Comparación divertida** desde tu tiempo medio real («Respondiste en 0,8 s de media: ¿eres humano?»). — Implementada
+71. **Botón «¡Otra, otra!»** como texto de la revancha cuando ganas (la lógica de revancha no cambia ni una coma). — Implementada
+72. **Compartir el resultado incluye tu insignia**: el texto de WhatsApp lleva tu premio de papel (`badge` en `shareResultText`). — Implementada
+
+#### G. Sonido divertido — cliente, WebAudio (73–80)
+
+73. **Campana de oro** al empezar (y al ganar) el evento ORO, y al ganar el doble o nada. — Implementada
+74. **Redoble de tambores** acelerado cuando entra el JEFE FINAL. — Implementada
+75. **Arpegio juguetón** cuando el jefe cae (nada de risas grabadas: notas). — Implementada
+76. **Bocina de reacción** (ver 49). — Implementada
+77. **Glissando descendente del ESPEJO**: el sonido también va «al revés». — Implementada
+78. **Pisada grave de la PREGUNTA GIGANTE** (tambor + 65 Hz). — Implementada
+79. **Plinks crecientes de la CADENA**: cada eslabón suena más agudo que el anterior. — Implementada
+80. **Glissando suave de la NIEBLA** y tambor con campana en los hitos de Carrera. — Implementada
+
+### Fase 2 (fuera del conteo de 80, con el porqué)
+
+- **Grito de guerra también en el lobby**: hoy el grito se ve en la
+  pantalla VS de la cuenta atrás; pintarlo en las tarjetas del lobby es
+  cosmético y queda para cuando se retoque esa pantalla.
+- **Pose de derrota visible para el rival**: la pose se elige tras el
+  cierre, cuando el rival ya mira su propio resultado; compartirla
+  pediría un canal nuevo para un chiste de 2 s.
+- **El jefe que «ataca»** (quitar tiempo o puntos): rechazado, no
+  aplazado. Castigaría justo a quien está aprendiendo; el jefe solo
+  recibe.
+- **+3 segundos individuales**: imposible con el reloj compartido del
+  servidor; su lugar lo ocupan el 50/50 y el ×2, válidos en ambos modos.
+- **Congelar al rival / poderes que atacan**: prohibidos por diseño
+  ético del paquete (ver Reglas duras).
+
+### Pruebas
+
+- Suites anteriores intactas: engine 15/15, race 12/12, war 11/11,
+  exp 12/12 (**50/50**).
+- Nueva `tests/pvp-fun.test.mjs`: **25/25** — calendario determinista,
+  los 6 eventos (oro, espejo con su justicia, relámpago, cadena,
+  gigante, niebla y oro en Carrera), ganar/usar los 6 poderes con sus
+  límites (banco de 2, caducidad de la segunda oportunidad, comodín
+  solo en escucha), doble o nada (ganar, perder con suelo, una sola
+  vez), JEFE FINAL (aparición, daño = puntos, caída, +150 al mayor
+  daño, escape sin castigo), reacciones (visibilidad, cooldown, lista
+  cerrada), grito de guerra saneado, muerte súbita sin poderes y las
+  rutas HTTP nuevas (`/power`, `/gamble`, `/react`).
+- `node --check` limpio en engine, http, pvp.mjs y exp.mjs.
+
+### Despliegue
+
+El mismo **Manual Deploy de Render pendiente** (`kelo-software-inbox`)
+activa este paquete junto a Duelo + Carrera + Batalla a muerte +
+Experiencia: el motor nuevo entra con el backend y el cliente nuevo
+con GitHub Pages. Sin migraciones nuevas: el JEFE FINAL y los poderes
+viven en la sala en memoria, como todo el PvP; la persistencia
+best-effort solo añade el daño al jefe dentro de `meta`.

@@ -1,0 +1,41 @@
+{
+  "task": "20261210-muse-pvp-diversion-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/time-rush-diversion-01",
+  "base": "87065083fc3dc6de38fce4bdae4191a3d2450be3",
+  "summary": "80/80 implementadas; poderes sin atacar al rival; azar simétrico anunciado; suites 75/75",
+  "paths": [
+    "docs/KELO-TIME-RUSH.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/exp.mjs",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "tests/pvp-fun.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-pvp-diversion-01/"
+  ],
+  "changes": [
+    "engine.mjs: eventos por semilla, poderes, doble o nada, Jefe Final, reacciones, grito",
+    "http.mjs: rutas /power /gamble /react",
+    "pvp.mjs/css: HUD de poderes y jefe, temas, premios de papel, sonidos",
+    "tests/pvp-fun.test.mjs: 25 pruebas"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test (5 suites PvP)",
+      "result": "PASS",
+      "evidence": "75/75: 50 previas intactas + 25 diversión"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Modo Práctica contra IA programada; fundador: Manual Deploy Render",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T07:01:15.000Z",
+  "previous": "6e9920f37de02c4e55f19e763ba1b35b6a7657048eaa28136d734ebb409d8ed2"
+}

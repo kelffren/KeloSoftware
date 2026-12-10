@@ -238,13 +238,16 @@ export function shareInviteText(mode, url) {
 /**
  * Texto para compartir el resultado, con la serie contra ese rival incluida.
  * series = { w, l, d } ya actualizado con esta partida.
+ * badge (opcional, paquete Diversión): tu «premio de papel» de la partida
+ * («Francotirador», «Corazón de Acero»…) viaja en el texto que compartes.
  */
-export function shareResultText({ mode, outcome, myScore, rivalScore, rivalName, series, url }) {
+export function shareResultText({ mode, outcome, myScore, rivalScore, rivalName, series, url, badge }) {
   const modeName = MODE_SHARE_NAME[mode] ?? MODE_SHARE_NAME.battle;
   const serie = series ? ` La serie va ${series.w}–${series.l}${series.d ? ` (${series.d} empates)` : ''}.` : '';
-  if (outcome === 'draw') return `⚔️ Empate ${myScore}–${rivalScore} contra ${rivalName} en el ${modeName} de KELO Time Rush.${serie} ¿Te atreves a desempatarnos? ${url}`;
-  if (outcome === 'win') return `🏆 Gané ${myScore}–${rivalScore} a ${rivalName} en el ${modeName} de KELO Time Rush.${serie} ¿Te atreves tú? Juega gratis sin registrarte: ${url}`;
-  return `⚔️ Caí ${myScore}–${rivalScore} contra ${rivalName} en el ${modeName} de KELO Time Rush…${serie} y la revancha será mía. ¿Te atreves tú? ${url}`;
+  const papel = badge ? ` Me llevé el premio de papel: ${badge}.` : '';
+  if (outcome === 'draw') return `⚔️ Empate ${myScore}–${rivalScore} contra ${rivalName} en el ${modeName} de KELO Time Rush.${serie}${papel} ¿Te atreves a desempatarnos? ${url}`;
+  if (outcome === 'win') return `🏆 Gané ${myScore}–${rivalScore} a ${rivalName} en el ${modeName} de KELO Time Rush.${serie}${papel} ¿Te atreves tú? Juega gratis sin registrarte: ${url}`;
+  return `⚔️ Caí ${myScore}–${rivalScore} contra ${rivalName} en el ${modeName} de KELO Time Rush…${serie}${papel} y la revancha será mía. ¿Te atreves tú? ${url}`;
 }
 
 /** Tarjeta de resultado como texto formateado, lista para copiar y pegar. */
