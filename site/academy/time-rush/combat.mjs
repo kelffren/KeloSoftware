@@ -1,0 +1,357 @@
+// KELO Time Rush · Combat Interaction Engine — cliente (fase 1)
+// ============================================================================
+// Pinta el tablero de combate que manda el servidor (o el motor local en el
+// Combat Lab) y convierte toques/deslizamientos en ACCIONES. Nunca calcula
+// daño: envía la acción y pinta el resultado/eventos que devuelve el motor.
+//
+// Reglas táctiles (iPhone primero):
+//   · Tarjetas grandes para el pulgar, posiciones estables: el tablero solo
+//     se repinta cuando cambia de verdad (firma), nunca en cada poll.
+//   · Pulsaciones rápidas: las acciones se encolan en orden y la selección
+//     siguiente no espera a que termine la animación ni la red.
+//   · Sin desplazamiento accidental: touch-action controlado en tarjetas.
+//   · Sin botones de ataque/confirmar/continuar: el ejercicio ES el mando.
+// ============================================================================
+import {
+  createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
+  forceMechanic, COMBAT_MECHANICS,
+} from './combat-engine.mjs';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]));
+
+export const MECHANIC_LABELS = {
+  ContinuousMatchCombat: '🧩 Parejas',
+  TargetEliminationCombat: '🎯 Objetivos',
+  SwipeClassificationCombat: '👆 Clasifica',
+  PairValidationCombat: '❓ ¿Coinciden?',
+};
+
+let actionCounter = 0;
+const newActionId = () => `a${Date.now().toString(36)}-${++actionCounter}-${Math.random().toString(36).slice(2, 8)}`;
+
+/**
+ * Tablero de combate reutilizable (PvP real y Combat Lab).
+ * @param {HTMLElement} root  Contenedor donde pintar.
+ * @param {object} opts
+ * @param {Function} opts.onAction  async (action) => resultado del motor
+ *        ({correct, damage, combo, events, correctText, view?}). En PvP es
+ *        el POST autoritativo; en el Lab, el motor local.
+ * @param {Function} [opts.onEvent]  (evento) => void, para personajes/sonido.
+ * @param {Function} [opts.onCorrectText]  (texto) => void, lectura activa.
+ */
+export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {}) {
+  let signature = '';
+  let selectedUid = null;
+  let queue = Promise.resolve();
+  let destroyed = false;
+
+  root.classList.add('cb-root');
+
+  function send(action) {
+    const full = { actionId: newActionId(), ...action };
+    // Cola en orden: dos parejas seguidas no se pisan en la red, pero el
+    // jugador ya puede estar eligiendo la siguiente mientras tanto.
+    queue = queue.then(async () => {
+      if (destroyed) return;
+      try {
+        const result = await onAction(full);
+        if (destroyed || !result) return;
+        feedback(result, full);
+        for (const ev of result.events ?? []) onEvent?.(ev, result);
+        if (result.correct && result.correctText) onCorrectText?.(result.correctText);
+        if (result.view) render(result.view, true);
+      } catch {
+        // Red caída: el poll resincroniza el tablero; no se bloquea el juego.
+        root.querySelectorAll('.cb-pending').forEach((el) => el.classList.remove('cb-pending'));
+      }
+    });
+    return queue;
+  }
+
+  function feedback(result, action) {
+    const dmg = root.querySelector('[data-cb-damage]');
+    if (dmg && result.damage > 0) {
+      dmg.textContent = `−${result.damage}`;
+      dmg.classList.remove('cb-pop'); void dmg.offsetWidth; dmg.classList.add('cb-pop');
+    }
+    if (!result.correct && !result.invalid) {
+      root.classList.remove('cb-shake'); void root.offsetWidth; root.classList.add('cb-shake');
+      const uids = action.cards ?? [action.card];
+      for (const uid of uids) {
+        root.querySelector(`[data-uid="${uid}"]`)?.classList.add('cb-wrong');
+      }
+      setTimeout(() => root.querySelectorAll('.cb-wrong')
+        .forEach((el) => el.classList.remove('cb-wrong')), 450);
+    }
+  }
+
+  function boardSignature(view) {
+    const b = view.board;
+    if (!b) return 'none';
+    const cards = b.cards
+      ? b.cards.map((c) => `${c.uid}:${c.alive === false ? 0 : 1}`).join(',')
+      : b.card?.uid ?? '';
+    return `${view.mechanic}|${view.blockIndex}|${b.prompt}|${cards}`;
+  }
+
+  function header(view) {
+    const goal = view.blockGoal || 1;
+    const pct = Math.min(100, Math.round((view.blockProgress / goal) * 100));
+    return `<div class="cb-head">
+      <span class="cb-mechanic">${esc(MECHANIC_LABELS[view.mechanic] ?? view.mechanic)}</span>
+      <span class="cb-prompt">${esc(view.board?.prompt ?? '')}</span>
+      <span class="cb-combo" data-cb-combo>${view.you.combo >= 2 ? `🔥 ×${view.you.combo}` : ''}</span>
+      <b class="cb-damage" data-cb-damage aria-hidden="true"></b>
+    </div>
+    <div class="cb-progress" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+  }
+
+  function render(view, force = false) {
+    if (!view?.board) { root.innerHTML = ''; signature = ''; return; }
+    const sig = boardSignature(view);
+    // Solo cabecera (combo/progreso) si el tablero no cambió: la selección
+    // del jugador y las posiciones quedan intactas entre polls.
+    if (!force && sig === signature) {
+      const combo = root.querySelector('[data-cb-combo]');
+      if (combo) combo.textContent = view.you.combo >= 2 ? `🔥 ×${view.you.combo}` : '';
+      return;
+    }
+    const keepSelection = selectedUid
+      && view.board.cards?.some((c) => c.uid === selectedUid);
+    if (!keepSelection) selectedUid = null;
+    signature = sig;
+    const b = view.board;
+    let body = '';
+    if (b.kind === 'match' || b.kind === 'target') {
+      body = `<div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
+        ${b.cards.map((c) => `<button type="button"
+            class="cb-card lang-${esc(c.lang)}${c.alive === false ? ' cb-dead' : ''}${c.uid === selectedUid ? ' cb-selected' : ''}"
+            data-uid="${esc(c.uid)}" ${c.alive === false ? 'disabled' : ''}
+            aria-pressed="${c.uid === selectedUid}">${esc(c.text)}</button>`).join('')}
+      </div>`;
+    } else if (b.kind === 'swipe') {
+      body = `<div class="cb-swipe">
+        <button type="button" class="cb-side" data-side="left">⬅ ${esc(b.leftLabel)}</button>
+        <div class="cb-bigcard" data-uid="${esc(b.card.uid)}" role="button" tabindex="0"
+             aria-label="${esc(b.card.text)}. Desliza o toca una categoría.">${esc(b.card.text)}</div>
+        <button type="button" class="cb-side" data-side="right">${esc(b.rightLabel)} ➡</button>
+      </div>`;
+    } else if (b.kind === 'pairval') {
+      body = `<div class="cb-pairval">
+        <div class="cb-bigcard cb-pair" data-uid="${esc(b.card.uid)}">
+          <span>${esc(b.card.a)}</span><i>=</i><span>${esc(b.card.b)}</span>
+        </div>
+        <div class="cb-yesno">
+          <button type="button" class="cb-side cb-no" data-valid="0">✖ No coinciden</button>
+          <button type="button" class="cb-side cb-yes" data-valid="1">✔ Sí coinciden</button>
+        </div>
+      </div>`;
+    }
+    root.innerHTML = header(view) + body;
+    bind(view);
+  }
+
+  function bind(view) {
+    const b = view.board;
+    if (b.kind === 'match') {
+      root.querySelectorAll('.cb-card').forEach((el) => {
+        el.addEventListener('click', () => {
+          const uid = el.dataset.uid;
+          if (selectedUid === uid) {
+            selectedUid = null;
+            el.classList.remove('cb-selected');
+            el.setAttribute('aria-pressed', 'false');
+            return;
+          }
+          if (!selectedUid) {
+            selectedUid = uid;
+            el.classList.add('cb-selected');
+            el.setAttribute('aria-pressed', 'true');
+            return;
+          }
+          const first = selectedUid;
+          selectedUid = null;
+          root.querySelector(`[data-uid="${first}"]`)?.classList.remove('cb-selected');
+          el.classList.add('cb-pending');
+          root.querySelector(`[data-uid="${first}"]`)?.classList.add('cb-pending');
+          send({ cards: [first, uid] });
+        });
+      });
+    } else if (b.kind === 'target') {
+      root.querySelectorAll('.cb-card:not(.cb-dead)').forEach((el) => {
+        el.addEventListener('click', () => {
+          el.classList.add('cb-pending');
+          send({ card: el.dataset.uid });
+        });
+      });
+    } else if (b.kind === 'swipe') {
+      const card = root.querySelector('.cb-bigcard');
+      root.querySelectorAll('[data-side]').forEach((el) => {
+        el.addEventListener('click', () => send({ card: b.card.uid, side: el.dataset.side }));
+      });
+      drag(card, (dir) => send({ card: b.card.uid, side: dir }));
+    } else if (b.kind === 'pairval') {
+      root.querySelectorAll('[data-valid]').forEach((el) => {
+        el.addEventListener('click', () => send({ card: b.card.uid, saysValid: el.dataset.valid === '1' }));
+      });
+      drag(root.querySelector('.cb-bigcard'),
+        (dir) => send({ card: b.card.uid, saysValid: dir === 'right' }));
+    }
+  }
+
+  /** Deslizamiento horizontal con Pointer Events (ratón y dedo). */
+  function drag(el, onDir) {
+    if (!el) return;
+    let startX = null;
+    el.addEventListener('pointerdown', (e) => { startX = e.clientX; el.setPointerCapture?.(e.pointerId); });
+    el.addEventListener('pointermove', (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      el.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    });
+    const end = (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      el.style.transform = '';
+      if (Math.abs(dx) >= 56) onDir(dx > 0 ? 'right' : 'left');
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+
+  return {
+    render,
+    destroy() { destroyed = true; root.innerHTML = ''; },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Combat Lab (desarrollo): ?combat-lab=1 — NO enlazado en la UI principal.
+// Motor local idéntico al del servidor, sin vídeos: barras de vida, eventos
+// a la vista y controles de daño/tarjetas. Sirve para probar cada mecánica
+// y la batalla completa sin depender de Render.
+// ---------------------------------------------------------------------------
+export function mountCombatLab(root, { corpus, onEvent } = {}) {
+  root.innerHTML = `<div class="cb-lab">
+    <h2>🧪 Combat Lab <small>desarrollo · no es la experiencia del alumno</small></h2>
+    <div class="cb-lab-hp">
+      <label>Tú <b data-lab-myhp></b></label><div class="cb-hpbar"><i data-lab-mybar></i></div>
+      <label>Rival <b data-lab-rivalhp></b></label><div class="cb-hpbar rival"><i data-lab-rivalbar></i></div>
+    </div>
+    <div data-lab-board></div>
+    <div class="cb-lab-controls">
+      <label>Mecánica
+        <select data-lab-mechanic>
+          <option value="">Batalla completa (director)</option>
+          ${COMBAT_MECHANICS.map((m) => `<option value="${m}">${MECHANIC_LABELS[m]}</option>`).join('')}
+        </select>
+      </label>
+      <label>Daño base <input type="number" data-lab-damage value="60" min="5" max="300" step="5"></label>
+      <label>Tarjetas <input type="number" data-lab-cards value="12" min="8" max="12" step="2"></label>
+      <label>Vida <input type="number" data-lab-hp value="1000" min="100" max="5000" step="100"></label>
+      <label><input type="checkbox" data-lab-sound checked> Sonido</label>
+      <label><input type="checkbox" data-lab-bot checked> Rival ataca</label>
+      <button type="button" data-lab-restart>↻ Reiniciar</button>
+    </div>
+    <p class="cb-lab-status" data-lab-status role="status"></p>
+    <ol class="cb-lab-events" data-lab-events aria-label="Eventos de combate"></ol>
+  </div>`;
+
+  const $ = (sel) => root.querySelector(sel);
+  let battle = null;
+  let board = null;
+  let botTimer = null;
+  let seed = Math.floor(Math.random() * 2 ** 31);
+
+  const beep = (freq) => {
+    if (!$('[data-lab-sound]').checked) return;
+    try {
+      const ctx = mountCombatLab._ctx ?? (mountCombatLab._ctx = new AudioContext());
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.frequency.value = freq; gain.gain.value = 0.08;
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.09);
+    } catch { /* sin audio en el Lab no pasa nada */ }
+  };
+
+  function paint() {
+    const view = combatViewFor(battle, 'host');
+    $('[data-lab-myhp]').textContent = `${view.you.hp}/${view.you.maxHp}`;
+    $('[data-lab-rivalhp]').textContent = `${view.rival.hp}/${view.rival.maxHp}`;
+    $('[data-lab-mybar]').style.width = `${(view.you.hp / view.you.maxHp) * 100}%`;
+    $('[data-lab-rivalbar]').style.width = `${(view.rival.hp / view.rival.maxHp) * 100}%`;
+    $('[data-lab-status]').textContent = battle.finished
+      ? (battle.winner === 'host' ? '🏆 ¡KO! Ganaste la batalla del Lab.'
+        : battle.winner === 'guest' ? '💥 KO: el rival te tumbó.' : 'Empate.')
+      : `${MECHANIC_LABELS[view.mechanic]} · bloque ${view.blockIndex + 1} · combo ×${view.you.combo}`;
+    board.render(view, true);
+  }
+
+  function logEvents(events) {
+    const list = $('[data-lab-events]');
+    for (const ev of events ?? []) {
+      const li = document.createElement('li');
+      li.textContent = `${ev.type} · ${ev.mechanic} · daño ${ev.damage} · combo ${ev.combo}`;
+      list.prepend(li);
+      onEvent?.(ev);
+    }
+    while (list.children.length > 30) list.lastChild.remove();
+  }
+
+  function restart() {
+    clearTimeout(botTimer);
+    seed = Math.floor(Math.random() * 2 ** 31);
+    const cards = Math.max(8, Math.min(12, Number($('[data-lab-cards]').value) || 12));
+    battle = createCombatBattle(corpus, {
+      seed,
+      config: {
+        baseDamage: Number($('[data-lab-damage]').value) || 60,
+        maxHp: Number($('[data-lab-hp]').value) || 1000,
+        matchCards: cards % 2 ? cards - 1 : cards,
+        targetCards: cards,
+      },
+    });
+    const forced = $('[data-lab-mechanic]').value;
+    if (forced) {
+      forceMechanic(battle, 'host', forced);
+      forceMechanic(battle, 'guest', forced);
+    }
+    $('[data-lab-events]').innerHTML = '';
+    board?.destroy();
+    board = createCombatBoard($('[data-lab-board]'), {
+      onAction: async (action) => {
+        const result = applyCombatAction(battle, 'host', action);
+        logEvents(result.events);
+        beep(result.correct ? 880 : 196);
+        paint();
+        scheduleBot();
+        return { ...result, view: combatViewFor(battle, 'host') };
+      },
+    });
+    paint();
+  }
+
+  function scheduleBot() {
+    clearTimeout(botTimer);
+    if (!$('[data-lab-bot]').checked || battle.finished) return;
+    botTimer = setTimeout(() => {
+      if (battle.finished) return;
+      const action = combatBotAction(battle, 'guest', Math.random() < 0.65);
+      if (action) {
+        const result = applyCombatAction(battle, 'guest', action);
+        logEvents(result.events);
+        paint();
+      }
+      scheduleBot();
+    }, 1400 + Math.random() * 1400);
+  }
+
+  $('[data-lab-restart]').addEventListener('click', restart);
+  $('[data-lab-mechanic]').addEventListener('change', restart);
+  restart();
+  scheduleBot();
+  return { restart, destroy: () => { clearTimeout(botTimer); board?.destroy(); } };
+}

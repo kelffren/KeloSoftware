@@ -27,6 +27,9 @@ import * as EXP from './exp.mjs';
 // batalla (director puro + escenario DOM). Solo presentación: si este
 // módulo fallara, el PvP seguiría jugándose igual que antes.
 import { createBattleDirector, mountBattleStage, warmBattle } from './pvp-kelffren.mjs';
+// Combat Interaction Engine: tablero donde cada acierto es un golpe.
+// Solo presentación + acciones; el daño lo calcula el servidor.
+import { createCombatBoard, mountCombatLab } from './combat.mjs?v=combat1';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const POLL_MS = 600;
@@ -93,6 +96,7 @@ const MODE_LABELS = ['TRADUCE AL ESPAÑOL', 'TRADUCE AL INGLÉS', 'ESCUCHA Y ELI
 const ROOM_MODES = {
   battle: { icon: '⚔️', name: 'Duelo Relámpago', seconds: 60, tagline: 'duelo directo' },
   race: { icon: '🏁', name: 'Carrera Time Rush', seconds: 45, tagline: 'cada uno a su ritmo, mismo examen' },
+  combat: { icon: '🥊', name: 'Combate Time Rush', seconds: 75, tagline: 'cada acierto es un golpe: parejas, objetivos y KO' },
 };
 const roomMode = () => ROOM_MODES[S.view?.mode] ? S.view.mode : 'battle';
 /** Multiplicadores y colores de fuego de la carrera (espejo de session.mjs). */
@@ -158,6 +162,9 @@ const S = {
   director: null,       // cerebro puro de pvp-kelffren.mjs (por partida)
   stage: null,          // escenario DOM montado en la pantalla actual
   stageKind: '',        // 'lobby' | 'vs' | 'battle' | 'results'
+  combatBoard: null,    // tablero de combate montado (modo combat)
+  combatSeq: 0,         // último evento de combate ya animado
+  combatCapable: null,  // null=sin preguntar · true/false según servidor
 };
 
 /** Ajustes de experiencia guardados en el teléfono (con valores por defecto). */
@@ -862,6 +869,14 @@ function screenHostForm() {
           <small>Cada uno a su ritmo, mismo examen: un Time Rush completo en paralelo, con fuego, energía y jefe.</small>
         </span>
       </label>
+      <label class="pvp-modecard" data-combat-card>
+        <input type="radio" name="pvpMode" value="combat" ${S.modeChoice === 'combat' ? 'checked' : ''}>
+        <span class="pvp-modecard-body">
+          <b>🥊 Combate Time Rush · 75s</b>
+          <small>Cada acierto es un golpe: tablero de parejas, objetivos y clasificación. Baja la vida rival hasta el KO.</small>
+          <small data-combat-note hidden>⏳ El servidor se está actualizando: por ahora jugarás el Duelo Relámpago clásico.</small>
+        </span>
+      </label>
     </fieldset>
     <fieldset class="pvp-modepick pvp-botpick">
       <legend class="pvp-label">🤖 Practicar contra la IA</legend>
@@ -909,6 +924,28 @@ function screenHostForm() {
     </details>
     ${wakeHtml}<p class="pvp-error" data-error hidden></p>
   </div>`, 'host-form', '#pvpName');
+  checkCombatCapability(); // si Render aún no tiene combate, se avisa y se cae al clásico
+}
+
+/** ¿El servidor ya sabe combatir? Pages puede publicar antes que Render:
+ * sin capacidad, la tarjeta se desactiva y nadie se queda sin jugar. */
+async function checkCombatCapability() {
+  if (S.combatCapable === null) {
+    try {
+      const caps = await api('/pvp-api/capabilities');
+      S.combatCapable = caps?.combat >= 1;
+    } catch { S.combatCapable = false; }
+  }
+  const card = $('[data-combat-card]');
+  if (!card || S.combatCapable) return;
+  const input = card.querySelector('input');
+  if (input) { input.disabled = true; if (input.checked) {
+    const classic = S.overlay.querySelector('input[name="pvpMode"][value="battle"]');
+    if (classic) classic.checked = true;
+    S.modeChoice = 'battle';
+  } }
+  const note = card.querySelector('[data-combat-note]');
+  if (note) note.hidden = false;
 }
 
 async function createRoom() {
@@ -920,7 +957,8 @@ async function createRoom() {
   rememberName(name);
   const cry = ($('#pvpCry')?.value ?? savedCry()).trim().slice(0, 40);
   rememberCry(cry);
-  S.modeChoice = S.overlay.querySelector('input[name="pvpMode"]:checked')?.value === 'race' ? 'race' : 'battle';
+  S.modeChoice = ['race', 'combat'].includes(S.overlay.querySelector('input[name="pvpMode"]:checked')?.value)
+    ? S.overlay.querySelector('input[name="pvpMode"]:checked').value : 'battle';
   try {
     const data = await api('/pvp-api/rooms', {
       method: 'POST', body: { name, clientKey: randomKey(), mode: S.modeChoice, cry }, onWake: showWake,
@@ -978,7 +1016,8 @@ async function createPractice() {
   rememberName(name);
   const cry = ($('#pvpCry')?.value ?? savedCry()).trim().slice(0, 40);
   rememberCry(cry);
-  S.modeChoice = S.overlay.querySelector('input[name="pvpMode"]:checked')?.value === 'race' ? 'race' : 'battle';
+  S.modeChoice = ['race', 'combat'].includes(S.overlay.querySelector('input[name="pvpMode"]:checked')?.value)
+    ? S.overlay.querySelector('input[name="pvpMode"]:checked').value : 'battle';
   S.botLevel = S.overlay.querySelector('input[name="pvpBotLevel"]:checked')?.value ?? 'vecina';
   try {
     const data = await api('/pvp-api/practice', {
@@ -1269,6 +1308,7 @@ function screenBattle(view) {
       </ul>
     </div>
     <div data-question><div class="pvp-skel" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="c"></i></div></div>
+    <div data-combat-board hidden></div>
     <div class="pvp-powers" data-powers></div>
     <p class="pvp-feedback" data-feedback role="status" aria-live="polite"></p>
     <div class="pvp-battlefoot">
@@ -1282,7 +1322,69 @@ function screenBattle(view) {
   pushFeed('⚔️', '¡Que comience la batalla!');
   setupStage('battle'); // el ring: Kelffren y el Retador, en guardia
   directorDo('start');
+  S.combatSeq = 0;
+  S.combatBoard = null;
   updateHud(view);
+  if (view.mode === 'combat') renderCombat(view);
+}
+
+/**
+ * COMBATE: monta (una vez) el tablero y lo alimenta con la vista del
+ * servidor. Cada acción viaja al servidor, que valida y devuelve daño,
+ * eventos y el tablero nuevo; los personajes reaccionan a los eventos,
+ * sin acoplarse a cada ejercicio. La lectura activa se conserva: al
+ * acertar se lee la pareja/frase correcta en voz alta.
+ */
+function renderCombat(view) {
+  const host = $('[data-combat-board]');
+  if (!host || !view.combat) return;
+  host.hidden = false;
+  const q = $('[data-question]'); if (q) q.hidden = true;
+  if (!S.combatBoard) {
+    S.combatBoard = createCombatBoard(host, {
+      onAction: async (action) => {
+        const r = await api(`/pvp-api/rooms/${S.roomId}/combat-action`, {
+          method: 'POST', token: S.playerToken, body: action,
+        });
+        if (r.view && S.view) { S.view.combat = r.view; updateHud(S.view); }
+        if (r.state && r.state !== 'playing') poll();
+        return { ...r, view: r.view };
+      },
+      onEvent: (ev) => combatEventFx(ev, true),
+      onCorrectText: (text) => {
+        const en = String(text).split('=')[0].trim();
+        if (en) speak(en, 'en-US');
+      },
+    });
+  }
+  // Eventos del rival (y propios ya vistos) desde el poll: golpe recibido,
+  // combo rival y KO se ven en los personajes y en el HUD.
+  for (const ev of view.combat.events ?? []) {
+    if (ev.seq > S.combatSeq) {
+      S.combatSeq = ev.seq;
+      if (ev.role !== S.role) combatEventFx(ev, false);
+    }
+  }
+  S.combatBoard.render(view.combat);
+}
+
+/** Traduce un evento de combate a reacción de personajes + sonido. */
+function combatEventFx(ev, mine) {
+  try {
+    if (ev.type === 'COMBAT_HIT' || ev.type === 'COMBAT_CRITICAL' || ev.type === 'COMBAT_FINISHER') {
+      if (mine) { directorDo('myCorrect', { combo: ev.combo, points: ev.damage }); sndHit(ev.combo); pulseAvatar('rival'); }
+      else { directorDo('rivalCorrect', { points: ev.damage }); sndThreat(); shakeMine(); flashVignette('hit'); }
+      if (ev.type === 'COMBAT_FINISHER') warEvent(mine ? '💥 ¡REMATE!' : '💥 ¡Te remataron el bloque!', mine ? 'good' : 'warn');
+      if (ev.type === 'COMBAT_CRITICAL') warEvent(mine ? '⚡ ¡GOLPE CRÍTICO!' : '⚡ ¡Crítico en contra!', mine ? 'good' : 'warn');
+    } else if (ev.type === 'COMBAT_MISS') {
+      if (mine) { directorDo('myWrong'); sndWrong(); } else directorDo('rivalWrong');
+    } else if (ev.type === 'COMBAT_COUNTER') {
+      warEvent(ev.role === S.role ? '↩️ ¡Contraataque a tu favor!' : '↩️ ¡Te contraatacaron!', ev.role === S.role ? 'good' : 'warn');
+    } else if (ev.type === 'COMBAT_KO') {
+      warEvent('💥 ¡K.O.!', ev.winner === S.role ? 'good' : 'warn');
+      sndFinalHit();
+    }
+  } catch { /* cosmético: el combate sigue */ }
 }
 
 
@@ -1353,8 +1455,10 @@ function updateHud(view) {
   // HP = 1000 ± diferencia/2 (mínimo 0). Es escenografía honesta: el reloj
   // decide el final, nunca el HP; con |diferencia| ≥ 1000 se anuncia el
   // «K.O. técnico» como texto, sin cortar la partida.
-  const myHp = Math.max(0, Math.round(1000 + diff / 2));
-  const rivalHp = Math.max(0, Math.round(1000 - diff / 2));
+  // En combate la vida es REAL (la manda el servidor); en clásico es
+  // la escenografía tug-of-war de siempre.
+  const myHp = view.combat ? view.combat.you.hp : Math.max(0, Math.round(1000 + diff / 2));
+  const rivalHp = view.combat ? view.combat.rival.hp : Math.max(0, Math.round(1000 - diff / 2));
   set('[data-my-hp]', (el) => { el.textContent = `❤️ ${myHp}`; });
   set('[data-rival-hp]', (el) => { el.textContent = `${rivalHp} ❤️`; });
   // LA BARRA ÉPICA (fundador: «eso representa la batalla»): un haz de
@@ -1383,6 +1487,11 @@ function updateHud(view) {
   // HP de las placas del ring: la misma cuenta «tug-of-war» del HUD.
   try { const hpT = Math.max(1, myHp + rivalHp); S.stage?.setHp(myHp / hpT, rivalHp / hpT); } catch { /* cosmético */ }
   set('[data-ko]', (el) => {
+    if (view.combat) {
+      el.hidden = !(myHp <= 250 || rivalHp <= 250);
+      el.textContent = rivalHp <= 250 ? '💥 ¡Rival a punto de caer: remátalo!' : '💥 ¡Estás a punto de caer: defiéndete acertando!';
+      return;
+    }
     el.hidden = Math.abs(diff) < 1000;
     el.textContent = diff >= 1000 ? '💥 ¡K.O. TÉCNICO! (el reloj manda: sigue sumando)' : '💥 ¡K.O. TÉCNICO EN CONTRA! (aún puedes remontar)';
   });
@@ -1935,7 +2044,7 @@ function screenResults(view) {
   const isRace = r.mode === 'race' || view.mode === 'race';
   show(`<div class="pvp-card">
     <div class="pvp-stage" data-stage></div>
-    <p class="pvp-kicker" style="text-align:center">${r.practice ? '🤖 PRÁCTICA contra la IA programada · ' : ''}${isRace ? '🏁 Carrera Time Rush terminada' : '⚔️ Duelo Relámpago terminado'}</p>
+    <p class="pvp-kicker" style="text-align:center">${r.practice ? '🤖 PRÁCTICA contra la IA programada · ' : ''}${isRace ? '🏁 Carrera Time Rush terminada' : (r.mode === 'combat' || view.mode === 'combat') ? '🥊 Combate Time Rush terminado' : '⚔️ Duelo Relámpago terminado'}</p>
     <span class="pvp-trophy" aria-hidden="true">${draw ? '🤝' : iWon ? '🏆' : '💪'}</span>
     <h2 class="pvp-title" style="text-align:center">${title}</h2>
     <p class="pvp-lede" style="text-align:center">${esc(subtitle)}</p>
@@ -2121,7 +2230,8 @@ function applyView(view) {
         vibrate([80, 60, 80]);
       }
       updateHud(view);
-      if (Date.now() >= S.feedbackUntil) renderQuestion(view);
+      if (view.mode === 'combat') renderCombat(view);
+      else if (Date.now() >= S.feedbackUntil) renderQuestion(view);
       break;
     case 'finished':
     case 'abandoned': {
@@ -2733,6 +2843,14 @@ function init() {
     if (['playing', 'suddendeath'].includes(S.view?.state)) { e.preventDefault(); e.returnValue = ''; }
   });
 
+  if (new URLSearchParams(location.search).get('combat-lab') === '1') {
+    openOverlay();
+    show('<div class="pvp-card"><div data-combat-lab></div></div>', 'combat-lab');
+    fetch('./corpus.json').then((r) => r.json())
+      .then((data) => mountCombatLab($('[data-combat-lab]'), { corpus: data.items ?? data }))
+      .catch(() => { const el = $('[data-combat-lab]'); if (el) el.textContent = 'No se pudo cargar el corpus del Lab.'; });
+    return;
+  }
   const duel = new URLSearchParams(location.search).get('duel');
   if (duel) { screenGuestAccept(duel); return; }
   // Recuperación tras recargar: si había una sala viva guardada, se vuelve a

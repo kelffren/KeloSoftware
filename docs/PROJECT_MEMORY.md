@@ -3,6 +3,14 @@ Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en ram
 Nota previa: 2026-11-28, ChatGPT, piloto.
 Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
 
+## 2026-12-10 · Time Rush PvP: Combat Interaction Engine fase 1 (Muse)
+- Orden del fundador: aplicar el prompt maestro de combate al PvP conservando lo existente; estrella el tablero continuo de parejas.
+- Qué: modalidad `combat` 75 s (battle/race/invitación/práctica/individual intactos), motor puro de eventos COMBAT_* (`src/pvp/combat-engine.mjs`, copia idéntica en site/ para el Lab), parejas continuas palabra/oración EN↔ES con renovación en posición, objetivos por categoría real del corpus, clasificación por deslizamiento/toque, ¿coinciden?, director determinista por bloques, combos x1–x1.75, daño base 60/1000 HP, KO o vida al tiempo, revancha, bot de práctica por la misma vía autoritativa, lectura activa conservada, Combat Lab `?combat-lab=1`.
+- Justicia/despliegue: misma semilla para ambos, servidor autoritativo con idempotencia por actionId, vista sin respuestas; `GET /pvp-api/capabilities` con fallback al duelo clásico si Pages publica antes del Manual Deploy en Render.
+- Prueba: motor puro 9/9 (propiedad de solubilidad 200 semillas), DOM real Chromium 390×844 con toques 10/10 y capturas; tests de servidor en `tests/pvp-combat.test.mjs`.
+- Comprador/valor/KPI: jugadores PvP; captación orgánica por WhatsApp con golpe por acierto; coste $0; KPI revanchas y veredicto en iPhone con dos teléfonos. Gratis, compatible con Academy ≥80% gratuito.
+- Pendiente: Manual Deploy en Render (`kelo-software-inbox`) y prueba física del fundador; fase 2/3 documentada en el blueprint.
+
 ## 2026-12-10 · Ganar Más: interfaz profesional sofisticada (Muse)
 - Orden del fundador tras aprobar explicar-primero + cinematográfico: «solo nos falta una interfaz de usuario profesional con botones pulidos, sofisticada».
 - Hallazgo del antes (capturas 390×844): el tema mármol volvió crema `--ac-panel` y el reproductor oscuro heredó fondo crema con texto blanco: opciones de Decide/Examen y frases invisibles, «Ver presentación» y «Lento» ilegibles.

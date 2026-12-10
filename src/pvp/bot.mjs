@@ -249,6 +249,26 @@ export function attachBotDriver(engine, roomId, botToken, {
     }
     // playing | suddendeath
     maybeReact(view);
+    // COMBATE: el bot golpea con el mismo motor autoritativo; su
+    // precisión de perfil decide si «sabe» cada acción y piensa a
+    // mitad de tiempo (en combate cada acierto es un golpe, no una
+    // pregunta larga). Sin poderes ni eventos clásicos aquí.
+    if (view.mode === 'combat' && view.combat) {
+      const decision = decideAnswer(prof, {}, {
+        myScore: view.you.score, rivalScore: view.rival?.score ?? 0,
+      }, rng);
+      schedule(() => {
+        if (stopped) return;
+        try {
+          const res = engine.combatBotAction(roomId, botToken, decision.correct, rng);
+          if (res) lastAnswerOk = res.ok;
+        } catch (e) {
+          if (e?.code === 'no_jugando' || e?.code === 'sala_no_encontrada') { stopped = true; return; }
+        }
+        step();
+      }, Math.max(350, Math.round(decision.delayMs / 2)));
+      return;
+    }
     const q = view.question;
     if (!q) { schedule(step, 500); return; } // mazo agotado: a esperar el cierre
     const { index: correctIndex, item } = findCorrectIndex(q, corpus);
