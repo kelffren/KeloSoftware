@@ -150,10 +150,10 @@ nav.bottom-nav.knw{
   flex-direction:column;
   padding:0;
   overflow:hidden;
-  background:#000;
+  background:#f4f0e8;
 }
 .knw-game{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-.knw-veil{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.72);font-weight:600;pointer-events:none}
+.knw-veil{position:absolute;inset:0;display:grid;place-items:center;color:#6e655c;font-weight:600;pointer-events:none}
 .knw-veil[hidden]{display:none}
 #scroll.knw-fill>#content{
   flex:1;

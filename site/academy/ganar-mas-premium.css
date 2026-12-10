@@ -135,3 +135,11 @@
   .gm-node,.gm30-cta,.gm30-option,.gm30-chip-word,.gm30-listen,.gm30-rec,.ac-cta{transition:none}
   .gm-node:active,.gm30-cta:active,.gm30-option:active,.gm30-chip-word:active{transform:none}
 }
+
+/* Mármol: el curso hereda la luz. */
+.gm-head{background:linear-gradient(165deg,#fffcf7,#f6efe4 70%);color:#1c1915}
+.gm-promise-line,.gm-chip,.gm-mile-line,.gm-node,.gm-node-text strong,.gm30-chip-word,.gm-input,.gm30-rec-status.error{color:#1c1915}
+.gm-chip,.gm30-chip-word,.gm-input{background:#f3ece3}
+.gm-chip-strong,.gm-late{background:#c4a36a;color:#1c1915;border-color:#c4a36a}
+.gm-node.current{background:#f3e6d4;border-color:#c4a36a}
+.gm-node.done .gm-node-num,.gm-node.current .gm-node-num{background:#c4a36a;color:#1c1915}
