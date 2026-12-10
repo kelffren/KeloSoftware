@@ -171,6 +171,33 @@ nav.bottom-nav.knw{
 .knw-ico .kelo-icon{width:23px;height:23px}
 .knw-caption{background:rgba(44,44,46,.94);box-shadow:none;border:0}
 
+.ac-block{display:grid;gap:8px}
+.ac-stack{display:grid;gap:22px}
+.ac-explore{gap:28px}
+.ac-sec{gap:2px}
+.ac-sec .ac-h2{font-size:22px}
+.ac-sec-sub{margin:0;font-size:13px;line-height:1.35}
+.ac-count{margin:-12px 0 0;font-size:13px;color:rgba(235,235,245,.55)}
+.ac-inset{display:grid;background:#1c1c1e;border-radius:16px;overflow:hidden}
+button.ac-inset-row,a.ac-inset-row{
+  display:flex;align-items:center;gap:12px;width:100%;
+  min-height:58px;margin:0;padding:10px 14px;
+  border:0;border-radius:0;background:transparent;color:inherit;
+  box-shadow:none;text-align:left;font-weight:500;
+  text-decoration:none;
+  border-bottom:.5px solid rgba(84,84,88,.45);
+}
+.ac-inset-row:last-child{border-bottom:0}
+.ac-inset-row:hover:not(:disabled){border:0;border-bottom:.5px solid rgba(84,84,88,.45);background:#2c2c2e}
+.ac-inset-row:last-child:hover:not(:disabled){border-bottom:0}
+.ac-inset-row:active{transform:none;background:#3a3a3c}
+.ac-inset-copy{display:grid;gap:1px;flex:1;min-width:0}
+.ac-inset-copy strong{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.ac-inset-copy span{font-size:13px;font-weight:500;color:rgba(235,235,245,.55)}
+.ac-inset-row .kelo-icon:last-child{color:rgba(235,235,245,.35)}
+.ac-shelf{grid-template-columns:minmax(0,148px);justify-content:start}
+.ac-book-kind{text-align:left;font-size:13px;font-weight:600;color:#f5f5f7;letter-spacing:-.01em}
+.ac-lead{max-width:28ch}
 @media (prefers-reduced-motion:reduce){
   .ac-cta,.ac-course,.ac-chip,.ac-citizen,.lesson-row{transform:none;transition:none}
   .knw-lens{transform:translateX(-50%)}
