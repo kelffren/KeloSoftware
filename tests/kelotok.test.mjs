@@ -7,7 +7,12 @@
  * feed existente, 5 piezas por lección, embed youtube-nocookie + IFrame API,
  * la técnica de video grande con recorte seguro y fondo ambiente (sin
  * marquesina ni texto gigante de pieza), la paleta KELO y la fila/pila
- * minimalista, y que app.mjs sigue montando la misma ruta con tok-5.
+ * minimalista, y que app.mjs sigue montando la misma ruta con tok-6.
+ * La pasada «auto-avance + estética de cine» añade: ENDED→avance con
+ * candado anti-doble-salto, loop con pantalla de cierre tras L06, precarga
+ * del siguiente reproductor, UN solo sistema de progreso (segmentos tipo
+ * stories en la franja superior; fuera la línea inferior), auto-ocultado
+ * de la interfaz a los 2,5 s y la regla de no interferir con la clase.
  * Sin red: todo se lee de los archivos del repo.
  */
 import test from 'node:test';
@@ -109,11 +114,70 @@ test('efectos Apple sutiles y reduced-motion respetado', () => {
   assert.ok(html.includes('transform:scale(.985)'), 'el slide entrante escala 0.985→1');
   assert.ok(html.includes('@keyframes breathe'), 'respiración sutil de la pista «Desliza»');
   assert.ok(html.includes('prefers-reduced-motion:reduce'), 'reduced-motion respetado');
-  assert.ok(html.includes('.bar i{display:block;height:2px'), 'progreso: línea dorada fina de 2px');
+  assert.ok(html.includes('radial-gradient(ellipse at center,transparent 58%'), 'viñeta cinematográfica sutil, transparente en el centro');
 });
 
-test('app.mjs sigue montando la misma ruta del KeloTok de Grok, con tok-5', () => {
+test('app.mjs sigue montando la misma ruta del KeloTok de Grok, con tok-6', () => {
   const app = read('site/academy/app.mjs');
-  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-5'"), 'monta ./tiktok/ con cache-bust tok-5');
+  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-6'"), 'monta ./tiktok/ con cache-bust tok-6');
   assert.ok(app.includes("{id:'tiktok',label:'KeloTok',icon:'play'}"), 'la pestaña KeloTok sigue en la barra');
+});
+
+test('auto-avance: un ENDED del video activo avanza a la siguiente lección', () => {
+  assert.ok(html.includes('YT.PlayerState.ENDED'), 'se escucha el estado ENDED de la IFrame API');
+  assert.ok(html.includes('advanceFromEnd(n)'), 'el ENDED pasa por advanceFromEnd');
+  assert.ok(html.includes('function advanceFromEnd(n){'), 'existe el avance al terminar');
+  assert.ok(html.includes('transitionTo(n+1)'), 'avanza a la lección siguiente con la transición del feed');
+  assert.ok(html.includes('function transitionTo(next){'), 'el cambio manual y el automático comparten transición');
+  assert.ok(html.includes("classList.add('leaving')"), 'el saliente sale con desenfoque de cine');
+  assert.ok(html.includes('blur(14px)'), 'desenfoque del saliente durante el fundido cruzado');
+  // Pausar NUNCA avanza: el avance solo nace del ENDED, no de PAUSED.
+  const st = html.slice(html.indexOf('onStateChange:e=>'));
+  assert.ok(st.indexOf('PlayerState.PAUSED') < st.indexOf('PlayerState.ENDED'), 'PAUSED se gestiona aparte (muestra la interfaz), sin avanzar');
+});
+
+test('anti-doble-avance y loop con pantalla de cierre tras L06', () => {
+  assert.ok(html.includes('if(advancing||n!==index)return'), 'candado: un ENDED = un avance, y solo del video activo');
+  assert.ok(html.includes('advancing=true;markSeen(n)'), 'al terminar se marca «vista» y se cierra el candado');
+  assert.ok(html.includes('function showFinale(done){'), 'existe la pantalla de cierre del loop');
+  assert.ok(html.includes('Has completado las 5 lecciones'), 'la pantalla de cierre felicita en serif');
+  assert.ok(html.includes('Comenta 100 · El código del inglés, gratis'), 'la pantalla de cierre lleva el CTA del libro');
+  assert.ok(html.includes('reduce?400:1600'), 'la pantalla de cierre dura ~1,6 s (menos con reduced-motion)');
+  assert.ok(html.includes('transitionTo(0)'), 'tras el cierre, el feed vuelve a la primera lección');
+  assert.ok(html.includes('id="finale"'), 'el cierre es un overlay transitorio, no un slide del contador');
+});
+
+test('precarga: todos los reproductores nacen listos y el siguiente queda pausado en 0', () => {
+  assert.ok(html.includes('else e.target.pauseVideo()'), 'los no activos quedan pausados desde onReady');
+  assert.ok(html.includes('pl.seekTo(0,false);pl.pauseVideo()'), 'el video terminado se rebobina para el loop');
+});
+
+test('UN solo sistema de progreso: segmentos tipo stories arriba, fuera la línea inferior', () => {
+  assert.ok(html.includes('class="segs" id="segs"'), 'contenedor de segmentos en la franja superior');
+  assert.ok(html.includes("querySelectorAll('.seg i')"), 'los segmentos se rellenan por código');
+  assert.ok(html.includes("segFills[index].style.width=(t/d*100)+'%'"), 'el segmento actual sigue el progreso real del video');
+  assert.ok(html.includes('function paintSegs(){'), 'vistos llenos y futuros tenues, centralizado');
+  assert.ok(!html.includes('class="bar"'), 'la antigua línea inferior de progreso desaparece (sin duplicar)');
+  assert.ok(!html.includes('function scrub('), 'sin segundo gesto de progreso que compita');
+});
+
+test('auto-ocultado a los 2,5 s: la clase se queda sola (regla de no interferir)', () => {
+  assert.ok(html.includes('function pokeUI(){'), 'pokeUI programa el fundido');
+  assert.ok(html.includes('},2500)'), 'el fundido llega a los 2,5 s sin toques');
+  assert.ok(html.includes("document.body.classList.add('uihide')"), 'se aplica el estado oculto');
+  assert.ok(html.includes('body.uihide .meta,body.uihide .side{opacity:0'), 'ficha y columna se desvanecen reproduciendo');
+  assert.ok(html.includes('body.uihide .count,body.uihide .segs{opacity:.4'), 'quedan contador y progreso al 40 %');
+  assert.ok(html.includes('PlayerState.PAUSED&&n===index){isPlaying=false;showUI()}'), 'al pausar, la interfaz vuelve');
+});
+
+test('presentación de entrada, motas doradas y reduced-motion completo', () => {
+  assert.ok(html.includes('id="intro"'), 'entrada elegante de la vista');
+  assert.ok(html.includes('intro-k">K<'), 'la K en serif dorada abre el feed');
+  assert.ok(html.includes('reduce?250:800'), 'la entrada dura ~800 ms (saltable con un toque)');
+  assert.ok(html.includes("intro.addEventListener('click',hideIntro)"), 'un toque salta la entrada');
+  assert.ok(html.includes('className=\'mote\''), 'el doble toque suelta motas doradas mínimas');
+  assert.ok(html.includes('@keyframes mote'), 'las motas suben y se desvanecen, sin confeti');
+  assert.ok(html.includes('.mote.go,.count.tick{animation:none}'), 'reduced-motion apaga motas y micro-animaciones');
+  assert.ok(html.includes('saturate(1.5)'), 'cristal con saturate además de blur');
+  assert.ok(html.includes('inset 0 1px 0 rgba(245,240,230,.22)'), 'brillo de borde superior de 1px en los botones');
 });
