@@ -14,15 +14,16 @@ function bar(percent,label){
 }
 
 /** Explorar: one card for the whole English course, one button (Empezar / Continuar). */
-export function ganarMasCard(state,{onOpen}){
+export function ganarMasCard(state,{onOpen,compact}={}){
   const p=courseProgress(state),next=nextItem(state),total=pathItems().length;
-  const card=el('section',undefined,'ac-continue gm-card kelo-motion-rise');card.setAttribute('aria-label',COURSE_TITLE);
+  const card=el('section',undefined,'ac-continue gm-card'+(compact?' is-compact':''));card.setAttribute('aria-label',COURSE_TITLE);
   const text=el('div',undefined,'ac-continue-text');
-  const sub=p.started?(next?'Siguiente: '+next.title:'Curso completado')+' · '+p.done+' de '+p.total+' lecciones':total+' lecciones · '+MODULES.filter(m=>!m.extra).length+' módulos · plan de 30 días';
-  text.append(el('span','KELO ACADEMY · INGLÉS','ac-eyebrow'),el('h3',COURSE_TITLE),el('p',sub,'ac-sub'));
-  const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));
-  const go=btn(undefined,()=>onOpen(),'ac-cta');go.append(icon('play',18),el('span',p.started?'Continuar':'Empezar'));
-  card.append(text,art,bar(p.percent,'Progreso de '+COURSE_TITLE),go);return card;
+  const sub=p.started?(next?'Siguiente: '+next.title:'Curso completado')+' · '+p.done+' de '+p.total:total+' lecciones · '+MODULES.filter(m=>!m.extra).length+' módulos · 30 días';
+  text.append(el('span','Inglés','ac-eyebrow'),el('h3',COURSE_TITLE),el('p',sub,'ac-sub'));
+  const go=btn(undefined,()=>onOpen(),'ac-cta');go.append(el('span',p.started?'Continuar':'Empezar'));
+  card.append(text,bar(p.percent,'Progreso de '+COURSE_TITLE),go);
+  if(!compact){const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));card.append(art)}
+  return card;
 }
 
 /** Sales cover. onStart() runs after the CTA when there is no checkout URL (the button does not charge). */

@@ -37,7 +37,13 @@ document.addEventListener('pointerdown',()=>unlockAudio(window),{once:true,captu
 status.title='Pulsa para ver el aviso completo';status.onclick=()=>status.classList.toggle('open');
 staggerIn(box);
 
-const TOOLS=[['review','Repasar','review'],['achievements','Logros','achievements'],['author','Crear curso','author'],['media','Multimedia','media'],['tutor','Tutor','tutor']];
+const TOOLS=[
+  ['review','Repasar','review','Lo que toca hoy'],
+  ['achievements','Logros','achievements','Lo que ya hiciste'],
+  ['author','Crear curso','author','Una ruta nueva'],
+  ['media','Multimedia','media','Audio y video'],
+  ['tutor','Tutor','tutor','Ayuda para escribir'],
+];
 const nav=$('#nav'),menu=$('#menu'),meBtn=$('#me'),bell=$('#bell'),bellDot=el('span',undefined,'bell-dot');
 bell.append(icon('bell',24),bellDot);bellDot.hidden=true;
 let wheelSync=false;
@@ -49,8 +55,15 @@ const wheel=mountNavigationWheel(nav,{
   onReselect:()=>{scroller.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},
 });
 const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
-for(const [value,label,iconName] of TOOLS){const b=btn(undefined,()=>show(value),'menu-item');b.dataset.view=value;b.append(icon(iconName,18),el('span',label));menuTools.append(b)}
-const callLink=el('a','KELO Call · conversación (beta)','menu-item');callLink.href='./conversation/?from=academy';menuTools.append(callLink);
+menuTools.append(el('p','Herramientas','ac-sec-sub'));
+for(const [value,label,iconName,sub] of TOOLS){
+  const b=btn(undefined,()=>show(value),'menu-item');b.dataset.view=value;
+  const copy=el('span',undefined,'menu-copy');copy.append(el('strong',label),el('span',sub));
+  b.append(icon(iconName,18),copy);menuTools.append(b);
+}
+const callLink=el('a',undefined,'menu-item');callLink.href='./conversation/?from=academy';
+const callCopy=el('span',undefined,'menu-copy');callCopy.append(el('strong','KELO Call'),el('span','Conversación, en prueba'));
+callLink.append(icon('messages-square',18),callCopy);menuTools.append(callLink);
 menu.append(menuHead,el('p','Modo invitado · tu progreso se guarda solo en este navegador; no guardes datos privados. Sin cuenta ni pago.','menu-note'),menuTools);
 if(window.parent===window){const a=el('a','Volver a KELO','menu-back');a.href='../';menu.append(a)}else document.documentElement.classList.add('embedded');
 function openMenu(){menu.hidden=false;meBtn.setAttribute('aria-expanded','true');menu.classList.remove('kelo-motion-pop-in');void menu.offsetWidth;menu.classList.add('kelo-motion-pop-in')}

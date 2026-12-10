@@ -1,10 +1,10 @@
 // «Explorar» screen of KELO Academy, built to the iPhone mockup (t55u): title, search pill with filters, «Continúa
 // aprendiendo» card (since t66u: the single «Inglés para Ganar Más» card), category chips and a 2–4 column course grid with 3D art. Data: real catalog + real local progress.
-import {el,button as btn,icon,artImage} from './ui.mjs';
-import {lessonKey,courseProgress} from './engine.mjs';
+import {el,button as btn,icon} from './ui.mjs';
+import {courseProgress} from './engine.mjs';
 import {coursePercent} from './learning-tools.mjs';
 import {ganarMasCard} from './ganar-mas-ui.mjs';
-import {chipsFor,artFor,ART_TONES,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
+import {chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
 
 const SVG='http://www.w3.org/2000/svg';
 /** Sliders icon (own drawing, 3 lines with knobs) for the filter button. */
@@ -17,14 +17,13 @@ function slidersIcon(size=20){
 let ui={query:'',group:'Todos',sort:'recommended',onlyStarted:false,filtersOpen:false};
 export const resetExplore=()=>{ui={...ui,query:'',group:'Todos',onlyStarted:false}};
 
-function courseTile(c,state,onOpen){
-  const art=artFor(c),[a,b]=ART_TONES[art],done=courseProgress(state,c),begun=courseStarted(state,c);
-  const tile=el('article',undefined,'ac-course');tile.style.setProperty('--art-a',a);tile.style.setProperty('--art-b',b);
-  const top=el('div',undefined,'ac-course-art');top.append(artImage(art,{size:180}),el('span','Gratis','ac-free'));
-  const body=el('div',undefined,'ac-course-body');const id='ac-t-'+c.id;const h=el('h3',c.title);h.id=id;
-  body.append(h,el('p',lessonsLabel(c.lessons.length)+(begun?' · '+coursePercent(done,c.lessons.length)+'%':''),'ac-meta'));
-  const hit=btn(undefined,()=>onOpen(c),'ac-hit');hit.append(el('span',begun?'Continuar':'Empezar','sr-only'));hit.setAttribute('aria-describedby',id);
-  tile.append(top,body,hit);return tile;
+function courseRows(list,state,onOpen){
+  return inset(list.map(c=>{
+    const done=courseProgress(state,c),begun=courseStarted(state,c);
+    const pct=coursePercent(done,c.lessons.length);
+    const sub=lessonsLabel(c.lessons.length)+(begun?' · '+pct+' %':' · Sin empezar');
+    return insetRow({title:c.title,sub,iconName:'book-open',onClick:()=>onOpen(c)});
+  }));
 }
 
 /* Biblioteca: tres libros reales, agrupados por tipo. */
@@ -39,12 +38,12 @@ function group(title, sub, body){
   block.append(sectionHead(title, sub), body);
   return block;
 }
-function insetRow({title, sub, iconName, href, onClick}){
+function insetRow({title, sub, iconName, href, onClick, leading}){
   const row=href?el('a',undefined,'ac-inset-row'):btn(undefined,onClick,'ac-inset-row');
   if(href)row.href=href;
   const copy=el('span',undefined,'ac-inset-copy');
   copy.append(el('strong',title),el('span',sub));
-  row.append(icon(iconName,22),copy,icon('next',16));
+  row.append(leading||icon(iconName,22),copy,icon('next',16));
   return row;
 }
 function inset(rows){
@@ -69,16 +68,18 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary}){
     insetRow({title:'Ciudadanía',sub:'128 preguntas',iconName:'book-open',href:'./ciudadania/'}),
   ];
   page.append(group('Ir a un sitio','Cada cosa vive en su pantalla.',inset(rows)));
-  page.append(group('Hoy','El curso que sigues.',ganarMasCard(state,{onOpen:openGanarMas})));
+  page.append(group('Hoy','El curso que sigues.',ganarMasCard(state,{onOpen:openGanarMas,compact:true})));
 }
 
 export function coursesScreen(box,{courses,state,openCourse}){
   const page=el('div',undefined,'ac-explore');box.append(page);
-  page.append(el('h1','Cursos','ac-title'),el('p','Lecciones. El avance queda en este navegador.','ac-lead'));
-  const search=el('div',undefined,'ac-search');const input=el('input');input.type='text';input.enterKeyHint='search';input.placeholder='Buscar cursos';input.setAttribute('aria-label','Buscar cursos');input.value=ui.query;input.autocomplete='off';
-  const filt=btn(undefined,()=>{ui.filtersOpen=!ui.filtersOpen;panel.hidden=!ui.filtersOpen;filt.setAttribute('aria-expanded',String(ui.filtersOpen))},'ac-filter');filt.setAttribute('aria-label','Filtros y orden');filt.setAttribute('aria-expanded',String(ui.filtersOpen));filt.setAttribute('aria-controls','ac-filters');filt.append(slidersIcon());
-  search.append(icon('search',20),input,el('span',undefined,'ac-divider'),filt);page.append(search);
+  page.append(el('h1','Cursos','ac-title'),el('p','Todos son gratis. El avance queda en este navegador.','ac-lead'));
+  const search=el('div',undefined,'ac-search');const input=el('input');input.type='text';input.enterKeyHint='search';input.placeholder='Buscar';input.setAttribute('aria-label','Buscar cursos');input.value=ui.query;input.autocomplete='off';
+  const clear=btn(undefined,()=>{ui.query='';input.value='';input.focus();paint()},'ac-clear');clear.setAttribute('aria-label','Borrar búsqueda');clear.textContent='Borrar';
+  const filt=btn(undefined,()=>{ui.filtersOpen=!ui.filtersOpen;panel.hidden=!ui.filtersOpen;filt.setAttribute('aria-expanded',String(ui.filtersOpen))},'ac-filter');filt.setAttribute('aria-label','Orden');filt.setAttribute('aria-expanded',String(ui.filtersOpen));filt.setAttribute('aria-controls','ac-filters');filt.append(slidersIcon());
+  search.append(icon('search',18),input,clear,filt);page.append(search);
   const panel=el('div',undefined,'ac-filters');panel.id='ac-filters';panel.hidden=!ui.filtersOpen;
+  panel.append(el('p','Orden','ac-sec-sub'));
   const sort=el('select');sort.setAttribute('aria-label','Ordenar cursos');for(const [v,t] of [['recommended','Recomendados'],['az','Título (A–Z)'],['short','Menos lecciones']]){const o=el('option',t);o.value=v;sort.append(o)}sort.value=ui.sort;
   const only=el('label',undefined,'ac-check');const box1=el('input');box1.type='checkbox';box1.checked=ui.onlyStarted;only.append(box1,el('span','Solo cursos empezados'));
   panel.append(sort,only);page.append(panel);
@@ -92,12 +93,9 @@ export function coursesScreen(box,{courses,state,openCourse}){
   const count=el('p',undefined,'sr-only');count.setAttribute('role','status');page.append(count);
   const stack=el('div',undefined,'ac-stack');page.append(stack);
   const empty=el('div',undefined,'ac-empty');empty.hidden=true;empty.append(el('strong','Nada con estos filtros.'),el('p','Otra palabra, u otro tema, o Limpiar.'));page.append(empty);
-  function tiles(list){
-    const grid=el('div',undefined,'ac-grid');
-    grid.append(...list.map(c=>courseTile(c,state,openCourse)));
-    return grid;
-  }
+  function tiles(list){return courseRows(list,state,openCourse)}
   function paint(){
+    clear.hidden=!input.value;
     chips.replaceChildren(...chipsFor(courses).map(g=>{const b=btn(g,()=>{ui.group=g;paint()},'ac-chip'+(ui.group===g?' on':''));b.setAttribute('aria-pressed',String(ui.group===g));return b}));
     const list=filterCourses(courses,{query:ui.query,group:ui.group,sort:ui.sort,onlyStarted:ui.onlyStarted,state});
     const plain=ui.query||ui.group!=='Todos'||ui.onlyStarted||ui.sort!=='recommended';
@@ -123,15 +121,10 @@ export function libraryScreen(box,{onOpen}){
   const kinds=[...new Set(LIBRARY.map(([, ,kind])=>kind))];
   for(const kind of kinds){
     const items=LIBRARY.filter(([, ,k])=>k===kind);
-    const shelf=el('div',undefined,'ac-shelf');
-    for(const [img,title] of items){
-      const open=()=>onOpen?.(title);
-      const a=onOpen?btn(undefined,open,'ac-book'):el('a',undefined,'ac-book');
-      if(!onOpen)a.href='./biblioteca/';
-      const im=el('img');im.src='./biblioteca/'+img;im.alt=title;im.loading='lazy';
-      a.append(im,el('span',title,'ac-book-kind'));
-      shelf.append(a);
-    }
+    const shelf=inset(items.map(([img,title,kind])=>{
+      const im=el('img');im.className='ac-thumb';im.src='./biblioteca/'+img;im.alt='';im.loading='lazy';
+      return insetRow({title,sub:'Abrir el lector',leading:im,onClick:()=>onOpen?.(title)});
+    }));
     page.append(group(kind,items.length+(items.length===1?' título':' títulos'),shelf));
   }
   page.append(el('p','El lector se abre aquí mismo.','ac-sec-sub'));

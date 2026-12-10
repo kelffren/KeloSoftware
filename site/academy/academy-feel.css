@@ -202,3 +202,46 @@ button.ac-inset-row,a.ac-inset-row{
   .ac-cta,.ac-course,.ac-chip,.ac-citizen,.lesson-row{transform:none;transition:none}
   .knw-lens{transform:translateX(-50%)}
 }
+
+#scroll>*{max-width:640px}
+.top{padding-top:max(10px,env(safe-area-inset-top))}
+.ac-title{font-size:34px;font-weight:700;letter-spacing:-.04em;margin:0}
+.ac-lead{max-width:36ch;font-size:15px;line-height:1.35}
+.ac-sec{position:sticky;top:0;z-index:2;background:#000;padding:10px 0 6px}
+.ac-sec .ac-h2{font-size:20px;font-weight:650}
+.ac-count{margin:0;font-variant-numeric:tabular-nums}
+.ac-explore{gap:22px}
+.ac-stack{gap:18px}
+.ac-inset-copy strong,.ac-inset-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-inset-row>.kelo-icon:first-child{flex:none;color:rgba(235,235,245,.7)}
+.ac-thumb{width:36px;height:48px;object-fit:cover;border-radius:4px;flex:none;background:#2c2c2e}
+.ac-continue.is-compact{grid-template-columns:1fr;grid-template-areas:"text" "bar" "cta";padding:16px;gap:12px;border-radius:16px}
+.ac-continue.is-compact h3{font-size:22px;font-weight:650}
+.ac-continue.is-compact .ac-eyebrow{letter-spacing:.06em}
+.ac-continue.is-compact .ac-sub{font-size:14px}
+.ac-continue.is-compact .ac-pct{font-variant-numeric:tabular-nums}
+.ac-search{height:44px;padding-left:12px;gap:8px}
+.ac-search input{font-size:16px}
+.ac-clear{min-height:28px;height:28px;padding:0 10px;border:0;border-radius:999px;background:#3a3a3c;color:#fff;font-size:13px;font-weight:600}
+.ac-clear[hidden]{display:none}
+.ac-filter{width:36px;height:36px}
+.ac-filters{background:#1c1c1e;border:0;border-radius:14px;padding:12px;gap:10px}
+.ac-filters select{background:#2c2c2e;border:0;border-radius:10px;color:#fff}
+.ac-chip{min-height:32px;padding:0 14px;font-size:15px}
+.ac-empty{background:#1c1c1e;border:0;border-radius:16px;padding:24px;text-align:center}
+.ac-empty strong{font-size:17px;font-weight:650}
+.ac-link{border:0;background:transparent;min-height:32px;padding:0;font-weight:600}
+.menu-tools{gap:0}
+.menu-tools>.ac-sec-sub{padding:4px 10px}
+.menu-item{min-height:52px;border-radius:10px;align-items:center}
+.menu-copy{display:grid;gap:1px;text-align:left;min-width:0}
+.menu-copy strong{font-size:16px;font-weight:600;letter-spacing:-.02em}
+.menu-copy span{font-size:13px;font-weight:500;color:rgba(235,235,245,.55)}
+.lesson-list{gap:0;background:#1c1c1e;border-radius:16px;overflow:hidden}
+.lesson-row{border:0;border-radius:0;background:transparent;border-bottom:.5px solid rgba(84,84,88,.45)}
+.lesson-row:last-child{border-bottom:0}
+.lesson-row .lesson-no{background:#2c2c2e;color:#fff}
+.back-btn{border:0;background:transparent;color:rgba(235,235,245,.6);padding:0 0 0 2px;min-height:36px;font-weight:600}
+.screen-head h1{font-size:28px;letter-spacing:-.03em;font-weight:700}
+.reader{padding:20px;border-radius:16px}
+button:disabled{opacity:.4}
