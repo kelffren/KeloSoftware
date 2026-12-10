@@ -1,0 +1,47 @@
+{
+  "task": "20261210-muse-kelolingo-v4-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-v4-01",
+  "base": "bfad2e2d63a4abc8c4485f23a23e54b62ebf54ad",
+  "summary": "Fusión v4 instalada: icons.mjs nuevo, render sin emojis de UI con burbuja EMPIEZA y confeti, sounds de 5 a 14, CSS v4 adaptado al layout UX, main con sonidos por evento y count-up; Memoria 89 y UX ux-1 intactos; tests 48/48",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/lingo/icons.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "site/lingo/sounds.mjs",
+    "tests/kelolingo-v4.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelolingo-v4-01/"
+  ],
+  "changes": [
+    "site/lingo/icons.mjs NUEVO (19 SVG KELO)",
+    "site/lingo/render.mjs: emojis de UI sustituidos por SVG; burbuja EMPIEZA; confeti y data-count-up en resultado; restaurados botón Memoria 89, etiqueta «Tú vas aquí», lessonHeadHTML con label, insignia de combo y título de memoria de main",
+    "site/lingo/sounds.mjs: 14 efectos WebAudio suaves (SOUND_NAMES)",
+    "site/lingo/kelolingo.css: bloque v4 (iconos, profundidad 3D, anillo/burbuja, slide-up/shake, corazón perdido, brillo, stagger, reduced-motion) sobre el CSS UX de main",
+    "site/lingo/main.mjs: cableado de sonidos por evento, countUp/animateCounts, transición kl-enter; conservados answerReady, vibración, teclado 1-4, startMemory y confirmación de salida de main",
+    "site/lingo/index.html: cache-bust CSS ux-1→ux-2",
+    "tests/kelolingo-v4.test.mjs NUEVO (17 pruebas)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs && node tests/kelolingo-v4.test.mjs",
+      "result": "PASS",
+      "evidence": "31/31 + 17/17 = 48/48 PASS sobre la fusión; node --check OK en 8/8 módulos; grep emojis UI en render.mjs = 0"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelolingo-completo-01",
+    "20261210-muse-kelolingo-loop-01"
+  ],
+  "next": "Verificación post-merge de blobs y Pages; prueba del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T08:08:39.000Z",
+  "previous": "1936677fde97b93abb4e4c0e2f7e27e4aee4b6bc81b120b29ca9d4688e795d71"
+}

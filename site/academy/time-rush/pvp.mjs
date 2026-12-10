@@ -23,7 +23,7 @@ import { resolveReading, loadManifest } from './reading.mjs';
 // Experiencia alrededor de la batalla (historial local, series, hitos,
 // resiliencia, textos): lógica pura y testeable en exp.mjs.
 import * as EXP from './exp.mjs';
-// «Pelea viva»: Kelffren 3D y la sombra rival pelean en pantalla según la
+// «Pelea viva»: Kelffren 3D y el Retador pelean en pantalla según la
 // batalla (director puro + escenario DOM). Solo presentación: si este
 // módulo fallara, el PvP seguiría jugándose igual que antes.
 import { createBattleDirector, mountBattleStage, warmBattle } from './pvp-kelffren.mjs';
@@ -262,7 +262,7 @@ function fxPoint(el) {
   return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight / 3 };
 }
 /** Explosión de partículas sobre un elemento (acierto; doradas si es crítico). */
-function spawnParticles(el, colors = ['#4ade80', '#fbbf24', '#ffffff'], n = 12) {
+function spawnParticles(el, colors = ['#16A34A', '#D97706', '#DB2777'], n = 12) {
   if (calmMode() || !el || !S.overlay) return;
   const { x, y } = fxPoint(el);
   for (let i = 0; i < n; i++) {
@@ -391,6 +391,7 @@ function setupStage(kind, script) {
     S.stage = mountBattleStage(host, {
       kind, still: calmMode(), race: S.view?.mode === 'race',
       rivalName: esc(S.view?.rival?.name ?? 'Rival'), myName: esc(S.view?.you?.name ?? 'Tú'),
+      rivalBadge: S.view?.practice ? esc(S.view?.rival?.avatar ?? '🤖') : '',
     });
     warmBattle(); // el pool de batalla se calienta al entrar en la sala, no antes
     if (script) S.stage.play(script);
@@ -790,6 +791,9 @@ function shell(inner) {
 function show(html, screen, focusSel) {
   openOverlay();
   S.screen = screen;
+  // La batalla vive en una columna de 100dvh SIN scroll (ver pvp.css,
+  // bloque «ARMONIZACIÓN»): el resto de pantallas sigue con scroll normal.
+  S.overlay.classList.toggle('in-battle', screen === 'battle');
   S.overlay.innerHTML = shell(html);
   S.overlay.scrollTop = 0;
   applySettings();
@@ -1166,7 +1170,7 @@ function screenLobby(view) {
     ${shareBlock}${readyBlock}
     <button type="button" class="pvp-btn ghost" data-act="leave">${waitingGuest ? 'Cancelar desafío' : 'Salir de la sala'}</button>
   </div>`, 'lobby');
-  setupStage('lobby'); // Kelffren saluda; la sombra espera en guardia
+  setupStage('lobby'); // Kelffren saluda; el Retador espera en guardia
   directorDo('lobby');
 }
 
@@ -1202,7 +1206,7 @@ function screenBattle(view) {
   S.war = freshWar(); // historial y eventos de guerra de esta partida
   S.fun = freshFun(); // diversión: tiempos, objetivos, jefe y reacciones
   S.pose = '';
-  show(`<div class="pvp-card pvp-battlecard" style="padding-top:18px">
+  show(`<div class="pvp-card pvp-battlecard">
     ${view.practice ? '<p class="pvp-practicebadge">🤖 PRÁCTICA · rival programado · no cuenta para tus series</p>' : ''}
     <div class="pvp-vignette" data-vignette aria-hidden="true"></div>
     <div class="pvp-stage" data-stage></div>
@@ -1275,7 +1279,7 @@ function screenBattle(view) {
   </div>`, 'battle');
   S.feed = [];
   pushFeed('⚔️', '¡Que comience la batalla!');
-  setupStage('battle'); // el ring: Kelffren y la sombra, en guardia
+  setupStage('battle'); // el ring: Kelffren y el Retador, en guardia
   directorDo('start');
   updateHud(view);
 }
@@ -1318,7 +1322,7 @@ function updateHud(view) {
       set('[data-combo]', (el) => {
         el.textContent = view.you.combo >= 2 ? `Racha ${view.you.combo}` : el.textContent;
       });
-      updateMinimap(view); // la «sombra» del rival avanza casilla a casilla
+      updateMinimap(view); // la marca del rival avanza casilla a casilla
       // Carrera como persecución: los PERSONAJES son los marcadores vivos.
       try {
         S.stage?.raceProgress(view.you.qIndex / total, (view.rival?.qIndex ?? 0) / total);
@@ -1358,6 +1362,8 @@ function updateHud(view) {
   set('[data-rival-hpghost]', (el) => { el.style.width = `${(rivalHp / Math.max(1, myHp + rivalHp)) * 100}%`; });
   // Poderes armados persistentes en el ring: escudo visible y aura de ×2.
   try { S.stage?.setArmed({ shield: !!view.you.shieldArmed, double: !!view.you.doubleArmed }); } catch { /* cosmético */ }
+  // HP de las placas del ring: la misma cuenta «tug-of-war» del HUD.
+  try { const hpT = Math.max(1, myHp + rivalHp); S.stage?.setHp(myHp / hpT, rivalHp / hpT); } catch { /* cosmético */ }
   set('[data-ko]', (el) => {
     el.hidden = Math.abs(diff) < 1000;
     el.textContent = diff >= 1000 ? '💥 ¡K.O. TÉCNICO! (el reloj manda: sigue sumando)' : '💥 ¡K.O. TÉCNICO EN CONTRA! (aún puedes remontar)';
@@ -1374,7 +1380,7 @@ function updateHud(view) {
   // Eventos del rival, detectados comparando con el poll anterior.
   const P = W.prevRival;
   if (rv.hits > P.hits) {
-    directorDo('rivalCorrect', { points: Math.max(0, rv.score - P.score) }); // la sombra ataca: tú recibes
+    directorDo('rivalCorrect', { points: Math.max(0, rv.score - P.score) }); // el Retador ataca: tú recibes
     pulseAvatar('rival');
     sndThreat();
     pushFeed('🔔', `${rv.name} acertó (+${rv.score - P.score})`); // subtítulo del sonido de amenaza
@@ -1448,7 +1454,7 @@ function updateFunHud(view) {
   const lp = view.rival?.lastPower;
   if (lp && lp.at !== F.rivalPowerAt) {
     F.rivalPowerAt = lp.at;
-    directorDo('rivalPower', lp.power); // la sombra hace su gesto; tú te sorprendes
+    directorDo('rivalPower', lp.power); // el Retador hace su gesto; tú te sorprendes
     const meta = POWER_META[lp.power];
     if (meta) {
       warEvent(`¡${view.rival.name} usó ${meta.icon} ${meta.name}!`, 'warn');
@@ -1534,7 +1540,7 @@ function renderQuestion(view) {
   if (!box) return;
   if (!q) {
     S.currentQ = null;
-    box.innerHTML = '<p class="pvp-prompt">🏁 ¡Terminaste todas las preguntas!<br><small style="font-size:16px;color:#cbd5e1">Esperando a que acabe el reloj…</small></p>';
+    box.innerHTML = '<p class="pvp-prompt">🏁 ¡Terminaste todas las preguntas!<br><small style="font-size:16px;color:#5B6B7F">Esperando a que acabe el reloj…</small></p>';
     S.questionKey = `${view.rematchCount}:done`;
     return;
   }
@@ -1623,7 +1629,7 @@ async function answer(optionIndex, qIndex, btn) {
       pushFeed('✅', `Acertaste: ${correctText}`);
       readCorrectAloud(r.correctIndex); // lectura activa: la correcta, en voz alta, ya (NO se toca)
       // Guerra visual del acierto: partículas, celebración y «daño» al rival.
-      spawnParticles(btn, r.perfect ? ['#fbbf24', '#ffffff', '#f59e0b'] : ['#4ade80', '#a3e635', '#ffffff'], r.perfect ? 18 : 12);
+      spawnParticles(btn, r.perfect ? ['#D97706', '#F59E0B', '#B45309'] : ['#16A34A', '#65A30D', '#22C55E'], r.perfect ? 18 : 12);
       celebrateMine();
       // Pelea viva: Kelffren ATACA con tus puntos reales (combo/crítico/final).
       directorDo('myCorrect', {
@@ -1936,10 +1942,15 @@ function screenResults(view) {
     <button type="button" class="pvp-btn ghost" data-act="close">Volver a Time Rush</button>
     ${convert}
   </div>`, 'results', '[data-act="rematch"]');
-  // Pelea viva en el veredicto: campeón/baile contra triste/cansado, en
-  // cámara lenta el clip del ganador; tu pose de derrota manda si perdiste.
+  // Pelea viva en el veredicto: las figuras recortadas quedan en el
+  // retrato final (ganador en pose win, perdedor en pose lose sentado);
+  // si el perdedor eligió la pose divertida, manda su elección (risa).
   setupStage('results');
   directorDo('finish', { winner: draw ? 'draw' : iWon ? 'me' : 'rival', pose: S.pose });
+  try {
+    const wFinal = draw ? 'draw' : iWon ? 'me' : 'rival';
+    if (wFinal === 'draw' || wFinal === 'me' || S.pose !== 'fun') S.stage?.finishPose(wFinal);
+  } catch { /* cosmético */ }
   if (iWon) {
     sndFanfare();
     vibrate([60, 60, 120]);

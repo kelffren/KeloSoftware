@@ -7,20 +7,21 @@
 
 import * as E from './engine.mjs';
 import { companionHTML, reactionFor } from './companion.mjs';
+import { icon } from './icons.mjs';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Barra superior de juego: racha, XP de hoy, gemas y corazones. */
 export function topBarHTML(state, now = new Date()) {
   const hearts = Array.from({ length: E.MAX_HEARTS }, (_, i) =>
-    `<span class="kl-heart ${i < state.hearts ? 'is-full' : 'is-empty'}" aria-hidden="true">♥</span>`).join('');
+    `<span class="kl-heart ${i < state.hearts ? 'is-full' : 'is-empty'}" aria-hidden="true">${icon(i < state.hearts ? 'heart' : 'heartEmpty')}</span>`).join('');
   const nextHeart = state.hearts < E.MAX_HEARTS ? ` · +1 en ${E.minutesToNextHeart(state, now)} min` : '';
   return `<header class="kl-top">
     <span class="kl-logo">KELO<em>Lingo</em></span>
     <div class="kl-stats" role="status" aria-label="Tu progreso de hoy">
-      <span class="kl-chip" title="Racha de días">🔥 <b>${state.streak}</b></span>
-      <span class="kl-chip" title="XP de hoy">⚡ <b>${state.xpToday}</b> XP</span>
-      <span class="kl-chip kl-chip-gems" title="Gemas KELO">◆ <b>${state.gems}</b></span>
+      <span class="kl-chip kl-chip-streak" title="Racha de días">${icon('flame')} <b>${state.streak}</b></span>
+      <span class="kl-chip" title="XP de hoy">${icon('bolt')} <b>${state.xpToday}</b> XP</span>
+      <span class="kl-chip kl-chip-gems" title="Gemas KELO">${icon('gem')} <b>${state.gems}</b></span>
       <span class="kl-chip" title="Corazones${esc(nextHeart)}">${hearts}</span>
     </div>
   </header>`;
@@ -28,9 +29,9 @@ export function topBarHTML(state, now = new Date()) {
 
 /** Navegación inferior (iPhone primero). */
 export function navHTML(view) {
-  const item = (id, icon, label) => `<button class="kl-nav-btn ${view === id ? 'is-active' : ''}" data-action="go" data-view="${id}" aria-current="${view === id ? 'page' : 'false'}"><span aria-hidden="true">${icon}</span>${label}</button>`;
+  const item = (id, iconName, label) => `<button class="kl-nav-btn ${view === id ? 'is-active' : ''}" data-action="go" data-view="${id}" aria-current="${view === id ? 'page' : 'false'}"><span class="kl-nav-icon" aria-hidden="true">${icon(iconName)}</span>${label}</button>`;
   return `<nav class="kl-nav" aria-label="KeloLingo">
-    ${item('home', '⌂', 'Inicio')}${item('path', '🗺', 'Camino')}${item('review', '↺', 'Repaso')}${item('leagues', '🏆', 'Liga')}${item('missions', '◎', 'Misiones')}
+    ${item('home', 'home', 'Inicio')}${item('path', 'map', 'Camino')}${item('review', 'review', 'Repaso')}${item('leagues', 'trophy', 'Liga')}${item('missions', 'target', 'Misiones')}
   </nav>`;
 }
 
@@ -60,16 +61,16 @@ export function homeHTML(state, course, now = new Date()) {
     </div>
     <div class="kl-grid2">
       <button class="kl-card kl-mini" data-action="go" data-view="review">
-        <b>Repaso de errores</b><span>${due ? `${due} ejercicio${due === 1 ? '' : 's'} vencido${due === 1 ? '' : 's'} hoy` : 'Nada vencido hoy. ¡Vas bien!'}</span>
+        <b>${icon('review')} Repaso de errores</b><span>${due ? `${due} ejercicio${due === 1 ? '' : 's'} vencido${due === 1 ? '' : 's'} hoy` : 'Nada vencido hoy. ¡Vas bien!'}</span>
       </button>
       <button class="kl-card kl-mini" data-action="go" data-view="missions">
-        <b>Misiones de hoy</b><span>${missionsDone} de ${missions.length} completadas</span>
+        <b>${icon('target')} Misiones de hoy</b><span>${missionsDone} de ${missions.length} completadas</span>
       </button>
       <button class="kl-card kl-mini" data-action="go" data-view="leagues">
-        <b>${esc(E.leagueTable(state, now).league)}</b><span>Vas en el puesto ${E.leagueTable(state, now).myRank} esta semana</span>
+        <b>${icon('trophy')} ${esc(E.leagueTable(state, now).league)}</b><span>Vas en el puesto ${E.leagueTable(state, now).myRank} esta semana</span>
       </button>
       <button class="kl-card kl-mini" data-action="go" data-view="shop">
-        <b>Tienda de gemas</b><span>Recarga corazones con tus gemas KELO</span>
+        <b>${icon('shop')} Tienda de gemas</b><span>Recarga corazones con tus gemas KELO</span>
       </button>
     </div>
     <p class="kl-note">Gratis y dentro de KELO. Tu progreso se guarda en este teléfono.</p>
@@ -87,16 +88,17 @@ export function pathHTML(state, course, now = new Date()) {
     const chest = complete
       ? (state.chests[unit.id]
         ? `<span class="kl-chest is-open">Cofre abierto · +${E.GEMS_PER_CHEST} gemas</span>`
-        : `<button class="kl-chest" data-action="claim-chest" data-unit="${unit.id}">🎁 Abrir cofre de la unidad · +${E.GEMS_PER_CHEST} gemas</button>`)
+        : `<button class="kl-chest" data-action="claim-chest" data-unit="${unit.id}">${icon('chest')} Abrir cofre de la unidad · +${E.GEMS_PER_CHEST} gemas</button>`)
       : '';
     const nodes = items.map((s, i) => {
       const cls = s.state === 'done' ? 'is-done' : s.isCurrent ? 'is-current' : 'is-locked';
-      const icon = s.state === 'done' ? '✓' : s.isCurrent ? '▶' : '🔒';
+      const nodeIcon = s.state === 'done' ? icon('check') : s.isCurrent ? icon('play') : icon('lock');
       const off = [0, 1, 0, -1][i % 4];
-      return `<div class="kl-node-row" style="--off:${off}">
+      return `<div class="kl-node-row" style="--off:${off};--delay:${i}">
+        ${s.isCurrent ? '<span class="kl-node-bubble" aria-hidden="true">EMPIEZA</span>' : ''}
         <button class="kl-node ${cls}" data-action="start-lesson" data-lesson="${s.lesson.id}" ${s.state === 'locked' ? 'disabled' : ''}
           aria-label="${esc(s.lesson.title)}${s.state === 'done' ? ' (completada, practicar)' : s.isCurrent ? ' (actual)' : ' (bloqueada)'}">
-          <span class="kl-node-icon">${icon}</span>
+          <span class="kl-node-icon">${nodeIcon}</span>
         </button>
         <div class="kl-node-label"><b>${esc(s.lesson.title)}</b><span>${s.isCurrent ? 'Tú vas aquí' : esc(s.lesson.scene)}</span></div>
       </div>`;
@@ -112,16 +114,16 @@ export function pathHTML(state, course, now = new Date()) {
 
 /** Cabecera de lección: salir, progreso y corazones. */
 export function lessonHeadHTML(state, percent, label = '') {
-  const hearts = Array.from({ length: E.MAX_HEARTS }, (_, i) => `<span class="kl-heart ${i < state.hearts ? 'is-full' : 'is-empty'}">♥</span>`).join('');
+  const hearts = Array.from({ length: E.MAX_HEARTS }, (_, i) => `<span class="kl-heart ${i < state.hearts ? 'is-full' : 'is-empty'}">${icon(i < state.hearts ? 'heart' : 'heartEmpty')}</span>`).join('');
   return `<div class="kl-lesson-head">
-    <button class="kl-icon-btn" data-action="exit-lesson" aria-label="Salir de la lección">✕</button>
+    <button class="kl-icon-btn" data-action="exit-lesson" aria-label="Salir de la lección">${icon('close')}</button>
     <div class="kl-bar" role="progressbar" aria-valuenow="${Math.round(percent)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div>
     ${label ? `<span class="kl-step">${esc(label)}</span>` : ''}
     <span class="kl-hearts">${hearts}</span>
   </div>`;
 }
 
-const listenBtn = (extra = '') => `<button class="kl-listen" data-action="listen" ${extra} aria-label="Escuchar en inglés">🔊 Escuchar</button>`;
+const listenBtn = (extra = '') => `<button class="kl-listen" data-action="listen" ${extra} aria-label="Escuchar en inglés">${icon('speaker')} Escuchar</button>`;
 const fonLine = ex => ex.fon ? `<p class="kl-fon">Se dice: <b>${esc(ex.fon)}</b></p>` : '';
 
 /** Un ejercicio según su tipo (los 9 tipos de KeloLingo). */
@@ -180,13 +182,19 @@ export function resultHTML(state, summary, now = new Date()) {
   const errList = summary.errors.length
     ? `<div class="kl-card"><h3>Entró a tu repaso</h3><ul class="kl-err-list">${summary.errors.map(e => `<li><b>${esc(e.say || e.question)}</b>${e.fon ? ` <span class="kl-fon-inline">${esc(e.fon)}</span>` : ''}</li>`).join('')}</ul><p class="kl-muted">Vuelven mañana en la pantalla de Repaso hasta que los domines.</p></div>`
     : `<div class="kl-card"><h3>Sin errores</h3><p class="kl-muted">Nada que repasar de esta lección. Limpio.</p></div>`;
+  // Confeti CSS original KELO: SOLO en esta pantalla de resultado (lección
+  // completada; en perfecto cae la tanda completa, si hubo errores, media).
+  const confettiCount = summary.perfect ? 24 : 12;
+  const confetti = `<div class="kl-confetti" aria-hidden="true">${Array.from({ length: confettiCount }, (_, i) =>
+    `<i style="--x:${(i * 41) % 100};--d:${(i % 8) * 0.14};--r:${(i * 67) % 360};--c:${i % 3}"></i>`).join('')}</div>`;
   const body = `<section class="kl-screen kl-result">
+    ${confetti}
     ${companionHTML(reaction)}
     <h1>${summary.memory ? '¡89 rondas de memoria!' : summary.practice ? '¡Práctica completada!' : '¡Lección completada!'}</h1>
     <div class="kl-results">
-      <div class="kl-result-card is-xp"><span>XP ganada</span><b>+${summary.xp}</b></div>
-      <div class="kl-result-card is-acc"><span>Precisión</span><b>${summary.accuracy}%</b></div>
-      <div class="kl-result-card is-gems"><span>Gemas KELO</span><b>+${summary.gems}</b></div>
+      <div class="kl-result-card is-xp"><span>XP ganada</span><b class="kl-count" data-count-up="${summary.xp}" data-prefix="+">+${summary.xp}</b></div>
+      <div class="kl-result-card is-acc"><span>Precisión</span><b class="kl-count" data-count-up="${summary.accuracy}" data-suffix="%">${summary.accuracy}%</b></div>
+      <div class="kl-result-card is-gems"><span>Gemas KELO</span><b class="kl-count" data-count-up="${summary.gems}" data-prefix="+">+${summary.gems}</b></div>
     </div>
     ${summary.unitJustCompleted ? `<div class="kl-card kl-chest-card"><b>¡Unidad completa!</b><p class="kl-muted">Tu cofre te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="path">Ir por mi cofre</button></div>` : ''}
     ${errList}
@@ -240,10 +248,10 @@ export function leaguesHTML(state, now = new Date()) {
 export function missionsHTML(state, now = new Date()) {
   const missions = E.dailyMissions(state, now);
   const cards = missions.map(m => `<div class="kl-card kl-mission">
-      <div class="kl-mission-top"><b>${esc(m.title)}</b><span class="kl-mission-reward">◆ ${m.reward}</span></div>
+      <div class="kl-mission-top"><b>${esc(m.title)}</b><span class="kl-mission-reward">${icon('gem')} ${m.reward}</span></div>
       <div class="kl-bar"><span style="width:${Math.min(100, Math.round(100 * m.progress / m.target))}%"></span></div>
       <p class="kl-muted">${m.progress} de ${m.target}</p>
-      ${m.claimed ? '<span class="kl-done-tag">Recompensa reclamada ✓</span>' : m.done ? `<button class="kl-btn kl-btn-gold" data-action="claim-mission" data-mission="${m.id}">Reclamar ${m.reward} gemas</button>` : ''}
+      ${m.claimed ? `<span class="kl-done-tag">Recompensa reclamada ${icon('check')}</span>` : m.done ? `<button class="kl-btn kl-btn-gold" data-action="claim-mission" data-mission="${m.id}">Reclamar ${m.reward} gemas</button>` : ''}
     </div>`).join('');
   const quests = [20, 50, 100, 250, 500, 1000].map(v => `<div class="kl-quest"><span>Gana ${v} XP en total</span><b>${Math.min(state.xp, v)} / ${v}</b></div>`).join('');
   const body = `<section class="kl-screen">
@@ -263,10 +271,10 @@ export function shopHTML(state, now = new Date()) {
     ${companionHTML(reactionFor('chest', E.dayKey(now)), { size: 'sm' })}
     <div class="kl-card">
       <h1>Tienda KELO</h1>
-      <p class="kl-muted">Sin dinero real y sin pagos: aquí solo mandan tus gemas ◆ y tu constancia.</p>
+      <p class="kl-muted">Sin dinero real y sin pagos: aquí solo mandan tus gemas KELO y tu constancia.</p>
       <div class="kl-shop-item">
         <div><b>Recargar corazones</b><p class="kl-muted">${full ? 'Ya tienes los 5 corazones.' : `Te faltan ${E.MAX_HEARTS - state.hearts}. También vuelven solos: 1 cada ${E.HEART_REGEN_MINUTES} min.`}</p></div>
-        <button class="kl-btn kl-btn-gold" data-action="refill" ${full || poor ? 'disabled' : ''}>${E.GEMS_TO_REFILL} ◆</button>
+        <button class="kl-btn kl-btn-gold" data-action="refill" ${full || poor ? 'disabled' : ''}>${E.GEMS_TO_REFILL} ${icon('gem')}</button>
       </div>
       <div class="kl-shop-item">
         <div><b>Practicar y recuperar</b><p class="kl-muted">Completa una lección ya hecha en modo práctica y recuperas 1 corazón, gratis.</p></div>
@@ -285,7 +293,7 @@ export function noHeartsHTML(state, now = new Date()) {
     <div class="kl-card"><h1>Te quedaste sin corazones</h1>
     <p class="kl-muted">Vuelven solos, 1 cada ${E.HEART_REGEN_MINUTES} minutos (el próximo en ${E.minutesToNextHeart(state, now)} min). También puedes practicar una lección completada para recuperar 1, o recargar con gemas.</p>
     <div class="kl-actions">
-      <button class="kl-btn kl-btn-gold" data-action="refill" ${state.gems < E.GEMS_TO_REFILL ? 'disabled' : ''}>Recargar por ${E.GEMS_TO_REFILL} ◆</button>
+      <button class="kl-btn kl-btn-gold" data-action="refill" ${state.gems < E.GEMS_TO_REFILL ? 'disabled' : ''}>Recargar por ${E.GEMS_TO_REFILL} gemas</button>
       <button class="kl-btn kl-btn-primary" data-action="go" data-view="path">Practicar y recuperar</button>
     </div></div></section>`;
 }

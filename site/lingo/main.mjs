@@ -27,7 +27,36 @@ const lessonById = new Map(COURSE.units.flatMap(u => u.lessons.map(l => [l.id, {
 let view = 'home';
 let session = null; // { queue, index, lessonId|null, practice, review, xp, errors[], attempts, correctFirst, combo }
 
-function show(html) { root.innerHTML = html; root.scrollTop = 0; const main = root.querySelector('.kl-main'); if (main) main.scrollTop = 0; enhanceCompanions(root); }
+function show(html) {
+  root.innerHTML = html; root.scrollTop = 0;
+  const main = root.querySelector('.kl-main'); if (main) main.scrollTop = 0;
+  enhanceCompanions(root);
+  // Transición de pantalla v4: reaplica la clase de entrada (fade/slide CSS).
+  root.classList.remove('kl-enter'); void root.offsetWidth; root.classList.add('kl-enter');
+}
+
+/** Count-up v4: anima un número 0 → destino (700 ms, ease-out).
+ *  Con reduced-motion o sin requestAnimationFrame deja el valor final. */
+export function countUp(el, target, { prefix = '', suffix = '', duration = 700 } = {}) {
+  if (!el) return;
+  const render = v => { el.textContent = `${prefix}${Math.round(v)}${suffix}`; };
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || typeof requestAnimationFrame !== 'function') { render(target); return; }
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / duration);
+    render(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/** Dispara el count-up de todos los contadores de la pantalla actual
+ *  (resultado de lección: XP, precisión y gemas llevan data-count-up). */
+function animateCounts(scope = root) {
+  scope.querySelectorAll('[data-count-up]').forEach(el =>
+    countUp(el, Number(el.dataset.countUp) || 0, { prefix: el.dataset.prefix || '', suffix: el.dataset.suffix || '' }));
+}
 
 function go(name) {
   session = null; view = name;
@@ -138,13 +167,14 @@ function doCheck() {
     session.combo += 1;
     if (firstTry) session.correctFirst += 1;
     sounds.correct();
+    if (session.combo >= 3) sounds.streak();
     try { navigator.vibrate?.(10); } catch {}
     // Lectura activa: la respuesta correcta se escucha en el momento del acierto.
     const said = spokenAnswer(ex);
     if (said) speak(window, said, { lang: 'en-US' }).catch(() => {});
   } else {
     session.combo = 0; (session.failedIds ??= new Set()).add(ex.id);
-    sounds.wrong();
+    if (result.heartLost) sounds.heartLost(); else sounds.wrong();
     try { navigator.vibrate?.([12, 36, 12]); } catch {}
     if (!session.errors.find(e => e.id === ex.id)) session.errors.push(ex);
     if (!session.practice) {
@@ -156,6 +186,8 @@ function doCheck() {
   ui.reveal = true;
   const fb = { ok, combo: session.combo };
   paintExercise(fb);
+  // Corazón perdido (v4): el primer corazón vacío se encoge/roto en CSS.
+  if (!ok && result.heartLost) root.querySelector('.kl-hearts .kl-heart.is-empty')?.classList.add('is-lost');
   // Rellena la respuesta correcta visible en el pie cuando falló.
   if (!ok) {
     const slot = root.querySelector('.kl-correct-answer');
@@ -176,7 +208,7 @@ function doNext() {
 function finishSession(outOfHearts = false) {
   const s = session; session = null;
   if (s.memory) { try { sessionStorage.removeItem('kelo.lingo.memory'); } catch {} }
-  sounds.finish();
+  if (s.errors.length === 0) sounds.levelUp(); else sounds.finish();
   let unitJustCompleted = false, gems = s.gems;
   if (s.lessonId && !s.review) {
     const { lesson, unit } = lessonById.get(s.lessonId);
@@ -194,6 +226,9 @@ function finishSession(outOfHearts = false) {
     lessonId: s.lessonId || (s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, xp: s.xp, gems,
     accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted,
   }, new Date()));
+  if (unitJustCompleted) sounds.levelUp();
+  // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.
+  animateCounts();
   if (outOfHearts) {
     const note = document.createElement('p');
     note.className = 'kl-voice-warning'; note.textContent = 'La sesión se cerró porque te quedaste sin corazones. Lo ganado ya quedó guardado.';
@@ -209,33 +244,33 @@ root.addEventListener('click', ev => {
   unlockAudio(window);
   const btn = ev.target.closest('[data-action]'); if (!btn || btn.disabled) return;
   const action = btn.dataset.action;
-  if (action === 'go') go(btn.dataset.view);
-  else if (action === 'start-lesson') startLesson(btn.dataset.lesson);
-  else if (action === 'start-review') startReview();
-  else if (action === 'start-memory') startMemory();
+  if (action === 'go') { sounds.clickNav(); go(btn.dataset.view); }
+  else if (action === 'start-lesson') { sounds.select(); startLesson(btn.dataset.lesson); }
+  else if (action === 'start-review') { sounds.select(); startReview(); }
+  else if (action === 'start-memory') { sounds.select(); startMemory(); }
   else if (action === 'exit-lesson') {
     if (session && session.index > 0 && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.setAttribute('aria-label', 'Salir de verdad'); btn.textContent = '?'; return; }
     const back = session?.memory ? 'home' : 'path';
-    session = null; go(back);
+    session = null; sounds.clickNav(); go(back);
   }
-  else if (action === 'listen') speakPrompt();
+  else if (action === 'listen') { sounds.tap(); speakPrompt(); }
   else if (action === 'check') doCheck();
-  else if (action === 'next') doNext();
-  else if (action === 'pick') { session.ui.selected = Number(btn.dataset.index); session.ui.reveal = false; paintExercise(); }
-  else if (action === 'pick-tf') { session.ui.selected = btn.dataset.value === 'true'; paintExercise(); }
-  else if (action === 'pick-token') { (session.ui.order ??= []).push(Number(btn.dataset.token)); paintExercise(); }
-  else if (action === 'unpick-token') { session.ui.order = (session.ui.order || []).filter(i => i !== Number(btn.dataset.token)); paintExercise(); }
-  else if (action === 'match-left') { session.ui.matchSel = Number(btn.dataset.index); paintExercise(); }
+  else if (action === 'next') { sounds.tap(); doNext(); }
+  else if (action === 'pick') { sounds.select(); session.ui.selected = Number(btn.dataset.index); session.ui.reveal = false; paintExercise(); }
+  else if (action === 'pick-tf') { sounds.select(); session.ui.selected = btn.dataset.value === 'true'; paintExercise(); }
+  else if (action === 'pick-token') { sounds.tokenPlace(); (session.ui.order ??= []).push(Number(btn.dataset.token)); paintExercise(); }
+  else if (action === 'unpick-token') { sounds.tokenRemove(); session.ui.order = (session.ui.order || []).filter(i => i !== Number(btn.dataset.token)); paintExercise(); }
+  else if (action === 'match-left') { sounds.select(); session.ui.matchSel = Number(btn.dataset.index); paintExercise(); }
   else if (action === 'match-right') {
     if (session.ui.matchSel == null) return;
     const ex = currentExercise(); const left = session.ui.matchSel;
-    if (ex.pairs[left].es === btn.dataset.value) { (session.ui.matched ??= {})[left] = btn.dataset.value; sounds.tap(); }
+    if (ex.pairs[left].es === btn.dataset.value) { (session.ui.matched ??= {})[left] = btn.dataset.value; sounds.matchOk(); }
     else { sounds.wrong(); }
     session.ui.matchSel = null; paintExercise();
   }
-  else if (action === 'claim-mission') { const r = E.claimMission(state, btn.dataset.mission); if (r.ok) sounds.chest(); save(); go('missions'); }
+  else if (action === 'claim-mission') { const r = E.claimMission(state, btn.dataset.mission); if (r.ok) sounds.gem(); save(); go('missions'); }
   else if (action === 'claim-chest') { const r = E.claimChest(state, btn.dataset.unit); if (r.ok) sounds.chest(); save(); go('path'); }
-  else if (action === 'refill') { const r = E.refillHearts(state); if (r.ok) sounds.correct(); save(); go(view === 'shop' ? 'shop' : 'path'); }
+  else if (action === 'refill') { const r = E.refillHearts(state); if (r.ok) sounds.gem(); save(); go(view === 'shop' ? 'shop' : 'path'); }
 });
 
 root.addEventListener('input', ev => {

@@ -1,37 +1,48 @@
-// KELO · PvP «Pelea viva» — director de batalla de Kelffren y la sombra rival.
+// KELO · PvP «Pelea viva» — director de batalla con luchadores recortados.
 // ============================================================================
 // Qué es: la capa de PRESENTACIÓN que convierte el PvP de Time Rush (Duelo
-// Relámpago y Carrera) en una pelea viva con dos personajes 3D: TÚ eres
-// Kelffren (clips reales del catálogo del PR #200, en site/assets/) y el
-// RIVAL es el mismo modelo presentado como «sombra rival» (filtro CSS
-// oscuro/rojizo + insignia roja + su nombre real): se lee como otro
-// luchador sin generar ni un solo asset nuevo (presupuesto de media: 0).
+// Relámpago y Carrera) en una pelea de verdad sobre un ring claro estilo
+// Apple: TÚ eres Kelffren (figura recortada sin fondo, poses en
+// site/assets/fighters/) y el RIVAL es «EL RETADOR», un luchador DISTINTO
+// (sudadera roja, gorra negra al revés, guantes dorados) con sus propias
+// poses mirando a la izquierda. Nada de vídeos rectangulares con la calle
+// pegada, nada de gemelos oscurecidos con filtros.
+//
+// CAUSA RAÍZ del desastre anterior (verificado en vivo el 2026-12-10): el
+// escenario usaba la clase .pvp-ring, que YA era el anillo SVG de cuenta
+// atrás del lobby (pvp.css: «width:56px; height:56px; transform:
+// rotate(-90deg)»). La regla del ring no reseteaba ni el tamaño ni el
+// transform, así que TODO el escenario heredaba 56×56 px y un giro de −90°:
+// luchadores tumbados de costado, nombres en vertical, en una esquina.
+// Solución: el escenario se llama .pvp-arena (nombre único) y el anillo SVG
+// conserva .pvp-ring. Que no se vuelvan a mezclar.
 //
 // Dos piezas, separadas a propósito:
 //  1) DIRECTOR PURO (createBattleDirector): traduce los hechos de la
 //     batalla que el cliente YA recibe (tus respuestas y las del rival por
 //     poll, rachas, HP/diferencia, poderes usados, eventos del mazo, reloj,
 //     jefe compartido, resultado) en un GUION { me, rival, fx: [...] }:
-//     qué pose pone cada personaje y qué coreografía se ejecuta (ataque,
-//     impacto, número de daño con los puntos reales, escudo, aura, niebla…).
+//     qué intención pone cada personaje y qué coreografía se ejecuta.
 //     No toca el DOM: se prueba en Node sin navegador.
-//  2) ESCENARIO DOM (mountBattleStage): monta los dos luchadores sin caja
-//     (máscara de alfa, como el #200) y ejecuta el guion con CSS/Web
-//     Animations (transform/opacity, GPU). Pausa fuera de pantalla y con la
-//     pestaña oculta; con movimiento reducido (o el modo calma del PvP)
-//     solo quedan las poses, sin sacudidas ni zooms.
+//  2) ESCENARIO DOM (mountBattleStage): monta el ring claro con los dos
+//     luchadores recortados y traduce cada intención del director a una
+//     de las 5 poses (idle/hit/hurt/win/lose) con crossfade de 120 ms.
+//     La animación es del CUERPO (respiración, lanzada, retroceso): la
+//     figura JAMÁS se rota — un luchador no es una foto de cartón.
+//     Con movimiento reducido (o el modo calma del PvP) solo quedan las
+//     poses, sin sacudidas ni zooms.
 //
 // Ética (regla del proyecto): los golpes son de dibujos animados (estrellas,
-// números, rebotes). La sombra anima y celebra, pero JAMÁS se burla del
-// jugador: cuando el jugador falla, la sombra asiente/orgullosa contenida;
-// cuando el jugador gana, la sombra cae con dignidad (triste/cansada).
-// La pose de derrota que el perdedor ELIGE en resultados (PR #199:
-// dramática/divertida) manda sobre la pose por defecto de su personaje.
+// números, rebotes). El rival anima y celebra, pero JAMÁS se burla del
+// jugador: cuando el jugador falla, el rival asiente contenido; cuando el
+// jugador gana, el rival cae con dignidad (pose lose, sentado). La pose de
+// derrota que el perdedor ELIGE en resultados (PR #199: dramática/
+// divertida) manda sobre la pose por defecto de su personaje.
 //
 // Límites honestos: el cliente solo reacciona a lo que el estado del
 // servidor expone. Del rival se conoce su marcador/aciertos/respuestas,
 // su último poder (lastPower) y su daño al jefe; NO se conoce su combo
-// exacto ni el detalle pregunta a pregunta, así que la racha de la sombra
+// exacto ni el detalle pregunta a pregunta, así que la racha del rival
 // se estima contando sus aciertos seguidos entre polls (aproximación
 // declarada, solo cosmética). Sin cambios de reglas, servidor, puntuación
 // ni balance: si este módulo falla, el PvP sigue igual que antes.
@@ -40,15 +51,14 @@
 //   import { createBattleDirector, mountBattleStage, warmBattle } from './pvp-kelffren.mjs';
 //   const director = createBattleDirector();
 //   const stage = mountBattleStage(el, { rivalName: 'María', kind: 'battle' });
-//   stage.play(director.start());                        // VS: ambos en fuego
+//   stage.play(director.start());                        // VS: ambos en guardia
 //   stage.play(director.myCorrect({ combo: 3, points: 125 })); // atacas tú
-//   stage.play(director.rivalCorrect({ points: 100 }));  // ataca la sombra
-//   stage.play(director.finish({ winner: 'me' }));       // campeón / triste
+//   stage.play(director.rivalCorrect({ points: 100 }));  // ataca el retador
+//   stage.play(director.finish({ winner: 'me' }));       // campeón / con dignidad
 //   stage.destroy();
 //
-// Prueba: node --test tests/pvp-kelffren.test.mjs
 
-import { KF_STATES, KF_LINES, kfAsset, kelffrenWarm, KF_BASE } from './kelffren.mjs';
+import { KF_LINES, KF_BASE } from './kelffren.mjs';
 
 /**
  * Pools de batalla por luchador: la misma rotación «el menos usado» del
@@ -60,10 +70,10 @@ export const BATTLE_POOLS = {
   miAcierto: ['celebra', 'fuego', 'pulgar'],
   miCombo: ['fuego', 'risa', 'celebra'],
   golpeado: ['preocupado', 'triste'],          // el que recibe un acierto rival
-  sombraAcierto: ['celebra', 'orgulloso', 'fuego'],
+  retadorAcierto: ['celebra', 'orgulloso', 'fuego'],
   miFallo: ['triste', 'determinado', 'anima'],
-  sombraFallo: ['triste', 'preocupado'],
-  sombraContenida: ['asentir', 'orgulloso'],    // la sombra cuando TÚ fallas: jamás risa
+  retadorFallo: ['triste', 'preocupado'],
+  retadorContenida: ['asentir', 'orgulloso'],    // el Retador cuando TÚ fallas: jamás risa
   jefe: ['concentrado', 'fuego'],
   perdiendo: ['cansado', 'preocupado'],        // HP: vas cayendo por >150
   victoria: ['campeon', 'baile'],
@@ -132,7 +142,7 @@ export function createBattleDirector() {
   const mePick = createPicker();
   const rvPick = createPicker();
   let firstMyFail = false;       // tu primer fallo de la batalla: triste SIEMPRE
-  let rivalHitStreak = 0;        // aciertos seguidos de la sombra (estimados por poll)
+  let rivalHitStreak = 0;        // aciertos seguidos del Retador (estimados por poll)
   let bossActive = false;
   let lowTimeDone = false;
   let swingBand = 'even';        // banda de diferencia ya escenificada
@@ -144,13 +154,13 @@ export function createBattleDirector() {
   return {
     get bossActive() { return bossActive; },
 
-    /** Lobby: tú saludas; la sombra espera en guardia tranquila. */
+    /** Lobby: tú saludas; el Retador espera en guardia tranquila. */
     lobby() { return S(mePick.pick('entrada'), 'idle'); },
 
     /** Arranque / pantalla VS: los dos en fuego, frente a frente. */
     start() { return S('fuego', 'fuego', [{ type: 'zoom' }]); },
 
-    /** Aciertas TÚ: atacas; la sombra recibe (preocupada/triste, sin humillación). */
+    /** Aciertas TÚ: atacas; el Retador recibe (preocupado/triste, sin humillación). */
     myCorrect({ combo = 0, perfect = false, supernova = false, points = 0, final = false, event = null } = {}) {
       rivalHitStreak = 0;
       const tier = attackTier(combo, supernova);
@@ -164,11 +174,11 @@ export function createBattleDirector() {
       return S(me, rival, fx);
     },
 
-    /** Acierta la SOMBRA: ataca ella; tú recibes (preocupado/determinado). */
+    /** Acierta el RETADOR: ataca él; tú recibes (preocupado/determinado). */
     rivalCorrect({ points = 0, final = false } = {}) {
       rivalHitStreak++;
       const tier = attackTier(rivalHitStreak, false);
-      const rival = rivalHitStreak >= 3 ? 'fuego' : rvPick.pick('sombraAcierto');
+      const rival = rivalHitStreak >= 3 ? 'fuego' : rvPick.pick('retadorAcierto');
       const me = mePick.pick('golpeado');
       const target = bossActive ? 'boss' : 'me';
       const fx = [{ type: 'attack', by: 'rival', tier, crit: false, target }];
@@ -177,33 +187,33 @@ export function createBattleDirector() {
       return S(me, rival, fx);
     },
 
-    /** Fallas TÚ: tu golpe se va al aire y la sombra lo esquiva, contenida. */
+    /** Fallas TÚ: tu golpe se va al aire y el Retador lo esquiva, contenido. */
     myWrong({ shieldSaved = false } = {}) {
       rivalHitStreak = 0;
       if (shieldSaved) // el ESCUDO absorbió el fallo: te recompones, no caes
-        return S('determinado', rvPick.pick('sombraContenida'), [{ type: 'recover', who: 'me' }]);
+        return S('determinado', rvPick.pick('retadorContenida'), [{ type: 'recover', who: 'me' }]);
       let me;
       if (!firstMyFail) { firstMyFail = true; me = 'triste'; mePick.mark(me); }
       else me = mePick.pick('miFallo');
-      return S(me, rvPick.pick('sombraContenida'),
+      return S(me, rvPick.pick('retadorContenida'),
         [{ type: 'whiff', by: 'me' }, { type: 'dodge', who: 'rival' }], );
     },
 
-    /** Falla la SOMBRA: su golpe se va al aire; tú la esquivas sin burlarte. */
+    /** Falla el RETADOR: su golpe se va al aire; tú lo esquivas sin burlarte. */
     rivalWrong() {
       rivalHitStreak = 0;
-      return S(mePick.pick('sombraContenida'), rvPick.pick('sombraFallo'),
+      return S(mePick.pick('retadorContenida'), rvPick.pick('retadorFallo'),
         [{ type: 'whiff', by: 'rival' }, { type: 'dodge', who: 'me' }]);
     },
 
-    /** Usas un poder: tu gesto + su efecto; la sombra se sorprende. */
+    /** Usas un poder: tu gesto + su efecto; el Retador se sorprende. */
     myPower(power) {
       const meta = POWER_REACTION[power];
       if (!meta) return S(null, null);
       return S(meta.state, 'sorprendido', [{ type: meta.fx, who: 'me' }]);
     },
 
-    /** La sombra usa un poder (lastPower del estado): su gesto; tú, sorprendido. */
+    /** El Retador usa un poder (lastPower del estado): su gesto; tú, sorprendido. */
     rivalPower(power) {
       const meta = POWER_REACTION[power];
       if (!meta) return S(null, null);
@@ -296,69 +306,127 @@ export function createBattleDirector() {
   };
 }
 
-/** Precarga SOLO el pool de batalla (tras entrar en la sala, nunca antes). */
-export function warmBattle(base = KF_BASE) {
-  kelffrenWarm(['fuego', 'celebra', 'triste', 'campeon', 'baile', 'anima',
-    'determinado', 'preocupado', 'sorprendido', 'escucha', 'concentrado',
-    'guino', 'apura', 'orgulloso', 'risa', 'cansado', 'asentir', 'pulgar', 'senala'], base);
+// ===========================================================================
+// LUCHADORES RECORTADOS — poses con alfa en site/assets/fighters/.
+// Kelffren (kel-*) mira a la DERECHA; el Retador (riv-*) mira a la
+// IZQUIERDA. Son dos personajes distintos, generados por separado:
+// prohibido espejar o filtrar uno para fingir al otro.
+// ===========================================================================
+
+/** Carpeta de las figuras (relativa a time-rush/, como el resto de assets). */
+export const FIGHTER_BASE = KF_BASE + 'fighters/';
+
+/** Las 5 poses de cada luchador. */
+export const FIGHTER_POSES = ['idle', 'hit', 'hurt', 'win', 'lose'];
+
+/**
+ * Intención del director → pose visible. El director habla en estados del
+ * catálogo Kelffren (fuego, celebra, triste…); el escenario los traduce:
+ * guardia y gestos → idle · ataque y celebración corta → hit · golpe
+ * recibido y caída → hurt · victoria → win. (La pose 'lose' la fija el
+ * escenario en resultados para el perdedor, ver finishPose.)
+ */
+export const STATE_POSE = {
+  idle: 'idle', saludo: 'idle', escucha: 'idle', piensa: 'idle',
+  asentir: 'idle', concentrado: 'idle', determinado: 'idle',
+  orgulloso: 'idle', senala: 'idle', explica: 'idle', guino: 'idle',
+  apura: 'idle', anima: 'idle',
+  fuego: 'hit', celebra: 'hit', pulgar: 'hit',
+  preocupado: 'hurt', triste: 'hurt', cansado: 'hurt', sorprendido: 'hurt',
+  campeon: 'win', baile: 'win', risa: 'win',
+};
+
+/** Ruta de la figura de un luchador ('me' = Kelffren, 'rival' = el Retador). */
+export function fighterSrc(who, pose) {
+  return `${FIGHTER_BASE}${who === 'me' ? 'kel' : 'riv'}-${pose}.webp`;
+}
+
+/** Precarga las 10 figuras (tras entrar en la sala, nunca antes). */
+export function warmBattle() {
+  if (typeof Image === 'undefined') return;
+  for (const who of ['me', 'rival'])
+    for (const pose of FIGHTER_POSES) { const i = new Image(); i.src = fighterSrc(who, pose); }
 }
 
 // ===========================================================================
-// ESCENARIO DOM — dos luchadores sin caja + coreografía CSS/Web Animations.
+// ESCENARIO DOM — UN solo ring claro estilo Apple con los dos luchadores
+// recortados. La clase es .pvp-arena (única): .pvp-ring es el anillo SVG
+// de cuenta atrás del lobby y NO se toca desde aquí.
 // ===========================================================================
 
 const HOLD_MS = 750;   // una pose se saborea al menos esto antes de cambiar
+const POKE_MS = 980;   // hit/hurt vuelven solos a guardia tras esto
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Monta el ring en `el`. kind: 'lobby' | 'vs' | 'battle' | 'results' (tamaño).
- * Con race:true el ring es una pista: los luchadores avanzan por progreso.
- * Devuelve { play, setArmed, raceProgress, destroy }.
+ * Con race:true el ring es una pista clara: los luchadores avanzan por progreso.
+ * rivalBadge: insignia opcional junto al nombre del rival (en práctica, el
+ * emoji del nivel de la IA: 🐢/😤/👑).
+ * Devuelve { play, setArmed, setHp, raceProgress, destroy }.
  */
-export function mountBattleStage(el, { base = KF_BASE, still = false, kind = 'battle', race = false, rivalName = 'Rival', myName = 'Tú' } = {}) {
+export function mountBattleStage(el, { still = false, kind = 'battle', race = false, rivalName = 'Rival', myName = 'Tú', rivalBadge = '' } = {}) {
   if (!el) return null;
   const calm = still || reduced();
   el.innerHTML = `
-    <div class="pvp-ring kind-${kind}${race ? ' race' : ''}" data-ring>
-      <div class="pvp-fighter me" data-fighter="me">
-        <div class="pvp-fighter-media kf-free" data-media></div>
-        <span class="pvp-fighter-name">${myName}</span>
-        <span class="pvp-fighter-bubble" data-bubble hidden></span>
-        <span class="pvp-shieldfx" data-shield hidden aria-hidden="true"></span>
-      </div>
+    <div class="pvp-arena kind-${kind}${race ? ' race' : ''}${calm ? ' calm' : ''}" data-arena>
+      <div class="pvp-arena-floor" aria-hidden="true"></div>
       <div class="pvp-bossfx" data-boss hidden aria-hidden="true"><span class="pvp-bossicon">👹</span><span class="pvp-bosslabel">JEFE</span></div>
-      <div class="pvp-fighter rival" data-fighter="rival">
-        <div class="pvp-fighter-media kf-free kf-shadow" data-media></div>
-        <span class="pvp-fighter-name">${rivalName} <em class="pvp-shadowtag">SOMBRA</em></span>
+      <div class="pvp-fighter me" data-fighter="me">
         <span class="pvp-fighter-bubble" data-bubble hidden></span>
-        <span class="pvp-shieldfx" data-shield hidden aria-hidden="true"></span>
+        <div class="pvp-fighter-body" data-body>
+          <img class="pvp-fighter-img on" data-img-front alt="" draggable="false">
+          <img class="pvp-fighter-img" data-img-back alt="" draggable="false">
+          <span class="pvp-shieldfx" data-shield hidden aria-hidden="true"></span>
+        </div>
+        <div class="pvp-fighter-plate">
+          <span class="pvp-fighter-hp"><i data-hp style="width:50%"></i></span>
+          <span class="pvp-fighter-name">${myName}</span>
+        </div>
+      </div>
+      <div class="pvp-fighter rival" data-fighter="rival">
+        <span class="pvp-fighter-bubble" data-bubble hidden></span>
+        <div class="pvp-fighter-body" data-body>
+          <img class="pvp-fighter-img on" data-img-front alt="" draggable="false">
+          <img class="pvp-fighter-img" data-img-back alt="" draggable="false">
+          <span class="pvp-shieldfx" data-shield hidden aria-hidden="true"></span>
+        </div>
+        <div class="pvp-fighter-plate">
+          <span class="pvp-fighter-hp"><i data-hp style="width:50%"></i></span>
+          <span class="pvp-fighter-name">${rivalBadge ? `<em class="pvp-rivalbadge">${rivalBadge}</em> ` : ''}${rivalName}</span>
+        </div>
       </div>
       <div class="pvp-fx-layer" data-fx aria-hidden="true"></div>
       <div class="pvp-fogfx" data-fog hidden aria-hidden="true"></div>
     </div>`;
-  const ring = el.querySelector('[data-ring]');
+  const arena = el.querySelector('[data-arena]');
   const fxLayer = el.querySelector('[data-fx]');
   const fighters = {};
-  let io = null; // IntersectionObserver compartido del ring (se crea tras montar)
   let destroyed = false, lastActionAt = Date.now(), tauntIdx = 0, fastUntil = 0;
 
-  function renderMedia(f, state) {
-    const a = kfAsset(state, base);
-    const box = f.el.querySelector('[data-media]');
-    box.replaceChildren();
-    f.video = null;
-    if (a.kind === 'video' && !calm) {
-      const v = document.createElement('video');
-      v.className = 'kf-media'; v.src = a.src; v.poster = a.poster;
-      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-      v.setAttribute('playsinline', ''); v.preload = 'auto'; v.setAttribute('aria-hidden', 'true');
-      box.append(v); f.video = v;
-      const p = v.play && v.play(); if (p && p.catch) p.catch(() => {});
-      if (io) io.observe(v);
-    } else {
-      const img = document.createElement('img');
-      img.className = 'kf-media kf-still'; img.src = a.poster; img.alt = ''; img.decoding = 'async';
-      box.append(img);
+  // --- Poses con crossfade (dos <img> por luchador, sin parpadeo) ----------
+  function setPose(f, pose) {
+    if (!FIGHTER_POSES.includes(pose) || f.pose === pose) return;
+    f.pose = pose;
+    f.el.dataset.pose = pose;
+    const front = f.front, back = f.back;
+    back.src = fighterSrc(f.who, pose);
+    const swap = () => {
+      if (destroyed) return;
+      back.classList.add('on'); front.classList.remove('on');
+      f.front = back; f.back = front;
+    };
+    if (back.complete && back.naturalWidth) swap();
+    else { back.onload = swap; back.onerror = swap; }
+    // Golpe dado o recibido: se saborea y se vuelve a guardia (menos en
+    // resultados, donde la pose final ES el retrato de la partida).
+    clearTimeout(f.returnT);
+    if (kind !== 'results' && (pose === 'hit' || pose === 'hurt')) {
+      f.returnT = setTimeout(() => {
+        if (destroyed || f.pose !== pose) return;
+        f.state = 'idle';
+        setPose(f, 'idle');
+      }, POKE_MS);
     }
   }
 
@@ -375,7 +443,7 @@ export function mountBattleStage(el, { base = KF_BASE, still = false, kind = 'ba
 
   function setState(who, state, { force = false } = {}) {
     const f = fighters[who];
-    if (!f || !KF_STATES[state] || f.state === state) return;
+    if (!f || !STATE_POSE[state] || f.state === state) return;
     const now = Date.now();
     if (!force && now < f.holdUntil) { // respeta el saboreo mínimo de la pose anterior
       f.pending = state;
@@ -386,7 +454,7 @@ export function mountBattleStage(el, { base = KF_BASE, still = false, kind = 'ba
     f.state = state;
     f.holdUntil = now + HOLD_MS;
     f.el.dataset.state = state;
-    renderMedia(f, state);
+    setPose(f, STATE_POSE[state]);
     showBubble(f, state);
     if (state === 'triste') { // tristeza breve: enseguida se recompone
       clearTimeout(f.tristeT);
@@ -396,18 +464,24 @@ export function mountBattleStage(el, { base = KF_BASE, still = false, kind = 'ba
 
   for (const who of ['me', 'rival']) {
     const fEl = el.querySelector(`[data-fighter="${who}"]`);
-    fighters[who] = { el: fEl, state: '', video: null, holdUntil: 0, pending: null, lineIdx: 0 };
+    const front = fEl.querySelector('[data-img-front]');
+    front.src = fighterSrc(who, 'idle');
+    fighters[who] = {
+      who, el: fEl, body: fEl.querySelector('[data-body]'),
+      front, back: fEl.querySelector('[data-img-back]'),
+      state: '', pose: '', holdUntil: 0, pending: null, lineIdx: 0,
+    };
     setState(who, 'idle', { force: true });
   }
 
-  // --- Utilidades de coreografía (solo transform/opacity) -------------------
+  // --- Coreografía: SOLO traslaciones y opacidad. La figura nunca rota. ----
   const anim = (target, frames, opts) => {
     if (calm || !target?.animate) return null;
     const fast = Date.now() < fastUntil ? 0.6 : 1; // Ronda Relámpago: todo más corto
     return target.animate(frames, { ...(opts || {}), duration: (opts?.duration || 300) * fast, easing: opts?.easing || 'ease-out' });
   };
   const center = (target) => {
-    const r = target.getBoundingClientRect(), rr = ring.getBoundingClientRect();
+    const r = target.getBoundingClientRect(), rr = arena.getBoundingClientRect();
     return { x: r.left - rr.left + r.width / 2, y: r.top - rr.top + r.height * 0.38 };
   };
   function burst(atEl, { gold = false, n = 6 } = {}) {
@@ -429,7 +503,7 @@ export function mountBattleStage(el, { base = KF_BASE, still = false, kind = 'ba
     }
   }
   function damageNumber(target, points, gold) {
-    const atEl = target === 'boss' ? ring.querySelector('[data-boss]') : fighters[target]?.el;
+    const atEl = target === 'boss' ? arena.querySelector('[data-boss]') : fighters[target]?.el;
     if (!atEl || !points) return;
     const { x, y } = center(atEl);
     const s = document.createElement('b');
@@ -446,37 +520,61 @@ export function mountBattleStage(el, { base = KF_BASE, still = false, kind = 'ba
   }
   function attackFx(fx) {
     const atk = fighters[fx.by];
-    const tgtEl = fx.target === 'boss' ? ring.querySelector('[data-boss]') : fighters[fx.target]?.el;
-    if (!atk || !tgtEl) return;
-    const dir = fx.target === 'boss' ? 0 : (fx.by === 'me' ? 1 : -1); // al jefe: hacia arriba/centro
-    const dist = fx.target === 'boss' ? 10 : 30 + fx.tier * 12;
-    const up = fx.target === 'boss' ? -16 : 0;
-    const a = anim(atk.el, [
-      { transform: 'translate(0,0) scale(1)' },
-      { transform: `translate(${dir * dist}px,${up}px) scale(${1 + fx.tier * 0.045})`, offset: 0.42 },
-      { transform: 'translate(0,0) scale(1)' },
-    ], { duration: 300 + fx.tier * 70, easing: 'cubic-bezier(.22,1,.36,1)' });
-    if (fx.tier >= 2) { // golpe doble: segundo destello encadenado
-      setTimeout(() => burst(tgtEl, { gold: fx.crit, n: 5 }), 190);
+    if (!atk) return;
+    const bossEl = arena.querySelector('[data-boss]');
+    const tgt = fx.target === 'boss' ? null : fighters[fx.target];
+    const dir = fx.target === 'boss' ? 0 : (fx.by === 'me' ? 1 : -1); // al jefe: hacia el centro
+    // Lanzada PROPORCIONAL al hueco real: se mide la distancia entre la
+    // figura del atacante y la del objetivo y se avanza hasta que el puño
+    // toque (penetre unos px) el cuerpo/guante rival. Con la lanzada fija
+    // de 26 px el golpe se quedaba en el aire: dos poses sueltas, sin
+    // impacto. Simétrico en ambos sentidos (se mide por rects, no por
+    // constantes). Al jefe (centrado, detrás) basta el avance corto fijo.
+    let dist = fx.target === 'boss' ? 12 : 26 + fx.tier * 8;
+    if (tgt) {
+      const aR = atk.front.getBoundingClientRect(), tR = tgt.front.getBoundingClientRect();
+      if (aR.width && tR.width) {
+        const gap = fx.by === 'me' ? tR.left - aR.right : aR.left - tR.right;
+        dist = Math.max(18, Math.min(110, gap - 4)) + fx.tier * 3;
+      }
     }
+    const dur = 300 + fx.tier * 60;
+    const up = fx.target === 'boss' ? -10 : 0;
+    setPose(atk, 'hit'); // el puño sale con la lanzada
+    anim(atk.el, [
+      { transform: 'translate(0,0)' },
+      { transform: `translate(${dir * dist}px,${up}px)`, offset: 0.42 },
+      { transform: 'translate(0,0)' },
+    ], { duration: dur, easing: 'cubic-bezier(.22,1,.36,1)' });
+    // El impacto (pose hurt + estrellas) coincide con el PICO de la
+    // lanzada (offset 0.42), no con un temporizador fijo desalineado.
     setTimeout(() => {
       if (destroyed) return;
-      burst(tgtEl, { gold: fx.crit, n: fx.crit ? 9 : 6 });
-      if (fx.target !== 'boss') { // knockback + sacudida corta del que recibe
-        anim(tgtEl, [
-          { transform: 'translate(0,0)' },
-          { transform: `translate(${dir * 13}px,0) rotate(${dir * 1.6}deg)`, offset: 0.3 },
-          { transform: `translate(${dir * -4}px,0)`, offset: 0.6 },
-          { transform: 'translate(0,0)' },
-        ], { duration: 340 });
-      } else { // el jefe tiembla con cada golpe
-        anim(tgtEl, [{ transform: 'scale(1)' }, { transform: 'scale(1.07) rotate(-2deg)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 300 });
+      if (tgt) { // impacto: pose hurt; el cuerpo AGUANTA el contacto un
+        // instante y DESPUÉS retrocede + sacudida HORIZONTAL (sin rotar)
+        setPose(tgt, 'hurt');
+        anim(tgt.el, [
+          { transform: 'translate(0,0)', offset: 0 },
+          { transform: 'translate(0,0)', offset: 0.22 },
+          { transform: `translate(${dir * 12}px,0)`, offset: 0.48 },
+          { transform: `translate(${dir * -3}px,0)`, offset: 0.68 },
+          { transform: `translate(${dir * 3}px,0)`, offset: 0.85 },
+          { transform: 'translate(0,0)', offset: 1 },
+        ], { duration: 460 });
+        burst(tgt.el, { gold: fx.crit, n: fx.crit ? 9 : 6 });
+        if (fx.crit) // crítico: destello breve sobre el que recibe
+          anim(tgt.body, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.55)', offset: 0.35 }, { filter: 'brightness(1)' }], { duration: 320 });
+      } else if (bossEl && !bossEl.hidden) { // el jefe se sacude en horizontal
+        anim(bossEl, [
+          { transform: 'translate(-50%,0)' },
+          { transform: 'translate(calc(-50% - 4px),0)', offset: 0.3 },
+          { transform: 'translate(calc(-50% + 4px),0)', offset: 0.6 },
+          { transform: 'translate(-50%,0)' },
+        ], { duration: 320 });
+        burst(bossEl, { gold: fx.crit, n: 6 });
       }
-      if (fx.crit) { // golpe crítico: freeze-frame brevísimo de ambos clips
-        for (const f of Object.values(fighters)) if (f.video) { f.video.pause(); setTimeout(() => { if (!destroyed && f.video) { const p = f.video.play(); if (p?.catch) p.catch(() => {}); } }, 150); }
-      }
-    }, 130);
-    if (a && fx.tier === 3) { // SUPERNOVA: anillo de onda sobre el ring
+    }, Math.round(dur * 0.42));
+    if (fx.tier >= 3) { // SUPERNOVA: anillo de onda sobre el ring
       const w = document.createElement('i');
       w.className = 'pvp-wave-ring';
       const { x, y } = center(atk.el);
@@ -493,57 +591,54 @@ export function mountBattleStage(el, { base = KF_BASE, still = false, kind = 'ba
   const fxHandlers = {
     attack: attackFx,
     damage: (fx) => damageNumber(fx.target, fx.points, fx.gold),
-    whiff: (fx) => { const f = fighters[fx.by]; if (f) anim(f.el, [
-      { transform: 'translate(0,0) rotate(0)' },
-      { transform: `translate(${fx.by === 'me' ? 14 : -14}px,4px) rotate(${fx.by === 'me' ? 3 : -3}deg)`, offset: 0.4 },
-      { transform: 'translate(0,0) rotate(0)' }], { duration: 330 }); },
+    whiff: (fx) => { const f = fighters[fx.by]; if (!f) return; setPose(f, 'hit');
+      anim(f.el, [
+        { transform: 'translate(0,0)' },
+        { transform: `translate(${fx.by === 'me' ? 14 : -14}px,2px)`, offset: 0.4 },
+        { transform: 'translate(0,0)' }], { duration: 330 }); },
     dodge: (fx) => { const f = fighters[fx.who]; if (f) anim(f.el, [
       { transform: 'translate(0,0)' },
       { transform: `translate(${fx.who === 'me' ? -13 : 13}px,0)`, offset: 0.35 },
       { transform: 'translate(0,0)' }], { duration: 300 }); },
     shield: (fx) => { const f = fighters[fx.who]; const s = f?.el.querySelector('[data-shield]'); if (s) { s.hidden = false; anim(s, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 280 }); } },
     aura: (fx) => { fighters[fx.who]?.el.classList.add('aura'); },
-    recover: (fx) => { const f = fighters[fx.who]; if (f) { burst(f.el, { n: 5 }); anim(f.el, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.7)', offset: 0.4 }, { filter: 'brightness(1)' }], { duration: 420 }); } },
+    recover: (fx) => { const f = fighters[fx.who]; if (f) { burst(f.el, { n: 5 }); anim(f.body, [{ filter: 'brightness(1)' }, { filter: 'brightness(1.5)', offset: 0.4 }, { filter: 'brightness(1)' }], { duration: 420 }); } },
     gesture: () => {},
     lens: () => { const s = document.createElement('i'); s.className = 'pvp-lensfx'; s.textContent = '🔍'; fxLayer.append(s);
-      const a = s.animate([{ transform: 'translate(6%,0) rotate(-14deg)', opacity: 0 }, { transform: 'translate(120%,-6px) rotate(10deg)', opacity: 1, offset: 0.3 }, { transform: 'translate(230%,0) rotate(-8deg)', opacity: 0 }], { duration: 1250, easing: 'ease-in-out' });
+      const a = s.animate([{ transform: 'translate(6%,0)', opacity: 0 }, { transform: 'translate(120%,-6px)', opacity: 1, offset: 0.3 }, { transform: 'translate(230%,0)', opacity: 0 }], { duration: 1250, easing: 'ease-in-out' });
       if (a) a.onfinish = () => s.remove(); else s.remove(); },
     waves: (fx) => { const f = fighters[fx.who]; if (!f) return; const { x, y } = center(f.el);
       for (let i = 0; i < 3; i++) { const s = document.createElement('i'); s.className = 'pvp-wave-ring small'; s.style.left = x + 'px'; s.style.top = y + 'px'; fxLayer.append(s);
         const a = s.animate([{ transform: 'translate(-50%,-50%) scale(.15)', opacity: 0.8 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: 800, delay: i * 140, easing: 'ease-out' });
         if (a) a.onfinish = () => s.remove(); else s.remove(); } },
-    gold: () => { ring.classList.add('golden'); setTimeout(() => ring.classList.remove('golden'), 2600);
+    gold: () => { arena.classList.add('golden'); setTimeout(() => arena.classList.remove('golden'), 2600);
       if (!calm) for (let i = 0; i < 10; i++) { const s = document.createElement('i'); s.className = 'pvp-gold-drop'; s.textContent = '✦';
         s.style.left = (8 + Math.random() * 84) + '%'; fxLayer.append(s);
         const a = s.animate([{ transform: 'translateY(-8px)', opacity: 0 }, { transform: 'translateY(10px)', opacity: 1, offset: 0.2 }, { transform: 'translateY(120px)', opacity: 0 }], { duration: 1100 + Math.random() * 500, delay: Math.random() * 350, easing: 'ease-in' });
         if (a) a.onfinish = () => s.remove(); else s.remove(); } },
-    fog: () => { const f = ring.querySelector('[data-fog]'); if (f) { f.hidden = false; f.classList.add('on'); setTimeout(() => { f.classList.remove('on'); f.hidden = true; }, 4200); } },
-    mirror: () => { ring.classList.add('mirrored'); setTimeout(() => ring.classList.remove('mirrored'), 2400); },
+    fog: () => { const f = arena.querySelector('[data-fog]'); if (f) { f.hidden = false; f.classList.add('on'); setTimeout(() => { f.classList.remove('on'); f.hidden = true; }, 4200); } },
+    mirror: () => { arena.classList.add('mirrored'); setTimeout(() => arena.classList.remove('mirrored'), 2400); },
     fast: () => { fastUntil = Date.now() + 6000; },
-    bossIn: () => { const b = ring.querySelector('[data-boss]'); if (b) { b.hidden = false; anim(b, [{ transform: 'translate(-50%,-16px) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,0) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }); } },
-    zoom: () => anim(ring, [{ transform: 'scale(1)' }, { transform: 'scale(1.045)', offset: 0.45 }, { transform: 'scale(1)' }], { duration: 520 }),
-    shake: () => anim(ring, [{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,1px)', offset: 0.25 }, { transform: 'translate(5px,-1px)', offset: 0.5 }, { transform: 'translate(-3px,0)', offset: 0.75 }, { transform: 'translate(0,0)' }], { duration: 300 }),
-    closeCombat: () => ring.classList.add('close'),
+    bossIn: () => { const b = arena.querySelector('[data-boss]'); if (b) { b.hidden = false; anim(b, [{ transform: 'translate(-50%,-14px) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,0) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }); } },
+    zoom: () => anim(arena, [{ transform: 'scale(1)' }, { transform: 'scale(1.03)', offset: 0.45 }, { transform: 'scale(1)' }], { duration: 520 }),
+    shake: () => anim(arena, [{ transform: 'translate(0,0)' }, { transform: 'translate(-4px,0)', offset: 0.25 }, { transform: 'translate(4px,0)', offset: 0.5 }, { transform: 'translate(-2px,0)', offset: 0.75 }, { transform: 'translate(0,0)' }], { duration: 300 }),
+    closeCombat: () => arena.classList.add('close'),
     overtake: (fx) => { const f = fighters[fx.by]; if (f) burst(f.el, { n: 4 }); },
-    slowmo: (fx) => { const f = fighters[fx.who]; if (f?.video) { f.video.playbackRate = 0.5; setTimeout(() => { if (!destroyed && f.video) f.video.playbackRate = 1; }, 1500); } },
+    slowmo: (fx) => { const f = fighters[fx.who]; if (f) anim(f.el, [{ transform: 'scale(1)' }, { transform: 'scale(1.05)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 900, easing: 'ease-in-out' }); },
   };
 
-  // Pausa total fuera de pantalla (mismo patrón que kelffren.mjs).
+  // Pausa de la respiración fuera de pantalla (ahorro de batería).
+  let io = null;
   if (typeof IntersectionObserver !== 'undefined') {
     io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        const v = e.target;
-        if (e.isIntersecting && !document.hidden) { const p = v.play && v.play(); if (p?.catch) p.catch(() => {}); }
-        else if (v.pause) v.pause();
-      }
-    }, { threshold: 0.12 });
+      for (const e of entries) arena.classList.toggle('offscreen', !e.isIntersecting);
+    }, { threshold: 0.05 });
+    io.observe(arena);
   }
-  const onVis = () => { for (const f of Object.values(fighters)) { if (!f.video) continue; if (document.hidden) f.video.pause(); else { const p = f.video.play(); if (p?.catch) p.catch(() => {}); } } };
-  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis);
 
   // Ambiente sin tiempos muertos: si nadie responde en ~6 s, reto amistoso.
   const ambient = setInterval(() => {
-    if (destroyed || kind !== 'battle' || document.hidden) return;
+    if (destroyed || kind !== 'battle' || (typeof document !== 'undefined' && document.hidden)) return;
     if (Date.now() - lastActionAt < 6000) return;
     lastActionAt = Date.now();
     const who = tauntIdx % 2 === 0 ? 'me' : 'rival';
@@ -570,11 +665,46 @@ export function mountBattleStage(el, { base = KF_BASE, still = false, kind = 'ba
       if (s) s.hidden = !shield;
       f.el.classList.toggle('aura', !!double);
     },
+    /** HP de las placas del ring (fracciones 0..1 de cada luchador). */
+    setHp(myFrac, rivalFrac) {
+      const put = (f, frac) => {
+        const bar = f.el.querySelector('[data-hp]');
+        if (bar) bar.style.width = `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%`;
+      };
+      put(fighters.me, myFrac);
+      put(fighters.rival, rivalFrac);
+    },
+    /**
+     * Retrato final en resultados: ganador en pose win con salto suave;
+     * perdedor en pose lose, sentado con dignidad (jamás tumbado ni girado).
+     * En empate, ambos en guardia serena.
+     */
+    finishPose(winner = 'draw') {
+      if (destroyed) return;
+      const settle = (f, pose) => {
+        clearTimeout(f.returnT); clearTimeout(f.holdT); f.pending = null;
+        f.state = pose === 'win' ? 'campeon' : pose === 'lose' ? 'cansado' : 'idle';
+        setPose(f, pose);
+      };
+      if (winner === 'draw') { settle(fighters.me, 'idle'); settle(fighters.rival, 'idle'); return; }
+      const w = winner === 'me' ? fighters.me : fighters.rival;
+      const l = winner === 'me' ? fighters.rival : fighters.me;
+      settle(w, 'win'); settle(l, 'lose');
+      w.el.classList.add('champion');
+      l.el.classList.add('defeated');
+      if (!calm) anim(w.el, [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(-12px)', offset: 0.35 },
+        { transform: 'translateY(0)', offset: 0.6 },
+        { transform: 'translateY(-6px)', offset: 0.8 },
+        { transform: 'translateY(0)' },
+      ], { duration: 900, easing: 'ease-out' });
+    },
     /** Carrera: coloca a cada luchador según su progreso real (0..1). */
     raceProgress(myPct, rivalPct) {
       if (!race || destroyed) return;
       lastActionAt = Date.now();
-      const place = (f, pct) => { f.el.style.left = (3 + Math.max(0, Math.min(1, pct)) * 64) + '%'; };
+      const place = (f, pct) => { f.el.style.left = (2 + Math.max(0, Math.min(1, pct)) * 62) + '%'; };
       place(fighters.me, myPct);
       place(fighters.rival, rivalPct);
     },
@@ -582,8 +712,9 @@ export function mountBattleStage(el, { base = KF_BASE, still = false, kind = 'ba
       destroyed = true;
       clearInterval(ambient);
       if (io) io.disconnect();
-      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis);
-      for (const f of Object.values(fighters)) { clearTimeout(f.holdT); clearTimeout(f.tristeT); clearTimeout(f.bubbleT); }
+      for (const f of Object.values(fighters)) {
+        clearTimeout(f.holdT); clearTimeout(f.tristeT); clearTimeout(f.bubbleT); clearTimeout(f.returnT);
+      }
     },
   };
 }
