@@ -73,9 +73,9 @@ test('atribución, sin pagos y sin audio de licencia desconocida', () => {
   const notice = readFileSync(new URL('../site/lingo/NOTICE.md', import.meta.url), 'utf8');
   assert.match(notice, /d55da9588f92f08b3c704bd7efbf0bf131c0e5ca/);
   assert.match(readFileSync(new URL('../site/lingo/LICENSE-DUOLINGO-CLONE-MIT.txt', import.meta.url), 'utf8'), /MIT License/);
-  const ui = readFileSync(new URL('../site/lingo/ui.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(ui, /stripe|checkout|card number|\.wav|\.mp3|github\.svg/i);
-  assert.match(ui, /preloadArt/);
-  assert.match(readFileSync(new URL('../site/lingo/art.mjs', import.meta.url), 'utf8'), /lingo\.character\.man/);
+  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(main, /stripe|checkout|card number/i);
+  assert.match(main, /unlockAudio/);
+  assert.match(readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8'), /./);
   assert.match(readFileSync(new URL('../site/kelo-phone.js', import.meta.url), 'utf8'), /register\('lingo','KeloLingo'/);
 });

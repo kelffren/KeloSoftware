@@ -1,2 +1,2 @@
-@import url('../lingo/lingo.css');
-.kl-embed{height:min(78vh,760px);min-height:420px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}
+.kl-embed{flex:1;min-height:0;display:flex;background:#FAF6ED}
+.kl-embed .knw-frame{flex:1;width:100%;min-height:0;border:0;background:#FAF6ED}

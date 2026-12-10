@@ -1,7 +1,12 @@
-// Academy tab «KeloLingo»: mounts the full module from site/lingo (also available as its own floating window).
-// The first KeloLingo lessons live on as the «Fonética del inglés americano» course; v1 progress migrates automatically.
-import { mountLingo } from '../lingo/ui.mjs';
-export function lingoScreen(box, storage) {
-  const host = document.createElement('div'); host.className = 'kl-embed'; box.append(host);
-  mountLingo(host, { storage });
+// Academy tab «KeloLingo». KeloLingo v3 is its own page (site/lingo/main.mjs).
+// It is not a library anymore: ui.mjs was removed. The tab shows that page.
+export function lingoScreen(box) {
+  const host = document.createElement('div');
+  host.className = 'kl-embed';
+  const frame = document.createElement('iframe');
+  frame.className = 'knw-frame is-lingo';
+  frame.src = '../lingo/';
+  frame.title = 'KeloLingo';
+  host.append(frame);
+  box.append(host);
 }

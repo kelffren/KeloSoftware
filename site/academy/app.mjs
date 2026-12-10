@@ -92,7 +92,7 @@ const kept=new Map();
 function showKept(name){
  const node=kept.get(name);
  if(!node)return false;
- scroller.classList.toggle('knw-fill',name==='timerush'||name==='wordrush');
+ scroller.classList.toggle('knw-fill',name==='timerush'||name==='wordrush'||name==='lingo');
  box.replaceChildren(node);
  scroller.scrollTop=Number(node.dataset.scroll)||0;
  return true;
@@ -270,7 +270,7 @@ function render(){
  const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
  if(KEEP.has(view)&&showKept(view))return;
  clear();
- if(view==='lingo')lingoScreen(box,storage);
+ if(view==='lingo'){scroller.classList.add('knw-fill');lingoScreen(box,storage);}
  else if(view==='discover')discover(state);
  else if(view==='courses')coursesView(state);
  else if(view==='library')library();
