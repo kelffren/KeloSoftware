@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261210-muse-ledger-time-format-01",
+  "seq": 1,
+  "time": "2026-12-10T17:49:55.191Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/ledger-time-format-01",
+  "base": "87997a133d6eed2b0f67187ab2cb76d81cad868c",
+  "summary": "Aceptar fracciones ISO-8601 de 1-6 dígitos en timestamps del Agent Ledger.",
+  "paths": [
+    "scripts/agent-ledger.mjs",
+    "tests/agent-ledger.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-ledger-time-format-01/"
+  ],
+  "changes": [
+    "Eventos API con microsegundos son ISO válidos pero el regex solo aceptaba milisegundos."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelffren-escena-apps-01/0001"
+  ],
+  "next": "Ajustar validador y prueba."
+}
