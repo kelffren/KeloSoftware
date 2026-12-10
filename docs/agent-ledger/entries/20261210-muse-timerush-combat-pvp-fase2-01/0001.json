@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "task": "20261210-muse-timerush-combat-pvp-fase2-01",
+  "seq": 1,
+  "time": "2026-12-10T18:05:27Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-combat-pvp-fase2-01",
+  "base": "0abefb573308296f0180c1ba8b9ef8a3261aa30a",
+  "summary": "Combat Interaction Engine fase 2 completa en PvP: capa de contenido 721 palabras + audio kelo-audio + dataset curado, intruso/dominó/corrección/construcción/audio, director 9 mecánicas, Choque como bloque del Combate, Combat Lab, fallback capabilities v2.",
+  "paths": [
+    "src/pvp/combat-engine.mjs",
+    "src/pvp/combat-content.json",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "src/pvp/bot.mjs",
+    "site/academy/time-rush/combat-engine.mjs",
+    "site/academy/time-rush/combat-content.json",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "scripts/build-combat-content.mjs",
+    "tests/pvp-combat.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-INTERACTION-ENGINE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-timerush-combat-pvp-fase2-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-timerush-combat-pvp-01"
+  ],
+  "next": "Implementar, probar (motor puro + DOM real + auditor independiente), PR y merge si pasa; despliegue Render lo coordina el agente principal."
+}
