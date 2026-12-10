@@ -263,3 +263,43 @@ y el círculo vacío); botón de serie verde con play en círculo («Ver Ep. 1 �
 62px); **avance del próximo episodio** con mini-póster bloqueado y su cliffhanger; y nodos del mapa
 como mini-portadas con la luz de cada lugar. Comparado contra la captura: se lee como serie en el
 primer segundo. Cache-bust `ui-pro-2`.
+
+
+## Auditoría 6 — Cinematográfica envolvente + acompañamiento (2026-12-10)
+
+Órdenes del fundador tras probar lo publicado: «¿y dónde está lo cinematográfico, la experiencia
+envolvente?», «en cada página una breve explicación con voz en español, y en nativo inglés cuando
+pronuncie alguna frase; mi avatar ahí explicando… aunque pueda silenciar la explicación y solo
+verla; pero debe estar en voz y texto» y «que se sienta que acompaña siempre al estudiante dando
+consejos, frases motivadoras y explicaciones; que la app se sienta viva».
+
+Qué cambió: escenario persistente por episodio (localización a pantalla completa dentro del
+reproductor con atrezzo CSS por lugar, barras de cine que se cierran en tu turno/decisión, cámara
+que corta según quién habla, figuras del personaje y del protagonista, subtítulos EN/ES sobre la
+imagen, ambiente sonoro generado en el dispositivo con mute propio y háptica suave); la escena se
+REPRODUCE línea a línea con guion de los 30 días (quién habla + acotación en español, cortes de
+cámara, pausa/reanuda, puntos de línea); momento congelado para deconstruir; tu turno dentro de la
+película con reacción del personaje al puntaje; decisión congelada con reloj en el escenario y
+consecuencia actuada; créditos con el alumno como protagonista y mini-póster del próximo episodio.
+Kelffren vive en su ventana de mentor con la escena fondo-fijo aprobada de
+`site/assets/kelffren-escena/` (saluda al abrir, idle acompañando, piensa al explicar/fallar,
+celebra al acertar/completar, con throttle) y explica EN CADA PANTALLA (mapa, portada, apertura,
+escena, piezas, plantilla, comprensión, voz, práctica, decide, examen, créditos) en voz en español
++ texto en burbuja con el segmento que suena resaltado; las frases en inglés suenan en voz nativa
+en-US dentro de la misma explicación. Controles «Silenciar explicación» (persistente, deja el
+texto) y «Repetir explicación», distintos del mute de ambiente. Cola de voz única: nunca dos voces
+encima; nada suena antes del primer toque (iOS). Consejos motivadores rotativos por día/momento y
+reacciones habladas a acierto/fallo/voz/reloj, sin loro genérico. Orden pedagógico intacto:
+explicar primero, auditor en 0 violaciones; voz local umbral 50 + 2 fallos intacta.
+
+**Veredicto del auditor cinematográfico + acompañamiento: FIRMADA con límite honesto.** Recorrido
+Chromium 390×844 del Episodio 1 completo con capturas de mapa, apertura, escena reproduciéndose,
+momento congelado/piezas, plantilla, tu turno, puntaje, decisión congelada y créditos: sin
+desborde horizontal ni errores; ninguna pantalla sin Kelffren ni sin explicación en texto; silencio
+persistente verificado en el navegador (la burbuja queda visible) y cola/idiomas verificados en
+tests unitarios con síntesis falsa (es-MX → en-US → es-MX, sin solapes, sin audio pre-gesto).
+Suite: 43/43 (`ganar-mas-cine` + `ganar-mas-ui` + `ganar-mas-explica` + `ganar-mas-30` +
+`ganar-mas`). Límite honesto: sigue sin ser video de actores ni 3D en tiempo real — la escena es
+localización CSS con profundidad + Kelffren de escena fija en video; las voces de explicación son
+TTS del dispositivo (la calidad final de la voz en español depende del iPhone del alumno) y el
+veredicto de «se siente vivo» lo da el fundador en su teléfono. Cache-bust `cine-env-1`.

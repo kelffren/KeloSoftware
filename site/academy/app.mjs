@@ -3,8 +3,8 @@ import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs';
 import {myCoursesScreen} from './my-courses-ui.mjs';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
-import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs?v=ui-pro-2';
-import {mountDayPlayer} from './ganar-mas-player.mjs?v=ui-pro-2';
+import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs?v=cine-env-1';
+import {mountDayPlayer} from './ganar-mas-player.mjs?v=cine-env-1';
 import {readCourseMeta} from './ganar-mas-model.mjs';
 import {loadProfile} from './profile.mjs';
 import {sfx,isMuted} from './sfx.mjs';
@@ -265,7 +265,7 @@ function openLibraryReader(){
 }
 function timeRush(){mountGame('timerush','./time-rush/','TimeRush')}
 function wordRush(){mountGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word')}
-function keloTok(){mountGame('tiktok','./tiktok/?v=tok-7','KELO TikTok',' is-tiktok')}
+function keloTok(){mountGame('tiktok','./tiktok/?v=tok-8','KELO TikTok',' is-tiktok')}
 const games=new Map();
 function mountGame(id,src,title,extra=''){
  scroller.classList.add('knw-fill');
@@ -411,7 +411,7 @@ courses=validateCatalog(original);
 if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
-const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word');preloadGame('tiktok','./tiktok/?v=tok-7','KELO TikTok',' is-tiktok')};
+const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word');preloadGame('tiktok','./tiktok/?v=tok-8','KELO TikTok',' is-tiktok')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);
 (async()=>{

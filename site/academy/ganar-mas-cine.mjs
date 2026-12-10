@@ -215,3 +215,89 @@ export const THEMES = Object.freeze({
   clinica: { sky: 'linear-gradient(180deg,#1c2a30 0%,#33525e 50%,#111c20 100%)', glow: 'radial-gradient(58% 42% at 80% 12%,rgba(190,240,255,.45),transparent 70%)', slug: 'INT. LA CLÍNICA — MAÑANA' },
   telefono: { sky: 'linear-gradient(180deg,#191d33 0%,#2e3560 50%,#10121f 100%)', glow: 'radial-gradient(54% 40% at 24% 14%,rgba(170,190,255,.45),transparent 70%)', slug: 'INT. EL TELÉFONO — LA LLAMADA' },
 });
+
+/** Guion de la escena que SE REPRODUCE (capa envolvente 2026-12-10): quién dice cada frase del día
+ *  (T = tú, el protagonista · O = el otro personaje) y la acotación de cámara antes de cada línea.
+ *  La escena se escucha completa ANTES de explicar y preguntar: nadie decide sobre material no explicado.
+ *  Las acotaciones van en español para que el alumno desde cero nunca se pierda en la historia. */
+const SC = (who, beats) => ({ who, beats });
+export const SCRIPT = Object.freeze({
+  1: SC('TTTOT', ['La puerta suena. Mrs. Johnson entra y te mira: es tu momento.', 'Ella espera. Tú preguntas qué busca.', 'Su presupuesto decide qué le muestras.', 'Ella responde: busca un regalo.', 'Sonríes y la guías. La tienda es tuya.']),
+  2: SC('TTTTT', ['Mr. Carter te señala. Todo el equipo te mira.', 'Dices de dónde vienes, sin bajar la cabeza.', 'Nueva York ya es tu casa y se nota.', 'Tu oficio, claro y corto.', 'Cierras con educación. Ya tienes nombre.']),
+  3: SC('OTTOO', ['Mrs. Johnson pregunta el precio en la caja.', 'Respondes el número sin dudar.', 'El total, firme, como un profesional.', 'Ella pide dos. La caja suena.', 'Pregunta por uno más pequeño. Tú ya entiendes.']),
+  4: SC('TTTOT', ['Tu turno en la fila. El cajero te mira.', 'Pides tu sándwich con cortesía.', 'Sin hielo, como te gusta.', 'El cajero pregunta: ¿aquí o para llevar?', 'Cierras el pedido y das las gracias.']),
+  5: SC('TTOOT', ['Paras a una señora en la calle, con respeto.', 'Preguntas cómo llegar a la Quinta Avenida.', 'Ella te da la dirección: recto y a la izquierda.', 'Dos cuadras. Ya casi llegas.', 'Confirmas si está lejos. La ciudad se abre.']),
+  6: SC('TTTTT', ['Mr. Carter cambió tu turno. Preguntas tu hora.', 'Confirmas tu entrada en voz alta.', 'Y tu salida, sin confundirte.', 'Pides trabajar el sábado: más horas, más dinero.', 'Te despides como quien pertenece al equipo.']),
+  7: SC('TTTTT', ['Mrs. Johnson entra otra vez. Hoy saludas con tu nombre.', 'Ofreces ayuda sin congelarte.', 'Das el total como si llevaras años.', 'Le indicas el camino, dos cuadras.', 'Gracias y hasta mañana: conversación completa.']),
+  8: SC('TTTTT', ['Entras a la tienda de enfrente y preguntas si contratan.', 'Dices qué buscas: un trabajo.', 'Tu experiencia habla por ti.', 'Dejas tu número. La puerta se abre.', 'Preguntas cuándo puedes empezar.']),
+  9: SC('OTTTT', ['Ms. Lee abre tu solicitud y te pide que hables de ti.', 'Tu experiencia, en una frase clara.', 'Fines de semana: disponibilidad que vale dinero.', 'Aprendes rápido y lo dices con seguridad.', 'Gracias por su tiempo. Sales con la cabeza alta.']),
+  10: SC('TTTOO', ['Primer día. Te presentas a Ana.', 'Preguntas su nombre: así nace un equipo.', 'Es tu primer día y no te escondes.', 'Ana pregunta de dónde eres.', 'Ana se ofrece a ayudarte. Ya no estás solo.']),
+  11: SC('TTTTT', ['Mr. Carter dio tres instrucciones. Preguntas por dónde empezar.', 'Confirmas lo que terminas hoy.', 'Pides que lo repita, sin vergüenza.', 'Confirmas la tarea antes de hacerla mal.', 'Listo. Mr. Carter lo nota.']),
+  12: SC('TTTTO', ['La máquina no responde. Pides ayuda a Ana.', 'Admites que no entiendes: eso es valentía.', 'Pides que te lo muestre una vez.', 'Preguntas cómo se dice en inglés.', 'Ana te lo enseña: «¿así?». Exacto.']),
+  13: SC('TTTTT', ['Entras a la oficina con tu cheque en la mano.', 'Dices que hay un error, firme y respetuoso.', 'Pides revisar tus horas juntos.', 'Preguntas cuándo pagan. Es tu dinero.', 'Gracias por revisar. El error se corrige.']),
+  14: SC('TTTTT', ['Cara a cara con Mr. Carter, sin traductor.', 'Confirmas que lo terminas hoy.', 'Pides que te lo muestre, con confianza.', 'Tus cuarenta horas, claras sobre la mesa.', 'Gracias por su ayuda. Sin miedo al jefe.']),
+  15: SC('TOTTT', ['Llamas a Mr. Brooks: hay un problema con el agua.', 'Él recuerda que la renta vence el viernes.', 'Pides que lo arregle esta semana.', 'Pides tu recibo, como se debe.', 'La puerta tampoco funciona. Todo queda dicho.']),
+  16: SC('TTTTT', ['En la tienda, buscas tu talla correcta.', 'Pides probártelo.', 'Te queda grande y lo dices claro.', 'Otro color, el que te queda bien.', 'Pides cambiarlo sin pelear con nadie.']),
+  17: SC('TTTTT', ['En la clínica, dices que te sientes enfermo.', 'Necesitas un doctor y lo pides ya.', 'Te duele la cabeza: la enfermera anota.', 'Tienes fiebre. Te atienden rápido.', 'Pides tu medicina sin señalar con el dedo.']),
+  18: SC('TTTTT', ['Contestas el teléfono con tu nombre.', 'Pides que hable despacio: tú mandas en la llamada.', 'No entendiste y pides otra vez, sin colgar.', 'Te ofreces a tomar el mensaje.', 'Prometes devolver la llamada. Profesional.']),
+  19: SC('TTTTT', ['Abres la bolsa: hay un problema con tu orden.', 'Esto no es lo que pediste, y lo dices claro.', 'Pides tu dinero de vuelta, con calma.', 'Pides ayuda para arreglarlo.', 'Gracias por la ayuda. Quejarte bien funciona.']),
+  20: SC('TTTTT', ['Camino a casa, Ana pregunta por tu ayer.', 'Fuiste a la tienda: el pasado sale solo.', 'Estabas cansado y se lo cuentas.', 'Luego fuiste a casa. La historia fluye.', 'Fue un buen día. Y lo contaste en inglés.']),
+  21: SC('TTTTT', ['Mrs. Johnson pregunta de dónde eres.', 'Tu experiencia en la cocina, con orgullo.', 'Ahora trabajas en una tienda: tu presente.', 'Estás aprendiendo inglés y se nota.', 'Quieres un trabajo mejor. Tu historia completa.']),
+  22: SC('OTTTT', ['El cliente indeciso te pregunta qué recomiendas.', 'Recomiendas este, con seguridad.', 'Es mejor y más barato: argumento completo.', 'Es muy popular y lo sabes.', 'Le va a encantar. Venta cerrada sin presionar.']),
+  23: SC('OTOOT', ['El comprador dice que es muy caro.', 'Tu precio: cuarenta. Sin bajar la mirada.', 'Él regatea otra vez.', 'Acepta tu trato.', 'Tenemos un trato. Cada dólar defendido cuenta.']),
+  24: SC('TTTTT', ['Entras a la oficina de Mr. Carter a hablar de tu pago.', 'Un año trabajando aquí: tu dato fuerte.', 'Siempre terminas a tiempo.', 'Tu trabajo es bueno y rápido.', 'Pides hablar de tu aumento. Así se gana más.']),
+  25: SC('TTTTT', ['El cliente grita. Tú bajas la voz primero.', 'Te disculpas y la tienda respira.', 'Revisas el problema delante de él.', 'Lo arreglas hoy mismo.', 'Gracias por su paciencia. Crisis resuelta.']),
+  26: SC('TTTTO', ['El equipo decide algo caro. Das tu opinión.', 'Estás de acuerdo en una parte.', 'Y en otra no, porque es caro: con razón.', 'En tu opinión, esto es mejor.', 'Ana reconoce tu punto. Ya decides tú también.']),
+  27: SC('TTTTT', ['En el subway, Ana pregunta por tus planes.', 'Mañana trabajas temprano: futuro claro.', 'Vas a buscar un trabajo mejor.', 'La próxima semana hablas con tu jefe.', 'Estarás listo. Tus planes suenan a futuro real.']),
+  28: SC('TTTTT', ['Suena el teléfono: es la llamada que esperabas.', 'Te presentas con tu nombre, profesional.', 'Llamas por el trabajo, directo al punto.', 'Propones verse el viernes.', 'Pides la dirección y das las gracias.']),
+  29: SC('TTTTT', ['Kelffren pone el cronómetro. Tus frases de oro, rápidas.', 'La de terminar hoy, sin pensar.', 'La de tu pago, sin miedo.', 'La de hablar despacio, con control.', 'La de buscar algo mejor. Estás listo.']),
+  30: SC('TTTTT', ['Final de temporada. Mrs. Johnson entra y saludas como el primer día, pero ya no eres el mismo.', 'Tu historia en dos frases: de dónde vienes y dónde estás.', 'Terminas lo de hoy, como un profesional.', 'Hablas de tu pago sin temblar.', 'Vas a seguir aprendiendo inglés. Diez minutos, sin ayuda.']),
+});
+
+/** Localización envolvente por tema: atrezzo CSS (clase gm-env--<tema>), ambiente sonoro generado
+ *  en el dispositivo (WebAudio, sin archivos) y luz de la escena. Nada de fotos pesadas ni texto quemado. */
+export const LOCATIONS = Object.freeze({
+  tienda:      { ambience: 'tienda',      label: 'La tienda' },
+  caja:        { ambience: 'tienda',      label: 'La caja' },
+  deli:        { ambience: 'deli',        label: 'El deli' },
+  calle:       { ambience: 'calle',       label: 'La calle' },
+  oficina:     { ambience: 'oficina',     label: 'La oficina' },
+  almacen:     { ambience: 'oficina',     label: 'El almacén' },
+  apartamento: { ambience: 'apartamento', label: 'Tu apartamento' },
+  clinica:     { ambience: 'clinica',     label: 'La clínica' },
+  telefono:    { ambience: 'telefono',    label: 'La llamada' },
+});
+/** Nombre corto del personaje para el chip de cámara («MRS. JOHNSON» / «TÚ»). */
+export const shortWho = (who) => (who || '').split(',')[0].trim();
+
+/** Consejos y frases motivadoras de Kelffren (orden del fundador: «que se sienta que acompaña
+ *  siempre al estudiante dando consejos, frases motivadoras y explicaciones; que la app se
+ *  sienta viva, que hay alguien contigo»). Rotan por día y momento: nunca loro genérico. */
+export const TIPS = Object.freeze({
+  animo: [
+    'No necesitas sonar perfecto: necesitas que te entiendan. Y eso ya está pasando.',
+    'Cada frase que dices en voz alta es dinero que tu futuro yo ya cobró.',
+    'El acento no es un error: es tu historia sonando. Sigue.',
+    'Hoy hablas un poco más que ayer. Así se gana, día a día.',
+    'La vergüenza no paga renta. Tu voz sí. Úsala.',
+    'Nadie nació hablando inglés: todos empezaron con una primera frase, como tú hoy.',
+  ],
+  acierto: [
+    '¡Eso! Así suena alguien que va a ganar más.',
+    'Ves: ya lo tenías. Solo había que decirlo.',
+    'Correcto y con confianza. Esa es la combinación.',
+    'Tu oído y tu boca ya trabajan juntos. Sigue así.',
+  ],
+  fallo: [
+    'Casi. Equivocarte aquí es gratis; en la calle ya sabrás.',
+    'Esa era la trampa y la viste. La próxima es tuya.',
+    'Sin castigo: lo repasamos y queda grabado.',
+    'Fallar intentando vale más que acertar callado.',
+  ],
+  reloj: [
+    'Respira: la respuesta ya la viste explicada. Confía en tu primera idea.',
+    'El reloj presiona, pero tú ya practicaste esto. Decide.',
+  ],
+});
+/** Consejo determinista por día+momento (rota sin repetir en pantallas seguidas). */
+export const tipFor = (kind, seed = 0) => { const list = TIPS[kind] || TIPS.animo; return list[Math.abs(seed) % list.length]; };
