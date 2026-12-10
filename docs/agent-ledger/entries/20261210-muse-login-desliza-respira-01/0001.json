@@ -1,0 +1,26 @@
+{
+  "task": "20261210-muse-login-desliza-respira-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/login-desliza-respira",
+  "base": "7f469d0204f978e40cfd22e6439c94e08fc08996",
+  "summary": "Orden del fundador: la señal «Desliza para entrar» del login (PR #216) gana una RESPIRACIÓN — la señal completa respira lento (escala 1→1,03, opacidad .78→1, ciclo 3,8s) invitando inconscientemente a pulsarla; se retira la deriva del chevrones para que la respiración sea el único movimiento",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261210-muse-login-desliza-respira-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-login-desliza-profesional-01/0002"
+  ],
+  "next": "Editar solo el bloque .kelo-scroll-hint en site/login-fog.css (keyframes kelo-hint-breathe en el enlace, fuera kelo-hint-drift), validar ledger, abrir PR, mergear y verificar blobs post-merge + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T09:38:11.000Z",
+  "previous": null
+}
