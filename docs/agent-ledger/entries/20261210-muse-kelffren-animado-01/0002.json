@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "task": "20261210-muse-kelffren-animado-01",
+  "seq": 2,
+  "time": "2026-12-10T06:24:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "UPDATE",
+  "previous": "1f75dab8f383a78167c6b4a6a2daad1493c68e2a2720aba499702c07661af994",
+  "branch": "agent/muse/kelffren-animado-reacciones",
+  "base": "7b8498a48c98c91f8308b755bf7b3d83fa0bf4fb",
+  "summary": "Implementación completa en la rama (commits b3f3d1f START, c9c97a4 assets, d479f19 código): assets web verificados, máquina de reacciones en ambos juegos y suite de pruebas en verde (47/47). Pendiente al cerrar este evento: commit de tests + memoria, apertura del PR y FINISH.",
+  "paths": [
+    "site/assets/kelffren-idle.mp4",
+    "site/assets/kelffren-celebra.mp4",
+    "site/assets/kelffren-piensa.mp4",
+    "site/assets/kelffren-apura.mp4",
+    "site/assets/kelffren-anima.webp",
+    "site/assets/kelffren-celebra.webp",
+    "site/assets/kelffren-piensa.webp",
+    "site/assets/kelffren-apura.webp",
+    "site/word-rush/index.html",
+    "site/academy/time-rush/kelffren.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/ui-apple.css",
+    "tests/kelffren-reacciones.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-animado-01/"
+  ],
+  "changes": [
+    "Assets (commit c9c97a4): los 4 clips web en site/assets/ — blobs 3bade865 (idle, 101.566 B, sha256 ed550c4d…), c2c21f4d (celebra, 199.715 B, 7cae91b0…), 28a2bd81 (piensa, 78.122 B, 0cd653a8…), c7f15f0b (apura, 174.900 B, f11e2cae…) — más las 4 expresiones póster (anima 0e5db93b/4cc5d480…, celebra 474ac1c7/9de2373f…, piensa a474d1ce/96fdc0a5…, apura b33fed11/0fab4414…); SHA-256 de cada blob verificado contra el archivo local subido",
+    "Time Rush: módulo nuevo site/academy/time-rush/kelffren.mjs (mapa estado→asset, cerebro puro de eventos testeable, capa DOM con montajes compartidos, precarga tras la primera interacción, pausa por IntersectionObserver y por pestaña oculta, póster si el video no puede sonar — va mudo siempre). game.mjs: monta portada/compañero/final, pregunta→piensa (combo racha ≥3→celebra), acierto→celebra y fallo→anima vía buddyReact, recta final (≤25% del reloj de sesión)→apura, aparece el jefe→apura, fin: récord o precisión ≥60%→celebra, si no→anima, intro→idle. index.html: los <img> de portada/compañero pasan a contenedores y se añade el montaje de la pantalla final con su burbuja (trBuddyLine). ui-apple.css: .kf-media/.kf-still y contenedores; fuera las clases cheer/shake de la era foto",
+    "Word Rush v6.3 (solo site/word-rush/index.html): el bloque del personaje se reescribe como máquina de clips en línea (espejo documentado de kelffren.mjs): daniel() pinta <video autoplay muted loop playsinline> con su póster por estado (o el póster vivo de anima), react()=kfSet con burbuja rotando líneas; portada→idle, presentación y rondas→piensa, combo ≥3 mantiene celebra entre tarjetas, acierto→celebra, fallo/timeout→anima, últimos 25% de la tarjeta→apura (hook en startTimer), chip «Con presión» (paceFactor ≤0,90)→apura al abrir la tarjeta (hook en startPaceTimer), antesala del jefe→apura, resultado victoria→celebra / corazones agotados→anima, piensa vuelve a idle a los 4,2 s si nadie responde. Intactos: pace/paceAt, timerHeld, pickVoice, correspondencia voz↔elemento, datos, audios y clave localStorage",
+    "Sin tocar: words-data.js, manifest.json, MP3, corpus de Time Rush, lógica PvP/puntajes (pvp.mjs intacto) ni localStorage de ningún juego"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "ffprobe de las versiones web subidas",
+      "result": "PASS",
+      "evidence": "Los 4 clips: H.264 yuv420p, 480×640, 24 fps, duración 4,000 s, SIN pista de audio, faststart (moov al frente verificado por la transcodificación con +faststart); 78–200 KB por clip"
+    },
+    {
+      "command": "node --test tests/time-rush.test.mjs tests/time-rush-reading.test.mjs tests/kelffren-reacciones.test.mjs (sobre clon local de main + archivos de esta rama)",
+      "result": "PASS",
+      "evidence": "47/47 PASS: 41/41 de Time Rush (33 del motor + 8 de lectura, la marca del PR #193 se mantiene) y 6/6 nuevos de reacciones (assets y pesos, secuencia del cerebro pregunta→acierto→combo→fallo→tiempo bajo→resultado, guardas de lowtime/clip-ended y rotación de burbujas, arnés vm de Word Rush con el medio activo correcto en cada paso — anima sin .mp4 —, y enganches estáticos en ambos juegos)"
+    },
+    {
+      "command": "node --check de kelffren.mjs, game.mjs y del script extraído de Word Rush",
+      "result": "PASS",
+      "evidence": "Sintaxis OK en los tres; en Word Rush ya no queda ninguna referencia a KELFFREN_IMG ni a las clases jump/shake de la foto"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-time-rush-audio-avatar-01/0003"
+  ],
+  "next": "Commit de tests + PROJECT_MEMORY, abrir el PR sin mergear y registrar FINISH con el número de PR; tras el merge del fundador, verificar en Pages que los clips se sirven y que él pruebe las reacciones en su iPhone."
+}
