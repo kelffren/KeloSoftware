@@ -7,7 +7,8 @@
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
 import {el,button as btn,icon,artImage,progressRing} from './ui.mjs';
 import {COVER,COURSE_TITLE,MODULES,pathItems,courseProgress,moduleProgress,nextItem,itemDone,itemStarted,planDay,readCourseMeta,writeCourseMeta,checkoutTarget} from './ganar-mas-model.mjs';
-import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=voz-2';
+import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=explica-1';
+import {EPISODES,ACTS,actOf} from './ganar-mas-cine.mjs?v=explica-1';
 
 const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const KIND={academy:'Lección',learn:'Entrenamiento',episode:'Episodio interactivo',video:'Video'};
@@ -74,7 +75,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   const head=el('header',undefined,'gm-head');
   const headText=el('div',undefined,'gm-head-text');
   headText.append(el('span','KELO ACADEMY · EL CURSO SERIO','ac-eyebrow'),el('h1',COURSE_TITLE),
-    el('p','30 conversaciones reales en 30 días. Hablas desde el día 1 — hablar es el método, no el examen final.','gm-promise-line'));
+    el('p','Temporada 1: llegas a Nueva York y, episodio a episodio, ganas tu trabajo, tu respeto y tu aumento. Te explicamos todo antes de preguntarte nada.','gm-promise-line'));
   head.append(headText);
   const stats=el('div',undefined,'gm-head-stats');
   const ring=progressRing(Math.round(doneDays*100/30),{size:64,label:'Ruta de 30 días: '+doneDays+' de 30 días'});
@@ -88,7 +89,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   stats.append(ring,chips);
   head.append(stats);
   const actions=el('div',undefined,'gm-actions');
-  if(cur<=30){const go=btn(undefined,()=>onOpenDay?.(cur,'day'),'ac-cta gm-main-cta');go.append(icon('play',18),el('span',(doneDays?'Continuar':'Empezar')+' · Día '+cur));actions.append(go,el('p',DAYS[cur-1].title+' · '+DAYS[cur-1].minutes+' min','gm-main-sub'))}
+  if(cur<=30){const go=btn(undefined,()=>onOpenDay?.(cur,'day'),'ac-cta gm-main-cta');go.append(icon('play',18),el('span',(doneDays?'Continuar viendo':'Ver el episodio 1')+' · Ep. '+cur+' «'+EPISODES[cur].title+'»'));actions.append(go,el('p',actOf(cur).name+' · '+DAYS[cur-1].title+' · '+DAYS[cur-1].minutes+' min','gm-main-sub'))}
   if(due.length){const rv=btn(undefined,()=>onOpenDay?.(due[0].day,'review'),'gm-ghost');rv.append(icon('refresh',16),el('span','Repaso de hoy · '+due.length+' frase(s)'));actions.append(rv)}
   actions.append(btn('Ver presentación',onCover,'gm-ghost'));
   head.append(actions);
@@ -135,16 +136,18 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
 
   /* ——— RUTA DE 30 DÍAS ——— */
   const ruta=el('section',undefined,'gm-ruta');ruta.setAttribute('aria-label','Ruta de 30 días');
-  ruta.append(el('h2','Tu ruta · 30 conversaciones','ac-h2'),el('p','Una conversación por día, en orden. Cada día: escena → escucha → decide contra el reloj → habla en voz alta (obligatorio) → examen sin apuntes.','ac-sub'));
+  ruta.append(el('h2','Tu ruta · 30 conversaciones','ac-h2'),el('p','Temporada 1 en 4 actos: un episodio por día, con personajes que vuelven. Cada episodio: escena → frases → pieza por pieza → plantilla → comprensión suave → tu voz → práctica → decisión de la historia → examen sin apuntes.','ac-sub'));
   const list=el('ol',undefined,'gm-path');
   for(const d of DAYS){
+    const act=ACTS.find(a=>a.from===d.n);
+    if(act){const ah=el('li',act.name+' · Episodios '+act.from+'–'+act.to,'gm-act-head');list.append(ah)}
     const st=plan30d.days[d.n], isDone=!!st?.done, isCur=d.n===cur, locked=d.n>cur;
     const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d.n,'day')},'gm-node'+(isDone?' done':isCur?' current':'')+(locked?' locked':''));
     row.disabled=locked;
     row.setAttribute('aria-label','Día '+d.n+': '+d.title+(locked?' (se desbloquea al completar el día anterior)':isDone?' (completado)':''));
     const num=el('span',isDone?'✓':String(d.n),'gm-node-num');
     const texts=el('span',undefined,'gm-node-text');
-    texts.append(el('strong',d.title),el('span',d.place+' · '+d.minutes+' min'+(isDone&&st.voice?' · voz '+st.voice+'/100':''),'gm-node-sub'));
+    texts.append(el('strong','Ep. '+d.n+' · «'+EPISODES[d.n].title+'»'),el('span',d.title+' · '+d.place+' · '+d.minutes+' min'+(isDone&&st.voice?' · voz '+st.voice+'/100':''),'gm-node-sub'));
     row.append(num,texts,icon(locked?'locked':isDone?'done':'next',18));
     list.append(row);
   }
@@ -169,7 +172,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   const mBody=el('div',undefined,'gm-method-body');
   mBody.append(
     el('p','La fórmula: frecuencia (las 721 palabras de la NGSL-Spoken, Browne & Culligan 2017, hasta ~90% del inglés hablado) × frases completas, nunca palabras sueltas × recuperación espaciada × hablar desde el día 1 con corrección.'),
-    el('p','La evidencia manda: recordar sin mirar y espaciar son las técnicas de alta utilidad (Dunlosky et al., 2013); releer y subrayar, las de baja. Por eso aquí cada día se decide, se habla y se examina de memoria.'),
+    el('p','La evidencia manda: recordar sin mirar y espaciar son las técnicas de alta utilidad (Dunlosky et al., 2013); releer y subrayar, las de baja. Por eso aquí primero se explica pieza por pieza y recién después se decide, se habla y se examina de memoria, dentro de una temporada con historia y personajes que vuelven.'),
     el('p','Tiempos honestos (Cambridge): A1 ≈ 90–100 h guiadas, A2 ≈ 180–200, B1 ≈ 350–400, B2 ≈ 500–600, C1 ≈ 700–800. Este curso no promete C1 en un mes: promete que en 30 días conversas de forma útil y real en los temas de tu vida (A2 sólido, B1 funcional en ellos) mientras sigues aprendiendo. La investigación completa vive en el repositorio (docs/KELO-INGLES-GANAR-MAS.md).'),
     el('p','Tu voz se procesa solo en tu dispositivo: la grabación no se sube a ningún servidor y el puntaje (0–100, umbral '+VOICE_PASS+') es aproximado: sirve para obligarte a hablar y medir tu progreso, no es una certificación fonética.'));
   method.append(mBody);page.append(method);

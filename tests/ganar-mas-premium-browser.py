@@ -1,6 +1,7 @@
 # «Inglés para Ganar Más» PREMIUM — ruta de 30 días en un teléfono 390×844 (Chromium/Playwright).
 # Recorre de verdad: pantalla premium del curso (hero «Día 1 de 30», panel «Ya deberías saber», 30 nodos con el 2
-# bloqueado) → reproductor del día 1 (escena → escucha → decisión contra el reloj → VOZ → examen → resultado con
+# bloqueado) → reproductor del día 1 en el ORDEN PEDAGÓGICO del fundador (gancho+por qué → frases →
+# deconstrucción pieza por pieza → plantilla → comprensión suave → VOZ → andamio → decisión → examen → resultado con
 # XP) → estado guardado (kelo-ganar-mas-v2: día 1 hecho, 40 XP, 4 tarjetas SRS) → la ruta muestra el día 2 abierto.
 # La voz del NAVEGADOR de prueba se simula a nivel de dispositivo (MediaRecorder + reconocimiento falsos que
 # devuelven la frase exacta): el puntaje por palabras es real (ganar-mas-days.mjs, probado en ganar-mas-30.test.mjs);
@@ -39,6 +40,49 @@ def shot(page, name):
 def no_overflow(page):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'horizontal overflow'
 
+
+def explain_first(page, soft_answers):
+    """Explicar primero: frases → deconstrucción de las 5 → plantilla → comprensión suave → voz."""
+    page.get_by_role('button', name='Ver las frases de hoy').click()
+    page.get_by_role('heading', name='Las frases de hoy').wait_for()
+    assert page.locator('.gm30-phrase').count() == 5
+    for i in range(5):
+        page.locator('.gm30-phrase .gm30-listen').nth(i).click()
+    go = page.get_by_role('button', name='Ya las escuché: desarmarlas pieza por pieza')
+    go.wait_for(state='visible'); assert not go.is_disabled(), 'listen gate opens after all 5 phrases'
+    go.click()
+    for i in range(5):
+        page.get_by_text(f'Pieza por pieza · frase {i + 1} de 5', exact=False).wait_for()
+        assert page.locator('.gm30-block').count() >= 2, 'bloques tocables de la frase'
+        if i == 0:
+            # el ejemplo del fundador: how/can/help/you explicados antes de cualquier pregunta
+            for w in ['How', 'can', 'help', 'you']:
+                assert page.locator('.gm30-block strong', has_text=w).first.is_visible(), w
+            page.locator('.gm30-block', has_text='can').first.click()
+            assert page.get_by_text('ofrecer ayuda con cortesía', exact=False).is_visible()
+            shot(page, 'gm30-day1-piezas')
+        page.get_by_role('button', name='Ya entiendo las piezas: la plantilla' if i == 4 else 'Siguiente frase, pieza por pieza').click()
+    page.get_by_text('La plantilla de hoy', exact=False).wait_for()
+    assert page.locator('.gm30-template').is_visible()
+    assert page.get_by_text('Por qué va en ese orden', exact=False).is_visible()
+    shot(page, 'gm30-plantilla')
+    page.get_by_role('button', name='Lo tengo: comprobar sin reloj').click()
+    for ans in soft_answers:
+        page.get_by_role('heading', name='¿Qué significa esta frase?').wait_for()
+        assert page.locator('.gm30-timer').count() == 0, 'comprensión suave SIN reloj'
+        page.get_by_role('button', name=ans).click()
+        page.wait_for_timeout(1500)
+    page.get_by_role('heading', name='Repítelo en voz alta').wait_for(timeout=6000)
+
+def voice_pass(page, transcript=None):
+    if transcript: page.evaluate(f"window.__fakeTranscript = {transcript!r}")
+    page.get_by_role('button', name='Grabar mi voz').click()
+    page.get_by_text('Te escucho', exact=False).wait_for()
+    page.wait_for_timeout(1800)
+    page.get_by_role('button', name='Grabando… toca para parar').click()
+    page.locator('.gm30-score').wait_for()
+    return int(page.locator('.gm30-score strong').inner_text())
+
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox'])
     errors = []
@@ -58,40 +102,30 @@ with sync_playwright() as p:
     assert page.get_by_text('NGSL-Spoken', exact=False).first.is_visible()
     assert page.get_by_text('Aquí se aprende. Fuera, se practica.').is_visible()
     no_overflow(page); shot(page, 'gm30-course')
-    # ——— día 1: escena → escucha ———
+    # ——— día 1: explicar primero, preguntar después (orden del fundador) ———
     page.locator('.gm-node.current').click()
     page.get_by_role('heading', name='Saludar y atender a un cliente').wait_for()
-    assert page.get_by_text('Estructura madre de hoy', exact=False).is_visible()
+    assert page.get_by_text('Por qué te sirve hoy', exact=False).is_visible()
+    assert page.get_by_text('Hoy te explico primero', exact=False).is_visible()
     shot(page, 'gm30-day1-hook')
-    page.get_by_role('button', name='Entrar en la escena').click()
-    page.get_by_role('heading', name='Las frases de hoy').wait_for()
-    assert page.locator('.gm30-phrase').count() == 5
-    for i in range(5):
-        page.locator('.gm30-phrase .gm30-listen').nth(i).click()
-    go = page.get_by_role('button', name='Ya las escuché: a decidir')
-    go.wait_for(state='visible'); assert not go.is_disabled(), 'listen gate opens after all 5 phrases'
-    shot(page, 'gm30-day1-listen')
-    go.click()
-    # ——— decisión contra el reloj ———
-    page.get_by_role('heading', name='El cliente entra y te mira. ¿Qué dices primero?').wait_for()
+    explain_first(page, ['¡Hola! ¿Cómo puedo ayudarle hoy?', '¿Podría decirme su presupuesto?', 'Déjeme mostrarle.'])
+    # ——— voz guiada (dispositivo simulado, puntaje real) ———
+    assert page.get_by_text('Tu voz no sale de tu teléfono', exact=False).is_visible()
+    go_btn = page.get_by_role('button', name='Practicar con ayuda')
+    assert go_btn.is_disabled(), 'scaffold locked until the voice passes'
+    score = voice_pass(page)
+    assert score >= 50, f'voice score with the exact phrase must pass, got {score}'
+    assert not go_btn.is_disabled(), 'scaffold unlocks with voice >= 50'
+    shot(page, 'gm30-day1-voice')
+    go_btn.click()
+    # ——— andamio: completar el hueco (pieza ya explicada) ———
+    page.get_by_role('heading', name='¿Qué pieza falta?').wait_for()
+    page.get_by_role('button', name='I', exact=True).click()
+    # ——— recién ahora: decisión contra el reloj ———
+    page.get_by_role('heading', name='El cliente entra y te mira. ¿Qué dices primero?').wait_for(timeout=6000)
     assert page.locator('.gm30-timer').is_visible()
     page.get_by_role('button', name='Hello! How can I help you today?').click()
     page.get_by_text('¡Eso es!', exact=False).wait_for()
-    # ——— voz obligatoria (dispositivo simulado, puntaje real) ———
-    page.get_by_role('heading', name='Repítelo en voz alta').wait_for(timeout=6000)
-    assert page.get_by_text('Tu voz no sale de tu teléfono', exact=False).is_visible()
-    exam_btn = page.get_by_role('button', name='Al examen, sin apuntes')
-    assert exam_btn.is_disabled(), 'exam locked until the voice passes'
-    page.get_by_role('button', name='Grabar mi voz').click()
-    page.get_by_text('Te escucho', exact=False).wait_for()
-    page.wait_for_timeout(1800)
-    page.get_by_role('button', name='Grabando… toca para parar').click()
-    page.locator('.gm30-score').wait_for()
-    score = int(page.locator('.gm30-score strong').inner_text())
-    assert score >= 50, f'voice score with the exact phrase must pass, got {score}'
-    assert not exam_btn.is_disabled(), 'exam unlocks with voice >= 50'
-    shot(page, 'gm30-day1-voice')
-    exam_btn.click()
     # ——— examen sin apuntes: 3 preguntas (uso + significado + recuperación), opciones barajadas ———
     page.get_by_role('heading', name='¿Cómo preguntas qué busca el cliente?').wait_for()
     page.get_by_role('button', name='What are you looking for?').click()
@@ -115,11 +149,12 @@ with sync_playwright() as p:
     # ——— mecánicas distintas cada 4 días: día 2 «Ordena la frase», día 4 «Escucha y elige» ———
     page.locator('.gm-node.current').click()
     page.get_by_role('heading', name='Presentarte sin miedo').wait_for()
-    page.get_by_role('button', name='Entrar en la escena').click()
-    for i in range(5):
-        page.locator('.gm30-phrase .gm30-listen').nth(i).click()
-    page.get_by_role('button', name='Ya las escuché: a ordenar la frase').click()
-    page.get_by_role('heading', name='Arma la frase de hoy').wait_for()
+    explain_first(page, ['Me llamo Alex.', 'Vivo en Nueva York.', 'Encantado de conocerle.'])
+    assert voice_pass(page, 'My name is Alex. I am from the Dominican Republic.') >= 50
+    page.get_by_role('button', name='Practicar con ayuda').click()
+    page.get_by_role('heading', name='¿Qué pieza falta?').wait_for()
+    page.get_by_role('button', name='name', exact=True).click()
+    page.get_by_role('heading', name='Arma la frase de hoy').wait_for(timeout=6000)
     for w in ['My', 'name', 'is', 'Alex']:
         page.get_by_role('button', name=w, exact=True).click()
     page.get_by_role('heading', name='Alguien te dice «Nice to meet you». ¿Qué respondes?').wait_for(timeout=6000)
@@ -136,11 +171,12 @@ with sync_playwright() as p:
     assert '{' not in srs_text and 'My name is Alex' in srs_text, srs_text
     page.locator('.gm-node.current').click()
     page.get_by_role('heading', name='Pedir comida y bebida').wait_for()
-    page.get_by_role('button', name='Entrar en la escena').click()
-    for i in range(5):
-        page.locator('.gm30-phrase .gm30-listen').nth(i).click()
-    page.get_by_role('button', name='Ya las escuché: a entrenar el oído').click()
-    page.get_by_role('heading', name='¿Qué frase acabas de oír?').wait_for()
+    explain_first(page, ['¿Me da un café, por favor?', 'Sin hielo, por favor.', 'Eso es todo, gracias.'])
+    assert voice_pass(page, 'Can I have a coffee, please?') >= 50
+    page.get_by_role('button', name='Practicar con ayuda').click()
+    page.get_by_role('heading', name='¿Qué pieza falta?').wait_for()
+    page.get_by_role('button', name='have', exact=True).click()
+    page.get_by_role('heading', name='¿Qué frase acabas de oír?').wait_for(timeout=6000)
     page.get_by_role('button', name='No ice, please.').click()
     page.get_by_role('heading', name='El cajero pregunta «For here or to go?» y te lo llevas. ¿Qué respondes?').wait_for(timeout=6000)
     shot(page, 'gm30-day4-ear')
@@ -152,13 +188,8 @@ with sync_playwright() as p:
     p2.get_by_role('heading', name='Inglés para Ganar Más', level=1).wait_for()
     p2.locator('.gm-node.current').click()
     p2.get_by_role('heading', name='Saludar y atender a un cliente').wait_for()
-    p2.get_by_role('button', name='Entrar en la escena').click()
-    for i in range(5):
-        p2.locator('.gm30-phrase .gm30-listen').nth(i).click()
-    p2.get_by_role('button', name='Ya las escuché: a decidir').click()
-    p2.get_by_role('button', name='Hello! How can I help you today?').click()
-    p2.get_by_role('heading', name='Repítelo en voz alta').wait_for(timeout=6000)
-    exam2 = p2.get_by_role('button', name='Al examen, sin apuntes')
+    explain_first(p2, ['¡Hola! ¿Cómo puedo ayudarle hoy?', '¿Podría decirme su presupuesto?', 'Déjeme mostrarle.'])
+    exam2 = p2.get_by_role('button', name='Practicar con ayuda')
     assert exam2.is_disabled()
     # dice OTRA frase (voz real, contenido incorrecto): puntaje bajo, intento válido, examen sigue cerrado
     p2.evaluate("window.__fakeTranscript = 'the weather is nice in new york city'")
@@ -193,4 +224,4 @@ with sync_playwright() as p:
     shot(page, 'gm30-course-detail-fixed')
     ctx.close(); b.close()
     assert not errors, errors
-print('PASS ganar-mas premium 390x844: course hero + pressure + 30 nodes, day 1 full flow (scene/listen/timed decision/voice gate >=50/exam), XP+SRS saved, day 2 unlocked, assisted voice pass after 2 spoken attempts, title overlap fixed')
+print('PASS ganar-mas premium 390x844: course hero + pressure + 30 nodes, day 1 full flow (hook+why/phrases/deconstruction/template/soft check/voice gate >=50/scaffold/timed decision/exam), XP+SRS saved, day 2 unlocked, assisted voice pass after 2 spoken attempts, title overlap fixed')

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "task": "20261210-muse-ganar-mas-explica-01",
+  "seq": 1,
+  "time": "2026-12-10T16:30:28Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/ganar-mas-explica-primero-01",
+  "base": "b88363bac748c295b7fa861b878acef74c1ebaa0",
+  "summary": "Correccion pedagogica mayor de Ingles para Ganar Mas: explicar primero (gancho+por que, frase, deconstruccion por bloques, estructura madre) y preguntar despues (comprension suave, voz, andamio, decide, examen) en los 30 dias, con auditor pedagogico mecanico.",
+  "paths": [
+    "site/academy/ganar-mas-explica.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-days.mjs",
+    "site/academy/ganar-mas-premium.css",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "tests/ganar-mas-explica.test.mjs",
+    "tests/ganar-mas-30.test.mjs",
+    "docs/GANAR-MAS-AUDITORIA.md",
+    "docs/KELO-INGLES-GANAR-MAS.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-ganar-mas-explica-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-ganar-mas-premium-30/0002",
+    "20261210-muse-voz-afinada-01/0002"
+  ],
+  "next": "Construir datos de deconstruccion de las 150 frases y nuevo orden del reproductor; intocables byte a byte."
+}
