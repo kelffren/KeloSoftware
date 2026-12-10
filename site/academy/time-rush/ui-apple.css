@@ -211,3 +211,12 @@ body.mode-dark .dk-bar{min-height:28px}body.mode-dark .dk-bar .dk-double{min-hei
 body.mode-dark .tr-prompt{min-height:44px}body.mode-dark .tr-answers{gap:8px}body.mode-dark .tr-hud small{font-size:10px;line-height:1.2}body.mode-dark .tr-hud b{line-height:1.15}
 body.mode-dark .tr-feedback{margin:6px 0 2px}body.mode-dark .tr-stop{min-height:34px}
 body.mode-dark .tr-mode{margin:2px 0 2px}body.mode-dark .tr-stop{min-height:30px}body.mode-dark .tr-hud{margin-bottom:2px}
+
+/* Cromo neutro. Verde y rojo se quedan solo para acierto y fallo. */
+.ap-aurora{display:none}
+.tr-kicker{color:var(--mute)}
+.tr-intro h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);filter:none;font-weight:700;letter-spacing:-.045em}
+.tr-go,body.mode-dark .tr-go{background:#fff;color:#000;box-shadow:none}
+body:not(.mode-dark) .tr-go{background:#000;color:#fff}
+.tr-intro .tr-go::after{display:none}
+body.mode-dark .tr-modebtn{border-color:rgba(255,255,255,.14);box-shadow:none;color:#f5f5f7}
