@@ -97,26 +97,32 @@ export function verifyDeliveryToken(token, secret, now = Date.now()) {
 
 /* ---------------- Correo de entrega ----------------
    HTML sencillo premium editorial (crema/verde/dorado, serif). Sin promesas
-   falsas: dice exactamente lo que hay. WhatsApp solo si existe URL; si no,
-   el enlace de entrega es la alternativa privada.                          */
+   falsas: dice exactamente lo que hay. Puerta del grupo (2026-12-09): el
+   botón principal es unirse a WhatsApp; el enlace de entrega lleva a la
+   landing, donde la descarga se desbloquea tras tocar «Unirme». Sin
+   WhatsApp configurado, el enlace de entrega sigue siendo el camino.      */
 export function buildEmail({name, book, deliveryUrl, whatsappUrl}) {
   const first = clean(name, 60).split(' ')[0] || 'Hola';
   const subject = '🎁 Tu libro gratis de inglés está listo';
   const wa = whatsappUrl
-    ? `<p style="margin:0 0 18px;line-height:1.65">Y si quieres practicar con más gente que está aprendiendo como tú, entra a nuestra comunidad de WhatsApp (gratis, sin compromiso):<br><a href="${esc(whatsappUrl)}" style="color:#263D30;font-weight:700">Entrar a la comunidad →</a><br><span style="color:#756C5E;font-size:14px">¿Prefieres no entrar en ningún grupo? No hace falta: tu enlace de arriba es privado y el libro es tuyo igual.</span></p>`
-    : `<p style="margin:0 0 18px;line-height:1.65">Guarda este correo: tu enlace es privado y funciona durante 30 días, por si cambias de teléfono.</p>`;
+    ? `<p style="margin:0 0 18px;line-height:1.65">Tu libro te espera dentro de nuestro grupo de WhatsApp, donde practicas con más gente que está aprendiendo como tú. Únete gratis y vuelve a tu enlace para descargar:</p>`
+    : `<p style="margin:0 0 18px;line-height:1.65">Guarda este correo: tu enlace funciona durante 30 días, por si cambias de teléfono.</p>`;
+  const cta = whatsappUrl
+    ? `<p style="text-align:center;margin:28px 0 14px"><a href="${esc(whatsappUrl)}" style="display:inline-block;background:#25D366;color:#0B2E1F;text-decoration:none;padding:17px 34px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.04em;font-size:15px">UNIRME AL GRUPO DE WHATSAPP</a></p>
+  <p style="text-align:center;margin:0 0 8px"><a href="${esc(deliveryUrl)}" style="color:#263D30;font-weight:700">Ya me uní: desbloquear mi descarga →</a></p>`
+    : `<p style="text-align:center;margin:28px 0"><a href="${esc(deliveryUrl)}" style="display:inline-block;background:#263D30;color:#F5F0E6;text-decoration:none;padding:17px 34px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:15px">DESCARGAR MI LIBRO</a></p>`;
   const html = `<!doctype html><html lang="es"><body style="margin:0;background:#F5F0E6;font-family:Georgia,'Times New Roman',serif;color:#25241F">
 <div style="max-width:560px;margin:0 auto;padding:36px 22px">
   <p style="letter-spacing:.3em;font-size:11px;color:#B59A69;font-weight:700;font-family:Arial,sans-serif">KELO LIBRARY · BIBLIOTECA DEL INGLÉS ESENCIAL</p>
   <h1 style="font-size:34px;line-height:1.1;margin:14px 0 10px">🎁 Tu libro está listo, ${esc(first)}</h1>
   <p style="line-height:1.65;margin:0 0 8px">Aquí tienes <strong>${esc(book.title)}</strong> (${book.pages} páginas). ${esc(book.tagline)} Es la edición completa y gratuita, en PDF ligero para leer en tu teléfono (${book.size}).</p>
-  <p style="text-align:center;margin:28px 0"><a href="${esc(deliveryUrl)}" style="display:inline-block;background:#263D30;color:#F5F0E6;text-decoration:none;padding:17px 34px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:15px">DESCARGAR MI LIBRO</a></p>
   ${wa}
+  ${cta}
   <hr style="border:0;border-top:1px solid #E3DCCB;margin:26px 0">
   <p style="line-height:1.65;margin:0 0 6px"><strong>¿Y después del libro?</strong> El libro te da el conocimiento; KELO Academy te lo entrena contra el reloj, con episodios interactivos y progreso medido. Cuando quieras, empieza aquí: <a href="https://kelffren.github.io/KeloSoftware/academy/biblioteca/" style="color:#263D30;font-weight:700">KELO Academy →</a></p>
   <p style="color:#756C5E;font-size:13px;line-height:1.6;margin:18px 0 0">Recibiste este correo porque pediste este libro gratis en KELO Library. Sin tarjeta, sin suscripción obligatoria.</p>
 </div></body></html>`;
-  const text = `🎁 Tu libro está listo, ${first}\n\n${book.title} (${book.pages} páginas) — edición completa y gratuita, PDF ligero para tu teléfono (${book.size}).\nDescárgalo aquí: ${deliveryUrl}\n${whatsappUrl ? `\nComunidad de WhatsApp (opcional): ${whatsappUrl}\nSi prefieres no entrar en ningún grupo, tu enlace es privado y el libro es tuyo igual.\n` : '\nGuarda este correo: tu enlace funciona durante 30 días.\n'}\n¿Y después del libro? Entrénalo en KELO Academy: https://kelffren.github.io/KeloSoftware/academy/biblioteca/\n\nRecibiste este correo porque pediste este libro gratis en KELO Library.`;
+  const text = `🎁 Tu libro está listo, ${first}\n\n${book.title} (${book.pages} páginas) — edición completa y gratuita, PDF ligero para tu teléfono (${book.size}).\n${whatsappUrl ? `Tu libro te espera dentro de nuestro grupo de WhatsApp. Únete gratis aquí: ${whatsappUrl}\nY luego desbloquea tu descarga aquí: ${deliveryUrl}\n` : `Descárgalo aquí: ${deliveryUrl}\nGuarda este correo: tu enlace funciona durante 30 días.\n`}\n¿Y después del libro? Entrénalo en KELO Academy: https://kelffren.github.io/KeloSoftware/academy/biblioteca/\n\nRecibiste este correo porque pediste este libro gratis en KELO Library.`;
   return {subject, html, text};
 }
 

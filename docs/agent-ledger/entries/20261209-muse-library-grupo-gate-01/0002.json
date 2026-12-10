@@ -1,0 +1,40 @@
+{
+  "task": "20261209-muse-library-grupo-gate-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "branch": "agent/muse/library-grupo-gate-01",
+  "base": "c99296a7b15133899c8b9e5e2d822e42b5bfcaea",
+  "paths": [
+    "site/kelobiblioteca/entrega.mjs",
+    "site/kelobiblioteca/index.html",
+    "src/library/delivery.mjs",
+    "tests/library-delivery.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-library-grupo-gate-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-library-whatsapp-01/0002"
+  ],
+  "version": 1,
+  "type": "FINISH",
+  "summary": "Puerta del grupo: nombre+correo sin teléfono, sin descarga directa; descarga desbloqueada tras tocar «Unirme al grupo de WhatsApp» (sessionStorage). Correo Resend grupo-primero",
+  "changes": [
+    "entrega.mjs: confirmación con botón verde de grupo como acción principal y DESCARGAR bloqueado hasta tocar unirse (desbloqueo al volver, sessionStorage kelo-wa-joined); copy del formulario y estados de correo al nuevo flujo; también aplica a ?entrega=TOKEN y fallback sin backend",
+    "index.html: copy formulario/FAQ (WhatsApp sí es el paso), sin campo de teléfono",
+    "delivery.mjs buildEmail: botón UNIRME AL GRUPO primero y enlace «Ya me uní: desbloquear mi descarga» a la landing; fuera alternativa privada/opcional",
+    "Límite: sin WhatsApp API no se verifica unión real. Pendiente Apps Script v3: su correo aún enlaza PDF directo y salta la puerta"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/library-delivery.test.mjs",
+      "result": "PASS",
+      "evidence": "19/19 PASS; node --check site/kelobiblioteca/entrega.mjs OK"
+    }
+  ],
+  "next": "Fundador: Manual Deploy en Render kelo-software-inbox; editar Apps Script a v3 en navegador. Landing en Pages vive al mergear",
+  "seq": 2,
+  "time": "2026-12-10T01:38:16.000Z",
+  "previous": "72470fc1765bdc5d2d9fc882bd03bab736a68e0ff915105e98c40c8c4b05bb2f"
+}
