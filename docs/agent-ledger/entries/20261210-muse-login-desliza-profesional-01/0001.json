@@ -1,0 +1,27 @@
+{
+  "task": "20261210-muse-login-desliza-profesional-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/login-desliza-profesional",
+  "base": "3ba4c36acd231c6691b345d7fdeea2035b70899d",
+  "summary": "Corrección del fundador: la señal «Desliza para entrar» del PR #213 NO se quita — se hace más profesional (fuera píldora, rebote y doble chevrones; texto fino gris + un chevrones atenuado con deriva sutil)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261210-muse-login-desliza-profesional-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-login-sube-acceso-01/0002"
+  ],
+  "next": "Reescribir solo el bloque .kelo-scroll-hint en site/login-fog.css, dejar un solo chevrones en el SVG del enlace de site/index.html, simular antes/después a 390x845, abrir PR, mergear y verificar blobs post-merge + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T09:13:04.000Z",
+  "previous": null
+}
