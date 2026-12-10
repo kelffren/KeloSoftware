@@ -561,3 +561,11 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: jugadores; valor = responder sin scroll = ritmo de partida y más asaltos por duelo; KPI asaltos por partida y finalización.
 - Prueba: suites PvP 91/91 intactas; láminas a 844 y 667 verificadas.
 - Próximo paso: veredicto del fundador en su iPhone. Sin cambios de servidor.
+
+## 2026-12-10 — Icono de KELOSoftware: Kelffren 3D en la pantalla de inicio (Muse)
+- Orden del fundador: «súbelo», tras aprobar el diseño (su personaje 3D recortado sobre el verde KELO, con insignia blanca de K verde abajo a la derecha). Tarea ledger `20261210-muse-kelosoftware-icono-01`, rama `agent/muse/kelosoftware-icono-kelffren`, base main `85c925e`.
+- Auditoría previa (antes de tocar): `site/index.html` apuntaba el apple-touch-icon a `icons/kelo.svg` (iOS no acepta SVG como apple-touch-icon) y `site/manifest.webmanifest` referenciaba `icons/kelo-192.png` y `icons/kelo-512.png` que NO existían en el repo; en `site/icons/` solo vivía `kelo.svg` (211 B). `site/meet.html` no declara iconos.
+- Cambio (solo iconos y head): nuevos `site/icons/kelo-180.png` (35.830 B, sha256 `4ecafe69…`), `kelo-192.png` (39.816 B, `f01850c5…`), `kelo-512.png` (207.852 B, `8ba97890…`) y maestro `kelo-1024.png` (617.270 B, `f55d5c5c…`, byte a byte el aprobado). En `index.html` solo cambia el href del apple-touch-icon a `./icons/kelo-180.png` (resto idéntico, verificado). En el manifest se retira la entrada SVG y las PNG 192/512 referenciadas pasan a existir. `kelo.svg` se conserva: `sw.js` lo usa como icono de notificaciones.
+- Comprador/valor/KPI: quien añade KELO a su pantalla de inicio; la cara del fundador como icono = reconocimiento instantáneo de marca frente a la letra genérica. Gratis, coste $0, sin impacto en acceso ni cobros; compatible con la constitución (sin cambios de acceso/precio).
+- Prueba: blobs de la rama byte a byte idénticos a los archivos aprobados (sha256 por API), diff de rama limitado a los archivos previstos, cadena del ledger validada con `scripts/agent-ledger.mjs`. La verificación en vivo de Pages y la prueba física quedan tras el merge.
+- Próximo paso: el fundador debe borrar y re-añadir el acceso directo «KELOSoftware» en su iPhone, porque iOS cachea el icono antiguo; sin ese paso seguirá viendo la K verde aunque Pages ya sirva el nuevo.

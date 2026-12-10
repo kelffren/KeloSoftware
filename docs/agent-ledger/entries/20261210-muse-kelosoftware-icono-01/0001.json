@@ -1,0 +1,29 @@
+{
+  "task": "20261210-muse-kelosoftware-icono-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelosoftware-icono-kelffren",
+  "base": "85c925e68110b9271cbd5cfc2224833bbc3648aa",
+  "summary": "Nuevo icono de KELOSoftware aprobado por el fundador: Kelffren 3D sobre verde KELO con insignia K; sustituye el apple-touch-icon SVG (iOS no lo usa) y da archivos reales a los iconos PNG 192/512 que el manifest ya referenciaba sin existir",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/index.html",
+    "site/manifest.webmanifest",
+    "site/icons/kelo-1024.png",
+    "site/icons/kelo-512.png",
+    "site/icons/kelo-192.png",
+    "site/icons/kelo-180.png",
+    "docs/agent-ledger/entries/20261210-muse-kelosoftware-icono-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Subir iconos PNG a site/icons/, ajustar apple-touch-icon en site/index.html y manifest, abrir PR, mergear y verificar blobs post-merge + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T08:38:04.000Z",
+  "previous": null
+}
