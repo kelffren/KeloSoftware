@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "updated": "2026-12-09",
+  "note": "validationStatus unverified until physical test; sizes are published/approx from upstream cards searched 2026-12-09; do not treat as measured",
+  "models": [
+    {
+      "id": "onnx-community/whisper-tiny",
+      "kind": "asr",
+      "version": "main (unpinned revision - TODO pin SHA before prod)",
+      "url": "https://huggingface.co/onnx-community/whisper-tiny",
+      "sizeMB": 65,
+      "sizeNote": "~65MB reported for onnx-community/whisper-tiny; Xenova variant ~75-80MB quantized",
+      "licenseCode": "Apache-2.0 (ONNX repo) / MIT (upstream Whisper weights)",
+      "licenseWeights": "MIT (OpenAI Whisper) - repo card Apache-2.0, separate verification needed",
+      "languages": [
+        "es",
+        "en",
+        "multilingual 99+"
+      ],
+      "runtime": "transformers.js / onnxruntime-web",
+      "quantization": "q8/q4 available",
+      "validationStatus": "unverified"
+    },
+    {
+      "id": "Xenova/opus-mt-es-en",
+      "kind": "translation",
+      "version": "main",
+      "url": "https://huggingface.co/Xenova/opus-mt-es-en",
+      "sizeMB": 113,
+      "sizeNote": "~113MB on-device showcase reported",
+      "licenseCode": "Apache-2.0",
+      "licenseWeights": "Apache-2.0 per Helsinki-NLP card; OPUS-MT project also states CC-BY-4.0 for public models - BOTH recorded, attribution required",
+      "languages": [
+        "es->en"
+      ],
+      "runtime": "transformers.js",
+      "quantization": "quantized ONNX available",
+      "validationStatus": "unverified"
+    },
+    {
+      "id": "Xenova/opus-mt-en-es",
+      "kind": "translation",
+      "version": "main",
+      "url": "https://huggingface.co/Xenova/opus-mt-en-es",
+      "sizeMB": null,
+      "sizeNote": "not verified in search; assume similar to es-en until measured",
+      "licenseCode": "Apache-2.0",
+      "licenseWeights": "Apache-2.0 / CC-BY-4.0 (see es-en note)",
+      "languages": [
+        "en->es"
+      ],
+      "runtime": "transformers.js",
+      "quantization": "quantized ONNX available",
+      "validationStatus": "unverified"
+    },
+    {
+      "id": "Helsinki-NLP/opus-mt-es-en",
+      "kind": "translation-upstream",
+      "version": "c96e2c53 (mirror record)",
+      "url": "https://huggingface.co/Helsinki-NLP/opus-mt-es-en",
+      "sizeMB": null,
+      "licenseCode": "Apache-2.0",
+      "licenseWeights": "Apache-2.0 declared, project CC-BY-4.0",
+      "languages": [
+        "es->en"
+      ],
+      "runtime": "MarianMT / transformers",
+      "quantization": "fp32 upstream",
+      "validationStatus": "unverified"
+    },
+    {
+      "id": "Helsinki-NLP/opus-mt-en-es",
+      "kind": "translation-upstream",
+      "version": "5bc4493d (mirror record)",
+      "url": "https://huggingface.co/Helsinki-NLP/opus-mt-en-es",
+      "sizeMB": null,
+      "licenseCode": "Apache-2.0",
+      "licenseWeights": "Apache-2.0",
+      "languages": [
+        "en->es"
+      ],
+      "runtime": "MarianMT / transformers",
+      "quantization": "fp32 upstream",
+      "validationStatus": "unverified"
+    },
+    {
+      "id": "hexgrad/Kokoro-82M",
+      "kind": "tts-advanced",
+      "version": "82M params",
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "sizeMB": null,
+      "sizeNote": "82M params; ONNX builds ~ few hundred MB fp16 reported elsewhere, not verified here",
+      "licenseCode": "Apache-2.0",
+      "licenseWeights": "Apache-2.0",
+      "languages": [
+        "en",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "ja",
+        "ko",
+        "pt",
+        "zh"
+      ],
+      "runtime": "sherpa-onnx / kokoro-onnx (future)",
+      "quantization": "fp32/fp16",
+      "validationStatus": "unverified",
+      "note": "NOT in MVP critical path"
+    },
+    {
+      "id": "snakers4/silero-vad",
+      "kind": "vad",
+      "version": "v5/v6",
+      "url": "https://github.com/snakers4/silero-vad",
+      "sizeMB": 2,
+      "sizeNote": "ONNX model ~1-2MB class",
+      "licenseCode": "MIT",
+      "licenseWeights": "MIT (LICENSE file; README badge inconsistency noted in sources, LICENSE governs)",
+      "languages": [
+        "language-agnostic"
+      ],
+      "runtime": "onnxruntime-web (future) - MVP uses energy VAD",
+      "quantization": "onnx",
+      "validationStatus": "unverified"
+    }
+  ]
+}
