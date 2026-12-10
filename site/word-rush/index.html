@@ -1,5 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#FAF6ED">
 <title>KELO Word Rush — Juega y conquista las 721</title>
 <meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
 <!--
@@ -61,15 +62,16 @@
 -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,"Segoe UI",sans-serif;overflow-x:hidden}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,"Segoe UI",sans-serif;overflow-x:hidden;overscroll-behavior:none}
 .wrap{max-width:520px;margin:0 auto;padding:20px 24px 40px;min-height:100dvh;position:relative}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.logo{font-weight:800;letter-spacing:-.01em;font-size:20px;color:#161A21}.logo b{color:#A87B00;font-weight:800}
-.pills{display:flex;gap:8px}.pill{background:#fff;border:1px solid #EFE7D3;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(31,27,10,.05)}
+.logo{font-weight:800;letter-spacing:-.01em;font-size:20px;color:#161A21;white-space:nowrap}.logo b{color:#A87B00;font-weight:800}
+.pills{display:flex;gap:8px}.pill{background:#fff;border:1px solid #EFE7D3;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(31,27,10,.05);min-height:36px;display:inline-flex;align-items:center}
 .pill.flame{color:#C2570B}.pill.xp{color:#1D7A4F}
-.xpbar{height:10px;background:#EDE6D2;border-radius:99px;margin:16px 0 6px;overflow:hidden}
+.xpbar{height:8px;background:#EDE6D2;border-radius:99px;margin:12px 0 6px;overflow:hidden}
 .xpbar i{display:block;height:100%;background:#263D30;border-radius:99px;transition:width .6s cubic-bezier(.2,1.2,.3,1)}
-.xplabel{font-size:13px;color:#7A7462;font-weight:600}
+.xplabel{font-size:13px;color:#7A7462;font-weight:600;font-variant-numeric:tabular-nums}
 /* Kelffren: pequeño, en una esquina visual de la pantalla; nunca compite con la palabra */
 .stage{display:flex;align-items:flex-end;gap:12px;margin:18px 0 8px}
 .stage.hero{margin-top:24px}
@@ -81,29 +83,29 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 .stage.mini .kelffren{width:52px;flex:0 0 52px;border-radius:16px}
 .stage.mini .bubble{font-size:14px;padding:10px 13px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.bubble{flex:1;background:#fff;color:#161A21;border:1px solid #EFE7D3;border-radius:18px;border-bottom-left-radius:6px;padding:13px 15px;font-weight:700;font-size:16px;line-height:1.4;box-shadow:0 8px 20px rgba(31,27,10,.07);animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
+.bubble{flex:1;background:#fff;color:#161A21;border:1px solid #EFE7D3;border-radius:20px;border-bottom-left-radius:6px;padding:13px 15px;font-weight:700;font-size:16px;line-height:1.4;box-shadow:0 8px 20px rgba(31,27,10,.07);animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
 .bubble small{display:block;color:#7A7462;font-weight:600;font-size:13px;margin-top:3px}
 @keyframes pop{from{transform:scale(.96) translateY(6px);opacity:0}}
 /* Un solo botón principal por pantalla; el resto, enlaces tranquilos */
 .btn{display:block;width:100%;border:0;border-radius:20px;padding:18px;min-height:56px;font-size:19px;font-weight:800;cursor:pointer;margin-top:12px;letter-spacing:.01em;box-shadow:0 4px 14px rgba(31,27,10,.10);transition:transform .22s cubic-bezier(.2,1.4,.4,1),box-shadow .22s}
 .btn:active,.btn.down{transform:scale(.98)}
-.gold{background:#263D30;color:#fff}
+.gold{background:#263D30;color:#fff;font-weight:700;font-size:17px}
 .btn.attn{animation:attn 1s ease-in-out infinite}
 @keyframes attn{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 .mean.tap{cursor:pointer}
-.voicenote{margin-top:12px;background:#FFF4D6;color:#7A5200;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
+.voicenote{margin-top:12px;background:#FFF4D6;color:#7A5200;border-radius:18px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
 .green{background:#E9F3EC;color:#1D5C3A;box-shadow:none}
 .purple{background:#F0EBFA;color:#4A2E8F;box-shadow:none}
 .ghost{background:#fff;color:#161A21;border:1.5px solid #E7DFC9;box-shadow:none}
 .audiorow{display:flex;gap:10px}.audiorow .btn{flex:1;font-size:16px;padding:14px;min-height:52px}
 .navrow{display:flex;gap:10px;margin-top:14px}
-.navlink{flex:1;background:none;border:0;color:#5C5644;font-size:16px;font-weight:700;padding:12px;cursor:pointer}
-.mission{background:#fff;border:1px solid #EFE7D3;border-radius:24px;padding:18px 20px;margin-top:20px;box-shadow:0 8px 20px rgba(31,27,10,.05)}
+.navlink{flex:1;background:none;border:0;color:#5C5644;font-size:16px;font-weight:700;padding:12px;min-height:44px;cursor:pointer}
+.mission{background:#fff;border:1px solid #EFE7D3;border-radius:22px;padding:18px 20px;margin-top:20px;box-shadow:0 8px 20px rgba(31,27,10,.05)}
 .mission p{margin:6px 0 0;font-size:18px;font-weight:700;line-height:1.4}
 .card{background:#fff;border:1px solid #EFE7D3;border-radius:26px;padding:24px;box-shadow:0 14px 34px rgba(31,27,10,.08);animation:pop .3s cubic-bezier(.2,1.4,.4,1);margin-top:10px}
-.kicker{color:#8A8171;font-size:12px;font-weight:800;letter-spacing:.14em}
+.kicker{color:#8A8171;font-size:12px;font-weight:800;letter-spacing:.08em}
 /* Palabra protagonista: primero cómo se ESCRIBE (enorme), debajo cómo SUENA (fonética dorada) */
-.word{text-align:center;font-size:clamp(44px,12vw,62px);font-weight:900;letter-spacing:.01em;color:#161A21;line-height:1.05;margin:12px 0 0;overflow-wrap:anywhere}
+.word{text-align:center;font-size:clamp(44px,12vw,62px);font-weight:900;letter-spacing:-.02em;color:#161A21;line-height:1.05;margin:12px 0 0;overflow-wrap:break-word}
 .phon{font-size:clamp(26px,8vw,40px);font-weight:800;color:#A87B00;text-align:center;margin:6px 0 0;line-height:1.1}
 .wordhead{text-align:center}
 .wordhead .word{font-size:clamp(36px,10vw,52px)}
@@ -121,11 +123,11 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 .hud{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800;margin:2px 0 10px;color:#161A21}
 .combo{color:#C2570B;transition:transform .2s}.combo.hot{animation:breathe 1s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.14)}}
-.timer{height:9px;background:#EDE6D2;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.timer{height:6px;background:#EDE6D2;border-radius:99px;overflow:hidden;margin-bottom:16px}
 .timer i{display:block;height:100%;background:#2F9E6E;border-radius:99px;transition:width .1s linear}
 .timer i.low{background:#E4572E}
 .q{font-size:20px;line-height:1.45;margin:8px 0 14px;font-weight:700}
-.opt{display:block;width:100%;text-align:left;background:#fff;color:#161A21;border:1.5px solid #E7DFC9;border-radius:18px;padding:16px;margin:10px 0;font-size:18px;font-weight:700;cursor:pointer;transition:transform .18s cubic-bezier(.2,1.4,.4,1),background .15s,border-color .15s}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:#161A21;border:1.5px solid #E7DFC9;border-radius:18px;padding:16px;margin:10px 0;min-height:56px;font-size:18px;font-weight:700;cursor:pointer;transition:transform .18s cubic-bezier(.2,1.4,.4,1),background .15s,border-color .15s}
 .opt:active,.opt.down{transform:scale(.98)}
 .opt.ok{border-color:#2F9E6E;background:#EAF6EE;animation:squash .32s}
 .opt.bad{border-color:#E4572E;background:#FDEEE8}
@@ -133,7 +135,7 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 @keyframes squash{35%{transform:scale(1.03,.95)}65%{transform:scale(.99,1.02)}}
 .fb{min-height:28px;margin-top:12px;line-height:1.45;color:#5C5644;font-size:16px}.fb b{color:#1D7A4F}
 .tiles{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
-.tile{background:#F1EAD2;color:#161A21;border:0;border-radius:14px;padding:13px 16px;font-size:18px;font-weight:800;cursor:pointer;transition:transform .18s}
+.tile{background:#F1EAD2;color:#161A21;border:0;border-radius:14px;padding:13px 16px;min-height:48px;font-size:18px;font-weight:800;cursor:pointer;transition:transform .18s}
 .tile:active{transform:scale(.96)}
 .tile.used{opacity:.25;pointer-events:none}
 .answer{min-height:56px;background:#FBF8EF;border:2px dashed #D8CFB0;border-radius:16px;padding:13px;font-size:19px;font-weight:700;line-height:1.5}
@@ -141,11 +143,12 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 .bosshp i{display:block;height:100%;background:#D64545;transition:width .3s cubic-bezier(.2,1.4,.4,1)}
 /* Mapa: una tarjeta limpia por zona, anillo de progreso con el único acento de esa zona */
 .viewhead{display:flex;align-items:center;gap:12px;margin-top:8px}
-.viewhead h2{font-size:28px;margin:0;letter-spacing:-.02em}
-.back{background:#fff;border:1.5px solid #E7DFC9;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:700;cursor:pointer;color:#161A21}
-.map{display:flex;flex-direction:column;gap:12px;margin:18px 0}
-.zone{background:#fff;border:1px solid #EFE7D3;border-radius:24px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 16px rgba(31,27,10,.05)}
-.zone.current{border-color:#263D30;border-width:1.5px}
+.viewhead h2{font-size:26px;margin:0;letter-spacing:-.02em}
+.back{background:#fff;border:1.5px solid #E7DFC9;border-radius:999px;padding:9px 15px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer;color:#161A21}
+.map{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.zone{background:#fff;border:1px solid #EFE7D3;border-radius:22px;padding:16px 18px;display:flex;align-items:center;gap:14px;min-height:76px;box-shadow:0 6px 16px rgba(31,27,10,.05)}
+.zone.current{border-color:#263D30;border-width:1.5px;background:#FBF6EA}
+.zone.done{border-color:#263D30}
 .zone b{font-size:17px}.zone small{display:block;color:#7A7462;margin-top:3px;font-size:13px;font-weight:600}
 .ring{width:48px;height:48px;flex:0 0 48px;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:5;stroke-linecap:round}
@@ -157,12 +160,13 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 .collcard .cword{font-size:32px;font-weight:900;letter-spacing:.02em}
 .collcard .cphon{color:#A87B00;font-size:20px;font-weight:800;margin-top:2px}
 .collcard .cmean{color:#7A7462;font-weight:600;margin-top:4px}
+.collcard:active{transform:scale(.985)}
 /* Resultado */
 .result{text-align:left}
-.bigscore{font-size:64px;font-weight:900;letter-spacing:-.03em;line-height:1;text-align:center;margin-top:8px}
+.bigscore{font-size:64px;font-weight:900;letter-spacing:-.03em;line-height:1;text-align:center;margin-top:8px;font-variant-numeric:tabular-nums}
 .scorelabel{text-align:center;color:#7A7462;font-weight:600;margin-top:6px}
 .casi{text-align:center;font-size:17px;font-weight:800;color:#C2570B;margin:14px 0 0}
-.chest{font-size:96px;text-align:center;cursor:pointer;animation:chestbob 1.6s ease-in-out infinite}
+.chest{font-size:72px;text-align:center;cursor:pointer;min-height:88px;display:flex;align-items:center;justify-content:center;animation:chestbob 1.6s ease-in-out infinite}
 @keyframes chestbob{50%{transform:translateY(-6px)}}
 .flyxp{position:fixed;font-weight:900;color:#1D7A4F;font-size:24px;pointer-events:none;z-index:60;animation:fly .9s ease-out forwards}
 @keyframes fly{to{transform:translateY(-80px) scale(1.2);opacity:0}}
@@ -187,13 +191,26 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .q .hint{color:#7A7462;font-size:17px;font-weight:600}
 .fb .soft{color:#7A7462}
 .collcard .where,.mission .where{display:block;color:#5C5644;font-size:14px;font-weight:600;line-height:1.35;margin-top:6px}
+.chrome{position:sticky;top:0;z-index:5;background:#FAF6ED;padding-bottom:8px}
+#app:has(.card) ~ .foot,#app:has(.map) ~ .foot,#app:has(.collcard) ~ .foot,#app:has(.find) ~ .foot{display:none}
+.zone .pct,.scorelabel,.bigscore{font-variant-numeric:tabular-nums}
+.zone .where{overflow-wrap:anywhere}
+.zonechip{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #EFE7D3;font-size:13px;font-weight:700}
+.find::placeholder{color:#A39A83}
+.nomatch{margin-top:14px}
+.quiet{box-shadow:none}
+.wrap ::selection{background:#E7DFC9;color:#161A21}
+.audiorow{flex-wrap:nowrap}
+@media (prefers-reduced-motion:reduce){.opt.ok{animation:none}}
 </style></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
+<div class="chrome">
 <div class="top"><div class="logo">KELO <b>WORD RUSH</b></div>
 <div class="pills"><span class="pill flame" id="streak">🔥 0 días</span></div></div>
 <div class="xpbar"><i id="xpfill" style="width:2%"></i></div>
 <div class="xplabel" id="xplabel">0 / 721 palabras conquistadas</div>
+</div>
 <div id="app"></div>
 <div class="foot">Hasta el 90% de lo que se habla en inglés, jugando en Nueva York.<br>NGSL-Spoken 1.2 · Browne & Culligan, 2017 · CC BY-SA 4.0</div>
 </div>
@@ -534,7 +551,7 @@ function home(){
     +'<small>Sesión de 90 segundos · sin gramática, solo juego</small></div></div>'
     +'<h1>Word <span>Rush</span></h1>'
     +'<p class="sub">Las 721 palabras que sí se usan en Nueva York.</p>'
-    +(nw? '<div class="mission"><div class="kicker">MISIÓN DE HOY</div><p>Aprende «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p></div>' : '')
+    +(nw? '<div class="mission"><div class="kicker">MISIÓN DE HOY</div><p>Aprende «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p><span class="zonechip" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+esc(nw[3])+'</span></div>' : '')
     +'<button class="btn gold" id="play">Jugar</button>'
     +'<div class="navrow"><button class="navlink" id="goMap">🗺️ Mapa</button>'
     +'<button class="navlink" id="goColl">🏆 Colección</button></div>';
@@ -546,12 +563,14 @@ function home(){
 function viewMap(){
   clearInterval(timer);
   const cur=(W[nextWord()]||[])[3];
-  app.innerHTML='<div class="viewhead"><button class="back" id="back">‹ Inicio</button><h2>Tu mapa</h2></div>'
+  app.innerHTML='<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu mapa</h2></div>'
+    +'<p class="sub" style="margin-top:10px">Seis lugares. Cada palabra vive en uno.</p>'
     +'<div class="map">'+ZONES.map(([e,z])=>{
         const tot=W.filter(w=>w[3]===z).length, dn=W.filter(w=>w[3]===z&&S.done.includes(w[0])).length;
-        return '<div class="zone'+(z===cur?' current':'')+'">'
+        const done=tot>0&&dn===tot;
+        return '<div class="zone'+(z===cur?' current':'')+(done?' done':'')+'">'
           +ringSVG(tot?dn/tot*100:0,ACCENT[z]||'#263D30')
-          +'<div class="copy"><b>'+e+' '+z+'</b><small>'+dn+' de '+tot+(z===cur?' · estás aquí':'')+'</small>'
+          +'<div class="copy"><b>'+e+' '+z+'</b><small>'+dn+' de '+tot+(z===cur?' · estás aquí':'')+(done?' · cerrada':'')+'</small>'
           +'<span class="where">'+WHERE[z]+'</span></div>'
           +'<span class="pct">'+(tot?Math.round(dn/tot*100):0)+'%</span></div>';}).join('')
     +'</div><button class="btn gold" id="play2">Jugar</button>';
@@ -564,12 +583,13 @@ function viewMap(){
 function viewCollection(){
   clearInterval(timer);
   const mine=W.filter(w=>S.done.includes(w[0]));
-  app.innerHTML='<div class="viewhead"><button class="back" id="back">‹ Inicio</button><h2>Tu colección</h2></div>'
-    +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' palabras. Toca una y suena.</p>'
+  app.innerHTML='<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu colección</h2></div>'
+    +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' de 721. Toca una y suena.</p>'
       +'<input class="find" id="find" type="search" enterkeyhint="search" placeholder="Buscar palabra, zona o lugar" aria-label="Buscar en tu colección">'
+      +'<p class="sub nomatch" id="nomatch" hidden>Nada con ese nombre.</p>'
       +mine.map(w=>'<div class="collcard" data-w="'+esc(w[0])+'" data-blob="'+esc((w[0]+' '+w[1]+' '+w[2]+' '+w[3]+' '+(WHERE[w[3]]||'')).toLowerCase())+'"><div class="cword">'+esc(w[0].toUpperCase())
         +'</div><div class="cphon">'+w[1]+'</div><div class="cmean">'+esc(w[2])+'</div><div class="where">'+esc(WHERE[w[3]]||w[3])+'</div></div>').join('')
-      : '<p class="sub" style="margin-top:12px">Todavía no tienes palabras. Tu primera ronda te da la primera.</p>')
+      : '<div class="card quiet"><p class="sub">Todavía no tienes palabras. La primera ronda te da la primera.</p></div>')
     +'<button class="btn gold" id="play3">Jugar</button>';
   hud();
   document.getElementById('back').addEventListener('pointerdown',()=>{ sfxPop(); home(); });
@@ -579,7 +599,9 @@ function viewCollection(){
   const find=document.getElementById('find');
   if(find)find.addEventListener('input',()=>{
     const q=find.value.trim().toLowerCase();
-    document.querySelectorAll('.collcard').forEach(c=>{ c.hidden = q && !c.dataset.blob.includes(q); });
+    let n=0;
+    document.querySelectorAll('.collcard').forEach(c=>{ const hide=q && !c.dataset.blob.includes(q); c.hidden=hide; if(!hide)n++; });
+    const miss=document.getElementById('nomatch'); if(miss)miss.hidden=!q||n>0;
   });
 }
 function startSession(){
@@ -604,7 +626,7 @@ function startSession(){
   next();
 }
 function hudGame(){
-  return '<div class="hud"><span>'+'❤️'.repeat(hearts)+'🖤'.repeat(Math.max(0,3-hearts))+'</span>'
+  return '<div class="hud"><span class="lives" aria-label="'+hearts+' vidas">'+'❤️'.repeat(hearts)+'🖤'.repeat(Math.max(0,3-hearts))+'</span>'
     +'<span class="combo'+(combo>=3?' hot':'')+'" id="combo" style="visibility:'+(combo>1?'visible':'hidden')+'">🔥 COMBO ×'+combo+'</span>'
     +'<span>⭐ '+score+'</span></div>'
     +'<div class="pacechip" id="paceChip">'+paceLabel()+'</div>'
@@ -636,7 +658,7 @@ function next(){
 // Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
 function intro(w){
   app.innerHTML = stage('piensa','¡Palabra nueva! Mira cómo se escribe y escúchala… 👂','Zona '+w[3]+' · te pasa en NYC')
-    +'<div class="card"><div class="kicker">✨ PALABRA NUEVA</div>'
+    +'<div class="card"><div class="kicker">PALABRA NUEVA</div>'
     +wordHead(w)
     +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b> 🔊</div>'
     +'<div class="scene"><div class="kicker">'+(SAYS[w[3]]||'ASÍ SE DICE')+'</div>'
