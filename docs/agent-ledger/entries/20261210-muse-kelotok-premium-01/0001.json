@@ -1,0 +1,28 @@
+{
+  "task": "20261210-muse-kelotok-premium-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/kelotok-premium-01",
+  "base": "82b20a4bee1e8c19d855b43d9254e2b0999a736a",
+  "summary": "KeloTok premium: video protagonista a pantalla completa (cover con recorte seguro + fondo ambiente desenfocado), overlays mínimos estilo KELO europeo clásico (verde/crema/dorado, serif), columna de cristal Oír/Lento/Otra, sin marquesina",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-premium-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-yt-01"
+  ],
+  "next": "Reescribir la capa visual de tiktok/index.html + fit() de video grande + tests + PR sin mergear",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T09:41:25.000Z",
+  "previous": null
+}
