@@ -1,947 +1,265 @@
-// KeloLingo seed courses (own content, Spanish speakers). The phonetics course keeps the first KeloLingo lessons;
-// its first challenge ids (ph-1..ph-4) are the v1 progress migration targets.
-export const COURSES = [
- {
-  "id": "english",
-  "title": "Inglés desde cero",
-  "flag": "us",
-  "lang": "en-US",
-  "answerLang": "en-US",
-  "units": [
-   {
-    "id": "en-u1",
-    "title": "Unidad 1",
-    "description": "Personas y saludos",
-    "lessons": [
-     {
-      "id": "en-l1",
-      "title": "Personas",
-      "challenges": [
-       {
-        "id": "en-1",
-        "type": "SELECT",
-        "question": "¿Cuál de estos es «el hombre»?",
-        "options": [
-         {
-          "text": "the man",
-          "correct": true,
-          "image": "man"
-         },
-         {
-          "text": "the woman",
-          "correct": false,
-          "image": "woman"
-         },
-         {
-          "text": "the boy",
-          "correct": false,
-          "image": "boy"
-         }
-        ]
-       },
-       {
-        "id": "en-2",
-        "type": "ASSIST",
-        "question": "the woman",
-        "options": [
-         {
-          "text": "el hombre",
-          "correct": false
-         },
-         {
-          "text": "la mujer",
-          "correct": true
-         },
-         {
-          "text": "el niño",
-          "correct": false
-         }
-        ],
-        "say": "the woman"
-       },
-       {
-        "id": "en-3",
-        "type": "SELECT",
-        "question": "¿Cuál de estos es «el niño»?",
-        "options": [
-         {
-          "text": "the woman",
-          "correct": false,
-          "image": "woman"
-         },
-         {
-          "text": "the man",
-          "correct": false,
-          "image": "man"
-         },
-         {
-          "text": "the boy",
-          "correct": true,
-          "image": "boy"
-         }
-        ]
-       },
-       {
-        "id": "en-4",
-        "type": "ASSIST",
-        "question": "the man",
-        "options": [
-         {
-          "text": "el niño",
-          "correct": false
-         },
-         {
-          "text": "el hombre",
-          "correct": true
-         },
-         {
-          "text": "la mujer",
-          "correct": false
-         }
-        ],
-        "say": "the man"
-       }
-      ]
-     },
-     {
-      "id": "en-l2",
-      "title": "Más personas",
-      "challenges": [
-       {
-        "id": "en-5",
-        "type": "SELECT",
-        "question": "¿Cuál de estos es «la niña»?",
-        "options": [
-         {
-          "text": "the girl",
-          "correct": true,
-          "image": "girl"
-         },
-         {
-          "text": "the robot",
-          "correct": false,
-          "image": "robot"
-         },
-         {
-          "text": "the zombie",
-          "correct": false,
-          "image": "zombie"
-         }
-        ]
-       },
-       {
-        "id": "en-6",
-        "type": "ASSIST",
-        "question": "the robot",
-        "options": [
-         {
-          "text": "el zombi",
-          "correct": false
-         },
-         {
-          "text": "la niña",
-          "correct": false
-         },
-         {
-          "text": "el robot",
-          "correct": true
-         }
-        ],
-        "say": "the robot"
-       },
-       {
-        "id": "en-7",
-        "type": "SELECT",
-        "question": "¿Cuál de estos es «el zombi»?",
-        "options": [
-         {
-          "text": "the robot",
-          "correct": false,
-          "image": "robot"
-         },
-         {
-          "text": "the zombie",
-          "correct": true,
-          "image": "zombie"
-         },
-         {
-          "text": "the girl",
-          "correct": false,
-          "image": "girl"
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "en-l3",
-      "title": "Saludos",
-      "challenges": [
-       {
-        "id": "en-8",
-        "type": "ASSIST",
-        "question": "good morning",
-        "options": [
-         {
-          "text": "buenas noches",
-          "correct": false
-         },
-         {
-          "text": "buenos días",
-          "correct": true
-         },
-         {
-          "text": "hasta luego",
-          "correct": false
-         }
-        ],
-        "say": "good morning"
-       },
-       {
-        "id": "en-9",
-        "type": "SELECT",
-        "question": "¿Cómo se dice «gracias»?",
-        "options": [
-         {
-          "text": "please",
-          "correct": false
-         },
-         {
-          "text": "sorry",
-          "correct": false
-         },
-         {
-          "text": "thank you",
-          "correct": true
-         }
-        ]
-       },
-       {
-        "id": "en-10",
-        "type": "ASSIST",
-        "question": "see you later",
-        "options": [
-         {
-          "text": "hasta luego",
-          "correct": true
-         },
-         {
-          "text": "mucho gusto",
-          "correct": false
-         },
-         {
-          "text": "bienvenido",
-          "correct": false
-         }
-        ],
-        "say": "see you later"
-       },
-       {
-        "id": "en-11",
-        "type": "SELECT",
-        "question": "¿Cómo se dice «mucho gusto»?",
-        "options": [
-         {
-          "text": "nice to meet you",
-          "correct": true
-         },
-         {
-          "text": "good night",
-          "correct": false
-         },
-         {
-          "text": "excuse me",
-          "correct": false
-         }
-        ]
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "en-u2",
-    "title": "Unidad 2",
-    "description": "Inglés para el trabajo",
-    "lessons": [
-     {
-      "id": "en-l4",
-      "title": "En la oficina",
-      "challenges": [
-       {
-        "id": "en-12",
-        "type": "ASSIST",
-        "question": "customer",
-        "options": [
-         {
-          "text": "cliente",
-          "correct": true
-         },
-         {
-          "text": "proveedor",
-          "correct": false
-         },
-         {
-          "text": "jefe",
-          "correct": false
-         }
-        ],
-        "say": "customer"
-       },
-       {
-        "id": "en-13",
-        "type": "SELECT",
-        "question": "¿Cómo se dice «reunión»?",
-        "options": [
-         {
-          "text": "meeting",
-          "correct": true
-         },
-         {
-          "text": "message",
-          "correct": false
-         },
-         {
-          "text": "market",
-          "correct": false
-         }
-        ]
-       },
-       {
-        "id": "en-14",
-        "type": "ASSIST",
-        "question": "price",
-        "options": [
-         {
-          "text": "premio",
-          "correct": false
-         },
-         {
-          "text": "precio",
-          "correct": true
-         },
-         {
-          "text": "prisa",
-          "correct": false
-         }
-        ],
-        "say": "price"
-       },
-       {
-        "id": "en-15",
-        "type": "SELECT",
-        "question": "¿Cómo se dice «venta»?",
-        "options": [
-         {
-          "text": "sale",
-          "correct": true
-         },
-         {
-          "text": "sail",
-          "correct": false
-         },
-         {
-          "text": "sell out",
-          "correct": false
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "en-l5",
-      "title": "Números",
-      "challenges": [
-       {
-        "id": "en-16",
-        "type": "ASSIST",
-        "question": "seven",
-        "options": [
-         {
-          "text": "seis",
-          "correct": false
-         },
-         {
-          "text": "siete",
-          "correct": true
-         },
-         {
-          "text": "diecisiete",
-          "correct": false
-         }
-        ],
-        "say": "seven"
-       },
-       {
-        "id": "en-17",
-        "type": "SELECT",
-        "question": "¿Cómo se dice «doce»?",
-        "options": [
-         {
-          "text": "twenty",
-          "correct": false
-         },
-         {
-          "text": "twelve",
-          "correct": true
-         },
-         {
-          "text": "two",
-          "correct": false
-         }
-        ]
-       },
-       {
-        "id": "en-18",
-        "type": "ASSIST",
-        "question": "fifty",
-        "options": [
-         {
-          "text": "quince",
-          "correct": false
-         },
-         {
-          "text": "cincuenta",
-          "correct": true
-         },
-         {
-          "text": "cinco",
-          "correct": false
-         }
-        ],
-        "say": "fifty"
-       },
-       {
-        "id": "en-19",
-        "type": "SELECT",
-        "question": "¿Cómo se dice «cien»?",
-        "options": [
-         {
-          "text": "one hundred",
-          "correct": true
-         },
-         {
-          "text": "one thousand",
-          "correct": false
-         },
-         {
-          "text": "ten",
-          "correct": false
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "en-l6",
-      "title": "Frases útiles",
-      "challenges": [
-       {
-        "id": "en-20",
-        "type": "ASSIST",
-        "question": "How can I help you?",
-        "options": [
-         {
-          "text": "¿Cómo te llamas?",
-          "correct": false
-         },
-         {
-          "text": "¿En qué te puedo ayudar?",
-          "correct": true
-         },
-         {
-          "text": "¿Dónde estás?",
-          "correct": false
-         }
-        ],
-        "say": "How can I help you?"
-       },
-       {
-        "id": "en-21",
-        "type": "SELECT",
-        "question": "¿Cómo se dice «¿cuánto cuesta?»?",
-        "options": [
-         {
-          "text": "How much is it?",
-          "correct": true
-         },
-         {
-          "text": "How many are there?",
-          "correct": false
-         },
-         {
-          "text": "How old is it?",
-          "correct": false
-         }
-        ]
-       },
-       {
-        "id": "en-22",
-        "type": "ASSIST",
-        "question": "I'll send you the quote",
-        "options": [
-         {
-          "text": "Te envío la cotización",
-          "correct": true
-         },
-         {
-          "text": "Te llamo mañana",
-          "correct": false
-         },
-         {
-          "text": "Te espero aquí",
-          "correct": false
-         }
-        ],
-        "say": "I'll send you the quote"
-       }
-      ]
-     },
-     {
-      "id": "en-l-visual",
-      "title": "Elige la imagen",
-      "challenges": [
-       {
-        "id": "en-v1",
-        "type": "SELECT",
-        "question": "¿Cuál de estas imágenes es «the apple»?",
-        "options": [
-         { "text": "apple", "correct": true, "image": "apple" },
-         { "text": "bread", "correct": false, "image": "bread" },
-         { "text": "water", "correct": false, "image": "water" }
-        ]
-       },
-       {
-        "id": "en-v2",
-        "type": "SELECT",
-        "question": "¿Cuál de estas imágenes es «the dog»?",
-        "options": [
-         { "text": "cat", "correct": false, "image": "cat" },
-         { "text": "dog", "correct": true, "image": "dog" },
-         { "text": "hammer", "correct": false, "image": "hammer" }
-        ]
-       },
-       {
-        "id": "en-v3",
-        "type": "SELECT",
-        "question": "¿Cuál de estas imágenes es «the house»?",
-        "options": [
-         { "text": "school", "correct": false, "image": "school" },
-         { "text": "car", "correct": false, "image": "car" },
-         { "text": "house", "correct": true, "image": "house" }
-        ]
-       },
-       {
-        "id": "en-v4",
-        "type": "ASSIST",
-        "question": "the book",
-        "say": "the book",
-        "options": [
-         { "text": "el libro", "correct": true },
-         { "text": "el martillo", "correct": false },
-         { "text": "correr", "correct": false }
-        ]
-       }
-      ]
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "phonetics",
-  "title": "Fonética del inglés americano",
-  "flag": "us",
-  "lang": "en-US",
-  "answerLang": "en-US",
-  "pronunciation": true,
-  "units": [
-   {
-    "id": "ph-u1",
-    "title": "Unidad 1",
-    "description": "Los sonidos que no existen en español",
-    "lessons": [
-     {
-      "id": "ph-l1",
-      "title": "/ʊ/ · good",
-      "tip": "Redondea ligeramente los labios, relaja la mandíbula y retrae la lengua. Sonido corto.",
-      "word": "good",
-      "challenges": [
-       {
-        "id": "ph-1",
-        "type": "SELECT",
-        "question": "¿Qué palabra contiene el sonido /ʊ/?",
-        "options": [
-         {
-          "text": "food",
-          "correct": false
-         },
-         {
-          "text": "good",
-          "correct": true
-         },
-         {
-          "text": "go",
-          "correct": false
-         }
-        ],
-        "say": "good"
-       },
-       {
-        "id": "ph-1b",
-        "type": "ASSIST",
-        "question": "book",
-        "options": [
-         {
-          "text": "boca",
-          "correct": false
-         },
-         {
-          "text": "libro",
-          "correct": true
-         },
-         {
-          "text": "bota",
-          "correct": false
-         }
-        ],
-        "say": "book"
-       }
-      ]
-     },
-     {
-      "id": "ph-l2",
-      "title": "/z/ · zoo",
-      "tip": "Acerca la lengua a los dientes superiores y deja pasar aire con vibración de la voz.",
-      "word": "zoo",
-      "challenges": [
-       {
-        "id": "ph-2",
-        "type": "SELECT",
-        "question": "¿Qué palabra empieza con /z/?",
-        "options": [
-         {
-          "text": "see",
-          "correct": false
-         },
-         {
-          "text": "shoe",
-          "correct": false
-         },
-         {
-          "text": "zoo",
-          "correct": true
-         }
-        ],
-        "say": "zoo"
-       },
-       {
-        "id": "ph-2b",
-        "type": "ASSIST",
-        "question": "zero",
-        "options": [
-         {
-          "text": "cero",
-          "correct": true
-         },
-         {
-          "text": "zorro",
-          "correct": false
-         },
-         {
-          "text": "cierre",
-          "correct": false
-         }
-        ],
-        "say": "zero"
-       }
-      ]
-     },
-     {
-      "id": "ph-l3",
-      "title": "/θ/ · think",
-      "tip": "Coloca suavemente la punta de la lengua entre los dientes y expulsa aire sin voz.",
-      "word": "think",
-      "challenges": [
-       {
-        "id": "ph-3",
-        "type": "SELECT",
-        "question": "¿Qué palabra empieza con /θ/?",
-        "options": [
-         {
-          "text": "think",
-          "correct": true
-         },
-         {
-          "text": "sink",
-          "correct": false
-         },
-         {
-          "text": "tin",
-          "correct": false
-         }
-        ],
-        "say": "think"
-       },
-       {
-        "id": "ph-3b",
-        "type": "ASSIST",
-        "question": "three",
-        "options": [
-         {
-          "text": "árbol",
-          "correct": false
-         },
-         {
-          "text": "tres",
-          "correct": true
-         },
-         {
-          "text": "libre",
-          "correct": false
-         }
-        ],
-        "say": "three"
-       }
-      ]
-     },
-     {
-      "id": "ph-l4",
-      "title": "/æ/ · cat",
-      "tip": "Abre la mandíbula y mantén la lengua baja y hacia delante.",
-      "word": "cat",
-      "challenges": [
-       {
-        "id": "ph-4",
-        "type": "SELECT",
-        "question": "¿Qué palabra contiene /æ/?",
-        "options": [
-         {
-          "text": "cut",
-          "correct": false
-         },
-         {
-          "text": "cat",
-          "correct": true
-         },
-         {
-          "text": "coat",
-          "correct": false
-         }
-        ],
-        "say": "cat"
-       },
-       {
-        "id": "ph-4b",
-        "type": "ASSIST",
-        "question": "apple",
-        "options": [
-         {
-          "text": "manzana",
-          "correct": true
-         },
-         {
-          "text": "aplauso",
-          "correct": false
-         },
-         {
-          "text": "abril",
-          "correct": false
-         }
-        ],
-        "say": "apple"
-       }
-      ]
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "kelo-atencion",
-  "title": "Atención al cliente KELO",
-  "flag": "kelo",
-  "lang": "es-ES",
-  "answerLang": "es-ES",
-  "units": [
-   {
-    "id": "at-u1",
-    "title": "Unidad 1",
-    "description": "El primer mensaje",
-    "lessons": [
-     {
-      "id": "at-l1",
-      "title": "Saludar bien",
-      "challenges": [
-       {
-        "id": "at-1",
-        "type": "SELECT",
-        "question": "Un cliente escribe «Hola, ¿tienen envío?». ¿Cuál es la mejor primera respuesta?",
-        "options": [
-         {
-          "text": "Sí.",
-          "correct": false
-         },
-         {
-          "text": "¡Hola! Sí, enviamos a todo el país. ¿A qué ciudad sería?",
-          "correct": true
-         },
-         {
-          "text": "Lea nuestra web.",
-          "correct": false
-         }
-        ]
-       },
-       {
-        "id": "at-2",
-        "type": "SELECT",
-        "question": "¿Qué hace que una respuesta se sienta personal?",
-        "options": [
-         {
-          "text": "Usar el nombre del cliente y responder su pregunta exacta",
-          "correct": true
-         },
-         {
-          "text": "Copiar un texto largo",
-          "correct": false
-         },
-         {
-          "text": "Responder solo con emojis",
-          "correct": false
-         }
-        ]
-       },
-       {
-        "id": "at-3",
-        "type": "SELECT",
-        "question": "El cliente no responde en 24 horas. ¿Qué haces?",
-        "options": [
-         {
-          "text": "Le escribo cada hora",
-          "correct": false
-         },
-         {
-          "text": "Un seguimiento amable con una pregunta concreta",
-          "correct": true
-         },
-         {
-          "text": "Lo borro de la lista",
-          "correct": false
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "at-l2",
-      "title": "Preguntas que venden",
-      "challenges": [
-       {
-        "id": "at-4",
-        "type": "SELECT",
-        "question": "¿Cuál es una pregunta abierta?",
-        "options": [
-         {
-          "text": "¿Lo quiere?",
-          "correct": false
-         },
-         {
-          "text": "¿Qué es lo más importante para usted al elegir?",
-          "correct": true
-         },
-         {
-          "text": "¿Sí o no?",
-          "correct": false
-         }
-        ]
-       },
-       {
-        "id": "at-5",
-        "type": "SELECT",
-        "question": "El cliente dice «está caro». ¿Mejor respuesta?",
-        "options": [
-         {
-          "text": "Entiendo. ¿Con qué lo está comparando para ver qué incluye cada opción?",
-          "correct": true
-         },
-         {
-          "text": "No es caro.",
-          "correct": false
-         },
-         {
-          "text": "Entonces no lo compre.",
-          "correct": false
-         }
-        ]
-       },
-       {
-        "id": "at-6",
-        "type": "SELECT",
-        "question": "¿Cuándo envías la cotización?",
-        "options": [
-         {
-          "text": "Antes de saber qué necesita",
-          "correct": false
-         },
-         {
-          "text": "Cuando ya entiendes su necesidad y presupuesto",
-          "correct": true
-         },
-         {
-          "text": "Nunca por escrito",
-          "correct": false
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "at-l3",
-      "title": "Cerrar con confianza",
-      "challenges": [
-       {
-        "id": "at-7",
-        "type": "SELECT",
-        "question": "¿Qué es un buen cierre?",
-        "options": [
-         {
-          "text": "Presionar con urgencia falsa",
-          "correct": false
-         },
-         {
-          "text": "Resumir lo acordado y proponer el siguiente paso",
-          "correct": true
-         },
-         {
-          "text": "Esperar a que el cliente decida solo",
-          "correct": false
-         }
-        ]
-       },
-       {
-        "id": "at-8",
-        "type": "SELECT",
-        "question": "El cliente compra. ¿Qué haces después?",
-        "options": [
-         {
-          "text": "Nada más",
-          "correct": false
-         },
-         {
-          "text": "Confirmo el pedido, doy fecha de entrega y agradezco",
-          "correct": true
-         },
-         {
-          "text": "Le ofrezco otro producto en seguida",
-          "correct": false
-         }
-        ]
-       }
-      ]
-     }
-    ]
-   }
-  ]
- }
+// KeloLingo · content.mjs
+// Currículo COMPLETO y ORIGINAL de KELO para KeloLingo (ruta destino en el repo: site/lingo/content.mjs).
+//
+// Qué es: las especificaciones de cada lección (palabras y frases reales del día a día
+// de un neoyorquino, con fonética española legible) y los constructores deterministas
+// que convierten cada especificación en 10 ejercicios jugables de 9 tipos distintos.
+//
+// Por qué así: el contenido anterior de KeloLingo tenía 42 retos de solo 2 tipos
+// (SELECT/ASSIST). Aquí cada lección genera siempre los mismos ejercicios (mismo id,
+// mismas opciones) para que el progreso guardado en localStorage nunca se rompa.
+//
+// Metodología KELO: cero jerga gramatical, lenguaje cotidiano desde cero, escenas de
+// Nueva York (Bronx, subway, deli, trabajo, renta, farmacia). Todo el texto es propio.
+// Sin dependencias. Se puede importar en Node para pruebas y en el navegador.
+
+/** Hash determinista de un texto (para barajar sin romper la persistencia). */
+function hash(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0);
+}
+
+/** Baraja una copia de `items` con una semilla de texto: mismo resultado siempre. */
+function shuffled(items, seed) {
+  const arr = [...items];
+  let s = hash(seed) || 1;
+  const rnd = () => { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
+
+/** Normaliza una respuesta escrita: minúsculas, sin puntuación final ni espacios extra. */
+export function normalizeAnswer(text) {
+  return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[¿?¡!.,;:'"]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// ---------------------------------------------------------------------------
+// Especificaciones de lecciones. Formato compacto:
+//   w: [inglés, español, fonética legible]  ·  p: [frase EN, frase ES, fonética]
+// ---------------------------------------------------------------------------
+
+const U = (id, title, desc, lessons) => ({ id, title, desc, lessons });
+const L = (id, title, scene, tip, w, p) => ({
+  id, title, scene, tip,
+  words: w.map(([en, es, fon]) => ({ en, es, fon })),
+  phrases: p.map(([en, es, fon]) => ({ en, es, fon })),
+});
+
+export const CURRICULUM = [
+  U('u1', 'Unidad 1 · Saludos y presentarte', 'Lo primero que dices cada mañana en Nueva York', [
+    L('u1l1', 'Saludos del día', 'La bodega de la esquina, 7:00 a. m.',
+      'En Nueva York todo empieza con un saludo corto. Di «good morning» antes de pedir cualquier cosa: abre todas las puertas.',
+      [['good morning', 'buenos días', 'gud MÓR-ning'], ['good afternoon', 'buenas tardes', 'gud af-ter-NÚN'], ['good evening', 'buenas noches (al llegar)', 'gud ÍV-ning'], ['good night', 'buenas noches (al irte)', 'gud NÁIT'], ['hello', 'hola', 'je-LÓU'], ['hi', 'hola (entre amigos)', 'JÁI'], ['hey', 'oye / hola', 'JÉI'], ['bye', 'adiós', 'BÁI']],
+      [['Good morning, how are you?', 'Buenos días, ¿cómo estás?', 'gud MÓR-ning, jau ar YU'], ['I am fine, thank you', 'Estoy bien, gracias', 'ai am FÁIN, zank YU'], ['See you tomorrow', 'Hasta mañana', 'si yu tu-MÓ-rou']]),
+    L('u1l2', '¿Cómo te llamas?', 'Tu primer día en el trabajo nuevo',
+      'Para presentarte solo necesitas dos piezas: «My name is…» y tu nombre. Sin vueltas.',
+      [['my name is', 'mi nombre es / me llamo', 'mai NÉIM is'], ['your name', 'tu nombre', 'yor NÉIM'], ['what is your name', '¿cómo te llamas?', 'juat is yor NÉIM'], ['nice to meet you', 'mucho gusto', 'náis tu MIT yu'], ['me too', 'yo también / igualmente', 'mi TU'], ['sir', 'señor', 'SER'], ['madam', 'señora', 'MÁ-dam'], ['friend', 'amigo', 'FREND']],
+      [['My name is Carlos', 'Me llamo Carlos', 'mai NÉIM is KÁR-los'], ['What is your name?', '¿Cómo te llamas?', 'juat is yor NÉIM'], ['Nice to meet you', 'Mucho gusto', 'náis tu MIT yu']]),
+    L('u1l3', 'De dónde eres', 'Conversación en la barbería del Bronx',
+      'La pregunta que más vas a escuchar: «Where are you from?». Respóndela con orgullo y en una sola frase.',
+      [['where are you from', '¿de dónde eres?', 'juer ar yu FROM'], ['I am from', 'yo soy de', 'ai am FROM'], ['I live in', 'yo vivo en', 'ai LIV in'], ['the Bronx', 'el Bronx', 'da BRONKS'], ['New York', 'Nueva York', 'niu YORK'], ['here', 'aquí', 'JÍAR'], ['there', 'allá / allí', 'DÉAR'], ['country', 'país', 'KÁN-tri']],
+      [['Where are you from?', '¿De dónde eres?', 'juer ar yu FROM'], ['I am from the Dominican Republic', 'Soy de República Dominicana', 'ai am from da do-MÍ-ni-kan ri-PÁ-blik'], ['I live in the Bronx', 'Vivo en el Bronx', 'ai LIV in da BRONKS']]),
+    L('u1l4', 'Cortesía que abre puertas', 'Atendiendo a tu primer cliente',
+      '«Please», «thank you» y «excuse me» son gratis y cambian cómo te trata la gente. Úsalos siempre.',
+      [['please', 'por favor', 'PLIS'], ['thank you', 'gracias', 'zank YU'], ['you are welcome', 'de nada', 'yu ar UÉL-kom'], ['excuse me', 'disculpe / permiso', 'ex-KIÚS mi'], ['sorry', 'perdón / lo siento', 'SÓ-ri'], ['yes', 'sí', 'YES'], ['no', 'no', 'NÓU'], ['okay', 'está bien / vale', 'ou-KÉI']],
+      [['Thank you very much', 'Muchas gracias', 'zank YU VÉ-ri mach'], ['Excuse me, please', 'Disculpe, por favor', 'ex-KIÚS mi, PLIS'], ['You are welcome', 'De nada', 'yu ar UÉL-kom']]),
+  ]),
+  U('u2', 'Unidad 2 · En la calle y el subway', 'Moverte por la ciudad sin miedo y sin perderte', [
+    L('u2l1', 'Direcciones básicas', 'Perdido en Grand Concourse',
+      'Left, right, straight: tres palabras y ya nadie te pierde en esta ciudad.',
+      [['left', 'izquierda', 'LEFT'], ['right', 'derecha', 'RÁIT'], ['straight', 'derecho / recto', 'STRÉIT'], ['street', 'calle', 'STRIT'], ['avenue', 'avenida', 'Á-ve-niu'], ['corner', 'esquina', 'KÓR-ner'], ['block', 'cuadra / manzana', 'BLOK'], ['near', 'cerca', 'NÍAR']],
+      [['Turn left at the corner', 'Dobla a la izquierda en la esquina', 'tern LEFT at da KÓR-ner'], ['Go straight two blocks', 'Sigue derecho dos cuadras', 'gou STRÉIT tu BLOKS'], ['It is near here', 'Está cerca de aquí', 'it is NÍAR JÍAR']]),
+    L('u2l2', 'El subway', 'Estación de la 149 y Grand Concourse',
+      'El subway es tu carro en Nueva York. Aprende estas palabras y viajas como un local.',
+      [['train', 'tren', 'TRÉIN'], ['station', 'estación', 'STÉI-shon'], ['ticket', 'boleto / tarjeta', 'TÍ-ket'], ['card', 'tarjeta', 'KARD'], ['line', 'línea (del tren)', 'LÁIN'], ['downtown', 'hacia el centro', 'dáun-TÁUN'], ['uptown', 'hacia arriba / el norte', 'ap-TÁUN'], ['transfer', 'transbordo / cambio de tren', 'TRÁNS-fer']],
+      [['Where is the train station?', '¿Dónde está la estación del tren?', 'juer is da TRÉIN STÉI-shon'], ['I need a card for the train', 'Necesito una tarjeta para el tren', 'ai NID a KARD for da TRÉIN'], ['Take the downtown train', 'Toma el tren hacia el centro', 'téik da dáun-TÁUN TRÉIN']]),
+    L('u2l3', 'Preguntar y ubicarte', 'Preguntando a un policía en Manhattan',
+      '«Where is…?» es la llave de la ciudad. Pregunta sin pena: todo el mundo se ha perdido aquí.',
+      [['where is', '¿dónde está?', 'juer IS'], ['how do I get to', '¿cómo llego a…?', 'jau du ai GET tu'], ['far', 'lejos', 'FAR'], ['close', 'cerca', 'KLÓUS'], ['next to', 'al lado de', 'NEXT tu'], ['in front of', 'enfrente de', 'in FRONT ov'], ['behind', 'detrás de', 'bi-JÁIND'], ['between', 'entre', 'bi-TUÍN']],
+      [['Where is the pharmacy?', '¿Dónde está la farmacia?', 'juer is da FÁR-ma-si'], ['How do I get to the hospital?', '¿Cómo llego al hospital?', 'jau du ai GET tu da JÓS-pi-tal'], ['The store is next to the bank', 'La tienda está al lado del banco', 'da STOR is NEXT tu da BANK']]),
+    L('u2l4', 'Lugares de la ciudad', 'Un sábado conociendo tu barrio',
+      'Bank, pharmacy, school, hospital: los lugares de tu vida diaria, en inglés desde hoy.',
+      [['bank', 'banco', 'BANK'], ['pharmacy', 'farmacia', 'FÁR-ma-si'], ['school', 'escuela', 'SKUL'], ['hospital', 'hospital', 'JÓS-pi-tal'], ['store', 'tienda', 'STOR'], ['market', 'mercado', 'MÁR-ket'], ['park', 'parque', 'PARK'], ['church', 'iglesia', 'CHERCH']],
+      [['The bank is on this street', 'El banco está en esta calle', 'da BANK is on dis STRIT'], ['I work near the park', 'Trabajo cerca del parque', 'ai UORK NÍAR da PARK'], ['The school is behind the church', 'La escuela está detrás de la iglesia', 'da SKUL is bi-JÁIND da CHERCH']]),
+  ]),
+  U('u3', 'Unidad 3 · Pedir y comprar', 'Del deli a la tienda: pide, pregunta el precio y paga sin señas', [
+    L('u3l1', 'En el deli', 'Tu bodega de siempre, pidiendo desayuno',
+      '«Can I have…?» es la forma amable de pedir. Suena mejor que señalar con el dedo.',
+      [['can I have', '¿me das…? / ¿puedo tener…?', 'kan ai JAV'], ['coffee', 'café', 'KÓ-fi'], ['sandwich', 'sándwich', 'SÁND-uich'], ['eggs', 'huevos', 'EGS'], ['cheese', 'queso', 'CHIS'], ['bread', 'pan', 'BRED'], ['milk', 'leche', 'MILK'], ['sugar', 'azúcar', 'SHÚ-gar']],
+      [['Can I have a coffee, please?', '¿Me das un café, por favor?', 'kan ai JAV a KÓ-fi, PLIS'], ['A sandwich with cheese', 'Un sándwich con queso', 'a SÁND-uich uiz CHIS'], ['Coffee with milk and sugar', 'Café con leche y azúcar', 'KÓ-fi uiz MILK and SHÚ-gar']]),
+    L('u3l2', 'Precios y tallas', 'Comprando tenis en Fordham Road',
+      '«How much is it?» y tu talla: con eso compras en cualquier tienda de la ciudad.',
+      [['how much is it', '¿cuánto cuesta?', 'jau MACH is it'], ['price', 'precio', 'PRÁIS'], ['cheap', 'barato', 'CHIP'], ['expensive', 'caro', 'ex-PÉN-siv'], ['size', 'talla / tamaño', 'SÁIS'], ['medium', 'mediano', 'MÍ-diom'], ['large', 'grande', 'LARCH'], ['small', 'pequeño', 'SMOL']],
+      [['How much is it?', '¿Cuánto cuesta?', 'jau MACH is it'], ['Do you have a medium?', '¿Tienes un mediano?', 'du yu JAV a MÍ-diom'], ['This one is too expensive', 'Este es demasiado caro', 'dis uan is TU ex-PÉN-siv']]),
+    L('u3l3', 'Pagar y el cambio', 'En la caja de la tienda',
+      'Cash or card: escucha la pregunta antes de sacar el dinero y la conversación fluye.',
+      [['cash', 'efectivo', 'KASH'], ['card', 'tarjeta', 'KARD'], ['change', 'cambio / vuelto', 'CHÉINCH'], ['receipt', 'recibo', 'ri-SÍT'], ['total', 'total', 'TÓU-tal'], ['dollar', 'dólar', 'DÓ-lar'], ['cents', 'centavos', 'SENTS'], ['pay', 'pagar', 'PÉI']],
+      [['Can I pay with card?', '¿Puedo pagar con tarjeta?', 'kan ai PÉI uiz KARD'], ['Keep the change', 'Quédate con el cambio', 'kip da CHÉINCH'], ['Can I have the receipt, please?', '¿Me das el recibo, por favor?', 'kan ai JAV da ri-SÍT, PLIS']]),
+    L('u3l4', 'En el supermercado', 'Compra de la semana con tu familia',
+      'Chicken, rice, beans: la compra de la casa, pedida en inglés sin dar vueltas.',
+      [['chicken', 'pollo', 'CHÍ-ken'], ['rice', 'arroz', 'RÁIS'], ['beans', 'habichuelas / frijoles', 'BINS'], ['water', 'agua', 'UÓ-ter'], ['fruit', 'fruta', 'FRUT'], ['bag', 'bolsa / funda', 'BAG'], ['cart', 'carrito de compra', 'KART'], ['list', 'lista', 'LIST']],
+      [['I need chicken and rice', 'Necesito pollo y arroz', 'ai NID CHÍ-ken and RÁIS'], ['Where is the water?', '¿Dónde está el agua?', 'juer is da UÓ-ter'], ['Put it in the bag, please', 'Ponlo en la bolsa, por favor', 'put it in da BAG, PLIS']]),
+  ]),
+  U('u4', 'Unidad 4 · Trabajo y dinero', 'El inglés que se convierte en mejor sueldo', [
+    L('u4l1', 'Buscar trabajo', 'Leyendo un anuncio en la ventana de un restaurante',
+      '«I am looking for a job» — dilo con seguridad. Esta unidad es dinero directo.',
+      [['job', 'trabajo / empleo', 'YOB'], ['work', 'trabajo / trabajar', 'UORK'], ['I am looking for', 'estoy buscando', 'ai am LÚ-king for'], ['experience', 'experiencia', 'ex-PÍ-riens'], ['full time', 'tiempo completo', 'FUL TÁIM'], ['part time', 'medio tiempo', 'PART TÁIM'], ['manager', 'gerente / encargado', 'MÁ-na-yer'], ['apply', 'aplicar / solicitar', 'a-PLÁI']],
+      [['I am looking for a job', 'Estoy buscando trabajo', 'ai am LÚ-king for a YOB'], ['I have experience', 'Tengo experiencia', 'ai JAV ex-PÍ-riens'], ['Is this job full time?', '¿Este trabajo es tiempo completo?', 'is dis YOB FUL TÁIM']]),
+    L('u4l2', 'En el trabajo', 'Tu turno en la cocina de un restaurante',
+      'Ready, busy, help: el idioma real de un turno en Nueva York.',
+      [['ready', 'listo', 'RÉ-di'], ['busy', 'ocupado', 'BÍ-si'], ['help', 'ayuda / ayudar', 'JELP'], ['break', 'descanso', 'BRÉIK'], ['clean', 'limpio / limpiar', 'KLIN'], ['kitchen', 'cocina', 'KÍ-chen'], ['customer', 'cliente', 'KÁS-to-mer'], ['order', 'orden / pedido', 'ÓR-der']],
+      [['I am ready', 'Estoy listo', 'ai am RÉ-di'], ['The customer needs help', 'El cliente necesita ayuda', 'da KÁS-to-mer NIDS JELP'], ['I am on my break', 'Estoy en mi descanso', 'ai am on mai BRÉIK']]),
+    L('u4l3', 'Horarios y turnos', 'Hablando tu horario con el encargado',
+      'Today, tomorrow, at five: controla tu horario en inglés y nadie decide por ti.',
+      [['today', 'hoy', 'tu-DÉI'], ['tomorrow', 'mañana', 'tu-MÓ-rou'], ['schedule', 'horario', 'SKÉ-yul'], ['shift', 'turno', 'SHIFT'], ['at five', 'a las cinco', 'at FÁIV'], ['early', 'temprano', 'ÉR-li'], ['late', 'tarde', 'LÉIT'], ['day off', 'día libre', 'DÉI OF']],
+      [['What is my schedule tomorrow?', '¿Cuál es mi horario mañana?', 'juat is mai SKÉ-yul tu-MÓ-rou'], ['My shift starts at five', 'Mi turno empieza a las cinco', 'mai SHIFT STARTS at FÁIV'], ['Can I have Sunday off?', '¿Puedo tener el domingo libre?', 'kan ai JAV SÁN-dei OF']]),
+    L('u4l4', 'El cheque y el banco', 'Viernes de pago, por fin',
+      'Paycheck, account, send money: cuida tu dinero en inglés, sin intermediarios.',
+      [['paycheck', 'cheque de pago', 'PÉI-chek'], ['money', 'dinero', 'MÁ-ni'], ['account', 'cuenta', 'a-KÁUNT'], ['send', 'enviar', 'SEND'], ['save', 'ahorrar / guardar', 'SÉIV'], ['rent', 'renta / alquiler', 'RENT'], ['bills', 'cuentas / facturas', 'BILS'], ['week', 'semana', 'UÍK']],
+      [['I get paid every week', 'Me pagan cada semana', 'ai get PÉID ÉV-ri UÍK'], ['I need to send money home', 'Necesito enviar dinero a mi casa', 'ai NID tu SEND MÁ-ni JÓUM'], ['The rent is due this week', 'La renta vence esta semana', 'da RENT is DU dis UÍK']]),
+  ]),
+  U('u5', 'Unidad 5 · Casa y familia', 'Tu hogar, tu gente y tu día a día en inglés', [
+    L('u5l1', 'La casa y la renta', 'Hablando con el casero del apartamento',
+      'Landlord, lease, repair: defiende tu casa en inglés, sin depender de nadie.',
+      [['apartment', 'apartamento', 'a-PÁRT-ment'], ['landlord', 'casero / dueño', 'LÁND-lord'], ['lease', 'contrato de renta', 'LIS'], ['room', 'cuarto / habitación', 'RUM'], ['key', 'llave', 'KI'], ['repair', 'reparación / arreglar', 'ri-PÉAR'], ['broken', 'dañado / roto', 'BRÓU-ken'], ['month', 'mes', 'MONZ']],
+      [['The apartment has two rooms', 'El apartamento tiene dos cuartos', 'di a-PÁRT-ment jas TU RUMS'], ['Something is broken in the kitchen', 'Algo está dañado en la cocina', 'SÁM-zing is BRÓU-ken in da KÍ-chen'], ['I need a repair, please', 'Necesito una reparación, por favor', 'ai NID a ri-PÉAR, PLIS']]),
+    L('u5l2', 'La familia', 'Presentando a tu familia en una foto',
+      'Mother, father, son, daughter: habla de tu gente con cariño y en inglés.',
+      [['mother', 'madre / mamá', 'MÓ-der'], ['father', 'padre / papá', 'FÁ-der'], ['son', 'hijo', 'SAN'], ['daughter', 'hija', 'DÓ-ter'], ['brother', 'hermano', 'BRÓ-der'], ['sister', 'hermana', 'SÍS-ter'], ['wife', 'esposa', 'UÁIF'], ['husband', 'esposo', 'JÁS-band']],
+      [['This is my mother', 'Esta es mi madre', 'dis is mai MÓ-der'], ['I have two sons', 'Tengo dos hijos', 'ai JAV TU SANS'], ['My sister lives here', 'Mi hermana vive aquí', 'mai SÍS-ter LIVS JÍAR']]),
+    L('u5l3', 'La escuela de los niños', 'Reunión con la maestra de tu hijo',
+      'Teacher, meeting, homework: acompaña a tus hijos en la escuela, en su idioma.',
+      [['teacher', 'maestra / maestro', 'TÍ-cher'], ['meeting', 'reunión', 'MÍ-ting'], ['homework', 'tarea', 'JÓUM-uork'], ['grades', 'notas / calificaciones', 'GRÉIDS'], ['absent', 'ausente', 'ÁB-sent'], ['bus', 'autobús / guagua escolar', 'BAS'], ['lunch', 'almuerzo', 'LANCH'], ['question', 'pregunta', 'KUÉS-chon']],
+      [['I have a question about the homework', 'Tengo una pregunta sobre la tarea', 'ai JAV a KUÉS-chon a-BÁUT da JÓUM-uork'], ['My son was absent today', 'Mi hijo estuvo ausente hoy', 'mai SAN uas ÁB-sent tu-DÉI'], ['When is the meeting with the teacher?', '¿Cuándo es la reunión con la maestra?', 'juen is da MÍ-ting uiz da TÍ-cher']]),
+    L('u5l4', 'Rutinas del día', 'Contando tu día en la cena',
+      'Wake up, eat, sleep: tu día completo, contado en inglés.',
+      [['wake up', 'despertarse', 'UÉIK AP'], ['eat', 'comer', 'IT'], ['drink', 'beber / tomar', 'DRINK'], ['sleep', 'dormir', 'SLIP'], ['cook', 'cocinar', 'KUK'], ['shower', 'ducha / bañarse', 'SHÁU-er'], ['morning', 'mañana (temprano)', 'MÓR-ning'], ['night', 'noche', 'NÁIT']],
+      [['I wake up at six in the morning', 'Me despierto a las seis de la mañana', 'ai UÉIK AP at SIKS in da MÓR-ning'], ['I cook for my family', 'Cocino para mi familia', 'ai KUK for mai FÁ-mi-li'], ['The kids sleep early', 'Los niños duermen temprano', 'da KIDS SLIP ÉR-li']]),
+  ]),
+  U('u6', 'Unidad 6 · Salud y planes', 'Cuidarte, moverte y planear tu semana en inglés', [
+    L('u6l1', 'En la farmacia', 'Pidiendo medicina sin receta en la farmacia',
+      '«I need something for…» y señalas el dolor, no la vergüenza. Tu salud primero.',
+      [['medicine', 'medicina', 'MÉ-di-sin'], ['pain', 'dolor', 'PÉIN'], ['head', 'cabeza', 'JED'], ['stomach', 'estómago', 'STÓ-mak'], ['fever', 'fiebre', 'FÍ-ver'], ['cold', 'resfriado / frío', 'KÓULD'], ['cough', 'tos', 'KOF'], ['help me', 'ayúdame', 'JELP mi']],
+      [['I need medicine for a headache', 'Necesito medicina para un dolor de cabeza', 'ai NID MÉ-di-sin for a JÉD-eik'], ['I have a fever', 'Tengo fiebre', 'ai JAV a FÍ-ver'], ['Can you help me, please?', '¿Puedes ayudarme, por favor?', 'kan yu JELP mi, PLIS']]),
+    L('u6l2', 'Con el doctor', 'Tu cita en la clínica del barrio',
+      'Doctor, appointment, insurance: entra a tu cita entendiendo todo.',
+      [['doctor', 'doctor', 'DÓK-tor'], ['appointment', 'cita', 'a-PÓINT-ment'], ['insurance', 'seguro médico', 'in-SHÚ-rans'], ['sick', 'enfermo', 'SIK'], ['hurt', 'doler / lastimado', 'JERT'], ['allergy', 'alergia', 'Á-ler-yi'], ['prescription', 'receta médica', 'pris-KRÍP-shon'], ['emergency', 'emergencia', 'i-MÉR-yen-si']],
+      [['I need an appointment with the doctor', 'Necesito una cita con el doctor', 'ai NID an a-PÓINT-ment uiz da DÓK-tor'], ['I am allergic to this medicine', 'Soy alérgico a esta medicina', 'ai am a-LÉR-yik tu dis MÉ-di-sin'], ['This is an emergency', 'Esto es una emergencia', 'dis is an i-MÉR-yen-si']]),
+    L('u6l3', 'El clima y la ropa', 'Saliendo de casa en enero, con nieve',
+      'Cold, hot, rain, snow: el clima de Nueva York se habla antes de salir.',
+      [['cold', 'frío', 'KÓULD'], ['hot', 'calor / caliente', 'JAT'], ['rain', 'lluvia', 'RÉIN'], ['snow', 'nieve', 'SNÓU'], ['coat', 'abrigo', 'KÓUT'], ['boots', 'botas', 'BUTS'], ['umbrella', 'sombrilla / paraguas', 'am-BRÉ-la'], ['weather', 'clima / tiempo', 'UÉ-der']],
+      [['It is very cold today', 'Hace mucho frío hoy', 'it is VÉ-ri KÓULD tu-DÉI'], ['Take your coat and boots', 'Lleva tu abrigo y tus botas', 'téik yor KÓUT and BUTS'], ['It is going to rain', 'Va a llover', 'it is GÓ-ing tu RÉIN']]),
+    L('u6l4', 'Planes y citas', 'Planificando el fin de semana con amigos',
+      'Weekend, free, let’s go: tu vida social también se vive en inglés.',
+      [['weekend', 'fin de semana', 'UÍK-end'], ['free', 'libre / gratis', 'FRI'], ['busy', 'ocupado', 'BÍ-si'], ['meet', 'encontrarse / conocer', 'MIT'], ['call me', 'llámame', 'KOL mi'], ['later', 'más tarde', 'LÉI-ter'], ['tonight', 'esta noche', 'tu-NÁIT'], ['plan', 'plan', 'PLAN']],
+      [['Are you free this weekend?', '¿Estás libre este fin de semana?', 'ar yu FRI dis UÍK-end'], ['Call me later, please', 'Llámame más tarde, por favor', 'KOL mi LÉI-ter, PLIS'], ['Let’s meet tonight', 'Vamos a encontrarnos esta noche', 'lets MIT tu-NÁIT']]),
+  ]),
 ];
-export const LEGACY_CHALLENGES = ['ph-1', 'ph-2', 'ph-3', 'ph-4'];
+
+// ---------------------------------------------------------------------------
+// Constructores de ejercicios (deterministas: mismos ids y opciones siempre)
+// ---------------------------------------------------------------------------
+
+const TYPES = ['SELECT', 'ASSIST', 'LISTEN_SELECT', 'LISTEN_WRITE', 'TRANSLATE_WRITE', 'MATCH', 'FILL', 'ORDER', 'TRUE_FALSE'];
+
+/** Opciones de opción múltiple: la correcta + 3 distractores deterministas. */
+function optionsFor(lesson, wordIdx, field, seedKey) {
+  const words = lesson.words;
+  const correct = words[wordIdx];
+  const pool = words.filter((_, i) => i !== wordIdx);
+  const distractors = shuffled(pool, seedKey).slice(0, 3);
+  return shuffled([correct, ...distractors], seedKey + ':ord')
+    .map(w => ({ text: w[field], correct: w === correct }));
+}
+
+/** Construye los 10 ejercicios de una lección. Orden fijo, tipos variados. */
+export function buildExercises(lesson) {
+  const W = lesson.words, P = lesson.phrases, id = n => `${lesson.id}-x${n}`;
+  const ex = [];
+  ex.push({ id: id(1), type: 'SELECT', question: `¿Cómo se dice «${W[0].es}»?`, say: W[0].en, fon: W[0].fon, options: optionsFor(lesson, 0, 'en', id(1)) });
+  ex.push({ id: id(2), type: 'ASSIST', question: W[1].en, say: W[1].en, fon: W[1].fon, options: optionsFor(lesson, 1, 'es', id(2)) });
+  ex.push({ id: id(3), type: 'LISTEN_SELECT', question: 'Escucha y elige el significado correcto', say: W[2].en, fon: W[2].fon, options: optionsFor(lesson, 2, 'es', id(3)) });
+  const fillPhrase = P[0];
+  // La palabra del hueco sale de la propia frase: primero una palabra del vocabulario
+  // que aparezca en ella; si ninguna aparece, una palabra larga de la frase.
+  const inPhrase = W.find(w => fillPhrase.en.toLowerCase().includes(w.en.toLowerCase()));
+  const fillTarget = inPhrase ? inPhrase.en : (fillPhrase.en.replace(/[?.!,]/g, '').split(' ').filter(t => t.length > 3).pop() || fillPhrase.en.split(' ')[0]);
+  const fillOptions = shuffled([fillTarget, ...shuffled(W.filter(w => w.en !== fillTarget), id(4)).slice(0, 3).map(w => w.en)], id(4) + ':ord')
+    .map(text => ({ text, correct: text === fillTarget }));
+  ex.push({ id: id(4), type: 'FILL', question: `Completa la frase: «${fillPhrase.en.replace(new RegExp(fillTarget.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '_____')}» (${fillPhrase.es})`, say: fillPhrase.en, fon: fillPhrase.fon, options: fillOptions });
+  ex.push({ id: id(5), type: 'SELECT', question: `¿Cómo se dice «${W[4].es}»?`, say: W[4].en, fon: W[4].fon, options: optionsFor(lesson, 4, 'en', id(5)) });
+  const orderPhrase = P[1];
+  ex.push({ id: id(6), type: 'ORDER', question: `Ordena las palabras: «${orderPhrase.es}»`, say: orderPhrase.en, fon: orderPhrase.fon, answer: orderPhrase.en, tokens: shuffled(orderPhrase.en.replace(/[?.!,]/g, '').split(' '), id(6)) });
+  ex.push({ id: id(7), type: 'LISTEN_WRITE', question: 'Escucha y escribe la palabra en inglés', say: W[5].en, fon: W[5].fon, hint: W[5].es, answer: W[5].en, accept: [W[5].en] });
+  const pairs = [W[0], W[2], W[4], W[6]].map(w => ({ en: w.en, es: w.es, fon: w.fon }));
+  ex.push({ id: id(8), type: 'MATCH', question: 'Empareja cada palabra con su significado', pairs, rightOrder: shuffled(pairs.map(p => p.es), id(8)) });
+  const tfWord = W[7]; const tfWrong = W[0].es; const isTrue = hash(id(9)) % 2 === 0;
+  ex.push({ id: id(9), type: 'TRUE_FALSE', question: `¿Verdadero o falso? «${tfWord.en}» significa «${isTrue ? tfWord.es : tfWrong}»`, say: tfWord.en, fon: tfWord.fon, answer: isTrue });
+  const trPhrase = P[2];
+  ex.push({ id: id(10), type: 'TRANSLATE_WRITE', question: `Escribe en inglés: «${trPhrase.es}»`, say: trPhrase.en, fon: trPhrase.fon, answer: trPhrase.en, accept: [trPhrase.en, trPhrase.en.replace(/[?.!,]/g, '')] });
+  return ex;
+}
+
+/** Curso completo ya construido: unidades → lecciones → ejercicios. */
+export const COURSE = {
+  id: 'kelolingo-nyc', title: 'Inglés para vivir en Nueva York', lang: 'en-US',
+  units: CURRICULUM.map(u => ({
+    ...u,
+    lessons: u.lessons.map(l => ({ ...l, exercises: buildExercises(l) })),
+  })),
+};
+
+export const ALL_LESSONS = COURSE.units.flatMap(u => u.lessons.map(l => ({ ...l, unitId: u.id, unitTitle: u.title })));
+export const ALL_EXERCISES = ALL_LESSONS.flatMap(l => l.exercises.map(e => ({ ...e, lessonId: l.id })));
+export const EXERCISE_TYPES = TYPES;
+
+/** Valida el curso completo. Devuelve la lista de problemas (vacía = válido). */
+export function validateCourse(course = COURSE) {
+  const problems = [], ids = new Set();
+  for (const u of course.units) for (const l of u.lessons) {
+    if (!l.words || l.words.length < 8) problems.push(`Lección ${l.id}: menos de 8 palabras`);
+    if (!l.phrases || l.phrases.length < 3) problems.push(`Lección ${l.id}: menos de 3 frases`);
+    for (const w of [...(l.words || []), ...(l.phrases || [])]) if (!w.en || !w.es || !w.fon) problems.push(`Lección ${l.id}: entrada sin en/es/fon`);
+    for (const e of l.exercises) {
+      if (ids.has(e.id)) problems.push(`Id repetido: ${e.id}`); ids.add(e.id);
+      if (!TYPES.includes(e.type)) problems.push(`${e.id}: tipo desconocido ${e.type}`);
+      if (e.options) {
+        const ok = e.options.filter(o => o.correct);
+        if (ok.length !== 1) problems.push(`${e.id}: ${ok.length} respuestas correctas`);
+        if (e.options.length < 3) problems.push(`${e.id}: menos de 3 opciones`);
+      }
+      if (e.type === 'LISTEN_WRITE' || e.type === 'TRANSLATE_WRITE') { if (!e.answer || !e.accept?.length) problems.push(`${e.id}: sin respuesta válida`); }
+      if (e.type === 'ORDER') { if ([...e.tokens].sort().join(' ') !== e.answer.replace(/[?.!,]/g, '').split(' ').sort().join(' ')) problems.push(`${e.id}: tokens no coinciden con la respuesta`); }
+      if (e.type === 'MATCH') { if (!e.pairs || e.pairs.length !== 4) problems.push(`${e.id}: MATCH sin 4 pares`); }
+      if (e.type === 'TRUE_FALSE' && typeof e.answer !== 'boolean') problems.push(`${e.id}: TRUE_FALSE sin respuesta booleana`);
+      if (e.type === 'FILL' && !e.question.includes('_____')) problems.push(`${e.id}: FILL sin hueco _____`);
+    }
+  }
+  return problems;
+}
+
+/** Comprueba una respuesta según el tipo de ejercicio. Pura y reutilizable. */
+export function checkAnswer(exercise, given) {
+  switch (exercise.type) {
+    case 'SELECT': case 'ASSIST': case 'LISTEN_SELECT': case 'FILL': {
+      const opt = exercise.options?.[given];
+      return !!opt?.correct;
+    }
+    case 'TRUE_FALSE': return given === exercise.answer;
+    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE':
+      return (exercise.accept || [exercise.answer]).some(a => normalizeAnswer(a) === normalizeAnswer(given));
+    case 'ORDER': return normalizeAnswer((given || []).map(i => exercise.tokens[i]).join(' ')) === normalizeAnswer(exercise.answer.replace(/[?.!,]/g, ''));
+    case 'MATCH': return Array.isArray(given) && given.length === exercise.pairs.length && given.every((es, i) => es === exercise.pairs[i].es);
+    default: return false;
+  }
+}
+
+/** Texto que se lee en voz alta al acertar (regla KELO: leer la respuesta correcta). */
+export function spokenAnswer(exercise) {
+  if (exercise.say) return exercise.say;
+  if (exercise.options) return exercise.options.find(o => o.correct)?.text || '';
+  if (exercise.answer && typeof exercise.answer === 'string') return exercise.answer;
+  return '';
+}

@@ -1,0 +1,135 @@
+/* KeloLingo · kelolingo.css
+   Branding KELO aprobado: fondo crema #FAF6ED, verde KELO #263D30, dorado #B59A69
+   solo para acentos, fonética y recompensas. Estilo Apple limpio: mucho aire,
+   una idea por pantalla, tarjetas blancas redondeadas. iPhone primero. */
+:root{
+  --bg:#FAF6ED; --surface:#FFFFFF; --ink:#263D30; --ink-soft:#47614F;
+  --gold:#B59A69; --gold-soft:#F1E7D3; --line:#E7DFCE; --danger:#C0453E;
+  --ok:#2E7D4F; --radius:20px; --shadow:0 8px 24px rgba(38,61,48,.08);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font)}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+
+/* Barra superior y navegación */
+.kl-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(250,246,237,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.kl-logo{font-weight:900;letter-spacing:.06em;color:var(--ink)}
+.kl-logo em{font-style:normal;color:var(--gold)}
+.kl-stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kl-chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:13px}
+.kl-chip-gems{color:var(--gold);border-color:var(--gold-soft);background:#FFFDF6}
+.kl-heart{color:#D6455B;font-size:13px}
+.kl-heart.is-empty{color:#D8D2C2}
+.kl-nav{position:sticky;bottom:0;z-index:5;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.kl-nav-btn{flex:1;display:grid;justify-items:center;gap:2px;padding:7px 2px;border:0;border-radius:14px;background:none;color:var(--ink-soft);font-size:11px;font-weight:700}
+.kl-nav-btn.is-active{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.kl-main{flex:1;padding:16px 14px 24px}
+.kl-screen{display:grid;gap:14px;align-content:start}
+
+/* Kelffren, tu compañero */
+.klf{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+.klf-figure{flex:none;width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--gold-soft);border:2px solid var(--gold)}
+.klf-sm .klf-figure{width:58px;height:58px}
+.klf-media{width:100%;height:100%;object-fit:cover;display:block}
+.klf-bubble{margin:0;font-size:15px;line-height:1.35;font-weight:600}
+
+/* Tarjetas y botones */
+.kl-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:grid;gap:10px;text-align:left;width:100%}
+.kl-card h1,.kl-card h3{margin:0}
+.kl-eyebrow{margin:0;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.kl-muted{color:var(--ink-soft);margin:0}
+.kl-scene{color:var(--gold);font-weight:700}
+.kl-note{font-size:12px;color:var(--ink-soft);text-align:center;margin:0}
+.kl-progress-line{margin:0;font-size:13px;color:var(--ink-soft)}
+.kl-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:13px 18px;font-weight:800;font-size:15px}
+.kl-btn-primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kl-btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.kl-btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.kl-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kl-mini{gap:4px;padding:14px}
+.kl-mini span{font-size:13px;color:var(--ink-soft)}
+.kl-actions{display:grid;gap:10px}
+
+/* Camino */
+.kl-unit{display:grid;gap:8px}
+.kl-unit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:var(--ink);color:#fff;border-radius:var(--radius);padding:16px 18px}
+.kl-unit-head h2{margin:0;font-size:18px}
+.kl-unit-head p{margin:4px 0 0;opacity:.85;font-size:13px}
+.kl-unit-num{background:var(--gold);color:#fff;font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.kl-path{display:grid;gap:12px;padding:14px 4px}
+.kl-node-row{display:flex;align-items:center;gap:12px;transform:translateX(calc(var(--off)*26px))}
+.kl-node{width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;font-size:22px;flex:none;box-shadow:0 4px 0 rgba(38,61,48,.25)}
+.kl-node.is-done{background:var(--gold);color:#fff}
+.kl-node.is-current{background:var(--ink);color:#fff;animation:kl-pulse 1.6s ease-in-out infinite}
+.kl-node.is-locked{background:#E3DCC8;color:#9A917B;box-shadow:none}
+.kl-node-label{display:grid}
+.kl-node-label span{font-size:12px;color:var(--ink-soft)}
+@keyframes kl-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.kl-chest{justify-self:center;border:2px dashed var(--gold);background:var(--gold-soft);color:var(--ink);font-weight:800;border-radius:14px;padding:10px 16px}
+.kl-chest.is-open{border-style:solid;color:var(--ink-soft)}
+
+/* Lección */
+.kl-lesson{display:grid;gap:14px}
+.kl-lesson-head{display:flex;align-items:center;gap:10px}
+.kl-icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);font-size:16px}
+.kl-bar{flex:1;height:12px;background:#EAE2CF;border-radius:999px;overflow:hidden}
+.kl-bar span{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .3s}
+.kl-hearts{white-space:nowrap}
+.kl-lesson-body{display:grid;gap:14px}
+.kl-tip{margin:0;background:var(--gold-soft);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4}
+.kl-challenge{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.kl-ex-type{margin:0;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.kl-ex-q{margin:0;font-size:21px;line-height:1.3}
+.kl-fon{margin:0;color:var(--gold);font-size:15px}
+.kl-fon-inline{color:var(--gold);font-weight:700}
+.kl-listen{justify-self:start;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:800}
+.kl-options{display:grid;gap:10px}
+.kl-option{text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16px;font-weight:600;color:var(--ink)}
+.kl-option.is-selected{border-color:var(--ink);background:#F2EFE3}
+.kl-option.is-correct{border-color:var(--ok);background:#EAF5EE}
+.kl-option.is-wrong{border-color:var(--danger);background:#FAECEA}
+.kl-tf{grid-template-columns:1fr 1fr}
+.kl-tf .kl-option{text-align:center}
+.kl-input{width:100%;font-size:17px;padding:14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.kl-input:focus{outline:3px solid var(--gold-soft);border-color:var(--gold)}
+.kl-order-answer{min-height:52px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px dashed var(--line);border-radius:14px;padding:10px}
+.kl-order-pool{display:flex;flex-wrap:wrap;gap:8px}
+.kl-token{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font-weight:700;color:var(--ink)}
+.kl-token.is-placed{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kl-match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kl-match-col{display:grid;gap:8px;align-content:start}
+.kl-match-item{border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px;font-weight:600;color:var(--ink);text-align:left}
+.kl-match-item.is-selected{border-color:var(--gold);background:var(--gold-soft)}
+.kl-match-item.is-matched{opacity:.45}
+.kl-lesson-foot{display:flex;justify-content:flex-end}
+.kl-check{min-width:180px}
+.kl-feedback{display:grid;gap:12px;border-radius:var(--radius);padding:16px;border:1px solid var(--line)}
+.kl-feedback.is-ok{background:#EAF5EE}
+.kl-feedback.is-bad{background:#FAECEA}
+.kl-feedback .kl-btn{justify-self:stretch}
+.kl-voice-warning{background:#FFF3D6;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 14px 0}
+
+/* Resultado, repaso, liga, misiones, tienda */
+.kl-result h1{margin:0;text-align:center}
+.kl-results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kl-result-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;display:grid;gap:2px}
+.kl-result-card span{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.kl-result-card b{font-size:22px}
+.kl-result-card.is-gems b{color:var(--gold)}
+.kl-err-list{margin:0;padding-left:18px;display:grid;gap:6px}
+.kl-league{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.kl-league-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.kl-league-row.is-me{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kl-league-row.is-promo{border-color:var(--gold)}
+.kl-rank{font-weight:900;width:22px;text-align:center}
+.kl-league-name{flex:1}
+.kl-mission-top{display:flex;justify-content:space-between;gap:8px}
+.kl-mission-reward{color:var(--gold);font-weight:900}
+.kl-done-tag{color:var(--ok);font-weight:800}
+.kl-quest{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.kl-shop-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.kl-shop-item p{margin:4px 0 0}
+@media (prefers-reduced-motion: reduce){.kl-node.is-current{animation:none}.kl-bar span{transition:none}}

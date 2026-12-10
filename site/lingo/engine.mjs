@@ -1,125 +1,293 @@
-// KeloLingo engine: pure rules, no DOM. Port of sanidhyy/duolingo-clone (MIT) server actions and queries
-// (actions/challenge-progress.ts, actions/user-progress.ts, db/queries.ts, constants.ts) to local, per-browser state.
+// KeloLingo · engine.mjs
+// Motor de juego COMPLETO de KeloLingo v3 (ruta destino en el repo: site/lingo/engine.mjs).
+// Puro, sin DOM: XP, gemas KELO, corazones con regeneración, racha, misiones diarias,
+// liga semanal, cofres por unidad y repaso con repetición espaciada de errores.
+//
+// Compatibilidad: migra el progreso de 'kelo-lingo-v2' (la versión anterior de
+// site/lingo) y de 'kelo-lingo-v1' sin borrar XP, corazones ni racha del alumno.
+// Los ids de retos antiguos no existen en el currículo nuevo, así que se conserva
+// su conteo como legado y el XP/racha íntegros; nadie pierde lo ganado.
+
+export const STORAGE_KEY = 'kelolingo-v3';
+const KEY_V2 = 'kelo-lingo-v2';
+const KEY_V1 = 'kelo-lingo-v1';
+
 export const MAX_HEARTS = 5;
-export const POINTS_TO_REFILL = 10;
-export const POINTS_PER_CHALLENGE = 10;
-export const QUESTS = [20, 50, 100, 250, 500, 1000].map(value => ({ title: `Gana ${value} XP`, value }));
-export const STORAGE_KEY = 'kelo-lingo-v2';
-const LEGACY_KEY = 'kelo-lingo-v1';
-const TYPES = new Set(['SELECT', 'ASSIST']);
+export const HEART_REGEN_MINUTES = 30;      // 1 corazón cada 30 minutos
+export const XP_PER_EXERCISE = 10;          // primera vez
+export const XP_REPEAT = 2;                 // repetición de algo ya dominado
+export const GEMS_PER_LESSON = 5;
+export const GEMS_PER_CHEST = 15;
+export const GEMS_TO_REFILL = 10;
+export const REVIEW_INTERVALS_DAYS = [1, 3, 7, 16, 35]; // escalera de repaso espaciado
 
-/** Validate a course list; throws with a readable message. Returns the list. */
-export function validateCourses(courses) {
-  if (!Array.isArray(courses) || !courses.length) throw new Error('No hay cursos');
-  const ids = new Set();
-  const need = (ok, msg) => { if (!ok) throw new Error(msg); };
-  for (const c of courses) {
-    need(c && typeof c.id === 'string' && c.title && Array.isArray(c.units) && c.units.length, 'Curso inválido: ' + (c?.title || c?.id));
-    for (const u of c.units) {
-      need(u.id && u.title && Array.isArray(u.lessons) && u.lessons.length, `Unidad inválida en ${c.title}`);
-      for (const l of u.lessons) {
-        need(l.id && l.title && Array.isArray(l.challenges) && l.challenges.length, `Lección inválida en ${u.title}`);
-        for (const ch of l.challenges) {
-          need(ch.id && TYPES.has(ch.type) && ch.question && Array.isArray(ch.options) && ch.options.length >= 2, `Reto inválido en ${l.title}`);
-          need(ch.options.filter(o => o.correct).length === 1, `El reto «${ch.question}» necesita exactamente una respuesta correcta`);
-          need(!ids.has(ch.id), 'Id de reto repetido: ' + ch.id); ids.add(ch.id);
-        }
-      }
-    }
-  }
-  return courses;
+const dayKey = (d = new Date()) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+/** Normaliza una clave de día vieja sin ceros ('2026-12-9') al formato v3 ('2026-12-09'). */
+function normalizeDayKey(key) {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(key || ''));
+  return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null;
+}
+/** Clave de semana ISO simple: año + número de semana. */
+export function weekKey(d = new Date()) {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = (date.getUTCDay() + 6) % 7;
+  date.setUTCDate(date.getUTCDate() - dayNum + 3);
+  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+  const week = 1 + Math.round(((date - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+  return `${date.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
 }
 
-export function freshState() {
-  return { v: 2, activeCourse: null, hearts: MAX_HEARTS, points: 0, completed: {}, pro: false, streak: 0, lastDay: null, custom: [] };
+export function freshState(now = new Date()) {
+  return {
+    v: 3, xp: 0, gems: 20, hearts: MAX_HEARTS, heartsAt: now.getTime(),
+    streak: 0, lastDay: null, xpToday: 0, xpDay: null,
+    xpByWeek: {}, lessonsDone: {}, exerciseDone: {}, perfectLessons: 0,
+    errors: {}, chests: {}, missions: null, legacyCompleted: 0, muted: false,
+  };
 }
-/** Load state; migrates the first KeloLingo version (kelo-lingo-v1: done[], xp, hearts, streak). */
-export function loadState(storage, legacyChallengeIds = []) {
-  const s = freshState();
+
+function sanitize(s, now) {
+  const base = freshState(now);
+  const out = { ...base, ...(s && typeof s === 'object' ? s : {}) };
+  out.xp = Number.isFinite(out.xp) ? Math.max(0, Math.floor(out.xp)) : 0;
+  out.gems = Number.isFinite(out.gems) ? Math.max(0, Math.floor(out.gems)) : 20;
+  out.hearts = Number.isInteger(out.hearts) ? Math.max(0, Math.min(MAX_HEARTS, out.hearts)) : MAX_HEARTS;
+  out.heartsAt = Number.isFinite(out.heartsAt) ? out.heartsAt : now.getTime();
+  out.lessonsDone = out.lessonsDone && typeof out.lessonsDone === 'object' ? out.lessonsDone : {};
+  out.exerciseDone = out.exerciseDone && typeof out.exerciseDone === 'object' ? out.exerciseDone : {};
+  out.errors = out.errors && typeof out.errors === 'object' ? out.errors : {};
+  out.xpByWeek = out.xpByWeek && typeof out.xpByWeek === 'object' ? out.xpByWeek : {};
+  out.chests = out.chests && typeof out.chests === 'object' ? out.chests : {};
+  return out;
+}
+
+/** Carga el estado: v3 → migra v2 → migra v1 → estado nuevo. Nunca lanza. */
+export function loadState(storage, now = new Date()) {
   try {
     const raw = JSON.parse(storage.getItem(STORAGE_KEY) || 'null');
-    if (raw && raw.v === 2) return sanitize({ ...s, ...raw });
+    if (raw && raw.v === 3) return regenHearts(sanitize(raw, now), now);
   } catch {}
   try {
-    const old = JSON.parse(storage.getItem(LEGACY_KEY) || 'null');
-    if (old && Array.isArray(old.done)) {
-      for (const i of old.done) if (legacyChallengeIds[i]) s.completed[legacyChallengeIds[i]] = true;
-      s.points = Number.isFinite(old.xp) ? Math.max(0, old.xp) : 0;
-      if (Number.isInteger(old.hearts)) s.hearts = old.hearts;
+    const old = JSON.parse(storage.getItem(KEY_V2) || 'null');
+    if (old && old.v === 2) {
+      const s = freshState(now);
+      s.xp = Number.isFinite(old.points) ? Math.max(0, old.points) : 0;
+      if (Number.isInteger(old.hearts)) s.hearts = Math.max(0, Math.min(MAX_HEARTS, old.hearts));
       if (Number.isInteger(old.streak)) s.streak = old.streak;
-      if (typeof old.lastDay === 'string') s.lastDay = old.lastDay;
-      if (old.done.length) s.activeCourse = 'phonetics';
+      if (typeof old.lastDay === 'string') s.lastDay = normalizeDayKey(old.lastDay);
+      s.legacyCompleted = old.completed && typeof old.completed === 'object' ? Object.keys(old.completed).length : 0;
+      s.muted = old.muted === true;
+      return regenHearts(sanitize(s, now), now);
     }
   } catch {}
-  return sanitize(s);
+  try {
+    const old = JSON.parse(storage.getItem(KEY_V1) || 'null');
+    if (old && Array.isArray(old.done)) {
+      const s = freshState(now);
+      s.xp = Number.isFinite(old.xp) ? Math.max(0, old.xp) : 0;
+      if (Number.isInteger(old.hearts)) s.hearts = Math.max(0, Math.min(MAX_HEARTS, old.hearts));
+      if (Number.isInteger(old.streak)) s.streak = old.streak;
+      if (typeof old.lastDay === 'string') s.lastDay = normalizeDayKey(old.lastDay);
+      s.legacyCompleted = old.done.length;
+      return regenHearts(sanitize(s, now), now);
+    }
+  } catch {}
+  return freshState(now);
 }
-function sanitize(s) {
-  s.hearts = Number.isInteger(s.hearts) ? Math.max(0, Math.min(MAX_HEARTS, s.hearts)) : MAX_HEARTS;
-  s.points = Number.isFinite(s.points) ? Math.max(0, Math.floor(s.points)) : 0;
-  s.completed = s.completed && typeof s.completed === 'object' ? s.completed : {};
-  s.custom = Array.isArray(s.custom) ? s.custom : [];
-  s.pro = s.pro === true;
-  return s;
-}
-export function saveState(storage, state) { try { storage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; } catch { return false; } }
 
-export const lessonsOf = course => course.units.flatMap(u => u.lessons);
-export const lessonDone = (lesson, state) => lesson.challenges.every(ch => state.completed[ch.id]);
-export const lessonPercent = (lesson, state) => Math.round(100 * lesson.challenges.filter(ch => state.completed[ch.id]).length / lesson.challenges.length);
+export function saveState(storage, state) {
+  try { storage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; } catch { return false; }
+}
 
-/** Path for a course: each unit's lessons with state 'done' | 'current' | 'locked' (db/queries getCourseProgress + unit.tsx). */
-export function coursePath(course, state) {
-  const active = lessonsOf(course).find(l => !lessonDone(l, state)) || null;
-  let passedActive = false;
-  const units = course.units.map(u => ({ ...u, lessons: u.lessons.map(l => {
-    if (active && l.id === active.id) { passedActive = true; return { lesson: l, state: 'current', percent: lessonPercent(l, state) }; }
-    return { lesson: l, state: passedActive ? 'locked' : 'done', percent: passedActive ? 0 : 100 };
-  }) }));
-  return { units, active, finished: !active };
+/** Regeneración de corazones: +1 cada 30 min, hasta el máximo. Devuelve el estado. */
+export function regenHearts(state, now = new Date()) {
+  if (state.hearts >= MAX_HEARTS) { state.heartsAt = now.getTime(); return state; }
+  const elapsed = now.getTime() - (state.heartsAt || now.getTime());
+  const gained = Math.floor(elapsed / (HEART_REGEN_MINUTES * 60000));
+  if (gained > 0) {
+    state.hearts = Math.min(MAX_HEARTS, state.hearts + gained);
+    state.heartsAt = state.hearts >= MAX_HEARTS ? now.getTime() : (state.heartsAt || now.getTime()) + gained * HEART_REGEN_MINUTES * 60000;
+  }
+  return state;
 }
-export function findLesson(course, id) { return lessonsOf(course).find(l => l.id === id) || null; }
 
-/** Can the learner start this lesson? Practice (already finished) is always allowed. */
-export function canStart(lesson, state) {
-  return lessonDone(lesson, state) || state.pro || state.hearts > 0;
+/** Minutos para el próximo corazón (0 si están llenos). */
+export function minutesToNextHeart(state, now = new Date()) {
+  if (state.hearts >= MAX_HEARTS) return 0;
+  const cycle = HEART_REGEN_MINUTES * 60000;
+  const elapsed = now.getTime() - (state.heartsAt || now.getTime());
+  return Math.ceil((cycle - (elapsed % cycle)) / 60000);
 }
-/** Correct answer (upsertChallengeProgress). Returns { ok, practice } or { error: 'hearts' }. Mutates state. */
-export function answerCorrect(state, challenge, today) {
-  const practice = !!state.completed[challenge.id];
-  if (!practice && state.hearts === 0 && !state.pro) return { error: 'hearts' };
-  if (practice) state.hearts = Math.min(state.hearts + 1, MAX_HEARTS);
-  state.completed[challenge.id] = true;
-  state.points += POINTS_PER_CHALLENGE;
-  markDay(state, today);
-  return { ok: true, practice };
+
+function markDay(state, now) {
+  const t = dayKey(now);
+  if (state.xpDay !== t) { state.xpDay = t; state.xpToday = 0; }
+  if (state.lastDay === t) return;
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  state.streak = state.lastDay === dayKey(y) ? state.streak + 1 : 1;
+  state.lastDay = t;
 }
-/** Wrong answer (reduceHearts). Practice and Pro never lose hearts. */
-export function answerWrong(state, challenge) {
-  if (state.completed[challenge.id]) return { error: 'practice' };
-  if (state.pro) return { error: 'pro' };
-  if (state.hearts === 0) return { error: 'hearts' };
-  state.hearts -= 1;
+
+function addXp(state, amount, now) {
+  markDay(state, now);
+  state.xp += amount; state.xpToday += amount;
+  const wk = weekKey(now);
+  state.xpByWeek[wk] = (state.xpByWeek[wk] || 0) + amount;
+  bumpMission(state, 'xp', amount, now);
+}
+
+/**
+ * Registra la respuesta a un ejercicio. Devuelve { ok, xpGained, gemsGained, heartLost, review }.
+ * - Acierto nuevo: +10 XP. Acierto repetido: +2 XP.
+ * - Fallo (fuera de práctica): −1 corazón y el ejercicio entra en repaso espaciado.
+ * - Acierto en repaso: el error sube de nivel en la escalera 1→3→7→16→35 días;
+ *   al superar el último nivel, sale del repaso (dominado).
+ */
+export function recordAnswer(state, exercise, correct, { practice = false, now = new Date() } = {}) {
+  regenHearts(state, now);
+  const out = { ok: correct, xpGained: 0, gemsGained: 0, heartLost: false, review: false };
+  const err = state.errors[exercise.id];
+  if (correct) {
+    const first = !state.exerciseDone[exercise.id];
+    const gain = practice ? XP_REPEAT : (first ? XP_PER_EXERCISE : XP_REPEAT);
+    addXp(state, gain, now); out.xpGained = gain;
+    state.exerciseDone[exercise.id] = true;
+    bumpMission(state, 'correct', 1, now);
+    if (err) {
+      out.review = true;
+      bumpMission(state, 'review', 1, now);
+      const level = (err.level || 0) + 1;
+      if (level >= REVIEW_INTERVALS_DAYS.length) delete state.errors[exercise.id];
+      else state.errors[exercise.id] = { ...err, level, due: dayKey(new Date(now.getTime() + REVIEW_INTERVALS_DAYS[level] * 86400000)) };
+    }
+  } else {
+    if (!practice && state.hearts > 0) { state.hearts -= 1; state.heartsAt = now.getTime(); out.heartLost = true; }
+    state.errors[exercise.id] = { fails: (err?.fails || 0) + 1, level: 0, due: dayKey(new Date(now.getTime() + REVIEW_INTERVALS_DAYS[0] * 86400000)), lessonId: exercise.lessonId || err?.lessonId || null };
+  }
+  return out;
+}
+
+/** Al terminar una lección: gemas, misión, práctica restaura 1 corazón, cofre si la unidad queda completa. */
+export function completeLesson(state, lesson, { perfect = false, practice = false, unitComplete = false, now = new Date() } = {}) {
+  const first = !state.lessonsDone[lesson.id];
+  if (first) { state.lessonsDone[lesson.id] = { at: now.toISOString(), perfect }; state.gems += GEMS_PER_LESSON; }
+  if (perfect && !practice) state.perfectLessons += 1;
+  if (practice && state.hearts < MAX_HEARTS) { state.hearts += 1; state.heartsAt = now.getTime(); }
+  bumpMission(state, 'lesson', 1, now);
+  if (perfect) bumpMission(state, 'perfect', 1, now);
+  return { firstTime: first, gemsGained: first ? GEMS_PER_LESSON : 0, unitComplete };
+}
+
+/** Reclama el cofre de una unidad completada: +15 gemas, una sola vez por unidad. */
+export function claimChest(state, unitId) {
+  if (state.chests[unitId]) return { error: 'claimed' };
+  state.chests[unitId] = true; state.gems += GEMS_PER_CHEST;
+  return { ok: true, gemsGained: GEMS_PER_CHEST };
+}
+
+/** Recarga de corazones con gemas KELO (sin dinero real, sin pagos). */
+export function refillHearts(state, now = new Date()) {
+  if (state.hearts >= MAX_HEARTS) return { error: 'full' };
+  if (state.gems < GEMS_TO_REFILL) return { error: 'gems' };
+  state.gems -= GEMS_TO_REFILL; state.hearts = MAX_HEARTS; state.heartsAt = now.getTime();
   return { ok: true };
 }
-/** Shop: refill hearts with points (refillHearts). */
-export function refillHearts(state) {
-  if (state.hearts === MAX_HEARTS) return { error: 'full' };
-  if (state.points < POINTS_TO_REFILL) return { error: 'points' };
-  state.hearts = MAX_HEARTS; state.points -= POINTS_TO_REFILL;
-  return { ok: true };
+
+// ---------------------------------------------------------------------------
+// Misiones diarias (generadas, originales KELO; rotan por fecha, deterministas)
+// ---------------------------------------------------------------------------
+
+const MISSION_POOL = [
+  { kind: 'xp', target: 30, title: 'Gana 30 XP hoy', reward: 5 },
+  { kind: 'xp', target: 60, title: 'Gana 60 XP hoy', reward: 10 },
+  { kind: 'lesson', target: 1, title: 'Completa 1 lección', reward: 5 },
+  { kind: 'lesson', target: 2, title: 'Completa 2 lecciones', reward: 10 },
+  { kind: 'correct', target: 10, title: 'Acierta 10 ejercicios', reward: 5 },
+  { kind: 'correct', target: 20, title: 'Acierta 20 ejercicios', reward: 10 },
+  { kind: 'perfect', target: 1, title: 'Termina una lección sin fallos', reward: 10 },
+  { kind: 'review', target: 5, title: 'Repasa 5 errores en Repaso', reward: 10 },
+];
+
+function seedFrom(text) { let h = 0; for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) >>> 0; return h; }
+
+/** Misiones del día: 3, elegidas por la fecha. Se crean una vez y se guardan. */
+export function dailyMissions(state, now = new Date()) {
+  const today = dayKey(now);
+  if (state.missions && state.missions.date === today) return state.missions.items;
+  const seed = seedFrom(today);
+  const picks = [];
+  for (let i = 0; i < 3; i++) picks.push(MISSION_POOL[(seed + i * 3) % MISSION_POOL.length]);
+  const items = [...new Map(picks.map(m => [m.kind + m.target, m])).values()].slice(0, 3)
+    .map((m, i) => ({ id: `${today}-m${i}`, ...m, progress: 0, done: false, claimed: false }));
+  state.missions = { date: today, items };
+  return items;
 }
-/** Daily streak (KeloLingo addition, kept from v1). */
-export function markDay(state, today = new Date()) {
-  const key = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-');
-  const t = key(today); if (state.lastDay === t) return;
-  const y = new Date(today); y.setDate(y.getDate() - 1);
-  state.streak = state.lastDay === key(y) ? state.streak + 1 : 1; state.lastDay = t;
+
+function bumpMission(state, kind, amount, now) {
+  const items = dailyMissions(state, now);
+  for (const m of items) if (m.kind === kind && !m.done) { m.progress = Math.min(m.target, m.progress + amount); if (m.progress >= m.target) m.done = true; }
 }
-export const questProgress = state => QUESTS.map(q => ({ ...q, current: state.points, done: state.points >= q.value }));
-/** Leaderboard: only real entries. Locally that is just this browser's learner. */
-export function leaderboard(state, { name = 'Tú', others = [] } = {}) {
-  return [{ name, xp: state.points, me: true }, ...others.filter(o => o && o.name && Number.isFinite(o.xp))]
-    .sort((a, b) => b.xp - a.xp).slice(0, 10).map((r, i) => ({ ...r, rank: i + 1 }));
+
+/** Reclama la recompensa de una misión cumplida. */
+export function claimMission(state, missionId, now = new Date()) {
+  const m = dailyMissions(state, now).find(x => x.id === missionId);
+  if (!m) return { error: 'missing' };
+  if (!m.done) return { error: 'pending' };
+  if (m.claimed) return { error: 'claimed' };
+  m.claimed = true; state.gems += m.reward;
+  return { ok: true, gemsGained: m.reward };
 }
-/** Shuffle-free option order with keyboard shortcuts 1..n. */
-export const shortcutFor = i => String(i + 1);
+
+// ---------------------------------------------------------------------------
+// Liga semanal (local): compañeros KELO generados, con XP determinista por semana
+// ---------------------------------------------------------------------------
+
+export const LEAGUES = ['Liga Bronx', 'Liga Harlem', 'Liga Queens', 'Liga Brooklyn', 'Liga Manhattan'];
+export const LEAGUE_RIVALS = ['Ashley de Harlem', 'Bryan del Bronx', 'Carmen de Queens', 'Derek de Brooklyn', 'Elena de Washington Heights', 'Frank de Yonkers', 'Gisela del Bronx', 'Héctor de Brooklyn', 'Iris de Queens', 'José de Manhattan'];
+
+/** Tabla semanal: tú + 9 compañeros generados. Su XP crece con el día de la semana. */
+export function leagueTable(state, now = new Date()) {
+  const wk = weekKey(now);
+  const seed = seedFrom(wk);
+  const dayIdx = (now.getDay() + 6) % 7; // 0 = lunes
+  const rivals = LEAGUE_RIVALS.slice(0, 9).map((name, i) => {
+    const base = 40 + ((seed >> (i % 16)) + i * 37) % 160;
+    return { name, xp: Math.round(base * (0.35 + dayIdx * 0.13)), me: false };
+  });
+  const mine = { name: 'Tú', xp: state.xpByWeek[wk] || 0, me: true };
+  const rows = [...rivals, mine].sort((a, b) => b.xp - a.xp).map((r, i) => ({ ...r, rank: i + 1 }));
+  const myRank = rows.find(r => r.me).rank;
+  const league = LEAGUES[Math.min(LEAGUES.length - 1, Math.floor((state.xp || 0) / 500))];
+  return { league, week: wk, rows, myRank, promotion: myRank <= 3, relegation: myRank >= 9 };
+}
+
+// ---------------------------------------------------------------------------
+// Repaso espaciado y camino
+// ---------------------------------------------------------------------------
+
+/** Ejercicios vencidos hoy para repasar (ids), ordenados por más fallados. */
+export function dueReviews(state, now = new Date()) {
+  const today = dayKey(now);
+  return Object.entries(state.errors)
+    .filter(([, e]) => e.due <= today)
+    .sort((a, b) => (b[1].fails || 0) - (a[1].fails || 0))
+    .map(([id]) => id);
+}
+
+/** Estado de una lección en el camino: done | current | locked. */
+export function lessonStates(course, state) {
+  const flat = course.units.flatMap(u => u.lessons.map(l => ({ lesson: l, unit: u })));
+  const firstOpen = flat.findIndex(({ lesson }) => !state.lessonsDone[lesson.id]);
+  return flat.map(({ lesson, unit }, i) => ({
+    lesson, unit,
+    state: state.lessonsDone[lesson.id] ? 'done' : (i === firstOpen || firstOpen === -1 ? 'current' : (i < firstOpen ? 'done' : 'locked')),
+    isCurrent: i === firstOpen,
+  }));
+}
+
+export function unitComplete(course, unit, state) {
+  return unit.lessons.every(l => state.lessonsDone[l.id]);
+}
+
+export const canStartLesson = state => state.hearts > 0;
+export { dayKey };

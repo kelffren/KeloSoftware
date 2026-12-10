@@ -1,4 +1,216 @@
-import { mountLingo } from './ui.mjs';
-let storage; try { storage = localStorage; storage.getItem('x'); } catch { storage = { getItem: () => null, setItem() { throw Error('no storage'); } }; }
-if (window.parent !== window) document.documentElement.classList.add('embedded');
-mountLingo(document.getElementById('app'), { storage, hash: true });
+// KeloLingo · main.mjs
+// Arranque y control de KeloLingo COMPLETO (ruta destino: site/lingo/main.mjs).
+// Sustituye al main.mjs anterior (que montaba la UI vieja de 2 tipos de reto):
+// carga el estado v3 (con migración desde kelo-lingo-v2/v1), enruta entre
+// pantallas, corre las sesiones de lección/repaso y delega todos los eventos.
+// Regla KELO de lectura activa: al acertar, la respuesta correcta se lee en voz
+// alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
+
+import { COURSE, ALL_EXERCISES, checkAnswer, spokenAnswer } from './content.mjs';
+import * as E from './engine.mjs';
+import * as R from './render.mjs';
+import { reactionFor, companionHTML } from './companion.mjs';
+import { speak, unlockAudio } from './audio.mjs';
+import { createSounds } from './sounds.mjs';
+
+const root = document.getElementById('app');
+const storage = (() => { try { const s = localStorage; s.getItem('x'); return s; } catch { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; } })();
+
+let state = E.loadState(storage);
+let persistent = E.saveState(storage, state);
+const save = () => { persistent = E.saveState(storage, state) && persistent; };
+const sounds = createSounds(window, { muted: () => state.muted === true });
+const exerciseById = new Map(ALL_EXERCISES.map(e => [e.id, e]));
+const lessonById = new Map(COURSE.units.flatMap(u => u.lessons.map(l => [l.id, { lesson: l, unit: u }])));
+
+let view = 'home';
+let session = null; // { queue, index, lessonId|null, practice, review, xp, errors[], attempts, correctFirst, combo }
+
+function show(html) { root.innerHTML = html; root.scrollTop = 0; const main = root.querySelector('.kl-main'); if (main) main.scrollTop = 0; }
+
+function go(name) {
+  session = null; view = name;
+  E.regenHearts(state); save();
+  const now = new Date();
+  if (name === 'home') show(R.homeHTML(state, COURSE, now));
+  else if (name === 'path') show(R.pathHTML(state, COURSE, now));
+  else if (name === 'review') show(R.reviewHTML(state, COURSE, now));
+  else if (name === 'leagues') show(R.leaguesHTML(state, now));
+  else if (name === 'missions') show(R.missionsHTML(state, now));
+  else if (name === 'shop') show(R.shopHTML(state, now));
+  try { history.replaceState(null, '', '#' + name); } catch {}
+}
+
+function startLesson(lessonId) {
+  const found = lessonById.get(lessonId); if (!found) return;
+  const { lesson, unit } = found;
+  const practice = !!state.lessonsDone[lessonId];
+  if (!practice && !E.canStartLesson(state)) { show(R.noHeartsHTML(state)); return; }
+  session = {
+    queue: lesson.exercises.map(e => e.id), index: 0, lessonId, unitId: unit.id,
+    practice, review: false, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0,
+    ui: {},
+  };
+  paintExercise();
+  speakPrompt();
+}
+
+function startReview() {
+  const ids = E.dueReviews(state).map(id => exerciseById.has(id) ? id : null).filter(Boolean).slice(0, 10);
+  if (!ids.length) { go('review'); return; }
+  session = { queue: ids, index: 0, lessonId: null, unitId: null, practice: true, review: true, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {} };
+  paintExercise();
+  speakPrompt();
+}
+
+function currentExercise() { return exerciseById.get(session.queue[session.index]); }
+
+function paintExercise(feedback = null) {
+  const ex = currentExercise();
+  const percent = session.queue.length ? (session.index / session.queue.length) * 100 : 0;
+  const head = R.lessonHeadHTML(state, percent);
+  const companion = companionHTML(reactionFor(session.index === 0 ? 'lessonStart' : 'thinking', ex.id), { size: 'sm' });
+  const lesson = session.lessonId ? lessonById.get(session.lessonId).lesson : null;
+  const tip = session.index === 0 && lesson?.tip ? `<p class="kl-tip">${R.esc(lesson.tip)}</p>` : '';
+  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check" data-action="check">Comprobar</button></div>`;
+  show(`<section class="kl-lesson">${head}<div class="kl-lesson-body">${companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, session.ui)}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
+  if (!feedback && (ex.type === 'LISTEN_SELECT' || ex.type === 'LISTEN_WRITE')) speakPrompt();
+}
+
+function speakPrompt() {
+  const ex = currentExercise(); if (!ex?.say) return;
+  speak(window, ex.say, { lang: 'en-US', onUnavailable: showVoiceWarning }).catch(() => {});
+}
+
+let voiceWarned = false;
+function showVoiceWarning() {
+  if (voiceWarned) return; voiceWarned = true;
+  const note = document.createElement('p');
+  note.className = 'kl-voice-warning'; note.setAttribute('role', 'status');
+  note.textContent = 'Este teléfono no dio voz para el audio. Revisa el volumen o prueba en otro navegador; los ejercicios escritos siguen funcionando.';
+  root.prepend(note);
+}
+
+function doCheck() {
+  const ex = currentExercise(); if (!ex) return;
+  const ui = session.ui;
+  let given, ready = true;
+  if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'LISTEN_SELECT' || ex.type === 'FILL') { given = ui.selected; if (given == null) ready = false; }
+  else if (ex.type === 'TRUE_FALSE') { given = ui.selected; if (given == null) ready = false; }
+  else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') { given = root.querySelector('[data-role="write-input"]')?.value || ''; if (!given.trim()) ready = false; }
+  else if (ex.type === 'ORDER') { given = ui.order || []; if (given.length !== ex.tokens.length) ready = false; }
+  else if (ex.type === 'MATCH') { given = Object.keys(ui.matched || {}).sort((a, b) => a - b).map(i => ui.matched[i]); if (given.length !== ex.pairs.length) ready = false; }
+  if (!ready) return;
+
+  const ok = checkAnswer(ex, given);
+  session.attempts += 1;
+  const firstTry = !(session.failedIds ??= new Set()).has(ex.id);
+  const result = E.recordAnswer(state, { ...ex, lessonId: session.lessonId }, ok, { practice: session.practice, now: new Date() });
+  session.xp += result.xpGained;
+  if (ok) {
+    session.combo += 1;
+    if (firstTry) session.correctFirst += 1;
+    sounds.correct();
+    // Lectura activa: la respuesta correcta se escucha en el momento del acierto.
+    const said = spokenAnswer(ex);
+    if (said) speak(window, said, { lang: 'en-US' }).catch(() => {});
+  } else {
+    session.combo = 0; (session.failedIds ??= new Set()).add(ex.id);
+    sounds.wrong();
+    if (!session.errors.find(e => e.id === ex.id)) session.errors.push(ex);
+    if (!session.practice) {
+      // El ejercicio fallado vuelve al final de la cola de esta sesión (mini-repaso inmediato).
+      session.queue.push(ex.id);
+    }
+  }
+  save();
+  ui.reveal = true;
+  const fb = { ok, combo: session.combo };
+  paintExercise(fb);
+  // Rellena la respuesta correcta visible en el pie cuando falló.
+  if (!ok) {
+    const slot = root.querySelector('.kl-correct-answer');
+    if (slot) slot.textContent = ex.type === 'MATCH' ? ex.pairs.map(p => `${p.en} = ${p.es}`).join(' · ')
+      : ex.type === 'TRUE_FALSE' ? (ex.answer ? 'Verdadero' : 'Falso')
+      : (ex.options?.find(o => o.correct)?.text || ex.answer || '');
+  }
+}
+
+function doNext() {
+  session.index += 1; session.ui = {};
+  if (session.index >= session.queue.length) { finishSession(); return; }
+  // Si se acabaron los corazones a mitad de lección (no práctica), se cierra con lo logrado.
+  if (!session.practice && state.hearts <= 0 && session.index < session.queue.length) { finishSession(true); return; }
+  paintExercise();
+}
+
+function finishSession(outOfHearts = false) {
+  const s = session; session = null;
+  sounds.finish();
+  let unitJustCompleted = false, gems = s.gems;
+  if (s.lessonId && !s.review) {
+    const { lesson, unit } = lessonById.get(s.lessonId);
+    const wasComplete = E.unitComplete(COURSE, unit, state);
+    const perfect = s.errors.length === 0;
+    const res = E.completeLesson(state, lesson, { perfect, practice: s.practice, now: new Date() });
+    gems += res.gemsGained;
+    unitJustCompleted = !wasComplete && E.unitComplete(COURSE, unit, state);
+    save();
+  }
+  if (s.review) { E.dailyMissions(state); save(); }
+  const total = s.queue.length ? Math.max(1, new Set(s.queue).size) : 1;
+  const accuracy = Math.round(100 * s.correctFirst / total);
+  show(R.resultHTML(state, {
+    lessonId: s.lessonId || 'review', practice: s.practice, xp: s.xp, gems,
+    accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted,
+  }, new Date()));
+  if (outOfHearts) {
+    const note = document.createElement('p');
+    note.className = 'kl-voice-warning'; note.textContent = 'La sesión se cerró porque te quedaste sin corazones. Lo ganado ya quedó guardado.';
+    root.prepend(note);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Delegación de eventos
+// ---------------------------------------------------------------------------
+
+root.addEventListener('click', ev => {
+  unlockAudio(window);
+  const btn = ev.target.closest('[data-action]'); if (!btn || btn.disabled) return;
+  const action = btn.dataset.action;
+  if (action === 'go') go(btn.dataset.view);
+  else if (action === 'start-lesson') startLesson(btn.dataset.lesson);
+  else if (action === 'start-review') startReview();
+  else if (action === 'exit-lesson') { session = null; go('path'); }
+  else if (action === 'listen') speakPrompt();
+  else if (action === 'check') doCheck();
+  else if (action === 'next') doNext();
+  else if (action === 'pick') { session.ui.selected = Number(btn.dataset.index); session.ui.reveal = false; paintExercise(); }
+  else if (action === 'pick-tf') { session.ui.selected = btn.dataset.value === 'true'; paintExercise(); }
+  else if (action === 'pick-token') { (session.ui.order ??= []).push(Number(btn.dataset.token)); paintExercise(); }
+  else if (action === 'unpick-token') { session.ui.order = (session.ui.order || []).filter(i => i !== Number(btn.dataset.token)); paintExercise(); }
+  else if (action === 'match-left') { session.ui.matchSel = Number(btn.dataset.index); paintExercise(); }
+  else if (action === 'match-right') {
+    if (session.ui.matchSel == null) return;
+    const ex = currentExercise(); const left = session.ui.matchSel;
+    if (ex.pairs[left].es === btn.dataset.value) { (session.ui.matched ??= {})[left] = btn.dataset.value; sounds.tap(); }
+    else { sounds.wrong(); }
+    session.ui.matchSel = null; paintExercise();
+  }
+  else if (action === 'claim-mission') { const r = E.claimMission(state, btn.dataset.mission); if (r.ok) sounds.chest(); save(); go('missions'); }
+  else if (action === 'claim-chest') { const r = E.claimChest(state, btn.dataset.unit); if (r.ok) sounds.chest(); save(); go('path'); }
+  else if (action === 'refill') { const r = E.refillHearts(state); if (r.ok) sounds.correct(); save(); go(view === 'shop' ? 'shop' : 'path'); }
+});
+
+root.addEventListener('keydown', ev => {
+  if (!session) return;
+  if (ev.key === 'Enter' && !ev.target.closest?.('input')) { ev.preventDefault(); root.querySelector('.kl-feedback [data-action="next"]') ? doNext() : doCheck(); }
+});
+
+// Reloj suave: regenera corazones al volver a la app.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !session) go(view); });
+
+const initial = String(location.hash || '').slice(1);
+go(['home', 'path', 'review', 'leagues', 'missions', 'shop'].includes(initial) ? initial : 'home');
+export { state };

@@ -1,0 +1,47 @@
+{
+  "task": "20261210-muse-kelolingo-completo-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-completo-01",
+  "base": "d26d838669e4329090b14ba923dc695c704ffa43",
+  "summary": "Paquete v3 instalado en site/lingo/ (10 archivos + test), legacy ui/art/css borrados, NOTICE y licencia MIT conservados; tests 25/25",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/lingo/README.md",
+    "site/lingo/audio.mjs",
+    "site/lingo/companion.mjs",
+    "site/lingo/content.mjs",
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "site/lingo/sounds.mjs",
+    "tests/kelolingo.test.mjs",
+    "site/lingo/ui.mjs (borrado)",
+    "site/lingo/art.mjs (borrado)",
+    "site/lingo/lingo.css (borrado)",
+    "docs/agent-ledger/entries/20261210-muse-kelolingo-completo-01/"
+  ],
+  "changes": [
+    "site/lingo/: index/main/content/engine reconstruidos; nuevos kelolingo.css, companion.mjs, render.mjs, audio.mjs, sounds.mjs, README.md",
+    "tests/kelolingo.test.mjs nuevo (25 pruebas)",
+    "Borrados site/lingo/ui.mjs, art.mjs, lingo.css (sin uso en v3)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "25/25 PASS; node --check OK en 7/7 módulos"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificación post-merge de blobs y Pages; prueba del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T07:10:39.000Z",
+  "previous": "b1b519638301c5a6d860082c7b1883d500f9c18f185967ccefc507712c9f4978"
+}
