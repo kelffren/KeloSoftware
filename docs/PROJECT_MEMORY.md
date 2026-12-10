@@ -745,3 +745,10 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: alumnos Academy (gratis, estreno primero = retención e inventario por delante de la liberación pública); KPI = lecciones vistas en KeloTok y comentarios «100». Coste $0. Constitucional: contenido gratuito.
 - Prueba: `node --test tests/kelotok.test.mjs` 7/7 sobre los archivos exactos del PR. Playlist «KeloTok» y renombrado de L02–L06: Buffer no expone playlists ni renombra videos ajenos a Buffer; queda para YouTube Studio (navegador).
 - Próximo paso: subir 02–10 no listados por Studio con títulos «KeloTok | tema», crear playlist «KeloTok» (15 videos), añadir T02–T10 al feed (15 total) y verificar en iPhone.
+
+## 2026-12-10 — KeloTok tanda 12M-01: entran T02 y T03 (Muse)
+- T02 «KeloTok | 5 frases para que tu jefe te respete» (`szRwbbVflTg`) y T03 «KeloTok | Excuse me vs Sorry vs I'm sorry» (`THTJ3J9K2DI`), subidos como NO LISTADOS a YouTube «kelo english» y verificados el 2026-12-10, añadidos al feed tras T01: **8 videos** (L02–L06 + T01–T03), contador efímero n/8, gestos/diseño vigente intactos, cache-bust tok-8 → tok-9.
+- Playlist «KeloTok» creada no listada (`PLJQ3HV9xbdYs`, 8 videos) y L02–L06 renombrados con prefijo «KeloTok | » en YouTube Studio (embeds intactos).
+- T04–T10 siguen pendientes por el límite diario de subidas de YouTube: verificación única del fundador o espera de 24 h; entran al feed con la misma estructura en cuanto existan sus IDs (objetivo 15). Liberación pública gradual sin cambios (15–18 dic).
+- Comprador/valor/KPI: alumnos Academy (gratis, estreno primero = retención e inventario por delante de la liberación pública); KPI = lecciones vistas en KeloTok y comentarios «100». Coste $0. Constitucional: contenido gratuito.
+- Prueba: `node --test tests/kelotok.test.mjs` 7/7 sobre los archivos exactos del PR (conteo de piezas corregido a cadenas entrecomilladas: T03 lleva comas dentro de las piezas).

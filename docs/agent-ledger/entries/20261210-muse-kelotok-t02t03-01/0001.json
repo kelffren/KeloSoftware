@@ -1,0 +1,28 @@
+{
+  "task": "20261210-muse-kelotok-t02t03-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelotok-tanda12m-t02t03",
+  "base": "eb3024417979d0707ba12992df2b02fee48e1815",
+  "summary": "KeloTok tanda 12M-01: añadir T02 (szRwbbVflTg) y T03 (THTJ3J9K2DI) no listados al feed tras T01 (8 total), cache-bust tok-9",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-t02t03-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-tanda12m-01"
+  ],
+  "next": "Editar CLIPS + test, tests 7/7, PR y merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T18:36:13.000Z",
+  "previous": null
+}
