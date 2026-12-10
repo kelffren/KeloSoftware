@@ -1,0 +1,50 @@
+{
+  "task": "20261210-muse-login-sin-solo-lugar-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/login-sin-solo-lugar",
+  "base": "d1507b7d59ca593e5b07784933e690b1c223c97c",
+  "summary": "Titular del welcome reducido a «Tu negocio.» y márgenes verticales mínimos recortados: la tarjeta del login pasa de asomar ~31pt a ~90pt en el primer pantallazo (captura real del fundador, 390×845pt)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261210-muse-login-sin-solo-lugar-01/"
+  ],
+  "changes": [
+    "site/index.html: <h1>Tu negocio,<br><i>en un solo lugar.</i></h1> -> <h1>Tu negocio.</h1> (única edición; verificado byte a byte: el archivo nuevo es el de main con solo esa sustitución; form#login conserva sha256 08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc)",
+    "site/login-fog.css: solo 2 líneas — #welcome h1 margin-top 26px->16px y #welcome>p margin-bottom 22px->14px (márgenes verticales del bloque titular/subtítulo, lo mínimo para que la tarjeta se vea con claridad)",
+    "docs/PROJECT_MEMORY.md: sección «Login: fuera «en un solo lugar» para que se vea el login» con orden, medición, valor y próximo paso"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Diff byte a byte contra main (index.html reconstruido con solo el reemplazo del h1; diff de login-fog.css)",
+      "result": "PASS",
+      "evidence": "index.html idéntico salvo el h1 (26007->25979 bytes); login-fog.css difiere en exactamente 2 líneas de márgenes; «en un solo lugar» ya no aparece en index.html"
+    },
+    {
+      "command": "sha256 del <form id=\"login\"> antes y después",
+      "result": "PASS",
+      "evidence": "08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc en ambos: formulario byte a byte intacto"
+    },
+    {
+      "command": "Simulación 390×844 (PIL) calibrada con la captura real del fundador (390×845pt)",
+      "result": "PASS",
+      "evidence": "En la captura la tarjeta empezaba a ~814pt (visibles ~31pt, solo el borde). Ahorro: línea del titular 41,3pt (39px × 1,06) + márgenes 18pt = 59pt → tarjeta a ~755pt, visibles ~90pt = padding 20 + cabecera «Acceso al equipo» 44 + ~26pt del primer campo. En el modelo PIL sin safe-area: 68pt -> 127pt visibles"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs (validate de la cadena + checkDiff contra el diff previsto)",
+      "result": "PASS",
+      "evidence": "Cadena START->FINISH válida con previous = sha256 exacto de 0001.json; checkDiff: rutas de trabajo registradas y tarea terminal"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Merge del PR a main, verificación post-merge de blobs (incl. iconos del PR #209 intactos) y de Pages; el fundador lo confirma en su iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T08:57:06.000Z",
+  "previous": "3893efed915b3ca8148c2b629230644601fb193c58134b2fa3c7dbc8b8a780dd"
+}
