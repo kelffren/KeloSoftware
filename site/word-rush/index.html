@@ -3,12 +3,12 @@
 <title>KELO Word Rush — Juega y conquista las 731</title>
 <meta name="description" content="Inglés de Nueva York jugando: escucha, toca, acierta, sube tu combo y abre el cofre. Sin gramática aburrida.">
 <!--
-  KELO Word Rush v3 (voces y arte profesionales, 2026-12-09)
+  KELO Word Rush v4 (palabra protagonista + fonética debajo, 2026-12-09)
   Voces: audios TTS pregrabados en assets/audio/ (palabra natural, palabra lenta y frase
   NYC por palabra; carga diferida, fallback a speechSynthesis si un archivo falta).
   Arte: Daniel ilustrado consistente en assets/img/daniel-{neutral,happy,wow,cheer,sleepy}.webp
   Qué es: sesión de ~90 s. Entras y juegas en <3 s: palabra nueva presentada en 5 s
-  dentro del juego (escucha → fonética española gigante → úsala) y luego rondas rápidas
+  dentro del juego (escucha → AVAILABLE gigante con a-VEI-la-bol debajo → úsala) y luego rondas rápidas
   mezcladas (oído, escena NYC, verdadero/falso, ordena la frase, jefe con barra de vida).
   Juice: Daniel reacciona, botones 3D que se hunden al touch-down, partículas, combo con
   fuego, sonido en capas con pitch por combo, háptica, cofre de recompensa variable.
@@ -49,8 +49,20 @@ box-shadow:0 6px 0 rgba(0,0,0,.45);transition:transform .05s,box-shadow .05s;let
 .ghost{background:#1b2740;color:#fff;border:2px solid #2a3c66;box-shadow:0 6px 0 #0d1526}
 .card{background:linear-gradient(165deg,#182747,#101827 62%);border:1px solid #2a3c66;border-radius:26px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop .32s cubic-bezier(.2,1.4,.4,1)}
 .kicker{color:#FFD43B;font-size:12px;font-weight:950;letter-spacing:.16em}
-.phon{font-size:clamp(54px,16vw,82px);font-weight:950;color:#FFD43B;text-align:center;margin:8px 0 0;line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.35)}
-.word{text-align:center;font-size:27px;font-weight:900;letter-spacing:.16em;color:#c9d6e4}
+/* Palabra protagonista: primero cómo se ESCRIBE (grande, blanca), debajo cómo SUENA (fonética ES dorada) */
+.word{text-align:center;font-size:clamp(38px,11.5vw,62px);font-weight:950;letter-spacing:.03em;color:#fff;line-height:1.05;margin:10px 0 0;text-shadow:0 6px 0 rgba(0,0,0,.35);overflow-wrap:anywhere}
+.phon{font-size:clamp(28px,8.5vw,42px);font-weight:950;color:#FFD43B;text-align:center;margin:4px 0 0;line-height:1.1}
+.wordhead{text-align:center}
+.wordhead .word{font-size:clamp(32px,9.5vw,48px)}
+.wordhead .phon{font-size:clamp(22px,6.5vw,30px)}
+.opt-word{display:block;font-size:21px;font-weight:950;letter-spacing:.04em;line-height:1.15}
+.opt-phon{display:block;color:#FFD43B;font-size:16px;font-weight:850;margin-top:2px}
+.opt-mean{color:#9fb3c8;font-weight:700}
+.map .chips,.map .kicker{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{background:#141f38;border:1px solid #2a3c66;border-radius:13px;padding:8px 12px;text-align:center}
+.chip b{display:block;font-size:15px;letter-spacing:.04em}
+.chip span{color:#FFD43B;font-size:13px;font-weight:850}
 .mean{text-align:center;font-size:25px;margin:10px 0 2px}.mean b{color:#2ee6a8}
 .scene{background:#0e1830;border:1px solid #22345c;border-radius:18px;padding:15px;margin:14px 0 4px;line-height:1.45}
 .scene .en{font-size:20px;font-weight:700}.scene .ph{color:#FFD43B;font-size:18px;margin-top:4px;font-weight:800}.scene .es{color:#9fb3c8;margin-top:4px}
@@ -102,7 +114,7 @@ h1{font-size:40px;line-height:1;margin:14px 0 8px;letter-spacing:-.02em}h1 span{
 <script>
 const W=[
 ["because","bi-KOZ","porque","Calle","I'm late because the train is slow.","aim LEIT bi-KOZ da TREIN is SLOU","Llego tarde porque el tren va lento."],
-["actually","AK-chu-a-li","en realidad","Trabajo","Actually, I work on Saturdays.","AK-chu-a-li, ai UORK on SA-ter-deis","En realidad, trabajo los sábados."],
+["actually","AK-chu-li","en realidad","Trabajo","Actually, I work on Saturdays.","AK-chu-li, ai UORK on SA-ter-deis","En realidad, trabajo los sábados."],
 ["available","a-VEI-la-bol","disponible","Trabajo","I'm available tomorrow.","aim a-VEI-la-bol tu-MO-rou","Estoy disponible mañana."],
 ["appointment","a-POINT-ment","cita","Salud","I have an appointment at three.","ai jav an a-POINT-ment at zri","Tengo una cita a las tres."],
 ["schedule","SKE-yul","horario","Trabajo","What's your schedule this week?","uats yor SKE-yul dis uiik","¿Cuál es tu horario esta semana?"],
@@ -209,6 +221,12 @@ function react(mood){ const d=document.getElementById('daniel'); if(!d)return;
 function shuffle(a){ return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
 function others(w,n){ return shuffle(W.filter(x=>x!==w)).slice(0,n||3); }
 function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+// Bloque protagonista reutilizable: ESCRITURA correcta grande + fonética española debajo.
+function wordHead(w){ return '<div class="wordhead"><div class="word">'+w[0].toUpperCase()
+  +'</div><div class="phon">'+w[1]+'</div></div>'; }
+// Etiqueta de opción en dos líneas: palabra en inglés + fonética (y significado opcional).
+function optLabel(o,mean){ return '<span class="opt-word">'+o[0].toUpperCase()+'</span>'
+  +'<span class="opt-phon">'+o[1]+(mean?' <span class="opt-mean">· '+o[2]+'</span>':'')+'</span>'; }
 function nextWord(){ const i=W.findIndex(w=>!S.done.includes(w[0])); return i<0?Math.floor(Math.random()*W.length):i; }
 
 // ---- Sesión: palabra foco + rondas rápidas mezcladas ----
@@ -225,6 +243,9 @@ function home(){
         const tot=W.filter(w=>w[3]===z).length, dn=W.filter(w=>w[3]===z&&S.done.includes(w[0])).length;
         return '<div class="zone"><b>'+e+' '+z+'</b><small>'+dn+'/'+tot+' en este mazo</small>'
           +'<div class="bar"><i style="width:'+(tot?dn/tot*100:0)+'%"></i></div></div>';}).join('')
+    +(S.done.length? '<div class="kicker" style="margin-top:16px">🏆 TU COLECCIÓN</div><div class="chips">'
+      +W.filter(w=>S.done.includes(w[0])).map(w=>'<div class="chip"><b>'+w[0].toUpperCase()
+      +'</b><span>'+w[1]+'</span></div>').join('')+'</div>' : '')
     +'<div class="zone"><b>🗺️ Tu mapa</b><small>'+S.done.length+'/731 · '+pct+'% del inglés diario</small>'
     +'<div class="bar"><i style="width:'+Math.max(2,S.done.length/731*100)+'%"></i></div></div></div>';
   hud();
@@ -273,9 +294,9 @@ function next(){
 }
 // Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
 function intro(w){
-  app.innerHTML = stage('wow','¡Palabra nueva! Escúchala… 👂','Zona '+w[3]+' · te pasa en NYC')
+  app.innerHTML = stage('wow','¡Palabra nueva! Mira cómo se escribe y escúchala… 👂','Zona '+w[3]+' · te pasa en NYC')
     +'<div class="card"><div class="kicker">✨ PALABRA NUEVA</div>'
-    +'<div class="phon">'+w[1]+'</div><div class="word">'+w[0].toUpperCase()+'</div>'
+    +wordHead(w)
     +'<div class="mean">significa <b>'+w[2]+'</b></div>'
     +'<div class="scene"><div class="kicker">🗽 EN LA CALLE SE DICE</div>'
     +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
@@ -291,7 +312,7 @@ function roundShell(mood,line,small,body){
     +'<div class="fb" id="fb"></div></div>';
 }
 function optionsHTML(opts){
-  return opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+esc(o)+'</button>').join('');
+  return opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('');
 }
 function bindOptions(opts,okIdx,why){
   document.querySelectorAll('.opt').forEach(btn=>{
@@ -331,10 +352,10 @@ function renderRound(r){
     roundShell('wow','Escucha… ¿qué palabra oíste? 👂','Toca rápido, el combo paga más',
       '<div class="kicker">👂 DE OÍDO</div>'
       +'<button class="btn green" id="hear">🔊 Escuchar</button>'
-      +optionsHTML(opts.map(o=>o[1]+'  ·  '+o[2])));
+      +optionsHTML(opts.map(o=>optLabel(o,true))));
     setTimeout(()=>speakWord(w,false),200);
     document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,true);});
-    bindOptions(opts,ok,'Era <b>'+w[1]+'</b> ('+w[0]+') = '+w[2]+'.');
+    bindOptions(opts,ok,'Era <b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'.');
     startTimer(10,()=>timeout(w));
   }
   else if(r.type==='scene'){
@@ -343,7 +364,7 @@ function renderRound(r){
     roundShell('happy','Estás en NYC. Completa la frase 🚇','Zona '+w[3],
       '<div class="kicker">🗽 ESCENA REAL</div><div class="q">'+esc(blank)
       +'<br><span style="color:#9fb3c8;font-size:17px">'+w[6]+'</span></div>'
-      +optionsHTML(opts.map(o=>o[0]+'  ('+o[1]+')')));
+      +optionsHTML(opts.map(o=>optLabel(o))));
     bindOptions(opts,ok,'<b>'+esc(w[4])+'</b><br>'+w[5]);
     startTimer(12,()=>timeout(w));
   }
@@ -352,9 +373,9 @@ function renderRound(r){
     const shown=lie?os[0][2]:w[2];
     roundShell('wow','¿Verdad o mentira? ⚡','Rápido, como en la calle',
       '<div class="kicker">⚡ VERDADERO O FALSO</div>'
-      +'<div class="q" style="text-align:center;font-size:26px"><b style="color:#FFD43B">'+w[1]+'</b> = '+shown+'</div>'
+      +wordHead(w)+'<div class="q" style="text-align:center;font-size:24px;margin-top:10px">= '+shown+' ?</div>'
       +optionsHTML(['✅ VERDAD','❌ MENTIRA']));
-    bindOptions(null,lie?1:0,'<b>'+w[1]+'</b> = '+w[2]+'. Directo, sin traducir en tu cabeza.');
+    bindOptions(null,lie?1:0,'<b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'. Directo, sin traducir en tu cabeza.');
     startTimer(7,()=>timeout(w));
   }
   else if(r.type==='order'){
@@ -364,7 +385,7 @@ function renderRound(r){
 function timeout(w){
   if(locked)return; locked=true;
   document.querySelectorAll('.opt,.tile').forEach(o=>o.disabled=true);
-  answer(false,'Era <b>'+w[1]+'</b> = '+w[2]+'. El reloj también entrena.');
+  answer(false,'Era <b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'. El reloj también entrena.');
 }
 // Ordena la frase tocando fichas (gramática por imitación, sin explicarla)
 function orderRound(w){
@@ -372,7 +393,7 @@ function orderRound(w){
   const tiles=shuffle(words.map((t,i)=>({t,i})));
   let picked=[];
   roundShell('happy','Arma la frase como un neoyorquino 🧩','Toca las fichas en orden',
-    '<div class="kicker">🧩 ORDENA LA FRASE</div>'
+    '<div class="kicker">🧩 ORDENA LA FRASE</div>'+wordHead(w)
     +'<div class="q">'+w[6]+'<br><span style="color:#FFD43B;font-size:17px">'+w[5]+'</span></div>'
     +'<div class="answer" id="ans">…</div>'
     +'<div class="tiles">'+tiles.map((t,j)=>'<button class="tile" data-j="'+j+'">'+esc(t.t)+'</button>').join('')+'</div>');
@@ -396,9 +417,9 @@ function orderRound(w){
 let bossHits=0;
 function bossIntro(w){
   bossHP=3; bossHits=0;
-  app.innerHTML=stage('wow','¡JEFE FINAL! 👑 Derríbalo con <b>'+w[1]+'</b>','3 golpes · sin piedad, con cariño')
+  app.innerHTML=stage('wow','¡JEFE FINAL! 👑 Derríbalo con <b>'+w[0].toUpperCase()+'</b>','3 golpes · sin piedad, con cariño')
     +'<div class="card center" style="text-align:center"><div style="font-size:84px">👑</div>'
-    +'<div class="phon" style="font-size:52px">'+w[1]+'</div>'
+    +wordHead(w)
     +'<button class="btn purple" id="go">¡A pelear! ⚔️</button></div>';
   tone(196,.4,'sawtooth',.12); tone(147,.5,'sawtooth',.12,.18);
   if(navigator.vibrate)navigator.vibrate([50,40,80]);
@@ -408,13 +429,13 @@ function bossRound(w){
   locked=false;
   const os=others(w,3);
   const kinds=[
-    {q:'¿Qué significa <b style="color:#FFD43B">'+w[1]+'</b>?',opts:shuffle([w,...os]),label:o=>o[2]},
-    {q:'Completa: <b>'+esc(w[4].replace(new RegExp(w[0],'i'),'______'))+'</b>',opts:shuffle([w,...os]),label:o=>o[0]},
-    {q:'¿Cómo se dice <b>'+w[2]+'</b> en la calle?',opts:shuffle([w,...os]),label:o=>o[1]},
+    {q:'¿Qué significa esta palabra?'+wordHead(w),opts:shuffle([w,...os]),label:o=>esc(o[2])},
+    {q:'Completa: <b>'+esc(w[4].replace(new RegExp(w[0],'i'),'______'))+'</b>',opts:shuffle([w,...os]),label:o=>optLabel(o)},
+    {q:'¿Cómo se dice <b>'+w[2]+'</b> en la calle?',opts:shuffle([w,...os]),label:o=>optLabel(o)},
   ];
   const k=kinds[bossHits%3], ok=k.opts.indexOf(w);
   roundShell('wow','¡Golpea, golpea! ⚔️','Jefe: '+bossHP+' ❤️ de vida',
-    '<div class="kicker">👑 JEFE FINAL · '+w[0].toUpperCase()+'</div>'
+    '<div class="kicker">👑 JEFE FINAL · '+w[0].toUpperCase()+' · '+w[1]+'</div>'
     +'<div class="bosshp"><i style="width:'+(bossHP/3*100)+'%"></i></div>'
     +'<div class="q">'+k.q+'</div>'+optionsHTML(k.opts.map(k.label)));
   document.querySelectorAll('.opt').forEach(btn=>{
@@ -453,7 +474,7 @@ function chest(early){
   if(S.last!==today){ S.streak++; S.last=today; }
   save();
   app.innerHTML=stage('happy', early?'¡Buena pelea! La palabra ya es casi tuya 💪':'¡JEFE DERROTADO! 🎉',
-      w[1]+' = '+w[2]+' · '+S.done.length+'/731 en tu mapa')
+      w[0].toUpperCase()+' · '+w[1]+' = '+w[2]+' · '+S.done.length+'/731 en tu mapa')
     +'<div class="card" style="text-align:center">'
     +'<div class="kicker">🎁 COFRE DE LA SESIÓN</div>'
     +'<div class="chest" id="chest">🎁</div>'
@@ -470,6 +491,7 @@ function chest(early){
     document.getElementById('chest').textContent='🎉';
     document.getElementById('prize').innerHTML=
       '<p style="font-size:24px;font-weight:950;color:#FFD43B">'+prize+'</p>'
+      +wordHead(w)
       +'<div class="scene" style="text-align:left"><div class="en">'+esc(w[4])+'</div>'
       +'<div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
       +'<button class="btn gold" id="again">▶ Otra sesión (90 s)</button>'
