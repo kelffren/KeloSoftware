@@ -27,7 +27,7 @@ window.MediaRecorder = class {
 };
 const FakeSR = class {
   start() {}
-  stop() { setTimeout(() => this.onresult && this.onresult({ results: [[{ transcript: 'Hello! How can I help you today?' }]] }), 20); }
+  stop() { setTimeout(() => this.onresult && this.onresult({ results: [[{ transcript: window.__fakeTranscript || 'Hello! How can I help you today?' }]] }), 20); }
 };
 Object.defineProperty(window, 'webkitSpeechRecognition', { value: FakeSR, configurable: true, writable: true });
 Object.defineProperty(window, 'SpeechRecognition', { value: FakeSR, configurable: true, writable: true });
@@ -88,8 +88,8 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Grabando… toca para parar').click()
     page.locator('.gm30-score').wait_for()
     score = int(page.locator('.gm30-score strong').inner_text())
-    assert score >= 70, f'voice score with the exact phrase must pass, got {score}'
-    assert not exam_btn.is_disabled(), 'exam unlocks with voice >= 70'
+    assert score >= 50, f'voice score with the exact phrase must pass, got {score}'
+    assert not exam_btn.is_disabled(), 'exam unlocks with voice >= 50'
     shot(page, 'gm30-day1-voice')
     exam_btn.click()
     # ——— examen sin apuntes: 3 preguntas (uso + significado + recuperación), opciones barajadas ———
@@ -104,7 +104,7 @@ with sync_playwright() as p:
     shot(page, 'gm30-day1-done')
     saved = json.loads(page.evaluate("localStorage.getItem('kelo-ganar-mas-v2')"))
     assert saved['days']['1']['done'] and saved['xp'] == 40 and len(saved['cards']) == 4, saved
-    assert saved['days']['1']['voice'] >= 70
+    assert saved['days']['1']['voice'] >= 50
     # ——— vuelta a la ruta: día 1 hecho, día 2 abierto, presión actualizada ———
     page.get_by_role('button', name='Volver a la ruta').click()
     page.get_by_role('heading', name='Tu ruta · 30 conversaciones').wait_for()
@@ -144,6 +144,42 @@ with sync_playwright() as p:
     page.get_by_role('button', name='No ice, please.').click()
     page.get_by_role('heading', name='El cajero pregunta «For here or to go?» y te lo llevas. ¿Qué respondes?').wait_for(timeout=6000)
     shot(page, 'gm30-day4-ear')
+    # ——— voz afinada v2: a los 2 fallos CON VOZ se pasa con ayuda (contexto nuevo, alumno nuevo) ———
+    ctx2 = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx2.add_init_script(FAKE_VOICE)
+    p2 = ctx2.new_page(); p2.on('pageerror', lambda e: errors.append(str(e)))
+    p2.goto(BASE + '?view=ganar-mas')
+    p2.get_by_role('heading', name='Inglés para Ganar Más', level=1).wait_for()
+    p2.locator('.gm-node.current').click()
+    p2.get_by_role('heading', name='Saludar y atender a un cliente').wait_for()
+    p2.get_by_role('button', name='Entrar en la escena').click()
+    for i in range(5):
+        p2.locator('.gm30-phrase .gm30-listen').nth(i).click()
+    p2.get_by_role('button', name='Ya las escuché: a decidir').click()
+    p2.get_by_role('button', name='Hello! How can I help you today?').click()
+    p2.get_by_role('heading', name='Repítelo en voz alta').wait_for(timeout=6000)
+    exam2 = p2.get_by_role('button', name='Al examen, sin apuntes')
+    assert exam2.is_disabled()
+    # dice OTRA frase (voz real, contenido incorrecto): puntaje bajo, intento válido, examen sigue cerrado
+    p2.evaluate("window.__fakeTranscript = 'the weather is nice in new york city'")
+    for intento in (1, 2):
+        p2.get_by_role('button', name='Grabar mi voz' if intento == 1 else 'Grabar otra vez').click()
+        p2.get_by_text('Te escucho', exact=False).wait_for()
+        p2.wait_for_timeout(1200)
+        p2.get_by_role('button', name='Grabando… toca para parar').click()
+        p2.locator('.gm30-score').wait_for()
+        sc = int(p2.locator('.gm30-score strong').inner_text())
+        assert sc < 50, f'wrong phrase must score low, got {sc}'
+        if intento == 1:
+            assert exam2.is_disabled(), 'one failed attempt does not unlock yet'
+    # tras el 2º fallo con voz: pase con ayuda, mensaje de constancia y examen abierto
+    p2.get_by_text('Pasas por constancia', exact=False).wait_for(timeout=6000)
+    assert not exam2.is_disabled(), 'after 2 spoken attempts the exam unlocks (assisted pass)'
+    saved2 = json.loads(p2.evaluate("localStorage.getItem('kelo-ganar-mas-v2')"))
+    assert saved2['days']['1'].get('voiceAssisted') is True, saved2
+    assert any(c.get('priority') and c['day'] == 1 for c in saved2['cards']), saved2
+    shot(p2, 'gm30-day1-voice-assisted')
+    ctx2.close()
     # ——— arreglo del solape título/subtítulo en la ficha de curso ———
     page.goto(BASE)
     page.get_by_role('heading', name='Explorar', level=1).wait_for()
@@ -157,4 +193,4 @@ with sync_playwright() as p:
     shot(page, 'gm30-course-detail-fixed')
     ctx.close(); b.close()
     assert not errors, errors
-print('PASS ganar-mas premium 390x844: course hero + pressure + 30 nodes, day 1 full flow (scene/listen/timed decision/voice gate >=70/exam), XP+SRS saved, day 2 unlocked, title overlap fixed')
+print('PASS ganar-mas premium 390x844: course hero + pressure + 30 nodes, day 1 full flow (scene/listen/timed decision/voice gate >=50/exam), XP+SRS saved, day 2 unlocked, assisted voice pass after 2 spoken attempts, title overlap fixed')

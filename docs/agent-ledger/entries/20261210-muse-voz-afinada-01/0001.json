@@ -1,0 +1,33 @@
+{
+  "task": "20261210-muse-voz-afinada-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/voz-afinada-01",
+  "base": "010fcc3867580f12e152ec9ac5f57bc170856db8",
+  "summary": "Corrección urgente del fundador: el puntaje de voz de Ganar Más no dejaba pasar en iPhone. Diagnóstico con batería de casos (iOS sin transcripción + respaldo por audio estricto + defaults de silencio al fallar decodeAudioData), scoring v2 justo (normalización, crédito difuso, medición en vivo), umbral 70→50 y regla de pase con ayuda a los 2 fallos con voz detectada (SRS prioritario).",
+  "paths": [
+    "docs/KELO-INGLES-GANAR-MAS.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-days.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-premium-browser.py",
+    "docs/agent-ledger/entries/20261210-muse-voz-afinada-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-ganar-mas-premium-30"
+  ],
+  "next": "Abrir PR, mergear con tests en verde y verificar blobs post-merge + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T10:17:04.000Z",
+  "previous": null
+}

@@ -78,7 +78,27 @@ experiencia premium tipo Apple, con **auditor de calidad** y **auditor de divers
   en el mismo sitio: opciones barajadas y formatos mezclados (exigencias de la auditoría de diversión).
 - **Voz 100% local**: la grabación vive en la memoria del dispositivo (MediaRecorder), el puntaje se calcula en el
   teléfono (palabras reconocidas en el dispositivo cuando el navegador lo ofrece; si no, duración/energía/silencio) y
-  nada se sube a servidores. El puntaje es **aproximado** (umbral 70) y así se etiqueta en pantalla.
+  nada se sube a servidores. El puntaje es **aproximado** (umbral 50 desde la calibración v2, ver abajo) y así se etiqueta en pantalla.
+
+### Calibración de voz v2 (2026-12-10, corrección del fundador: «no me deja pasar»)
+
+- **Causa raíz (medida con la batería de casos de `tests/ganar-mas-30.test.mjs`)**: en iPhone, Safari no expone
+  reconocimiento de voz a la web → nunca había transcripción y todo caía al respaldo por audio, que castigaba el
+  habla natural del alumno (frase bien dicha en 4,5 s con pausas: **58**; con voz suave: **47**; si la decodificación
+  del blob fallaba, los valores por defecto eran «silencio» y la misma frase daba **6**). Umbral viejo: 70.
+- **Ajustes**: (1) la voz se mide **EN VIVO** durante la grabación (AnalyserNode sobre el micrófono), no decodificando
+  el blob a posteriori; si no se puede medir nada, beneficio de la duda acotado (55) solo con grabación real
+  (duración razonable + bytes reales), nunca para silencio comprimido (10). (2) Normalización fuerte: contracciones
+  equivalentes (I'm = I am, gonna = going to), cifras = palabras de número. (3) Crédito difuso por palabra:
+  exacta 1 · mismo sonido a oído hispano (b/v, th aproximada, h que cae: «jelo»≈«hello») 0,85 · edición ≤1 → 0,7 ·
+  edición ≤2 en palabra larga → 0,5. (4) Modo audio con meseta de duración ancha (hablar despacio también está
+  bien) y techo honesto 85. (5) **Umbral 70 → 50**.
+- **Resultado de la batería** (frase del día 1): correcta con acento 98 · correcta en iPhone en vivo 85 (antes 58/47/6) ·
+  mitad de la frase 55 (cerca del umbral, no en el suelo) · otra frase 12 · una palabra 14 · silencio 10 · ruido 33.
+- **Regla de los 2 fallos (orden del fundador)**: a los **2 intentos CON VOZ DETECTADA** en la misma frase sin llegar
+  al umbral, el alumno **pasa con ayuda** («Pasas por constancia…»), la frase queda marcada `voiceAssisted` y su
+  tarjeta SRS entra con **prioridad** y vencimiento cercano (+1 día). Silencio/ruido NO cuentan como intento:
+  no se puede pasar sin hablar. Los intentos se guardan por día en el plan (`voiceTries`).
 - **Presión visible y honesta**: «Día X de 30», cuenta atrás por día, «Ya deberías saber» acumulado, aviso de atraso
   con plan de rescate y exámenes sin apuntes que bloquean el avance hasta aprobar (con rescate guiado).
 - **Promesa honesta**: hablar en 30 días = conversar útil en los ~30 temas de tu vida (trabajo, clientes, dinero,
