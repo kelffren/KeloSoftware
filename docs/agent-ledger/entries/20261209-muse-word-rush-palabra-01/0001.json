@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-palabra-01",
+  "seq": 1,
+  "time": "2026-12-10T01:12:27Z",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/word-rush-palabra-protagonista",
+  "base": "2e171e5d4e0dd20e42c394e274d171a39b19e876",
+  "summary": "Word Rush: palabra en inglés protagonista (AVAILABLE) con fonética española debajo (a-VEI-la-bol) en todas las superficies",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-voces-arte-01/0002"
+  ],
+  "next": "Editar index.html, verificar JS y publicar PR"
+}
