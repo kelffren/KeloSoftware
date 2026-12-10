@@ -155,9 +155,15 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     buttons.forEach((button, index) => {
       const offset = circularOffset(index, position, count);
       const look = visualForOffset(offset, reduced);
-      const x = offset * slot;
-      button.style.transform = `translate3d(${x}px,0,${look.z}px) rotateY(${look.rotate}deg) scale(${look.scale})`;
+      const angle = look.rotate * Math.PI / 180;
+      const radius = 210;
+      const x = reduced ? offset * slot : Math.sin(angle) * radius;
+      const z = reduced ? 0 : Math.max(0, Math.cos(angle) * radius - radius + 52);
+      const y = reduced ? 0 : (1 - Math.cos(angle)) * 14;
+      const pop = Math.abs(offset) < 0.45 ? 1.06 : 1;
+      button.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateY(${look.rotate}deg) scale(${look.scale * pop})`;
       button.style.opacity = String(look.opacity);
+      button.style.filter = reduced || Math.abs(offset) < 0.35 ? 'none' : 'brightness(.72)';
       button.style.visibility = look.hidden ? 'hidden' : 'visible';
       button.style.pointerEvents = look.hidden || locked ? 'none' : 'auto';
       button.style.zIndex = String(100 - Math.round(Math.abs(offset) * 10));
@@ -169,6 +175,8 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
       if (center) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
+    const tilt = reduced ? 0 : Math.max(-9, Math.min(9, velocity * 1.15));
+    viewport.style.transform = `rotateY(${tilt}deg)`;
   }
 
   function rebase() {
@@ -235,6 +243,9 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
         mode = 'idle';
         root.classList.remove('is-moving', 'is-dragging');
         caption.hidden = true;
+        root.classList.remove('is-settled');
+        void root.offsetWidth;
+        root.classList.add('is-settled');
         noteNearest();
         finishSelection();
         stopLoop();
