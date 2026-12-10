@@ -1,0 +1,30 @@
+{
+  "task": "20261210-muse-library-grupo-copy-02",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/library-grupo-copy-02",
+  "base": "024ae9b248dff036a10f6f1fb242862ee7dff9c7",
+  "paths": [
+    "site/kelobiblioteca/index.html",
+    "site/kelobiblioteca/entrega.mjs",
+    "site/kelobiblioteca/el-codigo-del-ingles/index.html",
+    "site/kelobiblioteca/el-mapa-completo/index.html",
+    "site/kelobiblioteca/el-secreto-del-ingles-rapido/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-library-grupo-copy-02/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-library-grupo-gate-01/0001"
+  ],
+  "version": 1,
+  "type": "START",
+  "summary": "Copy persuasivo KELO Library por orden del fundador: el enlace de descarga vive dentro del grupo de WhatsApp de estudiantes (para practicar entre ellos); pasos 1-2-3 visibles en landing, confirmación, FAQ y páginas de libro. Sin cambios de mecánica ni de correo.",
+  "changes": [],
+  "tests": [],
+  "next": "Editar copy, correr tests library-delivery, PR y merge a main; verificar textos servidos en GitHub Pages.",
+  "seq": 1,
+  "time": "2026-12-10T02:13:02.000Z",
+  "previous": null
+}

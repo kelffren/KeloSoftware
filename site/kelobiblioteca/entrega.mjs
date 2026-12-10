@@ -74,7 +74,7 @@ function paintForm() {
   const form = $('#leadForm'); if (!form) return;
   const h2 = form.querySelector('h2'), p = form.querySelector('p'), btn = $('#submitBtn');
   if (h2) h2.textContent = `Quiero «${current.title}» gratis`;
-  if (p) p.textContent = `Déjanos tu nombre y tu correo, únete gratis a nuestro grupo de WhatsApp y tu libro (${current.pages} páginas, PDF ligero de ${current.size} para tu teléfono) se desbloquea para descargar. Sin tarjeta y sin letra pequeña.`;
+  if (p) p.textContent = `Tu libro te espera dentro de nuestro grupo de WhatsApp: un grupo de estudiantes como tú, que practican inglés entre ellos todos los días. Deja tu nombre y tu correo, únete gratis y, en cuanto entres, te sale el enlace para descargar tu libro (${current.pages} páginas, PDF ligero de ${current.size} para tu teléfono). Sin tarjeta y sin letra pequeña.`;
   if (btn) btn.textContent = 'QUIERO MI LIBRO GRATIS';
   const cover = document.querySelector('.book3d img.cover');
   if (cover && current.cover) { cover.src = current.cover; cover.alt = `Portada de ${current.title}`; }
@@ -118,8 +118,8 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
   const mailLine = emailStatus === 'sent'
     ? `📩 También te escribimos a <b>${esc(email)}</b>. Si no lo ves, revisa Spam y Promociones.`
     : emailStatus === 'failed'
-    ? `El correo a <b>${esc(email)}</b> no salió esta vez, pero no pasa nada: únete al grupo aquí arriba y tu descarga se desbloquea en esta misma página.`
-    : `Únete al grupo aquí arriba y tu descarga se desbloquea en esta misma página.`;
+    ? `El correo a <b>${esc(email)}</b> no salió esta vez, pero no pasa nada: tu enlace está dentro del grupo, aquí arriba. Únete y al volver ya lo tienes.`
+    : `Tu enlace de descarga está dentro del grupo: únete aquí arriba y al volver ya lo tienes en esta misma página.`;
   const others = Object.values(BOOKS).filter(b => b.slug !== book.slug);
   c.innerHTML = `
     <div class="envelope" aria-hidden="true">🎁</div>
@@ -129,7 +129,7 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     <a class="ent-wa" id="entWa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">💬 Unirme al grupo de WhatsApp</a>
     <div id="entGate"></div>
     <p class="ent-status" role="status">${mailLine}</p>
-    <p class="ent-status">Tu libro te espera dentro del grupo: únete gratis, vuelve a esta página y la descarga se desbloquea aquí mismo. En el grupo practicas con más gente que está aprendiendo como tú.</p>
+    <p class="ent-status">Así de simple: <b>1)</b> ya dejaste tu nombre y tu correo, <b>2)</b> únete gratis al grupo de estudiantes, <b>3)</b> en cuanto entres te sale el enlace y descargas tu libro aquí mismo. Y no entras solo por un PDF: dentro practicas inglés con estudiantes que están en lo mismo que tú, todos los días.</p>
     <div class="ent-row">
       <button class="linkbtn" id="entFix" type="button">Corregir mi correo</button>
       <button class="linkbtn" id="entResend" type="button">Reenviar el correo</button>
@@ -166,7 +166,7 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
       });
     } else {
       gate.innerHTML = '<button class="ent-locked" type="button" disabled>🔒 DESCARGAR MI LIBRO</button>' +
-        '<p class="ent-status">Primero únete al grupo con el botón verde y vuelve aquí: tu descarga se desbloquea sola.</p>';
+        '<p class="ent-status">Tu enlace está dentro del grupo: toca el botón verde, únete a los estudiantes y vuelve aquí; tu descarga se desbloquea sola.</p>';
     }
   };
   paintGate();
