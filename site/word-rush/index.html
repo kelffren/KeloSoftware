@@ -229,33 +229,38 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .chrome{position:relative;z-index:5;background:#FAF6ED;flex:none;padding-bottom:4px}
 #app{flex:1;min-height:0;overflow:auto}
 #app:has(.card.fit){display:flex;flex-direction:column;overflow:hidden}
-#app:has(.card.fit) .stage.mini{flex:none;margin:0 0 4px;gap:8px}
-#app:has(.card.fit) .kelffren{width:52px;height:70px;flex-basis:52px}
-#app:has(.card.fit) .bubble{font-size:13px;line-height:1.25;padding:8px 10px;margin:0}
-.card.fit{flex:1;min-height:0;margin:0;padding:10px 12px 8px;display:flex;flex-direction:column;overflow:hidden;border-radius:18px}
-.card.fit .hud{margin:0 0 2px;font-size:14px}
-.card.fit .pacechip{margin:0}
-.card.fit .timer{margin-bottom:6px}
-.card.fit .kicker{margin:0}
-.card.fit .word,.card.fit .wordhead .word{font-size:clamp(26px,7vw,36px);margin:2px 0 0}
-.card.fit .phon,.card.fit .wordhead .phon{font-size:clamp(15px,4.2vw,20px);margin:0}
-.card.fit .q{font-size:16px;line-height:1.25;margin:4px 0}
-.card.fit .q .hint{font-size:14px}
-.card.fit .opts{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
-.card.fit .opt{flex:1;min-height:0;margin:0;padding:8px 12px;border-radius:14px;display:flex;flex-direction:column;justify-content:center}
-.card.fit .opt-word{font-size:17px}
-.card.fit .opt-phon{font-size:13px}
-.card.fit .btn{min-height:40px;padding:8px 12px;margin-top:6px;font-size:15px;border-radius:14px}
-.card.fit .build{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
-.card.fit .answer{min-height:36px;padding:8px 10px;font-size:16px}
-.card.fit .tiles{margin:0;gap:6px}
-.card.fit .tile{min-height:36px;padding:6px 10px;font-size:15px}
-.card.fit .fb{min-height:0;margin-top:4px;font-size:13px}
-.card.fit .scene{padding:8px;margin:6px 0}
+#app:has(.card.fit) .stage{display:none}
+.wrap:has(.card.fit) .xpbar,.wrap:has(.card.fit) .xplabel{display:none}
 .wrap:has(.card.fit) .logo{font-size:15px}
-.wrap:has(.card.fit) .pill{min-height:28px;padding:3px 10px;font-size:12px}
-.wrap:has(.card.fit) .xpbar{height:4px;margin:4px 0 2px}
-.wrap:has(.card.fit) .xplabel{font-size:12px}
+.card.fit{flex:1;min-height:0;margin:0;padding:12px 14px 10px;display:flex;flex-direction:column;overflow:hidden;border-radius:18px}
+.card.fit .hud{margin:0 0 2px;font-size:15px}
+.card.fit .pacechip{margin:0}
+.card.fit .timer{margin-bottom:8px}
+.card.fit .kicker{margin:0}
+.card.fit .word,.card.fit .wordhead .word{font-size:clamp(28px,8vw,40px);margin:4px 0 0}
+.card.fit .phon,.card.fit .wordhead .phon{font-size:clamp(16px,4.5vw,22px);margin:0}
+.card.fit .mean{font-size:18px;margin:6px 0}
+.card.fit .q{font-size:17px;line-height:1.25;margin:6px 0}
+.card.fit .q .hint{font-size:14px}
+.card.fit .opts{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.card.fit .opt{flex:1 1 0;min-height:0;margin:0;padding:6px 12px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.card.fit > .btn{flex:none;min-height:40px;margin:4px 0;padding:8px 12px;font-size:15px;border-radius:14px}
+.card.fit .opt-word{font-size:clamp(15px,4vw,18px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.fit .opt-phon{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.fit .playdock{flex:none;display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.card.fit .playdock .btn,.card.fit .audiorow .btn{min-height:44px;padding:10px 12px;margin:0;font-size:16px;border-radius:14px}
+.card.fit .scene{flex:1;min-height:0;overflow:auto;margin:8px 0;padding:12px}
+.card.fit .build{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.card.fit .answer{min-height:40px;padding:8px 10px;font-size:16px}
+.card.fit .tiles{margin:0;gap:6px}
+.card.fit .tile{min-height:40px;padding:8px 12px;font-size:16px}
+.card.fit .fb{flex:none;min-height:0;margin-top:6px;font-size:14px}
+.card.fit .chest{font-size:18px;min-height:48px;cursor:pointer;font-weight:800;background:#263D30;color:#fff;border-radius:16px}
+.card.fit .bigscore{font-size:48px;margin:0}
+#app:has(.map){display:flex;flex-direction:column;overflow:hidden}
+#app:has(.map) .stage{display:none}
+#app:has(.map) .map{flex:1;min-height:0;overflow:auto;margin:8px 0}
+#app:has(.map) #play2{flex:none;margin-top:0}
 #app:has(.card) ~ .foot,#app:has(.map) ~ .foot,#app:has(.collcard) ~ .foot,#app:has(.find) ~ .foot{display:none}
 .zone .pct,.scorelabel,.bigscore{font-variant-numeric:tabular-nums}
 .zone .where{overflow-wrap:anywhere}
@@ -909,15 +914,14 @@ function next(){
 }
 // Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
 function intro(w){
-  app.innerHTML = stage('piensa','¡Palabra nueva! Mira cómo se escribe y escúchala… 👂','Vamos con '+w[3]+': '+(ZONE_TALK[w[3]]||'te pasa en NYC'))
-    +'<div class="card"><div class="kicker">PALABRA NUEVA</div>'
+  app.innerHTML = '<div class="card fit intro"><div class="kicker">PALABRA NUEVA</div>'
     +wordHead(w)
-    +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b> 🔊</div>'
+    +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b></div>'
     +'<div class="scene"><div class="kicker">'+(SAYS[w[3]]||'ASÍ SE DICE')+'</div>'
     +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
-    +'<div class="audiorow"><button class="btn green" id="hear">🔊 Escuchar</button>'
-    +'<button class="btn ghost" id="hearSlow">🐢 Lento</button></div>'
-    +'<button class="btn gold" id="go">A jugar</button></div>';
+    +'<div class="playdock"><div class="audiorow"><button class="btn green" id="hear">Escuchar</button>'
+    +'<button class="btn ghost" id="hearSlow">Lento</button></div>'
+    +'<button class="btn gold" id="go">A jugar</button></div></div>';
   setTimeout(()=>speakWord(w,false),250);
   setTimeout(()=>speakPhrase(w),1700);
   document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,false);});
@@ -1044,10 +1048,10 @@ function orderRound(w){
 let bossHits=0;
 function bossIntro(w){
   bossHP=3; bossHits=0;
-  app.innerHTML=stage('apura','¡JEFE FINAL! 👑 Derríbalo con <b>'+w[0].toUpperCase()+'</b>','Este es el jefe de '+w[3]+'. Tú puedes · 3 golpes')
-    +'<div class="card center" style="text-align:center"><div style="font-size:84px">👑</div>'
+  app.innerHTML='<div class="card fit intro"><div class="kicker">JEFE</div>'
     +wordHead(w)
-    +'<button class="btn purple" id="go">¡A pelear! ⚔️</button></div>';
+    +'<p class="sub" style="text-align:center">Tres golpes con esta palabra.</p>'
+    +'<div class="playdock"><button class="btn purple" id="go">A pelear</button></div></div>';
   tone(196,.4,'sawtooth',.12); tone(147,.5,'sawtooth',.12,.18);
   if(navigator.vibrate)navigator.vibrate([50,40,80]);
   document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); bossRound(w); },{once:true});
@@ -1116,22 +1120,12 @@ function chest(early){
     earlyBad:ses?ses.earlyBad:0,lateRun:ses?ses.lateRun:0,early:!!early}); // comentario con lo que pasó DE VERDAD
   const nz=ZONES.map(z=>z[1]).find(z=>W.some(x=>x[3]===z&&!S.done.includes(x[0])));
   const farewell='Mañana seguimos'+(nz?' con '+nz:'')+'. Yo te espero aquí.';
-  app.innerHTML='<div class="stage mini">'+daniel(early?kfPick('derrota'):kfPick('victoria'))
-    +'<div class="bubble">'+comment
-    +'<small>'+w[0].toUpperCase()+' · '+w[1]+' = '+w[2]+'</small></div></div>'
-    +'<div class="card result"><div class="kicker">🏁 RESULTADO</div>'
+  app.innerHTML='<div class="card fit intro"><div class="kicker">RESULTADO</div>'
     +'<div class="bigscore">'+score+'</div>'
-    +'<div class="scorelabel">puntos de la ronda · ⭐ '+S.xp+' XP · 🔥 '+S.streak+' días de racha</div>'
-    +'<p class="sub" style="text-align:center;margin-top:8px">🎵 El juego ajustó el ritmo a ti.</p>'
-    +'<div class="kicker" style="margin-top:20px">📚 PALABRA APRENDIDA</div>'
-    +wordHead(w)
-    +'<div class="mean">significa <b>'+w[2]+'</b></div>'
-    +'<p class="casi">'+casi+'</p>'
-    +'<p class="casi">🌙 '+farewell+'</p>'
-    +'<div class="kicker" style="margin-top:18px">🎁 TU COFRE</div>'
-    +'<div class="chest" id="chest">🎁</div>'
-    +'<p class="sub" style="text-align:center">Tócalo para abrirlo. Nunca sabes qué trae…</p>'
-    +'<div id="prize"></div></div>';
+    +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+' días</div>'
+    +'<div class="scene"><p class="sub">'+comment+'</p><p class="casi">'+casi+'</p><p class="casi">'+farewell+'</p>'
+    +wordHead(w)+'<div class="mean">significa <b>'+w[2]+'</b></div></div>'
+    +'<div class="playdock"><div class="chest" id="chest">Toca el cofre</div><div id="prize"></div></div></div>';
   document.getElementById('chest').addEventListener('pointerdown',e=>{
     const roll=Math.random();
     let prize;

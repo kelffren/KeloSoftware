@@ -249,7 +249,7 @@ function openLibraryReader(){
  wrap.append(back,frame);box.append(wrap);top();
 }
 function timeRush(){mountGame('timerush','./time-rush/','TimeRush')}
-function wordRush(){mountGame('wordrush','../word-rush/?v=ui-89','WordRush',' is-word')}
+function wordRush(){mountGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word')}
 const games=new Map();
 function mountGame(id,src,title,extra=''){
  scroller.classList.add('knw-fill');
@@ -386,7 +386,7 @@ courses=validateCatalog(original);
 if(requestedView==='ganar-mas')openGanarMas();
 else render();
 lockTabs(false);
-const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=ui-89','WordRush',' is-word')};
+const warm=()=>{preloadGame('timerush','./time-rush/','TimeRush','');preloadGame('wordrush','../word-rush/?v=play-1','WordRush',' is-word')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:700});
 else setTimeout(warm,300);
 (async()=>{
