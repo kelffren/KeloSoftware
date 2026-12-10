@@ -60,16 +60,18 @@ test('embed robusto: nocookie, IFrame API, miniatura visible y pausa del resto',
   assert.ok(html.includes('playVideo()'), 'el video visible se reproduce');
 });
 
-test('la UI de Grok se conserva: Para ti, contador y acciones Oír/Lento/Otra', () => {
-  for (const marker of ['<b>Para ti</b>', "count.textContent=(index+1)+' / '+CLIPS.length",
-    'data-act="hear">Oír', 'data-act="slow">Lento', 'data-act="again">Otra',
-    'class="ava">K', 'id="sound"', 'Desliza hacia arriba']) {
-    assert.ok(html.includes(marker), 'falta: ' + marker);
-  }
+test('el short se reproduce solo, no se acaba y el siguiente se precarga', () => {
+  assert.ok(html.includes('playVideo()'), 'el visible se reproduce');
+  assert.ok(html.includes('pauseVideo()'), 'el que no se ve se pausa');
+  assert.ok(html.includes('PlayerState.ENDED'), 'al terminar pasa al siguiente');
+  assert.ok(html.includes('mount(index+1)'), 'precarga el que sigue');
+  assert.ok(html.includes('(n+CLIPS.length)%CLIPS.length'), 'el feed no tiene final');
+  assert.ok(!html.includes('data-act="hear"'), 'sin botones encima del video');
+  assert.ok(!html.includes('<button'), 'la pantalla es el video');
 });
 
-test('app.mjs sigue montando la misma ruta del KeloTok de Grok', () => {
+test('app.mjs sigue montando KeloTok', () => {
   const app = read('site/academy/app.mjs');
-  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-4'"), 'monta ./tiktok/ con cache-bust tok-4');
+  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-5'"), 'monta ./tiktok/');
   assert.ok(app.includes("{id:'tiktok',label:'KeloTok',icon:'play'}"), 'la pestaña KeloTok sigue en la barra');
 });
