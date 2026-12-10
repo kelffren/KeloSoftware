@@ -151,3 +151,31 @@
 .ac-book{display:grid;gap:8px;min-width:0;color:inherit;text-decoration:none}
 .ac-book img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:16px}
 .ac-book-note{text-align:center;color:var(--ac-muted);font-size:12px}
+
+/* «Mis cursos» (my-courses-ui.mjs): tarjetas del organizador, cifras y acciones. */
+.mc-list{display:grid;gap:12px}
+.mc-card{display:grid;gap:10px;padding:16px;border:1px solid var(--ac-line);border-radius:22px;background:var(--ac-panel)}
+.mc-card.is-hero{border-color:var(--ac-mint);box-shadow:0 18px 38px -24px #000}
+.mc-top{display:flex;gap:12px;align-items:center;min-width:0}
+.mc-cover{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#0e1316}
+.mc-copy{display:grid;gap:5px;min-width:0}
+.mc-title{font-size:18px;font-weight:700;line-height:1.2}
+.mc-badges{display:flex;gap:6px;flex-wrap:wrap}
+.mc-badge{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.mc-badge.is-free{background:#17352a;color:#7fe3b0}
+.mc-badge.is-paid{background:#3a2c10;color:#ffd27a}
+.mc-badge.is-pin{background:#26303a;color:#cfe0ea}
+.mc-badge.is-done{background:#17352a;color:#7fe3b0}
+.mc-meta{margin:0;color:var(--ac-muted);font-size:14.5px}
+.mc-pct{margin:-4px 0 0;font-size:14px;font-weight:700}
+.mc-actions{display:flex;gap:8px;align-items:center}
+.mc-actions .primary{flex:1}
+.mc-iconbtn{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--ac-line);background:transparent;color:var(--ac-muted);display:grid;place-items:center}
+.mc-iconbtn[aria-pressed="true"]{color:#ffd27a;border-color:#ffd27a}
+.mc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 2px}
+.mc-stat{display:grid;gap:2px;padding:12px 10px;border:1px solid var(--ac-line);border-radius:18px;background:var(--ac-panel);text-align:center}
+.mc-stat strong{font-size:20px;font-weight:800}
+.mc-stat span{color:var(--ac-muted);font-size:12.5px;font-weight:600}
+.mc-sortrow{display:flex;gap:10px;align-items:center;margin-top:12px}
+.mc-sortrow select{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--ac-line);background:var(--ac-panel);color:inherit;padding:0 12px;font-size:15px}
+@media(max-width:340px){.mc-stats{grid-template-columns:repeat(2,1fr)}}

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "task": "20261210-muse-academy-mis-cursos-01",
+  "seq": 2,
+  "time": "2026-12-10T09:02:29Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "75ac9ae9b190e49cff71b32e24f0501872d6ef39591b22198ca7223b94fb8b54",
+  "branch": "agent/muse/mis-cursos-01",
+  "base": "676ae68ffa2360147afb370a6e7a8a37a66a3103",
+  "summary": "«Mis cursos» queda al lado de «Explorar» en la rueda de Academy y también como primera fila de Explorar. Todo curso añadido gratis, empezado o de pago abierto aparece ahí organizado: sigue donde ibas, fijados, en curso, sin empezar y completados, con progreso real, filtros y orden.",
+  "paths": [
+    "site/academy/my-courses.mjs",
+    "site/academy/my-courses-ui.mjs",
+    "site/academy/app.mjs",
+    "site/academy/explore.mjs",
+    "site/academy/explore.css",
+    "site/academy/index.html",
+    "tests/academy-my-courses.test.mjs",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    {
+      "what": "Modelo my-courses.mjs: inscripciones en kelo-mis-cursos-v1, progreso derivado del estado real, organizador por grupos",
+      "why": "El estudiante necesitaba su propia estantería sin duplicar ni perder progreso",
+      "commit": "54225a9e6986"
+    },
+    {
+      "what": "Pantalla my-courses-ui.mjs: héroe Continuar, cifras, buscador, pestañas con conteos, orden, fijar y quitar",
+      "why": "El mejor organizador: seguir a un toque y encontrar cualquier curso en segundos",
+      "commit": "980ee7a3a60c"
+    },
+    {
+      "what": "Rueda: Mis cursos tras Explorar; altas en la ficha del curso, al abrir la primera lección y al entrar en Ganar Más",
+      "why": "Pedido del fundador: que el curso se ponga ahí solo al comprarlo/añadirlo/empezarlo",
+      "commit": "a2ead8a7117e"
+    }
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy-my-courses.test.mjs",
+      "result": "PASS",
+      "evidence": "5/5: almacenamiento, inscripción idempotente, progreso real, grupos/héroe/stats, etiquetas de actividad"
+    },
+    {
+      "command": "node --check en my-courses.mjs, my-courses-ui.mjs, app.mjs y explore.mjs",
+      "result": "PASS",
+      "evidence": "Sintaxis válida en los cuatro módulos"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-academy-mis-cursos-01/0001"
+  ],
+  "next": "Merge a main, verificación de blobs post-merge y de Pages; prueba física del fundador en iPhone."
+}
