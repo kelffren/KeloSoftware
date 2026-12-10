@@ -1,0 +1,41 @@
+{
+  "task": "20261210-muse-kelffren-alfa-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelffren-alfa-01",
+  "base": "b970ff8c4d238617b34d10e2a6edf88793cd47ac",
+  "summary": "Pack publicado en la rama y verificado blob a blob contra los archivos locales auditados: 8 clips (WebM VP9 alfa + WebP animado alfa + póster), 24 expresiones WebP alfa, base PNG/WebP, manifest y README bajo site/assets/kelffren-alfa/. Sin conexión a pantallas.",
+  "paths": [
+    "site/assets/kelffren-alfa/videos/",
+    "site/assets/kelffren-alfa/expresiones/",
+    "site/assets/kelffren-alfa/base/",
+    "site/assets/kelffren-alfa/manifest.json",
+    "site/assets/kelffren-alfa/README.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-alfa-01/"
+  ],
+  "changes": [
+    "site/assets/kelffren-alfa/videos/: 24 archivos (8 clips × WebM alfa, WebP animado alfa y póster PNG) del pack auditado 8/8",
+    "site/assets/kelffren-alfa/expresiones/: 24 WebP fijos con alfa (los PNG maestros quedan en local)",
+    "site/assets/kelffren-alfa/base/: kelffren-base.png + kelffren-base.webp del avatar 3D oficial",
+    "site/assets/kelffren-alfa/manifest.json: tamaños finales del pack",
+    "site/assets/kelffren-alfa/README.md: inventario y uso de cada formato (WebM alfa en <video>, WebP animado alfa fallback Safari/iOS, póster/base fijos)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Git Data API: SHA-1 de blob calculado en local para cada archivo y comparado con el blob creado y con el árbol de la rama (verify_branch_tree)",
+      "result": "PASS",
+      "evidence": "53 archivos comprobados en la rama; discrepancias: []; extras: []"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelolingo-v5-01"
+  ],
+  "next": "Mergear el PR a main y verificar post-merge blob a blob + que el merge solo añade la carpeta nueva; después, conectar pantalla a pantalla en tareas siguientes y prueba del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T10:37:23.000Z",
+  "previous": "d40a51ece17812d55d1db378dc2a871084e14cbe6c63add58105ef79e4284518"
+}

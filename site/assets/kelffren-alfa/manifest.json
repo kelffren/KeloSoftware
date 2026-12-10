@@ -1,0 +1,62 @@
+{
+  "clips": {
+    "anima": {
+      "webm_bytes": 424744,
+      "webp_anim_bytes": 2570902
+    },
+    "apura": {
+      "webm_bytes": 643297,
+      "webp_anim_bytes": 2465254
+    },
+    "baile": {
+      "webm_bytes": 560984,
+      "webp_anim_bytes": 2323350
+    },
+    "campeon": {
+      "webm_bytes": 222769,
+      "webp_anim_bytes": 1898740
+    },
+    "celebra": {
+      "webm_bytes": 292189,
+      "webp_anim_bytes": 1522264
+    },
+    "idle-loop": {
+      "webm_bytes": 241823,
+      "webp_anim_bytes": 3658018
+    },
+    "piensa": {
+      "webm_bytes": 293181,
+      "webp_anim_bytes": 2485268
+    },
+    "triste": {
+      "webm_bytes": 183605,
+      "webp_anim_bytes": 2450630
+    }
+  },
+  "expresiones": [
+    "kelffren-anima",
+    "kelffren-apura",
+    "kelffren-asentir",
+    "kelffren-baile",
+    "kelffren-bostezo",
+    "kelffren-campeon",
+    "kelffren-cansado",
+    "kelffren-celebra",
+    "kelffren-concentrado",
+    "kelffren-corazon",
+    "kelffren-determinado",
+    "kelffren-escucha",
+    "kelffren-explica",
+    "kelffren-fuego",
+    "kelffren-guino",
+    "kelffren-orgulloso",
+    "kelffren-piensa",
+    "kelffren-preocupado",
+    "kelffren-pulgar",
+    "kelffren-risa",
+    "kelffren-saludo",
+    "kelffren-senala",
+    "kelffren-sorprendido",
+    "kelffren-triste"
+  ]
+}
