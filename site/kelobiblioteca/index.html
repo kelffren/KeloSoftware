@@ -143,7 +143,7 @@ footer{padding:44px 22px 60px;text-align:center;color:var(--mut);font-size:13px;
       <div class="formstep">PASO 1 DE 3 · DEJA TU NOMBRE Y TU CORREO</div>
       <h2>Quiero mi libro gratis</h2>
       <p>Tu libro te espera <strong>dentro de nuestro grupo de WhatsApp</strong>: un grupo de estudiantes como tú, que practican inglés entre ellos todos los días. Deja tu nombre y tu correo, únete gratis y, en cuanto entres, te sale el enlace para descargar tu libro. Sin tarjeta y sin letra pequeña.</p>
-      <div class="steps" style="margin:18px 0 4px">
+      <div class="steps" id="formSteps" style="margin:18px 0 4px">
         <div class="step"><b>1</b><span>Deja tu nombre y tu correo aquí abajo.</span></div>
         <div class="step"><b>2</b><span>Únete al grupo de estudiantes en WhatsApp.</span></div>
         <div class="step"><b>3</b><span>Al entrar te sale el enlace: descarga tu libro y empieza a practicar.</span></div>
@@ -303,6 +303,11 @@ $$('[data-filter]').forEach(a=>a.addEventListener('click',()=>{
 //  1) Auto-scroll suave y LENTO una sola vez (~1.5 s tras cargar) hasta el
 //     formulario, con easing propio (~2.1 s). Se cancela al instante si la
 //     persona hace scroll, toca la pantalla o pulsa una tecla.
+//     DESTINO EXACTO (encuadre pedido por el fundador con captura en mano,
+//     2026-12-09): el descenso para con el bloque de pasos (#formSteps)
+//     justo bajo la cabecera fija, de modo que al terminar se vean los
+//     3 pasos + «Tu nombre» + «Tu correo» + el inicio del botón, sin
+//     esconder los pasos sobre la tarjeta ni dejar el formulario fuera.
 //  2) Al entrar el formulario en pantalla, su tarjeta pulsa el borde dorado
 //     3 veces para decir «es aquí».
 //  3) Botón fijo inferior (solo móvil) «Quiero mi libro gratis»: baja al
@@ -318,8 +323,12 @@ let userTookControl=false;
   addEventListener(ev,()=>{userTookControl=true},{passive:true}));
 function scrollToFormSlow(onArrive){
   if(!leadForm) return;
-  const r=leadForm.getBoundingClientRect();
-  const endY=scrollY + r.top - (r.height < innerHeight-110 ? (innerHeight-r.height)/2 : 84);
+  // Ancla: el bloque de pasos dentro de la tarjeta (si faltara, la tarjeta).
+  // Offset: alto real de la cabecera fija (.top) + 10 px de aire, para que
+  // el paso 1 quede justo bajo la cabecera como en la captura del fundador.
+  const anchor=$('#formSteps')||leadForm, r=anchor.getBoundingClientRect();
+  const headerH=document.querySelector('.top')?.offsetHeight||64;
+  const endY=Math.max(0, scrollY + r.top - (headerH + 10));
   const startY=scrollY, startT=performance.now(), dur=2100;
   (function frame(t){
     if(userTookControl) return; // la persona mandó: no pelear con ella
