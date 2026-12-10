@@ -15,7 +15,7 @@ button{font:inherit;cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.55}
 
 /* Barra superior y navegación */
-.kl-top{flex:none;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(250,246,237,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.kl-top{flex:none;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(250,246,237,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .kl-logo{font-weight:900;letter-spacing:.06em;color:var(--ink)}
 .kl-logo em{font-style:normal;color:var(--gold)}
 .kl-stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -120,8 +120,20 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .kl-match-item{border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px;font-weight:600;color:var(--ink);text-align:left}
 .kl-match-item.is-selected{border-color:var(--gold);background:var(--gold-soft)}
 .kl-match-item.is-matched{opacity:.45}
-.kl-lesson-foot{display:flex;justify-content:flex-end}
-.kl-check{min-width:180px}
+.kl-step{font-size:12px;font-weight:800;color:var(--ink-soft);white-space:nowrap}
+.kl-combo{display:inline-block;background:var(--gold);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px}
+.kl-check{width:100%}
+.kl-check.is-wait{background:#E7DFCE;color:#6F6758;border-color:#D5CBB6;border-bottom-color:#C4B89F}
+.kl-lesson-foot,.kl-feedback{position:sticky;bottom:0;z-index:4}
+.kl-lesson-foot{background:linear-gradient(transparent,var(--bg) 28%);padding:18px 0 4px}
+.kl-challenge.is-need{animation:kl-need .35s ease}
+@keyframes kl-need{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.kl-lesson.is-ok .kl-challenge{animation:kl-pop .28s ease}
+@keyframes kl-pop{from{transform:scale(.98)}to{transform:none}}
+.kl-node.is-current{box-shadow:0 0 0 6px rgba(38,61,48,.12)}
+.kl-nav-btn{min-height:48px}
+button,input{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .kl-feedback{display:grid;gap:12px;border-radius:var(--radius);padding:16px;border:1px solid var(--line)}
 .kl-feedback.is-ok{background:#EAF5EE}
 .kl-feedback.is-bad{background:#FAECEA}
@@ -148,4 +160,4 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .kl-quest{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .kl-shop-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}
 .kl-shop-item p{margin:4px 0 0}
-@media (prefers-reduced-motion: reduce){.kl-node.is-current{animation:none}.kl-bar span{transition:none}.klf-stage{animation:none}.klf-layer{transition:none}}
+@media (prefers-reduced-motion: reduce){.kl-node.is-current{animation:none}.kl-bar span,.kl-challenge.is-need,.kl-lesson.is-ok .kl-challenge{transition:none;animation:none}.klf-stage{animation:none}.klf-layer{transition:none}}

@@ -98,7 +98,7 @@ export function pathHTML(state, course, now = new Date()) {
           aria-label="${esc(s.lesson.title)}${s.state === 'done' ? ' (completada, practicar)' : s.isCurrent ? ' (actual)' : ' (bloqueada)'}">
           <span class="kl-node-icon">${icon}</span>
         </button>
-        <div class="kl-node-label"><b>${esc(s.lesson.title)}</b><span>${esc(s.lesson.scene)}</span></div>
+        <div class="kl-node-label"><b>${esc(s.lesson.title)}</b><span>${s.isCurrent ? 'Tú vas aquí' : esc(s.lesson.scene)}</span></div>
       </div>`;
     }).join('');
     return `<section class="kl-unit">
@@ -111,11 +111,12 @@ export function pathHTML(state, course, now = new Date()) {
 }
 
 /** Cabecera de lección: salir, progreso y corazones. */
-export function lessonHeadHTML(state, percent) {
+export function lessonHeadHTML(state, percent, label = '') {
   const hearts = Array.from({ length: E.MAX_HEARTS }, (_, i) => `<span class="kl-heart ${i < state.hearts ? 'is-full' : 'is-empty'}">♥</span>`).join('');
   return `<div class="kl-lesson-head">
     <button class="kl-icon-btn" data-action="exit-lesson" aria-label="Salir de la lección">✕</button>
     <div class="kl-bar" role="progressbar" aria-valuenow="${Math.round(percent)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></div>
+    ${label ? `<span class="kl-step">${esc(label)}</span>` : ''}
     <span class="kl-hearts">${hearts}</span>
   </div>`;
 }
@@ -168,6 +169,7 @@ export function feedbackHTML(result, ex) {
   return `<div class="kl-feedback ${result.ok ? 'is-ok' : 'is-bad'}">
     ${companionHTML(reaction, { size: 'sm' })}
     ${result.ok ? '<b>¡Correcto!</b>' : `<b>Casi.</b> <span>La respuesta correcta es: <strong class="kl-correct-answer"></strong></span>`}
+    ${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
     <button class="kl-btn ${result.ok ? 'kl-btn-primary' : 'kl-btn-danger'}" data-action="next">Continuar</button>
   </div>`;
 }

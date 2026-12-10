@@ -40,6 +40,7 @@ function go(name) {
   else if (name === 'missions') show(R.missionsHTML(state, now));
   else if (name === 'shop') show(R.shopHTML(state, now));
   try { history.replaceState(null, '', '#' + name); } catch {}
+  if (name === 'path') requestAnimationFrame(() => root.querySelector('.kl-node.is-current')?.scrollIntoView({ block: 'center' }));
 }
 
 function startLesson(lessonId) {
@@ -58,8 +59,11 @@ function startLesson(lessonId) {
 
 function startMemory() {
   if (!E.canStartLesson(state)) { show(R.noHeartsHTML(state)); return; }
+  let resume = 0;
+  try { resume = Number(sessionStorage.getItem('kelo.lingo.memory') || 0) || 0; } catch {}
+  if (resume < 0 || resume >= MEMORY_ROUNDS.length) resume = 0;
   session = {
-    queue: MEMORY_ROUNDS.map(round => round.id), index: 0, lessonId: null, unitId: null,
+    queue: MEMORY_ROUNDS.map(round => round.id), index: resume, lessonId: null, unitId: null,
     practice: true, review: false, memory: true, xp: 0, gems: 0, errors: [], attempts: 0, correctFirst: 0, combo: 0, ui: {},
   };
   paintExercise();
@@ -75,16 +79,29 @@ function startReview() {
 
 function currentExercise() { return exerciseById.get(session.queue[session.index]); }
 
+function answerReady() {
+  const ex = currentExercise(); if (!ex) return false;
+  const ui = session.ui;
+  if (ex.type === 'SELECT' || ex.type === 'ASSIST' || ex.type === 'LISTEN_SELECT' || ex.type === 'FILL' || ex.type === 'TRUE_FALSE') return ui.selected != null;
+  if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') return !!(ui.typed || '').trim();
+  if (ex.type === 'ORDER') return (ui.order || []).length === ex.tokens.length;
+  if (ex.type === 'MATCH') return Object.keys(ui.matched || {}).length === ex.pairs.length;
+  return false;
+}
 function paintExercise(feedback = null) {
   const ex = currentExercise();
   const percent = session.queue.length ? (session.index / session.queue.length) * 100 : 0;
-  const head = R.lessonHeadHTML(state, percent);
+  const label = `${session.index + 1} de ${session.queue.length}`;
+  const head = R.lessonHeadHTML(state, percent, label);
   const companion = companionHTML(reactionFor(session.index === 0 ? 'lessonStart' : 'thinking', ex.id), { size: 'sm' });
   const lesson = session.lessonId ? lessonById.get(session.lessonId).lesson : null;
   const tip = session.index === 0 && lesson?.tip ? `<p class="kl-tip">${R.esc(lesson.tip)}</p>` : '';
-  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check" data-action="check">Comprobar</button></div>`;
-  show(`<section class="kl-lesson">${head}<div class="kl-lesson-body">${companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, session.ui)}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
-  if (!feedback && (ex.type === 'LISTEN_SELECT' || ex.type === 'LISTEN_WRITE')) speakPrompt();
+  const ready = answerReady();
+  const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : 'Elige una respuesta'}</button></div>`;
+  show(`<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}<div class="kl-lesson-body">${companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, session.ui)}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
+  if (feedback) root.querySelector('[data-action="next"]')?.focus({ preventScroll: true });
+  else if (!feedback && (ex.type === 'LISTEN_SELECT' || ex.type === 'LISTEN_WRITE')) speakPrompt();
+  if (session.memory) { try { sessionStorage.setItem('kelo.lingo.memory', String(session.index)); } catch {} }
 }
 
 function speakPrompt() {
@@ -110,7 +127,7 @@ function doCheck() {
   else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') { given = root.querySelector('[data-role="write-input"]')?.value || ''; if (!given.trim()) ready = false; }
   else if (ex.type === 'ORDER') { given = ui.order || []; if (given.length !== ex.tokens.length) ready = false; }
   else if (ex.type === 'MATCH') { given = Object.keys(ui.matched || {}).sort((a, b) => a - b).map(i => ui.matched[i]); if (given.length !== ex.pairs.length) ready = false; }
-  if (!ready) return;
+  if (!ready) { root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
 
   const ok = checkAnswer(ex, given);
   session.attempts += 1;
@@ -121,12 +138,14 @@ function doCheck() {
     session.combo += 1;
     if (firstTry) session.correctFirst += 1;
     sounds.correct();
+    try { navigator.vibrate?.(10); } catch {}
     // Lectura activa: la respuesta correcta se escucha en el momento del acierto.
     const said = spokenAnswer(ex);
     if (said) speak(window, said, { lang: 'en-US' }).catch(() => {});
   } else {
     session.combo = 0; (session.failedIds ??= new Set()).add(ex.id);
     sounds.wrong();
+    try { navigator.vibrate?.([12, 36, 12]); } catch {}
     if (!session.errors.find(e => e.id === ex.id)) session.errors.push(ex);
     if (!session.practice) {
       // El ejercicio fallado vuelve al final de la cola de esta sesión (mini-repaso inmediato).
@@ -156,6 +175,7 @@ function doNext() {
 
 function finishSession(outOfHearts = false) {
   const s = session; session = null;
+  if (s.memory) { try { sessionStorage.removeItem('kelo.lingo.memory'); } catch {} }
   sounds.finish();
   let unitJustCompleted = false, gems = s.gems;
   if (s.lessonId && !s.review) {
@@ -193,7 +213,11 @@ root.addEventListener('click', ev => {
   else if (action === 'start-lesson') startLesson(btn.dataset.lesson);
   else if (action === 'start-review') startReview();
   else if (action === 'start-memory') startMemory();
-  else if (action === 'exit-lesson') { session = null; go('path'); }
+  else if (action === 'exit-lesson') {
+    if (session && session.index > 0 && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.setAttribute('aria-label', 'Salir de verdad'); btn.textContent = '?'; return; }
+    const back = session?.memory ? 'home' : 'path';
+    session = null; go(back);
+  }
   else if (action === 'listen') speakPrompt();
   else if (action === 'check') doCheck();
   else if (action === 'next') doNext();
@@ -214,8 +238,23 @@ root.addEventListener('click', ev => {
   else if (action === 'refill') { const r = E.refillHearts(state); if (r.ok) sounds.correct(); save(); go(view === 'shop' ? 'shop' : 'path'); }
 });
 
+root.addEventListener('input', ev => {
+  if (!session || !ev.target.matches?.('[data-role="write-input"]')) return;
+  session.ui.typed = ev.target.value;
+  const btn = root.querySelector('[data-action="check"]');
+  if (!btn) return;
+  const ready = !!ev.target.value.trim();
+  btn.classList.toggle('is-wait', !ready);
+  btn.textContent = ready ? 'Comprobar' : 'Escribe la respuesta';
+});
+
 root.addEventListener('keydown', ev => {
   if (!session) return;
+  if (/^[1-4]$/.test(ev.key) && !ev.target.closest?.('input')) {
+    const picks = [...root.querySelectorAll('[data-action="pick"], [data-action="pick-tf"]')];
+    const hit = picks[Number(ev.key) - 1];
+    if (hit) { ev.preventDefault(); hit.click(); return; }
+  }
   if (ev.key === 'Enter' && !ev.target.closest?.('input')) { ev.preventDefault(); root.querySelector('.kl-feedback [data-action="next"]') ? doNext() : doCheck(); }
 });
 
