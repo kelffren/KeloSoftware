@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "task": "20261210-muse-ganar-mas-cine-env-01",
+  "seq": 1,
+  "time": "2026-12-10T18:07:38Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/ganar-mas-cine-envolvente-01",
+  "base": "0abefb573308296f0180c1ba8b9ef8a3261aa30a",
+  "summary": "Experiencia cinematografica envolvente de verdad en Ingles para Ganar Mas: apertura a pantalla completa con barras de cine, escena que se reproduce linea a linea con cortes de camara y subtitulos EN/ES, tu turno dentro de la pelicula (voz local intacta), decision congelada con consecuencia actuada, creditos de cierre y ambiente sonoro local con mute. Orden pedagogico explicar primero intacto (0 violaciones).",
+  "paths": [
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-cine.mjs",
+    "site/academy/ganar-mas-premium.css",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-cine.test.mjs",
+    "docs/GANAR-MAS-AUDITORIA.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-ganar-mas-cine-env-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-ganar-mas-ui-pro-02/0002",
+    "20261210-muse-ganar-mas-explica-01/0002"
+  ],
+  "next": "Implementar escenario persistente + escena reproducible, auditor cinematografico en Chromium 390x844, suite en verde, PR y merge tras verificacion."
+}
