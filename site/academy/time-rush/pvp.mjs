@@ -100,6 +100,41 @@ function speak(text) {
   } catch { /* algunos navegadores no traen voces: se puede seguir jugando */ }
 }
 
+// --- Lectura activa al acierto (regla del fundador 2026-12-09 23:38) ---------
+// Al acertar, el cliente lee la respuesta correcta en voz alta en ese instante:
+// clip de la KELO Audio Library (site/kelo-audio/, por slug de la palabra EN)
+// si el manifiesto lo marca «generated»; si no, voz del navegador en el idioma
+// correcto. Solo presentación local: NO toca la autoridad del servidor, los
+// puntajes ni el reloj de la batalla (del servidor). Respeta el mute del duelo.
+let pvpManifest = null, pvpManifestTried = false;
+function loadPvpManifest() {
+  if (pvpManifestTried) return; pvpManifestTried = true;
+  fetch(new URL('../../kelo-audio/manifest.json', import.meta.url))
+    .then(r => (r.ok ? r.json() : null)).then(m => { pvpManifest = m; }).catch(() => {});
+}
+/** Devuelve los ms estimados de lectura para dar tiempo a escucharla en el feedback. */
+function readCorrectAloud(text, lang, enText) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean).length || 1;
+  const estMs = Math.min(2400, Math.max(650, 350 + words * 420));
+  if (S.muted || !text) return estMs;
+  const slug = (() => { const t = String(enText || '').trim().toLowerCase().replace(/[.!?¡!¿"“”]/g, ''); return /^[a-z][a-z'-]*$/.test(t) ? t : null; })();
+  const clip = slug && pvpManifest?.words?.[slug]?.audio ? (lang === 'en' ? pvpManifest.words[slug].audio.en : pvpManifest.words[slug].audio.es) : null;
+  if (clip?.status === 'generated' && clip.path) {
+    try { const a = new Audio(new URL('../../kelo-audio/' + clip.path, import.meta.url)); a.play().catch(() => speakLang(text, lang)); return estMs; } catch { /* cae a voz del navegador */ }
+  }
+  speakLang(text, lang);
+  return estMs;
+}
+function speakLang(text, lang) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === 'en' ? 'en-US' : 'es-ES';
+    u.rate = 0.95;
+    speechSynthesis.speak(u);
+  } catch { /* sin voces se sigue jugando */ }
+}
+
 // --- Red ---------------------------------------------------------------------
 /**
  * Llama a la API. Render (free tier) puede tardar en despertar: timeout
@@ -437,6 +472,7 @@ function renderQuestion(view) {
     </div>`;
   const fb = $('[data-feedback]');
   if (fb) { fb.textContent = ''; fb.className = 'pvp-feedback'; }
+  loadPvpManifest(); // manifiesto de la KELO Audio Library, para la lectura activa al acierto
   if (q.listen) speak(q.prompt);
 }
 
@@ -456,7 +492,13 @@ async function answer(optionIndex, qIndex, btn) {
       else b.classList.add('dim');
     });
     const fb = $('[data-feedback]');
+    let readMs = 0;
     if (r.ok) {
+      // Lectura activa al acierto: leer la correcta en voz alta mientras queda resaltada (solo cliente).
+      const q = S.view?.question;
+      const correctBtn = S.overlay.querySelectorAll('.pvp-option')[r.correctIndex];
+      if (correctBtn) correctBtn.classList.add('reading');
+      if (q?.options?.[r.correctIndex]) readMs = readCorrectAloud(q.options[r.correctIndex], q.mode === 1 ? 'en' : 'es', q.mode === 1 ? q.options[r.correctIndex] : q.prompt);
       if (fb) { fb.textContent = `¡Correcto! +${r.points}${r.comboBonus ? ' 🔥 bonus de combo' : ''}`; fb.className = 'pvp-feedback good'; }
       if (r.comboBonus) sndCombo(); else sndCorrect();
       vibrate(30);
@@ -471,7 +513,7 @@ async function answer(optionIndex, qIndex, btn) {
       S.view.you.hits = r.hits;
       updateHud(S.view);
     }
-    const wait = r.ok ? 650 : 1300; // tiempo de ver el acierto/error
+    const wait = r.ok ? Math.max(650, readMs) : 1300; // acierto: tiempo de ver Y escuchar la lectura; error: 1300
     S.feedbackUntil = Date.now() + wait;
     setTimeout(() => {
       S.feedbackUntil = 0;
