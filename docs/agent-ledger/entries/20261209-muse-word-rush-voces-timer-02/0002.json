@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-voces-timer-02",
+  "seq": 2,
+  "time": "2026-12-10T04:30:43Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "b5866b23f994ab3a15a1a3ba903351e3da14f3c4bf9ef4c1e5d292eaf0b67db5",
+  "branch": "agent/muse/word-rush-voces-timer-01",
+  "base": "98618a434481cdad56c3bc925fcf66476715cbfa",
+  "summary": "Conexión exacta voz↔elemento entregada en el mismo PR de la tarea -01 (sin mergear): corregidos los dos cruces (la presentación y el botón Escuchar de la ronda de oído reproducían la versión lenta; ahora suena la natural), el significado quedó conectado a su audio ES (línea «significa…» tocable en la presentación; antes speakMeaning no tenía ningún disparador) y el respaldo TTS quedó restringido a palabras pending (ruta null en la ficha): si un MP3 generated falla, aviso visible y reintento por toque, sin sustituir la voz. Correspondencia verificada elemento por elemento con muestra de palabras generated y pending.",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-word-rush-voces-timer-02/"
+  ],
+  "changes": [
+    "Presentación (intro): autoplay speakWord(w,true)→(w,false): al entrar suena en/<slug>.mp3 natural, no la lenta",
+    "Ronda de oído: botón «Escuchar» speakWord(w,true)→(w,false): natural, igual que su autoplay (antes ambos caminos se cruzaban con la lenta)",
+    "Significado conectado: la línea «significa…» de la presentación es tocable (#meanTap → speakMeaning) y dispara es/<slug>.mp3; speakMeaning existía pero ningún elemento lo llamaba",
+    "playVoice ya no cae a TTS ante un error de archivo: el respaldo speechSynthesis solo se usa cuando la ruta de la ficha viene en null (palabra pending en el manifiesto); error en MP3 generated → voiceWarn() visible + botón latiendo para reintentar",
+    "Tabla de conexión voz↔elemento documentada en la cabecera del archivo y junto a speakWord/speakPhrase/speakMeaning; PROJECT_MEMORY actualizado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Arnés de correspondencia voz↔elemento en Node (words-data.js real): funciones speak* por palabra de muestra",
+      "result": "PASS",
+      "evidence": "15/15 PASS — generated «be», «the», «you»: cada una produjo exactamente sus 4 rutas en orden (en/<slug>.mp3, en/<slug>-slow.mp3, en/<slug>-phrase.mp3, es/<slug>.mp3), sin cruces entre palabras ni elementos y con cero TTS"
+    },
+    {
+      "command": "Arnés de correspondencia: flujo UI real de la presentación de «be»",
+      "result": "PASS",
+      "evidence": "al entrar suena en/be.mp3 (natural) → botón Lento en/be-slow.mp3 → tocar «significa…» es/be.mp3 → botón Escuchar en/be.mp3 → frase-escena en/be-phrase.mp3"
+    },
+    {
+      "command": "Arnés de correspondencia: pending «pound» y generated con MP3 caído",
+      "result": "PASS",
+      "evidence": "pending: cero MP3 intentados y 4 TTS con texto/idioma exactos de su ficha (palabra EN, frase EN «A pound of rice, please.», significado ES «libra (peso); golpear»); generated con archivo caído: cero TTS y aviso visible con botón latiendo"
+    },
+    {
+      "command": "Regresión: arnés de audio v6.1 y arnés de flujo completo",
+      "result": "PASS",
+      "evidence": "audio 12/12 PASS y flujo completo 10/10 PASS con el código final (una corrida intermedia del arnés de flujo marcó 2 fallos por su propia aleatoriedad en rondas de repaso; dos corridas completas posteriores, 10/10)"
+    },
+    {
+      "command": "node --check del script final",
+      "result": "PASS",
+      "evidence": "sintaxis OK"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-voces-timer-01/0002"
+  ],
+  "next": "Mismo PR que la tarea -01: revisión y merge del fundador; prueba de sonido en su iPhone tras el merge."
+}

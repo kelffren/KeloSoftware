@@ -3,6 +3,16 @@
 <title>KELO Word Rush — Juega y conquista las 721</title>
 <meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
 <!--
+  KELO Word Rush v6.1 (2026-12-09): arreglo de voces y ritmo pedido por el fundador
+  tras probar v6 en su iPhone — respaldo de voz del dispositivo robusto (precarga de
+  voces, voz explícita por idioma, un solo reintento por fallo y aviso visible si el
+  equipo no da voz) y temporizadores +50% (escucha 10→15 s, escena 12→18 s,
+  Conexión voz↔elemento (orden del fundador): presentación/oído → en/<slug>.mp3,
+  botón lento → en/<slug>-slow.mp3, frase-escena → en/<slug>-phrase.mp3,
+  significado (toca la línea «significa…») → es/<slug>.mp3; respaldo TTS solo
+  cuando la palabra sigue pending en el manifiesto (su ruta viene en null).
+  verdadero/falso 7→11 s, ordena 18→27 s, jefe 9→14 s; siguiente tarjeta 0,8→1,2 s;
+  el reloj se pausa mientras suena un audio). Solo código: datos y audios intactos.
   KELO Word Rush v6 (rediseño UI Apple aprobado por el fundador 2026-12-09: una idea por
   pantalla — Inicio/Mapa/Partida/Resultado/Colección — fondo crema, un acento por zona,
   dorado solo para fonética y recompensas. Misma lógica, datos y progreso que v5.)
@@ -56,6 +66,10 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 .btn{display:block;width:100%;border:0;border-radius:20px;padding:18px;min-height:56px;font-size:19px;font-weight:800;cursor:pointer;margin-top:12px;letter-spacing:.01em;box-shadow:0 4px 14px rgba(31,27,10,.10);transition:transform .22s cubic-bezier(.2,1.4,.4,1),box-shadow .22s}
 .btn:active,.btn.down{transform:scale(.98)}
 .gold{background:#263D30;color:#fff}
+.btn.attn{animation:attn 1s ease-in-out infinite}
+@keyframes attn{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.mean.tap{cursor:pointer}
+.voicenote{margin-top:12px;background:#FFF4D6;color:#7A5200;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
 .green{background:#E9F3EC;color:#1D5C3A;box-shadow:none}
 .purple{background:#F0EBFA;color:#4A2E8F;box-shadow:none}
 .ghost{background:#fff;color:#161A21;border:1.5px solid #E7DFC9;box-shadow:none}
@@ -194,29 +208,81 @@ function hud(){
   document.getElementById('xpfill').style.width=Math.max(2,S.done.length/721*100)+'%';
   document.getElementById('xplabel').textContent=S.done.length+' / 721 palabras · ⭐ '+S.xp+' XP · 💎 '+S.gems;
 }
-// ---- Voces pregrabadas (assets/audio) con fallback a la voz del dispositivo ----
-// Cada palabra tiene 3 audios: natural, lenta y frase NYC. Se cargan solo al usarse.
+// ---- Voces pregrabadas (biblioteca kelo-audio) con respaldo de voz del dispositivo ----
+// Cada ficha trae 4 rutas: palabra natural, palabra lenta, frase NYC y significado
+// en español. OJO: words-data.js trae las rutas de las 721, pero los MP3 de las
+// palabras "pending" del manifiesto aún no existen (404): por eso el respaldo TTS
+// es la voz real de la mayoría de palabras hasta que lleguen las tandas grabadas.
+// ---- Respaldo speechSynthesis robusto (iPhone/Safari) ----
+// El respaldo anterior fallaba EN SILENCIO por tres causas: (a) las voces del
+// sistema llegan tarde y getVoices() vuelve vacío en la primera llamada, (b) sin
+// voz elegida a mano algunos equipos no hablan, y (c) speak() lanzado fuera del
+// gesto del usuario (tras un setTimeout) puede quedar bloqueado sin error.
+// Solución: precarga de voces + voiceschanged, voz explícita por idioma, cancel
+// previo, UN solo respaldo por fallo y aviso visible si el equipo no da voz
+// (nada de silencio mudo: el botón queda latiendo, listo para un toque).
+let timerHeld=false; // true mientras suena un audio o habla el TTS: el reloj no castiga por escuchar
+let TTS_VOICES=[];
+function loadVoices(){ try{ TTS_VOICES=speechSynthesis.getVoices()||[]; }catch(e){} }
+if('speechSynthesis' in window){ loadVoices(); try{ speechSynthesis.onvoiceschanged=loadVoices; }catch(e){} }
+function pickVoice(lang){ // voz real del idioma si el equipo la tiene
+  const want=lang==='es'?['es-us','es-mx','es-es','es']:['en-us','en'];
+  for(const w of want){ const v=TTS_VOICES.find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(w)); if(v)return v; }
+  return null;
+}
+function voiceWarn(){
+  const b=document.getElementById('hear'); if(b)b.classList.add('attn');
+  let n=document.getElementById('voicenote');
+  if(!n){ const card=document.querySelector('.card'); if(!card)return;
+    n=document.createElement('div'); n.id='voicenote'; n.className='voicenote'; card.appendChild(n); }
+  n.textContent='🔇 Este equipo no dio voz ahora. Toca «Escuchar» para oírla.';
+}
+function speakFallback(t,rate,lang){
+  lang=lang||'en';
+  try{
+    if(!('speechSynthesis' in window))return voiceWarn();
+    if(!TTS_VOICES.length)loadVoices();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang=lang==='es'?'es-US':'en-US'; u.rate=rate||0.92;
+    const v=pickVoice(lang); if(v)u.voice=v;
+    timerHeld=false;
+    u.onstart=()=>{ timerHeld=true; };
+    u.onend=()=>{ timerHeld=false; };
+    u.onerror=()=>{ timerHeld=false; voiceWarn(); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){ voiceWarn(); }
+}
 let voiceAudio=null;
-function speakFallback(t,rate){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=rate||0.92;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
-function playVoice(file,text,rate){
+function playVoice(file){
+  // La palabra tiene grabación (generated): suena SU archivo o no suena; el
+  // respaldo TTS es SOLO para palabras pending (las que traen la ruta en null).
+  // Si el archivo falla (red), aviso visible y botón listo para reintentar.
+  let settled=false;
+  const fall=()=>{ if(settled)return; settled=true; timerHeld=false; voiceWarn(); };
   try{
     if(voiceAudio){ voiceAudio.pause(); voiceAudio.currentTime=0; }
     try{ speechSynthesis.cancel(); }catch(e){}
+    timerHeld=false;
     voiceAudio=new Audio(file);
     voiceAudio.preload='auto';
-    voiceAudio.onerror=()=>speakFallback(text,rate);
+    voiceAudio.addEventListener('playing',()=>{ timerHeld=true; });
+    voiceAudio.addEventListener('ended',()=>{ timerHeld=false; });
+    voiceAudio.addEventListener('error',fall);
     const p=voiceAudio.play();
-    if(p&&p.catch)p.catch(()=>speakFallback(text,rate));
-  }catch(e){ speakFallback(text,rate); }
+    if(p&&p.catch)p.catch(fall);
+  }catch(e){ fall(); }
 }
+// CONEXIÓN VOZ↔ELEMENTO (orden del fundador): cada elemento dispara EXACTAMENTE
+// su audio de la ficha — palabra/presentación/oído → en (natural), botón lento →
+// enSlow, frase-escena → enPhrase, significado → es. Sin rutas cruzadas: la ruta
+// sale de la ficha de ESA palabra y de ESE elemento; si esa ruta es null la
+// palabra sigue pending en el manifiesto y solo entonces habla el dispositivo.
 function speakWord(w,slow){ const a=w[7]; const f=a?(slow?a.enSlow:a.en):null;
-  if(f)playVoice(AUDIO_BASE+f,w[0],slow?0.62:0.95); else speakFallback(w[0],slow?0.62:0.95); }
+  if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[0],slow?0.62:0.95,'en'); }
 function speakPhrase(w){ const a=w[7]; const f=a?a.enPhrase:null;
-  if(f)playVoice(AUDIO_BASE+f,w[4],0.95); else speakFallback(w[4],0.95); }
+  if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[4],0.95,'en'); }
 function speakMeaning(w){ const a=w[7]; const f=a?a.es:null;
-  if(f)playVoice(AUDIO_BASE+f,w[2],1); else { try{ const u=new SpeechSynthesisUtterance(w[2]);
-    u.lang='es-ES'; u.rate=0.95; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} } }
+  if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[2],0.95,'es'); }
 // ---- Sonido en capas: pitch sube con el combo ----
 let AC=null;
 function tone(f,d,type,g,when){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -354,7 +420,8 @@ function hudGame(){
 }
 function startTimer(sec,onOut){
   clearInterval(timer); timeLeft=sec; const total=sec; let lastTick=99;
-  timer=setInterval(()=>{ timeLeft-=0.05;
+  timer=setInterval(()=>{ if(timerHeld)return; // pausa: nadie pierde tiempo por escuchar
+    timeLeft-=0.05;
     const b=document.getElementById('tbar');
     if(b){ b.style.width=Math.max(0,timeLeft/total*100)+'%';
       if(timeLeft<3)b.classList.add('low'); }
@@ -376,16 +443,17 @@ function intro(w){
   app.innerHTML = stage('wow','¡Palabra nueva! Mira cómo se escribe y escúchala… 👂','Zona '+w[3]+' · te pasa en NYC')
     +'<div class="card"><div class="kicker">✨ PALABRA NUEVA</div>'
     +wordHead(w)
-    +'<div class="mean">significa <b>'+w[2]+'</b></div>'
+    +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b> 🔊</div>'
     +'<div class="scene"><div class="kicker">🗽 EN LA CALLE SE DICE</div>'
     +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
     +'<div class="audiorow"><button class="btn green" id="hear">🔊 Escuchar</button>'
     +'<button class="btn ghost" id="hearSlow">🐢 Lento</button></div>'
     +'<button class="btn gold" id="go">A jugar</button></div>';
-  setTimeout(()=>speakWord(w,true),250);
+  setTimeout(()=>speakWord(w,false),250);
   setTimeout(()=>speakPhrase(w),1700);
   document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,false);});
   document.getElementById('hearSlow').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,true);});
+  document.getElementById('meanTap').addEventListener('pointerdown',e=>{e.preventDefault();speakMeaning(w);});
   document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); qi++; next(); },{once:true});
 }
 function roundShell(mood,line,small,body){
@@ -425,7 +493,7 @@ function answer(ok,why,x,y){
   const c=document.getElementById('combo');
   if(c){ c.textContent='🔥 COMBO ×'+combo; c.classList.toggle('hot',combo>=3); c.style.visibility=combo>1?'visible':'hidden'; }
   qi++;
-  setTimeout(()=>{ if(hearts<=0){ chest(true); } else next(); }, ok?800:1700);
+  setTimeout(()=>{ if(hearts<=0){ chest(true); } else next(); }, ok?1200:1700);
 }
 function renderRound(r){
   const w=r.w, os=others(w,3);
@@ -436,9 +504,9 @@ function renderRound(r){
       +'<button class="btn green" id="hear">🔊 Escuchar</button>'
       +optionsHTML(opts.map(o=>optLabel(o,true))));
     setTimeout(()=>speakWord(w,false),200);
-    document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,true);});
+    document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,false);});
     bindOptions(opts,ok,'Era <b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'.');
-    startTimer(10,()=>timeout(w));
+    startTimer(15,()=>timeout(w));
   }
   else if(r.type==='scene'){
     const blank=w[4].replace(new RegExp(w[0],'i'),'______');
@@ -448,7 +516,7 @@ function renderRound(r){
       +'<br><span style="color:#9fb3c8;font-size:17px">'+w[6]+'</span></div>'
       +optionsHTML(opts.map(o=>optLabel(o))));
     bindOptions(opts,ok,'<b>'+esc(w[4])+'</b><br>'+w[5]);
-    startTimer(12,()=>timeout(w));
+    startTimer(27,()=>timeout(w));
   }
   else if(r.type==='tf'){
     const lie=Math.random()<0.5;
@@ -458,7 +526,7 @@ function renderRound(r){
       +wordHead(w)+'<div class="q" style="text-align:center;font-size:24px;margin-top:10px">= '+shown+' ?</div>'
       +optionsHTML(['✅ VERDAD','❌ MENTIRA']));
     bindOptions(null,lie?1:0,'<b>'+w[0].toUpperCase()+'</b> · '+w[1]+' = '+w[2]+'. Directo, sin traducir en tu cabeza.');
-    startTimer(7,()=>timeout(w));
+    startTimer(11,()=>timeout(w));
   }
   else if(r.type==='order'){
     orderRound(w);
@@ -544,7 +612,7 @@ function bossRound(w){
       }, good?650:1400);
     });
   });
-  startTimer(9,()=>{ if(locked)return; locked=true; combo=1; hearts--; sfxBad();
+  startTimer(14,()=>{ if(locked)return; locked=true; combo=1; hearts--; sfxBad();
     setTimeout(()=>{ hearts<=0?chest(true):bossRound(w); },900); });
 }
 // Resultado de la ronda: puntuación grande, palabra aprendida, cierre «te falta 1» y cofre variable

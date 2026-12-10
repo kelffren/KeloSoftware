@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-voces-timer-01",
+  "seq": 2,
+  "time": "2026-12-10T04:27:09Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "70f18967638ae0cd1c60dd31c33fe9c84da6f7153939fb06d32491b22e025d54",
+  "branch": "agent/muse/word-rush-voces-timer-01",
+  "base": "98618a434481cdad56c3bc925fcf66476715cbfa",
+  "summary": "Entregado en PR (sin mergear, lo decide el fundador): Word Rush v6.1 corrige las voces que no sonaban y el temporizador rápido, solo en site/word-rush/index.html. Diagnóstico: las 208 generated suenan por MP3 (832 archivos verificados en repo, muestra «be» 200 en vivo en sus 4 rutas, rutas bien construidas); las 513 pending traen audio en null y dependían al 100% de un speechSynthesis frágil que fallaba en silencio en iPhone/Safari. Respaldo TTS rehecho (precarga de voces + voiceschanged, voz explícita por idioma, cancel previo, un solo respaldo por fallo, aviso visible si el equipo no da voz) y ritmo +50% con reloj en pausa mientras suena audio. Datos, manifest y audios con SHA idénticos a main; la rama de tandas de audio (agent/muse/word-rush-audio-tanda2) no se tocó.",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-word-rush-voces-timer-01/"
+  ],
+  "changes": [
+    "Respaldo speechSynthesis robusto: loadVoices() al cargar + speechSynthesis.onvoiceschanged, pickVoice() con voz real por idioma (en-US…, es-US/MX/ES…), utterance con lang+voice explícitos, cancel() previo y rate conservado",
+    "playVoice con guarda de un solo respaldo por fallo: antes Audio.onerror y play().catch disparaban speakFallback dos veces y el segundo cancel() cortaba al primero",
+    "speakMeaning unificado sobre speakFallback con idioma 'es' (antes duplicaba el código frágil con es-ES y sin voz elegida)",
+    "Si el TTS falla o no existe: voiceWarn() muestra aviso visible en la tarjeta y deja el botón «Escuchar» latiendo (clase .attn) listo para un toque — nada de silencio mudo; si el autoplay queda bloqueado, el botón reproduce al tocarlo",
+    "Temporizador +50% aprox.: escucha 10→15 s, escena 12→18 s, verdadero/falso 7→11 s, ordena la frase 18→27 s, jefe 9→14 s por golpe",
+    "Siguiente tarjeta tras acertar 0,8→1,2 s (answer ok?800:1700 → ok?1200:1700)",
+    "El reloj se pausa mientras suena un audio o habla el TTS (timerHeld en startTimer; playing/ended del Audio y onstart/onend del utterance): escuchar ya no castiga",
+    "Cabecera del archivo actualizada a v6.1 con el diagnóstico y los nuevos tiempos (regla de comprensión en 60 s); PROJECT_MEMORY registrado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Verificación de la biblioteca en repo (árbol git de main) y en vivo",
+      "result": "PASS",
+      "evidence": "208 generated con sus 832 MP3 presentes (624 EN + 208 ES, 0 faltantes); muestra «be»: en/be.mp3, en/be-slow.mp3, en/be-phrase.mp3 y es/be.mp3 resuelven HTTP 200 en Pages; muestra pending «pound»: en/pound.mp3 = 404 en vivo (aún no generado, lo cubren las tandas en curso)"
+    },
+    {
+      "command": "Auditoría de datos con el words-data.js real cargado en Node",
+      "result": "PASS",
+      "evidence": "721 fichas: 208 con rutas MP3 y 513 con audio {en,enSlow,enPhrase,es} en null → esas dependen al 100% del respaldo TTS; el juego construye las rutas desde la ficha (normal=en, lento=enSlow) sin error"
+    },
+    {
+      "command": "node --check del script extraído del nuevo index.html",
+      "result": "PASS",
+      "evidence": "sintaxis OK (v6.1)"
+    },
+    {
+      "command": "Arnés de audio en Node (DOM stub + words-data.js real): generated «be» y pending «pound»",
+      "result": "PASS",
+      "evidence": "12/12 PASS — generated suena por MP3 lento y frase sin tocar TTS; pending cae a UN solo utterance con lang en-US y voz en-US elegida, significado con voz es; el reloj se pausa mientras habla el TTS (timeLeft congelado) y sigue al terminar; progreso sembrado (racha 3, 120 XP) intacto"
+    },
+    {
+      "command": "Arnés de flujo completo jugable en Node",
+      "result": "PASS",
+      "evidence": "10/10 PASS — Inicio→intro→escucha→escena→verdadero/falso→ordena la frase→jefe (3 golpes)→cofre→resultado con cierre «te faltan…»; avance tras acierto medido a 1,2 s; progreso guardado con «be» dominada y racha/XP conservados"
+    },
+    {
+      "command": "Integridad frente a main por API",
+      "result": "PASS",
+      "evidence": "words-data.js SHA 98f73193 y manifest.json SHA f5122844 idénticos a main (sin tocar); ningún archivo de audio tocado; rama de tandas agent/muse/word-rush-audio-tanda2 intacta y sin PR pisado"
+    },
+    {
+      "command": "Validación de la cadena del ledger (reglas del validador oficial aplicadas a esta tarea)",
+      "result": "PASS",
+      "evidence": "START→FINISH con previous = SHA-256 exacto de 0001.json, identidad/rama/base consistentes y cierre válido. Nota: el verify global de main ya falla por un evento histórico ajeno (el FINISH de 20261209-muse-word-rush-721-audio-library-01/0002 declara un test FAIL de su época); no se editan eventos publicados."
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-ui-apple-01/0002"
+  ],
+  "next": "Revisión y merge del fundador; tras el merge, su prueba de sonido en iPhone físico es la evidencia final. Las 513 pending bajarán cuando aterricen las tandas de audio en curso (tanda 2 registrada: 408 generated / 313 pending)."
+}
