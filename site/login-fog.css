@@ -59,46 +59,79 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
 }
 .kelo-access-pill i{width:10px;height:10px;border-radius:50%;background:#2EBE6E;flex:none}
 
-/* Tarjeta del personaje: video del anfitrión, burbuja y chips flotantes */
-.kelo-char-card{position:relative;margin-top:18px}
+/* Héroe LIBRE del personaje (corrección 2026-12-10, orden del fundador tras
+   verlo en su iPhone: «se corta el movimiento… que tenga el efecto que tiene
+   Muse»): el anfitrión ya NO vive en una tarjeta. Sin borde, sin sombra de
+   caja y sin esquinas que lo atrapen; el video ocupa el ancho de la columna
+   con aspecto 4:5 (cercano a su nativo 3:4) y DOS máscaras de degradado
+   anidadas —el mismo lenguaje del héroe libre del PR #200 en los juegos—
+   disuelven sus bordes en el fondo crema de la página: la envolvente
+   (.kelo-char-media) funde los laterales y el propio video funde arriba y
+   abajo, así la calle de NYC se mezcla con la pantalla y el personaje
+   parece estar EN la página, no dentro de una caja. Al ser máscaras
+   anidadas se multiplican sin depender de mask-composite.
+   Encuadre verificado contra fotogramas reales de los clips (720×960):
+   gorro desde ~8% del alto, cara x≈36–60% / y≈8–27%, y en celebra los
+   puños llegan a y≈5% / x≈15–85%. Con 4:5 y object-position:center top la
+   escala la manda el ancho (sin recorte lateral) y el exceso vertical sale
+   por abajo —justo la zona fundida—, así la cara queda COMPLETA y con aire
+   sobre la cabeza en idle, piensa, celebra, apura y en la imagen anima. */
+.kelo-char-card{position:relative;margin-top:2px}
+.kelo-hero{position:relative}
 .kelo-char-media{
-  position:relative;border-radius:30px;overflow:hidden;background:#DCEBEA;
-  box-shadow:0 24px 48px rgba(16,42,74,.16);
+  position:relative;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);
+  mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);
 }
 .kelo-char-media video{
-  display:block;width:100%;height:min(52vw,392px);object-fit:cover;object-position:center 18%;
+  display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
+  mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
 }
 .kelo-char-media img#keloCharAnima{
-  display:block;width:100%;height:min(52vw,392px);object-fit:cover;object-position:center 18%;
+  display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
+  mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 80%,transparent 98%);
 }
 .kelo-char-media img#keloCharAnima[hidden]{display:none}
-/* Burbuja de diálogo del personaje (texto lo actualiza login-amigable.js) */
+/* Burbuja de diálogo: bloque en flujo DEBAJO del héroe, sobre el fondo de
+   la página (ya no flota dentro del video): ningún chip puede taparla y su
+   texto se lee siempre completo. La cola apunta hacia arriba, al personaje.
+   El texto lo actualiza login-amigable.js. */
 .kelo-bubble{
-  position:absolute;left:14px;right:14px;bottom:14px;
+  position:relative;margin:-12px 6px 0;
   background:#fff;color:#102A4A;border-radius:20px;
   padding:13px 18px;font-size:16.5px;font-weight:700;text-align:left;line-height:1.3;
-  box-shadow:0 10px 26px rgba(16,42,74,.18);
+  box-shadow:0 10px 26px rgba(16,42,74,.14);
 }
 .kelo-bubble::after{
-  content:"";position:absolute;left:52px;bottom:-9px;width:20px;height:20px;
-  background:#fff;transform:rotate(45deg);border-radius:0 0 5px 0;
+  content:"";position:absolute;left:52px;top:-9px;width:20px;height:20px;
+  background:#fff;transform:rotate(45deg);border-radius:4px;
 }
-/* Chips flotantes decorativos de portada (sin datos reales ni backend) */
+/* Chips flotantes decorativos de portada (sin datos reales ni backend).
+   Reposicionados con medidas para un iPhone de 390px (columna de 354px,
+   héroe de 354×442): ancho máximo 47% de la columna y escalonados en
+   vertical (31% / 36% / 62% del héroe) para no encimarse entre sí ni tapar
+   la cara (que ocupa y≈8–29% del héroe mostrado, x≈36–60%): el de mensaje
+   baja al hombro izquierdo, el de venta queda a media derecha bajo la
+   barbilla y el de alumno va sobre la calle, abajo a la izquierda. La
+   burbuja ya no está en su zona: vive debajo del héroe. */
 .kelo-chip{
-  position:absolute;z-index:3;display:flex;align-items:center;gap:9px;
-  background:rgba(255,255,255,.96);border-radius:18px;padding:9px 14px 9px 11px;
+  position:absolute;z-index:3;display:flex;align-items:center;gap:8px;
+  max-width:47%;box-sizing:border-box;
+  background:rgba(255,255,255,.96);border-radius:18px;padding:8px 11px 8px 9px;
   box-shadow:0 12px 28px rgba(16,42,74,.16);text-align:left;pointer-events:none;
   opacity:0;animation:kelo-chip-in .55s ease-out forwards,kelo-chip-bob 5.2s ease-in-out infinite alternate;
 }
-.kelo-chip .dot{width:15px;height:15px;border-radius:50%;flex:none}
+.kelo-chip .dot{width:13px;height:13px;border-radius:50%;flex:none}
 .kelo-chip .dot.green{background:#2EBE6E}
 .kelo-chip .dot.gold{background:#C9A24B}
 .kelo-chip .dot.turq{background:#0E91A5}
-.kelo-chip b{display:block;font-size:14.5px;font-weight:800;color:#102A4A;line-height:1.15}
-.kelo-chip small{display:block;font-size:12px;color:#69717E;line-height:1.2;margin-top:1px}
-.kelo-chip.c1{left:-8px;top:34px;animation-delay:.8s,.8s}
-.kelo-chip.c2{right:-8px;top:104px;animation-delay:1.7s,1.7s}
-.kelo-chip.c3{left:-8px;bottom:86px;animation-delay:2.6s,2.6s}
+.kelo-chip b{display:block;font-size:13.5px;font-weight:800;color:#102A4A;line-height:1.15}
+.kelo-chip small{display:block;font-size:11px;color:#69717E;line-height:1.2;margin-top:1px}
+.kelo-chip.c1{left:-6px;top:31%;animation-delay:.8s,.8s}
+.kelo-chip.c2{right:-6px;top:36%;animation-delay:1.7s,1.7s}
+.kelo-chip.c3{left:-6px;top:62%;animation-delay:2.6s,2.6s}
 @keyframes kelo-chip-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes kelo-chip-bob{from{margin-top:0}to{margin-top:-8px}}
 @media (prefers-reduced-motion:reduce){
