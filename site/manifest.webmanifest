@@ -9,12 +9,6 @@
   "theme_color": "#087f69",
   "icons": [
     {
-      "src": "icons/kelo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
       "src": "icons/kelo-192.png",
       "sizes": "192x192",
       "type": "image/png"
