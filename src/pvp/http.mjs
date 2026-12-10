@@ -11,9 +11,10 @@
 // ANTES del guard de /api (admin), porque los invitados no tienen cuenta.
 //
 // Rutas (todas JSON, Cache-Control: no-store):
-//   POST /pvp-api/rooms                  {name, clientKey?}
-//        → {roomId, playerToken, inviteToken, expiresAt, role:'host'}
-//   GET  /pvp-api/invite/:token          → {hostName, hostAvatar, state, expiresAt}
+//   POST /pvp-api/rooms                  {name, clientKey?, mode?}
+//        → {roomId, playerToken, inviteToken, expiresAt, role:'host', mode}
+//        mode: 'battle' (default, 60 s) | 'race' (carrera, 45 s). Otro → 400.
+//   GET  /pvp-api/invite/:token          → {hostName, hostAvatar, state, mode, expiresAt}
 //   POST /pvp-api/invite/:token/join     {name, clientKey?}
 //        → {roomId, playerToken, role:'guest', hostName}
 //   GET  /pvp-api/rooms/:id/state        (Bearer playerToken) → estado completo
@@ -84,6 +85,7 @@ export function mountPvp(app, { corpus, persist, now } = {}) {
     for (const r of engine.drainResults()) {
       if (!persist) continue;
       const row = {
+        mode: r.mode ?? 'battle', // 'battle' | 'race'
         host_name: r.host.name,
         guest_name: r.guest.name,
         host_score: r.host.score,
@@ -138,7 +140,11 @@ export function mountPvp(app, { corpus, persist, now } = {}) {
   // --- Invitaciones ---------------------------------------------------------
   app.post('/pvp-api/rooms', route((req) => {
     rateLimited(req);
-    return engine.createRoom(cleanName(req.body?.name), { clientKey: cleanClientKey(req.body?.clientKey) });
+    // mode viaja tal cual: el motor lo valida ('battle'|'race', otro → 400).
+    return engine.createRoom(cleanName(req.body?.name), {
+      clientKey: cleanClientKey(req.body?.clientKey),
+      mode: typeof req.body?.mode === 'string' ? req.body.mode : undefined,
+    });
   }));
 
   app.get('/pvp-api/invite/:token', route((req) => engine.invitePreview(req.params.token)));

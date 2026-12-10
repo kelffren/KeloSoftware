@@ -1,0 +1,42 @@
+{
+  "task": "20261210-muse-time-rush-carrera-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/time-rush-carrera-01",
+  "base": "7b8498a48c98c91f8308b755bf7b3d83fa0bf4fb",
+  "summary": "Carrera implementada: 45 s, mismo mazo y arranque sincronizado, qIndex independiente, puntuación espejo de session.mjs en servidor, HUD en vivo del rival, lectura activa en ambas modalidades, nombres oficiales aplicados",
+  "paths": [
+    "docs/KELO-TIME-RUSH.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "supabase/migrations/20261210020000_pvp_matches_mode.sql",
+    "tests/pvp-race.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-time-rush-carrera-01/"
+  ],
+  "changes": [
+    "src/pvp/engine.mjs/http.mjs: mode race + puntuación Time Rush + métricas/persistencia por modalidad",
+    "site/academy/time-rush/pvp.mjs/pvp.css: selector Duelo Relámpago/Carrera, HUD carrera, lectura activa (reading.mjs)",
+    "tests/pvp-race.test.mjs: 12 pruebas nuevas; suite Duelo intacta",
+    "supabase/migrations/20261210020000_pvp_matches_mode.sql: columna mode aditiva",
+    "docs/KELO-TIME-RUSH.md: sección Carrera; PROJECT_MEMORY: registro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-engine.test.mjs tests/pvp-race.test.mjs",
+      "result": "PASS",
+      "evidence": "27/27: Duelo 15/15 sin cambios + Carrera 12/12 (puntuación exacta, SUPERNOVA, jefe, ritmos distintos mismo mazo, revancha conserva modo, HTTP mode/duration)"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador: Manual Deploy Render (activa todo), prueba Carrera con dos teléfonos",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T06:17:46.000Z",
+  "previous": "d798d6dbcd9da05600eee08a02e1f339b7d41f78bfbac1f80acd135b4307d7c7"
+}

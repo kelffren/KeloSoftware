@@ -26,6 +26,18 @@
 //                                                           │  └──────────┘ revancha
 //                                          sin señal 45 s ──▶ abandoned  (ambos votan)
 //
+// SEGUNDA MODALIDAD · CARRERA (orden del fundador, 2026-12-10):
+//   La batalla NO es la única forma de jugar. Al crear la sala se elige:
+//     · mode 'battle' (default): «Duelo Relámpago», 60 s, puntuación PvP
+//       (100 + rapidez ≤25 + combo 50/5). Lo de siempre, intacto.
+//     · mode 'race': dos Time Rush COMPLETOS en paralelo, 45 s (la duración
+//       normal de session.mjs). El servidor reparte EXACTAMENTE el mismo
+//       mazo (buildDeck) y el mismo arranque (startsAt) a los dos, pero cada
+//       jugador avanza a SU ritmo: su qIndex es independiente. La puntuación
+//       es el espejo determinista de session.mjs (ver RACE_* más abajo) y
+//       también la calcula y valida el servidor. El HUD del rival muestra
+//       puntaje, pregunta actual (qIndex) y fuego (fire).
+//
 // Uso mínimo:
 //   const engine = createPvpEngine({ corpus });       // corpus = items[]
 //   const { roomId, playerToken, inviteToken } = engine.createRoom('Ana');
@@ -42,7 +54,8 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 export const PVP_DEFAULTS = Object.freeze({
   inviteTtlMs: 15 * 60 * 1000, // la invitación caduca a los 15 min sin usar
   countdownMs: 3500,           // 3… 2… 1… ¡TIME RUSH! (con margen de red)
-  battleMs: 60 * 1000,         // duelo de 60 segundos
+  battleMs: 60 * 1000,         // Duelo Relámpago: 60 segundos
+  raceMs: 45 * 1000,           // carrera: la duración normal de Time Rush
   deckSize: 40,                // preguntas por batalla (sobran para 60 s)
   abandonMs: 45 * 1000,        // sin señal durante la batalla = abandono
   lobbyIdleMs: 5 * 60 * 1000,  // lobby abandonado por ambos = se cierra
@@ -56,6 +69,36 @@ export const PVP_DEFAULTS = Object.freeze({
     comboBonus: 50,      // …50 puntos extra
   }),
 });
+
+/** Modalidades de sala válidas. Cualquier otra se rechaza con 400. */
+export const PVP_MODES = Object.freeze(['battle', 'race']);
+
+/**
+ * Puntuación de la CARRERA: espejo determinista de session.mjs (el Time Rush
+ * de siempre), calculado en el servidor. Sin azar, para que sea justa:
+ *   · acierto = round(100 × MULT[fire]); MULT sube con el fuego (combo);
+ *   · racha NEED[fire] para subir de fuego (al subir, la racha vuelve a 0);
+ *   · perfecto +25 si responde en <1400 ms y el modo no es escucha (≠2);
+ *   · energía: cada acierto +1; al llegar a 10, +500 SUPERNOVA y energía=0;
+ *   · jefe: aparece con 100 HP al llegar a 12 respuestas; cada acierto −20;
+ *     al caer, +500;
+ *   · fallo: racha a 0 y el fuego baja un nivel (si tenía).
+ * EXCLUIDO a propósito (documentado en docs/KELO-TIME-RUSH.md): lucky ×2 y
+ * reto dorado ×2 (azar: romperían la igualdad del examen), triple +300 y
+ * escudo (en carrera v1 no hay escudo), y recuperación/repaso/memoria (eso
+ * es del modo en solitario, con la memoria personal de cada uno; en carrera
+ * ambos parten de cero y ven el mismo mazo lineal). El nivel/dificultad NO
+ * cambia el mazo: mismo examen para ambos, siempre.
+ */
+export const RACE_MULT = Object.freeze([1, 1.5, 2, 3, 4, 5]);
+export const RACE_NEED = Object.freeze([3, 3, 4, 5, 5, Infinity]);
+export const RACE_PERFECT_MS = 1400;
+export const RACE_ENERGY_MAX = 10;
+export const RACE_SUPERNOVA = 500;
+export const RACE_BOSS_AT = 12;
+export const RACE_BOSS_HP = 100;
+export const RACE_BOSS_DAMAGE = 20;
+export const RACE_BOSS_BONUS = 500;
 
 /** Mensaje exacto que ve quien abre un desafío caducado o ya usado. */
 export const EXPIRED_MESSAGE =
@@ -186,6 +229,9 @@ function newPlayer(role, name, token, now) {
     score: 0, combo: 0, bestCombo: 0, hits: 0, answered: 0,
     qIndex: 0, questionShownAt: null, responseMsTotal: 0,
     mistakes: [], practiced: [],
+    // Carrera (en batalla quedan a cero y no se usan): fuego/nivel de
+    // multiplicador, energía hacia la SUPERNOVA y jefe personal.
+    fire: 0, bestFire: 0, energy: 0, bossHp: 0, bossSpawned: false,
     lastSeen: now,
   };
 }
@@ -196,6 +242,7 @@ function resetPlayer(p) {
     ready: false, rematchVote: false, score: 0, combo: 0, bestCombo: 0,
     hits: 0, answered: 0, qIndex: 0, questionShownAt: null,
     responseMsTotal: 0, mistakes: [], practiced: [],
+    fire: 0, bestFire: 0, energy: 0, bossHp: 0, bossSpawned: false,
   });
 }
 
@@ -206,18 +253,21 @@ function publicPlayer(p, now) {
     role: p.role, name: p.name, avatar: p.avatar,
     score: p.score, combo: p.combo, bestCombo: p.bestCombo,
     hits: p.hits, answered: p.answered, qIndex: p.qIndex,
+    fire: p.fire, energy: p.energy,
     ready: p.ready, rematchVote: p.rematchVote, left: p.left,
     connected: now - p.lastSeen < 10000,
   };
 }
 
-function playerSummary(p) {
+function playerSummary(p, mode = 'battle') {
   return {
     role: p.role, name: p.name, avatar: p.avatar,
     score: p.score, hits: p.hits, answered: p.answered,
     accuracy: p.answered ? +(p.hits / p.answered).toFixed(4) : 0,
     avgResponseMs: p.answered ? Math.round(p.responseMsTotal / p.answered) : 0,
     bestCombo: p.bestCombo,
+    // Solo la carrera presume de fuego máximo alcanzado.
+    ...(mode === 'race' ? { bestFire: p.bestFire } : {}),
     mistakes: p.mistakes.map((m) => ({ ...m })),
     practiced: p.practiced.map((m) => ({ ...m })),
   };
@@ -255,6 +305,11 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     invitesCreated: 0, invitesAccepted: 0, invitesExpired: 0,
     battlesStarted: 0, battlesCompleted: 0, rematches: 0,
     totalAnswered: 0, totalHits: 0,
+    // Las dos modalidades se miden por separado (batalla ≠ carrera).
+    byMode: {
+      battle: { started: 0, completed: 0 },
+      race: { started: 0, completed: 0 },
+    },
   };
 
   function setState(room, next) {
@@ -268,13 +323,14 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
   /** Cierra la batalla y construye el resultado oficial (única fuente). */
   function finishBattle(room, reason, forcedWinner = undefined) {
     const t = now();
-    const host = playerSummary(room.host);
-    const guest = playerSummary(room.guest);
+    const host = playerSummary(room.host, room.mode);
+    const guest = playerSummary(room.guest, room.mode);
     let winner = forcedWinner;
     if (winner === undefined) {
       winner = host.score === guest.score ? 'draw' : host.score > guest.score ? 'host' : 'guest';
     }
     room.results = {
+      mode: room.mode, // 'battle' | 'race' (la persistencia lo guarda)
       reason, // 'time' | 'deck' | 'abandoned' | 'left'
       winner, // 'host' | 'guest' | 'draw' | null (ambos abandonaron)
       finishedAt: t,
@@ -283,7 +339,10 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       host, guest,
     };
     setState(room, reason === 'abandoned' || reason === 'left' ? 'abandoned' : 'finished');
-    if (room.state === 'finished') counters.battlesCompleted++;
+    if (room.state === 'finished') {
+      counters.battlesCompleted++;
+      counters.byMode[room.mode].completed++;
+    }
     pendingResults.push({ roomId: room.id, ...room.results });
     return room.results;
   }
@@ -359,7 +418,10 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    * `clientKey` (opcional) hace la operación idempotente: si el teléfono
    * reintenta porque Render tardó en despertar, recibe LA MISMA sala.
    */
-  function createRoom(rawName, { clientKey } = {}) {
+  function createRoom(rawName, { clientKey, mode = 'battle' } = {}) {
+    if (!PVP_MODES.includes(mode)) {
+      throw err('modo_invalido', 400, 'Modalidad no válida: elige Duelo Relámpago o Carrera Time Rush.');
+    }
     sweep();
     if (clientKey && idempotency.has(`create:${clientKey}`)) {
       return { ...idempotency.get(`create:${clientKey}`).value, deduplicated: true };
@@ -372,6 +434,8 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const inviteToken = newToken();
     const room = {
       id: newId(),
+      mode, // 'battle' | 'race': la revancha lo conserva tal cual
+      durationMs: mode === 'race' ? cfg.raceMs : cfg.battleMs,
       state: 'waiting',
       createdAt: t,
       stateChangedAt: t,
@@ -389,7 +453,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     inviteIndex.set(room.inviteHashHex, room.id);
     counters.invitesCreated++;
 
-    const value = { roomId: room.id, playerToken, inviteToken, expiresAt: room.inviteExpiresAt, role: 'host' };
+    const value = { roomId: room.id, playerToken, inviteToken, expiresAt: room.inviteExpiresAt, role: 'host', mode: room.mode };
     if (clientKey) idempotency.set(`create:${clientKey}`, { value, expiresAt: room.inviteExpiresAt });
     return value;
   }
@@ -401,7 +465,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       throw err('desafio_terminado', 410, EXPIRED_MESSAGE);
     }
     if (room.state !== 'waiting') throw err('sala_llena', 409, 'Esta sala ya tiene dos jugadores.');
-    return { hostName: room.host.name, hostAvatar: room.host.avatar, state: room.state, expiresAt: room.inviteExpiresAt, serverNow: now() };
+    return { hostName: room.host.name, hostAvatar: room.host.avatar, state: room.state, mode: room.mode, expiresAt: room.inviteExpiresAt, serverNow: now() };
   }
 
   /**
@@ -425,7 +489,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     setState(room, 'ready');
     counters.invitesAccepted++;
 
-    const value = { roomId: room.id, playerToken, role: 'guest', hostName: room.host.name };
+    const value = { roomId: room.id, playerToken, role: 'guest', hostName: room.host.name, mode: room.mode };
     if (clientKey) idempotency.set(`join:${clientKey}`, { value, expiresAt: now() + cfg.inviteTtlMs });
     return value;
   }
@@ -438,12 +502,46 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     me.ready = true;
     if (rival?.ready) {
       room.startsAt = now() + cfg.countdownMs;
-      room.endsAt = room.startsAt + cfg.battleMs;
+      room.endsAt = room.startsAt + room.durationMs;
       room.results = null;
       setState(room, 'countdown');
       counters.battlesStarted++;
+      counters.byMode[room.mode].started++;
     }
     return stateFor(roomId, playerToken);
+  }
+
+  /**
+   * Puntuación de UNA respuesta en modo carrera (espejo de session.mjs).
+   * Muta el estado de carrera del jugador (fuego, energía, jefe) y devuelve
+   * los puntos y las banderas que el cliente pinta (perfecto, supernova…).
+   * El orden replica session.mjs: primero los puntos con el fuego ACTUAL,
+   * después sube el fuego si la racha llega a NEED[fire].
+   */
+  function scoreRaceAnswer(me, q, correct, elapsedMs) {
+    const out = { points: 0, perfect: false, supernova: false, bossDefeated: false, fireUp: false };
+    if (!correct) {
+      me.combo = 0; // la racha se rompe…
+      if (me.fire > 0) me.fire--; // …y el fuego baja un nivel (sin escudo en v1)
+      return out;
+    }
+    out.points = Math.round(100 * RACE_MULT[me.fire]);
+    if (q.mode !== 2 && elapsedMs < RACE_PERFECT_MS) { out.points += 25; out.perfect = true; }
+    me.energy++;
+    if (me.energy >= RACE_ENERGY_MAX) { me.energy = 0; out.points += RACE_SUPERNOVA; out.supernova = true; }
+    if (me.bossHp > 0) {
+      me.bossHp = Math.max(0, me.bossHp - RACE_BOSS_DAMAGE);
+      if (me.bossHp === 0) { out.points += RACE_BOSS_BONUS; out.bossDefeated = true; }
+    }
+    me.combo++;
+    me.bestCombo = Math.max(me.bestCombo, me.combo);
+    if (me.combo >= RACE_NEED[me.fire] && me.fire < RACE_MULT.length - 1) {
+      me.fire++;
+      me.bestFire = Math.max(me.bestFire, me.fire);
+      me.combo = 0;
+      out.fireUp = true;
+    }
+    return out;
   }
 
   /**
@@ -470,7 +568,14 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const s = cfg.scoring;
     let points = 0;
     let comboBonus = 0;
-    if (correct) {
+    let race = null; // banderas de carrera (perfecto, supernova, jefe…)
+    if (room.mode === 'race') {
+      // Carrera: reglas de Time Rush (session.mjs), sin azar. Ver scoreRaceAnswer.
+      if (correct) me.hits++;
+      else me.mistakes.push({ en: q.en, es: q.es, chosen: q.options[optionIndex], correctText: q.options[q.correctIndex] });
+      race = scoreRaceAnswer(me, q, correct, elapsedMs);
+      points = race.points;
+    } else if (correct) {
       me.combo++;
       me.bestCombo = Math.max(me.bestCombo, me.combo);
       me.hits++;
@@ -483,6 +588,12 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     }
     me.score += points;
     me.answered++;
+    // Carrera: el jefe aparece DESPUÉS de la respuesta nº 12 (como en
+    // session.mjs: esa respuesta aún no le hace daño; la siguiente sí).
+    if (room.mode === 'race' && !me.bossSpawned && me.answered >= RACE_BOSS_AT) {
+      me.bossSpawned = true;
+      me.bossHp = RACE_BOSS_HP;
+    }
     me.responseMsTotal += elapsedMs;
     me.practiced.push({ en: q.en, es: q.es, correct });
     me.qIndex++;
@@ -500,6 +611,12 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       correctIndex: q.correctIndex,
       points, comboBonus,
       score: me.score, combo: me.combo, hits: me.hits,
+      // Solo carrera: fuego/energía/jefe para el HUD y el feedback.
+      ...(race ? {
+        fire: me.fire, energy: me.energy, bossHp: me.bossHp,
+        perfect: race.perfect, supernova: race.supernova,
+        bossDefeated: race.bossDefeated, fireUp: race.fireUp,
+      } : {}),
       nextQuestion: room.state === 'playing' ? publicQuestion(room.deck, me.qIndex) : null,
       state: room.state,
       serverNow: t,
@@ -555,12 +672,13 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     me.lastSeen = t;
     return {
       roomId: room.id,
+      mode: room.mode,
       state: room.state,
       serverNow: t,
       inviteExpiresAt: room.inviteExpiresAt,
       startsAt: room.startsAt,
       endsAt: room.endsAt,
-      battleMs: cfg.battleMs,
+      battleMs: room.durationMs, // 60 s batalla · 45 s carrera
       rematchCount: room.rematchCount,
       you: publicPlayer(me, t),
       rival: publicPlayer(rival, t),
@@ -577,7 +695,11 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
   return {
     createRoom, invitePreview, joinRoom, setReady, answer, voteRematch,
     leave, stateFor, drainResults, sweep,
-    metrics: () => ({ ...counters, activeRooms: rooms.size }),
+    metrics: () => ({
+      ...counters,
+      byMode: { battle: { ...counters.byMode.battle }, race: { ...counters.byMode.race } },
+      activeRooms: rooms.size,
+    }),
     config: cfg,
   };
 }
