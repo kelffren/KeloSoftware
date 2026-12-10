@@ -59,7 +59,9 @@ export const COMBAT_DEFAULTS = Object.freeze({
   maxHp: 1000,          // vida de cada luchador
   baseDamage: 60,       // daño de un golpe limpio sin combo
   finisherDamage: 40,   // remate al cerrar un bloque (además del golpe)
-  counterDamage: 20,    // contraataque rival si fallas con combo ≥5
+  counterDamage: 15,    // contraataque rival en cada fallo (anti-spam)
+  binaryDamageFactor: 0.6, // clasificar/¿coinciden? pega menos: es binario
+  minActionIntervalMs: 400, // ritmo máximo de acciones por jugador
   criticalEvery: 5,     // cada 5 aciertos seguidos, el golpe es crítico
   criticalMult: 1.5,
   matchCards: 12,       // tablero de parejas: 12 tarjetas = 6 parejas vivas
@@ -158,6 +160,7 @@ function newPlayerCombat(pools, seed, cfg, sequence) {
     hits: 0, misses: 0, actions: 0, damageDealt: 0, damageTaken: 0,
     blockIndex: 0, blockProgress: 0, mechanic: null, board: null,
     mastery: {}, // vocabId -> {mechanic: {hits, misses}} (dominio por competencia)
+    practiced: [], mistakes: [], responseMsTotal: 0,
     lastActionAt: null,
     _rng: combatRng(seed),
     _uid: 0,
@@ -223,7 +226,9 @@ function startBlock(p, pools, cfg) {
       { cat: 'kind', target: 'sentence', prompt: 'Destruye todas las ORACIONES' },
       { cat: 'kind', target: 'word', prompt: 'Destruye todas las PALABRAS sueltas' },
     ];
-    const v = variants[p._targetVariant++ % variants.length];
+    const usable = variants.filter((x) => x.cat === 'lang'
+      || (pools.words.length >= 4 && pools.sentences.length >= 4));
+    const v = usable[p._targetVariant++ % usable.length];
     const total = cfg.targetCards;
     const nTargets = 4 + Math.floor(p._rng() * 3); // 4–6 objetivos
     const cards = []; const usedTexts = new Set(); const usedIds = new Set();
@@ -237,7 +242,7 @@ function startBlock(p, pools, cfg) {
         usedIds.add(item.id); usedTexts.add(norm(item[lang]));
         return {
           uid: `c${++p._uid}`, text: item[lang], lang, vocabId: item.id,
-          isTarget, alive: true,
+          en: item.en, es: item.es, isTarget, alive: true,
         };
       }
       return null;
@@ -258,7 +263,8 @@ function startBlock(p, pools, cfg) {
     const v = variants[p._swipeVariant++ % variants.length];
     p.board = { kind: 'swipe', ...v, card: nextSwipeCard(p, pools, v) };
   } else { // PairValidationCombat
-    p.board = { kind: 'pairval', prompt: '¿Coinciden?', card: nextPairValCard(p, pools), lastValid: null, runSame: 0 };
+    p.board = { kind: 'pairval', prompt: '¿Coinciden?', card: null, lastValid: null, runSame: 0 };
+    p.board.card = nextPairValCard(p, pools);
   }
 }
 
@@ -266,7 +272,7 @@ function nextSwipeCard(p, pools, v) {
   const item = drawItem(p, pools, 'all');
   const lang = p._rng() < 0.5 ? 'en' : 'es';
   const answer = v.cat === 'lang' ? lang : (item.kind === 'sentence' ? 'sentence' : 'word');
-  return { uid: `c${++p._uid}`, text: item[lang], lang, vocabId: item.id, answer };
+  return { uid: `c${++p._uid}`, text: item[lang], lang, vocabId: item.id, en: item.en, es: item.es, answer };
 }
 
 function nextPairValCard(p, pools) {
@@ -308,7 +314,7 @@ function blockGoal(p, cfg) {
 export function createCombatBattle(corpus, { seed = 1, config = {} } = {}) {
   const cfg = { ...COMBAT_DEFAULTS, ...config };
   const pools = prepareCombatCorpus(corpus);
-  if (pools.all.length < 8) {
+  if (pools.all.length < 8 || (pools.words.length < 6 && pools.sentences.length < 6)) {
     const e = new Error('Corpus insuficiente para el combate.');
     e.code = 'corpus_insuficiente';
     throw e;
@@ -351,14 +357,27 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
     }
   }
   if (battle.finished) return { invalid: true, reason: 'batalla_terminada', events: [] };
+  // Ritmo máximo: nadie golpea más rápido que un humano tocando.
+  if (me.lastActionAt && nowMs - me.lastActionAt < cfg.minActionIntervalMs) {
+    return { invalid: true, reason: 'accion_rapida', retryAfterMs: cfg.minActionIntervalMs - (nowMs - me.lastActionAt), events: [] };
+  }
 
   const t0 = me.lastActionAt;
   const responseTimeMs = t0 ? Math.max(0, nowMs - t0) : null;
   const verdict = judgeAction(battle, me, action);
-  if (verdict.invalid) return { invalid: true, reason: verdict.reason, events: [] };
+  if (verdict.invalid) {
+    const invalid = { invalid: true, reason: verdict.reason, events: [] };
+    if (actionId) battle.seenActions.set(`${role}:${actionId}`, invalid);
+    return invalid;
+  }
 
   me.actions++;
   me.lastActionAt = nowMs;
+  if (responseTimeMs) me.responseMsTotal += responseTimeMs;
+  if (verdict.practice) {
+    me.practiced.push({ ...verdict.practice, correct: verdict.correct });
+    if (!verdict.correct) me.mistakes.push({ ...verdict.practice, chosen: '', correctText: verdict.practice.es });
+  }
   const events = [];
   const emit = (type, extra = {}) => {
     const ev = {
@@ -379,7 +398,9 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
     me.combo++;
     me.bestCombo = Math.max(me.bestCombo, me.combo);
     const critical = me.combo % cfg.criticalEvery === 0;
-    damage = Math.round(cfg.baseDamage * comboMultiplier(me.combo) * (critical ? cfg.criticalMult : 1));
+    const binary = me.mechanic === 'SwipeClassificationCombat' || me.mechanic === 'PairValidationCombat';
+    damage = Math.min(rival.hp, Math.round(cfg.baseDamage * (binary ? cfg.binaryDamageFactor : 1)
+      * comboMultiplier(me.combo) * (critical ? cfg.criticalMult : 1)));
     rival.hp = Math.max(0, rival.hp - damage);
     rival.damageTaken += damage;
     me.damageDealt += damage;
@@ -392,7 +413,7 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
     // Avance de bloque / remate: cerrar bloque = golpe extra + siguiente mecánica.
     me.blockProgress++;
     if (me.blockProgress >= blockGoal(me, cfg)) {
-      const fin = cfg.finisherDamage;
+      const fin = Math.min(cfg.finisherDamage, rival.hp);
       rival.hp = Math.max(0, rival.hp - fin);
       rival.damageTaken += fin;
       me.damageDealt += fin;
@@ -410,9 +431,10 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
     recordMastery(me, verdict.vocabId, me.mechanic, false);
     emit('COMBAT_MISS', { combo: 0, lostCombo });
     emit('COMBAT_BLOCK', { combo: 0, lostCombo });
-    if (lostCombo >= 5 && me.hp > 0) {
-      // Contraataque: fallar con una racha grande deja la guardia abierta.
-      const counter = cfg.counterDamage;
+    if (me.hp > 0) {
+      // Contraataque: fallar deja la guardia abierta. Sin esto, adivinar
+      // en binario o probar combinaciones sería gratis (spam = KO).
+      const counter = Math.min(cfg.counterDamage, me.hp);
       me.hp = Math.max(0, me.hp - counter);
       me.damageTaken += counter;
       rival.damageDealt += counter;
@@ -460,13 +482,14 @@ function judgeAction(battle, me, action) {
     return {
       correct: c1.pairId === c2.pairId, vocabId: c1.vocabId,
       cards: [c1, c2],
-      correctText: c1.pairId === c2.pairId ? `${c1.lang === 'en' ? c1.text : c2.text} = ${c1.lang === 'en' ? c2.text : c1.text}` : null,
+      correctText: c1.pairId === c2.pairId ? (c1.lang === 'en' ? c1.text : c2.text) : null,
+      practice: { en: c1.lang === 'en' ? c1.text : c2.text, es: c1.lang === 'en' ? c2.text : c1.text },
     };
   }
   if (b.kind === 'target') {
     const c = b.cards.find((x) => x.uid === action.card && x.alive);
     if (!c) return { invalid: true, reason: 'tarjeta_invalida' };
-    return { correct: c.isTarget, vocabId: c.vocabId, card: c, correctText: c.isTarget ? c.text : null };
+    return { correct: c.isTarget, vocabId: c.vocabId, card: c, correctText: c.isTarget ? c.en : null, practice: { en: c.en, es: c.es } };
   }
   if (b.kind === 'swipe') {
     if (action.card !== b.card.uid) return { invalid: true, reason: 'tarjeta_invalida' };
@@ -474,7 +497,7 @@ function judgeAction(battle, me, action) {
     const chosen = action.side === 'left' ? b.left : b.right;
     return {
       correct: chosen === b.card.answer, vocabId: b.card.vocabId,
-      correctText: b.card.text,
+      correctText: b.card.en, practice: { en: b.card.en, es: b.card.es },
     };
   }
   // pairval
@@ -482,7 +505,7 @@ function judgeAction(battle, me, action) {
   if (typeof action.saysValid !== 'boolean') return { invalid: true, reason: 'decision_invalida' };
   return {
     correct: action.saysValid === b.card.valid, vocabId: b.card.vocabId,
-    correctText: `${b.card.en} = ${b.card.es}`,
+    correctText: b.card.en, practice: { en: b.card.en, es: b.card.es },
   };
 }
 
@@ -536,7 +559,8 @@ export function combatViewFor(battle, role, { sinceSeq = 0 } = {}) {
   } else if (b?.kind === 'target') {
     board = {
       kind: 'target', prompt: b.prompt, targetsLeft: b.targetsLeft,
-      cards: b.cards.map((c) => ({ uid: c.uid, text: c.text, lang: c.lang, alive: c.alive })),
+      // Sin `lang`: en la variante de idioma sería regalar la respuesta.
+      cards: b.cards.map((c) => ({ uid: c.uid, text: c.text, alive: c.alive })),
     };
   } else if (b?.kind === 'swipe') {
     board = {

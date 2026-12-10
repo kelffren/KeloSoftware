@@ -41,7 +41,7 @@ const RECORDED_KEY = 'kelo-pvp-recorded-fin';
 /** Grupo de WhatsApp de la academia (el mismo del flujo de la Biblioteca). */
 const ACADEMY_GROUP_URL = 'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7';
 /** Versión visible en el pie del PvP: soporte sin adivinar qué build corre. */
-const EXP_BUILD = 'pelea-2026.12.10 · v1.4-pelea-viva';
+const EXP_BUILD = 'combate-2026.12.10 · v1.5-combate';
 /**
  * Niveles del rival PROGRAMADO (modo práctica): los perfiles de verdad
  * (precisión/velocidad) viven en el servidor (src/pvp/bot.mjs); aquí solo
@@ -930,7 +930,7 @@ function screenHostForm() {
 /** ¿El servidor ya sabe combatir? Pages puede publicar antes que Render:
  * sin capacidad, la tarjeta se desactiva y nadie se queda sin jugar. */
 async function checkCombatCapability() {
-  if (S.combatCapable === null) {
+  if (!S.combatCapable) { // un fallo transitorio no condena la sesión
     try {
       const caps = await api('/pvp-api/capabilities');
       S.combatCapable = caps?.combat >= 1;
@@ -948,6 +948,15 @@ async function checkCombatCapability() {
   if (note) note.hidden = false;
 }
 
+/** Antes de crear: si eligió combate pero el servidor aún no lo tiene,
+ * se juega el duelo clásico (nunca un error modo_invalido). */
+async function resolveModeChoice() {
+  if (S.modeChoice !== 'combat') return S.modeChoice;
+  await checkCombatCapability();
+  if (!S.combatCapable) S.modeChoice = 'battle';
+  return S.modeChoice;
+}
+
 async function createRoom() {
   if (S.busy) return;
   S.busy = true;
@@ -959,6 +968,7 @@ async function createRoom() {
   rememberCry(cry);
   S.modeChoice = ['race', 'combat'].includes(S.overlay.querySelector('input[name="pvpMode"]:checked')?.value)
     ? S.overlay.querySelector('input[name="pvpMode"]:checked').value : 'battle';
+  await resolveModeChoice();
   try {
     const data = await api('/pvp-api/rooms', {
       method: 'POST', body: { name, clientKey: randomKey(), mode: S.modeChoice, cry }, onWake: showWake,
@@ -985,6 +995,7 @@ async function createRoom() {
  * el cliente queda en el lobby de la sala nueva, listo para compartir.
  */
 async function createRoomQuick(mode) {
+  if (mode === 'combat') { S.modeChoice = 'combat'; mode = await resolveModeChoice(); }
   const data = await api('/pvp-api/rooms', {
     method: 'POST', body: { name: savedName(), clientKey: randomKey(), mode, cry: savedCry() }, onWake: showWake,
   });
@@ -1019,6 +1030,7 @@ async function createPractice() {
   S.modeChoice = ['race', 'combat'].includes(S.overlay.querySelector('input[name="pvpMode"]:checked')?.value)
     ? S.overlay.querySelector('input[name="pvpMode"]:checked').value : 'battle';
   S.botLevel = S.overlay.querySelector('input[name="pvpBotLevel"]:checked')?.value ?? 'vecina';
+  await resolveModeChoice();
   try {
     const data = await api('/pvp-api/practice', {
       method: 'POST', body: { name, mode: S.modeChoice, level: S.botLevel, cry }, onWake: showWake,
@@ -1350,7 +1362,7 @@ function renderCombat(view) {
         if (r.state && r.state !== 'playing') poll();
         return { ...r, view: r.view };
       },
-      onEvent: (ev) => combatEventFx(ev, true),
+      onEvent: (ev) => { S.combatSeq = Math.max(S.combatSeq, ev.seq); combatEventFx(ev, ev.role === S.role); },
       onCorrectText: (text) => {
         const en = String(text).split('=')[0].trim();
         if (en) speak(en, 'en-US');
@@ -1362,7 +1374,7 @@ function renderCombat(view) {
   for (const ev of view.combat.events ?? []) {
     if (ev.seq > S.combatSeq) {
       S.combatSeq = ev.seq;
-      if (ev.role !== S.role) combatEventFx(ev, false);
+      combatEventFx(ev, ev.role === S.role);
     }
   }
   S.combatBoard.render(view.combat);
@@ -1505,8 +1517,9 @@ function updateHud(view) {
   set('[data-rival-frame]', (el) => el.classList.toggle('winning', diff < 0));
 
   // Eventos del rival, detectados comparando con el poll anterior.
+  // En combate NO: allí cada golpe llega como evento (renderCombat).
   const P = W.prevRival;
-  if (rv.hits > P.hits) {
+  if (view.mode !== 'combat' && rv.hits > P.hits) {
     directorDo('rivalCorrect', { points: Math.max(0, rv.score - P.score) }); // el Retador ataca: tú recibes
     pulseAvatar('rival');
     sndThreat();
@@ -1515,7 +1528,7 @@ function updateHud(view) {
     floatTextFx($('[data-rival-avatar]'), `+${rv.score - P.score}`, 'hit');
     if (!W.firstBlood) { W.firstBlood = true; warEvent(`⚔️ ¡PRIMER GOLPE! Lo dio ${rv.name}`); }
     if (rv.score > my && P.score <= W.prevMyScore) warEvent(`⚠️ ¡${rv.name} te superó!`);
-  } else if (rv.answered > P.answered) {
+  } else if (view.mode !== 'combat' && rv.answered > P.answered) {
     directorDo('rivalWrong'); // su golpe se va al aire; tú lo esquivas
     flashRivalFrame(); // respondió sin acertar: su marco destella en rojo
     pushFeed('💨', `${rv.name} falló una`);
@@ -2131,7 +2144,7 @@ function screenHistory() {
   const streak = EXP.dayStreak(history);
   const rivals = EXP.frequentRivals(localStorage);
   const milestones = EXP.milestonesStatus(history);
-  const modeName = (m) => (m === 'race' ? '🏁 Carrera' : '⚔️ Duelo');
+  const modeName = (m) => (m === 'race' ? '🏁 Carrera' : m === 'combat' ? '🥊 Combate' : '⚔️ Duelo');
   const outcomeIcon = (o) => (o === 'win' ? '🏆' : o === 'draw' ? '🤝' : '💪');
   const lastMistakes = history.find((e) => e.mistakes?.length);
   const rows = history.length ? history.map((e) => `

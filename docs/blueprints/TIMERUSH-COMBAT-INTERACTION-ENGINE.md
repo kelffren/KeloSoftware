@@ -29,14 +29,17 @@ ejercicio.
 Eventos: `COMBAT_HIT`, `COMBAT_MISS`, `COMBAT_CRITICAL` (cada 5 aciertos
 seguidos, ×1.5), `COMBAT_COMBO` (combo ≥3), `COMBAT_FINISHER` (cerrar un
 bloque, +40), `COMBAT_BLOCK` (el rival bloquea tu fallo),
-`COMBAT_COUNTER` (fallar con combo ≥5 deja la guardia abierta: −20),
+`COMBAT_COUNTER` (cada fallo deja la guardia abierta: −15, anti-spam),
 `COMBAT_KO`. Cada evento lleva
 `{seq, type, mechanic, role, correct, damage, combo, impactType,
 vocabularyId, responseTimeMs, at}`.
 
 Combos (tabla del prompt): 1–2 ×1 · 3–4 ×1.15 · 5–7 ×1.30 · 8–10 ×1.50 ·
 11+ ×1.75. Daño base experimental **60** sobre **1000 HP** (≈17 golpes
-limpios para el KO en 75 s; ajustable en el Combat Lab).
+limpios para el KO en 75 s; ajustable en el Combat Lab). Las mecánicas
+binarias (clasificar/¿coinciden?) pegan ×0.6 y el servidor limita el
+ritmo a 1 acción/400 ms por jugador: adivinar o probar combinaciones
+no es gratis ni instantáneo.
 
 Copia idéntica en `site/academy/time-rush/combat-engine.mjs` para el
 Combat Lab local (Pages solo sirve `site/`, Render solo ejecuta `src/`);

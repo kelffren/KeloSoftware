@@ -238,7 +238,11 @@ export function attachBotDriver(engine, roomId, botToken, {
     let view;
     try { view = engine.stateFor(roomId, botToken); }
     catch { stopped = true; return; } // la sala ya no existe: el conductor se retira
-    if (TERMINAL.includes(view.state)) { stopped = true; return; }
+    // Terminada NO es el fin del conductor: si el humano vota revancha,
+    // el bot debe seguir vivo para la siguiente partida. Solo se retira
+    // si la sala se cancela/caduca/abandona de verdad.
+    if (TERMINAL.includes(view.state) && view.state !== 'finished') { stopped = true; return; }
+    if (view.state === 'finished') { schedule(step, 1500); return; }
     if (view.state === 'waiting' || view.state === 'ready') {
       schedule(step, 400); // el bot espera a que el humano pulse «Listo»
       return;
@@ -251,7 +255,7 @@ export function attachBotDriver(engine, roomId, botToken, {
     maybeReact(view);
     // COMBATE: el bot golpea con el mismo motor autoritativo; su
     // precisión de perfil decide si «sabe» cada acción y piensa a
-    // mitad de tiempo (en combate cada acierto es un golpe, no una
+    // ritmo humano (en combate cada acierto es un golpe, no una
     // pregunta larga). Sin poderes ni eventos clásicos aquí.
     if (view.mode === 'combat' && view.combat) {
       const decision = decideAnswer(prof, {}, {
@@ -266,7 +270,7 @@ export function attachBotDriver(engine, roomId, botToken, {
           if (e?.code === 'no_jugando' || e?.code === 'sala_no_encontrada') { stopped = true; return; }
         }
         step();
-      }, Math.max(350, Math.round(decision.delayMs / 2)));
+      }, Math.max(700, Math.round(decision.delayMs * 0.8)));
       return;
     }
     const q = view.question;

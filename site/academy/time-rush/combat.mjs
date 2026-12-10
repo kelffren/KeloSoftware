@@ -15,7 +15,7 @@
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
   forceMechanic, COMBAT_MECHANICS,
-} from './combat-engine.mjs';
+} from './combat-engine.mjs?v=combat1';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -56,12 +56,24 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
     queue = queue.then(async () => {
       if (destroyed) return;
       try {
-        const result = await onAction(full);
+        const attempt = async () => {
+          try { return await onAction(full); }
+          catch (e) {
+            if (e?.code === 'accion_rapida') return { reason: 'accion_rapida', retryAfterMs: 400 };
+            throw e;
+          }
+        };
+        let result = await attempt();
+        // Ritmo máximo del servidor: reintentar la MISMA acción (idempotente).
+        for (let i = 0; result?.reason === 'accion_rapida' && i < 3; i++) {
+          await new Promise((r) => setTimeout(r, (result.retryAfterMs ?? 400) + 30));
+          result = await attempt();
+        }
         if (destroyed || !result) return;
+        if (result.view) render(result.view, true);
         feedback(result, full);
         for (const ev of result.events ?? []) onEvent?.(ev, result);
         if (result.correct && result.correctText) onCorrectText?.(result.correctText);
-        if (result.view) render(result.view, true);
       } catch {
         // Red caída: el poll resincroniza el tablero; no se bloquea el juego.
         root.querySelectorAll('.cb-pending').forEach((el) => el.classList.remove('cb-pending'));
@@ -127,7 +139,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
     if (b.kind === 'match' || b.kind === 'target') {
       body = `<div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
         ${b.cards.map((c) => `<button type="button"
-            class="cb-card lang-${esc(c.lang)}${c.alive === false ? ' cb-dead' : ''}${c.uid === selectedUid ? ' cb-selected' : ''}"
+            class="cb-card ${b.kind === 'match' ? `lang-${esc(c.lang)}` : 'cb-neutral'}${c.alive === false ? ' cb-dead' : ''}${c.uid === selectedUid ? ' cb-selected' : ''}"
             data-uid="${esc(c.uid)}" ${c.alive === false ? 'disabled' : ''}
             aria-pressed="${c.uid === selectedUid}">${esc(c.text)}</button>`).join('')}
       </div>`;
@@ -287,7 +299,7 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
       ? (battle.winner === 'host' ? '🏆 ¡KO! Ganaste la batalla del Lab.'
         : battle.winner === 'guest' ? '💥 KO: el rival te tumbó.' : 'Empate.')
       : `${MECHANIC_LABELS[view.mechanic]} · bloque ${view.blockIndex + 1} · combo ×${view.you.combo}`;
-    board.render(view, true);
+    board.render(view);
   }
 
   function logEvents(events) {
@@ -331,7 +343,9 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
         return { ...result, view: combatViewFor(battle, 'host') };
       },
     });
+    board.render(combatViewFor(battle, 'host'), true);
     paint();
+    scheduleBot();
   }
 
   function scheduleBot() {

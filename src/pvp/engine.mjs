@@ -1444,7 +1444,8 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         && (room.state === 'playing' || room.state === 'suddendeath')
         ? questionFor(room, me) : null,
       // Combate: tablero propio sin respuestas + vida/combo/eventos.
-      combat: room.combat ? combatViewFor(room.combat, me.role) : null,
+      combat: room.combat && room.state === 'playing'
+        ? combatViewFor(room.combat, me.role) : null,
       // JEFE FINAL compartido: vida, si cayó y cuánto daño hizo cada uno.
       boss: bossView(room, me, rival),
       // CHOQUE DE PODERES: frente, aciertos de la secuencia y ganador.
@@ -1474,12 +1475,18 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     if (room.mode !== 'combat' || !room.combat) {
       throw err('no_combate', 409, 'Esta sala no es de combate.');
     }
-    if (room.state !== 'playing') throw err('no_jugando', 409, 'La batalla no está en curso.');
     if (!action || typeof action.actionId !== 'string' || !action.actionId) {
       throw err('accion_invalida', 400, 'Falta el identificador de la acción.');
     }
+    // Reintento tras KO/tiempo: devuelve lo guardado, sin error ni daño.
+    const seen = room.combat.seenActions.get(`${me.role}:${action.actionId}`);
+    if (seen && !seen.invalid) {
+      return { ...seen, deduplicated: true, view: combatViewFor(room.combat, me.role), state: room.state, serverNow: t };
+    }
+    if (room.state !== 'playing') throw err('no_jugando', 409, 'La batalla no está en curso.');
     const result = applyCombatAction(room.combat, me.role, action, t);
     if (result.invalid) {
+      if (result.reason === 'accion_rapida') throw err('accion_rapida', 429, 'Demasiado rápido: respira y golpea otra vez.');
       throw err('accion_invalida', 409, 'Esa acción no encaja con tu tablero actual.');
     }
     syncCombatPlayers(room);
@@ -1505,6 +1512,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       p.answered = c.actions;
       p.qIndex = c.actions;
       p.streak = c.combo;
+      p.practiced = c.practiced.map((x) => ({ ...x }));
+      p.mistakes = c.mistakes.map((x) => ({ ...x }));
+      p.responseMsTotal = c.responseMsTotal;
       if (c.actions) p.lastAnswerAt = c.lastActionAt;
     }
   }

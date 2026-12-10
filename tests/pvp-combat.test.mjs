@@ -21,6 +21,8 @@ const corpus = [
   })),
 ];
 
+let clock = 1_000_000;
+const act = (battle, role, action) => applyCombatAction(battle, role, action, clock += 500);
 const pairCards = (battle, role) => {
   const cards = battle.players[role].board.cards;
   const first = cards[0];
@@ -64,7 +66,7 @@ test('tablero continuo: propiedad — siempre resoluble e inequívoco (200 semil
       const before = cards.map((c) => c.uid);
       const [u1, u2] = pairCards(battle, 'host');
       const hpBefore = battle.players.guest.hp;
-      const r = applyCombatAction(battle, 'host', { actionId: `a${seed}-${step}`, cards: [u1, u2] });
+      const r = act(battle, 'host', { actionId: `a${seed}-${step}`, cards: [u1, u2] });
       assert.equal(r.correct, true);
       assert.ok(r.damage > 0, 'cada acierto golpea al instante');
       assert.ok(battle.players.guest.hp < hpBefore, 'la vida rival baja');
@@ -80,11 +82,11 @@ test('tablero continuo: propiedad — siempre resoluble e inequívoco (200 semil
 
 test('error en parejas: rompe combo, no reinicia el tablero', () => {
   const battle = createCombatBattle(corpus, { seed: 9 });
-  applyCombatAction(battle, 'host', { actionId: 'ok1', cards: pairCards(battle, 'host') });
+  act(battle, 'host', { actionId: 'ok1', cards: pairCards(battle, 'host') });
   const cards = battle.players.host.board.cards;
   const wrong = [cards[0].uid, cards.find((c) => c.pairId !== cards[0].pairId).uid];
   const uidsBefore = cards.map((c) => c.uid).join(',');
-  const r = applyCombatAction(battle, 'host', { actionId: 'bad1', cards: wrong });
+  const r = act(battle, 'host', { actionId: 'bad1', cards: wrong });
   assert.equal(r.correct, false);
   assert.equal(r.combo, 0);
   assert.ok(r.events.some((e) => e.type === 'COMBAT_MISS'));
@@ -94,13 +96,13 @@ test('error en parejas: rompe combo, no reinicia el tablero', () => {
 test('acción inválida no daña ni rompe combo; doble envío no duplica', () => {
   const battle = createCombatBattle(corpus, { seed: 3 });
   const hp = battle.players.guest.hp;
-  const bad = applyCombatAction(battle, 'host', { actionId: 'x1', cards: ['no-existe', 'tampoco'] });
+  const bad = act(battle, 'host', { actionId: 'x1', cards: ['no-existe', 'tampoco'] });
   assert.equal(bad.invalid, true);
   assert.equal(battle.players.guest.hp, hp);
   const action = { actionId: 'dup', cards: pairCards(battle, 'host') };
-  const r1 = applyCombatAction(battle, 'host', action);
+  const r1 = act(battle, 'host', action);
   const hpAfter = battle.players.guest.hp;
-  const r2 = applyCombatAction(battle, 'host', action);
+  const r2 = act(battle, 'host', action);
   assert.equal(r2.deduplicated, true);
   assert.equal(r2.damage, r1.damage);
   assert.equal(battle.players.guest.hp, hpAfter, 'sin doble impacto');
@@ -124,7 +126,7 @@ test('las 4 mecánicas golpean y el director rota en la misma batalla', () => {
   for (let i = 0; i < 80 && seen.size < 4; i++) {
     seen.add(battle.players.host.mechanic);
     const action = combatBotAction(battle, 'host', true, () => 0.42);
-    const r = applyCombatAction(battle, 'host', action);
+    const r = act(battle, 'host', action);
     assert.equal(r.correct, true, `acierto en ${[...seen].at(-1)}`);
     assert.ok(battle.players.guest.hp < hp, 'cada acierto baja la vida rival');
     hp = battle.players.guest.hp;
@@ -139,12 +141,12 @@ test('KO cierra la batalla y no acepta más daño', () => {
   const battle = createCombatBattle(corpus, { seed: 11, config: { maxHp: 100 } });
   let r;
   for (let i = 0; i < 10 && !battle.finished; i++) {
-    r = applyCombatAction(battle, 'host', combatBotAction(battle, 'host', true, () => 0.1));
+    r = act(battle, 'host', combatBotAction(battle, 'host', true, () => 0.1));
   }
   assert.equal(battle.finished, true);
   assert.equal(battle.winner, 'host');
   assert.ok(r.events.some((e) => e.type === 'COMBAT_KO'));
-  const after = applyCombatAction(battle, 'guest', combatBotAction(battle, 'guest', true, () => 0.1));
+  const after = act(battle, 'guest', combatBotAction(battle, 'guest', true, () => 0.1));
   assert.equal(after.invalid, true);
   const summary = combatSummary(battle);
   assert.equal(summary.guest.hp, 0);
@@ -161,12 +163,62 @@ test('corpus ambiguo: los textos repetidos salen de las mecánicas', () => {
   assert.ok(!pools.all.some((i) => i.id === 'dup1' || i.id === 'dup2'));
 });
 
+
+test('objetivos: la vista no filtra el idioma (sería la respuesta)', () => {
+  const battle = createCombatBattle(corpus, { seed: 21, config: { maxHp: 100000 } });
+  for (let i = 0; i < 40 && battle.players.host.mechanic !== 'TargetEliminationCombat'; i++) {
+    act(battle, 'host', combatBotAction(battle, 'host', true, () => 0.3));
+  }
+  assert.equal(battle.players.host.mechanic, 'TargetEliminationCombat');
+  const view = combatViewFor(battle, 'host');
+  assert.ok(view.board.cards.every((c) => !('lang' in c) && !('isTarget' in c)));
+});
+
+test('ritmo máximo: spam de acciones se rechaza sin dañar', () => {
+  const battle = createCombatBattle(corpus, { seed: 4 });
+  const a1 = { actionId: 'spam1', cards: pairCards(battle, 'host') };
+  const r1 = applyCombatAction(battle, 'host', a1, 5000);
+  assert.equal(r1.correct, true);
+  const hp = battle.players.guest.hp;
+  const r2 = applyCombatAction(battle, 'host',
+    { actionId: 'spam2', cards: pairCards(battle, 'host') }, 5100);
+  assert.equal(r2.invalid, true);
+  assert.equal(r2.reason, 'accion_rapida');
+  assert.equal(battle.players.guest.hp, hp);
+});
+
+test('fallo = contraataque; ¿coinciden? sin rachas de 4 (100 semillas)', () => {
+  const battle = createCombatBattle(corpus, { seed: 8 });
+  const cards = battle.players.host.board.cards;
+  const wrong = [cards[0].uid, cards.find((c) => c.pairId !== cards[0].pairId).uid];
+  const hpBefore = battle.players.host.hp;
+  const r = act(battle, 'host', { actionId: 'miss1', cards: wrong });
+  assert.ok(r.events.some((e) => e.type === 'COMBAT_COUNTER'));
+  assert.ok(battle.players.host.hp < hpBefore);
+  for (let seed = 1; seed <= 100; seed++) {
+    const b = createCombatBattle(corpus, { seed, config: { maxHp: 100000 } });
+    let run = 0; let last = null;
+    for (let i = 0; i < 60; i++) {
+      if (b.players.host.mechanic !== 'PairValidationCombat') { run = 0; last = null; }
+      if (b.players.host.mechanic === 'PairValidationCombat') {
+        const v = b.players.host.board.card.valid;
+        run = v === last ? run + 1 : 1; last = v;
+        assert.ok(run <= 3, `seed ${seed}: racha ${run}`);
+      }
+      act(b, 'host', combatBotAction(b, 'host', true, () => 0.61));
+    }
+  }
+});
+
 // --- Servidor autoritativo (engine.mjs) ------------------------------------
 
 function combatRoom(nowRef) {
   const engine = createPvpEngine({ corpus, now: () => nowRef.t, rnd: () => 0.37 });
   const host = engine.createRoom('Ana', { mode: 'combat' });
+  // Antes de jugar el tablero NO se expone: nadie memoriza parejas esperando.
+  assert.equal(engine.stateFor(host.roomId, host.playerToken).combat, null);
   const guest = engine.joinRoom(host.inviteToken, 'Luis');
+  assert.equal(engine.stateFor(host.roomId, guest.playerToken).combat, null);
   engine.setReady(host.roomId, host.playerToken);
   engine.setReady(host.roomId, guest.playerToken);
   nowRef.t += 4000; // pasa la cuenta atrás
@@ -188,8 +240,8 @@ test('servidor: sala combat, acción autoritativa y vista del rival', () => {
   });
   assert.ok(r.damage < 1000, 'el daño lo calcula el servidor');
   const guestView = engine.stateFor(host.roomId, guest.playerToken);
-  assert.equal(guestView.combat.you.hp, 1000 - Math.max(0, r.damage) > 0
-    ? guestView.combat.you.hp : guestView.combat.you.hp);
+  assert.equal(guestView.combat.you.hp, 1000 - r.damage,
+    'la vida del rival baja exactamente el daño calculado');
   assert.ok(guestView.combat.events.length >= 1, 'el rival ve el evento del golpe');
   // Doble envío por red: mismo actionId, sin doble daño.
   const hpBefore = guestView.combat.you.hp;

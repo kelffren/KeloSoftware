@@ -98,3 +98,11 @@
   .cb-root.cb-shake, .cb-damage.cb-pop { animation: none; }
   .cb-damage.cb-pop { opacity: 1; }
 }
+
+.cb-card.cb-neutral { background: #FFFEF8; border-color: #E5DEC9; }
+@media (max-height: 720px) {
+  .pvp-battlecard:has(.cb-root) .pvp-stage { min-height: 72px; }
+  .pvp-battlecard .cb-grid .cb-card { min-height: 44px; font-size: 14px; padding: 5px 4px; }
+  .cb-bigcard { min-height: 84px; }
+  .cb-head { margin-top: 4px; }
+}
