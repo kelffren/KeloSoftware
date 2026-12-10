@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-ui-apple-01",
+  "seq": 2,
+  "time": "2026-12-10T04:20:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "ba1a667e1eb417f84465503c3dd6281aa0ea31a59fe9df905e8e81059cbc6ce1",
+  "branch": "agent/muse/word-rush-ui-apple",
+  "base": "f056884252e9a62a20b0499820f016163bdaa2ec",
+  "summary": "Entregado en PR #185 (sin mergear, lo decide el fundador): Word Rush v6 con el rediseño UI aprobado — sistema visual cerrado estilo Apple (fondo crema #FAF6ED, texto casi negro, tarjetas blancas radio 26px, sombra suave única, márgenes 24px, botones ≥56px, sin degradados) y pantallas separadas Inicio/Mapa/Partida/Resultado/Colección sobre la plantilla única de site/word-rush/index.html. Datos (words-data.js, SHA idéntico a main), audios, lógica de juego y progreso localStorage por slug intactos.",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-word-rush-ui-apple-01/"
+  ],
+  "changes": [
+    "CSS completo nuevo: fondo crema, tarjetas blancas radio 24-28px, un acento por zona solo en el anillo del mapa, dorado solo para fonética y recompensas, botones sobrios ≥56px con transición resorte 200-300ms",
+    "Inicio separado: logo, racha, barra X/721, misión de hoy (siguiente palabra por aprender) y un solo botón principal «Jugar»; enlaces tranquilos a Mapa y Colección",
+    "Mapa nuevo (viewMap): 6 zonas como tarjetas con anillo SVG de progreso en su acento; la zona actual va marcada y se abre sola (scrollIntoView)",
+    "Colección nueva (viewCollection): palabras dominadas con la misma plantilla de tarjeta (palabra, fonética dorada, significado, zona); tocar una la reproduce en audio",
+    "Partida: HUD mínimo conservado; combo visible solo desde ×2 y con respiración sutil; siguiente tarjeta en 0,8s tras acertar (antes 0,95s); Daniel a 52px en las rondas (stage mini)",
+    "Tarjeta de presentación: 2 botones de audio reales, normal (speakWord false) y lento (speakWord true); fuera el tercer botón de significado",
+    "Resultado (chest) rehecho: puntuación grande, XP/racha, palabra aprendida con su plantilla, cierre dinámico «te falta 1» por zona, cofre variable intacto y botones «Otra ronda»/«Mapa» (Mapa lleva a viewMap)",
+    "Cabecera simplificada (fuera la píldora XP; XP/gemas viven en la etiqueta de progreso) y pie acortado; PROJECT_MEMORY actualizado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check del script extraído del nuevo index.html",
+      "result": "PASS",
+      "evidence": "sintaxis OK tras el rediseño"
+    },
+    {
+      "command": "Arnés DOM en Node con words-data.js real y progreso previo sembrado (2 palabras, racha 3, 120 XP)",
+      "result": "PASS",
+      "evidence": "17 comprobaciones en verde: Inicio (misión + Jugar), Mapa (6 zonas con anillo), Colección (2 tarjetas), Partida (palabra foco YOU con fonética, audios normal/lento), flujo completo hasta Resultado (puntuación grande, palabra aprendida, «te faltan…» de zona, cofre), botones Otra ronda/Mapa, navegación Resultado→Mapa y progreso previo por slug intacto (done 2→3, XP y racha conservados)"
+    },
+    {
+      "command": "Verificación por API GitHub de la rama",
+      "result": "PASS",
+      "evidence": "index.html de la rama byte-idéntico a la build probada (blob 378c62d5); words-data.js SHA 98f73193 idéntico a main (datos sin tocar)"
+    },
+    {
+      "command": "Diff contra v5 filtrado por datos/audio/localStorage/lógica",
+      "result": "PASS",
+      "evidence": "solo cambian presentación, estructura de pantallas y la semántica de los 2 botones de audio; clave localStorage y carga de KELO_WORDS intactas"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-721-audio-library-01/0002"
+  ],
+  "next": "Revisión y merge del fundador en el PR #185; tras el merge, verificar que Pages sirve la v6 y prueba física en su iPhone."
+}
