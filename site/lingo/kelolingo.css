@@ -281,3 +281,165 @@ button,input{touch-action:manipulation}
   .kl-btn,.kl-listen,.kl-option,.kl-token,.kl-match-item,.kl-chest,.kl-node{transition:none}
   .kl-btn:active,.kl-listen:active,.kl-option:active,.kl-token:active,.kl-match-item:active,.kl-chest:active,.kl-node:active{transform:none}
 }
+
+/* ================================================================
+   v5 · UI ENVOLVENTE KELO: aurora viva sobre crema, cristal (glass)
+   en HUD y navegación flotante, héroe verde profundo, camino como
+   mundos, lección con combo y hoja inferior, resultado celebración.
+   SOLO paleta KELO (verde #263D30, crema #FAF6ED, dorado #B59A69 y
+   acentos apagados). Sin librerías, sin assets: CSS puro con
+   transform/opacity. Todo se apaga con prefers-reduced-motion.
+   ================================================================ */
+
+/* --- Aurora: manchas suaves verde/dorado que respiran tras la app --- */
+.kl-aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.kl-aurora i{position:absolute;border-radius:50%;will-change:transform,opacity}
+.kl-aurora-a{width:420px;height:420px;left:-140px;top:-120px;background:radial-gradient(closest-side,rgba(38,61,48,.20),transparent 100%);animation:kl-aurora-drift 26s ease-in-out infinite alternate}
+.kl-aurora-b{width:380px;height:380px;right:-130px;top:32%;background:radial-gradient(closest-side,rgba(181,154,105,.28),transparent 100%);animation:kl-aurora-drift 32s ease-in-out infinite alternate-reverse}
+.kl-aurora-c{width:300px;height:300px;left:18%;bottom:-140px;background:radial-gradient(closest-side,rgba(47,111,106,.14),transparent 100%);animation:kl-aurora-drift 38s ease-in-out infinite alternate}
+@keyframes kl-aurora-drift{from{transform:translate(0,0) scale(1);opacity:.75}to{transform:translate(46px,30px) scale(1.14);opacity:1}}
+.kl-top{z-index:6}
+.kl-main,.kl-nav{position:relative;z-index:1}
+#app>.kl-screen,#app>.kl-lesson{position:relative;z-index:1}
+
+/* --- HUD de cristal: barra superior y píldoras flotantes --- */
+.kl-top{background:rgba(250,246,237,.70);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);border-bottom:1px solid rgba(255,255,255,.55);box-shadow:0 6px 24px rgba(38,61,48,.06)}
+.kl-chip{background:rgba(255,255,255,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(255,255,255,.7);box-shadow:0 3px 10px rgba(38,61,48,.07)}
+.kl-flame{display:inline-grid;place-items:center}
+.kl-flame .kl-icon{transform-origin:50% 88%;animation:kl-flame-flick 1.5s ease-in-out infinite}
+@keyframes kl-flame-flick{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(1.13) rotate(2.5deg)}55%{transform:scale(1.05) rotate(-1deg)}75%{transform:scale(1.16) rotate(1.5deg)}}
+
+/* --- Nav inferior FLOTANTE: píldora de cristal con indicador deslizante --- */
+.kl-nav{margin:0 12px calc(10px + env(safe-area-inset-bottom));padding:6px;border:1px solid rgba(255,255,255,.65);border-radius:999px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 14px 34px rgba(38,61,48,.20)}
+.kl-nav-pill{position:absolute;top:6px;bottom:6px;left:calc(6px + var(--active-i,0)*(100% - 12px)/5);width:calc((100% - 12px)/5);border-radius:999px;background:var(--ink);box-shadow:0 6px 16px rgba(38,61,48,.35);transition:left .38s cubic-bezier(.3,1.2,.3,1)}
+.kl-nav-btn{position:relative;z-index:1;background:transparent;transition:color .25s ease}
+.kl-nav-btn.is-active{background:transparent;color:#FAF6ED;box-shadow:none}
+
+/* --- Tarjetas glass coherentes en todas las pantallas --- */
+.kl-card,.kl-challenge{background:rgba(255,255,255,.90)}
+.kl-mini{transition:transform .12s ease,box-shadow .12s ease}
+.kl-mini:active{transform:scale(.97)}
+
+/* --- INICIO INMERSIVO: héroe verde profundo con Kelffren grande --- */
+.kl-hero{position:relative;overflow:hidden;border-radius:28px;padding:20px 18px 22px;color:#FAF6ED;background:radial-gradient(120% 90% at 88% -10%,rgba(181,154,105,.45),transparent 55%),linear-gradient(160deg,#2E4A3A 0%,#263D30 55%,#1B2C22 100%);box-shadow:0 18px 40px rgba(27,44,34,.35);animation:kl-rise .45s ease both}
+.kl-hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(250,246,237,.13) 1.4px,transparent 1.5px);background-size:18px 18px;pointer-events:none}
+.kl-hero>*{position:relative}
+.kl-hero .klf{background:transparent;border:0;box-shadow:none;padding:0;color:#FAF6ED}
+.kl-hero .klf-figure{width:128px}
+.kl-hero .klf-bubble{color:#F4EDD9;font-size:16px}
+.kl-hero-meta{display:flex;align-items:flex-start;gap:16px;margin-top:16px}
+.kl-goal{position:relative;width:76px;flex:none;margin-bottom:16px;text-align:center}
+.kl-ring{width:76px;height:76px;transform:rotate(-90deg);display:block}
+.kl-ring circle{fill:none;stroke-width:7}
+.kl-ring-bg{stroke:rgba(250,246,237,.18)}
+.kl-ring-fg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.kl-goal-num{position:absolute;left:0;right:0;top:0;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FAF6ED;line-height:1.05}
+.kl-goal-num b{font-size:20px}
+.kl-goal-num small{font-size:8.5px;opacity:.75;font-weight:700}
+.kl-goal-label{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#DDBE82}
+.kl-hero-streak{margin-left:auto;display:inline-flex;align-items:center;gap:2px;background:rgba(250,246,237,.12);border:1px solid rgba(250,246,237,.22);padding:8px 12px;border-radius:999px;font-size:14px}
+.kl-hero-streak .kl-flame{color:#DDBE82}
+.kl-hero-cta{margin-top:14px;display:grid;gap:10px}
+.kl-hero-cta h1{margin:0;font-size:27px;line-height:1.15;letter-spacing:-.01em}
+.kl-hero-eyebrow{color:#DDBE82}
+.kl-hero-sub{margin:0;color:rgba(250,246,237,.86)}
+.kl-hero-sub .kl-scene{color:#DDBE82}
+.kl-hero-progress{color:rgba(250,246,237,.62)}
+.kl-btn-hero{min-height:60px;font-size:18px;border-radius:18px}
+.kl-btn-ghost{background:rgba(250,246,237,.10);color:#FAF6ED;border-color:rgba(250,246,237,.35);box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.kl-btn-ghost:active{box-shadow:0 2px 0 rgba(0,0,0,.28)}
+
+/* --- CAMINO COMO MUNDOS: cabecera por acento, rastro punteado, nodos XL --- */
+.kl-world .kl-unit-head{position:relative;overflow:hidden;background:var(--unit-accent,#263D30);background:linear-gradient(150deg,var(--unit-accent,#263D30),#182A20 135%)}
+.kl-world .kl-unit-head::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1.5px,transparent 1.6px);background-size:16px 16px;opacity:.55;pointer-events:none}
+.kl-world .kl-unit-head>div,.kl-world .kl-unit-head>.kl-unit-num{position:relative;z-index:1}
+.kl-path{position:relative}
+.kl-node-row::before{content:"";position:absolute;left:50%;top:-25px;height:27px;transform:translateX(-50%);border-left:3px dotted rgba(38,61,48,.28);z-index:0}
+.kl-path .kl-node-row:first-child::before{display:none}
+.kl-node{width:78px;height:78px;z-index:1;box-shadow:inset 0 -6px 0 rgba(0,0,0,.10),0 6px 0 rgba(38,61,48,.30),0 12px 20px rgba(38,61,48,.16)}
+.kl-node:active{box-shadow:inset 0 -3px 0 rgba(0,0,0,.10),0 3px 0 rgba(38,61,48,.30)}
+.kl-node.is-done{box-shadow:inset 0 -6px 0 rgba(0,0,0,.10),0 6px 0 rgba(138,116,76,.6),0 12px 20px rgba(38,61,48,.12)}
+.kl-node.is-current{background:var(--unit-accent,#263D30)}
+.kl-chest:not(.is-open){position:relative;overflow:hidden}
+.kl-chest:not(.is-open)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);transform:translateX(-110%);animation:kl-chest-shine 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes kl-chest-shine{0%{transform:translateX(-110%)}45%,100%{transform:translateX(110%)}}
+
+/* --- LECCIÓN ADICTIVA: combo, tiles con letra, destello y hoja inferior --- */
+.kl-lesson{padding:16px 14px calc(16px + env(safe-area-inset-bottom));min-height:100%}
+.kl-combo-meter{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(180,90,50,.14),rgba(181,154,105,.18));border:1px solid rgba(180,90,50,.32);border-radius:999px;padding:7px 14px 7px 10px;animation:kl-slide-up .3s ease both}
+.kl-combo-flame{color:#B45A32;display:grid;place-items:center}
+.kl-combo-flame .kl-icon{width:calc(15px + var(--combo,1)*2.5px);height:calc(15px + var(--combo,1)*2.5px);transform-origin:50% 88%;animation:kl-flame-flick 1.1s ease-in-out infinite}
+.kl-combo-label{font-weight:900;color:#8A4A26;white-space:nowrap}
+.kl-combo-bar{flex:1;height:8px;background:rgba(38,61,48,.12);border-radius:99px;overflow:hidden}
+.kl-combo-bar i{display:block;height:100%;background:linear-gradient(90deg,#B45A32,#B59A69);border-radius:99px;transition:width .4s ease}
+.kl-lesson-head{background:rgba(250,246,237,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:6px 8px}
+.kl-option{position:relative;display:flex;align-items:center;gap:12px}
+.kl-opt-letter{flex:none;width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--line);border-radius:11px;font-size:14px;font-weight:900;color:var(--ink-soft);background:#FBF8F0;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.kl-opt-text{flex:1}
+.kl-option.is-selected{animation:kl-opt-pop .18s ease}
+@keyframes kl-opt-pop{0%{transform:scale(1)}55%{transform:scale(1.02)}100%{transform:scale(1)}}
+.kl-option.is-selected .kl-opt-letter{background:var(--ink);border-color:var(--ink);color:#fff}
+.kl-option.is-correct .kl-opt-letter{background:var(--ok);border-color:var(--ok);color:#fff}
+.kl-option.is-wrong .kl-opt-letter{background:var(--danger);border-color:var(--danger);color:#fff}
+.kl-tf .kl-option{justify-content:center}
+.kl-sparks{position:absolute;inset:0;pointer-events:none}
+.kl-sparks i{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:0;animation:kl-spark .55s ease-out both}
+.kl-sparks i:nth-child(1){--tx:36px;--ty:-22px}
+.kl-sparks i:nth-child(2){--tx:-38px;--ty:-18px}
+.kl-sparks i:nth-child(3){--tx:44px;--ty:10px}
+.kl-sparks i:nth-child(4){--tx:-44px;--ty:12px}
+.kl-sparks i:nth-child(5){--tx:12px;--ty:-34px;background:var(--ok)}
+.kl-sparks i:nth-child(6){--tx:-14px;--ty:30px;background:var(--ok)}
+@keyframes kl-spark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.35)}}
+.kl-lesson-foot{margin-top:auto}
+.kl-feedback{margin:auto -14px calc(0px - 16px - env(safe-area-inset-bottom));margin-top:auto;border:0;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 34px rgba(38,61,48,.20)}
+.kl-feedback::before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:rgba(38,61,48,.25);margin:0 auto 2px}
+
+/* --- RESULTADO CELEBRACIÓN: pantalla verde profundo envolvente --- */
+.kl-result{margin:-16px -14px -24px;padding:24px 16px 32px;min-height:calc(100% + 40px);background:radial-gradient(110% 60% at 82% -5%,rgba(181,154,105,.35),transparent 55%),linear-gradient(170deg,#2E4A3A,#263D30 45%,#182A20);color:#FAF6ED}
+.kl-result h1{color:#FAF6ED}
+.kl-result .klf{background:rgba(250,246,237,.08);border-color:rgba(250,246,237,.14);color:#FAF6ED;box-shadow:none}
+.kl-result .kl-card{background:rgba(250,246,237,.07);border-color:rgba(250,246,237,.14);color:#FAF6ED}
+.kl-result .kl-muted,.kl-result .kl-note{color:rgba(250,246,237,.72)}
+.kl-result-card{background:rgba(250,246,237,.08);border-color:rgba(250,246,237,.14);color:#FAF6ED}
+.kl-result-card span{color:rgba(250,246,237,.65)}
+.kl-result .kl-btn{background:rgba(250,246,237,.10);color:#FAF6ED;border-color:rgba(250,246,237,.30)}
+.kl-result .kl-btn-primary{background:var(--gold);border-color:#8C7348;color:#fff;box-shadow:0 4px 0 #8A744C}
+.kl-stars{display:flex;justify-content:center;gap:8px}
+.kl-star{display:grid;place-items:center}
+.kl-star .kl-icon{width:44px;height:44px}
+.kl-star.is-on{color:var(--gold);animation:kl-star-pop .5s cubic-bezier(.2,.9,.3,1.5) both;animation-delay:calc(var(--delay,0)*.18s + .15s)}
+.kl-star.is-off{color:rgba(250,246,237,.25)}
+@keyframes kl-star-pop{0%{transform:scale(0) rotate(-32deg);opacity:0}70%{transform:scale(1.22) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+
+/* --- LIGA: podio visual top-3 --- */
+.kl-podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:8px 0 14px}
+.kl-podium-col{display:grid;justify-items:center;gap:3px;width:31%;animation:kl-rise .5s ease both}
+.kl-podium-col.is-rank1{animation-delay:.12s}
+.kl-podium-col.is-rank3{animation-delay:.05s}
+.kl-podium-name{font-weight:800;font-size:13px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kl-podium-col.is-me .kl-podium-name{color:var(--gold)}
+.kl-podium-xp{font-size:12px;font-weight:800;color:var(--gold)}
+.kl-podium-step{width:100%;display:grid;place-items:center;font-weight:900;color:#fff;border-radius:12px 12px 0 0;background:#7A7261;height:38px}
+.kl-podium-col.is-rank1 .kl-podium-step{height:64px;background:var(--gold);font-size:21px}
+.kl-podium-col.is-rank2 .kl-podium-step{height:48px;background:#54687F}
+.kl-podium-col.is-rank3 .kl-podium-step{height:38px;background:#B45A32}
+
+/* --- Stagger en listas (liga y misiones) --- */
+.kl-league-row{animation:kl-rise .45s ease both}
+.kl-league-row:nth-child(2){animation-delay:.05s}
+.kl-league-row:nth-child(3){animation-delay:.1s}
+.kl-league-row:nth-child(4){animation-delay:.15s}
+.kl-league-row:nth-child(5){animation-delay:.2s}
+.kl-league-row:nth-child(6){animation-delay:.25s}
+
+/* v5: reduced-motion apaga TODO lo nuevo de la v5 (y reafirma la v4:
+   este es el último bloque del archivo y debe cubrir ambas capas) */
+@media (prefers-reduced-motion: reduce){
+  .kl-aurora i,.kl-flame .kl-icon,.kl-combo-flame .kl-icon,.kl-star.is-on,.kl-podium-col,.kl-league-row,.kl-option.is-selected,.kl-hero{animation:none}
+  .kl-sparks{display:none}
+  .kl-nav-pill,.kl-ring-fg,.kl-combo-bar i,.kl-nav-btn,.kl-mini{transition:none}
+  .kl-chest:not(.is-open)::after{animation:none}
+  .kl-confetti{display:none}
+  .kl-node.is-current::after,.kl-node-bubble,.kl-bar span::after,.kl-confetti i,.kl-heart.is-lost{animation:none}
+}
