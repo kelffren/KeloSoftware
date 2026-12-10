@@ -3,6 +3,13 @@ Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en ram
 Nota previa: 2026-11-28, ChatGPT, piloto.
 Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
 
+## 2026-12-10 · Ganar Más: interfaz profesional sofisticada (Muse)
+- Orden del fundador tras aprobar explicar-primero + cinematográfico: «solo nos falta una interfaz de usuario profesional con botones pulidos, sofisticada».
+- Hallazgo del antes (capturas 390×844): el tema mármol volvió crema `--ac-panel` y el reproductor oscuro heredó fondo crema con texto blanco: opciones de Decide/Examen y frases invisibles, «Ver presentación» y «Lento» ilegibles.
+- Qué: sistema único en la capa final de `ganar-mas-premium.css` (tokens verde profundo/dorado/crema; primario 58px, secundario 52px, terciario 48px; primario de cine dorado, secundario cristal; estados presionado/foco/cargando/deshabilitado legible sin opacity global; opciones A–D; progreso segmentado; nodos-tarjeta; portada y tarjeta Explorar en verde de cine). Ninguna superficie depende de `--ac-panel`. JS solo presentación (estado cargando en audio, `aria-current`). Pedagogía/contenido/historia/lógica intactos. Cache-bust `ui-pro-1`.
+- Prueba: `node --test tests/ganar-mas-ui.test.mjs tests/ganar-mas-explica.test.mjs tests/ganar-mas-30.test.mjs tests/ganar-mas.test.mjs` 35/35 PASS (contraste AA calculado ≥5,37:1 en todos los pares; targets ≥48px; auditor pedagógico 0 violaciones); recorrido Chromium 390×844 día 1 completo con capturas antes/después de 11 pantallas, sin desborde ni errores. Veredicto en `docs/GANAR-MAS-AUDITORIA.md` (Auditoría 5).
+- Monetización: sin cobro nuevo; valor indirecto = confianza y finalización del curso serio. KPI: días completados y llegada al día 7.
+- Dónde: rama `agent/muse/ganar-mas-ui-profesional-01`, ledger `20261210-muse-ganar-mas-ui-pro-01`. Pendiente: veredicto del fundador en iPhone.
 ## 2026-12-10 · Ganar Más: calibración de voz v2 (umbral 50 + pase a los 2 fallos)
 
 - **Corrección urgente del fundador** tras probar el curso en su iPhone: el puntaje de voz no le dejaba pasar. Causa raíz medida con batería de casos: iOS Safari no expone reconocimiento de voz a la web (nunca hay transcripción) y todo caía al respaldo por audio, que castigaba el habla natural (bien dicha con pausas: 58; voz suave: 47; si decodeAudioData fallaba con el blob de Safari, los valores por defecto eran «silencio» y la misma frase daba 6) con umbral 70.
