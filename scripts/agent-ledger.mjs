@@ -35,7 +35,7 @@ export function validate(root = ROOT) {
       const legacy = label==='20261205-grok-academy-ui-import/0001' && e.type==='FINISH' && e.agent==='Grok' && e.base==='6395e7fb1487ab3579480bb3823c7693857eebe5' && e.time==='2026-12-05T18:00:00Z';
       require(types.has(e.type) && (seq===1 ? e.type==='START' || legacy : e.type!=='START') && !terminal.has(last?.type),'Invalid event transition '+label);
       require(e.previous===prev, 'Broken SHA-256 chain '+label);
-      require(typeof e.time==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(e.time) && Number.isFinite(Date.parse(e.time)) && (!previousTime || Date.parse(e.time)>=Date.parse(previousTime)), 'Invalid UTC time '+label);
+      require(typeof e.time==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(e.time) && Number.isFinite(Date.parse(e.time)) && (!previousTime || Date.parse(e.time)>=Date.parse(previousTime)), 'Invalid UTC time '+label);
       require([e.agent,e.model,e.branch,e.summary,e.next].every(nonempty) && SHA.test(e.base),'Missing identity/context '+label);
       require(seq===1 || (e.agent===last.agent && e.branch===last.branch && e.base===last.base),'Task ownership/base changed '+label);
       for(const k of ['paths','changes','undone','blockers','related']) require(strings(e[k]),'Invalid '+k+' '+label);
