@@ -29,7 +29,7 @@ import * as EXP from './exp.mjs';
 import { createBattleDirector, mountBattleStage, warmBattle } from './pvp-kelffren.mjs';
 // Combat Interaction Engine: tablero donde cada acierto es un golpe.
 // Solo presentación + acciones; el daño lo calcula el servidor.
-import { createCombatBoard, mountCombatLab } from './combat.mjs?v=combat2';
+import { createCombatBoard, mountCombatLab } from './combat.mjs?v=combat3';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const POLL_MS = 600;
@@ -2875,7 +2875,7 @@ function init() {
   if (new URLSearchParams(location.search).get('combat-lab') === '1') {
     openOverlay();
     show('<div class="pvp-card"><div data-combat-lab></div></div>', 'combat-lab');
-    fetch('./combat-content.json?v=combat2').then((r) => r.json())
+    fetch('./combat-content.json?v=combat3').then((r) => r.json())
       .then((data) => mountCombatLab($('[data-combat-lab]'), { corpus: data }))
       .catch(() => { const el = $('[data-combat-lab]'); if (el) el.textContent = 'No se pudo cargar el contenido del Lab.'; });
     return;

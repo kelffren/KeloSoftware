@@ -390,6 +390,61 @@ test('intruso: único, golpe crítico y explicación al resolver (100 semillas)'
   }
 });
 
+test('intruso: el enunciado describe la mayoría real del tablero (propiedad, 300 semillas)', () => {
+  // Regresión 2026-12-10: el intruso de tiempo verbal salía invertido
+  // (cinco pasados + send con prompt «todo está en presente»). El enunciado
+  // debe coincidir SIEMPRE con la mayoría y haber exactamente un intruso
+  // del tipo contrario; igual para categoría y ortografía.
+  const pools = prepareCombatContent(COMBAT_CONTENT);
+  const bases = new Set(pools.verbs.map((v) => v.a.toLowerCase()));
+  const pasts = new Set(pools.verbs.map((v) => v.b.toLowerCase()));
+  const wrongs = new Set(pools.misspellings.map((m) => m.wrong.toLowerCase()));
+  const rights = new Set(pools.misspellings.map((m) => m.right.toLowerCase()));
+  const seen = { tense: 0, category: 0, spelling: 0 };
+  for (let seed = 1; seed <= 300; seed++) {
+    const b = freshBattle(seed);
+    forceMechanic(b, 'host', 'OddOneOutCombat');
+    const board = b.players.host.board;
+    const odd = board.cards.filter((c) => c.isOdd);
+    assert.equal(odd.length, 1, `seed ${seed}: exactamente un intruso`);
+    assert.equal(board.cards.length, 6, `seed ${seed}: 6 tarjetas`);
+    if (board.prompt.includes('en pasado') || board.prompt.includes('en presente')) {
+      seen.tense++;
+      const saysPast = board.prompt.includes('en pasado');
+      const nPast = board.cards.filter((c) => pasts.has(c.text.toLowerCase())).length;
+      const nPres = board.cards.filter((c) => bases.has(c.text.toLowerCase())).length;
+      assert.equal(nPast + nPres, 6, `seed ${seed}: toda tarjeta es presente o pasado conocido`);
+      assert.equal(saysPast ? nPast : nPres, 5,
+        `seed ${seed}: la mayoría (5) es el tiempo del enunciado «${board.prompt}» en [${board.cards.map((c) => c.text)}]`);
+      assert.equal(saysPast ? nPres : nPast, 1, `seed ${seed}: un solo intruso del tiempo contrario`);
+      assert.ok(saysPast ? bases.has(odd[0].text.toLowerCase()) : pasts.has(odd[0].text.toLowerCase()),
+        `seed ${seed}: el intruso «${odd[0].text}» es del tiempo contrario a la mayoría`);
+      assert.ok(board.explain.includes(`«${odd[0].text}»`),
+        `seed ${seed}: la explicación nombra la tarjeta intrusa real`);
+    } else if (board.prompt.includes('mal escrita')) {
+      seen.spelling++;
+      const nWrong = board.cards.filter((c) => wrongs.has(c.text.toLowerCase())).length;
+      const nRight = board.cards.filter((c) => rights.has(c.text.toLowerCase())).length;
+      assert.equal(nWrong, 1, `seed ${seed}: una sola palabra mal escrita`);
+      assert.equal(nRight, 5, `seed ${seed}: las demás están bien escritas`);
+      assert.ok(wrongs.has(odd[0].text.toLowerCase()), `seed ${seed}: el intruso es la mal escrita`);
+      assert.ok(board.explain.includes(`«${odd[0].text}»`), `seed ${seed}: explicación coherente`);
+    } else {
+      seen.category++;
+      const name = board.prompt.match(/todo es de (.+) menos uno/)?.[1];
+      assert.ok(name && pools.categories[name], `seed ${seed}: categoría del enunciado existe (${board.prompt})`);
+      const inCat = new Set(pools.categories[name].map((w) => w.toLowerCase()));
+      const nIn = board.cards.filter((c) => inCat.has(c.text.toLowerCase())).length;
+      assert.equal(nIn, 5, `seed ${seed}: cinco tarjetas son de ${name}`);
+      assert.ok(!inCat.has(odd[0].text.toLowerCase()), `seed ${seed}: el intruso no es de ${name}`);
+      assert.ok(board.explain.includes(`«${odd[0].text}»`), `seed ${seed}: explicación coherente`);
+    }
+  }
+  for (const [kind, n] of Object.entries(seen)) {
+    assert.ok(n >= 50, `tipo de intruso ${kind} ejercitado de verdad (${n}/300)`);
+  }
+});
+
 test('dominó: cada conexión golpea, cadena completa remata', () => {
   const b = freshBattle(7);
   forceMechanic(b, 'host', 'LanguageChainCombat');
