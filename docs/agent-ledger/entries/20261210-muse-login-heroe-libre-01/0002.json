@@ -1,0 +1,56 @@
+{
+  "agent": "Muse",
+  "base": "24f80d45f4987439e6c815ea5ca44e5b0dcab84b",
+  "blockers": [],
+  "branch": "agent/muse/login-heroe-libre-01",
+  "changes": [
+    "site/index.html: la burbuja #keloBubble sale de .kelo-char-media y pasa a bloque en flujo debajo del nuevo contenedor .kelo-hero (media + chips); cache-bust del CSS a login-fog.css?v=login-light-2. El form#login no se tocó (sha256 08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc, idéntico a la línea base).",
+    "site/login-fog.css: héroe libre sin caja — .kelo-char-media pierde border-radius/box-shadow/background/overflow y gana mask-image horizontal (transparent → #000 8%–92% → transparent); video e img#keloCharAnima a aspect-ratio 4/5, object-fit cover, object-position center top y mask-image vertical (transparent → #000 6%–80% → transparent 98%): los bordes del clip se disuelven en el fondo crema, mismo lenguaje del héroe libre del PR #200. Burbuja en flujo bajo el héroe (position:relative, cola hacia arriba). Chips: max-width 47%, fuente menor en móvil y tops escalonados c1 31% / c2 36% / c3 62% del héroe, medidos para 390px: bajo la barbilla y sin encimarse.",
+    "tests/login-amigable.test.mjs: 5 tests nuevos (form byte a byte con sha256 de la línea base, envolvente sin caja con máscara lateral, video 4:5/center top con fundido vertical, burbuja en flujo tras los chips, chips ≤47% escalonados con c1 ≥30%) y marcador de versión CSS actualizado a login-light-2.",
+    "docs/PROJECT_MEMORY.md: entrada de la corrección con orden del fundador, medidas de encuadre, evidencia y próximo paso."
+  ],
+  "model": "Muse Wonder",
+  "next": "Revisión y merge del fundador (PR abierto sin mergear). Tras el merge: verificar en Pages y en su iPhone que la cara se ve completa, los chips no tapan la burbuja y el acceso entra igual; si algún chip rozara la cara en otro ancho, ajustar solo sus porcentajes en login-fog.css.",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "tests/login-amigable.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-login-heroe-libre-01/"
+  ],
+  "previous": "813e71378a630db7e2325a2cfe3268bd3a8e2ec1339a5cc5447f70468de9f28a",
+  "related": [
+    "20261210-muse-login-amigable-01/0002"
+  ],
+  "seq": 2,
+  "summary": "FINISH: héroe libre construido y verificado. El personaje ya no vive en la tarjeta panorámica que le cortaba la cara y el movimiento: video 4:5 con object-position center top (encuadre medido sobre fotogramas reales de idle/piensa/celebra/apura: cara completa con aire sobre la cabeza, puños de celebra dentro) y bordes disueltos en el fondo crema con las máscaras del lenguaje del PR #200. Burbuja debajo del héroe, siempre legible; chips escalonados sin tapar la cara ni la burbuja. Lógica de acceso intacta: form byte a byte idéntico, sin tocar app.js/live.js/core ni login-amigable.js.",
+  "task": "20261210-muse-login-heroe-libre-01",
+  "tests": [
+    {
+      "command": "node --test tests/login-amigable.test.mjs",
+      "evidence": "12/12 PASS (7 previos del PR #197 + 5 nuevos de esta corrección, incluido el form#login byte a byte con sha256 08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc).",
+      "result": "PASS"
+    },
+    {
+      "command": "Simulación PIL de la geometría CSS exacta a 354×442 (fotograma real de kelffren-idle.mp4, object-fit cover + center top, máscaras horizontal 8–92% y vertical 6%/80–98%, chips a 31/36/62% y burbuja en flujo)",
+      "evidence": "Cara completa y centrada con aire sobre el gorro; laterales, cielo y calle disueltos en el fondo crema; chip de mensaje al hombro (bajo la barbilla), venta a media derecha y alumno abajo-izquierda sin encimarse; burbuja íntegra y legible bajo el héroe. Guardada en ~/workspace/kelo-login-amigable/simulacion-heroe-libre-login-390.png (fuera del repo). El Chromium local de la VM no arranca para 127.0.0.1 (política WebGL de Hatch), así que no hay captura de navegador: la verificación en navegador queda para Pages tras el merge.",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff 24f80d4..origin/main (cabeza actual 09cd1f3) sobre archivos protegidos",
+      "evidence": "site/index.html, site/login-fog.css, site/login-amigable.js, tests/login-amigable.test.mjs, site/word-rush/index.html (paceAt/timerHeld del #192) y site/academy/time-rush/ (reading/Carrera) están idénticos entre la base y la cabeza actual de main: esta rama no revierte nada del trabajo concurrente (PR #200, #202, #203).",
+      "result": "PASS"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "evidence": "Falla igual en main limpio por la tarea ajena previa 20261206-muse-academy-cinematic-english-05/0002 («closure requires changes…»), documentado ya en el FINISH del PR #197; la cadena de ESTA tarea se escribió a mano con el formato y el SHA-256 exactos del contrato (0002.previous = sha256 de 0001).",
+      "result": "FAIL"
+    }
+  ],
+  "time": "2026-12-10T07:22:45Z",
+  "type": "FINISH",
+  "undone": [
+    "Se retira la tarjeta del personaje del PR #197 (borde, radio 30px, sombra y fondo #DCEBEA) y la burbuja absoluta dentro del video, por orden expresa del fundador que sustituye aquel diseño de encuadre; se conserva todo lo demás del #197."
+  ],
+  "version": 1
+}
