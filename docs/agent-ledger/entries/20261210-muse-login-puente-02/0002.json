@@ -1,0 +1,57 @@
+{
+  "task": "20261210-muse-login-puente-02",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/login-puente-02",
+  "base": "29320ef859114310853e3d8227656c730561b01b",
+  "summary": "Puente login con asset v2 FIRMADO por el auditor independiente (commit 2ac26065abe540ec04c2473bfe935f581f164c59): loop v2 540x720 121 frames 5,04 s 369841 B sha256 6f8876968bc5f6e3a8484037ee673102547bfb4cdadc065be9c5fcbdc81c3e07 y poster v2 WebP lossless 243070 B sha256 6c92ad9841bf01f36bed1818d86a469e6f221c05fa298634246d5e8786397c06 identico pixel a pixel al frame 0; assets v1 retirados del repo. site/index.html solo src/poster a v2 y cache-bust login-puente-2; chips/burbuja/titular/scroll intactos y form byte a byte sha256 08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc. Sin crossfade; login-fog.css, login-amigable.js, KeloLingo/juegos y pack alfa sin tocar. Nota: los checks Agent Ledger y Modular checks ya fallaban en main y en el commit START de esta rama antes del cambio de codigo (fallo preexistente, p. ej. related sin /seq en tareas anteriores); la cadena de esta task y la cobertura de rutas cumplen el contrato.",
+  "paths": [
+    "site/index.html",
+    "tests/login-amigable.test.mjs",
+    "site/assets/login-escena/kelffren-login-escena-loop-v2.mp4",
+    "site/assets/login-escena/kelffren-login-escena-poster-v2.webp",
+    "site/assets/login-escena/kelffren-login-escena-loop-v1.mp4",
+    "site/assets/login-escena/kelffren-login-escena-poster-v1.webp",
+    "docs/agent-ledger/entries/20261210-muse-login-puente-02/"
+  ],
+  "changes": [
+    "site/assets/login-escena/: anadidos loop-v2.mp4 (369841 B) y poster-v2.webp lossless (243070 B); retirados loop-v1.mp4 y poster-v1.webp (peso muerto, el v1 no se firmo)",
+    "site/index.html: src/poster del video a v2 y cache-bust login-puente-1 -> login-puente-2 en login-fog.css y login-amigable.js; nada mas",
+    "tests/login-amigable.test.mjs: contratos a nombres v2, topes 400000/260000 B con nota de pesos exactos, cache-bust login-puente-2 y ausencia de assets/referencias v1"
+  ],
+  "undone": [
+    "asset v1 del puente (loop-v1.mp4 + poster-v1.webp de PR #225) retirado y sustituido por el v2 firmado"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/login-amigable.test.mjs",
+      "result": "PASS",
+      "evidence": "13 pass, 1 skipped (site/app.js no esta en la copia parcial local; en el repo completo corre), 0 fail"
+    },
+    {
+      "command": "sha256 del form#login en index modificado",
+      "result": "PASS",
+      "evidence": "08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc, identico a la linea base PR #197; diff de index limitado a src/poster v2 y cache-bust login-puente-2 (verificado por sustitucion exacta)"
+    },
+    {
+      "command": "simulacion 390px Chrome headless con CSS/markup reales y poster v2",
+      "result": "PASS",
+      "evidence": "video medido en DOM 306x408 en x=42; chips a 158/184/316px del heroe sin tapar la cara; gorro y zapatos completos; burbuja debajo (-4px); captura simulacion-login-puente-v2.png revisada visualmente"
+    },
+    {
+      "command": "ledger cadena + cobertura de rutas (replica de validate/checkDiff sobre esta task)",
+      "result": "PASS",
+      "evidence": "START->FINISH con previous SHA-256 correcto, related 20261210-muse-login-puente-01/0002 existente, paths del FINISH cubren los 6 archivos tocados/borrados; el verify completo de main ya fallaba antes de esta task (related sin /seq en tareas previas, runs de Agent Ledger en rojo en main)"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-login-puente-01/0002"
+  ],
+  "next": "Merge a main sobre head fresco (sin solape: main solo toco Academy desde la base), verificacion post-merge blob a blob + ausencia de v1, Pages sirviendo login-puente-2 y assets v2 200 con tamanos exactos, y prueba fisica del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T16:25:44.000Z",
+  "previous": "7e562b7aee5527e79d96a7d0702319cd1aa947812313d2b0bcb139eadffb4a58"
+}
