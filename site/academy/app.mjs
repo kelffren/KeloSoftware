@@ -25,7 +25,7 @@ let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},set
 const store=createStore(storage);
 let courses=[], query='',category='',offset=0,active=null;
 const SECTIONS=[
-  {id:'discover',label:'Explorar',icon:'compass'},
+  {id:'discover',label:'Clase',icon:'compass'},
   {id:'mycourses',label:'Mis cursos',icon:'cap'},
   {id:'courses',label:'Cursos',icon:'presentation'},
   {id:'library',label:'Biblioteca',icon:'t-book'},

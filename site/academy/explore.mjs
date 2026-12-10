@@ -87,25 +87,25 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMin
   const page=el('div',undefined,'ac-explore');box.append(page);
   const next=nextItem(state);
   const progress=englishProgress(state);
-  page.append(el('h1','Explorar','ac-title'),el('p',hourLine(),'ac-lead'),el('p',dayLine(),'ac-sec-sub'));
+  page.append(el('h1','Academia','ac-title'),el('p','La clase de hoy está arriba. Lo demás es práctica.','ac-lead'),el('p',dayLine(),'ac-sec-sub'));
   const search=el('div',undefined,'ac-search');
   const input=el('input');
-  input.type='text';input.enterKeyHint='search';input.placeholder='Buscar aquí';input.setAttribute('aria-label','Buscar en Explorar');input.autocomplete='off';
+  input.type='text';input.enterKeyHint='search';input.placeholder='Buscar en la academia';input.setAttribute('aria-label','Buscar en la academia');input.autocomplete='off';
   search.append(icon('search',18),input);
   page.append(search);
-  const hoy=group('Hoy',next?( 'Siguiente: '+next.title+(next.minutes?' · '+next.minutes+' min':'') ):'El curso que sigues.',ganarMasCard(state,{onOpen:openGanarMas,compact:true}));
+  const hoy=group('Tu clase',next?( 'Lección siguiente: '+next.title+(next.minutes?' · '+next.minutes+' min':'') ):'Empieza por la primera lección.',ganarMasCard(state,{onOpen:openGanarMas,compact:true}));
   hoy.classList.add('is-live');
-  const note=el('p',progress.started?progress.done+' de '+progress.total+' lecciones.':'Aún no empiezas. El botón de abajo abre la primera.','ac-sec-sub');
+  const note=el('p',progress.started?progress.done+' de '+progress.total+' lecciones de la academia.':'Aún no hay clase empezada. El botón abre la primera.','ac-sec-sub');
   hoy.append(note);
   page.append(hoy);
   const now=[
-    onTok&&insetRow({title:'Ver una frase',sub:'KeloTok · cinco videos de la tienda',iconName:'play',onClick:onTok}),
-    onLingo&&insetRow({title:'Practicar',sub:'KeloLingo · el camino de hoy',iconName:'messages-square',onClick:onLingo}),
-    onWords&&insetRow({title:'Word Rush',sub:wordRushLine(),iconName:'languages',onClick:onWords}),
+    onTok&&insetRow({title:'Frases en video',sub:'Cinco clases cortas',iconName:'play',onClick:onTok}),
+    onLingo&&insetRow({title:'Repaso oral',sub:'El camino de hoy, en voz',iconName:'messages-square',onClick:onLingo}),
+    onWords&&insetRow({title:'Palabras',sub:wordRushLine(),iconName:'languages',onClick:onWords}),
     insetRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',iconName:'book-open',href:'./ciudadania/'}),
   ].filter(Boolean);
-  page.append(group('Ahora','Entra en una. No es un menú para mirar.',inset(now)));
-  page.append(group('Sitios','Cursos y lectura, cuando los busques.',inset([
+  page.append(group('Práctica','Para fijar lo que viste en clase.',inset(now)));
+  page.append(group('La escuela','Cursos, los tuyos y la biblioteca.',inset([
     insetRow({title:'Mis cursos',sub:'Tus cursos, organizados',iconName:'cap',onClick:onMine}),
     insetRow({title:'Cursos',sub:'Lecciones y formación',iconName:'book-open',onClick:onCourses}),
     insetRow({title:'Biblioteca',sub:'Libros, guías y escucha',iconName:'book-open',onClick:onLibrary}),

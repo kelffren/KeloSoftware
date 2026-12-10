@@ -25,7 +25,7 @@ export function ganarMasCard(state,{onOpen,compact}={}){
   const text=el('div',undefined,'ac-continue-text');
   const sub=p.started?(next?'Siguiente: '+next.title:'Curso completado')+' · '+p.done+' de '+p.total:total+' lecciones · '+MODULES.filter(m=>!m.extra).length+' módulos · 30 días';
   text.append(el('span','Inglés','ac-eyebrow'),el('h3',COURSE_TITLE),el('p',sub,'ac-sub'));
-  const go=btn(undefined,()=>onOpen(),'ac-cta');go.append(el('span',p.started?'Continuar':'Empezar'));
+  const go=btn(undefined,()=>onOpen(),'ac-cta');go.append(el('span',p.started?'Seguir la clase':'Entrar a clase'));
   card.append(text,bar(p.percent,'Progreso de '+COURSE_TITLE),go);
   if(!compact){const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));card.append(art)}
   return card;
