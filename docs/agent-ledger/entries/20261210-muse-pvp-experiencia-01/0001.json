@@ -1,0 +1,28 @@
+{
+  "task": "20261210-muse-pvp-experiencia-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/time-rush-experiencia-01",
+  "base": "cca743207a369a3a3589aac2111378fec36027b2",
+  "summary": "80 mejoras a la experiencia PvP: invitación, lobby, resiliencia, accesibilidad, social, retención local",
+  "paths": [
+    "docs/KELO-TIME-RUSH.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/exp.mjs",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "tests/pvp-exp.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-pvp-experiencia-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Cliente exp.mjs + pvp.mjs/css + tests + PR/merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T06:46:43.000Z",
+  "previous": null
+}

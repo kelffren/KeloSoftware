@@ -20,11 +20,21 @@
 // lee en voz alta en ese instante. reading.mjs resuelve el clip de la KELO
 // Audio Library o, si no hay, el idioma correcto para el TTS del dispositivo.
 import { resolveReading, loadManifest } from './reading.mjs';
+// Experiencia alrededor de la batalla (historial local, series, hitos,
+// resiliencia, textos): lógica pura y testeable en exp.mjs.
+import * as EXP from './exp.mjs';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const POLL_MS = 600;
 const NAME_KEY = 'kelo-pvp-name';
 const MUTE_KEY = 'kelo-pvp-muted';
+const SETTINGS_KEY = 'kelo-pvp-settings';
+const SESSION_KEY = 'kelo-pvp-session';
+const RECORDED_KEY = 'kelo-pvp-recorded-fin';
+/** Grupo de WhatsApp de la academia (el mismo del flujo de la Biblioteca). */
+const ACADEMY_GROUP_URL = 'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7';
+/** Versión visible en el pie del PvP: soporte sin adivinar qué build corre. */
+const EXP_BUILD = 'exp-2026.12.10 · v1.1-exp';
 const MODE_LABELS = ['TRADUCE AL ESPAÑOL', 'TRADUCE AL INGLÉS', 'ESCUCHA Y ELIGE'];
 /** Modalidades de sala (nombres oficiales): «Duelo Relámpago» ('battle', 60 s)
    y «Carrera Time Rush» ('race', 45 s). El individual queda «Time Rush». */
@@ -73,7 +83,33 @@ const S = {
   drumsFor: -1,         // rematchCount para el que ya sonaron los tambores del lobby
   muted: localStorage.getItem(MUTE_KEY) === '1',
   busy: false,
+  // --- Experiencia (alrededor de la batalla) ---
+  settings: loadSettings(), // texto grande / calma / colores seguros / vibración
+  failures: 0,          // fallos seguidos del poll (backoff + banner)
+  polling: false,       // el bucle de poll está vivo
+  feed: [],             // feed textual de eventos (accesibilidad sin sonido)
+  errors: [],           // últimos errores, solo en memoria («¿Problemas?»)
+  rivalWasPresent: false,
+  rivalGoneAt: 0,       // cuándo vimos caer la señal del rival (reloj local)
+  waitingSince: 0,      // desde cuándo espera el anfitrión (sugerencia a los 60 s)
+  recordedFor: null,    // finishedAt ya guardado en el historial local
+  rivalTarget: '',      // rival al que se quiere retar desde «Tus rivales»
+  confirmLeaveUntil: 0, // salida en dos toques: el primero avisa, el segundo sale
+  audioHintShown: false,
+  blinkTimer: null,
 };
+
+/** Ajustes de experiencia guardados en el teléfono (con valores por defecto). */
+function loadSettings() {
+  const base = { bigText: false, calm: false, cb: false, vibrate: true };
+  try { return { ...base, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; }
+  catch { return base; }
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(S.settings)); } catch { /* sin storage se sigue */ }
+}
+/** Movimiento reducido efectivo: el del sistema O el toggle «Menos movimiento». */
+const calmMode = () => reducedMotion || S.settings.calm;
 
 const $ = (sel, root = S.overlay) => root?.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
@@ -90,6 +126,12 @@ function beep(freq, dur = 0.12, type = 'sine', gain = 0.16, delay = 0) {
   try {
     audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
+    // Audio bloqueado por el navegador: aviso ÚNICO con botón para activarlo.
+    if (audioCtx.state === 'suspended' && !S.audioHintShown) {
+      S.audioHintShown = true;
+      const hint = $('[data-audiohint]');
+      if (hint) hint.hidden = false;
+    }
     const t = audioCtx.currentTime + delay;
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
@@ -131,7 +173,7 @@ function fxPoint(el) {
 }
 /** Explosión de partículas sobre un elemento (acierto; doradas si es crítico). */
 function spawnParticles(el, colors = ['#4ade80', '#fbbf24', '#ffffff'], n = 12) {
-  if (reducedMotion || !el || !S.overlay) return;
+  if (calmMode() || !el || !S.overlay) return;
   const { x, y } = fxPoint(el);
   for (let i = 0; i < n; i++) {
     const s = document.createElement('i');
@@ -180,7 +222,7 @@ function shakeMine() {
 }
 function shakeCard() {
   const el = $('.pvp-card');
-  if (!el || reducedMotion) return;
+  if (!el || calmMode()) return;
   el.classList.remove('hitshake'); void el.offsetWidth; el.classList.add('hitshake');
 }
 function flashRivalFrame() {
@@ -196,7 +238,7 @@ function flashVignette(cls) {
 }
 /** Lluvia de confeti en resultados (más densa si la victoria fue aplastante). */
 function confettiBurst(big) {
-  if (reducedMotion || !S.overlay) return;
+  if (calmMode() || !S.overlay) return;
   const n = big ? 42 : 22;
   for (let i = 0; i < n; i++) {
     const s = document.createElement('i');
@@ -237,13 +279,103 @@ function updateMinimap(view) {
   paint('me', view.you.qIndex);
   paint('rival', view.rival?.qIndex ?? 0);
 }
-/** Registro de la sesión contra este rival (sessionStorage): «vas 2-1 contra María». */
+/**
+ * Serie contra este rival: PERSISTENTE entre sesiones (localStorage, la
+ * escribe EXP.recordMatch al terminar cada partida). Si aún no hay serie
+ * persistente, se lee la antigua de la sesión («Batalla a muerte») como
+ * respaldo para no perder el «vas 2-1 contra María» de hoy.
+ */
 function sessionRecord(rivalName) {
+  const persistent = EXP.seriesFor(localStorage, rivalName);
+  if (persistent.w + persistent.l + persistent.d > 0) return persistent;
   try { return { w: 0, l: 0, d: 0, ...JSON.parse(sessionStorage.getItem(`kelo-pvp-record:${rivalName}`) || '{}') }; }
   catch { return { w: 0, l: 0, d: 0 }; }
 }
-function saveSessionRecord(rivalName, rec) {
-  try { sessionStorage.setItem(`kelo-pvp-record:${rivalName}`, JSON.stringify(rec)); } catch { /* sin storage se sigue */ }
+
+// --- Experiencia: feed de eventos, errores, conexión, título y sesión -------
+/** Feed textual de eventos de la partida: subtítulos de lo que suena y pasa. */
+function pushFeed(icon, text) {
+  S.feed = EXP.pushFeed(S.feed, { icon, text });
+  const box = $('[data-feed]');
+  if (box) box.innerHTML = S.feed.map((e) => `<li>${esc(e.icon)} ${esc(e.text)}</li>`).join('');
+  const live = $('[data-live]');
+  if (live) live.textContent = text; // aria-live: lo oye el lector de pantalla
+}
+/** Registro local de errores (solo memoria): lo muestra «¿Problemas?». */
+function logError(e, where = '') {
+  S.errors = EXP.pushErrorLog(S.errors, {
+    msg: `${where ? `${where}: ` : ''}${e?.message ?? 'Error desconocido'}`,
+    code: e?.code ?? e?.status ?? null,
+  });
+  renderErrorLog();
+}
+function renderErrorLog() {
+  const box = $('[data-errlog]');
+  if (!box) return;
+  box.innerHTML = S.errors.length
+    ? S.errors.map((x) => `<li>${new Date(x.at).toLocaleTimeString()} · ${esc(x.msg)}${x.code != null ? ` <small>[${esc(x.code)}]</small>` : ''}</li>`).join('')
+    : '<li>Sin errores recientes. 🎉</li>';
+}
+/** Punto «en vivo» de la barra superior: verde/ámbar/rojo según la señal. */
+function updateConnDot() {
+  const el = $('[data-conn]');
+  if (!el) return;
+  const cls = S.failures > 0 ? 'bad' : S.lastPingMs == null ? '' : S.lastPingMs < 600 ? 'ok' : S.lastPingMs < 2000 ? 'mid' : 'bad';
+  el.className = `pvp-livedot ${cls}`;
+  el.title = S.failures > 0 ? 'Reconectando…' : S.lastPingMs ? `En vivo · señal ≈${S.lastPingMs} ms` : 'Estado de tu conexión';
+}
+function showConnBanner(text) { const b = $('[data-connbanner]'); if (b) { b.textContent = text; b.hidden = false; } }
+function hideConnBanner() { const b = $('[data-connbanner]'); if (b) b.hidden = true; }
+/** Aplica las clases de ajustes (texto grande / calma / colores seguros). */
+function applySettings() {
+  if (!S.overlay) return;
+  S.overlay.classList.toggle('exp-bigtext', S.settings.bigText);
+  S.overlay.classList.toggle('exp-calm', S.settings.calm);
+  S.overlay.classList.toggle('exp-cb', S.settings.cb);
+}
+
+// Título y favicon dinámicos por estado + parpadeo si el rival entra con la
+// pestaña en segundo plano (que el anfitrión se entere sin mirar la pantalla).
+const BASE_TITLE = document.title;
+let faviconLink = null;
+function setFavicon(emoji) {
+  try {
+    faviconLink ??= document.querySelector('link[rel="icon"]');
+    if (!faviconLink) { faviconLink = document.createElement('link'); faviconLink.rel = 'icon'; document.head.append(faviconLink); }
+    faviconLink.href = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>${emoji}</text></svg>`;
+  } catch { /* sin favicon no pasa nada */ }
+}
+function setDocTitle(state) {
+  document.title = EXP.titleForState(state);
+  setFavicon(state === 'finished' || state === 'abandoned' ? '🏆' : state === 'waiting' ? '⏳' : '⚔️');
+}
+function blinkTitle() {
+  if (!document.hidden || S.blinkTimer) return;
+  let on = false;
+  S.blinkTimer = setInterval(() => {
+    on = !on;
+    document.title = on ? '👋 ¡Tu rival entró!' : EXP.titleForState(S.view?.state);
+  }, 900);
+}
+function stopBlink() {
+  if (S.blinkTimer) { clearInterval(S.blinkTimer); S.blinkTimer = null; }
+}
+
+// Sesión recuperable: si la página se recarga a mitad de duelo, al volver se
+// reengancha a la sala (el servidor la guarda en memoria mientras viva).
+function saveSession() {
+  try {
+    if (S.roomId && S.playerToken) {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        roomId: S.roomId, playerToken: S.playerToken, role: S.role,
+        inviteToken: S.inviteToken, savedAt: Date.now(),
+      }));
+    }
+  } catch { /* sin storage no hay recuperación: se sigue igual */ }
+}
+function clearSession() { try { sessionStorage.removeItem(SESSION_KEY); } catch { /* idem */ } }
+function loadSession() {
+  try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
 }
 /**
  * «Momento decisivo» desde el historial de puntajes del poll: el instante en
@@ -268,7 +400,8 @@ function decisiveText(view, r) {
     ? `⚡ Momento decisivo: tomaste la ventaja en el segundo ${sec} y no la soltaste.`
     : `⚡ Momento decisivo: ${rival.name} tomó la ventaja en el segundo ${sec}. Repasa tus errores y ve a por la revancha.`;
 }
-const vibrate = (pattern) => { if (!reducedMotion) navigator.vibrate?.(pattern); };
+/** Vibración con su propio interruptor, separado del sonido (accesibilidad). */
+const vibrate = (pattern) => { if (!calmMode() && S.settings.vibrate) navigator.vibrate?.(pattern); };
 
 /** Pronuncia el inglés (modo escucha y botón 🔊). Nunca lo tapa el silencio de efectos: es la lección. */
 // Voces del navegador: llegan ASÍNCRONAS (getVoices() vacío hasta 'voiceschanged').
@@ -390,6 +523,9 @@ function openOverlay() {
 
 function closeOverlay() {
   stopLoops();
+  stopBlink();
+  document.title = BASE_TITLE;
+  clearSession();
   if (S.overlay) S.overlay.hidden = true;
   document.body.style.overflow = '';
   S.screen = '';
@@ -402,14 +538,34 @@ function closeOverlay() {
 }
 
 function shell(inner) {
+  const st = S.settings;
+  const tgl = (act, on, label) => `<button type="button" class="pvp-setbtn" data-act="${act}" aria-pressed="${on}">${on ? '✅' : '⬜'} ${label}</button>`;
   return `<div class="pvp-shell">
     <div class="pvp-topbar">
-      <span class="pvp-brand">KELO <b>TIME RUSH</b> · PvP</span>
+      <span class="pvp-brand">KELO <b>TIME RUSH</b> · PvP <span class="pvp-livedot" data-conn></span></span>
       <span>
+        <button type="button" class="pvp-iconbtn" data-act="settings" aria-label="Ajustes de experiencia">⚙️</button>
         <button type="button" class="pvp-iconbtn" data-act="mute" aria-label="${S.muted ? 'Activar sonidos' : 'Silenciar efectos'}">${S.muted ? '🔇' : '🔊'}</button>
         <button type="button" class="pvp-iconbtn" data-act="close" aria-label="Cerrar">✕</button>
       </span>
-    </div>${inner}</div>`;
+    </div>
+    <div class="pvp-settings" data-settings hidden>
+      <p class="pvp-label">Ajustes (se guardan en tu teléfono)</p>
+      ${tgl('set-bigtext', st.bigText, '🔤 Texto grande')}
+      ${tgl('set-calm', st.calm, '🧘 Menos movimiento')}
+      ${tgl('set-cb', st.cb, '🎨 Colores seguros (daltonismo)')}
+      ${tgl('set-vibrate', st.vibrate, '📳 Vibración')}
+    </div>
+    <p class="pvp-connbanner" data-connbanner hidden></p>
+    <p class="pvp-audiohint" data-audiohint hidden>🔇 El navegador bloqueó el sonido. <button type="button" class="pvp-linkbtn" data-act="activate-sound">Activar sonido</button></p>
+    <span class="pvp-sr" data-live aria-live="polite"></span>
+    ${inner}
+    <details class="pvp-help"><summary>¿Problemas?</summary>
+      <ul data-errlog><li>Sin errores recientes. 🎉</li></ul>
+      <p>Si algo falla, cuéntale al equipo KELO qué hacías y a qué hora: este registro (solo vive en tu teléfono) ayuda a encontrar el fallo.</p>
+    </details>
+    <p class="pvp-foot">KELO PvP · build ${EXP_BUILD} · Tu historial y tus ajustes viven solo en este teléfono.</p>
+  </div>`;
 }
 
 function show(html, screen, focusSel) {
@@ -417,32 +573,48 @@ function show(html, screen, focusSel) {
   S.screen = screen;
   S.overlay.innerHTML = shell(html);
   S.overlay.scrollTop = 0;
+  applySettings();
+  renderErrorLog();
+  updateConnDot();
   if (focusSel) $(focusSel)?.focus({ preventScroll: true });
 }
 
-function showMessage(title, text, { retry = false } = {}) {
+function showMessage(title, text, { retry = false, code = null } = {}) {
   stopLoops();
   show(`<div class="pvp-card">
     <p class="pvp-kicker">KELO Time Rush PvP</p>
     <h2 class="pvp-title">${esc(title)}</h2>
     <p class="pvp-lede">${esc(text)}</p>
-    ${retry ? '<button type="button" class="pvp-btn" data-act="challenge">⚔️ Retar a un amigo</button>' : ''}
+    ${code ? `<p class="pvp-expiry">Código de soporte: <b>${esc(code)}</b> (díselo al equipo KELO si pides ayuda)</p>` : ''}
+    ${retry ? '<button type="button" class="pvp-btn" data-act="challenge">⚔️ Crear un desafío nuevo</button>' : ''}
     <button type="button" class="pvp-btn ${retry ? 'secondary' : ''}" data-act="close">Volver a Time Rush</button>
   </div>`, 'message', '.pvp-btn');
 }
 
-const wakeHtml = '<p class="pvp-wake" data-wake hidden>Despertando el servidor… puede tardar unos segundos ☕</p>';
+const wakeHtml = '<p class="pvp-wake" data-wake hidden>Despertando la arena… el servidor estaba dormido y puede tardar unos segundos ☕<span class="pvp-wakebar"><i></i></span></p>';
 const showWake = () => { const w = $('[data-wake]'); if (w) w.hidden = false; };
-const showError = (msg) => { const e = $('[data-error]'); if (e) { e.textContent = msg; e.hidden = false; } };
+/** Error claro en español + código interno pequeño entre corchetes (soporte). */
+const showError = (msg, code) => {
+  const e = $('[data-error]');
+  if (e) { e.textContent = code != null && code !== '' ? `${msg} [${code}]` : msg; e.hidden = false; }
+};
 const savedName = () => localStorage.getItem(NAME_KEY) ?? '';
 const rememberName = (name) => { if (name.trim()) localStorage.setItem(NAME_KEY, name.trim()); };
 
 // --- Flujo anfitrión ---------------------------------------------------------
 function screenHostForm() {
+  // Serie abierta: si un rival frecuente te va ganando, se dice al abrir.
+  const topRival = EXP.frequentRivals(localStorage)[0];
+  const openSeries = topRival && topRival.l > topRival.w
+    ? `<div class="pvp-notice">⚔️ <b>${esc(topRival.name)}</b> te va ganando ${topRival.l}–${topRival.w} en la serie… <button type="button" class="pvp-linkbtn" data-act="rival-notice" data-name="${esc(topRival.name)}">¿Revancha?</button></div>` : '';
+  const targetLine = S.rivalTarget
+    ? `<div class="pvp-notice">🎯 Vas a retar a <b>${esc(S.rivalTarget)}</b>: crea la sala y compártele el enlace.</div>` : '';
   show(`<div class="pvp-card">
     <p class="pvp-kicker">⚔️ Duelo 1 contra 1 · tú eliges cómo</p>
     <h2 class="pvp-title">Reta a un amigo</h2>
     <p class="pvp-lede">Crea una sala privada y comparte el enlace. Tu amigo entra y juega <b>sin registrarse</b>, sin descargar nada. Mismo examen para los dos: gana quien más inglés sepa.</p>
+    <p class="pvp-rules">🎓 Gratis · sin apuestas · sin registro para tu amigo · solo inglés.</p>
+    ${openSeries}${targetLine}
     <fieldset class="pvp-modepick">
       <legend class="pvp-label">Modalidad</legend>
       <label class="pvp-modecard">
@@ -463,7 +635,20 @@ function screenHostForm() {
     <label class="pvp-label" for="pvpName">Tu apodo (opcional)</label>
     <input class="pvp-input" id="pvpName" maxlength="24" autocomplete="nickname"
       placeholder="Ej.: Ana" value="${esc(savedName())}">
+    <div class="pvp-chips">${EXP.NICK_SUGGESTIONS.map((n) => `<button type="button" class="pvp-chip" data-act="nick-chip" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+    <p class="pvp-hint" data-nickhint></p>
+    <p class="pvp-hint">Sé amable: tu rival verá tu apodo. Nada de insultos, esto es una academia. 💛</p>
     <button type="button" class="pvp-btn" data-act="create">Crear sala y compartir</button>
+    <button type="button" class="pvp-btn secondary" data-act="history">🏅 Mis batallas e historial</button>
+    <button type="button" class="pvp-btn secondary" data-act="sound-test">🔊 Probar sonido</button>
+    <p class="pvp-hint" data-soundhint></p>
+    <details class="pvp-how"><summary>¿Cómo funciona?</summary>
+      <ul>
+        <li>El servidor reparte el <b>mismo mazo</b> a los dos y manda con <b>su reloj</b>: nadie puede hacer trampa.</li>
+        <li>Tu amigo entra con el enlace, <b>sin cuenta ni contraseña</b>.</li>
+        <li>Si cierras la página en el lobby, el enlace sigue vivo 15 minutos. Si la cierras a mitad de partida, la sala se cierra por abandono tras 45 s sin señal.</li>
+      </ul>
+    </details>
     ${wakeHtml}<p class="pvp-error" data-error hidden></p>
   </div>`, 'host-form', '#pvpName');
 }
@@ -473,7 +658,7 @@ async function createRoom() {
   S.busy = true;
   const btn = $('[data-act="create"]');
   if (btn) { btn.disabled = true; btn.textContent = 'Creando tu sala…'; }
-  const name = $('#pvpName')?.value ?? '';
+  const name = EXP.validateNickname($('#pvpName')?.value ?? '').name; // amable: nunca bloquea
   rememberName(name);
   S.modeChoice = S.overlay.querySelector('input[name="pvpMode"]:checked')?.value === 'race' ? 'race' : 'battle';
   try {
@@ -484,12 +669,36 @@ async function createRoom() {
     S.playerToken = data.playerToken;
     S.inviteToken = data.inviteToken;
     S.role = 'host';
+    S.rivalWasPresent = false;
+    saveSession();
     startLoops();
     await poll();
   } catch (e) {
-    showError(e.message);
+    logError(e, 'crear sala');
+    showError(e.message, e.code ?? e.status);
     if (btn) { btn.disabled = false; btn.textContent = 'Crear sala y compartir'; }
   } finally { S.busy = false; }
+}
+
+/**
+ * Crea una sala sin pasar por el formulario (revancha pública, retar a un
+ * rival frecuente): mismo endpoint, apodo guardado y modo dado. Al terminar
+ * el cliente queda en el lobby de la sala nueva, listo para compartir.
+ */
+async function createRoomQuick(mode) {
+  const data = await api('/pvp-api/rooms', {
+    method: 'POST', body: { name: savedName(), clientKey: randomKey(), mode }, onWake: showWake,
+  });
+  S.roomId = data.roomId;
+  S.playerToken = data.playerToken;
+  S.inviteToken = data.inviteToken;
+  S.role = 'host';
+  S.modeChoice = mode;
+  S.rivalWasPresent = false;
+  saveSession();
+  startLoops();
+  await poll();
+  return data;
 }
 
 // --- Flujo invitado ----------------------------------------------------------
@@ -503,21 +712,47 @@ async function screenGuestAccept(inviteToken) {
   try {
     const preview = await api(`/pvp-api/invite/${encodeURIComponent(inviteToken)}`, { onWake: showWake });
     const meta = ROOM_MODES[preview.mode] ?? ROOM_MODES.battle;
-    show(`<div class="pvp-card">
-      <p class="pvp-kicker">${meta.icon} ${esc(meta.name)} · ${meta.seconds} segundos · ${esc(meta.tagline)}</p>
-      <h2 class="pvp-title">¡Te han retado a ${preview.mode === 'race' ? 'una Carrera Time Rush' : 'un Duelo Relámpago'} de inglés!</h2>
-      <p class="pvp-lede"><span aria-hidden="true">${esc(preview.hostAvatar)}</span>
-        <b>${esc(preview.hostName)}</b> te espera. Sin registro, sin descargar nada:
-        elige un apodo si quieres y a jugar.</p>
+    if (preview.state !== 'waiting') {
+      // El anfitrión no puede empezar sin rival: si la sala no espera, es que
+      // otra persona aceptó antes o la sala ya se cerró. Claro y sin culpas.
+      showMessage('Este desafío ya tiene rival',
+        `${preview.hostName} ya está en la sala con otra persona (o la sala se cerró). Pídele que cree un desafío nuevo para ti: tarda 10 segundos.`,
+        { retry: true, code: `sala-${preview.state}` });
+      return;
+    }
+    const minsLeft = Math.max(1, Math.ceil((preview.expiresAt - preview.serverNow) / 60000));
+    show(`<div class="pvp-card pvp-invite-card">
+      <p class="pvp-kicker">${meta.icon} ${esc(meta.name)} · desafío personal para ti</p>
+      <span class="pvp-avatar big" aria-hidden="true">${esc(preview.hostAvatar)}</span>
+      <h2 class="pvp-title" style="text-align:center">${esc(preview.hostName)} te desafía</h2>
+      <p class="pvp-lede" style="text-align:center">a ${preview.mode === 'race' ? 'una' : 'un'} <b>${esc(meta.name)}</b> de inglés. ¿Aceptas?</p>
+      <ul class="pvp-infolist">
+        <li>⏱️ Dura <b>${meta.seconds} segundos</b> · ${esc(meta.tagline)}</li>
+        <li>🆓 <b>Sin registro</b>, sin descargar nada, sin apuestas: solo inglés</li>
+        <li>🔊 Necesitas <b>sonido</b>: sube el volumen, parte del examen es escuchar</li>
+        <li>⏳ Este enlace caduca en unos <b>${minsLeft} min</b></li>
+      </ul>
       <label class="pvp-label" for="pvpName">Tu apodo (opcional)</label>
       <input class="pvp-input" id="pvpName" maxlength="24" autocomplete="nickname"
         placeholder="Si lo dejas vacío, te inventamos uno" value="${esc(savedName())}">
+      <div class="pvp-chips">${EXP.NICK_SUGGESTIONS.map((n) => `<button type="button" class="pvp-chip" data-act="nick-chip" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <p class="pvp-hint" data-nickhint></p>
+      <p class="pvp-hint">Sé amable: ${esc(preview.hostName)} verá tu apodo. 💛</p>
       <button type="button" class="pvp-btn" data-act="accept" data-token="${esc(inviteToken)}">Aceptar desafío</button>
+      <button type="button" class="pvp-btn secondary" data-act="sound-test">🔊 Probar sonido antes de entrar</button>
+      <p class="pvp-hint" data-soundhint></p>
       ${wakeHtml}<p class="pvp-error" data-error hidden></p>
     </div>`, 'guest-accept', '[data-act="accept"]');
   } catch (e) {
-    // 410: mensaje exacto del servidor («Este desafío ha terminado…»)
-    showMessage('Desafío no disponible', e.message, { retry: true });
+    logError(e, 'abrir invitación');
+    if (e.status === 410) {
+      // Enlace expirado: amable y con salida clara (pedir otro / crear el tuyo).
+      showMessage('Este enlace expiró',
+        `${e.message} Pídele a tu amigo que cree un desafío nuevo y te envíe el enlace otra vez: tarda 10 segundos. O crea tú el desafío y rétalo tú a él.`,
+        { retry: true, code: e.code ?? 410 });
+    } else {
+      showMessage('Desafío no disponible', e.message, { retry: true, code: e.code ?? e.status });
+    }
   }
 }
 
@@ -526,7 +761,7 @@ async function acceptChallenge(inviteToken) {
   S.busy = true;
   const btn = $('[data-act="accept"]');
   if (btn) { btn.disabled = true; btn.textContent = 'Entrando a la sala…'; }
-  const name = $('#pvpName')?.value ?? '';
+  const name = EXP.validateNickname($('#pvpName')?.value ?? '').name; // amable: nunca bloquea
   rememberName(name);
   try {
     const data = await api(`/pvp-api/invite/${encodeURIComponent(inviteToken)}/join`, {
@@ -536,32 +771,48 @@ async function acceptChallenge(inviteToken) {
     S.playerToken = data.playerToken;
     S.inviteToken = null;
     S.role = 'guest';
+    S.rivalWasPresent = true; // el anfitrión ya estaba: no es «acaba de entrar»
+    saveSession();
     startLoops();
     await poll();
   } catch (e) {
-    if (e.status === 410 || e.status === 409) showMessage('Desafío no disponible', e.message, { retry: true });
+    logError(e, 'unirse al desafío');
+    if (e.status === 410 || e.status === 409) showMessage('Desafío no disponible', e.message, { retry: true, code: e.code ?? e.status });
     else {
-      showError(e.message);
+      showError(e.message, e.code ?? e.status);
       if (btn) { btn.disabled = false; btn.textContent = 'Aceptar desafío'; }
     }
   } finally { S.busy = false; }
 }
 
 // --- Sala de espera ----------------------------------------------------------
-function playerCard(p, fallbackName, fallbackState) {
+function playerCard(p, fallbackName, fallbackState, isRival = false) {
   if (!p) {
     return `<div class="pvp-player waiting"><span class="pvp-avatar" aria-hidden="true">❓</span>
       <span class="pvp-pname">${esc(fallbackName)}</span>
       <span class="pvp-pstate">${esc(fallbackState)}</span></div>`;
   }
-  const state = p.ready ? '¡Listo! ✅' : p.connected ? 'En la sala' : 'Sin conexión…';
+  const state = p.left ? 'Se fue 👋' : p.ready ? '¡Listo! ✅' : p.connected ? 'En la sala' : 'Sin conexión…';
   return `<div class="pvp-player"><span class="pvp-avatar" aria-hidden="true">${esc(p.avatar)}</span>
     <span class="pvp-pname">${esc(p.name)}${p.role === S.role ? ' (tú)' : ''}</span>
-    <span class="pvp-pstate${p.ready ? ' ready' : ''}">${state}</span></div>`;
+    <span class="pvp-pstate${p.ready ? ' ready' : ''}">${state}</span>
+    ${isRival ? '<span class="pvp-pstate" data-lastseen></span>' : ''}</div>`;
+}
+
+/** Barra de progreso de la sala: creado → rival entró → listos → a luchar. */
+function roomStepsHtml(view) {
+  const steps = ['Enlace creado', 'Rival en la sala', 'Los dos listos', '¡A luchar!'];
+  const active = view.state === 'waiting' ? 1
+    : view.you?.ready && view.rival?.ready ? 3
+    : 2;
+  return `<ol class="pvp-roomsteps">${steps.map((label, i) =>
+    `<li class="${i < active ? 'done' : i === active ? 'now' : ''}">${i < active ? '✓ ' : ''}${label}</li>`).join('')}</ol>`;
 }
 
 function screenLobby(view) {
+  ensureManifest(); // precarga de la biblioteca de audio YA, no a mitad de batalla
   const waitingGuest = view.state === 'waiting';
+  const meta = ROOM_MODES[view.mode] ?? ROOM_MODES.battle;
   const shareBlock = waitingGuest && S.role === 'host' ? `
     <button type="button" class="pvp-btn whatsapp" data-act="share-whatsapp">💬 Enviar por WhatsApp</button>
     <div class="pvp-row">
@@ -571,25 +822,52 @@ function screenLobby(view) {
     <div class="pvp-linkrow">
       <input class="pvp-input" readonly value="${esc(inviteUrl())}" aria-label="Enlace de invitación" data-link>
     </div>
-    <p class="pvp-expiry">La invitación caduca en <b data-expiry>15:00</b> si nadie la usa.</p>` : '';
-  const meta = ROOM_MODES[view.mode] ?? ROOM_MODES.battle;
+    <div class="pvp-ringwrap">
+      <svg class="pvp-ring" viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="bg" cx="32" cy="32" r="26"></circle>
+        <circle class="fg" data-ring cx="32" cy="32" r="26"></circle>
+      </svg>
+      <div>
+        <p class="pvp-expiry" style="text-align:left;margin:0">La invitación caduca en <b data-expiry>15:00</b> si nadie la usa.</p>
+        <p class="pvp-hint" data-reshare-hint hidden>⏰ Tu rival está tardando… vuelve a compartir el enlace para recordárselo.</p>
+      </div>
+    </div>
+    <button type="button" class="pvp-btn secondary" data-act="preview">👀 Ver cómo lo verá tu amigo</button>
+    <div class="pvp-preview" data-preview hidden>
+      <p class="pvp-kicker">${meta.icon} ${esc(meta.name)} · desafío personal para ti</p>
+      <span class="pvp-avatar" aria-hidden="true">${esc(view.you.avatar)}</span>
+      <p class="pvp-pname" style="font-size:19px">${esc(view.you.name)} te desafía</p>
+      <p class="pvp-hint">Así llega tu invitación: tu nombre, el modo y «sin registro» bien claro.</p>
+    </div>` : '';
+  const rivalReady = view.rival?.ready && !view.you.ready;
   const readyBlock = !waitingGuest ? `
-    <button type="button" class="pvp-btn" data-act="ready" ${view.you.ready ? 'disabled' : ''}>
-      ${view.you.ready ? 'Esperando a tu rival…' : '¡Estoy listo!'}</button>
+    <button type="button" class="pvp-btn ${rivalReady ? 'pvp-ready-pulse' : ''}" data-act="ready" ${view.you.ready ? 'disabled' : ''}>
+      ${view.you.ready ? 'Esperando a tu rival…' : rivalReady ? '¡Tu rival ya está listo! Toca: ¡Estoy listo!' : '¡Estoy listo!'}</button>
+    <button type="button" class="pvp-btn secondary" data-act="sound-test">🔊 Probar sonido (sube el volumen)</button>
+    <p class="pvp-hint" data-soundhint></p>
     <p class="pvp-expiry">${meta.icon} ${esc(meta.name)} · ${meta.seconds} segundos · ${view.mode === 'race' ? 'mismo examen, cada uno a su ritmo' : 'mismas preguntas para los dos'} · gana el conocimiento</p>` : '';
 
   const rivalRec = view.rival ? sessionRecord(view.rival.name) : null;
   const recLine = rivalRec && (rivalRec.w + rivalRec.l + rivalRec.d) > 0
-    ? `<p class="pvp-expiry">🗡️ Contra ${esc(view.rival.name)} vas ${rivalRec.w}-${rivalRec.l}${rivalRec.d ? ` (${rivalRec.d} empates)` : ''} en esta sesión.</p>` : '';
+    ? `<p class="pvp-expiry">🗡️ Contra ${esc(view.rival.name)} vas ${rivalRec.w}–${rivalRec.l}${rivalRec.d ? ` (${rivalRec.d} empates)` : ''} en total (este teléfono).</p>` : '';
+  const rivalLeft = view.rival?.left
+    ? '<p class="pvp-notice">👋 Tu rival se fue… si vuelve a entrar, el enlace sigue vivo hasta que caduque.</p>' : '';
   show(`<div class="pvp-card">
     <p class="pvp-kicker">${waitingGuest ? 'Sala creada' : '¡Rival en la sala!'} · ${meta.icon} ${esc(meta.name)} ${meta.seconds}s</p>
     <h2 class="pvp-title" style="font-size:30px">${waitingGuest ? 'Esperando a tu amigo…' : 'Prepárense…'}</h2>
-    ${recLine}
+    ${roomStepsHtml(view)}
+    ${recLine}${rivalLeft}
     <div class="pvp-versus${view.you.ready && view.rival?.ready ? ' clash' : ''}">
-      ${playerCard(S.role === 'host' ? view.you : view.rival, 'Anfitrión', '…')}
+      ${playerCard(S.role === 'host' ? view.you : view.rival, 'Anfitrión', '…', S.role === 'guest')}
       <span class="pvp-vs">VS</span>
-      ${playerCard(S.role === 'guest' ? view.you : view.rival, 'Tu amigo', 'Esperando que entre…')}
+      ${playerCard(S.role === 'guest' ? view.you : view.rival, 'Tu amigo', 'Esperando que entre…', S.role === 'host')}
     </div>
+    <p class="pvp-fair">⚖️ Mismo mazo para los dos · Reloj del servidor · Sin trampas</p>
+    <ol class="pvp-steps3">
+      <li>👋 Tu amigo entra con el enlace, sin registro.</li>
+      <li>✅ Los dos tocáis «¡Estoy listo!».</li>
+      <li>${meta.icon} ${meta.seconds} s de ${view.mode === 'race' ? 'carrera' : 'preguntas'}: gana el conocimiento.</li>
+    </ol>
     ${shareBlock}${readyBlock}
     <button type="button" class="pvp-btn ghost" data-act="leave">${waitingGuest ? 'Cancelar desafío' : 'Salir de la sala'}</button>
   </div>`, 'lobby');
@@ -667,11 +945,14 @@ function screenBattle(view) {
       </div>
       <p class="pvp-sd" data-sd hidden></p>
       <p class="pvp-overtake" data-overtake aria-live="polite"></p>
+      <ul class="pvp-feed" data-feed></ul>
     </div>
-    <div data-question></div>
+    <div data-question><div class="pvp-skel" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="c"></i></div></div>
     <p class="pvp-feedback" data-feedback role="status" aria-live="polite"></p>
     <button type="button" class="pvp-btn ghost" data-act="leave">Abandonar partida</button>
   </div>`, 'battle');
+  S.feed = [];
+  pushFeed('⚔️', '¡Que comience la batalla!');
   updateHud(view);
 }
 
@@ -759,12 +1040,14 @@ function updateHud(view) {
   if (rv.hits > P.hits) {
     pulseAvatar('rival');
     sndThreat();
+    pushFeed('🔔', `${rv.name} acertó (+${rv.score - P.score})`); // subtítulo del sonido de amenaza
     shakeCard(); // su acierto te «golpea» la pantalla (suave, respeta reduced-motion en CSS)
     floatTextFx($('[data-rival-avatar]'), `+${rv.score - P.score}`, 'hit');
     if (!W.firstBlood) { W.firstBlood = true; warEvent(`⚔️ ¡PRIMER GOLPE! Lo dio ${rv.name}`); }
     if (rv.score > my && P.score <= W.prevMyScore) warEvent(`⚠️ ¡${rv.name} te superó!`);
   } else if (rv.answered > P.answered) {
     flashRivalFrame(); // respondió sin acertar: su marco destella en rojo
+    pushFeed('💨', `${rv.name} falló una`);
   }
   if (view.mode === 'race') {
     if (rv.answered >= 12 && !W.rivalBossShown) {
@@ -830,9 +1113,14 @@ function renderQuestion(view) {
 }
 
 async function answer(optionIndex, qIndex, btn) {
-  if (Date.now() < S.feedbackUntil) return;
+  if (Date.now() < S.feedbackUntil) return; // doble toque protegido: una sola respuesta por pregunta
   S.feedbackUntil = Date.now() + 5000; // bloqueo hasta que responda el servidor
   S.overlay.querySelectorAll('.pvp-option').forEach((b) => { b.disabled = true; });
+  // Confirmación visual INSTANTÁNEA (optimista): tu toque se ve ya; el
+  // servidor confirma enseguida y, si rechazara, se corrige con aviso.
+  btn?.classList.add('picked');
+  const fbEarly = $('[data-feedback]');
+  if (fbEarly) { fbEarly.textContent = 'Registrando tu respuesta…'; fbEarly.className = 'pvp-feedback'; }
   try {
     const r = await api(`/pvp-api/rooms/${S.roomId}/answer`, {
       method: 'POST', token: S.playerToken, body: { qIndex, optionIndex },
@@ -845,7 +1133,9 @@ async function answer(optionIndex, qIndex, btn) {
       else b.classList.add('dim');
     });
     const fb = $('[data-feedback]');
+    const correctText = S.currentQ?.options?.[r.correctIndex] ?? '';
     if (r.ok) {
+      pushFeed('✅', `Acertaste: ${correctText}`);
       readCorrectAloud(r.correctIndex); // lectura activa: la correcta, en voz alta, ya (NO se toca)
       // Guerra visual del acierto: partículas, celebración y «daño» al rival.
       spawnParticles(btn, r.perfect ? ['#fbbf24', '#ffffff', '#f59e0b'] : ['#4ade80', '#a3e635', '#ffffff'], r.perfect ? 18 : 12);
@@ -868,6 +1158,7 @@ async function answer(optionIndex, qIndex, btn) {
       if (r.comboBonus || r.fireUp || r.supernova) sndCombo(); else sndHit(r.combo); // pitch por racha
       vibrate(30);
     } else {
+      pushFeed('❌', `Fallaste: la correcta era «${correctText}»`);
       if (fb) { fb.textContent = 'Casi… la correcta está en verde. ¡La próxima es tuya!'; fb.className = 'pvp-feedback bad'; }
       sndWrong();
       shakeMine(); // tu avatar tiembla al fallar
@@ -895,10 +1186,13 @@ async function answer(optionIndex, qIndex, btn) {
     }, wait);
     if (r.state !== 'playing') poll(); // terminó el mazo: a resultados
   } catch (e) {
+    // El servidor no registró la respuesta: se deshace la marca optimista,
+    // se avisa con código y la pregunta queda otra vez en tu mano.
+    logError(e, 'responder');
     S.feedbackUntil = 0;
-    S.overlay.querySelectorAll('.pvp-option').forEach((b) => { b.disabled = false; b.classList.remove('dim'); });
+    S.overlay.querySelectorAll('.pvp-option').forEach((b) => { b.disabled = false; b.classList.remove('dim', 'picked'); });
     const fb = $('[data-feedback]');
-    if (fb) { fb.textContent = e.message; fb.className = 'pvp-feedback bad'; }
+    if (fb) { fb.textContent = `No se registró tu respuesta [${e.code ?? e.status ?? 'red'}]. Toca de nuevo.`; fb.className = 'pvp-feedback bad'; }
     poll();
   }
 }
@@ -949,6 +1243,7 @@ function screenResults(view) {
     <div class="pvp-convert" data-convert>
       <p>¿Te ha gustado aprender inglés jugando? Descubre todo lo que puedes aprender en KELO Academy.</p>
       <a class="pvp-btn" href="../">Crear mi cuenta gratis</a>
+      <a class="pvp-btn whatsapp" href="${ACADEMY_GROUP_URL}" target="_blank" rel="noopener">💬 Grupo de WhatsApp de la academia</a>
       <div class="pvp-row">
         <button type="button" class="pvp-btn secondary" data-act="convert-play">Seguir jugando</button>
         <button type="button" class="pvp-btn secondary" data-act="convert-no">Ahora no</button>
@@ -986,12 +1281,70 @@ function screenResults(view) {
     ${mistakes}
     <p class="pvp-expiry" data-decisive>${esc(decisiveText(view, r))}</p>
     <p class="pvp-expiry" data-record></p>
+    <p class="pvp-milestone" data-milestone hidden></p>
     <button type="button" class="pvp-btn secondary" data-act="share-result">📲 Compartir resultado por WhatsApp</button>
+    <button type="button" class="pvp-btn secondary" data-act="copy-card">📋 Copiar tarjeta de resultado</button>
+    <button type="button" class="pvp-btn secondary" data-act="share-back">🔁 Desafiar de vuelta (sala nueva)</button>
     <button type="button" class="pvp-btn secondary" data-act="challenge">⚔️ Invitar a otro amigo</button>
+    <button type="button" class="pvp-btn ghost" data-act="history">🏅 Mis batallas</button>
     <button type="button" class="pvp-btn ghost" data-act="close">Volver a Time Rush</button>
     ${convert}
   </div>`, 'results', '[data-act="rematch"]');
   if (iWon) { sndFanfare(); vibrate([60, 60, 120]); confettiBurst(margin >= 500); }
+}
+
+// --- Mis batallas: historial y progreso personal (todo local) ----------------
+function screenHistory() {
+  stopLoops();
+  const history = EXP.loadHistory(localStorage);
+  const rec = EXP.personalRecords(history);
+  const week = EXP.weekSummary(history);
+  const streak = EXP.dayStreak(history);
+  const rivals = EXP.frequentRivals(localStorage);
+  const milestones = EXP.milestonesStatus(history);
+  const modeName = (m) => (m === 'race' ? '🏁 Carrera' : '⚔️ Duelo');
+  const outcomeIcon = (o) => (o === 'win' ? '🏆' : o === 'draw' ? '🤝' : '💪');
+  const lastMistakes = history.find((e) => e.mistakes?.length);
+  const rows = history.length ? history.map((e) => `
+    <li class="pvp-hrow">
+      <span>${outcomeIcon(e.outcome)}</span>
+      <span class="pvp-hmain"><b>${esc(e.rival)}</b> · ${modeName(e.mode)}${e.suddenDeath ? ' · 💥 muerte súbita' : ''}
+        <small>${new Date(e.at).toLocaleDateString()} ${new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></span>
+      <b>${e.myScore}–${e.rivalScore}</b>
+    </li>`).join('') : '<li class="pvp-hrow"><span>🌱</span><span class="pvp-hmain">Aún no hay batallas guardadas. ¡La primera te espera!</span></li>';
+  const rivalRows = rivals.length ? rivals.map((r) => `
+    <li class="pvp-hrow">
+      <span>🗡️</span>
+      <span class="pvp-hmain"><b>${esc(r.name)}</b><small>Serie ${r.w}–${r.l}${r.d ? ` · ${r.d} empates` : ''} · ${r.games} partidas</small></span>
+      <button type="button" class="pvp-chip" data-act="rival-notice" data-name="${esc(r.name)}">Retar</button>
+    </li>`).join('') : '<li class="pvp-hrow"><span>👋</span><span class="pvp-hmain">Tus rivales frecuentes aparecerán aquí.</span></li>';
+  show(`<div class="pvp-card">
+    <p class="pvp-kicker">🏅 Tu progreso en el PvP</p>
+    <h2 class="pvp-title" style="font-size:30px">Mis batallas</h2>
+    <div class="pvp-hstats">
+      <span><b>${rec.games}</b> partidas</span>
+      <span><b>${rec.wins}</b> victorias</span>
+      <span><b>${rec.bestScore}</b> mejor puntaje</span>
+      <span><b>🔥 ${rec.bestCombo}</b> mejor combo</span>
+      <span><b>${week.wins}/${week.games}</b> esta semana</span>
+      <span><b>${streak}</b> días seguidos</span>
+    </div>
+    <p class="pvp-hint">⚔️ Duelo: ${rec.byMode.battle.games} partidas · mejor ${rec.byMode.battle.bestScore} — 🏁 Carrera: ${rec.byMode.race.games} partidas · mejor ${rec.byMode.race.bestScore}</p>
+    <h3 class="pvp-h3">Hitos</h3>
+    <ul class="pvp-hlist">${milestones.map((m) => `<li class="${m.done ? 'done' : ''}">${m.done ? '✅' : '⬜'} ${esc(m.label)}</li>`).join('')}</ul>
+    <h3 class="pvp-h3">Tus rivales</h3>
+    <ul class="pvp-hlist">${rivalRows}</ul>
+    <h3 class="pvp-h3">Últimas partidas</h3>
+    <ul class="pvp-hlist">${rows}</ul>
+    ${lastMistakes ? `
+    <button type="button" class="pvp-btn secondary" data-act="history-mistakes">📚 Repasar errores de mi última batalla con fallos</button>
+    <div data-hmistakes hidden><ul class="pvp-mistakes">
+      ${lastMistakes.mistakes.map((m) => `<li><b>${esc(m.en)}</b> = <span>${esc(m.es)}</span><br><small>Elegiste: ${esc(m.chosen)}</small></li>`).join('')}
+    </ul></div>` : ''}
+    <button type="button" class="pvp-btn" data-act="history-back">⚔️ Nuevo desafío</button>
+    ${history.length ? '<button type="button" class="pvp-btn ghost" data-act="history-clear">🗑️ Borrar mi historial</button>' : ''}
+    <p class="pvp-hint">🔒 Todo esto vive solo en este teléfono: sin cuentas, sin servidor, sin que nadie más lo vea.</p>
+  </div>`, 'history', '[data-act="history-back"]');
 }
 
 // --- Sincronización ----------------------------------------------------------
@@ -999,6 +1352,24 @@ function applyView(view) {
   const prevState = S.view?.state;
   S.view = view;
   S.offset = view.serverNow - Date.now();
+  // --- Experiencia: título, presencia y avisos de entrada/salida ---
+  if (view.state !== prevState) setDocTitle(view.state);
+  const rivalPresent = !!view.rival;
+  if (rivalPresent && !S.rivalWasPresent && prevState) {
+    // El rival ACABA de entrar: sonido suave y, si la pestaña está detrás,
+    // el título parpadea «¡Tu rival entró!» hasta que vuelvas a mirar.
+    beep(1175, 0.16, 'sine', 0.1);
+    blinkTitle();
+    const live = $('[data-live]');
+    if (live) live.textContent = `${view.rival.name} entró en la sala`;
+  }
+  S.rivalWasPresent = rivalPresent;
+  if (view.rival) {
+    if (view.rival.connected) S.rivalGoneAt = 0;
+    else if (!S.rivalGoneAt) S.rivalGoneAt = Date.now(); // el «hace Xs» se mide desde aquí
+  }
+  if (view.state === 'waiting') { if (!S.waitingSince) S.waitingSince = Date.now(); }
+  else S.waitingSince = 0;
   if ((view.state === 'ready' || view.state === 'countdown') && view.you?.ready && view.rival?.ready
       && S.drumsFor !== view.rematchCount) {
     S.drumsFor = view.rematchCount;
@@ -1032,7 +1403,7 @@ function applyView(view) {
     case 'abandoned': {
       const key = `results:${view.results?.finishedAt}`;
       if (S.screen !== key) {
-        if (S.screen === 'battle' && !reducedMotion) {
+        if (S.screen === 'battle' && !calmMode()) {
           // Cámara lenta falsa: 650 ms de «¡TIEMPO!» congelado antes del veredicto.
           S.screen = 'freeze';
           show(`<div class="pvp-freeze"><div class="pvp-freeze-num">¡TIEMPO!</div>
@@ -1080,15 +1451,43 @@ function applyView(view) {
 function onResultsShown(view) {
   const r = view.results;
   if (!r) return;
+  const me = S.role === 'host' ? r.host : r.guest;
   const rival = S.role === 'host' ? r.guest : r.host;
-  const rec = sessionRecord(rival.name);
-  if (r.winner === 'draw') rec.d++;
-  else if (r.winner === S.role) rec.w++;
-  else rec.l++;
-  saveSessionRecord(rival.name, rec);
-  const el = $('[data-record]');
-  if (el) el.textContent = `🗡️ Contra ${rival.name} vas ${rec.w}-${rec.l}${rec.d ? ` (${rec.d} empates)` : ''} en esta sesión.`;
+  const live = $('[data-live]');
+  if (live) live.textContent = r.winner === 'draw' ? 'Resultado: empate' : r.winner === S.role ? 'Resultado: ganaste' : `Resultado: ganó ${rival.name}`;
   if (r.winner !== 'draw' && r.winner !== S.role) sndLose(); // derrota sobria, sin burla
+  const recordEl = $('[data-record]');
+  // Registro local persistente, UNA sola vez por partida: la marca vive en
+  // localStorage para que ni una recarga (recuperación de sesión) la duplique.
+  let already = false;
+  try { already = localStorage.getItem(RECORDED_KEY) === String(r.finishedAt); } catch { /* sin storage: manda la marca en memoria */ }
+  if (already || S.recordedFor === r.finishedAt) {
+    const rec = sessionRecord(rival.name);
+    if (recordEl) recordEl.textContent = `🗡️ Contra ${rival.name} vas ${rec.w}–${rec.l}${rec.d ? ` (${rec.d} empates)` : ''} en total (este teléfono).`;
+    return;
+  }
+  S.recordedFor = r.finishedAt;
+  try { localStorage.setItem(RECORDED_KEY, String(r.finishedAt)); } catch { /* idem */ }
+  const { series, newMilestones } = EXP.recordMatch(localStorage, {
+    at: r.finishedAt ?? Date.now(),
+    mode: r.mode ?? view.mode,
+    rival: rival.name,
+    myScore: me.score,
+    rivalScore: rival.score,
+    outcome: EXP.outcomeOf(r.winner, S.role),
+    bestCombo: me.bestCombo,
+    suddenDeath: r.winnerReason === 'suddendeath',
+    mistakes: me.mistakes,
+  });
+  if (recordEl) recordEl.textContent = `🗡️ Contra ${rival.name} vas ${series.w}–${series.l}${series.d ? ` (${series.d} empates)` : ''} en total (este teléfono).`;
+  if (newMilestones.length) {
+    const el = $('[data-milestone]');
+    if (el) {
+      el.hidden = false;
+      el.textContent = `🎉 Hito desbloqueado: ${newMilestones.map((m) => m.label).join(' · ')}`;
+    }
+    pushFeed('🏅', `Hito: ${newMilestones.map((m) => m.label).join(' · ')}`);
+  }
 }
 
 async function poll() {
@@ -1097,16 +1496,34 @@ async function poll() {
   try {
     const view = await api(`/pvp-api/rooms/${S.roomId}/state`, { token: S.playerToken });
     S.lastPingMs = Math.round(performance.now() - t0); // latido de conexión aproximado
+    if (S.failures) { S.failures = 0; hideConnBanner(); }
+    updateConnDot();
     applyView(view);
   } catch (e) {
     if (e.status === 404 || e.status === 401) {
       // Render se reinició y la sala en memoria se perdió: honesto y claro.
+      clearSession();
+      S.roomId = S.playerToken = null;
       showMessage('La sala se cerró',
         'El servidor se reinició y esta batalla ya no existe. Crea un desafío nuevo: tarda 10 segundos.',
-        { retry: true });
+        { retry: true, code: 'sala-404' });
+    } else {
+      // Red pasajera: backoff 1s/2s/4s y banner NO bloqueante con el intento.
+      S.failures++;
+      logError(e, 'poll');
+      showConnBanner(`📡 Conexión perdida… reconectando (intento ${S.failures}). Tu partida sigue viva en el servidor.`);
+      updateConnDot();
     }
-    // Errores de red pasajeros: el siguiente poll lo reintenta solo.
+  } finally {
+    scheduleNextPoll();
   }
+}
+
+/** Programa el siguiente poll: ritmo según estado + backoff si hay fallos. */
+function scheduleNextPoll() {
+  if (!S.polling) return;
+  clearTimeout(S.pollTimer);
+  S.pollTimer = setTimeout(poll, EXP.pollIntervalFor(S.view?.state, S.failures));
 }
 
 /** Reloj local de 100 ms: caducidad, cuenta atrás y cronómetro de batalla. */
@@ -1115,12 +1532,27 @@ function tick() {
   const view = S.view;
   if (!view) return;
   const t = serverNow();
+  // «Visto por última vez»: el servidor solo dice conectado sí/no (<10 s);
+  // el «hace Xs» se mide en este teléfono desde que la señal cayó.
+  const ls = $('[data-lastseen]');
+  if (ls) {
+    ls.textContent = view.rival && !view.rival.connected && S.rivalGoneAt
+      ? `sin conexión desde hace ${Math.max(1, Math.round((Date.now() - S.rivalGoneAt) / 1000))} s` : '';
+  }
   if (view.state === 'waiting') {
     const el = $('[data-expiry]');
     if (el) {
       const left = Math.max(0, view.inviteExpiresAt - t);
       el.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`;
+      const ring = $('[data-ring]');
+      if (ring) {
+        const frac = Math.max(0, Math.min(1, left / 900000)); // anillo de los 15 min
+        ring.style.strokeDashoffset = (163.36 * (1 - frac)).toFixed(1);
+      }
     }
+    // A los 60 s sin rival: sugerencia amable de compartir otra vez.
+    const hint = $('[data-reshare-hint]');
+    if (hint) hint.hidden = !(S.waitingSince && Date.now() - S.waitingSince > 60000);
   } else if (view.state === 'countdown') {
     const el = $('[data-count]');
     if (!el) return;
@@ -1186,11 +1618,13 @@ function tick() {
 
 function startLoops() {
   stopLoops();
-  S.pollTimer = setInterval(poll, POLL_MS);
+  S.polling = true;
+  S.failures = 0;
   S.tickTimer = setInterval(tick, 100);
 }
 function stopLoops() {
-  clearInterval(S.pollTimer);
+  S.polling = false;
+  clearTimeout(S.pollTimer);
   clearInterval(S.tickTimer);
   S.pollTimer = S.tickTimer = null;
 }
@@ -1207,10 +1641,7 @@ async function leaveAndClose() {
 
 function shareText() {
   const mode = S.view?.mode ?? S.modeChoice;
-  const meta = ROOM_MODES[mode] ?? ROOM_MODES.battle;
-  return mode === 'race'
-    ? `🏁 Te reto a una CARRERA TIME RUSH de inglés: 45 segundos, el mismo examen para los dos, cada uno a su ritmo y sin registrarte. ¿Te atreves? ${inviteUrl()}`
-    : `⚔️ Te reto a un DUELO RELÁMPAGO de inglés en KELO Time Rush: 60 segundos, mismas preguntas para los dos y sin registrarte. ¿Te atreves? ${inviteUrl()}`;
+  return EXP.shareInviteText(mode, inviteUrl()); // texto distinto por modalidad (exp.mjs)
 }
 
 async function onClick(event) {
@@ -1224,8 +1655,65 @@ async function onClick(event) {
       localStorage.setItem(MUTE_KEY, S.muted ? '1' : '0');
       btn.textContent = S.muted ? '🔇' : '🔊';
       btn.setAttribute('aria-label', S.muted ? 'Activar sonidos' : 'Silenciar efectos');
+    } else if (act === 'settings') {
+      const panel = $('[data-settings]');
+      if (panel) panel.hidden = !panel.hidden;
+    } else if (act.startsWith('set-')) {
+      const key = { 'set-bigtext': 'bigText', 'set-calm': 'calm', 'set-cb': 'cb', 'set-vibrate': 'vibrate' }[act];
+      if (key) {
+        S.settings[key] = !S.settings[key];
+        saveSettings();
+        applySettings();
+        btn.setAttribute('aria-pressed', String(S.settings[key]));
+        btn.textContent = `${S.settings[key] ? '✅' : '⬜'} ${btn.textContent.replace(/^[✅⬜]\s*/, '')}`;
+      }
+    } else if (act === 'activate-sound') {
+      try { audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); await audioCtx.resume(); } catch { /* sin audio */ }
+      const hint = $('[data-audiohint]');
+      if (hint) hint.hidden = true;
+      sndClickUi();
+    } else if (act === 'sound-test') {
+      [880, 1175, 1568].forEach((f, i) => beep(f, 0.14, 'sine', 0.14, i * 0.11));
+      const hint = $('[data-soundhint]');
+      if (hint) hint.textContent = '🔊 Si escuchaste tres tonos, tu sonido está listo.';
+    } else if (act === 'nick-chip') {
+      const input = $('#pvpName');
+      if (input) {
+        input.value = btn.dataset.name;
+        input.focus();
+        const hint = $('[data-nickhint]');
+        if (hint) hint.textContent = EXP.validateNickname(input.value).warning ?? '';
+      }
+    } else if (act === 'rival-notice') {
+      S.rivalTarget = btn.dataset.name ?? '';
+      S.modeChoice = btn.dataset.mode === 'race' ? 'race' : S.modeChoice;
+      screenHostForm();
+    } else if (act === 'preview') {
+      const box = $('[data-preview]');
+      if (box) box.hidden = !box.hidden;
+    } else if (act === 'history') {
+      screenHistory();
+    } else if (act === 'history-back') {
+      screenHostForm();
+    } else if (act === 'history-mistakes') {
+      const box = $('[data-hmistakes]');
+      if (box) box.hidden = !box.hidden;
+    } else if (act === 'history-clear') {
+      if (btn.dataset.armed) {
+        EXP.clearHistory(localStorage);
+        try { localStorage.removeItem(RECORDED_KEY); } catch { /* idem */ }
+        screenHistory();
+      } else {
+        btn.dataset.armed = '1';
+        btn.textContent = '⚠️ Toca otra vez para BORRAR todo tu historial';
+      }
     } else if (act === 'close') {
-      // Cerrar en resultados/lobby = salir de la sala; en batalla = abandonar.
+      // En plena batalla, cerrar = abandonar: se deriva al botón de abandonar
+      // para pasar por su confirmación en dos toques (sin salidas accidentales).
+      if (['playing', 'suddendeath'].includes(S.view?.state) && Date.now() > S.confirmLeaveUntil) {
+        const lb = $('[data-act="leave"]');
+        if (lb) { lb.click(); lb.scrollIntoView({ block: 'center' }); return; }
+      }
       if (S.roomId) leaveAndClose(); else closeOverlay();
     } else if (act === 'challenge') {
       stopLoops();
@@ -1246,6 +1734,22 @@ async function onClick(event) {
     } else if (act === 'hear') {
       speak(btn.dataset.text);
     } else if (act === 'leave') {
+      // Salida en DOS toques: el primero avisa (tu rival lo verá), el segundo
+      // sale de verdad vía /leave. Nada de abandonos accidentales.
+      if (S.view && Date.now() > S.confirmLeaveUntil) {
+        S.confirmLeaveUntil = Date.now() + 3500;
+        const inBattle = ['playing', 'suddendeath', 'countdown'].includes(S.view.state);
+        btn.dataset.orig = btn.textContent;
+        btn.textContent = inBattle
+          ? '⚠️ Toca otra vez para ABANDONAR (tu rival lo verá)'
+          : '⚠️ Toca otra vez para salir (tu rival lo verá)';
+        btn.classList.add('pvp-confirming');
+        setTimeout(() => {
+          if (btn.isConnected) { btn.classList.remove('pvp-confirming'); if (btn.dataset.orig) btn.textContent = btn.dataset.orig; }
+        }, 3500);
+        return;
+      }
+      S.confirmLeaveUntil = 0;
       leaveAndClose();
     } else if (act === 'rematch') {
       btn.disabled = true;
@@ -1264,14 +1768,41 @@ async function onClick(event) {
       if (r) {
         const meR = S.role === 'host' ? r.host : r.guest;
         const rvR = S.role === 'host' ? r.guest : r.host;
-        const modeName = r.mode === 'race' ? 'Carrera Time Rush' : 'Duelo Relámpago';
-        const text = r.winner === 'draw'
-          ? `⚔️ Empate ${meR.score}–${rvR.score} contra ${rvR.name} en el ${modeName} de KELO Time Rush. ¿Te atreves a desempatarnos? ${location.origin}${location.pathname}`
-          : r.winner === S.role
-            ? `⚔️ Te gané ${meR.score}–${rvR.score} en el ${modeName} de KELO Time Rush… ¿te atreves? Juega gratis sin registrarte: ${location.origin}${location.pathname}`
-            : `⚔️ Caí ${meR.score}–${rvR.score} contra ${rvR.name} en el ${modeName} de KELO Time Rush… y la revancha será mía. ¿Te atreves tú? ${location.origin}${location.pathname}`;
+        // Texto con la SERIE incluida (persistente): presumir récord vende la revancha.
+        const text = EXP.shareResultText({
+          mode: r.mode, outcome: EXP.outcomeOf(r.winner, S.role),
+          myScore: meR.score, rivalScore: rvR.score, rivalName: rvR.name,
+          series: sessionRecord(rvR.name),
+          url: `${location.origin}${location.pathname}`,
+        });
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
       }
+    } else if (act === 'copy-card') {
+      const r = S.view?.results;
+      if (r) {
+        const meR = S.role === 'host' ? r.host : r.guest;
+        const rvR = S.role === 'host' ? r.guest : r.host;
+        await navigator.clipboard.writeText(EXP.resultCardText({
+          mode: r.mode, outcome: EXP.outcomeOf(r.winner, S.role),
+          myName: meR.name, rivalName: rvR.name,
+          myScore: meR.score, rivalScore: rvR.score,
+          accuracyPct: Math.round((meR.accuracy ?? 0) * 100),
+          series: sessionRecord(rvR.name),
+          suddenDeath: r.winnerReason === 'suddendeath',
+        }));
+        btn.textContent = '✅ Tarjeta copiada';
+        setTimeout(() => { if (btn.isConnected) btn.textContent = '📋 Copiar tarjeta de resultado'; }, 2000);
+      }
+    } else if (act === 'share-back') {
+      // «Revancha pública»: sala NUEVA en el mismo modo y su enlace por
+      // WhatsApp — desafiar de vuelta sin salir de resultados.
+      const mode = S.view?.results?.mode ?? S.view?.mode ?? 'battle';
+      btn.disabled = true;
+      btn.textContent = 'Creando la sala de la revancha…';
+      await createRoomQuick(mode);
+      const meta = ROOM_MODES[mode] ?? ROOM_MODES.battle;
+      const text = `🔁 ¡REVANCHA! Lo de antes no cuenta. Te espero en una sala nueva de ${meta.name} (${meta.seconds} s), sin registrarte: ${inviteUrl()}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     } else if (act === 'share-whatsapp') {
       window.open(`https://wa.me/?text=${encodeURIComponent(shareText())}`, '_blank', 'noopener');
     } else if (act === 'share-native') {
@@ -1283,11 +1814,32 @@ async function onClick(event) {
       setTimeout(() => { btn.textContent = 'Copiar enlace'; }, 2000);
     }
   } catch (e) {
-    if (e?.name !== 'AbortError') showError(e.message); // compartir cancelado no es error
+    if (e?.name !== 'AbortError') { // compartir cancelado no es error
+      logError(e, 'acción');
+      showError(e.message, e.code ?? e.status);
+    }
   }
 }
 
 // --- Arranque ----------------------------------------------------------------
+/** Teclado: 1–4 / A–D responden; Enter confirma listo/revancha/aceptar. */
+function onKeydown(e) {
+  if (!S.overlay || S.overlay.hidden) return;
+  if (e.target?.matches?.('input, textarea, select')) return;
+  if (S.screen === 'battle') {
+    const map = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };
+    if (e.key in map) {
+      const b = S.overlay.querySelectorAll('.pvp-option')[map[e.key]];
+      if (b && !b.disabled) { b.click(); e.preventDefault(); }
+    }
+  } else if (e.key === 'Enter') {
+    const b = $('[data-act="ready"]:not([disabled])')
+      ?? $('[data-act="rematch"]:not([disabled])')
+      ?? $('[data-act="accept"]');
+    if (b) { b.click(); e.preventDefault(); }
+  }
+}
+
 function init() {
   const startBtn = document.querySelector('#start');
   if (startBtn && !document.querySelector('.pvp-challenge-btn')) {
@@ -1298,8 +1850,51 @@ function init() {
     btn.addEventListener('click', screenHostForm);
     startBtn.after(btn);
   }
+  // Listeners globales de la experiencia (una sola vez).
+  document.addEventListener('keydown', onKeydown);
+  document.addEventListener('input', (e) => {
+    // Validación amable del apodo MIENTRAS escribes: avisa, nunca bloquea.
+    if (e.target?.id === 'pvpName') {
+      const hint = document.querySelector('[data-nickhint]');
+      if (hint) hint.textContent = EXP.validateNickname(e.target.value).warning ?? '';
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    // Pestaña oculta: animaciones en pausa (rendimiento) y fin del parpadeo.
+    S.overlay?.classList.toggle('exp-paused', document.hidden);
+    if (!document.hidden) {
+      stopBlink();
+      if (S.view) document.title = EXP.titleForState(S.view.state);
+    }
+  });
+  addEventListener('offline', () => showConnBanner('📡 Estás sin conexión. En cuanto vuelva, seguimos solos.'));
+  addEventListener('online', () => { hideConnBanner(); poll(); });
+  addEventListener('beforeunload', (e) => {
+    // Solo en plena partida: fuera de ella, cerrar es libre y sin sustos.
+    if (['playing', 'suddendeath'].includes(S.view?.state)) { e.preventDefault(); e.returnValue = ''; }
+  });
+
   const duel = new URLSearchParams(location.search).get('duel');
-  if (duel) screenGuestAccept(duel);
+  if (duel) { screenGuestAccept(duel); return; }
+  // Recuperación tras recargar: si había una sala viva guardada, se vuelve a
+  // ella (en curso → batalla; terminada → resultados; muerta → aviso claro).
+  const saved = loadSession();
+  if (saved?.roomId && saved?.playerToken) {
+    S.roomId = saved.roomId;
+    S.playerToken = saved.playerToken;
+    S.role = saved.role;
+    S.inviteToken = saved.inviteToken ?? null;
+    S.rivalWasPresent = saved.role === 'guest';
+    show(`<div class="pvp-card">
+      <p class="pvp-kicker">KELO Time Rush PvP</p>
+      <h2 class="pvp-title" style="font-size:30px">Volviendo a tu batalla…</h2>
+      <p class="pvp-lede">Reconectando con tu sala: si la partida sigue, vuelves a ella; si terminó, verás el resultado.</p>
+      ${wakeHtml}
+    </div>`, 'recovering');
+    showWake();
+    startLoops();
+    poll();
+  }
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
