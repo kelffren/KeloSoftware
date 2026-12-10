@@ -10,6 +10,7 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 | Sesión y roles | site/core/auth-state.js, site/core/session-storage.js, site/core/navigation.js | createAuthState, authorized, createNavigation; permisos reales en backend |
 | CRM, oportunidades, agenda | site/commercial.js | commercialWorkspace; RPC y envío |
 | WhatsApp y Connect | site/core/whatsapp-connect.js, site/app.js, server.mjs, src/whatsapp/http.mjs | bindWhatsappConnect, openConnect, refresh, handleWebhook, mountWhatsappSignup |
+| Instagram «100» follow gate | src/instagram/gate.mjs, server.mjs, docs/INSTAGRAM-100-GATE.md | mountInstagramGate, createGateEngine, configFromEnv; webhook /instagram/webhook inerte sin INSTAGRAM_* env, DM con botones y link solo si sigue @keloacademy |
 | Credenciales, permisos, estados WhatsApp | src/whatsapp/credentials.mjs, permissions.mjs, sessions.mjs, parser.mjs (todos bajo src/whatsapp/) | sealSecret, authorizeSignup, createSessionStore, nextStatus |
 | Métricas | site/modules/analytics/index.js | adminMetrics, drawAnalytics |
 | Teléfono comercial | site/kelo-phone.js, site/index.html | KeloPhone.register |

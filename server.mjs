@@ -16,6 +16,7 @@ import {authorizeSignup} from './src/whatsapp/permissions.mjs';
 import {createSessionStore} from './src/whatsapp/sessions.mjs';
 import {handleWebhook,mountWhatsappSignup,webhookIngest} from './src/whatsapp/http.mjs';
 import {nextStatus} from './src/whatsapp/parser.mjs';
+import {mountInstagramGate} from './src/instagram/gate.mjs';
 const {ADMIN_KEY,APP_SECRET,VERIFY_TOKEN,META_VERSION='v23.0',PORT=3000,SUPABASE_URL,SUPABASE_SERVICE_KEY}=process.env;
 function pagesCors(q,s,n){if(q.get('origin')==='https://kelffren.github.io'){s.set('Access-Control-Allow-Origin','https://kelffren.github.io');s.set('Vary','Origin');s.set('Access-Control-Allow-Headers','Authorization, Content-Type');s.set('Access-Control-Allow-Methods','GET, POST, OPTIONS');if(q.method==='OPTIONS')return s.sendStatus(204)}n()}
 if(!ADMIN_KEY||ADMIN_KEY.length<24||!SUPABASE_URL||!SUPABASE_SERVICE_KEY) {
@@ -41,6 +42,8 @@ async function saveSession(session){try{await store('signup_sessions','on_confli
 async function syncAlready(id,type){if(syncMemory.has(id+':'+type))return true;try{const rows=await store('sync_jobs','account='+eq(id)+'&sync_type='+eq(type)+'&select=account&limit=1');if(rows?.[0]){syncMemory.add(id+':'+type);return true}}catch{}return false}
 async function syncMark(id,type){syncMemory.add(id+':'+type);try{await store('sync_jobs','on_conflict=account,sync_type',{account:id,sync_type:type,state:'requested'},'resolution=merge-duplicates,return=minimal')}catch{}}
 app.post('/webhook',express.raw({type:'application/json',limit:'1mb'}),async(q,s)=>{const result=await handleWebhook({raw:q.body,signature:q.get('x-hub-signature-256'),secret:APP_SECRET&&VERIFY_TOKEN?APP_SECRET:'',ingest:payload=>webhookIngest(payload,{knownAccount:async id=>Boolean(await accountById(id)),saveMessage,saveStatus,saveContact})});s.sendStatus(result.status)});
+// KELO Instagram «Comenta 100» con follow gate (src/instagram/gate.mjs): comentario 100/cien -> DM con botones -> link solo si sigue @keloacademy. Inerte sin INSTAGRAM_* env vars (503 seguro); guia en docs/INSTAGRAM-100-GATE.md. Antes de express.json porque el webhook necesita el body crudo para validar la firma de Meta.
+try{const igGate=mountInstagramGate(app,{env:process.env});console.log('[instagram-gate]',igGate.config.enabled?'activo':'inerte, faltan '+igGate.config.missing.join(', '))}catch(e){console.error('[instagram-gate] desactivado:',e.message)}
 mountRemoteDesk(app,{ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async token=>{
  const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});
  return r.ok?r.json():null;

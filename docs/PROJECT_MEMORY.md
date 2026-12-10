@@ -2,6 +2,14 @@
 Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en rama, sin fusionar
 Nota previa: 2026-11-28, ChatGPT, piloto.
 
+## 2026-12-10 · Instagram «Comenta 100»: motor propio con follow gate, inerte (Muse)
+- Orden del fundador 13:37 ET: construir el motor propio gratis (sin ManyChat) tipo ailab.ia: comentario «100/cien» en @keloacademy → respuesta pública → DM con botones Ver perfil / Ya te sigo → chequeo is_user_follow_business → link de El código del inglés solo si sigue; si no, repite gate sin link (fail-closed con reintento si Meta no devuelve el dato).
+- Qué: `src/instagram/gate.mjs` (webhook GET/POST /instagram/webhook con firma X-Hub-Signature-256, keyword token completo, dedupe atómico Supabase best-effort + memoria, private reply único, postback/quick-reply/texto «ya te sigo», refresh token IG Login, helper subscribed_apps), montado en server.mjs con try/catch e inerte sin INSTAGRAM_* env (503 seguro); guía del fundador en docs/INSTAGRAM-100-GATE.md y SQL opcional docs/sql/kelo_instagram_gate.sql. Setup: Unified Login recomendado por Meta (sin página FB, host graph.facebook.com), motor agnóstico al host.
+- Prueba: tests/instagram-100-gate.test.mjs 17/17 con fetch mockeado (firma, keyword, dedupe, gate true/false/fail-closed, payloads exactos, HTTP real local). Sin DM real enviado; Ricardo/Alba no contactados.
+- Monetización: $0 (API Meta gratis + Render existente), captación orgánica de seguidores/leads para Academy; KPI 100→DM→follow→descarga. Pendiente del fundador: app Meta Developer, permisos, env vars en Render, deploy, suscribir webhooks y prueba con cuenta que no sigue / que sí; posible App Review si Meta lo exige para público general (doc contradictoria). Render free duerme ~1 min.
+
+
+
 
 ## 2026-12-10 · Time Rush PvP Combate: corrección intruso de tiempos invertido + explicación pegada (Muse)
 - Detectado en la captura de verificación de fase 2 (05-intruso): tablero con cinco pasados + «send» y enunciado «todo está en presente menos uno». Causa raíz: en `nextOddRound` (combat-engine, copia src y site) el ternario de tiempo verbal estaba invertido en AMBAS ramas — la mayoría salía del tiempo contrario al anunciado y la explicación nombraba la forma que no estaba en el tablero (203/203 rondas de tiempo invertidas en 600 semillas). Afectaba igual a PvP real, práctica contra IA y Combat Lab (mismo motor).
