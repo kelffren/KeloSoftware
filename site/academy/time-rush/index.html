@@ -27,7 +27,7 @@
     <p class="tr-kicker">45 segundos · inglés de verdad</p>
     <div class="tr-herorow">
       <h1>TIME<br>RUSH</h1>
-      <img class="tr-hero" src="../../assets/kelffren-3d.webp" alt="Kelffren, tu personaje en KELO Time Rush" decoding="async">
+      <div class="tr-hero" id="trHero" role="img" aria-label="Kelffren, tu personaje en KELO Time Rush"></div>
     </div>
     <p class="tr-lede">Cada acierto explota. Cada combo sube el fuego. Lo que falles vuelve una pregunta después hasta que lo recuerdes.</p>
     <button class="tr-go" id="start" data-testid="start">JUGAR</button>
@@ -96,7 +96,8 @@
     <p class="dk-only dk-rank" id="dkRank" data-testid="rank"></p>
     <div class="tr-stage" id="stage">
       <span class="dk-only dk-flash" id="dkFlash" hidden data-testid="flash"></span>
-      <img class="tr-buddy" id="trBuddy" src="../../assets/kelffren-3d.webp" alt="" aria-hidden="true" decoding="async">
+      <div class="tr-buddy" id="trBuddy" aria-hidden="true"></div>
+      <span class="tr-buddyline" id="trBuddyLine" hidden></span>
       <div class="tr-multi" id="multi" data-testid="multi">×1</div>
       <div class="tr-hype" id="hype">CALENTANDO</div>
       <div class="dk-only dk-slot" id="dkSlot" data-testid="slot"><span>7️⃣</span><span>7️⃣</span><span>7️⃣</span></div>
@@ -119,6 +120,7 @@
 
   <section class="tr-end" id="end" hidden data-testid="end">
     <p class="tr-kicker" id="endKicker">Sesión completa</p>
+    <div class="tr-endbuddy" id="trEndBuddy" aria-hidden="true"></div>
     <p class="tr-endscore" id="endScore">0</p>
     <ul class="tr-stats" id="stats"></ul>
     <p class="tr-retained" id="retained"></p>
