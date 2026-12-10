@@ -16,11 +16,26 @@
 // dos teléfonos cuentan lo mismo aunque sus relojes difieran.
 // ============================================================================
 
+// Lectura activa al acierto (regla del fundador): la respuesta correcta se
+// lee en voz alta en ese instante. reading.mjs resuelve el clip de la KELO
+// Audio Library o, si no hay, el idioma correcto para el TTS del dispositivo.
+import { resolveReading, loadManifest } from './reading.mjs';
+
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const POLL_MS = 600;
 const NAME_KEY = 'kelo-pvp-name';
 const MUTE_KEY = 'kelo-pvp-muted';
 const MODE_LABELS = ['TRADUCE AL ESPAÑOL', 'TRADUCE AL INGLÉS', 'ESCUCHA Y ELIGE'];
+/** Modalidades de sala (nombres oficiales): «Duelo Relámpago» ('battle', 60 s)
+   y «Carrera Time Rush» ('race', 45 s). El individual queda «Time Rush». */
+const ROOM_MODES = {
+  battle: { icon: '⚔️', name: 'Duelo Relámpago', seconds: 60, tagline: 'duelo directo' },
+  race: { icon: '🏁', name: 'Carrera Time Rush', seconds: 45, tagline: 'cada uno a su ritmo, mismo examen' },
+};
+const roomMode = () => ROOM_MODES[S.view?.mode] ? S.view.mode : 'battle';
+/** Multiplicadores y colores de fuego de la carrera (espejo de session.mjs). */
+const RACE_MULT = [1, 1.5, 2, 3, 4, 5];
+const FIRE_COLORS = ['#FFFFFF', '#FFD46A', '#FF9B36', '#FF5B25', '#FF3859', '#8CCFFF'];
 
 /** Base de la API. Override solo para desarrollo: ?pvpapi=https://… o localhost. */
 function apiBase() {
@@ -51,6 +66,8 @@ const S = {
   prevScores: null,     // para detectar «¡vas ganando!»
   resultsKey: '',       // finishedAt ya pintado
   convertDismissed: false,
+  modeChoice: 'battle', // modalidad elegida en el formulario del anfitrión
+  currentQ: null,       // pregunta pintada (prompt/mode/options) para la lectura al acierto
   muted: localStorage.getItem(MUTE_KEY) === '1',
   busy: false,
 };
@@ -90,14 +107,64 @@ const sndWin = () => [784, 988, 1175, 1568].forEach((f, i) => beep(f, 0.22, 'sin
 const vibrate = (pattern) => { if (!reducedMotion) navigator.vibrate?.(pattern); };
 
 /** Pronuncia el inglés (modo escucha y botón 🔊). Nunca lo tapa el silencio de efectos: es la lección. */
-function speak(text) {
+// Voces del navegador: llegan ASÍNCRONAS (getVoices() vacío hasta 'voiceschanged').
+// Se precargan y se elige voz en-US explícita; si había algo sonando, se cancela y
+// se espera un instante antes de hablar (speak() en el mismo tick que cancel()
+// pierde la frase en iOS). Mismo arreglo probado en el motor principal (PR #187).
+let pvpVoices = [];
+function pvpRefreshVoices() { try { const v = speechSynthesis.getVoices(); if (v.length) pvpVoices = v; } catch { /* sin voces: se sigue jugando */ } }
+try { pvpRefreshVoices(); speechSynthesis.addEventListener?.('voiceschanged', pvpRefreshVoices); } catch { /* idem */ }
+function speak(text, lang = 'en-US') {
   try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.95;
-    speechSynthesis.speak(u);
+    pvpRefreshVoices();
+    const say = () => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = 0.95;
+      const prefix = lang.slice(0, 2);
+      const vs = pvpVoices.filter((x) => new RegExp(`^${prefix}[-_]`, 'i').test(x.lang));
+      u.voice = vs.find((x) => /premium|enhanced|natural|samantha|paulina|mónica/i.test(x.name)) || vs[0] || null;
+      speechSynthesis.speak(u);
+    };
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(say, 60); }
+    else say();
   } catch { /* algunos navegadores no traen voces: se puede seguir jugando */ }
+}
+
+/** Manifiesto de la KELO Audio Library, cargado perezosamente (una sola vez). */
+let libraryManifest = null;
+let manifestRequested = false;
+function ensureManifest() {
+  if (manifestRequested) return;
+  manifestRequested = true;
+  loadManifest().then((m) => { libraryManifest = m; }).catch(() => {});
+}
+
+/**
+ * Lee en voz alta la respuesta correcta tras un acierto (batalla y carrera).
+ * Reconstruye el ítem desde la pregunta pintada + la opción que el servidor
+ * confirmó correcta: modo 1 → la correcta es el inglés y el prompt el español;
+ * modos 0/2 → al revés. NUNCA bloquea el juego: todo va en try/catch y sin
+ * await; si la biblioteca no tiene clip, cae al TTS en el idioma correcto.
+ * El silencio de efectos NO la apaga: es la lección, no un efecto.
+ */
+function readCorrectAloud(correctIndex) {
+  try {
+    const q = S.currentQ;
+    if (!q || !q.options?.length) return;
+    const correctText = q.options[correctIndex];
+    if (!correctText) return;
+    const item = q.mode === 1
+      ? { en: correctText, es: q.prompt }
+      : { en: q.prompt, es: correctText };
+    const r = resolveReading(item, q.mode, libraryManifest);
+    if (r.url) {
+      const clip = new Audio(r.url);
+      clip.play().catch(() => speak(r.text, r.lang === 'en' ? 'en-US' : 'es-US'));
+    } else {
+      speak(r.text, r.lang === 'en' ? 'en-US' : 'es-US');
+    }
+  } catch { /* sin voz se sigue jugando */ }
 }
 
 // --- Red ---------------------------------------------------------------------
@@ -209,9 +276,26 @@ const rememberName = (name) => { if (name.trim()) localStorage.setItem(NAME_KEY,
 // --- Flujo anfitrión ---------------------------------------------------------
 function screenHostForm() {
   show(`<div class="pvp-card">
-    <p class="pvp-kicker">⚔️ Duelo 1 contra 1 · 60 segundos</p>
+    <p class="pvp-kicker">⚔️ Duelo 1 contra 1 · tú eliges cómo</p>
     <h2 class="pvp-title">Reta a un amigo</h2>
-    <p class="pvp-lede">Crea una sala privada y comparte el enlace. Tu amigo entra y juega <b>sin registrarse</b>, sin descargar nada. Mismas preguntas para los dos: gana quien más inglés sepa.</p>
+    <p class="pvp-lede">Crea una sala privada y comparte el enlace. Tu amigo entra y juega <b>sin registrarse</b>, sin descargar nada. Mismo examen para los dos: gana quien más inglés sepa.</p>
+    <fieldset class="pvp-modepick">
+      <legend class="pvp-label">Modalidad</legend>
+      <label class="pvp-modecard">
+        <input type="radio" name="pvpMode" value="battle" ${S.modeChoice === 'battle' ? 'checked' : ''}>
+        <span class="pvp-modecard-body">
+          <b>⚔️ Duelo Relámpago · 60s</b>
+          <small>Duelo directo: las mismas preguntas a la vez, punto a punto.</small>
+        </span>
+      </label>
+      <label class="pvp-modecard">
+        <input type="radio" name="pvpMode" value="race" ${S.modeChoice === 'race' ? 'checked' : ''}>
+        <span class="pvp-modecard-body">
+          <b>🏁 Carrera Time Rush · 45s</b>
+          <small>Cada uno a su ritmo, mismo examen: un Time Rush completo en paralelo, con fuego, energía y jefe.</small>
+        </span>
+      </label>
+    </fieldset>
     <label class="pvp-label" for="pvpName">Tu apodo (opcional)</label>
     <input class="pvp-input" id="pvpName" maxlength="24" autocomplete="nickname"
       placeholder="Ej.: Ana" value="${esc(savedName())}">
@@ -227,9 +311,10 @@ async function createRoom() {
   if (btn) { btn.disabled = true; btn.textContent = 'Creando tu sala…'; }
   const name = $('#pvpName')?.value ?? '';
   rememberName(name);
+  S.modeChoice = S.overlay.querySelector('input[name="pvpMode"]:checked')?.value === 'race' ? 'race' : 'battle';
   try {
     const data = await api('/pvp-api/rooms', {
-      method: 'POST', body: { name, clientKey: randomKey() }, onWake: showWake,
+      method: 'POST', body: { name, clientKey: randomKey(), mode: S.modeChoice }, onWake: showWake,
     });
     S.roomId = data.roomId;
     S.playerToken = data.playerToken;
@@ -246,16 +331,17 @@ async function createRoom() {
 // --- Flujo invitado ----------------------------------------------------------
 async function screenGuestAccept(inviteToken) {
   show(`<div class="pvp-card">
-    <p class="pvp-kicker">⚔️ Duelo de inglés · 60 segundos</p>
-    <h2 class="pvp-title">¡Te han retado a una batalla de inglés!</h2>
+    <p class="pvp-kicker">KELO Time Rush · desafío 1 contra 1</p>
+    <h2 class="pvp-title">¡Te han retado!</h2>
     <p class="pvp-lede" data-lede>Comprobando el desafío…</p>
     ${wakeHtml}<p class="pvp-error" data-error hidden></p>
   </div>`, 'guest-loading');
   try {
     const preview = await api(`/pvp-api/invite/${encodeURIComponent(inviteToken)}`, { onWake: showWake });
+    const meta = ROOM_MODES[preview.mode] ?? ROOM_MODES.battle;
     show(`<div class="pvp-card">
-      <p class="pvp-kicker">⚔️ Duelo de inglés · 60 segundos</p>
-      <h2 class="pvp-title">¡Te han retado a una batalla de inglés!</h2>
+      <p class="pvp-kicker">${meta.icon} ${esc(meta.name)} · ${meta.seconds} segundos · ${esc(meta.tagline)}</p>
+      <h2 class="pvp-title">¡Te han retado a ${preview.mode === 'race' ? 'una Carrera Time Rush' : 'un Duelo Relámpago'} de inglés!</h2>
       <p class="pvp-lede"><span aria-hidden="true">${esc(preview.hostAvatar)}</span>
         <b>${esc(preview.hostName)}</b> te espera. Sin registro, sin descargar nada:
         elige un apodo si quieres y a jugar.</p>
@@ -322,13 +408,14 @@ function screenLobby(view) {
       <input class="pvp-input" readonly value="${esc(inviteUrl())}" aria-label="Enlace de invitación" data-link>
     </div>
     <p class="pvp-expiry">La invitación caduca en <b data-expiry>15:00</b> si nadie la usa.</p>` : '';
+  const meta = ROOM_MODES[view.mode] ?? ROOM_MODES.battle;
   const readyBlock = !waitingGuest ? `
     <button type="button" class="pvp-btn" data-act="ready" ${view.you.ready ? 'disabled' : ''}>
       ${view.you.ready ? 'Esperando a tu rival…' : '¡Estoy listo!'}</button>
-    <p class="pvp-expiry">60 segundos · mismas preguntas para los dos · gana el conocimiento</p>` : '';
+    <p class="pvp-expiry">${meta.icon} ${esc(meta.name)} · ${meta.seconds} segundos · ${view.mode === 'race' ? 'mismo examen, cada uno a su ritmo' : 'mismas preguntas para los dos'} · gana el conocimiento</p>` : '';
 
   show(`<div class="pvp-card">
-    <p class="pvp-kicker">${waitingGuest ? 'Sala creada' : '¡Rival en la sala!'}</p>
+    <p class="pvp-kicker">${waitingGuest ? 'Sala creada' : '¡Rival en la sala!'} · ${meta.icon} ${esc(meta.name)} ${meta.seconds}s</p>
     <h2 class="pvp-title" style="font-size:30px">${waitingGuest ? 'Esperando a tu amigo…' : 'Prepárense…'}</h2>
     <div class="pvp-versus">
       ${playerCard(S.role === 'host' ? view.you : view.rival, 'Anfitrión', '…')}
@@ -345,11 +432,12 @@ function screenCountdown() {
   S.lastCount = null;
   show(`<div class="pvp-countdown" aria-live="polite">
     <div class="pvp-count-num" data-count>3</div>
-    <p class="pvp-lede">Mismas preguntas para los dos. ¡Que gane el mejor inglés!</p>
+    <p class="pvp-lede">${S.view?.mode === 'race' ? 'Mismo examen, cada uno a su ritmo. ¡Que gane el mejor inglés!' : 'Mismas preguntas para los dos. ¡Que gane el mejor inglés!'}</p>
   </div>`, 'countdown');
 }
 
 function screenBattle(view) {
+  ensureManifest(); // la biblioteca de audio se pide una vez, sin bloquear
   S.questionKey = '';
   S.prevScores = null;
   show(`<div class="pvp-card" style="padding-top:18px">
@@ -360,7 +448,7 @@ function screenBattle(view) {
           <div class="pvp-score" data-my-score>0</div>
           <div class="pvp-bar"><i data-my-bar style="width:4%"></i></div>
         </div>
-        <div class="pvp-clock" data-clock><b data-time>60</b><small>SEGUNDOS</small></div>
+        <div class="pvp-clock" data-clock><b data-time>${Math.round((view.battleMs ?? 60000) / 1000)}</b><small>SEGUNDOS</small></div>
         <div class="pvp-side rival">
           <div class="pvp-who">${esc(view.rival?.avatar ?? '')} ${esc(view.rival?.name ?? 'Rival')}</div>
           <div class="pvp-score" data-rival-score>0</div>
@@ -373,11 +461,23 @@ function screenBattle(view) {
         <span data-hits>✅ 0 aciertos</span>
         <span><span class="pvp-dot" data-rival-dot></span><span data-rival-conn>Rival conectado</span></span>
       </div>
+      <div class="pvp-racehud" data-racehud hidden>
+        <div class="pvp-qrow">
+          <span data-my-q>Pregunta 1</span>
+          <span class="pvp-fire" data-fire>×1</span>
+          <span data-rival-q>Tu rival va en la pregunta 1</span>
+        </div>
+        <div class="pvp-qbars">
+          <div class="pvp-qbar me"><i data-my-qbar style="width:0%"></i></div>
+          <div class="pvp-qbar rival"><i data-rival-qbar style="width:0%"></i></div>
+        </div>
+        <p class="pvp-energy" data-energy>⚡ SUPERNOVA 0/10</p>
+      </div>
       <p class="pvp-overtake" data-overtake aria-live="polite"></p>
     </div>
     <div data-question></div>
     <p class="pvp-feedback" data-feedback role="status" aria-live="polite"></p>
-    <button type="button" class="pvp-btn ghost" data-act="leave">Abandonar batalla</button>
+    <button type="button" class="pvp-btn ghost" data-act="leave">Abandonar partida</button>
   </div>`, 'battle');
   updateHud(view);
 }
@@ -393,6 +493,31 @@ function updateHud(view) {
   set('[data-rival-bar]', (el) => { el.style.width = `${Math.max(4, (rival / total) * 100)}%`; });
   set('[data-combo]', (el) => { el.textContent = view.you.combo >= 2 ? `🔥 Combo ×${view.you.combo}` : ''; });
   set('[data-hits]', (el) => { el.textContent = `✅ ${view.you.hits} aciertos`; });
+  // Carrera: pregunta de cada uno, barras de progreso, fuego y energía.
+  const raceHud = $('[data-racehud]');
+  if (raceHud) {
+    const isRace = view.mode === 'race';
+    raceHud.hidden = !isRace;
+    if (isRace) {
+      const total = S.currentQ?.total ?? view.question?.total ?? 40;
+      const myQ = Math.min(view.you.qIndex + 1, total);
+      const rivalQ = Math.min((view.rival?.qIndex ?? 0) + 1, total);
+      set('[data-my-q]', (el) => { el.textContent = `Pregunta ${myQ} de ${total}`; });
+      set('[data-rival-q]', (el) => { el.textContent = `Tu rival va en la pregunta ${rivalQ}`; });
+      set('[data-my-qbar]', (el) => { el.style.width = `${(view.you.qIndex / total) * 100}%`; });
+      set('[data-rival-qbar]', (el) => { el.style.width = `${((view.rival?.qIndex ?? 0) / total) * 100}%`; });
+      const fire = view.you.fire ?? 0;
+      set('[data-fire]', (el) => {
+        el.textContent = `🔥 ×${RACE_MULT[fire] ?? 1}`;
+        el.style.color = FIRE_COLORS[fire] ?? '#fff';
+      });
+      set('[data-energy]', (el) => { el.textContent = `⚡ SUPERNOVA ${view.you.energy ?? 0}/10`; });
+      set('[data-combo]', (el) => {
+        el.textContent = view.you.combo >= 2 ? `Racha ${view.you.combo}` : el.textContent;
+      });
+    }
+  }
+
   const connected = view.rival?.connected;
   set('[data-rival-dot]', (el) => el.classList.toggle('off', !connected));
   set('[data-rival-conn]', (el) => { el.textContent = connected ? 'Rival conectado' : 'Rival sin conexión…'; });
@@ -416,6 +541,7 @@ function renderQuestion(view) {
   const box = $('[data-question]');
   if (!box) return;
   if (!q) {
+    S.currentQ = null;
     box.innerHTML = '<p class="pvp-prompt">🏁 ¡Terminaste todas las preguntas!<br><small style="font-size:16px;color:#cbd5e1">Esperando a que acabe el reloj…</small></p>';
     S.questionKey = `${view.rematchCount}:done`;
     return;
@@ -423,6 +549,7 @@ function renderQuestion(view) {
   const key = `${view.rematchCount}:${q.qIndex}`;
   if (key === S.questionKey) return;
   S.questionKey = key;
+  S.currentQ = q; // la lectura al acierto la reconstruye desde aquí
   const promptHtml = q.listen
     ? `<button type="button" class="pvp-listen" data-act="hear" data-text="${esc(q.prompt)}">
          <span class="pvp-ear" aria-hidden="true">🔊</span> Escucha y elige<span aria-hidden="true">↻</span>
@@ -457,8 +584,16 @@ async function answer(optionIndex, qIndex, btn) {
     });
     const fb = $('[data-feedback]');
     if (r.ok) {
-      if (fb) { fb.textContent = `¡Correcto! +${r.points}${r.comboBonus ? ' 🔥 bonus de combo' : ''}`; fb.className = 'pvp-feedback good'; }
-      if (r.comboBonus) sndCombo(); else sndCorrect();
+      readCorrectAloud(r.correctIndex); // lectura activa: la correcta, en voz alta, ya
+      let extra = '';
+      if (r.comboBonus) extra += ' 🔥 bonus de combo';
+      if (r.perfect) extra += ' ⚡ PERFECTO +25';
+      if (r.fireUp) extra += ` 🔥 ¡Subió tu fuego! ×${RACE_MULT[r.fire] ?? ''}`;
+      if (r.supernova) extra += ' 🌟 SUPERNOVA +500';
+      if (r.bossDefeated) extra += ' 👹 ¡JEFE DERROTADO! +500';
+      else if (r.bossHp === 100) extra += ' 👹 ¡APARECE EL JEFE!';
+      if (fb) { fb.textContent = `¡Correcto! +${r.points}${extra}`; fb.className = 'pvp-feedback good'; }
+      if (r.comboBonus || r.fireUp || r.supernova) sndCombo(); else sndCorrect();
       vibrate(30);
     } else {
       if (fb) { fb.textContent = 'Casi… la correcta está en verde. ¡La próxima es tuya!'; fb.className = 'pvp-feedback bad'; }
@@ -469,6 +604,8 @@ async function answer(optionIndex, qIndex, btn) {
       S.view.you.score = r.score;
       S.view.you.combo = r.combo;
       S.view.you.hits = r.hits;
+      if (r.fire !== undefined) { S.view.you.fire = r.fire; S.view.you.energy = r.energy; }
+      S.view.you.qIndex = S.currentQ ? S.currentQ.qIndex + 1 : S.view.you.qIndex;
       updateHud(S.view);
     }
     const wait = r.ok ? 650 : 1300; // tiempo de ver el acierto/error
@@ -500,9 +637,9 @@ function screenResults(view) {
   const rival = S.role === 'host' ? r.guest : r.host;
   const iWon = r.winner === S.role;
   const draw = r.winner === 'draw';
-  const title = draw ? '¡Empate!' : iWon ? '🏆 ¡Ganaste!' : 'Buena batalla';
+  const title = draw ? '¡Empate!' : iWon ? '🏆 ¡Ganaste!' : 'Buen duelo';
   const subtitle = r.reason === 'abandoned' || r.reason === 'left'
-    ? (iWon ? 'Tu rival abandonó la batalla. Tu puntuación queda registrada.' : 'La batalla se cerró por abandono.')
+    ? (iWon ? 'Tu rival abandonó la partida. Tu puntuación queda registrada.' : 'La partida se cerró por abandono.')
     : draw ? 'Mismo conocimiento, misma velocidad. ¿Revancha?'
     : iWon ? 'Tu inglés fue más rápido y más preciso.' : 'Tu rival ganó esta vez. La revancha es gratis.';
   const pct = (x) => `${Math.round(x * 100)}%`;
@@ -524,7 +661,9 @@ function screenResults(view) {
       </div>
     </div>` : '';
 
+  const isRace = r.mode === 'race' || view.mode === 'race';
   show(`<div class="pvp-card">
+    <p class="pvp-kicker" style="text-align:center">${isRace ? '🏁 Carrera Time Rush terminada' : '⚔️ Duelo Relámpago terminado'}</p>
     <span class="pvp-trophy" aria-hidden="true">${draw ? '🤝' : iWon ? '🏆' : '💪'}</span>
     <h2 class="pvp-title" style="text-align:center">${title}</h2>
     <p class="pvp-lede" style="text-align:center">${esc(subtitle)}</p>
@@ -540,8 +679,9 @@ function screenResults(view) {
       <tr><th>Aciertos</th><td>${me.hits}/${me.answered}</td><td>${rival.hits}/${rival.answered}</td></tr>
       <tr><th>Tiempo medio</th><td>${secs(me.avgResponseMs)}</td><td>${secs(rival.avgResponseMs)}</td></tr>
       <tr><th>Mejor combo</th><td>🔥 ${me.bestCombo}</td><td>🔥 ${rival.bestCombo}</td></tr>
+      ${isRace ? `<tr><th>Fuego máximo</th><td>🔥 ×${RACE_MULT[me.bestFire ?? 0] ?? 1}</td><td>🔥 ×${RACE_MULT[rival.bestFire ?? 0] ?? 1}</td></tr>` : ''}
     </table>
-    <p class="pvp-expiry">Practicaste ${me.practiced.length} palabras y oraciones en esta batalla.</p>
+    <p class="pvp-expiry">Practicaste ${me.practiced.length} palabras y oraciones en esta ${isRace ? 'carrera' : 'partida'}.</p>
     <button type="button" class="pvp-btn" data-act="rematch" ${view.you.rematchVote ? 'disabled' : ''}>
       ${view.you.rematchVote ? 'Esperando la revancha de tu rival…' : '🔁 Revancha'}</button>
     <p class="pvp-expiry" data-rematch-status>${view.rival?.rematchVote && !view.you.rematchVote ? '¡Tu rival quiere revancha!' : ''}</p>
@@ -671,7 +811,11 @@ async function leaveAndClose() {
 }
 
 function shareText() {
-  return `⚔️ Te reto a una batalla de inglés en KELO Time Rush: 60 segundos, mismas preguntas para los dos y sin registrarte. ¿Te atreves? ${inviteUrl()}`;
+  const mode = S.view?.mode ?? S.modeChoice;
+  const meta = ROOM_MODES[mode] ?? ROOM_MODES.battle;
+  return mode === 'race'
+    ? `🏁 Te reto a una CARRERA TIME RUSH de inglés: 45 segundos, el mismo examen para los dos, cada uno a su ritmo y sin registrarte. ¿Te atreves? ${inviteUrl()}`
+    : `⚔️ Te reto a un DUELO RELÁMPAGO de inglés en KELO Time Rush: 60 segundos, mismas preguntas para los dos y sin registrarte. ¿Te atreves? ${inviteUrl()}`;
 }
 
 async function onClick(event) {

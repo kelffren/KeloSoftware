@@ -1,0 +1,30 @@
+{
+  "task": "20261210-muse-time-rush-carrera-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/time-rush-carrera-01",
+  "base": "7b8498a48c98c91f8308b755bf7b3d83fa0bf4fb",
+  "summary": "Carrera Time Rush: segunda modalidad PvP (mismo reparto del servidor, ritmos independientes, puntuación Time Rush en servidor) + nombre oficial Duelo Relámpago",
+  "paths": [
+    "docs/KELO-TIME-RUSH.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "supabase/migrations/20261210020000_pvp_matches_mode.sql",
+    "tests/pvp-race.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-time-rush-carrera-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Motor mode race + HUD carrera + lectura activa + tests + PR/merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T06:17:46.000Z",
+  "previous": null
+}

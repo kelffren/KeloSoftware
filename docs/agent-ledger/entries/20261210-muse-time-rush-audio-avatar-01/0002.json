@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "task": "20261210-muse-time-rush-audio-avatar-01",
+  "seq": 2,
+  "time": "2026-12-10T05:55:09Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "UPDATE",
+  "previous": "1183a980014e1f33c0bfa6826b87f1cd0e1ef2af3328e37ea1affeab84569518",
+  "branch": "agent/muse/time-rush-audio-avatar",
+  "base": "fc0f63a22aa4edea2ac96ae88a391714d1ba5d9b",
+  "summary": "Diagnóstico del audio EN de Time Rush cerrado con evidencia y corrección aplicada en la rama; avatar oficial subido y conectado en ambos juegos. Pendiente: FINISH con el PR abierto.",
+  "paths": [
+    "site/academy/time-rush/",
+    "site/word-rush/index.html",
+    "site/assets/kelffren-3d.webp",
+    "tests/time-rush-reading.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-time-rush-audio-avatar-01/"
+  ],
+  "changes": [
+    "DIAGNÓSTICO (evidencia): (1) el PR #188 no está en main — blobs comparados por API: en su merge 66856c2 game.mjs=7789852f y reading.mjs=4f84c5b6; en main fc0f63a game.mjs=668848ac (previo al #188) y reading.mjs 404; su test y su entrada de ledger START también faltan; (2) sin biblioteca, audio.mjs solo resolvía clips gTTS de kelo-visual por texto exacto: 55/139 ítems del corpus (verificado parseando speech/manifest.js contra corpus.json); los 84 restantes caían al TTS; (3) ese TTS era frágil en iOS: getVoices() síncrono sin precarga ni voiceschanged (vacío en la primera llamada), cancel() inmediatamente antes de speak() (la utterance se pierde), onerror tragado sin aviso, y el texto de «Probar voz» ni siquiera tiene clip gTTS (verificado: no está en el manifiesto de speech); (4) la KELO Audio Library no estaba referenciada desde Time Rush: 0 menciones a 'kelo-audio' en su código, pese a que sus URLs resuelven 200 en vivo (muestra en/name, en/nice, en/where, en/I-phrase, es/name, es/where)",
+    "reading.mjs restaurado y ampliado: resolveListen (palabra → en/<slug>.mp3; oración idéntica a la frase-ejemplo de una ficha → en/<slug>-phrase.mp3) y resolveReading del #188 (lectura al acierto: modo 1 EN, modos 0/2 ES), con LIBRARY_BASE '../../kelo-audio/' verificado contra la estructura real",
+    "audio.mjs: TTS robusto nuevo (precarga de voces + voiceschanged, pickVoice explícito por idioma, cancel con pausa de 60 ms antes de speak, watchdog, setVoiceFailHandler para aviso visible), playClipUrl/readAloud/sayIn restaurados, caché de clips que borra los fallos (un error de red ya no deja mudo un texto toda la sesión) y resume() del AudioContext antes de iniciar un buffer",
+    "game.mjs: tocar la pregunta la hace sonar en los 3 modos (antes solo modo 2); corrección tras fallo por la misma cadena biblioteca→gTTS→TTS; lectura activa al acierto restaurada (resaltado con pulso .reading, compensación de reloj g.end += estimateReadingMs, nextDelay); precarga de clips de biblioteca de las opciones; aviso de voz visible (voiceNote/voiceNoteG); Kelffren reacciona (cheer/shake)",
+    "pvp.mjs: solo su speak() — precarga de voces, voz en-US explícita y cancel con pausa; lógica y puntajes intactos",
+    "Avatar: avatar-3d-oficial-v1.webp copiado byte-idéntico a site/assets/kelffren-3d.webp (285.870 bytes, SHA-256 ff6a54c0fa799c1fdd6dd249a12d2aed911df74ba5f873cb970545f0c9f8857d); Time Rush lo muestra en portada (.tr-hero) y en la zona de juego (.tr-buddy); Word Rush: daniel() ahora pinta esa única imagen con clase .kelffren (misma caja 2:3 que las expresiones de Daniel, 1184×1760 vs 320×474), burbuja «¡Soy Kelffren!», sin referencias a daniel-*.webp; se conservan pace/paceAt, timerHeld, pickVoice y la clave localStorage",
+    "CSS: bloque en ui-apple.css (héroe/compañero con radio amplio y sombra suave, object-fit cover anclado arriba, aviso .tr-voicenote, pulso .reading solo con transform por la regla t83u de la capa Apple)",
+    "tests/time-rush-reading.test.mjs restaurado y ampliado (8 tests contra corpus y manifiesto reales); docs/PROJECT_MEMORY.md actualizado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/time-rush.test.mjs tests/time-rush-reading.test.mjs",
+      "result": "PASS",
+      "evidence": "41/41 PASS (33 previos del motor + 8 nuevos de resolución de audio). Una primera corrida marcó 1 FAIL en el test existente t83u porque el pulso .reading animaba filter; corregido a transform (regla de la capa Apple: solo transform/opacity) y la suite quedó 41/41"
+    },
+    {
+      "command": "Arnés de despacho de audio en Node (reading.mjs + corpus y manifiestos reales)",
+      "result": "PASS",
+      "evidence": "139 ítems: 62 biblioteca + 48 gTTS + 29 TTS robusto, 0 silencio; muestra: ESCUCHAR name/nice/where → en/<slug>.mp3 (archivo OK), 'I live in the Bronx.' → en/I-phrase.mp3, 'bye' → TTS en-US declarado, \"What's your name?\" → clip gTTS; acierto modo 0 de name → es/name.mp3; URLs de biblioteca de la muestra verificadas 200 en vivo"
+    },
+    {
+      "command": "Arnés de Word Rush (aserciones sobre la build editada) + node --check de su script",
+      "result": "PASS",
+      "evidence": "10/10: ruta única ../assets/kelffren-3d.webp, sin daniel-*.webp ni texto visible «Daniel», clase .kelffren con jump/shake, paceAt/timerHeld/pickVoice y clave localStorage intactos, avatar byte-idéntico al oficial; sintaxis OK"
+    },
+    {
+      "command": "node --check audio.mjs, game.mjs, reading.mjs, pvp.mjs",
+      "result": "PASS",
+      "evidence": "sintaxis OK en los cuatro módulos"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Publicar la rama, abrir el PR sin mergear y cerrar con FINISH referenciando el PR."
+}

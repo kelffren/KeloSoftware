@@ -7,8 +7,75 @@
 // the Academy), decoded into an AudioBuffer, normalised to −1 dBFS peak, +6 dB of make-up gain into a compressor and a
 // limiter, with the music ducked to silence while it plays. iOS: navigator.audioSession.type = 'playback' (ignores the
 // silent switch on Safari 16.4+) and the context is unlocked on the first touch. Browser voice only if no clip exists.
+// AUDIO FIX (2026-12-10, founder report «no se escuchan los audios en inglés al pulsar»): three stacked causes —
+// (1) the KELO Audio Library wiring from PR #188 (reading.mjs + playClipUrl) had been silently reverted out of main,
+// so library clips were never tried; (2) the gTTS index only covers 55/139 corpus items by exact text, so 84/139 fell
+// to the browser voice; (3) that fallback was fragile on iOS: getVoices() read synchronously (empty on first call),
+// cancel() immediately before speak() (utterance dropped), errors swallowed with no visible notice. This engine now:
+// library clip first (playClipUrl/readAloud, resolved by reading.mjs), then gTTS clip, then a ROBUST TTS (voices
+// preloaded + voiceschanged, explicit per-language voice, cancel-then-brief-delay, watchdog) that REPORTS failure
+// through setVoiceFailHandler so the UI can show «este equipo no dio voz» instead of mute silence.
 import { getSpeechClip, getSpeechUrl } from '../../shared/kelo-visual/src/speech.js';
 import { sfx as academySfx } from '../sfx.mjs';
+
+// --- Robust browser voice (TTS) ---------------------------------------------
+// Voices arrive ASYNC on iOS/Android: getVoices() is empty until the
+// 'voiceschanged' event. We cache them from module load and from unlock().
+let voicesCache = [];
+const voiceWaiters = [];
+function refreshVoices() {
+  try {
+    const v = globalThis.speechSynthesis?.getVoices?.() || [];
+    if (v.length) { voicesCache = v; voiceWaiters.splice(0).forEach(f => f()); }
+  } catch {}
+}
+try { refreshVoices(); globalThis.speechSynthesis?.addEventListener?.('voiceschanged', refreshVoices); } catch {}
+/** Explicit voice for a language ('en' → en-US first, 'es' → any es), or null to let the OS pick by lang. */
+export function pickVoice(lang) {
+  const vs = voicesCache.length ? voicesCache : (() => { try { return globalThis.speechSynthesis?.getVoices?.() || []; } catch { return []; } })();
+  if (!vs.length) return null;
+  const want = lang === 'es' ? /^es/i : /^en[-_]US$/i;
+  const inLang = vs.filter(x => want.test(x.lang));
+  return inLang.find(x => /premium|enhanced|natural|samantha|mónica|monica|paulina/i.test(x.name)) || inLang[0]
+    || vs.filter(x => (lang === 'es' ? /^es/i : /^en/i).test(x.lang))[0] || null;
+}
+let voiceFailHandler = null;
+/** The UI registers here to show a visible notice when the device gives no voice at all (never mute silence). */
+export function setVoiceFailHandler(fn) { voiceFailHandler = typeof fn === 'function' ? fn : null; }
+function notifyVoiceFail() { try { voiceFailHandler?.(); } catch {} }
+/** Waits up to `ms` for the async voice list; resolves immediately if voices are already cached. */
+function voicesReady(ms = 350) {
+  if (voicesCache.length || !globalThis.speechSynthesis) return Promise.resolve();
+  return new Promise(res => { const t = setTimeout(res, ms); voiceWaiters.push(() => { clearTimeout(t); res(); }); });
+}
+/**
+ * Speaks with the browser voice in `lang` ('en'|'es'), robustly:
+ * waits briefly for voices, picks an explicit voice, and if the synth was
+ * busy it cancels and waits a beat before speaking (calling speak() in the
+ * same tick as cancel() drops the utterance on iOS). Resolves
+ * {ok, via:'browser'|'none'} and notifies the UI handler on total failure.
+ */
+export async function speakTTS(text, lang = 'en', rate = 1) {
+  const synth = globalThis.speechSynthesis;
+  if (!synth || !globalThis.SpeechSynthesisUtterance) { notifyVoiceFail(); return { ok: false, via: 'none' }; }
+  await voicesReady();
+  const speakNow = () => new Promise(res => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === 'es' ? 'es-ES' : 'en-US'; u.rate = (lang === 'es' ? 0.95 : 0.9) * rate; u.volume = 1;
+    u.voice = pickVoice(lang);
+    const end = ok => { clearTimeout(t); res({ ok, via: 'browser' }); };
+    const t = setTimeout(() => end(false), Math.max(4000, String(text).length * 160));
+    u.onend = () => end(true); u.onerror = () => end(false);
+    try { synth.speak(u); } catch { end(false); }
+  });
+  let out;
+  try {
+    if (synth.speaking || synth.pending) { synth.cancel(); out = await new Promise(r => setTimeout(r, 60)).then(speakNow); }
+    else out = await speakNow();
+  } catch { out = { ok: false, via: 'none' }; }
+  if (!out.ok) notifyVoiceFail();
+  return out;
+}
 
 let ctx = null, master, musicBus, sfxBus, voiceIn, speaking = 0, musicOn = true, soundOn = true, voiceOn = true, nextBeat = 0, beat = 0, tier = 0;
 const buffers = new Map();
@@ -19,6 +86,7 @@ export const isSpeaking = () => speaking > 0;
 
 /** Must run inside a user gesture (first tap). Safe to call many times. */
 export function unlock() {
+  refreshVoices(); // a gesture is also a good moment to warm the async voice list
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   if (!ctx) {
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return null;
@@ -42,7 +110,9 @@ async function load(text) {
     let peak = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i += 2) { const v = Math.abs(d[i]); if (v > peak) peak = v; } }
     return { buf, norm: Math.min(4, 0.89 / Math.max(peak, 0.05)) }; // → −1 dBFS peak before make-up gain
   }).catch(() => null);
-  buffers.set(text, p); return p;
+  buffers.set(text, p);
+  p.then(v => { if (!v && buffers.get(text) === p) buffers.delete(text); }); // a failed load must not mute that text for the whole session: next tap retries
+  return p;
 }
 /** Preloads the clips of upcoming items so listening questions start instantly. */
 export function preload(texts) { if (ctx) texts.forEach(t => getSpeechClip(t, 'en-US') && load(t)); }
@@ -55,20 +125,69 @@ export async function say(text, { rate = 1 } = {}) {
   const clip = getSpeechClip(text, 'en-US') ? await load(text) : null;
   speaking++; duck(true);
   const done = () => { speaking = Math.max(0, speaking - 1); if (!speaking) duck(false); };
-  if (clip && ctx) return new Promise(res => {
-    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = clip.buf; s.playbackRate.value = rate; g.gain.value = clip.norm;
-    s.connect(g).connect(voiceIn); s.onended = () => { done(); res({ ok: true, via: 'clip' }); }; s.start();
-  });
-  const synth = globalThis.speechSynthesis;
-  if (!synth || !globalThis.SpeechSynthesisUtterance) { done(); return { ok: false, via: 'none' }; }
+  if (clip && ctx) {
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch {} } // a source started on a suspended context is never heard
+    return new Promise(res => {
+      const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = clip.buf; s.playbackRate.value = rate; g.gain.value = clip.norm;
+      s.connect(g).connect(voiceIn); s.onended = () => { done(); res({ ok: true, via: 'clip' }); }; s.start();
+    });
+  }
+  const r = await speakTTS(text, 'en', rate); // robust browser voice; notifies the UI if the device gives no voice
+  done();
+  return r;
+}
+
+const urlBuffers = new Map();
+/**
+ * Plays an arbitrary clip URL (KELO Audio Library) through the same voice
+ * bus as say(), peak-normalised like the gTTS clips. Resolves {ok, via}.
+ * A failed fetch/decode is NOT cached: the next tap retries.
+ */
+function loadUrlClip(url) {
+  if (!urlBuffers.has(url)) {
+    const p = fetch(url).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+      .then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).then(buf => {
+        let peak = 0; const d = buf.getChannelData(0); for (let i = 0; i < d.length; i += 2) { const v = Math.abs(d[i]); if (v > peak) peak = v; }
+        return { buf, norm: Math.min(4, 0.89 / Math.max(peak, 0.05)) };
+      }).catch(() => null);
+    urlBuffers.set(url, p);
+    p.then(v => { if (!v && urlBuffers.get(url) === p) urlBuffers.delete(url); });
+  }
+  return urlBuffers.get(url);
+}
+export async function playClipUrl(url) {
+  if (!voiceOn || !url) return { ok: false, via: 'off' };
+  unlock(); if (!ctx) return { ok: false, via: 'none' };
+  const clip = await loadUrlClip(url);
+  if (!clip) return { ok: false, via: 'none' };
+  if (ctx.state === 'suspended') { try { await ctx.resume(); } catch {} }
+  speaking++; duck(true);
   return new Promise(res => {
-    try { synth.cancel(); } catch {}
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9 * rate; u.volume = 1;
-    const v = synth.getVoices().filter(x => /^en[-_]US$/i.test(x.lang)); u.voice = v.find(x => /premium|enhanced|natural|samantha/i.test(x.name)) || v[0] || null;
-    const end = ok => { clearTimeout(t); done(); res({ ok, via: 'browser' }); };
-    const t = setTimeout(() => end(false), Math.max(4000, text.length * 160));
-    u.onend = () => end(true); u.onerror = () => end(false); synth.speak(u);
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = clip.buf; g.gain.value = clip.norm;
+    s.connect(g).connect(voiceIn); s.onended = () => { speaking = Math.max(0, speaking - 1); if (!speaking) duck(false); res({ ok: true, via: 'library' }); }; s.start();
   });
+}
+/** Preloads library clips (URLs from reading.mjs) so listening questions start instantly. */
+export function preloadClips(urls) { if (ctx) (urls || []).forEach(u => { if (u) loadUrlClip(u); }); }
+/**
+ * Browser-voice fallback in a specific language. 'en' delegates to say()
+ * (which prefers pre-generated clips); 'es' goes straight to robust TTS.
+ */
+export async function sayIn(text, lang = 'en') {
+  if (lang === 'en') return say(text);
+  if (!voiceOn) return { ok: false, via: 'off' };
+  unlock(); speaking++; duck(true);
+  const r = await speakTTS(text, 'es');
+  speaking = Math.max(0, speaking - 1); if (!speaking) duck(false);
+  return r;
+}
+/**
+ * Reads a resolved item aloud (reading.mjs decides text/lang/URL):
+ * library clip if present, robust TTS in the right language otherwise.
+ */
+export async function readAloud({ text, lang, url }) {
+  if (url) { const r = await playClipUrl(url); if (r.ok) return r; }
+  return sayIn(text, lang);
 }
 
 function note(freq, { dur = 0.14, vol = 0.18, type = 'triangle', bus = sfxBus, when = 0, slide = 0 } = {}) {
