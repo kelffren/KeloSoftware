@@ -1,0 +1,55 @@
+{
+  "task": "20261210-muse-kelffren-heroe-libre-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelffren-heroe-libre",
+  "base": "7ae76d564d384036a6442b14dcedd33131b98f1b",
+  "summary": "Kelffren libre (sin caja, héroe 252×336 en Word Rush y 150×200 en Time Rush, máscara CSS de alfa), 25 estados con pools de reacciones (primer fallo siempre triste) y Modo Compañero con datos reales en ambos juegos. PR abierto sin mergear.",
+  "paths": [
+    "site/word-rush/index.html",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/ui-apple.css",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/kelffren.mjs",
+    "site/assets/",
+    "tests/kelffren-reacciones.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-heroe-libre-01/"
+  ],
+  "changes": [
+    "Word Rush: CSS sin caja (héroe 252×336, rondas 152/168px, mask-image), bloque Kelffren v7.0 con 25 estados, pools, kfGreeting/kfResultComment, presencia en Mapa y Colección, clave S.visit",
+    "Time Rush: kelffren.mjs con 25 estados, pools, cerebro ampliado, kelffrenSay/Warm/Companion; ui-apple.css sin caja (.kf-free, héroe 150×200, buddy 96×128, endbuddy 132×176); index.html con trHeroLine/trEndLine; game.mjs con ganchos de compañero (enter/mid/slow/listen/boss/logro, comentario final con datos, lastVisit)",
+    "site/assets: 4 clips web nuevos (triste, campeon, baile, anima) y 20 pósters web nuevos de 480px",
+    "tests/kelffren-reacciones.test.mjs ampliado (25 estados, pools, compañero, medidas CSS)",
+    "docs/PROJECT_MEMORY.md: entrada del cambio"
+  ],
+  "undone": [
+    "Merge a main: lo decide el fundador",
+    "Gancho de Kelffren en el overlay PvP: documentado en PROJECT_MEMORY, no forzado (el overlay tiene su propio sistema de presencia)"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/kelffren-reacciones.test.mjs tests/time-rush.test.mjs tests/time-rush-reading.test.mjs",
+      "result": "PASS",
+      "evidence": "52/52 PASS en el árbol de trabajo (marca previa 47/47; +5 netos de pools/compañero/tamaño)"
+    },
+    {
+      "command": "node --check site/academy/time-rush/game.mjs site/academy/time-rush/kelffren.mjs + script en línea de Word Rush",
+      "result": "PASS",
+      "evidence": "Sintaxis válida en los tres"
+    },
+    {
+      "command": "ffprobe de los 4 clips web nuevos",
+      "result": "PASS",
+      "evidence": "480×640, 24 fps, 4.000 s, sin audio: triste 172270 B, campeon 223821 B, anima 131705 B, baile 308662 B"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Revisión y merge del fundador; verificar en Pages y en su iPhone; ajustar constantes CSS de tamaño si lo pide.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T07:02:51Z",
+  "previous": "14ec524848f2a63f9a844d3375903cdfb0cc45b232f168322d24567feab1c859"
+}

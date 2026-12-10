@@ -1,0 +1,36 @@
+{
+  "task": "20261210-muse-kelffren-heroe-libre-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelffren-heroe-libre",
+  "base": "7ae76d564d384036a6442b14dcedd33131b98f1b",
+  "summary": "Liberar a Kelffren de la caja (tamaño héroe sin marco en Word Rush y Time Rush), catálogo de 25 reacciones con pools y Modo Compañero con datos reales, por orden del fundador 2026-12-10 01:43-01:49 EST.",
+  "paths": [
+    "site/word-rush/index.html",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/ui-apple.css",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/kelffren.mjs",
+    "site/assets/",
+    "tests/kelffren-reacciones.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-heroe-libre-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [
+    {
+      "command": "verificación de base: SHAs de blob de los 7 archivos a tocar en main 7ae76d5",
+      "result": "PASS",
+      "evidence": "Los 7 blobs coinciden con lo estudiado (WR 7f90d562, TR f5719e3c/8dad92e0/c4244d45/bf492415, tests 10c381e7); la suite previa marcaba 47/47."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar CSS sin caja, pools de 25 estados y Modo Compañero en ambos juegos; verificar con la suite ampliada.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T07:02:46Z",
+  "previous": null
+}

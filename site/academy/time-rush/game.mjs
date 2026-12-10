@@ -9,7 +9,7 @@ import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
 import { resolveReading, resolveListen, estimateReadingMs, loadManifest } from './reading.mjs';
-import { mountKelffren, kelffrenEvent, kelffrenSet, kelffrenPreload } from './kelffren.mjs'; // Kelffren animado: reacciona a eventos reales
+import { mountKelffren, kelffrenEvent, kelffrenSet, kelffrenPreload, kelffrenSay, kelffrenWarm, kelffrenCompanion, kfGreeting, kfResultComment } from './kelffren.mjs'; // Kelffren animado: reacciona a eventos reales y acompaña (Modo Compañero)
 
 const $ = id => document.getElementById(id);
 const KEY = 'kelo.timerush.v1', COLORS = ['#7854C8', '#237EAA', '#B66A36', '#A84979'];
@@ -24,7 +24,7 @@ const readJSON = k => { try { return JSON.parse(localStorage.getItem(k) || '{}')
 const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 function load() { try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { saved = {}; } memory = createMemory(saved.memory); }
-function persist() { try { localStorage.setItem(KEY, JSON.stringify({ memory, best: saved.best || 0, prefs: prefs() })); } catch {} }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ memory, best: saved.best || 0, prefs: prefs(), lastVisit: Date.now() })); } catch {} }
 const prefs = () => ({ voice: $('pVoice').checked, music: $('pMusic').checked, sound: $('pSound').checked, fx: $('pFx').checked });
 function applyPrefs() { const p = prefs(); audio.setPrefs(p); fx.setFx(p.fx); persist(); }
 function progressLine() {
@@ -47,10 +47,13 @@ function hearItem(item) {
 function showVoiceNote() {
   for (const id of ['voiceNote', 'voiceNoteG']) { const el = $(id); if (el) { el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 6000); } }
 }
-/** Kelffren animado reacciona en la zona de juego con CLIPS (kelffren.mjs):
- * celebra al acertar, anima al fallar. Sustituye a las clases CSS sobre la foto. */
+let qStart = 0, slowDone = false, midDone = false; // compañero: instante de la pregunta, compañía por tardanza (1 vez), comentario de mitad (1 vez)
+/** Kelffren animado reacciona en la zona de juego con CLIPS y pools
+ * (kelffren.mjs): acierto normal → pool acierto; rápido o en racha → pool
+ * combo; fallo → triste la primera vez y luego rota. Nunca burla. */
 function buddyReact(cls) {
-  kelffrenEvent(cls === 'cheer' ? 'correct' : 'wrong');
+  if (cls === 'cheer') kelffrenEvent('correct', { combo: g ? g.streak : 0, fast: qStart ? (performance.now() - qStart) < 2000 : false });
+  else kelffrenEvent('wrong');
 }
 
 async function boot() {
@@ -58,9 +61,15 @@ async function boot() {
   const s = saved.prefs || {}; for (const [k, id] of [['voice', 'pVoice'], ['music', 'pMusic'], ['sound', 'pSound'], ['fx', 'pFx']]) if (k in s) $(id).checked = s[k];
   fx.mountFx($('fx'), $('stage'));
   // Kelffren animado en los tres espacios del PR #193: portada, compañero de partida y pantalla final.
-  mountKelffren($('trHero'));
+  // Portada y final llevan burbuja persistente (sticky): ahí Kelffren saluda
+  // con memoria y comenta el resultado con datos reales (Modo Compañero).
+  mountKelffren($('trHero'), { lineEl: $('trHeroLine'), sticky: true });
   mountKelffren($('trBuddy'), { lineEl: $('trBuddyLine') });
-  mountKelffren($('trEndBuddy'));
+  mountKelffren($('trEndBuddy'), { lineEl: $('trEndLine'), sticky: true });
+  kelffrenEvent('enter'); // saludo o idle, por pool
+  kelffrenSay(kfGreeting({ first: !(saved.best > 0) && !saved.lastVisit,
+    daysAway: saved.lastVisit ? Math.round((new Date().setHours(0, 0, 0, 0) - new Date(saved.lastVisit).setHours(0, 0, 0, 0)) / 86400000) : 0,
+    hour: new Date().getHours(), best: saved.best || 0 }));
   document.addEventListener('pointerdown', () => kelffrenPreload(), { once: true }); // el resto de clips baja tras el primer toque
   metrics = createMetrics(readJSON(MKEY));
   layers = { etico: createEtico(), dark: createDark({ $, audio, fx, rnd, load: () => readJSON(DKEY), save: st => writeJSON(DKEY, st), memory: () => memory, corpus: () => corpus, isMastered, startOneMore: auto => { recordOneMore(metrics, 'dark', auto); writeJSON(MKEY, metrics); start(); } }) };
@@ -92,6 +101,7 @@ function setMode(id) {
 function showIntro() { kelffrenSet('idle'); mode.stop(); $('game').hidden = true; $('end').hidden = true; $('intro').hidden = false; $('app').dataset.state = 'intro'; mode.intro(); }
 function start() {
   audio.unlock(); applyPrefs(); if (mode.canStart && !mode.canStart()) return; token++; mode.stop();
+  midDone = false; slowDone = false; kelffrenCompanion(true); kelffrenWarm(['fallo', 'timeout', 'victoria', 'logro']);
   g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked, rnd });
   g.mode = mode.id; recordVisit(metrics, visit, mode.id, Date.now(), 'start'); mode.start(g);
   $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play';
@@ -106,6 +116,10 @@ function loop() {
     const col = s > 15 ? 'var(--ok)' : s > 5 ? 'var(--warn, #FFD166)' : 'var(--bad)'; $('time').style.color = col; $('bar').style.color = col;
     $('bar').style.transform = `scaleX(${ms / DURATION})`;
     if (ms <= DURATION * 0.25) kelffrenEvent('lowtime'); // recta final: Kelffren apura hasta que respondas
+    if (!midDone && ms <= DURATION * 0.5) { midDone = true; // mitad de partida, una sola vez: según vaya de verdad
+      kelffrenEvent('mid', { well: !g.total || (g.hits / g.total) >= 0.6 }); }
+    if (!slowDone && qStart && performance.now() - qStart > 3500) { slowDone = true; // tardas en esta: compañía suave, cero presión
+      kelffrenEvent('slow'); }
     audio.music(true, g.fire); mode.tick(g, performance.now());
     if (ms <= 0) { end(true); return; }
     raf = requestAnimationFrame(tick);
@@ -114,8 +128,13 @@ function loop() {
 }
 function nextQuestion() {
   if (!g?.running) return; locked = false;
-  kelffrenEvent('question', { combo: g.streak }); // Kelffren piensa contigo (o sigue celebrando si el combo va alto)
   const q = ask(g, performance.now()), it = q.item;
+  qStart = performance.now(); slowDone = false; // para la compañía por tardanza y el acierto rápido
+  // Kelffren reacciona al tipo real de pregunta: escucha → pool escucha;
+  // dorada → pool nueva; normal → pool pregunta (o celebra si el combo va alto)
+  if (q.mode === 2) kelffrenEvent('listen');
+  else if (q.golden) kelffrenEvent('new');
+  else kelffrenEvent('question', { combo: g.streak });
   $('mode').textContent = (q.golden ? '✦ RETO DORADO · ' : q.recovery ? '↺ RECUPERA · ' : '') + MODES[q.mode];
   $('mode').classList.toggle('gold', q.golden);
   $('prompt').textContent = q.mode === 2 ? '🔊 Escucha' : q.mode === 1 ? it.es : it.en;
@@ -160,6 +179,8 @@ function pick(i, b) {
       if (e.type === 'reward.triple') { msg = 'TRIPLE: ES · EN · OÍDO +300'; fx.rain(30); }
       if (e.type === 'reward.supernova') { msg = 'SUPERNOVA +500'; audio.play('supernova'); fx.rain(80); fx.shake(4); audio.haptic([20, 40, 20]); }
       if (e.type === 'boss.hit') fx.shake(1);
+      if (e.type === 'mastery.earned') kelffrenEvent('logro'); // palabra dominada: corazón/orgullo/campeón
+      if (e.type === 'boss.defeated') kelffrenEvent('win'); // jefe derrotado a mitad de partida: a celebrar
       if (e.type === 'boss.defeated') { msg = '¡JEFE DERROTADO! +500'; audio.play('boss'); fx.rain(90); fx.shake(5); }
       if (e.type === 'mastery.earned') { msg = 'DOMINADA: ' + e.item.en; audio.play('mastery'); fx.rain(50); }
     }
@@ -172,7 +193,7 @@ function pick(i, b) {
     hearItem(q.item); // correction + pronunciation, clock keeps running
     buddyReact('shake');
   }
-  if (r.events.some(e => e.type === 'boss.appeared')) { feedback('¡APARECE EL JEFE! Cada acierto le quita vida', 'ok'); audio.play('boss'); kelffrenSet('apura'); }
+  if (r.events.some(e => e.type === 'boss.appeared')) { feedback('¡APARECE EL JEFE! Cada acierto le quita vida', 'ok'); audio.play('boss'); kelffrenEvent('boss'); }
   render(); persist();
   const tk = token; setTimeout(() => { if (tk === token && g?.running) { feedback('', ''); nextQuestion(); } }, nextDelay);
 }
@@ -199,8 +220,17 @@ function end(timeUp) {
     .map(([v, l]) => { const li = document.createElement('li'); li.innerHTML = '<b></b>'; li.firstChild.textContent = v; li.append(l); return li; }));
   $('retained').textContent = `Memoria demostrada: ${s.retainedPerMin} por minuto (recuperadas + repasos + dominadas).`;
   renderCompare(g.mode);
-  // Kelffren cierra la sesión contigo: récord o precisión ≥60% = victoria (celebra); si no, anima.
-  kelffrenEvent((newRecord && s.score > 0) || s.accuracy >= 0.6 ? 'win' : 'lose');
+  // Kelffren cierra la sesión contigo: récord o precisión ≥60% = victoria
+  // (pool victoria: campeón/baile); si no, pool derrota. Y comenta el
+  // resultado con lo que pasó DE VERDAD (aciertos, mejor racha, remontada)
+  // más la despedida con gancho de regreso y su récord real.
+  kelffrenCompanion(false);
+  const won = (newRecord && s.score > 0) || s.accuracy >= 0.6;
+  const ev = kelffrenEvent(won ? 'win' : 'lose');
+  const comment = kfResultComment({ ok: s.hits, bad: s.total - s.hits, best: g.best, early: !won })
+    + (s.recovered > 0 ? ' Recuperaste ' + s.recovered + (s.recovered === 1 ? ' palabra' : ' palabras') + ' que habías fallado: eso es no rendirse.' : '')
+    + ' Mañana seguimos: tu récord es ' + (saved.best || 0) + '. A romperlo.';
+  kelffrenSay(comment, ev.state);
   $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; progressLine();
   const playedMode = g.mode; g = null; if (layers[playedMode] === mode) mode.end(null, s, saved.best || 0, { timeUp, played });
 }

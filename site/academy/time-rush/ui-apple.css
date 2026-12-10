@@ -231,13 +231,30 @@ body.mode-dark .tr-modebtn{border-color:rgba(255,255,255,.14);box-shadow:none;co
    que kelffren.mjs rellena con <video muted loop> (o el póster si el clip aún
    no existe / no puede reproducirse). El medio llena el contenedor sin
    deformarse: cover con anclaje superior para no cortar la cara. */
-.tr-hero{width:92px;height:118px;flex:0 0 92px;border-radius:24px;box-shadow:0 10px 26px rgba(0,0,0,.16);overflow:hidden;background:#0e1420}
-.tr-buddy{position:absolute;left:10px;bottom:8px;width:44px;height:58px;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.18);pointer-events:none;z-index:2;overflow:hidden;background:#0e1420}
-.tr-endbuddy{width:92px;height:118px;border-radius:24px;box-shadow:0 10px 26px rgba(0,0,0,.16);overflow:hidden;background:#0e1420;margin:10px auto 4px}
+/* Kelffren LIBRE (2026-12-10): fuera la caja. Sin radio de tarjeta, sin
+   sombra de caja ni fondo: los bordes del clip/póster se funden con el fondo
+   de la página mediante máscara CSS con degradado de ALFA (mask-image), así
+   que funciona igual sobre el fondo claro y sobre el oscuro del Modo Dark:
+   lo que se ve a través es el fondo real. El héroe de portada crece a
+   150×200, el compañero de partida a 96×128 solapando su panel, y el del
+   resultado a 132×176. */
+.kf-free{
+  -webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent 99%),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,#000 82%,transparent 99%),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
+  mask-composite:intersect}
+.tr-hero{width:150px;height:200px;flex:0 0 150px;animation:kfIn .38s ease both}
+.tr-buddy{position:absolute;left:2px;bottom:-10px;width:96px;height:128px;pointer-events:none;z-index:2}
+.tr-endbuddy{width:132px;height:176px;margin:6px auto 0;animation:kfIn .38s ease both}
+@keyframes kfIn{from{opacity:0;transform:scale(.94)}}
+.tr-heroline{display:inline-block;margin-top:10px;background:#fff;color:#161A21;font-size:14.5px;font-weight:700;padding:9px 14px;border-radius:14px;border-bottom-left-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.10);max-width:300px}
+body.mode-dark .tr-heroline{background:#1C1C22;color:#F5F5F7}
+.tr-companion{margin:10px auto 0;max-width:340px;background:#fff;color:#161A21;font-size:15.5px;font-weight:700;line-height:1.45;padding:12px 16px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.10);text-align:center}
+body.mode-dark .tr-companion{background:#1C1C22;color:#F5F5F7}
 .kf-media{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
 .kf-still{animation:kfSway 2.8s ease-in-out infinite;transform-origin:50% 92%}
 @keyframes kfSway{0%,100%{transform:rotate(-1.1deg) translateY(0)}50%{transform:rotate(1.1deg) translateY(-2px)}}
-.tr-buddyline{position:absolute;left:60px;bottom:44px;z-index:3;background:#fff;color:#161A21;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:12px;border-bottom-left-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.16);pointer-events:none;max-width:180px}
+.tr-buddyline{position:absolute;left:104px;bottom:64px;z-index:3;background:#fff;color:#161A21;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:12px;border-bottom-left-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.16);pointer-events:none;max-width:180px}
 .tr-voicenote{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#FFF4D6;color:#6B5300;font-size:13.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .tr-answers button.reading{animation:trReadingPulse .5s ease-in-out infinite alternate}
 @keyframes trReadingPulse{from{transform:scale(1)}to{transform:scale(1.045)}}
