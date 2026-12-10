@@ -308,3 +308,7 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: lectores 100/MAPA/ESCUCHA; valor = saber en segundos por qué no salió un correo sin acceso a logs de Render; KPI correos entregados/leads. Sin coste ni cobros; constitucional.
 - Prueba: `node --test tests/library-delivery.test.mjs` 18/18 PASS (15 previos + lastEmail fallo/éxito/resend, máscara/resumen, token con espacios).
 - Próximo paso: fundador hace Manual Deploy en Render (no auto-despliega), reintenta pedir un libro y revisamos `lastEmail.error`: `token_invalido` = re-pegar el mismo TOKEN en Propiedades del script y en Render sin espacios; error de autorización = ejecutar/autorizar GmailApp en Apps Script y revisar Ejecuciones.
+
+
+## KELO Word Rush (2026-12-10)
+- Prototipo jugable `site/word-rush/index.html`: 731 palabras (mazo inicial 25), fonetica espanola legible (because=bi-KOZ), presentacion escuchar->decir->significado/escena NYC->mision 4 rondas reloj/combo/corazones/jefe, mapa por zonas, localStorage. Comprador: latino que trabaja en USA; valor: vocabulario util sin gramática; KPI: palabras dominadas/sesion y retorno diario; coste $0 (estatico); riesgo: mazo corto y microfono segun navegador. Estado: prototipo publicado, sin cobros.

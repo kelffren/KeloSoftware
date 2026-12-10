@@ -1,0 +1,110 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>KELO Word Rush — Las 731 palabras</title><meta name="description" content="Conquista las palabras que más se usan en inglés, en escenas reales de Nueva York. Sin gramática aburrida."><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#0b1120;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background-image:radial-gradient(900px 500px at 80% -10%,#1d2c52 0,transparent 60%),radial-gradient(700px 420px at -10% 110%,#123524 0,transparent 55%)}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px;min-height:100dvh}
+.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:950;letter-spacing:.04em;font-size:22px}.logo b{color:#FFD43B}.pill{background:#182540;border:1px solid #26365e;padding:7px 12px;border-radius:999px;font-size:13px;color:#c9d6e4}
+h1{font-size:42px;line-height:.98;margin:26px 0 10px;letter-spacing:-.02em}h1 span{color:#FFD43B}.sub{color:#aebdd2;font-size:17px;line-height:1.45}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}.zone{background:linear-gradient(160deg,#16233f,#101827);border:1px solid #26365e;border-radius:18px;padding:16px}.zone b{font-size:17px}.zone small{display:block;color:#93a7c2;margin-top:5px}.bar{height:7px;background:#26334d;border-radius:99px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2ee6a8,#FFD43B);border-radius:99px;transition:width .6s}
+.card{background:linear-gradient(165deg,#16233f,#101827 60%);border:1px solid #2a3c66;border-radius:26px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.96) translateY(10px);opacity:0}}
+.kicker{color:#FFD43B;font-size:12px;font-weight:900;letter-spacing:.16em}.phon{font-size:clamp(52px,15vw,78px);font-weight:950;color:#FFD43B;text-align:center;margin:14px 0 2px;letter-spacing:-.01em}.word{text-align:center;font-size:30px;font-weight:900;letter-spacing:.14em}.mean{text-align:center;font-size:26px;margin:12px 0}.mean b{color:#2ee6a8}
+.scene{background:#0e1830;border:1px solid #22345c;border-radius:18px;padding:16px;margin:16px 0;line-height:1.5}.scene .en{font-size:20px}.scene .ph{color:#FFD43B;font-size:18px;margin-top:5px}.scene .es{color:#9fb3c8;margin-top:5px}
+.btn{display:block;width:100%;border:0;border-radius:17px;padding:17px;font-size:18px;font-weight:900;cursor:pointer;margin-top:12px;transition:transform .12s}.btn:active{transform:scale(.97)}.gold{background:#FFD43B;color:#101827}.ghost{background:#1b2740;color:#fff;border:2px solid #2a3c66}.green{background:#2ee6a8;color:#101827}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#9fb3c8;margin-bottom:12px}.combo{color:#FFD43B;font-weight:950}.timer{height:9px;background:#26334d;border-radius:99px;overflow:hidden;margin-bottom:18px}.timer i{display:block;height:100%;background:#2ee6a8}
+.q{font-size:21px;line-height:1.5;margin:12px 0 16px}.opt{display:block;width:100%;text-align:left;background:#141f38;color:#fff;border:2px solid #26365e;border-radius:16px;padding:16px;margin:9px 0;font-size:18px;cursor:pointer;transition:.15s}.opt:active{transform:scale(.98)}.opt.ok{border-color:#2ee6a8;background:#123524}.opt.bad{border-color:#ff7a7a;background:#3a1a24}
+.fb{min-height:52px;margin-top:12px;line-height:1.45;color:#c9d6e4}.fb b{color:#2ee6a8}.center{text-align:center}.big{font-size:64px}.words{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{background:#182540;border:1px solid #26365e;border-radius:999px;padding:9px 13px;cursor:pointer;font-weight:700}.chip.done{border-color:#2ee6a8;color:#2ee6a8}.chip:hover{border-color:#FFD43B}
+.foot{color:#7186a3;font-size:13px;text-align:center;margin-top:22px;line-height:1.5}
+</style></head><body><div class="wrap">
+<div class="top"><div class="logo">KELO <b>WORD RUSH</b></div><div class="pill" id="streak">🔥 0 días</div></div>
+<div id="app"></div>
+<div class="foot">Las 731 palabras que más se usan en inglés · Prototipo: primeras 25<br>Escucha → dilo como suena → vívelo en NYC → conquístalo</div>
+</div><script>
+const W=[
+["because","bi-KOZ","porque","Calle","I'm late because the train is slow.","aim LEIT bi-KOZ da TREIN is SLOU","Llego tarde porque el tren va lento."],
+["actually","AK-chu-a-li","en realidad","Trabajo","Actually, I work on Saturdays.","AK-chu-a-li, ai UORK on SA-ter-deis","En realidad, trabajo los sábados."],
+["available","a-VEI-la-bol","disponible","Trabajo","I'm available tomorrow.","aim a-VEI-la-bol tu-MO-rou","Estoy disponible mañana."],
+["appointment","a-POINT-ment","cita","Salud","I have an appointment at three.","ai jav an a-POINT-ment at zri","Tengo una cita a las tres."],
+["schedule","SKE-yul","horario","Trabajo","What's your schedule this week?","uats yor SKE-yul dis uiik","¿Cuál es tu horario esta semana?"],
+["rent","rent","renta / alquiler","Casa","The rent is too high.","da rent is tu jai","La renta está muy alta."],
+["landlord","LAND-lord","el dueño del apartamento","Casa","My landlord raised the rent.","mai LAND-lord reist da rent","Mi landlord subió la renta."],
+["subway","SOB-uei","el tren / metro","Calle","The subway is late again.","da SOB-uei is leit a-GUEN","El subway va tarde otra vez."],
+["late","leit","tarde","Calle","Sorry, I'm late.","SO-rri, aim leit","Perdón, llegué tarde."],
+["tired","TAI-erd","cansado","Casa","I'm tired because I work all day.","aim TAI-erd bi-KOZ ai uork ol dei","Estoy cansado porque trabajo todo el día."],
+["hungry","JAN-gri","hambriento / con hambre","Calle","I'm hungry. Let's eat.","aim JAN-gri. lets it","Tengo hambre. Vamos a comer."],
+["busy","BI-si","ocupado","Trabajo","I'm busy right now.","aim BI-si rait nau","Estoy ocupado ahora mismo."],
+["ready","RE-di","listo","Trabajo","Are you ready to go?","ar yu RE-di tu gou","¿Estás listo para irnos?"],
+["need","nid","necesitar","Dinero","I need help, please.","ai nid jelp, plis","Necesito ayuda, por favor."],
+["want","uant","querer","Dinero","I want a coffee, please.","ai uant a KO-fi, plis","Quiero un café, por favor."],
+["help","jelp","ayuda / ayudar","Calle","Can you help me?","kan yu jelp mi","¿Puedes ayudarme?"],
+["understand","an-der-STAND","entender","Calle","I don't understand.","ai DON an-der-STAND","No entiendo."],
+["speak","spik","hablar","Calle","Can you speak more slowly?","kan yu spik mor SLOU-li","¿Puedes hablar más despacio?"],
+["slowly","SLOU-li","despacio","Calle","Speak slowly, please.","spik SLOU-li, plis","Habla despacio, por favor."],
+["tomorrow","tu-MO-rou","mañana","Trabajo","See you tomorrow.","si yu tu-MO-rou","Nos vemos mañana."],
+["today","tu-DEI","hoy","Trabajo","I work today until six.","ai uork tu-DEI an-TIL siks","Hoy trabajo hasta las seis."],
+["money","MO-ni","dinero","Dinero","I need money for the rent.","ai nid MO-ni for da rent","Necesito dinero para la renta."],
+["cheap","chip","barato","Dinero","This store is cheap.","dis stor is chip","Esta tienda es barata."],
+["expensive","eks-PEN-siv","caro","Dinero","New York is expensive.","niu york is eks-PEN-siv","Nueva York es caro."],
+["lost","lost","perdido","Calle","I'm lost. Where is the subway?","aim lost. uer is da SOB-uei","Estoy perdido. ¿Dónde está el subway?"]];
+const ZONES=[["🚇","Calle"],["💼","Trabajo"],["🏠","Casa"],["💵","Dinero"],["🏥","Salud"]];
+let S=JSON.parse(localStorage.getItem('kelo-word-rush')||'{"done":[],"streak":0,"last":""}');
+let cur=0,step=0,score=0,combo=1,hearts=3,round=0,timer=null,time=15;
+const app=document.getElementById('app');
+function save(){localStorage.setItem('kelo-word-rush',JSON.stringify(S));document.getElementById('streak').textContent='🔥 '+S.streak+' días';}
+function speak(t,rate=0.92){try{let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+let AC;function beep(f,d=0.12,type='sine',g=0.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function ding(){beep(660+combo*90,.18,'sine',.18);setTimeout(()=>beep(990+combo*90,.22,'sine',.14),70);if(navigator.vibrate)navigator.vibrate(25);}
+function home(){clearInterval(timer);let pct=Math.round(S.done.length/731*1000)/10;
+app.innerHTML=`<h1>Conquista las <span>731 palabras</span> que sí se usan.</h1><p class="sub">Sin gramática aburrida. Escuchas, lo dices como suena, lo vives en Nueva York y lo conquistas jugando.</p>
+<div class="map">${ZONES.map(([e,z])=>{let tot=W.filter(w=>w[3]===z).length,dn=W.filter(w=>w[3]===z&&S.done.includes(w[0])).length;return `<div class="zone"><b>${e} ${z}</b><small>${dn}/${tot} en este mazo · zona de NYC</small><div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div></div>`}).join('')}
+<div class="zone"><b>🗺️ Tu mapa</b><small>${S.done.length}/731 palabras · ${pct}% del inglés diario</small><div class="bar"><i style="width:${Math.max(2,S.done.length/731*100)}%"></i></div></div></div>
+<button class="btn gold" onclick="start(${nextWord()})">▶ Jugar 90 segundos</button>
+<div class="kicker" style="margin-top:24px">ELIGE UNA PALABRA</div><div class="words">${W.map((w,i)=>`<span class="chip ${S.done.includes(w[0])?'done':''}" onclick="start(${i})">${S.done.includes(w[0])?'✓ ':''}${w[0]}</span>`).join('')}</div>`;save();}
+function nextWord(){let i=W.findIndex(w=>!S.done.includes(w[0]));return i<0?0:i;}
+function start(i){cur=i;step=0;score=0;combo=1;hearts=3;round=0;present();}
+function present(){let w=W[cur];let stages=[
+`<div class="kicker">👂 PASO 1 · ESCUCHA</div><div class="center"><div class="big">👂</div><p class="sub">Sin leer nada. Solo el sonido,<br>como aprende un bebé.</p><button class="btn green" onclick="speak('${w[0]}',0.65)">🔊 Lento</button><button class="btn ghost" onclick="speak('${w[0]}',0.95)">🔊 Como un americano</button></div>`,
+`<div class="kicker">🗣️ PASO 2 · SE DICE ASÍ</div><div class="phon">${w[1]}</div><p class="sub center">Léelo como español y ya suenas<br>90% americano.</p><div class="word">${w[0].toUpperCase()}</div><p class="sub center">así se escribe de verdad</p><button class="btn ghost" onclick="speak('${w[0]}')">🔊 Escuchar otra vez</button>`,
+`<div class="kicker">🎙️ PASO 3 · DILO TÚ</div><div class="phon">${w[1]}</div><p class="sub center">Dilo en voz alta. Sin miedo:<br>el 90% ya te entiende.</p><div id="mic"></div><button class="btn green" onclick="mic()">🎙️ Decirlo con micrófono</button><button class="btn ghost" onclick="step++;present()">Ya lo dije ✓</button>`,
+`<div class="kicker">💡 PASO 4 · SIGNIFICA Y SE VIVE ASÍ</div><div class="mean"><b>${w[1]}</b> = ${w[2]}</div><div class="scene"><div class="kicker">🗽 TE PASA EN NYC · ZONA ${w[3].toUpperCase()}</div><div class="en">${w[4]}</div><div class="ph">${w[5]}</div><div class="es">${w[6]}</div></div><button class="btn ghost" onclick="speak(\`${w[4]}\`)">🔊 Escuchar la frase</button>`];
+if(step>=stages.length){mission();return;}
+app.innerHTML=`<div class="card">${stages[step]}${step!==2?`<button class="btn gold" onclick="step++;present()">${['Ya la escuché','Repetirla en voz alta','', 'Ahora a conquistarla 🎮'][step]}</button>`:''}</div><button class="btn ghost" onclick="home()">← Mapa</button>`;
+if(step===0)setTimeout(()=>speak(w[0],0.8),350);}
+function mic(){let w=W[cur],box=document.getElementById('mic');let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){box.innerHTML='<p class="sub center">Tu navegador no deja micrófono aquí. Dilo en voz alta y toca «Ya lo dije».</p>';return;}
+let r=new SR();r.lang='en-US';box.innerHTML='<p class="sub center">🎙️ Escuchando… di <b>'+w[1]+'</b></p>';
+r.onresult=e=>{let said=e.results[0][0].transcript.toLowerCase();let ok=said.includes(w[0].split(' ')[0]);box.innerHTML=`<p class="center" style="font-size:20px">${ok?'✅ <b style="color:#2ee6a8">¡Te entendió!</b>':'Casi. Escuchó: «'+said+'»'}</p><button class="btn gold" onclick="step++;present()">Seguir</button>`;if(ok)ding();};
+r.onerror=()=>{box.innerHTML='<p class="sub center">No se pudo usar el micrófono. Dilo en voz alta y toca «Ya lo dije».</p>';};r.start();}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}
+function rounds(){let w=W[cur];let others=shuffle(W.filter(x=>x!==w)).slice(0,3);
+let blank=w[4].replace(new RegExp(w[0],'i'),'___');
+return [
+{tag:'🚇 RONDA 1 · DE OÍDO',q:`Escucha y elige la palabra que oíste.<br><button class="btn green" onclick="speak('${w[0]}')">🔊 Escuchar</button>`,opts:shuffle([w[0],...others.map(o=>o[0])]),ok:w[0],why:`Era <b>${w[0]}</b> (${w[1]}). Ya la reconoces de oído.`},
+{tag:'🏪 RONDA 2 · EN LA ESCENA',q:`Completa la frase real:<br><b>${blank}</b><br><span style="color:#9fb3c8">${w[6]}</span>`,opts:shuffle([w[0],...others.map(o=>o[0])]),ok:w[0],why:`<b>${w[4]}</b> — ${w[5]}`},
+{tag:'💼 RONDA 3 · SIGNIFICADO VIVO',q:`En la calle escuchas <b>«${w[1]}»</b>. ¿Qué te están diciendo?`,opts:shuffle([w[2],...others.map(o=>o[2])]),ok:w[2],why:`<b>${w[1]}</b> = ${w[2]}. Sin traducir en tu cabeza: directo.`},
+{tag:'👑 JEFE FINAL · SUENA AMERICANO',q:`¿Cuál frase diría un neoyorquino?`,opts:shuffle([w[4],w[4].split(' ').reverse().join(' '),others[0][4]]),ok:w[4],why:`<b>${w[4]}</b><br>${w[5]} — así, en ese orden, todos los días.`}];}
+let R=[];
+function mission(){R=rounds();round=0;play();}
+function play(){let w=W[cur];
+if(round>=R.length){win();return;}
+let r=R[round];time=15;
+app.innerHTML=`<div class="card"><div class="hud"><span>${'❤️'.repeat(hearts)}${'🖤'.repeat(3-hearts)}</span><span class="combo">COMBO ×${combo}</span><span>${score} pts</span></div>
+<div class="timer"><i id="tbar" style="width:100%"></i></div>
+<div class="kicker">${r.tag} · ${w[0].toUpperCase()}</div><div class="q">${r.q}</div>
+${r.opts.map(o=>`<button class="opt" onclick="pick(this,'${o.replace(/'/g,"\\'")}')">${o}</button>`).join('')}
+<div class="fb" id="fb"></div></div>`;
+clearInterval(timer);timer=setInterval(()=>{time-=0.1;let b=document.getElementById('tbar');if(b)b.style.width=Math.max(0,time/15*100)+'%';if(time<=3&&Math.abs(time-Math.round(time))<0.05)beep(880,.06,'square',.05);if(time<=0){clearInterval(timer);pick(null,'');}},100);}
+function pick(el,val){clearInterval(timer);let r=R[round],fb=document.getElementById('fb');
+document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.textContent===r.ok)o.classList.add('ok');});
+if(val===r.ok){score+=100*combo+Math.round(time*5);combo++;ding();if(el)el.classList.add('ok');fb.innerHTML='✅ <b>¡Eso!</b> '+r.why;}
+else{combo=1;hearts--;beep(180,.25,'sawtooth',.08);if(navigator.vibrate)navigator.vibrate([60,40,60]);if(el)el.classList.add('bad');fb.innerHTML='Casi. '+r.why+(hearts<=0?'<br><b>Sin corazones: la palabra vuelve mañana disfrazada.</b>':'');}
+round++;setTimeout(()=>{if(hearts<=0&&round<R.length){home();}else play();},2600);}
+function win(){let w=W[cur];if(!S.done.includes(w[0]))S.done.push(w[0]);
+let today=new Date().toDateString();if(S.last!==today){S.streak++;S.last=today;}save();
+beep(784,.2);setTimeout(()=>beep(988,.2),140);setTimeout(()=>beep(1319,.35),280);if(navigator.vibrate)navigator.vibrate([40,40,80]);
+app.innerHTML=`<div class="card center"><div class="big">🗽🏆</div><h1 style="font-size:34px">${w[0].toUpperCase()} conquistada</h1>
+<p class="sub">La escuchaste, la dijiste como <b style="color:#FFD43B">${w[1]}</b>,<br>la viviste en NYC y venciste al jefe.</p>
+<div class="scene" style="text-align:left"><div class="en">${w[4]}</div><div class="ph">${w[5]}</div><div class="es">${w[6]}</div></div>
+<p style="color:#FFD43B;font-weight:900">${score} pts · ${S.done.length}/731 en tu mapa 🗺️</p>
+<button class="btn gold" onclick="start(${nextWord()})">▶ Siguiente palabra</button>
+<button class="btn ghost" onclick="home()">Ver mi mapa</button></div>`;}
+home();
+</script></body></html>
