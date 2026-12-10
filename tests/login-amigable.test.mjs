@@ -70,7 +70,7 @@ test('la maqueta aprobada está construida', () => {
     'Desliza para entrar',
     '¡Hola! Soy Kelffren, entra a tu negocio.',
     'Nuevo mensaje', 'Venta +$55', 'Nuevo alumno',
-    'login-fog.css?v=login-puente-1', 'login-amigable.js?v=login-puente-1',
+    'login-fog.css?v=login-puente-2', 'login-amigable.js?v=login-puente-2',
   ]) {
     assert.ok(index.includes(marker), `index.html no contiene: ${marker}`);
   }
@@ -96,8 +96,8 @@ test('el HTML lleva la escena puente: un solo video en loop con póster', () => 
   const video = media[1].match(/<video[^>]*>/);
   assert.ok(video, 'falta el video de escena');
   assert.match(video[0], /id="keloCharVideo"/);
-  assert.match(video[0], /src="\.\/assets\/login-escena\/kelffren-login-escena-loop-v1\.mp4"/);
-  assert.match(video[0], /poster="\.\/assets\/login-escena\/kelffren-login-escena-poster-v1\.webp"/);
+  assert.match(video[0], /src="\.\/assets\/login-escena\/kelffren-login-escena-loop-v2\.mp4"/);
+  assert.match(video[0], /poster="\.\/assets\/login-escena\/kelffren-login-escena-poster-v2\.webp"/);
   for (const attr of ['autoplay', 'muted', 'loop', 'playsinline', 'preload="auto"']) {
     assert.ok(video[0].includes(attr), `al video le falta ${attr}`);
   }
@@ -112,10 +112,18 @@ test('el HTML lleva la escena puente: un solo video en loop con póster', () => 
 test('los assets de escena del puente existen y son ligeros (si están en la copia)', (t) => {
   const dir = join(root, 'site/assets/login-escena');
   if (!existsSync(dir)) return t.skip('assets login-escena no están en esta copia parcial');
+  // Asset v2 firmado por el auditor (2026-12-10): loop 369.841 B y
+  // póster lossless 243.070 B idéntico píxel a píxel al frame 0 (el v1
+  // pesaba menos pero no se firmó: cola congelada/pop). Topes con aire.
   const expected = {
-    'kelffren-login-escena-loop-v1.mp4': 300_000,
-    'kelffren-login-escena-poster-v1.webp': 60_000,
+    'kelffren-login-escena-loop-v2.mp4': 400_000,
+    'kelffren-login-escena-poster-v2.webp': 260_000,
   };
+  // El v1 se retiró del repo: sin peso muerto ni referencias.
+  for (const gone of ['kelffren-login-escena-loop-v1.mp4', 'kelffren-login-escena-poster-v1.webp']) {
+    assert.ok(!existsSync(join(dir, gone)), `${gone} debía estar retirado`);
+    assert.ok(!index.includes(gone), `index.html aún referencia ${gone}`);
+  }
   for (const [file, max] of Object.entries(expected)) {
     const st = statSync(join(dir, file));
     assert.ok(st.size > 0 && st.size < max, `${file} pesa ${st.size} (tope ${max})`);
