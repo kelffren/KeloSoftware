@@ -930,7 +930,7 @@ function screenHostForm() {
 /** ¿El servidor ya sabe combatir? Pages puede publicar antes que Render:
  * sin capacidad, la tarjeta se desactiva y nadie se queda sin jugar. */
 async function checkCombatCapability() {
-  if (!S.combatCapable) { // un fallo transitorio no condena la sesión
+  if (!S.combatCapable || S.combatVersion < 2) { // re-pregunta: Render pudo desplegar v2
     try {
       const caps = await api('/pvp-api/capabilities');
       S.combatVersion = caps?.combat ?? 0;
@@ -1367,6 +1367,8 @@ function renderCombat(view) {
   const q = $('[data-question]'); if (q) q.hidden = true;
   if (!S.combatBoard) {
     S.combatBoard = createCombatBoard(host, {
+      // Audio con token opaco: el servidor resuelve la ruta real.
+      resolveAudio: (token) => `${DEFAULT_API}/pvp-api/combat-audio/${token}`,
       onAction: async (action) => {
         const r = await api(`/pvp-api/rooms/${S.roomId}/combat-action`, {
           method: 'POST', token: S.playerToken, body: action,

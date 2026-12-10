@@ -1539,8 +1539,23 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     return pendingResults.splice(0, pendingResults.length);
   }
 
+  /** Ruta real tras un token opaco de audio (la vista nunca la lleva:
+   * el nombre del mp3 es la palabra escuchada). Solo salas vivas. */
+  function combatAudioPath(token) {
+    if (typeof token !== 'string' || !/^a[0-9a-f]{16}$/.test(token)) return null;
+    for (const room of rooms.values()) {
+      if (!room.combat) continue;
+      for (const role of ['host', 'guest']) {
+        const path = room.combat.players[role]._audioTokens?.get(token);
+        if (path) return path;
+      }
+    }
+    return null;
+  }
+
   return {
     createRoom, createPracticeRoom, invitePreview, joinRoom, setReady, answer, voteRematch,
+    combatAudioPath,
     usePower, gamble, react, combatAction, combatBotAction: combatBot,
     capabilities: () => ({ ...PVP_CAPABILITIES }),
     leave, stateFor, drainResults, sweep,

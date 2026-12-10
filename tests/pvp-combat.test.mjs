@@ -344,7 +344,7 @@ test('director fase 2: 9 mecánicas + Choque único en su bloque, sin repetir', 
   for (const seed of [1, 7, 42, 999]) {
     const seq = buildBlockSequence(seed, 36, [...COMBAT_MECHANICS]);
     assert.equal(seq[0], 'ContinuousMatchCombat');
-    assert.equal(seq[5], CLASH_MECHANIC, 'Choque en el bloque 5');
+    assert.equal(seq[3], CLASH_MECHANIC, 'Choque en el bloque 3');
     assert.equal(seq.filter((m) => m === CLASH_MECHANIC).length, 1, 'un solo Choque');
     for (let i = 1; i < seq.length; i++) assert.notEqual(seq[i], seq[i - 1]);
     for (const m of COMBAT_MECHANICS) assert.ok(seq.includes(m), `rota ${m}`);
@@ -445,14 +445,13 @@ test('audio: opciones sin fuga del texto escuchado, acierto golpea', () => {
     const b = freshBattle(seed);
     forceMechanic(b, 'host', 'AudioMatchCombat');
     const card = b.players.host.board.card;
-    assert.ok(card.audio?.endsWith('.mp3'), 'audio real de kelo-audio');
+    assert.match(card.audio, /^a[0-9a-f]{16}$/, 'token opaco, jamás la ruta del mp3');
+    assert.ok(b.players.host._audioTokens.get(card.audio)?.endsWith('.mp3'),
+      'el servidor sí resuelve el token a audio real');
     assert.equal(card.options.filter((o) => o.isCorrect).length, 1);
     assert.equal(new Set(card.options.map((o) => o.text.toLowerCase())).size, card.options.length);
     const view = combatViewFor(b, 'host');
-    // La ruta del mp3 lleva el nombre de la palabra (así vive la biblioteca
-    // en Pages); lo que no puede viajar es el texto ni cuál opción acierta.
-    const { audio: _ruta, ...sinRuta } = view.board.card;
-    const json = JSON.stringify(sinRuta);
+    const json = JSON.stringify(view.board);
     assert.ok(!json.includes('isCorrect') && !json.includes(`"${card.en}"`),
       `seed ${seed}: la vista no filtra lo escuchado`);
     const r = botHit(b);
@@ -471,13 +470,13 @@ test('choque: frente compartido, primero en 3 gana bonus una sola vez', () => {
   const r = botHit(b, 'host');
   assert.equal(b.clash.winner, 'host');
   assert.ok(r.events.some((e) => e.impactType === 'clash'), 'bonus del Choque emitido');
-  assert.ok(hp - b.players.guest.hp >= 120, 'bonus de daño aplicado');
+  assert.ok(hp - b.players.guest.hp >= 80, 'bonus de daño aplicado');
   // El rival también cierra su bloque: sin segundo bonus.
   botHit(b, 'guest'); botHit(b, 'guest');
   const hp2 = b.players.host.hp;
   const r2 = botHit(b, 'guest');
   assert.ok(!r2.events.some((e) => e.impactType === 'clash'), 'bonus una sola vez');
-  assert.ok(hp2 - b.players.host.hp < 120 + 60 + 40, 'sin bonus duplicado');
+  assert.ok(hp2 - b.players.host.hp < 80 + 30 + 25, 'sin bonus duplicado');
 });
 
 test('fase 2: batalla completa rota las 9 mecánicas y el Choque en la misma batalla', () => {
@@ -507,4 +506,37 @@ test('fase 2: misma semilla = mismos tableros nuevos; inválida no daña', () =>
     assert.equal(bad.invalid, true);
     assert.equal(a.players.guest.hp, hp, `${m}: inválida sin daño`);
   }
+});
+
+test('alcance real: con vida/daño de producción se llega al Choque y rotan mecánicas', () => {
+  // Auditoría fase 2 B1: con 60 de daño el KO caía en el bloque 2 y el
+  // Choque era inalcanzable. Este test usa la config REAL (1000 HP).
+  let clashSeen = 0; let mechanicsTotal = 0; const battles = 40;
+  for (let seed = 1; seed <= battles; seed++) {
+    const b = createCombatBattle(COMBAT_CONTENT, { seed });
+    const seen = new Set();
+    let rngState = seed * 7919;
+    const rnd = () => { rngState = (rngState * 1103515245 + 12345) % 2 ** 31; return rngState / 2 ** 31; };
+    for (let i = 0; i < 300 && !b.finished; i++) {
+      seen.add(b.players.host.mechanic);
+      const role = i % 2 ? 'guest' : 'host';
+      const knows = rnd() < 0.75;
+      act(b, role, combatBotAction(b, role, knows, rnd));
+    }
+    if (seen.has(CLASH_MECHANIC)) clashSeen++;
+    mechanicsTotal += seen.size;
+  }
+  assert.ok(clashSeen >= battles * 0.8, `Choque alcanzado en ${clashSeen}/${battles} batallas`);
+  assert.ok(mechanicsTotal / battles >= 5, `mecánicas por batalla: ${(mechanicsTotal / battles).toFixed(1)}`);
+});
+
+test('choque sincronizado: el primero en llegar arrastra al rival al frente', () => {
+  const b = freshBattle(123);
+  // Host avanza perfecto; guest no toca nada. Al entrar host al Choque,
+  // guest debe estar también en el Choque (nada de bonus sin rival).
+  let guard = 0;
+  while (b.players.host.mechanic !== CLASH_MECHANIC && guard++ < 60) botHit(b, 'host');
+  assert.equal(b.players.host.mechanic, CLASH_MECHANIC);
+  assert.equal(b.players.guest.mechanic, CLASH_MECHANIC, 'el rival fue arrastrado al Choque');
+  assert.equal(b.clash.winner, null, 'sin bonus antes de disputarlo');
 });

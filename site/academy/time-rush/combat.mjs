@@ -47,18 +47,24 @@ const newActionId = () => `a${Date.now().toString(36)}-${++actionCounter}-${Math
  * @param {Function} [opts.onEvent]  (evento) => void, para personajes/sonido.
  * @param {Function} [opts.onCorrectText]  (texto) => void, lectura activa.
  */
-export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {}) {
+export function createCombatBoard(root, { onAction, onEvent, onCorrectText, resolveAudio } = {}) {
   let signature = '';
   let selectedUid = null;
   let audioEl = null;      // un solo audio a la vez, siempre
   let lastAudioUid = null; // autoplay solo al cambiar de tarjeta
   let explainTimer = null;
+  let explainText = ''; let explainUntil = 0;
 
-  function playAudio(path) {
-    if (!path) return;
+  function playAudio(token) {
+    if (!token) return;
     try {
       audioEl?.pause();
-      audioEl = new Audio(new URL(`../../kelo-audio/${path}`, import.meta.url).href);
+      window.speechSynthesis?.cancel(); // nunca dos voces a la vez
+      // El token es opaco: PvP lo resuelve contra la API, el Lab localmente.
+      const url = resolveAudio ? resolveAudio(token)
+        : new URL(`../../kelo-audio/${token}`, import.meta.url).href;
+      if (!url) return;
+      audioEl = new Audio(url);
       audioEl.play().catch(() => { /* iOS puede exigir toque: queda el botón 🔊 */ });
     } catch { /* sin audio no se bloquea el combate */ }
   }
@@ -91,7 +97,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
         if (result.view) render(result.view, true);
         feedback(result, full);
         for (const ev of result.events ?? []) onEvent?.(ev, result);
-        if (result.correct && result.correctText) onCorrectText?.(result.correctText);
+        if (result.correct && result.correctText && result.mechanic !== 'AudioMatchCombat') onCorrectText?.(result.correctText);
       } catch {
         // Red caída: el poll resincroniza el tablero; no se bloquea el juego.
         root.querySelectorAll('.cb-pending').forEach((el) => el.classList.remove('cb-pending'));
@@ -108,7 +114,9 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
     }
     const explain = root.querySelector('[data-cb-explain]');
     if (explain && result.explanation) {
-      explain.textContent = result.explanation;
+      explainText = result.explanation;
+      explainUntil = Date.now() + 2800;
+      explain.textContent = explainText;
       explain.hidden = false;
       clearTimeout(explainTimer);
       explainTimer = setTimeout(() => { explain.hidden = true; }, 2800);
@@ -151,7 +159,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
       <div class="cb-clashbar"><i style="left:${Math.max(4, Math.min(96, 50 + (view.clash?.front ?? 0) * 12))}%"></i></div>
       <span>Rival ${view.clash?.rivalHits ?? 0}/${view.clash?.need ?? 3}</span>
     </div>` : ''}
-    <p class="cb-explain" data-cb-explain role="status" hidden></p>`;
+    <p class="cb-explain" data-cb-explain role="status" ${Date.now() < explainUntil ? '' : 'hidden'}>${esc(Date.now() < explainUntil ? explainText : '')}</p>`;
   }
 
   function render(view, force = false) {
@@ -173,25 +181,25 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
     if (b.kind === 'odd' || b.kind === 'chain') {
       body = `${b.kind === 'chain' ? `<div class="cb-built" aria-label="Cadena construida">${b.built.map((w) => `<span>${esc(w)}</span>`).join('<i>→</i>')}<i>→</i><span class="cb-slot">?</span></div>` : ''}
       <div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
-        ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral"
-            data-uid="${esc(c.uid)}">${esc(c.text)}</button>`).join('')}
+        ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.eliminated ? ' cb-dead' : ''}"
+            data-uid="${esc(c.uid)}" ${c.eliminated ? 'disabled' : ''}>${esc(c.text)}</button>`).join('')}
       </div>`;
     } else if (b.kind === 'correction') {
       body = `<div class="cb-sentence" role="group" aria-label="${esc(b.prompt)}">
           ${b.words.map((w) => `<button type="button"
-            class="cb-word${w.marked ? ' cb-marked' : ''}" data-uid="${esc(w.uid)}"
-            ${b.stage === 'fix' ? 'disabled' : ''}>${esc(w.text)}</button>`).join('')}
+            class="cb-word${w.marked ? ' cb-marked' : ''}${w.eliminated ? ' cb-dead' : ''}" data-uid="${esc(w.uid)}"
+            ${b.stage === 'fix' || w.eliminated ? 'disabled' : ''}>${esc(w.text)}</button>`).join('')}
         </div>
         ${b.stage === 'fix' ? `<div class="cb-options" role="group" aria-label="Elige la corrección">
-          ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral" data-uid="${esc(c.uid)}">${esc(c.text === '' ? '✂ quitar la palabra' : c.text)}</button>`).join('')}
+          ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.eliminated ? ' cb-dead' : ''}" data-uid="${esc(c.uid)}" ${c.eliminated ? 'disabled' : ''}>${esc(c.text === '' ? '✂ quitar la palabra' : c.text)}</button>`).join('')}
         </div>` : ''}`;
     } else if (b.kind === 'build') {
       body = `<div class="cb-built" aria-label="Oración construida">${b.built.length
           ? b.built.map((w) => `<span>${esc(w)}</span>`).join(' ')
           : '<span class="cb-slot">toca la primera palabra…</span>'}</div>
       <div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
-        ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.used ? ' cb-dead' : ''}"
-            data-uid="${esc(c.uid)}" ${c.used ? 'disabled' : ''}>${esc(c.text)}</button>`).join('')}
+        ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.used || c.eliminated ? ' cb-dead' : ''}"
+            data-uid="${esc(c.uid)}" ${c.used || c.eliminated ? 'disabled' : ''}>${esc(c.text)}</button>`).join('')}
       </div>`;
     } else if (b.kind === 'audio') {
       body = `<div class="cb-audio">
@@ -314,7 +322,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText } = {
 
   return {
     render,
-    destroy() { destroyed = true; root.innerHTML = ''; },
+    destroy() { destroyed = true; audioEl?.pause(); root.innerHTML = ''; },
   };
 }
 
@@ -412,6 +420,11 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
     $('[data-lab-events]').innerHTML = '';
     board?.destroy();
     board = createCombatBoard($('[data-lab-board]'), {
+      resolveAudio: (token) => {
+        const rel = battle.players.host._audioTokens.get(token)
+          ?? battle.players.guest._audioTokens.get(token);
+        return rel ? new URL(`../../kelo-audio/${rel}`, import.meta.url).href : null;
+      },
       onAction: async (action) => {
         const result = applyCombatAction(battle, 'host', action);
         logEvents(result.events);

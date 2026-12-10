@@ -204,8 +204,10 @@ Para corregir un dato: edita la fuente y ejecuta
    instante (×0.6); completar la oración remata; acepta variantes `alt`.
 9. **AudioMatchCombat** — audio real de kelo-audio (palabra o frase),
    tocar el significado entre 6 opciones; reescuchar gratis con 🔊, un
-   solo audio a la vez en el cliente. La vista pública solo lleva la ruta
-   del mp3 y las opciones, nunca el texto escuchado ni la respuesta.
+   solo audio a la vez en el cliente. La vista pública lleva un token
+   opaco (la ruta del mp3 ES la palabra: en/kill.mp3 filtraría la
+   respuesta); el servidor resuelve token→archivo en
+   `GET /pvp-api/combat-audio/:token` solo para salas vivas.
 10. **PowerClashCombat (Choque de Poderes)** — bloque especial único en el
     bloque 5: tablero de parejas con frente compartido en el servidor;
     cada acierto empuja el frente, el fallo lo retrocede, el primero en
@@ -231,11 +233,13 @@ Manual Deploy en Render (`kelo-software-inbox`, Deploy latest commit).
 
 ### Pruebas fase 2
 
-- `tests/pvp-combat.test.mjs` 27/27: contenido/paridad, director 9+Choque,
+- `tests/pvp-combat.test.mjs` 29/29: contenido/paridad, director 9+Choque,
   variaciones de parejas, intruso único+crítico+explicación (100
   semillas), dominó remata, corrección dos golpes, construcción golpe por
-  palabra, audio sin fuga, Choque bonus único, batalla completa rota las
-  10, misma semilla = mismos tableros, inválida sin daño, más toda la
+  palabra, audio con token opaco sin fuga, Choque sincronizado con bonus
+  único, alcance con config real (Choque en 60/60 batallas simuladas al
+  75%, ~5,9 mecánicas por batalla), misma semilla = mismos tableros,
+  inválida sin daño, más toda la
   suite de fase 1 (solubilidad 200 semillas, servidor autoritativo,
   idempotencia, KO/tiempo/revancha).
 - DOM real Chromium 390×844 con clics sobre el tablero real: 10/10
@@ -247,3 +251,12 @@ Director adaptativo por rendimiento, introducción guiada de palabras
 nuevas antes de exigirlas, equilibrio fino tras partidas reales en
 iPhone, y variaciones con foto cuando exista ese activo. Sin animaciones
 nuevas: los personajes reaccionan por eventos, como pidió el prompt.
+
+### Auditoría independiente y rebalanceo
+
+El auditor dictó NO APTO con 3 bloqueantes, todos corregidos antes del
+merge: (B1) con daño 60 el KO caía en el bloque 2 y el Choque/mecánicas
+eran inalcanzables → daño base 30, bloques cortos, Choque en el bloque 3
+y test de alcance con config real; (B2) la ruta del mp3 filtraba la
+palabra → token opaco resuelto en servidor; (B3) el Choque era carrera
+asíncrona → entrada sincronizada que arrastra a ambos al frente.

@@ -59,8 +59,9 @@
 //      empuja el frente, el primero en conectar 3 gana el bonus de daño.
 //
 // COMBOS (tabla del prompt maestro): 1–2 ×1 · 3–4 ×1.15 · 5–7 ×1.30 ·
-// 8–10 ×1.50 · 11+ ×1.75. Daño base experimental: 60 sobre 1000 HP
-// (≈17 golpes limpios para el KO; ajustable en el Combat Lab). Las
+// 8–10 ×1.50 · 11+ ×1.75. Daño base experimental: 30 sobre 1000 HP
+// (≈25 golpes con combo para el KO: da tiempo a rotar mecánicas y llegar
+// al Choque; ajustable en el Combat Lab). Las
 // mecánicas binarias o de pasos pequeños pegan menos por acierto (factor
 // por mecánica); el intruso y la corrección pegan más. El servidor limita
 // el ritmo a 1 acción/400 ms: adivinar no es gratis ni instantáneo.
@@ -86,26 +87,27 @@ export const CLASH_MECHANIC = 'PowerClashCombat';
 export const COMBAT_DEFAULTS = Object.freeze({
   version: 2,
   maxHp: 1000,          // vida de cada luchador
-  baseDamage: 60,       // daño de un golpe limpio sin combo
-  finisherDamage: 40,   // remate al cerrar un bloque (además del golpe)
-  counterDamage: 15,    // contraataque rival en cada fallo (anti-spam)
+  baseDamage: 30,       // daño de un golpe limpio sin combo (rebalanceo auditoría fase 2:
+  // con 60 el KO caía en el bloque 2 y no se veían las mecánicas ni el Choque)
+  finisherDamage: 25,   // remate al cerrar un bloque (además del golpe)
+  counterDamage: 10,    // contraataque rival en cada fallo (anti-spam)
   binaryDamageFactor: 0.6, // clasificar/¿coinciden? pega menos: es binario
   minActionIntervalMs: 400, // ritmo máximo de acciones por jugador
   criticalEvery: 5,     // cada 5 aciertos seguidos, el golpe es crítico
   criticalMult: 1.5,
   matchCards: 12,       // tablero de parejas: 12 tarjetas = 6 parejas vivas
-  matchBlockPairs: 6,   // parejas para cerrar el bloque de parejas
+  matchBlockPairs: 4,   // parejas para cerrar el bloque de parejas
   targetCards: 12,      // tablero de objetivos
-  swipeBlockCards: 6,   // tarjetas para cerrar el bloque de clasificación
-  pairBlockCards: 6,    // decisiones para cerrar el bloque ¿coinciden?
-  oddBlockRounds: 4,    // intrusos para cerrar el bloque
-  chainBlockLinks: 6,   // conexiones (3 cadenas) para cerrar el bloque
-  correctionBlockHits: 6, // 3 oraciones × 2 golpes
+  swipeBlockCards: 4,   // tarjetas para cerrar el bloque de clasificación
+  pairBlockCards: 4,    // decisiones para cerrar el bloque ¿coinciden?
+  oddBlockRounds: 3,    // intrusos para cerrar el bloque
+  chainBlockLinks: 4,   // conexiones (2 cadenas) para cerrar el bloque
+  correctionBlockHits: 4, // 2 oraciones × 2 golpes
   buildBlockSentences: 2, // oraciones construidas por bloque
-  audioBlockCards: 6,   // reconocimientos auditivos por bloque
+  audioBlockCards: 4,   // reconocimientos auditivos por bloque
   clashNeed: 3,         // aciertos para ganar el Choque
-  clashBonus: 120,      // daño bonus al ganador del Choque
-  clashAtBlock: 5,      // bloque en el que entra el Choque (0 = parejas)
+  clashBonus: 80,      // daño bonus al ganador del Choque
+  clashAtBlock: 3,      // bloque en el que entra el Choque (0 = parejas)
 });
 
 /** Factor de daño por mecánica: pasos pequeños pegan menos por acierto. */
@@ -153,7 +155,7 @@ const norm = (s) => String(s ?? '').trim().toLowerCase();
  * Prepara ítems {id,en,es,kind} SIN ambigüedad: un texto es ambiguo si se
  * repite en el mismo idioma o aparece como inglés de uno y español de otro.
  * Esos ítems salen de parejas/categorías para que ningún tablero tenga dos
- * respuestas válidas. (Con las 721 quedan ~589 parejas limpias.)
+ * respuestas válidas. (Con las 721 quedan 560 palabras limpias, 543 con audio.)
  */
 export function prepareCombatCorpus(corpus) {
   const items = (corpus ?? []).filter((i) => i && i.id && i.en && i.es);
@@ -225,7 +227,13 @@ export function prepareCombatContent(content) {
     .map((c, i) => ({ ...c, id: `corr-${i}` }));
   pools.builds = (curated.builds ?? [])
     .filter((b) => b?.es && b?.en && Array.isArray(b.alt) && b.alt.length)
-    .map((b, i) => ({ ...b, id: `build-${i}` }));
+    .map((b, i) => {
+      // Una variante solo es alcanzable si usa EXACTAMENTE las palabras del
+      // banco (mismo multiconjunto): las demás se descartan, no se prometen.
+      const bank = b.en.split(/\s+/).map(norm).sort().join(' ');
+      const alt = b.alt.filter((a) => a.split(/\s+/).map(norm).sort().join(' ') === bank);
+      return { ...b, alt: alt.length ? alt : [b.en], id: `build-${i}` };
+    });
   pools.misspellings = (curated.misspellings ?? [])
     .filter((m) => m?.wrong && m?.right && norm(m.wrong) !== norm(m.right));
   pools.verbBases = new Set(pools.verbs.map((v) => norm(v.a)));
@@ -257,23 +265,24 @@ export function availableMechanics(pools) {
 export function buildBlockSequence(seed, count = 36, mechanics = COMBAT_MECHANICS, clashAt = COMBAT_DEFAULTS.clashAtBlock) {
   const rng = combatRng((seed | 0) ^ 0x5eed);
   const rest0 = mechanics.filter((m) => m !== 'ContinuousMatchCombat');
-  const seq = ['ContinuousMatchCombat'];
+  // Primer ciclo: parejas + las demás barajadas (todas distintas) para que
+  // en una batalla real se vea la variedad; después ciclos con parejas.
+  const seq = ['ContinuousMatchCombat', ...shuffle(rest0, rng)];
   let guard = 0;
   while (seq.length < count && guard++ < 200) {
+    if (seq[seq.length - 1] !== 'ContinuousMatchCombat') seq.push('ContinuousMatchCombat');
     for (const m of shuffle(rest0, rng)) {
       if (seq.length >= count) break;
       if (seq[seq.length - 1] !== m) seq.push(m);
     }
-    if (seq.length < count && seq[seq.length - 1] !== 'ContinuousMatchCombat') {
-      seq.push('ContinuousMatchCombat');
-    }
   }
   const out = seq.slice(0, count);
-  // Choque: bloque especial único; solo si la batalla es completa (9 mecánicas).
+  // Choque: bloque especial único INSERTADO (no sustituye a ninguna
+  // mecánica); solo si la batalla es completa (9 mecánicas).
   if (clashAt > 0 && clashAt < out.length && mechanics.length >= 9) {
-    out[clashAt] = CLASH_MECHANIC;
+    out.splice(clashAt, 0, CLASH_MECHANIC);
   }
-  return out;
+  return out.slice(0, count);
 }
 
 // ---------------------------------------------------------------------------
@@ -289,10 +298,16 @@ function newPlayerCombat(pools, seed, cfg, sequence) {
     practiced: [], mistakes: [], responseMsTotal: 0,
     lastActionAt: null,
     _rng: combatRng(seed),
+    _seed: seed,
+    _audioTokens: new Map(), // token opaco -> ruta real (solo servidor/Lab)
     _uid: 0,
     _queues: {},
-    _variant: {}, // contador de variación por mecánica (rota determinista)
+    _variant: {}, // contador de variación por mecánica (offset sembrado abajo)
     _sequence: sequence,
+  };
+  // Offset de variantes por semilla: no todas las partidas abren igual.
+  p._variant = {
+    target: Math.floor(p._rng() * 4), swipe: Math.floor(p._rng() * 4),
   };
   startBlock(p, pools, cfg);
   return p;
@@ -384,13 +399,13 @@ function buildTargetBoard(p, pools, cfg) {
   if (pools.verbs.length >= 12) variants.push({ cat: 'past', target: 'past', prompt: 'Destruye todos los verbos en PASADO' });
   const v = nextVariant(p, 'target', variants) ?? variants[0];
   const total = cfg.targetCards;
-  const nTargets = 4 + Math.floor(p._rng() * 3); // 4–6 objetivos
+  const nTargets = 3 + Math.floor(p._rng() * 2); // 3–4 objetivos (bloque corto)
   const cards = []; const usedTexts = new Set();
 
   if (v.cat === 'semantic') {
     const name = catNames[Math.floor(p._rng() * catNames.length)];
     const mine = shuffle(pools.categories[name], p._rng);
-    const others = shuffle(pools.categoryWords.filter((w) => !pools.categories[name].includes(w)), p._rng);
+    const others = shuffle(semanticDistractors(pools, name), p._rng);
     for (let k = 0; k < nTargets && k < mine.length; k++) {
       cards.push({ uid: uid(p), text: mine[k], vocabId: `cat:${norm(mine[k])}`, en: mine[k], es: name, isTarget: true, alive: true });
       usedTexts.add(norm(mine[k]));
@@ -467,7 +482,8 @@ function nextSwipeCard(p, pools, v) {
     };
   }
   if (v.cat === 'pos') {
-    const nouns = pools.categoryWords.filter((w) => !pools.verbBases.has(norm(w)));
+    const AMBIGUOUS_POS = new Set(['work','cook','fish','duck','dress','train','bill','cost','price','change','hand','head','eye','room','home','house','table','chair','bed','hat','coat','baby','child','mother','father','sister','brother','today','morning','night','food','drink']);
+    const nouns = pools.categoryWords.filter((w) => !pools.verbBases.has(norm(w)) && !AMBIGUOUS_POS.has(norm(w)));
     if (p._rng() < 0.5 || !nouns.length) {
       const verb = drawFrom(p, 'verbs', pools.verbs);
       return { uid: uid(p), text: verb.a, vocabId: verb.vocabId, en: verb.a, es: verb.es, answer: 'verb' };
@@ -523,6 +539,21 @@ function nextPairValCard(p, pools) {
   return card;
 }
 
+/** Categorías que se pisan semánticamente: sus palabras no sirven de
+ * intruso/distractor entre sí (fish es animal y comida; egg, parecido). */
+const RELATED_CATEGORIES = {
+  animales: ['comida'], comida: ['animales'],
+  casa: ['familia'], familia: ['casa'],
+  trabajo: ['dinero'], dinero: ['trabajo'],
+};
+function semanticDistractors(pools, name) {
+  const banned = new Set([
+    ...(pools.categories[name] ?? []),
+    ...(RELATED_CATEGORIES[name] ?? []).flatMap((n) => pools.categories[n] ?? []),
+  ]);
+  return pools.categoryWords.filter((w) => !banned.has(w));
+}
+
 function nextOddRound(p, pools) {
   const modes = [];
   if (Object.keys(pools.categories).length >= 3) modes.push('category');
@@ -534,7 +565,7 @@ function nextOddRound(p, pools) {
     const names = Object.keys(pools.categories);
     const name = names[Math.floor(p._rng() * names.length)];
     const mine = shuffle(pools.categories[name], p._rng).slice(0, 5);
-    const others = pools.categoryWords.filter((w) => !pools.categories[name].includes(w));
+    const others = semanticDistractors(pools, name);
     const intruder = others[Math.floor(p._rng() * others.length)];
     cards = [...mine.map((w) => ({ text: w, odd: false })),
              { text: intruder, odd: true }];
@@ -575,7 +606,14 @@ function nextChainStep(p, pools, board) {
   const correct = chain[step];
   const decoys = new Set();
   const verbForms = pools.chains.flatMap((c) => [c[0], c[1]]);
-  for (const w of shuffle(verbForms, p._rng)) {
+  // Paso 1: formas verbales (hay que saber la conjugación). Paso 2: mezcla
+  // de formas verbales y sustantivos de categorías, para que la respuesta
+  // no sea simplemente «la única que no es verbo».
+  const source = step === 1 ? verbForms
+    : [...shuffle(verbForms, p._rng).slice(0, 2),
+       ...shuffle(pools.categoryWords, p._rng).slice(0, 6),
+       ...shuffle(verbForms, p._rng).slice(0, 2)];
+  for (const w of shuffle(source, p._rng)) {
     if (decoys.size >= 5) break;
     if (norm(w) === norm(correct) || board.built.some((x) => norm(x) === norm(w))) continue;
     decoys.add(w);
@@ -620,6 +658,19 @@ function startBuild(p, pools, item = null) {
   };
 }
 
+/** Token opaco de audio: la vista pública jamás lleva la ruta del mp3
+ * (el nombre del archivo ES la palabra: en/kill.mp3 filtraría la respuesta).
+ * El servidor resuelve token→ruta; el Lab lo resuelve desde el motor local. */
+function audioToken(seed, uidValue, path) {
+  let h1 = 0x811c9dc5; let h2 = 0x01000193;
+  const str = `${seed}:${uidValue}:${path}`;
+  for (let i = 0; i < str.length; i++) {
+    h1 = Math.imul(h1 ^ str.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = Math.imul(h2 + str.charCodeAt(i), 0x85ebca6b) >>> 0;
+  }
+  return `a${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+}
+
 function nextAudioCard(p, pools) {
   const item = drawFrom(p, 'audioWords', pools.audioWords);
   const phraseRound = item.audioPhrase && item.phraseEs && p._rng() < 0.35;
@@ -633,9 +684,13 @@ function nextAudioCard(p, pools) {
     used.add(norm(text));
     options.push({ uid: uid(p), text, isCorrect: false });
   }
+  const cardUid = uid(p);
+  const audioPath = phraseRound ? item.audioPhrase : item.audio;
+  const token = audioToken(p._seed ?? 0, cardUid, audioPath);
+  p._audioTokens?.set(token, audioPath);
   return {
-    uid: uid(p),
-    audio: phraseRound ? item.audioPhrase : item.audio,
+    uid: cardUid,
+    audio: token, // opaco: ver audioToken()
     phrase: !!phraseRound,
     options: shuffle(options, p._rng),
     vocabId: item.id, en: phraseRound ? item.phrase : item.en, es: correctText,
@@ -833,7 +888,7 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
     // CHOQUE: tu acierto empuja el frente; el primero en llegar gana bonus.
     if (me.mechanic === CLASH_MECHANIC) {
       battle.clash.hits[role]++;
-      battle.clash.front += role === 'host' ? 1 : -1;
+      battle.clash.front = Math.max(-cfg.clashNeed, Math.min(cfg.clashNeed, battle.clash.front + (role === 'host' ? 1 : -1)));
       if (!battle.clash.winner && battle.clash.hits[role] >= cfg.clashNeed) {
         battle.clash.winner = role;
         if (!battle.clash.bonusPaid && rival.hp > 0) {
@@ -855,7 +910,23 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
         emit('COMBAT_FINISHER', { damage: fin, combo: me.combo, impactType: 'finisher', rivalHp: rival.hp });
       }
       me.blockIndex++;
-      if (rival.hp > 0) startBlock(me, battle.pools, cfg);
+      if (rival.hp > 0) {
+        startBlock(me, battle.pools, cfg);
+        if (me.mechanic === CLASH_MECHANIC && rival.mechanic !== CLASH_MECHANIC
+          && !battle.clash.winner) {
+          // ⚡ El Choque arrastra a AMBOS: el rival entra ahora mismo,
+          // aunque estuviera a mitad de otro bloque. Sin esto, el que va
+          // ganando se llevaba el bonus sin rival enfrente (auditoría B3).
+          rival.blockIndex = me.blockIndex;
+          startBlock(rival, battle.pools, cfg);
+          emit('COMBAT_COMBO', { combo: me.combo, impactType: 'clash-start', clashFront: battle.clash.front });
+        }
+        // La secuencia no repite el Choque al dar la vuelta.
+        if (me.mechanic === CLASH_MECHANIC && battle.clash.winner) {
+          me.blockIndex++;
+          startBlock(me, battle.pools, cfg);
+        }
+      }
     } else {
       advanceBoard(battle, me, verdict);
     }
@@ -867,7 +938,7 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
     emit('COMBAT_MISS', { combo: 0, lostCombo });
     emit('COMBAT_BLOCK', { combo: 0, lostCombo });
     if (me.mechanic === CLASH_MECHANIC) {
-      battle.clash.front += role === 'host' ? -1 : 1;
+      battle.clash.front = Math.max(-cfg.clashNeed, Math.min(cfg.clashNeed, battle.clash.front + (role === 'host' ? -1 : 1)));
     }
     if (me.hp > 0) {
       // Contraataque: fallar deja la guardia abierta (anti-spam).
@@ -947,7 +1018,7 @@ function judgeAction(battle, me, action) {
       };
     }
     case 'odd': {
-      const c = b.cards.find((x) => x.uid === action.card);
+      const c = b.cards.find((x) => x.uid === action.card && !x.eliminated);
       if (!c) return { invalid: true, reason: 'tarjeta_invalida' };
       return {
         correct: c.isOdd, critical: c.isOdd, vocabId: c.vocabId, card: c,
@@ -957,7 +1028,7 @@ function judgeAction(battle, me, action) {
       };
     }
     case 'chain': {
-      const c = b.options.find((x) => x.uid === action.card);
+      const c = b.options.find((x) => x.uid === action.card && !x.eliminated);
       if (!c) return { invalid: true, reason: 'tarjeta_invalida' };
       const completes = c.isNext && b.built.length === 2;
       return {
@@ -970,7 +1041,7 @@ function judgeAction(battle, me, action) {
     }
     case 'correction': {
       if (b.stage === 'find') {
-        const w = b.words.find((x) => x.uid === action.card);
+        const w = b.words.find((x) => x.uid === action.card && !x.eliminated);
         if (!w) return { invalid: true, reason: 'tarjeta_invalida' };
         return {
           correct: w.isError, vocabId: b.vocabId, card: w, stage: 'find',
@@ -978,7 +1049,7 @@ function judgeAction(battle, me, action) {
           practice: { en: b.en, es: b.es },
         };
       }
-      const o = b.options.find((x) => x.uid === action.card);
+      const o = b.options.find((x) => x.uid === action.card && !x.eliminated);
       if (!o) return { invalid: true, reason: 'tarjeta_invalida' };
       return {
         correct: o.isCorrect, vocabId: b.vocabId, card: o, stage: 'fix',
@@ -989,7 +1060,7 @@ function judgeAction(battle, me, action) {
       };
     }
     case 'build': {
-      const c = b.bank.find((x) => x.uid === action.card && !x.used);
+      const c = b.bank.find((x) => x.uid === action.card && !x.used && !x.eliminated);
       if (!c) return { invalid: true, reason: 'tarjeta_invalida' };
       const prefix = [...b.built, c.text];
       const alts = b.item.alt.map((s) => s.split(/\s+/));
@@ -1053,8 +1124,10 @@ function advanceBoard(battle, me, verdict) {
       break;
     case 'odd':
       if (verdict.correct) me.board = nextOddRound(me, pools);
+      else verdict.card.eliminated = true;
       break;
     case 'chain':
+      if (!verdict.correct) verdict.card.eliminated = true;
       if (verdict.correct) {
         b.built.push(verdict.card.text);
         if (b.built.length >= 3) me.board = startChain(me, pools);
@@ -1062,6 +1135,7 @@ function advanceBoard(battle, me, verdict) {
       }
       break;
     case 'correction':
+      if (!verdict.correct) verdict.card.eliminated = true;
       if (verdict.correct && verdict.stage === 'find') {
         b.stage = 'fix';
         b.prompt = 'Elige la corrección';
@@ -1073,7 +1147,11 @@ function advanceBoard(battle, me, verdict) {
       }
       break;
     case 'build':
+      // Eliminada solo para ESTA posición: al colocar bien, el banco se
+      // rehabilita (una palabra mala ahora puede ser la siguiente correcta).
+      if (!verdict.correct) verdict.card.eliminated = true;
       if (verdict.correct) {
+        for (const c of b.bank) c.eliminated = false;
         verdict.card.used = true;
         b.built.push(verdict.card.text);
         if (verdict.completes) {
@@ -1128,33 +1206,33 @@ export function combatViewFor(battle, role, { sinceSeq = 0 } = {}) {
   } else if (b?.kind === 'odd') {
     board = {
       kind: 'odd', prompt: b.prompt,
-      cards: b.cards.map((c) => ({ uid: c.uid, text: c.text })),
+      cards: b.cards.map((c) => ({ uid: c.uid, text: c.text, eliminated: !!c.eliminated })),
     };
   } else if (b?.kind === 'chain') {
     board = {
       kind: 'chain', prompt: b.prompt, built: [...b.built],
-      cards: b.options.map((c) => ({ uid: c.uid, text: c.text })),
+      cards: b.options.map((c) => ({ uid: c.uid, text: c.text, eliminated: !!c.eliminated })),
     };
   } else if (b?.kind === 'correction') {
     board = {
       kind: 'correction', prompt: b.prompt, stage: b.stage,
       words: b.words.map((w) => ({
-        uid: w.uid, text: w.text,
+        uid: w.uid, text: b.stage === 'fix' && w.isError ? '___' : w.text,
         // En la etapa de corrección la palabra errónea ya se reveló al
         // acertarla: marcarla no filtra nada nuevo.
-        marked: b.stage === 'fix' && w.isError,
+        marked: b.stage === 'fix' && w.isError, eliminated: !!w.eliminated,
       })),
-      cards: b.options.map((c) => ({ uid: c.uid, text: c.text })),
+      cards: b.options.map((c) => ({ uid: c.uid, text: c.text, eliminated: !!c.eliminated })),
     };
   } else if (b?.kind === 'build') {
     board = {
       kind: 'build', prompt: b.prompt, built: [...b.built],
-      cards: b.bank.map((c) => ({ uid: c.uid, text: c.text, used: c.used })),
+      cards: b.bank.map((c) => ({ uid: c.uid, text: c.text, used: c.used, eliminated: !!c.eliminated })),
     };
   } else if (b?.kind === 'audio') {
     board = {
       kind: 'audio', prompt: b.prompt,
-      // Solo la ruta del audio y las opciones: el texto escuchado no viaja.
+      // Solo un token opaco y las opciones: ni el texto ni la ruta viajan.
       card: {
         uid: b.card.uid, audio: b.card.audio, phrase: b.card.phrase,
         options: b.card.options.map((o) => ({ uid: o.uid, text: o.text })),
@@ -1203,7 +1281,7 @@ export function combatSummary(battle) {
   return {
     version: battle.version, seed: battle.seed,
     winner: battle.winner, finished: battle.finished,
-    clashWinner: battle.clash.winner,
+    clashWinner: battle.clash.winner ?? (battle.clash.front > 0 ? 'host' : battle.clash.front < 0 ? 'guest' : null),
     host: pub(battle.players.host), guest: pub(battle.players.guest),
   };
 }
@@ -1244,29 +1322,29 @@ export function combatBotAction(battle, role, knows, rng = Math.random) {
       return { actionId: id, card: b.card.uid, saysValid: knows ? b.card.valid : !b.card.valid };
     case 'odd': {
       const odd = b.cards.find((c) => c.isOdd);
-      const others = b.cards.filter((c) => !c.isOdd);
+      const others = b.cards.filter((c) => !c.isOdd && !c.eliminated);
       return { actionId: id, card: (knows ? odd : pick(others)).uid };
     }
     case 'chain': {
       const next = b.options.find((c) => c.isNext);
-      const others = b.options.filter((c) => !c.isNext);
+      const others = b.options.filter((c) => !c.isNext && !c.eliminated);
       return { actionId: id, card: (knows ? next : pick(others)).uid };
     }
     case 'correction': {
       if (b.stage === 'find') {
         const err = b.words.find((w) => w.isError);
-        const others = b.words.filter((w) => !w.isError);
+        const others = b.words.filter((w) => !w.isError && !w.eliminated);
         return { actionId: id, card: (knows ? err : pick(others)).uid };
       }
       const ok = b.options.find((o) => o.isCorrect);
-      const others = b.options.filter((o) => !o.isCorrect);
+      const others = b.options.filter((o) => !o.isCorrect && !o.eliminated);
       return { actionId: id, card: (knows || !others.length ? ok : pick(others)).uid };
     }
     case 'build': {
       const alts = b.item.alt.map((s) => s.split(/\s+/));
       const good = b.bank.filter((c) => !c.used && alts.some((alt) =>
         [...b.built, c.text].every((w, i) => norm(alt[i]) === norm(w))));
-      const bad = b.bank.filter((c) => !c.used && !good.includes(c));
+      const bad = b.bank.filter((c) => !c.used && !c.eliminated && !good.includes(c));
       const pool = knows && good.length ? good : (bad.length ? bad : good);
       if (!pool.length) return null;
       return { actionId: id, card: pick(pool).uid };
