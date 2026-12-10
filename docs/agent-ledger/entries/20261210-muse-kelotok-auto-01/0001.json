@@ -1,0 +1,29 @@
+{
+  "task": "20261210-muse-kelotok-auto-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelotok-auto-01",
+  "base": "49d91137ceb08389f798ff538d3fd58cd735c74c",
+  "summary": "KeloTok auto-avance + cine sobre main 49d9113 (#219): ENDED->siguiente lección con transitionTo compartida, candado anti-doble-avance, loop con pantalla de cierre tras L06, precarga de reproductores, segmentos stories como progreso único, auto-ocultado 2,5 s, motas doradas, entrada de vista; tests 16/16",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-auto-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-yt-01",
+    "20261210-muse-kelotok-premium-01"
+  ],
+  "next": "Subir cambios, abrir PR sin mergear y reportar con evidencia visual",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T09:55:32.000Z",
+  "previous": null
+}

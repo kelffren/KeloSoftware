@@ -1,0 +1,39 @@
+{
+  "task": "20261210-muse-kelotok-auto-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelotok-auto-01",
+  "base": "49d91137ceb08389f798ff538d3fd58cd735c74c",
+  "summary": "Auto-avance por ENDED con candado, loop con cierre de ~1,6 s, precarga, transición de cine 650 ms, segmentos stories únicos, viñeta, cristal saturado, motas doradas, entrada de vista y auto-ocultado 2,5 s; cache-bust tok-6; tests 16/16 y simulaciones 390/360 de los tres estados",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-auto-01/"
+  ],
+  "changes": [
+    "site/academy/tiktok/index.html: onStateChange con PLAYING/PAUSED/ENDED, advanceFromEnd con candado advancing, transitionTo compartida (leaving blur 14px + scale 1.03), showFinale + overlay #finale, segmentos .segs como único progreso (fuera .bar y scrub), paintSegs/markSeen, auto-ocultado body.uihide vía pokeUI/showUI, viñeta radial en .stage::after, cristal saturate(1.5) + brillo 1px, contador .tick, motas doradas en flash(), entrada #intro 800 ms, reduced-motion ampliado",
+    "site/academy/app.mjs: cache-bust tok-5→tok-6 (montaje y precarga, diff mínimo)",
+    "tests/kelotok.test.mjs: 10 → 16 pruebas (ENDED→avance, anti-doble-avance + loop/cierre, precarga, progreso único, auto-ocultado, entrada/motas/reduced-motion)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelotok.test.mjs",
+      "result": "PASS",
+      "evidence": "16/16 PASS sobre los archivos exactos del PR; node --check OK en el script del feed y en app.mjs; simulaciones PIL 390×844 y 360×780 (presentación, sin interfaz, cierre) con fotogramas reales de L02/L05"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-yt-01",
+    "20261210-muse-kelotok-premium-01"
+  ],
+  "next": "El fundador revisa y mergea el PR; prueba en su iPhone con cache-bust tok-6",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T09:55:32.000Z",
+  "previous": "ec1018fdf457d26b6a4dd13556deb2fa6d401d5fa387d29fdcca10faeba923e8"
+}

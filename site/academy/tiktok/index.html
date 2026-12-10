@@ -20,45 +20,63 @@ html,body{height:100%;margin:0;background:var(--green);color:var(--cream);font-f
 .feed{height:100%;position:relative;will-change:transform;touch-action:none}
 .slide{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:var(--green)}
 /* Escenario del video: entra con la escala suave de Apple (0.985→1). */
-.stage{position:absolute;inset:0;opacity:.5;transform:scale(.985);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.stage{position:absolute;inset:0;opacity:.5;transform:scale(.985);filter:blur(0);transition:opacity .65s var(--ease),transform .65s var(--ease),filter .65s var(--ease)}
 .slide.on .stage{opacity:1;transform:scale(1)}
+/* Salida de cine: la lección que termina se desenfoca y crece un pelo
+   mientras la entrante llega nítida; el fondo ambiente (.amb) va dentro
+   del escenario, así que su crossfade queda sincronizado solo. */
+.slide.leaving .stage{opacity:0;transform:scale(1.03);filter:blur(14px)}
+/* Viñeta cinematográfica muy sutil: transparente en el centro (jamás
+   oscurece el texto de la clase), solo respira en los bordes. */
+.stage::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,transparent 58%,rgba(10,16,12,.26) 100%);pointer-events:none}
 /* Fondo ambiente: la miniatura del propio video, ampliada y desenfocada,
    tiñe de verde KELO cualquier zona que el video nítido no cubra. Nunca negro plano. */
-.amb{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(42px) saturate(1.05) brightness(.62);transform:scale(1.12)}
+.amb{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(42px) saturate(1.05) brightness(.62);transform:scale(1.12);transition:opacity .65s var(--ease)}
 .amb::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(38,61,48,.55),rgba(20,30,24,.72))}
 /* Video nítido: lo dimensiona fit() en JS con recorte seguro medido
    (horizontal ≤10 %, vertical ≤4 %) para no cortar el texto quemado. */
 .yt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:transparent}
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:transparent}
 .shield{position:absolute;inset:0;z-index:2}
-.shade{position:absolute;left:0;right:0;bottom:0;height:34%;z-index:3;background:linear-gradient(transparent,rgba(16,24,19,.82));pointer-events:none}
+.shade{position:absolute;left:0;right:0;bottom:0;height:34%;z-index:3;background:linear-gradient(transparent,rgba(16,24,19,.34) 52%,rgba(13,20,15,.86));pointer-events:none}
 /* Fila superior única y fina: píldora de contador · «Para ti» serif · aire. */
 .topbar{position:absolute;top:0;left:0;right:0;z-index:8;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:calc(10px + env(safe-area-inset-top)) 14px 0;pointer-events:none}
-.count{justify-self:start;background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--cream);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;letter-spacing:.06em}
-.brand{justify-self:center;font-family:var(--serif);font-size:19px;letter-spacing:.02em;color:var(--cream);padding-bottom:7px;box-shadow:inset 0 -1.5px 0 var(--gold)}
+.count{justify-self:start;background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);color:var(--cream);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;letter-spacing:.06em;transition:opacity .3s var(--ease)}
+.count.tick{animation:countfade .45s var(--ease)}
+@keyframes countfade{from{opacity:0}to{opacity:1}}
+.brand{justify-self:center;font-family:var(--serif);font-size:19px;letter-spacing:.02em;color:var(--cream);padding-bottom:7px;box-shadow:inset 0 -1.5px 0 var(--gold);transition:opacity .3s var(--ease)}
 .brand b{font-weight:500}
 /* Columna derecha: una sola pila alineada de cristal. */
-.side{position:absolute;right:10px;bottom:96px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px}
+.side{position:absolute;right:10px;bottom:96px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px;transition:opacity .3s var(--ease),transform .3s var(--ease)}
 .side .item{display:grid;justify-items:center;gap:4px}
-.side .item button{width:47px;height:47px;border-radius:50%;border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--cream);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .18s var(--ease)}
+.side .item button{width:47px;height:47px;border-radius:50%;border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);color:var(--cream);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .18s var(--ease);box-shadow:inset 0 1px 0 rgba(245,240,230,.22),0 4px 14px rgba(0,0,0,.18)}
 .side .item button:active{transform:scale(.96)}
 .side .item em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.05em;color:rgba(245,240,230,.85)}
 .side .heart.on{color:var(--gold)}
 .side .heart .n{font-size:11px;font-weight:700;line-height:1;margin-top:-3px}
 /* Meta inferior: poco texto, con aire, sobre el velo. */
-.meta{position:absolute;left:16px;right:76px;bottom:26px;z-index:4}
+.meta{position:absolute;left:16px;right:76px;bottom:26px;z-index:4;transition:opacity .3s var(--ease),transform .3s var(--ease)}
 .who{font-size:13px;font-weight:600;letter-spacing:.03em;opacity:.92}
 .cat{margin-top:5px;font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .cap{margin:7px 0 0;font-family:var(--serif);font-size:19px;line-height:1.32;font-weight:500;color:var(--cream);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.piece{margin-top:11px;display:inline-block;max-width:100%;background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.piece{margin-top:11px;display:inline-block;max-width:100%;background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pills{margin-top:11px;display:flex;gap:6px}
 .pills button{width:30px;height:30px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(245,240,230,.28);background:rgba(24,32,27,.30);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--cream);font-size:12px;font-weight:600;padding:0;cursor:pointer;transition:transform .18s var(--ease)}
 .pills button:active{transform:scale(.96)}
 .pills button.on{border-color:var(--gold);color:var(--gold)}
-/* Progreso: línea dorada fina al borde inferior. */
-.bar{position:absolute;left:0;right:0;bottom:0;height:18px;z-index:6;display:flex;align-items:flex-end}
-.bar i{display:block;height:2px;width:0;background:linear-gradient(90deg,var(--gold),#d8c193)}
-.bar.hot{height:28px}.bar.hot i{height:3px}
+/* Auto-ocultado (regla del prompt): reproduciendo y sin toques durante
+   2,5 s, la ficha y la columna se desvanecen; quedan el contador y los
+   segmentos de progreso al 40 %. Al tocar o pausar, todo vuelve. */
+body.uihide .meta,body.uihide .side{opacity:0;transform:translateY(6px);pointer-events:none}
+body.uihide .count,body.uihide .segs{opacity:.4}
+body.uihide .brand,body.uihide .hint{opacity:0}
+.segs{transition:opacity .3s var(--ease)}
+/* Progreso ÚNICO: 5 segmentos finos tipo stories en la franja superior.
+   El de la lección actual se rellena con el progreso real del video; los
+   ya vistos quedan llenos y los futuros, tenues. Sin segundo indicador. */
+.segs{position:absolute;top:calc(52px + env(safe-area-inset-top));left:14px;right:14px;z-index:8;display:flex;gap:5px;pointer-events:none}
+.seg{flex:1;height:2.5px;border-radius:99px;background:rgba(245,240,230,.20);overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#d8c193);transition:width .3s linear}
 .play,.spin,.speed{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
 .play{font-size:60px;color:var(--cream);opacity:0}.play.on{opacity:.85}
 .speed{font-weight:700;letter-spacing:.1em;opacity:0}.speed.on{opacity:1}
@@ -69,9 +87,23 @@ html,body{height:100%;margin:0;background:var(--green);color:var(--cream);font-f
 .big{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;color:var(--gold);opacity:0;pointer-events:none;z-index:5}
 .big.show{animation:pop .55s var(--ease)}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
-.toast{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);z-index:10;background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;opacity:0;pointer-events:none}
+.toast{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);z-index:10;background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;opacity:0;pointer-events:none}
 .toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){.hint,.big.show{animation:none}.stage,.side .item button,.pills button{transition:none}}
+.mote{position:absolute;left:50%;top:42%;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0;pointer-events:none;z-index:6}
+.mote.go{animation:mote .9s var(--ease) forwards}
+@keyframes mote{0%{opacity:0;transform:translate(0,0) scale(.6)}18%{opacity:.95}100%{opacity:0;transform:translate(var(--mx),var(--my)) scale(.35)}}
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 50% 30%,#2e4a3a,var(--green) 62%,#1d2f24);display:grid;place-items:center;transition:opacity .5s var(--ease)}
+#intro.gone{opacity:0;pointer-events:none}
+.intro-in{text-align:center}
+.intro-k{font-family:var(--serif);font-size:64px;line-height:1;color:var(--gold)}
+.intro-t{margin-top:6px;font-family:var(--serif);font-size:22px;letter-spacing:.14em;color:var(--cream)}
+#finale{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 90% at 50% 30%,#2e4a3a,var(--green) 62%,#1d2f24);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+#finale.show{opacity:1}
+.fin-in{text-align:center;padding:0 32px}
+.fin-cat{font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.fin-t{margin:14px 0 0;font-family:var(--serif);font-size:27px;line-height:1.3;font-weight:500;color:var(--cream)}
+.fin-gold{margin-top:14px;font-size:13.5px;letter-spacing:.05em;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.hint,.big.show,.mote.go,.count.tick{animation:none}.stage,.side .item button,.pills button,#intro,#finale,.meta,.side,.count,.brand,.segs{transition:none}}
 </style>
 </head>
 <body>
@@ -81,8 +113,11 @@ html,body{height:100%;margin:0;background:var(--green);color:var(--cream);font-f
   <div class="brand"><b>Para ti</b></div>
   <span></span>
 </header>
+<div class="segs" id="segs"></div>
 <p class="hint" id="hint">Desliza hacia arriba</p>
 <p class="toast" id="toast"></p>
+<div id="finale" aria-hidden="true"><div class="fin-in"><div class="fin-cat">Ruta · Habla desde cero</div><p class="fin-t">Has completado las 5 lecciones</p><div class="fin-gold">Comenta 100 · El código del inglés, gratis</div></div></div>
+<div id="intro" aria-hidden="true"><div class="intro-in"><div class="intro-k">K</div><div class="intro-t">KeloTok</div></div></div>
 <script>
 const HEART='<svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 11c0 5.4-7 10-7 10z"/></svg>';
 const ICO_HEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg>';
@@ -102,9 +137,9 @@ const likes=read('kelo.tok.likes'), seen=read('kelo.tok.seen');
 let index=Number(sessionStorage.getItem('kelo.tok.at')||0)||0;
 if(index<0||index>=CLIPS.length)index=0;
 let sound=localStorage.getItem('kelo.tok.sound')==='1';
-const feed=document.getElementById('feed'), count=document.getElementById('count'), hint=document.getElementById('hint'), toast=document.getElementById('toast');
+const feed=document.getElementById('feed'), count=document.getElementById('count'), hint=document.getElementById('hint'), toast=document.getElementById('toast'), finale=document.getElementById('finale'), intro=document.getElementById('intro');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let dragging=false,scrubbing=false,speeding=false,startY=0,lastY=0,lastT=0,vel=0,dy=0,travel=0,arm=0,holdTimer=0,pauseTimer=0,curPiece=0;
+let dragging=false,speeding=false,startY=0,lastY=0,lastT=0,vel=0,dy=0,travel=0,arm=0,holdTimer=0,pauseTimer=0,curPiece=0,hideT=0,finaleT=0,isPlaying=false,advancing=false;
 feed.innerHTML=CLIPS.map(c=>`<section class="slide">
   <div class="stage">
     <div class="amb" style="background-image:url(https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg)"></div>
@@ -120,13 +155,15 @@ feed.innerHTML=CLIPS.map(c=>`<section class="slide">
     <div class="item"><button type="button" class="snd" data-act="sound" aria-label="Sonido">${sound?ICO_SND_ON:ICO_SND_OFF}</button><em>Sonido</em></div>
   </div>
   <div class="meta"><div class="who">@kelo</div><div class="cat">${c.id} · ${c.category}</div><p class="cap">${c.title}</p><span class="piece"></span><div class="pills">${c.pieces.map((p,n)=>`<button type="button" data-act="jump" data-n="${n}" aria-label="Pieza ${n+1}: ${p}">${n+1}</button>`).join('')}</div></div>
-  <div class="bar"><i></i></div>
   <div class="play">▶</div>
   <div class="speed">2×</div>
   <div class="spin">Cargando</div>
   <div class="big">♥</div>
 </section>`).join('');
 const slides=[...feed.children];
+const segsEl=document.getElementById('segs');
+segsEl.innerHTML=CLIPS.map(()=>'<span class="seg"><i></i></span>').join('');
+const segFills=[...segsEl.querySelectorAll('.seg i')];
 const H=()=>document.documentElement.clientHeight||window.innerHeight;
 const players={}, readyPlayers=new Set();
 function cur(){return readyPlayers.has(index)?players[index]:null}
@@ -153,6 +190,21 @@ function paintPiece(){
   s.querySelector('.piece').textContent=c.pieces[curPiece]||'';
   s.querySelectorAll('.pills button').forEach((b,i)=>b.classList.toggle('on',i===curPiece));
 }
+function paintSegs(){
+  segFills.forEach((f,n)=>{
+    if(n<index||seen[CLIPS[n].id])f.style.width='100%';
+    else if(n>index)f.style.width='0%';
+  });
+}
+function markSeen(n){
+  const c=CLIPS[n];
+  if(!seen[c.id]){seen[c.id]=1;localStorage.setItem('kelo.tok.seen',JSON.stringify(seen));paintSegs()}
+}
+/* Auto-ocultado: showUI deja todo visible; pokeUI programa el fundido a
+   los 2,5 s SOLO si la clase está sonando (si está pausada, la interfaz
+   se queda: el alumno está decidiendo). */
+function showUI(){clearTimeout(hideT);document.body.classList.remove('uihide')}
+function pokeUI(){showUI();hideT=setTimeout(()=>{if(isPlaying)document.body.classList.add('uihide')},2500)}
 function paintSound(){
   slides.forEach(s=>{s.querySelector('.snd').innerHTML=sound?ICO_SND_ON:ICO_SND_OFF});
 }
@@ -164,6 +216,8 @@ function place(extra,animate){
 }
 function activate(){
   count.textContent=(index+1)+' / '+CLIPS.length;
+  count.classList.remove('tick');void count.offsetWidth;count.classList.add('tick');
+  paintSegs();pokeUI();
   sessionStorage.setItem('kelo.tok.at',String(index));
   curPiece=0;paintPiece();
   slides.forEach((s,n)=>{
@@ -180,9 +234,41 @@ function activate(){
 function go(step){
   const next=Math.max(0,Math.min(CLIPS.length-1,index+step));
   hint.hidden=true;sessionStorage.setItem('kelo.tok.hint','1');
+  clearTimeout(finaleT);finale.classList.remove('show');advancing=false;
   if(next!==index){try{navigator.vibrate?.(8)}catch{}}
   if(next===index){place(0,true);return}
+  transitionTo(next);
+}
+/* Cambio de lección (manual o por auto-avance): el saliente se va con el
+   desenfoque de cine y el entrante llega con la escala de Apple, todo en
+   el mismo gesto de .45 s del feed. Si el saliente había TERMINADO, se
+   rebobina y se pausa para que un futuro loop lo encuentre en 0. */
+function transitionTo(next){
+  const old=slides[index], pl=players[index];
+  old.classList.add('leaving');
+  if(pl&&readyPlayers.has(index)){try{if(pl.getPlayerState&&pl.getPlayerState()===0){pl.seekTo(0,false);pl.pauseVideo()}}catch{}}
   index=next;place(0,true);activate();
+  setTimeout(()=>old.classList.remove('leaving'),reduce?60:700);
+}
+/* Pantalla de cierre del loop: verde KELO, serif crema, ~1,6 s. No es un
+   slide del feed ni toca el contador: es una respiración entre vueltas. */
+function showFinale(done){
+  finale.classList.add('show');
+  finaleT=setTimeout(()=>{finale.classList.remove('show');done()},reduce?400:1600);
+}
+/* AUTO-AVANCE: solo desde un ENDED real del video activo. El candado
+   «advancing» garantiza un ENDED = un avance (sin saltos dobles si el
+   usuario desliza en el mismo instante). Al acabar L06, pantalla de
+   cierre y vuelta elegante a L02: el feed nunca se queda sin clase. */
+function advanceFromEnd(n){
+  if(advancing||n!==index)return;
+  advancing=true;markSeen(n);
+  if(n===CLIPS.length-1){
+    showFinale(()=>{transitionTo(0);advancing=false});
+  }else{
+    transitionTo(n+1);
+    setTimeout(()=>{advancing=false},reduce?80:720);
+  }
 }
 fit();place(0,false);activate();paintSound();
 if(sessionStorage.getItem('kelo.tok.hint')==='1')hint.hidden=true;else setTimeout(()=>{hint.hidden=true},2600);
@@ -199,8 +285,7 @@ function speak(text,rate){
 function ping(msg){toast.textContent=msg;toast.classList.add('on');clearTimeout(ping.t);ping.t=setTimeout(()=>toast.classList.remove('on'),900)}
 feed.addEventListener('pointerdown',e=>{
   if(e.target.closest('button'))return;
-  const bar=e.target.closest('.bar');
-  if(bar){scrubbing=true;bar.classList.add('hot');scrub(e.clientX);return}
+  pokeUI();
   dragging=true;speeding=false;startY=lastY=e.clientY;lastT=performance.now();vel=0;dy=0;travel=0;
   clearTimeout(holdTimer);
   holdTimer=setTimeout(()=>{
@@ -214,7 +299,6 @@ feed.addEventListener('pointerdown',e=>{
   },220);
 });
 feed.addEventListener('pointermove',e=>{
-  if(scrubbing){scrub(e.clientX);return}
   if(!dragging)return;
   const now=performance.now();
   vel=vel*0.5+((e.clientY-lastY)/Math.max(1,now-lastT))*0.5;
@@ -227,17 +311,10 @@ feed.addEventListener('pointermove',e=>{
 function endPointer(){
   clearTimeout(holdTimer);
   if(speeding){speeding=false;try{cur()?.setPlaybackRate(1)}catch{}slides[index].querySelector('.speed').classList.remove('on');return}
-  if(scrubbing){scrubbing=false;slides[index].querySelector('.bar').classList.remove('hot');return}
   if(!dragging)return;dragging=false;
   const h=H();
   const step=dy<-h*0.15||vel<-0.4?1:dy>h*0.15||vel>0.4?-1:0;
   dy=0;go(step);
-}
-function scrub(x){
-  const pl=cur();if(!pl||!pl.getDuration)return;
-  const d=pl.getDuration();if(!d)return;
-  const r=slides[index].querySelector('.bar').getBoundingClientRect();
-  pl.seekTo(Math.min(d,Math.max(0,(x-r.left)/Math.max(1,r.width)*d)),true);
 }
 feed.addEventListener('pointerup',endPointer);
 feed.addEventListener('pointercancel',endPointer);
@@ -272,8 +349,8 @@ function toggleSound(){
 }
 function togglePause(){
   const s=slides[index], pl=cur();if(!pl)return;
-  if(pl.getPlayerState&&pl.getPlayerState()===1){pl.pauseVideo();s.querySelector('.play').classList.add('on')}
-  else{pl.playVideo();s.querySelector('.play').classList.remove('on')}
+  if(pl.getPlayerState&&pl.getPlayerState()===1){pl.pauseVideo();showUI();s.querySelector('.play').classList.add('on')}
+  else{pl.playVideo();pokeUI();s.querySelector('.play').classList.remove('on')}
 }
 function like(slide,c){
   likes[c.id]=likes[c.id]?0:1;
@@ -284,13 +361,33 @@ function like(slide,c){
   slide.querySelector('.hn').textContent=likes[c.id]?1:0;
   try{navigator.vibrate?.(6)}catch{}
 }
-function flash(slide){const b=slide.querySelector('.big');b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
+function flash(slide){
+  const b=slide.querySelector('.big');b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+  if(reduce)return;
+  /* 6 motas doradas mínimas que suben y se desvanecen: celebración
+     contenida, nada de confeti. Posiciones fijas (sin azar) para que el
+     gesto se vea igual de pulido en cada lección. */
+  const offs=[[-46,-72],[30,-88],[64,-40],[-70,-30],[8,-110],[52,-96]];
+  for(const o of offs){
+    const m=document.createElement('span');m.className='mote';
+    m.style.setProperty('--mx',o[0]+'px');m.style.setProperty('--my',o[1]+'px');
+    slide.append(m);requestAnimationFrame(()=>m.classList.add('go'));
+    setTimeout(()=>m.remove(),1000);
+  }
+}
+/* Precarga: los 5 reproductores se crean al abrir la vista; el
+   siguiente queda listo y pausado en 0, así el auto-avance al ENDED es
+   inmediato, sin pantalla de carga entre lecciones. */
 window.onYouTubeIframeAPIReady=()=>{
   CLIPS.forEach((c,n)=>{
     const spin=slides[n].querySelector('.spin');
     players[n]=new YT.Player('yt-'+c.id,{events:{
-      onReady:e=>{readyPlayers.add(n);if(sound)e.target.unMute();else e.target.mute();spin.hidden=true;if(n===index)e.target.playVideo()},
-      onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING)spin.hidden=true}
+      onReady:e=>{readyPlayers.add(n);if(sound)e.target.unMute();else e.target.mute();spin.hidden=true;if(n===index)e.target.playVideo();else e.target.pauseVideo()},
+      onStateChange:e=>{
+        if(e.data===YT.PlayerState.PLAYING){spin.hidden=true;if(n===index){isPlaying=true;pokeUI()}}
+        else if(e.data===YT.PlayerState.PAUSED&&n===index){isPlaying=false;showUI()}
+        else if(e.data===YT.PlayerState.ENDED)advanceFromEnd(n);
+      }
     }});
   });
 };
@@ -299,9 +396,8 @@ setInterval(()=>{
   const pl=cur();if(!pl||!pl.getDuration)return;
   const d=pl.getDuration(), t=pl.getCurrentTime?pl.getCurrentTime():0;
   if(!d)return;
-  const s=slides[index], c=CLIPS[index];
-  s.querySelector('.bar i').style.width=(t/d*100)+'%';
-  if(!seen[c.id]&&t>d*0.85){seen[c.id]=1;localStorage.setItem('kelo.tok.seen',JSON.stringify(seen))}
+  if(segFills[index])segFills[index].style.width=(t/d*100)+'%';
+  if(t>d*0.85)markSeen(index);
 },300);
 document.addEventListener('visibilitychange',()=>{
   const pl=cur();if(!pl)return;
@@ -309,6 +405,12 @@ document.addEventListener('visibilitychange',()=>{
   else if(!slides[index].querySelector('.play').classList.contains('on'))pl.playVideo();
 });
 if(window.speechSynthesis)speechSynthesis.getVoices();
+/* Entrada elegante de la vista: verde KELO con la K en serif durante
+   ~800 ms y fundido a la primera lección. Solo al abrir; un toque la salta. */
+const hideIntro=()=>intro.classList.add('gone');
+setTimeout(hideIntro,reduce?250:800);
+intro.addEventListener('click',hideIntro);
+setTimeout(()=>intro.remove(),2400);
 </script>
 </body>
 </html>
