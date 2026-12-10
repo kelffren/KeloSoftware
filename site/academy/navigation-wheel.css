@@ -6,9 +6,9 @@ nav.bottom-nav.knw{
   grid-template-columns:none;
   padding:2px 0 calc(6px + env(safe-area-inset-bottom));
   overflow:hidden;
-  background:rgba(12,14,16,.78);
-  -webkit-backdrop-filter:saturate(1.6) blur(22px);
-  backdrop-filter:saturate(1.6) blur(22px);
+  background:rgba(12,14,16,.92);
+  -webkit-backdrop-filter:saturate(1.4) blur(16px);
+  backdrop-filter:saturate(1.4) blur(16px);
   border-top:.5px solid rgba(255,255,255,.14);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
   touch-action:none;
@@ -18,6 +18,12 @@ nav.bottom-nav.knw{
   position:relative;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
+  transform:translateZ(0);
+}
+.knw.is-dragging,.knw.is-moving{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  background:#141416;
 }
 .knw.is-settled .knw-lens{
   animation:knw-gleam .45s ease;
@@ -92,6 +98,7 @@ nav.bottom-nav.knw{
     inset 0 1px 0 rgba(255,255,255,.22);
   pointer-events:none;
 }
+.knw.is-dragging .knw-item.is-center .knw-ico{filter:none}
 .knw-item{
   position:absolute;
   z-index:1;
@@ -117,10 +124,11 @@ nav.bottom-nav.knw{
   line-height:1.05;
   min-height:0;
   transform-origin:center center;
-  will-change:transform,opacity;
+  contain:layout style;
   pointer-events:auto;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
+  transition:none;
 }
 .knw-item:hover:not(:disabled){border:0;color:rgba(255,255,255,.78)}
 .knw-item:active:not(:disabled){color:rgba(255,255,255,.92)}
@@ -142,7 +150,11 @@ nav.bottom-nav.knw{
   flex-direction:column;
   padding:0;
   overflow:hidden;
+  background:#000;
 }
+.knw-game{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.knw-veil{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.72);font-weight:600;pointer-events:none}
+.knw-veil[hidden]{display:none}
 #scroll.knw-fill>#content{
   flex:1;
   min-height:0;

@@ -126,7 +126,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   let snapTo = 0;
   let snapT0 = 0;
   let wheelLock = 0;
-  const SNAP_MS = 520;
+  const SNAP_MS = 320;
 
   function beginSnap(next) {
     snapFrom = position;
@@ -150,9 +150,13 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   });
   resize.observe(viewport);
 
-  function paint() {
+  const lastLook = buttons.map(() => ({ x: '', op: '', vis: '', pe: '', z: '', hidden: null, center: null }));
+
+  function paintMotion() {
     const count = list.length;
-    buttons.forEach((button, index) => {
+    const dragging = mode === 'drag' || mode === 'coast';
+    for (let index = 0; index < buttons.length; index++) {
+      const button = buttons[index];
       const offset = circularOffset(index, position, count);
       const look = visualForOffset(offset, reduced);
       const angle = look.rotate * Math.PI / 180;
@@ -160,26 +164,37 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
       const x = reduced ? offset * slot : Math.sin(angle) * radius;
       const z = reduced ? 0 : Math.max(0, Math.cos(angle) * radius - radius + 52);
       const y = reduced ? 0 : (1 - Math.cos(angle)) * 14;
-      const pop = Math.abs(offset) < 0.45 ? 1.06 : 1;
-      button.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateY(${look.rotate}deg) scale(${look.scale * pop})`;
-      button.style.opacity = String(look.opacity);
-      button.style.filter = reduced || Math.abs(offset) < 0.35 ? 'none' : 'brightness(.72)';
-      button.style.visibility = look.hidden ? 'hidden' : 'visible';
-      button.style.pointerEvents = look.hidden || locked ? 'none' : 'auto';
-      button.style.zIndex = String(100 - Math.round(Math.abs(offset) * 10));
-      button.setAttribute('aria-hidden', look.hidden ? 'true' : 'false');
+      const pop = !dragging && Math.abs(offset) < 0.45 ? 1.06 : 1;
+      const transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateY(${look.rotate.toFixed(2)}deg) scale(${(look.scale * pop).toFixed(3)})`;
+      const opacity = look.opacity.toFixed(3);
+      const vis = look.hidden ? 'hidden' : 'visible';
+      const pe = look.hidden || locked ? 'none' : 'auto';
+      const zIndex = String(100 - Math.round(Math.abs(offset) * 10));
+      const prev = lastLook[index];
+      if (prev.x !== transform) { prev.x = transform; button.style.transform = transform; }
+      if (prev.op !== opacity) { prev.op = opacity; button.style.opacity = opacity; }
+      if (prev.vis !== vis) { prev.vis = vis; button.style.visibility = vis; }
+      if (prev.pe !== pe) { prev.pe = pe; button.style.pointerEvents = pe; }
+      if (prev.z !== zIndex) { prev.z = zIndex; button.style.zIndex = zIndex; }
       const center = Math.abs(offset) < 0.5;
-      button.tabIndex = center ? 0 : -1;
-      button.classList.toggle('is-center', center);
-      button.setAttribute('aria-selected', center ? 'true' : 'false');
-      if (center) button.setAttribute('aria-current', 'page');
-      else button.removeAttribute('aria-current');
-    });
-    const tilt = reduced ? 0 : Math.max(-9, Math.min(9, velocity * 1.15));
-    const squish = reduced ? 1 : 1 + Math.min(0.04, Math.abs(velocity) * 0.006);
-    viewport.style.transform = `rotateY(${tilt}deg)`;
-    root.style.setProperty('--knw-squish', squish.toFixed(3));
+      if (prev.center !== center) {
+        prev.center = center;
+        button.tabIndex = center ? 0 : -1;
+        button.classList.toggle('is-center', center);
+        button.setAttribute('aria-selected', center ? 'true' : 'false');
+        button.setAttribute('aria-hidden', look.hidden ? 'true' : 'false');
+        if (center) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      } else if (prev.hidden !== look.hidden) {
+        prev.hidden = look.hidden;
+        button.setAttribute('aria-hidden', look.hidden ? 'true' : 'false');
+      }
+    }
+    const tilt = reduced || !dragging ? 0 : Math.max(-6, Math.min(6, velocity * 0.7));
+    viewport.style.transform = tilt ? `rotateY(${tilt.toFixed(2)}deg)` : '';
   }
+
+  function paint() { paintMotion(); }
 
   function rebase() {
     const count = list.length;
@@ -214,7 +229,8 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     if (nearest === lastNearest) return;
     lastNearest = nearest;
     caption.textContent = list[nearest].label;
-    if (mode !== 'idle') buzz();
+    if (mode !== 'idle') return;
+    buzz();
   }
 
   function stopLoop() {
@@ -227,7 +243,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     const dt = Math.min(0.034, Math.max(0.001, (now - lastFrame) / 1000));
     lastFrame = now;
     if (mode === 'coast') {
-      velocity *= Math.exp(-4.6 * dt);
+      velocity *= Math.exp(-3.4 * dt);
       position += velocity * dt;
       if (Math.abs(velocity) < 0.75) {
         pendingReason = 'snap';
@@ -235,7 +251,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
       }
     } else if (mode === 'snap') {
       const t = Math.min(1, (now - snapT0) / SNAP_MS);
-      const c1 = 0.45;
+      const c1 = 0.16;
       const c3 = c1 + 1;
       const eased = 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
       position = snapFrom + (snapTo - snapFrom) * eased;
@@ -246,7 +262,6 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
         root.classList.remove('is-moving', 'is-dragging');
         caption.hidden = true;
         root.classList.remove('is-settled');
-        void root.offsetWidth;
         root.classList.add('is-settled');
         noteNearest();
         finishSelection();
@@ -309,6 +324,17 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     noteNearest();
   }
 
+  let dragFrame = 0;
+  function scheduleDragPaint() {
+    if (dragFrame) return;
+    dragFrame = requestAnimationFrame(() => {
+      dragFrame = 0;
+      if (mode !== 'drag') return;
+      noteNearest();
+      paintMotion();
+    });
+  }
+
   function onPointerMove(event) {
     if (mode !== 'drag' || event.pointerId !== pointerId || locked) return;
     const dx = event.clientX - lastX;
@@ -320,15 +346,15 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     const slots = -dx / slot;
     position += slots;
     const instant = slots / (dt / 1000);
-    velocity = velocity * 0.35 + instant * 0.65;
-    velocity = Math.max(-9, Math.min(9, velocity));
+    velocity = velocity * 0.45 + instant * 0.55;
+    velocity = Math.max(-7, Math.min(7, velocity));
     if (moved > 4) event.preventDefault();
-    noteNearest();
-    paint();
+    scheduleDragPaint();
   }
 
   function onPointerUp(event) {
     if (mode !== 'drag' || event.pointerId !== pointerId) return;
+    if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
     pointerId = null;
     const tapped = downItem;
     downItem = null;
@@ -346,6 +372,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   }
 
   function onPointerCancel() {
+    if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
     if (mode !== 'drag') return;
     pointerId = null;
     downItem = null;
@@ -423,6 +450,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     },
     destroy() {
       stopLoop();
+      if (dragFrame) cancelAnimationFrame(dragFrame);
       resize.disconnect();
       reducedQuery?.removeEventListener?.('change', onMotion);
       root.removeEventListener('pointerdown', onPointerDown);

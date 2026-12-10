@@ -15,7 +15,7 @@ import {practiceScreen,achievementScreen,reflectionPanel,authorScreen} from './t
 import {original} from './original.mjs';
 import {validateCatalog,searchCourses,createStore,courseProgress,lessonKey,recordAnswer,learningStats,reviewPhrase,duePhrases} from './engine.mjs';
 import {el,button as btn,icon,avatar,badge,courseCard,courseCover,continueHero,emptyState,illustrationElement,sheen,loaderWithTextSequence,progressBar,progressRing,segmentedControl,segmentedProgress,skeleton,staggerIn,statChip,toneForSeed} from './ui.mjs';
-import {mountNavigationWheel} from './navigation-wheel.mjs';
+import {mountNavigationWheel} from './navigation-wheel.mjs?v=fluid-1';
 
 const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), scroller=$('#scroll');
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
@@ -52,7 +52,7 @@ const wheel=mountNavigationWheel(nav,{
   items:SECTIONS,
   renderIcon:item=>icon(item.icon,26),
   initialId:view,
-  onSelect:id=>{if(id===view)return;sfx('kelo.sfx.tap');wheelSync=true;show(id);wheelSync=false},
+  onSelect:id=>{if(id===view)return;sfx('kelo.sfx.tap');wheelSync=true;navigated=true;show(id);wheelSync=false},
   onReselect:()=>{scroller.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},
 });
 const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
@@ -73,7 +73,8 @@ meBtn.onclick=e=>{e.stopPropagation();menu.hidden?openMenu():closeMenu()};
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!meBtn.contains(e.target))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();meBtn.focus()}});
 bell.onclick=()=>show('review');
-const lockTabs=on=>{wheel.lock(on);for(const b of [meBtn,bell])b.disabled=on};lockTabs(true); // no navigation until the catalog has loaded (avoids a late first render replacing the current screen)
+const lockTabs=on=>{wheel.lock(on);for(const b of [meBtn,bell])b.disabled=on};
+let navigated=false;
 
 function persist(s){if(!store.save(s))status.textContent='No se pudo guardar el progreso; seguirá disponible durante esta sesión.'}
 if(!store.persistent())status.textContent='Modo invitado · almacenamiento local no disponible.';
@@ -225,17 +226,22 @@ function openLibraryReader(){
  frame.onload=()=>{try{const bar=frame.contentDocument?.querySelector('nav');if(bar)bar.hidden=true}catch{/* la página sigue usable con su propia cabecera */}};
  wrap.append(back,frame);box.append(wrap);top();
 }
-function timeRush(){
+function timeRush(){mountGame('timerush','./time-rush/','TimeRush')}
+function wordRush(){mountGame('wordrush','../word-rush/','WordRush',' is-word')}
+const games=new Map();
+function mountGame(id,src,title,extra=''){
  scroller.classList.add('knw-fill');
- const frame=el('iframe',undefined,'knw-frame');
- frame.src='./time-rush/';frame.title='TimeRush';
- box.append(frame);
-}
-function wordRush(){
- scroller.classList.add('knw-fill');
- const frame=el('iframe',undefined,'knw-frame is-word');
- frame.src='../word-rush/';frame.title='WordRush';
- box.append(frame);
+ let wrap=games.get(id);
+ if(!wrap){
+  wrap=el('div',undefined,'knw-game');
+  const veil=el('div','Abriendo…','knw-veil');
+  const frame=el('iframe',undefined,'knw-frame'+extra);
+  frame.src=src;frame.title=title;
+  frame.addEventListener('load',()=>{veil.hidden=true},{once:true});
+  wrap.append(veil,frame);
+  games.set(id,wrap);
+ }
+ box.append(wrap);
 }
 function render(){
  clear();const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
@@ -354,8 +360,10 @@ function openLesson(c,l,dir,reading=false){
 try{const response=await fetch('./imported.json');if(!response.ok)throw Error('No se pudo cargar material externo');courses=validateCatalog([...original,...await response.json()]);}catch{courses=validateCatalog(original);status.textContent=[status.textContent,'Material externo temporalmente no disponible.'].filter(Boolean).join(' · ')}
 globalThis.__academyLoader?.();
 const pending=box.firstElementChild;
-if(pending&&!matchMedia('(prefers-reduced-motion: reduce)').matches){pending.classList.add('kelo-motion-fade-out');pending.style.animationFillMode='forwards';await new Promise(r=>setTimeout(r,130))}
-// ?view= recupera una sección de la rueda, o la portada de Inglés para Ganar Más, sin recargar el resto.
-if(requestedView==='ganar-mas')openGanarMas();
-else render();
+if(!navigated&&pending&&!matchMedia('(prefers-reduced-motion: reduce)').matches){pending.classList.add('kelo-motion-fade-out');pending.style.animationFillMode='forwards';await new Promise(r=>setTimeout(r,130))}
+const gameOpen=navigated&&(view==='timerush'||view==='wordrush'||view==='lingo');
+if(!gameOpen){
+ if(requestedView==='ganar-mas')openGanarMas();
+ else render();
+}
 lockTabs(false);
