@@ -525,3 +525,59 @@
 .gm30-step.now{height:28px}
 .gm30-phrase{grid-template-columns:auto auto;justify-content:start;row-gap:12px}
 .gm30-phrase-text{grid-column:1/-1}
+
+/* ——— HÉROE DE SERIE (captura del fundador: «hazme eso más interesante») ———
+   La pantalla principal deja de ser tarjeta crema con pared de texto: póster del
+   episodio con la luz de su lugar, Kelffren presente, gancho emocional, progreso
+   de temporada por actos y avance del próximo episodio. */
+.gm-hero-serie{padding:0;overflow:hidden;gap:0;background:var(--gm-cream)}
+.gm-poster-hero{position:relative;display:flex;align-items:flex-end;gap:6px;
+  min-height:252px;padding:20px 18px 0;overflow:hidden;color:#fff}
+.gm-poster-hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 34%,transparent 55%,rgba(0,0,0,.62)),
+             radial-gradient(120% 90% at 50% 38%,transparent 55%,rgba(0,0,0,.45))}
+.gm-hero-skyline{height:88px;opacity:.55}
+.gm-poster-text{position:relative;z-index:1;display:grid;gap:3px;padding-bottom:18px;min-width:0}
+.gm-poster-kicker2{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--gm-gold-hi)}
+.gm-poster-ep{font-size:12px;font-weight:800;letter-spacing:.22em;color:rgba(255,255,255,.85)}
+.gm-poster-name{font-size:clamp(28px,8vw,36px);line-height:1.05;font-weight:800;letter-spacing:-.025em;
+  color:#fff;text-wrap:balance;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+.gm-poster-who2{font-size:13px;font-weight:650;color:rgba(255,255,255,.82)}
+.gm-hero-face{position:relative;z-index:1;width:118px;height:150px;margin-left:auto;flex:none;
+  object-fit:contain;object-position:bottom;filter:drop-shadow(0 16px 26px rgba(0,0,0,.6));
+  animation:gm30-breathe 3.8s ease-in-out infinite}
+.gm-hero-serie .gm-head-text{padding:18px 20px 0;gap:7px}
+.gm-hero-serie .gm-head-text h1{font-size:clamp(24px,6.8vw,30px);text-wrap:balance}
+.gm-hero-serie .gm-promise-line{font-size:15.5px}
+.gm-season{display:flex;gap:5px;margin:16px 20px 0}
+.gm-season-seg{height:8px;border-radius:99px;background:#e9e2d4;overflow:hidden}
+.gm-season-fill{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--gm-green),var(--gm-gold));
+  transition:width .8s var(--gm-ease)}
+.gm-season-meta{display:flex;justify-content:space-between;gap:10px;margin:8px 20px 0;
+  font-size:13px;font-weight:650}
+.gm-season-now{color:var(--gm-ink)} .gm-season-xp{color:var(--gm-gold-deep);text-align:right}
+.gm-hero-serie .gm-actions{padding:16px 20px 0}
+.gm-play-cta{min-height:62px;font-size:17px;border-radius:18px}
+.gm-play-cta svg{padding:7px;border-radius:50%;background:rgba(255,255,255,.16);box-sizing:content-box}
+.gm-teaser{display:flex;gap:12px;align-items:center;margin:16px 20px 0;padding:12px;
+  border-radius:18px;background:var(--gm-cream-2);border:1px solid var(--gm-line)}
+.gm-teaser-mini{position:relative;flex:none;width:74px;height:56px;border-radius:12px;
+  display:grid;place-items:center;color:#fff;overflow:hidden}
+.gm-teaser-mini::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.34)}
+.gm-teaser-ep{position:relative;z-index:1;font-size:11px;font-weight:800;letter-spacing:.14em}
+.gm-teaser-mini svg{position:relative;z-index:1;opacity:.92}
+.gm-teaser-text{display:grid;gap:2px;min-width:0}
+.gm-teaser-text strong{font-size:14px;color:var(--gm-ink);letter-spacing:-.01em}
+.gm-teaser-text span{font-size:13.5px;line-height:1.4;color:var(--gm-muted)}
+.gm-cover-link{justify-self:center;min-height:48px;margin:6px 0 10px;padding:0 16px;
+  border:0;border-radius:12px;background:transparent;color:var(--gm-gold-deep);
+  font-size:14.5px;font-weight:600}
+.gm-cover-link:hover{background:rgba(196,163,106,.14)}
+/* Nodos como portadas: el disco lleva la luz del lugar del episodio */
+.gm-node-num{border-radius:16px;width:48px;height:56px;font-size:17px;
+  text-shadow:0 2px 10px rgba(0,0,0,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 8px 18px -12px rgba(20,16,8,.7)}
+.gm-node.done .gm-node-num{background:var(--gm-green)}
+.gm-node.current .gm-node-num{color:#fff}
+.gm-node.locked .gm-node-num{filter:saturate(.35) brightness(1.25);color:#fff}
+@media (prefers-reduced-motion:reduce){.gm-hero-face{animation:none}.gm-season-fill{transition:none}}
