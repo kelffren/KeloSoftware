@@ -3,6 +3,15 @@ Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en ram
 Nota previa: 2026-11-28, ChatGPT, piloto.
 Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
 
+## 2026-12-09 · KELO Library: el grupo de WhatsApp es la puerta del libro
+- Qué: formulario solo nombre+correo (sin teléfono, corrección expresa del fundador) y sin descarga directa. La confirmación muestra «Unirme al grupo de WhatsApp» como acción principal («tu libro te espera dentro del grupo»); «DESCARGAR MI LIBRO» aparece bloqueado y se desbloquea tras tocar unirse y volver (sessionStorage). Correo Resend grupo-primero, sin alternativa privada.
+- Por qué: el fundador quiere que el libro se descargue solo entrando al grupo; captura en una sola interacción.
+- Dónde: `site/kelobiblioteca/entrega.mjs`, `site/kelobiblioteca/index.html`, `src/library/delivery.mjs` (buildEmail), `tests/library-delivery.test.mjs`. Rama `agent/muse/library-grupo-gate-01`, base `c99296a`. Autorizó continuar en el repo pese a la comprobación de seguridad («Sí, continúa en mi repo»).
+- Límite honesto: sin WhatsApp API no se verifica la unión real; el desbloqueo es tras tocar «Unirme». El correo de Apps Script v2 aún trae descarga directa al PDF y salta la puerta: pendiente editarlo en el navegador (botón al grupo + enlace a la landing, sin PDF directo).
+- Prueba: `node --test tests/library-delivery.test.mjs` 19/19 PASS; `node --check entrega.mjs` OK.
+- Monetización: gratis; valor indirecto = comunidad de WhatsApp como activo de captación/retención hacia KELO Academy. KPI: % leads que tocan unirse y descargan.
+- Próximo: Manual Deploy en Render `kelo-software-inbox` (correo Resend/backend); la landing en Pages vive al mergear. Editar Apps Script v3 en navegador.
+
 ## 2026-12-10 · KELO Navigation Wheel
 - Qué: la barra inferior de Academy pasa de tres pestañas fijas a una rueda horizontal (gestos, inercia, imán). Explorar deja de titularse Biblioteca. Cursos guarda el catálogo y las lecciones. Biblioteca queda solo con los tres libros reales. TimeRush y KeloLingo se abren sin modificar su código.
 - Por qué: el fundador pidió la sensación de un selector de iOS y corregir que la portada mezclara libros y cursos.
@@ -341,3 +350,17 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: lectores 100/MAPA/ESCUCHA; valor = cada libro entregado invita a la comunidad donde se practica y se vende la academia; KPI uniones al grupo / leads. Gratis, constitucional (comunidad opcional, libro sin condiciones).
 - Prueba: `node --test tests/library-delivery.test.mjs` 19/19 PASS (18 previos + WhatsApp por defecto: default, override con trim, health `whatsapp:true`, respuesta del lead con la URL).
 - Próximo paso: fundador hace Manual Deploy en Render (`kelo-software-inbox`) para que el backend reporte `whatsapp:true` y el correo incluya el grupo; la landing en GitHub Pages se actualiza sola y el botón ya funciona sin esperar ese deploy.
+
+## 2026-12-09 — KELO Library: copy «el enlace vive dentro del grupo» (Muse)
+- Orden del fundador: que la página se entienda de forma natural y persuasiva: el enlace para descargar el libro está dentro del grupo de WhatsApp de estudiantes (para practicar inglés entre ellos); primero te unes y luego te sale el enlace automáticamente para descargar.
+- Cambio (solo copy, sin tocar mecánica de la puerta PR #177 ni el correo v3): landing `site/kelobiblioteca/index.html` — el formulario dice que el libro espera dentro del grupo de estudiantes y añade los 3 pasos visibles (1 nombre+correo, 2 únete al grupo, 3 al entrar te sale el enlace); confirmación estática alineada; FAQ nuevo «¿Dónde descargo mi libro?» y FAQ de WhatsApp reescrito. `site/kelobiblioteca/entrega.mjs` — paintForm, confirmación (titular, estado del correo, pasos 1-2-3 y texto del candado) con el mismo mensaje. Páginas de libro (100/MAPA/ESCUCHA): fuera el «descárgalo al instante»; meta description, nota y cierre dicen que el enlace está dentro del grupo de estudiantes.
+- Comprador/valor/KPI: lectores 100/MAPA/ESCUCHA; valor = el grupo se percibe como práctica diaria con estudiantes, no como peaje por un PDF; KPI uniones al grupo / leads. Gratis, constitucional; sin promesas garantizadas ni escasez falsa.
+- Prueba: `node --test tests/library-delivery.test.mjs` 19/19 PASS; `node --check site/kelobiblioteca/entrega.mjs` OK; verificación de textos servidos en GitHub Pages tras el merge.
+- Próximo paso: fundador ancla en su grupo el mensaje de bienvenida con el enlace a la landing (texto entregado en el informe) para que «el enlace está dentro del grupo» sea literal también ahí dentro; sigue pendiente su Manual Deploy en Render.
+
+## 2026-12-09 — KELO Library: UX guiada «a prueba de tontos» (Muse)
+- Orden del fundador: que se vea de forma natural dónde poner el correo; la página debe hacer scroll despacio sola hacia abajo, señalando que se puede deslizar, porque «ahora solo se ve la instrucción y puede ser que no lo vea». Diseño a prueba de tontos.
+- Cambio (solo front de la landing; backend, correo y puerta del grupo intactos): `site/kelobiblioteca/index.html` — auto-scroll guiado con easing propio (~2.1 s) una sola vez a los 1.5 s de cargar, cancelable al primer scroll/toque/tecla y desactivado con `prefers-reduced-motion`, con `?entrega=` o con `#leadForm`; señal visible «Desliza para pedir tu libro ↓» con chevron dorado animado bajo la portada; botón fijo inferior solo en móvil «Quiero mi libro gratis» que baja al formulario y enfoca el campo de correo, y se oculta cuando el formulario está a la vista o sale la confirmación; la tarjeta del formulario pulsa su borde dorado 3 veces al entrar en pantalla; etiquetas grandes «Tu nombre»/«Tu correo» con placeholders «Ej.: María»/«Ej.: maria@gmail.com»; microcopy «PASO 1 DE 3 · DEJA TU NOMBRE Y TU CORREO» sobre el título y «Luego te unes al grupo de estudiantes y te sale tu enlace de descarga» bajo el botón. `site/kelobiblioteca/entrega.mjs` — retirado su scroll rápido de 350 ms al llegar con `?libro=` para que no compita con la guía (la guía es la única dueña del movimiento).
+- Comprador/valor/KPI: lectores 100/MAPA/ESCUCHA; valor = menos visitantes perdidos antes de ver el formulario; KPI leads / visitas a la landing. Gratis, coste $0, sin cambios de acceso ni cobros.
+- Prueba: `node --test tests/library-delivery.test.mjs` 19/19 PASS; `node --check` de `entrega.mjs` y del script inline de la landing OK; verificación de las piezas servidas en GitHub Pages tras el merge.
+- Próximo paso: prueba física del fundador en su iPhone (que el auto-scroll se sienta natural); sigue pendiente su Manual Deploy en Render para el backend.

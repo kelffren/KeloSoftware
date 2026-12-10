@@ -47,7 +47,9 @@ style.textContent = `
  padding:19px 18px;font-weight:800;letter-spacing:.1em;font-size:16px;margin:20px 0 12px;border:0;width:100%;cursor:pointer}
 .ent-dl:active{transform:scale(.985)}
 .ent-wa{display:block;background:#25D366;color:#0B2E1F;text-decoration:none;text-align:center;
- padding:17px 18px;font-weight:800;letter-spacing:.04em;font-size:16px;margin:0 0 12px}
+ padding:19px 18px;font-weight:800;letter-spacing:.04em;font-size:17px;margin:20px 0 12px}
+.ent-locked{display:block;width:100%;background:#E9E2D2;color:#756C5E;text-align:center;
+ padding:19px 18px;font-weight:800;letter-spacing:.1em;font-size:16px;margin:0 0 12px;border:0;cursor:not-allowed}
 .ent-wa:active{transform:scale(.985)}
 .ent-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .ent-btn{border:1px solid var(--line,#E3DCCB);background:var(--paper,#FFFDF7);padding:12px 18px;
@@ -72,7 +74,7 @@ function paintForm() {
   const form = $('#leadForm'); if (!form) return;
   const h2 = form.querySelector('h2'), p = form.querySelector('p'), btn = $('#submitBtn');
   if (h2) h2.textContent = `Quiero «${current.title}» gratis`;
-  if (p) p.textContent = `Déjanos tu nombre y tu correo y el libro (${current.pages} páginas, PDF ligero de ${current.size} para tu teléfono) aparece aquí mismo, al instante. También te lo enviamos por correo para que lo tengas guardado.`;
+  if (p) p.textContent = `Tu libro te espera dentro de nuestro grupo de WhatsApp: un grupo de estudiantes como tú, que practican inglés entre ellos todos los días. Deja tu nombre y tu correo, únete gratis y, en cuanto entres, te sale el enlace para descargar tu libro (${current.pages} páginas, PDF ligero de ${current.size} para tu teléfono). Sin tarjeta y sin letra pequeña.`;
   if (btn) btn.textContent = 'QUIERO MI LIBRO GRATIS';
   const cover = document.querySelector('.book3d img.cover');
   if (cover && current.cover) { cover.src = current.cover; cover.alt = `Portada de ${current.title}`; }
@@ -114,25 +116,20 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
   if (!c) return;
   const first = (name || '').trim().split(' ')[0];
   const mailLine = emailStatus === 'sent'
-    ? `📩 También te lo enviamos a <b>${esc(email)}</b>. Si no lo ves, revisa Spam y Promociones.`
+    ? `📩 También te escribimos a <b>${esc(email)}</b>. Si no lo ves, revisa Spam y Promociones.`
     : emailStatus === 'failed'
-    ? `Tu libro ya está aquí abajo. El correo a <b>${esc(email)}</b> no salió esta vez; guarda esta página o cópiate el enlace.`
-    : `Tu libro ya está aquí abajo. El envío por correo se activa muy pronto; mientras tanto, cópiate tu enlace personal para no perderlo.`;
+    ? `El correo a <b>${esc(email)}</b> no salió esta vez, pero no pasa nada: tu enlace está dentro del grupo, aquí arriba. Únete y al volver ya lo tienes.`
+    : `Tu enlace de descarga está dentro del grupo: únete aquí arriba y al volver ya lo tienes en esta misma página.`;
   const others = Object.values(BOOKS).filter(b => b.slug !== book.slug);
   c.innerHTML = `
     <div class="envelope" aria-hidden="true">🎁</div>
-    <h2 class="serif" style="font-size:38px;margin:10px 0">Tu libro está listo${first ? ', ' + esc(first) : ''}</h2>
+    <h2 class="serif" style="font-size:38px;margin:10px 0">Casi listo${first ? ', ' + esc(first) : ''}: tu libro te espera en el grupo</h2>
     <img class="ent-cover" src="${esc(book.cover || BOOKS[book.slug]?.cover || '')}" alt="Portada de ${esc(book.title)}">
     <p style="color:var(--mut);line-height:1.65"><strong>${esc(book.title)}</strong> · ${book.pages} páginas · PDF ligero ${esc(book.size || '')} para tu teléfono.</p>
-    <a class="ent-dl" href="${esc(downloadUrl)}" download>⬇ DESCARGAR MI LIBRO</a>
-    <a class="ent-wa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">💬 Unirme al grupo de WhatsApp</a>
-    <div class="ent-row">
-      <a class="ent-btn" href="${esc(downloadUrl)}" target="_blank" rel="noopener">Abrir en el teléfono</a>
-      ${deliveryUrl ? `<button class="ent-btn" id="entCopy" type="button">Copiar mi enlace</button>` : ''}
-      ${/@gmail\.com$/i.test(email || '') ? '<a class="ent-btn" href="https://mail.google.com" target="_blank" rel="noopener">Abrir Gmail</a>' : ''}
-    </div>
+    <a class="ent-wa" id="entWa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">💬 Unirme al grupo de WhatsApp</a>
+    <div id="entGate"></div>
     <p class="ent-status" role="status">${mailLine}</p>
-    <p class="ent-status">En el grupo practicas con más gente que está aprendiendo como tú. Es opcional: tu enlace es privado y el libro es tuyo igual.</p>
+    <p class="ent-status">Así de simple: <b>1)</b> ya dejaste tu nombre y tu correo, <b>2)</b> únete gratis al grupo de estudiantes, <b>3)</b> en cuanto entres te sale el enlace y descargas tu libro aquí mismo. Y no entras solo por un PDF: dentro practicas inglés con estudiantes que están en lo mismo que tú, todos los días.</p>
     <div class="ent-row">
       <button class="linkbtn" id="entFix" type="button">Corregir mi correo</button>
       <button class="linkbtn" id="entResend" type="button">Reenviar el correo</button>
@@ -150,12 +147,35 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
   c.classList.add('show');
   rememberBook(book.title);
   c.scrollIntoView({behavior:'smooth', block:'center'});
-  const dl = c.querySelector('.ent-dl'); if (dl) dl.focus({preventScroll:true});
-
-  $('#entCopy')?.addEventListener('click', async e => {
-    try { await navigator.clipboard.writeText(deliveryUrl); e.target.textContent = '✓ Enlace copiado'; }
-    catch { $('#entMsg').textContent = deliveryUrl; }
+  // Puerta del grupo: sin descarga hasta tocar «Unirme». El desbloqueo se
+  // guarda en sessionStorage para que al volver de WhatsApp siga abierto.
+  const gate = $('#entGate');
+  const joined = () => { try { return sessionStorage.getItem('kelo-wa-joined') === '1'; } catch { return false; } };
+  const paintGate = () => {
+    if (!gate) return;
+    if (joined()) {
+      gate.innerHTML = `<a class="ent-dl" href="${esc(downloadUrl)}" download>⬇ DESCARGAR MI LIBRO</a>
+        <div class="ent-row">
+          <a class="ent-btn" href="${esc(downloadUrl)}" target="_blank" rel="noopener">Abrir en el teléfono</a>
+          ${deliveryUrl ? '<button class="ent-btn" id="entCopy" type="button">Copiar mi enlace</button>' : ''}
+          ${/@gmail\.com$/i.test(email || '') ? '<a class="ent-btn" href="https://mail.google.com" target="_blank" rel="noopener">Abrir Gmail</a>' : ''}
+        </div>`;
+      $('#entCopy')?.addEventListener('click', async e => {
+        try { await navigator.clipboard.writeText(deliveryUrl); e.target.textContent = '✓ Enlace copiado'; }
+        catch { $('#entMsg').textContent = deliveryUrl; }
+      });
+    } else {
+      gate.innerHTML = '<button class="ent-locked" type="button" disabled>🔒 DESCARGAR MI LIBRO</button>' +
+        '<p class="ent-status">Tu enlace está dentro del grupo: toca el botón verde, únete a los estudiantes y vuelve aquí; tu descarga se desbloquea sola.</p>';
+    }
+  };
+  paintGate();
+  $('#entWa')?.addEventListener('click', () => {
+    try { sessionStorage.setItem('kelo-wa-joined', '1'); } catch { /* sin storage: desbloquea igual abajo */ }
+    // Breve espera para que WhatsApp abra; al volver, ya está desbloqueado.
+    setTimeout(paintGate, 1200);
   });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) paintGate(); });
   $('#entFix')?.addEventListener('click', () => {
     c.classList.remove('show'); if (form) { form.style.display = ''; $('#email')?.focus();
       form.scrollIntoView({behavior:'smooth'}); }
@@ -168,7 +188,7 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
         body:JSON.stringify({email, book:book.slug}), signal:AbortSignal.timeout(12000)});
       const d = await r.json().catch(() => ({}));
       msg.textContent = d.message || 'Anotado. Revisa tu bandeja en unos minutos.';
-    } catch { msg.textContent = 'El servidor está despertando; tu libro sigue aquí arriba. Inténtalo en un minuto.'; }
+    } catch { msg.textContent = 'El servidor está despertando. Inténtalo en un minuto; tu paso al grupo sigue aquí arriba.'; }
   });
   c.querySelectorAll('[data-book]').forEach(btn => btn.addEventListener('click', () => {
     current = BOOKS[btn.dataset.book];
@@ -260,7 +280,7 @@ async function openDeliveryToken(token) {
     c.innerHTML = `<div class="envelope" aria-hidden="true">📚</div>
       <h2 class="serif" style="font-size:34px;margin:10px 0">${invalid ? 'Este enlace ya no es válido' : 'El servidor está despertando'}</h2>
       <p class="ent-status">${invalid ? esc(e.message)
-        : 'Tu enlace es correcto, pero el servidor tardó demasiado en responder. Espera un minuto y recarga esta página, o pide tu libro otra vez gratis aquí abajo: llega al instante.'}</p>
+        : 'Tu enlace es correcto, pero el servidor tardó demasiado en responder. Espera un minuto y recarga esta página, o pide tu libro otra vez gratis aquí abajo.'}</p>
       <button class="ent-dl" type="button" id="entAgain">PEDIR MI LIBRO GRATIS</button>`;
     $('#entAgain')?.addEventListener('click', () => {
       c.classList.remove('show');
@@ -274,7 +294,6 @@ paintForm();
 wireForm();
 const token = params.get('entrega');
 if (token) openDeliveryToken(token);
-else if (params.get('libro') && BOOKS[params.get('libro')]) {
-  // Llegó desde un video o una página de libro: directo al formulario.
-  setTimeout(() => $('#leadForm')?.scrollIntoView({behavior:'smooth', block:'center'}), 350);
-}
+// Sin ?entrega no se hace scroll aquí: la guía UX de index.html (auto-scroll
+// suave y lento hasta el formulario, cancelable por la persona) es la única
+// dueña de ese movimiento; dos scrolls compitiendo se sentían bruscos.
