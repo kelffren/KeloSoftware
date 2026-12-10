@@ -259,3 +259,8 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## Time Rush PvP · Combat Interaction Engine (2026-12-10 UTC)
 - Modalidad `combat` junto a battle/race: cada acierto es un golpe. Motor puro `src/pvp/combat-engine.mjs` (copia idéntica en `site/academy/time-rush/combat-engine.mjs` para el Combat Lab, paridad testeada), tablero cliente `site/academy/time-rush/combat.mjs` + `combat.css`, sala autoritativa en `src/pvp/engine.mjs`, rutas `GET /pvp-api/capabilities` y `POST /pvp-api/rooms/:id/combat-action` en `src/pvp/http.mjs`, bot en `src/pvp/bot.mjs`.
 - Blueprint: `docs/blueprints/TIMERUSH-COMBAT-INTERACTION-ENGINE.md`. Combat Lab: `?combat-lab=1` (no enlazado). Pages puede publicar antes que Render: sin capacidad `combat`, el cliente cae al duelo clásico.
+
+## Kelffren escena fondo fijo (2026-12-10 UTC)
+- `site/assets/kelffren-escena/`: activos v1 idle/saluda/piensa/celebra (540×720 MP4), poster, `scene-player.mjs/css` y README. Doble buffer, regreso a idle, reduced-motion, pausa fuera de pantalla y preload lazy.
+- Consumidores no-PvP: `site/lingo/companion.mjs`, `site/word-rush/index.html` (copia en línea por HTML autónomo) y `site/academy/time-rush/kelffren.mjs` (capa DOM; cerebro/líneas y catálogo alfa se conservan porque PvP importa `KF_BASE`).
+- Login no consume esta carpeta; PvP/luchadores/backend no se modifican en esta extensión. Prueba: `tests/kelffren-escena.test.mjs`.

@@ -88,8 +88,8 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
    (overflow visible). En Inicio es HÉROE (~336px); en rondas ~152px y se
    sale por arriba de la tarjeta, sin tapar la palabra jamás. */
 .stage{display:flex;align-items:flex-end;gap:12px;margin:18px 0 8px}
-.kelffren{display:block;position:relative;overflow:visible;width:126px;height:168px;flex:0 0 126px;animation:bob 2.4s ease-in-out infinite,kfIn .38s ease both;transform-origin:50% 90%}
-.kelffren .kf-media{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;transform:translateY(var(--kf-y,0%)) scale(var(--kf-s,1));transform-origin:50% 100%}
+.kelffren{display:block;position:relative;overflow:hidden;width:126px;height:168px;flex:0 0 126px;border-radius:18px;background:#EFE3D2;box-shadow:0 10px 24px rgba(31,27,10,.14);animation:kfIn .38s ease both}
+.kelffren .kf-scene-poster,.kelffren .kf-scene-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}.kelffren .kf-scene-video{opacity:0;transition:opacity .18s ease}.kelffren .kf-scene-video.is-active{opacity:1}
 .kelffren .kf-still{height:94%}
 @keyframes kfIn{from{opacity:0;transform:scale(.94)}}
 .stage.hero{display:block;position:relative;height:332px;margin:14px -8px 2px}
@@ -550,14 +550,12 @@ function flyXP(txt,x,y){ const d=document.createElement('div'); d.className='fly
 // resultado con datos reales de la partida (kfResultComment), acompaña
 // mientras piensas y bosteza si pasan ~20 s sin tocar nada en partida.
 // Diseño espejo de site/academy/time-rush/kelffren.mjs (allí es módulo; aquí
-// va en línea porque este HTML es autónomo). PACK ALFA (2026-12-10): el
-// personaje viene SIN fondo (alfa real) desde ../assets/kelffren-alfa/ —
-// fuera la máscara CSS. Chrome/Android: WebM VP9 con alfa (videos/);
-// Safari/iOS (no renderiza el alfa en <video>): WebP animado lite como
-// <img> (videos-lite/); respaldo y reduced-motion: póster lite fijo.
-// Expresiones fijas: expresiones-lite/. Si un medio no puede reproducirse
-// (autoplay bloqueado, ahorro de datos), queda el póster y el juego sigue.
-const KF_BASE='../assets/kelffren-alfa/';
+// va en línea porque este HTML es autónomo). ESCENA FONDO FIJO aprobada: idle/saluda/piensa/celebra en
+// ../assets/kelffren-escena/, doble buffer MP4 en todos los navegadores;
+// respaldo y reduced-motion: póster del primer fotograma.
+const KF_BASE='../assets/kelffren-escena/';
+const KF_SCENE={idle:'kelffren-idle-escena-v1.mp4',saluda:'kelffren-saluda-escena-v1.mp4',piensa:'kelffren-piensa-escena-v1.mp4',celebra:'kelffren-celebra-escena-v1.mp4'};
+const KF_POSTER=KF_BASE+'kelffren-escena-poster-v1.webp';
 // clip = nombre en el pack alfa (idle → idle-loop); scale/y compensan el aire
 // del encuadre alfa (origen 50% 100%): la presencia no se encoge y gorro y
 // zapatos quedan completos (celebra/campeon traen más aire: y los apoya).
@@ -656,35 +654,48 @@ function kfResultComment(st){ st=st||{};
 function kfNorm(st){ return KF_STATES[st]?st:(KF_ALIAS[st]||'idle'); }
 function kfLine(st){ const L=KF_LINES[st]||[]; if(!L.length)return '';
   kfLineIdx[st]=(kfLineIdx[st]||0)+1; return L[(kfLineIdx[st]-1)%L.length]; }
-// Reproductor alfa: WebM solo si el navegador lo reproduce Y no es
-// Safari/iOS (allí el alfa del <video> no se renderiza: va el WebP animado
-// lite como <img>, que hace loop nativo). reduced-motion → póster fijo.
-function kfUseWebm(ua,canPlay){ const u=ua||'';
-  const safari=/iP(hone|ad|od)/.test(u)||(/Safari/.test(u)&&!/Chrome|Chromium|CriOS|Edg|OPR/.test(u));
-  return !safari&&!!canPlay; }
-let kfWebmCache=null;
-function kfEnv(){ if(kfWebmCache===null){ let canPlay='';
-    try{ const v=document.createElement('video'); canPlay=v.canPlayType?v.canPlayType('video/webm; codecs="vp9"'):''; }catch(e){}
-    kfWebmCache=kfUseWebm((typeof navigator!=='undefined'&&navigator.userAgent)||'',canPlay); }
-  let reduced=false;
-  try{ reduced=!!matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-  return {webm:kfWebmCache,reduced}; }
-function kfAsset(st){ const a=KF_STATES[st]||KF_STATES.idle; const env=kfEnv();
-  if(!a.clip)return {kind:'image',src:KF_BASE+'expresiones-lite/kelffren-'+st+'.webp',
-    poster:KF_BASE+'videos-lite/kelffren-idle-loop-poster.webp',scale:1,y:3};
-  const poster=KF_BASE+'videos-lite/kelffren-'+a.clip+'-poster.webp';
-  if(env.reduced)return {kind:'poster',src:poster,poster,scale:a.scale,y:a.y};
-  if(env.webm)return {kind:'video',src:KF_BASE+'videos/kelffren-'+a.clip+'-alfa.webm',poster,scale:a.scale,y:a.y};
-  return {kind:'anim',src:KF_BASE+'videos-lite/kelffren-'+a.clip+'-alfa.webp',poster,scale:a.scale,y:a.y}; }
-function kfMedia(st){ const a=kfAsset(st);
-  const style=' style="--kf-s:'+a.scale+';--kf-y:'+a.y+'%"';
-  if(a.kind==='video')return '<video class="kf-media"'+style+' src="'+a.src+'" poster="'+a.poster
-    +'" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>';
-  if(a.kind==='anim')return '<img class="kf-media"'+style+' src="'+a.src+'" alt="Kelffren" decoding="async"'
-    +' data-kf-anim="'+a.src+'" data-kf-poster="'+a.poster+'"'
-    +' onerror="this.onerror=null;this.src=\''+a.poster+'\'">';
-  return '<img class="kf-media'+(a.kind==='image'?' kf-still':'')+'"'+style+' src="'+a.src
-    +'" alt="Kelffren" decoding="async" onerror="this.onerror=null;this.src=\''+a.poster+'\'">'; }
+// Reproductor escena fondo fijo (copia en línea del compartido porque este
+// HTML es autónomo): doble buffer MP4, poster, muted/playsinline, regreso
+// a idle y throttle para no celebrar/pensar en cada microacción.
+let kfVisual='idle'; const kfSceneAt={};
+function kfSceneFor(st){
+  if(st==='saludo')return 'saluda';
+  if(['celebra','campeon','baile','corazon','orgulloso','fuego','risa'].includes(st))return 'celebra';
+  if(['piensa','anima','triste','preocupado','concentrado','escucha','senala','sorprendido','apura','determinado','cansado','explica'].includes(st))return 'piensa';
+  return 'idle';
+}
+function kfGatedScene(st){
+  const next=kfSceneFor(st); if(next==='idle')return next;
+  const now=Date.now(), cd=next==='saluda'?20000:next==='piensa'?12000:9000;
+  if(kfSceneAt[next]&&now-kfSceneAt[next]<cd)return kfVisual===next?'idle':kfVisual;
+  kfSceneAt[next]=now; return next;
+}
+function kfReduced(){ try{return !!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;} }
+function kfMedia(st){
+  return '<img class="kf-scene-poster" src="'+KF_POSTER+'" alt="" aria-hidden="true">'
+    +'<video class="kf-scene-video" muted playsinline preload="none" poster="'+KF_POSTER+'" aria-hidden="true"></video>'
+    +'<video class="kf-scene-video" muted playsinline preload="none" poster="'+KF_POSTER+'" aria-hidden="true"></video>';
+}
+function kfSceneSet(d,visual){
+  if(!d)return; kfVisual=visual; d.dataset.sceneState=visual;
+  const vids=d.querySelectorAll?[...d.querySelectorAll('video.kf-scene-video')]:[]; if(vids.length<2)return;
+  if(kfReduced()){ vids.forEach(v=>{v.pause();v.classList.remove('is-active');}); return; }
+  const active=vids.findIndex(v=>v.classList.contains('is-active'));
+  const nextIdx=active<0?0:1-active, incoming=vids[nextIdx], outgoing=vids[active];
+  const src=KF_BASE+KF_SCENE[visual];
+  incoming.loop=visual==='idle'; incoming.muted=true; incoming.playsInline=true; incoming.preload='auto';
+  if(incoming.dataset.src!==src){ incoming.dataset.src=src; incoming.src=src; incoming.load(); }
+  incoming.currentTime=0;
+  incoming.onended=()=>{ if(kfVisual!=='idle')kfSceneSet(d,'idle'); };
+  let done=false; const swap=()=>{ if(done||!d.isConnected)return; done=true;
+    const pr=incoming.play&&incoming.play(); if(pr&&pr.catch)pr.catch(()=>{});
+    incoming.classList.add('is-active'); if(outgoing&&outgoing!==incoming){outgoing.classList.remove('is-active');outgoing.pause();}
+    clearTimeout(d._kfReturnT); if(visual!=='idle')d._kfReturnT=setTimeout(()=>kfSceneSet(d,'idle'),4450);
+  };
+  if(incoming.readyState>=2)swap(); else { incoming.addEventListener('canplay',swap,{once:true}); setTimeout(swap,750); }
+  kfObserve(incoming);
+}
+function kfMountScene(){ const d=document.getElementById('daniel'); if(!d||d.dataset.mountedState===kfState)return; d.dataset.mountedState=kfState; kfSceneSet(d,kfGatedScene(kfState)); }
 function kfArmRelax(){ clearTimeout(kfRelaxT);
   if(KF_QUESTION_STATES.includes(kfState))kfRelaxT=setTimeout(()=>{ if(KF_QUESTION_STATES.includes(kfState))kfSet('idle'); },4200); } // el momento de pregunta pasó: a respirar
 let kfIO=null;
@@ -699,9 +710,9 @@ function kfSet(st){
   clearTimeout(kfTristeT);
   if(kfState==='triste')kfTristeT=setTimeout(()=>{ if(kfState==='triste')kfSet('anima'); },1600); // tristeza breve: le duele y enseguida anima
   const d=document.getElementById('daniel'); if(!d)return;
-  d.dataset.state=kfState; d.innerHTML=kfMedia(kfState);
-  const v=d.querySelector('video');
-  if(v){ const pr=v.play&&v.play(); if(pr&&pr.catch)pr.catch(()=>{}); kfObserve(v); }
+  d.dataset.state=kfState; d.dataset.mountedState=kfState;
+  if(!d.querySelector('video.kf-scene-video'))d.innerHTML=kfMedia(kfState);
+  kfSceneSet(d,kfGatedScene(kfState));
   const line=kfLine(kfState); // la burbuja dice la línea de la reacción, rotando variantes
   if(line){ const b=document.querySelector('.stage .bubble');
     if(b&&b.firstChild&&b.firstChild.nodeType===3)b.firstChild.textContent=line; }
@@ -711,6 +722,7 @@ function kfSay(st,line){ kfSet(st); // comentario del compañero: estado + texto
   if(b&&b.firstChild&&b.firstChild.nodeType===3)b.firstChild.textContent=line; }
 function daniel(mood){ // nombre histórico de la función; pinta a Kelffren ANIMADO en el estado dado
   kfState=kfNorm(mood||'idle'); kfMarkUsed(kfState); kfArmRelax();
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(kfMountScene);
   return '<span class="kelffren" id="daniel" data-state="'+kfState+'">'+kfMedia(kfState)+'</span>';
 }
 function stage(mood,line,small){
@@ -731,13 +743,10 @@ function reactCorrect(fast){ kfFailStreak=0; reactPool(fast?'combo':'acierto'); 
 // Precarga perezosa por pools: tras la primera interacción bajan solo los
 // clips núcleo; el resto se calienta cuando su momento se acerca (kfWarm).
 const kfWarmed={};
-function kfWarm(names){ for(const n of names||[]){
-  const states=KF_POOLS[n]||[n];
-  for(const st of states){ if(!KF_STATES[st]||kfWarmed[st])continue; kfWarmed[st]=1;
-    const a=kfAsset(st); // calienta SOLO el formato que usará este navegador
-    if(a.kind==='video'){ const l=document.createElement('link'); l.rel='preload'; l.as='video'; l.href=a.src; document.head.appendChild(l);
-      const im=new Image(); im.src=a.poster; }
-    else { const im=new Image(); im.src=a.src; } } } }
+function kfWarm(names){ const d=document.getElementById('daniel'); if(!d)return;
+  const free=(d.querySelectorAll?[...d.querySelectorAll('video.kf-scene-video')]:[]).find(v=>!v.classList.contains('is-active')); if(!free)return;
+  for(const n of names||[]){ const visual=kfSceneFor(n); if(kfWarmed[visual]||visual===kfVisual)continue; kfWarmed[visual]=1;
+    free.preload='metadata'; free.dataset.src=KF_BASE+KF_SCENE[visual]; free.src=free.dataset.src; free.load(); break; } }
 // Modo Compañero en partida: ~20 s sin tocar nada → bosteza; luego, a respirar.
 function kfCompanionArm(on){ kfCompanionOn=!!on; kfLastAct=Date.now(); }
 setInterval(()=>{ if(!kfCompanionOn)return;
@@ -749,11 +758,10 @@ document.addEventListener('pointerdown',()=>{ kfLastAct=Date.now(); });
 // Safari se cambia por su póster y vuelve al regresar).
 document.addEventListener('visibilitychange',()=>{ const v=document.querySelector('#daniel video');
   if(v){ if(document.hidden)v.pause(); else { const pr=v.play&&v.play(); if(pr&&pr.catch)pr.catch(()=>{}); } }
-  const im=document.querySelector('#daniel img[data-kf-anim]');
-  if(im)im.src=document.hidden?im.dataset.kfPoster:im.dataset.kfAnim; });
+});
 // Precarga inteligente: solo el clip del estado actual al entrar; el resto
 // baja en segundo plano tras la primera interacción del jugador.
-document.addEventListener('pointerdown',()=>{ kfWarm(['piensa','celebra','apura','anima']); },{once:true});
+document.addEventListener('pointerdown',()=>{ kfWarm(['saludo','piensa','celebra']); },{once:true});
 // ---- Utilidades ----
 function shuffle(a){ return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
 function others(w,n){ return shuffle(W.filter(x=>x!==w)).slice(0,n||3); }
@@ -1179,5 +1187,5 @@ home();
 // El primer video ya viene con autoplay; lo registramos en el observador de
 // visibilidad para pausarlo fuera de pantalla (en los renders siguientes lo
 // hace kfSet al crear cada video).
-{ const kv=document.querySelector('#daniel video'); if(kv)kfObserve(kv); }
+kfMountScene();
 </script></body></html>

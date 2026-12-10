@@ -717,3 +717,9 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: jugadores PvP; valor = la batalla se lee de un vistazo y se siente física (retención y revancha); coste $0, sin cambios de acceso/precio. KPI: veredicto del fundador en iPhone y revanchas por partida.
 - Límites: evidencia en Chromium headless, no iPhone físico; el backend nuevo necesita redeploy en Render (`kelo-software-inbox`) para vivirse en producción — sin él, el cliente pinta la barra con la diferencia pero el evento no llega del servidor.
 - Próximo paso: revisión y merge del fundador, redeploy en Render y su prueba en iPhone dentro de la app.
+
+## 2026-12-10 UTC · Kelffren escena fondo fijo en apps (Muse)
+- Decisión del fundador: el login se queda como está («no lo tocamos»); extender la escena completa aprobada (idle/saluda/piensa/celebra, mismo fondo/pose) a KeloLingo, Word Rush y Time Rush no-PvP. PvP/luchadores/backend fuera de alcance.
+- Implementación: activos versionados y reproductor compartido doble buffer en `site/assets/kelffren-escena/` (poster primer fotograma, muted/playsinline, reduced-motion, pausa fuera de pantalla, reacciones lazy y throttle). KeloLingo saluda al entrar/iniciar lección, piensa en fallo/espera y celebra en racha/final; Word/Time conservan cerebro/líneas y mapean eventos reales a los 4 clips sin celebrar en cada microacción.
+- Economía/constitución: comprador estudiante Academy; valor presencia viva/retención; coste $0 nuevo en Pages; sin cambios de acceso/precio/cobros ni pérdida de edición gratuita. KPI: veredicto iPhone del fundador, finalización y regresos. Riesgo: peso si se precarga todo (mitigado lazy) y micro-pop de textura del loop ya aceptado en la prueba.
+- Ledger: `20261210-muse-kelffren-escena-apps-01`, PR #232. Evidencia y estado final en el evento FINISH del ledger.

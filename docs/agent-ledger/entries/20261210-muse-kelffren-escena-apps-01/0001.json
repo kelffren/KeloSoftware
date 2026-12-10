@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "task": "20261210-muse-kelffren-escena-apps-01",
+  "seq": 1,
+  "time": "2026-12-10T17:27:36.267028Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/kelffren-escena-apps-01",
+  "base": "c4c9d2387b428079ece4935a347e6c81b0a4620a",
+  "summary": "Extender escena completa Kelffren fondo fijo aprobada a KeloLingo, Word Rush y Time Rush no-PvP; login y PvP intocables.",
+  "paths": [
+    "site/assets/kelffren-escena/",
+    "site/lingo/companion.mjs",
+    "site/lingo/kelolingo.css",
+    "site/lingo/index.html",
+    "site/word-rush/index.html",
+    "site/academy/time-rush/kelffren.mjs",
+    "site/academy/time-rush/ui-apple.css",
+    "site/academy/time-rush/index.html",
+    "tests/kelffren-escena.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-escena-apps-01/"
+  ],
+  "changes": [
+    "Autorización del fundador registrada en chat: login como está, extender a las otras apps.",
+    "Activos aprobados idle/saluda/piensa/celebra 540x720 se versionarán con reproductor compartido doble buffer."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar reproductor compartido, integrar superficies, probar local y publicar PR."
+}

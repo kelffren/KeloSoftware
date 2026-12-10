@@ -47,10 +47,16 @@
 // por estado compensa el aire del encuadre alfa: presencia intacta, gorro y
 // zapatos completos (el contenedor no recorta).
 // Prueba: node --test tests/kelffren-reacciones.test.mjs
+// ESCENA FONDO FIJO (2026-12-10): la capa DOM no-PvP usa la escena completa
+// aprobada (idle/saluda/piensa/celebra, doble buffer). El cerebro lógico y
+// el catálogo alfa se conservan para líneas/pools y para PvP, que importa
+// KF_BASE y NO se toca en esta extensión.
 
 /** Base compartida desde site/academy/time-rush/ hasta site/assets/.
  *  OJO: pvp-kelffren.mjs importa KF_BASE para sus luchadores
  *  (KF_BASE + 'fighters/'): NO debe apuntar al pack alfa o el PvP 404. */
+import { createKelffrenScene, sceneStateFor, reactionAllowed } from '../../assets/kelffren-escena/scene-player.mjs';
+export const KF_SCENE_BASE = '../../assets/kelffren-escena/';
 export const KF_BASE = '../../assets/';
 /** Base del pack alfa del compañero (clips y expresiones sin fondo). */
 export const KF_ALFA_BASE = KF_BASE + 'kelffren-alfa/';
@@ -303,6 +309,25 @@ const mounts = new Set();
 let relaxTimer = 0, tristeTimer = 0;
 let io = null;
 let lastActivity = Date.now(), companionOn = false, idleWatchStarted = false;
+let visualState = 'idle';
+const lastSceneAt = {};
+function visualFor(state, event = '', ctx = {}) {
+  if (event === 'enter' || event === 'mapa') return 'saluda';
+  if (['win', 'logro', 'racha'].includes(event)) return 'celebra';
+  if (event === 'correct') return (ctx.fast || (ctx.combo || 0) >= 3) ? 'celebra' : 'idle';
+  if (['wrong', 'timeout', 'slow', 'lose', 'lowtime', 'boss'].includes(event)) return 'piensa';
+  if (event === 'question') return (ctx.combo || 0) >= 3 ? 'celebra' : 'piensa';
+  return sceneStateFor(state);
+}
+function gatedVisual(next, event) {
+  if (next === 'idle') return next;
+  const now = Date.now();
+  const cooldown = next === 'saluda' ? 20000 : next === 'piensa' ? 12000 : 9000;
+  const force = ['win', 'logro'].includes(event);
+  if (!force && !reactionAllowed(lastSceneAt[next] || 0, now, cooldown)) return visualState === next ? 'idle' : visualState;
+  lastSceneAt[next] = now;
+  return next;
+}
 
 function sharedIO() {
   if (io || typeof IntersectionObserver === 'undefined') return io;
@@ -316,31 +341,16 @@ function sharedIO() {
   return io;
 }
 
-function renderMount(m, state) {
-  const a = kfAsset(state, m.base);
+function renderMount(m, state, event = '', ctx = {}) {
   m.el.dataset.state = state;
-  m.el.replaceChildren();
-  m.video = null; m.anim = null;
-  const putScale = el => { el.style.setProperty('--kf-s', a.scale); el.style.setProperty('--kf-y', a.y + '%'); };
-  if (a.kind === 'video') {
-    const v = document.createElement('video');
-    v.className = 'kf-media'; putScale(v);
-    v.src = a.src; v.poster = a.poster;
-    v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-    v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', '');
-    v.preload = 'auto'; v.setAttribute('aria-hidden', 'true');
-    m.el.append(v); m.video = v;
-    const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); // si el autoplay se bloquea, queda el póster
-    const obs = sharedIO(); if (obs) obs.observe(v);
-  } else { // anim (WebP lite Safari), poster (reduced-motion) o expresión fija
-    const img = document.createElement('img');
-    img.className = 'kf-media' + (a.kind === 'image' ? ' kf-still' : '');
-    img.src = a.src; img.alt = ''; img.decoding = 'async'; putScale(img);
-    img.onerror = () => { img.onerror = null; img.src = a.poster; }; // respaldo final: póster lite
-    if (a.kind === 'anim') m.anim = { img, src: a.src, poster: a.poster };
-    m.el.append(img);
+  if (!m.scene) {
+    m.scene = createKelffrenScene(m.el, { base: KF_SCENE_BASE, initial: visualState });
   }
-  if (m.lineEl && !m.sticky) { // burbuja breve junto al personaje (en partida)
+  const nextVisual = gatedVisual(visualFor(state, event, ctx), event);
+  visualState = nextVisual;
+  if (m.scene) m.scene.set(nextVisual);
+  m.el.dataset.sceneState = nextVisual;
+  if (m.lineEl && !m.sticky) {
     const lines = KF_LINES[state] || [];
     if (lines.length) {
       m.lineEl.textContent = lines[m.lineIdx % lines.length]; m.lineIdx++;
@@ -359,13 +369,13 @@ function renderMount(m, state) {
  */
 export function mountKelffren(el, { base = KF_ALFA_BASE, lineEl = null, sticky = false } = {}) {
   if (!el) return null;
-  const m = { el, base, lineEl, sticky, lineIdx: 0, lineT: 0, video: null, anim: null };
+  const m = { el, base, lineEl, sticky, lineIdx: 0, lineT: 0, video: null, anim: null, scene: null };
   mounts.add(m);
   renderMount(m, brain.state);
   return {
     set: s => kelffrenSet(s),
     get state() { return brain.state; },
-    unmount() { mounts.delete(m); },
+    unmount() { if (m.scene) m.scene.destroy(); mounts.delete(m); },
   };
 }
 
@@ -377,10 +387,10 @@ export function kelffrenSet(state) {
   return state;
 }
 
-function applyState(state) {
+function applyState(state, event = '', ctx = {}) {
   lastActivity = Date.now();
   clearTimeout(relaxTimer); clearTimeout(tristeTimer);
-  for (const m of mounts) renderMount(m, state);
+  for (const m of mounts) renderMount(m, state, event, ctx);
   if (KF_QUESTION_STATES.includes(state)) { // el clip/momento dura ~4 s: si nadie responde, vuelve a respirar
     relaxTimer = setTimeout(() => { const r = brain.event('clip-ended'); if (r.state !== state) applyState(r.state); }, 4200);
   }
@@ -395,7 +405,7 @@ function applyState(state) {
  */
 export function kelffrenEvent(name, ctx = {}) {
   const r = brain.event(name, ctx);
-  applyState(r.state);
+  applyState(r.state, name, ctx);
   warmForEvent(name);
   return r;
 }
@@ -437,48 +447,26 @@ export function kelffrenCompanion(on) {
 // (piensa/celebra/apura/anima); el resto se calienta cuando su pool se acerca
 // (kelffrenWarm) y queda cacheado. Los pósters (ligeros) se piden al montar.
 const warmed = new Set();
-function warmAsset(state, base) {
-  if (!KF_STATES[state] || warmed.has(state)) return; warmed.add(state);
-  const a = kfAsset(state, base); // calienta SOLO el formato de este navegador
-  if (a.kind === 'video') {
-    const l = document.createElement('link');
-    l.rel = 'preload'; l.as = 'video'; l.href = a.src;
-    document.head.append(l);
-    const img = new Image(); img.src = a.poster;
-  } else {
-    const img = new Image(); img.src = a.src;
-  }
+function warmAsset(state) {
+  const visual = sceneStateFor(state);
+  if (warmed.has(visual)) return; warmed.add(visual);
+  for (const m of mounts) if (m.scene) m.scene.preload([visual]);
 }
-/** Calienta (precarga) los assets de unos estados o pools, sin mostrar nada. */
-export function kelffrenWarm(names, base = KF_ALFA_BASE) {
+/** Calienta reacciones de la escena sin mostrar nada (buffer libre). */
+export function kelffrenWarm(names) {
   if (typeof document === 'undefined') return;
   for (const n of names || []) {
-    if (KF_POOLS[n]) for (const st of KF_POOLS[n]) warmAsset(st, base);
-    else warmAsset(n, base);
+    if (KF_POOLS[n]) for (const st of KF_POOLS[n]) warmAsset(st);
+    else warmAsset(n);
   }
 }
-const WARM_ON_EVENT = { question: ['fallo', 'timeout'], correct: ['victoria', 'logro'], boss: ['victoria'] };
+const WARM_ON_EVENT = { question: ['piensa', 'celebra'], correct: ['celebra'], boss: ['celebra'] };
 function warmForEvent(name) {
-  const pools = WARM_ON_EVENT[name];
-  if (pools) kelffrenWarm(pools);
+  const states = WARM_ON_EVENT[name];
+  if (states) kelffrenWarm(states);
 }
-
 let preloaded = false;
-export function kelffrenPreload(base = KF_ALFA_BASE) {
+export function kelffrenPreload() {
   if (preloaded || typeof document === 'undefined') return; preloaded = true;
-  for (const st of ['piensa', 'celebra', 'apura', 'anima']) warmAsset(st, base);
-}
-
-// Con la pestaña oculta, ningún clip sigue quemando batería (el WebP
-// animado de Safari se cambia por su póster y vuelve al regresar).
-if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    for (const m of mounts) {
-      if (m.video) {
-        if (document.hidden) m.video.pause();
-        else { const p = m.video.play && m.video.play(); if (p && p.catch) p.catch(() => {}); }
-      }
-      if (m.anim) m.anim.img.src = document.hidden ? m.anim.poster : m.anim.src;
-    }
-  });
+  kelffrenWarm(['saluda', 'piensa', 'celebra']);
 }

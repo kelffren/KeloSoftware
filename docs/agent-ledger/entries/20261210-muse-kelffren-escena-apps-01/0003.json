@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "task": "20261210-muse-kelffren-escena-apps-01",
+  "seq": 3,
+  "time": "2026-12-10T17:45:31.131Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "970fdea480d7e5f5d81271aeed99fd4ab939f61045e2e03c0c8ac5096d5fb325",
+  "branch": "agent/muse/kelffren-escena-apps-01",
+  "base": "c4c9d2387b428079ece4935a347e6c81b0a4620a",
+  "summary": "Escena fondo fijo extendida a KeloLingo, Word Rush y Time Rush no-PvP; login y PvP intactos.",
+  "paths": [
+    "site/assets/kelffren-escena/README.md",
+    "site/assets/kelffren-escena/scene-player.mjs",
+    "site/assets/kelffren-escena/scene-player.css",
+    "site/assets/kelffren-escena/kelffren-idle-escena-v1.mp4",
+    "site/assets/kelffren-escena/kelffren-saluda-escena-v1.mp4",
+    "site/assets/kelffren-escena/kelffren-piensa-escena-v1.mp4",
+    "site/assets/kelffren-escena/kelffren-celebra-escena-v1.mp4",
+    "site/assets/kelffren-escena/kelffren-escena-poster-v1.webp",
+    "site/lingo/companion.mjs",
+    "site/lingo/kelolingo.css",
+    "site/lingo/index.html",
+    "site/word-rush/index.html",
+    "site/academy/time-rush/kelffren.mjs",
+    "site/academy/time-rush/ui-apple.css",
+    "site/academy/time-rush/index.html",
+    "tests/kelffren-escena.test.mjs",
+    "tests/kelolingo.test.mjs",
+    "tests/kelffren-reacciones.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-escena-apps-01/"
+  ],
+  "changes": [
+    "Reproductor compartido doble buffer + activos v1/poster.",
+    "Mapeo eventos con throttle; cerebro/líneas/progreso/audio intactos.",
+    "Tests de regresión actualizados a escena; capturas Chromium 390x844 locales.",
+    "Main e75d1d8 (Combat PvP) incorporado por merge; solapes docs/Time index reconciliados conservando Combat.",
+    "PR #232 diff verificado: 23 archivos, sin login ni PvP/backend.",
+    "CI: smoke/Agent Ledger con fallos preexistentes idénticos en PR #233 ya mergeado (academy/shared y evento histórico 20261206), no introducidos por este diff."
+  ],
+  "undone": [
+    "Pack alfa deja de ser la capa visual en las tres superficies no-PvP; se conserva catálogo/base para PvP."
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/kelffren-escena.test.mjs tests/kelolingo.test.mjs tests/kelffren-reacciones.test.mjs",
+      "result": "PASS",
+      "evidence": "17/17 node tests + KeloLingo 30/30; Chromium local saluda activo readyState 4 en las tres apps"
+    },
+    {
+      "command": "Chromium local 390x844: KeloLingo, Word Rush, Time Rush",
+      "result": "PASS",
+      "evidence": "saluda activo readyState 4, muted/playsinline, sin overflow tras ajuste Time; capturas en workspace evidence"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Merge PR #232, verificar Pages/assets/blobs post-merge; prueba física iPhone del fundador."
+}
