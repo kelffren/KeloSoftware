@@ -481,3 +481,11 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: estudiantes e invitados; valor = menos fricción para entrar y volver → más partidas completadas y revanchas; KPI finalización de invitaciones, partidas por jugador, retorno.
 - Prueba: suites PvP 50/50 (38 previas intactas + 12 nuevas de exp.mjs).
 - Próximo paso: paquete de 80 mejoras de DIVERSIÓN en la batalla (pedido del fundador a continuación); el mismo Manual Deploy de Render pendiente lo activa todo.
+
+## 2026-12-10 — PvP: 80 mejoras de DIVERSIÓN en la batalla (Muse)
+- Tarea: tercer paquete de 80 pedido por el fundador — diversión dentro de la partida, sin repetir intensidad (Batalla a muerte) ni experiencia. Catálogo en `docs/KELO-TIME-RUSH.md`: las 80 implementadas.
+- Cambio (servidor manda): poderes ganados SOLO por saber (Escudo que se arma con botón, ×2 siguiente, 50/50, Segunda oportunidad, Lupa, Repetir audio; máx. 2, visibles para el rival, ninguno ataca al rival); eventos sorpresa simétricos por semilla de sala (Pregunta de Oro ×3, Ronda Relámpago, Espejo justo — fallar no cuenta error y la lectura lee la correcta real —, Cadena, Pregunta Gigante, Niebla de escucha ×2, Doble o Nada opcional de puntos); JEFE FINAL compartido los últimos 15 s (HP 600, daño = puntos, +150 al mayor daño, sin castigo si escapa); reacciones rápidas 😤🔥👏😅 con cooldown, grito de guerra en el VS, títulos de combate, premios de papel para AMBOS, pose de derrota elegida, temas día→noche, datos curiosos, pack de sonidos WebAudio.
+- Adaptaciones honestas: con reloj compartido no hay «+3 s» individuales (perfectos ×3 dan 50/50); eventos de Carrera empiezan en el índice 20 para no contaminar el espejo de session.mjs; muerte súbita a cara descubierta (sin poderes ni eventos).
+- Comprador/valor/KPI: estudiantes e invitados; valor = ninguna batalla igual a otra → más partidas y revanchas; KPI partidas por sesión, uso de poderes, revanchas.
+- Prueba: suites PvP 75/75 (50 previas intactas + 25 nuevas de diversión).
+- Próximo paso: modo Práctica contra IA programada (pedido del fundador: rival virtual propio, $0, sin IA de pago); el mismo Manual Deploy de Render pendiente lo activa todo.

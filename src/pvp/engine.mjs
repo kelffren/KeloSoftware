@@ -48,6 +48,15 @@
 //       también la calcula y valida el servidor. El HUD del rival muestra
 //       puntaje, pregunta actual (qIndex) y fuego (fire).
 //
+// PAQUETE «DIVERSIÓN» (2026-12-10): sobre la batalla y la carrera se
+// monta la capa de juego de verdad — poderes que se ganan SOLO sabiendo
+// (usePower), eventos sorpresa simétricos por índice de mazo (calendario
+// determinista por semilla de sala), JEFE FINAL compartido en los últimos
+// 15 s, doble o nada opcional (gamble) y reacciones rápidas (react).
+// Todo lo que afecta a puntos lo sigue validando ESTE motor; la muerte
+// súbita se juega a cara descubierta (sin eventos ni poderes). El detalle
+// y el catálogo de las 80 mejoras: docs-fun-section.md.
+//
 // Uso mínimo:
 //   const engine = createPvpEngine({ corpus });       // corpus = items[]
 //   const { roomId, playerToken, inviteToken } = engine.createRoom('Ana');
@@ -81,7 +90,76 @@ export const PVP_DEFAULTS = Object.freeze({
     comboEvery: 5,       // cada 5 aciertos seguidos…
     comboBonus: 50,      // …50 puntos extra
   }),
+  // Paquete «DIVERSIÓN» (2026-12-10): poderes ganados sabiendo, eventos
+  // sorpresa SIMÉTRICOS y jefe final compartido. Todo lo valida el motor:
+  // el cliente solo pide («quiero usar…», «doble o nada») y pinta.
+  fun: Object.freeze({
+    perfectMs: 1400,          // acierto «perfecto» (como session.mjs, modo ≠ escucha)
+    powerBankMax: 2,          // poderes guardados a la vez, ni uno más
+    gamblePenalty: 50,        // doble o nada: el fallo resta 50 (con suelo en 0)
+    lightningWindowMs: 2000,  // ronda relámpago: acierto en <2 s vale ×2
+    bossHp: 600,              // vida del JEFE FINAL compartido
+    bossWindowMs: 15 * 1000,  // entra en los últimos 15 s de la partida
+    bossBonus: 150,           // +150 al cierre para quien más daño le hizo
+    reactionCooldownMs: 3000, // reacciones rápidas: una cada 3 s como mucho
+    // Calendario de eventos por ÍNDICE de mazo (determinista por semilla).
+    // La carrera arranca más tarde a propósito: sus primeras 17 preguntas
+    // son el espejo exacto de session.mjs y no se contaminan; la batalla,
+    // más larga, recibe su primer evento en la pregunta 10.
+    battleEventsAt: Object.freeze([9, 19, 29]),
+    raceEventsAt: Object.freeze([19, 29, 39]),
+    // Orden de tipos para las pruebas (si es null, se baraja con la semilla).
+    eventTypes: null,
+  }),
 });
+
+/** Poderes que un jugador puede guardar y usar (jamás atacan al rival). */
+export const POWER_IDS = Object.freeze(['escudo', 'doble', 'cincuenta', 'lupa', 'segunda', 'comodin']);
+
+/** Eventos sorpresa del mazo: simétricos (mismo índice = mismo evento). */
+export const EVENT_TYPES = Object.freeze(['oro', 'relampago', 'espejo', 'cadena', 'gigante', 'niebla']);
+/** Cuántas preguntas dura cada evento (los demás duran solo la suya). */
+export const EVENT_SPANS = Object.freeze({ oro: 1, relampago: 3, espejo: 1, cadena: 5, gigante: 1, niebla: 1 });
+
+/** Reacciones rápidas permitidas (sin texto libre: imposible insultar). */
+export const REACTION_EMOJIS = Object.freeze(['😤', '🔥', '👏', '😅']);
+
+/** RNG determinista (mulberry32): misma semilla → mismo calendario siempre. */
+export function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Calendario de eventos de una sala: { [índice]: { type, span } }.
+ * Determinista por semilla: la misma semilla produce el mismo calendario
+ * en cualquier máquina, y como el evento depende del ÍNDICE del mazo, el
+ * rival vive exactamente el mismo evento al llegar a esa pregunta.
+ * `forcedTypes` (config de pruebas) fija el tipo de cada índice en orden.
+ */
+export function buildEventCalendar(seed, indices, deckSize, forcedTypes = null) {
+  const types = forcedTypes ? [...forcedTypes] : shuffled(EVENT_TYPES, mulberry32(seed >>> 0));
+  const cal = {};
+  (indices ?? []).forEach((idx, i) => {
+    if (idx < 0 || idx >= deckSize) return;
+    const type = types[i % types.length];
+    cal[idx] = { type, span: EVENT_SPANS[type] ?? 1 };
+  });
+  return cal;
+}
+
+/** Evento activo en un índice del mazo (teniendo en cuenta la duración). */
+export function eventAtIndex(calendar, qIndex) {
+  for (const [start, ev] of Object.entries(calendar ?? {})) {
+    const s = Number(start);
+    if (qIndex >= s && qIndex < s + ev.span) return { type: ev.type, start: s, span: ev.span };
+  }
+  return null;
+}
 
 /** Modalidades de sala válidas. Cualquier otra se rechaza con 400. */
 export const PVP_MODES = Object.freeze(['battle', 'race']);
@@ -155,7 +233,10 @@ function shuffled(list, rnd) {
 }
 
 const AVATARS = ['🦁', '🐯', '🦊', '🐺', '🦅', '🐉', '🦄', '🐼', '🦉', '🐙', '🚀', '⚡', '🔥', '🌟', '🎯', '🏆'];
-const AUTO_NAMES = ['Tigre', 'Águila', 'Lobo', 'Fénix', 'Cometa', 'Relámpago', 'Capitán', 'Estrella', 'Tornado', 'Zorro'];
+const AUTO_NAMES = ['Tigre', 'Águila', 'Lobo', 'Fénix', 'Cometa', 'Relámpago', 'Capitán', 'Estrella', 'Tornado', 'Zorro',
+  // Apodos automáticos con gracia (paquete Diversión): quien entra sin
+  // nombre no es «Invitado 42», es un personaje.
+  'Valiente Sin Nombre', 'El Misterioso', 'La Misteriosa', 'Agente Secreto', 'Turista Perdido', 'El Valiente'];
 
 /** Avatar emoji determinista: el mismo apodo+rol siempre da el mismo avatar. */
 function avatarFor(name, role) {
@@ -173,7 +254,19 @@ export function sanitizeName(raw, rnd = Math.random) {
     .slice(0, 24);
   if (clean) return clean;
   // Sin apodo: uno generado, para que nadie tenga que pensar antes de jugar.
-  return `${AUTO_NAMES[Math.floor(rnd() * AUTO_NAMES.length)]} ${10 + Math.floor(rnd() * 90)}`;
+  // Los apodos «con apellido» (Valiente Sin Nombre…) van tal cual, sin número.
+  const base = AUTO_NAMES[Math.floor(rnd() * AUTO_NAMES.length)];
+  return base.includes(' ') ? base : `${base} ${10 + Math.floor(rnd() * 90)}`;
+}
+
+/** Limpia un grito de guerra: texto corto y sin HTML (máx. 40 caracteres). */
+export function sanitizeCry(raw) {
+  return String(raw ?? '')
+    .replace(/[<>&"'`]/g, '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 40);
 }
 
 // ---------------------------------------------------------------------------
@@ -234,9 +327,9 @@ function publicQuestion(deck, qIndex) {
 // Jugadores y salas
 // ---------------------------------------------------------------------------
 
-function newPlayer(role, name, token, now) {
+function newPlayer(role, name, token, now, cry = '') {
   return {
-    role, name, avatar: avatarFor(name, role),
+    role, name, avatar: avatarFor(name, role), cry,
     tokenHash: hashToken(token),
     ready: false, left: false, rematchVote: false,
     score: 0, combo: 0, bestCombo: 0, hits: 0, answered: 0,
@@ -247,6 +340,15 @@ function newPlayer(role, name, token, now) {
     fire: 0, bestFire: 0, energy: 0, bossHp: 0, bossSpawned: false,
     // Muerte súbita: última respuesta (¿partida viva?) y bloqueo temporal.
     lastAnswerAt: null, sdLockedUntil: 0,
+    // Diversión: banco de poderes (máx 2), racha real de aciertos (en
+    // carrera el combo se reinicia al subir el fuego; la racha, no),
+    // perfectos, doble o nada, cadena de evento y reacciones rápidas.
+    powers: [], powersUsed: {}, streak: 0, perfects: 0,
+    shieldArmed: false, doubleArmed: false,
+    gambleUsed: false, gambleQ: -1,
+    lastMissQ: -1, retryQ: -1, eliminated: null,
+    chainUntil: -1, chainCount: 0,
+    reaction: null, lastReactionAt: 0, lastPower: null,
     lastSeen: now,
   };
 }
@@ -259,6 +361,12 @@ function resetPlayer(p) {
     responseMsTotal: 0, mistakes: [], practiced: [],
     fire: 0, bestFire: 0, energy: 0, bossHp: 0, bossSpawned: false,
     lastAnswerAt: null, sdLockedUntil: 0,
+    powers: [], powersUsed: {}, streak: 0, perfects: 0,
+    shieldArmed: false, doubleArmed: false,
+    gambleUsed: false, gambleQ: -1,
+    lastMissQ: -1, retryQ: -1, eliminated: null,
+    chainUntil: -1, chainCount: 0,
+    reaction: null, lastReactionAt: 0, lastPower: null,
   });
 }
 
@@ -266,22 +374,35 @@ function resetPlayer(p) {
 function publicPlayer(p, now) {
   if (!p) return null;
   return {
-    role: p.role, name: p.name, avatar: p.avatar,
+    role: p.role, name: p.name, avatar: p.avatar, cry: p.cry,
     score: p.score, combo: p.combo, bestCombo: p.bestCombo,
     hits: p.hits, answered: p.answered, qIndex: p.qIndex,
     fire: p.fire, energy: p.energy,
     ready: p.ready, rematchVote: p.rematchVote, left: p.left,
     connected: now - p.lastSeen < 10000,
+    // Diversión: el banco de poderes es público (presión sana: el rival
+    // sabe lo que guardas), igual que tu último poder usado y tu última
+    // reacción (el cliente la pinta ~2 s sobre tu avatar).
+    powers: [...p.powers],
+    shieldArmed: p.shieldArmed, doubleArmed: p.doubleArmed,
+    gambleUsed: p.gambleUsed,
+    lastPower: p.lastPower ? { ...p.lastPower } : null,
+    reaction: p.reaction ? { ...p.reaction } : null,
   };
 }
 
-function playerSummary(p, mode = 'battle') {
+function playerSummary(p, mode = 'battle', bossDamage = 0) {
   return {
     role: p.role, name: p.name, avatar: p.avatar,
     score: p.score, hits: p.hits, answered: p.answered,
     accuracy: p.answered ? +(p.hits / p.answered).toFixed(4) : 0,
     avgResponseMs: p.answered ? Math.round(p.responseMsTotal / p.answered) : 0,
     bestCombo: p.bestCombo,
+    // Diversión: perfectos, poderes usados y daño al JEFE FINAL, para que
+    // los «premios de papel» de resultados salgan de datos reales.
+    perfects: p.perfects,
+    powersUsed: { ...p.powersUsed },
+    bossDamage,
     // Solo la carrera presume de fuego máximo alcanzado.
     ...(mode === 'race' ? { bestFire: p.bestFire } : {}),
     mistakes: p.mistakes.map((m) => ({ ...m })),
@@ -313,7 +434,11 @@ const TRANSITIONS = {
  * @param {object} [opts.config] Ajustes sobre PVP_DEFAULTS.
  */
 export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.random, config = {} } = {}) {
-  const cfg = { ...PVP_DEFAULTS, ...config, scoring: { ...PVP_DEFAULTS.scoring, ...(config.scoring ?? {}) } };
+  const cfg = {
+    ...PVP_DEFAULTS, ...config,
+    scoring: { ...PVP_DEFAULTS.scoring, ...(config.scoring ?? {}) },
+    fun: { ...PVP_DEFAULTS.fun, ...(config.fun ?? {}) },
+  };
   const rooms = new Map();       // roomId -> sala
   const inviteIndex = new Map(); // hash(inviteToken) hex -> roomId
   const idempotency = new Map(); // clientKey -> respuesta ya entregada (reintentos sin duplicar)
@@ -340,8 +465,27 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
   /** Cierra la batalla y construye el resultado oficial (única fuente). */
   function finishBattle(room, reason, forcedWinner = undefined, winnerReason = undefined) {
     const t = now();
-    const host = playerSummary(room.host, room.mode);
-    const guest = playerSummary(room.guest, room.mode);
+    // JEFE FINAL compartido: si cayó en tiempo reglamentario (cierre por
+    // reloj o por mazo agotado), quien más daño le hizo suma el bonus
+    // ANTES de decidir el ganador y de construir los resúmenes. En muerte
+    // súbita o abandono no hay bonus: el jefe premia batallas completas.
+    let bossInfo = null;
+    if (room.boss) {
+      const dmg = room.boss.damage;
+      let bonusTo = null;
+      if (room.boss.defeated && (reason === 'time' || reason === 'deck')) {
+        if (dmg.host > dmg.guest) { room.host.score += cfg.fun.bossBonus; bonusTo = 'host'; }
+        else if (dmg.guest > dmg.host) { room.guest.score += cfg.fun.bossBonus; bonusTo = 'guest'; }
+        else if (dmg.host > 0) { room.host.score += cfg.fun.bossBonus; room.guest.score += cfg.fun.bossBonus; bonusTo = 'both'; }
+      }
+      room.boss.bonusTo = bonusTo;
+      bossInfo = {
+        defeated: room.boss.defeated, maxHp: room.boss.maxHp,
+        damage: { ...dmg }, bonusTo, bonus: cfg.fun.bossBonus,
+      };
+    }
+    const host = playerSummary(room.host, room.mode, room.boss?.damage.host ?? 0);
+    const guest = playerSummary(room.guest, room.mode, room.boss?.damage.guest ?? 0);
     let winner = forcedWinner;
     if (winner === undefined) {
       winner = host.score === guest.score ? 'draw' : host.score > guest.score ? 'host' : 'guest';
@@ -353,6 +497,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       // 'abandonment' (el rival se fue). El cliente lo pinta con orgullo.
       winnerReason: winnerReason ?? (reason === 'abandoned' || reason === 'left' ? 'abandonment' : 'score'),
       winner, // 'host' | 'guest' | 'draw' | null (ambos abandonaron)
+      boss: bossInfo, // null si el JEFE FINAL nunca entró en escena
       finishedAt: t,
       durationMs: room.startsAt ? Math.max(0, Math.min(t, room.endsAt ?? t) - room.startsAt) : 0,
       rematchCount: room.rematchCount,
@@ -396,6 +541,15 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       else if (hostStale && guestStale) finishBattle(room, 'abandoned', null);
       else if (hostStale) finishBattle(room, 'abandoned', 'guest');
       else if (guestStale) finishBattle(room, 'abandoned', 'host');
+      // JEFE FINAL compartido: entra cuando quedan ≤15 s de reloj (y la
+      // partida sigue viva tras los chequeos de arriba). Su HP lo bajan
+      // AMBOS con sus aciertos; ver answer() y finishBattle().
+      if (room.state === 'playing' && !room.boss && room.endsAt - t <= cfg.fun.bossWindowMs) {
+        room.boss = {
+          hp: cfg.fun.bossHp, maxHp: cfg.fun.bossHp,
+          damage: { host: 0, guest: 0 }, defeated: false, bonusTo: null,
+        };
+      }
     }
     if (room.state === 'suddendeath') {
       const hostStale = t - room.host.lastSeen > cfg.abandonMs;
@@ -485,7 +639,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    * `clientKey` (opcional) hace la operación idempotente: si el teléfono
    * reintenta porque Render tardó en despertar, recibe LA MISMA sala.
    */
-  function createRoom(rawName, { clientKey, mode = 'battle' } = {}) {
+  function createRoom(rawName, { clientKey, mode = 'battle', cry } = {}) {
     if (!PVP_MODES.includes(mode)) {
       throw err('modo_invalido', 400, 'Modalidad no válida: elige Duelo Relámpago o Carrera Time Rush.');
     }
@@ -499,6 +653,10 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const t = now();
     const playerToken = newToken();
     const inviteToken = newToken();
+    // Semilla de la sala: de ella sale el calendario de eventos (mismo
+    // calendario para cualquier cliente que pregunte: es por índice).
+    const seed = Math.floor(rnd() * 2 ** 31);
+    const deck = buildDeck(corpus, { deckSize: cfg.deckSize, rnd });
     const room = {
       id: newId(),
       mode, // 'battle' | 'race': la revancha lo conserva tal cual
@@ -509,9 +667,14 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       inviteHashHex: hashToken(inviteToken).toString('hex'),
       inviteExpiresAt: t + cfg.inviteTtlMs,
       inviteUsed: false,
-      host: newPlayer('host', sanitizeName(rawName, rnd), playerToken, t),
+      host: newPlayer('host', sanitizeName(rawName, rnd), playerToken, t, sanitizeCry(cry)),
       guest: null,
-      deck: buildDeck(corpus, { deckSize: cfg.deckSize, rnd }),
+      deck,
+      seed,
+      events: buildEventCalendar(seed,
+        mode === 'race' ? cfg.fun.raceEventsAt : cfg.fun.battleEventsAt,
+        deck.length, cfg.fun.eventTypes),
+      boss: null, // JEFE FINAL compartido (nace en los últimos 15 s)
       startsAt: null, endsAt: null,
       sdQIndex: null, sdEndsAt: null, regulationEndsAt: null, // muerte súbita
       rematchCount: 0,
@@ -540,7 +703,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    * El invitado acepta el desafío SIN registrarse: recibe identidad temporal.
    * Un tercero, una invitación caducada o una ya usada son rechazados aquí.
    */
-  function joinRoom(inviteToken, rawName, { clientKey } = {}) {
+  function joinRoom(inviteToken, rawName, { clientKey, cry } = {}) {
     if (clientKey && idempotency.has(`join:${clientKey}`)) {
       return { ...idempotency.get(`join:${clientKey}`).value, deduplicated: true };
     }
@@ -552,7 +715,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       throw err('sala_llena', 409, 'Esta sala ya tiene dos jugadores.');
     }
     const playerToken = newToken();
-    room.guest = newPlayer('guest', sanitizeName(rawName, rnd), playerToken, now());
+    room.guest = newPlayer('guest', sanitizeName(rawName, rnd), playerToken, now(), sanitizeCry(cry));
     room.inviteUsed = true; // la invitación queda vinculada a estos dos y a nadie más
     setState(room, 'ready');
     counters.invitesAccepted++;
@@ -612,13 +775,52 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     return out;
   }
 
+  /** Otorga un poder si el banco no está lleno (máx. configurado). */
+  function grantPower(me, power, gained) {
+    if (me.powers.length >= cfg.fun.powerBankMax) return;
+    me.powers.push(power);
+    gained.push(power);
+  }
+
+  /** Vista del JEFE FINAL compartido desde los ojos de un jugador. */
+  function bossView(room, me, rival) {
+    if (!room.boss) return null;
+    return {
+      hp: room.boss.hp, maxHp: room.boss.maxHp, defeated: room.boss.defeated,
+      myDamage: room.boss.damage[me.role],
+      rivalDamage: rival ? room.boss.damage[rival.role] : 0,
+    };
+  }
+
+  /**
+   * Pregunta pública PARA UN JUGADOR: la base de siempre más la capa de
+   * diversión que le toca a él (evento del índice, niebla/espejo y las
+   * opciones eliminadas por SU 50/50). En muerte súbita va pelada.
+   */
+  function questionFor(room, me) {
+    const base = publicQuestion(room.deck, me.qIndex);
+    if (!base) return null;
+    if (room.state === 'suddendeath') return base;
+    const evt = eventAtIndex(room.events, me.qIndex);
+    const eliminated = me.eliminated?.qIndex === me.qIndex ? me.eliminated.indices : null;
+    if (!evt && !eliminated) return base;
+    const out = { ...base };
+    if (evt) {
+      out.event = { type: evt.type, start: evt.start };
+      if (evt.type === 'niebla') out.fog = true;     // sin texto: solo audio
+      if (evt.type === 'espejo') out.mirror = true;  // elige la INCORRECTA
+    }
+    if (eliminated) out.eliminated = [...eliminated];
+    return out;
+  }
+
   /**
    * Responde la pregunta actual. Validación autoritativa completa:
    * estado jugando, índice exacto (ni saltar ni repetir), opción válida y
    * dentro del tiempo del servidor. El cliente jamás envía puntos.
    */
   function answer(roomId, playerToken, qIndex, optionIndex) {
-    const { room, me } = auth(roomId, playerToken);
+    const { room, me, rival } = auth(roomId, playerToken);
     const t = now();
     me.lastSeen = t;
     const inSuddenDeath = room.state === 'suddendeath';
@@ -638,18 +840,44 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     }
 
     const elapsedMs = Math.max(0, t - (me.questionShownAt ?? room.startsAt));
-    const correct = optionIndex === q.correctIndex;
+    // --- Diversión: contexto de ESTA respuesta ---------------------------
+    // La muerte súbita se juega a cara descubierta: sin eventos, sin
+    // poderes, sin doble o nada. El reintento (SEGUNDA OPORTUNIDAD) vale
+    // 50 planos y no toca combo, eventos ni poderes.
+    const isRetry = !inSuddenDeath && me.retryQ === qIndex;
+    const evt = inSuddenDeath ? null : eventAtIndex(room.events, qIndex);
+    const mirror = evt?.type === 'espejo';
+    // En ESPEJO la pregunta pide la opción INCORRECTA: «acertar» es evitar
+    // la correcta. Fallar en espejo NO deja error para repasar (¡sabías la
+    // respuesta!: solo leíste el giro al revés), por eso no va a mistakes.
+    const correct = mirror ? optionIndex !== q.correctIndex : optionIndex === q.correctIndex;
     me.lastAnswerAt = t; // marca de «partida viva» para la muerte súbita
     const s = cfg.scoring;
     let points = 0;
     let comboBonus = 0;
     let race = null; // banderas de carrera (perfecto, supernova, jefe…)
-    if (room.mode === 'race') {
+    let perfect = false;
+    // ESCUDO armado: el fallo no rompe la racha ni deja error. Se consume.
+    let shieldSaved = false;
+    if (!correct && !inSuddenDeath && !isRetry && me.shieldArmed) {
+      me.shieldArmed = false;
+      shieldSaved = true;
+    }
+    const mistake = { en: q.en, es: q.es, chosen: q.options[optionIndex], correctText: q.options[q.correctIndex] };
+
+    if (isRetry) {
+      if (correct) { points = 50; me.hits++; }
+      me.retryQ = -1;
+      me.lastMissQ = -1;
+    } else if (shieldSaved) {
+      // Ni puntos ni castigo: combo, fuego y racha quedan intactos.
+    } else if (room.mode === 'race') {
       // Carrera: reglas de Time Rush (session.mjs), sin azar. Ver scoreRaceAnswer.
       if (correct) me.hits++;
-      else me.mistakes.push({ en: q.en, es: q.es, chosen: q.options[optionIndex], correctText: q.options[q.correctIndex] });
+      else if (!mirror) me.mistakes.push(mistake);
       race = scoreRaceAnswer(me, q, correct, elapsedMs);
       points = race.points;
+      perfect = !!race.perfect;
     } else if (correct) {
       me.combo++;
       me.bestCombo = Math.max(me.bestCombo, me.combo);
@@ -657,11 +885,74 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       const speedBonus = Math.round(s.speedBonusMax * Math.max(0, 1 - elapsedMs / s.speedWindowMs));
       if (me.combo % s.comboEvery === 0) comboBonus = s.comboBonus;
       points = s.correct + speedBonus + comboBonus;
+      perfect = q.mode !== 2 && elapsedMs < cfg.fun.perfectMs;
     } else {
       me.combo = 0; // fallar solo reinicia el combo: nunca resta puntos
-      me.mistakes.push({ en: q.en, es: q.es, chosen: q.options[optionIndex], correctText: q.options[q.correctIndex] });
+      if (!mirror) me.mistakes.push(mistake);
     }
-    me.score += points;
+
+    // Racha real y perfectos (la moneda con la que se GANAN los poderes).
+    if (!inSuddenDeath && !isRetry) {
+      if (correct) {
+        me.streak = room.mode === 'race' ? me.streak + 1 : me.combo;
+        if (perfect) me.perfects++;
+        me.lastMissQ = -1;
+      } else {
+        if (!shieldSaved) { me.streak = 0; me.lastMissQ = qIndex; }
+      }
+    }
+
+    // Eventos sorpresa: multiplican/suman sobre los puntos ya calculados.
+    if (evt?.type === 'cadena' && me.chainUntil < qIndex) {
+      me.chainUntil = evt.start + evt.span - 1; // entra en la ventana: cadena a cero
+      me.chainCount = 0;
+    }
+    if (correct && evt && !isRetry && !inSuddenDeath) {
+      if (evt.type === 'oro') points *= 3;                    // 🪙 pregunta de oro
+      else if (evt.type === 'niebla') points *= 2;            // 🌫️ solo audio
+      else if (evt.type === 'gigante') points += 100;         // 🐘 frase completa
+      else if (evt.type === 'relampago' && elapsedMs < cfg.fun.lightningWindowMs) points *= 2;
+      else if (evt.type === 'cadena') { me.chainCount++; points += 10 * me.chainCount; } // ⛓️ +10, +20…
+    }
+    if (!correct && !shieldSaved && evt?.type === 'cadena') me.chainCount = 0;
+
+    // DOBLE O NADA (decisión del jugador, una vez): acierto ×2, fallo −50.
+    const gambled = !inSuddenDeath && !isRetry && me.gambleQ === qIndex;
+    if (gambled) me.gambleQ = -1;
+    let gambleDelta = 0;
+    if (gambled) {
+      if (correct) points *= 2;
+      else gambleDelta = -Math.min(cfg.fun.gamblePenalty, me.score); // nunca por debajo de 0
+    }
+    // Poder ×2 SIGUIENTE armado: se consume en el próximo acierto.
+    let doubled = false;
+    if (correct && !isRetry && !inSuddenDeath && me.doubleArmed) {
+      me.doubleArmed = false;
+      doubled = true;
+      points *= 2;
+    }
+
+    // Poderes ganados SOLO por saber (banco máximo 2; si está lleno, el
+    // nuevo se pierde: úsalos o piérdelos, esa es la gracia).
+    const powersGained = [];
+    if (correct && !isRetry && !inSuddenDeath) {
+      if (me.streak === 3) grantPower(me, 'escudo', powersGained);
+      if (me.streak === 4) grantPower(me, 'lupa', powersGained);
+      if (me.streak === 5) grantPower(me, 'doble', powersGained);
+      if (me.streak === 7) grantPower(me, 'segunda', powersGained);
+      if (perfect && me.perfects > 0 && me.perfects % 3 === 0) grantPower(me, 'cincuenta', powersGained);
+      if (q.mode === 2 && !me.powers.includes('comodin')) grantPower(me, 'comodin', powersGained);
+    }
+
+    me.score += points + gambleDelta;
+
+    // JEFE FINAL compartido: cada acierto le baja HP igual a tus puntos.
+    let sharedBossDefeated = false;
+    if (correct && !inSuddenDeath && room.boss && !room.boss.defeated && points > 0) {
+      room.boss.damage[me.role] += points;
+      room.boss.hp = Math.max(0, room.boss.hp - points);
+      if (room.boss.hp === 0) { room.boss.defeated = true; sharedBossDefeated = true; }
+    }
     me.answered++;
     // Carrera: el jefe aparece DESPUÉS de la respuesta nº 12 (como en
     // session.mjs: esa respuesta aún no le hace daño; la siguiente sí).
@@ -697,7 +988,8 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     return {
       ok: correct,
       correctIndex: q.correctIndex,
-      points, comboBonus,
+      points: points + gambleDelta, // el doble o nada perdido resta de verdad
+      comboBonus,
       score: me.score, combo: me.combo, hits: me.hits,
       // Solo carrera: fuego/energía/jefe para el HUD y el feedback.
       ...(race ? {
@@ -705,8 +997,17 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         perfect: race.perfect, supernova: race.supernova,
         bossDefeated: race.bossDefeated, fireUp: race.fireUp,
       } : {}),
+      // Diversión: evento de esta pregunta, perfecto también en batalla,
+      // escudo/doble/doble o nada, poderes (ganados y banco) y JEFE FINAL.
+      event: evt?.type ?? null,
+      perfect,
+      shieldSaved, doubled,
+      gambled, gambleWon: gambled ? correct : null,
+      chainCount: evt?.type === 'cadena' ? me.chainCount : 0,
+      powersGained, powers: [...me.powers],
+      boss: bossView(room, me, rival), sharedBossDefeated,
       nextQuestion: room.state === 'playing' || room.state === 'suddendeath'
-        ? publicQuestion(room.deck, me.qIndex) : null,
+        ? questionFor(room, me) : null,
       // Muerte súbita: cuánto te queda de bloqueo (el cliente lo pinta).
       ...(inSuddenDeath ? {
         suddenDeath: {
@@ -720,6 +1021,114 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     };
   }
 
+  /**
+   * Usa un poder del banco. El servidor valida todo: que lo tengas, que la
+   * partida esté en curso (la muerte súbita va sin poderes) y que el poder
+   * aplique a tu pregunta actual. El uso queda registrado y el rival lo ve
+   * (publicPlayer.lastPower). Ningún poder ataca al rival: todos te ayudan
+   * a TI a saber más o a arriesgar mejor.
+   *   · escudo: se ARMA; tu próximo fallo no romperá racha ni dejará error.
+   *   · doble: se arma; tu próximo acierto vale ×2.
+   *   · cincuenta: elimina 2 opciones falsas de tu pregunta actual.
+   *   · lupa: devuelve la primera letra de la respuesta correcta.
+   *   · segunda: vuelves a la pregunta que acabas de fallar (50 pts planos).
+   *   · comodin: en pregunta de escucha, revela el texto de la frase.
+   */
+  function usePower(roomId, playerToken, powerId) {
+    const { room, me } = auth(roomId, playerToken);
+    const t = now();
+    me.lastSeen = t;
+    if (room.state !== 'playing') throw err('no_jugando', 409, 'Los poderes solo se usan durante la partida.');
+    if (!POWER_IDS.includes(powerId)) throw err('poder_invalido', 400, 'Ese poder no existe.');
+    const bankIdx = me.powers.indexOf(powerId);
+    if (bankIdx === -1) throw err('poder_no_disponible', 409, 'No tienes ese poder guardado. Gánalo con tu racha.');
+    const q = room.deck[me.qIndex];
+    const effect = {};
+    // Precondiciones ANTES de consumir: un poder mal pedido no se gasta.
+    if (powerId === 'doble' && me.doubleArmed) {
+      throw err('poder_ya_activo', 409, 'Tu ×2 ya está armado: acierta y se gasta solo.');
+    }
+    if (powerId === 'escudo' && me.shieldArmed) {
+      throw err('poder_ya_activo', 409, 'Tu escudo ya está armado para el próximo fallo.');
+    }
+    if (powerId === 'cincuenta') {
+      if (!q) throw err('sin_preguntas', 409, 'Ya terminaste todas las preguntas.');
+      if (me.eliminated?.qIndex === me.qIndex) throw err('poder_ya_activo', 409, 'Esta pregunta ya tiene su 50/50.');
+      const wrong = q.options.map((_, i) => i).filter((i) => i !== q.correctIndex);
+      effect.eliminated = shuffled(wrong, rnd).slice(0, 2).sort((a, b) => a - b);
+    }
+    if (powerId === 'lupa') {
+      if (!q) throw err('sin_preguntas', 409, 'Ya terminaste todas las preguntas.');
+      effect.hint = q.options[q.correctIndex].trim().charAt(0).toUpperCase();
+    }
+    if (powerId === 'comodin') {
+      if (!q || !q.listen) throw err('poder_no_aplica', 409, 'El comodín solo sirve en preguntas de escucha.');
+      effect.reveal = q.en; // la frase que solo se oía, ahora se lee
+    }
+    if (powerId === 'segunda') {
+      if (me.lastMissQ < 0 || me.qIndex !== me.lastMissQ + 1 || me.retryQ !== -1) {
+        throw err('poder_no_aplica', 409, 'La segunda oportunidad solo sirve justo después de fallar una pregunta.');
+      }
+    }
+    // Consumir y aplicar.
+    me.powers.splice(bankIdx, 1);
+    me.powersUsed[powerId] = (me.powersUsed[powerId] ?? 0) + 1;
+    me.lastPower = { power: powerId, at: t };
+    if (powerId === 'doble') me.doubleArmed = true;
+    if (powerId === 'escudo') me.shieldArmed = true;
+    if (powerId === 'cincuenta') me.eliminated = { qIndex: me.qIndex, indices: effect.eliminated };
+    if (powerId === 'segunda') {
+      me.retryQ = me.lastMissQ;
+      me.qIndex = me.lastMissQ;
+      me.questionShownAt = t; // la rapidez del reintento se mide desde aquí
+    }
+    return {
+      ok: true, power: powerId, powers: [...me.powers], ...effect,
+      question: questionFor(room, me),
+      state: room.state, serverNow: t,
+    };
+  }
+
+  /**
+   * DOBLE O NADA: decisión explícita del jugador, una sola vez por
+   * partida, sobre SU pregunta actual. Acierto ×2; fallo −50 (suelo 0).
+   * Son puntos, jamás dinero: la única «apuesta» es tu orgullo.
+   */
+  function gamble(roomId, playerToken, qIndex) {
+    const { room, me } = auth(roomId, playerToken);
+    const t = now();
+    me.lastSeen = t;
+    if (room.state !== 'playing') throw err('no_jugando', 409, 'El doble o nada solo existe durante la partida.');
+    if (me.gambleUsed) throw err('doble_usado', 409, 'El doble o nada es una sola vez por partida.');
+    if (!Number.isInteger(qIndex) || qIndex !== me.qIndex) {
+      throw err('pregunta_invalida', 409, 'El doble o nada va sobre tu pregunta actual.');
+    }
+    me.gambleUsed = true;
+    me.gambleQ = qIndex;
+    return { ok: true, gambleQ: qIndex, state: room.state, serverNow: t };
+  }
+
+  /**
+   * Reacción rápida (😤🔥👏😅): sin texto libre, con enfriamiento de 3 s.
+   * Queda en el jugador y el estado la expone: el rival la ve flotando
+   * sobre tu avatar durante ~2 s. Pura diversión, cero puntos.
+   */
+  function react(roomId, playerToken, emoji) {
+    const { room, me } = auth(roomId, playerToken);
+    const t = now();
+    me.lastSeen = t;
+    if (!REACTION_EMOJIS.includes(emoji)) throw err('reaccion_invalida', 400, 'Esa reacción no existe.');
+    if (!['countdown', 'playing', 'suddendeath'].includes(room.state)) {
+      throw err('no_jugando', 409, 'Las reacciones son para la batalla en curso.');
+    }
+    if (t - me.lastReactionAt < cfg.fun.reactionCooldownMs) {
+      throw err('reaccion_cooldown', 429, 'Espera un momento antes de reaccionar otra vez.');
+    }
+    me.lastReactionAt = t;
+    me.reaction = { emoji, at: t };
+    return { ok: true, reaction: { ...me.reaction }, state: room.state, serverNow: t };
+  }
+
   /** Voto de revancha. Solo con el voto de AMBOS nace la nueva partida. */
   function voteRematch(roomId, playerToken) {
     const { room, me, rival } = auth(roomId, playerToken);
@@ -731,6 +1140,13 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       resetPlayer(room.host);
       resetPlayer(room.guest);
       room.deck = buildDeck(corpus, { deckSize: cfg.deckSize, rnd });
+      // Revancha = partida nueva de verdad: semilla, calendario y jefe
+      // frescos (la modalidad se conserva, como siempre).
+      room.seed = Math.floor(rnd() * 2 ** 31);
+      room.events = buildEventCalendar(room.seed,
+        room.mode === 'race' ? cfg.fun.raceEventsAt : cfg.fun.battleEventsAt,
+        room.deck.length, cfg.fun.eventTypes);
+      room.boss = null;
       room.startsAt = null;
       room.endsAt = null;
       room.sdQIndex = null;
@@ -783,7 +1199,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       you: publicPlayer(me, t),
       rival: publicPlayer(rival, t),
       question: room.state === 'playing' || room.state === 'suddendeath'
-        ? publicQuestion(room.deck, me.qIndex) : null,
+        ? questionFor(room, me) : null,
+      // JEFE FINAL compartido: vida, si cayó y cuánto daño hizo cada uno.
+      boss: bossView(room, me, rival),
       // Muerte súbita en curso: fin, pregunta común y bloqueos de cada uno.
       suddenDeath: room.state === 'suddendeath' ? {
         endsAt: room.sdEndsAt,
@@ -802,6 +1220,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
 
   return {
     createRoom, invitePreview, joinRoom, setReady, answer, voteRematch,
+    usePower, gamble, react,
     leave, stateFor, drainResults, sweep,
     metrics: () => ({
       ...counters,
