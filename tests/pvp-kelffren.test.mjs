@@ -208,7 +208,9 @@ test('enganches en pvp.mjs: ring en las 4 pantallas y cada llamada al director',
     assert.ok(pvp.includes(`directorDo('${call}'`) || pvp.includes(`directorDo("${call}"`), 'llamada al director: ' + call);
   assert.ok(pvp.includes('raceProgress'), 'la Carrera mueve a los personajes por progreso');
   assert.ok(pvp.includes('setArmed'), 'escudo/aura persistentes sincronizados con el estado');
-  assert.ok(pvp.includes('data-my-hpghost') && pvp.includes('data-rival-hpghost'), 'barra fantasma del daño en el HTML');
+  // Actualizado 2026-12-10 (orden del fundador): la BARRA ÉPICA de energía
+  // sustituye a la barra HP plana con fantasma; el frente es el daño vivo.
+  assert.ok(pvp.includes('data-beam') && pvp.includes('data-beam-core'), 'barra épica de energía en el HTML');
   assert.ok(pvp.includes('EXP_BUILD = \'pelea-'), 'versión de build de la pelea viva');
 });
 

@@ -68,6 +68,7 @@ const EVENT_META = {
   cadena: { icon: '⛓️', label: '¡CADENA! Aciertos seguidos: +10, +20, +30…', cls: 'chain' },
   gigante: { icon: '🐘', label: '¡PREGUNTA GIGANTE! +100 si aciertas', cls: 'giant' },
   niebla: { icon: '🌫️', label: '¡NIEBLA! Solo audio… y vale ×2', cls: 'fog' },
+  choque: { icon: '⚡', label: '⚡ CHOQUE DE PODERES ⚡', cls: 'clash' },
 };
 /** Gritos de guerra elegibles (más el tuyo escrito, ≤40 letras). */
 const CRY_PRESETS = ['¡A por todas!', '¡Sin miedo al éxito!', '¡El inglés es mío!', '¡Hoy no, rival!', '¡Modo bestia!', '¡A comer vocabulario!'];
@@ -376,6 +377,9 @@ function freshFun() {
     factAt: -1,             // último índice con dato curioso en el feed
     title: '',              // título de combate en vivo
     powersUsed: {},         // poderes usados por mí (para el título «Muralla»)
+    clashSeen: false,       // el CHOQUE ya se anunció en esta partida
+    clashDone: false,       // su ganador ya se anunció
+    clashFront: 0,          // frente del poll anterior (para la onda de cambio)
   };
 }
 /**
@@ -1228,7 +1232,12 @@ function screenBattle(view) {
       </div>
       <div class="pvp-hp" aria-hidden="true">
         <span class="pvp-hp-num" data-my-hp>❤️ 1000</span>
-        <div class="pvp-hpbar"><i class="ghost" data-my-hpghost style="width:50%"></i><i class="me" data-my-hpbar style="width:50%"></i><i class="ghost" data-rival-hpghost style="width:50%"></i><i class="rival" data-rival-hpbar style="width:50%"></i></div>
+        <div class="pvp-beam" data-beam>
+          <i class="pvp-beam-flow me" data-beam-me></i>
+          <i class="pvp-beam-flow rival" data-beam-rival></i>
+          <i class="pvp-beam-sparks" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></i>
+          <i class="pvp-beam-core" data-beam-core>✦</i>
+        </div>
         <span class="pvp-hp-num" data-rival-hp>1000 ❤️</span>
       </div>
       <div class="pvp-timebar"><i data-timebar style="width:100%"></i></div>
@@ -1348,12 +1357,27 @@ function updateHud(view) {
   const rivalHp = Math.max(0, Math.round(1000 - diff / 2));
   set('[data-my-hp]', (el) => { el.textContent = `❤️ ${myHp}`; });
   set('[data-rival-hp]', (el) => { el.textContent = `${rivalHp} ❤️`; });
-  set('[data-my-hpbar]', (el) => { el.style.width = `${(myHp / Math.max(1, myHp + rivalHp)) * 100}%`; });
-  set('[data-rival-hpbar]', (el) => { el.style.width = `${(rivalHp / Math.max(1, myHp + rivalHp)) * 100}%`; });
-  // Barra fantasma del daño: mismo ancho pero con transición lenta y
-  // retraso (CSS), así tras cada golpe se VE drenar lo que acabas de perder.
-  set('[data-my-hpghost]', (el) => { el.style.width = `${(myHp / Math.max(1, myHp + rivalHp)) * 100}%`; });
-  set('[data-rival-hpghost]', (el) => { el.style.width = `${(rivalHp / Math.max(1, myHp + rivalHp)) * 100}%`; });
+  // LA BARRA ÉPICA (fundador: «eso representa la batalla»): un haz de
+  // energía azul contra rojo con núcleo que late en el punto de choque.
+  // El frente continuo sale de la diferencia (empuje de la batalla); en
+  // el evento CHOQUE manda el frente de la secuencia que lleva el
+  // servidor. Una sola barra lo dice todo: vida, dominio y momento.
+  const clash = view.clash ?? null;
+  const clashActive = !!(clash && clash.active);
+  const frontFrac = clashActive
+    ? 0.5 + Math.max(-0.42, Math.min(0.42, clash.front * 0.07))
+    : 0.5 + Math.max(-0.38, Math.min(0.38, diff / 1400));
+  set('[data-beam]', (el) => {
+    el.style.setProperty('--front', `${Math.round(frontFrac * 1000) / 10}%`);
+    el.dataset.mode = clashActive ? 'clash' : Math.abs(diff) < 50 ? 'close' : diff > 0 ? 'win' : 'lose';
+    el.dataset.lead = frontFrac > 0.54 ? 'me' : frontFrac < 0.46 ? 'rival' : 'even';
+  });
+  // Empuje continuo de los luchadores + puntos de la secuencia.
+  try {
+    S.stage?.setFront(frontFrac, { clash: clashActive });
+    S.stage?.setClashDots(clash?.myHits ?? 0, clash?.rivalHits ?? 0,
+      { active: clashActive, need: clash?.need ?? 3 });
+  } catch { /* cosmético */ }
   // Poderes armados persistentes en el ring: escudo visible y aura de ×2.
   try { S.stage?.setArmed({ shield: !!view.you.shieldArmed, double: !!view.you.doubleArmed }); } catch { /* cosmético */ }
   // HP de las placas del ring: la misma cuenta «tug-of-war» del HUD.
@@ -1499,6 +1523,29 @@ function updateFunHud(view) {
       warEvent('💤 El jefe se durmió… ¡despiértalo a golpes!');
       pushFeed('💤', 'El jefe se durmió de aburrimiento…');
     }
+  }
+  // CHOQUE DE PODERES: anuncio único al arrancar la secuencia y al
+  // cerrarse con ganador (el servidor decide; aquí solo se celebra).
+  const clash = view.clash ?? null;
+  if (clash && !F.clashSeen) {
+    F.clashSeen = true;
+    warEvent('⚡ CHOQUE DE PODERES ⚡', 'warn');
+    pushFeed('⚡', 'Choque de poderes: 3 ejercicios, empuja el frente');
+    vibrate([50, 40, 50]);
+  }
+  if (clash && !clash.active && clash.winner && !F.clashDone) {
+    F.clashDone = true;
+    const beam = $('[data-beam]');
+    if (beam) { beam.dataset.gold = '1'; setTimeout(() => { delete beam.dataset.gold; }, 2600); }
+    if (clash.winner === 'me') {
+      warEvent(`⚡ ¡GANASTE EL CHOQUE! +${clash.bonus}`, 'good');
+      directorDo('scoreSwing', 999, { comeback: true }); // Kelffren, orgulloso
+    } else if (clash.winner === 'rival') {
+      warEvent(`⚡ ${view.rival?.name ?? 'Tu rival'} ganó el choque`, 'warn');
+    } else {
+      warEvent('⚡ Choque empatado: premio para ambos', 'good');
+    }
+    pushFeed('⚡', 'El choque de poderes terminó');
   }
   renderPowers(view);
 }
@@ -1647,6 +1694,10 @@ async function answer(optionIndex, qIndex, btn) {
       if (r.perfect) extra += ' ⚡ PERFECTO +25';
       if (r.fireUp) extra += ` 🔥 ¡Subió tu fuego! ×${RACE_MULT[r.fire] ?? ''}`;
       if (r.supernova) extra += ' 🌟 SUPERNOVA +500';
+      if (r.supernova || r.event === 'oro') { // el núcleo se vuelve dorado
+        const beam = $('[data-beam]');
+        if (beam) { beam.dataset.gold = '1'; setTimeout(() => { delete beam.dataset.gold; }, 2200); }
+      }
       if (r.bossDefeated) extra += ' 👹 ¡JEFE DERROTADO! +500';
       else if (r.bossHp === 100) extra += ' 👹 ¡APARECE EL JEFE!';
       if (fb) { fb.textContent = `¡Correcto! +${r.points}${extra}`; fb.className = 'pvp-feedback good'; }
