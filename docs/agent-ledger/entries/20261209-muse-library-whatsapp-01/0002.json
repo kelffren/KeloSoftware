@@ -1,0 +1,41 @@
+{
+  "task": "20261209-muse-library-whatsapp-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "branch": "agent/muse/library-whatsapp-01",
+  "base": "fbcecf67ea18505959c756aff399e71619910626",
+  "paths": [
+    "src/library/delivery.mjs",
+    "server.mjs",
+    "site/kelobiblioteca/entrega.mjs",
+    "tests/library-delivery.test.mjs",
+    ".env.example",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-library-whatsapp-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-library-email-diagnostic-01/0002"
+  ],
+  "version": 1,
+  "type": "FINISH",
+  "summary": "Grupo de WhatsApp conectado: DEFAULT_WHATSAPP_URL en backend y landing, botón verde «Unirme al grupo de WhatsApp» tras la descarga (también fallback y backend viejo), sin redirección automática",
+  "changes": [
+    "src/library/delivery.mjs: DEFAULT_WHATSAPP_URL + resolveWhatsappUrl(env) con override WHATSAPP_COMMUNITY_URL; mountLibrary usa el default si no se pasa whatsappUrl",
+    "server.mjs: whatsappUrl:resolveWhatsappUrl(process.env) — sin variables nuevas en Render, solo Manual Deploy",
+    "site/kelobiblioteca/entrega.mjs: WHATSAPP_URL en cliente, botón .ent-wa verde prominente bajo DESCARGAR MI LIBRO; fallback sin backend y respuesta sin whatsappUrl también muestran el botón",
+    "tests: default/override/health whatsapp:true/respuesta lead con URL; .env.example y PROJECT_MEMORY actualizados"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/library-delivery.test.mjs",
+      "result": "PASS",
+      "evidence": "19/19 PASS (18 previos + WhatsApp por defecto)"
+    }
+  ],
+  "next": "Fundador: Manual Deploy en Render kelo-software-inbox para que health reporte whatsapp:true y el correo incluya el grupo; la landing en GitHub Pages ya muestra el botón sin esperar el deploy",
+  "seq": 2,
+  "time": "2026-12-10T01:23:30.000Z",
+  "previous": "277ec3d473e247bca53c28594b8e9047d9ef6a6f20f55f8a82eff27f5411f53c"
+}
