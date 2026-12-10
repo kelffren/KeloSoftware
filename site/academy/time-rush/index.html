@@ -25,7 +25,10 @@
 
   <section class="tr-intro" id="intro">
     <p class="tr-kicker">45 segundos · inglés de verdad</p>
-    <h1>TIME<br>RUSH</h1>
+    <div class="tr-herorow">
+      <h1>TIME<br>RUSH</h1>
+      <img class="tr-hero" src="../../assets/kelffren-3d.webp" alt="Kelffren, tu personaje en KELO Time Rush" decoding="async">
+    </div>
     <p class="tr-lede">Cada acierto explota. Cada combo sube el fuego. Lo que falles vuelve una pregunta después hasta que lo recuerdes.</p>
     <button class="tr-go" id="start" data-testid="start">JUGAR</button>
     <p class="tr-progress" id="progress"></p>
@@ -79,6 +82,7 @@
       <label><input type="checkbox" id="pFx" checked> Efectos</label>
       <button class="tr-test" id="testVoice" type="button">Probar voz</button>
     </div>
+    <p class="tr-voicenote" id="voiceNote" role="alert" hidden>Este equipo no dio voz ahora. Sube el volumen, quita el silencio y toca de nuevo.</p>
   </section>
 
   <section class="tr-game" id="game" hidden>
@@ -92,6 +96,7 @@
     <p class="dk-only dk-rank" id="dkRank" data-testid="rank"></p>
     <div class="tr-stage" id="stage">
       <span class="dk-only dk-flash" id="dkFlash" hidden data-testid="flash"></span>
+      <img class="tr-buddy" id="trBuddy" src="../../assets/kelffren-3d.webp" alt="" aria-hidden="true" decoding="async">
       <div class="tr-multi" id="multi" data-testid="multi">×1</div>
       <div class="tr-hype" id="hype">CALENTANDO</div>
       <div class="dk-only dk-slot" id="dkSlot" data-testid="slot"><span>7️⃣</span><span>7️⃣</span><span>7️⃣</span></div>
@@ -108,6 +113,7 @@
     <button class="tr-prompt" id="prompt" data-testid="prompt"></button>
     <div class="tr-answers" id="answers" data-testid="answers"></div>
     <p class="tr-feedback" id="feedback" role="status" aria-live="polite"></p>
+    <p class="tr-voicenote" id="voiceNoteG" role="alert" hidden>Este equipo no dio voz ahora. Sube el volumen, quita el silencio y toca de nuevo.</p>
     <button class="tr-stop" id="stop" data-testid="stop">Terminar</button>
   </section>
 

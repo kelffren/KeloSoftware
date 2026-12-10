@@ -31,11 +31,12 @@
   v5 (mazo completo NGSL-Spoken 1.2: 721 palabras, 2026-12-09)
   Voces: audios TTS pregrabados en assets/audio/ (palabra natural, palabra lenta y frase
   NYC por palabra; carga diferida, fallback a speechSynthesis si un archivo falta).
-  Arte: Daniel ilustrado consistente en assets/img/daniel-{neutral,happy,wow,cheer,sleepy}.webp
+  Arte: Kelffren, avatar 3D oficial del fundador (../assets/kelffren-3d.webp, una sola copia
+  compartida con Time Rush; sustituye a Daniel desde 2026-12-10 por orden del fundador).
   Qué es: sesión de ~90 s. Entras y juegas en <3 s: palabra nueva presentada en 5 s
   dentro del juego (escucha → AVAILABLE gigante con a-VEI-la-bol debajo → úsala) y luego rondas rápidas
   mezcladas (oído, escena NYC, verdadero/falso, ordena la frase, jefe con barra de vida).
-  Juice: Daniel reacciona, botones 3D que se hunden al touch-down, partículas, combo con
+  Juice: Kelffren reacciona, botones 3D que se hunden al touch-down, partículas, combo con
   fuego, sonido en capas con pitch por combo, háptica, cofre de recompensa variable.
   Datos: EDITABLES y externos — ../kelo-audio/words-data.js trae las 721 fichas
   (una por línea: rank, word, phonetic, meaning, zone, phrase, phrasePhonetic,
@@ -59,17 +60,17 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 .xpbar{height:10px;background:#EDE6D2;border-radius:99px;margin:16px 0 6px;overflow:hidden}
 .xpbar i{display:block;height:100%;background:#263D30;border-radius:99px;transition:width .6s cubic-bezier(.2,1.2,.3,1)}
 .xplabel{font-size:13px;color:#7A7462;font-weight:600}
-/* Daniel: pequeño, en una esquina visual de la pantalla; nunca compite con la palabra */
+/* Kelffren: pequeño, en una esquina visual de la pantalla; nunca compite con la palabra */
 .stage{display:flex;align-items:flex-end;gap:12px;margin:18px 0 8px}
 .stage.hero{margin-top:24px}
-.daniel{width:76px;flex:0 0 76px;border-radius:22px;object-fit:cover;box-shadow:0 8px 20px rgba(31,27,10,.12);animation:bob 2.4s ease-in-out infinite;transform-origin:50% 90%}
+.kelffren{width:76px;flex:0 0 76px;border-radius:22px;object-fit:cover;box-shadow:0 8px 20px rgba(31,27,10,.12);animation:bob 2.4s ease-in-out infinite;transform-origin:50% 90%}
 .stage.mini{align-items:center;margin:14px 0 8px}
-.stage.mini .daniel{width:52px;flex:0 0 52px;border-radius:16px}
+.stage.mini .kelffren{width:52px;flex:0 0 52px;border-radius:16px}
 .stage.mini .bubble{font-size:14px;padding:10px 13px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.daniel.jump{animation:jump .55s cubic-bezier(.2,1.6,.4,1)}
+.kelffren.jump{animation:jump .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes jump{30%{transform:translateY(-16px) scale(1.04,.96)}55%{transform:translateY(0) scale(.96,1.04)}}
-.daniel.shake{animation:shake .4s}
+.kelffren.shake{animation:shake .4s}
 @keyframes shake{20%{transform:translateX(-5px) rotate(-2deg)}45%{transform:translateX(5px) rotate(2deg)}70%{transform:translateX(-3px)}}
 .bubble{flex:1;background:#fff;color:#161A21;border:1px solid #EFE7D3;border-radius:18px;border-bottom-left-radius:6px;padding:13px 15px;font-weight:700;font-size:16px;line-height:1.4;box-shadow:0 8px 20px rgba(31,27,10,.07);animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
 .bubble small{display:block;color:#7A7462;font-weight:600;font-size:13px;margin-top:3px}
@@ -162,7 +163,7 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 h1{font-size:44px;line-height:1;margin:16px 0 6px;letter-spacing:-.03em;font-weight:900}h1 span{color:#A87B00}
 h2{letter-spacing:-.02em}
 .sub{color:#7A7462;font-size:17px;line-height:1.45;margin:0}
-@media (prefers-reduced-motion:reduce){.daniel,.chest,.combo.hot{animation:none}}
+@media (prefers-reduced-motion:reduce){.kelffren,.chest,.combo.hot{animation:none}}
 </style></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
@@ -393,12 +394,10 @@ function burst(x,y,n,big){ const cols=['#FFD43B','#2ee6a8','#ff8a3d','#a78bfa','
 function flyXP(txt,x,y){ const d=document.createElement('div'); d.className='flyxp'; d.textContent=txt;
   d.style.left=(x-30)+'px'; d.style.top=(y-10)+'px'; document.body.appendChild(d);
   setTimeout(()=>d.remove(),920); }
-// ---- Daniel: mascota SVG con 3 emociones ----
-const DANIEL_IMG={neutral:'assets/img/daniel-neutral.webp',happy:'assets/img/daniel-happy.webp',
-  wow:'assets/img/daniel-wow.webp',cheer:'assets/img/daniel-cheer.webp',sleepy:'assets/img/daniel-sleepy.webp'};
-function daniel(mood){
-  const src=DANIEL_IMG[mood]||DANIEL_IMG.neutral;
-  return '<img class="daniel" id="daniel" src="'+src+'" alt="Daniel" decoding="async">';
+// ---- Kelffren: el fundador es el protagonista (avatar 3D oficial, copia única compartida) ----
+const KELFFREN_IMG='../assets/kelffren-3d.webp'; // una sola imagen oficial para todos los estados; la reacción la da la animación (jump/shake), no cambiar la cara
+function daniel(mood){ // nombre histórico de la función; pinta a Kelffren
+  return '<img class="kelffren" id="daniel" src="'+KELFFREN_IMG+'" alt="Kelffren" data-mood="'+(mood||'neutral')+'" decoding="async">';
 }
 function stage(mood,line,small){
   return '<div class="stage">'+daniel(mood)+'<div class="bubble">'+line
@@ -407,7 +406,7 @@ function stage(mood,line,small){
 function react(mood){ const d=document.getElementById('daniel'); if(!d)return;
   const host=d.parentElement; const tmp=document.createElement('div');
   tmp.innerHTML=daniel(mood); const nd=tmp.firstChild;
-  nd.classList.add(mood==='happy'?'jump':'shake'); host.replaceChild(nd,d); }
+  nd.classList.add(mood==='happy'||mood==='cheer'?'jump':'shake'); host.replaceChild(nd,d); }
 // ---- Utilidades ----
 function shuffle(a){ return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
 function others(w,n){ return shuffle(W.filter(x=>x!==w)).slice(0,n||3); }
@@ -431,7 +430,7 @@ function home(){
   clearInterval(timer);
   const nw=W[nextWord()];
   app.innerHTML = '<div class="stage hero">'+daniel(S.done.length?'happy':'wow')
-    +'<div class="bubble">'+(S.done.length?'¡Volviste! Tu mapa de NYC te espera.':'¡Soy Daniel! Vamos a conquistar Nueva York.')
+    +'<div class="bubble">'+(S.done.length?'¡Volviste! Tu mapa de NYC te espera.':'¡Soy Kelffren! Vamos a conquistar Nueva York.')
     +'<small>Sesión de 90 segundos · sin gramática, solo juego</small></div></div>'
     +'<h1>Word <span>Rush</span></h1>'
     +'<p class="sub">Las 721 palabras que sí se usan en Nueva York.</p>'
@@ -756,6 +755,6 @@ function chest(early){
   },{once:true});
 }
 home();
-// Precarga suave de expresiones para que las reacciones no parpadeen
-Object.values(DANIEL_IMG).forEach(src=>{ const i=new Image(); i.src=src; });
+// Precarga suave del avatar para que las reacciones no parpadeen
+{ const i=new Image(); i.src=KELFFREN_IMG; }
 </script></body></html>

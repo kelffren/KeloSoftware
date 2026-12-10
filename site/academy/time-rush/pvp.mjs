@@ -90,13 +90,26 @@ const sndWin = () => [784, 988, 1175, 1568].forEach((f, i) => beep(f, 0.22, 'sin
 const vibrate = (pattern) => { if (!reducedMotion) navigator.vibrate?.(pattern); };
 
 /** Pronuncia el inglés (modo escucha y botón 🔊). Nunca lo tapa el silencio de efectos: es la lección. */
+// Voces del navegador: llegan ASÍNCRONAS (getVoices() vacío hasta 'voiceschanged').
+// Se precargan y se elige voz en-US explícita; si había algo sonando, se cancela y
+// se espera un instante antes de hablar (speak() en el mismo tick que cancel()
+// pierde la frase en iOS). Mismo arreglo probado en el motor principal (PR #187).
+let pvpVoices = [];
+function pvpRefreshVoices() { try { const v = speechSynthesis.getVoices(); if (v.length) pvpVoices = v; } catch { /* sin voces: se sigue jugando */ } }
+try { pvpRefreshVoices(); speechSynthesis.addEventListener?.('voiceschanged', pvpRefreshVoices); } catch { /* idem */ }
 function speak(text) {
   try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.95;
-    speechSynthesis.speak(u);
+    pvpRefreshVoices();
+    const say = () => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.95;
+      const vs = pvpVoices.filter((x) => /^en[-_]US$/i.test(x.lang));
+      u.voice = vs.find((x) => /premium|enhanced|natural|samantha/i.test(x.name)) || vs[0] || null;
+      speechSynthesis.speak(u);
+    };
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(say, 60); }
+    else say();
   } catch { /* algunos navegadores no traen voces: se puede seguir jugando */ }
 }
 
