@@ -101,6 +101,7 @@ export const EVENT_REACTION = {
   relampago: { state: 'fuego', fx: 'fast' },        // animaciones más cortas
   cadena: { state: 'concentrado', fx: null },
   gigante: { state: 'concentrado', fx: null },
+  choque: { state: 'fuego', fx: 'shake' },        // los ataques chocan en el centro
 };
 
 /** Retos amistosos de ambiente (sin presión): burbuja rotando si nadie responde. */
@@ -382,6 +383,7 @@ export function mountBattleStage(el, { still = false, kind = 'battle', race = fa
         <div class="pvp-fighter-plate">
           <span class="pvp-fighter-hp"><i data-hp style="width:50%"></i></span>
           <span class="pvp-fighter-name">${myName}</span>
+          <span class="pvp-clash-dots" data-clash-dots hidden aria-hidden="true"></span>
         </div>
       </div>
       <div class="pvp-fighter rival" data-fighter="rival">
@@ -394,6 +396,7 @@ export function mountBattleStage(el, { still = false, kind = 'battle', race = fa
         <div class="pvp-fighter-plate">
           <span class="pvp-fighter-hp"><i data-hp style="width:50%"></i></span>
           <span class="pvp-fighter-name">${rivalBadge ? `<em class="pvp-rivalbadge">${rivalBadge}</em> ` : ''}${rivalName}</span>
+          <span class="pvp-clash-dots" data-clash-dots hidden aria-hidden="true"></span>
         </div>
       </div>
       <div class="pvp-fx-layer" data-fx aria-hidden="true"></div>
@@ -699,6 +702,41 @@ export function mountBattleStage(el, { still = false, kind = 'battle', race = fa
         { transform: 'translateY(-6px)', offset: 0.8 },
         { transform: 'translateY(0)' },
       ], { duration: 900, easing: 'ease-out' });
+    },
+    /**
+     * EMPUJE CONTINUO (fundador, 2026-12-10): la batalla se empuja hacia
+     * un lado según quién va ganando. `frac` 0..1 es el frente (0.5 =
+     * centro): si dominas, tu luchador AVANZA por la arena y el rival
+     * retrocede hacia su esquina; si pierdes, al revés. Sistema de
+     * distancia: cerca del empate se acercan (cuerpo a cuerpo), con
+     * dominio claro se separan. Se aplica con la propiedad CSS
+     * `translate` (compone con el transform de la coreografía sin
+     * pisarla) y transición con rebote suave = física de resorte.
+     * En Carrera no aplica: allí el empuje ya es la pista.
+     */
+    setFront(frac, { clash = false } = {}) {
+      if (destroyed || race || kind !== 'battle') return;
+      const f = Math.max(0.08, Math.min(0.92, frac));
+      const shift = (f - 0.5) * 2 * (clash ? 30 : 22); // avance del que manda
+      const approach = (1 - Math.abs(f - 0.5) * 2) * 9; // cerca en el empate
+      const cap = (v) => Math.max(-38, Math.min(38, Math.round(v)));
+      arena.style.setProperty('--push-me', cap(shift + approach) + 'px');
+      arena.style.setProperty('--push-rival', cap(shift - approach) + 'px');
+      arena.dataset.front = f > 0.56 ? 'me' : f < 0.44 ? 'rival' : 'even';
+    },
+    /**
+     * Puntos de la secuencia del CHOQUE en las placas (●●○): aciertos de
+     * cada luchador dentro del evento. Fuera del choque, ocultos.
+     */
+    setClashDots(myHits, rivalHits, { active = false, need = 3 } = {}) {
+      const put = (f, hits) => {
+        const el = f.el.querySelector('[data-clash-dots]');
+        if (!el) return;
+        el.hidden = !active;
+        el.textContent = '●'.repeat(Math.min(need, hits)) + '○'.repeat(Math.max(0, need - hits));
+      };
+      put(fighters.me, myHits);
+      put(fighters.rival, rivalHits);
     },
     /** Carrera: coloca a cada luchador según su progreso real (0..1). */
     raceProgress(myPct, rivalPct) {

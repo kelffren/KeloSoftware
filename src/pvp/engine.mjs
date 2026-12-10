@@ -108,6 +108,8 @@ export const PVP_DEFAULTS = Object.freeze({
     bossHp: 600,              // vida del JEFE FINAL compartido
     bossWindowMs: 15 * 1000,  // entra en los últimos 15 s de la partida
     bossBonus: 150,           // +150 al cierre para quien más daño le hizo
+    clashBonus: 150,          // CHOQUE DE PODERES: +150 a quien gane la secuencia
+    clashNeed: 3,             // aciertos dentro de la secuencia para ganarlo al instante
     reactionCooldownMs: 3000, // reacciones rápidas: una cada 3 s como mucho
     // Calendario de eventos por ÍNDICE de mazo (determinista por semilla).
     // La carrera arranca más tarde a propósito: sus primeras 17 preguntas
@@ -124,9 +126,9 @@ export const PVP_DEFAULTS = Object.freeze({
 export const POWER_IDS = Object.freeze(['escudo', 'doble', 'cincuenta', 'lupa', 'segunda', 'comodin']);
 
 /** Eventos sorpresa del mazo: simétricos (mismo índice = mismo evento). */
-export const EVENT_TYPES = Object.freeze(['oro', 'relampago', 'espejo', 'cadena', 'gigante', 'niebla']);
+export const EVENT_TYPES = Object.freeze(['oro', 'relampago', 'espejo', 'cadena', 'gigante', 'niebla', 'choque']);
 /** Cuántas preguntas dura cada evento (los demás duran solo la suya). */
-export const EVENT_SPANS = Object.freeze({ oro: 1, relampago: 3, espejo: 1, cadena: 5, gigante: 1, niebla: 1 });
+export const EVENT_SPANS = Object.freeze({ oro: 1, relampago: 3, espejo: 1, cadena: 5, gigante: 1, niebla: 1, choque: 3 });
 
 /** Reacciones rápidas permitidas (sin texto libre: imposible insultar). */
 export const REACTION_EMOJIS = Object.freeze(['😤', '🔥', '👏', '😅']);
@@ -149,7 +151,13 @@ export function mulberry32(a) {
  * `forcedTypes` (config de pruebas) fija el tipo de cada índice en orden.
  */
 export function buildEventCalendar(seed, indices, deckSize, forcedTypes = null) {
-  const types = forcedTypes ? [...forcedTypes] : shuffled(EVENT_TYPES, mulberry32(seed >>> 0));
+  // CHOQUE DE PODERES (fundador, 2026-12-10): el PRIMER hueco de eventos
+  // es siempre el choque (momento declarado, una vez por partida, lejos
+  // del JEFE FINAL de los últimos 15 s y de la muerte súbita); el resto
+  // se baraja por semilla sin repetir el choque. Con forcedTypes (pruebas)
+  // manda la lista dada, como siempre.
+  const types = forcedTypes ? [...forcedTypes]
+    : ['choque', ...shuffled(EVENT_TYPES.filter((t) => t !== 'choque'), mulberry32(seed >>> 0))];
   const cal = {};
   (indices ?? []).forEach((idx, i) => {
     if (idx < 0 || idx >= deckSize) return;
@@ -505,6 +513,18 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         damage: { ...dmg }, bonusTo, bonus: cfg.fun.bossBonus,
       };
     }
+    // CHOQUE DE PODERES: si la partida cierra con la secuencia a medias
+    // (reloj o mazo), el frente decide y se paga antes de los resúmenes.
+    // En abandono o muerte súbita no hay premio: como el JEFE FINAL.
+    let clashInfo = null;
+    if (room.clash) {
+      if (!room.clash.done && (reason === 'time' || reason === 'deck')) closeClash(room);
+      const c = room.clash;
+      clashInfo = {
+        start: c.start, hits: { ...c.hits }, answered: { ...c.answered },
+        front: c.front, winner: c.winner, bonusTo: c.bonusTo, bonus: cfg.fun.clashBonus,
+      };
+    }
     const host = playerSummary(room.host, room.mode, room.boss?.damage.host ?? 0);
     const guest = playerSummary(room.guest, room.mode, room.boss?.damage.guest ?? 0);
     let winner = forcedWinner;
@@ -522,6 +542,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       winnerReason: winnerReason ?? (reason === 'abandoned' || reason === 'left' ? 'abandonment' : 'score'),
       winner, // 'host' | 'guest' | 'draw' | null (ambos abandonaron)
       boss: bossInfo, // null si el JEFE FINAL nunca entró en escena
+      clash: clashInfo, // null si el CHOQUE nunca arrancó
       finishedAt: t,
       durationMs: room.startsAt ? Math.max(0, Math.min(t, room.endsAt ?? t) - room.startsAt) : 0,
       rematchCount: room.rematchCount,
@@ -577,6 +598,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
           hp: cfg.fun.bossHp, maxHp: cfg.fun.bossHp,
           damage: { host: 0, guest: 0 }, defeated: false, bonusTo: null,
         };
+        // El JEFE manda el escenario final: si el CHOQUE seguía abierto
+        // (jugadores lentos), se cierra por el frente antes de solaparse.
+        if (room.clash && !room.clash.done) closeClash(room);
       }
     }
     if (room.state === 'suddendeath') {
@@ -704,6 +728,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         mode === 'race' ? cfg.fun.raceEventsAt : cfg.fun.battleEventsAt,
         deck.length, cfg.fun.eventTypes),
       boss: null, // JEFE FINAL compartido (nace en los últimos 15 s)
+      clash: null, // CHOQUE DE PODERES (nace al entrar en su secuencia)
       startsAt: null, endsAt: null,
       sdQIndex: null, sdEndsAt: null, regulationEndsAt: null, // muerte súbita
       rematchCount: 0,
@@ -766,6 +791,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         mode === 'race' ? cfg.fun.raceEventsAt : cfg.fun.battleEventsAt,
         deck.length, cfg.fun.eventTypes),
       boss: null,
+      clash: null,
       startsAt: null, endsAt: null,
       sdQIndex: null, sdEndsAt: null, regulationEndsAt: null,
       rematchCount: 0,
@@ -869,6 +895,71 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     gained.push(power);
   }
 
+  /**
+   * CHOQUE DE PODERES (fundador, 2026-12-10): los dos ataques chocan en el
+   * centro y arranca una secuencia de TRES ejercicios (el primer hueco del
+   * calendario de eventos: batalla idx 9, carrera idx 19 — en Carrera va
+   * desde donde ya van los eventos, sin contaminar el espejo de
+   * session.mjs). Cada acierto EMPUJA el frente hacia el rival (+1) y cada
+   * fallo deja avanzar al enemigo (−1). Gana quien complete primero sus 3
+   * aciertos de la secuencia; si nadie los completa, gana quien lleve el
+   * frente más lejos cuando ambos terminan la secuencia (o al cerrar la
+   * partida / entrar el JEFE FINAL, para que jamás se solapen). Premio
+   * simétrico declarado: +150 al ganador, sin castigo extra al perdedor.
+   * El servidor lleva la cuenta; el cliente solo pinta el frente.
+   */
+  function ensureClash(room, evt) {
+    if (!evt || evt.type !== 'choque') return null;
+    if (!room.clash) {
+      room.clash = {
+        start: evt.start, span: evt.span,
+        hits: { host: 0, guest: 0 }, answered: { host: 0, guest: 0 },
+        front: 0, // >0 empuja hacia el guest; <0 hacia el host
+        winner: null, bonusTo: null, done: false,
+      };
+    }
+    return room.clash;
+  }
+
+  /** Cierra el choque y paga el premio una sola vez (idempotente). */
+  function closeClash(room) {
+    const c = room.clash;
+    if (!c || c.done) return c;
+    c.done = true;
+    if (!c.winner) {
+      c.winner = c.front > 0 ? 'host' : c.front < 0 ? 'guest' : 'draw';
+    }
+    if (c.winner === 'host' || c.winner === 'guest') {
+      room[c.winner].score += cfg.fun.clashBonus;
+      c.bonusTo = c.winner;
+    } else if (c.winner === 'draw' && (c.answered.host > 0 || c.answered.guest > 0)) {
+      // Empate de frente con la secuencia jugada: premio para ambos,
+      // como el JEFE FINAL cuando el daño empata. Nadie sale castigado.
+      room.host.score += cfg.fun.clashBonus;
+      room.guest.score += cfg.fun.clashBonus;
+      c.bonusTo = 'both';
+    }
+    return c;
+  }
+
+  /** Vista del CHOQUE desde los ojos de un jugador (frente con su signo). */
+  function clashView(room, me, rival) {
+    const c = room.clash;
+    if (!c) return null;
+    const sign = me.role === 'host' ? 1 : -1;
+    return {
+      start: c.start, span: c.span, need: cfg.fun.clashNeed, bonus: cfg.fun.clashBonus,
+      active: !c.done,
+      myHits: c.hits[me.role], rivalHits: rival ? c.hits[rival.role] : 0,
+      myAnswered: c.answered[me.role], rivalAnswered: rival ? c.answered[rival.role] : 0,
+      front: c.front * sign, // >0: estás empujando hacia tu rival
+      winner: !c.winner ? null
+        : c.winner === 'draw' ? 'draw' : c.winner === me.role ? 'me' : 'rival',
+      bonusTo: !c.bonusTo ? null
+        : c.bonusTo === 'both' ? 'both' : c.bonusTo === me.role ? 'me' : 'rival',
+    };
+  }
+
   /** Vista del JEFE FINAL compartido desde los ojos de un jugador. */
   function bossView(room, me, rival) {
     if (!room.boss) return null;
@@ -889,6 +980,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     if (!base) return null;
     if (room.state === 'suddendeath') return base;
     const evt = eventAtIndex(room.events, me.qIndex);
+    // El CHOQUE nace en cuanto el primer jugador entra en la secuencia:
+    // así ambos clientes ven el frente vivo desde el estado del servidor.
+    if (evt?.type === 'choque') ensureClash(room, evt);
     const eliminated = me.eliminated?.qIndex === me.qIndex ? me.eliminated.indices : null;
     if (!evt && !eliminated) return base;
     const out = { ...base };
@@ -1033,6 +1127,30 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
 
     me.score += points + gambleDelta;
 
+    // CHOQUE DE PODERES: tu respuesta mueve el frente en el servidor.
+    // Acierto empuja hacia el rival; fallo deja avanzar al enemigo; el
+    // escudo armado también protege el frente (ni empuja ni retrocede).
+    // El reintento de SEGUNDA OPORTUNIDAD no cuenta: la secuencia ya se
+    // jugó con la respuesta original.
+    let clashJustWon = false;
+    if (evt?.type === 'choque' && !isRetry && !inSuddenDeath) {
+      const c = ensureClash(room, evt);
+      if (c && !c.done) {
+        const sign = me.role === 'host' ? 1 : -1;
+        c.answered[me.role]++;
+        if (correct) { c.hits[me.role]++; c.front += sign; }
+        else if (!shieldSaved) { c.front -= sign; }
+        if (c.hits[me.role] >= cfg.fun.clashNeed) {
+          c.winner = me.role; // completó primero la secuencia
+          closeClash(room);
+          clashJustWon = true;
+        } else if (c.answered.host >= c.span && c.answered.guest >= c.span) {
+          closeClash(room); // nadie completó: decide el frente
+          clashJustWon = c.winner === me.role;
+        }
+      }
+    }
+
     // JEFE FINAL compartido: cada acierto le baja HP igual a tus puntos.
     let sharedBossDefeated = false;
     if (correct && !inSuddenDeath && room.boss && !room.boss.defeated && points > 0) {
@@ -1093,6 +1211,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       chainCount: evt?.type === 'cadena' ? me.chainCount : 0,
       powersGained, powers: [...me.powers],
       boss: bossView(room, me, rival), sharedBossDefeated,
+      clash: clashView(room, me, rival), clashJustWon,
       nextQuestion: room.state === 'playing' || room.state === 'suddendeath'
         ? questionFor(room, me) : null,
       // Muerte súbita: cuánto te queda de bloqueo (el cliente lo pinta).
@@ -1237,6 +1356,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         room.mode === 'race' ? cfg.fun.raceEventsAt : cfg.fun.battleEventsAt,
         room.deck.length, cfg.fun.eventTypes);
       room.boss = null;
+      room.clash = null;
       room.startsAt = null;
       room.endsAt = null;
       room.sdQIndex = null;
@@ -1293,6 +1413,8 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         ? questionFor(room, me) : null,
       // JEFE FINAL compartido: vida, si cayó y cuánto daño hizo cada uno.
       boss: bossView(room, me, rival),
+      // CHOQUE DE PODERES: frente, aciertos de la secuencia y ganador.
+      clash: clashView(room, me, rival),
       // Muerte súbita en curso: fin, pregunta común y bloqueos de cada uno.
       suddenDeath: room.state === 'suddendeath' ? {
         endsAt: room.sdEndsAt,

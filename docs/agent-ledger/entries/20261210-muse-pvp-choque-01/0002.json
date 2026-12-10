@@ -1,0 +1,55 @@
+{
+  "task": "20261210-muse-pvp-choque-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/pvp-choque-poderes",
+  "base": "fd0216620232be504046b671e7b0da4e1a955deb",
+  "summary": "Choque de poderes + barra épica + empuje continuo implementados y verificados; PR abierto sin mergear sobre main (el #227 mergeó durante la tarea).",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/pvp-kelffren.mjs",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "src/pvp/engine.mjs",
+    "tests/pvp-choque.test.mjs",
+    "tests/pvp-kelffren.test.mjs",
+    "tests/pvp-viewport.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-pvp-choque-01/"
+  ],
+  "changes": [
+    "src/pvp/engine.mjs: evento choque en el primer hueco del calendario (span 3), frente autoritativo acierto/fallo, ganador por 3 aciertos o frente, premio +150 simétrico, cierre ante JEFE FINAL/reloj/mazo, estado clash en stateFor/answer, bot lo juega por el motor",
+    "pvp.mjs: barra épica (haz azul/rojo + núcleo) sustituye al HP plano, frente continuo por diferencia y frente del choque desde el servidor, anuncio y ganador del choque, núcleo dorado en SUPERNOVA/Oro/victoria del choque",
+    "pvp-kelffren.mjs: setFront (empuje/distancia de luchadores con resorte vía translate) y setClashDots (●●○ en placas); reacción choque en el director",
+    "pvp.css: bloque BARRA ÉPICA (flujo animado, núcleo que late, chispas, modo choque máximo, dorado, reduced-motion, nivel 600px)",
+    "tests/pvp-choque.test.mjs 10/10; contratos actualizados en pvp-kelffren/pvp-viewport por la nueva especificación",
+    "docs/PROJECT_MEMORY.md: registro con diseño, medidas y límites"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-choque.test.mjs",
+      "result": "PASS",
+      "evidence": "10/10"
+    },
+    {
+      "command": "node --test (suite PvP completa)",
+      "result": "PASS",
+      "evidence": "124/127; los 3 fallos son los preexistentes de pvp-kelffren.test.mjs ya presentes en la base (114/117)"
+    },
+    {
+      "command": "Chromium headless + servidor PvP local, práctica vs La Vecina, toques reales 390x660 y 390x844",
+      "result": "PASS",
+      "evidence": "0 solapes también con choque activo; barra 239x26 (34 en choque), núcleo 30px (42 en choque), opciones 52/56px, frente 50%->36%, puntos de secuencia vivos"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-pvp-viewport-01"
+  ],
+  "next": "Revisión/merge del fundador, redeploy en Render para el backend nuevo y prueba en iPhone dentro de la app.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T17:12:22.000Z",
+  "previous": "e0983b14114fd834061474934f0021840eb1c5badf31d51a67d2b0c5381c3890"
+}

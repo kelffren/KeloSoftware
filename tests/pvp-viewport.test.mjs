@@ -84,7 +84,10 @@ test('VS limpio: sin tarjetas emoji duplicando la arena', () => {
 test('alturas bajas: niveles de retirada sin tocar pregunta ni opciones', () => {
   assert.ok(css.includes('@media (max-height: 720px)'), 'nivel embebido en la app');
   assert.ok(css.includes('@media (max-height: 600px)'), 'nivel pantalla muy baja');
-  const low = css.slice(css.lastIndexOf('@media (max-height: 600px)'));
+  // El bloque de la barra épica añade su propio nivel 600 al final del CSS:
+  // se busca el nivel del viewport limpio, no el último del archivo.
+  const vpBlock = css.slice(css.indexOf('VIEWPORT LIMPIO'));
+  const low = vpBlock.slice(vpBlock.indexOf('@media (max-height: 600px)'));
   assert.ok(low.includes('.pvp-battlecard .pvp-reactions { display: none; }'),
     'las reacciones ceden antes que las opciones');
 });

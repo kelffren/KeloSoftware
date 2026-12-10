@@ -1,0 +1,32 @@
+{
+  "task": "20261210-muse-pvp-choque-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/pvp-choque-poderes",
+  "base": "fd0216620232be504046b671e7b0da4e1a955deb",
+  "summary": "PvP empuje continuo + evento CHOQUE DE PODERES + barra épica de energía (orden del fundador 2026-12-10 11:50/11:51 EST con captura de referencia), sobre el viewport limpio del PR #227.",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/pvp-kelffren.mjs",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "src/pvp/engine.mjs",
+    "tests/pvp-choque.test.mjs",
+    "tests/pvp-kelffren.test.mjs",
+    "tests/pvp-viewport.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-pvp-choque-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-pvp-viewport-01"
+  ],
+  "next": "Motor del choque autoritativo, barra épica, empuje de luchadores, verificación DOM 390x660/844, PR sin mergear.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T17:12:22.000Z",
+  "previous": null
+}

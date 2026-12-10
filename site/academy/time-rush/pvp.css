@@ -1354,3 +1354,128 @@
 }
 .pvp-countdown { padding: 2vh 0 4vh; }
 .pvp-cry-center { text-align: center; margin: 10px 0 0; }
+
+/* ============ BARRA ÉPICA · CHOQUE DE PODERES (fundador, 2026-12-10) ====
+   «Céntrate en hacer que esa barra sea épica, eso representa la batalla.»
+   No es una barra de progreso: es un HAZ DE ENERGÍA entre los luchadores.
+   Corriente azul (tú) y roja (rival) fluyen siempre hacia un NÚCLEO que
+   late en el punto de choque; el frente se empuja hacia quien pierde y
+   los luchadores avanzan/retroceden con él (sistema de distancia).
+   Sustituye al HP plano: una sola barra dice vida, dominio y momento.
+   Épica por calidad de UN elemento, sin añadir filas: el viewport limpio
+   del PR #227 queda intacto (misma franja, mismo presupuesto de alto). */
+.pvp-battlecard .pvp-hp { margin-top: 10px; }
+.pvp-beam {
+  --front: 50%;
+  position: relative; flex: 1; height: 26px; border-radius: 999px;
+  background: rgba(34, 48, 62, .07);
+  border: 1px solid #E7DFC9;
+  box-shadow: inset 0 1px 3px rgba(84, 62, 20, .14);
+  /* El resplandor tiñe según quién empuja: se lee sin mirar números. */
+  transition: box-shadow .6s ease;
+}
+.pvp-beam[data-lead="me"] { box-shadow: inset 0 1px 3px rgba(84,62,20,.14), 0 0 18px rgba(37, 99, 235, .38); }
+.pvp-beam[data-lead="rival"] { box-shadow: inset 0 1px 3px rgba(84,62,20,.14), 0 0 18px rgba(220, 38, 38, .38); }
+.pvp-beam-flow {
+  position: absolute; top: 50%; height: 12px; border-radius: 999px;
+  transform: translateY(-50%);
+  transition: width .85s cubic-bezier(.34, 1.4, .64, 1), height .5s ease, filter .5s ease;
+}
+/* Corriente azul: nace de tu lado y fluye hacia el núcleo. El degradado
+   repetido en movimiento ES la energía viajando (nunca barra muerta). */
+.pvp-beam-flow.me {
+  left: 3px; width: calc(var(--front) - 3px);
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.55) 0 7px, rgba(255,255,255,0) 7px 16px),
+    linear-gradient(90deg, #1D4ED8, #3B82F6 55%, #93C5FD);
+  background-size: 32px 100%, 100% 100%;
+  animation: pvp-beam-flow 0.9s linear infinite;
+  box-shadow: 0 0 10px rgba(59, 130, 246, .65);
+}
+.pvp-beam-flow.rival {
+  right: 3px; width: calc(100% - var(--front) - 3px);
+  background:
+    repeating-linear-gradient(-115deg, rgba(255,255,255,.55) 0 7px, rgba(255,255,255,0) 7px 16px),
+    linear-gradient(270deg, #B91C1C, #EF4444 55%, #FCA5A5);
+  background-size: 32px 100%, 100% 100%;
+  animation: pvp-beam-flow-r 0.9s linear infinite;
+  box-shadow: 0 0 10px rgba(239, 68, 68, .65);
+}
+@keyframes pvp-beam-flow { to { background-position: 32px 0, 0 0; } }
+@keyframes pvp-beam-flow-r { to { background-position: -32px 0, 0 0; } }
+/* El haz del que manda se ensancha; el del que pierde se adelgaza. */
+.pvp-beam[data-lead="me"] .pvp-beam-flow.me { height: 16px; filter: brightness(1.12); }
+.pvp-beam[data-lead="me"] .pvp-beam-flow.rival { height: 8px; filter: saturate(.75); }
+.pvp-beam[data-lead="rival"] .pvp-beam-flow.rival { height: 16px; filter: brightness(1.12); }
+.pvp-beam[data-lead="rival"] .pvp-beam-flow.me { height: 8px; filter: saturate(.75); }
+/* El NÚCLEO: estrella viva en el punto de choque, late siempre. */
+.pvp-beam-core {
+  position: absolute; top: 50%; left: var(--front); z-index: 3;
+  font-style: normal; font-size: 30px; line-height: 1; color: #FFF7D6;
+  text-shadow: 0 0 6px #F59E0B, 0 0 16px #F59E0B, 0 0 30px rgba(245, 158, 11, .8);
+  transform: translate(-50%, -50%);
+  transition: left .85s cubic-bezier(.34, 1.4, .64, 1), font-size .4s ease;
+  animation: pvp-core-pulse 1.15s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes pvp-core-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  50% { transform: translate(-50%, -50%) scale(1.22) rotate(14deg); }
+}
+/* Chispas escapando del choque: 6 partículas CSS acotadas, en bucle. */
+.pvp-beam-sparks { position: absolute; top: 50%; left: var(--front); z-index: 2;
+  transition: left .85s cubic-bezier(.34, 1.4, .64, 1); pointer-events: none; }
+.pvp-beam-sparks b {
+  position: absolute; width: 4px; height: 4px; border-radius: 50%;
+  background: #FDE68A; box-shadow: 0 0 6px #F59E0B; opacity: 0;
+  animation: pvp-spark 1.3s ease-out infinite;
+}
+.pvp-beam-sparks b:nth-child(1) { --dx: -20px; --dy: -15px; animation-delay: 0s; }
+.pvp-beam-sparks b:nth-child(2) { --dx: 18px; --dy: -17px; animation-delay: .22s; }
+.pvp-beam-sparks b:nth-child(3) { --dx: -26px; --dy: 6px; animation-delay: .45s; }
+.pvp-beam-sparks b:nth-child(4) { --dx: 24px; --dy: 10px; animation-delay: .68s; }
+.pvp-beam-sparks b:nth-child(5) { --dx: -8px; --dy: -22px; animation-delay: .9s; }
+.pvp-beam-sparks b:nth-child(6) { --dx: 10px; --dy: 18px; animation-delay: 1.1s; }
+@keyframes pvp-spark {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); opacity: 0; }
+}
+/* Cuerpo a cuerpo: el núcleo tiembla. Últimos segundos / choque: todo
+   fluye más rápido y el núcleo crece — la tensión se VE en la barra. */
+.pvp-beam[data-mode="close"] .pvp-beam-core { animation-duration: .55s; }
+.pvp-beam[data-mode="clash"] { height: 34px; }
+.pvp-beam[data-mode="clash"] .pvp-beam-flow { height: 18px; animation-duration: .45s; }
+.pvp-beam[data-mode="clash"] .pvp-beam-core { font-size: 42px; animation-duration: .6s; }
+.pvp-beam[data-mode="clash"] .pvp-beam-sparks b { animation-duration: .8s; width: 5px; height: 5px; }
+/* Momentos grandes (SUPERNOVA, Oro, ganar el choque): núcleo dorado. */
+.pvp-beam[data-gold="1"] .pvp-beam-core {
+  color: #FFEDB0; font-size: 46px;
+  text-shadow: 0 0 10px #FBBF24, 0 0 28px #F59E0B, 0 0 52px rgba(245, 158, 11, .95);
+}
+.pvp-beam[data-gold="1"] { box-shadow: inset 0 1px 3px rgba(84,62,20,.14), 0 0 30px rgba(251, 191, 36, .75); }
+/* Empuje de los luchadores: propiedad `translate` (compone con la
+   coreografía WAAPI sin pisarla) con resorte suave. */
+.pvp-battlecard .pvp-arena.kind-battle:not(.race) .pvp-fighter {
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1),
+    translate .85s cubic-bezier(.34, 1.4, .64, 1);
+}
+.pvp-battlecard .pvp-arena.kind-battle:not(.race) .pvp-fighter.me { translate: var(--push-me, 0px) 0; }
+.pvp-battlecard .pvp-arena.kind-battle:not(.race) .pvp-fighter.rival { translate: var(--push-rival, 0px) 0; }
+/* Puntos de la secuencia en las placas (●●○), solo durante el choque. */
+.pvp-clash-dots { display: block; font-size: 11px; letter-spacing: 3px; color: #D97706; line-height: 1.2; }
+.pvp-clash-dots[hidden] { display: none; }
+.pvp-eventchip.clash { background: linear-gradient(90deg, #1D4ED8, #B91C1C); color: #fff; }
+/* Alturas bajas: la barra cede un poco, jamás empuja la pregunta. */
+@media (max-height: 600px) {
+  .pvp-beam { height: 22px; }
+  .pvp-beam-core { font-size: 25px; }
+  .pvp-beam[data-mode="clash"] { height: 28px; }
+  .pvp-beam[data-mode="clash"] .pvp-beam-core { font-size: 34px; }
+}
+/* Reduced-motion: barra clara y legible, sin flujo ni pulsos ni chispas. */
+@media (prefers-reduced-motion: reduce) {
+  .pvp-beam-flow, .pvp-beam-core, .pvp-beam-sparks b { animation: none; }
+  .pvp-beam-sparks { display: none; }
+  .pvp-beam-flow, .pvp-beam-core, .pvp-beam-sparks { transition: none; }
+  .pvp-battlecard .pvp-arena.kind-battle:not(.race) .pvp-fighter { transition: none; }
+}
