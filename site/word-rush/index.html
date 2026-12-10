@@ -3,7 +3,10 @@
 <title>KELO Word Rush — Juega y conquista las 731</title>
 <meta name="description" content="Inglés de Nueva York jugando: escucha, toca, acierta, sube tu combo y abre el cofre. Sin gramática aburrida.">
 <!--
-  KELO Word Rush v2 (rediseño anti-aburrimiento, 2026-12-09)
+  KELO Word Rush v3 (voces y arte profesionales, 2026-12-09)
+  Voces: audios TTS pregrabados en assets/audio/ (palabra natural, palabra lenta y frase
+  NYC por palabra; carga diferida, fallback a speechSynthesis si un archivo falta).
+  Arte: Daniel ilustrado consistente en assets/img/daniel-{neutral,happy,wow,cheer,sleepy}.webp
   Qué es: sesión de ~90 s. Entras y juegas en <3 s: palabra nueva presentada en 5 s
   dentro del juego (escucha → fonética española gigante → úsala) y luego rondas rápidas
   mezcladas (oído, escena NYC, verdadero/falso, ordena la frase, jefe con barra de vida).
@@ -25,9 +28,9 @@ background-image:radial-gradient(800px 460px at 85% -10%,#22386b 0,transparent 6
 .xpbar{height:12px;background:#182540;border:1px solid #2a3c66;border-radius:99px;margin:12px 0 4px;overflow:hidden}
 .xpbar i{display:block;height:100%;background:linear-gradient(90deg,#2ee6a8,#FFD43B);border-radius:99px;transition:width .5s cubic-bezier(.2,1.4,.4,1)}
 .xplabel{font-size:12px;color:#93a7c2;font-weight:700;letter-spacing:.06em}
-/* Daniel: mascota SVG que reacciona (feliz / sorpresa / ánimo) */
+/* Daniel: ilustrado consistente, 5 expresiones (neutral/feliz/sorpresa/ánimo/dormido) */
 .stage{display:flex;align-items:flex-end;gap:12px;margin:14px 0 6px}
-.daniel{width:104px;flex:0 0 104px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));animation:bob 2.2s ease-in-out infinite;transform-origin:50% 90%}
+.daniel{width:104px;flex:0 0 104px;border-radius:24px;object-fit:cover;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));animation:bob 2.2s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
 .daniel.jump{animation:jump .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes jump{30%{transform:translateY(-22px) scale(1.06,.94)}55%{transform:translateY(0) scale(.94,1.06)}}
@@ -136,9 +139,24 @@ function hud(){
   document.getElementById('xpfill').style.width=Math.max(2,S.done.length/731*100)+'%';
   document.getElementById('xplabel').textContent=S.done.length+' / 731 palabras conquistadas · 💎 '+S.gems;
 }
-// ---- Voz del dispositivo (inglés americano) ----
-function speak(t,rate){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=rate||0.92;
+// ---- Voces pregrabadas (assets/audio) con fallback a la voz del dispositivo ----
+// Cada palabra tiene 3 audios: natural, lenta y frase NYC. Se cargan solo al usarse.
+let voiceAudio=null;
+function speakFallback(t,rate){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=rate||0.92;
   speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+function playVoice(file,text,rate){
+  try{
+    if(voiceAudio){ voiceAudio.pause(); voiceAudio.currentTime=0; }
+    try{ speechSynthesis.cancel(); }catch(e){}
+    voiceAudio=new Audio('assets/audio/'+file);
+    voiceAudio.preload='auto';
+    voiceAudio.onerror=()=>speakFallback(text,rate);
+    const p=voiceAudio.play();
+    if(p&&p.catch)p.catch(()=>speakFallback(text,rate));
+  }catch(e){ speakFallback(text,rate); }
+}
+function speakWord(w,slow){ playVoice(w[0]+(slow?'-slow':'')+'.mp3',w[0],slow?0.62:0.95); }
+function speakPhrase(w){ playVoice(w[0]+'-phrase.mp3',w[4],0.95); }
 // ---- Sonido en capas: pitch sube con el combo ----
 let AC=null;
 function tone(f,d,type,g,when){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
@@ -173,25 +191,11 @@ function flyXP(txt,x,y){ const d=document.createElement('div'); d.className='fly
   d.style.left=(x-30)+'px'; d.style.top=(y-10)+'px'; document.body.appendChild(d);
   setTimeout(()=>d.remove(),920); }
 // ---- Daniel: mascota SVG con 3 emociones ----
+const DANIEL_IMG={neutral:'assets/img/daniel-neutral.webp',happy:'assets/img/daniel-happy.webp',
+  wow:'assets/img/daniel-wow.webp',cheer:'assets/img/daniel-cheer.webp',sleepy:'assets/img/daniel-sleepy.webp'};
 function daniel(mood){
-  const mouth = mood==='happy' ? 'M38 66 Q50 78 62 66' : mood==='wow' ? '' : 'M40 68 Q50 74 60 68';
-  const mouthEl = mood==='wow'
-    ? '<ellipse cx="50" cy="70" rx="6" ry="8" fill="#7a3b2e"/>'
-    : '<path d="'+mouth+'" stroke="#7a3b2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
-  const brows = mood==='wow'
-    ? '<path d="M30 38 Q37 33 44 38 M56 38 Q63 33 70 38" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/>'
-    : '<path d="M30 40 Q37 37 44 40 M56 40 Q63 37 70 40" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/>';
-  const eyes = mood==='happy'
-    ? '<path d="M31 50 Q37 44 43 50 M57 50 Q63 44 69 50" stroke="#1c1410" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-    : '<circle cx="37" cy="49" r="4" fill="#1c1410"/><circle cx="63" cy="49" r="4" fill="#1c1410"/>';
-  return '<svg class="daniel" id="daniel" viewBox="0 0 100 118" aria-label="Daniel">'
-    +'<rect x="26" y="86" width="48" height="30" rx="13" fill="#FFD43B"/>'
-    +'<rect x="42" y="86" width="16" height="30" fill="#101827" opacity=".14"/>'
-    +'<circle cx="50" cy="52" r="34" fill="#f2b98a"/>'
-    +'<path d="M16 50 Q14 16 50 15 Q86 16 84 50 Q78 30 62 29 Q40 27 26 34 Q18 39 16 50Z" fill="#2b2118"/>'
-    +brows+eyes
-    +'<circle cx="28" cy="61" r="5" fill="#f08a6b" opacity=".65"/><circle cx="72" cy="61" r="5" fill="#f08a6b" opacity=".65"/>'
-    +mouthEl+'</svg>';
+  const src=DANIEL_IMG[mood]||DANIEL_IMG.neutral;
+  return '<img class="daniel" id="daniel" src="'+src+'" alt="Daniel" decoding="async">';
 }
 function stage(mood,line,small){
   return '<div class="stage">'+daniel(mood)+'<div class="bubble">'+line
@@ -277,9 +281,9 @@ function intro(w){
     +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
     +'<button class="btn green" id="hear">🔊 Escuchar otra vez</button>'
     +'<button class="btn gold" id="go">¡La tengo! A jugar 🎮</button></div>';
-  setTimeout(()=>speak(w[0],0.8),250);
-  setTimeout(()=>speak(w[4],0.92),1500);
-  document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speak(w[0],0.8);});
+  setTimeout(()=>speakWord(w,true),250);
+  setTimeout(()=>speakPhrase(w),1700);
+  document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,true);});
   document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); qi++; next(); },{once:true});
 }
 function roundShell(mood,line,small,body){
@@ -328,8 +332,8 @@ function renderRound(r){
       '<div class="kicker">👂 DE OÍDO</div>'
       +'<button class="btn green" id="hear">🔊 Escuchar</button>'
       +optionsHTML(opts.map(o=>o[1]+'  ·  '+o[2])));
-    setTimeout(()=>speak(w[0],0.9),200);
-    document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speak(w[0],0.75);});
+    setTimeout(()=>speakWord(w,false),200);
+    document.getElementById('hear').addEventListener('pointerdown',e=>{e.preventDefault();speakWord(w,true);});
     bindOptions(opts,ok,'Era <b>'+w[1]+'</b> ('+w[0]+') = '+w[2]+'.');
     startTimer(10,()=>timeout(w));
   }
@@ -372,7 +376,7 @@ function orderRound(w){
     +'<div class="q">'+w[6]+'<br><span style="color:#FFD43B;font-size:17px">'+w[5]+'</span></div>'
     +'<div class="answer" id="ans">…</div>'
     +'<div class="tiles">'+tiles.map((t,j)=>'<button class="tile" data-j="'+j+'">'+esc(t.t)+'</button>').join('')+'</div>');
-  speak(w[4],0.92);
+  speakPhrase(w);
   document.querySelectorAll('.tile').forEach(btn=>{
     btn.addEventListener('pointerdown',e=>{ e.preventDefault();
       if(locked||btn.classList.contains('used'))return;
@@ -461,7 +465,7 @@ function chest(early){
     if(roll<0.45){ const xp=20+Math.floor(Math.random()*41); S.xp+=xp; prize='⭐ +'+xp+' XP extra'; }
     else if(roll<0.8){ const g=1+Math.floor(Math.random()*3); S.gems+=g; prize='💎 +'+g+' gemas'; }
     else { S.xp+=60; S.gems+=2; prize='👑 ¡JACKPOT! +60 XP y 💎 +2'; }
-    save(); sfxChest(); react('happy');
+    save(); sfxChest(); react('cheer');
     burst(e.clientX,e.clientY,60,true);
     document.getElementById('chest').textContent='🎉';
     document.getElementById('prize').innerHTML=
@@ -470,10 +474,12 @@ function chest(early){
       +'<div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
       +'<button class="btn gold" id="again">▶ Otra sesión (90 s)</button>'
       +'<button class="btn ghost" id="map">🗺️ Ver mi mapa</button>';
-    speak(w[4],0.92);
+    speakPhrase(w);
     document.getElementById('again').addEventListener('pointerdown',()=>{sfxPop();startSession();},{once:true});
     document.getElementById('map').addEventListener('pointerdown',()=>{sfxPop();home();},{once:true});
   },{once:true});
 }
 home();
+// Precarga suave de expresiones para que las reacciones no parpadeen
+Object.values(DANIEL_IMG).forEach(src=>{ const i=new Image(); i.src=src; });
 </script></body></html>

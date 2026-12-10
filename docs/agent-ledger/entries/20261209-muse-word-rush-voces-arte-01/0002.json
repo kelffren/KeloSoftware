@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-voces-arte-01",
+  "seq": 2,
+  "time": "2026-12-10T01:03:14Z",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "previous": "5a237abb82663de4eb47e88a0277371359b2f29bc7c2d4b65628e6e68b9c558b",
+  "branch": "agent/muse/word-rush-voces-arte",
+  "base": "b951202c639f196600a4f3c3d6db4a99c90d0c87",
+  "summary": "Word Rush v3: 75 audios TTS + Daniel ilustrado 5 expresiones",
+  "paths": [
+    "site/word-rush/index.html",
+    "site/word-rush/assets/audio/",
+    "site/word-rush/assets/img/",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "75 mp3 (25 palabras natural/lenta/frase NYC) mono 64kbps con fallback speechSynthesis",
+    "Daniel ilustrado consistente neutral/happy/wow/cheer/sleepy webp, animaciones existentes",
+    "Gameplay, fonética española y localStorage intactos"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check script extraído de index.html",
+      "result": "PASS",
+      "evidence": "JS parse OK, 0 llamadas speak(w) viejas"
+    },
+    {
+      "command": "conteo y peso de assets",
+      "result": "PASS",
+      "evidence": "75 audios + 5 webp, ~1.0 MB total"
+    }
+  ],
+  "blockers": [],
+  "related": []
+}
