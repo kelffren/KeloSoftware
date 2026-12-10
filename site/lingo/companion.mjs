@@ -1,34 +1,72 @@
 // KeloLingo · companion.mjs
 // Kelffren, tu compañero 3D ANIMADO en KeloLingo (ruta destino: site/lingo/companion.mjs).
 //
-// Usa los clips reales ya publicados en el repo (site/assets/, PR #195):
-//   idle/celebra/piensa/apura en .mp4 y anima en .webp animado, con kelffren-3d.webp
-//   como póster/respaldo. La máquina de reacciones responde a EVENTOS REALES de la
-//   lección (acierto, fallo, racha, poco tiempo de corazones, fin de lección),
-//   igual que en Word Rush y Time Rush. Textos 100% originales KELO, cortos, en tú.
+// Pack ALFA (site/assets/kelffren-alfa/, PR #223 + variantes lite): el personaje
+// viene SIN fondo, suelto sobre la tarjeta o el héroe verde, sin máscara CSS.
+// Clips: idle-loop (6 s, nace en loop sin corte), celebra/piensa/apura/anima
+// (4 s; anima por fin también es clip alfa, ya no webp con fondo).
 //
-// POSE EN REPOSO SIN CORTES (arreglo 2026-12-10, pedido del fundador tras probar
-// en su iPhone): el `loop` nativo de <video> reiniciaba el clip idle de 4 s con
-// un salto seco visible. Ahora el reposo es un LOOP PERFECTO estilo Muse:
-//   · Doble capa con crossfade: dos <video> apilados; cuando el activo llega a
-//     0.45 s del final, el otro arranca desde 0 y la opacidad se cruza entre
-//     ambos (LOOP.fadeSeconds), así el salto fin→inicio queda invisible.
-//   · Las reacciones (celebra/piensa/apura) suenan UNA vez y al terminar se
-//     cruza de vuelta al idle, que sigue en ping-pong infinito.
-//   · Respiración CSS continua sobre el escenario (klf-breathe, 3.2 s
-//     ease-in-out alternate): el personaje nunca queda congelado, ni siquiera
-//     en el instante del crossfade.
-// El montaje del loop vive en enhanceCompanions() y lo llama main.mjs tras
-// cada render. El webp `anima` ya es animado en bucle por sí mismo.
+// REPRODUCTOR DE UNA SOLA CAPA (fuera el crossfade dual de la era mp4: el idle
+// alfa ya es un loop perfecto, no hay salto que esconder):
+//   · Chrome/Android (VP9 con alfa real): <video> WebM; idle con loop nativo,
+//     la reacción suena UNA vez y al evento `ended` se vuelve al idle.
+//   · Safari/iOS (su <video> NO renderiza el alfa de VP9): <img> con el WebP
+//     animado lite (videos-lite/, 320px/12fps, loop nativo del archivo); la
+//     reacción vuelve al idle con un timer de la duración del clip.
+//   · Respaldo final: póster lite con alfa (poster= del video, onerror de la
+//     img, y prefers-reduced-motion = póster fijo, sin animación).
+// companionHTML() pinta solo el póster (sin src: no descarga ningún clip);
+// enhanceCompanions() —lo llama main.mjs tras cada render— elige formato y
+// carga SOLO el clip en pantalla: el idle de entrada es la precarga, las
+// reacciones se piden bajo demanda y quedan en caché del navegador.
+// Los mp4/webp viejos con fondo quedan en el repo sin referenciar.
 
+export const ALFA_BASE = '../assets/kelffren-alfa/';
+
+// scale/dy: compensación de presencia del encuadre alfa (SPEC del pack).
+// El personaje ocupa ~93% del alto en idle/piensa/apura/anima y ~71% en
+// celebra (viene con más aire). Se escala desde los pies (origin 50% 100%)
+// para que la presencia no se encoja frente a los clips viejos; dy baja el
+// celebra para que los zapatos queden a la misma altura que en idle en vez
+// de flotar (su margen inferior es mayor). Verificado en simulación 390px:
+// gorro y zapatos completos en figura 104px, sm 72px y héroe 128px.
 export const CLIPS = {
-  idle: { kind: 'video', src: '../assets/kelffren-idle.mp4' },
-  celebra: { kind: 'video', src: '../assets/kelffren-celebra.mp4' },
-  piensa: { kind: 'video', src: '../assets/kelffren-piensa.mp4' },
-  apura: { kind: 'video', src: '../assets/kelffren-apura.mp4' },
-  anima: { kind: 'image', src: '../assets/kelffren-anima.webp' },
+  idle: { file: 'idle-loop', durationMs: 6000, scale: 1.07, dy: 0 },
+  celebra: { file: 'celebra', durationMs: 4000, scale: 1.40, dy: 11.7 },
+  piensa: { file: 'piensa', durationMs: 4000, scale: 1.07, dy: 0 },
+  apura: { file: 'apura', durationMs: 4000, scale: 1.07, dy: 0 },
+  anima: { file: 'anima', durationMs: 4000, scale: 1.07, dy: 0 },
 };
-export const POSTER = '../assets/kelffren-3d.webp';
+
+/** URLs del pack alfa para un clip: WebM máster, WebP lite y póster lite. */
+export function clipUrls(name) {
+  const { file } = CLIPS[name] || CLIPS.idle;
+  return {
+    webm: `${ALFA_BASE}videos/kelffren-${file}-alfa.webm`,
+    lite: `${ALFA_BASE}videos-lite/kelffren-${file}-alfa.webp`,
+    poster: `${ALFA_BASE}videos-lite/kelffren-${file}-poster.webp`,
+  };
+}
+export const POSTER = clipUrls('idle').poster;
+
+/** Safari/iOS: su <video> no compone el canal alfa de VP9 (fondo negro). */
+export function isSafariOrIOS(userAgent = '') {
+  const ua = String(userAgent);
+  return /iP(hone|ad|od)/.test(ua)
+    || (/Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(ua));
+}
+
+/**
+ * Formato que usará este navegador: 'webm' solo con VP9 reproducible y
+ * fuera de Safari/iOS; 'lite' (WebP animado en <img>) en el resto;
+ * 'poster' fijo si el usuario pide movimiento reducido.
+ */
+export function alphaFormat({ userAgent = '', canPlayType = null, reducedMotion = false } = {}) {
+  if (reducedMotion) return 'poster';
+  let vp9 = '';
+  try { vp9 = typeof canPlayType === 'function' ? canPlayType('video/webm; codecs="vp9"') : ''; } catch { vp9 = ''; }
+  return vp9 && !isSafariOrIOS(userAgent) ? 'webm' : 'lite';
+}
 
 // Frases de Kelffren por momento. Cortas, como habla él: directo, cálido, sin rodeos.
 export const LINES = {
@@ -117,115 +155,141 @@ export function reactionFor(event, seed = '') {
   return { clip, line: pick(LINES[event] || LINES.welcome, seed + event) };
 }
 
-/** Constantes del loop perfecto de la pose en reposo. */
-export const LOOP = { fadeSeconds: 0.45, breatheSeconds: 3.2 };
-
-/** La otra capa del crossfade (0↔1). */
-export function otherLayer(i) { return i === 0 ? 1 : 0; }
-
 /**
- * ¿Toca cruzar al otro <video>? Verdadero cuando al clip activo le queda
- * `fadeSeconds` o menos: el cruce de opacidad dura justo ese margen y el
- * salto fin→inicio nunca se ve.
- */
-export function shouldCrossfade(currentTime, duration, fadeSeconds = LOOP.fadeSeconds) {
-  return Number.isFinite(duration) && duration > fadeSeconds
-    && Number.isFinite(currentTime) && currentTime >= duration - fadeSeconds;
-}
-
-/**
- * HTML del compañero: escenario retrato COMPLETO (sin máscara circular: los
- * clips son 480×640, 3:4, y la figura CSS usa ese mismo aspecto con
- * object-fit:contain, así la cabeza jamás se recorta) + burbuja de texto.
- * Los clips de video se pintan en DOBLE CAPA lista para el crossfade de
- * enhanceCompanions(): la capa A lleva el clip del momento y la B el idle,
- * al que siempre se vuelve.
+ * HTML del compañero: escenario retrato COMPLETO (los clips alfa son
+ * 480×640, 3:4, y la figura CSS usa ese mismo aspecto con
+ * object-fit:contain + overflow visible: gorro y zapatos jamás se
+ * recortan) + burbuja de texto. UNA sola capa de medio, sin src: solo se
+ * descarga el póster lite hasta que enhanceCompanions() elige formato
+ * (WebM o WebP lite) y carga el clip en pantalla. Las variables
+ * --klf-scale/--klf-dy llevan la compensación de presencia del clip.
  */
 export function companionHTML(reaction, { size = 'md' } = {}) {
-  const clip = CLIPS[reaction.clip] || CLIPS.idle;
-  const media = clip.kind === 'video'
-    ? `<div class="klf-stage" data-klf-stage data-clip="${reaction.clip}" data-clip-src="${clip.src}" data-idle-src="${CLIPS.idle.src}">
-      <video class="klf-media klf-layer is-on" src="${clip.src}" poster="${POSTER}" autoplay muted playsinline preload="auto" aria-hidden="true"></video>
-      <video class="klf-media klf-layer" src="${CLIPS.idle.src}" muted playsinline preload="auto" aria-hidden="true"></video>
-    </div>`
-    : `<div class="klf-stage" data-klf-stage data-clip="${reaction.clip}"><img class="klf-media klf-media-img" src="${clip.src}" alt="" aria-hidden="true"></div>`;
+  const name = CLIPS[reaction.clip] ? reaction.clip : 'idle';
+  const clip = CLIPS[name];
   return `<div class="klf klf-${size}" role="status">
-    <div class="klf-figure">${media}</div>
+    <div class="klf-figure"><div class="klf-stage" data-klf-stage data-clip="${name}" style="--klf-scale:${clip.scale};--klf-dy:${clip.dy}%">
+      <video class="klf-media" data-klf-media poster="${clipUrls(name).poster}"${name === 'idle' ? ' loop' : ''} muted playsinline preload="none" aria-hidden="true"></video>
+    </div></div>
     <p class="klf-bubble">${reaction.line}</p>
   </div>`;
 }
 
 /**
- * Monta el LOOP PERFECTO en cada escenario de video dentro de `scope`
- * (main.mjs lo llama tras cada render). Sin DOM utilizable devuelve 0.
- * - Modo loop (idle): ping-pong con crossfade entre las dos capas.
- * - Modo once (reacción): suena una vez; al terminar cruza al idle y sigue.
- * - Pausa el video activo cuando el escenario sale de pantalla
- *   (IntersectionObserver) y respeta prefers-reduced-motion (no reproduce).
+ * Monta el reproductor alfa en cada escenario dentro de `scope` (main.mjs
+ * lo llama tras cada render; `env` permite inyectar navegador/timers en
+ * pruebas). Sin DOM utilizable devuelve 0.
+ * - idle: loop nativo (WebM loop / WebP animado en bucle), sin crossfade.
+ * - reacción: una vez; vuelta al idle por `ended` (WebM) o por timer de
+ *   la duración del clip desde que la img carga (WebP lite).
+ * - error de WebM → cae al WebP lite; error de la img → póster lite.
+ * - reduced-motion: póster fijo. Pausa el video fuera de pantalla
+ *   (IntersectionObserver); la img lite no se puede pausar, solo sustituir.
  */
-export function enhanceCompanions(scope) {
+export function enhanceCompanions(scope, env = {}) {
   if (!scope || typeof scope.querySelectorAll !== 'function') return 0;
   const doc = scope.ownerDocument || (typeof document !== 'undefined' ? document : null);
-  const win = doc && doc.defaultView;
+  const win = (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
   if (!doc || !win) return 0;
-  const reduce = typeof win.matchMedia === 'function'
-    && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const userAgent = env.userAgent ?? (win.navigator && win.navigator.userAgent) ?? '';
+  const canPlayType = env.canPlayType ?? (type => {
+    try { return doc.createElement('video').canPlayType(type); } catch { return ''; }
+  });
+  const reducedMotion = env.reducedMotion ?? (typeof win.matchMedia === 'function'
+    && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const setTimer = env.setTimeout ?? win.setTimeout.bind(win);
+  const clearTimer = env.clearTimeout ?? win.clearTimeout.bind(win);
+  const Observer = env.IntersectionObserver ?? win.IntersectionObserver;
+  const format0 = alphaFormat({ userAgent, canPlayType, reducedMotion });
   let mounted = 0;
   scope.querySelectorAll('[data-klf-stage]').forEach(stage => {
     if (stage.dataset.klfEnhanced) return;
-    const layers = [...stage.querySelectorAll('video.klf-layer')];
-    if (layers.length < 2) return; // webp animado: ya es bucle por sí mismo
+    let media = stage.querySelector('[data-klf-media]');
+    if (!media) return;
     stage.dataset.klfEnhanced = '1';
     mounted += 1;
-    if (reduce) {
-      layers.forEach(v => { v.removeAttribute('autoplay'); try { v.pause(); } catch {} });
-      return;
-    }
-    const idleSrc = stage.dataset.idleSrc;
-    const layerSrc = [stage.dataset.clipSrc, idleSrc];
-    let active = 0;
-    let mode = stage.dataset.clip === 'idle' ? 'loop' : 'once';
-    let switching = false;
+    let format = format0;
+    let current = CLIPS[stage.dataset.clip] ? stage.dataset.clip : 'idle';
+    let timer = null;
+    stage.dataset.klfFormat = format;
     const playSafe = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-    const startLayer = (i, src) => {
-      const v = layers[i];
-      if (src && layerSrc[i] !== src) { v.src = src; layerSrc[i] = src; }
-      try { v.currentTime = 0; } catch {}
-      playSafe(v);
+    const applyScale = name => {
+      if (stage.style && typeof stage.style.setProperty === 'function') {
+        stage.style.setProperty('--klf-scale', String(CLIPS[name].scale));
+        stage.style.setProperty('--klf-dy', `${CLIPS[name].dy}%`);
+      }
     };
-    const crossfadeTo = (next, src) => {
-      if (switching || next === active) return;
-      switching = true;
-      startLayer(next, src);
-      layers[next].classList.add('is-on');
-      layers[active].classList.remove('is-on');
-      const prev = active;
-      active = next;
-      win.setTimeout(() => { try { layers[prev].pause(); } catch {} switching = false; }, LOOP.fadeSeconds * 1000 + 60);
+    const showImg = src => {
+      if (!media || media.tagName !== 'IMG') {
+        const img = doc.createElement('img');
+        img.className = 'klf-media';
+        img.alt = '';
+        if (img.setAttribute) { img.setAttribute('aria-hidden', 'true'); img.setAttribute('data-klf-media', ''); }
+        if (media && media.parentNode && media.parentNode.replaceChild) media.parentNode.replaceChild(img, media);
+        else if (media && media.replaceWith) media.replaceWith(img);
+        media = img;
+      }
+      media.onerror = () => {
+        const poster = clipUrls(current).poster;
+        if (media.dataset.klfSrc !== poster) {
+          media.onerror = null; media.dataset.klfSrc = poster; media.src = poster;
+        }
+      };
+      if (media.dataset.klfSrc !== src) { media.dataset.klfSrc = src; media.src = src; }
+      return media;
     };
-    layers.forEach((v, i) => {
-      v.addEventListener('timeupdate', () => {
-        if (i !== active || switching || mode !== 'loop') return;
-        if (shouldCrossfade(v.currentTime, v.duration)) crossfadeTo(otherLayer(active), idleSrc);
+    const scheduleReturn = () => {
+      if (timer !== null) clearTimer(timer);
+      timer = current === 'idle' ? null
+        : setTimer(() => { timer = null; setClip('idle'); }, CLIPS[current].durationMs);
+    };
+    function setClip(name) {
+      current = name;
+      stage.dataset.clip = name;
+      applyScale(name);
+      if (timer !== null) { clearTimer(timer); timer = null; }
+      const urls = clipUrls(name);
+      if (format === 'poster') { showImg(urls.poster); return; }
+      if (format === 'webm' && media && media.tagName === 'VIDEO') {
+        media.poster = urls.poster;
+        media.loop = name === 'idle';
+        media.muted = true;
+        media.playsInline = true;
+        media.preload = 'auto'; // solo el clip en pantalla; nada más se precarga
+        if (media.dataset.klfSrc !== urls.webm) { media.dataset.klfSrc = urls.webm; media.src = urls.webm; }
+        playSafe(media);
+        return;
+      }
+      const img = showImg(urls.lite);
+      // La reacción lite vuelve al idle tras su duración, contada desde
+      // que la img termina de cargar (si ya estaba en caché, desde ya).
+      if (name !== 'idle') {
+        if (img.complete) scheduleReturn();
+        else if (img.addEventListener) img.addEventListener('load', scheduleReturn, { once: true });
+        else scheduleReturn();
+      }
+    }
+    if (media.tagName === 'VIDEO') {
+      media.addEventListener('ended', () => { if (current !== 'idle') setClip('idle'); });
+      media.addEventListener('error', () => {
+        if (format !== 'webm') return;
+        format = 'lite'; // WebM falló: mismo clip en WebP lite, luego póster
+        stage.dataset.klfFormat = 'lite';
+        setClip(current);
       });
-      v.addEventListener('ended', () => {
-        if (i !== active || switching) return;
-        // La reacción termina → vuelta al idle; en loop es el respaldo por
-        // si el timeupdate final no llegó (pestaña en segundo plano).
-        mode = 'loop';
-        crossfadeTo(otherLayer(active), idleSrc);
-      });
-    });
-    if (typeof win.IntersectionObserver === 'function') {
-      const io = new win.IntersectionObserver(entries => {
+    }
+    if (typeof Observer === 'function') {
+      const io = new Observer(entries => {
+        if (stage.isConnected === false) { io.disconnect(); return; } // pantalla ya sustituida
         entries.forEach(e => {
-          if (e.isIntersecting) { if (!doc.hidden) playSafe(layers[active]); }
-          else { try { layers[active].pause(); } catch {} }
+          if (!media || media.tagName !== 'VIDEO') return;
+          if (e.isIntersecting) { if (!doc.hidden && format === 'webm') playSafe(media); }
+          else { try { media.pause(); } catch {} }
         });
       }, { threshold: 0.05 });
       io.observe(stage);
     }
-    playSafe(layers[0]);
+    setClip(current);
   });
   return mounted;
 }

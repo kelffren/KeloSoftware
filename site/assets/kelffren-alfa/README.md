@@ -44,9 +44,16 @@ suave bajo los pies lo «apoya» en la interfaz.
 - **Base y expresiones (`.webp` / `.png`)** — imagen fija con alfa, lista para
   `<img>` sobre cualquier fondo.
 
-## Estado
+## Variantes ligeras y estado
 
-Assets publicados en el repo, **todavía no conectados a ninguna pantalla**:
-login, juegos y KeloLingo siguen usando los clips con fondo de antes. La
-conexión pantalla a pantalla se hará en tareas siguientes, sustituyendo esos
-videos por esta capa suelta.
+- `videos-lite/` — WebP animado con alfa de 320px a 12fps (idle-loop a
+  8fps: respira despacio) + póster lite de 320px. Es lo que se sirve en
+  Safari/iOS; los WebP máster de `videos/` (1,5–3,7 MB) no se sirven en
+  pantallas.
+- `expresiones-lite/` — expresiones de 360px para el compañero de los juegos.
+
+**Conectado el 2026-12-10** a login, KeloLingo, Word Rush y Time Rush:
+WebM con alfa en Chrome/Android, WebP lite como `<img>` en Safari/iOS
+(Safari no renderiza el alfa en `<video>`), póster lite de respaldo y de
+reduced-motion, precarga solo del idle y reacciones bajo demanda. Los mp4
+con fondo de `site/assets/` quedan en el repo sin referenciar.

@@ -6,9 +6,12 @@
 // por EVENTOS REALES del juego. Word Rush trae su copia en línea (su HTML es
 // autónomo); este módulo es la versión reutilizable y la usa Time Rush.
 //
-// CATÁLOGO: 25 estados. Con clip (site/assets/kelffren-<estado>.mp4):
-//   idle, piensa, celebra, apura, anima, triste, campeon, baile.
-// Solo póster vivo (.webp, con balanceo leve): sorprendido, escucha,
+// CATÁLOGO: 25 estados. Con clip del PACK ALFA (sin fondo, alfa real) en
+// site/assets/kelffren-alfa/: idle (clip idle-loop), piensa, celebra,
+// apura, anima, triste, campeon, baile. Reproductor: WebM VP9 con alfa en
+// Chrome/Android; en Safari/iOS (no renderiza el alfa en <video>) WebP
+// animado lite como <img>; póster lite de respaldo y en reduced-motion.
+// Solo expresión fija lite (con balanceo leve): sorprendido, escucha,
 //   orgulloso, guino, risa, concentrado, asentir, saludo, senala, pulgar,
 //   preocupado, bostezo, determinado, corazon, fuego, cansado, explica.
 //
@@ -36,42 +39,43 @@
 //   // tras la primera interacción: kelffrenPreload() baja los clips núcleo;
 //   // el resto se calienta por pool bajo demanda (kelffrenWarm).
 //
-// Garantías: si el video no puede reproducirse (autoplay bloqueado, ahorro de
-// datos), queda el póster fijo y el juego sigue perfecto. Los clips se pausan
-// fuera de pantalla (IntersectionObserver) y con la pestaña oculta: no queman
-// batería. Sin sonido (los clips van mudos; el audio del juego es otro motor).
+// Garantías: si el medio no puede reproducirse (autoplay bloqueado, ahorro
+// de datos), queda el póster lite fijo y el juego sigue perfecto. Los clips
+// se pausan fuera de pantalla (IntersectionObserver) y con la pestaña
+// oculta (el WebP animado se cambia por su póster): no queman batería. Sin
+// sonido (los clips van mudos; el audio del juego es otro motor). La escala
+// por estado compensa el aire del encuadre alfa: presencia intacta, gorro y
+// zapatos completos (el contenedor no recorta).
 // Prueba: node --test tests/kelffren-reacciones.test.mjs
 
-/** Base por defecto desde site/academy/time-rush/ hasta site/assets/. */
+/** Base compartida desde site/academy/time-rush/ hasta site/assets/.
+ *  OJO: pvp-kelffren.mjs importa KF_BASE para sus luchadores
+ *  (KF_BASE + 'fighters/'): NO debe apuntar al pack alfa o el PvP 404. */
 export const KF_BASE = '../../assets/';
+/** Base del pack alfa del compañero (clips y expresiones sin fondo). */
+export const KF_ALFA_BASE = KF_BASE + 'kelffren-alfa/';
 
-/** Mapa estado → asset. `video: null` = estado de póster vivo (sin clip). */
+/**
+ * Mapa estado → clip del pack alfa. `clip: null` = expresión fija lite.
+ * scale/y compensan el aire del encuadre alfa (transform-origin 50% 100%,
+ * en los zapatos): la presencia no se encoge y gorro/zapatos quedan
+ * completos; celebra/campeon traen más aire y `y` los apoya en el suelo.
+ */
 export const KF_STATES = {
-  idle:        { video: 'kelffren-idle.mp4',    poster: 'kelffren-3d.webp' },
-  piensa:      { video: 'kelffren-piensa.mp4',  poster: 'kelffren-piensa.webp' },
-  celebra:     { video: 'kelffren-celebra.mp4', poster: 'kelffren-celebra.webp' },
-  apura:       { video: 'kelffren-apura.mp4',   poster: 'kelffren-apura.webp' },
-  anima:       { video: 'kelffren-anima.mp4',   poster: 'kelffren-anima.webp' },
-  triste:      { video: 'kelffren-triste.mp4',  poster: 'kelffren-triste.webp' },
-  campeon:     { video: 'kelffren-campeon.mp4', poster: 'kelffren-campeon.webp' },
-  baile:       { video: 'kelffren-baile.mp4',   poster: 'kelffren-baile.webp' },
-  sorprendido: { video: null, poster: 'kelffren-sorprendido.webp' },
-  escucha:     { video: null, poster: 'kelffren-escucha.webp' },
-  orgulloso:   { video: null, poster: 'kelffren-orgulloso.webp' },
-  guino:       { video: null, poster: 'kelffren-guino.webp' },
-  risa:        { video: null, poster: 'kelffren-risa.webp' },
-  concentrado: { video: null, poster: 'kelffren-concentrado.webp' },
-  asentir:     { video: null, poster: 'kelffren-asentir.webp' },
-  saludo:      { video: null, poster: 'kelffren-saludo.webp' },
-  senala:      { video: null, poster: 'kelffren-senala.webp' },
-  pulgar:      { video: null, poster: 'kelffren-pulgar.webp' },
-  preocupado:  { video: null, poster: 'kelffren-preocupado.webp' },
-  bostezo:     { video: null, poster: 'kelffren-bostezo.webp' },
-  determinado: { video: null, poster: 'kelffren-determinado.webp' },
-  corazon:     { video: null, poster: 'kelffren-corazon.webp' },
-  fuego:       { video: null, poster: 'kelffren-fuego.webp' },
-  cansado:     { video: null, poster: 'kelffren-cansado.webp' },
-  explica:     { video: null, poster: 'kelffren-explica.webp' },
+  idle:        { clip: 'idle-loop', scale: 1.07, y: 0 },
+  piensa:      { clip: 'piensa',    scale: 1.07, y: 0 },
+  celebra:     { clip: 'celebra',   scale: 1.40, y: 11.7 },
+  apura:       { clip: 'apura',     scale: 1.07, y: 0 },
+  anima:       { clip: 'anima',     scale: 1.07, y: 0 },
+  triste:      { clip: 'triste',    scale: 1.07, y: 0 },
+  campeon:     { clip: 'campeon',   scale: 1.28, y: 0.9 },
+  baile:       { clip: 'baile',     scale: 1.05, y: 0 },
+  sorprendido: { clip: null }, escucha: { clip: null }, orgulloso: { clip: null },
+  guino: { clip: null }, risa: { clip: null }, concentrado: { clip: null },
+  asentir: { clip: null }, saludo: { clip: null }, senala: { clip: null },
+  pulgar: { clip: null }, preocupado: { clip: null }, bostezo: { clip: null },
+  determinado: { clip: null }, corazon: { clip: null }, fuego: { clip: null },
+  cansado: { clip: null }, explica: { clip: null },
 };
 
 /** Burbujas cortas en español por estado (3–4 por estado); rotan sin repetir. */
@@ -183,14 +187,49 @@ export function kfResultComment(st = {}) {
 }
 
 /**
- * Resuelve el asset de un estado: { kind:'video', src, poster } o
- * { kind:'image', src, poster } cuando el estado es de póster vivo.
- * Función pura: es la mitad testeable de este módulo.
+ * ¿Puede este navegador reproducir el WebM con alfa? Solo si canPlayType
+ * acepta VP9 Y no es Safari/iOS (Safari no renderiza el alfa en <video>:
+ * allí va el WebP animado lite). Función pura, testeable.
  */
-export function kfAsset(state, base = KF_BASE) {
+export function kfUseWebm(ua, canPlay) {
+  const u = ua || '';
+  const safari = /iP(hone|ad|od)/.test(u) || (/Safari/.test(u) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(u));
+  return !safari && !!canPlay;
+}
+
+let webmCache = null;
+function kfEnv() { // entorno real del navegador (en Node: sin WebM)
+  if (webmCache === null) {
+    let canPlay = '';
+    try {
+      const v = document.createElement('video');
+      canPlay = v.canPlayType ? v.canPlayType('video/webm; codecs="vp9"') : '';
+    } catch (e) { /* sin DOM: queda el formato lite */ }
+    webmCache = kfUseWebm((typeof navigator !== 'undefined' && navigator.userAgent) || '', canPlay);
+  }
+  let reduced = false;
+  try { reduced = !!matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* noop */ }
+  return { webm: webmCache, reduced };
+}
+
+/**
+ * Resuelve el asset de un estado según el navegador:
+ * { kind:'video'|'anim'|'poster'|'image', src, poster, scale, y }.
+ * video = WebM alfa (Chrome/Android) · anim = WebP animado lite como <img>
+ * (Safari/iOS) · poster = póster lite fijo (reduced-motion) · image =
+ * expresión fija lite. `opts` { webm, reduced } inyectable para tests.
+ */
+export function kfAsset(state, base = KF_ALFA_BASE, opts) {
   const s = KF_STATES[state] || KF_STATES.idle;
-  if (s.video) return { kind: 'video', src: base + s.video, poster: base + s.poster };
-  return { kind: 'image', src: base + s.poster, poster: base + s.poster };
+  const env = opts || kfEnv();
+  if (!s.clip) return {
+    kind: 'image', src: base + 'expresiones-lite/kelffren-' + state + '.webp',
+    poster: base + 'videos-lite/kelffren-idle-loop-poster.webp', scale: 1, y: 3,
+  };
+  const poster = base + 'videos-lite/kelffren-' + s.clip + '-poster.webp';
+  if (env.reduced) return { kind: 'poster', src: poster, poster, scale: s.scale, y: s.y };
+  if (env.webm) return { kind: 'video', src: base + 'videos/kelffren-' + s.clip + '-alfa.webm', poster, scale: s.scale, y: s.y };
+  return { kind: 'anim', src: base + 'videos-lite/kelffren-' + s.clip + '-alfa.webp', poster, scale: s.scale, y: s.y };
 }
 
 /**
@@ -281,10 +320,11 @@ function renderMount(m, state) {
   const a = kfAsset(state, m.base);
   m.el.dataset.state = state;
   m.el.replaceChildren();
-  m.video = null;
+  m.video = null; m.anim = null;
+  const putScale = el => { el.style.setProperty('--kf-s', a.scale); el.style.setProperty('--kf-y', a.y + '%'); };
   if (a.kind === 'video') {
     const v = document.createElement('video');
-    v.className = 'kf-media';
+    v.className = 'kf-media'; putScale(v);
     v.src = a.src; v.poster = a.poster;
     v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
     v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', '');
@@ -292,9 +332,12 @@ function renderMount(m, state) {
     m.el.append(v); m.video = v;
     const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); // si el autoplay se bloquea, queda el póster
     const obs = sharedIO(); if (obs) obs.observe(v);
-  } else {
+  } else { // anim (WebP lite Safari), poster (reduced-motion) o expresión fija
     const img = document.createElement('img');
-    img.className = 'kf-media kf-still'; img.src = a.src; img.alt = ''; img.decoding = 'async';
+    img.className = 'kf-media' + (a.kind === 'image' ? ' kf-still' : '');
+    img.src = a.src; img.alt = ''; img.decoding = 'async'; putScale(img);
+    img.onerror = () => { img.onerror = null; img.src = a.poster; }; // respaldo final: póster lite
+    if (a.kind === 'anim') m.anim = { img, src: a.src, poster: a.poster };
     m.el.append(img);
   }
   if (m.lineEl && !m.sticky) { // burbuja breve junto al personaje (en partida)
@@ -314,9 +357,9 @@ function renderMount(m, state) {
  * Con { sticky:true } su burbuja no se auto-oculta: la escribe kelffrenSay.
  * Devuelve un controlador { set, state, unmount }.
  */
-export function mountKelffren(el, { base = KF_BASE, lineEl = null, sticky = false } = {}) {
+export function mountKelffren(el, { base = KF_ALFA_BASE, lineEl = null, sticky = false } = {}) {
   if (!el) return null;
-  const m = { el, base, lineEl, sticky, lineIdx: 0, lineT: 0, video: null };
+  const m = { el, base, lineEl, sticky, lineIdx: 0, lineT: 0, video: null, anim: null };
   mounts.add(m);
   renderMount(m, brain.state);
   return {
@@ -395,16 +438,19 @@ export function kelffrenCompanion(on) {
 // (kelffrenWarm) y queda cacheado. Los pósters (ligeros) se piden al montar.
 const warmed = new Set();
 function warmAsset(state, base) {
-  const a = KF_STATES[state]; if (!a || warmed.has(state)) return; warmed.add(state);
-  if (a.video) {
+  if (!KF_STATES[state] || warmed.has(state)) return; warmed.add(state);
+  const a = kfAsset(state, base); // calienta SOLO el formato de este navegador
+  if (a.kind === 'video') {
     const l = document.createElement('link');
-    l.rel = 'preload'; l.as = 'video'; l.href = base + a.video;
+    l.rel = 'preload'; l.as = 'video'; l.href = a.src;
     document.head.append(l);
+    const img = new Image(); img.src = a.poster;
+  } else {
+    const img = new Image(); img.src = a.src;
   }
-  const img = new Image(); img.src = base + a.poster;
 }
 /** Calienta (precarga) los assets de unos estados o pools, sin mostrar nada. */
-export function kelffrenWarm(names, base = KF_BASE) {
+export function kelffrenWarm(names, base = KF_ALFA_BASE) {
   if (typeof document === 'undefined') return;
   for (const n of names || []) {
     if (KF_POOLS[n]) for (const st of KF_POOLS[n]) warmAsset(st, base);
@@ -418,18 +464,21 @@ function warmForEvent(name) {
 }
 
 let preloaded = false;
-export function kelffrenPreload(base = KF_BASE) {
+export function kelffrenPreload(base = KF_ALFA_BASE) {
   if (preloaded || typeof document === 'undefined') return; preloaded = true;
   for (const st of ['piensa', 'celebra', 'apura', 'anima']) warmAsset(st, base);
 }
 
-// Con la pestaña oculta, ningún clip sigue quemando batería.
+// Con la pestaña oculta, ningún clip sigue quemando batería (el WebP
+// animado de Safari se cambia por su póster y vuelve al regresar).
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     for (const m of mounts) {
-      if (!m.video) continue;
-      if (document.hidden) m.video.pause();
-      else { const p = m.video.play && m.video.play(); if (p && p.catch) p.catch(() => {}); }
+      if (m.video) {
+        if (document.hidden) m.video.pause();
+        else { const p = m.video.play && m.video.play(); if (p && p.catch) p.catch(() => {}); }
+      }
+      if (m.anim) m.anim.img.src = document.hidden ? m.anim.poster : m.anim.src;
     }
   });
 }
