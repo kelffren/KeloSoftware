@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "task": "20261210-muse-word-rush-presion-adaptativa-01",
+  "seq": 2,
+  "time": "2026-12-10T05:02:45Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "UPDATE",
+  "previous": "9cd15417cdb3bf7de71773e2ff175320ec3c766310f95dee7fa0b1b4ccc81866",
+  "branch": "agent/muse/word-rush-presion-adaptativa",
+  "base": "b6832909cbbf6c83c870cec9cbdec212f0a84260",
+  "summary": "Hallazgo de auditoría antes de implementar: en main actual (b683290) site/word-rush/index.html es el blob 378c62d5 (build v6 del PR #185), NO la v6.1 del PR #187 (ef245321) que el fundador mergeó (17b6a9d). La regresión entró con el commit b090108 de la rama de la tanda final de audios y su merge PR #190: esa rama partió de un main anterior al #187 y al mergear devolvió el archivo viejo, borrando en silencio el TTS robusto, timerHeld, la correspondencia voz↔elemento y los tiempos +50%. Este PR restaura la build v6.1 como base y sobre ella implementa la presión adaptativa; words-data.js, manifest.json y audios quedan intactos.",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-word-rush-presion-adaptativa-01/"
+  ],
+  "changes": [
+    "Restaurada la build v6.1 (blob ef245321, head del PR #187) como base del archivo, recuperando timerHeld, TTS robusto y correspondencia voz↔elemento que el merge del PR #190 había revertido sin registrar",
+    "Implementada la presión adaptativa sobre esa base (factor 0,70–1,60, pisos originales, anti-frustración, persistencia y regresión >24 h)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Verificación por API GitHub de blobs por commit (17b6a9d vs 5940c44/2576ee6 vs b090108/613692f/b683290)",
+      "result": "PASS",
+      "evidence": "index.html = ef245321 en 17b6a9d, 5940c44 y 2576ee6; pasa a 378c62d5 en b090108 (rama tanda final) y así queda en main b683290: la regresión y su origen están identificados por blob"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-ui-apple-01/0002"
+  ],
+  "next": "Publicar el código v6.2 con este UPDATE, correr el arnés completo y cerrar con FINISH + PR sin mergear."
+}
