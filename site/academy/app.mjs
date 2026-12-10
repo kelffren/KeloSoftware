@@ -28,6 +28,7 @@ const SECTIONS=[
   {id:'mine',label:'Mi aprendizaje',icon:'book-open'},
   {id:'lingo',label:'KeloLingo',icon:'messages-square'},
   {id:'timerush',label:'TimeRush',icon:'clock-3'},
+  {id:'wordrush',label:'WordRush',icon:'languages'},
 ];
 const requestedView=new URLSearchParams(location.search).get('view');
 let remembered='';
@@ -230,6 +231,12 @@ function timeRush(){
  frame.src='./time-rush/';frame.title='TimeRush';
  box.append(frame);
 }
+function wordRush(){
+ scroller.classList.add('knw-fill');
+ const frame=el('iframe',undefined,'knw-frame is-word');
+ frame.src='../word-rush/';frame.title='WordRush';
+ box.append(frame);
+}
 function render(){
  clear();const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
  if(view==='lingo')lingoScreen(box,storage);
@@ -237,6 +244,7 @@ function render(){
  else if(view==='courses')coursesView(state);
  else if(view==='library')library();
  else if(view==='timerush')timeRush();
+ else if(view==='wordrush')wordRush();
  else if(view==='mine')mine(state,stats);
  else if(view==='achievements')achievementScreen(box,state,courses);
  else if(view==='author')authorScreen(box,storage);

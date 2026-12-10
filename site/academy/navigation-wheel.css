@@ -158,6 +158,7 @@ nav.bottom-nav.knw{
   border:0;
   background:#05080f;
 }
+.knw-frame.is-word{background:#FAF6ED}
 .knw-reader{display:flex;flex-direction:column;flex:1;min-height:0}
 .knw-reader .back-btn{margin:8px 12px;align-self:flex-start}
 button.ac-book{
