@@ -1,0 +1,31 @@
+{
+  "task": "20261210-muse-kelolingo-v5-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-v5-01",
+  "base": "2306df43b1b45a375544738e05c20e10b59cf57a",
+  "summary": "KeloLingo v5 sobre main actual (2306df4; site/lingo vivo idéntico a la base del paquete, sin fusión necesaria): aurora KELO, nav flotante, mundos por unidad, combo con fuego, estrellas y podio; tests 62/62",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo-v5.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelolingo-v5-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelolingo-v4-01",
+    "20261210-muse-kelolingo-completo-01"
+  ],
+  "next": "Subir v5 a site/lingo/, abrir PR, mergear y verificar blobs post-merge + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T09:06:24.000Z",
+  "previous": null
+}

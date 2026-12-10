@@ -1,0 +1,43 @@
+{
+  "task": "20261210-muse-kelolingo-v5-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-v5-01",
+  "base": "2306df43b1b45a375544738e05c20e10b59cf57a",
+  "summary": "v5 instalada: bloque CSS envolvente (aurora, glass, nav flotante, mundos, combo, bottom sheet, estrellas, podio), render con aurora/anillo de meta/insignias A–D/combo/estrellas/podio, main pinta aurora y combo; cache-bust ux-3; motor, contenido, Memoria 89 y UX intactos; tests 62/62",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo-v5.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelolingo-v5-01/"
+  ],
+  "changes": [
+    "site/lingo/kelolingo.css: bloque v5 (aurora KELO, HUD glass, nav flotante con indicador, héroe verde profundo con anillo de meta, mundos por unidad con nodos 78px y rastro, combo con fuego, tiles A–D con partículas, feedback hoja inferior, resultado verde profundo con estrellas, podio de liga, reduced-motion total)",
+    "site/lingo/render.mjs: auroraHTML, navHTML con --active-i, llama en .kl-flame, dailyRingHTML (meta 50 XP), héroe inmersivo, UNIT_ACCENTS/mundos, insignias de letra + kl-sparks, comboMeterHTML, starsHTML, podiumHTML",
+    "site/lingo/main.mjs: paintExercise pinta aurora + comboMeterHTML; pantallas sin corazones sobre aurora",
+    "site/lingo/index.html: cache-bust CSS ux-2→ux-3",
+    "tests/kelolingo-v5.test.mjs NUEVO (14 pruebas)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs && node tests/kelolingo-v4.test.mjs && node tests/kelolingo-v5.test.mjs",
+      "result": "PASS",
+      "evidence": "31/31 + 17/17 + 14/14 = 62/62 PASS sobre el paquete (= base viva de main + v5); node --check OK en 8/8 módulos"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelolingo-v4-01",
+    "20261210-muse-kelolingo-completo-01"
+  ],
+  "next": "Verificación post-merge de blobs y Pages; prueba del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T09:06:24.000Z",
+  "previous": "8452bedb31b5ed7a83fa497fb3d5540d7fe4d1e2ab109c82943ca7dc001f3956"
+}

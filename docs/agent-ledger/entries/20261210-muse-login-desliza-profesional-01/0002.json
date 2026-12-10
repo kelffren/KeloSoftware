@@ -1,0 +1,57 @@
+{
+  "task": "20261210-muse-login-desliza-profesional-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/login-desliza-profesional",
+  "base": "3ba4c36acd231c6691b345d7fdeea2035b70899d",
+  "summary": "Señal «Desliza para entrar» profesional publicada: sin píldora ni rebote; texto fino #5B6472 12,5px/500 con un chevrones turquesa atenuado que deriva 0→4px en 2,4s (quieta con reduced-motion); huella 40,2→~31,6pt y la tarjeta sube ~9pt más (empieza a ~677pt)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261210-muse-login-desliza-profesional-01/"
+  ],
+  "changes": [
+    "site/login-fog.css: solo el bloque .kelo-scroll-hint — fuera fondo blanco/borde/sombra/radio de píldora y el keyframe kelo-hint-bob; texto 12,5px peso 500 color #5B6472 letter-spacing .04em en columna; svg 13px trazo 2 rgba(14,145,165,.55) con animation kelo-hint-drift 2,4s ease-in-out infinite alternate (deriva 0→4px + opacidad .55→1); reduced-motion: svg sin animación",
+    "site/index.html: única edición dentro de #welcome: el SVG del enlace .kelo-scroll-hint pasa de doble a un solo chevrones (se retira el segundo <path>); href, aria-label y onclick de scroll suave intactos; verificado por diff: es la única línea que cambia en todo el archivo",
+    "docs/PROJECT_MEMORY.md: sección «Login: señal «Desliza para entrar» PROFESIONAL» con la corrección del fundador, la verificación de que no existe rama/PR de retirada, medición, valor y próximo paso"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Verificación previa: ramas y PR (state=all) del repo buscando agent/muse/login-quita-desliza",
+      "result": "PASS",
+      "evidence": "No existe la rama en GitHub ni ningún PR de retirada abierto o mergeado; main conserva el PR #213 vivo (píldora presente en index.html y login-fog.css descargados de main, byte a byte idénticos a los publicados en el #213)"
+    },
+    {
+      "command": "Diff byte a byte contra main (index.html y login-fog.css)",
+      "result": "PASS",
+      "evidence": "index.html difiere solo en el <path> retirado del SVG de la señal (26387 -> 26361 bytes); login-fog.css difiere solo en el comentario y el bloque .kelo-scroll-hint (reglas, svg, keyframes y reduced-motion)"
+    },
+    {
+      "command": "sha256 del <form id=\"login\"> y referencias de iconos antes y después",
+      "result": "PASS",
+      "evidence": "08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc en ambos: formulario intacto; kelo-180 en index y kelo-192/512 en manifest sin cambios; héroe 1:1 y chips 38,7/45/77,4% del #213 intactos en el CSS"
+    },
+    {
+      "command": "Simulación 390x845 (PIL) antes/después calibrada con la captura real del fundador",
+      "result": "PASS",
+      "evidence": "ANTES: píldora blanca con doble chevrones, tarjeta a ~686pt (~159pt visibles). AHORA: texto fino gris centrado + un chevrones atenuado debajo, huella ~31,6pt, tarjeta a ~677pt (~168pt visibles). Simulación: workspace kelo-login-desliza-profesional/simulacion-390.png"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs (validate de la cadena + checkDiff contra el diff previsto)",
+      "result": "PASS",
+      "evidence": "Cadena START->FINISH válida con previous = sha256 exacto de 0001.json; checkDiff: rutas de trabajo registradas y tarea terminal"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-login-sube-acceso-01/0002"
+  ],
+  "next": "Merge del PR a main, verificación post-merge de blobs (incl. iconos del PR #209 intactos) y de Pages; el fundador lo confirma en su iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T09:13:04.000Z",
+  "previous": "cd1e22323db16e62cf283b570e20ab0537ead21ef3081f48655a65c933f12ada"
+}
