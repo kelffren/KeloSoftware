@@ -163,7 +163,21 @@ body{margin:0;background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,s
 h1{font-size:44px;line-height:1;margin:16px 0 6px;letter-spacing:-.03em;font-weight:900}h1 span{color:#A87B00}
 h2{letter-spacing:-.02em}
 .sub{color:#7A7462;font-size:17px;line-height:1.45;margin:0}
-@media (prefers-reduced-motion:reduce){.kelffren,.chest,.combo.hot{animation:none}}
+@media (prefers-reduced-motion:reduce){
+  .kelffren,.chest,.combo.hot,.btn.attn,.bubble,.card,.kelffren.jump,.kelffren.shake,.shakewrap,.flyxp,.xpbar i,.timer i,.bar i,.bosshp i{animation:none;transition:none}
+}
+.wrap{padding:calc(12px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.btn,.opt,.tile,.navlink,.back,.collcard,.mean.tap{touch-action:manipulation}
+button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offset:2px}
+.zone{align-items:flex-start}
+.zone .copy{flex:1;min-width:0}
+.zone .where{display:block;color:#5C5644;font-size:14px;font-weight:600;line-height:1.35;margin-top:4px}
+.zone .pct{font-size:15px;font-weight:800;color:#161A21;margin-left:8px}
+.find{display:block;width:100%;margin-top:14px;min-height:48px;border-radius:16px;border:1.5px solid #E7DFC9;background:#fff;padding:12px 14px;font:600 16px -apple-system,system-ui,sans-serif;color:#161A21;user-select:text;-webkit-user-select:text}
+.pacechip{font-size:13px;font-weight:700;color:#7A7462;margin:-2px 0 8px}
+.q .hint{color:#7A7462;font-size:17px;font-weight:600}
+.fb .soft{color:#7A7462}
+.collcard .where,.mission .where{display:block;color:#5C5644;font-size:14px;font-weight:600;line-height:1.35;margin-top:6px}
 </style></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
@@ -172,7 +186,7 @@ h2{letter-spacing:-.02em}
 <div class="xpbar"><i id="xpfill" style="width:2%"></i></div>
 <div class="xplabel" id="xplabel">0 / 721 palabras conquistadas</div>
 <div id="app"></div>
-<div class="foot">Hasta el 90% de las conversaciones en inglés, jugando.<br><span>Lista NGSL-Spoken 1.2 · Browne &amp; Culligan (2017) · CC BY-SA 4.0 · Datos en kelo-audio/words-data.js</span></div>
+<div class="foot">Hasta el 90% de lo que se habla en inglés, jugando en Nueva York.<br>NGSL-Spoken 1.2 · Browne & Culligan, 2017 · CC BY-SA 4.0</div>
 </div>
 <script src="../kelo-audio/words-data.js"></script>
 <script>
@@ -204,6 +218,22 @@ const FALLBACK_W=[
 ["lost","lost","perdido","Calle","I'm lost. Where is the subway?","aim lost. uer is da SOB-uei","Estoy perdido. ¿Dónde está el subway?"]];
 const ZONES=[["🚇","Calle"],["💼","Trabajo"],["🏠","Casa"],["💵","Dinero"],["🏥","Salud"],["🎒","Escuela de los niños"]];
 const ACCENT={'Calle':'#0B6BCB','Trabajo':'#1D7A4F','Casa':'#C05621','Dinero':'#6E56CF','Salud':'#C92A2A','Escuela de los niños':'#D6336C'};
+const WHERE={
+  'Calle':'En el tren, la fila y la acera.',
+  'Trabajo':'En el turno, el horario y la oficina.',
+  'Casa':'En el apartamento, la renta y la cocina.',
+  'Dinero':'En el precio, la cuenta y la caja.',
+  'Salud':'En la cita, el cuerpo y la farmacia.',
+  'Escuela de los niños':'En la escuela, con los niños.'
+};
+const SAYS={
+  'Calle':'EN LA CALLE SE DICE',
+  'Trabajo':'EN EL TRABAJO SE DICE',
+  'Casa':'EN CASA SE DICE',
+  'Dinero':'CUANDO PAGAS SE DICE',
+  'Salud':'EN LA CITA SE DICE',
+  'Escuela de los niños':'EN LA ESCUELA SE DICE'
+};
 // W sale de la biblioteca editable (words-data.js). Si el archivo no cargó,
 // se juega con las 25 originales embebidas: el juego nunca queda en blanco.
 const W=(window.KELO_WORDS&&window.KELO_WORDS.length===721)
@@ -434,7 +464,7 @@ function home(){
     +'<small>Sesión de 90 segundos · sin gramática, solo juego</small></div></div>'
     +'<h1>Word <span>Rush</span></h1>'
     +'<p class="sub">Las 721 palabras que sí se usan en Nueva York.</p>'
-    +(nw? '<div class="mission"><div class="kicker">🎯 MISIÓN DE HOY</div><p>Aprende «'+esc(nw[0].toUpperCase())+'» y úsala en una escena de '+nw[3]+'.</p></div>' : '')
+    +(nw? '<div class="mission"><div class="kicker">MISIÓN DE HOY</div><p>Aprende «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p></div>' : '')
     +'<button class="btn gold" id="play">Jugar</button>'
     +'<div class="navrow"><button class="navlink" id="goMap">🗺️ Mapa</button>'
     +'<button class="navlink" id="goColl">🏆 Colección</button></div>';
@@ -449,8 +479,11 @@ function viewMap(){
   app.innerHTML='<div class="viewhead"><button class="back" id="back">‹ Inicio</button><h2>Tu mapa</h2></div>'
     +'<div class="map">'+ZONES.map(([e,z])=>{
         const tot=W.filter(w=>w[3]===z).length, dn=W.filter(w=>w[3]===z&&S.done.includes(w[0])).length;
-        return '<div class="zone'+(z===cur?' current':'')+'">'+ringSVG(tot?dn/tot*100:0,ACCENT[z]||'#263D30')
-          +'<div><b>'+e+' '+z+'</b><small>'+dn+' de '+tot+(z===cur?' · estás aquí':'')+'</small></div></div>';}).join('')
+        return '<div class="zone'+(z===cur?' current':'')+'">'
+          +ringSVG(tot?dn/tot*100:0,ACCENT[z]||'#263D30')
+          +'<div class="copy"><b>'+e+' '+z+'</b><small>'+dn+' de '+tot+(z===cur?' · estás aquí':'')+'</small>'
+          +'<span class="where">'+WHERE[z]+'</span></div>'
+          +'<span class="pct">'+(tot?Math.round(dn/tot*100):0)+'%</span></div>';}).join('')
     +'</div><button class="btn gold" id="play2">Jugar</button>';
   hud();
   document.getElementById('back').addEventListener('pointerdown',()=>{ sfxPop(); home(); });
@@ -462,9 +495,10 @@ function viewCollection(){
   clearInterval(timer);
   const mine=W.filter(w=>S.done.includes(w[0]));
   app.innerHTML='<div class="viewhead"><button class="back" id="back">‹ Inicio</button><h2>Tu colección</h2></div>'
-    +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' palabras dominadas. Toca una para escucharla.</p>'
-      +mine.map(w=>'<div class="collcard" data-w="'+esc(w[0])+'"><div class="cword">'+esc(w[0].toUpperCase())
-        +'</div><div class="cphon">'+w[1]+'</div><div class="cmean">'+esc(w[2])+' · '+w[3]+'</div></div>').join('')
+    +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' palabras. Toca una y suena.</p>'
+      +'<input class="find" id="find" type="search" enterkeyhint="search" placeholder="Buscar palabra, zona o lugar" aria-label="Buscar en tu colección">'
+      +mine.map(w=>'<div class="collcard" data-w="'+esc(w[0])+'" data-blob="'+esc((w[0]+' '+w[1]+' '+w[2]+' '+w[3]+' '+(WHERE[w[3]]||'')).toLowerCase())+'"><div class="cword">'+esc(w[0].toUpperCase())
+        +'</div><div class="cphon">'+w[1]+'</div><div class="cmean">'+esc(w[2])+'</div><div class="where">'+esc(WHERE[w[3]]||w[3])+'</div></div>').join('')
       : '<p class="sub" style="margin-top:12px">Todavía no tienes palabras. Tu primera ronda te da la primera.</p>')
     +'<button class="btn gold" id="play3">Jugar</button>';
   hud();
@@ -472,6 +506,11 @@ function viewCollection(){
   document.getElementById('play3').addEventListener('pointerdown',()=>{ sfxPop(); startSession(); },{once:true});
   document.querySelectorAll('.collcard').forEach(c=>c.addEventListener('pointerdown',()=>{
     const w=W.find(x=>x[0]===c.dataset.w); if(w)speakWord(w,false); }));
+  const find=document.getElementById('find');
+  if(find)find.addEventListener('input',()=>{
+    const q=find.value.trim().toLowerCase();
+    document.querySelectorAll('.collcard').forEach(c=>{ c.hidden = q && !c.dataset.blob.includes(q); });
+  });
 }
 function startSession(){
   // Sesión nueva tras >24 h sin jugar: el factor regresa a mitad de camino
@@ -498,7 +537,7 @@ function hudGame(){
   return '<div class="hud"><span>'+'❤️'.repeat(hearts)+'🖤'.repeat(Math.max(0,3-hearts))+'</span>'
     +'<span class="combo'+(combo>=3?' hot':'')+'" id="combo" style="visibility:'+(combo>1?'visible':'hidden')+'">🔥 COMBO ×'+combo+'</span>'
     +'<span>⭐ '+score+'</span></div>'
-    +'<div id="paceChip" style="font-size:13px;font-weight:700;color:#7A7462;margin:-2px 0 8px">'+paceLabel()+'</div>'
+    +'<div class="pacechip" id="paceChip">'+paceLabel()+'</div>'
     +'<div class="timer"><i id="tbar" style="width:100%"></i></div>';
 }
 function startTimer(sec,onOut){
@@ -527,7 +566,7 @@ function intro(w){
     +'<div class="card"><div class="kicker">✨ PALABRA NUEVA</div>'
     +wordHead(w)
     +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b> 🔊</div>'
-    +'<div class="scene"><div class="kicker">🗽 EN LA CALLE SE DICE</div>'
+    +'<div class="scene"><div class="kicker">'+(SAYS[w[3]]||'ASÍ SE DICE')+'</div>'
     +'<div class="en">'+esc(w[4])+'</div><div class="ph">'+w[5]+'</div><div class="es">'+w[6]+'</div></div>'
     +'<div class="audiorow"><button class="btn green" id="hear">🔊 Escuchar</button>'
     +'<button class="btn ghost" id="hearSlow">🐢 Lento</button></div>'
@@ -573,7 +612,7 @@ function answer(ok,why,x,y,timedOut){
     if(fb)fb.innerHTML='✅ <b>¡Eso!</b> '+why;
   }else{
     combo=1; hearts--; sfxBad(); react('wow');
-    if(fb)fb.innerHTML='💪 <b>Casi.</b> '+why+'<br><span style="color:#93a7c2">Sin castigo: vuelve disfrazada.</span>';
+    if(fb)fb.innerHTML='💪 <b>Casi.</b> '+why+'<br><span class="soft">Sin castigo: vuelve en la siguiente.</span>';
   }
   save();
   const c=document.getElementById('combo');
@@ -599,7 +638,7 @@ function renderRound(r){
     const opts=shuffle([w,...os]); const ok=opts.indexOf(w);
     roundShell('happy','Estás en NYC. Completa la frase 🚇','Zona '+w[3],
       '<div class="kicker">🗽 ESCENA REAL</div><div class="q">'+esc(blank)
-      +'<br><span style="color:#9fb3c8;font-size:17px">'+w[6]+'</span></div>'
+      +'<br><span class="hint">'+esc(w[6])+'</span></div>'
       +optionsHTML(opts.map(o=>optLabel(o))));
     bindOptions(opts,ok,'<b>'+esc(w[4])+'</b><br>'+w[5]);
     startPaceTimer('scene',()=>timeout(w));
@@ -630,7 +669,7 @@ function orderRound(w){
   let picked=[];
   roundShell('happy','Arma la frase como un neoyorquino 🧩','Toca las fichas en orden',
     '<div class="kicker">🧩 ORDENA LA FRASE</div>'+wordHead(w)
-    +'<div class="q">'+w[6]+'<br><span style="color:#FFD43B;font-size:17px">'+w[5]+'</span></div>'
+    +'<div class="q">'+esc(w[6])+'<br><span class="hint">'+esc(w[5])+'</span></div>'
     +'<div class="answer" id="ans">…</div>'
     +'<div class="tiles">'+tiles.map((t,j)=>'<button class="tile" data-j="'+j+'">'+esc(t.t)+'</button>').join('')+'</div>');
   speakPhrase(w);
