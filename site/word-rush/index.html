@@ -161,7 +161,16 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .viewhead h2{font-size:26px;margin:0;letter-spacing:-.02em}
 .back{background:#fff;border:1.5px solid #E7DFC9;border-radius:999px;padding:9px 15px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer;color:#161A21}
 .map{display:flex;flex-direction:column;gap:10px;margin:18px 0}
-.zone{background:#fff;border:1px solid #EFE7D3;border-radius:22px;padding:16px 18px;display:flex;align-items:center;gap:14px;min-height:76px;box-shadow:0 6px 16px rgba(31,27,10,.05)}
+.zone{background:#fff;border:1px solid #EFE7D3;border-radius:22px;padding:0;display:flex;flex-direction:column;align-items:stretch;min-height:0;box-shadow:0 6px 16px rgba(31,27,10,.05);overflow:hidden}
+.zone-hit{display:flex;align-items:flex-start;gap:14px;width:100%;padding:16px 18px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:76px}
+.zone-words{border-top:1px solid #EFE7D3;max-height:46vh;overflow:auto;background:#FFFcf6}
+.wrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid #F3EEE2;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.wrow .mark{width:22px;flex:none;font-weight:800;color:#C4BBA6}
+.wrow.got .mark{color:#1D7A4F}
+.wrow .en{display:block;font-weight:800;font-size:15px}
+.wrow .ph{color:#A87B00;font-size:12px;font-weight:700}
+.wrow .es{display:block;color:#7A7462;font-size:13px;font-weight:600}
+.wrow:active{background:#F7F1E4}
 .zone.current{border-color:#263D30;border-width:1.5px;background:#FBF6EA}
 .zone.done{border-color:#263D30}
 .zone b{font-size:17px}.zone small{display:block;color:#7A7462;margin-top:3px;font-size:13px;font-weight:600}
@@ -196,7 +205,6 @@ h2{letter-spacing:-.02em}
 }
 .wrap ::selection{background:#E7DFC9;color:#161A21}
 button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offset:2px}
-.zone{align-items:flex-start}
 .zone .copy{flex:1;min-width:0}
 .zone .where{display:block;color:#5C5644;font-size:14px;font-weight:600;line-height:1.35;margin-top:4px}
 .zone .pct{font-size:15px;font-weight:800;color:#161A21;margin-left:8px}
@@ -741,26 +749,42 @@ function home(){
   document.getElementById('goMap').addEventListener('pointerdown',()=>{ sfxPop(); viewMap(); });
   document.getElementById('goColl').addEventListener('pointerdown',()=>{ sfxPop(); viewCollection(); });
 }
-function viewMap(){
+function viewMap(openZone){
   clearInterval(timer);
   const cur=(W[nextWord()]||[])[3];
   app.innerHTML='<div class="stage mini">'+daniel(kfPick('mapa'))
-    +'<div class="bubble">Este es tu NYC: ya llevas '+S.done.length+' de 721 palabras.<small>Seis lugares. Cada palabra vive en uno.</small></div></div>'
+    +'<div class="bubble">Toca un lugar y elige la palabra. La marca verde ya la sabes.<small>'+S.done.length+' de 721.</small></div></div>'
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu mapa</h2></div>'
     +'<div class="map">'+ZONES.map(([e,z])=>{
-        const tot=W.filter(w=>w[3]===z).length, dn=W.filter(w=>w[3]===z&&S.done.includes(w[0])).length;
-        const done=tot>0&&dn===tot;
-        return '<div class="zone'+(z===cur?' current':'')+(done?' done':'')+'">'
+        const list=W.map((w,i)=>({w,i})).filter(x=>x.w[3]===z);
+        const tot=list.length, dn=list.filter(x=>S.done.includes(x.w[0])).length;
+        const done=tot>0&&dn===tot, open=openZone===z;
+        const rows=open?list.map(({w,i})=>{
+          const got=S.done.includes(w[0]);
+          return '<button class="wrow'+(got?' got':'')+'" data-i="'+i+'"><span class="mark">'+(got?'✓':'○')+'</span><span><span class="en">'+esc(w[0].toUpperCase())+' <span class="ph">'+esc(w[1])+'</span></span><span class="es">'+esc(w[2])+(got?' · aprendida':' · por aprender')+'</span></span></button>';
+        }).join(''):'';
+        return '<section class="zone'+(z===cur?' current':'')+(done?' done':'')+(open?' open':'')+'">'
+          +'<button class="zone-hit" data-zone="'+esc(z)+'" aria-expanded="'+(open?'true':'false')+'">'
           +ringSVG(tot?dn/tot*100:0,ACCENT[z]||'#263D30')
-          +'<div class="copy"><b>'+e+' '+z+'</b><small>'+dn+' de '+tot+(z===cur?' · estás aquí':'')+(done?' · cerrada':'')+'</small>'
+          +'<div class="copy"><b>'+e+' '+esc(z)+'</b><small>'+dn+' de '+tot+(z===cur?' · estás aquí':'')+(done?' · cerrada':'')+(open?' · toca una palabra':'')+'</small>'
           +'<span class="where">'+WHERE[z]+'</span></div>'
-          +'<span class="pct">'+(tot?Math.round(dn/tot*100):0)+'%</span></div>';}).join('')
+          +'<span class="pct">'+(tot?Math.round(dn/tot*100):0)+'%</span></button>'
+          +(open?'<div class="zone-words">'+rows+'</div>':'')
+          +'</section>';}).join('')
     +'</div><button class="btn gold" id="play2">Jugar</button>';
   hud();
   document.getElementById('back').addEventListener('pointerdown',()=>{ sfxPop(); home(); });
   document.getElementById('play2').addEventListener('pointerdown',()=>{ sfxPop(); startSession(); },{once:true});
-  const cur2=document.querySelector('.zone.current');
-  if(cur2)setTimeout(()=>cur2.scrollIntoView({block:'center',behavior:'smooth'}),80);
+  document.querySelectorAll('.zone-hit').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault(); sfxPop();
+      const z=btn.dataset.zone; viewMap(openZone===z?null:z); });
+  });
+  document.querySelectorAll('.wrow').forEach(btn=>{
+    btn.addEventListener('pointerdown',e=>{ e.preventDefault();
+      const w=W[+btn.dataset.i]; if(!w)return; sfxPop(); startSession(w); });
+  });
+  const shown=openZone?document.querySelector('.zone.open'):document.querySelector('.zone.current');
+  if(shown)setTimeout(()=>shown.scrollIntoView({block:'start',behavior:'smooth'}),40);
 }
 function viewCollection(){
   clearInterval(timer);
@@ -788,7 +812,7 @@ function viewCollection(){
     const miss=document.getElementById('nomatch'); if(miss)miss.hidden=!q||n>0;
   });
 }
-function startSession(){
+function startSession(word){
   // Sesión nueva tras >24 h sin jugar: el factor regresa a mitad de camino
   // hacia 1,00 (media vuelta), para no recibir al jugador con la presión
   // acumulada de la semana pasada. Se persiste al instante.
@@ -796,7 +820,7 @@ function startSession(){
   paceFactor=S.pace; paceLock=0; paceFails=0; paceDelta=0;
   ses={ok:0,bad:0,best:0,earlyBad:0,lateRun:0,midDone:false}; // datos reales para el comentario final
   kfCompanionArm(true); kfWarm(['fallo','timeout','victoria','logro']);
-  focus=W[nextWord()]; combo=1; hearts=3; score=0; qi=0;
+  focus=(word&&W.includes(word))?word:W[nextWord()]; combo=1; hearts=3; score=0; qi=0;
   save();
   const review=shuffle(W.filter(w=>w!==focus)).slice(0,3);
   queue=[
