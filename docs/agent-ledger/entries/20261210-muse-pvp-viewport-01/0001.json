@@ -1,0 +1,26 @@
+{
+  "task": "20261210-muse-pvp-viewport-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/pvp-viewport-limpio",
+  "base": "218d562f5ac19305ccb9f56f1deb77c8bff4d96d",
+  "summary": "Batalla PvP adaptativa al viewport real (embebida en la app Academy con cabecera y navegación, ~390x660): sin scroll y sin solapes, jerarquía limpia arena→HP→pregunta→opciones, calor de batalla por ambiente (viñeta/resplandor) y no por filas de texto. Pedido del fundador 2026-12-10 10:53/10:56 EST con captura de iPhone.",
+  "paths": [
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "tests/pvp-viewport.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-pvp-viewport-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Reproducir solapes en DOM real (Chromium headless, servidor PvP local) a 390x844, 390x660 y 390x560; aplicar layout flex con presupuesto de alto y HUD compactado; verificar bounding boxes sin intersección y opciones tocables; abrir PR sin mergear.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T16:01:59.000Z",
+  "previous": null
+}

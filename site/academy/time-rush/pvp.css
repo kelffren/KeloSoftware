@@ -849,7 +849,7 @@
 .pvp-fighter-name { display: block; font-size: 12.5px; font-weight: 800; color: #22303E; max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pvp-rivalbadge { font-style: normal; }
 .pvp-fighter-bubble {
-  position: absolute; left: 50%; bottom: calc(100% - 34px); transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%);
   background: #fff; color: #161A21; font-size: 12px; font-weight: 700; line-height: 1.3;
   padding: 6px 9px; border-radius: 12px; border-bottom-left-radius: 4px;
   box-shadow: 0 6px 16px rgba(84, 62, 20, .22); width: max-content; max-width: 170px; z-index: 5;
@@ -1134,3 +1134,223 @@
 .pvp-topbar { margin-bottom: 8px; }
 .pvp-card { padding: 24px 22px; }
 .pvp-versus { gap: 8px; margin: 16px 0 6px; }
+
+/* ============ VIEWPORT LIMPIO · BATALLA ADAPTATIVA (ronda del fundador) ==
+   Queja real en iPhone dentro de la app Academy (cabecera + navegación:
+   el alto útil del iframe es ~660px, no los 844 de la pantalla): los
+   elementos se montaban unos sobre otros. Causa raíz: el HUD y la arena
+   eran hijos flex encogibles (min-height:0) cuyo contenido desbordaba y
+   se pintaba encima de la pregunta, porque el presupuesto de alto se
+   calculó para página completa y había demasiadas filas de estadísticas.
+
+   Dirección del fundador: «calor de la batalla, pero viewport
+   completamente limpio, que se pueda leer». Sistema:
+   · Columna flex al 100% del contenedor real (el iframe manda, no vh):
+     cada zona flex:none con su alto natural, y SOLO la arena es elástica
+     (flex:1, min-height de suelo): absorbe sobrante y faltante.
+   · Jerarquía única: arena → HP → pregunta → opciones. Asaltos, golpes,
+     ritmo, señal y feed salen de la vista (feed = lectores de pantalla;
+     cifras completas en la tabla de resultados).
+   · Una sola línea de estado discreta (diferencia · combo · conexión).
+   · Avisos de guerra = toast flotante sobre la arena (no empuja nada).
+   · Poderes en su franja propia bajo las opciones, siempre tocables.
+   · Burbujas en franja reservada sobre las cabezas: nunca tapan la cara.
+   · Calor por ambiente: la arena brilla dorada si dominas, se calienta
+     en rojo cálido si pierdes, pulsa en «cuerpo a cuerpo» y la viñeta
+     respira en los últimos 10 s. Nada de filas de texto para «sentirla». */
+
+.pvp-overlay.in-battle { padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px calc(env(safe-area-inset-bottom, 0px) + 6px); }
+.pvp-card.pvp-battlecard { padding: 10px 12px; gap: 0; }
+
+/* Insignia de práctica: una línea discreta, jamás dos. */
+.pvp-battlecard .pvp-practicebadge {
+  margin: 0 auto 8px; padding: 4px 12px; font-size: 11.5px; flex: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+
+/* --- Arena elástica: los luchadores son los protagonistas --- */
+.pvp-battlecard .pvp-stage { flex: 1 1 auto; min-height: 150px; margin: 0; }
+.pvp-battlecard .pvp-arena {
+  height: 100%; padding: 46px 14px 8px;
+  transition: box-shadow .6s ease, border-color .6s ease;
+}
+.pvp-battlecard .pvp-fighter {
+  display: flex; flex-direction: column; justify-content: flex-end; height: 100%;
+}
+.pvp-battlecard .pvp-arena.kind-battle .pvp-fighter-body,
+.pvp-battlecard:has(.pvp-hear) .pvp-arena.kind-battle:not(.race) .pvp-fighter-body {
+  flex: 1 1 auto; min-height: 0; height: auto; width: 118px; aspect-ratio: auto;
+}
+.pvp-battlecard .pvp-fighter-img { max-width: 44vw; object-fit: contain; object-position: 50% 100%; }
+.pvp-battlecard .pvp-fighter-plate { margin-top: 5px; padding: 4px 8px 5px; min-width: 96px; width: max-content; max-width: 170px; margin-left: auto; margin-right: auto; }
+.pvp-battlecard .pvp-fighter-name { font-size: 12px; max-width: 152px; }
+/* Burbuja en la franja reservada sobre la cabeza (padding-top de la arena). */
+.pvp-battlecard .pvp-fighter-bubble {
+  bottom: calc(100% + 3px); max-width: 152px; font-size: 12px; padding: 5px 9px;
+  text-align: center;
+}
+/* Calor ambiental según el estado de la batalla. */
+.pvp-battlecard .pvp-stage[data-heat="win"] .pvp-arena {
+  border-color: #F2D492;
+  box-shadow: 0 18px 38px rgba(84, 62, 20, .16), 0 0 0 2px rgba(217, 164, 32, .45), 0 0 36px rgba(251, 191, 36, .38);
+}
+.pvp-battlecard .pvp-stage[data-heat="lose"] .pvp-arena {
+  border-color: #F3B8A6;
+  box-shadow: 0 18px 38px rgba(84, 62, 20, .16), inset 0 0 46px rgba(220, 38, 38, .16), 0 0 30px rgba(220, 38, 38, .20);
+}
+.pvp-battlecard .pvp-arena.close { animation: pvp-arena-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes pvp-arena-pulse {
+  from { box-shadow: 0 18px 38px rgba(84, 62, 20, .16), inset 0 0 18px rgba(217, 164, 32, .10); }
+  to { box-shadow: 0 18px 38px rgba(84, 62, 20, .16), inset 0 0 44px rgba(217, 164, 32, .28); }
+}
+/* Carrera: la pista también es elástica y llena la zona de la arena. */
+.pvp-battlecard .pvp-arena.race { height: 100%; padding: 0; }
+.pvp-battlecard .pvp-arena.race .pvp-fighter { height: 48%; }
+.pvp-battlecard .pvp-arena.race .pvp-fighter-body {
+  flex: 1 1 auto; min-height: 0; width: 76px; height: auto;
+}
+.pvp-battlecard .pvp-arena.race .pvp-fighter-plate { max-width: 124px; }
+.pvp-battlecard .pvp-arena.race .pvp-fighter-name { max-width: 108px; }
+/* En Carrera no hay franja para burbujas: los carriles se cruzan y se
+   montarían sobre las placas. Hablan las poses y el toast. */
+.pvp-battlecard .pvp-arena.race .pvp-fighter-bubble { display: none; }
+
+/* --- Toast de guerra: flota sobre la arena, no empuja ni tapa opciones --- */
+.pvp-battlecard .pvp-overtake {
+  position: absolute; top: 44px; left: 50%; transform: translateX(-50%) translateY(-6px);
+  z-index: 40; margin: 0; min-height: 0; width: max-content; max-width: 94%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(255, 255, 255, .96); border: 1px solid #EFE7D2; border-radius: 999px;
+  padding: 7px 14px; font-size: 14.5px; box-shadow: 0 10px 24px rgba(84, 62, 20, .20);
+  opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+}
+.pvp-battlecard .pvp-overtake.show { opacity: 1; transform: translateX(-50%) translateY(0); animation: none; }
+.pvp-battlecard.toast-on .pvp-fighter-bubble { opacity: 0 !important; }
+.pvp-battlecard .pvp-fighter-bubble { transition: opacity .2s ease; }
+/* El chip de evento baja un peldaño para no chocar con el toast. */
+.pvp-battlecard .pvp-eventchip { top: 86px; }
+
+/* --- HUD mínimo: marcador, HP y UNA línea de estado --- */
+.pvp-battlecard .pvp-hud { flex: none; margin: 8px 0 0; min-height: 0; }
+.pvp-battlecard .pvp-scores { align-items: flex-end; }
+.pvp-battlecard .pvp-side { padding: 0 4px; background: none; }
+.pvp-battlecard .pvp-side.winning { background: none; }
+.pvp-battlecard .pvp-side .pvp-score { font-size: 27px; line-height: 1; }
+.pvp-battlecard .pvp-side.me .pvp-score { color: #B45309; }
+.pvp-battlecard .pvp-side.rival .pvp-score { color: #DC2626; text-align: right; }
+.pvp-battlecard .pvp-clock { min-width: 64px; }
+.pvp-battlecard .pvp-clock b { font-size: 25px; line-height: 1; }
+.pvp-battlecard .pvp-hp { margin-top: 6px; }
+.pvp-battlecard .pvp-hpbar { height: 11px; }
+.pvp-battlecard .pvp-timebar { height: 4px; margin-top: 6px; }
+.pvp-battlecard .pvp-statusline {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  margin-top: 6px; min-height: 19px; font-size: 13px; color: #5B6B7F;
+}
+.pvp-battlecard .pvp-statusline .pvp-diff { font-size: 13.5px; }
+.pvp-battlecard .pvp-statusline .pvp-combo { font-size: 13.5px; }
+.pvp-battlecard .pvp-statusline .pvp-conn { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; }
+.pvp-battlecard .pvp-ko { margin-top: 6px; font-size: 13.5px; }
+.pvp-battlecard .pvp-bossbar { margin-top: 8px; }
+.pvp-battlecard .pvp-racehud { margin-top: 6px; padding-top: 6px; }
+.pvp-battlecard .pvp-sd { margin-top: 8px; }
+/* Feed solo para lectores de pantalla; mini-objetivos fuera de la vista. */
+.pvp-battlecard .pvp-feed { margin: 0; }
+.pvp-battlecard .pvp-goals { display: none; }
+
+/* --- Pregunta protagonista y opciones amplias --- */
+.pvp-battlecard [data-question] { flex: none; }
+.pvp-battlecard .pvp-mode { margin: 10px 0 3px; font-size: 11px; }
+.pvp-battlecard .pvp-prompt { font-size: clamp(22px, 6.4vw, 28px); line-height: 1.16; margin: 0 0 8px; }
+.pvp-battlecard .pvp-prompt.fun-reveal { font-size: clamp(18px, 5.4vw, 22px); }
+.pvp-battlecard .pvp-hear { margin: 0 auto 10px; padding: 6px 14px; font-size: 13.5px; }
+.pvp-battlecard .pvp-listen { min-height: 56px; margin-bottom: 10px; }
+.pvp-battlecard .pvp-options { gap: 10px; }
+.pvp-battlecard .pvp-option {
+  min-height: 56px; padding: 10px 14px; font-size: 17px; line-height: 1.22; border-radius: 16px;
+}
+
+/* --- Poderes: franja propia bajo las opciones, siempre tocable --- */
+.pvp-battlecard .pvp-powers {
+  flex: none; margin-top: 10px; min-height: 0;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+}
+.pvp-battlecard .pvp-powers:empty { display: none; }
+.pvp-battlecard .pvp-power { min-height: 40px; padding: 8px 11px; font-size: 12.5px; flex: none; white-space: nowrap; }
+
+/* --- Cierre: feedback reservado y pie con reacciones + salida --- */
+.pvp-battlecard .pvp-feedback { flex: none; min-height: 21px; margin: 7px 0 0; font-size: 15px; }
+.pvp-battlecard .pvp-battlefoot {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px;
+}
+.pvp-battlecard .pvp-reactions { margin: 0; gap: 6px; }
+.pvp-battlecard .pvp-react { flex: none; width: 44px; min-height: 36px; font-size: 18px; border-radius: 12px; }
+.pvp-battlecard .pvp-battlefoot .pvp-btn.ghost {
+  width: auto; min-height: 36px; margin: 0; padding: 6px 10px; font-size: 14px;
+}
+
+/* --- Alturas bajas (embebido en la app y pantallas cortas) ---
+   La arena cede primero; pregunta y opciones conservan su tamaño útil.
+   Nada se monta: lo que no cabe, se retira por niveles. */
+@media (max-height: 720px) {
+  .pvp-battlecard .pvp-stage { min-height: 132px; }
+  .pvp-battlecard .pvp-arena { padding-top: 44px; }
+  .pvp-battlecard .pvp-side .pvp-score { font-size: 24px; }
+  .pvp-battlecard .pvp-clock b { font-size: 22px; }
+  .pvp-battlecard .pvp-prompt { font-size: clamp(20px, 5.8vw, 24px); }
+  .pvp-battlecard .pvp-option { min-height: 52px; font-size: 16px; padding: 8px 12px; }
+  .pvp-battlecard .pvp-power { min-height: 38px; }
+  .pvp-battlecard .pvp-reactions { display: flex; }
+}
+@media (max-height: 600px) {
+  .pvp-card.pvp-battlecard { padding: 8px 10px; }
+  .pvp-battlecard .pvp-practicebadge { margin-bottom: 6px; }
+  .pvp-battlecard .pvp-stage { min-height: 104px; }
+  .pvp-battlecard .pvp-arena { padding: 40px 10px 6px; }
+  .pvp-battlecard .pvp-fighter-plate { min-width: 86px; padding: 3px 7px 4px; }
+  .pvp-battlecard .pvp-fighter-name { font-size: 11px; max-width: 132px; }
+  .pvp-battlecard .pvp-fighter-bubble { max-width: 136px; font-size: 11.5px; }
+  .pvp-battlecard .pvp-feedback { min-height: 0; }
+  .pvp-battlecard .pvp-hud { margin-top: 6px; }
+  .pvp-battlecard .pvp-statusline { margin-top: 4px; min-height: 17px; }
+  .pvp-battlecard .pvp-mode { margin-top: 7px; }
+  .pvp-battlecard .pvp-prompt { font-size: clamp(18px, 5.4vw, 21px); margin-bottom: 6px; }
+  .pvp-battlecard .pvp-hear { margin-bottom: 7px; padding: 4px 12px; }
+  .pvp-battlecard .pvp-listen { min-height: 48px; margin-bottom: 7px; }
+  .pvp-battlecard .pvp-options { gap: 8px; }
+  .pvp-battlecard .pvp-option { min-height: 48px; font-size: 15px; }
+  .pvp-battlecard .pvp-powers { margin-top: 8px; }
+  .pvp-battlecard .pvp-power { min-height: 36px; }
+  .pvp-battlecard .pvp-feedback { min-height: 18px; margin-top: 5px; font-size: 14px; }
+  /* Las reacciones ceden su sitio en pantallas muy bajas: manda jugar. */
+  .pvp-battlecard .pvp-reactions { display: none; }
+  .pvp-battlecard .pvp-battlefoot { justify-content: center; }
+  .pvp-battlecard .pvp-side .pvp-score { font-size: 21px; }
+  .pvp-battlecard .pvp-clock b { font-size: 20px; }
+  .pvp-battlecard .pvp-clock small { display: none; }
+  .pvp-battlecard .pvp-option { min-height: 46px; }
+  .pvp-battlecard .pvp-power { min-height: 34px; }
+  .pvp-battlecard .pvp-battlefoot .pvp-btn.ghost { min-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pvp-battlecard .pvp-arena.close { animation: none; }
+  .pvp-battlecard .pvp-overtake { transition: none; }
+}
+/* Carrera limpia: la pista ES el progreso; sobran la línea de estado, el
+   detalle pregunta-a-pregunta y la energía (la SUPERNOVA se anuncia por
+   toast). Queda solo el fuego, y la arena gana el alto para los carriles. */
+.pvp-battlecard:has(.pvp-arena.race) .pvp-statusline { display: none; }
+.pvp-battlecard .pvp-racehud .pvp-qrow span:not(.pvp-fire) { display: none; }
+.pvp-battlecard .pvp-racehud .pvp-qrow { justify-content: center; }
+.pvp-battlecard .pvp-racehud .pvp-energy { display: none; }
+.pvp-battlecard .pvp-arena.race .pvp-fighter-plate { flex: none; padding: 3px 7px 4px; }
+.pvp-battlecard .pvp-arena.race .pvp-fighter-name { font-size: 11px; }
+
+/* Burbujas sobre las cabezas en TODAS las arenas (lobby, VS, resultados),
+   con franja reservada: nunca tapan la cara. */
+.pvp-arena.kind-vs, .pvp-arena.kind-lobby, .pvp-arena.kind-results { padding-top: 46px; }
+.pvp-arena .pvp-fighter-bubble {
+  bottom: calc(100% + 3px); max-width: 152px; text-align: center;
+}
+.pvp-countdown { padding: 2vh 0 4vh; }
+.pvp-cry-center { text-align: center; margin: 10px 0 0; }

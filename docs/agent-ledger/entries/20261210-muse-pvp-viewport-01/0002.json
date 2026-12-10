@@ -1,0 +1,52 @@
+{
+  "task": "20261210-muse-pvp-viewport-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/pvp-viewport-limpio",
+  "base": "218d562f5ac19305ccb9f56f1deb77c8bff4d96d",
+  "summary": "Batalla PvP adaptativa al viewport real y limpia: arena elástica, jerarquía arena→HP→pregunta→opciones, datos secundarios fuera de la vista, toast flotante, poderes tocables, burbujas sobre las cabezas y calor por ambiente. Sin solapes a 390x844/660/560 en Duelo y Carrera.",
+  "paths": [
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "tests/pvp-viewport.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-pvp-viewport-01/"
+  ],
+  "changes": [
+    "pvp.mjs: screenBattle reestructurada (marcador mínimo, una línea de estado, feed solo SR, mini-objetivos ocultos, poderes bajo las opciones, pie reacciones+salida), screenCountdown sin tarjetas emoji duplicadas, warEvent como toast que retira burbujas, data-heat en la arena según diferencia, chips de poder con nombre corto",
+    "pvp.css: bloque VIEWPORT LIMPIO (arena elástica flex:1, zonas flex:none, burbujas en franja reservada, toast, calor ambiental win/lose/close, niveles max-height 720/600, carrera sin burbujas ni línea de estado)",
+    "tests/pvp-viewport.test.mjs: 9 pruebas de contrato de layout",
+    "docs/PROJECT_MEMORY.md: registro de la tarea con causa raíz, medidas y límites"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-viewport.test.mjs",
+      "result": "PASS",
+      "evidence": "9/9 en verde"
+    },
+    {
+      "command": "node --test tests/pvp-viewport.test.mjs tests/pvp-kelffren.test.mjs tests/pvp-war.test.mjs tests/pvp-fun.test.mjs tests/pvp-race.test.mjs tests/pvp-exp.test.mjs tests/pvp-bot.test.mjs tests/pvp-engine.test.mjs",
+      "result": "PASS",
+      "evidence": "114/117; los 3 fallos son los mismos preexistentes de pvp-kelffren.test.mjs que ya fallaban en la base (105/108 antes del cambio)"
+    },
+    {
+      "command": "Arnés Chromium headless + servidor PvP local real, práctica con toques a 390x844/660/560, Duelo y Carrera",
+      "result": "PASS",
+      "evidence": "Cero solapes de texto en los 6 casos (antes: 5 a 660 y 11 a 560 en Duelo); opciones 56/52/46px tocables; poderes tocables; burbujas sin tocar la cara; sin scroll (scrollH=innerH)"
+    },
+    {
+      "command": "node --check site/academy/time-rush/pvp.mjs",
+      "result": "PASS",
+      "evidence": "sintaxis OK"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "PR sin mergear para revisión del fundador; tras el merge, su prueba en iPhone dentro de la app Academy.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T16:23:44.000Z",
+  "previous": "5a27417f85ae0e5f4b13ef6a32ade95e225a398dff0fd31f0b5e474bb4b81ec7"
+}

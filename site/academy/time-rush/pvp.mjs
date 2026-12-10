@@ -292,8 +292,12 @@ function warEvent(text, cls = '') {
   if (!el) return;
   el.textContent = text;
   el.className = `pvp-overtake show ${cls}`;
+  // El toast ocupa la franja superior de la arena: las burbujas de los
+  // luchadores se retiran mientras anuncia, para no montarse con él.
+  const card = el.closest('.pvp-battlecard');
+  card?.classList.add('toast-on');
   clearTimeout(S._warEventT);
-  S._warEventT = setTimeout(() => el.classList.remove('show'), 2300);
+  S._warEventT = setTimeout(() => { el.classList.remove('show'); card?.classList.remove('toast-on'); }, 2300);
 }
 function pulseAvatar(who) {
   const el = $(who === 'rival' ? '[data-rival-avatar]' : '[data-my-avatar]');
@@ -1180,17 +1184,12 @@ function screenCountdown() {
   S.lastCount = null;
   S.director = createBattleDirector(); // partida nueva: director y rachas a cero
   const v = S.view;
+  // VS limpio: la arena ya presenta a los dos luchadores con su placa;
+  // las tarjetas emoji duplicaban la escena y empujaban la cuenta atrás
+  // fuera del viewport embebido. Queda arena → grito → número.
   show(`<div class="pvp-countdown" aria-live="polite">
     <div class="pvp-stage" data-stage></div>
-    <div class="pvp-versus clash">
-      <div class="pvp-player"><span class="pvp-avatar" aria-hidden="true">${esc(v?.you?.avatar ?? '🦁')}</span>
-        <span class="pvp-pname">${esc(v?.you?.name ?? 'Tú')}</span>
-        ${v?.you?.cry ? `<span class="pvp-cry">📣 «${esc(v.you.cry)}»</span>` : ''}</div>
-      <span class="pvp-vs">VS</span>
-      <div class="pvp-player"><span class="pvp-avatar" aria-hidden="true">${esc(v?.rival?.avatar ?? '❓')}</span>
-        <span class="pvp-pname">${esc(v?.rival?.name ?? 'Rival')}</span>
-        ${v?.rival?.cry ? `<span class="pvp-cry">📣 «${esc(v.rival.cry)}»</span>` : ''}</div>
-    </div>
+    ${v?.rival?.cry ? `<p class="pvp-cry pvp-cry-center">📣 «${esc(v.rival.cry)}»</p>` : ''}
     <div class="pvp-count-num" data-count>3</div>
     <p class="pvp-lede">${v?.mode === 'race' ? 'Mismo examen, cada uno a su ritmo. ¡Que gane el mejor inglés!' : 'Mismas preguntas para los dos. ¡Que gane el mejor inglés!'}</p>
   </div>`, 'countdown');
@@ -1206,23 +1205,25 @@ function screenBattle(view) {
   S.war = freshWar(); // historial y eventos de guerra de esta partida
   S.fun = freshFun(); // diversión: tiempos, objetivos, jefe y reacciones
   S.pose = '';
+  // Jerarquía limpia (ronda viewport del fundador, 2026-12-10): arena →
+  // HP → pregunta → opciones. Todo dato secundario (asaltos, golpes,
+  // ritmo, señal, feed, mini-objetivos) sale de la vista principal: el
+  // feed queda para lectores de pantalla y las cifras completas viven en
+  // la tabla de resultados. Los avisos de guerra son un toast flotante
+  // sobre la arena y los poderes tienen su franja propia bajo las opciones.
   show(`<div class="pvp-card pvp-battlecard">
-    ${view.practice ? '<p class="pvp-practicebadge">🤖 PRÁCTICA · rival programado · no cuenta para tus series</p>' : ''}
+    ${view.practice ? '<p class="pvp-practicebadge">🤖 PRÁCTICA · rival programado</p>' : ''}
     <div class="pvp-vignette" data-vignette aria-hidden="true"></div>
     <div class="pvp-stage" data-stage></div>
+    <p class="pvp-overtake" data-overtake aria-live="polite"></p>
     <div class="pvp-hud">
       <div class="pvp-scores">
         <div class="pvp-side me" data-my-frame>
-          <div class="pvp-who"><span class="pvp-hudavatar ${frameClass()}" data-my-avatar>${esc(view.you.avatar)}</span> ${esc(view.you.name)} (tú)</div>
           <div class="pvp-score" data-my-score>0</div>
-          <div class="pvp-mytitle" data-my-title></div>
-          <div class="pvp-bar"><i data-my-bar style="width:4%"></i></div>
         </div>
         <div class="pvp-clock" data-clock><b data-time>${Math.round((view.battleMs ?? 60000) / 1000)}</b><small>SEGUNDOS</small></div>
         <div class="pvp-side rival" data-rival-frame>
-          <div class="pvp-who"><span class="pvp-hudavatar" data-rival-avatar>${esc(view.rival?.avatar ?? '')}</span> ${esc(view.rival?.name ?? 'Rival')}</div>
           <div class="pvp-score" data-rival-score>0</div>
-          <div class="pvp-bar"><i data-rival-bar style="width:4%"></i></div>
         </div>
       </div>
       <div class="pvp-hp" aria-hidden="true">
@@ -1230,52 +1231,43 @@ function screenBattle(view) {
         <div class="pvp-hpbar"><i class="ghost" data-my-hpghost style="width:50%"></i><i class="me" data-my-hpbar style="width:50%"></i><i class="ghost" data-rival-hpghost style="width:50%"></i><i class="rival" data-rival-hpbar style="width:50%"></i></div>
         <span class="pvp-hp-num" data-rival-hp>1000 ❤️</span>
       </div>
+      <div class="pvp-timebar"><i data-timebar style="width:100%"></i></div>
+      <div class="pvp-statusline">
+        <span class="pvp-diff" data-diff>⚖️ Empate</span>
+        <span class="pvp-combo" data-combo></span>
+        <span class="pvp-conn"><span class="pvp-dot" data-rival-dot></span><span data-rival-conn></span></span>
+      </div>
       <p class="pvp-ko" data-ko hidden></p>
       <div class="pvp-bossbar" data-bossbar hidden>
         <div class="pvp-bosshead"><span>👹 JEFE FINAL · entre los dos</span><span data-boss-hpnum>600 HP</span></div>
         <div class="pvp-bossbar-track"><i data-boss-hp style="width:100%"></i></div>
         <p class="pvp-bossdmg" data-boss-dmg>Tu daño: 0 · Rival: 0</p>
       </div>
-      <div class="pvp-diffrow">
-        <span class="pvp-diff" data-diff>⚖️ Empate</span>
-        <span data-rounds>⚔️ Asaltos: tú 0 · rival 0</span>
-      </div>
-      <div class="pvp-timebar"><i data-timebar style="width:100%"></i></div>
-      <div class="pvp-meta">
-        <span class="pvp-combo" data-combo></span>
-        <span data-hits>✅ 0 aciertos</span>
-        <span><span class="pvp-dot" data-rival-dot></span><span data-rival-conn>Rival conectado</span> <span class="pvp-ping" data-ping></span></span>
-      </div>
-      <p class="pvp-pace" data-rival-pace></p>
       <div class="pvp-racehud" data-racehud hidden>
         <div class="pvp-qrow">
           <span data-my-q>Pregunta 1</span>
           <span class="pvp-fire" data-fire>×1</span>
           <span data-rival-q>Tu rival va en la pregunta 1</span>
         </div>
-        <div class="pvp-qbars">
-          <div class="pvp-qbar me"><i data-my-qbar style="width:0%"></i></div>
-          <div class="pvp-qbar rival"><i data-rival-qbar style="width:0%"></i></div>
-        </div>
         <p class="pvp-energy" data-energy>⚡ SUPERNOVA 0/10</p>
-        <div class="pvp-minimap" data-minimap aria-hidden="true"></div>
       </div>
       <p class="pvp-sd" data-sd hidden></p>
-      <p class="pvp-overtake" data-overtake aria-live="polite"></p>
-      <ul class="pvp-feed" data-feed></ul>
-      <div class="pvp-powers" data-powers></div>
-      <div class="pvp-reactions" role="group" aria-label="Reacciones rápidas">
-        ${['😤', '🔥', '👏', '😅'].map((e) => `<button type="button" class="pvp-react" data-act="react" data-emoji="${e}" aria-label="Reaccionar ${e}">${e}</button>`).join('')}
-      </div>
-      <ul class="pvp-goals" data-goals>
+      <ul class="pvp-feed pvp-sr" data-feed></ul>
+      <ul class="pvp-goals" data-goals hidden>
         <li data-goal="streak3">⬜ Acierta 3 seguidas</li>
         <li data-goal="perfect">⬜ Haz un perfecto (&lt;1,4 s)</li>
         <li data-goal="power">⬜ Usa un poder</li>
       </ul>
     </div>
     <div data-question><div class="pvp-skel" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="c"></i></div></div>
+    <div class="pvp-powers" data-powers></div>
     <p class="pvp-feedback" data-feedback role="status" aria-live="polite"></p>
-    <button type="button" class="pvp-btn ghost" data-act="leave">Abandonar partida</button>
+    <div class="pvp-battlefoot">
+      <div class="pvp-reactions" role="group" aria-label="Reacciones rápidas">
+        ${['😤', '🔥', '👏', '😅'].map((e) => `<button type="button" class="pvp-react" data-act="react" data-emoji="${e}" aria-label="Reaccionar ${e}">${e}</button>`).join('')}
+      </div>
+      <button type="button" class="pvp-btn ghost" data-act="leave">Abandonar partida</button>
+    </div>
   </div>`, 'battle');
   S.feed = [];
   pushFeed('⚔️', '¡Que comience la batalla!');
@@ -1334,7 +1326,9 @@ function updateHud(view) {
 
   const connected = view.rival?.connected;
   set('[data-rival-dot]', (el) => el.classList.toggle('off', !connected));
-  set('[data-rival-conn]', (el) => { el.textContent = connected ? 'Rival conectado' : 'Rival sin conexión…'; });
+  // Limpieza: conectado no se anuncia (solo el punto verde); el aviso
+  // aparece únicamente cuando el rival pierde la conexión.
+  set('[data-rival-conn]', (el) => { el.textContent = connected ? '' : 'Rival sin conexión…'; });
 
   // ================= GUERRA: presencia, daño y eventos =================
   const W = S.war ?? (S.war = freshWar());
@@ -1343,7 +1337,7 @@ function updateHud(view) {
 
   // Diferencia en vivo y flecha de quién manda.
   set('[data-diff]', (el) => {
-    el.textContent = diff === 0 ? '⚖️ Empate' : diff > 0 ? `▲ +${diff} a tu favor` : `▼ ${diff} · ${rv.name} manda`;
+    el.textContent = diff === 0 ? '⚖️ Empate' : diff > 0 ? `▲ +${diff} a tu favor` : `▼ ${diff} en contra`;
     el.className = `pvp-diff ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`;
   });
   // VIDA «tug-of-war»: una sola diferencia mueve las dos barras.
@@ -1418,6 +1412,9 @@ function updateHud(view) {
   if (diff < 0) W.wasLosing = true;
   // Viñeta roja persistente si vas perdiendo por más de 200.
   set('[data-vignette]', (el) => el.classList.toggle('danger', diff < -200));
+  // Calor de la batalla por AMBIENTE, no por texto: la arena se calienta
+  // (resplandor cálido) cuando pierdes y brilla dorada cuando dominas.
+  set('[data-stage]', (el) => { el.dataset.heat = diff > 200 ? 'win' : diff < -200 ? 'lose' : ''; });
 
   // Historial (solo cuando cambian los puntos) para el momento decisivo.
   const lastH = W.history[W.history.length - 1];
@@ -1515,15 +1512,16 @@ function renderPowers(view) {
   const sig = `${bank.join(',')}|${you.shieldArmed}|${you.doubleArmed}|${you.gambleUsed}|${view.question?.qIndex}`;
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
+  const SHORT = { segunda: 'SEGUNDA', comodin: 'COMODÍN', doble: '×2' };
   const btn = (power) => {
     const meta = POWER_META[power];
     const armed = (power === 'escudo' && you.shieldArmed) || (power === 'doble' && you.doubleArmed);
     return `<button type="button" class="pvp-power ${armed ? 'armed' : ''}" data-act="power" data-power="${power}"
-      title="${esc(meta.hint)}">${meta.icon} ${meta.name}${armed ? ' · ARMADO' : ''}</button>`;
+      title="${esc(meta.hint)}">${meta.icon} ${SHORT[power] ?? meta.name}${armed ? ' · ARMADO' : ''}</button>`;
   };
   const armedChip = (power) => {
     const meta = POWER_META[power];
-    return `<span class="pvp-power armed">${meta.icon} ${meta.name} · ARMADO</span>`;
+    return `<span class="pvp-power armed">${meta.icon} ${SHORT[power] ?? meta.name} · ARMADO</span>`;
   };
   box.innerHTML = `
     ${bank.length ? `<span class="pvp-powers-label">Tus poderes (ganados sabiendo):</span>${bank.map(btn).join('')}` : ''}
