@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "task": "20261210-muse-contenido-promocional-playbook",
+  "seq": 2,
+  "time": "2026-12-10T01:15:53Z",
+  "agent": "Muse (Muse Spark)",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "previous": "a95a8d387f02e05af07a271edc70ed7e74a786b394d4b85f8fdbf3d1e72bbdea",
+  "branch": "agent/muse/contenido-promocional-playbook",
+  "base": "2b1c0d03873d20950fd082163f035aa0eb3dcde1",
+  "summary": "Carpeta docs/contenido-promocional/ publicada y PR abierta para merge a main",
+  "paths": [
+    "docs/contenido-promocional/",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-contenido-promocional-playbook/"
+  ],
+  "changes": [
+    "PR #175 creada desde agent/muse/contenido-promocional-playbook",
+    "README indice + PLAYBOOK-FORMATO-IDIOMANKI-KELO.md + REGLAS-VOZ-KELO.md + build-ejemplo-i-am-dominican.py",
+    "PROJECT_MEMORY actualizado con valor comercial, KPI, coste y estado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "PUT contents API x6 (ledger START, 4 archivos, PROJECT_MEMORY)",
+      "result": "PASS",
+      "evidence": "HTTP 200/201 en cada escritura en la rama"
+    },
+    {
+      "command": "revision de secretos en archivos preparados",
+      "result": "PASS",
+      "evidence": "sin tokens ni rutas locales; rutas del build adaptadas a relativas"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Merge de la PR a main y verificacion leyendo los archivos desde main"
+}
