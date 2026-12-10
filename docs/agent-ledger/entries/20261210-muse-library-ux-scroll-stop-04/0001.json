@@ -1,0 +1,26 @@
+{
+  "task": "20261210-muse-library-ux-scroll-stop-04",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/library-ux-scroll-stop-04",
+  "base": "9e33a2447b0f80f61fa2f747d51e0c25323a4482",
+  "paths": [
+    "site/kelobiblioteca/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-library-ux-scroll-stop-04/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-library-ux-scroll-03/0002"
+  ],
+  "version": 1,
+  "type": "START",
+  "summary": "Ajuste fino del fundador tras probar la landing en su iPhone: mandó captura del encuadre EXACTO donde debe parar el auto-scroll guiado del PR #179 y ordenó «quiero que pare ahí el auto scroll». En la captura se ven, justo bajo la cabecera KELO LIBRARY, los 3 pasos numerados (1 nombre+correo, 2 únete al grupo de estudiantes, 3 al entrar te sale el enlace), debajo «Tu nombre» y «Tu correo» con sus campos, el checkbox opcional y el inicio del botón «QUIERO MI LIBRO GRATIS» asomando al borde inferior. Cambio: el destino del descenso pasa de la parte superior de la tarjeta del formulario al bloque de pasos dentro de la tarjeta (#formSteps), con offset = alto real de la cabecera fija + 10 px, para que al terminar se vean pasos + nombre + correo como en la captura. Todo lo demás intacto: descenso suave/lento (~2.1 s, una vez, a los 1.5 s), cancelación al tocar/scroll/tecla, prefers-reduced-motion, botón fijo móvil, pulso dorado, puerta del grupo (PR #177/#178), backend y correo. Valor indirecto: el visitante aterriza justo en la acción (pasos y campos a la vista), menos fricción = más leads del embudo gratuito; coste $0; compatible con la edición gratuita, sin cambios de acceso ni cobros.",
+  "changes": [],
+  "tests": [],
+  "next": "Editar el destino del auto-scroll en index.html, correr tests, PR y merge a main; verificar lo servido en GitHub Pages.",
+  "seq": 1,
+  "time": "2026-12-10T02:47:19.000Z",
+  "previous": null
+}

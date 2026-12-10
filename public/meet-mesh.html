@@ -15,8 +15,55 @@ body.mini{margin:0;height:100%;overflow:hidden;background:#0c1218}
 body.mini h1,body.mini #notice,body.mini #status,body.mini button,body.mini #layoutHint{display:none}
 body.mini #grid{position:fixed;inset:0;height:100%;margin:0;border-radius:0}
 body.mini .tile-label,body.mini .teach-btn{display:none}
-</style><h1>KELO Meet · Grupo</h1><p id="notice">Al unirte, aceptas colaborar con tu ancho de banda para conectar directamente con los participantes de esta reunión. Esta versión no retransmite vídeo de terceros.</p><button id="join">Unirme a la videollamada</button><button id="leave" disabled>Salir</button><button id="classBtn" hidden aria-pressed="false">🎓 Modo clase</button><p id="layoutHint" style="color:#9fb4c8;font-size:13px;margin:4px 8px">Toca una cámara para verla en grande · en 1:1 arrastra tu ventanita</p><p id="status" role="status"></p><div id="grid"></div><script type="module">
+
+/* KELO Global Rooms en Meet: panel del intérprete (oscuro, como la llamada) */
+.kelo-interp{margin:10px auto;max-width:640px;background:#16222f;border:1px solid #2c4258;border-radius:16px;padding:12px;color:#e8f2fb}
+.kelo-central{display:block;width:100%;min-height:56px;padding:14px 16px;border:0;border-radius:999px;font:700 17px system-ui;cursor:pointer;background:#344352;color:#fff;touch-action:manipulation}
+.kelo-central small{display:block;font:600 11px system-ui;opacity:.85;margin-top:3px}
+.kelo-central[data-audio="translated"]{background:#16a34a;color:#04150a}
+.kelo-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.kelo-row label{font-size:12px;color:#9fb4c8;display:flex;gap:6px;align-items:center;margin:0}
+.kelo-row select{background:#0f1924;color:#fff;border:1px solid #41566d;border-radius:10px;padding:9px;font-size:14px}
+#keloChip{margin-top:10px;font-size:13px;color:#bfe3ff;min-height:18px}
+#keloChip .pct{color:#7ee2a8}
+.kelo-badge{position:absolute;top:8px;left:8px;z-index:5;background:#000a;color:#fff;font:700 10px system-ui;padding:4px 8px;border-radius:999px;pointer-events:none;letter-spacing:.4px}
+.kelo-badge.trad{background:#16a34a;color:#04150a}
+#keloSubs{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(92%,560px);z-index:6;pointer-events:none;text-align:center}
+#keloSubs .sub{background:#000b;border-radius:12px;padding:7px 12px;margin-top:6px;font-size:15px;line-height:1.35;color:#fff}
+#keloSubs .sub .who{color:#7ee2a8;font-weight:700;font-size:12px;display:block}
+#keloSubs .partial{opacity:.8;font-style:italic}
+#assistCard{margin-top:10px;background:#0f1924;border:1px solid #2c4258;border-radius:12px;padding:10px}
+#assistBtn{width:100%;min-height:52px;padding:14px;border:0;border-radius:999px;background:#7c3aed;color:#fff;font:700 15px system-ui;cursor:pointer;touch-action:none;margin:0}
+#assistBtn.on{background:#16a34a}
+#assistSave{margin-top:8px;padding:10px 16px;border:0;border-radius:999px;background:#087fb8;color:#fff;font:600 13px system-ui;cursor:pointer}
+.kelo-note{font-size:11px;color:#8fa6bb;margin:8px 0 0;line-height:1.4}
+body.mini .kelo-interp,body.mini #keloSubs{display:none}
+body.mini .kelo-badge{display:none}
+</style><h1>KELO Meet · Grupo</h1><p id="notice">Al unirte, aceptas colaborar con tu ancho de banda para conectar directamente con los participantes de esta reunión. Esta versión no retransmite vídeo de terceros.</p><button id="join">Unirme a la videollamada</button><button id="leave" disabled>Salir</button><button id="classBtn" hidden aria-pressed="false">🎓 Modo clase</button><p id="layoutHint" style="color:#9fb4c8;font-size:13px;margin:4px 8px">Toca una cámara para verla en grande · en 1:1 arrastra tu ventanita</p><p id="status" role="status"></p><div id="grid"></div>
+<div class="kelo-interp" id="keloInterp">
+<button id="interpToggle" class="kelo-central" type="button" data-audio="natural" aria-pressed="false" aria-label="Intérprete: cambiar entre voz natural y voz traducida">🎙️ VOZ NATURAL</button>
+<div class="kelo-row">
+<label>Modo de sala <select id="roomModeSel" aria-label="Modo de sala"><option value="natural">Natural</option><option value="english-only">English Only</option><option value="universal">Universal</option><option value="assisted">Assisted English</option></select></label>
+<label>Escucho en <select id="listenLangSel" aria-label="Idioma de escucha"><option value="en">Inglés</option><option value="es">Español</option></select></label>
+<label>Hablo en <select id="speakLangSel" aria-label="Idioma en el que hablo"><option value="es">Español</option><option value="en">Inglés</option></select></label>
+</div>
+<div id="keloChip" role="status">Intérprete sin activar · Sin descargas: los modelos solo se bajan si activas la voz traducida.</div>
+<div id="assistCard" hidden>
+<button id="assistBtn" type="button" aria-pressed="false" aria-label="Intérprete de Assisted English: mantén pulsado y habla en español">🆘 Intérprete — mantén pulsado y habla en español</button>
+<div id="assistSentence" hidden>
+<p style="margin:10px 0 4px">Tu frase: <b id="assistText"></b></p>
+<p id="assistSrc" style="margin:0;color:#9fb4c8;font-size:13px"></p>
+<button id="assistSave" type="button">Practicarla (guardar)</button>
+</div>
+<p class="kelo-note">En Assisted hablas inglés con tu voz; al pulsar el intérprete hablas español y tu frase sale en inglés para los demás. Sin mezclar audios: tu micrófono se corta mientras el intérprete está activo. Un toque rápido lo deja fijo; otro toque lo suelta.</p>
+</div>
+<p class="kelo-note">La voz traducida viaja como texto por el canal de datos de la llamada y se genera en el dispositivo de quien escucha. Transmitir el audio sintetizado (PCM) es Fase 3 y aún no está disponible.</p>
+</div>
+<div id="keloSubs" aria-live="polite"></div>
+<script type="module">
 import {startGuardian} from "./guardian-meet.mjs";
+import {ModeStateMachine,SubtitleQueue,BadgeStore,AssistedCard,SeqCounter,ENGINE_STATES,buildModeMessage,buildInterventionMessage,encodeMessage,decodeMessage,modelDownloadNotice,resolveRoomMode,savePhrase} from './meet-interpreter.mjs';
+
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.hash.slice(1)),room=params.get('id'),key=params.get('key'),peers=new Map();let me,session,stream,cursor=0,closed=false,timer,stopGuardian;
 const base='/meet-api/'+encodeURIComponent(room)+'/mesh';
 const parentOrigin='https://kelffren.github.io';
@@ -28,9 +75,9 @@ function pipCapable(){const v=document.createElement('video');return document.pi
 function report(){if(parent===window)return;const connected=[...peers.values()].some(p=>p.pc.connectionState==='connected');parent.postMessage({type:'kelo-meet-state',v:1,mic:!!stream?.getAudioTracks().some(t=>t.enabled),cam:!!stream?.getVideoTracks().some(t=>t.enabled&&t.readyState==='live'),joined:!!me&&!closed,connected,peers:Math.min(5,peers.size+(me?1:0)),pip:pipCapable(),name:''},parentOrigin)}
 function setTrack(kind,enabled){const track=stream?.getTracks().find(t=>t.kind===kind);if(track&&typeof enabled==='boolean')track.enabled=enabled;report()}
 async function iceServers(){const u=String(Math.floor(Date.now()/1000)+86400);let credential='';try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode('openrelayprojectsecret'),{name:'HMAC',hash:'SHA-1'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(u));credential=btoa(String.fromCharCode(...new Uint8Array(sig)))}catch{}const turn=credential?[{urls:'turn:staticauth.openrelay.metered.ca:80',username:u,credential},{urls:'turn:staticauth.openrelay.metered.ca:443',username:u,credential},{urls:'turn:staticauth.openrelay.metered.ca:443?transport=tcp',username:u,credential}]:[];return[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},...turn]}
-async function peer(id){if(peers.has(id))return peers.get(id);const pc=new RTCPeerConnection({iceServers:await iceServers()}),p={pc,ice:[]};peers.set(id,p);for(const t of stream.getTracks()){const sender=pc.addTrack(t,stream);if(t.kind==='video'){try{const x=sender.getParameters();if(x.encodings?.length){x.encodings[0].maxBitrate=750000;await sender.setParameters(x);}}catch{}}}pc.ontrack=e=>video(id,e.streams[0]);pc.onicecandidate=e=>{if(e.candidate&&!closed)send(id,'ice',e.candidate.toJSON()).catch(()=>{});};pc.onconnectionstatechange=report;return p;}
+async function peer(id){if(peers.has(id))return peers.get(id);const pc=new RTCPeerConnection({iceServers:await iceServers()}),p={pc,ice:[]};peers.set(id,p);for(const t of stream.getTracks()){const sender=pc.addTrack(t,stream);if(t.kind==='video'){try{const x=sender.getParameters();if(x.encodings?.length){x.encodings[0].maxBitrate=750000;await sender.setParameters(x);}}catch{}}}p.dcSend=pc.createDataChannel('kelo-interventions');keloWirePeerChannel(id,p.dcSend,p);pc.ondatachannel=e=>{if(e.channel.label==='kelo-interventions'){p.dcRecv=e.channel;keloWirePeerChannel(id,e.channel,p)}};pc.ontrack=e=>video(id,e.streams[0]);pc.onicecandidate=e=>{if(e.candidate&&!closed)send(id,'ice',e.candidate.toJSON()).catch(()=>{});};pc.onconnectionstatechange=report;return p;}
 async function poll(){if(closed)return;try{const {members,messages,roles}=await api('?after='+cursor);rolesMap=roles||rolesMap;if(!teacherId)teacherId=members.find(id=>rolesMap[id]==='host')||null;if(closed)return;for(const [id,p] of peers)if(!members.includes(id)){p.pc.close();peers.delete(id);removeTile(id);}for(const id of members)if(id!==me&&!peers.has(id)){const p=await peer(id);if(me<id){await p.pc.setLocalDescription(await p.pc.createOffer());await send(id,'offer',p.pc.localDescription);}}for(const m of messages){if(m.type==='layout'){if(m.role==='host'&&m.data){classMode=m.data.classMode===true;teacherId=m.data.teacherId||teacherId;stageId=m.data.stageId||null;focusId=null;layout()}cursor=m.id;continue}if(!members.includes(m.from)){cursor=m.id;continue;}const p=await peer(m.from);if(m.type==='ice'){if(p.pc.remoteDescription)await p.pc.addIceCandidate(m.data);else p.ice.push(m.data);}else{await p.pc.setRemoteDescription(m.data);for(const c of p.ice)await p.pc.addIceCandidate(c);p.ice=[];if(m.type==='offer'){await p.pc.setLocalDescription(await p.pc.createAnswer());await send(m.from,'answer',p.pc.localDescription);}}cursor=m.id;}$('status').textContent=members.length+' / 5 participantes'+(classMode?' · Modo clase':'');layout(true);}catch(e){$('status').textContent=e.message;}report();if(!closed)timer=setTimeout(poll,peers.size?1800:900);}
-function stop(){stopGuardian?.();closed=true;focusId=null;classMode=false;stageId=null;duoSwap=false;clearTimeout(timer);for(const p of peers.values())p.pc.close();stream?.getTracks().forEach(t=>t.stop());$('leave').disabled=true;$('join').disabled=false;$('join').textContent='Unirme a la videollamada';$('status').textContent='Reunión finalizada';report()}
+function stop(){keloCleanup();stopGuardian?.();closed=true;focusId=null;classMode=false;stageId=null;duoSwap=false;clearTimeout(timer);for(const p of peers.values())p.pc.close();stream?.getTracks().forEach(t=>t.stop());$('leave').disabled=true;$('join').disabled=false;$('join').textContent='Unirme a la videollamada';$('status').textContent='Reunión finalizada';report()}
 /* ---- KELO Meet dynamic camera layouts (2026-12-09) ----
    Modes: duo (WhatsApp: remote full + local PiP draggable, tap swaps),
    grid 3-5 (no holes, green ring on speaker, sustained speaker grows),
@@ -82,8 +129,107 @@ setInterval(()=>{if(!analysers.size)return;let changed=false;const now=Date.now(
 addEventListener('resize',()=>layout(true));
 
 function joinError(e){if(e?.name==='NotAllowedError'||e?.name==='SecurityError')return 'No diste permiso de cámara y micrófono. Toca «Reintentar unirme» y acepta el permiso; en iPhone revisa Ajustes → Safari → Cámara y Micrófono.';if(e?.name==='NotFoundError'||e?.name==='OverconstrainedError')return 'No se encontró cámara o micrófono en este dispositivo. Conecta uno y toca «Reintentar unirme».';if(e?.name==='NotReadableError')return 'La cámara o el micrófono están ocupados por otra app. Ciérrala y toca «Reintentar unirme».';if(e?.status===404)return 'Esta sala ya caducó o no existe. Crea una videollamada nueva o pide un enlace nuevo.';if(e?.status===403)return 'Este enlace no es válido para esta sala. Pide un enlace nuevo.';if(e?.status===409)return 'La sala está llena o tu sesión anterior sigue abierta. Espera unos segundos y toca «Reintentar unirme».';if(e?.status)return 'El servidor de la reunión respondió con un error ('+e.status+'). Espera unos segundos y toca «Reintentar unirme».';return 'No se pudo conectar. Revisa tu internet y toca «Reintentar unirme».';}
-$('join').onclick=async()=>{const b=$('join');b.disabled=true;b.textContent='Uniéndote…';$('status').textContent='Activando tu cámara y micrófono…';closed=false;try{if(!room||!key)throw Object.assign(Error('Enlace inválido'),{status:403});if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('Sin acceso a cámara'),{name:'NotAllowedError'});stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:360},frameRate:{ideal:20}},audio:{echoCancellation:true}});$('status').textContent='Entrando a la sala…';const admission=await api('/join',{});me=admission.participant;session=admission.session;myRole=admission.role||'guest';if(myRole==='host')teacherId=me;video(me,stream,true);stopGuardian=startGuardian(peers,({cap,peers:count})=>{$('status').title='Guardian: '+count+' conexiones · '+Math.round(cap/1000)+' kbps por vídeo';api('',{type:'guardian',data:{cap,visible:!document.hidden,saveData:navigator.connection?.saveData===true}}).catch(()=>{});});$('notice').hidden=true;$('leave').disabled=false;b.textContent='Dentro de la reunión';poll();}catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;me=undefined;session=undefined;closed=false;b.disabled=false;b.textContent='Reintentar unirme';$('status').textContent=joinError(e);}};
+$('join').onclick=async()=>{const b=$('join');b.disabled=true;b.textContent='Uniéndote…';$('status').textContent='Activando tu cámara y micrófono…';closed=false;try{if(!room||!key)throw Object.assign(Error('Enlace inválido'),{status:403});if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('Sin acceso a cámara'),{name:'NotAllowedError'});stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:360},frameRate:{ideal:20}},audio:{echoCancellation:true}});$('status').textContent='Entrando a la sala…';const admission=await api('/join',{});me=admission.participant;session=admission.session;myRole=admission.role||'guest';if(myRole==='host')teacherId=me;video(me,stream,true);keloPaintBadge('me');stopGuardian=startGuardian(peers,({cap,peers:count})=>{$('status').title='Guardian: '+count+' conexiones · '+Math.round(cap/1000)+' kbps por vídeo';api('',{type:'guardian',data:{cap,visible:!document.hidden,saveData:navigator.connection?.saveData===true}}).catch(()=>{});});$('notice').hidden=true;$('leave').disabled=false;b.textContent='Dentro de la reunión';poll();}catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;me=undefined;session=undefined;closed=false;b.disabled=false;b.textContent='Reintentar unirme';$('status').textContent=joinError(e);}};
 $('classBtn').onclick=()=>{classMode=!classMode;focusId=null;if(classMode&&!stageId)stageId=teacherId||me;broadcastLayout();layout()};
 $('leave').onclick=()=>{if(me)api('',{type:'leave'}).catch(()=>{});stop();};addEventListener('pagehide',()=>{stop();});
 addEventListener('message',e=>{if(e.origin!==parentOrigin||e.source!==parent)return;const data=e.data;if(!data||typeof data!=='object')return;if(data.type==='kelo-meet-mini')document.body.classList.toggle('mini',data.value===true);if(data.type==='kelo-meet-end'){$('leave').click();return}if(data.type==='kelo-meet-audio')setTrack('audio',data.enabled);if(data.type==='kelo-meet-video')setTrack('video',data.enabled);if(data.type==='kelo-meet-pip'){const target=[...document.querySelectorAll('video')].find(v=>v.videoWidth)||document.querySelector('video');if(!target)return;if(target.webkitSupportsPresentationMode?.('picture-in-picture'))target.webkitSetPresentationMode(target.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture');else if(document.pictureInPictureEnabled&&target.requestPictureInPicture){if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{});else target.requestPictureInPicture().catch(()=>{})}}});
+
+/* ==== KELO Global Rooms dentro de KELO Meet (2026-12-10) ====
+   Intérprete local-first sobre las RTCPeerConnection EXISTENTES de Meet:
+   - DataChannel 'kelo-interventions' creado al crear cada PC (antes de la
+     oferta/respuesta, así que no hay renegociación ni se toca ICE/layouts).
+     La señalización de Meet (meet.mjs) tiene lista blanca de tipos y no
+     admite mensajes nuevos: por eso todo va por el DataChannel.
+   - El motor site/shared/engines/local-voice se carga SOLO al activar la voz
+     traducida o el intérprete de Assisted, tras avisar de la descarga
+     (~178 MB). Entrar a una llamada normal no descarga nada.
+   - Modo traducido: la pista de micrófono que Meet envía a los pares se
+     silencia y la voz viaja como TEXTO por el DataChannel; cada receptor la
+     sintetiza con la voz de su propio dispositivo. Transmitir el audio
+     sintetizado en PCM es Fase 3 (ver docs/blueprints/KELO-GLOBAL-ROOMS.md).
+   - La captura del motor usa su propio flujo de micrófono (createCapture):
+     así silenciar la pista de Meet no deja sordo al reconocedor local. */
+const KELO_ENGINE_BASE='https://kelffren.github.io/KeloSoftware/shared/engines/local-voice/';
+let keloEngine=null,keloCapture=null,keloPrevMicEnabled=true,keloPeerListenLang=null,keloFeedCtx={from:'es',to:'en'},keloAssistLatched=false,keloAssistPressAt=0;
+const keloMachine=new ModeStateMachine({roomMode:'natural',speakLang:'es',listenLang:'en'});
+const keloSubsQ=new SubtitleQueue({maxFinal:3,ttlMs:12000});
+const keloBadges=new BadgeStore();
+const keloAssist=new AssistedCard();
+const keloSeq=new SeqCounter();
+function keloChip(state,detail){if(!ENGINE_STATES.includes(state)&&state!=='Intérprete sin activar')state='Modo no disponible';const el=$('keloChip');if(!el)return;el.textContent=state;if(detail){const s=document.createElement('span');s.className='pct';s.textContent=' · '+detail;el.append(s)}}
+function keloRenderSubs(){const box=$('keloSubs');if(!box)return;const{partial,finals}=keloSubsQ.list();box.textContent='';for(const f of finals){const d=document.createElement('div');d.className='sub';const w=document.createElement('span');w.className='who';w.textContent=f.speaker+(f.mode==='translated'?' · TRADUCIDA':'');d.append(w,document.createTextNode(f.text));box.append(d)}if(partial){const d=document.createElement('div');d.className='sub partial';const w=document.createElement('span');w.className='who';w.textContent=partial.speaker;d.append(w,document.createTextNode(partial.text));box.append(d)}}
+setInterval(()=>keloRenderSubs(),1000);
+function keloPaintBadge(key){const el=keloBadgeEl(key);if(!el)return;const txt=key==='me'?(keloMachine.audioMode==='translated'?'VOZ TRADUCIDA':'VOZ NATURAL'):keloBadges.badgeFor(key);el.hidden=!txt;el.textContent=txt||'';el.classList.toggle('trad',txt==='VOZ TRADUCIDA')}
+function keloBroadcastMode(){keloSendAll(encodeMessage(buildModeMessage(keloMachine,{name:'Tú'})));keloPaintBadge('me')}
+function keloApplyAudioPath(){const t=stream?.getAudioTracks?.()[0];if(!t)return;if(keloMachine.audioMode==='translated')t.enabled=false;else t.enabled=keloPrevMicEnabled}
+setInterval(()=>{if(keloMachine.audioMode==='translated'){const t=stream?.getAudioTracks?.()[0];if(t&&t.enabled)t.enabled=false}},700);
+async function keloEnsureEngine(){if(keloEngine)return keloEngine;
+ if(!window.confirm(modelDownloadNotice())){keloChip('Modo no disponible','descarga cancelada por el usuario');throw new Error('descarga cancelada')}
+ keloChip('Preparando motor');
+ const imp=p=>import(KELO_ENGINE_BASE+p);
+ const[pipeM,asrM,trM,capM,devM]=await Promise.all([imp('pipeline.mjs'),imp('providers/asr-whisper.mjs'),imp('providers/translation.mjs'),imp('providers/capture.mjs'),imp('device/device-intelligence.mjs')]);
+ const dev=await devM.probeDevice();
+ const asr=new asrM.WhisperASRProvider({device:dev?.config?.device||'wasm'});
+ const translator=new trM.OpusMTTranslationProvider();
+ const silentTts={speak:async()=>({played:false,silent:true,note:'en Meet el emisor no se escucha a si mismo: sintetiza el receptor'})};
+ const pipeline=new pipeM.LocalVoicePipeline({asr,translator:{translate:(text,{signal}={})=>translator.translate(text,{from:keloFeedCtx.from,to:keloFeedCtx.to,signal})},tts:silentTts,onState:s=>{if(ENGINE_STATES.includes(s))keloChip(s)},onSubtitle:keloOnSubtitle});
+ const origT=asr.transcribe.bind(asr);asr.transcribe=(a,o={})=>origT(a,{...o,language:keloFeedCtx.from==='es'?'spanish':'english'});
+ keloEngine={pipeline,asr,translator,capM};
+ const prog=p=>{if(p?.progress!=null)keloChip('Descargando modelo',Math.round(p.progress)+'% · '+(p.file||''))};
+ keloChip('Descargando modelo','0%');
+ await asr.load({onProgress:prog});
+ try{await translator.load(keloFeedCtx.from,keloFeedCtx.to,{onProgress:prog})}catch{/* la traducción carga bajo demanda al primer uso */}
+ keloChip('Escuchando');
+ return keloEngine}
+async function keloStartCapture(){if(keloCapture||!keloEngine)return;keloCapture=await keloEngine.capM.createCapture({onChunk:s=>{if(keloMachine.audioMode==='translated'||keloAssist.state==='listening')keloEngine.pipeline.feed(s)}})}
+function keloStopCapture(){try{keloCapture?.stop()}catch{}keloCapture=null}
+function keloOnSubtitle({text,source,final}){if(!final){keloSubsQ.setPartial({speaker:'Tú',text});keloRenderSubs();return}
+ const isAssist=keloAssist.state==='listening'||keloAssist.state==='processing';
+ keloSendAll(encodeMessage(buildInterventionMessage({seq:keloSeq.issue(),mode:'translated',sourceText:source||'',translatedText:text,sourceLang:keloFeedCtx.from,targetLang:keloFeedCtx.to,name:'Tú'})));
+ keloSubsQ.addFinal({speaker:'Tú',text,sourceText:source,mode:'translated'});keloRenderSubs();
+ if(isAssist){keloAssist.setSentence({source:source||'',target:text});keloPaintAssist()}
+ keloChip('Transmitiendo');setTimeout(()=>{if(keloMachine.audioMode==='translated')keloChip('Escuchando')},600)}
+function keloSpeakLocal(text,lang){try{const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'es-ES';const v=speechSynthesis.getVoices().find(v=>v.lang?.startsWith(lang)&&v.localService);if(v)u.voice=v;keloChip('Generando voz');u.onend=()=>keloChip(keloMachine.audioMode==='translated'?'Escuchando':'Intérprete sin activar');speechSynthesis.speak(u)}catch{keloChip('Modo no disponible','este dispositivo no tiene voz del sistema')}}
+function keloOnPeerMessage(key,raw,speakerName){const msg=decodeMessage(raw);if(!msg)return;const speaker=speakerName||'La otra persona';
+ if(msg.kind==='mode'){keloBadges.setMode(key,msg.audioMode);if(msg.listenLang)keloPeerListenLang=msg.listenLang;keloPaintBadge(key);return}
+ if(msg.kind!=='intervention')return;
+ keloBadges.fromIntervention(key,msg);keloPaintBadge(key);
+ const mine=keloMachine.listenLang;
+ if(msg.mode==='translated'&&msg.translatedText){
+  if(!msg.targetLang||msg.targetLang===mine){keloSubsQ.addFinal({speaker,text:msg.translatedText,sourceText:msg.sourceText,mode:'translated'});keloRenderSubs();keloSpeakLocal(msg.translatedText,mine)}
+  else if(msg.sourceText&&msg.sourceLang&&msg.sourceLang!==mine&&keloEngine){keloChip('Traduciendo');keloEngine.translator.translate(msg.sourceText,{from:msg.sourceLang,to:mine}).then(r=>{if(r.text){keloSubsQ.addFinal({speaker,text:r.text,sourceText:msg.sourceText,mode:'translated'});keloRenderSubs();keloSpeakLocal(r.text,mine)}}).catch(()=>keloChip('Modo no disponible','no se pudo traducir en este dispositivo'))}
+  else{keloSubsQ.addFinal({speaker,text:msg.translatedText,sourceText:msg.sourceText,mode:'translated'});keloRenderSubs();keloChip('Modo no disponible','subtítulo mostrado sin voz: falta el modelo de traducción en este dispositivo')}
+ }else if(msg.sourceText){keloSubsQ.addFinal({speaker,text:msg.sourceText,mode:msg.mode||'natural'});keloRenderSubs()}}
+function keloPaintToggle(){const b=$('interpToggle');if(!b)return;const tr=keloMachine.audioMode==='translated';b.dataset.audio=keloMachine.audioMode;b.setAttribute('aria-pressed',String(tr));b.textContent='';const main=document.createElement('span');main.textContent=tr?'🌐 VOZ TRADUCIDA':'🎙️ VOZ NATURAL';const small=document.createElement('small');small.textContent=tr?'Tu voz original NO viaja: los demás escuchan la traducción generada en su dispositivo':'Toca para hablar con voz traducida (procesado en tu dispositivo)';b.append(main,small)}
+$('interpToggle').onclick=async()=>{if(keloMachine.audioMode!=='translated'){
+  keloFeedCtx={from:keloMachine.speakLang,to:keloMachine.targetFor(keloPeerListenLang)};
+  try{await keloEnsureEngine()}catch{return}
+  const t=stream?.getAudioTracks?.()[0];if(t)keloPrevMicEnabled=t.enabled;
+  keloMachine.setAudioMode('translated');await keloStartCapture();keloApplyAudioPath();keloPaintToggle();keloBroadcastMode();keloChip('Escuchando');
+ }else{keloMachine.setAudioMode(resolveRoomMode(keloMachine.roomMode).audioMode);keloStopCapture();keloApplyAudioPath();keloPaintToggle();keloBroadcastMode();keloChip('Intérprete sin activar')}};
+$('roomModeSel').onchange=async e=>{const mode=e.target.value,prev=keloMachine.roomMode;keloMachine.setRoomMode(mode);$('assistCard').hidden=!keloMachine.assistedAvailable;
+ if(keloMachine.audioMode==='translated'){keloFeedCtx={from:keloMachine.speakLang,to:keloMachine.targetFor(keloPeerListenLang)};try{await keloEnsureEngine();await keloStartCapture()}catch{keloMachine.setRoomMode(prev);e.target.value=prev;$('assistCard').hidden=!keloMachine.assistedAvailable;return}}
+ else if(!keloMachine.assistedAvailable)keloStopCapture();
+ keloApplyAudioPath();keloPaintToggle();keloBroadcastMode()};
+$('listenLangSel').onchange=e=>{keloMachine.setListenLang(e.target.value);keloBroadcastMode()};
+$('speakLangSel').onchange=e=>{keloMachine.setSpeakLang(e.target.value);if(keloMachine.audioMode==='translated')keloFeedCtx={from:e.target.value,to:keloMachine.targetFor(keloPeerListenLang)};keloBroadcastMode()};
+async function keloAssistStart(){if(keloAssist.state==='listening')return;keloFeedCtx={from:'es',to:'en'};
+ try{await keloEnsureEngine()}catch{keloAssist.fail('Modo no disponible: modelos no descargados');keloPaintAssist();return}
+ const t=stream?.getAudioTracks?.()[0];if(t){keloAssist._prevMic=t.enabled;t.enabled=false}
+ keloAssist.begin();await keloStartCapture();keloChip('Escuchando');keloPaintAssist()}
+function keloAssistStop(){if(keloAssist.state!=='listening')return;keloAssist.processing();const t=stream?.getAudioTracks?.()[0];if(t&&keloMachine.audioMode!=='translated')t.enabled=keloAssist._prevMic!==false;if(!keloAssistLatched&&keloMachine.audioMode!=='translated')keloStopCapture();keloPaintAssist()}
+function keloPaintAssist(){const b=$('assistBtn');if(!b)return;const on=keloAssist.state==='listening'||keloAssistLatched;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));const box=$('assistSentence');
+ if(keloAssist.state==='ready'&&keloAssist.sentence){box.hidden=false;$('assistText').textContent=keloAssist.sentence.target;$('assistSrc').textContent='Dijiste: '+keloAssist.sentence.source;$('assistSave').textContent=keloAssist.saved?'Guardada ✓':'Practicarla (guardar)'}
+ else if(keloAssist.state==='error'){box.hidden=false;$('assistText').textContent=keloAssist.error||'Modo no disponible';$('assistSrc').textContent=''}}
+$('assistBtn').addEventListener('pointerdown',e=>{e.preventDefault();keloAssistPressAt=Date.now();if(keloAssistLatched){keloAssistLatched=false;keloAssistStop()}else keloAssistStart()});
+$('assistBtn').addEventListener('pointerup',()=>{if(keloAssistLatched)return;if(Date.now()-keloAssistPressAt<300){keloAssistLatched=true;keloPaintAssist()}else keloAssistStop()});
+$('assistSave').onclick=()=>{const p=keloAssist.save();if(p){savePhrase(p,localStorage);keloPaintAssist()}};
+function keloCleanup(){keloStopCapture();try{speechSynthesis.cancel()}catch{}}
+keloPaintToggle();keloPaintBadge('me');
+
+/* Adaptador mesh: un DataChannel por RTCPeerConnection del mapa peers. */
+function keloBadgeEl(key){const id=key==='me'?me:key;const t=tiles.get(id);if(!t)return null;let el=t.el.querySelector('.kelo-badge');if(!el){el=document.createElement('span');el.className='kelo-badge';el.hidden=true;t.el.append(el)}return el}
+function keloSendAll(text){let n=0;for(const p of peers.values()){const dc=p.dcSend?.readyState==='open'?p.dcSend:(p.dcRecv?.readyState==='open'?p.dcRecv:null);if(dc){try{dc.send(text);n++}catch{}}}return n}
+function keloWirePeerChannel(id,channel,p){channel.onopen=()=>{const dc=p.dcSend?.readyState==='open'?p.dcSend:p.dcRecv;if(dc)try{dc.send(encodeMessage(buildModeMessage(keloMachine,{name:'Tú'})))}catch{}};channel.onmessage=e=>keloOnPeerMessage(id,e.data,tileLabel(id))}
+{const g=$('grid');if(g)g.append($('keloSubs'));}
 </script></html>

@@ -1,0 +1,62 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KELO Global Rooms — Laboratorio Local Fase 1</title>
+<style>body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#0b1220;color:#f5f7fa}main{max-width:560px;margin:auto;padding:20px}button{border-radius:999px;padding:16px 22px;font-size:18px;border:0;width:100%}#interp{background:#22c55e;color:#04150a;font-weight:700}.card{background:#162033;border-radius:16px;padding:16px;margin:12px 0}progress{width:100%}small{opacity:.75}</style>
+<main><h1>KELO Global Rooms</h1><p>Laboratorio Fase 1 — individual, 100% local. Habla español, escucha inglés generado en tu dispositivo. Sin APIs comerciales. Coste de inferencia: $0.</p>
+<div class="card"><div>Estado: <b id="state">Preparando motor</b></div><div>Dispositivo: <b id="tier">…</b></div><progress id="prog" value="0" max="100"></progress><small id="progTxt">Los modelos se descargan solo al pulsar el botón. El navegador puede borrar la caché si falta espacio.</small></div>
+<div class="card"><label>Modo: <select id="mode"><option value="translated">VOZ TRADUCIDA</option><option value="natural">VOZ NATURAL</option></select></label>
+<label>Escucho en: <select id="listen"><option value="en">Inglés</option><option value="es">Español</option></select></label>
+<label>Hablo en: <select id="speak"><option value="es">Español</option><option value="en">Inglés</option></select></label></div>
+<button id="interp">🎙️ Intérprete — Hablar</button>
+<div class="card"><h3>Subtítulos</h3><div id="partial"><small>Parcial…</small></div><div id="final"></div><button id="save" disabled>Guardar mi frase para practicar</button></div>
+<div class="card"><h3>Salas — Piloto 10 (Fase 2, laboratorio)</h3><ul id="rooms"></ul>
+<p><small>Conexión P2P real sin servidor de señalización: crea una invitación, pásala a tu pareja (WhatsApp, etc.), pega aquí su respuesta. Voz natural = audio directo WebRTC. Voz traducida = tu dispositivo reconoce+traduce y envía el <b>texto</b>; el otro dispositivo lo lee en voz alta en local. TURN gratuito compartido: best-effort, sin garantía (ver PILOT-10.md).</small></p>
+<div>Estado sala: <b id="roomState">new</b></div>
+<button id="hostBtn" type="button">Crear invitación (anfitrión)</button>
+<textarea id="roomCode" rows="4" style="width:100%" placeholder="Aquí sale tu código, o pega aquí el código de tu pareja"></textarea>
+<button id="joinBtn" type="button">Unirme con este código (invitado) → genera respuesta</button>
+<button id="acceptBtn" type="button">Aceptar respuesta de mi pareja (anfitrión)</button>
+<audio id="remoteAudio" autoplay></audio><div id="roomLog"></div></div>
+<div class="card"><small>⚠️ La voz del sistema (speechSynthesis) suena en tu altavoz pero su audio NO puede capturarse para transmitirlo a otra persona. Transmitir voz sintetizada es Fase 3 y requiere motor ONNX (Sherpa/Kokoro) con PCM.</small></div>
+<script type="module">
+import {probeDevice} from '../../shared/engines/local-voice/device/device-intelligence.mjs';
+import {WhisperASRProvider} from '../../shared/engines/local-voice/providers/asr-whisper.mjs';
+import {OpusMTTranslationProvider} from '../../shared/engines/local-voice/providers/translation.mjs';
+import {SystemTTSProvider} from '../../shared/engines/local-voice/providers/tts.mjs';
+import {LocalVoicePipeline} from '../../shared/engines/local-voice/pipeline.mjs';
+import {createCapture} from '../../shared/engines/local-voice/providers/capture.mjs';
+import {ROOMS} from '../../shared/engines/local-voice/transport/room-transport.mjs';
+const $=id=>document.getElementById(id); $('rooms').innerHTML=ROOMS.map(r=>`<li>${r.name} — Fase 2</li>`).join('');
+const dev=await probeDevice(); $('tier').textContent=dev.tier+' · WebGPU:'+dev.webgpu+' · núcleos:'+dev.cores;
+let lastPhrase=null, capture=null;
+const pipe=new LocalVoicePipeline({asr:new WhisperASRProvider({device:dev.config.device}),translator:null,tts:new SystemTTSProvider(),
+ onState:s=>$('state').textContent=s,
+ onSubtitle:({text,source,final})=>{ if(!final)$('partial').textContent=text; else{$('final').innerHTML=`<div>${source||''}</div><b>${text}</b></div>`; lastPhrase={source,target:text}; $('save').disabled=false;
+   // Fase 2: si hay sala conectada, la intervención traducida viaja como TEXTO por DataChannel (§16, emisor procesa)
+   try{ window.__keloSendIntervention?.({mode:'translated',sourceText:source,translatedText:text,sourceLang:$('speak').value,targetLang:$('listen').value}) }catch(e){} }}});
+pipe.translator={translate:async(t,{signal}={})=>{ const from=$('speak').value,to=$('listen').value; const tr=new OpusMTTranslationProvider(); return tr.translate(t,{from,to,signal}) }};
+// Sobrescribe transcribe para usar idioma elegido
+const origTranscribe=pipe.asr.transcribe.bind(pipe.asr); pipe.asr.transcribe=(a,o)=>origTranscribe(a,{...o,language:$('speak').value==='es'?'spanish':'english'});
+$('interp').onclick=async()=>{ if(capture){capture.stop();capture=null;$('state').textContent='Preparando motor';$('interp').textContent='🎙️ Intérprete — Hablar';return}
+ $('state').textContent='Descargando modelo'; const prog=p=>{if(p?.progress!=null){$('prog').value=p.progress;$('progTxt').textContent='Descargando '+(p.file||'')+' '+Math.round(p.progress)+'%'}};
+ try{ await pipe.asr.load({onProgress:prog}); }catch(e){ $('state').textContent='Modo no disponible'; return }
+ capture=await createCapture({onChunk:s=>{ if($('mode').value==='translated') pipe.feed(s); }});
+ $('state').textContent='Escuchando'; $('interp').textContent='⏹️ Detener'; };
+$('save').onclick=()=>{ const saved=JSON.parse(localStorage.getItem('kelo-phrases')||'[]'); saved.push(lastPhrase); localStorage.setItem('kelo-phrases',JSON.stringify(saved)); alert('Frase guardada localmente: '+(lastPhrase?.target||'')); };
+</script>
+<script type="module">
+// Fase 2 — sala P2P del Piloto 10. Transporte real; señalización por código ($0, sin servidor).
+import {WebRTCRoomTransport} from '../../shared/engines/local-voice/transport/room-transport.mjs';
+import {SystemTTSProvider} from '../../shared/engines/local-voice/providers/tts.mjs';
+const $=id=>document.getElementById(id); const log=m=>{$('roomLog').innerHTML+=`<div><small>${m}</small></div>`};
+let transport=null, roomStream=null;
+async function newTransport(){ roomStream=await navigator.mediaDevices.getUserMedia({audio:true});
+ const t=new WebRTCRoomTransport({ onState:s=>$('roomState').textContent=s,
+  onRemoteTrack:stream=>{ if(stream) $('remoteAudio').srcObject=stream; },
+  onError:e=>log('⚠️ '+e.message),
+  onMessage:msg=>{ log('Pareja: '+(msg.translatedText||msg.sourceText||'')); // receptor sintetiza EN LOCAL (Fase 3 = transmitir PCM)
+    if(msg.mode==='translated' && msg.translatedText){ try{ new SystemTTSProvider().speak(msg.translatedText,{lang:msg.targetLang||'en'}) }catch{} } } });
+ window.__keloSendIntervention=(msg)=>t.sendIntervention(msg); return t; }
+$('hostBtn').onclick=async()=>{ try{ transport=await newTransport(); $('roomCode').value=await transport.host({localStream:roomStream,roomId:'beginners-english'}); log('Invitación creada: cópiala y pásala a tu pareja. Caducidad 15 min.'); }catch(e){ log('Error: '+e.message) } };
+$('joinBtn').onclick=async()=>{ try{ transport=await newTransport(); $('roomCode').value=await transport.join($('roomCode').value.trim(),{localStream:roomStream}); log('Respuesta generada: devuélvela al anfitrión.'); }catch(e){ log('Error: '+e.message) } };
+$('acceptBtn').onclick=async()=>{ try{ await transport.acceptAnswer($('roomCode').value.trim()); log('Respuesta aceptada: conectando… el estado debe pasar a connected.'); }catch(e){ log('Error: '+e.message) } };
+</script></main></html>

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "task": "20261209-muse-word-rush-721-audio-library-01",
+  "seq": 2,
+  "time": "2026-12-10T02:56:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "eb63daf7ecc5781c9666527b9595946f4f53e67f373351a4847fe08235a7b859",
+  "branch": "agent/muse/word-rush-721-audio-library",
+  "base": "3bbea2c4607720017e05516af8ac745f8239ee85",
+  "summary": "Entregado: 721 fichas NGSL-Spoken 1.2 editables en site/kelo-audio/words-data.js (una por línea, separadas del juego), biblioteca de audio reutilizable site/kelo-audio/ con manifest.json (tanda 1: 208 palabras completas, 832 MP3 EN/ES; 513 pending con respaldo de voz del dispositivo) y Word Rush v5 leyendo las fichas (721, claim 90%, atribución CC BY-SA 4.0). PR #181 mergeado a main en a2fa9df.",
+  "paths": [
+    "site/kelo-audio/",
+    "site/word-rush/index.html",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261209-muse-word-rush-721-audio-library-01/"
+  ],
+  "changes": [
+    "words-data.js con 721 fichas en orden de frecuencia oficial (true insertado tras concern según bandas oficiales; el CSV de stats lo trae sin rango)",
+    "manifest.json con estado generated/pending por palabra y tipo de audio",
+    "832 MP3: 624 EN (Aria americana: natural/lenta/frase) + 208 ES (Aria mexicana: significado); reutilizados sin regenerar los pregrabados de las 14 palabras del mazo original presentes en NGSL-S",
+    "Word Rush v5: carga words-data.js, rutas de audio desde la ficha (null = speechSynthesis), 731->721 en todos los textos, zona Escuela de los niños, botón de significado en español, atribución CC BY-SA 4.0",
+    "PROJECT_MEMORY actualizado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check words-data.js + conteo de fichas",
+      "result": "PASS",
+      "evidence": "721 fichas; because rank 47 conserva bi-KOZ y sus 4 audios"
+    },
+    {
+      "command": "node --check del script del juego",
+      "result": "PASS",
+      "evidence": "sin errores de sintaxis tras la adaptación"
+    },
+    {
+      "command": "verificación en vivo GitHub Pages",
+      "result": "PASS",
+      "evidence": "word-rush/ 200 con «721 palabras»; kelo-audio/words-data.js 200 con 721 fichas; en/because.mp3 y es/because.mp3 200; workflow Deploy KELO static UI success en a2fa9df"
+    },
+    {
+      "command": "Agent Ledger CI",
+      "result": "FAIL",
+      "evidence": "el check viene fallando también en merges anteriores (v2/v3/v4); los eventos START/FINISH de esta tarea quedan publicados en el repo"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-palabra-01/0002"
+  ],
+  "next": "Tandas 2+ de audio para las 513 palabras pending; revisión humana de fonéticas/frases por tandas; prueba física del fundador en iPhone."
+}
