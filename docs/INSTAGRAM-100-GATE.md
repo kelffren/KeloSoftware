@@ -101,8 +101,10 @@ Ningún secreto va por chat. Todo se pega directo en Meta/Render.
   en el DM y el chequeo al tocar «Ya te sigo».
 - Firma `X-Hub-Signature-256` validada con el app secret; firma inválida
   = 403. Dedupe por comment/message ID contra reintentos de Meta (36 h).
-- Límite Meta: 750 private replies/hora por cuenta. Un reel viral se
-  procesa en cola dentro de la ventana de 7 días.
+- Límite Meta: 750 private replies/hora por cuenta. El motor reintenta
+  envíos ante 429/5xx con backoff corto (2 s, 10 s, 30 s); en un pico
+  viral sostenido por encima del límite, los excedentes pueden perderse
+  (no hay cola persistente todavía).
 - **Fail-closed:** si Meta no devuelve el follow, no se manda el link; se
   reintenta el chequeo y se pide escribir «Ya te sigo». Solo seguidores
   ven el link, como ordenó el fundador.

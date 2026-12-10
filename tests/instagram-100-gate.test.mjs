@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import {
-  configFromEnv, matchesKeyword, createGateEngine, createMemoryGateStore,
+  configFromEnv, matchesKeyword, createGateEngine, createMemoryGateStore, createSupabaseGateStore,
   mountInstagramGate, FOLLOW_CHECK_PAYLOAD, DEFAULT_BOOK_LINK,
 } from '../src/instagram/gate.mjs';
 
@@ -39,7 +39,7 @@ function fakeFetch(routes) {
 function engineWith(routes, store = createMemoryGateStore()) {
   const { fetchImpl, calls } = fakeFetch(routes);
   const config = configFromEnv(ENV);
-  const engine = createGateEngine({ config, fetchImpl, store, log: { warn() {} }, retryDelayMs: 0 });
+  const engine = createGateEngine({ config, fetchImpl, store, log: { warn() {} }, retryDelayMs: 0, sendRetryDelaysMs: [0, 0, 0] });
   return { engine, calls, config };
 }
 
@@ -88,7 +88,7 @@ test('comentario 100: respuesta pública + private reply con botones exactos, si
   assert.equal(result.privateReply, 'sent');
   assert.equal(calls.length, 2);
 
-  const [pub, dm] = calls;
+  const [dm, pub] = calls; // DM primero, respuesta pública después (H5)
   assert.match(pub.url, /\/c1\/replies$/);
   assert.equal(pub.method, 'POST');
   assert.ok(pub.body.message.includes('DM'));
@@ -251,4 +251,57 @@ test('sin env vars: health reporta missing y webhook responde 503 seguro', async
     const post = await fetch(`${base}/instagram/webhook`, { method: 'POST', body: '{}' });
     assert.equal(post.status, 503);
   });
+});
+
+test('H3: postback sin timestamp no bloquea taps futuros', async () => {
+  const { engine } = engineWith([
+    ['fields=name', { json: { is_user_follow_business: false } }],
+  ]);
+  const noTs = {
+    object: 'instagram',
+    entry: [{ id: ENV.INSTAGRAM_USER_ID, messaging: [{ sender: { id: '999' }, postback: { payload: FOLLOW_CHECK_PAYLOAD } }] }],
+  };
+  const [a] = await engine.handlePayload(noTs);
+  const [b] = await engine.handlePayload(noTs);
+  assert.equal(a.action, 'gate_repeated');
+  assert.equal(b.action, 'gate_repeated');
+});
+
+test('H1: Graph 500 transitorio se reintenta y el DM sale', async () => {
+  let dmAttempts = 0;
+  const { engine, calls } = engineWith([
+    ['/messages', () => (++dmAttempts < 3
+      ? { status: 500, json: { error: { message: 'boom' } } }
+      : { status: 200, json: { message_id: 'ok' } })],
+  ]);
+  const [result] = await engine.handlePayload(commentPayload());
+  assert.equal(result.privateReply, 'sent');
+  assert.equal(dmAttempts, 3);
+  assert.equal(result.publicReply, 'sent');
+});
+
+test('H2: dedupe Supabase consistente aunque parpadee', async () => {
+  let supabaseUp = true;
+  const inserted = new Set();
+  const fetchImpl = async (url, opts = {}) => {
+    if (!supabaseUp) throw new Error('down');
+    if (opts.method === 'DELETE') return { ok: true, status: 204, json: async () => [] };
+    const key = JSON.parse(opts.body).event_key;
+    if (inserted.has(key)) return { ok: true, status: 200, json: async () => [] };
+    inserted.add(key);
+    return { ok: true, status: 201, json: async () => [{ event_key: key }] };
+  };
+  const store = createSupabaseGateStore({ url: 'https://x.supabase.co', key: 'k', fetchImpl, log: { warn() {} } });
+  assert.equal(await store.claim('comment:c1:dm'), true);
+  supabaseUp = false; // parpadea: la memoria sigue bloqueando
+  assert.equal(await store.claim('comment:c1:dm'), false);
+  supabaseUp = true;
+  assert.equal(await store.claim('comment:c1:dm'), false);
+  assert.equal(await store.claim('comment:c2:dm'), true);
+});
+
+test('H8: host fuera de allowlist deja el motor inerte', () => {
+  const bad = configFromEnv({ ...ENV, INSTAGRAM_API_HOST: 'evil.example.com' });
+  assert.equal(bad.enabled, false);
+  assert.ok(bad.missing.some((m) => m.startsWith('INSTAGRAM_API_HOST')));
 });

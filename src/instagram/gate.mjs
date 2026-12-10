@@ -30,6 +30,7 @@
  * - Pruebas: node --test tests/instagram-100-gate.test.mjs
  */
 import express from 'express';
+import { timingSafeEqual } from 'node:crypto';
 import { verifyMetaSignature } from '../whatsapp/signature.mjs';
 
 /** Payload del botón/postback «Ya te sigo» (contrato propio, versionado). */
@@ -89,6 +90,12 @@ export function configFromEnv(env = {}) {
     ['INSTAGRAM_USER_ID', config.igUserId],
   ];
   config.missing = required.filter(([, v]) => !v).map(([name]) => name);
+  // Allowlist de host: el Bearer token solo viaja a dominios oficiales de Meta.
+  if (!['graph.facebook.com', 'graph.instagram.com'].includes(config.apiHost)) {
+    config.missing.push('INSTAGRAM_API_HOST (graph.facebook.com|graph.instagram.com)');
+  }
+  if (!config.bookLink.startsWith('https://')) config.bookLink = DEFAULT_BOOK_LINK;
+  if (!config.profileUrl.startsWith('https://')) config.profileUrl = DEFAULT_PROFILE_URL;
   config.enabled = config.missing.length === 0;
   return config;
 }
@@ -124,12 +131,14 @@ export function matchesKeyword(text, keywords) {
  * (Set síncrono), suficiente contra reintentos concurrentes de Meta.
  * Límite: se olvida al reiniciar el proceso.
  */
-export function createMemoryGateStore() {
-  const claimed = new Set();
+export function createMemoryGateStore({ ttlMs = 7 * 24 * 3600 * 1000, now = Date.now } = {}) {
+  const claimed = new Map(); // key -> timestamp; poda >7 días (Meta reintenta ≤36 h)
   return {
     async claim(key) {
+      const at = now();
+      for (const [k, ts] of claimed) if (at - ts > ttlMs) claimed.delete(k);
       if (claimed.has(key)) return false;
-      claimed.add(key);
+      claimed.set(key, at);
       return true;
     },
     async release(key) { claimed.delete(key); },
@@ -160,7 +169,10 @@ export function createSupabaseGateStore({ url, key, fetchImpl = fetch, log = con
   }
   return {
     async claim(eventKey) {
-      if (!url || !key) { fallback('sin SUPABASE_URL/SUPABASE_SERVICE_KEY'); return memory.claim(eventKey); }
+      // Memoria primero y siempre: si Supabase parpadea entre reintentos,
+      // el claim en memoria sigue bloqueando el duplicado en este proceso.
+      if (!await memory.claim(eventKey)) return false;
+      if (!url || !key) { fallback('sin SUPABASE_URL/SUPABASE_SERVICE_KEY'); return true; }
       try {
         const r = await fetchImpl(url + '/rest/v1/kelo_instagram_gate_events?on_conflict=event_key', {
           method: 'POST',
@@ -168,12 +180,13 @@ export function createSupabaseGateStore({ url, key, fetchImpl = fetch, log = con
           body: JSON.stringify({ event_key: eventKey }),
           signal: AbortSignal.timeout(8000),
         });
-        if (!r.ok) { fallback('HTTP ' + r.status); return memory.claim(eventKey); }
+        if (!r.ok) { fallback('HTTP ' + r.status); return true; }
         const rows = await r.json().catch(() => []);
+        // Sin fila insertada = otro proceso/reinicio ya lo reclamó.
         return Array.isArray(rows) && rows.length > 0;
       } catch (e) {
         fallback(e.message);
-        return memory.claim(eventKey);
+        return true;
       }
     },
     async release(eventKey) {
@@ -228,29 +241,35 @@ export function bookMessage(config) {
  * Todas las llamadas a Meta salen por fetchImpl (mockeable en tests).
  * @param {{config:object,fetchImpl?:Function,store?:object,log?:Function,retryDelayMs?:number}} deps
  */
-export function createGateEngine({ config, fetchImpl = fetch, store, log = console, retryDelayMs = 1500 }) {
+export function createGateEngine({ config, fetchImpl = fetch, store, log = console, retryDelayMs = 1500, sendRetryDelaysMs = [2000, 10000, 30000] }) {
   const claims = store || createMemoryGateStore();
   const base = `https://${config.apiHost}/${config.apiVersion}`;
 
   /** Llamada a la Graph API con Bearer; lanza Error con status si Meta rechaza. */
   async function graph(path, { method = 'GET', body } = {}) {
-    const r = await fetchImpl(base + path, {
-      method,
-      headers: {
-        Authorization: 'Bearer ' + config.accessToken,
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
-      },
-      ...(body ? { body: JSON.stringify(body) } : {}),
-      signal: AbortSignal.timeout(10000),
-    });
-    const json = await r.json().catch(() => ({}));
-    if (!r.ok) {
+    // Reintento propio ante 429/5xx definitivos de Meta: el webhook ya
+    // respondió 200, así que Meta no reintentará por nosotros. Errores de
+    // red ambiguos no se reintentan en envíos (podrían duplicar).
+    for (let attempt = 0; ; attempt++) {
+      const r = await fetchImpl(base + path, {
+        method,
+        headers: {
+          Authorization: 'Bearer ' + config.accessToken,
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+        signal: AbortSignal.timeout(10000),
+      });
+      const json = await r.json().catch(() => ({}));
+      if (r.ok) return json;
       const err = new Error(json?.error?.message || 'Meta HTTP ' + r.status);
       err.status = r.status;
       err.metaCode = json?.error?.code;
-      throw err;
+      const retryable = r.status === 429 || r.status >= 500;
+      if (!retryable || attempt >= sendRetryDelaysMs.length) throw err;
+      const delay = sendRetryDelaysMs[attempt];
+      if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
     }
-    return json;
   }
 
   /** Envía un DM (private reply si recipient es comment_id; normal si es id). */
@@ -298,6 +317,21 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     if (!matchesKeyword(text, config.keywords)) return { skipped: 'no_keyword' };
 
     const result = { commentId, publicReply: 'skipped', privateReply: 'skipped' };
+    // DM primero: la respuesta pública promete «te lo mandé por DM» y solo
+    // debe salir si el DM salió (o ya había salido en un intento anterior).
+    if (await claims.claim(`comment:${commentId}:dm`)) {
+      try {
+        // Private reply: recipient.comment_id, uno solo por comentario (≤7 días).
+        await sendDm({ comment_id: commentId }, gateMessage(config));
+        result.privateReply = 'sent';
+      } catch (e) {
+        await claims.release(`comment:${commentId}:dm`);
+        result.privateReply = 'failed';
+        log.warn?.('[instagram-gate] private reply falló:', e.message);
+        return result;
+      }
+    } else result.privateReply = 'duplicate';
+
     if (await claims.claim(`comment:${commentId}:public`)) {
       try {
         await graph(`/${encodeURIComponent(commentId)}/replies`, {
@@ -310,18 +344,6 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         log.warn?.('[instagram-gate] respuesta pública falló:', e.message);
       }
     } else result.publicReply = 'duplicate';
-
-    if (await claims.claim(`comment:${commentId}:dm`)) {
-      try {
-        // Private reply: recipient.comment_id, uno solo por comentario (≤7 días).
-        await sendDm({ comment_id: commentId }, gateMessage(config));
-        result.privateReply = 'sent';
-      } catch (e) {
-        await claims.release(`comment:${commentId}:dm`);
-        result.privateReply = 'failed';
-        log.warn?.('[instagram-gate] private reply falló:', e.message);
-      }
-    } else result.privateReply = 'duplicate';
     return result;
   }
 
@@ -345,10 +367,12 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     if (!isFollowCheck && !isKeywordDm) return { skipped: 'unrelated_message' };
 
     // Dedupe por mid del mensaje; postbacks sin mid usan timestamp+sender.
+    // Sin mid ni timestamp no hay clave segura: mejor procesar que
+    // bloquear al usuario para siempre con una clave constante.
     const eventKey = event?.message?.mid
       ? `msg:${event.message.mid}`
-      : `postback:${senderId}:${event?.timestamp || payload}`;
-    if (!await claims.claim(eventKey)) return { skipped: 'duplicate' };
+      : (event?.timestamp ? `postback:${senderId}:${event.timestamp}` : null);
+    if (eventKey && !await claims.claim(eventKey)) return { skipped: 'duplicate' };
 
     try {
       if (isKeywordDm) {
@@ -367,7 +391,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       await sendDm({ id: senderId }, gateMessage(config, VERIFY_RETRY_TEXT));
       return { action: 'verify_retry' };
     } catch (e) {
-      await claims.release(eventKey);
+      if (eventKey) await claims.release(eventKey);
       log.warn?.('[instagram-gate] envío DM falló:', e.message);
       return { action: 'failed', error: e.message };
     }
@@ -457,13 +481,15 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
     const mode = q.query['hub.mode'];
     const token = q.query['hub.verify_token'];
     const challenge = q.query['hub.challenge'];
-    if (mode === 'subscribe' && token === config.verifyToken && challenge) {
+    const tokenOk = typeof token === 'string' && token.length === config.verifyToken.length &&
+      timingSafeEqual(Buffer.from(token), Buffer.from(config.verifyToken));
+    if (mode === 'subscribe' && tokenOk && challenge) {
       return s.status(200).type('text/plain').send(String(challenge));
     }
     return s.sendStatus(403);
   });
 
-  app.post('/instagram/webhook', express.raw({ type: 'application/json', limit: '256kb' }), (q, s) => {
+  app.post('/instagram/webhook', express.raw({ type: 'application/json', limit: '1mb' }), (q, s) => {
     if (!config.enabled) return s.sendStatus(503);
     if (!verifyMetaSignature(q.body, q.get('x-hub-signature-256'), config.appSecret)) {
       return s.sendStatus(403);
