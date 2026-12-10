@@ -309,11 +309,27 @@ body:has(#welcome:not([hidden])) .kp-launch{display:none!important}
 #welcome .login-community .ku-brand-rows li{border-color:rgba(255,255,255,.12);color:#fff}
 #welcome .login-community .ku-brand-row-icon{background:rgba(255,255,255,.08);color:#fff}
 #welcome .login-community .ku-presence{background:rgba(255,255,255,.1);color:#fff}
-body:has(#welcome:not([hidden])) #keloRelease{
-  left:50%;right:auto;transform:translateX(-50%);
-  bottom:max(8px,env(safe-area-inset-bottom));
-  width:max-content;max-width:calc(100vw - 24px);
-  background:rgba(1,4,10,.55);border:1px solid rgba(255,255,255,.12);
-  box-shadow:none;color:rgba(255,255,255,.62);
-  font-size:11px;font-weight:500;padding:6px 12px;
+body:has(#welcome:not([hidden])) #keloRelease,
+body:has(#welcome:not([hidden])) #status,
+body:has(#welcome:not([hidden])) footer,
+body:has(#welcome:not([hidden])) .modules{display:none!important}
+
+#welcome h1,#welcome h2,#welcome .login-community h2,#welcome p,#welcome button,#welcome input,#welcome label{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
+#welcome #remember{
+  width:22px;height:22px;min-height:22px;padding:0;border:0;border-radius:6px;accent-color:#fff;
+}
+#welcome.live-login form#login button.primary:hover,
+#welcome form#login button.primary:hover{
+  background:#f2f2f7!important;color:#000!important;filter:none;border-color:#fff;
+}
+#welcome .kelo-social button:hover{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.28)}
+#welcome .ku-live-dot{background:#fff;box-shadow:none;animation:none}
+#welcome .login-community{margin-top:22px;padding:22px 18px}
+#welcome .login-community h2{font-size:26px;line-height:1.15;font-weight:650}
+#welcome .login-community .ku-eyebrow{font-size:12px;font-weight:600}
+#welcome .login-community .ku-brand-rows li{font-size:15px;line-height:1.35;padding:12px 0}
+#welcome .login-community .ku-brand-row-icon{width:32px;height:32px;border-radius:10px}
+#welcome .login-community .ku-presence{font-size:13px;font-weight:600;padding:6px 12px;max-width:100%}
+#welcome.hero{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
