@@ -20,10 +20,11 @@ const KELO_OWN = Object.freeze({
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   'volume-2': '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
   sparkles: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
 });
 
 const ALIASES = Object.freeze({
-  explore: 'compass', learning: 'book-open', review: 'refresh', achievements: 'trophy', author: 'pen-line', media: 'film', tutor: 'messages-square',
+  explore: 'compass', learning: 'book-open', review: 'refresh', achievements: 'trophy', author: 'pen-line', media: 'film', tutor: 'messages-square', ia: 'sparkles',
   done: 't-circleCheck', locked: 't-lock', unlocked: 't-unlock', next: 't-chevronRight', previous: 't-chevronLeft', search: 't-search', user: 'user-round', alert: 'triangle-alert',
 });
 
