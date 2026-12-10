@@ -554,3 +554,10 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: jugadores e invitados; valor = una batalla que por fin SE VE como pelea premium → más partidas, revanchas y compartidos; KPI partidas por sesión y finalización.
 - Prueba: suites PvP 91/91 intactas; auditoría visual independiente en 2 rondas sobre láminas a 390 px (VS, impacto, resultados, lobby claro).
 - Próximo paso: verificar en vivo tras el merge (Pages) y el veredicto del fundador en su iPhone. El servidor no cambia: no requiere despliegue nuevo en Render.
+## 2026-12-10 — PvP: batalla SIN SCROLL y UI armonizada (Muse)
+- Tarea: el fundador confirmó la pelea premium en su iPhone y pidió: batalla más elegante, UI armonizada y responsive SIN tener que hacer scroll para responder.
+- Cambio (solo pvp.css + 2 retoques en pvp.mjs): la vista de batalla es una columna flex de 100dvh con overflow oculto (clase `in-battle` en el overlay solo durante la batalla); arena de duelo con luchadores de altura fluida clamp(90px, 12.6dvh, 110px); HUD compacto en escala 4/8; feed a 1 línea rotativa; poderes en fila de chips de 36px; pregunta compacta con «Escuchar» fino; opciones en rejilla 2×2; compensaciones :has() (jefe/muerte súbita/práctica) y media query max-height:720px (luchadores 80–92px, opciones 44px). Carrera también sin scroll (pista clamp). Con «Texto grande» se acepta scroll por accesibilidad.
+- Medición real en Chromium con el DOM de producción: desborde 0 en 390×844 y 375×667 (duelo y carrera), 4 opciones completas dentro del marco en ambos.
+- Comprador/valor/KPI: jugadores; valor = responder sin scroll = ritmo de partida y más asaltos por duelo; KPI asaltos por partida y finalización.
+- Prueba: suites PvP 91/91 intactas; láminas a 844 y 667 verificadas.
+- Próximo paso: veredicto del fundador en su iPhone. Sin cambios de servidor.
