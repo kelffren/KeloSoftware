@@ -171,6 +171,19 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .wrow .ph{color:#A87B00;font-size:12px;font-weight:700}
 .wrow .es{display:block;color:#7A7462;font-size:13px;font-weight:600}
 .wrow:active{background:#F7F1E4}
+.wrow .mark{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#F4EFE4;font-size:14px}
+.wrow.got{background:#F4FAF6}
+.wrow.got .mark{background:#E5F4EB;color:#1D7A4F}
+.wrow .wmeta{flex:1;min-width:0}
+.wrow .go{margin-left:auto;color:#A87B00;font-size:13px;font-weight:800;flex:none}
+.chev{color:#8A8171;font-size:14px;flex:none}
+.ztools{position:sticky;top:0;z-index:2;background:#FFFCF6;padding:10px 12px 8px;border-bottom:1px solid #EFE7D3}
+.zfind{margin:0;min-height:40px}
+.zsegs{display:flex;gap:6px;margin-top:8px}
+.zsegs button{flex:1;border:1px solid #E7DFC9;background:#fff;border-radius:999px;min-height:32px;padding:4px 6px;font-size:12px;font-weight:800;color:#5C5644}
+.zsegs button.on{background:#263D30;color:#fff;border-color:#263D30}
+.zempty{margin:12px;color:#7A7462;font-weight:700;text-align:center}
+.zone.open .zone-words{max-height:62vh}
 .zone.current{border-color:#263D30;border-width:1.5px;background:#FBF6EA}
 .zone.done{border-color:#263D30}
 .zone b{font-size:17px}.zone small{display:block;color:#7A7462;margin-top:3px;font-size:13px;font-weight:600}
@@ -252,7 +265,8 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .quiet{box-shadow:none}
 .wrap ::selection{background:#E7DFC9;color:#161A21}
 .audiorow{flex-wrap:nowrap}
-.btn,.opt,.tile,.navlink,.back,.collcard,.mean.tap{touch-action:manipulation}
+.btn,.opt,.tile,.navlink,.back,.collcard,.mean.tap,.wrow,.zone-hit,.zsegs button{touch-action:manipulation}
+.ztools .find{margin:0}
 @media (prefers-reduced-motion:reduce){.opt.ok{animation:none}}
 </style></head><body>
 <canvas id="fx"></canvas>
@@ -752,8 +766,8 @@ function home(){
 function viewMap(openZone){
   clearInterval(timer);
   const cur=(W[nextWord()]||[])[3];
-  app.innerHTML='<div class="stage mini">'+daniel(kfPick('mapa'))
-    +'<div class="bubble">Toca un lugar y elige la palabra. La marca verde ya la sabes.<small>'+S.done.length+' de 721.</small></div></div>'
+  app.innerHTML=(openZone?'':'<div class="stage mini">'+daniel(kfPick('mapa'))
+    +'<div class="bubble">Toca un lugar. Dentro ves cada palabra y si ya la sabes.<small>'+S.done.length+' de 721.</small></div></div>')
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu mapa</h2></div>'
     +'<div class="map">'+ZONES.map(([e,z])=>{
         const list=W.map((w,i)=>({w,i})).filter(x=>x.w[3]===z);
@@ -761,17 +775,18 @@ function viewMap(openZone){
         const done=tot>0&&dn===tot, open=openZone===z;
         const rows=open?list.map(({w,i})=>{
           const got=S.done.includes(w[0]);
-          return '<button class="wrow'+(got?' got':'')+'" data-i="'+i+'"><span class="mark">'+(got?'✓':'○')+'</span><span><span class="en">'+esc(w[0].toUpperCase())+' <span class="ph">'+esc(w[1])+'</span></span><span class="es">'+esc(w[2])+(got?' · aprendida':' · por aprender')+'</span></span></button>';
+          const blob=esc((w[0]+' '+w[1]+' '+w[2]).toLowerCase());
+          return '<button class="wrow'+(got?' got':'')+'" data-i="'+i+'" data-state="'+(got?'got':'new')+'" data-blob="'+blob+'"><span class="mark">'+(got?'✓':'○')+'</span><span class="wmeta"><span class="en">'+esc(w[0].toUpperCase())+'</span><span class="ph">'+esc(w[1])+'</span><span class="es">'+esc(w[2])+(got?' · aprendida':' · por aprender')+'</span></span><span class="go">Jugar</span></button>';
         }).join(''):'';
         return '<section class="zone'+(z===cur?' current':'')+(done?' done':'')+(open?' open':'')+'">'
           +'<button class="zone-hit" data-zone="'+esc(z)+'" aria-expanded="'+(open?'true':'false')+'">'
           +ringSVG(tot?dn/tot*100:0,ACCENT[z]||'#263D30')
-          +'<div class="copy"><b>'+e+' '+esc(z)+'</b><small>'+dn+' de '+tot+(z===cur?' · estás aquí':'')+(done?' · cerrada':'')+(open?' · toca una palabra':'')+'</small>'
+          +'<div class="copy"><b>'+e+' '+esc(z)+'</b><small>'+dn+' aprendidas · '+(tot-dn)+' por aprender'+(z===cur?' · estás aquí':'')+'</small>'
           +'<span class="where">'+WHERE[z]+'</span></div>'
-          +'<span class="pct">'+(tot?Math.round(dn/tot*100):0)+'%</span></button>'
-          +(open?'<div class="zone-words">'+rows+'</div>':'')
+          +'<span class="pct">'+(tot?Math.round(dn/tot*100):0)+'%</span><span class="chev">'+(open?'▴':'▾')+'</span></button>'
+          +(open?'<div class="zone-words"><div class="ztools"><input class="find zfind" type="search" enterkeyhint="search" placeholder="Buscar en '+esc(z)+'" aria-label="Buscar en '+esc(z)+'"><div class="zsegs"><button type="button" data-seg="all" class="on">Todas '+tot+'</button><button type="button" data-seg="new">Por aprender '+(tot-dn)+'</button><button type="button" data-seg="got">Aprendidas '+dn+'</button></div></div><p class="zempty" hidden>Ninguna con eso.</p>'+rows+'</div>':'')
           +'</section>';}).join('')
-    +'</div><button class="btn gold" id="play2">Jugar</button>';
+    +'</div><button class="btn gold" id="play2">Jugar desde donde vas</button>';
   hud();
   document.getElementById('back').addEventListener('pointerdown',()=>{ sfxPop(); home(); });
   document.getElementById('play2').addEventListener('pointerdown',()=>{ sfxPop(); startSession(); },{once:true});
@@ -783,6 +798,26 @@ function viewMap(openZone){
     btn.addEventListener('pointerdown',e=>{ e.preventDefault();
       const w=W[+btn.dataset.i]; if(!w)return; sfxPop(); startSession(w); });
   });
+  const box=document.querySelector('.zone.open .zone-words');
+  if(box){
+    const input=box.querySelector('.zfind');
+    const segs=[...box.querySelectorAll('[data-seg]')];
+    let seg='all';
+    const apply=()=>{
+      const q=(input.value||'').trim().toLowerCase();
+      let n=0;
+      box.querySelectorAll('.wrow').forEach(row=>{
+        const show=(seg==='all'||row.dataset.state===seg)&&(!q||row.dataset.blob.includes(q));
+        row.hidden=!show; if(show)n++;
+      });
+      box.querySelector('.zempty').hidden=n>0;
+    };
+    input.addEventListener('input',apply);
+    segs.forEach(b=>b.addEventListener('pointerdown',e=>{
+      e.preventDefault(); seg=b.dataset.seg;
+      segs.forEach(x=>x.classList.toggle('on',x===b)); apply();
+    }));
+  }
   const shown=openZone?document.querySelector('.zone.open'):document.querySelector('.zone.current');
   if(shown)setTimeout(()=>shown.scrollIntoView({block:'start',behavior:'smooth'}),40);
 }
