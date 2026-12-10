@@ -1,0 +1,50 @@
+{
+  "task": "20261210-muse-login-sube-acceso-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/login-sube-acceso",
+  "base": "f6b398e0ca96a1ee09e4e9861bf636231d733bac",
+  "summary": "Tarjeta del login subida 78,3pt netos (empieza a ~686pt, 81,2% del alto; ~159pt visibles con el primer campo completo) y píldora «Desliza para entrar» con scroll suave añadida entre el subtítulo y el formulario",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261210-muse-login-sube-acceso-01/"
+  ],
+  "changes": [
+    "site/login-fog.css: héroe 4:5 -> 1:1 (354x442 -> 354x354, recorte solo por abajo; cara y gorro intactos), chips re-escalados 31/36/62% -> 38,7/45/77,4% (mismos 137/159/274px sobre el personaje), márgenes topbar 14->10, char-card 2->0, burbuja -12->-20, h1 16/10->8/8, subtítulo 14->8, y estilos nuevos de .kelo-scroll-hint (rebote suave, quieta con prefers-reduced-motion)",
+    "site/index.html: única edición dentro de #welcome: enlace-píldora «Desliza para entrar» con doble chevrones entre el subtítulo y <form id=\"login\">, con scrollIntoView suave en su onclick; verificado byte a byte: el archivo nuevo es el de main más solo ese enlace; form#login conserva sha256 08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc",
+    "docs/PROJECT_MEMORY.md: sección «Login: sube «Acceso al equipo» + señal «Desliza para entrar»» con orden, medición, valor y próximo paso"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Diff byte a byte contra main (index.html sin el enlace insertado == original; diff de login-fog.css)",
+      "result": "PASS",
+      "evidence": "index.html idéntico salvo el enlace .kelo-scroll-hint dentro de #welcome (25979 -> 26317 bytes); login-fog.css difiere solo en héroe/chips/márgenes y el bloque nuevo de la píldora"
+    },
+    {
+      "command": "sha256 del <form id=\"login\"> antes y después",
+      "result": "PASS",
+      "evidence": "08b3a24004fbefb7816d16af6e1ce4a6d02d5f5e6e615ec889fb9cdbb6b5fbcc en ambos: formulario byte a byte intacto; referencias a iconos del PR #209 (kelo-180 en index, 192/512 en manifest) sin cambios"
+    },
+    {
+      "command": "Simulación 390x845 (PIL) calibrada con la captura real del fundador (1179x2556)",
+      "result": "PASS",
+      "evidence": "En su captura la tarjeta empezaba a ~764pt (81pt visibles). Liberados 118,5pt brutos (héroe 88,5 + márgenes 30) menos 40,2 de la píldora = 78,3 netos -> tarjeta a ~686pt (81,2% del alto), ~159pt visibles: cabecera completa + primer campo «Usuario, teléfono o correo» completo + inicio del segundo. Fotograma real del clip idle: cara y gorro completos con el héroe 1:1 y chips sin tapar cara ni burbuja. Simulación: workspace kelo-login-sube-acceso/simulacion-390.png"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs (validate de la cadena + checkDiff contra el diff previsto)",
+      "result": "PASS",
+      "evidence": "Cadena START->FINISH válida con previous = sha256 exacto de 0001.json; checkDiff: rutas de trabajo registradas y tarea terminal"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Merge del PR a main, verificación post-merge de blobs (incl. iconos del PR #209 intactos) y de Pages; el fundador lo confirma en su iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T09:04:54.000Z",
+  "previous": "b3216f391eca6e2a36f3436e0452a0dc8233f35651286d389eb5d88ef68974bf"
+}
