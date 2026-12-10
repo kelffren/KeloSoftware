@@ -1,6 +1,17 @@
 # Memoria operativa KELO Software
-Actualización: 2026-11-28 | Responsable: ChatGPT | Estado: piloto
+Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en rama, sin fusionar
+Nota previa: 2026-11-28, ChatGPT, piloto.
 Leer junto a AGENTS.md y ROADMAP.md. No contiene secretos ni datos de clientes.
+
+## 2026-12-10 · KELO Navigation Wheel
+- Qué: la barra inferior de Academy pasa de tres pestañas fijas a una rueda horizontal (gestos, inercia, imán). Explorar deja de titularse Biblioteca. Cursos guarda el catálogo y las lecciones. Biblioteca queda solo con los tres libros reales. TimeRush y KeloLingo se abren sin modificar su código.
+- Por qué: el fundador pidió la sensación de un selector de iOS y corregir que la portada mezclara libros y cursos.
+- Dónde: `site/academy/navigation-wheel.mjs`, `navigation-wheel.css`, `app.mjs`, `explore.mjs`, `index.html`, `blueprints/KELO-NAVIGATION-WHEEL.md`, `tests/navigation-wheel.test.mjs`. Rama `agent/grok/navigation-wheel`. Base `b951202c639f196600a4f3c3d6db4a99c90d0c87`.
+- Progreso: no se migró ni se borró. Sigue en el almacenamiento local de Academy.
+- Prueba: `node --test tests/navigation-wheel.test.mjs` PASS (5). Chromium escritorio 1280 y emulación móvil 390×844: tres iconos, Explorar, Cursos con 7 tarjetas, Biblioteca con 3 libros, deslizamiento hasta Mi aprendizaje, teclado hasta KeloLingo, iframe `./time-rush/`, sin error de página ni scroll horizontal. No es Safari físico.
+- Monetización: gratis, sin cobro nuevo. Valor indirecto de permanencia. Comprador: alumno.
+- Próximo: fusión a main y un pase con el dedo en iPhone.
+
 
 ## Punto de partida
 - Repositorio kelffren/KeloSoftware; frontend estático en site/ mediante GitHub Pages; backend Supabase (Auth, Postgres, Edge Functions); WhatsApp Cloud API oficial.

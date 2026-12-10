@@ -27,13 +27,15 @@ function courseTile(c,state,onOpen){
   tile.append(top,body,hit);return tile;
 }
 
-/* Biblioteca: tres portadas en fila, sin cartel encima. */
-function bookShelf(){
+/* Biblioteca: tres libros reales. onOpen, si existe, los abre dentro de Academy; si no, enlaza la página. */
+function bookShelf(onOpen){
   const shelf=el('div',undefined,'ac-shelf');
-  for(const [img,title] of [['portada-codigo.webp','El código del inglés'],['portada-mapa.webp','El mapa completo del inglés'],['portada-escucha.webp','El secreto del inglés rápido']]){
-    const a=el('a',undefined,'ac-book');a.href='./biblioteca/';
+  for(const [img,title,kind] of LIBRARY){
+    const open=()=>onOpen?.(title);
+    const a=onOpen?btn(undefined,open,'ac-book'):el('a',undefined,'ac-book');
+    if(!onOpen)a.href='./biblioteca/';
     const im=el('img');im.src='./biblioteca/'+img;im.alt=title;im.loading='lazy';
-    a.append(im,el('span','Gratis','ac-book-note'));
+    a.append(im,el('span',kind,'ac-book-kind'));
     shelf.append(a);
   }
   return shelf;
@@ -52,15 +54,29 @@ function sectionHead(title,sub){
   return head;
 }
 
-export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMas}){
+const LIBRARY = Object.freeze([
+  ['portada-codigo.webp','El código del inglés','Libro'],
+  ['portada-mapa.webp','El mapa completo del inglés','Guía'],
+  ['portada-escucha.webp','El secreto del inglés rápido','Recurso de escucha'],
+]);
+
+export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary}){
   const page=el('div',undefined,'ac-explore');box.append(page);
-  page.append(el('h1','Biblioteca','ac-title'),el('p','Empieza por aquí.','ac-lead'));
+  page.append(el('h1','Explorar','ac-title'),el('p','Empieza por aquí.','ac-lead'));
   page.append(ganarMasCard(state,{onOpen:openGanarMas}),citizenRow());
-  const libHead=el('div',undefined,'ac-lib-head');
-  libHead.append(el('h2','Libros','ac-h2'),el('span','3','ac-count'));
-  page.append(libHead,bookShelf());
-  page.append(sectionHead('Cursos','El resto, cuando quieras.'));
-  /* search pill */
+  if(onCourses&&onLibrary){
+    const jump=el('div',undefined,'ac-row');
+    const coursesLink=btn(undefined,onCourses,'ac-link');
+    coursesLink.append(el('span','Ver cursos'),icon('next',16));
+    const libraryLink=btn(undefined,onLibrary,'ac-link');
+    libraryLink.append(el('span','Abrir biblioteca'),icon('next',16));
+    jump.append(coursesLink,libraryLink);page.append(jump);
+  }
+}
+
+export function coursesScreen(box,{courses,state,openCourse}){
+  const page=el('div',undefined,'ac-explore');box.append(page);
+  page.append(el('h1','Cursos','ac-title'),el('p','Formación y lecciones. Tu avance sigue guardado en este navegador.','ac-lead'));
   const search=el('div',undefined,'ac-search');const input=el('input');input.type='text';input.enterKeyHint='search';input.placeholder='Buscar cursos';input.setAttribute('aria-label','Buscar cursos');input.value=ui.query;input.autocomplete='off';
   const filt=btn(undefined,()=>{ui.filtersOpen=!ui.filtersOpen;panel.hidden=!ui.filtersOpen;filt.setAttribute('aria-expanded',String(ui.filtersOpen))},'ac-filter');filt.setAttribute('aria-label','Filtros y orden');filt.setAttribute('aria-expanded',String(ui.filtersOpen));filt.setAttribute('aria-controls','ac-filters');filt.append(slidersIcon());
   search.append(icon('search',20),input,el('span',undefined,'ac-divider'),filt);page.append(search);
@@ -68,7 +84,6 @@ export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMa
   const sort=el('select');sort.setAttribute('aria-label','Ordenar cursos');for(const [v,t] of [['recommended','Recomendados'],['az','Título (A–Z)'],['short','Menos lecciones']]){const o=el('option',t);o.value=v;sort.append(o)}sort.value=ui.sort;
   const only=el('label',undefined,'ac-check');const box1=el('input');box1.type='checkbox';box1.checked=ui.onlyStarted;only.append(box1,el('span','Solo cursos empezados'));
   panel.append(sort,only);page.append(panel);
-  /* chips + grid */
   const head=el('div',undefined,'ac-row');head.append(sectionHead('Catálogo'));
   const all=btn(undefined,()=>{ui.group='Todos';ui.query='';ui.onlyStarted=false;input.value='';box1.checked=false;paint();grid.scrollIntoView({block:'nearest'})},'ac-link');all.append(el('span','Ver todos'),icon('next',16));head.append(all);page.append(head);
   const chips=el('div',undefined,'ac-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Categorías');page.append(chips);
@@ -83,4 +98,14 @@ export function discoverScreen(box,{courses,state,storage,openCourse,openGanarMa
   }
   input.oninput=()=>{ui.query=input.value;paint()};sort.onchange=()=>{ui.sort=sort.value;paint()};box1.onchange=()=>{ui.onlyStarted=box1.checked;paint()};
   paint();
+}
+
+/** Libros, guías y el recurso de escucha. No lista cursos: esos viven en coursesScreen. */
+export function libraryScreen(box,{onOpen}){
+  const page=el('div',undefined,'ac-explore');box.append(page);
+  page.append(el('h1','Biblioteca','ac-title'),el('p','Libros, guías y recursos de lectura. La formación está en Cursos.','ac-lead'));
+  const head=el('div',undefined,'ac-lib-head');
+  head.append(el('h2','Inglés esencial','ac-h2'),el('span',String(LIBRARY.length),'ac-count'));
+  page.append(head,bookShelf(onOpen));
+  page.append(el('p','Toca un libro para abrir el lector, sin salir de Academy.','ac-sec-sub'));
 }

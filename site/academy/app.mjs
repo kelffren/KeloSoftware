@@ -1,6 +1,6 @@
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen} from './explore.mjs';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs';
 import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs';
 import {readCourseMeta} from './ganar-mas-model.mjs';
 import {loadProfile} from './profile.mjs';
@@ -15,20 +15,36 @@ import {practiceScreen,achievementScreen,reflectionPanel,authorScreen} from './t
 import {original} from './original.mjs';
 import {validateCatalog,searchCourses,createStore,courseProgress,lessonKey,recordAnswer,learningStats,reviewPhrase,duePhrases} from './engine.mjs';
 import {el,button as btn,icon,avatar,badge,courseCard,courseCover,continueHero,emptyState,illustrationElement,sheen,loaderWithTextSequence,progressBar,progressRing,segmentedControl,segmentedProgress,skeleton,staggerIn,statChip,toneForSeed} from './ui.mjs';
+import {mountNavigationWheel} from './navigation-wheel.mjs';
 
 const $=s=>document.querySelector(s), box=$('#content'), status=$('#status'), scroller=$('#scroll');
 let storage;try{storage=localStorage}catch{storage={getItem(){throw Error()},setItem(){throw Error()}}}
 const store=createStore(storage);
-let courses=[], view='discover',query='',category='',offset=0,active=null;
+let courses=[], query='',category='',offset=0,active=null;
+const SECTIONS=[
+  {id:'discover',label:'Explorar',icon:'compass'},
+  {id:'courses',label:'Cursos',icon:'presentation'},
+  {id:'library',label:'Biblioteca',icon:'t-book'},
+  {id:'mine',label:'Mi aprendizaje',icon:'book-open'},
+  {id:'lingo',label:'KeloLingo',icon:'messages-square'},
+  {id:'timerush',label:'TimeRush',icon:'clock-3'},
+];
+const requestedView=new URLSearchParams(location.search).get('view');
+let view=SECTIONS.some(item=>item.id===requestedView)?requestedView:'discover';
 document.addEventListener('pointerdown',()=>unlockAudio(window),{once:true,capture:true});
 status.title='Pulsa para ver el aviso completo';status.onclick=()=>status.classList.toggle('open');
 staggerIn(box);
 
-const NAV=[['discover','Explorar','compass'],['mine','Mi aprendizaje','book-open'],['lingo','KeloLingo','messages-square']];
 const TOOLS=[['review','Repasar','review'],['achievements','Logros','achievements'],['author','Crear curso','author'],['media','Multimedia','media'],['tutor','Tutor','tutor']];
 const nav=$('#nav'),menu=$('#menu'),meBtn=$('#me'),bell=$('#bell'),bellDot=el('span',undefined,'bell-dot');
 bell.append(icon('bell',24),bellDot);bellDot.hidden=true;
-const navButtons=NAV.map(([value,label,iconName])=>{const b=btn(undefined,()=>{sfx('kelo.sfx.tap');show(value)},'nav-btn');b.dataset.view=value;b.append(icon(iconName,24),el('span',label));nav.append(b);return b});
+let wheelSync=false;
+const wheel=mountNavigationWheel(nav,{
+  items:SECTIONS,
+  renderIcon:item=>icon(item.icon,26),
+  initialId:view,
+  onSelect:id=>{if(id===view)return;sfx('kelo.sfx.tap');wheelSync=true;show(id);wheelSync=false},
+});
 const menuHead=el('div',undefined,'menu-head'),menuTools=el('div',undefined,'menu-tools');
 for(const [value,label,iconName] of TOOLS){const b=btn(undefined,()=>show(value),'menu-item');b.dataset.view=value;b.append(icon(iconName,18),el('span',label));menuTools.append(b)}
 const callLink=el('a','KELO Call · conversación (beta)','menu-item');callLink.href='./conversation/?from=academy';menuTools.append(callLink);
@@ -40,14 +56,14 @@ meBtn.onclick=e=>{e.stopPropagation();menu.hidden?openMenu():closeMenu()};
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!meBtn.contains(e.target))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();meBtn.focus()}});
 bell.onclick=()=>show('review');
-const lockTabs=on=>{for(const b of [...navButtons,meBtn,bell])b.disabled=on};lockTabs(true); // no navigation until the catalog has loaded (avoids a late first render replacing the current screen)
+const lockTabs=on=>{wheel.lock(on);for(const b of [meBtn,bell])b.disabled=on};lockTabs(true); // no navigation until the catalog has loaded (avoids a late first render replacing the current screen)
 
 function persist(s){if(!store.save(s))status.textContent='No se pudo guardar el progreso; seguirá disponible durante esta sesión.'}
 if(!store.persistent())status.textContent='Modo invitado · almacenamiento local no disponible.';
-function markNav(){for(const b of [...navButtons,...menuTools.children]){const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
-function show(name){view=name;active=null;closeMenu();render()}
+function markNav(){for(const b of menuTools.children){const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
+function show(name){view=name;active=null;closeMenu();render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(name,{animate:true,silent:true})}
 let disposeCinema;
-function clear(){disposeCinema?.();disposeCinema=null;box.replaceChildren()}
+function clear(){disposeCinema?.();disposeCinema=null;scroller.classList.remove('knw-fill');box.replaceChildren()}
 function top(){scroller.scrollTo({top:0})}
 const levelProgress=stats=>Math.round(((stats.xp%50)/50)*100);
 
@@ -79,10 +95,10 @@ function card(c){
 }
 function cards(list){const grid=el('div',undefined,'grid');for(const c of list)grid.append(card(c));return grid}
 
-function discover(state){discoverScreen(box,{courses,state,storage,openCourse,openGanarMas:()=>readCourseMeta(storage).introSeen?openGanarMas():openGanarMasCover()})}
+function discover(state){discoverScreen(box,{state,openGanarMas:()=>readCourseMeta(storage).introSeen?openGanarMas():openGanarMasCover(),onCourses:()=>show('courses'),onLibrary:()=>show('library')})}
 /* «Inglés para Ganar Más» (t66u): course screen and sales cover; both render inside the Explorar tab. */
-function openGanarMas(){clear();view='discover';markNav();ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover')});top()}
-function openGanarMasCover(){clear();view='discover';markNav();disposeCinema=ganarMasCover(box,{storage,onStart:openGanarMas,onClose:openGanarMas});top()}
+function openGanarMas(){clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover')});top()}
+function openGanarMasCover(){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=ganarMasCover(box,{storage,onStart:openGanarMas,onClose:openGanarMas});top()}
 
 function mine(state,stats){
  box.append(head('Mi aprendizaje',null,'learning'));
@@ -107,7 +123,7 @@ function mine(state,stats){
  }
  const mineCourses=courses.filter(c=>c.lessons.some(l=>state.lessons[lessonKey(c,l)]||state.bookmarks[lessonKey(c,l)]||state.last===lessonKey(c,l)));
  if(mineCourses.length)box.append(cards(mineCourses));
- else if(!episodes.length)box.append(emptyState({illustration:'empty-library',title:'Aún no has empezado ninguna ruta',description:'Elige una y tu avance aparecerá aquí.',action:btn('Explorar cursos',()=>show('discover'),'primary')}));
+ else if(!episodes.length)box.append(emptyState({illustration:'empty-library',title:'Aún no has empezado ninguna ruta',description:'Elige una y tu avance aparecerá aquí.',action:btn('Explorar cursos',()=>show('courses'),'primary')}));
 }
 
 function review(state,stats){
@@ -158,10 +174,32 @@ function ratePhrase(id,known){
  if(next)openPhrase(next);else show('review');
 }
 
+function coursesView(state){coursesScreen(box,{courses,state,openCourse})}
+function library(){libraryScreen(box,{onOpen:openLibraryReader})}
+function openLibraryReader(){
+ clear();view='library';markNav();wheel.setActive('library',{animate:false,silent:true});
+ scroller.classList.add('knw-fill');
+ const wrap=el('div',undefined,'knw-reader');
+ const back=btn(undefined,()=>show('library'),'back-btn');
+ back.append(icon('previous',16),el('span','Biblioteca'));
+ const frame=el('iframe',undefined,'knw-frame');
+ frame.src='./biblioteca/';frame.title='Biblioteca del Inglés Esencial';
+ frame.onload=()=>{try{const bar=frame.contentDocument?.querySelector('nav');if(bar)bar.hidden=true}catch{/* la página sigue usable con su propia cabecera */}};
+ wrap.append(back,frame);box.append(wrap);top();
+}
+function timeRush(){
+ scroller.classList.add('knw-fill');
+ const frame=el('iframe',undefined,'knw-frame');
+ frame.src='./time-rush/';frame.title='TimeRush';
+ box.append(frame);
+}
 function render(){
  clear();const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
  if(view==='lingo')lingoScreen(box,storage);
  else if(view==='discover')discover(state);
+ else if(view==='courses')coursesView(state);
+ else if(view==='library')library();
+ else if(view==='timerush')timeRush();
  else if(view==='mine')mine(state,stats);
  else if(view==='achievements')achievementScreen(box,state,courses);
  else if(view==='author')authorScreen(box,storage);
@@ -274,6 +312,7 @@ try{const response=await fetch('./imported.json');if(!response.ok)throw Error('N
 globalThis.__academyLoader?.();
 const pending=box.firstElementChild;
 if(pending&&!matchMedia('(prefers-reduced-motion: reduce)').matches){pending.classList.add('kelo-motion-fade-out');pending.style.animationFillMode='forwards';await new Promise(r=>setTimeout(r,130))}
-// Restore the Lingo tab when returning from the simulator, keeping navigation inside KELO.
-if(new URLSearchParams(location.search).get('view')==='lingo')view='lingo';
-if(new URLSearchParams(location.search).get('view')==='ganar-mas')openGanarMas();else render();lockTabs(false);
+// ?view= recupera una sección de la rueda, o la portada de Inglés para Ganar Más, sin recargar el resto.
+if(requestedView==='ganar-mas')openGanarMas();
+else render();
+lockTabs(false);

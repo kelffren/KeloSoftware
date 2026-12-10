@@ -243,3 +243,8 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## KELO English · mapa del curso 1–100 (2026-12-08)
 - `content/kelo-english/curriculum.json` (datos, esquema `kelo-english/curriculum@1`) generado desde `content/kelo-english/chapters.txt` por `scripts/build-kelo-english-curriculum.py`. Prueba: `tests/kelo-english-curriculum.test.mjs`. Las lecciones jugables siguen en `site/academy/learn/lessons/` (kelo-learn). [Guía](../content/kelo-english/README.md).
 - `site/academy/ganar-mas-model.mjs` + `ganar-mas-ui.mjs` + `ganar-mas.css` (t66u): curso único de inglés; progreso leído de `kelo-academy-guest-v1` sin migrar, portada y plan en `kelo-ganar-mas-v1`, `CHECKOUT_URL` vacío. Ver docs/KELO-INGLES-GANAR-MAS.md.
+
+## KELO Academy · Navigation Wheel (2026-12-10)
+- Barra inferior de Academy: `site/academy/navigation-wheel.mjs` (`mountNavigationWheel`) y `navigation-wheel.css`, montada sobre `#nav` desde `site/academy/app.mjs`. No es la barra de Business OS (`site/home.css`, `site/core/home-screen.js`).
+- Secciones: Explorar, Cursos y Biblioteca en `site/academy/explore.mjs`; Mi aprendizaje en `app.mjs`; KeloLingo reutiliza `site/lingo`; TimeRush es iframe de `site/academy/time-rush/` sin editar ese juego.
+- Blueprint: `blueprints/KELO-NAVIGATION-WHEEL.md`. Prueba: `tests/navigation-wheel.test.mjs`.
