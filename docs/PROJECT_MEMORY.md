@@ -9,6 +9,8 @@ Nota previa: 2026-11-28, ChatGPT, piloto.
 - Monetización: $0 (API Meta gratis + Render existente), captación orgánica de seguidores/leads para Academy; KPI 100→DM→follow→descarga. Pendiente del fundador: app Meta Developer, permisos, env vars en Render, deploy, suscribir webhooks y prueba con cuenta que no sigue / que sí; posible App Review si Meta lo exige para público general (doc contradictoria). Render free duerme ~1 min.
 
 
+
+
 ## 2026-12-10 · Time Rush PvP Combate: corrección intruso de tiempos invertido + explicación pegada (Muse)
 - Detectado en la captura de verificación de fase 2 (05-intruso): tablero con cinco pasados + «send» y enunciado «todo está en presente menos uno». Causa raíz: en `nextOddRound` (combat-engine, copia src y site) el ternario de tiempo verbal estaba invertido en AMBAS ramas — la mayoría salía del tiempo contrario al anunciado y la explicación nombraba la forma que no estaba en el tablero (203/203 rondas de tiempo invertidas en 600 semillas). Afectaba igual a PvP real, práctica contra IA y Combat Lab (mismo motor).
 - Arreglo: la mayoría (5) lleva el tiempo del enunciado y solo el intruso el contrario; test de propiedad nuevo (300 semillas) exige enunciado=mayoría, exactamente un intruso contrario y explicación que nombra la tarjeta real, también para categoría y ortografía (esos dos tipos ya describían bien el tablero).
@@ -766,3 +768,8 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - T04–T10 siguen pendientes por el límite diario de subidas de YouTube: verificación única del fundador o espera de 24 h; entran al feed con la misma estructura en cuanto existan sus IDs (objetivo 15). Liberación pública gradual sin cambios (15–18 dic).
 - Comprador/valor/KPI: alumnos Academy (gratis, estreno primero = retención e inventario por delante de la liberación pública); KPI = lecciones vistas en KeloTok y comentarios «100». Coste $0. Constitucional: contenido gratuito.
 - Prueba: `node --test tests/kelotok.test.mjs` 7/7 sobre los archivos exactos del PR (conteo de piezas corregido a cadenas entrecomilladas: T03 lleva comas dentro de las piezas).
+## 2026-12-10 — Ganar Más: corrección visual de la escena (Muse)
+- Captura iPhone del fundador (Ep.1 «Escena») como veredicto: semicírculos con etiquetas truncadas, burbuja tapando escena/slugline, Kelffren caja pegada, fondo abstracto, barras enormes. Corregido: retratos SVG por personaje + protagonista KELO con nombre completo, set SVG reconocible por localización (también póster mapa/próximo episodio), encuadre y banda de mentor separados (burbuja bajo la película), barras finas, subtítulos `[hidden]` reales, chips sin solapes. Pedagogía/voz+texto/silenciar/botones intactos; login/PvP/juegos/Mis Cursos/KeloTok fuera del diff.
+- Comprador/valor/KPI: alumno del curso serio (retención del Ep.1 y credibilidad premium de la oferta); coste $0 (SVG en código, sin assets pesados). Constitucional: sin cambio de acceso/precio.
+- Prueba: suite 47/47; Chromium 390×844 Ep.1 completo con capturas y geometría (sin truncado, burbuja bajo el encuadre, overflow 0, errores 0). Auditoría 7 en docs/GANAR-MAS-AUDITORIA.md. Cache-bust `escena-premium-1`.
+- Próximo paso: merge PR #238, verificar Pages y veredicto del fundador en iPhone.

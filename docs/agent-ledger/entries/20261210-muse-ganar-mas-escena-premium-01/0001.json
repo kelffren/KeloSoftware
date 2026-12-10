@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "task": "20261210-muse-ganar-mas-escena-premium-01",
+  "seq": 1,
+  "time": "2026-12-10T18:31:12Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/ganar-mas-escena-premium-01",
+  "base": "eb3024417979d0707ba12992df2b02fee48e1815",
+  "summary": "Correccion visual urgente de la escena de Ingles para Ganar Mas tras captura del fundador: personajes de verdad (nada de semicirculos ni etiquetas truncadas), burbuja de Kelffren sin tapar escena/slugline/subtitulos, Kelffren integrado como mentor, escenario legible por localizacion y barras de cine con intencion. Pedagogia, voz+texto, silenciar/repetir y botones ui-pro intactos.",
+  "paths": [
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-cine.mjs",
+    "site/academy/ganar-mas-premium.css",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-cine.test.mjs",
+    "docs/GANAR-MAS-AUDITORIA.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-ganar-mas-escena-premium-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-ganar-mas-cine-env-01/0002"
+  ],
+  "next": "Recomponer escena a nivel serie premium, auditor visual 390x844 contra la captura del fundador, suite en verde, PR, merge y Pages verificado."
+}

@@ -7,9 +7,9 @@
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
 import {el,button as btn,icon,artImage} from './ui.mjs';
 import {COVER,COURSE_TITLE,MODULES,pathItems,courseProgress,moduleProgress,nextItem,itemDone,itemStarted,planDay,readCourseMeta,writeCourseMeta,checkoutTarget} from './ganar-mas-model.mjs';
-import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=cine-env-1';
-import {EPISODES,ACTS,actOf,THEMES,KELFFREN} from './ganar-mas-cine.mjs?v=cine-env-1';
-import {createNarrator,narratorControls} from './ganar-mas-voz.mjs?v=cine-env-1';
+import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=escena-premium-1';
+import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
+import {createNarrator,narratorControls} from './ganar-mas-voz.mjs?v=escena-premium-1';
 
 /* Kelffren acompaña en CADA pantalla del curso (orden del fundador): avatar presente, explicación
  * breve en voz en español + texto en burbuja, inglés nativo cuando pronuncia una frase, y controles
@@ -97,7 +97,7 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   const epCur=EPISODES[Math.min(cur,30)], themeCur=THEMES[epCur.theme], dayCur=DAYS[Math.min(cur,30)-1];
   const poster=el('div',undefined,'gm-poster-hero');
   poster.style.background=themeCur.glow+','+themeCur.sky;
-  const skyline=el('div',undefined,'gm30-skyline gm-hero-skyline');skyline.setAttribute('aria-hidden','true');
+  const skyline=el('div',undefined,'gm-poster-set');skyline.setAttribute('aria-hidden','true');skyline.innerHTML=setArt(epCur.theme);
   const face=el('img',undefined,'gm-hero-face');
   face.src=KELFFREN[doneDays?'anima':'saludo'];face.alt='Kelffren, tu mentor';face.loading='eager';
   const posterText=el('div',undefined,'gm-poster-text');
