@@ -1,0 +1,38 @@
+{
+  "task": "20261210-muse-pvp-experiencia-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/time-rush-experiencia-01",
+  "base": "cca743207a369a3a3589aac2111378fec36027b2",
+  "summary": "80/80 implementadas y catalogadas; resiliencia y retención local incluidas; suites 50/50",
+  "paths": [
+    "docs/KELO-TIME-RUSH.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/time-rush/exp.mjs",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "tests/pvp-exp.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-pvp-experiencia-01/"
+  ],
+  "changes": [
+    "exp.mjs nuevo: historial, series, hitos, backoff, textos",
+    "pvp.mjs/css: invitación, lobby, reconexión, ajustes de accesibilidad, Mis batallas",
+    "tests/pvp-exp.test.mjs: 12 pruebas de lógica pura"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test (4 suites PvP)",
+      "result": "PASS",
+      "evidence": "50/50: 38 previas intactas + 12 experiencia"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Paquete diversión (80) sobre esta base; fundador: Manual Deploy Render",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T06:46:43.000Z",
+  "previous": "c7b2428f82a67d63ef6b193fbd92327357d58fdab1eb44fb3907b5150d535f4f"
+}

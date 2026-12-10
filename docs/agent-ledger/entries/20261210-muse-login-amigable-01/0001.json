@@ -1,0 +1,45 @@
+{
+  "agent": "Muse",
+  "base": "4f552932a674f6b265bdbd5e1c52fc39706bcf8f",
+  "blockers": [],
+  "branch": "agent/muse/login-amigable-01",
+  "changes": [],
+  "model": "Muse Wonder",
+  "next": "Crear la rama, reescribir la presentación de #welcome (index.html + login-fog.css) y el módulo site/login-amigable.js (partículas + reacciones), correr checks locales, registrar FINISH y abrir PR sin mergear.",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/login-amigable.js",
+    "tests/login-amigable.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-login-amigable-01/"
+  ],
+  "previous": null,
+  "related": [
+    "20261210-muse-kelffren-animado-01/0003"
+  ],
+  "seq": 1,
+  "summary": "Orden expresa del fundador (2026-12-10 01:36 EST, «Ahora sí: constrúyela así»): construir en site/index.html el login amigable aprobado en maqueta animada v3 (maqueta-login-animada-v3b.mp4), sustituyendo la capa visual oscura congelada (hero login-hero-v2.webp, niebla azul, píldora Supabase, «Control absoluto»); el freeze anterior queda levantado por esta orden. Alcance SOLO presentación del estado sin sesión (#welcome): fondo claro estilo Apple (crema #FAF7F0 a turquesa suave), barra superior KELO + píldora «Acceso al equipo», tarjeta de video con el personaje Kelffren 3D reutilizando los clips web YA en el repo (site/assets/kelffren-idle.mp4 101.566 B, kelffren-piensa.mp4 78.122 B, kelffren-celebra.mp4 199.715 B, kelffren-apura.mp4 174.900 B y kelffren-anima.webp para error; sin subidas nuevas), burbuja de diálogo, 3 chips flotantes decorativos de portada (sin backend), partículas sutiles con prefers-reduced-motion, titular «Tu negocio, en un solo lugar.», subtítulo del fundador, tarjeta blanca de acceso y botón Entrar navy con pulso dorado. Máquina de reacciones: escribir → piensa; error (mismo punto de error existente: .login-error que live.js rellena desde #status) → ánimo + «Casi… inténtalo otra vez»; submit válido → celebra + «¡Eso es! Bienvenido a tu negocio» sin bloquear el flujo real. PROHIBIDO tocar IDs, nombres ni lógica de autenticación (app.js, live.js, core/ intactos): form#login, #email, #key, #toggleKey, #remember, botones sociales visuales y #socialToast conservan estructura y comportamiento.",
+  "task": "20261210-muse-login-amigable-01",
+  "tests": [
+    {
+      "command": "GET /repos/kelffren/KeloSoftware/branches/main (API GitHub, conector custom.github-kelo)",
+      "evidence": "main verificado en 4f552932a674f6b265bdbd5e1c52fc39706bcf8f (merge PR #196) antes de empezar; GET /user = kelffren",
+      "result": "PASS"
+    },
+    {
+      "command": "Revisión de PR abiertos y del login actual (site/index.html, site/login-fog.css, site/app.js, site/live.js en main)",
+      "evidence": "Ningún PR abierto toca site/index.html ni login-fog.css. IDs reales confirmados: form#login, #email, #key, #toggleKey, #remember, [data-social], #socialToast; el error de acceso se muestra vía #status (app.js) y live.js lo copia a .login-error dentro del form observando el botón submit: ese es el punto de enganche de la reacción de error, sin cambiar lógica.",
+      "result": "PASS"
+    },
+    {
+      "command": "Inventario de clips en el árbol de main (git/trees?recursive=1)",
+      "evidence": "site/assets/kelffren-idle.mp4 101566 B, kelffren-piensa.mp4 78122 B, kelffren-celebra.mp4 199715 B, kelffren-apura.mp4 174900 B, kelffren-anima.webp 348022 B y kelffren-3d.webp 285870 B ya existen (PR #195): se reutilizan por ruta, sin copias nuevas.",
+      "result": "PASS"
+    }
+  ],
+  "time": "2026-12-10T06:40:00Z",
+  "type": "START",
+  "undone": [],
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "agent": "Muse",
+  "base": "4f552932a674f6b265bdbd5e1c52fc39706bcf8f",
+  "blockers": [],
+  "branch": "agent/muse/login-amigable-01",
+  "changes": [
+    "site/index.html: fuera canvas/divs de niebla, píldora Supabase, eyebrow y «Control absoluto»; nueva barra KELO + píldora blanca «Acceso al equipo», tarjeta .kelo-char-card con <video id=keloCharVideo> (kelffren-idle.mp4, poster kelffren-3d.webp), <img id=keloCharAnima> oculta, burbuja #keloBubble y 3 chips (Nuevo mensaje/WhatsApp, Venta +$55/2 × Yara · Oud Bronx, Nuevo alumno/KELO Academy); titular «Tu negocio, / en un solo lugar.» y subtítulo del fundador; se retira el script inline de la niebla, se carga login-amigable.js?v=login-light-1 y el CSS pasa a ?v=login-light-1. El <form id=login> completo se reutilizó byte a byte.",
+    "site/login-fog.css: reescrito por completo como tema claro (crema #FAF7F0 → turquesa suave; tarjetas blancas radio 26px y sombras suaves; campos #F1F2F4; botón Entrar navy #102A4A con pulso dorado; .login-error en rojo claro; .login-community en blanco; .kelo-version oculta en portada; backdrop oscuro de live.js oculto porque las partículas lo sustituyen; media queries prefers-reduced-motion).",
+    "site/login-amigable.js (nuevo, comentado): partículas doradas/turquesa en canvas (se detienen con welcome oculto o pestaña inactiva; desactivadas con prefers-reduced-motion, donde el personaje queda como imagen fija) y máquina de reacciones con precarga oculta de clips: input → piensa (vuelve a idle a los 2,6 s sin tecleo), submit en captura sin preventDefault → celebra, error observado en .login-error (MutationObserver, el mismo punto que rellena live.js) → kelffren-anima.webp + burbuja «Casi… inténtalo otra vez» por 3,4 s, welcome oculto → pausa.",
+    "tests/login-amigable.test.mjs (nuevo): 7 invariantes — IDs/nombres del acceso presentes y referenciados por app.js, cero restos de la portada oscura, marcadores de la maqueta, clips con peso exacto (<400 KB), tema claro y .kelo-version fuera, JS sin preventDefault( ni endpoints de auth.",
+    "docs/PROJECT_MEMORY.md: entrada 2026-12-10 con orden, alcance, valor/KPI, pruebas y próximo paso."
+  ],
+  "model": "Muse Wonder",
+  "next": "El fundador revisa el PR y lo mergea (no mergeado por el agente). Tras el merge, GitHub Pages sirve la portada nueva: verificar en el iPhone del fundador que la build visible corresponde al merge (la app suele ir 1–2 versiones detrás) y que entrar con usuario/clave reales funciona igual que antes.",
+  "paths": [
+    "site/index.html",
+    "site/login-fog.css",
+    "site/login-amigable.js",
+    "tests/login-amigable.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-login-amigable-01/0001.json",
+    "docs/agent-ledger/entries/20261210-muse-login-amigable-01/0002.json"
+  ],
+  "previous": "e1a6df828502dccab07ffc1694fefef44221ae797e22ca4f89565cae8a0a18d4",
+  "related": [
+    "20261210-muse-kelffren-animado-01/0003"
+  ],
+  "seq": 2,
+  "summary": "Login amigable construido según la maqueta animada v3 aprobada por el fundador: portada clara estilo Apple con el personaje Kelffren 3D animado que reacciona (idle/piensa/celebra/ánimo), burbuja, 3 chips flotantes decorativos y partículas sutiles. Solo presentación: site/index.html (sección #welcome), site/login-fog.css reescrito como tema claro (mismo nombre/orden de carga) y site/login-amigable.js nuevo. La lógica de acceso NO se tocó: el formulario se conserva byte a byte y app.js/live.js/core quedan intactos. PR abierto sin mergear; lo mergea el fundador.",
+  "task": "20261210-muse-login-amigable-01",
+  "tests": [
+    {
+      "command": "node --test tests/login-amigable.test.mjs (contra espejo local con app.js y assets reales de main)",
+      "evidence": "7/7 PASS: IDs y nombres intactos, app.js referencia los mismos IDs, sin restos oscuros (keloFogCanvas/login-hero/kelo-supabase/«Control absoluto» ausentes), maqueta presente, clips con peso exacto (idle 101566, piensa 78122, celebra 199715, apura 174900, anima 348022, 3d 285870), CSS claro con .kelo-version oculta, JS sin interceptar submit.",
+      "result": "PASS"
+    },
+    {
+      "command": "Comparación automática index.html viejo (main) vs nuevo",
+      "evidence": "El <form id=login> es byte a byte idéntico; todo el documento desde <section id=workspace> en adelante es idéntico salvo retirar el script de niebla y añadir la etiqueta de login-amigable.js; la cabecera solo cambia en la versión del CSS del login; parseo HTML sin errores ni etiquetas sin cerrar.",
+      "result": "PASS"
+    },
+    {
+      "command": "node --check site/login-amigable.js",
+      "evidence": "Sintaxis válida.",
+      "result": "PASS"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify (clon local, rama y main limpio)",
+      "evidence": "Falla IGUAL en main limpio (base 4f55293) por una tarea ajena previa: «Closure requires changes, passing evidence… 20261206-muse-academy-cinematic-english-05/0002». No es causado por esta cadena: el START de esta tarea se publicó y verificó por API (commit 7d93c42c) y la cadena 0001→0002 enlaza por SHA-256 exacto (previous=e1a6df82…). Se deja constancia honesta en vez de ocultarlo.",
+      "result": "FAIL"
+    }
+  ],
+  "time": "2026-12-10T06:43:00Z",
+  "type": "FINISH",
+  "undone": [],
+  "version": 1
+}
