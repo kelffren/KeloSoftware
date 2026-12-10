@@ -1,0 +1,29 @@
+{
+  "task": "20261210-muse-kelolingo-loop-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-loop-01",
+  "base": "24f80d45f4987439e6c815ea5ca44e5b0dcab84b",
+  "summary": "KeloLingo: personaje completo sin circulo recortante + pose en reposo con loop perfecto (crossfade dual + respiracion CSS)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/lingo/companion.mjs",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelolingo-loop-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelolingo-completo-01"
+  ],
+  "next": "Actualizar companion.mjs/kelolingo.css/main.mjs y tests en paquete y repo, PR y merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T07:18:35.000Z",
+  "previous": null
+}
