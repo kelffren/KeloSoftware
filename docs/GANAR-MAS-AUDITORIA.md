@@ -303,3 +303,35 @@ Suite: 43/43 (`ganar-mas-cine` + `ganar-mas-ui` + `ganar-mas-explica` + `ganar-m
 localización CSS con profundidad + Kelffren de escena fija en video; las voces de explicación son
 TTS del dispositivo (la calidad final de la voz en español depende del iPhone del alumno) y el
 veredicto de «se siente vivo» lo da el fundador en su teléfono. Cache-bust `cine-env-1`.
+
+## Auditoría 7 — Corrección visual de la escena tras captura del fundador (2026-12-10)
+
+El fundador mandó captura de su iPhone en el Episodio 1, paso «Escena», sin texto: la captura
+era el veredicto. Defectos: personajes como semicírculos abstractos con etiquetas truncadas
+(«MRS. JOHN…», «PROTAGON…»), burbuja de Kelffren tapando la escena y pisando el slugline,
+Kelffren como caja pegada abajo a la derecha, fondo de franjas marrones que no se leía tienda
+y barras negras enormes desperdiciando pantalla.
+
+Qué cambió: retratos SVG cuidados por personaje (Mrs. Johnson con moño/gafas, Mr. Carter con
+traje/corbata, Ana, Ms. Lee, Mr. Brooks, genéricos) y protagonista con chaqueta verde KELO,
+con luz de foco en quien habla y nombre COMPLETO sin truncar (envuelve en dos líneas); set SVG
+reconocible por localización (tienda con estanterías, mostrador, puerta OPEN, letrero KELO y
+ventana NYC; caja con registradora; deli; calle con subway; oficina; almacén; apartamento;
+clínica; teléfono) también en el póster del mapa y en el próximo episodio; encuadre y banda de
+mentor separados — Kelffren integrado en primer plano a la izquierda de su banda verde y la
+explicación en zona propia bajo la película, sin tapar personajes, slugline ni subtítulos;
+barras de cine finas (14–30px); subtítulos ocultos de verdad (`[hidden]` ya no lo anula el
+`display:grid`), chip de hablante duplicado eliminado y chip «TU TURNO»/congelado sin pisar el
+slugline ni las etiquetas. Pedagogía explicar-primero, voz+texto con silenciar/repetir
+persistente, inglés nativo, voz del alumno (50 + 2 fallos) y botones ui-pro intactos.
+
+**Veredicto del auditor visual: FIRMADA.** Chromium 390×844, Episodio 1 completo con capturas
+de mapa, apertura, escena, momento congelado, plantilla, tu turno, puntaje, decisión y
+créditos, comparadas contra la captura del fundador: ningún personaje es forma abstracta,
+ninguna etiqueta se trunca (verificado por geometría: `scrollWidth ≤ clientWidth`), la burbuja
+queda bajo el encuadre (`bubbleBelowFrame`), el slugline completo dentro del encuadre, el lugar
+se reconoce y la composición se lee serie. Sin desborde horizontal ni errores; puntaje de voz
+simulado 100; silencio persistente verificado. Suite 47/47 (43 + 4 tests nuevos que blindan:
+sin semicírculos, sin truncado, burbuja fuera de la escena, set por localización). Límite
+honesto: los demás personajes son ilustración SVG cuidada, no video ni 3D; Kelffren sigue
+siendo el asset real de escena fondo-fijo. Cache-bust `escena-premium-1`.

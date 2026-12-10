@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "task": "20261210-muse-ganar-mas-escena-premium-01",
+  "seq": 2,
+  "time": "2026-12-10T18:41:20Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "890cfb8b9e7868849bb26f2b904e43a01c64f67433c135339120f87df5f9b740",
+  "branch": "agent/muse/ganar-mas-escena-premium-01",
+  "base": "eb3024417979d0707ba12992df2b02fee48e1815",
+  "summary": "Escena premium tras captura del fundador: retratos SVG por personaje y protagonista con nombre completo sin truncar, set SVG reconocible por localizacion (tienda/caja/deli/calle/oficina/almacen/apartamento/clinica/telefono, tambien poster mapa y proximo episodio), encuadre y banda de mentor separados (burbuja de Kelffren bajo la pelicula, nunca tapa escena/slugline/subtitulos), barras de cine finas, subtitulos hidden reales y chips sin solapes. Pedagogia, voz+texto silenciar/repetir, ingles nativo, voz alumno 50+2 fallos y botones ui-pro intactos. Cache-bust escena-premium-1.",
+  "paths": [
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-cine.mjs",
+    "site/academy/ganar-mas-premium.css",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/app.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-cine.test.mjs",
+    "tests/ganar-mas-ui.test.mjs",
+    "docs/GANAR-MAS-AUDITORIA.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-ganar-mas-escena-premium-01/"
+  ],
+  "changes": [
+    "Retratos SVG de personaje/protagonista y set por localizacion en ganar-mas-cine.mjs",
+    "Encuadre + banda de mentor separados en el reproductor",
+    "CSS escena premium: barras finas, etiquetas sin truncar, chips sin solapes",
+    "4 tests nuevos que blindan la correccion visual",
+    "Cache-bust escena-premium-1 reconciliado con KeloTok tok-9 en app.mjs"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-cine.test.mjs tests/ganar-mas-ui.test.mjs tests/ganar-mas-explica.test.mjs tests/ganar-mas-30.test.mjs tests/ganar-mas.test.mjs",
+      "result": "PASS",
+      "evidence": "47/47; auditor pedagogico 0 violaciones"
+    },
+    {
+      "command": "Chromium 390x844 Episodio 1 completo con capturas mapa/apertura/escena/congelado/plantilla/tu turno/decide/creditos + geometria",
+      "result": "PASS",
+      "evidence": "overflow 0, errores 0, etiquetas sin truncar, burbuja bajo el encuadre, slugline completa, score voz simulado 100, silencio persistente"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-ganar-mas-cine-env-01/0002"
+  ],
+  "next": "Merge PR #238 a main, verificar blobs post-merge, intocables fuera del diff y Pages escena-premium-1; veredicto del fundador en iPhone."
+}
