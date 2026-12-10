@@ -34,7 +34,43 @@ const RECORDED_KEY = 'kelo-pvp-recorded-fin';
 /** Grupo de WhatsApp de la academia (el mismo del flujo de la Biblioteca). */
 const ACADEMY_GROUP_URL = 'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7';
 /** Versión visible en el pie del PvP: soporte sin adivinar qué build corre. */
-const EXP_BUILD = 'exp-2026.12.10 · v1.1-exp';
+const EXP_BUILD = 'fun-2026.12.10 · v1.2-fun';
+const FUN_CRY_KEY = 'kelo-pvp-cry';
+/** Poderes (los valida el servidor): nombre e icono para botones y avisos. */
+const POWER_META = {
+  escudo: { icon: '🛡️', name: 'ESCUDO', hint: 'Ármalo: tu próximo fallo no romperá tu racha' },
+  doble: { icon: '✖️2', name: '×2 SIGUIENTE', hint: 'Ármalo: tu próximo acierto vale doble' },
+  cincuenta: { icon: '🎯', name: '50/50', hint: 'Elimina 2 opciones falsas de esta pregunta' },
+  lupa: { icon: '🔍', name: 'LUPA', hint: 'La primera letra de la respuesta correcta' },
+  segunda: { icon: '⏪', name: 'SEGUNDA OPORTUNIDAD', hint: 'Repite la pregunta que acabas de fallar (50 pts)' },
+  comodin: { icon: '🃏', name: 'COMODÍN DE FRASE', hint: 'En escucha: lee la frase en vez de solo oírla' },
+};
+/** Eventos sorpresa del mazo (simétricos: mismo índice, mismo evento). */
+const EVENT_META = {
+  oro: { icon: '🪙', label: '¡PREGUNTA DE ORO! Vale ×3', cls: 'gold' },
+  relampago: { icon: '⚡', label: '¡RONDA RELÁMPAGO! Acierta en <2 s y vale ×2', cls: 'zap' },
+  espejo: { icon: '🪞', label: '¡ESPEJO! Elige la opción INCORRECTA', cls: 'mirror' },
+  cadena: { icon: '⛓️', label: '¡CADENA! Aciertos seguidos: +10, +20, +30…', cls: 'chain' },
+  gigante: { icon: '🐘', label: '¡PREGUNTA GIGANTE! +100 si aciertas', cls: 'giant' },
+  niebla: { icon: '🌫️', label: '¡NIEBLA! Solo audio… y vale ×2', cls: 'fog' },
+};
+/** Gritos de guerra elegibles (más el tuyo escrito, ≤40 letras). */
+const CRY_PRESETS = ['¡A por todas!', '¡Sin miedo al éxito!', '¡El inglés es mío!', '¡Hoy no, rival!', '¡Modo bestia!', '¡A comer vocabulario!'];
+/** Datos curiosos del inglés para el feed (cada 10 preguntas, sin interrumpir). */
+const FUN_FACTS = [
+  '«Set» es la palabra con más significados del inglés: ¡más de 400!',
+  'El inglés suma una palabra nueva cada 2 horas, más o menos.',
+  '«Dreamt» es de las pocas palabras que terminan en «mt».',
+  'La frase «The quick brown fox…» usa las 27 letras del alfabeto.',
+  '«Bookkeeper» tiene tres pares de letras dobles seguidas.',
+  'El 80 % del inglés diario usa solo unas 1.000 palabras. ¡Vas por buen camino!',
+  '«Almost» es la palabra más larga con las letras en orden alfabético.',
+  'La palabra más usada del inglés es «the». La segunda, «be».',
+  '«Uncopyrightable» tiene 15 letras y ninguna se repite.',
+  'Shakespeare inventó más de 1.700 palabras que aún usas.',
+  '«Goodbye» viene de «God be with ye»: que Dios te acompañe.',
+  'En inglés hay más palabras para «borracho» que para casi todo lo demás. 🍻',
+];
 const MODE_LABELS = ['TRADUCE AL ESPAÑOL', 'TRADUCE AL INGLÉS', 'ESCUCHA Y ELIGE'];
 /** Modalidades de sala (nombres oficiales): «Duelo Relámpago» ('battle', 60 s)
    y «Carrera Time Rush» ('race', 45 s). El individual queda «Time Rush». */
@@ -79,6 +115,9 @@ const S = {
   modeChoice: 'battle', // modalidad elegida en el formulario del anfitrión
   currentQ: null,       // pregunta pintada (prompt/mode/options) para la lectura al acierto
   war: null,            // «Batalla a muerte»: historial y eventos de la partida en curso
+  fun: null,            // «Diversión»: tiempos propios, objetivos, jefe y reacciones de la partida
+  funBadge: '',         // mi premio de papel de la última partida (para compartir)
+  pose: '',             // pose de derrota elegida en resultados (solo local)
   lastPingMs: null,     // latencia aprox. del último poll (latido de conexión)
   drumsFor: -1,         // rematchCount para el que ya sonaron los tambores del lobby
   muted: localStorage.getItem(MUTE_KEY) === '1',
@@ -101,7 +140,7 @@ const S = {
 
 /** Ajustes de experiencia guardados en el teléfono (con valores por defecto). */
 function loadSettings() {
-  const base = { bigText: false, calm: false, cb: false, vibrate: true };
+  const base = { bigText: false, calm: false, cb: false, vibrate: true, celeb: 'confetti' };
   try { return { ...base, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; }
   catch { return base; }
 }
@@ -165,6 +204,36 @@ const sndFanfare = () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, 0
 const sndLose = () => [392, 330, 262].forEach((f, i) => beep(f, 0.26, 'triangle', 0.09, i * 0.17));
 const sndClickUi = () => beep(720, 0.04, 'sine', 0.05);
 const sndFinalHit = () => { drumHit(0, 0.26); beep(1568, 0.42, 'sine', 0.17, 0.06); }; // el último golpe suena distinto
+
+// --- «Diversión»: sonidos con barrido (glissando) y pack de eventos ---------
+/** Barrido de frecuencia (sube o baja): para espejo, niebla y celebraciones. */
+function gliss(f1, f2, dur = 0.25, type = 'sine', gain = 0.12, delay = 0) {
+  if (S.muted) return;
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f1, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  } catch { /* sin audio no pasa nada */ }
+}
+const sndBell = () => { beep(1568, 0.3, 'sine', 0.14); beep(2093, 0.4, 'sine', 0.12, 0.08); }; // 🪙 campana de oro
+const sndHorn = () => { beep(220, 0.13, 'square', 0.1); beep(185, 0.2, 'square', 0.1, 0.13); }; // 📣 bocina de reacción
+const sndMirror = () => gliss(880, 220, 0.3, 'sine', 0.11);              // 🪞 espejo: el sonido «al revés»
+const sndFog = () => gliss(300, 720, 0.35, 'sine', 0.07);                // 🌫️ niebla que se abre
+const sndGiant = () => { drumHit(0, 0.3); beep(65, 0.4, 'sine', 0.2, 0.02); }; // 🐘 pisada gigante
+const sndChain = (n = 1) => beep(620 + Math.min(n, 8) * 70, 0.09, 'triangle', 0.11); // ⛓️ eslabón que sube
+const sndBossDrums = () => { drumHit(0, 0.2); drumHit(0.16, 0.22); drumHit(0.3, 0.24); drumHit(0.42, 0.28); }; // 👹 redoble del jefe
+const sndBossFall = () => [392, 523, 659, 784, 1046].forEach((f, i) => beep(f, 0.2, 'triangle', 0.13, i * 0.09)); // 👹 arpegio juguetón al caer
+const sndMilestone = () => { drumHit(0, 0.18); beep(1175, 0.18, 'sine', 0.12, 0.1); }; // 🏁 hito de carrera (10/20/30)
 
 // --- «Batalla a muerte»: efectos visuales ligeros (DOM, sin canvas) --------
 function fxPoint(el) {
@@ -261,6 +330,95 @@ function freshWar() {
     lastSecond: null,
   };
 }
+/** Estado fresco de diversión para una partida nueva. */
+function freshFun() {
+  return {
+    myTimes: [],            // [{ms, ok}] tiempos propios (medallas y mejor momento)
+    qShownAt: 0,            // cuándo se pintó la pregunta actual (reloj local)
+    perfectStreak: 0,       // perfectos seguidos
+    bestPerfectStreak: 0,
+    goals: { streak3: false, perfect: false, power: false }, // mini-objetivos de la partida
+    myAnsweredCount: 0,     // para los hitos sonoros de Carrera (10/20/30)
+    lastEventStart: -1,     // último evento anunciado (por su índice inicial)
+    lastBossHp: null,       // vida del jefe en el poll anterior
+    lastBossHurtAt: 0,      // último daño al jefe (reloj del servidor)
+    bossSleepShown: false,  // «el jefe se durmió» ya dicho en este silencio
+    bossSeen: false,        // el jefe ya entró en escena en esta partida
+    rivalReactionAt: 0,     // última reacción del rival ya mostrada
+    rivalPowerAt: 0,        // último poder del rival ya anunciado
+    hintFor: null,          // {qIndex, letter} de la LUPA
+    revealFor: null,        // {qIndex, text} del COMODÍN
+    factAt: -1,             // último índice con dato curioso en el feed
+    title: '',              // título de combate en vivo
+    powersUsed: {},         // poderes usados por mí (para el título «Muralla»)
+  };
+}
+/**
+ * Título de combate en vivo, calculado de TUS datos reales de la partida:
+ * precisión, velocidad media (tiempos locales), escudos usados por el
+ * servidor y remontadas. Cambia cuando cambian los hechos, no por azar.
+ */
+function computeTitle(view) {
+  const F = S.fun;
+  if (!F) return '';
+  const you = view.you;
+  if (S.war?.comebackDone) return '🔄 El Regreso';
+  if ((F.powersUsed.escudo ?? 0) > 0) return '🧱 La Muralla';
+  if (you.answered >= 5) {
+    const hits = F.myTimes.filter((x) => x.ok);
+    const acc = you.answered ? you.hits / you.answered : 0;
+    if (acc >= 0.9) return '🎯 Francotirador';
+    if (hits.length >= 3) {
+      const avg = hits.reduce((a, x) => a + x.ms, 0) / hits.length;
+      if (avg < 1200) return '⚡ Relámpago';
+    }
+  }
+  if (you.bestCombo >= 8) return '👑 Rey del Combo';
+  return '';
+}
+/** Marco de avatar según hitos locales (exp.mjs): más hitos, mejor marco. */
+function frameClass() {
+  try {
+    const done = EXP.milestonesStatus(EXP.loadHistory(localStorage)).filter((m) => m.done).length;
+    return done >= 4 ? 'frame-diamond' : done >= 3 ? 'frame-gold' : done >= 2 ? 'frame-silver' : done >= 1 ? 'frame-bronze' : '';
+  } catch { return ''; }
+}
+/** Tu grito de guerra guardado (viaja al servidor al crear/unirse). */
+const savedCry = () => { try { return localStorage.getItem(FUN_CRY_KEY) ?? ''; } catch { return ''; } };
+const rememberCry = (cry) => { try { localStorage.setItem(FUN_CRY_KEY, cry.slice(0, 40)); } catch { /* sin storage */ } };
+/** Selector de grito de guerra (chips + el tuyo escrito) para formularios. */
+function cryPickerHtml() {
+  return `<label class="pvp-label" for="pvpCry">Tu grito de guerra (opcional)</label>
+    <input class="pvp-input" id="pvpCry" maxlength="40" placeholder="Ej.: ¡Hoy no, rival!"
+      value="${esc(savedCry())}">
+    <div class="pvp-chips">${CRY_PRESETS.map((c) => `<button type="button" class="pvp-chip" data-act="cry-chip" data-cry="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <p class="pvp-hint">Tu rival lo verá en la pantalla VS. Corto y con gracia: esto es una academia. 💛</p>`;
+}
+/** Emoji flotante sobre un avatar (reacciones propias y del rival). */
+function floatEmoji(who, emoji) {
+  const el = $(who === 'rival' ? '[data-rival-avatar]' : '[data-my-avatar]');
+  if (!el || !S.overlay) return;
+  const { x, y } = fxPoint(el);
+  const s = document.createElement('b');
+  s.className = 'pvp-reaction-float';
+  s.textContent = emoji;
+  s.style.cssText = `left:${x}px;top:${y - 20}px`;
+  S.overlay.append(s);
+  setTimeout(() => s.remove(), 2100);
+}
+/** Lluvia de palabras inglesas practicadas (celebración elegible). */
+function wordRain(words) {
+  if (calmMode() || !S.overlay || !words?.length) return;
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('i');
+    s.className = 'pvp-wordrain';
+    s.textContent = words[i % words.length];
+    s.style.cssText = `left:${Math.random() * 92}%;animation-delay:${(Math.random() * 0.5).toFixed(2)}s`;
+    S.overlay.append(s);
+    setTimeout(() => s.remove(), 3600);
+  }
+}
+
 /** Mini-mapa de carrera: dos filas de casillas (tú / rival) que se pintan al avanzar. */
 function updateMinimap(view) {
   const box = $('[data-minimap]');
@@ -555,6 +713,7 @@ function shell(inner) {
       ${tgl('set-calm', st.calm, '🧘 Menos movimiento')}
       ${tgl('set-cb', st.cb, '🎨 Colores seguros (daltonismo)')}
       ${tgl('set-vibrate', st.vibrate, '📳 Vibración')}
+      <button type="button" class="pvp-setbtn" data-act="set-celeb">🎉 Celebración al ganar: <b>${{ confetti: '🎊 Confeti', words: '🔤 Lluvia de palabras', drums: '🥁 Tambores' }[st.celeb] ?? '🎊 Confeti'}</b> (toca para cambiar)</button>
     </div>
     <p class="pvp-connbanner" data-connbanner hidden></p>
     <p class="pvp-audiohint" data-audiohint hidden>🔇 El navegador bloqueó el sonido. <button type="button" class="pvp-linkbtn" data-act="activate-sound">Activar sonido</button></p>
@@ -638,6 +797,7 @@ function screenHostForm() {
     <div class="pvp-chips">${EXP.NICK_SUGGESTIONS.map((n) => `<button type="button" class="pvp-chip" data-act="nick-chip" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <p class="pvp-hint" data-nickhint></p>
     <p class="pvp-hint">Sé amable: tu rival verá tu apodo. Nada de insultos, esto es una academia. 💛</p>
+    ${cryPickerHtml()}
     <button type="button" class="pvp-btn" data-act="create">Crear sala y compartir</button>
     <button type="button" class="pvp-btn secondary" data-act="history">🏅 Mis batallas e historial</button>
     <button type="button" class="pvp-btn secondary" data-act="sound-test">🔊 Probar sonido</button>
@@ -660,10 +820,12 @@ async function createRoom() {
   if (btn) { btn.disabled = true; btn.textContent = 'Creando tu sala…'; }
   const name = EXP.validateNickname($('#pvpName')?.value ?? '').name; // amable: nunca bloquea
   rememberName(name);
+  const cry = ($('#pvpCry')?.value ?? savedCry()).trim().slice(0, 40);
+  rememberCry(cry);
   S.modeChoice = S.overlay.querySelector('input[name="pvpMode"]:checked')?.value === 'race' ? 'race' : 'battle';
   try {
     const data = await api('/pvp-api/rooms', {
-      method: 'POST', body: { name, clientKey: randomKey(), mode: S.modeChoice }, onWake: showWake,
+      method: 'POST', body: { name, clientKey: randomKey(), mode: S.modeChoice, cry }, onWake: showWake,
     });
     S.roomId = data.roomId;
     S.playerToken = data.playerToken;
@@ -687,7 +849,7 @@ async function createRoom() {
  */
 async function createRoomQuick(mode) {
   const data = await api('/pvp-api/rooms', {
-    method: 'POST', body: { name: savedName(), clientKey: randomKey(), mode }, onWake: showWake,
+    method: 'POST', body: { name: savedName(), clientKey: randomKey(), mode, cry: savedCry() }, onWake: showWake,
   });
   S.roomId = data.roomId;
   S.playerToken = data.playerToken;
@@ -738,6 +900,7 @@ async function screenGuestAccept(inviteToken) {
       <div class="pvp-chips">${EXP.NICK_SUGGESTIONS.map((n) => `<button type="button" class="pvp-chip" data-act="nick-chip" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>
       <p class="pvp-hint" data-nickhint></p>
       <p class="pvp-hint">Sé amable: ${esc(preview.hostName)} verá tu apodo. 💛</p>
+      ${cryPickerHtml()}
       <button type="button" class="pvp-btn" data-act="accept" data-token="${esc(inviteToken)}">Aceptar desafío</button>
       <button type="button" class="pvp-btn secondary" data-act="sound-test">🔊 Probar sonido antes de entrar</button>
       <p class="pvp-hint" data-soundhint></p>
@@ -763,9 +926,11 @@ async function acceptChallenge(inviteToken) {
   if (btn) { btn.disabled = true; btn.textContent = 'Entrando a la sala…'; }
   const name = EXP.validateNickname($('#pvpName')?.value ?? '').name; // amable: nunca bloquea
   rememberName(name);
+  const cry = ($('#pvpCry')?.value ?? savedCry()).trim().slice(0, 40);
+  rememberCry(cry);
   try {
     const data = await api(`/pvp-api/invite/${encodeURIComponent(inviteToken)}/join`, {
-      method: 'POST', body: { name, clientKey: randomKey() }, onWake: showWake,
+      method: 'POST', body: { name, clientKey: randomKey(), cry }, onWake: showWake,
     });
     S.roomId = data.roomId;
     S.playerToken = data.playerToken;
@@ -881,10 +1046,12 @@ function screenCountdown() {
   show(`<div class="pvp-countdown" aria-live="polite">
     <div class="pvp-versus clash">
       <div class="pvp-player"><span class="pvp-avatar" aria-hidden="true">${esc(v?.you?.avatar ?? '🦁')}</span>
-        <span class="pvp-pname">${esc(v?.you?.name ?? 'Tú')}</span></div>
+        <span class="pvp-pname">${esc(v?.you?.name ?? 'Tú')}</span>
+        ${v?.you?.cry ? `<span class="pvp-cry">📣 «${esc(v.you.cry)}»</span>` : ''}</div>
       <span class="pvp-vs">VS</span>
       <div class="pvp-player"><span class="pvp-avatar" aria-hidden="true">${esc(v?.rival?.avatar ?? '❓')}</span>
-        <span class="pvp-pname">${esc(v?.rival?.name ?? 'Rival')}</span></div>
+        <span class="pvp-pname">${esc(v?.rival?.name ?? 'Rival')}</span>
+        ${v?.rival?.cry ? `<span class="pvp-cry">📣 «${esc(v.rival.cry)}»</span>` : ''}</div>
     </div>
     <div class="pvp-count-num" data-count>3</div>
     <p class="pvp-lede">${v?.mode === 'race' ? 'Mismo examen, cada uno a su ritmo. ¡Que gane el mejor inglés!' : 'Mismas preguntas para los dos. ¡Que gane el mejor inglés!'}</p>
@@ -897,13 +1064,16 @@ function screenBattle(view) {
   S.questionKey = '';
   S.prevScores = null;
   S.war = freshWar(); // historial y eventos de guerra de esta partida
+  S.fun = freshFun(); // diversión: tiempos, objetivos, jefe y reacciones
+  S.pose = '';
   show(`<div class="pvp-card pvp-battlecard" style="padding-top:18px">
     <div class="pvp-vignette" data-vignette aria-hidden="true"></div>
     <div class="pvp-hud">
       <div class="pvp-scores">
         <div class="pvp-side me" data-my-frame>
-          <div class="pvp-who"><span class="pvp-hudavatar" data-my-avatar>${esc(view.you.avatar)}</span> ${esc(view.you.name)} (tú)</div>
+          <div class="pvp-who"><span class="pvp-hudavatar ${frameClass()}" data-my-avatar>${esc(view.you.avatar)}</span> ${esc(view.you.name)} (tú)</div>
           <div class="pvp-score" data-my-score>0</div>
+          <div class="pvp-mytitle" data-my-title></div>
           <div class="pvp-bar"><i data-my-bar style="width:4%"></i></div>
         </div>
         <div class="pvp-clock" data-clock><b data-time>${Math.round((view.battleMs ?? 60000) / 1000)}</b><small>SEGUNDOS</small></div>
@@ -919,6 +1089,11 @@ function screenBattle(view) {
         <span class="pvp-hp-num" data-rival-hp>1000 ❤️</span>
       </div>
       <p class="pvp-ko" data-ko hidden></p>
+      <div class="pvp-bossbar" data-bossbar hidden>
+        <div class="pvp-bosshead"><span>👹 JEFE FINAL · entre los dos</span><span data-boss-hpnum>600 HP</span></div>
+        <div class="pvp-bossbar-track"><i data-boss-hp style="width:100%"></i></div>
+        <p class="pvp-bossdmg" data-boss-dmg>Tu daño: 0 · Rival: 0</p>
+      </div>
       <div class="pvp-diffrow">
         <span class="pvp-diff" data-diff>⚖️ Empate</span>
         <span data-rounds>⚔️ Asaltos: tú 0 · rival 0</span>
@@ -946,6 +1121,15 @@ function screenBattle(view) {
       <p class="pvp-sd" data-sd hidden></p>
       <p class="pvp-overtake" data-overtake aria-live="polite"></p>
       <ul class="pvp-feed" data-feed></ul>
+      <div class="pvp-powers" data-powers></div>
+      <div class="pvp-reactions" role="group" aria-label="Reacciones rápidas">
+        ${['😤', '🔥', '👏', '😅'].map((e) => `<button type="button" class="pvp-react" data-act="react" data-emoji="${e}" aria-label="Reaccionar ${e}">${e}</button>`).join('')}
+      </div>
+      <ul class="pvp-goals" data-goals>
+        <li data-goal="streak3">⬜ Acierta 3 seguidas</li>
+        <li data-goal="perfect">⬜ Haz un perfecto (&lt;1,4 s)</li>
+        <li data-goal="power">⬜ Usa un poder</li>
+      </ul>
     </div>
     <div data-question><div class="pvp-skel" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="c"></i></div></div>
     <p class="pvp-feedback" data-feedback role="status" aria-live="polite"></p>
@@ -1063,6 +1247,7 @@ function updateHud(view) {
   // Remontada propia: de perder a ganar = fanfarria y flash verde.
   if (diff > 0 && W.wasLosing) {
     W.wasLosing = false;
+    W.comebackDone = true; // título de combate «El Regreso» (Diversión)
     warEvent('🚀 ¡REMONTADA!', 'good');
     sndFanfare();
     flashVignette('good');
@@ -1078,6 +1263,105 @@ function updateHud(view) {
   }
   W.prevRival = { score: rv.score, hits: rv.hits, answered: rv.answered, qIndex: rv.qIndex, fire: rv.fire ?? 0, energy: rv.energy ?? 0 };
   W.prevMyScore = my;
+  updateFunHud(view);
+}
+
+/**
+ * Capa de DIVERSIÓN del HUD: JEFE FINAL compartido (con sus frases),
+ * reacción y último poder del rival, tu título de combate, el tema visual
+ * que avanza con la partida (día → atardecer → noche de NYC) y tu banco
+ * de poderes. Todo sale del estado del servidor: nada inventado.
+ */
+function updateFunHud(view) {
+  const F = S.fun ?? (S.fun = freshFun());
+  const set = (sel, fn) => { const el = $(sel); if (el) fn(el); };
+  // Tema de la partida: cambia con TUS asaltos (día, atardecer, noche).
+  if (S.overlay) {
+    const theme = view.you.answered >= 20 ? 2 : view.you.answered >= 10 ? 1 : 0;
+    S.overlay.classList.toggle('fun-theme-1', theme === 1);
+    S.overlay.classList.toggle('fun-theme-2', theme === 2);
+  }
+  // Tu título de combate, bajo tu nombre.
+  const title = computeTitle(view);
+  if (title !== F.title) {
+    F.title = title;
+    set('[data-my-title]', (el) => { el.textContent = title; });
+  }
+  // El rival usa un poder: se anuncia con su nombre (presión sana).
+  const lp = view.rival?.lastPower;
+  if (lp && lp.at !== F.rivalPowerAt) {
+    F.rivalPowerAt = lp.at;
+    const meta = POWER_META[lp.power];
+    if (meta) {
+      warEvent(`¡${view.rival.name} usó ${meta.icon} ${meta.name}!`, 'warn');
+      pushFeed('🎁', `${view.rival.name} usó un poder: ${meta.name}`);
+    }
+  }
+  // La reacción del rival flota sobre su avatar unos 2 s.
+  const reaction = view.rival?.reaction;
+  if (reaction && reaction.at !== F.rivalReactionAt && serverNow() - reaction.at < 4000) {
+    F.rivalReactionAt = reaction.at;
+    floatEmoji('rival', reaction.emoji);
+    pushFeed(reaction.emoji, `${view.rival.name} reaccionó ${reaction.emoji}`);
+  }
+  // JEFE FINAL compartido.
+  const boss = view.boss;
+  set('[data-bossbar]', (el) => { el.hidden = !boss; });
+  if (boss) {
+    if (!F.bossSeen) {
+      F.bossSeen = true;
+      F.lastBossHurtAt = serverNow();
+      warEvent('👹 ¡EL JEFE FINAL HA LLEGADO! ¡Entre los dos!', 'warn');
+      pushFeed('👹', '¡El JEFE FINAL entró! Cada acierto le baja vida');
+      sndBossDrums();
+      vibrate([60, 40, 60]);
+    }
+    set('[data-boss-hp]', (el) => { el.style.width = `${(boss.hp / boss.maxHp) * 100}%`; });
+    set('[data-boss-hpnum]', (el) => { el.textContent = `${boss.hp} HP`; });
+    set('[data-boss-dmg]', (el) => {
+      el.textContent = `Tu daño: ${boss.myDamage} · ${view.rival?.name ?? 'Rival'}: ${boss.rivalDamage}`;
+    });
+    if (F.lastBossHp !== null && boss.hp < F.lastBossHp) {
+      F.lastBossHurtAt = serverNow(); // hubo daño: el jefe está despierto
+      F.bossSleepShown = false;
+    }
+    F.lastBossHp = boss.hp;
+    // Si nadie le pega en 5 s, el jefe se aburre (una vez por silencio).
+    if (!boss.defeated && !F.bossSleepShown && serverNow() - F.lastBossHurtAt > 5000) {
+      F.bossSleepShown = true;
+      warEvent('💤 El jefe se durmió… ¡despiértalo a golpes!');
+      pushFeed('💤', 'El jefe se durmió de aburrimiento…');
+    }
+  }
+  renderPowers(view);
+}
+
+/** Banco de poderes + doble o nada: botones grandes, estado siempre claro. */
+function renderPowers(view) {
+  const box = $('[data-powers]');
+  if (!box) return;
+  const you = view.you;
+  const bank = you.powers ?? [];
+  const sig = `${bank.join(',')}|${you.shieldArmed}|${you.doubleArmed}|${you.gambleUsed}|${view.question?.qIndex}`;
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  const btn = (power) => {
+    const meta = POWER_META[power];
+    const armed = (power === 'escudo' && you.shieldArmed) || (power === 'doble' && you.doubleArmed);
+    return `<button type="button" class="pvp-power ${armed ? 'armed' : ''}" data-act="power" data-power="${power}"
+      title="${esc(meta.hint)}">${meta.icon} ${meta.name}${armed ? ' · ARMADO' : ''}</button>`;
+  };
+  const armedChip = (power) => {
+    const meta = POWER_META[power];
+    return `<span class="pvp-power armed">${meta.icon} ${meta.name} · ARMADO</span>`;
+  };
+  box.innerHTML = `
+    ${bank.length ? `<span class="pvp-powers-label">Tus poderes (ganados sabiendo):</span>${bank.map(btn).join('')}` : ''}
+    ${you.shieldArmed ? armedChip('escudo') : ''}
+    ${you.doubleArmed ? armedChip('doble') : ''}
+    ${!you.gambleUsed && view.state === 'playing'
+      ? '<button type="button" class="pvp-power gamble" data-act="gamble" title="Tu decisión: esta pregunta vale ×2 si aciertas y −50 si fallas. Una vez por partida.">🎲 DOBLE O NADA</button>'
+      : ''}`;
 }
 
 function renderQuestion(view) {
@@ -1094,22 +1378,58 @@ function renderQuestion(view) {
   if (key === S.questionKey) return;
   S.questionKey = key;
   S.currentQ = q; // la lectura al acierto la reconstruye desde aquí
-  const promptHtml = q.listen
+  const F = S.fun ?? (S.fun = freshFun());
+  F.qShownAt = Date.now(); // para tus medallas de velocidad (solo cosmético)
+  // --- Diversión: evento que EMPIEZA en esta pregunta se anuncia a lo grande.
+  if (q.event && q.event.start === q.qIndex && F.lastEventStart !== q.qIndex) {
+    F.lastEventStart = q.qIndex;
+    const meta = EVENT_META[q.event.type];
+    if (meta) {
+      warEvent(`${meta.icon} ${meta.label}`, q.event.type === 'espejo' ? 'warn' : 'good');
+      pushFeed(meta.icon, meta.label.replace(/^¡/, '').replace(/!$/, ''));
+      if (q.event.type === 'oro') sndBell();
+      else if (q.event.type === 'espejo') sndMirror();
+      else if (q.event.type === 'niebla') sndFog();
+      else if (q.event.type === 'gigante') sndGiant();
+      else if (q.event.type === 'relampago') sndBell();
+      else if (q.event.type === 'cadena') sndChain(1);
+    }
+  }
+  // Dato curioso del inglés cada 10 preguntas: al feed, sin interrumpir.
+  if (q.qIndex % 10 === 9 && F.factAt !== q.qIndex) {
+    F.factAt = q.qIndex;
+    pushFeed('💡', FUN_FACTS[Math.floor(q.qIndex / 10) % FUN_FACTS.length]);
+  }
+  const isListen = q.listen || q.fog; // la NIEBLA también es solo audio
+  const revealed = F.revealFor?.qIndex === q.qIndex ? F.revealFor.text : null;
+  const promptHtml = isListen
     ? `<button type="button" class="pvp-listen" data-act="hear" data-text="${esc(q.prompt)}">
          <span class="pvp-ear" aria-hidden="true">🔊</span> Escucha y elige<span aria-hidden="true">↻</span>
-       </button>`
-    : `<p class="pvp-prompt">${esc(q.prompt)}</p>
+       </button>
+       ${revealed ? `<p class="pvp-prompt fun-reveal">🃏 «${esc(revealed)}»</p>` : ''}`
+    : `<p class="pvp-prompt${q.mirror ? ' fun-mirror' : ''}">${esc(q.prompt)}</p>
        ${q.mode === 0 ? `<button type="button" class="pvp-hear" data-act="hear" data-text="${esc(q.prompt)}">🔊 Escuchar en inglés</button>` : ''}`;
+  const eventChip = q.event
+    ? `<p class="pvp-eventchip ${EVENT_META[q.event.type]?.cls ?? ''}">${EVENT_META[q.event.type]?.icon ?? '🎉'} ${esc(EVENT_META[q.event.type]?.label ?? '')}</p>` : '';
+  const isLast = q.qIndex === q.total - 1;
+  const hintLine = F.hintFor?.qIndex === q.qIndex
+    ? `<p class="pvp-hintline">🔍 La respuesta empieza por «${esc(F.hintFor.letter)}»</p>` : '';
+  const eliminated = new Set(q.eliminated ?? []);
   box.innerHTML = `
-    <p class="pvp-mode">ASALTO ${q.qIndex + 1} · ${MODE_LABELS[q.mode]} · ${q.qIndex + 1}/${q.total}</p>
+    <p class="pvp-mode">${isLast ? '🏁 ASALTO FINAL' : `ASALTO ${q.qIndex + 1}`} · ${q.mirror ? '🪞 ELIGE LA INCORRECTA' : MODE_LABELS[q.mode]} · ${q.qIndex + 1}/${q.total}</p>
+    ${eventChip}
+    ${isLast ? '<p class="pvp-eventchip last">🏁 ¡LA ÚLTIMA PREGUNTA!</p>' : ''}
     ${promptHtml}
+    ${hintLine}
     <div class="pvp-options">
-      ${q.options.map((opt, i) => `<button type="button" class="pvp-option" data-act="answer" data-index="${i}" data-q="${q.qIndex}">${esc(opt)}</button>`).join('')}
+      ${q.options.map((opt, i) => eliminated.has(i)
+        ? `<button type="button" class="pvp-option eliminated" disabled aria-disabled="true">${esc(opt)}</button>`
+        : `<button type="button" class="pvp-option" data-act="answer" data-index="${i}" data-q="${q.qIndex}">${esc(opt)}</button>`).join('')}
     </div>`;
   box.classList.remove('pvp-qenter'); void box.offsetWidth; box.classList.add('pvp-qenter');
   const fb = $('[data-feedback]');
   if (fb) { fb.textContent = ''; fb.className = 'pvp-feedback'; }
-  if (q.listen) speak(q.prompt);
+  if (isListen) speak(q.prompt);
 }
 
 async function answer(optionIndex, qIndex, btn) {
@@ -1164,6 +1484,71 @@ async function answer(optionIndex, qIndex, btn) {
       shakeMine(); // tu avatar tiembla al fallar
       vibrate([40, 40, 40]);
     }
+    // ================= DIVERSIÓN: tracking propio y feedback extra =====
+    {
+      const F = S.fun ?? (S.fun = freshFun());
+      const myMs = F.qShownAt ? Date.now() - F.qShownAt : 0;
+      F.myTimes.push({ ms: myMs, ok: r.ok });
+      F.myAnsweredCount++;
+      const fb2 = $('[data-feedback]');
+      // Medalla de velocidad de TU último acierto (humor amable).
+      if (r.ok && myMs > 0 && fb2) {
+        if (myMs < 1000) fb2.textContent += ' ⚡ ¡En menos de 1 s!';
+        else if (myMs > 4000) fb2.textContent += ' 🐢 Sin prisa, pero seguro.';
+      }
+      // Racha de perfectos con contador propio.
+      if (r.perfect) {
+        F.perfectStreak++;
+        F.bestPerfectStreak = Math.max(F.bestPerfectStreak, F.perfectStreak);
+        if (F.perfectStreak >= 2 && fb2) fb2.textContent += ` ⚡ Perfectos ×${F.perfectStreak}`;
+      } else F.perfectStreak = 0;
+      // Mini-objetivos de la partida (sin puntos: solo el check y el orgullo).
+      const markGoal = (id) => {
+        if (F.goals[id]) return;
+        F.goals[id] = true;
+        const li = $(`[data-goal="${id}"]`);
+        if (li) { li.textContent = li.textContent.replace('⬜', '✅'); li.classList.add('done'); }
+      };
+      if (r.combo >= 3) markGoal('streak3');
+      if (r.perfect) markGoal('perfect');
+      // Tu grito de guerra suena (en tu pantalla) al llegar a racha de 5.
+      if (r.combo === 5) {
+        const cry = savedCry();
+        if (cry) warEvent(`📣 «${cry}»`, 'good');
+      }
+      // Poderes ganados: se anuncian (y el banco se actualiza al momento).
+      if (r.powersGained?.length) {
+        for (const p of r.powersGained) {
+          const meta = POWER_META[p];
+          if (meta) pushFeed('🎁', `¡Poder ganado! ${meta.icon} ${meta.name} (ganado sabiendo)`);
+        }
+        warEvent(`🎁 ¡Poder ganado! ${POWER_META[r.powersGained[0]]?.name ?? ''}`, 'good');
+      }
+      if (S.view && r.powers) S.view.you.powers = r.powers;
+      // Escudo, ×2 y doble o nada se cuentan en el feedback.
+      if (fb2) {
+        if (r.shieldSaved) fb2.textContent = '🛡️ ¡Tu ESCUDO te salvó la racha! Sin error y sin perder el combo.';
+        if (r.doubled) fb2.textContent += ' ✖️2 ¡Tu poder ×2 se aplicó!';
+        if (r.gambled && r.gambleWon) { fb2.textContent += ' 🎲 ¡DOBLE O NADA GANADO!'; sndBell(); }
+        else if (r.gambled) { fb2.textContent = '🎲 Doble o nada perdido: −50. La valentía también se entrena.'; sndWrong(); }
+      }
+      // Sonidos de evento al resolver.
+      if (r.event === 'cadena' && r.ok) sndChain(r.chainCount ?? 1);
+      if (r.event === 'oro' && r.ok) sndBell();
+      if (r.event === 'espejo') sndMirror();
+      // JEFE FINAL: tu golpe y su caída.
+      if (r.sharedBossDefeated) {
+        warEvent('👹💥 ¡JEFE DERROTADO! ¡Entre los dos!', 'good');
+        pushFeed('👹', '¡El JEFE FINAL cayó! El bonus va al que más daño hizo');
+        sndBossFall();
+        vibrate([80, 60, 120]);
+      }
+      // Hitos sonoros de Carrera: 10, 20 y 30 respuestas.
+      if (S.view?.mode === 'race' && [10, 20, 30].includes(F.myAnsweredCount)) {
+        sndMilestone();
+        pushFeed('🏁', `¡${F.myAnsweredCount} respuestas! Hito de carrera`);
+      }
+    }
     if (S.view) { // HUD al instante, sin esperar al poll
       S.view.you.score = r.score;
       S.view.you.combo = r.combo;
@@ -1198,6 +1583,50 @@ async function answer(optionIndex, qIndex, btn) {
 }
 
 // --- Resultados --------------------------------------------------------------
+/**
+ * «Premios de papel» de la partida: insignias calculadas de datos REALES
+ * del resumen del servidor (precisión, combo, perfectos, daño al jefe,
+ * poderes) y del historial de puntajes del poll (remontadas). AMBOS
+ * jugadores se llevan las suyas: perder no significa irse con las manos
+ * vacías. Devuelve [{icon, label, who:'me'|'rival'}].
+ */
+function matchAwards(r, me, rival) {
+  const out = [];
+  const give = (icon, label, who) => out.push({ icon, label, who });
+  const acc = (p) => (p.answered >= 5 ? p.accuracy : -1);
+  if (acc(me) >= 0.7 || acc(rival) >= 0.7) {
+    if (acc(me) > acc(rival)) give('🎯', 'Francotirador', 'me');
+    else if (acc(rival) > acc(me)) give('🎯', 'Francotirador', 'rival');
+    else { give('🎯', 'Francotirador', 'me'); give('🎯', 'Francotirador', 'rival'); }
+  }
+  if (Math.max(me.bestCombo, rival.bestCombo) >= 5) {
+    if (me.bestCombo > rival.bestCombo) give('👑', 'Rey del Combo', 'me');
+    else if (rival.bestCombo > me.bestCombo) give('👑', 'Rey del Combo', 'rival');
+    else { give('👑', 'Rey del Combo', 'me'); give('👑', 'Rey del Combo', 'rival'); }
+  }
+  if (me.avgResponseMs > 0 && rival.avgResponseMs > 0) {
+    if (me.avgResponseMs < rival.avgResponseMs) give('⚡', 'Relámpago', 'me');
+    else if (rival.avgResponseMs < me.avgResponseMs) give('⚡', 'Relámpago', 'rival');
+  }
+  if (r.boss && (me.bossDamage > 0 || rival.bossDamage > 0)) {
+    if (me.bossDamage > rival.bossDamage) give('👹', 'Cazador del Jefe', 'me');
+    else if (rival.bossDamage > me.bossDamage) give('👹', 'Cazador del Jefe', 'rival');
+  }
+  if (r.winnerReason === 'suddendeath' && r.winner !== 'draw') {
+    give('💥', 'Corazón de Acero', r.winner === S.role ? 'me' : 'rival');
+  }
+  if ((me.powersUsed?.escudo ?? 0) > 0) give('🧱', 'La Muralla', 'me');
+  if ((rival.powersUsed?.escudo ?? 0) > 0) give('🧱', 'La Muralla', 'rival');
+  // «El Regreso»: el ganador llegó a ir perdiendo por 150+ según el poll.
+  const h = S.war?.history ?? [];
+  if (r.winner !== 'draw' && h.length >= 2) {
+    const winnerIsMe = r.winner === S.role;
+    const worst = Math.min(...h.map((p) => (winnerIsMe ? p.my - p.rival : p.rival - p.my)));
+    if (worst <= -150) give('🔄', 'El Regreso', winnerIsMe ? 'me' : 'rival');
+  }
+  return out;
+}
+
 function screenResults(view) {
   const r = view.results;
   const me = S.role === 'host' ? r.host : r.guest;
@@ -1230,6 +1659,32 @@ function screenResults(view) {
   };
   const phraseList = draw ? PHRASES.draw : iWon ? PHRASES.win : PHRASES.lose;
   const phrase = phraseList[(r.finishedAt ?? 0) % phraseList.length];
+  // Titulares según el GUION de la partida (Diversión): remontada, jefe
+  // cazado o debut soñado tienen su propio titular sobre el genérico.
+  const funLine = iWon && S.war?.comebackDone ? '🔄 ¡REMONTADA LEGENDARIA!'
+    : r.boss?.defeated && me.bossDamage > rival.bossDamage ? '👹 ¡CAZASTE AL JEFE FINAL!'
+    : iWon && EXP.loadHistory(localStorage).length === 0 ? '🌟 ¡DEBUT SOÑADO!'
+    : '';
+  const bossLine = r.boss ? (r.boss.defeated
+    ? `👹 ¡El JEFE FINAL cayó entre los dos! Daño → tú: ${me.bossDamage} · ${rival.name}: ${rival.bossDamage}${r.boss.bonusTo ? ` · Bonus +${r.boss.bonus} para ${r.boss.bonusTo === 'both' ? '¡los dos!' : r.boss.bonusTo === S.role ? 'ti' : rival.name}` : ''}`
+    : `👹 El jefe escapó con ${Math.max(0, r.boss.maxHp - me.bossDamage - rival.bossDamage)} HP… ¡la próxima vez cae! Daño → tú: ${me.bossDamage} · ${rival.name}: ${rival.bossDamage}`)
+    : '';
+  const awards = matchAwards(r, me, rival);
+  const awardsHtml = awards.length ? `<div class="pvp-awards">${awards.map((a) =>
+    `<span class="pvp-award ${a.who}">${a.icon} ${esc(a.label)} · ${a.who === 'me' ? 'tú' : esc(rival.name)}</span>`).join('')}</div>` : '';
+  S.funBadge = awards.find((a) => a.who === 'me')?.label ?? ''; // viaja al compartir
+  const myHitsTimes = (S.fun?.myTimes ?? []).filter((x) => x.ok).map((x) => x.ms);
+  const bestMoment = myHitsTimes.length
+    ? `⚡ Tu mejor momento: un acierto en ${(Math.min(...myHitsTimes) / 1000).toFixed(1)} s.` : '';
+  const funCompare = me.avgResponseMs > 0
+    ? (me.avgResponseMs < 1000 ? `Respondiste en ${(me.avgResponseMs / 1000).toFixed(1)} s de media: ¿eres humano? 🤖`
+      : me.avgResponseMs < 2000 ? 'Velocidad de crucero: ni un café te hizo falta. ☕'
+      : 'Con calma y buena letra: la precisión también gana partidas. 🐢')
+    : '';
+  const goalsBadge = S.fun && Object.values(S.fun.goals).every(Boolean)
+    ? '🏅 ¡Partida completa! Cumpliste los 3 mini-objetivos.' : '';
+  const perfectLine = (S.fun?.bestPerfectStreak ?? 0) >= 2
+    ? `⚡ Tu mejor racha de perfectos: ×${S.fun.bestPerfectStreak}.` : '';
   const pct = (x) => `${Math.round(x * 100)}%`;
   const secs = (ms) => ms ? `${(ms / 1000).toFixed(1)} s` : '—';
   const mistakes = me.mistakes.length ? `
@@ -1257,7 +1712,21 @@ function screenResults(view) {
     <h2 class="pvp-title" style="text-align:center">${title}</h2>
     <p class="pvp-lede" style="text-align:center">${esc(subtitle)}</p>
     ${warLine ? `<p class="pvp-warline">${warLine}</p>` : ''}
+    ${funLine ? `<p class="pvp-warline">${funLine}</p>` : ''}
     <p class="pvp-phrase" style="text-align:center">${esc(phrase)}</p>
+    ${bossLine ? `<p class="pvp-phrase" style="text-align:center">${esc(bossLine)}</p>` : ''}
+    ${awardsHtml}
+    ${bestMoment ? `<p class="pvp-expiry">${esc(bestMoment)}</p>` : ''}
+    ${perfectLine ? `<p class="pvp-expiry">${esc(perfectLine)}</p>` : ''}
+    ${funCompare ? `<p class="pvp-expiry">${esc(funCompare)}</p>` : ''}
+    ${goalsBadge ? `<p class="pvp-milestone">${goalsBadge}</p>` : ''}
+    ${!iWon && !draw ? `<div data-posebox>
+      <p class="pvp-expiry">Elige tu pose de derrota (la eliges tú: aquí nadie se burla de nadie):</p>
+      <div class="pvp-row">
+        <button type="button" class="pvp-btn secondary" data-act="pose" data-pose="drama">🎭 Dramática</button>
+        <button type="button" class="pvp-btn secondary" data-act="pose" data-pose="fun">😂 Divertida</button>
+      </div>
+    </div>` : ''}
     <div class="pvp-final">
       <div class="pvp-player${iWon ? ' winner' : ''}"><span class="pvp-avatar" aria-hidden="true">${esc(me.avatar)}</span>
         <span class="pvp-pname">${esc(me.name)} (tú)</span><div class="pvp-score">${me.score}</div></div>
@@ -1270,12 +1739,15 @@ function screenResults(view) {
       <tr><th>Aciertos</th><td>${me.hits}/${me.answered}</td><td>${rival.hits}/${rival.answered}</td></tr>
       <tr><th>Tiempo medio</th><td>${secs(me.avgResponseMs)}</td><td>${secs(rival.avgResponseMs)}</td></tr>
       <tr><th>Mejor combo</th><td>🔥 ${me.bestCombo}</td><td>🔥 ${rival.bestCombo}</td></tr>
+      <tr><th>Perfectos</th><td>⚡ ${me.perfects ?? 0}</td><td>⚡ ${rival.perfects ?? 0}</td></tr>
+      <tr><th>Poderes usados</th><td>${Object.values(me.powersUsed ?? {}).reduce((a, b) => a + b, 0)}</td><td>${Object.values(rival.powersUsed ?? {}).reduce((a, b) => a + b, 0)}</td></tr>
+      ${r.boss ? `<tr><th>Daño al JEFE</th><td>👹 ${me.bossDamage}</td><td>👹 ${rival.bossDamage}</td></tr>` : ''}
       ${isRace ? `<tr><th>Fuego máximo</th><td>🔥 ×${RACE_MULT[me.bestFire ?? 0] ?? 1}</td><td>🔥 ×${RACE_MULT[rival.bestFire ?? 0] ?? 1}</td></tr>` : ''}
     </table>
     <p class="pvp-expiry">Practicaste ${me.practiced.length} palabras y oraciones en esta ${isRace ? 'carrera' : 'partida'}.</p>
     ${!iWon && !draw ? `<button type="button" class="pvp-btn" data-act="mistakes">📚 Repasar mis errores (${me.mistakes.length})</button>` : ''}
     <button type="button" class="pvp-btn" data-act="rematch" ${view.you.rematchVote ? 'disabled' : ''}>
-      ${view.you.rematchVote ? 'Esperando la revancha de tu rival…' : '🔁 Revancha'}</button>
+      ${view.you.rematchVote ? 'Esperando la revancha de tu rival…' : iWon ? '🔁 ¡Otra, otra!' : '🔁 Revancha'}</button>
     <p class="pvp-expiry" data-rematch-status>${view.rival?.rematchVote && !view.you.rematchVote ? '¡Tu rival quiere revancha!' : ''}</p>
     ${iWon || draw ? `<button type="button" class="pvp-btn secondary" data-act="mistakes">📚 Repasar mis errores (${me.mistakes.length})</button>` : ''}
     ${mistakes}
@@ -1290,7 +1762,17 @@ function screenResults(view) {
     <button type="button" class="pvp-btn ghost" data-act="close">Volver a Time Rush</button>
     ${convert}
   </div>`, 'results', '[data-act="rematch"]');
-  if (iWon) { sndFanfare(); vibrate([60, 60, 120]); confettiBurst(margin >= 500); }
+  if (iWon) {
+    sndFanfare();
+    vibrate([60, 60, 120]);
+    // Celebración ELEGIBLE (ajuste del jugador): confeti, lluvia de las
+    // palabras que practicaste o tambores de victoria.
+    if (S.settings.celeb === 'words') wordRain(me.practiced.map((p) => p.en));
+    else if (S.settings.celeb === 'drums') { sndBossDrums(); sndFanfare(); }
+    else confettiBurst(margin >= 500);
+  }
+  // El jefe escapó y nadie lo contó aún en resultados: su frase de despedida.
+  if (r.boss && !r.boss.defeated) pushFeed('👹', 'El jefe escapó… ¡la próxima vez cae!');
 }
 
 // --- Mis batallas: historial y progreso personal (todo local) ----------------
@@ -1644,6 +2126,104 @@ function shareText() {
   return EXP.shareInviteText(mode, inviteUrl()); // texto distinto por modalidad (exp.mjs)
 }
 
+// --- Diversión: poderes, doble o nada y reacciones (el servidor valida) ----
+/** Marca un mini-objetivo como cumplido (check visual + memoria local). */
+function markGoalDone(id) {
+  const F = S.fun ?? (S.fun = freshFun());
+  if (F.goals[id]) return;
+  F.goals[id] = true;
+  const li = $(`[data-goal="${id}"]`);
+  if (li) { li.textContent = li.textContent.replace('⬜', '✅'); li.classList.add('done'); }
+}
+
+async function usePowerAction(power, btn) {
+  const meta = POWER_META[power];
+  if (!meta || !S.roomId) return;
+  btn.disabled = true;
+  try {
+    const r = await api(`/pvp-api/rooms/${S.roomId}/power`, {
+      method: 'POST', token: S.playerToken, body: { power },
+    });
+    const F = S.fun ?? (S.fun = freshFun());
+    F.powersUsed[power] = (F.powersUsed[power] ?? 0) + 1;
+    markGoalDone('power');
+    if (S.view) {
+      S.view.you.powers = r.powers;
+      if (r.question) S.view.question = r.question;
+    }
+    const fb = $('[data-feedback]');
+    if (power === 'escudo') { if (fb) { fb.textContent = '🛡️ Escudo ARMADO: tu próximo fallo no romperá tu racha.'; fb.className = 'pvp-feedback good'; } sndClickUi(); }
+    if (power === 'doble') { if (fb) { fb.textContent = '✖️2 ARMADO: tu próximo acierto vale DOBLE.'; fb.className = 'pvp-feedback good'; } sndClickUi(); }
+    if (power === 'lupa') {
+      F.hintFor = { qIndex: S.view?.question?.qIndex ?? -1, letter: r.hint };
+      S.questionKey = ''; renderQuestion(S.view); // repinta con la pista
+      if (fb) { fb.textContent = `🔍 La respuesta empieza por «${r.hint}»`; fb.className = 'pvp-feedback good'; }
+    }
+    if (power === 'cincuenta') {
+      S.questionKey = ''; renderQuestion(S.view); // repinta con las eliminadas
+      if (fb) { fb.textContent = '🎯 ¡50/50! Dos opciones falsas fuera. Ahora es entre dos.'; fb.className = 'pvp-feedback good'; }
+      sndClickUi();
+    }
+    if (power === 'comodin') {
+      F.revealFor = { qIndex: S.view?.question?.qIndex ?? -1, text: r.reveal };
+      S.questionKey = ''; renderQuestion(S.view);
+      if (fb) { fb.textContent = '🃏 Comodín: la frase, también por escrito.'; fb.className = 'pvp-feedback good'; }
+    }
+    if (power === 'segunda') {
+      S.questionKey = '';
+      S.feedbackUntil = 0;
+      renderQuestion(S.view); // la pregunta fallada, otra vez delante
+      if (fb) { fb.textContent = '⏪ Segunda oportunidad: la misma pregunta. 50 puntos si aciertas.'; fb.className = 'pvp-feedback good'; }
+      sndMirror();
+    }
+    if (S.view) updateHud(S.view);
+  } catch (e) {
+    logError(e, 'usar poder');
+    const fb = $('[data-feedback]');
+    if (fb) { fb.textContent = `${meta.icon} ${e.message}`; fb.className = 'pvp-feedback bad'; }
+  } finally {
+    if (btn.isConnected) btn.disabled = false;
+  }
+}
+
+async function gambleAction(btn) {
+  const qIndex = S.view?.question?.qIndex;
+  if (!S.roomId || qIndex == null) return;
+  btn.disabled = true;
+  try {
+    await api(`/pvp-api/rooms/${S.roomId}/gamble`, {
+      method: 'POST', token: S.playerToken, body: { qIndex },
+    });
+    if (S.view?.you) S.view.you.gambleUsed = true;
+    btn.outerHTML = '<span class="pvp-power armed">🎲 DOBLE O NADA · ACTIVADO</span>';
+    const fb = $('[data-feedback]');
+    if (fb) { fb.textContent = '🎲 ¡Doble o nada ACTIVADO en esta pregunta! Acierto ×2 · fallo −50.'; fb.className = 'pvp-feedback good'; }
+    sndBell();
+    vibrate(50);
+  } catch (e) {
+    logError(e, 'doble o nada');
+    const fb = $('[data-feedback]');
+    if (fb) { fb.textContent = `🎲 ${e.message}`; fb.className = 'pvp-feedback bad'; }
+    if (btn.isConnected) btn.disabled = false;
+  }
+}
+
+async function reactAction(emoji, btn) {
+  if (!S.roomId) return;
+  btn.disabled = true;
+  setTimeout(() => { if (btn.isConnected) btn.disabled = false; }, 3000); // enfriamiento local espejo
+  try {
+    await api(`/pvp-api/rooms/${S.roomId}/react`, {
+      method: 'POST', token: S.playerToken, body: { emoji },
+    });
+    floatEmoji('me', emoji);
+    sndHorn();
+  } catch (e) {
+    // Cooldown del servidor o sala cerrada: la reacción es adorno, no se llora por ella.
+    if (e.code !== 'reaccion_cooldown') logError(e, 'reacción');
+  }
+}
+
 async function onClick(event) {
   const btn = event.target.closest('[data-act]');
   if (!btn) return;
@@ -1658,6 +2238,30 @@ async function onClick(event) {
     } else if (act === 'settings') {
       const panel = $('[data-settings]');
       if (panel) panel.hidden = !panel.hidden;
+    } else if (act === 'set-celeb') {
+      const order = ['confetti', 'words', 'drums'];
+      const next = order[(order.indexOf(S.settings.celeb) + 1) % order.length];
+      S.settings.celeb = next;
+      saveSettings();
+      btn.innerHTML = `🎉 Celebración al ganar: <b>${{ confetti: '🎊 Confeti', words: '🔤 Lluvia de palabras', drums: '🥁 Tambores' }[next]}</b> (toca para cambiar)`;
+      sndClickUi();
+    } else if (act === 'cry-chip') {
+      const input = $('#pvpCry');
+      if (input) { input.value = btn.dataset.cry; input.focus(); }
+    } else if (act === 'power') {
+      usePowerAction(btn.dataset.power, btn);
+    } else if (act === 'gamble') {
+      gambleAction(btn);
+    } else if (act === 'react') {
+      reactAction(btn.dataset.emoji, btn);
+    } else if (act === 'pose') {
+      S.pose = btn.dataset.pose;
+      const box = $('[data-posebox]');
+      if (box) {
+        box.innerHTML = S.pose === 'drama'
+          ? '<p class="pvp-warline">🎭 Pose dramática: caíste como un héroe de telenovela. La revancha te vengará.</p>'
+          : '<p class="pvp-warline">😂 Pose divertida: te ríes, repasas y vuelves. Así se aprende.</p>';
+      }
     } else if (act.startsWith('set-')) {
       const key = { 'set-bigtext': 'bigText', 'set-calm': 'calm', 'set-cb': 'cb', 'set-vibrate': 'vibrate' }[act];
       if (key) {
@@ -1773,6 +2377,7 @@ async function onClick(event) {
           mode: r.mode, outcome: EXP.outcomeOf(r.winner, S.role),
           myScore: meR.score, rivalScore: rvR.score, rivalName: rvR.name,
           series: sessionRecord(rvR.name),
+          badge: S.funBadge || undefined, // tu premio de papel viaja en el texto
           url: `${location.origin}${location.pathname}`,
         });
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');

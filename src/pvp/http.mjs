@@ -21,8 +21,12 @@
 //   POST /pvp-api/rooms/:id/ready        (Bearer) → estado completo
 //   POST /pvp-api/rooms/:id/answer       (Bearer) {qIndex, optionIndex}
 //        → {ok, correctIndex, points, score, combo, nextQuestion, …}
+//   POST /pvp-api/rooms/:id/power        (Bearer) {power}   → usar un poder
+//   POST /pvp-api/rooms/:id/gamble       (Bearer) {qIndex}  → doble o nada
+//   POST /pvp-api/rooms/:id/react        (Bearer) {emoji}   → reacción rápida
 //   POST /pvp-api/rooms/:id/rematch      (Bearer) → estado completo
 //   POST /pvp-api/rooms/:id/leave        (Bearer) → {ok, state}
+// Crear/unirse aceptan además `cry`: el grito de guerra (opcional, ≤40).
 //
 // Seguridad:
 //   · Tokens de 32 bytes aleatorios; el motor guarda solo su hash y compara
@@ -49,6 +53,11 @@ function cleanClientKey(raw) {
 
 /** Nombre libre pero acotado; el motor lo sanea de verdad. */
 function cleanName(raw) {
+  return typeof raw === 'string' ? raw.slice(0, 60) : '';
+}
+
+/** Grito de guerra libre pero acotado; el motor lo sanea de verdad. */
+function cleanCry(raw) {
   return typeof raw === 'string' ? raw.slice(0, 60) : '';
 }
 
@@ -101,6 +110,11 @@ export function mountPvp(app, { corpus, persist, now } = {}) {
           hostHits: r.host.hits, guestHits: r.guest.hits,
           hostAnswered: r.host.answered, guestAnswered: r.guest.answered,
           hostAvgMs: r.host.avgResponseMs, guestAvgMs: r.guest.avgResponseMs,
+          // Diversión: el JEFE FINAL compartido, si llegó a entrar.
+          bossDefeated: r.boss?.defeated ?? null,
+          bossDamageHost: r.boss?.damage.host ?? 0,
+          bossDamageGuest: r.boss?.damage.guest ?? 0,
+          bossBonusTo: r.boss?.bonusTo ?? null,
         },
       };
       // Best-effort de verdad: ni await ni error visible para el jugador.
@@ -144,6 +158,7 @@ export function mountPvp(app, { corpus, persist, now } = {}) {
     return engine.createRoom(cleanName(req.body?.name), {
       clientKey: cleanClientKey(req.body?.clientKey),
       mode: typeof req.body?.mode === 'string' ? req.body.mode : undefined,
+      cry: cleanCry(req.body?.cry),
     });
   }));
 
@@ -151,7 +166,10 @@ export function mountPvp(app, { corpus, persist, now } = {}) {
 
   app.post('/pvp-api/invite/:token/join', route((req) => {
     rateLimited(req);
-    return engine.joinRoom(req.params.token, cleanName(req.body?.name), { clientKey: cleanClientKey(req.body?.clientKey) });
+    return engine.joinRoom(req.params.token, cleanName(req.body?.name), {
+      clientKey: cleanClientKey(req.body?.clientKey),
+      cry: cleanCry(req.body?.cry),
+    });
   }));
 
   // --- Sala (requiere el token temporal del jugador) ------------------------
@@ -159,6 +177,13 @@ export function mountPvp(app, { corpus, persist, now } = {}) {
   app.post('/pvp-api/rooms/:id/ready', route((req) => engine.setReady(req.params.id, bearer(req))));
   app.post('/pvp-api/rooms/:id/answer', route((req) =>
     engine.answer(req.params.id, bearer(req), req.body?.qIndex, req.body?.optionIndex)));
+  // Diversión: poderes, doble o nada y reacciones (todo lo valida el motor).
+  app.post('/pvp-api/rooms/:id/power', route((req) =>
+    engine.usePower(req.params.id, bearer(req), req.body?.power)));
+  app.post('/pvp-api/rooms/:id/gamble', route((req) =>
+    engine.gamble(req.params.id, bearer(req), req.body?.qIndex)));
+  app.post('/pvp-api/rooms/:id/react', route((req) =>
+    engine.react(req.params.id, bearer(req), req.body?.emoji)));
   app.post('/pvp-api/rooms/:id/rematch', route((req) => engine.voteRematch(req.params.id, bearer(req))));
   app.post('/pvp-api/rooms/:id/leave', route((req) => engine.leave(req.params.id, bearer(req))));
 
