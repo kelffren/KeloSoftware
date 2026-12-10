@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "task": "20261210-muse-kelffren-animado-01",
+  "seq": 1,
+  "time": "2026-12-10T06:19:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/kelffren-animado-reacciones",
+  "base": "7b8498a48c98c91f8308b755bf7b3d83fa0bf4fb",
+  "summary": "Orden del fundador (2026-12-10 01:13 EST): el personaje 3D de los 2 juegos debe estar ANIMADO de verdad y reaccionar a lo que hace el participante — no una foto moviéndose con CSS. Este trabajo SUSTITUYE al anterior de solo cambiar fotos (cancelado). Se integran los clips ya generados desde las expresiones oficiales (idle/celebra/piensa/apura, H.264 720×960, 4,0 s) transcodificados a web (480×640, 24 fps, sin audio, faststart) en site/assets/, con una máquina de reacciones por eventos reales en Word Rush (site/word-rush/index.html) y Time Rush (site/academy/time-rush/, módulo nuevo kelffren.mjs): pregunta/escucha → piensa, acierto → celebra (combo ≥3 lo mantiene), fallo/timeout → anima, últimos ~25% del reloj o chip «Con presión» → apura, resultado/victoria → celebra, sin victoria → anima, sin interacción → idle. El clip de anima NO existe (falló 2 veces en el servidor de video): el estado de fallo usa kelffren-anima.webp como póster vivo y el código queda preparado para enchufar kelffren-anima.mp4 con la misma convención.",
+  "paths": [
+    "site/assets/kelffren-idle.mp4",
+    "site/assets/kelffren-celebra.mp4",
+    "site/assets/kelffren-piensa.mp4",
+    "site/assets/kelffren-apura.mp4",
+    "site/assets/kelffren-anima.webp",
+    "site/assets/kelffren-celebra.webp",
+    "site/assets/kelffren-piensa.webp",
+    "site/assets/kelffren-apura.webp",
+    "site/word-rush/index.html",
+    "site/academy/time-rush/kelffren.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/ui-apple.css",
+    "tests/kelffren-reacciones.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-kelffren-animado-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [
+    {
+      "command": "ffprobe de los 4 clips originales (animaciones-juegos/)",
+      "result": "PASS",
+      "evidence": "SHA-256 coinciden con los declarados por el fundador (idle 2eb248d6…, celebra eb1f562b…, piensa cb3e56a6…, apura 6c0be2eb…); anima.webp 4cc5d480…"
+    },
+    {
+      "command": "ffmpeg transcodificación web + ffprobe de salida",
+      "result": "PASS",
+      "evidence": "480×640, 24 fps, H.264 yuv420p, sin pista de audio, faststart, duración 4,000 s exacta en los 4: idle 101.566 B, celebra 199.715 B, piensa 78.122 B, apura 174.900 B (objetivo <1 MB cumplido con margen)"
+    },
+    {
+      "command": "Revisión de PR abiertos y base",
+      "result": "PASS",
+      "evidence": "main en 7b8498a (merge del PR #193); ningún PR abierto toca site/word-rush ni el compañero de Time Rush; la rama agent/muse/time-rush-carrera-01 trabaja en src/pvp y pvp.mjs, fuera de este alcance"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-time-rush-audio-avatar-01/0003"
+  ],
+  "next": "Subir assets web con SHA verificados, integrar la máquina de reacciones en ambos juegos, correr tests de Time Rush (41/41) y arneses de reacciones, registrar FINISH y abrir PR sin mergear."
+}
