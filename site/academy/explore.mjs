@@ -59,10 +59,11 @@ const LIBRARY = Object.freeze([
   ['portada-escucha.webp','El secreto del inglés rápido','Recurso de escucha'],
 ]);
 
-export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary}){
+export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMine}){
   const page=el('div',undefined,'ac-explore');box.append(page);
   page.append(el('h1','Explorar','ac-title'),el('p','Tres sitios. Elige uno.','ac-lead'));
   const rows=[
+    insetRow({title:'Mis cursos',sub:'Tus cursos, organizados',iconName:'cap',onClick:onMine}),
     insetRow({title:'Cursos',sub:'Lecciones y formación',iconName:'book-open',onClick:onCourses}),
     insetRow({title:'Biblioteca',sub:'Libros, guías y escucha',iconName:'book-open',onClick:onLibrary}),
     insetRow({title:'Ciudadanía',sub:'128 preguntas',iconName:'book-open',href:'./ciudadania/'}),
