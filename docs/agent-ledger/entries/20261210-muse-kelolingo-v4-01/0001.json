@@ -1,0 +1,33 @@
+{
+  "task": "20261210-muse-kelolingo-v4-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-v4-01",
+  "base": "bfad2e2d63a4abc8c4485f23a23e54b62ebf54ad",
+  "summary": "KeloLingo v4 fusionada sobre main actual (bfad2e2): iconos SVG propios, 14 sonidos, animaciones/confeti/count-up, conservando pasada UX ux-1 y Memoria 89 rondas",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/lingo/icons.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "site/lingo/sounds.mjs",
+    "tests/kelolingo-v4.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelolingo-v4-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelolingo-completo-01",
+    "20261210-muse-kelolingo-loop-01"
+  ],
+  "next": "Subir fusión a site/lingo/, abrir PR, mergear y verificar blobs post-merge + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T08:08:39.000Z",
+  "previous": null
+}
