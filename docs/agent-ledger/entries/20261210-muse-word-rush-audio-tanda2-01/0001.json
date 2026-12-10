@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261210-muse-word-rush-audio-tanda2-01",
+  "seq": 1,
+  "time": "2026-12-10T04:07:00Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/word-rush-audio-tanda2",
+  "base": "f056884252e9a62a20b0499820f016163bdaa2ec",
+  "summary": "Tanda 2 de audios de la KELO Audio Library (site/kelo-audio/): generar los 4 audios (EN Aria natural/lenta/frase + ES significado) de las siguientes 200 palabras pending en orden de rango NGSL-Spoken 1.2 (rangos 201-405), 800 MP3 nuevos, y actualizar manifest.json a 408 palabras completas / 313 pending. Sin tocar fichas (words-data.js) ni la lógica del juego.",
+  "paths": [
+    "site/kelo-audio/en/",
+    "site/kelo-audio/es/",
+    "site/kelo-audio/manifest.json",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-word-rush-audio-tanda2-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261209-muse-word-rush-721-audio-library-01/0002"
+  ],
+  "next": "Generar 800 MP3 con las mismas voces y formato de la tanda 1, subirlos, actualizar manifiesto, PR, merge y verificación en vivo."
+}
