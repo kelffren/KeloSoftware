@@ -168,22 +168,33 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
    el formulario (onclick en el propio enlace, en #welcome). Huella
    vertical ~31,6px frente a los ~40,2px de la píldora: la tarjeta de
    acceso no baja — sube ~9px más. width:auto anula el ancho de columna
-   de «#welcome.hero>*» a igual especificidad por ir después aquí. */
+   de «#welcome.hero>*» a igual especificidad por ir después aquí.
+   Corrección posterior del fundador (2026-12-10): «ponle una respiración
+   a desliza para entrar, como invitando inconscientemente a ser
+   pulsado». La señal COMPLETA (texto + chevrones, como un solo elemento)
+   respira: kelo-hint-breathe en vaivén lento de 3,8s ease-in-out —
+   ritmo de respiración humana en reposo — con escala 1→1,03 y opacidad
+   .78→1, transform-origin en su centro. Es el ÚNICO movimiento
+   perceptible: la deriva del chevrones (kelo-hint-drift) se retira para
+   no sumar dos movimientos. Nada de pulsos rápidos ni brillos: premium
+   y calmada. Con reduced-motion queda totalmente quieta. La huella
+   vertical no cambia: la tarjeta de acceso ni sube ni baja. */
 #welcome .kelo-scroll-hint{
   width:auto;display:inline-flex;flex-direction:column;align-items:center;gap:1px;align-self:center;
   margin:0 auto 2px;padding:0 10px;
   background:none;border:none;box-shadow:none;
   color:#5B6472;font-size:12.5px;font-weight:500;letter-spacing:.04em;line-height:1.25;
   text-decoration:none;cursor:pointer;
+  transform-origin:center;
+  animation:kelo-hint-breathe 3.8s ease-in-out infinite alternate;
 }
 #welcome .kelo-scroll-hint svg{
   width:13px;height:13px;stroke:rgba(14,145,165,.55);fill:none;stroke-width:2;
   stroke-linecap:round;stroke-linejoin:round;flex:none;
-  animation:kelo-hint-drift 2.4s ease-in-out infinite alternate;
 }
-@keyframes kelo-hint-drift{from{transform:translateY(0);opacity:.55}to{transform:translateY(4px);opacity:1}}
+@keyframes kelo-hint-breathe{from{transform:scale(1);opacity:.78}to{transform:scale(1.03);opacity:1}}
 @media (prefers-reduced-motion:reduce){
-  #welcome .kelo-scroll-hint svg{animation:none}
+  #welcome .kelo-scroll-hint{animation:none}
 }
 
 /* Tarjeta de acceso: blanca, muy redondeada, sombra suave. El formulario y
