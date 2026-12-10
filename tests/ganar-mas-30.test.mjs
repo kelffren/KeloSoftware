@@ -3,7 +3,7 @@
 // voz construida con las frases del día, examen válido y palabras clave que aparecen en las frases (nada suelto).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAYS, MILESTONES, VOICE_PASS, SRS_INTERVALS, normalizeWords, shouldKnow, voiceScore, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, currentDay, dueCards, PLAN_KEY, personalizeDay, examQuestions } from '../site/academy/ganar-mas-days.mjs';
+import { DAYS, MILESTONES, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, SRS_INTERVALS, normalizeWords, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, currentDay, dueCards, PLAN_KEY, personalizeDay, examQuestions } from '../site/academy/ganar-mas-days.mjs';
 
 test('30 days, in order, each one complete and playable', () => {
   assert.equal(DAYS.length, 30);
@@ -68,6 +68,39 @@ test('voiceScore: words mode rewards the real phrase, punishes silence and mumbl
   assert.ok(audio.mode === 'audio' && audio.score >= VOICE_PASS && audio.score <= 85, 'audio fallback is capped and honest');
   assert.ok(voiceScore({ target, seconds: 2.9, rms: 0.001, silence: 0.95 }).score < 30, 'noise/silence does not pass');
   assert.equal(voiceScore({ target: '' }).score, 0);
+});
+
+test('voiceScore v2 (calibración del fundador): un profesor justo, no un juez de ortografía', () => {
+  const target = 'Hello! How can I help you today?';
+  assert.equal(VOICE_PASS, 50, 'umbral afinado: 50, no 70');
+  // Acento hispano que el reconocedor oye «mal» ya no hunde el puntaje: crédito por sonido y por edición.
+  assert.ok(voiceScore({ transcript: 'jelo how can i help you today', target, seconds: 3.2 }).score >= 90, '«jelo» por «hello» pasa holgado');
+  // Contracciones equivalentes: decir I'm contra un objetivo con I am compara igual.
+  assert.equal(voiceScore({ transcript: "my name is alex i'm from the dominican republic", target: 'My name is Alex. I am from the Dominican Republic.', seconds: 4 }).score, 100);
+  // El caso real del fundador: iPhone sin transcripción, medido EN VIVO — bien dicha con pausas o voz suave pasa.
+  const liveOk = voiceScore({ target, seconds: 4.5, rms: 0.05, silence: 0.45, metrics: 'live' });
+  assert.ok(liveOk.mode === 'audio' && liveOk.score >= VOICE_PASS && liveOk.validVoice, 'bien dicha despacio pasa en modo audio');
+  assert.ok(voiceScore({ target, seconds: 3.4, rms: 0.010, silence: 0.3, metrics: 'live' }).score >= VOICE_PASS, 'voz suave también pasa');
+  // Sin medición posible: beneficio de la duda SOLO con grabación real; el silencio comprimido no pasa.
+  assert.ok(voiceScore({ target, seconds: 3.2, metrics: 'none', blobBytes: 52000 }).score >= VOICE_PASS);
+  const noneSilence = voiceScore({ target, seconds: 3.2, metrics: 'none', blobBytes: 900 });
+  assert.ok(noneSilence.score < VOICE_PASS && !noneSilence.validVoice, 'silencio no pasa ni cuenta como intento');
+  // Lo que debe seguir bajo: otra frase, una palabra suelta, silencio y ruido.
+  assert.ok(voiceScore({ transcript: 'the weather is nice in new york', target, seconds: 3 }).score < 20, 'otra frase no pasa');
+  const partial = voiceScore({ transcript: 'hello how can i', target, seconds: 2 });
+  assert.ok(partial.score >= 40 && partial.score <= 65, 'la mitad de la frase queda CERCA del umbral, no en el suelo');
+  const silenceLive = voiceScore({ target, seconds: 3, rms: 0.001, silence: 0.97, metrics: 'live' });
+  assert.ok(silenceLive.score < VOICE_PASS && !silenceLive.validVoice, 'silencio en vivo: bajo y sin intento válido');
+  assert.ok(!voiceScore({ target, seconds: 3, rms: 0.002, silence: 0.9, metrics: 'live' }).validVoice, 'ruido no cuenta como intento');
+});
+
+test('regla de los 2 fallos: con voz detectada se pasa con ayuda; sin voz, nunca', () => {
+  assert.equal(VOICE_ATTEMPTS_TO_PASS, 2);
+  assert.equal(voiceAttemptOutcome({ score: 80, validVoice: true, attempts: 1 }), 'pass');
+  assert.equal(voiceAttemptOutcome({ score: 20, validVoice: true, attempts: 1 }), 'retry');
+  assert.equal(voiceAttemptOutcome({ score: 20, validVoice: true, attempts: 2 }), 'assisted');
+  assert.equal(voiceAttemptOutcome({ score: 5, validVoice: false, attempts: 9 }), 'retry', 'el silencio no desbloquea ni a los 9 intentos');
+  assert.equal(voiceAttemptOutcome({ score: 49, validVoice: true, attempts: 3 }), 'assisted');
 });
 
 test('adaptive pressure: fast correct tightens a little, errors give air, always bounded', () => {

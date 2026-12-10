@@ -2,7 +2,10 @@
 // Qué hace: convierte un día de ganar-mas-days.mjs en una experiencia jugable de principio a fin, sin tramos muertos:
 //   1 HOOK (la escena de hoy + panel «ya deberías saber») → 2 ESCUCHA (frases con audio, normal y lento) →
 //   3 DECIDE (decisión de la escena contra el reloj, presión adaptativa) → 4 HABLA (repetición en voz alta
-//   OBLIGATORIA: grabación 100% local en el dispositivo, puntaje aproximado 0–100, umbral 70 para avanzar) →
+//   OBLIGATORIA: grabación 100% local en el dispositivo, puntaje aproximado 0–100 afinado v2 — umbral 50 y,
+//   a los 2 fallos CON VOZ detectada en la misma frase, pase con ayuda: la frase queda en repaso SRS
+//   prioritario. La voz se mide EN VIVO durante la grabación (iOS Safari no da transcripción ni decodifica
+//   siempre el blob: la v1 caía a «silencio» por defecto y no dejaba pasar a nadie) →
 //   5 EXAMEN (recuperación sin apuntes) → 6 RESULTADO (XP con conteo animado, celebración sobria y tarjetas SRS).
 // Modo 'review': repaso SRS de un día ya hecho (escuchar su frase clave + repetirla en voz alta) que marca la
 // tarjeta como repasada. Entradas: (box, {day, storage, mode, onExit, onDone}). Salida: función dispose() que
@@ -14,7 +17,7 @@
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
 import { playSpeech, unlockAudio } from '../shared/kelo-visual/src/speech.js';
 import { sfx } from './sfx.mjs';
-import { DAYS, VOICE_PASS, shouldKnow, voiceScore, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs';
+import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=voz-2';
 
 /** Baraja índices (Fisher-Yates): la respuesta correcta nunca vive en una posición predecible. */
 function shuffledIdx(len) {
@@ -271,15 +274,47 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     card.append(privacy);
     const recBtn = btn(undefined, null, 'gm30-rec');
     recBtn.append(icon('mic', 22), el('span', 'Grabar mi voz'));
-    const status = el('p', 'Cuando estés listo, toca grabar y di la frase completa.', 'gm30-rec-status');
+    const status = el('p', 'Cuando estés listo, toca grabar y di la frase completa. Regla justa: con ' + VOICE_PASS + ' pasas; y si lo intentas ' + VOICE_ATTEMPTS_TO_PASS + ' veces hablando sin llegar, pasas igual y la frase queda en tu repaso para pulirla.', 'gm30-rec-status');
     status.setAttribute('role', 'status');
     const result = el('div', undefined, 'gm30-voice-result'); result.hidden = true;
     const go = cta(isReview ? 'Terminar el repaso' : 'Al examen, sin apuntes', () => isReview ? completeDay(true) : stepExam());
     go.disabled = true; go.classList.add('is-off');
     let recording = false, chunks = [], startedAt = 0, transcript = null;
-
+    /* Medición EN VIVO de la voz (v2): un AnalyserNode escucha el micrófono MIENTRAS graba y guarda el RMS
+     * cada 100 ms. Es la única medición fiable en iPhone: Safari no expone reconocimiento de voz a la web y
+     * decodeAudioData suele fallar con el blob que graba su MediaRecorder — la v1, al fallar, puntuaba con
+     * rms=0/silencio=1 por defecto y una frase bien dicha recibía 6/100. Nada de esto sale del dispositivo. */
+    let liveSamples = null, liveCtx = null;
+    function startLiveMeter(stream) {
+      liveSamples = null;
+      try {
+        const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+        liveCtx = new AC();
+        liveCtx.resume?.();
+        const src = liveCtx.createMediaStreamSource(stream);
+        const an = liveCtx.createAnalyser(); an.fftSize = 512;
+        src.connect(an);
+        const buf = new Float32Array(an.fftSize);
+        const samples = [];
+        every(() => {
+          if (!recording) return;
+          an.getFloatTimeDomainData(buf);
+          let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+          samples.push(Math.sqrt(sum / buf.length));
+        }, 100);
+        liveSamples = samples;
+      } catch { liveSamples = null; /* sin medidor en vivo: se intenta decodificar, y si no, metrics:'none' */ }
+    }
+    function liveMetrics() {
+      if (!liveSamples || !liveSamples.length) return null;
+      let sumSq = 0, quiet = 0;
+      for (const s of liveSamples) { sumSq += s * s; if (s < 0.012) quiet++; }
+      return { rms: Math.sqrt(sumSq / liveSamples.length), silence: quiet / liveSamples.length, metrics: 'live' };
+    }
     async function analyze(blob, seconds) {
-      let rms = 0, silence = 1;
+      const live = liveMetrics();
+      if (live) return voiceScore({ transcript, target, seconds, ...live, blobBytes: blob.size });
+      let rms = 0, silence = 1, measured = false;
       try {
         const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
         const ctx = new AC();
@@ -290,26 +325,47 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         let counted = 0;
         for (let i = 0; i < data.length; i += step) { const v = Math.abs(data[i]); sum += v * v; if (v < 0.012) quiet++; counted++; }
         rms = Math.sqrt(sum / Math.max(1, counted)); silence = quiet / Math.max(1, counted);
+        measured = counted > 0;
         ctx.close?.();
-      } catch { /* sin decodificación: el puntaje cae al respaldo por duración */ }
-      return voiceScore({ transcript, target, seconds, rms, silence });
+      } catch { measured = false; }
+      /* Si no se pudo medir NADA, no se finge silencio: voiceScore aplica el beneficio de la duda acotado. */
+      if (!measured) return voiceScore({ transcript, target, seconds, metrics: 'none', blobBytes: blob.size });
+      return voiceScore({ transcript, target, seconds, rms, silence, metrics: 'decode', blobBytes: blob.size });
     }
     function showScore(res, url) {
       result.hidden = false; result.replaceChildren();
       const pct = res.score;
-      const ring = el('div', undefined, 'gm30-score' + (pct >= VOICE_PASS ? ' pass' : ' fail'));
+      /* Intentos por frase, persistidos en el plan: solo cuentan los intentos CON VOZ detectada (hablar bajito
+       * o con acento cuenta; el silencio y el ruido puro, no — no se puede «pasar» sin decir nada). */
+      const prev = plan.days[d.n] || {};
+      const attempts = (prev.voiceTries || 0) + (res.validVoice ? 1 : 0);
+      const outcome = voiceAttemptOutcome({ score: pct, validVoice: res.validVoice, attempts });
+      const passed = outcome !== 'retry';
+      const ring = el('div', undefined, 'gm30-score' + (passed ? ' pass' : ' fail'));
       ring.append(el('strong', String(pct)), el('span', '/ 100'));
       result.append(ring);
-      const note = el('p', pct >= VOICE_PASS
-        ? '¡Se te entiende! Puntaje aproximado ' + (res.mode === 'words' ? 'por las palabras que tu equipo reconoció' : 'por tu audio: duración, claridad y ritmo') + '.'
-        : 'Te falta un poco: necesitas ' + VOICE_PASS + '. ' + (res.mode === 'words' && res.missing.length ? 'Repite estas palabras: ' + res.missing.join(', ') + '.' : 'Escucha el modelo lento y dilo completo, con voz clara.'), 'gm30-score-note');
-      result.append(note);
+      let noteText;
+      if (outcome === 'pass') noteText = '¡Se te entiende! Puntaje aproximado ' + (res.mode === 'words' ? 'por las palabras que tu equipo reconoció' : 'por tu audio: duración, claridad y ritmo') + '.';
+      else if (outcome === 'assisted') noteText = 'Pasas por constancia: lo intentaste ' + attempts + ' veces hablando, y eso también es aprender. Esta frase queda en tu repaso, con prioridad, para pulirla. Sigue.';
+      else noteText = 'Te falta un poco: necesitas ' + VOICE_PASS + '. ' + (res.mode === 'words' && res.missing.length ? 'Repite estas palabras: ' + res.missing.join(', ') + '. ' : 'Escucha el modelo lento y dilo completo, con voz clara. ') + (res.validVoice ? 'Si lo intentas una vez más hablando, pasas igual y la frase queda en tu repaso.' : 'Ojo: no detecté tu voz (silencio o ruido no cuentan como intento).');
+      result.append(el('p', noteText, 'gm30-score-note'));
       if (url) { const a = el('audio'); a.controls = true; a.src = url; a.className = 'gm30-audio'; result.append(el('p', 'Escúchate (solo existe en tu equipo):', 'gm30-mini'), a); }
-      if (pct >= VOICE_PASS) {
+      const dayRec = { ...prev, voiceTries: attempts };
+      if (res.validVoice) dayRec.voiceLast = pct;
+      if (outcome === 'pass') dayRec.voice = Math.max(prev.voice || 0, pct);
+      if (outcome === 'assisted') {
+        dayRec.voice = Math.max(prev.voice || 0, pct);
+        dayRec.voiceAssisted = true;
+        /* La frase pasa CON AYUDA: su tarjeta SRS entra ya, con prioridad y vencimiento cercano (+1 día). */
+        const due = Math.min(30, d.n + 1);
+        const existing = plan.cards.find(c => c.day === d.n && c.due === due && !c.done);
+        if (existing) existing.priority = true;
+        else plan.cards.push({ day: d.n, due, done: false, priority: true });
+      }
+      plan.days[d.n] = dayRec;
+      writePlan(storage, plan);
+      if (passed) {
         go.disabled = false; go.classList.remove('is-off');
-        const prev = plan.days[d.n] || {};
-        plan.days[d.n] = { ...prev, voice: Math.max(prev.voice || 0, pct) };
-        writePlan(storage, plan);
         sfx('kelo.sfx.correct');
       } else sfx('kelo.sfx.wrong');
     }
@@ -324,6 +380,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
         recorder.onstop = async () => {
           recording = false;
+          try { liveCtx?.close?.(); } catch {} liveCtx = null;
           recBtn.classList.remove('recording');
           recBtn.querySelector('span').textContent = 'Grabar otra vez';
           stream?.getTracks?.().forEach(t => t.stop()); stream = null;
@@ -346,6 +403,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         } catch { recog = null; }
       }
       recording = true; startedAt = Date.now();
+      startLiveMeter(stream);
       status.classList.remove('error');
       recBtn.classList.add('recording');
       recBtn.querySelector('span').textContent = 'Grabando… toca para parar';

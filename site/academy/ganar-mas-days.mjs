@@ -11,8 +11,12 @@
 
 /** Clave propia del plan de 30 días (días hechos, XP, puntajes de voz, tarjetas SRS y ritmo de presión). */
 export const PLAN_KEY = 'kelo-ganar-mas-v2';
-/** Puntaje de voz mínimo (0–100, aproximado y local) para desbloquear el paso de examen del día. */
-export const VOICE_PASS = 70;
+/** Puntaje de voz mínimo (0–100, aproximado y local) para desbloquear el paso de examen del día.
+ *  Calibración 2026-12-10 (corrección del fundador: «no me deja pasar»): bajó de 70 a 50 — ver voiceScore. */
+export const VOICE_PASS = 50;
+/** Intentos CON VOZ DETECTADA tras los cuales el paso de voz deja pasar igual («pasada con ayuda»): la frase
+ *  queda marcada y su tarjeta SRS entra con prioridad. El silencio/ruido no cuenta como intento válido. */
+export const VOICE_ATTEMPTS_TO_PASS = 2;
 /** Intervalos SRS en días tras completar un día: el repaso vuelve el día +1, +3, +7 y +14 (práctica distribuida). */
 export const SRS_INTERVALS = Object.freeze([1, 3, 7, 14]);
 
@@ -484,36 +488,151 @@ export function examQuestions(day, resolveDay = (n) => DAYS[n - 1]) {
   return qs;
 }
 
-/** Normaliza texto para comparar voz: minúsculas, sin puntuación, espacios simples. */
-export const normalizeWords = s => String(s || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+/* ——— Comparación de voz v2 (calibración 2026-12-10, corrección del fundador) ———
+ * Causa raíz del «no me deja pasar» (medida, no a ojo):
+ *  1) iOS Safari NO expone SpeechRecognition/webkitSpeechRecognition → en el iPhone nunca hay transcripción
+ *     y TODO caía al respaldo por audio, mucho más estricto.
+ *  2) Ese respaldo castigaba el habla natural de un alumno: bien dicha en 4,5 s con pausas daba 58 (< 70) y
+ *     con voz suave 47; si decodeAudioData fallaba con el blob de Safari, rms/silence quedaban en sus valores
+ *     «silencio» por defecto y la MISMA frase bien dicha daba 6.
+ *  3) El modo palabras comparaba exacto: «jelo» por «hello» o «i'm» contra «i am» contaban como fallo total.
+ * La v2 puntúa como un profesor justo: normalización fuerte, crédito difuso por palabra (distancia de edición
+ * y equivalencias fonéticas del acento hispano), crédito parcial real, y en modo audio mide la voz EN VIVO
+ * durante la grabación (el reproductor pasa metrics:'live'), con meseta de duración ancha y techo honesto 85. */
+
+/** Contracciones equivalentes: lo dicho y lo escrito deben comparar igual (I'm = I am, gonna = going to…). */
+const CONTRACTIONS = Object.freeze({
+  "i'm": ['i', 'am'], "you're": ['you', 'are'], "we're": ['we', 'are'], "they're": ['they', 'are'],
+  "he's": ['he', 'is'], "she's": ['she', 'is'], "it's": ['it', 'is'], "that's": ['that', 'is'],
+  "what's": ['what', 'is'], "there's": ['there', 'is'], "here's": ['here', 'is'],
+  "don't": ['do', 'not'], "doesn't": ['does', 'not'], "didn't": ['did', 'not'], "can't": ['can', 'not'],
+  "couldn't": ['could', 'not'], "won't": ['will', 'not'], "wouldn't": ['would', 'not'],
+  "isn't": ['is', 'not'], "aren't": ['are', 'not'], "wasn't": ['was', 'not'], "weren't": ['were', 'not'],
+  "haven't": ['have', 'not'], "hasn't": ['has', 'not'],
+  "i've": ['i', 'have'], "we've": ['we', 'have'], "you've": ['you', 'have'],
+  "i'll": ['i', 'will'], "you'll": ['you', 'will'], "we'll": ['we', 'will'],
+  "i'd": ['i', 'would'], "you'd": ['you', 'would'], "let's": ['let', 'us'],
+  'gonna': ['going', 'to'], 'wanna': ['want', 'to'], 'gotta': ['got', 'to'],
+});
+/** Palabra de número ↔ cifra: «twenty five» y «25» son la misma palabra dicha. */
+const NUMBER_WORDS = Object.freeze({ zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 });
+const numberToWords = (n) => {
+  const under20 = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  if (n < 20) return [under20[n]];
+  if (n < 100) return n % 10 ? [tens[Math.floor(n / 10)], under20[n % 10]] : [tens[n / 10]];
+  if (n < 1000) return [under20[Math.floor(n / 100)], 'hundred', ...(n % 100 ? numberToWords(n % 100) : [])];
+  return [String(n)];
+};
+
+/** Normaliza texto para comparar voz: minúsculas, sin puntuación, contracciones expandidas y cifras en palabra. */
+export function normalizeWords(s) {
+  const raw = String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+  const out = [];
+  for (const tok of raw) {
+    if (CONTRACTIONS[tok]) { out.push(...CONTRACTIONS[tok]); continue; }
+    const bare = tok.replace(/'/g, '');
+    if (/^\d+$/.test(bare)) { out.push(...numberToWords(Number(bare))); continue; }
+    out.push(bare);
+  }
+  return out;
+}
+
+/** Distancia de edición (Levenshtein) acotada: para el crédito difuso por palabra. */
+function editDistance(a, b) {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** Clave de sonido «a oído hispano»: iguala lo que un hispanohablante dice y un reconocedor suele oír —
+ *  b/v, th aproximada, ph→f, h inicial que cae («hello»≈«jelo» a oído del ASR), letras dobles y -ed final débil. */
+function soundKey(w) {
+  let k = String(w || '').replace(/[^a-z]/g, '');
+  k = k.replace(/ph/g, 'f').replace(/v/g, 'b').replace(/th/g, 't').replace(/z/g, 's').replace(/qu/g, 'k');
+  if (k.startsWith('j')) k = 'h' + k.slice(1);
+  k = k.replace(/^h/, '').replace(/(.)\1+/g, '$1');
+  if (k.length > 4 && k.endsWith('ed')) k = k.slice(0, -2);
+  return k;
+}
+
+/** Crédito 0–1 de UNA palabra objetivo contra una dicha: exacta 1 · mismo sonido 0,85 · casi (edición ≤1) 0,7 ·
+ *  parecida en palabra larga (edición ≤2) 0,5 · otra cosa 0. Las palabras cortas (<3) exigen exactitud. */
+function wordCredit(want, got) {
+  if (want === got) return 1;
+  if (want.length < 3 || got.length < 2) return 0;
+  if (soundKey(want) === soundKey(got)) return 0.85;
+  const dist = editDistance(want, got);
+  if (dist <= 1) return 0.7;
+  if (dist <= 2 && want.length >= 6) return 0.5;
+  return 0;
+}
 
 /**
- * Puntaje de voz APROXIMADO y 100% local (nunca sale del dispositivo).
- * Con transcripción (reconocimiento del propio dispositivo/navegador): manda la coincidencia de palabras.
- * Sin transcripción: respaldo honesto con métricas del audio grabado (duración frente a la esperada, energía
- * estable y silencio) con techo de 85, porque sin palabras no se puede certificar pronunciación.
- * Entrada: {transcript, target, seconds, rms, silence} → {score, mode, hits, missing}.
+ * Puntaje de voz APROXIMADO y 100% local (nunca sale del dispositivo). Devuelve también validVoice: si en el
+ * intento se detectó voz real (palabras reconocidas o energía/ritmo de voz), para la regla de los 2 fallos.
+ * · Modo 'words' (hay transcripción del propio dispositivo): crédito difuso por palabra + completitud.
+ * · Modo 'audio' (sin transcripción — el caso normal en iPhone): duración en meseta ancha frente a la esperada,
+ *   fracción con voz y energía, medidos EN VIVO por el reproductor (metrics:'live'); techo 85 por honestidad.
+ * · Modo 'audio' con metrics:'none' (el equipo no pudo medir nada): beneficio de la duda acotado — solo si la
+ *   grabación dura lo razonable y trae datos reales (bytes/s), porque un silencio «de la longitud correcta»
+ *   no debe pasar ni siquiera aquí; si no, puntaje bajo.
+ * Entrada: {transcript, target, seconds, rms, silence, metrics, blobBytes} → {score, mode, hits, missing, validVoice}.
  */
-export function voiceScore({ transcript, target, seconds = 0, rms = 0, silence = 1 } = {}) {
+export function voiceScore({ transcript, target, seconds = 0, rms = 0, silence = 1, metrics = 'decode', blobBytes = 0 } = {}) {
   const want = normalizeWords(target);
-  if (!want.length) return { score: 0, mode: 'none', hits: [], missing: [] };
+  if (!want.length) return { score: 0, mode: 'none', hits: [], missing: [], validVoice: false };
   if (transcript != null && String(transcript).trim()) {
-    const got = normalizeWords(transcript), pool = [...got], hits = [], missing = [];
-    for (const w of want) { const i = pool.indexOf(w); if (i >= 0) { hits.push(w); pool.splice(i, 1); } else missing.push(w); }
-    const acc = hits.length / want.length;
-    const tooShort = seconds > 0 && seconds < want.length * 0.18; // dijo las palabras pero a la carrera, casi sin articular
-    const score = Math.max(0, Math.min(100, Math.round(acc * 92 + (tooShort ? 0 : 8))));
-    return { score, mode: 'words', hits, missing };
+    const got = normalizeWords(transcript), pool = got.map((w, idx) => ({ w, idx, used: false }));
+    const hits = [], missing = [];
+    let credit = 0;
+    for (const w of want) {
+      let best = null, bestCredit = 0;
+      for (const cand of pool) { if (cand.used) continue; const c = wordCredit(w, cand.w); if (c > bestCredit) { bestCredit = c; best = cand; } }
+      if (best && bestCredit > 0) { best.used = true; credit += bestCredit; (bestCredit >= 0.5 ? hits : missing).push(w); }
+      else missing.push(w);
+    }
+    const acc = credit / want.length;
+    const completeness = Math.min(1, got.length / want.length);
+    const bonus = completeness >= 0.9 ? 12 : completeness * 8;
+    const rushed = seconds > 0 && seconds < want.length * 0.12 ? 10 : 0; // «decirlo» en menos de ~0,12 s/palabra no es articular
+    const score = Math.max(0, Math.min(100, Math.round(acc * 88 + bonus - rushed)));
+    return { score, mode: 'words', hits, missing, validVoice: got.length >= 2 || (got.length >= 1 && want.length <= 3) };
   }
   const expected = Math.max(1.2, want.length * 0.42); // ritmo natural aprox.: ~0,42 s por palabra
+  if (metrics === 'none') {
+    const ratio = seconds / expected;
+    const bytesPerSec = seconds > 0 ? blobBytes / seconds : 0;
+    const plausible = ratio >= 0.45 && ratio <= 2.6 && bytesPerSec >= 800; // grabación real, no silencio comprimido
+    return { score: plausible ? 55 : 10, mode: 'audio', hits: [], missing: [], validVoice: plausible };
+  }
   const ratio = seconds / expected;
-  // Sin energía de voz no hay duración que valga: un silencio «de la longitud correcta» no puede puntuar.
-  const voiceFactor = rms <= 0.004 ? 0.15 : rms < 0.015 ? 0.55 : 1;
-  const durationPts = (ratio <= 0 ? 0 : Math.max(0, 40 - Math.abs(1 - Math.min(ratio, 2.2)) * 34)) * voiceFactor;
-  const energyPts = rms <= 0.004 ? 0 : rms < 0.015 ? 14 : 25; // silencio/ruido no puntúa; voz clara sí
-  const silencePts = Math.max(0, 20 * (1 - Math.min(1, silence)));
-  const score = Math.round(Math.min(85, durationPts + energyPts + silencePts));
-  return { score, mode: 'audio', hits: [], missing: [] };
+  const voiced = Math.max(0, Math.min(1, 1 - silence)); // fracción de la grabación con voz (muestras sobre el suelo de ruido)
+  let durationPts = 0;
+  if (ratio > 0) {
+    if (ratio >= 0.6 && ratio <= 2.1) durationPts = 42;                       // meseta: hablar despacio TAMBIÉN está bien
+    else if (ratio < 0.6) durationPts = 42 * Math.max(0, (ratio - 0.25) / 0.35);
+    else durationPts = 42 * Math.max(0, 1 - (ratio - 2.1) / 1.4);
+  }
+  const voiceFactor = voiced < 0.05 ? 0.15 : voiced < 0.12 ? 0.5 : 1; // un silencio «de la longitud correcta» no puntúa
+  const voicePts = Math.min(1, voiced / 0.25) * 30;
+  const energyPts = rms >= 0.02 ? 28 : rms >= 0.008 ? 18 : rms >= 0.003 ? 8 : 0;
+  const score = Math.round(Math.min(85, durationPts * voiceFactor + voicePts + energyPts));
+  return { score, mode: 'audio', hits: [], missing: [], validVoice: voiced >= 0.12 && rms >= 0.003 };
+}
+
+/** Resultado de un intento de voz: 'pass' (≥ umbral) · 'assisted' (falló pero lleva VOICE_ATTEMPTS_TO_PASS
+ *  intentos con voz detectada en esta frase → pasa con ayuda y la frase queda en repaso prioritario) · 'retry'. */
+export function voiceAttemptOutcome({ score = 0, validVoice = false, attempts = 0 } = {}) {
+  if (score >= VOICE_PASS) return 'pass';
+  if (validVoice && attempts >= VOICE_ATTEMPTS_TO_PASS) return 'assisted';
+  return 'retry';
 }
 
 /** Presión adaptativa: segundos para decidir según el ritmo guardado (pace 0,7–1,6). Acierta rápido → aprieta

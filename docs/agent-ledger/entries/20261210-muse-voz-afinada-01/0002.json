@@ -1,0 +1,52 @@
+{
+  "task": "20261210-muse-voz-afinada-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/voz-afinada-01",
+  "base": "010fcc3867580f12e152ec9ac5f57bc170856db8",
+  "summary": "Voz afinada y publicada: voiceScore v2 + medición en vivo en el reproductor, umbral 50, pase con ayuda a los 2 fallos con voz (voiceAssisted + SRS prioritario), batería de calibración y camino de navegador verificados.",
+  "paths": [
+    "docs/KELO-INGLES-GANAR-MAS.md",
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-days.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/index.html",
+    "tests/ganar-mas-30.test.mjs",
+    "tests/ganar-mas-premium-browser.py",
+    "docs/agent-ledger/entries/20261210-muse-voz-afinada-01/"
+  ],
+  "changes": [
+    "site/academy/ganar-mas-days.mjs: voiceScore v2 (normalización contracciones/cifras, crédito difuso por sonido/edición, modo audio con meseta ancha y metrics live/decode/none, validVoice) + VOICE_PASS 70→50 + VOICE_ATTEMPTS_TO_PASS=2 + voiceAttemptOutcome",
+    "site/academy/ganar-mas-player.mjs: medición EN VIVO con AnalyserNode durante la grabación, intentos persistidos (voiceTries), pase con ayuda con mensaje de constancia y tarjeta SRS prioritaria, imports ?v=voz-2",
+    "site/academy/ganar-mas-ui.mjs + app.mjs + index.html: cache-bust voz-2 / gm30-2",
+    "tests/ganar-mas-30.test.mjs: batería de calibración v2 + regla de los 2 fallos",
+    "tests/ganar-mas-premium-browser.py: umbral 50 + escenario «2 fallos con voz → pase con ayuda»",
+    "docs/KELO-INGLES-GANAR-MAS.md: sección «Calibración de voz v2» con causa raíz y batería antes/después",
+    "docs/PROJECT_MEMORY.md: entrada de la tarea"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-30.test.mjs tests/ganar-mas.test.mjs",
+      "result": "PASS",
+      "evidence": "19/19 PASS (incluye batería v2: acento 98, iPhone en vivo 85, parcial 55, incorrecta 12, silencio 10 sin intento válido; y voiceAttemptOutcome pass/retry/assisted)"
+    },
+    {
+      "command": "python3 tests/ganar-mas-premium-browser.py (390x844, Chromium, árbol de main + cambios)",
+      "result": "PASS",
+      "evidence": "Día 1 completo con voz simulada (puntaje real por palabras), examen desbloqueado ≥50; escenario nuevo: frase incorrecta 2 veces con voz → «Pasas por constancia», examen abierto, voiceAssisted=true y tarjeta SRS prioritaria guardados"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-ganar-mas-premium-30"
+  ],
+  "next": "Verificación post-merge blob a blob + Pages (gm30-2 / voz-2); re-prueba del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T10:17:04.000Z",
+  "previous": "1b5c7a95e92064cf2d88198131ca6ec0be930da1257952044dd689b7441fe186"
+}
