@@ -1,0 +1,25 @@
+{
+  "task": "20261210-muse-login-sube-acceso-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/login-sube-acceso",
+  "base": "f6b398e0ca96a1ee09e4e9861bf636231d733bac",
+  "summary": "Orden del fundador: subir más la tarjeta «Acceso al equipo» para que el login se vea claramente en el primer pantallazo y añadir una señal de scroll «Desliza para entrar»",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/index.html",
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261210-muse-login-sube-acceso-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Recortar el alto del héroe (4:5 -> 1:1) y márgenes en site/login-fog.css, añadir la píldora «Desliza para entrar» en #welcome de site/index.html, simular a 390x845, abrir PR, mergear y verificar blobs post-merge + Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T09:02:54.000Z",
+  "previous": null
+}
