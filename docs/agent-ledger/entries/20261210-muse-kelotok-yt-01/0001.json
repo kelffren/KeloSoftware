@@ -1,0 +1,26 @@
+{
+  "task": "20261210-muse-kelotok-yt-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "START",
+  "branch": "agent/muse/kelotok-yt-01",
+  "base": "2775c23ad7c8ecc59852bc8480c89b8b22f9acb3",
+  "summary": "Meter los 5 videos «5 piezas» de YouTube dentro del KeloTok existente de Grok (site/academy/tiktok/)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-yt-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Adaptar tiktok/index.html a embeds de YouTube + tests + PR sin mergear",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T09:07:33.000Z",
+  "previous": null
+}

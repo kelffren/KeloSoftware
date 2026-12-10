@@ -1,0 +1,36 @@
+{
+  "task": "20261210-muse-kelotok-yt-01",
+  "agent": "Muse",
+  "model": "Muse Spark",
+  "type": "FINISH",
+  "branch": "agent/muse/kelotok-yt-01",
+  "base": "2775c23ad7c8ecc59852bc8480c89b8b22f9acb3",
+  "summary": "5 lecciones de YouTube dentro del feed de Grok conservando su UI y gestos; tests 6/6; PR abierto sin mergear (rama reconstruida sobre el main actual sin revertir «Mis cursos»)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261210-muse-kelotok-yt-01/"
+  ],
+  "changes": [
+    "site/academy/tiktok/index.html: CLIPS = L02–L06 con yt/título/categoría/piezas; reproductor YouTube (IFrame API) con miniatura de fondo y capa de gestos; acciones Oír/Lento/Otra y botones de piezas adaptados",
+    "site/academy/app.mjs: cache-bust tok-3 → tok-4 (2 líneas) sobre el main actual",
+    "tests/kelotok.test.mjs: 6 pruebas de datos/feed/enlace"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelotok.test.mjs",
+      "result": "PASS",
+      "evidence": "6/6 en local sobre los archivos exactos publicados"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador: revisar y mergear; probar KeloTok en iPhone tras el merge",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-10T09:07:33.000Z",
+  "previous": "dc5d9421c0b52bac82d53df2f8080ef716ca3d6a11b6e867cb486f018ab634c7"
+}
