@@ -1,0 +1,29 @@
+{
+  "task": "20261210-muse-pvp-pelea-viva-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/pvp-pelea-viva",
+  "base": "4489a280ac9ad987d8a76a586c2b2c2bc69285ab",
+  "summary": "PvP Time Rush (Duelo y Carrera) con personajes 3D y coreografía de combate: Kelffren y la sombra rival reaccionan y pelean según la batalla, reutilizando el catálogo del PR #200 (presupuesto de media 0)",
+  "paths": [
+    "site/academy/time-rush/pvp-kelffren.mjs",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/pvp.css",
+    "tests/pvp-kelffren.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261210-muse-pvp-pelea-viva-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelffren-heroe-libre-01/0001"
+  ],
+  "next": "Director de batalla + coreografía CSS/WAAPI + tests + PR sin mergear",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-10T07:15:25.000Z",
+  "previous": null
+}
