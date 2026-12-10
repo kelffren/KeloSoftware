@@ -83,7 +83,7 @@ function wordRushLine(){
   }catch{return '721 palabras de Nueva York'}
 }
 
-export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onTok,onLingo,onWords}){
+export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMine,onTok,onLingo,onWords}){
   const page=el('div',undefined,'ac-explore');box.append(page);
   const next=nextItem(state);
   const progress=englishProgress(state);
@@ -106,6 +106,7 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onTok
   ].filter(Boolean);
   page.append(group('Ahora','Entra en una. No es un menú para mirar.',inset(now)));
   page.append(group('Sitios','Cursos y lectura, cuando los busques.',inset([
+    insetRow({title:'Mis cursos',sub:'Tus cursos, organizados',iconName:'cap',onClick:onMine}),
     insetRow({title:'Cursos',sub:'Lecciones y formación',iconName:'book-open',onClick:onCourses}),
     insetRow({title:'Biblioteca',sub:'Libros, guías y escucha',iconName:'book-open',onClick:onLibrary}),
   ])));

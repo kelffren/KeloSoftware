@@ -1,6 +1,8 @@
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs';
+import {myCoursesScreen} from './my-courses-ui.mjs';
+import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs';
 import {readCourseMeta} from './ganar-mas-model.mjs';
 import {loadProfile} from './profile.mjs';
@@ -23,6 +25,7 @@ const store=createStore(storage);
 let courses=[], query='',category='',offset=0,active=null;
 const SECTIONS=[
   {id:'discover',label:'Explorar',icon:'compass'},
+  {id:'mycourses',label:'Mis cursos',icon:'cap'},
   {id:'courses',label:'Cursos',icon:'presentation'},
   {id:'library',label:'Biblioteca',icon:'t-book'},
   {id:'mine',label:'Mi aprendizaje',icon:'book-open'},
@@ -160,9 +163,14 @@ function card(c){
 }
 function cards(list){const grid=el('div',undefined,'grid');for(const c of list)grid.append(card(c));return grid}
 
-function discover(state){discoverScreen(box,{state,openGanarMas:()=>readCourseMeta(storage).introSeen?openGanarMas():openGanarMasCover(),onCourses:()=>show('courses'),onLibrary:()=>show('library'),onTok:()=>show('tiktok'),onLingo:()=>show('lingo'),onWords:()=>show('wordrush')})}
+function discover(state){discoverScreen(box,{state,openGanarMas:()=>readCourseMeta(storage).introSeen?openGanarMas():openGanarMasCover(),onCourses:()=>show('courses'),onLibrary:()=>show('library'),onMine:()=>show('mycourses'),onTok:()=>show('tiktok'),onLingo:()=>show('lingo'),onWords:()=>show('wordrush')})}
+/* «Mis cursos»: inscripciones del estudiante (my-courses.mjs). Añadir/quitar nunca borra progreso. */
+const myEnrollments=()=>readEnrollments(storage);
+function saveEnrollments(items){if(!writeEnrollments(storage,items))status.textContent='No se pudo guardar tu lista de cursos; seguirá disponible durante esta sesión.'}
+function enrollCourse(id,source){const items=myEnrollments();if(!isEnrolled(items,id))saveEnrollments(enroll(items,id,{source}))}
+function myCourses(state){myCoursesScreen(box,{storage,state,courses,openCourse,openGanarMas,onExplore:()=>show('discover'),onCourses:()=>show('courses')})}
 /* «Inglés para Ganar Más» (t66u): course screen and sales cover; both render inside the Explorar tab. */
-function openGanarMas(){clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover')});top()}
+function openGanarMas(){enrollCourse(PAID_COURSE.id,'paid');clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover')});top()}
 function openGanarMasCover(){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=ganarMasCover(box,{storage,onStart:openGanarMas,onClose:openGanarMas});top()}
 
 function mine(state,stats){
@@ -275,6 +283,7 @@ function render(){
  if(view==='lingo'){scroller.classList.add('knw-fill');lingoScreen(box,storage);}
  else if(view==='tiktok')keloTok();
  else if(view==='discover')discover(state);
+ else if(view==='mycourses')myCourses(state);
  else if(view==='courses')coursesView(state);
  else if(view==='library')library();
  else if(view==='timerush')timeRush();
@@ -301,6 +310,11 @@ function openCourse(c){
  const actions=el('div',undefined,'actions');
  actions.append(btn('Continuar',()=>openLesson(c,resumeLesson(c,store.get())),'primary'),btn('Examen',()=>practiceScreen(box,c,store,persist,()=>openCourse(c)),'ac-link'));
  box.append(bar,actions);
+ const mineActions=el('div',undefined,'actions');
+ const enrolled=isEnrolled(myEnrollments(),c.id);
+ const mineBtn=btn(enrolled?'En Mis cursos · Quitar':'Añadir gratis a Mis cursos',()=>{saveEnrollments(enrolled?unenroll(myEnrollments(),c.id):enroll(myEnrollments(),c.id,{source:'free'}));openCourse(c)},enrolled?'ac-link':'primary');
+ mineActions.append(mineBtn);if(enrolled)mineActions.append(btn('Ir a Mis cursos',()=>show('mycourses'),'ac-link'));
+ box.append(mineActions);
  const rows=c.lessons.map((l,i)=>{
   const mastered=!!state.lessons[lessonKey(c,l)]?.mastered;
   return goRow(l.title,mastered?'Dominada':'Lección '+(i+1),()=>openLesson(c,l));
@@ -343,6 +357,7 @@ function renderText(body,parent){
 }
 
 function openLesson(c,l,dir,reading=false){
+ enrollCourse(c.id,'started');
  clear();const k=lessonKey(c,l);persist({...store.get(),last:k});active=k;
  box.append(back('Temario',()=>openCourse(c)));
  const pilot=c.id==='ai-basics'&&l.id==='lesson-7';
@@ -397,9 +412,9 @@ else setTimeout(warm,300);
   const response=await fetch('./imported.json');
   if(!response.ok)throw Error('No se pudo cargar material externo');
   courses=validateCatalog([...original,...await response.json()]);
-  for(const id of ['discover','courses','library','mine'])kept.delete(id);
+  for(const id of ['discover','mycourses','courses','library','mine'])kept.delete(id);
   const showing=box.querySelector(':scope > .ac-keep');
-  if(showing&&['discover','courses','library','mine'].includes(showing.dataset.keep)){delete showing.dataset.keep;render()}
+  if(showing&&['discover','mycourses','courses','library','mine'].includes(showing.dataset.keep)){delete showing.dataset.keep;render()}
  }catch{
   status.textContent=[status.textContent,'Material externo temporalmente no disponible.'].filter(Boolean).join(' · ');
  }
