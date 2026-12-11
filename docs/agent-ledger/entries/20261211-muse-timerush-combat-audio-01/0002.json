@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-combat-audio-01",
+  "seq": 2,
+  "time": "2026-12-11T10:56:32Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "8c1238678e0a119af241c9da8a8bd980157bb2b9bb22d89946e53e57d89da050",
+  "branch": "agent/muse/timerush-combat-audio-01",
+  "base": "3fffb5a0d65a817b7ff199531435dad6f22e8980",
+  "summary": "Audio tactil del combate entregado y mergeado: todo elemento tocado suena en ingles al instante (Pairs EN/ES, Combo fichas/misiones, Translation prompt/opciones, Choque, Lab), clip kelo-audio o fallback TTS en-US, sin fallos silenciosos. Solo cliente, combat5, sin deploy Render.",
+  "paths": [
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat-audio.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-combat-audio-01/"
+  ],
+  "changes": [
+    "commit de archivos f0aa2d0",
+    "PR #249",
+    "merge d4e4fc2"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "DOM real Chromium 390x844 toques tactiles contando sonidos",
+      "result": "PASS",
+      "evidence": "45/45: Pairs 12 EN/ES+deseleccionar, Combo 2 misiones+12 fichas, Translation prompt/listen/6 opciones, Choque, rafaga 12=12, clip caido->TTS, sin voz->aviso, Lab, sin scroll/errores"
+    },
+    {
+      "command": "node --test tests/pvp-combat-audio.test.mjs tests/pvp-combat.test.mjs tests/pvp-viewport.test.mjs tests/pvp-choque.test.mjs",
+      "result": "PASS",
+      "evidence": "58/58; cobertura indice 100% elementos (5343, 60 semillas x mecanicas, ~67% clip/33% TTS)"
+    },
+    {
+      "command": "verificacion blobs post-merge",
+      "result": "PASS",
+      "evidence": "7/7 archivos byte a byte en main; login y motores intocables sin cambios"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-combat-v41-01"
+  ],
+  "next": "Veredicto del fundador en iPhone real: cada toque suena en ingles. Sin deploy Render (solo cliente, Pages)."
+}
