@@ -104,14 +104,16 @@ export const DEFAULT_REDIRECT_URI =
   'https://kelo-software-inbox.onrender.com/instagram/callback';
 
 /** Texto público base (compatibilidad); en vivo rota PUBLIC_REPLY_TEMPLATES. */
-export const PUBLIC_REPLY_TEXT = '¡Qué alegría tenerte por aquí! ❤️ Ya te envié tu regalito 🎁 ¿De qué país eres?';
+export const PUBLIC_REPLY_TEXT = 'listo, ya te mandé tu regalito. ¿de dónde eres tú?';
 
 /**
  * Biblioteca humanizada (src/instagram/mensajes.mjs, editable por el
  * fundador). Estos alias conservan los nombres históricos del motor:
  * gate = DM de bienvenida sin link, book = desbloqueo con link y
- * pregunta, public = respuesta pública con cariño + regalo + pregunta.
- * Placeholders: {saludo}, {nombre}, {conexion}, {link} (solo desbloqueo).
+ * pregunta, public = respuesta pública corta + regalo + pregunta.
+ * Tono: como escrito desde el teléfono (ver mensajes.mjs).
+ * Placeholders: {saludo}, {nombre}, {nombreComa}, {holaNombre},
+ * {conexion}, {pregunta}, {link} (solo desbloqueo).
  */
 export const GATE_TEMPLATES = MENSAJES_BIENVENIDA_DM;
 export const NOT_FOLLOWING_TEMPLATES = MENSAJES_NO_SIGUE;
@@ -145,18 +147,18 @@ export function displayName({ name = '', username = '' } = {}) {
  * reel; jamás inferencias sensibles ni datos que la API no entrega.
  */
 const PROFESSION_SIGNALS = [
-  [/drummer|baterista|percusion/, 'Con el inglés también se abren puertas en la música, y eso suma mucho.'],
-  [/chef|cocinero|cocinera|kitchen/, 'En una cocina de aquí el inglés ayuda un montón con órdenes y clientes.'],
-  [/barber|barbero|barberia|salon|peluquer/, 'Con clientes en inglés, ese oficio crece todavía más.'],
-  [/driver|conductor|chofer|trucker|camionero|delivery|repartidor/, 'Manejando aquí, el inglés te ayuda con clientes, direcciones y mejores rutas.'],
-  [/nurse|enfermer|doctor|medic/, 'En salud, poder atender en inglés vale oro.'],
-  [/teacher|maestro|maestra|profesor/, 'Enseñar y además dominar el inglés es una combinación poderosa.'],
-  [/mechanic|mecanico|electrician|electricista|plumber|plomero|carpenter|carpintero|painter|pintor|welder|soldador|construction|construccion/, 'En los oficios de aquí, el inglés se traduce en mejores trabajos y clientes.'],
-  [/cleaning|limpieza|housekeep/, 'Con inglés puedes tratar directo con tus clientes y cobrar mejor tu trabajo.'],
-  [/nails|manicur|makeup|maquillaj|estetic/, 'Con clientas en inglés, ese talento llega más lejos.'],
-  [/photograph|fotograf|videograf|filmmaker/, 'El inglés te abre clientes y proyectos nuevos en foto y video.'],
-  [/\bdj\b|singer|cantante|musico|musician|guitarr/, 'En la música el inglés conecta con públicos y oportunidades nuevas.'],
-  [/warehouse|almacen|security|seguridad|guard/, 'En ese trabajo, entender y responder en inglés marca la diferencia.'],
+  [/drummer|baterista|percusion/, 'con el inglés en la música se te abren puertas, créeme.'],
+  [/chef|cocinero|cocinera|kitchen/, 'en una cocina de aquí el inglés ayuda un montón, con órdenes y clientes.'],
+  [/barber|barbero|barberia|salon|peluquer/, 'con clientes en inglés ese oficio crece rápido.'],
+  [/driver|conductor|chofer|trucker|camionero|delivery|repartidor/, 'manejando aquí el inglés te ayuda con clientes y direcciones.'],
+  [/nurse|enfermer|doctor|medic/, 'en salud poder atender en inglés vale oro.'],
+  [/teacher|maestro|maestra|profesor/, 'enseñar y además hablar inglés, eso es otro nivel.'],
+  [/mechanic|mecanico|electrician|electricista|plumber|plomero|carpenter|carpintero|painter|pintor|welder|soldador|construction|construccion/, 'en los oficios de aquí el inglés son mejores trabajos y más clientes.'],
+  [/cleaning|limpieza|housekeep/, 'con inglés tratas directo con tus clientes y cobras mejor.'],
+  [/nails|manicur|makeup|maquillaj|estetic/, 'con clientas en inglés ese talento llega más lejos.'],
+  [/photograph|fotograf|videograf|filmmaker/, 'el inglés te trae clientes nuevos en foto y video.'],
+  [/\bdj\b|singer|cantante|musico|musician|guitarr/, 'en la música el inglés te conecta con más gente.'],
+  [/warehouse|almacen|security|seguridad|guard/, 'en ese trabajo entender y responder en inglés ayuda muchísimo.'],
 ];
 
 const COUNTRY_SIGNALS = [
@@ -183,22 +185,22 @@ const COUNTRY_SIGNALS = [
 ];
 
 const TOPIC_SIGNALS = [
-  [/trabajo|empleo|entrevista|\bjob\b|work/, 'Ese tema del trabajo es de lo primero que uno necesita al llegar aquí.'],
-  [/pregunta|question|preguntar/, 'Saber preguntar bien te resuelve el día a día aquí.'],
-  [/pasado|\bpast\b|ayer/, 'El pasado cuesta al principio, pero con práctica se suelta rápido.'],
-  [/presentarte|presentacion|introduce|tu nombre/, 'Presentarte con confianza abre muchas puertas aquí.'],
-  [/restaurante|comida|pedir|ordenar|food|restaurant/, 'Pedir comida sin miedo es una victoria pequeña que se siente grande.'],
-  [/dinero|precio|cuanto cuesta|money|price/, 'Hablar de precios y dinero en inglés te da mucha independencia.'],
-  [/salud|doctor|hospital|farmacia/, 'En temas de salud, poder explicarte en inglés da mucha tranquilidad.'],
-  [/familia|escuela|hijos|school/, 'Para la familia y la escuela, cada frase nueva ayuda muchísimo.'],
-  [/calle|transporte|bus|tren|direccion/, 'Moverte por la ciudad en inglés te hace sentir en casa más rápido.'],
+  [/trabajo|empleo|entrevista|\bjob\b|work/, 'eso del trabajo es de lo primero que uno necesita aquí.'],
+  [/pregunta|question|preguntar/, 'saber preguntar te resuelve el día a día aquí.'],
+  [/pasado|\bpast\b|ayer/, 'el pasado cuesta al principio, pero practicando se suelta.'],
+  [/presentarte|presentacion|introduce|tu nombre/, 'presentarte bien abre puertas aquí, de verdad.'],
+  [/restaurante|comida|pedir|ordenar|food|restaurant/, 'pedir comida en inglés se siente grandísimo la primera vez jaja.'],
+  [/dinero|precio|cuanto cuesta|money|price/, 'hablar de precios en inglés te da una independencia buenísima.'],
+  [/salud|doctor|hospital|farmacia/, 'en temas de salud poder explicarte da mucha tranquilidad.'],
+  [/familia|escuela|hijos|school/, 'para la familia y la escuela cada frase nueva ayuda.'],
+  [/calle|transporte|bus|tren|direccion/, 'moverte por la ciudad en inglés te hace sentir en casa.'],
 ];
 
 const GENERIC_CONNECTIONS = [
-  'Aprender inglés aquí cambia el juego, paso a paso.',
-  'Todos empezamos desde cero, lo importante es no parar.',
-  'Cada frase que aprendes te da más confianza en la calle y el trabajo.',
-  'Esto es para nuestra gente que está echando pa’lante aquí.',
+  'eso de querer aprender ya dice mucho de ti.',
+  'todos empezamos de cero, lo importante es no parar.',
+  'cada frase nueva te da más confianza en la calle.',
+  'esto es para nuestra gente que está echando pa’lante aquí.',
 ];
 
 /**
@@ -216,7 +218,7 @@ export function connectionLine({ name = '', username = '', commentText = '', cap
     const found = signal.length <= 4 && /[^\x00-\x7F]/.test(signal)
       ? rawIdentity.includes(signal)
       : identity.includes(signal);
-    if (found) return `Saludos a mi gente de ${country}, estamos en la misma lucha.`;
+    if (found) return `saludos a mi gente de ${country}, estamos en la misma lucha.`;
   }
   const topic = normalizeText(caption);
   if (topic) {
@@ -225,9 +227,9 @@ export function connectionLine({ name = '', username = '', commentText = '', cap
     }
   }
   const comment = normalizeText(commentText);
-  if (/\bgracias\b|thank/.test(comment)) return 'Me encanta tu energía y tus ganas de aprender.';
-  if (/\bplease\b|por favor|porfa/.test(comment)) return 'Claro que sí, con gusto te lo paso, para eso estamos.';
-  if (/\bcien\b/.test(comment)) return 'Ese cien se sintió con ganas, me encanta tu energía.';
+  if (/\bgracias\b|thank/.test(comment)) return 'me encanta esa energía que traes.';
+  if (/\bplease\b|por favor|porfa/.test(comment)) return 'claro que sí, con gusto te lo paso.';
+  if (/\bcien\b/.test(comment)) return 'ese cien vino con ganas jaja, me encanta.';
   return GENERIC_CONNECTIONS[templateIndex(seed || identity || comment, GENERIC_CONNECTIONS.length)];
 }
 
@@ -564,7 +566,7 @@ export function gateMessage(config, context = {}) {
 
 /**
  * Texto del DM que desbloquea el libro (solo tras follow confirmado):
- * celebración + regalo con link + una pregunta de conexión que no se
+ * reacción corta + regalo con link + una pregunta que no se
  * le haya hecho antes a esta persona. El regalo no depende de responder.
  */
 export function bookMessage(config, context = {}) {
@@ -603,7 +605,7 @@ export function isOwnPublicReply(reply, { igUserId = '', expectedUsername = '' }
     .some((name) => String(name).replace(/^@/, '').toLowerCase() === expected);
 }
 
-/** Respuesta pública humanizada: cariño + regalo + una pregunta fácil. */
+/** Respuesta pública corta y humana: regalo + una pregunta fácil. */
 export function publicReplyText(context = {}, rotador = null) {
   if (rotador) {
     return rotador.respuestaPublica({

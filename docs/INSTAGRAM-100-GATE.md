@@ -29,52 +29,83 @@ que sabe inglés, explica con cariño y celebra tus avances. El objetivo
 no es solo entregar el libro; es iniciar conversaciones, conocer a los
 futuros alumnos y construir comunidad y pertenencia.
 
+**Regla de tono (ajuste del fundador, 2026-12-11 08:16 ET): tiene que
+sonar como escrito por un humano, Kelffren escribiendo rápido desde el
+teléfono.** Nada de folleto ni marketing pulido:
+
+- Frases cortas, ritmo irregular; a veces una sola línea y ya. En el
+  DM, a veces dos líneas cortas con salto natural.
+- Lenguaje de todos los días: «mira», «oye», «cuéntame algo»,
+  «poquito a poco», «ahí vamos», «qué bueno verte por aquí». Sin
+  caricatura, sin slang forzado y sin faltas fingidas; alguna
+  minúscula relajada sí.
+- **Emoji solo a veces** (aprox. 1 de cada 3 mensajes), no como firma
+  obligatoria. Test: 50–80 % de públicas sin emoji.
+- **Variedad estructural real:** unas empiezan con el nombre, otras
+  con la pregunta, otras reaccionando («¡eso!», «jaja»), otras
+  brevísimas. Dos respuestas seguidas en un post no parecen el mismo
+  molde (el rotador no repite molde en la misma publicación; test de
+  que ninguna apertura domina).
+- Preguntas como las hace un amigo: «¿de dónde eres tú?», «¿estás
+  empezando de cero o ya te defiendes un poquito?», «si mañana
+  amanecieras hablando inglés, ¿qué harías primero? jaja».
+- **Frases de folleto prohibidas** con test (`FRASES_FOLLETO` en
+  `mensajes.mjs`): «cambia el juego», «familia KELO», «sin miedo a
+  equivocarse» y equivalentes de marketing.
+- Longitud media de la respuesta pública ~80 caracteres (antes ~143),
+  con test que la mantiene corta.
+
 **Biblioteca editable:** `src/instagram/mensajes.mjs` (solo texto y
 reglas; el fundador puede editar el tono sin tocar la lógica de envío
-de `gate.mjs`). Sin IA de pago: componentes combinables + rotación
+de `gate.mjs`). Sin IA de pago: moldes combinables + rotación
 determinista.
 
-- **144 respuestas públicas** (apertura cariñosa + confirmación del
-  regalo + una pregunta), **50 DM de bienvenida**, **56 preguntas**
-  (conocernos / sueños / dificultades / amistad) y **70 continuaciones**
-  (países con bandera, motivos, oficios con frase útil, dificultades,
-  niveles, cierres, honestidad, generales).
-- **Respuesta pública:** nombre si se identifica correctamente + cariño
-  + confirmación del regalo **solo si el DM salió** + **una** pregunta
-  sencilla y natural. Ejemplo: «¡Brenda! ❤️ ¡Qué alegría tenerte por
-  aquí! Ya te envié tu regalito 🎁 ¿De qué país eres?».
+- **144 respuestas públicas** (72 moldes variados × preguntas),
+  **50 DM de bienvenida**, **56 preguntas** (conocernos / sueños /
+  dificultades / amistad) y **78 continuaciones** (países con bandera,
+  motivos, oficios con frase útil, dificultades, niveles, cierres,
+  honestidad, generales).
+- **Respuesta pública:** confirmación del regalo **solo si el DM
+  salió** + **una** pregunta sencilla. Ejemplos: «¡Brenda! ya te mandé
+  tu regalito 🎁 ¿de dónde eres tú?» / «listo Carlos, ya te lo envié.
+  ¿me estás viendo del trabajo o de la casa?».
 - **Frases robóticas prohibidas** en todo texto saliente («Gracias por
   comentar», «Revisa tu DM», «Todo listo para desbloquearlo», «Te hemos
   enviado información», «Gracias por tu interés» y equivalentes), con
   test que falla si reaparecen.
-- **DM de bienvenida (gate):** cálido, con su nombre y botones **Ver
-  perfil** / **Ya te sigo 👍**. Nunca lleva el link.
-- **DM de desbloqueo:** celebración + regalo con link + una pregunta de
-  conexión. El regalo **no** depende de que responda la pregunta.
-- **Rotación inteligente:** no se repite la misma respuesta dentro de
-  una publicación si hay alternativas, ni la misma pregunta a la misma
+- **DM de bienvenida (gate):** corto y humano («oye, ya casi»,
+  «mira, te aparté el libro»), con botones **Ver perfil** / **Ya te
+  sigo 👍**. Nunca lleva el link.
+- **DM de desbloqueo:** reacción corta («listo, ahí te lo dejo») +
+  regalo con link + una pregunta. El regalo **no** depende de que
+  responda la pregunta.
+- **Rotación inteligente:** no se repite el mismo molde dentro de una
+  publicación si hay alternativas, ni la misma pregunta a la misma
   persona en interacciones posteriores (memoria del proceso).
-- **Personalización honesta:** nombre visible, tema del reel, tono del
-  comentario (100/cien/gracias/please) y señales explícitas de
-  oficio/país en nombre/username. No se inventa nombre, país ni género;
-  las plantillas son neutras. La API no entrega bio ni datos personales.
+- **Personalización honesta:** nombre visible (en la mayoría de
+  moldes, no como obligación), tema del reel, tono del comentario
+  (100/cien/gracias/please) y señales explícitas de oficio/país en
+  nombre/username. No se inventa nombre, país ni género. La API no
+  entrega bio ni datos personales.
 - **Continuidad:** si la persona responde en DM (país, motivo, oficio,
-  dificultad, nivel), el motor contesta con valor real (p. ej. frase
-  útil de su oficio: restaurante → “How can I help you?”) y una
-  siguiente pregunta natural. Máximo **4 turnos** automáticos y cierre
-  cálido invitando a seguir en videos/grupo; si no responde, no se
-  insiste. Solo dentro de la conversación que la persona abrió
-  (ventana de 24 h de Meta). Si preguntan si es un robot, respuesta
-  honesta: es el asistente de KELO y Kelffren lee la comunidad.
+  dificultad, nivel), primero se reacciona como amigo («¡Colombia! mi
+  gente 🇨🇴»), se deja una frase útil de su oficio como consejo y va
+  la siguiente pregunta. Máximo **4 turnos** automáticos y despedida
+  corta; si no responde, no se insiste. Solo dentro de la
+  conversación que la persona abrió (ventana de 24 h de Meta). Si
+  preguntan si es un robot, respuesta honesta y directa: es el
+  asistente de KELO y Kelffren lee la comunidad.
 - **Límites honestos:** el estado de continuidad y la rotación viven en
   memoria del servidor; un reinicio de Render los olvida (la tabla de
   dedupe de Supabase dio 404 en producción, no se asume persistencia
   que no existe). Sin conversación previa no se interviene en DM
   ajenos al flujo.
 - **Modo prueba (sin enviar nada):** `node scripts/simular-instagram.mjs`
-  en local, o `GET/POST /instagram/simulacion` con la frase del
-  fundador tras el deploy. El fundador revisa los ejemplos antes de
-  activar en producción; este cambio **no** se despliega solo.
+  en local (muestra 3 respuestas públicas seguidas del mismo post
+  para verificar que no parecen molde), o `GET/POST
+  /instagram/simulacion` con la frase del fundador tras el deploy. El
+  fundador revisa los ejemplos antes de activar en producción; este
+  cambio **no** se despliega solo.
 - **Reglas que no cambian:** follow gate intacto (link solo tras
   confirmar que sigue a @keloacademy), un private reply por comentario
   (≤7 días), dedupe, ritmo/freno ante rate limit, $0 servicios nuevos,
