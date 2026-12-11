@@ -1,13 +1,15 @@
 // KELO Business OS dock — the Academy navigation wheel, on the live shell.
-// The five quick buttons stay in the DOM (roles, Menú, data-view). This wheel
+// The quick buttons stay in the DOM (roles, Menú, data-view). This wheel
 // only moves and clicks them. It appears after login, on a phone-width screen.
-import { mountNavigationWheel } from './academy/navigation-wheel.mjs?v=bos-dock-90';
+import { mountNavigationWheel } from './academy/navigation-wheel.mjs?v=bos-dock-91';
 
 const QUICK = '#workspace > .kelo-shell-nav .kelo-nav-quick';
 const PHONE = '(max-width: 999px)';
+const HINT_KEY = 'kelo-bos-dock-hint';
 
 let wheel = null;
 let root = null;
+let hint = null;
 let mountedKey = '';
 let syncing = false;
 
@@ -33,18 +35,52 @@ function iconFor(button) {
   return wrap;
 }
 
+function currentId(buttons) {
+  const marked = document.querySelector(`${QUICK} > button[aria-current="page"]`);
+  if (marked && !marked.hidden) return itemId(marked);
+  const open = buttons.find((button) => {
+    const name = button.dataset.view;
+    if (!name) return false;
+    const pane = document.getElementById(`${name}View`);
+    return pane && !pane.hidden;
+  });
+  return open ? itemId(open) : (buttons[0] ? itemId(buttons[0]) : '');
+}
+
+function clearHint() {
+  hint?.remove();
+  hint = null;
+}
+
+function armHint(count) {
+  clearHint();
+  if (count < 4) return;
+  try { if (localStorage.getItem(HINT_KEY)) return; } catch { return; }
+  hint = document.createElement('p');
+  hint.className = 'bos-dock-hint';
+  hint.textContent = 'Desliza';
+  document.body.append(hint);
+  const finish = (learned) => {
+    clearHint();
+    if (!learned) return;
+    try { localStorage.setItem(HINT_KEY, '1'); } catch { /* private mode */ }
+  };
+  root.addEventListener('pointerdown', () => finish(true), { once: true });
+  setTimeout(() => finish(false), 3600);
+}
+
 function destroy() {
   wheel?.destroy();
   wheel = null;
   root?.remove();
   root = null;
+  clearHint();
   mountedKey = '';
 }
 
 function sync() {
   if (!wheel || syncing) return;
-  const current = document.querySelector(`${QUICK} > button[aria-current="page"]`);
-  const id = current ? itemId(current) : '';
+  const id = currentId(quickButtons());
   if (!id || wheel.getActive() === id) return;
   syncing = true;
   wheel.setActive(id, { silent: true, animate: false });
@@ -70,7 +106,7 @@ function mount() {
   destroy();
   document.body.classList.add('bos-dock-on');
   const items = buttons.map((button) => ({ id: itemId(button), label: labelOf(button), button }));
-  const initial = items.find((item) => item.button.getAttribute('aria-current') === 'page')?.id || items[0].id;
+  const initial = currentId(buttons) || items[0].id;
   root = document.createElement('nav');
   root.className = 'bottom-nav bos-dock';
   root.setAttribute('aria-label', 'Business OS');
@@ -92,16 +128,23 @@ function mount() {
     },
   });
   mountedKey = key;
+  armHint(items.length);
 }
 
 function watch() {
   const workspace = document.getElementById('workspace');
   const quick = document.querySelector(QUICK);
   if (!workspace || !quick) return;
+  if (watch.bound) {
+    mount();
+    return;
+  }
+  watch.bound = true;
   const observer = new MutationObserver(() => mount());
   observer.observe(workspace, { attributes: true, attributeFilter: ['hidden'] });
-  observer.observe(quick, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+  observer.observe(quick, { attributes: true, attributeFilter: ['hidden', 'aria-current'], subtree: true });
   window.matchMedia(PHONE).addEventListener('change', mount);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) mount(); });
   mount();
 }
 

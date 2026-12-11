@@ -7,15 +7,29 @@ nav.bos-dock.knw {
   bottom: 0;
   z-index: 80;
   width: 100%;
+  color: #f4f7f6;
 }
 
-nav.bos-dock .knw-ico svg {
-  width: 22px;
-  height: 22px;
+nav.bos-dock.knw .knw-item {
+  color: rgba(255, 255, 255, .92);
+}
+
+nav.bos-dock.knw .knw-item.is-center {
+  color: #f7faf8;
+}
+
+nav.bos-dock.knw .knw-item.is-center .knw-ico {
+  color: #5ef0c0;
+}
+
+nav.bos-dock .knw-ico svg,
+nav.bos-dock .knw-ico .kelo-nav-icon {
+  width: 23px;
+  height: 23px;
   display: block;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.75;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -25,8 +39,26 @@ nav.bos-dock .knw-item.is-center .kh-nav-home {
   stroke: currentColor;
 }
 
+.bos-dock-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 81;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(12, 14, 16, .92);
+  color: #5ef0c0;
+  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: -.01em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28), inset 0 0 0 .5px rgba(255, 255, 255, .16);
+  pointer-events: none;
+}
+
 @media (min-width: 1000px) {
-  nav.bos-dock {
+  nav.bos-dock,
+  .bos-dock-hint {
     display: none !important;
   }
 }
@@ -50,10 +82,17 @@ nav.bos-dock .knw-item.is-center .kh-nav-home {
   }
 
   body.bos-dock-on #workspace .kelo-shell-nav .kelo-nav-more {
-    bottom: calc(98px + env(safe-area-inset-bottom)) !important;
+    z-index: 90 !important;
+    bottom: calc(102px + env(safe-area-inset-bottom)) !important;
   }
 
-  body.bos-dock-on #homeView {
-    padding-bottom: calc(108px + env(safe-area-inset-bottom));
+  body.bos-dock-on:has(#workspace:not([hidden])) main {
+    padding-bottom: calc(118px + var(--kh-safe-bottom, env(safe-area-inset-bottom))) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bos-dock-hint {
+    transition: none;
   }
 }
