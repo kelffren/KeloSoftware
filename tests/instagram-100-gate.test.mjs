@@ -86,12 +86,12 @@ test('comentario 100: respuesta pública + private reply con botones exactos, si
   const [result] = await engine.handlePayload(commentPayload());
   assert.equal(result.publicReply, 'sent');
   assert.equal(result.privateReply, 'sent');
-  assert.equal(calls.length, 2);
-
-  const [dm, pub] = calls; // DM primero, respuesta pública después (H5)
+  const sends = calls.filter((c) => c.method === 'POST');
+  assert.equal(sends.length, 2);
+  const [dm, pub] = sends; // DM primero, respuesta pública después (H5)
   assert.match(pub.url, /\/c1\/replies$/);
   assert.equal(pub.method, 'POST');
-  assert.ok(pub.body.message.includes('DM'));
+  assert.ok(pub.body.message.length > 10);
 
   assert.match(dm.url, new RegExp(`/${ENV.INSTAGRAM_USER_ID}/messages$`));
   assert.deepEqual(dm.body.recipient, { comment_id: 'c1' });
@@ -111,7 +111,7 @@ test('dedupe: el mismo comentario reintentado por Meta no duplica envíos', asyn
   const [again] = await engine.handlePayload(commentPayload());
   assert.equal(again.publicReply, 'duplicate');
   assert.equal(again.privateReply, 'duplicate');
-  assert.equal(calls.length, 2, 'solo los 2 envíos originales');
+  assert.equal(calls.filter((c) => c.method === 'POST').length, 2, 'solo los 2 envíos originales');
 });
 
 test('comentario sin keyword y comentario propio se ignoran', async () => {
@@ -236,10 +236,10 @@ test('webhook POST: firma inválida rechazada; firma válida procesa', async () 
     });
     assert.equal(ok.status, 200);
     // El proceso es en segundo plano: esperar a que salgan los 2 envíos.
-    for (let i = 0; i < 50 && calls.length < 2; i++) {
+    for (let i = 0; i < 50 && calls.filter((c) => c.method === 'POST').length < 2; i++) {
       await new Promise((r) => setTimeout(r, 10));
     }
-    assert.equal(calls.length, 2);
+    assert.equal(calls.filter((c) => c.method === 'POST').length, 2);
   });
 });
 
@@ -424,4 +424,205 @@ test('arranque con token sellado: carga y habilita sin env de token', async () =
       }
       assert.fail('el token sellado no habilitó el motor');
     });
+});
+
+// ── Mensajes variados personalizados + backfill (2026-12-10) ─────────────
+import {
+  GATE_TEMPLATES, NOT_FOLLOWING_TEMPLATES, BOOK_TEMPLATES, PUBLIC_REPLY_TEMPLATES,
+  personalizedText, connectionLine, sanitizeOpener, secretMatchesHash, gateMessage,
+} from '../src/instagram/gate.mjs';
+import { createHash } from 'node:crypto';
+
+test('plantillas: variedad determinista, nombre, respaldo username, sin link en gate, máx 1 emoji', () => {
+  const texts = new Set();
+  for (let i = 0; i < 40; i++) {
+    const t = personalizedText(GATE_TEMPLATES, { seed: 'autor-' + i, name: 'María López', username: 'maria' });
+    texts.add(t);
+    assert.ok(t.includes('¡Hola, María!'), t);
+    assert.ok(!t.includes('http'), 'gate sin link: ' + t);
+    assert.ok((t.match(/\p{Extended_Pictographic}/gu) || []).length <= 1, t);
+  }
+  assert.ok(texts.size >= 4, 'variedad real: ' + texts.size);
+  // Determinista: mismo seed, mismo texto (reintentos no cambian).
+  const a = personalizedText(GATE_TEMPLATES, { seed: 'c123', name: 'Juan' });
+  const b = personalizedText(GATE_TEMPLATES, { seed: 'c123', name: 'Juan' });
+  assert.equal(a, b);
+  // Respaldo sin nombre: username; sin ninguno: saludo genérico.
+  assert.ok(personalizedText(GATE_TEMPLATES, { seed: 'x', username: 'fan.01' }).includes('@fan.01'));
+  assert.ok(personalizedText(GATE_TEMPLATES, { seed: 'x' }).startsWith('¡Hola!'));
+  for (const tpl of [...NOT_FOLLOWING_TEMPLATES, ...PUBLIC_REPLY_TEMPLATES]) {
+    const t = personalizedText([tpl], { seed: 's', name: 'Ana' });
+    assert.ok(!t.includes('http'), t);
+  }
+  for (const tpl of BOOK_TEMPLATES) {
+    const t = personalizedText([tpl], { seed: 's', name: 'Ana', link: DEFAULT_BOOK_LINK });
+    assert.ok(t.includes(DEFAULT_BOOK_LINK), t);
+  }
+});
+
+test('señales legítimas: oficio, bandera/país explícito, tema del reel, tono, genérica', () => {
+  assert.match(connectionLine({ username: 'richardmrdrummer' }), /música/);
+  assert.match(connectionLine({ name: 'Carlos Barber' }), /oficio|clientes/);
+  assert.match(connectionLine({ name: 'Ana 🇩🇴' }), /República Dominicana/);
+  assert.match(connectionLine({ username: 'mexicano.en.ny' }), /México/);
+  assert.match(connectionLine({ caption: 'Preguntas para tu trabajo en inglés' }), /trabajo/);
+  assert.match(connectionLine({ caption: 'El pasado en inglés, fácil' }), /pasado/);
+  assert.match(connectionLine({ commentText: '100 gracias' }), /Gracias a ti/);
+  assert.match(connectionLine({ commentText: '100 please' }), /con gusto/);
+  const generic = connectionLine({ name: 'Luis', seed: 'luis' });
+  assert.ok(generic.length > 10 && !/perfil|analiz/i.test(generic));
+});
+
+test('opener externo: válido se aplica; con URL o largo se descarta', () => {
+  const config = configFromEnv(ENV);
+  const ok = gateMessage(config, { seed: 'a1', name: 'Pedro', opener: 'Vi que llevas años en la construcción aquí y eso se respeta.' });
+  assert.ok(ok.attachment.payload.text.includes('construcción'));
+  assert.ok(!ok.attachment.payload.text.includes('http'));
+  assert.equal(sanitizeOpener('Mira esto https://ejemplo.com ahora mismo por favor'), '');
+  assert.equal(sanitizeOpener('Entra a www.ejemplo.com y descarga tu libro gratis'), '');
+  assert.equal(sanitizeOpener('corto'), '');
+  const discarded = gateMessage(config, { seed: 'a1', name: 'Pedro', opener: 'Descarga en ejemplo.com tu libro gratis hoy' });
+  assert.ok(!discarded.attachment.payload.text.includes('ejemplo.com'));
+});
+
+const BACKFILL_NOW = Date.parse('2026-12-10T22:48:00Z');
+const iso = (hoursAgo) => new Date(BACKFILL_NOW - hoursAgo * 3600 * 1000).toISOString();
+function backfillRoutes() {
+  return [
+    ['/media?', { json: { data: [
+      { id: 'm1', timestamp: iso(72), comments_count: 6, caption: 'Preguntas para tu trabajo' },
+      { id: 'm2', timestamp: iso(30), comments_count: 2, caption: 'El pasado en inglés' },
+    ] } }],
+    ['/m1/comments', { json: { data: [
+      { id: 'cA1', text: '100', timestamp: iso(50), from: { id: 'A', username: 'ana', name: 'Ana Ruiz' } },
+      { id: 'cA2', text: '100', timestamp: iso(10), from: { id: 'A', username: 'ana', name: 'Ana Ruiz' } },
+      { id: 'cB', text: 'cien gracias', timestamp: iso(20), from: { id: 'B', username: 'beto' } },
+      { id: 'cC', text: '100', timestamp: iso(24 * 8), from: { id: 'C', username: 'viejo' } },
+      { id: 'cD', text: '1000', timestamp: iso(5), from: { id: 'D', username: 'mil' } },
+      { id: 'cOwn', text: '100', timestamp: iso(4), from: { id: ENV.INSTAGRAM_USER_ID, username: 'keloacademy' } },
+    ] } }],
+    ['/m2/comments', { json: { data: [
+      { id: 'cE', text: '100', timestamp: iso(8), from: { id: 'E', username: 'ya.contestado' } },
+      { id: 'cF', text: '100 please', timestamp: iso(6), from: { id: 'F', username: 'fran' } },
+      { id: 'cG', text: '100', timestamp: iso(3), from: { id: 'G', username: 'gabi', name: 'Gabi' } },
+    ] } }],
+  ];
+}
+
+test('backfill: filtro 7 días/keyword/propio, dedupe autor y comment_id, DM antes que público, resumen', async () => {
+  const store = createMemoryGateStore();
+  await store.claim('comment:cE:dm');
+  await store.claim('comment:cE:public');
+  const { engine, calls } = engineWith(backfillRoutes(), store);
+  const summary = await engine.backfill({
+    now: BACKFILL_NOW, paceMs: 0,
+    openers: {
+      G: 'Vi que estás empezando de cero aquí y eso tiene mucho mérito.',
+      F: 'Descarga tu libro en ejemplo.com ahora mismo gratis',
+    },
+  });
+  assert.equal(summary.candidates, 6); // A×2, B, E, F, G (fuera: viejo, 1000, propio)
+  assert.equal(summary.uniqueAuthors, 5);
+  assert.equal(summary.authorDuplicates, 1);
+  assert.equal(summary.sent, 4);
+  assert.equal(summary.duplicates, 1);
+  assert.equal(summary.publicReplies, 4);
+  assert.equal(summary.failed, 0);
+  const dms = calls.filter((c) => c.url.endsWith('/messages'));
+  assert.deepEqual(dms.map((c) => c.body.recipient.comment_id), ['cB', 'cA2', 'cF', 'cG'],
+    'más viejo primero y solo el comentario reciente de Ana');
+  const dmA = dms.find((c) => c.body.recipient.comment_id === 'cA2');
+  assert.ok(dmA.body.message.attachment.payload.text.includes('¡Hola, Ana!'));
+  assert.ok(!JSON.stringify(dmA.body).includes(DEFAULT_BOOK_LINK));
+  const dmG = dms.find((c) => c.body.recipient.comment_id === 'cG');
+  assert.ok(dmG.body.message.attachment.payload.text.includes('empezando de cero'),
+    'opener aplicado a su autor');
+  const dmF = dms.find((c) => c.body.recipient.comment_id === 'cF');
+  assert.ok(!dmF.body.message.attachment.payload.text.includes('ejemplo.com'),
+    'opener con URL descartado, plantilla en su lugar');
+  // DM antes que su respuesta pública.
+  const idxDm = calls.findIndex((c) => c.body?.recipient?.comment_id === 'cB');
+  const idxPub = calls.findIndex((c) => c.url.endsWith('/cB/replies'));
+  assert.ok(idxDm >= 0 && idxPub > idxDm);
+});
+
+test('backfill tope de seguridad: capReached y remaining', async () => {
+  const { engine } = engineWith(backfillRoutes());
+  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0, maxSends: 2 });
+  assert.equal(summary.sent, 2);
+  assert.equal(summary.capReached, true);
+  assert.equal(summary.remaining, 3);
+});
+
+/** Servidor con hash de token de prueba inyectado. */
+async function withBackfillServer(routes, fn) {
+  const express = (await import('express')).default;
+  const app = express();
+  const { fetchImpl, calls } = fakeFetch(routes);
+  const testToken = 'token-de-prueba-un-solo-uso';
+  mountInstagramGate(app, {
+    env: ENV, fetchImpl, store: createMemoryGateStore(),
+    log: { warn() {}, log() {} }, backfillPaceMs: 0,
+    backfillTokenHash: createHash('sha256').update(testToken).digest('hex'),
+  });
+  const server = app.listen(0);
+  try {
+    await fn(`http://127.0.0.1:${server.address().port}`, calls, testToken);
+  } finally {
+    server.close();
+  }
+}
+
+test('backfill HTTP: formulario, frase incorrecta no ejecuta, correcta resume en español', async () => {
+  await withBackfillServer(backfillRoutes(), async (base, calls) => {
+    const form = await fetch(`${base}/instagram/backfill`);
+    assert.equal(form.status, 200);
+    assert.equal(form.headers.get('cache-control'), 'no-store');
+    assert.ok((await form.text()).includes('frase de verificación'));
+    const bad = await fetch(`${base}/instagram/backfill`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'verify_token=incorrecta',
+    });
+    assert.equal(bad.status, 403);
+    assert.equal(calls.length, 0, 'frase incorrecta: ninguna llamada a Meta');
+    const ok = await fetch(`${base}/instagram/backfill`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'verify_token=test-verify',
+    });
+    assert.equal(ok.status, 200);
+    const html = await ok.text();
+    assert.ok(html.includes('Backfill terminado'));
+    assert.ok(html.includes('personas'));
+    assert.ok(!html.includes('test-verify'), 'la frase no se refleja');
+  });
+});
+
+test('backfill JSON: token de un solo uso con openers; incorrecto y reutilizado rechazados', async () => {
+  assert.equal(secretMatchesHash('x', createHash('sha256').update('x').digest('hex')), true);
+  assert.equal(secretMatchesHash('y', createHash('sha256').update('x').digest('hex')), false);
+  await withBackfillServer(backfillRoutes(), async (base, calls, testToken) => {
+    const post = (body) => fetch(`${base}/instagram/backfill`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const bad = await post({ token: 'malo', openers: {} });
+    assert.equal(bad.status, 403);
+    assert.equal(calls.length, 0);
+    const ok = await post({
+      token: testToken,
+      openers: { G: 'Vi que estás empezando de cero aquí y eso tiene mucho mérito.' },
+    });
+    assert.equal(ok.status, 200);
+    const json = await ok.json();
+    assert.equal(json.ok, true);
+    assert.equal(json.summary.sent, 5);
+    assert.ok(!JSON.stringify(json).includes('empezando de cero'), 'resumen sin textos personales');
+    const dmG = calls.find((c) => c.body?.recipient?.comment_id === 'cG');
+    assert.ok(dmG.body.message.attachment.payload.text.includes('empezando de cero'));
+    const again = await post({ token: testToken, openers: {} });
+    assert.equal(again.status, 403, 'token consumido no se reutiliza');
+  });
 });

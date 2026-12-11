@@ -1,0 +1,45 @@
+{
+  "task": "20261210-muse-instagram-100-backfill-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "seq": 2,
+  "version": 1,
+  "time": "2026-12-11T03:52:17Z",
+  "previous": "32d2eb259fa55c2b48a05d6ba68a73b424f58f6e68bc423e55f839cfb972ae9d",
+  "branch": "agent/muse/instagram-100-backfill-01",
+  "base": "c8a33f21e3a7e02b3b6759775d818c4a2d32f80c",
+  "summary": "Backfill Instagram Comenta 100 y mensajes variados personalizados construidos y testeados; sin DM real del agente, disparo manual del fundador o token un solo uso",
+  "paths": [
+    "src/instagram/",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "gate.mjs: GET/POST /instagram/backfill recorre media/comentarios Graph, keyword token completo, <7 dias, excluye cuenta propia, dedupe autor (comentario mas reciente) y comment_id ya procesado, orden viejo a nuevo, tope 100, ritmo 1s, DM antes que respuesta publica, resumen ES sin datos personales",
+    "Disparo: formulario con frase de verificacion en tiempo constante (rate-limit, no-store, una corrida) o JSON {token,openers} token un solo uso solo hash SHA-256 en codigo y consumido tras exito; openers por author_id validados sin URLs, solo en memoria, nunca repo/DB/logs",
+    "Mensajes variados gate/publica/no-sigue/desbloqueo/reintento por hash determinista, max 1 emoji, primer nombre o username, conexion solo desde senales explicitas oficio/bandera-pais/tema caption/tono comentario; sin scraping ni inferencias sensibles; link fail-closed tras follow",
+    "Guia, mapa maestro y memoria operativa actualizados con campos reales de la API y monetizacion $0 captacion organica"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS",
+      "evidence": "28/28 PASS fetch mockeado: 21 previos + plantillas variedad/determinismo/nombre/respaldo/sin link, senales oficio/bandera/tema/tono, opener valido/URL descartado, backfill filtro 7d/dedupe/orden/resumen/tope, formulario frase mala no ejecuta, token un solo uso correcto/incorrecto/reutilizado"
+    },
+    {
+      "command": "node --check src/instagram/gate.mjs",
+      "result": "PASS",
+      "evidence": "SYNTAX_OK"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-instagram-100-gate-01",
+    "20261210-muse-instagram-100-callback-01"
+  ],
+  "next": "Merge y deploy Render (verificar ruta nueva); fundador dispara formulario con su frase o agente principal POST JSON token+openers; retirar hash del token en PR posterior"
+}

@@ -9,7 +9,19 @@
  *   si no sigue, se repite el gate SIN link.
  * - Dónde vive: se monta en server.mjs con mountInstagramGate(app, ...).
  *   Rutas: GET /instagram/callback (OAuth Unified Login), GET/POST
- *   /instagram/webhook y GET /instagram/health.
+ *   /instagram/webhook, GET /instagram/health y GET/POST
+ *   /instagram/backfill (disparo manual del fundador con su frase de
+ *   verificación para contestar comentarios «100» de <7 días previos
+ *   al webhook, mismo private reply + gate, dedupe por autor/comment).
+ * - Mensajes variados y personalizados: plantillas cálidas en español
+ *   elegidas por hash determinista del autor/comentario (reintentos no
+ *   cambian el texto), con primer nombre si Graph lo da y una línea de
+ *   conexión solo desde señales explícitas y legítimas: oficio o país/
+ *   bandera escritos en nombre/username, tema del reel (caption) o tono
+ *   del comentario («100 gracias», «100 please»). Sin scraping, sin
+ *   inferir atributos sensibles y sin mencionar análisis de perfil.
+ *   La API en este flujo da id/username (y name tras consentimiento de
+ *   mensajería); no da bio, país, trabajo ni edad.
  * - Inerte sin credenciales: si faltan env vars, las rutas responden 503
  *   y no se toca PvP/Meet/Library/WhatsApp. Ver docs/INSTAGRAM-100-GATE.md.
  * - Reglas Meta que respeta: un solo private reply por comentario (≤7 días),
@@ -31,7 +43,7 @@
  * - Pruebas: node --test tests/instagram-100-gate.test.mjs
  */
 import express from 'express';
-import { timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual, createHash } from 'node:crypto';
 import { verifyMetaSignature } from '../whatsapp/signature.mjs';
 
 /** Payload del botón/postback «Ya te sigo» (contrato propio, versionado). */
@@ -48,22 +60,235 @@ export const DEFAULT_PROFILE_URL = 'https://www.instagram.com/keloacademy/';
 export const DEFAULT_REDIRECT_URI =
   'https://kelo-software-inbox.onrender.com/instagram/callback';
 
-/** Texto público que se responde bajo el comentario «100». */
+/** Texto público base (compatibilidad); en vivo rota PUBLIC_REPLY_TEMPLATES. */
 export const PUBLIC_REPLY_TEXT = '¡Listo! Te lo mandé por DM 📩 Revisa tus mensajes.';
 
 /**
- * Texto del DM con el gate. Neutro a propósito: sirve igual si la persona
- * ya sigue (toca y desbloquea) o si aún no (sigue primero). Nunca lleva link.
+ * Plantillas variadas y humanas (orden del fundador 2026-12-10: mensajes
+ * variados personalizados que conecten, máximo un emoji por mensaje).
+ * Placeholders: {saludo} = «¡Hola, Nombre! » o «¡Hola! », {conexion} =
+ * una línea breve desde una señal explícita (oficio/país/tema/tono) o
+ * una línea cálida genérica, {link} solo en desbloqueo. El gate NUNCA
+ * lleva link. Selección determinista por hash del autor/comentario.
  */
-export const GATE_TEXT =
-  '🔐 Sígueme y te paso el enlace a «El código del inglés» gratis 📘\n' +
-  '👋 Si ya me sigues, pulsa «Ya te sigo» y te lo mando. ' +
-  'Si aún no, sígueme primero y luego pulsa el botón 🙌';
+export const GATE_TEMPLATES = [
+  '{saludo}Gracias por comentar. {conexion}Te preparé «El código del inglés» gratis: sígueme y toca «Ya te sigo» y te paso el enlace por aquí.',
+  '{saludo}Vi tu comentario y te aparté el libro. {conexion}Solo sígueme, toca «Ya te sigo» y te lo mando de una vez.',
+  '{saludo}Qué bueno que estás metiéndole al inglés. {conexion}Sígueme y pulsa «Ya te sigo» para desbloquear «El código del inglés» gratis.',
+  '{saludo}Tu libro ya está listo de este lado. {conexion}Sígueme primero y toca «Ya te sigo», y te llega el enlace por este chat.',
+  '{saludo}Me alegra que quieras aprender. {conexion}Para pasarte el enlace solo necesito que me sigas y toques «Ya te sigo».',
+  '{saludo}Recibido tu comentario. {conexion}Sígueme y toca «Ya te sigo» y te envío «El código del inglés» sin costo.',
+];
 
-/** Texto cuando Meta no pudo confirmar el follow (fail-closed con reintento). */
-export const VERIFY_RETRY_TEXT =
-  '⏳ No pude verificar si me sigues en este momento. ' +
-  'Confirma que me sigues y escríbeme «Ya te sigo» por aquí para desbloquear tu libro 🙌';
+export const NOT_FOLLOWING_TEMPLATES = [
+  '{saludo}Casi, casi. {conexion}Todavía no me apareces siguiéndome: toca «Ver perfil», sígueme y luego «Ya te sigo» y te paso el libro.',
+  '{saludo}Ya casi lo tienes. {conexion}Solo falta que me sigas; cuando lo hagas, toca «Ya te sigo» y te mando el enlace.',
+  '{saludo}Sin prisa, aquí te espero. {conexion}Sígueme desde «Ver perfil» y vuelve a tocar «Ya te sigo» para desbloquear tu libro.',
+  '{saludo}Me falta verte en mis seguidores. {conexion}Sígueme y pulsa «Ya te sigo» otra vez, y el enlace es tuyo.',
+];
+
+export const BOOK_TEMPLATES = [
+  '{saludo}Ya eres de la casa, gracias por seguirme. Aquí va tu libro: {link} Ábrelo hoy mismo, deja tu nombre y correo, y únete al grupo de estudiantes que indica la página para descargarlo.',
+  '{saludo}¡Eso! Ya me sigues, así que el libro es tuyo: {link} Entra hoy, regístrate con nombre y correo y descárgalo desde el grupo de estudiantes.',
+  '{saludo}Gracias por el apoyo. Te dejo «El código del inglés» gratis: {link} Ábrelo hoy y sigue el paso del grupo de estudiantes para bajarlo y practicar con nosotros.',
+  '{saludo}Desbloqueado. {conexion}Aquí tienes el enlace: {link} Déjanos tu nombre y correo y únete al grupo que indica la página para descargarlo hoy.',
+];
+
+export const PUBLIC_REPLY_TEMPLATES = [
+  '¡Listo! Te lo mandé por DM 📩 Revisa tus mensajes.',
+  '¡Recibido! Revisa tu DM, ahí te dejé el paso siguiente.',
+  '¡Claro que sí! Te escribí por DM, échale un ojo.',
+  '¡Ya te lo mandé por mensaje directo! Revisa tu bandeja.',
+  '¡Hecho! En tu DM quedó todo listo para desbloquearlo.',
+  '¡Gracias por comentar! Te dejé un mensaje directo.',
+];
+
+export const VERIFY_RETRY_TEMPLATES = [
+  'Todavía no pude confirmar si me sigues, pero no te preocupes. Confírmalo en mi perfil y escríbeme «Ya te sigo» por aquí y te paso el libro.',
+  'Instagram no me dejó verificarlo en este momento. Revisa que me sigues y mándame «Ya te sigo» por este chat para desbloquearlo.',
+];
+
+/** Texto base de reintento (compatibilidad). */
+export const VERIFY_RETRY_TEXT = VERIFY_RETRY_TEMPLATES[0];
+
+/** Hash determinista simple (FNV-1a) para elegir plantilla sin azar. */
+export function templateIndex(seed, count) {
+  const text = String(seed || 'kelo');
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return count > 0 ? hash % count : 0;
+}
+
+/** Primer nombre presentable desde name; username como respaldo; sin inventar. */
+export function displayName({ name = '', username = '' } = {}) {
+  const first = String(name || '').trim().split(/\s+/)[0] || '';
+  const clean = first.replace(/[^\p{L}'-]/gu, '');
+  if (clean.length >= 2) return clean.charAt(0).toUpperCase() + clean.slice(1);
+  const user = String(username || '').replace(/^@/, '').trim();
+  return user ? '@' + user : '';
+}
+
+/**
+ * Señales explícitas y legítimas para una línea de conexión. Solo lo que
+ * la persona escribió en su nombre/username/comentario o el tema del
+ * reel; jamás inferencias sensibles ni datos que la API no entrega.
+ */
+const PROFESSION_SIGNALS = [
+  [/drummer|baterista|percusion/, 'Con el inglés también se abren puertas en la música, y eso suma mucho.'],
+  [/chef|cocinero|cocinera|kitchen/, 'En una cocina de aquí el inglés ayuda un montón con órdenes y clientes.'],
+  [/barber|barbero|barberia|salon|peluquer/, 'Con clientes en inglés, ese oficio crece todavía más.'],
+  [/driver|conductor|chofer|trucker|camionero|delivery|repartidor/, 'Manejando aquí, el inglés te ayuda con clientes, direcciones y mejores rutas.'],
+  [/nurse|enfermer|doctor|medic/, 'En salud, poder atender en inglés vale oro.'],
+  [/teacher|maestro|maestra|profesor/, 'Enseñar y además dominar el inglés es una combinación poderosa.'],
+  [/mechanic|mecanico|electrician|electricista|plumber|plomero|carpenter|carpintero|painter|pintor|welder|soldador|construction|construccion/, 'En los oficios de aquí, el inglés se traduce en mejores trabajos y clientes.'],
+  [/cleaning|limpieza|housekeep/, 'Con inglés puedes tratar directo con tus clientes y cobrar mejor tu trabajo.'],
+  [/nails|manicur|makeup|maquillaj|estetic/, 'Con clientas en inglés, ese talento llega más lejos.'],
+  [/photograph|fotograf|videograf|filmmaker/, 'El inglés te abre clientes y proyectos nuevos en foto y video.'],
+  [/\bdj\b|singer|cantante|musico|musician|guitarr/, 'En la música el inglés conecta con públicos y oportunidades nuevas.'],
+  [/warehouse|almacen|security|seguridad|guard/, 'En ese trabajo, entender y responder en inglés marca la diferencia.'],
+];
+
+const COUNTRY_SIGNALS = [
+  ['🇩🇴', 'República Dominicana'], ['dominican', 'República Dominicana'],
+  ['🇲🇽', 'México'], ['mexican', 'México'],
+  ['🇨🇴', 'Colombia'], ['colombian', 'Colombia'],
+  ['🇻🇪', 'Venezuela'], ['venezolan', 'Venezuela'],
+  ['🇵🇷', 'Puerto Rico'], ['boricua', 'Puerto Rico'], ['puertorriquen', 'Puerto Rico'],
+  ['🇨🇺', 'Cuba'], ['cuban', 'Cuba'],
+  ['🇬🇹', 'Guatemala'], ['guatemaltec', 'Guatemala'],
+  ['🇭🇳', 'Honduras'], ['honduren', 'Honduras'],
+  ['🇸🇻', 'El Salvador'], ['salvadoren', 'El Salvador'],
+  ['🇳🇮', 'Nicaragua'], ['nicaraguen', 'Nicaragua'],
+  ['🇨🇷', 'Costa Rica'], ['costarricen', 'Costa Rica'],
+  ['🇵🇦', 'Panamá'], ['panamen', 'Panamá'],
+  ['🇪🇨', 'Ecuador'], ['ecuatorian', 'Ecuador'],
+  ['🇵🇪', 'Perú'], ['peruan', 'Perú'],
+  ['🇧🇴', 'Bolivia'], ['bolivian', 'Bolivia'],
+  ['🇨🇱', 'Chile'], ['chilen', 'Chile'],
+  ['🇦🇷', 'Argentina'], ['argentin', 'Argentina'],
+  ['🇺🇾', 'Uruguay'], ['uruguay', 'Uruguay'],
+  ['🇵🇾', 'Paraguay'], ['paraguay', 'Paraguay'],
+  ['🇪🇸', 'España'], ['espanol', 'España'],
+];
+
+const TOPIC_SIGNALS = [
+  [/trabajo|empleo|entrevista|\bjob\b|work/, 'Ese tema del trabajo es de lo primero que uno necesita al llegar aquí.'],
+  [/pregunta|question|preguntar/, 'Saber preguntar bien te resuelve el día a día aquí.'],
+  [/pasado|\bpast\b|ayer/, 'El pasado cuesta al principio, pero con práctica se suelta rápido.'],
+  [/presentarte|presentacion|introduce|tu nombre/, 'Presentarte con confianza abre muchas puertas aquí.'],
+  [/restaurante|comida|pedir|ordenar|food|restaurant/, 'Pedir comida sin miedo es una victoria pequeña que se siente grande.'],
+  [/dinero|precio|cuanto cuesta|money|price/, 'Hablar de precios y dinero en inglés te da mucha independencia.'],
+  [/salud|doctor|hospital|farmacia/, 'En temas de salud, poder explicarte en inglés da mucha tranquilidad.'],
+  [/familia|escuela|hijos|school/, 'Para la familia y la escuela, cada frase nueva ayuda muchísimo.'],
+  [/calle|transporte|bus|tren|direccion/, 'Moverte por la ciudad en inglés te hace sentir en casa más rápido.'],
+];
+
+const GENERIC_CONNECTIONS = [
+  'Aprender inglés aquí cambia el juego, paso a paso.',
+  'Todos empezamos desde cero, lo importante es no parar.',
+  'Cada frase que aprendes te da más confianza en la calle y el trabajo.',
+  'Esto es para nuestra gente que está echando pa’lante aquí.',
+];
+
+/**
+ * Una sola línea de conexión, por prioridad: oficio explícito, país/
+ * bandera explícita, tema del reel, tono del comentario, genérica cálida.
+ * @param {{name?:string,username?:string,commentText?:string,caption?:string,seed?:string}} signals
+ */
+export function connectionLine({ name = '', username = '', commentText = '', caption = '', seed = '' } = {}) {
+  const identity = normalizeText(`${name} ${username}`);
+  for (const [pattern, line] of PROFESSION_SIGNALS) {
+    if (pattern.test(identity)) return line;
+  }
+  const rawIdentity = `${name} ${username}`;
+  for (const [signal, country] of COUNTRY_SIGNALS) {
+    const found = signal.length <= 4 && /[^\x00-\x7F]/.test(signal)
+      ? rawIdentity.includes(signal)
+      : identity.includes(signal);
+    if (found) return `Saludos a mi gente de ${country}, estamos en la misma lucha.`;
+  }
+  const topic = normalizeText(caption);
+  if (topic) {
+    for (const [pattern, line] of TOPIC_SIGNALS) {
+      if (pattern.test(topic)) return line;
+    }
+  }
+  const comment = normalizeText(commentText);
+  if (/\bgracias\b|thank/.test(comment)) return 'Gracias a ti por comentar y por las ganas de aprender.';
+  if (/\bplease\b|por favor|porfa/.test(comment)) return 'Claro que sí, con gusto te lo paso.';
+  if (/\bcien\b/.test(comment)) return 'Cien, recibido, me encanta esa energía.';
+  return GENERIC_CONNECTIONS[templateIndex(seed || identity || comment, GENERIC_CONNECTIONS.length)];
+}
+
+/** Rellena una plantilla; garantiza máximo un emoji en el texto final. */
+export function renderTemplate(template, { name = '', username = '', commentText = '', caption = '', seed = '', link = '', opener = '' } = {}) {
+  const who = displayName({ name, username });
+  const cleanOpener = sanitizeOpener(opener);
+  let text = template
+    .replaceAll('{saludo}', who ? `¡Hola, ${who}! ` : '¡Hola! ')
+    .replaceAll('{conexion}', (cleanOpener || connectionLine({ name, username, commentText, caption, seed })) + ' ')
+    .replaceAll('{link}', link)
+    .replace(/\s+/g, ' ')
+    .trim();
+  // Máximo un emoji: conserva el primero y retira los demás.
+  let seen = false;
+  text = text.replace(/\p{Extended_Pictographic}/gu, (emoji) => {
+    if (seen) return '';
+    seen = true;
+    return emoji;
+  }).replace(/\s+/g, ' ').trim();
+  return text;
+}
+
+/** Elige y rellena la plantilla determinista para una persona/comentario. */
+export function personalizedText(templates, context = {}) {
+  const seed = context.seed || context.username || context.name || 'kelo';
+  return renderTemplate(templates[templateIndex(seed, templates.length)], context);
+}
+
+/**
+ * Apertura personalizada externa (análisis de perfil público hecho fuera
+ * del motor): solo la línea de conexión. Se valida aquí: longitud sana,
+ * una sola línea y SIN URLs ni link del libro; si trae URL se descarta
+ * y manda la plantilla. Vive solo en memoria durante la corrida.
+ */
+export function sanitizeOpener(opener) {
+  if (typeof opener !== 'string') return '';
+  const clean = opener.replace(/\s+/g, ' ').trim();
+  if (clean.length < 10 || clean.length > 220) return '';
+  if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|me|link|site)\b/i.test(clean)) return '';
+  return /[.!?…]$/.test(clean) ? clean : clean + '.';
+}
+
+/**
+ * Hash SHA-256 de un token de un solo uso para disparar el backfill con
+ * openers (autorizado por el fundador). El token (256 bits) vive fuera
+ * del repo; tras una corrida exitosa queda consumido y el hash se
+ * retira en un PR posterior. El formulario con la frase del fundador
+ * sigue siendo la vía alterna sin openers.
+ */
+export const BACKFILL_ONE_TIME_TOKEN_SHA256 =
+  '4785532d50d1fe9f4b156c0c082471acc5b69871f76d7cee7e7508b94a33b8a0';
+
+/** Compara un secreto contra un hash SHA-256 hex en tiempo constante. */
+export function secretMatchesHash(secret, expectedHex) {
+  if (typeof secret !== 'string' || !secret) return false;
+  const digest = createHash('sha256').update(secret).digest();
+  const expected = Buffer.from(String(expectedHex || ''), 'hex');
+  return expected.length === digest.length && timingSafeEqual(digest, expected);
+}
+
+/** Compara dos secretos en tiempo constante vía hash (sin filtrar longitud). */
+export function secretsEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  return timingSafeEqual(
+    createHash('sha256').update(a).digest(),
+    createHash('sha256').update(b).digest(),
+  );
+}
 
 /**
  * Lee la configuración desde env vars (sin valores en código ni en repo).
@@ -227,12 +452,19 @@ export function createSupabaseGateStore({ url, key, fetchImpl = fetch, log = con
  * Construye el payload del DM con botones (button template de Instagram):
  * «Ver perfil» abre la URL del perfil; «Ya te sigo 👍» es postback con
  * nuestro payload, y ese tap abre la ventana de 24 h y da el consentimiento
- * para consultar is_user_follow_business.
+ * para consultar is_user_follow_business. El texto rota plantillas
+ * personalizadas (contexto) o usa un texto literal (compatibilidad).
  * @param {object} config
- * @param {string} [text] - texto principal (gate o reintento).
+ * @param {string|object} [context] - texto literal o {seed,name,username,
+ *   commentText,caption,opener,kind:'gate'|'notFollowing'|'verifyRetry'}.
  * @returns {object} objeto `message` para la Send API.
  */
-export function gateMessage(config, text = GATE_TEXT) {
+export function gateMessage(config, context = {}) {
+  let text;
+  if (typeof context === 'string') text = context;
+  else if (context.kind === 'notFollowing') text = personalizedText(NOT_FOLLOWING_TEMPLATES, context);
+  else if (context.kind === 'verifyRetry') text = personalizedText(VERIFY_RETRY_TEMPLATES, context);
+  else text = personalizedText(GATE_TEMPLATES, context);
   return {
     attachment: {
       type: 'template',
@@ -249,13 +481,15 @@ export function gateMessage(config, text = GATE_TEXT) {
 }
 
 /** Texto del DM que desbloquea el libro (solo tras follow confirmado). */
-export function bookMessage(config) {
+export function bookMessage(config, context = {}) {
   return {
-    text:
-      '¡Aquí tienes tu libro! 📘 «El código del inglés» gratis:\n' +
-      config.bookLink +
-      '\nEntra, deja tu nombre y correo, y descárgalo desde el grupo de estudiantes. ¡A practicar! 🇺🇸',
+    text: personalizedText(BOOK_TEMPLATES, { ...context, link: config.bookLink }),
   };
+}
+
+/** Respuesta pública breve y variada, determinista por comentario. */
+export function publicReplyText(context = {}) {
+  return personalizedText(PUBLIC_REPLY_TEMPLATES, context);
 }
 
 /**
@@ -263,9 +497,10 @@ export function bookMessage(config) {
  * Todas las llamadas a Meta salen por fetchImpl (mockeable en tests).
  * @param {{config:object,fetchImpl?:Function,store?:object,log?:Function,retryDelayMs?:number}} deps
  */
-export function createGateEngine({ config, fetchImpl = fetch, store, log = console, retryDelayMs = 1500, sendRetryDelaysMs = [2000, 10000, 30000] }) {
+export function createGateEngine({ config, fetchImpl = fetch, store, log = console, retryDelayMs = 1500, sendRetryDelaysMs = [2000, 10000, 30000], backfillPaceMs = 1000 }) {
   const claims = store || createMemoryGateStore();
   const base = `https://${config.apiHost}/${config.apiVersion}`;
+  const captionCache = new Map(); // mediaId -> caption (tema del reel)
 
   /** Llamada a la Graph API con Bearer; lanza Error con status si Meta rechaza. */
   async function graph(path, { method = 'GET', body } = {}) {
@@ -300,18 +535,23 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
   }
 
   /**
-   * Consulta si la persona sigue la cuenta. Solo es válido tras su
-   * mensaje/tap (consentimiento). Devuelve true/false, o null si Meta
-   * no entrega el dato (el llamador decide fail-closed con reintento).
+   * Consulta si la persona sigue la cuenta y, de paso, su nombre/username
+   * para personalizar (solo tras su mensaje/tap: consentimiento). Es lo
+   * que la API da en este flujo; no hay bio, país, trabajo ni edad.
+   * follows: true/false, o null si Meta no entrega el dato (fail-closed).
    */
-  async function checkFollows(igsid) {
+  async function checkFollowsProfile(igsid) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const profile = await graph(
           `/${encodeURIComponent(igsid)}?fields=name,username,is_user_follow_business,is_business_follow_user`,
         );
         if (typeof profile?.is_user_follow_business === 'boolean') {
-          return profile.is_user_follow_business;
+          return {
+            follows: profile.is_user_follow_business,
+            name: profile.name || '',
+            username: profile.username || '',
+          };
         }
       } catch (e) {
         log.warn?.('[instagram-gate] chequeo follow falló:', e.message);
@@ -320,7 +560,26 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
       }
     }
-    return null;
+    return { follows: null, name: '', username: '' };
+  }
+
+  /** Compatibilidad: solo el booleano de seguimiento. */
+  async function checkFollows(igsid) {
+    return (await checkFollowsProfile(igsid)).follows;
+  }
+
+  /** Caption del reel (tema) best-effort con caché; '' si Meta no lo da. */
+  async function mediaCaption(mediaId) {
+    if (!mediaId) return '';
+    const key = String(mediaId);
+    if (captionCache.has(key)) return captionCache.get(key);
+    let caption = '';
+    try {
+      const media = await graph(`/${encodeURIComponent(key)}?fields=caption`);
+      caption = typeof media?.caption === 'string' ? media.caption : '';
+    } catch { /* sin tema: plantilla cálida genérica */ }
+    captionCache.set(key, caption);
+    return caption;
   }
 
   /**
@@ -329,7 +588,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
    * libera su claim para que un reintento de Meta pueda completarlo sin
    * duplicar el que ya salió.
    */
-  async function handleComment(value, entryId) {
+  async function handleComment(value, entryId, { caption = '', opener = '' } = {}) {
     const commentId = value?.id;
     const text = value?.text || '';
     const fromId = value?.from?.id;
@@ -339,12 +598,20 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     if (!matchesKeyword(text, config.keywords)) return { skipped: 'no_keyword' };
 
     const result = { commentId, publicReply: 'skipped', privateReply: 'skipped' };
+    const context = {
+      seed: String(commentId),
+      name: value?.from?.name || '',
+      username: value?.from?.username || '',
+      commentText: text,
+      caption: caption || value?.media?.caption || await mediaCaption(value?.media?.id),
+      opener,
+    };
     // DM primero: la respuesta pública promete «te lo mandé por DM» y solo
     // debe salir si el DM salió (o ya había salido en un intento anterior).
     if (await claims.claim(`comment:${commentId}:dm`)) {
       try {
         // Private reply: recipient.comment_id, uno solo por comentario (≤7 días).
-        await sendDm({ comment_id: commentId }, gateMessage(config));
+        await sendDm({ comment_id: commentId }, gateMessage(config, context));
         result.privateReply = 'sent';
       } catch (e) {
         await claims.release(`comment:${commentId}:dm`);
@@ -357,7 +624,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     if (await claims.claim(`comment:${commentId}:public`)) {
       try {
         await graph(`/${encodeURIComponent(commentId)}/replies`, {
-          method: 'POST', body: { message: PUBLIC_REPLY_TEXT },
+          method: 'POST', body: { message: publicReplyText(context) },
         });
         result.publicReply = 'sent';
       } catch (e) {
@@ -397,26 +664,153 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     if (eventKey && !await claims.claim(eventKey)) return { skipped: 'duplicate' };
 
     try {
+      const seed = String(senderId);
       if (isKeywordDm) {
-        await sendDm({ id: senderId }, gateMessage(config));
+        await sendDm({ id: senderId }, gateMessage(config, { seed, commentText: text }));
         return { action: 'gate_sent' };
       }
-      const follows = await checkFollows(senderId);
-      if (follows === true) {
-        await sendDm({ id: senderId }, bookMessage(config));
+      const profile = await checkFollowsProfile(senderId);
+      const context = { seed, name: profile.name, username: profile.username };
+      if (profile.follows === true) {
+        await sendDm({ id: senderId }, bookMessage(config, context));
         return { action: 'book_sent' };
       }
-      if (follows === false) {
-        await sendDm({ id: senderId }, gateMessage(config));
+      if (profile.follows === false) {
+        await sendDm({ id: senderId }, gateMessage(config, { ...context, kind: 'notFollowing' }));
         return { action: 'gate_repeated' };
       }
-      await sendDm({ id: senderId }, gateMessage(config, VERIFY_RETRY_TEXT));
+      await sendDm({ id: senderId }, gateMessage(config, { ...context, kind: 'verifyRetry' }));
       return { action: 'verify_retry' };
     } catch (e) {
       if (eventKey) await claims.release(eventKey);
       log.warn?.('[instagram-gate] envío DM falló:', e.message);
       return { action: 'failed', error: e.message };
     }
+  }
+
+  /**
+   * Backfill manual (orden del fundador): recorre media recientes y sus
+   * comentarios vía Graph, filtra keyword token completo y antigüedad
+   * <7 días (ventana del private reply), excluye la propia cuenta,
+   * deduplica por autor (solo su comentario más reciente) y por
+   * comment_id ya procesado (claims existentes, p. ej. la prueba del
+   * webhook), y manda el mismo private reply + respuesta pública del
+   * flujo en vivo, del comentario más viejo al más nuevo para no perder
+   * ventana. Tope de envíos y ritmo prudente ante rate limits; el link
+   * sigue fail-closed tras «Ya te sigo». Openers externos opcionales por
+   * author_id: solo en memoria, validados sin URLs, nunca en logs.
+   * @returns resumen sin datos personales.
+   */
+  async function backfill({
+    now = Date.now(), maxSends = 100, paceMs = backfillPaceMs,
+    maxMedia = 50, openers = {},
+  } = {}) {
+    const summary = {
+      mediaScanned: 0, commentsScanned: 0, candidates: 0, uniqueAuthors: 0,
+      sent: 0, publicReplies: 0, duplicates: 0, authorDuplicates: 0,
+      failed: 0, errors: 0, capReached: false, remaining: 0,
+    };
+    if (!config.enabled) { summary.errors++; return summary; }
+    const cutoff = now - 7 * 24 * 3600 * 1000;
+    const byAuthor = new Map();
+
+    // Media recientes (paginado con cursor, tope duro de media).
+    const mediaList = [];
+    let after;
+    try {
+      for (let page = 0; page < 5 && mediaList.length < maxMedia; page++) {
+        const params = new URLSearchParams({
+          fields: 'id,timestamp,comments_count,caption', limit: '25',
+        });
+        if (after) params.set('after', after);
+        const json = await graph(`/${config.igUserId}/media?${params}`);
+        const data = Array.isArray(json?.data) ? json.data : [];
+        mediaList.push(...data);
+        after = json?.paging?.cursors?.after;
+        if (!data.length || !after) break;
+      }
+    } catch (e) {
+      summary.errors++;
+      log.warn?.('[instagram-gate] backfill: listar media falló:', e.message);
+      return summary;
+    }
+
+    for (const media of mediaList.slice(0, maxMedia)) {
+      if (!media?.id || media.comments_count === 0) continue;
+      summary.mediaScanned++;
+      let commentAfter;
+      for (let page = 0; page < 10; page++) {
+        let json;
+        try {
+          const params = new URLSearchParams({
+            fields: 'id,text,timestamp,username,from', limit: '50',
+          });
+          if (commentAfter) params.set('after', commentAfter);
+          json = await graph(`/${encodeURIComponent(media.id)}/comments?${params}`);
+        } catch (e) {
+          summary.errors++;
+          log.warn?.('[instagram-gate] backfill: comentarios fallaron:', e.message);
+          break;
+        }
+        const comments = Array.isArray(json?.data) ? json.data : [];
+        let allOld = comments.length > 0;
+        for (const comment of comments) {
+          summary.commentsScanned++;
+          const ts = Date.parse(comment?.timestamp || '');
+          if (!Number.isFinite(ts) || ts <= cutoff) continue;
+          allOld = false;
+          if (ts > now + 5 * 60 * 1000) continue;
+          if (!matchesKeyword(comment.text || '', config.keywords)) continue;
+          const authorId = comment.from?.id ? String(comment.from.id) : '';
+          const username = comment.from?.username || comment.username || '';
+          if (authorId && authorId === String(config.igUserId)) continue;
+          if (username && username.toLowerCase() === config.expectedUsername) continue;
+          const authorKey = authorId || (username ? 'user:' + username.toLowerCase() : '');
+          if (!authorKey) continue;
+          summary.candidates++;
+          const prev = byAuthor.get(authorKey);
+          if (!prev || ts > prev.ts) {
+            byAuthor.set(authorKey, {
+              ts, authorKey, authorId, username,
+              name: comment.from?.name || '',
+              commentId: String(comment.id), text: comment.text || '',
+              caption: media.caption || '',
+            });
+          }
+        }
+        commentAfter = json?.paging?.cursors?.after;
+        if (!comments.length || !commentAfter || allOld) break;
+      }
+    }
+
+    const selected = [...byAuthor.values()].sort((a, b) => a.ts - b.ts);
+    summary.uniqueAuthors = selected.length;
+    summary.authorDuplicates = summary.candidates - selected.length;
+    const batch = selected.slice(0, Math.max(0, maxSends));
+    summary.remaining = selected.length - batch.length;
+    summary.capReached = summary.remaining > 0;
+
+    for (let i = 0; i < batch.length; i++) {
+      const item = batch[i];
+      if (i > 0 && paceMs > 0) await new Promise((r) => setTimeout(r, paceMs));
+      const opener = sanitizeOpener(
+        openers?.[item.authorId] || openers?.[item.authorKey] || '',
+      );
+      const result = await handleComment(
+        {
+          id: item.commentId, text: item.text,
+          from: { id: item.authorId || item.authorKey, username: item.username, name: item.name },
+        },
+        config.igUserId,
+        { caption: item.caption, opener },
+      );
+      if (result.privateReply === 'sent') summary.sent++;
+      else if (result.privateReply === 'duplicate') summary.duplicates++;
+      else summary.failed++;
+      if (result.publicReply === 'sent') summary.publicReplies++;
+    }
+    log.log?.('[instagram-gate] backfill:', JSON.stringify(summary));
+    return summary;
   }
 
   /**
@@ -436,7 +830,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     return results;
   }
 
-  return { handlePayload, handleComment, handleMessaging, checkFollows };
+  return { handlePayload, handleComment, handleMessaging, checkFollows, backfill, claims };
 }
 
 
@@ -636,6 +1030,33 @@ export async function handleOAuthCallback({ config, query = {}, fetchImpl = fetc
   };
 }
 
+
+/** Página del backfill para el fundador (formulario con su frase). */
+export function backfillPage({ title, body, showForm = false }) {
+  const form = showForm
+    ? '<form method="post" action="/instagram/backfill">' +
+      '<label>Tu frase de verificación de Render<br>' +
+      '<input type="password" name="verify_token" autocomplete="off" required ' +
+      'style="width:100%;padding:.6rem;margin:.4rem 0 1rem"></label>' +
+      '<button type="submit" style="padding:.7rem 1.2rem">Contestar a todos los «100» de menos de 7 días</button></form>'
+    : '';
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    `<title>${escapeHtml(title)}</title></head>` +
+    '<body style="font-family:system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem;line-height:1.5">' +
+    `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(body)}</p>${form}</body></html>`;
+}
+
+/** Resumen del backfill en español, sin datos personales. */
+export function backfillSummaryText(summary) {
+  return `Listo: revisé ${summary.mediaScanned} publicaciones y ${summary.commentsScanned} comentarios. ` +
+    `Encontré ${summary.candidates} comentarios «100» de menos de 7 días de ${summary.uniqueAuthors} personas ` +
+    `(${summary.authorDuplicates} duplicados de la misma persona omitidos). ` +
+    `Envié el DM con botones a ${summary.sent}, respuestas públicas ${summary.publicReplies}, ` +
+    `ya contestados antes ${summary.duplicates}, fallos ${summary.failed}, errores de lectura ${summary.errors}` +
+    (summary.capReached ? `, y quedaron ${summary.remaining} por el tope de seguridad: vuelve a dispararlo para seguir.` : '.');
+}
+
 /**
  * Monta las rutas del gate en la app Express existente.
  * - GET /instagram/webhook: verificación hub.challenge de Meta.
@@ -643,16 +1064,20 @@ export async function handleOAuthCallback({ config, query = {}, fetchImpl = fetc
  *   en segundo plano (Meta reintenta si tardamos; el dedupe protege).
  * - GET /instagram/callback: intercambio OAuth Unified Login, sin filtrar token.
  * - GET /instagram/health: {enabled, missing:[nombres]} sin secretos.
+ * - GET/POST /instagram/backfill: formulario del fundador (frase de
+ *   verificación, tiempo constante) o JSON {token, openers} con token
+ *   de un solo uso; rate-limit de intentos, no-store, frase jamás en
+ *   logs ni URL, openers solo en memoria.
  * Sin env vars: todo responde 503 seguro y el resto del servidor vive.
  * @param {import('express').Express} app
  * @param {{env?:object,fetchImpl?:Function,store?:object,log?:Function}} deps
  */
-export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console } = {}) {
+export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console, backfillTokenHash = BACKFILL_ONE_TIME_TOKEN_SHA256, backfillPaceMs = 1000 } = {}) {
   const config = configFromEnv(env);
   const gateStore = store || createSupabaseGateStore({
     url: env.SUPABASE_URL || '', key: env.SUPABASE_SERVICE_KEY || '', fetchImpl, log,
   });
-  const engine = createGateEngine({ config, fetchImpl, store: gateStore, log });
+  const engine = createGateEngine({ config, fetchImpl, store: gateStore, log, backfillPaceMs });
 
   // Token sellado de una autorización anterior: completa la config sin
   // que el fundador pegue el token en Render (env siempre manda si existe).
@@ -675,6 +1100,7 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
       enabled: config.enabled,
       missing: config.missing,
       callbackReady: config.callbackReady,
+      backfillReady: config.enabled,
       redirectUri: config.redirectUri,
     });
   });
@@ -716,6 +1142,84 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
       engine.handlePayload(payload).catch((e) => log.warn?.('[instagram-gate] payload falló:', e.message));
     });
   });
+
+
+  // Backfill manual: una corrida a la vez, intentos limitados.
+  let backfillRunning = false;
+  const backfillAttempts = [];
+  const backfillHeaders = (res) => res
+    .set('Cache-Control', 'no-store')
+    .set('Referrer-Policy', 'no-referrer')
+    .set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'")
+    .type('html');
+
+  app.get('/instagram/backfill', (_q, s) => {
+    if (!config.enabled) {
+      return backfillHeaders(s).status(503).send(backfillPage({
+        title: 'Motor inerte',
+        body: 'Faltan variables en Render: ' + config.missing.join(', ') + '.',
+      }));
+    }
+    return backfillHeaders(s).status(200).send(backfillPage({
+      title: 'Contestar los «100» anteriores',
+      body: 'Esto busca comentarios «100»/«cien» de menos de 7 días en tus reels y les manda el mismo DM con botones del motor, sin repetir a quien ya recibió respuesta. Escribe tu frase de verificación de Render para dispararlo una vez.',
+      showForm: true,
+    }));
+  });
+
+  app.post('/instagram/backfill',
+    express.json({ limit: '256kb' }),
+    express.urlencoded({ extended: false, limit: '4kb' }),
+    async (q, s) => {
+      const wantsJson = q.is('application/json');
+      const fail = (status, title, body) => wantsJson
+        ? s.status(status).set('Cache-Control', 'no-store').json({ ok: false, error: title })
+        : backfillHeaders(s).status(status).send(backfillPage({ title, body, showForm: status === 403 }));
+      if (!config.enabled) return fail(503, 'Motor inerte', 'Faltan variables en Render.');
+      const nowMs = Date.now();
+      while (backfillAttempts.length && nowMs - backfillAttempts[0] > 10 * 60 * 1000) {
+        backfillAttempts.shift();
+      }
+      if (backfillAttempts.length >= 5) {
+        return fail(429, 'Demasiados intentos', 'Espera unos minutos y vuelve a intentarlo.');
+      }
+      backfillAttempts.push(nowMs);
+      if (backfillRunning) {
+        return fail(409, 'Ya está corriendo', 'El backfill ya está en curso; espera a que termine.');
+      }
+      const body = q.body || {};
+      const oneTime = secretMatchesHash(body.token, backfillTokenHash);
+      const founderPhrase = secretsEqual(body.verify_token, config.verifyToken);
+      if (!oneTime && !founderPhrase) {
+        return fail(403, 'Frase incorrecta', 'No se envió nada. Revisa tu frase de verificación e inténtalo otra vez.');
+      }
+      const openers = oneTime && body.openers && typeof body.openers === 'object'
+        ? body.openers : {};
+      const claimKey = 'backfill:one-time:' + String(backfillTokenHash).slice(0, 16);
+      if (oneTime && !await gateStore.claim(claimKey)) {
+        return fail(403, 'Token ya usado', 'Ese token de un solo uso ya fue consumido. No se envió nada.');
+      }
+      backfillRunning = true;
+      try {
+        const summary = await engine.backfill({ openers });
+        if (oneTime && summary.sent === 0 && summary.errors > 0) {
+          await gateStore.release(claimKey); // no consumido si no salió nada
+        }
+        if (wantsJson) {
+          return s.status(200).set('Cache-Control', 'no-store').json({ ok: true, summary });
+        }
+        return backfillHeaders(s).status(200).send(backfillPage({
+          title: '✅ Backfill terminado',
+          body: backfillSummaryText(summary),
+        }));
+      } catch (e) {
+        if (oneTime) await gateStore.release(claimKey);
+        log.warn?.('[instagram-gate] backfill falló:', e.message);
+        return fail(502, 'Algo falló', 'El backfill no pudo completarse. Revisa los logs de Render e inténtalo otra vez.');
+      } finally {
+        backfillRunning = false;
+      }
+    });
 
   return { config, engine };
 }

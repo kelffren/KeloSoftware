@@ -7,15 +7,16 @@ pública «Te lo mandé por DM 📩» → DM con botones **Ver perfil** y
 cuenta → **solo si sigue** recibe el link de *El código del inglés*; si no
 sigue, se repite el mensaje de seguir, sin link.
 
-**Estado:** código construido y testeado, **inerte** hasta conectar la app
-de Meta y pegar las env vars en Render. Sin esas variables responde 503
-seguro y no afecta PvP, Meet, Library ni WhatsApp.
+**Estado:** EN VIVO desde 2026-12-10 (health `enabled:true`, webhook
+verificado, prueba del fundador OK: «ya sirve»). Sin env vars responde
+503 seguro y no afecta PvP, Meet, Library ni WhatsApp.
 
 - Código: `src/instagram/gate.mjs` · Montaje: `server.mjs`
 - Tests: `node --test tests/instagram-100-gate.test.mjs`
 - Callback OAuth: `https://kelo-software-inbox.onrender.com/instagram/callback`
 - Webhook: `https://kelo-software-inbox.onrender.com/instagram/webhook`
 - Salud: `https://kelo-software-inbox.onrender.com/instagram/health`
+- Backfill: `https://kelo-software-inbox.onrender.com/instagram/backfill`
 
 ## Setup elegido y por qué
 
@@ -97,6 +98,62 @@ Orden real vivido el 2026-12-10 (pasos 1–4 ya hechos por el fundador):
 10. **Supabase (opcional, recomendado):** ejecutar
     `docs/sql/kelo_instagram_gate.sql` para dedupe persistente entre
     reinicios. Sin la tabla, el dedupe vive en memoria del proceso.
+
+## Mensajes variados y personalizados
+
+Orden del fundador 2026-12-10: nada de mensaje robótico repetido. El DM
+de gate, la respuesta pública, el «aún no sigues» y el desbloqueo rotan
+plantillas cálidas en español elegidas por hash determinista del
+autor/comentario (un reintento no cambia el texto), máximo un emoji por
+mensaje, botones **Ver perfil / Ya te sigo 👍** intactos y link solo
+tras verificar seguimiento.
+
+Personalización solo con señales explícitas y legítimas, sin scraping
+ni inferencias sensibles, y sin mencionar análisis de perfil:
+
+- Primer nombre si Graph lo da; username como respaldo; sin inventar.
+- Oficio escrito en nombre/username (drummer, chef, barber, driver…):
+  una línea conectando el inglés con ese oficio.
+- Bandera o país explícito en el nombre: saludo de pertenencia breve.
+- Tema del reel desde el caption (trabajo, preguntas, pasado…).
+- Tono del comentario («100 gracias», «100 please», «cien»).
+- Sin señal clara: línea cálida genérica con su nombre.
+
+**Qué da realmente la API en este flujo (honestidad):** del comentario,
+`from.id` y `from.username` (el nombre a veces); tras el tap/mensaje de
+la persona, el perfil de mensajería da `name`, `username` e
+`is_user_follow_business`. Meta NO entrega bio, país, trabajo ni edad
+por esta vía: cualquier personalización más fina viene de openers
+externos del backfill (abajo), no de campos inventados.
+
+## Backfill: contestar los «100» anteriores al webhook
+
+Los comentarios previos a encender el webhook no dispararon evento.
+Dentro de los **7 días** del private reply todavía se les puede
+contestar. El fundador lo dispara una vez desde:
+
+`https://kelo-software-inbox.onrender.com/instagram/backfill`
+
+Escribe su frase de verificación de Render (comparada en tiempo
+constante, nunca en logs ni URL, intentos limitados, una corrida a la
+vez) y el servidor: recorre media recientes y comentarios vía Graph,
+filtra keyword 100/cien token completo y antigüedad <7 días, excluye
+la propia cuenta, deduplica por autor (solo su comentario más
+reciente) y por comment_id ya procesado (la prueba del webhook no se
+repite), manda del más viejo al más nuevo con tope de 100 envíos y
+ritmo de 1 s entre personas, DM primero y respuesta pública solo si el
+DM salió. Devuelve resumen en español sin datos personales. Si el tope
+se alcanza, se dispara otra vez y sigue con los restantes (dedupe).
+
+Vía alterna programática: `POST /instagram/backfill` JSON
+`{ token, openers }` con token de un solo uso (en código solo su hash
+SHA-256; tras una corrida exitosa queda consumido y el hash se retira
+en PR posterior). `openers` mapea author_id → línea de apertura
+personalizada desde análisis externo de perfiles públicos; el motor
+valida longitud y descarta cualquier opener con URL (usa plantilla),
+añade siempre saludo + instrucción de seguir + botones, y los openers
+viven solo en memoria durante la corrida: no se guardan en repo, DB,
+disco ni logs.
 
 ## Cómo probar (antes de anunciar nada)
 
