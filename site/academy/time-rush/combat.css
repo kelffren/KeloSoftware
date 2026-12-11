@@ -497,3 +497,25 @@ nav.bottom-nav.cb-lab-dock {
   .st-charge.is-charging .st-charge-icon,
   .st-charge.is-charging .st-chargebar i { animation: none; }
 }
+
+/* ⏱ Ventana de activación (fundador 08:19): 3 s para completar la pareja
+   de la habilidad empezada. Barra bajo el anuncio + barra en la tarjeta,
+   se vacía verde→rojo y pulsa en el último segundo. El medidor de carga
+   rival vive arriba junto a su vida: ambos se leen a la vez. */
+.st-window { display: flex; align-items: center; gap: 6px; min-height: 16px; }
+.st-window[hidden] { display: none; }
+.st-windowbar { flex: 1; height: 11px; border-radius: 99px; background: #E8E2D2;
+  overflow: hidden; border: 1.5px solid #D8CFB4; }
+.st-windowbar i { display: block; height: 100%; width: 100%; border-radius: 99px;
+  background: #16A34A; transition: width .14s linear; }
+.st-window.is-urgent .st-windowbar { border-color: #DC2626; }
+.st-window.is-urgent { animation: st-pulse .22s ease-in-out infinite alternate; }
+.st-card { position: relative; }
+.st-card-window { position: absolute; left: 6px; right: 6px; bottom: 4px;
+  height: 6px; border-radius: 99px; background: rgba(28,36,48,.14);
+  overflow: hidden; pointer-events: none; }
+.st-card-window i { display: block; height: 100%; width: 100%;
+  border-radius: 99px; background: #16A34A; transition: width .14s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .st-window.is-urgent { animation: none; }
+}

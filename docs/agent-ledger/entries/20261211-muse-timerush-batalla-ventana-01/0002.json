@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-batalla-ventana-01",
+  "seq": 2,
+  "time": "2026-12-11T13:25:47Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "9bfb05f6c5aa8e10e33afa1dc9644ae2fe1b7e9e151049308cd35c46994216f4",
+  "branch": "agent/muse/timerush-batalla-ventana-01",
+  "base": "80adfff7e4536c94d9889076aa75bf4c65b85c0c",
+  "summary": "Ventana de activacion de 3 segundos en Batalla Natural (orden fundador 2026-12-11 08:19 ET): empezar una habilidad abre 3000ms exactos con cuenta atras, barra verde->rojo bajo el anuncio y sobre la tarjeta, ticks cada segundo; timeout = miss + cooldown + rival aprovecha; completar en el ultimo instante celebra 'Por un pelo' sin bonus; basicas sin temporizador. Eventos ABILITY_WINDOW/ABILITY_TIMEOUT listos para PvP autoritativo. Solo Lab combat14, PvP oficial intacto.",
+  "paths": [
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/strategy-engine.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat-strategy.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-batalla-ventana-01/"
+  ],
+  "changes": [
+    "ventana de activacion 3000ms con barra+cuenta atras+ticks",
+    "timeout=miss+cooldown+contraataque",
+    "por un pelo <0.5s sin bonus",
+    "basicas sin temporizador",
+    "eventos ABILITY_WINDOW/ABILITY_TIMEOUT",
+    "version combat14"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-combat-strategy.test.mjs",
+      "result": "PASS",
+      "evidence": "13/13; ventana 3000ms exactos, progreso mitad, timeout miss combo a cero, completar a tiempo no expira"
+    },
+    {
+      "command": "DOM real 390x844 con toques y reloj real (harness local)",
+      "result": "PASS",
+      "evidence": "escudo vs carga rival ambos medidores y bloqueo 92 entero; berserker cuenta atras/barra/ticks activado en 3s; curar timeout 3s reales miss+cooldown; basica sin ventana viva tras >3s; sin scroll ni errores JS; capturas revisadas"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-batalla-carga-01"
+  ],
+  "next": "PR, merge, blobs post-merge, Pages combat14; re-prueba fundador y confirmacion con su hermana."
+}

@@ -24,14 +24,20 @@
 // está cargando»): medidor junto a su vida que se llena amarillo→rojo
 // con pulso que acelera y tono que sube de pitch; estados del rival
 // (cargando/cubierto/expuesto) y su fila de cooldowns legibles igual.
-// SIN guía que revele la respuesta. El daño se siente al golpear.
+// VENTANA DE ACTIVACIÓN (fundador 08:19: «si empiezo una habilidad solo
+// tengo 3 segundos para activarla; si no la activo es miss y se activa el
+// cooldown»): primer toque en el inglés con símbolo abre 3 s exactos con
+// barra que se vacía a rojo y ticks; timeout = miss + cooldown. Las
+// básicas no tienen temporizador. SIN guía que revele la respuesta.
 // Solo Lab: la rotación PvP oficial no cambia.
 // ============================================================================
 import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   strategyView, strategyRng, berserkerCost,
-} from './strategy-engine.mjs?v=combat13';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat13';
+  startAbilityWindow, abilityWindowProgress, clearAbilityWindow,
+  expireAbilityWindow,
+} from './strategy-engine.mjs?v=combat14';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat14';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
@@ -77,6 +83,8 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
   let cooldowns = { breaker: 0, heal: 0, heavy: 0, berserker: 0 };
   let audioCtx = null;
   let chargeTone = null; // {osc, gain} mientras el rival carga
+  // ⏱ Ventana de activación abierta: {type, uid, pair, lastSec} o null.
+  let abilityWin = null;
 
   const pick = (list) => list[Math.floor(rng() * list.length)];
   const shuffle = (list) => {
@@ -178,6 +186,23 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     } catch { /* tono opcional */ }
   }
 
+  // ⏱ Tick suave cada segundo de la ventana; más agudo al final.
+  function windowTick(secLeft) {
+    if (!soundOn()) return;
+    try {
+      audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(secLeft <= 1 ? 1180 : secLeft === 2 ? 940 : 760, t);
+      gain.gain.setValueAtTime(secLeft <= 1 ? 0.14 : 0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.1);
+    } catch { /* tick opcional: la barra sigue */ }
+  }
+
   // --- Tableros por fase -----------------------------------------------------
   function newPair(type, used) {
     for (let i = 0; i < 60; i++) {
@@ -199,7 +224,8 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
       ...Array.from({ length: 6 - ready.length }, () => 'basic')]);
     for (const type of types) pairBoard.push(...newPair(type, used));
     pairBoard = shuffle(pairBoard);
-    selected = null; objectiveSince = performance.now();
+    selected = null; abilityWin = null; clearAbilityWindow(battle);
+    objectiveSince = performance.now();
   }
   function startCombo() {
     const short = builds.filter((b) => b.en.split(/\s+/).length <= 4);
@@ -272,15 +298,15 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     onEvent?.({ type: 'COMBAT_HIT', mechanic: 'StrategyLab', damage: event.damage, combo: event.combo });
     feelImpact(event);
     if (event.interrupted) stopChargeTone();
-    lastExplain = event.interrupted ? '💥 ¡Le paraste la carga! Queda expuesto'
-      : event.chargeChipped ? '👊 Le frenaste la carga: un golpe más y se la paras'
-      : event.type === 'breaker' && event.shieldAlready
+    lastExplain = event.type === 'breaker' && event.shieldAlready
         ? '🛡 Ya eras invulnerable: no se acumula, burbuja renovada'
         : event.type === 'breaker' && event.guardBroken
           ? '🛡 ¡INVULNERABLE y le rompiste su guardia!'
           : event.type === 'breaker'
             ? '🛡 ¡INVULNERABLE! El próximo golpe rival no te toca'
-          : event.type === 'heal' ? `❤️ +${event.healed} de vida`
+          : event.interrupted ? '💥 ¡Le paraste la carga! Queda expuesto'
+            : event.chargeChipped ? '👊 Le frenaste la carga: un golpe más y se la paras'
+            : event.type === 'heal' ? `❤️ +${event.healed} de vida`
             : event.type === 'berserker'
             ? `🩸 ¡BERSERKER! −${event.selfDamage} de tu vida, golpe brutal −${event.damage}`
               : event.type === 'heavy' ? '💥 ¡CRÍTICO!'
@@ -295,12 +321,15 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     paintHud();
     return event;
   }
-  function miss(lostType = null) {
-    const event = applyStrategyMiss(battle, { now: Date.now() });
+  function miss(lostType = null, { timeout = false, alreadyApplied = false } = {}) {
+    const event = alreadyApplied ? null
+      : applyStrategyMiss(battle, { now: Date.now() });
     abilityBanner = '';
-    lastExplain = lostType
-      ? `✖ Se te escapó el ${ABILITIES[lostType]?.icon ?? ''} ${ABILITIES[lostType]?.name ?? ''}… ¡y el rival aprovecha!`
-      : event?.chargeHastened ? '✖ Fallaste y su golpe viene más rápido…' : '✖ Fallo. Sigue, rápido.';
+    lastExplain = timeout && lostType
+      ? `⏱ ¡Se te escapó el ${ABILITIES[lostType]?.icon ?? ''} ${ABILITIES[lostType]?.name ?? ''}! Miss y a cooldown… ¡y el rival aprovecha!`
+      : lostType
+        ? `✖ Se te escapó el ${ABILITIES[lostType]?.icon ?? ''} ${ABILITIES[lostType]?.name ?? ''}… ¡y el rival aprovecha!`
+        : event?.chargeHastened ? '✖ Fallaste y su golpe viene más rápido…' : '✖ Fallo. Sigue, rápido.';
     const explain = root.querySelector('[data-st-explain]');
     if (explain) explain.textContent = lastExplain;
     root.classList.remove('st-shake1'); void root.offsetWidth;
@@ -327,7 +356,29 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     width('[data-st-myshieldbar]', v.invulnerable ? 100 : 0);
     set('[data-st-myshieldtxt]', v.invulnerable
       ? '🛡 INVULNERABLE al próximo golpe' : '');
-    set('[data-st-ability]', abilityBanner);
+    // ⏱ Ventana: cuenta 3…2…1 en el anuncio + barra que se vacía a rojo.
+    // Convive con el medidor de carga rival (arriba, junto a su vida):
+    // doble tensión legible a la vez, sin taparse.
+    const win = battle.abilityWindow;
+    const winLeftMs = win ? Math.max(0, win.endsAt - Date.now()) : 0;
+    set('[data-st-ability]', win && abilityBanner
+      ? `${abilityBanner} — ${Math.ceil(winLeftMs / 1000)}…` : abilityBanner);
+    const winBox = root.querySelector('[data-st-window]');
+    if (winBox) {
+      winBox.hidden = !win;
+      const p = win ? abilityWindowProgress(win, Date.now()) : 0;
+      const fill = winBox.querySelector('[data-st-windowbar]');
+      if (fill) {
+        fill.style.width = `${Math.round((1 - p) * 100)}%`;
+        fill.style.background = `hsl(${Math.round(130 - p * 130)} 85% 42%)`;
+      }
+      winBox.classList.toggle('is-urgent', !!win && winLeftMs <= 1000);
+      const cardFill = root.querySelector('[data-st-card-windowbar]');
+      if (cardFill) {
+        cardFill.style.width = `${Math.round((1 - p) * 100)}%`;
+        cardFill.style.background = `hsl(${Math.round(130 - p * 130)} 85% 42%)`;
+      }
+    }
     set('[data-st-energytxt]', v.player.energy >= 100
       ? '🔋 ¡Carga llena! Tu próximo remate pega el doble'
       : '');
@@ -419,6 +470,7 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
           data-uid="${esc(c.uid)}" data-pair="${esc(c.pair)}"${ab ? ` data-type="${c.type}"` : ''} data-lang="${c.lang}"
           aria-label="${esc(c.text)}${ab ? ` · habilidad ${ab.name}` : ''}">
           ${ab ? `<span class="st-ability-mark" aria-hidden="true">${ab.icon}</span>` : ''}${esc(c.text)}
+          ${abilityWin?.uid === c.uid ? '<span class="st-card-window"><i data-st-card-windowbar></i></span>' : ''}
         </button>`;
       }).join('')}</div>`;
     }
@@ -456,6 +508,10 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
       </div>
       <p class="st-state" data-st-state role="status"></p>
       <p class="st-ability-banner" data-st-ability role="status"></p>
+      <div class="st-window" data-st-window hidden aria-label="Tiempo para activar la habilidad">
+        <span aria-hidden="true">⏱</span>
+        <div class="st-windowbar"><i data-st-windowbar></i></div>
+      </div>
       <div class="st-cooldowns" data-st-cooldowns aria-label="Habilidades y su espera"></div>
       <div data-st-board>${boardHtml()}</div>
       <div class="st-bars">
@@ -494,9 +550,13 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
           selected = card;
           if (card.lang === 'en' && ABILITIES[card.type]) {
             const ab = ABILITIES[card.type];
+            // ⏱ Arranca la ventana: 3 s exactos para completar la pareja.
+            startAbilityWindow(battle, { type: card.type, now: Date.now() });
+            abilityWin = { type: card.type, uid: card.uid, pair: card.pair, lastSec: 3 };
+            windowTick(3);
             abilityBanner = card.type === 'berserker'
-              ? `🩸 ¡Berserker elegido! −${berserkerCost(battle.player.hp, battle.player.maxHp)} de tu vida por el golpe más fuerte. Completa la pareja`
-              : `${ab.icon} ¡${ab.name} elegido! Completa la pareja`;
+              ? `🩸 ¡Berserker! −${berserkerCost(battle.player.hp, battle.player.maxHp)} de tu vida por el golpe más fuerte. Completa la pareja`
+              : `${ab.icon} ¡${ab.name}! Completa la pareja`;
           } else if (card.lang === 'es') {
             abilityBanner = '👊 Golpe básico: la habilidad se elige desde el inglés';
           } else {
@@ -504,8 +564,16 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
           }
           render(); return;
         }
-        if (selected.uid === card.uid) { selected = null; abilityBanner = ''; render(); return; }
+        if (selected.uid === card.uid) {
+          // Con la ventana abierta no hay escapatoria: o completas en 3 s
+          // o es miss. Sin ventana (básica), deseleccionar es libre.
+          if (abilityWin) return;
+          selected = null; abilityBanner = ''; render(); return;
+        }
         const first = selected; selected = null;
+        const winLeftMs = battle.abilityWindow
+          ? battle.abilityWindow.endsAt - Date.now() : null;
+        abilityWin = null; clearAbilityWindow(battle);
         if (first.pair !== card.pair) {
           const lost = first.lang === 'en' && ABILITIES[first.type] ? first.type : null;
           if (lost) {
@@ -544,6 +612,12 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
         hit({ base: 30,
           type: first.lang === 'en' && ABILITIES[first.type] ? first.type : 'normal',
           responseMs, synergyKey: card.zone });
+        // Completar en el último instante se celebra (sin bonus de daño).
+        if (winLeftMs !== null && winLeftMs >= 0 && winLeftMs < 500) {
+          lastExplain = `⏱ ¡Por un pelo! ${lastExplain}`;
+          const explain = root.querySelector('[data-st-explain]');
+          if (explain) explain.textContent = lastExplain;
+        }
         if (readyNow.length) {
           abilityBanner = readyNow.map((t) =>
             `${ABILITIES[t].icon} ¡${ABILITIES[t].name} listo!`).join(' · ');
@@ -613,6 +687,25 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
   render();
   const timer = setInterval(() => {
     if (destroyed) return;
+    // ⏱ Ventana de activación: ticks cada segundo y MISS al expirar
+    // (la habilidad entra en cooldown y el rival aprovecha, igual que
+    // al fallar). El tablero sigue vivo sin bloquear.
+    if (abilityWin && battle.abilityWindow) {
+      const secLeft = Math.ceil((battle.abilityWindow.endsAt - Date.now()) / 1000);
+      if (secLeft >= 1 && secLeft < abilityWin.lastSec) {
+        abilityWin.lastSec = secLeft; windowTick(secLeft);
+      }
+    }
+    const timeoutEv = expireAbilityWindow(battle, Date.now());
+    if (timeoutEv && abilityWin) {
+      const lost = abilityWin.type;
+      pairBoard = pairBoard.map((c) => (c.pair === abilityWin.pair
+        ? { ...c, type: 'basic' } : c));
+      cooldowns[lost] = COOLDOWNS[lost];
+      selected = null; abilityWin = null;
+      miss(lost, { timeout: true, alreadyApplied: true });
+      render();
+    }
     const events = tickStrategy(battle, Date.now());
     for (const ev of events) {
       if (ev.kind === 'rival-heal') {
@@ -638,6 +731,9 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
   }, 140);
 
   return {
-    destroy() { destroyed = true; clearInterval(timer); stopChargeTone(); root.innerHTML = ''; },
+    destroy() {
+      destroyed = true; clearInterval(timer); stopChargeTone();
+      abilityWin = null; clearAbilityWindow(battle); root.innerHTML = '';
+    },
   };
 }

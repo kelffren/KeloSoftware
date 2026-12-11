@@ -15,8 +15,8 @@
 // fundador 2026-12-11 07:31: «si me lo subrayas ya sé la respuesta correcta»):
 // se aprende por la frase-objetivo y por el efecto visible al jugar.
 // ============================================================================
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat13';
-import { strategyRng } from './strategy-engine.mjs?v=combat13';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat14';
+import { strategyRng } from './strategy-engine.mjs?v=combat14';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
@@ -24,7 +24,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
 
 export const EXPERIMENTS = Object.freeze([
   { id: 'exp-batalla-natural', name: '🥊 Batalla Natural', family: 'Pelea',
-    goal: 'La primera palabra elige tu habilidad 🛡❤️💥🔥; su pareja la activa.' },
+    goal: 'La primera palabra elige tu habilidad 🛡❤️💥🩸 y tienes 3 segundos para activarla con su pareja.' },
   { id: 'exp-frase-remate', name: '🎯 Frase Remate', family: 'Construir',
     goal: 'Arma la frase en inglés y remata. La larga pega el doble.' },
   { id: 'exp-voz-rival', name: '🗣 La Voz del Rival', family: 'Escuchar',
