@@ -1,0 +1,41 @@
+{
+  "task": "20261211-muse-kelotok-ruta-kelo-ep01-08",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "BLOCKED",
+  "branch": "agent/muse/kelotok-ruta-kelo-ep01-08",
+  "base": "5444d1cd8227762ff3d9ebab31701fc195d2c333",
+  "summary": "Ep.1-8 subidos no listados y en el feed (16 total, tok-10, tests 7/7); Ep.9-10 bloqueados hoy por límite diario de cargas de YouTube (sin verificación única por orden del fundador)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261211-muse-kelotok-ruta-kelo-ep01-08/"
+  ],
+  "changes": [
+    "YouTube no listados Ep.1-8 Ruta KELO en playlist KeloTok PLJQ3HV9xbdYs (8->16)",
+    "site/academy/tiktok/index.html: CLIPS + R01-R08 (16 total)",
+    "site/academy/app.mjs: cache-bust tok-9 -> tok-10",
+    "tests/kelotok.test.mjs: 16 IDs en orden"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelotok.test.mjs",
+      "result": "PASS",
+      "evidence": "7/7 sobre archivos exactos del PR"
+    }
+  ],
+  "blockers": [
+    "YouTube límite diario de cargas al adjuntar Ep.9 el 2026-12-11; continúa la corrida diaria en Ep.9 (salta 15-18 dic)"
+  ],
+  "related": [
+    "20261210-muse-kelotok-tanda12m-01"
+  ],
+  "next": "Corrida diaria: Ep.9 en adelante hasta completar 70 + T04-T10 si faltan",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-11T15:21:51.000Z",
+  "previous": "ef32d2953910fdb3f8d59f3cdf6cac26ac0774fe7125330ee1d38adde0e0133d"
+}

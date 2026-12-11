@@ -1,9 +1,9 @@
 /**
  * KeloTok (el de Grok, site/academy/tiktok/) — pruebas de la integración de
- * los 8 videos de YouTube: 5 de la serie «5 piezas» (L02–L06) + 3 de la tanda 12M-01 (T01–T03), estreno KeloTok antes de la liberación pública gradual.
+ * los 16 videos de YouTube: 5 de la serie «5 piezas» (L02–L06) + 3 de la tanda 12M-01 (T01–T03) + Ep.1–8 de Ruta KELO (R01–R08), estreno KeloTok antes de la liberación pública gradual.
  * Ejecutar desde la raíz del repo:  node --test tests/kelotok.test.mjs
- * Cubren: los 8 IDs exactos en orden L02–L06 + T01–T03 dentro de los
- * datos CLIPS del feed existente, 5 piezas por lección, contador n/8 efímero, embed youtube-nocookie + IFrame API
+ * Cubren: los 16 IDs exactos en orden L02–L06 + T01–T03 + R01–R08 dentro de los
+ * datos CLIPS del feed existente, 5 piezas por lección, contador n/16 efímero, embed youtube-nocookie + IFrame API
  * + miniatura (nunca pantalla negra), la UI de Grok intacta («Para ti»,
  * contador, Oír/Lento/Otra) y que app.mjs sigue montando la misma ruta.
  * Sin red: todo se lee de los archivos del repo.
@@ -23,19 +23,19 @@ function clipsBlock() {
   return html.slice(start, end);
 }
 
-test('el feed contiene los 8 videos de YouTube, en orden L02–L06 + T01–T03', () => {
+test('el feed contiene los 16 videos de YouTube, en orden L02–L06 + T01–T03 + R01–R08', () => {
   const block = clipsBlock();
-  const codes = [...block.matchAll(/id:'([LT]\d\d)'/g)].map((m) => m[1]);
-  assert.deepEqual(codes, ['L02', 'L03', 'L04', 'L05', 'L06', 'T01', 'T02', 'T03']);
+  const codes = [...block.matchAll(/id:'([LTR]\d\d)'/g)].map((m) => m[1]);
+  assert.deepEqual(codes, ['L02', 'L03', 'L04', 'L05', 'L06', 'T01', 'T02', 'T03', 'R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08']);
   const yts = [...block.matchAll(/yt:'([A-Za-z0-9_-]{11})'/g)].map((m) => m[1]);
-  assert.deepEqual(yts, ['1vQgEqd1ej4', 'pzUwcEdinoU', 'wpkR3fMkz0I', '3uia1aCZiNE', 'VBxdH4q_FQ8', 'hljBjCyPl2k', 'szRwbbVflTg', 'THTJ3J9K2DI']);
-  assert.equal(new Set(yts).size, 8);
+  assert.deepEqual(yts, ['1vQgEqd1ej4', 'pzUwcEdinoU', 'wpkR3fMkz0I', '3uia1aCZiNE', 'VBxdH4q_FQ8', 'hljBjCyPl2k', 'szRwbbVflTg', 'THTJ3J9K2DI', 'c0wYe6XcJrE', 'w1YgzafGqh4', 'IyXA7xaO86c', '-N08LD4lOo0', 'ueqGWm9DmNc', 'sxMFhJoYot8', 'eXPDlo90ZA4', 'UmqHviTvDC4']);
+  assert.equal(new Set(yts).size, 16);
 });
 
 test('cada lección trae título, categoría y exactamente 5 piezas', () => {
   const block = clipsBlock();
   const entries = block.split(/\n\s*\{id:/).slice(1);
-  assert.equal(entries.length, 8);
+  assert.equal(entries.length, 16);
   for (const e of entries) {
     assert.match(e, /title:'[^']{10,}'/);
     assert.match(e, /category:'[^']+'/);
@@ -70,14 +70,14 @@ test('el short se reproduce solo, no se acaba y el siguiente se precarga', () =>
   assert.ok(!html.includes('<button'), 'la pantalla es el video');
 });
 
-test('contador n/8 efímero, sin botones sobre la clase', () => {
+test('contador n/16 efímero, sin botones sobre la clase', () => {
   assert.ok(html.includes("id=\"count\""), 'existe el contador');
-  assert.ok(html.includes("(index+1)+' / '+CLIPS.length"), 'contador sobre el total real (8)');
+  assert.ok(html.includes("(index+1)+' / '+CLIPS.length"), 'contador sobre el total real (16)');
   assert.ok(!html.includes('<button'), 'sin botones 1–5: las piezas rotan en el caption y la línea marca los quintos');
 });
 
 test('app.mjs sigue montando KeloTok', () => {
   const app = read('site/academy/app.mjs');
-  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-9'"), 'monta ./tiktok/ con cache-bust tok-9');
+  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-10'"), 'monta ./tiktok/ con cache-bust tok-10');
   assert.ok(app.includes("{id:'tiktok',label:'KeloTok',icon:'play'}"), 'la pestaña KeloTok sigue en la barra');
 });
