@@ -6,9 +6,10 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=rpg3';
-import { screenJefes } from './boss-ui.mjs?v=rpg3';
-import { screenEquipo } from './coop-ui.mjs?v=rpg3';
+import { screenTablero } from './board.mjs?v=rpg4';
+import { screenJefes } from './boss-ui.mjs?v=rpg4';
+import { screenEquipo } from './coop-ui.mjs?v=rpg4';
+import { screenMercado } from './market.mjs?v=rpg4';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const params = new URLSearchParams(location.search);
@@ -121,6 +122,7 @@ function screenPersonaje() {
       <button type="button" class="rpg-btn secondary" data-action="go-tablero">🌌 Tablero de destino: tus 721 nodos</button>
       <button type="button" class="rpg-btn secondary" data-action="go-jefes">👹 Jefes de capítulo: pelea con lo aprendido</button>
       <button type="button" class="rpg-btn secondary" data-action="go-equipo">🤝 Equipo y mazmorras: 2v2, 3v3 y jefes en grupo</button>
+      <button type="button" class="rpg-btn secondary" data-action="go-mercado">📈 Mercado de palabras: produce, vende y sube tu árbol</button>
       ${profile.specialization ? `<p class="rpg-hint">Especialización actual: <b>${profile.specialization.icon} ${esc(profile.specialization.name)}</b> — ${esc(profile.specialization.desc)} Cambia tu equipamiento y cambias de rol, sin clases fijas.</p>` : ''}
       ${profile.mastery.attributes ? `<p class="rpg-hint">Atributos permanentes de maestría: ${Object.values(profile.mastery.attributes.byAttribute).map((a) => `${esc(a.name)} +${(a.value * 100).toFixed(1)}%`).join(' · ')} (cuentan en el Coliseo dentro del techo).</p>` : ''}
     </section>
@@ -259,7 +261,7 @@ async function answerExercise(value, btn) {
     if (btn) btn.classList.add(r.correct ? 'ok' : 'bad');
     const fb = document.getElementById('exFeedback');
     fb.innerHTML = r.correct
-      ? `<div class="rpg-feedback ok">✅ ¡Eso es! +${r.points} de maestría en «${esc(exercise.word)}». Llevas ${r.progress.points} puntos · escalón ${esc(r.progress.stepName)}.</div>`
+      ? `<div class="rpg-feedback ok">✅ ¡Eso es! +${r.points} de maestría en «${esc(exercise.word)}». Llevas ${r.progress.points} puntos · escalón ${esc(r.progress.stepName)}.${r.production?.produced ? ` 📦 ¡Produjiste ${r.production.produced} unidad vendible! Véndela en el Mercado o consúmela en tu árbol.` : r.production ? ` Producción: ${r.production.progress}/${r.production.effort} hacia tu próxima unidad.` : ''}</div>`
       : `<div class="rpg-feedback bad">💪 Casi. La respuesta era «${esc(r.answer)}».<br>
          <b>${esc(r.reteach.word)}</b> (${esc(r.reteach.phonetic)}) = ${esc(r.reteach.meaning)}.<br>
          «${esc(r.reteach.phrase)}» — ${esc(r.reteach.phraseEs)}<br>
@@ -284,6 +286,7 @@ const SCREENS = {
   tablero: () => screenTablero(ctx),
   jefes: () => screenJefes(ctx),
   equipo: () => screenEquipo(ctx),
+  mercado: () => screenMercado(ctx),
 };
 
 async function paint() {
@@ -348,6 +351,8 @@ document.addEventListener('click', async (e) => {
       tab = 'jefes'; await paint();
     } else if (action === 'go-equipo') {
       tab = 'equipo'; await paint();
+    } else if (action === 'go-mercado') {
+      tab = 'mercado'; await paint();
     } else if (action === 'word') {
       masteryWord = Number(btn.dataset.rank);
       const data = await api(`/rpg-api/mastery/${masteryWord}`);

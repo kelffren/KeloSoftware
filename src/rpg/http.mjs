@@ -37,6 +37,12 @@
 //   POST /rpg-api/qte · /qte/answer      → QTE suelto (Coliseo/práctica)
 //   GET  /rpg-api/coop                   → catálogo equipo/mazmorras
 //   POST /rpg-api/coop/create|join|bots|start|action|answer · GET /coop/state?code=
+//   GET  /rpg-api/market                 → demanda/contratos, mis órdenes, salud
+//   GET  /rpg-api/market/word/:rank      → cotización/libro/historial/inventario/árbol
+//   GET  /rpg-api/market/inventory?q=    → mis palabras (buscable)
+//   POST /rpg-api/market/order|cancel    → órdenes respaldadas (compra/venta)
+//   POST /rpg-api/tree/levelup {rank}    → sube árbol 9 niveles (consume unidades)
+//   GET  /rpg-api/economy/health         → supervisión económica (solo lectura)
 // ============================================================================
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -54,6 +60,11 @@ import {
   newRoomCode, createRoom, joinRoom, fillBots, startRoom, chooseAction,
   answerAction, roomPublic, coopCatalog,
 } from './coop.mjs';
+import {
+  createMarket, ensureEconomy, recordProduction, placeOrder, cancelOrder,
+  demandBoard, myMarket, wordEconomyView, wordInventory, levelUpTree,
+  generalMastery, economyHealth,
+} from './economy.mjs';
 // Currículo real de KeloLingo: los jefes solo preguntan lo estudiado en su unidad.
 import { CURRICULUM } from '../../site/lingo/content.mjs';
 import WORDS from './words.json' with { type: 'json' };
@@ -78,6 +89,16 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
   const pendingExercises = new Map(); // exerciseId -> {profileId, exercise, expiresAt}
   const pendingQtes = new Map(); // qteId -> {profileId, pending, expiresAt} (QTE Coliseo/práctica)
   const coopRooms = new Map(); // code -> sala equipo/mazmorra en memoria (Fase 3)
+  // Fase 4: mercado de palabras en memoria (migración SQL en el PR; sin
+  // aplicar, persistent:false y el mercado se reinicia con el servidor,
+  // declarado en UI). Nunca crea oro ni palabras: solo cruza órdenes.
+  const market = createMarket();
+  const profilesMap = () => new Map([...records.values()].map((r) => [r.profile.id, r.profile]));
+  const rankOfWord = (text) => WORDS.find((w) => norm(w.word) === norm(text))?.rank;
+  /** Producción Fase 4 desde un acierto ya validado por el servidor. */
+  const produce = (profile, rank, weight, source) => (rank
+    ? recordProduction(profile, rank, { weight, source, market, now: now() })
+    : null);
   let persistent = Boolean(load && save);
   const hitsByIp = new Map();
 
@@ -157,6 +178,12 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
       qualities: C.stones.qualities, prices: C.stones.prices,
     },
     ranks: C.ranks, maxAdvantage: C.coliseo.maxAdvantage, persistent,
+    economy: {
+      taxRate: C.economy.market.taxRate,
+      contractMinQty: C.economy.market.contractMinQty,
+      treeMaxLevel: C.economy.tree.maxLevel,
+      virtualOnly: true,
+    },
   })));
 
   app.post('/rpg-api/profile', route(async (req) => {
@@ -227,10 +254,11 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
       }
       return { opened: false, retry: true, message: 'Casi. Piensa en la escena y prueba otra vez.' };
     }
+    const produced = produce(p, rankOfWord(pending.teach.word), 1, 'cofre');
     p.chest.pending = null;
     p.stats.chestsOpened += 1;
     const reward = rollChestReward(p, { rng, now: now() });
-    return { opened: true, reward, teach: pending.teach };
+    return { opened: true, reward, teach: pending.teach, production: produced };
   }));
 
   // --- Zona de Maestría ------------------------------------------------------
@@ -279,7 +307,11 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
       throw new RpgError('ejercicio_expirado', 410, 'Ese ejercicio expiró. Pide otro.');
     }
     pendingExercises.delete(req.body.exerciseId);
-    return { result: recordMasteryAnswer(p, pending.exercise, req.body?.answer, { now: now() }) };
+    const result = recordMasteryAnswer(p, pending.exercise, req.body?.answer, { now: now() });
+    if (result.correct) {
+      result.production = produce(p, pending.exercise.rank, Math.max(result.points, 0.5), 'maestria');
+    }
+    return { result };
   }));
 
 
@@ -299,18 +331,27 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
     bossNextExercise(p, CURRICULUM, { rng, now: now() });
     return { state: bossPublic(p) };
   }));
-  app.post('/rpg-api/boss/answer', mutate((p, req) => (
-    answerBoss(p, CURRICULUM, req.body?.answer, { rng, now: now() })
-  )));
+  app.post('/rpg-api/boss/answer', mutate((p, req) => {
+    const word = p.boss?.pending?.reteach?.en;
+    const out = answerBoss(p, CURRICULUM, req.body?.answer, { rng, now: now() });
+    if (out.correct) out.production = produce(p, rankOfWord(word), 1, 'jefe');
+    return out;
+  }));
   app.post('/rpg-api/boss/telegraph', mutate((p) => ({
     state: bossTelegraph(p, CURRICULUM, { rng, now: now() }),
   })));
-  app.post('/rpg-api/boss/telegraph/answer', mutate((p, req) => (
-    answerTelegraph(p, CURRICULUM, req.body?.answer, { rng, now: now() })
-  )));
-  app.post('/rpg-api/boss/qte/answer', mutate((p, req) => (
-    answerQte(p, CURRICULUM, req.body?.answer, { rng, now: now() })
-  )));
+  app.post('/rpg-api/boss/telegraph/answer', mutate((p, req) => {
+    const word = p.boss?.telegraph?.exercise?.reteach?.en || p.boss?.telegraph?.reteach?.en;
+    const out = answerTelegraph(p, CURRICULUM, req.body?.answer, { rng, now: now() });
+    if (out.correct) out.production = produce(p, rankOfWord(word), 1, 'jefe');
+    return out;
+  }));
+  app.post('/rpg-api/boss/qte/answer', mutate((p, req) => {
+    const word = p.boss?.qte?.exercise?.reteach?.en || p.boss?.qte?.reteach?.en;
+    const out = answerQte(p, CURRICULUM, req.body?.answer, { rng, now: now() });
+    if (out.correct) out.production = produce(p, rankOfWord(word), 1, 'qte');
+    return out;
+  }));
 
   // QTE suelto para Coliseo/práctica: ejercicio de maestría, efecto en servidor.
   app.post('/rpg-api/qte', mutate((p, req) => {
@@ -326,7 +367,9 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
       throw new RpgError('qte_expirado', 410, 'Ese momento ya pasó. Sigue peleando.');
     }
     pendingQtes.delete(req.body.id);
-    return resolveStandaloneQte(p, entry.pending, req.body?.answer, { now: now() });
+    const out = resolveStandaloneQte(p, entry.pending, req.body?.answer, { now: now() });
+    if (out.correct) out.production = produce(p, entry.pending._rank, 1, 'qte');
+    return out;
   }));
 
   // --- Cooperativo: equipos 2v2/3v3 y mazmorras (Fase 3) ---------------------
@@ -405,10 +448,66 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
   }));
   app.post('/rpg-api/coop/answer', coopMutate((p, req) => {
     const room = coopRoom(req.body?.code);
+    const rank = room.members.find((m) => m.id === p.id)?.pending?.exercise?.rank;
     const result = answerAction(room, p.id, req.body?.answer, profilesById(),
       { rng, now: now() });
+    if (result.correct) result.production = produce(p, rank, 1, 'coop');
     return { room, result, state: result.state };
   }));
+
+  // --- Economía de palabras: mercado, árbol, contratos (Fase 4) --------------
+  // El mercado vive en memoria hasta aplicar la migración SQL de economía;
+  // persistent:false lo declara y la UI lo avisa. Órdenes siempre
+  // respaldadas; matching servidor-autoritativo; impuesto quemado.
+  const marketMutate = (fn) => route(async (req) => {
+    const rec = await recordFor(bearer(req));
+    if (!rec) throw new RpgError('sin_perfil', 401, 'Tu personaje no se encontró. Crea uno nuevo desde la pantalla RPG.');
+    ensureEconomy(rec.profile);
+    const out = fn(rec.profile, req);
+    // Persiste a todos los perfiles cargados: una operación toca a dos.
+    for (const r of records.values()) await persist(r);
+    return { ...out, profile: profileView(rec.profile), persistent };
+  });
+  const demandView = () => demandBoard(market).map((d) => ({
+    ...d, word: WORDS.find((w) => w.rank === d.rank)?.word,
+    meaning: WORDS.find((w) => w.rank === d.rank)?.meaning,
+  }));
+
+  app.get('/rpg-api/market', marketMutate((p) => ({
+    demand: demandView(),
+    mine: myMarket(market, p),
+    general: generalMastery(p),
+    health: economyHealth(market, profilesMap(), { now: now() }),
+    taxRate: C.economy.market.taxRate,
+    virtualOnly: true,
+  })));
+  app.get('/rpg-api/market/word/:rank', marketMutate((p, req) => {
+    const rank = Number(req.params.rank);
+    if (!WORDS.some((w) => w.rank === rank)) {
+      throw new RpgError('palabra_no_encontrada', 404, 'Esa palabra no está en las 721.');
+    }
+    return { view: wordEconomyView(WORDS, market, p, rank, { now: now() }) };
+  }));
+  app.get('/rpg-api/market/inventory', marketMutate((p, req) => ({
+    inventory: wordInventory(WORDS, market, p, { q: req.query?.q || '', now: now() }),
+    general: generalMastery(p),
+  })));
+  app.post('/rpg-api/market/order', marketMutate((p, req) => {
+    const out = placeOrder(market, p, req.body || {}, profilesMap(), { now: now() });
+    return { ...out, view: wordEconomyView(WORDS, market, p, out.order.rank, { now: now() }) };
+  }));
+  app.post('/rpg-api/market/cancel', marketMutate((p, req) => (
+    cancelOrder(market, p, req.body?.orderId, { now: now() })
+  )));
+  app.post('/rpg-api/tree/levelup', marketMutate((p, req) => {
+    const out = levelUpTree(p, Number(req.body?.rank), { market, now: now() });
+    return { tree: out, general: generalMastery(p) };
+  }));
+  app.get('/rpg-api/economy/health', route(() => ({
+    health: economyHealth(market, profilesMap(), { now: now() }),
+    demand: demandView(),
+    persistent,
+  })));
 
   return {
     /** Modificadores del Coliseo para un token RPG (null si no hay perfil). */

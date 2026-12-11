@@ -135,8 +135,11 @@ export function createProfile({ id, name, rng = Math.random, now = Date.now() } 
     mastery: {}, // rank -> {points, step, streak, contexts:{}, today:{day,contexts:{}}, correct, attempts}
     daily: {},   // 'YYYY-MM-DD' -> {earn:{fuente:n}, chests:n}
     chest: { lastAt: 0, pending: null },
-    stats: { chestsOpened: 0, forges: 0, forgeFails: 0, coliseoPlayed: 0, coliseoWon: 0, bossPlayed: 0, bossWins: 0, qtePlayed: 0, qteWon: 0, coopPlayed: 0, coopWon: 0, dungeonPlayed: 0, dungeonWon: 0 },
+    stats: { chestsOpened: 0, forges: 0, forgeFails: 0, coliseoPlayed: 0, coliseoWon: 0, bossPlayed: 0, bossWins: 0, qtePlayed: 0, qteWon: 0, coopPlayed: 0, coopWon: 0, dungeonPlayed: 0, dungeonWon: 0, wordsProduced: 0, trades: 0, treeLevels: 0 },
     rewardsLedger: [], // ledger de recompensas (gancho motor económico Parte 2)
+    // Fase 4 · economía de palabras (ver economy.mjs)
+    wordUnits: {}, wordReserved: {}, goldReserved: 0,
+    production: {}, tree: {}, econLedger: [], econDaily: {},
     boss: null,       // batalla de jefe en curso (Fase 2, solo servidor)
     bossWins: {},     // unitId -> true (jefes de capítulo derrotados)
     qteShield: 0,     // escudo ganado en QTE de Coliseo/práctica
@@ -586,6 +589,17 @@ export function masteryAttributes(profile) {
     bucket.value += value; bucket.words += 1; bucket.unlocks += level;
     total += value; unlocks += level;
   }
+  // Fase 4: niveles del árbol de maestría (consumen unidades de la palabra
+  // y exigen dominio demostrado) suman al mismo atributo de la palabra.
+  for (const [rankKey, level] of Object.entries(profile.tree || {})) {
+    if (!level) continue;
+    const rank = Number(rankKey);
+    const scale = C.mastery.difficultyScale[Math.min(wordBand(rank), C.mastery.difficultyScale.length - 1)];
+    const value = level * C.economy.tree.attributeValuePerLevel * scale;
+    const bucket = byAttribute[wordAttribute(rank)];
+    bucket.value += value; bucket.unlocks += level;
+    total += value; unlocks += level;
+  }
   for (const b of Object.values(byAttribute)) b.value = +b.value.toFixed(4);
   return { byAttribute, total: +total.toFixed(4), unlocks };
 }
@@ -641,6 +655,8 @@ export function boardNodes(words, profile, { zone, band } = {}) {
         attribute: wordAttribute(w.rank),
         attributeName: C.mastery.attributeNames[wordAttribute(w.rank)],
         step: m?.step || 0,
+        treeLevel: profile.tree?.[w.rank] || 0, // Fase 4: árbol 0-9 por nodo
+        units: profile.wordUnits?.[w.rank] || 0,
       };
     });
 }
@@ -724,6 +740,12 @@ export function profileView(profile) {
       attributes: masteryAttributes(profile),
     },
     bossWins: { ...(profile.bossWins || {}) },
+    economy: {
+      goldReserved: profile.goldReserved || 0,
+      wordTypes: Object.keys(profile.wordUnits || {}).filter((r) => profile.wordUnits[r] > 0).length,
+      totalUnits: Object.values(profile.wordUnits || {}).reduce((a, n) => a + n, 0),
+      treeLevels: Object.values(profile.tree || {}).reduce((a, n) => a + n, 0),
+    },
     specialization: specialization(profile),
     stats: { ...profile.stats },
   };

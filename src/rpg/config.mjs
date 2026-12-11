@@ -13,7 +13,7 @@
 // ============================================================================
 
 export const RPG_CONFIG = Object.freeze({
-  version: 3,
+  version: 4,
 
   // --- Equipamiento ---------------------------------------------------------
   slots: ['casco', 'armadura', 'espada', 'botas'],
@@ -314,6 +314,57 @@ export const RPG_CONFIG = Object.freeze({
     exclusiveQualityOdds: {
       comun: 0.15, poco_comun: 0.3, raro: 0.3,
       epico: 0.16, legendario: 0.07, mitico: 0.02,
+    },
+  },
+
+  // --- Economía de palabras (Fase 4 · Parte 2 Economy & Mastery) -------------
+  // Las palabras son la materia prima, el aprendizaje el trabajo, el oro el
+  // medio de intercambio y el poder el incentivo. El mercado NO crea oro ni
+  // palabras: solo mueve lo que los jugadores produjeron/ganaron estudiando.
+  // El grifo de oro sigue siendo estudiar/jugar con topes (config.gold.earn
+  // + cofres/jefes/mazmorras); los sumideros son tienda de piedras, corona,
+  // impuestos de mercado (quemados) y consumo de palabras (árbol; en Fase 5
+  // clanes/realeza/guerras/invocaciones). Economía 100% virtual.
+  economy: {
+    // Producción: esfuerzo (puntos de acierto validados, ya con anti-farmeo)
+    // para producir 1 unidad; las palabras difíciles cuestan más esfuerzo.
+    production: {
+      baseEffort: 6,            // aciertos efectivos de una palabra común
+      effortByBand: [1, 1.15, 1.3, 1.5, 1.7, 1.95, 2.2, 2.5], // × banda 100 ranks
+      maxUnitsPerWordPerDay: 12, // techo anti-bot por palabra y día
+      maxUnitsPerDay: 60,        // techo total de producción diaria
+      sourceWeight: { maestria: 1, cofre: 1, jefe: 1, qte: 1, coop: 1, leccion: 1 },
+    },
+    market: {
+      taxRate: 0.05,             // impuesto sobre la venta (se quema)
+      minPrice: 1, maxPrice: 100000,
+      maxQtyPerOrder: 500,
+      maxOpenOrders: 40,         // por jugador
+      ordersPerMinute: 20,       // anti-bot
+      contractMinQty: 25,        // compra grande = contrato de abastecimiento
+      historyCap: 500,           // operaciones guardadas por palabra
+      refWindowMs: 7 * 24 * 3600e3, // ventana de cotización de referencia
+      refMinTrades: 3,           // mínimo de operaciones para referencia
+      // Ganchos Fase 5 (modelo preparado, sin mecánica cerrada):
+      royaltyWordBonus: 2,       // donar palabra = cotización ref × esto
+      shortEnabled: false,       // Short: preparado, apagado
+    },
+    // Árbol de maestría 9 niveles por palabra: consume unidades de ESA
+    // palabra, requisitos exponenciales; exige dominio lingüístico real.
+    tree: {
+      maxLevel: 9,
+      baseCost: 2,               // unidades para nivel 1 (palabra común)
+      costGrowth: 2.1,           // × por nivel (exponencial)
+      costByBand: [1, 1.1, 1.2, 1.35, 1.5, 1.7, 1.9, 2.1],
+      // Dominio lingüístico exigido para subir A cada nivel (puntos de
+      // maestría demostrados usando la palabra + contextos distintos).
+      masteryRequired: [3, 8, 15, 25, 40, 60, 85, 115, 150],
+      contextsRequired: [1, 1, 2, 2, 3, 3, 4, 4, 5],
+      attributeValuePerLevel: 0.002, // fracción de ventaja por nivel de árbol
+      // Nivel general de maestría por progreso acumulado (árbol + desbloqueos).
+      generalThresholds: [10, 40, 100, 220, 420, 750, 1250, 2000, 3000],
+      expansionAtGeneralLevel: 7,    // ~nivel 7: expansión a 3.000 (preparada)
+      expansionWords: 3000,
     },
   },
 
