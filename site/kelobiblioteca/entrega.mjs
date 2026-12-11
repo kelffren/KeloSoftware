@@ -12,8 +12,14 @@
 // Principio: el libro llega siempre en la misma pantalla. Nada de fingir correos:
 // el estado del correo se dice tal cual (enviado / se activa pronto / falló).
 //
-// Autocontenido: estilos propios con prefijo .ent- sobre la paleta editorial
-// existente (crema #F5F0E6, verde #263D30, dorado #B59A69). iPhone primero.
+// Autocontenido: estilos propios con prefijo .ent- y variables CSS del
+// sistema editorial del fundador (2026-12-11): fondo cálido #F8F7F4, verde
+// institucional #174C39 usado con estrategia, serif editorial (Cormorant
+// Garamond, ya cargada por la landing) + Inter. Sin neón, sin respiración,
+// sin brillos: la calma y la claridad son el diseño. iPhone primero.
+// HONESTIDAD: no hay verificación de membresía de WhatsApp. El desbloqueo
+// real es tocar «Unirme a la comunidad» y volver a esta página
+// (sessionStorage); el copy lo explica tal cual, sin simular comprobación.
 
 const API = 'https://kelo-software-inbox.onrender.com';
 // Grupo de WhatsApp del fundador (enlace público de invitación). Va también
@@ -41,207 +47,144 @@ let current = BOOKS[params.get('libro')] || BOOKS['el-codigo-del-ingles'];
 let lastLead = null, lastSend = 0, busy = false;
 
 
-/* ---------- iconos SVG en línea (sin emojis en la confirmación) ---------- */
-const svgIcon = (inner, size = 26) =>
+/* ---------- iconos SVG en línea (sin emojis) ---------- */
+const svgIcon = (inner, size = 24) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">${inner}</svg>`;
 const ICONS = {
-  // Burbuja de chat con teléfono: el gesto de WhatsApp, dibujado en SVG.
-  wa: svgIcon('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>' +
-    '<g transform="translate(6.1 6.1) scale(.49)"><path fill="#fff" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></g>', 28),
-  lock: svgIcon('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5" stroke="#D9BE8C" stroke-width="1.9"/>' +
-    '<path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" stroke="#D9BE8C" stroke-width="1.9"/>' +
-    '<circle cx="12" cy="15.4" r="1.7" fill="#D9BE8C"/>', 24),
-  download: svgIcon('<path d="M12 3.5v11m0 0 4.2-4.2M12 14.5 7.8 10.3" stroke="#F5F0E6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M4.5 17.5v1.6A1.9 1.9 0 0 0 6.4 21h11.2a1.9 1.9 0 0 0 1.9-1.9v-1.6" stroke="#F5F0E6" stroke-width="2.1" stroke-linecap="round"/>', 26),
-  check: svgIcon('<path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>', 15),
-  chevron: svgIcon('<path d="m9 5 7 7-7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', 20),
-  chevronDark: svgIcon('<path d="m9 5 7 7-7 7" stroke="#2A2010" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', 20),
-  book: svgIcon('<path d="M5 3.5h13.5A1.5 1.5 0 0 1 20 5v15.5H6.5A1.5 1.5 0 0 1 5 19V3.5z" stroke="#D9BE8C" stroke-width="1.8"/>' +
-    '<path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H20" stroke="#D9BE8C" stroke-width="1.8"/>' +
-    '<path d="M9 8h7" stroke="#D9BE8C" stroke-width="1.8" stroke-linecap="round"/>', 30),
+  // WhatsApp: círculo con su verde oficial y glifo blanco. Es el único sitio
+  // donde aparece el color de WhatsApp; no domina la identidad KELO.
+  wa: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">` +
+    '<circle cx="12" cy="12" r="12" fill="#25D366"/>' +
+    '<g transform="translate(4.6 4.6) scale(.617)"><path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></g></svg>',
+  lock: svgIcon('<rect x="5" y="10.5" width="14" height="9.5" rx="2" stroke="currentColor" stroke-width="1.7"/>' +
+    '<path d="M8.2 10.5V7.9a3.8 3.8 0 0 1 7.6 0v2.6" stroke="currentColor" stroke-width="1.7"/>' +
+    '<circle cx="12" cy="15.2" r="1.4" fill="currentColor"/>', 18),
+  download: svgIcon('<path d="M12 4v10.5m0 0 3.8-3.8M12 14.5 8.2 10.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M4.5 17.8v.9A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2.3-2.3v-.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>', 20),
+  check: svgIcon('<path d="m5.5 12.5 4.2 4.2L18.5 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', 13),
+  checkRow: svgIcon('<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/>' +
+    '<path d="m8.5 12.4 2.4 2.4 4.6-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>', 18),
+  chevron: svgIcon('<path d="m9.5 5.5 6.5 6.5-6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', 16),
+  book: svgIcon('<path d="M5 3.5h13.5A1.5 1.5 0 0 1 20 5v15.5H6.5A1.5 1.5 0 0 1 5 19V3.5z" stroke="currentColor" stroke-width="1.6"/>' +
+    '<path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H20" stroke="currentColor" stroke-width="1.6"/>', 28),
 };
 
 /* ---------- estilos propios (prefijo .ent-) ---------- */
 const style = document.createElement('style');
 style.textContent = `
-/* kelo-library-apple-3 · confirmación premium: tarjeta oscura KELO
-   verde/dorada, portada protagonista, botón héroe WhatsApp con respiración
-   y barrido de brillo, descarga bloqueada en cristal con candado.
-   Sin emojis ni chips: iconos SVG y barra de progreso. Solo UI. */
-.confirm{position:relative;overflow:hidden;border-radius:32px;padding:38px 22px 30px;
- scroll-margin-top:84px;color:#F5F0E6;border:1px solid rgba(181,154,105,.38);
- background:
-  radial-gradient(120% 55% at 50% -8%,rgba(217,190,140,.30),rgba(217,190,140,0) 60%),
-  radial-gradient(90% 45% at 85% 108%,rgba(37,211,102,.22),rgba(37,211,102,0) 62%),
-  linear-gradient(165deg,#0E2A1F 0%,#14382A 52%,#1D4A34 100%);
- box-shadow:0 34px 80px rgba(10,32,22,.45),inset 0 1px 0 rgba(245,240,230,.14);
- font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
-.confirm>*{position:relative;z-index:1}
-@keyframes ent-in{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
-.confirm.show{animation:ent-in .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes ent-flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
-.ent-flash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
- background:radial-gradient(90% 60% at 50% 42%,rgba(240,217,164,.55),rgba(240,217,164,0) 65%)}
-.confirm.ent-celebrate .ent-flash{animation:ent-flash 1.1s ease-out both}
-.ent-kicker{font-size:11px;font-weight:700;letter-spacing:.34em;color:#D9BE8C;text-align:center}
-.ent-coverwrap{position:relative;width:136px;margin:24px auto 6px;perspective:760px}
-.ent-coverglow{position:absolute;inset:12% -18% -6%;border-radius:50%;
- background:radial-gradient(closest-side,rgba(217,190,140,.5),rgba(37,211,102,.18) 62%,transparent);
- filter:blur(22px);animation:ent-glow 3.6s ease-in-out infinite}
-@keyframes ent-glow{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.09)}}
-@keyframes ent-float{0%,100%{transform:perspective(760px) rotateY(-15deg) rotateZ(-2deg) translateY(0)}
- 50%{transform:perspective(760px) rotateY(-11deg) rotateZ(-1.2deg) translateY(-7px)}}
-.ent-cover{position:relative;width:136px;aspect-ratio:2/3;object-fit:cover;display:block;
- border-radius:5px 13px 13px 5px;border:1px solid rgba(217,190,140,.75);
- box-shadow:26px 34px 54px rgba(0,0,0,.58),inset 4px 0 10px rgba(255,255,255,.18);
- animation:ent-float 6s ease-in-out infinite}
-.ent-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:43px;font-weight:600;
- letter-spacing:-.01em;line-height:1.04;margin:16px 0 8px;color:#FBF7EC;text-align:center}
-.ent-title{font-size:41px}
-.ent-title em{font-style:italic;background:linear-gradient(100deg,#D9BE8C 20%,#FFF3D6 42%,#D9BE8C 64%);
- background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
- animation:ent-title-shine 4.5s ease-in-out infinite}
-@keyframes ent-title-shine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}
-.ent-bookmeta{text-align:center;font-size:11.5px;font-weight:600;letter-spacing:.12em;white-space:nowrap;
- text-transform:uppercase;color:rgba(245,240,230,.62);margin:0 0 4px}
-.ent-progress{max-width:430px;margin:24px auto 4px}
-.ent-bar{height:6px;border-radius:999px;background:rgba(245,240,230,.15);overflow:hidden;
- box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
-@keyframes ent-barflow{0%{background-position:0 0}100%{background-position:56px 0}}
-.ent-bar span{display:block;height:100%;width:66.6%;border-radius:999px;
- background:repeating-linear-gradient(115deg,rgba(255,255,255,.22) 0 14px,rgba(255,255,255,0) 14px 28px),
-  linear-gradient(90deg,#25D366,#E7C98A);
- background-size:56px 100%,100% 100%;animation:ent-barflow 1.6s linear infinite;
- transition:width .9s cubic-bezier(.22,1,.36,1)}
-.ent-progress-label{display:flex;justify-content:space-between;gap:10px;margin-top:9px;
- font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(245,240,230,.72);white-space:nowrap}
-.ent-progress-label b{color:#E7C98A;font-weight:800}
-@keyframes ent-breathe{0%,100%{transform:scale(1);
-  box-shadow:0 18px 40px rgba(18,183,106,.42),0 0 0 0 rgba(37,211,102,.5),
-   inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.28)}
- 50%{transform:scale(1.02);
-  box-shadow:0 22px 48px rgba(18,183,106,.55),0 0 0 14px rgba(37,211,102,0),
-   inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.28)}}
-@keyframes ent-breathe-gold{0%,100%{transform:scale(1);
-  box-shadow:0 18px 42px rgba(181,154,105,.45),0 0 0 0 rgba(231,201,138,.5),
-   inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.35)}
- 50%{transform:scale(1.02);
-  box-shadow:0 22px 50px rgba(181,154,105,.58),0 0 0 14px rgba(231,201,138,0),
-   inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.35)}}
-@keyframes ent-shine{0%{left:-65%}38%,100%{left:135%}}
-@keyframes ent-icon-ring{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45),0 6px 14px rgba(0,0,0,.28)}
- 50%{box-shadow:0 0 0 7px rgba(255,255,255,0),0 6px 14px rgba(0,0,0,.28)}}
-@keyframes ent-urge{0%,100%{transform:scale(1)}30%{transform:scale(1.045)}60%{transform:scale(1.015)}}
-.ent-wa.ent-urge{animation:ent-urge .55s ease-in-out 2}
-.ent-wa,.ent-dl,.ent-locked{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;
- width:100%;max-width:460px;min-height:74px;box-sizing:border-box;margin-left:auto;margin-right:auto;
- border-radius:999px;padding:9px 12px 9px 9px;text-align:left;text-decoration:none;font-family:inherit;
- will-change:transform;-webkit-tap-highlight-color:transparent;
- transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-.ent-wa:focus-visible,.ent-dl:focus-visible,.ent-locked:focus-visible,.ent-btn:focus-visible{
- outline:3px solid #E7C98A;outline-offset:3px}
-@keyframes ent-ripple{from{transform:scale(0);opacity:.55}to{transform:scale(2.6);opacity:0}}
-.ent-ripple{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
- background:radial-gradient(closest-side,rgba(255,255,255,.65),rgba(255,255,255,0));
- pointer-events:none;animation:ent-ripple .65s ease-out both}
-.ent-shine{position:absolute;top:-30%;bottom:-30%;left:-65%;width:42%;pointer-events:none;
- background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
- transform:skewX(-18deg);animation:ent-shine 3.2s ease-in-out infinite}
-.ent-icon{flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:flex;
- align-items:center;justify-content:center}
-.ent-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.ent-main{font-size:18.5px;white-space:nowrap;font-weight:800;letter-spacing:-.01em;line-height:1.2}
-.ent-small{font-size:12.5px;white-space:nowrap;font-weight:550;line-height:1.3}
-.ent-chev{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:flex;
- align-items:center;justify-content:center}
-@keyframes ent-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3.5px)}}
-.ent-wa .ent-chev svg,.ent-dl .ent-chev svg{animation:ent-nudge 1.5s ease-in-out infinite}
-.ent-wa{background:linear-gradient(135deg,#1DB954 0%,#12994F 52%,#0C7A3E 100%);color:#fff;
- margin-top:20px;animation:ent-breathe 2.4s ease-in-out infinite}
-.ent-wa .ent-icon{animation:ent-icon-ring 2.4s ease-in-out infinite;background:#0B3D24;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.28)}
-.ent-wa .ent-small{color:rgba(255,255,255,.88)}
-.ent-wa .ent-chev{background:rgba(0,0,0,.20)}
-.ent-wa:active{transform:scale(.965)}
-.ent-wa-done{min-height:0;background:rgba(37,211,102,.13);color:#F5F0E6;animation:none;
- border:1px solid rgba(47,230,115,.4);box-shadow:none;padding:13px 18px;justify-content:center;gap:11px}
-.ent-wa-done .ent-check svg path{stroke-dasharray:24;stroke-dashoffset:24;
- animation:ent-draw .6s .15s ease-out forwards}
-@keyframes ent-draw{to{stroke-dashoffset:0}}
-@keyframes ent-pop{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
-.ent-dl.ent-pop{animation:ent-pop .55s cubic-bezier(.22,1,.36,1),ent-breathe-gold 2.4s .55s ease-in-out infinite}
-.ent-wa-done .ent-check{flex:0 0 28px;width:28px;height:28px;border-radius:50%;
- background:#25D366;color:#07301A;display:flex;align-items:center;justify-content:center}
-.ent-wa-done .ent-text{flex:0 1 auto}
-.ent-wa-done .ent-main{font-size:15.5px}
-.ent-wa-done .ent-small{color:rgba(245,240,230,.68);font-size:12.5px}
-.ent-locked{margin-top:14px;background:rgba(245,240,230,.06);color:rgba(245,240,230,.72);
- border:1.5px dashed rgba(217,190,140,.55);cursor:not-allowed;box-shadow:none;
- backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.ent-locked .ent-icon{background:rgba(245,240,230,.08);border:1px solid rgba(217,190,140,.3)}
-.ent-locked .ent-small{color:rgba(245,240,230,.6)}
-@keyframes ent-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}
- 45%{transform:translateX(5px)}70%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
-.ent-locked.ent-shake{animation:ent-shake .42s ease-in-out}
-.ent-hint{min-height:20px;margin:10px auto 0;text-align:center;font-size:13.5px;font-weight:650;
- color:#E7C98A;opacity:0}
-@keyframes ent-hint-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
-.ent-hint.show{animation:ent-hint-in .3s ease-out both}
-.ent-reward{margin:12px auto 0;text-align:center;font-size:13px;font-weight:600;
- color:rgba(245,240,230,.78)}
-.ent-reward b{color:#E7C98A}
-.ent-dl{margin-top:14px;border:0;cursor:pointer;color:#2A2010;
- background:linear-gradient(135deg,#F0D9A4 0%,#D9BE8C 48%,#B59A69 100%);
- animation:ent-breathe-gold 2.4s ease-in-out infinite}
-.ent-dl .ent-icon{background:#2A2010;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 14px rgba(0,0,0,.3)}
-.ent-dl .ent-small{color:rgba(42,32,16,.72)}
-.ent-dl .ent-chev{background:rgba(42,32,16,.14)}
-.ent-dl:active{transform:scale(.965)}
-.ent-steps{list-style:none;margin:26px auto 4px;padding:0;max-width:430px;text-align:left;
- display:flex;flex-direction:column;gap:13px}
-.ent-steps li{display:flex;gap:12px;align-items:center;font-size:14.5px;line-height:1.4;
- color:rgba(245,240,230,.86)}
-.ent-steps .ent-dot{width:26px;height:26px;flex:0 0 26px;border-radius:50%;
- border:1px solid rgba(217,190,140,.65);color:#E7C98A;display:flex;align-items:center;
- justify-content:center;font-size:12.5px;font-weight:800}
-.ent-steps li.done{color:rgba(245,240,230,.55)}
-.ent-steps li.done .ent-dot{background:#D9BE8C;border-color:#D9BE8C;color:#2A2010}
-.ent-steps li.now .ent-dot{animation:ent-dot-ring 1.8s ease-in-out infinite}
-@keyframes ent-dot-ring{0%,100%{box-shadow:0 0 0 0 rgba(217,190,140,.55)}
- 50%{box-shadow:0 0 0 7px rgba(217,190,140,0)}}
-.ent-mail{font-size:12.5px;line-height:1.6;color:rgba(245,240,230,.58);
- margin:18px auto 4px;max-width:430px;text-align:center}
-.ent-mail b{color:rgba(245,240,230,.92)}
-.confirm .linkbtn{color:#E7C98A;text-underline-offset:3px;font-size:13.5px}
-.ent-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
-.ent-btn{border:1px solid rgba(217,190,140,.45);background:rgba(245,240,230,.07);
- color:#F5F0E6;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:650;
- cursor:pointer;text-decoration:none;display:inline-block;font-family:inherit}
-.ent-status{font-size:14px;line-height:1.65;color:rgba(245,240,230,.72);margin:14px 0;text-align:center}
-.ent-status b{color:#F5F0E6}
-.ent-badge{width:74px;height:74px;margin:8px auto 4px;border-radius:50%;
- border:1px solid rgba(217,190,140,.55);background:rgba(245,240,230,.06);
- display:flex;align-items:center;justify-content:center}
-.ent-others{margin-top:28px;border-top:1px solid rgba(217,190,140,.28);padding-top:22px;text-align:left}
-.ent-others>p{color:rgba(245,240,230,.86);font-size:15px;line-height:1.55}
-.ent-other{display:flex;gap:14px;align-items:center;width:100%;text-align:left;
- background:rgba(245,240,230,.06);border:1px solid rgba(217,190,140,.32);color:#F5F0E6;
- border-radius:20px;padding:12px 14px;margin:10px 0;cursor:pointer;font:inherit}
-.ent-other img{width:44px;aspect-ratio:2/3;object-fit:cover;border-radius:3px 6px 6px 3px;
- border:1px solid rgba(217,190,140,.5)}
-.ent-other b{display:block;font-size:15px}.ent-other span{font-size:13px;color:rgba(245,240,230,.62)}
-.ent-offer{margin-top:26px;background:rgba(217,190,140,.12);
- border:1px solid rgba(217,190,140,.45);color:#F5F0E6;padding:26px 20px;
- text-align:center;border-radius:26px}
-.ent-offer a{display:inline-block;background:linear-gradient(135deg,#F0D9A4,#B59A69);
- color:#2A2010;padding:15px 28px;border-radius:999px;text-decoration:none;
- font-weight:800;letter-spacing:.08em;margin-top:14px;font-size:14px}
-.ent-wake{color:#8A6D2F;font-size:13.5px;margin-top:10px;text-align:center}
+/* kelo-library-editorial-1 · Pantalla de entrega editorial profesional.
+   Sistema del fundador (2026-12-11): Apple Books + Stripe + iOS, identidad
+   KELO propia. Variables centralizadas; si un color cambia, cambia aquí.
+   Sin animaciones infinitas: entrada 250ms, pulsar 0.98, estados 200ms. */
+.confirm{
+ --ent-bg:#F8F7F4; --ent-surface:#FFFFFF; --ent-ink:#171C19;
+ --ent-secondary:#68716C; --ent-green:#174C39; --ent-green-hover:#205C45;
+ --ent-border:#E5E7E2; --ent-done:#258451; --ent-disabled:#EFEEEB;
+ --ent-radius:14px; --ent-shadow:0 18px 36px rgba(23,28,25,.13);
+ --ent-serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+ --ent-sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+ width:min(440px,calc(100vw - 48px));position:relative;left:50%;
+ transform:translateX(-50%);margin:28px 0;background:var(--ent-bg);color:var(--ent-ink);
+ border:1px solid var(--ent-border);border-radius:24px;text-align:left;
+ padding:26px 24px calc(28px + env(safe-area-inset-bottom));
+ font-family:var(--ent-sans);-webkit-font-smoothing:antialiased;
+ scroll-margin-top:84px;box-sizing:border-box}
+.confirm *{box-sizing:border-box}
+@keyframes ent-in{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translateX(-50%)}}
+.confirm.show{animation:ent-in .25s ease-out both}
+/* A · Encabezado institucional */
+.ent-head{display:flex;align-items:center;justify-content:space-between;gap:16px;
+ padding-bottom:16px;border-bottom:1px solid var(--ent-border)}
+.ent-brand{font-size:15px;font-weight:600;letter-spacing:.01em}
+.ent-access{font-size:13px;color:var(--ent-secondary);white-space:nowrap}
+/* B · Progreso en tres etapas, líneas finas */
+.ent-progress{display:flex;align-items:flex-start;margin:22px 0 6px}
+.ent-stage{display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto}
+.ent-stage-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+ justify-content:center;background:var(--ent-surface);border:1.5px solid var(--ent-border);
+ color:var(--ent-secondary);transition:background .2s,border-color .2s,color .2s}
+.ent-stage-label{font-size:12px;color:var(--ent-secondary);white-space:nowrap}
+.ent-stage.done .ent-stage-dot{background:var(--ent-done);border-color:var(--ent-done);color:#fff}
+.ent-stage.done .ent-stage-label{color:var(--ent-ink)}
+.ent-stage.now .ent-stage-dot{border-color:var(--ent-green)}
+.ent-stage.now .ent-stage-dot::after{content:"";width:8px;height:8px;border-radius:50%;
+ background:var(--ent-green)}
+.ent-stage.now .ent-stage-label{color:var(--ent-ink);font-weight:600}
+.ent-connector{flex:1;height:1.5px;background:var(--ent-border);margin:11px 8px 0;
+ transition:background .25s}
+.ent-connector.done{background:var(--ent-done)}
+/* C · Portada protagonista sobre superficie neutra, como en un estudio */
+.ent-stage-cover{margin:22px 0 0;background:var(--ent-surface);
+ border:1px solid var(--ent-border);border-radius:18px;padding:30px 0 34px;
+ display:flex;justify-content:center}
+.ent-cover{position:relative;height:220px;width:auto;aspect-ratio:2/3;object-fit:cover;
+ display:block;border-radius:3px 7px 7px 3px;box-shadow:var(--ent-shadow)}
+/* D · Información editorial */
+.ent-edition{margin:26px 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.09em;
+ color:var(--ent-secondary)}
+.ent-title{font-family:var(--ent-serif);font-size:32px;font-weight:600;line-height:1.12;
+ letter-spacing:-.005em;margin:0;color:var(--ent-ink);overflow-wrap:break-word;hyphens:auto}
+.ent-subtitle{font-size:15px;line-height:1.5;color:var(--ent-secondary);margin:12px 0 0}
+/* E y F · Acciones. Una protagonista, una pendiente. Nada más compite. */
+.ent-actions{margin-top:26px}
+.ent-primary,.ent-secondary-btn{display:grid;grid-template-columns:24px 1fr 16px;
+ align-items:center;gap:8px;width:100%;border-radius:var(--ent-radius);
+ font-family:var(--ent-sans);font-size:16px;font-weight:600;text-decoration:none;
+ cursor:pointer;-webkit-tap-highlight-color:transparent;
+ transition:transform .18s ease,background .2s ease,border-color .2s ease,color .2s ease}
+.ent-primary{height:56px;padding:0 16px;background:var(--ent-green);color:#fff;border:1px solid var(--ent-green)}
+.ent-primary:hover{background:var(--ent-green-hover);border-color:var(--ent-green-hover)}
+.ent-primary:active,.ent-secondary-btn:active{transform:scale(.98)}
+.ent-primary:focus-visible,.ent-secondary-btn:focus-visible,.ent-textbtn:focus-visible{
+ outline:2px solid var(--ent-green-hover);outline-offset:3px}
+.ent-btn-label{text-align:center;line-height:1.2}
+.ent-btn-icon{display:flex;align-items:center;justify-content:center}
+.ent-btn-chev{display:flex;align-items:center;justify-content:flex-end;color:rgba(255,255,255,.75)}
+.ent-note{font-size:13px;line-height:1.5;color:var(--ent-secondary);text-align:center;margin:10px 0 0}
+.ent-download{margin-top:22px}
+.ent-secondary-btn{height:52px;padding:0 16px;background:var(--ent-disabled);
+ color:var(--ent-secondary);border:1px solid transparent}
+.ent-secondary-btn .ent-btn-chev{color:var(--ent-secondary)}
+.ent-secondary-btn[aria-disabled="true"]{cursor:default}
+.ent-secondary-btn.ready{background:var(--ent-green);color:#fff;border-color:var(--ent-green)}
+.ent-secondary-btn.ready:hover{background:var(--ent-green-hover)}
+.ent-secondary-btn.ready .ent-btn-chev{color:rgba(255,255,255,.75)}
+.ent-hint{min-height:20px;margin:8px 0 0;text-align:center;font-size:13px;
+ color:var(--ent-green);opacity:0;transition:opacity .2s ease}
+.ent-hint.show{opacity:1}
+/* G · Confirmación de registro y correo, discretos */
+.ent-registered{display:flex;align-items:center;gap:9px;margin-top:24px;
+ font-size:13.5px;color:var(--ent-ink)}
+.ent-registered svg{color:var(--ent-done);flex:0 0 auto}
+.ent-mail{font-size:13px;line-height:1.55;color:var(--ent-secondary);margin:10px 0 0}
+.ent-mail b{color:var(--ent-ink);font-weight:600;overflow-wrap:anywhere}
+.ent-links{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}
+.ent-textbtn{background:none;border:0;padding:6px 0;min-height:44px;font-family:var(--ent-sans);
+ font-size:13.5px;font-weight:500;color:var(--ent-green);cursor:pointer;
+ text-decoration:underline;text-underline-offset:3px}
+.ent-status{font-size:13.5px;line-height:1.55;color:var(--ent-secondary);margin:10px 0 0}
+.ent-status:empty{display:none}
+/* H · Pie institucional */
+.ent-foot{margin-top:30px;padding-top:20px;border-top:1px solid var(--ent-border)}
+.ent-foot-brand{font-size:13px;font-weight:600}
+.ent-foot p{font-size:13px;line-height:1.55;color:var(--ent-secondary);margin:5px 0 0}
+.ent-foot a{color:var(--ent-green);text-decoration:none;font-size:13px;font-weight:500}
+.ent-foot a:hover{text-decoration:underline;text-underline-offset:3px}
+/* Estados de enlace (correo): carga real, error y no disponible */
+.ent-state{padding:12px 0 4px}
+.ent-state .ent-badge{width:56px;height:56px;border-radius:50%;background:var(--ent-surface);
+ border:1px solid var(--ent-border);color:var(--ent-green);display:flex;
+ align-items:center;justify-content:center;margin-bottom:20px}
+.ent-spinner{width:22px;height:22px;border-radius:50%;border:2px solid var(--ent-border);
+ border-top-color:var(--ent-green);animation:ent-spin .8s linear infinite}
+@keyframes ent-spin{to{transform:rotate(360deg)}}
+.ent-wake{color:var(--ent-secondary);font-size:13.5px}
+@media(max-width:360px){.confirm{width:calc(100vw - 32px);padding:22px 18px calc(24px + env(safe-area-inset-bottom))}
+ .ent-title{font-size:30px}.ent-stage-label{font-size:11.5px}
+ .ent-primary,.ent-secondary-btn{padding:0 14px;gap:8px;grid-template-columns:24px 1fr 16px}}
 @media(prefers-reduced-motion:reduce){
- .ent-wa,.ent-dl,.ent-cover,.ent-bar span,.ent-coverglow,.ent-title em,
- .ent-wa .ent-icon,.ent-chev svg,.ent-steps li.now .ent-dot,.confirm.show{animation:none}
- .ent-shine,.ent-flash{display:none}
- .ent-bar span{transition:none}
- .ent-hint.show{animation:none;opacity:1}}`;
+ .confirm.show{animation:none}.ent-spinner{animation:none}
+ .ent-primary,.ent-secondary-btn,.ent-hint,.ent-connector,.ent-stage-dot{transition:none}}`;
 document.head.append(style);
 
 /* ---------- formulario según el libro elegido ---------- */
@@ -283,147 +226,141 @@ function rememberBook(title) {
   } catch { /* opcional */ }
 }
 
-/* ---------- tarjeta de entrega (confirmación nueva) ---------- */
-function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus, whatsappUrl = WHATSAPP_URL}) {
+/* ---------- pantalla de entrega editorial ----------
+   Composición A-H de la especificación: encabezado, progreso de tres
+   etapas, portada, información editorial, acción principal, descarga,
+   confirmación de registro y pie. El mecanismo real de desbloqueo no
+   cambia: tocar «Unirme a la comunidad» guarda el paso en sessionStorage
+   y al volver la descarga queda disponible. No se simula verificación. */
+function progressHtml(state) {
+  // state: 'community' (registro hecho, comunidad actual) o
+  // 'download' (comunidad hecha, descarga actual).
+  const stage = (label, cls, inner = '') =>
+    `<div class="ent-stage ${cls}"><span class="ent-stage-dot">${inner}</span>` +
+    `<span class="ent-stage-label">${label}</span></div>`;
+  const communityDone = state === 'download';
+  return `<div class="ent-progress" role="list" aria-label="Progreso de acceso">
+    ${stage('Registro', 'done', ICONS.check)}
+    <span class="ent-connector done" aria-hidden="true"></span>
+    ${stage('Comunidad', communityDone ? 'done' : 'now', communityDone ? ICONS.check : '')}
+    <span class="ent-connector ${communityDone ? 'done' : ''}" aria-hidden="true"></span>
+    ${stage('Descarga', communityDone ? 'now' : '')}
+  </div>`;
+}
+
+function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
+                       whatsappUrl = WHATSAPP_URL, registered = true}) {
   whatsappUrl = whatsappUrl || WHATSAPP_URL; // backend viejo/sin desplegar: igual hay botón
   const form = $('#leadForm'), c = $('#confirm');
   if (form) form.style.display = 'none';
   if (!c) return;
   const first = (name || '').trim().split(' ')[0];
-  const mailLine = emailStatus === 'sent'
-    ? `También te escribimos a <b>${esc(email)}</b>. ¿No lo ves? Revisa Spam y Promociones.`
+  const title = first ? `${esc(first)}, tu libro está listo.` : 'Tu libro está listo.';
+  const mailLine = !email ? ''
+    : emailStatus === 'sent'
+    ? `También te escribimos a <b>${esc(email)}</b>. Si no lo ves, revisa Spam y Promociones.`
     : emailStatus === 'failed'
-    ? `El correo a <b>${esc(email)}</b> no salió esta vez, pero no pasa nada: únete al grupo y al volver tu descarga estará aquí.`
-    : `Únete al grupo y al volver tu descarga estará en esta misma página.`;
-  const others = Object.values(BOOKS).filter(b => b.slug !== book.slug);
+    ? `El correo a <b>${esc(email)}</b> no salió esta vez. Tu acceso sigue disponible en esta página.`
+    : `Te escribiremos a <b>${esc(email)}</b>. Tu acceso también queda en esta página.`;
   c.innerHTML = `
-    <div class="ent-flash" aria-hidden="true"></div>
-    <div class="ent-kicker">KELO LIBRARY · TU LIBRO GRATIS</div>
-    <div class="ent-coverwrap"><div class="ent-coverglow" aria-hidden="true"></div>
-      <img class="ent-cover" src="${esc(book.cover || BOOKS[book.slug]?.cover || '')}" alt="Portada de ${esc(book.title)}"></div>
-    <h2 class="ent-title">${first ? esc(first) + ', tu libro está' : 'Tu libro está'}<br>a <em>un toque.</em></h2>
-    <p class="ent-bookmeta">${esc(book.title)} · ${book.pages} páginas</p>
-    <div class="ent-progress" aria-hidden="true">
-      <div class="ent-bar"><span id="entBarFill"></span></div>
-      <div class="ent-progress-label"><span id="entProgressText"><b>Ya hiciste lo difícil</b> · Solo falta 1 paso</span><span id="entProgressPct">2 de 3</span></div>
+    <div class="ent-head">
+      <span class="ent-brand">KELO Library</span>
+      <span class="ent-access">Acceso gratuito</span>
     </div>
-    <a class="ent-wa" id="entWa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">
-      <span class="ent-icon">${ICONS.wa}</span>
-      <span class="ent-text"><span class="ent-main">Unirme al grupo</span>
-      <span class="ent-small">Gratis · 10 s · sin tarjeta</span></span>
-      <span class="ent-chev">${ICONS.chevron}</span>
-      <span class="ent-shine" aria-hidden="true"></span></a>
-    <div id="entGate"></div>
-    <p class="ent-hint" id="entHint" aria-live="polite"></p>
-    <p class="ent-reward" id="entReward">Al unirte, <b>tu descarga se abre aquí mismo</b>.</p>
-    <ol class="ent-steps">
-      <li class="done"><span class="ent-dot">${ICONS.check}</span><span>Tu nombre y tu correo ya están guardados.</span></li>
-      <li id="entStep2" class="now"><span class="ent-dot">2</span><span>Únete al grupo de estudiantes KELO Academy.</span></li>
-      <li id="entStep3"><span class="ent-dot">3</span><span>Vuelve aquí y descarga tu libro.</span></li>
-    </ol>
-    <p class="ent-mail" role="status">${mailLine}</p>
-    <div class="ent-row">
-      <button class="linkbtn" id="entFix" type="button">Corregir mi correo</button>
-      <button class="linkbtn" id="entResend" type="button">Reenviar el correo</button>
+    <div id="entProgress">${progressHtml('community')}</div>
+    <div class="ent-stage-cover">
+      <img class="ent-cover" src="${esc(book.cover || BOOKS[book.slug]?.cover || '')}"
+        alt="Portada de ${esc(book.title)}" width="147" height="220">
     </div>
-    <p class="ent-status" id="entMsg"></p>
-    ${lastLead ? `<div class="ent-others"><p style="margin:0 0 4px"><strong>¿Quieres otro libro gratis?</strong> Un toque y es tuyo, sin volver a escribir tus datos:</p>
-      ${others.map(b => `<button class="ent-other" type="button" data-book="${b.slug}">
-        <img src="${esc(b.cover)}" alt=""><span><b>${esc(b.title)}</b>
-        <span>${b.pages} páginas · Comenta ${esc(b.keyword)} en los videos</span></span></button>`).join('')}
+    <p class="ent-edition">EDICIÓN DIGITAL · ${book.pages} PÁGINAS</p>
+    <h2 class="ent-title">${title}</h2>
+    <p class="ent-subtitle">Únete a nuestra comunidad de inglés para acceder a tu ejemplar gratuito.</p>
+    <div class="ent-actions">
+      <a class="ent-primary" id="entWa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">
+        <span class="ent-btn-icon">${ICONS.wa}</span>
+        <span class="ent-btn-label" id="entWaLabel">Unirme a la comunidad</span>
+        <span class="ent-btn-chev">${ICONS.chevron}</span></a>
+      <p class="ent-note">Gratis. Sin tarjeta ni suscripción obligatoria.</p>
+      <div class="ent-download" id="entGate"></div>
+      <p class="ent-hint" id="entHint" aria-live="polite"></p>
+    </div>
+    ${registered ? `<div class="ent-registered">${ICONS.checkRow}<span>Tu registro se ha completado.</span></div>` : ''}
+    ${mailLine ? `<p class="ent-mail" role="status">${mailLine}</p>` : ''}
+    ${email ? `<div class="ent-links">
+      <button class="ent-textbtn" id="entFix" type="button">Corregir mi correo</button>
+      <button class="ent-textbtn" id="entResend" type="button">Reenviar el correo</button>
     </div>` : ''}
-    <div class="ent-offer">
-      <p style="margin:0;line-height:1.65">Ya tienes el conocimiento.<br><strong>Ahora entrénalo contra el reloj.</strong></p>
-      <a href="../academy/biblioteca/">DESCUBRIR KELO ACADEMY</a>
+    <p class="ent-status" id="entMsg" role="status"></p>
+    <div class="ent-foot">
+      <span class="ent-foot-brand">KELO Library</span>
+      <p>Una biblioteca para quienes quieren seguir aprendiendo.</p>
+      <p><a href="#ayuda">Ayuda</a></p>
     </div>`;
   c.classList.add('show');
   rememberBook(book.title);
   c.scrollIntoView({behavior:'smooth', block:'start'});
-  // Puerta del grupo: sin descarga hasta tocar «Unirme». El desbloqueo se
+  // Puerta de la comunidad: sin descarga hasta tocar «Unirme». El paso se
   // guarda en sessionStorage para que al volver de WhatsApp siga abierto.
+  // No hay verificación de membresía: el copy describe el mecanismo real.
   const gate = $('#entGate');
   const joined = () => { try { return sessionStorage.getItem('kelo-wa-joined') === '1'; } catch { return false; } };
+  let downloadStarted = false;
   const paintGate = () => {
     if (!gate) return;
-    const wa = $('#entWa');
-    const fill = $('#entBarFill'), pText = $('#entProgressText'), pPct = $('#entProgressPct');
+    const progress = $('#entProgress');
     if (joined()) {
-      if (fill) fill.style.width = '100%';
-      if (pText) pText.innerHTML = '<b>3 de 3</b> · Tu libro está abierto';
-      if (pPct) pPct.textContent = '100%';
-      const reward = $('#entReward'); if (reward) reward.innerHTML = 'Descárgalo ahora y <b>empieza hoy mismo</b>.';
-      const st2 = $('#entStep2');
-      if (st2 && !st2.classList.contains('done')) {
-        st2.classList.add('done');
-        st2.querySelector('.ent-dot').innerHTML = ICONS.check;
-      }
-      if (wa && !wa.classList.contains('ent-wa-done')) {
-        wa.classList.add('ent-wa-done');
-        wa.innerHTML = `<span class="ent-check">${ICONS.check}</span>` +
-          '<span class="ent-text"><span class="ent-main">Ya estás dentro del grupo</span>' +
-          '<span class="ent-small">Toca para volver al grupo</span></span>';
-      }
-      gate.innerHTML = `<a class="ent-dl ent-pop" href="${esc(downloadUrl)}" download>
-          <span class="ent-icon">${ICONS.download}</span>
-          <span class="ent-text"><span class="ent-main">Descargar mi libro</span>
-          <span class="ent-small">PDF listo${book.size ? ' · ' + esc(book.size) : ''}</span></span>
-          <span class="ent-chev">${ICONS.chevronDark}</span>
-          <span class="ent-shine" aria-hidden="true"></span></a>
-        <div class="ent-row">
-          <a class="ent-btn" href="${esc(downloadUrl)}" target="_blank" rel="noopener">Abrir en el teléfono</a>
-          ${deliveryUrl ? '<button class="ent-btn" id="entCopy" type="button">Copiar mi enlace</button>' : ''}
-          ${/@gmail\.com$/i.test(email || '') ? '<a class="ent-btn" href="https://mail.google.com" target="_blank" rel="noopener">Abrir Gmail</a>' : ''}
+      if (progress) progress.innerHTML = progressHtml('download');
+      const waLabel = $('#entWaLabel');
+      if (waLabel) waLabel.textContent = 'Volver a la comunidad';
+      gate.innerHTML = `<a class="ent-secondary-btn ready" id="entDownload"
+          href="${esc(downloadUrl)}" download>
+          <span class="ent-btn-icon">${ICONS.download}</span>
+          <span class="ent-btn-label">${downloadStarted ? 'Descarga iniciada' : 'Descargar mi libro'}</span>
+          <span class="ent-btn-chev">${ICONS.chevron}</span></a>
+        <p class="ent-note">${downloadStarted
+          ? 'Revisa la carpeta de descargas de tu teléfono.'
+          : `PDF listo${book.size ? ' · ' + esc(book.size) : ''}. Guárdalo en tu teléfono.`}</p>
+        <div class="ent-links" style="justify-content:center">
+          <a class="ent-textbtn" href="${esc(downloadUrl)}" target="_blank" rel="noopener">Abrir en el teléfono</a>
+          ${deliveryUrl ? '<button class="ent-textbtn" id="entCopy" type="button">Copiar mi enlace</button>' : ''}
+          ${/@gmail\.com$/i.test(email || '') ? '<a class="ent-textbtn" href="https://mail.google.com" target="_blank" rel="noopener">Abrir Gmail</a>' : ''}
         </div>`;
       $('#entCopy')?.addEventListener('click', async e => {
         try { await navigator.clipboard.writeText(deliveryUrl); e.target.textContent = 'Enlace copiado'; }
         catch { $('#entMsg').textContent = deliveryUrl; }
       });
     } else {
-      gate.innerHTML = `<button class="ent-locked" id="entLocked" type="button" aria-disabled="true"
-        aria-label="Descargar mi libro, bloqueado hasta unirte al grupo">
-        <span class="ent-icon">${ICONS.lock}</span>
-        <span class="ent-text"><span class="ent-main">Descargar mi libro</span>
-        <span class="ent-small">Bloqueado hasta unirte</span></span></button>`;
+      if (progress) progress.innerHTML = progressHtml('community');
+      gate.innerHTML = `<button class="ent-secondary-btn" id="entLocked" type="button"
+          aria-disabled="true" aria-label="Descargar mi libro, disponible después de completar el acceso a la comunidad">
+          <span class="ent-btn-icon">${ICONS.lock}</span>
+          <span class="ent-btn-label">Descargar mi libro</span>
+          <span class="ent-btn-chev" aria-hidden="true"></span></button>
+        <p class="ent-note">Disponible después de completar el acceso a la comunidad.<br>
+        Al volver de WhatsApp, tu descarga quedará disponible en esta página.</p>`;
     }
   };
   paintGate();
-  const buzz = pattern => { try { navigator.vibrate?.(pattern); } catch { /* sin háptica */ } };
-  const ripple = (el, e) => {
-    const r = el.getBoundingClientRect(), span = document.createElement('span');
-    span.className = 'ent-ripple';
-    span.style.left = ((e.clientX ?? r.left + r.width / 2) - r.left) + 'px';
-    span.style.top = ((e.clientY ?? r.top + r.height / 2) - r.top) + 'px';
-    el.append(span); setTimeout(() => span.remove(), 700);
-  };
-  let celebrated = false;
-  const celebrate = () => {
-    if (celebrated || !joined()) return; celebrated = true;
-    c.classList.add('ent-celebrate'); buzz([10, 50, 14]);
-    setTimeout(() => c.classList.remove('ent-celebrate'), 1200);
-  };
-  if (joined()) setTimeout(celebrate, 350);
   gate?.addEventListener('click', e => {
-    const locked = e.target.closest('#entLocked');
-    if (locked) {
-      buzz(18);
-      locked.classList.remove('ent-shake'); void locked.offsetWidth;
-      locked.classList.add('ent-shake');
+    if (e.target.closest('#entLocked')) {
       const hint = $('#entHint');
-      if (hint) { hint.textContent = 'Primero únete al grupo: toca el botón verde.'; hint.classList.add('show'); }
-      const wa = $('#entWa');
-      if (wa) { wa.classList.remove('ent-urge'); void wa.offsetWidth; wa.classList.add('ent-urge');
-        setTimeout(() => wa.classList.remove('ent-urge'), 1200); }
+      if (hint) {
+        hint.textContent = 'Primero únete a la comunidad con el botón verde.';
+        hint.classList.add('show');
+      }
       return;
     }
-    const dl = e.target.closest('.ent-dl');
-    if (dl) { ripple(dl, e); buzz(12); }
+    if (e.target.closest('#entDownload') && !downloadStarted) {
+      downloadStarted = true;
+      setTimeout(paintGate, 400); // deja que la descarga arranque antes de repintar
+    }
   });
-  $('#entWa')?.addEventListener('pointerdown', e => { ripple(e.currentTarget, e); buzz(12); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) celebrate(); });
   $('#entWa')?.addEventListener('click', () => {
+    const label = $('#entWaLabel');
+    if (label && !joined()) label.textContent = 'Abriendo WhatsApp…';
     try { sessionStorage.setItem('kelo-wa-joined', '1'); } catch { /* sin storage: desbloquea igual abajo */ }
-    // Breve espera para que WhatsApp abra; al volver, ya está desbloqueado.
-    setTimeout(() => { paintGate(); celebrate(); }, 1200);
+    // Breve espera para que WhatsApp abra; al volver, ya está disponible.
+    setTimeout(paintGate, 1200);
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintGate(); });
   $('#entFix')?.addEventListener('click', () => {
@@ -438,12 +375,8 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
         body:JSON.stringify({email, book:book.slug}), signal:AbortSignal.timeout(12000)});
       const d = await r.json().catch(() => ({}));
       msg.textContent = d.message || 'Anotado. Revisa tu bandeja en unos minutos.';
-    } catch { msg.textContent = 'El servidor está despertando. Inténtalo en un minuto; tu paso al grupo sigue aquí arriba.'; }
+    } catch { msg.textContent = 'El servidor está despertando. Inténtalo en un minuto; tu acceso sigue aquí arriba.'; }
   });
-  c.querySelectorAll('[data-book]').forEach(btn => btn.addEventListener('click', () => {
-    current = BOOKS[btn.dataset.book];
-    submitLead(lastLead.name, lastLead.email, lastLead.marketing_consent);
-  }));
 }
 
 /* ---------- envío del formulario (con fallback que igual entrega) ---------- */
@@ -475,17 +408,19 @@ async function submitLead(name, email, consent) {
     const d = await r.json().catch(() => null);
     if (!r.ok || !d?.ok) throw new Error(d?.error || 'backend');
     showDelivery({name, email, book:d.book, downloadUrl:d.downloadUrl,
-      deliveryUrl:d.deliveryUrl, emailStatus:d.emailStatus, whatsappUrl:d.whatsappUrl});
+      deliveryUrl:d.deliveryUrl, emailStatus:d.emailStatus, whatsappUrl:d.whatsappUrl,
+      registered:true});
   } catch (e) {
     // Backend dormido/sin desplegar o error de validación del servidor:
     // si es validación (mensaje claro) se muestra; si es red, se entrega igual.
     if (e.message && e.message !== 'backend' && !/fetch|abort|timeout|network/i.test(e.message)) {
       if (err) err.textContent = e.message;
     } else {
-      await fallbackSave(lead);
+      const saved = await fallbackSave(lead);
       const book = BOOKS[current.slug];
       showDelivery({name, email, book, downloadUrl:RAW + book.file,
-        deliveryUrl:null, emailStatus:'pending_provider', whatsappUrl:WHATSAPP_URL});
+        deliveryUrl:null, emailStatus:'pending_provider', whatsappUrl:WHATSAPP_URL,
+        registered:saved === 'supabase'});
     }
   } finally {
     clearTimeout(wake); busy = false;
@@ -509,12 +444,31 @@ function wireForm() {
 }
 
 /* ---------- enlace del correo: ?entrega=TOKEN ---------- */
+function stateHtml({title, text, action = ''}) {
+  return `<div class="ent-head"><span class="ent-brand">KELO Library</span>
+      <span class="ent-access">Acceso gratuito</span></div>
+    <div class="ent-state">
+      <div class="ent-badge" aria-hidden="true">${action === 'loading'
+        ? '<span class="ent-spinner"></span>' : ICONS.book}</div>
+      <h2 class="ent-title">${title}</h2>
+      <p class="ent-subtitle">${text}</p>
+      ${action === 'retry' ? `<div class="ent-actions">
+        <button class="ent-primary" type="button" id="entAgain">
+          <span class="ent-btn-icon">${ICONS.download}</span>
+          <span class="ent-btn-label">Pedir mi libro gratis</span>
+          <span class="ent-btn-chev">${ICONS.chevron}</span></button>
+        <p class="ent-note">Gratis. Sin tarjeta ni suscripción obligatoria.</p></div>` : ''}
+    </div>
+    <div class="ent-foot"><span class="ent-foot-brand">KELO Library</span>
+      <p>Una biblioteca para quienes quieren seguir aprendiendo.</p>
+      <p><a href="#ayuda">Ayuda</a></p></div>`;
+}
+
 async function openDeliveryToken(token) {
   const c = $('#confirm'); if (!c) return;
   $('#leadForm') && ($('#leadForm').style.display = 'none');
-  c.innerHTML = `<div class="ent-badge" aria-hidden="true">${ICONS.book}</div>` +
-    '<h2 class="ent-title">Abriendo tu libro…</h2>' +
-    '<p class="ent-status">Un segundo, estamos verificando tu enlace.</p>';
+  c.innerHTML = stateHtml({title:'Abriendo tu libro…',
+    text:'Un segundo, estamos verificando tu enlace.', action:'loading'});
   c.classList.add('show');
   try {
     const r = await fetch(`${API}/library-api/delivery/${encodeURIComponent(token)}`,
@@ -523,20 +477,16 @@ async function openDeliveryToken(token) {
     if (!r.ok || !d?.ok) throw new Error(d?.error || 'invalid');
     current = BOOKS[d.book.slug] || current;
     showDelivery({name:'', email:'', book:d.book, downloadUrl:d.downloadUrl,
-      deliveryUrl:location.href, emailStatus:'sent', whatsappUrl:d.whatsappUrl});
+      deliveryUrl:location.href, emailStatus:'sent', whatsappUrl:d.whatsappUrl,
+      registered:false});
   } catch (e) {
     // Token opaco: sin backend no se puede saber qué libro es. Honestidad total.
     const invalid = e.message && e.message !== 'invalid' && !/fetch|abort|timeout|network/i.test(e.message);
-    c.innerHTML = `<div class="ent-badge" aria-hidden="true">${ICONS.book}</div>
-      <h2 class="ent-title">${invalid ? 'Este enlace ya no es válido' : 'El servidor está despertando'}</h2>
-      <p class="ent-status">${invalid ? esc(e.message)
-        : 'Tu enlace es correcto, pero el servidor tardó demasiado en responder. Espera un minuto y recarga esta página, o pide tu libro otra vez gratis aquí abajo.'}</p>
-      <button class="ent-dl" type="button" id="entAgain">
-        <span class="ent-icon">${ICONS.download}</span>
-        <span class="ent-text"><span class="ent-main">Pedir mi libro gratis</span>
-        <span class="ent-small">Gratis · sin tarjeta</span></span>
-        <span class="ent-chev">${ICONS.chevronDark}</span>
-        <span class="ent-shine" aria-hidden="true"></span></button>`;
+    c.innerHTML = stateHtml({
+      title: invalid ? 'Este enlace ya no es válido' : 'El servidor está despertando',
+      text: invalid ? esc(e.message)
+        : 'Tu enlace es correcto, pero el servidor tardó demasiado en responder. Espera un minuto y recarga esta página, o pide tu libro otra vez gratis aquí abajo.',
+      action:'retry'});
     $('#entAgain')?.addEventListener('click', () => {
       c.classList.remove('show');
       const f = $('#leadForm'); if (f) { f.style.display = ''; f.scrollIntoView({behavior:'smooth'}); }
