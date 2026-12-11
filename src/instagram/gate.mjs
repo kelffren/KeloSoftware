@@ -13,7 +13,14 @@
  *   /instagram/backfill (disparo manual del fundador con su frase de
  *   verificación para contestar comentarios «100» de <7 días previos
  *   al webhook, mismo private reply + gate, dedupe por autor/comment, ritmo 3 s, freno tras 5 fallos seguidos
- *   y diagnóstico failureCodes sin datos personales).
+ *   o de inmediato ante rate limit de Meta (códigos 4/613/429), y
+ *   diagnóstico failureCodes sin datos personales). La corrida es
+ *   ASÍNCRONA: el POST responde 202 con jobId y el resultado
+ *   (summary + results por autor) se consulta en
+ *   GET /instagram/backfill/status?jobId=... con el token/frase en
+ *   header; así un corte de conexión no pierde los results (pasó en
+ *   la corrida real 2026-12-11 07:38–07:43 ET: el POST síncrono se
+ *   cortó a los 270 s y los results por persona se perdieron).
  * - Mensajes variados y personalizados: plantillas cálidas en español
  *   elegidas por hash determinista del autor/comentario (reintentos no
  *   cambian el texto), con primer nombre si Graph lo da y una línea de
@@ -59,7 +66,7 @@
  * - Pruebas: node --test tests/instagram-100-gate.test.mjs
  */
 import express from 'express';
-import { timingSafeEqual, createHash } from 'node:crypto';
+import { timingSafeEqual, createHash, randomUUID } from 'node:crypto';
 import { verifyMetaSignature } from '../whatsapp/signature.mjs';
 
 /** Payload del botón/postback «Ya te sigo» (contrato propio, versionado). */
@@ -287,10 +294,15 @@ export function sanitizeOpener(opener) {
  * sigue siendo la vía alterna sin openers.
  * Segunda tanda (2026-12-11): token NUEVO; el de la primera corrida
  * (2026-12-10: 33 enviados, 39 fallos sin diagnosticar) ya se consumió
- * y su hash se reemplaza aquí, así el token anterior queda rechazado.
+ * y su hash se reemplazó, así el token anterior quedó rechazado.
+ * Tercera corrida asíncrona (2026-12-11, v4): token-3 NUEVO; el
+ * token-2 se consumió en la corrida real 07:38–07:43 ET (sent 37) y
+ * su hash se reemplaza aquí, así el token-2 queda rechazado también
+ * para consultar status. El token-3 además autentica (por header)
+ * la consulta de estado del job que él mismo disparó.
  */
 export const BACKFILL_ONE_TIME_TOKEN_SHA256 =
-  '6f018f3aad5355f444ce5c94070f79c96e9fcbd913aa28f3005d894f8b35a001';
+  '622cb2b0de6349efd34935bf2c6b4d613b2ce8550485e32dbdb1d4b34f2e7ecf';
 
 /** Ritmo prudente del backfill entre personas (antes 1 s; segunda tanda 3 s). */
 export const BACKFILL_DEFAULT_PACE_MS = 3000;
@@ -306,6 +318,22 @@ export const BACKFILL_MAX_SENDS_CAP = 100;
  * reintentar en otra tanda sin duplicar a los que ya recibieron DM.
  */
 export const BACKFILL_CONSECUTIVE_FAILURE_LIMIT = 5;
+
+/**
+ * Códigos de rate limit de Meta que detienen la corrida DE INMEDIATO
+ * (no esperar a 5 fallos seguidos): 4 = «Application request limit
+ * reached» (pasó al final de la corrida real 2026-12-11 07:43 ET:
+ * 2 fallos código 4 tras 37 envíos), 613 = límite de llamadas de la
+ * API de mensajería, 429 = status HTTP de límite sin código Meta.
+ * Seguir intentando contra el límite solo quema cuota y arriesga la
+ * app; los no intentados quedan pendientes en el registro local.
+ */
+export const BACKFILL_RATE_LIMIT_CODES = ['4', '613', '429'];
+
+/** ¿Este código de error (Meta o status HTTP, como string) es rate limit? */
+export function isBackfillRateLimitCode(code) {
+  return BACKFILL_RATE_LIMIT_CODES.includes(String(code ?? ''));
+}
 
 /**
  * Normaliza `maxSends` del POST/engine: entero entre 0 y el tope duro;
@@ -601,9 +629,11 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
 
   /** Llamada a la Graph API con Bearer; lanza Error con status si Meta rechaza. */
   async function graph(path, { method = 'GET', body } = {}) {
-    // Reintento propio ante 429/5xx definitivos de Meta: el webhook ya
-    // respondió 200, así que Meta no reintentará por nosotros. Errores de
-    // red ambiguos no se reintentan en envíos (podrían duplicar).
+    // Reintento propio solo ante 5xx definitivos de Meta: el webhook ya
+    // respondió 200, así que Meta no reintentará por nosotros. Ante
+    // rate limit (429 o códigos 4/613) NO se reintenta: insistir contra
+    // el límite quema cuota; el backfill detiene la corrida al verlo.
+    // Errores de red ambiguos no se reintentan en envíos (duplicarían).
     for (let attempt = 0; ; attempt++) {
       const r = await fetchImpl(base + path, {
         method,
@@ -619,7 +649,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       const err = new Error(json?.error?.message || 'Meta HTTP ' + r.status);
       err.status = r.status;
       err.metaCode = json?.error?.code;
-      const retryable = r.status === 429 || r.status >= 500;
+      const retryable = r.status >= 500;
       if (!retryable || attempt >= sendRetryDelaysMs.length) throw err;
       const delay = sendRetryDelaysMs[attempt];
       if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
@@ -765,6 +795,10 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       } catch (e) {
         await claims.release(`comment:${commentId}:public`);
         result.publicReply = 'failed';
+        // Igual que el private reply: código sin datos personales, para
+        // que el backfill frene de inmediato si es rate limit (4/613/429)
+        // aunque el DM de esta persona sí haya salido.
+        result.publicReplyErrorCode = String(e.metaCode ?? e.status ?? 'unknown');
         log.warn?.('[instagram-gate] respuesta pública falló:', e.message);
       }
     } else result.publicReply = 'duplicate';
@@ -841,12 +875,12 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
    */
   async function backfill({
     now = Date.now(), maxSends = 100, paceMs = backfillPaceMs,
-    maxMedia = 50, openers = {}, skipAuthorIds = [],
+    maxMedia = 50, openers = {}, skipAuthorIds = [], onProgress = null,
   } = {}) {
     const summary = {
       mediaScanned: 0, commentsScanned: 0, candidates: 0, uniqueAuthors: 0,
       sent: 0, publicReplies: 0, duplicates: 0, authorDuplicates: 0,
-      failed: 0, failureCodes: {}, stoppedEarly: false,
+      failed: 0, failureCodes: {}, stoppedEarly: false, stoppedReason: null,
       replyCheckErrors: 0, replyCheckErrorCodes: {},
       errors: 0, capReached: false, remaining: 0,
       // Por autor procesado (solo IDs, sin usernames/nombres/textos):
@@ -948,18 +982,38 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       if (consecutiveFailures < BACKFILL_CONSECUTIVE_FAILURE_LIMIT
           || i >= batch.length - 1) return false;
       summary.stoppedEarly = true;
+      summary.stoppedReason = 'consecutive_failures';
       summary.remaining += batch.length - i - 1;
       summary.capReached = summary.remaining > 0;
       return true;
     };
+    // Freno inmediato por rate limit de Meta (4/613/429): parar ahí
+    // mismo, sin gastar los 5 fallos del freno general contra el
+    // límite. Los no intentados quedan en remaining/pendientes.
+    const stopForRateLimit = (i) => {
+      summary.stoppedEarly = true;
+      summary.stoppedReason = 'rate_limit';
+      summary.remaining += batch.length - i - 1;
+      summary.capReached = summary.remaining > 0;
+    };
+    // Progreso parcial para el job asíncrono: foto del resumen tras
+    // cada autor procesado (el status lo sirve mientras corre; el
+    // resumen final sigue siendo el autoritativo). Best-effort.
+    const emitProgress = () => {
+      if (!onProgress) return;
+      try { onProgress(JSON.parse(JSON.stringify(summary))); } catch { /* best-effort */ }
+    };
     for (let i = 0; i < batch.length; i++) {
       const item = batch[i];
-      const record = (status, failureCode) => summary.results.push({
-        authorId: item.authorId || item.authorKey,
-        commentId: item.commentId,
-        status,
-        ...(failureCode ? { failureCode } : {}),
-      });
+      const record = (status, failureCode) => {
+        summary.results.push({
+          authorId: item.authorId || item.authorKey,
+          commentId: item.commentId,
+          status,
+          ...(failureCode ? { failureCode } : {}),
+        });
+        emitProgress();
+      };
       // Autoridad principal: el registro local de Muse. Si el autor
       // ya fue contestado según ese registro, se salta como duplicate
       // sin consultar replies ni enviar (y sin sembrar claims: el
@@ -991,6 +1045,9 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         consecutiveFailures++;
         record('skipped_reply_check_failed', code);
         log.warn?.('[instagram-gate] backfill: leer replies falló, no envío:', e.message);
+        // Rate limit también al leer: parar de inmediato, no seguir
+        // gastando cuota de la app contra el límite.
+        if (isBackfillRateLimitCode(code)) { stopForRateLimit(i); break; }
         if (brakeTripped(i)) break;
         continue;
       }
@@ -1040,8 +1097,16 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         result.privateReply === 'failed'
           ? (result.privateReplyErrorCode || 'unknown') : undefined,
       );
+      // Rate limit (DM o respuesta pública): detener la corrida ahí.
+      const rateLimited =
+        (result.privateReply === 'failed'
+          && isBackfillRateLimitCode(result.privateReplyErrorCode))
+        || (result.publicReply === 'failed'
+          && isBackfillRateLimitCode(result.publicReplyErrorCode));
+      if (rateLimited) { stopForRateLimit(i); break; }
       if (brakeTripped(i)) break;
     }
+    emitProgress();
     // Logs sin IDs por persona: el detalle `results` viaja solo en la
     // respuesta JSON al agente principal para su registro local.
     const { results: _results, ...summaryForLog } = summary;
@@ -1269,8 +1334,14 @@ export async function handleOAuthCallback({ config, query = {}, fetchImpl = fetc
 }
 
 
-/** Página del backfill para el fundador (formulario con su frase). */
-export function backfillPage({ title, body, showForm = false }) {
+/**
+ * Página del backfill para el fundador (formulario con su frase).
+ * Con `statusJobId` muestra además el formulario de estado: la corrida
+ * es asíncrona, así que tras dispararla el fundador vuelve a escribir
+ * su frase para ver si sigue corriendo o el resumen final (la frase
+ * nunca va en la URL ni en logs).
+ */
+export function backfillPage({ title, body, showForm = false, statusJobId = '' }) {
   const form = showForm
     ? '<form method="post" action="/instagram/backfill">' +
       '<label>Tu frase de verificación de Render<br>' +
@@ -1278,11 +1349,19 @@ export function backfillPage({ title, body, showForm = false }) {
       'style="width:100%;padding:.6rem;margin:.4rem 0 1rem"></label>' +
       '<button type="submit" style="padding:.7rem 1.2rem">Contestar a todos los «100» de menos de 7 días</button></form>'
     : '';
+  const statusForm = statusJobId
+    ? '<form method="post" action="/instagram/backfill/status">' +
+      `<input type="hidden" name="jobId" value="${escapeHtml(statusJobId)}">` +
+      '<label>Tu frase de verificación de Render<br>' +
+      '<input type="password" name="verify_token" autocomplete="off" required ' +
+      'style="width:100%;padding:.6rem;margin:.4rem 0 1rem"></label>' +
+      '<button type="submit" style="padding:.7rem 1.2rem">Ver estado / resumen</button></form>'
+    : '';
   return '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     `<title>${escapeHtml(title)}</title></head>` +
     '<body style="font-family:system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem;line-height:1.5">' +
-    `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(body)}</p>${form}</body></html>`;
+    `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(body)}</p>${form}${statusForm}</body></html>`;
 }
 
 /** Resumen del backfill en español, sin datos personales. */
@@ -1299,7 +1378,9 @@ export function backfillSummaryText(summary) {
         ` (códigos: ${Object.entries(summary.replyCheckErrorCodes || {}).map(([c, n]) => `${c}×${n}`).join(', ')})`
       : '') +
     (summary.stoppedEarly
-      ? `, y me detuve por seguridad tras ${BACKFILL_CONSECUTIVE_FAILURE_LIMIT} fallos seguidos: quedaron ${summary.remaining} sin intentar o por reintentar.`
+      ? (summary.stoppedReason === 'rate_limit'
+        ? `, y me detuve de inmediato porque Meta marcó límite de la aplicación (rate limit): quedaron ${summary.remaining} sin intentar o por reintentar cuando el límite se levante.`
+        : `, y me detuve por seguridad tras ${BACKFILL_CONSECUTIVE_FAILURE_LIMIT} fallos seguidos: quedaron ${summary.remaining} sin intentar o por reintentar.`)
       : summary.capReached ? `, y quedaron ${summary.remaining} por el tope de seguridad: vuelve a dispararlo para seguir.` : '.');
 }
 
@@ -1313,7 +1394,18 @@ export function backfillSummaryText(summary) {
  * - GET/POST /instagram/backfill: formulario del fundador (frase de
  *   verificación, tiempo constante) o JSON {token, openers} con token
  *   de un solo uso; rate-limit de intentos, no-store, frase jamás en
- *   logs ni URL, openers solo en memoria.
+ *   logs ni URL, openers solo en memoria. La corrida es ASÍNCRONA:
+ *   el POST acepta el job y responde 202 {jobId} al instante (una
+ *   corrida tarda minutos y el proxy corta conexiones largas; pasó
+ *   el 2026-12-11 y se perdieron los results).
+ * - GET /instagram/backfill/status?jobId=...: estado del último job
+ *   (running|done|error) con summary+results; auth por header
+ *   x-kelo-backfill-token (token de un solo uso) o
+ *   x-kelo-verify-token (frase del fundador), nunca en la URL.
+ *   POST /instagram/backfill/status: misma consulta desde el
+ *   formulario del fundador (frase en el body). El job vive solo en
+ *   memoria del proceso: si Render reinicia, se pierde y el registro
+ *   local + el chequeo de respuestas públicas reconstruyen el estado.
  * Sin env vars: todo responde 503 seguro y el resto del servidor vive.
  * @param {import('express').Express} app
  * @param {{env?:object,fetchImpl?:Function,store?:object,log?:Function}} deps
@@ -1390,14 +1482,72 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
   });
 
 
-  // Backfill manual: una corrida a la vez, intentos limitados.
-  let backfillRunning = false;
+  // Backfill manual ASÍNCRONO: una corrida a la vez, intentos
+  // limitados. El POST acepta el job y responde 202 con jobId sin
+  // esperar los minutos que tarda la corrida (el proxy de Render
+  // corta conexiones largas: en la corrida real 2026-12-11
+  // 07:38–07:43 ET el POST síncrono se cortó a los 270 s, el servidor
+  // terminó igual y los results por persona se perdieron). El job
+  // (último solamente) vive en memoria del proceso con su progreso
+  // parcial y, al terminar, summary + results completos; se consulta
+  // en /instagram/backfill/status autenticado por header. Si Render
+  // reinicia a mitad, el job se pierde: el registro local de Muse
+  // (autoridad de verdad) + el chequeo de respuestas públicas
+  // reconstruyen quién ya fue contestado en la siguiente corrida.
+  let backfillJob = null; // {id,status,startedAt,finishedAt,summary,error}
   const backfillAttempts = [];
+  const backfillStatusFailures = [];
   const backfillHeaders = (res) => res
     .set('Cache-Control', 'no-store')
     .set('Referrer-Policy', 'no-referrer')
     .set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'")
     .type('html');
+  const pruneAttempts = (list, nowMs) => {
+    while (list.length && nowMs - list[0] > 10 * 60 * 1000) list.shift();
+  };
+
+  /**
+   * Lanza la corrida en segundo plano y devuelve el job. El token de
+   * un solo uso se reclama ANTES de aceptar (al disparar): si el job
+   * termina con sent>0 queda consumido; si sent:0 con errores/fallos
+   * se libera para reintentar (misma regla que la corrida síncrona);
+   * si el job explota, también se libera. Consultar el status con el
+   * mismo token sigue funcionando tras consumirse: el status solo
+   * verifica el hash, no el claim.
+   */
+  function startBackfillJob({ openers, maxSends, skipAuthorIds, oneTime, claimKey }) {
+    const job = {
+      id: randomUUID(),
+      status: 'running',
+      startedAt: new Date().toISOString(),
+      finishedAt: null,
+      summary: null,
+      error: null,
+    };
+    backfillJob = job;
+    (async () => {
+      try {
+        const summary = await engine.backfill({
+          openers, maxSends, skipAuthorIds,
+          onProgress: (partial) => { job.summary = partial; },
+        });
+        job.summary = summary;
+        job.status = 'done';
+        if (oneTime && summary.sent === 0
+            && (summary.errors > 0 || summary.failed > 0 || summary.replyCheckErrors > 0)) {
+          await gateStore.release(claimKey); // no consumido si no salió nada
+        }
+      } catch (e) {
+        job.status = 'error';
+        job.error = e.message;
+        if (oneTime) await gateStore.release(claimKey);
+        log.warn?.('[instagram-gate] backfill falló:', e.message);
+      } finally {
+        job.finishedAt = new Date().toISOString();
+      }
+    })();
+    return job;
+  }
 
   app.get('/instagram/backfill', (_q, s) => {
     if (!config.enabled) {
@@ -1408,7 +1558,7 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
     }
     return backfillHeaders(s).status(200).send(backfillPage({
       title: 'Contestar los «100» anteriores',
-      body: 'Esto busca comentarios «100»/«cien» de menos de 7 días en tus reels y les manda el mismo DM con botones del motor, sin repetir a quien ya recibió respuesta. Escribe tu frase de verificación de Render para dispararlo una vez.',
+      body: 'Esto busca comentarios «100»/«cien» de menos de 7 días en tus reels y les manda el mismo DM con botones del motor, sin repetir a quien ya recibió respuesta. Escribe tu frase de verificación de Render para dispararlo una vez. La corrida tarda unos minutos: al dispararla verás una página de estado para consultar el resumen cuando termine.',
       showForm: true,
     }));
   });
@@ -1423,15 +1573,15 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
         : backfillHeaders(s).status(status).send(backfillPage({ title, body, showForm: status === 403 }));
       if (!config.enabled) return fail(503, 'Motor inerte', 'Faltan variables en Render.');
       const nowMs = Date.now();
-      while (backfillAttempts.length && nowMs - backfillAttempts[0] > 10 * 60 * 1000) {
-        backfillAttempts.shift();
-      }
+      pruneAttempts(backfillAttempts, nowMs);
       if (backfillAttempts.length >= 5) {
         return fail(429, 'Demasiados intentos', 'Espera unos minutos y vuelve a intentarlo.');
       }
       backfillAttempts.push(nowMs);
-      if (backfillRunning) {
-        return fail(409, 'Ya está corriendo', 'El backfill ya está en curso; espera a que termine.');
+      // Una corrida a la vez: el 409 va ANTES de reclamar el token,
+      // para no quemar el token de un solo uso en un disparo rechazado.
+      if (backfillJob?.status === 'running') {
+        return fail(409, 'Ya está corriendo', 'El backfill ya está en curso; espera a que termine y consulta su estado.');
       }
       const body = q.body || {};
       const oneTime = secretMatchesHash(body.token, backfillTokenHash);
@@ -1449,30 +1599,102 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
       if (oneTime && !await gateStore.claim(claimKey)) {
         return fail(403, 'Token ya usado', 'Ese token de un solo uso ya fue consumido. No se envió nada.');
       }
-      backfillRunning = true;
-      try {
-        const summary = await engine.backfill({
-          openers, maxSends: normalizeBackfillMaxSends(body.maxSends), skipAuthorIds,
+      const job = startBackfillJob({
+        openers,
+        maxSends: normalizeBackfillMaxSends(body.maxSends),
+        skipAuthorIds, oneTime, claimKey,
+      });
+      if (wantsJson) {
+        return s.status(202).set('Cache-Control', 'no-store').json({
+          ok: true,
+          jobId: job.id,
+          status: job.status,
+          statusUrl: `/instagram/backfill/status?jobId=${job.id}`,
         });
-        if (oneTime && summary.sent === 0
-            && (summary.errors > 0 || summary.failed > 0 || summary.replyCheckErrors > 0)) {
-          await gateStore.release(claimKey); // no consumido si no salió nada
-        }
-        if (wantsJson) {
-          return s.status(200).set('Cache-Control', 'no-store').json({ ok: true, summary });
-        }
-        return backfillHeaders(s).status(200).send(backfillPage({
-          title: '✅ Backfill terminado',
-          body: backfillSummaryText(summary),
-        }));
-      } catch (e) {
-        if (oneTime) await gateStore.release(claimKey);
-        log.warn?.('[instagram-gate] backfill falló:', e.message);
-        return fail(502, 'Algo falló', 'El backfill no pudo completarse. Revisa los logs de Render e inténtalo otra vez.');
-      } finally {
-        backfillRunning = false;
       }
+      return backfillHeaders(s).status(202).send(backfillPage({
+        title: '⏳ Backfill en curso',
+        body: 'Ya está contestando los «100» de menos de 7 días; tarda unos minutos. ' +
+          'Vuelve a escribir tu frase aquí abajo para ver si terminó y leer el resumen. ' +
+          'No lo dispares otra vez mientras corre.',
+        statusJobId: job.id,
+      }));
     });
+
+  /**
+   * Estado del último job de backfill. Auth sin secretos en la URL:
+   * header x-kelo-backfill-token (token de un solo uso, verificado
+   * contra su hash; funciona también ya consumido, es la llave para
+   * recuperar los results del job que disparó) o header
+   * x-kelo-verify-token (frase del fundador). El POST acepta además
+   * {token|verify_token, jobId} en el body (formulario del fundador).
+   * jobId debe ser el del último job; otro id → 404 (solo se guarda
+   * el último en memoria). Fallos de auth limitados por ventana.
+   */
+  const backfillStatus = (q, s) => {
+    const wantsJson = q.method === 'GET' || q.is('application/json');
+    const fail = (status, title, body) => wantsJson
+      ? s.status(status).set('Cache-Control', 'no-store').json({ ok: false, error: title })
+      : backfillHeaders(s).status(status).send(backfillPage({ title, body }));
+    if (!config.enabled) return fail(503, 'Motor inerte', 'Faltan variables en Render.');
+    const nowMs = Date.now();
+    pruneAttempts(backfillStatusFailures, nowMs);
+    if (backfillStatusFailures.length >= 20) {
+      return fail(429, 'Demasiados intentos', 'Espera unos minutos y vuelve a intentarlo.');
+    }
+    const body = q.body || {};
+    const tokenAuth = secretMatchesHash(
+      q.get('x-kelo-backfill-token') || body.token, backfillTokenHash,
+    );
+    const phraseAuth = secretsEqual(
+      q.get('x-kelo-verify-token') || body.verify_token, config.verifyToken,
+    );
+    if (!tokenAuth && !phraseAuth) {
+      backfillStatusFailures.push(nowMs);
+      return fail(403, 'Frase incorrecta', 'No se muestra nada. Revisa tu frase de verificación.');
+    }
+    const jobId = String(q.query?.jobId || body.jobId || '');
+    if (!backfillJob || !jobId || jobId !== backfillJob.id) {
+      return fail(404, 'Job no encontrado',
+        'Ese job no existe o el servidor se reinició y se perdió. El registro local y las respuestas públicas permiten reconstruir el estado en la siguiente corrida.');
+    }
+    if (wantsJson) {
+      return s.status(200).set('Cache-Control', 'no-store').json({
+        ok: true,
+        jobId: backfillJob.id,
+        status: backfillJob.status,
+        startedAt: backfillJob.startedAt,
+        finishedAt: backfillJob.finishedAt,
+        ...(backfillJob.summary ? { summary: backfillJob.summary } : {}),
+        ...(backfillJob.error ? { error: backfillJob.error } : {}),
+      });
+    }
+    if (backfillJob.status === 'running') {
+      const partial = backfillJob.summary;
+      return backfillHeaders(s).status(200).send(backfillPage({
+        title: '⏳ Backfill en curso',
+        body: 'Todavía está corriendo.' + (partial
+          ? ` Hasta ahora: enviados ${partial.sent}, ya contestados ${partial.duplicates}, fallos ${partial.failed}.`
+          : '') + ' Espera un poco y vuelve a consultar con tu frase.',
+        statusJobId: backfillJob.id,
+      }));
+    }
+    if (backfillJob.status === 'error') {
+      return backfillHeaders(s).status(200).send(backfillPage({
+        title: 'Algo falló',
+        body: 'El backfill no pudo completarse. Revisa los logs de Render e inténtalo otra vez.',
+      }));
+    }
+    return backfillHeaders(s).status(200).send(backfillPage({
+      title: '✅ Backfill terminado',
+      body: backfillSummaryText(backfillJob.summary),
+    }));
+  };
+  app.get('/instagram/backfill/status', backfillStatus);
+  app.post('/instagram/backfill/status',
+    express.json({ limit: '4kb' }),
+    express.urlencoded({ extended: false, limit: '4kb' }),
+    backfillStatus);
 
   return { config, engine };
 }
