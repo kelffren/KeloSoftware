@@ -1,0 +1,28 @@
+{
+  "task": "20261210-muse-instagram-100-callback-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "time": "2026-12-11T02:05:42Z",
+  "previous": null,
+  "branch": "agent/muse/instagram-100-callback-01",
+  "base": "f8898aff930bd9685eb6d947b55e47bba5d8ef2e",
+  "summary": "Endpoint OAuth callback Unified Login para el motor Instagram Comenta 100: intercambio de codigo server-side, descubrimiento de cuenta, token sellado en kelo_accounts, inerte sin env, sin deploy",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "server.mjs",
+    ".env.example",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-instagram-100-gate-01"
+  ],
+  "next": "Implementar GET /instagram/callback con tests mockeados, actualizar guia con orden real del fundador, PR y merge solo si inerte y verificado"
+}
