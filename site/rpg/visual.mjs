@@ -3,7 +3,7 @@
 // lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
 // mecánicas, contratos API ni balance; reutiliza las pestañas originales
 // como motor de navegación (los enlaces ?tab= siguen funcionando).
-import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual9';
+import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual10';
 
 const DESTS = [
   { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
@@ -111,6 +111,41 @@ const QUICK_ART = [
   ['mapa', 'Mapa', 'r7/ui/iconos/mapa', 'data-ksheet="mapa"'],
   ['cofres', 'Cofres', 'r7/ui/iconos/cofre', 'data-kgo="maestria"'],
 ];
+// R9 · Resumen del héroe en la hoja: aquí viven recursos y equipo que
+// salieron de la escena de la plaza; la hoja llena la pantalla con sentido.
+function heroSummaryHtml() {
+  const p = prof(); if (!p) return '';
+  const sc = p.score || {};
+  const gems = p.society?.gems || {};
+  const gemTotal = (gems.rubi || 0) + (gems.zafiro || 0) + (gems.esmeralda || 0);
+  const stones = Object.values(p.stones || {}).reduce((a, n) => a + n, 0);
+  const SLOT_ART = { casco: 'r8/ui/iconos/equipo-casco', armadura: 'r7/objetos/armadura-pintada',
+    espada: 'r8/ui/iconos/equipo-espada', botas: 'r7/ui/iconos/equipo-botas' };
+  const equip = ['casco', 'armadura', 'espada', 'botas'].map((slot) => {
+    const it = (p.items || []).find((i) => i.id === p.equipped?.[slot]);
+    if (!it) return '';
+    return `<button type="button" class="k-sheet-equip" data-kgo="mochila"
+      aria-label="${escH(it.name)}, ${escH(it.qualityName || '')}">
+      <img src="./assets/${SLOT_ART[slot]}.webp" alt="">
+      ${it.forgeLevel ? `<b>+${it.forgeLevel}</b>` : ''}<span>${escH(it.slotName || slot)}</span></button>`;
+  }).join('');
+  const chip = (art, val, lab, tab) => `<button type="button" class="k-sheet-chip" data-kgo="${tab}"
+    aria-label="${lab}: ${val}"><img src="./assets/${art}.webp" alt=""><b>${val}</b><span>${lab}</span></button>`;
+  return `<section class="k-sheet-hero" aria-label="Resumen de tu héroe">
+    <img class="k-sheet-hero-img" src="./assets/r7/heroe/kelffren-guardia.webp" alt="">
+    <div class="k-sheet-hero-tx">
+      <b>${escH(p.name || 'Kelffren')} · Nv ${sc.rank || 1}</b>
+      <span>${escH(sc.rankName || '')} · Poder de tu equipo ${sc.score || 0}</span>
+      <div class="k-sheet-res">
+        ${chip('r7/ui/iconos/recurso-oro', p.gold ?? 0, 'oro', 'tienda')}
+        ${chip('r7/ui/iconos/palabra-aa', p.economy?.totalUnits || 0, 'palabras', 'mercado')}
+        ${chip('r8/ui/iconos/recurso-esmeralda', gemTotal, 'gemas', 'clan')}
+        ${chip('r7/ui/iconos/forja', stones, 'piedras', 'forja')}
+      </div>
+    </div>
+    ${equip ? `<div class="k-sheet-equip-row" aria-label="Tu equipo equipado">${equip}</div>` : ''}
+  </section>`;
+}
 function openPlaceMenu(dest) {
   const tab = currentTab();
   const sections = dest.tabs.map(([t, label]) =>
@@ -121,8 +156,15 @@ function openPlaceMenu(dest) {
     `<button type="button" class="k-place-btn quick" ${attr}>
        <span class="k-place-plate arcano"><img src="./assets/${art}.webp" alt=""></span>
        <span>${label}</span></button>`).join('');
+  const obj = deriveObjective();
   const back = openSheet(dest.label, dest.ic,
-    `<div class="k-place-grid">${sections}</div>
+    `${heroSummaryHtml()}
+     <div class="k-place-grid">${sections}</div>
+     ${obj && obj.tab ? `<button type="button" class="k-sheet-next" data-kgo="${obj.tab}"
+       ${obj.scrollText ? `data-kscroll="${escH(obj.scrollText)}"` : ''}>
+       <span class="k-notice-ic">${icon(obj.icon)}</span>
+       <span class="k-notice-tx"><b>Tu siguiente paso: ${escH(obj.title)}</b><span>${escH(obj.sub)}</span></span>
+       <span class="k-notice-go">Ir ›</span></button>` : ''}
      <h3 class="k-sheet-sub">Acciones rápidas</h3>
      <div class="k-place-grid quick">${quick}</div>`);
   back.querySelector('.k-game-sheet')?.classList.add('k-place-sheet');
@@ -1144,10 +1186,28 @@ function paintWorldHome() {
     mini.dataset.kDone = '1';
     const cols = w.map?.cols || 8;
     const rows = Math.max(1, Math.ceil(w.territories.length / cols));
-    const pois = w.territories.map((t, i) => {
+    // R9: solo 5-8 POI legibles (capital, asedio, frontera y una muestra
+    // repartida por dueño), como el mockup; nunca 48 puntitos en rejilla.
+    const prio = (t) => (t.capital ? 0
+      : t.mine && ((t.damageByClan || []).length || t.hpPct < 70) ? 1
+      : t.frontier && !t.mine ? 2 : t.mine ? 3 : t.ownerClanId && !t.ally ? 4 : t.ally ? 5 : 6);
+    const picked = [];
+    const far = (i, min) => picked.every(([, j]) =>
+      Math.abs((i % cols) - (j % cols)) + Math.abs(Math.floor(i / cols) - Math.floor(j / cols)) >= min);
+    const ordered = w.territories.map((t, i) => [t, i])
+      .sort((a, b) => prio(a[0]) - prio(b[0]) || a[1] - b[1]);
+    for (const min of [3, 2, 1]) {
+      for (const [t, i] of ordered) {
+        if (picked.length >= 7) break;
+        if (picked.some(([, j]) => j === i) || !far(i, prio(t) < 2 ? Math.min(min, 2) : min)) continue;
+        picked.push([t, i]);
+      }
+      if (picked.length >= 5) break;
+    }
+    const pois = picked.map(([t, i]) => {
       const cls = t.mine ? 'mine' : t.ally ? 'ally' : t.ownerClanId ? 'enemy' : 'free';
       const attacked = t.mine && ((t.damageByClan || []).length || t.hpPct < 70);
-      const x = 22 + ((i % cols) + .5) / cols * 56;
+      const x = 18 + ((i % cols) + .5) / cols * 64;
       const y = 30 + (Math.floor(i / cols) + .5) / rows * 48;
       return `<span class="k-poi ${cls}${attacked ? ' attacked' : ''}${t.capital ? ' capital' : ''}"
         style="left:${x}%;top:${y}%"></span>`;

@@ -8,8 +8,8 @@
 // Contrato (lo integra rpg.mjs): screenMundo(ctx).
 // ============================================================================
 
-import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual9';
-import { MAP_TERRITORIES, MAP_VIEWBOX } from './map-data.mjs?v=visual9';
+import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual10';
+import { MAP_TERRITORIES, MAP_VIEWBOX } from './map-data.mjs?v=visual10';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const TREATY_NAME = { alianza: 'Alianza', coalicion: 'Coalición', confederacion: 'Confederación' };
@@ -137,6 +137,17 @@ export async function screenMundo(ctx) {
           stroke-width="${t.id === selectedId ? 3.4 * thin : 2.2 * thin}"
           stroke-linejoin="round" pointer-events="none"/>`;
     }).join('');
+    const colsN = w.map.cols || 8;
+    const rowsN = Math.max(1, Math.ceil(w.territories.length / colsN));
+    const focusT = w.territories.find((t) => t.mine && ((t.damageByClan || []).length || t.hpPct < 70))
+      || w.territories.find((t) => t.id === selectedId)
+      || w.territories.find((t) => t.capital) || w.territories[0];
+    const fi = Math.max(0, w.territories.indexOf(focusT));
+    const fx = ((fi % colsN) + .5) / colsN * 960;
+    const fy = (Math.floor(fi / colsN) + .5) / rowsN * 720;
+    const vis = { x0: fx - fx / zoom, x1: fx + (960 - fx) / zoom,
+      y0: fy - fy / zoom, y1: fy + (720 - fy) / zoom };
+    const shownLabels = [];
     const marks = w.territories.map((t, i) => {
       const geo = MAP_TERRITORIES[i] || MAP_TERRITORIES[0];
       const [cx, cy] = geo.c;
@@ -150,8 +161,8 @@ export async function screenMundo(ctx) {
         : frontier && !zoomed ? MEDALLION.asedio
         : t.mine ? MEDALLION.propio
         : (t.rates?.gold ? MEDALLION.oro : MEDALLION.palabra);
-      const size = zoomed ? 54 : 40;
-      const barW = zoomed ? 76 : 54;
+      const size = zoomed ? 54 : 48;
+      const barW = zoomed ? 76 : 62;
       const fillPct = Math.max(0, Math.min(100, t.hpPct));
       const bar = (zoomed || keyMark) ? `
         <g class="k-map-hp" transform="translate(${cx - barW / 2} ${cy + size / 2 - 4})">
@@ -160,8 +171,20 @@ export async function screenMundo(ctx) {
             height="${barW * 234 / 920 * .30}" rx="3"
             fill="${fillPct < 40 ? '#E5484D' : fillPct < 70 ? '#F5B544' : '#2EE6A8'}"/>
         </g>` : '';
-      const label = zoomed && (keyMark || t.id === selectedId)
-        ? `<text class="k-map-name" x="${cx}" y="${cy + size / 2 + 30}"
+      // R9: en zoom, etiqueta SOLO en seleccionado y capital (cero
+      // colisiones); el resto se lee al tocar. X acotada al viewBox.
+      // Etiqueta entera dentro del zoom: se acota al rectángulo visible y
+      // si chocaría con otra ya puesta, no se pinta (cero colisiones).
+      const half = t.name.length * 8.4;
+      // Debajo del medallón; si ahí se sale del zoom, encima. Nunca cortada.
+      const ly = cy + size / 2 + 34 <= vis.y1 - 6 ? cy + size / 2 + 34 : cy - size / 2 - 16;
+      const lx = Math.max(vis.x0 + half + 8, Math.min(vis.x1 - half - 8, cx));
+      const wantLabel = zoomed && (t.id === selectedId || (t.capital && t.mine))
+        && ly <= vis.y1 - 6 && ly >= vis.y0 + 24
+        && !shownLabels.some((o) => Math.abs(o.x - lx) < o.half + half && Math.abs(o.y - ly) < 38);
+      if (wantLabel) shownLabels.push({ x: lx, y: ly, half });
+      const label = wantLabel
+        ? `<text class="k-map-name" x="${lx}" y="${ly}"
         text-anchor="middle">${esc(t.name)}</text>` : '';
       return `<g class="k-map-mark" pointer-events="none">
         <image href="./assets/r8/mapa/${med}.webp" x="${cx - size / 2}" y="${cy - size / 2}"

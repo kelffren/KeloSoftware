@@ -14,7 +14,7 @@
 // cada temporizador comprueba que la pantalla sigue viva antes de actuar.
 // ============================================================================
 
-import { icon, bossSVG } from './icons.mjs?v=visual9';
+import { icon, bossSVG } from './icons.mjs?v=visual10';
 
 const BOSS_KIND = (b) => {
   const n = `${b?.name || ''} ${b?.icon || ''}`.toLowerCase();
@@ -328,8 +328,8 @@ export async function screenJefes(ctx) {
             <b>Tú</b></div>
           <div class="k-arena-nameplate"><b>${esc(boss.name || 'Jefe')}</b></div>
         </div>
-        ${hpBar(esc(boss.name || 'Jefe'), boss.hp, boss.maxHp, 'f2-hp-boss')}
-        ${hpBar('Tú', player.hp, player.maxHp, 'f2-hp-player')}
+        ${hpBar('Vida del jefe', boss.hp, boss.maxHp, 'f2-hp-boss')}
+        ${hpBar('Tu vida', player.hp, player.maxHp, 'f2-hp-player')}
         <p class="f2-round">Ronda ${num(state.round) || 1} · ${num(state.correct)} aciertos · ${num(state.errors)} fallos${num(player.shield) > 0 ? ` · escudo ${num(player.shield)}` : ''}
         ${inBattle() ? '<button type="button" class="k-leave" data-act="back">Salir</button>' : ''}</p>
       </section>

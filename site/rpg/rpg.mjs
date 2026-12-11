@@ -6,13 +6,13 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=visual9';
-import { screenJefes } from './boss-ui.mjs?v=visual9';
-import { screenEquipo } from './coop-ui.mjs?v=visual9';
-import { screenMercado } from './market.mjs?v=visual9';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual9';
-import { screenMundo } from './world.mjs?v=visual9';
-import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual9';
+import { screenTablero } from './board.mjs?v=visual10';
+import { screenJefes } from './boss-ui.mjs?v=visual10';
+import { screenEquipo } from './coop-ui.mjs?v=visual10';
+import { screenMercado } from './market.mjs?v=visual10';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual10';
+import { screenMundo } from './world.mjs?v=visual10';
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual10';
 window.__keloIcons={icon,chestSVG,skylineSVG};
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
@@ -132,7 +132,8 @@ function screenPersonaje() {
   // R8 · Escena-mundo (referencia GodsWar traducida a KELO): la plaza NYC
   // nocturna llena la pantalla, Kelffren vive dentro y la interfaz ocupa
   // los bordes — medallón HUD arriba, minimapa pergamino, menú vertical,
-  // equipo a la izquierda, chat del mundo y hotbar con gema K abajo.
+  // R9: sin fila de recursos ni columna de equipo sobre la escena (viven
+  // en la hoja del héroe / HUD interno); chat translúcido y hotbar abajo.
   // Nada de tarjeta de personaje como pantalla principal.
   screen.innerHTML = `
     <section class="k-world" data-aura="${esc(s.aura)}" aria-label="Plaza KELO, tu mundo">
@@ -145,7 +146,6 @@ function screenPersonaje() {
            ['tops','Tops','r7/ui/iconos/trofeo']].map(([tab,label,art]) =>
           `<button type="button" data-kgo="${tab}"><img src="./assets/${art}.webp" alt=""><span>${label}</span></button>`).join('')}
       </nav>
-      <div class="k-world-equip" aria-label="Tu equipo equipado">${orbit}</div>
       <span class="k-float-plate plate-clan" data-npc="0">Estudiante KELO</span>
       <span class="k-float-plate plate-npc" data-npc="1">Guardia de la plaza</span>
       <div class="k-world-hero">
