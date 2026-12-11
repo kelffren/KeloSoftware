@@ -837,3 +837,7 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: alumnos PvP (retención por maestría); coste $0 Pages; sin cambio acceso/precio. Constitucional: gratuito.
 - Prueba: simulación 1.000 batallas/política/perfil, ninguna pura >55% vs equilibrado (máx sinergia experto 54,4%), remontadas 1–9% de victorias; tests motor 9/9, DOM real 390×844 13/13 sin scroll. Cache-bust `combat7`. Ledger `20261211-muse-timerush-estrategia-impacto-01`.
 - Próximo: veredicto del fundador jugándolo; si aprueba, guardia+energía a las 3 mecánicas y PvP autoritativo.
+
+## 2026-12-11 — Doctrina RETENCIÓN PRIMERO en el repo (Muse)
+- Orden del fundador 06:15 ET: `docs/KELO-RETENCION-PRIMERO.md` creado fiel al texto entregado y enlazado desde AGENTS.md (sección visible al inicio) y desde este mapa maestro. Meta: mecánicas adictivas para estudiar para su propio bien; primero retener, después densidad académica; protocolo de emoción fundador → hermana → producción o descarte; guardarraíles sin apuestas/pagar ventaja/humillar/culpa.
+- Ledger: `20261211-muse-kelo-retencion-primero-01`.
