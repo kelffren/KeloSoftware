@@ -557,10 +557,12 @@ test('backfill tope de seguridad: capReached y remaining', async () => {
 });
 
 /** Servidor con hash de token de prueba inyectado. */
-async function withBackfillServer(routes, fn) {
+async function withBackfillServer(routes, fn, { fetchWrapper = null } = {}) {
   const express = (await import('express')).default;
   const app = express();
-  const { fetchImpl, calls } = fakeFetch(routes);
+  const fake = fakeFetch(routes);
+  const calls = fake.calls;
+  const fetchImpl = fetchWrapper ? fetchWrapper(fake.fetchImpl) : fake.fetchImpl;
   const testToken = 'token-de-prueba-un-solo-uso';
   mountInstagramGate(app, {
     env: ENV, fetchImpl, store: createMemoryGateStore(),
@@ -573,6 +575,34 @@ async function withBackfillServer(routes, fn) {
   } finally {
     server.close();
   }
+}
+
+/** Consulta el status del job (header, nunca token en URL) hasta done/error. */
+async function waitBackfillJob(base, jobId, token) {
+  for (let i = 0; i < 200; i++) {
+    const res = await fetch(`${base}/instagram/backfill/status?jobId=${jobId}`, {
+      headers: { 'x-kelo-backfill-token': token },
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    if (json.status !== 'running') return json;
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  throw new Error('job no terminó');
+}
+
+/** POST JSON del backfill (202) + espera el job y devuelve su status final. */
+async function postBackfillAndWait(base, token, body) {
+  const res = await fetch(`${base}/instagram/backfill`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, openers: {}, ...body }),
+  });
+  assert.equal(res.status, 202, 'POST asíncrono responde 202 sin esperar la corrida');
+  const accepted = await res.json();
+  assert.equal(accepted.ok, true);
+  assert.ok(accepted.jobId);
+  return waitBackfillJob(base, accepted.jobId, token);
 }
 
 test('backfill HTTP: formulario, frase incorrecta no ejecuta, correcta resume en español', async () => {
@@ -593,11 +623,35 @@ test('backfill HTTP: formulario, frase incorrecta no ejecuta, correcta resume en
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'verify_token=test-verify',
     });
-    assert.equal(ok.status, 200);
+    assert.equal(ok.status, 202, 'formulario también asíncrono: no espera minutos');
     const html = await ok.text();
-    assert.ok(html.includes('Backfill terminado'));
-    assert.ok(html.includes('personas'));
+    assert.ok(html.includes('Backfill en curso'));
     assert.ok(!html.includes('test-verify'), 'la frase no se refleja');
+    const jobId = html.match(/name="jobId" value="([^"]+)"/)?.[1];
+    assert.ok(jobId, 'la página de estado trae el jobId');
+    // Estado con frase incorrecta: 403 y sin resumen.
+    const badStatus = await fetch(`${base}/instagram/backfill/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `verify_token=incorrecta&jobId=${jobId}`,
+    });
+    assert.equal(badStatus.status, 403);
+    // Espera a que termine y consulta el resumen con la frase.
+    let statusHtml = '';
+    for (let i = 0; i < 200; i++) {
+      const st = await fetch(`${base}/instagram/backfill/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `verify_token=test-verify&jobId=${jobId}`,
+      });
+      assert.equal(st.status, 200);
+      statusHtml = await st.text();
+      if (statusHtml.includes('Backfill terminado')) break;
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    assert.ok(statusHtml.includes('Backfill terminado'));
+    assert.ok(statusHtml.includes('personas'));
+    assert.ok(!statusHtml.includes('test-verify'), 'la frase no se refleja');
   });
 });
 
@@ -613,13 +667,11 @@ test('backfill JSON: token de un solo uso con openers; incorrecto y reutilizado 
     const bad = await post({ token: 'malo', openers: {} });
     assert.equal(bad.status, 403);
     assert.equal(calls.length, 0);
-    const ok = await post({
-      token: testToken,
+    const json = await postBackfillAndWait(base, testToken, {
       openers: { G: 'Vi que estás empezando de cero aquí y eso tiene mucho mérito.' },
     });
-    assert.equal(ok.status, 200);
-    const json = await ok.json();
     assert.equal(json.ok, true);
+    assert.equal(json.status, 'done');
     assert.equal(json.summary.sent, 5);
     assert.ok(!JSON.stringify(json).includes('empezando de cero'), 'resumen sin textos personales');
     const dmG = calls.find((c) => c.body?.recipient?.comment_id === 'cG');
@@ -687,13 +739,7 @@ test('maxSends: normalización (defecto/tope 100, entero, tandas pequeñas)', ()
 
 test('backfill JSON: maxSends en el POST limita la tanda', async () => {
   await withBackfillServer(backfillRoutes(), async (base, calls, testToken) => {
-    const res = await fetch(`${base}/instagram/backfill`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: testToken, openers: {}, maxSends: 2 }),
-    });
-    assert.equal(res.status, 200);
-    const json = await res.json();
+    const json = await postBackfillAndWait(base, testToken, { maxSends: 2 });
     assert.equal(json.summary.sent, 2);
     assert.equal(json.summary.remaining, 3);
     assert.equal(json.summary.capReached, true);
@@ -736,19 +782,20 @@ test('freno: 5 fallos seguidos detienen la corrida, failureCodes y remaining', a
 });
 
 test('freno: un éxito reinicia el conteo de fallos consecutivos; códigos mezclados', async () => {
-  // Orden viejo→nuevo c0..c8: 4 fallos (190), éxito, 4 fallos (429→613).
+  // Orden viejo→nuevo c0..c8: 4 fallos (190), éxito, 4 fallos (100).
+  // (613/429 ya no sirven aquí: desde v4 son rate limit y paran al instante.)
   const failFor = (id) => {
     const i = Number(String(id).slice(1));
     if (i < 4) return { status: 400, code: 190 };
     if (i === 4) return null;
-    return { status: 429, code: 613 };
+    return { status: 400, code: 100 };
   };
   const { engine } = engineWith(manyAuthorsRoutes(9, failFor));
   const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
   assert.equal(summary.stoppedEarly, false, 'nunca 5 seguidos: no frena');
   assert.equal(summary.sent, 1);
   assert.equal(summary.failed, 8);
-  assert.deepEqual(summary.failureCodes, { 190: 4, 613: 4 });
+  assert.deepEqual(summary.failureCodes, { 190: 4, 100: 4 });
   assert.equal(summary.remaining, 0);
 });
 
@@ -762,12 +809,16 @@ test('token no se consume si no salió ningún DM (todos fallaron)', async () =>
         body: JSON.stringify({ token: testToken, openers: {} }),
       });
       const first = await post();
-      assert.equal(first.status, 200);
-      const json = await first.json();
+      assert.equal(first.status, 202);
+      const accepted = await first.json();
+      const json = await waitBackfillJob(base, accepted.jobId, testToken);
+      assert.equal(json.status, 'done');
       assert.equal(json.summary.sent, 0);
       assert.equal(json.summary.stoppedEarly, true);
       const second = await post();
-      assert.equal(second.status, 200, 'token liberado: se puede reintentar');
+      assert.equal(second.status, 202, 'token liberado: se puede reintentar');
+      const accepted2 = await second.json();
+      await waitBackfillJob(base, accepted2.jobId, testToken);
     },
   );
 });
@@ -901,10 +952,12 @@ test('freno también por lectura: 5 replyCheckErrors seguidos detienen sin envia
     'ningún envío a ciegas');
 });
 
-test('token-2 intacto tras el disparo con sent 0 (hash sin cambiar)', () => {
-  assert.equal(
+test('token-3 (v4 asíncrono): hash nuevo, token-2 rechazado', () => {
+  assert.match(BACKFILL_ONE_TIME_TOKEN_SHA256, /^[0-9a-f]{64}$/);
+  assert.notEqual(
     BACKFILL_ONE_TIME_TOKEN_SHA256,
     '6f018f3aad5355f444ce5c94070f79c96e9fcbd913aa28f3005d894f8b35a001',
+    'el hash del token-2 (consumido el 2026-12-11 07:43 ET) ya no está',
   );
 });
 
@@ -966,9 +1019,7 @@ test('backfill JSON: skipAuthorIds + results en la respuesta; inválido no rompe
       body: JSON.stringify(body),
     });
     // backfillRoutes: autores A (cA2), B (cB), E (cE), F (cF), G (cG).
-    const res = await post({ token: testToken, openers: {}, skipAuthorIds: ['B', null, {}, ''] });
-    assert.equal(res.status, 200);
-    const json = await res.json();
+    const json = await postBackfillAndWait(base, testToken, { skipAuthorIds: ['B', null, {}, ''] });
     assert.equal(json.summary.duplicates, 1, 'B saltado por registro local');
     assert.equal(json.summary.sent, 4);
     assert.equal(json.summary.results.length, 5);
@@ -979,14 +1030,146 @@ test('backfill JSON: skipAuthorIds + results en la respuesta; inválido no rompe
     assert.ok(json.summary.results.every((r) => r.status === 'sent' || r.status === 'duplicate'));
   });
   await withBackfillServer(backfillRoutes(), async (base, _calls, testToken) => {
+    const json = await postBackfillAndWait(base, testToken, { skipAuthorIds: 'no-es-array' });
+    assert.equal(json.summary.sent, 5);
+    assert.equal(json.summary.duplicates, 0);
+  });
+});
+
+// ── v4 asíncrono (2026-12-11): corrida real 07:38–07:43 ET completó
+//    en Render (sent 37, duplicates 44, failed 3 códigos 4×2/-1,
+//    remaining 0) pero el POST síncrono se cortó a los 270 s y los
+//    results por persona se perdieron. POST 202 + status por header,
+//    freno inmediato ante rate limit 4/613/429, token-3 nuevo. ──────
+import { isBackfillRateLimitCode, BACKFILL_RATE_LIMIT_CODES } from '../src/instagram/gate.mjs';
+
+test('rate limit: códigos 4/613/429 detienen la corrida de inmediato', async () => {
+  assert.deepEqual(BACKFILL_RATE_LIMIT_CODES, ['4', '613', '429']);
+  assert.equal(isBackfillRateLimitCode('4'), true);
+  assert.equal(isBackfillRateLimitCode(613), true);
+  assert.equal(isBackfillRateLimitCode('429'), true);
+  assert.equal(isBackfillRateLimitCode('-1'), false);
+  assert.equal(isBackfillRateLimitCode('190'), false);
+  for (const [status, code] of [[400, 4], [400, 613], [429, null]]) {
+    // c0 y c1 salen; c2 choca con el límite; c3..c5 no se intentan.
+    const { engine, calls } = engineWith(customBackfillRoutes(6, {
+      failFor: (id) => (id === 'c2' ? { status, code } : null),
+    }));
+    const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
+    const label = code ?? status;
+    assert.equal(summary.sent, 2, `código ${label}: los previos sí salieron`);
+    assert.equal(summary.failed, 1, `código ${label}: un solo fallo, no se insiste`);
+    assert.deepEqual(summary.failureCodes, { [label]: 1 });
+    assert.equal(summary.stoppedEarly, true);
+    assert.equal(summary.stoppedReason, 'rate_limit');
+    assert.equal(summary.remaining, 3, 'no intentados quedan pendientes');
+    assert.equal(summary.results.length, 3, 'results solo de procesados');
+    assert.deepEqual(summary.results[2],
+      { authorId: 'U2', commentId: 'c2', status: 'failed', failureCode: String(label) });
+    assert.equal(calls.filter((c) => c.url.endsWith('/messages')).length, 3,
+      'ningún DM tras el rate limit');
+    assert.match(backfillSummaryText(summary), /límite de la aplicación/);
+  }
+});
+
+test('rate limit al leer replies también para de inmediato sin enviar', async () => {
+  const { engine, calls } = engineWith(customBackfillRoutes(4, {
+    replyFor: (id) => (id === 'c1'
+      ? { status: 400, json: { error: { message: 'app limit', code: 4 } } }
+      : null),
+  }));
+  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
+  assert.equal(summary.sent, 1);
+  assert.equal(summary.replyCheckErrors, 1);
+  assert.deepEqual(summary.replyCheckErrorCodes, { 4: 1 });
+  assert.equal(summary.stoppedEarly, true);
+  assert.equal(summary.stoppedReason, 'rate_limit');
+  assert.equal(summary.remaining, 2);
+  assert.equal(calls.filter((c) => c.url.endsWith('/messages')).length, 1);
+});
+
+test('backfill asíncrono: POST 202 sin esperar, status running→done con results', async () => {
+  let releaseMedia;
+  const gate = new Promise((resolve) => { releaseMedia = resolve; });
+  await withBackfillServer(backfillRoutes(), async (base, calls, testToken) => {
     const res = await fetch(`${base}/instagram/backfill`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: testToken, openers: {}, skipAuthorIds: 'no-es-array' }),
+      body: JSON.stringify({ token: testToken, openers: {}, skipAuthorIds: ['B'] }),
     });
-    assert.equal(res.status, 200, 'skipAuthorIds inválido no rompe la corrida');
-    const json = await res.json();
-    assert.equal(json.summary.sent, 5);
-    assert.equal(json.summary.duplicates, 0);
+    assert.equal(res.status, 202, 'responde sin esperar a que la corrida avance');
+    const accepted = await res.json();
+    assert.equal(accepted.ok, true);
+    assert.equal(accepted.status, 'running');
+    assert.ok(accepted.jobId);
+    assert.equal(accepted.statusUrl, `/instagram/backfill/status?jobId=${accepted.jobId}`);
+    assert.ok(!JSON.stringify(accepted).includes(testToken), 'el token no se refleja');
+
+    // Status mientras corre (la lectura de media está bloqueada).
+    const running = await fetch(`${base}/instagram/backfill/status?jobId=${accepted.jobId}`, {
+      headers: { 'x-kelo-backfill-token': testToken },
+    });
+    assert.equal(running.status, 200);
+    assert.equal(running.headers.get('cache-control'), 'no-store');
+    const runningJson = await running.json();
+    assert.equal(runningJson.status, 'running');
+    assert.equal(runningJson.finishedAt, null);
+
+    // Segunda corrida concurrente: 409 y sin quemar nada.
+    const concurrent = await fetch(`${base}/instagram/backfill`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: testToken, openers: {} }),
+    });
+    assert.equal(concurrent.status, 409);
+
+    // Status con token malo / sin token / jobId ajeno.
+    const badToken = await fetch(`${base}/instagram/backfill/status?jobId=${accepted.jobId}`, {
+      headers: { 'x-kelo-backfill-token': 'malo' },
+    });
+    assert.equal(badToken.status, 403);
+    const noToken = await fetch(`${base}/instagram/backfill/status?jobId=${accepted.jobId}`);
+    assert.equal(noToken.status, 403);
+    const wrongJob = await fetch(`${base}/instagram/backfill/status?jobId=no-existe`, {
+      headers: { 'x-kelo-backfill-token': testToken },
+    });
+    assert.equal(wrongJob.status, 404);
+
+    releaseMedia();
+    const done = await waitBackfillJob(base, accepted.jobId, testToken);
+    assert.equal(done.status, 'done');
+    assert.ok(done.finishedAt);
+    assert.equal(done.summary.sent, 4);
+    assert.equal(done.summary.duplicates, 1, 'B saltado por registro local');
+    assert.equal(done.summary.results.length, 5, 'results recuperables tras el 202');
+    assert.deepEqual(
+      done.summary.results.find((r) => r.authorId === 'B'),
+      { authorId: 'B', commentId: 'cB', status: 'duplicate' },
+    );
+
+    // Token consumido (sent>0): no dispara otra corrida, pero el
+    // status sigue consultable con él para recuperar los results.
+    const again = await fetch(`${base}/instagram/backfill`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: testToken, openers: {} }),
+    });
+    assert.equal(again.status, 403, 'token consumido no se reutiliza para disparar');
+    const stillReadable = await fetch(
+      `${base}/instagram/backfill/status?jobId=${accepted.jobId}`,
+      { headers: { 'x-kelo-backfill-token': testToken } },
+    );
+    assert.equal(stillReadable.status, 200, 'status legible con el token ya consumido');
+    // Y también con la frase del fundador por header.
+    const byPhrase = await fetch(
+      `${base}/instagram/backfill/status?jobId=${accepted.jobId}`,
+      { headers: { 'x-kelo-verify-token': 'test-verify' } },
+    );
+    assert.equal(byPhrase.status, 200);
+  }, {
+    fetchWrapper: (inner) => async (url, opts) => {
+      if (String(url).includes('/media?')) await gate;
+      return inner(url, opts);
+    },
   });
 });
