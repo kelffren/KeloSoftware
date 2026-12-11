@@ -9,7 +9,7 @@
 // screenTops(ctx) con ctx = { screen, api, esc, speakEN, toast, goWord }
 // ===========================================================================
 
-import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual4';
+import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual7';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const GEM_SVG = { rubi: 'ruby', zafiro: 'sapphire', esmeralda: 'emerald' };
@@ -142,7 +142,9 @@ export async function screenClan(ctx) {
         <div class="f5-main"><b>${esc(r.name)}</b> <small>${esc(r.qualityName)} · ${esc(r.statName)} · poder ${r.power}</small></div>
         <div class="k-relic-stage" style="--bc:${bc}">
           <div class="k-relic-banner" aria-hidden="true"></div>
-          <div class="k-relic-art q-epico">${icon(RELIC_SVG[r.id] || 'sword')}</div>
+          <div class="k-relic-art q-epico">${['espada','casco','armadura','botas','corona'].includes(r.id)
+          ? `<img class="k-relic-img" src="./assets/reliquias/reliquia-${r.id}.svg" alt="">`
+          : icon(RELIC_SVG[r.id] || 'sword')}</div>
           <div class="k-relic-pedestal" aria-hidden="true"></div>
         </div>
         ${Object.entries(r.paths).map(([path, p], i) => {
@@ -414,7 +416,7 @@ export async function screenCorona(ctx) {
     }).join('');
     root.innerHTML = `<section class="rpg-card">
       <div class="k-crown-scene">${skylineSVG()}
-        ${icon('crown', 'k-crown-hero')}
+        <img class="k-crown-hero k-crown-art" src="./assets/iconos/corona.svg" alt="Corona de la temporada">
         <div class="k-crown-pedestal" aria-hidden="true"></div>
         <h1 class="rpg-name">${r.title ? esc(r.title.name) : 'Sin título aún'}</h1>
         <span class="k-crown-points">${icon('coin')} ${r.points} puntos de nobleza · ×${r.mult}</span>
@@ -429,6 +431,15 @@ export async function screenCorona(ctx) {
       <p class="rpg-hint">Temporada hasta el ${new Date(r.seasonEndsAt).toLocaleDateString()}: al reiniciar,
       los puntos vuelven a cero y la corona se defiende estudiando. Donado en tu vida: ${icon('coin')} ${r.crownGold}.</p>
     </section>
+    ${r.nextTitle ? `<section class="rpg-card k-crown-routes"><h2>${icon('compass')} Cómo acortar los ${r.nextTitle.pointsLeft} puntos</h2>
+      <div class="k-route"><b>${icon('coin')} Donar oro</b><span>${r.nextTitle.pointsLeft} de oro = ${r.nextTitle.pointsLeft} puntos directos, hoy mismo.</span>
+        <button type="button" class="rpg-btn secondary" id="kRouteGold">Donar ${Math.min(50, r.nextTitle.pointsLeft)} ahora</button></div>
+      <div class="k-route"><b>${icon('word')} Donar palabras</b><span>Suman ×${r.wordBonus} su cotización: una palabra de 20 da 40 puntos. Producirlas es gratis; comprarlas baratas en la plaza, también.</span>
+        <div class="k-flow-row"><button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Producir</button>
+        <button type="button" class="rpg-btn secondary" data-kgo="mercado">${icon('market')} Gangas</button></div></div>
+      <div class="k-route"><b>${icon('boss')} Ganar oro jugando</b><span>Jefes, cofres y ventas en la plaza llenan la bolsa sin gastar un dólar.</span>
+        <button type="button" class="rpg-btn secondary" data-kgo="jefes">${icon('swords')} Ir por un jefe</button></div>
+    </section>` : ''}
     <section class="rpg-card"><h2>${icon('crown')} Donar a la corona</h2>
       <details class="k-how"><summary>¿Cómo funciona la corona?</summary>
       <p class="rpg-hint">El oro da puntos directos. Las palabras dan <b>bonificación ×${r.wordBonus}
@@ -446,6 +457,10 @@ export async function screenCorona(ctx) {
       <div id="f5RoyResults"></div>
       <p class="rpg-hint">Cada donación acerca tu próximo título y sube tu multiplicador de temporada.</p>
     </section>`;
+    root.querySelector('#kRouteGold')?.addEventListener('click', () => {
+      root.querySelector('#f5RoyGold').value = Math.min(50, r.nextTitle?.pointsLeft || 50);
+      root.querySelector('#f5RoyGoldBtn').click();
+    });
     root.querySelector('#f5RoyGoldBtn').addEventListener('click', async () => {
       if (busy) return; busy = true;
       try {
@@ -500,9 +515,34 @@ export async function screenTops(ctx) {
   const { screen, api, esc } = ctx;
   const data = await api('/rpg-api/rankings');
   const tables = Object.values(data.rankings).map((t, ti) => {
+    const FACES = [
+      ['#F2C894', '#3A2410', '#5B2A86'], ['#C98A5E', '#120C28', '#12805C'],
+      ['#F7D7B0', '#7A4A22', '#2B5EA8'], ['#A96B42', '#0A0F24', '#8E1E3C']];
+    const faceSVG = (name, pos) => {
+      let h = 0; for (const ch of String(name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const [skin, hair, cloth] = FACES[h % FACES.length];
+      return `<span class="k-face" aria-hidden="true"><svg viewBox="0 0 64 64">
+        <rect width="64" height="64" fill="#16224E"/>
+        <circle cx="32" cy="30" r="27" fill="#FFD98A" opacity=".16"/>
+        ${h % 2 ? `<path d="M15 24c-2 14 0 26 5 36h6c-4-12-5-24-3-36Z M49 24c2 14 0 26-5 36h-6c4-12 5-24 3-36Z" fill="${hair}"/>` : ''}
+        <path d="M6 64c2-14 12-20 26-20s24 6 26 20Z" fill="${cloth}"/>
+        <path d="M26 46h12l-6 8Z" fill="#FFF3D0" opacity=".85"/>
+        <rect x="27" y="38" width="10" height="9" rx="3" fill="${skin}"/>
+        <circle cx="16.5" cy="30" r="3.4" fill="${skin}"/><circle cx="47.5" cy="30" r="3.4" fill="${skin}"/>
+        <ellipse cx="32" cy="29" rx="15.5" ry="16.5" fill="${skin}"/>
+        <path d="M16.5 27a15.5 16 0 0 1 31 0c-1-8-6-12-10-13-5 3-12 3-17 0-2.4 3-3.6 7-4 13Z" fill="${hair}"/>
+        <path d="M22 28.4c1.6-1 3.4-1 5 0M37 28.4c1.6-1 3.4-1 5 0" fill="none" stroke="${hair}" stroke-width="1.9" stroke-linecap="round"/>
+        <ellipse cx="24.6" cy="31.4" rx="2.5" ry="2.9" fill="#FFF"/><ellipse cx="39.4" cy="31.4" rx="2.5" ry="2.9" fill="#FFF"/>
+        <circle cx="24.6" cy="31.8" r="1.45" fill="#14102A"/><circle cx="39.4" cy="31.8" r="1.45" fill="#14102A"/>
+        <path d="M32 33.4l-1.4 3.4h2.6" fill="none" stroke="#00000055" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="21" cy="37" r="2.6" fill="#E5484D" opacity=".28"/><circle cx="43" cy="37" r="2.6" fill="#E5484D" opacity=".28"/>
+        <path d="M26.4 40.4c3.2 2.8 8 2.8 11.2 0" fill="none" stroke="#14102A" stroke-width="2.3" stroke-linecap="round"/>
+        ${pos === 1 ? '<path d="M20 12l3-7 6 6 3-8 3 8 6-6 3 7Z" fill="#F5B544" stroke="#7A4E0C" stroke-width="1.6" stroke-linejoin="round"/>' : ''}
+      </svg></span>`;
+    };
     const podium = t.top.length >= 3 ? `<div class="k-podium">
       ${[[t.top[1], 2, 'medal-silver'], [t.top[0], 1, 'medal-gold'], [t.top[2], 3, 'medal-bronze']]
-        .map(([r, pos, ic]) => `<div class="k-pod p${pos}"><span class="k-avatar-init" aria-hidden="true">${esc((r.name || '?').trim().charAt(0).toUpperCase())}</span>${icon(ic)}
+        .map(([r, pos, ic]) => `<div class="k-pod p${pos}">${faceSVG(r.name, pos)}${icon(ic)}
           <div class="k-pos">#${pos}</div><b>${esc(r.name)}</b>
           ${r.title ? `<small>${esc(r.title)}</small>` : ''}<small>${r.value}</small></div>`).join('')}
     </div>` : '';

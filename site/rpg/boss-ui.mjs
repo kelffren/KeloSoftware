@@ -14,7 +14,7 @@
 // cada temporizador comprueba que la pantalla sigue viva antes de actuar.
 // ============================================================================
 
-import { icon, bossSVG } from './icons.mjs?v=visual4';
+import { icon, bossSVG } from './icons.mjs?v=visual7';
 
 const BOSS_KIND = (b) => {
   const n = `${b?.name || ''} ${b?.icon || ''}`.toLowerCase();
@@ -25,6 +25,16 @@ const BOSS_KIND = (b) => {
   if (n.includes('casero') || n.includes('🏠')) return 'casero';
   if (n.includes('tormenta') || n.includes('🌨')) return 'tormenta';
   return 'generico';
+};
+
+// R6: arte pintado del artista para Bestia y Portero; los otros 4 jefes
+// conservan su escena SVG sobre la mazmorra (declarado en el manifiesto).
+const BOSS_PAINTED = { subway: 'kjefe-bestia', portero: 'kjefe-portero' };
+const bossArt = (b) => {
+  const kind = BOSS_KIND(b);
+  return BOSS_PAINTED[kind]
+    ? `<img class="kjefe ${BOSS_PAINTED[kind]} k-boss-art" alt="" aria-hidden="true">`
+    : bossSVG(kind);
 };
 
 const QTE_META = {
@@ -202,7 +212,7 @@ export async function screenJefes(ctx) {
       const threat = Math.max(1, Math.min(5, Math.round(num(b.hp) / 320)));
       return `
       <section class="rpg-card f2-boss-card">
-        ${bossSVG(BOSS_KIND(b))}
+        ${bossArt(b)}
         <div class="f2-boss-body">
           <h3>${esc(b.name || 'Jefe')}</h3>
           ${b.desc ? `<p class="rpg-hint" style="margin:2px 0 0">${esc(b.desc)}</p>` : ''}
@@ -270,8 +280,12 @@ export async function screenJefes(ctx) {
         <p class="rpg-hint">Tu inglés pudo con ${esc(boss.name || 'el jefe')}. Así se hace, campeón.</p>
         ${feedback ? feedbackHtml(feedback, { withContinue: false }) : ''}
         ${rewardsHtml(state.rewards)}
-        <button type="button" class="rpg-btn" data-act="back">Volver a los jefes</button>
-        <button type="button" class="rpg-btn secondary" data-act="practice">🎬 QTE de práctica</button>
+        <button type="button" class="rpg-btn" data-act="next-boss">${icon('swords')} Siguiente jefe</button>
+        <div class="k-flow-row">
+          <button type="button" class="rpg-btn secondary" data-kgo="forja">${icon('hammer')} Usar la piedra en la forja</button>
+          <button type="button" class="rpg-btn secondary" data-kgo="mochila">${icon('backpack')} Equipar lo ganado</button>
+        </div>
+        <button type="button" class="rpg-btn secondary" data-act="back">Volver a los jefes</button>
       </section>`;
     } else if (state.finished === 'derrota') {
       body = `<section class="rpg-card f2-result">
@@ -280,6 +294,10 @@ export async function screenJefes(ctx) {
         <p class="rpg-hint">No pasa nada: cada intento te hace más fuerte. Repasa un poco en la Zona de Maestría y vuelve por la revancha, que este jefe ya te tiene miedo.</p>
         ${feedback ? feedbackHtml(feedback, { withContinue: false }) : ''}
         <button type="button" class="rpg-btn" data-act="retry-boss">🔁 Reintentar</button>
+        <div class="k-flow-row">
+          <button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Practicar y volver</button>
+          <button type="button" class="rpg-btn secondary" data-kgo="forja">${icon('hammer')} Mejorar mi equipo</button>
+        </div>
         <button type="button" class="rpg-btn secondary" data-act="back">Volver a los jefes</button>
       </section>`;
     } else if (state.telegraph) {
@@ -300,13 +318,13 @@ export async function screenJefes(ctx) {
 
     root.innerHTML = `
       <section class="rpg-card f2-arena">
-        <div class="k-vs-row">
-          <div class="k-vs-side boss"><div class="f2-boss-icon${animate ? ` f2-${animate}` : ''}" id="f2BossIcon" role="img"
-            aria-label="Jefe ${esc(boss.name || '')}">${bossSVG(BOSS_KIND(boss))}</div>
-            <b>${esc(boss.name || 'Jefe')}</b></div>
-          <div class="k-vs-badge" aria-hidden="true">VS</div>
-          <div class="k-vs-side you"><img class="k-vs-hero" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="Kelffren, tú">
-            <b>Tú · Kelffren</b></div>
+        <div class="k-arena-stage">
+          <div class="f2-boss-icon${animate ? ` f2-${animate}` : ''}" id="f2BossIcon" role="img"
+            aria-label="Jefe ${esc(boss.name || '')}">${bossArt(boss)}</div>
+          <div class="k-arena-shadow" aria-hidden="true"></div>
+          <div class="k-arena-hero"><img class="k-vs-hero" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="Kelffren, tú">
+            <b>Tú</b></div>
+          <div class="k-arena-nameplate"><b>${esc(boss.name || 'Jefe')}</b></div>
         </div>
         ${hpBar(esc(boss.name || 'Jefe'), boss.hp, boss.maxHp, 'f2-hp-boss')}
         ${hpBar('Tú', player.hp, player.maxHp, 'f2-hp-player')}
@@ -646,6 +664,11 @@ export async function screenJefes(ctx) {
         if (boss) await startBoss(boss.unitId);
       } else if (act === 'retry-boss') {
         if (state?.unitId !== undefined) await startBoss(state.unitId);
+      } else if (act === 'next-boss') {
+        clearTimers(); practice = null; closeQte(); state = null;
+        await loadList({ forceList: true });
+        const next = bosses.find((b) => !b.won) || bosses[0];
+        if (next) await startBoss(next.unitId);
       } else if (act === 'back') {
         clearTimers();
         practice = null;

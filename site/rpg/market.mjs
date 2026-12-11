@@ -10,7 +10,7 @@
 // ctx = { screen, api, esc, speakEN, toast, goWord(rank), refreshProfile() }
 // ============================================================================
 
-import { icon } from './icons.mjs?v=visual4';
+import { icon } from './icons.mjs?v=visual7';
 
 export async function screenMercado(ctx) {
   const { screen, api, esc, speakEN, toast, goWord } = ctx;
@@ -31,6 +31,11 @@ export async function screenMercado(ctx) {
     const inv = await api('/rpg-api/market/inventory');
     inventory = inv.inventory || [];
     paint();
+    const pending = Number(sessionStorage.getItem('kelo-open-market-rank') || 0);
+    if (pending) {
+      sessionStorage.removeItem('kelo-open-market-rank');
+      openWord(pending).catch(() => {});
+    }
   }
 
   function demandHtml() {
@@ -108,6 +113,11 @@ export async function screenMercado(ctx) {
         Impuesto de venta ${Math.round((data.taxRate || 0.05) * 100)}%: se quema, no va a ningún jugador.</p>
       ${view.tree.nextCost ? `<button type="button" class="rpg-btn secondary" data-tree="${view.rank}">🌳 Subir árbol a nivel ${view.tree.level + 1} (consume ${view.tree.nextCost})</button>` : ''}
       <button type="button" class="rpg-btn secondary" data-practice="${view.rank}">📚 Producir practicando esta palabra</button>
+      <div class="k-flow-row">
+        <button type="button" class="rpg-btn secondary" data-kgo="clan" data-kscroll="Tesoro y donaciones">${icon('banner')} Donar a mi clan</button>
+        <button type="button" class="rpg-btn secondary" data-kgo="corona">${icon('crown')} Donar a la corona</button>
+      </div>
+      <p class="rpg-hint">Vender te da oro para la forja; donar palabras al clan lo hace subir de nivel; a la corona le suman el doble de su cotización.</p>
     </section>`;
   }
 
@@ -244,6 +254,10 @@ export async function screenMercado(ctx) {
     });
   }
 
-  root.innerHTML = '<section class="rpg-card"><p class="rpg-loading">Abriendo el mercado…</p></section>';
+  root.innerHTML = `<section class="rpg-card k-market-skeleton" aria-label="Abriendo el mercado">
+    <div class="k-skel-head"><span class="k-skel-bar w55"></span><span class="k-skel-bar w30"></span></div>
+    <div class="k-skel-search"></div>
+    ${'<div class="k-skel-row"><span class="k-skel-coin"></span><span class="k-skel-lines"><i class="w70"></i><i class="w45"></i></span><span class="k-skel-price"></span></div>'.repeat(5)}
+    <p class="rpg-hint k-skel-note">Abriendo la plaza del mercado…</p></section>`;
   await load();
 }

@@ -3,7 +3,7 @@
 // lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
 // mecánicas, contratos API ni balance; reutiliza las pestañas originales
 // como motor de navegación (los enlaces ?tab= siguen funcionando).
-import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual4';
+import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual7';
 
 const DESTS = [
   { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
@@ -74,13 +74,18 @@ function goTab(tab) {
 // ---------- Navegación 5 destinos + sub-navegación ----------
 const nav = document.createElement('nav');
 nav.className = 'k-nav'; nav.setAttribute('aria-label', 'Destinos del juego');
+const NAV_ART = { heroe: 'nav-heroe', aprender: 'nav-aprender', pelear: 'nav-pelear',
+  mercado: 'nav-mercado', clan: 'nav-clan' };
 nav.innerHTML = `<div class="k-nav-in">${DESTS.map((d) =>
-  `<button type="button" data-dest="${d.id}">${icon(d.ic)}<span>${d.label}</span></button>`).join('')}</div>`;
+  `<button type="button" data-dest="${d.id}"><img class="k-nav-art" src="./assets/iconos/${NAV_ART[d.id]}.svg" alt=""><span>${d.label}</span></button>`).join('')}</div>`;
 const subnav = document.createElement('nav');
 subnav.className = 'k-subnav'; subnav.setAttribute('aria-label', 'Secciones');
 const dock = document.createElement('div');
 dock.className = 'k-dock';
-dock.append(subnav, nav);
+const dockRow = document.createElement('div');
+dockRow.className = 'k-dock-row';
+dockRow.append(nav);
+dock.append(subnav, dockRow);
 document.body.append(dock);
 nav.addEventListener('click', (e) => {
   const b = e.target.closest('[data-dest]'); if (!b) return;
@@ -117,7 +122,8 @@ dot.type = 'button'; dot.className = 'k-notice-dot'; dot.hidden = true;
 dot.setAttribute('aria-label', 'Aviso del servidor');
 dot.innerHTML = icon('warn');
 $('.rpg-top')?.insertBefore(dot, $('#goldChip'));
-function paintDot() { dot.hidden = !warn || warn.hidden; }
+function paintDot() { dot.hidden = !warn || warn.hidden;
+  document.body.classList.toggle('k-warn-on', !dot.hidden); }
 dot.addEventListener('click', () => {
   const back = document.createElement('div');
   back.className = 'k-sheet-back';
@@ -215,7 +221,7 @@ function enhance(root) {
     const ic = el.querySelector('.f2-reward-ic, .f2-result-ic');
     if (!ic) return;
     el.dataset.kChest = '1';
-    ic.innerHTML = chestSVG('ready');
+    ic.innerHTML = '<img class="k-chest-art" src="./assets/cofre/cofre-listo.svg" alt="Cofre listo para abrir">';
     el.classList.add('k-chest-card');
     el.style.cursor = 'pointer';
     el.title = 'Toca para abrir el cofre';
@@ -377,33 +383,63 @@ function ceremony(sourceEl, givenRewards) {
     const amt = String(r.amount || '').replace(/[<>&"]/g, '');
     const num = Number(amt.replace(/[^\d.]/g, ''));
     const prefix = amt.startsWith('+') ? '+' : amt.startsWith('×') ? '×' : '';
-    return `<div class="k-reward-chip" style="animation-delay:${0.55 + i * 0.16}s">
+    return `<div class="k-reward-chip" style="animation-delay:${0.15 + i * 0.16}s">
     ${icon(r.icon || 'coin')}<b data-count="${Number.isFinite(num) ? num : ''}" data-prefix="${prefix}">${amt}</b>
     <small>${String(r.label || '').replace(/[<>&"]/g, '')}</small></div>`;
   }).join('');
-  back.innerHTML = `<div class="k-confetti">${confetti}</div>
-    <div class="k-ceremony-in">${chestSVG('opening')}
-      <h2>¡Cofre abierto!</h2>
-      <div class="k-rewards-row">${chips}</div>
-      <button type="button" class="rpg-btn">${icon('check')} A seguir jugando</button></div>`;
-  setTimeout(() => {
-    const c = back.querySelector('.k-chest');
-    if (c) c.outerHTML = chestSVG('open');
-    back.querySelectorAll('[data-count]').forEach((el, i) => {
-      const target = Number(el.dataset.count);
-      if (!target) return;
-      const t0 = performance.now() + i * 160;
-      const tick = (t) => {
-        const k = Math.max(0, Math.min(1, (t - t0) / 650));
-        el.textContent = el.dataset.prefix + Math.round(target * (1 - Math.pow(1 - k, 3)));
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-  }, 650);
-  back.addEventListener('click', () => back.remove());
+  // Cofre cerrado honesto (R5): sin confeti, sin recompensas y sin
+  // «equipar» hasta que el jugador lo abre.
+  back.innerHTML = `<div class="k-confetti" hidden>${confetti}</div>
+    <div class="k-ceremony-in"><img class="k-chest-art big" src="./assets/cofre/cofre-cerrado.svg" alt="Cofre cerrado">
+      <h2>Tu cofre está cerrado</h2>
+      <p class="rpg-hint k-ceremony-hint">Lo ganaste jugando. Ábrelo para ver qué trae.</p>
+      <div class="k-rewards-row" hidden>${chips}</div>
+      <button type="button" class="rpg-btn" data-ceremony-open>${icon('box')} Abrir el cofre</button>
+      <button type="button" class="rpg-btn secondary" data-ceremony-close>${icon('check')} Ahora no</button></div>`;
+  let opened = false;
+  const openChest = () => {
+    if (opened) return; opened = true;
+    const c0 = back.querySelector('.k-chest-art');
+    if (c0) { c0.src = './assets/cofre/cofre-abriendose.svg'; c0.alt = 'Cofre abriéndose'; }
+    const h = back.querySelector('h2'); if (h) h.textContent = 'Abriendo…';
+    back.querySelector('[data-ceremony-open]')?.remove();
+    back.querySelector('.k-ceremony-hint')?.remove();
+    setTimeout(() => {
+      const c = back.querySelector('.k-chest-art');
+      if (c) { c.src = './assets/cofre/cofre-abierto.svg'; c.alt = 'Cofre abierto'; }
+      if (h) h.textContent = '¡Cofre abierto!';
+      back.querySelector('.k-confetti')?.removeAttribute('hidden');
+      back.querySelector('.k-rewards-row')?.removeAttribute('hidden');
+      const close = back.querySelector('[data-ceremony-close]');
+      if (close) {
+        close.insertAdjacentHTML('beforebegin',
+          `<button type="button" class="rpg-btn" data-ceremony-equip>${icon('backpack')} Equipar lo ganado</button>`);
+        close.innerHTML = `${icon('check')} A seguir jugando`;
+      }
+      back.querySelectorAll('[data-count]').forEach((el, i) => {
+        const target = Number(el.dataset.count);
+        if (!target) return;
+        const t0 = performance.now() + i * 160;
+        const tick = (t) => {
+          const k = Math.max(0, Math.min(1, (t - t0) / 650));
+          el.textContent = el.dataset.prefix + Math.round(target * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      if (navigator.vibrate) navigator.vibrate(18);
+    }, 620);
+  };
+  back.addEventListener('click', (e) => {
+    if (!opened && (e.target.closest('[data-ceremony-open]') || e.target.closest('.k-chest-art'))) {
+      openChest(); return;
+    }
+    if (e.target.closest('[data-ceremony-equip]')) {
+      back.remove(); window.__keloVisual?.goTab?.('mochila'); return;
+    }
+    if (e.target === back || e.target.closest('[data-ceremony-close]')) back.remove();
+  });
   document.body.appendChild(back);
-  if (navigator.vibrate) navigator.vibrate(15);
   return back;
 }
 
@@ -418,7 +454,7 @@ function forgeResult(success) {
   if (!success) {
     const crack = document.createElement('div');
     crack.className = 'k-crack'; crack.setAttribute('aria-hidden', 'true');
-    crack.innerHTML = '<svg viewBox="0 0 120 120"><path d="M60 6 50 34l16 12-12 20 14 16-10 32" fill="none" stroke="#0A0F24" stroke-width="5" stroke-linejoin="round"/><path d="M50 34 30 44M66 46l20-6M54 66l-22 8M68 82l20 10" fill="none" stroke="#0A0F24" stroke-width="4" stroke-linecap="round"/></svg>';
+    crack.innerHTML = `<div class="k-broken-stone">${icon('stone-star')}</div><svg viewBox="0 0 120 120"><path d="M60 6 50 34l16 12-12 20 14 16-10 32" fill="none" stroke="#0A0F24" stroke-width="5" stroke-linejoin="round"/><path d="M50 34 30 44M66 46l20-6M54 66l-22 8M68 82l20 10" fill="none" stroke="#0A0F24" stroke-width="4" stroke-linecap="round"/></svg>`;
     stage.appendChild(crack);
     setTimeout(() => crack.remove(), 1300);
   }
@@ -533,3 +569,606 @@ refresh();
 
 // Acceso para capturas/QA de la ronda (no altera el juego)
 window.__keloVisual = { icon, chestSVG, emblemSVG, ceremony, goTab, forgeResult, levelUp, damageDemo, donateCeremony, stateCard };
+
+// ===========================================================================
+// RONDA 4 · HUD permanente, hotbar, rastreador, avisos, misiones, crónicas,
+// minimapa y flujos conectados. Inspiración de lenguaje MMORPG clásico
+// (marcos dorados, HUD, hotbar) con identidad KELO; cero assets ajenos.
+// Solo piel + agregación de LECTURA de endpoints existentes: ninguna
+// mecánica, balance ni economía nueva. Las misiones diarias miden deltas
+// locales sobre contadores reales del servidor (stats) y su recompensa es
+// la del propio sistema (oro de la venta, piedra del jefe…), nunca un
+// premio inventado por el cliente.
+// ===========================================================================
+const escH = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const prof = () => window.__keloRpg?.profile || null;
+const PLACE_NAME = { personaje: 'Tu héroe', mochila: 'Armería', forja: 'Forja del barrio',
+  tienda: 'Vitrina de piedras', maestria: 'Zona de Maestría', tablero: 'Tablero de destino',
+  jefes: 'Puertas de los jefes', equipo: 'Mazmorras', mercado: 'Plaza del mercado',
+  clan: 'Sala del clan', corona: 'Salón de la corona', tops: 'Salón de la fama',
+  mundo: 'KELO World' };
+let agg = { market: null, inventory: null, clan: null, world: null, boss: null, royalty: null };
+let aggAt = 0; let aggBusy = null;
+async function loadAgg(force = false) {
+  if (!prof() || !window.__keloRpg?.api) return agg;
+  if (!force && Date.now() - aggAt < 45000) return agg;
+  if (aggBusy) return aggBusy;
+  const api = window.__keloRpg.api;
+  const grab = async (path) => { try { return await api(path); } catch { return null; } };
+  aggBusy = (async () => {
+    const [market, inventory, clan, world, boss, royalty] = await Promise.all([
+      grab('/rpg-api/market'), grab('/rpg-api/market/inventory'), grab('/rpg-api/clan'),
+      grab('/rpg-api/world'), grab('/rpg-api/boss'), grab('/rpg-api/royalty')]);
+    agg = { market, inventory, clan, world, boss, royalty };
+    aggAt = Date.now(); aggBusy = null;
+    paintHud(); paintBadges();
+    return agg;
+  })();
+  return aggBusy;
+}
+
+// ---------- Navegación conectada (destino + scroll/click al llegar) ----------
+async function goDest(tab, opts = {}) {
+  closeSheets();
+  travelRibbon(tab);
+  if (window.__keloRpg?.goTab) await window.__keloRpg.goTab(tab);
+  else goTab(tab);
+  const find = () => {
+    if (opts.selector) { const el = $(opts.selector); if (el) return el; }
+    if (opts.scrollText) return $$('#screen h2, #screen h3')
+      .find((h) => h.textContent.toLowerCase().includes(opts.scrollText.toLowerCase()));
+    return null;
+  };
+  for (let i = 0; i < 14; i++) {
+    const el = find();
+    if (el) {
+      if (opts.click && opts.selector) el.click();
+      else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList?.add('k-arrive');
+      setTimeout(() => el.classList?.remove('k-arrive'), 1600);
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 220));
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  return false;
+}
+async function sellWord(rank) {
+  closeSheets(); travelRibbon('mercado');
+  try { sessionStorage.setItem('kelo-open-market-rank', String(rank)); } catch { /* sin guardado */ }
+  if (window.__keloRpg?.goTab) await window.__keloRpg.goTab('mercado');
+  for (let i = 0; i < 16; i++) {
+    const row = $(`#screen [data-open="${rank}"]`);
+    if (row) { row.click(); return true; }
+    await new Promise((r) => setTimeout(r, 220));
+  }
+  const input = $('#f4Search');
+  if (input) { input.focus(); }
+  return false;
+}
+let travelTimer = null;
+function travelRibbon(tab) {
+  document.querySelector('.k-travel')?.remove();
+  const el = document.createElement('div');
+  el.className = 'k-travel'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<span>${icon('compass')}</span><b>${escH(PLACE_NAME[tab] || 'KELO RPG')}</b>`;
+  document.body.appendChild(el);
+  clearTimeout(travelTimer);
+  travelTimer = setTimeout(() => el.remove(), 1150);
+  const scr = $('#screen');
+  if (scr) { scr.classList.remove('k-enter'); void scr.offsetWidth; scr.classList.add('k-enter'); }
+}
+
+// ---------- Derivación: avisos, objetivo, misiones (solo lectura) ----------
+function attackedTerritories() {
+  return (agg.world?.world?.territories || [])
+    .filter((t) => t.mine && ((t.damageByClan || []).length || t.hpPct < 70));
+}
+function sellableDemand() {
+  const inv = new Map((agg.inventory?.inventory || []).map((r) => [r.rank, r]));
+  return (agg.market?.demand || []).find((d) => (inv.get(d.rank)?.units || 0) > 0) || null;
+}
+function clanNeed() {
+  const c = agg.clan?.clan;
+  if (!c) return null;
+  const lp = c.levelProgress;
+  if (lp?.requirement && lp.units < lp.requirement.units) {
+    return { kind: 'words', left: lp.requirement.units - lp.units,
+      text: `faltan ${lp.requirement.units - lp.units} unidades de palabra para el nivel ${c.level + 1}` };
+  }
+  for (const r of c.relics || []) {
+    for (const [path, p] of Object.entries(r.paths || {})) {
+      const gem = { nivel: 'rubi', calidad: 'zafiro', atributos: 'esmeralda' }[path];
+      if (p.nextCost && (c.treasury?.gems?.[gem] || 0) < p.nextCost) {
+        return { kind: 'gem', gem, text: `la ${r.name} pide ${p.nextCost} de ${gem} y el tesoro no llega` };
+      }
+    }
+  }
+  return null;
+}
+function nextBoss() { return (agg.boss?.bosses || []).find((b) => !b.won) || null; }
+function deriveNotices() {
+  const p = prof(); if (!p) return [];
+  const out = [];
+  for (const t of attackedTerritories()) {
+    out.push({ id: 'war-' + t.id, icon: 'swords', tone: 'danger', dest: 'pelear',
+      title: `¡Atacan ${t.name}!`, sub: `Vida del territorio ${t.hpPct}%. Defiéndelo respondiendo en inglés.`,
+      tab: 'mundo', selector: `[data-territory="${t.id}"]`, click: true });
+  }
+  for (const l of agg.world?.world?.pendingLoot || []) {
+    out.push({ id: 'loot-' + l.id, icon: 'box', tone: 'gold', dest: 'pelear',
+      title: 'Botín esperando tu elección', sub: `Elige UN recurso del tesoro de ${l.fromName || 'tu rival'}.`,
+      tab: 'mundo', scrollText: 'Diplomacia' });
+  }
+  for (const o of agg.world?.world?.offers || []) {
+    if (o.incoming) out.push({ id: 'offer-' + o.id, icon: 'scroll', tone: 'gold', dest: 'pelear',
+      title: 'Propuesta sobre la mesa', sub: `${o.fromName || 'Un clan'} te propone algo. Tú decides.`,
+      tab: 'mundo', scrollText: 'Diplomacia' });
+  }
+  const demand = sellableDemand();
+  if (demand) out.push({ id: 'demand-' + demand.rank, icon: 'market', tone: 'gold', dest: 'mercado',
+    title: `Buscan «${demand.word}» y tú tienes unidades`,
+    sub: `Quieren ${demand.wantedQty} y pagan hasta ${demand.bestPrice} de oro. Vende ahora.`,
+    sellRank: demand.rank });
+  for (const o of agg.market?.mine?.orders || []) {
+    if (o.remaining < o.qty) out.push({ id: 'order-' + o.id, icon: 'coin', tone: 'gold', dest: 'mercado',
+      title: 'Tu orden se está cumpliendo', sub: `Van ${o.qty - o.remaining} de ${o.qty} a ${o.price} de oro. El oro ya entró: ¿forja o tienda?`,
+      tab: 'forja' });
+  }
+  const need = clanNeed();
+  if (need) out.push({ id: 'clan-need', icon: 'banner', tone: 'gold', dest: 'clan',
+    title: 'Tu clan te necesita', sub: `Ahora mismo ${need.text}.`,
+    tab: 'clan', scrollText: need.kind === 'gem' ? 'Expediciones' : 'Tesoro y donaciones' });
+  const b = nextBoss();
+  if (b) out.push({ id: 'boss-' + (b.unitId || b.name), icon: 'boss', tone: 'info', dest: 'pelear',
+    title: `Siguiente jefe: ${b.name}`, sub: `${b.hp} de vida. Vencerlo paga oro, piedra y cofre.`, tab: 'jefes' });
+  const stones = Object.values(p.stones || {}).reduce((a, n) => a + n, 0);
+  if (stones > 0) out.push({ id: 'forge-ready', icon: 'hammer', tone: 'info', dest: 'heroe',
+    title: `Tienes ${stones} piedras de forja`, sub: 'Una pieza puede subir de nivel hoy mismo.', tab: 'forja' });
+  const roy = agg.royalty?.royalty;
+  if (roy?.nextTitle) out.push({ id: 'crown-next', icon: 'crown', tone: roy.nextTitle.pointsLeft <= 200 ? 'gold' : 'info',
+    dest: 'heroe', title: `A ${roy.nextTitle.pointsLeft} puntos de ${roy.nextTitle.name}`,
+    sub: 'Donar oro suma directo; donar palabras suma el doble de su cotización.', tab: 'corona' });
+  for (const ev of storedEvents()) out.push(ev);
+  return out;
+}
+function storedEvents() {
+  try { return JSON.parse(localStorage.getItem('kelo-r4-events') || '[]'); } catch { return []; }
+}
+function pushEvent(ev) {
+  const list = storedEvents().filter((e) => e.id !== ev.id);
+  list.unshift({ ...ev, at: Date.now() });
+  try { localStorage.setItem('kelo-r4-events', JSON.stringify(list.slice(0, 8))); } catch { /* sin guardado */ }
+  paintBadges();
+}
+function deriveObjective() {
+  const p = prof(); if (!p) return null;
+  const atk = attackedTerritories()[0];
+  if (atk) return { icon: 'swords', tone: 'danger', title: `Defiende ${atk.name}`,
+    sub: `Territorio al ${atk.hpPct}% de vida`, tab: 'mundo',
+    selector: `[data-territory="${atk.id}"]`, click: true };
+  const demand = sellableDemand();
+  if (demand) return { icon: 'market', tone: 'gold', title: `Vende «${demand.word}»: lo están buscando`,
+    sub: `Pagan hasta ${demand.bestPrice} de oro por unidad`, sellRank: demand.rank };
+  const need = clanNeed();
+  if (need) return { icon: 'banner', tone: 'info', title: 'Ayuda a tu clan',
+    sub: need.text, tab: 'clan', scrollText: need.kind === 'gem' ? 'Expediciones' : 'Tesoro y donaciones' };
+  const units = p.economy?.totalUnits || 0;
+  if (units > 0) return { icon: 'word', tone: 'info', title: `Tienes ${units} unidades de palabra`,
+    sub: 'Véndelas, dónalas al clan o súbelas a tu árbol', tab: 'mercado', scrollText: 'Mis palabras' };
+  const b = nextBoss();
+  const stones = Object.values(p.stones || {}).reduce((a, n) => a + n, 0);
+  if (stones >= 3) return { icon: 'hammer', tone: 'info', title: 'Forja una pieza y sube tu aura',
+    sub: `Tienes ${stones} piedras esperando`, tab: 'forja' };
+  if (b && (p.mastery?.totalPoints || 0) >= 100) return { icon: 'boss', tone: 'info',
+    title: `Enfrenta a ${b.name}`, sub: 'Cada acierto en inglés le quita vida', tab: 'jefes' };
+  return { icon: 'learn', tone: 'info', title: 'Domina una palabra y produce tu unidad',
+    sub: 'Aprender → producir → vender → forjar → pelear', tab: 'maestria' };
+}
+const DAILY_POOL = [
+  { id: 'pts', icon: 'learn', title: 'Suma 30 puntos de maestría', target: 30, tab: 'maestria',
+    get: (p) => p.mastery?.totalPoints || 0, reward: 'produce unidades vendibles' },
+  { id: 'prod', icon: 'word', title: 'Produce 2 unidades de palabra', target: 2, tab: 'maestria',
+    get: (p) => p.stats?.wordsProduced || 0, reward: 'véndelas o dónalas' },
+  { id: 'trade', icon: 'market', title: 'Cierra 1 operación en el mercado', target: 1, tab: 'mercado',
+    get: (p) => p.stats?.trades || 0, reward: 'oro directo a tu bolsa' },
+  { id: 'forge', icon: 'hammer', title: 'Forja 1 vez en la herrería', target: 1, tab: 'forja',
+    get: (p) => p.stats?.forges || 0, reward: 'tu pieza puede subir de nivel' },
+  { id: 'boss', icon: 'boss', title: 'Vence o reintenta 1 jefe', target: 1, tab: 'jefes',
+    get: (p) => p.stats?.bossPlayed || 0, reward: 'oro, piedra y cofre al vencer' },
+  { id: 'exp', icon: 'pickaxe', title: 'Completa 1 expedición del clan', target: 1, tab: 'clan',
+    scrollText: 'Expediciones', get: (p) => p.stats?.expeditions || 0, reward: 'piedras para las reliquias' },
+  { id: 'donate', icon: 'banner', title: 'Dona 5 palabras o piedras a tu clan', target: 5, tab: 'clan',
+    scrollText: 'Tesoro y donaciones',
+    get: (p) => (p.stats?.wordsDonated || 0) + (p.stats?.gemsDonated || 0), reward: 'tu clan sube de nivel' },
+  { id: 'chest', icon: 'box', title: 'Abre 1 cofre jugando tus lecciones', target: 1, tab: 'maestria',
+    get: (p) => p.stats?.chestsOpened || 0, reward: 'equipo y piedras de forja' },
+];
+function dailyQuests() {
+  const p = prof(); if (!p) return [];
+  const today = new Date().toISOString().slice(0, 10);
+  const key = `kelo-r4-daily-${p.id || 'yo'}`;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch { saved = {}; }
+  const dayNum = Math.floor(Date.now() / 86400000);
+  const picks = [DAILY_POOL[0], DAILY_POOL[1 + (dayNum % 7)], DAILY_POOL[1 + ((dayNum + 3) % 7)]]
+    .filter((q, i, a) => a.indexOf(q) === i);
+  if (saved.date !== today) {
+    saved = { date: today, base: Object.fromEntries(picks.map((q) => [q.id, q.get(p)])) };
+    try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* sin guardado */ }
+  }
+  return picks.map((q) => {
+    const done = Math.max(0, Math.min(q.target, q.get(p) - (saved.base?.[q.id] ?? q.get(p))));
+    return { ...q, done, complete: done >= q.target };
+  });
+}
+function chainQuests() {
+  const p = prof(); if (!p) return [];
+  const pts = p.mastery?.totalPoints || 0;
+  const units = p.economy?.totalUnits || 0;
+  const trades = p.stats?.trades || 0;
+  const forgeLv = (p.items || []).reduce((a, i) => a + (i.forgeLevel || 0), 0);
+  const bosses = agg.boss?.bosses || [];
+  const won = bosses.filter((b) => b.won).length;
+  const roy = agg.royalty?.royalty;
+  const mk = (iconName, title, sub, cur, target, tab, extra = {}) => ({
+    icon: iconName, title, sub, cur, target, tab, ...extra,
+    pct: target ? Math.min(100, Math.round((cur / target) * 100)) : 100 });
+  return [
+    mk('learn', 'Aprende', 'Puntos de maestría: tu inglés es el motor', pts,
+      Math.max(100, Math.ceil((pts + 1) / 100) * 100), 'maestria'),
+    mk('word', 'Produce', 'Unidades de palabra en tu bolsa', units, Math.max(10, units), 'mercado',
+      { scrollText: 'Mis palabras' }),
+    mk('market', 'Vende', 'Operaciones cerradas en la plaza', trades,
+      Math.max(5, Math.ceil((trades + 1) / 5) * 5), 'mercado'),
+    mk('hammer', 'Forja', 'Niveles de forja sumados en tu equipo', forgeLv,
+      Math.max(10, forgeLv), 'forja'),
+    mk('boss', 'Pelea', 'Jefes vencidos en la ruta', won, Math.max(1, bosses.length || 6), 'jefes'),
+    mk('banner', 'Clan', 'Expediciones completadas para tu casa',
+      p.stats?.expeditionsWon || 0, Math.max(5, p.stats?.expeditionsWon || 0), 'clan',
+      { scrollText: 'Expediciones' }),
+    mk('crown', 'Corona', roy?.nextTitle
+      ? `Te faltan ${roy.nextTitle.pointsLeft} para ${roy.nextTitle.name}`
+      : 'Puntos de nobleza de la temporada',
+      roy?.points || p.society?.royalty?.points || 0,
+      roy?.nextTitle?.minPoints || Math.max(100, roy?.points || 0), 'corona'),
+  ];
+}
+
+// ---------- HUD permanente + rastreador ----------
+const hud = document.createElement('div');
+hud.className = 'k-hud'; hud.hidden = true;
+const tracker = document.createElement('button');
+tracker.type = 'button'; tracker.className = 'k-tracker'; tracker.hidden = true;
+const topEl = $('.rpg-top');
+if (topEl) { topEl.appendChild(hud); topEl.after(tracker); }
+function paintHud() {
+  const p = prof();
+  hud.hidden = !p; tracker.hidden = !p;
+  document.body.classList.toggle('k-hud-on', Boolean(p));
+  if (!p) return;
+  const s = p.score || {};
+  const auraPct = s.nextAt ? Math.min(100, Math.round(((s.score || 0) / s.nextAt) * 100)) : 100;
+  const lifePct = Math.min(100, Math.round(((p.totals?.life || 0) / 300) * 100));
+  const gems = p.society?.gems || {};
+  const gemTotal = (gems.rubi || 0) + (gems.zafiro || 0) + (gems.esmeralda || 0);
+  const stones = Object.values(p.stones || {}).reduce((a, n) => a + n, 0);
+  const notices = deriveNotices();
+  const urgent = notices.filter((n) => n.tone !== 'info').length;
+  hud.innerHTML = `
+    <button type="button" class="k-hud-portrait" data-kgo="personaje" aria-label="Tu personaje, rango ${s.rank || 1} de 9">
+      <img src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="">
+      <span class="k-hud-lvl">${s.rank || 1}</span>
+    </button>
+    <div class="k-hud-mid">
+      <div class="k-hud-name"><b>${escH(p.name || 'Kelffren')}</b>
+        <span>${escH(p.society?.royalty?.title
+          ? `${(s.rankName || '').split(' ')[0]} · ${p.society.royalty.title}`.replace(/^ · /, '')
+          : (s.rankName || ''))}</span></div>
+      <div class="k-hud-bar hp" role="img" aria-label="Vida de equipo ${p.totals?.life || 0}">
+        <i style="width:${lifePct}%"></i>
+        <em>${icon('heart')} ${p.totals?.life || 0}</em></div>
+      <div class="k-hud-bar xp" role="img" aria-label="Aura ${s.score || 0} de ${s.nextAt || s.score || 0}">
+        <i style="width:${auraPct}%"></i>
+        <em>${icon('bolt')} ${s.score || 0}${s.nextAt ? '/' + s.nextAt : ''}</em></div>
+    </div>
+    <div class="k-hud-res">
+      <button type="button" class="k-hud-chip gold" data-kgo="tienda" aria-label="Tu oro, ir a la tienda"><img class="k-chip-art" src="./assets/iconos/recurso-oro-moneda-k.svg" alt=""><b>${p.gold ?? 0}</b></button>
+      <button type="button" class="k-hud-chip" data-kgo="mercado" data-kscroll="Mis palabras" aria-label="Unidades de palabra, ir al mercado"><img class="k-chip-art" src="./assets/iconos/recurso-palabra-aa.svg" alt=""><b>${p.economy?.totalUnits || 0}</b></button>
+      <button type="button" class="k-hud-chip" data-kgo="clan" aria-label="Piedras de clan, ir a tu clan"><img class="k-chip-art" src="./assets/iconos/recurso-esmeralda.svg" alt=""><b>${gemTotal}</b></button>
+      <button type="button" class="k-hud-chip" data-kgo="forja" aria-label="Piedras de forja, ir a la forja"><img class="k-chip-art" src="./assets/iconos/martillo-forja.svg" alt=""><b>${stones}</b></button>
+    </div>
+    <button type="button" class="k-hud-bell" data-ksheet="avisos" aria-label="Avisos del juego${urgent ? `, ${urgent} importantes` : ''}">
+      ${icon('bell')}${urgent ? `<span class="k-badge">${urgent}</span>` : ''}</button>`;
+  const obj = deriveObjective();
+  if (obj) {
+    tracker.className = 'k-tracker tone-' + obj.tone;
+    tracker.innerHTML = `<span class="k-tracker-ic">${icon(obj.icon)}</span>
+      <span class="k-tracker-tx"><b>${escH(obj.title)}</b>${(obj.title + obj.sub).length <= 44
+        ? `<span> · ${escH(obj.sub)}</span>` : ''}</span>
+      <span class="k-tracker-go">Ir ›</span>`;
+    tracker.setAttribute('aria-label', `Tu siguiente paso: ${obj.title}. ${obj.sub}`);
+    tracker.onclick = () => (obj.sellRank ? sellWord(obj.sellRank)
+      : goDest(obj.tab, { scrollText: obj.scrollText, selector: obj.selector, click: obj.click }));
+  }
+  paintBadges(notices);
+}
+function paintBadges(notices = deriveNotices()) {
+  // Presupuesto de insignias (R5): máximo 3 rojas visibles (campana +
+  // destinos con urgencia real); el resto, punto dorado discreto.
+  const byDest = {};
+  for (const n of notices) if (n.tone !== 'info') byDest[n.dest] = (byDest[n.dest] || 0) + 1;
+  const urgent = notices.filter((n) => n.tone !== 'info').length;
+  let reds = urgent ? 1 : 0; // la campana del HUD es la primera roja
+  $$('.k-nav [data-dest]').forEach((b) => { b.querySelector('.k-badge')?.remove(); });
+  for (const dest of ['pelear', 'mercado', 'clan', 'heroe', 'aprender']) {
+    const n = byDest[dest]; if (!n) continue;
+    const b = $(`.k-nav [data-dest="${dest}"]`); if (!b) continue;
+    if (reds < 3) { reds += 1; b.insertAdjacentHTML('beforeend', `<span class="k-badge">${n}</span>`); }
+    else b.insertAdjacentHTML('beforeend', '<span class="k-badge gold-dot" aria-hidden="true"></span>');
+  }
+  const hot = { misiones: dailyQuests().filter((q) => !q.complete).length,
+    mapa: attackedTerritories().length };
+  $$('.k-hotbar [data-ksheet]').forEach((b) => {
+    b.querySelector('.k-badge')?.remove();
+    if (hot[b.dataset.ksheet]) {
+      b.insertAdjacentHTML('beforeend', '<span class="k-badge gold-dot" aria-hidden="true"></span>');
+    }
+  });
+}
+
+// ---------- Hotbar de acciones rápidas (en el dock, sobre los destinos) ----------
+const hotbar = document.createElement('nav');
+hotbar.className = 'k-hotbar'; hotbar.setAttribute('aria-label', 'Acciones rápidas');
+hotbar.innerHTML = [
+  ['misiones', 'target', 'Diarias'],
+  ['cronicas', 'news', 'Crónica'], ['mapa', 'map', 'Mapa'],
+].map(([id, ic, label]) =>
+  `<button type="button" data-ksheet="${id}" aria-label="${label}" title="${label}">${icon(ic)}<span>${label}</span></button>`).join('')
+  + `<button type="button" data-kgo="maestria" aria-label="Cofres" title="Cofres">${icon('box')}<span>Cofres</span></button>`;
+dockRow.append(hotbar);
+
+// ---------- Hojas del juego: avisos, misiones, crónicas, minimapa ----------
+function closeSheets() { $$('.k-game-sheet-back').forEach((el) => el.remove()); }
+function openSheet(title, iconName, bodyHtml) {
+  closeSheets();
+  const back = document.createElement('div');
+  back.className = 'k-game-sheet-back';
+  back.innerHTML = `<div class="k-game-sheet" role="dialog" aria-label="${escH(title)}">
+    <div class="k-sheet-head"><h2>${icon(iconName)} ${escH(title)}</h2>
+    <button type="button" class="k-sheet-close" aria-label="Cerrar">✕</button></div>
+    <div class="k-sheet-body">${bodyHtml}</div></div>`;
+  back.addEventListener('click', (e) => {
+    if (e.target === back || e.target.closest('.k-sheet-close')) back.remove();
+  });
+  document.body.appendChild(back);
+  swapEmojis(back);
+  return back;
+}
+const noticeRow = (n) => `<button type="button" class="k-notice tone-${n.tone}"
+  ${n.sellRank ? `data-ksell="${n.sellRank}"` : `data-kgo="${n.tab || 'personaje'}"`}
+  ${n.scrollText ? `data-kscroll="${escH(n.scrollText)}"` : ''}
+  ${n.selector ? `data-kselector="${escH(n.selector)}" data-kclick="1"` : ''}>
+  <span class="k-notice-ic">${icon(n.icon)}</span>
+  <span class="k-notice-tx"><b>${escH(n.title)}</b><span>${escH(n.sub)}</span></span>
+  <span class="k-notice-go">Ir ›</span></button>`;
+function sheetAvisos() {
+  const notices = deriveNotices();
+  openSheet('Avisos del juego', 'bell', notices.length
+    ? notices.map(noticeRow).join('')
+    : `<div class="k-empty">${icon('check')}<p>Todo tranquilo en la ciudad. Tu siguiente paso te espera en el rastreador.</p></div>`);
+}
+function sheetMisiones() {
+  const daily = dailyQuests();
+  const chain = chainQuests();
+  openSheet('Misiones', 'target', `
+    <h3 class="k-sheet-sub">De hoy · se renuevan a medianoche</h3>
+    ${daily.map((q) => `<button type="button" class="k-quest${q.complete ? ' done' : ''}"
+      data-kgo="${q.tab}" ${q.scrollText ? `data-kscroll="${escH(q.scrollText)}"` : ''}>
+      <span class="k-notice-ic">${icon(q.complete ? 'check' : q.icon)}</span>
+      <span class="k-notice-tx"><b>${escH(q.title)}</b>
+      <span>Recompensa del sistema: ${escH(q.reward)}</span>
+      <span class="k-quest-bar"><i style="width:${Math.round((q.done / q.target) * 100)}%"></i></span></span>
+      <span class="k-quest-n">${q.done}/${q.target}</span></button>`).join('')}
+    <h3 class="k-sheet-sub">La ruta KELO · aprender → producir → vender → forjar → pelear → clan → corona</h3>
+    ${chain.map((q) => `<button type="button" class="k-quest" data-kgo="${q.tab}"
+      ${q.scrollText ? `data-kscroll="${escH(q.scrollText)}"` : ''}>
+      <span class="k-notice-ic">${icon(q.icon)}</span>
+      <span class="k-notice-tx"><b>${escH(q.title)}</b><span>${escH(q.sub)}</span>
+      <span class="k-quest-bar"><i style="width:${q.pct}%"></i></span></span>
+      <span class="k-quest-n">${q.cur}/${q.target}</span></button>`).join('')}
+    <p class="rpg-hint">Sin economía nueva: cada misión se paga con lo que el propio sistema ya da (oro de tus ventas, piedras de tus jefes, poder de tu clan).</p>`);
+}
+function sheetCronicas() {
+  const chron = agg.world?.world?.chronicle || [];
+  const clan = agg.clan?.clan;
+  const rows = [
+    ...chron.map((n) => ({ icon: 'news', title: n.title, sub: n.text, tab: 'mundo', scrollText: 'KELO CHRONICLES' })),
+    ...(clan?.history || []).slice(0, 4).map((h) => ({ icon: 'banner', title: `Tu clan · ${clan.name}`, sub: h.text, tab: 'clan', scrollText: 'Historial' })),
+    ...(clan?.chat || []).slice(-3).map((m) => ({ icon: 'chat', title: m.name, sub: m.text, tab: 'clan', scrollText: 'Chat del clan' })),
+  ];
+  openSheet('KELO CHRONICLES', 'news', `<div class="k-paper-head"><b>KELO CHRONICLES</b>
+    <span>Semana de guerra · ${new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>`
+    + (rows.length ? rows.map((r) => noticeRow({ ...r, tone: 'info' })).join('')
+    : `<div class="k-empty">${icon('news')}<p>Todavía no ha pasado nada digno de portada. Haz historia.</p></div>`));
+}
+function sheetMapa() {
+  const w = agg.world?.world;
+  if (!w?.territories?.length) {
+    openSheet('Minimapa', 'map', `<div class="k-empty">${icon('map')}<p>El mapa se está dibujando…</p></div>`);
+    loadAgg(true).then(() => { if ($('.k-game-sheet')) sheetMapa(); });
+    return;
+  }
+  const cols = w.map?.cols || 8;
+  const cells = w.territories.map((t) => {
+    const cls = t.mine ? 'mine' : t.ally ? 'ally' : t.ownerClanId ? 'enemy' : 'free';
+    const attacked = t.mine && ((t.damageByClan || []).length || t.hpPct < 70);
+    return `<button type="button" class="k-mini-cell ${cls}${attacked ? ' attacked' : ''}"
+      data-kgo="mundo" data-kselector="[data-territory=&quot;${t.id}&quot;]" data-kclick="1"
+      aria-label="${escH(t.name)}${t.ownerName ? ', de ' + escH(t.ownerName) : ', sin dueño'}${attacked ? ', bajo ataque' : ''}">
+      ${t.capital ? icon('crown') : attacked ? icon('swords') : ''}<i style="width:${t.hpPct}%"></i></button>`;
+  }).join('');
+  const mine = w.territories.filter((t) => t.mine).length;
+  const enemy = w.territories.filter((t) => t.ownerClanId && !t.mine && !t.ally).length;
+  openSheet('Minimapa · KELO World', 'map', `
+    <div class="k-war-banner"><span class="mine">${icon('banner')} Tuyos <b>${mine}</b></span>
+    <span class="enemy">${icon('blackflag')} Otro clan <b>${enemy}</b></span></div>
+    <div class="k-minimap" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div>
+    <div class="k-legend"><span><i style="background:#12805C"></i> Tuyo</span>
+    <span><i style="background:#2B5EA8"></i> Aliado</span>
+    <span><i style="background:#8E1E3C"></i> Otro clan</span>
+    <span><i style="background:#2B3A6E"></i> Libre</span>
+    <span>${icon('swords')} Bajo ataque</span></div>
+    <p class="rpg-hint">Toca un territorio para ir directo a defenderlo o conquistarlo.</p>
+    <button type="button" class="rpg-btn" data-kgo="mundo">${icon('map')} Abrir KELO World</button>`);
+}
+const SHEETS = { avisos: sheetAvisos, misiones: sheetMisiones, cronicas: sheetCronicas, mapa: sheetMapa };
+document.addEventListener('click', (e) => {
+  const sh = e.target.closest('[data-ksheet]');
+  if (sh) { loadAgg(); SHEETS[sh.dataset.ksheet]?.(); return; }
+  const sell = e.target.closest('[data-ksell]');
+  if (sell) { sellWord(Number(sell.dataset.ksell)); return; }
+  const go = e.target.closest('[data-kgo]');
+  if (go) goDest(go.dataset.kgo, { scrollText: go.dataset.kscroll,
+    selector: go.dataset.kselector, click: go.dataset.kclick === '1' });
+});
+
+// ---------- Banner de flujo: cada logro ofrece el siguiente paso ----------
+const FLOW_RULES = [
+  [/Operación cerrada/, 'coin', 'Venta cerrada: el oro ya es tuyo', [['forja', 'Forjar con ese oro'], ['tienda', 'Comprar piedras']]],
+  [/Orden publicada/, 'scroll', 'Orden en el libro, con respaldo reservado', [['maestria', 'Producir más palabras'], ['mercado', 'Ver mis órdenes']]],
+  [/Forja exitosa/, 'hammer', 'Pieza mejorada: pruébala donde duele', [['jefes', 'Pelear con un jefe'], ['mochila', 'Ver mi equipo']]],
+  [/Piedra comprada/, 'gemshop', 'Piedra en tu bolsa', [['forja', 'Ir a la forja']]],
+  [/Pieza equipada/, 'swords', 'Equipo puesto', [['jefes', 'Probarlo con un jefe'], ['personaje', 'Ver mi aura']]],
+  [/Donación registrada|puntos de nobleza|Nuevo título/, 'crown', 'La corona lo notó', [['corona', 'Ver mi título'], ['mercado', 'Comprar palabras baratas']]],
+  [/Producción recogida/, 'box', 'Producción en el tesoro del clan', [['clan', 'Ver las reliquias']]],
+  [/Personaje creado/, 'hero', 'Tu historia empieza', [['maestria', 'Primera palabra']]],
+];
+function flowBanner(msg) {
+  const rule = FLOW_RULES.find(([re]) => re.test(msg));
+  if (!rule) return;
+  const [, ic, title, actions] = rule;
+  document.querySelector('.k-flow-banner')?.remove();
+  const el = document.createElement('div');
+  el.className = 'k-flow-banner'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="k-notice-ic">${icon(ic)}</span>
+    <span class="k-notice-tx"><b>${escH(title)}</b><span>${escH(msg.replace(/[\p{Extended_Pictographic}️]/gu, '').trim())}</span></span>
+    <span class="k-flow-acts">${actions.map(([tab, label]) =>
+      `<button type="button" data-kgo="${tab}">${label}</button>`).join('')}
+    <button type="button" class="k-flow-x" aria-label="Cerrar aviso">✕</button></span>`;
+  el.querySelector('.k-flow-x').addEventListener('click', () => el.remove());
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 9000);
+  pushEvent({ id: 'ev-' + title, icon: ic, tone: 'gold', dest: 'heroe',
+    title, sub: msg.replace(/[\p{Extended_Pictographic}️]/gu, '').trim(), tab: actions[0][0] });
+}
+window.addEventListener('kelo:toast', (e) => { flowBanner(e.detail?.msg || ''); loadAgg(true); });
+window.addEventListener('kelo:produced', () => loadAgg(true));
+window.addEventListener('kelo:screen', () => { paintHud(); loadAgg(); });
+window.addEventListener('kelo:api', (e) => {
+  paintHud();
+  if (!/\/profile$|\/config$/.test(e.detail?.path || '')) loadAgg(true);
+});
+
+// ---------- Lugares con escena (tira compacta por destino) ----------
+const SCENES = {
+  mochila: ['backpack', 'Armería', 'Tu equipo ganado jugando, marco a marco'],
+  forja: ['hammer', 'Forja del barrio', 'Yunque caliente: cada piedra es una apuesta'],
+  tienda: ['gemshop', 'Vitrina de piedras', 'Solo piedras: el equipo no se compra'],
+  maestria: ['learn', 'Zona de Maestría', 'Escenas de tu día, palabras que se quedan'],
+  tablero: ['constellation', 'Tablero de destino', '721 estrellas sobre la ciudad'],
+  mercado: ['market', 'Plaza del mercado', 'Puestos de palabras: oferta y demanda reales'],
+  clan: ['banner', 'Sala del clan', 'Estandarte, reliquias y tu gente'],
+  corona: ['crown', 'Salón de la corona', 'La escalera de títulos de la temporada'],
+  tops: ['trophy', 'Salón de la fama', 'Seis formas de ser el mejor'],
+  equipo: ['castle', 'Mazmorras', 'Subway, bodega y torre: en equipo'],
+};
+function paintScene() {
+  const tab = currentTab();
+  const conf = SCENES[tab];
+  const scr = $('#screen');
+  if (!conf || !scr || scr.querySelector('.k-place-scene') || !prof()) return;
+  if (tab === 'clan' && !agg.clan?.clan && !scr.querySelector('.k-emblem-shield')) { /* fundar: su escena ya manda */ return; }
+  const el = document.createElement('div');
+  el.className = 'k-place-scene place-' + tab;
+  el.innerHTML = `${skylineSVG()}<span class="k-place-ic">${icon(conf[0])}</span>
+    <span class="k-place-tx"><b>${conf[1]}</b><span>${conf[2]}</span></span>`;
+  scr.prepend(el);
+}
+function enhanceR4() {
+  paintScene();
+  // R5 · modo inmersivo: combate y mapa sin rastreador ni subnav
+  const immersive = currentTab() === 'mundo' || Boolean($('#screen .f2-arena'));
+  document.body.classList.toggle('k-immersive', immersive);
+  // R5 · una cabecera por pantalla: si la escena de lugar ya titula,
+  // el h2 duplicado de la primera tarjeta se retira (queda la escena).
+  const scene = $('#screen .k-place-scene');
+  if (scene && !scene.dataset.kDedup) {
+    scene.dataset.kDedup = '1';
+    const sceneTitle = scene.querySelector('.k-place-tx b')?.textContent.trim().toLowerCase() || '';
+    const firstH2 = $$('#screen .rpg-card > h2').find((h) => !h.closest('.k-need-banner'));
+    if (firstH2) {
+      const t = firstH2.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+      const base = t.replace(/\s*\(\d+\)\s*$/, '');
+      if (sceneTitle.includes(base) || base.includes(sceneTitle)
+          || ['mochila', 'forja', 'tienda de piedras', 'clasificaciones'].includes(base)) {
+        const count = t.match(/\((\d+)\)/)?.[1];
+        if (count) scene.querySelector('.k-place-tx b')
+          ?.insertAdjacentHTML('beforeend', ` <span class="k-place-count">${count}</span>`);
+        firstH2.classList.add('k-dup-head');
+      }
+    }
+  }
+  // R5 · flujo producir: vender/donar entra en el pantallazo del feedback
+  const sellBtn = $('#exFeedback [data-action="sell-word"]');
+  if (sellBtn && !sellBtn.dataset.kSeen) {
+    sellBtn.dataset.kSeen = '1';
+    setTimeout(() => sellBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  }
+  // R5 · defensa ganada: banner de celebración legible, nivel venta (52)
+  $$('#screen .rpg-feedback.ok').forEach((fb) => {
+    if (fb.dataset.kCeleb || !/Reparaste|Defensa heroica/.test(fb.textContent)) return;
+    fb.dataset.kCeleb = '1';
+    fb.insertAdjacentHTML('beforebegin', `<div class="k-celebrate">${icon('shield')}
+      <span><b>¡Muralla reparada!</b><small>Tu inglés defendió el territorio.</small></span></div>`);
+  });
+  // Clan: necesidad visible con acción en un toque
+  const need = clanNeed();
+  const scr = $('#screen');
+  if (need && currentTab() === 'clan' && scr && !scr.querySelector('.k-need-banner')) {
+    const el = document.createElement('section');
+    el.className = 'rpg-card k-need-banner';
+    el.innerHTML = `<h2>${icon('banner')} Tu clan te necesita</h2>
+      <p class="rpg-hint">Ahora mismo ${escH(need.text)}.</p>
+      <div class="k-flow-row">
+        <button type="button" class="rpg-btn" data-kgo="clan" data-kscroll="${need.kind === 'gem' ? 'Expediciones' : 'Tesoro y donaciones'}">${icon(need.kind === 'gem' ? 'pickaxe' : 'word')} ${need.kind === 'gem' ? 'Expedición' : 'Donar'}</button>
+        <button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Producir</button>
+      </div>`;
+    scr.querySelector('.k-place-scene')?.after(el) || scr.prepend(el);
+  }
+  // Mundo: territorio bajo ataque, defensa directa
+  const atk = attackedTerritories()[0];
+  if (atk && currentTab() === 'mundo' && scr && !scr.querySelector('.k-need-banner')) {
+    const el = document.createElement('section');
+    el.className = 'rpg-card k-need-banner danger';
+    el.innerHTML = `<h2>${icon('swords')} ¡Atacan ${escH(atk.name)}!</h2>
+      <p class="rpg-hint">Vida del territorio: <b>${atk.hpPct}%</b>. Cada acierto en inglés repara la muralla.</p>
+      <button type="button" class="rpg-btn" data-kgo="mundo" data-kselector="[data-territory=&quot;${atk.id}&quot;]" data-kclick="1">${icon('shield')} Defender ahora</button>`;
+    scr.prepend(el);
+  }
+  // Inventario: tooltip nativo con la lectura completa de la pieza
+  $$('.rpg-item', scr || document).forEach((el) => {
+    if (!el.title) el.title = el.textContent.replace(/\s+/g, ' ').trim();
+  });
+}
+let enhanceQueued = false;
+new MutationObserver(() => {
+  if (enhanceQueued) return; enhanceQueued = true;
+  requestAnimationFrame(() => { enhanceQueued = false; enhanceR4(); });
+}).observe(document.body, { childList: true, subtree: true });
+paintHud();
+loadAgg();
+window.__keloVisual = { ...window.__keloVisual, goTab: goDest, sellWord,
+  openSheet: (name) => SHEETS[name]?.(), deriveNotices, deriveObjective,
+  dailyQuests, chainQuests, loadAgg };

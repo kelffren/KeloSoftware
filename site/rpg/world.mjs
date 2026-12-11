@@ -8,7 +8,7 @@
 // Contrato (lo integra rpg.mjs): screenMundo(ctx).
 // ============================================================================
 
-import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual4';
+import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual7';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const TREATY_NAME = { alianza: 'Alianza', coalicion: 'Coalición', confederacion: 'Confederación' };
@@ -24,6 +24,7 @@ export async function screenMundo(ctx) {
   let battle = null;    // batalla en curso {id, mode, exercise, territory}
   let feedback = '';
   let busy = false;
+  let zoom = 1;
 
   const world = () => data?.world;
   const selected = () => world()?.territories.find((t) => t.id === selectedId);
@@ -71,6 +72,20 @@ export async function screenMundo(ctx) {
     return CLAN_COLORS[hash % CLAN_COLORS.length];
   };
 
+  // R5: el zoom escala el territorio pintado desde el foco (atacado >
+  // seleccionado > capital), no solo ensancha la rejilla.
+  function zoomOrigin(w) {
+    const cols = w.map.cols || 8;
+    const rows = Math.max(1, Math.ceil(w.territories.length / cols));
+    const focus = w.territories.find((t) => t.mine && ((t.damageByClan || []).length || t.hpPct < 70))
+      || w.territories.find((t) => t.id === selectedId)
+      || w.territories.find((t) => t.capital) || w.territories[0];
+    const i = Math.max(0, w.territories.indexOf(focus));
+    const x = ((i % cols) + 0.5) / cols * 100;
+    const y = (Math.floor(i / cols) + 0.5) / rows * 100;
+    return `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+  }
+
   function mapHtml() {
     const w = world();
     const mineN = w.territories.filter((t) => t.mine).length;
@@ -81,16 +96,18 @@ export async function screenMundo(ctx) {
       const initial = t.ownerName ? t.ownerName.trim().charAt(0).toUpperCase() : '';
       const medallion = t.capital
         ? icon('crown', 'k-cap-big')
-        : initial
-          ? `<span class="k-medallion" aria-hidden="true">${esc(initial)}</span>`
-          : icon(KIND_SVG[t.kind] || 'map', 'k-cell-kind');
+        : icon(KIND_SVG[t.kind] || 'map', 'k-cell-kind')
+          + (initial ? `<span class="k-owner-seal" aria-hidden="true">${esc(initial)}</span>` : '');
       const resource = ['mina_rubi', 'mina_zafiro', 'mina_esmeralda'].includes(t.kind) && !t.capital && (t.ownerClanId || frontier)
         ? `<span class="k-cell-res" aria-hidden="true">${icon(KIND_SVG[t.kind])}</span>` : '';
+      const attacked = t.mine && ((t.damageByClan || []).length > 0 || t.hpPct < 70);
       return `
-      <button type="button" class="f6-cell${t.mine ? ' mine' : ''}${t.ally ? ' ally' : ''}${enemy ? ' enemy' : ''}${frontier ? ' frontier' : ''}${t.id === selectedId ? ' on' : ''}${t.capital ? ' capital' : ''}"
+      <button type="button" class="f6-cell${t.mine ? ' mine' : ''}${t.ally ? ' ally' : ''}${enemy ? ' enemy' : ''}${frontier ? ' frontier' : ''}${t.id === selectedId ? ' on' : ''}${t.capital ? ' capital' : ''}${attacked ? ' attacked' : ''}" data-kind="${esc(t.kindName || '')}"
         data-territory="${t.id}" aria-label="${esc(t.name)}${t.ownerName ? `, de ${esc(t.ownerName)}` : ', sin dueño'}${t.capital ? ', capital protegida' : ''}">
         ${medallion}${resource}
         ${frontier ? `<span class="k-cell-front" aria-hidden="true">${icon('swords')}</span>` : ''}
+        ${attacked ? `<span class="k-cell-attacked" aria-hidden="true">${icon('swords')}</span>` : ''}
+        <span class="k-cell-name" aria-hidden="true">${esc(t.name)}</span>
         <span class="f6-hpbar"><i style="width:${t.hpPct}%"></i></span>
       </button>`;
     }).join('');
@@ -99,7 +116,12 @@ export async function screenMundo(ctx) {
         <span class="vs" aria-hidden="true">⚔</span>
         <span class="enemy">${icon('blackflag')} Otro clan <b>${enemyN}</b></span>
         <span class="cap">${icon('crown')} Capital protegida</span></div>
-      <div class="f6-map" style="grid-template-columns:repeat(${w.map.cols},1fr)">${cells}</div>
+      <div class="k-map-tools" role="group" aria-label="Zoom del mapa">
+        <button type="button" data-zoom="1" class="${zoom === 1 ? 'on' : ''}">Territorio</button>
+        <button type="button" data-zoom="1.6" class="${zoom === 1.6 ? 'on' : ''}">Detalle</button>
+        <button type="button" data-zoom="2.3" class="${zoom === 2.3 ? 'on' : ''}">Zoom</button>
+      </div>
+      <div class="k-map-scroll k-zoom-${String(zoom).replace('.', '')}"><div class="f6-map" style="grid-template-columns:repeat(${w.map.cols},1fr);transform:scale(${zoom});transform-origin:${zoomOrigin(w)}">${cells}</div></div>
       <div class="k-legend">
         <span><i style="background:#12805C"></i> Tuyo</span>
         <span><i style="background:#2B5EA8"></i> Aliado</span>
@@ -126,7 +148,7 @@ export async function screenMundo(ctx) {
       .map(([r, n]) => `${r === 'gold' ? '🪙' : GEM_ICON[r]} ${n}`).join(' · ');
     const canAttack = w.myClan && !t.mine && !t.capital && t.frontier;
     const canDefend = w.myClan && t.mine && t.hp < t.maxHp;
-    return `<section class="rpg-card"><h2>${t.icon} ${esc(t.name)}</h2>
+    return `<section class="rpg-card k-territory-detail"><h2>${t.icon} ${esc(t.name)}</h2>
       <p class="rpg-hint">${esc(t.kindName)} · dueño: <b>${t.ownerName ? `${esc(t.ownerEmblem || '')} ${esc(t.ownerName)} [${esc(t.ownerTag)}]` : 'sin dueño'}</b>
       ${t.capital ? ' · 🏰 <b>capital protegida</b>' : ''}${t.ally ? ' · 🤝 aliado' : ''}</p>
       <div class="rpg-meter"><i style="width:${t.hpPct}%"></i></div>
@@ -289,7 +311,23 @@ export async function screenMundo(ctx) {
     root.querySelectorAll('[data-territory]').forEach((b) => b.addEventListener('click', () => {
       selectedId = b.dataset.territory;
       paint();
+      root.querySelector('.f6-actions')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }));
+    root.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+      zoom = Number(b.dataset.zoom) || 1;
+      paint();
+    }));
+    // R6: en zoom, una etiqueta que el borde recortaría no se muestra a
+    // medias; las visibles llevan el nombre completo, sin truncar.
+    requestAnimationFrame(() => {
+      const box = root.querySelector('.k-map-scroll')?.getBoundingClientRect();
+      if (!box) return;
+      root.querySelectorAll('.k-cell-name').forEach((n) => {
+        const r = n.getBoundingClientRect();
+        if (r.width && (r.left < box.left + 1 || r.right > box.right - 1
+          || r.top < box.top + 1 || r.bottom > box.bottom - 1)) n.classList.add('k-name-off');
+      });
+    });
     root.querySelectorAll('[data-war]').forEach((b) => b.addEventListener('click', async () => {
       const mode = b.dataset.war;
       const t = selected();
