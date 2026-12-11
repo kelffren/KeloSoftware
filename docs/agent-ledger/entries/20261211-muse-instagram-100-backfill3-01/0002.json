@@ -1,0 +1,45 @@
+{
+  "task": "20261211-muse-instagram-100-backfill3-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "seq": 2,
+  "version": 1,
+  "time": "2026-12-11T12:32:28Z",
+  "previous": "4181acdd1d6b74b990c9ee233d48418fae40d7123148bf6b84a44ac6adf8e750",
+  "branch": "agent/muse/instagram-100-backfill3-01",
+  "base": "f1a8900dc1506a9e429784219eed64c7abda48c7",
+  "summary": "Correccion segunda tanda backfill Instagram Comenta 100 lista: dedupe por respuesta publica propia via Graph antes de enviar, fallo de lectura no envia a ciegas; token-2 intacto; sin deploy ni disparo ni mensajes desde este agente",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "Disparo real 2026-12-11 ~07:30 ET documentado: sent 0, duplicates 0, failed 5 failureCodes -1, stoppedEarly, remaining 79; diagnostico: claims no sobrevivieron al reinicio/deploy (createSupabaseGateStore cae a memoria si tabla/env Supabase no operativa) y Meta rechaza segundo private reply al mismo comentario con -1; freno protegio la cuenta, token-2 liberado y valido",
+    "gate.mjs: hasOwnPublicReply GET /{comment-id}/replies?fields=id,username,from&limit=50 paginado tope 10 paginas antes de enviar a cada candidato; respuesta propia (from.id=igUserId o username/from.username=expectedUsername, isOwnPublicReply) cuenta duplicates, reinicia fallos consecutivos, salta sin enviar y siembra claims dm/public best-effort",
+    "Fallo o inconclusion al leer replies: no enviar a ciegas; replyCheckErrors + replyCheckErrorCodes en el resumen y en el texto en espanol, suma al freno de 5, sin reclamar claim (reintentable en otra tanda)",
+    "Ritmo 3 s entre intentos de envio (duplicados detectados por lectura no lo consumen); freno 5, failureCodes, maxSends, openers y hash token-2 intactos",
+    "Guia INSTAGRAM-100-GATE, mapa maestro y memoria operativa actualizados; tabla Supabase no verificable sin secretos (RLS sin politicas), dedupe persistente depende de ella y el marcador publico es el respaldo"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS",
+      "evidence": "42/42 PASS fetch mockeado: 35 previos + isOwnPublicReply id/username, duplicado salta sin DM y siembra claims, propia en segunda pagina, fallo de lectura no envia con replyCheckErrorCodes, mezcla duplicados+fallos -1 sin freno indebido, freno por 5 replyCheckErrors, token-2 intacto"
+    },
+    {
+      "command": "node --check src/instagram/gate.mjs",
+      "result": "PASS",
+      "evidence": "SYNTAX_OK"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-100-backfill2-01/0001"
+  ],
+  "next": "Merge; agente principal despliega en Render y re-dispara con el mismo token-2 + openers; vigilar duplicates de los ya contestados y sent sobre los que faltan; retirar hash en PR posterior"
+}

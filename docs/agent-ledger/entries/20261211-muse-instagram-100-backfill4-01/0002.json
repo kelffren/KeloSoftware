@@ -1,0 +1,45 @@
+{
+  "task": "20261211-muse-instagram-100-backfill4-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "seq": 2,
+  "version": 1,
+  "time": "2026-12-11T12:33:24Z",
+  "previous": "7184946fe62bc5b335b2572154d80f4fd365c9309201af614ceeeac2b71876a9",
+  "branch": "agent/muse/instagram-100-backfill3-01",
+  "base": "f1a8900dc1506a9e429784219eed64c7abda48c7",
+  "summary": "Registro local autoridad de verdad incorporado: skipAuthorIds salta ya-contestados sin replies ni envio y results por autor solo IDs para actualizar el registro; replies como red secundaria; token-2 intacto",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "gate.mjs: normalizeSkipAuthorIds (strings/numeros validados, recorte, dedupe, tope 500, invalido ignorado sin romper) y BACKFILL_SKIP_AUTHOR_IDS_CAP; engine.backfill acepta skipAuthorIds y esos autores cuentan duplicates sin consultar replies ni enviar ni sembrar claims",
+    "Resumen agrega results por autor procesado {authorId, commentId, status sent|duplicate|failed|skipped_reply_check_failed, failureCode?} solo IDs; logs solo llevan el conteo; no intentados por tope/freno no aparecen y siguen pendientes en el registro local",
+    "POST /instagram/backfill via token acepta skipAuthorIds opcional; token no se consume si sent 0 con replyCheckErrors (ademas de errors/failed)",
+    "Guia INSTAGRAM-100-GATE, mapa maestro y memoria operativa: registro local de Muse fuera del repo es la autoridad de verdad, Render ejecuta con la lista inyectada y devuelve results; primera corrida skip vacio y la red de replies detecta a los ya contestados"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS",
+      "evidence": "46/46 PASS fetch mockeado: 42 de la correccion dedupe + normalizeSkipAuthorIds, skip salta sin replies ni DM con results, results exactos sent/duplicate/failed/skipped_reply_check_failed solo IDs, POST skipAuthorIds/results e invalido no rompe"
+    },
+    {
+      "command": "node --check src/instagram/gate.mjs",
+      "result": "PASS",
+      "evidence": "SYNTAX_OK"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-100-backfill3-01/0001",
+    "20261211-muse-instagram-100-backfill2-01/0001"
+  ],
+  "next": "Merge; agente principal despliega en Render, dispara primera corrida con skipAuthorIds vacio + token-2 + openers y puebla el registro local con results"
+}
