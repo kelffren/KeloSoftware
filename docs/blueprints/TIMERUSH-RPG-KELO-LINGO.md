@@ -193,6 +193,78 @@ Parte 3 dictada (KELO World) + guía unificada del juego. Implementado:
   `supabase/migrations/20261211153000_rpg_society.sql`; sin aplicarla (y
   las de perfiles/economía) sociedad en memoria declarada.
 - Tests `tests/rpg-fase5a.test.mjs` + DOM real Chromium 390×844.
-Pendiente: Fase 5B KELO World (mapa de territorios, guerra semanal
-asincrónica, alianzas/traiciones/rendición/saqueo/honor/vasallaje,
-KELO CHRONICLES) e invocaciones/Short preparados.
+## Fase 5B · KELO World: mapa y guerra de clanes (2026-12-11, última fase)
+- Mapa mundial compartido persistente: rejilla 8×6 de territorios (minas de
+  rubí/zafiro/esmeralda 10/3/1 por hora, fortalezas, puertos, academias,
+  llanuras) con dueño, vida, producción también desconectado (acumulación
+  al consultar con tope) y capital de cada clan protegida e inconquistable.
+  Expansión solo desde fronteras propias. UI de mapa móvil 390×844.
+- Guerra semanal asincrónica todos contra todos: varios clanes al mismo
+  territorio, barra de vida con daño por clan visible, batallas de inglés
+  (dañar/defender/reparar) con bonus de reliquias y preparativos; daño
+  acumulativo persistente; cierre semanal con regen parcial — territorios
+  y reliquias permanecen.
+- Diplomacia: alianzas, coaliciones con reparto pactado previo,
+  confederaciones (defensa mutua, tesoro común opcional, independencia),
+  traiciones posibles y registradas públicamente, rendición negociada,
+  vasallaje con tributo de producción y rebelión.
+- Conquista + saqueo del 10% de UN recurso del tesoro (reliquias
+  protegidas, límite semanal anti-vaciado); tabla rendición vs destrucción
+  (bloqueo/producción 24/48 h, honor −50/−100, anuncio mundial); durante
+  la penalización se sigue aprendiendo/farmeando/defendiendo; ninguna
+  derrota borra progreso educativo.
+- Honor militar independiente del poder, bandera blanca 24 h tras
+  rendición, defensa heroica recompensada; KELO CHRONICLES por plantillas
+  sin IA; recompensas individuales y aportación de guerra para rangos;
+  preparativos como consumidor recurrente de palabras/piedras con
+  necesidad rotando por semana.
+- Motor `src/rpg/world.mjs`, rutas `/rpg-api/world*`, cliente
+  `site/rpg/world.mjs` + `fase6.css`, pestaña Mundo, cache-bust `rpg6`;
+  números en `config.world`. Migración
+  `supabase/migrations/20261211170000_rpg_world.sql`; sin aplicarla (ni
+  perfiles/economía/sociedad) el mundo vive en memoria declarado
+  `persistent:false`: un reinicio de Render reinicia mapa/tratados/
+  periódico, jamás el aprendizaje del jugador.
+- Tests `tests/rpg-fase5b.test.mjs` + DOM real Chromium 390×844.
+
+## Inventario final del blueprint (Partes 1+2+3)
+IMPLEMENTADO Y JUGABLE:
+- Parte 1: Coliseo PvP con atributos (techo +40%) y PvP normal en
+  igualdad; equipamiento 4 piezas × 6 calidades solo jugando; cofres en
+  lecciones abiertos con ejercicio; forja Vida/Defensa/Poder con reglas
+  del blueprint; oro/tienda solo de piedras; maestría 721 + Zona de
+  Maestría adaptativa + tablero destino; Equipment Score y 9 auras; jefes
+  de capítulo; QTE individuales y cooperativos; realeza por temporadas;
+  clasificaciones (6); PvP equipo 2v2/3v3; mazmorras cooperativas;
+  especializaciones por equipamiento; clanes completos; guerra de clanes
+  KELO World (mapa/diplomacia/saqueo/honor/vasallaje/periódico).
+- Parte 2: producción de unidades de las 721 por aciertos validados;
+  mercado bursátil con libro de órdenes respaldado y precios solo
+  oferta/demanda; árbol 9 niveles que consume unidades y exige dominio;
+  nivel general; desarrollo/edificios de clan con mantenimiento en
+  palabras; guerras como consumidor recurrente (preparativos);
+  realeza donando oro/palabras con bonificación sobre referencia;
+  contratos de abastecimiento con oro reservado; impuestos y motor de
+  supervisión económica con referencia anti-manipulación y ledger.
+- Parte 3: clanes con capital/líder/rangos/tesoro/reliquias/historial;
+  poder = maestría + reliquias; 5 reliquias × 3 caminos
+  rubí/zafiro/esmeralda; expediciones de farmeo con aportaciones; mapa
+  compartido con producción offline; guerra semanal asincrónica;
+  alianzas/coaliciones/confederaciones; traiciones públicas; rendición
+  negociada; saqueo 10% un recurso; consecuencias y honor; vasallaje y
+  rebeliones; KELO CHRONICLES; rangos recluta→comandante.
+SOLO PREPARADO (arquitectura lista, mecánica sin cerrar por diseño):
+- Posiciones Short con préstamo/garantías/liquidación (modelo y ledger
+  listos; sin mecánica definitiva, como mandó el blueprint).
+- Expansión a 3.000 palabras al ~nivel general 7 (umbral y arquitectura
+  preparados; contenido no desarrollado).
+- Invocación de jefes mundiales pagando palabras (coste de entrada
+  configurable y ledger listos desde mazmorras; evento mundial sin cerrar).
+PENDIENTE DE BALANCE / OPERACIÓN (no de código):
+- Balance matemático fino (probabilidades, precios, daño, producción,
+  honor) con jugadores reales: todo vive en `src/rpg/config.mjs`.
+- Financiación inicial del oro a escala: grifo actual = oro por estudiar
+  con topes; desagües = impuestos, consumos, donaciones.
+- Migraciones Supabase por aplicar (perfiles, economía, sociedad, mundo):
+  sin ellas todo el RPG declara `persistent:false` y un reinicio de
+  Render reinicia perfiles/mercado/clanes/mapa.

@@ -1027,3 +1027,11 @@ tarjetas, primera jugada guiada. Detalle en el blueprint V4.
 - Migración `20261211153000_rpg_society.sql`; sin aplicarla (ni perfiles/economía), sociedad en memoria declarada `persistent:false`.
 - Tests RPG 54/54 (fases 1-5A), QA DOM real Chromium 390×844 con API real local 10/10.
 - Ledger: `20261211-muse-timerush-rpg-fase5a-01`. Siguiente: Fase 5B mapa/guerra KELO World.
+
+## 2026-12-11 — TimeRush RPG Fase 5B: KELO World, mapa y guerra de clanes (Muse)
+- Última fase del blueprint completo (Partes 1+2+3) por orden permanente del fundador y su autorización de ejecutar el repo.
+- Mapa compartido 8×6 con producción offline y capitales protegidas; guerra semanal asincrónica todos contra todos con daño por clan; diplomacia completa (alianzas/coaliciones/confederaciones/traiciones públicas/rendición negociada/vasallaje/rebelión); conquista + saqueo 10% de un recurso con límite semanal; consecuencias rendición vs destrucción y honor con bandera blanca; KELO CHRONICLES por plantillas; preparativos de guerra como consumidor de palabras/piedras. Ninguna derrota borra progreso educativo.
+- Migración `20261211170000_rpg_world.sql`; sin aplicarla (ni perfiles/economía/sociedad), mundo en memoria declarado `persistent:false`.
+- Inventario final del blueprint en `docs/blueprints/TIMERUSH-RPG-KELO-LINGO.md`: implementado todo salvo Short, expansión 3.000 palabras e invocaciones mundiales (preparados) y balance/migraciones pendientes.
+- Tests RPG 63/63 (fases 1-5B), QA DOM real Chromium 390×844 con API real local.
+- Ledger: `20261211-muse-timerush-rpg-fase5b-01`. Siguiente: producción, integración, equilibrio, UX y lanzamiento (etapa cerrada de mecánicas nuevas).

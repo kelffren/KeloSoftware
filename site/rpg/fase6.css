@@ -1,0 +1,53 @@
+/* KELO World · Fase 5B · mapa y guerra de clanes (móvil primero, 390px) */
+.f6-root { display: grid; gap: 12px; }
+.f6-map {
+  display: grid; gap: 4px; width: 100%;
+}
+.f6-cell {
+  display: grid; place-items: center; gap: 1px;
+  aspect-ratio: 1; min-width: 0; padding: 3px 1px;
+  border-radius: 9px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.05); color: inherit; font: inherit;
+  cursor: pointer;
+}
+.f6-cell.mine { background: rgba(63,174,90,.28); border-color: rgba(63,174,90,.7); }
+.f6-cell.ally { background: rgba(47,127,224,.28); border-color: rgba(47,127,224,.7); }
+.f6-cell.capital { border-style: double; border-width: 3px; }
+.f6-cell.on { outline: 2px solid #ffd46a; outline-offset: 1px; }
+.f6-ic { font-size: 15px; line-height: 1; }
+.f6-owner { font-size: 12px; line-height: 1; min-height: 12px; }
+.f6-hpbar {
+  display: block; width: 88%; height: 4px; border-radius: 3px;
+  background: rgba(0,0,0,.35); overflow: hidden;
+}
+.f6-hpbar i { display: block; height: 100%; background: #3fae5a; }
+.f6-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  width: 100%; text-align: left; padding: 10px 12px; margin: 6px 0;
+  border-radius: 12px; border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05); color: inherit; font: inherit;
+}
+.f6-row > span:first-child { flex: 1 1 200px; }
+.f6-row small { display: block; opacity: .78; margin-top: 2px; }
+.f6-mini {
+  border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer;
+  background: rgba(255,212,106,.18); color: inherit; font: inherit; font-weight: 700;
+}
+.f6-mini.danger { background: rgba(224,47,78,.22); }
+.f6-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.f6-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.f6-actions .rpg-btn { flex: 1 1 150px; }
+.f6-form { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; align-items: stretch; }
+.f6-form > .rpg-input { flex: 1 1 130px; }
+.f6-form .f6-qty { flex: 0 1 80px; }
+.f6-form .rpg-btn { flex: 1 1 170px; margin: 8px 0; }
+.f6-prompt { font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
+.f6-opts { display: grid; gap: 8px; margin-top: 10px; }
+.f6-opt { text-align: left; overflow-wrap: anywhere; }
+.f6-news {
+  border-left: 3px solid #ffd46a; padding: 6px 10px; margin: 10px 0;
+  background: rgba(255,255,255,.04); border-radius: 0 10px 10px 0;
+}
+.f6-news h3 { margin: 2px 0; }
+.f6-news p { margin: 4px 0; overflow-wrap: anywhere; }
+.f6-news small { opacity: .7; }

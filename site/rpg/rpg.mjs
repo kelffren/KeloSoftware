@@ -6,11 +6,12 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=rpg5';
-import { screenJefes } from './boss-ui.mjs?v=rpg5';
-import { screenEquipo } from './coop-ui.mjs?v=rpg5';
-import { screenMercado } from './market.mjs?v=rpg5';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=rpg5';
+import { screenTablero } from './board.mjs?v=rpg6';
+import { screenJefes } from './boss-ui.mjs?v=rpg6';
+import { screenEquipo } from './coop-ui.mjs?v=rpg6';
+import { screenMercado } from './market.mjs?v=rpg6';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=rpg6';
+import { screenMundo } from './world.mjs?v=rpg6';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const params = new URLSearchParams(location.search);
@@ -294,6 +295,7 @@ const SCREENS = {
   clan: () => screenClan(ctx),
   corona: () => screenCorona(ctx),
   tops: () => screenTops(ctx),
+  mundo: () => screenMundo(ctx),
 };
 
 async function paint() {

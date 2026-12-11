@@ -50,6 +50,10 @@
 //   POST /rpg-api/expedition/start|answer → farmear rubí/zafiro/esmeralda
 //   GET  /rpg-api/royalty · POST /royalty/donate-gold|donate-words
 //   GET  /rpg-api/rankings               → seis clasificaciones
+//   GET  /rpg-api/world                  → mapa/guerra/diplomacia/periódico (5B)
+//   POST /rpg-api/world/battle/start|answer · /world/claim · /world/loot
+//   POST /rpg-api/world/treaty/propose|answer|break · /world/surrender
+//   POST /rpg-api/world/vassal/propose|rebel · /world/prep
 // ============================================================================
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -80,6 +84,11 @@ import {
   donateRoyaltyWords, royaltyView, rankings,
 } from './society.mjs';
 // Currículo real de KeloLingo: los jefes solo preguntan lo estudiado en su unidad.
+import {
+  createWorld, worldView, startWarBattle, answerWarBattle, claimProduction,
+  claimLoot, proposeTreaty, answerOffer, breakTreaty, offerSurrender,
+  proposeVassalage, rebel, donateWarPrep,
+} from './world.mjs';
 import { CURRICULUM } from '../../site/lingo/content.mjs';
 import WORDS from './words.json' with { type: 'json' };
 
@@ -110,6 +119,10 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
   // Fase 5A: sociedad (clanes/reliquias/realeza) en memoria hasta aplicar
   // la migración SQL de sociedad; persistent:false lo declara.
   const society = createSociety();
+  // Fase 5B: KELO World (mapa/guerra/diplomacia) en memoria hasta aplicar
+  // la migración SQL del mundo; persistent:false lo declara. Sin ella, un
+  // reinicio de Render reinicia mapa/tratados/periódico (no el aprendizaje).
+  const world = createWorld({ now: now() });
   const profilesMap = () => new Map([...records.values()].map((r) => [r.profile.id, r.profile]));
   const rankOfWord = (text) => WORDS.find((w) => norm(w.word) === norm(text))?.rank;
   /** Producción Fase 4 desde un acierto ya validado por el servidor. */
@@ -202,6 +215,10 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
       ranks: C.society.ranks, rankNames: C.society.rankNames,
     },
     royalty: { titles: C.royalty.titles, seasonDays: C.royalty.seasonDays, wordBonus: C.royalty.wordBonus },
+    world: {
+      territoryKinds: C.world.territoryKinds, lootPct: C.world.loot.pct,
+      consequences: C.world.consequences, diplomacy: C.world.diplomacy,
+    },
     economy: {
       taxRate: C.economy.market.taxRate,
       contractMinQty: C.economy.market.contractMinQty,
@@ -624,6 +641,63 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
   app.get('/rpg-api/rankings', societyMutate((p) => ({
     rankings: rankings(society, profilesMap(), p.id, { now: now() }),
   })));
+
+
+  // --- KELO World: mapa, guerra semanal y diplomacia (Fase 5B) ------------
+  // Guerra asincrónica todos contra todos; daño/saqueo/tratados validados
+  // en servidor. Ninguna derrota toca el progreso educativo del jugador.
+  const worldMutate = (fn) => route(async (req) => {
+    const rec = await recordFor(bearer(req));
+    if (!rec) throw new RpgError('sin_perfil', 401, 'Tu personaje no se encontró. Crea uno nuevo desde la pantalla RPG.');
+    ensureSociety(rec.profile);
+    const out = fn(rec.profile, req);
+    for (const r of records.values()) await persist(r);
+    return {
+      ...out,
+      world: worldView(world, society, rec.profile, profilesMap(), { now: now() }),
+      profile: profileView(rec.profile),
+      persistent,
+    };
+  });
+
+  app.get('/rpg-api/world', worldMutate(() => ({})));
+  app.post('/rpg-api/world/battle/start', worldMutate((p, req) => (
+    startWarBattle(world, society, WORDS, p, req.body || {}, { rng, now: now() })
+  )));
+  app.post('/rpg-api/world/battle/answer', worldMutate((p, req) => {
+    const out = answerWarBattle(world, society, p, req.body || {}, { market, now: now() });
+    if (out.correct) {
+      out.production = produce(p, out.rank, Math.max(out.points, 0.5), 'maestria');
+    }
+    return { result: out };
+  }));
+  app.post('/rpg-api/world/claim', worldMutate((p, req) => (
+    claimProduction(world, society, p, req.body || {}, { now: now() })
+  )));
+  app.post('/rpg-api/world/loot', worldMutate((p, req) => (
+    claimLoot(world, society, p, req.body || {}, { now: now() })
+  )));
+  app.post('/rpg-api/world/treaty/propose', worldMutate((p, req) => (
+    proposeTreaty(world, society, p, req.body || {}, { now: now() })
+  )));
+  app.post('/rpg-api/world/treaty/answer', worldMutate((p, req) => (
+    answerOffer(world, society, p, req.body || {}, { now: now() })
+  )));
+  app.post('/rpg-api/world/treaty/break', worldMutate((p, req) => (
+    breakTreaty(world, society, p, req.body || {}, { now: now() })
+  )));
+  app.post('/rpg-api/world/surrender', worldMutate((p, req) => (
+    offerSurrender(world, society, p, req.body || {}, { now: now() })
+  )));
+  app.post('/rpg-api/world/vassal/propose', worldMutate((p, req) => (
+    proposeVassalage(world, society, p, req.body || {}, { now: now() })
+  )));
+  app.post('/rpg-api/world/vassal/rebel', worldMutate((p) => (
+    rebel(world, society, p, { now: now() })
+  )));
+  app.post('/rpg-api/world/prep', worldMutate((p, req) => (
+    donateWarPrep(world, society, p, req.body || {}, { market, now: now() })
+  )));
 
 
   return {
