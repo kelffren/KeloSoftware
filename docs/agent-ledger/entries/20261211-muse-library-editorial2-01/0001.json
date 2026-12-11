@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "seq": 1,
+  "task": "20261211-muse-library-editorial2-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "time": "2026-12-11T11:29:50Z",
+  "previous": null,
+  "branch": "agent/muse/library-editorial2-01",
+  "base": "5f3a048b3d5bc6d7a76c2e7f8852740ff57517a1",
+  "summary": "Orden del fundador 06:28 ET con captura iPhone: al volver de WhatsApp, «Descargar mi libro» debe sobresalir marcado como protagonista y «Volver a la comunidad» bajar a secundario; subtítulo coherente en estado disponible; scroll suave a la descarga; ocultar CTA fijo «Quiero mi libro gratis» durante la confirmación. Marcador editorial-2 e import ?v=editorial2. Sistema editorial sobrio: sin neón, sin respiración infinita, un solo pulso suave",
+  "paths": [
+    "site/kelobiblioteca/entrega.mjs",
+    "site/kelobiblioteca/index.html",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-library-editorial-cache-01/0002",
+    "20261211-muse-library-editorial-01/0002"
+  ],
+  "next": "Implementar inversión de jerarquía, QA capturas 390 disponible/pendiente, PR, merge, blobs y Pages editorial-2"
+}
