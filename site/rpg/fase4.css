@@ -1,0 +1,44 @@
+/* KELO RPG · Fase 4 · Mercado de palabras (móvil primero, sin scroll horizontal) */
+.f4-root { display: grid; gap: 12px; }
+.f4-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  width: 100%; text-align: left; padding: 10px 12px; margin: 6px 0;
+  border-radius: 12px; border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05); color: inherit; font: inherit; cursor: pointer;
+}
+.f4-row.static { cursor: default; }
+.f4-word { font-weight: 700; }
+.f4-word small { font-weight: 400; opacity: .75; }
+.f4-meta { margin-left: auto; font-size: .9em; opacity: .9; }
+.f4-cancel {
+  border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer;
+  background: rgba(224,47,78,.2); color: inherit; font: inherit;
+}
+.f4-quote {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0;
+}
+.f4-quote div {
+  display: grid; gap: 2px; text-align: center; padding: 8px 2px;
+  border-radius: 10px; background: rgba(255,255,255,.06);
+}
+.f4-quote b { font-size: 1.05em; }
+.f4-quote small { font-size: .72em; opacity: .75; }
+.f4-chip {
+  display: inline-block; padding: 2px 8px; margin: 2px 0; border-radius: 999px;
+  background: rgba(255,255,255,.08); font-size: .85em;
+}
+.f4-book { display: grid; gap: 4px; margin: 8px 0; }
+.f4-book-row {
+  display: flex; gap: 10px; align-items: center; padding: 4px 10px;
+  border-radius: 8px; background: rgba(255,255,255,.04);
+}
+.f4-form { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.f4-form label { display: grid; gap: 4px; flex: 1 1 130px; font-size: .9em; }
+.f4-form .rpg-input { width: 100%; box-sizing: border-box; }
+.f4-form > .rpg-input { flex: 1 1 200px; }
+.f4-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.f4-actions .rpg-btn { flex: 1 1 140px; }
+@media (max-width: 430px) {
+  .f4-quote { grid-template-columns: repeat(3, 1fr); }
+  .f4-meta { margin-left: 0; }
+}

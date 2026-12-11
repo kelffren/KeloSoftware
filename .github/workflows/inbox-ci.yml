@@ -10,7 +10,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - run: node --test tests/computer-power.test.mjs tests/remote-p2p.test.mjs tests/ai-sales-coach.test.mjs tests/ai-stream-memory.test.mjs tests/agent-loop.test.mjs tests/ai-personal-connect.test.mjs tests/ai-browser-entry.test.mjs tests/api-vault.test.mjs tests/api-center-retry.test.mjs tests/tool-engine.test.mjs tests/tool-bridge.test.mjs tests/rpg.test.mjs tests/rpg-fase2.test.mjs tests/rpg-fase3.test.mjs
+      - run: node --test tests/computer-power.test.mjs tests/remote-p2p.test.mjs tests/ai-sales-coach.test.mjs tests/ai-stream-memory.test.mjs tests/agent-loop.test.mjs tests/ai-personal-connect.test.mjs tests/ai-browser-entry.test.mjs tests/api-vault.test.mjs tests/api-center-retry.test.mjs tests/tool-engine.test.mjs tests/tool-bridge.test.mjs tests/rpg.test.mjs tests/rpg-fase2.test.mjs tests/rpg-fase3.test.mjs tests/rpg-fase4.test.mjs
       - run: node --check server.mjs && node --check gateway/worker.mjs && node --check src/ai-gateway/sales-coach.mjs && node --check site/core/sales-coach.js && node --check site/core/kelo-ai-chat.js && node --check site/core/api-center.js && node --check src/ai-gateway/api-vault.mjs && node --check src/ai-gateway/tool-engine.mjs && node --check src/ai-gateway/tool-bridge.mjs
       - run: |
           npm start > /tmp/kelo.log 2>&1 &

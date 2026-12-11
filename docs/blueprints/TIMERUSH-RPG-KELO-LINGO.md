@@ -126,3 +126,41 @@ clasificaciones.
 - Tests `tests/rpg-fase3.test.mjs` + DOM real Chromium 390×844.
 Pendiente de fases siguientes: sociedad/economía (clanes con poder por
 maestría, realeza, clasificaciones, guerra preparada) y Parte 2 Economy.
+## Fase 4 — Economía de palabras (Parte 2 Economy & Mastery) ✅
+- Producción: cada acierto validado por el servidor (Zona de Maestría con
+  peso anti-farmeo, cofre, jefe, QTE, cooperativo) suma esfuerzo hacia
+  1 unidad comercializable de esa palabra; esfuerzo según dificultad
+  (banda NGSL), topes diarios anti-bot. Producible tras dominarla.
+- Inventario de palabras por jugador (721 tipos), buscable, con cotización
+  y valor estimado; pestaña Mercado en `site/rpg/` (cache-bust `rpg4`).
+- Mercado bursátil interno: libro de órdenes por palabra, cotización,
+  historial, volumen; precios SOLO oferta/demanda; compra respaldada por
+  oro reservado, venta por unidades reservadas; matching precio-tiempo a
+  precio del maker, servidor-autoritativo, sin crear oro ni palabras
+  (conservación testeada). Anti-wash y límites anti-bot.
+- Árbol de maestría 9 niveles por palabra: consume unidades de esa palabra
+  (coste exponencial configurable), exige dominio lingüístico demostrado
+  (puntos + contextos), suma atributos permanentes dentro del techo
+  Coliseo +40%; tablero muestra nivel de árbol 0-9 por nodo; nivel
+  general de maestría y arquitectura de expansión a 3.000 (~nivel 7).
+- Contratos de abastecimiento: compras grandes con oro reservado y tablón
+  de demanda («qué se busca y a cuánto») como brújula de estudio.
+- Impuestos de venta configurables quemados (sumidero declarado);
+  cotización de referencia anti-manipulación (mediana ponderada por
+  volumen); motor de supervisión `economyHealth` + `GET /rpg-api/economy/health`;
+  ledger económico completo por jugador y mercado.
+- Circuito del oro: grifo = estudiar/jugar con topes; mercado solo lo
+  mueve; sumideros = piedras, corona, impuestos, consumo de palabras.
+  Economía 100% virtual, sin conversión a dinero real (declarado en UI).
+- Ganchos Fase 5 en `market.hooks`: consumo por clanes/edificios, realeza
+  (oro directo / palabras × bonificación sobre referencia), guerras,
+  invocaciones y Short preparado (apagado, sin mecánica cerrada).
+- Motor `src/rpg/economy.mjs`, rutas `/rpg-api/market*`, `/rpg-api/tree/*`,
+  `/rpg-api/economy/health`; números en `config.economy`.
+- Migración `supabase/migrations/20261211140000_rpg_economy.sql` (órdenes,
+  operaciones, ledger). Límite honesto: sin aplicar las migraciones el
+  mercado vive en memoria y se reinicia con el servidor (`persistent:false`
+  y aviso en UI).
+- Tests `tests/rpg-fase4.test.mjs` + DOM real Chromium 390×844.
+Pendiente: Fase 5 sociedad (clanes/edificios, realeza, clasificaciones,
+guerra preparada, invocaciones) y Parte 3 del blueprint por dictar.

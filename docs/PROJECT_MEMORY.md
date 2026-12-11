@@ -1013,3 +1013,10 @@ tarjetas, primera jugada guiada. Detalle en el blueprint V4.
 - 2v2/3v3 normal y Coliseo (techo +40%) con código de invitación, objetivos, curar/proteger/revivir por ejercicio, ataque coordinado, bots; mazmorras de grupo con 3 jefes de fases y equipamiento exclusivo; especialización por equipamiento sin clases fijas; QTE cooperativos de rescate e interrupción del devastador.
 - Ganchos Parte 2 Economy: coste de entrada configurable (hoy 0) y ledger de recompensas por perfil. Sin mercado en esta fase.
 - Ledger: `20261211-muse-timerush-rpg-fase3-01`.
+
+## 2026-12-11 — TimeRush RPG Fase 4: economía de palabras (Muse)
+- Orden permanente del fundador 13:12 ET (implementar todo el blueprint) + Parte 2 Economy & Mastery dictada 13:46 ET; queda Parte 3 por dictar.
+- Producción de unidades de las 721 por aciertos validados (maestría/cofre/jefe/QTE/coop) con anti-farmeo y topes; inventario buscable; mercado bursátil con libro de órdenes respaldado, matching sin crear oro/palabras, impuesto 5% quemado, anti-wash/anti-bot y referencia anti-manipulación; árbol 9 niveles que consume unidades y exige dominio; contratos de abastecimiento y tablón de demanda; salud económica y ledger completo; ganchos Fase 5 (clanes/realeza/guerras/Short preparado).
+- Migración `20261211140000_rpg_economy.sql`; sin aplicarla (y la de perfiles), mercado en memoria declarado `persistent:false` con aviso en UI.
+- Tests RPG 45/45 (fases 1-4), QA DOM real Chromium 390×844 con API real local 12/12.
+- Ledger: `20261211-muse-timerush-rpg-fase4-01`.
