@@ -804,3 +804,11 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: alumno del curso serio (retención del Ep.1 y credibilidad premium de la oferta); coste $0 (SVG en código, sin assets pesados). Constitucional: sin cambio de acceso/precio.
 - Prueba: suite 47/47; Chromium 390×844 Ep.1 completo con capturas y geometría (sin truncado, burbuja bajo el encuadre, overflow 0, errores 0). Auditoría 7 en docs/GANAR-MAS-AUDITORIA.md. Cache-bust `escena-premium-1`.
 - Próximo paso: merge PR #238, verificar Pages y veredicto del fundador en iPhone.
+
+
+## 2026-12-11 — KELO Library: rediseño editorial de la entrega (Muse)
+- Especificación completa del fundador (00:02 ET) sustituye la dirección apple-3 (tarjeta oscura/respiración/brillos): sistema claro cálido #F8F7F4, verde institucional #174C39 estratégico, serif editorial (Cormorant Garamond ya cargada) + Inter, progreso Registro→Comunidad→Descarga, portada original 220px, botón sólido 56px «Unirme a la comunidad», descarga gris cálida con candado, sin animaciones infinitas. Marcador `kelo-library-editorial-1`, solo UI en `site/kelobiblioteca/entrega.mjs`.
+- Honestidad del mecanismo: no hay verificación de membresía de WhatsApp; el desbloqueo real sigue siendo tocar unirse y volver (sessionStorage) y el copy lo explica sin simular comprobación. Fila «Tu registro se ha completado» solo cuando el registro se guardó (backend o Supabase; no en cola local ni enlace de correo).
+- Comprador/valor/KPI: lector del libro gratuito (confianza editorial = más uniones a la comunidad y descargas completadas); coste $0, sin dependencias nuevas. Constitucional: libro y comunidad gratuitos, sin cambio de acceso/precio.
+- Prueba: `node --check` OK; Chromium 320/375/390/430/768/1440 pendiente + 390 disponible y nombre largo, capturas revisadas una a una con portada cargando; etiqueta del botón en dos líneas solo a 320px.
+- Próximo paso: merge, verificar Pages sirviendo editorial-1 y veredicto del fundador en iPhone.
