@@ -6,7 +6,7 @@
   "seq": 2,
   "version": 1,
   "time": "2026-12-11T12:32:28Z",
-  "previous": "9766d7804b31ffea00a18fef13c223d437033c0165fe2569ca5092b69dc1ef7c",
+  "previous": "4181acdd1d6b74b990c9ee233d48418fae40d7123148bf6b84a44ac6adf8e750",
   "branch": "agent/muse/instagram-100-backfill3-01",
   "base": "f1a8900dc1506a9e429784219eed64c7abda48c7",
   "summary": "Correccion segunda tanda backfill Instagram Comenta 100 lista: dedupe por respuesta publica propia via Graph antes de enviar, fallo de lectura no envia a ciegas; token-2 intacto; sin deploy ni disparo ni mensajes desde este agente",
@@ -39,7 +39,7 @@
   ],
   "blockers": [],
   "related": [
-    "20261211-muse-instagram-100-backfill2-01"
+    "20261211-muse-instagram-100-backfill2-01/0001"
   ],
   "next": "Merge; agente principal despliega en Render y re-dispara con el mismo token-2 + openers; vigilar duplicates de los ya contestados y sent sobre los que faltan; retirar hash en PR posterior"
 }

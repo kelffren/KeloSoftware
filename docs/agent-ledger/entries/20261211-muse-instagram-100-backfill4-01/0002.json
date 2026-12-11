@@ -6,7 +6,7 @@
   "seq": 2,
   "version": 1,
   "time": "2026-12-11T12:33:24Z",
-  "previous": "0cf6ec5d840dce029696f8bcf3855768183e49c2778728247efeee4b5831a00d",
+  "previous": "7184946fe62bc5b335b2572154d80f4fd365c9309201af614ceeeac2b71876a9",
   "branch": "agent/muse/instagram-100-backfill3-01",
   "base": "f1a8900dc1506a9e429784219eed64c7abda48c7",
   "summary": "Registro local autoridad de verdad incorporado: skipAuthorIds salta ya-contestados sin replies ni envio y results por autor solo IDs para actualizar el registro; replies como red secundaria; token-2 intacto",
@@ -38,8 +38,8 @@
   ],
   "blockers": [],
   "related": [
-    "20261211-muse-instagram-100-backfill3-01",
-    "20261211-muse-instagram-100-backfill2-01"
+    "20261211-muse-instagram-100-backfill3-01/0001",
+    "20261211-muse-instagram-100-backfill2-01/0001"
   ],
   "next": "Merge; agente principal despliega en Render, dispara primera corrida con skipAuthorIds vacio + token-2 + openers y puebla el registro local con results"
 }

@@ -22,8 +22,8 @@
   "tests": [],
   "blockers": [],
   "related": [
-    "20261211-muse-instagram-100-backfill3-01",
-    "20261211-muse-instagram-100-backfill2-01"
+    "20261211-muse-instagram-100-backfill3-01/0001",
+    "20261211-muse-instagram-100-backfill2-01/0001"
   ],
   "next": "Implementar skipAuthorIds + results con tests mockeados; sin tocar registro local ni candidates/openers/token; sin deploy ni disparo desde este agente"
 }
