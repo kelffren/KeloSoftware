@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "task": "20261211-muse-instagram-preguntas-obvias-01",
+  "seq": 1,
+  "time": "2026-12-11T13:50:24Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/instagram-preguntas-obvias-01",
+  "base": "c0f66a302875e99f21d58d3353f33c8b3013b30d",
+  "summary": "Preguntas imposibles de no responder en la biblioteca Instagram: binarias/obvias, nivel con peso mayor para segmentar libro avanzado, continuidad por respuesta tipica. Orden del fundador 2026-12-11 08:47 ET. Sin deploy.",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Reescribir banco de preguntas, continuidad y tests; PR y merge sin deploy."
+}

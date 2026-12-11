@@ -1187,7 +1187,8 @@ import {
   TOTAL_CONTINUACIONES, contieneFraseProhibida, contieneFraseFolleto,
   contieneFraseProfesional, REACCIONES_PAIS, MOTIVOS, OFICIOS, DIFICULTADES,
   NIVELES, CIERRES_CONVERSACION, RESPUESTAS_ROBOT, RESPUESTAS_GENERALES,
-  PLANTILLAS_PUBLICAS, crearRotador, continuidad,
+  PLANTILLAS_PUBLICAS, crearRotador, continuidad, PREGUNTAS_DEBILES,
+  esPreguntaDebil, PESO_POR_CATEGORIA, PREGUNTAS_PONDERADAS,
   estadoInicial, rellenar, simular, MAX_TURNOS_CONTINUIDAD,
 } from '../src/instagram/mensajes.mjs';
 
@@ -1196,8 +1197,8 @@ test('humanizar: biblioteca con conteos mínimos y categorías de preguntas', ()
   assert.ok(MENSAJES_BIENVENIDA_DM.length >= 50, 'bienvenida ' + MENSAJES_BIENVENIDA_DM.length);
   assert.ok(PREGUNTAS.length >= 50, 'preguntas ' + PREGUNTAS.length);
   assert.ok(TOTAL_CONTINUACIONES >= 50, 'continuaciones ' + TOTAL_CONTINUACIONES);
-  for (const categoria of ['conocernos', 'suenos', 'dificultades', 'amistad']) {
-    assert.ok(PREGUNTAS_POR_CATEGORIA[categoria].length >= 10, categoria);
+  for (const categoria of ['nivel', 'pais', 'donde_vives', 'motivo', 'entender_hablar', 'verguenza', 'tiempo', 'con_quien']) {
+    assert.ok(PREGUNTAS_POR_CATEGORIA[categoria].length >= 5, categoria);
   }
 });
 
@@ -1251,7 +1252,7 @@ test('humanizar: continuidad Colombia → trabajo → restaurante con frase úti
   let paso = continuidad('Soy de Colombia', estado); estado = paso.estado;
   assert.match(paso.respuesta, /Colombia/);
   assert.match(paso.respuesta, /🇨🇴/);
-  assert.match(paso.respuesta, /trabajo/);
+  assert.match(paso.respuesta, /vives aqui o en tu pais\?/);
   paso = continuidad('Por trabajo', estado); estado = paso.estado;
   assert.match(paso.respuesta, /en que trabajas\?/i);
   paso = continuidad('Trabajo en un restaurante', estado); estado = paso.estado;
@@ -1397,4 +1398,46 @@ test('tono humano: ninguna apertura domina; moldes variados', () => {
   const moldes = new Set([1, 2, 3].map((i) =>
     rotador.respuestaPublica({ nombre: 'Ana', mediaId: 'reel-z', personaId: 'pz' + i, seed: 'cz' + i }).molde));
   assert.equal(moldes.size, 3);
+});
+
+test('preguntas obvias: ninguna débil y la de nivel es la que más sale', () => {
+  for (const pregunta of PREGUNTAS) {
+    assert.ok(!esPreguntaDebil(pregunta.texto), pregunta.texto);
+    assert.ok(pregunta.texto.length <= 65, pregunta.texto);
+  }
+  assert.ok(esPreguntaDebil('me estas viendo del trabajo o de la casa?'));
+  assert.ok(esPreguntaDebil('que es lo que mas extrañas de tu tierra?'));
+  assert.ok(PREGUNTAS.some((p) => p.texto.includes('empezando a hablar ingles o ya tienes experiencia')));
+  assert.ok(PESO_POR_CATEGORIA.nivel > 1);
+  const deNivel = PREGUNTAS_PONDERADAS.filter((i) => PREGUNTAS[i].categoria === 'nivel').length;
+  assert.ok(deNivel / PREGUNTAS_PONDERADAS.length >= 0.4,
+    'nivel en rotación: ' + Math.round(100 * deNivel / PREGUNTAS_PONDERADAS.length) + '%');
+  // En públicas seguidas de personas distintas, nivel es la categoría más frecuente.
+  const rotador = crearRotador();
+  const conteo = {};
+  for (let i = 0; i < 60; i++) {
+    const r = rotador.respuestaPublica({ nombre: 'Ana', mediaId: 'post-' + i, personaId: 'pp' + i, seed: 'semilla-' + i });
+    conteo[r.categoria] = (conteo[r.categoria] || 0) + 1;
+  }
+  const mayor = Object.entries(conteo).sort((a, b) => b[1] - a[1])[0];
+  assert.equal(mayor[0], 'nivel', JSON.stringify(conteo));
+});
+
+test('preguntas obvias: continuidad por respuesta típica, avanzado incluido', () => {
+  const avanzado = continuidad('ya tengo experiencia', estadoInicial());
+  assert.match(avanzado.respuesta, /avanzados te lo apartamos/);
+  assert.match(avanzado.respuesta, /quieres mejorar\?/);
+  assert.ok(!/https?:/.test(avanzado.respuesta), 'sin link inventado');
+  const cero = continuidad('estoy empezando de cero', estadoInicial());
+  assert.match(cero.respuesta, /i need/);
+  const enSuPais = continuidad('todavia en mi pais', estadoInicial());
+  assert.match(enSuPais.respuesta, /trabajo o para viajar\?/);
+  const viaje = continuidad('para viajar', estadoInicial());
+  assert.match(viaje.respuesta, /a donde quieres viajar\?/);
+  const verguenza = continuidad('me da verguenza hablar', estadoInicial());
+  assert.match(verguenza.respuesta, /no pasa nada/);
+  for (const paso of [avanzado, cero, enSuPais, viaje, verguenza]) {
+    assert.ok(!contieneFraseProfesional(paso.respuesta), paso.respuesta);
+    assert.ok(!esPreguntaDebil(paso.respuesta), paso.respuesta);
+  }
 });

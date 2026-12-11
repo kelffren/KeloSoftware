@@ -12,6 +12,12 @@
  *   «ahí vamos», «jaja». Nada de academia ni de marketing.
  * - Emoji casi nunca en públicas, en DM solo de vez en cuando.
  * - Una sola pregunta por mensaje, como la haría un amigo.
+ * - REGLA DE PREGUNTAS (orden del fundador, 2026-12-11): preguntas
+ *   imposibles de NO responder. Obvias, generales, binarias o de
+ *   respuesta de 1-3 palabras, que todo el mundo puede contestar.
+ *   Lo que se busca es un comentario obligatorio de vuelta. La de
+ *   nivel (empezando o ya tienes experiencia) es la que más sale,
+ *   porque hay un libro para los que están más avanzados.
  *
  * Guía rápida (60 segundos):
  * - Este archivo es SOLO texto y reglas de conversación. Para cambiar
@@ -146,6 +152,41 @@ export function contieneFraseProfesional(texto) {
 }
 
 /**
+ * Preguntas débiles prohibidas (orden del fundador, 2026-12-11):
+ * nicho, emocionales o abstractas; nadie las responde. Solo entran
+ * preguntas obvias que todo el mundo puede contestar en 1-3 palabras.
+ */
+export const PREGUNTAS_DEBILES = [
+  'del trabajo o de la casa',
+  'viendo del trabajo',
+  'extrañas de tu tierra',
+  'extranas de tu tierra',
+  'hablemos por aqui pero en ingles',
+  'amanecieras hablando ingles',
+  'que cambiaria en tu vida',
+  'que pelicula verias',
+  'sin subtitulos',
+  'primera palabra que aprendiste',
+  'comida de tu tierra',
+  'que musica escuchas',
+  'sueño esperando',
+  'sueno esperando',
+  'aprendemos juntos o que',
+  'escoger el tema',
+  'en que ciudad estas',
+  'quien te metio',
+  'quieres estudiar algo',
+  'sorprender hablando ingles',
+  'como te vas a sentir',
+];
+
+/** ¿La pregunta es débil/nicho y nadie la va a responder? */
+export function esPreguntaDebil(texto) {
+  const limpio = normalizar(texto);
+  return PREGUNTAS_DEBILES.some((frase) => limpio.includes(normalizar(frase)));
+}
+
+/**
  * Primer nombre presentable desde el nombre visible; '' si no hay uno
  * claro. No se inventa: un username tipo «fan.01» no es un nombre.
  */
@@ -168,79 +209,95 @@ export function indiceDeterminista(seed, total) {
 }
 
 /**
- * Preguntas como las hace un amigo, por categoría. Habladas, cortas,
- * sin signo de apertura en casi todas. Máximo una por mensaje.
+ * Preguntas imposibles de NO responder (orden del fundador,
+ * 2026-12-11): obvias, generales, binarias o de 1-3 palabras.
+ * Todo el mundo tiene respuesta y se busca el comentario de vuelta.
+ * La categoría nivel pesa más en la rotación (PESO_POR_CATEGORIA)
+ * porque hay un libro para los que están más avanzados.
  */
 export const PREGUNTAS_POR_CATEGORIA = {
-  conocernos: [
+  nivel: [
+    'oye tu estas empezando a hablar ingles o ya tienes experiencia?',
+    'tu estas de cero o ya sabes algo de ingles?',
+    'estas empezando o ya hablas un poquito?',
+    'tu nivel es de cero o ya te defiendes?',
+    'oye estas empezando o ya tienes experiencia con el ingles?',
+    'de cero o ya sabes algo dime?',
+    'tu ya hablas algo o estas empezando ahora?',
+    'estas en cero o ya sabes un chin?',
+    'oye de cero o ya hablas algo dime?',
+    'tu sabes algo de ingles o nada todavia?',
+  ],
+  pais: [
     'oye de donde eres tú?',
-    'de donde me estas viendo?',
-    'dime algo como empezaste con el ingles?',
-    'en que ciudad estas ahora?',
-    'llevas mucho aqui o llegaste hace poco?',
-    'quien te metio en esto del ingles jaja?',
-    'estas aprendiendo solo o con alguien?',
-    'que es lo que mas extrañas de tu tierra?',
-    'y la comida de tu tierra la extrañas?',
-    'me estas viendo del trabajo o de la casa?',
-    'tus hijos ya hablan ingles?',
-    'que musica escuchas tú?',
-    'te acuerdas la primera palabra que aprendiste?',
-    'en tu familia alguien ya habla ingles?',
+    'de que pais eres tú?',
+    'dime algo de donde eres?',
+    'y tu de donde eres?',
+    'oye tu eres de donde?',
+    'de donde eres dime?',
+    'oye y tu pais cual es?',
   ],
-  suenos: [
-    'si mañana amanecieras hablando ingles que harias primero jaja?',
-    'a que pais quieres viajar hablando ingles?',
-    'que cambiaria en tu vida si hablaras ingles bien?',
-    'que trabajo quieres cuando ya hables ingles?',
-    'a quien quieres sorprender hablando ingles?',
-    'que es lo primero que quieres aprender a decir?',
-    'que pelicula verias en ingles sin subtitulos?',
-    'dime algo que quieres hacer cuando hables ingles?',
-    'que lugar de aqui quieres visitar?',
-    'quieres estudiar algo cuando sepas ingles?',
-    'con quien quieres hablar en ingles un dia?',
-    'como te vas a sentir cuando entiendas todo en el trabajo?',
-    'y tu para que quieres el ingles de verdad?',
-    'tienes algun sueño esperando por el ingles?',
+  donde_vives: [
+    'tu vives en estados unidos o en tu pais?',
+    'estas aqui en estados unidos o en tu pais?',
+    'vives aqui o todavia en tu pais?',
+    'oye tu estas aqui o en tu pais?',
+    'ya vives aqui o sigues en tu pais?',
+    'estas en estados unidos si o no?',
   ],
-  dificultades: [
-    'que es lo que mas te cuesta entender o hablar?',
-    'entiendes pero a la hora de hablar te trabas?',
-    'te da pena equivocarte hablando?',
-    'que palabra nunca te sale bien?',
-    'te pasa que entiendes todo y al responder te quedas en blanco?',
-    'que te cuesta mas escuchar o hablar?',
-    'hay alguna frase del trabajo que no sabes decir todavia?',
-    'cuanto llevas tratando de aprender?',
-    'tu estas empezando de cero o ya sabes un poquito?',
-    'que fue lo que mas te costo al principio?',
-    'te cuesta mas el ingles del trabajo o el de la calle?',
-    'hay algun sonido que no te sale?',
-    'prefieres videos cortitos o practicar hablando?',
-    'que tema quieres que te explique despacito?',
+  motivo: [
+    'lo quieres para el trabajo o para viajar?',
+    'el ingles es por trabajo o por gusto?',
+    'oye es para el trabajo o para tu familia?',
+    'lo necesitas para trabajar o para viajar?',
+    'es por el trabajo o porque quieres aprender?',
+    'para el trabajo o para viajar dime?',
+    'oye lo necesitas en el trabajo si o no?',
   ],
-  amistad: [
-    'aprendemos juntos o que?',
-    'que quieres que te enseñe en el proximo video?',
-    'practicamos una frase hoy o que?',
-    'quieres que te mande una frase nueva cada semana?',
-    'si practicas por aqui te corrijo quieres?',
-    'que frase quieres aprender esta semana?',
-    'me ayudas a escoger el tema del proximo video?',
-    'seguimos hablando por aqui mientras aprendes?',
-    'quieres que un dia hablemos por aqui pero en ingles jaja?',
-    'conoces mas gente aprendiendo igual que tú?',
-    'me cuentas cuando uses tu primera frase en la calle?',
-    'practicamos poquito a poco tu y yo?',
-    'dime algo te gusta aprender asi con videos cortitos?',
-    'y tu ya viste los otros videos o este es el primero?',
+  entender_hablar: [
+    'tu entiendes pero no hablas o ni entiendes todavia?',
+    'que te cuesta mas entender o hablar?',
+    'entiendes algo o todavia nada?',
+    'oye entiendes cuando te hablan si o no?',
+    'te cuesta mas hablar o entender dime?',
+    'cuando te hablan en ingles entiendes algo?',
+  ],
+  verguenza: [
+    'te da verguenza hablar ingles si o no?',
+    'oye te da pena hablar o no te da pena?',
+    'te da miedo equivocarte hablando?',
+    'hablas sin pena o te da verguenza?',
+    'te trabas por pena o por no saber?',
+  ],
+  tiempo: [
+    'cuanto tiempo llevas intentando aprender?',
+    'llevas mucho tratando o empezaste ahora?',
+    'oye llevas años en esto o empezaste hace poco?',
+    'cuanto llevas con el ingles dime?',
+    'empezaste ahora o llevas tiempo?',
+  ],
+  con_quien: [
+    'en tu trabajo hablas con gringos o no?',
+    'oye trabajas con gente que habla ingles?',
+    'en tu casa alguien habla ingles si o no?',
+    'tu hablas ingles con alguien o con nadie?',
+    'prefieres aprender hablando o escribiendo?',
+    'aprendes mejor escuchando o hablando dime?',
   ],
 };
 
-/** Lista plana de preguntas con su categoría (56). */
+/** Peso en la rotación: nivel sale mucho más, segmenta el libro. */
+export const PESO_POR_CATEGORIA = { nivel: 5 };
+
+/** Lista plana de preguntas con categoría y peso (52). */
 export const PREGUNTAS = Object.entries(PREGUNTAS_POR_CATEGORIA)
-  .flatMap(([categoria, textos]) => textos.map((texto) => ({ categoria, texto })));
+  .flatMap(([categoria, textos]) => textos.map((texto) => ({
+    categoria, texto, peso: PESO_POR_CATEGORIA[categoria] || 1,
+  })));
+
+/** Índices repetidos según peso, para elegir con la nivel primero. */
+export const PREGUNTAS_PONDERADAS = PREGUNTAS
+  .flatMap((pregunta, indice) => Array(pregunta.peso).fill(indice));
 
 /**
  * Moldes de respuesta pública (72), hablados y cortos. {nombre} =
@@ -351,7 +408,7 @@ export const CONFIRMACIONES_REGALO = [
  */
 export const RESPUESTAS_PUBLICAS = Array.from({ length: 144 }, (_, i) => {
   const molde = PLANTILLAS_PUBLICAS[i % PLANTILLAS_PUBLICAS.length];
-  const pregunta = PREGUNTAS[(i * 7) % PREGUNTAS.length].texto;
+  const pregunta = PREGUNTAS[PREGUNTAS_PONDERADAS[(i * 7) % PREGUNTAS_PONDERADAS.length]].texto;
   return molde.replace('{pregunta}', pregunta);
 });
 
@@ -466,7 +523,7 @@ export const ENTREGAS_REGALO = [
 export const MENSAJES_DESBLOQUEO_DM = Array.from({ length: 48 }, (_, i) => {
   const reaccion = CELEBRACIONES_DESBLOQUEO[i % CELEBRACIONES_DESBLOQUEO.length];
   const entrega = ENTREGAS_REGALO[(i * 3) % ENTREGAS_REGALO.length];
-  const conectores = ['oye dime algo ', 'mira dime algo ', 'oye ', '', 'dime algo ', 'y tu dime '];
+  const conectores = ['dime algo ', 'mira dime algo ', '', 'dime algo ', 'y tu dime ', ''];
   const conector = conectores[i % conectores.length];
   return `${reaccion} ${entrega} ${conector}{pregunta}`;
 });
@@ -530,10 +587,10 @@ export const PAISES = [
 
 /** Cuando dice su país: reaccionar simple y preguntar. */
 export const REACCIONES_PAIS = [
-  '{pais} que bueno {bandera} oye y lo quieres para el trabajo o porque te gusta?',
-  'ah mira de {pais} {bandera} y el ingles es por trabajo o por gusto?',
-  '{pais} mi gente {bandera} dime algo lo necesitas para el trabajo o es porque quieres?',
-  'de {pais} que bueno {bandera} y tu el ingles lo quieres por trabajo o porque te gusta?',
+  '{pais} mi gente {bandera} oye tu vives alla o aqui en estados unidos?',
+  'ah mira de {pais} {bandera} y tu estas aqui o todavia en tu pais?',
+  '{pais} que bueno {bandera} dime algo vives aqui o en tu pais?',
+  'de {pais} mi gente {bandera} oye estas de cero o ya sabes algo de ingles?',
 ];
 
 /** Motivos para aprender: simple y siguiente pregunta. */
@@ -614,12 +671,12 @@ export const DIFICULTADES = [
 
 /** Nivel declarado: cero o un poquito. */
 export const NIVELES = [
-  { claves: ['desde cero', 'cero', 'nada', 'no se nada', 'principiante'], tipo: 'cero',
+  { claves: ['experiencia', 'avanzado', 'avanzada', 'ya hablo', 'hablo ingles', 'ya se', 'ya sé', 'intermedio', 'me defiendo', 'ya tengo'], tipo: 'avanzado',
+    respuesta: 'ah ok tu ya tienes experiencia eso esta bien mira el libro que te mande es el de empezar y el de avanzados te lo apartamos oye que es lo que mas quieres mejorar?' },
+  { claves: ['desde cero', 'cero', 'nada', 'no se nada', 'principiante', 'empezando', 'empece ahora', 'empecé ahora'], tipo: 'cero',
     respuesta: 'perfecto de cero empezamos bien mira tu primera i need eso es yo necesito i need water i need help la dices conmigo?' },
   { claves: ['un poquito', 'un poco', 'algo', 'basico', 'mas o menos', 'un chin'], tipo: 'un poco',
     respuesta: 'eso ya es ventaja con practica diaria te sueltas rapido ya veras que frase quieres aprender esta semana?' },
-  { claves: ['intermedio', 'me defiendo', 'ya hablo algo'], tipo: 'intermedio',
-    respuesta: 'ah bueno ya te defiendes ahora es confianza y palabras de tu vida real donde sientes que te trabas?' },
 ];
 
 /** Cierre tras el máximo de turnos: simple, sin insistir. */
@@ -641,14 +698,14 @@ export const RESPUESTAS_ROBOT = [
 
 /** Si el texto no encaja en ninguna regla: simple y pregunta fácil. */
 export const RESPUESTAS_GENERALES = [
-  'oye dime algo de donde eres tú?',
-  'que bueno que me escribas estas de cero o ya sabes un poquito?',
-  'te leo que es lo que mas te cuesta del ingles?',
-  'oye desde donde me estas viendo?',
-  'que bueno tenerte por aqui aprendemos juntos o que?',
-  'dime algo si mañana amanecieras hablando ingles que harias primero jaja?',
-  'te leo con calma cuanto llevas tratando de aprender?',
-  'oye que quieres que te enseñe en el proximo video?',
+  'oye tu estas empezando a hablar ingles o ya tienes experiencia?',
+  'dime algo de donde eres tú?',
+  'tu vives en estados unidos o en tu pais?',
+  'lo quieres para el trabajo o para viajar?',
+  'tu entiendes pero no hablas o ni entiendes todavia?',
+  'te da verguenza hablar ingles si o no?',
+  'cuanto tiempo llevas intentando aprender?',
+  'en tu trabajo hablas con gringos o no?',
 ];
 
 /** Total de continuaciones disponibles. */
@@ -702,6 +759,7 @@ export function rellenar(plantilla, { nombre = '', conexion = '', link = '', pre
 export function crearRotador() {
   const moldesPorMedia = new Map(); // mediaId -> Set de índices de molde
   const preguntasPorPersona = new Map(); // personaId -> Set de índices
+  const preguntasPorMedia = new Map(); // mediaId -> Set de índices
 
   function elegirIndice(seed, total, usados) {
     let indice = indiceDeterminista(seed, total);
@@ -713,9 +771,15 @@ export function crearRotador() {
 
   return {
     /** Pregunta no repetida para esta persona, determinista por seed. */
-    elegirPregunta(personaId, seed) {
+    elegirPregunta(personaId, seed, excluir = null) {
       const usadas = preguntasPorPersona.get(String(personaId)) || new Set();
-      const indice = elegirIndice(seed, PREGUNTAS.length, usadas);
+      // Ponderada: la de nivel sale mucho más (segmenta el libro).
+      let indice = PREGUNTAS_PONDERADAS[
+        indiceDeterminista(seed, PREGUNTAS_PONDERADAS.length)];
+      for (let intento = 0; intento < PREGUNTAS.length
+        && (usadas.has(indice) || (excluir && excluir.has(indice))); intento++) {
+        indice = (indice + 1) % PREGUNTAS.length;
+      }
       usadas.add(indice);
       preguntasPorPersona.set(String(personaId), usadas);
       return { indice, ...PREGUNTAS[indice] };
@@ -730,7 +794,10 @@ export function crearRotador() {
       const molde = elegirIndice(seed + ':molde', PLANTILLAS_PUBLICAS.length, usados);
       usados.add(molde);
       moldesPorMedia.set(claveMedia, usados);
-      const pregunta = this.elegirPregunta(personaId || seed, seed + ':pregunta');
+      const preguntasUsadas = preguntasPorMedia.get(claveMedia) || new Set();
+      const pregunta = this.elegirPregunta(personaId || seed, seed + ':pregunta', preguntasUsadas);
+      preguntasUsadas.add(pregunta.indice);
+      preguntasPorMedia.set(claveMedia, preguntasUsadas);
       const texto = rellenar(PLANTILLAS_PUBLICAS[molde], { nombre, pregunta: pregunta.texto });
       return { texto, pregunta: pregunta.texto, categoria: pregunta.categoria, molde };
     },
@@ -764,7 +831,7 @@ export function mensajeDesbloqueo({ nombre = '', link = '', seed = '', personaId
   const plantilla = MENSAJES_DESBLOQUEO_DM[indiceDeterminista(seed + ':desbloqueo', MENSAJES_DESBLOQUEO_DM.length)];
   const pregunta = rotador
     ? rotador.elegirPregunta(personaId || seed, seed + ':desbloqueo').texto
-    : PREGUNTAS[indiceDeterminista(seed + ':pregunta', PREGUNTAS.length)].texto;
+    : PREGUNTAS[PREGUNTAS_PONDERADAS[indiceDeterminista(seed + ':pregunta', PREGUNTAS_PONDERADAS.length)]].texto;
   return rellenar(plantilla, { nombre, link, pregunta });
 }
 
@@ -832,6 +899,29 @@ export function continuidad(texto, estado = estadoInicial()) {
 
   const nivel = buscarEn(NIVELES, limpio);
   if (nivel) return cerrarSiToca(nivel.respuesta, 'nivel');
+
+  // Respuestas típicas a las preguntas obvias: valor + siguiente fácil.
+  if (/en mi pais|todavia en|aun en|sigo en/.test(limpio)) {
+    return cerrarSiToca('ah ok estas en tu pais mira este libro te sirve igual desde alla oye lo quieres para el trabajo o para viajar?', 'motivo');
+  }
+  if (/estados unidos|aqui en usa|ya estoy aqui|vivo aqui|estoy aqui/.test(limpio) && !nuevo.pais) {
+    return cerrarSiToca('ah bueno ya estas aqui eso ayuda mucho oye en tu trabajo hablas con gringos o no?', 'con_quien');
+  }
+  if (/con gringos|si hablo con|trabajo con gringos|si con ellos/.test(limpio)) {
+    return cerrarSiToca('eso es lo mejor practicas todos los dias mira esta can you help me please eso es puedes ayudarme por favor oye te da verguenza hablar o no?', 'verguenza');
+  }
+  if (/con nadie|nadie habla|no hablo con nadie|en mi casa no/.test(limpio)) {
+    return cerrarSiToca('no pasa nada aqui practicamos tu y yo mira esta i need help eso es necesito ayuda oye tu entiendes algo o todavia nada?', 'entender');
+  }
+  if (/hablando|escuchando/.test(limpio) && !/escribiendo/.test(limpio)) {
+    return cerrarSiToca('eso hablando es como se aprende de verdad mira esta i need water eso es necesito agua la dices conmigo?', 'practica');
+  }
+  if (/escribiendo|leyendo/.test(limpio)) {
+    return cerrarSiToca('esta bien cada quien a su manera pero hablando poquito tambien toca mira esta thank you eso es gracias oye te da pena hablar o no?', 'verguenza');
+  }
+  if (/\b(meses|anos|años|mucho tiempo|hace poco|empece|empecé)\b/.test(limpio) && !nuevo.motivo) {
+    return cerrarSiToca('ah ok poquito a poco se llega mira lo importante es no parar oye tu estas de cero o ya sabes algo?', 'nivel');
+  }
 
   const general = RESPUESTAS_GENERALES[indiceDeterminista(limpio + nuevo.turnos, RESPUESTAS_GENERALES.length)];
   return cerrarSiToca(general, 'conocernos');

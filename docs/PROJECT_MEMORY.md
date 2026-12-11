@@ -2,6 +2,13 @@
 Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en rama, sin fusionar
 Nota previa: 2026-11-28, ChatGPT, piloto.
 
+## 2026-12-11 · Instagram · Preguntas imposibles de no responder (Muse)
+- Orden del fundador 08:47 ET: fuera preguntas débiles tipo «me estas viendo del trabajo o de la casa»; preguntas obvias, generales, binarias, que cualquier persona pueda y quiera responder. Se busca el comentario obligatorio de vuelta. La de nivel («estas empezando a hablar ingles o ya tienes experiencia?») es la principal porque hay un libro para los más avanzados.
+- Qué: banco reescrito en `src/instagram/mensajes.mjs`: 52 preguntas en nivel (peso 5 en rotación, ~45% de las públicas), país, dónde vives, motivo, entender/hablar, vergüenza, tiempo intentando, con quién hablas. `PREGUNTAS_DEBILES` prohibidas con test. Rotador no repite pregunta en el mismo post ni a la misma persona.
+- Continuidad por respuesta típica: avanzado → reconocimiento + libro de empezar vs avanzados apartado sin inventar link + qué quieres mejorar; cero → ánimo + primera frase; país → vives allá o aquí; trabajo → en qué trabajas; viaje → a dónde; vergüenza → normalizar. Máx 4 turnos, tono hablado simple intacto.
+- Prueba: `node --test tests/instagram-100-gate.test.mjs` 65/65. Sin deploy a Render: el fundador revisa ejemplos del modo prueba antes de activar.
+- Monetización/constitución: gratis, $0 servicios nuevos; segmenta nivel para el libro avanzado sin presión de compra; follow gate intacto.
+
 ## 2026-12-11 · Instagram · Tono hablado simple (Muse)
 - Orden del fundador 08:26 ET: «no quiero lenguaje profesional quiero brenda ya te lo mandé oye de donde eres tú? así». La versión PR #269 todavía sonaba escrita/profesional.
 - Qué: biblioteca `src/instagram/mensajes.mjs` y textos salientes de `gate.mjs` reescritos a español hablado simple tipo WhatsApp entre amigos: sin mayúscula obligatoria, sin signos de apertura en la mayoría, puntuación mínima, emoji casi nunca en públicas (≤15%), pública media ≤70 caracteres. Nueva lista `FRASES_PROFESIONALES` prohibida con test («regalito», «te aparté», «cuéntame», «me alegra», «qué bueno verte», «te animas a», «en voz alta», «meta tuya», «nos enfocamos»…). Conteos intactos: 144 públicas, 50 bienvenida, 56 preguntas, 78 continuaciones; follow gate, botones y link solo tras seguir intactos; continuidad simple Colombia→trabajo→restaurante; honestidad si preguntan si es robot en el mismo tono.
