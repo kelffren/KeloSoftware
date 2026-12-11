@@ -2,6 +2,12 @@
 Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en rama, sin fusionar
 Nota previa: 2026-11-28, ChatGPT, piloto.
 
+## 2026-12-11 · Instagram «Comenta 100»: segunda tanda del backfill preparada (Muse)
+- Contexto: primera corrida 2026-12-10 23:14 ET envió 33 DM personalizados y falló en 39 personas sin diagnóstico (sospecha límite de ritmo de Meta); los 39 no quedaron marcados como contestados. Fundador autorizó 2026-12-11: «intenta responder los mensajes que faltaron la otra vez».
+- Qué (solo código, sin deploy ni disparo en este PR): token de un solo uso NUEVO (solo hash SHA-256 en gate.mjs, valor fuera del repo; hash anterior reemplazado, token viejo rechazado), ritmo del backfill 1 s → 3 s entre personas, diagnóstico sin datos personales `failureCodes` en el resumen (conteo por código de Meta/status HTTP; handleComment propaga el código del private reply), freno de seguridad tras 5 fallos consecutivos (`stoppedEarly`, `remaining` incluye no intentados; claims de los fallidos liberados como antes), `maxSends` opcional en el JSON del POST (entero, tope 100, defecto 100) para tandas pequeñas, y el token no se consume si no sale ningún DM.
+- Prueba: tests/instagram-100-gate.test.mjs 35/35 fetch mockeado (28 previos + hash reemplazado/ritmo 3 s, normalización maxSends, maxSends en POST, código propagado, freno 5 seguidos con failureCodes/remaining/reintento sin duplicar, éxito reinicia conteo con códigos mezclados 190/613, token liberado si todo falla). Correspondencia token nuevo↔hash verificada localmente fuera del repo. Sin DM real, sin deploy Render, sin tocar env vars en este PR.
+- Monetización: $0, captación orgánica; KPI 100→DM→follow→descarga→lead. Academy ≥80% gratuito intacto. Pendiente: deploy en Render y disparo de la segunda tanda por el agente principal (token nuevo + openers); según failureCodes, diagnosticar la causa de los 39 fallos; retirar hash del token en PR posterior.
+
 
 ## 2026-12-11 · Time Rush PvP · Audio táctil del combate: todo toque suena en inglés (Muse)
 - Orden del fundador 2026-12-11 05:50 ET tras probar en iPhone: «a veces hay voces que no suenan, todo lo que toque debe reproducir su sonido en inglés». Causa: el tablero solo sonaba en escucha/🔊; tocar tarjetas/fichas/opciones no tenía audio y la lectura de la correcta llegaba tras la red cancelando lo anterior, sin precarga ni fallback.

@@ -141,14 +141,30 @@ filtra keyword 100/cien token completo y antigüedad <7 días, excluye
 la propia cuenta, deduplica por autor (solo su comentario más
 reciente) y por comment_id ya procesado (la prueba del webhook no se
 repite), manda del más viejo al más nuevo con tope de 100 envíos y
-ritmo de 1 s entre personas, DM primero y respuesta pública solo si el
+ritmo de 3 s entre personas, DM primero y respuesta pública solo si el
 DM salió. Devuelve resumen en español sin datos personales. Si el tope
 se alcanza, se dispara otra vez y sigue con los restantes (dedupe).
 
+**Segunda tanda (2026-12-11):** la primera corrida (2026-12-10 23:14 ET)
+envió 33 DM y falló en 39 personas sin diagnóstico (sospecha: límite de
+ritmo de Meta); los que fallaron no quedaron marcados, así que se pueden
+reintentar sin duplicar a los 33. Para la segunda tanda, autorizada por
+el fundador: token de un solo uso **nuevo** (el anterior ya se consumió
+y su hash se reemplazó en código, queda rechazado), ritmo prudente de
+**3 s** entre personas (antes 1 s), diagnóstico sin datos personales en
+el resumen (`failureCodes`: conteo de fallos por código de Meta o status
+HTTP, p. ej. `{"190": n, "429": n}`), **freno de seguridad**: tras 5
+fallos consecutivos de private reply la corrida se detiene
+(`stoppedEarly: true`, `remaining` incluye los no intentados) para no
+insistir contra un límite de Meta, y parámetro opcional `maxSends` en el
+JSON del POST (entero, tope 100, defecto 100) para disparar en tandas
+pequeñas. Si no sale ningún DM (todos fallan o error de lectura), el
+token no se consume y se puede reintentar.
+
 Vía alterna programática: `POST /instagram/backfill` JSON
-`{ token, openers }` con token de un solo uso (en código solo su hash
-SHA-256; tras una corrida exitosa queda consumido y el hash se retira
-en PR posterior). `openers` mapea author_id → línea de apertura
+`{ token, openers, maxSends? }` con token de un solo uso (en código solo
+su hash SHA-256; tras una corrida exitosa queda consumido y el hash se
+retira en PR posterior). `openers` mapea author_id → línea de apertura
 personalizada desde análisis externo de perfiles públicos; el motor
 valida longitud y descarta cualquier opener con URL (usa plantilla),
 añade siempre saludo + instrucción de seguir + botones, y los openers

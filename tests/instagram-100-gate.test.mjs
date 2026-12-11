@@ -27,7 +27,7 @@ function fakeFetch(routes) {
     for (const [match, respond] of routes) {
       if (String(url).includes(match)) {
         const { status = 200, json = { success: true } } =
-          typeof respond === 'function' ? respond(calls.length) : respond;
+          typeof respond === 'function' ? respond(calls.length, body, String(url)) : respond;
         return { ok: status < 400, status, json: async () => json };
       }
     }
@@ -625,4 +625,146 @@ test('backfill JSON: token de un solo uso con openers; incorrecto y reutilizado 
     const again = await post({ token: testToken, openers: {} });
     assert.equal(again.status, 403, 'token consumido no se reutiliza');
   });
+});
+
+
+// ── Segunda tanda backfill (2026-12-11): token nuevo, ritmo 3 s,
+//    failureCodes, freno por fallos consecutivos y maxSends ─────────────
+import {
+  BACKFILL_ONE_TIME_TOKEN_SHA256, BACKFILL_DEFAULT_PACE_MS,
+  BACKFILL_MAX_SENDS_CAP, BACKFILL_CONSECUTIVE_FAILURE_LIMIT,
+  normalizeBackfillMaxSends,
+} from '../src/instagram/gate.mjs';
+
+/** Rutas con N autores «100» recientes; failFor(commentId) → error Meta o null. */
+function manyAuthorsRoutes(count, failFor = () => null) {
+  const comments = Array.from({ length: count }, (_, i) => ({
+    id: 'c' + i, text: '100', timestamp: iso(count - i),
+    from: { id: 'U' + i, username: 'user' + i },
+  }));
+  return [
+    ['/media?', { json: { data: [
+      { id: 'm1', timestamp: iso(72), comments_count: count, caption: 'Trabajo' },
+    ] } }],
+    ['/m1/comments', { json: { data: comments } }],
+    ['/messages', (_n, body) => {
+      const err = failFor(body?.recipient?.comment_id);
+      return err
+        ? { status: err.status, json: { error: { message: 'meta error', code: err.code } } }
+        : { json: { success: true } };
+    }],
+  ];
+}
+
+test('segunda tanda: hash del token anterior reemplazado; ritmo por defecto 3 s', () => {
+  // El token nuevo vive fuera del repo: aquí se verifica que el hash en
+  // código ya NO es el de la primera corrida (token anterior rechazado)
+  // y tiene formato SHA-256. La correspondencia token↔hash se verificó
+  // localmente fuera del repo antes del PR.
+  assert.match(BACKFILL_ONE_TIME_TOKEN_SHA256, /^[0-9a-f]{64}$/);
+  assert.notEqual(
+    BACKFILL_ONE_TIME_TOKEN_SHA256,
+    '4785532d50d1fe9f4b156c0c082471acc5b69871f76d7cee7e7508b94a33b8a0',
+  );
+  assert.equal(BACKFILL_DEFAULT_PACE_MS, 3000);
+  const { engine } = engineWith([]);
+  assert.equal(engine.backfillPaceMs, 3000, 'engine usa 3 s por defecto');
+});
+
+test('maxSends: normalización (defecto/tope 100, entero, tandas pequeñas)', () => {
+  assert.equal(normalizeBackfillMaxSends(undefined), 100);
+  assert.equal(normalizeBackfillMaxSends(null), 100);
+  assert.equal(normalizeBackfillMaxSends('2'), 100, 'no entero → defecto');
+  assert.equal(normalizeBackfillMaxSends(2.5), 100);
+  assert.equal(normalizeBackfillMaxSends(999), BACKFILL_MAX_SENDS_CAP);
+  assert.equal(normalizeBackfillMaxSends(2), 2);
+  assert.equal(normalizeBackfillMaxSends(0), 0);
+  assert.equal(normalizeBackfillMaxSends(-5), 0);
+});
+
+test('backfill JSON: maxSends en el POST limita la tanda', async () => {
+  await withBackfillServer(backfillRoutes(), async (base, calls, testToken) => {
+    const res = await fetch(`${base}/instagram/backfill`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: testToken, openers: {}, maxSends: 2 }),
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.equal(json.summary.sent, 2);
+    assert.equal(json.summary.remaining, 3);
+    assert.equal(json.summary.capReached, true);
+    assert.equal(json.summary.stoppedEarly, false);
+    assert.deepEqual(json.summary.failureCodes, {});
+  });
+});
+
+test('handleComment propaga el código de Meta del private reply fallido', async () => {
+  const { engine } = engineWith([
+    ['/messages', { status: 400, json: { error: { message: 'bad token', code: 190 } } }],
+  ]);
+  const result = await engine.handleComment(
+    { id: 'cx', text: '100', from: { id: 'U', username: 'u' } },
+    ENV.INSTAGRAM_USER_ID, { caption: '' },
+  );
+  assert.equal(result.privateReply, 'failed');
+  assert.equal(result.privateReplyErrorCode, '190');
+});
+
+test('freno: 5 fallos seguidos detienen la corrida, failureCodes y remaining', async () => {
+  const store = createMemoryGateStore();
+  const { engine, calls } = engineWith(
+    manyAuthorsRoutes(8, () => ({ status: 400, code: 190 })), store,
+  );
+  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
+  assert.equal(summary.sent, 0);
+  assert.equal(summary.failed, BACKFILL_CONSECUTIVE_FAILURE_LIMIT);
+  assert.deepEqual(summary.failureCodes, { 190: 5 });
+  assert.equal(summary.stoppedEarly, true);
+  assert.equal(summary.remaining, 3, 'no intentados quedan en remaining');
+  assert.equal(calls.filter((c) => c.url.endsWith('/messages')).length, 5,
+    'no se insiste tras el freno');
+  assert.ok(!JSON.stringify(summary).includes('user0'), 'sin datos personales');
+  // Los que fallaron no quedan marcados: otra tanda los reintenta todos.
+  const retry = engineWith(manyAuthorsRoutes(8), store);
+  const second = await retry.engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
+  assert.equal(second.sent, 8);
+  assert.equal(second.duplicates, 0);
+});
+
+test('freno: un éxito reinicia el conteo de fallos consecutivos; códigos mezclados', async () => {
+  // Orden viejo→nuevo c0..c8: 4 fallos (190), éxito, 4 fallos (429→613).
+  const failFor = (id) => {
+    const i = Number(String(id).slice(1));
+    if (i < 4) return { status: 400, code: 190 };
+    if (i === 4) return null;
+    return { status: 429, code: 613 };
+  };
+  const { engine } = engineWith(manyAuthorsRoutes(9, failFor));
+  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
+  assert.equal(summary.stoppedEarly, false, 'nunca 5 seguidos: no frena');
+  assert.equal(summary.sent, 1);
+  assert.equal(summary.failed, 8);
+  assert.deepEqual(summary.failureCodes, { 190: 4, 613: 4 });
+  assert.equal(summary.remaining, 0);
+});
+
+test('token no se consume si no salió ningún DM (todos fallaron)', async () => {
+  await withBackfillServer(
+    manyAuthorsRoutes(8, () => ({ status: 400, code: 190 })),
+    async (base, _calls, testToken) => {
+      const post = () => fetch(`${base}/instagram/backfill`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: testToken, openers: {} }),
+      });
+      const first = await post();
+      assert.equal(first.status, 200);
+      const json = await first.json();
+      assert.equal(json.summary.sent, 0);
+      assert.equal(json.summary.stoppedEarly, true);
+      const second = await post();
+      assert.equal(second.status, 200, 'token liberado: se puede reintentar');
+    },
+  );
 });
