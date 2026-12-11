@@ -12,6 +12,7 @@ import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs';
 import { createSounds } from './sounds.mjs';
+import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=rpg1'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
 
 const root = document.getElementById('app');
 const storage = (() => { try { const s = localStorage; s.getItem('x'); return s; } catch { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; } })();
@@ -197,12 +198,19 @@ function doCheck() {
   }
 }
 
+let chestBusy = false;
 function doNext() {
-  session.index += 1; session.ui = {};
-  if (session.index >= session.queue.length) { finishSession(); return; }
-  // Si se acabaron los corazones a mitad de lección (no práctica), se cierra con lo logrado.
-  if (!session.practice && state.hearts <= 0 && session.index < session.queue.length) { finishSession(true); return; }
-  paintExercise();
+  if (chestBusy || !session) return;
+  chestBusy = true;
+  // Cofre RPG aleatorio entre ejercicios: el servidor decide si aparece.
+  maybeChest(() => {
+    chestBusy = false;
+    if (!session) return;
+    session.index += 1; session.ui = {};
+    if (session.index >= session.queue.length) { finishSession(); return; }
+    if (!session.practice && state.hearts <= 0 && session.index < session.queue.length) { finishSession(true); return; }
+    paintExercise();
+  });
 }
 
 function finishSession(outOfHearts = false) {
@@ -216,6 +224,7 @@ function finishSession(outOfHearts = false) {
     const perfect = s.errors.length === 0;
     const res = E.completeLesson(state, lesson, { perfect, practice: s.practice, now: new Date() });
     gems += res.gemsGained;
+    earnLessonGold(s.lessonId); // oro RPG por estudiar (tope diario en servidor)
     unitJustCompleted = !wasComplete && E.unitComplete(COURSE, unit, state);
     save();
   }

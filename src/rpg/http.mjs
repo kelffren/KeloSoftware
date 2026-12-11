@@ -1,0 +1,281 @@
+// KELO RPG · HTTP (adaptador Express del motor RPG)
+// ============================================================================
+// GUÍA RÁPIDA
+// ----------------------------------------------------------------------------
+// Traduce HTTP ⇄ motor (engine.mjs). No contiene reglas del juego.
+// Se monta en server.mjs tras express.json() y antes del guard /api admin,
+// igual que PvP: el jugador no necesita cuenta KELO; su identidad RPG es un
+// token propio (id.secreto) que el cliente guarda en localStorage. El
+// servidor guarda solo el hash del secreto.
+//
+// PERSISTENCIA HONESTA: el perfil vive en memoria y se guarda best-effort
+// en Supabase (tabla kelo_rpg_profiles, migración en supabase/migrations/).
+// Si la tabla aún no está aplicada, la API lo declara con persistent:false
+// en cada respuesta: el juego funciona, pero un reinicio del servidor
+// borra perfiles. Nunca se finge persistencia que no existe.
+//
+// Rutas (JSON, Cache-Control: no-store; salvo crear, Bearer <id>.<secreto>):
+//   POST /rpg-api/profile            {name} → {token, profile, persistent}
+//   GET  /rpg-api/profile            → {profile, persistent}
+//   GET  /rpg-api/config             → precios/probabilidades/rangos públicos
+//   POST /rpg-api/equip              {itemId}
+//   POST /rpg-api/forge              {itemId, stone:'poder:comun'}
+//   POST /rpg-api/shop/buy           {stone}   (solo piedras, jamás equipo)
+//   POST /rpg-api/crown/donate       {amount}  (base realeza, fase posterior)
+//   POST /rpg-api/earn               {source, key} oro por estudiar (tope diario)
+//   POST /rpg-api/chest/roll         → {appears, challenge?} (lo decide el servidor)
+//   POST /rpg-api/chest/open         {challengeId, answer} → recompensa
+//   GET  /rpg-api/words?q=texto      → buscar en las 721 (EN o ES) + progreso
+//   GET  /rpg-api/mastery/:rank      → ficha de la palabra + progreso
+//   POST /rpg-api/mastery/:rank/exercise → ejercicio adaptativo (sin respuesta)
+//   POST /rpg-api/mastery/:rank/answer   {exerciseId, answer}
+// ============================================================================
+
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { RPG_CONFIG as C } from './config.mjs';
+import {
+  RpgError, createProfile, profileView, equipItem, forgeItem, buyStone,
+  donateCrown, earnGold, chestAppears, rollChestReward, coliseoMods,
+  masteryExercise, recordMasteryAnswer, masteryProgress,
+} from './engine.mjs';
+import WORDS from './words.json' with { type: 'json' };
+
+const hash = (s) => createHash('sha256').update(s).digest('hex');
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').trim();
+
+/**
+ * Monta las rutas RPG.
+ * @param {object} app Express.
+ * @param {object} opts
+ * @param {Function} [opts.load] async (id) => {tokenHash, profile} | null (Supabase)
+ * @param {Function} [opts.save] async (id, tokenHash, profile) => void (Supabase)
+ * @param {Function} [opts.rng] RNG inyectable (tests).
+ * @param {Function} [opts.now] Reloj inyectable (tests).
+ * @returns {{resolveColiseoMods: Function, recordColiseo: Function}}
+ *   resolveColiseoMods(token) → modificadores capados o null (para PvP).
+ */
+export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.now() } = {}) {
+  const records = new Map(); // id -> {tokenHash, profile}
+  const pendingExercises = new Map(); // exerciseId -> {profileId, exercise, expiresAt}
+  let persistent = Boolean(load && save);
+  const hitsByIp = new Map();
+
+  function allowCreate(ip) {
+    const t = now();
+    const hits = (hitsByIp.get(ip) ?? []).filter((x) => t - x < 10 * 60e3);
+    if (hits.length >= 10) return false;
+    hits.push(t);
+    hitsByIp.set(ip, hits);
+    return true;
+  }
+
+  async function persist(rec) {
+    if (!save) { persistent = false; return; }
+    try {
+      rec.profile.updatedAt = now();
+      await save(rec.profile.id, rec.tokenHash, rec.profile);
+      persistent = true;
+    } catch {
+      persistent = false; // tabla sin aplicar o Supabase caído: se declara
+    }
+  }
+
+  async function recordFor(token) {
+    const [id, secret] = String(token || '').split('.');
+    if (!id || !secret) return null;
+    let rec = records.get(id);
+    if (!rec && load) {
+      try {
+        const row = await load(id);
+        if (row?.profile) {
+          rec = { tokenHash: row.tokenHash, profile: row.profile };
+          records.set(id, rec);
+        }
+      } catch { persistent = false; }
+    }
+    if (!rec) return null;
+    const a = Buffer.from(hash(secret));
+    const b = Buffer.from(rec.tokenHash || '');
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+    return rec;
+  }
+
+  const bearer = (req) => {
+    const h = req.get?.('authorization') ?? '';
+    return h.startsWith('Bearer ') ? h.slice(7) : '';
+  };
+
+  const route = (fn) => async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      res.json(await fn(req));
+    } catch (e) {
+      if (e instanceof RpgError) res.status(e.status).json({ error: e.message, code: e.code });
+      else {
+        console.error('[rpg]', e);
+        res.status(500).json({ error: 'Algo salió mal en el servidor. Inténtalo de nuevo.', code: 'error_interno' });
+      }
+    }
+  };
+
+  /** Envuelve una mutación autenticada: carga, ejecuta, guarda, responde vista. */
+  const mutate = (fn) => route(async (req) => {
+    const rec = await recordFor(bearer(req));
+    if (!rec) throw new RpgError('sin_perfil', 401, 'Tu personaje no se encontró. Crea uno nuevo desde la pantalla RPG.');
+    const out = fn(rec.profile, req);
+    await persist(rec);
+    return { ...out, profile: profileView(rec.profile), persistent };
+  });
+
+  app.get('/rpg-api/config', route(() => ({
+    version: C.version,
+    qualities: C.qualities, qualityNames: C.qualityNames, qualityColors: C.qualityColors,
+    qualityOdds: C.qualityOdds, chest: { rewardOdds: C.chest.rewardOdds, maxPerDay: C.chest.maxPerDay },
+    stones: {
+      types: C.stones.types, typeNames: C.stones.typeNames, typeIcons: C.stones.typeIcons,
+      qualities: C.stones.qualities, prices: C.stones.prices,
+    },
+    ranks: C.ranks, maxAdvantage: C.coliseo.maxAdvantage, persistent,
+  })));
+
+  app.post('/rpg-api/profile', route(async (req) => {
+    const ip = req.get?.('x-forwarded-for')?.split(',').at(-1)?.trim() || req.ip || 'desconocida';
+    if (!allowCreate(ip)) {
+      throw new RpgError('demasiados_intentos', 429, 'Demasiados personajes seguidos. Espera unos minutos.');
+    }
+    const id = `rpg_${randomBytes(9).toString('hex')}`;
+    const secret = randomBytes(24).toString('hex');
+    const profile = createProfile({ id, name: req.body?.name, rng, now: now() });
+    const rec = { tokenHash: hash(secret), profile };
+    records.set(id, rec);
+    await persist(rec);
+    return { token: `${id}.${secret}`, profile: profileView(profile), persistent };
+  }));
+
+  app.get('/rpg-api/profile', mutate(() => ({})));
+  app.post('/rpg-api/equip', mutate((p, req) => ({ equipped: equipItem(p, req.body?.itemId) })));
+  app.post('/rpg-api/forge', mutate((p, req) => ({
+    forge: forgeItem(p, req.body?.itemId, req.body?.stone, { rng }),
+  })));
+  app.post('/rpg-api/shop/buy', mutate((p, req) => ({ bought: buyStone(p, req.body?.stone) })));
+  app.post('/rpg-api/crown/donate', mutate((p, req) => ({ crown: donateCrown(p, req.body?.amount) })));
+  app.post('/rpg-api/earn', mutate((p, req) => ({
+    earn: earnGold(p, req.body?.source, { key: String(req.body?.key || '').slice(0, 80) || undefined, now: now() }),
+  })));
+
+  // --- Cofres: el servidor decide aparición, ejercicio y recompensa --------
+  app.post('/rpg-api/chest/roll', mutate((p) => {
+    if (!chestAppears(p, { rng, now: now() })) return { appears: false };
+    // Ejercicio acorde al nivel: banda de frecuencia según palabras empezadas.
+    const started = Object.keys(p.mastery).length;
+    const band = Math.min(WORDS.length, 120 + started * 4);
+    const word = WORDS[Math.floor(rng() * band)];
+    const exercise = masteryExercise(WORDS, p, word.rank, { rng });
+    const challengeId = `ch_${randomBytes(8).toString('hex')}`;
+    p.chest.pending = {
+      id: challengeId, answer: exercise.answer, attempts: 0,
+      expiresAt: now() + C.chest.challengeTtlMs,
+      teach: { word: exercise.word, phonetic: exercise.phonetic, meaning: exercise.meaning, phrase: exercise.phrase, phraseEs: exercise.phraseEs },
+    };
+    p.chest.lastAt = now();
+    const bucketDay = new Date(now()).toISOString().slice(0, 10);
+    p.daily[bucketDay] = p.daily[bucketDay] ?? { earn: {}, chests: 0 };
+    p.daily[bucketDay].chests += 1;
+    return {
+      appears: true,
+      challenge: {
+        id: challengeId, prompt: exercise.prompt, options: exercise.options,
+        speak: exercise.speak, zone: exercise.zone,
+      },
+    };
+  }));
+
+  app.post('/rpg-api/chest/open', mutate((p, req) => {
+    const pending = p.chest.pending;
+    if (!pending || pending.id !== req.body?.challengeId || pending.expiresAt < now()) {
+      p.chest.pending = null;
+      throw new RpgError('cofre_expirado', 410, 'Ese cofre ya se cerró. Sigue estudiando: aparecerá otro.');
+    }
+    const ok = norm(req.body?.answer) === norm(pending.answer);
+    if (!ok) {
+      pending.attempts += 1;
+      if (pending.attempts >= 2) {
+        const teach = pending.teach;
+        p.chest.pending = null;
+        return { opened: false, teach, message: 'El cofre se cerró, pero aprendiste la palabra. La próxima es tuya.' };
+      }
+      return { opened: false, retry: true, message: 'Casi. Piensa en la escena y prueba otra vez.' };
+    }
+    p.chest.pending = null;
+    p.stats.chestsOpened += 1;
+    const reward = rollChestReward(p, { rng, now: now() });
+    return { opened: true, reward, teach: pending.teach };
+  }));
+
+  // --- Zona de Maestría ------------------------------------------------------
+  app.get('/rpg-api/words', route(async (req) => {
+    const rec = await recordFor(bearer(req));
+    const q = norm(req.query?.q || '');
+    const matches = WORDS.filter((w) => !q
+      || norm(w.word).includes(q) || norm(w.meaning).includes(q));
+    return {
+      total: matches.length,
+      words: matches.slice(0, 40).map((w) => ({
+        ...w,
+        progress: rec ? masteryProgress(rec.profile, w.rank) : null,
+      })),
+      persistent,
+    };
+  }));
+
+  app.get('/rpg-api/mastery/:rank', route(async (req) => {
+    const rec = await recordFor(bearer(req));
+    const rank = Number(req.params.rank);
+    const word = WORDS.find((w) => w.rank === rank);
+    if (!word) throw new RpgError('palabra_no_encontrada', 404, 'Esa palabra no está en las 721.');
+    return {
+      word,
+      progress: rec ? masteryProgress(rec.profile, rank) : null,
+      persistent,
+    };
+  }));
+
+  app.post('/rpg-api/mastery/:rank/exercise', mutate((p, req) => {
+    const rank = Number(req.params.rank);
+    const exercise = masteryExercise(WORDS, p, rank, { rng });
+    const exerciseId = `mx_${randomBytes(8).toString('hex')}`;
+    pendingExercises.set(exerciseId, {
+      profileId: p.id, exercise, expiresAt: now() + 10 * 60e3,
+    });
+    if (pendingExercises.size > 5000) pendingExercises.clear();
+    const { answer: _secreta, ...pub } = exercise;
+    return { exercise: { id: exerciseId, ...pub } };
+  }));
+
+  app.post('/rpg-api/mastery/:rank/answer', mutate((p, req) => {
+    const pending = pendingExercises.get(req.body?.exerciseId);
+    if (!pending || pending.profileId !== p.id || pending.expiresAt < now()) {
+      throw new RpgError('ejercicio_expirado', 410, 'Ese ejercicio expiró. Pide otro.');
+    }
+    pendingExercises.delete(req.body.exerciseId);
+    return { result: recordMasteryAnswer(p, pending.exercise, req.body?.answer, { now: now() }) };
+  }));
+
+  return {
+    /** Modificadores del Coliseo para un token RPG (null si no hay perfil). */
+    async resolveColiseoMods(token) {
+      const rec = await recordFor(token);
+      return rec ? coliseoMods(rec.profile) : null;
+    },
+    /** Registra resultado de Coliseo y paga oro de participación (tope diario). */
+    async recordColiseo(token, { won } = {}) {
+      const rec = await recordFor(token);
+      if (!rec) return;
+      rec.profile.stats.coliseoPlayed += 1;
+      if (won) rec.profile.stats.coliseoWon += 1;
+      try { earnGold(rec.profile, 'coliseo-partida', { now: now() }); } catch { /* tope diario */ }
+      await persist(rec);
+    },
+  };
+}

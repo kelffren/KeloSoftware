@@ -6,6 +6,7 @@ import {mountRemoteDesk} from './src/remote-desk.mjs';
 import express from 'express';
 import {mountMeet} from './meet.mjs';
 import {mountPvp} from './src/pvp/http.mjs';
+import {mountRpg} from './src/rpg/http.mjs';
 import {mountLibrary,resolveWhatsappUrl,createEmailSender} from './src/library/delivery.mjs';
 import {readFileSync} from 'node:fs';
 
@@ -51,7 +52,16 @@ mountRemoteDesk(app,{ownerId:process.env.COMPUTER_OWNER_ID,lookupUser:async toke
 }});
 app.use(express.json({limit:'32kb'}));
 // KELO Time Rush PvP: duelo 1v1 sin registro, servidor autoritativo (src/pvp/). Antes del guard /api admin a propósito: el invitado no tiene cuenta; la seguridad vive en los tokens de sala. Persistencia best-effort a kelo_pvp_matches si la migración está aplicada.
-try{mountPvp(app,{corpus:JSON.parse(readFileSync(new URL('./site/academy/time-rush/corpus.json',import.meta.url),'utf8')).items,persist:row=>store('pvp_matches','',row)})}catch(e){console.error('[pvp] desactivado:',e.message)}
+// KELO RPG fase 1 (src/rpg/): personaje, inventario, cofres, forja, tienda de
+// piedras, Zona de Maestría y mods del Coliseo. Persistencia best-effort en
+// kelo_rpg_profiles (migración 20261211124500); sin tabla, la API declara
+// persistent:false y el perfil vive en memoria. Antes del guard /api admin.
+let rpgApi=null;
+try{rpgApi=mountRpg(app,{
+ load:async id=>{const rows=await store('rpg_profiles','id='+eq(id)+'&select=token_hash,profile&limit=1');const row=rows?.[0];return row?{tokenHash:row.token_hash,profile:row.profile}:null},
+ save:async(id,tokenHash,profile)=>store('rpg_profiles','on_conflict=id',{id,token_hash:tokenHash,profile,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal'),
+});console.log('[rpg] activo')}catch(e){console.error('[rpg] desactivado:',e.message)}
+try{mountPvp(app,{corpus:JSON.parse(readFileSync(new URL('./site/academy/time-rush/corpus.json',import.meta.url),'utf8')).items,persist:row=>store('pvp_matches','',row),rpgResolver:token=>rpgApi?rpgApi.resolveColiseoMods(token):null,rpgRecord:(token,opts)=>rpgApi?rpgApi.recordColiseo(token,opts):null})}catch(e){console.error('[pvp] desactivado:',e.message)}
 // KELO Library: entrega de libros gratis (src/library/). Antes del guard /api admin: el lector no tiene cuenta; token HMAC de entrega. Correo real con APPS_SCRIPT_TOKEN (Gmail del fundador vía Apps Script; URL por defecto en delivery.mjs) o RESEND_API_KEY+LIBRARY_FROM; sin eso pending_provider honesto y el libro se entrega en pantalla.
 try{mountLibrary(app,{secret:process.env.LIBRARY_SECRET||ADMIN_KEY,whatsappUrl:resolveWhatsappUrl(process.env),sendEmail:createEmailSender(process.env),saveLead:async lead=>{const r=await fetch(SUPABASE_URL+'/rest/v1/library_leads?on_conflict=email,book',{method:'POST',headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(lead),signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('library_leads '+r.status)}})}catch(e){console.error('[library] desactivado:',e.message)}
 // BufferMuse: programador propio tipo Buffer (src/publish/): cola Supabase + tick + adaptadores oficiales Instagram/Threads/Facebook/YouTube. Inerte sin env vars por canal; guia docs/BUFFERMUSE.md. Tokens OAuth sellados en kelo_accounts (patron ManyMuse), nunca en chat/logs.

@@ -2,6 +2,13 @@
 Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en rama, sin fusionar
 Nota previa: 2026-11-28, ChatGPT, piloto.
 
+## 2026-12-11 · TimeRush RPG · Fase 1 núcleo jugable + Zona de Maestría (Muse)
+- Orden del fundador 12:44 ET «Dale: fase 1, el núcleo RPG jugable» + enmienda 12:45 ET Zona de Maestría. Blueprint íntegro en `docs/blueprints/TIMERUSH-RPG-KELO-LINGO.md` (17 sistemas; poder de clan = maestría de sus miembros).
+- Qué: `src/rpg/` (config editable con todos los números, motor puro, HTTP `/rpg-api/*` con token propio y persistencia Supabase best-effort declarada `persistent:false` sin migración), pantalla `site/rpg/` (personaje con aura 1-9, mochila, forja, tienda solo de piedras, Zona de Maestría adaptativa de las 721 palabras), cofre aleatorio en lecciones KeloLingo abierto con ejercicio, oro por estudiar con tope diario, donación a la corona registrada sin realeza aún, y Coliseo 1v1 como modo `coliseo` sobre Combat Engine V4.1 con techo de ventaja total +40% configurable (PvP normal intacto en igualdad). Equipamiento nunca comprable; kit común inicial de onboarding declarado.
+- Prueba: `tests/rpg.test.mjs` 18/18 + suite PvP existente (engine+combat) verde; DOM real Chromium 390×844 11/11 con capturas (personaje, maestría, forja, tienda, Coliseo contra IA con HP de equipo, cofre en KeloLingo), sin scroll horizontal.
+- Monetización/constitución: gratis, $0 servicios nuevos, sin pagar por ventaja (equipo solo jugando, techo Coliseo), Academy ≥80% gratuito intacto. Comprador/valor/KPI: alumno que estudia a diario; retener con progreso RPG cuyo recurso es su inglés; KPI cofres abiertos, palabras en maestría, partidas Coliseo.
+- Pendiente: veredicto del fundador antes de merge/deploy; aplicar migración `20261211124500_rpg_profiles.sql` en Supabase para persistencia real; prueba iPhone.
+
 ## 2026-12-11 · Instagram · Verificación fresca backfill «100»: token-4 + status último job (Muse)
 - Orden del fundador 10:34 ET: «verifica y contesta a los nuevos que falten», tras el cierre del backfill 09:05 ET (87 autores únicos, 2 enviados, 84 duplicados, 1 fallo -1 ya respondido; registro local de Muse como autoridad de verdad).
 - Qué: token-4 de un solo uso nuevo (solo su hash SHA-256 en `src/instagram/gate.mjs`; el valor vive fuera del repo; token-3 consumido queda rechazado también para status) y robustez de status: `GET /instagram/backfill/status` sin `jobId`, autenticado por header token/frase, devuelve el último job si existe y `404` si no hay ninguno — así no se pierde el folio si la respuesta 202 del POST llega cortada. Con `jobId` ajeno sigue `404` y auth mala `403`.

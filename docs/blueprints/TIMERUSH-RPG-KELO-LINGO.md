@@ -1,0 +1,75 @@
+# Blueprint maestro — Time Rush RPG & Kelo Lingo
+
+Registrado: 2026-12-11 12:39 ET (dictado por el fundador; sin implementación en el repositorio todavía).
+Enmienda del fundador, mismo mensaje: **el poder de los clanes se calcula en base a la maestría de sus miembros.**
+
+## Objetivo general
+Convertir Kelo Lingo y Time Rush en un ecosistema RPG educativo multijugador: aprender inglés desarrolla el personaje, consigue equipamiento, domina habilidades, compite, coopera y pertenece a una comunidad. Reutilizar los motores existentes; no reconstruir lo que ya funciona.
+
+## Sistemas
+1. **Coliseo**: segunda modalidad PvP en Time Rush con equipamiento, atributos, maestría y realeza activos. El PvP normal se mantiene en igualdad: solo importa la habilidad.
+2. **Equipamiento**: casco, armadura, espada, botas. Cada objeto: vida, defensa y atributo especial situacional (regeneración, resurrección, evasión, escudo, curación, contraataque). Seis calidades: común, poco común, raro, épico, legendario, mítico. La calidad fija la potencia base del especial, es permanente y solo se consigue jugando. Identidad y progresión propias por objeto.
+3. **Cofres aleatorios**: aparecen durante lecciones de Kelo Lingo en cualquier momento; abrirlos exige resolver un ejercicio acorde al nivel. Contienen oro, piedras o equipamiento según probabilidades. El equipamiento no se compra.
+4. **Forja**: piedras de Vida (solo vida del objeto), Defensa (solo defensa) y Poder (nivel de forja +1, +2, +3…, mejora vida, defensa y especial a la vez). Piedras con calidades y probabilidad de éxito decreciente con el nivel de forja. Cada fallo destruye la piedra; tres fallos consecutivos bajan el nivel de forja en uno. El equipo nunca se destruye, nunca baja de +0, nunca cambia de calidad.
+5. **Tienda y economía**: oro estudiando/practicando/participando; se gasta en piedras o donación a la corona. Equipamiento exclusivo de jugar. Nunca comprar poder competitivo con dinero real.
+6. **Maestría**: mapa de habilidades tipo tablero del destino de Albion Online con las 721 palabras fundamentales. Cada uso correcto = 1 punto de maestría; dominar en distintos contextos desbloquea atributos permanentes (vida, defensa, regeneración, protección, poder, curación). La dificultad de la palabra fija requisitos y recompensa.
+7. **Equipment Score y auras**: puntuación por calidad + forja + mejoras independientes. Nueve rangos de poder tipo God of War; cada rango, un aura visual automática, hasta apariencia divina en el rango 9. El aura refleja progreso real; no se compra.
+8. **Jefes de capítulo**: final de cada capítulo de Kelo Lingo = batalla contra jefe con el motor Time Rush, ejercicios solo del contenido estudiado, rondas continuas hasta derrota de uno. Errores dañan al jugador; el jefe ataca espontáneamente con animación/sonido de aviso, sin contador regresivo visible.
+9. **Eventos cinematográficos (QTE tipo God of War)**: interrumpir el combate para esquivar, bloquear, escapar, resucitar, contraatacar, rescatar o ejecutar mediante ejercicios de inglés; reproducir consecuencias y volver al combate. En todas las modalidades.
+10. **Realeza**: jerarquía por donación de oro — caballero, barón, conde, duque, príncipe, rey/reina — con multiplicador de atributos y reconocimiento visual/social. Decisión: invertir en equipo o competir por la corona. El oro donado sale de la economía.
+11. **Clasificaciones** independientes: PvP normal, Coliseo, maestría, poder de equipamiento, realeza y clanes.
+12. **PvP en equipo**: 1v1, 2v2, 3v3 y formatos grupales; equipos, selección de objetivos, combinación de habilidades, protección, curación, ataques coordinados. En versión normal (igualdad) y Coliseo (atributos activos).
+13. **Mazmorras cooperativas**: grupo contra jefes muy difíciles, mucha vida, habilidades especiales, fases. Ejercicios para atacar, defender, curar, proteger. Recompensas: oro, cofres, piedras, equipamiento exclusivo.
+14. **Especialización sin clases permanentes** (por equipamiento/atributos, cambiable): Tanque, Curador, Atacante, Protector, Soporte.
+15. **Eventos cinematográficos cooperativos**: p. ej. el jefe atrapa a un compañero y los demás resuelven ejercicios para liberarlo; desafío grupal para interrumpir un ataque devastador.
+16. **Clanes**: crear, invitar, jerarquías internas, equipos, identidad, emblema, estadísticas, historial, clasificación. Infraestructura lista para progresión colectiva, recompensas y objetivos de clan.
+17. **Guerra de clanes (preparación futura)**: motor listo para guerras semanales — enfrentamientos colectivos, inscripción, calendario, puntuaciones, resultados, recompensas, clasificación. Mecánica definitiva, formato, victoria y recompensas se teorizarán después; la arquitectura debe admitirlas sin reconstruir el motor.
+
+## Enmienda — Poder de clan
+El poder de un clan se calcula en base a la maestría de sus miembros (no por equipamiento ni donaciones): el conocimiento colectivo es la fuerza del clan. Fórmula exacta pendiente de balance (suma de miembros activos vs. suma de los N mejores alineados para guerra, para que reclutar cuentas vacías no infle el poder).
+
+## Arquitectura global (principios obligatorios)
+- Time Rush = motor universal de combate; Kelo Lingo = motor de aprendizaje y progresión.
+- Motor diseñado para múltiples participantes, aliados, enemigos, grupos, clanes, selección de objetivos, habilidades individuales y grupales.
+- Sistemas modulares, persistentes, reutilizables e interconectados. Recompensas, probabilidades, mejoras, donaciones y resultados competitivos validados desde el servidor.
+- Interfaz intuitiva, sencilla, fluida, espectacular. Sin sockets, recetas, materiales innecesarios ni estadísticas incomprensibles.
+- Probabilidades, precios, atributos, multiplicadores, dificultades, recompensas y límites configurables sin tocar el motor.
+- Documentar el código, respetar la arquitectura existente, actualizar el mapa maestro de ingeniería de KELO Software.
+
+## Filosofía
+Aprender para conseguir poder. Mejorar para competir. Cooperar para conquistar.
+El recurso fundamental del jugador es su conocimiento del inglés.
+
+## Pendientes declarados
+- Mecánica definitiva de guerra de clanes.
+- Balance numérico completo.
+- Ninguna implementación ejecutada aún en el repositorio.
+
+## Enmienda 2026-12-11 12:45 ET — Zona de Maestría
+Además del tablero de maestría, existe una **Zona de Maestría** dedicada: el jugador entra, busca una de las 721 palabras en el buscador/selector propio (por inglés o español) y se centra en dominar **esa sola palabra en diferentes contextos del día a día**. El sistema adapta la dificultad según su habilidad — ni tan difícil ni tan fácil — subiendo la exigencia a medida que acierta (contextos más complejos, distractores más parecidos, de reconocer a producir la palabra) y bajándola si falla, para mantenerlo en la zona de reto justo. La práctica en la Zona alimenta los puntos de maestría de esa palabra y sus desbloqueos de atributos. Entra en el alcance de la Fase 1 por orden del fundador.
+
+## Estado de implementación — Fase 1 (2026-12-11)
+Orden del fundador 12:44 ET («Dale: fase 1, el núcleo RPG jugable») + enmienda
+12:45 ET (Zona de Maestría dentro de la fase 1). Implementado en PR #281
+(sin mergear: veredicto del fundador antes de merge/deploy):
+- Perfil RPG con token propio, validado en servidor (`src/rpg/`), persistencia
+  Supabase best-effort (`kelo_rpg_profiles`, migración 20261211124500); sin
+  tabla aplicada la API declara `persistent:false` (memoria, sin fingir).
+- Inventario casco/armadura/espada/botas × 6 calidades, especial situacional,
+  identidad propia; equipamiento solo jugando (kit común inicial de onboarding).
+- Cofres aleatorios en lecciones KeloLingo abiertos con ejercicio; oro/piedras/
+  equipamiento con probabilidades en `src/rpg/config.mjs`, RNG de servidor.
+- Forja Vida/Defensa/Poder con éxito decreciente, fallo destruye piedra,
+  3 fallos seguidos −1 nivel, equipo indestructible.
+- Oro por estudiar/jugar con tope diario; tienda solo de piedras; donación a
+  la corona registrada (realeza = fase posterior).
+- Equipment Score + 9 rangos con aura automática hasta divina.
+- Coliseo 1v1 sobre Combat Engine V4.1 (modo `coliseo`), techo de ventaja
+  efectiva total +40% configurable; PvP normal intacto en igualdad.
+- Zona de Maestría: buscador EN/ES de las 721 palabras, práctica centrada en
+  una palabra en contextos NYC, dificultad adaptativa (2 aciertos suben
+  escalón, 1 fallo baja y re-enseña), anti-farmeo por contexto/día, ficha con
+  maestría/contextos/próximo desbloqueo.
+Pendiente de fases siguientes: maestría completa como tablero, jefes de
+capítulo, QTE, realeza con multiplicador, equipos/mazmorras, clanes y guerra
+de clanes (poder de clan = maestría de sus miembros), clasificaciones.
