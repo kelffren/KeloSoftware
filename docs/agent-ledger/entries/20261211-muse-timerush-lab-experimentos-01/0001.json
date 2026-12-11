@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-lab-experimentos-01",
+  "seq": 1,
+  "time": "2026-12-11T11:19:54Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-lab-experimentos-01",
+  "base": "73d4ee5e5cadf12db004e0c3bccf9f8b094d00e5",
+  "summary": "Fase 3 Laboratorio de mecanicas adictivas: implementar top-10 de ~/workspace/kelo-lab-50-mecanicas/TOP-10.md como experimentos jugables en Combat Lab (Frase Remate, Carga o Descarga, Remontada Cargada, Rompeguardia, Lee al Rival, La Voz del Rival, El Cliente Dificil, Pregunta y Respuesta, Swipe & Strike, Time Crush Parejas), seccion Experimentos, sonido ingles por toque, IA que reacciona, nada a rotacion PvP. Doctrina RETENCION PRIMERO.",
+  "paths": [
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "tests/pvp-combat-experiments.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-lab-experimentos-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-estrategia-impacto-01",
+    "20261211-muse-kelo-retencion-primero-01"
+  ],
+  "next": "Experimentos jugables <10s sin tutorial, DOM real por experimento, PR merge Pages, enlaces directos para prueba de emocion."
+}

@@ -246,3 +246,8 @@ trampa fuera de ventana, 0,2–4,1%). Remontadas: 1–9% de las victorias según
 política/perfil (equilibrado 2,3–4,5%). Pruebas: motor 9/9 + DOM real
 390×844 13/13 (potencial visible, guardia rota, ventana, sonido, sin
 scroll). Cache-bust `combat7`.
+
+## Laboratorio de mecánicas adictivas · TOP-10 (2026-12-11, combat8)
+- Doctrina RETENCIÓN PRIMERO (`docs/KELO-RETENCION-PRIMERO.md`): 50 mecánicas generadas y evaluadas, top-10 con cobertura de familias implementado como experimentos jugables en el Lab, sección «🧪 Experimentos — pruébalos y dime cuáles te emocionan»: 1 Frase Remate, 2 Carga o Descarga, 3 Remontada Cargada, 4 Rompeguardia, 5 Lee al Rival, 6 La Voz del Rival, 7 El Cliente Difícil, 8 Pregunta y Respuesta, 9 Swipe & Strike (scroll infinito), 10 Time Crush Parejas (match-3 EN/ES con cascadas).
+- Motor `site/academy/time-rush/experiments.mjs`: cada experimento jugable en <10 s sin tutorial, sonido inglés por toque, rival IA que ataca/reacciona, reinicio y volver sin recargar. Enlace directo por experimento: `?combat-lab=1&mechanic=exp-crush` (etc.).
+- Nada entra a la rotación PvP oficial: protocolo de emoción fundador → hermana → producción directa o descarte documentado.

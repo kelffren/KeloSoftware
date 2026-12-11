@@ -303,3 +303,25 @@ button.cb-trans-word { border: 0; background: none; font-family: inherit; cursor
 .st-synergy { margin: 0; font-size: 13px; font-weight: 900; color: #7C3AED; min-height: 16px; }
 .st-decisive { background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 14px; padding: 10px 12px; font-size: 13px; }
 .st-decisive ol { margin: 6px 0; padding-left: 18px; }
+
+/* Experimentos TOP-10 */
+.st-options { display: grid; gap: 8px; }
+.st-option { text-align: left; min-height: 52px; }
+.st-swipe-card {
+  display: grid; gap: 6px; justify-items: center; text-align: center;
+  padding: 28px 16px; margin: 8px 0; background: #FFFEF8;
+  border: 2px solid #E5DEC9; border-radius: 20px; font-size: 20px;
+  touch-action: pan-x; user-select: none;
+}
+.st-swipe-card b { font-size: 38px; }
+.st-yesno { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.st-crush { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.st-crush-cell {
+  min-height: 52px; padding: 4px 2px; font: inherit; font-size: 12px; font-weight: 800;
+  border-radius: 12px; border: 2px solid #E5DEC9; color: #1C2430;
+  touch-action: manipulation; overflow: hidden;
+}
+.st-pair-0 { background: #FEF2F2; } .st-pair-1 { background: #FFFBEB; }
+.st-pair-2 { background: #F0FDF4; } .st-pair-3 { background: #EFF6FF; }
+.st-pair-4 { background: #F5F3FF; } .st-pair-5 { background: #FFF7ED; }
+.st-crush-cell.st-selected { outline: 3px solid #16A34A; }

@@ -841,3 +841,7 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 ## 2026-12-11 — Doctrina RETENCIÓN PRIMERO en el repo (Muse)
 - Orden del fundador 06:15 ET: `docs/KELO-RETENCION-PRIMERO.md` creado fiel al texto entregado y enlazado desde AGENTS.md (sección visible al inicio) y desde este mapa maestro. Meta: mecánicas adictivas para estudiar para su propio bien; primero retener, después densidad académica; protocolo de emoción fundador → hermana → producción o descarte; guardarraíles sin apuestas/pagar ventaja/humillar/culpa.
 - Ledger: `20261211-muse-kelo-retencion-primero-01`.
+
+## 2026-12-11 — Laboratorio de mecánicas adictivas TOP-10 (Muse)
+- Fase 3 tras Lab completo (PR #251), estrategia (PR #252) y doctrina RETENCIÓN PRIMERO (PR #253): los 10 experimentos del catálogo de 50 jugables en Combat Lab (`experiments.mjs`, combat8), sección «🧪 Experimentos», enlaces directos `mechanic=exp-*`. DOM real 390×844: 33/33 (cada experimento golpea, suena en inglés, vuelve al selector).
+- Ledger: `20261211-muse-timerush-lab-experimentos-01`. Pendiente: prueba de emoción del fundador y su hermana; lo que no emocione se descarta.

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-lab-experimentos-01",
+  "seq": 2,
+  "time": "2026-12-11T11:23:48Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": 1,
+  "branch": "agent/muse/timerush-lab-experimentos-01",
+  "base": "73d4ee5e5cadf12db004e0c3bccf9f8b094d00e5",
+  "summary": "Laboratorio de mecanicas adictivas TOP-10 en Combat Lab (doctrina RETENCION PRIMERO): 10 experimentos jugables (Frase Remate, Carga o Descarga, Remontada Cargada, Rompeguardia, Lee al Rival, La Voz del Rival, El Cliente Dificil, Pregunta y Respuesta, Swipe & Strike, Time Crush Parejas) en experiments.mjs, seccion Experimentos, sonido ingles por toque, IA que reacciona, enlaces directos exp-*. DOM real 390x844 33/33. Nada a rotacion PvP oficial.",
+  "paths": [
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat-lab.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [
+    "DOM experimentos 33/33"
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-combat-lab-completo-01"
+  ],
+  "next": "Prueba de emocion fundador -> hermana; lo que no emocione se descarta."
+}
