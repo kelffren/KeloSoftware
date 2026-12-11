@@ -64,7 +64,7 @@ const ICONS = {
 /* ---------- estilos propios (prefijo .ent-) ---------- */
 const style = document.createElement('style');
 style.textContent = `
-/* kelo-library-apple-2 · confirmación premium: tarjeta oscura KELO
+/* kelo-library-apple-3 · confirmación premium: tarjeta oscura KELO
    verde/dorada, portada protagonista, botón héroe WhatsApp con respiración
    y barrido de brillo, descarga bloqueada en cristal con candado.
    Sin emojis ni chips: iconos SVG y barra de progreso. Solo UI. */
@@ -77,33 +77,44 @@ style.textContent = `
  box-shadow:0 34px 80px rgba(10,32,22,.45),inset 0 1px 0 rgba(245,240,230,.14);
  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
 .confirm>*{position:relative;z-index:1}
+@keyframes ent-in{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.confirm.show{animation:ent-in .65s cubic-bezier(.22,1,.36,1) both}
+@keyframes ent-flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.ent-flash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+ background:radial-gradient(90% 60% at 50% 42%,rgba(240,217,164,.55),rgba(240,217,164,0) 65%)}
+.confirm.ent-celebrate .ent-flash{animation:ent-flash 1.1s ease-out both}
 .ent-kicker{font-size:11px;font-weight:700;letter-spacing:.34em;color:#D9BE8C;text-align:center}
-.ent-coverwrap{position:relative;width:148px;margin:26px auto 8px;perspective:760px}
+.ent-coverwrap{position:relative;width:136px;margin:24px auto 6px;perspective:760px}
 .ent-coverglow{position:absolute;inset:12% -18% -6%;border-radius:50%;
  background:radial-gradient(closest-side,rgba(217,190,140,.5),rgba(37,211,102,.18) 62%,transparent);
- filter:blur(22px)}
+ filter:blur(22px);animation:ent-glow 3.6s ease-in-out infinite}
+@keyframes ent-glow{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.09)}}
 @keyframes ent-float{0%,100%{transform:perspective(760px) rotateY(-15deg) rotateZ(-2deg) translateY(0)}
  50%{transform:perspective(760px) rotateY(-11deg) rotateZ(-1.2deg) translateY(-7px)}}
-.ent-cover{position:relative;width:148px;aspect-ratio:2/3;object-fit:cover;display:block;
+.ent-cover{position:relative;width:136px;aspect-ratio:2/3;object-fit:cover;display:block;
  border-radius:5px 13px 13px 5px;border:1px solid rgba(217,190,140,.75);
  box-shadow:26px 34px 54px rgba(0,0,0,.58),inset 4px 0 10px rgba(255,255,255,.18);
  animation:ent-float 6s ease-in-out infinite}
 .ent-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:43px;font-weight:600;
  letter-spacing:-.01em;line-height:1.04;margin:16px 0 8px;color:#FBF7EC;text-align:center}
-.ent-title em{font-style:italic;color:#E7C98A}
+.ent-title{font-size:41px}
+.ent-title em{font-style:italic;background:linear-gradient(100deg,#D9BE8C 20%,#FFF3D6 42%,#D9BE8C 64%);
+ background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+ animation:ent-title-shine 4.5s ease-in-out infinite}
+@keyframes ent-title-shine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}
 .ent-bookmeta{text-align:center;font-size:11.5px;font-weight:600;letter-spacing:.12em;white-space:nowrap;
  text-transform:uppercase;color:rgba(245,240,230,.62);margin:0 0 4px}
 .ent-progress{max-width:430px;margin:24px auto 4px}
 .ent-bar{height:6px;border-radius:999px;background:rgba(245,240,230,.15);overflow:hidden;
  box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
 @keyframes ent-barflow{0%{background-position:0 0}100%{background-position:56px 0}}
-.ent-bar span{display:block;height:100%;width:50%;border-radius:999px;
+.ent-bar span{display:block;height:100%;width:66.6%;border-radius:999px;
  background:repeating-linear-gradient(115deg,rgba(255,255,255,.22) 0 14px,rgba(255,255,255,0) 14px 28px),
   linear-gradient(90deg,#25D366,#E7C98A);
  background-size:56px 100%,100% 100%;animation:ent-barflow 1.6s linear infinite;
  transition:width .9s cubic-bezier(.22,1,.36,1)}
 .ent-progress-label{display:flex;justify-content:space-between;gap:10px;margin-top:9px;
- font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,240,230,.72)}
+ font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(245,240,230,.72);white-space:nowrap}
 .ent-progress-label b{color:#E7C98A;font-weight:800}
 @keyframes ent-breathe{0%,100%{transform:scale(1);
   box-shadow:0 18px 40px rgba(18,183,106,.42),0 0 0 0 rgba(37,211,102,.5),
@@ -118,10 +129,21 @@ style.textContent = `
   box-shadow:0 22px 50px rgba(181,154,105,.58),0 0 0 14px rgba(231,201,138,0),
    inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.35)}}
 @keyframes ent-shine{0%{left:-65%}38%,100%{left:135%}}
+@keyframes ent-icon-ring{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45),0 6px 14px rgba(0,0,0,.28)}
+ 50%{box-shadow:0 0 0 7px rgba(255,255,255,0),0 6px 14px rgba(0,0,0,.28)}}
+@keyframes ent-urge{0%,100%{transform:scale(1)}30%{transform:scale(1.045)}60%{transform:scale(1.015)}}
+.ent-wa.ent-urge{animation:ent-urge .55s ease-in-out 2}
 .ent-wa,.ent-dl,.ent-locked{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;
  width:100%;max-width:460px;min-height:74px;box-sizing:border-box;margin-left:auto;margin-right:auto;
  border-radius:999px;padding:9px 12px 9px 9px;text-align:left;text-decoration:none;font-family:inherit;
- will-change:transform;-webkit-tap-highlight-color:transparent}
+ will-change:transform;-webkit-tap-highlight-color:transparent;
+ transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.ent-wa:focus-visible,.ent-dl:focus-visible,.ent-locked:focus-visible,.ent-btn:focus-visible{
+ outline:3px solid #E7C98A;outline-offset:3px}
+@keyframes ent-ripple{from{transform:scale(0);opacity:.55}to{transform:scale(2.6);opacity:0}}
+.ent-ripple{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+ background:radial-gradient(closest-side,rgba(255,255,255,.65),rgba(255,255,255,0));
+ pointer-events:none;animation:ent-ripple .65s ease-out both}
 .ent-shine{position:absolute;top:-30%;bottom:-30%;left:-65%;width:42%;pointer-events:none;
  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
  transform:skewX(-18deg);animation:ent-shine 3.2s ease-in-out infinite}
@@ -132,31 +154,48 @@ style.textContent = `
 .ent-small{font-size:12.5px;white-space:nowrap;font-weight:550;line-height:1.3}
 .ent-chev{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:flex;
  align-items:center;justify-content:center}
-.ent-wa{background:linear-gradient(135deg,#2FE673 0%,#12B76A 55%,#0E9F5A 100%);color:#fff;
+@keyframes ent-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3.5px)}}
+.ent-wa .ent-chev svg,.ent-dl .ent-chev svg{animation:ent-nudge 1.5s ease-in-out infinite}
+.ent-wa{background:linear-gradient(135deg,#1DB954 0%,#12994F 52%,#0C7A3E 100%);color:#fff;
  margin-top:20px;animation:ent-breathe 2.4s ease-in-out infinite}
-.ent-wa .ent-icon{background:#0B3D24;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.28)}
+.ent-wa .ent-icon{animation:ent-icon-ring 2.4s ease-in-out infinite;background:#0B3D24;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.28)}
 .ent-wa .ent-small{color:rgba(255,255,255,.88)}
 .ent-wa .ent-chev{background:rgba(0,0,0,.20)}
-.ent-wa:active{transform:scale(.985)}
+.ent-wa:active{transform:scale(.965)}
 .ent-wa-done{min-height:0;background:rgba(37,211,102,.13);color:#F5F0E6;animation:none;
  border:1px solid rgba(47,230,115,.4);box-shadow:none;padding:13px 18px;justify-content:center;gap:11px}
+.ent-wa-done .ent-check svg path{stroke-dasharray:24;stroke-dashoffset:24;
+ animation:ent-draw .6s .15s ease-out forwards}
+@keyframes ent-draw{to{stroke-dashoffset:0}}
+@keyframes ent-pop{0%{transform:scale(.94);opacity:.4}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+.ent-dl.ent-pop{animation:ent-pop .55s cubic-bezier(.22,1,.36,1),ent-breathe-gold 2.4s .55s ease-in-out infinite}
 .ent-wa-done .ent-check{flex:0 0 28px;width:28px;height:28px;border-radius:50%;
  background:#25D366;color:#07301A;display:flex;align-items:center;justify-content:center}
 .ent-wa-done .ent-text{flex:0 1 auto}
 .ent-wa-done .ent-main{font-size:15.5px}
 .ent-wa-done .ent-small{color:rgba(245,240,230,.68);font-size:12.5px}
-.ent-locked{margin-top:14px;background:rgba(245,240,230,.06);color:rgba(245,240,230,.55);
+.ent-locked{margin-top:14px;background:rgba(245,240,230,.06);color:rgba(245,240,230,.72);
  border:1.5px dashed rgba(217,190,140,.55);cursor:not-allowed;box-shadow:none;
  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .ent-locked .ent-icon{background:rgba(245,240,230,.08);border:1px solid rgba(217,190,140,.3)}
-.ent-locked .ent-small{color:rgba(245,240,230,.45)}
+.ent-locked .ent-small{color:rgba(245,240,230,.6)}
+@keyframes ent-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}
+ 45%{transform:translateX(5px)}70%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
+.ent-locked.ent-shake{animation:ent-shake .42s ease-in-out}
+.ent-hint{min-height:20px;margin:10px auto 0;text-align:center;font-size:13.5px;font-weight:650;
+ color:#E7C98A;opacity:0}
+@keyframes ent-hint-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.ent-hint.show{animation:ent-hint-in .3s ease-out both}
+.ent-reward{margin:12px auto 0;text-align:center;font-size:13px;font-weight:600;
+ color:rgba(245,240,230,.78)}
+.ent-reward b{color:#E7C98A}
 .ent-dl{margin-top:14px;border:0;cursor:pointer;color:#2A2010;
  background:linear-gradient(135deg,#F0D9A4 0%,#D9BE8C 48%,#B59A69 100%);
  animation:ent-breathe-gold 2.4s ease-in-out infinite}
 .ent-dl .ent-icon{background:#2A2010;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 14px rgba(0,0,0,.3)}
 .ent-dl .ent-small{color:rgba(42,32,16,.72)}
 .ent-dl .ent-chev{background:rgba(42,32,16,.14)}
-.ent-dl:active{transform:scale(.985)}
+.ent-dl:active{transform:scale(.965)}
 .ent-steps{list-style:none;margin:26px auto 4px;padding:0;max-width:430px;text-align:left;
  display:flex;flex-direction:column;gap:13px}
 .ent-steps li{display:flex;gap:12px;align-items:center;font-size:14.5px;line-height:1.4;
@@ -166,6 +205,9 @@ style.textContent = `
  justify-content:center;font-size:12.5px;font-weight:800}
 .ent-steps li.done{color:rgba(245,240,230,.55)}
 .ent-steps li.done .ent-dot{background:#D9BE8C;border-color:#D9BE8C;color:#2A2010}
+.ent-steps li.now .ent-dot{animation:ent-dot-ring 1.8s ease-in-out infinite}
+@keyframes ent-dot-ring{0%,100%{box-shadow:0 0 0 0 rgba(217,190,140,.55)}
+ 50%{box-shadow:0 0 0 7px rgba(217,190,140,0)}}
 .ent-mail{font-size:12.5px;line-height:1.6;color:rgba(245,240,230,.58);
  margin:18px auto 4px;max-width:430px;text-align:center}
 .ent-mail b{color:rgba(245,240,230,.92)}
@@ -195,9 +237,11 @@ style.textContent = `
  font-weight:800;letter-spacing:.08em;margin-top:14px;font-size:14px}
 .ent-wake{color:#8A6D2F;font-size:13.5px;margin-top:10px;text-align:center}
 @media(prefers-reduced-motion:reduce){
- .ent-wa,.ent-dl,.ent-cover,.ent-bar span{animation:none}
- .ent-shine{display:none}
- .ent-bar span{transition:none}}`;
+ .ent-wa,.ent-dl,.ent-cover,.ent-bar span,.ent-coverglow,.ent-title em,
+ .ent-wa .ent-icon,.ent-chev svg,.ent-steps li.now .ent-dot,.confirm.show{animation:none}
+ .ent-shine,.ent-flash{display:none}
+ .ent-bar span{transition:none}
+ .ent-hint.show{animation:none;opacity:1}}`;
 document.head.append(style);
 
 /* ---------- formulario según el libro elegido ---------- */
@@ -253,6 +297,7 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     : `Únete al grupo y al volver tu descarga estará en esta misma página.`;
   const others = Object.values(BOOKS).filter(b => b.slug !== book.slug);
   c.innerHTML = `
+    <div class="ent-flash" aria-hidden="true"></div>
     <div class="ent-kicker">KELO LIBRARY · TU LIBRO GRATIS</div>
     <div class="ent-coverwrap"><div class="ent-coverglow" aria-hidden="true"></div>
       <img class="ent-cover" src="${esc(book.cover || BOOKS[book.slug]?.cover || '')}" alt="Portada de ${esc(book.title)}"></div>
@@ -260,18 +305,20 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     <p class="ent-bookmeta">${esc(book.title)} · ${book.pages} páginas</p>
     <div class="ent-progress" aria-hidden="true">
       <div class="ent-bar"><span id="entBarFill"></span></div>
-      <div class="ent-progress-label"><span id="entProgressText"><b>Paso 1 de 2</b> · Únete al grupo</span><span id="entProgressPct">50%</span></div>
+      <div class="ent-progress-label"><span id="entProgressText"><b>Ya hiciste lo difícil</b> · Solo falta 1 paso</span><span id="entProgressPct">2 de 3</span></div>
     </div>
     <a class="ent-wa" id="entWa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">
       <span class="ent-icon">${ICONS.wa}</span>
       <span class="ent-text"><span class="ent-main">Unirme al grupo</span>
-      <span class="ent-small">Gratis · 10 segundos</span></span>
+      <span class="ent-small">Gratis · 10 s · sin tarjeta</span></span>
       <span class="ent-chev">${ICONS.chevron}</span>
       <span class="ent-shine" aria-hidden="true"></span></a>
     <div id="entGate"></div>
+    <p class="ent-hint" id="entHint" aria-live="polite"></p>
+    <p class="ent-reward" id="entReward">Al unirte, <b>tu descarga se abre aquí mismo</b>.</p>
     <ol class="ent-steps">
       <li class="done"><span class="ent-dot">${ICONS.check}</span><span>Tu nombre y tu correo ya están guardados.</span></li>
-      <li id="entStep2"><span class="ent-dot">2</span><span>Únete gratis al grupo de estudiantes.</span></li>
+      <li id="entStep2" class="now"><span class="ent-dot">2</span><span>Únete al grupo de estudiantes KELO Academy.</span></li>
       <li id="entStep3"><span class="ent-dot">3</span><span>Vuelve aquí y descarga tu libro.</span></li>
     </ol>
     <p class="ent-mail" role="status">${mailLine}</p>
@@ -302,8 +349,9 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     const fill = $('#entBarFill'), pText = $('#entProgressText'), pPct = $('#entProgressPct');
     if (joined()) {
       if (fill) fill.style.width = '100%';
-      if (pText) pText.innerHTML = '<b>Paso 2 de 2</b> · Descarga tu libro';
+      if (pText) pText.innerHTML = '<b>3 de 3</b> · Tu libro está abierto';
       if (pPct) pPct.textContent = '100%';
+      const reward = $('#entReward'); if (reward) reward.innerHTML = 'Descárgalo ahora y <b>empieza hoy mismo</b>.';
       const st2 = $('#entStep2');
       if (st2 && !st2.classList.contains('done')) {
         st2.classList.add('done');
@@ -315,7 +363,7 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
           '<span class="ent-text"><span class="ent-main">Ya estás dentro del grupo</span>' +
           '<span class="ent-small">Toca para volver al grupo</span></span>';
       }
-      gate.innerHTML = `<a class="ent-dl" href="${esc(downloadUrl)}" download>
+      gate.innerHTML = `<a class="ent-dl ent-pop" href="${esc(downloadUrl)}" download>
           <span class="ent-icon">${ICONS.download}</span>
           <span class="ent-text"><span class="ent-main">Descargar mi libro</span>
           <span class="ent-small">PDF listo${book.size ? ' · ' + esc(book.size) : ''}</span></span>
@@ -331,17 +379,51 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
         catch { $('#entMsg').textContent = deliveryUrl; }
       });
     } else {
-      gate.innerHTML = `<button class="ent-locked" type="button" disabled aria-disabled="true">
+      gate.innerHTML = `<button class="ent-locked" id="entLocked" type="button" aria-disabled="true"
+        aria-label="Descargar mi libro, bloqueado hasta unirte al grupo">
         <span class="ent-icon">${ICONS.lock}</span>
         <span class="ent-text"><span class="ent-main">Descargar mi libro</span>
         <span class="ent-small">Bloqueado hasta unirte</span></span></button>`;
     }
   };
   paintGate();
+  const buzz = pattern => { try { navigator.vibrate?.(pattern); } catch { /* sin háptica */ } };
+  const ripple = (el, e) => {
+    const r = el.getBoundingClientRect(), span = document.createElement('span');
+    span.className = 'ent-ripple';
+    span.style.left = ((e.clientX ?? r.left + r.width / 2) - r.left) + 'px';
+    span.style.top = ((e.clientY ?? r.top + r.height / 2) - r.top) + 'px';
+    el.append(span); setTimeout(() => span.remove(), 700);
+  };
+  let celebrated = false;
+  const celebrate = () => {
+    if (celebrated || !joined()) return; celebrated = true;
+    c.classList.add('ent-celebrate'); buzz([10, 50, 14]);
+    setTimeout(() => c.classList.remove('ent-celebrate'), 1200);
+  };
+  if (joined()) setTimeout(celebrate, 350);
+  gate?.addEventListener('click', e => {
+    const locked = e.target.closest('#entLocked');
+    if (locked) {
+      buzz(18);
+      locked.classList.remove('ent-shake'); void locked.offsetWidth;
+      locked.classList.add('ent-shake');
+      const hint = $('#entHint');
+      if (hint) { hint.textContent = 'Primero únete al grupo: toca el botón verde.'; hint.classList.add('show'); }
+      const wa = $('#entWa');
+      if (wa) { wa.classList.remove('ent-urge'); void wa.offsetWidth; wa.classList.add('ent-urge');
+        setTimeout(() => wa.classList.remove('ent-urge'), 1200); }
+      return;
+    }
+    const dl = e.target.closest('.ent-dl');
+    if (dl) { ripple(dl, e); buzz(12); }
+  });
+  $('#entWa')?.addEventListener('pointerdown', e => { ripple(e.currentTarget, e); buzz(12); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) celebrate(); });
   $('#entWa')?.addEventListener('click', () => {
     try { sessionStorage.setItem('kelo-wa-joined', '1'); } catch { /* sin storage: desbloquea igual abajo */ }
     // Breve espera para que WhatsApp abra; al volver, ya está desbloqueado.
-    setTimeout(paintGate, 1200);
+    setTimeout(() => { paintGate(); celebrate(); }, 1200);
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintGate(); });
   $('#entFix')?.addEventListener('click', () => {
