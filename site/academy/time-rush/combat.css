@@ -233,3 +233,73 @@ button.cb-trans-word { border: 0; background: none; font-family: inherit; cursor
 .cb-lab-details { margin-top: 12px; font-weight: 700; }
 .cb-lab-details summary { padding: 8px 2px; cursor: pointer; }
 @media (max-width: 380px) { .cb-lab-grid { grid-template-columns: 1fr; } .cb-lab-card { min-height: 0; } }
+
+/* Prototipo Estrategia e Impacto (Lab): HUD legible, golpe por tiers */
+.st-lab { display: grid; gap: 8px; }
+.st-rival { display: flex; gap: 10px; align-items: center; position: relative; }
+.st-face { font-size: 44px; line-height: 1; }
+.st-bars { flex: 1; display: grid; gap: 3px; font-size: 13px; }
+.st-bars label { font-weight: 800; }
+.st-bars small { color: #475569; font-weight: 700; }
+.st-hpbar, .st-guardbar, .st-energybar {
+  position: relative; height: 14px; border-radius: 99px; background: #E8E2D2; overflow: hidden;
+}
+.st-hpbar i, .st-guardbar i, .st-energybar i {
+  position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 99px;
+  background: #16A34A; transition: width .18s ease;
+}
+.st-hpbar.rival i { background: #DC2626; }
+.st-hpbar.rival i.st-ghost { background: #FCA5A5; transition: width .7s ease; }
+.st-guardbar { height: 9px; } .st-guardbar i { background: #64748B; }
+.st-energybar { height: 10px; } .st-energybar i { background: #F59E0B; }
+.st-energy-full { outline: 2px solid #F59E0B; animation: st-pulse .7s infinite alternate; }
+@keyframes st-pulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+.st-state { font-weight: 900; margin: 0; min-height: 20px; }
+.st-prompt { font-weight: 800; margin: 2px 0; font-size: 14px; }
+.st-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.st-card {
+  position: relative; min-height: 56px; padding: 10px 6px; font: inherit; font-weight: 800;
+  background: #FFFEF8; border: 2px solid #E5DEC9; border-radius: 14px; color: #1C2430;
+  touch-action: manipulation; cursor: pointer;
+}
+.st-card:active { transform: scale(.96); }
+.st-badge { position: absolute; top: 3px; left: 6px; font-size: 13px; }
+.st-type-heavy { border-color: #DC2626; background: #FEF2F2; }
+.st-type-breaker { border-color: #64748B; background: #F1F5F9; }
+.st-type-heal { border-color: #16A34A; background: #F0FDF4; }
+.st-type-burn { border-color: #EA580C; background: #FFF7ED; }
+.st-type-fast { border-color: #F59E0B; }
+.st-selected { outline: 3px solid #16A34A; }
+.st-missions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.st-mission {
+  display: grid; gap: 4px; padding: 10px; font: inherit; text-align: left;
+  background: #FFFEF8; border: 2px solid #E5DEC9; border-radius: 14px; color: #1C2430;
+  touch-action: manipulation;
+}
+.st-trans { text-align: center; display: grid; gap: 4px; justify-items: center; margin-bottom: 8px; }
+.st-trans-word { font: inherit; font-size: 34px; font-weight: 900; background: none; border: 0; color: #1C2430; }
+.st-phonetic { color: #B45309; font-weight: 800; }
+.st-pass { font: inherit; font-weight: 800; border-radius: 99px; border: 2px solid #E5DEC9; background: #FFFEF8; padding: 6px 12px; }
+.st-explain { font-size: 13px; font-weight: 700; color: #334155; margin: 0; min-height: 34px; }
+.st-damage { position: absolute; right: 6px; top: -6px; color: #DC2626; opacity: 0; pointer-events: none; }
+.st-tier0 { font-size: 18px; } .st-tier1 { font-size: 24px; }
+.st-tier2 { font-size: 32px; } .st-tier3 { font-size: 42px; color: #991B1B; }
+.st-pop { animation: st-pop .65s ease-out; }
+@keyframes st-pop { 0% { opacity: 0; transform: translateY(8px) scale(.7); }
+  25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) scale(1.15); } }
+.st-hitstop [data-st-board] { filter: saturate(1.6) contrast(1.1); }
+.st-shake1 { animation: st-shake .18s; } .st-shake2 { animation: st-shake .3s; }
+.st-shake3 { animation: st-shake .45s; }
+@keyframes st-shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .st-pop, .st-shake1, .st-shake2, .st-shake3, .st-energy-full { animation: none; }
+}
+.cb-lab-playing > h2, .cb-lab-playing > .cb-lab-toggles { display: none; }
+.cb-lab-playing { padding-top: 8px; }
+.cb-lab-strategy .cb-lab-hp, .cb-lab-strategy [data-lab-status] { display: none; }
+.st-potential { display: block; font-size: 11px; font-weight: 900; color: #991B1B; }
+.st-trans-word .st-potential { display: inline; font-size: 16px; }
+.st-synergy { margin: 0; font-size: 13px; font-weight: 900; color: #7C3AED; min-height: 16px; }
+.st-decisive { background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 14px; padding: 10px 12px; font-size: 13px; }
+.st-decisive ol { margin: 6px 0; padding-left: 18px; }
