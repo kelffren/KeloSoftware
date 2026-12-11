@@ -43,6 +43,13 @@
 //   POST /rpg-api/market/order|cancel    → órdenes respaldadas (compra/venta)
 //   POST /rpg-api/tree/levelup {rank}    → sube árbol 9 niveles (consume unidades)
 //   GET  /rpg-api/economy/health         → supervisión económica (solo lectura)
+//   GET  /rpg-api/clan                   → mi clan + directorio (Fase 5A)
+//   POST /rpg-api/clan/create|join|leave|kick|promote|chat
+//   POST /rpg-api/clan/donate-gems|donate-gold|donate-words
+//   POST /rpg-api/clan/relic/upgrade · /clan/building/build|maintain
+//   POST /rpg-api/expedition/start|answer → farmear rubí/zafiro/esmeralda
+//   GET  /rpg-api/royalty · POST /royalty/donate-gold|donate-words
+//   GET  /rpg-api/rankings               → seis clasificaciones
 // ============================================================================
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -65,6 +72,13 @@ import {
   demandBoard, myMarket, wordEconomyView, wordInventory, levelUpTree,
   generalMastery, economyHealth,
 } from './economy.mjs';
+import {
+  createSociety, ensureSociety, createClan, joinClan, leaveClan, kickMember,
+  promoteMember, postChat, clanOf, clanView, clanDirectory, donateGems,
+  donateGoldToClan, donateWordsToClan, upgradeRelic, buildBuilding,
+  maintainBuilding, startExpedition, answerExpedition, donateRoyaltyGold,
+  donateRoyaltyWords, royaltyView, rankings,
+} from './society.mjs';
 // Currículo real de KeloLingo: los jefes solo preguntan lo estudiado en su unidad.
 import { CURRICULUM } from '../../site/lingo/content.mjs';
 import WORDS from './words.json' with { type: 'json' };
@@ -93,6 +107,9 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
   // aplicar, persistent:false y el mercado se reinicia con el servidor,
   // declarado en UI). Nunca crea oro ni palabras: solo cruza órdenes.
   const market = createMarket();
+  // Fase 5A: sociedad (clanes/reliquias/realeza) en memoria hasta aplicar
+  // la migración SQL de sociedad; persistent:false lo declara.
+  const society = createSociety();
   const profilesMap = () => new Map([...records.values()].map((r) => [r.profile.id, r.profile]));
   const rankOfWord = (text) => WORDS.find((w) => norm(w.word) === norm(text))?.rank;
   /** Producción Fase 4 desde un acierto ya validado por el servidor. */
@@ -178,6 +195,13 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
       qualities: C.stones.qualities, prices: C.stones.prices,
     },
     ranks: C.ranks, maxAdvantage: C.coliseo.maxAdvantage, persistent,
+    society: {
+      emblems: C.society.clan.emblems,
+      gems: C.society.gems, relics: C.society.relics,
+      buildings: C.society.buildings,
+      ranks: C.society.ranks, rankNames: C.society.rankNames,
+    },
+    royalty: { titles: C.royalty.titles, seasonDays: C.royalty.seasonDays, wordBonus: C.royalty.wordBonus },
     economy: {
       taxRate: C.economy.market.taxRate,
       contractMinQty: C.economy.market.contractMinQty,
@@ -206,7 +230,7 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
     forge: forgeItem(p, req.body?.itemId, req.body?.stone, { rng }),
   })));
   app.post('/rpg-api/shop/buy', mutate((p, req) => ({ bought: buyStone(p, req.body?.stone) })));
-  app.post('/rpg-api/crown/donate', mutate((p, req) => ({ crown: donateCrown(p, req.body?.amount) })));
+  app.post('/rpg-api/crown/donate', mutate((p, req) => ({ crown: donateRoyaltyGold(society, p, { amount: req.body?.amount }, { market, now: now() }) })));
   app.post('/rpg-api/earn', mutate((p, req) => ({
     earn: earnGold(p, req.body?.source, { key: String(req.body?.key || '').slice(0, 80) || undefined, now: now() }),
   })));
@@ -508,6 +532,99 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
     demand: demandView(),
     persistent,
   })));
+
+  // --- Sociedad: clanes, reliquias, expediciones, realeza (Fase 5A) --------
+  // Poder del clan = maestría de todos sus miembros + cinco reliquias.
+  // Donaciones de palabras consumen unidades vía ledger económico (F4).
+  const societyMutate = (fn) => route(async (req) => {
+    const rec = await recordFor(bearer(req));
+    if (!rec) throw new RpgError('sin_perfil', 401, 'Tu personaje no se encontró. Crea uno nuevo desde la pantalla RPG.');
+    ensureSociety(rec.profile);
+    const out = fn(rec.profile, req);
+    for (const r of records.values()) await persist(r);
+    const clan = clanOf(society, rec.profile);
+    return {
+      ...out,
+      clan: clan ? clanView(society, clan, rec.profile, profilesMap(), { now: now() }) : null,
+      directory: clanDirectory(society, profilesMap(), { now: now() }),
+      profile: profileView(rec.profile),
+      persistent,
+    };
+  });
+
+  app.get('/rpg-api/clan', societyMutate(() => ({})));
+  app.post('/rpg-api/clan/create', societyMutate((p, req) => {
+    createClan(society, p, req.body || {}, { rng, now: now() });
+    return { created: true };
+  }));
+  app.post('/rpg-api/clan/join', societyMutate((p, req) => {
+    joinClan(society, p, req.body || {}, { now: now() });
+    return { joined: true };
+  }));
+  app.post('/rpg-api/clan/leave', societyMutate((p) => {
+    const out = leaveClan(society, p, { now: now() });
+    return { left: true, dissolved: out.dissolved };
+  }));
+  app.post('/rpg-api/clan/kick', societyMutate((p, req) => (
+    kickMember(society, p, profilesMap(), req.body || {}, { now: now() })
+  )));
+  app.post('/rpg-api/clan/promote', societyMutate((p, req) => {
+    const out = promoteMember(society, p, req.body || {}, { now: now() });
+    return { promoted: out.member, rank: out.rank };
+  }));
+  app.post('/rpg-api/clan/chat', societyMutate((p, req) => ({
+    message: postChat(society, p, req.body || {}, { now: now() }),
+  })));
+  app.post('/rpg-api/clan/donate-gems', societyMutate((p, req) => {
+    const out = donateGems(society, p, req.body || {}, { market, now: now() });
+    return { donated: { gem: out.gem, qty: out.qty } };
+  }));
+  app.post('/rpg-api/clan/donate-gold', societyMutate((p, req) => {
+    const out = donateGoldToClan(society, p, req.body || {}, { market, now: now() });
+    return { donatedGold: out.donated };
+  }));
+  app.post('/rpg-api/clan/donate-words', societyMutate((p, req) => {
+    const out = donateWordsToClan(society, p, req.body || {}, { market, now: now() });
+    return {
+      donatedWords: { rank: out.rank, qty: out.qty },
+      leveledUp: out.leveledUp, clanLevel: out.clanLevel,
+    };
+  }));
+  app.post('/rpg-api/clan/relic/upgrade', societyMutate((p, req) => {
+    const out = upgradeRelic(society, p, req.body || {}, { market, now: now() });
+    return { relic: out.relic, cost: out.cost, gem: out.gem };
+  }));
+  app.post('/rpg-api/clan/building/build', societyMutate((p, req) => {
+    const out = buildBuilding(society, p, req.body || {}, { market, now: now() });
+    return { building: { id: out.buildingId, level: out.level, cost: out.cost } };
+  }));
+  app.post('/rpg-api/clan/building/maintain', societyMutate((p, req) => {
+    const out = maintainBuilding(society, p, req.body || {}, { market, now: now() });
+    return { building: { id: out.buildingId, cost: out.cost, activeUntil: out.activeUntil } };
+  }));
+  app.post('/rpg-api/expedition/start', societyMutate((p, req) => (
+    startExpedition(society, WORDS, p, req.body || {}, { rng, now: now() })
+  )));
+  app.post('/rpg-api/expedition/answer', societyMutate((p, req) => {
+    const out = answerExpedition(society, p, req.body || {}, { market, now: now() });
+    if (out.correct) {
+      out.production = produce(p, out.rank, Math.max(out.points, 0.5), 'maestria');
+    }
+    return { result: out };
+  }));
+  app.get('/rpg-api/royalty', societyMutate((p) => ({ royalty: royaltyView(p, { now: now() }) })));
+  app.post('/rpg-api/royalty/donate-gold', societyMutate((p, req) => ({
+    royaltyDonation: donateRoyaltyGold(society, p, req.body || {}, { market, now: now() }),
+    royalty: royaltyView(p, { now: now() }),
+  })));
+  app.post('/rpg-api/royalty/donate-words', societyMutate((p, req) => ({
+    royaltyDonation: donateRoyaltyWords(society, p, req.body || {}, { market, now: now() }),
+    royalty: royaltyView(p, { now: now() }),
+  })));
+  app.get('/rpg-api/rankings', societyMutate((p) => ({
+    rankings: rankings(society, profilesMap(), p.id, { now: now() }),
+  })));
+
 
   return {
     /** Modificadores del Coliseo para un token RPG (null si no hay perfil). */

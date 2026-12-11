@@ -1020,3 +1020,10 @@ tarjetas, primera jugada guiada. Detalle en el blueprint V4.
 - Migración `20261211140000_rpg_economy.sql`; sin aplicarla (y la de perfiles), mercado en memoria declarado `persistent:false` con aviso en UI.
 - Tests RPG 45/45 (fases 1-4), QA DOM real Chromium 390×844 con API real local 12/12.
 - Ledger: `20261211-muse-timerush-rpg-fase4-01`.
+
+## 2026-12-11 — TimeRush RPG Fase 5A: sociedad, clanes, reliquias y realeza (Muse)
+- Parte 3 KELO World dictada 14:01 ET (último blueprint; cierra mecánicas nuevas) + guía unificada del juego. Orden permanente: seguir fase por fase.
+- Clanes completos (crear/invitar/chat/rangos/tesoro/historial), poder = maestría de todos los miembros + cinco reliquias (rubí=nivel, zafiro=calidad, esmeralda=atributos), expediciones de farmeo con aportaciones registradas, desarrollo de clan y edificios con mantenimiento en palabras donadas (ledger F4), realeza por temporadas (oro directo / palabras ×2 sobre referencia anti-manipulación, multiplicador dentro del techo Coliseo), seis clasificaciones y ganchos 5B (capital protegida, honor, historial público).
+- Migración `20261211153000_rpg_society.sql`; sin aplicarla (ni perfiles/economía), sociedad en memoria declarada `persistent:false`.
+- Tests RPG 54/54 (fases 1-5A), QA DOM real Chromium 390×844 con API real local 10/10.
+- Ledger: `20261211-muse-timerush-rpg-fase5a-01`. Siguiente: Fase 5B mapa/guerra KELO World.

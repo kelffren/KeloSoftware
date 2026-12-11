@@ -6,10 +6,11 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=rpg4';
-import { screenJefes } from './boss-ui.mjs?v=rpg4';
-import { screenEquipo } from './coop-ui.mjs?v=rpg4';
-import { screenMercado } from './market.mjs?v=rpg4';
+import { screenTablero } from './board.mjs?v=rpg5';
+import { screenJefes } from './boss-ui.mjs?v=rpg5';
+import { screenEquipo } from './coop-ui.mjs?v=rpg5';
+import { screenMercado } from './market.mjs?v=rpg5';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=rpg5';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const params = new URLSearchParams(location.search);
@@ -123,6 +124,9 @@ function screenPersonaje() {
       <button type="button" class="rpg-btn secondary" data-action="go-jefes">👹 Jefes de capítulo: pelea con lo aprendido</button>
       <button type="button" class="rpg-btn secondary" data-action="go-equipo">🤝 Equipo y mazmorras: 2v2, 3v3 y jefes en grupo</button>
       <button type="button" class="rpg-btn secondary" data-action="go-mercado">📈 Mercado de palabras: produce, vende y sube tu árbol</button>
+      <button type="button" class="rpg-btn secondary" data-action="go-clan">🏰 Tu clan: reliquias, expediciones y chat</button>
+      <button type="button" class="rpg-btn secondary" data-action="go-corona">👑 Realeza: dona y sube en la nobleza</button>
+      ${profile.society?.royalty?.title ? `<p class="rpg-hint">👑 Título de la temporada: <b>${esc(profile.society.royalty.title)}</b> · ${profile.society.royalty.points} puntos de nobleza · multiplicador ×${profile.society.royalty.mult} dentro del techo Coliseo.</p>` : ''}
       ${profile.specialization ? `<p class="rpg-hint">Especialización actual: <b>${profile.specialization.icon} ${esc(profile.specialization.name)}</b> — ${esc(profile.specialization.desc)} Cambia tu equipamiento y cambias de rol, sin clases fijas.</p>` : ''}
       ${profile.mastery.attributes ? `<p class="rpg-hint">Atributos permanentes de maestría: ${Object.values(profile.mastery.attributes.byAttribute).map((a) => `${esc(a.name)} +${(a.value * 100).toFixed(1)}%`).join(' · ')} (cuentan en el Coliseo dentro del techo).</p>` : ''}
     </section>
@@ -188,7 +192,7 @@ function screenTienda() {
     <p class="rpg-hint">Aquí solo se venden piedras con el oro que ganas estudiando. El equipamiento y el aura no tienen precio: se ganan jugando.</p>
     ${rows.join('')}
     <h3>👑 Corona</h3>
-    <p class="rpg-hint">Donado a la corona: <b>🪙 ${profile.crownGold}</b>. La realeza llega en una fase posterior; tu donación ya queda registrada y el oro sale de la economía.</p>
+    <p class="rpg-hint">Donado a la corona: <b>🪙 ${profile.crownGold}</b>. Donar oro da puntos de nobleza directos; donar palabras da bonificación sobre su cotización. Mira tu título en la pestaña Corona.</p>
     <button type="button" class="rpg-btn secondary" data-action="donate">Donar 50 de oro a la corona</button>
   </section>`;
 }
@@ -287,6 +291,9 @@ const SCREENS = {
   jefes: () => screenJefes(ctx),
   equipo: () => screenEquipo(ctx),
   mercado: () => screenMercado(ctx),
+  clan: () => screenClan(ctx),
+  corona: () => screenCorona(ctx),
+  tops: () => screenTops(ctx),
 };
 
 async function paint() {
@@ -353,6 +360,10 @@ document.addEventListener('click', async (e) => {
       tab = 'equipo'; await paint();
     } else if (action === 'go-mercado') {
       tab = 'mercado'; await paint();
+    } else if (action === 'go-clan') {
+      tab = 'clan'; await paint();
+    } else if (action === 'go-corona') {
+      tab = 'corona'; await paint();
     } else if (action === 'word') {
       masteryWord = Number(btn.dataset.rank);
       const data = await api(`/rpg-api/mastery/${masteryWord}`);

@@ -13,7 +13,7 @@
 // ============================================================================
 
 export const RPG_CONFIG = Object.freeze({
-  version: 4,
+  version: 5,
 
   // --- Equipamiento ---------------------------------------------------------
   slots: ['casco', 'armadura', 'espada', 'botas'],
@@ -366,6 +366,124 @@ export const RPG_CONFIG = Object.freeze({
       expansionAtGeneralLevel: 7,    // ~nivel 7: expansión a 3.000 (preparada)
       expansionWords: 3000,
     },
+  },
+
+  // --- Sociedad: clanes, reliquias, expediciones, edificios (Fase 5A) -----
+  // Parte 3 KELO World: poder del clan = maestría de inglés de TODOS sus
+  // miembros + poder de sus cinco reliquias. Ni el oro ni las donaciones
+  // sustituyen el conocimiento: solo lo amplifican vía reliquias/edificios.
+  society: {
+    clan: {
+      createGoldCost: 0,          // crear clan es gratis (retención primero)
+      nameMin: 3, nameMax: 28,
+      tagMin: 2, tagMax: 5,
+      emblems: ['🦁', '🐺', '🔥', '🦅', '🐉', '⚡', '🌙', '⭐', '🗽', '🌴'],
+      baseMaxMembers: 20,
+      maxMembersPerLevel: 5,
+      maxLevel: 10,
+      // Subir de nivel exige donaciones de palabras: cantidad, variedad y
+      // dificultad crecientes. Las palabras donadas se consumen (ledger F4).
+      levelRequirement: (level) => ({
+        units: Math.round(20 * (level ** 1.6)),
+        distinctWords: 3 + level,
+        hardUnits: Math.round(4 * (level ** 1.4)), // unidades rank > hardRankFrom
+      }),
+      hardRankFrom: 300,
+      chatMaxLength: 240,
+      chatHistoryCap: 200,
+      chatPerMinute: 12,
+      historyCap: 200,
+    },
+    ranks: ['recluta', 'soldado', 'capitan', 'general', 'comandante'],
+    rankNames: {
+      recluta: 'Recluta', soldado: 'Soldado', capitan: 'Capitán',
+      general: 'General', comandante: 'Comandante',
+    },
+    rankIcons: { recluta: '🎖️', soldado: '🪖', capitan: '⭐', general: '🌟', comandante: '👑' },
+    // Ascenso automático por aportaciones (piedras + palabras×2 + oro/10 +
+    // expediciones×3). El líder también puede ascender a mano.
+    rankThresholds: [0, 25, 100, 300, 800],
+    contributionWeights: { gems: 1, words: 2, gold: 0.1, expeditions: 3 },
+    // Cinco reliquias del clan entero; tres caminos independientes.
+    relics: {
+      espada:   { name: 'Espada del Clan',   icon: '⚔️', stat: 'ataque',           statName: 'Ataque' },
+      casco:    { name: 'Casco del Clan',    icon: '🪖', stat: 'resistencia',      statName: 'Resistencia' },
+      armadura: { name: 'Armadura del Clan', icon: '🛡️', stat: 'vida',             statName: 'Vida' },
+      escudo:   { name: 'Escudo del Clan',   icon: '🛡️', stat: 'defensa',          statName: 'Defensa' },
+      botas:    { name: 'Botas del Clan',    icon: '🥾', stat: 'velocidad_ataque', statName: 'Velocidad de ataque' },
+    },
+    gems: {
+      types: ['rubi', 'zafiro', 'esmeralda'],
+      names: { rubi: 'Rubí', zafiro: 'Zafiro', esmeralda: 'Esmeralda' },
+      icons: { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' },
+      // Cada piedra alimenta un camino de la reliquia (Parte 3 §3).
+      pathOf: { rubi: 'nivel', zafiro: 'calidad', esmeralda: 'atributos' },
+    },
+    relicPaths: {
+      nivel:     { name: 'Nivel',     gem: 'rubi',      max: 30, baseCost: 3, costGrowth: 1.55, powerPerStep: 12 },
+      calidad:   { name: 'Calidad',   gem: 'zafiro',    max: 5,  baseCost: 5, costGrowth: 3.2,  powerPerStep: 60 },
+      atributos: { name: 'Atributos', gem: 'esmeralda', max: 30, baseCost: 2, costGrowth: 1.6,  powerPerStep: 15 },
+    },
+    relicQualityNames: ['Común', 'Poco común', 'Raro', 'Épico', 'Legendario', 'Mítico'],
+    // Expediciones: elegir piedra, responder inglés, ganar piedras.
+    expedition: {
+      maxPerDay: 12,
+      gemsOnCorrect: [1, 3],      // rango según banda de la palabra
+      hardBandBonusFrom: 4,       // banda >= esto: +1 piedra extra
+      ttlMs: 10 * 60e3,
+    },
+    // Edificios: beneficios colectivos; construcción y mantenimiento en
+    // palabras donadas al tesoro. Sin mantenimiento, el beneficio se apaga
+    // sin destruir el progreso (Parte 2 §6).
+    buildings: {
+      academia: {
+        name: 'Academia del Clan', icon: '🏫', clanLevel: 1,
+        desc: 'Expediciones del clan dan +1 piedra al acertar.',
+        buildCostWords: 30, maintenanceWords: 8, maintenanceDays: 7, powerBonus: 0.02,
+      },
+      biblioteca: {
+        name: 'Biblioteca de las 721', icon: '📚', clanLevel: 2,
+        desc: 'El conocimiento guardado suma poder al clan.',
+        buildCostWords: 60, maintenanceWords: 14, maintenanceDays: 7, powerBonus: 0.04,
+      },
+      forja_clan: {
+        name: 'Forja del Clan', icon: '🔨', clanLevel: 3,
+        desc: 'Las reliquias brillan más: poder del clan aumentado.',
+        buildCostWords: 110, maintenanceWords: 22, maintenanceDays: 7, powerBonus: 0.06,
+      },
+      mercado_clan: {
+        name: 'Mercado del Clan', icon: '🏪', clanLevel: 4,
+        desc: 'Comerciantes del barrio: prestigio y poder colectivo.',
+        buildCostWords: 180, maintenanceWords: 34, maintenanceDays: 7, powerBonus: 0.08,
+      },
+      muralla: {
+        name: 'Muralla de la Capital', icon: '🧱', clanLevel: 5,
+        desc: 'Defensa de la capital (preparada para la guerra 5B).',
+        buildCostWords: 280, maintenanceWords: 50, maintenanceDays: 7, powerBonus: 0.10,
+      },
+    },
+    buildingUpgradeGrowth: 2.2,   // coste × por nivel de edificio
+    maxBuildingLevel: 5,
+  },
+
+  // --- Realeza por temporadas (Fase 5A · Parte 1 §10 + Parte 2 §8) ----------
+  royalty: {
+    seasonDays: 30,               // temporadas con reinicio periódico
+    // Donar oro = puntos directos. Donar palabras = cotización de
+    // referencia anti-manipulación (F4) × bonificación; sin referencia
+    // suficiente, base pequeña por banda (nunca sobre humo inflado).
+    wordBonus: 2,
+    fallbackWordPointsByBand: [4, 5, 6, 8, 10, 12, 15, 18],
+    titles: [
+      { id: 'caballero', name: 'Caballero', icon: '🎖️', minPoints: 100,  mult: 1.01 },
+      { id: 'baron',     name: 'Barón',     icon: '🏅', minPoints: 300,  mult: 1.02 },
+      { id: 'conde',     name: 'Conde',     icon: '🎩', minPoints: 700,  mult: 1.03 },
+      { id: 'duque',     name: 'Duque',     icon: '🏰', minPoints: 1500, mult: 1.04 },
+      { id: 'principe',  name: 'Príncipe',  icon: '🤴', minPoints: 3000, mult: 1.05 },
+      { id: 'rey',       name: 'Rey/Reina', icon: '👑', minPoints: 6000, mult: 1.06 },
+    ],
+    // El multiplicador nobiliario cuenta DENTRO del techo Coliseo +40%.
+    coliseoCap: 0.06,
   },
 
   limits: {

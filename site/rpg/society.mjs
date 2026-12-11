@@ -1,0 +1,401 @@
+// KELO RPG · Fase 5A · Sociedad: clan, realeza y clasificaciones (cliente)
+// ===========================================================================
+// Clan con chat privado, rangos, tesoro, cinco reliquias (rubí/zafiro/
+// esmeralda), expediciones de farmeo, edificios con mantenimiento, realeza
+// por temporadas y seis clasificaciones. El servidor manda: poder del clan
+// = maestría de todos sus miembros + reliquias. Este cliente solo pinta.
+//
+// Contrato (lo integra rpg.mjs): screenClan(ctx), screenCorona(ctx),
+// screenTops(ctx) con ctx = { screen, api, esc, speakEN, toast, goWord }
+// ===========================================================================
+
+const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
+const GEM_NAME = { rubi: 'Rubí', zafiro: 'Zafiro', esmeralda: 'Esmeralda' };
+
+export async function screenClan(ctx) {
+  const { screen, api, esc, speakEN, toast } = ctx;
+  const root = document.createElement('div');
+  root.className = 'f5-root';
+  screen.innerHTML = '';
+  screen.appendChild(root);
+  let data = null;
+  let expedition = null;
+  let busy = false;
+
+  async function load() {
+    data = await api('/rpg-api/clan');
+    paint();
+  }
+  async function act(path, body, okMsg) {
+    if (busy) return null;
+    busy = true;
+    try {
+      const out = await api(path, { method: 'POST', body });
+      data = out;
+      if (okMsg) toast(okMsg);
+      paint();
+      return out;
+    } catch (e) {
+      toast(e.message);
+      return null;
+    } finally { busy = false; }
+  }
+
+  function directoryHtml() {
+    const rows = (data.directory || []).map((c) => `
+      <div class="f5-row">
+        <span class="f5-main">${c.emblem} <b>${esc(c.name)}</b> [${esc(c.tag)}]
+          <small>nivel ${c.level} · ${c.membersCount}/${c.maxMembers} miembros · poder ${c.power.total}
+          (📚 ${c.power.mastery} + reliquias ${c.power.relics})</small></span>
+        ${data.clan ? '' : `<button type="button" class="f5-mini" data-join-id="${c.id}">Unirme</button>`}
+      </div>`).join('');
+    return `<section class="rpg-card"><h2>🏰 Clanes del mundo</h2>
+      <p class="rpg-hint">Poder del clan = <b>maestría de inglés de todos sus miembros + sus cinco reliquias</b>.
+      Cuanto más aprende tu gente, más fuerte es tu clan.</p>
+      ${rows || '<p class="rpg-hint">Aún no hay clanes. Funda el primero y haz historia.</p>'}
+    </section>`;
+  }
+
+  function createJoinHtml() {
+    return `<section class="rpg-card"><h2>🛡️ Tu clan</h2>
+      <p class="rpg-hint">Crea tu clan con capital protegida, chat privado, tesoro y cinco reliquias,
+      o únete con el código de invitación de un amigo. Hasta quien acaba de empezar
+      contribuye farmeando piedras en expediciones.</p>
+      <input class="rpg-input" id="f5ClanName" maxlength="28" placeholder="Nombre del clan (ej: Lobos del Bronx)">
+      <div class="f5-form">
+        <input class="rpg-input" id="f5ClanTag" maxlength="5" placeholder="Etiqueta (LOBOS)">
+        <select class="rpg-input" id="f5ClanEmblem">
+          ${['🦁', '🐺', '🔥', '🦅', '🐉', '⚡', '🌙', '⭐', '🗽', '🌴'].map((e) => `<option>${e}</option>`).join('')}
+        </select>
+      </div>
+      <button type="button" class="rpg-btn" id="f5Create">🏰 Fundar mi clan</button>
+      <div class="f5-form">
+        <input class="rpg-input" id="f5JoinCode" maxlength="6" placeholder="Código de invitación">
+        <button type="button" class="rpg-btn secondary" id="f5Join">Unirme</button>
+      </div>
+    </section>`;
+  }
+
+  function expeditionHtml() {
+    if (!expedition) {
+      return `<section class="rpg-card"><h2>⛏️ Expediciones</h2>
+        <p class="rpg-hint">Elige qué piedra buscar, responde inglés y gana piedras para las reliquias de tu clan.
+        🔴 Rubí = nivel · 🔵 Zafiro = calidad · 🟢 Esmeralda = atributos.</p>
+        <p class="rpg-hint">Tus piedras: 🔴 ${data.profile.society.gems.rubi}
+          · 🔵 ${data.profile.society.gems.zafiro} · 🟢 ${data.profile.society.gems.esmeralda}</p>
+        <div class="f5-actions">
+          ${Object.keys(GEM_ICON).map((g) => `<button type="button" class="rpg-btn secondary" data-exp="${g}">${GEM_ICON[g]} Buscar ${GEM_NAME[g]}</button>`).join('')}
+        </div></section>`;
+    }
+    const ex = expedition.exercise;
+    const opts = ex.options
+      ? ex.options.map((o) => `<button type="button" class="rpg-opt" data-exp-answer="${esc(o)}">${esc(o)}</button>`).join('')
+      : `<input class="rpg-input" id="f5ExpFree" placeholder="Escribe la palabra en inglés" autocomplete="off">
+         <button type="button" class="rpg-btn" id="f5ExpFreeBtn">Comprobar</button>`;
+    return `<section class="rpg-card"><h2>${expedition.gemIcon} Expedición por ${esc(expedition.gemName)}</h2>
+      <p class="rpg-prompt">${esc(ex.prompt)}</p>
+      <button type="button" class="rpg-btn secondary" id="f5ExpSpeak">🔊 Escuchar en inglés</button>
+      ${opts}<div id="f5ExpFeedback"></div></section>`;
+  }
+
+  function clanHtml() {
+    const c = data.clan;
+    const req = c.levelProgress.requirement;
+    const relics = c.relics.map((r) => `
+      <div class="f5-relic">
+        <div class="f5-main">${r.icon} <b>${esc(r.name)}</b> <small>${esc(r.qualityName)} · ${esc(r.statName)} · poder ${r.power}</small></div>
+        ${Object.entries(r.paths).map(([path, p]) => `
+          <div class="f5-path"><span>${esc(p.name)} <b>${p.value}/${p.max}</b></span>
+          ${p.nextCost ? `<button type="button" class="f5-mini" data-relic="${r.id}" data-path="${path}">Mejorar · ${p.gemIcon} ${p.nextCost}</button>` : '<span>¡Máximo!</span>'}
+          </div>`).join('')}
+      </div>`).join('');
+    const buildings = c.buildings.map((b) => `
+      <div class="f5-row"><span class="f5-main">${b.icon} <b>${esc(b.name)}</b> ${b.level ? `nivel ${b.level}` : ''}
+        <small>${esc(b.desc)}${b.level
+          ? (b.active ? ` · ✅ activo hasta ${new Date(b.activeUntil).toLocaleDateString()}` : ' · 💤 beneficio apagado (sin mantenimiento)')
+          : ` · exige clan nivel ${b.clanLevelRequired}`}</small></span>
+        <span class="f5-btns">
+          <button type="button" class="f5-mini" data-build="${b.id}">${b.level ? 'Mejorar' : 'Construir'} · 📦 ${b.buildCostWords}</button>
+          ${b.level ? `<button type="button" class="f5-mini" data-maintain="${b.id}">Mantener · 📦 ${b.maintenanceWords}</button>` : ''}
+        </span></div>`).join('');
+    const members = c.members.map((m) => `
+      <div class="f5-row"><span class="f5-main">${m.rankIcon} <b>${esc(m.name)}</b>${m.isLeader ? ' 👑 líder' : ''}
+        <small>${esc(m.rankName)} · 📚 maestría ${m.mastery} · aportación ${m.contributionScore}
+        (💎 ${m.contributions.gems} · 📦 ${m.contributions.words} · ⛏️ ${m.contributions.expeditions})</small></span>
+        ${c.isLeader && !m.isLeader ? `<span class="f5-btns">
+          <button type="button" class="f5-mini" data-promote="${m.id}">Ascender</button>
+          <button type="button" class="f5-mini danger" data-kick="${m.id}">Expulsar</button></span>` : ''}
+      </div>`).join('');
+    const chat = c.chat.map((m) => `
+      <div class="f5-chat"><b>${esc(m.name)}:</b> ${esc(m.text)}</div>`).join('')
+      || '<p class="rpg-hint">Chat vacío. Saluda a tu clan.</p>';
+    const historyRows = c.history.map((h) => `
+      <div class="f5-hist">📜 ${esc(h.text)}</div>`).join('');
+    return `
+    <section class="rpg-card rpg-hero">
+      <div class="rpg-avatar">${c.emblem}</div>
+      <h1 class="rpg-name">${esc(c.name)} [${esc(c.tag)}]</h1>
+      <p class="rpg-rank">Nivel ${c.level} · ${c.membersCount}/${c.maxMembers} miembros · tu rango: ${esc(c.myRank)}</p>
+      <div class="rpg-stats">
+        <div class="rpg-stat"><b>${c.power.total}</b><small>poder del clan</small></div>
+        <div class="rpg-stat"><b>📚 ${c.power.mastery}</b><small>maestría de miembros</small></div>
+        <div class="rpg-stat"><b>⚔️ ${c.power.relics}</b><small>poder de reliquias</small></div>
+      </div>
+      <p class="rpg-hint">🏰 ${esc(c.capital.name)} (protegida) · honor ${c.honor}
+        · código de invitación: <b>${esc(c.inviteCode)}</b> — compártelo con tus amigos.</p>
+      ${req ? `<p class="rpg-hint">Para nivel ${c.level + 1}: donen palabras — ${c.levelProgress.units}/${req.units} unidades ·
+        ${c.levelProgress.distinctWords}/${req.distinctWords} palabras distintas ·
+        ${c.levelProgress.hardUnits}/${req.hardUnits} difíciles. Se consumen al donar.</p>` : '<p class="rpg-hint">¡Clan al nivel máximo!</p>'}
+    </section>
+    ${expeditionHtml()}
+    <section class="rpg-card"><h2>💎 Tesoro y donaciones</h2>
+      <p class="rpg-hint">Tesoro: 🪙 ${c.treasury.gold} · 🔴 ${c.treasury.gems.rubi} · 🔵 ${c.treasury.gems.zafiro}
+        · 🟢 ${c.treasury.gems.esmeralda} · 📦 ${c.treasury.wordUnits} unidades de palabra.
+        Tus piedras: 🔴 ${c.myGems.rubi} · 🔵 ${c.myGems.zafiro} · 🟢 ${c.myGems.esmeralda}.</p>
+      <div class="f5-actions">
+        ${Object.keys(GEM_ICON).map((g) => `<button type="button" class="rpg-btn secondary" data-donate-gem="${g}">Donar 1 ${GEM_ICON[g]}</button>`).join('')}
+        <button type="button" class="rpg-btn secondary" id="f5DonateGold">Donar 50 🪙</button>
+      </div>
+      <div class="f5-form">
+        <input class="rpg-input" id="f5WordSearch" placeholder="Palabra a donar (inglés o español)" autocomplete="off">
+        <input class="rpg-input f5-qty" id="f5WordQty" type="number" min="1" value="1" inputmode="numeric">
+      </div>
+      <div id="f5WordResults"></div>
+      <p class="rpg-hint">Donar palabras las consume: desarrollan el clan y alimentan edificios.
+        Prodúcelas en la Zona de Maestría o cómpralas en el Mercado.</p>
+    </section>
+    <section class="rpg-card"><h2>⚔️ Las cinco reliquias</h2>
+      <p class="rpg-hint">Pertenecen al clan entero y todos contribuyen: 🔴 rubí sube el nivel,
+      🔵 zafiro la calidad y 🟢 esmeralda los atributos. Se paga con piedras del tesoro.</p>
+      ${relics}</section>
+    <section class="rpg-card"><h2>🏗️ Edificios</h2>
+      <p class="rpg-hint">Beneficios colectivos que piden mantenimiento en palabras:
+      si dejan de recibir recursos se apagan, sin destruir lo construido.</p>
+      ${buildings}</section>
+    <section class="rpg-card"><h2>👥 Miembros y rangos</h2>${members}</section>
+    <section class="rpg-card"><h2>💬 Chat del clan</h2>
+      <div class="f5-chatbox">${chat}</div>
+      <div class="f5-form">
+        <input class="rpg-input" id="f5ChatText" maxlength="240" placeholder="Escribe a tu clan…" autocomplete="off">
+        <button type="button" class="rpg-btn" id="f5ChatSend">Enviar</button>
+      </div></section>
+    <section class="rpg-card"><h2>📜 Historial</h2>${historyRows}
+      <button type="button" class="rpg-btn secondary" id="f5Leave">Salir del clan</button>
+    </section>`;
+  }
+
+  function paint() {
+    root.innerHTML = data.clan
+      ? clanHtml() + directoryHtml()
+      : createJoinHtml() + expeditionHtml() + directoryHtml();
+    wire();
+  }
+
+  function wire() {
+    root.querySelector('#f5Create')?.addEventListener('click', () => act('/rpg-api/clan/create', {
+      name: root.querySelector('#f5ClanName').value,
+      tag: root.querySelector('#f5ClanTag').value,
+      emblem: root.querySelector('#f5ClanEmblem').value,
+    }, '🏰 ¡Clan fundado! Tu capital está protegida.'));
+    root.querySelector('#f5Join')?.addEventListener('click', () => act('/rpg-api/clan/join',
+      { code: root.querySelector('#f5JoinCode').value }, '🛡️ ¡Bienvenido al clan!'));
+    root.querySelectorAll('[data-join-id]').forEach((b) => b.addEventListener('click',
+      () => act('/rpg-api/clan/join', { clanId: b.dataset.joinId }, '🛡️ ¡Bienvenido al clan!')));
+    root.querySelector('#f5Leave')?.addEventListener('click',
+      () => act('/rpg-api/clan/leave', {}, 'Saliste del clan.'));
+    root.querySelectorAll('[data-kick]').forEach((b) => b.addEventListener('click',
+      () => act('/rpg-api/clan/kick', { memberId: b.dataset.kick }, 'Miembro expulsado.')));
+    root.querySelectorAll('[data-promote]').forEach((b) => b.addEventListener('click', async () => {
+      const member = data.clan.members.find((m) => m.id === b.dataset.promote);
+      const order = ['recluta', 'soldado', 'capitan', 'general', 'comandante'];
+      const next = order[Math.min(order.length - 1, order.indexOf(member.rank) + 1)];
+      await act('/rpg-api/clan/promote', { memberId: b.dataset.promote, rank: next },
+        `⭐ ${member.name} ascendió.`);
+    }));
+    const sendChat = () => {
+      const input = root.querySelector('#f5ChatText');
+      if (input.value.trim()) act('/rpg-api/clan/chat', { text: input.value });
+    };
+    root.querySelector('#f5ChatSend')?.addEventListener('click', sendChat);
+    root.querySelector('#f5ChatText')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChat();
+    });
+    root.querySelectorAll('[data-donate-gem]').forEach((b) => b.addEventListener('click',
+      () => act('/rpg-api/clan/donate-gems', { gem: b.dataset.donateGem, qty: 1 },
+        '💎 Piedra donada al tesoro.')));
+    root.querySelector('#f5DonateGold')?.addEventListener('click',
+      () => act('/rpg-api/clan/donate-gold', { amount: 50 }, '🪙 Oro donado al tesoro.'));
+    root.querySelectorAll('[data-relic]').forEach((b) => b.addEventListener('click',
+      () => act('/rpg-api/clan/relic/upgrade',
+        { relic: b.dataset.relic, path: b.dataset.path }, '⚔️ ¡Reliquia mejorada!')));
+    root.querySelectorAll('[data-build]').forEach((b) => b.addEventListener('click',
+      () => act('/rpg-api/clan/building/build', { buildingId: b.dataset.build },
+        '🏗️ Edificio listo y activo.')));
+    root.querySelectorAll('[data-maintain]').forEach((b) => b.addEventListener('click',
+      () => act('/rpg-api/clan/building/maintain', { buildingId: b.dataset.maintain },
+        '✅ Mantenimiento pagado: beneficio activo.')));
+    // Buscar palabra para donar (inventario propio).
+    const search = root.querySelector('#f5WordSearch');
+    if (search) {
+      let timer = null;
+      search.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+          const q = search.value.trim();
+          const box = root.querySelector('#f5WordResults');
+          if (!q) { box.innerHTML = ''; return; }
+          try {
+            const inv = await api(`/rpg-api/market/inventory?q=${encodeURIComponent(q)}`);
+            box.innerHTML = (inv.inventory || []).map((r) => `
+              <button type="button" class="f5-row" data-donate-word="${r.rank}">
+                <span class="f5-main"><b>${esc(r.word)}</b> <small>${esc(r.meaning)}</small></span>
+                <span>📦 ${r.units} · donar</span></button>`).join('')
+              || '<p class="rpg-hint">No tienes unidades de esa palabra. Prodúcela en Maestría o cómprala en el Mercado.</p>';
+            box.querySelectorAll('[data-donate-word]').forEach((b) => b.addEventListener('click',
+              () => act('/rpg-api/clan/donate-words', {
+                rank: Number(b.dataset.donateWord),
+                qty: Number(root.querySelector('#f5WordQty').value || 1),
+              }, '📦 Palabras donadas: el clan crece contigo.')));
+          } catch (e) { toast(e.message); }
+        }, 300);
+      });
+    }
+    // Expediciones.
+    root.querySelectorAll('[data-exp]').forEach((b) => b.addEventListener('click', async () => {
+      const out = await act('/rpg-api/expedition/start', { gem: b.dataset.exp });
+      if (out?.expedition) {
+        expedition = out.expedition;
+        speakEN(expedition.exercise.speak);
+        paint();
+      }
+    }));
+    root.querySelector('#f5ExpSpeak')?.addEventListener('click',
+      () => speakEN(expedition.exercise.speak));
+    const answerExp = async (value) => {
+      speakEN(expedition.exercise.speak);
+      const out = await act('/rpg-api/expedition/answer',
+        { id: expedition.id, answer: value });
+      if (!out) return;
+      const r = out.result;
+      expedition = null;
+      paint();
+      toast(r.correct
+        ? `⛏️ ¡${r.gemsWon} ${GEM_ICON[r.gem]} ${GEM_NAME[r.gem]}! Dónalas a tu clan.`
+        : `💪 Casi: era «${r.answer}». ${r.reteach ? `${r.reteach.word} = ${r.reteach.meaning}.` : ''}`);
+    };
+    root.querySelectorAll('[data-exp-answer]').forEach((b) => b.addEventListener('click',
+      () => answerExp(b.dataset.expAnswer)));
+    root.querySelector('#f5ExpFreeBtn')?.addEventListener('click',
+      () => answerExp(root.querySelector('#f5ExpFree').value));
+  }
+
+  await load();
+}
+
+export async function screenCorona(ctx) {
+  const { screen, api, esc, toast } = ctx;
+  const root = document.createElement('div');
+  root.className = 'f5-root';
+  screen.innerHTML = '';
+  screen.appendChild(root);
+  let data = await api('/rpg-api/royalty');
+  let busy = false;
+
+  function paint() {
+    const r = data.royalty;
+    const titles = r.titles.map((t) => `
+      <div class="f5-row${r.title?.id === t.id ? ' on' : ''}">
+        <span class="f5-main">${t.icon} <b>${esc(t.name)}</b>
+          <small>${t.minPoints} puntos · multiplicador ×${t.mult}</small></span>
+        ${r.title?.id === t.id ? '<b>Tu título</b>' : ''}
+      </div>`).join('');
+    root.innerHTML = `<section class="rpg-card rpg-hero">
+      <div class="rpg-avatar">${r.title ? r.title.icon : '👑'}</div>
+      <h1 class="rpg-name">${r.title ? esc(r.title.name) : 'Sin título aún'}</h1>
+      <p class="rpg-rank">${r.points} puntos de nobleza esta temporada
+        · multiplicador ×${r.mult} (dentro del techo Coliseo)</p>
+      <p class="rpg-hint">Temporada hasta el ${new Date(r.seasonEndsAt).toLocaleDateString()}:
+        al reiniciar, los puntos vuelven a cero y la corona se defiende estudiando.
+        Donado en tu vida: 🪙 ${r.crownGold} a la corona.</p>
+      ${r.nextTitle ? `<p class="rpg-hint">Te faltan <b>${r.nextTitle.pointsLeft}</b> puntos para ${esc(r.nextTitle.name)}.</p>` : '<p class="rpg-hint">¡Título máximo de la temporada!</p>'}
+    </section>
+    <section class="rpg-card"><h2>👑 Donar a la corona</h2>
+      <p class="rpg-hint">El oro da puntos directos. Las palabras dan <b>bonificación ×${r.wordBonus}
+        sobre su cotización</b>: una palabra que vale 20 da 40 puntos. Por eso a los ricos
+        les conviene comprarte tus palabras en el Mercado en vez de donar su oro.
+        Tú decides: ¿inviertes en tu equipo o compites por la corona?</p>
+      <div class="f5-form">
+        <input class="rpg-input" id="f5RoyGold" type="number" min="1" value="50" inputmode="numeric">
+        <button type="button" class="rpg-btn" id="f5RoyGoldBtn">Donar oro</button>
+      </div>
+      <div class="f5-form">
+        <input class="rpg-input" id="f5RoySearch" placeholder="Palabra a donar (inglés o español)" autocomplete="off">
+        <input class="rpg-input f5-qty" id="f5RoyQty" type="number" min="1" value="1" inputmode="numeric">
+      </div>
+      <div id="f5RoyResults"></div>
+    </section>
+    <section class="rpg-card"><h2>🏰 Nobleza</h2>${titles}</section>`;
+    root.querySelector('#f5RoyGoldBtn').addEventListener('click', async () => {
+      if (busy) return; busy = true;
+      try {
+        data = await api('/rpg-api/royalty/donate-gold', {
+          method: 'POST',
+          body: { amount: Number(root.querySelector('#f5RoyGold').value || 0) },
+        });
+        toast(data.royaltyDonation.titleUp
+          ? `👑 ¡Nuevo título: ${data.royaltyDonation.title.name}!`
+          : `👑 +${data.royaltyDonation.awarded} puntos de nobleza.`);
+        paint();
+      } catch (e) { toast(e.message); } finally { busy = false; }
+    });
+    const search = root.querySelector('#f5RoySearch');
+    let timer = null;
+    search.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        const q = search.value.trim();
+        const box = root.querySelector('#f5RoyResults');
+        if (!q) { box.innerHTML = ''; return; }
+        try {
+          const inv = await api(`/rpg-api/market/inventory?q=${encodeURIComponent(q)}`);
+          box.innerHTML = (inv.inventory || []).map((row) => `
+            <button type="button" class="f5-row" data-roy-word="${row.rank}">
+              <span class="f5-main"><b>${esc(row.word)}</b> <small>${esc(row.meaning)}</small></span>
+              <span>📦 ${row.units} · donar</span></button>`).join('')
+            || '<p class="rpg-hint">No tienes unidades de esa palabra.</p>';
+          box.querySelectorAll('[data-roy-word]').forEach((b) => b.addEventListener('click', async () => {
+            if (busy) return; busy = true;
+            try {
+              data = await api('/rpg-api/royalty/donate-words', {
+                method: 'POST',
+                body: {
+                  rank: Number(b.dataset.royWord),
+                  qty: Number(root.querySelector('#f5RoyQty').value || 1),
+                },
+              });
+              toast(`👑 +${data.royaltyDonation.awarded} puntos de nobleza.`);
+              paint();
+            } catch (e) { toast(e.message); } finally { busy = false; }
+          }));
+        } catch (e) { toast(e.message); }
+      }, 300);
+    });
+  }
+  paint();
+}
+
+export async function screenTops(ctx) {
+  const { screen, api, esc } = ctx;
+  const data = await api('/rpg-api/rankings');
+  const tables = Object.values(data.rankings).map((t) => `
+    <section class="rpg-card"><h2>${t.icon} ${esc(t.name)}</h2>
+      <p class="rpg-hint">${esc(t.unit)}${t.me ? ` · vas <b>#${t.me.position}</b> con ${t.me.value}` : ''}</p>
+      ${t.top.length ? t.top.map((r) => `
+        <div class="f5-row"><span class="f5-main"><b>#${r.position}</b> ${esc(r.name)}
+          ${r.title ? `<small>${esc(r.title)}</small>` : ''}</span><b>${r.value}</b></div>`).join('')
+        : '<p class="rpg-hint">Tabla vacía por ahora: sé el primero.</p>'}
+    </section>`).join('');
+  screen.innerHTML = `<section class="rpg-card"><h2>🏆 Clasificaciones</h2>
+    <p class="rpg-hint">Seis formas de ser el mejor, cada una con su tabla. Elige tu gloria.</p>
+    </section>${tables}`;
+}

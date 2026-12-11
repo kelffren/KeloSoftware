@@ -1,0 +1,41 @@
+/* KELO RPG · Fase 5A · Sociedad: clan, corona y clasificaciones (móvil primero) */
+.f5-root { display: grid; gap: 12px; }
+.f5-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  width: 100%; text-align: left; padding: 10px 12px; margin: 6px 0;
+  border-radius: 12px; border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05); color: inherit; font: inherit;
+}
+.f5-row.on { border-color: #ffd46a; }
+.f5-main { flex: 1 1 200px; font-weight: 700; }
+.f5-main small { display: block; font-weight: 400; opacity: .78; margin-top: 2px; }
+.f5-mini {
+  border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer;
+  background: rgba(255,212,106,.18); color: inherit; font: inherit; font-weight: 700;
+}
+.f5-mini.danger { background: rgba(224,47,78,.22); }
+.f5-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.f5-form { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; align-items: stretch; }
+.f5-form > .rpg-input { flex: 1 1 160px; }
+.f5-form .f5-qty { flex: 0 1 90px; }
+.f5-form .rpg-btn { flex: 1 1 140px; margin: 8px 0; }
+.f5-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.f5-actions .rpg-btn { flex: 1 1 140px; }
+.f5-relic {
+  border: 1px solid rgba(255,255,255,.14); border-radius: 12px;
+  padding: 10px 12px; margin: 8px 0; background: rgba(255,255,255,.04);
+}
+.f5-path {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 6px 0 0;
+}
+.f5-chatbox { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
+.f5-chat {
+  background: rgba(255,255,255,.05); border-radius: 10px; padding: 8px 10px;
+  overflow-wrap: anywhere;
+}
+.f5-hist { padding: 6px 0; opacity: .9; overflow-wrap: anywhere; }
+/* 12 pestañas: barra desplazable en horizontal, sin romper el viewport */
+.rpg-tabs { overflow-x: auto; scrollbar-width: none; }
+.rpg-tabs::-webkit-scrollbar { display: none; }
+.rpg-tabs button { flex: 1 0 62px; }
