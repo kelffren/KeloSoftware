@@ -819,6 +819,12 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Próximo paso: merge PR #238, verificar Pages y veredicto del fundador en iPhone.
 
 
+## 2026-12-11 — KELO Library: caché Safari iOS ocultaba el rediseño editorial (Muse)
+- Síntoma: el fundador no veía los cambios en su iPhone aunque Pages ya servía `kelo-library-editorial-1` (PR #247) y sin apple-3. Causa raíz: `site/kelobiblioteca/index.html` importaba `./entrega.mjs` sin query de versión, así que el `?v=editorial1` de la URL no rompía la caché del JS en Safari iOS.
+- Corrección: importación versionada `./entrega.mjs?v=editorial1`, coherente con el marcador. `entrega.mjs` solo importa `../core/seller-config.js`, que no cambió en el PR #247, así que no se versiona. Sin cambios de diseño, copy ni lógica; coste $0, acceso gratuito intacto (constitucional).
+- Regla para próximos rediseños de esta pantalla: subir la query del import junto con el marcador, o Safari seguirá sirviendo el JS anterior.
+- Próximo paso: merge, verificar Pages sirviendo la importación versionada y enlace fresco `?v=editorial2` para el iPhone del fundador.
+
 ## 2026-12-11 — KELO Library: rediseño editorial de la entrega (Muse)
 - Especificación completa del fundador (00:02 ET) sustituye la dirección apple-3 (tarjeta oscura/respiración/brillos): sistema claro cálido #F8F7F4, verde institucional #174C39 estratégico, serif editorial (Cormorant Garamond ya cargada) + Inter, progreso Registro→Comunidad→Descarga, portada original 220px, botón sólido 56px «Unirme a la comunidad», descarga gris cálida con candado, sin animaciones infinitas. Marcador `kelo-library-editorial-1`, solo UI en `site/kelobiblioteca/entrega.mjs`.
 - Honestidad del mecanismo: no hay verificación de membresía de WhatsApp; el desbloqueo real sigue siendo tocar unirse y volver (sessionStorage) y el copy lo explica sin simular comprobación. Fila «Tu registro se ha completado» solo cuando el registro se guardó (backend o Supabase; no en cola local ni enlace de correo).
@@ -845,3 +851,7 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 ## 2026-12-11 — Laboratorio de mecánicas adictivas TOP-10 (Muse)
 - Fase 3 tras Lab completo (PR #251), estrategia (PR #252) y doctrina RETENCIÓN PRIMERO (PR #253): los 10 experimentos del catálogo de 50 jugables en Combat Lab (`experiments.mjs`, combat8), sección «🧪 Experimentos», enlaces directos `mechanic=exp-*`. DOM real 390×844: 33/33 (cada experimento golpea, suena en inglés, vuelve al selector).
 - Ledger: `20261211-muse-timerush-lab-experimentos-01`. Pendiente: prueba de emoción del fundador y su hermana; lo que no emocione se descarta.
+
+## 2026-12-11 — Dock giratorio del Laboratorio (Muse)
+- Orden fundador 06:25 ET: selector del Combat Lab como dock giratorio reutilizando `navigation-wheel` de la academia, grupos por pestañas, centro grande con detalle y «Jugar esta mecánica», sonido inglés al centrar, vuelta al dock en la misma posición. DOM real 390×844: 13/13 (girar, centrar lateral, jugar 3 distintas y volver).
+- Ledger: `20261211-muse-timerush-lab-dock-01`.
