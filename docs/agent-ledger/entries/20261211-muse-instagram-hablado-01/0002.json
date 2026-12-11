@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "task": "20261211-muse-instagram-hablado-01",
+  "seq": 2,
+  "time": "2026-12-11T13:31:39Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "bf3981c37da6a50b17fbcc0d68b2d5f4cf441793f016aec225f89ae896f48f60",
+  "branch": "agent/muse/instagram-hablado-01",
+  "base": "dd31012ce5b55cf2ef85e94aa745273e7e0a30d4",
+  "summary": "Tono hablado simple implementado: biblioteca y textos salientes reescritos, lenguaje profesional prohibido con test, sin deploy.",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "scripts/simular-instagram.mjs",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "Commit afeffb1a109177654c000a2c4deb4cb59f4dfcc6: 144 públicas, 50 bienvenida, 56 preguntas, 78 continuaciones en español hablado simple; emoji ≤15% públicas, media ≤70 caracteres, mayoría sin signos de apertura; follow gate intacto."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS",
+      "evidence": "63/63 PASS con fetch mockeado; modo prueba simular() muestra 4 públicas seguidas del mismo post."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador revisa ejemplos del modo prueba; si aprueba el tono, Manual Deploy en Render y prueba real comentando 100. Sin deploy en esta tarea."
+}
