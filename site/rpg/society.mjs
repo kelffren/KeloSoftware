@@ -9,7 +9,15 @@
 // screenTops(ctx) con ctx = { screen, api, esc, speakEN, toast, goWord }
 // ===========================================================================
 
+import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual2';
+
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
+const GEM_SVG = { rubi: 'ruby', zafiro: 'sapphire', esmeralda: 'emerald' };
+const GEM_COLOR = { rubi: '#E5484D', zafiro: '#3E8FE0', esmeralda: '#1FA873' };
+const RELIC_SVG = { espada: 'sword', casco: 'helmet', armadura: 'armor', escudo: 'shield', botas: 'boots' };
+const bannerPrefs = () => {
+  try { return JSON.parse(localStorage.getItem('kelo-clan-banner') || '{}'); } catch { return {}; }
+};
 const GEM_NAME = { rubi: 'Rubí', zafiro: 'Zafiro', esmeralda: 'Esmeralda' };
 
 export async function screenClan(ctx) {
@@ -56,35 +64,61 @@ export async function screenClan(ctx) {
     </section>`;
   }
 
+  // Estandarte editable: forma + color + símbolo propio (sin emoji en inputs).
+  // El símbolo viaja al servidor como el emblema de siempre; forma y color
+  // se guardan en este dispositivo y visten tu escudo y tus reliquias.
+  const banner = { shape: 'escudo', color: '#263D30', symbol: 'lion', emblem: '🦁', ...bannerPrefs() };
+  const SYMBOLS = [['lion', '🦁', 'León'], ['wolf', '🐺', 'Lobo'], ['flame', '🔥', 'Llama'],
+    ['eagle', '🦅', 'Águila'], ['dragon', '🐉', 'Dragón'], ['bolt', '⚡', 'Rayo'],
+    ['moon', '🌙', 'Luna'], ['star', '⭐', 'Estrella'], ['statue', '🗽', 'Libertad'], ['palm', '🌴', 'Palma']];
+  const COLORS = [['#263D30', 'Verde KELO'], ['#2B5EA8', 'Azul'], ['#5B2A86', 'Morado'],
+    ['#8E1E3C', 'Rubí'], ['#8A5A10', 'Oro viejo'], ['#0E3A3A', 'Mar']];
+  const SHAPES = [['escudo', 'Escudo'], ['estandarte', 'Estandarte'], ['redondo', 'Redondo']];
+
   function createJoinHtml() {
-    return `<section class="rpg-card"><h2>🛡️ Tu clan</h2>
-      <p class="rpg-hint">Crea tu clan con capital protegida, chat privado, tesoro y cinco reliquias,
-      o únete con el código de invitación de un amigo. Hasta quien acaba de empezar
-      contribuye farmeando piedras en expediciones.</p>
-      <input class="rpg-input" id="f5ClanName" maxlength="28" placeholder="Nombre del clan (ej: Lobos del Bronx)">
-      <div class="f5-form">
-        <input class="rpg-input" id="f5ClanTag" maxlength="5" placeholder="Etiqueta (LOBOS)">
-        <select class="rpg-input" id="f5ClanEmblem">
-          ${['🦁', '🐺', '🔥', '🦅', '🐉', '⚡', '🌙', '⭐', '🗽', '🌴'].map((e) => `<option>${e}</option>`).join('')}
-        </select>
+    return `<section class="rpg-card">
+      <div class="k-found-scene">${skylineSVG()}
+        <div id="f5BannerArt">${emblemSVG(banner.symbol, banner.color, banner.shape)}</div>
+        <p class="k-found-name" id="f5BannerName">Tu casa, tu nombre</p>
+        <p class="k-found-tag" id="f5BannerTag">Funda tu clan</p>
       </div>
-      <button type="button" class="rpg-btn" id="f5Create">🏰 Fundar mi clan</button>
-      <div class="f5-form">
-        <input class="rpg-input" id="f5JoinCode" maxlength="6" placeholder="Código de invitación">
-        <button type="button" class="rpg-btn secondary" id="f5Join">Unirme</button>
+      <div class="k-clan-inputs">
+        <input class="rpg-input" id="f5ClanName" maxlength="28" placeholder="Nombre del clan" autocomplete="off">
+        <input class="rpg-input" id="f5ClanTag" maxlength="5" placeholder="LOBOS" autocomplete="off" style="text-transform:uppercase">
       </div>
+      <div class="k-pick-row" role="group" aria-label="Símbolo del estandarte"><span class="k-pick-lab">Símbolo</span>
+        ${SYMBOLS.map(([sym, emb, label]) => `<button type="button" data-banner-symbol="${sym}" data-emblem="${emb}"
+          class="${banner.symbol === sym ? 'on' : ''}" aria-label="${label}" aria-pressed="${banner.symbol === sym}">${icon(sym)}</button>`).join('')}
+      </div>
+      <div class="k-pick-row" role="group" aria-label="Color del estandarte"><span class="k-pick-lab">Color</span>
+        ${COLORS.map(([c, label]) => `<button type="button" class="k-swatch${banner.color === c ? ' on' : ''}"
+          data-banner-color="${c}" style="background:${c}" aria-label="${label}" aria-pressed="${banner.color === c}"></button>`).join('')}
+      </div>
+      <div class="k-pick-row" role="group" aria-label="Forma del estandarte"><span class="k-pick-lab">Forma</span>
+        ${SHAPES.map(([sh, label]) => `<button type="button" data-banner-shape="${sh}"
+          class="${banner.shape === sh ? 'on' : ''}" aria-pressed="${banner.shape === sh}">${label}</button>`).join('')}
+      </div>
+      <button type="button" class="rpg-btn" id="f5Create">${icon('castle')} Fundar mi clan</button>
+      <p class="rpg-hint">Capital protegida, chat privado, tesoro y cinco reliquias. Hasta quien
+      acaba de empezar contribuye farmeando piedras en expediciones.</p>
+    </section>
+    <section class="rpg-card k-join-card"><h2>${icon('banner')} ¿Ya tienes casa?</h2>
+      <p class="rpg-hint">Únete con el código de invitación de un amigo.</p>
+      <input class="rpg-input" id="f5JoinCode" maxlength="6" placeholder="Código de invitación (6 letras)" autocomplete="off" style="text-transform:uppercase">
+      <button type="button" class="rpg-btn secondary" id="f5Join">Unirme con código</button>
     </section>`;
   }
 
   function expeditionHtml() {
     if (!expedition) {
-      return `<section class="rpg-card"><h2>⛏️ Expediciones</h2>
-        <p class="rpg-hint">Elige qué piedra buscar, responde inglés y gana piedras para las reliquias de tu clan.
-        🔴 Rubí = nivel · 🔵 Zafiro = calidad · 🟢 Esmeralda = atributos.</p>
-        <p class="rpg-hint">Tus piedras: 🔴 ${data.profile.society.gems.rubi}
-          · 🔵 ${data.profile.society.gems.zafiro} · 🟢 ${data.profile.society.gems.esmeralda}</p>
-        <div class="f5-actions">
-          ${Object.keys(GEM_ICON).map((g) => `<button type="button" class="rpg-btn secondary" data-exp="${g}">${GEM_ICON[g]} Buscar ${GEM_NAME[g]}</button>`).join('')}
+      const gems = data.profile.society.gems;
+      return `<section class="rpg-card"><h2>${icon('pickaxe')} Expediciones</h2>
+        <p class="rpg-hint">Elige qué piedra buscar, responde inglés y gana piedras para las reliquias de tu clan.</p>
+        <div class="k-exp-grid">
+          ${Object.keys(GEM_SVG).map((g) => `<button type="button" class="k-exp-card" data-exp="${g}"
+            style="--gc:${GEM_COLOR[g]}">${icon(GEM_SVG[g])}<b>${GEM_NAME[g]}</b>
+            <small>${{ rubi: 'sube el nivel', zafiro: 'sube la calidad', esmeralda: 'sube atributos' }[g]}<br>tienes ${gems[g]}</small>
+            <span class="k-exp-go">Buscar</span></button>`).join('')}
         </div></section>`;
     }
     const ex = expedition.exercise;
@@ -92,22 +126,34 @@ export async function screenClan(ctx) {
       ? ex.options.map((o) => `<button type="button" class="rpg-opt" data-exp-answer="${esc(o)}">${esc(o)}</button>`).join('')
       : `<input class="rpg-input" id="f5ExpFree" placeholder="Escribe la palabra en inglés" autocomplete="off">
          <button type="button" class="rpg-btn" id="f5ExpFreeBtn">Comprobar</button>`;
-    return `<section class="rpg-card"><h2>${expedition.gemIcon} Expedición por ${esc(expedition.gemName)}</h2>
+    return `<section class="rpg-card"><h2>${icon(GEM_SVG[expedition.gem] || 'ruby')} Expedición por ${esc(expedition.gemName)}</h2>
       <p class="rpg-prompt">${esc(ex.prompt)}</p>
-      <button type="button" class="rpg-btn secondary" id="f5ExpSpeak">🔊 Escuchar en inglés</button>
+      <button type="button" class="rpg-btn secondary" id="f5ExpSpeak">${icon('sound')} Escuchar en inglés</button>
       ${opts}<div id="f5ExpFeedback"></div></section>`;
   }
 
   function clanHtml() {
     const c = data.clan;
     const req = c.levelProgress.requirement;
+    const bc = bannerPrefs().color || '#263D30';
     const relics = c.relics.map((r) => `
       <div class="f5-relic">
-        <div class="f5-main">${r.icon} <b>${esc(r.name)}</b> <small>${esc(r.qualityName)} · ${esc(r.statName)} · poder ${r.power}</small></div>
-        ${Object.entries(r.paths).map(([path, p]) => `
-          <div class="f5-path"><span>${esc(p.name)} <b>${p.value}/${p.max}</b></span>
-          ${p.nextCost ? `<button type="button" class="f5-mini" data-relic="${r.id}" data-path="${path}">Mejorar · ${p.gemIcon} ${p.nextCost}</button>` : '<span>¡Máximo!</span>'}
-          </div>`).join('')}
+        <div class="f5-main"><b>${esc(r.name)}</b> <small>${esc(r.qualityName)} · ${esc(r.statName)} · poder ${r.power}</small></div>
+        <div class="k-relic-stage" style="--bc:${bc}">
+          <div class="k-relic-banner" aria-hidden="true"></div>
+          <div class="k-relic-art q-epico">${icon(RELIC_SVG[r.id] || 'sword')}</div>
+          <div class="k-relic-pedestal" aria-hidden="true"></div>
+        </div>
+        ${Object.entries(r.paths).map(([path, p], i) => {
+          const total = Math.min(10, p.max || 10);
+          const on = Math.round((p.value / (p.max || 1)) * total);
+          const gem = ['rubi', 'zafiro', 'esmeralda'][i] || 'rubi';
+          return `<div class="f5-path"><span>${esc(p.name)} <b>${p.value}/${p.max}</b></span>
+          ${p.nextCost ? `<button type="button" class="f5-mini" data-relic="${r.id}" data-path="${path}">Mejorar · ${icon(GEM_SVG[gem])} ${p.nextCost}</button>` : '<span>¡Máximo!</span>'}
+          </div>
+          <div class="k-sockets" aria-hidden="true">${Array.from({ length: total }, (_, j) =>
+            `<i class="${j < on ? 'on-' + gem : ''}"></i>`).join('')}</div>`;
+        }).join('')}
       </div>`).join('');
     const buildings = c.buildings.map((b) => `
       <div class="f5-row"><span class="f5-main">${b.icon} <b>${esc(b.name)}</b> ${b.level ? `nivel ${b.level}` : ''}
@@ -148,10 +194,15 @@ export async function screenClan(ctx) {
         ${c.levelProgress.hardUnits}/${req.hardUnits} difíciles. Se consumen al donar.</p>` : '<p class="rpg-hint">¡Clan al nivel máximo!</p>'}
     </section>
     ${expeditionHtml()}
-    <section class="rpg-card"><h2>💎 Tesoro y donaciones</h2>
-      <p class="rpg-hint">Tesoro: 🪙 ${c.treasury.gold} · 🔴 ${c.treasury.gems.rubi} · 🔵 ${c.treasury.gems.zafiro}
-        · 🟢 ${c.treasury.gems.esmeralda} · 📦 ${c.treasury.wordUnits} unidades de palabra.
-        Tus piedras: 🔴 ${c.myGems.rubi} · 🔵 ${c.myGems.zafiro} · 🟢 ${c.myGems.esmeralda}.</p>
+    <section class="rpg-card"><h2>${icon('diamond')} Tesoro y donaciones</h2>
+      <div class="k-tesoro">
+        <span class="k-pill gold">${icon('coin')} ${c.treasury.gold}</span>
+        <span class="k-pill">${icon('ruby')} ${c.treasury.gems.rubi}</span>
+        <span class="k-pill">${icon('sapphire')} ${c.treasury.gems.zafiro}</span>
+        <span class="k-pill">${icon('emerald')} ${c.treasury.gems.esmeralda}</span>
+        <span class="k-pill">${icon('word')} ${c.treasury.wordUnits} palabras</span>
+      </div>
+      <p class="rpg-hint">Tus piedras: ${icon('ruby')} ${c.myGems.rubi} · ${icon('sapphire')} ${c.myGems.zafiro} · ${icon('emerald')} ${c.myGems.esmeralda}. Dona y el clan entero se hace fuerte.</p>
       <div class="f5-actions">
         ${Object.keys(GEM_ICON).map((g) => `<button type="button" class="rpg-btn secondary" data-donate-gem="${g}">Donar 1 ${GEM_ICON[g]}</button>`).join('')}
         <button type="button" class="rpg-btn secondary" id="f5DonateGold">Donar 50 🪙</button>
@@ -192,11 +243,48 @@ export async function screenClan(ctx) {
   }
 
   function wire() {
-    root.querySelector('#f5Create')?.addEventListener('click', () => act('/rpg-api/clan/create', {
-      name: root.querySelector('#f5ClanName').value,
-      tag: root.querySelector('#f5ClanTag').value,
-      emblem: root.querySelector('#f5ClanEmblem').value,
-    }, '🏰 ¡Clan fundado! Tu capital está protegida.'));
+    const paintBanner = () => {
+      const art = root.querySelector('#f5BannerArt');
+      if (art) art.innerHTML = emblemSVG(banner.symbol, banner.color, banner.shape);
+      try { localStorage.setItem('kelo-clan-banner', JSON.stringify(banner)); } catch { /* sin guardado */ }
+    };
+    root.querySelector('#f5ClanName')?.addEventListener('input', (e) => {
+      const el = root.querySelector('#f5BannerName');
+      if (el) el.textContent = e.target.value.trim() || 'Tu casa, tu nombre';
+    });
+    root.querySelector('#f5ClanTag')?.addEventListener('input', (e) => {
+      const el = root.querySelector('#f5BannerTag');
+      if (el) el.textContent = e.target.value.trim() ? `[${e.target.value.trim().toUpperCase()}]` : 'Funda tu clan';
+    });
+    root.querySelectorAll('[data-banner-symbol]').forEach((b) => b.addEventListener('click', () => {
+      banner.symbol = b.dataset.bannerSymbol; banner.emblem = b.dataset.emblem;
+      root.querySelectorAll('[data-banner-symbol]').forEach((x) => {
+        x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b));
+      });
+      paintBanner();
+    }));
+    root.querySelectorAll('[data-banner-color]').forEach((b) => b.addEventListener('click', () => {
+      banner.color = b.dataset.bannerColor;
+      root.querySelectorAll('[data-banner-color]').forEach((x) => {
+        x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b));
+      });
+      paintBanner();
+    }));
+    root.querySelectorAll('[data-banner-shape]').forEach((b) => b.addEventListener('click', () => {
+      banner.shape = b.dataset.bannerShape;
+      root.querySelectorAll('[data-banner-shape]').forEach((x) => {
+        x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b));
+      });
+      paintBanner();
+    }));
+    root.querySelector('#f5Create')?.addEventListener('click', () => {
+      paintBanner();
+      act('/rpg-api/clan/create', {
+        name: root.querySelector('#f5ClanName').value,
+        tag: root.querySelector('#f5ClanTag').value,
+        emblem: banner.emblem,
+      }, '🏰 ¡Clan fundado! Tu capital está protegida.');
+    });
     root.querySelector('#f5Join')?.addEventListener('click', () => act('/rpg-api/clan/join',
       { code: root.querySelector('#f5JoinCode').value }, '🛡️ ¡Bienvenido al clan!'));
     root.querySelectorAll('[data-join-id]').forEach((b) => b.addEventListener('click',
@@ -303,38 +391,53 @@ export async function screenCorona(ctx) {
 
   function paint() {
     const r = data.royalty;
-    const titles = r.titles.map((t) => `
-      <div class="f5-row${r.title?.id === t.id ? ' on' : ''}">
-        <span class="f5-main">${t.icon} <b>${esc(t.name)}</b>
-          <small>${t.minPoints} puntos · multiplicador ×${t.mult}</small></span>
-        ${r.title?.id === t.id ? '<b>Tu título</b>' : ''}
-      </div>`).join('');
-    root.innerHTML = `<section class="rpg-card rpg-hero">
-      <div class="rpg-avatar">${r.title ? r.title.icon : '👑'}</div>
-      <h1 class="rpg-name">${r.title ? esc(r.title.name) : 'Sin título aún'}</h1>
-      <p class="rpg-rank">${r.points} puntos de nobleza esta temporada
-        · multiplicador ×${r.mult} (dentro del techo Coliseo)</p>
-      <p class="rpg-hint">Temporada hasta el ${new Date(r.seasonEndsAt).toLocaleDateString()}:
-        al reiniciar, los puntos vuelven a cero y la corona se defiende estudiando.
-        Donado en tu vida: 🪙 ${r.crownGold} a la corona.</p>
-      ${r.nextTitle ? `<p class="rpg-hint">Te faltan <b>${r.nextTitle.pointsLeft}</b> puntos para ${esc(r.nextTitle.name)}.</p>` : '<p class="rpg-hint">¡Título máximo de la temporada!</p>'}
+    const nowIdx = r.titles.findIndex((t) => r.title?.id === t.id);
+    const prevMin = nowIdx > 0 ? r.titles[nowIdx].minPoints : 0;
+    const nextMin = r.nextTitle?.minPoints || r.titles[r.titles.length - 1]?.minPoints || 1;
+    const pct = r.nextTitle
+      ? Math.max(4, Math.min(100, Math.round(((r.points - prevMin) / Math.max(1, nextMin - prevMin)) * 100)))
+      : 100;
+    const ladder = r.titles.map((t, i) => {
+      const cls = i === nowIdx ? 'now' : i < nowIdx ? 'done' : i === nowIdx + 1 ? 'next' : 'locked';
+      const ic = i >= 2 ? 'crown' : i === 1 ? 'medal-silver' : 'medal-bronze';
+      return `<div class="k-step ${cls}" style="margin-left:${i * 10}px">
+        ${icon(ic)}
+        <span><b>${esc(t.name)}</b><small>${t.minPoints} puntos${i === nowIdx ? ' · tu título' : i === nowIdx + 1 ? ' · el siguiente' : ''}</small></span>
+        <span class="k-step-mult">×${t.mult}</span></div>`;
+    }).join('');
+    root.innerHTML = `<section class="rpg-card">
+      <div class="k-crown-scene">${skylineSVG()}
+        ${icon('crown', 'k-crown-hero')}
+        <div class="k-crown-pedestal" aria-hidden="true"></div>
+        <h1 class="rpg-name">${r.title ? esc(r.title.name) : 'Sin título aún'}</h1>
+        <span class="k-crown-points">${icon('coin')} ${r.points} puntos de nobleza · ×${r.mult}</span>
+        <div class="k-next-bar">
+          <div class="rpg-meter" role="img" aria-label="Progreso al siguiente título ${pct}%"><i style="width:${pct}%"></i></div>
+          <p>${r.nextTitle
+            ? `Te faltan <b>${r.nextTitle.pointsLeft}</b> para <b>${esc(r.nextTitle.name)}</b>`
+            : '¡Título máximo de la temporada!'}</p>
+        </div>
+      </div>
+      <div class="k-ladder">${ladder}</div>
+      <p class="rpg-hint">Temporada hasta el ${new Date(r.seasonEndsAt).toLocaleDateString()}: al reiniciar,
+      los puntos vuelven a cero y la corona se defiende estudiando. Donado en tu vida: ${icon('coin')} ${r.crownGold}.</p>
     </section>
-    <section class="rpg-card"><h2>👑 Donar a la corona</h2>
+    <section class="rpg-card"><h2>${icon('crown')} Donar a la corona</h2>
+      <details class="k-how"><summary>¿Cómo funciona la corona?</summary>
       <p class="rpg-hint">El oro da puntos directos. Las palabras dan <b>bonificación ×${r.wordBonus}
         sobre su cotización</b>: una palabra que vale 20 da 40 puntos. Por eso a los ricos
         les conviene comprarte tus palabras en el Mercado en vez de donar su oro.
-        Tú decides: ¿inviertes en tu equipo o compites por la corona?</p>
+        Tú decides: ¿inviertes en tu equipo o compites por la corona?</p></details>
       <div class="f5-form">
-        <input class="rpg-input" id="f5RoyGold" type="number" min="1" value="50" inputmode="numeric">
+        <input class="rpg-input" id="f5RoyGold" type="number" min="1" value="50" inputmode="numeric" aria-label="Oro a donar">
         <button type="button" class="rpg-btn" id="f5RoyGoldBtn">Donar oro</button>
       </div>
       <div class="f5-form">
         <input class="rpg-input" id="f5RoySearch" placeholder="Palabra a donar (inglés o español)" autocomplete="off">
-        <input class="rpg-input f5-qty" id="f5RoyQty" type="number" min="1" value="1" inputmode="numeric">
+        <input class="rpg-input f5-qty" id="f5RoyQty" type="number" min="1" value="1" inputmode="numeric" aria-label="Cantidad">
       </div>
       <div id="f5RoyResults"></div>
-    </section>
-    <section class="rpg-card"><h2>🏰 Nobleza</h2>${titles}</section>`;
+    </section>`;
     root.querySelector('#f5RoyGoldBtn').addEventListener('click', async () => {
       if (busy) return; busy = true;
       try {
@@ -387,15 +490,27 @@ export async function screenCorona(ctx) {
 export async function screenTops(ctx) {
   const { screen, api, esc } = ctx;
   const data = await api('/rpg-api/rankings');
-  const tables = Object.values(data.rankings).map((t) => `
-    <section class="rpg-card"><h2>${t.icon} ${esc(t.name)}</h2>
+  const tables = Object.values(data.rankings).map((t, ti) => {
+    const podium = t.top.length >= 3 ? `<div class="k-podium">
+      ${[[t.top[1], 2, 'medal-silver'], [t.top[0], 1, 'crown'], [t.top[2], 3, 'medal-bronze']]
+        .map(([r, pos, ic]) => `<div class="k-pod p${pos}">${icon(ic)}
+          <div class="k-pos">#${pos}</div><b>${esc(r.name)}</b>
+          ${r.title ? `<small>${esc(r.title)}</small>` : ''}<small>${r.value}</small></div>`).join('')}
+    </div>` : '';
+    const rest = (t.top.length >= 3 ? t.top.slice(3) : t.top).map((r) => `
+      <div class="f5-row${t.me && r.position === t.me.position ? ' k-me' : ''}">
+        <span class="f5-main"><b>#${r.position}</b> ${esc(r.name)}
+        ${r.title ? `<small>${esc(r.title)}</small>` : ''}</span><b>${r.value}</b></div>`).join('');
+    const meBar = ti === 0 && t.me ? `<div class="k-me-sticky">${icon('hero')}
+      <b>#${t.me.position}</b> Tú<span>${t.me.value} · ${esc(t.unit || '')}</span></div>` : '';
+    return `<section class="rpg-card"><h2>${icon(ti === 0 ? 'trophy' : 'medal')} ${esc(t.name)}</h2>
       <p class="rpg-hint">${esc(t.unit)}${t.me ? ` · vas <b>#${t.me.position}</b> con ${t.me.value}` : ''}</p>
-      ${t.top.length ? t.top.map((r) => `
-        <div class="f5-row"><span class="f5-main"><b>#${r.position}</b> ${esc(r.name)}
-          ${r.title ? `<small>${esc(r.title)}</small>` : ''}</span><b>${r.value}</b></div>`).join('')
-        : '<p class="rpg-hint">Tabla vacía por ahora: sé el primero.</p>'}
-    </section>`).join('');
-  screen.innerHTML = `<section class="rpg-card"><h2>🏆 Clasificaciones</h2>
+      ${podium}
+      ${t.top.length ? rest : '<p class="rpg-hint">Tabla vacía por ahora: sé el primero.</p>'}
+      ${meBar}
+    </section>`;
+  }).join('');
+  screen.innerHTML = `<section class="rpg-card"><h2>${icon('trophy')} Clasificaciones</h2>
     <p class="rpg-hint">Seis formas de ser el mejor, cada una con su tabla. Elige tu gloria.</p>
     </section>${tables}`;
 }

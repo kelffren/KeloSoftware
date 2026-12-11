@@ -1,13 +1,13 @@
-// KELO RPG · Capa visual Ronda 1: navegación de 5 destinos, iconografía
+// KELO RPG · Capa visual Rondas 1-2: navegación de 5 destinos, iconografía
 // propia (traduce los emojis-icono del servidor a SVG de la casa), luz por
 // lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
 // mecánicas, contratos API ni balance; reutiliza las pestañas originales
 // como motor de navegación (los enlaces ?tab= siguen funcionando).
-import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual1';
+import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual2';
 
 const DESTS = [
   { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
-    ['personaje', 'Personaje', 'hero'], ['mochila', 'Mochila', 'backpack'],
+    ['personaje', 'Perfil', 'hero'], ['mochila', 'Mochila', 'backpack'],
     ['forja', 'Forja', 'hammer'], ['tienda', 'Tienda', 'gemshop'],
     ['corona', 'Corona', 'crown'], ['tops', 'Tops', 'trophy']] },
   { id: 'aprender', label: 'Aprender', ic: 'learn', tabs: [
@@ -43,8 +43,8 @@ const EMOJI_ICON = {
   '💤': 'moon', '👥': 'people', '💬': 'chat', '⛔': 'warn', '📰': 'news', '⚠️': 'warn', '⚠': 'warn',
   '🧙': 'hero', '🚪': 'door', '🚇': 'subway', '💼': 'briefcase', '🏠': 'house', '🌨️': 'snow', '🌨': 'snow',
   '🪖': 'helmet', '🥾': 'boots', '🏫': 'school', '🏪': 'store', '🌾': 'wheat', '⚓': 'anchor', '🏅': 'medal',
-  '🎩': 'hat', '🤴': 'crown', '🥊': 'glove', '🦁': 'shield-emblem', '🐺': 'shield-emblem',
-  '🦅': 'shield-emblem', '🐉': 'shield-emblem',
+  '🎩': 'crown', '🤴': 'crown', '🥊': 'glove', '🦁': 'lion', '🐺': 'wolf',
+  '🦅': 'eagle', '🐉': 'dragon', '🏴‍☠️': 'blackflag', '🧾': 'receipt', '🟩': 'emerald', '🟦': 'sapphire',
 };
 const EMOJI_RE = /(\p{Extended_Pictographic}️?|★|▶️?|⛏️?|⚠️?)/gu;
 const EMBLEMS = new Set(['🦁', '🐺', '🔥', '🦅', '🐉', '⚡', '🌙', '⭐', '🗽', '🌴']);
@@ -78,7 +78,10 @@ nav.innerHTML = `<div class="k-nav-in">${DESTS.map((d) =>
   `<button type="button" data-dest="${d.id}">${icon(d.ic)}<span>${d.label}</span></button>`).join('')}</div>`;
 const subnav = document.createElement('nav');
 subnav.className = 'k-subnav'; subnav.setAttribute('aria-label', 'Secciones');
-document.body.append(subnav, nav);
+const dock = document.createElement('div');
+dock.className = 'k-dock';
+dock.append(subnav, nav);
+document.body.append(dock);
 nav.addEventListener('click', (e) => {
   const b = e.target.closest('[data-dest]'); if (!b) return;
   goTab(lastTab[b.dataset.dest]);
@@ -94,8 +97,10 @@ function paintNav() {
   if (DESTS.some((d) => d.tabs.some(([t]) => t === tab))) lastTab[dest.id] = tab;
   document.body.dataset.place = PLACE[tab] || 'heroe';
   const hasProfile = !$('#tabs')?.hidden;
-  nav.style.display = hasProfile ? '' : 'none';
-  subnav.style.display = hasProfile && dest.tabs.length > 1 ? '' : 'none';
+  dock.style.display = hasProfile ? '' : 'none';
+  const hasSub = hasProfile && dest.tabs.length > 1;
+  subnav.style.display = hasSub ? '' : 'none';
+  document.body.classList.toggle('has-sub', hasSub);
   $$('.k-nav [data-dest]').forEach((b) => b.classList.toggle('on', b.dataset.dest === dest.id));
   const key = dest.id + ':' + tab;
   if (subnav.dataset.key !== key) {
@@ -117,12 +122,23 @@ dot.addEventListener('click', () => {
   const back = document.createElement('div');
   back.className = 'k-sheet-back';
   back.innerHTML = `<div class="k-sheet" role="dialog" aria-label="Aviso del servidor">
-    <h2>${icon('warn')} Aviso del servidor</h2><p>${warn.textContent.replace(/^⚠️?\s*/, '')}</p>
+    <h2>${icon('k-seal')} Aviso del servidor</h2><p>${warn.textContent.replace(/^⚠️?\s*/, '')}</p>
     <button type="button" class="rpg-btn">Entendido, a jugar</button></div>`;
   back.addEventListener('click', (e) => { if (e.target === back || e.target.closest('.rpg-btn')) back.remove(); });
   document.body.appendChild(back);
 });
 if (warn) new MutationObserver(paintDot).observe(warn, { attributes: true, attributeFilter: ['hidden'] });
+// Aviso de voz: toast temporal que se va solo (nunca banda permanente).
+const voiceWarn = $('#voiceWarn');
+if (voiceWarn) {
+  let voiceTimer = null;
+  new MutationObserver(() => {
+    if (!voiceWarn.hidden) {
+      clearTimeout(voiceTimer);
+      voiceTimer = setTimeout(() => { voiceWarn.hidden = true; }, 4200);
+    }
+  }).observe(voiceWarn, { attributes: true, attributeFilter: ['hidden'] });
+}
 
 // Marca con sello K
 const brand = $('.rpg-brand');
@@ -135,7 +151,10 @@ function protectEmblems(root) {
     const txt = av.textContent.trim();
     if (EMBLEMS.has(txt)) {
       av.dataset.kDone = '1';
-      av.outerHTML = `<div class="k-emblem-shield">${icon('shield-emblem')}<span class="k-emblem-emoji">${txt}</span></div>`;
+      let prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem('kelo-clan-banner') || '{}'); } catch { prefs = {}; }
+      av.outerHTML = `<div class="k-emblem-shield">${emblemSVG(EMBLEM_SYMBOL[txt] || 'lion',
+        prefs.color || '#263D30', prefs.shape || 'escudo')}</div>`;
     }
   });
   // En filas de clan/mundo el emblema elegido se queda como está.
@@ -147,7 +166,8 @@ function protectEmblems(root) {
       if (m && EMBLEMS.has(m[1].replace('️', '')) && /\[[A-Z]{2,}\]/.test(el.textContent)) {
         el.dataset.kEmb = '1';
         const span = document.createElement('span');
-        span.className = 'k-keep'; span.textContent = m[1];
+        span.className = 'k-keep';
+        span.innerHTML = icon(EMBLEM_SYMBOL[m[1].replace('️', '')] || 'shield-emblem');
         first.textContent = first.textContent.slice(m[0].length);
         el.insertBefore(span, first);
       }
@@ -290,64 +310,6 @@ function enhance(root) {
     card.classList.add('k-banner-scene');
     card.insertAdjacentHTML('afterbegin', skylineSVG());
   });
-  const RELIC_ICON = { espada: 'sword', casco: 'helmet', armadura: 'armor', escudo: 'shield', botas: 'boots' };
-  $$('.f5-relic', root).forEach((rel) => {
-    if (rel.dataset.kArt) return;
-    rel.dataset.kArt = '1';
-    const name = rel.textContent.toLowerCase();
-    const key = Object.keys(RELIC_ICON).find((k) => name.includes(k)) || 'sword';
-    const art = document.createElement('div');
-    art.className = 'q-epico';
-    art.innerHTML = `<div class="k-relic-art">${icon(RELIC_ICON[key])}</div><div class="k-relic-pedestal"></div>`;
-    rel.insertBefore(art, rel.children[1] || null);
-    // Engastes: 3 caminos (rubí/zafiro/esmeralda) según avance valor/máximo
-    const gems = ['rubi', 'zafiro', 'esmeralda'];
-    $$('.f5-path', rel).forEach((path, i) => {
-      const m = path.textContent.match(/(\d+)\s*\/\s*(\d+)/);
-      if (!m) return;
-      const total = Math.min(10, Number(m[2]) || 10);
-      const on = Math.round((Number(m[1]) / (Number(m[2]) || 1)) * total);
-      const s = document.createElement('div');
-      s.className = 'k-sockets';
-      s.innerHTML = Array.from({ length: total }, (_, j) =>
-        `<i class="${j < on ? 'on-' + gems[i] : ''}"></i>`).join('');
-      path.after(s);
-    });
-  });
-  // Corona: escalera de títulos
-  $$('.f5-row', root).forEach((row) => {
-    if (row.dataset.kStep || !/puntos · multiplicador/.test(row.textContent)) return;
-    row.dataset.kStep = '1';
-    row.classList.add('k-title-step');
-    if (row.classList.contains('on')) row.classList.add('now');
-  });
-  const steps = $$('.k-title-step', root);
-  const nowIdx = steps.findIndex((s) => s.classList.contains('now'));
-  steps.forEach((s, i) => {
-    if (nowIdx >= 0 && i < nowIdx) s.classList.add('done');
-    if (i === nowIdx + 1) s.classList.add('next');
-  });
-  // Tops: podio 1-2-3 en la primera tabla con ≥3 y fila «tú» destacada
-  $$('.rpg-card', root).forEach((card) => {
-    if (card.dataset.kPodium) return;
-    const rows = $$(':scope > .f5-row', card);
-    if (rows.length < 3 || !/#1\b/.test(rows[0].textContent)) return;
-    card.dataset.kPodium = '1';
-    const data = rows.slice(0, 3).map((r) => {
-      const main = r.querySelector('.f5-main');
-      const name = (main?.textContent || '').replace(/^#\d+\s*/, '').trim();
-      const val = r.querySelector(':scope > b')?.textContent || '';
-      return { name, val };
-    });
-    const order = [data[1], data[0], data[2]];
-    const pos = [2, 1, 3];
-    const pod = document.createElement('div');
-    pod.className = 'k-podium';
-    pod.innerHTML = order.map((d, i) => `<div class="k-pod p${pos[i]}">
-      ${icon(pos[i] === 1 ? 'crown' : 'medal')}<div class="k-pos">#${pos[i]}</div>
-      <b>${d.name.replace(/[<>&"]/g, '')}</b><small>${d.val.replace(/[<>&"]/g, '')}</small></div>`).join('');
-    rows[0].before(pod);
-  });
   // Equipo/mazmorras y jefes: tarjetas-lugar; código de sala grande
   $$('.rpg-card', root).forEach((card) => {
     const h = card.querySelector('h2,h3')?.textContent || '';
@@ -373,12 +335,7 @@ function enhance(root) {
     const prev = Number(localStorage.getItem('kelo-rpg-rank') || 0);
     if (prev && rank > prev && !sessionStorage.getItem('kelo-rpg-levelup')) {
       sessionStorage.setItem('kelo-rpg-levelup', '1');
-      const el = document.createElement('div');
-      el.className = 'k-levelup';
-      el.innerHTML = `<div class="k-lu-ring">${icon('crown')}</div><b>¡Nueva aura! Rango ${rank}/9</b>`;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2000);
-      if (navigator.vibrate) navigator.vibrate(20);
+      levelUp(rank);
     }
     localStorage.setItem('kelo-rpg-rank', String(rank));
   }
@@ -400,16 +357,42 @@ function floatDamage(bar, pctLost) {
   setTimeout(() => el.remove(), 1100);
 }
 
-function ceremony(sourceEl) {
+function parseRewards(sourceEl, given) {
+  if (Array.isArray(given) && given.length) return given;
+  const attr = sourceEl?.dataset?.rewards;
+  if (attr) {
+    try { const parsed = JSON.parse(attr); if (Array.isArray(parsed) && parsed.length) return parsed; }
+    catch { /* sigue con el texto */ }
+  }
+  const text = (sourceEl?.textContent || '').replace(/\s+/g, ' ');
+  const out = [];
+  const gold = text.match(/\+?(\d[\d.]*)\s*(?:de\s*)?oro/i);
+  if (gold) out.push({ icon: 'coin', amount: `+${gold[1]}`, label: 'oro' });
+  for (const [re, ic, label] of [[/rub[ií]/i, 'ruby', 'rubí'], [/zafiro/i, 'sapphire', 'zafiro'],
+      [/esmeralda/i, 'emerald', 'esmeralda'], [/piedra/i, 'stone-star', 'piedra de forja']]) {
+    const m = text.match(new RegExp(`(\\d+)\\s*(?:x\\s*)?${re.source}`, 'i'));
+    if (m) out.push({ icon: ic, amount: `×${m[1]}`, label });
+    else if (re.test(text) && ic !== 'stone-star') out.push({ icon: ic, amount: '×1', label });
+  }
+  if (!out.length) out.push({ icon: 'coin', amount: '¡Tuyo!', label: 'recompensa de tus lecciones' });
+  return out.slice(0, 4);
+}
+
+function ceremony(sourceEl, givenRewards) {
+  document.querySelector('.k-ceremony')?.remove();
   const back = document.createElement('div');
   back.className = 'k-ceremony';
-  const colors = ['#F5B544', '#FFD98A', '#2EE6A8', '#3E8FE0', '#FF7A9C'];
+  const colors = ['#F5B544', '#FFD98A', '#2EE6A8', '#12805C', '#FFE3A3'];
   const confetti = Array.from({ length: 42 }, (_, i) =>
     `<i style="left:${(i * 23) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 9) * 0.07}s"></i>`).join('');
+  const rewards = parseRewards(sourceEl, givenRewards);
+  const chips = rewards.map((r, i) => `<div class="k-reward-chip" style="animation-delay:${0.55 + i * 0.16}s">
+    ${icon(r.icon || 'coin')}<b>${String(r.amount || '').replace(/[<>&"]/g, '')}</b>
+    <small>${String(r.label || '').replace(/[<>&"]/g, '')}</small></div>`).join('');
   back.innerHTML = `<div class="k-confetti">${confetti}</div>
     <div class="k-ceremony-in">${chestSVG('opening')}
       <h2>¡Cofre abierto!</h2>
-      <p>${sourceEl.textContent.trim().replace(/\s+/g, ' ').slice(0, 140)}</p>
+      <div class="k-rewards-row">${chips}</div>
       <button type="button" class="rpg-btn">${icon('check')} A seguir jugando</button></div>`;
   setTimeout(() => {
     const c = back.querySelector('.k-chest');
@@ -418,6 +401,41 @@ function ceremony(sourceEl) {
   back.addEventListener('click', () => back.remove());
   document.body.appendChild(back);
   if (navigator.vibrate) navigator.vibrate(15);
+  return back;
+}
+
+// Feedback de forja y subida (motion con función, corrección 12)
+function forgeResult(success) {
+  const stage = document.querySelector('#forgeStage, .k-forge-stage');
+  if (!stage) return;
+  stage.style.position = 'relative';
+  stage.classList.remove('k-forge-flash', 'k-forge-crack');
+  void stage.offsetWidth;
+  stage.classList.add(success ? 'k-forge-flash' : 'k-forge-crack');
+  if (success) {
+    const plus = document.createElement('div');
+    plus.className = 'k-forge-plus'; plus.textContent = '+1';
+    stage.appendChild(plus);
+    setTimeout(() => plus.remove(), 1050);
+  }
+  if (navigator.vibrate) navigator.vibrate(success ? 18 : 8);
+}
+function levelUp(rank) {
+  document.querySelector('.k-levelup')?.remove();
+  const el = document.createElement('div');
+  el.className = 'k-levelup';
+  el.innerHTML = `<div class="k-lu-ring">${icon('crown')}</div><b>¡Nueva aura! Rango ${rank}/9</b>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+  if (navigator.vibrate) navigator.vibrate(20);
+}
+function damageDemo() {
+  const bar = document.querySelector('.f2-hp-boss');
+  const bossIcon = document.querySelector('#f2BossIcon, .f2-boss-icon');
+  if (bossIcon) { bossIcon.classList.remove('f2-shake'); void bossIcon.offsetWidth; bossIcon.classList.add('f2-shake'); }
+  if (bar) floatDamage(bar, 12);
+  const opt = document.querySelector('.f2-exercise .rpg-opt, .rpg-opt');
+  if (opt) { opt.classList.add('ok'); setTimeout(() => opt.classList.remove('ok'), 1400); }
 }
 
 function runParticles(canvas) {
@@ -473,4 +491,4 @@ new MutationObserver(refresh).observe(document.body, { childList: true, subtree:
 refresh();
 
 // Acceso para capturas/QA de la ronda (no altera el juego)
-window.__keloVisual = { icon, chestSVG, ceremony, goTab };
+window.__keloVisual = { icon, chestSVG, emblemSVG, ceremony, goTab, forgeResult, levelUp, damageDemo };

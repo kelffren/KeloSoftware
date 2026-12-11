@@ -514,3 +514,359 @@ details.k-how summary::-webkit-details-marker{display:none}
 .rpg-avatar .k-ic{width:108px;height:108px}
 body[data-place="corona"] .rpg-hero{background:radial-gradient(340px 240px at 50% 0%,rgba(245,181,68,.34),transparent 68%),linear-gradient(180deg,#241A3E,#0C1230 75%);border-color:rgba(245,181,68,.5)}
 .k-ceremony{background:radial-gradient(520px 420px at 50% 42%,rgba(245,181,68,.30),rgba(3,5,14,.96) 72%)}
+
+/* ==========================================================================
+   RONDA 2 — correcciones del director experto (veredicto R1, 5,9/10)
+   1. Dock cristal integrado (subnav + nav): cero oclusión, cero etiquetas
+      cortadas. El contenido reserva el alto de ambas barras.
+   ========================================================================== */
+html{scroll-padding-bottom:190px;scroll-padding-top:12px}
+.rpg{padding-bottom:118px}
+body.has-sub .rpg{padding-bottom:186px}
+.k-dock{position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:linear-gradient(180deg,rgba(22,31,70,.94),rgba(8,12,30,.99));
+  border-top:1px solid rgba(160,180,255,.28);backdrop-filter:blur(16px);
+  box-shadow:0 -14px 38px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.09);
+  padding-bottom:env(safe-area-inset-bottom)}
+.k-subnav{position:static;transform:none;width:auto;max-width:520px;margin:0 auto;
+  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;
+  padding:7px 8px 2px;overflow:visible}
+.k-subnav button{min-height:46px;min-width:0;padding:5px 2px;border-radius:13px;border:1px solid transparent;
+  background:none;box-shadow:none;backdrop-filter:none;flex-direction:column;gap:1px;
+  font-size:12px;font-weight:750;color:var(--mut);white-space:nowrap}
+.k-subnav button .k-ic{width:21px;height:21px}
+.k-subnav button.on{color:#0B2E20;background:linear-gradient(180deg,#7CF5C8,var(--green));
+  border-color:transparent;box-shadow:0 5px 16px rgba(46,230,168,.32)}
+.k-nav{position:static;background:none;border-top:0;backdrop-filter:none;
+  padding:2px 8px 7px;max-width:520px;margin:0 auto}
+.k-nav button{min-height:56px}
+.rpg-toast{bottom:196px;z-index:60}
+body:not(.has-sub) .rpg-toast{bottom:128px}
+.k-sheet-back{z-index:65}.k-ceremony{z-index:70}.k-levelup{z-index:75}
+.f2-qte-overlay{z-index:62!important;padding-bottom:190px}
+
+/* Cabecera en una línea siempre (corrección 9) */
+.rpg-top{flex-wrap:nowrap;white-space:nowrap}
+.rpg-back{white-space:nowrap;flex:0 0 auto;font-size:13.5px}
+.rpg-brand{flex:1 1 auto;justify-content:center;min-width:0}
+.rpg-gold{flex:0 0 auto}
+@media (max-width:370px){.rpg-brand{letter-spacing:.08em;font-size:14.5px}.rpg-back{font-size:12.5px}}
+/* Aviso de voz: toast temporal, nunca banda ámbar permanente */
+#voiceWarn{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);
+  z-index:66;width:min(430px,calc(100vw - 28px));margin:0;padding:13px 16px;border-radius:16px;
+  background:linear-gradient(180deg,#1E2A5E,#121B42);border:1px solid rgba(245,181,68,.65);
+  color:var(--txt);font-size:14.5px;line-height:1.45;box-shadow:0 18px 44px rgba(0,0,0,.6);
+  animation:k-rise .3s ease;pointer-events:none}
+
+/* Escena héroe: aura sin disco marrón, ranuras con marco de rareza (8) */
+.k-scene[data-aura="corona"] .k-halo{background:
+  radial-gradient(circle,rgba(255,243,208,.95),rgba(255,205,92,.5) 42%,rgba(245,150,40,.16) 62%,transparent 74%)}
+.k-scene[data-aura="divino"] .k-halo{background:
+  radial-gradient(circle,rgba(255,246,222,.95),rgba(255,205,92,.45) 45%,transparent 72%)}
+.k-orbit{border:2.5px solid var(--rare,#3A4A86);
+  box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 0 20px color-mix(in srgb,var(--rare,#3A4A86) 34%,transparent),
+  0 0 18px color-mix(in srgb,var(--rare,#3A4A86) 38%,transparent)}
+.k-orbit.q-legendario{box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 0 24px rgba(245,181,68,.45),0 0 26px rgba(245,181,68,.55)}
+.k-orbit.q-mitico{border-color:#FF4D6D;box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 0 24px rgba(255,77,109,.5),0 0 26px rgba(255,77,109,.55)}
+.k-orbit small{background:rgba(7,11,28,.82);border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--txt)}
+.k-skyline{opacity:.62}
+.k-create-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 2px}
+.k-create-feats div{text-align:center;background:rgba(10,16,40,.72);border:1px solid var(--line);
+  border-radius:16px;padding:11px 4px;font-size:12.5px;font-weight:750;color:var(--mut)}
+.k-create-feats .k-ic{width:30px;height:30px;display:block;margin:0 auto 5px}
+details.k-details{border:1px solid var(--line);border-radius:16px;padding:2px 14px;margin:10px 0 0;background:rgba(10,16,40,.55)}
+details.k-details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--mut);list-style:none}
+details.k-details summary::-webkit-details-marker{display:none}
+
+/* Forja R2: sin selects, todo en el primer pantallazo (7) */
+.k-piece-pick{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.k-piece-pick::-webkit-scrollbar{display:none}
+.k-piece-pick button{flex:0 0 86px;min-height:88px;border-radius:16px;cursor:pointer;font:inherit;color:var(--txt);
+  border:2px solid var(--rare,#3A4A86);background:linear-gradient(170deg,rgba(35,47,98,.85),rgba(10,16,40,.96));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 5px;
+  font-size:12px;font-weight:750;line-height:1.25}
+.k-piece-pick button .k-ic{width:40px;height:40px}
+.k-piece-pick button.on{box-shadow:0 0 0 2.5px var(--gold),0 10px 22px rgba(0,0,0,.5);transform:translateY(-2px)}
+.k-forge-main{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.k-forge-main .rpg-item{max-width:none;margin:0}
+.k-forge-main .k-forge-ring{margin:0;width:104px;height:104px}
+.k-forge-main .k-forge-ring svg{width:104px;height:104px}
+.k-stone-pick{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
+.k-stone-pick button{min-height:82px}
+.k-stone-pick button .k-ic{width:42px;height:42px}
+.k-forge-plus{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;font-weight:900;
+  color:var(--gold2);text-shadow:0 4px 0 #7A4E0C,0 12px 30px rgba(0,0,0,.7);pointer-events:none;
+  animation:k-forge-plus 1s ease forwards;z-index:5}
+@keyframes k-forge-plus{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+.k-forge-crack{animation:k-shake .45s ease;filter:saturate(.4) brightness(.8)}
+
+/* Tienda R2: gema facetada, precio en cristal, oro solo CTA (8) */
+.rpg-shoprow button{background:linear-gradient(180deg,rgba(43,58,110,.95),rgba(16,23,54,.98));color:var(--txt);
+  border:1.5px solid rgba(245,181,68,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.35)}
+.rpg-shoprow .k-ic{width:46px;height:46px}
+.k-afford.no{color:#FF9DB0}
+
+/* Maestría R2: estados por color (8) */
+.rpg-pts{font-weight:850;font-size:13.5px;white-space:nowrap}
+.rpg-pts.st-0{color:#7E8CA3}.rpg-pts.st-1{color:#8FA8D8}.rpg-pts.st-2{color:#6FB3F2}
+.rpg-pts.st-3{color:var(--green)}.rpg-pts.st-4{color:var(--gold2)}
+.k-ring-progress span{color:var(--txt)}
+.rpg-word.st-0{opacity:.78}.rpg-word.st-4{border-color:rgba(245,181,68,.6);
+  box-shadow:inset 0 0 22px rgba(245,181,68,.16)}
+.k-word-stats .rpg-stat b{font-size:17px;overflow-wrap:anywhere}
+
+/* Tablero R2: cielo de constelaciones por zona (3) */
+.k-sky{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(420px 260px at 50% -10%,rgba(62,143,224,.28),transparent 65%),
+  linear-gradient(180deg,#0D1742,#070D24 78%);padding:14px 12px 10px}
+.k-sky::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(1.5px 1.5px at 8% 12%,#fff9,transparent),radial-gradient(1.2px 1.2px at 26% 6%,#fff7,transparent),
+  radial-gradient(1.6px 1.6px at 48% 10%,#fff8,transparent),radial-gradient(1.2px 1.2px at 70% 5%,#fff9,transparent),
+  radial-gradient(1.5px 1.5px at 90% 14%,#fff7,transparent),radial-gradient(1.1px 1.1px at 60% 22%,#fff6,transparent)}
+.k-sky-grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.k-zone{position:relative;min-height:118px;border-radius:17px;cursor:pointer;font:inherit;color:var(--txt);
+  border:1.5px solid color-mix(in srgb,var(--zc) 62%,transparent);padding:9px 7px 8px;text-align:center;overflow:hidden;
+  background:radial-gradient(110px 84px at 50% 30%,color-mix(in srgb,var(--zc) 34%,transparent),rgba(7,11,28,.82) 74%)}
+.k-zone.on{box-shadow:0 0 0 2.5px var(--zc),0 12px 26px rgba(0,0,0,.5)}
+.k-zone .k-zone-stars{position:relative;height:52px;display:block}
+.k-zone .k-zone-stars i{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.24)}
+.k-zone .k-zone-stars i.lit{background:#FFF3D0;box-shadow:0 0 9px 2.5px var(--zc)}
+.k-zone b{display:block;font-size:14.5px;line-height:1.2}
+.k-zone small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.k-zone .k-zone-bar{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.13);margin-top:7px;overflow:hidden}
+.k-zone .k-zone-bar i{display:block;height:100%;background:var(--zc);border-radius:99px}
+.k-attr-row{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0 2px}
+.k-attr-row div{text-align:center;background:rgba(10,16,40,.66);border:1px solid var(--line);
+  border-radius:14px;padding:9px 2px 7px;min-width:0}
+.k-attr-row .k-ic{width:27px;height:27px;display:block;margin:0 auto 3px}
+.k-attr-row b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+.k-attr-row small{display:block;color:var(--mut);font-size:12px;line-height:1.25}
+.k-attr-row div.off{opacity:.48;filter:saturate(.4)}
+.k-board-totals{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:11px 0 0}
+.k-board-totals span{background:rgba(10,16,40,.72);border:1px solid var(--line);border-radius:999px;
+  padding:6px 13px;font-size:13px;color:var(--mut);font-weight:750}
+.k-board-totals b{color:var(--gold2);font-variant-numeric:tabular-nums}
+.f2-node-word{font-size:12px}
+
+/* Jefes y mazmorras R2: arte de lugar y retrato ≥96px (5) */
+.f2-boss-card{display:block;padding:0;overflow:hidden}
+.k-boss-art{display:block;width:100%;height:148px}
+.f2-boss-body{padding:13px 16px 16px}
+.f2-boss-body h3{font-size:20px;margin:0}
+.k-boss-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 2px}
+.k-threat i{width:19px;height:8px}
+.f2-arena{padding:14px 16px 12px}
+.f2-boss-icon{width:118px;height:118px;margin:0 auto}
+.f2-boss-icon .k-boss-art{width:118px;height:118px;border-radius:50%}
+.f2-boss-icon .k-ic{width:88px;height:88px}
+.k-dungeon{display:block;width:100%;text-align:left;padding:0;overflow:hidden;cursor:pointer;font:inherit;color:var(--txt);
+  border-radius:20px;border:1px solid var(--line);margin:0 0 13px;min-height:44px;
+  background:linear-gradient(170deg,rgba(35,47,98,.8),rgba(10,16,40,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px rgba(0,0,0,.42)}
+.k-dungeon:active{transform:scale(.99)}
+.k-place-art{display:block;width:100%;height:128px}
+.k-dungeon-body{padding:12px 15px 14px}
+.k-dungeon-body b{font-size:18px}
+.k-dungeon-body small{display:block;color:var(--mut);font-size:13.5px;line-height:1.45;margin:3px 0 8px}
+.k-dungeon-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.k-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;
+  font-size:13px;font-weight:800;border:1px solid var(--line);background:rgba(7,11,28,.72);color:var(--txt)}
+.k-pill .k-ic{width:18px;height:18px}
+.k-pill.gold{border-color:rgba(245,181,68,.6);color:var(--gold2)}
+.k-pill.danger{border-color:rgba(255,90,90,.55);color:#FFB3C1}
+.k-pill.go{margin-left:auto;background:linear-gradient(180deg,#7CF5C8,var(--green));color:#0B2E20;border-color:transparent}
+.f3-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.f3-action{justify-content:center;min-height:54px;font-weight:800}
+.f3-action .k-ic{width:22px;height:22px}
+
+/* Cofre R2: banda compacta + ceremonia con recompensas que suben (6) */
+.k-chest-card{padding:14px 16px}
+.k-chest-card .k-chest{height:138px}
+.k-chest-card h2{margin:2px 0 2px}
+.k-ceremony .k-chest{height:196px}
+.k-rewards-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+.k-reward-chip{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:92px;
+  background:linear-gradient(170deg,rgba(52,42,16,.92),rgba(12,16,42,.97));
+  border:1.5px solid rgba(245,181,68,.65);border-radius:17px;padding:12px 12px 10px;
+  box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 0 20px rgba(245,181,68,.16);
+  animation:k-reward-rise .7s cubic-bezier(.2,1.4,.4,1) both}
+.k-reward-chip .k-ic{width:44px;height:44px}
+.k-reward-chip b{font-size:16.5px;color:var(--gold2)}
+.k-reward-chip small{color:var(--mut);font-size:12.5px}
+@keyframes k-reward-rise{from{opacity:0;transform:translateY(46px) scale(.85)}to{opacity:1;transform:none}}
+
+/* Clan R2: fundar una casa + estandarte editable (4) */
+.k-found-scene{position:relative;overflow:hidden;border-radius:22px;text-align:center;
+  padding:18px 14px 14px;margin:-4px -4px 12px;border:1px solid rgba(46,230,168,.4);
+  background:radial-gradient(340px 230px at 50% -8%,rgba(46,230,168,.3),transparent 66%),
+  linear-gradient(180deg,#12224A,#0A1130 78%)}
+.k-found-scene .k-skyline{height:82px;opacity:.4}
+.k-emblem-art{width:138px;height:143px;position:relative;z-index:2;
+  filter:drop-shadow(0 16px 24px rgba(0,0,0,.55));animation:k-breathe2 3.2s ease-in-out infinite}
+.k-found-name{position:relative;z-index:2;font-size:25px;font-weight:900;letter-spacing:-.01em;
+  margin:4px 0 0;text-shadow:0 3px 16px rgba(0,0,0,.7);overflow-wrap:anywhere}
+.k-found-tag{position:relative;z-index:2;color:var(--gold2);font-weight:850;letter-spacing:.18em;
+  font-size:13px;margin:3px 0 0;text-transform:uppercase}
+.k-pick-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:9px 0}
+.k-pick-row .k-pick-lab{flex:0 0 74px;font-size:12.5px;font-weight:850;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--mut)}
+.k-pick-row button{min-width:48px;min-height:48px;border-radius:14px;cursor:pointer;font:inherit;
+  border:1.5px solid var(--line);background:rgba(10,16,40,.8);color:var(--txt);
+  display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;font-size:13px;font-weight:750}
+.k-pick-row button .k-ic{width:30px;height:30px}
+.k-pick-row button.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,181,68,.55)}
+.k-swatch{width:48px;border-radius:50%!important}
+.k-join-card{border-style:dashed}
+.k-emblem-shield .k-emblem-art{width:118px;height:122px;animation:none}
+.k-banner-scene .rpg-hint{position:relative;z-index:2;background:rgba(7,11,28,.66);
+  border-radius:13px;padding:9px 12px;backdrop-filter:blur(3px)}
+.k-banner-scene .k-skyline{height:70px;opacity:.34;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 70%);mask-image:linear-gradient(180deg,transparent,#000 70%)}
+.k-tesoro{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.k-exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:11px 0}
+.k-exp-card{border-radius:18px;padding:13px 6px 11px;text-align:center;cursor:pointer;font:inherit;color:var(--txt);
+  border:1.5px solid var(--gc,#3A4A86);min-height:44px;
+  background:radial-gradient(120px 90px at 50% 0%,color-mix(in srgb,var(--gc) 30%,transparent),rgba(10,16,40,.95) 76%)}
+.k-exp-card .k-ic{width:52px;height:52px;display:block;margin:0 auto 5px}
+.k-exp-card b{display:block;font-size:15px}
+.k-exp-card small{display:block;color:var(--mut);font-size:12.5px;margin:2px 0 8px;line-height:1.35}
+.k-exp-card .k-exp-go{display:block;background:rgba(7,11,28,.78);border:1px solid var(--gc);
+  border-radius:11px;padding:8px 4px;font-weight:850;font-size:13.5px}
+
+/* Reliquias monumento R2 (10) */
+.k-relic-stage{position:relative;padding-top:8px}
+.k-relic-banner{position:absolute;left:50%;top:0;transform:translateX(-50%);width:104px;height:158px;
+  border-radius:0 0 52px 52px;opacity:.92;
+  background:linear-gradient(180deg,var(--bc,#263D30),color-mix(in srgb,var(--bc,#263D30) 45%,#070B1C));
+  border:1.5px solid rgba(245,181,68,.55);border-top:0}
+.k-relic-banner::after{content:"";position:absolute;left:50%;top:14px;transform:translateX(-50%);
+  width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,217,138,.75)}
+.f5-relic .k-relic-art{position:relative;z-index:2;height:116px}
+.f5-relic .k-relic-art .k-ic{width:100px;height:100px}
+.k-relic-pedestal{position:relative;z-index:2;width:168px;height:30px;margin:-14px auto 10px;border-radius:8px 8px 12px 12px;
+  background:linear-gradient(180deg,#46538A,#1B2650 55%,#101736);
+  border:1px solid rgba(160,180,255,.45);box-shadow:0 14px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22)}
+.k-relic-pedestal::before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:10px;border-radius:6px;
+  background:linear-gradient(180deg,#5A6BA8,#2B3A6E);border:1px solid rgba(160,180,255,.4)}
+
+/* Corona R2: escena dorada + escalera en el primer pantallazo (2) */
+.k-crown-scene{position:relative;overflow:hidden;text-align:center;border-radius:22px;
+  padding:16px 14px 13px;margin:-4px -4px 10px;border:1px solid rgba(245,181,68,.55);
+  background:radial-gradient(360px 250px at 50% -12%,rgba(245,181,68,.46),transparent 66%),
+  linear-gradient(180deg,#2A1E45,#0C1230 80%)}
+.k-crown-scene .k-skyline{height:76px;opacity:.38}
+.k-crown-hero{position:relative;z-index:2;width:148px;height:148px;
+  filter:drop-shadow(0 18px 28px rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(245,181,68,.4));
+  animation:k-breathe2 3.4s ease-in-out infinite}
+.k-crown-pedestal{position:relative;z-index:1;width:190px;height:30px;margin:-26px auto 2px;border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 40%,#6B5320,#2A1E45 62%,transparent 80%);
+  border:1px solid rgba(245,181,68,.5)}
+.k-crown-scene .rpg-name{position:relative;z-index:2;font-size:30px;margin:2px 0 0}
+.k-crown-points{position:relative;z-index:2;display:inline-flex;align-items:center;gap:7px;margin-top:7px;
+  background:rgba(7,11,28,.72);border:1px solid rgba(245,181,68,.6);border-radius:999px;
+  padding:7px 15px;font-weight:850;color:var(--gold2)}
+.k-crown-points .k-ic{width:21px;height:21px}
+.k-next-bar{position:relative;z-index:2;max-width:300px;margin:12px auto 0;text-align:left}
+.k-next-bar .rpg-meter{height:14px}
+.k-next-bar p{margin:6px 0 0;font-size:13.5px;color:var(--mut);text-align:center}
+.k-next-bar b{color:var(--gold2)}
+.k-ladder{display:grid;gap:6px;margin:4px 0 2px}
+.k-step{display:flex;align-items:center;gap:11px;min-height:50px;border-radius:15px;padding:6px 13px;
+  border:1px solid var(--line);background:linear-gradient(170deg,rgba(28,42,78,.6),rgba(10,16,40,.94));color:var(--mut)}
+.k-step .k-ic{width:36px;height:36px;flex:0 0 auto}
+.k-step b{color:var(--txt);font-size:15.5px}
+.k-step small{display:block;font-size:12.5px}
+.k-step .k-step-mult{margin-left:auto;font-weight:850;color:var(--mut);white-space:nowrap}
+.k-step.done{border-color:rgba(46,230,168,.5)}
+.k-step.now{border-color:var(--gold);background:linear-gradient(170deg,rgba(92,66,14,.9),rgba(20,16,40,.97));
+  box-shadow:0 0 24px rgba(245,181,68,.3);color:var(--gold2)}
+.k-step.now .k-ic{width:44px;height:44px}
+.k-step.next{border-style:dashed;border-color:rgba(245,181,68,.75);animation:k-next-glow 2.2s ease-in-out infinite}
+@keyframes k-next-glow{0%,100%{box-shadow:0 0 0 rgba(245,181,68,0)}50%{box-shadow:0 0 20px rgba(245,181,68,.38)}}
+.k-step.locked{opacity:.62}
+
+/* Tops R2: podio con alturas reales y tu fila fija (10) */
+.k-podium{align-items:end;margin:16px 0 12px}
+.k-podium .k-pod{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.k-podium .k-pod.p2{min-height:158px;border-color:rgba(190,205,230,.55)}
+.k-podium .k-pod.p3{min-height:138px;border-color:rgba(224,154,88,.55)}
+.k-podium .k-pod.p1{min-height:196px;padding-top:16px}
+.k-podium .k-pod.p1 .k-ic{width:58px;height:58px}
+.k-podium .k-pod .k-ic{width:46px;height:46px}
+.k-podium .k-pod .k-pos{font-size:21px}
+.k-me-sticky{position:sticky;bottom:calc(178px + env(safe-area-inset-bottom));z-index:5;
+  display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px 15px;margin-top:11px;
+  background:linear-gradient(170deg,rgba(18,64,46,.97),rgba(10,30,24,.98));
+  border:1.5px solid var(--green);box-shadow:0 14px 32px rgba(0,0,0,.55),0 0 20px rgba(46,230,168,.25);
+  font-weight:800}
+.k-me-sticky .k-ic{width:27px;height:27px}
+.k-me-sticky b{color:var(--green);font-size:19px}
+.k-me-sticky span{margin-left:auto;color:var(--mut);font-weight:750;font-size:13.5px;text-align:right}
+body:not(.has-sub) .k-me-sticky{bottom:calc(110px + env(safe-area-inset-bottom))}
+
+/* Mercado R2: gráfica primero, Buscar en cristal (8,10) */
+.k-market-chart{display:flex;align-items:flex-end;gap:10px;height:104px;padding:12px 12px 8px;
+  border-radius:17px;border:1px solid var(--line);background:rgba(7,11,28,.62);margin:10px 0}
+.k-market-chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;height:100%}
+.k-market-chart i{display:block;width:100%;max-width:44px;border-radius:8px 8px 3px 3px;
+  background:linear-gradient(180deg,var(--green),#12805C);box-shadow:0 0 16px rgba(46,230,168,.3)}
+.k-market-chart b{font-size:13px;overflow-wrap:anywhere;text-align:center;line-height:1.2}
+.k-market-chart small{color:var(--gold2);font-weight:850;font-size:12.5px}
+.f4-row .k-ic{width:34px;height:34px}
+.k-search-row{display:grid;grid-template-columns:1fr auto;gap:9px;margin:10px 0}
+.k-search-row .rpg-btn{min-height:52px;padding:10px 20px}
+
+/* Mundo R2: territorios con color de clan, capital con corona (10) */
+.f6-map{gap:5px}
+.f6-cell{position:relative;min-height:52px;border-radius:12px;padding:4px 2px 9px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:linear-gradient(170deg,color-mix(in srgb,var(--own,#2B3A6E) 62%,#0A1130),rgba(10,16,40,.95));
+  border:1.5px solid color-mix(in srgb,var(--own,#3A4A86) 72%,transparent)}
+.f6-cell .k-ic{width:25px;height:25px}
+.f6-cell.mine{--own:#12805C}.f6-cell.ally{--own:#2B5EA8}
+.f6-cell.capital{border:2px solid var(--gold);box-shadow:inset 0 0 16px rgba(245,181,68,.35)}
+.f6-cell .k-cap-crown{position:absolute;top:-9px;right:-4px;width:22px;height:22px;z-index:2;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.f6-owner{font-size:12px;font-weight:900;letter-spacing:.04em;color:#FFF3D0;
+  text-shadow:0 2px 6px #000;line-height:1}
+.f6-hpbar{position:absolute;left:5px;right:5px;bottom:4px;height:5px;border-radius:99px;
+  background:rgba(0,0,0,.55);overflow:hidden;display:block}
+.f6-hpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold2))}
+.k-legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 2px 0;font-size:13px;color:var(--mut);font-weight:750}
+.k-legend span{display:inline-flex;align-items:center;gap:6px}
+.k-legend i{width:15px;height:15px;border-radius:5px;display:inline-block;border:1.5px solid rgba(255,255,255,.35)}
+
+@media (prefers-reduced-motion:reduce){
+  .k-emblem-art,.k-crown-hero,.k-step.next,.k-reward-chip{animation:none!important}
+}
+
+/* R2 ajustes tras primera captura: CTA visibles en el primer pantallazo */
+.k-piece-pick button{flex-basis:80px;min-height:78px}
+.k-piece-pick button .k-ic{width:34px;height:34px}
+.k-forge-stage{padding:10px}
+.k-forge-main .rpg-item{padding:10px 8px}
+.k-forge-main .rpg-item .ic{height:48px}
+.k-forge-main .rpg-item .ic .k-ic{width:44px;height:44px}
+.k-stone-pick{display:flex;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;
+  -webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.k-stone-pick::-webkit-scrollbar{display:none}
+.k-stone-pick button{flex:0 0 84px;min-height:80px}
+.k-pick-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;
+  -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.k-pick-row::-webkit-scrollbar{display:none}
+.k-pick-row button{flex:0 0 auto}
+.k-found-scene{padding:12px 14px 10px}
+.k-found-scene .k-emblem-art{width:112px;height:116px}
+.k-found-name{font-size:23px}
+.k-clan-inputs{display:grid;grid-template-columns:1fr 118px;gap:9px}
+.k-relic-banner{width:130px}
+.f3-action{min-height:50px}
+.k-place-art{height:116px}
+.k-clan-inputs input,.rpg-input{min-width:0}
+.k-pick-row{max-width:100%}
+.rpg-card{min-width:0}
+.k-crown-hero{width:128px;height:128px}
+.k-step{min-height:46px}
+.k-reward-chip{min-width:84px;padding:11px 9px 9px}
+#voiceWarn{top:auto;bottom:calc(196px + env(safe-area-inset-bottom))}

@@ -1,4 +1,4 @@
-// KELO RPG · Sistema de iconografía e ítems propio (Ronda visual 1)
+// KELO RPG · Sistema de iconografía e ítems propio (Rondas visuales 1-2)
 // ============================================================================
 // Sprite SVG único: siluetas gruesas, contorno tinta, degradados de material,
 // luz desde arriba. Legible a 24px (navegación), 32px (rejilla) y 96px
@@ -39,12 +39,12 @@ export const ICON_DEFS = `
 const P = {
   'k-seal': `<circle cx="24" cy="24" r="19" fill="url(#k-gold)" ${S}/><circle cx="24" cy="24" r="14.5" fill="none" stroke="#8A5A10" stroke-width="1.6" stroke-dasharray="3 3"/><text x="24" y="32" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="21" fill="#263D30">K</text>`,
   coin: `<circle cx="24" cy="24" r="18" fill="url(#k-gold)" ${S}/><circle cx="24" cy="24" r="13" fill="none" stroke="#8A5A10" stroke-width="1.8"/><text x="24" y="31" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="18" fill="#7A4E0C">K</text><path d="M13 15a13 13 0 0 1 7-5" fill="none" stroke="#FFF3D0" stroke-width="3" stroke-linecap="round"/>`,
-  word: `<path d="M12 6h19l9 9v27H12Z" fill="url(#k-paper)" ${S}/><path d="M31 6v9h9" fill="#D9BE82" ${S}/><text x="23" y="31" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="17" fill="#263D30">Aa</text><circle cx="36" cy="38" r="7.5" fill="url(#k-gold)" ${S}/><text x="36" y="42" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="10" fill="#263D30">K</text>`,
-  crown: `<path d="M7 36 5 15l12 9 7-14 7 14 12-9-2 21Z" fill="url(#k-gold)" ${S}/><rect x="7" y="36" width="34" height="6" rx="2.5" fill="url(#k-gold)" ${S}/><circle cx="24" cy="29" r="3.6" fill="#E5484D" ${S}/><circle cx="14" cy="32" r="2.8" fill="#3E8FE0" ${S}/><circle cx="34" cy="32" r="2.8" fill="#2EE6A8" ${S}/>`,
+  word: `<path d="M9 5h20l10 10v28H9Z" fill="url(#k-paper)" stroke="#0A0F24" stroke-width="2.6" stroke-linejoin="round"/><path d="M29 5v10h10" fill="#D9BE82" stroke="#0A0F24" stroke-width="2.4" stroke-linejoin="round"/><text x="22" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="23" fill="#263D30">Aa</text><circle cx="36" cy="38" r="8.6" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.4"/><text x="36" y="43" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="12" fill="#263D30">K</text>`,
+  crown: `<path d="M6 34 4 12l13 10L24 6l7 16 13-10-2 22Z" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.6" stroke-linejoin="round"/><circle cx="4.5" cy="10" r="3.6" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.2"/><circle cx="24" cy="5" r="4" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.2"/><circle cx="43.5" cy="10" r="3.6" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.2"/><path d="M10 30 8.6 18l7 5.4L24 13l8.4 10.4 7-5.4L38 30Z" fill="#FFE3A3" opacity=".65"/><rect x="6" y="34" width="36" height="8" rx="3" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.6"/><path d="M24 24.5 27.6 29 24 33.5 20.4 29Z" fill="#E5484D" stroke="#0A0F24" stroke-width="1.8"/><circle cx="13.5" cy="38" r="2.7" fill="#3E8FE0" stroke="#0A0F24" stroke-width="1.6"/><circle cx="34.5" cy="38" r="2.7" fill="#1FA873" stroke="#0A0F24" stroke-width="1.6"/><circle cx="24" cy="38" r="2.7" fill="#E5484D" stroke="#0A0F24" stroke-width="1.6"/>`,
   honor: `<path d="M14 40c-5-6-6-15-2-23M34 40c5-6 6-15 2-23" fill="none" stroke="#2EE6A8" stroke-width="3.4" stroke-linecap="round"/><path d="M12 30l-5-1 4-4M12 21l-5-2 5-3M36 30l5-1-4-4M36 21l5-2-5-3" fill="none" stroke="#2EE6A8" stroke-width="3" stroke-linecap="round"/><path d="M24 12l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L24 28.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1Z" fill="url(#k-gold)" ${S}/>`,
   'shield-emblem': `<path d="M24 4l16 5v14c0 10-6.8 17-16 21C14.8 40 8 33 8 23V9Z" fill="var(--mat1,#263D30)" ${S}/><path d="M24 9l11 3.4V23c0 7-4.6 12-11 15C17.6 35 13 30 13 23V12.4Z" fill="none" stroke="url(#k-gold)" stroke-width="2.4"/><text x="24" y="31" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="17" fill="#FFD98A">K</text>`,
   hero: `<circle cx="24" cy="17" r="8" fill="url(#k-paper)" ${S}/><path d="M10 42c1.5-8 7-12 14-12s12.5 4 14 12Z" fill="url(#k-green)" ${S}/><path d="M8 12a18 18 0 0 1 32 0" fill="none" stroke="url(#k-gold)" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="7" r="2.6" fill="#FFD98A"/>`,
-  learn: `<path d="M12 6h19l9 9v27H12Z" fill="url(#k-paper)" ${S}/><path d="M31 6v9h9" fill="#D9BE82" ${S}/><text x="23" y="32" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="18" fill="#12805C">Aa</text>`,
+  learn: `<path d="M9 5h20l10 10v28H9Z" fill="url(#k-paper)" stroke="#0A0F24" stroke-width="2.6" stroke-linejoin="round"/><path d="M29 5v10h10" fill="#D9BE82" stroke="#0A0F24" stroke-width="2.4" stroke-linejoin="round"/><text x="23" y="35" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="24" fill="#12805C">Aa</text>`,
   swords: `<path d="M10 6l20 20-4 4L6 10Z" fill="url(#k-steel)" ${S}/><path d="M38 6L18 26l4 4 20-20Z" fill="url(#k-steel)" ${S}/><path d="M8 32l8 8M40 32l-8 8" stroke="url(#k-gold)" stroke-width="5" stroke-linecap="round"/><circle cx="7" cy="41" r="3.4" fill="url(#k-gold)" ${S}/><circle cx="41" cy="41" r="3.4" fill="url(#k-gold)" ${S}/>`,
   market: `<path d="M8 40h32" stroke="#9FB0E8" stroke-width="3" stroke-linecap="round"/><path d="M10 34l9-11 7 6 12-15" fill="none" stroke="#2EE6A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 14h8v8" fill="none" stroke="#2EE6A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="23" r="3" fill="#FFD98A" ${S}/>`,
   banner: `<path d="M13 44V5" stroke="url(#k-gold)" stroke-width="4" stroke-linecap="round"/><path d="M13 7h24l-6 8 6 8H13Z" fill="url(#k-green)" ${S}/><text x="22" y="20" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="13" fill="#0B2E20">K</text><circle cx="13" cy="5" r="3.4" fill="url(#k-gold)" ${S}/>`,
@@ -57,7 +57,7 @@ const P = {
   team: `<circle cx="17" cy="17" r="7" fill="url(#k-paper)" ${S}/><circle cx="33" cy="19" r="6" fill="#F2C894" ${S}/><path d="M5 42c1.4-7.4 6-11 12-11s10.6 3.6 12 11Z" fill="url(#k-green)" ${S}/><path d="M29 34c5.6-.6 10.4 2.4 12 8H29Z" fill="#3E8FE0" ${S}/>`,
   trophy: `<path d="M15 6h18v10a9 9 0 0 1-18 0Z" fill="url(#k-gold)" ${S}/><path d="M15 10H8a7 7 0 0 0 8 8M33 10h7a7 7 0 0 1-8 8" fill="none" stroke="url(#k-gold)" stroke-width="4"/><path d="M24 25v7M16 42h16M19 32h10l1.6 10H17.4Z" fill="url(#k-gold)" ${S}/><path d="M24 11l1.7 3.5 3.8.5-2.8 2.7.7 3.8L24 19.7l-3.4 1.8.7-3.8-2.8-2.7 3.8-.5Z" fill="#FFF3D0"/>`,
   map: `<path d="M6 12l12-4 12 4 12-4v28l-12 4-12-4-12 4Z" fill="url(#k-paper)" ${S}/><path d="M18 8v28M30 12v28" stroke="#B98A3E" stroke-width="2.4"/><path d="M13 28c4-6 9-2 12-7" fill="none" stroke="#E5484D" stroke-width="2.8" stroke-dasharray="4 3" stroke-linecap="round"/><circle cx="31" cy="17" r="4" fill="#E5484D" ${S}/>`,
-  helmet: `<path d="M10 34V24a14 14 0 0 1 28 0v10l-6 3v-9H16v9Z" class="m1" ${S}/><path d="M24 6c5 1 8 4 9 8-3-1-6-1.4-9-1.4S18 13 15 14c1-4 4-7 9-8Z" class="m3" ${S}/><path d="M21 20h6v13h-6z" fill="#0A0F24"/><path d="M14 24h20" stroke="#0A0F24" stroke-width="3.4"/><circle cx="24" cy="40" r="2.6" class="m3"/>`,
+  helmet: `<path d="M24 2c4.6 4 6.4 9.4 5.6 15.4L24 15l-5.6 2.4C17.6 11.4 19.4 6 24 2Z" class="m3" stroke="#0A0F24" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 42V27a16 15 0 0 1 32 0v15l-8.4 3V32H16.4v13Z" class="m1" stroke="#0A0F24" stroke-width="2.6" stroke-linejoin="round"/><path d="M12.6 24.6h22.8v5.4h-7.6V42h-7.6V30h-7.6Z" fill="#0A0F24"/><path d="M12.6 24.6h22.8" stroke="#FFE3A3" stroke-width="2.2"/><circle cx="12.4" cy="37" r="2" class="m3"/><circle cx="35.6" cy="37" r="2" class="m3"/>`,
   armor: `<path d="M15 8h18l4 8 5 4-4 6v15H10V26L6 20l5-4Z" class="m1" ${S}/><path d="M15 8c2 4 5 6 9 6s7-2 9-6" fill="none" stroke="#0A0F24" stroke-width="2.6"/><path d="M24 20l7 3v7c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10v-7Z" class="m2" ${S}/><text x="24" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="13" fill="#FFD98A">K</text>`,
   sword: `<path d="M33 4l11 2-2 11L21 38l-7-7Z" class="m1" ${S}/><path d="M36 9 19 26" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><path d="M13 27l8 8" stroke="url(#k-gold)" stroke-width="6" stroke-linecap="round"/><path d="M11 33l-6 8" stroke="#5A3A1E" stroke-width="6" stroke-linecap="round"/><circle cx="17" cy="31" r="3.6" class="m3" ${S}/>`,
   boots: `<path d="M12 6h11v20l11 6v8H12Z" class="m1" ${S}/><path d="M12 34h22v6H12z" class="m2" ${S}/><path d="M12 14c-4-1-7-4-8-8 4 0 7 2 9 5M13 21c-3.4-.6-6-3-7-6.4 3.4.2 6 1.8 7.6 4.4" class="m3" ${S}/><path d="M16 10h7M16 16h7" stroke="#0A0F24" stroke-width="2.4" stroke-linecap="round"/>`,
@@ -89,9 +89,9 @@ const P = {
   ruby: `<path d="M15 7h18l9 13-18 21L6 20Z" fill="#E5484D" ${S}/><path d="M6 20h36M15 7l5 13 4 21M33 7l-5 13-4 21M15 7l9 6 9-6" fill="none" stroke="#FFC9CE" stroke-width="2.2"/>`,
   sapphire: `<path d="M15 7h18l9 13-18 21L6 20Z" fill="#3E8FE0" ${S}/><path d="M6 20h36M15 7l5 13 4 21M33 7l-5 13-4 21M15 7l9 6 9-6" fill="none" stroke="#BFE0FF" stroke-width="2.2"/>`,
   emerald: `<path d="M15 7h18l9 13-18 21L6 20Z" fill="#1FA873" ${S}/><path d="M6 20h36M15 7l5 13 4 21M33 7l-5 13-4 21M15 7l9 6 9-6" fill="none" stroke="#B8F5DC" stroke-width="2.2"/>`,
-  'stone-heart': `<path d="M10 36c-4-8 0-20 10-24 9-3.6 20 2 21 12 1 11-8 19-18 19-6 0-11-3-13-7Z" fill="#5B6B8C" ${S}/><path d="M24 33s-8.4-5.4-8.4-10.6c0-3 2.2-5 4.8-5 1.6 0 3 .9 3.6 2.2.6-1.3 2-2.2 3.6-2.2 2.6 0 4.8 2 4.8 5C32.4 27.6 24 33 24 33Z" fill="#FF8FA0"/>`,
-  'stone-shield': `<path d="M10 36c-4-8 0-20 10-24 9-3.6 20 2 21 12 1 11-8 19-18 19-6 0-11-3-13-7Z" fill="#5B6B8C" ${S}/><path d="M24 15l8 2.6v7c0 5-3.4 8.6-8 10.4-4.6-1.8-8-5.4-8-10.4v-7Z" fill="#7CC0FF"/>`,
-  'stone-star': `<path d="M10 36c-4-8 0-20 10-24 9-3.6 20 2 21 12 1 11-8 19-18 19-6 0-11-3-13-7Z" fill="#5B6B8C" ${S}/><path d="M24 15l3 6.2 6.8.9-5 4.7 1.3 6.7L24 30.3l-6.1 3.2 1.3-6.7-5-4.7 6.8-.9Z" fill="#FFD98A"/>`,
+  'stone-heart': `<path d="M15 6h18l9 13-18 23L6 19Z" fill="#C73E54" stroke="#0A0F24" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 19h36M15 6l5 13 4 23M33 6l-5 13-4 23M15 6l9 6.4L33 6" fill="none" stroke="#FFC9CE" stroke-width="2"/><path d="M15 6h18l4.6 6.6H10.4Z" fill="#FFC9CE" opacity=".55"/><path d="M24 33s-7-4.6-7-9c0-2.6 1.9-4.3 4.1-4.3 1.3 0 2.4.7 2.9 1.8.5-1.1 1.6-1.8 2.9-1.8 2.2 0 4.1 1.7 4.1 4.3 0 4.4-7 9-7 9Z" fill="#FFF3D0"/>`,
+  'stone-shield': `<path d="M15 6h18l9 13-18 23L6 19Z" fill="#2B5EA8" stroke="#0A0F24" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 19h36M15 6l5 13 4 23M33 6l-5 13-4 23M15 6l9 6.4L33 6" fill="none" stroke="#BFE0FF" stroke-width="2"/><path d="M15 6h18l4.6 6.6H10.4Z" fill="#BFE0FF" opacity=".55"/><path d="M24 19.4 30.6 21.6v5.8c0 4.2-2.8 7.2-6.6 8.8-3.8-1.6-6.6-4.6-6.6-8.8v-5.8Z" fill="#EAF6FF"/>`,
+  'stone-star': `<path d="M15 6h18l9 13-18 23L6 19Z" fill="#D98A1E" stroke="#0A0F24" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 19h36M15 6l5 13 4 23M33 6l-5 13-4 23M15 6l9 6.4L33 6" fill="none" stroke="#FFE3A3" stroke-width="2"/><path d="M15 6h18l4.6 6.6H10.4Z" fill="#FFE3A3" opacity=".55"/><path d="M24 19.6l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8Z" fill="#FFF6DE"/>`,
   flag: `<path d="M13 44V5" stroke="#9FB0E8" stroke-width="4" stroke-linecap="round"/><path d="M13 7h23l-5.4 7L36 21H13Z" fill="#E8EEF9" ${S}/>`,
   blackflag: `<path d="M13 44V5" stroke="#9FB0E8" stroke-width="4" stroke-linecap="round"/><path d="M13 7h23l-5.4 7L36 21H13Z" fill="#17102E" ${S}/><circle cx="21" cy="14" r="3" fill="#E8EEF9"/>`,
   chain: `<path d="M20 28a8 8 0 0 0 11 0l6-6a8 8 0 1 0-11-11l-3 3M28 20a8 8 0 0 0-11 0l-6 6a8 8 0 1 0 11 11l3-3" fill="none" stroke="#9FB0C9" stroke-width="4.4" stroke-linecap="round"/>`,
@@ -127,6 +127,14 @@ const P = {
   boom: `<path d="M24 3l4 10 10-4-4 10 11 3-10 6 6 9-11-2-2 11-6-9-10 5 3-11L4 28l10-5L8 13l11 3Z" fill="#FF7A3C" ${S}/><circle cx="24" cy="24" r="5" fill="#FFD98A"/>`,
   camera: `<rect x="5" y="15" width="38" height="26" rx="5" fill="#2B3A6E" ${S}/><path d="M16 15l4-6h8l4 6" fill="#2B3A6E" ${S}/><circle cx="24" cy="28" r="7.4" fill="#BFE0FF" ${S}/><circle cx="24" cy="28" r="3.4" fill="#0A0F24"/>`,
   signal: `<path d="M8 38v-6M17 38V26M26 38V19M35 38V12" stroke="#2EE6A8" stroke-width="5" stroke-linecap="round"/>`,
+
+  lion: `<circle cx="24" cy="24" r="19" fill="#C97B1E" stroke="#0A0F24" stroke-width="2.4"/><circle cx="24" cy="24" r="19" fill="none" stroke="#8A4A10" stroke-width="5" stroke-dasharray="4.5 4.2"/><circle cx="24" cy="25" r="12.6" fill="#F2C894" stroke="#0A0F24" stroke-width="2.2"/><circle cx="14.6" cy="16.4" r="3.6" fill="#F2C894" stroke="#0A0F24" stroke-width="2"/><circle cx="33.4" cy="16.4" r="3.6" fill="#F2C894" stroke="#0A0F24" stroke-width="2"/><circle cx="19.6" cy="23" r="1.9" fill="#0A0F24"/><circle cx="28.4" cy="23" r="1.9" fill="#0A0F24"/><path d="M20.8 28.6h6.4L24 32Z" fill="#8E1E3C"/><path d="M24 32v2.6M19.8 36.6c1.3 1.1 2.7 1.6 4.2 1.6s2.9-.5 4.2-1.6" fill="none" stroke="#0A0F24" stroke-width="2" stroke-linecap="round"/>`,
+  wolf: `<path d="M10 6l9 6h10l9-6-2.4 13L40 32l-9.4-3.4L24 44l-6.6-15.4L8 32l4.4-13Z" fill="#5B6B8C" stroke="#0A0F24" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 21l5.4 2.4L15 27ZM33 21l-5.4 2.4L33 27Z" fill="#FFD98A"/><path d="M20.6 35.4 24 32l3.4 3.4L24 40Z" fill="#E8EEF9"/>`,
+  eagle: `<path d="M24 14c-6-7-14-10-20-9 2 6 6 10 11 12-4 .4-7 2-9 5 6 1 11 0 15-3l3 9 3-9c4 3 9 4 15 3-2-3-5-4.6-9-5 5-2 9-6 11-12-6-1-14 2-20 9Z" fill="#8A5A33" stroke="#0A0F24" stroke-width="2.3" stroke-linejoin="round"/><circle cx="24" cy="15" r="6.4" fill="#F5EAD2" stroke="#0A0F24" stroke-width="2.2"/><path d="M20.8 17.6 24 23l3.2-5.4-3.2-1.6Z" fill="#F5B544" stroke="#0A0F24" stroke-width="1.8"/><path d="M19 38h10l-1.6 6h-6.8Z" fill="#F5EAD2" stroke="#0A0F24" stroke-width="2"/>`,
+  dragon: `<path d="M14 40c-4-9-2-19 5-26L12 6l11 4.6L24 3l5 8.6L40 8l-5.4 8.4c4 3.4 6 8.4 5.4 14l-9-4c.4 5.4-2 10.4-6.4 13.4Z" fill="#1FA873" stroke="#0A0F24" stroke-width="2.4" stroke-linejoin="round"/><circle cx="27" cy="17" r="2.4" fill="#FFD98A"/><path d="M33 25.4l6 1.4-4.6 3.4M14 40c4 2.4 9 3 14 1.4" fill="none" stroke="#0A0F24" stroke-width="2.2" stroke-linecap="round"/><path d="M20 30c2.4 1 4.8.6 6.8-1" fill="none" stroke="#B8F5DC" stroke-width="2.4" stroke-linecap="round"/>`,
+  'medal-gold': `<path d="M17 4l7 12 7-12h8L29 22H19L9 4Z" fill="#2B5EA8" stroke="#0A0F24" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="32" r="11.5" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.4"/><text x="24" y="38.5" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="16" fill="#7A4E0C">1</text>`,
+  'medal-silver': `<path d="M17 4l7 12 7-12h8L29 22H19L9 4Z" fill="#5B2A86" stroke="#0A0F24" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="32" r="11.5" fill="url(#k-steel)" stroke="#0A0F24" stroke-width="2.4"/><text x="24" y="38.5" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="16" fill="#33415E">2</text>`,
+  'medal-bronze': `<path d="M17 4l7 12 7-12h8L29 22H19L9 4Z" fill="#12805C" stroke="#0A0F24" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="32" r="11.5" fill="#C97B3D" stroke="#0A0F24" stroke-width="2.4"/><circle cx="24" cy="32" r="8" fill="#E09A58"/><text x="24" y="38.5" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="16" fill="#5A3410">3</text>`,
   dot: `<circle cx="24" cy="24" r="13" fill="currentColor" ${S}/>`,
 };
 
@@ -136,26 +144,93 @@ export function icon(name, cls = '') {
 }
 export const hasIcon = (name) => Boolean(P[name]);
 
-/** Cofre KELO en 4 estados (boceto Ronda 0): cerrado/listo/abriéndose/abierto. */
+/** Cofre KELO en 4 estados (R2: volumen, herrajes laterales, sombra de
+ * suelo y tapa con grosor que se lee como tapa al abrirse). */
 export function chestSVG(state = 'closed', cls = '') {
-  const body = `<rect x="-52" y="-6" width="104" height="56" rx="10" fill="url(#k-wood)" ${S}/>
-    <rect x="-52" y="13" width="104" height="6" fill="#0A1A12" opacity=".55"/>
-    <rect x="-52" y="32" width="104" height="6" fill="#0A1A12" opacity=".55"/>
+  const shadow = `<ellipse cx="0" cy="56" rx="66" ry="12" fill="#000" opacity=".45"/>`;
+  const body = `<path d="M52 -6l14 -10v52l-14 12Z" fill="#0E2417" ${S}/>
+    <rect x="-52" y="-6" width="104" height="56" rx="9" fill="url(#k-wood)" ${S}/>
+    <path d="M-52 12h104M-52 31h104" stroke="#0A1A12" stroke-width="5" opacity=".5"/>
+    <path d="M-30 -6v56M30 -6v56" stroke="#0A1A12" stroke-width="3" opacity=".35"/>
     <rect x="-58" y="-14" width="14" height="64" rx="5" fill="url(#k-gold)" ${S}/>
-    <rect x="44" y="-14" width="14" height="64" rx="5" fill="url(#k-gold)" ${S}/>`;
+    <rect x="44" y="-14" width="14" height="64" rx="5" fill="url(#k-gold)" ${S}/>
+    <circle cx="-51" cy="2" r="2.6" fill="#7A4E0C"/><circle cx="-51" cy="34" r="2.6" fill="#7A4E0C"/>
+    <circle cx="51" cy="2" r="2.6" fill="#7A4E0C"/><circle cx="51" cy="34" r="2.6" fill="#7A4E0C"/>`;
   const lock = (dy = 0) => `<g transform="translate(0 ${dy})"><rect x="-15" y="-16" width="30" height="34" rx="8" fill="url(#k-gold)" ${S}/><text x="0" y="9" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="22" fill="#263D30">K</text></g>`;
-  const lid = (rot) => `<g transform="rotate(${rot} -56 -6)"><path d="M-56 -6Q0 -58 56 -6Z" fill="url(#k-wood)" stroke="${state === 'ready' ? '#FFD98A' : '#0A0F24'}" stroke-width="3"/><path d="M-40 -22Q0 -44 40 -22" fill="none" stroke="#0A1A12" stroke-width="5" opacity=".5"/></g>`;
-  const sparkles = `<path d="M-72 -50l3.4 8.6L-60 -38l-8.6 3.4L-72 -26l-3.4-8.6L-84 -38l8.6-3.4Z" fill="#FFE3A3"/><path d="M66 -40l2.6 6.4L75 -31l-6.4 2.6L66 -22l-2.6-6.4L57 -31l6.4-2.6Z" fill="#FFE3A3"/>`;
+  const lid = (rot) => `<g class="k-chest-lid" transform="rotate(${rot} -56 -6)">
+    <path d="M-56 -6Q0 -60 56 -6l14 -10Q7 -72 -42 -16Z" fill="#0E2417" ${S}/>
+    <path d="M-56 -6Q0 -60 56 -6Z" fill="url(#k-wood)" stroke="${state === 'ready' ? '#FFD98A' : '#0A0F24'}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-42 -20Q0 -46 42 -20" fill="none" stroke="#0A1A12" stroke-width="5" opacity=".5"/>
+    <path d="M-56 -6h112" stroke="url(#k-gold)" stroke-width="7"/>
+    <rect x="-58" y="-26" width="13" height="22" rx="4" fill="url(#k-gold)" ${S}/>
+    <rect x="45" y="-26" width="13" height="22" rx="4" fill="url(#k-gold)" ${S}/></g>`;
+  const rays = `<g class="k-chest-rays" opacity=".85">
+    <path d="M0 -14 26 -96 6 -16Z" fill="#FFD98A" opacity=".5"/>
+    <path d="M0 -14 -30 -90 -8 -16Z" fill="#FFD98A" opacity=".38"/>
+    <path d="M0 -14 58 -70 14 -12Z" fill="#2EE6A8" opacity=".3"/>
+    <path d="M0 -14 -58 -64 -14 -12Z" fill="#FFD98A" opacity=".3"/></g>`;
+  const sparkles = `<path d="M-76 -52l3.4 8.6L-64 -40l-8.6 3.4L-76 -28l-3.4-8.6L-88 -40l8.6-3.4Z" fill="#FFE3A3"/><path d="M70 -44l2.6 6.4L79 -35l-6.4 2.6L70 -26l-2.6-6.4L61 -35l6.4-2.6Z" fill="#FFE3A3"/>`;
   let inner = '';
-  if (state === 'ready') inner = `<circle r="84" fill="url(#k-glow)"/>${lid(0)}${body}${lock()}${sparkles}`;
-  else if (state === 'opening') inner = `<circle cy="-28" r="72" fill="url(#k-glow)"/>${lid(-40)}<ellipse cx="0" cy="-8" rx="48" ry="11" fill="#FFE3A3"/>${body}${lock(12)}${sparkles}`;
-  else if (state === 'open') inner = `<circle cy="-40" r="66" fill="url(#k-glow)"/>${lid(-74)}<ellipse cx="0" cy="-8" rx="48" ry="11" fill="#B97A1E"/>${body}
-    <circle cx="-18" cy="-36" r="11" fill="url(#k-gold)" ${S}/><circle cx="13" cy="-48" r="13" fill="url(#k-gold)" ${S}/>
-    <text x="13" y="-43" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="14" fill="#7A4E0C">K</text>
-    <path d="M30 -26l10-16 10 16-10 14Z" fill="#E5484D" ${S}/>${sparkles}`;
-  else inner = `${lid(0)}${body}${lock()}`;
-  return `<svg class="k-chest k-chest-${state} ${cls}" viewBox="-95 -105 190 175" aria-hidden="true" focusable="false"><g transform="translate(0 8)">${inner}</g></svg>`;
+  if (state === 'ready') inner = `<circle r="86" fill="url(#k-glow)"/>${shadow}${lid(0)}${body}${lock()}${sparkles}`;
+  else if (state === 'opening') inner = `<circle cy="-30" r="76" fill="url(#k-glow)"/>${shadow}${rays}${lid(-46)}<ellipse cx="0" cy="-8" rx="50" ry="12" fill="#FFE3A3"/>${body}${lock(14)}${sparkles}`;
+  else if (state === 'open') inner = `<circle cy="-42" r="70" fill="url(#k-glow)"/>${shadow}${rays}${lid(-78)}<ellipse cx="0" cy="-8" rx="50" ry="12" fill="#B97A1E"/>${body}
+    <circle cx="-20" cy="-34" r="11" fill="url(#k-gold)" ${S}/><circle cx="12" cy="-48" r="13" fill="url(#k-gold)" ${S}/>
+    <text x="12" y="-43" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="14" fill="#7A4E0C">K</text>
+    <path d="M32 -24l9-15 9 15-9 13Z" fill="#E5484D" ${S}/>${sparkles}`;
+  else inner = `${shadow}${lid(0)}${body}${lock()}`;
+  return `<svg class="k-chest k-chest-${state} ${cls}" viewBox="-98 -108 196 178" aria-hidden="true" focusable="false"><g transform="translate(0 8)">${inner}</g></svg>`;
 }
+
+
+/** Retrato de jefe con escenario propio (R2): figura + lugar, ≥96px.
+ * kind: portero|subway|cajero|turno|casero|tormenta|generico */
+export function bossSVG(kind = 'generico', cls = '') {
+  const eyes = (x1, x2, y, c = '#FF5A5A') => `<circle cx="${x1}" cy="${y}" r="4.6" fill="${c}"/><circle cx="${x2}" cy="${y}" r="4.6" fill="${c}"/><circle cx="${x1}" cy="${y}" r="9" fill="${c}" opacity=".22"/><circle cx="${x2}" cy="${y}" r="9" fill="${c}" opacity=".22"/>`;
+  const scenes = {
+    portero: `<rect width="200" height="150" fill="#17102E"/><path d="M20 150V30a80 26 0 0 1 160 0v120Z" fill="#241A45"/><rect x="62" y="18" width="76" height="132" rx="6" fill="#3A2A5E" ${S}/><rect x="74" y="32" width="52" height="44" rx="4" fill="#0D0820" ${S}/>${eyes(90, 110, 52)}<path d="M86 68h28" stroke="#FF5A5A" stroke-width="3.4" stroke-linecap="round"/><circle cx="128" cy="92" r="5" fill="url(#k-gold)"/><path d="M62 92h76" stroke="#0A0F24" stroke-width="3"/><path d="M40 150c4-26 12-40 22-46M160 150c-4-26-12-40-22-46" fill="none" stroke="#120C28" stroke-width="17" stroke-linecap="round"/><rect x="86" y="104" width="28" height="20" rx="4" fill="url(#k-gold)" ${S}/><text x="100" y="119" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="14" fill="#263D30">K</text><ellipse cx="100" cy="146" rx="74" ry="7" fill="#000" opacity=".5"/>`,
+    subway: `<rect width="200" height="150" fill="#0B1026"/><path d="M14 150V44a86 40 0 0 1 172 0v106Z" fill="#141E45"/><rect x="46" y="26" width="108" height="96" rx="16" fill="#2B3A6E" ${S}/><rect x="58" y="40" width="84" height="38" rx="8" fill="#0D1B33" ${S}/>${eyes(82, 118, 58)}<path d="M72 72l10-6 8 7 10-8 10 8 8-7 10 6" fill="none" stroke="#E8EEF9" stroke-width="4" stroke-linejoin="round"/><circle cx="66" cy="98" r="8" fill="#FFD98A"/><circle cx="134" cy="98" r="8" fill="#FFD98A"/><path d="M58 122l-18 28M142 122l18 28M30 146h140" stroke="#7C93E8" stroke-width="5" stroke-linecap="round"/><path d="M52 136h96" stroke="#3A4A86" stroke-width="4"/>`,
+    cajero: `<rect width="200" height="150" fill="#101736"/><path d="M0 118h200v32H0Z" fill="#0A0F24"/><rect x="58" y="14" width="84" height="104" rx="6" fill="url(#k-paper)" ${S}/><path d="M58 104l10 8 11-8 11 8 10-8 11 8 10-8 10 8 9-8v14H58Z" fill="url(#k-paper)"/>${eyes(84, 116, 44, '#E02F4E')}<path d="M72 66h56M72 80h38" stroke="#8A6A35" stroke-width="5" stroke-linecap="round"/><path d="M78 94l8 6 8-8 8 8 8-6" fill="none" stroke="#0A0F24" stroke-width="3.4" stroke-linejoin="round"/><rect x="34" y="106" width="132" height="30" rx="7" fill="#263D30" ${S}/><rect x="46" y="114" width="44" height="13" rx="3" fill="#7CF5C8"/><circle cx="128" cy="120" r="6" fill="url(#k-gold)"/><circle cx="148" cy="120" r="6" fill="#E5484D"/>`,
+    turno: `<rect width="200" height="150" fill="#141038"/><circle cx="100" cy="52" r="34" fill="url(#k-glow)"/><path d="M58 150v-34a42 30 0 0 1 84 0v34Z" fill="#2B2145" ${S}/><circle cx="100" cy="62" r="24" fill="#F2C894" ${S}/><path d="M76 56a24 24 0 0 1 48 0l-6-14H82Z" fill="#17102E"/>${eyes(91, 109, 64, '#0A0F24')}<path d="M90 78c6-3 14-3 20 0" fill="none" stroke="#0A0F24" stroke-width="3.4" stroke-linecap="round"/><path d="M94 92h12l-3 26h-6Z" fill="#E5484D"/><rect x="66" y="116" width="68" height="30" rx="7" fill="#5A3A1E" ${S}/><rect x="90" y="124" width="20" height="13" rx="3" fill="url(#k-gold)" ${S}/><circle cx="162" cy="34" r="17" fill="#E8EEF9" ${S}/><path d="M162 24v11l8 5" fill="none" stroke="#E02F4E" stroke-width="4" stroke-linecap="round"/>`,
+    casero: `<rect width="200" height="150" fill="#0D1430"/><path d="M100 12 178 74H22Z" fill="#3A2A5E" ${S}/><rect x="40" y="72" width="120" height="78" fill="#241A45" ${S}/><rect x="80" y="96" width="40" height="54" fill="#0D0820" ${S}/>${eyes(92, 108, 112)}<rect x="52" y="84" width="20" height="20" fill="#FFD98A" opacity=".85"/><rect x="128" y="84" width="20" height="20" fill="#FFD98A" opacity=".85"/><path d="M52 94h20M62 84v20M128 94h20M138 84v20" stroke="#0A0F24" stroke-width="2.6"/><path d="M40 150c2-20-2-34-10-44M160 150c-2-20 2-34 10-44" fill="none" stroke="#120C28" stroke-width="15" stroke-linecap="round"/><circle cx="160" cy="34" r="10" fill="none" stroke="url(#k-gold)" stroke-width="5"/><path d="M160 44v18m0-6h10m-10 12h8" stroke="url(#k-gold)" stroke-width="5" stroke-linecap="round"/>`,
+    tormenta: `<rect width="200" height="150" fill="#0A1230"/><path d="M38 74a30 26 0 0 1 8-58 38 30 0 0 1 66-12 34 28 0 0 1 50 20 26 24 0 0 1-8 50Z" fill="#3A4A7E" ${S}/>${eyes(82, 118, 44, '#BFE0FF')}<path d="M76 64c14 8 34 8 48 0l-8 10H84Z" fill="#EAF6FF"/><path d="M104 76 84 112h16l-8 30 34-44H108l12-22Z" fill="url(#k-gold)" ${S}/><g stroke="#BFE0FF" stroke-width="3.6" stroke-linecap="round"><path d="M34 92l-6 14M58 98l-6 14M150 92l-6 14M172 98l-6 14"/></g><path d="M0 150l34-16 30 10 36-18 34 12 32-14 34 16v10H0Z" fill="#EAF6FF" opacity=".92"/>`,
+    generico: `<rect width="200" height="150" fill="#17102E"/><circle cx="100" cy="76" r="52" fill="#5B2A86" ${S}/><path d="M62 44c-8-12-8-24-3-34 8 6 13 13 15 22M138 44c8-12 8-24 3-34-8 6-13 13-15 22" fill="#E5484D" ${S}/>${eyes(84, 116, 70)}<path d="M76 98c12 10 36 10 48 0l-8 14h-8l-8-8-8 8h-8Z" fill="#FFF3D0" ${S}/>`,
+  };
+  return `<svg class="k-boss-art ${cls}" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${scenes[kind] || scenes.generico}</svg>`;
+}
+
+/** Arte de lugar de mazmorra (R2): subway|bodega|torre. */
+export function placeSVG(kind = 'subway', cls = '') {
+  const scenes = {
+    subway: `<rect width="360" height="170" fill="#0B1026"/><path d="M30 170V62a150 58 0 0 1 300 0v108Z" fill="#141E45"/><path d="M70 170V76a110 44 0 0 1 220 0v94Z" fill="#0D1434"/><rect x="128" y="52" width="104" height="84" rx="15" fill="#2B3A6E" ${S}/><rect x="140" y="64" width="80" height="34" rx="7" fill="#BFE0FF" opacity=".9"/><circle cx="164" cy="81" r="4.4" fill="#E02F4E"/><circle cx="196" cy="81" r="4.4" fill="#E02F4E"/><circle cx="146" cy="116" r="8" fill="#FFD98A"/><circle cx="214" cy="116" r="8" fill="#FFD98A"/><path d="M140 136 92 170M220 136l48 34M70 164h220" stroke="#7C93E8" stroke-width="5" stroke-linecap="round"/><rect x="36" y="34" width="54" height="20" rx="5" fill="#12805C"/><text x="63" y="49" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="13" fill="#EAF6FF">6</text><rect x="272" y="34" width="54" height="20" rx="5" fill="#E02F4E"/><text x="299" y="49" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="12" fill="#FFF3D0">EXP</text>`,
+    bodega: `<rect width="360" height="170" fill="#160F26"/><path d="M120 170 158 40h44l38 130Z" fill="#241A3E"/><g fill="#3A2A12" stroke="#0A0F24" stroke-width="2.4"><path d="M8 30h112l8 16H8Z"/><path d="M8 78h118l6 16H8Z"/><path d="M8 126h124l6 16H8Z"/><path d="M240 30h112v16H232Z"/><path d="M234 78h118v16H228Z"/><path d="M228 126h124v16H222Z"/></g><g><rect x="22" y="8" width="17" height="22" rx="3" fill="#E5484D"/><rect x="46" y="12" width="15" height="18" rx="3" fill="#F5B544"/><rect x="68" y="6" width="17" height="24" rx="3" fill="#2EE6A8"/><rect x="24" y="56" width="16" height="22" rx="3" fill="#3E8FE0"/><rect x="52" y="60" width="15" height="18" rx="3" fill="#9B4DE0"/><rect x="276" y="8" width="17" height="22" rx="3" fill="#2EE6A8"/><rect x="302" y="12" width="15" height="18" rx="3" fill="#E5484D"/><rect x="280" y="56" width="16" height="22" rx="3" fill="#F5B544"/><rect x="306" y="60" width="15" height="18" rx="3" fill="#3E8FE0"/></g><circle cx="180" cy="66" r="25" fill="url(#k-glow)"/><rect x="162" y="52" width="36" height="52" rx="5" fill="url(#k-paper)" ${S}/><circle cx="173" cy="68" r="3.4" fill="#E02F4E"/><circle cx="187" cy="68" r="3.4" fill="#E02F4E"/><path d="M170 86h20M170 95h13" stroke="#8A6A35" stroke-width="3.6" stroke-linecap="round"/>`,
+    torre: `<rect width="360" height="170" fill="#0A1230"/><path d="M40 44a34 28 0 0 1 10-54M330 30a30 26 0 0 0-8-48" fill="#3A4A7E"/><path d="M148 170V58l32-34 32 34v112Z" fill="#241A45" ${S}/><path d="M180 24V4l30 8-30 8" fill="#E02F4E" ${S}/><rect x="164" y="66" width="32" height="42" rx="14" fill="#0D0820" ${S}/><circle cx="174" cy="84" r="3.6" fill="#BFE0FF"/><circle cx="186" cy="84" r="3.6" fill="#BFE0FF"/><g fill="#FFD98A"><rect x="158" y="122" width="11" height="14"/><rect x="191" y="122" width="11" height="14"/><rect x="174" y="144" width="12" height="16"/></g><path d="M96 20 74 62h18L76 104l44-56H100l16-28Z" fill="url(#k-gold)" ${S}/><path d="M286 8l-18 36h15l-14 36 38-48h-17l13-24Z" fill="url(#k-gold)" opacity=".85"/><path d="M0 170l52-20 44 12 54-22 50 14 52-20 54 16 54-14v34H0Z" fill="#EAF6FF"/><g stroke="#BFE0FF" stroke-width="3.4" stroke-linecap="round"><path d="M52 92l-6 14M310 96l-6 14M120 118l-6 14M244 120l-6 14"/></g>`,
+  };
+  return `<svg class="k-place-art ${cls}" viewBox="0 0 360 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${scenes[kind] || scenes.subway}</svg>`;
+}
+
+/** Escudo de clan editable (R2): forma + color + símbolo propio, sin emoji.
+ * shape: escudo|estandarte|redondo · color: hex de la casa · symbol: icono. */
+export function emblemSVG(symbol = 'lion', color = '#263D30', shape = 'escudo', cls = '') {
+  const shapes = {
+    escudo: 'M60 6l44 13v38c0 28-18.6 47.4-44 59C34.6 104.4 16 85 16 57V19Z',
+    estandarte: 'M22 6h76v66l-38 30-38-30Z',
+    redondo: 'M60 8a52 52 0 1 1 0 104 52 52 0 0 1 0-104Z',
+  };
+  const inner = {
+    escudo: 'M60 16l34 10v31c0 21.4-14 36.4-34 46-20-9.6-34-24.6-34-46V26Z',
+    estandarte: 'M31 15h58v52L60 90 31 67Z',
+    redondo: 'M60 18a42 42 0 1 1 0 84 42 42 0 0 1 0-84Z',
+  };
+  const d = shapes[shape] || shapes.escudo;
+  const di = inner[shape] || inner.escudo;
+  return `<svg class="k-emblem-art ${cls}" viewBox="0 0 120 124" aria-hidden="true" focusable="false">
+    <path d="${d}" fill="${color}" stroke="#0A0F24" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="${d}" fill="url(#k-glow)" opacity=".28"/>
+    <path d="${di}" fill="none" stroke="url(#k-gold)" stroke-width="3" stroke-linejoin="round"/>
+    <g transform="translate(26 27) scale(1.42)">${(P[symbol] || P.lion)}</g></svg>`;
+}
+export const EMBLEM_SYMBOL = { '🦁': 'lion', '🐺': 'wolf', '🔥': 'flame', '🦅': 'eagle',
+  '🐉': 'dragon', '⚡': 'bolt', '🌙': 'moon', '⭐': 'star', '🗽': 'statue', '🌴': 'palm' };
 
 /** Skyline NYC nocturno en silueta con ventanas encendidas (fondo de escena). */
 export function skylineSVG(cls = '') {
