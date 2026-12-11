@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-modo-berserker-01",
+  "seq": 2,
+  "time": "2026-12-11T13:42:26Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "53ad7aa41b7f940b722674f9455cfae70dfd0c6404245f2bb2e07ba64681de25",
+  "branch": "agent/muse/timerush-modo-berserker-01",
+  "base": "df9fa1f9883e23ab371a74e379dc42734aaf2499",
+  "summary": "Modo Berserker publicado contra IA: 90s por asaltos, sistema unico de habilidades, entrada visible y enlace directo",
+  "paths": [
+    "site/academy/time-rush/",
+    "tests/pvp-berserker.test.mjs",
+    "docs/blueprints/TIMERUSH-MODO-BERSERKER.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "Motor berserker-engine determinista + UI berserker.mjs/css + entrada en pvp.mjs e index.html",
+    "Balance simulado motor real 400/perfil: tipico 44% gana, 96.5% llega al final",
+    "PR #272"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-berserker.test.mjs",
+      "result": "PASS",
+      "evidence": "6/6"
+    },
+    {
+      "command": "DOM real 390x844 speed=6 por los 4 asaltos con toques",
+      "result": "PASS",
+      "evidence": "capturas 01-05, sin scroll ni errores JS, resultado y revancha"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-modo-berserker-01/0001"
+  ],
+  "next": "Prueba de emocion fundador + confirmacion hermana; despues servidor PvP autoritativo"
+}
