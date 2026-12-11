@@ -135,7 +135,8 @@ export function createProfile({ id, name, rng = Math.random, now = Date.now() } 
     mastery: {}, // rank -> {points, step, streak, contexts:{}, today:{day,contexts:{}}, correct, attempts}
     daily: {},   // 'YYYY-MM-DD' -> {earn:{fuente:n}, chests:n}
     chest: { lastAt: 0, pending: null },
-    stats: { chestsOpened: 0, forges: 0, forgeFails: 0, coliseoPlayed: 0, coliseoWon: 0, bossPlayed: 0, bossWins: 0, qtePlayed: 0, qteWon: 0 },
+    stats: { chestsOpened: 0, forges: 0, forgeFails: 0, coliseoPlayed: 0, coliseoWon: 0, bossPlayed: 0, bossWins: 0, qtePlayed: 0, qteWon: 0, coopPlayed: 0, coopWon: 0, dungeonPlayed: 0, dungeonWon: 0 },
+    rewardsLedger: [], // ledger de recompensas (gancho motor económico Parte 2)
     boss: null,       // batalla de jefe en curso (Fase 2, solo servidor)
     bossWins: {},     // unitId -> true (jefes de capítulo derrotados)
     qteShield: 0,     // escudo ganado en QTE de Coliseo/práctica
@@ -645,6 +646,59 @@ export function boardNodes(words, profile, { zone, band } = {}) {
 }
 
 // ---------------------------------------------------------------------------
+// Especialización sin clases fijas (Fase 3) y ledger de recompensas
+// ---------------------------------------------------------------------------
+
+/**
+ * Especialización derivada del equipamiento y atributos puestos: no hay
+ * clases permanentes; cambiar de equipo cambia el rol. Devuelve el rol
+ * principal y la puntuación de cada rol (para que el jugador vea qué
+ * equipo lo acerca a otro rol).
+ */
+export function specialization(profile) {
+  const t = equippedTotals(profile);
+  const sword = findItem(profile, profile.equipped.espada);
+  const swordScore = sword ? itemStats(sword).score : 0;
+  const attrs = masteryAttributes(profile).byAttribute;
+  const sp = {};
+  for (const slot of C.slots) {
+    const item = findItem(profile, profile.equipped[slot]);
+    if (item) sp[item.special] = (sp[item.special] || 0) + itemStats(item).special;
+  }
+  const scores = {
+    tanque: t.life / 6 + t.defense * 1.2 + (sp.escudo || 0) * 1200 + (sp.contraataque || 0) * 800,
+    curador: (sp.curacion || 0) * 2000 + (sp.regeneracion || 0) * 1400 + attrs.curacion.value * 1200,
+    atacante: swordScore * 0.6 + attrs.poder.value * 1200 + (sp.contraataque || 0) * 800,
+    protector: t.defense * 1.8 + (sp.escudo || 0) * 2200 + attrs.proteccion.value * 1200,
+    soporte: (sp.resurreccion || 0) * 2200 + (sp.curacion || 0) * 1000 + (sp.regeneracion || 0) * 1000,
+  };
+  let role = 'atacante';
+  for (const r of C.specialization.roles) if (scores[r] > scores[role]) role = r;
+  return {
+    role,
+    name: C.specialization.names[role],
+    icon: C.specialization.icons[role],
+    desc: C.specialization.desc[role],
+    bonus: C.specialization.bonus[role],
+    scores: Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, Math.round(v)])),
+  };
+}
+
+/**
+ * Registra una recompensa en el ledger del perfil. Gancho para el motor
+ * económico futuro (Parte 2): toda recompensa cooperativa queda asentada
+ * con fuente y detalle, reutilizable para auditoría/anti-manipulación.
+ */
+export function recordReward(profile, entry, { now = Date.now() } = {}) {
+  if (!Array.isArray(profile.rewardsLedger)) profile.rewardsLedger = [];
+  profile.rewardsLedger.push({ at: now, ...entry });
+  if (profile.rewardsLedger.length > 100) {
+    profile.rewardsLedger.splice(0, profile.rewardsLedger.length - 100);
+  }
+  return profile.rewardsLedger.at(-1);
+}
+
+// ---------------------------------------------------------------------------
 // Vista pública completa del perfil
 // ---------------------------------------------------------------------------
 
@@ -670,6 +724,7 @@ export function profileView(profile) {
       attributes: masteryAttributes(profile),
     },
     bossWins: { ...(profile.bossWins || {}) },
+    specialization: specialization(profile),
     stats: { ...profile.stats },
   };
 }

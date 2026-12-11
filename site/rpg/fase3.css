@@ -1,0 +1,15 @@
+/* KELO RPG · Fase 3 · Equipo y mazmorras. Reutiliza .rpg-card/.rpg-btn/.rpg-opt. */
+.f3-member{background:#0e1530;border:1px solid #27335e;border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.f3-member.you{outline:2px solid #ffd46a}
+.f3-member.dead{opacity:.55}
+.f3-member.trapped{border-color:#e02f4e}
+.f3-member small{color:#9fb4ff}
+.f3-mtop{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.f3-member .rpg-meter{margin:6px 0 4px}
+.f3-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.f3-action{background:#1a2242;color:#eef1ff;border:1px solid #2c3866;border-radius:12px;padding:11px 12px;font:inherit;font-weight:700;cursor:pointer}
+.f3-action.on{background:linear-gradient(90deg,#ffd46a,#ff9b36);color:#241a02;border-color:transparent}
+.f3-event{border-color:#8a6a1e;background:linear-gradient(160deg,#2a2110,#171208)}
+.f3-boss{border-color:#5e2735}
+.f3-log{margin:3px 0}
+.f3-exercise .rpg-opt{min-height:54px;font-size:17px}

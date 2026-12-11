@@ -6,8 +6,9 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=rpg2';
-import { screenJefes } from './boss-ui.mjs?v=rpg2';
+import { screenTablero } from './board.mjs?v=rpg3';
+import { screenJefes } from './boss-ui.mjs?v=rpg3';
+import { screenEquipo } from './coop-ui.mjs?v=rpg3';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const params = new URLSearchParams(location.search);
@@ -119,6 +120,8 @@ function screenPersonaje() {
       <button type="button" class="rpg-btn secondary" data-action="go-maestria">📚 Zona de Maestría: domina una palabra</button>
       <button type="button" class="rpg-btn secondary" data-action="go-tablero">🌌 Tablero de destino: tus 721 nodos</button>
       <button type="button" class="rpg-btn secondary" data-action="go-jefes">👹 Jefes de capítulo: pelea con lo aprendido</button>
+      <button type="button" class="rpg-btn secondary" data-action="go-equipo">🤝 Equipo y mazmorras: 2v2, 3v3 y jefes en grupo</button>
+      ${profile.specialization ? `<p class="rpg-hint">Especialización actual: <b>${profile.specialization.icon} ${esc(profile.specialization.name)}</b> — ${esc(profile.specialization.desc)} Cambia tu equipamiento y cambias de rol, sin clases fijas.</p>` : ''}
       ${profile.mastery.attributes ? `<p class="rpg-hint">Atributos permanentes de maestría: ${Object.values(profile.mastery.attributes.byAttribute).map((a) => `${esc(a.name)} +${(a.value * 100).toFixed(1)}%`).join(' · ')} (cuentan en el Coliseo dentro del techo).</p>` : ''}
     </section>
     <section class="rpg-card">
@@ -280,6 +283,7 @@ const SCREENS = {
   tienda: screenTienda, maestria: screenMaestria,
   tablero: () => screenTablero(ctx),
   jefes: () => screenJefes(ctx),
+  equipo: () => screenEquipo(ctx),
 };
 
 async function paint() {
@@ -342,6 +346,8 @@ document.addEventListener('click', async (e) => {
       tab = 'tablero'; await paint();
     } else if (action === 'go-jefes') {
       tab = 'jefes'; await paint();
+    } else if (action === 'go-equipo') {
+      tab = 'equipo'; await paint();
     } else if (action === 'word') {
       masteryWord = Number(btn.dataset.rank);
       const data = await api(`/rpg-api/mastery/${masteryWord}`);
