@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261211-muse-instagram-tono-humano-01",
+  "seq": 1,
+  "time": "2026-12-11T13:18:08Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/instagram-tono-humano-01",
+  "base": "80adfff7e4536c94d9889076aa75bf4c65b85c0c",
+  "summary": "Tono mas humano en biblioteca Instagram KELO: reescribir mensajes.mjs como escrito desde el telefono, sin tocar follow gate ni entrega del libro; sin deploy.",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "scripts/simular-instagram.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261211-muse-instagram-tono-humano-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-humanizar-01/0001"
+  ],
+  "next": "Reescribir biblioteca, tests de tono, PR y merge; fundador revisa ejemplos antes de deploy."
+}
