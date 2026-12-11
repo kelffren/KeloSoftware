@@ -1,0 +1,28 @@
+/* KELO Aprende — hub SEO. Diseño editorial cálido, una idea por sección. */
+:root{--verde:#174C39;--fondo:#F8F7F4;--tinta:#1c2420;--suave:#5c6a63;--linea:#e3ded2;--dorado:#b98a2f}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--tinta);
+font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65}
+header{border-bottom:1px solid var(--linea);padding:20px 24px;display:flex;justify-content:space-between;align-items:center;max-width:880px;margin:0 auto}
+.logo{font-family:Georgia,'Times New Roman',serif;font-weight:700;color:var(--verde);font-size:22px;text-decoration:none;letter-spacing:.04em}
+.logo span{color:var(--dorado)}
+nav a{color:var(--suave);text-decoration:none;margin-left:18px;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:48px 24px 72px}
+.kicker{color:var(--dorado);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,5vw,44px);line-height:1.15;color:var(--verde);margin:12px 0 20px}
+h2{font-family:Georgia,serif;color:var(--verde);font-size:26px;margin:44px 0 14px}
+.respuesta{font-size:19px;border-left:4px solid var(--dorado);padding:6px 0 6px 20px;margin:24px 0}
+.frase{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:18px 22px;margin:12px 0}
+.frase .en{font-size:21px;font-weight:700;color:var(--verde)}
+.frase .pron{color:var(--dorado);font-style:italic;margin-left:10px}
+.frase .es{color:var(--suave)}
+.error{background:#fdf3e7;border:1px solid #eed9b8;border-radius:14px;padding:18px 22px}
+.cta{display:block;background:var(--verde);color:#fff;text-align:center;text-decoration:none;
+font-weight:700;font-size:18px;padding:18px;border-radius:14px;margin:36px 0 12px}
+.cta2{display:block;text-align:center;color:var(--verde);font-weight:600;text-decoration:none;padding:10px}
+ul.lecciones{list-style:none;padding:0}
+ul.lecciones li{background:#fff;border:1px solid var(--linea);border-radius:14px;margin:12px 0}
+ul.lecciones a{display:block;padding:20px 22px;color:var(--tinta);text-decoration:none;font-weight:600;font-size:18px}
+ul.lecciones a:hover{color:var(--verde)}
+.relacionadas a{color:var(--verde)}
+footer{border-top:1px solid var(--linea);max-width:880px;margin:0 auto;padding:28px 24px;color:var(--suave);font-size:14px}
+footer a{color:var(--verde)}
