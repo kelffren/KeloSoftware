@@ -1,0 +1,29 @@
+{
+  "task": "20261211-muse-instagram-100-backfill5-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "seq": 1,
+  "version": 1,
+  "time": "2026-12-11T12:47:53Z",
+  "previous": null,
+  "branch": "agent/muse/instagram-100-backfill5-01",
+  "base": "f96be2b4c8e7dcc514c0d3d1b841ca130af4b3ff",
+  "summary": "Backfill Instagram Comenta 100 v4 asincrono: corrida real 2026-12-11 07:38-07:43 ET completo en Render (sent 37, duplicates 44, failed 3 codigos 4x2/-1, remaining 0) pero el POST sincrono se corto a los 270 s y los results por persona se perdieron; POST responde 202 con jobId y GET status autenticado por header devuelve summary+results, freno inmediato ante rate limit Meta 4/613/429, token-3 nuevo (solo hash)",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-100-backfill4-01/0001",
+    "20261211-muse-instagram-100-backfill3-01/0001"
+  ],
+  "next": "Implementar job asincrono + status + freno rate limit + token-3 con tests mockeados; sin deploy Render ni disparo ni mensajes ni env vars ni tocar registro local/openers/token-2 desde este agente"
+}
