@@ -120,7 +120,7 @@ test('jefe: ataque espontáneo con aviso; esquivar respondiendo evita el daño',
   assert.ok(warned.telegraph, 'el jefe anuncia su ataque');
   assert.equal(warned.telegraph.exercise.answer, undefined);
   const hp = p.boss.playerHp;
-  const dodged = answerTelegraph(p, CURRICULUM, p.boss.telegraph.answer, { rng, now: NOW + 61_000 });
+  const dodged = answerTelegraph(p, CURRICULUM, p.boss.telegraph.exercise.answer, { rng, now: NOW + 61_000 });
   assert.equal(dodged.correct, true);
   assert.equal(p.boss.playerHp, hp, 'esquivar evita todo el daño');
 });
