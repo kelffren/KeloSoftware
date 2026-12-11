@@ -279,9 +279,14 @@ export function sanitizeOpener(opener) {
  * su hash se reemplaza aquí, así el token-2 queda rechazado también
  * para consultar status. El token-3 además autentica (por header)
  * la consulta de estado del job que él mismo disparó.
+ * Verificación fresca (2026-12-11 10:34 ET, orden del fundador
+ * «verifica y contesta a los nuevos que falten»): token-4 NUEVO; el
+ * token-3 se consumió en el reintento 09:05 ET (sent 2, backfill
+ * cerrado con 87 autores) y su hash se reemplaza aquí, así el
+ * token-3 queda rechazado también para consultar status.
  */
 export const BACKFILL_ONE_TIME_TOKEN_SHA256 =
-  '622cb2b0de6349efd34935bf2c6b4d613b2ce8550485e32dbdb1d4b34f2e7ecf';
+  '5caaa9820b6643667870df30bc73cd66e8a2ddf44eeb2483fed91c0f2cc5d115';
 
 /** Ritmo prudente del backfill entre personas (antes 1 s; segunda tanda 3 s). */
 export const BACKFILL_DEFAULT_PACE_MS = 3000;
@@ -1431,7 +1436,9 @@ export function backfillSummaryText(summary) {
  *   corrida tarda minutos y el proxy corta conexiones largas; pasó
  *   el 2026-12-11 y se perdieron los results).
  * - GET /instagram/backfill/status?jobId=...: estado del último job
- *   (running|done|error) con summary+results; auth por header
+ *   (running|done|error) con summary+results; sin jobId también
+ *   devuelve el último job (folio recuperable si el 202 se cortó);
+ *   auth por header
  *   x-kelo-backfill-token (token de un solo uso) o
  *   x-kelo-verify-token (frase del fundador), nunca en la URL.
  *   POST /instagram/backfill/status: misma consulta desde el
@@ -1661,8 +1668,11 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
    * recuperar los results del job que disparó) o header
    * x-kelo-verify-token (frase del fundador). El POST acepta además
    * {token|verify_token, jobId} en el body (formulario del fundador).
-   * jobId debe ser el del último job; otro id → 404 (solo se guarda
-   * el último en memoria). Fallos de auth limitados por ventana.
+   * Sin jobId devuelve el último job si existe (así no se pierde el
+   * folio si la respuesta 202 del POST llega cortada); con jobId,
+   * debe ser el del último job y otro id → 404 (solo se guarda el
+   * último en memoria); sin ningún job → 404. Fallos de auth
+   * limitados por ventana.
    */
   const backfillStatus = (q, s) => {
     const wantsJson = q.method === 'GET' || q.is('application/json');
@@ -1687,7 +1697,7 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
       return fail(403, 'Frase incorrecta', 'No se muestra nada. Revisa tu frase de verificación.');
     }
     const jobId = String(q.query?.jobId || body.jobId || '');
-    if (!backfillJob || !jobId || jobId !== backfillJob.id) {
+    if (!backfillJob || (jobId && jobId !== backfillJob.id)) {
       return fail(404, 'Job no encontrado',
         'Ese job no existe o el servidor se reinició y se perdió. El registro local y las respuestas públicas permiten reconstruir el estado en la siguiente corrida.');
     }
