@@ -1,0 +1,476 @@
+// KELO RPG · Capa visual Ronda 1: navegación de 5 destinos, iconografía
+// propia (traduce los emojis-icono del servidor a SVG de la casa), luz por
+// lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
+// mecánicas, contratos API ni balance; reutiliza las pestañas originales
+// como motor de navegación (los enlaces ?tab= siguen funcionando).
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual1';
+
+const DESTS = [
+  { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
+    ['personaje', 'Personaje', 'hero'], ['mochila', 'Mochila', 'backpack'],
+    ['forja', 'Forja', 'hammer'], ['tienda', 'Tienda', 'gemshop'],
+    ['corona', 'Corona', 'crown'], ['tops', 'Tops', 'trophy']] },
+  { id: 'aprender', label: 'Aprender', ic: 'learn', tabs: [
+    ['maestria', 'Maestría', 'book'], ['tablero', 'Tablero', 'constellation']] },
+  { id: 'pelear', label: 'Pelear', ic: 'swords', tabs: [
+    ['jefes', 'Jefes', 'boss'], ['equipo', 'Equipo', 'team'],
+    ['coliseo', 'Coliseo', 'arena'], ['mundo', 'Mundo', 'map']] },
+  { id: 'mercado', label: 'Mercado', ic: 'market', tabs: [['mercado', 'Mercado', 'market']] },
+  { id: 'clan', label: 'Clan', ic: 'banner', tabs: [
+    ['clan', 'Clan', 'banner'], ['reliquias', 'Reliquias', 'sword'],
+    ['expediciones', 'Expediciones', 'pickaxe']] },
+];
+const PLACE = { personaje: 'heroe', mochila: 'heroe', forja: 'heroe', tienda: 'heroe',
+  maestria: 'aprender', tablero: 'aprender', jefes: 'pelear', equipo: 'pelear',
+  mercado: 'mercado', clan: 'clan', corona: 'corona', tops: 'corona', mundo: 'mundo' };
+const tabDest = (tab) => DESTS.find((d) => d.tabs.some(([t]) => t === tab)) || DESTS[0];
+const lastTab = { heroe: 'personaje', aprender: 'maestria', pelear: 'jefes', mercado: 'mercado', clan: 'clan' };
+
+// Emoji-icono (servidor/cliente) -> icono propio. El emblema que elige el
+// jugador se conserva dentro de su escudo (ver protectEmblems).
+const EMOJI_ICON = {
+  '🪙': 'coin', '👑': 'crown', '📦': 'word', '❤️': 'heart', '❤': 'heart', '🛡️': 'shield', '🛡': 'shield',
+  '⭐': 'star', '★': 'star', '✨': 'spark', '⚔️': 'swords', '⚔': 'swords', '🗡️': 'sword', '🗡': 'sword',
+  '🏰': 'castle', '✅': 'check', '🔴': 'ruby', '🔵': 'sapphire', '🟢': 'emerald', '🟩': 'emerald', '🟦': 'sapphire',
+  '📚': 'book', '🤝': 'team', '🔊': 'sound', '📜': 'scroll', '👹': 'boss', '💪': 'muscle', '🏆': 'trophy',
+  '🗺️': 'map', '🗺': 'map', '🏳️': 'flag', '🏳': 'flag', '🌌': 'constellation', '📈': 'market', '🎒': 'backpack',
+  '🔥': 'flame', '💥': 'boom', '🎬': 'camera', '🌳': 'tree', '🔨': 'hammer', '🪨': 'stone-star', '🎯': 'target',
+  '🌟': 'star', '⛏️': 'pickaxe', '⛏': 'pickaxe', '💎': 'diamond', '🏴': 'blackflag', '☠️': 'skull', '☠': 'skull',
+  '🗽': 'statue', '💡': 'spark', '🔁': 'refresh', '🌱': 'sprout', '🧱': 'brick', '🤖': 'robot', '💀': 'skull',
+  '⛓️': 'chain', '⛓': 'chain', '🏗️': 'building', '🏗': 'building', '🎖️': 'medal', '🎖': 'medal', '🏟️': 'arena',
+  '🏟': 'arena', '🌿': 'leaf-plus', '🔰': 'protect', '📶': 'signal', '🔎': 'search', '🌀': 'wind', '🎁': 'box',
+  '💚': 'heart', '▶️': 'play', '▶': 'play', '🧾': 'receipt', '⚡': 'bolt', '🌙': 'moon', '🌴': 'palm',
+  '💤': 'moon', '👥': 'people', '💬': 'chat', '⛔': 'warn', '📰': 'news', '⚠️': 'warn', '⚠': 'warn',
+  '🧙': 'hero', '🚪': 'door', '🚇': 'subway', '💼': 'briefcase', '🏠': 'house', '🌨️': 'snow', '🌨': 'snow',
+  '🪖': 'helmet', '🥾': 'boots', '🏫': 'school', '🏪': 'store', '🌾': 'wheat', '⚓': 'anchor', '🏅': 'medal',
+  '🎩': 'hat', '🤴': 'crown', '🥊': 'glove', '🦁': 'shield-emblem', '🐺': 'shield-emblem',
+  '🦅': 'shield-emblem', '🐉': 'shield-emblem',
+};
+const EMOJI_RE = /(\p{Extended_Pictographic}️?|★|▶️?|⛏️?|⚠️?)/gu;
+const EMBLEMS = new Set(['🦁', '🐺', '🔥', '🦅', '🐉', '⚡', '🌙', '⭐', '🗽', '🌴']);
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+function currentTab() {
+  return $('.rpg-tabs button.on')?.dataset.tab
+    || new URLSearchParams(location.search).get('tab') || 'personaje';
+}
+function goTab(tab) {
+  if (tab === 'coliseo') { location.href = '../academy/time-rush/?coliseo=1'; return; }
+  if (tab === 'reliquias' || tab === 'expediciones') {
+    const target = tab === 'reliquias' ? 'reliquias' : 'Expediciones';
+    const scroll = () => {
+      const h = $$('#screen h2').find((x) => x.textContent.toLowerCase().includes(target.toLowerCase()));
+      h?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    if (currentTab() !== 'clan') { $(`.rpg-tabs [data-tab="clan"]`)?.click(); setTimeout(scroll, 650); }
+    else scroll();
+    return;
+  }
+  $(`.rpg-tabs [data-tab="${tab}"]`)?.click();
+}
+
+// ---------- Navegación 5 destinos + sub-navegación ----------
+const nav = document.createElement('nav');
+nav.className = 'k-nav'; nav.setAttribute('aria-label', 'Destinos del juego');
+nav.innerHTML = `<div class="k-nav-in">${DESTS.map((d) =>
+  `<button type="button" data-dest="${d.id}">${icon(d.ic)}<span>${d.label}</span></button>`).join('')}</div>`;
+const subnav = document.createElement('nav');
+subnav.className = 'k-subnav'; subnav.setAttribute('aria-label', 'Secciones');
+document.body.append(subnav, nav);
+nav.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-dest]'); if (!b) return;
+  goTab(lastTab[b.dataset.dest]);
+});
+subnav.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-subtab]'); if (!b) return;
+  goTab(b.dataset.subtab);
+});
+
+function paintNav() {
+  const tab = currentTab();
+  const dest = tabDest(tab);
+  if (DESTS.some((d) => d.tabs.some(([t]) => t === tab))) lastTab[dest.id] = tab;
+  document.body.dataset.place = PLACE[tab] || 'heroe';
+  const hasProfile = !$('#tabs')?.hidden;
+  nav.style.display = hasProfile ? '' : 'none';
+  subnav.style.display = hasProfile && dest.tabs.length > 1 ? '' : 'none';
+  $$('.k-nav [data-dest]').forEach((b) => b.classList.toggle('on', b.dataset.dest === dest.id));
+  const key = dest.id + ':' + tab;
+  if (subnav.dataset.key !== key) {
+    subnav.dataset.key = key;
+    subnav.innerHTML = dest.tabs.map(([t, label, ic]) =>
+      `<button type="button" data-subtab="${t}" class="${t === tab ? 'on' : ''}">${icon(ic)}${label}</button>`).join('');
+  }
+}
+
+// ---------- Aviso técnico: punto discreto + hoja ----------
+const warn = $('#persistWarn');
+const dot = document.createElement('button');
+dot.type = 'button'; dot.className = 'k-notice-dot'; dot.hidden = true;
+dot.setAttribute('aria-label', 'Aviso del servidor');
+dot.innerHTML = icon('warn');
+$('.rpg-top')?.insertBefore(dot, $('#goldChip'));
+function paintDot() { dot.hidden = !warn || warn.hidden; }
+dot.addEventListener('click', () => {
+  const back = document.createElement('div');
+  back.className = 'k-sheet-back';
+  back.innerHTML = `<div class="k-sheet" role="dialog" aria-label="Aviso del servidor">
+    <h2>${icon('warn')} Aviso del servidor</h2><p>${warn.textContent.replace(/^⚠️?\s*/, '')}</p>
+    <button type="button" class="rpg-btn">Entendido, a jugar</button></div>`;
+  back.addEventListener('click', (e) => { if (e.target === back || e.target.closest('.rpg-btn')) back.remove(); });
+  document.body.appendChild(back);
+});
+if (warn) new MutationObserver(paintDot).observe(warn, { attributes: true, attributeFilter: ['hidden'] });
+
+// Marca con sello K
+const brand = $('.rpg-brand');
+if (brand && !brand.querySelector('.k-ic')) brand.innerHTML = icon('k-seal') + brand.innerHTML;
+
+// ---------- Emblema elegido por el jugador: se conserva en su escudo ----------
+function protectEmblems(root) {
+  $$('.rpg-avatar', root).forEach((av) => {
+    if (av.dataset.kDone) return;
+    const txt = av.textContent.trim();
+    if (EMBLEMS.has(txt)) {
+      av.dataset.kDone = '1';
+      av.outerHTML = `<div class="k-emblem-shield">${icon('shield-emblem')}<span class="k-emblem-emoji">${txt}</span></div>`;
+    }
+  });
+  // En filas de clan/mundo el emblema elegido se queda como está.
+  $$('.f5-row .f5-main, .f6-row > span:first-child', root).forEach((el) => {
+    if (el.dataset.kEmb) return;
+    const first = el.firstChild;
+    if (first?.nodeType === 3) {
+      const m = first.textContent.match(/^\s*(\p{Extended_Pictographic}️?)/u);
+      if (m && EMBLEMS.has(m[1].replace('️', '')) && /\[[A-Z]{2,}\]/.test(el.textContent)) {
+        el.dataset.kEmb = '1';
+        const span = document.createElement('span');
+        span.className = 'k-keep'; span.textContent = m[1];
+        first.textContent = first.textContent.slice(m[0].length);
+        el.insertBefore(span, first);
+      }
+    }
+  });
+}
+
+// ---------- Traductor emoji -> icono propio ----------
+function swapEmojis(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => {
+      if (!EMOJI_RE.test(n.textContent)) return NodeFilter.FILTER_REJECT;
+      EMOJI_RE.lastIndex = 0;
+      const p = n.parentElement;
+      if (!p || p.closest('script,style,textarea,input,select,option,.k-keep,.k-emblem-emoji,svg')) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    for (const m of node.textContent.matchAll(EMOJI_RE)) {
+      frag.append(node.textContent.slice(last, m.index));
+      const name = EMOJI_ICON[m[0]] || EMOJI_ICON[m[0].replace('️', '')] || 'spark';
+      const tpl = document.createElement('template');
+      tpl.innerHTML = icon(name);
+      frag.append(tpl.content.firstChild);
+      last = m.index + m[0].length;
+    }
+    frag.append(node.textContent.slice(last));
+    node.replaceWith(frag);
+  }
+}
+
+// ---------- Mejoras por pantalla (solo presentación) ----------
+function enhance(root) {
+  // Cofre de recompensa: arte propio + ceremonia al tocar
+  $$('.f2-reward, .f2-result', root).forEach((el) => {
+    if (el.dataset.kChest || !/cofre/i.test(el.textContent)) return;
+    const ic = el.querySelector('.f2-reward-ic, .f2-result-ic');
+    if (!ic) return;
+    el.dataset.kChest = '1';
+    ic.innerHTML = chestSVG('ready');
+    el.classList.add('k-chest-card');
+    el.style.cursor = 'pointer';
+    el.title = 'Toca para abrir el cofre';
+    el.addEventListener('click', () => ceremony(el));
+  });
+  // Jefes: amenaza por vida (escala visual, no mecánica)
+  $$('.f2-boss-card', root).forEach((card) => {
+    if (card.dataset.kThreat) return;
+    const m = card.textContent.match(/(\d[\d.]*)\s*(?:de\s*)?vida|vida[:\s]*(\d[\d.]*)/i)
+      || card.textContent.match(/HP[:\s]*(\d[\d.]*)/i);
+    const hp = m ? Number((m[1] || m[2]).replace(/\./g, '')) : 0;
+    const h3 = card.querySelector('h3');
+    if (!h3 || !hp) return;
+    card.dataset.kThreat = '1';
+    const level = Math.max(1, Math.min(5, Math.round(hp / 320)));
+    const s = document.createElement('span');
+    s.className = 'k-threat'; s.title = `Amenaza ${level} de 5`;
+    s.innerHTML = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= level ? 'on' : ''}"></i>`).join('');
+    h3.appendChild(s);
+  });
+  // Barras de vida: daño fantasma
+  $$('.f2-hp', root).forEach((bar) => {
+    if (bar.dataset.kGhost) return;
+    bar.dataset.kGhost = '1';
+    const fill = bar.querySelector('i');
+    if (!fill) return;
+    const ghost = document.createElement('span');
+    ghost.className = 'k-ghost'; ghost.style.width = fill.style.width || '100%';
+    bar.prepend(ghost);
+    let prev = parseFloat(fill.style.width) || 100;
+    new MutationObserver(() => {
+      const now = parseFloat(fill.style.width) || 0;
+      if (now < prev) {
+        ghost.style.width = prev + '%';
+        requestAnimationFrame(() => { ghost.style.width = now + '%'; });
+        floatDamage(bar, prev - now);
+      } else ghost.style.width = now + '%';
+      prev = now;
+    }).observe(fill, { attributes: true, attributeFilter: ['style'] });
+  });
+  // Mercado: explicación plegable, precio héroe, sparkline, profundidad
+  const marketCard = $$('.rpg-card', root).find((c) => /Mercado de palabras/.test(c.querySelector('h2')?.textContent || ''));
+  if (marketCard && !marketCard.dataset.kFold) {
+    marketCard.dataset.kFold = '1';
+    const hints = $$(':scope > .rpg-hint', marketCard);
+    if (hints.length > 1) {
+      const det = document.createElement('details');
+      det.className = 'k-how';
+      det.innerHTML = '<summary>¿Cómo funciona el mercado?</summary>';
+      hints.slice(0, -1).forEach((h) => det.appendChild(h));
+      marketCard.insertBefore(det, hints[hints.length - 1]);
+    }
+  }
+  const wordCard = $('#f4Word', root);
+  if (wordCard && !wordCard.dataset.kSpark) {
+    wordCard.dataset.kSpark = '1';
+    const prices = $$('.f4-chip', wordCard).map((c) => Number(c.textContent.replace(/[^\d.]/g, ''))).filter(Boolean);
+    const quote = wordCard.querySelector('.f4-quote');
+    const last = quote?.querySelector('b')?.textContent;
+    if (quote && last && last !== '—') {
+      const hero = document.createElement('div');
+      const ref = Number(quote.children[1]?.querySelector('b')?.textContent);
+      const cur = Number(last);
+      const varHtml = ref && cur !== ref
+        ? ` <span class="${cur > ref ? 'k-var-up' : 'k-var-down'}">${cur > ref ? '▲' : '▼'} ${Math.abs(Math.round((cur / ref - 1) * 100))}% vs referencia</span>` : '';
+      hero.innerHTML = `<div class="k-price-hero">${icon('coin')} ${last}</div>
+        <p class="rpg-hint" style="margin:2px 0 0">último precio${varHtml}</p>`;
+      wordCard.insertBefore(hero, quote);
+    }
+    if (quote && prices.length > 1) {
+      const min = Math.min(...prices), max = Math.max(...prices), range = max - min || 1;
+      const pts = prices.map((p, i) => `${(i / (prices.length - 1)) * 340},${56 - ((p - min) / range) * 46}`).join(' ');
+      const up = prices[prices.length - 1] >= prices[0];
+      const svg = document.createElement('div');
+      svg.innerHTML = `<svg class="k-spark" viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="${pts}" fill="none" stroke="${up ? '#2EE6A8' : '#FF5A5A'}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <polyline points="0,64 ${pts} 340,64" fill="${up ? 'rgba(46,230,168,.14)' : 'rgba(255,90,90,.14)'}" stroke="none"/></svg>`;
+      wordCard.insertBefore(svg.firstChild, quote);
+    }
+    const qtys = $$('.f4-book-row', wordCard).map((r) => Number(r.textContent.match(/×\s*(\d+)/)?.[1] || 0));
+    const maxQ = Math.max(...qtys, 1);
+    $$('.f4-book-row', wordCard).forEach((row, i) => {
+      const d = document.createElement('span');
+      d.className = 'k-depth'; d.style.width = `${(qtys[i] / maxQ) * 62}%`;
+      row.appendChild(d);
+      if (/🔴|Venta/.test(row.textContent) || i >= qtys.length / 2) row.classList.add('k-ask');
+    });
+  }
+  // Clan: estandarte con skyline; reliquias monumento con engastes
+  $$('.rpg-card.rpg-hero', root).forEach((card) => {
+    if (card.dataset.kBanner || !card.querySelector('.k-emblem-shield')) return;
+    card.dataset.kBanner = '1';
+    card.classList.add('k-banner-scene');
+    card.insertAdjacentHTML('afterbegin', skylineSVG());
+  });
+  const RELIC_ICON = { espada: 'sword', casco: 'helmet', armadura: 'armor', escudo: 'shield', botas: 'boots' };
+  $$('.f5-relic', root).forEach((rel) => {
+    if (rel.dataset.kArt) return;
+    rel.dataset.kArt = '1';
+    const name = rel.textContent.toLowerCase();
+    const key = Object.keys(RELIC_ICON).find((k) => name.includes(k)) || 'sword';
+    const art = document.createElement('div');
+    art.className = 'q-epico';
+    art.innerHTML = `<div class="k-relic-art">${icon(RELIC_ICON[key])}</div><div class="k-relic-pedestal"></div>`;
+    rel.insertBefore(art, rel.children[1] || null);
+    // Engastes: 3 caminos (rubí/zafiro/esmeralda) según avance valor/máximo
+    const gems = ['rubi', 'zafiro', 'esmeralda'];
+    $$('.f5-path', rel).forEach((path, i) => {
+      const m = path.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+      if (!m) return;
+      const total = Math.min(10, Number(m[2]) || 10);
+      const on = Math.round((Number(m[1]) / (Number(m[2]) || 1)) * total);
+      const s = document.createElement('div');
+      s.className = 'k-sockets';
+      s.innerHTML = Array.from({ length: total }, (_, j) =>
+        `<i class="${j < on ? 'on-' + gems[i] : ''}"></i>`).join('');
+      path.after(s);
+    });
+  });
+  // Corona: escalera de títulos
+  $$('.f5-row', root).forEach((row) => {
+    if (row.dataset.kStep || !/puntos · multiplicador/.test(row.textContent)) return;
+    row.dataset.kStep = '1';
+    row.classList.add('k-title-step');
+    if (row.classList.contains('on')) row.classList.add('now');
+  });
+  const steps = $$('.k-title-step', root);
+  const nowIdx = steps.findIndex((s) => s.classList.contains('now'));
+  steps.forEach((s, i) => {
+    if (nowIdx >= 0 && i < nowIdx) s.classList.add('done');
+    if (i === nowIdx + 1) s.classList.add('next');
+  });
+  // Tops: podio 1-2-3 en la primera tabla con ≥3 y fila «tú» destacada
+  $$('.rpg-card', root).forEach((card) => {
+    if (card.dataset.kPodium) return;
+    const rows = $$(':scope > .f5-row', card);
+    if (rows.length < 3 || !/#1\b/.test(rows[0].textContent)) return;
+    card.dataset.kPodium = '1';
+    const data = rows.slice(0, 3).map((r) => {
+      const main = r.querySelector('.f5-main');
+      const name = (main?.textContent || '').replace(/^#\d+\s*/, '').trim();
+      const val = r.querySelector(':scope > b')?.textContent || '';
+      return { name, val };
+    });
+    const order = [data[1], data[0], data[2]];
+    const pos = [2, 1, 3];
+    const pod = document.createElement('div');
+    pod.className = 'k-podium';
+    pod.innerHTML = order.map((d, i) => `<div class="k-pod p${pos[i]}">
+      ${icon(pos[i] === 1 ? 'crown' : 'medal')}<div class="k-pos">#${pos[i]}</div>
+      <b>${d.name.replace(/[<>&"]/g, '')}</b><small>${d.val.replace(/[<>&"]/g, '')}</small></div>`).join('');
+    rows[0].before(pod);
+  });
+  // Equipo/mazmorras y jefes: tarjetas-lugar; código de sala grande
+  $$('.rpg-card', root).forEach((card) => {
+    const h = card.querySelector('h2,h3')?.textContent || '';
+    if (/mazmorra|subway|bodega|torre/i.test(h)) card.classList.add('k-place-card');
+    if (/^Sala\s+[A-Z0-9]{4,}/.test(h.trim()) && !card.dataset.kCode) {
+      card.dataset.kCode = '1';
+      const code = h.trim().replace(/^Sala\s+/, '');
+      const div = document.createElement('div');
+      div.className = 'k-room-code'; div.textContent = code;
+      card.querySelector('h2,h3').after(div);
+    }
+  });
+  // Partículas del aura en la escena héroe
+  const canvas = $('.k-particles', root);
+  if (canvas && !canvas.dataset.kRun && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.dataset.kRun = '1';
+    runParticles(canvas);
+  }
+  // Subida de aura: celebración si el rango subió desde la última visita
+  const rankEl = $('.k-scene .rpg-rank', root);
+  const rank = Number(rankEl?.textContent.match(/Rango\s*(\d)/)?.[1] || 0);
+  if (rank) {
+    const prev = Number(localStorage.getItem('kelo-rpg-rank') || 0);
+    if (prev && rank > prev && !sessionStorage.getItem('kelo-rpg-levelup')) {
+      sessionStorage.setItem('kelo-rpg-levelup', '1');
+      const el = document.createElement('div');
+      el.className = 'k-levelup';
+      el.innerHTML = `<div class="k-lu-ring">${icon('crown')}</div><b>¡Nueva aura! Rango ${rank}/9</b>`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+      if (navigator.vibrate) navigator.vibrate(20);
+    }
+    localStorage.setItem('kelo-rpg-rank', String(rank));
+  }
+}
+
+function floatDamage(bar, pctLost) {
+  const host = bar.closest('.f2-arena, .rpg-card') || bar.parentElement;
+  if (!host) return;
+  host.style.position = host.style.position || 'relative';
+  const label = bar.previousElementSibling?.textContent || '';
+  const max = Number(label.match(/\/\s*([\d.]+)/)?.[1]?.replace(/\./g, '') || 0);
+  const dmg = max ? Math.round((pctLost / 100) * max) : Math.round(pctLost);
+  const el = document.createElement('div');
+  el.className = 'k-dmg-float' + (bar.classList.contains('f2-hp-player') ? ' hurt' : '');
+  el.textContent = `-${dmg}`;
+  el.style.left = `${38 + Math.random() * 24}%`;
+  el.style.top = bar.classList.contains('f2-hp-player') ? '46%' : '18%';
+  host.appendChild(el);
+  setTimeout(() => el.remove(), 1100);
+}
+
+function ceremony(sourceEl) {
+  const back = document.createElement('div');
+  back.className = 'k-ceremony';
+  const colors = ['#F5B544', '#FFD98A', '#2EE6A8', '#3E8FE0', '#FF7A9C'];
+  const confetti = Array.from({ length: 42 }, (_, i) =>
+    `<i style="left:${(i * 23) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 9) * 0.07}s"></i>`).join('');
+  back.innerHTML = `<div class="k-confetti">${confetti}</div>
+    <div class="k-ceremony-in">${chestSVG('opening')}
+      <h2>¡Cofre abierto!</h2>
+      <p>${sourceEl.textContent.trim().replace(/\s+/g, ' ').slice(0, 140)}</p>
+      <button type="button" class="rpg-btn">${icon('check')} A seguir jugando</button></div>`;
+  setTimeout(() => {
+    const c = back.querySelector('.k-chest');
+    if (c) c.outerHTML = chestSVG('open');
+  }, 650);
+  back.addEventListener('click', () => back.remove());
+  document.body.appendChild(back);
+  if (navigator.vibrate) navigator.vibrate(15);
+}
+
+function runParticles(canvas) {
+  const ctx = canvas.getContext('2d');
+  const resize = () => { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; };
+  resize();
+  const aura = canvas.closest('.k-scene')?.dataset.aura || 'none';
+  const n = ['corona', 'divino', 'aurora'].includes(aura) ? 34 : aura === 'none' ? 8 : 20;
+  const parts = Array.from({ length: n }, () => ({
+    x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.5,
+    v: 0.12 + Math.random() * 0.3, drift: Math.random() * Math.PI * 2,
+  }));
+  let alive = true;
+  new MutationObserver(() => { if (!document.contains(canvas)) alive = false; })
+    .observe(document.body, { childList: true, subtree: true });
+  const tick = (t) => {
+    if (!alive) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of parts) {
+      p.y -= p.v / canvas.height * 2.2;
+      if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+      const x = (p.x + Math.sin(t / 900 + p.drift) * 0.012) * canvas.width;
+      const y = p.y * canvas.height;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, p.r * 4);
+      g.addColorStop(0, 'rgba(255,217,138,.55)'); g.addColorStop(1, 'rgba(255,217,138,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, p.r * 4, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// Skeleton de carga inicial (nunca texto suelto en vacío)
+const screen = $('#screen');
+if (screen && /Cargando/.test(screen.textContent)) {
+  screen.innerHTML = '<div class="k-skeleton" aria-label="Cargando"><i></i><i></i><i></i></div>';
+}
+
+let queued = false;
+function refresh() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    paintNav(); paintDot();
+    protectEmblems(document.body);
+    swapEmojis(document.body);
+    enhance(document.body);
+  });
+}
+new MutationObserver(refresh).observe(document.body, { childList: true, subtree: true });
+refresh();
+
+// Acceso para capturas/QA de la ronda (no altera el juego)
+window.__keloVisual = { icon, chestSVG, ceremony, goTab };
