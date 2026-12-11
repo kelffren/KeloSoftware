@@ -1,0 +1,61 @@
+{
+ "propio": {
+  "fill": "#12805C",
+  "fill_opacidad": 0.42,
+  "filo_exterior": "#BFF5DC",
+  "tinta": "#06281B",
+  "filo_interior": "#F5B544",
+  "glow": null
+ },
+ "enemigo": {
+  "fill": "#8E1E3C",
+  "fill_opacidad": 0.42,
+  "filo_exterior": "#FFC4C4",
+  "tinta": "#2A060F",
+  "filo_interior": "#C0392B",
+  "glow": null
+ },
+ "aliado": {
+  "fill": "#2B5EA8",
+  "fill_opacidad": 0.4,
+  "filo_exterior": "#C4E2FF",
+  "tinta": "#081A33",
+  "filo_interior": "#7FB2E8",
+  "glow": null
+ },
+ "libre": {
+  "fill": "#2B3A6E",
+  "fill_opacidad": 0.34,
+  "filo_exterior": "#9FB0E8",
+  "tinta": "#0A1028",
+  "filo_interior": "#5A6FA8",
+  "glow": null
+ },
+ "capital": {
+  "fill": "#12805C",
+  "fill_opacidad": 0.46,
+  "filo_exterior": "#FFF0B8",
+  "tinta": "#2A1A02",
+  "filo_interior": "#FFD968",
+  "glow": "#F5B544"
+ },
+ "asedio": {
+  "fill": "#B3540E",
+  "fill_opacidad": 0.48,
+  "filo_exterior": "#FFE0B8",
+  "tinta": "#2A1002",
+  "filo_interior": "#FF8A2A",
+  "glow": "#FF7A1A"
+ },
+ "bandera-blanca": {
+  "fill": "#8FA3B8",
+  "fill_opacidad": 0.36,
+  "filo_exterior": "#FFFFFF",
+  "tinta": "#1A2433",
+  "filo_interior": "#DCE8F5",
+  "glow": "#FFFFFF"
+ },
+ "atacable": {
+  "nota": "frontera con glow dorado pulsante (CSS/SMIL) sobre el estilo del dueno; medallon asedio solo en zoom o si esta atacado"
+ }
+}

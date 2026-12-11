@@ -14,7 +14,7 @@
 // cada temporizador comprueba que la pantalla sigue viva antes de actuar.
 // ============================================================================
 
-import { icon, bossSVG } from './icons.mjs?v=visual8';
+import { icon, bossSVG } from './icons.mjs?v=visual9';
 
 const BOSS_KIND = (b) => {
   const n = `${b?.name || ''} ${b?.icon || ''}`.toLowerCase();
@@ -27,11 +27,11 @@ const BOSS_KIND = (b) => {
   return 'generico';
 };
 
-// R6+R7: arte pintado para 5 de 6 jefes. El Jefe de Turno NO se integra
-// todavía: se está regenerando sin goteo rojo (veredicto R7); conserva su
-// escena SVG sobre la mazmorra hasta que llegue la pieza corregida.
+// R8: los 6 jefes pintados. Jefe de Turno R7B sin goteo rojo ni gorra de
+// plato (bolígrafo-lanza seco, reloj roto de halo, bodega con niebla verde).
 const BOSS_PAINTED = { subway: 'kjefe-bestia', portero: 'kjefe-portero',
-  cajero: 'kjefe-cajero', casero: 'kjefe-casero', tormenta: 'kjefe-tormenta' };
+  cajero: 'kjefe-cajero', turno: 'kjefe-turno', casero: 'kjefe-casero',
+  tormenta: 'kjefe-tormenta' };
 const bossArt = (b) => {
   const kind = BOSS_KIND(b);
   return BOSS_PAINTED[kind]
@@ -170,7 +170,7 @@ export async function screenJefes(ctx) {
       ${exercise.kind ? `<p class="rpg-hint">${esc(exercise.kind)}</p>` : ''}
       <p class="rpg-prompt">${esc(exercise.prompt || '')}</p>
       ${listen && exercise.speak
-        ? `<button type="button" class="k-ghost-btn" data-act="speak" data-text="${esc(exercise.speak)}">🔊 Escuchar en inglés</button>`
+        ? `<button type="button" class="k-ghost-btn" data-act="speak" data-text="${esc(exercise.speak)}"><img class="k-ic-img" src="./assets/r7/ui/iconos/palabra-aa.webp" alt=""> Escuchar en inglés</button>`
         : ''}
       ${optionsHtml(exercise, act)}
     </div>`;
@@ -219,7 +219,7 @@ export async function screenJefes(ctx) {
           <h3>${esc(b.name || 'Jefe')}</h3>
           ${b.desc ? `<p class="rpg-hint" style="margin:2px 0 0">${esc(b.desc)}</p>` : ''}
           <div class="k-boss-meta">
-            <span class="k-pill danger">${icon('heart')} ${num(b.hp)} de vida</span>
+            <span class="k-pill danger"><img class="k-ic-img" src="./assets/r8/ui/iconos/piedra-vida.webp" alt=""> ${num(b.hp)} de vida</span>
             <span class="k-threat" title="Amenaza ${threat} de 5" aria-label="Amenaza ${threat} de 5">${[1, 2, 3, 4, 5]
               .map((j) => `<i class="${j <= threat ? 'on' : ''}"></i>`).join('')}</span>
             ${b.won ? `<span class="f2-won">${icon('check')} Ya lo venciste</span>` : ''}
@@ -243,9 +243,9 @@ export async function screenJefes(ctx) {
     const max = Math.max(1, num(maxHp) || num(hp) || 1);
     const cur = Math.max(0, Math.min(max, num(hp)));
     const pct = Math.round((cur / max) * 100);
-    return `<div class="f2-hp-label"><span>${label}</span><span data-hp-text="${cls}">❤️ ${cur}/${max}</span></div>
-      <div class="f2-hp ${cls}" role="progressbar" aria-label="${label}" aria-valuenow="${cur}" aria-valuemin="0" aria-valuemax="${max}">
-        <i data-hp-fill="${cls}" style="width:${pct}%"></i>
+    return `<div class="f2-hp-label"><span>${label}</span><span data-hp-text="${cls}"><img class="k-ic-img" src="./assets/r8/ui/iconos/piedra-vida.webp" alt=""> ${cur}/${max}</span></div>
+      <div class="f2-hp k-canal ${cls}" role="progressbar" aria-label="${label}" aria-valuenow="${cur}" aria-valuemin="0" aria-valuemax="${max}">
+        <span class="k-canal-fill"><i data-hp-fill="${cls}" style="width:${pct}%"></i></span>
       </div>`;
   }
 
@@ -358,7 +358,7 @@ export async function screenJefes(ctx) {
       const max = Math.max(1, num(maxHp) || num(hp) || 1);
       const cur = Math.max(0, Math.min(max, num(hp)));
       if (fill) fill.style.width = `${Math.round((cur / max) * 100)}%`;
-      if (text) text.textContent = `❤️ ${cur}/${max}`;
+      if (text) text.innerHTML = `<img class="k-ic-img" src="./assets/r8/ui/iconos/piedra-vida.webp" alt=""> ${cur}/${max}`;
     };
     set('f2-hp-boss', next.boss?.hp, next.boss?.maxHp);
     set('f2-hp-player', next.player?.hp, next.player?.maxHp);

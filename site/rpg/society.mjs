@@ -9,10 +9,21 @@
 // screenTops(ctx) con ctx = { screen, api, esc, speakEN, toast, goWord }
 // ===========================================================================
 
-import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual8';
+import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual9';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const GEM_SVG = { rubi: 'ruby', zafiro: 'sapphire', esmeralda: 'emerald' };
+// R8: gemas con engaste dorado pintadas (nada de faceta de stock ni emoji)
+const GEM_ART = { rubi: 'recurso-rubi', zafiro: 'recurso-zafiro', esmeralda: 'recurso-esmeralda' };
+const gemImg = (g, cls = '') => `<img class="k-ic-img ${cls}" src="./assets/r8/ui/iconos/${GEM_ART[g] || GEM_ART.rubi}.webp" alt="">`;
+// R8: emblema de clan pintado (fuera el león cartoon vectorial)
+const EMBLEM_ART = { lion: 'r8/ui/iconos/nav-clan', wolf: 'r8/mapa/medallon-propio-escudo',
+  flame: 'r7/ui/iconos/especial-llama', eagle: 'r8/ui/iconos/pluma-fenix-verde',
+  dragon: 'r7/ui/iconos/especial-rayo', bolt: 'r7/ui/iconos/especial-rayo',
+  moon: 'r7/ui/iconos/mapa', star: 'r7/ui/iconos/trofeo',
+  statue: 'r8/mapa/medallon-capital-corona', palm: 'r7/ui/iconos/cofre' };
+const emblemArt = (sym, color) => `<div class="k-emblem-shield" style="--bc:${color}">
+  <img class="k-emblem-painted" src="./assets/${EMBLEM_ART[sym] || EMBLEM_ART.lion}.webp" alt="Emblema del clan"></div>`;
 const GEM_COLOR = { rubi: '#E5484D', zafiro: '#3E8FE0', esmeralda: '#1FA873' };
 const RELIC_SVG = { espada: 'sword', casco: 'helmet', armadura: 'armor', escudo: 'shield', botas: 'boots' };
 const bannerPrefs = () => {
@@ -78,7 +89,7 @@ export async function screenClan(ctx) {
   function createJoinHtml() {
     return `<section class="rpg-card">
       <div class="k-found-scene">${skylineSVG()}
-        <div id="f5BannerArt">${emblemSVG(banner.symbol, banner.color, banner.shape)}</div>
+        <div id="f5BannerArt">${emblemArt(banner.symbol, banner.color)}</div>
         <p class="k-found-name" id="f5BannerName">Tu casa, tu nombre</p>
         <p class="k-found-tag" id="f5BannerTag">Funda tu clan</p>
       </div>
@@ -116,7 +127,7 @@ export async function screenClan(ctx) {
         <p class="rpg-hint">Elige qué piedra buscar, responde inglés y gana piedras para las reliquias de tu clan.</p>
         <div class="k-exp-grid">
           ${Object.keys(GEM_SVG).map((g) => `<button type="button" class="k-exp-card" data-exp="${g}"
-            style="--gc:${GEM_COLOR[g]}">${icon(GEM_SVG[g])}<b>${GEM_NAME[g]}</b>
+            style="--gc:${GEM_COLOR[g]}">${gemImg(g, 'huge')}<b>${GEM_NAME[g]}</b>
             <small>${{ rubi: 'sube el nivel', zafiro: 'sube la calidad', esmeralda: 'sube atributos' }[g]}<br>tienes ${gems[g]}</small>
             <span class="k-exp-go">Buscar ${GEM_NAME[g]}</span></button>`).join('')}
         </div>
@@ -127,7 +138,7 @@ export async function screenClan(ctx) {
       ? ex.options.map((o) => `<button type="button" class="rpg-opt" data-exp-answer="${esc(o)}">${esc(o)}</button>`).join('')
       : `<input class="rpg-input" id="f5ExpFree" placeholder="Escribe la palabra en inglés" autocomplete="off">
          <button type="button" class="rpg-btn" id="f5ExpFreeBtn">Comprobar</button>`;
-    return `<section class="rpg-card"><h2>${icon(GEM_SVG[expedition.gem] || 'ruby')} Expedición por ${esc(expedition.gemName)}</h2>
+    return `<section class="rpg-card"><h2>${gemImg(expedition.gem, 'big')} Expedición por ${esc(expedition.gemName)}</h2>
       <p class="rpg-prompt">${esc(ex.prompt)}</p>
       <button type="button" class="rpg-btn secondary" id="f5ExpSpeak">${icon('sound')} Escuchar en inglés</button>
       ${opts}<div id="f5ExpFeedback"></div></section>`;
@@ -152,7 +163,7 @@ export async function screenClan(ctx) {
           const on = Math.round((p.value / (p.max || 1)) * total);
           const gem = ['rubi', 'zafiro', 'esmeralda'][i] || 'rubi';
           return `<div class="f5-path"><span>${esc(p.name)} <b>${p.value}/${p.max}</b></span>
-          ${p.nextCost ? `<button type="button" class="f5-mini" data-relic="${r.id}" data-path="${path}">Mejorar · ${icon(GEM_SVG[gem])} ${p.nextCost}</button>` : '<span>¡Máximo!</span>'}
+          ${p.nextCost ? `<button type="button" class="f5-mini" data-relic="${r.id}" data-path="${path}">Mejorar · ${gemImg(gem)} ${p.nextCost}</button>` : '<span>¡Máximo!</span>'}
           </div>
           <div class="k-sockets" aria-hidden="true">${Array.from({ length: total }, (_, j) =>
             `<i class="${j < on ? 'on-' + gem : ''}"></i>`).join('')}</div>`;
@@ -199,18 +210,18 @@ export async function screenClan(ctx) {
     </section>
     ${expeditionHtml()}
     <section class="rpg-card"><h2>${icon('diamond')} Tesoro y donaciones</h2>
-      <div class="k-hoard" aria-hidden="true"><span class="k-hoard-coins">${icon('coin')}${icon('coin')}${icon('coin')}</span><span class="k-hoard-gems">${icon('ruby')}${icon('sapphire')}${icon('emerald')}</span></div>
+      <div class="k-hoard" aria-hidden="true"><span class="k-hoard-coins"><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""></span><span class="k-hoard-gems"><img class="k-ic-img" src="./assets/r8/ui/iconos/recurso-rubi.webp" alt=""><img class="k-ic-img" src="./assets/r8/ui/iconos/recurso-zafiro.webp" alt=""><img class="k-ic-img" src="./assets/r8/ui/iconos/recurso-esmeralda.webp" alt=""></span></div>
       <div class="k-tesoro">
-        <span class="k-pill gold">${icon('coin')} ${c.treasury.gold}</span>
-        <span class="k-pill">${icon('ruby')} ${c.treasury.gems.rubi}</span>
-        <span class="k-pill">${icon('sapphire')} ${c.treasury.gems.zafiro}</span>
-        <span class="k-pill">${icon('emerald')} ${c.treasury.gems.esmeralda}</span>
+        <span class="k-pill gold"><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> ${c.treasury.gold}</span>
+        <span class="k-pill"><img class="k-ic-img" src="./assets/r8/ui/iconos/recurso-rubi.webp" alt=""> ${c.treasury.gems.rubi}</span>
+        <span class="k-pill"><img class="k-ic-img" src="./assets/r8/ui/iconos/recurso-zafiro.webp" alt=""> ${c.treasury.gems.zafiro}</span>
+        <span class="k-pill"><img class="k-ic-img" src="./assets/r8/ui/iconos/recurso-esmeralda.webp" alt=""> ${c.treasury.gems.esmeralda}</span>
         <span class="k-pill">${icon('word')} ${c.treasury.wordUnits} palabras</span>
       </div>
-      <p class="rpg-hint">Tus piedras: ${icon('ruby')} ${c.myGems.rubi} · ${icon('sapphire')} ${c.myGems.zafiro} · ${icon('emerald')} ${c.myGems.esmeralda}. Dona y el clan entero se hace fuerte.</p>
+      <p class="rpg-hint">Tus piedras: <img class="k-ic-img" src="./assets/r8/ui/iconos/recurso-rubi.webp" alt=""> ${c.myGems.rubi} · <img class="k-ic-img" src="./assets/r8/ui/iconos/recurso-zafiro.webp" alt=""> ${c.myGems.zafiro} · <img class="k-ic-img" src="./assets/r8/ui/iconos/recurso-esmeralda.webp" alt=""> ${c.myGems.esmeralda}. Dona y el clan entero se hace fuerte.</p>
       <div class="f5-actions">
-        ${Object.keys(GEM_ICON).map((g) => `<button type="button" class="rpg-btn secondary k-donate-btn" data-donate-gem="${g}">${icon(GEM_SVG[g])} Donar 1 ${GEM_NAME[g]}</button>`).join('')}
-        <button type="button" class="rpg-btn secondary k-donate-btn" id="f5DonateGold">${icon('coin')} Donar 50 de oro</button>
+        ${Object.keys(GEM_ICON).map((g) => `<button type="button" class="rpg-btn secondary k-donate-btn" data-donate-gem="${g}">${gemImg(g)} Donar 1 ${GEM_NAME[g]}</button>`).join('')}
+        <button type="button" class="rpg-btn secondary k-donate-btn" id="f5DonateGold"><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> Donar 50 de oro</button>
       </div>
       <div class="f5-form">
         <input class="rpg-input" id="f5WordSearch" placeholder="Palabra a donar" autocomplete="off">
@@ -250,7 +261,7 @@ export async function screenClan(ctx) {
   function wire() {
     const paintBanner = () => {
       const art = root.querySelector('#f5BannerArt');
-      if (art) art.innerHTML = emblemSVG(banner.symbol, banner.color, banner.shape);
+      if (art) art.innerHTML = emblemArt(banner.symbol, banner.color);
       try { localStorage.setItem('kelo-clan-banner', JSON.stringify(banner)); } catch { /* sin guardado */ }
     };
     root.querySelector('#f5CopyCode')?.addEventListener('click', async (e) => {
@@ -420,7 +431,7 @@ export async function screenCorona(ctx) {
         <img class="k-crown-hero k-crown-art" src="./assets/iconos/corona.svg" alt="Corona de la temporada">
         <div class="k-crown-pedestal" aria-hidden="true"></div>
         <h1 class="rpg-name">${r.title ? esc(r.title.name) : 'Sin título aún'}</h1>
-        <span class="k-crown-points">${icon('coin')} ${r.points} puntos de nobleza · ×${r.mult}</span>
+        <span class="k-crown-points"><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> ${r.points} puntos de nobleza · ×${r.mult}</span>
         <div class="k-next-bar">
           <div class="rpg-meter" role="img" aria-label="Progreso al siguiente título ${pct}%"><i style="width:${pct}%"></i></div>
           <p>${r.nextTitle
@@ -430,10 +441,10 @@ export async function screenCorona(ctx) {
       </div>
       <div class="k-ladder">${ladder}</div>
       <p class="rpg-hint">Temporada hasta el ${new Date(r.seasonEndsAt).toLocaleDateString()}: al reiniciar,
-      los puntos vuelven a cero y la corona se defiende estudiando. Donado en tu vida: ${icon('coin')} ${r.crownGold}.</p>
+      los puntos vuelven a cero y la corona se defiende estudiando. Donado en tu vida: <img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> ${r.crownGold}.</p>
     </section>
     ${r.nextTitle ? `<section class="rpg-card k-crown-routes"><h2>${icon('compass')} Cómo acortar los ${r.nextTitle.pointsLeft} puntos</h2>
-      <div class="k-route"><b>${icon('coin')} Donar oro</b><span>${r.nextTitle.pointsLeft} de oro = ${r.nextTitle.pointsLeft} puntos directos, hoy mismo.</span>
+      <div class="k-route"><b><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> Donar oro</b><span>${r.nextTitle.pointsLeft} de oro = ${r.nextTitle.pointsLeft} puntos directos, hoy mismo.</span>
         <button type="button" class="rpg-btn secondary" id="kRouteGold">Donar ${Math.min(50, r.nextTitle.pointsLeft)} ahora</button></div>
       <div class="k-route"><b>${icon('word')} Donar palabras</b><span>Suman ×${r.wordBonus} su cotización: una palabra de 20 da 40 puntos. Producirlas es gratis; comprarlas baratas en la plaza, también.</span>
         <div class="k-flow-row"><button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Producir</button>
@@ -441,7 +452,7 @@ export async function screenCorona(ctx) {
       <div class="k-route"><b>${icon('boss')} Ganar oro jugando</b><span>Jefes, cofres y ventas en la plaza llenan la bolsa sin gastar un dólar.</span>
         <button type="button" class="rpg-btn secondary" data-kgo="jefes">${icon('swords')} Ir por un jefe</button></div>
     </section>` : ''}
-    <section class="rpg-card"><h2>${icon('crown')} Donar a la corona</h2>
+    <section class="rpg-card"><h2><img class="k-ic-img" src="./assets/r8/objetos/corona-5-puntas.webp" alt=""> Donar a la corona</h2>
       <details class="k-how"><summary>¿Cómo funciona la corona?</summary>
       <p class="rpg-hint">El oro da puntos directos. Las palabras dan <b>bonificación ×${r.wordBonus}
         sobre su cotización</b>: una palabra que vale 20 da 40 puntos. Por eso a los ricos
