@@ -151,7 +151,7 @@ export async function screenClan(ctx) {
     const relics = c.relics.map((r) => `
       <div class="f5-relic">
         <div class="f5-main"><b>${esc(r.name)}</b> <small>${esc(r.qualityName)} · ${esc(r.statName)} · poder ${r.power}</small></div>
-        <div class="k-relic-stage" style="--bc:${bc}">
+        <div class="k-relic-stage" style="--bc:${bc}${['espada','casco','armadura','botas','corona'].includes(r.id) ? `;--relic:url(./assets/r7/objetos/reliquia-${r.id}-monumento.webp)` : ''}">
           <div class="k-relic-banner" aria-hidden="true"></div>
           <div class="k-relic-art q-epico">${['espada','casco','armadura','botas','corona'].includes(r.id)
           ? `<img class="k-relic-img" src="./assets/r7/objetos/reliquia-${r.id}-monumento.webp" alt="" loading="lazy">`
