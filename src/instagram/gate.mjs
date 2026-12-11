@@ -33,8 +33,15 @@
  *   reclama una sola vez (claim atómico) antes de enviar, para no mandar
  *   dos DM. Persistencia best-effort en Supabase (tabla
  *   kelo_instagram_gate_events, ver docs/sql/kelo_instagram_gate.sql);
- *   si la tabla no existe, cae a memoria del proceso (límite honesto:
- *   un reinicio de Render olvida los claims en memoria).
+ *   si la tabla no existe o Supabase falla, cae a memoria del proceso
+ *   (límite honesto: un reinicio de Render olvida los claims en memoria;
+ *   pasó en el disparo real de la segunda tanda, 2026-12-11: duplicates 0
+ *   y Meta rechazó con código -1 el segundo private reply a comentarios
+ *   ya contestados). Por eso el backfill, antes de enviar a cada
+ *   candidato, consulta las respuestas públicas del comentario vía Graph
+ *   y salta como duplicate si ya hay una de la propia cuenta: ese
+ *   marcador vive en Instagram y sobrevive reinicios/deploys. Si esa
+ *   lectura falla, NO se envía a ciegas (replyCheckErrors).
  * - Fail-closed deliberado: si Meta no devuelve is_user_follow_business
  *   (error o campo ausente) NO se manda el link; se reintenta el chequeo
  *   una vez y, si sigue sin dato, se responde «no pude verificar, toca
@@ -515,6 +522,30 @@ export function bookMessage(config, context = {}) {
   };
 }
 
+/**
+ * ¿Esta respuesta pública a un comentario es de la propia cuenta?
+ * Marcador anti-duplicado del backfill que sobrevive reinicios: en el
+ * flujo del gate la respuesta pública solo sale tras el DM, así que si
+ * ya existe una propia, esa persona ya recibió su private reply (Meta
+ * solo permite uno por comentario y rechaza el segundo con código -1).
+ * Se acepta coincidencia por id (from.id === igUserId) o por username
+ * (username o from.username === expectedUsername, sin @ y sin caso),
+ * porque Graph no siempre entrega ambos campos en comentarios/replies.
+ * @param {object} reply - reply de Graph {username?, from?:{id?,username?}}.
+ * @param {{igUserId?:string,expectedUsername?:string}} own - cuenta propia.
+ * @returns {boolean}
+ */
+export function isOwnPublicReply(reply, { igUserId = '', expectedUsername = '' } = {}) {
+  if (!reply || typeof reply !== 'object') return false;
+  if (igUserId && reply.from?.id != null
+      && String(reply.from.id) === String(igUserId)) return true;
+  const expected = String(expectedUsername || '').replace(/^@/, '').toLowerCase();
+  if (!expected) return false;
+  return [reply.username, reply.from?.username]
+    .filter(Boolean)
+    .some((name) => String(name).replace(/^@/, '').toLowerCase() === expected);
+}
+
 /** Respuesta pública breve y variada, determinista por comentario. */
 export function publicReplyText(context = {}) {
   return personalizedText(PUBLIC_REPLY_TEMPLATES, context);
@@ -608,6 +639,41 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     } catch { /* sin tema: plantilla cálida genérica */ }
     captionCache.set(key, caption);
     return caption;
+  }
+
+  /**
+   * ¿El comentario ya tiene respuesta pública de la propia cuenta?
+   * GET /{comment-id}/replies?fields=id,username,from&limit=50,
+   * paginado con cursor (tope 10 páginas = 500 replies). Es la fuente
+   * de verdad anti-duplicado del backfill tras un reinicio: los claims
+   * en memoria se olvidan y la persistencia en Supabase es best-effort,
+   * pero la respuesta pública ya publicada sigue en Instagram.
+   * Lanza si la lectura falla o queda inconclusa (respuesta sin `data`
+   * o paginación agotada sin encontrar la propia): el backfill trata
+   * ese caso como «no enviar a ciegas», nunca como «sin respuesta».
+   * @param {string} commentId
+   * @returns {Promise<boolean>}
+   */
+  async function hasOwnPublicReply(commentId) {
+    let after;
+    for (let page = 0; page < 10; page++) {
+      const params = new URLSearchParams({ fields: 'id,username,from', limit: '50' });
+      if (after) params.set('after', after);
+      const json = await graph(
+        `/${encodeURIComponent(commentId)}/replies?${params}`,
+      );
+      if (!Array.isArray(json?.data)) {
+        const err = new Error('replies sin data: lectura inconclusa');
+        err.code = 'replies_no_data';
+        throw err;
+      }
+      if (json.data.some((reply) => isOwnPublicReply(reply, config))) return true;
+      after = json?.paging?.cursors?.after;
+      if (!json.data.length || !after) return false;
+    }
+    const err = new Error('replies: paginación agotada sin concluir');
+    err.code = 'replies_pagination_exhausted';
+    throw err;
   }
 
   /**
@@ -723,9 +789,12 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
    * Backfill manual (orden del fundador): recorre media recientes y sus
    * comentarios vía Graph, filtra keyword token completo y antigüedad
    * <7 días (ventana del private reply), excluye la propia cuenta,
-   * deduplica por autor (solo su comentario más reciente) y por
+   * deduplica por autor (solo su comentario más reciente), por
    * comment_id ya procesado (claims existentes, p. ej. la prueba del
-   * webhook), y manda el mismo private reply + respuesta pública del
+   * webhook) y por respuesta pública propia ya publicada en el
+   * comentario (hasOwnPublicReply: sobrevive reinicios aunque los
+   * claims se hayan perdido; si esa lectura falla no se envía), y
+   * manda el mismo private reply + respuesta pública del
    * flujo en vivo, del comentario más viejo al más nuevo para no perder
    * ventana. Tope de envíos y ritmo prudente ante rate limits; el link
    * sigue fail-closed tras «Ya te sigo». Openers externos opcionales por
@@ -740,6 +809,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       mediaScanned: 0, commentsScanned: 0, candidates: 0, uniqueAuthors: 0,
       sent: 0, publicReplies: 0, duplicates: 0, authorDuplicates: 0,
       failed: 0, failureCodes: {}, stoppedEarly: false,
+      replyCheckErrors: 0, replyCheckErrorCodes: {},
       errors: 0, capReached: false, remaining: 0,
     };
     if (!config.enabled) { summary.errors++; return summary; }
@@ -823,9 +893,61 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     summary.capReached = summary.remaining > 0;
 
     let consecutiveFailures = 0;
+    let sendAttempts = 0;
+    // Freno: 5 fallos seguidos (de private reply o de lectura de
+    // replies) = posible límite/problema de Meta; parar y dejar el
+    // resto (incluidos los no intentados) en remaining. Un envío OK o
+    // un duplicado detectado reinician el conteo.
+    const brakeTripped = (i) => {
+      if (consecutiveFailures < BACKFILL_CONSECUTIVE_FAILURE_LIMIT
+          || i >= batch.length - 1) return false;
+      summary.stoppedEarly = true;
+      summary.remaining += batch.length - i - 1;
+      summary.capReached = summary.remaining > 0;
+      return true;
+    };
     for (let i = 0; i < batch.length; i++) {
       const item = batch[i];
-      if (i > 0 && paceMs > 0) await new Promise((r) => setTimeout(r, paceMs));
+      // Anti-duplicado que sobrevive reinicios: si el comentario ya
+      // tiene respuesta pública propia, esa persona ya recibió su DM
+      // (la pública solo sale tras el DM en este flujo). Saltar sin
+      // enviar y sin consumir ritmo: es solo una lectura secuencial.
+      // Si la lectura falla, no enviar a ciegas: podría ser justo una
+      // de las ya contestadas y Meta rechazaría el segundo private
+      // reply (-1) o, peor, duplicaría. Cuenta como replyCheckErrors
+      // (con su código) y suma al freno; queda reintentable en otra
+      // tanda porque no se reclama ningún claim.
+      let alreadyReplied;
+      try {
+        alreadyReplied = await hasOwnPublicReply(item.commentId);
+      } catch (e) {
+        summary.replyCheckErrors++;
+        const code = String(e.metaCode ?? e.status ?? e.code ?? 'unknown');
+        summary.replyCheckErrorCodes[code] =
+          (summary.replyCheckErrorCodes[code] || 0) + 1;
+        consecutiveFailures++;
+        log.warn?.('[instagram-gate] backfill: leer replies falló, no envío:', e.message);
+        if (brakeTripped(i)) break;
+        continue;
+      }
+      if (alreadyReplied) {
+        summary.duplicates++;
+        consecutiveFailures = 0;
+        // Sembrar los claims (best-effort): repara el dedupe perdido
+        // para el webhook y para futuras corridas si Supabase responde.
+        try {
+          await claims.claim(`comment:${item.commentId}:dm`);
+          await claims.claim(`comment:${item.commentId}:public`);
+        } catch { /* best-effort: el marcador público sigue protegiendo */ }
+        continue;
+      }
+      // Ritmo prudente entre intentos de envío (3 s por defecto): los
+      // duplicados detectados por lectura no lo consumen, así la tanda
+      // llega rápido a los que faltan sin acelerar los private replies.
+      if (sendAttempts > 0 && paceMs > 0) {
+        await new Promise((r) => setTimeout(r, paceMs));
+      }
+      sendAttempts++;
       const opener = sanitizeOpener(
         openers?.[item.authorId] || openers?.[item.authorKey] || '',
       );
@@ -847,15 +969,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         consecutiveFailures++;
       }
       if (result.publicReply === 'sent') summary.publicReplies++;
-      // Freno: 5 fallos seguidos = posible límite de Meta; parar y
-      // dejar el resto (incluidos los no intentados) en remaining.
-      if (consecutiveFailures >= BACKFILL_CONSECUTIVE_FAILURE_LIMIT
-          && i < batch.length - 1) {
-        summary.stoppedEarly = true;
-        summary.remaining += batch.length - i - 1;
-        summary.capReached = summary.remaining > 0;
-        break;
-      }
+      if (brakeTripped(i)) break;
     }
     log.log?.('[instagram-gate] backfill:', JSON.stringify(summary));
     return summary;
@@ -878,7 +992,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     return results;
   }
 
-  return { handlePayload, handleComment, handleMessaging, checkFollows, backfill, claims, backfillPaceMs };
+  return { handlePayload, handleComment, handleMessaging, checkFollows, backfill, hasOwnPublicReply, claims, backfillPaceMs };
 }
 
 
@@ -1104,6 +1218,10 @@ export function backfillSummaryText(summary) {
     `ya contestados antes ${summary.duplicates}, fallos ${summary.failed}` +
     (summary.failed ? ` (códigos: ${Object.entries(summary.failureCodes || {}).map(([c, n]) => `${c}×${n}`).join(', ')})` : '') +
     `, errores de lectura ${summary.errors}` +
+    (summary.replyCheckErrors
+      ? `, sin enviar por no poder verificar respuestas previas ${summary.replyCheckErrors}` +
+        ` (códigos: ${Object.entries(summary.replyCheckErrorCodes || {}).map(([c, n]) => `${c}×${n}`).join(', ')})`
+      : '') +
     (summary.stoppedEarly
       ? `, y me detuve por seguridad tras ${BACKFILL_CONSECUTIVE_FAILURE_LIMIT} fallos seguidos: quedaron ${summary.remaining} sin intentar o por reintentar.`
       : summary.capReached ? `, y quedaron ${summary.remaining} por el tope de seguridad: vuelve a dispararlo para seguir.` : '.');
