@@ -3,7 +3,10 @@
 // Orden del fundador: «quiero hacer un gran juego, no mil cosas sueltas»,
 // «constrúyelo así: un solo juego por asaltos» y (09:44 ET) rotar también
 // los ejercicios anteriores: habilidades → preguntando → escuchando →
-// combo → final. UNA pelea de 90 s, 5 asaltos que rotan solos; vida,
+// combo → final. Y su idea 10:58 ET («perfecto, así va perfecto» + nueva
+// mecánica): asalto ✍️ Escríbelo, 4 palabras en español, eliges la
+// habilidad que quieras AUNQUE esté en cooldown, suena el inglés y lo
+// escribes manualmente. UNA pelea de 90 s, 6 asaltos que rotan solos; vida,
 // habilidades y cooldowns se ARRASTRAN de asalto en
 // asalto. Este motor es PURO y determinista (semilla): la UI pinta y el
 // servidor autoritativo podrá validar los mismos eventos en PvP real
@@ -15,41 +18,98 @@ import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow, strategyRng,
   activateBerserkerState, isBerserk,
-} from './strategy-engine.mjs?v=combat17';
+} from './strategy-engine.mjs?v=combat18';
 
 export const BERSERKER_ROUNDS = Object.freeze([
-  { id: 'pairs', icon: '♾️', name: 'Parejas', banner: 'ASALTO 1 · PAREJAS CON HABILIDADES', seconds: 25 },
-  { id: 'question', icon: '❓', name: 'Preguntando', banner: 'ASALTO 2 · PREGUNTANDO', seconds: 20 },
+  { id: 'pairs', icon: '♾️', name: 'Parejas', banner: 'ASALTO 1 · PAREJAS CON HABILIDADES', seconds: 20 },
+  { id: 'question', icon: '❓', name: 'Preguntando', banner: 'ASALTO 2 · PREGUNTANDO', seconds: 15 },
   { id: 'listening', icon: '👂', name: 'Escuchando', banner: 'ASALTO 3 · ESCUCHANDO', seconds: 15 },
-  { id: 'combo', icon: '🧱', name: 'Combo', banner: 'ASALTO 4 · CONSTRUYE TU GOLPE', seconds: 20 },
+  { id: 'writing', icon: '✍️', name: 'Escríbelo', banner: 'ASALTO 4 · ESCRÍBELO · HABILIDAD LIBRE', seconds: 15 },
+  { id: 'strike', icon: '⚔️', name: 'Elige tu golpe', banner: 'ASALTO 5 · ELIGE TU GOLPE', seconds: 15 },
   { id: 'berserker', icon: '🩸', name: 'Asalto Final', banner: 'ASALTO FINAL · AMBOS ×2', seconds: 10 },
 ]);
+/** ✍️ Tiempo para escribir una palabra (generoso: es escritura manual). */
+export const WRITE_TIME_MS = 10000;
+/** Grafías válidas alternativas (US/UK): escribirlas también acierta. */
+export const WRITE_VARIANTS = Object.freeze({
+  color: ['colour'], center: ['centre'], program: ['programme'],
+  gray: ['grey'], favorite: ['favourite'], theater: ['theatre'],
+  mom: ['mum'], organize: ['organise'], realize: ['realise'],
+  traveled: ['travelled'], license: ['licence'], check: ['cheque'],
+});
+/** ⚔️ Elige tu golpe (fundador 11:06 ET, sustituye a Combo Constructor):
+ * 4 tarjetas mapeadas a NUESTRAS habilidades, sin habilidades nuevas.
+ * La dificultad de la frase es el precio: fácil (3 palabras) = efecto
+ * menor; media (4 palabras, adjetivo antes del sustantivo) = mayor.
+ * Valores en nuestra escala de 1000 HP (las cifras 15/30/+20 de la
+ * captura eran sobre 100, ilustrativas). */
+export const STRIKE_CARDS = Object.freeze([
+  { ability: 'fast', icon: '⚔️', name: 'Ataque rápido', difficulty: 'fácil',
+    words: 3, base: 72, effect: 'golpe rápido' },
+  { ability: 'berserker', icon: '🔥', name: 'Ataque pesado', difficulty: 'media',
+    words: 4, base: 56, effect: '🩸 golpe brutal, pagas vida' },
+  { ability: 'breaker', icon: '🛡', name: 'Escudo', difficulty: 'fácil',
+    words: 3, base: 30, effect: 'invulnerable al próximo golpe' },
+  { ability: 'heal', icon: '❤️', name: 'Curación', difficulty: 'media',
+    words: 4, base: 30, effect: '+60 HP' },
+]);
+/** ⚔️ Tiempo para construir la frase elegida. */
+export const STRIKE_TIME_MS = 9000;
+/** Normaliza lo escrito: minúsculas, sin acentos ni espacios sobrantes. */
+export const normalizeWriting = (text) => String(text ?? '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .trim().toLowerCase().replace(/\s+/g, ' ');
+/**
+ * ¿La escritura acierta? Acepta la palabra esperada, sus variantes
+ * US/UK y cualquier traducción válida de la misma palabra española
+ * (p. ej. «casa» = house Y home: ambas aciertan, sin trampa).
+ */
+export function checkWriting(expected, text, variants = []) {
+  const got = normalizeWriting(text);
+  if (!got) return false;
+  const ok = [expected, ...(WRITE_VARIANTS[normalizeWriting(expected)] ?? []),
+    ...variants].map(normalizeWriting);
+  return ok.includes(got);
+}
 export const ABILITY_COOLDOWNS = Object.freeze(
   { breaker: 3, heal: 2, heavy: 3, berserker: 3 });
 export const ABILITY_ORDER = Object.freeze(['breaker', 'heal', 'heavy', 'berserker']);
 
 /**
  * Crea la pelea. `timeScale` solo acelera el reloj de asaltos (pruebas);
- * en producción es 1 y la pelea dura 25+20+15+20+10 = 90 s.
+ * en producción es 1 y la pelea dura 20+15+15+15+15+10 = 90 s.
  */
-export function createBerserkerMatch({ seed = 1, now = Date.now(), timeScale = 1 } = {}) {
+export function createBerserkerMatch({ seed = 1, now = Date.now(),
+  timeScale = 1, startRound = null } = {}) {
   const battle = createStrategyBattle({ seed, config: { energyPerHit: 0,
     damageMult: 0.5, rivalDamageMult: 1.45 } });
   battle.nextRivalAt = now + 2600;
+  // Entrada directa a un asalto (práctica/pruebas ?round=writing).
+  const startIndex = Math.max(0,
+    BERSERKER_ROUNDS.findIndex((r) => r.id === startRound));
+  if (BERSERKER_ROUNDS[startIndex].id === 'berserker') {
+    battle.config.damageMult *= 2;
+    battle.config.rivalDamageMult *= 2;
+  }
   const state = {
     seed, battle, timeScale,
-    roundIndex: 0,
+    roundIndex: startIndex,
     roundStartedAt: now,
-    roundEndsAt: now + BERSERKER_ROUNDS[0].seconds * 1000 / timeScale,
+    roundEndsAt: now + BERSERKER_ROUNDS[startIndex].seconds * 1000 / timeScale,
     bannerUntil: now + 1000,
     cooldowns: { breaker: 0, heal: 0, heavy: 0, berserker: 0 },
     damageByRound: BERSERKER_ROUNDS.map(() => 0),
     rivalDamageByRound: BERSERKER_ROUNDS.map(() => 0),
     combinations: 0,
     suddenDeath: false, suddenEndsAt: 0, nextAiBerserkCheckAt: now + 5000,
+    nextAiWriteAt: BERSERKER_ROUNDS[startIndex].id === 'writing'
+      ? now + 5500 / timeScale : Infinity,
+    nextAiStrikeAt: BERSERKER_ROUNDS[startIndex].id === 'strike'
+      ? now + 5000 / timeScale : Infinity,
     finished: false, winner: null, finishReason: null,
-    events: [{ kind: 'round-start', type: 'ROUND_START', round: 0,
-      roundId: 'pairs', startedAt: now, endsAt: now + BERSERKER_ROUNDS[0].seconds * 1000 / timeScale }],
+    events: [{ kind: 'round-start', type: 'ROUND_START', round: startIndex,
+      roundId: BERSERKER_ROUNDS[startIndex].id, startedAt: now,
+      endsAt: now + BERSERKER_ROUNDS[startIndex].seconds * 1000 / timeScale }],
   };
   return state;
 }
@@ -89,6 +149,21 @@ export function useAbility(state, type) {
   if (ABILITY_COOLDOWNS[type]) state.cooldowns[type] = ABILITY_COOLDOWNS[type];
 }
 
+/**
+ * ✍️ Intento de escritura del asalto Escríbelo. La habilidad elegida es
+ * LIBRE: vale aunque esté en cooldown en el resto de la pelea (esa es
+ * la recompensa del asalto). Evento para PvP autoritativo: el servidor
+ * recibirá {word, ability, text} y validará escritura y tiempo contra
+ * su reloj; el cliente nunca decide el acierto en PvP real.
+ */
+export function recordWriting(state, { word, ability, text, correct,
+  now = Date.now() } = {}) {
+  const ev = { kind: 'write-attempt', type: 'WRITE_ATTEMPT', word, ability,
+    text: normalizeWriting(text), correct: !!correct, at: now };
+  state.events.push(ev);
+  return ev;
+}
+
 /** Golpe del jugador con registro por asalto y muerte súbita. */
 export function berserkerHit(state, opts = {}) {
   if (state.finished) return null;
@@ -122,6 +197,11 @@ function advanceRound(state, now) {
   state.roundStartedAt = now;
   state.roundEndsAt = now + round.seconds * 1000 / state.timeScale;
   state.bannerUntil = now + 1000;
+  // ✍️ La IA también escribe en su asalto: primer intento a los ~5,5 s.
+  state.nextAiWriteAt = round.id === 'writing'
+    ? now + 5500 / state.timeScale : Infinity;
+  state.nextAiStrikeAt = round.id === 'strike'
+    ? now + 5000 / state.timeScale : Infinity;
   clearAbilityWindow(state.battle);
   if (round.id === 'berserker') { // ×2 para ambos sobre su base del asalto
     state.battle.config.damageMult *= 2;
@@ -152,6 +232,87 @@ export function tickBerserker(state, now = Date.now()) {
     if (favorable && state.battle.rng() < 0.6) {
       const ev = activateBerserkerState(state.battle, { who: 'rival', now });
       if (ev) state.events.push(ev);
+    }
+  }
+  // ✍️ La IA juega Escríbelo: elige habilidad con criterio (se cura si
+  // va tocada, se cubre si vas invulnerable, cierra con berserker si vas
+  // bajo, si no crítico) y «escribe» con acierto según su nivel. Libre
+  // de cooldown igual que tú. Visible vía evento rival-write.
+  if (currentRound(state).id === 'writing' && now >= state.nextAiWriteAt
+      && !state.battle.finished) {
+    state.nextAiWriteAt = now + 7000 / state.timeScale;
+    const me = state.battle.player; const foe = state.battle.rival;
+    const ability = foe.hp < 420 ? 'heal'
+      : me.invulnerable ? 'breaker'
+      : me.hp < 300 && foe.hp > 350 ? 'berserker' : 'heavy';
+    const success = state.battle.rng() < 0.72;
+    const ev = { kind: 'rival-write', type: 'RIVAL_WRITE', ability, success,
+      damage: 0, healed: 0, blocked: false, at: now };
+    if (success) {
+      if (ability === 'heal') {
+        ev.healed = Math.min(60, foe.maxHp - foe.hp); foe.hp += ev.healed;
+      } else if (ability === 'breaker') {
+        foe.guard = foe.maxGuard;
+      } else {
+        let dmg = ability === 'berserker' ? 78 : 48;
+        if (ability === 'berserker') foe.hp = Math.max(1, foe.hp - 60);
+        if (me.invulnerable) {
+          ev.blocked = true; ev.absorbed = dmg; dmg = 0;
+          me.invulnerable = false; me.shieldHitsLeft = 0;
+        }
+        dmg = Math.min(me.hp, dmg);
+        me.hp -= dmg; ev.damage = dmg;
+        state.rivalDamageByRound[state.roundIndex] += dmg;
+      }
+      state.battle.rivalCooldowns[ability] = ABILITY_COOLDOWNS[ability];
+    }
+    state.events.push(ev);
+    if (me.hp <= 0) {
+      finish(state, 'rival', 'ko');
+      return state.events.slice(before);
+    }
+  }
+  // ⚔️ La IA juega Elige tu golpe: tarjeta con criterio (se cura tocada,
+  // escudo si estás en Modo Berserker, pesado para cerrar, si no rápido)
+  // y construye con acierto según su nivel. Visible vía rival-strike.
+  // Aquí el cooldown SÍ manda (contraste con ✍️ Escríbelo).
+  if (currentRound(state).id === 'strike' && now >= state.nextAiStrikeAt
+      && !state.battle.finished) {
+    state.nextAiStrikeAt = now + 6500 / state.timeScale;
+    const me = state.battle.player; const foe = state.battle.rival;
+    const cd = state.battle.rivalCooldowns;
+    let ability = foe.hp < 420 && cd.heal === 0 ? 'heal'
+      : isBerserk(state.battle, 'player', now) && cd.breaker === 0 ? 'breaker'
+      : me.hp < 300 && foe.hp > 350 && cd.berserker === 0 ? 'berserker'
+      : 'fast';
+    if (ability !== 'fast' && cd[ability] > 0) ability = 'fast';
+    const success = state.battle.rng() < 0.75;
+    const ev = { kind: 'rival-strike', type: 'RIVAL_STRIKE', ability, success,
+      damage: 0, healed: 0, blocked: false, at: now };
+    if (success) {
+      if (ability === 'heal') {
+        ev.healed = Math.min(60, foe.maxHp - foe.hp); foe.hp += ev.healed;
+      } else if (ability === 'breaker') {
+        foe.guard = foe.maxGuard;
+      } else {
+        let dmg = ability === 'berserker' ? 78 : 34;
+        if (ability === 'berserker') foe.hp = Math.max(1, foe.hp - 60);
+        if (me.invulnerable) {
+          ev.blocked = true; ev.absorbed = dmg; dmg = 0;
+          me.invulnerable = false; me.shieldHitsLeft = 0;
+        }
+        dmg = Math.min(me.hp, dmg);
+        me.hp -= dmg; ev.damage = dmg;
+        state.rivalDamageByRound[state.roundIndex] += dmg;
+      }
+      if (ABILITY_COOLDOWNS[ability]) {
+        state.battle.rivalCooldowns[ability] = ABILITY_COOLDOWNS[ability];
+      }
+    }
+    state.events.push(ev);
+    if (me.hp <= 0) {
+      finish(state, 'rival', 'ko');
+      return state.events.slice(before);
     }
   }
   const rivalEvents = tickStrategy(state.battle, now);
@@ -195,7 +356,8 @@ const ROUND_PACE = { // ms por acción y acierto típicos por asalto
   pairs: { ms: 1700, acc: 0.88, base: 30 },
   question: { ms: 1900, acc: 0.87, base: 26 },
   listening: { ms: 3400, acc: 0.85, base: 40 },
-  combo: { ms: 4200, acc: 0.85, base: 56 },
+  writing: { ms: 7000, acc: 0.82, base: 56 },
+  strike: { ms: 5200, acc: 0.85, base: 56 },
   berserker: { ms: 1500, acc: 0.88, base: 30 },
 };
 export function simulateBerserkerMatch(policy = 'balanced', seed = 1, skill = 1) {
@@ -222,7 +384,21 @@ export function simulateBerserkerMatch(policy = 'balanced', seed = 1, skill = 1)
     let type = 'normal';
     if (policy === 'berserker-spam' && ready.includes('berserker')) type = 'berserker';
     else if (policy === 'fast') type = 'normal';
-    else if (ready.length && rng() < ({ pairs: 0.45, question: 0.25, listening: 0.25, combo: 0.5, berserker: 0.45 }[round.id] ?? 0.4)) {
+    else if (round.id === 'writing') {
+      // ✍️ Habilidad LIBRE aunque esté en cooldown: siempre elige una.
+      if (me.hp < 350) type = 'heal';
+      else if (state.battle.rivalState === 'charging') type = 'breaker';
+      else if (foe.hp < 260) type = 'berserker';
+      else type = 'heavy';
+    }
+    else if (round.id === 'strike') {
+      // ⚔️ Tarjeta según criterio; en cooldown no se puede (≠ Escríbelo).
+      if (me.hp < 350 && ready.includes('heal')) type = 'heal';
+      else if (foe.hp < 260 && ready.includes('berserker')) type = 'berserker';
+      else if (state.battle.rivalState === 'charging' && ready.includes('breaker')) type = 'breaker';
+      else type = 'fast';
+    }
+    else if (ready.length && rng() < ({ pairs: 0.45, question: 0.25, listening: 0.25, berserker: 0.45 }[round.id] ?? 0.4)) {
       if (me.hp < 350 && ready.includes('heal')) type = 'heal';
       else if (state.battle.rivalState === 'charging' && ready.includes('breaker')) type = 'breaker';
       else if (foe.hp < 220 && ready.includes('berserker')) type = 'berserker';
@@ -232,7 +408,7 @@ export function simulateBerserkerMatch(policy = 'balanced', seed = 1, skill = 1)
     void readyNow;
     if (type !== 'normal') useAbility(state, type);
     berserkerHit(state, { base: pace.base, type, responseMs: pace.ms / skill,
-      finisher: round.id === 'combo', now });
+      finisher: round.id === 'strike', now });
   }
   return { winner: state.winner, reason: state.finishReason, reachedFinal,
     playerHp: Math.ceil(state.battle.player.hp),

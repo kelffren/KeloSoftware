@@ -2740,15 +2740,16 @@ function screenBerserker() {
     lastMyHp = st.playerHp; lastRivalHp = st.rivalHp;
   };
   Promise.all([
-    fetch('./combat-content.json?v=combat17').then((r) => r.json()),
-    import('./berserker.mjs?v=combat17'),
+    fetch('./combat-content.json?v=combat18').then((r) => r.json()),
+    import('./berserker.mjs?v=combat18'),
   ]).then(([data, mod]) => {
     const host = $('[data-berserker]');
     if (!host) return;
     S.berserkerHandle = mod.mountBerserker(host, {
       corpus: data,
       isSoundEnabled: () => !S.muted,
-      timeScale: Math.min(20, Math.max(1, speed)),
+      timeScale: Math.min(20, Math.max(0.25, speed)),
+      startRound: new URLSearchParams(location.search).get('round'),
       fusion: true,
       onState: paintFusion,
       onExit: () => screenHostForm(),

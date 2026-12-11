@@ -5,26 +5,29 @@ import assert from 'node:assert/strict';
 import {
   BERSERKER_ROUNDS, createBerserkerMatch, currentRound, tickBerserker,
   completeCombination, useAbility, readyAbilities, berserkerHit,
-  simulateBerserker,
+  simulateBerserker, WRITE_TIME_MS, checkWriting, recordWriting,
+  STRIKE_CARDS, STRIKE_TIME_MS,
 } from '../site/academy/time-rush/berserker-engine.mjs';
 
-test('5 asaltos que suman 90 s y rotan solos por reloj', () => {
-  // Rotación del fundador (09:44 ET): habilidades → preguntando →
-  // escuchando → combo → final, con los ejercicios anteriores dentro.
+test('6 asaltos que suman 90 s y rotan solos por reloj', () => {
+  // Rotación del fundador (09:44 + 10:58 ET): habilidades → preguntando
+  // → escuchando → ✍️ escríbelo → combo → final.
   assert.deepEqual(BERSERKER_ROUNDS.map((r) => [r.id, r.seconds]), [
-    ['pairs', 25], ['question', 20], ['listening', 15],
-    ['combo', 20], ['berserker', 10],
+    ['pairs', 20], ['question', 15], ['listening', 15],
+    ['writing', 15], ['strike', 15], ['berserker', 10],
   ]);
   assert.equal(BERSERKER_ROUNDS.reduce((a, r) => a + r.seconds, 0), 90);
   const m = createBerserkerMatch({ seed: 7, now: 0 });
   m.battle.nextRivalAt = 1e12;
   assert.equal(currentRound(m).id, 'pairs');
-  tickBerserker(m, 25001);
+  tickBerserker(m, 20001);
   assert.equal(currentRound(m).id, 'question');
-  tickBerserker(m, 45001);
+  tickBerserker(m, 35001);
   assert.equal(currentRound(m).id, 'listening');
-  tickBerserker(m, 60001);
-  assert.equal(currentRound(m).id, 'combo');
+  tickBerserker(m, 50001);
+  assert.equal(currentRound(m).id, 'writing');
+  tickBerserker(m, 65001);
+  assert.equal(currentRound(m).id, 'strike');
   tickBerserker(m, 80001);
   assert.equal(currentRound(m).id, 'berserker');
   assert.equal(m.battle.config.damageMult, 1.0); // 0.5 ×2
@@ -35,7 +38,7 @@ test('vida y cooldowns se arrastran entre asaltos', () => {
   const m = createBerserkerMatch({ seed: 3, now: 0 });
   m.battle.player.hp = 640; m.battle.nextRivalAt = 1e12;
   useAbility(m, 'berserker'); // cooldown 3
-  tickBerserker(m, 25001);
+  tickBerserker(m, 20001);
   assert.equal(m.battle.player.hp, 640);
   assert.equal(m.cooldowns.berserker, 3);
   completeCombination(m); completeCombination(m);
@@ -54,7 +57,7 @@ test('cooldowns del fundador: berserker 3, curar 2', () => {
 
 test('fin por tiempo: gana quien tenga más vida; empate = muerte súbita', () => {
   const m = createBerserkerMatch({ seed: 5, now: 0 });
-  m.roundIndex = 4; m.roundEndsAt = 1000;
+  m.roundIndex = 5; m.roundEndsAt = 1000;
   m.battle.player.hp = 500; m.battle.rival.hp = 400;
   m.battle.nextRivalAt = 1e12;
   tickBerserker(m, 1001);
@@ -62,7 +65,7 @@ test('fin por tiempo: gana quien tenga más vida; empate = muerte súbita', () =
   assert.equal(m.finishReason, 'time');
 
   const tie = createBerserkerMatch({ seed: 5, now: 0 });
-  tie.roundIndex = 4; tie.roundEndsAt = 1000;
+  tie.roundIndex = 5; tie.roundEndsAt = 1000;
   tie.battle.player.hp = 400; tie.battle.rival.hp = 400;
   tie.battle.nextRivalAt = 1e12;
   tickBerserker(tie, 1001);
@@ -147,7 +150,7 @@ test('la IA entra en Modo Berserker y el botón se desactiva en el asalto final'
   assert.ok(aiEv, 'la IA activó el estado');
   assert.equal(aiEv.endsAt - aiEv.startedAt, 6000);
   const fin = createBerserkerMatch({ seed: 19, now: 0 });
-  fin.roundIndex = 4;
+  fin.roundIndex = 5;
   assert.equal(activateBerserkerMode(fin, 100), null);
 });
 
@@ -183,4 +186,59 @@ test('práctica servidor: botón Modo Berserker 6 s ×2/×2 con cooldown; PvP in
     /cooldown/);
   t = act.berserker.readyAt + 1;
   assert.ok(engine.gamble(room.roomId, room.playerToken, 1).berserker);
+});
+
+test('✍️ Escríbelo: escritura válida, variantes y habilidad libre en cooldown', () => {
+  assert.equal(WRITE_TIME_MS, 10000);
+  assert.ok(checkWriting('house', 'house'));
+  assert.ok(checkWriting('house', '  HOUSE ')); // mayúsculas/espacios
+  assert.ok(checkWriting('house', 'home', ['house', 'home'])); // casa: ambas
+  assert.ok(checkWriting('color', 'colour')); // variante UK
+  assert.ok(!checkWriting('house', 'hous'));
+  assert.ok(!checkWriting('house', ''));
+  // Habilidad en cooldown se puede elegir igual en este asalto y al
+  // acertar entra en su cooldown normal (la recompensa del asalto).
+  const m = createBerserkerMatch({ seed: 21, now: 0 });
+  m.battle.nextRivalAt = 1e12;
+  useAbility(m, 'heavy');
+  assert.equal(m.cooldowns.heavy, 3);
+  assert.ok(!readyAbilities(m).includes('heavy'));
+  const ev = recordWriting(m, { word: 'house', ability: 'heavy',
+    text: ' House ', correct: true, now: 100 });
+  assert.equal(ev.type, 'WRITE_ATTEMPT');
+  assert.equal(ev.text, 'house');
+  completeCombination(m); useAbility(m, 'heavy');
+  assert.equal(m.cooldowns.heavy, 3);
+  const hitEv = berserkerHit(m, { base: 56, type: 'heavy', now: 200 });
+  assert.ok(hitEv.damage > 0);
+});
+
+test('✍️ la IA también escribe: elige habilidad y acierta o falla visible', () => {
+  const m = createBerserkerMatch({ seed: 23, now: 0 });
+  m.battle.nextRivalAt = 1e12;
+  tickBerserker(m, 20001); tickBerserker(m, 35001);
+  tickBerserker(m, 50001); // entra a writing (20+15+15)
+  assert.equal(currentRound(m).id, 'writing');
+  m.battle.rival.hp = 300; // tocada: debe elegir curar
+  const events = tickBerserker(m, 50001 + 5500);
+  const w = events.find((e) => e.kind === 'rival-write');
+  assert.ok(w, 'la IA intentó escribir');
+  assert.equal(w.ability, 'heal');
+  if (w.success) assert.ok(m.battle.rival.hp > 300);
+});
+
+test('⚔️ Elige tu golpe: tarjetas mapeadas, dificultad = precio, IA elige', () => {
+  assert.equal(STRIKE_TIME_MS, 9000);
+  assert.deepEqual(STRIKE_CARDS.map((c) => [c.ability, c.difficulty, c.words]), [
+    ['fast', 'fácil', 3], ['berserker', 'media', 4],
+    ['breaker', 'fácil', 3], ['heal', 'media', 4],
+  ]);
+  const m = createBerserkerMatch({ seed: 29, now: 0, startRound: 'strike' });
+  m.battle.nextRivalAt = 1e12;
+  assert.equal(currentRound(m).id, 'strike');
+  m.battle.rival.hp = 300; // tocada: la IA elige curación
+  const w = tickBerserker(m, 5001).find((e) => e.kind === 'rival-strike');
+  assert.ok(w, 'la IA eligió tarjeta y construyó');
+  assert.equal(w.ability, 'heal');
+  if (w.success) assert.ok(m.battle.rival.hp > 300);
 });

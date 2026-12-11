@@ -313,3 +313,128 @@
   .bk-fusion .bk-mission { padding: 6px 8px 6px 24px; }
   .bk-fusion .bk-mission b { font-size: 13.5px; }
 }
+
+/* ======================================================================
+   ✍️ ESCRÍBELO (fundador 10:58 ET): 4 palabras, habilidad LIBRE aunque
+   esté en cooldown, suena el inglés y se escribe a mano. Teclado
+   PROPIO compacto dentro del layout 100dvh: el teclado nativo de iOS
+   tapa ~40% de la pantalla y empuja la pelea (scroll/viewport roto);
+   este vive en el tablero elástico y todo sigue visible sin scroll.
+   ====================================================================== */
+.bk-write-pick { flex: 1; min-height: 0; display: grid; gap: 8px;
+  grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.bk-fusion .bk-write-word { font-size: clamp(21px, 6vw, 28px);
+  font-weight: 900; border-radius: 18px; }
+.bk-write-free { flex: none; margin: 0; text-align: center;
+  font-size: 13.5px; font-weight: 800; color: #9f1239; }
+.bk-write-head { flex: none; display: flex; align-items: center; gap: 8px; }
+.bk-write-es { font-size: clamp(22px, 6.5vw, 30px); font-weight: 900; }
+.bk-write-listen { flex: none; min-width: 48px; min-height: 48px;
+  border-radius: 14px; border: 2px solid #ddd3bf; background: #fffdf7;
+  font-size: 21px; cursor: pointer; touch-action: manipulation; }
+.bk-write-listen:active { transform: scale(.94); }
+.bk-write-timer { flex: 1; height: 10px; border-radius: 999px;
+  background: #e5e0d5; overflow: hidden; }
+.bk-write-timer i { display: block; height: 100%; width: 100%;
+  border-radius: 999px; transition: width .15s linear; }
+.bk-write-head b { font-variant-numeric: tabular-nums; font-size: 15px;
+  min-width: 34px; text-align: right; }
+.bk-write-abilities { flex: none; display: grid; gap: 7px;
+  grid-template-columns: repeat(4, 1fr); }
+.bk-write-ability { min-height: 52px; display: grid; justify-items: center;
+  align-content: center; gap: 1px; border-radius: 14px; font-size: 21px;
+  border: 2px solid #ddd3bf; background: #fffdf7; color: inherit;
+  cursor: pointer; touch-action: manipulation; padding: 4px 2px; }
+.bk-write-ability small { font-size: 11.5px; font-weight: 900; }
+.bk-write-ability.is-chosen { box-shadow: 0 0 0 3px #1c2430;
+  transform: scale(1.04); }
+.bk-write-typed { flex: none; min-height: 46px; display: flex;
+  align-items: center; justify-content: center; border-radius: 14px;
+  border: 2.5px dashed #c9bfa8; background: #fffdf7;
+  font-size: 26px; font-weight: 900; letter-spacing: .04em; }
+.bk-write-typed.is-ok { border-style: solid; border-color: #16a34a;
+  background: #f0fdf4; color: #15803d; }
+.bk-write-typed.is-bad { border-style: solid; border-color: #dc2626;
+  background: #fef2f2; color: #b91c1c; font-size: 21px; }
+.bk-write-ph { font-size: 16px; font-weight: 700; opacity: .45;
+  letter-spacing: 0; }
+.bk-keyboard { flex: 1; min-height: 0; display: grid; gap: 6px;
+  grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.bk-keyrow { display: flex; gap: 5px; justify-content: center; }
+.bk-key { flex: 1; min-height: 44px; min-width: 0; border-radius: 10px;
+  border: 1.5px solid #ddd3bf; background: #fffdf7; color: inherit;
+  font-size: 17px; font-weight: 800; text-transform: uppercase;
+  cursor: pointer; touch-action: manipulation; padding: 0; }
+.bk-key:active { transform: scale(.93); background: #f3ead8; }
+.bk-keyrow-actions .bk-key-wide { flex: 1; font-size: 20px; }
+.bk-key-hit { flex: 2.4; background: #e11d48; border-color: #9f1239;
+  color: #fff; font-size: 18px; font-weight: 900; text-transform: none; }
+.bk-key-hit:disabled { opacity: .4; }
+@media (max-height: 760px) {
+  .bk-write-word { font-size: clamp(19px, 5.6vw, 24px); }
+  .bk-write-free { font-size: 12px; }
+  .bk-write-es { font-size: clamp(19px, 5.8vw, 24px); }
+  .bk-write-listen { min-width: 44px; min-height: 44px; font-size: 18px; }
+  .bk-write-ability { min-height: 46px; font-size: 18px; }
+  .bk-write-ability small { font-size: 10.5px; }
+  .bk-write-typed { min-height: 40px; font-size: 22px; }
+  .bk-keyboard { gap: 5px; }
+  .bk-key { min-height: 40px; font-size: 15.5px; }
+  .bk-key-hit { font-size: 16px; }
+}
+
+/* Mientras escribes, el tablero manda: ring compacto y filas
+   secundarias ceden para que el teclado quepa sin solaparse. */
+.bk-game:has(.bk-write-head) .bk-banner,
+.bk-game:has(.bk-write-head) [data-bk-rival-cooldowns] { display: none; }
+.pvp-overlay.in-berserker .pvp-battlecard:has(.bk-write-head)
+  .pvp-fusion-stage .pvp-arena { padding: 16px 14px 3px; }
+.pvp-overlay.in-berserker .pvp-battlecard:has(.bk-write-head)
+  .pvp-fusion-stage .pvp-arena.kind-battle .pvp-fighter-body {
+  height: clamp(46px, 7dvh, 64px); }
+@media (max-height: 760px) {
+  .bk-write-ability { min-height: 44px; }
+  .bk-write-typed { min-height: 38px; }
+  .bk-key { min-height: 37px; }
+  .bk-game:has(.bk-write-head) .bk-explain { min-height: 20px; }
+}
+
+/* ⚔️ ELIGE TU GOLPE (fundador 11:06 ET): 4 tarjetas habilidad+frase+
+   efecto; en cooldown apagada con puntitos (≠ Escríbelo). Construir
+   tocando palabras en orden, adjetivo antes del sustantivo. */
+.bk-strike-cards { flex: 1; min-height: 0; display: grid; gap: 8px;
+  grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.bk-strike-card { display: grid; justify-items: center; align-content: center;
+  gap: 3px; border-radius: 18px; border: 2px solid #ddd3bf;
+  background: #fffdf7; color: inherit; cursor: pointer;
+  touch-action: manipulation; padding: 10px 8px; text-align: center; }
+.bk-strike-card:active:not(:disabled) { transform: scale(.96); }
+.bk-strike-card.is-cooldown { opacity: .38; filter: grayscale(.7);
+  cursor: default; }
+.bk-strike-icon { font-size: 30px; line-height: 1; }
+.bk-strike-card b { font-size: 17px; }
+.bk-strike-phrase { font-size: 16px; font-weight: 800; }
+.bk-strike-card small { font-size: 12px; font-weight: 800; opacity: .75; }
+.bk-strike-es { font-size: clamp(19px, 5.8vw, 26px); font-weight: 900; }
+.bk-strike-slots { flex: none; margin: 0; min-height: 48px; display: flex;
+  align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+  border-radius: 14px; border: 2.5px dashed #c9bfa8; background: #fffdf7;
+  font-size: 22px; font-weight: 900; padding: 6px; text-align: center; }
+.bk-strike-slots.is-ok { border-style: solid; border-color: #16a34a;
+  background: #f0fdf4; color: #15803d; }
+.bk-strike-slots.is-bad { border-style: solid; border-color: #dc2626;
+  background: #fef2f2; color: #b91c1c; font-size: 19px; }
+.bk-fusion .bk-strike-bank { grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.bk-fusion .bk-strike-bank .bk-tile { font-size: 18px; }
+@media (max-height: 760px) {
+  .bk-strike-icon { font-size: 24px; }
+  .bk-strike-card b { font-size: 15px; }
+  .bk-strike-phrase { font-size: 14.5px; }
+  .bk-strike-card small { font-size: 11px; }
+  .bk-strike-slots { min-height: 42px; font-size: 19px; }
+}
+.bk-strike-card { min-height: 0; overflow: hidden; gap: 2px; padding: 6px; }
+.bk-strike-icon { font-size: 25px; }
+.bk-strike-card b { font-size: 16px; line-height: 1.15; }
+.bk-strike-phrase { font-size: 15px; line-height: 1.2; }

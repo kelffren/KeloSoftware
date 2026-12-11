@@ -977,6 +977,14 @@ tarjetas, primera jugada guiada. Detalle en el blueprint V4.
 - QA: DOM real Chromium 390×844 los 5 asaltos + resultado/revancha y 375×667/360×740 parejas+combo, capturas revisadas visualmente, sin scroll ni elementos fuera ni errores JS. Tests motor 10/10. Pages `combat17`. PvP oficial/Duelo/Carrera intactos; sigue faltando confirmación hermana + servidor autoritativo.
 - Ledger: `20261211-muse-timerush-berserker-viewport-01`.
 
+## 2026-12-11 — Modo Berserker: ✍️ Escríbelo + ⚔️ Elige tu golpe (Muse)
+- Órdenes fundador 10:58 ET («perfecto, así va perfecto» + 4 palabras, elegir habilidad aunque esté en cooldown, suena el inglés y escribirlo manualmente) y 11:06 ET (4 tarjetas de habilidad con frase/efecto, construir ordenando palabras; dificultad = precio).
+- Rotación vigente 90 s/6 asaltos: ♾️ Parejas 20 → ❓ Preguntando 15 → 👂 Escuchando 15 → ✍️ Escríbelo 15 → ⚔️ Elige tu golpe 15 (sustituye a 🧱 Combo) → 🩸 Final 10. Entrada directa `?berserker=1&round=writing|strike`.
+- ✍️: habilidad LIBRE aunque esté en cooldown (🎁), 10 s/palabra, teclado propio compacto en 100dvh (el nativo tapa ~40% y rompe el viewport), variantes US/UK y traducciones múltiples (casa=house/home) aciertan, fallo/timeout enseña sin bloquear, IA escribe con criterio. Evento `WRITE_ATTEMPT`.
+- ⚔️: tarjetas mapeadas sin habilidades nuevas (⚔️ rápido fácil 3 palabras / 🔥 pesado=🩸 media 4 / 🛡 escudo fácil / ❤️ curación media +60), adjetivo antes del sustantivo, 9 s/frase, cooldown SÍ bloquea tarjeta (contraste con ✍️), IA elige con criterio. Eventos `STRIKE_ATTEMPT`/`RIVAL_STRIKE`.
+- Balance motor real 400/perfil: típico 51,5% gana, 91,8% llega al final. Tests motor 13/13; DOM real 390×844 y 375×667 ambos asaltos, capturas miradas, sin scroll. Pages `combat18`. PvP oficial intacto; falta confirmación hermana + servidor autoritativo.
+- Ledger: `20261211-muse-timerush-berserker-escribelo-01`.
+
 ## 2026-12-11 — KeloTok Ruta KELO Ep.1–8 en el feed (Muse)
 - Tarea diaria del fundador («ve subiendo 10 cada vez que se pueda pero no pierdas los videos», 2026-12-10): subir Ruta KELO Ep.1→70 a YouTube «kelo english» como NO LISTADOS «KeloTok | Ep.n …» en tandas de hasta 10, playlist «KeloTok» PLJQ3HV9xbdYs, y meter los IDs al feed tras cada tanda. Sin verificación única: si pega el límite diario, se espera al día siguiente.
 - Corrida 2026-12-11: hashes de los 70 MP4 verificados contra MANIFIESTO-70.sha256; sin duplicados previos. Subieron Ep.1–8 no listados (Educación, etiqueta kelotok, embed permitido, en playlist: 8→16): Ep.1 c0wYe6XcJrE, Ep.2 w1YgzafGqh4, Ep.3 IyXA7xaO86c, Ep.4 -N08LD4lOo0, Ep.5 ueqGWm9DmNc, Ep.6 sxMFhJoYot8, Ep.7 eXPDlo90ZA4, Ep.8 UmqHviTvDC4. Al adjuntar el Ep.9 YouTube mostró el límite diario de cargas; parada inmediata sin borrador. Acumulado 8/70; próximo Ep.9.
