@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="./pvp.css">
 <link rel="stylesheet" href="./combat.css?v=combat14">
 <link rel="stylesheet" href="./berserker.css?v=combat18">
+<link rel="stylesheet" href="./chat.css">
 </head>
 <body>
 <div class="ap-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -104,7 +105,7 @@
       <span class="tr-buddyline" id="trBuddyLine" hidden></span>
       <div class="tr-multi" id="multi" data-testid="multi">×1</div>
       <div class="tr-hype" id="hype">CALENTANDO</div>
-      <div class="dk-only dk-slot" id="dkSlot" data-testid="slot"><span>7️⃣</span><span>7️⃣</span><span>7️⃣</span></div>
+      <div class="dk-only dk-slot" id="dkSlot" data-testid="slot"><span>🎰</span><span>🎰</span><span>🎰</span></div>
       <div class="dk-only dk-lines" id="dkLines" data-testid="lines" aria-label="Líneas de pago"><i></i><i></i><i></i><i></i><i></i></div>
       <p class="dk-only dk-msg" id="dkMsg" data-testid="dark-msg"></p>
       <div class="tr-meters">
@@ -165,5 +166,9 @@
 </div>
 <script type="module" src="./game.mjs"></script>
 <script type="module" src="./pvp.mjs?v=combat18"></script>
+<script type="module">
+import { initChat } from './chat.mjs';
+initChat();
+</script>
 </body>
 </html>
