@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "seq": 1,
+  "task": "20261211-muse-library-editorial-cache-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "time": "2026-12-11T11:28:11Z",
+  "previous": null,
+  "branch": "agent/muse/library-editorial-cache-01",
+  "base": "a73865bcb3d95c113fddc32f3794593e03da7357",
+  "summary": "Causa raíz de que el fundador no ve el rediseño editorial en iPhone: index.html importa ./entrega.mjs sin query de versión y Safari iOS sirve el JS cacheado (apple-3) aunque la URL lleve ?v=editorial1. Versionar la importación a ./entrega.mjs?v=editorial1 sin tocar diseño, copy ni lógica",
+  "paths": [
+    "site/kelobiblioteca/index.html",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-library-editorial-01/0002"
+  ],
+  "next": "Versionar importación, verificar refs/sintaxis, PR, merge, blobs post-merge y Pages sirviendo importación versionada + editorial-1"
+}
