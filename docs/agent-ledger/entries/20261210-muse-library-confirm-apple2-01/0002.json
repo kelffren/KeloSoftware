@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "seq": 2,
+  "task": "20261210-muse-library-confirm-apple2-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "time": "2026-12-11T04:52:30Z",
+  "previous": "316966cd7b6e39268d2a5506e0267e36e011a0190275f68e2c6494e4fc10bd2a",
+  "branch": "agent/muse/library-confirm-apple2-01",
+  "base": "e44ead74014badfa9c3ae7e1d8d9e830c68bcbf6",
+  "summary": "Confirmación KELO Library v2 premium en PR #245 tras rechazo de la v1: tarjeta oscura verde/dorada, portada protagonista 3D, progreso paso 1/2, botón héroe WhatsApp píldora SVG con respiración y barrido de brillo, bloqueado cristal con candado SVG, desbloqueado héroe dorado; sin emojis ni chips",
+  "paths": [
+    "site/kelobiblioteca/entrega.mjs",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "entrega.mjs commit 7a93e3b: CSS/markup/iconos SVG de confirmación v2 (kelo-library-apple-2), sin tocar formulario/backend/desbloqueo",
+    "PROJECT_MEMORY.md commit a23a6e5: registro de la intervención y del rechazo de la v1",
+    "PR #245 abierto contra main e44ead7; diff limitado a entrega.mjs, PROJECT_MEMORY.md y ledger"
+  ],
+  "undone": [
+    "Diseño v1 del PR #244 (chips PASO dentro de botones, emoji de regalo, tarjeta clara genérica) sustituido por la v2"
+  ],
+  "tests": [
+    {
+      "command": "node --check site/kelobiblioteca/entrega.mjs",
+      "result": "PASS",
+      "evidence": "sintaxis OK sobre el archivo editado"
+    },
+    {
+      "command": "Chromium headless 390x844, estados bloqueado y desbloqueado, arnés con estructura site/ real",
+      "result": "PASS",
+      "evidence": "capturas revisadas visualmente con portada visible: tarjeta oscura, héroe WhatsApp una línea, bloqueado cristal con candado; desbloqueado héroe dorado y WhatsApp confirmado; iterado tras primera captura (texto partido y meta cortada corregidos)"
+    },
+    {
+      "command": "Verificación de portadas site/academy/biblioteca/portada-*.webp en repo y producción",
+      "result": "PASS",
+      "evidence": "3 portadas existen en main (31/35/28 KB) y la URL pública de portada-codigo.webp respondió 200; ruta relativa ../academy/ correcta, sin arreglo necesario"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-library-confirm-apple-01/0002"
+  ],
+  "next": "Merge a main, verificar Pages sirve kelo-library-apple-2 y veredicto del fundador en iPhone"
+}
