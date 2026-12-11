@@ -135,6 +135,8 @@ const P = {
   'medal-gold': `<path d="M17 4l7 12 7-12h8L29 22H19L9 4Z" fill="#2B5EA8" stroke="#0A0F24" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="32" r="11.5" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.4"/><text x="24" y="38.5" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="16" fill="#7A4E0C">1</text>`,
   'medal-silver': `<path d="M17 4l7 12 7-12h8L29 22H19L9 4Z" fill="#5B2A86" stroke="#0A0F24" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="32" r="11.5" fill="url(#k-steel)" stroke="#0A0F24" stroke-width="2.4"/><text x="24" y="38.5" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="16" fill="#33415E">2</text>`,
   'medal-bronze': `<path d="M17 4l7 12 7-12h8L29 22H19L9 4Z" fill="#12805C" stroke="#0A0F24" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="32" r="11.5" fill="#C97B3D" stroke="#0A0F24" stroke-width="2.4"/><circle cx="24" cy="32" r="8" fill="#E09A58"/><text x="24" y="38.5" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="16" fill="#5A3410">3</text>`,
+  bell: `<path d="M24 6a4 4 0 0 1 4 4c6 2 9 7 9 14l2 8H9l2-8c0-7 3-12 9-14a4 4 0 0 1 4-4Z" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 38a6 6 0 0 0 12 0Z" fill="#B97A1E" stroke="#0A0F24" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 16c-2 2-3 5-3 8" fill="none" stroke="#FFF3D0" stroke-width="3" stroke-linecap="round"/>`,
+  compass: `<circle cx="24" cy="24" r="19" fill="#101736" stroke="url(#k-gold)" stroke-width="3.4"/><path d="M31 17 27 27 17 31l4-10Z" fill="url(#k-gold)" stroke="#0A0F24" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="3" fill="#2EE6A8" stroke="#0A0F24" stroke-width="1.8"/><path d="M24 8v4M24 36v4M8 24h4M36 24h4" stroke="#FFD98A" stroke-width="2.6" stroke-linecap="round"/>`,
   dot: `<circle cx="24" cy="24" r="13" fill="currentColor" ${S}/>`,
 };
 
@@ -197,7 +199,15 @@ export function bossSVG(kind = 'generico', cls = '') {
     tormenta: `<rect width="200" height="150" fill="#0A1230"/><path d="M38 74a30 26 0 0 1 8-58 38 30 0 0 1 66-12 34 28 0 0 1 50 20 26 24 0 0 1-8 50Z" fill="#3A4A7E" ${S}/>${eyes(82, 118, 44, '#BFE0FF')}<path d="M76 64c14 8 34 8 48 0l-8 10H84Z" fill="#EAF6FF"/><path d="M104 76 84 112h16l-8 30 34-44H108l12-22Z" fill="url(#k-gold)" ${S}/><g stroke="#BFE0FF" stroke-width="3.6" stroke-linecap="round"><path d="M34 92l-6 14M58 98l-6 14M150 92l-6 14M172 98l-6 14"/></g><path d="M0 150l34-16 30 10 36-18 34 12 32-14 34 16v10H0Z" fill="#EAF6FF" opacity=".92"/>`,
     generico: `<rect width="200" height="150" fill="#17102E"/><circle cx="100" cy="76" r="52" fill="#5B2A86" ${S}/><path d="M62 44c-8-12-8-24-3-34 8 6 13 13 15 22M138 44c8-12 8-24 3-34-8 6-13 13-15 22" fill="#E5484D" ${S}/>${eyes(84, 116, 70)}<path d="M76 98c12 10 36 10 48 0l-8 14h-8l-8-8-8 8h-8Z" fill="#FFF3D0" ${S}/>`,
   };
-  return `<svg class="k-boss-art ${cls}" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${scenes[kind] || scenes.generico}</svg>`;
+  const threat = `<defs><radialGradient id="k-boss-vig" cx=".5" cy=".42" r=".75">
+      <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></radialGradient></defs>
+    <rect width="200" height="150" fill="url(#k-boss-vig)"/>
+    <path d="M6 0l14 26-9 14 16 18M194 0l-12 24 10 16-18 16" fill="none" stroke="#000" stroke-width="3" opacity=".55" stroke-linejoin="round"/>
+    <path d="M0 150c6-22 4-38-4-52 12 8 18 20 20 34 4-14 2-26-4-38 14 12 20 30 20 56Z" fill="#05030F" opacity=".88"/>
+    <path d="M200 150c-6-22-4-38 4-52-12 8-18 20-20 34-4-14-2-26 4-38-14 12-20 30-20 56Z" fill="#05030F" opacity=".88"/>
+    <g fill="#FF9B36"><circle cx="34" cy="118" r="2.2" opacity=".8"/><circle cx="164" cy="104" r="1.8" opacity=".7"/>
+    <circle cx="52" cy="132" r="1.5" opacity=".6"/><circle cx="148" cy="130" r="2.4" opacity=".75"/></g>`;
+  return `<svg class="k-boss-art ${cls}" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${scenes[kind] || scenes.generico}${threat}</svg>`;
 }
 
 /** Arte de lugar de mazmorra (R2): subway|bodega|torre. */

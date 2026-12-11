@@ -14,7 +14,7 @@
 // cada temporizador comprueba que la pantalla sigue viva antes de actuar.
 // ============================================================================
 
-import { icon, bossSVG } from './icons.mjs?v=visual4';
+import { icon, bossSVG } from './icons.mjs?v=visual5';
 
 const BOSS_KIND = (b) => {
   const n = `${b?.name || ''} ${b?.icon || ''}`.toLowerCase();
@@ -270,8 +270,12 @@ export async function screenJefes(ctx) {
         <p class="rpg-hint">Tu inglés pudo con ${esc(boss.name || 'el jefe')}. Así se hace, campeón.</p>
         ${feedback ? feedbackHtml(feedback, { withContinue: false }) : ''}
         ${rewardsHtml(state.rewards)}
-        <button type="button" class="rpg-btn" data-act="back">Volver a los jefes</button>
-        <button type="button" class="rpg-btn secondary" data-act="practice">🎬 QTE de práctica</button>
+        <button type="button" class="rpg-btn" data-act="next-boss">${icon('swords')} Siguiente jefe</button>
+        <div class="k-flow-row">
+          <button type="button" class="rpg-btn secondary" data-kgo="forja">${icon('hammer')} Usar la piedra en la forja</button>
+          <button type="button" class="rpg-btn secondary" data-kgo="mochila">${icon('backpack')} Equipar lo ganado</button>
+        </div>
+        <button type="button" class="rpg-btn secondary" data-act="back">Volver a los jefes</button>
       </section>`;
     } else if (state.finished === 'derrota') {
       body = `<section class="rpg-card f2-result">
@@ -280,6 +284,10 @@ export async function screenJefes(ctx) {
         <p class="rpg-hint">No pasa nada: cada intento te hace más fuerte. Repasa un poco en la Zona de Maestría y vuelve por la revancha, que este jefe ya te tiene miedo.</p>
         ${feedback ? feedbackHtml(feedback, { withContinue: false }) : ''}
         <button type="button" class="rpg-btn" data-act="retry-boss">🔁 Reintentar</button>
+        <div class="k-flow-row">
+          <button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Practicar y volver</button>
+          <button type="button" class="rpg-btn secondary" data-kgo="forja">${icon('hammer')} Mejorar mi equipo</button>
+        </div>
         <button type="button" class="rpg-btn secondary" data-act="back">Volver a los jefes</button>
       </section>`;
     } else if (state.telegraph) {
@@ -646,6 +654,11 @@ export async function screenJefes(ctx) {
         if (boss) await startBoss(boss.unitId);
       } else if (act === 'retry-boss') {
         if (state?.unitId !== undefined) await startBoss(state.unitId);
+      } else if (act === 'next-boss') {
+        clearTimers(); practice = null; closeQte(); state = null;
+        await loadList({ forceList: true });
+        const next = bosses.find((b) => !b.won) || bosses[0];
+        if (next) await startBoss(next.unitId);
       } else if (act === 'back') {
         clearTimers();
         practice = null;

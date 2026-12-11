@@ -9,7 +9,7 @@
 // screenTops(ctx) con ctx = { screen, api, esc, speakEN, toast, goWord }
 // ===========================================================================
 
-import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual4';
+import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual5';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const GEM_SVG = { rubi: 'ruby', zafiro: 'sapphire', esmeralda: 'emerald' };
@@ -142,7 +142,9 @@ export async function screenClan(ctx) {
         <div class="f5-main"><b>${esc(r.name)}</b> <small>${esc(r.qualityName)} · ${esc(r.statName)} · poder ${r.power}</small></div>
         <div class="k-relic-stage" style="--bc:${bc}">
           <div class="k-relic-banner" aria-hidden="true"></div>
-          <div class="k-relic-art q-epico">${icon(RELIC_SVG[r.id] || 'sword')}</div>
+          <div class="k-relic-art q-epico">${['espada','casco','armadura','botas'].includes(r.id)
+          ? `<img class="k-relic-img" src="./assets/reliquias/reliquia-${r.id}.svg" alt="">`
+          : icon(RELIC_SVG[r.id] || 'sword')}</div>
           <div class="k-relic-pedestal" aria-hidden="true"></div>
         </div>
         ${Object.entries(r.paths).map(([path, p], i) => {
@@ -429,6 +431,15 @@ export async function screenCorona(ctx) {
       <p class="rpg-hint">Temporada hasta el ${new Date(r.seasonEndsAt).toLocaleDateString()}: al reiniciar,
       los puntos vuelven a cero y la corona se defiende estudiando. Donado en tu vida: ${icon('coin')} ${r.crownGold}.</p>
     </section>
+    ${r.nextTitle ? `<section class="rpg-card k-crown-routes"><h2>${icon('compass')} Cómo acortar los ${r.nextTitle.pointsLeft} puntos</h2>
+      <div class="k-route"><b>${icon('coin')} Donar oro</b><span>${r.nextTitle.pointsLeft} de oro = ${r.nextTitle.pointsLeft} puntos directos, hoy mismo.</span>
+        <button type="button" class="rpg-btn secondary" id="kRouteGold">Donar ${Math.min(50, r.nextTitle.pointsLeft)} ahora</button></div>
+      <div class="k-route"><b>${icon('word')} Donar palabras</b><span>Suman ×${r.wordBonus} su cotización: una palabra de 20 da 40 puntos. Producirlas es gratis; comprarlas baratas en la plaza, también.</span>
+        <div class="k-flow-row"><button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Producir palabras</button>
+        <button type="button" class="rpg-btn secondary" data-kgo="mercado">${icon('market')} Buscar gangas</button></div></div>
+      <div class="k-route"><b>${icon('boss')} Ganar oro jugando</b><span>Jefes, cofres y ventas en la plaza llenan la bolsa sin gastar un dólar.</span>
+        <button type="button" class="rpg-btn secondary" data-kgo="jefes">${icon('swords')} Ir por un jefe</button></div>
+    </section>` : ''}
     <section class="rpg-card"><h2>${icon('crown')} Donar a la corona</h2>
       <details class="k-how"><summary>¿Cómo funciona la corona?</summary>
       <p class="rpg-hint">El oro da puntos directos. Las palabras dan <b>bonificación ×${r.wordBonus}
@@ -446,6 +457,10 @@ export async function screenCorona(ctx) {
       <div id="f5RoyResults"></div>
       <p class="rpg-hint">Cada donación acerca tu próximo título y sube tu multiplicador de temporada.</p>
     </section>`;
+    root.querySelector('#kRouteGold')?.addEventListener('click', () => {
+      root.querySelector('#f5RoyGold').value = Math.min(50, r.nextTitle?.pointsLeft || 50);
+      root.querySelector('#f5RoyGoldBtn').click();
+    });
     root.querySelector('#f5RoyGoldBtn').addEventListener('click', async () => {
       if (busy) return; busy = true;
       try {

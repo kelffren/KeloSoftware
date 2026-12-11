@@ -6,13 +6,13 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=visual4';
-import { screenJefes } from './boss-ui.mjs?v=visual4';
-import { screenEquipo } from './coop-ui.mjs?v=visual4';
-import { screenMercado } from './market.mjs?v=visual4';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual4';
-import { screenMundo } from './world.mjs?v=visual4';
-import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual4';
+import { screenTablero } from './board.mjs?v=visual5';
+import { screenJefes } from './boss-ui.mjs?v=visual5';
+import { screenEquipo } from './coop-ui.mjs?v=visual5';
+import { screenMercado } from './market.mjs?v=visual5';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual5';
+import { screenMundo } from './world.mjs?v=visual5';
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual5';
 window.__keloIcons={icon,chestSVG,skylineSVG};
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
@@ -70,6 +70,7 @@ async function api(path, { method = 'GET', body } = {}) {
     document.getElementById('persistWarn').hidden = data.persistent;
   }
   paintGold();
+  window.dispatchEvent(new CustomEvent('kelo:api', { detail: { path, profile } }));
   return data;
 }
 
@@ -83,6 +84,7 @@ function toast(msg) {
   el.className = 'rpg-toast';
   el.textContent = msg;
   document.body.appendChild(el);
+  window.dispatchEvent(new CustomEvent('kelo:toast', { detail: { msg } }));
   setTimeout(() => el.remove(), 4200);
 }
 
@@ -94,7 +96,7 @@ const SLOT_ICON = { casco: 'helmet', armadura: 'armor', espada: 'sword', botas: 
 function itemCard(item, { equipped = false, action = '' } = {}) {
   return `<button type="button" class="rpg-item q-${item.quality}${equipped ? ' rpg-equipped' : ''}"
     data-action="${action}" data-item="${item.id}" data-quality="${item.quality}" data-slot="${item.slot}">
-    <span class="ic">${icon(SLOT_ICON[item.slot] || 'sword')}</span>
+    <span class="ic"><img class="k-item-art" src="./assets/equipamiento/${item.slot}-${item.quality.replace('_','-')}.svg" alt="" loading="lazy"></span>
     <h4>${esc(item.name)} <span class="rpg-forge">+${item.forgeLevel}</span></h4>
     <p class="rpg-q" style="color:${item.color}">${esc(item.qualityName)} · ${esc(item.slotName)}</p>
     <p>${icon('heart')} ${item.life} · ${icon('shield')} ${item.defense} · ${icon('star')} ${item.score}</p>
@@ -115,7 +117,7 @@ function screenPersonaje() {
     const it = bySlot[slot];
     if (!it) return '';
     return `<button type="button" class="k-orbit o${i + 1} q-${it.quality}" data-action="go-mochila"
-      aria-label="${esc(it.name)}, ${esc(it.qualityName)}">${icon(SLOT_ICON[slot])}
+      aria-label="${esc(it.name)}, ${esc(it.qualityName)}"><img class="k-orbit-art" src="./assets/equipamiento/${slot}-${it.quality.replace('_','-')}.svg" alt="">
       ${it.forgeLevel ? `<span class="k-forge-badge">+${it.forgeLevel}</span>` : ''}
       <small>${esc(it.slotName)}</small></button>`;
   }).join('');
@@ -333,6 +335,10 @@ async function screenPalabra() {
         <i style="width:${Math.min(100, progress.points)}%"></i></div>
       <b>${Math.min(100, progress.points)}/100</b></div>
     <p class="rpg-hint">Desbloquea <b>${esc(progress.attributeName)}</b> nivel ${progress.unlockLevel}/4${progress.nextUnlockAt ? ` · próximo desbloqueo a los ${progress.nextUnlockAt} puntos` : ' · ¡desbloqueo completo!'}</p>
+    <div class="k-flow-row">
+      <button type="button" class="rpg-btn secondary" data-action="sell-word" data-rank="${word.rank}">${icon('market')} Vender en el mercado</button>
+      <button type="button" class="rpg-btn secondary" data-action="donate-word">${icon('banner')} Donar a mi clan</button>
+    </div>
     <div id="exerciseZone">
       <button type="button" class="rpg-btn" data-action="exercise">${icon('target')} Practicar «${esc(word.word)}»</button>
     </div>
@@ -371,6 +377,12 @@ async function answerExercise(value, btn) {
          <b>${esc(r.reteach.word)}</b> (${esc(r.reteach.phonetic)}) = ${esc(r.reteach.meaning)}.<br>
          «${esc(r.reteach.phrase)}» — ${esc(r.reteach.phraseEs)}<br>
          Bajamos un escalón para afianzarla: la próxima sale.</div>`;
+    if (r.correct && r.production?.produced) {
+      fb.innerHTML += `<div class="k-flow-row">
+        <button type="button" class="rpg-btn" data-action="sell-word" data-rank="${masteryWord}">${icon('market')} Vender mi unidad</button>
+        <button type="button" class="rpg-btn secondary" data-action="donate-word">${icon('banner')} Donarla al clan</button></div>`;
+      window.dispatchEvent(new CustomEvent('kelo:produced', { detail: { rank: masteryWord, produced: r.production.produced } }));
+    }
     fb.innerHTML += '<button type="button" class="rpg-btn" data-action="exercise">Siguiente ejercicio</button>';
     exercise = null;
   } catch (e) {
@@ -400,6 +412,7 @@ const SCREENS = {
 
 async function paint() {
   tabsEl.hidden = !profile;
+  window.dispatchEvent(new CustomEvent('kelo:screen', { detail: { tab, profile } }));
   tabsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   if (!profile) return screenCrear();
   await (SCREENS[tab] || screenPersonaje)();
@@ -458,7 +471,11 @@ document.addEventListener('click', async (e) => {
         zone.innerHTML = `<div class="k-compare">${itemCard(current, { equipped: true })}
           <span class="k-vs">VS<br>${d(item.score, current.score)}</span>${itemCard(item)}</div>
           <p class="rpg-hint">Vida ${d(item.life, current.life)} · Defensa ${d(item.defense, current.defense)} · Poder ${d(item.score, current.score)}</p>
-          <button type="button" class="rpg-btn" data-action="equip" data-item="${item.id}">${icon('swords')} Equipar ${esc(item.name)}</button>`;
+          <button type="button" class="rpg-btn" data-action="equip" data-item="${item.id}">${icon('swords')} Equipar ${esc(item.name)}</button>
+          <div class="k-flow-row">
+            <button type="button" class="rpg-btn secondary" data-action="go-forja">${icon('hammer')} Forjar esta pieza</button>
+            <button type="button" class="rpg-btn secondary" data-action="go-jefes">${icon('boss')} Probarla con un jefe</button>
+          </div>`;
         zone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } else if (zone) {
         zone.innerHTML = `<p class="rpg-hint">${icon('check')} Ya llevas puesta esta pieza.</p>`;
@@ -503,6 +520,16 @@ document.addEventListener('click', async (e) => {
       tab = 'clan'; await paint();
     } else if (action === 'go-corona') {
       tab = 'corona'; await paint();
+    } else if (action === 'go-forja') {
+      tab = 'forja'; await paint();
+    } else if (action === 'go-tienda') {
+      tab = 'tienda'; await paint();
+    } else if (action === 'go-mochila') {
+      tab = 'mochila'; await paint();
+    } else if (action === 'sell-word') {
+      window.__keloVisual?.sellWord?.(Number(btn.dataset.rank));
+    } else if (action === 'donate-word') {
+      window.__keloVisual?.goTab?.('clan', { scrollText: 'Tesoro y donaciones' });
     } else if (action === 'word') {
       masteryWord = Number(btn.dataset.rank);
       const data = await api(`/rpg-api/mastery/${masteryWord}`);
@@ -527,6 +554,17 @@ document.addEventListener('click', async (e) => {
     toast(err.message);
   }
 });
+
+// Puente para la capa visual R4 (HUD/misiones/avisos): solo lectura del
+// perfil ya cargado + navegación por pestañas existentes. Sin mecánicas.
+window.__keloRpg = {
+  get profile() { return profile; },
+  get tab() { return tab; },
+  api,
+  toast,
+  goTab: async (next) => { tab = next; masteryWord = null; await paint(); },
+  goWord: async (rank) => { tab = 'maestria'; masteryWord = Number(rank); await paint(); },
+};
 
 (async () => {
   try {

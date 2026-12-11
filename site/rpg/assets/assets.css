@@ -1,0 +1,125 @@
+/* KELO RPG — assets MMORPG v2 (ronda de corrección tras veredicto experto 7,6/10)
+   Rutas relativas a site/rpg/assets/. Identidad: NYC nocturno, verde KELO y oro.
+   Oro solo recompensa/CTA principal · verde progreso/aprender · rojo peligro. */
+
+/* ============ BOTONES nine-slice (slice 34, esquinas fijas) ============
+   Desactivado = color propio desaturado (oro apagado / verde grisáceo /
+   rojo ladrillo / cromo gris) con texto legible por variante. */
+.kbtn{position:relative;border:0;background:none;min-height:56px;padding:14px 44px;
+ font:800 17px/1 system-ui;color:#101A33;cursor:pointer;
+ border-image-source:url(botones/btn-cromo-normal.svg);border-image-slice:34 fill;border-image-width:28px}
+.kbtn:active{border-image-source:url(botones/btn-cromo-presionado.svg);transform:translateY(2px)}
+.kbtn:disabled{border-image-source:url(botones/btn-cromo-desactivado.svg);color:#3E4A5E;cursor:default;transform:none}
+.kbtn-oro{border-image-source:url(botones/btn-oro-normal.svg);color:#3A2404}
+.kbtn-oro:active{border-image-source:url(botones/btn-oro-presionado.svg)}
+.kbtn-oro:disabled{border-image-source:url(botones/btn-oro-desactivado.svg);color:#4A3812}
+.kbtn-verde{border-image-source:url(botones/btn-verde-normal.svg);color:#04231A}
+.kbtn-verde:active{border-image-source:url(botones/btn-verde-presionado.svg)}
+.kbtn-verde:disabled{border-image-source:url(botones/btn-verde-desactivado.svg);color:#1E3329}
+.kbtn-peligro{border-image-source:url(botones/btn-peligro-normal.svg);color:#FFF3EA}
+.kbtn-peligro:active{border-image-source:url(botones/btn-peligro-presionado.svg)}
+.kbtn-peligro:disabled{border-image-source:url(botones/btn-peligro-desactivado.svg);color:#FFF0E6}
+
+/* ============ BOTONES REDONDOS con cavidad para icono ============
+   Uso: <button class="kbtn-r kbtn-r-oro"><img class="kico-32" src="iconos/..."></button>
+   La cavidad hundida central aloja el icono; presionado hunde y oscurece. */
+.kbtn-r{position:relative;width:64px;height:64px;border:0;padding:0;background:none;cursor:pointer;
+ display:grid;place-items:center}
+.kbtn-r::before{content:"";position:absolute;inset:0;background-size:100% 100%;
+ background-image:url(botones/btn-redondo-cromo-normal.svg)}
+.kbtn-r:active{transform:translateY(2px)}
+.kbtn-r:active::before{background-image:url(botones/btn-redondo-cromo-presionado.svg)}
+.kbtn-r:disabled{cursor:default;transform:none}
+.kbtn-r:disabled::before{background-image:url(botones/btn-redondo-cromo-desactivado.svg)}
+.kbtn-r:disabled img{opacity:.45;filter:grayscale(.7)}
+.kbtn-r-oro::before{background-image:url(botones/btn-redondo-oro-normal.svg)}
+.kbtn-r-oro:active::before{background-image:url(botones/btn-redondo-oro-presionado.svg)}
+.kbtn-r-oro:disabled::before{background-image:url(botones/btn-redondo-oro-desactivado.svg)}
+.kbtn-r-verde::before{background-image:url(botones/btn-redondo-verde-normal.svg)}
+.kbtn-r-verde:active::before{background-image:url(botones/btn-redondo-verde-presionado.svg)}
+.kbtn-r-verde:disabled::before{background-image:url(botones/btn-redondo-verde-desactivado.svg)}
+.kbtn-r-peligro::before{background-image:url(botones/btn-redondo-peligro-normal.svg)}
+.kbtn-r-peligro:active::before{background-image:url(botones/btn-redondo-peligro-presionado.svg)}
+.kbtn-r-peligro:disabled::before{background-image:url(botones/btn-redondo-peligro-desactivado.svg)}
+.kbtn-r img{position:relative;z-index:1}
+
+/* ============ MARCOS nine-slice (panel/modal slice 48, retrato 40, ítem 44) ============
+   Interior con viñeta y textura sutil ya en el SVG. Probados en proporciones
+   extremas en hoja-de-contacto-v2.png (botón muy ancho, modal muy alto). */
+.kpanel{border-image-source:url(marcos/marco-panel.svg);border-image-slice:48 fill;border-image-width:36px;padding:34px}
+.kmodal{border-image-source:url(marcos/marco-modal.svg);border-image-slice:48 fill;border-image-width:36px;padding:34px}
+.kretrato{border-image-source:url(marcos/marco-retrato.svg);border-image-slice:40 fill;border-image-width:30px;padding:26px}
+.kpergamino{border-image-source:url(marcos/marco-pergamino.svg);border-image-slice:48 fill;border-image-width:36px;padding:34px;color:#3A2A14}
+.kitem{border-image-source:url(marcos/marco-item-comun.svg);border-image-slice:44 fill;border-image-width:30px;padding:22px}
+.kitem-poco-comun{border-image-source:url(marcos/marco-item-poco-comun.svg)}
+.kitem-raro{border-image-source:url(marcos/marco-item-raro.svg)}
+.kitem-epico{border-image-source:url(marcos/marco-item-epico.svg);
+ box-shadow:0 0 18px rgba(166,77,255,.45)}
+.kitem-legendario{border-image-source:url(marcos/marco-item-legendario.svg);
+ box-shadow:0 0 20px rgba(245,181,68,.5)}
+.kitem-mitico{border-image-source:url(marcos/marco-item-mitico.svg);
+ box-shadow:0 0 24px rgba(180,90,255,.55),0 0 12px rgba(46,230,168,.4);
+ animation:kmitico 3.2s ease-in-out infinite alternate}
+@keyframes kmitico{from{filter:hue-rotate(-14deg) brightness(1)}to{filter:hue-rotate(18deg) brightness(1.12)}}
+.kseparador{width:100%;height:24px;object-fit:contain}
+
+/* ============ BARRAS COMO SISTEMA: pista vacía + relleno recortable ============
+   <div class="kbarra kbarra-vida" style="--p:65%">
+     <img class="kbarra-pista" src="marcos/barra-vida-pista.svg">
+     <img class="kbarra-relleno" src="marcos/barra-vida-relleno.svg">
+   </div>
+   El relleno se recorta con clip-path (sin deformar el degradado) según --p.
+   La gema de la pista coincide con el color de la barra. */
+.kbarra{position:relative;width:100%;aspect-ratio:360/72}
+.kbarra img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kbarra-relleno{clip-path:inset(0 calc(100% - var(--p,100%)) 0 0);
+ transition:clip-path .45s ease}
+.kbarra-energia .kbarra-pista{content:url(marcos/barra-energia-pista.svg)}
+.kbarra-energia .kbarra-relleno{content:url(marcos/barra-energia-relleno.svg)}
+.kbarra-xp .kbarra-pista{content:url(marcos/barra-xp-pista.svg)}
+.kbarra-xp .kbarra-relleno{content:url(marcos/barra-xp-relleno.svg)}
+.kbarra-peligro .kbarra-pista{content:url(marcos/barra-peligro-pista.svg)}
+.kbarra-peligro .kbarra-relleno{content:url(marcos/barra-peligro-relleno.svg)}
+
+/* ============ MEDALLONES / ESTANDARTES ============ */
+.kmedallon{width:72px;height:72px;object-fit:contain}
+.kmedallon-lg{width:112px;height:112px;object-fit:contain}
+.kestandarte{width:96px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.kestandarte-lg{width:144px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+
+/* ============ ICONOS por tamaño ============
+   Navegación mínimo 28-32px; a 24px usar variantes -24 donde existen
+   (nav-clan-24, nav-mercado-24, nav-heroe-24) o iconos de silueta fuerte. */
+.kico-24{width:24px;height:24px;object-fit:contain}
+.kico-32{width:32px;height:32px;object-fit:contain}
+.kico-48{width:48px;height:48px;object-fit:contain}
+.kico-72{width:72px;height:72px;object-fit:contain}
+.kico-96{width:96px;height:96px;object-fit:contain}
+
+/* ============ TEXTURAS tileables de panel (256px, con viñeta propia) ============ */
+.ktex-piedra{background:url(paneles/textura-piedra.svg) repeat;background-size:256px}
+.ktex-metal{background:url(paneles/textura-metal.svg) repeat;background-size:256px}
+.ktex-cristal{background:url(paneles/textura-cristal.svg) repeat;background-size:256px}
+.ktex-pergamino{background:url(paneles/textura-pergamino.svg) repeat;background-size:256px}
+.ktex-verde{background:url(paneles/textura-verde-casa.svg) repeat;background-size:256px}
+
+/* ============ FONDOS / ESCENAS pintadas ============
+   Siempre con velo oscuro bajo la UI; nunca texto directo sobre la pintura.
+   escena-mapa-mundo.webp = territorio pintado SIN nodos: nodos/rutas/corona
+   son capa UI del constructor encima. escena-heroe-nyc: pedestal y centro
+   despejados para Kelffren (cara libre). */
+.kfondo{position:absolute;inset:0;background-size:cover;background-position:center}
+.kfondo-heroe{background-image:url(fondos/escena-heroe-nyc.webp)}
+.kfondo-clan{background-image:url(fondos/escena-sala-clan.webp)}
+.kfondo-salon{background-image:url(fondos/escena-salon-noble.webp)}
+.kfondo-mapa{background-image:url(fondos/escena-mapa-mundo.webp)}
+.kfondo-forja{background-image:url(fondos/escena-forja.webp)}
+.kfondo-jefe{background-image:url(fondos/escena-jefe-mazmorra.webp)}
+.kfondo-mercado{background-image:url(fondos/escena-mercado-plaza.webp)}
+.kfondo-constelacion{background-image:url(fondos/escena-tablero-constelacion.svg)}
+.kvelo{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,rgba(5,8,28,.55),transparent 22%,transparent 62%,rgba(5,8,28,.78))}
+
+/* ============ COFRE / RELIQUIAS ============ */
+.kcofre{width:192px;object-fit:contain}
+.kreliquia{width:128px;object-fit:contain}

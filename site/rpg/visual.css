@@ -1210,3 +1210,478 @@ body.k-toast-on .rpg-card{scroll-margin-top:306px}
 .f5-relic .f5-main small{display:block;margin-top:3px}
 .k-relic-stage{margin-top:4px}
 .k-relic-banner{top:10px}
+
+/* ==========================================================================
+   RONDA 4 — HUD permanente, hotbar, rastreador, avisos/misiones/crónicas/
+   minimapa, marcos ornamentales y materiales profundos. Lenguaje MMORPG
+   clásico (marco dorado, ranuras, pergamino) con identidad KELO.
+   Assets del artista: variables --asset-* (fallback CSS/SVG de la casa,
+   sin 404); al integrar en R5 basta apuntarlas a site/rpg/assets/.
+   ========================================================================== */
+:root{
+  --asset-frame:none; --asset-panel:none; --asset-btn-gold:none;
+  --asset-btn-glass:none; --asset-slot:none;
+  --gold-line:linear-gradient(180deg,#FFE3A3,#F5B544 48%,#9A6414);
+  --stone:linear-gradient(165deg,rgba(52,64,110,.55),rgba(10,15,38,.94) 58%),
+    repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px);
+  --metal:linear-gradient(180deg,rgba(120,140,190,.28),rgba(16,23,54,.92) 46%,rgba(6,9,24,.97));
+  --crystal:linear-gradient(155deg,rgba(140,180,255,.20),rgba(16,23,54,.88) 52%,rgba(8,12,30,.96));
+}
+html{scroll-padding-top:196px;scroll-padding-bottom:238px}
+.rpg{padding-top:0;padding-bottom:150px}
+body.has-sub .rpg{padding-bottom:212px}
+body.k-hud-on .rpg{padding-top:6px}
+
+/* Marco ornamental dorado con esquinas (tarjetas, hojas, HUD) */
+.rpg-card,.f2-ficha{
+  background-image:var(--asset-panel),var(--stone);
+  border:1px solid rgba(245,181,68,.34);border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,227,163,.16),inset 0 0 0 1px rgba(7,11,28,.85),
+    inset 0 -18px 34px rgba(0,0,0,.42),0 16px 36px rgba(0,0,0,.45);
+  position:relative;
+}
+.rpg-card::before{content:"";position:absolute;inset:5px;border-radius:13px;pointer-events:none;
+  border:1px solid rgba(245,181,68,.16)}
+.rpg-card h2{position:relative;padding-bottom:7px}
+.rpg-card h2::after{content:"";position:absolute;left:0;bottom:0;width:74px;height:3px;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold),transparent)}
+.rpg-btn{background-image:var(--asset-btn-gold),linear-gradient(180deg,#FFE3A3,#F5B544 52%,#DE9426);
+  border:1px solid rgba(122,78,12,.85);border-radius:14px;
+  box-shadow:0 4px 0 #7A4E0C,0 12px 26px rgba(245,181,68,.22),inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -8px 14px rgba(154,100,20,.45)}
+.rpg-btn.secondary{background-image:var(--asset-btn-glass),var(--metal);
+  border:1px solid rgba(160,180,255,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -10px 18px rgba(0,0,0,.5),0 8px 20px rgba(0,0,0,.4)}
+.rpg-btn:active{transform:translateY(2px)}
+.k-flow-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.k-flow-row .rpg-btn{margin:0;min-height:52px;font-size:14px;padding:10px 8px;line-height:1.25}
+
+/* ---------- Cabecera = HUD permanente ---------- */
+.rpg-top{position:sticky;top:0;z-index:45;flex-wrap:wrap;gap:6px;
+  margin:0 -14px;padding:8px 12px 7px;
+  background:linear-gradient(180deg,rgba(10,16,40,.97),rgba(8,12,30,.92));
+  border-bottom:2px solid transparent;
+  border-image:linear-gradient(90deg,transparent,#F5B544 22%,#FFE3A3 50%,#F5B544 78%,transparent) 1;
+  box-shadow:0 14px 34px rgba(0,0,0,.55);backdrop-filter:blur(14px)}
+body.k-hud-on .rpg-brand,body.k-hud-on .rpg-gold{display:none}
+body.k-hud-on .rpg-back{font-size:0;min-height:44px;width:30px;justify-content:center}
+body.k-hud-on .rpg-back::before{content:"‹";font-size:26px;line-height:1;color:var(--gold2)}
+.k-hud{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0}
+.k-hud[hidden],.k-tracker[hidden]{display:none!important}
+.k-hud-portrait{position:relative;flex:0 0 auto;width:56px;height:56px;padding:0;cursor:pointer;
+  border-radius:14px;border:2px solid transparent;
+  background:linear-gradient(#101736,#101736) padding-box,var(--gold-line) border-box;
+  box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 0 18px rgba(245,181,68,.25);overflow:visible}
+.k-hud-portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;border-radius:12px;display:block}
+.k-hud-lvl{position:absolute;right:-7px;bottom:-7px;min-width:24px;height:24px;padding:0 5px;
+  display:grid;place-items:center;border-radius:8px;font-size:13px;font-weight:900;color:#2A1B02;
+  background:linear-gradient(180deg,#FFE3A3,#F5B544);border:1.5px solid #7A4E0C;
+  box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.k-hud-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.k-hud-name{display:flex;align-items:baseline;gap:7px;min-width:0;white-space:nowrap}
+.k-hud-name b{font-size:16.5px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
+.k-hud-name span{font-size:12px;font-weight:800;color:var(--gold2);overflow:hidden;text-overflow:ellipsis}
+.k-hud-bar{position:relative;height:17px;border-radius:6px;overflow:hidden;
+  background:linear-gradient(180deg,#05081A,#0B1230);border:1px solid rgba(160,180,255,.4);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.8)}
+.k-hud-bar i{display:block;height:100%;border-radius:5px;transition:width .7s ease;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.35)}
+.k-hud-bar.hp i{background:linear-gradient(180deg,#7CF5C8,#1FA873 55%,#0E5A3C)}
+.k-hud-bar.xp i{background:linear-gradient(180deg,#BFE0FF,#3E8FE0 55%,#1D4E8F)}
+.k-hud-bar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;
+  font-style:normal;font-size:12px;font-weight:900;color:#FFF;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);
+  font-variant-numeric:tabular-nums}
+.k-hud-bar em .k-ic{width:14px;height:14px}
+.k-hud-res{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:0 0 auto}
+.k-hud-chip{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:2px 9px 2px 5px;
+  border-radius:8px;cursor:pointer;font:inherit;color:var(--txt);font-size:13px;
+  background:var(--metal);border:1px solid rgba(245,181,68,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 5px 12px rgba(0,0,0,.4)}
+.k-hud-chip .k-ic{width:18px;height:18px}
+.k-hud-chip b{font-variant-numeric:tabular-nums}
+.k-hud-chip.gold{border-color:rgba(245,181,68,.75);color:var(--gold2)}
+.k-hud-bell{position:relative;flex:0 0 auto;width:46px;height:46px;border-radius:13px;cursor:pointer;
+  display:grid;place-items:center;color:var(--gold2);
+  background:var(--metal);border:1.5px solid rgba(245,181,68,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 18px rgba(0,0,0,.45)}
+.k-hud-bell .k-ic{width:25px;height:25px}
+.k-badge{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;padding:0 5px;z-index:3;
+  display:grid;place-items:center;border-radius:99px;font-size:12px;font-weight:900;color:#FFF;
+  background:linear-gradient(180deg,#FF7A7A,#D92B2B);border:1.5px solid #5E0D0D;
+  box-shadow:0 4px 12px rgba(217,43,43,.55)}
+.k-nav button .k-badge{top:1px;right:calc(50% - 24px)}
+.k-hotbar button .k-badge{top:-5px;right:2px}
+
+/* Rastreador de objetivo */
+.k-tracker{position:sticky;top:79px;z-index:44;width:100%;display:flex;align-items:center;gap:10px;
+  text-align:left;cursor:pointer;font:inherit;color:var(--txt);margin:8px 0 12px;padding:9px 12px;
+  border-radius:15px;border:1.5px solid rgba(46,230,168,.55);
+  background:linear-gradient(120deg,rgba(18,64,46,.88),rgba(12,18,48,.96) 62%);
+  box-shadow:0 12px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(124,245,200,.3)}
+.k-tracker.tone-gold{border-color:rgba(245,181,68,.75);
+  background:linear-gradient(120deg,rgba(90,58,10,.88),rgba(12,18,48,.96) 62%)}
+.k-tracker.tone-danger{border-color:rgba(255,90,90,.85);
+  background:linear-gradient(120deg,rgba(94,13,13,.92),rgba(12,18,48,.96) 62%);
+  animation:k-tracker-alarm 1.8s ease-in-out infinite}
+@keyframes k-tracker-alarm{0%,100%{box-shadow:0 12px 28px rgba(0,0,0,.5)}50%{box-shadow:0 12px 34px rgba(217,43,43,.55)}}
+.k-tracker-ic{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
+  background:rgba(7,11,28,.72);border:1px solid rgba(245,181,68,.5)}
+.k-tracker-ic .k-ic{width:27px;height:27px}
+.k-tracker-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.k-tracker-tx small{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.k-tracker.tone-gold .k-tracker-tx small{color:var(--gold2)}
+.k-tracker.tone-danger .k-tracker-tx small{color:#FF9DB0}
+.k-tracker-tx b{font-size:15.5px}
+.k-tracker-tx span{font-size:13px;color:var(--mut)}
+.k-tracker-go{flex:0 0 auto;font-weight:900;color:var(--gold2);font-size:15px}
+
+/* ---------- Dock: subnav + hotbar + destinos en marco de juego ---------- */
+.k-dock{border-top:2px solid transparent;
+  border-image:linear-gradient(90deg,transparent,#F5B544 20%,#FFE3A3 50%,#F5B544 80%,transparent) 1;
+  background:linear-gradient(180deg,rgba(24,34,78,.97),rgba(6,9,24,.99))}
+.k-hotbar{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:6px 8px 0}
+.k-hotbar button{position:relative;min-height:52px;cursor:pointer;font:inherit;color:var(--txt);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:12px;font-weight:800;border-radius:12px;
+  background-image:var(--asset-slot),linear-gradient(180deg,rgba(70,88,150,.5),rgba(10,16,40,.95));
+  border:1.5px solid rgba(245,181,68,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -9px 16px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.4)}
+.k-hotbar button .k-ic{width:24px;height:24px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.k-hotbar button:active{transform:translateY(1px);border-color:var(--gold)}
+.k-subnav button{border:1px solid rgba(160,180,255,.22);background:rgba(10,16,40,.66)}
+.k-nav button.on::before{border:1.5px solid rgba(245,181,68,.65);
+  background:radial-gradient(75% 95% at 50% 18%,rgba(245,181,68,.34),rgba(245,181,68,.06) 72%)}
+.rpg-toast{bottom:238px}
+body:not(.has-sub) .rpg-toast{bottom:170px}
+
+/* ---------- Hojas del juego (avisos/misiones/crónicas/minimapa) ---------- */
+.k-game-sheet-back{position:fixed;inset:0;z-index:68;background:rgba(3,5,14,.78);
+  display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.k-game-sheet{width:min(520px,100vw);max-height:84dvh;display:flex;flex-direction:column;
+  border-radius:22px 22px 0 0;border:2px solid rgba(245,181,68,.55);border-bottom:0;
+  background-image:var(--asset-panel),linear-gradient(180deg,#1A2450,#0A102E 70%);
+  box-shadow:0 -24px 70px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,227,163,.3);
+  animation:k-rise .32s ease}
+.k-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:16px 18px 10px;border-bottom:1px solid rgba(245,181,68,.3)}
+.k-sheet-head h2{margin:0;font-size:20px;display:flex;align-items:center;gap:9px}
+.k-sheet-head h2 .k-ic{width:27px;height:27px}
+.k-sheet-close{width:44px;height:44px;flex:0 0 auto;border-radius:12px;cursor:pointer;font:inherit;
+  font-size:17px;font-weight:900;color:var(--gold2);background:var(--metal);
+  border:1.5px solid rgba(245,181,68,.5)}
+.k-sheet-body{overflow-y:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+.k-sheet-sub{font-size:13px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--gold2);margin:16px 0 9px;line-height:1.45}
+.k-sheet-sub:first-child{margin-top:0}
+.k-notice,.k-quest{width:100%;display:flex;align-items:center;gap:11px;text-align:left;cursor:pointer;
+  font:inherit;color:var(--txt);margin:0 0 9px;padding:12px;border-radius:15px;min-height:64px;
+  background:var(--crystal);border:1px solid rgba(160,180,255,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 9px 22px rgba(0,0,0,.38)}
+.k-notice.tone-gold{border-color:rgba(245,181,68,.7)}
+.k-notice.tone-danger{border-color:rgba(255,90,90,.8);
+  background:linear-gradient(120deg,rgba(94,13,13,.75),rgba(12,18,48,.95) 65%)}
+.k-quest.done{border-color:rgba(46,230,168,.7);opacity:.92}
+.k-notice-ic{flex:0 0 auto;width:46px;height:46px;display:grid;place-items:center;border-radius:12px;
+  background:rgba(7,11,28,.75);border:1px solid rgba(245,181,68,.45)}
+.k-notice-ic .k-ic{width:28px;height:28px}
+.k-notice-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.32}
+.k-notice-tx b{font-size:15px}
+.k-notice-tx>span{font-size:13.5px;color:var(--mut)}
+.k-notice-go{flex:0 0 auto;font-weight:900;color:var(--gold2)}
+.k-quest-bar{display:block;height:9px;border-radius:99px;overflow:hidden;margin-top:5px;
+  background:rgba(4,7,18,.85);border:1px solid rgba(160,180,255,.35)}
+.k-quest-bar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--green),var(--gold2));box-shadow:0 0 10px rgba(46,230,168,.5)}
+.k-quest-n{flex:0 0 auto;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold2)}
+
+/* Minimapa */
+.k-minimap{display:grid;gap:4px;padding:10px;border-radius:16px;margin:10px 0;
+  background:radial-gradient(420px 300px at 30% 20%,rgba(46,230,168,.14),transparent 60%),
+    linear-gradient(170deg,#101A44,#070B1C);
+  border:1.5px solid rgba(245,181,68,.45);box-shadow:inset 0 0 34px rgba(0,0,0,.65)}
+.k-mini-cell{position:relative;min-height:44px;border-radius:9px;cursor:pointer;padding:0;
+  display:grid;place-items:center;color:var(--gold2);
+  background:linear-gradient(170deg,rgba(43,58,110,.9),rgba(12,18,48,.95));
+  border:1px solid rgba(160,180,255,.35);overflow:hidden}
+.k-mini-cell .k-ic{width:20px;height:20px}
+.k-mini-cell i{position:absolute;left:4px;right:auto;bottom:4px;height:4px;max-width:calc(100% - 8px);
+  border-radius:99px;background:var(--green)}
+.k-mini-cell.mine{background:linear-gradient(170deg,rgba(18,90,60,.95),rgba(8,36,26,.97));border-color:rgba(46,230,168,.8)}
+.k-mini-cell.ally{background:linear-gradient(170deg,rgba(30,70,140,.95),rgba(10,26,64,.97));border-color:rgba(62,143,224,.8)}
+.k-mini-cell.enemy{background:linear-gradient(170deg,rgba(120,26,46,.95),rgba(44,8,20,.97));border-color:rgba(255,90,90,.65)}
+.k-mini-cell.enemy i{background:#FF7A7A}
+.k-mini-cell.attacked{animation:k-tracker-alarm 1.5s ease-in-out infinite;border-color:#FF5A5A}
+.k-map-tools{display:flex;gap:6px;margin:10px 0 8px}
+.k-map-tools button{flex:1;min-height:44px;cursor:pointer;font:inherit;font-weight:850;font-size:13.5px;
+  color:var(--mut);border-radius:11px;background:var(--metal);border:1px solid rgba(160,180,255,.35)}
+.k-map-tools button.on{color:#2A1B02;background:linear-gradient(180deg,#FFE3A3,#F5B544);border-color:#7A4E0C}
+.k-map-scroll{overflow:auto;border-radius:20px;scrollbar-width:thin}
+.k-map-scroll .f6-map{min-width:100%}
+.f6-cell.attacked{border-color:#FF5A5A!important;animation:k-tracker-alarm 1.5s ease-in-out infinite}
+.f6-map{background:radial-gradient(460px 320px at 26% 16%,rgba(46,230,168,.16),transparent 58%),
+  radial-gradient(420px 320px at 82% 30%,rgba(255,90,90,.14),transparent 58%),
+  linear-gradient(170deg,#121C48,#070B1C);border:1.5px solid rgba(245,181,68,.5);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
+.f6-cell{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -10px 16px rgba(0,0,0,.5),0 6px 14px rgba(0,0,0,.4)}
+
+/* Banner de flujo y de necesidad */
+.k-flow-banner{position:fixed;left:50%;transform:translateX(-50%);z-index:64;
+  bottom:calc(214px + env(safe-area-inset-bottom));width:min(492px,calc(100vw - 24px));
+  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;
+  background:linear-gradient(120deg,rgba(90,58,10,.95),rgba(12,18,48,.98) 66%);
+  border:1.5px solid rgba(245,181,68,.8);box-shadow:0 20px 48px rgba(0,0,0,.65);
+  animation:k-rise .3s ease}
+body:not(.has-sub) .k-flow-banner{bottom:calc(158px + env(safe-area-inset-bottom))}
+.k-flow-acts{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.k-flow-acts button{min-height:44px;padding:7px 12px;border-radius:11px;cursor:pointer;font:inherit;
+  font-size:13px;font-weight:900;color:#2A1B02;border:1px solid #7A4E0C;
+  background:linear-gradient(180deg,#FFE3A3,#F5B544)}
+.k-flow-acts .k-flow-x{background:var(--metal);color:var(--mut);border-color:rgba(160,180,255,.4)}
+.k-need-banner{border-color:rgba(245,181,68,.75)}
+.k-need-banner.danger{border-color:rgba(255,90,90,.85);
+  background:linear-gradient(130deg,rgba(94,13,13,.8),rgba(12,18,48,.96) 64%)}
+
+/* Lugares con escena */
+.k-place-scene{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;
+  min-height:76px;padding:12px 16px;margin:0 0 14px;border-radius:18px;
+  border:1.5px solid rgba(245,181,68,.5);
+  background:radial-gradient(380px 160px at 18% 0%,color-mix(in srgb,var(--place) 34%,transparent),transparent 65%),
+    linear-gradient(120deg,rgba(24,34,78,.94),rgba(8,12,30,.97));
+  box-shadow:inset 0 1px 0 rgba(255,227,163,.22),0 16px 36px rgba(0,0,0,.48);
+  animation:k-in .45s ease both}
+.k-place-scene .k-skyline{height:76px;opacity:.55}
+.k-place-ic{position:relative;z-index:2;flex:0 0 auto;width:54px;height:54px;display:grid;place-items:center;
+  border-radius:15px;background:rgba(7,11,28,.78);border:1.5px solid rgba(245,181,68,.6);
+  box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 0 20px rgba(245,181,68,.22)}
+.k-place-ic .k-ic{width:34px;height:34px}
+.k-place-tx{position:relative;z-index:2;display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.k-place-tx b{font-size:19px;letter-spacing:-.01em;text-shadow:0 3px 14px #000}
+.k-place-tx span{font-size:13.5px;color:var(--mut)}
+.place-forja{background:radial-gradient(360px 190px at 82% 110%,rgba(255,122,60,.5),transparent 62%),
+  linear-gradient(120deg,rgba(52,26,14,.96),rgba(10,12,34,.97))}
+.place-mercado{background:radial-gradient(360px 170px at 12% 0%,rgba(62,143,224,.42),transparent 62%),
+  radial-gradient(320px 170px at 90% 110%,rgba(46,230,168,.3),transparent 62%),
+  linear-gradient(120deg,rgba(16,34,70,.96),rgba(8,12,30,.97))}
+.place-clan{background:radial-gradient(360px 190px at 50% -10%,rgba(155,77,224,.4),transparent 62%),
+  linear-gradient(120deg,rgba(20,52,40,.96),rgba(8,12,30,.97))}
+.place-corona{background:radial-gradient(380px 190px at 50% -10%,rgba(245,181,68,.5),transparent 64%),
+  linear-gradient(120deg,rgba(52,38,10,.96),rgba(10,12,34,.97))}
+
+/* Materiales profundos por sistema */
+.k-forge-stage{background:radial-gradient(340px 220px at 50% 112%,rgba(255,122,60,.55),transparent 62%),
+  radial-gradient(240px 160px at 50% 30%,rgba(245,181,68,.22),transparent 65%),
+  linear-gradient(180deg,#1C1430,#0A0E26);border:1.5px solid rgba(255,154,54,.5);
+  box-shadow:inset 0 -26px 44px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,227,163,.25)}
+.k-forge-stage .k-anvil{background:linear-gradient(180deg,#8FA3C4,#3A4A72 55%,#141E42);
+  border:1px solid rgba(191,224,255,.5);box-shadow:0 14px 28px rgba(0,0,0,.65),inset 0 2px 0 rgba(255,255,255,.5)}
+.k-broken-stone{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-14deg);z-index:4}
+.k-broken-stone .k-ic{width:92px;height:92px;filter:grayscale(.75) brightness(.72) drop-shadow(0 14px 22px rgba(0,0,0,.7))}
+.f2-boss-card{border-color:rgba(255,90,90,.55);
+  box-shadow:inset 0 0 0 1px rgba(7,11,28,.9),0 20px 44px rgba(0,0,0,.6),0 0 34px rgba(217,43,43,.22)}
+.k-boss-art{height:168px}
+.f2-arena{background:radial-gradient(420px 260px at 22% 0%,rgba(217,43,43,.34),transparent 60%),
+  radial-gradient(380px 260px at 82% 0%,rgba(46,230,168,.26),transparent 60%),var(--stone)}
+.k-relic-pedestal{background:linear-gradient(180deg,#5B6B8C,#232F57 55%,#0D1434);
+  border:1px solid rgba(191,224,255,.45);
+  box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 2px 0 rgba(255,255,255,.4)}
+.k-relic-banner{background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 7px,transparent 7px 15px),
+  linear-gradient(180deg,color-mix(in srgb,var(--bc,#263D30) 88%,#FFF 4%),var(--bc,#263D30) 55%,#0A1A12);
+  border:1.5px solid rgba(245,181,68,.55);box-shadow:0 18px 36px rgba(0,0,0,.6)}
+.rpg-item{background-image:linear-gradient(170deg,color-mix(in srgb,var(--rare,#3A4A86) 20%,transparent),rgba(10,16,40,.96) 58%),
+  repeating-linear-gradient(125deg,rgba(255,255,255,.028) 0 2px,transparent 2px 8px);
+  border-width:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -16px 28px rgba(0,0,0,.5),0 12px 26px rgba(0,0,0,.45)}
+.k-compare .rpg-item{outline:1px solid rgba(245,181,68,.35)}
+.k-crown-routes .k-route{padding:12px;border-radius:15px;margin:0 0 10px;background:var(--crystal);
+  border:1px solid rgba(245,181,68,.4)}
+.k-route b{display:flex;align-items:center;gap:8px;font-size:16px}
+.k-route b .k-ic{width:24px;height:24px}
+.k-route>span{display:block;color:var(--mut);font-size:14px;line-height:1.5;margin:5px 0 9px}
+.k-route .rpg-btn{margin:0}
+.k-territory-detail{border-color:rgba(255,154,54,.55)}
+
+/* Tablero: etiquetas sin partir (residuo R3) */
+.k-attr-row{grid-template-columns:repeat(3,1fr)}
+.k-attr-row small{overflow-wrap:normal;word-break:normal;hyphens:none}
+
+/* Viaje entre lugares */
+.k-travel{position:fixed;left:50%;top:calc(158px + env(safe-area-inset-top));transform:translateX(-50%);
+  z-index:63;display:flex;align-items:center;gap:9px;padding:10px 18px;border-radius:99px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(26,36,80,.97),rgba(8,12,30,.97));
+  border:1.5px solid rgba(245,181,68,.75);box-shadow:0 18px 44px rgba(0,0,0,.65);
+  font-size:15px;letter-spacing:.04em;animation:k-travel 1.15s ease forwards}
+.k-travel .k-ic{width:22px;height:22px}
+@keyframes k-travel{0%{opacity:0;transform:translate(-50%,-12px)}18%,78%{opacity:1;transform:translate(-50%,0)}
+  100%{opacity:0;transform:translate(-50%,10px)}}
+#screen.k-enter{animation:k-enter .42s ease both}
+@keyframes k-enter{from{opacity:.25;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+.k-arrive{outline:2.5px solid var(--gold)!important;outline-offset:3px;border-radius:14px;
+  transition:outline-color .4s ease}
+
+/* Héroe un poco más compacto: HUD + rastreador + dock conviven en 844 */
+.k-stage{height:264px}
+.k-hero-img{height:232px}
+.k-score-hero .k-score-num{font-size:40px}
+.k-ceremony .rpg-btn.secondary{margin-top:9px}
+
+@media (max-width:370px){
+  .k-hud-res{grid-template-columns:1fr}
+  .k-hud-chip{min-height:24px;padding-right:7px}
+  .k-hud-name span{display:none}
+  .k-tracker{top:77px}
+  .k-flow-row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .k-tracker.tone-danger,.f6-cell.attacked,.k-mini-cell.attacked,#screen.k-enter,.k-travel{animation:none!important}
+  .k-hud-bar i{transition:none}
+}
+
+/* ===== R4 · integración de assets del artista (site/rpg/assets/) =====
+   Botones cromados nine-slice, marcos, texturas y fondos de lugar.
+   El constructor no redibuja: solo layout/estados sobre las piezas. */
+.rpg-btn{border:0;background:none;color:#3A2404;padding:15px 40px;min-height:56px;
+  border-image-source:url(./assets/botones/btn-oro-normal.svg);
+  border-image-slice:34 fill;border-image-width:28px;box-shadow:none}
+.rpg-btn:active{border-image-source:url(./assets/botones/btn-oro-presionado.svg);box-shadow:none}
+.rpg-btn:disabled{border-image-source:url(./assets/botones/btn-oro-desactivado.svg);color:#4A5468;filter:none;opacity:1}
+.rpg-btn.secondary{color:#101A33;
+  border-image-source:url(./assets/botones/btn-cromo-normal.svg)}
+.rpg-btn.secondary:active{border-image-source:url(./assets/botones/btn-cromo-presionado.svg)}
+.k-flow-row .rpg-btn{padding:11px 30px;font-size:13.5px}
+.k-shortcuts .rpg-btn.secondary{padding:11px 30px}
+.rpg-card,.f2-ficha{
+  background-image:url(./assets/paneles/textura-piedra.svg),
+    linear-gradient(165deg,rgba(30,40,86,.86),rgba(10,15,38,.95) 58%);
+  background-size:256px,auto}
+.k-game-sheet{background-image:url(./assets/paneles/textura-cristal.svg),
+  linear-gradient(180deg,#1A2450,#0A102E 70%);background-size:256px,auto}
+.k-dock{background-image:url(./assets/paneles/textura-metal.svg),
+  linear-gradient(180deg,rgba(24,34,78,.97),rgba(6,9,24,.99));background-size:256px,auto}
+.k-tracker{background-image:url(./assets/paneles/textura-verde-casa.svg),
+  linear-gradient(120deg,rgba(18,64,46,.92),rgba(12,18,48,.97) 62%);background-size:256px,auto}
+.k-tracker.tone-danger{background-image:none,
+  linear-gradient(120deg,rgba(94,13,13,.94),rgba(12,18,48,.97) 62%)}
+.rpg-card h2::after{width:118px;height:10px;bottom:-3px;
+  background:url(./assets/marcos/separador-ornamental.svg) left center/contain no-repeat}
+.k-hotbar button{background-image:url(./assets/marcos/marco-item-comun.svg),
+  linear-gradient(180deg,rgba(70,88,150,.5),rgba(10,16,40,.95));
+  background-size:100% 100%,auto}
+.k-hud-bell{background:url(./assets/botones/btn-redondo-oro-normal.svg) center/100% 100% no-repeat;
+  border:0;color:#3A2404}
+.k-hud-bell:active{background-image:url(./assets/botones/btn-redondo-oro-presionado.svg)}
+.k-hud-portrait{border:0;background:url(./assets/marcos/marco-retrato.svg) center/100% 100% no-repeat;
+  padding:7px;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+.k-hud-portrait img{border-radius:9px}
+.k-nav-art{width:30px;height:30px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.65))}
+.k-nav button.on .k-nav-art{transform:translateY(-1px) scale(1.08)}
+.k-chip-art{width:20px;height:20px}
+.k-item-art{width:64px;height:64px;filter:drop-shadow(0 9px 13px rgba(0,0,0,.55))}
+.k-orbit-art{width:46px;height:46px;filter:drop-shadow(0 6px 9px rgba(0,0,0,.55))}
+.k-relic-img{width:118px;height:118px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+.k-chest-art{height:150px;filter:drop-shadow(0 16px 24px rgba(0,0,0,.55))}
+.k-chest-card .k-chest-art{animation:k-breathe2 2.4s ease-in-out infinite}
+.k-ceremony .k-chest-art.big{height:212px}
+.f2-reward .k-chest-art{height:62px}
+.k-place-scene{background-size:cover;background-position:center 38%}
+.k-place-scene .k-skyline{display:none}
+.place-forja{background-image:linear-gradient(90deg,rgba(7,11,28,.88),rgba(7,11,28,.34) 62%,rgba(7,11,28,.1)),
+  url(./assets/fondos/escena-forja.webp)}
+.place-mercado{background-image:linear-gradient(90deg,rgba(7,11,28,.88),rgba(7,11,28,.34) 62%,rgba(7,11,28,.1)),
+  url(./assets/fondos/escena-mercado-plaza.webp)}
+.place-clan{background-image:linear-gradient(90deg,rgba(7,11,28,.9),rgba(7,11,28,.4) 62%,rgba(7,11,28,.12)),
+  url(./assets/fondos/escena-sala-clan.webp)}
+.place-corona{background-image:linear-gradient(90deg,rgba(7,11,28,.88),rgba(7,11,28,.34) 62%,rgba(7,11,28,.1)),
+  url(./assets/fondos/escena-salon-noble.webp)}
+.place-tablero{background-image:linear-gradient(90deg,rgba(7,11,28,.88),rgba(7,11,28,.34) 62%,rgba(7,11,28,.1)),
+  url(./assets/fondos/escena-tablero-constelacion.svg)}
+.place-equipo{background-image:linear-gradient(90deg,rgba(7,11,28,.88),rgba(7,11,28,.34) 62%,rgba(7,11,28,.1)),
+  url(./assets/fondos/escena-jefe-mazmorra.webp)}
+.k-scene{background-image:linear-gradient(180deg,rgba(7,11,28,.34),rgba(7,11,28,.06) 42%,rgba(7,11,28,.66)),
+  url(./assets/fondos/escena-heroe-nyc.webp);background-size:cover;background-position:center 30%}
+.k-scene .k-skyline{opacity:.34}
+.f2-arena{background-image:linear-gradient(180deg,rgba(7,11,28,.72),rgba(7,11,28,.9)),
+  url(./assets/fondos/escena-jefe-mazmorra.webp);background-size:cover;background-position:center 32%}
+.k-minimap{background-image:linear-gradient(180deg,rgba(7,11,28,.42),rgba(7,11,28,.72)),
+  url(./assets/fondos/escena-mapa-mundo.webp);background-size:cover;background-position:center}
+.f6-map{background-image:linear-gradient(180deg,rgba(7,11,28,.5),rgba(7,11,28,.78)),
+  url(./assets/fondos/escena-mapa-mundo.webp);background-size:cover;background-position:center}
+.k-forge-stage{background-image:linear-gradient(180deg,rgba(7,11,28,.58),rgba(7,11,28,.82)),
+  url(./assets/fondos/escena-forja.webp);background-size:cover;background-position:center 42%}
+
+/* Correcciones de captura R4: HUD legible y subnav sin cortes */
+.k-hud{flex-wrap:wrap}
+.k-hud-mid{flex:1 1 150px}
+.k-hud-name b{font-size:17px}
+.k-hud-res{order:4;flex:1 1 100%;grid-template-columns:repeat(4,1fr)}
+.k-hud-chip{justify-content:center;min-height:30px}
+.k-tracker{top:118px;padding:8px 12px}
+.k-stage{height:238px}
+.k-hero-img{height:208px}
+.k-subnav button{flex-direction:column;gap:0;padding:4px 1px;min-height:46px}
+.k-subnav button .k-ic{width:19px;height:19px}
+html{scroll-padding-top:238px}
+@media (max-width:370px){
+  .k-hud-res{grid-template-columns:repeat(4,1fr)}
+  .k-hud-name span{display:inline}
+  .k-tracker{top:116px}
+}
+
+/* Reglas del veredicto experto de assets (7,6/10): velo sobre escenas,
+   texturas bajo velo navy (familia floja), desactivado con identidad,
+   rutas dobles webp/svg para absorber escenas pintadas sin tocar código. */
+.rpg-card,.f2-ficha{background-image:linear-gradient(165deg,rgba(24,34,78,.90),rgba(9,14,36,.96) 58%),
+  url(./assets/paneles/textura-piedra.svg);background-size:auto,256px}
+.k-game-sheet{background-image:linear-gradient(180deg,rgba(20,28,68,.92),rgba(8,12,34,.97) 70%),
+  url(./assets/paneles/textura-cristal.svg);background-size:auto,256px}
+.k-dock{background-image:linear-gradient(180deg,rgba(20,29,70,.94),rgba(6,9,24,.99)),
+  url(./assets/paneles/textura-metal.svg);background-size:auto,256px}
+.k-tracker{background-image:linear-gradient(120deg,rgba(15,54,39,.93),rgba(10,15,42,.97) 62%),
+  url(./assets/paneles/textura-verde-casa.svg);background-size:auto,256px}
+.k-tracker.tone-danger{background-image:linear-gradient(120deg,rgba(94,13,13,.94),rgba(12,18,48,.97) 62%)}
+.rpg-btn:disabled{filter:saturate(.32) brightness(.78);color:#2A1B02}
+.place-clan{background-image:linear-gradient(90deg,rgba(7,11,28,.93),rgba(7,11,28,.55) 62%,rgba(7,11,28,.3)),
+  url(./assets/fondos/escena-sala-clan.webp)}
+.place-corona{background-image:linear-gradient(90deg,rgba(7,11,28,.93),rgba(7,11,28,.55) 62%,rgba(7,11,28,.3)),
+  url(./assets/fondos/escena-salon-noble.webp)}
+.place-tablero{background-image:linear-gradient(90deg,rgba(7,11,28,.9),rgba(7,11,28,.45) 62%,rgba(7,11,28,.18)),
+  url(./assets/fondos/escena-tablero-constelacion.svg)}
+.k-minimap,.f6-map{background-image:linear-gradient(180deg,rgba(7,11,28,.58),rgba(7,11,28,.84)),
+  url(./assets/fondos/escena-mapa-mundo.webp);
+  background-size:auto,cover;background-position:center}
+.k-scene{background-image:linear-gradient(180deg,rgba(7,11,28,.42),rgba(7,11,28,.14) 42%,rgba(7,11,28,.72)),
+  url(./assets/fondos/escena-heroe-nyc.webp)}
+
+/* Compactación tras captura: el cromo de juego no debe comerse la escena */
+.k-item-art{object-fit:contain;max-height:64px}
+.k-orbit-art{object-fit:contain}
+.k-forge-stage .rpg-item .ic{height:70px}
+.k-place-scene{min-height:64px;padding:9px 14px;margin-bottom:11px}
+.k-place-ic{width:46px;height:46px}.k-place-ic .k-ic{width:29px;height:29px}
+.k-place-tx b{font-size:17.5px}
+.k-tracker{padding:7px 11px;margin-bottom:10px}
+.k-tracker-ic{width:40px;height:40px}
+.k-hotbar button{min-height:48px}
+.k-nav button{min-height:52px}
+.k-need-banner{padding:12px 16px}
+.k-need-banner h2{font-size:18px;margin-bottom:3px}
+.k-need-banner .rpg-btn{min-height:50px;margin:7px 0 2px}
+.k-piece-pick button{min-height:78px}
+
+/* Assets v2: secundario cromo visible, barras pista+relleno, aviso de voz
+   bajo el HUD (nunca tapando nombre/barras) */
+.rpg-btn.secondary{border:0;background:none;color:#101A33}
+.k-hud-bar{height:20px;background:none;border:0;box-shadow:none;overflow:visible}
+.k-hud-bar .k-bar-pista,.k-hud-bar .k-bar-relleno{position:absolute;inset:0;width:100%;height:100%;display:block}
+.k-hud-bar em{z-index:2}
+#voiceWarn{top:calc(196px + env(safe-area-inset-top))}
+
+/* Assets v2 aprobados (8,4/10): reglas de integración del experto */
+.rpg-btn.secondary{border-image-source:url(./assets/botones/btn-cromo-normal.svg);
+  border-image-slice:34 fill;border-image-width:28px}
+.rpg-btn.secondary:active{border-image-source:url(./assets/botones/btn-cromo-presionado.svg);
+  filter:brightness(.82) saturate(1.15)}
+.rpg-btn:active{filter:brightness(.8) saturate(1.25)}
+.k-flow-row .rpg-btn{padding:11px 24px}
+.k-ceremony{background:radial-gradient(460px 380px at 50% 40%,rgba(255,205,92,.55),rgba(245,181,68,.22) 46%,rgba(3,5,14,.96) 74%)}
+.k-ceremony .k-chest-art.big{filter:drop-shadow(0 0 34px rgba(255,205,92,.85)) drop-shadow(0 22px 34px rgba(0,0,0,.6))}
+.k-minimap,.f6-map{background-image:linear-gradient(180deg,rgba(7,11,28,.66),rgba(7,11,28,.88)),
+  url(./assets/fondos/escena-mapa-mundo.webp)}
