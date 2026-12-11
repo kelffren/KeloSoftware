@@ -10,7 +10,7 @@
 // ctx = { screen, api, esc, speakEN, toast, goWord(rank), refreshProfile() }
 // ============================================================================
 
-import { icon } from './icons.mjs?v=visual7';
+import { icon } from './icons.mjs?v=visual10';
 
 export async function screenMercado(ctx) {
   const { screen, api, esc, speakEN, toast, goWord } = ctx;
@@ -44,7 +44,7 @@ export async function screenMercado(ctx) {
     }
     return data.demand.map((d) => `
       <button type="button" class="f4-row" data-open="${d.rank}">
-        ${icon('word')}
+        <img class="k-ic-img big" src="./assets/r7/ui/iconos/palabra-aa.webp" alt="">
         <span class="f4-word">${esc(d.word || '')} <small>${esc(d.meaning || '')}</small></span>
         <span class="f4-meta">buscan <b>${d.wantedQty}</b> · hasta <b>🪙 ${d.bestPrice}</b>${d.contracts ? ` · 📜 ${d.contracts} contrato(s)` : ''}</span>
       </button>`).join('');
@@ -56,7 +56,7 @@ export async function screenMercado(ctx) {
     }
     return inventory.map((r) => `
       <button type="button" class="f4-row" data-open="${r.rank}">
-        ${icon('word')}
+        <img class="k-ic-img big" src="./assets/r7/ui/iconos/palabra-aa.webp" alt="">
         <span class="f4-word">${esc(r.word)} <small>${esc(r.meaning)}</small></span>
         <span class="f4-meta">📦 ${r.units}${r.reserved ? ` (+${r.reserved} en venta)` : ''}
           · 🌳 nivel ${r.tree.level}/9
@@ -71,7 +71,7 @@ export async function screenMercado(ctx) {
       <div class="f4-row static">
         <span class="f4-word">${o.side === 'buy' ? '🟢 Compra' : '🔴 Venta'} · #${o.rank}${o.contract ? ' 📜' : ''}</span>
         <span class="f4-meta">${o.remaining}/${o.qty} a 🪙 ${o.price}</span>
-        <button type="button" class="f4-cancel" data-cancel="${o.id}">Cancelar</button>
+        <button type="button" class="f4-cancel k-btn-cromo-mini" data-cancel="${o.id}">Cancelar</button>
       </div>`).join('');
   }
 
@@ -84,7 +84,7 @@ export async function screenMercado(ctx) {
       ? rows.map((r) => `<div class="f4-book-row"><span>${label}</span><b>🪙 ${r.price}</b><span>× ${r.qty}</span></div>`).join('')
       : `<div class="f4-book-row"><span>${label}</span><span>—</span></div>`;
     return `
-    <section class="rpg-card" id="f4Word">
+    <section class="rpg-card k-tablon" id="f4Word">
       <h2>📈 «${esc(view.word)}» <small>${esc(view.meaning)} · ${esc(view.zone)}</small></h2>
       <div class="f4-quote">
         <div><b>${fmt(q.lastPrice)}</b><small>último precio</small></div>
@@ -106,8 +106,8 @@ export async function screenMercado(ctx) {
         <label>Cantidad <input class="rpg-input" id="f4Qty" type="number" min="1" inputmode="numeric" value="1"></label>
       </div>
       <div class="f4-actions">
-        <button type="button" class="rpg-btn" data-order="buy">🟢 Comprar</button>
-        <button type="button" class="rpg-btn secondary" data-order="sell">🔴 Vender</button>
+        <button type="button" class="rpg-btn secondary" data-order="buy">Comprar</button>
+        <button type="button" class="rpg-btn danger" data-order="sell">Vender</button>
       </div>
       <p class="rpg-hint">Compra grande (25+) = 📜 contrato de abastecimiento con oro reservado.
         Impuesto de venta ${Math.round((data.taxRate || 0.05) * 100)}%: se quema, no va a ningún jugador.</p>
@@ -115,7 +115,7 @@ export async function screenMercado(ctx) {
       <button type="button" class="rpg-btn secondary" data-practice="${view.rank}">📚 Producir practicando esta palabra</button>
       <div class="k-flow-row">
         <button type="button" class="rpg-btn secondary" data-kgo="clan" data-kscroll="Tesoro y donaciones">${icon('banner')} Donar a mi clan</button>
-        <button type="button" class="rpg-btn secondary" data-kgo="corona">${icon('crown')} Donar a la corona</button>
+        <button type="button" class="rpg-btn secondary" data-kgo="corona"><img class="k-ic-img" src="./assets/r8/objetos/corona-5-puntas.webp" alt=""> Donar a la corona</button>
       </div>
       <p class="rpg-hint">Vender te da oro para la forja; donar palabras al clan lo hace subir de nivel; a la corona le suman el doble de su cotización.</p>
     </section>`;
@@ -129,24 +129,24 @@ export async function screenMercado(ctx) {
     const chartPts = demand.map((d, i) => `${demand.length > 1 ? (i / (demand.length - 1)) * 320 + 10 : 170},${74 - ((d.bestPrice || 0) / maxPrice) * 56}`).join(' ');
     const chart = demand.length ? `<div class="k-market-chart" role="img" aria-label="Palabras más buscadas y su precio">
         <svg viewBox="0 0 340 88" preserveAspectRatio="none" aria-hidden="true">
-          <polyline points="10,82 ${chartPts} 330,82" fill="rgba(46,230,168,.14)" stroke="none"/>
-          <polyline points="${chartPts}" fill="none" stroke="#2EE6A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-          ${demand.map((d, i) => `<circle cx="${demand.length > 1 ? (i / (demand.length - 1)) * 320 + 10 : 170}" cy="${74 - ((d.bestPrice || 0) / maxPrice) * 56}" r="4.5" fill="#FFD98A" stroke="#0A0F24" stroke-width="2"/>`).join('')}
+          <polyline points="10,82 ${chartPts} 330,82" fill="rgba(14,107,74,.20)" stroke="none"/>
+          <polyline points="${chartPts}" fill="none" stroke="#0E6B4A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+          ${demand.map((d, i) => `<circle cx="${demand.length > 1 ? (i / (demand.length - 1)) * 320 + 10 : 170}" cy="${74 - ((d.bestPrice || 0) / maxPrice) * 56}" r="5" fill="#F5B544" stroke="#5A3A08" stroke-width="2"/>`).join('')}
         </svg>
         <div class="k-chart-labels">${demand.map((d) => `<span><b>${esc(d.word || '')}</b><small>${d.bestPrice} oro</small></span>`).join('')}</div>
       </div>` : '';
     root.innerHTML = `
-    <section class="rpg-card">
-      <h2>${icon('market')} Mercado de palabras</h2>
+    <section class="rpg-card k-tablon">
+      <h2><img class="k-ic-img big" src="./assets/r8/ui/iconos/nav-mercado.webp" alt=""> Mercado de palabras</h2>
       ${chart}
       <div class="k-board-totals">
         <span>Nivel <b>${g.level ?? 0}</b></span>
-        <span>${icon('coin')} <b>${h.goldTotal ?? 0}</b> en circulación</span>
+        <span><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> <b>${h.goldTotal ?? 0}</b> en circulación</span>
         <span><b>${h.trades ?? 0}</b> operaciones</span>
       </div>
       <div class="k-search-row">
         <input class="rpg-input" id="f4Search" placeholder="Busca: work…" autocomplete="off">
-        <button type="button" class="rpg-btn secondary" id="f4SearchBtn">${icon('search')} Buscar</button>
+        <button type="button" class="rpg-btn secondary k-search-btn" id="f4SearchBtn"><img class="k-ic-img" src="./assets/r8/ui/iconos/nav-mercado.webp" alt=""> Buscar</button>
       </div>
       <div id="f4Results"></div>
       <details class="k-how"><summary>¿Cómo funciona el mercado?</summary>
@@ -167,7 +167,7 @@ export async function screenMercado(ctx) {
       ${demandHtml()}
     </section>
     <section class="rpg-card">
-      <h2>${icon('word')} Mis palabras</h2>
+      <h2><img class="k-ic-img big" src="./assets/r7/ui/iconos/palabra-aa.webp" alt=""> Mis palabras</h2>
       ${inventoryHtml()}
     </section>
     <section class="rpg-card">

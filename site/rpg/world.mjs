@@ -8,7 +8,8 @@
 // Contrato (lo integra rpg.mjs): screenMundo(ctx).
 // ============================================================================
 
-import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual7';
+import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual10';
+import { MAP_TERRITORIES, MAP_VIEWBOX } from './map-data.mjs?v=visual10';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const TREATY_NAME = { alianza: 'Alianza', coalicion: 'Coalición', confederacion: 'Confederación' };
@@ -86,50 +87,139 @@ export async function screenMundo(ctx) {
     return `${x.toFixed(1)}% ${y.toFixed(1)}%`;
   }
 
+  // R8 · Mapa con densidad corregida (veredicto R7B): a 390 medallón+barra
+  // SOLO en capital, asedio, bandera blanca y atacable; el resto, tinte
+  // translúcido que deja ver la pintura NYC + frontera curva de doble filo,
+  // sin icono por territorio. En zoom, medallón+barra-canal por territorio.
+  const FRONTIER_STYLE = {
+    propio: ['#12805C', .30, '#BFF5DC', '#06281B', '#F5B544'],
+    enemigo: ['#8E1E3C', .32, '#FFC4C4', '#2A060F', '#E5484D'],
+    aliado: ['#2B5EA8', .30, '#C4E2FF', '#081A33', '#7FB2E8'],
+    libre: ['#2B3A6E', .22, '#9FB0E8', '#0A1028', '#5A6FA8'],
+    capital: ['#12805C', .34, '#FFF0B8', '#2A1A02', '#FFD968'],
+    asedio: ['#B3540E', .38, '#FFE0B8', '#2A1002', '#FF8A2A'],
+    bandera: ['#8FA3B8', .28, '#FFFFFF', '#1A2433', '#DCE8F5'],
+  };
+  const MEDALLION = { capital: 'medallon-capital-corona', asedio: 'medallon-asedio-espadas',
+    bandera: 'medallon-bandera-blanca', propio: 'medallon-propio-escudo',
+    oro: 'medallon-oro', palabra: 'medallon-palabra' };
   function mapHtml() {
     const w = world();
     const mineN = w.territories.filter((t) => t.mine).length;
     const enemyN = w.territories.filter((t) => t.ownerClanId && !t.mine && !t.ally).length;
-    const cells = w.territories.map((t) => {
-      const enemy = Boolean(t.ownerClanId && !t.mine && !t.ally);
-      const frontier = t.frontier && !t.mine;
-      const initial = t.ownerName ? t.ownerName.trim().charAt(0).toUpperCase() : '';
-      const medallion = t.capital
-        ? icon('crown', 'k-cap-big')
-        : icon(KIND_SVG[t.kind] || 'map', 'k-cell-kind')
-          + (initial ? `<span class="k-owner-seal" aria-hidden="true">${esc(initial)}</span>` : '');
-      const resource = ['mina_rubi', 'mina_zafiro', 'mina_esmeralda'].includes(t.kind) && !t.capital && (t.ownerClanId || frontier)
-        ? `<span class="k-cell-res" aria-hidden="true">${icon(KIND_SVG[t.kind])}</span>` : '';
+    const zoomed = zoom > 1;
+    const stateOf = (t) => {
       const attacked = t.mine && ((t.damageByClan || []).length > 0 || t.hpPct < 70);
-      return `
-      <button type="button" class="f6-cell${t.mine ? ' mine' : ''}${t.ally ? ' ally' : ''}${enemy ? ' enemy' : ''}${frontier ? ' frontier' : ''}${t.id === selectedId ? ' on' : ''}${t.capital ? ' capital' : ''}${attacked ? ' attacked' : ''}" data-kind="${esc(t.kindName || '')}"
-        data-territory="${t.id}" aria-label="${esc(t.name)}${t.ownerName ? `, de ${esc(t.ownerName)}` : ', sin dueño'}${t.capital ? ', capital protegida' : ''}">
-        ${medallion}${resource}
-        ${frontier ? `<span class="k-cell-front" aria-hidden="true">${icon('swords')}</span>` : ''}
-        ${attacked ? `<span class="k-cell-attacked" aria-hidden="true">${icon('swords')}</span>` : ''}
-        <span class="k-cell-name" aria-hidden="true">${esc(t.name)}</span>
-        <span class="f6-hpbar"><i style="width:${t.hpPct}%"></i></span>
-      </button>`;
+      const whiteFlag = Boolean(t.whiteFlag || (t.mine && w.myClan?.whiteFlag));
+      if (t.capital) return 'capital';
+      if (attacked) return 'asedio';
+      if (whiteFlag) return 'bandera';
+      if (t.mine) return 'propio';
+      if (t.ally) return 'aliado';
+      if (t.ownerClanId) return 'enemigo';
+      return 'libre';
+    };
+    const paths = w.territories.map((t, i) => {
+      const geo = MAP_TERRITORIES[i] || MAP_TERRITORIES[0];
+      const st = stateOf(t);
+      const [fill, op, filo, tinta, inner] = FRONTIER_STYLE[st];
+      const frontier = t.frontier && !t.mine && !t.capital;
+      const glow = st === 'capital' ? 'filter:drop-shadow(0 0 7px rgba(245,181,68,.9))'
+        : st === 'asedio' ? 'filter:drop-shadow(0 0 7px rgba(255,122,26,.95))'
+        : frontier ? 'filter:drop-shadow(0 0 5px rgba(245,181,68,.75))' : '';
+      const thin = zoomed ? 1 : .62; // trazo fino a 390, doble filo en zoom
+      return `<path class="k-terr ${st}${t.id === selectedId ? ' on' : ''}${frontier ? ' atacable' : ''}"
+        d="${geo.d}" fill="${fill}" fill-opacity="${op}" style="${glow}"
+        stroke="${tinta}" stroke-width="${5.2 * thin}" stroke-linejoin="round"/>
+        <path d="${geo.d}" fill="none" stroke="${filo}" stroke-opacity=".55"
+          stroke-width="${1.6 * thin}" stroke-linejoin="round" pointer-events="none"/>
+        <path d="${geo.d}" fill="none" stroke="${t.id === selectedId ? '#FFE3A3' : inner}"
+          stroke-width="${t.id === selectedId ? 3.4 * thin : 2.2 * thin}"
+          stroke-linejoin="round" pointer-events="none"/>`;
     }).join('');
-    return `<section class="rpg-card k-world-card"><h2>${icon('map')} KELO World · semana de guerra</h2>
-      <div class="k-war-banner"><span class="mine">${icon('banner')} Tuyos <b>${mineN}</b></span>
-        <span class="vs" aria-hidden="true">⚔</span>
+    const colsN = w.map.cols || 8;
+    const rowsN = Math.max(1, Math.ceil(w.territories.length / colsN));
+    const focusT = w.territories.find((t) => t.mine && ((t.damageByClan || []).length || t.hpPct < 70))
+      || w.territories.find((t) => t.id === selectedId)
+      || w.territories.find((t) => t.capital) || w.territories[0];
+    const fi = Math.max(0, w.territories.indexOf(focusT));
+    const fx = ((fi % colsN) + .5) / colsN * 960;
+    const fy = (Math.floor(fi / colsN) + .5) / rowsN * 720;
+    const vis = { x0: fx - fx / zoom, x1: fx + (960 - fx) / zoom,
+      y0: fy - fy / zoom, y1: fy + (720 - fy) / zoom };
+    const shownLabels = [];
+    const marks = w.territories.map((t, i) => {
+      const geo = MAP_TERRITORIES[i] || MAP_TERRITORIES[0];
+      const [cx, cy] = geo.c;
+      const st = stateOf(t);
+      const frontier = t.frontier && !t.mine && !t.capital;
+      const keyMark = st === 'capital' || st === 'asedio' || st === 'bandera' || frontier;
+      if (!zoomed && !keyMark) return '';
+      const med = st === 'capital' ? MEDALLION.capital
+        : st === 'asedio' ? MEDALLION.asedio
+        : st === 'bandera' ? MEDALLION.bandera
+        : frontier && !zoomed ? MEDALLION.asedio
+        : t.mine ? MEDALLION.propio
+        : (t.rates?.gold ? MEDALLION.oro : MEDALLION.palabra);
+      const size = zoomed ? 54 : 48;
+      const barW = zoomed ? 76 : 62;
+      const fillPct = Math.max(0, Math.min(100, t.hpPct));
+      const bar = (zoomed || keyMark) ? `
+        <g class="k-map-hp" transform="translate(${cx - barW / 2} ${cy + size / 2 - 4})">
+          <image href="./assets/r8/mapa/barra-vida-marco.webp" width="${barW}" height="${barW * 234 / 920}"/>
+          <rect x="${barW * .125}" y="${barW * 234 / 920 * .36}" width="${barW * .75 * fillPct / 100}"
+            height="${barW * 234 / 920 * .30}" rx="3"
+            fill="${fillPct < 40 ? '#E5484D' : fillPct < 70 ? '#F5B544' : '#2EE6A8'}"/>
+        </g>` : '';
+      // R9: en zoom, etiqueta SOLO en seleccionado y capital (cero
+      // colisiones); el resto se lee al tocar. X acotada al viewBox.
+      // Etiqueta entera dentro del zoom: se acota al rectángulo visible y
+      // si chocaría con otra ya puesta, no se pinta (cero colisiones).
+      const half = t.name.length * 8.4;
+      // Debajo del medallón; si ahí se sale del zoom, encima. Nunca cortada.
+      const ly = cy + size / 2 + 34 <= vis.y1 - 6 ? cy + size / 2 + 34 : cy - size / 2 - 16;
+      const lx = Math.max(vis.x0 + half + 8, Math.min(vis.x1 - half - 8, cx));
+      const wantLabel = zoomed && (t.id === selectedId || (t.capital && t.mine))
+        && ly <= vis.y1 - 6 && ly >= vis.y0 + 24
+        && !shownLabels.some((o) => Math.abs(o.x - lx) < o.half + half && Math.abs(o.y - ly) < 38);
+      if (wantLabel) shownLabels.push({ x: lx, y: ly, half });
+      const label = wantLabel
+        ? `<text class="k-map-name" x="${lx}" y="${ly}"
+        text-anchor="middle">${esc(t.name)}</text>` : '';
+      return `<g class="k-map-mark" pointer-events="none">
+        <image href="./assets/r8/mapa/${med}.webp" x="${cx - size / 2}" y="${cy - size / 2}"
+          width="${size}" height="${size}"/>
+        ${bar}${label}</g>`;
+    }).join('');
+    const hits = w.territories.map((t, i) => {
+      const geo = MAP_TERRITORIES[i] || MAP_TERRITORIES[0];
+      return `<path class="k-terr-hit" d="${geo.d}" data-territory="${t.id}" tabindex="0" role="button"
+        aria-label="${esc(t.name)}${t.ownerName ? `, de ${esc(t.ownerName)}` : ', sin dueño'}${t.capital ? ', capital protegida' : ''}, vida ${t.hpPct}%"/>`;
+    }).join('');
+    return `<section class="rpg-card k-world-card"><h2><img class="k-ic-img big" src="./assets/r7/ui/iconos/mapa.webp" alt=""> KELO World · semana de guerra</h2>
+      <div class="k-war-banner"><span class="mine"><img class="k-ic-img" src="./assets/r8/mapa/medallon-propio-escudo.webp" alt=""> Tuyos <b>${mineN}</b></span>
+        <span class="vs" aria-hidden="true"><img class="k-ic-img" src="./assets/r8/mapa/medallon-asedio-espadas.webp" alt=""></span>
         <span class="enemy">${icon('blackflag')} Otro clan <b>${enemyN}</b></span>
-        <span class="cap">${icon('crown')} Capital protegida</span></div>
+        <span class="cap"><img class="k-ic-img" src="./assets/r8/objetos/corona-5-puntas.webp" alt=""> Capital protegida</span></div>
       <div class="k-map-tools" role="group" aria-label="Zoom del mapa">
         <button type="button" data-zoom="1" class="${zoom === 1 ? 'on' : ''}">Territorio</button>
         <button type="button" data-zoom="1.6" class="${zoom === 1.6 ? 'on' : ''}">Detalle</button>
         <button type="button" data-zoom="2.3" class="${zoom === 2.3 ? 'on' : ''}">Zoom</button>
       </div>
-      <div class="k-map-scroll k-zoom-${String(zoom).replace('.', '')}"><div class="f6-map" style="grid-template-columns:repeat(${w.map.cols},1fr);transform:scale(${zoom});transform-origin:${zoomOrigin(w)}">${cells}</div></div>
-      <div class="k-legend">
-        <span><i style="background:#12805C"></i> Tuyo</span>
-        <span><i style="background:#2B5EA8"></i> Aliado</span>
-        <span><i style="background:#8E1E3C"></i> Otro clan</span>
-        <span><i style="background:#2B3A6E"></i> Libre</span>
-        <span>${icon('swords')} Frontera atacable</span>
+      <div class="k-map-scroll k-zoom-${String(zoom).replace('.', '')}">
+        <div class="k-map-stage" style="transform:scale(${zoom});transform-origin:${zoomOrigin(w)}">
+          <svg class="k-map-svg" viewBox="${MAP_VIEWBOX}" preserveAspectRatio="xMidYMid slice"
+            role="group" aria-label="Mapa de guerra de clanes">${paths}${marks}${hits}</svg>
+        </div>
       </div>
-      <p class="rpg-hint">Toca un territorio para ver dueño, vida de guerra, producción y atacar.</p>
+      <div class="k-legend">
+        <span><i style="background:rgba(18,128,92,.65)"></i> Tuyo</span>
+        <span><i style="background:rgba(43,94,168,.65)"></i> Aliado</span>
+        <span><i style="background:rgba(142,30,60,.65)"></i> Otro clan</span>
+        <span><i style="background:rgba(43,58,110,.55)"></i> Libre</span>
+        <span><img class="k-ic-img" src="./assets/r8/mapa/medallon-asedio-espadas.webp" alt=""> Atacable / asedio</span>
+      </div>
+      <p class="rpg-hint">Toca un territorio para ver dueño, vida de guerra, producción y atacar. Con Detalle o Zoom cada territorio muestra su medallón y su vida.</p>
       <details class="k-how"><summary>¿Cómo se conquista?</summary>
       <p class="rpg-hint">Todos los clanes comparten este mapa. Ataca desde tus fronteras
       resolviendo inglés: el daño es acumulativo toda la semana y varios clanes pueden
@@ -151,13 +241,13 @@ export async function screenMundo(ctx) {
     return `<section class="rpg-card k-territory-detail"><h2>${t.icon} ${esc(t.name)}</h2>
       <p class="rpg-hint">${esc(t.kindName)} · dueño: <b>${t.ownerName ? `${esc(t.ownerEmblem || '')} ${esc(t.ownerName)} [${esc(t.ownerTag)}]` : 'sin dueño'}</b>
       ${t.capital ? ' · 🏰 <b>capital protegida</b>' : ''}${t.ally ? ' · 🤝 aliado' : ''}</p>
-      <div class="rpg-meter"><i style="width:${t.hpPct}%"></i></div>
-      <p class="rpg-hint">❤️ Vida <b>${t.hp} / ${t.maxHp}</b> · produce ${ratesText(t)} (también desconectado)</p>
+      <div class="f2-hp k-canal" role="progressbar" aria-label="Vida del territorio" aria-valuenow="${t.hpPct}" aria-valuemin="0" aria-valuemax="100"><span class="k-canal-fill"><i style="width:${t.hpPct}%"></i></span></div>
+      <p class="rpg-hint"><img class="k-ic-img" src="./assets/r8/ui/iconos/piedra-vida.webp" alt=""> Vida <b>${t.hp} / ${t.maxHp}</b> · produce ${ratesText(t)} (también desconectado)</p>
       ${stored ? `<p class="rpg-hint">📦 Guardado sin recoger: ${stored}</p>` : ''}
       <h3>Daño recibido por clan</h3>${damage}
       <div class="f6-actions">
-        ${canAttack ? `<button type="button" class="rpg-btn" data-war="attack">⚔️ Atacar con inglés</button>` : ''}
-        ${canDefend ? `<button type="button" class="rpg-btn" data-war="defend">🛡️ Defender / reparar</button>` : ''}
+        ${canAttack ? `<button type="button" class="rpg-btn danger" data-war="attack"><img class="k-ic-img" src="./assets/r8/ui/iconos/equipo-espada.webp" alt=""> Atacar con inglés</button>` : ''}
+        ${canDefend ? `<button type="button" class="rpg-btn secondary" data-war="defend">Defender / reparar</button>` : ''}
         ${t.mine && stored ? `<button type="button" class="rpg-btn secondary" id="f6Claim">📦 Recoger producción</button>` : ''}
         ${t.mine && !t.capital && t.damageByClan.length && w.myClan?.isLeader
           ? `<button type="button" class="rpg-btn secondary" id="f6Surrender">🏳️ Ofrecer rendición negociada</button>` : ''}
@@ -179,7 +269,7 @@ export async function screenMundo(ctx) {
       <p class="rpg-hint">Acierta y tu inglés golpea${battle.mode === 'defend' ? ' reparando la muralla' : ''}.
       Batallas hoy: quedan ${battle.todayLeft}.</p>
       <p class="f6-prompt">${esc(ex.prompt)}</p>
-      <button type="button" class="f6-mini" id="f6Speak">🔊 Escuchar en inglés</button>
+      <button type="button" class="f6-mini" id="f6Speak"><img class="k-ic-img" src="./assets/r7/ui/iconos/palabra-aa.webp" alt=""> Escuchar en inglés</button>
       <div class="f6-opts">${options}</div>
       ${feedback}
     </section>`;

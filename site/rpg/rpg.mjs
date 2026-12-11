@@ -6,13 +6,13 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=visual7';
-import { screenJefes } from './boss-ui.mjs?v=visual7';
-import { screenEquipo } from './coop-ui.mjs?v=visual7';
-import { screenMercado } from './market.mjs?v=visual7';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual7';
-import { screenMundo } from './world.mjs?v=visual7';
-import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual7';
+import { screenTablero } from './board.mjs?v=visual10';
+import { screenJefes } from './boss-ui.mjs?v=visual10';
+import { screenEquipo } from './coop-ui.mjs?v=visual10';
+import { screenMercado } from './market.mjs?v=visual10';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual10';
+import { screenMundo } from './world.mjs?v=visual10';
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual10';
 window.__keloIcons={icon,chestSVG,skylineSVG};
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
@@ -75,7 +75,7 @@ async function api(path, { method = 'GET', body } = {}) {
 }
 
 function paintGold() {
-  document.getElementById('goldChip').innerHTML = icon('coin') + `<span>${profile ? profile.gold : '—'}</span>`;
+  document.getElementById('goldChip').innerHTML = '<img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt="">' + `<span>${profile ? profile.gold : '—'}</span>`;
 }
 
 function toast(msg) {
@@ -93,13 +93,21 @@ function toast(msg) {
 // ---------------------------------------------------------------------------
 
 const SLOT_ICON = { casco: 'helmet', armadura: 'armor', espada: 'sword', botas: 'boots' };
+// R8: ranura slim pintada por rareza (el objeto manda, velo oscuro dentro)
+// + pieza pintada; el marco museo queda solo para retrato/modal.
+const SLOT_ART = { casco: './assets/r8/ui/iconos/equipo-casco.webp',
+  armadura: './assets/r7/objetos/armadura-pintada.webp',
+  espada: './assets/r8/ui/iconos/equipo-espada.webp',
+  botas: './assets/r7/ui/iconos/equipo-botas.webp' };
+const slimSlot = (quality, inner, cls = '') =>
+  `<span class="k-slim q-${quality} ${cls}" style="background-image:url(./assets/r8/ui/ranuras/ranura-${quality.replace('_', '-')}.webp)">${inner}</span>`;
 function itemCard(item, { equipped = false, action = '' } = {}) {
   return `<button type="button" class="rpg-item q-${item.quality}${equipped ? ' rpg-equipped' : ''}"
     data-action="${action}" data-item="${item.id}" data-quality="${item.quality}" data-slot="${item.slot}">
-    <span class="ic"><img class="k-item-art" src="./assets/equipamiento/${item.slot}-${item.quality.replace('_','-')}.svg" alt="" loading="lazy"></span>
+    ${slimSlot(item.quality, `<img class="k-item-art" src="${SLOT_ART[item.slot] || SLOT_ART.espada}" alt="" loading="lazy">`)}
     <h4>${esc(item.name)} <span class="rpg-forge">+${item.forgeLevel}</span></h4>
     <p class="rpg-q" style="color:${item.color}">${esc(item.qualityName)} · ${esc(item.slotName)}</p>
-    <p>${icon('heart')} ${item.life} · ${icon('shield')} ${item.defense} · ${icon('star')} ${item.score}</p>
+    <p><img class="k-ic-img" src="./assets/r8/ui/iconos/piedra-vida.webp" alt=""> ${item.life} · ${icon('shield')} ${item.defense} · ${icon('star')} ${item.score}</p>
     <p>${icon('spark')} ${esc(item.specialName)} ${(item.specialValue * 100).toFixed(1)}%</p>
   </button>`;
 }
@@ -117,43 +125,65 @@ function screenPersonaje() {
     const it = bySlot[slot];
     if (!it) return '';
     return `<button type="button" class="k-orbit o${i + 1} q-${it.quality}" data-action="go-mochila"
-      aria-label="${esc(it.name)}, ${esc(it.qualityName)}"><img class="k-orbit-art" src="./assets/equipamiento/${slot}-${it.quality.replace('_','-')}.svg" alt="">
+      aria-label="${esc(it.name)}, ${esc(it.qualityName)}">${slimSlot(it.quality, `<img class="k-orbit-art" src="${SLOT_ART[slot]}" alt="">`, 'orbit')}
       ${it.forgeLevel ? `<span class="k-forge-badge">+${it.forgeLevel}</span>` : ''}
       <small>${esc(it.slotName)}</small></button>`;
   }).join('');
+  // R8 · Escena-mundo (referencia GodsWar traducida a KELO): la plaza NYC
+  // nocturna llena la pantalla, Kelffren vive dentro y la interfaz ocupa
+  // los bordes — medallón HUD arriba, minimapa pergamino, menú vertical,
+  // R9: sin fila de recursos ni columna de equipo sobre la escena (viven
+  // en la hoja del héroe / HUD interno); chat translúcido y hotbar abajo.
+  // Nada de tarjeta de personaje como pantalla principal.
   screen.innerHTML = `
-    <section class="rpg-card" style="padding:6px">
-      <div class="k-scene" data-aura="${esc(s.aura)}">
-        <div class="k-stars" aria-hidden="true"></div>
-        ${skylineSVG()}
-        <div class="k-scene-top">
-          <h1 class="rpg-name">${esc(profile.name)}</h1>
-          <p class="rpg-rank">Rango ${s.rank}/9 · ${esc(s.rankName)}</p>
-        </div>
-        <div class="k-stage">
-          <div class="k-halo" aria-hidden="true"></div>
-          <canvas class="k-particles" aria-hidden="true"></canvas>
-          <div class="k-pedestal" aria-hidden="true"></div>
-          <div class="k-ring" aria-hidden="true"></div>
-          <img class="k-hero-img" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp"
-            alt="Kelffren, tu personaje, con aura ${esc(s.rankName)}">
-          ${orbit}
-        </div>
-        <div class="k-score-hero">
-          <div class="k-score-num">${s.score}</div>
-          <div class="k-score-lab">Equipment Score</div>
-          <div class="rpg-meter"><i style="width:${pct}%"></i></div>
-          <p class="k-next">${s.nextAt ? `Próxima aura «${esc(s.nextName)}» a los ${s.nextAt}` : '¡Aura divina alcanzada!'}</p>
-        </div>
+    <section class="k-world" data-aura="${esc(s.aura)}" aria-label="Plaza KELO, tu mundo">
+      <div class="k-world-bg" aria-hidden="true"></div>
+      <canvas class="k-particles" aria-hidden="true"></canvas>
+      <div class="k-minimap" id="kMinimap" aria-label="Minimapa de territorios"></div>
+      <nav class="k-world-menu" aria-label="Menú del mundo">
+        ${[['mochila','Mochila','r7/ui/iconos/mochila'],['forja','Forja','r7/ui/iconos/forja'],
+           ['tienda','Tienda','r8/ui/iconos/llave'],['corona','Corona','r8/objetos/corona-5-puntas'],
+           ['tops','Tops','r7/ui/iconos/trofeo']].map(([tab,label,art]) =>
+          `<button type="button" data-kgo="${tab}"><img src="./assets/${art}.webp" alt=""><span>${label}</span></button>`).join('')}
+      </nav>
+      <span class="k-float-plate plate-clan" data-npc="0">Estudiante KELO</span>
+      <span class="k-float-plate plate-npc" data-npc="1">Guardia de la plaza</span>
+      <div class="k-world-hero">
+        <span class="k-float-plate plate-hero">${esc(profile.name)} · Nv ${s.rank}${profile.society?.royalty?.title ? `<small>[${esc(profile.society.royalty.title)}]</small>` : ''}</span>
+        <div class="k-halo" aria-hidden="true"></div>
+        <img class="k-hero-img" src="./assets/r7/heroe/kelffren-guardia.webp"
+          alt="Kelffren, tu personaje, en la plaza KELO con aura ${esc(s.rankName)}">
+        <div class="k-hero-shadow" aria-hidden="true"></div>
+      </div>
+      <div class="k-world-chat" id="kWorldChat" aria-label="Chat y crónicas del mundo"></div>
+      <nav class="k-hotbar" aria-label="Destinos del juego">
+        <img class="k-hotbar-art" src="./assets/r8/ambiental/hotbar/hotbar-gema-k.webp" alt="" aria-hidden="true">
+        <button type="button" class="k-hot-slot slot-1" data-kgo="maestria">
+          <img src="./assets/r8/ui/iconos/nav-aprender.webp" alt=""><span>Aprender</span></button>
+        <button type="button" class="k-hot-slot slot-2" data-kgo="jefes">
+          <img src="./assets/r8/ui/iconos/nav-pelear.webp" alt=""><span>Pelear</span></button>
+        <button type="button" class="k-hot-gem" data-khome-gem aria-label="Héroe: abrir tu hoja"></button>
+        <button type="button" class="k-hot-slot slot-3" data-kgo="mercado">
+          <img src="./assets/r8/ui/iconos/nav-mercado.webp" alt=""><span>Mercado</span></button>
+        <button type="button" class="k-hot-slot slot-4" data-kgo="clan">
+          <img src="./assets/r8/ui/iconos/nav-clan.webp" alt=""><span>Clan</span></button>
+      </nav>
+    </section>
+    <section class="rpg-card">
+      <div class="k-score-plate in-card">
+        <div class="k-score-num">${s.score}</div>
+        <div class="k-score-lab">Poder de tu equipo</div>
+        <div class="rpg-meter"><i style="width:${pct}%"></i></div>
+        <p class="k-next">${s.nextAt ? `Próxima aura «${esc(s.nextName)}» a los ${s.nextAt}` : '¡Aura divina alcanzada!'}</p>
       </div>
       <div class="rpg-stats">
-        <div class="rpg-stat"><b>${icon('heart')} ${profile.totals.life}</b><small>vida de equipo</small></div>
+        <div class="rpg-stat"><b><img class="k-ic-img" src="./assets/r8/ui/iconos/piedra-vida.webp" alt=""> ${profile.totals.life}</b><small>vida de equipo</small></div>
         <div class="rpg-stat"><b>${icon('shield')} ${profile.totals.defense}</b><small>defensa</small></div>
-        <div class="rpg-stat"><b>${icon('book')} ${profile.mastery.totalPoints}</b><small>maestría (${profile.mastery.wordsStarted}/721)</small></div>
+        <div class="rpg-stat"><b><img class="k-ic-img" src="./assets/r8/ui/iconos/nav-aprender.webp" alt=""> ${profile.mastery.totalPoints}</b><small>maestría (${profile.mastery.wordsStarted}/721)</small></div>
       </div>
       <div class="k-board-totals">
         <span>Coliseo <b>+${adv}%</b></span>
-        ${profile.society?.royalty?.title ? `<span>${icon('crown')} <b>${esc(profile.society.royalty.title)}</b> · ${profile.society.royalty.points} pts</span>` : ''}
+        ${profile.society?.royalty?.title ? `<span><img class="k-ic-img" src="./assets/r8/objetos/corona-5-puntas.webp" alt=""> <b>${esc(profile.society.royalty.title)}</b> · ${profile.society.royalty.points} pts</span>` : ''}
         ${profile.specialization ? `<span>Rol: <b>${esc(profile.specialization.name)}</b></span>` : ''}
       </div>
       <details class="k-details"><summary>Detalles de tu poder</summary>
@@ -231,7 +261,7 @@ function screenForja() {
       return `<button type="button" class="q-${q}${key === forgeStoneKey ? ' on' : ''}" data-stone-pick="${key}"
         aria-pressed="${key === forgeStoneKey}">
         ${type === 'vida'
-          ? `<img class="k-stone-art" src="./assets/iconos/piedra-vida-${q.replace('_', '-')}.svg" alt="" loading="lazy">`
+          ? slimSlot(q, '<img class="k-stone-art" src="./assets/r8/ui/iconos/piedra-vida.webp" alt="" loading="lazy">', 'mini')
           : icon(STONE_ICON[type] || 'stone-star')}<span>${esc(config?.stones?.typeNames?.[type] || type).replace('Piedra de ', '')}</span>
         <span>${esc(config?.qualityNames?.[q] || q)} · ×${n}</span></button>`;
     }).join('') : '<p class="rpg-hint">Sin piedras: gana cofres en tus lecciones o compra en la tienda.</p>'}</div>
@@ -268,25 +298,25 @@ function screenTienda() {
       const afford = profile.gold >= price;
       const qIdx = config.stones.qualities.indexOf(quality);
       rows.push(`<div class="rpg-shoprow q-${quality}">
-        ${type === 'vida'
-          ? `<img class="k-stone-art" src="./assets/iconos/piedra-vida-${quality.replace('_', '-')}.svg" alt="" loading="lazy">`
-          : icon(STONE_ICON[type] || 'stone-star')}
+        ${slimSlot(quality, type === 'vida'
+          ? '<img class="k-stone-art" src="./assets/r8/ui/iconos/piedra-vida.webp" alt="" loading="lazy">'
+          : icon(STONE_ICON[type] || 'stone-star'))}
         <span class="k-qpips" aria-hidden="true">${config.stones.qualities.map((_, i) =>
           `<i class="${i <= qIdx ? '' : 'off'}"></i>`).join('')}</span>
         <span style="flex:1;min-width:0"><b>${esc(config.stones.typeNames[type])}</b><br>
         <small style="color:var(--mut)">${esc(config.qualityNames[quality])} · tienes ${have}</small>
         ${afford ? `<br><span class="k-afford ok">Te alcanza</span>` : `<br><span class="k-afford no">Te faltan ${price - profile.gold}</span>`}</span>
-        <button type="button" data-action="buy" data-stone="${key}" ${afford ? '' : 'disabled'}>${icon('coin')} ${price}</button>
+        <button type="button" data-action="buy" data-stone="${key}" ${afford ? '' : 'disabled'}><img class="k-price-art" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> ${price}</button>
       </div>`);
     }
   }
-  screen.innerHTML = `<section class="rpg-card"><h2>${icon('gemshop')} Tienda de piedras</h2>
-    <p class="rpg-hint">Piedras con el oro de estudiar. Tu oro: <b>${icon('coin')} ${profile.gold}</b></p>
+  screen.innerHTML = `<section class="rpg-card k-shop-card"><h2><img class="k-ic-img big" src="./assets/r8/ui/iconos/llave.webp" alt=""> Tienda de piedras</h2>
+    <p class="rpg-hint">Piedras con el oro de estudiar. Tu oro: <b><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> ${profile.gold}</b></p>
     <div class="k-shop-grid">${rows.join('')}</div>
     <details class="k-how"><summary>¿Qué se vende aquí?</summary><p class="rpg-hint">Solo piedras de forja. El equipamiento y el aura no tienen precio: se ganan jugando.</p></details>
   </section>
-  <section class="rpg-card k-crown-mini"><h3>${icon('crown')} Corona</h3>
-    <p class="rpg-hint">Donado: <b>${icon('coin')} ${profile.crownGold}</b> · donar oro da puntos de nobleza directos.</p>
+  <section class="rpg-card k-crown-mini"><h3><img class="k-ic-img big" src="./assets/r8/objetos/corona-5-puntas.webp" alt=""> Corona</h3>
+    <p class="rpg-hint">Donado: <b><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> ${profile.crownGold}</b> · donar oro da puntos de nobleza directos.</p>
     <button type="button" class="rpg-btn secondary" data-action="donate">Donar 50 de oro a la corona</button>
   </section>`;
 }
@@ -449,7 +479,7 @@ function screenCrear() {
     <div class="k-create-feats">
       <div>${icon('sword')}Equipo que se gana jugando</div>
       <div>${icon('hammer')}Forja y piedras</div>
-      <div>${icon('crown')}Corona y clanes</div>
+      <div><img class="k-ic-img" src="./assets/r8/objetos/corona-5-puntas.webp" alt="">Corona y clanes</div>
     </div>
   </section>`;
 }

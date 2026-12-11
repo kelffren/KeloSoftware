@@ -3,7 +3,7 @@
 // lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
 // mecánicas, contratos API ni balance; reutiliza las pestañas originales
 // como motor de navegación (los enlaces ?tab= siguen funcionando).
-import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual7';
+import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual10';
 
 const DESTS = [
   { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
@@ -71,29 +71,112 @@ function goTab(tab) {
   $(`.rpg-tabs [data-tab="${tab}"]`)?.click();
 }
 
-// ---------- Navegación 5 destinos + sub-navegación ----------
+// ---------- Navegación ÚNICA de 5 destinos (R7, orden fundador 17:41) ----------
+// Una sola barra de juego sobre placa pintada: icono pintado en redondo
+// verde (oro el activo) + etiqueta >=12,5px. La doble navegación murió:
+// las secciones de cada lugar viven en la hoja del lugar, que se abre
+// tocando el destino ya activo (como el menú de un MMORPG), y las acciones
+// rápidas (Diarias/Crónica/Mapa/Cofres) viven dentro de esa misma hoja.
 const nav = document.createElement('nav');
 nav.className = 'k-nav'; nav.setAttribute('aria-label', 'Destinos del juego');
-const NAV_ART = { heroe: 'nav-heroe', aprender: 'nav-aprender', pelear: 'nav-pelear',
-  mercado: 'nav-mercado', clan: 'nav-clan' };
+// R8: iconos nav R7B (silueta maciza) sobre el dock único de quintos exactos;
+// la placa pintada NO manda la geometría: solo textura de fondo (cover).
+const NAV_ART = { heroe: 'r7/ui/iconos/nav-heroe', aprender: 'r8/ui/iconos/nav-aprender',
+  pelear: 'r8/ui/iconos/nav-pelear', mercado: 'r8/ui/iconos/nav-mercado',
+  clan: 'r8/ui/iconos/nav-clan' };
 nav.innerHTML = `<div class="k-nav-in">${DESTS.map((d) =>
-  `<button type="button" data-dest="${d.id}"><img class="k-nav-art" src="./assets/iconos/${NAV_ART[d.id]}.svg" alt=""><span>${d.label}</span></button>`).join('')}</div>`;
-const subnav = document.createElement('nav');
-subnav.className = 'k-subnav'; subnav.setAttribute('aria-label', 'Secciones');
+  `<button type="button" data-dest="${d.id}" aria-label="${d.label}">
+     <span class="k-nav-plate"><img class="k-nav-art nav-${d.id}" src="./assets/${NAV_ART[d.id]}.webp" alt=""></span>
+     <span class="k-nav-lab">${d.label}</span></button>`).join('')}</div>`;
 const dock = document.createElement('div');
 dock.className = 'k-dock';
-const dockRow = document.createElement('div');
-dockRow.className = 'k-dock-row';
-dockRow.append(nav);
-dock.append(subnav, dockRow);
+dock.append(nav);
 document.body.append(dock);
+
+// Icono pintado de cada sección en la hoja del lugar (40-56px).
+// R8: ningún icono repetido dentro de la misma hoja (Corona = corona de
+// 5 puntas pintada; Tienda = llave; Cofres = cofre; Diarias = rubí engastado).
+const SECTION_ART = {
+  personaje: 'r7/ui/iconos/nav-heroe', mochila: 'r7/ui/iconos/mochila', forja: 'r7/ui/iconos/forja',
+  tienda: 'r8/ui/iconos/llave', corona: 'r8/objetos/corona-5-puntas', tops: 'r7/ui/iconos/trofeo',
+  maestria: 'r8/ui/iconos/nav-aprender', tablero: 'r7/ui/iconos/especial-rayo',
+  jefes: 'r8/ui/iconos/nav-pelear', equipo: 'r7/ui/iconos/accion-proteger',
+  coliseo: 'r7/ui/iconos/accion-atacar', mundo: 'r8/mapa/medallon-propio-escudo',
+  mercado: 'r8/ui/iconos/nav-mercado', clan: 'r8/ui/iconos/nav-clan',
+  reliquias: 'r7/objetos/reliquia-espada-monumento', expediciones: 'r8/ui/iconos/recurso-esmeralda',
+};
+const QUICK_ART = [
+  ['misiones', 'Diarias', 'r8/ui/iconos/recurso-rubi', 'data-ksheet="misiones"'],
+  ['cronicas', 'Crónica', 'r7/ui/iconos/palabra-aa', 'data-ksheet="cronicas"'],
+  ['mapa', 'Mapa', 'r7/ui/iconos/mapa', 'data-ksheet="mapa"'],
+  ['cofres', 'Cofres', 'r7/ui/iconos/cofre', 'data-kgo="maestria"'],
+];
+// R9 · Resumen del héroe en la hoja: aquí viven recursos y equipo que
+// salieron de la escena de la plaza; la hoja llena la pantalla con sentido.
+function heroSummaryHtml() {
+  const p = prof(); if (!p) return '';
+  const sc = p.score || {};
+  const gems = p.society?.gems || {};
+  const gemTotal = (gems.rubi || 0) + (gems.zafiro || 0) + (gems.esmeralda || 0);
+  const stones = Object.values(p.stones || {}).reduce((a, n) => a + n, 0);
+  const SLOT_ART = { casco: 'r8/ui/iconos/equipo-casco', armadura: 'r7/objetos/armadura-pintada',
+    espada: 'r8/ui/iconos/equipo-espada', botas: 'r7/ui/iconos/equipo-botas' };
+  const equip = ['casco', 'armadura', 'espada', 'botas'].map((slot) => {
+    const it = (p.items || []).find((i) => i.id === p.equipped?.[slot]);
+    if (!it) return '';
+    return `<button type="button" class="k-sheet-equip" data-kgo="mochila"
+      aria-label="${escH(it.name)}, ${escH(it.qualityName || '')}">
+      <img src="./assets/${SLOT_ART[slot]}.webp" alt="">
+      ${it.forgeLevel ? `<b>+${it.forgeLevel}</b>` : ''}<span>${escH(it.slotName || slot)}</span></button>`;
+  }).join('');
+  const chip = (art, val, lab, tab) => `<button type="button" class="k-sheet-chip" data-kgo="${tab}"
+    aria-label="${lab}: ${val}"><img src="./assets/${art}.webp" alt=""><b>${val}</b><span>${lab}</span></button>`;
+  return `<section class="k-sheet-hero" aria-label="Resumen de tu héroe">
+    <img class="k-sheet-hero-img" src="./assets/r7/heroe/kelffren-guardia.webp" alt="">
+    <div class="k-sheet-hero-tx">
+      <b>${escH(p.name || 'Kelffren')} · Nv ${sc.rank || 1}</b>
+      <span>${escH(sc.rankName || '')} · Poder de tu equipo ${sc.score || 0}</span>
+      <div class="k-sheet-res">
+        ${chip('r7/ui/iconos/recurso-oro', p.gold ?? 0, 'oro', 'tienda')}
+        ${chip('r7/ui/iconos/palabra-aa', p.economy?.totalUnits || 0, 'palabras', 'mercado')}
+        ${chip('r8/ui/iconos/recurso-esmeralda', gemTotal, 'gemas', 'clan')}
+        ${chip('r7/ui/iconos/forja', stones, 'piedras', 'forja')}
+      </div>
+    </div>
+    ${equip ? `<div class="k-sheet-equip-row" aria-label="Tu equipo equipado">${equip}</div>` : ''}
+  </section>`;
+}
+function openPlaceMenu(dest) {
+  const tab = currentTab();
+  const sections = dest.tabs.map(([t, label]) =>
+    `<button type="button" class="k-place-btn${t === tab ? ' on' : ''}" data-kgo="${t}">
+       <span class="k-place-plate"><img src="./assets/${SECTION_ART[t] || 'r7/ui/iconos/cofre'}.webp" alt=""></span>
+       <span>${label}</span></button>`).join('');
+  const quick = QUICK_ART.map(([, label, art, attr]) =>
+    `<button type="button" class="k-place-btn quick" ${attr}>
+       <span class="k-place-plate arcano"><img src="./assets/${art}.webp" alt=""></span>
+       <span>${label}</span></button>`).join('');
+  const obj = deriveObjective();
+  const back = openSheet(dest.label, dest.ic,
+    `${heroSummaryHtml()}
+     <div class="k-place-grid">${sections}</div>
+     ${obj && obj.tab ? `<button type="button" class="k-sheet-next" data-kgo="${obj.tab}"
+       ${obj.scrollText ? `data-kscroll="${escH(obj.scrollText)}"` : ''}>
+       <span class="k-notice-ic">${icon(obj.icon)}</span>
+       <span class="k-notice-tx"><b>Tu siguiente paso: ${escH(obj.title)}</b><span>${escH(obj.sub)}</span></span>
+       <span class="k-notice-go">Ir ›</span></button>` : ''}
+     <h3 class="k-sheet-sub">Acciones rápidas</h3>
+     <div class="k-place-grid quick">${quick}</div>`);
+  back.querySelector('.k-game-sheet')?.classList.add('k-place-sheet');
+  const headIc = back.querySelector('.k-sheet-head h2 .k-ic');
+  if (headIc) headIc.outerHTML = `<img class="k-sheet-head-art" src="./assets/${NAV_ART[dest.id]}.webp" alt="">`;
+}
 nav.addEventListener('click', (e) => {
   const b = e.target.closest('[data-dest]'); if (!b) return;
-  goTab(lastTab[b.dataset.dest]);
-});
-subnav.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-subtab]'); if (!b) return;
-  goTab(b.dataset.subtab);
+  const dest = DESTS.find((d) => d.id === b.dataset.dest);
+  // Tocar el destino donde ya estás abre su hoja de secciones.
+  if (dest && tabDest(currentTab()).id === dest.id && !$('#tabs')?.hidden) openPlaceMenu(dest);
+  else goTab(lastTab[b.dataset.dest]);
 });
 
 function paintNav() {
@@ -102,17 +185,15 @@ function paintNav() {
   if (DESTS.some((d) => d.tabs.some(([t]) => t === tab))) lastTab[dest.id] = tab;
   document.body.dataset.place = PLACE[tab] || 'heroe';
   const hasProfile = !$('#tabs')?.hidden;
-  dock.style.display = hasProfile ? '' : 'none';
-  const hasSub = hasProfile && dest.tabs.length > 1;
-  subnav.style.display = hasSub ? '' : 'none';
-  document.body.classList.toggle('has-sub', hasSub);
-  $$('.k-nav [data-dest]').forEach((b) => b.classList.toggle('on', b.dataset.dest === dest.id));
-  const key = dest.id + ':' + tab;
-  if (subnav.dataset.key !== key) {
-    subnav.dataset.key = key;
-    subnav.innerHTML = dest.tabs.map(([t, label, ic]) =>
-      `<button type="button" data-subtab="${t}" class="${t === tab ? 'on' : ''}">${icon(ic)}${label}</button>`).join('');
-  }
+  const home = tab === 'personaje';
+  document.body.classList.toggle('k-home', home && hasProfile);
+  dock.style.display = hasProfile && !home ? '' : 'none';
+  document.body.classList.remove('has-sub');
+  $$('.k-nav [data-dest]').forEach((b) => {
+    const on = b.dataset.dest === dest.id;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-current', on ? 'page' : 'false');
+  });
 }
 
 // ---------- Aviso técnico: punto discreto + hoja ----------
@@ -160,8 +241,14 @@ function protectEmblems(root) {
       av.dataset.kDone = '1';
       let prefs = {};
       try { prefs = JSON.parse(localStorage.getItem('kelo-clan-banner') || '{}'); } catch { prefs = {}; }
-      av.outerHTML = `<div class="k-emblem-shield">${emblemSVG(EMBLEM_SYMBOL[txt] || 'lion',
-        prefs.color || '#263D30', prefs.shape || 'escudo')}</div>`;
+      const EMBLEM_ART = { lion: 'r8/ui/iconos/nav-clan', wolf: 'r8/mapa/medallon-propio-escudo',
+        flame: 'r7/ui/iconos/especial-llama', eagle: 'r8/ui/iconos/pluma-fenix-verde',
+        dragon: 'r7/ui/iconos/especial-rayo', bolt: 'r7/ui/iconos/especial-rayo',
+        moon: 'r7/ui/iconos/mapa', star: 'r7/ui/iconos/trofeo',
+        statue: 'r8/mapa/medallon-capital-corona', palm: 'r7/ui/iconos/cofre' };
+      const sym = EMBLEM_SYMBOL[txt] || 'lion';
+      av.outerHTML = `<div class="k-emblem-shield" style="--bc:${prefs.color || '#263D30'}">
+        <img class="k-emblem-painted" src="./assets/${EMBLEM_ART[sym] || EMBLEM_ART.lion}.webp" alt="Emblema del clan"></div>`;
     }
   });
   // En filas de clan/mundo el emblema elegido se queda como está.
@@ -203,8 +290,15 @@ function swapEmojis(root) {
     for (const m of node.textContent.matchAll(EMOJI_RE)) {
       frag.append(node.textContent.slice(last, m.index));
       const name = EMOJI_ICON[m[0]] || EMOJI_ICON[m[0].replace('️', '')] || 'spark';
+      const PAINTED = { heart: 'r8/ui/iconos/piedra-vida', crown: 'r8/objetos/corona-5-puntas',
+        ruby: 'r8/ui/iconos/recurso-rubi', sapphire: 'r8/ui/iconos/recurso-zafiro',
+        emerald: 'r8/ui/iconos/recurso-esmeralda', coin: 'r7/ui/iconos/recurso-oro',
+        diamond: 'r8/ui/iconos/recurso-zafiro', gemshop: 'r8/ui/iconos/llave',
+        sword: 'r8/ui/iconos/equipo-espada', helmet: 'r8/ui/iconos/equipo-casco' };
       const tpl = document.createElement('template');
-      tpl.innerHTML = icon(name);
+      tpl.innerHTML = PAINTED[name]
+        ? `<img class="k-ic-img" src="./assets/${PAINTED[name]}.webp" alt="" aria-hidden="true">`
+        : icon(name);
       frag.append(tpl.content.firstChild);
       last = m.index + m[0].length;
     }
@@ -273,7 +367,7 @@ function enhance(root) {
       const cur = Number(last);
       const varHtml = ref && cur !== ref
         ? ` <span class="${cur > ref ? 'k-var-up' : 'k-var-down'}">${cur > ref ? '▲' : '▼'} ${Math.abs(Math.round((cur / ref - 1) * 100))}% vs referencia</span>` : '';
-      hero.innerHTML = `<div class="k-price-hero">${icon('coin')} ${last}</div>
+      hero.innerHTML = `<div class="k-price-hero"><img class="k-ic-img big" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> ${last}</div>
         <p class="rpg-hint" style="margin:2px 0 0">último precio${varHtml}</p>`;
       wordCard.insertBefore(hero, quote);
     }
@@ -283,8 +377,8 @@ function enhance(root) {
       const up = prices[prices.length - 1] >= prices[0];
       const svg = document.createElement('div');
       svg.innerHTML = `<svg class="k-spark" viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points="${pts}" fill="none" stroke="${up ? '#2EE6A8' : '#FF5A5A'}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-        <polyline points="0,64 ${pts} 340,64" fill="${up ? 'rgba(46,230,168,.14)' : 'rgba(255,90,90,.14)'}" stroke="none"/></svg>`;
+        <polyline points="${pts}" fill="none" stroke="${up ? '#0E6B4A' : '#A31E3C'}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <polyline points="0,64 ${pts} 340,64" fill="${up ? 'rgba(14,107,74,.18)' : 'rgba(163,30,60,.16)'}" stroke="none"/></svg>`;
       wordCard.insertBefore(svg.firstChild, quote);
     }
     const qtys = $$('.f4-book-row', wordCard).map((r) => Number(r.textContent.match(/×\s*(\d+)/)?.[1] || 0));
@@ -476,7 +570,7 @@ function levelUp(rank) {
   document.querySelector('.k-levelup')?.remove();
   const el = document.createElement('div');
   el.className = 'k-levelup';
-  el.innerHTML = `<div class="k-lu-ring">${icon('crown')}</div><b>¡Nueva aura! Rango ${rank}/9</b>`;
+  el.innerHTML = `<div class="k-lu-ring"><img class="k-ic-img" src="./assets/r8/objetos/corona-5-puntas.webp" alt=""></div><b>¡Nueva aura! Rango ${rank}/9</b>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2000);
   if (navigator.vibrate) navigator.vibrate(20);
@@ -485,7 +579,7 @@ function donateCeremony(points) {
   document.querySelector('.k-levelup')?.remove();
   const el = document.createElement('div');
   el.className = 'k-levelup';
-  el.innerHTML = `<div class="k-lu-ring">${icon('crown')}</div><b>+${Number(points) || 0} puntos de nobleza</b>`;
+  el.innerHTML = `<div class="k-lu-ring"><img class="k-ic-img" src="./assets/r8/objetos/corona-5-puntas.webp" alt=""></div><b>+${Number(points) || 0} puntos de nobleza</b>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2000);
   if (navigator.vibrate) navigator.vibrate(18);
@@ -602,7 +696,7 @@ async function loadAgg(force = false) {
       grab('/rpg-api/world'), grab('/rpg-api/boss'), grab('/rpg-api/royalty')]);
     agg = { market, inventory, clan, world, boss, royalty };
     aggAt = Date.now(); aggBusy = null;
-    paintHud(); paintBadges();
+    paintHud(); paintBadges(); paintWorldHome();
     return agg;
   })();
   return aggBusy;
@@ -845,7 +939,7 @@ const topEl = $('.rpg-top');
 if (topEl) { topEl.appendChild(hud); topEl.after(tracker); }
 function paintHud() {
   const p = prof();
-  hud.hidden = !p; tracker.hidden = !p;
+  hud.hidden = !p; tracker.hidden = !p || currentTab() === 'personaje';
   document.body.classList.toggle('k-hud-on', Boolean(p));
   if (!p) return;
   const s = p.score || {};
@@ -857,27 +951,24 @@ function paintHud() {
   const notices = deriveNotices();
   const urgent = notices.filter((n) => n.tone !== 'info').length;
   hud.innerHTML = `
-    <button type="button" class="k-hud-portrait" data-kgo="personaje" aria-label="Tu personaje, rango ${s.rank || 1} de 9">
-      <img src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="">
+    <div class="k-hud-medallon">
+      <button type="button" class="k-hud-face-btn" data-kgo="personaje"
+        aria-label="Tu personaje, rango ${s.rank || 1} de 9">
+        <img class="k-hud-face" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="">
+      </button>
+      <img class="k-hud-art" src="./assets/r8/ambiental/hud/hud-medallon-completo.webp" alt="" aria-hidden="true">
+      <span class="k-hud-fill hp" style="width:${lifePct * 0.345}%"></span>
+      <span class="k-hud-fill xp" style="width:${auraPct * 0.345}%"></span>
+      <span class="k-hud-num hp">${p.totals?.life || 0}</span>
+      <span class="k-hud-num xp">${s.score || 0}${s.nextAt ? '/' + s.nextAt : ''}</span>
+      <span class="k-hud-plate-name">${escH(p.name || 'Kelffren')}</span>
       <span class="k-hud-lvl">${s.rank || 1}</span>
-    </button>
-    <div class="k-hud-mid">
-      <div class="k-hud-name"><b>${escH(p.name || 'Kelffren')}</b>
-        <span>${escH(p.society?.royalty?.title
-          ? `${(s.rankName || '').split(' ')[0]} · ${p.society.royalty.title}`.replace(/^ · /, '')
-          : (s.rankName || ''))}</span></div>
-      <div class="k-hud-bar hp" role="img" aria-label="Vida de equipo ${p.totals?.life || 0}">
-        <i style="width:${lifePct}%"></i>
-        <em>${icon('heart')} ${p.totals?.life || 0}</em></div>
-      <div class="k-hud-bar xp" role="img" aria-label="Aura ${s.score || 0} de ${s.nextAt || s.score || 0}">
-        <i style="width:${auraPct}%"></i>
-        <em>${icon('bolt')} ${s.score || 0}${s.nextAt ? '/' + s.nextAt : ''}</em></div>
     </div>
     <div class="k-hud-res">
-      <button type="button" class="k-hud-chip gold" data-kgo="tienda" aria-label="Tu oro, ir a la tienda"><img class="k-chip-art" src="./assets/iconos/recurso-oro-moneda-k.svg" alt=""><b>${p.gold ?? 0}</b></button>
-      <button type="button" class="k-hud-chip" data-kgo="mercado" data-kscroll="Mis palabras" aria-label="Unidades de palabra, ir al mercado"><img class="k-chip-art" src="./assets/iconos/recurso-palabra-aa.svg" alt=""><b>${p.economy?.totalUnits || 0}</b></button>
-      <button type="button" class="k-hud-chip" data-kgo="clan" aria-label="Piedras de clan, ir a tu clan"><img class="k-chip-art" src="./assets/iconos/recurso-esmeralda.svg" alt=""><b>${gemTotal}</b></button>
-      <button type="button" class="k-hud-chip" data-kgo="forja" aria-label="Piedras de forja, ir a la forja"><img class="k-chip-art" src="./assets/iconos/martillo-forja.svg" alt=""><b>${stones}</b></button>
+      <button type="button" class="k-hud-chip gold" data-kgo="tienda" aria-label="Tu oro, ir a la tienda"><img class="k-chip-art" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""><b>${p.gold ?? 0}</b></button>
+      <button type="button" class="k-hud-chip" data-kgo="mercado" data-kscroll="Mis palabras" aria-label="Unidades de palabra, ir al mercado"><img class="k-chip-art" src="./assets/r7/ui/iconos/palabra-aa.webp" alt=""><b>${p.economy?.totalUnits || 0}</b></button>
+      <button type="button" class="k-hud-chip" data-kgo="clan" aria-label="Piedras de clan, ir a tu clan"><img class="k-chip-art" src="./assets/r8/ui/iconos/recurso-esmeralda.webp" alt=""><b>${gemTotal}</b></button>
+      <button type="button" class="k-hud-chip" data-kgo="forja" aria-label="Piedras de forja, ir a la forja"><img class="k-chip-art" src="./assets/r7/ui/iconos/forja.webp" alt=""><b>${stones}</b></button>
     </div>
     <button type="button" class="k-hud-bell" data-ksheet="avisos" aria-label="Avisos del juego${urgent ? `, ${urgent} importantes` : ''}">
       ${icon('bell')}${urgent ? `<span class="k-badge">${urgent}</span>` : ''}</button>`;
@@ -908,26 +999,7 @@ function paintBadges(notices = deriveNotices()) {
     if (reds < 3) { reds += 1; b.insertAdjacentHTML('beforeend', `<span class="k-badge">${n}</span>`); }
     else b.insertAdjacentHTML('beforeend', '<span class="k-badge gold-dot" aria-hidden="true"></span>');
   }
-  const hot = { misiones: dailyQuests().filter((q) => !q.complete).length,
-    mapa: attackedTerritories().length };
-  $$('.k-hotbar [data-ksheet]').forEach((b) => {
-    b.querySelector('.k-badge')?.remove();
-    if (hot[b.dataset.ksheet]) {
-      b.insertAdjacentHTML('beforeend', '<span class="k-badge gold-dot" aria-hidden="true"></span>');
-    }
-  });
 }
-
-// ---------- Hotbar de acciones rápidas (en el dock, sobre los destinos) ----------
-const hotbar = document.createElement('nav');
-hotbar.className = 'k-hotbar'; hotbar.setAttribute('aria-label', 'Acciones rápidas');
-hotbar.innerHTML = [
-  ['misiones', 'target', 'Diarias'],
-  ['cronicas', 'news', 'Crónica'], ['mapa', 'map', 'Mapa'],
-].map(([id, ic, label]) =>
-  `<button type="button" data-ksheet="${id}" aria-label="${label}" title="${label}">${icon(ic)}<span>${label}</span></button>`).join('')
-  + `<button type="button" data-kgo="maestria" aria-label="Cofres" title="Cofres">${icon('box')}<span>Cofres</span></button>`;
-dockRow.append(hotbar);
 
 // ---------- Hojas del juego: avisos, misiones, crónicas, minimapa ----------
 function closeSheets() { $$('.k-game-sheet-back').forEach((el) => el.remove()); }
@@ -1007,7 +1079,7 @@ function sheetMapa() {
     return `<button type="button" class="k-mini-cell ${cls}${attacked ? ' attacked' : ''}"
       data-kgo="mundo" data-kselector="[data-territory=&quot;${t.id}&quot;]" data-kclick="1"
       aria-label="${escH(t.name)}${t.ownerName ? ', de ' + escH(t.ownerName) : ', sin dueño'}${attacked ? ', bajo ataque' : ''}">
-      ${t.capital ? icon('crown') : attacked ? icon('swords') : ''}<i style="width:${t.hpPct}%"></i></button>`;
+      ${t.capital ? '<img class="k-ic-img" src="./assets/r8/objetos/corona-5-puntas.webp" alt="">' : attacked ? icon('swords') : ''}<i style="width:${t.hpPct}%"></i></button>`;
   }).join('');
   const mine = w.territories.filter((t) => t.mine).length;
   const enemy = w.territories.filter((t) => t.ownerClanId && !t.mine && !t.ally).length;
@@ -1025,6 +1097,7 @@ function sheetMapa() {
 }
 const SHEETS = { avisos: sheetAvisos, misiones: sheetMisiones, cronicas: sheetCronicas, mapa: sheetMapa };
 document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-khome-gem]')) { openPlaceMenu(DESTS[0]); return; }
   const sh = e.target.closest('[data-ksheet]');
   if (sh) { loadAgg(); SHEETS[sh.dataset.ksheet]?.(); return; }
   const sell = e.target.closest('[data-ksell]');
@@ -1092,12 +1165,91 @@ function paintScene() {
   if (tab === 'clan' && !agg.clan?.clan && !scr.querySelector('.k-emblem-shield')) { /* fundar: su escena ya manda */ return; }
   const el = document.createElement('div');
   el.className = 'k-place-scene place-' + tab;
-  el.innerHTML = `${skylineSVG()}<span class="k-place-ic">${icon(conf[0])}</span>
+  const sceneArt = { mochila: 'r7/ui/iconos/mochila', forja: 'r7/ui/iconos/forja',
+    tienda: 'r8/ui/iconos/llave', maestria: 'r8/ui/iconos/nav-aprender',
+    tablero: 'r7/ui/iconos/mapa', mercado: 'r8/ui/iconos/nav-mercado',
+    clan: 'r8/ui/iconos/nav-clan', corona: 'r8/objetos/corona-5-puntas',
+    tops: 'r7/ui/iconos/trofeo', equipo: 'r7/ui/iconos/accion-proteger' }[tab];
+  el.innerHTML = `${skylineSVG()}<span class="k-place-ic">${sceneArt
+    ? `<img class="k-place-art" src="./assets/${sceneArt}.webp" alt="">` : icon(conf[0])}</span>
     <span class="k-place-tx"><b>${conf[1]}</b><span>${conf[2]}</span></span>`;
   scr.prepend(el);
 }
+// R8 · Plaza viva: minimapa pergamino + chat del mundo con datos reales
+// (crónicas de guerra y chat del clan); NPC con nombres de tu clan.
+function paintWorldHome() {
+  const mini = $('#kMinimap');
+  const chat = $('#kWorldChat');
+  if (!mini && !chat) return;
+  const w = agg.world?.world;
+  if (mini && w?.territories?.length && !mini.dataset.kDone) {
+    mini.dataset.kDone = '1';
+    const cols = w.map?.cols || 8;
+    const rows = Math.max(1, Math.ceil(w.territories.length / cols));
+    // R9: solo 5-8 POI legibles (capital, asedio, frontera y una muestra
+    // repartida por dueño), como el mockup; nunca 48 puntitos en rejilla.
+    const prio = (t) => (t.capital ? 0
+      : t.mine && ((t.damageByClan || []).length || t.hpPct < 70) ? 1
+      : t.frontier && !t.mine ? 2 : t.mine ? 3 : t.ownerClanId && !t.ally ? 4 : t.ally ? 5 : 6);
+    const picked = [];
+    const far = (i, min) => picked.every(([, j]) =>
+      Math.abs((i % cols) - (j % cols)) + Math.abs(Math.floor(i / cols) - Math.floor(j / cols)) >= min);
+    const ordered = w.territories.map((t, i) => [t, i])
+      .sort((a, b) => prio(a[0]) - prio(b[0]) || a[1] - b[1]);
+    for (const min of [3, 2, 1]) {
+      for (const [t, i] of ordered) {
+        if (picked.length >= 7) break;
+        if (picked.some(([, j]) => j === i) || !far(i, prio(t) < 2 ? Math.min(min, 2) : min)) continue;
+        picked.push([t, i]);
+      }
+      if (picked.length >= 5) break;
+    }
+    const pois = picked.map(([t, i]) => {
+      const cls = t.mine ? 'mine' : t.ally ? 'ally' : t.ownerClanId ? 'enemy' : 'free';
+      const attacked = t.mine && ((t.damageByClan || []).length || t.hpPct < 70);
+      const x = 18 + ((i % cols) + .5) / cols * 64;
+      const y = 30 + (Math.floor(i / cols) + .5) / rows * 48;
+      return `<span class="k-poi ${cls}${attacked ? ' attacked' : ''}${t.capital ? ' capital' : ''}"
+        style="left:${x}%;top:${y}%"></span>`;
+    }).join('');
+    mini.innerHTML = `<button type="button" class="k-minimap-btn" data-kgo="mundo"
+      aria-label="Abrir KELO World, mapa de territorios">
+      <img class="k-minimap-art" src="./assets/r8/ambiental/minimapa/minimapa-pergamino.webp" alt="" aria-hidden="true">
+      <span class="k-minimap-zone">BRONX</span>${pois}
+      <span class="k-minimap-open">Mapa</span></button>`;
+  } else if (mini && !mini.innerHTML) {
+    mini.innerHTML = `<button type="button" class="k-minimap-btn" data-kgo="mundo"
+      aria-label="Abrir KELO World">
+      <img class="k-minimap-art" src="./assets/r8/ambiental/minimapa/minimapa-pergamino.webp" alt="" aria-hidden="true">
+      <span class="k-minimap-zone">BRONX</span>
+      <span class="k-minimap-open">Mapa</span></button>`;
+    loadAgg();
+  }
+  const clan = agg.clan?.clan;
+  const members = (clan?.members || []).filter((m) => m.name !== prof()?.name);
+  $$('[data-npc]').forEach((el, i) => {
+    const m = members[i];
+    if (m) el.textContent = `${m.name}${clan?.tag ? ` [${clan.tag}]` : ''}`;
+  });
+  if (chat) {
+    const chron = (w?.chronicle || []).slice(0, 1)
+      .map((n) => `<p><b class="sys">[Mundo]</b> ${escH(n.title)}</p>`);
+    const clanChat = (clan?.chat || []).slice(-1)
+      .map((m) => `<p><b class="clan">[Clan] ${escH(m.name)}:</b> ${escH(m.text)}</p>`);
+    const obj = deriveObjective();
+    const quest = obj ? `<p><b class="quest">[Misión]</b> ${escH(obj.title)}</p>` : '';
+    const lines = [...chron, ...clanChat, quest];
+    if (lines.length && chat.dataset.kLines !== lines.join('')) {
+      chat.dataset.kLines = lines.join('');
+      chat.innerHTML = `<div class="k-chat-tabs" aria-hidden="true">
+        <span class="on">Mundo</span><span>Clan</span><span>Misión</span></div>
+        <div class="k-chat-lines">${lines.join('')}</div>`;
+    } else loadAgg();
+  }
+}
 function enhanceR4() {
   paintScene();
+  paintWorldHome();
   // R5 · modo inmersivo: combate y mapa sin rastreador ni subnav
   const immersive = currentTab() === 'mundo' || Boolean($('#screen .f2-arena'));
   document.body.classList.toggle('k-immersive', immersive);
@@ -1142,8 +1294,8 @@ function enhanceR4() {
     el.innerHTML = `<h2>${icon('banner')} Tu clan te necesita</h2>
       <p class="rpg-hint">Ahora mismo ${escH(need.text)}.</p>
       <div class="k-flow-row">
-        <button type="button" class="rpg-btn" data-kgo="clan" data-kscroll="${need.kind === 'gem' ? 'Expediciones' : 'Tesoro y donaciones'}">${icon(need.kind === 'gem' ? 'pickaxe' : 'word')} ${need.kind === 'gem' ? 'Expedición' : 'Donar'}</button>
-        <button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Producir</button>
+        <button type="button" class="rpg-btn" data-kgo="clan" data-kscroll="${need.kind === 'gem' ? 'Expediciones' : 'Tesoro y donaciones'}"><img class="k-ic-img" src="./assets/${need.kind === 'gem' ? 'r8/ui/iconos/recurso-esmeralda' : 'r7/ui/iconos/palabra-aa'}.webp" alt=""> ${need.kind === 'gem' ? 'Expedición' : 'Donar'}</button>
+        <button type="button" class="rpg-btn secondary" data-kgo="maestria"><img class="k-ic-img" src="./assets/r8/ui/iconos/nav-aprender.webp" alt=""> Producir</button>
       </div>`;
     scr.querySelector('.k-place-scene')?.after(el) || scr.prepend(el);
   }

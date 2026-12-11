@@ -12,7 +12,7 @@
 // Devuelve una función cleanup que cancela temporizadores pendientes.
 // ============================================================================
 
-import { icon } from './icons.mjs?v=visual7';
+import { icon } from './icons.mjs?v=visual10';
 
 const ATTR_META = [
   ['vida', 'heart', 'Vida'],

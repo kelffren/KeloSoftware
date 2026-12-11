@@ -8,7 +8,7 @@
 // Contrato: screenEquipo(ctx) con ctx = { screen, api, esc, speakEN, toast }.
 // ============================================================================
 
-import { icon, placeSVG } from './icons.mjs?v=visual7';
+import { icon, placeSVG } from './icons.mjs?v=visual10';
 
 const escFallback = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -108,7 +108,7 @@ export async function screenEquipo(ctx) {
          <button type="button" class="rpg-btn" data-f3="answer-free">Comprobar</button>`;
     return `<section class="rpg-card f3-exercise">
       <p class="rpg-prompt">${esc(ex.prompt)}</p>
-      <button type="button" class="rpg-btn secondary" data-f3="speak" data-text="${esc(ex.speak)}">🔊 Escuchar en inglés</button>
+      <button type="button" class="rpg-btn secondary" data-f3="speak" data-text="${esc(ex.speak)}"><img class="k-ic-img" src="./assets/r7/ui/iconos/palabra-aa.webp" alt=""> Escuchar en inglés</button>
       ${opts}<div id="f3feedback"></div>
     </section>`;
   }
@@ -179,8 +179,8 @@ export async function screenEquipo(ctx) {
           <span class="k-dungeon-body" style="display:block"><b>${esc(d.name)}</b>
             <small>${esc(d.desc)}</small>
             <span class="k-dungeon-meta">
-              <span class="k-pill danger">${icon('heart')} Jefe ${d.bossHp} de vida</span>
-              <span class="k-pill gold">${icon('coin')} Gana ${d.rewards.gold[0]}–${d.rewards.gold[1]}</span>
+              <span class="k-pill danger"><img class="k-ic-img" src="./assets/r8/ui/iconos/piedra-vida.webp" alt=""> Jefe ${d.bossHp} de vida</span>
+              <span class="k-pill gold"><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> Gana ${d.rewards.gold[0]}–${d.rewards.gold[1]}</span>
               <span class="k-pill">${icon('sword')} Equipo exclusivo</span>
               <span class="k-pill go">Entrar ${icon('play')}</span>
             </span></span>
