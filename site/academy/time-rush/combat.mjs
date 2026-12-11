@@ -21,7 +21,7 @@
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
   forceMechanic, LAB_MECHANICS,
-} from './combat-engine.mjs?v=combat6';
+} from './combat-engine.mjs?v=combat7';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -90,7 +90,7 @@ function ensureSpeakIndex(content) {
   if (content) { speakIndex = buildSpeakIndex(content); return Promise.resolve(speakIndex); }
   if (speakIndex) return Promise.resolve(speakIndex);
   if (!speakIndexPromise && typeof fetch === 'function' && typeof window !== 'undefined') {
-    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat6', import.meta.url))
+    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat7', import.meta.url))
       .then((r) => r.json())
       .then((data) => { speakIndex = buildSpeakIndex(data); return speakIndex; })
       .catch(() => { speakIndexPromise = null; return null; });
@@ -685,6 +685,10 @@ export const LAB_CATALOG = Object.freeze([
     { id: 'PowerClashCombat', name: '⚡ Choque de Poderes', trains: 'asociar bajo presión', speak: 'Power Clash',
       desc: 'Empuja el frente a golpes de parejas antes que el rival.' },
   ] },
+  { group: '🔥 Prototipo estrategia', items: [
+    { id: 'strategy', name: '🔥 Estrategia e impacto', trains: 'decidir en vivo', speak: 'Strategy and impact',
+      desc: 'Guardia, energía, objetivos ⚡💥🛡❤️🔥 y rival que carga: cada decisión pesa.' },
+  ] },
   { group: '🧪 Laboratorio · mecánicas extra', items: [
     { id: 'TargetEliminationCombat', name: '🎯 Objetivos', trains: 'reconocer', speak: 'Targets',
       desc: 'Destruye solo las tarjetas de la categoría pedida.' },
@@ -797,9 +801,28 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
     while (list.children.length > 30) list.lastChild.remove();
   }
 
+  let strategyHandle = null;
   function restart() {
     if (chosen === null) return;
     clearTimeout(botTimer);
+    if (chosen === 'strategy') {
+      board?.destroy(); board = null; battle = null;
+      strategyHandle?.destroy();
+      root.querySelector('.cb-lab')?.classList.add('cb-lab-strategy');
+      $('[data-lab-events]').innerHTML = '';
+      import('./strategy.mjs?v=combat7').then(({ mountStrategyLab }) => {
+        if (chosen !== 'strategy') return;
+        strategyHandle = mountStrategyLab($('[data-lab-board]'), {
+          corpus,
+          isSoundEnabled: () => $('[data-lab-sound]').checked,
+          onEvent,
+        });
+        $('[data-lab-status]').textContent = '🔥 Prototipo: rompe la guardia, guarda la energía, interrumpe la carga.';
+      });
+      return;
+    }
+    strategyHandle?.destroy(); strategyHandle = null;
+    root.querySelector('.cb-lab')?.classList.remove('cb-lab-strategy');
     seed = Math.floor(Math.random() * 2 ** 31);
     const cards = Math.max(8, Math.min(12, Number($('[data-lab-cards]').value) || 12));
     battle = createCombatBattle(corpus, {
@@ -840,7 +863,7 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
 
   function scheduleBot() {
     clearTimeout(botTimer);
-    if (chosen === null || !$('[data-lab-bot]').checked || !battle || battle.finished) return;
+    if (chosen === null || chosen === 'strategy' || !$('[data-lab-bot]').checked || !battle || battle.finished) return;
     botTimer = setTimeout(() => {
       if (chosen === null || battle.finished) return;
       const action = combatBotAction(battle, 'guest', Math.random() < 0.65);
@@ -859,6 +882,7 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
     $('[data-lab-title]').textContent = LAB_BY_ID.get(id).name;
     $('[data-lab-selector]').hidden = true;
     $('[data-lab-playview]').hidden = false;
+    root.querySelector('.cb-lab')?.classList.add('cb-lab-playing');
     root.scrollIntoView?.({ block: 'start' });
     restart();
   }
@@ -866,9 +890,11 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
   function back() {
     chosen = null;
     clearTimeout(botTimer);
+    strategyHandle?.destroy(); strategyHandle = null;
     board?.destroy(); board = null; battle = null;
     $('[data-lab-playview]').hidden = true;
     $('[data-lab-selector]').hidden = false;
+    root.querySelector('.cb-lab')?.classList.remove('cb-lab-playing');
     root.scrollIntoView?.({ block: 'start' });
   }
 
@@ -888,5 +914,5 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
     play(initialMechanic === 'full' ? '' : initialMechanic);
   }
   return { restart, play, back,
-    destroy: () => { clearTimeout(botTimer); board?.destroy(); } };
+    destroy: () => { clearTimeout(botTimer); strategyHandle?.destroy(); board?.destroy(); } };
 }

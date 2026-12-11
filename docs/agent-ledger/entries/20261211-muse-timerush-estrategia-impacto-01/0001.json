@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-estrategia-impacto-01",
+  "seq": 1,
+  "time": "2026-12-11T11:09:05Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-estrategia-impacto-01",
+  "base": "24c046b4e1519421b6c9eb3a9181908441d752a9",
+  "summary": "Prototipo Estrategia e Impacto en Combat Lab (orden fundador 2026-12-11 06:04 ET: PvP en vivo, cada decision trascendental). Dano=Base x Velocidad relativa x Combo que se enfria x Tactico (contra 1.5, guardia rota 1.4, contra guardia 0.5, interrumpir carga 1.25); tipos de objetivo rapido/pesado/rompeguardia/recupera/quema, guardia+energia visibles, rival IA que telegrafia cargando/en guardia/expuesto, sensacion de golpe por tiers. Solo Lab, sin tocar rotacion PvP ni balance produccion. Diseno: TIMERUSH-ESTRATEGIA-E-IMPACTO.md.",
+  "paths": [
+    "site/academy/time-rush/strategy-engine.mjs",
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "tests/pvp-combat-strategy.test.mjs",
+    "scripts/simulate-strategy-balance.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-estrategia-impacto-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-combat-lab-completo-01"
+  ],
+  "next": "Motor puro determinista + UI Lab + simulacion sin estrategia dominante >55% + DOM real 390x844, PR y merge si pasa."
+}

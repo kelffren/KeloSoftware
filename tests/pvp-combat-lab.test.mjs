@@ -19,11 +19,12 @@ test('catálogo Lab: completo + 3 oficiales + Choque + todas las legacy, sin dup
   const ids = items.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length, 'sin mecánicas duplicadas');
   assert.deepEqual(ids, ['', ...LAB_MECHANICS.slice(0, 3), CLASH_MECHANIC,
-    ...LAB_MECHANICS.slice(3)], 'orden: completo, base oficial, Choque, legacy');
+    'strategy', ...LAB_MECHANICS.slice(3)],
+  'orden: completo, base oficial, Choque, prototipo estrategia, legacy');
   assert.deepEqual(LAB_MECHANICS.slice(0, 3), [...COMBAT_MECHANICS], 'base = rotación PvP');
   for (const i of items) {
     assert.ok(i.name && i.trains && i.desc && i.speak, `${i.id || 'full'}: nombre/entrena/desc/voz`);
-    if (i.id) assert.ok(MECHANIC_LABELS[i.id], `${i.id}: etiqueta de jugador`);
+    if (i.id && i.id !== 'strategy') assert.ok(MECHANIC_LABELS[i.id], `${i.id}: etiqueta de jugador`);
   }
   const groups = LAB_CATALOG.map((g) => g.group);
   assert.ok(groups.some((g) => g.includes('Base oficial')));
@@ -31,7 +32,7 @@ test('catálogo Lab: completo + 3 oficiales + Choque + todas las legacy, sin dup
 });
 
 test('cada mecánica del Lab se juega sola 60 golpes sin agotarse ni invalidar', () => {
-  for (const item of items) {
+  for (const item of items.filter((i) => i.id !== 'strategy')) {
     const battle = createCombatBattle(content, { seed: 42, config: { maxHp: 100000 } });
     if (item.id) {
       assert.equal(forceMechanic(battle, 'host', item.id), true, item.id);

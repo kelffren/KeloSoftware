@@ -206,3 +206,43 @@ primer bloque; ahora renueva tablero. Catálogo en `LAB_CATALOG`
 80/80 entrando a las 13 entradas. Cache-bust `combat6`. Sin tocar rotación
 PvP ni balance; el motor se actualizó en paridad site/src (Render no
 necesita despliegue para el Lab, que corre local en Pages).
+
+## Prototipo Estrategia e Impacto en el Lab (2026-12-11, órdenes 06:04 + 06:12 ET)
+
+«El PvP se tiene que sentir como que estás peleando en vivo; cada decisión
+trascendental» + «cálculos complejos… no solo ser rápido, también
+estrategia; se descubre poco a poco y se hace adictivo». Prototipo jugable
+SOLO en Combat Lab (`?combat-lab=1&mechanic=strategy`), sin tocar rotación
+PvP ni balance de producción. Motor puro determinista
+`strategy-engine.mjs` (listo para servidor autoritativo: misma semilla,
+decisiones divergen) + UI `strategy.mjs`.
+
+Cálculo por debajo, simple por encima:
+`Daño = Base(30/24/17/64) × Tipo × Velocidad relativa (0,85–1,30) ×
+Combo/ritmo (techo ×1,8, se enfría) × Táctico × Sinergia × Energía`,
+con rendimientos decrecientes por repetir tipo y techo por golpe
+(115 / remate 170). En pantalla: iconos, barras, **daño potencial en cada
+objetivo** (≈64, 🛡 rompe · 21) y desglose legible tras golpear.
+
+Capas descubribles: 1) responder rápido pega; 2) tipos ⚡💥🛡❤️🔥 y guardia
+rival que parte el daño (×0,5), se rompe y abre ventana ×1,4; 3) energía
+guardable para remate en la ventana (×1,6) vs gastarla ya; 4) sinergia por
+zona de las 721 (Calle/Trabajo/Dinero/Casa/Escuela/Salud): encadenar zona
+sube ×1,05→×1,20, cambiar/fallar la corta; 5) rival IA que telegrafía
+(cargando/en guardia/expuesto) y **se adapta a tu hábito** (si siempre vas
+rápido se guarda; si guardas energía carga antes), obligando a variar.
+Remontada real: perdiendo por 250+, contra ×1,65, remate ×1,85 y energía
+extra — se gana decidiendo mejor, no por lástima. Al terminar: 2–3
+**momentos decisivos** registrados para querer revancha con otra estrategia.
+Sensación: hitstop 30–90 ms, sacudida y reacción por tiers, barra fantasma,
+número por tier, tono de impacto que sube con el combo; toque <50 ms,
+todo suena en inglés.
+
+Balance simulado (`scripts/simulate-strategy-balance.mjs`, 1.000
+batallas/política/perfil): ninguna política pura pasa del 55% contra el
+equilibrado en ningún perfil (máx. sinergia experto 54,4%; rápido 50,5%;
+rompe-y-remata 45,9% novato; contra-cazador 46,1% medio; pesado-siempre es
+trampa fuera de ventana, 0,2–4,1%). Remontadas: 1–9% de las victorias según
+política/perfil (equilibrado 2,3–4,5%). Pruebas: motor 9/9 + DOM real
+390×844 13/13 (potencial visible, guardia rota, ventana, sonido, sin
+scroll). Cache-bust `combat7`.
