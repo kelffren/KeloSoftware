@@ -1197,3 +1197,16 @@ body.k-toast-on .rpg{padding-top:82px}
 .k-pill.go{min-height:44px}
 body.k-toast-on .rpg-card{scroll-margin-top:224px}
 body.k-toast-on .rpg-card{scroll-margin-top:306px}
+
+/* Cierre R3 (condiciones del veredicto 8,1): cero palabras partidas en
+   el tablero — tarjetas de atributo en 3×2 con aire, sin overflow-wrap
+   que rompa «Defensa»/«Curación»/«despertar» — y subtítulo de reliquia
+   fuera de la barra del estandarte. */
+.k-attr-row{grid-template-columns:repeat(3,1fr);gap:8px}
+.k-attr-row div{padding:10px 6px 8px}
+.k-attr-row small{overflow-wrap:normal;word-break:normal;hyphens:none}
+.k-attr-wake{overflow-wrap:normal;word-break:normal}
+.f5-relic .f5-main{position:relative;z-index:3;margin-bottom:16px}
+.f5-relic .f5-main small{display:block;margin-top:3px}
+.k-relic-stage{margin-top:4px}
+.k-relic-banner{top:10px}

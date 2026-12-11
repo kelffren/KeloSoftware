@@ -6,13 +6,13 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=visual3';
-import { screenJefes } from './boss-ui.mjs?v=visual3';
-import { screenEquipo } from './coop-ui.mjs?v=visual3';
-import { screenMercado } from './market.mjs?v=visual3';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual3';
-import { screenMundo } from './world.mjs?v=visual3';
-import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual3';
+import { screenTablero } from './board.mjs?v=visual4';
+import { screenJefes } from './boss-ui.mjs?v=visual4';
+import { screenEquipo } from './coop-ui.mjs?v=visual4';
+import { screenMercado } from './market.mjs?v=visual4';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual4';
+import { screenMundo } from './world.mjs?v=visual4';
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual4';
 window.__keloIcons={icon,chestSVG,skylineSVG};
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
