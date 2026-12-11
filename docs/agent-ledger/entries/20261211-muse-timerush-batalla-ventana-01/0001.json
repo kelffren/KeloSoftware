@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-batalla-ventana-01",
+  "seq": 1,
+  "time": "2026-12-11T13:21:08Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-batalla-ventana-01",
+  "base": "80adfff7e4536c94d9889076aa75bf4c65b85c0c",
+  "summary": "Batalla Natural: ventana de activacion de 3 segundos (orden fundador 2026-12-11 08:19 ET). Al empezar una habilidad hay 3s para completar la pareja; si no, miss y cooldown. Anillo/barra visible + ticks, basicas sin temporizador. Solo Combat Lab, PvP oficial intacto.",
+  "paths": [
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/strategy-engine.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat-strategy.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-batalla-ventana-01/"
+  ]
+}

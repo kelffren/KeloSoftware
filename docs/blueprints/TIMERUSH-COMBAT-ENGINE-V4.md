@@ -384,3 +384,36 @@ un **estado persistente legible sin leer**:
   enviará ese evento y el cliente solo pintará el medidor con
   `chargeProgress` 0–1. Determinista por semilla; solo Lab (combat13),
   PvP oficial intacto. Pendiente confirmación con la hermana.
+
+### Ventana de activación de 3 segundos (orden del fundador 2026-12-11 08:19)
+
+«Conecta el time de carga: si empiezo una habilidad solo tengo 3
+segundos para activarla; si no la activo es miss y se activa el
+cooldown.» («Omg esta lógica de combate está buenísima.»)
+
+- **Primer toque** en la palabra en inglés con símbolo abre una ventana
+  de **exactamente 3.000 ms** para completar la pareja. Visible sin
+  leer: anuncio con cuenta atrás («🩸 ¡Berserker! Completa la pareja —
+  3…2…1»), barra bajo el anuncio y barra sobre la tarjeta elegida que
+  se vacían **verde → rojo** y pulsan en el último segundo; ticks
+  sonoros suaves cada segundo, más agudos al final (respeta mute).
+- **Timeout = MISS**: «⏱ ¡Se te escapó el 🩸 Berserker! Miss y a
+  cooldown… ¡y el rival aprovecha!» — la habilidad entra en su cooldown
+  normal, combo a cero y misma ventana de contraataque que al fallar
+  (carga rival acelerada si cargaba). La tarjeta se deselecciona y el
+  tablero sigue vivo sin bloquear. Con la ventana abierta no hay
+  escapatoria deseleccionando la misma tarjeta.
+- **Completar dentro** activa el efecto normal; en el último instante
+  (<0,5 s) se celebra («⏱ ¡Por un pelo!») sin bonus de daño.
+- **Solo habilidades**: las parejas básicas no tienen temporizador
+  (golpe básico siempre tranquilo) y empezar por la traducción sigue
+  siendo básico sin ventana.
+- **Doble tensión**: el medidor de carga rival (arriba, junto a su
+  vida) y la barra de ventana (bajo el anuncio + tarjeta) se leen a la
+  vez sin taparse — si carga y empiezas el 🛡, tienes 3 s para
+  completarlo antes de que suelte.
+- **PvP autoritativo**: el motor emite `ABILITY_WINDOW`
+  `{ability, startedAt, endsAt, durationMs: 3000}` y
+  `ABILITY_TIMEOUT` al expirar; en PvP real el servidor validará el
+  segundo toque contra `endsAt`. Determinista; solo Lab (combat14),
+  PvP oficial intacto. Pendiente confirmación con la hermana.

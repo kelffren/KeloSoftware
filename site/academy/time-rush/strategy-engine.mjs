@@ -58,6 +58,7 @@ export const STRATEGY_DEFAULTS = Object.freeze({
   chargeBerserkerDamage: 130, // 🩸 rival: más fuerte, paga 80 de su vida
   chargeHitsToInterrupt: 2, // básicos para pararla; 💥/🩸 la paran de una
   exposedMs: 3200,
+  abilityWindowMs: 3000,  // ⏱ ventana para activar una habilidad empezada
 });
 
 /** RNG determinista (mulberry32): misma semilla = misma batalla. */
@@ -120,6 +121,7 @@ export function createStrategyBattle({ seed = 1, config = {} } = {}) {
     // que la tuya, símbolos encendidos/apagados con puntitos.
     rivalCooldowns: { breaker: 0, heal: 0, heavy: 0, berserker: 0 },
     guardBrokenUntil: 0, nextRivalAt: 2600, lastTickAt: 0,
+    abilityWindow: null, // ⏱ ventana de activación abierta (3 s) o null
     lastType: null, typeStreak: 0,
     synergy: { key: null, count: 0, mult: 1 },
     habit: {}, adaptLabel: '',
@@ -316,6 +318,44 @@ export function applyStrategyMiss(state, { now = Date.now() } = {}) {
     chargeHastened = true;
   }
   const event = { kind: 'miss', lostCombo, chargeHastened };
+  state.events.push(event);
+  return event;
+}
+
+/**
+ * ⏱ VENTANA DE ACTIVACIÓN (fundador 2026-12-11 08:19): empezar una
+ * habilidad abre EXACTAMENTE 3 s para completar la pareja; si no, miss y
+ * cooldown. El evento lleva startedAt/endsAt: en PvP real el servidor
+ * autoritativo validará el segundo toque contra endsAt (mismo contrato
+ * que RIVAL_CHARGING). Las parejas básicas no abren ventana.
+ */
+export function startAbilityWindow(state, { type, now = Date.now() } = {}) {
+  const durationMs = state.config?.abilityWindowMs ?? STRATEGY_DEFAULTS.abilityWindowMs;
+  const win = { ability: type, startedAt: now, endsAt: now + durationMs, durationMs };
+  state.abilityWindow = win;
+  const event = { kind: 'ability-window', type: 'ABILITY_WINDOW', ...win };
+  state.events.push(event);
+  return event;
+}
+/** Progreso 0–1 consumido de la ventana (para pintar barra/anillo). */
+export function abilityWindowProgress(win, now = Date.now()) {
+  if (!win) return 0;
+  return clamp((now - win.startedAt) / win.durationMs, 0, 1);
+}
+/** Cierra la ventana al completar/fallar la pareja (sin miss extra). */
+export function clearAbilityWindow(state) { state.abilityWindow = null; }
+/**
+ * Si la ventana expiró: MISS (combo a cero, rival aprovecha igual que al
+ * fallar) y evento ABILITY_TIMEOUT. Devuelve el evento o null.
+ */
+export function expireAbilityWindow(state, now = Date.now()) {
+  const win = state.abilityWindow;
+  if (!win || now < win.endsAt || state.finished) return null;
+  state.abilityWindow = null;
+  const missEvent = applyStrategyMiss(state, { now });
+  const event = { kind: 'ability-timeout', type: 'ABILITY_TIMEOUT',
+    ability: win.ability, startedAt: win.startedAt, endsAt: win.endsAt,
+    chargeHastened: !!missEvent?.chargeHastened };
   state.events.push(event);
   return event;
 }

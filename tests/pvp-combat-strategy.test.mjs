@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   speedFactor, comboMultiplier, damageBreakdown, simulateStrategyMatrix, strategyView,
+  startAbilityWindow, abilityWindowProgress, clearAbilityWindow, expireAbilityWindow,
 } from '../site/academy/time-rush/strategy-engine.mjs';
 
 test('fórmula: velocidad relativa amortiguada y combo con techo ×1,8', () => {
@@ -231,4 +232,26 @@ test('rival usa habilidades: ❤️ se cura tocado y su fila lo muestra', () => 
   }
   assert.ok(healed && healed.healed > 0, 'el rival se curó');
   assert.equal(s.rivalCooldowns.heal, 2, 'su ❤️ en cooldown 2');
+});
+
+test('⏱ ventana de activación: 3 s exactos, timeout = miss, a tiempo no expira', () => {
+  const s = createStrategyBattle({ seed: 7 });
+  s.player.combo = 4;
+  const ev = startAbilityWindow(s, { type: 'berserker', now: 10000 });
+  assert.equal(ev.type, 'ABILITY_WINDOW');
+  assert.equal(ev.durationMs, 3000, 'exactamente 3 segundos');
+  assert.equal(ev.endsAt - ev.startedAt, 3000);
+  assert.equal(abilityWindowProgress(s.abilityWindow, 11500), 0.5);
+  assert.equal(expireAbilityWindow(s, 12999), null, 'aún dentro de la ventana');
+  const out = expireAbilityWindow(s, 13000);
+  assert.equal(out.type, 'ABILITY_TIMEOUT');
+  assert.equal(out.ability, 'berserker');
+  assert.equal(s.abilityWindow, null, 'ventana cerrada tras el miss');
+  assert.equal(s.player.combo, 0, 'timeout rompe el combo como un fallo');
+  assert.equal(s.player.misses, 1, 'cuenta como miss');
+  // Completar dentro de la ventana: se cierra sin miss.
+  startAbilityWindow(s, { type: 'breaker', now: 20000 });
+  clearAbilityWindow(s);
+  assert.equal(expireAbilityWindow(s, 99999), null, 'completada a tiempo no expira');
+  assert.equal(s.player.misses, 1, 'sin miss extra');
 });
