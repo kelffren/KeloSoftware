@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-batalla-berserker-01",
+  "seq": 1,
+  "time": "2026-12-11T12:47:13Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-batalla-berserker-01",
+  "base": "f96be2b4c8e7dcc514c0d3d1b841ca130af4b3ff",
+  "summary": "Ajuste Batalla Natural tras veredicto del fundador 2026-12-11 07:45 ET: simbolo de habilidad solo en la tarjeta en ingles (la traduccion neutra, sin pista de pareja; empezar por la traduccion = golpe normal sin habilidad), nueva habilidad Berserker (sacrificar ~8% de vida por el ataque mas fuerte) y total 4 habilidades (Escudo/Curar/Critico/Berserker; sale Quema). Solo Combat Lab, PvP oficial intacto.",
+  "paths": [
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/strategy-engine.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat-strategy.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-batalla-berserker-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-lab-claridad-01"
+  ],
+  "next": "Implementar simbolo solo en ingles + Berserker, balance por simulacion, DOM real 390x844, PR merge Pages."
+}

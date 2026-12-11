@@ -13,12 +13,17 @@
 //            contra guardia intacta ×0,5
 // Recursos visibles: guardia rival (parte el daño y se regenera), energía
 // propia (remate guardable), combo/ritmo que se enfría.
-// HABILIDAD POR PRIMERA PALABRA (idea del fundador 2026-12-11 07:31): cada
-// pareja lleva una habilidad visible por su marco; tocar la primera palabra
-// la ELIGE y completar la pareja la ACTIVA: 🛡 Escudo (te cubres: tu escudo
-// absorbe el próximo golpe y de paso agrieta el suyo) · ❤️ Curar (regeneras
-// vida) · 💥 Crítico (golpe grande) · 🔥 Quema (daño en el tiempo y le
-// enfría la carga). Sin guía que revele la respuesta. Elegir mal cuesta:
+// HABILIDAD POR PRIMERA PALABRA (idea del fundador 2026-12-11 07:31,
+// ajuste 07:45): el símbolo de habilidad va SOLO en la tarjeta en inglés;
+// la traducción va neutra, sin pista de pareja. Empezar por el inglés
+// ELIGE la habilidad y completar con la traducción la ACTIVA; empezar por
+// la traducción completa con golpe normal sin habilidad. Solo 4:
+// 🛡 Escudo (INVULNERABLE al siguiente ataque rival completo, sea básico
+// o el golpe grande cargado; de paso agrieta su guardia) · ❤️ Curar ·
+// 💥 Crítico (golpe grande
+// sin coste) · 🩸 Berserker (sacrificas ~8% de tu vida por el ataque más
+// fuerte, que además atraviesa la guardia). Sin guía que revele la
+// respuesta. Elegir mal cuesta:
 // ventana perdida, carga
 // rival que entra, combo frío. Anti-bola-de-nieve: techo combo, guardia
 // regenera, energía de remontada, rendimiento decreciente por repetir tipo.
@@ -30,7 +35,7 @@ export const OBJECTIVE_TYPES = Object.freeze({
   heavy:   { icon: '💥', name: 'Crítico',       factor: 2.6, expectedMs: 2600 },
   breaker: { icon: '🛡', name: 'Escudo',        factor: 0.5,  expectedMs: 1900 },
   heal:    { icon: '❤️', name: 'Curar',         factor: 0.7,  expectedMs: 1700 },
-  burn:    { icon: '🔥', name: 'Quema',         factor: 0.8,  expectedMs: 1700 },
+  berserker: { icon: '🩸', name: 'Berserker',   factor: 3.8, expectedMs: 2600 },
 });
 
 export const STRATEGY_DEFAULTS = Object.freeze({
@@ -44,10 +49,9 @@ export const STRATEGY_DEFAULTS = Object.freeze({
   energyComebackBonus: 7, // si vas perdiendo, cargas más rápido
   energyFinisherMult: 1.6,
   healAmount: 60,
-  shieldAmount: 45,       // escudo propio al activar 🛡 (absorbe daño)
-  playerMaxShield: 60,
-  burnMs: 4000, burnDps: 9, // 🔥 daño en el tiempo
-  burnEnergyDrain: 38,
+  shieldHits: 5,          // 🛡 invulnerable hasta bloquear o 5 golpes tuyos
+  berserkerCostPct: 0.08, // 🩸 sacrificio: 8% de la vida máxima (80/1000)
+  berserkerCap: 175,      // techo propio: el golpe más fuerte del juego
   comboDecayAfterMs: 3500,
   chargeMs: 3400,
   chargeDamage: 92,
@@ -80,6 +84,14 @@ export function comboMultiplier(combo) {
   return round2(Math.min(1.8, 1 + Math.floor(Math.max(0, combo) / 3) * 0.15));
 }
 
+/** 🩸 Coste Berserker: 8% de la vida máxima; con poca vida se ajusta a la
+ * mitad de la que te queda. Nunca te mata: siempre quedas con ≥1 HP. */
+export function berserkerCost(hp, maxHp = STRATEGY_DEFAULTS.maxHp,
+  cfg = STRATEGY_DEFAULTS) {
+  const full = Math.round(maxHp * cfg.berserkerCostPct);
+  return Math.max(0, Math.min(full, Math.floor(hp / 2), hp - 1));
+}
+
 function fighter(cfg) {
   return {
     hp: cfg.maxHp, maxHp: cfg.maxHp,
@@ -92,12 +104,11 @@ function fighter(cfg) {
 export function createStrategyBattle({ seed = 1, config = {} } = {}) {
   const cfg = { ...STRATEGY_DEFAULTS, ...config };
   const player = fighter(cfg);
-  // Tu escudo NO viene de serie ni se regenera solo: se gana activando 🛡.
-  player.guard = 0; player.maxGuard = cfg.playerMaxShield;
+  // 🛡 Invulnerable: se gana activando Escudo; bloquea UN ataque completo.
+  player.invulnerable = false; player.shieldHitsLeft = 0;
   return {
     seed, config: cfg, rng: strategyRng(seed),
     player, rival: fighter(cfg),
-    burnUntil: 0, burnLastAt: 0,
     // Estado telegrafiado del rival: open | charging | guarding | exposed
     rivalState: 'open', stateUntil: 0, chargeEndsAt: 0,
     guardBrokenUntil: 0, nextRivalAt: 2600, lastTickAt: 0,
@@ -129,7 +140,7 @@ export function tacticalFor(state, now, type = 'normal') {
   }
   if (now < state.guardBrokenUntil) return { mult: 1.4, label: '¡GUARDIA ROTA!' };
   if (state.rivalState === 'charging') return { mult: 1.25, label: '¡INTERRUMPE LA CARGA!' };
-  if (state.rival.guard > 0 && type !== 'breaker') {
+  if (state.rival.guard > 0 && type !== 'breaker' && type !== 'berserker') {
     return { mult: 0.5, label: 'contra guardia 🛡' };
   }
   return { mult: 1, label: '' };
@@ -189,7 +200,7 @@ export function applyStrategyHit(state, {
     energySpent = true; me.energy = 0;
   }
   // Techo por golpe: ni la mejor ventana borra media barra de un toque.
-  const cap = finisher ? 170 : 115;
+  const cap = type === 'berserker' ? cfg.berserkerCap : finisher ? 170 : 115;
   const damage = Math.min(rival.hp, cap,
     Math.max(1, Math.round(bd.damage * repeatFactor * energyMult * synergyMult)));
   rival.hp -= damage; me.damageDealt += damage; me.hits++;
@@ -201,14 +212,20 @@ export function applyStrategyHit(state, {
 
   // Efectos por tipo de objetivo.
   let guardDamage = 0; let guardBroken = false; let healed = 0; let interrupted = false;
-  let shieldGained = 0; let burning = false;
+  let shieldUp = false; let shieldAlready = false; let shieldExpired = false;
+  let selfDamage = 0;
   if (type === 'breaker') {
-    // 🛡 Escudo: te cubres (absorbe el próximo golpe) y el escudazo agrieta
-    // el escudo rival. Defensa y apertura en la misma elección.
-    shieldGained = Math.min(cfg.shieldAmount, me.maxGuard - me.guard);
-    me.guard += shieldGained;
+    // 🛡 Escudo: INVULNERABLE al siguiente ataque rival completo (fundador
+    // 07:53: «ahí sí hay PvP»). No se acumula: reactivar ya invulnerable
+    // solo renueva la caducidad. El escudazo agrieta la guardia rival.
+    shieldAlready = me.invulnerable;
+    me.invulnerable = true; me.shieldHitsLeft = cfg.shieldHits;
+    shieldUp = true;
     guardDamage = Math.min(rival.guard, cfg.breakerGuardDamage);
     rival.guard -= guardDamage;
+  } else if (me.invulnerable && --me.shieldHitsLeft <= 0) {
+    // Caducidad: si el rival no ataca, la burbuja se apaga tras 5 golpes.
+    me.invulnerable = false; shieldExpired = true;
   } else if (rival.guard > 0 && now >= state.guardBrokenUntil) {
     guardDamage = Math.min(rival.guard, cfg.guardChip);
     rival.guard -= guardDamage;
@@ -222,14 +239,11 @@ export function applyStrategyHit(state, {
     healed = Math.min(cfg.healAmount, me.maxHp - me.hp);
     me.hp += healed;
   }
-  if (type === 'burn') {
-    // 🔥 Quema: arde unos segundos (daño en el tiempo) y se le enfría la carga.
-    burning = true;
-    state.burnUntil = Math.max(state.burnUntil, now) + cfg.burnMs;
-    state.burnLastAt = now;
-    rival.energy = Math.max(0, rival.energy - cfg.burnEnergyDrain);
-    rival.combo = 0;
-    if (state.rivalState === 'charging') state.chargeEndsAt += 600;
+  if (type === 'berserker') {
+    // 🩸 Berserker: pagas con tu vida el golpe más fuerte (atraviesa la
+    // guardia: tacticalFor no lo parte a la mitad). Nunca te mata.
+    selfDamage = berserkerCost(me.hp, me.maxHp, cfg);
+    me.hp = Math.max(1, me.hp - selfDamage);
   }
   if (state.rivalState === 'charging') {
     // Interrumpir: la carga se pierde y el rival queda expuesto.
@@ -240,7 +254,8 @@ export function applyStrategyHit(state, {
   }
 
   const event = {
-    kind: 'hit', type, finisher, damage, healed, shieldGained, burning, guardDamage, guardBroken,
+    kind: 'hit', type, finisher, damage, healed, shieldUp, shieldAlready, shieldExpired,
+    selfDamage, guardDamage, guardBroken,
     interrupted, energySpent, energyMult, repeatFactor,
     tacticalLabel: tactical.label, combo: me.combo,
     synergyKey, synergyCount: state.synergy.count, synergyMult, comeback,
@@ -290,17 +305,19 @@ export function applyStrategyMiss(state, { now = Date.now() } = {}) {
 function rivalStrike(state, now, big = false) {
   const cfg = state.config; const me = state.player; const rival = state.rival;
   let damage = big ? cfg.chargeDamage : Math.round(16 + state.rng() * 14);
-  let absorbed = 0;
-  if (me.guard > 0) {
-    // 🛡 Tu escudo absorbe daño de verdad, punto por punto, hasta gastarse.
-    absorbed = Math.min(me.guard, damage);
-    me.guard -= absorbed;
-    damage -= absorbed;
+  let absorbed = 0; let blocked = false;
+  if (me.invulnerable) {
+    // 🛡 INVULNERABLE: el ataque completo se anula, sea básico o el golpe
+    // grande cargado. La burbuja se rompe y se consume. En PvP real el
+    // servidor autoritativo decide el orden: escudo activo antes del
+    // impacto = bloqueado.
+    absorbed = damage; damage = 0; blocked = true;
+    me.invulnerable = false; me.shieldHitsLeft = 0;
   }
   damage = Math.min(me.hp, damage);
   me.hp -= damage; rival.damageDealt += damage; rival.hits++;
   rival.combo++; rival.lastHitAt = now;
-  const event = { kind: big ? 'rival-charge-hit' : 'rival-hit', damage, absorbed };
+  const event = { kind: big ? 'rival-charge-hit' : 'rival-hit', damage, absorbed, blocked };
   state.events.push(event);
   checkFinish(state);
   return event;
@@ -326,20 +343,6 @@ export function tickStrategy(state, now = Date.now()) {
     state.rival.guard = Math.min(state.rival.maxGuard,
       state.rival.guard + (dt / 1000) * cfg.guardRegenPerSec * boost);
   }
-  // 🔥 Quema en curso: daño en el tiempo visible en su barra.
-  if (now < state.burnUntil && state.rival.hp > 0) {
-    const burnDmg = Math.min(state.rival.hp,
-      (Math.max(0, now - state.burnLastAt) / 1000) * cfg.burnDps);
-    state.burnLastAt = now;
-    if (burnDmg >= 1) {
-      state.rival.hp -= burnDmg;
-      state.player.damageDealt += burnDmg;
-      state.events.push({ kind: 'burn-tick', damage: Math.round(burnDmg) });
-      checkFinish(state);
-      if (state.finished) return state.events.slice(before);
-    }
-  }
-
   if (state.rivalState === 'charging' && now >= state.chargeEndsAt) {
     state.rivalState = 'open';
     state.rival.energy = 0;
@@ -413,8 +416,9 @@ export function strategyView(state, now = Date.now()) {
     finished: state.finished, winner: state.winner,
     synergy: { ...state.synergy }, adaptLabel: state.adaptLabel,
     decisive: [...state.decisive],
-    burning: now < state.burnUntil,
     comeback: state.player.hp <= state.rival.hp - 250,
+    invulnerable: !!state.player.invulnerable,
+    shieldHitsLeft: state.player.shieldHitsLeft ?? 0,
   };
 }
 
@@ -428,7 +432,8 @@ export function potentialDamage(state, { base = 30, type = 'normal',
     ? round2(1 + Math.min(0.20, state.synergy.count * 0.05)) : 1;
   const energyMult = state.player.energy >= 100 && (type === 'heavy' || finisher)
     ? (state.player.hp <= state.rival.hp - 250 ? 1.85 : state.config.energyFinisherMult) : 1;
-  return Math.min(finisher ? 170 : 115,
+  return Math.min(type === 'berserker' ? state.config.berserkerCap
+      : finisher ? 170 : 115,
     Math.max(1, Math.round(bd.damage * synergyMult * energyMult)));
 }
 
@@ -437,16 +442,17 @@ export function potentialDamage(state, { base = 30, type = 'normal',
 // Ninguna estrategia dominante: solo-rápidos / solo-pesados / solo-romper
 // no deben pasar del 55% contra el perfil equilibrado.
 // ---------------------------------------------------------------------------
-const TYPE_TIME = { fast: 1050, normal: 1600, heavy: 2250, breaker: 1800, heal: 1600, burn: 1600 };
-const TYPE_SUCCESS = { fast: 0.93, normal: 0.87, heavy: 0.84, breaker: 0.80, heal: 0.88, burn: 0.86 };
-export const STRATEGY_POLICIES = Object.freeze(['fast', 'heavy', 'breaker', 'balanced', 'random', 'synergy', 'counter']);
+const TYPE_TIME = { fast: 1050, normal: 1600, heavy: 2250, breaker: 1800, heal: 1600, berserker: 2400 };
+const TYPE_SUCCESS = { fast: 0.93, normal: 0.87, heavy: 0.84, breaker: 0.80, heal: 0.88, berserker: 0.82 };
+export const STRATEGY_POLICIES = Object.freeze(['fast', 'heavy', 'breaker', 'berserker', 'balanced', 'random', 'synergy', 'counter']);
 
 function chooseType(policy, me, foe, rng, guardBroken) {
   switch (policy) {
     case 'fast': return 'fast';
     case 'heavy': return 'heavy';
+    case 'berserker': return 'berserker'; // siempre sacrifica: ¿domina?
     case 'breaker': return foe.guard > 0 && !guardBroken ? 'breaker' : 'heavy';
-    case 'random': return ['fast', 'heavy', 'breaker', 'heal', 'burn'][Math.floor(rng() * 5)];
+    case 'random': return ['fast', 'heavy', 'breaker', 'heal', 'berserker'][Math.floor(rng() * 5)];
     case 'synergy': // especializarse: misma zona, rompe solo si guardia llena
       return foe.guard >= foe.maxGuard && !guardBroken ? 'breaker' : 'fast';
     case 'counter': // caza la ventana: rompe, espera y remata pesado
@@ -456,7 +462,9 @@ function chooseType(policy, me, foe, rng, guardBroken) {
       if (me.hp < 320 && rng() < 0.7) return 'heal';
       if (foe.guard > 0 && !guardBroken) return rng() < 0.75 ? 'breaker' : 'fast';
       if (me.energy >= 100 || guardBroken) return 'heavy';
-      return rng() < 0.55 ? 'fast' : 'burn';
+      // Berserker con cabeza: solo para cerrar o con vida de sobra.
+      if (foe.hp < 200 && me.hp > 350 && rng() < 0.65) return 'berserker';
+      return 'fast';
   }
 }
 
@@ -478,7 +486,7 @@ export function simulateStrategyBattle(policyA, policyB, seed = 1, skill = 1) {
       me.combo = 0; me.synStreak = 0; foe.energy = Math.min(100, foe.energy + 14); return;
     }
     decayCombo(me, now, cfg);
-    let tactical = guardBroken ? 1.4 : (foe.guard > 0 && type !== 'breaker' ? 0.5 : 1);
+    let tactical = guardBroken ? 1.4 : (foe.guard > 0 && type !== 'breaker' && type !== 'berserker' ? 0.5 : 1);
     if (policy === 'counter' && guardBroken) tactical = me.hp <= foe.hp - 250 ? 1.65 : 1.5;
     const bd = damageBreakdown({ base: 30, type, responseMs: time, combo: me.combo, tactical });
     me.streak = me.lastType === type ? me.streak + 1 : 1; me.lastType = type;
@@ -495,7 +503,8 @@ export function simulateStrategyBattle(policyA, policyB, seed = 1, skill = 1) {
         synergyMult = 1 + Math.min(0.20, Math.max(0, me.synStreak - 1) * 0.05);
       } else me.synStreak = 0;
     }
-    foe.hp -= Math.min(115, Math.round(bd.damage * repeat * energyMult * synergyMult));
+    foe.hp -= Math.min(type === 'berserker' ? cfg.berserkerCap : 115,
+      Math.round(bd.damage * repeat * energyMult * synergyMult));
     me.combo++; me.lastHitAt = now;
     if (energyMult === 1) {
       me.energy = Math.min(100, me.energy + cfg.energyPerHit
@@ -505,7 +514,7 @@ export function simulateStrategyBattle(policyA, policyB, seed = 1, skill = 1) {
     else if (foe.guard > 0 && !guardBroken) foe.guard = Math.max(0, foe.guard - cfg.guardChip);
     if (foe.guard <= 0 && !guardBroken) foe.brokenUntil = now + cfg.guardBrokenMs;
     if (type === 'heal') me.hp = Math.min(me.maxHp, me.hp + cfg.healAmount);
-    if (type === 'burn') { foe.energy = Math.max(0, foe.energy - cfg.burnEnergyDrain); foe.combo = 0; }
+    if (type === 'berserker') me.hp = Math.max(1, me.hp - berserkerCost(me.hp, me.maxHp, cfg));
   };
   while (A.hp > 0 && B.hp > 0 && now < 180000) {
     now = Math.min(A.nextAt, B.nextAt);

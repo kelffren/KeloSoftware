@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-batalla-berserker-01",
+  "seq": 2,
+  "time": "2026-12-11T12:55:44Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "415ae62acc52ec26a5e2e67904ce1465b30083099cb187ba1ba1ecf9ca12c4ed",
+  "branch": "agent/muse/timerush-batalla-berserker-01",
+  "base": "f96be2b4c8e7dcc514c0d3d1b841ca130af4b3ff",
+  "summary": "Batalla Natural: simbolo solo en ingles (traduccion neutra, empezar por traduccion=golpe basico), 4 habilidades con cooldown en combinaciones (Berserker 3, Critico 3, Escudo 3, Curar 2; al empezar las 4 en tablero + basicas siempre), Berserker -8% vida (80) por golpe x3.8 techo 175 que atraviesa guardia (sale Quema), Escudo invulnerable al siguiente ataque completo (no acumula, caduca tras 5 golpes tuyos). Fila de cooldowns encendido/apagado con puntitos. Solo Lab combat12, PvP oficial intacto.",
+  "paths": [
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/strategy-engine.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat-strategy.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-batalla-berserker-01/"
+  ],
+  "changes": [
+    "simbolo solo en tarjeta inglesa",
+    "Berserker sustituye Quema",
+    "cooldowns por habilidad + fila de estado",
+    "escudo invulnerable",
+    "version combat12"
+  ],
+  "undone": [
+    "Quema (sustituida por Berserker)",
+    "absorcion parcial +45 del escudo (ahora invulnerable)"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-combat-strategy.test.mjs",
+      "result": "PASS",
+      "evidence": "10/10; berserker coste 80/dano>critico/atraviesa guardia/vida baja; escudo bloquea remate 92 a dano 0, no acumula, caduca 5 golpes; balance ninguna pura >55% vs equilibrado (siempre-berserker 0.6-3.0%)"
+    },
+    {
+      "command": "DOM real 390x844 con toques (harness local)",
+      "result": "PASS",
+      "evidence": "4 habilidades al inicio simbolo solo en ingles + basicas; berserker -80 vida golpe brutal y vuelve tras 3 combinaciones; curar tras 2; fila cooldowns; empezar por traduccion=basico; fallo cuenta como usada; escudo INVULNERABLE y ataque rival BLOQUEADO entero; sin scroll ni errores JS; capturas revisadas"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-lab-claridad-01"
+  ],
+  "next": "PR, merge, blobs post-merge, Pages combat12; veredicto de emocion del fundador y su hermana."
+}
