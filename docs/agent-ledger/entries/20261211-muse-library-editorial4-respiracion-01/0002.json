@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "seq": 2,
+  "task": "20261211-muse-library-editorial4-respiracion-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "time": "2026-12-11T11:50:19Z",
+  "previous": "5599e73461198c3b4ce475c3ab2d4abc56714053930cf9d3126fedbac170e28f",
+  "branch": "agent/muse/library-editorial4-respiracion-01",
+  "base": "580e6a8cccb99adbb1336ebab23fdd5d5a3cc4f3",
+  "summary": "Editorial-4 en PR #259: respiración lenta (1.00→1.02, ciclo 3s, sombra verde suave) en «Unirme a la comunidad» solo en pendiente, se detiene al tocar, secundaria no respira y latido de descarga intacto; desplazamiento estilo Apple tras enviar el correo (~400ms de pausa, botón al ~38% del viewport, gesto manual lo cancela, ruta ?entrega= sin desplazamiento); marcador editorial-4 e import ?v=editorial4",
+  "paths": [
+    "site/kelobiblioteca/entrega.mjs",
+    "site/kelobiblioteca/index.html",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "entrega.mjs commit a52446d blob 239758e: @keyframes ent-breathe + glide fromForm con cancelación por gesto",
+    "index.html commit 7392a4c blob aa28c0c: import ?v=editorial4",
+    "PROJECT_MEMORY.md commit 8f4dcf7: registro editorial-4"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check cur_entrega.mjs",
+      "result": "PASS",
+      "evidence": "sintaxis OK"
+    },
+    {
+      "command": "Chromium headless 390x844 pendiente (harness, fetch simulado)",
+      "result": "PASS",
+      "evidence": "tras desplazamiento botón comunidad a 320px del viewport con ent-breathe activo, bloqueada visible a 428px, sin scroll manual"
+    },
+    {
+      "command": "Chromium headless 390x844 disponible",
+      "result": "PASS",
+      "evidence": "comunidad demoted sin animación, descarga con ent-heartbeat intacto"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-library-editorial3-latido-01/0002"
+  ],
+  "next": "Merge PR #259, verificar blobs y Pages editorial-4, enlace ?v=editorial4 al fundador"
+}
