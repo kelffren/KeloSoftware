@@ -9,7 +9,7 @@
 // screenTops(ctx) con ctx = { screen, api, esc, speakEN, toast, goWord }
 // ===========================================================================
 
-import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual2';
+import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual3';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const GEM_SVG = { rubi: 'ruby', zafiro: 'sapphire', esmeralda: 'emerald' };
@@ -88,7 +88,7 @@ export async function screenClan(ctx) {
       </div>
       <div class="k-pick-row" role="group" aria-label="Símbolo del estandarte"><span class="k-pick-lab">Símbolo</span>
         ${SYMBOLS.map(([sym, emb, label]) => `<button type="button" data-banner-symbol="${sym}" data-emblem="${emb}"
-          class="${banner.symbol === sym ? 'on' : ''}" aria-label="${label}" aria-pressed="${banner.symbol === sym}">${icon(sym)}</button>`).join('')}
+          class="${banner.symbol === sym ? 'on' : ''}" aria-label="${label}" aria-pressed="${banner.symbol === sym}">${icon(sym)}<small>${label}</small></button>`).join('')}
       </div>
       <div class="k-pick-row" role="group" aria-label="Color del estandarte"><span class="k-pick-lab">Color</span>
         ${COLORS.map(([c, label]) => `<button type="button" class="k-swatch${banner.color === c ? ' on' : ''}"
@@ -104,7 +104,7 @@ export async function screenClan(ctx) {
     </section>
     <section class="rpg-card k-join-card"><h2>${icon('banner')} ¿Ya tienes casa?</h2>
       <p class="rpg-hint">Únete con el código de invitación de un amigo.</p>
-      <input class="rpg-input" id="f5JoinCode" maxlength="6" placeholder="Código de invitación (6 letras)" autocomplete="off" style="text-transform:uppercase">
+      <input class="rpg-input" id="f5JoinCode" maxlength="6" placeholder="Código (6 letras)" autocomplete="off" style="text-transform:uppercase">
       <button type="button" class="rpg-btn secondary" id="f5Join">Unirme con código</button>
     </section>`;
   }
@@ -118,8 +118,9 @@ export async function screenClan(ctx) {
           ${Object.keys(GEM_SVG).map((g) => `<button type="button" class="k-exp-card" data-exp="${g}"
             style="--gc:${GEM_COLOR[g]}">${icon(GEM_SVG[g])}<b>${GEM_NAME[g]}</b>
             <small>${{ rubi: 'sube el nivel', zafiro: 'sube la calidad', esmeralda: 'sube atributos' }[g]}<br>tienes ${gems[g]}</small>
-            <span class="k-exp-go">Buscar</span></button>`).join('')}
-        </div></section>`;
+            <span class="k-exp-go">Buscar ${GEM_NAME[g]}</span></button>`).join('')}
+        </div>
+        <p class="rpg-hint">Cada acierto en la expedición suma piedras al tesoro de tu clan.</p></section>`;
     }
     const ex = expedition.exercise;
     const opts = ex.options
@@ -187,14 +188,16 @@ export async function screenClan(ctx) {
         <div class="rpg-stat"><b>📚 ${c.power.mastery}</b><small>maestría de miembros</small></div>
         <div class="rpg-stat"><b>⚔️ ${c.power.relics}</b><small>poder de reliquias</small></div>
       </div>
-      <p class="rpg-hint">🏰 ${esc(c.capital.name)} (protegida) · honor ${c.honor}
-        · código de invitación: <b>${esc(c.inviteCode)}</b> — compártelo con tus amigos.</p>
+      <p class="rpg-hint">🏰 ${esc(c.capital.name)} (protegida) · honor ${c.honor}</p>
+      <div class="k-invite"><span>Código de invitación <b>${esc(c.inviteCode)}</b></span>
+        <button type="button" class="f5-mini" id="f5CopyCode" data-code="${esc(c.inviteCode)}">Copiar código</button></div>
       ${req ? `<p class="rpg-hint">Para nivel ${c.level + 1}: donen palabras — ${c.levelProgress.units}/${req.units} unidades ·
         ${c.levelProgress.distinctWords}/${req.distinctWords} palabras distintas ·
         ${c.levelProgress.hardUnits}/${req.hardUnits} difíciles. Se consumen al donar.</p>` : '<p class="rpg-hint">¡Clan al nivel máximo!</p>'}
     </section>
     ${expeditionHtml()}
     <section class="rpg-card"><h2>${icon('diamond')} Tesoro y donaciones</h2>
+      <div class="k-hoard" aria-hidden="true"><span class="k-hoard-coins">${icon('coin')}${icon('coin')}${icon('coin')}</span><span class="k-hoard-gems">${icon('ruby')}${icon('sapphire')}${icon('emerald')}</span></div>
       <div class="k-tesoro">
         <span class="k-pill gold">${icon('coin')} ${c.treasury.gold}</span>
         <span class="k-pill">${icon('ruby')} ${c.treasury.gems.rubi}</span>
@@ -204,11 +207,11 @@ export async function screenClan(ctx) {
       </div>
       <p class="rpg-hint">Tus piedras: ${icon('ruby')} ${c.myGems.rubi} · ${icon('sapphire')} ${c.myGems.zafiro} · ${icon('emerald')} ${c.myGems.esmeralda}. Dona y el clan entero se hace fuerte.</p>
       <div class="f5-actions">
-        ${Object.keys(GEM_ICON).map((g) => `<button type="button" class="rpg-btn secondary" data-donate-gem="${g}">Donar 1 ${GEM_ICON[g]}</button>`).join('')}
-        <button type="button" class="rpg-btn secondary" id="f5DonateGold">Donar 50 🪙</button>
+        ${Object.keys(GEM_ICON).map((g) => `<button type="button" class="rpg-btn secondary k-donate-btn" data-donate-gem="${g}">${icon(GEM_SVG[g])} Donar 1 ${GEM_NAME[g]}</button>`).join('')}
+        <button type="button" class="rpg-btn secondary k-donate-btn" id="f5DonateGold">${icon('coin')} Donar 50 de oro</button>
       </div>
       <div class="f5-form">
-        <input class="rpg-input" id="f5WordSearch" placeholder="Palabra a donar (inglés o español)" autocomplete="off">
+        <input class="rpg-input" id="f5WordSearch" placeholder="Palabra a donar" autocomplete="off">
         <input class="rpg-input f5-qty" id="f5WordQty" type="number" min="1" value="1" inputmode="numeric">
       </div>
       <div id="f5WordResults"></div>
@@ -216,18 +219,17 @@ export async function screenClan(ctx) {
         Prodúcelas en la Zona de Maestría o cómpralas en el Mercado.</p>
     </section>
     <section class="rpg-card"><h2>⚔️ Las cinco reliquias</h2>
-      <p class="rpg-hint">Pertenecen al clan entero y todos contribuyen: 🔴 rubí sube el nivel,
-      🔵 zafiro la calidad y 🟢 esmeralda los atributos. Se paga con piedras del tesoro.</p>
+      <p class="rpg-hint">Rubí sube el nivel · zafiro la calidad · esmeralda los atributos.</p>
+      <details class="k-how"><summary>¿Cómo se mejoran?</summary><p class="rpg-hint">Pertenecen al clan entero y todos contribuyen. Se paga con piedras del tesoro, que se farmean en expediciones.</p></details>
       ${relics}</section>
     <section class="rpg-card"><h2>🏗️ Edificios</h2>
-      <p class="rpg-hint">Beneficios colectivos que piden mantenimiento en palabras:
-      si dejan de recibir recursos se apagan, sin destruir lo construido.</p>
+      <details class="k-how"><summary>¿Cómo funcionan los edificios?</summary><p class="rpg-hint">Beneficios colectivos que piden mantenimiento en palabras: si dejan de recibir recursos se apagan, sin destruir lo construido.</p></details>
       ${buildings}</section>
     <section class="rpg-card"><h2>👥 Miembros y rangos</h2>${members}</section>
     <section class="rpg-card"><h2>💬 Chat del clan</h2>
       <div class="f5-chatbox">${chat}</div>
       <div class="f5-form">
-        <input class="rpg-input" id="f5ChatText" maxlength="240" placeholder="Escribe a tu clan…" autocomplete="off">
+        <input class="rpg-input" id="f5ChatText" maxlength="240" placeholder="Mensaje…" autocomplete="off">
         <button type="button" class="rpg-btn" id="f5ChatSend">Enviar</button>
       </div></section>
     <section class="rpg-card"><h2>📜 Historial</h2>${historyRows}
@@ -248,6 +250,11 @@ export async function screenClan(ctx) {
       if (art) art.innerHTML = emblemSVG(banner.symbol, banner.color, banner.shape);
       try { localStorage.setItem('kelo-clan-banner', JSON.stringify(banner)); } catch { /* sin guardado */ }
     };
+    root.querySelector('#f5CopyCode')?.addEventListener('click', async (e) => {
+      const code = e.currentTarget.dataset.code;
+      try { await navigator.clipboard.writeText(code); toast(`Código ${code} copiado. Compártelo con tu gente.`); }
+      catch { toast(`Tu código es ${code}. Cópialo y compártelo.`); }
+    });
     root.querySelector('#f5ClanName')?.addEventListener('input', (e) => {
       const el = root.querySelector('#f5BannerName');
       if (el) el.textContent = e.target.value.trim() || 'Tu casa, tu nombre';
@@ -433,10 +440,11 @@ export async function screenCorona(ctx) {
         <button type="button" class="rpg-btn" id="f5RoyGoldBtn">Donar oro</button>
       </div>
       <div class="f5-form">
-        <input class="rpg-input" id="f5RoySearch" placeholder="Palabra a donar (inglés o español)" autocomplete="off">
+        <input class="rpg-input" id="f5RoySearch" placeholder="Palabra a donar" autocomplete="off">
         <input class="rpg-input f5-qty" id="f5RoyQty" type="number" min="1" value="1" inputmode="numeric" aria-label="Cantidad">
       </div>
       <div id="f5RoyResults"></div>
+      <p class="rpg-hint">Cada donación acerca tu próximo título y sube tu multiplicador de temporada.</p>
     </section>`;
     root.querySelector('#f5RoyGoldBtn').addEventListener('click', async () => {
       if (busy) return; busy = true;
@@ -448,6 +456,7 @@ export async function screenCorona(ctx) {
         toast(data.royaltyDonation.titleUp
           ? `👑 ¡Nuevo título: ${data.royaltyDonation.title.name}!`
           : `👑 +${data.royaltyDonation.awarded} puntos de nobleza.`);
+        window.__keloVisual?.donateCeremony?.(data.royaltyDonation.awarded);
         paint();
       } catch (e) { toast(e.message); } finally { busy = false; }
     });
@@ -492,13 +501,14 @@ export async function screenTops(ctx) {
   const data = await api('/rpg-api/rankings');
   const tables = Object.values(data.rankings).map((t, ti) => {
     const podium = t.top.length >= 3 ? `<div class="k-podium">
-      ${[[t.top[1], 2, 'medal-silver'], [t.top[0], 1, 'crown'], [t.top[2], 3, 'medal-bronze']]
-        .map(([r, pos, ic]) => `<div class="k-pod p${pos}">${icon(ic)}
+      ${[[t.top[1], 2, 'medal-silver'], [t.top[0], 1, 'medal-gold'], [t.top[2], 3, 'medal-bronze']]
+        .map(([r, pos, ic]) => `<div class="k-pod p${pos}"><span class="k-avatar-init" aria-hidden="true">${esc((r.name || '?').trim().charAt(0).toUpperCase())}</span>${icon(ic)}
           <div class="k-pos">#${pos}</div><b>${esc(r.name)}</b>
           ${r.title ? `<small>${esc(r.title)}</small>` : ''}<small>${r.value}</small></div>`).join('')}
     </div>` : '';
     const rest = (t.top.length >= 3 ? t.top.slice(3) : t.top).map((r) => `
       <div class="f5-row${t.me && r.position === t.me.position ? ' k-me' : ''}">
+        <span class="k-avatar-init sm" aria-hidden="true">${esc((r.name || '?').trim().charAt(0).toUpperCase())}</span>
         <span class="f5-main"><b>#${r.position}</b> ${esc(r.name)}
         ${r.title ? `<small>${esc(r.title)}</small>` : ''}</span><b>${r.value}</b></div>`).join('');
     const meBar = ti === 0 && t.me ? `<div class="k-me-sticky">${icon('hero')}

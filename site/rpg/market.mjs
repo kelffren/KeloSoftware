@@ -10,7 +10,7 @@
 // ctx = { screen, api, esc, speakEN, toast, goWord(rank), refreshProfile() }
 // ============================================================================
 
-import { icon } from './icons.mjs?v=visual2';
+import { icon } from './icons.mjs?v=visual3';
 
 export async function screenMercado(ctx) {
   const { screen, api, esc, speakEN, toast, goWord } = ctx;
@@ -96,7 +96,7 @@ export async function screenMercado(ctx) {
           ? ` · subir consume ${view.tree.nextCost} unidades y exige ${view.tree.masteryRequired} pts de dominio`
           : ' · ¡nivel máximo!'}</p>
       <div class="f4-form">
-        <label>Precio 🪙 <input class="rpg-input" id="f4Price" type="number" min="1" inputmode="numeric"
+        <label>Precio en oro <input class="rpg-input" id="f4Price" type="number" min="1" inputmode="numeric"
           value="${q.bestAsk || q.bestBid || q.lastPrice || 10}"></label>
         <label>Cantidad <input class="rpg-input" id="f4Qty" type="number" min="1" inputmode="numeric" value="1"></label>
       </div>
@@ -116,11 +116,15 @@ export async function screenMercado(ctx) {
     const g = data.general || {};
     const demand = (data.demand || []).slice(0, 5);
     const maxPrice = Math.max(1, ...demand.map((d) => d.bestPrice || 0));
-    const chart = demand.length ? `<div class="k-market-chart" role="img"
-        aria-label="Palabras más buscadas y su precio">${demand.map((d) => `
-        <div><small>🪙 ${d.bestPrice}</small>
-          <i style="height:${Math.max(14, Math.round(((d.bestPrice || 0) / maxPrice) * 52))}px"></i>
-          <b>${esc(d.word || '')}</b></div>`).join('')}</div>` : '';
+    const chartPts = demand.map((d, i) => `${demand.length > 1 ? (i / (demand.length - 1)) * 320 + 10 : 170},${74 - ((d.bestPrice || 0) / maxPrice) * 56}`).join(' ');
+    const chart = demand.length ? `<div class="k-market-chart" role="img" aria-label="Palabras más buscadas y su precio">
+        <svg viewBox="0 0 340 88" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="10,82 ${chartPts} 330,82" fill="rgba(46,230,168,.14)" stroke="none"/>
+          <polyline points="${chartPts}" fill="none" stroke="#2EE6A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          ${demand.map((d, i) => `<circle cx="${demand.length > 1 ? (i / (demand.length - 1)) * 320 + 10 : 170}" cy="${74 - ((d.bestPrice || 0) / maxPrice) * 56}" r="4.5" fill="#FFD98A" stroke="#0A0F24" stroke-width="2"/>`).join('')}
+        </svg>
+        <div class="k-chart-labels">${demand.map((d) => `<span><b>${esc(d.word || '')}</b><small>${d.bestPrice} oro</small></span>`).join('')}</div>
+      </div>` : '';
     root.innerHTML = `
     <section class="rpg-card">
       <h2>${icon('market')} Mercado de palabras</h2>
@@ -131,7 +135,7 @@ export async function screenMercado(ctx) {
         <span><b>${h.trades ?? 0}</b> operaciones</span>
       </div>
       <div class="k-search-row">
-        <input class="rpg-input" id="f4Search" placeholder="Busca una palabra…" autocomplete="off">
+        <input class="rpg-input" id="f4Search" placeholder="Busca: work…" autocomplete="off">
         <button type="button" class="rpg-btn secondary" id="f4SearchBtn">${icon('search')} Buscar</button>
       </div>
       <div id="f4Results"></div>

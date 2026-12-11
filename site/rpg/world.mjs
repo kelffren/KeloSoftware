@@ -8,7 +8,7 @@
 // Contrato (lo integra rpg.mjs): screenMundo(ctx).
 // ============================================================================
 
-import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual2';
+import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual3';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const TREATY_NAME = { alianza: 'Alianza', coalicion: 'Coalición', confederacion: 'Confederación' };
@@ -73,31 +73,45 @@ export async function screenMundo(ctx) {
 
   function mapHtml() {
     const w = world();
+    const mineN = w.territories.filter((t) => t.mine).length;
+    const enemyN = w.territories.filter((t) => t.ownerClanId && !t.mine && !t.ally).length;
     const cells = w.territories.map((t) => {
-      const own = t.mine || t.ally ? '' : t.ownerClanId ? ` style="--own:${clanColor(t.ownerClanId)}"` : '';
+      const enemy = Boolean(t.ownerClanId && !t.mine && !t.ally);
       const frontier = t.frontier && !t.mine;
+      const initial = t.ownerName ? t.ownerName.trim().charAt(0).toUpperCase() : '';
+      const medallion = t.capital
+        ? icon('crown', 'k-cap-big')
+        : initial
+          ? `<span class="k-medallion" aria-hidden="true">${esc(initial)}</span>`
+          : icon(KIND_SVG[t.kind] || 'map', 'k-cell-kind');
+      const resource = ['mina_rubi', 'mina_zafiro', 'mina_esmeralda'].includes(t.kind) && !t.capital && (t.ownerClanId || frontier)
+        ? `<span class="k-cell-res" aria-hidden="true">${icon(KIND_SVG[t.kind])}</span>` : '';
       return `
-      <button type="button" class="f6-cell${t.mine ? ' mine' : ''}${t.ally ? ' ally' : ''}${t.id === selectedId ? ' on' : ''}${t.capital ? ' capital' : ''}"
-        data-territory="${t.id}"${own} aria-label="${esc(t.name)}${t.ownerName ? `, de ${esc(t.ownerName)}` : ''}">
-        ${t.capital ? icon('crown', 'k-cap-crown') : ''}
-        ${icon(KIND_SVG[t.kind] || 'map')}
-        <span class="f6-owner">${t.ownerTag ? esc(t.ownerTag.slice(0, 5)) : frontier ? '⚔' : '·'}</span>
+      <button type="button" class="f6-cell${t.mine ? ' mine' : ''}${t.ally ? ' ally' : ''}${enemy ? ' enemy' : ''}${frontier ? ' frontier' : ''}${t.id === selectedId ? ' on' : ''}${t.capital ? ' capital' : ''}"
+        data-territory="${t.id}" aria-label="${esc(t.name)}${t.ownerName ? `, de ${esc(t.ownerName)}` : ', sin dueño'}${t.capital ? ', capital protegida' : ''}">
+        ${medallion}${resource}
+        ${frontier ? `<span class="k-cell-front" aria-hidden="true">${icon('swords')}</span>` : ''}
         <span class="f6-hpbar"><i style="width:${t.hpPct}%"></i></span>
       </button>`;
     }).join('');
-    return `<section class="rpg-card"><h2>${icon('map')} KELO World · semana de guerra</h2>
+    return `<section class="rpg-card k-world-card"><h2>${icon('map')} KELO World · semana de guerra</h2>
+      <div class="k-war-banner"><span class="mine">${icon('banner')} Tuyos <b>${mineN}</b></span>
+        <span class="vs" aria-hidden="true">⚔</span>
+        <span class="enemy">${icon('blackflag')} Otro clan <b>${enemyN}</b></span>
+        <span class="cap">${icon('crown')} Capital protegida</span></div>
       <div class="f6-map" style="grid-template-columns:repeat(${w.map.cols},1fr)">${cells}</div>
       <div class="k-legend">
         <span><i style="background:#12805C"></i> Tuyo</span>
         <span><i style="background:#2B5EA8"></i> Aliado</span>
         <span><i style="background:#8E1E3C"></i> Otro clan</span>
-        <span>${icon('crown')} Capital protegida</span>
+        <span><i style="background:#2B3A6E"></i> Libre</span>
+        <span>${icon('swords')} Frontera atacable</span>
       </div>
+      <p class="rpg-hint">Toca un territorio para ver dueño, vida de guerra, producción y atacar.</p>
       <details class="k-how"><summary>¿Cómo se conquista?</summary>
       <p class="rpg-hint">Todos los clanes comparten este mapa. Ataca desde tus fronteras
       resolviendo inglés: el daño es acumulativo toda la semana y varios clanes pueden
-      golpear el mismo territorio. Las capitales están protegidas para siempre.
-      Toca un territorio para ver dueño, vida, producción y quién lo está atacando.</p></details>
+      golpear el mismo territorio. Las capitales están protegidas para siempre.</p></details>
     </section>`;
   }
 

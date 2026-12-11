@@ -12,7 +12,7 @@
 // Devuelve una función cleanup que cancela temporizadores pendientes.
 // ============================================================================
 
-import { icon } from './icons.mjs?v=visual2';
+import { icon } from './icons.mjs?v=visual3';
 
 const ATTR_META = [
   ['vida', 'heart', 'Vida'],
@@ -104,8 +104,8 @@ export async function screenTablero(ctx) {
     const off = !num(value) && !num(data.level);
     const shown = num(value) && num(value) < 1
       ? '+' + (num(value) * 100).toFixed(1) + '%' : fmt(value);
-    return `<div class="${off ? 'off' : ''}" title="${esc(label)}${data.level ? ` · nivel ${esc(fmt(data.level))}` : ''}">
-      ${icon(ic)}<b>${esc(shown)}</b><small>${esc(label)}</small></div>`;
+    return `<div class="${off ? 'off' : 'on'}" title="${esc(label)}${data.level ? ` · nivel ${esc(fmt(data.level))}` : ''}">
+      ${icon(ic)}<b>${off ? '·' : esc(shown)}</b><small>${esc({ 'Regeneración': 'Regen.', 'Protección': 'Protec.' }[label] || label)}</small>${off ? '<small class="k-attr-wake">domina para despertar</small>' : ''}</div>`;
   }
 
   // Cielo de constelaciones: 6 zonas NYC con color propio y estrellas
@@ -119,8 +119,11 @@ export async function screenTablero(ctx) {
       const lit = mastered ? Math.max(1, Math.round(12 * (mastered / Math.max(1, started)))) : 0;
       let seed = 11 + zi * 37;
       const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      const stars = Array.from({ length: 12 }, (_, i) =>
-        `<i class="${i < lit ? 'lit' : ''}" style="left:${(6 + rnd() * 86).toFixed(0)}%;top:${(4 + rnd() * 82).toFixed(0)}%"></i>`).join('');
+      const pts = Array.from({ length: 12 }, () => [8 + rnd() * 84, 8 + rnd() * 80]);
+      const linePts = pts.slice(0, Math.max(lit, 2)).map(([x, y]) => `${x.toFixed(0)},${y.toFixed(0)}`).join(' ');
+      const stars = `<svg class="k-const-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${linePts}" fill="none" stroke="var(--zc)" stroke-width="1.6" opacity="${lit ? .85 : .28}" stroke-linejoin="round"/></svg>`
+        + pts.map(([x, y], i) =>
+        `<i class="${i < lit ? 'lit' : ''}${i === lit && started > mastered ? ' next' : ''}" style="left:${x.toFixed(0)}%;top:${y.toFixed(0)}%"></i>`).join('');
       const on = view === 'zone' && String(g.zone) === String(selected);
       return `<button type="button" class="k-zone${on ? ' on' : ''}" data-act="sky-zone" data-idx="${zi}"
           style="--zc:${ZONE_COLOR(g.zone)}" aria-pressed="${on}"
@@ -224,8 +227,7 @@ export async function screenTablero(ctx) {
         ${t.unlocks !== undefined ? `<span><b>${esc(fmt(t.unlocks))}</b> desbloqueos</span>` : ''}
       </div>
       <div class="k-attr-row">${attrEntries().slice(0, 6).map(attrGlyph).join('')}</div>
-      <p class="rpg-hint">Cada palabra que dominas en escenas de tu día a día enciende una estrella
-      en su zona y desbloquea atributos permanentes. Toca una zona para ver su constelación.</p>
+      <details class="k-how"><summary>¿Cómo funciona el tablero?</summary><p class="rpg-hint">Cada palabra que dominas en escenas de tu día a día enciende una estrella en su zona y desbloquea atributos permanentes. Toca una zona para ver su constelación.</p></details>
     </section>
     <section class="rpg-card" id="f2MapCard">
       <h2>${icon('map')} Mapa de palabras</h2>

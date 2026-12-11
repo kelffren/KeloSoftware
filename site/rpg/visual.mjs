@@ -3,7 +3,7 @@
 // lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
 // mecánicas, contratos API ni balance; reutiliza las pestañas originales
 // como motor de navegación (los enlaces ?tab= siguen funcionando).
-import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual2';
+import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual3';
 
 const DESTS = [
   { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
@@ -135,7 +135,8 @@ if (voiceWarn) {
   new MutationObserver(() => {
     if (!voiceWarn.hidden) {
       clearTimeout(voiceTimer);
-      voiceTimer = setTimeout(() => { voiceWarn.hidden = true; }, 4200);
+      voiceTimer = setTimeout(() => { voiceWarn.hidden = true; refresh(); }, 4200);
+      refresh();
     }
   }).observe(voiceWarn, { attributes: true, attributeFilter: ['hidden'] });
 }
@@ -220,21 +221,7 @@ function enhance(root) {
     el.title = 'Toca para abrir el cofre';
     el.addEventListener('click', () => ceremony(el));
   });
-  // Jefes: amenaza por vida (escala visual, no mecánica)
-  $$('.f2-boss-card', root).forEach((card) => {
-    if (card.dataset.kThreat) return;
-    const m = card.textContent.match(/(\d[\d.]*)\s*(?:de\s*)?vida|vida[:\s]*(\d[\d.]*)/i)
-      || card.textContent.match(/HP[:\s]*(\d[\d.]*)/i);
-    const hp = m ? Number((m[1] || m[2]).replace(/\./g, '')) : 0;
-    const h3 = card.querySelector('h3');
-    if (!h3 || !hp) return;
-    card.dataset.kThreat = '1';
-    const level = Math.max(1, Math.min(5, Math.round(hp / 320)));
-    const s = document.createElement('span');
-    s.className = 'k-threat'; s.title = `Amenaza ${level} de 5`;
-    s.innerHTML = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= level ? 'on' : ''}"></i>`).join('');
-    h3.appendChild(s);
-  });
+  // Amenaza: la pinta boss-ui una sola vez (R3, sin duplicado).
   // Barras de vida: daño fantasma
   $$('.f2-hp', root).forEach((bar) => {
     if (bar.dataset.kGhost) return;
@@ -386,9 +373,14 @@ function ceremony(sourceEl, givenRewards) {
   const confetti = Array.from({ length: 42 }, (_, i) =>
     `<i style="left:${(i * 23) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 9) * 0.07}s"></i>`).join('');
   const rewards = parseRewards(sourceEl, givenRewards);
-  const chips = rewards.map((r, i) => `<div class="k-reward-chip" style="animation-delay:${0.55 + i * 0.16}s">
-    ${icon(r.icon || 'coin')}<b>${String(r.amount || '').replace(/[<>&"]/g, '')}</b>
-    <small>${String(r.label || '').replace(/[<>&"]/g, '')}</small></div>`).join('');
+  const chips = rewards.map((r, i) => {
+    const amt = String(r.amount || '').replace(/[<>&"]/g, '');
+    const num = Number(amt.replace(/[^\d.]/g, ''));
+    const prefix = amt.startsWith('+') ? '+' : amt.startsWith('×') ? '×' : '';
+    return `<div class="k-reward-chip" style="animation-delay:${0.55 + i * 0.16}s">
+    ${icon(r.icon || 'coin')}<b data-count="${Number.isFinite(num) ? num : ''}" data-prefix="${prefix}">${amt}</b>
+    <small>${String(r.label || '').replace(/[<>&"]/g, '')}</small></div>`;
+  }).join('');
   back.innerHTML = `<div class="k-confetti">${confetti}</div>
     <div class="k-ceremony-in">${chestSVG('opening')}
       <h2>¡Cofre abierto!</h2>
@@ -397,6 +389,17 @@ function ceremony(sourceEl, givenRewards) {
   setTimeout(() => {
     const c = back.querySelector('.k-chest');
     if (c) c.outerHTML = chestSVG('open');
+    back.querySelectorAll('[data-count]').forEach((el, i) => {
+      const target = Number(el.dataset.count);
+      if (!target) return;
+      const t0 = performance.now() + i * 160;
+      const tick = (t) => {
+        const k = Math.max(0, Math.min(1, (t - t0) / 650));
+        el.textContent = el.dataset.prefix + Math.round(target * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
   }, 650);
   back.addEventListener('click', () => back.remove());
   document.body.appendChild(back);
@@ -412,7 +415,20 @@ function forgeResult(success) {
   stage.classList.remove('k-forge-flash', 'k-forge-crack');
   void stage.offsetWidth;
   stage.classList.add(success ? 'k-forge-flash' : 'k-forge-crack');
+  if (!success) {
+    const crack = document.createElement('div');
+    crack.className = 'k-crack'; crack.setAttribute('aria-hidden', 'true');
+    crack.innerHTML = '<svg viewBox="0 0 120 120"><path d="M60 6 50 34l16 12-12 20 14 16-10 32" fill="none" stroke="#0A0F24" stroke-width="5" stroke-linejoin="round"/><path d="M50 34 30 44M66 46l20-6M54 66l-22 8M68 82l20 10" fill="none" stroke="#0A0F24" stroke-width="4" stroke-linecap="round"/></svg>';
+    stage.appendChild(crack);
+    setTimeout(() => crack.remove(), 1300);
+  }
   if (success) {
+    const sparks = document.createElement('div');
+    sparks.className = 'k-sparks'; sparks.setAttribute('aria-hidden', 'true');
+    sparks.innerHTML = Array.from({ length: 14 }, (_, i) =>
+      `<i style="--a:${i * 26}deg;--d:${54 + (i % 4) * 16}px"></i>`).join('');
+    stage.appendChild(sparks);
+    setTimeout(() => sparks.remove(), 950);
     const plus = document.createElement('div');
     plus.className = 'k-forge-plus'; plus.textContent = '+1';
     stage.appendChild(plus);
@@ -428,6 +444,29 @@ function levelUp(rank) {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2000);
   if (navigator.vibrate) navigator.vibrate(20);
+}
+function donateCeremony(points) {
+  document.querySelector('.k-levelup')?.remove();
+  const el = document.createElement('div');
+  el.className = 'k-levelup';
+  el.innerHTML = `<div class="k-lu-ring">${icon('crown')}</div><b>+${Number(points) || 0} puntos de nobleza</b>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+  if (navigator.vibrate) navigator.vibrate(18);
+}
+function stateCard(kind) {
+  const conf = {
+    carga: [icon('hero'), 'Preparando tu ciudad…', 'Un momento, Kelffren está llegando.'],
+    vacio: [chestSVG('ready'), 'Todavía no hay nada aquí', 'Juega una lección y este espacio se llena de recompensas.'],
+    error: [icon('warn'), 'Sin conexión por ahora', 'Tu progreso está a salvo. Revisa tu conexión y vuelve a intentarlo.'],
+  }[kind] || [];
+  return `<section class="rpg-card k-state-card">${kind === 'carga'
+    ? '<div class="k-skeleton" aria-label="Cargando"><i></i><i></i><i></i></div>'
+    : `<div class="k-state-art">${conf[0]}</div>`}
+    <h2>${conf[1]}</h2><p class="rpg-hint">${conf[2]}</p>
+    ${kind === 'error' ? `<button type="button" class="rpg-btn" onclick="location.reload()">${icon('refresh')} Reintentar</button>` : ''}
+    ${kind === 'vacio' ? `<button type="button" class="rpg-btn">${icon('learn')} Ir a aprender</button>` : ''}
+  </section>`;
 }
 function damageDemo() {
   const bar = document.querySelector('.f2-hp-boss');
@@ -482,6 +521,8 @@ function refresh() {
   requestAnimationFrame(() => {
     queued = false;
     paintNav(); paintDot();
+    document.body.classList.toggle('k-toast-on',
+      Boolean(document.querySelector('.rpg-toast')) || Boolean(voiceWarn && !voiceWarn.hidden));
     protectEmblems(document.body);
     swapEmojis(document.body);
     enhance(document.body);
@@ -491,4 +532,4 @@ new MutationObserver(refresh).observe(document.body, { childList: true, subtree:
 refresh();
 
 // Acceso para capturas/QA de la ronda (no altera el juego)
-window.__keloVisual = { icon, chestSVG, emblemSVG, ceremony, goTab, forgeResult, levelUp, damageDemo };
+window.__keloVisual = { icon, chestSVG, emblemSVG, ceremony, goTab, forgeResult, levelUp, damageDemo, donateCeremony, stateCard };

@@ -8,7 +8,7 @@
 // Contrato: screenEquipo(ctx) con ctx = { screen, api, esc, speakEN, toast }.
 // ============================================================================
 
-import { icon, placeSVG } from './icons.mjs?v=visual2';
+import { icon, placeSVG } from './icons.mjs?v=visual3';
 
 const escFallback = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -161,8 +161,8 @@ export async function screenEquipo(ctx) {
     root.innerHTML = `
       <section class="rpg-card">
         <h2>${icon('team')} Equipo y mazmorras</h2>
-        <p class="rpg-hint">Pelea con amigos o bots: cada acierto en inglés es un golpe, una curación
-        o un escudo. Tu especialización sale de tu equipamiento.</p>
+        <p class="rpg-hint">Cada acierto en inglés es un golpe, una curación o un escudo.</p>
+        <details class="k-how"><summary>¿Cómo funciona el equipo?</summary><p class="rpg-hint">Pelea con amigos o bots. Tu especialización (tanque, curador, atacante, protector o soporte) sale de tu equipamiento.</p></details>
         <h3>Batalla en equipo</h3>
         <div class="f3-actions">
           <button type="button" class="f3-action" data-f3="create-team" data-format="2" data-variant="normal">${icon('swords')} 2v2 · Igualdad</button>
@@ -179,14 +179,14 @@ export async function screenEquipo(ctx) {
           <span class="k-dungeon-body" style="display:block"><b>${esc(d.name)}</b>
             <small>${esc(d.desc)}</small>
             <span class="k-dungeon-meta">
-              <span class="k-pill danger">${icon('heart')} Jefe ${d.bossHp}</span>
-              <span class="k-pill gold">${icon('coin')} ${d.rewards.gold[0]}–${d.rewards.gold[1]}</span>
+              <span class="k-pill danger">${icon('heart')} Jefe ${d.bossHp} de vida</span>
+              <span class="k-pill gold">${icon('coin')} Gana ${d.rewards.gold[0]}–${d.rewards.gold[1]}</span>
               <span class="k-pill">${icon('sword')} Equipo exclusivo</span>
               <span class="k-pill go">Entrar ${icon('play')}</span>
             </span></span>
         </button>`).join('')}
         <h3>Unirse con código</h3>
-        <input class="rpg-input" id="f3code" maxlength="6" placeholder="Código de sala (ej: ABC234)" autocomplete="off" style="text-transform:uppercase">
+        <input class="rpg-input" id="f3code" maxlength="6" placeholder="Código: ABC234" autocomplete="off" style="text-transform:uppercase">
         <button type="button" class="rpg-btn secondary" data-f3="join">Unirme a la sala</button>
       </section>`;
   }

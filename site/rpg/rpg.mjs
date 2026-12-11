@@ -6,13 +6,13 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=visual2';
-import { screenJefes } from './boss-ui.mjs?v=visual2';
-import { screenEquipo } from './coop-ui.mjs?v=visual2';
-import { screenMercado } from './market.mjs?v=visual2';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual2';
-import { screenMundo } from './world.mjs?v=visual2';
-import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual2';
+import { screenTablero } from './board.mjs?v=visual3';
+import { screenJefes } from './boss-ui.mjs?v=visual3';
+import { screenEquipo } from './coop-ui.mjs?v=visual3';
+import { screenMercado } from './market.mjs?v=visual3';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual3';
+import { screenMundo } from './world.mjs?v=visual3';
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual3';
 window.__keloIcons={icon,chestSVG,skylineSVG};
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
@@ -180,7 +180,8 @@ function screenPersonaje() {
 function screenMochila() {
   const equippedIds = new Set(Object.values(profile.equipped));
   screen.innerHTML = `<section class="rpg-card"><h2>${icon('backpack')} Mochila (${profile.items.length})</h2>
-    <p class="rpg-hint">Toca una pieza para equiparla. Cambiar de equipo cambia tu especialización: tanque, curador, atacante, protector o soporte, sin clases fijas.</p>
+    <p class="rpg-hint">Toca una pieza para compararla y equiparla.</p>
+    <details class="k-how"><summary>¿Cómo funciona tu equipo?</summary><p class="rpg-hint">Cambiar de equipo cambia tu especialización: tanque, curador, atacante, protector o soporte, sin clases fijas. El marco es la rareza: común, poco común, raro, épico, legendario y mítico.</p></details>
     <div id="kCompare"></div>
     <div class="rpg-slots">${profile.items.map((i) => itemCard(i, { equipped: equippedIds.has(i.id), action: 'inspect' })).join('')}</div>
   </section>`;
@@ -207,7 +208,7 @@ function screenForja() {
     <div class="k-piece-pick" role="group" aria-label="Elige la pieza a forjar">${profile.items.map((i) => `
       <button type="button" class="q-${i.quality}${i.id === forgeItemId ? ' on' : ''}" data-forge-item="${i.id}"
         aria-pressed="${i.id === forgeItemId}">${icon(SLOT_ICON[i.slot] || 'sword')}
-        <span>${esc(i.name)} +${i.forgeLevel}</span><span>${esc(i.qualityName)}</span></button>`).join('')}
+        <span>${esc(i.slotName)} +${i.forgeLevel}</span><span>${esc(i.qualityName)}</span></button>`).join('')}
     </div>
     <div class="k-forge-stage" id="forgeStage">
       <div class="k-forge-main">
@@ -265,16 +266,18 @@ function screenTienda() {
         ${icon(STONE_ICON[type] || 'stone-star')}
         <span style="flex:1;min-width:0"><b>${esc(config.stones.typeNames[type])}</b><br>
         <small style="color:var(--mut)">${esc(config.qualityNames[quality])} · tienes ${have}</small>
-        ${afford ? '' : `<br><span class="k-afford no">Te faltan ${price - profile.gold} de oro</span>`}</span>
+        ${afford ? `<br><span class="k-afford ok">Te alcanza</span>` : `<br><span class="k-afford no">Te faltan ${price - profile.gold}</span>`}</span>
         <button type="button" data-action="buy" data-stone="${key}" ${afford ? '' : 'disabled'}>${icon('coin')} ${price}</button>
       </div>`);
     }
   }
   screen.innerHTML = `<section class="rpg-card"><h2>${icon('gemshop')} Tienda de piedras</h2>
-    <p class="rpg-hint">Aquí solo se venden piedras con el oro que ganas estudiando. El equipamiento y el aura no tienen precio: se ganan jugando.</p>
-    ${rows.join('')}
-    <h3>${icon('crown')} Corona</h3>
-    <p class="rpg-hint">Donado a la corona: <b>${icon('coin')} ${profile.crownGold}</b>. Donar oro da puntos de nobleza directos; donar palabras da bonificación sobre su cotización. Mira tu título en Corona.</p>
+    <p class="rpg-hint">Piedras con el oro de estudiar. Tu oro: <b>${icon('coin')} ${profile.gold}</b></p>
+    <div class="k-shop-grid">${rows.join('')}</div>
+    <details class="k-how"><summary>¿Qué se vende aquí?</summary><p class="rpg-hint">Solo piedras de forja. El equipamiento y el aura no tienen precio: se ganan jugando.</p></details>
+  </section>
+  <section class="rpg-card k-crown-mini"><h3>${icon('crown')} Corona</h3>
+    <p class="rpg-hint">Donado: <b>${icon('coin')} ${profile.crownGold}</b> · donar oro da puntos de nobleza directos.</p>
     <button type="button" class="rpg-btn secondary" data-action="donate">Donar 50 de oro a la corona</button>
   </section>`;
 }
@@ -282,7 +285,8 @@ function screenTienda() {
 async function screenMaestria() {
   if (masteryWord) return screenPalabra();
   screen.innerHTML = `<section class="rpg-card"><h2>${icon('book')} Zona de Maestría</h2>
-    <p class="rpg-hint">Elige UNA de las 721 palabras y domínala en escenas de tu día a día. La dificultad se adapta a ti: si aciertas sube la exigencia, si fallas baja un escalón y te la re-enseñamos antes de preguntar otra vez.</p>
+    <p class="rpg-hint">Domina palabras en escenas de tu día. Empieza por la destacada.</p>
+    <details class="k-how"><summary>¿Cómo funciona la maestría?</summary><p class="rpg-hint">Elige UNA de las 721 palabras. La dificultad se adapta a ti: si aciertas sube la exigencia, si fallas baja un escalón y te la re-enseñamos antes de preguntar otra vez.</p></details>
     <input class="rpg-input" id="wordSearch" type="search" placeholder="Busca: work, trabajo…" autocomplete="off">
     <div id="wordList"><p class="rpg-hint">Cargando palabras…</p></div>
   </section>`;
@@ -314,7 +318,7 @@ async function screenMaestria() {
 async function screenPalabra() {
   const { word, progress } = await api(`/rpg-api/mastery/${masteryWord}`);
   screen.innerHTML = `<section class="rpg-card">
-    <button type="button" class="rpg-btn secondary" data-action="back-words">‹ Las 721 palabras</button>
+    <button type="button" class="k-back-link" data-action="back-words">‹ Las 721 palabras</button>
     <h2 class="k-word-hero" style="margin:10px 0 0">${esc(word.word)}</h2>
     <p class="rpg-hint">${esc(word.phonetic)} · <b>${esc(word.meaning)}</b> · zona ${esc(word.zone)} · #${word.rank} de 721</p>
     <p class="rpg-prompt">«${esc(word.phrase)}»<br><small style="color:#9fb4ff">${esc(word.phraseEs)}</small></p>
@@ -418,7 +422,7 @@ function screenCrear() {
         <img class="k-hero-img" src="../assets/kelffren-alfa/expresiones-lite/kelffren-saludo.webp"
           alt="Kelffren saludándote">
       </div>
-      <div class="k-score-hero"><p class="k-next" style="font-size:15px">Aprender inglés te da poder: equipo que solo se gana jugando, forja, cofres en tus lecciones, Coliseo 1v1 y la Zona de Maestría de las 721 palabras.</p></div>
+      <div class="k-score-hero"><p class="k-next" style="font-size:15px">Aprender inglés te da poder: equipo, forja y cofres que solo se ganan jugando.</p></div>
     </div>
     <input class="rpg-input" id="heroName" maxlength="24" placeholder="Nombre de tu personaje" value="${esc(savedName)}">
     <button type="button" class="rpg-btn" data-action="create">${icon('swords')} Crear mi personaje</button>
