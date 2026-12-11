@@ -1,8 +1,10 @@
 // KELO Time Rush · MODO BERSERKER — UI del gran juego único (2026-12-11)
 // ============================================================================
 // Una pelea de 90 s por asaltos contra la IA (rotación del fundador
-// 09:44 ET): ♾️ Parejas con habilidades (25 s) → ❓ Preguntando (20 s) →
-// 👂 Escuchando (15 s) → 🧱 Combo Constructor (20 s) → 🩸 final ×2 (10 s).
+// 09:44 + 10:58 ET): ♾️ Parejas (20 s) → ❓ Preguntando (15 s) →
+// 👂 Escuchando (15 s) → ✍️ Escríbelo (15 s: 4 palabras, habilidad libre
+// aunque esté en cooldown, suena el inglés y lo escribes a mano) →
+// ⚔️ Elige tu golpe (15 s, sustituye a Combo) → 🩸 final ×2 (10 s).
 // Vida, habilidades y cooldowns se arrastran.
 // Pantalla limpia: dos luchadores, una vida por jugador, medidor de carga
 // rival, cooldowns de ambos, reloj del asalto y tablero. Sin Jefe Final,
@@ -16,10 +18,11 @@ import {
   roundLeftMs, readyAbilities, completeCombination, useAbility,
   berserkerHit, berserkerMiss, tickBerserker, activateBerserkerMode,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow,
-} from './berserker-engine.mjs?v=combat17';
+  WRITE_TIME_MS, checkWriting, recordWriting, STRIKE_CARDS, STRIKE_TIME_MS,
+} from './berserker-engine.mjs?v=combat18';
 import { abilityWindowProgress, strategyView, strategyRng, berserkerCost }
-  from './strategy-engine.mjs?v=combat17';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat17';
+  from './strategy-engine.mjs?v=combat18';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat18';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
@@ -31,22 +34,35 @@ const ABILITIES = {
   berserker: { icon: '🩸', name: 'Berserker', cls: 'berserker' },
 };
 
-export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale = 1, fusion = false, onState = null } = {}) {
+export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale = 1, fusion = false, onState = null, startRound = null } = {}) {
   const index = buildSpeakIndex(corpus);
   const words = (corpus.words ?? []).filter((w) => w.en && w.es && w.audio
     && w.en.trim().toLowerCase() !== w.es.trim().toLowerCase()
     && w.en.length <= 12 && w.es.length <= 15 && !/[()/]/.test(w.es) && !/[()/]/.test(w.en));
   const builds = (corpus.curated?.builds ?? []).filter((b) => b.en && b.es
     && b.en.split(/\s+/).length >= 3 && b.en.split(/\s+/).length <= 7);
+  // ✍️ Palabras escribibles: una sola palabra inglesa de letras (3–9),
+  // sin apóstrofos ni guiones. Si el español tiene varias traducciones
+  // válidas (casa = house/home) TODAS aciertan: sin trampa de grafía.
+  const writeWords = (corpus.words ?? []).filter((w) => w.en && w.es && w.audio
+    && /^[a-z]{3,9}$/.test(w.en) && w.es.length <= 14
+    && !/[()/]/.test(w.es) && w.en !== w.es.toLowerCase());
+  const writeVariants = new Map();
+  for (const w of writeWords) {
+    const key = w.es.toLowerCase();
+    if (!writeVariants.has(key)) writeVariants.set(key, []);
+    writeVariants.get(key).push(w.en);
+  }
   let seed = Math.floor(Math.random() * 2 ** 31);
   let rng = strategyRng(seed);
-  let match = createBerserkerMatch({ seed, timeScale });
+  let match = createBerserkerMatch({ seed, timeScale, startRound });
   let destroyed = false;
   let selected = null;          // tarjeta elegida (parejas)
   let pairBoard = [];
-  let missions = []; let bank = [];   // combo
+  let strike = null; // ⚔️ {phase, cards, chosen, built, bank, endsAt, teach}
   let current = null; let choiceCount = 0; // preguntando/escuchando
   let pendingAbility = null; // escucha: la ventana abre al terminar el audio
+  let writing = null; // ✍️ {phase, options, word, ability, typed, endsAt, teach}
   let objectiveSince = performance.now();
   let explain = '🥊 Toca el inglés con símbolo para elegir habilidad; sin símbolo, golpe básico';
   let banner = '';
@@ -158,31 +174,43 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     selected = null; abilityWin = null; clearAbilityWindow(match.battle);
     objectiveSince = performance.now();
   }
-  function assignMissionAbility(mission) {
-    const taken = new Set(missions.filter(Boolean).map((m) => m.ability));
-    mission.ability = readyAbilities(match).find((t) => !taken.has(t)) ?? null;
-    mission.started = false;
-  }
-  function mkMission(kind) {
-    const pool = builds.filter((b) => kind === 'short'
-      ? b.en.split(/\s+/).length <= 4 : b.en.split(/\s+/).length >= 5);
-    const b = pick(pool.length ? pool : builds);
-    return { prompt: b.es, words: b.en.split(/\s+/), built: [], kind,
-      ability: null, started: false };
-  }
-  function startCombo() {
-    missions = [mkMission('short'), mkMission('long')];
-    missions.forEach(assignMissionAbility);
-    rebuildBank();
+  // ⚔️ Elige tu golpe (fundador 11:06 ET, sustituye a Combo): 4
+  // tarjetas de habilidad con frase y efecto; la dificultad de la
+  // frase es el precio. Patrón que se aprende jugando: el adjetivo va
+  // ANTES del sustantivo (the red car, no the car red).
+  const STRIKE_PHRASES = {
+    'fácil': [
+      ['La casa grande', 'the big house'], ['El carro rojo', 'the red car'],
+      ['El perro pequeño', 'the small dog'], ['Una manzana verde', 'a green apple'],
+      ['El libro viejo', 'the old book'], ['El teléfono nuevo', 'the new phone'],
+      ['El tren rápido', 'the fast train'], ['El café caliente', 'the hot coffee'],
+      ['La puerta azul', 'the blue door'], ['Mi casa grande', 'my big house'],
+      ['El gato negro', 'the black cat'], ['Una casa bonita', 'a beautiful house'],
+    ],
+    media: [
+      ['La casa grande y roja', 'the big red house'],
+      ['Mi carro nuevo y negro', 'my new black car'],
+      ['El tren muy rápido', 'the very fast train'],
+      ['Una manzana pequeña y verde', 'a small green apple'],
+      ['El perro feliz y pequeño', 'the happy little dog'],
+      ['Mi teléfono nuevo y caro', 'my new expensive phone'],
+      ['La puerta vieja y azul', 'the old blue door'],
+      ['El café muy caliente', 'the very hot coffee'],
+    ],
+  };
+  function startStrike() {
+    const used = new Set();
+    const cards = STRIKE_CARDS.map((card) => {
+      const pool = STRIKE_PHRASES[card.difficulty]
+        .filter(([es]) => !used.has(es));
+      const [es, en] = pick(pool.length ? pool : STRIKE_PHRASES[card.difficulty]);
+      used.add(es);
+      return { ...card, es, en, words: en.split(' ') };
+    });
+    strike = { phase: 'pick', cards, chosen: null, built: [], bank: [],
+      endsAt: 0, teach: null };
     objectiveSince = performance.now();
-  }
-  function rebuildBank() {
-    const needed = missions.filter(Boolean)
-      .flatMap((m) => m.words.slice(m.built.length));
-    const distractors = shuffle(builds.flatMap((b) => b.en.split(/\s+/)))
-      .filter((w) => !needed.includes(w)).slice(0, Math.max(0, 12 - needed.length));
-    bank = shuffle([...needed, ...distractors])
-      .map((text, i) => ({ uid: `w${i}-${text}`, text, used: false }));
+    explain = '⚔️ Elige tu golpe: frase fácil, efecto menor; frase media, efecto mayor';
   }
   // ❓ Preguntando: el asalto clásico del duelo (español → inglés).
   // Cada 4ª lleva símbolo en la pregunta; acertar en 3 s activa la
@@ -223,13 +251,34 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       }, waitMs);
     }
   }
+  // ✍️ Escríbelo (idea del fundador 10:58 ET): 4 palabras en español,
+  // eliges una (suena su inglés), eliges la habilidad que quieras —
+  // TODAS libres aunque estén en cooldown — y escribes el inglés a mano
+  // con teclado propio compacto (el nativo taparía media pelea).
+  function startWriting() {
+    const options = [];
+    const seenEs = new Set();
+    for (let i = 0; i < 200 && options.length < 4; i++) {
+      const w = pick(writeWords);
+      const key = w.es.toLowerCase();
+      if (seenEs.has(key)) continue;
+      seenEs.add(key); options.push(w);
+    }
+    writing = { phase: 'pick', options, word: null, ability: null,
+      typed: '', endsAt: 0, teach: null };
+    objectiveSince = performance.now();
+    explain = '✍️ Elige una palabra: suena en inglés y la escribes tú. ¡Habilidad libre, aunque esté en cooldown!';
+  }
   function startRoundBoard() {
     abilityWin = null; clearAbilityWindow(match.battle); selected = null;
     const id = round().id;
     pendingAbility = null;
+    if (id !== 'writing') writing = null;
+    if (id !== 'strike') strike = null;
     if (id === 'pairs' || id === 'berserker') startPairs();
-    else if (id === 'combo') startCombo();
+    else if (id === 'strike') startStrike();
     else if (id === 'listening') startListening();
+    else if (id === 'writing') startWriting();
     else startQuestion();
   }
 
@@ -316,9 +365,6 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
           pairBoard = pairBoard.map((c) => (c.pair === enBasic.pair
             ? { ...c, type: t } : c));
         }
-      } else if (round().id === 'combo') {
-        const m = missions.find((x) => x && !x.ability && !x.started);
-        if (m) m.ability = t;
       }
     }
     if (readyNow.length) {
@@ -437,6 +483,28 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       game.classList.toggle('bk-rival-burning', v.berserk.rivalActive && !match.finished);
       game.classList.toggle('bk-invulnerable', !!v.invulnerable && !match.finished);
     }
+    // ✍️ Barra de tiempo de escritura (10 s por palabra).
+    if (writing?.phase === 'write') {
+      const leftMs = Math.max(0, writing.endsAt - Date.now());
+      const fill = root.querySelector('[data-bk-writebar]');
+      if (fill) {
+        const p = leftMs / WRITE_TIME_MS;
+        fill.style.width = `${Math.round(p * 100)}%`;
+        fill.style.background = `hsl(${Math.round(p * 130)} 85% 42%)`;
+      }
+      set('[data-bk-writesec]', `${Math.ceil(leftMs / 1000)} s`);
+    }
+    // ⚔️ Barra de tiempo para construir la frase (9 s).
+    if (strike?.phase === 'build') {
+      const leftMs = Math.max(0, strike.endsAt - Date.now());
+      const fill = root.querySelector('[data-bk-strikebar]');
+      if (fill) {
+        const p = leftMs / STRIKE_TIME_MS;
+        fill.style.width = `${Math.round(p * 100)}%`;
+        fill.style.background = `hsl(${Math.round(p * 130)} 85% 42%)`;
+      }
+      set('[data-bk-strikesec]', `${Math.ceil(leftMs / 1000)} s`);
+    }
     // Fusión con el duelo: el shell (ring/nombres/vida/reloj) se pinta
     // fuera con este estado; aquí vive el tablero por asaltos.
     onState?.({ playerHp: Math.ceil(v.player.hp), rivalHp: Math.ceil(v.rival.hp),
@@ -461,23 +529,36 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       </button>`;
     }).join('')}</div>`;
   }
-  function comboHtml() {
-    const missionsHtml = missions.map((m, i) => {
-      if (!m) return '';
-      const ab = m.ability ? ABILITIES[m.ability] : null;
-      const slots = m.words.map((w, j) =>
-        `<span class="bk-slot${j < m.built.length ? ' bk-slot-done' : ''}">${j < m.built.length ? esc(w) : '___'}</span>`).join(' ');
-      return `<button type="button" class="bk-mission${ab ? ` bk-ability-${ab.cls}` : ''}" data-mission="${i}"
-        aria-label="Frase: ${esc(m.prompt)}${ab ? ` · habilidad ${ab.name}` : ''}">
-        ${ab ? `<span class="bk-mark" aria-hidden="true">${ab.icon}</span>` : ''}
-        <b>${esc(m.prompt)}</b><span class="bk-slots">${slots}</span>
-        <small>${m.kind === 'short' ? '⚡ rápida' : '💥 remate'}</small>
-      </button>`;
-    }).join('');
-    return `<p class="bk-goal">🧱 Arma la frase en orden</p>
-      <div class="bk-missions">${missionsHtml}</div>
-      <div class="bk-grid bk-bank">${bank.filter((w) => !w.used).map((w) =>
-        `<button type="button" class="bk-card bk-tile" data-word="${esc(w.uid)}">${esc(w.text)}</button>`).join('')}</div>`;
+  function strikeHtml() {
+    if (!strike || strike.phase === 'pick') {
+      const cards = strike?.cards ?? [];
+      return `<p class="bk-goal">⚔️ Elige tu golpe y construye la frase</p>
+      <div class="bk-strike-cards">${cards.map((c) => {
+        const cd = c.ability !== 'fast' ? (match.cooldowns[c.ability] ?? 0) : 0;
+        const ab = ABILITIES[c.ability];
+        return `<button type="button" class="bk-strike-card${ab ? ` bk-ability-${ab.cls}` : ''}${cd ? ' is-cooldown' : ''}"
+          data-strike-card="${c.ability}" ${cd ? 'disabled' : ''}
+          aria-label="${esc(c.name)}: ${esc(c.es)}, ${esc(c.effect)}${cd ? ', en cooldown' : ''}">
+          <span class="bk-strike-icon" aria-hidden="true">${c.icon}</span>
+          <b>${esc(c.name)}</b>
+          <span class="bk-strike-phrase">«${esc(c.es)}»</span>
+          <small>${esc(c.effect)} · ${c.difficulty}${cd ? ` · ${'●'.repeat(cd)}` : ''}</small>
+        </button>`;
+      }).join('')}</div>`;
+    }
+    const c = strike.chosen;
+    const slots = c.words.map((w, j) =>
+      `<span class="bk-slot${j < strike.built.length ? ' bk-slot-done' : ''}">${j < strike.built.length ? esc(w) : '___'}</span>`).join(' ');
+    const teach = strike.phase === 'done' && strike.teach;
+    return `<div class="bk-write-head">
+        <span class="bk-strike-es">${c.icon} «${esc(c.es)}»</span>
+        <span class="bk-write-timer"><i data-bk-strikebar></i></span>
+        <b data-bk-strikesec>${Math.ceil(STRIKE_TIME_MS / 1000)} s</b>
+      </div>
+      <p class="bk-strike-slots${teach ? (strike.teach.ok ? ' is-ok' : ' is-bad') : ''}">${teach && !strike.teach.ok
+        ? `✖ Era «${esc(c.en)}»` : slots}</p>
+      <div class="bk-grid bk-strike-bank">${strike.bank.filter((w) => !w.used).map((w) =>
+        `<button type="button" class="bk-card bk-tile" data-strike-word="${esc(w.uid)}">${esc(w.text)}</button>`).join('')}</div>`;
   }
   function questionHtml() {
     const ab = current.ability ? ABILITIES[current.ability] : null;
@@ -505,11 +586,58 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       `<button type="button" class="bk-card bk-choice${wrongOptions.has(o.en) ? ' bk-wrong' : ''}"
         data-option="${esc(o.en)}" ${wrongOptions.has(o.en) ? 'disabled' : ''}>${esc(o.en)}</button>`).join('')}</div>`;
   }
+  function writingHtml() {
+    if (!writing || writing.phase === 'pick') {
+      const opts = writing?.options ?? [];
+      return `<p class="bk-goal">✍️ Elige una palabra y escríbela en inglés</p>
+      <div class="bk-write-pick">${opts.map((w) =>
+        `<button type="button" class="bk-card bk-write-word" data-write-word="${esc(w.es)}"
+          aria-label="Escribir: ${esc(w.es)}">${esc(w.es)}</button>`).join('')}</div>
+      <p class="bk-write-free">🎁 Aquí la habilidad es LIBRE: elige la que quieras, aunque esté en cooldown</p>`;
+    }
+    const w = writing.word;
+    const teach = writing.phase === 'done' && writing.teach;
+    const keys = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    return `<div class="bk-write-head">
+        <span class="bk-write-es">${esc(w.es)}</span>
+        <button type="button" class="bk-write-listen" data-write-listen
+          aria-label="Escuchar en inglés otra vez">🔊</button>
+        <span class="bk-write-timer"><i data-bk-writebar></i></span>
+        <b data-bk-writesec>${Math.ceil(WRITE_TIME_MS / 1000)} s</b>
+      </div>
+      <div class="bk-write-abilities" role="group" aria-label="Elige tu habilidad, libre aunque esté en cooldown">
+        ${ABILITY_ORDER.map((t) => {
+          const ab = ABILITIES[t];
+          const cd = match.cooldowns[t] > 0;
+          return `<button type="button" class="bk-write-ability bk-ability-${ab.cls}${writing.ability === t ? ' is-chosen' : ''}"
+            data-write-ability="${t}" aria-pressed="${writing.ability === t}"
+            aria-label="Habilidad ${ab.name}${cd ? ', en cooldown pero aquí libre' : ''}">
+            ${ab.icon}<small>${ab.name}${cd ? ' 🎁' : ''}</small></button>`;
+        }).join('')}
+      </div>
+      <div class="bk-write-typed${teach ? (writing.teach.ok ? ' is-ok' : ' is-bad') : ''}"
+        data-bk-typed aria-label="Lo que escribiste">${teach
+          ? (writing.teach.ok
+            ? `✔ ${esc(w.en)}`
+            : `✖ Era «${esc(w.en)}»`)
+          : (esc(writing.typed) || '<span class="bk-write-ph">escribe en inglés…</span>')}</div>
+      <div class="bk-keyboard" aria-label="Teclado">
+        ${keys.map((row) => `<div class="bk-keyrow">${[...row].map((k) =>
+          `<button type="button" class="bk-key" data-key="${k}" aria-label="Letra ${k}">${k}</button>`).join('')}</div>`).join('')}
+        <div class="bk-keyrow bk-keyrow-actions">
+          <button type="button" class="bk-key bk-key-wide" data-key="back" aria-label="Borrar">⌫</button>
+          <button type="button" class="bk-key bk-key-hit" data-write-confirm
+            ${writing.ability && writing.typed ? '' : 'disabled'}
+            aria-label="Confirmar y golpear">🥊 ¡Golpear!</button>
+        </div>
+      </div>`;
+  }
   function boardHtml() {
     const id = round().id;
-    if (id === 'combo') return comboHtml();
+    if (id === 'strike') return strikeHtml();
     if (id === 'listening') return listeningHtml();
     if (id === 'question') return questionHtml();
+    if (id === 'writing') return writingHtml();
     return pairsHtml();
   }
   function resultHtml() {
@@ -632,59 +760,75 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       });
     });
   }
-  function bindCombo() {
-    root.querySelectorAll('[data-mission]').forEach((el) => {
-      el.addEventListener('pointerdown', () => {
-        const m = missions[Number(el.dataset.mission)];
-        if (m) speak(m.words.join(' '), 'en');
+  function finishStrike(ok, timeout = false) {
+    if (!strike || strike.phase !== 'build') return;
+    const c = strike.chosen;
+    strike.phase = 'done'; strike.teach = { ok };
+    match.events.push({ kind: 'strike-attempt', type: 'STRIKE_ATTEMPT',
+      ability: c.ability, phrase: c.en, correct: ok, at: Date.now() });
+    if (ok) {
+      speak(c.en, 'en');
+      combinationDone(c.ability !== 'fast' ? c.ability : null);
+      hit({ base: c.base, type: c.ability,
+        responseMs: performance.now() - objectiveSince, expectedMs: 5200,
+        finisher: true, synergyKey: 'frases' });
+      explain = `${c.icon} ¡${c.name}! «${c.en}» · ${explain}`;
+    } else {
+      speak(c.en, 'en');
+      miss();
+      explain = timeout
+        ? `⏱ Se acabó el tiempo: «${c.es}» es «${c.en}». ¡El rival aprovecha!`
+        : `✖ Era «${c.en}». ¡El rival aprovecha!`;
+    }
+    render();
+    setTimeout(() => {
+      if (destroyed || match.finished || round().id !== 'strike') return;
+      startStrike(); render();
+    }, 1500);
+  }
+  function bindStrike() {
+    root.querySelectorAll('[data-strike-card]').forEach((el) => {
+      const card = strike?.cards.find((c) => c.ability === el.dataset.strikeCard);
+      if (!card) return;
+      el.addEventListener('pointerdown', () => speak(card.en, 'en'));
+      el.addEventListener('click', () => {
+        if (match.finished || !strike || strike.phase !== 'pick') return;
+        if (card.ability !== 'fast' && match.cooldowns[card.ability] > 0) return;
+        strike.chosen = card; strike.phase = 'build'; strike.built = [];
+        const distractors = shuffle(['the', 'a', 'my', 'big', 'red', 'new',
+          'house', 'car', 'dog', 'very', 'small', 'old']
+          .filter((w) => !card.words.includes(w))).slice(0, 2);
+        strike.bank = shuffle([...card.words, ...distractors])
+          .map((text, i) => ({ uid: `s${i}-${text}`, text, used: false }));
+        strike.endsAt = Date.now() + STRIKE_TIME_MS;
+        objectiveSince = performance.now();
+        explain = card.ability === 'berserker'
+          ? `🔥 Ataque pesado: −${berserkerCost(match.battle.player.hp, match.battle.player.maxHp)} de tu vida si la construyes. ¡El adjetivo va antes!`
+          : `${card.icon} ${card.name}: ordena las palabras. ¡El adjetivo va antes del sustantivo!`;
+        render();
       });
     });
-    root.querySelectorAll('[data-word]').forEach((el) => {
-      const tile = bank.find((w) => w.uid === el.dataset.word);
-      el.addEventListener('pointerdown', () => tile && speak(tile.text, 'en'));
+    root.querySelectorAll('[data-strike-word]').forEach((el) => {
+      const tile = strike?.bank.find((w) => w.uid === el.dataset.strikeWord);
+      if (!tile) return;
+      el.addEventListener('pointerdown', () => speak(tile.text, 'en'));
       el.addEventListener('click', () => {
-        if (match.finished || !tile || tile.used) return;
-        const candidates = missions
-          .map((m, i) => ({ m, i }))
-          .filter(({ m }) => m && m.words[m.built.length] === tile.text);
-        if (!candidates.length) {
-          explain = `✖ «${tile.text}» no va ahí todavía. Escucha la frase y sigue el orden.`;
-          miss(); paintHud(); return;
+        if (match.finished || !strike || strike.phase !== 'build' || tile.used) return;
+        const expected = strike.chosen.words[strike.built.length];
+        if (tile.text !== expected) {
+          // Error de orden: sacudida y enseñanza sin bloquear ni
+          // pantalla muerta; el reloj sigue y la pelea también.
+          explain = `✖ Ahí va otra. Recuerda: el adjetivo va ANTES («the red car», no «the car red»)`;
+          tone(220, 0.12, 'square', 0.12);
+          el.classList.add('bk-shake1');
+          setTimeout(() => el.classList.remove('bk-shake1'), 300);
+          paintHud();
+          return;
         }
-        // Si hay ventana abierta, la palabra va a esa misión; si no, a la
-        // primera que la necesita (cambio libre de objetivo).
-        const chosen = candidates.find(({ i }) => abilityWin?.mission === i)
-          ?? candidates[0];
-        const { m, i } = chosen;
-        tile.used = true; m.built.push(tile.text);
-        // Empezar una frase con símbolo abre la ventana de 3 s.
-        if (m.ability && !m.started && m.built.length === 1 && !abilityWin) {
-          m.started = true;
-          openWindow(m.ability, { mission: i });
-        }
-        if (m.built.length === m.words.length) {
-          const type = abilityWin?.mission === i ? abilityWin.type : 'normal';
-          const winLeft = match.battle.abilityWindow
-            ? match.battle.abilityWindow.endsAt - Date.now() : null;
-          if (abilityWin?.mission === i) closeWindow();
-          const usedType = m.ability;
-          missions[i] = mkMission(m.kind);
-          assignMissionAbility(missions[i]);
-          rebuildBank();
-          combinationDone(usedType && type !== 'normal' ? usedType
-            : usedType && m.started ? usedType : null);
-          hit({ base: m.kind === 'long' ? 64 : 48, type,
-            responseMs: performance.now() - objectiveSince,
-            finisher: true, synergyKey: 'oraciones',
-            expectedMs: m.kind === 'long' ? 5200 : 3400 });
-          if (type !== 'normal' && winLeft !== null && winLeft >= 0 && winLeft < 500) {
-            explain = `⏱ ¡Por un pelo! ${explain}`;
-          }
-        } else {
-          hit({ base: 17, type: 'fast',
-            responseMs: performance.now() - objectiveSince, expectedMs: 1500 });
-        }
-        render();
+        tile.used = true; strike.built.push(tile.text);
+        if (strike.built.length === strike.chosen.words.length) {
+          finishStrike(true);
+        } else render();
       });
     });
   }
@@ -724,8 +868,103 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       });
     });
   }
+  // ✍️ Cierre de una palabra: acierto activa la habilidad elegida (y
+  // entra en su cooldown normal); fallo/timeout = miss, el rival
+  // aprovecha y se enseña la escritura correcta sin bloquear.
+  function finishWriting(correct, timeout = false) {
+    if (!writing || writing.phase !== 'write') return;
+    const { word, ability, typed } = writing;
+    writing.phase = 'done';
+    writing.teach = { ok: correct };
+    recordWriting(match, { word: word.en, ability, text: typed, correct });
+    if (correct) {
+      combinationDone(ability);
+      const ev = hit({ base: 56, type: ability,
+        responseMs: performance.now() - objectiveSince, expectedMs: 7000,
+        synergyKey: word.zone });
+      explain = `✍️ ¡«${word.en}» bien escrito! ${explain}`;
+      void ev;
+    } else {
+      speak(word.en, 'en');
+      miss();
+      explain = timeout
+        ? `⏱ Se acabó el tiempo: «${word.es}» se escribe «${word.en}». ¡El rival aprovecha!`
+        : `✖ Se escribe «${word.en}». Sin habilidad… ¡y el rival aprovecha!`;
+    }
+    render();
+    setTimeout(() => {
+      if (destroyed || match.finished || round().id !== 'writing') return;
+      startWriting(); render();
+    }, 1700);
+  }
+  function bindWriting() {
+    root.querySelectorAll('[data-write-word]').forEach((el) => {
+      const w = writing?.options.find((x) => x.es === el.dataset.writeWord);
+      if (!w) return;
+      // Al presionarla suena su inglés (regla de audio táctil).
+      el.addEventListener('pointerdown', () => speak(w.en, 'en'));
+      el.addEventListener('click', () => {
+        if (match.finished || !writing || writing.phase !== 'pick') return;
+        writing.word = w; writing.phase = 'write'; writing.typed = '';
+        writing.ability = null;
+        writing.endsAt = Date.now() + WRITE_TIME_MS;
+        objectiveSince = performance.now();
+        explain = `🔊 «${w.es}» suena así en inglés. Elige tu habilidad 🎁 y escríbelo`;
+        render();
+      });
+    });
+    root.querySelector('[data-write-listen]')?.addEventListener('click', () => {
+      // Repetir el sonido no penaliza; el reloj sigue corriendo.
+      if (writing?.word) speak(writing.word.en, 'en');
+    });
+    root.querySelectorAll('[data-write-ability]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (!writing || writing.phase !== 'write') return;
+        writing.ability = el.dataset.writeAbility;
+        const ab = ABILITIES[writing.ability];
+        speak(ab.name === 'Escudo' ? 'Shield' : ab.name === 'Curar' ? 'Heal'
+          : ab.name === 'Crítico' ? 'Critical' : 'Berserker', 'en');
+        explain = writing.ability === 'berserker'
+          ? `🩸 Berserker libre: −${berserkerCost(match.battle.player.hp, match.battle.player.maxHp)} de tu vida si aciertas la escritura`
+          : `${ab.icon} ${ab.name} elegido${match.cooldowns[writing.ability] > 0 ? ' 🎁 (estaba en cooldown: aquí es libre)' : ''}. Ahora escríbelo`;
+        root.querySelectorAll('[data-write-ability]').forEach((b) => {
+          b.classList.toggle('is-chosen', b === el);
+          b.setAttribute('aria-pressed', String(b === el));
+        });
+        const confirm = root.querySelector('[data-write-confirm]');
+        if (confirm) confirm.disabled = !(writing.ability && writing.typed);
+        paintHud();
+      });
+    });
+    const paintTyped = () => {
+      const box = root.querySelector('[data-bk-typed]');
+      if (box) box.innerHTML = writing.typed
+        ? esc(writing.typed)
+        : '<span class="bk-write-ph">escribe en inglés…</span>';
+      const confirm = root.querySelector('[data-write-confirm]');
+      if (confirm) confirm.disabled = !(writing.ability && writing.typed);
+    };
+    root.querySelectorAll('[data-key]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (!writing || writing.phase !== 'write') return;
+        const k = el.dataset.key;
+        if (k === 'back') writing.typed = writing.typed.slice(0, -1);
+        else if (writing.typed.length < 14) {
+          writing.typed += k;
+          tone(500 + writing.typed.length * 30, 0.05, 'sine', 0.05);
+        }
+        paintTyped();
+      });
+    });
+    root.querySelector('[data-write-confirm]')?.addEventListener('click', () => {
+      if (!writing || writing.phase !== 'write' || !writing.ability
+          || !writing.typed || match.finished) return;
+      const variants = writeVariants.get(writing.word.es.toLowerCase()) ?? [];
+      finishWriting(checkWriting(writing.word.en, writing.typed, variants));
+    });
+  }
   function bind() {
-    bindPairs(); bindCombo(); bindChoice();
+    bindPairs(); bindStrike(); bindChoice(); bindWriting();
     root.querySelector('[data-bk-berserk-btn]')?.addEventListener('click', () => {
       const ev = activateBerserkerMode(match, Date.now());
       if (!ev) return;
@@ -766,14 +1005,21 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
           ? { ...c, type: 'basic' } : c));
         selected = null;
       }
-      if (abilityWin.mission !== undefined && missions[abilityWin.mission]) {
-        missions[abilityWin.mission].ability = null;
-      }
       if (current?.ability === lost) current.ability = null;
       if (pendingAbility === lost) pendingAbility = null;
       abilityWin = null; banner = '';
       loseAbility(lost, true);
       render();
+    }
+    // ✍️ Timeout de escritura: miss + enseñanza, sin bloquear.
+    if (writing?.phase === 'write' && Date.now() >= writing.endsAt
+        && !match.finished) {
+      finishWriting(false, true);
+    }
+    // ⚔️ Timeout construyendo: miss + enseñanza, sin bloquear.
+    if (strike?.phase === 'build' && Date.now() >= strike.endsAt
+        && !match.finished) {
+      finishStrike(false, true);
     }
     const events = tickBerserker(match, Date.now());
     let needRender = false;
@@ -788,6 +1034,22 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         startPairs(); needRender = true;
       }
       if (ev.kind === 'rival-heal') explain = `❤️ El rival se curó +${ev.healed}.`;
+      if (ev.kind === 'rival-write') {
+        const ab = ABILITIES[ev.ability];
+        explain = !ev.success
+          ? `✍️ La Vecina escribió mal y perdió su ${ab.icon} ${ab.name}. ¡Aprovecha!`
+          : ev.blocked
+            ? `🛡 ¡BLOQUEADO! La Vecina escribió bien su ${ab.icon} y se estrelló en tu burbuja`
+            : ev.healed
+              ? `✍️ La Vecina escribió bien y se curó +${ev.healed} ❤️`
+              : ev.ability === 'breaker'
+                ? '✍️ La Vecina escribió bien y se cubrió 🛡'
+                : `✍️ La Vecina escribió bien su ${ab.icon} ${ab.name}: −${ev.damage} vida`;
+        if (ev.success && ev.damage) {
+          root.querySelector('.bk-game')?.classList.add('bk-shake2');
+          setTimeout(() => root.querySelector('.bk-game')?.classList.remove('bk-shake2'), 300);
+        }
+      }
       if (ev.kind === 'berserker-state' && ev.who === 'rival') {
         explain = '🩸 ¡La Vecina entró en MODO BERSERKER! Pega ×2 y recibe ×2: ¡castígala o cúbrete!';
         tone(720, 0.3, 'sawtooth', 0.26, 140);
@@ -812,6 +1074,23 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         root.querySelector('.bk-game')?.classList.add('bk-shake2');
         setTimeout(() => root.querySelector('.bk-game')?.classList.remove('bk-shake2'), 300);
       }
+      if (ev.kind === 'rival-strike') {
+        const names = { fast: '⚔️ Ataque rápido', berserker: '🔥 Ataque pesado',
+          breaker: '🛡 Escudo', heal: '❤️ Curación' };
+        explain = !ev.success
+          ? `⚔️ La Vecina ordenó mal su ${names[ev.ability]}. ¡Aprovecha!`
+          : ev.blocked
+            ? `🛡 ¡BLOQUEADO! Su ${names[ev.ability]} se estrelló en tu burbuja`
+            : ev.healed
+              ? `⚔️ La Vecina construyó su curación: +${ev.healed} ❤️`
+              : ev.ability === 'breaker'
+                ? '⚔️ La Vecina construyó su escudo 🛡'
+                : `⚔️ La Vecina construyó su ${names[ev.ability]}: −${ev.damage} vida`;
+        if (ev.success && ev.damage) {
+          root.querySelector('.bk-game')?.classList.add('bk-shake2');
+          setTimeout(() => root.querySelector('.bk-game')?.classList.remove('bk-shake2'), 300);
+        }
+      }
       if (ev.kind === 'match-end') { needRender = true; stopChargeTone(); }
     }
     if (needRender) render(); else paintHud();
@@ -827,6 +1106,14 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       winner: match.winner, cooldowns: { ...match.cooldowns },
       playerHp: Math.ceil(match.battle.player.hp),
       rivalHp: Math.ceil(match.battle.rival.hp),
-      berserk: { ...match.battle.berserk } }),
+      berserk: { ...match.battle.berserk },
+      writing: writing ? { phase: writing.phase,
+        options: writing.options.map((w) => w.es),
+        word: writing.word?.es ?? null, ability: writing.ability,
+        typed: writing.typed } : null,
+      strike: strike ? { phase: strike.phase,
+        cards: strike.cards.map((c) => c.ability),
+        chosen: strike.chosen?.ability ?? null,
+        built: [...strike.built] } : null }),
   };
 }

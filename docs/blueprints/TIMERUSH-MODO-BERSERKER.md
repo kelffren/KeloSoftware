@@ -177,3 +177,70 @@ bueno 80 %/91 %; experto 97 % (400 peleas/perfil, motor real).
   **390×844** (5 asaltos + resultado + revancha), **375×667** y
   **360×740** (parejas y combo, los más cargados): `scrollHeight` del
   overlay = alto del viewport, ningún elemento fuera, sin errores JS.
+
+## ✍️ Escríbelo + ⚔️ Elige tu golpe (2026-12-11 10:58 y 11:06 ET)
+
+Veredicto del fundador sobre el layout/rotación: «perfecto, así va
+perfecto». Dos mecánicas nuevas suyas, integradas en la misma pelea.
+**Rotación vigente (90 s, 6 asaltos)**: ♾️ Parejas 20 s → ❓ Preguntando
+15 s → 👂 Escuchando 15 s → ✍️ Escríbelo 15 s → ⚔️ Elige tu golpe 15 s →
+🩸 Final ambos ×2 10 s. Entrada directa a un asalto para practicar:
+`?berserker=1&round=writing|strike`.
+
+### ✍️ Escríbelo (habilidad LIBRE)
+- 4 palabras en español en tarjetas grandes. Al presionar una suena su
+  inglés (clip kelo-audio o TTS en el mismo gesto) y pasas a escribir.
+- Eliges **cualquiera de las 4 habilidades 🛡❤️💥🩸 aunque esté en
+  cooldown** o ya la hayas usado: esa libertad es la recompensa del
+  asalto (marcada 🎁 si estaba en cooldown). Al acertar se activa con
+  su efecto normal (🩸 paga su sacrificio) y entra en su cooldown
+  normal para el resto de la pelea.
+- Escribes el inglés manualmente con **teclado propio compacto** dentro
+  del layout 100dvh. Decisión documentada: el teclado nativo de iOS
+  tapa ~40 % de la pantalla y empuja la pelea (scroll/viewport roto);
+  el propio vive en el tablero elástico, todo visible sin scroll en
+  390×844 y 375×667 (mientras escribes el ring se compacta y ceden
+  banner/cooldown rival vía `:has()`; teclas 44 px, 37 px en pantallas
+  bajas). **10 s por palabra** con barra visible; 🔊 repetir el sonido
+  no penaliza, el reloj sigue.
+- Escritura justa: mayúsculas/minúsculas y espacios sobrantes valen;
+  variantes US/UK (colour, centre…) aciertan; si el español tiene
+  varias traducciones válidas (casa = house/home) **todas** aciertan.
+  Pool: palabras de una sola grafía alfabética de 3–9 letras del corpus.
+- Fallo o timeout: miss, el rival aprovecha y se enseña la escritura
+  correcta sin bloquear (1,7 s y salen 4 palabras nuevas).
+- La IA también escribe: elige habilidad con criterio (se cura tocada,
+  se cubre si vas invulnerable, cierra con 🩸, si no 💥), acierta ~72 %,
+  visible y anunciado. Evento PvP: `WRITE_ATTEMPT {word, ability, text,
+  correct}` — en PvP real el servidor valida escritura y tiempo.
+
+### ⚔️ Elige tu golpe (sustituye a 🧱 Combo Constructor)
+Mismo verbo construir frase, con elección estratégica: no hay dos
+asaltos de construir. 4 tarjetas con frase en español, efecto y
+dificultad; **la dificultad de la frase es el precio de la habilidad**.
+Mapeo a nuestro sistema, sin habilidades nuevas (escala 1000 HP; las
+cifras 15/30/+20 de la captura eran sobre 100, ilustrativas):
+
+| Tarjeta | Habilidad | Frase | Efecto |
+|---|---|---|---|
+| ⚔️ Ataque rápido | golpe rápido (`fast`) | fácil, 3 palabras | golpe base 72 |
+| 🔥 Ataque pesado | 🩸 Berserker | media, 4 palabras | golpe brutal base 56, pagas −80 vida |
+| 🛡 Escudo | 🛡 invulnerable | fácil, 3 palabras | bloquea el próximo golpe entero |
+| ❤️ Curación | ❤️ Curar | media, 4 palabras | +60 HP |
+
+- Patrón que se aprende jugando, sin gramática aburrida: el adjetivo va
+  ANTES del sustantivo («the red car», no «the car red»); media añade
+  doble adjetivo («the big red house»). Banco de palabras con 2
+  distractores; cada palabra tocada suena en inglés y la frase completa
+  suena entera al completarla. **9 s por frase** con barra.
+- **Cooldown manda aquí** (contraste deliberado con ✍️): tarjeta en
+  cooldown apagada con puntitos y no elegible. Tras activar, cooldown
+  normal y 4 tarjetas nuevas. Ataque rápido siempre disponible.
+- Error de orden: sacudida + enseñanza del patrón sin bloquear ni
+  botón Continuar; el reloj sigue. Timeout: miss + frase correcta.
+- La IA elige tarjeta con criterio (curación tocada, escudo si estás
+  en Modo Berserker, pesado para cerrar, si no rápido), respeta su
+  cooldown y construye visible (~75 % acierto). Evento PvP:
+  `STRIKE_ATTEMPT {ability, phrase, correct}` + `RIVAL_STRIKE`.
+- Balance con la rotación de 6 asaltos (motor real, 400/perfil):
+  típico gana 51,5 % y llega al final 91,8 %; solo básicos 1,5 %.
