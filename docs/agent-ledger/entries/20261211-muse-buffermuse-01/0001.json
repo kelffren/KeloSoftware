@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261211-muse-buffermuse-01",
+  "seq": 1,
+  "time": "2026-12-11T12:31:08Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/buffermuse-01",
+  "base": "f1a8900dc1506a9e429784219eed64c7abda48c7",
+  "summary": "BufferMuse: programador propio tipo Buffer (Instagram, Threads, Facebook Page, YouTube) con APIs oficiales, cola Supabase, scheduler tick y panel minimo; inerte sin env vars. Aprobado por el fundador 2026-12-11 07:27 ET.",
+  "paths": [
+    "src/publish/",
+    "tests/buffermuse.test.mjs",
+    "docs/BUFFERMUSE.md",
+    "docs/sql/kelo_publish_queue.sql",
+    "server.mjs",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-buffermuse-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar modulo + adaptadores + tests mockeados; PR sin merge ni deploy; pasos de paneles quedan para el fundador."
+}

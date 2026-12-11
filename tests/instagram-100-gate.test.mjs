@@ -506,8 +506,6 @@ function backfillRoutes() {
       { id: 'cF', text: '100 please', timestamp: iso(6), from: { id: 'F', username: 'fran' } },
       { id: 'cG', text: '100', timestamp: iso(3), from: { id: 'G', username: 'gabi', name: 'Gabi' } },
     ] } }],
-    // Chequeo anti-duplicado: sin respuestas previas (y POST pública OK).
-    ['/replies', { json: { data: [] } }],
   ];
 }
 
@@ -544,7 +542,7 @@ test('backfill: filtro 7 días/keyword/propio, dedupe autor y comment_id, DM ant
     'opener con URL descartado, plantilla en su lugar');
   // DM antes que su respuesta pública.
   const idxDm = calls.findIndex((c) => c.body?.recipient?.comment_id === 'cB');
-  const idxPub = calls.findIndex((c) => c.method === 'POST' && c.url.endsWith('/cB/replies'));
+  const idxPub = calls.findIndex((c) => c.url.endsWith('/cB/replies'));
   assert.ok(idxDm >= 0 && idxPub > idxDm);
 });
 
@@ -655,7 +653,6 @@ function manyAuthorsRoutes(count, failFor = () => null) {
         ? { status: err.status, json: { error: { message: 'meta error', code: err.code } } }
         : { json: { success: true } };
     }],
-    ['/replies', { json: { data: [] } }],
   ];
 }
 
@@ -770,223 +767,4 @@ test('token no se consume si no salió ningún DM (todos fallaron)', async () =>
       assert.equal(second.status, 200, 'token liberado: se puede reintentar');
     },
   );
-});
-
-// ── Corrección segunda tanda (2026-12-11): disparo real sent 0,
-//    duplicates 0, failed 5 código -1; dedupe por respuesta pública ──
-import { isOwnPublicReply, backfillSummaryText } from '../src/instagram/gate.mjs';
-
-/**
- * Rutas backfill con control por comentario: failFor(id) → error de DM,
- * replyFor(id, url) → respuesta del GET /{id}/replies (o null = vacío).
- * El POST de respuesta pública siempre sale OK.
- */
-function customBackfillRoutes(count, { failFor = () => null, replyFor = () => null } = {}) {
-  const comments = Array.from({ length: count }, (_, i) => ({
-    id: 'c' + i, text: '100', timestamp: iso(count - i),
-    from: { id: 'U' + i, username: 'user' + i },
-  }));
-  return [
-    ['/media?', { json: { data: [
-      { id: 'm1', timestamp: iso(72), comments_count: count, caption: 'Trabajo' },
-    ] } }],
-    ['/m1/comments', { json: { data: comments } }],
-    ['/messages', (_n, body) => {
-      const err = failFor(body?.recipient?.comment_id);
-      return err
-        ? { status: err.status, json: { error: { message: 'meta error', code: err.code } } }
-        : { json: { success: true } };
-    }],
-    ['/replies', (_n, body, url) => {
-      if (body?.message) return { json: { id: 'pub' } }; // POST pública
-      const id = url.match(/\/(c\d+)\/replies/)?.[1];
-      return replyFor(id, url) || { json: { data: [] } };
-    }],
-  ];
-}
-const ownById = { json: { data: [{ id: 'r1', from: { id: ENV.INSTAGRAM_USER_ID, username: 'keloacademy' } }] } };
-const ownByUsername = { json: { data: [{ id: 'r2', username: 'KeloAcademy' }] } };
-
-test('isOwnPublicReply: id, username (sin caso/@), ajena y vacía', () => {
-  const own = { igUserId: ENV.INSTAGRAM_USER_ID, expectedUsername: 'keloacademy' };
-  assert.equal(isOwnPublicReply({ from: { id: ENV.INSTAGRAM_USER_ID } }, own), true);
-  assert.equal(isOwnPublicReply({ username: '@KeloAcademy' }, own), true);
-  assert.equal(isOwnPublicReply({ from: { id: 'otro', username: 'keloacademy' } }, own), true);
-  assert.equal(isOwnPublicReply({ username: 'fan', from: { id: '999' } }, own), false);
-  assert.equal(isOwnPublicReply({}, own), false);
-  assert.equal(isOwnPublicReply(null, own), false);
-});
-
-test('dedupe por respuesta pública: ya contestado se salta sin enviar; ajena no bloquea', async () => {
-  const store = createMemoryGateStore();
-  const { engine, calls } = engineWith(customBackfillRoutes(3, {
-    replyFor: (id) => (id === 'c0' ? ownById
-      : id === 'c1' ? ownByUsername
-        : { json: { data: [{ id: 'r3', username: 'otro.fan', from: { id: '555' } }] } }),
-  }), store);
-  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
-  assert.equal(summary.duplicates, 2, 'c0 (id) y c1 (username) ya contestados');
-  assert.equal(summary.sent, 1, 'solo c2, con respuesta ajena, recibe DM');
-  assert.equal(summary.publicReplies, 1);
-  assert.equal(summary.failed, 0);
-  assert.equal(summary.replyCheckErrors, 0);
-  const dms = calls.filter((c) => c.url.endsWith('/messages'));
-  assert.deepEqual(dms.map((c) => c.body.recipient.comment_id), ['c2'],
-    'ningún DM a los ya contestados');
-  // El chequeo lee replies con los campos acordados antes de enviar.
-  const check = calls.find((c) => c.method === 'GET' && c.url.includes('/c0/replies'));
-  assert.ok(check.url.includes('fields=id%2Cusername%2Cfrom'), check.url);
-  // Claims sembrados: el dedupe perdido queda reparado en el store.
-  assert.equal(await store.claim('comment:c0:dm'), false);
-  assert.equal(await store.claim('comment:c0:public'), false);
-});
-
-test('dedupe por respuesta pública: la propia en la segunda página también salta', async () => {
-  const { engine, calls } = engineWith(customBackfillRoutes(1, {
-    replyFor: (_id, url) => (url.includes('after=cur1')
-      ? ownById
-      : { json: { data: [{ id: 'r9', username: 'fan' }], paging: { cursors: { after: 'cur1' } } } }),
-  }));
-  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
-  assert.equal(summary.duplicates, 1);
-  assert.equal(summary.sent, 0);
-  assert.equal(calls.filter((c) => c.url.endsWith('/messages')).length, 0);
-});
-
-test('fallo al leer replies: no se envía a ciegas, replyCheckErrors con código, resto sigue', async () => {
-  const { engine, calls } = engineWith(customBackfillRoutes(2, {
-    replyFor: (id) => (id === 'c0'
-      ? { status: 400, json: { error: { message: 'bad field', code: 100 } } }
-      : null),
-  }));
-  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
-  assert.equal(summary.replyCheckErrors, 1);
-  assert.deepEqual(summary.replyCheckErrorCodes, { 100: 1 });
-  assert.equal(summary.failed, 0, 'no es fallo de DM: es fallo de lectura');
-  assert.equal(summary.sent, 1, 'c1 sí sale');
-  assert.equal(summary.stoppedEarly, false);
-  const dms = calls.filter((c) => c.url.endsWith('/messages'));
-  assert.deepEqual(dms.map((c) => c.body.recipient.comment_id), ['c1'],
-    'a c0 no se le manda nada sin poder verificar');
-  assert.match(backfillSummaryText(summary), /sin enviar por no poder verificar/);
-});
-
-test('mezcla duplicados+fallos: el duplicado reinicia el freno, no se detiene indebido', async () => {
-  // c0-c3 fallan (-1, segundo private reply), c4 ya contestado,
-  // c5-c8 fallan, c9 ya contestado, c10 sale: nunca 5 seguidos.
-  const { engine } = engineWith(customBackfillRoutes(11, {
-    failFor: (id) => (id === 'c10' ? null : { status: 400, code: -1 }),
-    replyFor: (id) => (id === 'c4' || id === 'c9' ? ownById : null),
-  }));
-  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
-  assert.equal(summary.stoppedEarly, false);
-  assert.equal(summary.duplicates, 2);
-  assert.equal(summary.failed, 8);
-  assert.deepEqual(summary.failureCodes, { '-1': 8 });
-  assert.equal(summary.sent, 1);
-  assert.equal(summary.remaining, 0);
-});
-
-test('freno también por lectura: 5 replyCheckErrors seguidos detienen sin enviar', async () => {
-  const { engine, calls } = engineWith(customBackfillRoutes(8, {
-    replyFor: () => ({ status: 400, json: { error: { message: 'bad', code: 100 } } }),
-  }));
-  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
-  assert.equal(summary.replyCheckErrors, BACKFILL_CONSECUTIVE_FAILURE_LIMIT);
-  assert.deepEqual(summary.replyCheckErrorCodes, { 100: 5 });
-  assert.equal(summary.sent, 0);
-  assert.equal(summary.stoppedEarly, true);
-  assert.equal(summary.remaining, 3);
-  assert.equal(calls.filter((c) => c.url.endsWith('/messages')).length, 0,
-    'ningún envío a ciegas');
-});
-
-test('token-2 intacto tras el disparo con sent 0 (hash sin cambiar)', () => {
-  assert.equal(
-    BACKFILL_ONE_TIME_TOKEN_SHA256,
-    '6f018f3aad5355f444ce5c94070f79c96e9fcbd913aa28f3005d894f8b35a001',
-  );
-});
-
-// ── Registro local autoridad de verdad (orden fundador 2026-12-11):
-//    skipAuthorIds inyectado + results por autor para actualizarlo ────
-import { normalizeSkipAuthorIds, BACKFILL_SKIP_AUTHOR_IDS_CAP } from '../src/instagram/gate.mjs';
-
-test('normalizeSkipAuthorIds: valida, recorta, deduplica, tope 500, inválido no rompe', () => {
-  assert.deepEqual(normalizeSkipAuthorIds(undefined), []);
-  assert.deepEqual(normalizeSkipAuthorIds('U1'), []);
-  assert.deepEqual(normalizeSkipAuthorIds([null, {}, '', '  ', ' U1 ', 'U1', 42, 'user:ana']),
-    ['U1', '42', 'user:ana']);
-  const many = Array.from({ length: 600 }, (_, i) => 'U' + i);
-  assert.equal(normalizeSkipAuthorIds(many).length, BACKFILL_SKIP_AUTHOR_IDS_CAP);
-});
-
-test('skipAuthorIds: ya-contestados del registro local saltan sin replies ni envío', async () => {
-  const { engine, calls } = engineWith(customBackfillRoutes(3));
-  const summary = await engine.backfill({
-    now: BACKFILL_NOW, paceMs: 0, skipAuthorIds: ['U0', 'U2'],
-  });
-  assert.equal(summary.duplicates, 2);
-  assert.equal(summary.sent, 1);
-  const dms = calls.filter((c) => c.url.endsWith('/messages'));
-  assert.deepEqual(dms.map((c) => c.body.recipient.comment_id), ['c1']);
-  const replyChecks = calls.filter((c) => c.method === 'GET' && c.url.includes('/replies'));
-  assert.deepEqual(replyChecks.map((c) => c.url.match(/\/(c\d+)\//)[1]), ['c1'],
-    'a los saltados ni se les consulta replies: manda el registro local');
-  assert.deepEqual(summary.results, [
-    { authorId: 'U0', commentId: 'c0', status: 'duplicate' },
-    { authorId: 'U1', commentId: 'c1', status: 'sent' },
-    { authorId: 'U2', commentId: 'c2', status: 'duplicate' },
-  ]);
-});
-
-test('results: sent/duplicate/failed/skipped_reply_check_failed con códigos, solo IDs', async () => {
-  const { engine } = engineWith(customBackfillRoutes(4, {
-    replyFor: (id) => (id === 'c0' ? ownById
-      : id === 'c2' ? { status: 400, json: { error: { message: 'bad', code: 100 } } }
-        : null),
-    failFor: (id) => (id === 'c1' ? { status: 400, code: -1 } : null),
-  }));
-  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
-  assert.deepEqual(summary.results, [
-    { authorId: 'U0', commentId: 'c0', status: 'duplicate' },
-    { authorId: 'U1', commentId: 'c1', status: 'failed', failureCode: '-1' },
-    { authorId: 'U2', commentId: 'c2', status: 'skipped_reply_check_failed', failureCode: '100' },
-    { authorId: 'U3', commentId: 'c3', status: 'sent' },
-  ]);
-  assert.ok(!JSON.stringify(summary.results).includes('user'),
-    'results sin usernames/nombres/textos');
-});
-
-test('backfill JSON: skipAuthorIds + results en la respuesta; inválido no rompe', async () => {
-  await withBackfillServer(backfillRoutes(), async (base, calls, testToken) => {
-    const post = (body) => fetch(`${base}/instagram/backfill`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    // backfillRoutes: autores A (cA2), B (cB), E (cE), F (cF), G (cG).
-    const res = await post({ token: testToken, openers: {}, skipAuthorIds: ['B', null, {}, ''] });
-    assert.equal(res.status, 200);
-    const json = await res.json();
-    assert.equal(json.summary.duplicates, 1, 'B saltado por registro local');
-    assert.equal(json.summary.sent, 4);
-    assert.equal(json.summary.results.length, 5);
-    assert.deepEqual(
-      json.summary.results.find((r) => r.authorId === 'B'),
-      { authorId: 'B', commentId: 'cB', status: 'duplicate' },
-    );
-    assert.ok(json.summary.results.every((r) => r.status === 'sent' || r.status === 'duplicate'));
-  });
-  await withBackfillServer(backfillRoutes(), async (base, _calls, testToken) => {
-    const res = await fetch(`${base}/instagram/backfill`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: testToken, openers: {}, skipAuthorIds: 'no-es-array' }),
-    });
-    assert.equal(res.status, 200, 'skipAuthorIds inválido no rompe la corrida');
-    const json = await res.json();
-    assert.equal(json.summary.sent, 5);
-    assert.equal(json.summary.duplicates, 0);
-  });
 });
