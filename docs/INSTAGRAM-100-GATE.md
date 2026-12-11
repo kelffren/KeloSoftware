@@ -13,6 +13,7 @@ seguro y no afecta PvP, Meet, Library ni WhatsApp.
 
 - Código: `src/instagram/gate.mjs` · Montaje: `server.mjs`
 - Tests: `node --test tests/instagram-100-gate.test.mjs`
+- Callback OAuth: `https://kelo-software-inbox.onrender.com/instagram/callback`
 - Webhook: `https://kelo-software-inbox.onrender.com/instagram/webhook`
 - Salud: `https://kelo-software-inbox.onrender.com/instagram/health`
 
@@ -37,46 +38,65 @@ Fuentes oficiales:
 ## Pasos que SOLO puede hacer el fundador (con su login)
 
 Ningún secreto va por chat. Todo se pega directo en Meta/Render.
+Orden real vivido el 2026-12-10 (pasos 1–4 ya hechos por el fundador):
 
-1. **Instagram app:** @keloacademy debe ser cuenta profesional y pública.
-   En la app: Configuración → Mensajes y respuestas a historias →
-   Controles de mensajes → Herramientas conectadas → activar
-   **Permitir acceso a los mensajes**. Sin esto Meta no entrega nada.
-2. **Meta Developer:** crear app tipo **Business** en
-   https://developers.facebook.com/apps → añadir producto **Instagram** →
-   setup **Unified Login** (si el dashboard solo ofrece Instagram Login,
-   usar ese y poner `INSTAGRAM_API_HOST=graph.instagram.com`).
-3. **Permisos:** Unified: `instagram_basic`, `instagram_manage_comments`,
-   `instagram_manage_messages`. Instagram Login:
-   `instagram_business_basic`, `instagram_business_manage_comments`,
-   `instagram_business_manage_messages`.
-4. **Conectar @keloacademy** en el flujo de login de la app y obtener:
-   App ID, App Secret, access token e IG user ID de la cuenta.
-5. **Render** → servicio `kelo-software-inbox` → Environment → pegar:
+1. **Instagram app (HECHO):** @keloacademy profesional y pública;
+   Configuración y actividad → Mensajes y respuestas a historias →
+   Solicitudes de mensajes → Herramientas conectadas → **Permitir acceso
+   a los mensajes** encendido. Sin esto Meta no entrega nada.
+2. **App existente (HECHO):** en https://developers.facebook.com/apps la
+   app **KeloSoftware** ya existía (Publicada, portafolio Oud Bronx
+   Perfumes Arabes); no crear otra. Entrar a esa app.
+3. **Caso de uso (HECHO):** Añadir casos de uso → marcar solo
+   **Administrar mensajes y contenido en Instagram** → Guardar → abrir
+   esa tarjeta. Permisos del caso: `instagram_basic`,
+   `instagram_manage_comments`, `instagram_manage_messages`.
+4. **Configuración unificada (HECHO):** API setup with Unified login →
+   Crear nueva configuración → Crear desde una plantilla (token de
+   usuario del sistema SUAT, sin caducidad, activos Cuentas de Instagram).
+5. **URL de redirección:** en «Registrar una nueva URL de redirección»
+   pegar exactamente, sin barra final, y Guardar:
+
+   `https://kelo-software-inbox.onrender.com/instagram/callback`
+
+   Meta genera entonces la **URL de inicio de sesión**. Todavía no abrirla:
+   primero el paso 6, para que el callback pueda intercambiar el código.
+6. **Render** → servicio `kelo-software-inbox` → Environment → pegar:
 
    | Variable | Valor |
    |---|---|
-   | `INSTAGRAM_APP_ID` | App ID de Meta |
-   | `INSTAGRAM_APP_SECRET` | App Secret (secreto) |
+   | `INSTAGRAM_APP_ID` | App ID de KeloSoftware |
+   | `INSTAGRAM_APP_SECRET` | App Secret (secreto, nunca por chat) |
    | `INSTAGRAM_VERIFY_TOKEN` | texto inventado por ti, largo y aleatorio |
-   | `INSTAGRAM_ACCESS_TOKEN` | token de la cuenta (secreto) |
-   | `INSTAGRAM_USER_ID` | IG user ID de @keloacademy |
-   | `INSTAGRAM_API_HOST` | `graph.facebook.com` (Unified) o `graph.instagram.com` |
+   | `INSTAGRAM_API_HOST` | `graph.facebook.com` |
    | `INSTAGRAM_API_VERSION` | `v27.0` |
+   | `INSTAGRAM_REDIRECT_URI` | `https://kelo-software-inbox.onrender.com/instagram/callback` |
 
+   `INSTAGRAM_ACCESS_TOKEN` e `INSTAGRAM_USER_ID` ya NO hace falta
+   pegarlos: los consigue el callback y el token queda sellado
+   (AES-256-GCM) en Supabase `kelo_accounts`. Pegarlos a mano sigue
+   funcionando como vía manual y manda sobre el sellado.
    Opcionales: `INSTAGRAM_GATE_KEYWORDS` (def. `100,cien`),
-   `INSTAGRAM_GATE_LINK`, `INSTAGRAM_PROFILE_URL`.
-6. **Deploy en Render:** Manual Deploy → Deploy latest commit. Verificar
-   `GET /instagram/health` → `{"enabled":true,"missing":[]}`.
-7. **Webhook en Meta:** App Dashboard → Webhooks → Instagram → callback
+   `INSTAGRAM_GATE_LINK`, `INSTAGRAM_PROFILE_URL`,
+   `INSTAGRAM_EXPECTED_USERNAME` (def. `keloacademy`).
+7. **Deploy en Render:** Manual Deploy → Deploy latest commit. Verificar
+   `GET /instagram/health` → `callbackReady:true` (enabled puede seguir
+   false hasta autorizar; missing pedirá token/user hasta el paso 8).
+8. **Autorizar:** abrir la URL de inicio de sesión generada por Meta,
+   iniciar sesión y compartir **@keloacademy** aprobando los permisos.
+   Meta redirige al callback, que intercambia el código server-side,
+   descubre la cuenta (`/me/assigned_instagram_accounts`), sella el
+   token, suscribe webhooks de la cuenta y muestra «✅ @keloacademy
+   conectado» sin mostrar ningún token. Si comparte otra cuenta, el
+   callback la rechaza sin guardar nada.
+9. **Webhook en Meta:** en la pestaña API setup with Unified login →
+   Configura los webhooks → callback
    `https://kelo-software-inbox.onrender.com/instagram/webhook`, verify
    token = el mismo de Render, suscribir campos **comments**, **messages**
-   y **messaging_postbacks**. Además suscribir la cuenta
-   (`POST /{ig-user-id}/subscribed_apps?subscribed_fields=comments,messages,messaging_postbacks`
-   con el token; el helper `subscribeGateWebhooks` en `gate.mjs` hace esto).
-8. **Supabase (opcional, recomendado):** ejecutar
-   `docs/sql/kelo_instagram_gate.sql` para dedupe persistente entre
-   reinicios. Sin la tabla, el dedupe vive en memoria del proceso.
+   y **messaging_postbacks**. Verificar health → `enabled:true`.
+10. **Supabase (opcional, recomendado):** ejecutar
+    `docs/sql/kelo_instagram_gate.sql` para dedupe persistente entre
+    reinicios. Sin la tabla, el dedupe vive en memoria del proceso.
 
 ## Cómo probar (antes de anunciar nada)
 
@@ -122,9 +142,10 @@ Ningún secreto va por chat. Todo se pega directo en Meta/Render.
 - El button template dentro del private reply y el chequeo de perfil con
   token Unified deben validarse en esa primera prueba real; el código ya
   acepta postback, quick reply y texto «ya te sigo» como disparadores.
-- Token Instagram Login: long-lived de 60 días, renovable con
-  `refreshLongLivedToken` (gate.mjs) antes de que expire; token Unified de
-  portfolio puede configurarse sin expiración.
+- Token Unified (SUAT) de esta configuración: sin caducidad; deja de
+  funcionar si se quita la app del portafolio o la cuenta cambia de
+  portafolio (re-autorizar con el paso 8). El callback nunca muestra el
+  token y solo acepta @keloacademy.
 - El candado es quién **recibe** el link; la landing del libro es pública
   si alguien comparte la URL.
 

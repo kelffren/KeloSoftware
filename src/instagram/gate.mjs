@@ -8,7 +8,8 @@
  *   `is_user_follow_business` → si sigue, se manda el link del libro;
  *   si no sigue, se repite el gate SIN link.
  * - Dónde vive: se monta en server.mjs con mountInstagramGate(app, ...).
- *   Rutas: GET/POST /instagram/webhook y GET /instagram/health.
+ *   Rutas: GET /instagram/callback (OAuth Unified Login), GET/POST
+ *   /instagram/webhook y GET /instagram/health.
  * - Inerte sin credenciales: si faltan env vars, las rutas responden 503
  *   y no se toca PvP/Meet/Library/WhatsApp. Ver docs/INSTAGRAM-100-GATE.md.
  * - Reglas Meta que respeta: un solo private reply por comentario (≤7 días),
@@ -42,6 +43,10 @@ export const DEFAULT_BOOK_LINK =
 
 /** Perfil público por defecto para el botón «Ver perfil». */
 export const DEFAULT_PROFILE_URL = 'https://www.instagram.com/keloacademy/';
+
+/** URL de redirección OAuth registrada en Meta (debe coincidir al carácter). */
+export const DEFAULT_REDIRECT_URI =
+  'https://kelo-software-inbox.onrender.com/instagram/callback';
 
 /** Texto público que se responde bajo el comentario «100». */
 export const PUBLIC_REPLY_TEXT = '¡Listo! Te lo mandé por DM 📩 Revisa tus mensajes.';
@@ -82,7 +87,24 @@ export function configFromEnv(env = {}) {
       .split(',').map((k) => normalizeText(k)).filter(Boolean),
     bookLink: pick('INSTAGRAM_GATE_LINK') || DEFAULT_BOOK_LINK,
     profileUrl: pick('INSTAGRAM_PROFILE_URL') || DEFAULT_PROFILE_URL,
+    redirectUri: pick('INSTAGRAM_REDIRECT_URI') || DEFAULT_REDIRECT_URI,
+    // El callback es público: solo se acepta la cuenta esperada, para que
+    // nadie pueda conectar otra cuenta y pisar el token del motor.
+    expectedUsername: (pick('INSTAGRAM_EXPECTED_USERNAME') || 'keloacademy')
+      .replace(/^@/, '').toLowerCase(),
   };
+  if (!config.bookLink.startsWith('https://')) config.bookLink = DEFAULT_BOOK_LINK;
+  if (!config.profileUrl.startsWith('https://')) config.profileUrl = DEFAULT_PROFILE_URL;
+  if (!config.redirectUri.startsWith('https://')) config.redirectUri = DEFAULT_REDIRECT_URI;
+  return refreshConfig(config);
+}
+
+/**
+ * Recalcula `missing`/`enabled` tras conectar la cuenta por OAuth: el
+ * callback puede completar accessToken/igUserId en caliente (y al arrancar
+ * se cargan sellados desde Supabase), sin reiniciar ni pegar el token.
+ */
+export function refreshConfig(config) {
   const required = [
     ['INSTAGRAM_APP_SECRET', config.appSecret],
     ['INSTAGRAM_VERIFY_TOKEN', config.verifyToken],
@@ -94,9 +116,9 @@ export function configFromEnv(env = {}) {
   if (!['graph.facebook.com', 'graph.instagram.com'].includes(config.apiHost)) {
     config.missing.push('INSTAGRAM_API_HOST (graph.facebook.com|graph.instagram.com)');
   }
-  if (!config.bookLink.startsWith('https://')) config.bookLink = DEFAULT_BOOK_LINK;
-  if (!config.profileUrl.startsWith('https://')) config.profileUrl = DEFAULT_PROFILE_URL;
   config.enabled = config.missing.length === 0;
+  // El callback solo necesita app id/secret: es quien consigue el token.
+  config.callbackReady = Boolean(config.appId && config.appSecret);
   return config;
 }
 
@@ -455,25 +477,216 @@ export async function refreshLongLivedToken({ accessToken, fetchImpl = fetch }) 
   return { accessToken: json.access_token, expiresInSeconds: json.expires_in || null };
 }
 
+
+/** Escapa texto para la página del callback (nunca se refleja input crudo). */
+function escapeHtml(text) {
+  return String(text || '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+/** Página mínima en español para el fundador tras el login de Meta. */
+export function callbackPage(title, body) {
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    `<title>${escapeHtml(title)}</title></head>` +
+    '<body style="font-family:system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem;line-height:1.5">' +
+    `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(body)}</p></body></html>`;
+}
+
+/**
+ * Intercambia el código OAuth de Unified Login por el token de usuario del
+ * sistema (SUAT). Endpoint oficial de Facebook Login for Business:
+ * GET graph.facebook.com/{version}/oauth/access_token con client_id,
+ * client_secret, redirect_uri EXACTO y code. La URL lleva el secret: jamás
+ * se registra en logs ni se devuelve al navegador.
+ */
+export async function exchangeOAuthCode({ config, code, fetchImpl = fetch }) {
+  const url = new URL(`https://graph.facebook.com/${config.apiVersion}/oauth/access_token`);
+  url.search = new URLSearchParams({
+    client_id: config.appId,
+    client_secret: config.appSecret,
+    redirect_uri: config.redirectUri,
+    code,
+  }).toString();
+  const r = await fetchImpl(url.toString(), { signal: AbortSignal.timeout(15000) });
+  const json = await r.json().catch(() => ({}));
+  if (!r.ok || typeof json.access_token !== 'string' || !json.access_token) {
+    throw new Error('Intercambio OAuth rechazado por Meta (HTTP ' + r.status + ')');
+  }
+  return json.access_token;
+}
+
+/**
+ * Descubre la cuenta de Instagram compartida con el token SUAT:
+ * GET /me/assigned_instagram_accounts?fields=id,username (paginado).
+ * Solo se acepta la cuenta esperada (o el IG user ID ya configurado);
+ * cualquier otra se rechaza sin guardar nada.
+ */
+export async function discoverInstagramAccount({ config, token, fetchImpl = fetch }) {
+  const accounts = new Map();
+  let after;
+  for (let page = 0; page < 20; page++) {
+    const url = new URL(`https://graph.facebook.com/${config.apiVersion}/me/assigned_instagram_accounts`);
+    url.searchParams.set('fields', 'id,username');
+    if (after) url.searchParams.set('after', after);
+    const r = await fetchImpl(url.toString(), {
+      headers: { Authorization: 'Bearer ' + token },
+      signal: AbortSignal.timeout(15000),
+    });
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok || !Array.isArray(json.data)) {
+      throw new Error('No se pudo leer la cuenta de Instagram (HTTP ' + r.status + ')');
+    }
+    for (const a of json.data) {
+      if (a?.id != null) accounts.set(String(a.id), { id: String(a.id), username: a.username || '' });
+    }
+    const next = json.paging?.cursors?.after;
+    if (!json.data.length || !next || next === after) break;
+    after = next;
+  }
+  const list = [...accounts.values()];
+  const byId = config.igUserId && list.find((a) => a.id === String(config.igUserId));
+  if (byId) return byId;
+  const byName = list.find((a) => a.username.toLowerCase() === config.expectedUsername);
+  if (byName) return byName;
+  return null;
+}
+
+/**
+ * Flujo completo del callback OAuth. Nunca expone el token: lo deja en
+ * config (motor usable en caliente) y lo persiste sellado vía tokenStore
+ * (patrón del repo: seal AES-256-GCM + tabla kelo_accounts en Supabase,
+ * adaptado en server.mjs). Sin tokenStore queda solo en memoria y la
+ * página avisa que la vía manual de Render sigue disponible.
+ * @returns {{status:number,title:string,body:string,username?:string}}
+ */
+export async function handleOAuthCallback({ config, query = {}, fetchImpl = fetch, tokenStore, log = console }) {
+  if (!config.callbackReady) {
+    return {
+      status: 503,
+      title: 'Falta configuración en Render',
+      body: 'El motor aún no tiene INSTAGRAM_APP_ID e INSTAGRAM_APP_SECRET en Render Environment. Pégalos ahí (nunca por chat), despliega y vuelve a abrir la URL de inicio de sesión de Meta.',
+    };
+  }
+  if (query.error) {
+    return {
+      status: 400,
+      title: 'Autorización cancelada',
+      body: 'Meta no completó la autorización. Vuelve a la URL de inicio de sesión y acepta los permisos de @' + config.expectedUsername + '.',
+    };
+  }
+  const code = typeof query.code === 'string' ? query.code.trim() : '';
+  if (!code) {
+    return {
+      status: 400,
+      title: 'Falta el código de Meta',
+      body: 'Esta página solo funciona llegando desde el inicio de sesión de Meta. Abre la URL de inicio de sesión generada en el panel de la app.',
+    };
+  }
+  let token;
+  let account;
+  try {
+    token = await exchangeOAuthCode({ config, code, fetchImpl });
+    account = await discoverInstagramAccount({ config, token, fetchImpl });
+  } catch (e) {
+    log.warn?.('[instagram-gate] callback OAuth falló:', e.message);
+    return {
+      status: 502,
+      title: 'Meta rechazó la conexión',
+      body: 'No se pudo completar el intercambio con Meta. Revisa que la URL de redirección registrada sea exactamente ' + config.redirectUri + ' y vuelve a intentarlo desde la URL de inicio de sesión.',
+    };
+  }
+  if (!account) {
+    return {
+      status: 403,
+      title: 'Cuenta no reconocida',
+      body: 'La autorización no incluyó a @' + config.expectedUsername + ', así que no se guardó nada. Repite el inicio de sesión compartiendo esa cuenta profesional.',
+    };
+  }
+  config.accessToken = token;
+  config.igUserId = account.id;
+  refreshConfig(config);
+  let persisted = false;
+  if (tokenStore?.save) {
+    try {
+      await tokenStore.save({ igUserId: account.id, username: account.username, token });
+      persisted = true;
+    } catch (e) {
+      log.warn?.('[instagram-gate] no se pudo sellar el token:', e.message);
+    }
+  }
+  let subscribed = false;
+  try {
+    await subscribeGateWebhooks({ config, fetchImpl });
+    subscribed = true;
+  } catch (e) {
+    log.warn?.('[instagram-gate] subscribed_apps falló:', e.message);
+  }
+  return {
+    status: 200,
+    username: account.username,
+    title: '✅ @' + account.username + ' conectado',
+    body: 'Autorización completada. El token quedó ' +
+      (persisted ? 'guardado sellado en el servidor (no necesitas pegarlo en ningún sitio). ' : 'activo en memoria; si el servidor reinicia, repite el inicio de sesión o usa la vía manual de Render. ') +
+      (subscribed ? 'Webhooks de comentarios y mensajes suscritos. ' : 'Falta suscribir los webhooks en el panel de Meta. ') +
+      (config.enabled
+        ? 'El motor «Comenta 100» ya está activo: prueba comentando 100 en un reel.'
+        : 'Falta en Render: ' + config.missing.join(', ') + '. Al pegarlas y desplegar, el motor queda activo.'),
+  };
+}
+
 /**
  * Monta las rutas del gate en la app Express existente.
  * - GET /instagram/webhook: verificación hub.challenge de Meta.
  * - POST /instagram/webhook: valida firma, responde 200 rápido y procesa
  *   en segundo plano (Meta reintenta si tardamos; el dedupe protege).
+ * - GET /instagram/callback: intercambio OAuth Unified Login, sin filtrar token.
  * - GET /instagram/health: {enabled, missing:[nombres]} sin secretos.
  * Sin env vars: todo responde 503 seguro y el resto del servidor vive.
  * @param {import('express').Express} app
  * @param {{env?:object,fetchImpl?:Function,store?:object,log?:Function}} deps
  */
-export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, log = console } = {}) {
+export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console } = {}) {
   const config = configFromEnv(env);
   const gateStore = store || createSupabaseGateStore({
     url: env.SUPABASE_URL || '', key: env.SUPABASE_SERVICE_KEY || '', fetchImpl, log,
   });
   const engine = createGateEngine({ config, fetchImpl, store: gateStore, log });
 
+  // Token sellado de una autorización anterior: completa la config sin
+  // que el fundador pegue el token en Render (env siempre manda si existe).
+  if (tokenStore?.load && !config.accessToken) {
+    Promise.resolve()
+      .then(() => tokenStore.load())
+      .then((saved) => {
+        if (saved?.token && saved?.igUserId && !config.accessToken) {
+          config.accessToken = saved.token;
+          config.igUserId = String(saved.igUserId);
+          refreshConfig(config);
+          log.log?.('[instagram-gate] token sellado cargado, motor', config.enabled ? 'activo' : 'inerte');
+        }
+      })
+      .catch((e) => log.warn?.('[instagram-gate] carga de token sellado falló:', e.message));
+  }
+
   app.get('/instagram/health', (_q, s) => {
-    s.json({ enabled: config.enabled, missing: config.missing });
+    s.json({
+      enabled: config.enabled,
+      missing: config.missing,
+      callbackReady: config.callbackReady,
+      redirectUri: config.redirectUri,
+    });
+  });
+
+  app.get('/instagram/callback', async (q, s) => {
+    const result = await handleOAuthCallback({ config, query: q.query, fetchImpl, tokenStore, log });
+    s.status(result.status)
+      .set('Cache-Control', 'no-store')
+      .set('Referrer-Policy', 'no-referrer')
+      .set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'")
+      .type('html')
+      .send(callbackPage(result.title, result.body));
   });
 
   app.get('/instagram/webhook', (q, s) => {
