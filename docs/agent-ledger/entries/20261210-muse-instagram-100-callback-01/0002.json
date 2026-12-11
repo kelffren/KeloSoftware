@@ -1,0 +1,45 @@
+{
+  "task": "20261210-muse-instagram-100-callback-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "seq": 2,
+  "version": 1,
+  "time": "2026-12-11T02:07:49Z",
+  "previous": "bd05c3930e0f10cab14c8ab039ce294dc0f82feb9da4a3190aeb28d212a3310b",
+  "branch": "agent/muse/instagram-100-callback-01",
+  "base": "f8898aff930bd9685eb6d947b55e47bba5d8ef2e",
+  "summary": "Callback OAuth Unified Login construido y testeado; inerte sin INSTAGRAM_APP_ID/SECRET, sin deploy ni mensajes reales",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "server.mjs",
+    ".env.example",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "gate.mjs: GET /instagram/callback intercambia code en graph.facebook.com/oauth/access_token con redirect_uri exacto, descubre cuenta via /me/assigned_instagram_accounts, solo acepta @keloacademy, token sellado via tokenStore, carga al arrancar, subscribed_apps best-effort, pagina ES no-store sin filtrar token",
+    "server.mjs: adaptador tokenStore con seal AES-256-GCM existente y tabla kelo_accounts (id instagram:keloacademy)",
+    "Guia actualizada con orden real: mensajes activados, app KeloSoftware existente, caso de uso Instagram, configuracion unificada SUAT, redirect URL exacta, env Render, deploy, autorizar, webhook"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS",
+      "evidence": "21/21 PASS local fetch mockeado: 17 previos + callback exito/cuenta ajena/error Meta/sin code/sin env/token sellado al arrancar"
+    },
+    {
+      "command": "node --check server.mjs && node --check src/instagram/gate.mjs",
+      "result": "PASS",
+      "evidence": "SYNTAX_OK"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-instagram-100-gate-01"
+  ],
+  "next": "Fundador: registrar redirect URL exacta en Meta, pegar INSTAGRAM_APP_ID/SECRET/VERIFY_TOKEN en Render, Manual Deploy, abrir URL de inicio de sesion y autorizar @keloacademy, configurar webhook comments/messages/messaging_postbacks, probar no-seguidor/seguidor"
+}
