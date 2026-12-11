@@ -278,3 +278,37 @@ en tarjetas, sin iconos que exijan leyenda; el daño se siente al golpear.
   iconos tapando letras, números ≈ sin explicación, scroll en 390×844.
 - Enlaces viejos de ids fusionados redirigen a su fusión. PvP oficial y
   base oficial intactos; solo cliente, sin deploy en Render.
+
+## Habilidad por primera palabra (2026-12-11, idea del fundador, combat11)
+
+Veredicto sobre la guía 👉: «si me pones eso y me lo subrayas ya sé la
+respuesta correcta». **Fuera toda guía que revele la respuesta** en los 6
+experimentos (Frase Remate, Voz del Rival, Cliente, Swipe, Crush y Batalla
+Natural): se aprende por la frase-objetivo y el efecto visible al jugar.
+
+Su propuesta, implementada en 🥊 Batalla Natural: «según la palabra que
+elijas primero hace algo: escudo, regenerar vida, golpe crítico. Eligiendo
+la primera palabra selecciona habilidad y la secundaria activa su efecto».
+
+- Cada pareja lleva UNA habilidad visible de un vistazo por el marco de
+  color de sus dos tarjetas + icono en esquina, sin números ni leyenda:
+  🛡 **Escudo** azul (te cubres: +45 de escudo propio que absorbe el próximo
+  golpe punto por punto, máx. 60, y el escudazo agrieta el escudo rival) ·
+  ❤️ **Curar** verde (+60 de vida) · 💥 **Crítico** rojo (golpe grande,
+  factor ×2,6) · 🔥 **Quema** naranja (arde 4 s, ~36 de daño en el tiempo,
+  le enfría la carga). Todas golpean además con su daño de pareja.
+- Tablero de 6 parejas con las 4 habilidades siempre vivas (2 ofensivas +
+  2 defensivas extra rotando); la pareja renovada trae la habilidad que
+  falta, así la elección real nunca desaparece.
+- Primer toque = eliges: la tarjeta se marca, suena en inglés y anuncia en
+  grande «🛡 ¡Escudo elegido! Completa la pareja» (la pareja NO se resalta).
+  Segundo toque correcto = efecto activado con anuncio y animación. Fallo =
+  «Se te escapó el ❤️ Curar… ¡y el rival aprovecha!» (ataca antes, ventana
+  de contraataque), sin castigo humillante.
+- La decisión es natural: vida baja → ❤️; rival cargando → 🛡 o 💥 para
+  interrumpir; rival cubierto → 💥 lo castiga o 🛡 te protege y se lo
+  agrieta; rival expuesto → 💥. Momentos fusionados intactos (escudo que se
+  agrieta, golpe grande que se ve venir, expuesto, ardes perdiendo).
+- Motor determinista por semilla (`strategy-engine.mjs`), listo para PvP
+  autoritativo futuro. Solo Lab: PvP oficial y base oficial intactos, sin
+  deploy en Render. Pendiente veredicto de emoción del fundador (+ hermana).

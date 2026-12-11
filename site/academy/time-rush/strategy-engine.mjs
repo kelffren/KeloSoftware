@@ -11,10 +11,15 @@
 //   Velocidad 0,85–1,30 amortiguada (raíz) · Combo techo ×1,8 y se enfría
 //   Táctico: contra ×1,5 · guardia rota ×1,4 · interrumpir carga ×1,25 ·
 //            contra guardia intacta ×0,5
-// Recursos visibles: guardia rival (parte el daño, se rompe con 🛡 y se
-// regenera), energía propia (remate guardable), combo/ritmo que se enfría.
-// Tipos de objetivo: ⚡ rápido · 💥 pesado · 🛡 rompeguardia · ❤️ recupera ·
-// 🔥 quema energía/combo rival. Elegir mal cuesta: ventana perdida, carga
+// Recursos visibles: guardia rival (parte el daño y se regenera), energía
+// propia (remate guardable), combo/ritmo que se enfría.
+// HABILIDAD POR PRIMERA PALABRA (idea del fundador 2026-12-11 07:31): cada
+// pareja lleva una habilidad visible por su marco; tocar la primera palabra
+// la ELIGE y completar la pareja la ACTIVA: 🛡 Escudo (te cubres: tu escudo
+// absorbe el próximo golpe y de paso agrieta el suyo) · ❤️ Curar (regeneras
+// vida) · 💥 Crítico (golpe grande) · 🔥 Quema (daño en el tiempo y le
+// enfría la carga). Sin guía que revele la respuesta. Elegir mal cuesta:
+// ventana perdida, carga
 // rival que entra, combo frío. Anti-bola-de-nieve: techo combo, guardia
 // regenera, energía de remontada, rendimiento decreciente por repetir tipo.
 // ============================================================================
@@ -22,9 +27,9 @@
 export const OBJECTIVE_TYPES = Object.freeze({
   fast:    { icon: '⚡', name: 'Rápido',        factor: 0.9, expectedMs: 1100 },
   normal:  { icon: '•',  name: 'Normal',        factor: 1.0,  expectedMs: 1700 },
-  heavy:   { icon: '💥', name: 'Pesado',        factor: 2.6, expectedMs: 2600 },
-  breaker: { icon: '🛡', name: 'Rompeguardia',  factor: 0.5,  expectedMs: 1900 },
-  heal:    { icon: '❤️', name: 'Recupera',      factor: 0.7,  expectedMs: 1700 },
+  heavy:   { icon: '💥', name: 'Crítico',       factor: 2.6, expectedMs: 2600 },
+  breaker: { icon: '🛡', name: 'Escudo',        factor: 0.5,  expectedMs: 1900 },
+  heal:    { icon: '❤️', name: 'Curar',         factor: 0.7,  expectedMs: 1700 },
   burn:    { icon: '🔥', name: 'Quema',         factor: 0.8,  expectedMs: 1700 },
 });
 
@@ -38,7 +43,10 @@ export const STRATEGY_DEFAULTS = Object.freeze({
   energyPerHit: 13,
   energyComebackBonus: 7, // si vas perdiendo, cargas más rápido
   energyFinisherMult: 1.6,
-  healAmount: 38,
+  healAmount: 60,
+  shieldAmount: 45,       // escudo propio al activar 🛡 (absorbe daño)
+  playerMaxShield: 60,
+  burnMs: 4000, burnDps: 9, // 🔥 daño en el tiempo
   burnEnergyDrain: 38,
   comboDecayAfterMs: 3500,
   chargeMs: 3400,
@@ -83,9 +91,13 @@ function fighter(cfg) {
 
 export function createStrategyBattle({ seed = 1, config = {} } = {}) {
   const cfg = { ...STRATEGY_DEFAULTS, ...config };
+  const player = fighter(cfg);
+  // Tu escudo NO viene de serie ni se regenera solo: se gana activando 🛡.
+  player.guard = 0; player.maxGuard = cfg.playerMaxShield;
   return {
     seed, config: cfg, rng: strategyRng(seed),
-    player: fighter(cfg), rival: fighter(cfg),
+    player, rival: fighter(cfg),
+    burnUntil: 0, burnLastAt: 0,
     // Estado telegrafiado del rival: open | charging | guarding | exposed
     rivalState: 'open', stateUntil: 0, chargeEndsAt: 0,
     guardBrokenUntil: 0, nextRivalAt: 2600, lastTickAt: 0,
@@ -189,7 +201,12 @@ export function applyStrategyHit(state, {
 
   // Efectos por tipo de objetivo.
   let guardDamage = 0; let guardBroken = false; let healed = 0; let interrupted = false;
+  let shieldGained = 0; let burning = false;
   if (type === 'breaker') {
+    // 🛡 Escudo: te cubres (absorbe el próximo golpe) y el escudazo agrieta
+    // el escudo rival. Defensa y apertura en la misma elección.
+    shieldGained = Math.min(cfg.shieldAmount, me.maxGuard - me.guard);
+    me.guard += shieldGained;
     guardDamage = Math.min(rival.guard, cfg.breakerGuardDamage);
     rival.guard -= guardDamage;
   } else if (rival.guard > 0 && now >= state.guardBrokenUntil) {
@@ -206,6 +223,10 @@ export function applyStrategyHit(state, {
     me.hp += healed;
   }
   if (type === 'burn') {
+    // 🔥 Quema: arde unos segundos (daño en el tiempo) y se le enfría la carga.
+    burning = true;
+    state.burnUntil = Math.max(state.burnUntil, now) + cfg.burnMs;
+    state.burnLastAt = now;
     rival.energy = Math.max(0, rival.energy - cfg.burnEnergyDrain);
     rival.combo = 0;
     if (state.rivalState === 'charging') state.chargeEndsAt += 600;
@@ -219,7 +240,7 @@ export function applyStrategyHit(state, {
   }
 
   const event = {
-    kind: 'hit', type, finisher, damage, healed, guardDamage, guardBroken,
+    kind: 'hit', type, finisher, damage, healed, shieldGained, burning, guardDamage, guardBroken,
     interrupted, energySpent, energyMult, repeatFactor,
     tacticalLabel: tactical.label, combo: me.combo,
     synergyKey, synergyCount: state.synergy.count, synergyMult, comeback,
@@ -252,6 +273,10 @@ export function applyStrategyMiss(state, { now = Date.now() } = {}) {
   me.combo = 0; me.misses++;
   state.synergy = { key: null, count: 0, mult: 1 };
   state.rival.energy = Math.min(100, state.rival.energy + 14);
+  // Ventana de contraataque: el rival aprovecha tu fallo y ataca antes.
+  if (state.rivalState !== 'charging') {
+    state.nextRivalAt = Math.min(state.nextRivalAt, now + 900);
+  }
   let chargeHastened = false;
   if (state.rivalState === 'charging') {
     state.chargeEndsAt = Math.max(now + 400, state.chargeEndsAt - 800);
@@ -265,14 +290,17 @@ export function applyStrategyMiss(state, { now = Date.now() } = {}) {
 function rivalStrike(state, now, big = false) {
   const cfg = state.config; const me = state.player; const rival = state.rival;
   let damage = big ? cfg.chargeDamage : Math.round(16 + state.rng() * 14);
+  let absorbed = 0;
   if (me.guard > 0) {
-    damage = Math.round(damage * 0.5);
-    me.guard = Math.max(0, me.guard - (big ? 26 : 6));
+    // 🛡 Tu escudo absorbe daño de verdad, punto por punto, hasta gastarse.
+    absorbed = Math.min(me.guard, damage);
+    me.guard -= absorbed;
+    damage -= absorbed;
   }
   damage = Math.min(me.hp, damage);
   me.hp -= damage; rival.damageDealt += damage; rival.hits++;
   rival.combo++; rival.lastHitAt = now;
-  const event = { kind: big ? 'rival-charge-hit' : 'rival-hit', damage };
+  const event = { kind: big ? 'rival-charge-hit' : 'rival-hit', damage, absorbed };
   state.events.push(event);
   checkFinish(state);
   return event;
@@ -298,9 +326,18 @@ export function tickStrategy(state, now = Date.now()) {
     state.rival.guard = Math.min(state.rival.maxGuard,
       state.rival.guard + (dt / 1000) * cfg.guardRegenPerSec * boost);
   }
-  if (state.player.guard < state.player.maxGuard) {
-    state.player.guard = Math.min(state.player.maxGuard,
-      state.player.guard + (dt / 1000) * 5);
+  // 🔥 Quema en curso: daño en el tiempo visible en su barra.
+  if (now < state.burnUntil && state.rival.hp > 0) {
+    const burnDmg = Math.min(state.rival.hp,
+      (Math.max(0, now - state.burnLastAt) / 1000) * cfg.burnDps);
+    state.burnLastAt = now;
+    if (burnDmg >= 1) {
+      state.rival.hp -= burnDmg;
+      state.player.damageDealt += burnDmg;
+      state.events.push({ kind: 'burn-tick', damage: Math.round(burnDmg) });
+      checkFinish(state);
+      if (state.finished) return state.events.slice(before);
+    }
   }
 
   if (state.rivalState === 'charging' && now >= state.chargeEndsAt) {
@@ -376,6 +413,7 @@ export function strategyView(state, now = Date.now()) {
     finished: state.finished, winner: state.winner,
     synergy: { ...state.synergy }, adaptLabel: state.adaptLabel,
     decisive: [...state.decisive],
+    burning: now < state.burnUntil,
     comeback: state.player.hp <= state.rival.hp - 250,
   };
 }
