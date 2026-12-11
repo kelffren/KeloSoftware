@@ -1,0 +1,28 @@
+{
+  "task": "20261211-muse-kelotok-ruta-kelo-ep01-08",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelotok-ruta-kelo-ep01-08",
+  "base": "5444d1cd8227762ff3d9ebab31701fc195d2c333",
+  "summary": "KeloTok Ruta KELO: tanda diaria Ep.1-10 no listados + feed; límite diario en Ep.9, subieron Ep.1-8 (8/70)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261211-muse-kelotok-ruta-kelo-ep01-08/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-tanda12m-01"
+  ],
+  "next": "Subir Ep.1-10 no listados, añadir CLIPS R01-R08, tests, PR y merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-11T15:21:51.000Z",
+  "previous": null
+}
