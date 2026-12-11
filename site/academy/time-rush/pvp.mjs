@@ -29,7 +29,7 @@ import * as EXP from './exp.mjs';
 import { createBattleDirector, mountBattleStage, warmBattle } from './pvp-kelffren.mjs';
 // Combat Interaction Engine: tablero donde cada acierto es un golpe.
 // Solo presentación + acciones; el daño lo calcula el servidor.
-import { createCombatBoard, mountCombatLab } from './combat.mjs?v=combat5';
+import { createCombatBoard, mountCombatLab } from './combat.mjs?v=combat6';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const POLL_MS = 600;
@@ -41,7 +41,7 @@ const RECORDED_KEY = 'kelo-pvp-recorded-fin';
 /** Grupo de WhatsApp de la academia (el mismo del flujo de la Biblioteca). */
 const ACADEMY_GROUP_URL = 'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7';
 /** Versión visible en el pie del PvP: soporte sin adivinar qué build corre. */
-const EXP_BUILD = 'combat5-2026.12.11 · v1.8-combat-audio-tactil';
+const EXP_BUILD = 'combat6-2026.12.11 · v1.9-combat-lab-completo';
 /**
  * Niveles del rival PROGRAMADO (modo práctica): los perfiles de verdad
  * (precisión/velocidad) viven en el servidor (src/pvp/bot.mjs); aquí solo
@@ -2882,8 +2882,11 @@ function init() {
   if (new URLSearchParams(location.search).get('combat-lab') === '1') {
     openOverlay();
     show('<div class="pvp-card"><div data-combat-lab></div></div>', 'combat-lab');
-    fetch('./combat-content.json?v=combat5').then((r) => r.json())
-      .then((data) => mountCombatLab($('[data-combat-lab]'), { corpus: data }))
+    fetch('./combat-content.json?v=combat6').then((r) => r.json())
+      .then((data) => mountCombatLab($('[data-combat-lab]'), {
+        corpus: data,
+        initialMechanic: new URLSearchParams(location.search).get('mechanic'),
+      }))
       .catch(() => { const el = $('[data-combat-lab]'); if (el) el.textContent = 'No se pudo cargar el contenido del Lab.'; });
     return;
   }
