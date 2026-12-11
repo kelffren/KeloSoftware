@@ -1189,8 +1189,8 @@ function paintWorldHome() {
     mini.dataset.kDone = '1';
     const cols = w.map?.cols || 8;
     const rows = Math.max(1, Math.ceil(w.territories.length / cols));
-    // R9: solo 5-8 POI legibles (capital, asedio, frontera y una muestra
-    // repartida por dueño), como el mockup; nunca 48 puntitos en rejilla.
+    // R11: solo 4 POI grandes y legibles a 390 (capital, asedio, frontera
+    // y una muestra repartida por dueño); nunca puntitos en rejilla.
     const prio = (t) => (t.capital ? 0
       : t.mine && ((t.damageByClan || []).length || t.hpPct < 70) ? 1
       : t.frontier && !t.mine ? 2 : t.mine ? 3 : t.ownerClanId && !t.ally ? 4 : t.ally ? 5 : 6);
@@ -1201,32 +1201,34 @@ function paintWorldHome() {
       .sort((a, b) => prio(a[0]) - prio(b[0]) || a[1] - b[1]);
     for (const min of [3, 2, 1]) {
       for (const [t, i] of ordered) {
-        if (picked.length >= 7) break;
+        if (picked.length >= 4) break;
         if (picked.some(([, j]) => j === i) || !far(i, prio(t) < 2 ? Math.min(min, 2) : min)) continue;
         picked.push([t, i]);
       }
-      if (picked.length >= 5) break;
+      if (picked.length >= 4) break;
     }
     const POI_ART = { capital: 'poi-corona', attacked: 'poi-subway', mine: 'poi-clan',
       ally: 'poi-mercado', enemy: 'poi-bodega', free: 'poi-forja' };
-    const pois = picked.map(([t, i]) => {
+    // R11: POI repartidos en 4 esquinas del pergamino (simbólico, como
+    // GodsWar): nunca se solapan entre sí ni tapan el terreno central.
+    const POI_SLOTS = [[27, 33], [74, 30], [28, 67], [75, 65]];
+    const pois = picked.map(([t, i], n) => {
       const cls = t.mine ? 'mine' : t.ally ? 'ally' : t.ownerClanId ? 'enemy' : 'free';
       const attacked = t.mine && ((t.damageByClan || []).length || t.hpPct < 70);
       const art = t.capital ? POI_ART.capital : attacked ? POI_ART.attacked : POI_ART[cls];
-      const x = 16 + ((i % cols) + .5) / cols * 68;
-      const y = 26 + (Math.floor(i / cols) + .5) / rows * 52;
+      const [x, y] = POI_SLOTS[n % POI_SLOTS.length];
       return `<span class="k-poi ${cls}${attacked ? ' attacked' : ''}${t.capital ? ' capital' : ''}"
         style="left:${x}%;top:${y}%"><img src="./assets/r10/minimapa/${art}.webp" alt="" aria-hidden="true"></span>`;
     }).join('');
     mini.innerHTML = `<button type="button" class="k-minimap-btn" data-kgo="mundo"
       aria-label="Abrir KELO World, mapa de territorios">
-      <img class="k-minimap-art" src="./assets/r10/minimapa/minimapa-terreno.webp" alt="" aria-hidden="true">
+      <img class="k-minimap-art" src="./assets/r11/minimapa/minimapa-terreno-zoom.webp" alt="" aria-hidden="true">
       <span class="k-minimap-zone">BRONX</span>${pois}
       <span class="k-minimap-open">Mapa</span></button>`;
   } else if (mini && !mini.innerHTML) {
     mini.innerHTML = `<button type="button" class="k-minimap-btn" data-kgo="mundo"
       aria-label="Abrir KELO World">
-      <img class="k-minimap-art" src="./assets/r10/minimapa/minimapa-terreno.webp" alt="" aria-hidden="true">
+      <img class="k-minimap-art" src="./assets/r11/minimapa/minimapa-terreno-zoom.webp" alt="" aria-hidden="true">
       <span class="k-minimap-zone">BRONX</span>
       <span class="k-minimap-open">Mapa</span></button>`;
     loadAgg();
