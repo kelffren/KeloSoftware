@@ -15,8 +15,10 @@
 // Autocontenido: estilos propios con prefijo .ent- y variables CSS del
 // sistema editorial del fundador (2026-12-11): fondo cálido #F8F7F4, verde
 // institucional #174C39 usado con estrategia, serif editorial (Cormorant
-// Garamond, ya cargada por la landing) + Inter. Sin neón, sin respiración,
-// sin brillos: la calma y la claridad son el diseño. iPhone primero.
+// Garamond, ya cargada por la landing) + Inter. Sin neón ni brillos: la
+// calma y la claridad son el diseño, con dos únicos movimientos en bucle
+// ordenados por el fundador (respiración en pendiente, latido en
+// disponible, nunca a la vez). iPhone primero.
 // HONESTIDAD: no hay verificación de membresía de WhatsApp. El desbloqueo
 // real es tocar «Unirme a la comunidad» y volver a esta página
 // (sessionStorage); el copy lo explica tal cual, sin simular comprobación.
@@ -72,10 +74,12 @@ const ICONS = {
 /* ---------- estilos propios (prefijo .ent-) ---------- */
 const style = document.createElement('style');
 style.textContent = `
-/* kelo-library-editorial-3 · Pantalla de entrega editorial profesional.
+/* kelo-library-editorial-4 · Pantalla de entrega editorial profesional.
    Sistema del fundador (2026-12-11): Apple Books + Stripe + iOS, identidad
    KELO propia. Variables centralizadas; si un color cambia, cambia aquí.
-   Sin animaciones infinitas: entrada 250ms, pulsar 0.98, estados 200ms. */
+   Entrada 250ms, pulsar 0.98, estados 200ms. Únicos movimientos en
+   bucle, ordenados por el fundador: respiración de la comunidad en
+   pendiente y latido de la descarga en disponible. Nunca a la vez. */
 .confirm{
  --ent-bg:#F8F7F4; --ent-surface:#FFFFFF; --ent-ink:#171C19;
  --ent-secondary:#68716C; --ent-green:#174C39; --ent-green-hover:#205C45;
@@ -135,6 +139,15 @@ style.textContent = `
 .ent-primary{height:56px;padding:0 16px;background:var(--ent-green);color:#fff;border:1px solid var(--ent-green)}
 .ent-primary:hover{background:var(--ent-green-hover);border-color:var(--ent-green-hover)}
 .ent-primary:active,.ent-secondary-btn:active{transform:scale(.98)}
+/* Editorial-4 (orden del fundador 06:47 ET): en pendiente, «Unirme a la
+   comunidad» RESPIRA — lenta y elegante, distinta del latido: sube a
+   1.02 y vuelve, ciclo 3s, sombra verde muy suave que crece y decrece
+   sin neón ni halo. Solo protagonista; la secundaria no respira. */
+@keyframes ent-breathe{
+ 0%,100%{transform:scale(1);box-shadow:0 4px 12px rgba(23,76,57,.12)}
+ 50%{transform:scale(1.02);box-shadow:0 10px 24px rgba(23,76,57,.22)}}
+.ent-primary.ent-breathing{transform-origin:center;
+ animation:ent-breathe 3s ease-in-out infinite}
 .ent-primary:focus-visible,.ent-secondary-btn:focus-visible,.ent-textbtn:focus-visible{
  outline:2px solid var(--ent-green-hover);outline-offset:3px}
 .ent-btn-label{text-align:center;line-height:1.2}
@@ -211,7 +224,7 @@ style.textContent = `
 @media(prefers-reduced-motion:reduce){
  .confirm.show{animation:none}.ent-spinner{animation:none}
  .ent-primary,.ent-secondary-btn,.ent-hint,.ent-connector,.ent-stage-dot{transition:none}
- .ent-secondary-btn.ready.ent-heartbeat{animation:none}}`;
+ .ent-secondary-btn.ready.ent-heartbeat,.ent-primary.ent-breathing{animation:none}}`;
 document.head.append(style);
 
 /* ---------- formulario según el libro elegido ---------- */
@@ -285,7 +298,8 @@ function setStickyCta(visible) {
 }
 
 function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
-                       whatsappUrl = WHATSAPP_URL, registered = true}) {
+                       whatsappUrl = WHATSAPP_URL, registered = true,
+                       fromForm = false}) {
   whatsappUrl = whatsappUrl || WHATSAPP_URL; // backend viejo/sin desplegar: igual hay botón
   const form = $('#leadForm'), c = $('#confirm');
   if (form) form.style.display = 'none';
@@ -335,7 +349,11 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     </div>`;
   c.classList.add('show');
   rememberBook(book.title);
-  c.scrollIntoView({behavior:'smooth', block:'start'});
+  // Tras enviar el correo, la confirmación entra desde arriba (se ven
+  // progreso, portada y titular) y enseguida se desplaza hasta el botón
+  // de comunidad: ver el desplazamiento más abajo. En la ruta del enlace
+  // de correo se conserva el desplazamiento suave anterior.
+  c.scrollIntoView({behavior: fromForm ? 'auto' : 'smooth', block:'start'});
   // Puerta de la comunidad: sin descarga hasta tocar «Unirme». El paso se
   // guarda en sessionStorage para que al volver de WhatsApp siga abierto.
   // No hay verificación de membresía: el copy describe el mecanismo real.
@@ -355,6 +373,7 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
       // Inversión de jerarquía: la comunidad baja a secundaria y el
       // subtítulo deja de pedir unirse; ahora manda la descarga.
       waBtn?.classList.add('demoted');
+      waBtn?.classList.remove('ent-breathing'); // secundaria: no respira
       if (waNote) waNote.style.display = 'none';
       if (subtitle) subtitle.textContent =
         'Tu acceso está listo. Descarga tu ejemplar gratuito.';
@@ -388,6 +407,7 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     } else {
       if (progress) progress.innerHTML = progressHtml('community');
       waBtn?.classList.remove('demoted');
+      waBtn?.classList.add('ent-breathing'); // protagonista: respira
       if (waNote) waNote.style.display = '';
       if (subtitle) subtitle.textContent =
         'Únete a nuestra comunidad de inglés para acceder a tu ejemplar gratuito.';
@@ -401,6 +421,30 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     }
   };
   paintGate();
+  // Editorial-4: pequeño desplazamiento estilo Apple tras poner el
+  // correo. Pausa breve para que se vea la entrada de la confirmación y
+  // luego la vista baja suave hasta «Unirme a la comunidad», dejándolo
+  // bien visible con el subtítulo encima y la descarga bloqueada debajo
+  // si cabe. Si la persona ya está haciendo scroll manual, no se pelea
+  // con ella: cualquier gesto cancela el desplazamiento.
+  if (fromForm && !joined()) {
+    let glideCancelled = false;
+    const cancelGlide = () => { glideCancelled = true; };
+    const gestures = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+    gestures.forEach(ev => addEventListener(ev, cancelGlide,
+      {once: true, passive: true}));
+    setTimeout(() => {
+      gestures.forEach(ev => removeEventListener(ev, cancelGlide));
+      const wa = $('#entWa');
+      if (glideCancelled || !wa || joined() || document.hidden) return;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Botón al ~38% de la pantalla: subtítulo visible encima y la
+      // descarga bloqueada asomando debajo, sin salto brusco.
+      const top = wa.getBoundingClientRect().top + scrollY
+        - Math.round(innerHeight * 0.38);
+      scrollTo({top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth'});
+    }, 400);
+  }
   gate?.addEventListener('click', e => {
     if (e.target.closest('#entLocked')) {
       const hint = $('#entHint');
@@ -417,6 +461,7 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     }
   });
   $('#entWa')?.addEventListener('click', () => {
+    $('#entWa')?.classList.remove('ent-breathing'); // deja de respirar al tocar
     const label = $('#entWaLabel');
     if (label && !joined()) label.textContent = 'Abriendo WhatsApp…';
     try { sessionStorage.setItem('kelo-wa-joined', '1'); } catch { /* sin storage: desbloquea igual abajo */ }
@@ -471,7 +516,7 @@ async function submitLead(name, email, consent) {
     if (!r.ok || !d?.ok) throw new Error(d?.error || 'backend');
     showDelivery({name, email, book:d.book, downloadUrl:d.downloadUrl,
       deliveryUrl:d.deliveryUrl, emailStatus:d.emailStatus, whatsappUrl:d.whatsappUrl,
-      registered:true});
+      registered:true, fromForm:true});
   } catch (e) {
     // Backend dormido/sin desplegar o error de validación del servidor:
     // si es validación (mensaje claro) se muestra; si es red, se entrega igual.
@@ -482,7 +527,7 @@ async function submitLead(name, email, consent) {
       const book = BOOKS[current.slug];
       showDelivery({name, email, book, downloadUrl:RAW + book.file,
         deliveryUrl:null, emailStatus:'pending_provider', whatsappUrl:WHATSAPP_URL,
-        registered:saved === 'supabase'});
+        registered:saved === 'supabase', fromForm:true});
     }
   } finally {
     clearTimeout(wake); busy = false;
