@@ -813,7 +813,10 @@ function show(html, screen, focusSel) {
   S.screen = screen;
   // La batalla vive en una columna de 100dvh SIN scroll (ver pvp.css,
   // bloque «ARMONIZACIÓN»): el resto de pantallas sigue con scroll normal.
-  S.overlay.classList.toggle('in-battle', screen === 'battle');
+  // La fusión Berserker también es batalla a pantalla completa (orden
+  // 09:44 ET: viewport completo, sin scroll, sin verse pegado).
+  S.overlay.classList.toggle('in-battle',
+    screen === 'battle' || screen === 'berserker');
   S.overlay.innerHTML = shell(html);
   S.overlay.scrollTop = 0;
   applySettings();
@@ -859,7 +862,7 @@ function screenHostForm() {
     <p class="pvp-rules">🎓 Gratis · sin apuestas · sin registro para tu amigo · solo inglés.</p>
     ${openSeries}${targetLine}
     <button type="button" class="pvp-btn" data-act="berserker" style="background:linear-gradient(135deg,#9f1239,#e11d48);font-size:19px">🩸 MODO BERSERKER · la fusión en el duelo (contra la IA)</button>
-    <p class="pvp-hint">El duelo de siempre, fusionado: ♾️ parejas → 🧱 frases → ⚡ traducción → 🩸 asalto final, en el ring con La Vecina. Botón Modo Berserker ×2/×2 por 6 s, habilidades 🛡❤️💥🩸, ventana de 3 s. Practicar el Duelo abre esta fusión.</p>
+    <p class="pvp-hint">El duelo de siempre, fusionado a pantalla completa: ♾️ parejas con habilidades → ❓ preguntando → 👂 escuchando → 🧱 frases → 🩸 asalto final, en el ring con La Vecina. Botón Modo Berserker ×2/×2 por 6 s, habilidades 🛡❤️💥🩸, ventana de 3 s. Practicar el Duelo abre esta fusión.</p>
     <fieldset class="pvp-modepick">
       <legend class="pvp-label">Modalidad</legend>
       <label class="pvp-modecard">
@@ -2664,11 +2667,11 @@ function screenBerserker() {
   // del duelo que ya le gusta — ring con personajes, nombres, vida,
   // reloj y reacciones — y los asaltos rotan donde iban las opciones.
   show(`<div class="pvp-card pvp-battlecard" data-fusion-card>
-    <p class="pvp-practicebadge">🤖 PRÁCTICA · rival programado · 🩸 MODO BERSERKER</p>
+    <p class="pvp-practicebadge">🤖 PRÁCTICA · 🩸 MODO BERSERKER</p>
     <div class="pvp-stage pvp-fusion-stage" data-stage></div>
     <div class="pvp-fusion-names"><span>🥊 ${esc(myName)}</span>
-      <span data-fusion-clock class="pvp-fusion-clock">30 · ♾️ Parejas Infinitas</span>
-      <span>😤 ${esc(rivalName)}</span></div>
+      <span data-fusion-clock class="pvp-fusion-clock">25 · ♾️ Parejas</span>
+      <span>😤 La Vecina</span></div>
     <div class="pvp-fusion-hud">
       <div class="pvp-hp" aria-hidden="true">
         <span class="pvp-hp-num" data-fusion-myhp>❤️ 1000</span>
@@ -2737,8 +2740,8 @@ function screenBerserker() {
     lastMyHp = st.playerHp; lastRivalHp = st.rivalHp;
   };
   Promise.all([
-    fetch('./combat-content.json?v=combat16').then((r) => r.json()),
-    import('./berserker.mjs?v=combat16'),
+    fetch('./combat-content.json?v=combat17').then((r) => r.json()),
+    import('./berserker.mjs?v=combat17'),
   ]).then(([data, mod]) => {
     const host = $('[data-berserker]');
     if (!host) return;

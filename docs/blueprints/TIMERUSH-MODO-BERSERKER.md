@@ -7,14 +7,15 @@
 > `docs/KELO-RETENCION-PRIMERO.md`) y el servidor autoritativo.
 > Entrada: tarjeta «🩸 MODO BERSERKER» en el selector PvP o `?berserker=1`.
 
-## La pelea (90 s, 4 asaltos que rotan solos)
+## La pelea (90 s, asaltos que rotan solos; tabla vigente al final)
 
 | Asalto | Mecánica | Tiempo | Qué entrena |
 |---|---|---|---|
-| 1 ♾️ | Parejas Infinitas (tablero Batalla Natural) | 30 s | vocabulario |
-| 2 🧱 | Combo Constructor (2 frases, cambio libre) | 25 s | construir frases |
-| 3 ⚡ | Translation Strike (ráfaga EN→ES) | 20 s | traducción rápida |
-| Final 🩸 | Modo Berserker: parejas rápidas, daño ×2 ambos, pantalla ardiendo | 15 s | nervios y cierre |
+| 1 ♾️ | Parejas Infinitas con habilidades | 25 s | vocabulario |
+| 2 ❓ | Preguntando (ES→EN) | 20 s | recall |
+| 3 👂 | Escuchando (frase EN) | 15 s | oído |
+| 4 🧱 | Combo Constructor | 20 s | construir frases |
+| Final 🩸 | Ambos ×2, parejas rápidas | 10 s | nervios y cierre |
 
 Vida, habilidades y cooldowns **se arrastran de asalto en asalto**: no son
 minijuegos, es la misma pelea cambiando de arma. Banner de asalto
@@ -128,3 +129,51 @@ modo berserker» (pantalla del duelo contra La Vecina).
 - **PvP autoritativo**: evento `BERSERKER_STATE {who, startedAt, endsAt:
   startedAt+6000}` y `BERSERKER_STATE_END`; el servidor valida activo/
   cooldown con su reloj y aplica ×2/×2 con techo 260 al calcular daño.
+
+## Viewport pantalla completa + rotación de ejercicios (2026-12-11 09:44 ET)
+
+Orden del fundador: «reacomódalo para que se acomode al viewport… pantalla
+completa, sin scroll para jugar, sin verse pegado» + «los ejercicios que
+habían anteriores también: un rato pelea con habilidades, luego cambia a
+preguntando, luego escuchando, etcétera». QA visual con agente que simula
+teléfono (Chromium headless), saca captura de cada asalto y las mira.
+
+### Nueva rotación (90 s, 5 asaltos)
+
+| Asalto | Mecánica | Tiempo | Habilidad |
+|---|---|---|---|
+| 1 ♾️ | Parejas Infinitas con habilidades | 25 s | símbolo en el inglés |
+| 2 ❓ | Preguntando (español → inglés, clásico del duelo) | 20 s | cada 4ª, símbolo en la pregunta |
+| 3 👂 | Escuchando (frase en inglés, eliges lo que oíste, botón repetir) | 15 s | cada 3ª, símbolo en el botón de escucha |
+| 4 🧱 | Combo Constructor | 20 s | símbolo en la frase |
+| Final 🩸 | Ambos ×2, parejas rápidas | 10 s | botón desactivado |
+
+Vida/habilidades/cooldowns/botón 🩸/carga rival se arrastran y están
+presentes en los 5. Ventana de activación de 3 s en todos: en
+Preguntando corre desde que aparece la pregunta con símbolo; en
+Escuchando abre cuando el audio termina de sonar (estimado por palabras,
+máx. 1,5 s) para que escuchar no sea perder la habilidad; repetir la
+frase no extiende la ventana. Balance recalibrado con la nueva rotación
+(`rivalDamageMult` 1,9 → 1,45): típico gana 36 % y llega al final 95 %;
+bueno 80 %/91 %; experto 97 % (400 peleas/perfil, motor real).
+
+### Layout pantalla completa
+
+- La pantalla berserker entra en el marco `.in-battle` (columna flex de
+  100dvh con safe-area; topbar/ayuda/pie ocultos): antes no entraba y la
+  topbar comía ~120 px con scroll en los tres tamaños.
+- Ojo, causa raíz encontrada por capturas: en la batalla clásica la arena
+  es elástica (`flex:1`, «VIEWPORT LIMPIO» en pvp.css) y los luchadores
+  crecían a ~340 px comiéndose el tablero. En la fusión el elástico es el
+  **tablero** (grid con filas `minmax(0,1fr)`: las tarjetas crecen con el
+  alto disponible) y el ring tiene presupuesto fijo
+  (`clamp(82px,13.5dvh,122px)` de luchador, franja para burbujas).
+- Todo visible y tocable: insignia, ring, nombres+reloj, vida, carga
+  rival, cooldowns de ambos, banner/ventana, tablero, botón 🩸,
+  explicación, reacciones (44 px) y Salir. En pantallas bajas
+  (≤760 px de alto) ceden insignia, ring y textos; el tablero y los
+  objetivos no.
+- Verificado con DOM real + capturas revisadas visualmente en
+  **390×844** (5 asaltos + resultado + revancha), **375×667** y
+  **360×740** (parejas y combo, los más cargados): `scrollHeight` del
+  overlay = alto del viewport, ningún elemento fuera, sin errores JS.
