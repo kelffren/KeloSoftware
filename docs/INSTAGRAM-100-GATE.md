@@ -97,7 +97,12 @@ Orden real vivido el 2026-12-10 (pasos 1–4 ya hechos por el fundador):
    y **messaging_postbacks**. Verificar health → `enabled:true`.
 10. **Supabase (opcional, recomendado):** ejecutar
     `docs/sql/kelo_instagram_gate.sql` para dedupe persistente entre
-    reinicios. Sin la tabla, el dedupe vive en memoria del proceso.
+    reinicios. Sin la tabla (o sin `SUPABASE_URL`/`SUPABASE_SERVICE_KEY`
+    en Render), el dedupe por claims vive en memoria del proceso y se
+    pierde al reiniciar; el backfill se protege además con el marcador
+    de respuesta pública propia (ver «Disparo real de la segunda
+    tanda»). Estado de la tabla a 2026-12-11: sin verificar (exige
+    service key o SQL editor).
 
 ## Mensajes variados y personalizados
 
@@ -161,8 +166,91 @@ JSON del POST (entero, tope 100, defecto 100) para disparar en tandas
 pequeñas. Si no sale ningún DM (todos fallan o error de lectura), el
 token no se consume y se puede reintentar.
 
+**Disparo real de la segunda tanda y corrección (2026-12-11 ~07:30 ET):**
+tras desplegar PR #261 en Render y disparar con token-2 + openers, el
+resumen fue `{"mediaScanned":7,"commentsScanned":99,"candidates":93,
+"uniqueAuthors":84,"sent":0,"publicReplies":0,"duplicates":0,
+"authorDuplicates":9,"failed":5,"failureCodes":{"-1":5},
+"stoppedEarly":true,"errors":0,"capReached":true,"remaining":79}`
+(~20 s). Diagnóstico: `duplicates:0` pese a que 33 personas ya habían
+recibido DM + respuesta pública la noche anterior y la corrida va de
+viejo a nuevo → los claims de dedupe **no sobrevivieron** al
+reinicio/deploy. `createSupabaseGateStore` cae a memoria del proceso si
+la tabla `kelo_instagram_gate_events` no existe, si faltan
+`SUPABASE_URL`/`SUPABASE_SERVICE_KEY` o si Supabase falla (solo un
+`warn` en logs: `[instagram-gate] dedupe en memoria...`). Sin esos
+claims, el reintento intentó primero a los ya contestados y Meta
+rechazó el segundo private reply al mismo comentario con código `-1`
+(solo permite uno por comentario). El freno de 5 fallos seguidos detuvo
+la corrida antes de llegar a los que faltan: `sent:0`, nadie recibió
+duplicado y el token-2 fue liberado (sigue válido, hash intacto).
+
+Corrección (anti-duplicado que sobrevive reinicios): antes de enviar a
+cada candidato, el backfill consulta
+`GET /{comment-id}/replies?fields=id,username,from&limit=50` (paginado
+con cursor, tope 10 páginas). Si ya hay una respuesta pública de la
+propia cuenta (`from.id` = `INSTAGRAM_USER_ID`, o `username`/
+`from.username` = `keloacademy`), cuenta como `duplicates`, reinicia el
+contador de fallos consecutivos y salta **sin enviar** (las 33 de la
+primera corrida recibieron respuesta pública: ese marcador vive en
+Instagram, no en nuestro proceso). Además siembra los claims
+`comment:<id>:dm` y `comment:<id>:public` (best-effort) para reparar el
+dedupe perdido. Si la lectura de replies **falla** o queda inconclusa,
+**no se envía a ciegas**: cuenta `replyCheckErrors` con
+`replyCheckErrorCodes` (código Meta/status), suma al freno de 5 y esa
+persona queda reintentable en otra tanda (no se reclama claim).
+Justificación: preferible saltar y reintentar que duplicar o quemar
+fallos `-1` contra ya contestados. Ritmo: 3 s entre **intentos de
+envío**; los duplicados detectados por lectura no consumen ritmo (solo
+lecturas secuenciales), así la tanda llega rápido a los que faltan sin
+acelerar los private replies. Freno 5, `failureCodes`, `maxSends`,
+openers y token-2 intactos.
+
+**Autoridad de verdad: el registro local de Muse (orden del fundador
+2026-12-11 07:32 ET: «debes guardar una lista en local, tú serás el
+servidor principal, la autoridad de verdad»).** Quién ya fue contestado
+y quién falta lo manda un registro **local** de Muse (archivo fuera
+del repo, nunca se sube a GitHub ni a Render); Render y Meta son
+ejecutores, no la fuente de verdad. Flujo de cada corrida:
+
+1. El agente principal inyecta en el POST (vía token de un solo uso)
+   `skipAuthorIds`: los author_id ya contestados según el registro
+   local (array de strings, validado, deduplicado, tope 500; entradas
+   inválidas se ignoran sin romper la corrida). Esos autores cuentan
+   como `duplicates` y se saltan **sin consultar replies ni enviar**.
+2. Para el resto, el chequeo de respuesta pública previa actúa como
+   **red de seguridad secundaria** (detecta contestados que el
+   registro aún no conoce, p. ej. la primera corrida tras esta
+   corrección, con `skipAuthorIds` vacío).
+3. La respuesta JSON incluye `results`: un objeto por autor procesado
+   `{authorId, commentId, status, failureCode?}` con status
+   `sent|duplicate|failed|skipped_reply_check_failed`, solo IDs (sin
+   usernames, nombres ni textos; en logs solo va el conteo). El agente
+   principal actualiza el registro local persona por persona con esos
+   results; los no intentados por tope/freno no aparecen y siguen
+   pendientes en el registro.
+
+Sobre la tabla de Supabase: **no se pudo verificar su existencia sin
+secretos** (RLS activado y sin políticas: solo la service key del
+backend accede; verificarla exige esa clave o el SQL editor). El
+dedupe persistente por claims **depende de esa tabla**
+(`docs/sql/kelo_instagram_gate.sql`, paso 10 del setup) y de las env
+vars de Supabase en Render; mientras no se confirme, la respuesta
+pública propia es el respaldo anti-duplicado del backfill. Revisar en
+logs de Render si aparece `[instagram-gate] dedupe en memoria` tras
+arrancar: si aparece, la tabla/env no está operativa. No se crean
+tablas ni se cambian env vars sin orden del fundador.
+
+Límite honesto del marcador: si el fundador respondió públicamente a
+mano a un comentario sin que saliera DM, el backfill lo saltará como ya
+contestado. Y si una persona comentó dos veces y solo su comentario
+viejo fue contestado, el backfill elige su comentario más reciente
+(sin respuesta propia) y podría mandarle un segundo DM a ese comentario
+nuevo; el dedupe por autor solo cubre dentro de la misma corrida.
+
 Vía alterna programática: `POST /instagram/backfill` JSON
-`{ token, openers, maxSends? }` con token de un solo uso (en código solo
+`{ token, openers, maxSends?, skipAuthorIds? }` con token de un solo uso
+(la respuesta trae el resumen agregado + `results` por autor) (en código solo
 su hash SHA-256; tras una corrida exitosa queda consumido y el hash se
 retira en PR posterior). `openers` mapea author_id → línea de apertura
 personalizada desde análisis externo de perfiles públicos; el motor
