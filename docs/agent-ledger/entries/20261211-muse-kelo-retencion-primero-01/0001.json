@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261211-muse-kelo-retencion-primero-01",
+  "seq": 1,
+  "time": "2026-12-11T11:17:44Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/kelo-retencion-primero-01",
+  "base": "21988f46d63923232335d796b1957b9c193b6391",
+  "summary": "Doctrina RETENCION PRIMERO en el repo (orden fundador 2026-12-11 06:15 ET): crear docs/KELO-RETENCION-PRIMERO.md fiel al texto entregado y enlazarla desde AGENTS.md y KELO-MASTER-ENGINEERING-MAP.md. Meta: mecanicas adictivas para estudiar para su propio bien; primero retener, despues densidad academica; protocolo de emocion fundador->hermana->produccion o descarte; guardarrailes sin apuestas/pagar ventaja/humillar/culpa.",
+  "paths": [
+    "docs/KELO-RETENCION-PRIMERO.md",
+    "AGENTS.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-kelo-retencion-primero-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-estrategia-impacto-01"
+  ],
+  "next": "Crear documento, enlaces visibles sin romper constitucion/ledger, PR y merge verificado."
+}

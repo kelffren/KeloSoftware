@@ -1,4 +1,18 @@
 # Instrucciones obligatorias para agentes de IA y colaboradores
+
+## ⚠️ RETENCIÓN PRIMERO — regla de construcción (orden del fundador, 2026-12-11)
+Antes de crear o modificar cualquier cosa que el alumno toque, leer
+[KELO — RETENCIÓN PRIMERO](docs/KELO-RETENCION-PRIMERO.md). En una frase:
+usar las mecánicas adictivas de juegos y plataformas para hacer a la gente
+adicta a estudiar, para su propio bien. **Primero retener** (si no retenemos
+un minuto, el curso bonito no sirve), **después densidad académica** dentro
+de los motores que retienen. Toda mecánica pasa el protocolo de emoción:
+se prueba → si al fundador le produce emoción, se confirma con su hermana →
+si a ella también, producción directa; si no, se descarta y se quita.
+Adictiva pero funcional: cada minuto deja conocimiento. Guardarraíles: sin
+apuestas, sin pagar por ventaja, sin humillar, sin retener con culpa o
+vergüenza.
+
 ## Antes de trabajar
 - Leer la [Constitución fundacional de KELO](docs/KELO-CONSTITUTION.md); es vinculante para decisiones de producto, acceso y monetización.
 - Leer el [análisis técnico y traspaso entre modelos](docs/KELO-CODEBASE-ANALYSIS.md): resume arquitectura, flujos, estado verificado, riesgos y checklist de arranque. No sustituye a los documentos canónicos.
