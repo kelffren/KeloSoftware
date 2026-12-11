@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "seq": 2,
+  "task": "20261211-muse-library-editorial-cache-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "time": "2026-12-11T11:28:55Z",
+  "previous": "2a824962d41b996885bffdac1dd797aa5b2172fc990b61a24d493c7bb0ac2336",
+  "branch": "agent/muse/library-editorial-cache-01",
+  "base": "a73865bcb3d95c113fddc32f3794593e03da7357",
+  "summary": "Importación de entrega.mjs versionada (?v=editorial1) en PR #255: Safari iOS ya no sirve el JS cacheado apple-3; el rediseño editorial del PR #247 se verá en el iPhone del fundador. Sin cambios de diseño, copy ni lógica",
+  "paths": [
+    "site/kelobiblioteca/index.html",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "index.html commit 6992141: ./entrega.mjs -> ./entrega.mjs?v=editorial1 (única referencia, blob 5ac6fcd)",
+    "PROJECT_MEMORY.md commit 43331d0: causa raíz y regla de versionar el import junto al marcador",
+    "PR #255 contra main a73865b; diff limitado a index.html (+1/-1), PROJECT_MEMORY.md y ledger"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check site/kelobiblioteca/entrega.mjs",
+      "result": "PASS",
+      "evidence": "sintaxis OK; entrega solo importa ../core/seller-config.js, sin cambios en PR #247, no versionado"
+    },
+    {
+      "command": "grep referencias de módulo en index.html",
+      "result": "PASS",
+      "evidence": "una sola referencia y ya versionada ./entrega.mjs?v=editorial1"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-library-editorial-01/0002"
+  ],
+  "next": "Merge PR #255, verificar blobs post-merge y Pages sirviendo importación versionada + editorial-1; enlace ?v=editorial2 al fundador"
+}
