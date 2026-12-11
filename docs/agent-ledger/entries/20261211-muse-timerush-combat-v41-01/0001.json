@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-combat-v41-01",
+  "seq": 1,
+  "time": "2026-12-11T05:13:32Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-combat-v41-01",
+  "base": "9f9107643c8d1159f47aaae68812174637d866d2",
+  "summary": "TimeRush Combat Engine V4.1 por orden del fundador (2026-12-11 00:11 ET, implementación directa en vez de Grok): rotación principal solo Infinite Pairs + Combo Constructor (2 oraciones simultáneas) + Translation Strike (EN→ES encadenada), fases 6 parejas → 2 oraciones → 8 traducciones, Choque como evento especial, demás mecánicas fase 2 vivas en Combat Lab sin borrar código.",
+  "paths": [
+    "src/pvp/combat-engine.mjs",
+    "site/academy/time-rush/combat-engine.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "src/pvp/combat-content.json",
+    "site/academy/time-rush/combat-content.json",
+    "scripts/build-combat-content.mjs",
+    "scripts/simulate-combat-balance.mjs",
+    "tests/pvp-combat.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-combat-v41-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-timerush-combat-pvp-fase2-01",
+    "20261210-muse-timerush-combat-intruso-fix-01"
+  ],
+  "next": "Motor V4.1 (director sin amnesia, daño proporcional 80/65/45/170 escalado, contraataque por ventana sin doble castigo, equivalencias semánticas), cliente iPhone sin scroll, propiedad 1000 semillas, DOM real 390x844, simulación de balance, PR y merge si todo pasa. Deploy Render lo coordina el agente principal."
+}

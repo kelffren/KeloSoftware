@@ -1,0 +1,155 @@
+# TIMERUSH — COMBAT ENGINE V4.1
+
+> Decisión del fundador (2026-12-10/11): las tres mecánicas oficiales base
+> del combate de TimeRush son **Infinite Pairs**, **Combo Constructor** y
+> **Translation Strike**. Implementación directa ordenada el 2026-12-11
+> 00:11 ET (en vez de entregar el prompt a Grok). Ledger:
+> `20261211-muse-timerush-combat-v41-01`. Sustituye la rotación de la fase 2
+> documentada en `TIMERUSH-COMBAT-INTERACTION-ENGINE.md` (ese blueprint
+> sigue válido para las mecánicas de Lab y el Choque).
+
+## La batalla (75 s, K.O. o vida)
+
+| Fase | Mecánica | Meta | Golpe |
+|---|---|---|---|
+| 1 | ♾️ Infinite Pairs (`ContinuousMatchCombat`) | 6 parejas | pareja = 30 |
+| 2 | 🧱 Combo Constructor (`ComboConstructorCombat`) | 2 oraciones | palabra = 17 · remate = 64 |
+| ⚡ | Choque de Poderes (evento especial, una vez) | 3 parejas | pareja = 30 · bonus = 60 |
+| 3 | ⚡ Translation Strike (`TranslationStrikeCombat`) | 8 traducciones | traducción = 24 |
+| ↻ | Repite el ciclo (sin Choque) hasta K.O. o 75 s | | |
+
+Empate al sonar el tiempo: gana quien dejó menos vida al rival; vida igual
+= empate (decide `src/pvp/engine.mjs`, sin cambios).
+
+## Arquitectura (sin duplicar motores)
+
+- **Un solo motor puro** `combat-engine.mjs`, copias idénticas byte a byte
+  en `src/pvp/` (servidor Render, autoridad) y `site/academy/time-rush/`
+  (Combat Lab en Pages). Test de paridad lo exige.
+- **Semilla única por batalla**: RNG mulberry32 compartido, IDs derivados
+  de contador; ambos jugadores reciben el mismo contenido. Nada de
+  `Math.random`/UUID para contenido PvP. El cliente nunca envía daño:
+  solo la acción; el servidor valida contra el tablero real, calcula
+  daño/combo/vida/K.O. y deduplica por `actionId` (un toque = un impacto).
+- **Director sin amnesia**: ciclo fijo de fases; el tablero de cada
+  mecánica oficial se guarda al salir y se retoma al volver (misiones a
+  medias, tablero de parejas, pregunta viva). Vida y combo jamás se
+  reinician al cambiar de fase. El Choque arrastra a ambos al frente y
+  conserva el estado guardado del rival.
+- **Disposición fase 2**: Objetivos, Clasifica, ¿Coinciden?, Intruso,
+  Dominó, Corrige, Construye (una oración) y Escucha salen de la rotación
+  principal y viven en el Combat Lab (`?combat-lab=1`, selector completo).
+  No se borró código.
+
+## Mecánicas
+
+### Infinite Pairs
+12 tarjetas, parejas libres sin orden; acierto = golpe inmediato, las 2
+tarjetas se renuevan **en su sitio** y las otras 10 no se mueven.
+Variaciones por ciclo: palabra EN↔ES (721), oración EN↔ES, presente↔pasado,
+sinónimo, antónimo, expresión. Equivalencia semántica: grafo de
+sinónimos/antónimos curados impide una segunda pareja válida cruzada.
+El error rompe combo, marca las tarjetas y enseña (««en» va con «es»»)
+sin reiniciar el tablero.
+
+### Combo Constructor
+Dos oraciones simultáneas (curadas del curso, 3–6 palabras, variantes
+validadas) con banco compartido de 12 fichas. Tocar una misión la elige al
+instante (local, sin red); tocar la palabra que sigue en la **otra**
+oración cambia de objetivo y golpea — nunca castiga. Cada palabra
+colocada golpea (17); completar remata (64) y entra otra oración en su
+lugar conservando el progreso de la otra. Reconciliación por cantidad:
+las fichas requeridas siempre están (dos «I» = dos fichas), las vivas no
+cambian de posición, los distractores salen de otras oraciones curadas y
+jamás encajan como siguiente palabra.
+
+### Translation Strike
+Palabra EN grande + fonética española + audio real de `kelo-audio`
+(token opaco, la ruta no viaja) y 6 traducciones ES, distractores de la
+misma zona cuando se puede. Sin polisémicas como prompt (right/can/watch…
+fuera sin contexto) y sin distractores sinónimos de la respuesta.
+Acierto = golpe y siguiente palabra inmediata; el error revela la
+correcta, la lee en voz alta y avanza igual: ráfaga sin espera. Una
+pregunta vieja (toque rezagado) es inválida y jamás daña.
+
+## Daño y balance (simulado, no a ojo)
+
+Proporciones V4 (pareja 80 · traducción 65 · palabra 45 · remate 170 ·
+error 60) escaladas ×0,375 sobre **1000 HP simétricos**; multiplicador de
+combo +0,15 cada 3 aciertos, techo ×1.8; crítico cada 5 (×1.5) heredado
+de la fase 2. Ciclo perfecto V4 = 2.243 → escalado ≈ 841 + críticos/Choque
+≈ K.O. justo al cerrar el ciclo.
+
+Error en PvP: rompe combo y abre **ventana de contraataque** (2,5 s; el
+próximo golpe rival pega +15). Sin autodaño inmediato: un error no
+castiga dos veces. En solitario/IA (`counterMode: 'self-damage'`) el
+error cuesta 23 de vida.
+
+Simulación `scripts/simulate-combat-balance.mjs` (motor y contenido
+reales, 2.000 batallas/perfil, perfiles = hipótesis hasta tener
+telemetría):
+
+```
+novato   acc=0.55 · K.O. 0.1%   · daño medio/jugador 499.6 · Choque 48.4%  · fases 2.6
+medio    acc=0.75 · K.O. 62.1%  · K.O. mediano 68.0s · daño 875.6 · Choque 100% · fases 4.0
+experto  acc=0.90 · K.O. 100%   · K.O. mediano 39.5s · daño 905.7 · Choque 100% · fases 3.9
+```
+
+El Choque va tras la fase 2 (no tras el ciclo): en el bloque 3 el experto
+a veces ganaba por K.O. antes de verlo (60% de alcance); en el bloque 2
+lo ven el 100% medio/experto y ~48% novato.
+
+## Eventos y aprendizaje
+
+`COMBAT_HIT/CRITICAL/FINISHER/COMBO/MISS/BLOCK/COUNTER/KO` con
+`vocabularyId`, `mechanic`, `competence` (asociar/construir/traducir/…:
+reconocer ≠ construir), `responseTimeMs`, daño y multiplicador. Dominio
+por palabra y mecánica en el resumen (`mastery`). La vista pública jamás
+filtra respuestas (sin `pairId/isCorrect/item/audio` real).
+
+## Archivos
+
+- `src/pvp/combat-engine.mjs` + `site/academy/time-rush/combat-engine.mjs`
+  (idénticos): motor V4.1 (`version: 3` en capabilities).
+- `site/academy/time-rush/combat.mjs` / `combat.css`: tableros dual y
+  traducción, etiquetas oficiales, Lab completo. Sin scroll iPhone.
+- `site/academy/time-rush/pvp.mjs` / `index.html`: cache-bust `combat4`,
+  aviso si Render sigue en v1/v2 (jugable, rotación anterior), FX de
+  ventana de contraataque.
+- `scripts/build-combat-content.mjs` + `combat-content.json` (src/site,
+  versión 3): + fonética de las 721 para Translation Strike.
+- `scripts/simulate-combat-balance.mjs`: balance reproducible.
+- `tests/pvp-combat.test.mjs`: 37 pruebas.
+
+## Pruebas ejecutadas
+
+- `tests/pvp-combat.test.mjs` **37/37**, incluida propiedad con **1.000
+  semillas** (ciclo oficial completo perfecto: tableros solubles e
+  inequívocos, banco sin requeridas ausentes, una sola respuesta válida,
+  sin sinónimos cruzados), 300 renovaciones de parejas en sitio, cambio
+  de objetivo sin castigo, pregunta vieja sin daño, director sin amnesia,
+  ventana de contraataque y autodaño solitario.
+- Suite PvP relacionada (engine/bot/choque/carrera/guerra/diversión/exp/
+  viewport) verde: duelo y carrera intactos.
+- DOM real Chromium 390×844 con toques: **5/5** (3 oficiales + Choque +
+  batalla completa atravesando fases en orden, combo 21), scrollExtra=0,
+  capturas revisadas.
+- Simulación de balance arriba (2.000 batallas/perfil).
+
+## Pendientes
+
+- **Manual Deploy en Render** (`kelo-software-inbox`): hasta entonces
+  capabilities anuncia `combat: 2` y se juega la rotación fase 2 con el
+  cliente nuevo (aviso en la tarjeta). Tras desplegar debe anunciar
+  `combat: 3`.
+- Prueba física iPhone con dos teléfonos (sensación, ráfagas, audio).
+- Calibrar perfiles de balance con telemetría real cuando exista.
+- Fase 3 adaptativa (director según dominio) sigue pendiente de diseño.
+
+## Valor / constitución
+
+Gratuito, sin APIs de pago, Academy ≥80% gratuito. Comprador: jugador PvP
+y su invitado WhatsApp; valor: batalla que enseña asociar/construir/
+traducir sin sentirse cuestionario; KPI: % batallas que llegan a
+Translation Strike, K.O. vs decisión por vida, errores por competencia.
+Coste $0 (polling Render existente).

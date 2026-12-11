@@ -29,7 +29,7 @@ import * as EXP from './exp.mjs';
 import { createBattleDirector, mountBattleStage, warmBattle } from './pvp-kelffren.mjs';
 // Combat Interaction Engine: tablero donde cada acierto es un golpe.
 // Solo presentación + acciones; el daño lo calcula el servidor.
-import { createCombatBoard, mountCombatLab } from './combat.mjs?v=combat3';
+import { createCombatBoard, mountCombatLab } from './combat.mjs?v=combat4';
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const POLL_MS = 600;
@@ -41,7 +41,7 @@ const RECORDED_KEY = 'kelo-pvp-recorded-fin';
 /** Grupo de WhatsApp de la academia (el mismo del flujo de la Biblioteca). */
 const ACADEMY_GROUP_URL = 'https://chat.whatsapp.com/INM7pFrjq0G5iOP7OYiIk7';
 /** Versión visible en el pie del PvP: soporte sin adivinar qué build corre. */
-const EXP_BUILD = 'combate2-2026.12.10 · v1.6-combate-fase2';
+const EXP_BUILD = 'combat4-2026.12.11 · v1.7-combat-engine-v41';
 /**
  * Niveles del rival PROGRAMADO (modo práctica): los perfiles de verdad
  * (precisión/velocidad) viven en el servidor (src/pvp/bot.mjs); aquí solo
@@ -96,7 +96,7 @@ const MODE_LABELS = ['TRADUCE AL ESPAÑOL', 'TRADUCE AL INGLÉS', 'ESCUCHA Y ELI
 const ROOM_MODES = {
   battle: { icon: '⚔️', name: 'Duelo Relámpago', seconds: 60, tagline: 'duelo directo' },
   race: { icon: '🏁', name: 'Carrera Time Rush', seconds: 45, tagline: 'cada uno a su ritmo, mismo examen' },
-  combat: { icon: '🥊', name: 'Combate Time Rush', seconds: 75, tagline: 'cada acierto es un golpe: parejas, objetivos y KO' },
+  combat: { icon: '🥊', name: 'Combate Time Rush', seconds: 75, tagline: 'cada acierto es un golpe: parejas, frases, traducción y KO' },
 };
 const roomMode = () => ROOM_MODES[S.view?.mode] ? S.view.mode : 'battle';
 /** Multiplicadores y colores de fuego de la carrera (espejo de session.mjs). */
@@ -930,22 +930,24 @@ function screenHostForm() {
 /** ¿El servidor ya sabe combatir? Pages puede publicar antes que Render:
  * sin capacidad, la tarjeta se desactiva y nadie se queda sin jugar. */
 async function checkCombatCapability() {
-  if (!S.combatCapable || S.combatVersion < 2) { // re-pregunta: Render pudo desplegar v2
+  if (!S.combatCapable || S.combatVersion < 3) { // re-pregunta: Render pudo desplegar V4.1
     try {
       const caps = await api('/pvp-api/capabilities');
       S.combatVersion = caps?.combat ?? 0;
-      // v1 (fase 1) sigue jugable con este cliente: sus tableros se pintan
-      // igual; las mecánicas nuevas aparecen cuando Render despliegue v2.
+      // v1/v2 siguen jugables con este cliente: sus tableros se pintan
+      // igual; la rotación oficial V4.1 llega cuando Render despliegue v3.
       S.combatCapable = S.combatVersion >= 1;
     } catch { S.combatCapable = false; }
   }
   const card = $('[data-combat-card]');
   if (!card) return;
   if (S.combatCapable) {
-    if (S.combatVersion === 1) {
+    if (S.combatVersion < 3) {
       const note = card.querySelector('[data-combat-note]');
       if (note) {
-        note.textContent = '⏳ Servidor en fase 1: juegas el combate clásico de parejas; intruso, dominó, audio y Choque llegan con la actualización del servidor.';
+        note.textContent = S.combatVersion === 1
+          ? '⏳ Servidor en fase 1: juegas el combate clásico de parejas; la rotación oficial (Infinite Pairs, Combo Constructor, Translation Strike) llega con la actualización del servidor.'
+          : '⏳ Servidor en fase 2: juegas la rotación anterior; Infinite Pairs, Combo Constructor y Translation Strike llegan con la actualización del servidor.';
         note.hidden = false;
       }
     }
@@ -1407,7 +1409,12 @@ function combatEventFx(ev, mine) {
     } else if (ev.type === 'COMBAT_MISS') {
       if (mine) { directorDo('myWrong'); sndWrong(); } else directorDo('rivalWrong');
     } else if (ev.type === 'COMBAT_COUNTER') {
-      warEvent(ev.role === S.role ? '↩️ ¡Contraataque a tu favor!' : '↩️ ¡Te contraatacaron!', ev.role === S.role ? 'good' : 'warn');
+      if (ev.impactType === 'counter-window') {
+        warEvent(ev.role === S.role ? '↩️ ¡Guardia abierta! Tu próximo golpe pega más' : '↩️ ¡Fallaste: guardia abierta!', ev.role === S.role ? 'good' : 'warn');
+      } else {
+        warEvent(ev.role === S.role ? '↩️ ¡Contraataque a tu favor!' : '↩️ ¡Te contraatacaron!', ev.role === S.role ? 'good' : 'warn');
+        if (ev.role === S.role) { directorDo('myCorrect', { combo: ev.combo, points: ev.damage }); pulseAvatar('rival'); }
+      }
     } else if (ev.type === 'COMBAT_KO') {
       warEvent('💥 ¡K.O.!', ev.winner === S.role ? 'good' : 'warn');
       sndFinalHit();
@@ -2875,7 +2882,7 @@ function init() {
   if (new URLSearchParams(location.search).get('combat-lab') === '1') {
     openOverlay();
     show('<div class="pvp-card"><div data-combat-lab></div></div>', 'combat-lab');
-    fetch('./combat-content.json?v=combat3').then((r) => r.json())
+    fetch('./combat-content.json?v=combat4').then((r) => r.json())
       .then((data) => mountCombatLab($('[data-combat-lab]'), { corpus: data }))
       .catch(() => { const el = $('[data-combat-lab]'); if (el) el.textContent = 'No se pudo cargar el contenido del Lab.'; });
     return;

@@ -1,4 +1,7 @@
-// KELO Time Rush · Combat Interaction Engine (motor puro, fase 2)
+// KELO Time Rush · Combat Engine V4.1 (motor puro; decisión del fundador
+// 2026-12-10/11: las 3 mecánicas oficiales base son Infinite Pairs, Combo
+// Constructor y Translation Strike; el Choque es evento especial y las
+// demás mecánicas de la fase 2 viven en el Combat Lab, sin borrar código)
 // ============================================================================
 // GUÍA RÁPIDA PARA QUIEN LLEGA NUEVO
 // ----------------------------------------------------------------------------
@@ -73,42 +76,102 @@ export const COMBAT_EVENT_TYPES = Object.freeze([
   'COMBAT_FINISHER', 'COMBAT_BLOCK', 'COMBAT_COUNTER', 'COMBAT_KO',
 ]);
 
-/** Las 9 mecánicas del director, en orden base de rotación. */
+/**
+ * Rotación principal oficial V4.1 (fases de la batalla, en orden):
+ *   1. ContinuousMatchCombat = Infinite Pairs (12 tarjetas, renovación en
+ *      sitio de solo las 2 posiciones acertadas; variaciones EN↔ES, oración,
+ *      pasado, sinónimo, antónimo, expresión).
+ *   2. ComboConstructorCombat = dos oraciones simultáneas con banco
+ *      compartido; tocar la palabra que sigue en la otra oración cambia de
+ *      objetivo y golpea; completar una oración remata y entra otra.
+ *   3. TranslationStrikeCombat = palabra EN grande + fonética + audio y 6
+ *      traducciones ES; acierto = golpe y siguiente palabra al instante.
+ * Ciclo 6 parejas → 2 oraciones → 8 traducciones hasta K.O. o 75 s.
+ */
 export const COMBAT_MECHANICS = Object.freeze([
-  'ContinuousMatchCombat', 'TargetEliminationCombat',
-  'SwipeClassificationCombat', 'PairValidationCombat',
-  'OddOneOutCombat', 'LanguageChainCombat', 'SentenceCorrectionCombat',
-  'SentenceComboCombat', 'AudioMatchCombat',
+  'ContinuousMatchCombat', 'ComboConstructorCombat', 'TranslationStrikeCombat',
 ]);
+
+/**
+ * Todas las mecánicas que el Combat Lab puede forzar: las 3 oficiales más
+ * las de la fase 2 (fuera de la rotación principal, código vivo).
+ */
+export const LAB_MECHANICS = Object.freeze([
+  'ContinuousMatchCombat', 'ComboConstructorCombat', 'TranslationStrikeCombat',
+  'TargetEliminationCombat', 'SwipeClassificationCombat',
+  'PairValidationCombat', 'OddOneOutCombat', 'LanguageChainCombat',
+  'SentenceCorrectionCombat', 'SentenceComboCombat', 'AudioMatchCombat',
+]);
+
+/** Competencia que entrena cada mecánica (reconocer ≠ construir). */
+export const COMBAT_COMPETENCE = Object.freeze({
+  ContinuousMatchCombat: 'asociar',
+  ComboConstructorCombat: 'construir',
+  TranslationStrikeCombat: 'traducir',
+  TargetEliminationCombat: 'reconocer',
+  SwipeClassificationCombat: 'clasificar',
+  PairValidationCombat: 'verificar',
+  OddOneOutCombat: 'discriminar',
+  LanguageChainCombat: 'relacionar',
+  SentenceCorrectionCombat: 'corregir',
+  SentenceComboCombat: 'construir',
+  AudioMatchCombat: 'escuchar',
+  PowerClashCombat: 'asociar',
+});
 
 /** Bloque especial del Choque (no rota: una vez por batalla). */
 export const CLASH_MECHANIC = 'PowerClashCombat';
 
 export const COMBAT_DEFAULTS = Object.freeze({
-  version: 2,
-  maxHp: 1000,          // vida de cada luchador
-  baseDamage: 30,       // daño de un golpe limpio sin combo (rebalanceo auditoría fase 2:
-  // con 60 el KO caía en el bloque 2 y no se veían las mecánicas ni el Choque)
-  finisherDamage: 25,   // remate al cerrar un bloque (además del golpe)
-  counterDamage: 10,    // contraataque rival en cada fallo (anti-spam)
+  version: 3,           // V4.1: rotación oficial de 3 mecánicas (capabilities)
+  maxHp: 1000,          // vida simétrica PvP; calibrada por simulación
+  // (scripts/simulate-combat-balance.mjs): ciclo perfecto ≈ K.O. justo,
+  // jugador medio decide por vida o K.O. tardío, novato llega al Choque.
+  baseDamage: 30,       // ancla = pareja (proporción V4: pareja 80 → 30)
+  // Proporciones V4 escaladas ×0,375 sobre 1000 HP: traducción 65→24,
+  // palabra colocada 45→17, remate de oración 170→64. Se derivan de
+  // baseDamage para que el Lab pueda reescalar todo con un número.
+  finisherDamage: 25,   // remate al cerrar bloque (solo mecánicas Lab)
+  counterBonus: 15,     // PvP: el fallo abre ventana; el próximo golpe
+  counterWindowMs: 2500, // rival dentro de la ventana pega +15 (sin
+  // autodaño inmediato: un error no castiga dos veces)
+  missSelfDamage: 23,   // solitario/IA (counterMode 'self-damage'): 60×0,375
+  counterMode: 'counter-window', // 'counter-window' PvP · 'self-damage' solo
   binaryDamageFactor: 0.6, // clasificar/¿coinciden? pega menos: es binario
-  minActionIntervalMs: 400, // ritmo máximo de acciones por jugador
+  minActionIntervalMs: 250, // ritmo máximo de acciones (ráfaga sin spam)
   criticalEvery: 5,     // cada 5 aciertos seguidos, el golpe es crítico
   criticalMult: 1.5,
-  matchCards: 12,       // tablero de parejas: 12 tarjetas = 6 parejas vivas
-  matchBlockPairs: 4,   // parejas para cerrar el bloque de parejas
-  targetCards: 12,      // tablero de objetivos
-  swipeBlockCards: 4,   // tarjetas para cerrar el bloque de clasificación
-  pairBlockCards: 4,    // decisiones para cerrar el bloque ¿coinciden?
-  oddBlockRounds: 3,    // intrusos para cerrar el bloque
-  chainBlockLinks: 4,   // conexiones (2 cadenas) para cerrar el bloque
-  correctionBlockHits: 4, // 2 oraciones × 2 golpes
-  buildBlockSentences: 2, // oraciones construidas por bloque
-  audioBlockCards: 4,   // reconocimientos auditivos por bloque
+  matchCards: 12,       // Infinite Pairs: 12 tarjetas = 6 parejas vivas
+  matchBlockPairs: 6,   // fase 1: 6 parejas
+  comboBlockSentences: 2, // fase 2: 2 oraciones completadas
+  comboBankTiles: 12,   // banco compartido del Combo Constructor
+  translationBlockHits: 8, // fase 3: 8 traducciones
+  translationOptions: 6,
+  targetCards: 12,      // tablero de objetivos (Lab)
+  swipeBlockCards: 4,
+  pairBlockCards: 4,
+  oddBlockRounds: 3,
+  chainBlockLinks: 4,
+  correctionBlockHits: 4,
+  buildBlockSentences: 2,
+  audioBlockCards: 4,
   clashNeed: 3,         // aciertos para ganar el Choque
-  clashBonus: 80,      // daño bonus al ganador del Choque
-  clashAtBlock: 3,      // bloque en el que entra el Choque (0 = parejas)
+  clashBonus: 60,       // daño bonus al ganador del Choque
+  clashAtBlock: 2,      // entre Combo y Translation del primer ciclo
+  // (simulación: así lo ven el 100% medio/experto y ~50% novato; en el
+  // bloque 3 el experto a veces ganaba por K.O. antes de verlo)
 });
+
+/** Daño base por acción oficial, derivado del ancla (proporciones V4). */
+export function combatDamageTable(cfg) {
+  const base = cfg.baseDamage;
+  return {
+    pair: base,
+    translation: Math.max(1, Math.round(base * 65 / 80)),
+    word: Math.max(1, Math.round(base * 45 / 80)),
+    sentenceFinisher: Math.max(1, Math.round(base * 170 / 80)),
+  };
+}
 
 /** Factor de daño por mecánica: pasos pequeños pegan menos por acierto. */
 const DAMAGE_FACTOR = {
@@ -119,13 +182,10 @@ const DAMAGE_FACTOR = {
   OddOneOutCombat: 1.5,       // el intruso es golpe crítico por diseño
 };
 
-/** Multiplicador de combo (tabla del prompt; nunca ilimitado). */
+/** Multiplicador de combo V4: +0,15 cada 3 aciertos, techo ×1.8. */
 export function comboMultiplier(combo) {
-  if (combo >= 11) return 1.75;
-  if (combo >= 8) return 1.5;
-  if (combo >= 5) return 1.3;
-  if (combo >= 3) return 1.15;
-  return 1;
+  if (combo <= 1) return 1;
+  return Math.min(1.8, 1 + Math.floor((combo - 1) / 3) * 0.15);
 }
 
 /** RNG determinista mulberry32: misma semilla → misma secuencia siempre. */
@@ -173,6 +233,14 @@ export function prepareCombatCorpus(corpus) {
     sentences: clean.filter((i) => i.kind === 'sentence'),
   };
 }
+
+/** Polisémicas frecuentes: fuera de Translation Strike sin contexto. */
+const POLYSEMOUS = new Set([
+  'right', 'can', 'watch', 'light', 'left', 'kind', 'mean', 'well', 'fair',
+  'bank', 'match', 'play', 'change', 'point', 'case', 'state', 'stand',
+  'turn', 'live', 'close', 'present', 'record', 'work', 'move', 'set',
+  'run', 'head', 'hand', 'face', 'back', 'form', 'order', 'check', 'call',
+]);
 
 /**
  * Normaliza el contenido de combate (objeto fase 2 o array fase 1) en pools
@@ -239,47 +307,70 @@ export function prepareCombatContent(content) {
   pools.verbBases = new Set(pools.verbs.map((v) => norm(v.a)));
   pools.verbPasts = new Set(pools.verbs.map((v) => norm(v.b)));
   pools.categoryWords = [...new Set(Object.values(pools.categories).flat())];
+  // Grafo de equivalencias validadas (V4.1): sinónimos/antónimos curados.
+  // Sirve para que ningún tablero tenga una segunda respuesta válida:
+  // si «big» y «large» conviven, la traducción de uno podría valer para
+  // el otro; si «hot↔cold» y «warm↔cool» conviven, hay parejas cruzadas.
+  const graph = (pairs) => {
+    const m = new Map();
+    for (const { a, b } of pairs) {
+      const na = norm(a); const nb = norm(b);
+      if (!m.has(na)) m.set(na, new Set());
+      if (!m.has(nb)) m.set(nb, new Set());
+      m.get(na).add(nb); m.get(nb).add(na);
+    }
+    return m;
+  };
+  pools.synonymOf = graph(pools.synonyms);
+  pools.antonymOf = graph(pools.antonyms);
+  // Combo Constructor: oraciones curadas cortas (3–6 palabras) para que
+  // dos misiones simultáneas quepan en el banco compartido de 12 fichas.
+  pools.comboBuilds = pools.builds.filter((b) => {
+    const n = b.en.split(/\s+/).length;
+    return n >= 3 && n <= 6;
+  });
+  // Translation Strike: palabras limpias sin polisemia conocida (sin
+  // contexto, «right» = correcto/derecha/derecho sería injusto).
+  const withVoice = pools.words.filter(
+    (w) => w.phonetic && w.audio && !POLYSEMOUS.has(norm(w.en)));
+  pools.translationWords = withVoice.length >= 12 ? withVoice
+    : pools.words.filter((w) => !POLYSEMOUS.has(norm(w.en)));
   return pools;
 }
 
-/** Mecánicas que el contenido realmente sostiene (sin datos no se promete). */
+/** Mecánicas que el contenido realmente sostiene (sin datos no se promete).
+ * Devuelve en orden LAB_MECHANICS; la rotación principal filtra las 3. */
 export function availableMechanics(pools) {
-  const out = ['ContinuousMatchCombat', 'TargetEliminationCombat',
-    'SwipeClassificationCombat', 'PairValidationCombat'];
+  const out = ['ContinuousMatchCombat'];
+  if (pools.comboBuilds?.length >= 6) out.push('ComboConstructorCombat');
+  if (pools.translationWords?.length >= 12) out.push('TranslationStrikeCombat');
+  out.push('TargetEliminationCombat', 'SwipeClassificationCombat',
+    'PairValidationCombat');
   if (Object.keys(pools.categories).length >= 3 || pools.verbs.length >= 12
     || pools.misspellings.length >= 6) out.push('OddOneOutCombat');
   if (pools.chains.length >= 6) out.push('LanguageChainCombat');
   if (pools.corrections.length >= 6) out.push('SentenceCorrectionCombat');
   if (pools.builds.length >= 6) out.push('SentenceComboCombat');
   if (pools.audioWords.length >= 12) out.push('AudioMatchCombat');
-  return out;
+  return LAB_MECHANICS.filter((m) => out.includes(m));
 }
 
 // ---------------------------------------------------------------------------
-// Director: secuencia de bloques determinista por semilla. El primer bloque
-// SIEMPRE es el tablero continuo (la estrella); después rota el resto
-// barajado por semilla sin repetir mecánica dos veces seguidas, volviendo a
-// parejas cada ciclo. El Choque entra una vez, en su bloque declarado.
-// Mismo orden para los dos jugadores. El director adaptativo es fase 3.
+// Director V4.1 sin amnesia: ciclo fijo de fases oficiales (6 parejas →
+// 2 oraciones → 8 traducciones) repetido hasta K.O./75 s, con el Choque
+// insertado UNA vez tras el primer ciclo. Mismo orden para ambos (semilla).
+// El estado de cada mecánica (tablero, misiones a medias, cursores de cola)
+// se conserva entre fases en p._savedBoards: volver a una fase retoma
+// donde quedó; vida y combo jamás se reinician al cambiar de fase.
 // ---------------------------------------------------------------------------
 export function buildBlockSequence(seed, count = 36, mechanics = COMBAT_MECHANICS, clashAt = COMBAT_DEFAULTS.clashAtBlock) {
-  const rng = combatRng((seed | 0) ^ 0x5eed);
-  const rest0 = mechanics.filter((m) => m !== 'ContinuousMatchCombat');
-  // Primer ciclo: parejas + las demás barajadas (todas distintas) para que
-  // en una batalla real se vea la variedad; después ciclos con parejas.
-  const seq = ['ContinuousMatchCombat', ...shuffle(rest0, rng)];
-  let guard = 0;
-  while (seq.length < count && guard++ < 200) {
-    if (seq[seq.length - 1] !== 'ContinuousMatchCombat') seq.push('ContinuousMatchCombat');
-    for (const m of shuffle(rest0, rng)) {
-      if (seq.length >= count) break;
-      if (seq[seq.length - 1] !== m) seq.push(m);
-    }
-  }
+  const list = mechanics?.length ? mechanics : [...COMBAT_MECHANICS];
+  const seq = [];
+  while (seq.length < count) seq.push(...list);
   const out = seq.slice(0, count);
-  // Choque: bloque especial único INSERTADO (no sustituye a ninguna
-  // mecánica); solo si la batalla es completa (9 mecánicas).
-  if (clashAt > 0 && clashAt < out.length && mechanics.length >= 9) {
+  // Choque: evento especial único, solo en la rotación oficial completa.
+  const official = COMBAT_MECHANICS.every((m) => list.includes(m));
+  if (official && clashAt > 0 && clashAt < out.length) {
     out.splice(clashAt, 0, CLASH_MECHANIC);
   }
   return out.slice(0, count);
@@ -302,6 +393,8 @@ function newPlayerCombat(pools, seed, cfg, sequence) {
     _audioTokens: new Map(), // token opaco -> ruta real (solo servidor/Lab)
     _uid: 0,
     _queues: {},
+    _savedBoards: {}, // director sin amnesia: tablero por mecánica
+    counterWindowUntil: 0, // ventana de contraataque abierta por un fallo
     _variant: {}, // contador de variación por mecánica (offset sembrado abajo)
     _sequence: sequence,
   };
@@ -362,19 +455,49 @@ function pairCards(p, variant, item) {
   ];
 }
 
+/**
+ * ¿Crearía este ítem una segunda pareja válida con las tarjetas vivas?
+ * (equivalencia semántica, no solo etiqueta: sinónimos/antónimos cruzados)
+ */
+function matchConflict(pools, variant, item, restCards) {
+  if (!restCards.length) return false;
+  if (variant === 'synonym' || variant === 'antonym') {
+    const graph = variant === 'synonym' ? pools.synonymOf : pools.antonymOf;
+    const mine = [norm(item.a), norm(item.b)];
+    return restCards.some((c) => mine.some(
+      (t) => graph?.get(t)?.has(norm(c.text))));
+  }
+  if (variant === 'words' || variant === 'sentences') {
+    const syns = pools.synonymOf?.get(norm(item.en));
+    if (!syns?.size) return false;
+    return restCards.some((c) => syns.has(norm(c.en)));
+  }
+  return false;
+}
+
+/** Saca un ítem de parejas sin conflicto de equivalencia con el tablero. */
+function drawMatchItem(p, pools, variant, restCards) {
+  const usedIds = new Set(restCards.map((c) => c.pairId));
+  const usedTexts = boardTexts(restCards);
+  let item = null;
+  for (let tries = 0; tries < 40; tries++) {
+    item = drawItem(p, pools, variant.pool, usedIds, usedTexts);
+    if (!item) break;
+    if (!matchConflict(pools, variant.key, item, restCards)) return item;
+    usedIds.add(item.id);
+  }
+  return item;
+}
+
 function buildMatchBoard(p, pools, cfg, clash = false) {
   const variants = matchVariants(pools);
   const v = clash ? variants[0] : variants[((p._variant.match = (p._variant.match ?? 0) + 1) - 1) % variants.length];
   const variant = variants.includes(v) ? v : variants[0];
   const pairs = Math.floor(cfg.matchCards / 2);
   const cards = [];
-  const usedIds = new Set(); const usedTexts = new Set();
   for (let k = 0; k < pairs; k++) {
-    const item = drawItem(p, pools, variant.pool, usedIds, usedTexts);
-    usedIds.add(item.id);
-    for (const c of pairCards(p, variant.key, item)) {
-      cards.push(c); usedTexts.add(norm(c.text));
-    }
+    const item = drawMatchItem(p, pools, variant, cards);
+    cards.push(...pairCards(p, variant.key, item));
   }
   return {
     kind: clash ? 'clash' : 'match', variant: variant.key, pool: variant.pool,
@@ -703,13 +826,188 @@ function nextAudioCard(p, pools) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Combo Constructor V4.1: DOS oraciones simultáneas, banco compartido.
+// Cada palabra bien colocada golpea; completar remata (170 proporcional) y
+// entra otra oración en su lugar conservando el progreso de la otra y las
+// posiciones de las fichas que siguen necesarias (reconciliación por
+// cantidad: dos «I» necesarias = dos fichas consumibles; nunca falta una
+// requerida). Tocar la palabra que sigue en la OTRA oración no es error:
+// cambia de objetivo y conecta el golpe.
+// ---------------------------------------------------------------------------
+function comboMission(p, pools, avoidIds = new Set()) {
+  const item = drawFrom(p, 'comboBuilds', pools.comboBuilds, avoidIds)
+    ?? drawFrom(p, 'builds', pools.builds, avoidIds);
+  return {
+    uid: uid(p), item, built: [], vocabId: item.id,
+    prompt: item.es, en: item.en, es: item.es,
+  };
+}
+
+/** ¿Encaja `text` como siguiente palabra de la misión (alguna variante)? */
+function comboFits(mission, text) {
+  const prefix = [...mission.built, text];
+  return mission.item.alt.some((alt) => {
+    const words = alt.split(/\s+/);
+    return prefix.length <= words.length
+      && prefix.every((w, i) => norm(words[i]) === norm(w));
+  });
+}
+function comboCompletes(mission, text) {
+  const prefix = [...mission.built, text];
+  return mission.item.alt.some((alt) => {
+    const words = alt.split(/\s+/);
+    return words.length === prefix.length
+      && prefix.every((w, i) => norm(words[i]) === norm(w));
+  });
+}
+
+/** Multiconjunto de palabras aún necesarias (total − ya colocadas). */
+function comboRequired(board) {
+  const need = new Map();
+  for (const m of board.missions) {
+    for (const w of m.item.en.split(/\s+/)) {
+      need.set(norm(w), (need.get(norm(w)) ?? 0) + 1);
+    }
+    for (const w of m.built) need.set(norm(w), need.get(norm(w)) - 1);
+  }
+  for (const [k, v] of need) if (v <= 0) need.delete(k);
+  return need;
+}
+
+/**
+ * Reconcilia el banco: garantiza fichas para todo lo requerido (en huecos
+ * libres, sin mover las vivas) y rellena huecos con distractores de otras
+ * oraciones curadas que no encajen como siguiente palabra de ninguna
+ * misión (un distractor que encaja sería una respuesta válida oculta).
+ */
+function reconcileComboBank(p, pools, board, cfg) {
+  const need = comboRequired(board);
+  const have = new Map();
+  for (const t of board.bank) {
+    if (t && !t.used) have.set(norm(t.text), (have.get(norm(t.text)) ?? 0) + 1);
+  }
+  const slots = Math.max(cfg.comboBankTiles,
+    [...need.values()].reduce((a, b) => a + b, 0));
+  while (board.bank.length < slots) board.bank.push(null);
+  const freeSlot = () => board.bank.findIndex((t) => !t || t.used);
+  for (const [word, count] of need) {
+    let missing = count - (have.get(word) ?? 0);
+    while (missing > 0) {
+      const i = freeSlot();
+      if (i < 0) { board.bank.push(null); continue; }
+      // Texto con la capitalización de la oración que lo necesita.
+      const src = board.missions.flatMap((m) => m.item.en.split(/\s+/))
+        .find((w) => norm(w) === word) ?? word;
+      board.bank[i] = { uid: uid(p), text: src, used: false, eliminated: false };
+      missing--;
+    }
+  }
+  // Distractores: palabras de otras construcciones, nunca requeridas ni
+  // encajables ahora; sin repetir texto vivo.
+  const liveTexts = new Set(board.bank.filter((t) => t && !t.used)
+    .map((t) => norm(t.text)));
+  const distractorPool = shuffle(
+    [...new Set(pools.builds.flatMap((b) => b.en.split(/\s+/)))], p._rng);
+  for (let i = 0; i < board.bank.length; i++) {
+    if (board.bank[i] && !board.bank[i].used) continue;
+    const word = distractorPool.find((w) => !liveTexts.has(norm(w))
+      && !need.has(norm(w))
+      && !board.missions.some((m) => comboFits(m, w)));
+    if (!word) { board.bank[i] = null; continue; }
+    board.bank[i] = { uid: uid(p), text: word, used: false, eliminated: false };
+    liveTexts.add(norm(word));
+  }
+  board.bank = board.bank.filter(Boolean);
+  return board;
+}
+
+function startCombo(p, pools, cfg) {
+  const m1 = comboMission(p, pools);
+  const m2 = comboMission(p, pools, new Set([m1.item.id]));
+  const board = {
+    kind: 'combo',
+    prompt: 'Elige una frase y construye tu ataque',
+    missions: [m1, m2], active: 0, bank: [],
+    vocabId: m1.vocabId, en: m1.en, es: m1.es,
+  };
+  reconcileComboBank(p, pools, board, cfg);
+  board.bank = shuffle(board.bank, p._rng);
+  return board;
+}
+
+// ---------------------------------------------------------------------------
+// Translation Strike V4.1: palabra EN grande + fonética + audio real de
+// kelo-audio (token opaco) y 6 traducciones ES. Distractores de la misma
+// zona cuando se puede, jamás sinónimos de la respuesta ni polisémicas
+// como prompt. Acierto = golpe y siguiente palabra inmediata; el error
+// revela la correcta (micro-feedback) y también avanza: ráfaga sin espera.
+// ---------------------------------------------------------------------------
+function nextTranslationCard(p, pools, cfg) {
+  const item = drawFrom(p, 'translationWords', pools.translationWords)
+    ?? drawFrom(p, 'words', pools.words);
+  const syns = pools.synonymOf?.get(norm(item.en)) ?? new Set();
+  const options = [{ uid: uid(p), text: item.es, isCorrect: true }];
+  const used = new Set([norm(item.es)]);
+  const tryPool = (list) => {
+    for (let tries = 0; tries < 90 && options.length < cfg.translationOptions; tries++) {
+      const other = drawFrom(p, 'translationWords', list);
+      if (!other || other.id === item.id) continue;
+      if (used.has(norm(other.es)) || syns.has(norm(other.en))) continue;
+      used.add(norm(other.es));
+      options.push({ uid: uid(p), text: other.es, isCorrect: false });
+    }
+  };
+  // Primero misma zona (distractores semánticamente cercanos), luego resto.
+  tryPool(pools.translationWords.filter((w) => w.zone && w.zone === item.zone));
+  if (options.length < cfg.translationOptions) tryPool(pools.translationWords);
+  const cardUid = uid(p);
+  let audio = null;
+  if (item.audio) {
+    audio = audioToken(p._seed ?? 0, cardUid, item.audio);
+    p._audioTokens?.set(audio, item.audio);
+  }
+  return {
+    uid: cardUid, vocabId: item.id, en: item.en, es: item.es,
+    phonetic: item.phonetic ?? null, audio,
+    options: shuffle(options, p._rng),
+  };
+}
+
+function startTranslation(p, pools, cfg) {
+  return {
+    kind: 'translation',
+    prompt: 'Traduce y conecta el golpe',
+    card: nextTranslationCard(p, pools, cfg),
+  };
+}
+
 /** Construye el tablero del bloque actual según la mecánica que toca. */
 function startBlock(p, pools, cfg) {
-  p.mechanic = p._sequence[p.blockIndex % p._sequence.length];
+  const next = p._sequence[p.blockIndex % p._sequence.length];
+  // Director sin amnesia: guarda el tablero saliente y retoma el entrante
+  // tal como quedó (misiones a medias, tablero de parejas, pregunta viva).
+  if (p.board && p.mechanic && p.mechanic !== next
+    && COMBAT_MECHANICS.includes(p.mechanic)) {
+    p._savedBoards[p.mechanic] = p.board;
+  }
+  p.mechanic = next;
   p.blockProgress = 0;
+  if (p.board && p._sequence.length === 1) return; // Lab: tablero continuo
+  if (p._savedBoards[next]) {
+    p.board = p._savedBoards[next];
+    delete p._savedBoards[next];
+    return;
+  }
   switch (p.mechanic) {
     case 'ContinuousMatchCombat':
       p.board = buildMatchBoard(p, pools, cfg);
+      break;
+    case 'ComboConstructorCombat':
+      p.board = startCombo(p, pools, cfg);
+      break;
+    case 'TranslationStrikeCombat':
+      p.board = startTranslation(p, pools, cfg);
       break;
     case CLASH_MECHANIC:
       p.board = buildMatchBoard(p, pools, cfg, true);
@@ -760,6 +1058,8 @@ function startBlock(p, pools, cfg) {
 function blockGoal(p, cfg) {
   switch (p.mechanic) {
     case 'ContinuousMatchCombat': return cfg.matchBlockPairs;
+    case 'ComboConstructorCombat': return cfg.comboBlockSentences;
+    case 'TranslationStrikeCombat': return cfg.translationBlockHits;
     case CLASH_MECHANIC: return cfg.clashNeed;
     case 'TargetEliminationCombat': return p.board.goal;
     case 'SwipeClassificationCombat': return cfg.swipeBlockCards;
@@ -785,9 +1085,11 @@ export function createCombatBattle(content, { seed = 1, config = {} } = {}) {
     throw e;
   }
   const available = availableMechanics(pools);
+  // Rotación principal V4.1: solo las 3 oficiales que el contenido sostiene.
+  // config.mechanics (Lab/tests) puede pedir otra lista explícita.
   const mechanics = (cfg.mechanics?.length
     ? cfg.mechanics.filter((m) => available.includes(m))
-    : available);
+    : COMBAT_MECHANICS.filter((m) => available.includes(m)));
   const sequence = buildBlockSequence(seed, 36, mechanics.length ? mechanics : available,
     cfg.mechanics?.length ? 0 : cfg.clashAtBlock);
   const mk = () => newPlayerCombat(pools, seed, cfg, sequence);
@@ -854,6 +1156,7 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
       seq: ++battle.eventSeq, type, mechanic: me.mechanic, role,
       correct: verdict.correct, damage: 0, combo: me.combo,
       impactType: 'normal', vocabularyId: verdict.vocabId ?? null,
+      competence: COMBAT_COMPETENCE[me.mechanic] ?? null,
       responseTimeMs, at: nowMs, ...extra,
     };
     battle.events.push(ev);
@@ -877,13 +1180,22 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
     const comboCritical = me.combo % cfg.criticalEvery === 0;
     const critical = comboCritical || verdict.critical;
     const factor = verdict.damageFactor ?? DAMAGE_FACTOR[me.mechanic] ?? 1;
-    damage = dealDamage(Math.round(cfg.baseDamage * factor
+    const base = verdict.baseDamage ?? cfg.baseDamage * factor;
+    damage = dealDamage(Math.round(base
       * comboMultiplier(me.combo) * (comboCritical ? cfg.criticalMult : 1)));
     emit(critical ? 'COMBAT_CRITICAL' : 'COMBAT_HIT', {
       damage, combo: me.combo, impactType: critical ? 'critical' : 'normal',
       multiplier: comboMultiplier(me.combo), rivalHp: rival.hp,
     });
     if (me.combo >= 3) emit('COMBAT_COMBO', { combo: me.combo, multiplier: comboMultiplier(me.combo) });
+    if (me.counterWindowUntil > nowMs && rival.hp > 0) {
+      me.counterWindowUntil = 0;
+      const bonus = dealDamage(cfg.counterBonus);
+      damage += bonus;
+      emit('COMBAT_COUNTER', {
+        damage: bonus, combo: me.combo, impactType: 'counter', rivalHp: rival.hp,
+      });
+    }
     recordMastery(me, verdict.vocabId, me.mechanic, true);
     // Remate parcial (cadena/oración completada) sin cerrar el bloque.
     if (verdict.bonusDamage && rival.hp > 0) {
@@ -908,9 +1220,12 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
         }
       }
     }
-    me.blockProgress++;
+    // El tablero avanza ANTES de cambiar de fase: el director guarda el
+    // estado ya renovado (nada de repetir la pareja/oración al volver).
+    advanceBoard(battle, me, verdict);
+    me.blockProgress += verdict.progressDelta ?? 1;
     if (me.blockProgress >= blockGoal(me, cfg)) {
-      if (rival.hp > 0) {
+      if (rival.hp > 0 && !COMBAT_MECHANICS.includes(me.mechanic)) {
         const fin = dealDamage(cfg.finisherDamage);
         damage += fin;
         emit('COMBAT_FINISHER', { damage: fin, combo: me.combo, impactType: 'finisher', rivalHp: rival.hp });
@@ -933,8 +1248,6 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
           startBlock(me, battle.pools, cfg);
         }
       }
-    } else {
-      advanceBoard(battle, me, verdict);
     }
   } else {
     me.misses++;
@@ -946,13 +1259,21 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
     if (me.mechanic === CLASH_MECHANIC) {
       battle.clash.front = Math.max(-cfg.clashNeed, Math.min(cfg.clashNeed, battle.clash.front + (role === 'host' ? -1 : 1)));
     }
-    if (me.hp > 0) {
-      // Contraataque: fallar deja la guardia abierta (anti-spam).
-      const counter = Math.min(cfg.counterDamage, me.hp);
+    if (cfg.counterMode === 'self-damage' && me.hp > 0) {
+      // Solitario/IA: el error cuesta vida (proporción V4 60 → 23).
+      const counter = Math.min(cfg.missSelfDamage, me.hp);
       me.hp = Math.max(0, me.hp - counter);
       me.damageTaken += counter;
       rival.damageDealt += counter;
       emit('COMBAT_COUNTER', { damage: counter, role: rivalRole, combo: rival.combo, impactType: 'counter' });
+    } else if (cfg.counterMode !== 'self-damage') {
+      // PvP: sin autodaño inmediato (no castigar dos veces). El fallo
+      // rompe el combo y abre ventana: el próximo golpe rival pega más.
+      rival.counterWindowUntil = nowMs + cfg.counterWindowMs;
+      emit('COMBAT_COUNTER', {
+        damage: 0, role: rivalRole, combo: rival.combo,
+        impactType: 'counter-window', windowMs: cfg.counterWindowMs,
+      });
     }
     advanceBoard(battle, me, verdict);
   }
@@ -997,7 +1318,9 @@ function judgeAction(battle, me, action) {
       const correct = c1.pairId === c2.pairId;
       return {
         correct, vocabId: c1.vocabId, cards: [c1, c2],
-        correctText: correct ? c1.en : null,
+        baseDamage: combatDamageTable(battle.config).pair,
+        correctText: c1.en,
+        explanation: correct ? null : `«${c1.en}» va con «${c1.es}»`,
         practice: { en: c1.en, es: c1.es },
       };
     }
@@ -1092,6 +1415,57 @@ function judgeAction(battle, me, action) {
         practice: { en: b.card.en, es: b.card.es },
       };
     }
+    case 'combo': {
+      const tile = b.bank.find((x) => x.uid === action.card && !x.used && !x.eliminated);
+      if (!tile) return { invalid: true, reason: 'tarjeta_invalida' };
+      const dmg = combatDamageTable(battle.config);
+      const preferred = [0, 1].includes(action.mission) ? action.mission : b.active;
+      const order = [preferred, 1 - preferred];
+      for (const mi of order) {
+        const mission = b.missions[mi];
+        if (!comboFits(mission, tile.text)) continue;
+        const completes = comboCompletes(mission, tile.text);
+        return {
+          correct: true, vocabId: mission.vocabId, card: tile,
+          missionIndex: mi, completes,
+          baseDamage: completes ? dmg.sentenceFinisher : dmg.word,
+          progressDelta: completes ? 1 : 0,
+          correctText: completes ? mission.item.en : null,
+          explanation: completes
+            ? `💥 «${mission.item.en}» = ${mission.item.es}` : null,
+          practice: { en: mission.item.en, es: mission.item.es },
+        };
+      }
+      const mission = b.missions[preferred];
+      const nextWord = mission.item.alt
+        .map((a) => a.split(/\s+/))
+        .find((w) => mission.built.every((x, i) => norm(w[i]) === norm(x)))
+        ?.[mission.built.length];
+      return {
+        correct: false, vocabId: mission.vocabId, card: tile,
+        missionIndex: preferred, progressDelta: 0,
+        correctText: mission.item.en,
+        explanation: nextWord
+          ? `En «${mission.item.es}» sigue «${nextWord}»` : null,
+        practice: { en: mission.item.en, es: mission.item.es },
+      };
+    }
+    case 'translation': {
+      // Pregunta vieja (ráfaga con la tarjeta anterior) jamás daña.
+      if (action.question && action.question !== b.card.uid) {
+        return { invalid: true, reason: 'pregunta_vieja' };
+      }
+      const o = b.card.options.find((x) => x.uid === action.card);
+      if (!o) return { invalid: true, reason: 'tarjeta_invalida' };
+      return {
+        correct: o.isCorrect, vocabId: b.card.vocabId, card: o,
+        baseDamage: combatDamageTable(battle.config).translation,
+        correctText: b.card.en,
+        explanation: o.isCorrect ? null
+          : `«${b.card.en}» = ${b.card.es}`,
+        practice: { en: b.card.en, es: b.card.es },
+      };
+    }
     default:
       return { invalid: true, reason: 'sin_tablero' };
   }
@@ -1107,9 +1481,8 @@ function advanceBoard(battle, me, verdict) {
       if (!verdict.correct) return; // error: feedback y a seguir, tablero intacto
       const [c1, c2] = verdict.cards;
       const rest = b.cards.filter((c) => c.uid !== c1.uid && c.uid !== c2.uid);
-      const usedIds = new Set(rest.map((c) => c.pairId));
-      const usedTexts = boardTexts(rest);
-      const item = drawItem(me, pools, b.pool, usedIds, usedTexts);
+      const item = drawMatchItem(me, pools,
+        { key: b.variant, pool: b.pool }, rest);
       const fresh = pairCards(me, b.variant, item);
       if (me._rng() < 0.5) fresh.reverse();
       b.cards = b.cards.map((c) => (c.uid === c1.uid ? fresh[0] : c.uid === c2.uid ? fresh[1] : c));
@@ -1171,6 +1544,30 @@ function advanceBoard(battle, me, verdict) {
       break;
     case 'audio':
       b.card = nextAudioCard(me, pools);
+      break;
+    case 'combo': {
+      if (!verdict.correct) {
+        verdict.card.eliminated = true;
+        break;
+      }
+      for (const t of b.bank) t.eliminated = false;
+      verdict.card.used = true;
+      const mission = b.missions[verdict.missionIndex];
+      mission.built.push(verdict.card.text);
+      b.active = verdict.missionIndex;
+      if (verdict.completes) {
+        // Entra otra oración en su lugar; la otra conserva su progreso.
+        const other = b.missions[1 - verdict.missionIndex];
+        b.missions[verdict.missionIndex] = comboMission(
+          me, pools, new Set([other.item.id, mission.item.id]));
+      }
+      reconcileComboBank(me, pools, b, battle.config);
+      break;
+    }
+    case 'translation':
+      // Siguiente palabra inmediata, acierte o falle (la correcta ya se
+      // reveló en la explicación): ráfaga sin pantalla intermedia.
+      b.card = nextTranslationCard(me, pools, battle.config);
       break;
     default:
       break;
@@ -1241,6 +1638,26 @@ export function combatViewFor(battle, role, { sinceSeq = 0 } = {}) {
       // Solo un token opaco y las opciones: ni el texto ni la ruta viajan.
       card: {
         uid: b.card.uid, audio: b.card.audio, phrase: b.card.phrase,
+        options: b.card.options.map((o) => ({ uid: o.uid, text: o.text })),
+      },
+    };
+  } else if (b?.kind === 'combo') {
+    board = {
+      kind: 'combo', prompt: b.prompt, active: b.active,
+      missions: b.missions.map((m) => ({
+        uid: m.uid, prompt: m.prompt, built: [...m.built],
+        slots: m.item.en.split(/\s+/).length,
+      })),
+      cards: b.bank.map((c) => ({
+        uid: c.uid, text: c.text, used: c.used, eliminated: !!c.eliminated,
+      })),
+    };
+  } else if (b?.kind === 'translation') {
+    board = {
+      kind: 'translation', prompt: b.prompt,
+      card: {
+        uid: b.card.uid, en: b.card.en, phonetic: b.card.phonetic,
+        audio: b.card.audio,
         options: b.card.options.map((o) => ({ uid: o.uid, text: o.text })),
       },
     };
@@ -1360,6 +1777,24 @@ export function combatBotAction(battle, role, knows, rng = Math.random) {
       const others = b.card.options.filter((o) => !o.isCorrect);
       return { actionId: id, card: (knows ? ok : pick(others)).uid };
     }
+    case 'combo': {
+      const live = b.bank.filter((c) => !c.used && !c.eliminated);
+      const good = live.filter((c) => b.missions.some((m) => comboFits(m, c.text)));
+      const bad = live.filter((c) => !good.includes(c));
+      const pool = knows && good.length ? good : (bad.length ? bad : good);
+      if (!pool.length) return null;
+      const tile = pick(pool);
+      const mi = b.missions.findIndex((m) => comboFits(m, tile.text));
+      return { actionId: id, card: tile.uid, mission: mi >= 0 ? mi : b.active };
+    }
+    case 'translation': {
+      const ok = b.card.options.find((o) => o.isCorrect);
+      const others = b.card.options.filter((o) => !o.isCorrect);
+      return {
+        actionId: id, question: b.card.uid,
+        card: (knows ? ok : pick(others)).uid,
+      };
+    }
     default:
       return null;
   }
@@ -1371,11 +1806,13 @@ export function combatBotAction(battle, role, knows, rng = Math.random) {
  * manda el director sembrado.
  */
 export function forceMechanic(battle, role, mechanic) {
-  if (!COMBAT_MECHANICS.includes(mechanic) && mechanic !== CLASH_MECHANIC) return false;
+  if (!LAB_MECHANICS.includes(mechanic) && mechanic !== CLASH_MECHANIC) return false;
   if (mechanic !== CLASH_MECHANIC && !availableMechanics(battle.pools).includes(mechanic)) return false;
   const me = battle.players[role];
   me._sequence = [mechanic];
   me.blockIndex = 0;
+  me._savedBoards = {}; // Lab: tablero fresco, sin retomar estado guardado
+  me.board = null; me.mechanic = null;
   startBlock(me, battle.pools, battle.config);
   return true;
 }

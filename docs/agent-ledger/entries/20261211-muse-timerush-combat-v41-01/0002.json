@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-combat-v41-01",
+  "seq": 2,
+  "time": "2026-12-11T05:25:09Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "e3785b9d8560827a518e5373b948cfbe7be638d4213c6f9e61c74af510ac74d6",
+  "branch": "agent/muse/timerush-combat-v41-01",
+  "base": "9f9107643c8d1159f47aaae68812174637d866d2",
+  "summary": "Combat Engine V4.1 implementado: rotación oficial Infinite Pairs (6) → Combo Constructor dual (2 oraciones) → Choque especial → Translation Strike (8), director sin amnesia, daño proporcional V4 escalado a 1000 HP, ventana de contraataque PvP sin autodaño, equivalencias semánticas, error que enseña; mecánicas fase 2 vivas en Combat Lab; capabilities combat:3, cache-bust combat4.",
+  "paths": [
+    "src/pvp/combat-engine.mjs",
+    "site/academy/time-rush/combat-engine.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "src/pvp/combat-content.json",
+    "site/academy/time-rush/combat-content.json",
+    "scripts/build-combat-content.mjs",
+    "scripts/simulate-combat-balance.mjs",
+    "tests/pvp-combat.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-combat-v41-01/"
+  ],
+  "changes": [
+    "commit de archivos ab6892e",
+    "PR #248",
+    "balance simulado 2000 batallas/perfil: novato KO 0,1% daño 500 Choque 48%; medio KO 62,1% mediano 68s Choque 100%; experto KO 100% mediano 39,5s",
+    "Choque tras la fase 2 (bloque 2): en el bloque 3 el experto ganaba por KO antes de verlo (60% alcance)",
+    "main avanzó durante el trabajo (aa182d6 Business OS, sin solape con estos archivos); PR mergeable contra main actual"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-combat.test.mjs",
+      "result": "PASS",
+      "evidence": "37/37; propiedad 1000 semillas ciclo oficial completo (soluble/inequívoco, banco sin requeridas ausentes), 300 renovaciones en sitio, dual constructor cambio de objetivo, pregunta vieja sin daño, director sin amnesia, ventana contraataque, autodaño solitario"
+    },
+    {
+      "command": "node --test suite PvP relacionada (engine/bot/choque/carrera/guerra/diversión/exp/viewport)",
+      "result": "PASS",
+      "evidence": "verde; duelo y carrera intactos"
+    },
+    {
+      "command": "DOM real Chromium 390x844 con toques (harness local)",
+      "result": "PASS",
+      "evidence": "5/5: 3 oficiales + Choque + batalla completa fases en orden combo 21; scrollExtra=0; capturas 01-05 revisadas"
+    },
+    {
+      "command": "node scripts/simulate-combat-balance.mjs 2000",
+      "result": "PASS",
+      "evidence": "novato KO 0,1% daño 499,6 Choque 48,4%; medio KO 62,1% mediano 68,0s daño 875,6 Choque 100%; experto KO 100% mediano 39,5s"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-timerush-combat-pvp-fase2-01",
+    "20261210-muse-timerush-combat-intruso-fix-01"
+  ],
+  "next": "Merge a main, verificar blobs post-merge y Pages sirviendo combat4; agente principal coordina Manual Deploy en Render (capabilities debe pasar a combat:3) y prueba iPhone dos teléfonos."
+}
