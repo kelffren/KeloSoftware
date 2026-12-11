@@ -35,6 +35,8 @@
 //   POST /rpg-api/boss/start {unitId} · /boss/answer · /boss/telegraph[/answer]
 //   POST /rpg-api/boss/qte/answer        → QTE cinematográfico en batalla de jefe
 //   POST /rpg-api/qte · /qte/answer      → QTE suelto (Coliseo/práctica)
+//   GET  /rpg-api/coop                   → catálogo equipo/mazmorras
+//   POST /rpg-api/coop/create|join|bots|start|action|answer · GET /coop/state?code=
 // ============================================================================
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -48,6 +50,10 @@ import {
   bossCatalog, startBoss, bossPublic, bossNextExercise, answerBoss,
   bossTelegraph, answerTelegraph, answerQte, standaloneQte, resolveStandaloneQte,
 } from './boss.mjs';
+import {
+  newRoomCode, createRoom, joinRoom, fillBots, startRoom, chooseAction,
+  answerAction, roomPublic, coopCatalog,
+} from './coop.mjs';
 // Currículo real de KeloLingo: los jefes solo preguntan lo estudiado en su unidad.
 import { CURRICULUM } from '../../site/lingo/content.mjs';
 import WORDS from './words.json' with { type: 'json' };
@@ -71,6 +77,7 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
   const records = new Map(); // id -> {tokenHash, profile}
   const pendingExercises = new Map(); // exerciseId -> {profileId, exercise, expiresAt}
   const pendingQtes = new Map(); // qteId -> {profileId, pending, expiresAt} (QTE Coliseo/práctica)
+  const coopRooms = new Map(); // code -> sala equipo/mazmorra en memoria (Fase 3)
   let persistent = Boolean(load && save);
   const hitsByIp = new Map();
 
@@ -320,6 +327,87 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
     }
     pendingQtes.delete(req.body.id);
     return resolveStandaloneQte(p, entry.pending, req.body?.answer, { now: now() });
+  }));
+
+  // --- Cooperativo: equipos 2v2/3v3 y mazmorras (Fase 3) ---------------------
+  // Salas en memoria con polling, como el PvP actual; caducan por TTL.
+  const coopRoom = (code) => {
+    const room = coopRooms.get(String(code || '').toUpperCase());
+    if (!room || now() - room.updatedAt > C.coop.roomTtlMs) {
+      if (room) coopRooms.delete(room.code);
+      throw new RpgError('sala_no_encontrada', 404, 'Esa sala no existe o ya caducó. Crea una nueva o pide otro código.');
+    }
+    return room;
+  };
+  const profilesById = () => new Map([...records.values()].map((r) => [r.profile.id, r.profile]));
+  const persistMembers = async (room) => {
+    for (const m of room.members.filter((x) => !x.bot)) {
+      const rec = records.get(m.id);
+      if (rec) await persist(rec);
+    }
+  };
+  const coopMutate = (fn) => route(async (req) => {
+    const rec = await recordFor(bearer(req));
+    if (!rec) throw new RpgError('sin_perfil', 401, 'Tu personaje no se encontró. Crea uno nuevo desde la pantalla RPG.');
+    const out = await fn(rec.profile, req);
+    if (out?.room) await persistMembers(out.room);
+    else await persist(rec);
+    const { room, ...rest } = out || {};
+    return { ...rest, profile: profileView(rec.profile), persistent };
+  });
+
+  app.get('/rpg-api/coop', route(() => ({ catalog: coopCatalog(), persistent })));
+  app.post('/rpg-api/coop/create', coopMutate((p, req) => {
+    if (coopRooms.size >= C.coop.maxRooms) {
+      throw new RpgError('servidor_lleno', 503, 'Hay demasiadas salas abiertas. Espera un momento.');
+    }
+    let code = newRoomCode(rng);
+    while (coopRooms.has(code)) code = newRoomCode(rng);
+    const room = createRoom({
+      code, kind: req.body?.kind, format: req.body?.format,
+      variant: req.body?.variant, dungeonId: req.body?.dungeonId,
+      host: p, now: now(), rng,
+    });
+    coopRooms.set(code, room);
+    return { room, state: roomPublic(room, p.id) };
+  }));
+  app.post('/rpg-api/coop/join', coopMutate((p, req) => {
+    const room = coopRoom(req.body?.code);
+    joinRoom(room, p);
+    room.updatedAt = now();
+    return { room, state: roomPublic(room, p.id) };
+  }));
+  app.get('/rpg-api/coop/state', route(async (req) => {
+    const rec = await recordFor(bearer(req));
+    if (!rec) throw new RpgError('sin_perfil', 401, 'Tu personaje no se encontró.');
+    const room = coopRoom(req.query?.code);
+    return { state: roomPublic(room, rec.profile.id), persistent };
+  }));
+  app.post('/rpg-api/coop/bots', coopMutate((p, req) => {
+    const room = coopRoom(req.body?.code);
+    if (room.hostId !== p.id) throw new RpgError('solo_anfitrion', 403, 'Solo quien creó la sala puede rellenar con bots.');
+    fillBots(room, { rng });
+    room.updatedAt = now();
+    return { room, state: roomPublic(room, p.id) };
+  }));
+  app.post('/rpg-api/coop/start', coopMutate((p, req) => {
+    const room = coopRoom(req.body?.code);
+    if (room.hostId !== p.id) throw new RpgError('solo_anfitrion', 403, 'Solo quien creó la sala puede empezar.');
+    startRoom(room, profilesById(), { now: now() });
+    return { room, state: roomPublic(room, p.id) };
+  }));
+  app.post('/rpg-api/coop/action', coopMutate((p, req) => {
+    const room = coopRoom(req.body?.code);
+    const chosen = chooseAction(room, p.id,
+      { action: req.body?.action, targetId: req.body?.targetId }, WORDS, p, { rng });
+    room.updatedAt = now();
+    return { room, chosen, state: roomPublic(room, p.id) };
+  }));
+  app.post('/rpg-api/coop/answer', coopMutate((p, req) => {
+    const room = coopRoom(req.body?.code);
+    const result = answerAction(room, p.id, req.body?.answer, profilesById(),
+      { rng, now: now() });
+    return { room, result, state: result.state };
   }));
 
   return {

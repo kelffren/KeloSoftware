@@ -1007,3 +1007,9 @@ tarjetas, primera jugada guiada. Detalle en el blueprint V4.
 - Tablero de destino tipo Albion sobre las 721 (zonas NYC + bandas de frecuencia), atributos permanentes por desbloqueo escalados por dificultad dentro del techo Coliseo +40%; nodo → practicar en Zona de Maestría.
 - Jefes de capítulo: uno por unidad KeloLingo, ejercicios solo del contenido estudiado, ataque espontáneo anunciado sin contador visible, recompensas servidor (oro/piedra/cofre). QTE individuales esquivar/bloquear/contraatacar/resucitar/ejecutar en jefes + QTE suelto práctica/Coliseo.
 - Ledger: `20261211-muse-timerush-rpg-fase2-01`.
+
+## 2026-12-11 — TimeRush RPG Fase 3: cooperativo, mazmorras y especialización (Muse)
+- Orden permanente del fundador 13:12 ET + autorización explícita 13:45 ET para ejecutar localmente su repo tras la alerta de riesgo del clon.
+- 2v2/3v3 normal y Coliseo (techo +40%) con código de invitación, objetivos, curar/proteger/revivir por ejercicio, ataque coordinado, bots; mazmorras de grupo con 3 jefes de fases y equipamiento exclusivo; especialización por equipamiento sin clases fijas; QTE cooperativos de rescate e interrupción del devastador.
+- Ganchos Parte 2 Economy: coste de entrada configurable (hoy 0) y ledger de recompensas por perfil. Sin mercado en esta fase.
+- Ledger: `20261211-muse-timerush-rpg-fase3-01`.

@@ -13,7 +13,7 @@
 // ============================================================================
 
 export const RPG_CONFIG = Object.freeze({
-  version: 2,
+  version: 3,
 
   // --- Equipamiento ---------------------------------------------------------
   slots: ['casco', 'armadura', 'espada', 'botas'],
@@ -227,6 +227,94 @@ export const RPG_CONFIG = Object.freeze({
     resurrectHpFrac: 0.35,
     standaloneGold: [5, 15],
     standaloneMaxPerDay: 12,
+  },
+
+  // --- Especialización sin clases fijas (Fase 3) -------------------------------
+  // Derivada del equipamiento/atributos puestos; cambiar de equipo la cambia.
+  specialization: {
+    roles: ['tanque', 'curador', 'atacante', 'protector', 'soporte'],
+    names: {
+      tanque: 'Tanque', curador: 'Curador', atacante: 'Atacante',
+      protector: 'Protector', soporte: 'Soporte',
+    },
+    icons: { tanque: '🧱', curador: '💚', atacante: '⚔️', protector: '🛡️', soporte: '🌟' },
+    desc: {
+      tanque: 'Resistes daño y el jefe te mira a ti antes que a tus aliados.',
+      curador: 'Tus curaciones de equipo pegan mucho más fuerte.',
+      atacante: 'Tus golpes de equipo hacen más daño.',
+      protector: 'Tus escudos sobre aliados aguantan más.',
+      soporte: 'Curas, revives aliados caídos y potencias al grupo.',
+    },
+    // Multiplicadores de rol en combate de equipo/mazmorra.
+    bonus: {
+      tanque: { damageTaken: 0.82, damage: 0.95, heal: 1, shield: 1.1 },
+      curador: { damageTaken: 1, damage: 0.9, heal: 1.45, shield: 1 },
+      atacante: { damageTaken: 1.05, damage: 1.28, heal: 0.9, shield: 0.9 },
+      protector: { damageTaken: 0.92, damage: 0.95, heal: 1, shield: 1.5 },
+      soporte: { damageTaken: 1, damage: 0.95, heal: 1.2, shield: 1.15 },
+    },
+  },
+
+  // --- Cooperativo: equipos y mazmorras (Fase 3) --------------------------------
+  coop: {
+    formats: [2, 3],              // 2v2 y 3v3 (arquitectura lista para más)
+    maxParty: 3,                  // grupo de mazmorra
+    roomTtlMs: 45 * 60 * 1000,    // salas en memoria con caducidad
+    maxRooms: 200,
+    baseHp: 1000,
+    hitDamage: [55, 85],
+    healAmount: [70, 110],
+    shieldAmount: [60, 95],
+    reviveHpFrac: 0.35,           // soporte/curador pueden revivir caídos
+    errorSelfDamage: 30,          // fallar el ejercicio duele un poco
+    coordinatedBonus: 0.15,       // atacar el mismo objetivo que un aliado: +15%
+    botAccuracy: { tito: 0.55, vecina: 0.7, leyenda: 0.85 },
+    botNames: ['Tito', 'La Vecina', 'KELO-BOT', 'Doña Rosa', 'El Primo', 'La Jefa'],
+    teamRewards: { winGold: [40, 80], loseGold: [15, 30] },
+    // Gancho Parte 2 (Economy & Mastery): coste de entrada a mazmorra en
+    // recursos, configurable. Hoy 0 = gratis; el motor económico futuro
+    // podrá cobrar oro/unidades de palabra sin tocar este motor.
+    dungeonEntryCost: { gold: 0, wordUnits: {} },
+    dungeons: {
+      subway: {
+        name: 'La Profundidad del Subway', icon: '🚇',
+        desc: 'Tres andenes bajo la ciudad. El tren que nadie aborda.',
+        bossHp: 1600, bossDamage: [55, 85], partyHpScale: 0.35,
+        rewards: { gold: [120, 220], stoneChance: 0.8, exclusiveChance: 0.35 },
+      },
+      bodega: {
+        name: 'La Bodega Infinita', icon: '🏪',
+        desc: 'Pasillos que no terminan y un cajero que nunca duerme.',
+        bossHp: 2400, bossDamage: [70, 105], partyHpScale: 0.35,
+        rewards: { gold: [180, 320], stoneChance: 0.9, exclusiveChance: 0.5 },
+      },
+      torre: {
+        name: 'La Torre de Enero', icon: '🌨️',
+        desc: 'La tormenta tiene casa. Sube con tu grupo y apágala.',
+        bossHp: 3400, bossDamage: [85, 130], partyHpScale: 0.35,
+        rewards: { gold: [260, 460], stoneChance: 1, exclusiveChance: 0.7 },
+      },
+    },
+    // Fases del jefe de mazmorra: al cruzar cada fracción, sube su daño y
+    // puede lanzar el ataque devastador cooperativo.
+    bossPhases: [0.66, 0.33],
+    bossPhaseDamageUp: 0.25,
+    bossAttackEveryAnswers: 3,    // el jefe responde cada N respuestas del grupo
+    // QTE cooperativos.
+    coopQte: {
+      trapChance: 0.16,           // tras un ataque del jefe: atrapa a un aliado
+      rescueNeeded: 2,            // aciertos de compañeros para liberarlo
+      interruptNeeded: 2,         // aciertos del grupo para interrumpir devastador
+      attempts: 4,                // intentos del grupo antes de que ocurra
+      devastadorDamageFrac: 0.28, // daño a todo el grupo si no se interrumpe
+      trapDamage: 90,             // daño al atrapado si no lo rescatan
+    },
+    // Equipamiento exclusivo de mazmorra: calidades mejores que un cofre,
+    // sigue sin poder comprarse jamás.
+    exclusiveQualityOdds: {
+      comun: 0.15, poco_comun: 0.3, raro: 0.3,
+      epico: 0.16, legendario: 0.07, mitico: 0.02,
+    },
   },
 
   limits: {

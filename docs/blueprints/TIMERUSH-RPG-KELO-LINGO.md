@@ -95,3 +95,34 @@ clasificaciones.
 - Motor `src/rpg/boss.mjs`, rutas `/rpg-api/board*`, `/rpg-api/boss*`,
   `/rpg-api/qte*`; cliente `site/rpg/board.mjs` + `boss-ui.mjs` + `fase2.css`.
   Tests `tests/rpg-fase2.test.mjs`.
+
+## Fase 3 implementada (2026-12-11, orden permanente + autorización de ejecución local)
+- PvP en equipo 2v2/3v3 (arquitectura lista para más formatos) en variante
+  normal en igualdad y Coliseo con equipamiento/atributos/maestría dentro
+  del techo +40%: sala por código de invitación, selección de objetivos,
+  atacar/curar/proteger/defender/revivir resolviendo ejercicios de inglés,
+  ataque coordinado al mismo objetivo con bonus, bots que rellenan huecos
+  y responden solos. Servidor autoritativo; 1v1 y Combat V4.1 intactos.
+- Mazmorras cooperativas (grupo de 3): 3 jefes con mucha vida escalada al
+  grupo, 3 fases con daño creciente, ataque al tanque preferente;
+  recompensas servidor oro/piedra/equipamiento exclusivo de mazmorra
+  (nunca comprable).
+- Especialización sin clases fijas derivada de equipamiento/atributos
+  (Tanque/Curador/Atacante/Protector/Soporte), visible en personaje y
+  sala, con multiplicadores de rol; cambiar de equipo cambia el rol.
+- QTE cooperativos: el jefe atrapa a un compañero y el grupo lo libera
+  acertando; al cambiar de fase carga un ataque devastador que el grupo
+  interrumpe acertando (si no, daño a todo el grupo).
+- Motor `src/rpg/coop.mjs`, rutas `/rpg-api/coop*`, cliente
+  `site/rpg/coop-ui.mjs` + `fase3.css`, pestaña Equipo, cache-bust `rpg3`.
+  Números en `config.specialization/coop`.
+- Ganchos Parte 2 (Economy & Mastery): coste de entrada a mazmorra
+  configurable (`config.coop.dungeonEntryCost`, hoy 0 = gratis) y ledger
+  de recompensas por perfil (`rewardsLedger`) reutilizable por el motor
+  económico futuro. Mercado/producción de palabras NO en esta fase.
+- Límites honestos: salas en memoria con polling y TTL 45 min (reinicio
+  del servidor las pierde); persistencia de perfiles sigue pendiente de
+  la migración Supabase de Fase 1 (`persistent:false` declarado).
+- Tests `tests/rpg-fase3.test.mjs` + DOM real Chromium 390×844.
+Pendiente de fases siguientes: sociedad/economía (clanes con poder por
+maestría, realeza, clasificaciones, guerra preparada) y Parte 2 Economy.

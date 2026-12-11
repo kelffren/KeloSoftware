@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-rpg-fase3-01",
+  "seq": 2,
+  "time": "2026-12-11T18:49:43Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "53b40d7d1fdef9ecca13d8dba31313661b174d50edcfeb65440291c699d2b497",
+  "branch": "agent/muse/timerush-rpg-fase3-01",
+  "base": "c523427a9c0a6063f28efe85c4ce83d8186867b7",
+  "summary": "Fase 3 RPG cooperativa implementada: 2v2/3v3 normal y Coliseo (techo +40%) con código de invitación, objetivos, curar/proteger/revivir por ejercicio, ataque coordinado y bots; mazmorras de grupo con 3 jefes de 3 fases y equipamiento exclusivo; especialización por equipamiento sin clases fijas; QTE cooperativos de rescate e interrupción. Ganchos Parte 2: coste de entrada configurable (hoy 0) y ledger de recompensas. Límites: salas en memoria con polling/TTL; persistent:false sin migración Supabase.",
+  "paths": [
+    "src/rpg/config.mjs",
+    "src/rpg/engine.mjs",
+    "src/rpg/coop.mjs",
+    "src/rpg/http.mjs",
+    "site/rpg/index.html",
+    "site/rpg/rpg.mjs",
+    "site/rpg/coop-ui.mjs",
+    "site/rpg/fase3.css",
+    "tests/rpg-fase3.test.mjs",
+    ".github/workflows/inbox-ci.yml",
+    "docs/blueprints/TIMERUSH-RPG-KELO-LINGO.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-rpg-fase3-01/"
+  ],
+  "changes": [
+    "Motor coop.mjs servidor-autoritativo",
+    "Rutas /rpg-api/coop*",
+    "Pestaña Equipo + cache-bust rpg3",
+    "Especialización en perfil y sala"
+  ],
+  "undone": [],
+  "tests": [
+    "node --test tests/rpg-fase3.test.mjs tests/rpg.test.mjs tests/rpg-fase2.test.mjs: 35/35",
+    "QA DOM real Chromium 390x844 con API real local: 12/12, sin scroll horizontal, capturas revisadas"
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-rpg-fase2-01"
+  ],
+  "next": "PR, merge y verificación post-merge; deploy Render por el agente principal con el commit exacto."
+}
