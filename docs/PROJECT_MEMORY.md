@@ -819,6 +819,12 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Próximo paso: merge PR #238, verificar Pages y veredicto del fundador en iPhone.
 
 
+## 2026-12-11 — KELO Library: caché Safari iOS ocultaba el rediseño editorial (Muse)
+- Síntoma: el fundador no veía los cambios en su iPhone aunque Pages ya servía `kelo-library-editorial-1` (PR #247) y sin apple-3. Causa raíz: `site/kelobiblioteca/index.html` importaba `./entrega.mjs` sin query de versión, así que el `?v=editorial1` de la URL no rompía la caché del JS en Safari iOS.
+- Corrección: importación versionada `./entrega.mjs?v=editorial1`, coherente con el marcador. `entrega.mjs` solo importa `../core/seller-config.js`, que no cambió en el PR #247, así que no se versiona. Sin cambios de diseño, copy ni lógica; coste $0, acceso gratuito intacto (constitucional).
+- Regla para próximos rediseños de esta pantalla: subir la query del import junto con el marcador, o Safari seguirá sirviendo el JS anterior.
+- Próximo paso: merge, verificar Pages sirviendo la importación versionada y enlace fresco `?v=editorial2` para el iPhone del fundador.
+
 ## 2026-12-11 — KELO Library: rediseño editorial de la entrega (Muse)
 - Especificación completa del fundador (00:02 ET) sustituye la dirección apple-3 (tarjeta oscura/respiración/brillos): sistema claro cálido #F8F7F4, verde institucional #174C39 estratégico, serif editorial (Cormorant Garamond ya cargada) + Inter, progreso Registro→Comunidad→Descarga, portada original 220px, botón sólido 56px «Unirme a la comunidad», descarga gris cálida con candado, sin animaciones infinitas. Marcador `kelo-library-editorial-1`, solo UI en `site/kelobiblioteca/entrega.mjs`.
 - Honestidad del mecanismo: no hay verificación de membresía de WhatsApp; el desbloqueo real sigue siendo tocar unirse y volver (sessionStorage) y el copy lo explica sin simular comprobación. Fila «Tu registro se ha completado» solo cuando el registro se guardó (backend o Supabase; no en cola local ni enlace de correo).
