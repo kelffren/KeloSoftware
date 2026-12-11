@@ -377,8 +377,9 @@ function enhance(root) {
       const up = prices[prices.length - 1] >= prices[0];
       const svg = document.createElement('div');
       svg.innerHTML = `<svg class="k-spark" viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points="${pts}" fill="none" stroke="${up ? '#0E6B4A' : '#A31E3C'}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-        <polyline points="0,64 ${pts} 340,64" fill="${up ? 'rgba(14,107,74,.18)' : 'rgba(163,30,60,.16)'}" stroke="none"/></svg>`;
+        <g stroke="rgba(90,58,20,.35)" stroke-width="1" stroke-dasharray="3 4"><line x1="2" y1="18" x2="338" y2="18"/><line x1="2" y1="38" x2="338" y2="38"/><line x1="2" y1="56" x2="338" y2="56"/></g>
+        <polyline points="0,64 ${pts} 340,64" fill="${up ? 'rgba(122,78,12,.20)' : 'rgba(122,30,44,.18)'}" stroke="none"/>
+        <polyline points="${pts}" fill="none" stroke="${up ? '#4A2E0C' : '#6E1428'}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
       wordCard.insertBefore(svg.firstChild, quote);
     }
     const qtys = $$('.f4-book-row', wordCard).map((r) => Number(r.textContent.match(/×\s*(\d+)/)?.[1] || 0));
@@ -959,19 +960,21 @@ function paintHud() {
       <img class="k-hud-art" src="./assets/r8/ambiental/hud/hud-medallon-completo.webp" alt="" aria-hidden="true">
       <span class="k-hud-fill hp" style="width:${lifePct * 0.345}%"></span>
       <span class="k-hud-fill xp" style="width:${auraPct * 0.345}%"></span>
+      <span class="k-hud-lab hp">Vida</span>
+      <span class="k-hud-lab xp">Poder</span>
       <span class="k-hud-num hp">${p.totals?.life || 0}</span>
       <span class="k-hud-num xp">${s.score || 0}${s.nextAt ? '/' + s.nextAt : ''}</span>
       <span class="k-hud-plate-name">${escH(p.name || 'Kelffren')}</span>
       <span class="k-hud-lvl">${s.rank || 1}</span>
     </div>
     <div class="k-hud-res">
-      <button type="button" class="k-hud-chip gold" data-kgo="tienda" aria-label="Tu oro, ir a la tienda"><img class="k-chip-art" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""><b>${p.gold ?? 0}</b></button>
-      <button type="button" class="k-hud-chip" data-kgo="mercado" data-kscroll="Mis palabras" aria-label="Unidades de palabra, ir al mercado"><img class="k-chip-art" src="./assets/r7/ui/iconos/palabra-aa.webp" alt=""><b>${p.economy?.totalUnits || 0}</b></button>
-      <button type="button" class="k-hud-chip" data-kgo="clan" aria-label="Piedras de clan, ir a tu clan"><img class="k-chip-art" src="./assets/r8/ui/iconos/recurso-esmeralda.webp" alt=""><b>${gemTotal}</b></button>
-      <button type="button" class="k-hud-chip" data-kgo="forja" aria-label="Piedras de forja, ir a la forja"><img class="k-chip-art" src="./assets/r7/ui/iconos/forja.webp" alt=""><b>${stones}</b></button>
+      <button type="button" class="k-hud-chip gold" data-kgo="tienda" aria-label="Tu oro, ir a la tienda"><img class="k-chip-art" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""><span class="k-chip-tx"><b>${p.gold ?? 0}</b><small>oro</small></span></button>
+      <button type="button" class="k-hud-chip" data-kgo="mercado" data-kscroll="Mis palabras" aria-label="Unidades de palabra, ir al mercado"><img class="k-chip-art" src="./assets/r7/ui/iconos/palabra-aa.webp" alt=""><span class="k-chip-tx"><b>${p.economy?.totalUnits || 0}</b><small>palabras</small></span></button>
+      <button type="button" class="k-hud-chip" data-kgo="clan" aria-label="Piedras de clan, ir a tu clan"><img class="k-chip-art" src="./assets/r8/ui/iconos/recurso-esmeralda.webp" alt=""><span class="k-chip-tx"><b>${gemTotal}</b><small>gemas</small></span></button>
+      <button type="button" class="k-hud-chip" data-kgo="forja" aria-label="Piedras de forja, ir a la forja"><img class="k-chip-art" src="./assets/r7/ui/iconos/forja.webp" alt=""><span class="k-chip-tx"><b>${stones}</b><small>piedras</small></span></button>
     </div>
     <button type="button" class="k-hud-bell" data-ksheet="avisos" aria-label="Avisos del juego${urgent ? `, ${urgent} importantes` : ''}">
-      ${icon('bell')}${urgent ? `<span class="k-badge">${urgent}</span>` : ''}</button>`;
+      ${icon('bell')}<span class="k-bell-lab">Avisos</span>${urgent ? `<span class="k-badge">${urgent}</span>` : ''}</button>`;
   const obj = deriveObjective();
   if (obj) {
     tracker.className = 'k-tracker tone-' + obj.tone;
@@ -1204,23 +1207,26 @@ function paintWorldHome() {
       }
       if (picked.length >= 5) break;
     }
+    const POI_ART = { capital: 'poi-corona', attacked: 'poi-subway', mine: 'poi-clan',
+      ally: 'poi-mercado', enemy: 'poi-bodega', free: 'poi-forja' };
     const pois = picked.map(([t, i]) => {
       const cls = t.mine ? 'mine' : t.ally ? 'ally' : t.ownerClanId ? 'enemy' : 'free';
       const attacked = t.mine && ((t.damageByClan || []).length || t.hpPct < 70);
-      const x = 18 + ((i % cols) + .5) / cols * 64;
-      const y = 30 + (Math.floor(i / cols) + .5) / rows * 48;
+      const art = t.capital ? POI_ART.capital : attacked ? POI_ART.attacked : POI_ART[cls];
+      const x = 16 + ((i % cols) + .5) / cols * 68;
+      const y = 26 + (Math.floor(i / cols) + .5) / rows * 52;
       return `<span class="k-poi ${cls}${attacked ? ' attacked' : ''}${t.capital ? ' capital' : ''}"
-        style="left:${x}%;top:${y}%"></span>`;
+        style="left:${x}%;top:${y}%"><img src="./assets/r10/minimapa/${art}.webp" alt="" aria-hidden="true"></span>`;
     }).join('');
     mini.innerHTML = `<button type="button" class="k-minimap-btn" data-kgo="mundo"
       aria-label="Abrir KELO World, mapa de territorios">
-      <img class="k-minimap-art" src="./assets/r8/ambiental/minimapa/minimapa-pergamino.webp" alt="" aria-hidden="true">
+      <img class="k-minimap-art" src="./assets/r10/minimapa/minimapa-terreno.webp" alt="" aria-hidden="true">
       <span class="k-minimap-zone">BRONX</span>${pois}
       <span class="k-minimap-open">Mapa</span></button>`;
   } else if (mini && !mini.innerHTML) {
     mini.innerHTML = `<button type="button" class="k-minimap-btn" data-kgo="mundo"
       aria-label="Abrir KELO World">
-      <img class="k-minimap-art" src="./assets/r8/ambiental/minimapa/minimapa-pergamino.webp" alt="" aria-hidden="true">
+      <img class="k-minimap-art" src="./assets/r10/minimapa/minimapa-terreno.webp" alt="" aria-hidden="true">
       <span class="k-minimap-zone">BRONX</span>
       <span class="k-minimap-open">Mapa</span></button>`;
     loadAgg();

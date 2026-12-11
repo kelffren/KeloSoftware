@@ -91,14 +91,15 @@ export async function screenMundo(ctx) {
   // SOLO en capital, asedio, bandera blanca y atacable; el resto, tinte
   // translúcido que deja ver la pintura NYC + frontera curva de doble filo,
   // sin icono por territorio. En zoom, medallón+barra-canal por territorio.
+  // R10: tinte translúcido sobre el terreno pintado; la ciudad se lee debajo.
   const FRONTIER_STYLE = {
-    propio: ['#12805C', .30, '#BFF5DC', '#06281B', '#F5B544'],
-    enemigo: ['#8E1E3C', .32, '#FFC4C4', '#2A060F', '#E5484D'],
-    aliado: ['#2B5EA8', .30, '#C4E2FF', '#081A33', '#7FB2E8'],
-    libre: ['#2B3A6E', .22, '#9FB0E8', '#0A1028', '#5A6FA8'],
-    capital: ['#12805C', .34, '#FFF0B8', '#2A1A02', '#FFD968'],
-    asedio: ['#B3540E', .38, '#FFE0B8', '#2A1002', '#FF8A2A'],
-    bandera: ['#8FA3B8', .28, '#FFFFFF', '#1A2433', '#DCE8F5'],
+    propio: ['#12805C', .24, '#BFF5DC', '#06281B', '#F5B544'],
+    enemigo: ['#8E1E3C', .24, '#FFC4C4', '#2A060F', '#E5484D'],
+    aliado: ['#2B5EA8', .24, '#C4E2FF', '#081A33', '#7FB2E8'],
+    libre: ['#2B3A6E', .09, '#9FB0E8', '#0A1028', '#5A6FA8'],
+    capital: ['#12805C', .28, '#FFF0B8', '#2A1A02', '#FFD968'],
+    asedio: ['#B3540E', .36, '#FFE0B8', '#2A1002', '#FF8A2A'],
+    bandera: ['#8FA3B8', .20, '#FFFFFF', '#1A2433', '#DCE8F5'],
   };
   const MEDALLION = { capital: 'medallon-capital-corona', asedio: 'medallon-asedio-espadas',
     bandera: 'medallon-bandera-blanca', propio: 'medallon-propio-escudo',
