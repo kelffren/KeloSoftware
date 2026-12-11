@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-lab-claridad-01",
+  "seq": 1,
+  "time": "2026-12-11T12:18:14Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-lab-claridad-01",
+  "base": "5e14b30b9b1afd46cb4138c47553243af808de5c",
+  "summary": "Rediseno de claridad de los experimentos del Combat Lab tras veredicto del fundador 2026-12-11 07:16 ET (capturas: Lee al Rival, Rompeguardia, Remontada, Estrategia): todos se ven iguales (tablero de parejas con iconos y numeros), no se entiende el sentido. Regla nueva: entenderse en 3 segundos sin instrucciones, cada mecanica verse/jugarse distinto o fusionarse/descartarse, primera jugada guiada, cero defectos visuales (base/base, texto cortado, scroll, iconos tapando letras).",
+  "paths": [
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-lab-claridad-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-lab-dock-01",
+    "20261211-muse-timerush-lab-experimentos-01"
+  ],
+  "next": "Auditar 10 experimentos + Estrategia con capturas, redisenar/fusionar/descartar, DOM real 390x844, PR merge Pages."
+}

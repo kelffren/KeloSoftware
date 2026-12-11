@@ -254,3 +254,27 @@ scroll). Cache-bust `combat7`.
 
 ## Dock giratorio del Laboratorio (2026-12-11, combat9)
 - Selector del Lab = dock giratorio reutilizando la rueda de la academia (`site/academy/navigation-wheel.mjs/.css`: centro recto grande, laterales girados rotateY, inercia e imán, cristal oscuro). Pestañas mínimas por grupo (🥊 Completo · ⭐ Base oficial · 🧪 Experimentos · 🧱 Clásicas); al centrar suena el nombre en inglés; tarjeta de detalle con qué entrena + botón «▶ Jugar esta mecánica»; tocar una lateral la centra; salir vuelve al dock en la misma posición.
+
+
+## Rediseño claridad del Laboratorio (2026-12-11, veredicto del fundador)
+
+El fundador jugó los 10 experimentos y dictaminó: «estas no las entiendo,
+¿qué sentido real tienen?» y «que sea una batalla natural, porque ¿cómo va
+a leer que hace 20 de fuego y eso, si simplemente quieres responder
+rápido?». Regla nueva: **velocidad primero, batalla natural** — sin números
+en tarjetas, sin iconos que exijan leyenda; el daño se siente al golpear.
+
+- **Fusionadas en 🥊 Batalla Natural** (una sola pelea): Rompeguardia +
+  Lee al Rival + Remontada Cargada + Estrategia e impacto. El rival se
+  cubre con escudo visible que se agrieta, carga un golpe grande que se ve
+  venir y se interrumpe acertando, queda expuesto tras fallar, y si vas
+  perdiendo ardes. Solo las parejas con marco de escudo rompen el escudo.
+- **Carga o Descarga** → dentro de 🎯 Frase Remate como batería visible.
+- **Pregunta y Respuesta** → fusionada en 🗣 La Voz del Rival.
+- Quedan 6 experimentos, cada uno con un verbo distinto: pelear, construir,
+  escuchar, vender (🛍 El Cliente Difícil), deslizar (📱 Swipe & Strike),
+  aplastar (🍬 Time Crush Parejas). Primera jugada guiada 👉 en todos.
+- Defectos corregidos: parejas ambiguas tipo base/base, texto cortado,
+  iconos tapando letras, números ≈ sin explicación, scroll en 390×844.
+- Enlaces viejos de ids fusionados redirigen a su fusión. PvP oficial y
+  base oficial intactos; solo cliente, sin deploy en Render.

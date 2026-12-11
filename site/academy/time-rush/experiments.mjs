@@ -1,39 +1,38 @@
-// KELO Time Rush · Laboratorio de mecánicas adictivas (TOP-10, 2026-12-11)
+// KELO Time Rush · Laboratorio de mecánicas adictivas (rediseño claridad 2026-12-11)
 // ============================================================================
-// Doctrina RETENCIÓN PRIMERO (docs/KELO-RETENCION-PRIMERO.md): experimentos
-// jugables en <10 s sin tutorial para la prueba de emoción del fundador y su
-// hermana. Nada de esto entra a la rotación PvP oficial. Todo toque suena en
-// inglés; rival IA que reacciona en vivo; reinicio y volver sin recargar.
-// Specs: catálogo de 50 mecánicas evaluadas, top-10 con cobertura de familias.
+// Veredicto del fundador tras jugarlos: «estas no las entiendo, ¿qué sentido
+// real tienen?» + «analiza las que son iguales y descártalas, las que son
+// iguales fusiónalas, y que tengan sentido natural: ¿cómo va a leer que hace
+// 20 de fuego si simplemente quieres responder rápido?».
+// Regla nueva: velocidad primero, batalla natural. Sin números en tarjetas,
+// sin iconos que exijan leyenda. Cada experimento tiene un VERBO distinto:
+// construir la frase, escuchar y responder, vender al cliente, deslizar,
+// aplastar en el tablero. Rompeguardia + Lee al Rival + Remontada Cargada +
+// Estrategia se fusionaron en UNA Batalla Natural (strategy.mjs); Carga o
+// Descarga vive dentro de Frase Remate como batería visible; Pregunta y
+// Respuesta se fusionó en La Voz del Rival. Nada entra al PvP oficial.
+// Todo toque suena en inglés. Primera jugada guiada con pulso 👉.
 // ============================================================================
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat9';
-import { strategyRng } from './strategy-engine.mjs?v=combat9';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat10';
+import { strategyRng } from './strategy-engine.mjs?v=combat10';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
 }[c]));
 
 export const EXPERIMENTS = Object.freeze([
-  { id: 'exp-frase-remate', n: 1, name: '🎯 Frase Remate', family: 'Frases',
-    idea: 'Corta segura o larga guardable: tú decides cuándo rematar.' },
-  { id: 'exp-carga-descarga', n: 2, name: '🔋 Carga o Descarga', family: 'Estrategia',
-    idea: 'Aguantar la carga a 100 duplica el remate… si no te la roban.' },
-  { id: 'exp-remontada', n: 3, name: '🔥 Remontada Cargada', family: 'Riesgo',
-    idea: 'Perdiendo aparecen objetivos ×3: remontar exige acertar lo difícil.' },
-  { id: 'exp-rompeguardia', n: 4, name: '🛡 Rompeguardia', family: 'Estrategia',
-    idea: 'Parejas con tipos y guardia rival: rompe y aprieta en la ventana.' },
-  { id: 'exp-lee-rival', n: 5, name: '👀 Lee al Rival', family: 'Estrategia',
-    idea: 'Cargando, en guardia o expuesto: cambia tu objetivo según su estado.' },
-  { id: 'exp-voz-rival', n: 6, name: '🗣 La Voz del Rival', family: 'Audio',
-    idea: 'El rival habla en inglés; responde la réplica que sigue la conversa.' },
-  { id: 'exp-cliente', n: 7, name: '🛍 El Cliente Difícil', family: 'Frases',
-    idea: 'Vende en inglés antes de que el cliente pierda la paciencia.' },
-  { id: 'exp-pregunta', n: 8, name: '💬 Pregunta y Respuesta', family: 'Frases',
-    idea: 'Diálogo de 8 turnos: la respuesta en contexto avanza la historia.' },
-  { id: 'exp-swipe', n: 9, name: '📱 Swipe & Strike', family: 'Scroll infinito',
-    idea: 'Feed infinito: desliza si la traducción es real, descarta la trampa.' },
-  { id: 'exp-crush', n: 10, name: '🍬 Time Crush Parejas', family: 'Match',
-    idea: 'Match-3 EN/ES: alinea parejas, explota y busca la cascada grande.' },
+  { id: 'exp-batalla-natural', name: '🥊 Batalla Natural', family: 'Pelea',
+    goal: 'Pelea de verdad: si se cubre, rompe su escudo; si carga, interrúmpelo.' },
+  { id: 'exp-frase-remate', name: '🎯 Frase Remate', family: 'Construir',
+    goal: 'Arma la frase en inglés y remata. La larga pega el doble.' },
+  { id: 'exp-voz-rival', name: '🗣 La Voz del Rival', family: 'Escuchar',
+    goal: 'Escúchalo en inglés y respóndele. Cada respuesta es un golpe.' },
+  { id: 'exp-cliente', name: '🛍 El Cliente Difícil', family: 'Vender',
+    goal: 'Vende en inglés antes de que se canse y se vaya.' },
+  { id: 'exp-swipe', name: '📱 Swipe & Strike', family: 'Deslizar',
+    goal: '¿Es verdad? Desliza. ¿Es trampa? Descártala. Sin parar.' },
+  { id: 'exp-crush', name: '🍬 Time Crush Parejas', family: 'Aplastar',
+    goal: 'Junta 3 fichas de la misma palabra y explótalas.' },
 ]);
 
 const VOZ = [
@@ -126,10 +125,17 @@ const HISTORIA = [
     ['Again is a river.', 0], ['You are a barbecue.', 0]] },
 ];
 
+
+const norm = (s) => String(s ?? '').trim().toLowerCase();
+
 export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = {}) {
-  const meta = EXPERIMENTS.find((e) => e.id === id) ?? EXPERIMENTS[0];
+  const meta = EXPERIMENTS.find((e) => e.id === id) ?? EXPERIMENTS[1];
   const index = buildSpeakIndex(corpus);
-  const words = (corpus.words ?? []).filter((w) => w.en && w.es && w.audio);
+  // Palabras limpias: sin etiquetas idénticas EN=ES (base/base), sin texto
+  // largo con paréntesis/barras que se corte en la tarjeta.
+  const words = (corpus.words ?? []).filter((w) => w.en && w.es && w.audio
+    && norm(w.en) !== norm(w.es) && w.en.length <= 12 && w.es.length <= 15
+    && !/[()/]/.test(w.es) && !/[()/]/.test(w.en));
   const builds = (corpus.curated?.builds ?? []).filter((b) => b.en && b.es);
   const rng = strategyRng(Math.floor(Math.random() * 2 ** 31));
   const pick = (l) => l[Math.floor(rng() * l.length)];
@@ -142,22 +148,22 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
   };
   const soundOn = () => !isSoundEnabled || isSoundEnabled();
 
-  // Estado común: pelea viva contra IA que reacciona.
   const S = {
-    hp: 1000, rivalHp: 1000, combo: 0, energy: 0, guard: 100,
-    patience: 100, turn: 0, done: false, explain: meta.idea,
-    state: 'open', stateUntil: 0,
+    hp: 1000, rivalHp: 1000, combo: 0, energy: 0,
+    patience: 100, sales: 0, turn: 0, done: false, guided: true,
+    feedback: '', pop: 0,
   };
-  if (id === 'exp-remontada') { S.hp = 620; S.rivalHp = 950; }
   let destroyed = false;
   let selected = null;
-  let board = [];
   let missions = [];
   let bank = [];
   let card = null;
   let grid = [];
   let crushWords = [];
   let since = performance.now();
+  // Conversación fusionada: rival (VOZ) + vecina (HISTORIA), un solo juego.
+  const CONVERSA = shuffle([...VOZ.map((t) => ({ ...t, who: 'Rival', face: '🥊' })),
+    ...HISTORIA.map((t) => ({ ...t, who: 'Maria', face: '👩' }))]).slice(0, 10);
 
   function speak(text, lang) {
     if (!soundOn() || !text) return;
@@ -182,34 +188,21 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
 
   function damage(amount, label) {
     const dmg = Math.min(S.rivalHp, Math.round(amount));
-    S.rivalHp -= dmg; S.combo++;
-    S.energy = Math.min(100, S.energy + 12);
-    S.explain = `💥 −${dmg} ${label}`;
+    S.rivalHp -= dmg; S.combo++; S.pop = dmg; S.guided = false;
+    S.feedback = `💥 ${label}`;
     onEvent?.({ type: 'COMBAT_HIT', mechanic: id, damage: dmg, combo: S.combo });
-    if (S.rivalHp <= 0) { S.done = true; S.explain = '🏆 ¡KO! ¿Te emocionó? Prueba otro o revancha con ↻.'; }
+    if (S.rivalHp <= 0) { S.done = true; S.feedback = '🏆 ¡KO! ¿Te emocionó? Revancha con ↻.'; }
     since = performance.now();
   }
-  function miss(label = 'Fallo: combo a cero, el rival aprieta.') {
-    S.combo = 0; S.explain = `✖ ${label}`;
-    if (id === 'exp-carga-descarga') S.energy = Math.max(0, S.energy - 25);
+  function miss(label) {
+    S.combo = 0; S.pop = 0;
+    S.feedback = `✖ ${label}`;
     if (id === 'exp-cliente') S.patience = Math.max(0, S.patience - 18);
   }
 
-  // --- Generadores -----------------------------------------------------------
-  function pairCards(types) {
-    const used = new Set(); const out = [];
-    for (const type of types) {
-      let w = pick(words);
-      for (let i = 0; i < 40 && (used.has(w.en) || used.has(w.es)); i++) w = pick(words);
-      used.add(w.en); used.add(w.es);
-      const pair = `p${Math.floor(rng() * 1e9)}`;
-      out.push({ uid: `${pair}a`, pair, type, text: w.en, lang: 'en', zone: w.zone },
-        { uid: `${pair}b`, pair, type, text: w.es, lang: 'es', zone: w.zone });
-    }
-    return shuffle(out);
-  }
-  function comboMissions(shortLen = 4) {
-    const short = builds.filter((b) => b.en.split(/\s+/).length <= shortLen);
+  // --- Frase Remate (con la carga dentro, visible como batería) -------------
+  function comboMissions() {
+    const short = builds.filter((b) => b.en.split(/\s+/).length <= 4);
     const long = builds.filter((b) => b.en.split(/\s+/).length >= 5);
     const mk = (b, kind) => ({ prompt: b.es, words: b.en.split(/\s+/), built: [], kind });
     missions = [mk(pick(short.length ? short : builds), 'short'),
@@ -222,254 +215,212 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
       .filter((w) => !needed.includes(w)).slice(0, Math.max(0, 12 - needed.length));
     bank = shuffle([...needed, ...extra]).map((text, i) => ({ uid: `w${i}`, text, used: false }));
   }
+  function fraseHtml() {
+    const guideWord = S.guided ? missions[0]?.words[0] : null;
+    let guidedUsed = false;
+    const full = S.energy >= 100;
+    return `<div class="st-battery${full ? ' is-full' : ''}" aria-label="Energía del remate">
+        <span>🔋</span><div class="st-battery-bar"><i style="width:${S.energy}%"></i></div>
+        <b>${full ? '¡REMATE DOBLE LISTO!' : 'Arma frases y carga tu remate'}</b></div>
+    <div class="st-missions">${missions.map((m) => `
+      <div class="st-mission st-mission-${m.kind}">
+        <span class="st-mission-tag">${m.kind === 'long' ? '💥 Frase larga · remate doble' : '⚡ Frase corta · rápida'}</span>
+        <span class="st-mission-es">${esc(m.prompt)}</span>
+        <b class="st-mission-built">${esc(m.built.join(' '))}${m.built.length ? ' ' : ''}${'___ '.repeat(m.words.length - m.built.length).trim()}</b>
+      </div>`).join('')}</div>
+    <div class="st-grid">${bank.filter((w) => !w.used).map((w) => {
+      const guide = guideWord && w.text === guideWord && !guidedUsed;
+      if (guide) guidedUsed = true;
+      return `<button type="button" class="st-card${guide ? ' st-guide' : ''}" data-word="${esc(w.uid)}">
+        ${guide ? '<span class="st-guide-hand">👉</span>' : ''}${esc(w.text)}</button>`;
+    }).join('')}</div>`;
+  }
+
+  // --- Diálogo: escuchar / vender --------------------------------------------
+  function dialogueTurn() {
+    if (id === 'exp-cliente') {
+      const c = CLIENTES[Math.floor(S.turn / 3) % CLIENTES.length];
+      return { ...c.turns[S.turn % 3], who: c.name, face: c.face };
+    }
+    return CONVERSA[S.turn % CONVERSA.length];
+  }
+  function dialogueHtml() {
+    const turn = dialogueTurn();
+    const patienceFace = S.patience > 60 ? '😊' : S.patience > 30 ? '😐' : '😡';
+    const scene = id === 'exp-cliente'
+      ? `<div class="st-scene"><span class="st-scene-face">${turn.face}</span>
+           <div class="st-scene-info"><b>${esc(turn.who)} quiere comprar</b>
+           <div class="st-patience"><i style="width:${S.patience}%"></i></div>
+           <small>${patienceFace} Paciencia · 💵 Ventas ${S.sales}/3</small></div></div>`
+      : `<div class="st-scene"><span class="st-scene-face">${turn.face}</span>
+           <div class="st-scene-info"><b>${esc(turn.who)} te habla en inglés</b>
+           <small>👂 Escúchalo y respóndele · ${S.turn + 1}/10</small></div></div>`;
+    let guidedUsed = false;
+    return `${scene}
+    <button type="button" class="st-bubble st-bubble-rival${S.guided ? ' st-guide' : ''}" data-say>
+      ${S.guided ? '<span class="st-guide-hand">👉</span>' : ''}🔊 “${esc(turn.say)}”</button>
+    <div class="st-options">${shuffle(turn.opts.map(([t, v]) => ({ t, v }))).map((o) => {
+      const guide = S.guided && o.v > 0 && !guidedUsed;
+      if (guide) guidedUsed = true;
+      return `<button type="button" class="st-card st-option st-bubble-me${guide ? ' st-guide' : ''}"
+        data-option="${esc(o.t)}" data-value="${o.v}">${guide ? '<span class="st-guide-hand">👉</span>' : ''}${esc(o.t)}</button>`;
+    }).join('')}</div>`;
+  }
+
+  // --- Swipe ------------------------------------------------------------------
   function swipeCard() {
     const w = pick(words);
     const trap = rng() < 0.35;
-    const shown = trap ? pick(words.filter((x) => x.es !== w.es)).es : w.es;
+    const shown = trap ? pick(words.filter((x) => norm(x.es) !== norm(w.es))).es : w.es;
     card = { word: w, shown, trap };
     since = performance.now();
     speak(w.en, 'en');
   }
-  function crushSetup() {
-    crushWords = shuffle(words).slice(0, 6);
-    grid = [];
-    for (let i = 0; i < 36; i++) {
-      let pair = Math.floor(rng() * 6);
-      // Sin triples iniciales: la primera explosión la buscas tú.
-      for (let t = 0; t < 20; t++) {
-        const left = i % 6 >= 2 && grid[i - 1]?.pair === pair && grid[i - 2]?.pair === pair;
-        const up = i >= 12 && grid[i - 6]?.pair === pair && grid[i - 12]?.pair === pair;
-        if (!left && !up) break;
-        pair = Math.floor(rng() * 6);
-      }
-      const lang = rng() < 0.5 ? 'en' : 'es';
-      grid.push({ pair, lang, text: crushWords[pair][lang] });
-    }
-  }
-  function setup() {
-    selected = null; S.turn = 0;
-    if (id === 'exp-frase-remate' || id === 'exp-carga-descarga') comboMissions();
-    else if (id === 'exp-remontada') {
-      board = pairCards(['comeback', 'comeback', 'fast', 'fast', 'heavy', 'heal']);
-    } else if (id === 'exp-rompeguardia' || id === 'exp-lee-rival') {
-      board = pairCards(['fast', 'fast', 'heavy', 'breaker', 'heal', 'burn']);
-    } else if (id === 'exp-swipe') swipeCard();
-    else if (id === 'exp-crush') crushSetup();
-    since = performance.now();
+  function swipeHtml() {
+    return `<div class="st-swipe-card" data-swipe>
+        <b>${esc(card.word.en)}</b>
+        ${card.word.phonetic ? `<span class="st-phonetic">${esc(card.word.phonetic)}</span>` : ''}
+        <span class="st-swipe-eq">= ${esc(card.shown)} ?</span>
+        <small>↑ desliza si es verdad · ↓ si es trampa</small>
+      </div>
+      <div class="st-yesno">
+        <button type="button" class="st-card st-no${S.guided && card.trap ? ' st-guide' : ''}" data-verdict="trap">${S.guided && card.trap ? '👉 ' : ''}✖ Es trampa</button>
+        <button type="button" class="st-card st-yes${S.guided && !card.trap ? ' st-guide' : ''}" data-verdict="real">${S.guided && !card.trap ? '👉 ' : ''}✔ Es verdad</button>
+      </div>`;
   }
 
-  // --- Tableros ---------------------------------------------------------------
-  const TYPE_ICON = { fast: '⚡', heavy: '💥', breaker: '🛡', heal: '❤️', burn: '🔥', comeback: '🔥' };
-  const TYPE_DMG = { fast: 30, heavy: 55, breaker: 18, heal: 20, burn: 24, comeback: 90 };
-  function pairsHtml() {
-    return `<div class="st-grid">${board.map((c) => `
-      <button type="button" class="st-card st-type-${c.type === 'comeback' ? 'burn' : c.type}${selected?.uid === c.uid ? ' st-selected' : ''}"
-        data-uid="${esc(c.uid)}" data-pair="${esc(c.pair)}" data-type="${c.type}" data-lang="${c.lang}">
-        <span class="st-badge">${TYPE_ICON[c.type] ?? ''}</span>${esc(c.text)}
-        <span class="st-potential">≈${S.guard > 0 && c.type !== 'breaker' && id === 'exp-rompeguardia'
-          ? Math.round(TYPE_DMG[c.type] / 2) : TYPE_DMG[c.type]}</span>
-      </button>`).join('')}</div>`;
+  // --- Crush ------------------------------------------------------------------
+  function crushSetup() {
+    const short = words.filter((w) => w.en.length <= 7 && w.es.length <= 8);
+    crushWords = shuffle(short.length >= 6 ? short : words).slice(0, 6);
+    for (let attempt = 0; attempt < 60; attempt++) {
+      grid = [];
+      for (let i = 0; i < 36; i++) {
+        let pair = Math.floor(rng() * 6);
+        for (let t = 0; t < 20; t++) {
+          const left = i % 6 >= 2 && grid[i - 1]?.pair === pair && grid[i - 2]?.pair === pair;
+          const up = i >= 12 && grid[i - 6]?.pair === pair && grid[i - 12]?.pair === pair;
+          if (!left && !up) break;
+          pair = Math.floor(rng() * 6);
+        }
+        const lang = rng() < 0.5 ? 'en' : 'es';
+        grid.push({ pair, lang, text: crushWords[pair][lang] });
+      }
+      if (crushGuideSwap()) return; // siempre hay una jugada que enseñar
+    }
   }
-  function comboHtml() {
-    const finisher = (m) => id === 'exp-carga-descarga'
-      ? (S.energy >= 100 ? 128 : S.energy >= 50 ? 64 : 40)
-      : (m.kind === 'long' ? 90 : 40);
-    return `<div class="st-missions">${missions.map((m, i) => `
-      <button type="button" class="st-mission" data-mission="${i}">
-        <span>${m.kind === 'long' ? '💥' : '⚡'} ${esc(m.prompt)}
-          <span class="st-potential">remate ≈${finisher(m)}</span></span>
-        <b>${esc(m.built.join(' ') || '…')} ${'___ '.repeat(m.words.length - m.built.length)}</b>
-      </button>`).join('')}</div>
-    <div class="st-grid">${bank.filter((w) => !w.used).map((w) => `
-      <button type="button" class="st-card" data-word="${esc(w.uid)}">${esc(w.text)}</button>`).join('')}</div>`;
+  function crushMatches(g = grid) {
+    const hit = new Set();
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+      const i = r * 6 + c;
+      if (g[i] && g[i + 1] && g[i + 2] && g[i].pair === g[i + 1].pair && g[i].pair === g[i + 2].pair) {
+        hit.add(i); hit.add(i + 1); hit.add(i + 2);
+      }
+    }
+    for (let c = 0; c < 6; c++) for (let r = 0; r < 4; r++) {
+      const i = r * 6 + c;
+      if (g[i] && g[i + 6] && g[i + 12] && g[i].pair === g[i + 6].pair && g[i].pair === g[i + 12].pair) {
+        hit.add(i); hit.add(i + 6); hit.add(i + 12);
+      }
+    }
+    return hit;
   }
-  function dialogueHtml(turn, speaker, face) {
-    return `<div class="st-trans">
-      <button type="button" class="st-trans-word" data-say>${face} ${esc(speaker)}</button>
-      <p class="st-prompt">“${esc(turn.say)}”</p></div>
-    <div class="st-options">${shuffle(turn.opts.map(([t, v]) => ({ t, v }))).map((o) => `
-      <button type="button" class="st-card st-option" data-option="${esc(o.t)}" data-value="${o.v}">${esc(o.t)}</button>`).join('')}</div>`;
+  function crushGuideSwap() {
+    for (let i = 0; i < 36; i++) {
+      for (const j of [i + 1, i + 6]) {
+        if (j >= 36 || (j === i + 1 && Math.floor(i / 6) !== Math.floor(j / 6))) continue;
+        const g = [...grid]; [g[i], g[j]] = [g[j], g[i]];
+        if (crushMatches(g).size) return [i, j];
+      }
+    }
+    return null;
   }
+  function crushHtml() {
+    const guide = S.guided ? crushGuideSwap() : null;
+    return `<div class="st-crush-legend">${crushWords.map((w, i) =>
+      `<span class="st-pair-${i}">${esc(w.en)} = ${esc(w.es)}</span>`).join('')}</div>
+    <div class="st-crush">${grid.map((c, i) => `
+      <button type="button" class="st-crush-cell st-pair-${c.pair}${selected === i ? ' st-selected' : ''}${guide?.includes(i) ? ' st-guide' : ''}"
+        data-cell="${i}">${guide?.includes(i) ? '<span class="st-guide-hand">👉</span>' : ''}${esc(c.text)}</button>`).join('')}</div>`;
+  }
+
   function boardHtml() {
     switch (id) {
-      case 'exp-frase-remate': return `<p class="st-prompt">🎯 Corta remata 40 · larga 90 guardable. Cambia de frase cuando quieras.</p>${comboHtml()}`;
-      case 'exp-carga-descarga': return `<p class="st-prompt">🔋 Carga ${Math.floor(S.energy)}/100 — a 50 remate 64, a 100 remate 128. Fallar te roba 25.</p>${comboHtml()}`;
-      case 'exp-remontada': return `<p class="st-prompt">🔥 Vas perdiendo: los objetivos 🔥 pegan ×3 hasta empatar.</p>${pairsHtml()}`;
-      case 'exp-rompeguardia': return `<p class="st-prompt">🛡 Guardia rival ${Math.ceil(S.guard)}/100 — con guardia tu daño se parte; rómpela y aprieta.</p>${pairsHtml()}`;
-      case 'exp-lee-rival': return `<p class="st-prompt">👀 Lee su estado y elige el objetivo que lo contrarresta.</p>${pairsHtml()}`;
-      case 'exp-voz-rival': {
-        const turn = VOZ[S.turn % VOZ.length];
-        return `<p class="st-prompt">🗣 Intercambio ${S.turn + 1}/10 — toca al rival para repetir.</p>`
-          + dialogueHtml(turn, 'Rival', '🥊');
-      }
-      case 'exp-cliente': {
-        const c = CLIENTES[Math.floor(S.turn / 3) % CLIENTES.length];
-        const turn = c.turns[S.turn % 3];
-        return `<p class="st-prompt">🛍 ${esc(c.name)} · paciencia ${Math.ceil(S.patience)}/100 · cliente ${Math.floor(S.turn / 3) + 1}/3</p>`
-          + dialogueHtml(turn, c.name, c.face);
-      }
-      case 'exp-pregunta': {
-        const turn = HISTORIA[S.turn % HISTORIA.length];
-        return `<p class="st-prompt">💬 Turno ${S.turn + 1}/8 con Maria, tu vecina.</p>`
-          + dialogueHtml(turn, 'Maria', '👩');
-      }
-      case 'exp-swipe': return `<p class="st-prompt">📱 ¿Traducción real o trampa? Desliza ↑ real · ↓ trampa.</p>
-        <div class="st-swipe-card" data-swipe>
-          <b>${esc(card.word.en)}</b>
-          ${card.word.phonetic ? `<span class="st-phonetic">${esc(card.word.phonetic)}</span>` : ''}
-          <span>= ${esc(card.shown)} ?</span>
-          <span class="st-potential">≈${24 + S.combo * 2}</span>
-        </div>
-        <div class="st-yesno">
-          <button type="button" class="st-card" data-verdict="trap">✖ Trampa</button>
-          <button type="button" class="st-card" data-verdict="real">✔ Real</button>
-        </div>`;
-      case 'exp-crush': return `<p class="st-prompt">🍬 Toca dos fichas vecinas para intercambiar: alinea 3+ de la misma pareja EN/ES.</p>
-        <div class="st-crush">${grid.map((c, i) => `
-          <button type="button" class="st-crush-cell st-pair-${c.pair}${selected === i ? ' st-selected' : ''}"
-            data-cell="${i}" data-pair="${c.pair}" data-lang="${c.lang}">${esc(c.text)}</button>`).join('')}</div>`;
-      default: return '';
+      case 'exp-frase-remate': return fraseHtml();
+      case 'exp-voz-rival': case 'exp-cliente': return dialogueHtml();
+      case 'exp-swipe': return swipeHtml();
+      case 'exp-crush': return crushHtml();
+      default: return fraseHtml();
     }
   }
 
   function render() {
-    root.innerHTML = `<div class="st-lab">
-      <div class="st-rival">
-        <span class="st-face">${S.done ? '😵' : S.state === 'charging' ? '🔥' : S.state === 'exposed' ? '😵' : '🥊'}</span>
+    root.innerHTML = `<div class="st-lab st-exp-${id.replace('exp-', '')}">
+      <p class="st-goal">${esc(meta.goal)}</p>
+      <div class="st-hud">
+        <span class="st-face">${S.done ? '😵' : '🥊'}</span>
         <div class="st-bars">
-          <label>Rival <b>${Math.ceil(S.rivalHp)}/1000</b></label>
+          <label>Rival</label>
           <div class="st-hpbar rival"><i style="width:${(S.rivalHp / 1000) * 100}%"></i></div>
-          ${id === 'exp-rompeguardia' ? `<div class="st-guardbar"><i style="width:${S.guard}%"></i></div>
-          <small>${S.guard > 0 ? `🛡 Guardia ${Math.ceil(S.guard)}/100 · daño ×0,5` : '🛡 ¡GUARDIA ROTA! ventana ×1,4'}</small>` : ''}
+          <label>Tú ${S.combo >= 2 ? `🔥 ×${S.combo}` : ''}</label>
+          <div class="st-hpbar"><i style="width:${(S.hp / 1000) * 100}%"></i></div>
         </div>
+        ${S.pop ? `<b class="st-popnum" aria-hidden="true">−${S.pop}</b>` : ''}
       </div>
-      <p class="st-state" data-exp-state>${esc(stateText())}</p>
       <div data-exp-board>${boardHtml()}</div>
-      <div class="st-bars">
-        <label>Tú <b>${Math.ceil(S.hp)}/1000</b> ${S.combo >= 2 ? `🔥 Combo ×${S.combo}` : ''}</label>
-        <div class="st-hpbar"><i style="width:${(S.hp / 1000) * 100}%"></i></div>
-        <div class="st-energybar"><i style="width:${S.energy}%"></i></div>
-        <small>🔋 Energía ${Math.floor(S.energy)}/100</small>
-      </div>
-      <p class="st-explain" role="status">${esc(S.explain)}</p>
+      <p class="st-explain" role="status">${esc(S.feedback)}</p>
     </div>`;
     bind();
   }
-  function stateText() {
-    if (S.done) return '🏆 Fin del experimento. ¿Emoción? Revancha con ↻ o prueba otro.';
-    if (id === 'exp-lee-rival') {
-      return S.state === 'charging' ? '🔥 ¡CARGANDO! Acierta 2 rápidos para interrumpir'
-        : S.state === 'guarding' ? '🛡 EN GUARDIA: solo 🛡 pega completo'
-          : S.state === 'exposed' ? '😵 ¡EXPUESTO! Contra ×1,5 ahora'
-            : '🥊 Rival en vivo…';
-    }
-    return `${meta.name} · ${meta.family}`;
-  }
 
-  // --- Acciones ---------------------------------------------------------------
-  function pairHit(card) {
-    let dmg = TYPE_DMG[card.type] ?? 30;
-    if (id === 'exp-rompeguardia') {
-      if (card.type === 'breaker') {
-        S.guard = Math.max(0, S.guard - 50);
-        damage(dmg, S.guard <= 0 ? '¡guardia rota! ventana ×1,4' : 'rompiendo guardia');
-        return;
-      }
-      if (S.guard > 0) dmg = Math.round(dmg / 2);
-      else dmg = Math.round(dmg * 1.4);
-    }
-    if (id === 'exp-lee-rival') {
-      if (S.state === 'exposed') dmg = Math.round(dmg * 1.5);
-      else if (S.state === 'guarding' && card.type !== 'breaker') dmg = Math.round(dmg / 2);
-      else if (S.state === 'charging') {
-        S.interrupts = (S.interrupts ?? 0) + 1;
-        dmg = Math.round(dmg * 1.25);
-        if (S.interrupts >= 2) { S.state = 'exposed'; S.stateUntil = Date.now() + 3000; S.interrupts = 0; }
-      }
-    }
-    if (card.type === 'heal') S.hp = Math.min(1000, S.hp + 40);
-    if (card.type === 'burn') S.energy = Math.min(100, S.energy + 20);
-    damage(dmg, TYPE_ICON[card.type] ?? '');
-  }
-  function bindPairs() {
-    root.querySelectorAll('[data-uid]').forEach((el) => {
-      const card = board.find((c) => c.uid === el.dataset.uid);
-      el.addEventListener('pointerdown', () => card && speak(card.text, card.lang));
-      el.addEventListener('click', () => {
-        if (S.done || !card) return;
-        if (!selected) { selected = card; render(); return; }
-        if (selected.uid === card.uid) { selected = null; render(); return; }
-        const first = selected; selected = null;
-        if (first.pair !== card.pair) { miss(); render(); return; }
-        const used = new Set(board.filter((c) => c.pair !== card.pair).map((c) => c.text));
-        const fresh = pairCards([card.type]);
-        board = board.map((c) => (c.uid === first.uid ? fresh[0]
-          : c.uid === card.uid ? fresh[1] : c)).filter(Boolean);
-        void used;
-        pairHit(card);
-        render();
-      });
-    });
-  }
-  function bindCombo() {
-    root.querySelectorAll('[data-mission]').forEach((el) => {
-      el.addEventListener('pointerdown', () => {
-        const m = missions[Number(el.dataset.mission)];
-        if (m) speak(m.words.join(' '), 'en');
-      });
-    });
+  function bindFrase() {
     root.querySelectorAll('[data-word]').forEach((el) => {
       const tile = bank.find((w) => w.uid === el.dataset.word);
       el.addEventListener('pointerdown', () => tile && speak(tile.text, 'en'));
       el.addEventListener('click', () => {
         if (S.done || !tile || tile.used) return;
         const mi = missions.findIndex((m) => m.words[m.built.length] === tile.text);
-        if (mi < 0) { miss(); render(); return; }
+        if (mi < 0) { miss('Esa palabra no sigue ninguna frase.'); render(); return; }
         const m = missions[mi];
         tile.used = true; m.built.push(tile.text);
-        S.energy = Math.min(100, S.energy + (tile.text.length >= 7 ? 18 : 12));
+        S.energy = Math.min(100, S.energy + 14);
         if (m.built.length === m.words.length) {
           speak(m.words.join(' '), 'en');
-          let dmg;
-          if (id === 'exp-carga-descarga') {
-            dmg = S.energy >= 100 ? 128 : S.energy >= 50 ? 64 : 40;
-            S.energy = 0;
-          } else {
-            dmg = m.kind === 'long' ? 90 : 40;
-            if (m.kind === 'long' && S.guard <= 0) dmg = Math.round(dmg * 1.4);
-          }
-          damage(dmg, m.kind === 'long' ? '¡frase remate larga!' : 'frase corta cerrada');
+          let dmg = m.kind === 'long' ? 90 : 40;
+          let label = m.kind === 'long' ? '¡Frase larga, remate!' : 'Frase cerrada';
+          if (S.energy >= 100) { dmg *= 2; label = '¡REMATE DOBLE!'; S.energy = 0; }
+          damage(dmg, label);
           comboMissions();
         } else {
-          damage(17, 'palabra colocada');
+          damage(17, 'Bien, sigue');
         }
         render();
       });
     });
   }
   function bindDialogue() {
-    const turn = id === 'exp-voz-rival' ? VOZ[S.turn % VOZ.length]
-      : id === 'exp-cliente'
-        ? CLIENTES[Math.floor(S.turn / 3) % CLIENTES.length].turns[S.turn % 3]
-        : HISTORIA[S.turn % HISTORIA.length];
+    const turn = dialogueTurn();
     root.querySelector('[data-say]')?.addEventListener('click', () => speak(turn.say, 'en'));
-    speak(turn.say, 'en');
+    if (!S.guided) speak(turn.say, 'en');
     root.querySelectorAll('[data-option]').forEach((el) => {
       el.addEventListener('pointerdown', () => speak(el.dataset.option, 'en'));
       el.addEventListener('click', () => {
         if (S.done) return;
         const value = Number(el.dataset.value);
         if (value > 0) {
-          damage(value === 2 ? 45 : 30, value === 2 ? '¡réplica perfecta!' : 'en contexto');
-          if (id === 'exp-cliente') S.patience = Math.min(100, S.patience + 12);
+          damage(value === 2 ? 45 : 30, value === 2 ? '¡Respuesta perfecta!' : (id === 'exp-cliente' ? '¡Bien vendido!' : '¡Buena respuesta!'));
           S.turn++;
-          if (id === 'exp-voz-rival' && S.turn >= 10) { S.done = true; S.explain = '🏆 10 intercambios. ¿Se sintió conversación?'; }
-          if (id === 'exp-pregunta' && S.turn >= 8) { S.done = true; S.explain = '🏆 Historia completa. ¿Quieres otra?'; }
-          if (id === 'exp-cliente' && S.turn >= 9) { S.done = true; S.explain = '🏆 ¡3 ventas cerradas!'; }
+          if (id === 'exp-cliente') {
+            S.patience = Math.min(100, S.patience + 12);
+            if (S.turn % 3 === 0) { S.sales++; S.patience = 100; }
+            if (S.sales >= 3) { S.done = true; S.feedback = '🏆 ¡3 ventas cerradas en inglés!'; }
+          } else if (S.turn >= 10) {
+            S.done = true; S.feedback = '🏆 Conversación completa. ¿Se sintió real?';
+          }
         } else {
-          miss(id === 'exp-pregunta' ? 'Fuera de contexto: no avanza la historia.' : 'Esa no sigue la conversa.');
+          miss(id === 'exp-cliente' ? 'El cliente se impacienta…' : 'Eso no responde lo que dijo.');
           if (id === 'exp-cliente' && S.patience <= 0) {
-            S.done = true; S.explain = '🚶 El cliente se fue. Revancha con ↻.';
+            S.done = true; S.feedback = '🚶 Se fue sin comprar. Revancha con ↻.';
           }
         }
         render();
@@ -484,9 +435,9 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
         const secs = (performance.now() - since) / 1000;
         damage(24 * Math.max(0.85, Math.min(1.3, 1.6 / Math.max(0.5, secs)))
           * Math.min(1.8, 1 + Math.floor(S.combo / 3) * 0.15),
-        card.trap ? '¡trampa cazada!' : '¡real!');
+        card.trap ? '¡Trampa cazada!' : '¡Verdad!');
       } else {
-        miss(`Era ${card.trap ? 'trampa' : 'real'}: ${card.word.en} = ${card.word.es}.`);
+        miss(`Era ${card.trap ? 'trampa' : 'verdad'}: ${card.word.en} = ${card.word.es}`);
       }
       swipeCard(); render();
     };
@@ -502,29 +453,13 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
       if (Math.abs(dy) >= 48) judge(dy > 0);
     });
   }
-  function crushMatches() {
-    const hit = new Set();
-    for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
-      const i = r * 6 + c;
-      if (grid[i].pair === grid[i + 1].pair && grid[i].pair === grid[i + 2].pair) {
-        hit.add(i); hit.add(i + 1); hit.add(i + 2);
-      }
-    }
-    for (let c = 0; c < 6; c++) for (let r = 0; r < 4; r++) {
-      const i = r * 6 + c;
-      if (grid[i].pair === grid[i + 6].pair && grid[i].pair === grid[i + 12].pair) {
-        hit.add(i); hit.add(i + 6); hit.add(i + 12);
-      }
-    }
-    return hit;
-  }
   function crushResolve(cascade = 1) {
     const hit = crushMatches();
     if (!hit.size) return;
     const wordsHit = [...new Set([...hit].map((i) => crushWords[grid[i].pair].en))];
     wordsHit.forEach((w, i) => setTimeout(() => speak(w, 'en'), i * 160));
     damage(hit.size * 18 * Math.min(2.5, 1 + (cascade - 1) * 0.5),
-      cascade > 1 ? `¡cascada ×${cascade}!` : '¡explosión de parejas!');
+      cascade > 1 ? `¡Cascada ×${cascade}!` : '¡Explosión!');
     for (const i of hit) grid[i] = null;
     for (let c = 0; c < 6; c++) {
       const col = [];
@@ -546,62 +481,56 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
       const i = Number(el.dataset.cell);
       el.addEventListener('pointerdown', () => {
         const c = grid[i];
-        speak(c.lang === 'es' ? crushWords[c.pair].en : c.text, 'en');
+        if (c) speak(c.lang === 'es' ? crushWords[c.pair].en : c.text, 'en');
       });
       el.addEventListener('click', () => {
         if (S.done) return;
         if (selected === null) { selected = i; render(); return; }
         const a = selected; selected = null;
-        const adjacent = Math.abs(a - i) === 1 && Math.floor(a / 6) === Math.floor(i / 6)
+        const adjacent = (Math.abs(a - i) === 1 && Math.floor(a / 6) === Math.floor(i / 6))
           || Math.abs(a - i) === 6;
         if (!adjacent) { render(); return; }
         [grid[a], grid[i]] = [grid[i], grid[a]];
         if (!crushMatches().size) {
           [grid[a], grid[i]] = [grid[i], grid[a]];
-          miss('Ese intercambio no alinea parejas.');
+          miss('Esas no explotan. Busca 3 iguales.');
           render(); return;
         }
+        S.guided = false;
         render();
         setTimeout(() => { if (!destroyed) crushResolve(1); }, 180);
       });
     });
   }
   function bind() {
-    if (['exp-remontada', 'exp-rompeguardia', 'exp-lee-rival'].includes(id)) bindPairs();
-    else if (['exp-frase-remate', 'exp-carga-descarga'].includes(id)) bindCombo();
-    else if (['exp-voz-rival', 'exp-cliente', 'exp-pregunta'].includes(id)) bindDialogue();
+    if (id === 'exp-frase-remate') bindFrase();
+    else if (id === 'exp-voz-rival' || id === 'exp-cliente') bindDialogue();
     else if (id === 'exp-swipe') bindSwipe();
     else if (id === 'exp-crush') bindCrush();
   }
 
-  setup();
+  if (id === 'exp-frase-remate') comboMissions();
+  else if (id === 'exp-swipe') swipeCard();
+  else if (id === 'exp-crush') crushSetup();
   render();
-  // Rival en vivo: ataca, cambia de estado (Lee al Rival) y aprieta.
+
   const timer = setInterval(() => {
     if (destroyed || S.done) return;
-    const now = Date.now();
-    if (id === 'exp-lee-rival' && now >= S.stateUntil) {
-      const states = ['charging', 'guarding', 'exposed', 'open'];
-      S.state = states[Math.floor(rng() * states.length)];
-      S.stateUntil = now + 2800;
-      S.interrupts = 0;
+    if (id === 'exp-cliente') {
+      S.patience = Math.max(0, S.patience - 4);
+      if (S.patience <= 0) {
+        S.done = true; S.feedback = '🚶 Se fue sin comprar. Revancha con ↻.';
+      }
       render();
       return;
     }
-    if (rng() < 0.55) {
-      const dmg = Math.round(10 + rng() * 14);
+    if (rng() < 0.5) {
+      const dmg = Math.round(8 + rng() * 12);
       S.hp = Math.max(0, S.hp - dmg);
-      if (S.hp <= 0) { S.done = true; S.explain = '💥 KO. ¿Revancha con otra estrategia? ↻'; }
+      if (S.hp <= 0) { S.done = true; S.feedback = '💥 KO. ¿Revancha? ↻'; }
       render();
     }
-    if (id === 'exp-cliente') {
-      S.patience = Math.max(0, S.patience - 4);
-      if (S.patience <= 0 && !S.done) {
-        S.done = true; S.explain = '🚶 El cliente se fue. Revancha con ↻.';
-        render();
-      }
-    }
-  }, 3000);
+  }, 3200);
 
   return {
     destroy() { destroyed = true; clearInterval(timer); root.innerHTML = ''; },

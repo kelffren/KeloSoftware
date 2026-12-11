@@ -877,3 +877,13 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 ## 2026-12-11 — Dock giratorio del Laboratorio (Muse)
 - Orden fundador 06:25 ET: selector del Combat Lab como dock giratorio reutilizando `navigation-wheel` de la academia, grupos por pestañas, centro grande con detalle y «Jugar esta mecánica», sonido inglés al centrar, vuelta al dock en la misma posición. DOM real 390×844: 13/13 (girar, centrar lateral, jugar 3 distintas y volver).
 - Ledger: `20261211-muse-timerush-lab-dock-01`.
+
+
+## Combat Lab claridad (2026-12-11)
+Veredicto del fundador sobre los 10 experimentos: «estas no las entiendo,
+¿qué sentido real tienen?» → «batalla natural… ¿cómo va a leer que hace 20
+de fuego si simplemente quieres responder rápido?». Fusionados
+Rompeguardia+Lee al Rival+Remontada+Estrategia en 🥊 Batalla Natural;
+Carga dentro de Frase Remate (batería visible); Pregunta dentro de La Voz
+del Rival. Quedan 6 experimentos con verbos distintos, sin números en
+tarjetas, primera jugada guiada. Detalle en el blueprint V4.

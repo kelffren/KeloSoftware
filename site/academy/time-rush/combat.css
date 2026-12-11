@@ -363,3 +363,75 @@ nav.bottom-nav.cb-lab-dock {
 .cb-lab-dock .knw-item { gap: 2px; }
 .cb-lab-dock .knw-ico { height: 46px; font-size: 30px; }
 .cb-lab-dock .knw-item.is-center .knw-ico { font-size: 40px; }
+
+/* Claridad 2026-12-11: batalla natural, velocidad primero, sin leer números */
+.cb-lab-playing .cb-lab-details, .cb-lab-strategy .cb-lab-status { display: none; }
+.cb-lab-playbar { gap: 6px; }
+.cb-lab-playbar button { padding: 7px 10px; font-size: 14px; white-space: nowrap; }
+.cb-lab-playbar b { font-size: 15px; line-height: 1.15; }
+.st-lab { gap: 6px; }
+.st-goal {
+  margin: 0; padding: 10px 12px; border-radius: 14px; background: #14532D; color: #fff;
+  font-size: 17px; font-weight: 900; line-height: 1.25; text-align: center;
+}
+.st-state {
+  margin: 0; padding: 8px 10px; border-radius: 12px; background: #FFFBEB;
+  border: 2px solid #F59E0B; font-size: 15px; font-weight: 900; text-align: center; min-height: 0;
+}
+.st-hud { display: flex; gap: 10px; align-items: center; position: relative; }
+.st-popnum {
+  position: absolute; right: 4px; top: -4px; color: #DC2626; font-size: 30px; font-weight: 900;
+  animation: st-pop .65s ease-out; pointer-events: none;
+}
+.st-card { min-height: 54px; padding: 8px 4px; font-size: 16px; overflow-wrap: anywhere; line-height: 1.15; }
+.st-badge { display: none; }
+.st-shield-card { border: 3px solid #64748B; background: #EFF6FF; box-shadow: inset 0 0 0 2px #BFDBFE; }
+.st-shield-mark { display: block; font-size: 15px; line-height: 1; }
+.st-guide { outline: 3px solid #16A34A; outline-offset: 1px; animation: st-guide-pulse .8s ease-in-out infinite alternate; }
+@keyframes st-guide-pulse { from { transform: scale(1); } to { transform: scale(1.045); } }
+.st-guide-hand { font-size: 15px; }
+.st-rival.st-shielded .st-face { filter: drop-shadow(0 0 6px #64748B); }
+.st-rival.st-cracked .st-face { transform: rotate(-6deg); }
+.st-rival.st-charging { background: #FEF2F2; border: 2px solid #DC2626; border-radius: 16px; padding: 4px 8px; animation: st-pulse .45s ease-in-out infinite alternate; }
+.st-rival.st-charging .st-face { transform: scale(1.18); }
+.st-rival.st-exposed .st-face { transform: rotate(10deg); opacity: .75; }
+.st-lab.st-comeback { box-shadow: inset 0 0 0 3px #EA580C; border-radius: 18px; padding: 6px; }
+.st-battery { display: flex; gap: 8px; align-items: center; font-weight: 800; font-size: 14px; }
+.st-battery-bar { flex: 1; height: 14px; border-radius: 99px; background: #E8E2D2; overflow: hidden; }
+.st-battery-bar i { display: block; height: 100%; background: #F59E0B; transition: width .2s ease; }
+.st-battery.is-full b { color: #B45309; animation: st-pulse .5s ease-in-out infinite alternate; }
+.st-mission { padding: 8px 10px; }
+.st-mission-tag { font-size: 12px; font-weight: 900; color: #B45309; }
+.st-mission-es { font-weight: 800; line-height: 1.2; }
+.st-mission-built { line-height: 1.25; overflow-wrap: anywhere; }
+.st-scene { display: flex; gap: 12px; align-items: center; }
+.st-scene-face { font-size: 52px; line-height: 1; }
+.st-scene-info { flex: 1; display: grid; gap: 3px; font-size: 14px; }
+.st-patience { height: 12px; border-radius: 99px; background: #E8E2D2; overflow: hidden; }
+.st-patience i { display: block; height: 100%; background: #16A34A; transition: width .25s ease; }
+.st-bubble-rival {
+  font: inherit; font-size: 19px; font-weight: 800; text-align: left; line-height: 1.3;
+  background: #fff; border: 2px solid #E5DEC9; border-radius: 18px 18px 18px 4px;
+  padding: 12px 14px; color: #1C2430; touch-action: manipulation;
+}
+.st-bubble-me { border-radius: 18px 18px 4px 18px; background: #F0FDF4; }
+.st-swipe-card { padding: 20px 16px; margin: 2px 0; }
+.st-swipe-eq { font-size: 24px; font-weight: 800; }
+.st-yes { background: #F0FDF4; border-color: #16A34A; }
+.st-no { background: #FEF2F2; border-color: #DC2626; }
+.st-crush-legend { display: flex; flex-wrap: wrap; gap: 4px; }
+.st-crush-legend span { font-size: 11.5px; font-weight: 800; padding: 3px 7px; border-radius: 99px; border: 1.5px solid #E5DEC9; }
+.st-crush-cell { min-height: 48px; font-size: 12.5px; overflow-wrap: anywhere; line-height: 1.1; }
+.st-explain { min-height: 20px; font-size: 15px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .st-guide, .st-battery.is-full b { animation: none; } }
+
+.st-scene { margin: 4px 0 8px; }
+.st-scene-face { font-size: 44px; }
+.st-option { min-height: 0; padding: 12px 14px; }
+.st-crush-cell { position: relative; font-size: 11.5px; }
+.st-crush-cell .st-guide-hand, .st-card .st-guide-hand {
+  position: absolute; top: -9px; right: -4px; font-size: 16px; z-index: 2;
+}
+.st-card { position: relative; }
+.st-bubble-rival { position: relative; }
+.st-bubble-rival .st-guide-hand { position: static; }
