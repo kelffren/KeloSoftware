@@ -2,6 +2,12 @@
 Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en rama, sin fusionar
 Nota previa: 2026-11-28, ChatGPT, piloto.
 
+## 2026-12-11 · Instagram · Verificación fresca backfill «100»: token-4 + status último job (Muse)
+- Orden del fundador 10:34 ET: «verifica y contesta a los nuevos que falten», tras el cierre del backfill 09:05 ET (87 autores únicos, 2 enviados, 84 duplicados, 1 fallo -1 ya respondido; registro local de Muse como autoridad de verdad).
+- Qué: token-4 de un solo uso nuevo (solo su hash SHA-256 en `src/instagram/gate.mjs`; el valor vive fuera del repo; token-3 consumido queda rechazado también para status) y robustez de status: `GET /instagram/backfill/status` sin `jobId`, autenticado por header token/frase, devuelve el último job si existe y `404` si no hay ninguno — así no se pierde el folio si la respuesta 202 del POST llega cortada. Con `jobId` ajeno sigue `404` y auth mala `403`.
+- Prueba: `node --test tests/instagram-100-gate.test.mjs` (ver resultado en ledger/PR). Sin deploy ni disparo en este cambio: el agente principal despliega en Render, dispara con token-4 + `skipAuthorIds` del registro local (86 contestados) y reporta si había nuevos sin contestar.
+- Monetización/constitución: gratis, $0 servicios nuevos; captación orgánica con follow gate intacto, sin promesas de fluidez.
+
 ## 2026-12-11 · Instagram · Preguntas imposibles de no responder (Muse)
 - Orden del fundador 08:47 ET: fuera preguntas débiles tipo «me estas viendo del trabajo o de la casa»; preguntas obvias, generales, binarias, que cualquier persona pueda y quiera responder. Se busca el comentario obligatorio de vuelta. La de nivel («estas empezando a hablar ingles o ya tienes experiencia?») es la principal porque hay un libro para los más avanzados.
 - Qué: banco reescrito en `src/instagram/mensajes.mjs`: 52 preguntas en nivel (peso 5 en rotación, ~45% de las públicas), país, dónde vives, motivo, entender/hablar, vergüenza, tiempo intentando, con quién hablas. `PREGUNTAS_DEBILES` prohibidas con test. Rotador no repite pregunta en el mismo post ni a la misma persona.

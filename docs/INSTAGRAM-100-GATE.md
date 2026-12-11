@@ -390,7 +390,10 @@ Corrección v4 (este cambio):
    /instagram/backfill/status` acepta lo mismo en el body
    (`{token|verify_token, jobId}`), que es lo que usa el formulario
    del fundador. Solo se guarda el **último** job, en memoria del
-   proceso: `jobId` ajeno → `404`; si Render reinicia, el job se
+   proceso: sin `jobId` devuelve ese último job si existe (folio
+   recuperable si la respuesta 202 del POST llegó cortada; sin
+   ningún job → `404`), con `jobId` ajeno → `404`; si Render
+   reinicia, el job se
    pierde y el registro local + el chequeo de respuestas públicas
    reconstruyen el estado en la siguiente corrida. Fallos de auth del
    status limitados (20/10 min).
@@ -413,6 +416,15 @@ Corrección v4 (este cambio):
    el claim): es la llave para recuperar los `results` del job que
    disparó. Ritmo 3 s, `skipAuthorIds`, `results`, chequeo de
    respuestas públicas, `failureCodes`, `maxSends` y openers intactos.
+
+Verificación fresca (2026-12-11 10:34 ET, orden del fundador
+«verifica y contesta a los nuevos que falten» tras el cierre 09:05
+ET: 87 autores, 2 enviados, 84 duplicados, 1 fallo -1 ya
+respondido): **token-4 nuevo** de un solo uso (solo su hash en
+código; token-3 consumido rechazado también para status) y status
+sin `jobId` devuelve el último job. El disparo va con
+`skipAuthorIds` del registro local (86 contestados): solo reciben
+DM los autores nuevos que el motor en vivo no haya alcanzado.
 
 Vía alterna programática: `POST /instagram/backfill` JSON
 `{ token, openers, maxSends?, skipAuthorIds? }` con token de un solo uso

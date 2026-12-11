@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "task": "20261211-muse-instagram-100-backfill6-01",
+  "seq": 2,
+  "time": "2026-12-11T15:35:40Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "6700bfa89fed2a44dfc9f28bf54b347581a02f0c34e3ad8fd6bb3bfc4acaf52e",
+  "branch": "agent/muse/instagram-100-backfill6-01",
+  "base": "3c6b168b7e368df7e5058b7e0603a2855e4c34b8",
+  "summary": "Token-4 nuevo y status sin jobId devuelve ultimo job para verificacion fresca del backfill 100",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261211-muse-instagram-100-backfill6-01/"
+  ],
+  "changes": [
+    "Hash token-4 reemplaza token-3 consumido (valor fuera del repo)",
+    "GET status sin jobId autenticado devuelve ultimo job; sin job 404; jobId ajeno 404; auth mala 403",
+    "Tests token-4 y status ultimo job; docs memoria operativa y guia"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS",
+      "evidence": "66/66 pass, fetch mockeado"
+    },
+    {
+      "command": "node --check src/instagram/gate.mjs",
+      "result": "PASS",
+      "evidence": "sin errores de sintaxis"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-100-backfill5-01/0002"
+  ],
+  "next": "Agente principal: deploy Render, disparar con token-4 y skipAuthorIds del registro local, reportar nuevos sin contestar"
+}

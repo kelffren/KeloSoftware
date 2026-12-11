@@ -958,12 +958,17 @@ test('freno también por lectura: 5 replyCheckErrors seguidos detienen sin envia
     'ningún envío a ciegas');
 });
 
-test('token-3 (v4 asíncrono): hash nuevo, token-2 rechazado', () => {
+test('token-4 (verificación fresca): hash nuevo, token-3 rechazado', () => {
   assert.match(BACKFILL_ONE_TIME_TOKEN_SHA256, /^[0-9a-f]{64}$/);
   assert.notEqual(
     BACKFILL_ONE_TIME_TOKEN_SHA256,
+    '622cb2b0de6349efd34935bf2c6b4d613b2ce8550485e32dbdb1d4b34f2e7ecf',
+    'el hash del token-3 (consumido el 2026-12-11 09:05 ET) ya no está',
+  );
+  assert.notEqual(
+    BACKFILL_ONE_TIME_TOKEN_SHA256,
     '6f018f3aad5355f444ce5c94070f79c96e9fcbd913aa28f3005d894f8b35a001',
-    'el hash del token-2 (consumido el 2026-12-11 07:43 ET) ya no está',
+    'el hash del token-2 tampoco está',
   );
 });
 
@@ -1141,6 +1146,20 @@ test('backfill asíncrono: POST 202 sin esperar, status running→done con resul
     });
     assert.equal(wrongJob.status, 404);
 
+    // Sin jobId: devuelve el último job (folio recuperable si la
+    // respuesta 202 del POST llegó cortada), con la misma auth.
+    const lastJob = await fetch(`${base}/instagram/backfill/status`, {
+      headers: { 'x-kelo-backfill-token': testToken },
+    });
+    assert.equal(lastJob.status, 200, 'status sin jobId devuelve el último job');
+    const lastJobJson = await lastJob.json();
+    assert.equal(lastJobJson.jobId, accepted.jobId);
+    assert.equal(lastJobJson.status, 'running');
+    const lastJobBadAuth = await fetch(`${base}/instagram/backfill/status`, {
+      headers: { 'x-kelo-backfill-token': 'malo' },
+    });
+    assert.equal(lastJobBadAuth.status, 403, 'sin jobId la auth sigue siendo obligatoria');
+
     releaseMedia();
     const done = await waitBackfillJob(base, accepted.jobId, testToken);
     assert.equal(done.status, 'done');
@@ -1177,6 +1196,23 @@ test('backfill asíncrono: POST 202 sin esperar, status running→done con resul
       if (String(url).includes('/media?')) await gate;
       return inner(url, opts);
     },
+  });
+});
+
+test('backfill status sin jobId y sin job previo: 404; auth mala: 403', async () => {
+  await withBackfillServer(backfillRoutes(), async (base, _calls, testToken) => {
+    const none = await fetch(`${base}/instagram/backfill/status`, {
+      headers: { 'x-kelo-backfill-token': testToken },
+    });
+    assert.equal(none.status, 404, 'sin ningún job en memoria no hay último job');
+    const badAuth = await fetch(`${base}/instagram/backfill/status`, {
+      headers: { 'x-kelo-backfill-token': 'malo' },
+    });
+    assert.equal(badAuth.status, 403);
+    const byPhrase = await fetch(`${base}/instagram/backfill/status`, {
+      headers: { 'x-kelo-verify-token': 'test-verify' },
+    });
+    assert.equal(byPhrase.status, 404, 'con frase válida pero sin job: 404');
   });
 });
 
