@@ -10,8 +10,8 @@
 import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   strategyView, OBJECTIVE_TYPES, strategyRng, potentialDamage,
-} from './strategy-engine.mjs?v=combat7';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat7';
+} from './strategy-engine.mjs?v=combat8';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat8';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',

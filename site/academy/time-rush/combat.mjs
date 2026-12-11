@@ -21,7 +21,7 @@
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
   forceMechanic, LAB_MECHANICS,
-} from './combat-engine.mjs?v=combat7';
+} from './combat-engine.mjs?v=combat8';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -90,7 +90,7 @@ function ensureSpeakIndex(content) {
   if (content) { speakIndex = buildSpeakIndex(content); return Promise.resolve(speakIndex); }
   if (speakIndex) return Promise.resolve(speakIndex);
   if (!speakIndexPromise && typeof fetch === 'function' && typeof window !== 'undefined') {
-    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat7', import.meta.url))
+    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat8', import.meta.url))
       .then((r) => r.json())
       .then((data) => { speakIndex = buildSpeakIndex(data); return speakIndex; })
       .catch(() => { speakIndexPromise = null; return null; });
@@ -689,6 +689,18 @@ export const LAB_CATALOG = Object.freeze([
     { id: 'strategy', name: '🔥 Estrategia e impacto', trains: 'decidir en vivo', speak: 'Strategy and impact',
       desc: 'Guardia, energía, objetivos ⚡💥🛡❤️🔥 y rival que carga: cada decisión pesa.' },
   ] },
+  { group: '🧪 Experimentos — pruébalos y dime cuáles te emocionan', items: [
+    { id: 'exp-frase-remate', name: '🎯 Frase Remate', trains: 'frases · #1', speak: 'Finisher phrase', desc: 'Corta segura o larga guardable: tú decides cuándo rematar.' },
+    { id: 'exp-carga-descarga', name: '🔋 Carga o Descarga', trains: 'estrategia · #2', speak: 'Charge or discharge', desc: 'Aguantar la carga a 100 duplica el remate… si no te la roban.' },
+    { id: 'exp-remontada', name: '🔥 Remontada Cargada', trains: 'riesgo · #3', speak: 'Charged comeback', desc: 'Perdiendo aparecen objetivos ×3: remontar exige lo difícil.' },
+    { id: 'exp-rompeguardia', name: '🛡 Rompeguardia', trains: 'estrategia · #4', speak: 'Guard breaker', desc: 'Parejas con tipos y guardia rival: rompe y aprieta en la ventana.' },
+    { id: 'exp-lee-rival', name: '👀 Lee al Rival', trains: 'estrategia · #5', speak: 'Read your rival', desc: 'Cargando, en guardia o expuesto: cambia tu objetivo según su estado.' },
+    { id: 'exp-voz-rival', name: '🗣 La Voz del Rival', trains: 'audio · #6', speak: 'Voice of the rival', desc: 'El rival habla en inglés; responde la réplica que sigue la conversa.' },
+    { id: 'exp-cliente', name: '🛍 El Cliente Difícil', trains: 'frases · #7', speak: 'The difficult customer', desc: 'Vende en inglés antes de que el cliente pierda la paciencia.' },
+    { id: 'exp-pregunta', name: '💬 Pregunta y Respuesta', trains: 'frases · #8', speak: 'Question and answer', desc: 'Diálogo de 8 turnos: la respuesta en contexto avanza la historia.' },
+    { id: 'exp-swipe', name: '📱 Swipe & Strike', trains: 'scroll infinito · #9', speak: 'Swipe and strike', desc: 'Feed infinito: desliza si la traducción es real, descarta la trampa.' },
+    { id: 'exp-crush', name: '🍬 Time Crush Parejas', trains: 'match · #10', speak: 'Time Crush pairs', desc: 'Match-3 EN/ES: alinea parejas, explota y busca la cascada grande.' },
+  ] },
   { group: '🧪 Laboratorio · mecánicas extra', items: [
     { id: 'TargetEliminationCombat', name: '🎯 Objetivos', trains: 'reconocer', speak: 'Targets',
       desc: 'Destruye solo las tarjetas de la categoría pedida.' },
@@ -805,12 +817,29 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
   function restart() {
     if (chosen === null) return;
     clearTimeout(botTimer);
+    if (chosen.startsWith('exp-')) {
+      board?.destroy(); board = null; battle = null;
+      strategyHandle?.destroy();
+      root.querySelector('.cb-lab')?.classList.add('cb-lab-strategy');
+      $('[data-lab-events]').innerHTML = '';
+      const expId = chosen;
+      import('./experiments.mjs?v=combat8').then(({ mountExperiment }) => {
+        if (chosen !== expId) return;
+        strategyHandle = mountExperiment($('[data-lab-board]'), expId, {
+          corpus,
+          isSoundEnabled: () => $('[data-lab-sound]').checked,
+          onEvent,
+        });
+        $('[data-lab-status]').textContent = '🧪 Experimento: juégalo y dime si te emociona.';
+      });
+      return;
+    }
     if (chosen === 'strategy') {
       board?.destroy(); board = null; battle = null;
       strategyHandle?.destroy();
       root.querySelector('.cb-lab')?.classList.add('cb-lab-strategy');
       $('[data-lab-events]').innerHTML = '';
-      import('./strategy.mjs?v=combat7').then(({ mountStrategyLab }) => {
+      import('./strategy.mjs?v=combat8').then(({ mountStrategyLab }) => {
         if (chosen !== 'strategy') return;
         strategyHandle = mountStrategyLab($('[data-lab-board]'), {
           corpus,
@@ -863,7 +892,7 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
 
   function scheduleBot() {
     clearTimeout(botTimer);
-    if (chosen === null || chosen === 'strategy' || !$('[data-lab-bot]').checked || !battle || battle.finished) return;
+    if (chosen === null || chosen === 'strategy' || chosen.startsWith('exp-') || !$('[data-lab-bot]').checked || !battle || battle.finished) return;
     botTimer = setTimeout(() => {
       if (chosen === null || battle.finished) return;
       const action = combatBotAction(battle, 'guest', Math.random() < 0.65);
