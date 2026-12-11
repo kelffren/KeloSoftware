@@ -977,3 +977,6 @@ tarjetas, primera jugada guiada. Detalle en el blueprint V4.
 - Feed: CLIPS + R01–R08 tras L02–L06 + T01–T03 (16 total), piezas/es desde data/ de la secuencia, categoría «Ruta KELO». Cache-bust tok-9 → tok-10. Tests kelotok 7/7 actualizados a 16 IDs.
 - Comprador/valor/KPI: alumnos Academy (inventario por delante); KPI = lecciones vistas en KeloTok. Coste $0. Contenido gratuito.
 - Próximo paso: corrida diaria continúa en Ep.9 (salta 15–18 dic para proteger la cuota de los Shorts públicos 12M-01; reanuda 19 dic si aún aplica).
+
+## 2026-12-11 — Fix KeloTok: llave extra en CLIPS (Muse)
+- El PR #276 dejó una llave extra tras T03: CLIPS no parseaba y el feed en vivo quedó en negro. Fix: una sola llave, tok-10 -> tok-11, test que parsea CLIPS como JS (16 objetos). Tests 8/8.

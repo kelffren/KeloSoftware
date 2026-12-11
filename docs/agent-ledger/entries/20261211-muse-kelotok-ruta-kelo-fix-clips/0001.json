@@ -1,0 +1,28 @@
+{
+  "task": "20261211-muse-kelotok-ruta-kelo-fix-clips",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelotok-ruta-kelo-fix-clips",
+  "base": "86e268857854a34f7f486dab39a0105d49aa4951",
+  "summary": "Fix KeloTok: llave extra en CLIPS del PR #276 dejaba el feed en negro",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261211-muse-kelotok-ruta-kelo-fix-clips/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-tanda12m-01"
+  ],
+  "next": "Quitar llave extra, tok-11, test de parseo, PR y merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-11T15:31:39.000Z",
+  "previous": null
+}
