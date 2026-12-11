@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-berserker-boton-01",
+  "seq": 1,
+  "time": "2026-12-11T13:57:08Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-berserker-boton-01",
+  "base": "8661509272e982010bd7735ac31107c635264921",
+  "summary": "Modo Berserker como boton/estado activable: 6s dano x2 y recibido x2, cooldown, IA tambien, renombrar Doble o Nada en practica",
+  "paths": ["site/academy/time-rush/", "tests/pvp-berserker.test.mjs", "docs/blueprints/TIMERUSH-MODO-BERSERKER.md", "docs/PROJECT_MEMORY.md"],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": ["20261211-muse-timerush-modo-berserker-01/0002"],
+  "next": "Implementar estado en motor+UI y practica, tests, DOM real, PR y merge"
+}
