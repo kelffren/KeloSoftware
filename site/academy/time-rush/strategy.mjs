@@ -6,21 +6,32 @@
 // se cubre se le ve el escudo y se agrieta al golpearlo; si carga un golpe
 // grande se ve venir y lo interrumpes acertando; si falla queda expuesto;
 // si vas perdiendo ardes y tus golpes pesan más. Velocidad primero: ninguna
-// tarjeta lleva números ni iconos que exijan leyenda; solo las parejas con
-// marco de escudo rompen el escudo, y eso se ve. El daño se siente al
-// golpear (número que salta, barra, sonido), no se calcula antes.
+// tarjeta lleva números. HABILIDAD POR PRIMERA PALABRA (idea del fundador
+// 2026-12-11 07:31): cada pareja lleva su habilidad en el marco — 🛡 Escudo
+// (te cubres y agrietas el suyo), ❤️ Curar, 💥 Crítico, 🔥 Quema — tocar la
+// primera palabra la elige («¡Escudo elegido! Completa la pareja») y la
+// segunda la activa. SIN guía que revele la respuesta: «si me lo subrayas
+// ya sé la respuesta correcta». El daño se siente al golpear.
 // Solo Lab: la rotación PvP oficial no cambia.
 // ============================================================================
 import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   strategyView, strategyRng,
-} from './strategy-engine.mjs?v=combat10';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat10';
+} from './strategy-engine.mjs?v=combat11';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat11';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
 }[c]));
-const PAIR_TYPES = ['fast', 'fast', 'heavy', 'breaker', 'heal', 'burn'];
+// 6 parejas = 4 habilidades siempre vivas (elección real) + 2 que rotan
+// entre ofensiva y defensiva. Marco de color + icono en esquina, sin números.
+const ABILITIES = {
+  breaker: { icon: '🛡', name: 'Escudo', cls: 'shield' },
+  heal: { icon: '❤️', name: 'Curar', cls: 'heal' },
+  heavy: { icon: '💥', name: 'Crítico', cls: 'crit' },
+  burn: { icon: '🔥', name: 'Quema', cls: 'burn' },
+};
+const PAIR_TYPES = ['breaker', 'heal', 'heavy', 'burn', 'heavy', 'heal'];
 
 export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {}) {
   const index = buildSpeakIndex(corpus);
@@ -43,7 +54,7 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
   let destroyed = false;
   let ghostHp = battle.rival.hp;
   let lastExplain = '';
-  let guided = true;
+  let abilityBanner = '';
   let audioCtx = null;
 
   const pick = (list) => list[Math.floor(rng() * list.length)];
@@ -184,21 +195,28 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     if (!event) return null;
     onEvent?.({ type: 'COMBAT_HIT', mechanic: 'StrategyLab', damage: event.damage, combo: event.combo });
     feelImpact(event);
-    guided = false;
-    lastExplain = event.guardBroken ? '🛡 ¡Escudo roto! ¡Ahora pega todo!'
-      : event.interrupted ? '💥 ¡Le paraste el golpe grande!'
-        : event.healed ? '❤️ Recuperas vida'
-          : event.energySpent ? '🔋 ¡Remate con toda la carga!'
-            : '💥 ¡Golpe!';
+    lastExplain = event.interrupted ? '💥 ¡Le paraste el golpe grande!'
+      : event.type === 'breaker' && event.guardBroken ? '🛡 ¡Escudo arriba y le rompiste el suyo!'
+        : event.type === 'breaker' ? '🛡 ¡Escudo arriba! Su próximo golpe choca contigo'
+          : event.type === 'heal' ? `❤️ +${event.healed} de vida`
+            : event.type === 'burn' ? '🔥 ¡Arde! Pierde vida poco a poco'
+              : event.type === 'heavy' ? '💥 ¡CRÍTICO!'
+                : event.guardBroken ? '🛡 ¡Le rompiste el escudo! ¡Ahora pega todo!'
+                  : event.energySpent ? '🔋 ¡Remate con toda la carga!'
+                    : '💥 ¡Golpe!';
+    abilityBanner = '';
     const explain = root.querySelector('[data-st-explain]');
     if (explain) explain.textContent = lastExplain;
     objectiveSince = performance.now();
     paintHud();
     return event;
   }
-  function miss() {
+  function miss(lostType = null) {
     const event = applyStrategyMiss(battle, { now: Date.now() });
-    lastExplain = event?.chargeHastened ? '✖ Fallaste y su golpe viene más rápido…' : '✖ Fallo. Sigue, rápido.';
+    abilityBanner = '';
+    lastExplain = lostType
+      ? `✖ Se te escapó el ${ABILITIES[lostType]?.icon ?? ''} ${ABILITIES[lostType]?.name ?? ''}… ¡y el rival aprovecha!`
+      : event?.chargeHastened ? '✖ Fallaste y su golpe viene más rápido…' : '✖ Fallo. Sigue, rápido.';
     const explain = root.querySelector('[data-st-explain]');
     if (explain) explain.textContent = lastExplain;
     root.classList.remove('st-shake1'); void root.offsetWidth;
@@ -222,6 +240,9 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     width('[data-st-guardbar]', (v.rival.guard / v.rival.maxGuard) * 100);
     width('[data-st-energybar]', v.player.energy);
     set('[data-st-guardtxt]','');
+    width('[data-st-myshieldbar]', (v.player.guard / v.player.maxGuard) * 100);
+    set('[data-st-myshieldtxt]', v.player.guard > 0 ? `🛡 Tu escudo ${Math.ceil(v.player.guard)}` : '');
+    set('[data-st-ability]', abilityBanner);
     set('[data-st-energytxt]', v.player.energy >= 100
       ? '🔋 ¡Carga llena! Tu próximo remate pega el doble'
       : '');
@@ -232,12 +253,14 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
       : v.rivalState === 'charging'
         ? '🔥 ¡VIENE UN GOLPE GRANDE! Acierta 2 veces para pararlo'
         : v.rival.guard > 0
-          ? '🛡 Se cubre con el escudo: acierta las parejas con escudo y rómpeselo'
+          ? '🛡 Se cubre: 💥 Crítico lo castiga, 🛡 Escudo te protege y se lo agrieta'
           : v.rivalState === 'exposed'
-            ? '😵 ¡Está abierto! Pega ahora'
+            ? '😵 ¡Está abierto! 💥 Crítico ahora'
             : v.comeback
               ? '🔥 Vas perdiendo y ardes: tus golpes pesan más. ¡Remonta!'
-              : '🥊 A pelear: acierta y golpea';
+              : v.player.hp < 350
+                ? '❤️ Vas tocado: busca una pareja ❤️ y cúrate'
+                : '🥊 La primera palabra elige tu habilidad 🛡❤️💥🔥';
     set('[data-st-state]', stateTxt);
     const rivalBox = root.querySelector('[data-st-rival]');
     if (rivalBox) {
@@ -245,6 +268,7 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
       rivalBox.classList.toggle('st-cracked', v.rival.guard > 0 && v.rival.guard <= v.rival.maxGuard / 2);
       rivalBox.classList.toggle('st-charging', v.rivalState === 'charging');
       rivalBox.classList.toggle('st-exposed', v.rivalState === 'exposed');
+      rivalBox.classList.toggle('st-burning', !!v.burning);
     }
     root.querySelector('.st-lab')?.classList.toggle('st-comeback', !!v.comeback && !battle.finished);
     root.querySelector('[data-st-energybar]')?.parentElement
@@ -261,12 +285,15 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
 
   function boardHtml() {
     if (phase === 'pairs') {
-      const guidePair = guided ? pairBoard.find((c) => c.type === 'breaker')?.pair : null;
-      return `<div class="st-grid">${pairBoard.map((c) => `
-        <button type="button" class="st-card${c.type === 'breaker' ? ' st-shield-card' : ''}${selected?.uid === c.uid ? ' st-selected' : ''}${guidePair === c.pair ? ' st-guide' : ''}"
-          data-uid="${esc(c.uid)}" data-pair="${esc(c.pair)}" data-type="${c.type}" data-lang="${c.lang}">
-          ${guidePair === c.pair ? '<span class="st-guide-hand">👉</span>' : ''}${c.type === 'breaker' ? '<span class="st-shield-mark">🛡</span>' : ''}${esc(c.text)}
-        </button>`).join('')}</div>`;
+      return `<div class="st-grid">${pairBoard.map((c) => {
+        const ab = ABILITIES[c.type];
+        return `
+        <button type="button" class="st-card st-ability-${ab.cls}${selected?.uid === c.uid ? ' st-selected' : ''}"
+          data-uid="${esc(c.uid)}" data-pair="${esc(c.pair)}" data-type="${c.type}" data-lang="${c.lang}"
+          aria-label="${esc(c.text)} · habilidad ${ab.name}">
+          <span class="st-ability-mark" aria-hidden="true">${ab.icon}</span>${esc(c.text)}
+        </button>`;
+      }).join('')}</div>`;
     }
     if (phase === 'combo') {
       return `<p class="st-goal">🧱 Arma la frase: la corta es rápida, la larga remata</p>
@@ -296,10 +323,13 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
         <b class="st-damage" data-st-damage aria-hidden="true"></b>
       </div>
       <p class="st-state" data-st-state role="status"></p>
+      <p class="st-ability-banner" data-st-ability role="status"></p>
       <div data-st-board>${boardHtml()}</div>
       <div class="st-bars">
         <label>Tú <b data-st-myhp></b> <span data-st-combo></span></label>
         <div class="st-hpbar"><i data-st-mybar></i></div>
+        <div class="st-myshieldbar"><i data-st-myshieldbar></i></div>
+        <small data-st-myshieldtxt></small>
         <div class="st-energybar"><i data-st-energybar></i></div>
         <small data-st-energytxt></small>
       </div>
@@ -327,14 +357,27 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
         if (battle.finished) return;
         const card = pairBoard.find((c) => c.uid === el.dataset.uid);
         if (!card) return;
-        if (!selected) { selected = card; render(); return; }
-        if (selected.uid === card.uid) { selected = null; render(); return; }
+        if (!selected) {
+          selected = card;
+          const ab = ABILITIES[card.type];
+          abilityBanner = `${ab.icon} ¡${ab.name} elegido! Completa la pareja`;
+          render(); return;
+        }
+        if (selected.uid === card.uid) { selected = null; abilityBanner = ''; render(); return; }
         const first = selected; selected = null;
-        if (first.pair !== card.pair) { miss(); render(); return; }
+        if (first.pair !== card.pair) { miss(first.type); render(); return; }
         const responseMs = performance.now() - objectiveSince;
         const used = new Set(pairBoard.filter((c) => c.pair !== card.pair)
           .map((c) => c.text));
-        const fresh = newPair(card.type, used);
+        // La pareja nueva trae la habilidad que falta: siempre hay elección
+        // defensiva (🛡/❤️) y ofensiva (💥/🔥) vivas en el tablero.
+        const alive = pairBoard.filter((c) => c.pair !== card.pair && c.lang === 'en')
+          .map((c) => c.type);
+        const counts = Object.keys(ABILITIES).map((t) =>
+          [t, alive.filter((x) => x === t).length]);
+        const minCount = Math.min(...counts.map(([, n]) => n));
+        const freshType = pick(counts.filter(([, n]) => n === minCount).map(([t]) => t));
+        const fresh = newPair(freshType, used);
         pairBoard = pairBoard.map((c) => (c.uid === first.uid ? fresh[0]
           : c.uid === card.uid ? fresh[1] : c)).filter(Boolean);
         hit({ base: 30, type: card.type, responseMs, synergyKey: card.zone });
@@ -406,9 +449,13 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     const events = tickStrategy(battle, Date.now());
     for (const ev of events) {
       if (ev.kind === 'rival-hit' || ev.kind === 'rival-charge-hit') {
-        lastExplain = ev.kind === 'rival-charge-hit'
-          ? `💥 ¡El remate rival entró! −${ev.damage} vida. Interrúmpelo la próxima.`
-          : `🥊 El rival te pegó −${ev.damage}.`;
+        lastExplain = ev.absorbed && ev.damage === 0
+          ? `🛡 ¡Tu escudo paró todo el golpe! (−${ev.absorbed} de escudo)`
+          : ev.absorbed
+            ? `🛡 Tu escudo absorbió ${ev.absorbed}; entraron −${ev.damage}.`
+            : ev.kind === 'rival-charge-hit'
+              ? `💥 ¡El remate rival entró! −${ev.damage} vida. Interrúmpelo o cúbrete con 🛡.`
+              : `🥊 El rival te pegó −${ev.damage}.`;
         const explain = root.querySelector('[data-st-explain]');
         if (explain) explain.textContent = lastExplain;
         root.classList.remove('st-shake2'); void root.offsetWidth;

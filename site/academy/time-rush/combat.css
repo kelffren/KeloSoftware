@@ -387,9 +387,6 @@ nav.bottom-nav.cb-lab-dock {
 .st-badge { display: none; }
 .st-shield-card { border: 3px solid #64748B; background: #EFF6FF; box-shadow: inset 0 0 0 2px #BFDBFE; }
 .st-shield-mark { display: block; font-size: 15px; line-height: 1; }
-.st-guide { outline: 3px solid #16A34A; outline-offset: 1px; animation: st-guide-pulse .8s ease-in-out infinite alternate; }
-@keyframes st-guide-pulse { from { transform: scale(1); } to { transform: scale(1.045); } }
-.st-guide-hand { font-size: 15px; }
 .st-rival.st-shielded .st-face { filter: drop-shadow(0 0 6px #64748B); }
 .st-rival.st-cracked .st-face { transform: rotate(-6deg); }
 .st-rival.st-charging { background: #FEF2F2; border: 2px solid #DC2626; border-radius: 16px; padding: 4px 8px; animation: st-pulse .45s ease-in-out infinite alternate; }
@@ -423,15 +420,34 @@ nav.bottom-nav.cb-lab-dock {
 .st-crush-legend span { font-size: 11.5px; font-weight: 800; padding: 3px 7px; border-radius: 99px; border: 1.5px solid #E5DEC9; }
 .st-crush-cell { min-height: 48px; font-size: 12.5px; overflow-wrap: anywhere; line-height: 1.1; }
 .st-explain { min-height: 20px; font-size: 15px; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .st-guide, .st-battery.is-full b { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .st-battery.is-full b, .st-ability-banner { animation: none; } }
 
 .st-scene { margin: 4px 0 8px; }
 .st-scene-face { font-size: 44px; }
 .st-option { min-height: 0; padding: 12px 14px; }
 .st-crush-cell { position: relative; font-size: 11.5px; }
-.st-crush-cell .st-guide-hand, .st-card .st-guide-hand {
-  position: absolute; top: -9px; right: -4px; font-size: 16px; z-index: 2;
-}
 .st-card { position: relative; }
 .st-bubble-rival { position: relative; }
-.st-bubble-rival .st-guide-hand { position: static; }
+
+/* Habilidad por primera palabra (2026-12-11): marco de color + icono en
+   esquina. Sin guía que revele la respuesta; se aprende por el efecto. */
+.st-ability-shield { border: 3px solid #2563EB; background: #EFF6FF; }
+.st-ability-heal { border: 3px solid #16A34A; background: #F0FDF4; }
+.st-ability-crit { border: 3px solid #DC2626; background: #FEF2F2; }
+.st-ability-burn { border: 3px solid #EA580C; background: #FFF7ED; }
+.st-ability-mark {
+  position: absolute; top: 2px; left: 5px; font-size: 14px; line-height: 1;
+  pointer-events: none;
+}
+.st-card.st-selected { transform: scale(1.06); box-shadow: 0 0 0 3px #1C2430, 0 6px 14px rgba(0,0,0,.18); z-index: 1; }
+.st-ability-banner {
+  margin: 0; min-height: 0; text-align: center; font-size: 17px; font-weight: 900;
+  color: #14532D;
+}
+.st-ability-banner:not(:empty) {
+  padding: 7px 10px; border-radius: 12px; background: #DCFCE7;
+  border: 2px solid #16A34A; animation: st-pop .3s ease-out;
+}
+.st-myshieldbar { height: 9px; border-radius: 99px; background: #E5E7EB; overflow: hidden; }
+.st-myshieldbar i { display: block; height: 100%; width: 0; background: #2563EB; transition: width .25s ease; }
+.st-rival.st-burning .st-face { filter: drop-shadow(0 0 9px #EA580C); animation: st-pulse .4s ease-in-out infinite alternate; }

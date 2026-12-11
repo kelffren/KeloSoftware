@@ -22,7 +22,7 @@ import { mountNavigationWheel } from '../navigation-wheel.mjs';
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
   forceMechanic, LAB_MECHANICS,
-} from './combat-engine.mjs?v=combat10';
+} from './combat-engine.mjs?v=combat11';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -91,7 +91,7 @@ function ensureSpeakIndex(content) {
   if (content) { speakIndex = buildSpeakIndex(content); return Promise.resolve(speakIndex); }
   if (speakIndex) return Promise.resolve(speakIndex);
   if (!speakIndexPromise && typeof fetch === 'function' && typeof window !== 'undefined') {
-    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat10', import.meta.url))
+    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat11', import.meta.url))
       .then((r) => r.json())
       .then((data) => { speakIndex = buildSpeakIndex(data); return speakIndex; })
       .catch(() => { speakIndexPromise = null; return null; });
@@ -687,7 +687,7 @@ export const LAB_CATALOG = Object.freeze([
       desc: 'Empuja el frente a golpes de parejas antes que el rival.' },
   ] },
   { group: '🧪 Experimentos — pruébalos y dime cuáles te emocionan', items: [
-    { id: 'exp-batalla-natural', name: '🥊 Batalla Natural', trains: 'pelear', speak: 'Natural battle', desc: 'Pelea de verdad: rompe su escudo, interrumpe su golpe grande, remonta ardiendo.' },
+    { id: 'exp-batalla-natural', name: '🥊 Batalla Natural', trains: 'pelear', speak: 'Natural battle', desc: 'La primera palabra elige tu habilidad 🛡❤️💥🔥; su pareja la activa.' },
     { id: 'exp-frase-remate', name: '🎯 Frase Remate', trains: 'construir', speak: 'Finisher phrase', desc: 'Arma la frase en inglés y remata. La larga pega el doble.' },
     { id: 'exp-voz-rival', name: '🗣 La Voz del Rival', trains: 'escuchar', speak: 'Voice of the rival', desc: 'Escúchalo en inglés y respóndele. Cada respuesta es un golpe.' },
     { id: 'exp-cliente', name: '🛍 El Cliente Difícil', trains: 'vender', speak: 'The difficult customer', desc: 'Vende en inglés antes de que se canse y se vaya.' },
@@ -823,7 +823,7 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
       root.querySelector('.cb-lab')?.classList.add('cb-lab-strategy');
       $('[data-lab-events]').innerHTML = '';
       const expId = chosen;
-      import('./experiments.mjs?v=combat10').then(({ mountExperiment }) => {
+      import('./experiments.mjs?v=combat11').then(({ mountExperiment }) => {
         if (chosen !== expId) return;
         strategyHandle = mountExperiment($('[data-lab-board]'), expId, {
           corpus,
@@ -839,7 +839,7 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
       strategyHandle?.destroy();
       root.querySelector('.cb-lab')?.classList.add('cb-lab-strategy');
       $('[data-lab-events]').innerHTML = '';
-      import('./strategy.mjs?v=combat10').then(({ mountStrategyLab }) => {
+      import('./strategy.mjs?v=combat11').then(({ mountStrategyLab }) => {
         if (chosen !== 'exp-batalla-natural') return;
         strategyHandle = mountStrategyLab($('[data-lab-board]'), {
           corpus,

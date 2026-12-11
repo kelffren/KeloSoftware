@@ -131,3 +131,31 @@ test('IA adaptativa: si siempre vas rápido, el rival se guarda y lo telegrafía
   assert.ok(events.some((e) => e.kind === 'rival-adapts'));
   assert.match(s.adaptLabel, /leyó tu ritmo/);
 });
+
+test('habilidad por primera palabra: 🛡 escudo propio absorbe, ❤️ cura, 🔥 quema', () => {
+  const s = createStrategyBattle({ seed: 7 });
+  assert.equal(s.player.guard, 0, 'tu escudo no viene de serie: se gana con 🛡');
+  const sh = applyStrategyHit(s, { base: 30, type: 'breaker', now: 1000 });
+  assert.equal(sh.shieldGained, 45);
+  assert.equal(s.player.guard, 45);
+  assert.ok(sh.guardDamage > 0, 'el escudazo también agrieta el escudo rival');
+  s.player.hp = 500;
+  const heal = applyStrategyHit(s, { base: 30, type: 'heal', now: 2000 });
+  assert.equal(heal.healed, 60);
+  assert.equal(s.player.hp, 560);
+  const crit = applyStrategyHit(s, { base: 30, type: 'heavy', now: 3000 });
+  assert.ok(crit.damage >= 60, '💥 crítico pega grande');
+  applyStrategyHit(s, { base: 30, type: 'burn', now: 4000 });
+  const hpBefore = s.rival.hp;
+  tickStrategy(s, 6000); tickStrategy(s, 8000);
+  assert.ok(s.rival.hp < hpBefore, '🔥 quema hace daño en el tiempo');
+  // El escudo absorbe el golpe rival punto por punto.
+  const s2 = createStrategyBattle({ seed: 11 });
+  applyStrategyHit(s2, { base: 30, type: 'breaker', now: 1000 });
+  s2.rivalState = 'charging'; s2.chargeEndsAt = 2000;
+  const events = tickStrategy(s2, 2000);
+  const hitEv = events.find((e) => e.kind === 'rival-charge-hit');
+  assert.ok(hitEv.absorbed > 0, 'escudo absorbe parte del remate');
+  assert.equal(s2.player.hp, 1000 - hitEv.damage);
+  assert.ok(hitEv.damage < 92, 'con escudo entra menos que el remate entero');
+});

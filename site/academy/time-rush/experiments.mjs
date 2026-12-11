@@ -11,10 +11,12 @@
 // Estrategia se fusionaron en UNA Batalla Natural (strategy.mjs); Carga o
 // Descarga vive dentro de Frase Remate como batería visible; Pregunta y
 // Respuesta se fusionó en La Voz del Rival. Nada entra al PvP oficial.
-// Todo toque suena en inglés. Primera jugada guiada con pulso 👉.
+// Todo toque suena en inglés. SIN guía que revele la respuesta (veredicto del
+// fundador 2026-12-11 07:31: «si me lo subrayas ya sé la respuesta correcta»):
+// se aprende por la frase-objetivo y por el efecto visible al jugar.
 // ============================================================================
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat10';
-import { strategyRng } from './strategy-engine.mjs?v=combat10';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat11';
+import { strategyRng } from './strategy-engine.mjs?v=combat11';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
@@ -22,7 +24,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
 
 export const EXPERIMENTS = Object.freeze([
   { id: 'exp-batalla-natural', name: '🥊 Batalla Natural', family: 'Pelea',
-    goal: 'Pelea de verdad: si se cubre, rompe su escudo; si carga, interrúmpelo.' },
+    goal: 'La primera palabra elige tu habilidad 🛡❤️💥🔥; su pareja la activa.' },
   { id: 'exp-frase-remate', name: '🎯 Frase Remate', family: 'Construir',
     goal: 'Arma la frase en inglés y remata. La larga pega el doble.' },
   { id: 'exp-voz-rival', name: '🗣 La Voz del Rival', family: 'Escuchar',
@@ -150,7 +152,7 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
 
   const S = {
     hp: 1000, rivalHp: 1000, combo: 0, energy: 0,
-    patience: 100, sales: 0, turn: 0, done: false, guided: true,
+    patience: 100, sales: 0, turn: 0, done: false,
     feedback: '', pop: 0,
   };
   let destroyed = false;
@@ -188,7 +190,7 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
 
   function damage(amount, label) {
     const dmg = Math.min(S.rivalHp, Math.round(amount));
-    S.rivalHp -= dmg; S.combo++; S.pop = dmg; S.guided = false;
+    S.rivalHp -= dmg; S.combo++; S.pop = dmg;
     S.feedback = `💥 ${label}`;
     onEvent?.({ type: 'COMBAT_HIT', mechanic: id, damage: dmg, combo: S.combo });
     if (S.rivalHp <= 0) { S.done = true; S.feedback = '🏆 ¡KO! ¿Te emocionó? Revancha con ↻.'; }
@@ -216,8 +218,6 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
     bank = shuffle([...needed, ...extra]).map((text, i) => ({ uid: `w${i}`, text, used: false }));
   }
   function fraseHtml() {
-    const guideWord = S.guided ? missions[0]?.words[0] : null;
-    let guidedUsed = false;
     const full = S.energy >= 100;
     return `<div class="st-battery${full ? ' is-full' : ''}" aria-label="Energía del remate">
         <span>🔋</span><div class="st-battery-bar"><i style="width:${S.energy}%"></i></div>
@@ -228,12 +228,9 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
         <span class="st-mission-es">${esc(m.prompt)}</span>
         <b class="st-mission-built">${esc(m.built.join(' '))}${m.built.length ? ' ' : ''}${'___ '.repeat(m.words.length - m.built.length).trim()}</b>
       </div>`).join('')}</div>
-    <div class="st-grid">${bank.filter((w) => !w.used).map((w) => {
-      const guide = guideWord && w.text === guideWord && !guidedUsed;
-      if (guide) guidedUsed = true;
-      return `<button type="button" class="st-card${guide ? ' st-guide' : ''}" data-word="${esc(w.uid)}">
-        ${guide ? '<span class="st-guide-hand">👉</span>' : ''}${esc(w.text)}</button>`;
-    }).join('')}</div>`;
+    <div class="st-grid">${bank.filter((w) => !w.used).map((w) =>
+      `<button type="button" class="st-card" data-word="${esc(w.uid)}">${esc(w.text)}</button>`
+    ).join('')}</div>`;
   }
 
   // --- Diálogo: escuchar / vender --------------------------------------------
@@ -255,16 +252,12 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
       : `<div class="st-scene"><span class="st-scene-face">${turn.face}</span>
            <div class="st-scene-info"><b>${esc(turn.who)} te habla en inglés</b>
            <small>👂 Escúchalo y respóndele · ${S.turn + 1}/10</small></div></div>`;
-    let guidedUsed = false;
     return `${scene}
-    <button type="button" class="st-bubble st-bubble-rival${S.guided ? ' st-guide' : ''}" data-say>
-      ${S.guided ? '<span class="st-guide-hand">👉</span>' : ''}🔊 “${esc(turn.say)}”</button>
-    <div class="st-options">${shuffle(turn.opts.map(([t, v]) => ({ t, v }))).map((o) => {
-      const guide = S.guided && o.v > 0 && !guidedUsed;
-      if (guide) guidedUsed = true;
-      return `<button type="button" class="st-card st-option st-bubble-me${guide ? ' st-guide' : ''}"
-        data-option="${esc(o.t)}" data-value="${o.v}">${guide ? '<span class="st-guide-hand">👉</span>' : ''}${esc(o.t)}</button>`;
-    }).join('')}</div>`;
+    <button type="button" class="st-bubble st-bubble-rival" data-say>🔊 “${esc(turn.say)}”</button>
+    <div class="st-options">${shuffle(turn.opts.map(([t, v]) => ({ t, v }))).map((o) =>
+      `<button type="button" class="st-card st-option st-bubble-me"
+        data-option="${esc(o.t)}" data-value="${o.v}">${esc(o.t)}</button>`
+    ).join('')}</div>`;
   }
 
   // --- Swipe ------------------------------------------------------------------
@@ -284,8 +277,8 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
         <small>↑ desliza si es verdad · ↓ si es trampa</small>
       </div>
       <div class="st-yesno">
-        <button type="button" class="st-card st-no${S.guided && card.trap ? ' st-guide' : ''}" data-verdict="trap">${S.guided && card.trap ? '👉 ' : ''}✖ Es trampa</button>
-        <button type="button" class="st-card st-yes${S.guided && !card.trap ? ' st-guide' : ''}" data-verdict="real">${S.guided && !card.trap ? '👉 ' : ''}✔ Es verdad</button>
+        <button type="button" class="st-card st-no" data-verdict="trap">✖ Es trampa</button>
+        <button type="button" class="st-card st-yes" data-verdict="real">✔ Es verdad</button>
       </div>`;
   }
 
@@ -306,7 +299,7 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
         const lang = rng() < 0.5 ? 'en' : 'es';
         grid.push({ pair, lang, text: crushWords[pair][lang] });
       }
-      if (crushGuideSwap()) return; // siempre hay una jugada que enseñar
+      if (crushHasMove()) return; // siempre hay jugada posible (sin señalarla)
     }
   }
   function crushMatches(g = grid) {
@@ -325,7 +318,7 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
     }
     return hit;
   }
-  function crushGuideSwap() {
+  function crushHasMove() {
     for (let i = 0; i < 36; i++) {
       for (const j of [i + 1, i + 6]) {
         if (j >= 36 || (j === i + 1 && Math.floor(i / 6) !== Math.floor(j / 6))) continue;
@@ -336,12 +329,11 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
     return null;
   }
   function crushHtml() {
-    const guide = S.guided ? crushGuideSwap() : null;
     return `<div class="st-crush-legend">${crushWords.map((w, i) =>
       `<span class="st-pair-${i}">${esc(w.en)} = ${esc(w.es)}</span>`).join('')}</div>
     <div class="st-crush">${grid.map((c, i) => `
-      <button type="button" class="st-crush-cell st-pair-${c.pair}${selected === i ? ' st-selected' : ''}${guide?.includes(i) ? ' st-guide' : ''}"
-        data-cell="${i}">${guide?.includes(i) ? '<span class="st-guide-hand">👉</span>' : ''}${esc(c.text)}</button>`).join('')}</div>`;
+      <button type="button" class="st-crush-cell st-pair-${c.pair}${selected === i ? ' st-selected' : ''}"
+        data-cell="${i}">${esc(c.text)}</button>`).join('')}</div>`;
   }
 
   function boardHtml() {
@@ -401,7 +393,7 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
   function bindDialogue() {
     const turn = dialogueTurn();
     root.querySelector('[data-say]')?.addEventListener('click', () => speak(turn.say, 'en'));
-    if (!S.guided) speak(turn.say, 'en');
+    speak(turn.say, 'en');
     root.querySelectorAll('[data-option]').forEach((el) => {
       el.addEventListener('pointerdown', () => speak(el.dataset.option, 'en'));
       el.addEventListener('click', () => {
@@ -496,7 +488,6 @@ export function mountExperiment(root, id, { corpus, isSoundEnabled, onEvent } = 
           miss('Esas no explotan. Busca 3 iguales.');
           render(); return;
         }
-        S.guided = false;
         render();
         setTimeout(() => { if (!destroyed) crushResolve(1); }, 180);
       });
