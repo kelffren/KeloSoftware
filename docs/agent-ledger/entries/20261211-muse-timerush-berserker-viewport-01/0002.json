@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-berserker-viewport-01",
+  "seq": 2,
+  "time": "2026-12-11T15:05:36Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "20261211-muse-timerush-berserker-viewport-01/0001",
+  "branch": "agent/muse/timerush-berserker-viewport-01",
+  "base": "91a9ea6b319a585afcf2c6eb9ed53b4fe230e847",
+  "summary": "Fusion a pantalla completa 100dvh sin scroll en 390x844/375x667/360x740 (tablero elastico, ring con presupuesto, causa raiz arena elastica revertida) y rotacion 5 asaltos 90s: parejas 25, preguntando 20, escuchando 15, combo 20, final 10; balance recalibrado rivalDamageMult 1.45",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "docs/blueprints/TIMERUSH-MODO-BERSERKER.md",
+    "site/academy/time-rush/berserker-engine.mjs",
+    "site/academy/time-rush/berserker.css",
+    "site/academy/time-rush/berserker.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/pvp.mjs",
+    "tests/pvp-berserker.test.mjs"
+  ],
+  "changes": [
+    "in-battle tambien para pantalla berserker",
+    "berserker.css layout viewport + media pantallas bajas",
+    "engine 5 asaltos + simulacion",
+    "UI preguntando/escuchando con ventana 3s",
+    "version combat17"
+  ],
+  "undone": [
+    "PvP autoritativo servidor (tras confirmacion hermana)"
+  ],
+  "tests": [
+    "node --test pvp-berserker 10/10",
+    "DOM real Chromium 390x844 5 asaltos+resultado+revancha TODO PASS",
+    "DOM real 375x667 y 360x740 parejas+combo TODO PASS, capturas revisadas visualmente"
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-berserker-boton-01/0002"
+  ],
+  "next": "Prueba fundador en iPhone -> hermana -> PvP autoritativo"
+}

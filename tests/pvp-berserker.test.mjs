@@ -8,25 +8,34 @@ import {
   simulateBerserker,
 } from '../site/academy/time-rush/berserker-engine.mjs';
 
-test('4 asaltos que suman 90 s y rotan solos por reloj', () => {
+test('5 asaltos que suman 90 s y rotan solos por reloj', () => {
+  // Rotación del fundador (09:44 ET): habilidades → preguntando →
+  // escuchando → combo → final, con los ejercicios anteriores dentro.
+  assert.deepEqual(BERSERKER_ROUNDS.map((r) => [r.id, r.seconds]), [
+    ['pairs', 25], ['question', 20], ['listening', 15],
+    ['combo', 20], ['berserker', 10],
+  ]);
   assert.equal(BERSERKER_ROUNDS.reduce((a, r) => a + r.seconds, 0), 90);
   const m = createBerserkerMatch({ seed: 7, now: 0 });
+  m.battle.nextRivalAt = 1e12;
   assert.equal(currentRound(m).id, 'pairs');
-  tickBerserker(m, 30001);
+  tickBerserker(m, 25001);
+  assert.equal(currentRound(m).id, 'question');
+  tickBerserker(m, 45001);
+  assert.equal(currentRound(m).id, 'listening');
+  tickBerserker(m, 60001);
   assert.equal(currentRound(m).id, 'combo');
-  tickBerserker(m, 55001);
-  assert.equal(currentRound(m).id, 'translation');
-  tickBerserker(m, 75001);
+  tickBerserker(m, 80001);
   assert.equal(currentRound(m).id, 'berserker');
   assert.equal(m.battle.config.damageMult, 1.0); // 0.5 ×2
-  assert.equal(m.battle.config.rivalDamageMult, 3.8); // 1.9 ×2
+  assert.equal(m.battle.config.rivalDamageMult, 2.9); // 1.45 ×2
 });
 
 test('vida y cooldowns se arrastran entre asaltos', () => {
   const m = createBerserkerMatch({ seed: 3, now: 0 });
   m.battle.player.hp = 640; m.battle.nextRivalAt = 1e12;
   useAbility(m, 'berserker'); // cooldown 3
-  tickBerserker(m, 30001);
+  tickBerserker(m, 25001);
   assert.equal(m.battle.player.hp, 640);
   assert.equal(m.cooldowns.berserker, 3);
   completeCombination(m); completeCombination(m);
@@ -45,7 +54,7 @@ test('cooldowns del fundador: berserker 3, curar 2', () => {
 
 test('fin por tiempo: gana quien tenga más vida; empate = muerte súbita', () => {
   const m = createBerserkerMatch({ seed: 5, now: 0 });
-  m.roundIndex = 3; m.roundEndsAt = 1000;
+  m.roundIndex = 4; m.roundEndsAt = 1000;
   m.battle.player.hp = 500; m.battle.rival.hp = 400;
   m.battle.nextRivalAt = 1e12;
   tickBerserker(m, 1001);
@@ -53,7 +62,7 @@ test('fin por tiempo: gana quien tenga más vida; empate = muerte súbita', () =
   assert.equal(m.finishReason, 'time');
 
   const tie = createBerserkerMatch({ seed: 5, now: 0 });
-  tie.roundIndex = 3; tie.roundEndsAt = 1000;
+  tie.roundIndex = 4; tie.roundEndsAt = 1000;
   tie.battle.player.hp = 400; tie.battle.rival.hp = 400;
   tie.battle.nextRivalAt = 1e12;
   tickBerserker(tie, 1001);
@@ -138,7 +147,7 @@ test('la IA entra en Modo Berserker y el botón se desactiva en el asalto final'
   assert.ok(aiEv, 'la IA activó el estado');
   assert.equal(aiEv.endsAt - aiEv.startedAt, 6000);
   const fin = createBerserkerMatch({ seed: 19, now: 0 });
-  fin.roundIndex = 3;
+  fin.roundIndex = 4;
   assert.equal(activateBerserkerMode(fin, 100), null);
 });
 

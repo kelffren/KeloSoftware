@@ -1,8 +1,10 @@
 // KELO Time Rush · MODO BERSERKER — motor del gran juego único (2026-12-11)
 // ============================================================================
-// Orden del fundador: «quiero hacer un gran juego, no mil cosas sueltas» y
-// «constrúyelo así: un solo juego por asaltos». UNA pelea de 90 s, 4 asaltos
-// que rotan solos; vida, habilidades y cooldowns se ARRASTRAN de asalto en
+// Orden del fundador: «quiero hacer un gran juego, no mil cosas sueltas»,
+// «constrúyelo así: un solo juego por asaltos» y (09:44 ET) rotar también
+// los ejercicios anteriores: habilidades → preguntando → escuchando →
+// combo → final. UNA pelea de 90 s, 5 asaltos que rotan solos; vida,
+// habilidades y cooldowns se ARRASTRAN de asalto en
 // asalto. Este motor es PURO y determinista (semilla): la UI pinta y el
 // servidor autoritativo podrá validar los mismos eventos en PvP real
 // (ROUND_START por reloj de servidor, ABILITY_WINDOW 3.000 ms,
@@ -13,13 +15,14 @@ import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow, strategyRng,
   activateBerserkerState, isBerserk,
-} from './strategy-engine.mjs?v=combat16';
+} from './strategy-engine.mjs?v=combat17';
 
 export const BERSERKER_ROUNDS = Object.freeze([
-  { id: 'pairs', icon: '♾️', name: 'Parejas Infinitas', banner: 'ASALTO 1 · PAREJAS INFINITAS', seconds: 30 },
-  { id: 'combo', icon: '🧱', name: 'Combo Constructor', banner: 'ASALTO 2 · CONSTRUYE TU GOLPE', seconds: 25 },
-  { id: 'translation', icon: '⚡', name: 'Translation Strike', banner: 'ASALTO 3 · TRADUCE Y GOLPEA', seconds: 20 },
-  { id: 'berserker', icon: '🩸', name: 'Asalto Final', banner: 'ASALTO FINAL · AMBOS ×2', seconds: 15 },
+  { id: 'pairs', icon: '♾️', name: 'Parejas', banner: 'ASALTO 1 · PAREJAS CON HABILIDADES', seconds: 25 },
+  { id: 'question', icon: '❓', name: 'Preguntando', banner: 'ASALTO 2 · PREGUNTANDO', seconds: 20 },
+  { id: 'listening', icon: '👂', name: 'Escuchando', banner: 'ASALTO 3 · ESCUCHANDO', seconds: 15 },
+  { id: 'combo', icon: '🧱', name: 'Combo', banner: 'ASALTO 4 · CONSTRUYE TU GOLPE', seconds: 20 },
+  { id: 'berserker', icon: '🩸', name: 'Asalto Final', banner: 'ASALTO FINAL · AMBOS ×2', seconds: 10 },
 ]);
 export const ABILITY_COOLDOWNS = Object.freeze(
   { breaker: 3, heal: 2, heavy: 3, berserker: 3 });
@@ -27,11 +30,11 @@ export const ABILITY_ORDER = Object.freeze(['breaker', 'heal', 'heavy', 'berserk
 
 /**
  * Crea la pelea. `timeScale` solo acelera el reloj de asaltos (pruebas);
- * en producción es 1 y la pelea dura 30+25+20+15 = 90 s.
+ * en producción es 1 y la pelea dura 25+20+15+20+10 = 90 s.
  */
 export function createBerserkerMatch({ seed = 1, now = Date.now(), timeScale = 1 } = {}) {
   const battle = createStrategyBattle({ seed, config: { energyPerHit: 0,
-    damageMult: 0.5, rivalDamageMult: 1.9 } });
+    damageMult: 0.5, rivalDamageMult: 1.45 } });
   battle.nextRivalAt = now + 2600;
   const state = {
     seed, battle, timeScale,
@@ -40,13 +43,13 @@ export function createBerserkerMatch({ seed = 1, now = Date.now(), timeScale = 1
     roundEndsAt: now + BERSERKER_ROUNDS[0].seconds * 1000 / timeScale,
     bannerUntil: now + 1000,
     cooldowns: { breaker: 0, heal: 0, heavy: 0, berserker: 0 },
-    damageByRound: [0, 0, 0, 0],
-    rivalDamageByRound: [0, 0, 0, 0],
+    damageByRound: BERSERKER_ROUNDS.map(() => 0),
+    rivalDamageByRound: BERSERKER_ROUNDS.map(() => 0),
     combinations: 0,
     suddenDeath: false, suddenEndsAt: 0, nextAiBerserkCheckAt: now + 5000,
     finished: false, winner: null, finishReason: null,
     events: [{ kind: 'round-start', type: 'ROUND_START', round: 0,
-      roundId: 'pairs', startedAt: now, endsAt: now + 30000 / timeScale }],
+      roundId: 'pairs', startedAt: now, endsAt: now + BERSERKER_ROUNDS[0].seconds * 1000 / timeScale }],
   };
   return state;
 }
@@ -190,8 +193,9 @@ export function tickBerserker(state, now = Date.now()) {
 // ---------------------------------------------------------------------------
 const ROUND_PACE = { // ms por acción y acierto típicos por asalto
   pairs: { ms: 1700, acc: 0.88, base: 30 },
+  question: { ms: 1900, acc: 0.87, base: 26 },
+  listening: { ms: 3400, acc: 0.85, base: 40 },
   combo: { ms: 4200, acc: 0.85, base: 56 },
-  translation: { ms: 1900, acc: 0.87, base: 24 },
   berserker: { ms: 1500, acc: 0.88, base: 30 },
 };
 export function simulateBerserkerMatch(policy = 'balanced', seed = 1, skill = 1) {
@@ -203,13 +207,13 @@ export function simulateBerserkerMatch(policy = 'balanced', seed = 1, skill = 1)
   while (!state.finished && now < 200000) {
     now += 200;
     tickBerserker(state, now);
-    if (state.roundIndex === 3) reachedFinal = true;
+    if (state.roundIndex === BERSERKER_ROUNDS.length - 1) reachedFinal = true;
     if (state.finished || now < nextAct) continue;
     const round = currentRound(state);
     const pace = ROUND_PACE[round.id];
     nextAct = now + (pace.ms / skill) * (0.8 + rng() * 0.4);
     if (rng() > pace.acc) { berserkerMiss(state, { now }); continue; }
-    if (policy === 'balanced' && state.roundIndex < 3
+    if (policy === 'balanced' && state.roundIndex < BERSERKER_ROUNDS.length - 1
         && state.battle.rival.hp < 520 && state.battle.player.hp > 420) {
       activateBerserkerMode(state, now);
     }
@@ -218,7 +222,7 @@ export function simulateBerserkerMatch(policy = 'balanced', seed = 1, skill = 1)
     let type = 'normal';
     if (policy === 'berserker-spam' && ready.includes('berserker')) type = 'berserker';
     else if (policy === 'fast') type = 'normal';
-    else if (ready.length && rng() < ({ pairs: 0.45, combo: 0.5, translation: 0.25, berserker: 0.45 }[round.id] ?? 0.4)) {
+    else if (ready.length && rng() < ({ pairs: 0.45, question: 0.25, listening: 0.25, combo: 0.5, berserker: 0.45 }[round.id] ?? 0.4)) {
       if (me.hp < 350 && ready.includes('heal')) type = 'heal';
       else if (state.battle.rivalState === 'charging' && ready.includes('breaker')) type = 'breaker';
       else if (foe.hp < 220 && ready.includes('berserker')) type = 'berserker';
@@ -240,7 +244,8 @@ export function simulateBerserker({ matches = 400, skill = 1 } = {}) {
   const out = {};
   for (const policy of ['balanced', 'fast', 'berserker-spam']) {
     let wins = 0; let finals = 0; let kos = 0;
-    const dmg = [0, 0, 0, 0]; const rdmg = [0, 0, 0, 0];
+    const dmg = BERSERKER_ROUNDS.map(() => 0);
+    const rdmg = BERSERKER_ROUNDS.map(() => 0);
     for (let i = 0; i < matches; i++) {
       const r = simulateBerserkerMatch(policy, 1000 + i * 31, skill);
       if (r.winner === 'player') wins++;

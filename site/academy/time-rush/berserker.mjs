@@ -1,8 +1,9 @@
 // KELO Time Rush · MODO BERSERKER — UI del gran juego único (2026-12-11)
 // ============================================================================
-// Una pelea de 90 s por asaltos contra la IA: ♾️ Parejas (30 s) →
-// 🧱 Combo Constructor (25 s) → ⚡ Translation Strike (20 s) →
-// 🩸 Modo Berserker ×2 (15 s). Vida, habilidades y cooldowns se arrastran.
+// Una pelea de 90 s por asaltos contra la IA (rotación del fundador
+// 09:44 ET): ♾️ Parejas con habilidades (25 s) → ❓ Preguntando (20 s) →
+// 👂 Escuchando (15 s) → 🧱 Combo Constructor (20 s) → 🩸 final ×2 (10 s).
+// Vida, habilidades y cooldowns se arrastran.
 // Pantalla limpia: dos luchadores, una vida por jugador, medidor de carga
 // rival, cooldowns de ambos, reloj del asalto y tablero. Sin Jefe Final,
 // sin Comodín, sin Doble o Nada, sin marcadores duplicados.
@@ -15,10 +16,10 @@ import {
   roundLeftMs, readyAbilities, completeCombination, useAbility,
   berserkerHit, berserkerMiss, tickBerserker, activateBerserkerMode,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow,
-} from './berserker-engine.mjs?v=combat16';
+} from './berserker-engine.mjs?v=combat17';
 import { abilityWindowProgress, strategyView, strategyRng, berserkerCost }
-  from './strategy-engine.mjs?v=combat16';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat14';
+  from './strategy-engine.mjs?v=combat17';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat17';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
@@ -44,7 +45,8 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   let selected = null;          // tarjeta elegida (parejas)
   let pairBoard = [];
   let missions = []; let bank = [];   // combo
-  let current = null; let transCount = 0; // translation
+  let current = null; let choiceCount = 0; // preguntando/escuchando
+  let pendingAbility = null; // escucha: la ventana abre al terminar el audio
   let objectiveSince = performance.now();
   let explain = '🥊 Toca el inglés con símbolo para elegir habilidad; sin símbolo, golpe básico';
   let banner = '';
@@ -182,24 +184,53 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     bank = shuffle([...needed, ...distractors])
       .map((text, i) => ({ uid: `w${i}-${text}`, text, used: false }));
   }
-  function startTranslation() {
-    transCount++;
-    // Cada 4ª lleva habilidad (la primera lista); la ventana de 3 s corre
-    // desde que aparece: acertarla la activa, dejarla pasar es miss.
-    const ability = transCount % 4 === 0 ? (readyAbilities(match)[0] ?? null) : null;
+  // ❓ Preguntando: el asalto clásico del duelo (español → inglés).
+  // Cada 4ª lleva símbolo en la pregunta; acertar en 3 s activa la
+  // habilidad, dejarla pasar es miss + cooldown.
+  function startQuestion() {
+    choiceCount++;
+    const ability = choiceCount % 4 === 0 ? (readyAbilities(match)[0] ?? null) : null;
     const w = pick(words);
-    const options = shuffle([w, ...shuffle(words.filter((x) => x.es !== w.es)).slice(0, 5)]);
-    current = { word: w, ability, options };
+    const options = shuffle([w, ...shuffle(words.filter((x) => x.en !== w.en)).slice(0, 3)]);
+    current = { kind: 'question', word: w, ability, options };
     wrongOptions = new Set();
     objectiveSince = performance.now();
     if (ability) openWindow(ability, {});
   }
+  // 👂 Escuchando: suena la frase en inglés (clip o TTS) y eliges lo que
+  // oíste entre 4 frases. Botón para repetir. Cada 3ª lleva símbolo; la
+  // ventana de 3 s abre cuando el audio termina de sonar (estimado por
+  // palabras), para que escuchar no sea perder la habilidad.
+  function startListening() {
+    choiceCount++;
+    const ability = choiceCount % 3 === 0 ? (readyAbilities(match)[0] ?? null) : null;
+    const b = pick(builds);
+    const options = shuffle([b, ...shuffle(builds.filter((x) => x.en !== b.en)).slice(0, 3)]);
+    current = { kind: 'listening', phrase: b, ability, options };
+    wrongOptions = new Set();
+    objectiveSince = performance.now();
+    speak(b.en, 'en');
+    if (ability) {
+      const waitMs = Math.min(1500, 500 + b.en.split(/\s+/).length * 280);
+      pendingAbility = ability;
+      banner = `👂 Escucha… el ${ABILITIES[ability].icon} se activa al terminar`;
+      setTimeout(() => {
+        if (destroyed || match.finished || pendingAbility !== ability
+            || round().id !== 'listening' || current?.ability !== ability) return;
+        pendingAbility = null;
+        openWindow(ability, {});
+        paintHud();
+      }, waitMs);
+    }
+  }
   function startRoundBoard() {
     abilityWin = null; clearAbilityWindow(match.battle); selected = null;
     const id = round().id;
+    pendingAbility = null;
     if (id === 'pairs' || id === 'berserker') startPairs();
     else if (id === 'combo') startCombo();
-    else startTranslation();
+    else if (id === 'listening') startListening();
+    else startQuestion();
   }
 
   // --- Ventana de activación (3 s) -------------------------------------------
@@ -443,29 +474,42 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         <small>${m.kind === 'short' ? '⚡ rápida' : '💥 remate'}</small>
       </button>`;
     }).join('');
-    return `<p class="bk-goal">🧱 Arma la frase: el símbolo se activa al completarla en 3 s</p>
+    return `<p class="bk-goal">🧱 Arma la frase en orden</p>
       <div class="bk-missions">${missionsHtml}</div>
       <div class="bk-grid bk-bank">${bank.filter((w) => !w.used).map((w) =>
         `<button type="button" class="bk-card bk-tile" data-word="${esc(w.uid)}">${esc(w.text)}</button>`).join('')}</div>`;
   }
-  function translationHtml() {
+  function questionHtml() {
     const ab = current.ability ? ABILITIES[current.ability] : null;
-    return `<p class="bk-goal">⚡ ¿Qué significa? Toca la respuesta y golpea</p>
+    return `<p class="bk-goal">❓ ¿Cómo se dice en inglés? Toca y golpea</p>
     <div class="bk-trans">
-      <button type="button" class="bk-trans-word${ab ? ` bk-ability-${ab.cls}` : ''}" data-trans-word
-        aria-label="${esc(current.word.en)}${ab ? ` · habilidad ${ab.name}` : ''}">
-        ${ab ? `<span class="bk-mark" aria-hidden="true">${ab.icon}</span>` : ''}🔊 ${esc(current.word.en)}
+      <button type="button" class="bk-trans-word${ab ? ` bk-ability-${ab.cls}` : ''}" data-question-word
+        aria-label="${esc(current.word.es)}${ab ? ` · habilidad ${ab.name}` : ''}">
+        ${ab ? `<span class="bk-mark" aria-hidden="true">${ab.icon}</span>` : ''}${esc(current.word.es)}
       </button>
-      ${current.word.phonetic ? `<div class="bk-phonetic">${esc(current.word.phonetic)}</div>` : ''}
     </div>
     <div class="bk-grid bk-options">${current.options.map((o) =>
-      `<button type="button" class="bk-card${wrongOptions.has(o.es) ? ' bk-wrong' : ''}"
-        data-option="${esc(o.es)}" ${wrongOptions.has(o.es) ? 'disabled' : ''}>${esc(o.es)}</button>`).join('')}</div>`;
+      `<button type="button" class="bk-card bk-choice${wrongOptions.has(o.en) ? ' bk-wrong' : ''}"
+        data-option="${esc(o.en)}" ${wrongOptions.has(o.en) ? 'disabled' : ''}>${esc(o.en)}</button>`).join('')}</div>`;
+  }
+  function listeningHtml() {
+    const ab = current.ability ? ABILITIES[current.ability] : null;
+    return `<p class="bk-goal">👂 Escucha la frase y toca lo que oíste</p>
+    <div class="bk-trans">
+      <button type="button" class="bk-listen-btn${ab ? ` bk-ability-${ab.cls}` : ''}" data-listen-repeat
+        aria-label="Escuchar la frase otra vez${ab ? ` · habilidad ${ab.name}` : ''}">
+        ${ab ? `<span class="bk-mark" aria-hidden="true">${ab.icon}</span>` : ''}👂 Escuchar otra vez
+      </button>
+    </div>
+    <div class="bk-grid bk-options bk-listen-options">${current.options.map((o) =>
+      `<button type="button" class="bk-card bk-choice${wrongOptions.has(o.en) ? ' bk-wrong' : ''}"
+        data-option="${esc(o.en)}" ${wrongOptions.has(o.en) ? 'disabled' : ''}>${esc(o.en)}</button>`).join('')}</div>`;
   }
   function boardHtml() {
     const id = round().id;
     if (id === 'combo') return comboHtml();
-    if (id === 'translation') return translationHtml();
+    if (id === 'listening') return listeningHtml();
+    if (id === 'question') return questionHtml();
     return pairsHtml();
   }
   function resultHtml() {
@@ -520,7 +564,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       <div class="bk-window" data-bk-window hidden aria-label="Tiempo para activar la habilidad">
         <span aria-hidden="true">⏱</span><div class="bk-windowbar"><i data-bk-windowbar></i></div>
       </div>
-      <div data-bk-board>${match.finished ? resultHtml() : boardHtml()}</div>
+      <div class="bk-board" data-bk-board>${match.finished ? resultHtml() : boardHtml()}</div>
       ${match.finished ? '' : `<button type="button" class="bk-berserk-btn" data-bk-berserk-btn
         aria-label="Modo Berserker: 6 segundos pegando el doble y recibiendo el doble">
         <i data-bk-berserk-fill></i><span data-bk-berserk-label>🩸 MODO BERSERKER</span>
@@ -644,32 +688,44 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       });
     });
   }
-  function bindTranslation() {
-    root.querySelector('[data-trans-word]')?.addEventListener('pointerdown',
-      () => speak(current.word.en, 'en'));
+  function bindChoice() {
+    // Preguntando: la pregunta en español suena en inglés (regla de audio
+    // táctil); Escuchando: el botón repite la frase sin extender ventana.
+    root.querySelector('[data-question-word]')?.addEventListener('pointerdown',
+      () => speak(current.word.es, 'es'));
+    root.querySelector('[data-listen-repeat]')?.addEventListener('click',
+      () => speak(current.phrase.en, 'en'));
     root.querySelectorAll('[data-option]').forEach((el) => {
-      el.addEventListener('pointerdown', () => speak(el.dataset.option, 'es'));
+      el.addEventListener('pointerdown', () => speak(el.dataset.option, 'en'));
       el.addEventListener('click', () => {
         if (match.finished) return;
-        if (el.dataset.option !== current.word.es) {
+        const listening = current.kind === 'listening';
+        const correct = listening ? current.phrase.en : current.word.en;
+        if (el.dataset.option !== correct) {
           wrongOptions.add(el.dataset.option);
-          explain = `✖ No: «${current.word.en}» no es «${el.dataset.option}». Prueba otra.`;
+          explain = listening
+            ? `✖ No era eso. Oíste otra frase: escucha otra vez y prueba.`
+            : `✖ No: «${current.word.es}» no es «${el.dataset.option}». Prueba otra.`;
           miss(); render(); return;
         }
         const type = abilityWin && current.ability ? current.ability : 'normal';
         const usedType = current.ability;
+        pendingAbility = null;
         if (abilityWin) closeWindow();
         combinationDone(usedType && type !== 'normal' ? usedType : null);
-        hit({ base: 24, type,
-          responseMs: performance.now() - objectiveSince, expectedMs: 1600,
-          synergyKey: current.word.zone });
-        if (!match.finished) startTranslation();
+        hit({ base: listening ? 40 : 26, type,
+          responseMs: performance.now() - objectiveSince,
+          expectedMs: listening ? 3200 : 1700,
+          synergyKey: listening ? 'escucha' : current.word.zone });
+        if (!match.finished) {
+          if (listening) startListening(); else startQuestion();
+        }
         render();
       });
     });
   }
   function bind() {
-    bindPairs(); bindCombo(); bindTranslation();
+    bindPairs(); bindCombo(); bindChoice();
     root.querySelector('[data-bk-berserk-btn]')?.addEventListener('click', () => {
       const ev = activateBerserkerMode(match, Date.now());
       if (!ev) return;
@@ -682,7 +738,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       seed = Math.floor(Math.random() * 2 ** 31);
       rng = strategyRng(seed);
       match = createBerserkerMatch({ seed, timeScale });
-      ghostHp = match.battle.rival.hp; transCount = 0;
+      ghostHp = match.battle.rival.hp; choiceCount = 0; pendingAbility = null;
       explain = '🥊 Revancha: toca el inglés con símbolo para elegir habilidad';
       banner = '';
       startRoundBoard(); render();
@@ -714,6 +770,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         missions[abilityWin.mission].ability = null;
       }
       if (current?.ability === lost) current.ability = null;
+      if (pendingAbility === lost) pendingAbility = null;
       abilityWin = null; banner = '';
       loseAbility(lost, true);
       render();
