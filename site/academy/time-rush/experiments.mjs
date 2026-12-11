@@ -15,8 +15,8 @@
 // fundador 2026-12-11 07:31: «si me lo subrayas ya sé la respuesta correcta»):
 // se aprende por la frase-objetivo y por el efecto visible al jugar.
 // ============================================================================
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat12';
-import { strategyRng } from './strategy-engine.mjs?v=combat12';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat13';
+import { strategyRng } from './strategy-engine.mjs?v=combat13';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',

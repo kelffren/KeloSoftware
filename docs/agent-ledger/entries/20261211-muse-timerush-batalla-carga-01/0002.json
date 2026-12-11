@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-batalla-carga-01",
+  "seq": 2,
+  "time": "2026-12-11T13:08:46Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "5091c0fec26f26378be5961b5052d47ddb7d61d0b85c1faad846ef3ec5dec00a",
+  "branch": "agent/muse/timerush-batalla-carga-01",
+  "base": "60c333a209b6ca50105cdd1e2e58ff7db8607c97",
+  "summary": "Medidor de carga rival siempre visible (amarillo->rojo, pulso que acelera, icono de lo que carga, etiqueta CARGANDO/CUBIERTO/EXPUESTO), tono WebAudio que sube de pitch al cargar + golpe seco al soltar + clang al bloquear (respeta mute). Carga 3.6s -> 92 (Berserker rival 130 pagando 80, solo para cerrar); interrumpir: Critico/Berserker de una, basico frena el medidor y dos paran y exponen. Rival usa las 4 habilidades con su fila de cooldowns legible. Evento RIVAL_CHARGING listo para PvP autoritativo. Solo Lab combat13, PvP oficial intacto.",
+  "paths": [
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/strategy-engine.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat-strategy.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-batalla-carga-01/"
+  ],
+  "changes": [
+    "medidor de carga rival persistente",
+    "tono de carga ascendente + release/clang",
+    "estados rival + su fila de cooldowns",
+    "IA usa 4 habilidades (cura/cubre/carga/berserker)",
+    "interrupcion: basico frena, critico para",
+    "version combat13"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/pvp-combat-strategy.test.mjs",
+      "result": "PASS",
+      "evidence": "12/12; progreso medidor a mitad, evento RIVAL_CHARGING 3600ms, cooldown rival, basico frena/critico interrumpe, rival se cura"
+    },
+    {
+      "command": "DOM real 390x844 con toques (harness local)",
+      "result": "PASS",
+      "evidence": "medidor + fila rival presentes; carga llenandose 0->31->63% amarillo->rojo con tono; escudo a tiempo bloquea 92 entero; segunda carga interrumpida con critico, rival expuesto; sin scroll ni errores JS; capturas revisadas"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-batalla-berserker-01"
+  ],
+  "next": "PR, merge, blobs post-merge, Pages combat13; re-prueba fundador y confirmacion con su hermana."
+}

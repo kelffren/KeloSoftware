@@ -53,8 +53,10 @@ export const STRATEGY_DEFAULTS = Object.freeze({
   berserkerCostPct: 0.08, // 🩸 sacrificio: 8% de la vida máxima (80/1000)
   berserkerCap: 175,      // techo propio: el golpe más fuerte del juego
   comboDecayAfterMs: 3500,
-  chargeMs: 3400,
-  chargeDamage: 92,
+  chargeMs: 3600,         // ventana de carga rival: da tiempo a 🛡 o interrumpir
+  chargeDamage: 92,      // golpe grande 💥 al llenarse el medidor
+  chargeBerserkerDamage: 130, // 🩸 rival: más fuerte, paga 80 de su vida
+  chargeHitsToInterrupt: 2, // básicos para pararla; 💥/🩸 la paran de una
   exposedMs: 3200,
 });
 
@@ -111,6 +113,12 @@ export function createStrategyBattle({ seed = 1, config = {} } = {}) {
     player, rival: fighter(cfg),
     // Estado telegrafiado del rival: open | charging | guarding | exposed
     rivalState: 'open', stateUntil: 0, chargeEndsAt: 0,
+    // Medidor de carga rival (fundador 08:03: «debemos saber que el rival
+    // está cargando»): inicio/fin/tipo para pintar el progreso sin leer.
+    chargeStartedAt: 0, chargeKind: 'heavy', chargeHitsLeft: cfg.chargeHitsToInterrupt,
+    // Cooldowns del rival (mismas 4 habilidades): su fila se lee igual
+    // que la tuya, símbolos encendidos/apagados con puntitos.
+    rivalCooldowns: { breaker: 0, heal: 0, heavy: 0, berserker: 0 },
     guardBrokenUntil: 0, nextRivalAt: 2600, lastTickAt: 0,
     lastType: null, typeStreak: 0,
     synergy: { key: null, count: 0, mult: 1 },
@@ -245,18 +253,28 @@ export function applyStrategyHit(state, {
     selfDamage = berserkerCost(me.hp, me.maxHp, cfg);
     me.hp = Math.max(1, me.hp - selfDamage);
   }
+  let chargeChipped = false;
   if (state.rivalState === 'charging') {
-    // Interrumpir: la carga se pierde y el rival queda expuesto.
-    interrupted = true;
-    state.rivalState = 'exposed';
-    state.stateUntil = now + 2600;
-    rival.energy = Math.max(0, rival.energy - 30);
+    // Interrumpir la carga: 💥 Crítico o 🩸 Berserker la paran de UNA;
+    // un golpe básico la frena (empuja el medidor) y dos la paran.
+    const power = (type === 'heavy' || type === 'berserker') ? 2 : 1;
+    state.chargeHitsLeft = (state.chargeHitsLeft ?? cfg.chargeHitsToInterrupt) - power;
+    if (state.chargeHitsLeft <= 0) {
+      interrupted = true;
+      state.rivalState = 'exposed';
+      state.stateUntil = now + 2600;
+      rival.energy = Math.max(0, rival.energy - 30);
+    } else {
+      chargeChipped = true;
+      state.chargeEndsAt += 700; // el medidor retrocede: ganaste tiempo
+    }
   }
 
   const event = {
     kind: 'hit', type, finisher, damage, healed, shieldUp, shieldAlready, shieldExpired,
     selfDamage, guardDamage, guardBroken,
-    interrupted, energySpent, energyMult, repeatFactor,
+    interrupted, chargeChipped, chargeHitsLeft: state.chargeHitsLeft,
+    energySpent, energyMult, repeatFactor,
     tacticalLabel: tactical.label, combo: me.combo,
     synergyKey, synergyCount: state.synergy.count, synergyMult, comeback,
     breakdown: { ...bd, repeatFactor, energyMult, synergyMult },
@@ -304,7 +322,12 @@ export function applyStrategyMiss(state, { now = Date.now() } = {}) {
 
 function rivalStrike(state, now, big = false) {
   const cfg = state.config; const me = state.player; const rival = state.rival;
-  let damage = big ? cfg.chargeDamage : Math.round(16 + state.rng() * 14);
+  let damage = big
+    ? (state.chargeKind === 'berserker' ? cfg.chargeBerserkerDamage : cfg.chargeDamage)
+    : Math.round(16 + state.rng() * 14);
+  if (big && state.chargeKind === 'berserker') {
+    rival.hp = Math.max(1, rival.hp - berserkerCost(rival.hp, rival.maxHp, cfg));
+  }
   let absorbed = 0; let blocked = false;
   if (me.invulnerable) {
     // 🛡 INVULNERABLE: el ataque completo se anula, sea básico o el golpe
@@ -317,10 +340,38 @@ function rivalStrike(state, now, big = false) {
   damage = Math.min(me.hp, damage);
   me.hp -= damage; rival.damageDealt += damage; rival.hits++;
   rival.combo++; rival.lastHitAt = now;
-  const event = { kind: big ? 'rival-charge-hit' : 'rival-hit', damage, absorbed, blocked };
+  const event = { kind: big ? 'rival-charge-hit' : 'rival-hit', damage, absorbed, blocked,
+    chargeKind: big ? state.chargeKind : null };
   state.events.push(event);
   checkFinish(state);
   return event;
+}
+
+
+const RIVAL_COOLDOWNS = { breaker: 3, heal: 2, heavy: 3, berserker: 3 };
+/** Cada acción rival descuenta 1 a sus cooldowns (menos la recién usada). */
+function rivalCooldownTick(state, except = null) {
+  for (const k of Object.keys(state.rivalCooldowns)) {
+    if (k !== except && state.rivalCooldowns[k] > 0) state.rivalCooldowns[k]--;
+  }
+}
+/**
+ * Empieza la carga rival y emite el evento telegrafiado. En PvP real el
+ * servidor autoritativo enviará este mismo evento (RIVAL_CHARGING con
+ * chargeKind/startedAt/endsAt) y el cliente solo pinta el medidor.
+ */
+function startRivalCharge(state, now, kind = 'heavy') {
+  const cfg = state.config;
+  state.rivalState = 'charging';
+  state.chargeKind = kind;
+  state.chargeStartedAt = now;
+  state.chargeEndsAt = now + cfg.chargeMs;
+  state.chargeHitsLeft = cfg.chargeHitsToInterrupt;
+  rivalCooldownTick(state, kind);
+  state.rivalCooldowns[kind] = RIVAL_COOLDOWNS[kind];
+  state.events.push({ kind: 'rival-charging', type: 'RIVAL_CHARGING',
+    chargeKind: kind, startedAt: now, endsAt: state.chargeEndsAt,
+    durationMs: cfg.chargeMs });
 }
 
 /**
@@ -359,36 +410,56 @@ export function tickStrategy(state, now = Date.now()) {
     // Capa 5: la IA lee tu hábito y se adapta (telegrafiado, no trampa).
     const totalHits = Object.values(state.habit).reduce((a, b) => a + b, 0);
     const fastRatio = totalHits >= 6 ? (state.habit.fast ?? 0) / totalHits : 0;
-    if (fastRatio > 0.55 && rival.guard < rival.maxGuard) {
+    if (fastRatio > 0.55 && rival.guard < rival.maxGuard
+      && state.rivalCooldowns.breaker === 0) {
       state.rivalState = 'guarding';
       state.stateUntil = now + 3200;
+      rivalCooldownTick(state, 'breaker');
+      state.rivalCooldowns.breaker = RIVAL_COOLDOWNS.breaker;
       state.adaptLabel = '🛡 El rival leyó tu ritmo rápido y se guarda: rompe o varía';
       state.events.push({ kind: 'rival-adapts', label: state.adaptLabel });
       state.nextRivalAt = now + 3200;
       return state.events.slice(before);
     }
-    if (state.player.energy >= 100 && rival.energy >= 45) {
-      state.rivalState = 'charging';
-      state.chargeEndsAt = now + cfg.chargeMs;
-      state.adaptLabel = '🔥 El rival vio tu energía llena y carga antes: interrúmpelo';
-      state.events.push({ kind: 'rival-adapts', label: state.adaptLabel });
-      state.events.push({ kind: 'rival-charging', endsAt: state.chargeEndsAt });
+    if (rival.hp < 320 && state.rivalCooldowns.heal === 0 && state.rng() < 0.65) {
+      // ❤️ El rival también se cura (y su ❤️ se apaga en su fila).
+      const healed = Math.min(cfg.healAmount, rival.maxHp - rival.hp);
+      rival.hp += healed;
+      rivalCooldownTick(state, 'heal');
+      state.rivalCooldowns.heal = RIVAL_COOLDOWNS.heal;
+      state.events.push({ kind: 'rival-heal', healed });
+      state.nextRivalAt = now + 2200;
       return state.events.slice(before);
     }
-    if (rival.energy >= 70) {
-      state.rivalState = 'charging';
-      state.chargeEndsAt = now + cfg.chargeMs;
-      state.events.push({ kind: 'rival-charging', endsAt: state.chargeEndsAt });
-    } else if (rival.guard < 18 || (state.player.energy >= 100 && rival.guard < 40)) {
+    if (state.player.energy >= 100 && rival.energy >= 45
+      && state.rivalCooldowns.heavy === 0) {
+      state.adaptLabel = '🔥 El rival vio tu energía llena y carga antes: interrúmpelo';
+      state.events.push({ kind: 'rival-adapts', label: state.adaptLabel });
+      startRivalCharge(state, now, 'heavy');
+      return state.events.slice(before);
+    }
+    if (rival.energy >= 70
+      && (state.rivalCooldowns.heavy === 0 || state.rivalCooldowns.berserker === 0)) {
+      // 🩸 Berserker rival solo para cerrar: tú tocado y él con vida.
+      const berserk = state.player.hp < 280 && rival.hp > 320
+        && state.rivalCooldowns.berserker === 0;
+      startRivalCharge(state, now, berserk ? 'berserker'
+        : state.rivalCooldowns.heavy === 0 ? 'heavy' : 'berserker');
+    } else if ((rival.guard < 18 || (state.player.energy >= 100 && rival.guard < 40))
+      && state.rivalCooldowns.breaker === 0) {
       state.rivalState = 'guarding';
       state.stateUntil = now + 3000;
+      rivalCooldownTick(state, 'breaker');
+      state.rivalCooldowns.breaker = RIVAL_COOLDOWNS.breaker;
       state.events.push({ kind: 'rival-guarding' });
       state.nextRivalAt = now + 3000;
     } else if (state.rng() < 0.74) {
       rivalStrike(state, now, false);
+      rivalCooldownTick(state);
       rival.energy = Math.min(100, rival.energy + 16);
       state.nextRivalAt = now + 2300 + state.rng() * 1300;
     } else {
+      rivalCooldownTick(state);
       // Falló: expuesto — ventana de contraataque ×1,5.
       state.rivalState = 'exposed';
       state.stateUntil = now + cfg.exposedMs;
@@ -408,6 +479,16 @@ export function strategyView(state, now = Date.now()) {
     rivalState: state.rivalState,
     chargeLeftMs: state.rivalState === 'charging'
       ? Math.max(0, state.chargeEndsAt - now) : 0,
+    // Progreso 0–1 del medidor de carga: lo único que la UI necesita
+    // para que sepas SIEMPRE que está cargando y cuánto falta.
+    chargeProgress: state.rivalState === 'charging'
+      ? clamp((now - (state.chargeStartedAt || state.chargeEndsAt - state.config.chargeMs))
+          / Math.max(1, state.chargeEndsAt
+            - (state.chargeStartedAt || state.chargeEndsAt - state.config.chargeMs)), 0, 1)
+      : 0,
+    chargeKind: state.chargeKind ?? 'heavy',
+    chargeHitsLeft: state.chargeHitsLeft ?? state.config.chargeHitsToInterrupt,
+    rivalCooldowns: { ...state.rivalCooldowns },
     exposedLeftMs: state.rivalState === 'exposed'
       ? Math.max(0, state.stateUntil - now) : 0,
     guardBrokenLeftMs: Math.max(0, state.guardBrokenUntil - now),

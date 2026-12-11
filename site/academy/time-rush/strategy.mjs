@@ -19,15 +19,19 @@
 // (🩸 Berserker 3 · 💥 Crítico 3 · 🛡 Escudo 3 · ❤️ Curar 2), anunciada
 // («🩸 ¡Berserker listo!»). Fallarla o empezarla por la traducción cuenta
 // como usada. Fila de símbolos encendidos/apagados con puntitos: el
-// estado se ve de un vistazo, sin leer números.
+// estado se ve de un vistazo, sin leer números. CARGA RIVAL SIEMPRE
+// VISIBLE (fundador 08:03: «me gusta; también debemos saber que el rival
+// está cargando»): medidor junto a su vida que se llena amarillo→rojo
+// con pulso que acelera y tono que sube de pitch; estados del rival
+// (cargando/cubierto/expuesto) y su fila de cooldowns legibles igual.
 // SIN guía que revele la respuesta. El daño se siente al golpear.
 // Solo Lab: la rotación PvP oficial no cambia.
 // ============================================================================
 import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   strategyView, strategyRng, berserkerCost,
-} from './strategy-engine.mjs?v=combat12';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat12';
+} from './strategy-engine.mjs?v=combat13';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat13';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
@@ -72,6 +76,7 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
   // Cooldowns por habilidad, en combinaciones que faltan (0 = lista).
   let cooldowns = { breaker: 0, heal: 0, heavy: 0, berserker: 0 };
   let audioCtx = null;
+  let chargeTone = null; // {osc, gain} mientras el rival carga
 
   const pick = (list) => list[Math.floor(rng() * list.length)];
   const shuffle = (list) => {
@@ -118,6 +123,58 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
       osc.connect(gain).connect(audioCtx.destination);
       osc.start(t); osc.stop(t + 0.17);
+    } catch { /* tono opcional */ }
+  }
+
+  // --- Carga rival: tono que sube de pitch mientras carga ------------------
+  // WebAudio sin archivos, suave (sin estridencia), respeta el mute.
+  function stopChargeTone() {
+    if (!chargeTone) return;
+    try {
+      const t = audioCtx.currentTime;
+      chargeTone.gain.gain.cancelScheduledValues(t);
+      chargeTone.gain.gain.setValueAtTime(chargeTone.gain.gain.value, t);
+      chargeTone.gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      chargeTone.osc.stop(t + 0.1);
+    } catch { /* ya parado */ }
+    chargeTone = null;
+  }
+  function updateChargeTone(progress, charging) {
+    if (!charging || !soundOn() || battle.finished) { stopChargeTone(); return; }
+    try {
+      audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (!chargeTone) {
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        // Filtro paso-bajo: el aviso se oye sin chirriar.
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass'; filter.frequency.value = 900;
+        osc.connect(filter).connect(gain).connect(audioCtx.destination);
+        osc.start();
+        chargeTone = { osc, gain };
+      }
+      const t = audioCtx.currentTime;
+      chargeTone.osc.frequency.setTargetAtTime(170 + progress * 560, t, 0.05);
+      chargeTone.gain.gain.setTargetAtTime(0.035 + progress * 0.05, t, 0.05);
+    } catch { /* tono opcional: el medidor sigue */ }
+  }
+  // Golpe seco al soltar la carga; bloqueo = clang metálico inconfundible.
+  function releaseTone(blocked) {
+    stopChargeTone();
+    if (!soundOn()) return;
+    try {
+      audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.type = blocked ? 'square' : 'triangle';
+      osc.frequency.setValueAtTime(blocked ? 920 : 190, t);
+      osc.frequency.exponentialRampToValueAtTime(blocked ? 620 : 52, t + (blocked ? 0.22 : 0.28));
+      gain.gain.setValueAtTime(blocked ? 0.16 : 0.42, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + (blocked ? 0.26 : 0.32));
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.34);
     } catch { /* tono opcional */ }
   }
 
@@ -214,7 +271,9 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     if (!event) return null;
     onEvent?.({ type: 'COMBAT_HIT', mechanic: 'StrategyLab', damage: event.damage, combo: event.combo });
     feelImpact(event);
-    lastExplain = event.interrupted ? '💥 ¡Le paraste el golpe grande!'
+    if (event.interrupted) stopChargeTone();
+    lastExplain = event.interrupted ? '💥 ¡Le paraste la carga! Queda expuesto'
+      : event.chargeChipped ? '👊 Le frenaste la carga: un golpe más y se la paras'
       : event.type === 'breaker' && event.shieldAlready
         ? '🛡 Ya eras invulnerable: no se acumula, burbuja renovada'
         : event.type === 'breaker' && event.guardBroken
@@ -274,6 +333,38 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
       : '');
     set('[data-st-combo]', v.player.combo >= 2
       ? `🔥 Racha ×${v.player.combo}` : '');
+    // Medidor de carga rival: SIEMPRE en pantalla junto a su vida.
+    const chargeBox = root.querySelector('[data-st-charge]');
+    if (chargeBox) {
+      const charging = v.rivalState === 'charging' && !battle.finished;
+      const p = charging ? v.chargeProgress : 0;
+      chargeBox.classList.toggle('is-charging', charging);
+      chargeBox.classList.toggle('is-exposed', v.rivalState === 'exposed' && !battle.finished);
+      chargeBox.classList.toggle('is-covered', v.rival.guard > 0 && !charging && !battle.finished);
+      const fill = chargeBox.querySelector('[data-st-chargebar]');
+      if (fill) {
+        fill.style.width = `${Math.round(p * 100)}%`;
+        // Amarillo → naranja → rojo según se llena.
+        fill.style.background = `hsl(${Math.round(48 - p * 48)} 95% ${Math.round(52 - p * 8)}%)`;
+        fill.style.animationDuration = `${(0.9 - p * 0.62).toFixed(2)}s`;
+      }
+      set('[data-st-charge-icon]', charging
+        ? (v.chargeKind === 'berserker' ? '🩸' : '💥')
+        : v.rivalState === 'exposed' ? '😵' : v.rival.guard > 0 ? '🛡' : '👊');
+      set('[data-st-charge-state]', battle.finished ? ''
+        : charging ? '¡CARGANDO!'
+          : v.rivalState === 'exposed' ? 'EXPUESTO'
+            : v.rival.guard > 0 ? 'CUBIERTO' : '');
+      updateChargeTone(p, charging);
+    }
+    const rivalCd = root.querySelector('[data-st-rival-cooldowns]');
+    if (rivalCd) {
+      rivalCd.innerHTML = '<small>Rival</small>' + ABILITY_ROTATION.map((t) => {
+        const ab = ABILITIES[t]; const left = v.rivalCooldowns?.[t] ?? 0;
+        return `<span class="st-cd${left === 0 ? ' st-cd-ready' : ''}" title="Rival: ${ab.name}">`
+          + `${ab.icon}<small>${left === 0 ? 'lista' : '●'.repeat(left)}</small></span>`;
+      }).join('');
+    }
     const cdRow = root.querySelector('[data-st-cooldowns]');
     if (cdRow) {
       cdRow.innerHTML = ABILITY_ROTATION.map((t) => {
@@ -285,7 +376,7 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     const stateTxt = battle.finished
       ? (v.winner === 'player' ? '🏆 ¡KO! Ganaste la pelea.' : '💥 KO: te tumbó. Revancha con ↻.')
       : v.rivalState === 'charging'
-        ? '🔥 ¡VIENE UN GOLPE GRANDE! Acierta 2 veces o cúbrete con 🛡'
+        ? '🔥 ¡CARGANDO! Mira el medidor: cúbrete con 🛡 o interrúmpelo (💥/🩸 de una, básicos ×2)'
         : v.rival.guard > 0
           ? '🛡 Se cubre: 🛡 te hace invulnerable y se lo agrieta, 🩸 lo atraviesa pagando vida'
           : v.rivalState === 'exposed'
@@ -354,7 +445,12 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
           <label>Rival <b data-st-rivalhp></b></label>
           <div class="st-hpbar rival"><i data-st-ghostbar class="st-ghost"></i><i data-st-rivalbar></i></div>
           <div class="st-guardbar"><i data-st-guardbar></i></div>
-          <small data-st-guardtxt></small>
+          <div class="st-charge" data-st-charge aria-label="Carga del rival">
+            <span class="st-charge-icon" data-st-charge-icon aria-hidden="true">👊</span>
+            <div class="st-chargebar"><i data-st-chargebar></i></div>
+            <b class="st-charge-state" data-st-charge-state></b>
+          </div>
+          <div class="st-cooldowns st-rival-cooldowns" data-st-rival-cooldowns aria-label="Habilidades del rival y su espera"></div>
         </div>
         <b class="st-damage" data-st-damage aria-hidden="true"></b>
       </div>
@@ -519,7 +615,13 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     if (destroyed) return;
     const events = tickStrategy(battle, Date.now());
     for (const ev of events) {
+      if (ev.kind === 'rival-heal') {
+        lastExplain = `❤️ El rival se curó +${ev.healed}. Su ❤️ quedó en espera.`;
+        const explain = root.querySelector('[data-st-explain]');
+        if (explain) explain.textContent = lastExplain;
+      }
       if (ev.kind === 'rival-hit' || ev.kind === 'rival-charge-hit') {
+        if (ev.kind === 'rival-charge-hit' || ev.blocked) releaseTone(ev.blocked);
         lastExplain = ev.blocked
           ? `🛡 ¡BLOQUEADO! Su golpe de ${ev.absorbed} se estrelló en tu burbuja`
           : ev.kind === 'rival-charge-hit'
@@ -529,13 +631,13 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
         if (explain) explain.textContent = lastExplain;
         root.classList.remove('st-shake2'); void root.offsetWidth;
         root.classList.add('st-shake2');
-        impactTone(ev.damage, 0);
+        if (ev.kind !== 'rival-charge-hit' && !ev.blocked) impactTone(ev.damage, 0);
       }
     }
     paintHud();
   }, 140);
 
   return {
-    destroy() { destroyed = true; clearInterval(timer); root.innerHTML = ''; },
+    destroy() { destroyed = true; clearInterval(timer); stopChargeTone(); root.innerHTML = ''; },
   };
 }
