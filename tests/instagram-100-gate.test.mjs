@@ -305,3 +305,123 @@ test('H8: host fuera de allowlist deja el motor inerte', () => {
   assert.equal(bad.enabled, false);
   assert.ok(bad.missing.some((m) => m.startsWith('INSTAGRAM_API_HOST')));
 });
+
+/** Levanta servidor con rutas fetch y tokenStore controlables (callback). */
+async function withCallbackServer(env, routes, tokenStore, fn) {
+  const express = (await import('express')).default;
+  const app = express();
+  const { fetchImpl, calls } = fakeFetch(routes);
+  mountInstagramGate(app, {
+    env, fetchImpl, store: createMemoryGateStore(), tokenStore, log: { warn() {}, log() {} },
+  });
+  const server = app.listen(0);
+  try {
+    await fn(`http://127.0.0.1:${server.address().port}`, calls);
+  } finally {
+    server.close();
+  }
+}
+
+const OAUTH_ENV = {
+  INSTAGRAM_APP_ID: 'app-123',
+  INSTAGRAM_APP_SECRET: 'app-secret',
+  INSTAGRAM_VERIFY_TOKEN: 'test-verify',
+};
+const OAUTH_ROUTES = [
+  ['/oauth/access_token', { json: { access_token: 'suat-token-secreto', token_type: 'bearer' } }],
+  ['assigned_instagram_accounts', {
+    json: { data: [{ id: '17841480829670489', username: 'keloacademy' }] },
+  }],
+  ['subscribed_apps', { json: { success: true } }],
+];
+
+test('callback éxito: intercambia código, descubre cuenta, sella token y no lo filtra', async () => {
+  const saved = [];
+  const tokenStore = { save: async (row) => saved.push(row), load: async () => null };
+  await withCallbackServer(OAUTH_ENV, OAUTH_ROUTES, tokenStore, async (base, calls) => {
+    const r = await fetch(`${base}/instagram/callback?code=codigo-abc`);
+    const html = await r.text();
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('cache-control'), 'no-store');
+    assert.ok(html.includes('@keloacademy conectado'));
+    assert.ok(!html.includes('suat-token-secreto'), 'el token jamás va en la página');
+    assert.ok(!html.includes('app-secret'));
+    // Intercambio exacto: client_id/secret, redirect_uri registrado y code.
+    const exchange = new URL(calls[0].url);
+    assert.equal(exchange.origin + exchange.pathname,
+      'https://graph.facebook.com/v27.0/oauth/access_token');
+    assert.equal(exchange.searchParams.get('client_id'), 'app-123');
+    assert.equal(exchange.searchParams.get('client_secret'), 'app-secret');
+    assert.equal(exchange.searchParams.get('redirect_uri'),
+      'https://kelo-software-inbox.onrender.com/instagram/callback');
+    assert.equal(exchange.searchParams.get('code'), 'codigo-abc');
+    // Descubrimiento con Bearer y suscripción de webhooks.
+    assert.ok(calls[1].url.includes('/me/assigned_instagram_accounts'));
+    assert.equal(calls[1].headers.Authorization, 'Bearer suat-token-secreto');
+    assert.ok(calls.some((c) => c.url.includes('subscribed_apps')));
+    assert.deepEqual(saved, [{
+      igUserId: '17841480829670489', username: 'keloacademy', token: 'suat-token-secreto',
+    }]);
+    // Motor usable en caliente: health pasa a enabled sin pegar token en env.
+    const health = await (await fetch(`${base}/instagram/health`)).json();
+    assert.equal(health.enabled, true);
+    assert.equal(health.callbackReady, true);
+  });
+});
+
+test('callback cuenta ajena: rechaza y no guarda nada', async () => {
+  const saved = [];
+  const routes = [
+    ['/oauth/access_token', { json: { access_token: 'token-ajeno' } }],
+    ['assigned_instagram_accounts', { json: { data: [{ id: '111', username: 'otra.cuenta' }] } }],
+  ];
+  await withCallbackServer(OAUTH_ENV, routes,
+    { save: async (row) => saved.push(row), load: async () => null },
+    async (base) => {
+      const r = await fetch(`${base}/instagram/callback?code=x`);
+      assert.equal(r.status, 403);
+      assert.ok(!(await r.text()).includes('token-ajeno'));
+      assert.equal(saved.length, 0);
+      const health = await (await fetch(`${base}/instagram/health`)).json();
+      assert.equal(health.enabled, false);
+    });
+});
+
+test('callback error de Meta, sin code, denegación y sin env', async () => {
+  await withCallbackServer(OAUTH_ENV,
+    [['/oauth/access_token', { status: 400, json: { error: { message: 'bad code' } } }]],
+    null,
+    async (base) => {
+      const bad = await fetch(`${base}/instagram/callback?code=malo`);
+      assert.equal(bad.status, 502);
+      assert.ok((await bad.text()).includes('URL de redirección'));
+      const noCode = await fetch(`${base}/instagram/callback`);
+      assert.equal(noCode.status, 400);
+      const denied = await fetch(`${base}/instagram/callback?error=access_denied&error_description=%3Cscript%3E`);
+      assert.equal(denied.status, 400);
+      assert.ok(!(await denied.text()).includes('<script>'), 'no refleja input');
+    });
+  await withCallbackServer({}, [], null, async (base, calls) => {
+    const r = await fetch(`${base}/instagram/callback?code=x`);
+    assert.equal(r.status, 503);
+    assert.ok((await r.text()).includes('INSTAGRAM_APP_ID'));
+    assert.equal(calls.length, 0, 'sin env no llama a Meta');
+  });
+});
+
+test('arranque con token sellado: carga y habilita sin env de token', async () => {
+  const tokenStore = {
+    load: async () => ({ token: 'token-sellado', igUserId: '17841480829670489', username: 'keloacademy' }),
+    save: async () => {},
+  };
+  await withCallbackServer(
+    { INSTAGRAM_APP_SECRET: 's', INSTAGRAM_VERIFY_TOKEN: 'v' }, [], tokenStore,
+    async (base) => {
+      for (let i = 0; i < 50; i++) {
+        const health = await (await fetch(`${base}/instagram/health`)).json();
+        if (health.enabled) return;
+        await new Promise((r) => setTimeout(r, 10));
+      }
+      assert.fail('el token sellado no habilitó el motor');
+    });
+});
