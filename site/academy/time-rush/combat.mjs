@@ -14,22 +14,24 @@
 // ============================================================================
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
-  forceMechanic, COMBAT_MECHANICS,
-} from './combat-engine.mjs?v=combat3';
+  forceMechanic, LAB_MECHANICS,
+} from './combat-engine.mjs?v=combat4';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
 
 export const MECHANIC_LABELS = {
-  ContinuousMatchCombat: '🧩 Parejas',
+  ContinuousMatchCombat: '♾️ Infinite Pairs',
+  ComboConstructorCombat: '🧱 Combo Constructor',
+  TranslationStrikeCombat: '⚡ Translation Strike',
   TargetEliminationCombat: '🎯 Objetivos',
   SwipeClassificationCombat: '👆 Clasifica',
   PairValidationCombat: '❓ ¿Coinciden?',
   OddOneOutCombat: '🕵️ Intruso',
   LanguageChainCombat: '🁢 Dominó',
   SentenceCorrectionCombat: '🩹 Corrige',
-  SentenceComboCombat: '🧱 Construye',
+  SentenceComboCombat: '🧱 Construye (Lab)',
   AudioMatchCombat: '🎧 Escucha',
   PowerClashCombat: '⚡ CHOQUE',
 };
@@ -50,6 +52,8 @@ const newActionId = () => `a${Date.now().toString(36)}-${++actionCounter}-${Math
 export function createCombatBoard(root, { onAction, onEvent, onCorrectText, resolveAudio } = {}) {
   let signature = '';
   let selectedUid = null;
+  let comboActive = 0;      // misión elegida (toque local, sin red)
+  let comboMissionKey = '';
   let audioEl = null;      // un solo audio a la vez, siempre
   let lastAudioUid = null; // autoplay solo al cambiar de tarjeta
   let explainTimer = null;
@@ -111,6 +115,10 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
         feedback(result, full, boardSigAtSend);
         for (const ev of result.events ?? []) onEvent?.(ev, result);
         if (result.correct && result.correctText && result.mechanic !== 'AudioMatchCombat') onCorrectText?.(result.correctText);
+        // El error también enseña: en Translation Strike se lee la palabra
+        // correcta mientras ya se puede tocar la siguiente (sin bloquear).
+        if (!result.correct && !result.invalid && result.correctText
+          && result.mechanic === 'TranslationStrikeCombat') onCorrectText?.(result.correctText);
       } catch {
         // Red caída: el poll resincroniza el tablero; no se bloquea el juego.
         root.querySelectorAll('.cb-pending').forEach((el) => el.classList.remove('cb-pending'));
@@ -161,6 +169,8 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
       : b.card?.uid ?? '';
     const extra = [b.stage ?? '', (b.built ?? []).join(' '),
       (b.words ?? []).map((w) => w.uid).join(','),
+      (b.missions ?? []).map((m) => `${m.uid}:${m.built.join(' ')}`).join('|'),
+      b.card?.options ? b.card.uid : '',
       view.mechanic === 'PowerClashCombat' ? `front${view.clash?.front ?? 0}` : ''].join('|');
     return `${view.mechanic}|${view.blockIndex}|${b.prompt}|${cards}|${extra}`;
   }
@@ -241,6 +251,36 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
             data-uid="${esc(c.uid)}" ${c.alive === false ? 'disabled' : ''}
             aria-pressed="${c.uid === selectedUid}">${esc(c.text)}</button>`).join('')}
       </div>`;
+    } else if (b.kind === 'combo') {
+      const missionKey = b.missions.map((m) => m.uid).join(',');
+      if (missionKey !== comboMissionKey) {
+        comboMissionKey = missionKey;
+        comboActive = b.active ?? 0;
+      }
+      body = `<div class="cb-missions" role="group" aria-label="Elige una frase">
+        ${b.missions.map((m, i) => `<button type="button"
+            class="cb-mission${i === comboActive ? ' cb-mission-active' : ''}"
+            data-mission="${i}" aria-pressed="${i === comboActive}">
+            <span class="cb-mission-prompt">${esc(m.prompt)}</span>
+            <span class="cb-mission-built">${m.built.length
+              ? m.built.map((w) => `<b>${esc(w)}</b>`).join(' ')
+              : '<i>toca las palabras…</i>'}${' <span class="cb-slot">___</span>'.repeat(Math.max(0, m.slots - m.built.length))}</span>
+          </button>`).join('')}
+      </div>
+      <div class="cb-grid" role="group" aria-label="Banco de palabras">
+        ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.used || c.eliminated ? ' cb-dead' : ''}"
+            data-uid="${esc(c.uid)}" ${c.used || c.eliminated ? 'disabled' : ''}>${esc(c.text)}</button>`).join('')}
+      </div>`;
+    } else if (b.kind === 'translation') {
+      body = `<div class="cb-translation">
+          <div class="cb-trans-word">${esc(b.card.en)}</div>
+          ${b.card.phonetic ? `<div class="cb-trans-phonetic">${esc(b.card.phonetic)}</div>` : ''}
+          ${b.card.audio ? '<button type="button" class="cb-listen cb-trans-listen" data-listen aria-label="Escuchar la palabra">🔊</button>' : ''}
+        </div>
+      <div class="cb-grid cb-trans-grid" role="group" aria-label="${esc(b.prompt)}">
+        ${b.card.options.map((c) => `<button type="button" class="cb-card lang-es"
+            data-uid="${esc(c.uid)}">${esc(c.text)}</button>`).join('')}
+      </div>`;
     } else if (b.kind === 'swipe') {
       body = `<div class="cb-swipe">
         <button type="button" class="cb-side" data-side="left">⬅ ${esc(b.leftLabel)}</button>
@@ -291,6 +331,34 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
           el.classList.add('cb-pending');
           root.querySelector(`[data-uid="${first}"]`)?.classList.add('cb-pending');
           send({ cards: [first, uid] });
+        });
+      });
+    } else if (b.kind === 'combo') {
+      // Tocar una misión la elige al instante (local); tocar la palabra que
+      // sigue en la otra también golpea: el servidor cambia de objetivo.
+      root.querySelectorAll('[data-mission]').forEach((el) => {
+        el.addEventListener('click', () => {
+          comboActive = Number(el.dataset.mission);
+          root.querySelectorAll('[data-mission]').forEach((m) => {
+            const on = Number(m.dataset.mission) === comboActive;
+            m.classList.toggle('cb-mission-active', on);
+            m.setAttribute('aria-pressed', String(on));
+          });
+        });
+      });
+      root.querySelectorAll('.cb-grid [data-uid]:not([disabled])').forEach((el) => {
+        el.addEventListener('click', () => {
+          el.classList.add('cb-pending');
+          send({ card: el.dataset.uid, mission: comboActive });
+        });
+      });
+    } else if (b.kind === 'translation') {
+      root.querySelector('[data-listen]')?.addEventListener('click',
+        () => playAudio(b.card.audio));
+      root.querySelectorAll('.cb-grid [data-uid]').forEach((el) => {
+        el.addEventListener('click', () => {
+          el.classList.add('cb-pending');
+          send({ card: el.dataset.uid, question: b.card.uid });
         });
       });
     } else if (['odd', 'chain', 'correction', 'build', 'audio'].includes(b.kind)) {
@@ -368,10 +436,10 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
       <label>Mecánica
         <select data-lab-mechanic>
           <option value="">Batalla completa (director)</option>
-          ${[...COMBAT_MECHANICS, 'PowerClashCombat'].map((m) => `<option value="${m}">${MECHANIC_LABELS[m]}</option>`).join('')}
+          ${[...LAB_MECHANICS, 'PowerClashCombat'].map((m) => `<option value="${m}">${MECHANIC_LABELS[m]}</option>`).join('')}
         </select>
       </label>
-      <label>Daño base <input type="number" data-lab-damage value="60" min="5" max="300" step="5"></label>
+      <label>Daño pareja <input type="number" data-lab-damage value="30" min="5" max="300" step="5"></label>
       <label>Tarjetas <input type="number" data-lab-cards value="12" min="8" max="12" step="2"></label>
       <label>Vida <input type="number" data-lab-hp value="1000" min="100" max="5000" step="100"></label>
       <label><input type="checkbox" data-lab-sound checked> Sonido</label>
@@ -430,7 +498,7 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
     battle = createCombatBattle(corpus, {
       seed,
       config: {
-        baseDamage: Number($('[data-lab-damage]').value) || 60,
+        baseDamage: Number($('[data-lab-damage]').value) || 30,
         maxHp: Number($('[data-lab-hp]').value) || 1000,
         matchCards: cards % 2 ? cards - 1 : cards,
         targetCards: cards,

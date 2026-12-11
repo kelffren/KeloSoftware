@@ -32,6 +32,7 @@ export function buildCombatContent() {
     .map((w) => ({
       id: `w${w.rank}`,
       en: w.word,
+      phonetic: w.phonetic ?? null, // fonética española (Translation Strike)
       es: shortMeaning(w.meaning),
       zone: w.zone,
       phrase: w.phrase,
@@ -48,7 +49,7 @@ export function buildCombatContent() {
     .map((i) => ({ id: i.id, en: i.en, es: i.es }));
   const curated = JSON.parse(read('src/pvp/combat-curated.json'));
   return {
-    version: 2,
+    version: 3, // V4.1: + fonética para Translation Strike
     source: '721 palabras NGSL-Spoken 1.2 (Browne & Culligan 2017, CC BY-SA 4.0) + corpus de lecciones + capa curada KELO',
     words,
     sentences,

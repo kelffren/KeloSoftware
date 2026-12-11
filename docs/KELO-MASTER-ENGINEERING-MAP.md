@@ -269,3 +269,8 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 ## Time Rush PvP · Combat Interaction Engine fase 2 (2026-12-10 UTC)
 - Contenido: `scripts/build-combat-content.mjs` genera `combat-content.json` idéntico en `src/pvp/` y `site/academy/time-rush/` desde las 721 palabras (`site/kelo-audio/words-data.js`, audio 721/721), corpus de lecciones y capa curada editable `src/pvp/combat-curated.json`.
 - Mecánicas: 9 del director (parejas estrella, objetivos, clasifica, ¿coinciden?, intruso, dominó, corrección, construcción, audio) + Choque de Poderes como bloque especial con frente compartido. Capabilities `combat: 2` con degradación a fase 1 si Render aún no desplegó.
+
+## Time Rush PvP · Combat Engine V4.1 (2026-12-11 UTC)
+- Rotación principal oficial (decisión del fundador): Infinite Pairs (6 parejas) → Combo Constructor (2 oraciones simultáneas, banco compartido) → Choque de Poderes (evento especial único) → Translation Strike (8 traducciones EN→ES con fonética/audio), ciclo hasta K.O. o 75 s. Las demás mecánicas de la fase 2 viven en el Combat Lab (`LAB_MECHANICS`), sin borrar código.
+- Mismo motor puro duplicado src/site con paridad testeada; director sin amnesia (estado por mecánica conservado entre fases); daño proporcional V4 80/65/45/170 escalado a 1000 HP; error PvP = ventana de contraataque sin autodaño. Capabilities `combat: 3`; cliente degrada a rotación v1/v2 si Render aún no desplegó.
+- Blueprint: `docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md`. Balance reproducible: `scripts/simulate-combat-balance.mjs`. Contenido v3 (+ fonética) generado por `scripts/build-combat-content.mjs`.

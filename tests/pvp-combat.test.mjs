@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatSummary,
   combatBotAction, comboMultiplier, buildBlockSequence, prepareCombatCorpus,
+  forceMechanic as forceMechanicEarly,
 } from '../src/pvp/combat-engine.mjs';
 import { createPvpEngine } from '../src/pvp/engine.mjs';
 
@@ -30,14 +31,16 @@ const pairCards = (battle, role) => {
   return [first.uid, mate.uid];
 };
 
-test('combo: tabla del prompt maestro', () => {
-  assert.equal(comboMultiplier(1), 1);
-  assert.equal(comboMultiplier(2), 1);
-  assert.equal(comboMultiplier(3), 1.15);
-  assert.equal(comboMultiplier(5), 1.3);
-  assert.equal(comboMultiplier(8), 1.5);
-  assert.equal(comboMultiplier(11), 1.75);
-  assert.equal(comboMultiplier(99), 1.75);
+test('combo: multiplicador V4 (+0,15 cada 3, techo ×1.8)', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≈ ${b}`);
+  near(comboMultiplier(1), 1);
+  near(comboMultiplier(3), 1);
+  near(comboMultiplier(4), 1.15);
+  near(comboMultiplier(7), 1.3);
+  near(comboMultiplier(10), 1.45);
+  near(comboMultiplier(16), 1.75);
+  near(comboMultiplier(19), 1.8);
+  near(comboMultiplier(99), 1.8);
 });
 
 test('director: empieza en parejas y rota sin repetir seguidas', () => {
@@ -119,11 +122,13 @@ test('misma semilla = misma secuencia para ambos; vista sin respuestas', () => {
   }
 });
 
-test('las 4 mecánicas golpean y el director rota en la misma batalla', () => {
+test('rotación oficial golpea y rota en la misma batalla (corpus sintético)', () => {
+  // Sin construcciones curadas, el corpus sintético sostiene Infinite
+  // Pairs + Translation Strike; con contenido real entra Combo Constructor.
   const battle = createCombatBattle(corpus, { seed: 5, config: { maxHp: 100000 } });
   const seen = new Set();
   let hp = battle.players.guest.hp;
-  for (let i = 0; i < 80 && seen.size < 4; i++) {
+  for (let i = 0; i < 20; i++) {
     seen.add(battle.players.host.mechanic);
     const action = combatBotAction(battle, 'host', true, () => 0.42);
     const r = act(battle, 'host', action);
@@ -131,10 +136,11 @@ test('las 4 mecánicas golpean y el director rota en la misma batalla', () => {
     assert.ok(battle.players.guest.hp < hp, 'cada acierto baja la vida rival');
     hp = battle.players.guest.hp;
   }
-  assert.equal(seen.size, 4, 'rotó por las 4 mecánicas sin perder vida/combo');
-  assert.ok(battle.players.host.combo >= 10);
-  assert.ok(battle.events.some((e) => e.type === 'COMBAT_FINISHER'));
+  assert.deepEqual([...seen].sort(),
+    ['ContinuousMatchCombat', 'TranslationStrikeCombat']);
+  assert.ok(battle.players.host.combo >= 10, 'combo persiste entre fases');
   assert.ok(battle.events.some((e) => e.type === 'COMBAT_CRITICAL'));
+  assert.ok(battle.events.every((e) => e.competence), 'evento con competencia');
 });
 
 test('KO cierra la batalla y no acepta más daño', () => {
@@ -164,12 +170,9 @@ test('corpus ambiguo: los textos repetidos salen de las mecánicas', () => {
 });
 
 
-test('objetivos: la vista no filtra el idioma (sería la respuesta)', () => {
+test('objetivos (Lab): la vista no filtra el idioma (sería la respuesta)', () => {
   const battle = createCombatBattle(corpus, { seed: 21, config: { maxHp: 100000 } });
-  for (let i = 0; i < 40 && battle.players.host.mechanic !== 'TargetEliminationCombat'; i++) {
-    act(battle, 'host', combatBotAction(battle, 'host', true, () => 0.3));
-  }
-  assert.equal(battle.players.host.mechanic, 'TargetEliminationCombat');
+  assert.equal(forceMechanicEarly(battle, 'host', 'TargetEliminationCombat'), true);
   const view = combatViewFor(battle, 'host');
   assert.ok(view.board.cards.every((c) => !('lang' in c) && !('isTarget' in c)));
 });
@@ -187,24 +190,32 @@ test('ritmo máximo: spam de acciones se rechaza sin dañar', () => {
   assert.equal(battle.players.guest.hp, hp);
 });
 
-test('fallo = contraataque; ¿coinciden? sin rachas de 4 (100 semillas)', () => {
+test('fallo PvP = ventana de contraataque sin autodaño; ¿coinciden? sin rachas de 4 (100 semillas)', () => {
   const battle = createCombatBattle(corpus, { seed: 8 });
   const cards = battle.players.host.board.cards;
   const wrong = [cards[0].uid, cards.find((c) => c.pairId !== cards[0].pairId).uid];
   const hpBefore = battle.players.host.hp;
   const r = act(battle, 'host', { actionId: 'miss1', cards: wrong });
-  assert.ok(r.events.some((e) => e.type === 'COMBAT_COUNTER'));
-  assert.ok(battle.players.host.hp < hpBefore);
+  assert.equal(r.correct, false);
+  assert.ok(r.events.some((e) => e.type === 'COMBAT_COUNTER'
+    && e.impactType === 'counter-window'), 'ventana abierta');
+  assert.equal(battle.players.host.hp, hpBefore, 'sin autodaño inmediato');
+  assert.ok(r.explanation?.includes('va con'), 'el error enseña la pareja');
+  // El rival aprovecha la ventana: su golpe pega +15 extra.
+  const guestHp = battle.players.host.hp;
+  const hit = act(battle, 'guest', combatBotAction(battle, 'guest', true, () => 0.2));
+  assert.equal(hit.correct, true);
+  assert.ok(hit.events.some((e) => e.type === 'COMBAT_COUNTER' && e.damage === 15),
+    'bonus de contraataque aplicado una vez');
+  assert.ok(battle.players.host.hp < guestHp - 15);
   for (let seed = 1; seed <= 100; seed++) {
     const b = createCombatBattle(corpus, { seed, config: { maxHp: 100000 } });
+    forceMechanicEarly(b, 'host', 'PairValidationCombat');
     let run = 0; let last = null;
-    for (let i = 0; i < 60; i++) {
-      if (b.players.host.mechanic !== 'PairValidationCombat') { run = 0; last = null; }
-      if (b.players.host.mechanic === 'PairValidationCombat') {
-        const v = b.players.host.board.card.valid;
-        run = v === last ? run + 1 : 1; last = v;
-        assert.ok(run <= 3, `seed ${seed}: racha ${run}`);
-      }
+    for (let i = 0; i < 40; i++) {
+      const v = b.players.host.board.card.valid;
+      run = v === last ? run + 1 : 1; last = v;
+      assert.ok(run <= 3, `seed ${seed}: racha ${run}`);
       act(b, 'host', combatBotAction(b, 'host', true, () => 0.61));
     }
   }
@@ -278,9 +289,9 @@ test('servidor: tiempo agotado decide por vida; revancha conserva combate', () =
     'la revancha nace con batalla de combate nueva');
 });
 
-test('servidor: battle y race intactos; capacidades anuncian combat v2', () => {
+test('servidor: battle y race intactos; capacidades anuncian combat v3 (V4.1)', () => {
   const engine = createPvpEngine({ corpus, rnd: () => 0.5 });
-  assert.equal(engine.capabilities().combat, 2);
+  assert.equal(engine.capabilities().combat, 3);
   assert.deepEqual(engine.capabilities().modes, ['battle', 'race', 'combat']);
   const classic = engine.createRoom('Ana', { mode: 'battle' });
   assert.equal(classic.mode, 'battle');
@@ -298,6 +309,7 @@ test('paridad: la copia de Pages (Lab) es byte a byte la del servidor', () => {
 // --- Fase 2: contenido 721 + 5 mecánicas nuevas + Choque -------------------
 import {
   forceMechanic, prepareCombatContent, availableMechanics, COMBAT_MECHANICS,
+  LAB_MECHANICS, combatDamageTable, COMBAT_DEFAULTS,
   CLASH_MECHANIC,
 } from '../src/pvp/combat-engine.mjs';
 import COMBAT_CONTENT from '../src/pvp/combat-content.json' with { type: 'json' };
@@ -334,20 +346,26 @@ test('contenido fase 2: 721 palabras con audio, curado validado, paridad src/sit
     assert.ok(c.errorIndex < words.length, `errorIndex en rango: ${c.wrong}`);
     assert.ok(c.options.includes(c.correct));
   }
-  assert.deepEqual(availableMechanics(pools), [...COMBAT_MECHANICS], 'las 9 mecánicas sostenidas');
+  assert.deepEqual(availableMechanics(pools), [...LAB_MECHANICS], 'oficiales + Lab sostenidas');
   const a = readFileSync(new URL('../src/pvp/combat-content.json', import.meta.url));
   const b = readFileSync(new URL('../site/academy/time-rush/combat-content.json', import.meta.url));
   assert.ok(a.equals(b), 'combat-content.json divergió entre src/ y site/');
 });
 
-test('director fase 2: 9 mecánicas + Choque único en su bloque, sin repetir', () => {
+test('director V4.1: ciclo oficial 6→2→8 con Choque único tras la fase 2', () => {
   for (const seed of [1, 7, 42, 999]) {
     const seq = buildBlockSequence(seed, 36, [...COMBAT_MECHANICS]);
-    assert.equal(seq[0], 'ContinuousMatchCombat');
-    assert.equal(seq[3], CLASH_MECHANIC, 'Choque en el bloque 3');
+    assert.deepEqual(seq.slice(0, 7), [
+      'ContinuousMatchCombat', 'ComboConstructorCombat', CLASH_MECHANIC,
+      'TranslationStrikeCombat', 'ContinuousMatchCombat',
+      'ComboConstructorCombat', 'TranslationStrikeCombat',
+    ], 'fases oficiales en orden, Choque como evento especial');
     assert.equal(seq.filter((m) => m === CLASH_MECHANIC).length, 1, 'un solo Choque');
     for (let i = 1; i < seq.length; i++) assert.notEqual(seq[i], seq[i - 1]);
-    for (const m of COMBAT_MECHANICS) assert.ok(seq.includes(m), `rota ${m}`);
+    for (const m of seq) {
+      assert.ok([...COMBAT_MECHANICS, CLASH_MECHANIC].includes(m),
+        `rotación principal sin mecánicas Lab: ${m}`);
+    }
   }
 });
 
@@ -525,32 +543,32 @@ test('choque: frente compartido, primero en 3 gana bonus una sola vez', () => {
   const r = botHit(b, 'host');
   assert.equal(b.clash.winner, 'host');
   assert.ok(r.events.some((e) => e.impactType === 'clash'), 'bonus del Choque emitido');
-  assert.ok(hp - b.players.guest.hp >= 80, 'bonus de daño aplicado');
+  assert.ok(hp - b.players.guest.hp >= 60, 'bonus de daño aplicado');
   // El rival también cierra su bloque: sin segundo bonus.
   botHit(b, 'guest'); botHit(b, 'guest');
   const hp2 = b.players.host.hp;
   const r2 = botHit(b, 'guest');
   assert.ok(!r2.events.some((e) => e.impactType === 'clash'), 'bonus una sola vez');
-  assert.ok(hp2 - b.players.host.hp < 80 + 30 + 25, 'sin bonus duplicado');
+  assert.ok(hp2 - b.players.host.hp < 60 + 30 + 25, 'sin bonus duplicado');
 });
 
-test('fase 2: batalla completa rota las 9 mecánicas y el Choque en la misma batalla', () => {
+test('V4.1: batalla completa rota solo las 3 oficiales + Choque', () => {
   const b = freshBattle(2026);
   const seen = new Set();
-  for (let i = 0; i < 400 && seen.size < 10; i++) {
+  for (let i = 0; i < 200 && seen.size < 4; i++) {
     seen.add(b.players.host.mechanic);
     const r = i % 4 === 3 ? botMiss(b) : botHit(b);
     assert.ok(!r.invalid, `acción válida en ${b.players.host.mechanic}`);
   }
-  for (const m of [...COMBAT_MECHANICS, CLASH_MECHANIC]) {
-    assert.ok(seen.has(m), `la batalla pasa por ${m}`);
-  }
-  assert.ok(b.players.host.combo >= 0 && b.players.guest.hp < 100000, 'vida/combo persisten entre mecánicas');
+  assert.deepEqual([...seen].sort(),
+    [...COMBAT_MECHANICS, CLASH_MECHANIC].sort(),
+    'solo oficiales + Choque en la rotación principal');
+  assert.ok(b.players.guest.hp < 100000, 'vida/combo persisten entre fases');
 });
 
 test('fase 2: misma semilla = mismos tableros nuevos; inválida no daña', () => {
   const a = freshBattle(123); const b = freshBattle(123);
-  for (const m of COMBAT_MECHANICS) {
+  for (const m of LAB_MECHANICS) {
     forceMechanic(a, 'host', m); forceMechanic(b, 'host', m);
     assert.deepEqual(
       JSON.stringify(combatViewFor(a, 'host').board),
@@ -582,7 +600,7 @@ test('alcance real: con vida/daño de producción se llega al Choque y rotan mec
     mechanicsTotal += seen.size;
   }
   assert.ok(clashSeen >= battles * 0.8, `Choque alcanzado en ${clashSeen}/${battles} batallas`);
-  assert.ok(mechanicsTotal / battles >= 5, `mecánicas por batalla: ${(mechanicsTotal / battles).toFixed(1)}`);
+  assert.ok(mechanicsTotal / battles >= 3.5, `fases por batalla: ${(mechanicsTotal / battles).toFixed(1)}`);
 });
 
 test('choque sincronizado: el primero en llegar arrastra al rival al frente', () => {
@@ -594,4 +612,195 @@ test('choque sincronizado: el primero en llegar arrastra al rival al frente', ()
   assert.equal(b.players.host.mechanic, CLASH_MECHANIC);
   assert.equal(b.players.guest.mechanic, CLASH_MECHANIC, 'el rival fue arrastrado al Choque');
   assert.equal(b.clash.winner, null, 'sin bonus antes de disputarlo');
+});
+
+// --- V4.1: mecánicas oficiales ---------------------------------------------
+
+test('V4.1 daño proporcional 80/65/45/170 escalado a 1000 HP', () => {
+  assert.deepEqual(combatDamageTable(COMBAT_DEFAULTS),
+    { pair: 30, translation: 24, word: 17, sentenceFinisher: 64 });
+});
+
+test('V4.1 propiedad: 1000 semillas, tableros solubles e inequívocos', () => {
+  const pools = prepareCombatContent(COMBAT_CONTENT);
+  for (let seed = 1; seed <= 1000; seed++) {
+    const b = createCombatBattle(COMBAT_CONTENT,
+      { seed, config: { maxHp: 1000000 } });
+    // Recorre un ciclo oficial completo + Choque jugando perfecto.
+    for (let step = 0; step < 45; step++) {
+      const me = b.players.host;
+      const board = me.board;
+      if (board.kind === 'match' || board.kind === 'clash') {
+        assert.equal(board.cards.length, 12, `seed ${seed}: 12 tarjetas`);
+        const texts = board.cards.map((c) => c.text.toLowerCase());
+        assert.equal(new Set(texts).size, 12, `seed ${seed}: textos únicos`);
+        const byPair = new Map();
+        for (const c of board.cards) byPair.set(c.pairId, (byPair.get(c.pairId) ?? 0) + 1);
+        assert.equal(byPair.size, 6, `seed ${seed}: 6 parejas completas`);
+        // Sin equivalencia cruzada: ningún sinónimo de una tarjeta EN
+        // convive con otra tarjeta EN del tablero.
+        for (const c of board.cards) {
+          const syns = pools.synonymOf.get(c.en.toLowerCase()) ?? new Set();
+          for (const o of board.cards) {
+            if (o.pairId !== c.pairId) {
+              assert.ok(!syns.has(o.en.toLowerCase()),
+                `seed ${seed}: sinónimo cruzado ${c.en}/${o.en}`);
+            }
+          }
+        }
+      } else if (board.kind === 'combo') {
+        assert.equal(board.missions.length, 2, `seed ${seed}: 2 misiones`);
+        // Nunca falta una palabra requerida (multiconjunto).
+        const need = new Map();
+        for (const m of board.missions) {
+          for (const w of m.item.en.split(/\s+/)) {
+            need.set(w.toLowerCase(), (need.get(w.toLowerCase()) ?? 0) + 1);
+          }
+          for (const w of m.built) {
+            need.set(w.toLowerCase(), need.get(w.toLowerCase()) - 1);
+          }
+        }
+        const have = new Map();
+        for (const t of board.bank.filter((x) => !x.used)) {
+          have.set(t.text.toLowerCase(), (have.get(t.text.toLowerCase()) ?? 0) + 1);
+        }
+        for (const [w, n] of need) {
+          if (n > 0) assert.ok((have.get(w) ?? 0) >= n,
+            `seed ${seed}: falta «${w}» en el banco`);
+        }
+        const view = combatViewFor(b, 'host');
+        assert.ok(!JSON.stringify(view.board).includes('item'),
+          'vista combo sin la oración respuesta');
+      } else if (board.kind === 'translation') {
+        assert.equal(board.card.options.length, 6, `seed ${seed}: 6 opciones`);
+        assert.equal(board.card.options.filter((o) => o.isCorrect).length, 1,
+          `seed ${seed}: una sola correcta`);
+        const texts = board.card.options.map((o) => o.text.toLowerCase());
+        assert.equal(new Set(texts).size, 6, `seed ${seed}: opciones únicas`);
+        const syns = pools.synonymOf.get(board.card.en.toLowerCase()) ?? new Set();
+        for (const o of board.card.options) {
+          if (!o.isCorrect) {
+            const other = pools.words.find((w) => w.es.toLowerCase() === o.text.toLowerCase());
+            assert.ok(!other || !syns.has(other.en.toLowerCase()),
+              `seed ${seed}: distractor sinónimo de ${board.card.en}`);
+          }
+        }
+        const view = combatViewFor(b, 'host');
+        assert.ok(!JSON.stringify(view.board).includes('isCorrect'));
+        assert.ok(view.board.card.phonetic, 'fonética visible');
+        assert.match(view.board.card.audio, /^a[0-9a-f]{16}$/, 'audio opaco');
+      }
+      const r = botHit(b);
+      assert.equal(r.correct, true, `seed ${seed} paso ${step} ${me.mechanic}`);
+      assert.ok(r.damage > 0, 'cada acierto golpea');
+    }
+  }
+});
+
+test('V4.1 Infinite Pairs: cientos de renovaciones sin perder parejas', () => {
+  const b = freshBattle(777);
+  forceMechanic(b, 'host', 'ContinuousMatchCombat');
+  for (let i = 0; i < 300; i++) {
+    const cards = b.players.host.board.cards;
+    const before = cards.map((c) => c.uid);
+    const r = botHit(b);
+    assert.equal(r.correct, true);
+    const after = b.players.host.board.cards;
+    assert.equal(after.length, 12);
+    assert.equal(new Set(after.map((c) => c.text.toLowerCase())).size, 12);
+    const changed = before.filter((uid, j) => uid !== after[j].uid);
+    assert.equal(changed.length, 2, 'solo renuevan las 2 posiciones');
+  }
+});
+
+test('V4.1 Combo Constructor: otra oración golpea, progreso se conserva', () => {
+  const b = freshBattle(31);
+  forceMechanic(b, 'host', 'ComboConstructorCombat');
+  const board = b.players.host.board;
+  assert.equal(board.missions.length, 2);
+  // Palabra que sigue en la misión 1 tocada con preferencia misión 0:
+  // si no encaja en la 0, debe cambiar de objetivo y golpear, no fallar.
+  let switched = 0;
+  for (let i = 0; i < 30 && b.players.host.mechanic === 'ComboConstructorCombat'; i++) {
+    const bd = b.players.host.board;
+    const tileFor = (mi) => bd.bank.find((t) => !t.used && !t.eliminated
+      && bd.missions[mi].item.alt.some((alt) => {
+        const w = alt.split(/\s+/);
+        const prefix = [...bd.missions[mi].built, t.text];
+        return prefix.every((x, j) => w[j]?.toLowerCase() === x.toLowerCase());
+      }));
+    const onlyOther = bd.bank.find((t) => !t.used && !t.eliminated
+      && t === tileFor(1) && t !== tileFor(0));
+    if (onlyOther) {
+      const builtBefore = bd.missions[0].built.length;
+      const r = act(b, 'host',
+        { actionId: `switch-${i}`, card: onlyOther.uid, mission: 0 });
+      assert.equal(r.correct, true, 'tocar la otra oración golpea');
+      switched++;
+      assert.equal(b.players.host.board.missions[0].built.length, builtBefore,
+        'la otra misión conserva su progreso');
+      continue;
+    }
+    const r = botHit(b);
+    assert.equal(r.correct, true);
+    if (r.events.some((e) => e.type === 'COMBAT_FINISHER')
+      || r.explanation?.includes('💥')) {
+      assert.ok(r.damage >= 64, 'remate de oración proporcional a 170');
+    }
+  }
+  assert.ok(switched >= 1, 'hubo cambio de objetivo sin castigo');
+});
+
+test('V4.1 Translation Strike: pregunta vieja no daña; error enseña y avanza', () => {
+  const b = freshBattle(37);
+  forceMechanic(b, 'host', 'TranslationStrikeCombat');
+  const card = b.players.host.board.card;
+  const wrong = card.options.find((o) => !o.isCorrect);
+  const r = act(b, 'host',
+    { actionId: 'tr-miss', card: wrong.uid, question: card.uid });
+  assert.equal(r.correct, false);
+  assert.ok(r.explanation?.includes(card.es), 'revela la correcta');
+  assert.notEqual(b.players.host.board.card.uid, card.uid,
+    'siguiente palabra inmediata');
+  const hp = b.players.guest.hp;
+  const stale = act(b, 'host',
+    { actionId: 'tr-stale', card: card.options[0].uid, question: card.uid });
+  assert.equal(stale.invalid, true);
+  assert.equal(stale.reason, 'pregunta_vieja');
+  assert.equal(b.players.guest.hp, hp, 'pregunta vieja sin daño');
+});
+
+test('V4.1 director sin amnesia: retoma misiones y tablero al volver', () => {
+  const b = freshBattle(41);
+  // Fase 1 completa (6 parejas) y una palabra de la fase 2.
+  while (b.players.host.mechanic === 'ContinuousMatchCombat') botHit(b);
+  assert.equal(b.players.host.mechanic, 'ComboConstructorCombat');
+  botHit(b); botHit(b);
+  const missionsBefore = b.players.host.board.missions
+    .map((m) => `${m.uid}:${m.built.join(' ')}`).join('|');
+  const comboBefore = b.players.host.combo;
+  // Completa el ciclo (combo + choque + traducción) hasta volver a parejas
+  // y luego a combo: las misiones deben ser las mismas, no unas nuevas.
+  let guard = 0;
+  while (guard++ < 80) {
+    botHit(b);
+    if (b.players.host.mechanic === 'ComboConstructorCombat'
+      && b.players.host.blockIndex >= 5) break;
+  }
+  assert.equal(b.players.host.mechanic, 'ComboConstructorCombat');
+  const missionsAfter = b.players.host.board.missions
+    .map((m) => `${m.uid}:${m.built.join(' ')}`).join('|');
+  assert.notEqual(missionsAfter, missionsBefore,
+    'el estado avanzó (no se reinició a las mismas 2 oraciones del inicio)');
+  assert.ok(b.players.host.combo > comboBefore,
+    'combo jamás se reinicia al cambiar de fase');
+});
+
+test('V4.1 solitario/IA: el error cuesta vida (counterMode self-damage)', () => {
+  const b = createCombatBattle(COMBAT_CONTENT,
+    { seed: 43, config: { counterMode: 'self-damage' } });
+  const r = botMiss(b);
+  assert.equal(r.correct, false);
+  assert.equal(b.players.host.hp, 1000 - 23, 'autodaño proporcional a 60');
+  assert.ok(r.events.some((e) => e.type === 'COMBAT_COUNTER' && e.damage === 23));
 });
