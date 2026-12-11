@@ -14,7 +14,7 @@
 // cada temporizador comprueba que la pantalla sigue viva antes de actuar.
 // ============================================================================
 
-import { icon, bossSVG } from './icons.mjs?v=visual5';
+import { icon, bossSVG } from './icons.mjs?v=visual6';
 
 const BOSS_KIND = (b) => {
   const n = `${b?.name || ''} ${b?.icon || ''}`.toLowerCase();
@@ -308,13 +308,13 @@ export async function screenJefes(ctx) {
 
     root.innerHTML = `
       <section class="rpg-card f2-arena">
-        <div class="k-vs-row">
-          <div class="k-vs-side boss"><div class="f2-boss-icon${animate ? ` f2-${animate}` : ''}" id="f2BossIcon" role="img"
+        <div class="k-arena-stage">
+          <div class="f2-boss-icon${animate ? ` f2-${animate}` : ''}" id="f2BossIcon" role="img"
             aria-label="Jefe ${esc(boss.name || '')}">${bossSVG(BOSS_KIND(boss))}</div>
-            <b>${esc(boss.name || 'Jefe')}</b></div>
-          <div class="k-vs-badge" aria-hidden="true">VS</div>
-          <div class="k-vs-side you"><img class="k-vs-hero" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="Kelffren, tú">
-            <b>Tú · Kelffren</b></div>
+          <div class="k-arena-shadow" aria-hidden="true"></div>
+          <div class="k-arena-hero"><img class="k-vs-hero" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="Kelffren, tú">
+            <b>Tú</b></div>
+          <div class="k-arena-nameplate"><b>${esc(boss.name || 'Jefe')}</b></div>
         </div>
         ${hpBar(esc(boss.name || 'Jefe'), boss.hp, boss.maxHp, 'f2-hp-boss')}
         ${hpBar('Tú', player.hp, player.maxHp, 'f2-hp-player')}

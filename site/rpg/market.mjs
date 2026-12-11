@@ -10,7 +10,7 @@
 // ctx = { screen, api, esc, speakEN, toast, goWord(rank), refreshProfile() }
 // ============================================================================
 
-import { icon } from './icons.mjs?v=visual5';
+import { icon } from './icons.mjs?v=visual6';
 
 export async function screenMercado(ctx) {
   const { screen, api, esc, speakEN, toast, goWord } = ctx;
@@ -254,6 +254,10 @@ export async function screenMercado(ctx) {
     });
   }
 
-  root.innerHTML = '<section class="rpg-card"><p class="rpg-loading">Abriendo el mercado…</p></section>';
+  root.innerHTML = `<section class="rpg-card k-market-skeleton" aria-label="Abriendo el mercado">
+    <div class="k-skel-head"><span class="k-skel-bar w55"></span><span class="k-skel-bar w30"></span></div>
+    <div class="k-skel-search"></div>
+    ${'<div class="k-skel-row"><span class="k-skel-coin"></span><span class="k-skel-lines"><i class="w70"></i><i class="w45"></i></span><span class="k-skel-price"></span></div>'.repeat(5)}
+    <p class="rpg-hint k-skel-note">Abriendo la plaza del mercado…</p></section>`;
   await load();
 }

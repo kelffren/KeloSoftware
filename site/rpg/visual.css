@@ -1685,3 +1685,349 @@ html{scroll-padding-top:238px}
 .k-ceremony .k-chest-art.big{filter:drop-shadow(0 0 34px rgba(255,205,92,.85)) drop-shadow(0 22px 34px rgba(0,0,0,.6))}
 .k-minimap,.f6-map{background-image:linear-gradient(180deg,rgba(7,11,28,.66),rgba(7,11,28,.88)),
   url(./assets/fondos/escena-mapa-mundo.webp)}
+
+/* ==========================================================================
+   RONDA 5 — devolverle la pantalla al juego (veredicto experto R4, 8,0/10)
+   Cromo ≤28% del alto: HUD compacto + rastreador de una línea + dock de
+   una fila (destinos+hotbar) + cinta subnav fina; inmersivo en combate y
+   mapa. Cero defectos de puerta: toast dentro, CTA sin desborde,
+   secundarios legibles, cofre honesto, mercado con skeleton.
+   ========================================================================== */
+:root{--k-hud-h:89px;--k-tracker-h:44px}
+html{scroll-padding-top:150px;scroll-padding-bottom:120px}
+body.k-immersive{--k-hud-h:62px;--k-tracker-h:0px}
+.rpg{padding-bottom:118px}
+body.has-sub .rpg{padding-bottom:152px}
+body.k-immersive .rpg{padding-bottom:96px}
+
+/* ---------- HUD compacto ---------- */
+.rpg-top{padding:5px 10px 6px;gap:5px}
+.k-hud{gap:7px}
+.k-hud-portrait{width:46px;height:46px;padding:5px;border-radius:12px}
+.k-hud-lvl{min-width:21px;height:21px;font-size:12px;right:-5px;bottom:-5px}
+.k-hud-mid{gap:2px}
+.k-hud-name b{font-size:15.5px}
+.k-hud-bar{height:15px}
+.k-hud-bar em{font-size:12px}
+.k-hud-bar em .k-ic{width:12px;height:12px}
+.k-hud-bar .k-bar-pista,.k-hud-bar .k-bar-relleno{object-fit:fill}
+.k-hud-res{gap:5px}
+.k-hud-chip{min-height:24px;padding:1px 7px 1px 4px;font-size:13px;border-radius:7px}
+.k-chip-art{width:17px;height:17px}
+.k-hud-bell{width:42px;height:42px;border-radius:12px}
+.k-hud-bell .k-ic{width:23px;height:23px}
+body.k-hud-on .rpg-back{width:24px;min-height:42px}
+.k-badge{min-width:19px;height:19px;font-size:12px}
+.k-badge.gold-dot{min-width:10px;width:10px;height:10px;padding:0;border:1.5px solid #7A4E0C;
+  background:radial-gradient(circle at 35% 30%,#FFE9B0,#F5B544 70%);box-shadow:0 2px 7px rgba(245,181,68,.6)}
+.k-nav button .k-badge{top:2px;right:calc(50% - 22px)}
+.k-hotbar button .k-badge{top:2px;right:2px}
+
+/* ---------- Rastreador de UNA línea ---------- */
+.k-tracker{top:var(--k-hud-h);min-height:38px;margin:5px 0 8px;padding:5px 10px 5px 6px;
+  border-radius:12px;gap:8px}
+.k-tracker-ic{width:30px;height:30px;border-radius:9px}
+.k-tracker-ic .k-ic{width:20px;height:20px}
+.k-tracker-tx{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:13.5px;line-height:1.3}
+.k-tracker-tx b{font-size:14px}
+.k-tracker-tx span{font-size:13px;color:var(--mut)}
+.k-tracker-go{font-size:14px}
+body.k-immersive .k-tracker{display:none!important}
+body.k-immersive .k-hud-res{display:none}
+body.k-immersive .k-subnav{display:none!important}
+
+/* ---------- Dock: cinta subnav fina + UNA fila destinos/hotbar ---------- */
+.k-subnav{position:static;transform:none;left:auto;bottom:auto;width:100%;
+  display:flex;gap:5px;padding:5px 8px 0;overflow-x:auto;scrollbar-width:none}
+.k-subnav button{flex:1 0 auto;flex-direction:row;gap:5px;min-height:36px;padding:4px 10px;
+  font-size:13px;border-radius:10px}
+.k-subnav button .k-ic{width:18px;height:18px}
+.k-dock-row{display:flex;align-items:stretch;gap:2px;max-width:520px;margin:0 auto;
+  padding:4px 6px calc(5px + env(safe-area-inset-bottom))}
+.k-nav{position:static;flex:1.78 1 0;min-width:0;background:none;border:0}
+.k-nav-in{gap:1px}
+.k-nav button{min-height:56px;padding:4px 0 3px;font-size:12px;letter-spacing:-.02em;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.k-nav-art{width:28px;height:28px}
+.k-nav button span{white-space:nowrap}
+.k-hotbar{flex:1 1 0;min-width:0;grid-template-columns:repeat(4,1fr);gap:4px;padding:3px 0 3px 6px;
+  border-left:1px solid rgba(245,181,68,.35)}
+.k-hotbar button{min-height:50px;border-radius:11px;padding:2px 0}
+.k-hotbar button .k-ic{width:28px;height:28px}
+.k-hotbar button span{display:none} /* slots de hotbar: icono, como en el género */
+
+/* ---------- Toast / aviso de voz: dentro de pantalla, bajo el cromo ---------- */
+.rpg-toast,#voiceWarn{left:50%!important;right:auto;transform:translateX(-50%);
+  top:calc(var(--k-hud-h) + var(--k-tracker-h) + 6px + env(safe-area-inset-top))!important;
+  bottom:auto!important;width:min(430px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+  box-sizing:border-box;overflow-wrap:anywhere;text-align:center;z-index:66}
+.rpg-toast{padding:12px 16px;font-size:14.5px;line-height:1.45}
+.k-flow-banner{bottom:calc(112px + env(safe-area-inset-bottom))}
+body:not(.has-sub) .k-flow-banner,body.k-immersive .k-flow-banner{bottom:calc(76px + env(safe-area-inset-bottom))}
+.k-travel{top:calc(var(--k-hud-h) + var(--k-tracker-h) + 10px)}
+
+/* ---------- Botones: nine-slice sin ornamento sobre el texto ---------- */
+.rpg-btn{border-image-slice:30 64;border-image-width:22px;padding:13px 34px;min-height:54px;
+  background:linear-gradient(180deg,#FFE9B0,#F5B544 52%,#DE9426) padding-box;
+  color:#33200A;line-height:1.22;text-wrap:balance;overflow-wrap:anywhere}
+.rpg-btn.secondary{border-image-slice:30 64;border-image-width:22px;color:#0E1830;
+  background:linear-gradient(180deg,#F6FAFF,#C3D4EC 52%,#8FA9C9) padding-box;
+  text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.rpg-btn.secondary .k-ic{filter:drop-shadow(0 1px 0 rgba(255,255,255,.5))}
+.rpg-btn:disabled{color:#3D465E}
+.k-flow-row .rpg-btn{padding:11px 26px;font-size:13.5px;min-height:50px}
+.k-shortcuts .rpg-btn.secondary{padding:11px 26px}
+.k-route .rpg-btn{width:100%}
+.f6-opt,.rpg-opt{color:var(--txt)}
+
+/* ---------- Lugares como escena (no tira) + una cabecera ---------- */
+.k-place-scene{min-height:112px;padding:14px 16px;margin-bottom:12px;align-items:flex-end}
+.k-place-ic{width:52px;height:52px}
+.k-place-ic .k-ic{width:32px;height:32px}
+.k-place-tx b{font-size:21px}
+.k-place-tx span{font-size:13.5px;color:#D7DEFF;text-shadow:0 2px 8px #000}
+.k-place-count{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;
+  border-radius:99px;font-size:13px;vertical-align:3px;color:#2A1B02;
+  background:linear-gradient(180deg,#FFE3A3,#F5B544);border:1px solid #7A4E0C}
+.k-dup-head{display:none!important}
+.place-mochila{background-image:linear-gradient(90deg,rgba(7,11,28,.9),rgba(7,11,28,.42) 62%,rgba(7,11,28,.14)),
+  url(./assets/fondos/escena-heroe-nyc.webp)}
+.place-tienda{background-image:linear-gradient(90deg,rgba(7,11,28,.9),rgba(7,11,28,.42) 62%,rgba(7,11,28,.14)),
+  url(./assets/fondos/escena-mercado-plaza.webp)}
+.place-maestria,.place-jefes{background-image:linear-gradient(90deg,rgba(7,11,28,.9),rgba(7,11,28,.42) 62%,rgba(7,11,28,.14)),
+  url(./assets/fondos/escena-jefe-mazmorra.webp)}
+.place-tops{background-image:linear-gradient(90deg,rgba(7,11,28,.9),rgba(7,11,28,.42) 62%,rgba(7,11,28,.14)),
+  url(./assets/fondos/escena-salon-noble.webp)}
+
+/* ---------- Héroe: aura y stats en el primer pantallazo ---------- */
+.k-stage{height:218px}
+.k-hero-img{height:196px;bottom:26px}
+.k-orbit{width:58px;height:58px}
+.k-orbit-art{width:42px;height:42px}
+.k-score-hero{padding:0 14px 12px}
+.k-score-hero .k-score-num{font-size:36px}
+.k-score-hero .rpg-meter{margin:9px auto 5px}
+.rpg-stats{gap:8px}
+.rpg-stat{padding:9px 4px}
+
+/* ---------- Jefe que amenaza por escala ---------- */
+.f2-arena{padding:10px 12px 10px;background-image:linear-gradient(180deg,rgba(7,11,28,.34),rgba(7,11,28,.78)),
+  url(./assets/fondos/escena-jefe-mazmorra.webp)}
+.k-arena-stage{position:relative;height:252px;border-radius:16px;overflow:hidden;
+  border:1.5px solid rgba(255,90,90,.5);
+  box-shadow:inset 0 -54px 64px rgba(0,0,0,.72),inset 0 0 0 1px rgba(7,11,28,.8),0 16px 34px rgba(0,0,0,.5)}
+.k-arena-stage .f2-boss-icon{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0}
+.k-arena-stage .k-boss-art{width:100%;height:100%;display:block}
+.k-arena-shadow{position:absolute;left:8%;right:26%;bottom:12px;height:30px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.82),transparent 68%)}
+.k-arena-hero{position:absolute;right:10px;bottom:8px;text-align:center;z-index:3}
+.k-arena-hero .k-vs-hero{height:82px;display:block;margin:0 auto;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.75))}
+.k-arena-hero b{font-size:12px;background:rgba(7,11,28,.82);border:1px solid rgba(46,230,168,.6);
+  border-radius:99px;padding:2px 10px;color:#B8F5DC}
+.k-arena-nameplate{position:absolute;left:10px;bottom:10px;z-index:3;max-width:66%;
+  padding:6px 13px;border-radius:11px;background:linear-gradient(180deg,rgba(20,8,16,.92),rgba(7,11,28,.94));
+  border:1.5px solid rgba(255,90,90,.75);box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.k-arena-nameplate b{font-size:17px;letter-spacing:.01em;text-shadow:0 2px 8px #000}
+.f2-boss-card .k-boss-art{height:196px}
+.f2-hp-label{margin-top:8px}
+.f2-round{margin:7px 0 0}
+
+/* ---------- Mapa-territorio pintado con zoom real ---------- */
+.k-need-banner.danger{padding:10px 14px;margin-bottom:10px}
+.k-need-banner.danger h2{font-size:17px;margin-bottom:2px}
+.k-need-banner.danger .rpg-hint{font-size:13.5px;margin:0 0 7px}
+.k-need-banner.danger .rpg-btn{min-height:48px;margin:0}
+.k-world-card{padding:13px 13px 11px}
+.k-world-card h2{font-size:19px;margin-bottom:6px}
+.k-war-banner{margin:4px 0 8px}
+.k-map-tools{margin:8px 0}
+.k-map-tools button{min-height:42px}
+.k-map-scroll{overflow:hidden;border-radius:16px;border:1.5px solid rgba(245,181,68,.5);
+  box-shadow:inset 0 0 44px rgba(0,0,0,.72),0 16px 34px rgba(0,0,0,.45)}
+.f6-map{gap:3px;padding:7px;transition:transform .45s ease;
+  background-image:linear-gradient(180deg,rgba(7,11,28,.30),rgba(7,11,28,.55)),
+    url(./assets/fondos/escena-mapa-mundo.webp);
+  background-size:auto,cover;background-position:center}
+.f6-cell{position:relative;background:rgba(16,24,58,.42);border-color:rgba(220,232,255,.34);
+  backdrop-filter:none}
+.f6-cell.mine{background:rgba(18,128,92,.52);border-color:rgba(46,230,168,.9)}
+.f6-cell.ally{background:rgba(43,94,168,.52);border-color:rgba(111,179,242,.9)}
+.f6-cell.enemy{background:rgba(142,30,60,.52);border-color:rgba(255,122,154,.85)}
+.f6-cell.capital{border:2.5px double #FFD98A;box-shadow:0 0 18px rgba(245,181,68,.75),inset 0 0 16px rgba(245,181,68,.4)}
+.f6-cell.attacked{border-color:#FF5A5A;box-shadow:0 0 16px rgba(255,90,90,.8)}
+.k-cell-name{display:none}
+.k-zoom-16 .k-cell-name,.k-zoom-23 .k-cell-name{display:block;position:absolute;left:1px;right:1px;
+  bottom:7px;font-size:12px;font-weight:800;line-height:1.12;color:#FFF;
+  text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.9);overflow-wrap:anywhere;pointer-events:none}
+.k-zoom-16 .f6-cell .k-ic,.k-zoom-23 .f6-cell .k-ic{transform:translateY(-7px)}
+.k-minimap{background-image:linear-gradient(180deg,rgba(7,11,28,.34),rgba(7,11,28,.6)),
+  url(./assets/fondos/escena-mapa-mundo.webp);background-size:auto,cover;background-position:center}
+.k-mini-cell{background:rgba(16,24,58,.44)}
+.k-mini-cell.mine{background:rgba(18,128,92,.55)}
+.k-mini-cell.ally{background:rgba(43,94,168,.55)}
+.k-mini-cell.enemy{background:rgba(142,30,60,.55)}
+
+/* ---------- Cofre honesto + ceremonia ---------- */
+.k-ceremony [hidden]{display:none!important}
+.k-ceremony-hint{margin:2px 0 14px}
+.k-ceremony .rpg-btn{width:min(360px,100%);margin:7px auto 0;display:flex}
+.k-ceremony .k-chest-art.big{height:200px;cursor:pointer}
+
+/* ---------- Mercado skeleton sobre la plaza pintada ---------- */
+.k-market-skeleton{background-image:linear-gradient(180deg,rgba(7,11,28,.78),rgba(10,15,38,.94)),
+  url(./assets/fondos/escena-mercado-plaza.webp);background-size:auto,cover;background-position:center}
+.k-skel-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
+.k-skel-bar{display:block;height:22px;border-radius:8px}
+.k-skel-bar.w55{width:55%}.k-skel-bar.w30{width:30%}
+.k-skel-search{height:50px;border-radius:14px;margin-bottom:12px}
+.k-skel-row{display:flex;align-items:center;gap:12px;padding:11px 4px;
+  border-bottom:1px solid rgba(160,180,255,.18)}
+.k-skel-coin{width:38px;height:38px;border-radius:50%;flex:0 0 auto}
+.k-skel-lines{flex:1 1 auto;display:flex;flex-direction:column;gap:7px}
+.k-skel-lines i{display:block;height:13px;border-radius:6px}
+.k-skel-lines .w70{width:70%}.k-skel-lines .w45{width:45%}
+.k-skel-price{width:58px;height:24px;border-radius:8px;flex:0 0 auto}
+.k-skel-bar,.k-skel-search,.k-skel-coin,.k-skel-lines i,.k-skel-price{
+  background:linear-gradient(100deg,rgba(70,88,150,.4) 30%,rgba(190,210,255,.55) 50%,rgba(70,88,150,.4) 70%);
+  background-size:220% 100%;animation:k-skel-shine 1.25s ease-in-out infinite}
+@keyframes k-skel-shine{from{background-position:130% 0}to{background-position:-90% 0}}
+.k-skel-note{text-align:center;margin:12px 0 2px;color:#D7DEFF}
+
+/* ---------- Podio en el primer pantallazo ---------- */
+.k-podium{margin:10px 0 8px}
+.k-podium .k-pod.p1{min-height:172px}
+.k-podium .k-pod.p2{min-height:142px}
+.k-podium .k-pod.p3{min-height:126px}
+
+/* ---------- Flujo producir + defensa celebrada ---------- */
+#exFeedback{scroll-margin-top:160px;scroll-margin-bottom:130px}
+#exFeedback .k-flow-row{margin-top:10px}
+.rpg-feedback{color:#EAF6FF;font-weight:650;line-height:1.5;padding:13px 15px}
+.k-celebrate{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:13px 15px;
+  border-radius:16px;border:1.5px solid rgba(46,230,168,.75);
+  background:linear-gradient(120deg,rgba(18,90,60,.92),rgba(12,18,48,.96) 68%);
+  box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(184,245,220,.4)}
+.k-celebrate .k-ic{width:34px;height:34px;flex:0 0 auto}
+.k-celebrate b{display:block;font-size:17px}
+.k-celebrate small{color:#B8F5DC;font-size:13px}
+
+/* ---------- Forja legible: el +1 y la piedra no tapan nombre ni % ---------- */
+.k-forge-plus{inset:auto;right:10px;top:8px;font-size:40px;padding:2px 14px;border-radius:14px;
+  background:rgba(7,11,28,.78);border:1.5px solid rgba(245,181,68,.8);
+  text-shadow:0 3px 14px rgba(245,181,68,.8)}
+.k-broken-stone{left:auto;right:16px;top:16px;transform:rotate(-14deg)}
+.k-broken-stone .k-ic{width:64px;height:64px}
+.k-crack svg{opacity:.55}
+
+/* ---------- Corona y reliquias con material ---------- */
+.k-crown-scene{background-image:linear-gradient(180deg,rgba(7,11,28,.42),rgba(7,11,28,.8)),
+  url(./assets/fondos/escena-salon-noble.webp);background-size:auto,cover;background-position:center 34%;
+  border-radius:18px;padding:14px 10px 12px}
+.k-crown-art{width:132px;height:132px;object-fit:contain;
+  filter:drop-shadow(0 18px 26px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(255,205,92,.45))}
+.k-relic-stage{border-radius:16px;overflow:hidden;padding-top:14px;
+  background-image:linear-gradient(180deg,rgba(7,11,28,.5),rgba(7,11,28,.82)),
+    url(./assets/fondos/escena-sala-clan.webp);background-size:auto,cover;background-position:center}
+.k-relic-banner{background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 6px,transparent 6px 13px),
+  linear-gradient(180deg,color-mix(in srgb,var(--bc,#263D30) 92%,#FFF 8%),var(--bc,#263D30) 55%,#07130C);
+  box-shadow:0 18px 34px rgba(0,0,0,.65),inset 0 0 0 1.5px rgba(245,181,68,.5)}
+.k-relic-pedestal{background-image:url(./assets/paneles/textura-piedra.svg),
+  linear-gradient(180deg,#6B7C9E,#232F57 55%,#0D1434);background-size:180px,auto}
+
+/* ---------- Crónicas: cabecera de periódico ---------- */
+.k-paper-head{text-align:center;padding:4px 0 12px;margin-bottom:12px;
+  border-bottom:3px double rgba(245,181,68,.65)}
+.k-paper-head b{display:block;font-family:Georgia,'Times New Roman',serif;font-size:27px;
+  letter-spacing:.14em;color:var(--gold2)}
+.k-paper-head span{font-size:13px;color:var(--mut);text-transform:capitalize}
+
+@media (max-width:370px){
+  .k-nav button{font-size:12px}
+  .k-arena-stage{height:232px}
+  .k-place-scene{min-height:104px}
+}
+@media (prefers-reduced-motion:reduce){
+  .f6-map{transition:none}
+  .k-skel-bar,.k-skel-search,.k-skel-coin,.k-skel-lines i,.k-skel-price{animation:none}
+}
+/* R5 ajustes de fila: nav/hotbar comparten ancho sin topes heredados */
+.k-subnav{max-width:520px;margin:0 auto}
+.k-nav{max-width:none;margin:0;padding:0}
+.k-hotbar{max-width:none;margin:0}
+/* R5b · correcciones tras primera captura: HUD en una fila, barras que
+   llenan, subnav sin cortes, arena que deja ver las 4 opciones */
+.rpg-top{flex-wrap:nowrap;padding:5px 10px}
+.k-hud{flex:1 1 auto;min-width:0}
+.k-hud-mid{flex:1 1 120px}
+.k-hud-bar{height:15px;border-radius:7px;overflow:hidden;position:relative;
+  background:url(./assets/marcos/barra-vida-pista.svg) center/100% 100% no-repeat,#0B1230;
+  border:1px solid rgba(160,180,255,.35)}
+.k-hud-bar.xp{background-image:url(./assets/marcos/barra-energia-pista.svg)}
+.k-hud-bar i{display:block;height:100%;border-radius:6px;transition:width .7s ease;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -5px 8px rgba(0,0,0,.35)}
+.k-hud-bar.hp i{background:linear-gradient(180deg,#7CF5C8,#1FA873 55%,#0E5A3C)}
+.k-hud-bar.xp i{background:linear-gradient(180deg,#BFE0FF,#3E8FE0 55%,#1D4E8F)}
+.k-hud-bell{width:44px;height:44px}
+.k-tracker{min-height:42px;padding:4px 10px 4px 5px;margin:5px 0 7px}
+.k-tracker-ic{width:29px;height:29px}
+.k-subnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;overflow:visible;
+  padding:4px 8px 0;gap:4px}
+.k-subnav button{min-height:37px;padding:3px 2px;font-size:12.5px;gap:4px;min-width:0}
+.k-subnav button .k-ic{width:17px;height:17px}
+.k-dock-row{padding:3px 6px calc(4px + env(safe-area-inset-bottom))}
+.k-nav button{min-height:53px}
+.k-hotbar button{min-height:48px}
+.k-arena-stage{height:216px}
+.f2-exercise .rpg-prompt{font-size:16.5px;margin:6px 0}
+.k-opts-grid .rpg-opt{min-height:50px}
+:root{--k-hud-h:88px;--k-tracker-h:48px}
+body.k-immersive{--k-hud-h:60px}
+/* R5c · cromo ≤28% medido y mapa entero en el primer pantallazo */
+.rpg-top{padding:4px 10px}
+.k-hud-portrait{width:44px;height:44px}
+.k-hud-bar{height:14px}
+.k-hud-chip{min-height:22px;font-size:12.5px}
+.k-chip-art{width:15px;height:15px}
+.k-tracker{min-height:40px;margin:4px 0 6px}
+.k-subnav{padding-top:3px}
+.k-subnav button{min-height:35px;font-size:12px;gap:3px;padding:3px 1px}
+.k-subnav button .k-ic{width:15px;height:15px}
+.k-nav button{min-height:51px}
+.k-hotbar button{min-height:46px}
+:root{--k-hud-h:84px;--k-tracker-h:46px}
+.k-need-banner.danger{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
+.k-need-banner.danger h2{grid-column:1;margin:0}
+.k-need-banner.danger .rpg-hint{grid-column:1;margin:2px 0 0}
+.k-need-banner.danger .rpg-btn{grid-column:2;grid-row:1/3;padding:10px 20px;min-height:48px}
+.k-war-banner{flex-wrap:nowrap;gap:5px}
+.k-war-banner>span{font-size:12.5px;padding:5px 9px;white-space:nowrap}
+.k-map-tools button{min-height:44px}
+.f6-cell{aspect-ratio:auto;height:43px;padding:2px 1px}
+.f6-cell .k-medallion{width:27px;height:27px;font-size:13px}
+.f6-map{background-image:linear-gradient(180deg,rgba(7,11,28,.16),rgba(7,11,28,.4)),
+  url(./assets/fondos/escena-mapa-mundo.webp)}
+.f6-cell{background:rgba(16,24,58,.34)}
+.k-minimap{background-image:linear-gradient(180deg,rgba(7,11,28,.2),rgba(7,11,28,.46)),
+  url(./assets/fondos/escena-mapa-mundo.webp)}
+/* R5d · ceremonia opaca y etiquetas de zoom contra-escaladas */
+.k-ceremony{background:radial-gradient(460px 380px at 50% 40%,rgba(255,205,92,.5),rgba(245,181,68,.18) 46%,rgba(3,5,14,.97) 74%),#05070F}
+.k-zoom-16 .k-cell-name{font-size:7.5px}
+.k-zoom-23 .k-cell-name{font-size:5.5px}
+.k-cell-name{max-height:2.3em;overflow:hidden}
+/* R5e · últimos píxeles: cromo ≤28% y mapa 8×8 entero sobre el dock */
+.rpg-top{padding:3px 10px}
+.k-tracker{margin:3px 0 5px}
+.k-subnav button{min-height:34px}
+.k-nav button{min-height:50px}
+.k-world-card{padding:11px 12px 10px}
+.k-world-card h2{font-size:18px;margin-bottom:4px}
+.k-map-tools{margin:6px 0}
+.f6-cell{height:36px}
+.f6-cell .k-medallion{width:23px;height:23px;font-size:12px}
+.f6-cell .k-ic{width:19px;height:19px}
+.f6-cell{min-height:0}
+.k-war-banner>span{font-size:12px;padding:5px 7px}
+.k-war-banner .vs{display:none}
+.f6-cell{height:40px}

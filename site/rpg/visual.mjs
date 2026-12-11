@@ -3,7 +3,7 @@
 // lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
 // mecánicas, contratos API ni balance; reutiliza las pestañas originales
 // como motor de navegación (los enlaces ?tab= siguen funcionando).
-import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual5';
+import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual6';
 
 const DESTS = [
   { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
@@ -82,7 +82,10 @@ const subnav = document.createElement('nav');
 subnav.className = 'k-subnav'; subnav.setAttribute('aria-label', 'Secciones');
 const dock = document.createElement('div');
 dock.className = 'k-dock';
-dock.append(subnav, nav);
+const dockRow = document.createElement('div');
+dockRow.className = 'k-dock-row';
+dockRow.append(nav);
+dock.append(subnav, dockRow);
 document.body.append(dock);
 nav.addEventListener('click', (e) => {
   const b = e.target.closest('[data-dest]'); if (!b) return;
@@ -379,42 +382,63 @@ function ceremony(sourceEl, givenRewards) {
     const amt = String(r.amount || '').replace(/[<>&"]/g, '');
     const num = Number(amt.replace(/[^\d.]/g, ''));
     const prefix = amt.startsWith('+') ? '+' : amt.startsWith('×') ? '×' : '';
-    return `<div class="k-reward-chip" style="animation-delay:${0.55 + i * 0.16}s">
+    return `<div class="k-reward-chip" style="animation-delay:${0.15 + i * 0.16}s">
     ${icon(r.icon || 'coin')}<b data-count="${Number.isFinite(num) ? num : ''}" data-prefix="${prefix}">${amt}</b>
     <small>${String(r.label || '').replace(/[<>&"]/g, '')}</small></div>`;
   }).join('');
-  back.innerHTML = `<div class="k-confetti">${confetti}</div>
+  // Cofre cerrado honesto (R5): sin confeti, sin recompensas y sin
+  // «equipar» hasta que el jugador lo abre.
+  back.innerHTML = `<div class="k-confetti" hidden>${confetti}</div>
     <div class="k-ceremony-in"><img class="k-chest-art big" src="./assets/cofre/cofre-cerrado.svg" alt="Cofre cerrado">
-      <h2>Tu cofre…</h2>
-      <div class="k-rewards-row">${chips}</div>
-      <button type="button" class="rpg-btn" data-ceremony-equip>${icon('backpack')} Equipar lo ganado</button>
-      <button type="button" class="rpg-btn secondary">${icon('check')} A seguir jugando</button></div>`;
-  setTimeout(() => {
+      <h2>Tu cofre está cerrado</h2>
+      <p class="rpg-hint k-ceremony-hint">Lo ganaste jugando. Ábrelo para ver qué trae.</p>
+      <div class="k-rewards-row" hidden>${chips}</div>
+      <button type="button" class="rpg-btn" data-ceremony-open>${icon('box')} Abrir el cofre</button>
+      <button type="button" class="rpg-btn secondary" data-ceremony-close>${icon('check')} Ahora no</button></div>`;
+  let opened = false;
+  const openChest = () => {
+    if (opened) return; opened = true;
     const c0 = back.querySelector('.k-chest-art');
-    if (c0) c0.src = './assets/cofre/cofre-abriendose.svg';
-    const h = back.querySelector('h2'); if (h) h.textContent = '¡Cofre abierto!';
-  }, 520);
-  setTimeout(() => {
-    const c = back.querySelector('.k-chest-art');
-    if (c) c.src = './assets/cofre/cofre-abierto.svg';
-    back.querySelectorAll('[data-count]').forEach((el, i) => {
-      const target = Number(el.dataset.count);
-      if (!target) return;
-      const t0 = performance.now() + i * 160;
-      const tick = (t) => {
-        const k = Math.max(0, Math.min(1, (t - t0) / 650));
-        el.textContent = el.dataset.prefix + Math.round(target * (1 - Math.pow(1 - k, 3)));
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-  }, 1180);
+    if (c0) { c0.src = './assets/cofre/cofre-abriendose.svg'; c0.alt = 'Cofre abriéndose'; }
+    const h = back.querySelector('h2'); if (h) h.textContent = 'Abriendo…';
+    back.querySelector('[data-ceremony-open]')?.remove();
+    back.querySelector('.k-ceremony-hint')?.remove();
+    setTimeout(() => {
+      const c = back.querySelector('.k-chest-art');
+      if (c) { c.src = './assets/cofre/cofre-abierto.svg'; c.alt = 'Cofre abierto'; }
+      if (h) h.textContent = '¡Cofre abierto!';
+      back.querySelector('.k-confetti')?.removeAttribute('hidden');
+      back.querySelector('.k-rewards-row')?.removeAttribute('hidden');
+      const close = back.querySelector('[data-ceremony-close]');
+      if (close) {
+        close.insertAdjacentHTML('beforebegin',
+          `<button type="button" class="rpg-btn" data-ceremony-equip>${icon('backpack')} Equipar lo ganado</button>`);
+        close.innerHTML = `${icon('check')} A seguir jugando`;
+      }
+      back.querySelectorAll('[data-count]').forEach((el, i) => {
+        const target = Number(el.dataset.count);
+        if (!target) return;
+        const t0 = performance.now() + i * 160;
+        const tick = (t) => {
+          const k = Math.max(0, Math.min(1, (t - t0) / 650));
+          el.textContent = el.dataset.prefix + Math.round(target * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      if (navigator.vibrate) navigator.vibrate(18);
+    }, 620);
+  };
   back.addEventListener('click', (e) => {
-    back.remove();
-    if (e.target.closest('[data-ceremony-equip]')) window.__keloVisual?.goTab?.('mochila');
+    if (!opened && (e.target.closest('[data-ceremony-open]') || e.target.closest('.k-chest-art'))) {
+      openChest(); return;
+    }
+    if (e.target.closest('[data-ceremony-equip]')) {
+      back.remove(); window.__keloVisual?.goTab?.('mochila'); return;
+    }
+    if (e.target === back || e.target.closest('[data-ceremony-close]')) back.remove();
   });
   document.body.appendChild(back);
-  if (navigator.vibrate) navigator.vibrate(15);
   return back;
 }
 
@@ -727,10 +751,10 @@ function deriveObjective() {
   if (demand) return { icon: 'market', tone: 'gold', title: `Vende «${demand.word}»: lo están buscando`,
     sub: `Pagan hasta ${demand.bestPrice} de oro por unidad`, sellRank: demand.rank };
   const need = clanNeed();
-  if (need) return { icon: 'banner', tone: 'gold', title: 'Ayuda a tu clan',
+  if (need) return { icon: 'banner', tone: 'info', title: 'Ayuda a tu clan',
     sub: need.text, tab: 'clan', scrollText: need.kind === 'gem' ? 'Expediciones' : 'Tesoro y donaciones' };
   const units = p.economy?.totalUnits || 0;
-  if (units > 0) return { icon: 'word', tone: 'gold', title: `Tienes ${units} unidades de palabra`,
+  if (units > 0) return { icon: 'word', tone: 'info', title: `Tienes ${units} unidades de palabra`,
     sub: 'Véndelas, dónalas al clan o súbelas a tu árbol', tab: 'mercado', scrollText: 'Mis palabras' };
   const b = nextBoss();
   const stones = Object.values(p.stones || {}).reduce((a, n) => a + n, 0);
@@ -840,12 +864,10 @@ function paintHud() {
       <div class="k-hud-name"><b>${escH(p.name || 'Kelffren')}</b>
         <span>${escH(s.rankName || '')}${p.society?.royalty?.title ? ' · ' + escH(p.society.royalty.title) : ''}</span></div>
       <div class="k-hud-bar hp" role="img" aria-label="Vida de equipo ${p.totals?.life || 0}">
-        <img class="k-bar-pista" src="./assets/marcos/barra-vida-pista.svg" alt="">
-        <img class="k-bar-relleno" src="./assets/marcos/barra-vida-relleno.svg" alt="" style="clip-path:inset(0 ${100 - lifePct}% 0 0)">
+        <i style="width:${lifePct}%"></i>
         <em>${icon('heart')} ${p.totals?.life || 0}</em></div>
       <div class="k-hud-bar xp" role="img" aria-label="Aura ${s.score || 0} de ${s.nextAt || s.score || 0}">
-        <img class="k-bar-pista" src="./assets/marcos/barra-energia-pista.svg" alt="">
-        <img class="k-bar-relleno" src="./assets/marcos/barra-energia-relleno.svg" alt="" style="clip-path:inset(0 ${100 - auraPct}% 0 0)">
+        <i style="width:${auraPct}%"></i>
         <em>${icon('bolt')} ${s.score || 0}${s.nextAt ? '/' + s.nextAt : ''}</em></div>
     </div>
     <div class="k-hud-res">
@@ -860,28 +882,36 @@ function paintHud() {
   if (obj) {
     tracker.className = 'k-tracker tone-' + obj.tone;
     tracker.innerHTML = `<span class="k-tracker-ic">${icon(obj.icon)}</span>
-      <span class="k-tracker-tx"><small>Tu siguiente paso</small><b>${escH(obj.title)}</b>
-      <span>${escH(obj.sub)}</span></span><span class="k-tracker-go">Ir ›</span>`;
+      <span class="k-tracker-tx"><b>${escH(obj.title)}</b>${(obj.title + obj.sub).length <= 44
+        ? `<span> · ${escH(obj.sub)}</span>` : ''}</span>
+      <span class="k-tracker-go">Ir ›</span>`;
+    tracker.setAttribute('aria-label', `Tu siguiente paso: ${obj.title}. ${obj.sub}`);
     tracker.onclick = () => (obj.sellRank ? sellWord(obj.sellRank)
       : goDest(obj.tab, { scrollText: obj.scrollText, selector: obj.selector, click: obj.click }));
   }
   paintBadges(notices);
 }
 function paintBadges(notices = deriveNotices()) {
+  // Presupuesto de insignias (R5): máximo 3 rojas visibles (campana +
+  // destinos con urgencia real); el resto, punto dorado discreto.
   const byDest = {};
   for (const n of notices) if (n.tone !== 'info') byDest[n.dest] = (byDest[n.dest] || 0) + 1;
-  $$('.k-nav [data-dest]').forEach((b) => {
-    b.querySelector('.k-badge')?.remove();
-    const n = byDest[b.dataset.dest];
-    if (n) b.insertAdjacentHTML('beforeend', `<span class="k-badge">${n}</span>`);
-  });
-  const hot = { avisos: notices.filter((n) => n.tone !== 'info').length,
-    misiones: dailyQuests().filter((q) => !q.complete).length,
+  const urgent = notices.filter((n) => n.tone !== 'info').length;
+  let reds = urgent ? 1 : 0; // la campana del HUD es la primera roja
+  $$('.k-nav [data-dest]').forEach((b) => { b.querySelector('.k-badge')?.remove(); });
+  for (const dest of ['pelear', 'mercado', 'clan', 'heroe', 'aprender']) {
+    const n = byDest[dest]; if (!n) continue;
+    const b = $(`.k-nav [data-dest="${dest}"]`); if (!b) continue;
+    if (reds < 3) { reds += 1; b.insertAdjacentHTML('beforeend', `<span class="k-badge">${n}</span>`); }
+    else b.insertAdjacentHTML('beforeend', '<span class="k-badge gold-dot" aria-hidden="true"></span>');
+  }
+  const hot = { misiones: dailyQuests().filter((q) => !q.complete).length,
     mapa: attackedTerritories().length };
   $$('.k-hotbar [data-ksheet]').forEach((b) => {
     b.querySelector('.k-badge')?.remove();
-    const n = hot[b.dataset.ksheet];
-    if (n) b.insertAdjacentHTML('beforeend', `<span class="k-badge">${n}</span>`);
+    if (hot[b.dataset.ksheet]) {
+      b.insertAdjacentHTML('beforeend', '<span class="k-badge gold-dot" aria-hidden="true"></span>');
+    }
   });
 }
 
@@ -889,12 +919,12 @@ function paintBadges(notices = deriveNotices()) {
 const hotbar = document.createElement('nav');
 hotbar.className = 'k-hotbar'; hotbar.setAttribute('aria-label', 'Acciones rápidas');
 hotbar.innerHTML = [
-  ['misiones', 'target', 'Misiones'], ['avisos', 'bell', 'Avisos'],
+  ['misiones', 'target', 'Misiones'],
   ['cronicas', 'news', 'Crónicas'], ['mapa', 'map', 'Minimapa'],
 ].map(([id, ic, label]) =>
-  `<button type="button" data-ksheet="${id}">${icon(ic)}<span>${label}</span></button>`).join('')
-  + `<button type="button" data-kgo="maestria">${icon('box')}<span>Cofres</span></button>`;
-dock.insertBefore(hotbar, nav);
+  `<button type="button" data-ksheet="${id}" aria-label="${label}" title="${label}">${icon(ic)}<span>${label}</span></button>`).join('')
+  + `<button type="button" data-kgo="maestria" aria-label="Cofres" title="Cofres">${icon('box')}<span>Cofres</span></button>`;
+dockRow.append(hotbar);
 
 // ---------- Hojas del juego: avisos, misiones, crónicas, minimapa ----------
 function closeSheets() { $$('.k-game-sheet-back').forEach((el) => el.remove()); }
@@ -955,8 +985,10 @@ function sheetCronicas() {
     ...(clan?.history || []).slice(0, 4).map((h) => ({ icon: 'banner', title: `Tu clan · ${clan.name}`, sub: h.text, tab: 'clan', scrollText: 'Historial' })),
     ...(clan?.chat || []).slice(-3).map((m) => ({ icon: 'chat', title: m.name, sub: m.text, tab: 'clan', scrollText: 'Chat del clan' })),
   ];
-  openSheet('KELO CHRONICLES', 'news', rows.length ? rows.map((r) => noticeRow({ ...r, tone: 'info' })).join('')
-    : `<div class="k-empty">${icon('news')}<p>Todavía no ha pasado nada digno de portada. Haz historia.</p></div>`);
+  openSheet('KELO CHRONICLES', 'news', `<div class="k-paper-head"><b>KELO CHRONICLES</b>
+    <span>Semana de guerra · ${new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>`
+    + (rows.length ? rows.map((r) => noticeRow({ ...r, tone: 'info' })).join('')
+    : `<div class="k-empty">${icon('news')}<p>Todavía no ha pasado nada digno de portada. Haz historia.</p></div>`));
 }
 function sheetMapa() {
   const w = agg.world?.world;
@@ -1063,6 +1095,41 @@ function paintScene() {
 }
 function enhanceR4() {
   paintScene();
+  // R5 · modo inmersivo: combate y mapa sin rastreador ni subnav
+  const immersive = currentTab() === 'mundo' || Boolean($('#screen .f2-arena'));
+  document.body.classList.toggle('k-immersive', immersive);
+  // R5 · una cabecera por pantalla: si la escena de lugar ya titula,
+  // el h2 duplicado de la primera tarjeta se retira (queda la escena).
+  const scene = $('#screen .k-place-scene');
+  if (scene && !scene.dataset.kDedup) {
+    scene.dataset.kDedup = '1';
+    const sceneTitle = scene.querySelector('.k-place-tx b')?.textContent.trim().toLowerCase() || '';
+    const firstH2 = $$('#screen .rpg-card > h2').find((h) => !h.closest('.k-need-banner'));
+    if (firstH2) {
+      const t = firstH2.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+      const base = t.replace(/\s*\(\d+\)\s*$/, '');
+      if (sceneTitle.includes(base) || base.includes(sceneTitle)
+          || ['mochila', 'forja', 'tienda de piedras', 'clasificaciones'].includes(base)) {
+        const count = t.match(/\((\d+)\)/)?.[1];
+        if (count) scene.querySelector('.k-place-tx b')
+          ?.insertAdjacentHTML('beforeend', ` <span class="k-place-count">${count}</span>`);
+        firstH2.classList.add('k-dup-head');
+      }
+    }
+  }
+  // R5 · flujo producir: vender/donar entra en el pantallazo del feedback
+  const sellBtn = $('#exFeedback [data-action="sell-word"]');
+  if (sellBtn && !sellBtn.dataset.kSeen) {
+    sellBtn.dataset.kSeen = '1';
+    setTimeout(() => sellBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  }
+  // R5 · defensa ganada: banner de celebración legible, nivel venta (52)
+  $$('#screen .rpg-feedback.ok').forEach((fb) => {
+    if (fb.dataset.kCeleb || !/Reparaste|Defensa heroica/.test(fb.textContent)) return;
+    fb.dataset.kCeleb = '1';
+    fb.insertAdjacentHTML('beforebegin', `<div class="k-celebrate">${icon('shield')}
+      <span><b>¡Muralla reparada!</b><small>Tu inglés defendió el territorio.</small></span></div>`);
+  });
   // Clan: necesidad visible con acción en un toque
   const need = clanNeed();
   const scr = $('#screen');
@@ -1072,8 +1139,8 @@ function enhanceR4() {
     el.innerHTML = `<h2>${icon('banner')} Tu clan te necesita</h2>
       <p class="rpg-hint">Ahora mismo ${escH(need.text)}.</p>
       <div class="k-flow-row">
-        <button type="button" class="rpg-btn" data-kgo="clan" data-kscroll="${need.kind === 'gem' ? 'Expediciones' : 'Tesoro y donaciones'}">${icon(need.kind === 'gem' ? 'pickaxe' : 'word')} ${need.kind === 'gem' ? 'Ir de expedición' : 'Donar ahora'}</button>
-        <button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Producir palabras</button>
+        <button type="button" class="rpg-btn" data-kgo="clan" data-kscroll="${need.kind === 'gem' ? 'Expediciones' : 'Tesoro y donaciones'}">${icon(need.kind === 'gem' ? 'pickaxe' : 'word')} ${need.kind === 'gem' ? 'Expedición' : 'Donar'}</button>
+        <button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Producir</button>
       </div>`;
     scr.querySelector('.k-place-scene')?.after(el) || scr.prepend(el);
   }

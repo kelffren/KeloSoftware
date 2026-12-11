@@ -9,7 +9,7 @@
 // screenTops(ctx) con ctx = { screen, api, esc, speakEN, toast, goWord }
 // ===========================================================================
 
-import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual5';
+import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual6';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const GEM_SVG = { rubi: 'ruby', zafiro: 'sapphire', esmeralda: 'emerald' };
@@ -416,7 +416,7 @@ export async function screenCorona(ctx) {
     }).join('');
     root.innerHTML = `<section class="rpg-card">
       <div class="k-crown-scene">${skylineSVG()}
-        ${icon('crown', 'k-crown-hero')}
+        <img class="k-crown-hero k-crown-art" src="./assets/iconos/corona.svg" alt="Corona de la temporada">
         <div class="k-crown-pedestal" aria-hidden="true"></div>
         <h1 class="rpg-name">${r.title ? esc(r.title.name) : 'Sin título aún'}</h1>
         <span class="k-crown-points">${icon('coin')} ${r.points} puntos de nobleza · ×${r.mult}</span>
@@ -435,8 +435,8 @@ export async function screenCorona(ctx) {
       <div class="k-route"><b>${icon('coin')} Donar oro</b><span>${r.nextTitle.pointsLeft} de oro = ${r.nextTitle.pointsLeft} puntos directos, hoy mismo.</span>
         <button type="button" class="rpg-btn secondary" id="kRouteGold">Donar ${Math.min(50, r.nextTitle.pointsLeft)} ahora</button></div>
       <div class="k-route"><b>${icon('word')} Donar palabras</b><span>Suman ×${r.wordBonus} su cotización: una palabra de 20 da 40 puntos. Producirlas es gratis; comprarlas baratas en la plaza, también.</span>
-        <div class="k-flow-row"><button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Producir palabras</button>
-        <button type="button" class="rpg-btn secondary" data-kgo="mercado">${icon('market')} Buscar gangas</button></div></div>
+        <div class="k-flow-row"><button type="button" class="rpg-btn secondary" data-kgo="maestria">${icon('learn')} Producir</button>
+        <button type="button" class="rpg-btn secondary" data-kgo="mercado">${icon('market')} Gangas</button></div></div>
       <div class="k-route"><b>${icon('boss')} Ganar oro jugando</b><span>Jefes, cofres y ventas en la plaza llenan la bolsa sin gastar un dólar.</span>
         <button type="button" class="rpg-btn secondary" data-kgo="jefes">${icon('swords')} Ir por un jefe</button></div>
     </section>` : ''}

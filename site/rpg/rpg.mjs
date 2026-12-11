@@ -6,13 +6,13 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=visual5';
-import { screenJefes } from './boss-ui.mjs?v=visual5';
-import { screenEquipo } from './coop-ui.mjs?v=visual5';
-import { screenMercado } from './market.mjs?v=visual5';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual5';
-import { screenMundo } from './world.mjs?v=visual5';
-import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual5';
+import { screenTablero } from './board.mjs?v=visual6';
+import { screenJefes } from './boss-ui.mjs?v=visual6';
+import { screenEquipo } from './coop-ui.mjs?v=visual6';
+import { screenMercado } from './market.mjs?v=visual6';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual6';
+import { screenMundo } from './world.mjs?v=visual6';
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual6';
 window.__keloIcons={icon,chestSVG,skylineSVG};
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
@@ -471,10 +471,10 @@ document.addEventListener('click', async (e) => {
         zone.innerHTML = `<div class="k-compare">${itemCard(current, { equipped: true })}
           <span class="k-vs">VS<br>${d(item.score, current.score)}</span>${itemCard(item)}</div>
           <p class="rpg-hint">Vida ${d(item.life, current.life)} · Defensa ${d(item.defense, current.defense)} · Poder ${d(item.score, current.score)}</p>
-          <button type="button" class="rpg-btn" data-action="equip" data-item="${item.id}">${icon('swords')} Equipar ${esc(item.name)}</button>
+          <button type="button" class="rpg-btn" data-action="equip" data-item="${item.id}" aria-label="Equipar ${esc(item.name)}">${icon('swords')} Equipar esta pieza</button>
           <div class="k-flow-row">
-            <button type="button" class="rpg-btn secondary" data-action="go-forja">${icon('hammer')} Forjar esta pieza</button>
-            <button type="button" class="rpg-btn secondary" data-action="go-jefes">${icon('boss')} Probarla con un jefe</button>
+            <button type="button" class="rpg-btn secondary" data-action="go-forja">${icon('hammer')} Forjarla</button>
+            <button type="button" class="rpg-btn secondary" data-action="go-jefes">${icon('boss')} Probarla</button>
           </div>`;
         zone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } else if (zone) {

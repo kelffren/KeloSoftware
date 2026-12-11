@@ -8,7 +8,7 @@
 // Contrato (lo integra rpg.mjs): screenMundo(ctx).
 // ============================================================================
 
-import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual5';
+import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual6';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const TREATY_NAME = { alianza: 'Alianza', coalicion: 'Coalición', confederacion: 'Confederación' };
@@ -72,6 +72,20 @@ export async function screenMundo(ctx) {
     return CLAN_COLORS[hash % CLAN_COLORS.length];
   };
 
+  // R5: el zoom escala el territorio pintado desde el foco (atacado >
+  // seleccionado > capital), no solo ensancha la rejilla.
+  function zoomOrigin(w) {
+    const cols = w.map.cols || 8;
+    const rows = Math.max(1, Math.ceil(w.territories.length / cols));
+    const focus = w.territories.find((t) => t.mine && ((t.damageByClan || []).length || t.hpPct < 70))
+      || w.territories.find((t) => t.id === selectedId)
+      || w.territories.find((t) => t.capital) || w.territories[0];
+    const i = Math.max(0, w.territories.indexOf(focus));
+    const x = ((i % cols) + 0.5) / cols * 100;
+    const y = (Math.floor(i / cols) + 0.5) / rows * 100;
+    return `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+  }
+
   function mapHtml() {
     const w = world();
     const mineN = w.territories.filter((t) => t.mine).length;
@@ -89,10 +103,11 @@ export async function screenMundo(ctx) {
         ? `<span class="k-cell-res" aria-hidden="true">${icon(KIND_SVG[t.kind])}</span>` : '';
       const attacked = t.mine && ((t.damageByClan || []).length > 0 || t.hpPct < 70);
       return `
-      <button type="button" class="f6-cell${t.mine ? ' mine' : ''}${t.ally ? ' ally' : ''}${enemy ? ' enemy' : ''}${frontier ? ' frontier' : ''}${t.id === selectedId ? ' on' : ''}${t.capital ? ' capital' : ''}${attacked ? ' attacked' : ''}" data-kind="${esc(t.kindName || '')}" 
+      <button type="button" class="f6-cell${t.mine ? ' mine' : ''}${t.ally ? ' ally' : ''}${enemy ? ' enemy' : ''}${frontier ? ' frontier' : ''}${t.id === selectedId ? ' on' : ''}${t.capital ? ' capital' : ''}${attacked ? ' attacked' : ''}" data-kind="${esc(t.kindName || '')}"
         data-territory="${t.id}" aria-label="${esc(t.name)}${t.ownerName ? `, de ${esc(t.ownerName)}` : ', sin dueño'}${t.capital ? ', capital protegida' : ''}">
         ${medallion}${resource}
         ${frontier ? `<span class="k-cell-front" aria-hidden="true">${icon('swords')}</span>` : ''}
+        <span class="k-cell-name" aria-hidden="true">${esc(t.name)}</span>
         <span class="f6-hpbar"><i style="width:${t.hpPct}%"></i></span>
       </button>`;
     }).join('');
@@ -106,7 +121,7 @@ export async function screenMundo(ctx) {
         <button type="button" data-zoom="1.6" class="${zoom === 1.6 ? 'on' : ''}">Detalle</button>
         <button type="button" data-zoom="2.3" class="${zoom === 2.3 ? 'on' : ''}">Zoom</button>
       </div>
-      <div class="k-map-scroll"><div class="f6-map" style="grid-template-columns:repeat(${w.map.cols},1fr);width:${zoom * 100}%">${cells}</div></div>
+      <div class="k-map-scroll k-zoom-${String(zoom).replace('.', '')}"><div class="f6-map" style="grid-template-columns:repeat(${w.map.cols},1fr);transform:scale(${zoom});transform-origin:${zoomOrigin(w)}">${cells}</div></div>
       <div class="k-legend">
         <span><i style="background:#12805C"></i> Tuyo</span>
         <span><i style="background:#2B5EA8"></i> Aliado</span>
