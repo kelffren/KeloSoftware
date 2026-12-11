@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "task": "20261211-muse-instagram-preguntas-obvias-01",
+  "seq": 2,
+  "time": "2026-12-11T13:52:33Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "ebaf7d2d905c52fe38183e3e4d25645c276dfe9bebc0401acaee2fe020384ca9",
+  "branch": "agent/muse/instagram-preguntas-obvias-01",
+  "base": "c0f66a302875e99f21d58d3353f33c8b3013b30d",
+  "summary": "Banco de preguntas reescrito: 52 obvias/binarias, nivel peso 5, debiles prohibidas con test, continuidad por respuesta tipica con camino avanzado sin link inventado. Sin deploy.",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "commit 94d7d8f5e5bae143ceee63ee63441739c61daa2b",
+    "52 preguntas nivel/pais/donde_vives/motivo/entender_hablar/verguenza/tiempo/con_quien",
+    "rotador ponderado sin repetir pregunta en post ni persona"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS",
+      "evidence": "65/65 local con fetch mockeado; simulacion node scripts/simular-instagram.mjs ok"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador revisa ejemplos; Manual Deploy en Render cuando apruebe. No desplegado."
+}
