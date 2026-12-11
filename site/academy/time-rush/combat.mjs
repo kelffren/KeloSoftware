@@ -18,10 +18,11 @@
 //     o cambie de misión. Clip real de kelo-audio si existe; si no o si el clip
 //     falla, TTS en-US en el mismo gesto. Sin fallos silenciosos.
 // ============================================================================
+import { mountNavigationWheel } from '../navigation-wheel.mjs';
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
   forceMechanic, LAB_MECHANICS,
-} from './combat-engine.mjs?v=combat8';
+} from './combat-engine.mjs?v=combat9';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -90,7 +91,7 @@ function ensureSpeakIndex(content) {
   if (content) { speakIndex = buildSpeakIndex(content); return Promise.resolve(speakIndex); }
   if (speakIndex) return Promise.resolve(speakIndex);
   if (!speakIndexPromise && typeof fetch === 'function' && typeof window !== 'undefined') {
-    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat8', import.meta.url))
+    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat9', import.meta.url))
       .then((r) => r.json())
       .then((data) => { speakIndex = buildSpeakIndex(data); return speakIndex; })
       .catch(() => { speakIndexPromise = null; return null; });
@@ -730,15 +731,16 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
       <label><input type="checkbox" data-lab-bot checked> Rival ataca</label>
     </div>
     <section data-lab-selector aria-label="Elige una mecánica">
-      ${LAB_CATALOG.map((g) => `<h3 class="cb-lab-group">${esc(g.group)}</h3>
-        <div class="cb-lab-grid">
-        ${g.items.map((i) => `<button type="button" class="cb-lab-card" data-lab-play="${esc(i.id)}">
-          <b>${esc(i.name)}</b>
-          <span class="cb-lab-trains">Entrena: ${esc(i.trains)}</span>
-          <span>${esc(i.desc)}</span>
-          <span class="cb-lab-go">▶ Jugar</span>
-        </button>`).join('')}
-        </div>`).join('')}
+      <p class="cb-dock-hint">🌀 Gira el dock: la mecánica del centro es la que juegas, sola.</p>
+      <div class="cb-dock-tabs" role="tablist" aria-label="Grupos de mecánicas">
+        <button type="button" data-dock-tab="completo">🥊 Completo</button>
+        <button type="button" data-dock-tab="base">⭐ Base oficial</button>
+        <button type="button" data-dock-tab="experimentos">🧪 Experimentos</button>
+        <button type="button" data-dock-tab="clasicas">🧱 Clásicas</button>
+      </div>
+      <nav class="bottom-nav cb-lab-dock" data-lab-dock aria-label="Dock giratorio de mecánicas"></nav>
+      <article class="cb-dock-detail" data-dock-detail></article>
+      <button type="button" class="cb-dock-play" data-lab-play="">▶ Jugar esta mecánica</button>
     </section>
     <section data-lab-playview hidden aria-label="Mecánica en juego">
       <div class="cb-lab-playbar">
@@ -823,7 +825,7 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
       root.querySelector('.cb-lab')?.classList.add('cb-lab-strategy');
       $('[data-lab-events]').innerHTML = '';
       const expId = chosen;
-      import('./experiments.mjs?v=combat8').then(({ mountExperiment }) => {
+      import('./experiments.mjs?v=combat9').then(({ mountExperiment }) => {
         if (chosen !== expId) return;
         strategyHandle = mountExperiment($('[data-lab-board]'), expId, {
           corpus,
@@ -839,7 +841,7 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
       strategyHandle?.destroy();
       root.querySelector('.cb-lab')?.classList.add('cb-lab-strategy');
       $('[data-lab-events]').innerHTML = '';
-      import('./strategy.mjs?v=combat8').then(({ mountStrategyLab }) => {
+      import('./strategy.mjs?v=combat9').then(({ mountStrategyLab }) => {
         if (chosen !== 'strategy') return;
         strategyHandle = mountStrategyLab($('[data-lab-board]'), {
           corpus,
@@ -927,11 +929,58 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
     root.scrollIntoView?.({ block: 'start' });
   }
 
-  root.querySelectorAll('[data-lab-play]').forEach((el) => {
-    el.addEventListener('click', () => {
-      speakName(LAB_BY_ID.get(el.dataset.labPlay)?.speak ?? 'Play');
-      play(el.dataset.labPlay);
+  // Dock giratorio: reutiliza la rueda de la academia (centro recto,
+  // laterales girados, inercia e imán). Cada mecánica se juega sola y al
+  // salir se vuelve al dock en la misma posición (la rueda no se desmonta).
+  const DOCK_GROUPS = {
+    completo: [0, 3], base: [1, 2], experimentos: [4], clasicas: [5],
+  };
+  let dockCenter = '';
+  function dockDetail(id) {
+    const item = LAB_BY_ID.get(id);
+    if (!item) return;
+    dockCenter = id;
+    $('[data-dock-detail]').innerHTML = `<b>${esc(item.name)}</b>
+      <span class="cb-lab-trains">Entrena: ${esc(item.trains)}</span>
+      <span>${esc(item.desc)}</span>`;
+    $('[data-lab-play]').dataset.labPlay = id;
+  }
+  function mountDock(groupKey, initialId = null) {
+    root.querySelectorAll('[data-dock-tab]').forEach((el) =>
+      el.classList.toggle('is-on', el.dataset.dockTab === groupKey));
+    const items = DOCK_GROUPS[groupKey].flatMap((gi) => LAB_CATALOG[gi].items)
+      .map((i) => {
+        const [icon, ...rest] = i.name.split(' ');
+        return { id: i.id === '' ? 'full' : i.id, label: rest.join(' ') || i.name, icon };
+      });
+    const start = items.find((i) => (i.id === 'full' ? '' : i.id) === initialId) ?? items[0];
+    dockDetail(start.id === 'full' ? '' : start.id);
+    mountNavigationWheel($('[data-lab-dock]'), {
+      items,
+      initialId: start.id,
+      renderIcon: (item) => document.createTextNode(item.icon),
+      onSelect: (wheelId) => {
+        const id = wheelId === 'full' ? '' : wheelId;
+        dockDetail(id);
+        speakName(LAB_BY_ID.get(id)?.speak ?? 'Play');
+      },
+      onReselect: (wheelId) => {
+        const id = wheelId === 'full' ? '' : wheelId;
+        speakName(LAB_BY_ID.get(id)?.speak ?? 'Play');
+      },
     });
+  }
+  root.querySelectorAll('[data-dock-tab]').forEach((el) => {
+    el.addEventListener('click', () => {
+      speakName(el.textContent.replace(/[^a-zA-Z ]/g, '').trim() || 'Play');
+      mountDock(el.dataset.dockTab, dockCenter);
+    });
+  });
+  mountDock('experimentos', 'exp-frase-remate');
+  $('[data-lab-play]').addEventListener('click', (el) => {
+    const id = el.currentTarget.dataset.labPlay;
+    speakName(LAB_BY_ID.get(id)?.speak ?? 'Play');
+    play(id);
   });
   $('[data-lab-back]').addEventListener('click', back);
   $('[data-lab-restart]').addEventListener('click', restart);

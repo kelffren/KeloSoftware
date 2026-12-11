@@ -1,3 +1,4 @@
+@import url('../navigation-wheel.css');
 /* KELO Time Rush · Combat Interaction Engine — tablero táctil (fase 2)
    iPhone primero: tarjetas grandes para el pulgar, sin scroll en batalla,
    posiciones estables. Se monta dentro de la tarjeta de batalla PvP y en
@@ -325,3 +326,40 @@ button.cb-trans-word { border: 0; background: none; font-family: inherit; cursor
 .st-pair-2 { background: #F0FDF4; } .st-pair-3 { background: #EFF6FF; }
 .st-pair-4 { background: #F5F3FF; } .st-pair-5 { background: #FFF7ED; }
 .st-crush-cell.st-selected { outline: 3px solid #16A34A; }
+
+
+/* Dock giratorio del Lab: misma rueda de la academia, en la entrada del Lab */
+.cb-dock-hint { margin: 6px 0; font-weight: 700; }
+.cb-dock-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.cb-dock-tabs button {
+  flex: 1 1 auto; padding: 10px 6px; font: inherit; font-weight: 800; font-size: 14px;
+  border-radius: 999px; border: 2px solid #E5DEC9; background: #FFFEF8; color: #1C2430;
+  touch-action: manipulation;
+}
+.cb-dock-tabs button.is-on { background: #14532D; color: #fff; border-color: #14532D; }
+nav.bottom-nav.cb-lab-dock {
+  position: relative; border-radius: 22px; margin: 8px 0;
+  padding: 10px 0 14px; touch-action: pan-y;
+}
+.cb-lab-dock .knw-ico { font-size: 34px; line-height: 1.15; }
+.cb-lab-dock .knw-item.is-center .knw-ico { font-size: 44px; }
+.cb-lab-dock .knw-label { font-size: 13px; font-weight: 700; }
+.cb-lab-dock .knw-item.is-center .knw-label { font-size: 15px; font-weight: 900; }
+.cb-dock-detail {
+  display: grid; gap: 4px; text-align: center; padding: 14px;
+  background: #FFFEF8; border: 2px solid #E5DEC9; border-radius: 18px;
+}
+.cb-dock-detail b { font-size: 24px; }
+.cb-dock-play {
+  width: 100%; margin-top: 10px; padding: 16px; font: inherit; font-size: 19px;
+  font-weight: 900; border: 0; border-radius: 18px; background: #16A34A; color: #fff;
+  touch-action: manipulation;
+}
+.cb-lab-dock .sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.cb-lab-dock .knw-viewport { height: 96px; }
+.cb-lab-dock .knw-item { gap: 2px; }
+.cb-lab-dock .knw-ico { height: 46px; font-size: 30px; }
+.cb-lab-dock .knw-item.is-center .knw-ico { font-size: 40px; }

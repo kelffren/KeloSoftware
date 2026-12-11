@@ -6,8 +6,8 @@
 // inglés; rival IA que reacciona en vivo; reinicio y volver sin recargar.
 // Specs: catálogo de 50 mecánicas evaluadas, top-10 con cobertura de familias.
 // ============================================================================
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat8';
-import { strategyRng } from './strategy-engine.mjs?v=combat8';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat9';
+import { strategyRng } from './strategy-engine.mjs?v=combat9';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',

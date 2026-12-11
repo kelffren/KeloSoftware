@@ -851,3 +851,7 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 ## 2026-12-11 — Laboratorio de mecánicas adictivas TOP-10 (Muse)
 - Fase 3 tras Lab completo (PR #251), estrategia (PR #252) y doctrina RETENCIÓN PRIMERO (PR #253): los 10 experimentos del catálogo de 50 jugables en Combat Lab (`experiments.mjs`, combat8), sección «🧪 Experimentos», enlaces directos `mechanic=exp-*`. DOM real 390×844: 33/33 (cada experimento golpea, suena en inglés, vuelve al selector).
 - Ledger: `20261211-muse-timerush-lab-experimentos-01`. Pendiente: prueba de emoción del fundador y su hermana; lo que no emocione se descarta.
+
+## 2026-12-11 — Dock giratorio del Laboratorio (Muse)
+- Orden fundador 06:25 ET: selector del Combat Lab como dock giratorio reutilizando `navigation-wheel` de la academia, grupos por pestañas, centro grande con detalle y «Jugar esta mecánica», sonido inglés al centrar, vuelta al dock en la misma posición. DOM real 390×844: 13/13 (girar, centrar lateral, jugar 3 distintas y volver).
+- Ledger: `20261211-muse-timerush-lab-dock-01`.

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-lab-dock-01",
+  "seq": 2,
+  "time": "2026-12-11T11:29:32Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": 1,
+  "branch": "agent/muse/timerush-lab-dock-01",
+  "base": "5f3a048b3d5bc6d7a76c2e7f8852740ff57517a1",
+  "summary": "Dock giratorio del Laboratorio reutilizando navigation-wheel de la academia: grupos por pestanas, centro grande con detalle y Jugar esta mecanica, sonido ingles al centrar, vuelta al dock misma posicion. DOM 390x844 13/13.",
+  "paths": [
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [
+    "DOM dock 13/13"
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-combat-lab-completo-01"
+  ],
+  "next": "Prueba de emocion fundador -> hermana; lo que no emocione se descarta."
+}
