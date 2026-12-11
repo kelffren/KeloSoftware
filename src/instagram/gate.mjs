@@ -21,15 +21,29 @@
  *   header; así un corte de conexión no pierde los results (pasó en
  *   la corrida real 2026-12-11 07:38–07:43 ET: el POST síncrono se
  *   cortó a los 270 s y los results por persona se perdieron).
- * - Mensajes variados y personalizados: plantillas cálidas en español
- *   elegidas por hash determinista del autor/comentario (reintentos no
- *   cambian el texto), con primer nombre si Graph lo da y una línea de
- *   conexión solo desde señales explícitas y legítimas: oficio o país/
- *   bandera escritos en nombre/username, tema del reel (caption) o tono
- *   del comentario («100 gracias», «100 please»). Sin scraping, sin
- *   inferir atributos sensibles y sin mencionar análisis de perfil.
- *   La API en este flujo da id/username (y name tras consentimiento de
- *   mensajería); no da bio, país, trabajo ni edad.
+ * - Comunicación humanizada (orden del fundador 2026-12-11): KELO es el
+ *   amigo que sabe inglés, no un robot que distribuye enlaces. La
+ *   biblioteca editable vive en src/instagram/mensajes.mjs (≥100
+ *   respuestas públicas, 50 DM de bienvenida, 56 preguntas, 70
+ *   continuaciones). Pública = cariño con nombre si se conoce +
+ *   confirmación del regalo solo si el DM salió + UNA pregunta fácil.
+ *   DM de gate cálido con botones y sin link; desbloqueo con regalo +
+ *   pregunta de conexión (el regalo no depende de responder). Frases
+ *   robóticas prohibidas con test. Rotación sin repetir respuesta en la
+ *   misma publicación ni pregunta a la misma persona (memoria del
+ *   proceso). Continuidad por reglas si la persona responde en DM
+ *   (país/motivo/oficio/dificultad/nivel, frase útil, máx. 4 turnos,
+ *   cierre cálido, honestidad si preguntan si es un robot; estado en
+ *   memoria, un reinicio lo pierde). Modo prueba sin envíos:
+ *   node scripts/simular-instagram.mjs o GET/POST /instagram/simulacion
+ *   con la frase del fundador.
+ * - Personalización solo desde señales explícitas y legítimas: primer
+ *   nombre si Graph lo da, oficio o país/bandera escritos en
+ *   nombre/username, tema del reel (caption) o tono del comentario
+ *   («100 gracias», «100 please»). Sin scraping, sin inventar nombre,
+ *   país ni género, sin inferir atributos sensibles. La API en este
+ *   flujo da id/username (y name tras consentimiento de mensajería);
+ *   no da bio, país, trabajo ni edad.
  * - Inerte sin credenciales: si faltan env vars, las rutas responden 503
  *   y no se toca PvP/Meet/Library/WhatsApp. Ver docs/INSTAGRAM-100-GATE.md.
  * - Reglas Meta que respeta: un solo private reply por comentario (≤7 días),
@@ -68,6 +82,12 @@
 import express from 'express';
 import { timingSafeEqual, createHash, randomUUID } from 'node:crypto';
 import { verifyMetaSignature } from '../whatsapp/signature.mjs';
+import {
+  MENSAJES_BIENVENIDA_DM, MENSAJES_DESBLOQUEO_DM, MENSAJES_NO_SIGUE,
+  MENSAJES_REINTENTO, RESPUESTAS_PUBLICAS, crearRotador, mensajeBienvenida,
+  mensajeDesbloqueo, mensajeNoSigue, mensajeReintento, continuidad,
+  estadoInicial, rellenar,
+} from './mensajes.mjs';
 
 /** Payload del botón/postback «Ya te sigo» (contrato propio, versionado). */
 export const FOLLOW_CHECK_PAYLOAD = 'KELO_IG100_FOLLOW_CHECK_V1';
@@ -84,55 +104,20 @@ export const DEFAULT_REDIRECT_URI =
   'https://kelo-software-inbox.onrender.com/instagram/callback';
 
 /** Texto público base (compatibilidad); en vivo rota PUBLIC_REPLY_TEMPLATES. */
-export const PUBLIC_REPLY_TEXT = '¡Listo! Te lo mandé por DM 📩 Revisa tus mensajes.';
+export const PUBLIC_REPLY_TEXT = '¡Qué alegría tenerte por aquí! ❤️ Ya te envié tu regalito 🎁 ¿De qué país eres?';
 
 /**
- * Plantillas variadas y humanas (orden del fundador 2026-12-10: mensajes
- * variados personalizados que conecten, máximo un emoji por mensaje).
- * Placeholders: {saludo} = «¡Hola, Nombre! » o «¡Hola! », {conexion} =
- * una línea breve desde una señal explícita (oficio/país/tema/tono) o
- * una línea cálida genérica, {link} solo en desbloqueo. El gate NUNCA
- * lleva link. Selección determinista por hash del autor/comentario.
+ * Biblioteca humanizada (src/instagram/mensajes.mjs, editable por el
+ * fundador). Estos alias conservan los nombres históricos del motor:
+ * gate = DM de bienvenida sin link, book = desbloqueo con link y
+ * pregunta, public = respuesta pública con cariño + regalo + pregunta.
+ * Placeholders: {saludo}, {nombre}, {conexion}, {link} (solo desbloqueo).
  */
-export const GATE_TEMPLATES = [
-  '{saludo}Gracias por comentar. {conexion}Te preparé «El código del inglés» gratis: sígueme y toca «Ya te sigo» y te paso el enlace por aquí.',
-  '{saludo}Vi tu comentario y te aparté el libro. {conexion}Solo sígueme, toca «Ya te sigo» y te lo mando de una vez.',
-  '{saludo}Qué bueno que estás metiéndole al inglés. {conexion}Sígueme y pulsa «Ya te sigo» para desbloquear «El código del inglés» gratis.',
-  '{saludo}Tu libro ya está listo de este lado. {conexion}Sígueme primero y toca «Ya te sigo», y te llega el enlace por este chat.',
-  '{saludo}Me alegra que quieras aprender. {conexion}Para pasarte el enlace solo necesito que me sigas y toques «Ya te sigo».',
-  '{saludo}Recibido tu comentario. {conexion}Sígueme y toca «Ya te sigo» y te envío «El código del inglés» sin costo.',
-];
-
-export const NOT_FOLLOWING_TEMPLATES = [
-  '{saludo}Casi, casi. {conexion}Todavía no me apareces siguiéndome: toca «Ver perfil», sígueme y luego «Ya te sigo» y te paso el libro.',
-  '{saludo}Ya casi lo tienes. {conexion}Solo falta que me sigas; cuando lo hagas, toca «Ya te sigo» y te mando el enlace.',
-  '{saludo}Sin prisa, aquí te espero. {conexion}Sígueme desde «Ver perfil» y vuelve a tocar «Ya te sigo» para desbloquear tu libro.',
-  '{saludo}Me falta verte en mis seguidores. {conexion}Sígueme y pulsa «Ya te sigo» otra vez, y el enlace es tuyo.',
-];
-
-export const BOOK_TEMPLATES = [
-  '{saludo}Ya eres de la casa, gracias por seguirme. Aquí va tu libro: {link} Ábrelo hoy mismo, deja tu nombre y correo, y únete al grupo de estudiantes que indica la página para descargarlo.',
-  '{saludo}¡Eso! Ya me sigues, así que el libro es tuyo: {link} Entra hoy, regístrate con nombre y correo y descárgalo desde el grupo de estudiantes.',
-  '{saludo}Gracias por el apoyo. Te dejo «El código del inglés» gratis: {link} Ábrelo hoy y sigue el paso del grupo de estudiantes para bajarlo y practicar con nosotros.',
-  '{saludo}Desbloqueado. {conexion}Aquí tienes el enlace: {link} Déjanos tu nombre y correo y únete al grupo que indica la página para descargarlo hoy.',
-];
-
-export const PUBLIC_REPLY_TEMPLATES = [
-  '¡Listo! Te lo mandé por DM 📩 Revisa tus mensajes.',
-  '¡Recibido! Revisa tu DM, ahí te dejé el paso siguiente.',
-  '¡Claro que sí! Te escribí por DM, échale un ojo.',
-  '¡Ya te lo mandé por mensaje directo! Revisa tu bandeja.',
-  '¡Hecho! En tu DM quedó todo listo para desbloquearlo.',
-  '¡Gracias por comentar! Te dejé un mensaje directo.',
-];
-
-export const VERIFY_RETRY_TEMPLATES = [
-  'Todavía no pude confirmar si me sigues, pero no te preocupes. Confírmalo en mi perfil y escríbeme «Ya te sigo» por aquí y te paso el libro.',
-  'Instagram no me dejó verificarlo en este momento. Revisa que me sigues y mándame «Ya te sigo» por este chat para desbloquearlo.',
-];
-
-/** Texto base de reintento (compatibilidad). */
-export const VERIFY_RETRY_TEXT = VERIFY_RETRY_TEMPLATES[0];
+export const GATE_TEMPLATES = MENSAJES_BIENVENIDA_DM;
+export const NOT_FOLLOWING_TEMPLATES = MENSAJES_NO_SIGUE;
+export const BOOK_TEMPLATES = MENSAJES_DESBLOQUEO_DM;
+export const PUBLIC_REPLY_TEMPLATES = RESPUESTAS_PUBLICAS;
+export const VERIFY_RETRY_TEMPLATES = MENSAJES_REINTENTO;
 
 /** Hash determinista simple (FNV-1a) para elegir plantilla sin azar. */
 export function templateIndex(seed, count) {
@@ -240,30 +225,21 @@ export function connectionLine({ name = '', username = '', commentText = '', cap
     }
   }
   const comment = normalizeText(commentText);
-  if (/\bgracias\b|thank/.test(comment)) return 'Gracias a ti por comentar y por las ganas de aprender.';
-  if (/\bplease\b|por favor|porfa/.test(comment)) return 'Claro que sí, con gusto te lo paso.';
-  if (/\bcien\b/.test(comment)) return 'Cien, recibido, me encanta esa energía.';
+  if (/\bgracias\b|thank/.test(comment)) return 'Me encanta tu energía y tus ganas de aprender.';
+  if (/\bplease\b|por favor|porfa/.test(comment)) return 'Claro que sí, con gusto te lo paso, para eso estamos.';
+  if (/\bcien\b/.test(comment)) return 'Ese cien se sintió con ganas, me encanta tu energía.';
   return GENERIC_CONNECTIONS[templateIndex(seed || identity || comment, GENERIC_CONNECTIONS.length)];
 }
 
-/** Rellena una plantilla; garantiza máximo un emoji en el texto final. */
+/** Rellena una plantilla de la biblioteca; máximo dos emojis. */
 export function renderTemplate(template, { name = '', username = '', commentText = '', caption = '', seed = '', link = '', opener = '' } = {}) {
   const who = displayName({ name, username });
   const cleanOpener = sanitizeOpener(opener);
-  let text = template
-    .replaceAll('{saludo}', who ? `¡Hola, ${who}! ` : '¡Hola! ')
-    .replaceAll('{conexion}', (cleanOpener || connectionLine({ name, username, commentText, caption, seed })) + ' ')
-    .replaceAll('{link}', link)
-    .replace(/\s+/g, ' ')
-    .trim();
-  // Máximo un emoji: conserva el primero y retira los demás.
-  let seen = false;
-  text = text.replace(/\p{Extended_Pictographic}/gu, (emoji) => {
-    if (seen) return '';
-    seen = true;
-    return emoji;
-  }).replace(/\s+/g, ' ').trim();
-  return text;
+  return rellenar(template, {
+    nombre: who,
+    conexion: cleanOpener || connectionLine({ name, username, commentText, caption, seed }),
+    link,
+  });
 }
 
 /** Elige y rellena la plantilla determinista para una persona/comentario. */
@@ -563,9 +539,14 @@ export function createSupabaseGateStore({ url, key, fetchImpl = fetch, log = con
 export function gateMessage(config, context = {}) {
   let text;
   if (typeof context === 'string') text = context;
-  else if (context.kind === 'notFollowing') text = personalizedText(NOT_FOLLOWING_TEMPLATES, context);
-  else if (context.kind === 'verifyRetry') text = personalizedText(VERIFY_RETRY_TEMPLATES, context);
-  else text = personalizedText(GATE_TEMPLATES, context);
+  else {
+    const nombre = displayName(context);
+    const conexion = sanitizeOpener(context.opener)
+      || connectionLine({ ...context, seed: context.seed || '' });
+    if (context.kind === 'notFollowing') text = mensajeNoSigue({ nombre, seed: context.seed });
+    else if (context.kind === 'verifyRetry') text = mensajeReintento({ nombre, seed: context.seed });
+    else text = mensajeBienvenida({ nombre, conexion, seed: context.seed });
+  }
   return {
     attachment: {
       type: 'template',
@@ -581,10 +562,20 @@ export function gateMessage(config, context = {}) {
   };
 }
 
-/** Texto del DM que desbloquea el libro (solo tras follow confirmado). */
+/**
+ * Texto del DM que desbloquea el libro (solo tras follow confirmado):
+ * celebración + regalo con link + una pregunta de conexión que no se
+ * le haya hecho antes a esta persona. El regalo no depende de responder.
+ */
 export function bookMessage(config, context = {}) {
   return {
-    text: personalizedText(BOOK_TEMPLATES, { ...context, link: config.bookLink }),
+    text: mensajeDesbloqueo({
+      nombre: displayName(context),
+      link: config.bookLink,
+      seed: context.seed || '',
+      personaId: context.personaId || context.seed || '',
+      rotador: context.rotador || null,
+    }),
   };
 }
 
@@ -612,8 +603,16 @@ export function isOwnPublicReply(reply, { igUserId = '', expectedUsername = '' }
     .some((name) => String(name).replace(/^@/, '').toLowerCase() === expected);
 }
 
-/** Respuesta pública breve y variada, determinista por comentario. */
-export function publicReplyText(context = {}) {
+/** Respuesta pública humanizada: cariño + regalo + una pregunta fácil. */
+export function publicReplyText(context = {}, rotador = null) {
+  if (rotador) {
+    return rotador.respuestaPublica({
+      nombre: displayName(context),
+      mediaId: context.mediaId || '',
+      personaId: context.personaId || context.seed || '',
+      seed: context.seed || '',
+    }).texto;
+  }
   return personalizedText(PUBLIC_REPLY_TEMPLATES, context);
 }
 
@@ -626,6 +625,12 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
   const claims = store || createMemoryGateStore();
   const base = `https://${config.apiHost}/${config.apiVersion}`;
   const captionCache = new Map(); // mediaId -> caption (tema del reel)
+  // Rotación humanizada y estado de continuidad: memoria del proceso.
+  // Un reinicio de Render los olvida (límite honesto documentado); la
+  // tabla de dedupe de Supabase dio 404 en producción, así que no se
+  // asume persistencia que no existe.
+  const rotador = crearRotador();
+  const conversaciones = new Map(); // senderId -> estado de continuidad
 
   /** Llamada a la Graph API con Bearer; lanza Error con status si Meta rechaza. */
   async function graph(path, { method = 'GET', body } = {}) {
@@ -767,6 +772,8 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       commentText: text,
       caption: caption || value?.media?.caption || await mediaCaption(value?.media?.id),
       opener,
+      mediaId: value?.media?.id ? String(value.media.id) : '',
+      personaId: String(fromId),
     };
     // DM primero: la respuesta pública promete «te lo mandé por DM» y solo
     // debe salir si el DM salió (o ya había salido en un intento anterior).
@@ -775,6 +782,9 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         // Private reply: recipient.comment_id, uno solo por comentario (≤7 días).
         await sendDm({ comment_id: commentId }, gateMessage(config, context));
         result.privateReply = 'sent';
+        if (!conversaciones.has(String(fromId))) {
+          conversaciones.set(String(fromId), estadoInicial(context.name));
+        }
       } catch (e) {
         await claims.release(`comment:${commentId}:dm`);
         result.privateReply = 'failed';
@@ -789,7 +799,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     if (await claims.claim(`comment:${commentId}:public`)) {
       try {
         await graph(`/${encodeURIComponent(commentId)}/replies`, {
-          method: 'POST', body: { message: publicReplyText(context) },
+          method: 'POST', body: { message: publicReplyText(context, rotador) },
         });
         result.publicReply = 'sent';
       } catch (e) {
@@ -822,7 +832,14 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     const cleanText = normalizeText(text).replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
     const isFollowCheck = payload === FOLLOW_CHECK_PAYLOAD || cleanText === 'ya te sigo';
     const isKeywordDm = !isFollowCheck && matchesKeyword(text, config.keywords);
-    if (!isFollowCheck && !isKeywordDm) return { skipped: 'unrelated_message' };
+    // Continuidad: si ya hay conversación abierta con esta persona (le
+    // mandamos gate/desbloqueo con pregunta) o pregunta si es un robot,
+    // se responde con valor y una siguiente pregunta. Sin conversación
+    // previa no se interviene en DM ajenos al flujo.
+    const esPreguntaRobot = /\brobot\b|automatico|eres (una )?(ia|inteligencia)|eres humano/.test(normalizeText(text));
+    const esContinuidad = !isFollowCheck && !isKeywordDm && text
+      && (conversaciones.has(String(senderId)) || esPreguntaRobot);
+    if (!isFollowCheck && !isKeywordDm && !esContinuidad) return { skipped: 'unrelated_message' };
 
     // Dedupe por mid del mensaje; postbacks sin mid usan timestamp+sender.
     // Sin mid ni timestamp no hay clave segura: mejor procesar que
@@ -834,14 +851,25 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
 
     try {
       const seed = String(senderId);
+      if (esContinuidad) {
+        const estado = conversaciones.get(seed) || estadoInicial();
+        const paso = continuidad(text, estado);
+        if (!paso) return { skipped: 'conversacion_cerrada' };
+        await sendDm({ id: senderId }, { text: paso.respuesta });
+        conversaciones.set(seed, paso.estado);
+        return { action: paso.estado.cerrada ? 'continuidad_cierre' : 'continuidad', etapa: paso.estado.etapa };
+      }
       if (isKeywordDm) {
         await sendDm({ id: senderId }, gateMessage(config, { seed, commentText: text }));
+        if (!conversaciones.has(seed)) conversaciones.set(seed, estadoInicial());
         return { action: 'gate_sent' };
       }
       const profile = await checkFollowsProfile(senderId);
-      const context = { seed, name: profile.name, username: profile.username };
+      const context = { seed, name: profile.name, username: profile.username, personaId: seed, rotador };
       if (profile.follows === true) {
         await sendDm({ id: senderId }, bookMessage(config, context));
+        // La pregunta del desbloqueo abre la continuidad: estado fresco.
+        conversaciones.set(seed, estadoInicial(profile.name));
         return { action: 'book_sent' };
       }
       if (profile.follows === false) {
@@ -956,7 +984,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
               ts, authorKey, authorId, username,
               name: comment.from?.name || '',
               commentId: String(comment.id), text: comment.text || '',
-              caption: media.caption || '',
+              caption: media.caption || '', mediaId: String(media.id),
             });
           }
         }
@@ -1076,6 +1104,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       const result = await handleComment(
         {
           id: item.commentId, text: item.text,
+          media: { id: item.mediaId || '' },
           from: { id: item.authorId || item.authorKey, username: item.username, name: item.name },
         },
         config.igUserId,
@@ -1439,6 +1468,7 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
       missing: config.missing,
       callbackReady: config.callbackReady,
       backfillReady: config.enabled,
+      simulacionReady: config.enabled,
       redirectUri: config.redirectUri,
     });
   });
@@ -1695,6 +1725,49 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
     express.json({ limit: '4kb' }),
     express.urlencoded({ extended: false, limit: '4kb' }),
     backfillStatus);
+
+  // Modo prueba humanizado: simula respuestas sin enviar nada real.
+  // Protegido con la frase del fundador igual que el backfill; la
+  // frase nunca va en la URL ni en logs.
+  const simulacionAttempts = [];
+  const simulacionPage = (bodyHtml) => '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>KELO · Modo prueba de mensajes</title></head>' +
+    '<body style="font-family:system-ui,sans-serif;max-width:38rem;margin:3rem auto;padding:0 1rem;line-height:1.5">' +
+    bodyHtml + '</body></html>';
+  app.get('/instagram/simulacion', (_q, s) => {
+    if (!config.enabled) {
+      return backfillHeaders(s).status(503).send(simulacionPage('<h1>Motor inerte</h1><p>Faltan variables en Render.</p>'));
+    }
+    return backfillHeaders(s).status(200).send(simulacionPage(
+      '<h1>Modo prueba de mensajes KELO</h1>' +
+      '<p>Esto genera respuestas de ejemplo sin enviar nada a nadie. Escribe tu frase de verificación de Render para verlas.</p>' +
+      '<form method="post" action="/instagram/simulacion">' +
+      '<label>Tu frase de verificación de Render<br>' +
+      '<input type="password" name="verify_token" autocomplete="off" required style="width:100%;padding:.6rem;margin:.4rem 0 1rem"></label>' +
+      '<button type="submit" style="padding:.7rem 1.2rem">Ver ejemplos</button></form>'));
+  });
+  app.post('/instagram/simulacion',
+    express.json({ limit: '4kb' }),
+    express.urlencoded({ extended: false, limit: '4kb' }),
+    async (q, s) => {
+      if (!config.enabled) {
+        return backfillHeaders(s).status(503).send(simulacionPage('<h1>Motor inerte</h1><p>Faltan variables en Render.</p>'));
+      }
+      const nowMs = Date.now();
+      pruneAttempts(simulacionAttempts, nowMs);
+      if (simulacionAttempts.length >= 5) {
+        return backfillHeaders(s).status(429).send(simulacionPage('<h1>Demasiados intentos</h1><p>Espera unos minutos.</p>'));
+      }
+      simulacionAttempts.push(nowMs);
+      if (!secretsEqual(q.body?.verify_token, config.verifyToken)) {
+        return backfillHeaders(s).status(403).send(simulacionPage('<h1>Frase incorrecta</h1><p>No se mostró nada.</p>'));
+      }
+      const { simular } = await import('./mensajes.mjs');
+      return backfillHeaders(s).status(200).send(simulacionPage(
+        '<h1>Ejemplos de mensajes KELO</h1><pre style="white-space:pre-wrap;font-family:inherit">'
+        + escapeHtml(simular()) + '</pre>'));
+    });
 
   return { config, engine };
 }

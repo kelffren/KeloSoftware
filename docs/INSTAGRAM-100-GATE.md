@@ -2,7 +2,7 @@
 
 **Qué es:** nuestro propio ManyChat, gratis, con la API oficial de Meta.
 Alguien comenta **100** (o «cien») en un reel de @keloacademy → respuesta
-pública «Te lo mandé por DM 📩» → DM con botones **Ver perfil** y
+pública humanizada (cariño + regalo + una pregunta fácil) → DM con botones **Ver perfil** y
 **Ya te sigo 👍** → al tocar «Ya te sigo» se verifica con Meta si sigue la
 cuenta → **solo si sigue** recibe el link de *El código del inglés*; si no
 sigue, se repite el mensaje de seguir, sin link.
@@ -17,6 +17,68 @@ verificado, prueba del fundador OK: «ya sirve»). Sin env vars responde
 - Webhook: `https://kelo-software-inbox.onrender.com/instagram/webhook`
 - Salud: `https://kelo-software-inbox.onrender.com/instagram/health`
 - Backfill: `https://kelo-software-inbox.onrender.com/instagram/backfill`
+- Biblioteca de mensajes (editable): `src/instagram/mensajes.mjs`
+- Modo prueba: `node scripts/simular-instagram.mjs` o
+  `https://kelo-software-inbox.onrender.com/instagram/simulacion`
+  (con la frase del fundador; no envía nada)
+
+## Comunicación humanizada (orden del fundador, 2026-12-11)
+
+KELO no es una empresa ni un robot que distribuye enlaces: es el amigo
+que sabe inglés, explica con cariño y celebra tus avances. El objetivo
+no es solo entregar el libro; es iniciar conversaciones, conocer a los
+futuros alumnos y construir comunidad y pertenencia.
+
+**Biblioteca editable:** `src/instagram/mensajes.mjs` (solo texto y
+reglas; el fundador puede editar el tono sin tocar la lógica de envío
+de `gate.mjs`). Sin IA de pago: componentes combinables + rotación
+determinista.
+
+- **144 respuestas públicas** (apertura cariñosa + confirmación del
+  regalo + una pregunta), **50 DM de bienvenida**, **56 preguntas**
+  (conocernos / sueños / dificultades / amistad) y **70 continuaciones**
+  (países con bandera, motivos, oficios con frase útil, dificultades,
+  niveles, cierres, honestidad, generales).
+- **Respuesta pública:** nombre si se identifica correctamente + cariño
+  + confirmación del regalo **solo si el DM salió** + **una** pregunta
+  sencilla y natural. Ejemplo: «¡Brenda! ❤️ ¡Qué alegría tenerte por
+  aquí! Ya te envié tu regalito 🎁 ¿De qué país eres?».
+- **Frases robóticas prohibidas** en todo texto saliente («Gracias por
+  comentar», «Revisa tu DM», «Todo listo para desbloquearlo», «Te hemos
+  enviado información», «Gracias por tu interés» y equivalentes), con
+  test que falla si reaparecen.
+- **DM de bienvenida (gate):** cálido, con su nombre y botones **Ver
+  perfil** / **Ya te sigo 👍**. Nunca lleva el link.
+- **DM de desbloqueo:** celebración + regalo con link + una pregunta de
+  conexión. El regalo **no** depende de que responda la pregunta.
+- **Rotación inteligente:** no se repite la misma respuesta dentro de
+  una publicación si hay alternativas, ni la misma pregunta a la misma
+  persona en interacciones posteriores (memoria del proceso).
+- **Personalización honesta:** nombre visible, tema del reel, tono del
+  comentario (100/cien/gracias/please) y señales explícitas de
+  oficio/país en nombre/username. No se inventa nombre, país ni género;
+  las plantillas son neutras. La API no entrega bio ni datos personales.
+- **Continuidad:** si la persona responde en DM (país, motivo, oficio,
+  dificultad, nivel), el motor contesta con valor real (p. ej. frase
+  útil de su oficio: restaurante → “How can I help you?”) y una
+  siguiente pregunta natural. Máximo **4 turnos** automáticos y cierre
+  cálido invitando a seguir en videos/grupo; si no responde, no se
+  insiste. Solo dentro de la conversación que la persona abrió
+  (ventana de 24 h de Meta). Si preguntan si es un robot, respuesta
+  honesta: es el asistente de KELO y Kelffren lee la comunidad.
+- **Límites honestos:** el estado de continuidad y la rotación viven en
+  memoria del servidor; un reinicio de Render los olvida (la tabla de
+  dedupe de Supabase dio 404 en producción, no se asume persistencia
+  que no existe). Sin conversación previa no se interviene en DM
+  ajenos al flujo.
+- **Modo prueba (sin enviar nada):** `node scripts/simular-instagram.mjs`
+  en local, o `GET/POST /instagram/simulacion` con la frase del
+  fundador tras el deploy. El fundador revisa los ejemplos antes de
+  activar en producción; este cambio **no** se despliega solo.
+- **Reglas que no cambian:** follow gate intacto (link solo tras
+  confirmar que sigue a @keloacademy), un private reply por comentario
+  (≤7 días), dedupe, ritmo/freno ante rate limit, $0 servicios nuevos,
+  nada de presión de compra ni falsas promesas.
 
 ## Setup elegido y por qué
 
