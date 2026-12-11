@@ -32,6 +32,14 @@ test('el feed contiene los 16 videos de YouTube, en orden L02–L06 + T01–T03 
   assert.equal(new Set(yts).size, 16);
 });
 
+test('CLIPS es JavaScript válido y parsea a 16 objetos', () => {
+  const block = clipsBlock();
+  const clips = new Function(block + '\n];return CLIPS;')();
+  assert.equal(clips.length, 16);
+  assert.equal(clips[15].id, 'R08');
+  for (const c of clips) { assert.equal(c.pieces.length, 5); assert.equal(c.es.length, 5); }
+});
+
 test('cada lección trae título, categoría y exactamente 5 piezas', () => {
   const block = clipsBlock();
   const entries = block.split(/\n\s*\{id:/).slice(1);
@@ -78,6 +86,6 @@ test('contador n/16 efímero, sin botones sobre la clase', () => {
 
 test('app.mjs sigue montando KeloTok', () => {
   const app = read('site/academy/app.mjs');
-  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-10'"), 'monta ./tiktok/ con cache-bust tok-10');
+  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-11'"), 'monta ./tiktok/ con cache-bust tok-11');
   assert.ok(app.includes("{id:'tiktok',label:'KeloTok',icon:'play'}"), 'la pestaña KeloTok sigue en la barra');
 });

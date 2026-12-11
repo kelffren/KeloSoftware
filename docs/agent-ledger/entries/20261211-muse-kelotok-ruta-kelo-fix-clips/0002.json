@@ -1,0 +1,38 @@
+{
+  "task": "20261211-muse-kelotok-ruta-kelo-fix-clips",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "DONE",
+  "branch": "agent/muse/kelotok-ruta-kelo-fix-clips",
+  "base": "86e268857854a34f7f486dab39a0105d49aa4951",
+  "summary": "Feed reparado: CLIPS parsea (16), tok-11, tests 8/8 con regresión de parseo JS",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/tiktok/index.html",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261211-muse-kelotok-ruta-kelo-fix-clips/"
+  ],
+  "changes": [
+    "site/academy/tiktok/index.html: quitar llave extra tras T03",
+    "site/academy/app.mjs: tok-10 -> tok-11",
+    "tests/kelotok.test.mjs: test de parseo JS de CLIPS"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelotok.test.mjs",
+      "result": "PASS",
+      "evidence": "8/8 sobre archivos exactos del PR"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-kelotok-tanda12m-01"
+  ],
+  "next": "Verificar feed en vivo n/16; corrida diaria sigue en Ep.9",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-11T15:31:39.000Z",
+  "previous": "c82f5bdff58a7377f3f494317842915d7ad1e7b6b8e7485e8c365b69547ae733"
+}
