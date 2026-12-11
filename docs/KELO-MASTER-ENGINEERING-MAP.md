@@ -286,3 +286,8 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 - Cliente: `site/rpg/` (personaje/aura/inventario/forja/tienda/Zona de Maestría), entrada desde Time Rush y KeloLingo; cofre en lección `site/lingo/rpg-chest.mjs` (gancho mínimo en `site/lingo/main.mjs` doNext/finishSession).
 - Coliseo: modo `coliseo` en `src/pvp/engine.mjs` reutiliza Combat Engine V4.1 con `config.rpgMods` por rol (copia site idéntica, paridad testeada); ventaja total capada en `src/rpg/engine.mjs#coliseoMods` (+40% configurable). PvP normal sin mods = igualdad intacta.
 - Pruebas: `tests/rpg.test.mjs` (forja, probabilidades, techo, score/aura, cofres, adaptativo/anti-farmeo, HTTP, sala Coliseo).
+
+## TimeRush RPG & KeloLingo · Fase 2 (2026-12-11 UTC)
+- Tablero de destino: `boardView/boardNodes/masteryAttributes` en `src/rpg/engine.mjs` (721 nodos por zona NYC/banda NGSL, atributos permanentes por desbloqueo escalados por dificultad, dentro del techo Coliseo +40%); rutas `/rpg-api/board`, `/rpg-api/board/nodes`; cliente `site/rpg/board.mjs` (nodo → Zona de Maestría).
+- Jefes de capítulo + QTE: motor `src/rpg/boss.mjs` (jefe por unidad importando el currículo real `site/lingo/content.mjs`, ejercicios solo de la unidad, telegraph de ataque espontáneo sin contador visible, QTE esquivar/bloquear/contraatacar/resucitar/ejecutar, recompensas servidor); rutas `/rpg-api/boss*`, `/rpg-api/qte*`; cliente `site/rpg/boss-ui.mjs` + `fase2.css`, entrada desde KeloLingo y pestañas Tablero/Jefes en `site/rpg/`. Números en `config.board/boss/qte`.
+- Pruebas: `tests/rpg-fase2.test.mjs` (tablero 721, atributos/techo, jefe solo-contenido-unidad, telegraph/esquiva, victoria/recompensas, QTE).

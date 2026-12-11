@@ -70,6 +70,28 @@ Orden del fundador 12:44 ET («Dale: fase 1, el núcleo RPG jugable») + enmiend
   una palabra en contextos NYC, dificultad adaptativa (2 aciertos suben
   escalón, 1 fallo baja y re-enseña), anti-farmeo por contexto/día, ficha con
   maestría/contextos/próximo desbloqueo.
-Pendiente de fases siguientes: maestría completa como tablero, jefes de
-capítulo, QTE, realeza con multiplicador, equipos/mazmorras, clanes y guerra
-de clanes (poder de clan = maestría de sus miembros), clasificaciones.
+Pendiente de fases siguientes: realeza con multiplicador, equipos/mazmorras,
+clanes y guerra de clanes (poder de clan = maestría de sus miembros),
+clasificaciones.
+
+## Fase 2 implementada (2026-12-11, orden permanente «continúa implementando todo el prompt»)
+- Tablero de destino de maestría tipo Albion sobre las 721 palabras: nodos
+  por zona NYC y banda de frecuencia, maestría/contextos/desbloqueos por
+  nodo, entrada directa a la Zona de Maestría. Dominar en contextos
+  distintos desbloquea atributos permanentes (vida, defensa, regeneración,
+  protección, poder, curación) escalados por dificultad de la palabra;
+  cuentan en el Coliseo dentro del techo total +40% (config
+  `mastery.attributeCap`).
+- Jefes de capítulo: un jefe por unidad de KeloLingo, ejercicios solo del
+  contenido estudiado en esa unidad (importa el currículo real), rondas
+  continuas hasta que uno caiga, errores dañan al jugador, ataque
+  espontáneo del jefe anunciado con animación/sonido y ejercicio de
+  esquiva, sin contador visible. Recompensas validadas en servidor
+  (oro, piedra, cofre; el equipo solo cae de cofres, nunca se compra).
+- QTE cinematográficos individuales (esquivar, bloquear, contraatacar,
+  resucitar, ejecutar) dentro de las batallas de jefe y QTE suelto
+  servidor-validado para práctica/Coliseo; frecuencia/ventana/efectos en
+  config `qte`, sin flashes agresivos, audio táctil en inglés.
+- Motor `src/rpg/boss.mjs`, rutas `/rpg-api/board*`, `/rpg-api/boss*`,
+  `/rpg-api/qte*`; cliente `site/rpg/board.mjs` + `boss-ui.mjs` + `fase2.css`.
+  Tests `tests/rpg-fase2.test.mjs`.

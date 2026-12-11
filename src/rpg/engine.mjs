@@ -135,7 +135,10 @@ export function createProfile({ id, name, rng = Math.random, now = Date.now() } 
     mastery: {}, // rank -> {points, step, streak, contexts:{}, today:{day,contexts:{}}, correct, attempts}
     daily: {},   // 'YYYY-MM-DD' -> {earn:{fuente:n}, chests:n}
     chest: { lastAt: 0, pending: null },
-    stats: { chestsOpened: 0, forges: 0, forgeFails: 0, coliseoPlayed: 0, coliseoWon: 0 },
+    stats: { chestsOpened: 0, forges: 0, forgeFails: 0, coliseoPlayed: 0, coliseoWon: 0, bossPlayed: 0, bossWins: 0, qtePlayed: 0, qteWon: 0 },
+    boss: null,       // batalla de jefe en curso (Fase 2, solo servidor)
+    bossWins: {},     // unitId -> true (jefes de capítulo derrotados)
+    qteShield: 0,     // escudo ganado en QTE de Coliseo/práctica
     seenEarnKeys: [],
     createdAt: now,
     updatedAt: now,
@@ -220,21 +223,24 @@ export function coliseoMods(profile) {
     t.defense / (t.defense + C.coliseo.defenseCurve));
   let specialValue = t.bestSpecial ? t.bestSpecial.value : 0;
   let masteryBonus = Math.min(C.coliseo.masteryCap, masteryPoints * C.coliseo.masteryToBonus);
+  // Fase 2: atributos permanentes desbloqueados en el tablero de maestría.
+  let attributeBonus = Math.min(C.mastery.attributeCap, masteryAttributes(profile).total);
 
-  const raw = hpBonus + dmgBonus + defBonus + specialValue + masteryBonus;
+  const raw = hpBonus + dmgBonus + defBonus + specialValue + masteryBonus + attributeBonus;
   const cap = C.coliseo.maxAdvantage;
   const scale = raw > cap ? cap / raw : 1;
   hpBonus *= scale; dmgBonus *= scale; defBonus *= scale;
-  specialValue *= scale; masteryBonus *= scale;
+  specialValue *= scale; masteryBonus *= scale; attributeBonus *= scale;
 
   return {
-    hpMult: +(1 + hpBonus + masteryBonus / 2).toFixed(4),
-    dmgMult: +(1 + dmgBonus + masteryBonus / 2).toFixed(4),
+    hpMult: +(1 + hpBonus + masteryBonus / 2 + attributeBonus / 2).toFixed(4),
+    dmgMult: +(1 + dmgBonus + masteryBonus / 2 + attributeBonus / 2).toFixed(4),
     defMult: +(1 - defBonus).toFixed(4), // multiplicador del daño RECIBIDO
     special: t.bestSpecial
       ? { type: t.bestSpecial.type, value: +specialValue.toFixed(4) }
       : null,
-    advantage: +(hpBonus + dmgBonus + defBonus + specialValue + masteryBonus).toFixed(4),
+    advantage: +(hpBonus + dmgBonus + defBonus + specialValue + masteryBonus + attributeBonus).toFixed(4),
+    attributeBonus: +attributeBonus.toFixed(4),
     score: t.score,
   };
 }
@@ -546,6 +552,98 @@ export function recordMasteryAnswer(profile, exercise, given, { now = Date.now()
   };
 }
 
+
+// ---------------------------------------------------------------------------
+// Tablero de destino y atributos permanentes (Fase 2)
+// ---------------------------------------------------------------------------
+
+/** Banda de frecuencia de una palabra (0 = las 100 más frecuentes). */
+export function wordBand(rank) {
+  return Math.floor((rank - 1) / C.board.bandSize);
+}
+
+/**
+ * Atributos permanentes desbloqueados dominando palabras en contextos
+ * distintos. Cada nivel de desbloqueo de una palabra suma valor a su
+ * atributo, escalado por la dificultad (banda) de la palabra. Es progreso
+ * real de conocimiento: no se compra y cuenta en el Coliseo dentro del
+ * techo total de ventaja.
+ */
+export function masteryAttributes(profile) {
+  const byAttribute = {};
+  for (const a of C.mastery.attributes) {
+    byAttribute[a] = { attribute: a, name: C.mastery.attributeNames[a], value: 0, words: 0, unlocks: 0 };
+  }
+  let total = 0, unlocks = 0;
+  for (const [rankKey, m] of Object.entries(profile.mastery || {})) {
+    const rank = Number(rankKey);
+    const level = C.mastery.unlockThresholds.filter((t) => (m.points || 0) >= t).length;
+    if (!level) continue;
+    const scale = C.mastery.difficultyScale[Math.min(wordBand(rank), C.mastery.difficultyScale.length - 1)];
+    const value = level * C.mastery.attributeValuePerLevel * scale;
+    const bucket = byAttribute[wordAttribute(rank)];
+    bucket.value += value; bucket.words += 1; bucket.unlocks += level;
+    total += value; unlocks += level;
+  }
+  for (const b of Object.values(byAttribute)) b.value = +b.value.toFixed(4);
+  return { byAttribute, total: +total.toFixed(4), unlocks };
+}
+
+/** Resumen del tablero: zonas NYC, bandas de frecuencia y atributos. */
+export function boardView(words, profile) {
+  const zones = new Map(), bands = new Map();
+  let started = 0, mastered = 0;
+  for (const w of words) {
+    const m = profile.mastery?.[String(w.rank)];
+    const level = m ? C.mastery.unlockThresholds.filter((t) => (m.points || 0) >= t).length : 0;
+    const isStarted = Boolean(m && (m.attempts > 0 || m.points > 0));
+    const isMastered = level >= C.board.masteredAtLevel;
+    if (isStarted) started += 1;
+    if (isMastered) mastered += 1;
+    for (const [map, key, label] of [
+      [zones, w.zone, w.zone],
+      [bands, wordBand(w.rank), `${wordBand(w.rank) * C.board.bandSize + 1}–${Math.min(words.length, (wordBand(w.rank) + 1) * C.board.bandSize)}`],
+    ]) {
+      if (!map.has(key)) map.set(key, { key, label, total: 0, started: 0, mastered: 0, points: 0 });
+      const b = map.get(key);
+      b.total += 1; b.started += isStarted ? 1 : 0; b.mastered += isMastered ? 1 : 0;
+      b.points = +(b.points + (m?.points || 0)).toFixed(2);
+    }
+  }
+  return {
+    zones: [...zones.values()].map((z) => ({ zone: z.key, ...z })),
+    bands: [...bands.values()].sort((a, b) => a.key - b.key).map((b) => ({ band: b.key, ...b })),
+    attributes: masteryAttributes(profile),
+    totals: {
+      words: words.length, wordsStarted: started, wordsMastered: mastered,
+      points: +Object.values(profile.mastery || {}).reduce((s, m) => s + (m.points || 0), 0).toFixed(2),
+      unlocks: masteryAttributes(profile).unlocks,
+    },
+  };
+}
+
+/** Nodos del tablero de una zona o banda: cada palabra, su nodo. */
+export function boardNodes(words, profile, { zone, band } = {}) {
+  return words
+    .filter((w) => (zone ? w.zone === zone : true) && (band == null || band === '' ? true : wordBand(w.rank) === Number(band)))
+    .map((w) => {
+      // Sin masteryOf(): mirar el tablero no debe crear progreso fantasma.
+      const m = profile.mastery?.[String(w.rank)];
+      const points = m?.points || 0;
+      const level = C.mastery.unlockThresholds.filter((t) => points >= t).length;
+      return {
+        rank: w.rank, word: w.word, meaning: w.meaning, phonetic: w.phonetic,
+        zone: w.zone, band: wordBand(w.rank),
+        points: +points.toFixed(2), contexts: m ? Object.keys(m.contexts || {}).length : 0,
+        unlockLevel: level,
+        nextUnlockAt: level < C.mastery.unlockThresholds.length ? C.mastery.unlockThresholds[level] : null,
+        attribute: wordAttribute(w.rank),
+        attributeName: C.mastery.attributeNames[wordAttribute(w.rank)],
+        step: m?.step || 0,
+      };
+    });
+}
+
 // ---------------------------------------------------------------------------
 // Vista pública completa del perfil
 // ---------------------------------------------------------------------------
@@ -569,7 +667,9 @@ export function profileView(profile) {
     mastery: {
       totalPoints: +masteryPoints.toFixed(2),
       wordsStarted: Object.keys(profile.mastery).length,
+      attributes: masteryAttributes(profile),
     },
+    bossWins: { ...(profile.bossWins || {}) },
     stats: { ...profile.stats },
   };
 }

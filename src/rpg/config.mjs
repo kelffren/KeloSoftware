@@ -13,7 +13,7 @@
 // ============================================================================
 
 export const RPG_CONFIG = Object.freeze({
-  version: 1,
+  version: 2,
 
   // --- Equipamiento ---------------------------------------------------------
   slots: ['casco', 'armadura', 'espada', 'botas'],
@@ -172,6 +172,61 @@ export const RPG_CONFIG = Object.freeze({
       vida: 'Vida', defensa: 'Defensa', regeneracion: 'Regeneración',
       proteccion: 'Protección', poder: 'Poder', curacion: 'Curación',
     },
+    // Fase 2 · valor de atributo permanente por nivel de desbloqueo de una
+    // palabra, escalado por dificultad (banda de frecuencia: las palabras
+    // menos frecuentes cuestan más y pagan más). Fracción de ventaja.
+    attributeValuePerLevel: 0.0015,
+    difficultyScale: [0.8, 1.0, 1.2, 1.45, 1.7, 2.0, 2.3, 2.6], // por banda de 100 ranks
+    // Techo de la ventaja que aportan los atributos de maestría en Coliseo
+    // (dentro del techo total +40% de config.coliseo.maxAdvantage).
+    attributeCap: 0.12,
+  },
+
+  // --- Tablero de destino (Fase 2) -------------------------------------------
+  board: {
+    bandSize: 100, // bandas de frecuencia NGSL: 1-100, 101-200, ...
+    masteredAtLevel: 2, // nivel de desbloqueo que cuenta como «dominada»
+  },
+
+  // --- Jefes de capítulo (Fase 2) ----------------------------------------------
+  boss: {
+    baseHp: 600,
+    hpPerUnit: 180,
+    playerBaseHp: 1000,
+    hitDamage: [55, 85],
+    comboDamagePerStreak: 4,
+    errorDamage: 45,
+    attackDamage: [60, 95],
+    attackEveryMs: [14000, 24000],
+    telegraphMs: 6000,
+    qteChance: 0.22,
+    executeAtHpFrac: 0.15,
+    rewards: { gold: [80, 160], stoneChance: 0.7, chestChance: 0.35 },
+    bosses: {
+      u1: { name: 'El Portero del Silencio', icon: '🚪', desc: 'Guarda la primera puerta: saludar sin miedo.' },
+      u2: { name: 'La Bestia del Subway', icon: '🚇', desc: 'Ruge entre trenes. Solo se calma si sabes moverte.' },
+      u3: { name: 'El Cajero de Piedra', icon: '🧾', desc: 'No acepta señas. Pide, pregunta y paga en inglés.' },
+      u4: { name: 'El Jefe de Turno', icon: '💼', desc: 'El inglés que se convierte en mejor sueldo, o no pasas.' },
+      u5: { name: 'El Casero de Hierro', icon: '🏠', desc: 'Defiende tu casa y tu familia con palabras.' },
+      u6: { name: 'La Tormenta de Enero', icon: '🌨️', desc: 'Salud, clima y planes: el jefe final de la ruta.' },
+    },
+  },
+
+  // --- Eventos cinematográficos QTE (Fase 2) -----------------------------------
+  qte: {
+    types: ['esquivar', 'bloquear', 'contraatacar', 'resucitar', 'ejecutar'],
+    typeNames: {
+      esquivar: '¡Esquiva!', bloquear: '¡Bloquea!', contraatacar: '¡Contraataca!',
+      resucitar: '¡Levántate!', ejecutar: '¡Ejecuta!',
+    },
+    windowMs: 9000,
+    healFrac: 0.18,
+    shieldGain: 60,
+    counterDamage: [70, 110],
+    executeDamage: 9999,
+    resurrectHpFrac: 0.35,
+    standaloneGold: [5, 15],
+    standaloneMaxPerDay: 12,
   },
 
   limits: {

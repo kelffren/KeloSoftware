@@ -29,6 +29,12 @@
 //   GET  /rpg-api/mastery/:rank      → ficha de la palabra + progreso
 //   POST /rpg-api/mastery/:rank/exercise → ejercicio adaptativo (sin respuesta)
 //   POST /rpg-api/mastery/:rank/answer   {exerciseId, answer}
+//   GET  /rpg-api/board                  → tablero de destino (zonas/bandas/atributos)
+//   GET  /rpg-api/board/nodes?zone=|band= → nodos (721 palabras)
+//   GET  /rpg-api/boss                   → catálogo de jefes + batalla en curso
+//   POST /rpg-api/boss/start {unitId} · /boss/answer · /boss/telegraph[/answer]
+//   POST /rpg-api/boss/qte/answer        → QTE cinematográfico en batalla de jefe
+//   POST /rpg-api/qte · /qte/answer      → QTE suelto (Coliseo/práctica)
 // ============================================================================
 
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -36,8 +42,14 @@ import { RPG_CONFIG as C } from './config.mjs';
 import {
   RpgError, createProfile, profileView, equipItem, forgeItem, buyStone,
   donateCrown, earnGold, chestAppears, rollChestReward, coliseoMods,
-  masteryExercise, recordMasteryAnswer, masteryProgress,
+  masteryExercise, recordMasteryAnswer, masteryProgress, boardView, boardNodes,
 } from './engine.mjs';
+import {
+  bossCatalog, startBoss, bossPublic, bossNextExercise, answerBoss,
+  bossTelegraph, answerTelegraph, answerQte, standaloneQte, resolveStandaloneQte,
+} from './boss.mjs';
+// Currículo real de KeloLingo: los jefes solo preguntan lo estudiado en su unidad.
+import { CURRICULUM } from '../../site/lingo/content.mjs';
 import WORDS from './words.json' with { type: 'json' };
 
 const hash = (s) => createHash('sha256').update(s).digest('hex');
@@ -58,6 +70,7 @@ const norm = (s) => String(s || '').toLowerCase().normalize('NFD')
 export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.now() } = {}) {
   const records = new Map(); // id -> {tokenHash, profile}
   const pendingExercises = new Map(); // exerciseId -> {profileId, exercise, expiresAt}
+  const pendingQtes = new Map(); // qteId -> {profileId, pending, expiresAt} (QTE Coliseo/práctica)
   let persistent = Boolean(load && save);
   const hitsByIp = new Map();
 
@@ -260,6 +273,53 @@ export function mountRpg(app, { load, save, rng = Math.random, now = () => Date.
     }
     pendingExercises.delete(req.body.exerciseId);
     return { result: recordMasteryAnswer(p, pending.exercise, req.body?.answer, { now: now() }) };
+  }));
+
+
+  // --- Tablero de destino de maestría (Fase 2) -------------------------------
+  app.get('/rpg-api/board', mutate((p) => ({ board: boardView(WORDS, p) })));
+  app.get('/rpg-api/board/nodes', mutate((p, req) => ({
+    nodes: boardNodes(WORDS, p, { zone: req.query?.zone, band: req.query?.band }),
+  })));
+
+  // --- Jefes de capítulo + QTE (Fase 2) ---------------------------------------
+  app.get('/rpg-api/boss', mutate((p) => ({
+    bosses: bossCatalog().map((b) => ({ ...b, won: Boolean(p.bossWins?.[b.unitId]) })),
+    state: p.boss ? bossPublic(p) : null,
+  })));
+  app.post('/rpg-api/boss/start', mutate((p, req) => {
+    startBoss(p, req.body?.unitId, CURRICULUM, { rng, now: now() });
+    bossNextExercise(p, CURRICULUM, { rng, now: now() });
+    return { state: bossPublic(p) };
+  }));
+  app.post('/rpg-api/boss/answer', mutate((p, req) => (
+    answerBoss(p, CURRICULUM, req.body?.answer, { rng, now: now() })
+  )));
+  app.post('/rpg-api/boss/telegraph', mutate((p) => ({
+    state: bossTelegraph(p, CURRICULUM, { rng, now: now() }),
+  })));
+  app.post('/rpg-api/boss/telegraph/answer', mutate((p, req) => (
+    answerTelegraph(p, CURRICULUM, req.body?.answer, { rng, now: now() })
+  )));
+  app.post('/rpg-api/boss/qte/answer', mutate((p, req) => (
+    answerQte(p, CURRICULUM, req.body?.answer, { rng, now: now() })
+  )));
+
+  // QTE suelto para Coliseo/práctica: ejercicio de maestría, efecto en servidor.
+  app.post('/rpg-api/qte', mutate((p, req) => {
+    const pending = standaloneQte(WORDS, p, { rng, now: now(), type: req.body?.type });
+    pendingQtes.set(pending.id, { profileId: p.id, pending, expiresAt: pending.expiresAt });
+    if (pendingQtes.size > 5000) pendingQtes.clear();
+    const { _answer, _rank, _exercise, ...pub } = pending;
+    return { qte: pub };
+  }));
+  app.post('/rpg-api/qte/answer', mutate((p, req) => {
+    const entry = pendingQtes.get(req.body?.id);
+    if (!entry || entry.profileId !== p.id) {
+      throw new RpgError('qte_expirado', 410, 'Ese momento ya pasó. Sigue peleando.');
+    }
+    pendingQtes.delete(req.body.id);
+    return resolveStandaloneQte(p, entry.pending, req.body?.answer, { now: now() });
   }));
 
   return {
