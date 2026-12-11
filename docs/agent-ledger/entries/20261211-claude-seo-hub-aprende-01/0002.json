@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "task": "20261211-claude-seo-hub-aprende-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-hub-aprende-01",
+  "base": "86e268857854a34f7f486dab39a0105d49aa4951",
+  "paths": [
+    "docs/SEO-HUB-APRENDE.md",
+    "site/aprende/aprende.css",
+    "site/aprende/aprender-ingles-desde-cero-7-pasos/index.html",
+    "site/aprende/como-pedir-un-cafe-en-ingles/index.html",
+    "site/aprende/como-presentarse-en-ingles/index.html",
+    "site/aprende/frases-en-ingles-que-te-salvan-el-dia-en-usa/index.html",
+    "site/aprende/hablar-ingles-sin-memorizar-mil-palabras/index.html",
+    "site/aprende/herramientas-gratis-para-aprender-ingles/index.html",
+    "site/aprende/index.html",
+    "site/aprende/phrasal-verbs-en-ingles-explicados-facil/index.html",
+    "site/aprende/preguntas-en-ingles-para-nueva-york/index.html",
+    "site/aprende/que-decir-en-entrevista-de-trabajo-en-ingles/index.html",
+    "site/aprende/will-would-should-could-en-ingles/index.html",
+    "site/robots.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261211-claude-seo-hub-aprende-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 2,
+  "time": "2026-12-11T15:30:40Z",
+  "type": "FINISH",
+  "previous": "217183b8565f4619d4258f3151392503a60ca4f77d10b079e8bd4daa37a4f629",
+  "summary": "Hub SEO generado y validado localmente; PR abierto para aprobación del fundador (sin merge)",
+  "changes": [
+    "site/aprende/: hub + 10 lecciones con meta/OG/canonical/schema y enlaces internos",
+    "site/sitemap.xml (13 URLs) y site/robots.txt",
+    "docs/SEO-HUB-APRENDE.md: guía, KPI y compatibilidad constitucional"
+  ],
+  "tests": [
+    {
+      "command": "validación local HTML/JSON-LD/enlaces internos/sitemap (script de generación)",
+      "result": "PASS",
+      "evidence": "10 lecciones + hub; sin enlaces rotos; JSON-LD y sitemap parsean"
+    },
+    {
+      "command": "servir site-files local y curl /aprende/, una lección, sitemap.xml, robots.txt",
+      "result": "PASS",
+      "evidence": "HTTP 200 en las 4 rutas"
+    },
+    {
+      "command": "tests del repo (node --test)",
+      "result": "NOT_RUN",
+      "evidence": "Cambio aditivo solo HTML/CSS/XML/TXT; CI del PR los ejecutará"
+    }
+  ],
+  "next": "Fundador aprueba/mergea el PR; luego verificar Search Console y Bing y enviar sitemap"
+}
