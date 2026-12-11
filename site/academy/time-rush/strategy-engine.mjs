@@ -61,6 +61,9 @@ export const STRATEGY_DEFAULTS = Object.freeze({
   abilityWindowMs: 3000,  // ⏱ ventana para activar una habilidad empezada
   damageMult: 1,          // multiplicador de daño del jugador (asalto final ×2)
   rivalDamageMult: 1,     // multiplicador de daño rival (asalto final ×2)
+  berserkerStateMs: 6000, // 🩸 BOTÓN Modo Berserker: 6 s exactos (fundador 08:56)
+  berserkerStateCooldownMs: 20000, // cooldown tras expirar: no es permanente
+  berserkerStateCap: 260, // techo absoluto de un golpe con el estado activo
 });
 
 /** RNG determinista (mulberry32): misma semilla = misma batalla. */
@@ -124,6 +127,9 @@ export function createStrategyBattle({ seed = 1, config = {} } = {}) {
     rivalCooldowns: { breaker: 0, heal: 0, heavy: 0, berserker: 0 },
     guardBrokenUntil: 0, nextRivalAt: 2600, lastTickAt: 0,
     abilityWindow: null, // ⏱ ventana de activación abierta (3 s) o null
+    // 🩸 ESTADO Modo Berserker (botón): quien lo activa pega ×2 y recibe
+    // ×2 durante 6 s. Distinto de la habilidad 🩸 de pareja (−80 vida).
+    berserk: { playerUntil: 0, rivalUntil: 0, playerReadyAt: 0, rivalReadyAt: 0 },
     lastType: null, typeStreak: 0,
     synergy: { key: null, count: 0, mult: 1 },
     habit: {}, adaptLabel: '',
@@ -172,6 +178,42 @@ function checkFinish(state) {
   else if (state.player.hp <= 0) { state.finished = true; state.winner = 'rival'; }
 }
 
+/** ¿Está `who` ('player'|'rival') en estado Modo Berserker en `now`? */
+export function isBerserk(state, who, now = Date.now()) {
+  return now < (who === 'player' ? state.berserk.playerUntil : state.berserk.rivalUntil);
+}
+/**
+ * 🩸 BOTÓN MODO BERSERKER (fundador 2026-12-11 08:56): donde decía Doble
+ * o Nada. Al pulsarlo, 6 s exactos pegando ×2 y recibiendo ×2; luego
+ * cooldown de 20 s. No se reactiva activo ni en cooldown. Emite
+ * BERSERKER_STATE {who, startedAt, endsAt:+6000}: en PvP real el servidor
+ * autoritativo valida activación, reloj y orden (escudo antes del
+ * impacto = bloqueado entero, también dentro del estado).
+ */
+export function activateBerserkerState(state, { who = 'player', now = Date.now() } = {}) {
+  if (state.finished || isBerserk(state, who, now)) return null;
+  const readyAt = who === 'player' ? state.berserk.playerReadyAt : state.berserk.rivalReadyAt;
+  if (now < readyAt) return null;
+  const endsAt = now + state.config.berserkerStateMs;
+  if (who === 'player') {
+    state.berserk.playerUntil = endsAt;
+    state.berserk.playerReadyAt = endsAt + state.config.berserkerStateCooldownMs;
+  } else {
+    state.berserk.rivalUntil = endsAt;
+    state.berserk.rivalReadyAt = endsAt + state.config.berserkerStateCooldownMs;
+  }
+  const event = { kind: 'berserker-state', type: 'BERSERKER_STATE', who,
+    startedAt: now, endsAt, durationMs: state.config.berserkerStateMs };
+  state.events.push(event);
+  return event;
+}
+/** Multiplicador del estado para un golpe de `attacker` sobre el otro. */
+function berserkMult(state, attacker, now) {
+  const defender = attacker === 'player' ? 'rival' : 'player';
+  return (isBerserk(state, attacker, now) ? 2 : 1)
+    * (isBerserk(state, defender, now) ? 2 : 1);
+}
+
 /**
  * Golpe del jugador. type/finisher deciden el gasto de energía: con la
  * energía llena, 💥 pesado o remate de oración la gasta (×1,6); elegir
@@ -213,9 +255,14 @@ export function applyStrategyHit(state, {
   }
   // Techo por golpe: ni la mejor ventana borra media barra de un toque.
   const mult = cfg.damageMult ?? 1;
-  const cap = (type === 'berserker' ? cfg.berserkerCap : finisher ? 170 : 115) * mult;
+  // 🩸 Estado: pegas ×2 si lo activaste y el rival recibe ×2 si lo activó
+  // él (×4 si ambos). La habilidad 🩸 de pareja dentro del estado SÍ se
+  // multiplica, con techo absoluto berserkerStateCap: nada absurdo.
+  const stateMult = berserkMult(state, 'player', now);
+  const cap = Math.min(cfg.berserkerStateCap,
+    (type === 'berserker' ? cfg.berserkerCap : finisher ? 170 : 115) * mult * stateMult);
   const damage = Math.min(rival.hp, cap,
-    Math.max(1, Math.round(bd.damage * repeatFactor * energyMult * synergyMult * mult)));
+    Math.max(1, Math.round(bd.damage * repeatFactor * energyMult * synergyMult * mult * stateMult)));
   rival.hp -= damage; me.damageDealt += damage; me.hits++;
   me.combo++; me.bestCombo = Math.max(me.bestCombo, me.combo); me.lastHitAt = now;
   if (!energySpent) {
@@ -279,7 +326,7 @@ export function applyStrategyHit(state, {
     kind: 'hit', type, finisher, damage, healed, shieldUp, shieldAlready, shieldExpired,
     selfDamage, guardDamage, guardBroken,
     interrupted, chargeChipped, chargeHitsLeft: state.chargeHitsLeft,
-    energySpent, energyMult, repeatFactor,
+    energySpent, energyMult, repeatFactor, berserkMult: stateMult,
     tacticalLabel: tactical.label, combo: me.combo,
     synergyKey, synergyCount: state.synergy.count, synergyMult, comeback,
     breakdown: { ...bd, repeatFactor, energyMult, synergyMult },
@@ -365,9 +412,12 @@ export function expireAbilityWindow(state, now = Date.now()) {
 
 function rivalStrike(state, now, big = false) {
   const cfg = state.config; const me = state.player; const rival = state.rival;
-  let damage = Math.round((big
+  // 🩸 Estado: el rival pega ×2 si lo activó y tú recibes ×2 si lo
+  // activaste tú (×4 si ambos), techo absoluto berserkerStateCap.
+  const stateMult = berserkMult(state, 'rival', now);
+  let damage = Math.min(cfg.berserkerStateCap, Math.round((big
     ? (state.chargeKind === 'berserker' ? cfg.chargeBerserkerDamage : cfg.chargeDamage)
-    : 16 + state.rng() * 14) * (cfg.rivalDamageMult ?? cfg.damageMult ?? 1));
+    : 16 + state.rng() * 14) * (cfg.rivalDamageMult ?? cfg.damageMult ?? 1) * stateMult));
   if (big && state.chargeKind === 'berserker') {
     rival.hp = Math.max(1, rival.hp - berserkerCost(rival.hp, rival.maxHp, cfg));
   }
@@ -384,7 +434,7 @@ function rivalStrike(state, now, big = false) {
   me.hp -= damage; rival.damageDealt += damage; rival.hits++;
   rival.combo++; rival.lastHitAt = now;
   const event = { kind: big ? 'rival-charge-hit' : 'rival-hit', damage, absorbed, blocked,
-    chargeKind: big ? state.chargeKind : null };
+    berserkMult: stateMult, chargeKind: big ? state.chargeKind : null };
   state.events.push(event);
   checkFinish(state);
   return event;
@@ -430,6 +480,14 @@ export function tickStrategy(state, now = Date.now()) {
   state.lastTickAt = now;
   decayCombo(state.player, now, cfg);
   decayCombo(state.rival, now, cfg);
+  // 🩸 Expiración del estado Modo Berserker (6 s): evento para la UI.
+  for (const who of ['player', 'rival']) {
+    const key = who === 'player' ? 'playerUntil' : 'rivalUntil';
+    if (state.berserk[key] && now >= state.berserk[key]) {
+      state.berserk[key] = 0;
+      state.events.push({ kind: 'berserker-state-end', type: 'BERSERKER_STATE_END', who, endedAt: now });
+    }
+  }
 
   // Guardia rival regenera tras la ventana rota (anti-bola-de-nieve).
   if (now >= state.guardBrokenUntil && state.rival.guard < state.rival.maxGuard) {
@@ -543,6 +601,15 @@ export function strategyView(state, now = Date.now()) {
     comeback: state.player.hp <= state.rival.hp - 250,
     invulnerable: !!state.player.invulnerable,
     shieldHitsLeft: state.player.shieldHitsLeft ?? 0,
+    // 🩸 Estado Modo Berserker de ambos: activo/restante/cooldown visible.
+    berserk: {
+      playerActive: isBerserk(state, 'player', now),
+      rivalActive: isBerserk(state, 'rival', now),
+      playerLeftMs: Math.max(0, state.berserk.playerUntil - now),
+      rivalLeftMs: Math.max(0, state.berserk.rivalUntil - now),
+      playerCooldownLeftMs: Math.max(0, state.berserk.playerReadyAt - now),
+      rivalCooldownLeftMs: Math.max(0, state.berserk.rivalReadyAt - now),
+    },
   };
 }
 

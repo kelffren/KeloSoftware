@@ -114,6 +114,8 @@ export const PVP_DEFAULTS = Object.freeze({
     perfectMs: 1400,          // acierto «perfecto» (como session.mjs, modo ≠ escucha)
     powerBankMax: 2,          // poderes guardados a la vez, ni uno más
     gamblePenalty: 50,        // doble o nada: el fallo resta 50 (con suelo en 0)
+    berserkerStateMs: 6000,   // 🩸 botón Modo Berserker (práctica): 6 s ×2/×2
+    berserkerStateCooldownMs: 20000, // cooldown tras expirar (práctica)
     lightningWindowMs: 2000,  // ronda relámpago: acierto en <2 s vale ×2
     bossHp: 600,              // vida del JEFE FINAL compartido
     bossWindowMs: 15 * 1000,  // entra en los últimos 15 s de la partida
@@ -388,6 +390,7 @@ function newPlayer(role, name, token, now, cry = '', extra = {}) {
     powers: [], powersUsed: {}, streak: 0, perfects: 0,
     shieldArmed: false, doubleArmed: false,
     gambleUsed: false, gambleQ: -1,
+    berserkUntil: 0, berserkReadyAt: 0, // 🩸 estado Modo Berserker (práctica)
     lastMissQ: -1, retryQ: -1, eliminated: null,
     chainUntil: -1, chainCount: 0,
     reaction: null, lastReactionAt: 0, lastPower: null,
@@ -405,7 +408,7 @@ function resetPlayer(p) {
     lastAnswerAt: null, sdLockedUntil: 0,
     powers: [], powersUsed: {}, streak: 0, perfects: 0,
     shieldArmed: false, doubleArmed: false,
-    gambleUsed: false, gambleQ: -1,
+    gambleUsed: false, gambleQ: -1, berserkUntil: 0, berserkReadyAt: 0,
     lastMissQ: -1, retryQ: -1, eliminated: null,
     chainUntil: -1, chainCount: 0,
     reaction: null, lastReactionAt: 0, lastPower: null,
@@ -429,6 +432,7 @@ function publicPlayer(p, now) {
     powers: [...p.powers],
     shieldArmed: p.shieldArmed, doubleArmed: p.doubleArmed,
     gambleUsed: p.gambleUsed,
+    berserkUntil: p.berserkUntil ?? 0, berserkReadyAt: p.berserkReadyAt ?? 0,
     lastPower: p.lastPower ? { ...p.lastPower } : null,
     reaction: p.reaction ? { ...p.reaction } : null,
   };
@@ -1127,6 +1131,22 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     }
     if (!correct && !shieldSaved && evt?.type === 'cadena') me.chainCount = 0;
 
+    // 🩸 MODO BERSERKER en práctica (fundador 08:56): 6 s pegando ×2 y
+    // recibiendo ×2. En puntos: tu acierto vale ×2 si estás en berserker
+    // y el acierto del rival vale ×2 contra ti (recibes el doble). La IA
+    // también lo activa sola cuando va por detrás o tú vas tocado.
+    let berserkMult = 1;
+    if (room.practice && !inSuddenDeath && !isRetry) {
+      if (me.isBot && t >= (me.berserkReadyAt ?? 0) && t >= (me.berserkUntil ?? 0)
+          && rival.score > me.score + 150) {
+        me.berserkUntil = t + cfg.fun.berserkerStateMs;
+        me.berserkReadyAt = me.berserkUntil + cfg.fun.berserkerStateCooldownMs;
+      }
+      berserkMult = (t < (me.berserkUntil ?? 0) ? 2 : 1)
+        * (t < (rival.berserkUntil ?? 0) ? 2 : 1);
+      if (correct && berserkMult > 1) points *= berserkMult;
+    }
+
     // DOBLE O NADA (decisión del jugador, una vez): acierto ×2, fallo −50.
     const gambled = !inSuddenDeath && !isRetry && me.gambleQ === qIndex;
     if (gambled) me.gambleQ = -1;
@@ -1237,7 +1257,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       event: evt?.type ?? null,
       perfect,
       shieldSaved, doubled,
-      gambled, gambleWon: gambled ? correct : null,
+      gambled, gambleWon: gambled ? correct : null, berserkMult,
       chainCount: evt?.type === 'cadena' ? me.chainCount : 0,
       powersGained, powers: [...me.powers],
       boss: bossView(room, me, rival), sharedBossDefeated,
@@ -1337,6 +1357,20 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     me.lastSeen = t;
     if (room.mode === 'combat') throw err('modo_combate', 409, 'En combate no hay doble o nada: cada acierto es el golpe.');
     if (room.state !== 'playing') throw err('no_jugando', 409, 'El doble o nada solo existe durante la partida.');
+    if (room.practice) {
+      // 🩸 En práctica ese botón es MODO BERSERKER: estado de 6 s ×2/×2
+      // con cooldown de 20 s tras expirar. PvP oficial intacto (abajo).
+      if (t < (me.berserkUntil ?? 0)) throw err('berserker_activo', 409, 'Ya estás en Modo Berserker.');
+      if (t < (me.berserkReadyAt ?? 0)) {
+        throw err('berserker_cooldown', 409,
+          `Modo Berserker en cooldown: vuelve en ${Math.ceil((me.berserkReadyAt - t) / 1000)} s.`);
+      }
+      me.berserkUntil = t + cfg.fun.berserkerStateMs;
+      me.berserkReadyAt = me.berserkUntil + cfg.fun.berserkerStateCooldownMs;
+      return { ok: true, berserker: { type: 'BERSERKER_STATE', who: me.role,
+        startedAt: t, endsAt: me.berserkUntil, readyAt: me.berserkReadyAt },
+        state: room.state, serverNow: t };
+    }
     if (me.gambleUsed) throw err('doble_usado', 409, 'El doble o nada es una sola vez por partida.');
     if (!Number.isInteger(qIndex) || qIndex !== me.qIndex) {
       throw err('pregunta_invalida', 409, 'El doble o nada va sobre tu pregunta actual.');

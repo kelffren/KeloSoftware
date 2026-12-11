@@ -858,8 +858,8 @@ function screenHostForm() {
     <p class="pvp-lede">Crea una sala privada y comparte el enlace. Tu amigo entra y juega <b>sin registrarse</b>, sin descargar nada. Mismo examen para los dos: gana quien más inglés sepa.</p>
     <p class="pvp-rules">🎓 Gratis · sin apuestas · sin registro para tu amigo · solo inglés.</p>
     ${openSeries}${targetLine}
-    <button type="button" class="pvp-btn" data-act="berserker" style="background:linear-gradient(135deg,#9f1239,#e11d48);font-size:19px">🩸 MODO BERSERKER · 90s por asaltos (contra la IA)</button>
-    <p class="pvp-hint">El gran juego único: ♾️ parejas → 🧱 frases → ⚡ traducción → 🩸 asalto final ×2. Habilidades 🛡❤️💥🩸 con cooldown y ventana de 3 s. PvP real en camino.</p>
+    <button type="button" class="pvp-btn" data-act="berserker" style="background:linear-gradient(135deg,#9f1239,#e11d48);font-size:19px">🩸 MODO BERSERKER · la fusión en el duelo (contra la IA)</button>
+    <p class="pvp-hint">El duelo de siempre, fusionado: ♾️ parejas → 🧱 frases → ⚡ traducción → 🩸 asalto final, en el ring con La Vecina. Botón Modo Berserker ×2/×2 por 6 s, habilidades 🛡❤️💥🩸, ventana de 3 s. Practicar el Duelo abre esta fusión.</p>
     <fieldset class="pvp-modepick">
       <legend class="pvp-label">Modalidad</legend>
       <label class="pvp-modecard">
@@ -1051,6 +1051,9 @@ async function createPractice() {
   rememberCry(cry);
   S.modeChoice = ['race', 'combat'].includes(S.overlay.querySelector('input[name="pvpMode"]:checked')?.value)
     ? S.overlay.querySelector('input[name="pvpMode"]:checked').value : 'battle';
+  // Fusión: practicar el Duelo contra la IA ES el Modo Berserker dentro
+  // de la pantalla del duelo (un solo juego, no dos paralelos).
+  if (S.modeChoice === 'battle') { S.busy = false; screenBerserker(); return; }
   S.botLevel = S.overlay.querySelector('input[name="pvpBotLevel"]:checked')?.value ?? 'vecina';
   await resolveModeChoice();
   try {
@@ -1708,7 +1711,9 @@ function renderPowers(view) {
   if (!box) return;
   const you = view.you;
   const bank = you.powers ?? [];
-  const sig = `${bank.join(',')}|${you.shieldArmed}|${you.doubleArmed}|${you.gambleUsed}|${view.question?.qIndex}`;
+  const bkLeft = Math.max(0, (you.berserkUntil ?? 0) - Date.now());
+  const bkCd = Math.max(0, (you.berserkReadyAt ?? 0) - Date.now());
+  const sig = `${bank.join(',')}|${you.shieldArmed}|${you.doubleArmed}|${you.gambleUsed}|${view.question?.qIndex}|${view.practice ? Math.ceil(bkLeft / 1000) + ':' + Math.ceil(bkCd / 1000) : ''}`;
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   const SHORT = { segunda: 'SEGUNDA', comodin: 'COMODÍN', doble: '×2' };
@@ -1726,9 +1731,15 @@ function renderPowers(view) {
     ${bank.length ? `<span class="pvp-powers-label">Tus poderes (ganados sabiendo):</span>${bank.map(btn).join('')}` : ''}
     ${you.shieldArmed ? armedChip('escudo') : ''}
     ${you.doubleArmed ? armedChip('doble') : ''}
-    ${!you.gambleUsed && view.state === 'playing'
-      ? '<button type="button" class="pvp-power gamble" data-act="gamble" title="Tu decisión: esta pregunta vale ×2 si aciertas y −50 si fallas. Una vez por partida.">🎲 DOBLE O NADA</button>'
-      : ''}`;
+    ${view.practice && view.state === 'playing'
+      ? (bkLeft > 0
+        ? `<span class="pvp-power armed">🩸 ¡MODO BERSERKER! Pegas ×2 · recibes ×2 — ${Math.ceil(bkLeft / 1000)}…</span>`
+        : bkCd > 0
+          ? `<button type="button" class="pvp-power gamble" data-act="gamble" disabled>🩸 MODO BERSERKER · vuelve en ${Math.ceil(bkCd / 1000)} s</button>`
+          : '<button type="button" class="pvp-power gamble" data-act="gamble" title="6 segundos pegando el doble y recibiendo el doble. Cooldown 20 s.">🩸 MODO BERSERKER · ×2/×2 · 6 s</button>')
+      : !you.gambleUsed && view.state === 'playing'
+        ? '<button type="button" class="pvp-power gamble" data-act="gamble" title="Tu decisión: esta pregunta vale ×2 si aciertas y −50 si fallas. Una vez por partida.">🎲 DOBLE O NADA</button>'
+        : ''}`;
 }
 
 function renderQuestion(view) {
@@ -1910,6 +1921,7 @@ async function answer(optionIndex, qIndex, btn) {
         if (r.doubled) fb2.textContent += ' ✖️2 ¡Tu poder ×2 se aplicó!';
         if (r.gambled && r.gambleWon) { fb2.textContent += ' 🎲 ¡DOBLE O NADA GANADO!'; sndBell(); }
         else if (r.gambled) { fb2.textContent = '🎲 Doble o nada perdido: −50. La valentía también se entrena.'; sndWrong(); }
+        if (r.berserkMult > 1 && r.ok) fb2.textContent += ` 🩸 ¡BERSERKER ×${r.berserkMult}!`;
       }
       // Sonidos de evento al resolver.
       if (r.event === 'cadena' && r.ok) sndChain(r.chainCount ?? 1);
@@ -2593,20 +2605,31 @@ async function gambleAction(btn) {
   if (!S.roomId || qIndex == null) return;
   btn.disabled = true;
   try {
-    await api(`/pvp-api/rooms/${S.roomId}/gamble`, {
+    const r = await api(`/pvp-api/rooms/${S.roomId}/gamble`, {
       method: 'POST', token: S.playerToken, body: { qIndex },
     });
+    const fb = $('[data-feedback]');
+    if (r.berserker) {
+      // 🩸 Práctica: estado Modo Berserker 6 s ×2/×2 (servidor manda).
+      if (S.view?.you) {
+        S.view.you.berserkUntil = r.berserker.endsAt;
+        S.view.you.berserkReadyAt = r.berserker.readyAt;
+      }
+      directorDo('myPower', 'gamble');
+      btn.outerHTML = '<span class="pvp-power armed">🩸 ¡MODO BERSERKER! Pegas ×2 · recibes ×2 — 6…</span>';
+      if (fb) { fb.textContent = '🩸 ¡MODO BERSERKER! Pegas el doble y recibes el doble durante 6 segundos.'; fb.className = 'pvp-feedback good'; }
+      sndBell(); vibrate(50); return;
+    }
     if (S.view?.you) S.view.you.gambleUsed = true;
     directorDo('myPower', 'gamble'); // aura dorada de riesgo sobre tu luchador
     btn.outerHTML = '<span class="pvp-power armed">🎲 DOBLE O NADA · ACTIVADO</span>';
-    const fb = $('[data-feedback]');
     if (fb) { fb.textContent = '🎲 ¡Doble o nada ACTIVADO en esta pregunta! Acierto ×2 · fallo −50.'; fb.className = 'pvp-feedback good'; }
     sndBell();
     vibrate(50);
   } catch (e) {
-    logError(e, 'doble o nada');
+    logError(e, 'doble o nada / modo berserker');
     const fb = $('[data-feedback]');
-    if (fb) { fb.textContent = `🎲 ${e.message}`; fb.className = 'pvp-feedback bad'; }
+    if (fb) { fb.textContent = `🩸 ${e.message}`; fb.className = 'pvp-feedback bad'; }
     if (btn.isConnected) btn.disabled = false;
   }
 }
@@ -2634,11 +2657,88 @@ async function reactAction(emoji, btn) {
  */
 function screenBerserker() {
   stopLoops();
-  show('<div class="pvp-card"><div data-berserker>Cargando la arena…</div></div>', 'berserker');
+  S.director = createBattleDirector();
+  const myName = savedName() || 'Tú';
+  const rivalName = 'La Vecina Competitiva';
+  // FUSIÓN (fundador 09:02): el Modo Berserker vive DENTRO de la pantalla
+  // del duelo que ya le gusta — ring con personajes, nombres, vida,
+  // reloj y reacciones — y los asaltos rotan donde iban las opciones.
+  show(`<div class="pvp-card pvp-battlecard" data-fusion-card>
+    <p class="pvp-practicebadge">🤖 PRÁCTICA · rival programado · 🩸 MODO BERSERKER</p>
+    <div class="pvp-stage pvp-fusion-stage" data-stage></div>
+    <div class="pvp-fusion-names"><span>🥊 ${esc(myName)}</span>
+      <span data-fusion-clock class="pvp-fusion-clock">30 · ♾️ Parejas Infinitas</span>
+      <span>😤 ${esc(rivalName)}</span></div>
+    <div class="pvp-fusion-hud">
+      <div class="pvp-hp" aria-hidden="true">
+        <span class="pvp-hp-num" data-fusion-myhp>❤️ 1000</span>
+        <div class="pvp-beam"><i class="pvp-beam-flow me" data-fusion-mybeam></i>
+          <i class="pvp-beam-flow rival" data-fusion-rivalbeam></i>
+          <i class="pvp-beam-core">✦</i></div>
+        <span class="pvp-hp-num" data-fusion-rivalhp>1000 ❤️</span>
+      </div>
+      <div class="pvp-fusion-charge" data-fusion-charge>
+        <span data-fusion-charge-icon>👊</span>
+        <div class="track"><i data-fusion-chargebar></i></div>
+        <b data-fusion-charge-state></b>
+      </div>
+    </div>
+    <div data-berserker>Cargando la arena…</div>
+    <div class="pvp-battlefoot">
+      <div class="pvp-reactions" role="group" aria-label="Reacciones rápidas">
+        ${['😤', '🔥', '👏', '😅'].map((e) => `<button type="button" class="pvp-react" data-act="fusion-react" data-emoji="${e}" aria-label="Reaccionar ${e}">${e}</button>`).join('')}
+      </div>
+      <button type="button" class="pvp-btn ghost" data-act="fusion-exit">Salir</button>
+    </div>
+  </div>`, 'berserker');
+  setupStage('battle');
+  directorDo('start');
   const speed = Number(new URLSearchParams(location.search).get('speed')) || 1;
+  let lastMyHp = 1000; let lastRivalHp = 1000; let lastReactAt = 0;
+  const paintFusion = (st) => {
+    const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+    const width = (sel, pct) => { const el = $(sel);
+      if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`; };
+    set('[data-fusion-myhp]', `❤️ ${st.playerHp}`);
+    set('[data-fusion-rivalhp]', `${st.rivalHp} ❤️`);
+    const total = Math.max(1, st.playerHp + st.rivalHp);
+    width('[data-fusion-mybeam]', st.playerHp / total * 100);
+    width('[data-fusion-rivalbeam]', st.rivalHp / total * 100);
+    set('[data-fusion-clock]',
+      `${Math.ceil(st.clockLeftMs / 1000)} · ${st.roundName}`);
+    const charging = st.rivalState === 'charging' && !st.finished;
+    width('[data-fusion-chargebar]', (charging ? st.chargeProgress : 0) * 100);
+    const bar = $('[data-fusion-chargebar]');
+    if (bar) bar.style.background =
+      `hsl(${Math.round(48 - st.chargeProgress * 48)} 95% 48%)`;
+    set('[data-fusion-charge-icon]', charging
+      ? (st.chargeKind === 'berserker' ? '🩸' : '💥')
+      : st.rivalState === 'exposed' ? '😵' : st.rivalGuard > 0 ? '🛡' : '👊');
+    set('[data-fusion-charge-state]', st.finished ? ''
+      : charging ? '¡CARGANDO!' : st.rivalState === 'exposed' ? 'EXPUESTO'
+        : st.berserk.rivalActive ? '🩸 ¡BERSERKER!' : st.rivalGuard > 0 ? 'CUBIERTO' : '');
+    const card = $('[data-fusion-card]');
+    if (card) {
+      card.classList.toggle('pvp-fusion-burning',
+        (st.berserk.playerActive || st.round === 'berserker') && !st.finished);
+      card.classList.toggle('pvp-fusion-shield', st.invulnerable && !st.finished);
+    }
+    // Los personajes reaccionan a los golpes reales (director del duelo).
+    const now = Date.now();
+    if (now - lastReactAt > 700 && !st.finished) {
+      if (st.rivalHp < lastRivalHp) {
+        directorDo('myCorrect', { combo: 1, points: lastRivalHp - st.rivalHp });
+        lastReactAt = now;
+      } else if (st.playerHp < lastMyHp) {
+        directorDo('rivalCorrect', { points: lastMyHp - st.playerHp });
+        lastReactAt = now;
+      }
+    }
+    lastMyHp = st.playerHp; lastRivalHp = st.rivalHp;
+  };
   Promise.all([
-    fetch('./combat-content.json?v=combat15').then((r) => r.json()),
-    import('./berserker.mjs?v=combat15'),
+    fetch('./combat-content.json?v=combat16').then((r) => r.json()),
+    import('./berserker.mjs?v=combat16'),
   ]).then(([data, mod]) => {
     const host = $('[data-berserker]');
     if (!host) return;
@@ -2646,6 +2746,8 @@ function screenBerserker() {
       corpus: data,
       isSoundEnabled: () => !S.muted,
       timeScale: Math.min(20, Math.max(1, speed)),
+      fusion: true,
+      onState: paintFusion,
       onExit: () => screenHostForm(),
     });
   }).catch(() => {
@@ -2756,6 +2858,11 @@ async function onClick(event) {
       screenHostForm();
     } else if (act === 'create') {
       createRoom();
+    } else if (act === 'fusion-react') {
+      floatEmoji('me', btn.dataset.emoji); sndHorn();
+      directorDo('myPower', 'gamble');
+    } else if (act === 'fusion-exit') {
+      screenHostForm();
     } else if (act === 'berserker') {
       screenBerserker();
     } else if (act === 'practice-create') {

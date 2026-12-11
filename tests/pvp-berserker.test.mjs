@@ -80,3 +80,98 @@ test('balance: llega viva al asalto final y nadie domina siempre', () => {
     'solo básicos no debe ganar a usar habilidades');
   for (const d of sim.balanced.avgDamageByRound) assert.ok(d > 40);
 });
+
+import { activateBerserkerMode } from '../site/academy/time-rush/berserker-engine.mjs';
+import { createPvpEngine } from '../src/pvp/engine.mjs';
+
+test('botón Modo Berserker: 6 s ×2/×2, cooldown 20 s, escudo bloquea entero', () => {
+  const m = createBerserkerMatch({ seed: 11, now: 0 });
+  m.battle.nextRivalAt = 1e12;
+  const base = berserkerHit(m, { base: 30, type: 'normal', now: 100 }).damage;
+  const ev = activateBerserkerMode(m, 1000);
+  assert.equal(ev.type, 'BERSERKER_STATE');
+  assert.equal(ev.endsAt - ev.startedAt, 6000);
+  assert.equal(activateBerserkerMode(m, 2000), null); // no reactivar activo
+  const boosted = berserkerHit(m, { base: 30, type: 'normal', now: 2100 });
+  assert.equal(boosted.berserkMult, 2);
+  assert.ok(boosted.damage >= base * 2 - 2, `${boosted.damage} vs ${base}`);
+  // Recibes ×2: golpe rival básico dentro del estado vs fuera.
+  m.battle.nextRivalAt = 3000;
+  const hpBefore = m.battle.player.hp;
+  tickBerserker(m, 3000);
+  const received = hpBefore - m.battle.player.hp;
+  assert.ok(received >= 55, `recibido ${received} (básico ~30-57 con ×2)`);
+  // Expira a los 6 s y entra cooldown de 20 s.
+  const events = tickBerserker(m, 7001);
+  assert.ok(events.some((e) => e.kind === 'berserker-state-end' && e.who === 'player'));
+  assert.equal(activateBerserkerMode(m, 8000), null);
+  assert.ok(activateBerserkerMode(m, 27001)); // 1000+6000+20000
+});
+
+test('escudo invulnerable bloquea entero dentro del estado; habilidad 🩸 con techo', () => {
+  const m = createBerserkerMatch({ seed: 13, now: 0 });
+  activateBerserkerMode(m, 0);
+  berserkerHit(m, { base: 30, type: 'breaker', now: 100 }); // escudo arriba
+  const hp = m.battle.player.hp;
+  let blockedEv = null;
+  for (let t = 500; t <= 5500 && !blockedEv; t += 500) {
+    m.battle.nextRivalAt = t;
+    m.battle.rivalCooldowns = { breaker: 9, heal: 9, heavy: 9, berserker: 9 };
+    blockedEv = tickBerserker(m, t).find((e) => e.blocked && e.damage === 0);
+  }
+  assert.equal(m.battle.player.hp, hp);
+  assert.ok(blockedEv, 'el escudo bloqueó entero dentro del estado');
+  const brutal = berserkerHit(m, { base: 30, type: 'berserker', now: 900 });
+  assert.ok(brutal.damage <= 260, `techo 260, fue ${brutal.damage}`);
+  assert.ok(brutal.selfDamage > 0);
+});
+
+test('la IA entra en Modo Berserker y el botón se desactiva en el asalto final', () => {
+  const m = createBerserkerMatch({ seed: 17, now: 0 });
+  m.battle.player.hp = 400; // favorable para la IA
+  m.battle.nextRivalAt = 1e12;
+  let aiEv = null;
+  for (let t = 5000; t <= 60000 && !aiEv; t += 4000) {
+    aiEv = tickBerserker(m, t).find((e) => e.kind === 'berserker-state' && e.who === 'rival');
+    m.battle.nextRivalAt = 1e12;
+  }
+  assert.ok(aiEv, 'la IA activó el estado');
+  assert.equal(aiEv.endsAt - aiEv.startedAt, 6000);
+  const fin = createBerserkerMatch({ seed: 19, now: 0 });
+  fin.roundIndex = 3;
+  assert.equal(activateBerserkerMode(fin, 100), null);
+});
+
+test('práctica servidor: botón Modo Berserker 6 s ×2/×2 con cooldown; PvP intacto', () => {
+  let t = 0;
+  const corpus = Array.from({ length: 40 }, (_, i) => (
+    { id: `w${i}`, en: `word${i}`, es: `palabra${i}`, kind: 'word' }));
+  const engine = createPvpEngine({ corpus, now: () => t, rnd: () => 0.42 });
+  const room = engine.createPracticeRoom('Test', { mode: 'battle' });
+  engine.setReady(room.roomId, room.playerToken, true);
+  t += 10000; // cuenta atrás
+  const st = engine.stateFor(room.roomId, room.playerToken);
+  assert.equal(st.state, 'playing');
+  const act = engine.gamble(room.roomId, room.playerToken, st.question.qIndex);
+  assert.equal(act.berserker.endsAt - act.berserker.startedAt, 6000);
+  assert.throws(() => engine.gamble(room.roomId, room.playerToken, 0),
+    /Ya estás en Modo Berserker/);
+  // Acierto dentro del estado: puntos ×2 (base 100+bonus → >200).
+  const q = engine.stateFor(room.roomId, room.playerToken).question;
+  const correctText = q.mode === 1 ? q.prompt : null;
+  void correctText;
+  // Responder probando opciones hasta acertar no sirve (avanza): usamos
+  // el mazo vía respuesta conocida por el prompt en modo 0/2 (es) o 1 (en).
+  const item = corpus.find((c) => c.en === q.prompt || c.es === q.prompt);
+  const opt = q.options.indexOf(q.mode === 1 ? item.en : item.es);
+  const r = engine.answer(room.roomId, room.playerToken, q.qIndex, opt);
+  assert.equal(r.ok, true);
+  assert.equal(r.berserkMult, 2);
+  assert.ok(r.points >= 200, `puntos ${r.points}`);
+  // Cooldown tras expirar.
+  t = act.berserker.endsAt + 1000;
+  assert.throws(() => engine.gamble(room.roomId, room.playerToken, 1),
+    /cooldown/);
+  t = act.berserker.readyAt + 1;
+  assert.ok(engine.gamble(room.roomId, room.playerToken, 1).berserker);
+});

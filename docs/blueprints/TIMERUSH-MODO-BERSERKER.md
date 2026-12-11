@@ -91,3 +91,40 @@ final), rival ×1,9 (×3,8 en el final), sobre el motor de Batalla Natural.
    contra IA ya jugable como hoy.
 4. Solo tras confirmación de emoción (fundador → hermana) y PvP verificado
    con dos teléfonos se plantea sustituir la rotación oficial.
+
+## Botón MODO BERSERKER + fusión con el duelo (2026-12-11 08:56/09:02 ET)
+
+Corrección del fundador: «donde decía Doble o Nada tiene que decir Modo
+Berserker… atacas el doble de fuerte pero recibes el doble de daño
+también, seis segundos» y «yo lo que quiero es mezclar este modo con el
+modo berserker» (pantalla del duelo contra La Vecina).
+
+- **Fusión, un solo juego**: la práctica del Duelo contra la IA abre esta
+  fusión dentro de la pantalla del duelo (ring con personajes que
+  reaccionan, nombres, vida compartida, reloj, reacciones 😤🔥👏😅,
+  medidor de carga rival junto a su vida). Los asaltos rotan donde iban
+  las opciones; el ring se compacta en el asalto de parejas, no se
+  elimina. `?berserker=1` abre la misma fusión. Carrera/Combate y el PvP
+  oficial quedan intactos.
+- **Botón 🩸 MODO BERSERKER** donde iba Doble o Nada: estado de **6 s
+  exactos**, daño propio ×2 y daño recibido ×2 (ambos activos = ×4 antes
+  del techo). **Cooldown 20 s** tras expirar (ciclo 26 s), visible con
+  relleno y cuenta atrás en el botón; no reactivable mientras activo.
+  Pantalla ardiendo + anuncio «🩸 ¡MODO BERSERKER! Pegas ×2, recibes ×2
+  — 6…»; al apagar, anuncio breve con el cooldown.
+- **La IA también lo activa** (chequeo cada 4 s si va ganando claro o
+  perdiendo por >120), anunciado y audible, misma regla ×2/×2 y 6 s.
+- **Interacciones**: 🛡 escudo invulnerable bloquea entero también dentro
+  del estado. La habilidad 🩸 de pareja (−80 vida) sigue existiendo y
+  **sí se multiplica** dentro del estado, con **techo absoluto de 260**
+  por golpe para evitar números absurdos. El asalto final se renombra
+  **ASALTO FINAL · AMBOS ×2** (×2 forzado para los dos) y el botón se
+  desactiva ahí: no se apila ×4 sobre el ×2 forzado.
+- **Práctica servidor** (salas `practice` de Carrera/Combate): el botón
+  Doble o Nada pasa a 🩸 MODO BERSERKER con la misma regla en puntos
+  (acierto ×2, rival ×2 contra ti, 6 s, cooldown 20 s, bot también lo
+  activa si pierde por >150). El PvP oficial conserva Doble o Nada.
+  Requiere Manual Deploy en Render para estar vivo en servidor.
+- **PvP autoritativo**: evento `BERSERKER_STATE {who, startedAt, endsAt:
+  startedAt+6000}` y `BERSERKER_STATE_END`; el servidor valida activo/
+  cooldown con su reloj y aplica ×2/×2 con techo 260 al calcular daño.

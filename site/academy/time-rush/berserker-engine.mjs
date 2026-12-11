@@ -12,13 +12,14 @@
 import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow, strategyRng,
-} from './strategy-engine.mjs?v=combat15';
+  activateBerserkerState, isBerserk,
+} from './strategy-engine.mjs?v=combat16';
 
 export const BERSERKER_ROUNDS = Object.freeze([
   { id: 'pairs', icon: '♾️', name: 'Parejas Infinitas', banner: 'ASALTO 1 · PAREJAS INFINITAS', seconds: 30 },
   { id: 'combo', icon: '🧱', name: 'Combo Constructor', banner: 'ASALTO 2 · CONSTRUYE TU GOLPE', seconds: 25 },
   { id: 'translation', icon: '⚡', name: 'Translation Strike', banner: 'ASALTO 3 · TRADUCE Y GOLPEA', seconds: 20 },
-  { id: 'berserker', icon: '🩸', name: 'Modo Berserker', banner: 'ASALTO FINAL · MODO BERSERKER ×2', seconds: 15 },
+  { id: 'berserker', icon: '🩸', name: 'Asalto Final', banner: 'ASALTO FINAL · AMBOS ×2', seconds: 15 },
 ]);
 export const ABILITY_COOLDOWNS = Object.freeze(
   { breaker: 3, heal: 2, heavy: 3, berserker: 3 });
@@ -42,7 +43,7 @@ export function createBerserkerMatch({ seed = 1, now = Date.now(), timeScale = 1
     damageByRound: [0, 0, 0, 0],
     rivalDamageByRound: [0, 0, 0, 0],
     combinations: 0,
-    suddenDeath: false, suddenEndsAt: 0,
+    suddenDeath: false, suddenEndsAt: 0, nextAiBerserkCheckAt: now + 5000,
     finished: false, winner: null, finishReason: null,
     events: [{ kind: 'round-start', type: 'ROUND_START', round: 0,
       roundId: 'pairs', startedAt: now, endsAt: now + 30000 / timeScale }],
@@ -99,7 +100,18 @@ export function berserkerMiss(state, opts = {}) {
   if (state.finished) return null;
   return applyStrategyMiss(state.battle, opts);
 }
-export { startAbilityWindow, expireAbilityWindow, clearAbilityWindow };
+export { startAbilityWindow, expireAbilityWindow, clearAbilityWindow, isBerserk };
+/**
+ * 🩸 Botón MODO BERSERKER del jugador (6 s ×2/×2, cooldown 20 s tras
+ * expirar). En el asalto final el botón se desactiva: ya están los dos
+ * en ×2 forzado y no debe apilarse a ×4 por botón.
+ */
+export function activateBerserkerMode(state, now = Date.now()) {
+  if (state.finished || state.suddenDeath || currentRound(state).id === 'berserker') return null;
+  const ev = activateBerserkerState(state.battle, { who: 'player', now });
+  if (ev) state.events.push(ev);
+  return ev;
+}
 
 function advanceRound(state, now) {
   state.roundIndex++;
@@ -126,6 +138,19 @@ function advanceRound(state, now) {
 export function tickBerserker(state, now = Date.now()) {
   if (state.finished) return [];
   const before = state.events.length;
+  // 🩸 La IA también entra en Modo Berserker (visible y audible): cuando
+  // vas tocado o ella va perdiendo con vida para aguantar el ×2 recibido.
+  // Chequeo cada 4 s con el RNG de la batalla (determinista por semilla).
+  if (!state.suddenDeath && currentRound(state).id !== 'berserker'
+      && now >= state.nextAiBerserkCheckAt) {
+    state.nextAiBerserkCheckAt = now + 4000;
+    const me = state.battle.player; const foe = state.battle.rival;
+    const favorable = foe.hp > 300 && (me.hp < 560 || foe.hp < me.hp - 120);
+    if (favorable && state.battle.rng() < 0.6) {
+      const ev = activateBerserkerState(state.battle, { who: 'rival', now });
+      if (ev) state.events.push(ev);
+    }
+  }
   const rivalEvents = tickStrategy(state.battle, now);
   for (const ev of rivalEvents) {
     if (ev.damage) state.rivalDamageByRound[state.roundIndex] += ev.damage;
@@ -184,6 +209,10 @@ export function simulateBerserkerMatch(policy = 'balanced', seed = 1, skill = 1)
     const pace = ROUND_PACE[round.id];
     nextAct = now + (pace.ms / skill) * (0.8 + rng() * 0.4);
     if (rng() > pace.acc) { berserkerMiss(state, { now }); continue; }
+    if (policy === 'balanced' && state.roundIndex < 3
+        && state.battle.rival.hp < 520 && state.battle.player.hp > 420) {
+      activateBerserkerMode(state, now);
+    }
     const ready = readyAbilities(state);
     const me = state.battle.player; const foe = state.battle.rival;
     let type = 'normal';

@@ -13,11 +13,11 @@
 import {
   BERSERKER_ROUNDS, ABILITY_ORDER, createBerserkerMatch, currentRound,
   roundLeftMs, readyAbilities, completeCombination, useAbility,
-  berserkerHit, berserkerMiss, tickBerserker,
+  berserkerHit, berserkerMiss, tickBerserker, activateBerserkerMode,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow,
-} from './berserker-engine.mjs?v=combat15';
+} from './berserker-engine.mjs?v=combat16';
 import { abilityWindowProgress, strategyView, strategyRng, berserkerCost }
-  from './strategy-engine.mjs?v=combat15';
+  from './strategy-engine.mjs?v=combat16';
 import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat14';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
@@ -30,7 +30,7 @@ const ABILITIES = {
   berserker: { icon: '🩸', name: 'Berserker', cls: 'berserker' },
 };
 
-export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale = 1 } = {}) {
+export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale = 1, fusion = false, onState = null } = {}) {
   const index = buildSpeakIndex(corpus);
   const words = (corpus.words ?? []).filter((w) => w.en && w.es && w.audio
     && w.en.trim().toLowerCase() !== w.es.trim().toLowerCase()
@@ -377,11 +377,46 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     const cd = root.querySelector('[data-bk-cooldowns]');
     if (cd) cd.innerHTML = cdRow(match.cooldowns, 'Tú');
     set('[data-bk-explain]', explain);
+    // 🩸 Botón MODO BERSERKER: activo con cuenta atrás, cooldown con
+    // relleno, desactivado en el asalto final (ambos ya ×2 forzado).
+    const bkBtn = root.querySelector('[data-bk-berserk-btn]');
+    if (bkBtn) {
+      const b = v.berserk; const final = round().id === 'berserker';
+      const active = b.playerActive; const cdLeft = b.playerCooldownLeftMs;
+      bkBtn.disabled = match.finished || final || active || cdLeft > 0;
+      bkBtn.classList.toggle('is-active', active);
+      bkBtn.classList.toggle('is-cooldown', !active && cdLeft > 0 && !final);
+      const label = bkBtn.querySelector('[data-bk-berserk-label]');
+      if (label) label.textContent = final
+        ? '🩸 ASALTO FINAL · AMBOS ×2'
+        : active ? `🩸 ¡MODO BERSERKER! Pegas ×2 · recibes ×2 — ${Math.ceil(b.playerLeftMs / 1000)}…`
+        : cdLeft > 0 ? `🩸 MODO BERSERKER · vuelve en ${Math.ceil(cdLeft / 1000)} s`
+        : '🩸 MODO BERSERKER · pegas ×2, recibes ×2 (6 s)';
+      const fill = bkBtn.querySelector('[data-bk-berserk-fill]');
+      if (fill) {
+        const pct = active ? b.playerLeftMs / 6000 * 100
+          : cdLeft > 0 ? (1 - cdLeft / 26000) * 100 : 100;
+        fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+    }
     const game = root.querySelector('.bk-game');
     if (game) {
-      game.classList.toggle('bk-burning', round().id === 'berserker' && !match.finished);
+      game.classList.toggle('bk-burning',
+        (round().id === 'berserker' || v.berserk.playerActive) && !match.finished);
+      game.classList.toggle('bk-rival-burning', v.berserk.rivalActive && !match.finished);
       game.classList.toggle('bk-invulnerable', !!v.invulnerable && !match.finished);
     }
+    // Fusión con el duelo: el shell (ring/nombres/vida/reloj) se pinta
+    // fuera con este estado; aquí vive el tablero por asaltos.
+    onState?.({ playerHp: Math.ceil(v.player.hp), rivalHp: Math.ceil(v.rival.hp),
+      maxHp: v.player.maxHp, round: round().id, roundName: match.suddenDeath
+        ? '⚡ MUERTE SÚBITA' : `${round().icon} ${round().name}`,
+      clockLeftMs: match.suddenDeath
+        ? Math.max(0, match.suddenEndsAt - Date.now()) : roundLeftMs(match),
+      chargeProgress: v.chargeProgress, rivalState: v.rivalState,
+      chargeKind: v.chargeKind, rivalGuard: v.rival.guard,
+      invulnerable: !!v.invulnerable, berserk: v.berserk,
+      finished: match.finished, winner: match.winner, explain });
   }
 
   // --- Tableros ------------------------------------------------------------------
@@ -450,9 +485,9 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   }
 
   function render() {
-    root.innerHTML = `<div class="bk-game">
+    root.innerHTML = `<div class="bk-game${fusion ? ' bk-fusion' : ''}">
       <div class="bk-roundbanner" data-bk-roundbanner hidden></div>
-      <div class="bk-top">
+      ${fusion ? '' : `<div class="bk-top">
         <div class="bk-fighter bk-me">
           <span class="bk-face" aria-hidden="true">🥊</span>
           <div class="bk-bars">
@@ -479,13 +514,17 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
           <span class="bk-face" data-bk-rivalface aria-hidden="true">😤</span>
           <b class="bk-damage" data-bk-damage aria-hidden="true"></b>
         </div>
-      </div>
+      </div>`}
       <div class="bk-cooldowns" data-bk-rival-cooldowns aria-label="Habilidades del rival"></div>
       <p class="bk-banner" data-bk-banner role="status"></p>
       <div class="bk-window" data-bk-window hidden aria-label="Tiempo para activar la habilidad">
         <span aria-hidden="true">⏱</span><div class="bk-windowbar"><i data-bk-windowbar></i></div>
       </div>
       <div data-bk-board>${match.finished ? resultHtml() : boardHtml()}</div>
+      ${match.finished ? '' : `<button type="button" class="bk-berserk-btn" data-bk-berserk-btn
+        aria-label="Modo Berserker: 6 segundos pegando el doble y recibiendo el doble">
+        <i data-bk-berserk-fill></i><span data-bk-berserk-label>🩸 MODO BERSERKER</span>
+      </button>`}
       <div class="bk-cooldowns" data-bk-cooldowns aria-label="Tus habilidades"></div>
       <p class="bk-explain" data-bk-explain role="status"></p>
     </div>`;
@@ -631,6 +670,14 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   }
   function bind() {
     bindPairs(); bindCombo(); bindTranslation();
+    root.querySelector('[data-bk-berserk-btn]')?.addEventListener('click', () => {
+      const ev = activateBerserkerMode(match, Date.now());
+      if (!ev) return;
+      speak('Berserker mode', 'en');
+      tone(140, 0.35, 'sawtooth', 0.3, 720);
+      explain = '🩸 ¡MODO BERSERKER! Pegas ×2, recibes ×2 — 6…';
+      paintHud();
+    });
     root.querySelector('[data-bk-rematch]')?.addEventListener('click', () => {
       seed = Math.floor(Math.random() * 2 ** 31);
       rng = strategyRng(seed);
@@ -684,6 +731,15 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         startPairs(); needRender = true;
       }
       if (ev.kind === 'rival-heal') explain = `❤️ El rival se curó +${ev.healed}.`;
+      if (ev.kind === 'berserker-state' && ev.who === 'rival') {
+        explain = '🩸 ¡La Vecina entró en MODO BERSERKER! Pega ×2 y recibe ×2: ¡castígala o cúbrete!';
+        tone(720, 0.3, 'sawtooth', 0.26, 140);
+      }
+      if (ev.kind === 'berserker-state-end') {
+        explain = ev.who === 'player'
+          ? '🩸 Modo Berserker apagado. Cooldown 20 s.'
+          : '🩸 La Vecina salió del Modo Berserker.';
+      }
       if (ev.kind === 'rival-hit' || ev.kind === 'rival-charge-hit') {
         if (ev.kind === 'rival-charge-hit' || ev.blocked) {
           stopChargeTone();
@@ -711,6 +767,9 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     },
     // Para pruebas DOM: estado observable sin tocar internals.
     view: () => ({ round: round().id, finished: match.finished,
-      winner: match.winner, cooldowns: { ...match.cooldowns } }),
+      winner: match.winner, cooldowns: { ...match.cooldowns },
+      playerHp: Math.ceil(match.battle.player.hp),
+      rivalHp: Math.ceil(match.battle.rival.hp),
+      berserk: { ...match.battle.berserk } }),
   };
 }

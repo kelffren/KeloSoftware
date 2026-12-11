@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-berserker-boton-01",
+  "seq": 2,
+  "time": "2026-12-11T14:07:31Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "0001",
+  "branch": "agent/muse/timerush-berserker-boton-01",
+  "base": "8661509272e982010bd7735ac31107c635264921",
+  "summary": "Boton MODO BERSERKER 6s x2/x2 cooldown 20s + fusion dentro de la pantalla del duelo contra La Vecina; practica Duelo abre la fusion; Doble o Nada renombrado en practica servidor",
+  "paths": [
+    "site/academy/time-rush/strategy-engine.mjs",
+    "site/academy/time-rush/berserker-engine.mjs",
+    "site/academy/time-rush/berserker.mjs",
+    "site/academy/time-rush/berserker.css",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "src/pvp/engine.mjs",
+    "tests/pvp-berserker.test.mjs",
+    "docs/blueprints/TIMERUSH-MODO-BERSERKER.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "estado berserker en strategy-engine con techo 260 y eventos BERSERKER_STATE",
+    "IA activa el estado",
+    "asalto final renombrado, boton desactivado",
+    "fusion: shell del duelo en pvp.mjs + tablero por asaltos",
+    "practica servidor x2/x2 en puntos, PvP oficial intacto"
+  ],
+  "undone": [],
+  "tests": [
+    "node --test pvp-berserker+pvp-combat-strategy 23/23",
+    "DOM real 390x844 TODO PASS sin scroll ni errores JS"
+  ],
+  "blockers": [
+    "servidor de practica requiere Manual Deploy en Render"
+  ],
+  "related": [
+    "20261211-muse-timerush-modo-berserker-01/0002"
+  ],
+  "next": "Prueba de emocion fundador + hermana; deploy Render; PvP autoritativo tras confirmacion"
+}
