@@ -123,3 +123,12 @@
 /* ============ COFRE / RELIQUIAS ============ */
 .kcofre{width:192px;object-fit:contain}
 .kreliquia{width:128px;object-fit:contain}
+
+/* ============ v3 R6: jefes pintados, mapa NYC, tienda ============
+   Sustituir el tren/silueta CSS por <img class="kjefe">; Kelffren encima
+   abajo-derecha con sombra de contacto sobre el hueco de luz pintado. */
+.kjefe{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+.kjefe-portero{content:url(fondos/jefe-portero-silencio.webp)}
+.kjefe-bestia{content:url(fondos/jefe-bestia-subway.webp)}
+.kmapa-nyc{background:url(fondos/escena-mapa-mundo.webp) center/cover}
+.kconstelacion{background:url(fondos/escena-tablero-constelacion.webp) center/cover}

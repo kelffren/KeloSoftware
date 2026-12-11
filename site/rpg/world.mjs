@@ -8,7 +8,7 @@
 // Contrato (lo integra rpg.mjs): screenMundo(ctx).
 // ============================================================================
 
-import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual6';
+import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual7';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const TREATY_NAME = { alianza: 'Alianza', coalicion: 'Coalición', confederacion: 'Confederación' };
@@ -96,9 +96,8 @@ export async function screenMundo(ctx) {
       const initial = t.ownerName ? t.ownerName.trim().charAt(0).toUpperCase() : '';
       const medallion = t.capital
         ? icon('crown', 'k-cap-big')
-        : initial
-          ? `<span class="k-medallion" aria-hidden="true">${esc(initial)}</span>`
-          : icon(KIND_SVG[t.kind] || 'map', 'k-cell-kind');
+        : icon(KIND_SVG[t.kind] || 'map', 'k-cell-kind')
+          + (initial ? `<span class="k-owner-seal" aria-hidden="true">${esc(initial)}</span>` : '');
       const resource = ['mina_rubi', 'mina_zafiro', 'mina_esmeralda'].includes(t.kind) && !t.capital && (t.ownerClanId || frontier)
         ? `<span class="k-cell-res" aria-hidden="true">${icon(KIND_SVG[t.kind])}</span>` : '';
       const attacked = t.mine && ((t.damageByClan || []).length > 0 || t.hpPct < 70);
@@ -107,6 +106,7 @@ export async function screenMundo(ctx) {
         data-territory="${t.id}" aria-label="${esc(t.name)}${t.ownerName ? `, de ${esc(t.ownerName)}` : ', sin dueño'}${t.capital ? ', capital protegida' : ''}">
         ${medallion}${resource}
         ${frontier ? `<span class="k-cell-front" aria-hidden="true">${icon('swords')}</span>` : ''}
+        ${attacked ? `<span class="k-cell-attacked" aria-hidden="true">${icon('swords')}</span>` : ''}
         <span class="k-cell-name" aria-hidden="true">${esc(t.name)}</span>
         <span class="f6-hpbar"><i style="width:${t.hpPct}%"></i></span>
       </button>`;
@@ -317,6 +317,17 @@ export async function screenMundo(ctx) {
       zoom = Number(b.dataset.zoom) || 1;
       paint();
     }));
+    // R6: en zoom, una etiqueta que el borde recortaría no se muestra a
+    // medias; las visibles llevan el nombre completo, sin truncar.
+    requestAnimationFrame(() => {
+      const box = root.querySelector('.k-map-scroll')?.getBoundingClientRect();
+      if (!box) return;
+      root.querySelectorAll('.k-cell-name').forEach((n) => {
+        const r = n.getBoundingClientRect();
+        if (r.width && (r.left < box.left + 1 || r.right > box.right - 1
+          || r.top < box.top + 1 || r.bottom > box.bottom - 1)) n.classList.add('k-name-off');
+      });
+    });
     root.querySelectorAll('[data-war]').forEach((b) => b.addEventListener('click', async () => {
       const mode = b.dataset.war;
       const t = selected();

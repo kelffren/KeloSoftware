@@ -3,7 +3,7 @@
 // lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
 // mecánicas, contratos API ni balance; reutiliza las pestañas originales
 // como motor de navegación (los enlaces ?tab= siguen funcionando).
-import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual6';
+import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual7';
 
 const DESTS = [
   { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
@@ -122,7 +122,8 @@ dot.type = 'button'; dot.className = 'k-notice-dot'; dot.hidden = true;
 dot.setAttribute('aria-label', 'Aviso del servidor');
 dot.innerHTML = icon('warn');
 $('.rpg-top')?.insertBefore(dot, $('#goldChip'));
-function paintDot() { dot.hidden = !warn || warn.hidden; }
+function paintDot() { dot.hidden = !warn || warn.hidden;
+  document.body.classList.toggle('k-warn-on', !dot.hidden); }
 dot.addEventListener('click', () => {
   const back = document.createElement('div');
   back.className = 'k-sheet-back';
@@ -862,7 +863,9 @@ function paintHud() {
     </button>
     <div class="k-hud-mid">
       <div class="k-hud-name"><b>${escH(p.name || 'Kelffren')}</b>
-        <span>${escH(s.rankName || '')}${p.society?.royalty?.title ? ' · ' + escH(p.society.royalty.title) : ''}</span></div>
+        <span>${escH(p.society?.royalty?.title
+          ? `${(s.rankName || '').split(' ')[0]} · ${p.society.royalty.title}`.replace(/^ · /, '')
+          : (s.rankName || ''))}</span></div>
       <div class="k-hud-bar hp" role="img" aria-label="Vida de equipo ${p.totals?.life || 0}">
         <i style="width:${lifePct}%"></i>
         <em>${icon('heart')} ${p.totals?.life || 0}</em></div>
@@ -919,8 +922,8 @@ function paintBadges(notices = deriveNotices()) {
 const hotbar = document.createElement('nav');
 hotbar.className = 'k-hotbar'; hotbar.setAttribute('aria-label', 'Acciones rápidas');
 hotbar.innerHTML = [
-  ['misiones', 'target', 'Misiones'],
-  ['cronicas', 'news', 'Crónicas'], ['mapa', 'map', 'Minimapa'],
+  ['misiones', 'target', 'Diarias'],
+  ['cronicas', 'news', 'Crónica'], ['mapa', 'map', 'Mapa'],
 ].map(([id, ic, label]) =>
   `<button type="button" data-ksheet="${id}" aria-label="${label}" title="${label}">${icon(ic)}<span>${label}</span></button>`).join('')
   + `<button type="button" data-kgo="maestria" aria-label="Cofres" title="Cofres">${icon('box')}<span>Cofres</span></button>`;

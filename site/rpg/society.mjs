@@ -9,7 +9,7 @@
 // screenTops(ctx) con ctx = { screen, api, esc, speakEN, toast, goWord }
 // ===========================================================================
 
-import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual6';
+import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual7';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const GEM_SVG = { rubi: 'ruby', zafiro: 'sapphire', esmeralda: 'emerald' };
@@ -142,7 +142,7 @@ export async function screenClan(ctx) {
         <div class="f5-main"><b>${esc(r.name)}</b> <small>${esc(r.qualityName)} · ${esc(r.statName)} · poder ${r.power}</small></div>
         <div class="k-relic-stage" style="--bc:${bc}">
           <div class="k-relic-banner" aria-hidden="true"></div>
-          <div class="k-relic-art q-epico">${['espada','casco','armadura','botas'].includes(r.id)
+          <div class="k-relic-art q-epico">${['espada','casco','armadura','botas','corona'].includes(r.id)
           ? `<img class="k-relic-img" src="./assets/reliquias/reliquia-${r.id}.svg" alt="">`
           : icon(RELIC_SVG[r.id] || 'sword')}</div>
           <div class="k-relic-pedestal" aria-hidden="true"></div>
@@ -515,9 +515,34 @@ export async function screenTops(ctx) {
   const { screen, api, esc } = ctx;
   const data = await api('/rpg-api/rankings');
   const tables = Object.values(data.rankings).map((t, ti) => {
+    const FACES = [
+      ['#F2C894', '#3A2410', '#5B2A86'], ['#C98A5E', '#120C28', '#12805C'],
+      ['#F7D7B0', '#7A4A22', '#2B5EA8'], ['#A96B42', '#0A0F24', '#8E1E3C']];
+    const faceSVG = (name, pos) => {
+      let h = 0; for (const ch of String(name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const [skin, hair, cloth] = FACES[h % FACES.length];
+      return `<span class="k-face" aria-hidden="true"><svg viewBox="0 0 64 64">
+        <rect width="64" height="64" fill="#16224E"/>
+        <circle cx="32" cy="30" r="27" fill="#FFD98A" opacity=".16"/>
+        ${h % 2 ? `<path d="M15 24c-2 14 0 26 5 36h6c-4-12-5-24-3-36Z M49 24c2 14 0 26-5 36h-6c4-12 5-24 3-36Z" fill="${hair}"/>` : ''}
+        <path d="M6 64c2-14 12-20 26-20s24 6 26 20Z" fill="${cloth}"/>
+        <path d="M26 46h12l-6 8Z" fill="#FFF3D0" opacity=".85"/>
+        <rect x="27" y="38" width="10" height="9" rx="3" fill="${skin}"/>
+        <circle cx="16.5" cy="30" r="3.4" fill="${skin}"/><circle cx="47.5" cy="30" r="3.4" fill="${skin}"/>
+        <ellipse cx="32" cy="29" rx="15.5" ry="16.5" fill="${skin}"/>
+        <path d="M16.5 27a15.5 16 0 0 1 31 0c-1-8-6-12-10-13-5 3-12 3-17 0-2.4 3-3.6 7-4 13Z" fill="${hair}"/>
+        <path d="M22 28.4c1.6-1 3.4-1 5 0M37 28.4c1.6-1 3.4-1 5 0" fill="none" stroke="${hair}" stroke-width="1.9" stroke-linecap="round"/>
+        <ellipse cx="24.6" cy="31.4" rx="2.5" ry="2.9" fill="#FFF"/><ellipse cx="39.4" cy="31.4" rx="2.5" ry="2.9" fill="#FFF"/>
+        <circle cx="24.6" cy="31.8" r="1.45" fill="#14102A"/><circle cx="39.4" cy="31.8" r="1.45" fill="#14102A"/>
+        <path d="M32 33.4l-1.4 3.4h2.6" fill="none" stroke="#00000055" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="21" cy="37" r="2.6" fill="#E5484D" opacity=".28"/><circle cx="43" cy="37" r="2.6" fill="#E5484D" opacity=".28"/>
+        <path d="M26.4 40.4c3.2 2.8 8 2.8 11.2 0" fill="none" stroke="#14102A" stroke-width="2.3" stroke-linecap="round"/>
+        ${pos === 1 ? '<path d="M20 12l3-7 6 6 3-8 3 8 6-6 3 7Z" fill="#F5B544" stroke="#7A4E0C" stroke-width="1.6" stroke-linejoin="round"/>' : ''}
+      </svg></span>`;
+    };
     const podium = t.top.length >= 3 ? `<div class="k-podium">
       ${[[t.top[1], 2, 'medal-silver'], [t.top[0], 1, 'medal-gold'], [t.top[2], 3, 'medal-bronze']]
-        .map(([r, pos, ic]) => `<div class="k-pod p${pos}"><span class="k-avatar-init" aria-hidden="true">${esc((r.name || '?').trim().charAt(0).toUpperCase())}</span>${icon(ic)}
+        .map(([r, pos, ic]) => `<div class="k-pod p${pos}">${faceSVG(r.name, pos)}${icon(ic)}
           <div class="k-pos">#${pos}</div><b>${esc(r.name)}</b>
           ${r.title ? `<small>${esc(r.title)}</small>` : ''}<small>${r.value}</small></div>`).join('')}
     </div>` : '';

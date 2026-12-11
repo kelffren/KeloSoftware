@@ -6,13 +6,13 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=visual6';
-import { screenJefes } from './boss-ui.mjs?v=visual6';
-import { screenEquipo } from './coop-ui.mjs?v=visual6';
-import { screenMercado } from './market.mjs?v=visual6';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual6';
-import { screenMundo } from './world.mjs?v=visual6';
-import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual6';
+import { screenTablero } from './board.mjs?v=visual7';
+import { screenJefes } from './boss-ui.mjs?v=visual7';
+import { screenEquipo } from './coop-ui.mjs?v=visual7';
+import { screenMercado } from './market.mjs?v=visual7';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual7';
+import { screenMundo } from './world.mjs?v=visual7';
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual7';
 window.__keloIcons={icon,chestSVG,skylineSVG};
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
@@ -230,7 +230,9 @@ function screenForja() {
       const [type, q] = key.split(':');
       return `<button type="button" class="q-${q}${key === forgeStoneKey ? ' on' : ''}" data-stone-pick="${key}"
         aria-pressed="${key === forgeStoneKey}">
-        ${icon(STONE_ICON[type] || 'stone-star')}<span>${esc(config?.stones?.typeNames?.[type] || type).replace('Piedra de ', '')}</span>
+        ${type === 'vida'
+          ? `<img class="k-stone-art" src="./assets/iconos/piedra-vida-${q.replace('_', '-')}.svg" alt="" loading="lazy">`
+          : icon(STONE_ICON[type] || 'stone-star')}<span>${esc(config?.stones?.typeNames?.[type] || type).replace('Piedra de ', '')}</span>
         <span>${esc(config?.qualityNames?.[q] || q)} · ×${n}</span></button>`;
     }).join('') : '<p class="rpg-hint">Sin piedras: gana cofres en tus lecciones o compra en la tienda.</p>'}</div>
     <button type="button" class="rpg-btn" data-action="forge" ${stones.length ? '' : 'disabled'}>${icon('hammer')} FORJAR</button>
@@ -264,8 +266,13 @@ function screenTienda() {
       const price = config.stones.prices[type][quality];
       const have = profile.stones[key] || 0;
       const afford = profile.gold >= price;
+      const qIdx = config.stones.qualities.indexOf(quality);
       rows.push(`<div class="rpg-shoprow q-${quality}">
-        ${icon(STONE_ICON[type] || 'stone-star')}
+        ${type === 'vida'
+          ? `<img class="k-stone-art" src="./assets/iconos/piedra-vida-${quality.replace('_', '-')}.svg" alt="" loading="lazy">`
+          : icon(STONE_ICON[type] || 'stone-star')}
+        <span class="k-qpips" aria-hidden="true">${config.stones.qualities.map((_, i) =>
+          `<i class="${i <= qIdx ? '' : 'off'}"></i>`).join('')}</span>
         <span style="flex:1;min-width:0"><b>${esc(config.stones.typeNames[type])}</b><br>
         <small style="color:var(--mut)">${esc(config.qualityNames[quality])} · tienes ${have}</small>
         ${afford ? `<br><span class="k-afford ok">Te alcanza</span>` : `<br><span class="k-afford no">Te faltan ${price - profile.gold}</span>`}</span>

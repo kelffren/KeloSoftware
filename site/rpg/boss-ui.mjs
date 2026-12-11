@@ -14,7 +14,7 @@
 // cada temporizador comprueba que la pantalla sigue viva antes de actuar.
 // ============================================================================
 
-import { icon, bossSVG } from './icons.mjs?v=visual6';
+import { icon, bossSVG } from './icons.mjs?v=visual7';
 
 const BOSS_KIND = (b) => {
   const n = `${b?.name || ''} ${b?.icon || ''}`.toLowerCase();
@@ -25,6 +25,16 @@ const BOSS_KIND = (b) => {
   if (n.includes('casero') || n.includes('🏠')) return 'casero';
   if (n.includes('tormenta') || n.includes('🌨')) return 'tormenta';
   return 'generico';
+};
+
+// R6: arte pintado del artista para Bestia y Portero; los otros 4 jefes
+// conservan su escena SVG sobre la mazmorra (declarado en el manifiesto).
+const BOSS_PAINTED = { subway: 'kjefe-bestia', portero: 'kjefe-portero' };
+const bossArt = (b) => {
+  const kind = BOSS_KIND(b);
+  return BOSS_PAINTED[kind]
+    ? `<img class="kjefe ${BOSS_PAINTED[kind]} k-boss-art" alt="" aria-hidden="true">`
+    : bossSVG(kind);
 };
 
 const QTE_META = {
@@ -202,7 +212,7 @@ export async function screenJefes(ctx) {
       const threat = Math.max(1, Math.min(5, Math.round(num(b.hp) / 320)));
       return `
       <section class="rpg-card f2-boss-card">
-        ${bossSVG(BOSS_KIND(b))}
+        ${bossArt(b)}
         <div class="f2-boss-body">
           <h3>${esc(b.name || 'Jefe')}</h3>
           ${b.desc ? `<p class="rpg-hint" style="margin:2px 0 0">${esc(b.desc)}</p>` : ''}
@@ -310,7 +320,7 @@ export async function screenJefes(ctx) {
       <section class="rpg-card f2-arena">
         <div class="k-arena-stage">
           <div class="f2-boss-icon${animate ? ` f2-${animate}` : ''}" id="f2BossIcon" role="img"
-            aria-label="Jefe ${esc(boss.name || '')}">${bossSVG(BOSS_KIND(boss))}</div>
+            aria-label="Jefe ${esc(boss.name || '')}">${bossArt(boss)}</div>
           <div class="k-arena-shadow" aria-hidden="true"></div>
           <div class="k-arena-hero"><img class="k-vs-hero" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="Kelffren, tú">
             <b>Tú</b></div>
