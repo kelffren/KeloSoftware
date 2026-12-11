@@ -72,6 +72,38 @@ Acierto = golpe y siguiente palabra inmediata; el error revela la
 correcta, la lee en voz alta y avanza igual: ráfaga sin espera. Una
 pregunta vieja (toque rezagado) es inválida y jamás daña.
 
+## Audio táctil: todo toque suena en inglés (2026-12-11)
+
+Orden del fundador tras probar en iPhone («a veces hay voces que no
+suenan»): **cada toque sobre tarjeta/palabra/opción/misión reproduce al
+instante su sonido EN INGLÉS**, acierte, falle, deseleccione o cambie de
+misión, en las 3 mecánicas, Choque y Combat Lab.
+
+- Causa raíz: el tablero solo sonaba en la tarjeta de escucha y el botón
+  🔊; tocar tarjetas/fichas/opciones no tenía handler de audio y lo único
+  que sonaba era la lectura de la respuesta correcta tras la red, que
+  además cancelaba lo anterior. Sin precarga ni fallback: fallo = silencio.
+- Motor táctil único en `combat.mjs` (cliente, sin tocar servidor):
+  sonido en `pointerdown`, desbloqueo iOS con cualquier gesto de la
+  página, precarga de clips del tablero visible, último toque manda
+  (interrumpe limpio, sin AbortError mudo), clip real de `kelo-audio` si
+  existe y **fallback TTS en-US en el mismo gesto** si el clip falla o no
+  hay clip (pasados/sinónimos/frases). Si el equipo no da voz, aviso
+  visible: jamás silencio sin explicación.
+- El equivalente inglés de tarjetas ES/opciones/misiones se resuelve con
+  un índice local ES→EN+clip construido del contenido público ya servido
+  (`combat-content.json`): la vista del servidor sigue sin llevar
+  respuestas. Cobertura: 100% de elementos (5.343 en 60 semillas × todas
+  las mecánicas), ~67% clip real / 33% TTS.
+- Prompt de Translation Strike tocable y suena al aparecer si ya hubo
+  gesto; tarjetas muertas (`aria-disabled`) suenan aunque no accionen.
+- Pruebas: DOM real Chromium 390×844 con toques táctiles contando
+  reproducciones **45/45** (12 tarjetas Pairs EN/ES, deseleccionar,
+  2 misiones + 12 fichas Combo, prompt/🔊/6 opciones Translation, Choque,
+  ráfaga 12=12, clip caído→TTS, sin voz→aviso, Lab, sin scroll/errores);
+  `tests/pvp-combat-audio` cobertura + suite relacionada 58/58.
+  Cache-bust `combat5`. Solo cliente: Pages basta, sin deploy Render.
+
 ## Daño y balance (simulado, no a ojo)
 
 Proporciones V4 (pareja 80 · traducción 65 · palabra 45 · remate 170 ·
@@ -142,7 +174,8 @@ filtra respuestas (sin `pairId/isCorrect/item/audio` real).
   capabilities anuncia `combat: 2` y se juega la rotación fase 2 con el
   cliente nuevo (aviso en la tarjeta). Tras desplegar debe anunciar
   `combat: 3`.
-- Prueba física iPhone con dos teléfonos (sensación, ráfagas, audio).
+- Prueba física iPhone con dos teléfonos (sensación, ráfagas, audio
+  táctil: que cada toque suene en inglés en el equipo real).
 - Calibrar perfiles de balance con telemetría real cuando exista.
 - Fase 3 adaptativa (director según dominio) sigue pendiente de diseño.
 
