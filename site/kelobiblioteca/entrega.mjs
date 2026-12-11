@@ -72,7 +72,7 @@ const ICONS = {
 /* ---------- estilos propios (prefijo .ent-) ---------- */
 const style = document.createElement('style');
 style.textContent = `
-/* kelo-library-editorial-2 · Pantalla de entrega editorial profesional.
+/* kelo-library-editorial-3 · Pantalla de entrega editorial profesional.
    Sistema del fundador (2026-12-11): Apple Books + Stripe + iOS, identidad
    KELO propia. Variables centralizadas; si un color cambia, cambia aquí.
    Sin animaciones infinitas: entrada 250ms, pulsar 0.98, estados 200ms. */
@@ -146,10 +146,12 @@ style.textContent = `
  color:var(--ent-secondary);border:1px solid transparent}
 .ent-secondary-btn .ent-btn-chev{color:var(--ent-secondary)}
 .ent-secondary-btn[aria-disabled="true"]{cursor:default}
-/* Editorial-2 (orden del fundador 06:28 ET): al volver de WhatsApp la
-   descarga es LA protagonista — más alta, marcada con anillo de completado
-   e insignia — y la comunidad baja a secundaria blanca. Un solo pulso
-   suave al aparecer; nada infinito, sin neón. */
+/* Editorial-2/3 (órdenes del fundador 06:28 y 06:32 ET): al volver de
+   WhatsApp la descarga es LA protagonista — más alta, marcada con anillo
+   de completado e insignia — y la comunidad baja a secundaria blanca.
+   El marcado es un LATIDO de corazón en bucle (doble golpe tum-tum con
+   pausa): excepción ordenada por él a no-animaciones-infinitas, solo
+   para este botón en estado disponible y sin tocar. Sin neón. */
 .ent-primary.demoted{height:52px;background:var(--ent-surface);color:var(--ent-green);
  border-color:var(--ent-border)}
 .ent-primary.demoted:hover{background:#F1F0EC;border-color:var(--ent-border)}
@@ -162,8 +164,17 @@ style.textContent = `
  box-shadow:0 0 0 2px var(--ent-bg),0 0 0 4px var(--ent-done)}
 .ent-secondary-btn.ready:hover{background:var(--ent-green-hover)}
 .ent-secondary-btn.ready .ent-btn-chev{color:rgba(255,255,255,.75)}
-@keyframes ent-ready-pulse{0%{transform:scale(1)}45%{transform:scale(1.015)}100%{transform:scale(1)}}
-.ent-secondary-btn.ready.ent-pulse{animation:ent-ready-pulse .25s ease-out 1}
+/* Latido: tum (1.03) · tum (1.02) · pausa. Ciclo 1.8s, transform-origin
+   center, sin desplazar layout. La sombra verde acompaña muy suave. */
+@keyframes ent-heartbeat{
+ 0%,24%,48%,100%{transform:scale(1);
+  box-shadow:0 0 0 2px var(--ent-bg),0 0 0 4px var(--ent-done),0 6px 16px rgba(23,76,57,.14)}
+ 12%{transform:scale(1.03);
+  box-shadow:0 0 0 2px var(--ent-bg),0 0 0 4px var(--ent-done),0 12px 26px rgba(23,76,57,.26)}
+ 36%{transform:scale(1.02);
+  box-shadow:0 0 0 2px var(--ent-bg),0 0 0 4px var(--ent-done),0 10px 22px rgba(23,76,57,.21)}}
+.ent-secondary-btn.ready.ent-heartbeat{transform-origin:center;
+ animation:ent-heartbeat 1.8s ease-in-out infinite}
 .ent-hint{min-height:20px;margin:8px 0 0;text-align:center;font-size:13px;
  color:var(--ent-green);opacity:0;transition:opacity .2s ease}
 .ent-hint.show{opacity:1}
@@ -200,7 +211,7 @@ style.textContent = `
 @media(prefers-reduced-motion:reduce){
  .confirm.show{animation:none}.ent-spinner{animation:none}
  .ent-primary,.ent-secondary-btn,.ent-hint,.ent-connector,.ent-stage-dot{transition:none}
- .ent-secondary-btn.ready.ent-pulse{animation:none}}`;
+ .ent-secondary-btn.ready.ent-heartbeat{animation:none}}`;
 document.head.append(style);
 
 /* ---------- formulario según el libro elegido ---------- */
@@ -347,9 +358,10 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
       if (waNote) waNote.style.display = 'none';
       if (subtitle) subtitle.textContent =
         'Tu acceso está listo. Descarga tu ejemplar gratuito.';
-      const pulse = !readyAnnounced;
+      // El latido vive mientras la descarga espera sin tocar; al iniciar
+      // la descarga el repintado ya no lo incluye y queda quieto.
       gate.innerHTML = `<p class="ent-ready-badge">${ICONS.check} Listo para descargar</p>
-        <a class="ent-secondary-btn ready${pulse ? ' ent-pulse' : ''}" id="entDownload"
+        <a class="ent-secondary-btn ready${downloadStarted ? '' : ' ent-heartbeat'}" id="entDownload"
           href="${esc(downloadUrl)}" download>
           <span class="ent-btn-icon">${ICONS.download}</span>
           <span class="ent-btn-label">${downloadStarted ? 'Descarga iniciada' : 'Descargar mi libro'}</span>
@@ -400,6 +412,7 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     }
     if (e.target.closest('#entDownload') && !downloadStarted) {
       downloadStarted = true;
+      e.target.closest('#entDownload').classList.remove('ent-heartbeat'); // el latido se detiene al tocar
       setTimeout(paintGate, 400); // deja que la descarga arranque antes de repintar
     }
   });

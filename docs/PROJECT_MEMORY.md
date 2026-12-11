@@ -819,6 +819,11 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Próximo paso: merge PR #238, verificar Pages y veredicto del fundador en iPhone.
 
 
+## 2026-12-11 — KELO Library editorial-3: latido en la descarga (Muse)
+- Precisión del fundador 06:32 ET, una palabra: «latido». El marcado de «Descargar mi libro» al volver de WhatsApp es un latido de corazón en bucle, no un pulso único: doble golpe tum-tum (escala 1.03 y 1.02) con pausa, ciclo 1.8s, sombra verde muy suave sin neón, transform-origin center, sin desplazar layout. Excepción ordenada por él a la regla de no animaciones infinitas, solo para este botón en estado disponible y sin tocar; se detiene al tocarlo/iniciar la descarga y con `prefers-reduced-motion` queda el marcado estático (anillo + insignia). El resto de la pantalla sigue editorial y quieta; la comunidad secundaria no late.
+- Marcador `kelo-library-editorial-3` e import `?v=editorial3` suben juntos. Prueba: `node --check` PASS, captura Chromium 390 disponible revisada.
+- Próximo paso: merge, verificar Pages editorial-3 y veredicto del fundador con enlace `?v=editorial3`.
+
 ## 2026-12-11 — KELO Library editorial-2: descarga protagonista al volver (Muse)
 - Orden del fundador 06:28 ET con captura de su iPhone: en estado disponible «Volver a la comunidad» y «Descargar mi libro» eran dos botones verdes idénticos compitiendo, el subtítulo seguía pidiendo unirse y el CTA fijo «Quiero mi libro gratis» quedaba pegado abajo.
 - Corrección de caché previa: PR #255 (merge `5f3a048`) versionó el import a `./entrega.mjs?v=editorial1`; causa raíz de que no viera el rediseño.
