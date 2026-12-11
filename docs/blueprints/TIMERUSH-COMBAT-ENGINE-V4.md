@@ -312,3 +312,46 @@ la primera palabra selecciona habilidad y la secundaria activa su efecto».
 - Motor determinista por semilla (`strategy-engine.mjs`), listo para PvP
   autoritativo futuro. Solo Lab: PvP oficial y base oficial intactos, sin
   deploy en Render. Pendiente veredicto de emoción del fundador (+ hermana).
+
+## Símbolo solo en inglés + Berserker + cooldowns (2026-12-11, combat12)
+
+Ajustes del fundador 07:45 y 07:47 ET sobre la habilidad por primera
+palabra:
+
+- **Sin pista de pareja**: el símbolo/marco de habilidad va SOLO en la
+  tarjeta en inglés; la traducción va neutra. La pareja se encuentra
+  sabiendo inglés, no por el símbolo. Empezar por el inglés elige la
+  habilidad y completar con la traducción la activa; empezar por la
+  traducción completa con **golpe básico** sin habilidad (la pantalla lo
+  dice sin castigar). Empuja a mirar primero el inglés.
+- **Solo 4 habilidades**: 🛡 Escudo (**invulnerable** al siguiente ataque
+  rival completo — básico, crítico, berserker o el golpe grande cargado:
+  daño 0, «🛡 ¡BLOQUEADO!», burbuja visible hasta que bloquea; no se
+  acumula y caduca tras 5 golpes tuyos si no te atacan; agrieta además la
+  guardia rival. Orden del fundador 07:53: «ahí sí hay PvP ya») ·
+  ❤️ Curar (+60) · 💥 Crítico (×2,6, sin coste) · 🩸 **Berserker** (nueva;
+  sale 🔥 Quema). Berserker: sacrificas **8% de tu vida máxima (80/1000)**
+  por el ataque más fuerte del juego (factor ×3,8, techo propio 175,
+  atraviesa la guardia sin partirse a la mitad). Con poca vida el coste se
+  ajusta a la mitad de la que te queda; nunca te mata (mínimo 1 HP). Se ve
+  el sacrificio: tu barra parpadea en rojo y anuncia «🩸 ¡BERSERKER! −80 de
+  tu vida, golpe brutal −141» (ejemplo contra guardia; el crítico en la
+  misma situación pega 48, y en ventana abierta 115 contra 175).
+- **Cooldown por habilidad** (diseño final del fundador 07:51): al empezar
+  están las 4 en el tablero y el resto son parejas BÁSICAS (golpe básico
+  siempre disponible). Al usar una habilidad desaparece y vuelve tras N
+  combinaciones completadas: 🩸 Berserker 3 · 💥 Crítico 3 · 🛡 Escudo 3
+  (por su fuerza) · ❤️ Curar 2. Cada combinación descuenta 1 a
+  todos los cooldowns; al llegar a 0 reaparece sobre una pareja básica con
+  anuncio («🩸 ¡Berserker listo!»). Fallarla o empezarla por la traducción
+  cuenta como usada. Fila pequeña de símbolos encendidos (lista) o
+  apagados con puntitos de combinaciones que faltan.
+- **Balance** (simulación espejo 1.000 batallas/política, skills
+  0,85/1/1,12): la política «siempre Berserker» gana 0,6–3,0% contra
+  equilibrado — tentador para cerrar o atravesar guardia, suicida como
+  motor. Ninguna política pura pasa del 55% contra equilibrado. Con la
+  cooldowns, Berserker/Crítico/Escudo son como máximo 1 de cada 4 golpes
+  y Curar 1 de cada 3. En PvP real el servidor autoritativo decidirá el
+  orden de eventos: escudo activo antes del impacto = bloqueado.
+- Solo Lab, cliente, sin deploy en Render; PvP oficial y base oficial
+  intactos. Pendiente veredicto de emoción del fundador (+ hermana).

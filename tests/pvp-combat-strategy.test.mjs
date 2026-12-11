@@ -85,7 +85,7 @@ test('determinismo: misma semilla, misma batalla', () => {
 test('balance: ninguna política pura domina >55% vs equilibrado', () => {
   for (const skill of [0.85, 1, 1.12]) {
     const matrix = simulateStrategyMatrix({ battles: 1000, skill });
-    for (const policy of ['fast', 'heavy', 'breaker', 'random', 'synergy', 'counter']) {
+    for (const policy of ['fast', 'heavy', 'breaker', 'berserker', 'random', 'synergy', 'counter']) {
       assert.ok(matrix[policy].vsBalancedWinPct <= 55,
         `${policy} skill ${skill}: ${matrix[policy].vsBalancedWinPct}%`);
     }
@@ -132,12 +132,12 @@ test('IA adaptativa: si siempre vas rápido, el rival se guarda y lo telegrafía
   assert.match(s.adaptLabel, /leyó tu ritmo/);
 });
 
-test('habilidad por primera palabra: 🛡 escudo propio absorbe, ❤️ cura, 🔥 quema', () => {
+test('habilidad por primera palabra: 🛡 invulnerable, ❤️ cura, 🩸 berserker sacrifica vida', async () => {
   const s = createStrategyBattle({ seed: 7 });
-  assert.equal(s.player.guard, 0, 'tu escudo no viene de serie: se gana con 🛡');
+  assert.equal(s.player.invulnerable, false, 'no vienes invulnerable: se gana con 🛡');
   const sh = applyStrategyHit(s, { base: 30, type: 'breaker', now: 1000 });
-  assert.equal(sh.shieldGained, 45);
-  assert.equal(s.player.guard, 45);
+  assert.equal(sh.shieldUp, true);
+  assert.equal(s.player.invulnerable, true);
   assert.ok(sh.guardDamage > 0, 'el escudazo también agrieta el escudo rival');
   s.player.hp = 500;
   const heal = applyStrategyHit(s, { base: 30, type: 'heal', now: 2000 });
@@ -145,17 +145,53 @@ test('habilidad por primera palabra: 🛡 escudo propio absorbe, ❤️ cura, �
   assert.equal(s.player.hp, 560);
   const crit = applyStrategyHit(s, { base: 30, type: 'heavy', now: 3000 });
   assert.ok(crit.damage >= 60, '💥 crítico pega grande');
-  applyStrategyHit(s, { base: 30, type: 'burn', now: 4000 });
-  const hpBefore = s.rival.hp;
-  tickStrategy(s, 6000); tickStrategy(s, 8000);
-  assert.ok(s.rival.hp < hpBefore, '🔥 quema hace daño en el tiempo');
-  // El escudo absorbe el golpe rival punto por punto.
+  // 🩸 Berserker: -8% de vida máxima (80) por el golpe más fuerte,
+  // claramente por encima del crítico en las mismas condiciones.
+  const { berserkerCost } = await import('../site/academy/time-rush/strategy-engine.mjs');
+  assert.equal(berserkerCost(1000, 1000), 80);
+  assert.equal(berserkerCost(100, 1000), 50, 'con poca vida el coste se ajusta');
+  assert.equal(berserkerCost(2, 1000), 1, 'nunca te mata');
+  const sB = createStrategyBattle({ seed: 7 });
+  sB.rival.guard = 0; sB.guardBrokenUntil = 999999;
+  const critOpen = applyStrategyHit(sB, { base: 30, type: 'heavy', responseMs: 1700, now: 1000 });
+  const sB2 = createStrategyBattle({ seed: 7 });
+  sB2.rival.guard = 0; sB2.guardBrokenUntil = 999999;
+  const berserk = applyStrategyHit(sB2, { base: 30, type: 'berserker', responseMs: 1700, now: 1000 });
+  assert.equal(berserk.selfDamage, 80);
+  assert.equal(sB2.player.hp, 920);
+  assert.ok(berserk.damage > critOpen.damage,
+    `🩸 ${berserk.damage} > 💥 ${critOpen.damage}`);
+  // Atraviesa la guardia: no se parte a la mitad como el crítico.
+  const sG = createStrategyBattle({ seed: 7 });
+  const berserkGuard = applyStrategyHit(sG, { base: 30, type: 'berserker', responseMs: 1700, now: 1000 });
+  assert.equal(berserkGuard.breakdown.tactical, 1, '🩸 atraviesa la guardia');
+  assert.ok(berserkGuard.damage > 100, 'contra guardia sigue brutal');
+  // Con 30 HP el sacrificio se ajusta y quedas vivo.
+  const sLow = createStrategyBattle({ seed: 7 });
+  sLow.player.hp = 30;
+  const low = applyStrategyHit(sLow, { base: 30, type: 'berserker', now: 1000 });
+  assert.equal(low.selfDamage, 15);
+  assert.equal(sLow.player.hp, 15);
+  // 🛡 INVULNERABLE: el golpe grande cargado entero se anula (daño 0).
   const s2 = createStrategyBattle({ seed: 11 });
   applyStrategyHit(s2, { base: 30, type: 'breaker', now: 1000 });
   s2.rivalState = 'charging'; s2.chargeEndsAt = 2000;
   const events = tickStrategy(s2, 2000);
   const hitEv = events.find((e) => e.kind === 'rival-charge-hit');
-  assert.ok(hitEv.absorbed > 0, 'escudo absorbe parte del remate');
-  assert.equal(s2.player.hp, 1000 - hitEv.damage);
-  assert.ok(hitEv.damage < 92, 'con escudo entra menos que el remate entero');
+  assert.equal(hitEv.blocked, true);
+  assert.equal(hitEv.damage, 0, 'invulnerable: daño 0');
+  assert.equal(hitEv.absorbed, 92, 'bloqueó el remate entero');
+  assert.equal(s2.player.hp, 1000);
+  assert.equal(s2.player.invulnerable, false, 'la burbuja se consume al bloquear');
+  // No se acumula y caduca tras 5 golpes tuyos sin que te ataquen.
+  const s3 = createStrategyBattle({ seed: 11 });
+  applyStrategyHit(s3, { base: 30, type: 'breaker', now: 1000 });
+  const again = applyStrategyHit(s3, { base: 30, type: 'breaker', now: 2000 });
+  assert.equal(again.shieldAlready, true, 'reactivar no acumula');
+  let expired = null;
+  for (let i = 0; i < 5; i++) {
+    expired = applyStrategyHit(s3, { base: 30, type: 'normal', now: 3000 + i * 1000 });
+  }
+  assert.equal(expired.shieldExpired, true);
+  assert.equal(s3.player.invulnerable, false, 'caducó tras 5 golpes tuyos');
 });

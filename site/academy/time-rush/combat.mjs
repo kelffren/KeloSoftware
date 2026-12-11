@@ -22,7 +22,7 @@ import { mountNavigationWheel } from '../navigation-wheel.mjs';
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
   forceMechanic, LAB_MECHANICS,
-} from './combat-engine.mjs?v=combat11';
+} from './combat-engine.mjs?v=combat12';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -91,7 +91,7 @@ function ensureSpeakIndex(content) {
   if (content) { speakIndex = buildSpeakIndex(content); return Promise.resolve(speakIndex); }
   if (speakIndex) return Promise.resolve(speakIndex);
   if (!speakIndexPromise && typeof fetch === 'function' && typeof window !== 'undefined') {
-    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat11', import.meta.url))
+    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat12', import.meta.url))
       .then((r) => r.json())
       .then((data) => { speakIndex = buildSpeakIndex(data); return speakIndex; })
       .catch(() => { speakIndexPromise = null; return null; });
@@ -823,7 +823,7 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
       root.querySelector('.cb-lab')?.classList.add('cb-lab-strategy');
       $('[data-lab-events]').innerHTML = '';
       const expId = chosen;
-      import('./experiments.mjs?v=combat11').then(({ mountExperiment }) => {
+      import('./experiments.mjs?v=combat12').then(({ mountExperiment }) => {
         if (chosen !== expId) return;
         strategyHandle = mountExperiment($('[data-lab-board]'), expId, {
           corpus,
@@ -839,7 +839,7 @@ export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null }
       strategyHandle?.destroy();
       root.querySelector('.cb-lab')?.classList.add('cb-lab-strategy');
       $('[data-lab-events]').innerHTML = '';
-      import('./strategy.mjs?v=combat11').then(({ mountStrategyLab }) => {
+      import('./strategy.mjs?v=combat12').then(({ mountStrategyLab }) => {
         if (chosen !== 'exp-batalla-natural') return;
         strategyHandle = mountStrategyLab($('[data-lab-board]'), {
           corpus,

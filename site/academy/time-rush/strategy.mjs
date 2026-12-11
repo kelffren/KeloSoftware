@@ -7,31 +7,44 @@
 // grande se ve venir y lo interrumpes acertando; si falla queda expuesto;
 // si vas perdiendo ardes y tus golpes pesan más. Velocidad primero: ninguna
 // tarjeta lleva números. HABILIDAD POR PRIMERA PALABRA (idea del fundador
-// 2026-12-11 07:31): cada pareja lleva su habilidad en el marco — 🛡 Escudo
-// (te cubres y agrietas el suyo), ❤️ Curar, 💥 Crítico, 🔥 Quema — tocar la
-// primera palabra la elige («¡Escudo elegido! Completa la pareja») y la
-// segunda la activa. SIN guía que revele la respuesta: «si me lo subrayas
-// ya sé la respuesta correcta». El daño se siente al golpear.
+// 2026-12-11 07:31, ajuste 07:45): el símbolo va SOLO en la tarjeta en
+// inglés — la traducción neutra, sin pista de pareja. Empezar por el inglés
+// elige la habilidad («¡Escudo elegido! Completa la pareja») y completar
+// con la traducción la activa; empezar por la traducción = golpe normal
+// sin habilidad. Solo 4: 🛡 Escudo, ❤️ Curar, 💥 Crítico, 🩸 Berserker
+// (sacrificas vida por el golpe más fuerte). COOLDOWN POR HABILIDAD
+// (diseño final del fundador 07:51): al empezar están las 4 en el tablero
+// y el resto son parejas BÁSICAS (golpe básico siempre disponible). Al
+// usar una habilidad desaparece y vuelve tras N combinaciones completadas
+// (🩸 Berserker 3 · 💥 Crítico 3 · 🛡 Escudo 3 · ❤️ Curar 2), anunciada
+// («🩸 ¡Berserker listo!»). Fallarla o empezarla por la traducción cuenta
+// como usada. Fila de símbolos encendidos/apagados con puntitos: el
+// estado se ve de un vistazo, sin leer números.
+// SIN guía que revele la respuesta. El daño se siente al golpear.
 // Solo Lab: la rotación PvP oficial no cambia.
 // ============================================================================
 import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
-  strategyView, strategyRng,
-} from './strategy-engine.mjs?v=combat11';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat11';
+  strategyView, strategyRng, berserkerCost,
+} from './strategy-engine.mjs?v=combat12';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat12';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
 }[c]));
-// 6 parejas = 4 habilidades siempre vivas (elección real) + 2 que rotan
-// entre ofensiva y defensiva. Marco de color + icono en esquina, sin números.
+// Tablero de 6 parejas: las habilidades listas (cooldown 0) + básicas hasta
+// completar. El marco + icono va SOLO en la tarjeta en inglés de cada
+// pareja con habilidad; todo lo demás neutro, sin pista de pareja.
 const ABILITIES = {
   breaker: { icon: '🛡', name: 'Escudo', cls: 'shield' },
   heal: { icon: '❤️', name: 'Curar', cls: 'heal' },
   heavy: { icon: '💥', name: 'Crítico', cls: 'crit' },
-  burn: { icon: '🔥', name: 'Quema', cls: 'burn' },
+  berserker: { icon: '🩸', name: 'Berserker', cls: 'berserker' },
 };
-const PAIR_TYPES = ['breaker', 'heal', 'heavy', 'burn', 'heavy', 'heal'];
+const ABILITY_ROTATION = ['breaker', 'heal', 'heavy', 'berserker'];
+// Cooldown en combinaciones completadas (fundador: Berserker 3, Curar 2;
+// Escudo 3 por su fuerza (invulnerable) y Crítico 3).
+const COOLDOWNS = { breaker: 3, heal: 2, heavy: 3, berserker: 3 };
 
 export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {}) {
   const index = buildSpeakIndex(corpus);
@@ -55,6 +68,9 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
   let ghostHp = battle.rival.hp;
   let lastExplain = '';
   let abilityBanner = '';
+  let berserkFlashUntil = 0;
+  // Cooldowns por habilidad, en combinaciones que faltan (0 = lista).
+  let cooldowns = { breaker: 0, heal: 0, heavy: 0, berserker: 0 };
   let audioCtx = null;
 
   const pick = (list) => list[Math.floor(rng() * list.length)];
@@ -121,7 +137,10 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
   }
   function startPairs() {
     const used = new Set(); pairBoard = [];
-    for (const type of shuffle(PAIR_TYPES)) pairBoard.push(...newPair(type, used));
+    const ready = ABILITY_ROTATION.filter((t) => cooldowns[t] === 0);
+    const types = shuffle([...ready,
+      ...Array.from({ length: 6 - ready.length }, () => 'basic')]);
+    for (const type of types) pairBoard.push(...newPair(type, used));
     pairBoard = shuffle(pairBoard);
     selected = null; objectiveSince = performance.now();
   }
@@ -196,15 +215,21 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     onEvent?.({ type: 'COMBAT_HIT', mechanic: 'StrategyLab', damage: event.damage, combo: event.combo });
     feelImpact(event);
     lastExplain = event.interrupted ? '💥 ¡Le paraste el golpe grande!'
-      : event.type === 'breaker' && event.guardBroken ? '🛡 ¡Escudo arriba y le rompiste el suyo!'
-        : event.type === 'breaker' ? '🛡 ¡Escudo arriba! Su próximo golpe choca contigo'
+      : event.type === 'breaker' && event.shieldAlready
+        ? '🛡 Ya eras invulnerable: no se acumula, burbuja renovada'
+        : event.type === 'breaker' && event.guardBroken
+          ? '🛡 ¡INVULNERABLE y le rompiste su guardia!'
+          : event.type === 'breaker'
+            ? '🛡 ¡INVULNERABLE! El próximo golpe rival no te toca'
           : event.type === 'heal' ? `❤️ +${event.healed} de vida`
-            : event.type === 'burn' ? '🔥 ¡Arde! Pierde vida poco a poco'
+            : event.type === 'berserker'
+            ? `🩸 ¡BERSERKER! −${event.selfDamage} de tu vida, golpe brutal −${event.damage}`
               : event.type === 'heavy' ? '💥 ¡CRÍTICO!'
                 : event.guardBroken ? '🛡 ¡Le rompiste el escudo! ¡Ahora pega todo!'
                   : event.energySpent ? '🔋 ¡Remate con toda la carga!'
                     : '💥 ¡Golpe!';
     abilityBanner = '';
+    if (event.selfDamage > 0) berserkFlashUntil = Date.now() + 700;
     const explain = root.querySelector('[data-st-explain]');
     if (explain) explain.textContent = lastExplain;
     objectiveSince = performance.now();
@@ -240,27 +265,36 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     width('[data-st-guardbar]', (v.rival.guard / v.rival.maxGuard) * 100);
     width('[data-st-energybar]', v.player.energy);
     set('[data-st-guardtxt]','');
-    width('[data-st-myshieldbar]', (v.player.guard / v.player.maxGuard) * 100);
-    set('[data-st-myshieldtxt]', v.player.guard > 0 ? `🛡 Tu escudo ${Math.ceil(v.player.guard)}` : '');
+    width('[data-st-myshieldbar]', v.invulnerable ? 100 : 0);
+    set('[data-st-myshieldtxt]', v.invulnerable
+      ? '🛡 INVULNERABLE al próximo golpe' : '');
     set('[data-st-ability]', abilityBanner);
     set('[data-st-energytxt]', v.player.energy >= 100
       ? '🔋 ¡Carga llena! Tu próximo remate pega el doble'
       : '');
     set('[data-st-combo]', v.player.combo >= 2
       ? `🔥 Racha ×${v.player.combo}` : '');
+    const cdRow = root.querySelector('[data-st-cooldowns]');
+    if (cdRow) {
+      cdRow.innerHTML = ABILITY_ROTATION.map((t) => {
+        const ab = ABILITIES[t]; const left = cooldowns[t];
+        return `<span class="st-cd${left === 0 ? ' st-cd-ready' : ''}" title="${ab.name}">`
+          + `${ab.icon}<small>${left === 0 ? 'lista' : '●'.repeat(left)}</small></span>`;
+      }).join('');
+    }
     const stateTxt = battle.finished
       ? (v.winner === 'player' ? '🏆 ¡KO! Ganaste la pelea.' : '💥 KO: te tumbó. Revancha con ↻.')
       : v.rivalState === 'charging'
-        ? '🔥 ¡VIENE UN GOLPE GRANDE! Acierta 2 veces para pararlo'
+        ? '🔥 ¡VIENE UN GOLPE GRANDE! Acierta 2 veces o cúbrete con 🛡'
         : v.rival.guard > 0
-          ? '🛡 Se cubre: 💥 Crítico lo castiga, 🛡 Escudo te protege y se lo agrieta'
+          ? '🛡 Se cubre: 🛡 te hace invulnerable y se lo agrieta, 🩸 lo atraviesa pagando vida'
           : v.rivalState === 'exposed'
             ? '😵 ¡Está abierto! 💥 Crítico ahora'
             : v.comeback
               ? '🔥 Vas perdiendo y ardes: tus golpes pesan más. ¡Remonta!'
               : v.player.hp < 350
                 ? '❤️ Vas tocado: busca una pareja ❤️ y cúrate'
-                : '🥊 La primera palabra elige tu habilidad 🛡❤️💥🔥';
+                : '🥊 Toca el inglés con símbolo para elegir habilidad; sin símbolo, golpe básico';
     set('[data-st-state]', stateTxt);
     const rivalBox = root.querySelector('[data-st-rival]');
     if (rivalBox) {
@@ -268,9 +302,9 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
       rivalBox.classList.toggle('st-cracked', v.rival.guard > 0 && v.rival.guard <= v.rival.maxGuard / 2);
       rivalBox.classList.toggle('st-charging', v.rivalState === 'charging');
       rivalBox.classList.toggle('st-exposed', v.rivalState === 'exposed');
-      rivalBox.classList.toggle('st-burning', !!v.burning);
     }
     root.querySelector('.st-lab')?.classList.toggle('st-comeback', !!v.comeback && !battle.finished);
+    root.querySelector('.st-lab')?.classList.toggle('st-invulnerable', !!v.invulnerable && !battle.finished);
     root.querySelector('[data-st-energybar]')?.parentElement
       ?.classList.toggle('st-energy-full', v.player.energy >= 100);
     const dec = root.querySelector('[data-st-decisive]');
@@ -286,12 +320,14 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
   function boardHtml() {
     if (phase === 'pairs') {
       return `<div class="st-grid">${pairBoard.map((c) => {
-        const ab = ABILITIES[c.type];
+        // Solo el inglés lleva símbolo/marco de habilidad; la traducción
+        // va neutra (sin pista de pareja).
+        const ab = c.lang === 'en' ? ABILITIES[c.type] ?? null : null;
         return `
-        <button type="button" class="st-card st-ability-${ab.cls}${selected?.uid === c.uid ? ' st-selected' : ''}"
-          data-uid="${esc(c.uid)}" data-pair="${esc(c.pair)}" data-type="${c.type}" data-lang="${c.lang}"
-          aria-label="${esc(c.text)} · habilidad ${ab.name}">
-          <span class="st-ability-mark" aria-hidden="true">${ab.icon}</span>${esc(c.text)}
+        <button type="button" class="st-card${ab ? ` st-ability-${ab.cls}` : ''}${selected?.uid === c.uid ? ' st-selected' : ''}"
+          data-uid="${esc(c.uid)}" data-pair="${esc(c.pair)}"${ab ? ` data-type="${c.type}"` : ''} data-lang="${c.lang}"
+          aria-label="${esc(c.text)}${ab ? ` · habilidad ${ab.name}` : ''}">
+          ${ab ? `<span class="st-ability-mark" aria-hidden="true">${ab.icon}</span>` : ''}${esc(c.text)}
         </button>`;
       }).join('')}</div>`;
     }
@@ -311,7 +347,7 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
   }
 
   function render() {
-    root.innerHTML = `<div class="st-lab">
+    root.innerHTML = `<div class="st-lab${Date.now() < berserkFlashUntil ? ' st-berserk-flash' : ''}">
       <div class="st-rival" data-st-rival>
         <span class="st-face" data-st-face>🥊</span>
         <div class="st-bars">
@@ -324,6 +360,7 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
       </div>
       <p class="st-state" data-st-state role="status"></p>
       <p class="st-ability-banner" data-st-ability role="status"></p>
+      <div class="st-cooldowns" data-st-cooldowns aria-label="Habilidades y su espera"></div>
       <div data-st-board>${boardHtml()}</div>
       <div class="st-bars">
         <label>Tú <b data-st-myhp></b> <span data-st-combo></span></label>
@@ -359,28 +396,62 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
         if (!card) return;
         if (!selected) {
           selected = card;
-          const ab = ABILITIES[card.type];
-          abilityBanner = `${ab.icon} ¡${ab.name} elegido! Completa la pareja`;
+          if (card.lang === 'en' && ABILITIES[card.type]) {
+            const ab = ABILITIES[card.type];
+            abilityBanner = card.type === 'berserker'
+              ? `🩸 ¡Berserker elegido! −${berserkerCost(battle.player.hp, battle.player.maxHp)} de tu vida por el golpe más fuerte. Completa la pareja`
+              : `${ab.icon} ¡${ab.name} elegido! Completa la pareja`;
+          } else if (card.lang === 'es') {
+            abilityBanner = '👊 Golpe básico: la habilidad se elige desde el inglés';
+          } else {
+            abilityBanner = '';
+          }
           render(); return;
         }
         if (selected.uid === card.uid) { selected = null; abilityBanner = ''; render(); return; }
         const first = selected; selected = null;
-        if (first.pair !== card.pair) { miss(first.type); render(); return; }
+        if (first.pair !== card.pair) {
+          const lost = first.lang === 'en' && ABILITIES[first.type] ? first.type : null;
+          if (lost) {
+            // Fallarla cuenta como usada: se apaga y entra su cooldown.
+            pairBoard = pairBoard.map((c) => (c.pair === first.pair
+              ? { ...c, type: 'basic' } : c));
+            cooldowns[lost] = COOLDOWNS[lost];
+          }
+          miss(lost); render(); return;
+        }
         const responseMs = performance.now() - objectiveSince;
         const used = new Set(pairBoard.filter((c) => c.pair !== card.pair)
           .map((c) => c.text));
-        // La pareja nueva trae la habilidad que falta: siempre hay elección
-        // defensiva (🛡/❤️) y ofensiva (💥/🔥) vivas en el tablero.
-        const alive = pairBoard.filter((c) => c.pair !== card.pair && c.lang === 'en')
-          .map((c) => c.type);
-        const counts = Object.keys(ABILITIES).map((t) =>
-          [t, alive.filter((x) => x === t).length]);
-        const minCount = Math.min(...counts.map(([, n]) => n));
-        const freshType = pick(counts.filter(([, n]) => n === minCount).map(([t]) => t));
-        const fresh = newPair(freshType, used);
+        // COOLDOWNS: cada combinación completada descuenta 1 a las que
+        // esperan; al llegar a 0 reaparecen sobre una pareja básica.
+        const pairType = ABILITIES[card.type] ? card.type : null;
+        const readyNow = [];
+        for (const t of ABILITY_ROTATION) {
+          if (cooldowns[t] > 0 && --cooldowns[t] === 0) readyNow.push(t);
+        }
+        const fresh = newPair('basic', used);
         pairBoard = pairBoard.map((c) => (c.uid === first.uid ? fresh[0]
           : c.uid === card.uid ? fresh[1] : c)).filter(Boolean);
-        hit({ base: 30, type: card.type, responseMs, synergyKey: card.zone });
+        for (const t of readyNow) {
+          const enBasic = pairBoard.find((c) => c.lang === 'en' && c.type === 'basic');
+          if (enBasic) {
+            pairBoard = pairBoard.map((c) => (c.pair === enBasic.pair
+              ? { ...c, type: t } : c));
+          }
+        }
+        // Usarla (o empezarla por la traducción) entra su cooldown; no se
+        // descuenta en su propia combinación: vuelve tras N combinaciones.
+        if (pairType) cooldowns[pairType] = COOLDOWNS[pairType];
+        // La habilidad solo se activa si empezaste por el inglés;
+        // básica o empezando por la traducción = golpe básico.
+        hit({ base: 30,
+          type: first.lang === 'en' && ABILITIES[first.type] ? first.type : 'normal',
+          responseMs, synergyKey: card.zone });
+        if (readyNow.length) {
+          abilityBanner = readyNow.map((t) =>
+            `${ABILITIES[t].icon} ¡${ABILITIES[t].name} listo!`).join(' · ');
+        }
         advance();
       });
     });
@@ -449,11 +520,9 @@ export function mountStrategyLab(root, { corpus, isSoundEnabled, onEvent } = {})
     const events = tickStrategy(battle, Date.now());
     for (const ev of events) {
       if (ev.kind === 'rival-hit' || ev.kind === 'rival-charge-hit') {
-        lastExplain = ev.absorbed && ev.damage === 0
-          ? `🛡 ¡Tu escudo paró todo el golpe! (−${ev.absorbed} de escudo)`
-          : ev.absorbed
-            ? `🛡 Tu escudo absorbió ${ev.absorbed}; entraron −${ev.damage}.`
-            : ev.kind === 'rival-charge-hit'
+        lastExplain = ev.blocked
+          ? `🛡 ¡BLOQUEADO! Su golpe de ${ev.absorbed} se estrelló en tu burbuja`
+          : ev.kind === 'rival-charge-hit'
               ? `💥 ¡El remate rival entró! −${ev.damage} vida. Interrúmpelo o cúbrete con 🛡.`
               : `🥊 El rival te pegó −${ev.damage}.`;
         const explain = root.querySelector('[data-st-explain]');
