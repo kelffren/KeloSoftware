@@ -41,7 +41,7 @@
 .cb-card.cb-selected { border-color: #16A34A; background: #DCFCE7; transform: scale(1.04); }
 .cb-card.cb-pending { opacity: .55; }
 .cb-card.cb-wrong { border-color: #DC2626; background: #FEE2E2; }
-.cb-card.cb-dead { opacity: .18; transform: scale(.92); pointer-events: none; text-decoration: line-through; }
+.cb-card.cb-dead { opacity: .18; transform: scale(.92); text-decoration: line-through; }
 
 .cb-swipe { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 8px; align-items: stretch; }
 .cb-bigcard {
@@ -204,3 +204,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cb-mission { transition: none; }
 }
+
+/* Audio táctil V4.1: prompt tocable sin aspecto de botón + aviso si no hay voz */
+button.cb-trans-word { border: 0; background: none; font-family: inherit; cursor: pointer; padding: 2px 34px; }
+.cb-audio-note { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: #FEF3C7; color: #92400E; font-size: 13px; font-weight: 700; text-align: center; }
+.cb-audio-note[hidden] { display: none; }

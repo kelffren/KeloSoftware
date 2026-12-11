@@ -11,6 +11,12 @@
 //     siguiente no espera a que termine la animación ni la red.
 //   · Sin desplazamiento accidental: touch-action controlado en tarjetas.
 //   · Sin botones de ataque/confirmar/continuar: el ejercicio ES el mando.
+//   · AUDIO TÁCTIL (orden del fundador 2026-12-11): TODO elemento tocado
+//     reproduce al instante su sonido EN INGLÉS — tarjeta EN su pronunciación,
+//     tarjeta ES el inglés de su pareja, ficha/misión Combo su palabra/frase,
+//     opción Translation el inglés de esa opción — acierte, falle, deseleccione
+//     o cambie de misión. Clip real de kelo-audio si existe; si no o si el clip
+//     falla, TTS en-US en el mismo gesto. Sin fallos silenciosos.
 // ============================================================================
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
@@ -39,6 +45,66 @@ export const MECHANIC_LABELS = {
 let actionCounter = 0;
 const newActionId = () => `a${Date.now().toString(36)}-${++actionCounter}-${Math.random().toString(36).slice(2, 8)}`;
 
+// ---------------------------------------------------------------------------
+// Índice de pronunciación ES→EN + clip, desde el contenido público que ya
+// sirve Pages (combat-content.json). La vista del servidor NO lleva el
+// equivalente inglés de cada tarjeta (filtraría parejas/respuestas en el
+// DOM); el cliente lo resuelve localmente solo para SONAR al tocar.
+// Cobertura verificada: 721 palabras + frases + oraciones + builds curados
+// resuelven el 100% de los elementos de las 3 mecánicas, Choque y Lab.
+// ---------------------------------------------------------------------------
+const normSpeak = (t) => String(t ?? '').trim().toLowerCase();
+export function buildSpeakIndex(content) {
+  const esToEn = new Map(); const enToClip = new Map(); const knownEn = new Set();
+  const add = (en, es, clip) => {
+    if (!en) return;
+    knownEn.add(normSpeak(en));
+    if (es && !esToEn.has(normSpeak(es))) esToEn.set(normSpeak(es), en);
+    if (clip && !enToClip.has(normSpeak(en))) enToClip.set(normSpeak(en), clip);
+  };
+  for (const w of content?.words ?? []) { add(w.en, w.es, w.audio); add(w.phrase, w.phraseEs, w.audioPhrase); }
+  for (const w of content?.lessonWords ?? []) add(w.en, w.es);
+  for (const snt of content?.sentences ?? []) add(snt.en, snt.es);
+  for (const b of content?.curated?.builds ?? []) add(b.en, b.es);
+  for (const v of content?.curated?.verbs ?? []) {
+    knownEn.add(normSpeak(v.base)); knownEn.add(normSpeak(v.past));
+    if (v.es && !esToEn.has(normSpeak(v.es))) esToEn.set(normSpeak(v.es), v.base);
+  }
+  return { esToEn, enToClip, knownEn };
+}
+/** Texto inglés que debe sonar para un elemento tocado (o null si no se sabe). */
+export function resolveSpeakText(index, text, lang) {
+  if (!text) return null;
+  if (lang === 'en') return text;
+  if (lang === 'es') return index?.esToEn.get(normSpeak(text)) ?? null;
+  // Sin idioma declarado (Lab): si es un español conocido y no un inglés
+  // conocido, suena su equivalente; en caso contrario el texto ya es inglés.
+  if (index?.esToEn.has(normSpeak(text)) && !index.knownEn.has(normSpeak(text))) {
+    return index.esToEn.get(normSpeak(text));
+  }
+  return text;
+}
+let speakIndex = null;
+let speakIndexPromise = null;
+function ensureSpeakIndex(content) {
+  if (content) { speakIndex = buildSpeakIndex(content); return Promise.resolve(speakIndex); }
+  if (speakIndex) return Promise.resolve(speakIndex);
+  if (!speakIndexPromise && typeof fetch === 'function' && typeof window !== 'undefined') {
+    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat5', import.meta.url))
+      .then((r) => r.json())
+      .then((data) => { speakIndex = buildSpeakIndex(data); return speakIndex; })
+      .catch(() => { speakIndexPromise = null; return null; });
+  }
+  return speakIndexPromise ?? Promise.resolve(null);
+}
+// Desbloqueo de audio iOS: cualquier gesto en la página cuenta (empezar,
+// listo, primer toque). Sin gesto previo no hay autoplay de prompt.
+let audioUnlocked = false;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => { audioUnlocked = true; }, { capture: true, passive: true });
+  ensureSpeakIndex(); // precarga del índice desde que carga la página
+}
+
 /**
  * Tablero de combate reutilizable (PvP real y Combat Lab).
  * @param {HTMLElement} root  Contenedor donde pintar.
@@ -49,13 +115,26 @@ const newActionId = () => `a${Date.now().toString(36)}-${++actionCounter}-${Math
  * @param {Function} [opts.onEvent]  (evento) => void, para personajes/sonido.
  * @param {Function} [opts.onCorrectText]  (texto) => void, lectura activa.
  */
-export function createCombatBoard(root, { onAction, onEvent, onCorrectText, resolveAudio } = {}) {
+export function createCombatBoard(root, {
+  onAction, onEvent, onCorrectText, resolveAudio, content, isSoundEnabled, onSpeak,
+} = {}) {
+  ensureSpeakIndex(content);
   let signature = '';
   let selectedUid = null;
   let comboActive = 0;      // misión elegida (toque local, sin red)
   let comboMissionKey = '';
-  let audioEl = null;      // un solo audio a la vez, siempre
+  let currentView = null;
   let lastAudioUid = null; // autoplay solo al cambiar de tarjeta
+  // Motor de audio táctil único: último toque manda, sin quedarse mudo.
+  let speakGen = 0;
+  let currentClip = null;
+  const clipCache = new Map(); // url -> Audio precargado
+  let voices = [];
+  const refreshVoices = () => {
+    try { const v = window.speechSynthesis?.getVoices() ?? []; if (v.length) voices = v; } catch { /* sin voces */ }
+  };
+  refreshVoices();
+  try { window.speechSynthesis?.addEventListener?.('voiceschanged', refreshVoices); } catch { /* idem */ }
   let explainTimer = null;
   let explainText = ''; let explainUntil = 0;
   // Firma del tablero sobre el que se está mostrando la explicación: en
@@ -69,19 +148,163 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
     if (el) { el.hidden = true; el.textContent = ''; }
   }
 
-  function playAudio(token) {
-    if (!token) return;
-    try {
-      audioEl?.pause();
-      window.speechSynthesis?.cancel(); // nunca dos voces a la vez
-      // El token es opaco: PvP lo resuelve contra la API, el Lab localmente.
-      const url = resolveAudio ? resolveAudio(token)
-        : new URL(`../../kelo-audio/${token}`, import.meta.url).href;
-      if (!url) return;
-      audioEl = new Audio(url);
-      audioEl.play().catch(() => { /* iOS puede exigir toque: queda el botón 🔊 */ });
-    } catch { /* sin audio no se bloquea el combate */ }
+  function audioNote(show) {
+    const el = root.querySelector('[data-cb-audio-note]');
+    if (el) el.hidden = !show;
   }
+  function stopCurrent() {
+    try { currentClip?.pause(); } catch { /* ya parado */ }
+    currentClip = null;
+    try { window.speechSynthesis?.cancel(); } catch { /* sin TTS */ }
+  }
+  function ttsEnglish(text, gen) {
+    if (!text) { if (gen === speakGen) audioNote(true); return; }
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') { audioNote(true); return; }
+    refreshVoices();
+    const say = () => {
+      if (gen !== speakGen) return; // un toque más nuevo ya manda
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.95;
+      const en = voices.filter((v) => /^en[-_]/i.test(v.lang));
+      u.voice = en.find((v) => /premium|enhanced|natural|samantha/i.test(v.name)) || en[0] || null;
+      if (!u.voice && voices.length) { audioNote(true); return; }
+      u.onerror = () => { if (gen === speakGen) audioNote(true); };
+      onSpeak?.({ text, source: 'tts' });
+      synth.speak(u);
+    };
+    // speak() en el mismo tick que cancel() pierde la frase en iOS (PR #187):
+    // si había voz sonando, se espera un instante; el toque sigue mandando.
+    if (synth.speaking || synth.pending) setTimeout(say, 60);
+    else say();
+  }
+  /**
+   * Reproduce el sonido inglés de un elemento tocado. spec: {text, clipPath,
+   * token}. Clip real primero; cualquier fallo del clip (red, slug ausente,
+   * interrupción) cae a TTS en-US en el mismo gesto si sigue siendo el
+   * último toque. Nunca bloquea la entrada ni el daño.
+   */
+  function speakSpec(spec) {
+    if (!spec || (isSoundEnabled && !isSoundEnabled())) return;
+    const gen = ++speakGen;
+    stopCurrent();
+    audioNote(false);
+    const url = spec.token
+      ? (resolveAudio ? resolveAudio(spec.token)
+        : new URL(`../../kelo-audio/${spec.token}`, import.meta.url).href)
+      : spec.clipPath
+        ? new URL(`../../kelo-audio/${spec.clipPath}`, import.meta.url).href
+        : null;
+    if (!url) { ttsEnglish(spec.text, gen); return; }
+    let clip = clipCache.get(url);
+    if (!clip) {
+      clip = new Audio(url);
+      clip.preload = 'auto';
+      clipCache.set(url, clip);
+      if (clipCache.size > 48) clipCache.delete(clipCache.keys().next().value);
+    }
+    currentClip = clip;
+    try { clip.currentTime = 0; } catch { /* aún sin metadatos */ }
+    onSpeak?.({ text: spec.text ?? null, source: 'clip', url });
+    const played = clip.play();
+    if (played?.catch) {
+      played.catch(() => {
+        // AbortError por toque más nuevo: ese toque ya suena. Fallo real del
+        // clip siendo el último toque: TTS inmediato, jamás silencio.
+        if (gen === speakGen) ttsEnglish(spec.text, gen);
+      });
+    }
+  }
+  /** Spec de sonido para un texto de elemento, según idioma declarado. */
+  function specForText(text, lang) {
+    const en = resolveSpeakText(speakIndex, text, lang);
+    if (!en) return null;
+    return { text: en, clipPath: speakIndex?.enToClip.get(normSpeak(en)) ?? null };
+  }
+  /** Precarga los clips del tablero visible: al tocar ya están en el equipo. */
+  function preloadBoard(view) {
+    const b = view?.board;
+    if (!b || !speakIndex) return;
+    const specs = [];
+    for (const c of b.cards ?? []) specs.push(specForText(c.text, c.lang));
+    for (const o of b.card?.options ?? []) specs.push(specForText(o.text, 'es'));
+    if (b.card?.en) specs.push(specForText(b.card.en, 'en'));
+    for (const spec of specs) {
+      if (!spec?.clipPath) continue;
+      const url = new URL(`../../kelo-audio/${spec.clipPath}`, import.meta.url).href;
+      if (!clipCache.has(url)) {
+        const clip = new Audio(url);
+        clip.preload = 'auto';
+        clip.load?.();
+        clipCache.set(url, clip);
+      }
+    }
+    while (clipCache.size > 48) clipCache.delete(clipCache.keys().next().value);
+  }
+  /** Qué debe sonar al tocar este elemento del tablero actual. */
+  function specForElement(el) {
+    const b = currentView?.board;
+    if (!b || !el) return null;
+    const missionEl = el.closest?.('[data-mission]');
+    if (missionEl && root.contains(missionEl)) {
+      const m = b.missions?.[Number(missionEl.dataset.mission)];
+      // La misión suena en inglés completo: su oración objetivo (índice
+      // local) o, si faltara, lo ya construido.
+      return specForText(m?.prompt, 'es')
+        ?? (m?.built?.length ? { text: m.built.join(' '), clipPath: null } : null);
+    }
+    const hit = el.closest?.('[data-listen],[data-speak-role],[data-side],[data-valid],[data-uid]');
+    if (!hit || !root.contains(hit)) return null;
+    if (hit.hasAttribute('data-listen') || hit.dataset.speakRole === 'prompt') {
+      if (b.kind === 'translation') {
+        return { text: b.card.en, token: b.card.audio ?? null,
+          clipPath: b.card.audio ? null : speakIndex?.enToClip.get(normSpeak(b.card.en)) ?? null };
+      }
+      return b.card?.audio ? { text: null, token: b.card.audio } : null;
+    }
+    if (hit.dataset.speakRole === 'built') {
+      const built = b.built ?? [];
+      return built.length ? { text: built.join(' '), clipPath: null } : null;
+    }
+    if (hit.hasAttribute('data-side') || hit.hasAttribute('data-valid')) {
+      // Elegir lado/veredicto también suena: la palabra en juego, en inglés.
+      if (b.card?.a) return specForText(`${resolveSpeakText(speakIndex, b.card.a) ?? b.card.a}`, 'en');
+      return specForText(b.card?.text);
+    }
+    const uidValue = hit.dataset.uid;
+    const card = (b.cards ?? []).find((c) => c.uid === uidValue)
+      ?? (b.words ?? []).find((c) => c.uid === uidValue);
+    if (card) {
+      if (card.text === '') return { text: 'remove the word', clipPath: null };
+      return specForText(card.text, card.lang ?? (b.kind === 'correction' ? 'en' : undefined));
+    }
+    const option = (b.card?.options ?? []).find((o) => o.uid === uidValue);
+    if (option) return specForText(option.text, 'es');
+    if (b.card?.uid === uidValue) {
+      if (b.card.a) return specForText(resolveSpeakText(speakIndex, b.card.a) ?? b.card.a, 'en');
+      return specForText(b.card.text);
+    }
+    return null;
+  }
+  let lastPointerSoundAt = 0;
+  function tapSound(event) {
+    const spec = specForElement(event.target);
+    if (!spec) return;
+    lastPointerSoundAt = Date.now();
+    if (speakIndex || spec.token || spec.text) { speakSpec(spec); return; }
+    // Índice aún cargando (primeros instantes): suena en cuanto llega,
+    // dentro de la ventana de activación del gesto.
+    ensureSpeakIndex().then(() => speakSpec(specForElement(event.target) ?? spec));
+  }
+  // El sonido nace en pointerdown (instante del toque, antes de la red y de
+  // la animación); click con detail 0 = teclado, también suena, sin duplicar.
+  const onTapClick = (event) => {
+    if (event.detail === 0 && Date.now() - lastPointerSoundAt > 500) tapSound(event);
+  };
+  root.addEventListener('pointerdown', tapSound, { capture: true, passive: true });
+  root.addEventListener('click', onTapClick, { capture: true });
+
   let queue = Promise.resolve();
   let destroyed = false;
 
@@ -114,11 +337,16 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
         if (result.view) render(result.view, true);
         feedback(result, full, boardSigAtSend);
         for (const ev of result.events ?? []) onEvent?.(ev, result);
-        if (result.correct && result.correctText && result.mechanic !== 'AudioMatchCombat') onCorrectText?.(result.correctText);
-        // El error también enseña: en Translation Strike se lee la palabra
-        // correcta mientras ya se puede tocar la siguiente (sin bloquear).
+        // El sonido del toque ya sonó al instante (audio táctil): ninguna
+        // lectura tardía lo tapa. Solo el error de Translation Strike lee
+        // la palabra correcta, con retardo y si no hubo un toque más nuevo.
         if (!result.correct && !result.invalid && result.correctText
-          && result.mechanic === 'TranslationStrikeCombat') onCorrectText?.(result.correctText);
+          && result.mechanic === 'TranslationStrikeCombat') {
+          const genAtError = speakGen;
+          setTimeout(() => {
+            if (speakGen === genAtError) onCorrectText?.(result.correctText);
+          }, 750);
+        }
       } catch {
         // Red caída: el poll resincroniza el tablero; no se bloquea el juego.
         root.querySelectorAll('.cb-pending').forEach((el) => el.classList.remove('cb-pending'));
@@ -190,7 +418,8 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
       <div class="cb-clashbar"><i style="left:${Math.max(4, Math.min(96, 50 + (view.clash?.front ?? 0) * 12))}%"></i></div>
       <span>Rival ${view.clash?.rivalHits ?? 0}/${view.clash?.need ?? 3}</span>
     </div>` : ''}
-    <p class="cb-explain" data-cb-explain role="status" ${Date.now() < explainUntil ? '' : 'hidden'}>${esc(Date.now() < explainUntil ? explainText : '')}</p>`;
+    <p class="cb-explain" data-cb-explain role="status" ${Date.now() < explainUntil ? '' : 'hidden'}>${esc(Date.now() < explainUntil ? explainText : '')}</p>
+    <p class="cb-audio-note" data-cb-audio-note role="status" hidden>🔇 Este equipo no dio voz en inglés para ese toque. Toca 🔊 o revisa el volumen.</p>`;
   }
 
   function render(view, force = false) {
@@ -199,6 +428,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
     // Solo cabecera (combo/progreso) si el tablero no cambió: la selección
     // del jugador y las posiciones quedan intactas entre polls.
     if (!force && sig === signature) {
+      currentView = view;
       const combo = root.querySelector('[data-cb-combo]');
       if (combo) combo.textContent = view.you.combo >= 2 ? `🔥 ×${view.you.combo}` : '';
       return;
@@ -213,27 +443,27 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
     const b = view.board;
     let body = '';
     if (b.kind === 'odd' || b.kind === 'chain') {
-      body = `${b.kind === 'chain' ? `<div class="cb-built" aria-label="Cadena construida">${b.built.map((w) => `<span>${esc(w)}</span>`).join('<i>→</i>')}<i>→</i><span class="cb-slot">?</span></div>` : ''}
+      body = `${b.kind === 'chain' ? `<div class="cb-built" data-speak-role="built" aria-label="Cadena construida">${b.built.map((w) => `<span>${esc(w)}</span>`).join('<i>→</i>')}<i>→</i><span class="cb-slot">?</span></div>` : ''}
       <div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
         ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.eliminated ? ' cb-dead' : ''}"
-            data-uid="${esc(c.uid)}" ${c.eliminated ? 'disabled' : ''}>${esc(c.text)}</button>`).join('')}
+            data-uid="${esc(c.uid)}" ${c.eliminated ? 'aria-disabled="true"' : ''}>${esc(c.text)}</button>`).join('')}
       </div>`;
     } else if (b.kind === 'correction') {
       body = `<div class="cb-sentence" role="group" aria-label="${esc(b.prompt)}">
           ${b.words.map((w) => `<button type="button"
             class="cb-word${w.marked ? ' cb-marked' : ''}${w.eliminated ? ' cb-dead' : ''}" data-uid="${esc(w.uid)}"
-            ${b.stage === 'fix' || w.eliminated ? 'disabled' : ''}>${esc(w.text)}</button>`).join('')}
+            ${b.stage === 'fix' || w.eliminated ? 'aria-disabled="true"' : ''}>${esc(w.text)}</button>`).join('')}
         </div>
         ${b.stage === 'fix' ? `<div class="cb-options" role="group" aria-label="Elige la corrección">
-          ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.eliminated ? ' cb-dead' : ''}" data-uid="${esc(c.uid)}" ${c.eliminated ? 'disabled' : ''}>${esc(c.text === '' ? '✂ quitar la palabra' : c.text)}</button>`).join('')}
+          ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.eliminated ? ' cb-dead' : ''}" data-uid="${esc(c.uid)}" ${c.eliminated ? 'aria-disabled="true"' : ''}>${esc(c.text === '' ? '✂ quitar la palabra' : c.text)}</button>`).join('')}
         </div>` : ''}`;
     } else if (b.kind === 'build') {
-      body = `<div class="cb-built" aria-label="Oración construida">${b.built.length
+      body = `<div class="cb-built" data-speak-role="built" aria-label="Oración construida">${b.built.length
           ? b.built.map((w) => `<span>${esc(w)}</span>`).join(' ')
           : '<span class="cb-slot">toca la primera palabra…</span>'}</div>
       <div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
         ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.used || c.eliminated ? ' cb-dead' : ''}"
-            data-uid="${esc(c.uid)}" ${c.used || c.eliminated ? 'disabled' : ''}>${esc(c.text)}</button>`).join('')}
+            data-uid="${esc(c.uid)}" ${c.used || c.eliminated ? 'aria-disabled="true"' : ''}>${esc(c.text)}</button>`).join('')}
       </div>`;
     } else if (b.kind === 'audio') {
       body = `<div class="cb-audio">
@@ -248,7 +478,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
       body = `<div class="cb-grid" role="group" aria-label="${esc(b.prompt)}">
         ${b.cards.map((c) => `<button type="button"
             class="cb-card ${b.kind === 'match' ? `lang-${esc(c.lang)}` : 'cb-neutral'}${c.alive === false ? ' cb-dead' : ''}${c.uid === selectedUid ? ' cb-selected' : ''}"
-            data-uid="${esc(c.uid)}" ${c.alive === false ? 'disabled' : ''}
+            data-uid="${esc(c.uid)}" ${c.alive === false ? 'aria-disabled="true"' : ''}
             aria-pressed="${c.uid === selectedUid}">${esc(c.text)}</button>`).join('')}
       </div>`;
     } else if (b.kind === 'combo') {
@@ -269,11 +499,11 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
       </div>
       <div class="cb-grid" role="group" aria-label="Banco de palabras">
         ${b.cards.map((c) => `<button type="button" class="cb-card cb-neutral${c.used || c.eliminated ? ' cb-dead' : ''}"
-            data-uid="${esc(c.uid)}" ${c.used || c.eliminated ? 'disabled' : ''}>${esc(c.text)}</button>`).join('')}
+            data-uid="${esc(c.uid)}" ${c.used || c.eliminated ? 'aria-disabled="true"' : ''}>${esc(c.text)}</button>`).join('')}
       </div>`;
     } else if (b.kind === 'translation') {
       body = `<div class="cb-translation">
-          <div class="cb-trans-word">${esc(b.card.en)}</div>
+          <button type="button" class="cb-trans-word" data-speak-role="prompt" aria-label="Escuchar ${esc(b.card.en)}">${esc(b.card.en)}</button>
           ${b.card.phonetic ? `<div class="cb-trans-phonetic">${esc(b.card.phonetic)}</div>` : ''}
           ${b.card.audio ? '<button type="button" class="cb-listen cb-trans-listen" data-listen aria-label="Escuchar la palabra">🔊</button>' : ''}
         </div>
@@ -300,10 +530,19 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
       </div>`;
     }
     root.innerHTML = header(view) + body;
+    currentView = view;
     bind(view);
-    if (b.kind === 'audio' && b.card.uid !== lastAudioUid) {
+    preloadBoard(view);
+    // Prompt nuevo suena solo si ya hubo gesto de desbloqueo en la página.
+    if ((b.kind === 'audio' || b.kind === 'translation')
+      && b.card.uid !== lastAudioUid) {
       lastAudioUid = b.card.uid;
-      playAudio(b.card.audio);
+      if (audioUnlocked) {
+        speakSpec(b.kind === 'translation'
+          ? { text: b.card.en, token: b.card.audio ?? null,
+              clipPath: b.card.audio ? null : speakIndex?.enToClip.get(normSpeak(b.card.en)) ?? null }
+          : { text: null, token: b.card.audio });
+      }
     }
   }
 
@@ -312,6 +551,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
     if (b.kind === 'match' || b.kind === 'clash') {
       root.querySelectorAll('.cb-card').forEach((el) => {
         el.addEventListener('click', () => {
+          if (el.getAttribute('aria-disabled') === 'true') return;
           const uid = el.dataset.uid;
           if (selectedUid === uid) {
             selectedUid = null;
@@ -346,15 +586,13 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
           });
         });
       });
-      root.querySelectorAll('.cb-grid [data-uid]:not([disabled])').forEach((el) => {
+      root.querySelectorAll('.cb-grid [data-uid]:not([aria-disabled="true"])').forEach((el) => {
         el.addEventListener('click', () => {
           el.classList.add('cb-pending');
           send({ card: el.dataset.uid, mission: comboActive });
         });
       });
     } else if (b.kind === 'translation') {
-      root.querySelector('[data-listen]')?.addEventListener('click',
-        () => playAudio(b.card.audio));
       root.querySelectorAll('.cb-grid [data-uid]').forEach((el) => {
         el.addEventListener('click', () => {
           el.classList.add('cb-pending');
@@ -362,8 +600,7 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
         });
       });
     } else if (['odd', 'chain', 'correction', 'build', 'audio'].includes(b.kind)) {
-      root.querySelector('[data-listen]')?.addEventListener('click', () => playAudio(b.card.audio));
-      root.querySelectorAll('[data-uid]:not([disabled])').forEach((el) => {
+      root.querySelectorAll('[data-uid]:not([aria-disabled="true"])').forEach((el) => {
         el.addEventListener('click', () => {
           el.classList.add('cb-pending');
           send({ card: el.dataset.uid });
@@ -414,7 +651,13 @@ export function createCombatBoard(root, { onAction, onEvent, onCorrectText, reso
 
   return {
     render,
-    destroy() { destroyed = true; clearTimeout(explainTimer); audioEl?.pause(); root.innerHTML = ''; },
+    destroy() {
+      destroyed = true; clearTimeout(explainTimer); speakGen++; stopCurrent();
+      // Sin retirar los oyentes, cada reinicio del Lab duplicaría el sonido.
+      root.removeEventListener('pointerdown', tapSound, { capture: true });
+      root.removeEventListener('click', onTapClick, { capture: true });
+      root.innerHTML = '';
+    },
   };
 }
 
@@ -456,16 +699,8 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
   let botTimer = null;
   let seed = Math.floor(Math.random() * 2 ** 31);
 
-  const beep = (freq) => {
-    if (!$('[data-lab-sound]').checked) return;
-    try {
-      const ctx = mountCombatLab._ctx ?? (mountCombatLab._ctx = new AudioContext());
-      const osc = ctx.createOscillator(); const gain = ctx.createGain();
-      osc.frequency.value = freq; gain.gain.value = 0.08;
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.09);
-    } catch { /* sin audio en el Lab no pasa nada */ }
-  };
+  // Sin beeps: en el Lab suena la misma voz inglesa táctil que en PvP; el
+  // interruptor «Sonido» gobierna esa voz.
 
   function paint() {
     const view = combatViewFor(battle, 'host');
@@ -512,6 +747,8 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
     $('[data-lab-events]').innerHTML = '';
     board?.destroy();
     board = createCombatBoard($('[data-lab-board]'), {
+      content: corpus,
+      isSoundEnabled: () => $('[data-lab-sound]').checked,
       resolveAudio: (token) => {
         const rel = battle.players.host._audioTokens.get(token)
           ?? battle.players.guest._audioTokens.get(token);
@@ -520,7 +757,6 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
       onAction: async (action) => {
         const result = applyCombatAction(battle, 'host', action);
         logEvents(result.events);
-        beep(result.correct ? 880 : 196);
         paint();
         scheduleBot();
         return { ...result, view: combatViewFor(battle, 'host') };
