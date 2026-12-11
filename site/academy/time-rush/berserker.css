@@ -128,3 +128,54 @@
   .bk-face { font-size: 26px; }
   .bk-clockbox b { font-size: 26px; }
 }
+
+/* 🩸 Botón MODO BERSERKER (donde iba Doble o Nada): grande, abajo, con
+   relleno de estado/cooldown. Activo arde; en cooldown se apaga. */
+.bk-berserk-btn { position: relative; overflow: hidden; min-height: 52px;
+  border-radius: 16px; border: 2.5px solid #9f1239; background: #fff1f2;
+  color: #881337; font-size: 16px; font-weight: 900; cursor: pointer;
+  touch-action: manipulation; padding: 10px 8px; }
+.bk-berserk-btn i { position: absolute; inset: 0 auto 0 0; width: 100%;
+  background: linear-gradient(90deg, rgba(225,29,72,.28), rgba(225,29,72,.5));
+  transition: width .15s linear; }
+.bk-berserk-btn span { position: relative; }
+.bk-berserk-btn:active:not(:disabled) { transform: scale(.97); }
+.bk-berserk-btn.is-active { background: #e11d48; color: #fff;
+  animation: bk-burn .5s infinite alternate; }
+.bk-berserk-btn.is-active i { background: rgba(255,255,255,.35); }
+.bk-berserk-btn:disabled { opacity: .75; cursor: default; }
+.bk-berserk-btn.is-cooldown { filter: grayscale(.5); }
+.bk-game.bk-rival-burning .bk-rival .bk-face {
+  filter: drop-shadow(0 0 10px #e11d48); animation: bk-burn .5s infinite alternate; }
+
+/* Fusión dentro del duelo: ring compacto arriba (shell PvP), tablero
+   por asaltos debajo sin scroll en 390×844. */
+.bk-game.bk-fusion { gap: 4px; }
+.bk-fusion .bk-card { min-height: 46px; font-size: 15px; padding: 6px 3px; }
+.bk-fusion .bk-tile { min-height: 38px; }
+.bk-fusion .bk-berserk-btn { min-height: 46px; font-size: 15px; }
+.bk-fusion .bk-banner { min-height: 17px; font-size: 14px; }
+.bk-fusion .bk-explain { min-height: 17px; font-size: 13px; }
+.bk-fusion .bk-trans-word { font-size: 25px; padding: 5px 18px; }
+.bk-fusion .bk-mission b { font-size: 14px; }
+.pvp-fusion-stage { max-height: 168px; overflow: hidden; }
+.pvp-fusion-names { display: flex; justify-content: space-between; gap: 8px;
+  font-weight: 900; font-size: 14px; margin: 2px 2px 0; }
+.pvp-fusion-hud { display: grid; gap: 3px; margin: 2px 0 4px; }
+.pvp-fusion-clock { text-align: center; font-weight: 900; font-size: 15px; }
+.pvp-fusion-charge { display: flex; align-items: center; gap: 6px; font-size: 12px;
+  font-weight: 900; }
+.pvp-fusion-charge .track { flex: 1; height: 9px; border-radius: 999px;
+  background: #e5e0d5; overflow: hidden; }
+.pvp-fusion-charge .track i { display: block; height: 100%; width: 0;
+  background: #f59e0b; border-radius: 999px; transition: width .15s linear; }
+.pvp-fusion-burning { box-shadow: inset 0 0 0 3px #e11d48,
+  inset 0 0 30px rgba(225,29,72,.5); border-radius: 18px; }
+.pvp-fusion-shield { box-shadow: inset 0 0 0 3px #2563eb,
+  inset 0 0 26px rgba(37,99,235,.4); border-radius: 18px; }
+/* Ring compacto en la fusión (asalto de parejas): personajes visibles
+   pero pequeños para que tablero+botón quepan sin scroll. */
+.pvp-fusion-stage .pvp-arena { padding: 8px 14px 6px; }
+.pvp-fusion-stage .pvp-arena.kind-battle .pvp-fighter-body {
+  width: 82px; height: 96px; }
+.pvp-fusion-stage .pvp-fighter-plate { font-size: 11px; padding: 2px 8px; }

@@ -957,3 +957,9 @@ tarjetas, primera jugada guiada. Detalle en el blueprint V4.
 - Archivos: `berserker-engine.mjs` (motor determinista + simulación), `berserker.mjs`, `berserker.css`, entrada en `pvp.mjs`, `damageMult`/`rivalDamageMult` en `strategy-engine.mjs`, blueprint `docs/blueprints/TIMERUSH-MODO-BERSERKER.md`, tests `tests/pvp-berserker.test.mjs`.
 - Balance simulado (motor real, 400/perfil): típico gana 44% y llega al final 96,5%; bueno 83%/97,5%. DOM real 390×844 acelerado por los 4 asaltos con toques, resultado y revancha, sin scroll ni errores JS.
 - Próximo paso: prueba de emoción del fundador y confirmación con su hermana; después servidor autoritativo PvP (plan en el blueprint). Sin deploy en Render (solo cliente).
+
+## 2026-12-11 — Botón MODO BERSERKER + fusión con el duelo (Muse)
+- Órdenes fundador 08:56 ET (botón ×2/×2, 6 s, donde decía Doble o Nada) y 09:02 ET («mezclar este modo con el modo berserker»): la fusión vive dentro de la pantalla del duelo contra La Vecina (ring, nombres, vida, reloj, reacciones, carga rival); asaltos rotan donde iban las opciones, ring compacto en parejas. Practicar el Duelo contra IA = esta fusión; `?berserker=1` la misma. Un solo juego.
+- Estado: 6 s exactos, pegas ×2/recibes ×2, cooldown 20 s tras expirar visible en botón, IA también lo activa anunciado, escudo bloquea entero dentro, habilidad 🩸 se multiplica con techo 260/golpe, asalto final renombrado ASALTO FINAL · AMBOS ×2 con botón desactivado. Práctica servidor (Carrera/Combate): Doble o Nada → Modo Berserker en puntos; PvP oficial intacto. Evento `BERSERKER_STATE {startedAt, endsAt:+6000}` documentado en blueprint.
+- Pruebas: motor/servidor 10/10 + estrategia 13/13; DOM real 390×844 TODO PASS (botón, activo con cuenta atrás, ardiendo, golpe ×2, expira 6 s, cooldown, ring/nombres/reacciones, sin scroll ni errores JS). Pages `combat16`. Servidor de práctica requiere Manual Deploy en Render.
+- Ledger: `20261211-muse-timerush-berserker-boton-01`.
