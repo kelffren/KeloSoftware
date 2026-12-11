@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-berserker-viewport-01",
+  "seq": 1,
+  "time": "2026-12-11T14:48:41Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-berserker-viewport-01",
+  "base": "91a9ea6b319a585afcf2c6eb9ed53b4fe230e847",
+  "summary": "Reacomodar fusion Modo Berserker a viewport pantalla completa sin scroll (390x844, 375x667, 360x740) con QA visual por capturas, y rotacion de ejercicios anteriores: parejas con habilidades, preguntando, escuchando, combo, final",
+  "paths": [
+    "site/academy/time-rush/",
+    "tests/pvp-berserker.test.mjs",
+    "docs/blueprints/TIMERUSH-MODO-BERSERKER.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-berserker-boton-01/0002"
+  ],
+  "next": "Layout 100dvh in-battle para berserker, 5 asaltos ~90s, DOM real 3 viewports con capturas revisadas, PR y merge"
+}
