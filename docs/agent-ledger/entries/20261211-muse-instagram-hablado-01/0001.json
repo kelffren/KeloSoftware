@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "task": "20261211-muse-instagram-hablado-01",
+  "seq": 1,
+  "time": "2026-12-11T13:27:32Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/instagram-hablado-01",
+  "base": "dd31012ce5b55cf2ef85e94aa745273e7e0a30d4",
+  "summary": "Tono hablado simple en mensajes Instagram: orden fundador 2026-12-11 «no quiero lenguaje profesional quiero brenda ya te lo mandé oye de donde eres tú? así». Reescribir biblioteca mensajes.mjs y textos salientes gate.mjs a español de WhatsApp entre amigos.",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "scripts/simular-instagram.mjs",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Reescribir biblioteca, tests de tono hablado, PR, merge sin deploy; fundador revisa ejemplos."
+}

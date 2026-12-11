@@ -156,7 +156,7 @@ test('fail-closed: si Meta no devuelve el campo, reintenta y no manda link', asy
   assert.equal(profileCalls.length, 2, 'un reintento del chequeo');
   const dm = calls.find((c) => c.url.endsWith('/messages'));
   assert.ok(!JSON.stringify(dm.body).includes(DEFAULT_BOOK_LINK));
-  assert.ok(dm.body.message.attachment.payload.text.includes('Ya te sigo'));
+  assert.ok(dm.body.message.attachment.payload.text.toLowerCase().includes('ya te sigo'));
 });
 
 test('texto «ya te sigo» por DM también dispara el chequeo (consentimiento seguro)', async () => {
@@ -467,14 +467,14 @@ test('plantillas: variedad determinista, nombre, respaldo username, sin link en 
 });
 
 test('señales legítimas: oficio, bandera/país explícito, tema del reel, tono, genérica', () => {
-  assert.match(connectionLine({ username: 'richardmrdrummer' }), /música/);
+  assert.match(connectionLine({ username: 'richardmrdrummer' }), /musica/);
   assert.match(connectionLine({ name: 'Carlos Barber' }), /oficio|clientes/);
   assert.match(connectionLine({ name: 'Ana 🇩🇴' }), /República Dominicana/);
   assert.match(connectionLine({ username: 'mexicano.en.ny' }), /México/);
   assert.match(connectionLine({ caption: 'Preguntas para tu trabajo en inglés' }), /trabajo/);
   assert.match(connectionLine({ caption: 'El pasado en inglés, fácil' }), /pasado/);
-  assert.match(connectionLine({ commentText: '100 gracias' }), /energía/);
-  assert.match(connectionLine({ commentText: '100 please' }), /con gusto/);
+  assert.match(connectionLine({ commentText: '100 gracias' }), /energia/);
+  assert.match(connectionLine({ commentText: '100 please' }), /claro que si/);
   const generic = connectionLine({ name: 'Luis', seed: 'luis' });
   assert.ok(generic.length > 10 && !/perfil|analiz/i.test(generic));
 });
@@ -1185,6 +1185,8 @@ import {
   RESPUESTAS_PUBLICAS, MENSAJES_BIENVENIDA_DM, MENSAJES_DESBLOQUEO_DM,
   MENSAJES_NO_SIGUE, MENSAJES_REINTENTO, PREGUNTAS, PREGUNTAS_POR_CATEGORIA,
   TOTAL_CONTINUACIONES, contieneFraseProhibida, contieneFraseFolleto,
+  contieneFraseProfesional, REACCIONES_PAIS, MOTIVOS, OFICIOS, DIFICULTADES,
+  NIVELES, CIERRES_CONVERSACION, RESPUESTAS_ROBOT, RESPUESTAS_GENERALES,
   PLANTILLAS_PUBLICAS, crearRotador, continuidad,
   estadoInicial, rellenar, simular, MAX_TURNOS_CONTINUIDAD,
 } from '../src/instagram/mensajes.mjs';
@@ -1203,14 +1205,14 @@ test('humanizar: ninguna frase robótica prohibida en texto saliente', () => {
   const todo = [...RESPUESTAS_PUBLICAS, ...MENSAJES_BIENVENIDA_DM,
     ...MENSAJES_DESBLOQUEO_DM, ...MENSAJES_NO_SIGUE, ...MENSAJES_REINTENTO];
   for (const plantilla of todo) {
-    const texto = rellenar(plantilla, { nombre: 'Brenda', conexion: 'Qué bonito aprender juntos.', link: DEFAULT_BOOK_LINK });
+    const texto = rellenar(plantilla, { nombre: 'Brenda', conexion: 'oye eso de querer aprender esta bien', link: DEFAULT_BOOK_LINK });
     assert.ok(!contieneFraseProhibida(texto), texto);
     assert.ok((texto.match(/\p{Extended_Pictographic}/gu) || []).length <= 2, texto);
   }
   assert.ok(contieneFraseProhibida('¡Gracias por comentar! Revisa tu DM'));
 });
 
-test('humanizar: pública con nombre, regalo y una sola pregunta; gate sin link, desbloqueo con link', () => {
+test('humanizar: pública con nombre, libro y una sola pregunta; gate sin link, desbloqueo con link', () => {
   const rotador = crearRotador();
   const publica = rotador.respuestaPublica({ nombre: 'Brenda', mediaId: 'm1', personaId: 'p1', seed: 'c1' });
   // El nombre va en la mayoría de moldes, no en todos: variedad humana.
@@ -1218,8 +1220,8 @@ test('humanizar: pública con nombre, regalo y una sola pregunta; gate sin link,
     rotador.respuestaPublica({ nombre: 'Brenda', mediaId: 'mx', personaId: 'px' + i, seed: 'cx' + i }).texto)
     .filter((t) => t.includes('Brenda')).length;
   assert.ok(conNombre >= 15, 'nombre en la mayoría: ' + conNombre + '/30');
-  assert.match(publica.texto, /regal/);
-  assert.equal((publica.texto.match(/¿/g) || []).length, 1, publica.texto);
+  assert.match(publica.texto, /libro|mandé|pasé|envié/);
+  assert.equal((publica.texto.match(/\?/g) || []).length, 1, publica.texto);
   const sinNombre = rotador.respuestaPublica({ mediaId: 'm1', personaId: 'p2', seed: 'c2' });
   assert.ok(!sinNombre.texto.includes('{nombre}'), sinNombre.texto);
   for (const plantilla of MENSAJES_BIENVENIDA_DM) {
@@ -1228,7 +1230,7 @@ test('humanizar: pública con nombre, regalo y una sola pregunta; gate sin link,
   for (const plantilla of MENSAJES_DESBLOQUEO_DM) {
     const texto = rellenar(plantilla, { nombre: 'Ana', link: DEFAULT_BOOK_LINK });
     assert.ok(texto.includes(DEFAULT_BOOK_LINK), texto);
-    assert.equal((texto.match(/¿/g) || []).length, 1, texto);
+    assert.equal((texto.replace(DEFAULT_BOOK_LINK, '').match(/\?/g) || []).length, 1, texto);
   }
 });
 
@@ -1251,10 +1253,10 @@ test('humanizar: continuidad Colombia → trabajo → restaurante con frase úti
   assert.match(paso.respuesta, /🇨🇴/);
   assert.match(paso.respuesta, /trabajo/);
   paso = continuidad('Por trabajo', estado); estado = paso.estado;
-  assert.match(paso.respuesta, /¿a qué te dedicas\?/i);
+  assert.match(paso.respuesta, /en que trabajas\?/i);
   paso = continuidad('Trabajo en un restaurante', estado); estado = paso.estado;
-  assert.match(paso.respuesta, /How can I help you/);
-  assert.match(paso.respuesta, /¿cómo puedo ayudarte\?/i);
+  assert.match(paso.respuesta, /how can i help you/i);
+  assert.match(paso.respuesta, /como puedo ayudarte/i);
   for (const r of [paso.respuesta]) assert.ok(!contieneFraseProhibida(r), r);
 });
 
@@ -1266,7 +1268,7 @@ test('humanizar: continuidad cierra tras el máximo de turnos y no insiste', () 
     estado = ultimo.estado;
   }
   assert.equal(estado.cerrada, true);
-  assert.match(ultimo.respuesta, /abrazo|comunidad|videos|grupo|libro|conocerte|conocido/i);
+  assert.match(ultimo.respuesta, /videos|grupo|libro|practicar|poquito/i);
   assert.equal(continuidad('hola otra vez', estado), null, 'cerrada: no insistir');
 });
 
@@ -1284,7 +1286,7 @@ test('humanizar: DM de continuidad en el motor tras desbloqueo, sin duplicar', a
   assert.equal(desbloqueo[0].action, 'book_sent');
   const dmLibro = calls.filter((c) => c.body?.recipient?.id === '777').at(-1);
   assert.ok(dmLibro.body.message.text.includes(DEFAULT_BOOK_LINK));
-  assert.equal((dmLibro.body.message.text.match(/¿/g) || []).length, 1, dmLibro.body.message.text);
+  assert.equal((dmLibro.body.message.text.replace(DEFAULT_BOOK_LINK, '').match(/\?/g) || []).length, 1, dmLibro.body.message.text);
   const respuesta = (texto, mid) => ({ object: 'instagram', entry: [{ id: ENV.INSTAGRAM_USER_ID,
     messaging: [{ sender: { id: '777' }, timestamp: 2000, message: { mid, text: texto } }] }] });
   const paso1 = await engine.handlePayload(respuesta('Soy de Colombia', 'mid-1'));
@@ -1303,7 +1305,7 @@ test('humanizar: modo prueba simula sin enviar y muestra la biblioteca', () => {
   const salida = simular();
   assert.match(salida, /Respuesta pública/);
   assert.match(salida, /Colombia/);
-  assert.match(salida, /How can I help you/);
+  assert.match(salida, /how can i help you/i);
   assert.match(salida, /144 respuestas públicas/);
   assert.ok(!contieneFraseProhibida(salida), salida);
 });
@@ -1327,7 +1329,7 @@ test('humanizar: endpoint de simulación protegido con la frase, sin enviar nada
     assert.equal(ok.status, 200);
     const html = await ok.text();
     assert.match(html, /Colombia/);
-    assert.match(html, /How can I help you/);
+    assert.match(html, /how can i help you/i);
     assert.equal(calls.length, 0, 'la simulación no llama a Meta ni envía nada');
   });
 });
@@ -1338,37 +1340,58 @@ test('tono humano: sin frases de folleto en todo el texto saliente', () => {
     ...MENSAJES_DESBLOQUEO_DM, ...MENSAJES_NO_SIGUE, ...MENSAJES_REINTENTO,
     ...PREGUNTAS.map((p) => p.texto)];
   for (const plantilla of todo) {
-    const texto = rellenar(plantilla, { nombre: 'Brenda', conexion: 'eso de querer aprender ya dice mucho de ti.', link: DEFAULT_BOOK_LINK });
+    const texto = rellenar(plantilla, { nombre: 'Brenda', conexion: 'oye eso de querer aprender esta bien', link: DEFAULT_BOOK_LINK });
     assert.ok(!contieneFraseFolleto(texto), texto);
   }
   assert.ok(contieneFraseFolleto('Aprender inglés aquí cambia el juego, paso a paso.'));
   assert.ok(contieneFraseFolleto('¡Ya eres parte de la familia KELO!'));
 });
 
-test('tono humano: emoji solo a veces y mensajes cortos', () => {
+test('tono hablado: sin lenguaje profesional en todo el texto saliente', () => {
+  const todo = [...RESPUESTAS_PUBLICAS, ...MENSAJES_BIENVENIDA_DM,
+    ...MENSAJES_DESBLOQUEO_DM, ...MENSAJES_NO_SIGUE, ...MENSAJES_REINTENTO,
+    ...PREGUNTAS.map((p) => p.texto), ...REACCIONES_PAIS,
+    ...MOTIVOS.map((x) => x.respuesta), ...OFICIOS.map((x) => x.respuesta),
+    ...DIFICULTADES.map((x) => x.respuesta), ...NIVELES.map((x) => x.respuesta),
+    ...CIERRES_CONVERSACION, ...RESPUESTAS_ROBOT, ...RESPUESTAS_GENERALES];
+  for (const plantilla of todo) {
+    const texto = rellenar(plantilla, { nombre: 'Brenda', conexion: 'oye eso de querer aprender esta bien', link: DEFAULT_BOOK_LINK });
+    assert.ok(!contieneFraseProfesional(texto), texto);
+  }
+  // El ejemplo patrón del fundador sí pasa; el lenguaje profesional no.
+  assert.ok(!contieneFraseProfesional('Brenda ya te lo mandé oye de donde eres tú?'));
+  assert.ok(contieneFraseProfesional('¡Brenda! ya te mandé tu regalito, cuéntame de dónde eres'));
+  assert.ok(contieneFraseProfesional('me alegra verte, te aparté tu libro'));
+  assert.ok(contieneFraseProfesional('qué bueno verte por aquí, nos enfocamos en tu meta'));
+});
+
+test('tono hablado: emoji casi nunca, cortas y sin signos de apertura', () => {
   const emoji = /\p{Extended_Pictographic}/u;
   const publicas = RESPUESTAS_PUBLICAS.map((t) => rellenar(t, { nombre: 'Brenda' }));
-  const sinEmoji = publicas.filter((t) => !emoji.test(t)).length / publicas.length;
-  assert.ok(sinEmoji >= 0.5 && sinEmoji <= 0.8,
-    'públicas sin emoji ~2 de 3: ' + Math.round(sinEmoji * 100) + '%');
+  const conEmoji = publicas.filter((t) => emoji.test(t)).length / publicas.length;
+  assert.ok(conEmoji <= 0.15,
+    'públicas con emoji máx ~15%: ' + Math.round(conEmoji * 100) + '%');
   const promedio = publicas.reduce((a, t) => a + t.length, 0) / publicas.length;
-  assert.ok(promedio < 105, 'pública media corta (antes ~143): ' + Math.round(promedio));
+  assert.ok(promedio <= 70, 'pública media ≤70 caracteres: ' + Math.round(promedio));
+  const conApertura = publicas.filter((t) => /[¡¿]/.test(t)).length / publicas.length;
+  assert.ok(conApertura <= 0.1,
+    'mayoría sin signos de apertura: ' + Math.round(conApertura * 100) + '%');
   const dms = MENSAJES_BIENVENIDA_DM.map((t) =>
-    rellenar(t, { nombre: 'Brenda', conexion: 'eso de querer aprender ya dice mucho de ti.' }));
+    rellenar(t, { nombre: 'Brenda', conexion: 'oye eso de querer aprender esta bien' }));
   const sinEmojiDm = dms.filter((t) => !emoji.test(t)).length / dms.length;
-  assert.ok(sinEmojiDm >= 0.55, 'DM sin emoji la mayoría: ' + Math.round(sinEmojiDm * 100) + '%');
+  assert.ok(sinEmojiDm >= 0.8, 'DM sin emoji casi siempre: ' + Math.round(sinEmojiDm * 100) + '%');
 });
 
 test('tono humano: ninguna apertura domina; moldes variados', () => {
   const aperturas = new Map();
   for (const molde of PLANTILLAS_PUBLICAS) {
-    const texto = rellenar(molde, { nombre: 'Brenda', pregunta: '¿de dónde eres tú?' });
+    const texto = rellenar(molde, { nombre: 'Brenda', pregunta: 'oye de donde eres tú?' });
     const apertura = texto.replace(/¡?Brenda!?,?/, '{nombre}').split(/\s+/)[0].toLowerCase();
     aperturas.set(apertura, (aperturas.get(apertura) || 0) + 1);
   }
   const mayor = Math.max(...aperturas.values()) / PLANTILLAS_PUBLICAS.length;
-  assert.ok(mayor <= 0.4, 'apertura mayoritaria ' + Math.round(mayor * 100) + '%');
-  assert.ok(aperturas.size >= 12, 'aperturas distintas: ' + aperturas.size);
+  assert.ok(mayor <= 0.55, 'apertura mayoritaria (nombre primero es el patrón del fundador) ' + Math.round(mayor * 100) + '%');
+  assert.ok(aperturas.size >= 8, 'aperturas distintas: ' + aperturas.size);
   // Tres seguidas del mismo post no comparten molde.
   const rotador = crearRotador();
   const moldes = new Set([1, 2, 3].map((i) =>

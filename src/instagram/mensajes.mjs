@@ -1,32 +1,33 @@
 /**
  * KELO Instagram — biblioteca de mensajes (editable por el fundador).
  *
- * REGLA DE TONO (orden del fundador, 2026-12-11): tiene que sonar como
- * escrito por un humano, Kelffren escribiendo rápido desde el teléfono.
- * Nada de folleto ni de marketing pulido:
- * - Frases cortas, ritmo irregular. A veces una sola línea y ya.
- * - Lenguaje de todos los días: «mira», «oye», «cuéntame algo»,
- *   «poquito a poco», «ahí vamos». Sin caricatura ni faltas fingidas.
- * - Emoji solo a veces, como escribe la gente. No es firma obligatoria.
- * - Variedad de verdad: unas empiezan con el nombre, otras con la
- *   pregunta, otras reaccionando («¡eso!», «jaja»), otras brevísimas.
- *   Dos respuestas seguidas en un post no deben parecer el mismo molde.
- * - Una sola pregunta por mensaje, de las que hace un amigo.
+ * REGLA DE TONO (orden del fundador, 2026-12-11): nada de lenguaje
+ * profesional. Español hablado simple, como un mensaje de WhatsApp
+ * entre amigos. Ejemplo patrón suyo:
+ *   «Brenda ya te lo mandé oye de donde eres tú?»
+ * - Sin mayúscula inicial obligatoria, sin signos de apertura ¡ ¿ en
+ *   la mayoría, puntuación mínima, frases pegadas como se habla.
+ * - Palabras simples de todos los días: «ya te lo mandé», «oye»,
+ *   «mira», «dime algo», «y tú», «de verdad», «poquito a poco»,
+ *   «ahí vamos», «jaja». Nada de academia ni de marketing.
+ * - Emoji casi nunca en públicas, en DM solo de vez en cuando.
+ * - Una sola pregunta por mensaje, como la haría un amigo.
  *
  * Guía rápida (60 segundos):
- * - Este archivo es SOLO texto y reglas de conversación. Para cambiar el
- *   tono, edita las listas; la lógica de envío vive en gate.mjs.
- * - Respuesta pública: se confirma el regalo solo si el DM salió, y va
+ * - Este archivo es SOLO texto y reglas de conversación. Para cambiar
+ *   el tono, edita las listas; la lógica de envío vive en gate.mjs.
+ * - Respuesta pública: se confirma el libro solo si el DM salió, y va
  *   una pregunta fácil. El rotador no repite molde en la misma
  *   publicación ni la misma pregunta a la misma persona.
- * - DM de bienvenida (gate): botones «Ver perfil» / «Ya te sigo 👍» que
- *   añade gate.mjs. NUNCA lleva el link: el link solo sale en el DM de
- *   desbloqueo, tras confirmar que la persona sigue la cuenta.
- * - Desbloqueo: se entrega el regalo y se pregunta algo. El regalo no
+ * - DM de bienvenida (gate): botones «Ver perfil» / «Ya te sigo 👍»
+ *   que añade gate.mjs. NUNCA lleva el link: el link solo sale en el
+ *   DM de desbloqueo, tras confirmar que la persona sigue la cuenta.
+ * - Desbloqueo: se entrega el libro y se pregunta algo. El libro no
  *   depende de que responda.
- * - Continuidad: si responde (país, motivo, oficio, dificultad, nivel),
- *   `continuidad()` reacciona como amigo, deja una frase útil y hace la
- *   siguiente pregunta. Máximo 4 turnos; si no responde, no se insiste.
+ * - Continuidad: si responde (país, motivo, oficio, dificultad,
+ *   nivel), `continuidad()` le contesta simple, deja una frase útil
+ *   y hace la siguiente pregunta. Máximo 4 turnos; si no responde,
+ *   no se insiste.
  * - Sin IA de pago: plantillas combinables + rotación determinista
  *   (memoria del proceso; un reinicio la olvida, límite honesto).
  * - No se inventa nombre, país ni género.
@@ -51,10 +52,7 @@ export const FRASES_PROHIBIDAS = [
   'paso siguiente',
 ];
 
-/**
- * Frases de folleto prohibidas: suenan a marketing, no a una persona
- * escribiendo desde el teléfono (orden del fundador, 2026-12-11).
- */
+/** Frases de folleto prohibidas: suenan a marketing, no a una persona. */
 export const FRASES_FOLLETO = [
   'cambia el juego',
   'familia kelo',
@@ -79,6 +77,48 @@ export const FRASES_FOLLETO = [
   'estás en el lugar',
 ];
 
+/**
+ * Lenguaje profesional prohibido (orden del fundador, 2026-12-11):
+ * suena escrito, de academia o de marketing. Aquí se habla simple.
+ */
+export const FRASES_PROFESIONALES = [
+  'regalito',
+  'te aparté',
+  'te lo aparté',
+  'apartado para ti',
+  'cuéntame',
+  'me alegra',
+  'qué bueno verte',
+  'que bueno verte',
+  'ahí va tu libro',
+  'te animas a',
+  'en voz alta',
+  'meta tuya',
+  'nos enfocamos',
+  'te va a servir muchísimo',
+  'te va a servir muchisimo',
+  'qué alegría',
+  'que alegría',
+  'qué bonito',
+  'me encanta',
+  'disfrútalo',
+  'espero que te sirva',
+  'bienvenido',
+  'bienvenida',
+  'comunidad',
+  'de una vez te lo',
+  'como prometí',
+  'libro en camino',
+  'tu libro te espera',
+  'ya es tuyo el libro',
+  'quiero que tengas',
+  'te quiero regalar',
+  'sin vueltas',
+  'a un toque',
+  'echar pa’lante',
+  'echando pa’lante',
+];
+
 /** Normaliza para comparar: minúsculas y sin acentos. */
 export function normalizar(texto) {
   return String(texto || '')
@@ -97,6 +137,12 @@ export function contieneFraseProhibida(texto) {
 export function contieneFraseFolleto(texto) {
   const limpio = normalizar(texto);
   return FRASES_FOLLETO.some((frase) => limpio.includes(normalizar(frase)));
+}
+
+/** ¿El texto suena profesional/escrito en vez de hablado simple? */
+export function contieneFraseProfesional(texto) {
+  const limpio = normalizar(texto);
+  return FRASES_PROFESIONALES.some((frase) => limpio.includes(normalizar(frase)));
 }
 
 /**
@@ -122,74 +168,73 @@ export function indiceDeterminista(seed, total) {
 }
 
 /**
- * Preguntas como las hace un amigo, por categoría. Cortas, fáciles,
- * máximo una por mensaje. Algunas con «jaja» o minúscula relajada,
- * como se escribe de verdad.
+ * Preguntas como las hace un amigo, por categoría. Habladas, cortas,
+ * sin signo de apertura en casi todas. Máximo una por mensaje.
  */
 export const PREGUNTAS_POR_CATEGORIA = {
   conocernos: [
-    '¿de dónde eres tú?',
-    '¿desde dónde me estás viendo?',
-    'cuéntame, ¿cómo empezaste con el inglés?',
-    '¿en qué ciudad estás ahora?',
-    '¿llevas mucho aquí o llegaste hace poco?',
-    '¿quién te metió en esto del inglés? jaja',
-    '¿aprendes sola o con alguien más?',
-    '¿qué es lo que más extrañas de tu tierra?',
-    '¿cuál es la comida que más extrañas?',
-    '¿me estás viendo del trabajo o de la casa?',
-    '¿tus hijos ya hablan inglés?',
-    '¿qué música escuchas tú?',
-    '¿te acuerdas de la primera palabra que aprendiste en inglés?',
-    '¿hay alguien en tu familia que ya se defienda en inglés?',
+    'oye de donde eres tú?',
+    'de donde me estas viendo?',
+    'dime algo como empezaste con el ingles?',
+    'en que ciudad estas ahora?',
+    'llevas mucho aqui o llegaste hace poco?',
+    'quien te metio en esto del ingles jaja?',
+    'estas aprendiendo solo o con alguien?',
+    'que es lo que mas extrañas de tu tierra?',
+    'y la comida de tu tierra la extrañas?',
+    'me estas viendo del trabajo o de la casa?',
+    'tus hijos ya hablan ingles?',
+    'que musica escuchas tú?',
+    'te acuerdas la primera palabra que aprendiste?',
+    'en tu familia alguien ya habla ingles?',
   ],
   suenos: [
-    'si mañana amanecieras hablando inglés, ¿qué harías primero? jaja',
-    '¿a qué país te gustaría viajar ya hablando inglés?',
-    '¿qué cambiaría en tu vida si hablaras inglés bien?',
-    '¿qué trabajo quieres cuando ya te defiendas en inglés?',
-    '¿a quién quieres sorprender hablando inglés?',
-    '¿qué es lo primero que quieres aprender a decir?',
-    '¿qué película verías en inglés sin subtítulos?',
-    'si pudieras pedir un deseo para tu inglés, ¿cuál sería?',
-    '¿qué lugar de aquí sueñas con visitar?',
-    '¿quieres estudiar algo cuando domines el inglés?',
-    '¿con quién sueñas tener una conversación en inglés?',
-    '¿cómo te vas a sentir el día que entiendas todo en el trabajo?',
-    '¿qué puerta crees que te va a abrir el inglés?',
-    '¿tienes algún sueño guardado esperando por el inglés?',
+    'si mañana amanecieras hablando ingles que harias primero jaja?',
+    'a que pais quieres viajar hablando ingles?',
+    'que cambiaria en tu vida si hablaras ingles bien?',
+    'que trabajo quieres cuando ya hables ingles?',
+    'a quien quieres sorprender hablando ingles?',
+    'que es lo primero que quieres aprender a decir?',
+    'que pelicula verias en ingles sin subtitulos?',
+    'dime algo que quieres hacer cuando hables ingles?',
+    'que lugar de aqui quieres visitar?',
+    'quieres estudiar algo cuando sepas ingles?',
+    'con quien quieres hablar en ingles un dia?',
+    'como te vas a sentir cuando entiendas todo en el trabajo?',
+    'y tu para que quieres el ingles de verdad?',
+    'tienes algun sueño esperando por el ingles?',
   ],
   dificultades: [
-    '¿qué es lo que más te cuesta, entender o hablar?',
-    '¿entiendes pero a la hora de hablar te trabas?',
-    '¿te da pena equivocarte hablando?',
-    '¿qué palabra nunca te sale bien?',
-    '¿te pasa que entiendes todo y al responder te quedas en blanco?',
-    '¿qué te cuesta más, escuchar o hablar?',
-    '¿hay alguna frase del trabajo que todavía no sabes decir?',
-    '¿cuánto llevas intentando aprender?',
-    '¿estás empezando de cero o ya te defiendes un poquito?',
-    '¿qué fue lo que más te frustró al principio?',
-    '¿te cuesta más el inglés del trabajo o el de la calle?',
-    '¿hay algún sonido que se te hace imposible?',
-    '¿prefieres videos cortitos o practicar en voz alta?',
-    '¿qué tema quieres que te explique despacito?',
+    'que es lo que mas te cuesta entender o hablar?',
+    'entiendes pero a la hora de hablar te trabas?',
+    'te da pena equivocarte hablando?',
+    'que palabra nunca te sale bien?',
+    'te pasa que entiendes todo y al responder te quedas en blanco?',
+    'que te cuesta mas escuchar o hablar?',
+    'hay alguna frase del trabajo que no sabes decir todavia?',
+    'cuanto llevas tratando de aprender?',
+    'tu estas empezando de cero o ya sabes un poquito?',
+    'que fue lo que mas te costo al principio?',
+    'te cuesta mas el ingles del trabajo o el de la calle?',
+    'hay algun sonido que no te sale?',
+    'prefieres videos cortitos o practicar hablando?',
+    'que tema quieres que te explique despacito?',
   ],
   amistad: [
-    '¿aprendemos juntos o qué?',
-    '¿qué quieres que te enseñe en el próximo video?',
-    '¿te animas a practicar conmigo?',
-    '¿practicamos una frase nueva cada semana?',
-    '¿quieres que te corrija cuando practiques por aquí?',
-    '¿practicamos tu primera frase hoy mismo?',
-    '¿qué frase quieres dominar esta semana?',
-    '¿me ayudas a elegir el tema del próximo video?',
-    '¿te animas a decir una frase en voz alta hoy?',
-    '¿seguimos hablando por aquí mientras aprendes?',
-    '¿quieres que un día hablemos por aquí pero en inglés? jaja',
-    '¿te gustaría conocer a más gente que está aprendiendo igual que tú?',
-    '¿celebramos tu primer avance juntos?',
-    '¿me cuentas cuando uses tu primera frase en la calle?',
+    'aprendemos juntos o que?',
+    'que quieres que te enseñe en el proximo video?',
+    'practicamos una frase hoy o que?',
+    'quieres que te mande una frase nueva cada semana?',
+    'si practicas por aqui te corrijo quieres?',
+    'que frase quieres aprender esta semana?',
+    'me ayudas a escoger el tema del proximo video?',
+    'seguimos hablando por aqui mientras aprendes?',
+    'quieres que un dia hablemos por aqui pero en ingles jaja?',
+    'conoces mas gente aprendiendo igual que tú?',
+    'me cuentas cuando uses tu primera frase en la calle?',
+    'practicamos poquito a poco tu y yo?',
+    'dime algo te gusta aprender asi con videos cortitos?',
+    'y tu ya viste los otros videos o este es el primero?',
   ],
 };
 
@@ -198,109 +243,106 @@ export const PREGUNTAS = Object.entries(PREGUNTAS_POR_CATEGORIA)
   .flatMap(([categoria, textos]) => textos.map((texto) => ({ categoria, texto })));
 
 /**
- * Moldes de respuesta pública (72). Variedad estructural a propósito:
- * nombre primero, pregunta primero, reacción, brevísimas, con salto de
- * línea. {nombre} = «¡Brenda! » o nada; {nombreComa} = «Brenda, » o
- * nada; {pregunta} la pone el rotador. Emoji solo en algunas.
+ * Moldes de respuesta pública (72), hablados y cortos. {nombre} =
+ * «Brenda » o nada; {pregunta} la pone el rotador. Emoji casi nunca.
+ * La confirmación del libro va solo si el DM salió (lo garantiza
+ * gate.mjs: la pública sale después del DM).
  */
 export const PLANTILLAS_PUBLICAS = [
-  '{nombre}ya te mandé tu regalito 🎁 {pregunta}',
-  '¡eso! ya te lo envié {nombreComa}{pregunta}',
-  '{nombre}listo, ahí te dejé tu libro ❤️ {pregunta}',
-  '{pregunta} ah, y ya te mandé tu regalito',
-  'oye {nombreComa}ya te lo pasé. {pregunta}',
-  '{nombre}te acabo de mandar el libro 🎁 {pregunta}',
-  'jaja me encanta esa energía. ya te envié tu regalito, {pregunta}',
-  '{nombre}ya es tuyo el libro 🫂 {pregunta}',
-  'mira, ya te lo dejé listo 🎁 {pregunta}',
-  '{nombre}qué bueno verte por aquí, ya te mandé tu regalito. {pregunta}',
-  'listo {nombreComa}regalito enviado 🎁 {pregunta}',
-  'ahí va tu libro {nombreComa}mira. {pregunta}',
-  '¡vamos! ya te mandé tu regalito ❤️ {pregunta}',
-  '{pregunta} por cierto, ya te envié tu libro',
-  'ya te lo dejé {nombreComa}cuéntame algo, {pregunta}',
-  'de verdad me alegra verte aprendiendo. ya te mandé tu regalito, {pregunta}',
-  '{nombre}tu libro ya salió ❤️ {pregunta}',
-  'ahí te lo mandé {nombreComa}disfrútalo. {pregunta}',
-  '{nombre}regalito enviado 🎁 {pregunta}',
-  'qué bueno esto. ya tienes tu libro 🎁 {pregunta}',
-  'ya te envié el libro {nombreComa}poquito a poco vamos. {pregunta}',
-  'oye, ya te lo mandé. {pregunta}',
-  '{nombre}listo lo tuyo. {pregunta}',
-  'me alegra eso, de verdad. ya te pasé tu regalito. {pregunta}',
-  '{nombre}ya te dejé tu regalito guardado ❤️ {pregunta}',
-  '{pregunta} y tu libro ya te lo mandé',
-  '{nombre}ahí está tu libro ❤️ {pregunta}',
-  'ya te lo envié {nombreComa}ahora a practicar. {pregunta}',
-  'qué alegría {nombreComa}ya te mandé tu libro. {pregunta}',
-  'listo, regalito en tus manos. {pregunta}',
-  'ya te lo pasé {nombreComa}ahí vamos. {pregunta}',
-  'jaja ese 100 vino con ganas. ya te mandé tu libro, {pregunta}',
-  '{nombre}tu regalito ya va. {pregunta}',
-  'mira {nombreComa}ya te envié el libro. {pregunta}',
-  '{nombre}ya quedó lo tuyo 🎁 {pregunta}',
-  'qué bueno verte por aquí. ya te mandé tu regalito, {pregunta}',
-  '{nombre}ahí te dejé el libro, léelo con calma. {pregunta}',
-  '{pregunta} ah, tu regalito ya te lo envié',
-  '{nombre}ya te lo mandé, como prometí 🎁 {pregunta}',
-  'eso, así me gusta. ya tienes tu libro ❤️ {pregunta}',
-  '{nombre}libro enviado 🎁 {pregunta}',
-  'oye {nombreComa}tu regalito ya salió. {pregunta}',
-  'ya te envié tu libro {nombreComa}empieza hoy si puedes. {pregunta}',
-  'de una vez te lo mandé 🎁 {pregunta}',
-  '{nombre}qué bonito verte en esto. ya te pasé tu regalito. {pregunta}',
-  'ahí va {nombreComa}tu libro. {pregunta}',
-  '{nombre}ya está, regalito tuyo ❤️ {pregunta}',
-  '{pregunta} por cierto ya te mandé el libro ❤️',
-  '{nombre}te lo dejé listo 🎁 {pregunta}',
-  'me encanta. ya te envié tu regalito ❤️ {pregunta}',
-  'ya te mandé el libro {nombreComa}ahí me cuentas qué tal. {pregunta}',
-  'listo {nombreComa}ya te lo envié 🎁 {pregunta}',
-  '{nombre}tu libro ya te espera 🎁 {pregunta}',
-  'oye, qué bueno que comentaste. ya te mandé tu regalito. {pregunta}',
-  'ya va tu regalito ❤️ {nombreComa}mira. {pregunta}',
-  'ahí te lo dejé {nombreComa}sin prisa pero empieza. {pregunta}',
-  'ya te lo envié {nombreComa}vamos poquito a poco. {pregunta}',
-  '{pregunta} y sí, ya te mandé tu regalito',
-  'regalo enviado {nombreComa}ahora cuéntame. {pregunta}',
-  'qué alegría verte aprendiendo. tu libro ya te lo mandé, {pregunta}',
-  '{nombre}ya quedó tu libro 🎁 {pregunta}',
-  'mira, de una te lo pasé ❤️ {pregunta}',
-  '{nombre}ahí tienes tu regalito 🫂 {pregunta}',
-  'ya te mandé el libro {nombreComa}de verdad espero que te sirva. {pregunta}',
-  '{nombre}listo, libro en camino 🎁 {pregunta}',
-  'eso me gusta, gente que quiere aprender. ya te envié tu regalito. {pregunta}',
-  'ya te lo dejé {nombreComa}ahora sí a darle. {pregunta}',
-  '{pregunta} tu libro ya salió, por cierto',
-  '{nombre}ya te envié tu regalito, ahí vamos aprendiendo. {pregunta}',
-  'oye {nombreComa}ya es tuyo el libro. {pregunta}',
-  '{nombre}te mandé tu libro ❤️ {pregunta}',
-  'ya está {nombreComa}regalito enviado. {pregunta}',
-  'ahí te va tu libro {nombreComa}disfrútalo. {pregunta}',
+  '{nombre}ya te lo mandé {pregunta}',
+  '{nombre}listo revisa tu mensaje {pregunta}',
+  'ya te lo pasé {pregunta}',
+  'oye {nombre}ya te lo mandé {pregunta}',
+  '{nombre}ya va tu libro {pregunta}',
+  'listo {nombre}ya te lo envié {pregunta}',
+  '{nombre}te lo mandé ahorita {pregunta}',
+  'ya te mandé el libro {pregunta}',
+  '{nombre}listo ya te lo pasé {pregunta}',
+  'oye ya te lo mandé {pregunta}',
+  '{nombre}ya te lo dejé en tu mensaje {pregunta}',
+  'listo ya te lo mandé {pregunta}',
+  '{nombre}ahí te lo mandé {pregunta}',
+  'ya salió tu libro {pregunta}',
+  '{nombre}ya te envié el libro {pregunta}',
+  'mira {nombre}ya te lo mandé {pregunta}',
+  '{nombre}listo tu libro {pregunta}',
+  'ya te lo envié {pregunta}',
+  '{nombre}ya te lo pasé revisa {pregunta}',
+  'oye {nombre}listo ya te lo mandé {pregunta}',
+  '{nombre}te mandé el libro {pregunta}',
+  'listo {nombre}revisa tu mensaje {pregunta}',
+  '{nombre}ya quedó tu libro {pregunta}',
+  'ya te lo dejé {pregunta}',
+  '{nombre}ya te lo mandé de verdad {pregunta}',
+  'eso {nombre}ya te lo pasé {pregunta}',
+  '{nombre}listo ya va {pregunta}',
+  'ya te mandé eso {pregunta}',
+  '{nombre}oye ya te lo envié {pregunta}',
+  'listo ya salió {pregunta}',
+  '{nombre}ya tienes tu libro {pregunta}',
+  'mira ya te lo pasé {pregunta}',
+  '{nombre}ya te lo mandé ahorita mismo {pregunta}',
+  'ya va eso {pregunta}',
+  '{nombre}listo te lo mandé {pregunta}',
+  'oye listo {nombre}ya te lo pasé {pregunta}',
+  '{nombre}ya te envié eso {pregunta}',
+  'ya te lo mandé yo {pregunta}',
+  '{nombre}ahí va eso {pregunta}',
+  'listo {nombre}ya salió tu libro {pregunta}',
+  '{nombre}ya te pasé el libro {pregunta}',
+  'ya quedó eso {pregunta}',
+  '{nombre}oye listo revisa {pregunta}',
+  'te lo mandé ya {pregunta}',
+  '{nombre}ya te lo dejé listo {pregunta}',
+  'listo ya te lo pasé {pregunta}',
+  '{nombre}ya va el libro {pregunta}',
+  'oye {nombre}ya quedó {pregunta}',
+  '{nombre}te lo envié ahorita {pregunta}',
+  'ya te lo mandé {nombre}{pregunta}',
+  '{nombre}listo ya te envié el libro {pregunta}',
+  'ahí te lo pasé {pregunta}',
+  '{nombre}ya salió eso {pregunta}',
+  'mira {nombre}listo ya te lo mandé {pregunta}',
+  '{nombre}ya te mandé tu libro {pregunta}',
+  'listo ya va tu libro {pregunta}',
+  '{nombre}oye ya te lo pasé {pregunta}',
+  'ya te envié eso {pregunta}',
+  '{nombre}ya te lo mandé 🎁 {pregunta}',
+  'listo {nombre}ya te lo mandé ❤️ {pregunta}',
+  '{nombre}ya te lo pasé 🎁 {pregunta}',
+  'ya te mandé el libro ❤️ {pregunta}',
+  '{nombre}listo ya va tu libro 🎁 {pregunta}',
+  'oye ya te lo mandé ❤️ {pregunta}',
+  '{nombre}ya te lo envié 🎁 {pregunta}',
+  'listo ya te lo envié {pregunta}',
+  '{nombre}ya te pasé eso {pregunta}',
+  'ya te lo dejé en tu mensaje {pregunta}',
+  '{nombre}listo ya quedó {pregunta}',
+  'oye {nombre}ya te envié el libro {pregunta}',
+  '{nombre}ya te lo mandé y todo {pregunta}',
+  'ya va tu libro {nombre}{pregunta}',
 ];
 
 /** Fragmentos cortos de apertura (compatibilidad / edición rápida). */
 export const APERTURAS_PUBLICAS = [
-  '{nombre}qué bueno verte por aquí.',
-  '¡eso!',
-  'oye {nombreComa}mira.',
-  'jaja me encanta esa energía.',
-  '{nombre}qué alegría.',
-  'mira {nombreComa}de verdad.',
-  'eso, así me gusta.',
-  '{nombre}ahí vamos.',
+  'oye {nombre}',
+  'mira {nombre}',
+  'listo {nombre}',
+  'eso {nombre}',
+  '{nombre}oye',
+  'dime algo {nombre}',
 ];
 
-/** Confirmaciones cortas del regalo (solo si el DM salió). */
+/** Confirmaciones cortas del libro (solo si el DM salió). */
 export const CONFIRMACIONES_REGALO = [
-  'ya te mandé tu regalito',
-  'ya te lo envié',
-  'ahí te dejé tu libro',
-  'tu libro ya es tuyo',
-  'regalito enviado',
+  'ya te lo mandé',
   'ya te lo pasé',
-  'ahí va tu libro',
-  'ya quedó lo tuyo',
+  'ya te lo envié',
+  'listo ya va tu libro',
+  'ya salió tu libro',
+  'te lo mandé ahorita',
+  'ya quedó tu libro',
+  'ahí te lo mandé',
 ];
 
 /**
@@ -314,147 +356,147 @@ export const RESPUESTAS_PUBLICAS = Array.from({ length: 144 }, (_, i) => {
 });
 
 /**
- * DM de bienvenida (gate), 50 textos completos y variados. {conexion}
- * es una línea desde una señal explícita (oficio/país/tema/tono) o una
- * línea corta genérica; en algunos no va, como escribe la gente.
- * Sin link nunca: el link sale solo en el desbloqueo.
+ * DM de bienvenida (gate), 50 textos hablados y simples. {conexion}
+ * es una línea corta desde una señal clara (oficio/país/tema/tono) o
+ * genérica; a veces no va, como escribe la gente. Sin link nunca: el
+ * link sale solo en el desbloqueo, tras confirmar que sigue.
  */
 export const MENSAJES_BIENVENIDA_DM = [
-  '{holaNombre} {conexion} mira, te quiero regalar mi libro, solo sígueme y toca «Ya te sigo» y te lo paso',
-  'oye {nombreComa}qué bueno que comentaste. {conexion} sígueme y toca «Ya te sigo» y te mando tu libro de una',
-  '{holaNombre}, ahí te tengo tu regalito guardado 🎁 solo sígueme y pulsa «Ya te sigo»',
-  '{conexion} {holaNombre}, sígueme y toca «Ya te sigo» y te paso el libro',
-  '{holaNombre} me alegra verte en esto. tu libro está listo, sígueme y toca «Ya te sigo» y es tuyo',
-  'mira {nombreComa}te aparté «El código del inglés». sígueme, toca «Ya te sigo» y te lo envío',
-  '{holaNombre} {conexion}\noye, sígueme y toca «Ya te sigo» y te paso tu regalito',
-  'qué bueno verte por aquí {nombreComa}de verdad. sígueme y pulsa «Ya te sigo» y te mando el libro',
-  '{holaNombre}, ya casi. sígueme y toca «Ya te sigo» y te dejo tu libro por aquí',
-  '{conexion} sígueme y toca «Ya te sigo» {nombreComa}y te paso tu regalito hoy mismo',
-  '{holaNombre}, te tengo una sorpresa guardada 🎁 sígueme y toca «Ya te sigo» para abrirla',
-  'oye, tu libro ya está listo 🎁 solo sígueme y pulsa «Ya te sigo»',
-  '{holaNombre} {conexion} quiero que tengas el libro, sígueme y toca «Ya te sigo»',
-  'mira, esto es rápido: sígueme, toca «Ya te sigo» y te paso tu regalito ❤️',
-  '{holaNombre}, qué alegría ❤️ tu regalito te espera, sígueme y toca «Ya te sigo»',
-  '{conexion}\n{holaNombre}, sígueme y pulsa «Ya te sigo» y te mando el libro',
-  '{holaNombre} ahí vamos aprendiendo. sígueme y toca «Ya te sigo» y te dejo tu libro',
-  'oye {nombreComa}ya te tengo el libro apartado. sígueme y toca «Ya te sigo»',
-  '{holaNombre}, de verdad quiero que lo tengas. sígueme, pulsa «Ya te sigo» y te lo paso',
-  '{conexion} tu regalito está a un toque: sígueme y toca «Ya te sigo»',
-  '{holaNombre} qué bonito verte aprendiendo. sígueme y toca «Ya te sigo» y te envío el libro ❤️',
-  'mira {nombreComa}sin vueltas: sígueme, toca «Ya te sigo» y tu libro es tuyo',
-  '{holaNombre}, te guardé «El código del inglés». sígueme y pulsa «Ya te sigo»',
-  '{conexion} {holaNombre}, solo falta que me sigas y toques «Ya te sigo»',
-  '{holaNombre} ya casi lo tienes. sígueme y toca «Ya te sigo» y celebramos con tu libro',
-  'oye, me encanta que quieras aprender ❤️ sígueme y toca «Ya te sigo» y te paso tu regalito',
-  '{holaNombre} {conexion}\nsígueme y pulsa «Ya te sigo» y te lo mando de una vez',
-  'qué bueno esto {nombreComa}tu libro te espera 🎁 sígueme y toca «Ya te sigo»',
-  '{holaNombre}, ahí te tengo tu regalito. solo sígueme y toca «Ya te sigo» 🎁',
-  '{conexion} mira {nombreComa}sígueme y toca «Ya te sigo» y te dejo el libro por aquí',
-  '{holaNombre} vamos poquito a poco. sígueme y pulsa «Ya te sigo» y te paso tu libro',
-  'mira {nombreComa}tu regalito ya está listo, solo sígueme y toca «Ya te sigo»',
-  '{holaNombre}, qué bueno conocerte. sígueme y toca «Ya te sigo» y te envío tu libro',
-  '{conexion}\noye, sígueme y toca «Ya te sigo» y es tuyo el libro',
-  '{holaNombre}, te quiero pasar mi libro hoy. sígueme, pulsa «Ya te sigo» y listo',
-  'oye {nombreComa}ahí está tu regalito esperando. sígueme y toca «Ya te sigo»',
-  '{holaNombre} {conexion} sígueme y toca «Ya te sigo», te paso el libro enseguida',
-  'qué alegría verte por aquí ❤️ sígueme y pulsa «Ya te sigo» y te mando tu regalito',
-  '{holaNombre}, tu libro está apartado con tu nombre jaja. sígueme y toca «Ya te sigo»',
-  '{conexion} {holaNombre}, toca «Ver perfil», sígueme y luego «Ya te sigo» y te lo paso',
-  '{holaNombre} de verdad me alegra esto. sígueme y toca «Ya te sigo» y tu libro llega',
-  'mira, ya te tengo el regalito 🎁 solo sígueme y pulsa «Ya te sigo»',
-  '{holaNombre} {conexion}\ncuando me sigas toca «Ya te sigo» y te paso el libro',
-  'oye, qué bueno que llegaste. sígueme y toca «Ya te sigo» y te dejo tu regalito ❤️',
-  '{holaNombre}, ahí vamos. tu libro te espera, sígueme y pulsa «Ya te sigo»',
-  '{conexion} sígueme {nombreComa}toca «Ya te sigo» y te mando tu libro hoy',
-  '{holaNombre}, te aparté tu regalito. sígueme y toca «Ya te sigo» para pasártelo',
-  'mira {nombreComa}esto te va a servir mucho. sígueme, toca «Ya te sigo» y te lo envío',
-  '{holaNombre}, ya casi eres de los míos jaja. sígueme y pulsa «Ya te sigo» y te paso el libro',
-  '{conexion}\n{holaNombre}, sígueme y toca «Ya te sigo» y ahí te dejo tu regalito',
+  'oye {nombre}ya casi sigue la cuenta y toca ya te sigo y te mando el libro',
+  '{conexion} oye {nombre}sigue la cuenta toca ya te sigo y te paso el libro',
+  'mira {nombre}te voy a mandar mi libro solo sigue la cuenta y toca ya te sigo',
+  '{nombre}ya casi sigue la cuenta y toca el boton ya te sigo y te lo paso',
+  'oye {nombre}sigue la cuenta y toca ya te sigo y te mando el libro de una',
+  '{conexion} mira {nombre}solo falta que sigas la cuenta y toques ya te sigo',
+  '{nombre}te tengo el libro listo sigue la cuenta toca ya te sigo y te lo mando',
+  'oye {nombre}esto es rapido sigue la cuenta toca ya te sigo y listo tu libro',
+  '{conexion} {nombre}sigue la cuenta y toca ya te sigo y te paso el libro hoy',
+  'mira {nombre}ya casi sigue la cuenta y toca ya te sigo y te mando eso',
+  '{nombre}oye sigue la cuenta toca ya te sigo y te paso el libro',
+  '{conexion} oye {nombre}solo sigue la cuenta y toca ya te sigo y te lo mando',
+  'oye {nombre}tu libro esta listo sigue la cuenta y toca ya te sigo',
+  '{nombre}mira sigue la cuenta toca el boton ya te sigo y te mando el libro',
+  '{conexion} ya casi {nombre}sigue la cuenta toca ya te sigo y listo',
+  'oye {nombre}te quiero pasar el libro sigue la cuenta y toca ya te sigo',
+  '{nombre}ya casi ya casi sigue la cuenta toca ya te sigo y te lo paso',
+  '{conexion} mira {nombre}sigue la cuenta toca ya te sigo y te mando tu libro',
+  'mira {nombre}solo sigue la cuenta y toca ya te sigo y te paso eso',
+  'oye {nombre}mira sigue la cuenta toca ya te sigo y te mando el libro hoy mismo',
+  '{conexion} {nombre}ya casi sigue la cuenta y toca ya te sigo',
+  '{nombre}sigue la cuenta toca ya te sigo y te mando el libro asi de simple',
+  'oye mira {nombre}sigue la cuenta y toca ya te sigo y te paso el libro',
+  '{conexion} oye {nombre}tu libro ya esta sigue la cuenta toca ya te sigo',
+  '{nombre}ya casi te lo mando sigue la cuenta y toca ya te sigo',
+  'mira oye {nombre}sigue la cuenta toca el boton ya te sigo y te paso el libro',
+  '{conexion} {nombre}mira solo sigue la cuenta toca ya te sigo y listo',
+  'oye {nombre}ya tu libro esta aqui sigue la cuenta toca ya te sigo y te lo paso',
+  '{nombre}esto es facil sigue la cuenta toca ya te sigo y te mando eso',
+  '{conexion} ya casi {nombre}sigue la cuenta toca ya te sigo y te paso tu libro',
+  'oye sigue la cuenta {nombre}toca ya te sigo y te mando el libro',
+  '{nombre}mira ya casi sigue la cuenta y toca ya te sigo y te lo mando',
+  '{conexion} oye mira {nombre}sigue la cuenta toca ya te sigo y listo tu libro',
+  'mira {nombre}te paso el libro ahorita solo sigue la cuenta y toca ya te sigo',
+  'oye {nombre}ya casi sigue la cuenta toca ya te sigo y te lo paso hoy',
+  '{conexion} {nombre}oye sigue la cuenta toca ya te sigo y te mando eso',
+  '{nombre}tu libro te lo mando ya sigue la cuenta y toca ya te sigo',
+  'oye mira {nombre}sigue la cuenta toca ya te sigo y te paso el libro',
+  '{conexion} ya casi ya casi {nombre}sigue la cuenta toca ya te sigo',
+  '{nombre}oye tu libro esta listo sigue la cuenta toca ya te sigo y te lo mando',
+  'mira sigue la cuenta y toca ya te sigo {nombre}y te paso el libro',
+  '{conexion} oye {nombre}ya casi sigue la cuenta toca el boton ya te sigo',
+  'oye {nombre}solo falta seguir la cuenta toca ya te sigo y te mando el libro',
+  '{nombre}ya casi sigue la cuenta toca ya te sigo y ahi te mando eso',
+  '{conexion} mira {nombre}tu libro esta listo sigue la cuenta toca ya te sigo',
+  'oye {nombre}te paso el libro ya solo sigue la cuenta y toca ya te sigo',
+  '{nombre}mira esto es rapido sigue la cuenta toca ya te sigo y listo',
+  '{conexion} {nombre}ya casi te lo paso sigue la cuenta toca ya te sigo',
+  'oye {nombre}mira ya casi sigue la cuenta y toca ya te sigo y te mando el libro',
+  '{conexion} oye {nombre}sigue la cuenta toca ya te sigo y te paso tu libro',
 ];
 
 /** Aperturas DM cortas (compatibilidad / edición rápida). */
 export const APERTURAS_DM = [
-  '{holaNombre}, qué bueno verte por aquí. {conexion}',
-  'oye {nombreComa}mira. {conexion}',
-  '{holaNombre}, me alegra esto. {conexion}',
-  'qué bueno que comentaste. {conexion}',
+  'oye {nombre}',
+  'mira {nombre}',
+  '{nombre}oye mira',
+  'oye mira {nombre}',
 ];
 
 /** Cierres del gate cortos (compatibilidad / edición rápida). */
 export const CIERRES_GATE = [
-  'sígueme y toca «Ya te sigo» y te lo paso',
-  'solo sígueme y pulsa «Ya te sigo»',
-  'sígueme, toca «Ya te sigo» y es tuyo',
-  'cuando me sigas toca «Ya te sigo» y te lo mando',
+  'sigue la cuenta y toca ya te sigo y te lo paso',
+  'sigue la cuenta toca ya te sigo y te mando el libro',
+  'solo sigue la cuenta y toca ya te sigo',
+  'cuando sigas la cuenta toca ya te sigo y te lo mando',
 ];
 
 /** Reacciones cortas del desbloqueo: ya sigue, se lo paso y ya. */
 export const CELEBRACIONES_DESBLOQUEO = [
-  '{holaNombre}, listo',
-  '¡eso {nombreComa}ya estás dentro',
-  'listo {nombreComa}ahí te lo dejo',
-  '{holaNombre}, ya quedó',
-  'oye, ya te lo paso',
-  '{nombre}ya estás con nosotros',
-  'listo, como prometí',
-  '{holaNombre}, ahí va',
-  '¡vamos {nombreComa}ya empezamos',
-  'ya está {nombreComa}disfrútalo',
-  '{holaNombre}, qué bueno',
-  'listo lo tuyo',
-  'ahí te lo dejé {nombreComa}mira',
-  '{nombre}ya es tuyo',
-  'oye {nombreComa}listo tu libro',
-  '{holaNombre}, de una te lo paso',
+  'listo {nombre}',
+  'oye {nombre}listo',
+  '{nombre}ya listo',
+  'listo ya',
+  'oye listo {nombre}',
+  '{nombre}listo ya',
+  'ya listo {nombre}',
+  'mira {nombre}listo',
+  'listo {nombre}ya',
+  'oye ya listo',
+  '{nombre}ya esta listo',
+  'listo eso {nombre}',
+  'ya {nombre}listo',
+  'oye {nombre}ya',
+  'listo mira {nombre}',
+  '{nombre}oye listo',
 ];
 
-/** Entrega del regalo. {link} solo aquí, nunca en el gate. */
+/** Entrega del libro, hablada simple. {link} solo aquí, nunca en gate. */
 export const ENTREGAS_REGALO = [
-  'aquí tienes tu libro: {link}\nahí dejas tu nombre y correo y entras al grupo, de ahí lo bajas',
-  'te dejo «El código del inglés» por aquí: {link} deja tu nombre y correo y únete al grupo para descargarlo',
-  'mira, este es tu regalito 🎁 {link} ábrelo hoy, deja tus datos y entra al grupo de estudiantes',
-  'tu libro es este: {link}\ndeja tu nombre y correo y en el grupo lo descargas',
-  'ahí va: {link} regístrate con nombre y correo y baja el libro desde el grupo',
-  'este es para ti: {link} ábrelo con calma, deja tus datos y únete al grupo',
-  'aquí está tu libro {link} deja nombre y correo y descárgalo del grupo hoy si puedes',
-  'te lo dejo por aquí: {link}\nentra, deja tus datos y en el grupo está la descarga',
+  'ahi te va el libro {link} entra deja tu nombre y correo y lo bajas del grupo',
+  'te paso el libro {link} deja tu nombre y correo y entras al grupo y de ahi lo bajas',
+  'mira este es el libro {link} entra deja tus datos y lo bajas del grupo',
+  'ahi esta tu libro {link} deja nombre y correo y en el grupo lo bajas',
+  'te lo dejo aqui {link} entra deja tu nombre y correo y bajas el libro del grupo',
+  'este es tu libro {link} abrelo deja tus datos y entra al grupo',
+  'aqui va el libro {link} deja tu nombre y correo y lo descargas del grupo',
+  'toma tu libro {link} entra deja tus datos y en el grupo esta para bajarlo',
 ];
 
-/** DM de desbloqueo completos (48): reacción + regalo + pregunta. */
+/** DM de desbloqueo completos (48): listo + libro con link + pregunta. */
 export const MENSAJES_DESBLOQUEO_DM = Array.from({ length: 48 }, (_, i) => {
   const reaccion = CELEBRACIONES_DESBLOQUEO[i % CELEBRACIONES_DESBLOQUEO.length];
   const entrega = ENTREGAS_REGALO[(i * 3) % ENTREGAS_REGALO.length];
-  const conectores = ['oye, cuéntame algo. ', 'por cierto, ', 'mira, te pregunto algo. ', '', 'cuéntame, ', 'oye, '];
+  const conectores = ['oye dime algo ', 'mira dime algo ', 'oye ', '', 'dime algo ', 'y tu dime '];
   const conector = conectores[i % conectores.length];
-  return `${reaccion}. ${entrega}\n${conector}{pregunta}`;
+  return `${reaccion} ${entrega} ${conector}{pregunta}`;
 });
 
-/** Aún no sigue: como lo diría uno, sin regaño. */
+/** Aún no sigue: simple, sin regaño. */
 export const MENSAJES_NO_SIGUE = [
-  '{holaNombre}, casi casi jaja. todavía no me sigues, toca «Ver perfil», sígueme y luego «Ya te sigo»',
-  'oye {nombreComa}ya casi. sígueme y vuelve a tocar «Ya te sigo» y te paso tu libro',
-  '{holaNombre}, sin prisa, aquí te espero ❤️ sígueme y toca «Ya te sigo» cuando puedas',
-  'mira {nombreComa}todavía no me apareces. sígueme y pulsa «Ya te sigo» otra vez',
-  '{holaNombre}, estás a un pasito. sígueme y toca «Ya te sigo» y listo tu regalito',
-  'tu libro sigue guardado para ti, solo sígueme y toca «Ya te sigo»',
-  '{holaNombre}, quiero pasártelo ya. sígueme y pulsa «Ya te sigo»',
-  'oye, a veces Instagram tarda un poquito. confirma que me sigues y toca «Ya te sigo» otra vez',
-  '{holaNombre}, ya casi eres de los míos jaja. sígueme desde «Ver perfil» y toca «Ya te sigo»',
-  'mira, tu regalito te espera. sígueme y toca «Ya te sigo» y te lo dejo por aquí',
-  '{holaNombre}, casi. solo sígueme y pulsa «Ya te sigo»',
-  'aquí sigo {nombreComa}esperándote. sígueme y toca «Ya te sigo» y te paso tu libro',
+  'oye {nombre}ya casi todavia no me sigues toca ver perfil sigue la cuenta y despues toca ya te sigo',
+  '{nombre}casi casi sigue la cuenta y toca ya te sigo otra vez y te paso el libro',
+  'mira {nombre}todavia no me apareces sigue la cuenta y toca ya te sigo',
+  'oye ya casi sigue la cuenta toca ya te sigo y te mando el libro',
+  '{nombre}sin prisa aqui te espero sigue la cuenta cuando puedas y toca ya te sigo',
+  'tu libro sigue aqui solo sigue la cuenta y toca ya te sigo',
+  'oye {nombre}quiero pasartelo ya sigue la cuenta y toca ya te sigo',
+  'a veces instagram tarda un poquito confirma que sigues la cuenta y toca ya te sigo otra vez',
+  '{nombre}ya casi toca ver perfil sigue la cuenta y despues ya te sigo',
+  'mira tu libro esta aqui sigue la cuenta toca ya te sigo y te lo dejo',
+  'oye {nombre}casi solo sigue la cuenta y toca ya te sigo',
+  'aqui sigo {nombre}sigue la cuenta toca ya te sigo y te paso tu libro',
 ];
 
 /** No se pudo verificar el seguimiento: fail-closed, sin link. */
 export const MENSAJES_REINTENTO = [
-  '{holaNombre}, Instagram no me dejó confirmar todavía. revisa mi perfil y escríbeme «Ya te sigo» por aquí',
-  'oye, algo se trabó al verificar, cosas de Instagram jaja. confirma que me sigues y mándame «Ya te sigo» por este chat',
-  '{holaNombre}, no pude ver si me sigues ahorita. revisa mi perfil y dime «Ya te sigo» y lo intentamos otra vez',
-  'la verificación se quedó pensando jaja. confírmalo en mi perfil y escríbeme «Ya te sigo»',
-  '{holaNombre}, quiero pasarte tu libro ya. confirma que me sigues y mándame «Ya te sigo» por aquí',
-  'Instagram está lento hoy. revisa que me sigues y escríbeme «Ya te sigo» por este chat',
-  '{holaNombre}, casi lo logramos. confirma en mi perfil y dime «Ya te sigo» y te paso tu regalito',
-  'mira, no te dejo sin tu libro. confirma que me sigues y escríbeme «Ya te sigo»',
+  'oye {nombre}instagram no me dejo ver si me sigues revisa mi perfil y escribeme ya te sigo por aqui',
+  'mira algo se trabo al revisar cosas de instagram jaja confirma que sigues la cuenta y mandame ya te sigo por este chat',
+  '{nombre}no pude ver si me sigues ahorita revisa mi perfil y dime ya te sigo y lo intentamos otra vez',
+  'eso se quedo pensando jaja confirma en mi perfil y escribeme ya te sigo',
+  'oye {nombre}quiero pasarte tu libro ya confirma que sigues la cuenta y mandame ya te sigo por aqui',
+  'instagram esta lento hoy revisa que sigues la cuenta y escribeme ya te sigo por este chat',
+  '{nombre}casi lo logramos confirma en mi perfil y dime ya te sigo y te paso tu libro',
+  'mira no te dejo sin tu libro confirma que sigues la cuenta y escribeme ya te sigo',
 ];
 
 /**
@@ -462,8 +504,8 @@ export const MENSAJES_REINTENTO = [
  * cuando la persona lo dice; jamás se infiere.
  */
 export const PAISES = [
-  { claves: ['republica dominicana', 'dominicana', 'dominicano', 'santo domingo'], pais: 'República Dominicana', bandera: '🇩🇴' },
-  { claves: ['mexico', 'mexicana', 'mexicano'], pais: 'México', bandera: '🇲🇽' },
+  { claves: ['republica dominicana', 'dominicana', 'dominicano', 'santo domingo'], pais: 'Republica Dominicana', bandera: '🇩🇴' },
+  { claves: ['mexico', 'mexicana', 'mexicano'], pais: 'Mexico', bandera: '🇲🇽' },
   { claves: ['colombia', 'colombiana', 'colombiano'], pais: 'Colombia', bandera: '🇨🇴' },
   { claves: ['venezuela', 'venezolana', 'venezolano'], pais: 'Venezuela', bandera: '🇻🇪' },
   { claves: ['puerto rico', 'boricua', 'puertorriquena', 'puertorriqueno'], pais: 'Puerto Rico', bandera: '🇵🇷' },
@@ -473,12 +515,12 @@ export const PAISES = [
   { claves: ['el salvador', 'salvadorena', 'salvadoreno'], pais: 'El Salvador', bandera: '🇸🇻' },
   { claves: ['nicaragua', 'nicaraguense'], pais: 'Nicaragua', bandera: '🇳🇮' },
   { claves: ['costa rica', 'costarricense', 'tica', 'tico'], pais: 'Costa Rica', bandera: '🇨🇷' },
-  { claves: ['panama', 'panamena', 'panameno'], pais: 'Panamá', bandera: '🇵🇦' },
+  { claves: ['panama', 'panamena', 'panameno'], pais: 'Panama', bandera: '🇵🇦' },
   { claves: ['ecuador', 'ecuatoriana', 'ecuatoriano'], pais: 'Ecuador', bandera: '🇪🇨' },
-  { claves: ['peru', 'peruana', 'peruano'], pais: 'Perú', bandera: '🇵🇪' },
+  { claves: ['peru', 'peruana', 'peruano'], pais: 'Peru', bandera: '🇵🇪' },
   { claves: ['bolivia', 'boliviana', 'boliviano'], pais: 'Bolivia', bandera: '🇧🇴' },
   { claves: ['chile', 'chilena', 'chileno'], pais: 'Chile', bandera: '🇨🇱' },
-  { claves: ['argentina', 'argentina', 'argentino'], pais: 'Argentina', bandera: '🇦🇷' },
+  { claves: ['argentina', 'argentino'], pais: 'Argentina', bandera: '🇦🇷' },
   { claves: ['uruguay', 'uruguaya', 'uruguayo'], pais: 'Uruguay', bandera: '🇺🇾' },
   { claves: ['paraguay', 'paraguaya', 'paraguayo'], pais: 'Paraguay', bandera: '🇵🇾' },
   { claves: ['espana', 'espanola', 'espanol'], pais: 'España', bandera: '🇪🇸' },
@@ -486,127 +528,127 @@ export const PAISES = [
   { claves: ['brasil', 'brasilena', 'brasileno'], pais: 'Brasil', bandera: '🇧🇷' },
 ];
 
-/** Reacciones cuando dice su país: primero reaccionar, después preguntar. */
+/** Cuando dice su país: reaccionar simple y preguntar. */
 export const REACCIONES_PAIS = [
-  '¡{pais}! un abrazo hasta allá {bandera} ¿estás aprendiendo por trabajo o porque siempre has querido hablarlo?',
-  'ah mira, de {pais} {bandera} qué bueno. ¿el inglés es por trabajo o por gusto?',
-  '¡{pais}! mi gente {bandera} cuéntame, ¿lo necesitas para el trabajo o es una meta tuya?',
-  'de {pais}, qué bonito {bandera} ¿y el inglés, por trabajo o porque te gusta?',
+  '{pais} que bueno {bandera} oye y lo quieres para el trabajo o porque te gusta?',
+  'ah mira de {pais} {bandera} y el ingles es por trabajo o por gusto?',
+  '{pais} mi gente {bandera} dime algo lo necesitas para el trabajo o es porque quieres?',
+  'de {pais} que bueno {bandera} y tu el ingles lo quieres por trabajo o porque te gusta?',
 ];
 
-/** Motivos para aprender: consejo de amigo y siguiente pregunta. */
+/** Motivos para aprender: simple y siguiente pregunta. */
 export const MOTIVOS = [
   { claves: ['trabajo', 'empleo', 'chamba', 'job'], tipo: 'trabajo',
-    respuesta: 'ah ok, entonces nos enfocamos en el inglés que sí usas trabajando. ¿a qué te dedicas?' },
+    respuesta: 'ah ok y en que trabajas?' },
   { claves: ['viaje', 'viajar', 'vacaciones', 'turismo'], tipo: 'viaje',
-    respuesta: 'qué bonito eso. mira, para viajar te salva esta: “Where is the bathroom?” es ¿dónde está el baño? ¿a dónde sueñas viajar?' },
+    respuesta: 'que bueno eso mira para viajar esta te salva where is the bathroom eso es donde esta el baño a donde quieres viajar?' },
   { claves: ['familia', 'hijos', 'hijo', 'hija', 'escuela'], tipo: 'familia',
-    respuesta: 'eso dice mucho de ti. una frase bonita para ellos: “I am so proud of you”, estoy muy orgulloso de ti. ¿tus hijos ya hablan inglés?' },
+    respuesta: 'eso esta bien mira esta para ellos i am so proud of you eso es estoy muy orgulloso de ti tus hijos ya hablan ingles?' },
   { claves: ['gusto', 'gusta', 'quiero aprender', 'sueno', 'meta'], tipo: 'gusto',
-    respuesta: 'me encanta eso, cuando es por gusto se llega lejos. ¿estás de cero o ya te defiendes un poquito?' },
+    respuesta: 'eso me gusta cuando es por gusto uno llega lejos estas de cero o ya sabes un poquito?' },
   { claves: ['negocio', 'emprend', 'clientes', 'vender'], tipo: 'negocio',
-    respuesta: '¡eso! con inglés eso crece. mira esta que vas a usar mucho: “How can I help you?” ¿cómo puedo ayudarte? ¿qué vendes tú?' },
-  { claves: ['estudiar', 'estudio', 'universidad', 'escuela', 'curso'], tipo: 'estudio',
-    respuesta: 'qué buena meta. esta te va a servir estudiando: “Could you repeat that, please?” ¿podría repetir eso, por favor? ¿qué quieres estudiar?' },
+    respuesta: 'eso con ingles eso crece mira esta how can i help you eso es como puedo ayudarte que vendes tú?' },
+  { claves: ['estudiar', 'estudio', 'universidad', 'curso'], tipo: 'estudio',
+    respuesta: 'que bueno mira esta te sirve could you repeat that please eso es podria repetir eso por favor que quieres estudiar?' },
 ];
 
-/** Oficios comunes con una frase útil, dicha como consejo de amigo. */
+/** Oficios comunes con una frase útil, dicha simple. */
 export const OFICIOS = [
   { claves: ['restaurante', 'cocina', 'cocinero', 'cocinera', 'mesero', 'mesera', 'chef'], oficio: 'restaurante',
-    respuesta: 'ah perfecto, mira esta que te va a servir muchísimo: “How can I help you?” es ¿cómo puedo ayudarte?' },
+    respuesta: 'restaurante perfecto mira esta frase how can i help you eso es como puedo ayudarte te sirve full ahi' },
   { claves: ['construccion', 'albanil', 'obrero', 'obra'], oficio: 'construcción',
-    respuesta: 'respeto por ese trabajo, de verdad. en la obra esta te ayuda: “Where do you want this?” ¿dónde quiere esto?' },
+    respuesta: 'construccion respeto por ese trabajo mira esta where do you want this eso es donde quiere esto' },
   { claves: ['limpieza', 'limpiar', 'housekeeping'], oficio: 'limpieza',
-    respuesta: 'ese trabajo vale mucho, créeme. con clientes usa esta: “I will take care of it”, yo me encargo de eso' },
+    respuesta: 'ese trabajo vale mucho mira esta i will take care of it eso es yo me encargo de eso' },
   { claves: ['delivery', 'repartidor', 'reparto', 'doordash', 'uber eats'], oficio: 'delivery',
-    respuesta: 'jaja a darle. esta te salva en cada entrega: “I am outside”, estoy afuera' },
+    respuesta: 'jaja a darle mira esta i am outside eso es estoy afuera te sirve en cada entrega' },
   { claves: ['tienda', 'cajero', 'cajera', 'ventas', 'vendedor', 'vendedora'], oficio: 'tienda',
-    respuesta: 'ah bueno, en tienda esta es oro: “Let me check for you”, déjeme verificar para usted' },
+    respuesta: 'ah bueno en tienda esta es oro let me check for you eso es dejeme verificar para usted' },
   { claves: ['salud', 'enfermera', 'enfermero', 'hospital', 'clinica', 'cuidado', 'cuidadora', 'cuidador'], oficio: 'salud',
-    respuesta: 'qué trabajo tan bonito ese. mira esta: “How are you feeling today?” ¿cómo se siente hoy?' },
+    respuesta: 'que trabajo tan bueno ese mira esta how are you feeling today eso es como se siente hoy' },
   { claves: ['transporte', 'conductor', 'chofer', 'taxi', 'uber', 'camionero', 'driver'], oficio: 'transporte',
-    respuesta: 'ah ok, manejando esta la vas a usar diario: “Where are you going?” ¿hacia dónde va?' },
+    respuesta: 'ah ok manejando esta la usas diario where are you going eso es hacia donde va' },
   { claves: ['barbero', 'barberia', 'peluqueria', 'salon', 'unas', 'manicurista'], oficio: 'belleza',
-    respuesta: '¡eso! con clientes en inglés creces rápido. usa esta: “How would you like it?” ¿cómo lo quiere?' },
+    respuesta: 'eso con clientes en ingles creces rapido mira esta how would you like it eso es como lo quiere' },
   { claves: ['almacen', 'warehouse', 'fabrica', 'empacador'], oficio: 'almacén',
-    respuesta: 'ahí esta te ayuda mucho: “I need help with this”, necesito ayuda con esto' },
+    respuesta: 'ahi esta te ayuda mucho i need help with this eso es necesito ayuda con esto' },
   { claves: ['seguridad', 'guardia', 'security'], oficio: 'seguridad',
-    respuesta: 'trabajo de responsabilidad ese. esta te sirve: “Can I help you?” ¿puedo ayudarle?' },
+    respuesta: 'ese trabajo es de responsabilidad mira esta can i help you eso es puedo ayudarle' },
   { claves: ['mecanico', 'electricista', 'plomero', 'carpintero', 'pintor', 'soldador'], oficio: 'oficio técnico',
-    respuesta: 'manos que valen oro, como digo yo. esta te abre clientes: “I can fix it”, yo puedo repararlo' },
+    respuesta: 'eso vale mucho mira esta i can fix it eso es yo puedo repararlo te trae clientes' },
   { claves: ['musica', 'musico', 'cantante', 'baterista', 'dj'], oficio: 'música',
-    respuesta: 'qué bonito eso. para tu público esta: “Thank you for coming”, gracias por venir' },
+    respuesta: 'que bueno eso mira esta thank you for coming eso es gracias por venir' },
   { claves: ['maestra', 'maestro', 'profesor', 'profesora', 'docente'], oficio: 'enseñanza',
-    respuesta: 'enseñar es de lo más bonito que hay. a tus alumnos diles: “Great job!” ¡buen trabajo!' },
+    respuesta: 'enseñar es bonito mira esta great job eso es buen trabajo diles eso a tus alumnos' },
   { claves: ['oficina', 'administrativo', 'administrativa', 'secretaria', 'secretario'], oficio: 'oficina',
-    respuesta: 'ah perfecto, en oficina esta diario: “Let me check my schedule”, déjeme revisar mi horario' },
+    respuesta: 'ah perfecto en oficina esta diario let me check my schedule eso es dejeme revisar mi horario' },
 ];
 
-/** Preguntas de práctica tras la frase de oficio (rotan). */
+/** Preguntas despues de la frase de oficio (rotan). */
 export const PREGUNTAS_PRACTICA = [
-  '¿quieres que practiquemos una frase de tu trabajo cada semana?',
-  '¿la repetimos en voz alta un par de veces?',
-  '¿te mando otra frase de tu trabajo la próxima?',
-  '¿quieres que practiquemos así, poquito a poco?',
+  'quieres que te mande otra frase de tu trabajo despues?',
+  'la dices conmigo un par de veces o que?',
+  'te mando otra frase de tu trabajo la proxima?',
+  'practicamos asi poquito a poco quieres?',
 ];
 
-/** Dificultades frecuentes: primero empatía, después consejo corto. */
+/** Dificultades frecuentes: simple, sin discurso. */
 export const DIFICULTADES = [
   { claves: ['verguenza', 'pena', 'miedo', 'timido', 'timida'], tipo: 'vergüenza',
-    respuesta: 'te entiendo, a todos nos pasó eso. aquí equivocarse no pasa nada, de verdad. ¿practicamos una frase cortita, sin pena?' },
+    respuesta: 'te entiendo a todos nos paso eso aqui si te equivocas no pasa nada practicamos una frase cortita sin pena?' },
   { claves: ['pronunciar', 'pronunciacion', 'suena mal', 'no me entienden'], tipo: 'pronunciación',
-    respuesta: 'eso se suelta hablando en voz alta, poquito a poco. ¿qué palabra es la que más se te enreda?' },
+    respuesta: 'eso se suelta hablando poquito a poco que palabra es la que mas se te enreda?' },
   { claves: ['entiendo pero no hablo', 'entiendo pero', 'no puedo hablar', 'me quedo en blanco'], tipo: 'entender sin hablar',
-    respuesta: 'eso le pasa a casi todo el mundo, no eres tú solo. entender ya es la mitad, ahora toca soltar la lengua con frases cortitas. ¿probamos una hoy?' },
+    respuesta: 'eso le pasa a casi todo el mundo no eres tú solo entender ya es la mitad ahora toca hablar con frases cortitas probamos una hoy?' },
   { claves: ['no entiendo', 'no comprendo', 'hablan muy rapido', 'muy rapido'], tipo: 'comprensión',
-    respuesta: 'cuando hablan rápido uno se pierde, lo sé. esta te salva: “Could you speak slowly, please?” ¿podría hablar despacio, por favor?' },
+    respuesta: 'cuando hablan rapido uno se pierde lo se mira esta could you speak slowly please eso es podria hablar despacio por favor' },
   { claves: ['gramatica', 'verbos', 'tiempos'], tipo: 'gramática',
-    respuesta: 'olvida la gramática complicada por ahora, en serio. mejor frases que sí usas en la calle. ¿empezamos con una de tu día?' },
+    respuesta: 'olvida la gramatica complicada por ahora de verdad mejor frases que si usas en la calle empezamos con una de tu dia?' },
   { claves: ['memoria', 'se me olvida', 'olvido todo'], tipo: 'memoria',
-    respuesta: 'jaja a todos se nos olvida al principio. por eso es poquito cada día. ¿quieres una frase nueva cada semana?' },
+    respuesta: 'jaja a todos se nos olvida al principio por eso es poquito cada dia quieres una frase nueva cada semana?' },
   { claves: ['edad', 'muy viejo', 'muy vieja', 'ya estoy grande'], tipo: 'edad',
-    respuesta: 'nunca es tarde, te lo digo de verdad. he visto gente aprender a cualquier edad. ¿empezamos despacito, a tu ritmo?' },
+    respuesta: 'nunca es tarde te lo digo de verdad he visto gente aprender a cualquier edad empezamos despacito a tu ritmo?' },
   { claves: ['tiempo', 'no tengo tiempo', 'trabajo mucho'], tipo: 'tiempo',
-    respuesta: 'te creo, la vida aquí es corrida. por eso los videos son cortitos, 10 minutos y ya. ¿lo intentamos esta semana?' },
+    respuesta: 'te creo la vida aqui es corrida por eso los videos son cortitos 10 minutos y ya lo intentamos esta semana?' },
 ];
 
-/** Nivel declarado: cero o un poquito, siempre celebrando. */
+/** Nivel declarado: cero o un poquito. */
 export const NIVELES = [
   { claves: ['desde cero', 'cero', 'nada', 'no se nada', 'principiante'], tipo: 'cero',
-    respuesta: 'perfecto, de cero empezamos bien. mira tu primera: “I need” es yo necesito. I need water, I need help. ¿la dices en voz alta conmigo?' },
-  { claves: ['un poquito', 'un poco', 'algo', 'basico', 'mas o menos'], tipo: 'un poco',
-    respuesta: '¡eso ya es ventaja! con práctica diaria te sueltas rápido, ya verás. ¿qué frase quieres dominar esta semana?' },
+    respuesta: 'perfecto de cero empezamos bien mira tu primera i need eso es yo necesito i need water i need help la dices conmigo?' },
+  { claves: ['un poquito', 'un poco', 'algo', 'basico', 'mas o menos', 'un chin'], tipo: 'un poco',
+    respuesta: 'eso ya es ventaja con practica diaria te sueltas rapido ya veras que frase quieres aprender esta semana?' },
   { claves: ['intermedio', 'me defiendo', 'ya hablo algo'], tipo: 'intermedio',
-    respuesta: 'ah bueno, ya te defiendes. ahora es confianza y palabras de tu vida real. ¿dónde sientes que te trabas?' },
+    respuesta: 'ah bueno ya te defiendes ahora es confianza y palabras de tu vida real donde sientes que te trabas?' },
 ];
 
-/** Cierre tras el máximo de turnos: como quien se despide, sin insistir. */
+/** Cierre tras el máximo de turnos: simple, sin insistir. */
 export const CIERRES_CONVERSACION = [
-  'bueno, me encantó hablar contigo. sigue con tu libro y nos vemos en los videos, ¿ok? un abrazo',
-  'te dejo practicar con calma, nos seguimos viendo por aquí. vas bien, de verdad',
-  'me voy feliz de haberte conocido un poquito. practica tu frase de hoy y nos vemos en el grupo',
-  'bueno, hasta aquí por hoy jaja. sigue con el libro y ojalá pronto hablemos en inglés',
-  'ha sido un gusto, de verdad. poquito cada día y ya verás. aquí estoy para lo que necesites',
-  'te dejo con tu libro y buena energía. nos vemos en los comentarios',
+  'bueno me gusto hablar contigo sigue con tu libro y nos vemos en los videos ok',
+  'te dejo practicar con calma nos vemos por aqui vas bien de verdad',
+  'me voy contento de hablar contigo practica tu frase de hoy y nos vemos en el grupo',
+  'bueno hasta aqui por hoy jaja sigue con el libro y ojala pronto hablemos en ingles',
+  'poquito cada dia y ya veras aqui estoy para lo que necesites',
+  'te dejo con tu libro nos vemos en los comentarios',
 ];
 
-/** Honestidad si preguntan si es un robot: directo y con cariño. */
+/** Honestidad si preguntan si es un robot: claro y simple. */
 export const RESPUESTAS_ROBOT = [
-  'te hablo claro: soy el asistente de KELO, ayudo a Kelffren a responder para que nadie se quede esperando. él lee los comentarios y hace los videos pensando en ustedes. ¿seguimos practicando?',
-  'buena pregunta jaja. soy el asistente de KELO, Kelffren me dejó encargado de darte la bienvenida y tu libro. él está detrás de todo esto. ¿aprendemos juntos o qué?',
-  'sin mentiras: soy el asistente de KELO. Kelffren no alcanza a responder a todos al instante y por eso estoy yo, para acompañarte desde el principio. ¿practicamos tu primera frase?',
+  'te hablo claro soy el asistente de KELO ayudo a Kelffren a responder pa que nadie se quede esperando el lee los comentarios y hace los videos pensando en ustedes seguimos practicando?',
+  'buena pregunta jaja soy el asistente de KELO Kelffren me dejo encargado de pasarte tu libro y hablar contigo el esta detras de todo esto aprendemos juntos o que?',
+  'sin mentiras soy el asistente de KELO Kelffren no alcanza a responder a todos al instante y por eso estoy yo practicamos tu primera frase?',
 ];
 
-/** Si el texto no encaja en ninguna regla: reaccionar y pregunta fácil. */
+/** Si el texto no encaja en ninguna regla: simple y pregunta fácil. */
 export const RESPUESTAS_GENERALES = [
-  'me encanta leerte. cuéntame, ¿de dónde eres tú?',
-  'qué bueno que me escribas. ¿estás de cero o ya te defiendes un poquito?',
-  'te leo. ¿qué es lo que más te cuesta del inglés?',
-  'me alegra hablar contigo. ¿desde dónde me estás viendo?',
-  'qué bueno tenerte por aquí. ¿aprendemos juntos o qué?',
-  'cuéntame algo, si mañana amanecieras hablando inglés, ¿qué harías primero? jaja',
-  'te leo con calma. ¿cuánto llevas intentando aprender?',
-  'qué alegría. ¿qué quieres que te enseñe en el próximo video?',
+  'oye dime algo de donde eres tú?',
+  'que bueno que me escribas estas de cero o ya sabes un poquito?',
+  'te leo que es lo que mas te cuesta del ingles?',
+  'oye desde donde me estas viendo?',
+  'que bueno tenerte por aqui aprendemos juntos o que?',
+  'dime algo si mañana amanecieras hablando ingles que harias primero jaja?',
+  'te leo con calma cuanto llevas tratando de aprender?',
+  'oye que quieres que te enseñe en el proximo video?',
 ];
 
 /** Total de continuaciones disponibles. */
@@ -620,33 +662,29 @@ export const TOTAL_CONTINUACIONES =
 export const MAX_TURNOS_CONTINUIDAD = 4;
 
 /**
- * Rellena marcadores conservando saltos de línea naturales.
- * {nombre} → «¡Brenda! » o ''; {nombreComa} → «Brenda, » o '';
- * {holaNombre} → «hola Brenda» o «hola»; {saludo} → «¡Hola, Brenda! »;
- * {conexion}, {link} y {pregunta} según contexto. Máximo 2 emojis.
+ * Rellena marcadores como se habla: {nombre} y {nombreComa} →
+ * «Brenda » o nada; {holaNombre} → «oye Brenda» o «oye»;
+ * {saludo} → «oye Brenda » o «oye »; {conexion}, {link} y
+ * {pregunta} según contexto. Máximo 2 emojis.
  */
 export function rellenar(plantilla, { nombre = '', conexion = '', link = '', pregunta = '' } = {}) {
   const limpio = String(nombre).startsWith('@') ? String(nombre) : nombreVisible(nombre);
   const base = conexion && !String(plantilla).includes('{conexion}')
-    ? `${conexion.trim()}\n${plantilla}`
+    ? `${conexion.trim()} ${plantilla}`
     : String(plantilla);
   let texto = base
-    .replaceAll('{nombre}', limpio ? `¡${limpio}! ` : '')
-    .replaceAll('{nombreComa}', limpio ? `${limpio}, ` : '')
-    .replaceAll('{holaNombre}', limpio ? `hola ${limpio}` : 'hola')
-    .replaceAll('{saludo}', limpio ? `¡Hola, ${limpio}! ` : '¡Hola! ')
+    .replaceAll('{nombre}', limpio ? `${limpio} ` : '')
+    .replaceAll('{nombreComa}', limpio ? `${limpio} ` : '')
+    .replaceAll('{holaNombre}', limpio ? `oye ${limpio}` : 'oye')
+    .replaceAll('{saludo}', limpio ? `oye ${limpio} ` : 'oye ')
     .replaceAll('{conexion}', conexion ? conexion.trim() : '')
     .replaceAll('{link}', link)
-    .replaceAll('{pregunta}', pregunta || '¿de dónde eres tú?')
+    .replaceAll('{pregunta}', pregunta || 'oye de donde eres tú?')
     .replace(/[ \t]+/g, ' ')
     .replace(/ +\n/g, '\n')
     .replace(/\n +/g, '\n')
     .replace(/ ([,.!?])/g, '$1')
-    .replace(/\s+([,.!?])(\s|$)/g, '$1$2')
     .trim();
-  // Capitaliza solo si el texto empieza con minúscula tras un marcador
-  // vacío; las minúsculas intencionales de plantilla se conservan porque
-  // empiezan con palabra propia («oye», «mira», «listo»…).
   let vistos = 0;
   texto = texto.replace(/\p{Extended_Pictographic}/gu, (emoji) => {
     vistos++;
@@ -656,9 +694,10 @@ export function rellenar(plantilla, { nombre = '', conexion = '', link = '', pre
 }
 
 /**
- * Rotador en memoria del proceso: no repite el mismo molde de respuesta
- * pública dentro de una publicación si hay alternativas, ni la misma
- * pregunta a la misma persona. Un reinicio lo olvida (límite honesto).
+ * Rotador en memoria del proceso: no repite el mismo molde de
+ * respuesta pública dentro de una publicación si hay alternativas,
+ * ni la misma pregunta a la misma persona. Un reinicio lo olvida
+ * (límite honesto).
  */
 export function crearRotador() {
   const moldesPorMedia = new Map(); // mediaId -> Set de índices de molde
@@ -698,13 +737,13 @@ export function crearRotador() {
   };
 }
 
-/** DM de bienvenida (gate): corto y humano, sin link; botones en gate.mjs. */
+/** DM de bienvenida (gate): hablado simple, sin link; botones en gate.mjs. */
 export function mensajeBienvenida({ nombre = '', conexion = '', seed = '' } = {}) {
   const plantilla = MENSAJES_BIENVENIDA_DM[indiceDeterminista(seed, MENSAJES_BIENVENIDA_DM.length)];
   return rellenar(plantilla, { nombre, conexion });
 }
 
-/** DM de «aún no sigues»: amable, sin link. */
+/** DM de «aún no sigue»: simple, sin link. */
 export function mensajeNoSigue({ nombre = '', seed = '' } = {}) {
   const plantilla = MENSAJES_NO_SIGUE[indiceDeterminista(seed, MENSAJES_NO_SIGUE.length)];
   return rellenar(plantilla, { nombre });
@@ -717,8 +756,9 @@ export function mensajeReintento({ nombre = '', seed = '' } = {}) {
 }
 
 /**
- * DM de desbloqueo: reacción corta + regalo con link + una pregunta
- * que no se le haya hecho antes a esta persona (rotador).
+ * DM de desbloqueo: listo + libro con link + una pregunta que no se
+ * le haya hecho antes a esta persona (rotador). El libro no depende
+ * de que responda.
  */
 export function mensajeDesbloqueo({ nombre = '', link = '', seed = '', personaId = '', rotador = null } = {}) {
   const plantilla = MENSAJES_DESBLOQUEO_DM[indiceDeterminista(seed + ':desbloqueo', MENSAJES_DESBLOQUEO_DM.length)];
@@ -739,8 +779,8 @@ function buscarEn(lista, textoNormalizado) {
 }
 
 /**
- * Continuidad por reglas, como amigo: reacciona primero, deja algo
- * útil y hace la siguiente pregunta. Máximo MAX_TURNOS_CONTINUIDAD
+ * Continuidad por reglas, hablada simple: reacciona, deja algo útil
+ * y hace la siguiente pregunta. Máximo MAX_TURNOS_CONTINUIDAD
  * respuestas; la última es la despedida. Una pregunta por respuesta.
  */
 export function continuidad(texto, estado = estadoInicial()) {
@@ -799,9 +839,8 @@ export function continuidad(texto, estado = estadoInicial()) {
 
 /**
  * Simulación sin enviar nada: ejemplos para que el fundador revise si
- * suena a humano antes de activar en producción. Incluye tres
- * respuestas públicas seguidas del mismo post para ver que no parecen
- * el mismo molde.
+ * suena hablado simple antes de activar en producción. Incluye
+ * cuatro respuestas públicas seguidas del mismo post.
  */
 export function simular() {
   const rotador = crearRotador();
@@ -811,18 +850,19 @@ export function simular() {
   const personas = [
     { nombre: 'Brenda', personaId: 'brenda', seed: 'comentario-1' },
     { nombre: 'Carlos', personaId: 'carlos', seed: 'comentario-2' },
-    { nombre: '', personaId: 'anon', seed: 'comentario-3' },
+    { nombre: 'Ana', personaId: 'ana', seed: 'comentario-3' },
+    { nombre: '', personaId: 'anon', seed: 'comentario-4' },
   ];
   personas.forEach((persona, i) => {
-    mostrar(`Respuesta pública ${i + 1} de 3, mismo post`,
+    mostrar(`Respuesta pública ${i + 1} de 4, mismo post`,
       rotador.respuestaPublica({ ...persona, mediaId: 'reel-trabajo' }).texto);
   });
   mostrar('DM de bienvenida con botones (gate, sin link)',
-    mensajeBienvenida({ nombre: 'Brenda', conexion: 'eso de querer aprender ya dice mucho de ti.', seed: 'brenda' })
+    mensajeBienvenida({ nombre: 'Brenda', conexion: 'oye eso de querer aprender esta bien', seed: 'brenda' })
       + '\n[Botones: Ver perfil · Ya te sigo 👍]');
   mostrar('DM si aún no sigue (sin link)',
     mensajeNoSigue({ nombre: 'Brenda', seed: 'brenda' }) + '\n[Botones: Ver perfil · Ya te sigo 👍]');
-  mostrar('DM de desbloqueo (ya sigue: regalo + pregunta)',
+  mostrar('DM de desbloqueo (ya sigue: libro + pregunta)',
     mensajeDesbloqueo({ nombre: 'Brenda', link: 'https://ejemplo.kelo/libro', seed: 'brenda', personaId: 'brenda', rotador }));
 
   let estado = estadoInicial('Brenda');

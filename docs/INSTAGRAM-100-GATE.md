@@ -2,7 +2,7 @@
 
 **Qué es:** nuestro propio ManyChat, gratis, con la API oficial de Meta.
 Alguien comenta **100** (o «cien») en un reel de @keloacademy → respuesta
-pública humanizada (cariño + regalo + una pregunta fácil) → DM con botones **Ver perfil** y
+pública hablada simple (ya te lo mandé + una pregunta fácil) → DM con botones **Ver perfil** y
 **Ya te sigo 👍** → al tocar «Ya te sigo» se verifica con Meta si sigue la
 cuenta → **solo si sigue** recibe el link de *El código del inglés*; si no
 sigue, se repite el mensaje de seguir, sin link.
@@ -29,31 +29,31 @@ que sabe inglés, explica con cariño y celebra tus avances. El objetivo
 no es solo entregar el libro; es iniciar conversaciones, conocer a los
 futuros alumnos y construir comunidad y pertenencia.
 
-**Regla de tono (ajuste del fundador, 2026-12-11 08:16 ET): tiene que
-sonar como escrito por un humano, Kelffren escribiendo rápido desde el
-teléfono.** Nada de folleto ni marketing pulido:
+**Regla de tono (orden del fundador, 2026-12-11 08:26 ET): «no quiero
+lenguaje profesional quiero brenda ya te lo mandé oye de donde eres tú?
+así».** Español hablado simple, como un mensaje de WhatsApp entre
+amigos. Nada profesional, nada de academia, nada de marketing:
 
-- Frases cortas, ritmo irregular; a veces una sola línea y ya. En el
-  DM, a veces dos líneas cortas con salto natural.
-- Lenguaje de todos los días: «mira», «oye», «cuéntame algo»,
-  «poquito a poco», «ahí vamos», «qué bueno verte por aquí». Sin
-  caricatura, sin slang forzado y sin faltas fingidas; alguna
-  minúscula relajada sí.
-- **Emoji solo a veces** (aprox. 1 de cada 3 mensajes), no como firma
-  obligatoria. Test: 50–80 % de públicas sin emoji.
-- **Variedad estructural real:** unas empiezan con el nombre, otras
-  con la pregunta, otras reaccionando («¡eso!», «jaja»), otras
-  brevísimas. Dos respuestas seguidas en un post no parecen el mismo
-  molde (el rotador no repite molde en la misma publicación; test de
-  que ninguna apertura domina).
-- Preguntas como las hace un amigo: «¿de dónde eres tú?», «¿estás
-  empezando de cero o ya te defiendes un poquito?», «si mañana
-  amanecieras hablando inglés, ¿qué harías primero? jaja».
-- **Frases de folleto prohibidas** con test (`FRASES_FOLLETO` en
-  `mensajes.mjs`): «cambia el juego», «familia KELO», «sin miedo a
-  equivocarse» y equivalentes de marketing.
-- Longitud media de la respuesta pública ~80 caracteres (antes ~143),
-  con test que la mantiene corta.
+- Sin mayúscula inicial obligatoria, sin signos de apertura ¡ ¿ en la
+  mayoría, puntuación mínima, frases pegadas como se habla.
+- Palabras simples de todos los días: «ya te lo mandé», «oye»,
+  «mira», «dime algo», «y tú», «de verdad», «poquito a poco»,
+  «ahí vamos», «jaja». «un chin» solo de vez en cuando, mezclado con
+  «un poquito» para que todos entiendan. Sin caricatura.
+- **Emoji casi nunca** en públicas (test: máx ~15 % con emoji), en DM
+  solo de vez en cuando.
+- Respuesta pública media ≤70 caracteres y mayoría sin signos de
+  apertura, con test. Dos respuestas seguidas en un post no parecen
+  el mismo molde (el rotador no repite molde en la publicación).
+- Preguntas como las hace un amigo: «oye de donde eres tú?», «tu
+  estas empezando de cero o ya sabes un poquito?», «que es lo que mas
+  te cuesta entender o hablar?».
+- **Lenguaje profesional prohibido** con test
+  (`FRASES_PROFESIONALES` en `mensajes.mjs`): «regalito», «te aparté»,
+  «cuéntame», «me alegra», «qué bueno verte», «ahí va tu libro»,
+  «te animas a», «en voz alta», «meta tuya», «nos enfocamos»,
+  «te va a servir muchísimo» y equivalentes. También siguen
+  prohibidas las frases robóticas y las de folleto.
 
 **Biblioteca editable:** `src/instagram/mensajes.mjs` (solo texto y
 reglas; el fundador puede editar el tono sin tocar la lógica de envío
@@ -65,20 +65,21 @@ determinista.
   dificultades / amistad) y **78 continuaciones** (países con bandera,
   motivos, oficios con frase útil, dificultades, niveles, cierres,
   honestidad, generales).
-- **Respuesta pública:** confirmación del regalo **solo si el DM
-  salió** + **una** pregunta sencilla. Ejemplos: «¡Brenda! ya te mandé
-  tu regalito 🎁 ¿de dónde eres tú?» / «listo Carlos, ya te lo envié.
-  ¿me estás viendo del trabajo o de la casa?».
+- **Respuesta pública:** confirmación del libro **solo si el DM
+  salió** + **una** pregunta sencilla. Ejemplos: «Brenda ya te lo
+  mandé oye de donde eres tú?» / «Carlos listo revisa tu mensaje y
+  dime de donde eres» / «ya te lo pasé oye tu estas empezando de cero
+  o ya sabes un chin?».
 - **Frases robóticas prohibidas** en todo texto saliente («Gracias por
   comentar», «Revisa tu DM», «Todo listo para desbloquearlo», «Te hemos
   enviado información», «Gracias por tu interés» y equivalentes), con
   test que falla si reaparecen.
-- **DM de bienvenida (gate):** corto y humano («oye, ya casi»,
-  «mira, te aparté el libro»), con botones **Ver perfil** / **Ya te
-  sigo 👍**. Nunca lleva el link.
-- **DM de desbloqueo:** reacción corta («listo, ahí te lo dejo») +
-  regalo con link + una pregunta. El regalo **no** depende de que
-  responda la pregunta.
+- **DM de bienvenida (gate):** hablado simple («oye Brenda ya casi
+  sigue la cuenta y toca ya te sigo y te mando el libro»), con
+  botones **Ver perfil** / **Ya te sigo 👍**. Nunca lleva el link.
+- **DM de desbloqueo:** «listo Brenda ahí te va el libro [link]
+  entra deja tu nombre y correo y lo bajas del grupo oye dime algo
+  de donde eres tú?». El libro **no** depende de que responda.
 - **Rotación inteligente:** no se repite el mismo molde dentro de una
   publicación si hay alternativas, ni la misma pregunta a la misma
   persona en interacciones posteriores (memoria del proceso).
@@ -88,9 +89,11 @@ determinista.
   nombre/username. No se inventa nombre, país ni género. La API no
   entrega bio ni datos personales.
 - **Continuidad:** si la persona responde en DM (país, motivo, oficio,
-  dificultad, nivel), primero se reacciona como amigo («¡Colombia! mi
-  gente 🇨🇴»), se deja una frase útil de su oficio como consejo y va
-  la siguiente pregunta. Máximo **4 turnos** automáticos y despedida
+  dificultad, nivel), se contesta simple («Colombia que bueno oye y
+  lo quieres para el trabajo o porque te gusta?» → «ah ok y en que
+  trabajas?» → «restaurante perfecto mira esta frase how can i help
+  you eso es como puedo ayudarte te sirve full ahi») y va la
+  siguiente pregunta. Máximo **4 turnos** automáticos y despedida
   corta; si no responde, no se insiste. Solo dentro de la
   conversación que la persona abrió (ventana de 24 h de Meta). Si
   preguntan si es un robot, respuesta honesta y directa: es el
@@ -101,7 +104,7 @@ determinista.
   que no existe). Sin conversación previa no se interviene en DM
   ajenos al flujo.
 - **Modo prueba (sin enviar nada):** `node scripts/simular-instagram.mjs`
-  en local (muestra 3 respuestas públicas seguidas del mismo post
+  en local (muestra 4 respuestas públicas seguidas del mismo post
   para verificar que no parecen molde), o `GET/POST
   /instagram/simulacion` con la frase del fundador tras el deploy. El
   fundador revisa los ejemplos antes de activar en producción; este

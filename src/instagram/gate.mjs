@@ -104,14 +104,15 @@ export const DEFAULT_REDIRECT_URI =
   'https://kelo-software-inbox.onrender.com/instagram/callback';
 
 /** Texto público base (compatibilidad); en vivo rota PUBLIC_REPLY_TEMPLATES. */
-export const PUBLIC_REPLY_TEXT = 'listo, ya te mandé tu regalito. ¿de dónde eres tú?';
+export const PUBLIC_REPLY_TEXT = 'Brenda ya te lo mandé oye de donde eres tú?';
 
 /**
  * Biblioteca humanizada (src/instagram/mensajes.mjs, editable por el
  * fundador). Estos alias conservan los nombres históricos del motor:
  * gate = DM de bienvenida sin link, book = desbloqueo con link y
  * pregunta, public = respuesta pública corta + regalo + pregunta.
- * Tono: como escrito desde el teléfono (ver mensajes.mjs).
+ * Tono: español hablado simple, como WhatsApp entre amigos
+ * (orden del fundador 2026-12-11; ver mensajes.mjs).
  * Placeholders: {saludo}, {nombre}, {nombreComa}, {holaNombre},
  * {conexion}, {pregunta}, {link} (solo desbloqueo).
  */
@@ -147,18 +148,18 @@ export function displayName({ name = '', username = '' } = {}) {
  * reel; jamás inferencias sensibles ni datos que la API no entrega.
  */
 const PROFESSION_SIGNALS = [
-  [/drummer|baterista|percusion/, 'con el inglés en la música se te abren puertas, créeme.'],
-  [/chef|cocinero|cocinera|kitchen/, 'en una cocina de aquí el inglés ayuda un montón, con órdenes y clientes.'],
-  [/barber|barbero|barberia|salon|peluquer/, 'con clientes en inglés ese oficio crece rápido.'],
-  [/driver|conductor|chofer|trucker|camionero|delivery|repartidor/, 'manejando aquí el inglés te ayuda con clientes y direcciones.'],
-  [/nurse|enfermer|doctor|medic/, 'en salud poder atender en inglés vale oro.'],
-  [/teacher|maestro|maestra|profesor/, 'enseñar y además hablar inglés, eso es otro nivel.'],
-  [/mechanic|mecanico|electrician|electricista|plumber|plomero|carpenter|carpintero|painter|pintor|welder|soldador|construction|construccion/, 'en los oficios de aquí el inglés son mejores trabajos y más clientes.'],
-  [/cleaning|limpieza|housekeep/, 'con inglés tratas directo con tus clientes y cobras mejor.'],
-  [/nails|manicur|makeup|maquillaj|estetic/, 'con clientas en inglés ese talento llega más lejos.'],
-  [/photograph|fotograf|videograf|filmmaker/, 'el inglés te trae clientes nuevos en foto y video.'],
-  [/\bdj\b|singer|cantante|musico|musician|guitarr/, 'en la música el inglés te conecta con más gente.'],
-  [/warehouse|almacen|security|seguridad|guard/, 'en ese trabajo entender y responder en inglés ayuda muchísimo.'],
+  [/drummer|baterista|percusion/, 'oye con ingles en la musica te va mejor de verdad'],
+  [/chef|cocinero|cocinera|kitchen/, 'en una cocina de aqui el ingles ayuda full con ordenes y clientes'],
+  [/barber|barbero|barberia|salon|peluquer/, 'con clientes en ingles eso crece rapido'],
+  [/driver|conductor|chofer|trucker|camionero|delivery|repartidor/, 'manejando aqui el ingles te ayuda con clientes y direcciones'],
+  [/nurse|enfermer|doctor|medic/, 'en salud atender en ingles vale mucho'],
+  [/teacher|maestro|maestra|profesor/, 'enseñar y hablar ingles eso esta duro'],
+  [/mechanic|mecanico|electrician|electricista|plumber|plomero|carpenter|carpintero|painter|pintor|welder|soldador|construction|construccion/, 'en los oficios de aqui con ingles salen mejores trabajos'],
+  [/cleaning|limpieza|housekeep/, 'con ingles hablas directo con tus clientes y cobras mejor'],
+  [/nails|manicur|makeup|maquillaj|estetic/, 'con clientas en ingles eso llega mas lejos'],
+  [/photograph|fotograf|videograf|filmmaker/, 'el ingles te trae clientes nuevos en foto y video'],
+  [/\bdj\b|singer|cantante|musico|musician|guitarr/, 'en la musica el ingles te conecta con mas gente'],
+  [/warehouse|almacen|security|seguridad|guard/, 'en ese trabajo entender y responder en ingles ayuda mucho'],
 ];
 
 const COUNTRY_SIGNALS = [
@@ -185,22 +186,22 @@ const COUNTRY_SIGNALS = [
 ];
 
 const TOPIC_SIGNALS = [
-  [/trabajo|empleo|entrevista|\bjob\b|work/, 'eso del trabajo es de lo primero que uno necesita aquí.'],
-  [/pregunta|question|preguntar/, 'saber preguntar te resuelve el día a día aquí.'],
-  [/pasado|\bpast\b|ayer/, 'el pasado cuesta al principio, pero practicando se suelta.'],
-  [/presentarte|presentacion|introduce|tu nombre/, 'presentarte bien abre puertas aquí, de verdad.'],
-  [/restaurante|comida|pedir|ordenar|food|restaurant/, 'pedir comida en inglés se siente grandísimo la primera vez jaja.'],
-  [/dinero|precio|cuanto cuesta|money|price/, 'hablar de precios en inglés te da una independencia buenísima.'],
-  [/salud|doctor|hospital|farmacia/, 'en temas de salud poder explicarte da mucha tranquilidad.'],
-  [/familia|escuela|hijos|school/, 'para la familia y la escuela cada frase nueva ayuda.'],
-  [/calle|transporte|bus|tren|direccion/, 'moverte por la ciudad en inglés te hace sentir en casa.'],
+  [/trabajo|empleo|entrevista|\bjob\b|work/, 'eso del trabajo es de lo primero que uno necesita aqui'],
+  [/pregunta|question|preguntar/, 'saber preguntar te resuelve el dia a dia aqui'],
+  [/pasado|\bpast\b|ayer/, 'el pasado cuesta al principio pero practicando se suelta'],
+  [/presentarte|presentacion|introduce|tu nombre/, 'presentarte bien ayuda mucho aqui de verdad'],
+  [/restaurante|comida|pedir|ordenar|food|restaurant/, 'pedir comida en ingles la primera vez se siente duro jaja'],
+  [/dinero|precio|cuanto cuesta|money|price/, 'hablar de precios en ingles te ayuda full'],
+  [/salud|doctor|hospital|farmacia/, 'en temas de salud poder explicarte ayuda mucho'],
+  [/familia|escuela|hijos|school/, 'para la familia y la escuela cada frase nueva ayuda'],
+  [/calle|transporte|bus|tren|direccion/, 'moverte por la ciudad en ingles te hace sentir en casa'],
 ];
 
 const GENERIC_CONNECTIONS = [
-  'eso de querer aprender ya dice mucho de ti.',
-  'todos empezamos de cero, lo importante es no parar.',
-  'cada frase nueva te da más confianza en la calle.',
-  'esto es para nuestra gente que está echando pa’lante aquí.',
+  'oye eso de querer aprender esta bien',
+  'todos empezamos de cero lo importante es no parar',
+  'cada frase nueva te da mas confianza en la calle',
+  'esto es pa nuestra gente que esta luchando aqui',
 ];
 
 /**
@@ -218,7 +219,7 @@ export function connectionLine({ name = '', username = '', commentText = '', cap
     const found = signal.length <= 4 && /[^\x00-\x7F]/.test(signal)
       ? rawIdentity.includes(signal)
       : identity.includes(signal);
-    if (found) return `saludos a mi gente de ${country}, estamos en la misma lucha.`;
+    if (found) return `saludos a mi gente de ${country} estamos en la misma lucha`;
   }
   const topic = normalizeText(caption);
   if (topic) {
@@ -227,9 +228,9 @@ export function connectionLine({ name = '', username = '', commentText = '', cap
     }
   }
   const comment = normalizeText(commentText);
-  if (/\bgracias\b|thank/.test(comment)) return 'me encanta esa energía que traes.';
-  if (/\bplease\b|por favor|porfa/.test(comment)) return 'claro que sí, con gusto te lo paso.';
-  if (/\bcien\b/.test(comment)) return 'ese cien vino con ganas jaja, me encanta.';
+  if (/\bgracias\b|thank/.test(comment)) return 'oye que buena energia traes';
+  if (/\bplease\b|por favor|porfa/.test(comment)) return 'claro que si te lo paso';
+  if (/\bcien\b/.test(comment)) return 'ese cien vino con ganas jaja';
   return GENERIC_CONNECTIONS[templateIndex(seed || identity || comment, GENERIC_CONNECTIONS.length)];
 }
 
