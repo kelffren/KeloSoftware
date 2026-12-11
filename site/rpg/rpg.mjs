@@ -6,6 +6,9 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
+import { screenTablero } from './board.mjs?v=rpg2';
+import { screenJefes } from './boss-ui.mjs?v=rpg2';
+
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const params = new URLSearchParams(location.search);
 const override = params.get('rpgapi');
@@ -114,6 +117,9 @@ function screenPersonaje() {
       <p class="rpg-hint">Ventaja total en el Coliseo: <b>+${adv}%</b> (techo +${Math.round((config?.maxAdvantage || 0.4) * 100)}%: tu inglés manda, el equipo acompaña).</p>
       <button type="button" class="rpg-btn" data-action="coliseo">🏟️ Entrar al Coliseo 1v1</button>
       <button type="button" class="rpg-btn secondary" data-action="go-maestria">📚 Zona de Maestría: domina una palabra</button>
+      <button type="button" class="rpg-btn secondary" data-action="go-tablero">🌌 Tablero de destino: tus 721 nodos</button>
+      <button type="button" class="rpg-btn secondary" data-action="go-jefes">👹 Jefes de capítulo: pelea con lo aprendido</button>
+      ${profile.mastery.attributes ? `<p class="rpg-hint">Atributos permanentes de maestría: ${Object.values(profile.mastery.attributes.byAttribute).map((a) => `${esc(a.name)} +${(a.value * 100).toFixed(1)}%`).join(' · ')} (cuentan en el Coliseo dentro del techo).</p>` : ''}
     </section>
     <section class="rpg-card">
       <h2>Tu equipo</h2>
@@ -264,16 +270,23 @@ async function answerExercise(value, btn) {
   }
 }
 
+const ctx = {
+  screen, api, esc, speakEN, toast,
+  goWord: async (rank) => { tab = 'maestria'; masteryWord = Number(rank); await paint(); },
+  refreshProfile: async () => { await api('/rpg-api/profile'); },
+};
 const SCREENS = {
   personaje: screenPersonaje, mochila: screenMochila, forja: screenForja,
   tienda: screenTienda, maestria: screenMaestria,
+  tablero: () => screenTablero(ctx),
+  jefes: () => screenJefes(ctx),
 };
 
 async function paint() {
   tabsEl.hidden = !profile;
   tabsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   if (!profile) return screenCrear();
-  await SCREENS[tab]();
+  await (SCREENS[tab] || screenPersonaje)();
 }
 
 function screenCrear() {
@@ -325,6 +338,10 @@ document.addEventListener('click', async (e) => {
       location.href = '../academy/time-rush/?coliseo=1';
     } else if (action === 'go-maestria') {
       tab = 'maestria'; await paint();
+    } else if (action === 'go-tablero') {
+      tab = 'tablero'; await paint();
+    } else if (action === 'go-jefes') {
+      tab = 'jefes'; await paint();
     } else if (action === 'word') {
       masteryWord = Number(btn.dataset.rank);
       const data = await api(`/rpg-api/mastery/${masteryWord}`);

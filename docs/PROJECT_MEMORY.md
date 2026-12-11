@@ -1001,3 +1001,9 @@ tarjetas, primera jugada guiada. Detalle en el blueprint V4.
 
 ## 2026-12-11 — Fix KeloTok: llave extra en CLIPS (Muse)
 - El PR #276 dejó una llave extra tras T03: CLIPS no parseaba y el feed en vivo quedó en negro. Fix: una sola llave, tok-10 -> tok-11, test que parsea CLIPS como JS (16 objetos). Tests 8/8.
+
+## 2026-12-11 — TimeRush RPG Fase 2: tablero de maestría, jefes de capítulo y QTE (Muse)
+- Orden permanente del fundador 13:12 ET («luego continúa implementando todo el prompt»): fases secuenciales con PR, tests, DOM real móvil, merge y verificación, sin pedir permiso entre fases.
+- Tablero de destino tipo Albion sobre las 721 (zonas NYC + bandas de frecuencia), atributos permanentes por desbloqueo escalados por dificultad dentro del techo Coliseo +40%; nodo → practicar en Zona de Maestría.
+- Jefes de capítulo: uno por unidad KeloLingo, ejercicios solo del contenido estudiado, ataque espontáneo anunciado sin contador visible, recompensas servidor (oro/piedra/cofre). QTE individuales esquivar/bloquear/contraatacar/resucitar/ejecutar en jefes + QTE suelto práctica/Coliseo.
+- Ledger: `20261211-muse-timerush-rpg-fase2-01`.

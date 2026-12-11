@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-rpg-fase2-01",
+  "seq": 1,
+  "time": "2026-12-11T18:28:08Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-rpg-fase2-01",
+  "base": "2c48b8b3a2e719ff1a977009bc605aaa89271a7b",
+  "summary": "Fase 2 del Blueprint Maestro TimeRush RPG & KeloLingo por orden permanente del fundador (2026-12-11 13:12 ET «luego continúa implementando todo el prompt»): tablero de destino de maestría tipo Albion sobre las 721 palabras con atributos permanentes dentro del techo Coliseo +40%, jefes de capítulo por unidad KeloLingo con ejercicios solo del contenido estudiado y ataque espontáneo anunciado sin contador visible, QTE cinematográficos individuales (esquivar/bloquear/contraatacar/resucitar/ejecutar) en jefes y QTE suelto práctica/Coliseo. PR + tests + DOM real + merge por la orden permanente; deploy Render lo hace el agente principal.",
+  "paths": [
+    "src/rpg/config.mjs",
+    "src/rpg/engine.mjs",
+    "src/rpg/http.mjs",
+    "src/rpg/boss.mjs",
+    "site/rpg/index.html",
+    "site/rpg/rpg.mjs",
+    "site/rpg/board.mjs",
+    "site/rpg/boss-ui.mjs",
+    "site/rpg/fase2.css",
+    "site/lingo/index.html",
+    "tests/rpg-fase2.test.mjs",
+    "docs/blueprints/TIMERUSH-RPG-KELO-LINGO.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-rpg-fase2-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-rpg-fase1-01"
+  ],
+  "next": "Motor boss.mjs + tablero en engine, rutas /rpg-api/board|boss|qte, UI board/boss-ui, tests rpg-fase2, DOM 390x844, PR y merge verificados."
+}
