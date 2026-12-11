@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "seq": 2,
+  "task": "20261211-muse-library-editorial2-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "time": "2026-12-11T11:30:57Z",
+  "previous": "5e268f01737b4b4dacbac421785efa19723c6b1718829d9af2b9afaafb70d296",
+  "branch": "agent/muse/library-editorial2-01",
+  "base": "5f3a048b3d5bc6d7a76c2e7f8852740ff57517a1",
+  "summary": "Editorial-2 en PR #257: descarga protagonista marcada (60px, anillo #258451, insignia, pulso único 250ms), comunidad secundaria blanca, subtítulo de acceso listo, scroll suave único al volver y CTA fijo oculto durante la confirmación; marcador editorial-2 e import ?v=editorial2",
+  "paths": [
+    "site/kelobiblioteca/entrega.mjs",
+    "site/kelobiblioteca/index.html",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "entrega.mjs commit 2dcf589 blob 9189161: inversión de jerarquía + setStickyCta",
+    "index.html commit ab34655 blob 7483d7c: import ?v=editorial2",
+    "PROJECT_MEMORY.md commit c0f46bf: registro editorial-2 y PR #255"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --check entrega.mjs",
+      "result": "PASS",
+      "evidence": "sintaxis OK"
+    },
+    {
+      "command": "Chromium headless 390x844 disponible/pendiente con CTA fijo en harness",
+      "result": "PASS",
+      "evidence": "capturas revisadas: descarga marcada protagonista, comunidad blanca, subtítulo nuevo, sin CTA fijo; pendiente intacta"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-library-editorial-cache-01/0002"
+  ],
+  "next": "Merge PR #257, verificar blobs y Pages editorial-2, enlace ?v=editorial2 al fundador"
+}

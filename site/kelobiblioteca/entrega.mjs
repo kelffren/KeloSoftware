@@ -72,7 +72,7 @@ const ICONS = {
 /* ---------- estilos propios (prefijo .ent-) ---------- */
 const style = document.createElement('style');
 style.textContent = `
-/* kelo-library-editorial-1 · Pantalla de entrega editorial profesional.
+/* kelo-library-editorial-2 · Pantalla de entrega editorial profesional.
    Sistema del fundador (2026-12-11): Apple Books + Stripe + iOS, identidad
    KELO propia. Variables centralizadas; si un color cambia, cambia aquí.
    Sin animaciones infinitas: entrada 250ms, pulsar 0.98, estados 200ms. */
@@ -146,9 +146,24 @@ style.textContent = `
  color:var(--ent-secondary);border:1px solid transparent}
 .ent-secondary-btn .ent-btn-chev{color:var(--ent-secondary)}
 .ent-secondary-btn[aria-disabled="true"]{cursor:default}
-.ent-secondary-btn.ready{background:var(--ent-green);color:#fff;border-color:var(--ent-green)}
+/* Editorial-2 (orden del fundador 06:28 ET): al volver de WhatsApp la
+   descarga es LA protagonista — más alta, marcada con anillo de completado
+   e insignia — y la comunidad baja a secundaria blanca. Un solo pulso
+   suave al aparecer; nada infinito, sin neón. */
+.ent-primary.demoted{height:52px;background:var(--ent-surface);color:var(--ent-green);
+ border-color:var(--ent-border)}
+.ent-primary.demoted:hover{background:#F1F0EC;border-color:var(--ent-border)}
+.ent-primary.demoted .ent-btn-chev{color:var(--ent-secondary)}
+.ent-ready-badge{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;
+ padding:5px 11px;border-radius:999px;background:#EAF3ED;color:var(--ent-done);
+ font-size:12.5px;font-weight:600}
+.ent-secondary-btn.ready{height:60px;background:var(--ent-green);color:#fff;
+ border-color:var(--ent-green);
+ box-shadow:0 0 0 2px var(--ent-bg),0 0 0 4px var(--ent-done)}
 .ent-secondary-btn.ready:hover{background:var(--ent-green-hover)}
 .ent-secondary-btn.ready .ent-btn-chev{color:rgba(255,255,255,.75)}
+@keyframes ent-ready-pulse{0%{transform:scale(1)}45%{transform:scale(1.015)}100%{transform:scale(1)}}
+.ent-secondary-btn.ready.ent-pulse{animation:ent-ready-pulse .25s ease-out 1}
 .ent-hint{min-height:20px;margin:8px 0 0;text-align:center;font-size:13px;
  color:var(--ent-green);opacity:0;transition:opacity .2s ease}
 .ent-hint.show{opacity:1}
@@ -184,7 +199,8 @@ style.textContent = `
  .ent-primary,.ent-secondary-btn{padding:0 14px;gap:8px;grid-template-columns:24px 1fr 16px}}
 @media(prefers-reduced-motion:reduce){
  .confirm.show{animation:none}.ent-spinner{animation:none}
- .ent-primary,.ent-secondary-btn,.ent-hint,.ent-connector,.ent-stage-dot{transition:none}}`;
+ .ent-primary,.ent-secondary-btn,.ent-hint,.ent-connector,.ent-stage-dot{transition:none}
+ .ent-secondary-btn.ready.ent-pulse{animation:none}}`;
 document.head.append(style);
 
 /* ---------- formulario según el libro elegido ---------- */
@@ -248,11 +264,21 @@ function progressHtml(state) {
   </div>`;
 }
 
+// El CTA fijo de la landing («Quiero mi libro gratis») no debe competir ni
+// tapar la confirmación. El observer de index.html le quita el .hide al
+// ocultarse el formulario, así que aquí se apaga de verdad y se restaura
+// solo si la persona vuelve al formulario (corregir correo / reintentar).
+function setStickyCta(visible) {
+  const bar = $('#stickyCta');
+  if (bar) bar.style.display = visible ? '' : 'none';
+}
+
 function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
                        whatsappUrl = WHATSAPP_URL, registered = true}) {
   whatsappUrl = whatsappUrl || WHATSAPP_URL; // backend viejo/sin desplegar: igual hay botón
   const form = $('#leadForm'), c = $('#confirm');
   if (form) form.style.display = 'none';
+  setStickyCta(false);
   if (!c) return;
   const first = (name || '').trim().split(' ')[0];
   const title = first ? `${esc(first)}, tu libro está listo.` : 'Tu libro está listo.';
@@ -274,13 +300,13 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
     </div>
     <p class="ent-edition">EDICIÓN DIGITAL · ${book.pages} PÁGINAS</p>
     <h2 class="ent-title">${title}</h2>
-    <p class="ent-subtitle">Únete a nuestra comunidad de inglés para acceder a tu ejemplar gratuito.</p>
+    <p class="ent-subtitle" id="entSubtitle">Únete a nuestra comunidad de inglés para acceder a tu ejemplar gratuito.</p>
     <div class="ent-actions">
       <a class="ent-primary" id="entWa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">
         <span class="ent-btn-icon">${ICONS.wa}</span>
         <span class="ent-btn-label" id="entWaLabel">Unirme a la comunidad</span>
         <span class="ent-btn-chev">${ICONS.chevron}</span></a>
-      <p class="ent-note">Gratis. Sin tarjeta ni suscripción obligatoria.</p>
+      <p class="ent-note" id="entWaNote">Gratis. Sin tarjeta ni suscripción obligatoria.</p>
       <div class="ent-download" id="entGate"></div>
       <p class="ent-hint" id="entHint" aria-live="polite"></p>
     </div>
@@ -305,14 +331,25 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
   const gate = $('#entGate');
   const joined = () => { try { return sessionStorage.getItem('kelo-wa-joined') === '1'; } catch { return false; } };
   let downloadStarted = false;
+  let readyAnnounced = false; // pulso y scroll a la descarga: una sola vez
   const paintGate = () => {
     if (!gate) return;
     const progress = $('#entProgress');
+    const subtitle = $('#entSubtitle');
+    const waBtn = $('#entWa'), waNote = $('#entWaNote');
     if (joined()) {
       if (progress) progress.innerHTML = progressHtml('download');
       const waLabel = $('#entWaLabel');
       if (waLabel) waLabel.textContent = 'Volver a la comunidad';
-      gate.innerHTML = `<a class="ent-secondary-btn ready" id="entDownload"
+      // Inversión de jerarquía: la comunidad baja a secundaria y el
+      // subtítulo deja de pedir unirse; ahora manda la descarga.
+      waBtn?.classList.add('demoted');
+      if (waNote) waNote.style.display = 'none';
+      if (subtitle) subtitle.textContent =
+        'Tu acceso está listo. Descarga tu ejemplar gratuito.';
+      const pulse = !readyAnnounced;
+      gate.innerHTML = `<p class="ent-ready-badge">${ICONS.check} Listo para descargar</p>
+        <a class="ent-secondary-btn ready${pulse ? ' ent-pulse' : ''}" id="entDownload"
           href="${esc(downloadUrl)}" download>
           <span class="ent-btn-icon">${ICONS.download}</span>
           <span class="ent-btn-label">${downloadStarted ? 'Descarga iniciada' : 'Descargar mi libro'}</span>
@@ -325,12 +362,23 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
           ${deliveryUrl ? '<button class="ent-textbtn" id="entCopy" type="button">Copiar mi enlace</button>' : ''}
           ${/@gmail\.com$/i.test(email || '') ? '<a class="ent-textbtn" href="https://mail.google.com" target="_blank" rel="noopener">Abrir Gmail</a>' : ''}
         </div>`;
+      if (!readyAnnounced) {
+        readyAnnounced = true;
+        // Al volver de WhatsApp, dejar la descarga a la vista sin salto.
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        requestAnimationFrame(() => $('#entDownload')?.scrollIntoView(
+          {behavior: reduce ? 'auto' : 'smooth', block: 'center'}));
+      }
       $('#entCopy')?.addEventListener('click', async e => {
         try { await navigator.clipboard.writeText(deliveryUrl); e.target.textContent = 'Enlace copiado'; }
         catch { $('#entMsg').textContent = deliveryUrl; }
       });
     } else {
       if (progress) progress.innerHTML = progressHtml('community');
+      waBtn?.classList.remove('demoted');
+      if (waNote) waNote.style.display = '';
+      if (subtitle) subtitle.textContent =
+        'Únete a nuestra comunidad de inglés para acceder a tu ejemplar gratuito.';
       gate.innerHTML = `<button class="ent-secondary-btn" id="entLocked" type="button"
           aria-disabled="true" aria-label="Descargar mi libro, disponible después de completar el acceso a la comunidad">
           <span class="ent-btn-icon">${ICONS.lock}</span>
@@ -364,7 +412,8 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paintGate(); });
   $('#entFix')?.addEventListener('click', () => {
-    c.classList.remove('show'); if (form) { form.style.display = ''; $('#email')?.focus();
+    c.classList.remove('show'); setStickyCta(true);
+    if (form) { form.style.display = ''; $('#email')?.focus();
       form.scrollIntoView({behavior:'smooth'}); }
   });
   $('#entResend')?.addEventListener('click', async () => {
@@ -467,6 +516,7 @@ function stateHtml({title, text, action = ''}) {
 async function openDeliveryToken(token) {
   const c = $('#confirm'); if (!c) return;
   $('#leadForm') && ($('#leadForm').style.display = 'none');
+  setStickyCta(false);
   c.innerHTML = stateHtml({title:'Abriendo tu libro…',
     text:'Un segundo, estamos verificando tu enlace.', action:'loading'});
   c.classList.add('show');
@@ -488,7 +538,7 @@ async function openDeliveryToken(token) {
         : 'Tu enlace es correcto, pero el servidor tardó demasiado en responder. Espera un minuto y recarga esta página, o pide tu libro otra vez gratis aquí abajo.',
       action:'retry'});
     $('#entAgain')?.addEventListener('click', () => {
-      c.classList.remove('show');
+      c.classList.remove('show'); setStickyCta(true);
       const f = $('#leadForm'); if (f) { f.style.display = ''; f.scrollIntoView({behavior:'smooth'}); }
     });
   }
