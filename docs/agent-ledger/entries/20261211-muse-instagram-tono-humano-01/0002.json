@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "task": "20261211-muse-instagram-tono-humano-01",
+  "seq": 2,
+  "time": "2026-12-11T13:22:38Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "dccd7a55648759c41269410eb6efb58551cb68ce5fb2cc82437cf8414e43c912",
+  "branch": "agent/muse/instagram-tono-humano-01",
+  "base": "80adfff7e4536c94d9889076aa75bf4c65b85c0c",
+  "summary": "Biblioteca Instagram reescrita en tono humano de telefono: frases cortas, emoji solo a veces, 72 moldes publicos variados, preguntas de amigo, continuidad con reaccion primero; follow gate y entrega intactos; sin deploy.",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "scripts/simular-instagram.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261211-muse-instagram-tono-humano-01/"
+  ],
+  "changes": [
+    "mensajes.mjs: 144 publicas (72 moldes), 50 bienvenida, 56 preguntas, 78 continuaciones; FRASES_FOLLETO prohibidas con test; rotador sin repetir molde en publicacion ni pregunta a la persona; rellenar conserva saltos de linea y aplica conexion/opener siempre.",
+    "gate.mjs: lineas de conexion cortas y humanas; PUBLIC_REPLY_TEXT breve. Botones, follow gate, link solo tras seguir y regalo independiente de responder: intactos.",
+    "tests: +3 de tono (sin folleto, emoji solo a veces y longitud media corta, ninguna apertura domina); expectativas de saludo/nombre ajustadas a variedad humana.",
+    "docs/INSTAGRAM-100-GATE.md: regla de tono humano documentada; modo prueba muestra 3 publicas seguidas del mismo post."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS",
+      "evidence": "62/62 (antes 59/59); publica media ~80 caracteres vs ~143, 60% sin emoji"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-humanizar-01/0001"
+  ],
+  "next": "Fundador revisa ejemplos del modo prueba; Manual Deploy en Render solo cuando el apruebe el tono."
+}

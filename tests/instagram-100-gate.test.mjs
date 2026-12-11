@@ -435,21 +435,27 @@ import { createHash } from 'node:crypto';
 
 test('plantillas: variedad determinista, nombre, respaldo username, sin link en gate, máx 2 emojis', () => {
   const texts = new Set();
+  let conNombre = 0;
   for (let i = 0; i < 40; i++) {
     const t = personalizedText(GATE_TEMPLATES, { seed: 'autor-' + i, name: 'María López', username: 'maria' });
     texts.add(t);
-    assert.ok(t.includes('¡Hola, María!'), t);
+    // Tono humano: el nombre va en la mayoría, no como molde obligatorio.
+    if (t.includes('María')) conNombre++;
     assert.ok(!t.includes('http'), 'gate sin link: ' + t);
     assert.ok((t.match(/\p{Extended_Pictographic}/gu) || []).length <= 2, t);
   }
+  assert.ok(conNombre >= 20, 'nombre en la mayoría: ' + conNombre + '/40');
   assert.ok(texts.size >= 4, 'variedad real: ' + texts.size);
   // Determinista: mismo seed, mismo texto (reintentos no cambian).
   const a = personalizedText(GATE_TEMPLATES, { seed: 'c123', name: 'Juan' });
   const b = personalizedText(GATE_TEMPLATES, { seed: 'c123', name: 'Juan' });
   assert.equal(a, b);
   // Respaldo sin nombre: username; sin ninguno: saludo genérico.
-  assert.ok(personalizedText(GATE_TEMPLATES, { seed: 'x', username: 'fan.01' }).includes('@fan.01'));
-  assert.ok(personalizedText(GATE_TEMPLATES, { seed: 'x' }).startsWith('¡Hola!'));
+  const conUsername = Array.from({ length: 40 }, (_, i) =>
+    personalizedText(GATE_TEMPLATES, { seed: 'u' + i, username: 'fan.01' }));
+  assert.ok(conUsername.some((t) => t.includes('@fan.01')), 'respaldo username aparece');
+  const sinNombre = personalizedText(GATE_TEMPLATES, { seed: 'x' });
+  assert.ok(!sinNombre.includes('{'), sinNombre);
   for (const tpl of [...NOT_FOLLOWING_TEMPLATES, ...PUBLIC_REPLY_TEMPLATES]) {
     const t = personalizedText([tpl], { seed: 's', name: 'Ana' });
     assert.ok(!t.includes('http'), t);
@@ -534,7 +540,7 @@ test('backfill: filtro 7 días/keyword/propio, dedupe autor y comment_id, DM ant
   assert.deepEqual(dms.map((c) => c.body.recipient.comment_id), ['cB', 'cA2', 'cF', 'cG'],
     'más viejo primero y solo el comentario reciente de Ana');
   const dmA = dms.find((c) => c.body.recipient.comment_id === 'cA2');
-  assert.ok(dmA.body.message.attachment.payload.text.includes('¡Hola, Ana!'));
+  assert.ok(dmA.body.message.attachment.payload.text.includes('Ana'), dmA.body.message.attachment.payload.text);
   assert.ok(!JSON.stringify(dmA.body).includes(DEFAULT_BOOK_LINK));
   const dmG = dms.find((c) => c.body.recipient.comment_id === 'cG');
   assert.ok(dmG.body.message.attachment.payload.text.includes('empezando de cero'),
@@ -1178,7 +1184,8 @@ test('backfill asíncrono: POST 202 sin esperar, status running→done con resul
 import {
   RESPUESTAS_PUBLICAS, MENSAJES_BIENVENIDA_DM, MENSAJES_DESBLOQUEO_DM,
   MENSAJES_NO_SIGUE, MENSAJES_REINTENTO, PREGUNTAS, PREGUNTAS_POR_CATEGORIA,
-  TOTAL_CONTINUACIONES, contieneFraseProhibida, crearRotador, continuidad,
+  TOTAL_CONTINUACIONES, contieneFraseProhibida, contieneFraseFolleto,
+  PLANTILLAS_PUBLICAS, crearRotador, continuidad,
   estadoInicial, rellenar, simular, MAX_TURNOS_CONTINUIDAD,
 } from '../src/instagram/mensajes.mjs';
 
@@ -1206,7 +1213,11 @@ test('humanizar: ninguna frase robótica prohibida en texto saliente', () => {
 test('humanizar: pública con nombre, regalo y una sola pregunta; gate sin link, desbloqueo con link', () => {
   const rotador = crearRotador();
   const publica = rotador.respuestaPublica({ nombre: 'Brenda', mediaId: 'm1', personaId: 'p1', seed: 'c1' });
-  assert.ok(publica.texto.includes('¡Brenda!'), publica.texto);
+  // El nombre va en la mayoría de moldes, no en todos: variedad humana.
+  const conNombre = Array.from({ length: 30 }, (_, i) =>
+    rotador.respuestaPublica({ nombre: 'Brenda', mediaId: 'mx', personaId: 'px' + i, seed: 'cx' + i }).texto)
+    .filter((t) => t.includes('Brenda')).length;
+  assert.ok(conNombre >= 15, 'nombre en la mayoría: ' + conNombre + '/30');
   assert.match(publica.texto, /regal/);
   assert.equal((publica.texto.match(/¿/g) || []).length, 1, publica.texto);
   const sinNombre = rotador.respuestaPublica({ mediaId: 'm1', personaId: 'p2', seed: 'c2' });
@@ -1240,10 +1251,10 @@ test('humanizar: continuidad Colombia → trabajo → restaurante con frase úti
   assert.match(paso.respuesta, /🇨🇴/);
   assert.match(paso.respuesta, /trabajo/);
   paso = continuidad('Por trabajo', estado); estado = paso.estado;
-  assert.match(paso.respuesta, /¿A qué te dedicas\?/);
+  assert.match(paso.respuesta, /¿a qué te dedicas\?/i);
   paso = continuidad('Trabajo en un restaurante', estado); estado = paso.estado;
   assert.match(paso.respuesta, /How can I help you/);
-  assert.match(paso.respuesta, /¿Cómo puedo ayudarte\?/);
+  assert.match(paso.respuesta, /¿cómo puedo ayudarte\?/i);
   for (const r of [paso.respuesta]) assert.ok(!contieneFraseProhibida(r), r);
 });
 
@@ -1319,4 +1330,48 @@ test('humanizar: endpoint de simulación protegido con la frase, sin enviar nada
     assert.match(html, /How can I help you/);
     assert.equal(calls.length, 0, 'la simulación no llama a Meta ni envía nada');
   });
+});
+
+
+test('tono humano: sin frases de folleto en todo el texto saliente', () => {
+  const todo = [...RESPUESTAS_PUBLICAS, ...MENSAJES_BIENVENIDA_DM,
+    ...MENSAJES_DESBLOQUEO_DM, ...MENSAJES_NO_SIGUE, ...MENSAJES_REINTENTO,
+    ...PREGUNTAS.map((p) => p.texto)];
+  for (const plantilla of todo) {
+    const texto = rellenar(plantilla, { nombre: 'Brenda', conexion: 'eso de querer aprender ya dice mucho de ti.', link: DEFAULT_BOOK_LINK });
+    assert.ok(!contieneFraseFolleto(texto), texto);
+  }
+  assert.ok(contieneFraseFolleto('Aprender inglés aquí cambia el juego, paso a paso.'));
+  assert.ok(contieneFraseFolleto('¡Ya eres parte de la familia KELO!'));
+});
+
+test('tono humano: emoji solo a veces y mensajes cortos', () => {
+  const emoji = /\p{Extended_Pictographic}/u;
+  const publicas = RESPUESTAS_PUBLICAS.map((t) => rellenar(t, { nombre: 'Brenda' }));
+  const sinEmoji = publicas.filter((t) => !emoji.test(t)).length / publicas.length;
+  assert.ok(sinEmoji >= 0.5 && sinEmoji <= 0.8,
+    'públicas sin emoji ~2 de 3: ' + Math.round(sinEmoji * 100) + '%');
+  const promedio = publicas.reduce((a, t) => a + t.length, 0) / publicas.length;
+  assert.ok(promedio < 105, 'pública media corta (antes ~143): ' + Math.round(promedio));
+  const dms = MENSAJES_BIENVENIDA_DM.map((t) =>
+    rellenar(t, { nombre: 'Brenda', conexion: 'eso de querer aprender ya dice mucho de ti.' }));
+  const sinEmojiDm = dms.filter((t) => !emoji.test(t)).length / dms.length;
+  assert.ok(sinEmojiDm >= 0.55, 'DM sin emoji la mayoría: ' + Math.round(sinEmojiDm * 100) + '%');
+});
+
+test('tono humano: ninguna apertura domina; moldes variados', () => {
+  const aperturas = new Map();
+  for (const molde of PLANTILLAS_PUBLICAS) {
+    const texto = rellenar(molde, { nombre: 'Brenda', pregunta: '¿de dónde eres tú?' });
+    const apertura = texto.replace(/¡?Brenda!?,?/, '{nombre}').split(/\s+/)[0].toLowerCase();
+    aperturas.set(apertura, (aperturas.get(apertura) || 0) + 1);
+  }
+  const mayor = Math.max(...aperturas.values()) / PLANTILLAS_PUBLICAS.length;
+  assert.ok(mayor <= 0.4, 'apertura mayoritaria ' + Math.round(mayor * 100) + '%');
+  assert.ok(aperturas.size >= 12, 'aperturas distintas: ' + aperturas.size);
+  // Tres seguidas del mismo post no comparten molde.
+  const rotador = crearRotador();
+  const moldes = new Set([1, 2, 3].map((i) =>
+    rotador.respuestaPublica({ nombre: 'Ana', mediaId: 'reel-z', personaId: 'pz' + i, seed: 'cz' + i }).molde));
+  assert.equal(moldes.size, 3);
 });
