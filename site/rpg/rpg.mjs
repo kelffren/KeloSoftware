@@ -6,13 +6,13 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=visual7';
-import { screenJefes } from './boss-ui.mjs?v=visual7';
-import { screenEquipo } from './coop-ui.mjs?v=visual7';
-import { screenMercado } from './market.mjs?v=visual7';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual7';
-import { screenMundo } from './world.mjs?v=visual7';
-import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual7';
+import { screenTablero } from './board.mjs?v=visual8';
+import { screenJefes } from './boss-ui.mjs?v=visual8';
+import { screenEquipo } from './coop-ui.mjs?v=visual8';
+import { screenMercado } from './market.mjs?v=visual8';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual8';
+import { screenMundo } from './world.mjs?v=visual8';
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual8';
 window.__keloIcons={icon,chestSVG,skylineSVG};
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
@@ -116,8 +116,12 @@ function screenPersonaje() {
   const orbit = ['casco', 'armadura', 'espada', 'botas'].map((slot, i) => {
     const it = bySlot[slot];
     if (!it) return '';
+    const orbitArt = { casco: './assets/r7/ui/iconos/equipo-casco.webp',
+      armadura: './assets/r7/objetos/armadura-pintada.webp',
+      espada: './assets/r7/ui/iconos/accion-atacar.webp',
+      botas: './assets/r7/ui/iconos/equipo-botas.webp' }[slot];
     return `<button type="button" class="k-orbit o${i + 1} q-${it.quality}" data-action="go-mochila"
-      aria-label="${esc(it.name)}, ${esc(it.qualityName)}"><img class="k-orbit-art" src="./assets/equipamiento/${slot}-${it.quality.replace('_','-')}.svg" alt="">
+      aria-label="${esc(it.name)}, ${esc(it.qualityName)}"><img class="k-orbit-art" src="${orbitArt}" alt="">
       ${it.forgeLevel ? `<span class="k-forge-badge">+${it.forgeLevel}</span>` : ''}
       <small>${esc(it.slotName)}</small></button>`;
   }).join('');
@@ -276,11 +280,11 @@ function screenTienda() {
         <span style="flex:1;min-width:0"><b>${esc(config.stones.typeNames[type])}</b><br>
         <small style="color:var(--mut)">${esc(config.qualityNames[quality])} · tienes ${have}</small>
         ${afford ? `<br><span class="k-afford ok">Te alcanza</span>` : `<br><span class="k-afford no">Te faltan ${price - profile.gold}</span>`}</span>
-        <button type="button" data-action="buy" data-stone="${key}" ${afford ? '' : 'disabled'}>${icon('coin')} ${price}</button>
+        <button type="button" data-action="buy" data-stone="${key}" ${afford ? '' : 'disabled'}><img class="k-price-art" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> ${price}</button>
       </div>`);
     }
   }
-  screen.innerHTML = `<section class="rpg-card"><h2>${icon('gemshop')} Tienda de piedras</h2>
+  screen.innerHTML = `<section class="rpg-card k-shop-card"><h2>${icon('gemshop')} Tienda de piedras</h2>
     <p class="rpg-hint">Piedras con el oro de estudiar. Tu oro: <b>${icon('coin')} ${profile.gold}</b></p>
     <div class="k-shop-grid">${rows.join('')}</div>
     <details class="k-how"><summary>¿Qué se vende aquí?</summary><p class="rpg-hint">Solo piedras de forja. El equipamiento y el aura no tienen precio: se ganan jugando.</p></details>

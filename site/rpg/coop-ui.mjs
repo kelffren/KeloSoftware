@@ -8,7 +8,7 @@
 // Contrato: screenEquipo(ctx) con ctx = { screen, api, esc, speakEN, toast }.
 // ============================================================================
 
-import { icon, placeSVG } from './icons.mjs?v=visual7';
+import { icon, placeSVG } from './icons.mjs?v=visual8';
 
 const escFallback = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',

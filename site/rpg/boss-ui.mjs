@@ -14,7 +14,7 @@
 // cada temporizador comprueba que la pantalla sigue viva antes de actuar.
 // ============================================================================
 
-import { icon, bossSVG } from './icons.mjs?v=visual7';
+import { icon, bossSVG } from './icons.mjs?v=visual8';
 
 const BOSS_KIND = (b) => {
   const n = `${b?.name || ''} ${b?.icon || ''}`.toLowerCase();
@@ -27,9 +27,11 @@ const BOSS_KIND = (b) => {
   return 'generico';
 };
 
-// R6: arte pintado del artista para Bestia y Portero; los otros 4 jefes
-// conservan su escena SVG sobre la mazmorra (declarado en el manifiesto).
-const BOSS_PAINTED = { subway: 'kjefe-bestia', portero: 'kjefe-portero' };
+// R6+R7: arte pintado para 5 de 6 jefes. El Jefe de Turno NO se integra
+// todavía: se está regenerando sin goteo rojo (veredicto R7); conserva su
+// escena SVG sobre la mazmorra hasta que llegue la pieza corregida.
+const BOSS_PAINTED = { subway: 'kjefe-bestia', portero: 'kjefe-portero',
+  cajero: 'kjefe-cajero', casero: 'kjefe-casero', tormenta: 'kjefe-tormenta' };
 const bossArt = (b) => {
   const kind = BOSS_KIND(b);
   return BOSS_PAINTED[kind]
@@ -322,7 +324,7 @@ export async function screenJefes(ctx) {
           <div class="f2-boss-icon${animate ? ` f2-${animate}` : ''}" id="f2BossIcon" role="img"
             aria-label="Jefe ${esc(boss.name || '')}">${bossArt(boss)}</div>
           <div class="k-arena-shadow" aria-hidden="true"></div>
-          <div class="k-arena-hero"><img class="k-vs-hero" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="Kelffren, tú">
+          <div class="k-arena-hero"><img class="k-vs-hero" src="./assets/r7/heroe/kelffren-guardia.webp" alt="Kelffren en guardia, tú">
             <b>Tú</b></div>
           <div class="k-arena-nameplate"><b>${esc(boss.name || 'Jefe')}</b></div>
         </div>

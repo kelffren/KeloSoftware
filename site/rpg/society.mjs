@@ -9,7 +9,7 @@
 // screenTops(ctx) con ctx = { screen, api, esc, speakEN, toast, goWord }
 // ===========================================================================
 
-import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual7';
+import { icon, emblemSVG, skylineSVG } from './icons.mjs?v=visual8';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const GEM_SVG = { rubi: 'ruby', zafiro: 'sapphire', esmeralda: 'emerald' };
@@ -143,7 +143,7 @@ export async function screenClan(ctx) {
         <div class="k-relic-stage" style="--bc:${bc}">
           <div class="k-relic-banner" aria-hidden="true"></div>
           <div class="k-relic-art q-epico">${['espada','casco','armadura','botas','corona'].includes(r.id)
-          ? `<img class="k-relic-img" src="./assets/reliquias/reliquia-${r.id}.svg" alt="">`
+          ? `<img class="k-relic-img" src="./assets/r7/objetos/reliquia-${r.id}-monumento.webp" alt="" loading="lazy">`
           : icon(RELIC_SVG[r.id] || 'sword')}</div>
           <div class="k-relic-pedestal" aria-hidden="true"></div>
         </div>
@@ -221,6 +221,7 @@ export async function screenClan(ctx) {
         Prodúcelas en la Zona de Maestría o cómpralas en el Mercado.</p>
     </section>
     <section class="rpg-card"><h2>⚔️ Las cinco reliquias</h2>
+      <img class="k-relic-sala" src="./assets/r7/objetos/reliquias-sala-5.webp" alt="La sala de las cinco reliquias del clan" loading="lazy">
       <p class="rpg-hint">Rubí sube el nivel · zafiro la calidad · esmeralda los atributos.</p>
       <details class="k-how"><summary>¿Cómo se mejoran?</summary><p class="rpg-hint">Pertenecen al clan entero y todos contribuyen. Se paga con piedras del tesoro, que se farmean en expediciones.</p></details>
       ${relics}</section>

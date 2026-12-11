@@ -10,7 +10,7 @@
 // ctx = { screen, api, esc, speakEN, toast, goWord(rank), refreshProfile() }
 // ============================================================================
 
-import { icon } from './icons.mjs?v=visual7';
+import { icon } from './icons.mjs?v=visual8';
 
 export async function screenMercado(ctx) {
   const { screen, api, esc, speakEN, toast, goWord } = ctx;

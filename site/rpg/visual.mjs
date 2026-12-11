@@ -3,7 +3,7 @@
 // lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
 // mecánicas, contratos API ni balance; reutiliza las pestañas originales
 // como motor de navegación (los enlaces ?tab= siguen funcionando).
-import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual7';
+import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual8';
 
 const DESTS = [
   { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
@@ -71,29 +71,65 @@ function goTab(tab) {
   $(`.rpg-tabs [data-tab="${tab}"]`)?.click();
 }
 
-// ---------- Navegación 5 destinos + sub-navegación ----------
+// ---------- Navegación ÚNICA de 5 destinos (R7, orden fundador 17:41) ----------
+// Una sola barra de juego sobre placa pintada: icono pintado en redondo
+// verde (oro el activo) + etiqueta >=12,5px. La doble navegación murió:
+// las secciones de cada lugar viven en la hoja del lugar, que se abre
+// tocando el destino ya activo (como el menú de un MMORPG), y las acciones
+// rápidas (Diarias/Crónica/Mapa/Cofres) viven dentro de esa misma hoja.
 const nav = document.createElement('nav');
 nav.className = 'k-nav'; nav.setAttribute('aria-label', 'Destinos del juego');
 const NAV_ART = { heroe: 'nav-heroe', aprender: 'nav-aprender', pelear: 'nav-pelear',
   mercado: 'nav-mercado', clan: 'nav-clan' };
 nav.innerHTML = `<div class="k-nav-in">${DESTS.map((d) =>
-  `<button type="button" data-dest="${d.id}"><img class="k-nav-art" src="./assets/iconos/${NAV_ART[d.id]}.svg" alt=""><span>${d.label}</span></button>`).join('')}</div>`;
-const subnav = document.createElement('nav');
-subnav.className = 'k-subnav'; subnav.setAttribute('aria-label', 'Secciones');
+  `<button type="button" data-dest="${d.id}" aria-label="${d.label}">
+     <span class="k-nav-plate"><img class="k-nav-art nav-${d.id}" src="./assets/r7/ui/iconos/${NAV_ART[d.id]}.webp" alt=""></span>
+     <span class="k-nav-lab">${d.label}</span></button>`).join('')}</div>`;
 const dock = document.createElement('div');
 dock.className = 'k-dock';
-const dockRow = document.createElement('div');
-dockRow.className = 'k-dock-row';
-dockRow.append(nav);
-dock.append(subnav, dockRow);
+dock.append(nav);
 document.body.append(dock);
+
+// Icono pintado de cada sección en la hoja del lugar (40-56px).
+const SECTION_ART = {
+  personaje: 'ui/iconos/nav-heroe', mochila: 'ui/iconos/mochila', forja: 'ui/iconos/forja',
+  tienda: 'ui/iconos/cofre', corona: 'ui/iconos/trofeo', tops: 'ui/iconos/especial-rayo',
+  maestria: 'ui/iconos/nav-aprender', tablero: 'ui/iconos/mapa',
+  jefes: 'ui/iconos/nav-pelear', equipo: 'ui/iconos/accion-proteger',
+  coliseo: 'ui/iconos/accion-atacar', mundo: 'ui/iconos/mapa',
+  mercado: 'ui/iconos/nav-mercado', clan: 'ui/iconos/nav-clan',
+  reliquias: 'objetos/reliquia-espada-monumento', expediciones: 'ui/iconos/especial-llama',
+};
+const QUICK_ART = [
+  ['misiones', 'Diarias', 'ui/iconos/trofeo', 'data-ksheet="misiones"'],
+  ['cronicas', 'Crónica', 'ui/iconos/palabra-aa', 'data-ksheet="cronicas"'],
+  ['mapa', 'Mapa', 'ui/iconos/mapa', 'data-ksheet="mapa"'],
+  ['cofres', 'Cofres', 'ui/iconos/cofre', 'data-kgo="maestria"'],
+];
+function openPlaceMenu(dest) {
+  const tab = currentTab();
+  const sections = dest.tabs.map(([t, label]) =>
+    `<button type="button" class="k-place-btn${t === tab ? ' on' : ''}" data-kgo="${t}">
+       <span class="k-place-plate"><img src="./assets/r7/${SECTION_ART[t] || 'ui/iconos/cofre'}.webp" alt=""></span>
+       <span>${label}</span></button>`).join('');
+  const quick = QUICK_ART.map(([, label, art, attr]) =>
+    `<button type="button" class="k-place-btn quick" ${attr}>
+       <span class="k-place-plate arcano"><img src="./assets/r7/${art}.webp" alt=""></span>
+       <span>${label}</span></button>`).join('');
+  const back = openSheet(dest.label, dest.ic,
+    `<div class="k-place-grid">${sections}</div>
+     <h3 class="k-sheet-sub">Acciones rápidas</h3>
+     <div class="k-place-grid quick">${quick}</div>`);
+  back.querySelector('.k-game-sheet')?.classList.add('k-place-sheet');
+  const headIc = back.querySelector('.k-sheet-head h2 .k-ic');
+  if (headIc) headIc.outerHTML = `<img class="k-sheet-head-art" src="./assets/r7/ui/iconos/${NAV_ART[dest.id]}.webp" alt="">`;
+}
 nav.addEventListener('click', (e) => {
   const b = e.target.closest('[data-dest]'); if (!b) return;
-  goTab(lastTab[b.dataset.dest]);
-});
-subnav.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-subtab]'); if (!b) return;
-  goTab(b.dataset.subtab);
+  const dest = DESTS.find((d) => d.id === b.dataset.dest);
+  // Tocar el destino donde ya estás abre su hoja de secciones.
+  if (dest && tabDest(currentTab()).id === dest.id && !$('#tabs')?.hidden) openPlaceMenu(dest);
+  else goTab(lastTab[b.dataset.dest]);
 });
 
 function paintNav() {
@@ -103,16 +139,12 @@ function paintNav() {
   document.body.dataset.place = PLACE[tab] || 'heroe';
   const hasProfile = !$('#tabs')?.hidden;
   dock.style.display = hasProfile ? '' : 'none';
-  const hasSub = hasProfile && dest.tabs.length > 1;
-  subnav.style.display = hasSub ? '' : 'none';
-  document.body.classList.toggle('has-sub', hasSub);
-  $$('.k-nav [data-dest]').forEach((b) => b.classList.toggle('on', b.dataset.dest === dest.id));
-  const key = dest.id + ':' + tab;
-  if (subnav.dataset.key !== key) {
-    subnav.dataset.key = key;
-    subnav.innerHTML = dest.tabs.map(([t, label, ic]) =>
-      `<button type="button" data-subtab="${t}" class="${t === tab ? 'on' : ''}">${icon(ic)}${label}</button>`).join('');
-  }
+  document.body.classList.remove('has-sub');
+  $$('.k-nav [data-dest]').forEach((b) => {
+    const on = b.dataset.dest === dest.id;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-current', on ? 'page' : 'false');
+  });
 }
 
 // ---------- Aviso técnico: punto discreto + hoja ----------
@@ -874,10 +906,10 @@ function paintHud() {
         <em>${icon('bolt')} ${s.score || 0}${s.nextAt ? '/' + s.nextAt : ''}</em></div>
     </div>
     <div class="k-hud-res">
-      <button type="button" class="k-hud-chip gold" data-kgo="tienda" aria-label="Tu oro, ir a la tienda"><img class="k-chip-art" src="./assets/iconos/recurso-oro-moneda-k.svg" alt=""><b>${p.gold ?? 0}</b></button>
-      <button type="button" class="k-hud-chip" data-kgo="mercado" data-kscroll="Mis palabras" aria-label="Unidades de palabra, ir al mercado"><img class="k-chip-art" src="./assets/iconos/recurso-palabra-aa.svg" alt=""><b>${p.economy?.totalUnits || 0}</b></button>
+      <button type="button" class="k-hud-chip gold" data-kgo="tienda" aria-label="Tu oro, ir a la tienda"><img class="k-chip-art" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""><b>${p.gold ?? 0}</b></button>
+      <button type="button" class="k-hud-chip" data-kgo="mercado" data-kscroll="Mis palabras" aria-label="Unidades de palabra, ir al mercado"><img class="k-chip-art" src="./assets/r7/ui/iconos/palabra-aa.webp" alt=""><b>${p.economy?.totalUnits || 0}</b></button>
       <button type="button" class="k-hud-chip" data-kgo="clan" aria-label="Piedras de clan, ir a tu clan"><img class="k-chip-art" src="./assets/iconos/recurso-esmeralda.svg" alt=""><b>${gemTotal}</b></button>
-      <button type="button" class="k-hud-chip" data-kgo="forja" aria-label="Piedras de forja, ir a la forja"><img class="k-chip-art" src="./assets/iconos/martillo-forja.svg" alt=""><b>${stones}</b></button>
+      <button type="button" class="k-hud-chip" data-kgo="forja" aria-label="Piedras de forja, ir a la forja"><img class="k-chip-art" src="./assets/r7/ui/iconos/forja.webp" alt=""><b>${stones}</b></button>
     </div>
     <button type="button" class="k-hud-bell" data-ksheet="avisos" aria-label="Avisos del juego${urgent ? `, ${urgent} importantes` : ''}">
       ${icon('bell')}${urgent ? `<span class="k-badge">${urgent}</span>` : ''}</button>`;
@@ -908,26 +940,7 @@ function paintBadges(notices = deriveNotices()) {
     if (reds < 3) { reds += 1; b.insertAdjacentHTML('beforeend', `<span class="k-badge">${n}</span>`); }
     else b.insertAdjacentHTML('beforeend', '<span class="k-badge gold-dot" aria-hidden="true"></span>');
   }
-  const hot = { misiones: dailyQuests().filter((q) => !q.complete).length,
-    mapa: attackedTerritories().length };
-  $$('.k-hotbar [data-ksheet]').forEach((b) => {
-    b.querySelector('.k-badge')?.remove();
-    if (hot[b.dataset.ksheet]) {
-      b.insertAdjacentHTML('beforeend', '<span class="k-badge gold-dot" aria-hidden="true"></span>');
-    }
-  });
 }
-
-// ---------- Hotbar de acciones rápidas (en el dock, sobre los destinos) ----------
-const hotbar = document.createElement('nav');
-hotbar.className = 'k-hotbar'; hotbar.setAttribute('aria-label', 'Acciones rápidas');
-hotbar.innerHTML = [
-  ['misiones', 'target', 'Diarias'],
-  ['cronicas', 'news', 'Crónica'], ['mapa', 'map', 'Mapa'],
-].map(([id, ic, label]) =>
-  `<button type="button" data-ksheet="${id}" aria-label="${label}" title="${label}">${icon(ic)}<span>${label}</span></button>`).join('')
-  + `<button type="button" data-kgo="maestria" aria-label="Cofres" title="Cofres">${icon('box')}<span>Cofres</span></button>`;
-dockRow.append(hotbar);
 
 // ---------- Hojas del juego: avisos, misiones, crónicas, minimapa ----------
 function closeSheets() { $$('.k-game-sheet-back').forEach((el) => el.remove()); }
@@ -1092,7 +1105,11 @@ function paintScene() {
   if (tab === 'clan' && !agg.clan?.clan && !scr.querySelector('.k-emblem-shield')) { /* fundar: su escena ya manda */ return; }
   const el = document.createElement('div');
   el.className = 'k-place-scene place-' + tab;
-  el.innerHTML = `${skylineSVG()}<span class="k-place-ic">${icon(conf[0])}</span>
+  const sceneArt = { mochila: 'mochila', forja: 'forja', tienda: 'cofre', maestria: 'nav-aprender',
+    tablero: 'mapa', mercado: 'nav-mercado', clan: 'nav-clan', corona: 'trofeo',
+    tops: 'especial-rayo', equipo: 'accion-proteger' }[tab];
+  el.innerHTML = `${skylineSVG()}<span class="k-place-ic">${sceneArt
+    ? `<img class="k-place-art" src="./assets/r7/ui/iconos/${sceneArt}.webp" alt="">` : icon(conf[0])}</span>
     <span class="k-place-tx"><b>${conf[1]}</b><span>${conf[2]}</span></span>`;
   scr.prepend(el);
 }
