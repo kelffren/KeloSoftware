@@ -819,6 +819,14 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Próximo paso: merge PR #238, verificar Pages y veredicto del fundador en iPhone.
 
 
+## 2026-12-11 — KELO Library editorial-4: respiración comunidad + desplazamiento Apple (Muse)
+- Orden del fundador 06:47 ET con capturas de su iPhone: «ponle una respiración únete a la comunidad y después de poner el correo electrónico has un pequeño desplazamiento estilo apple hasta únete a la comunidad». Tras enviar, la confirmación abría arriba y el botón quedaba bajo el pliegue.
+- Respiración solo en pendiente: escala 1.00→1.02, ciclo 3s ease-in-out, sombra verde muy suave sin neón, transform sin desplazar layout, se detiene al tocar; en disponible la comunidad secundaria no respira y manda el latido de descarga (editorial-3 intacto). Nunca dos movimientos a la vez. `prefers-reduced-motion` sin respiración.
+- Desplazamiento tras el formulario (`fromForm`): la confirmación entra arriba, pausa ~400ms y la vista baja suave hasta dejar «Unirme a la comunidad» al ~38% de la pantalla (subtítulo encima, descarga bloqueada debajo si cabe). Cualquier gesto manual (wheel/touch/pointer/tecla) lo cancela. Ruta `?entrega=` sin este desplazamiento; scroll al volver de WhatsApp hacia descarga conservado.
+- Marcador `kelo-library-editorial-4` e import `?v=editorial4` suben juntos. Coste $0, acceso gratuito intacto, sin simular verificación.
+- Prueba: `node --check` PASS; Chromium 390×844 harness (fetch simulado, sin leads): pendiente tras desplazamiento botón a 320px del viewport con animación `ent-breathe` y bloqueada visible a 428px; disponible comunidad sin animación y descarga con `ent-heartbeat`.
+- Próximo paso: merge, verificar Pages editorial-4 y veredicto del fundador con enlace `?v=editorial4`.
+
 ## 2026-12-11 — KELO Library editorial-3: latido en la descarga (Muse)
 - Precisión del fundador 06:32 ET, una palabra: «latido». El marcado de «Descargar mi libro» al volver de WhatsApp es un latido de corazón en bucle, no un pulso único: doble golpe tum-tum (escala 1.03 y 1.02) con pausa, ciclo 1.8s, sombra verde muy suave sin neón, transform-origin center, sin desplazar layout. Excepción ordenada por él a la regla de no animaciones infinitas, solo para este botón en estado disponible y sin tocar; se detiene al tocarlo/iniciar la descarga y con `prefers-reduced-motion` queda el marcado estático (anillo + insignia). El resto de la pantalla sigue editorial y quieta; la comunidad secundaria no late.
 - Marcador `kelo-library-editorial-3` e import `?v=editorial3` suben juntos. Prueba: `node --check` PASS, captura Chromium 390 disponible revisada.
