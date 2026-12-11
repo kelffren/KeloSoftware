@@ -433,14 +433,14 @@ import {
 } from '../src/instagram/gate.mjs';
 import { createHash } from 'node:crypto';
 
-test('plantillas: variedad determinista, nombre, respaldo username, sin link en gate, máx 1 emoji', () => {
+test('plantillas: variedad determinista, nombre, respaldo username, sin link en gate, máx 2 emojis', () => {
   const texts = new Set();
   for (let i = 0; i < 40; i++) {
     const t = personalizedText(GATE_TEMPLATES, { seed: 'autor-' + i, name: 'María López', username: 'maria' });
     texts.add(t);
     assert.ok(t.includes('¡Hola, María!'), t);
     assert.ok(!t.includes('http'), 'gate sin link: ' + t);
-    assert.ok((t.match(/\p{Extended_Pictographic}/gu) || []).length <= 1, t);
+    assert.ok((t.match(/\p{Extended_Pictographic}/gu) || []).length <= 2, t);
   }
   assert.ok(texts.size >= 4, 'variedad real: ' + texts.size);
   // Determinista: mismo seed, mismo texto (reintentos no cambian).
@@ -467,7 +467,7 @@ test('señales legítimas: oficio, bandera/país explícito, tema del reel, tono
   assert.match(connectionLine({ username: 'mexicano.en.ny' }), /México/);
   assert.match(connectionLine({ caption: 'Preguntas para tu trabajo en inglés' }), /trabajo/);
   assert.match(connectionLine({ caption: 'El pasado en inglés, fácil' }), /pasado/);
-  assert.match(connectionLine({ commentText: '100 gracias' }), /Gracias a ti/);
+  assert.match(connectionLine({ commentText: '100 gracias' }), /energía/);
   assert.match(connectionLine({ commentText: '100 please' }), /con gusto/);
   const generic = connectionLine({ name: 'Luis', seed: 'luis' });
   assert.ok(generic.length > 10 && !/perfil|analiz/i.test(generic));
@@ -1171,5 +1171,152 @@ test('backfill asíncrono: POST 202 sin esperar, status running→done con resul
       if (String(url).includes('/media?')) await gate;
       return inner(url, opts);
     },
+  });
+});
+
+// ── Humanización KELO (orden del fundador 2026-12-11) ────────────────────
+import {
+  RESPUESTAS_PUBLICAS, MENSAJES_BIENVENIDA_DM, MENSAJES_DESBLOQUEO_DM,
+  MENSAJES_NO_SIGUE, MENSAJES_REINTENTO, PREGUNTAS, PREGUNTAS_POR_CATEGORIA,
+  TOTAL_CONTINUACIONES, contieneFraseProhibida, crearRotador, continuidad,
+  estadoInicial, rellenar, simular, MAX_TURNOS_CONTINUIDAD,
+} from '../src/instagram/mensajes.mjs';
+
+test('humanizar: biblioteca con conteos mínimos y categorías de preguntas', () => {
+  assert.ok(RESPUESTAS_PUBLICAS.length >= 100, 'públicas ' + RESPUESTAS_PUBLICAS.length);
+  assert.ok(MENSAJES_BIENVENIDA_DM.length >= 50, 'bienvenida ' + MENSAJES_BIENVENIDA_DM.length);
+  assert.ok(PREGUNTAS.length >= 50, 'preguntas ' + PREGUNTAS.length);
+  assert.ok(TOTAL_CONTINUACIONES >= 50, 'continuaciones ' + TOTAL_CONTINUACIONES);
+  for (const categoria of ['conocernos', 'suenos', 'dificultades', 'amistad']) {
+    assert.ok(PREGUNTAS_POR_CATEGORIA[categoria].length >= 10, categoria);
+  }
+});
+
+test('humanizar: ninguna frase robótica prohibida en texto saliente', () => {
+  const todo = [...RESPUESTAS_PUBLICAS, ...MENSAJES_BIENVENIDA_DM,
+    ...MENSAJES_DESBLOQUEO_DM, ...MENSAJES_NO_SIGUE, ...MENSAJES_REINTENTO];
+  for (const plantilla of todo) {
+    const texto = rellenar(plantilla, { nombre: 'Brenda', conexion: 'Qué bonito aprender juntos.', link: DEFAULT_BOOK_LINK });
+    assert.ok(!contieneFraseProhibida(texto), texto);
+    assert.ok((texto.match(/\p{Extended_Pictographic}/gu) || []).length <= 2, texto);
+  }
+  assert.ok(contieneFraseProhibida('¡Gracias por comentar! Revisa tu DM'));
+});
+
+test('humanizar: pública con nombre, regalo y una sola pregunta; gate sin link, desbloqueo con link', () => {
+  const rotador = crearRotador();
+  const publica = rotador.respuestaPublica({ nombre: 'Brenda', mediaId: 'm1', personaId: 'p1', seed: 'c1' });
+  assert.ok(publica.texto.includes('¡Brenda!'), publica.texto);
+  assert.match(publica.texto, /regal/);
+  assert.equal((publica.texto.match(/¿/g) || []).length, 1, publica.texto);
+  const sinNombre = rotador.respuestaPublica({ mediaId: 'm1', personaId: 'p2', seed: 'c2' });
+  assert.ok(!sinNombre.texto.includes('{nombre}'), sinNombre.texto);
+  for (const plantilla of MENSAJES_BIENVENIDA_DM) {
+    assert.ok(!rellenar(plantilla, { nombre: 'Ana' }).includes('http'), plantilla);
+  }
+  for (const plantilla of MENSAJES_DESBLOQUEO_DM) {
+    const texto = rellenar(plantilla, { nombre: 'Ana', link: DEFAULT_BOOK_LINK });
+    assert.ok(texto.includes(DEFAULT_BOOK_LINK), texto);
+    assert.equal((texto.match(/¿/g) || []).length, 1, texto);
+  }
+});
+
+test('humanizar: rotador no repite respuesta en la misma publicación ni pregunta a la persona', () => {
+  const rotador = crearRotador();
+  const textos = new Set();
+  for (let i = 0; i < 30; i++) {
+    textos.add(rotador.respuestaPublica({ nombre: 'Ana', mediaId: 'reel-x', personaId: 'persona-' + i, seed: 'mismo-seed' }).texto);
+  }
+  assert.equal(textos.size, 30, 'sin repeticiones en la publicación');
+  const preguntas = new Set();
+  for (let i = 0; i < 20; i++) preguntas.add(rotador.elegirPregunta('misma-persona', 'seed-fijo').texto);
+  assert.equal(preguntas.size, 20, 'sin repetir pregunta a la misma persona');
+});
+
+test('humanizar: continuidad Colombia → trabajo → restaurante con frase útil', () => {
+  let estado = estadoInicial('Brenda');
+  let paso = continuidad('Soy de Colombia', estado); estado = paso.estado;
+  assert.match(paso.respuesta, /Colombia/);
+  assert.match(paso.respuesta, /🇨🇴/);
+  assert.match(paso.respuesta, /trabajo/);
+  paso = continuidad('Por trabajo', estado); estado = paso.estado;
+  assert.match(paso.respuesta, /¿A qué te dedicas\?/);
+  paso = continuidad('Trabajo en un restaurante', estado); estado = paso.estado;
+  assert.match(paso.respuesta, /How can I help you/);
+  assert.match(paso.respuesta, /¿Cómo puedo ayudarte\?/);
+  for (const r of [paso.respuesta]) assert.ok(!contieneFraseProhibida(r), r);
+});
+
+test('humanizar: continuidad cierra tras el máximo de turnos y no insiste', () => {
+  let estado = estadoInicial();
+  let ultimo;
+  for (let i = 0; i < MAX_TURNOS_CONTINUIDAD; i++) {
+    ultimo = continuidad('Soy de México', estado);
+    estado = ultimo.estado;
+  }
+  assert.equal(estado.cerrada, true);
+  assert.match(ultimo.respuesta, /abrazo|comunidad|videos|grupo|libro|conocerte|conocido/i);
+  assert.equal(continuidad('hola otra vez', estado), null, 'cerrada: no insistir');
+});
+
+test('humanizar: honestidad si preguntan si es un robot', () => {
+  const paso = continuidad('¿Eres un robot?', estadoInicial());
+  assert.match(paso.respuesta, /asistente de KELO/);
+  assert.match(paso.respuesta, /Kelffren/);
+});
+
+test('humanizar: DM de continuidad en el motor tras desbloqueo, sin duplicar', async () => {
+  const { engine, calls } = engineWith([
+    ['is_user_follow_business', { json: { name: 'Brenda', username: 'brenda', is_user_follow_business: true } }],
+  ]);
+  const desbloqueo = await engine.handlePayload(postbackPayload('777', 1000));
+  assert.equal(desbloqueo[0].action, 'book_sent');
+  const dmLibro = calls.filter((c) => c.body?.recipient?.id === '777').at(-1);
+  assert.ok(dmLibro.body.message.text.includes(DEFAULT_BOOK_LINK));
+  assert.equal((dmLibro.body.message.text.match(/¿/g) || []).length, 1, dmLibro.body.message.text);
+  const respuesta = (texto, mid) => ({ object: 'instagram', entry: [{ id: ENV.INSTAGRAM_USER_ID,
+    messaging: [{ sender: { id: '777' }, timestamp: 2000, message: { mid, text: texto } }] }] });
+  const paso1 = await engine.handlePayload(respuesta('Soy de Colombia', 'mid-1'));
+  assert.equal(paso1[0].action, 'continuidad');
+  const dm1 = calls.filter((c) => c.body?.recipient?.id === '777').at(-1);
+  assert.match(dm1.body.message.text, /Colombia/);
+  const duplicado = await engine.handlePayload(respuesta('Soy de Colombia', 'mid-1'));
+  assert.equal(duplicado[0].skipped, 'duplicate');
+  // Sin conversación previa no se interviene en DM ajenos al flujo.
+  const ajeno = await engine.handlePayload({ object: 'instagram', entry: [{ id: ENV.INSTAGRAM_USER_ID,
+    messaging: [{ sender: { id: '888' }, timestamp: 3000, message: { mid: 'mid-x', text: 'hola, ¿cuánto cuesta?' } }] }] });
+  assert.equal(ajeno[0].skipped, 'unrelated_message');
+});
+
+test('humanizar: modo prueba simula sin enviar y muestra la biblioteca', () => {
+  const salida = simular();
+  assert.match(salida, /Respuesta pública/);
+  assert.match(salida, /Colombia/);
+  assert.match(salida, /How can I help you/);
+  assert.match(salida, /144 respuestas públicas/);
+  assert.ok(!contieneFraseProhibida(salida), salida);
+});
+
+test('humanizar: endpoint de simulación protegido con la frase, sin enviar nada', async () => {
+  await withServer(ENV, async (base, calls) => {
+    const form = await fetch(`${base}/instagram/simulacion`);
+    assert.equal(form.status, 200);
+    assert.match(await form.text(), /Modo prueba/);
+    const bad = await fetch(`${base}/instagram/simulacion`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'verify_token=incorrecta',
+    });
+    assert.equal(bad.status, 403);
+    const ok = await fetch(`${base}/instagram/simulacion`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'verify_token=test-verify',
+    });
+    assert.equal(ok.status, 200);
+    const html = await ok.text();
+    assert.match(html, /Colombia/);
+    assert.match(html, /How can I help you/);
+    assert.equal(calls.length, 0, 'la simulación no llama a Meta ni envía nada');
   });
 });

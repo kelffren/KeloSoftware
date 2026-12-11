@@ -1,0 +1,36 @@
+{
+  "task": "20261211-muse-instagram-humanizar-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "seq": 2,
+  "version": 1,
+  "time": "2026-12-11T13:11:31Z",
+  "previous": "52fce9b02b0717aa48bbc4514cd6c4d0aa1c96d5acd0a32bce973496e81e4d1d",
+  "branch": "agent/muse/instagram-humanizar-01",
+  "base": "60c333a209b6ca50105cdd1e2e58ff7db8607c97",
+  "summary": "Humanizacion Instagram KELO implementada: biblioteca editable mensajes.mjs (144 publicas, 50 DM bienvenida, 56 preguntas, 70 continuaciones), frases roboticas prohibidas con test, publica nombre+carino+regalo+una pregunta, gate calido sin link, desbloqueo regalo+pregunta, rotacion sin repetir en publicacion ni pregunta a la persona, continuidad pais/motivo/oficio/dificultad/nivel max 4 turnos con honestidad robot, modo prueba script+endpoint protegido; follow gate/backfill/dedupe intactos; sin deploy ni mensajes reales, fundador revisa modo prueba primero",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "src/instagram/gate.mjs",
+    "scripts/simular-instagram.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md"
+  ],
+  "changes": [
+    "src/instagram/mensajes.mjs nuevo",
+    "gate.mjs integra biblioteca+rotador+continuidad+simulacion",
+    "scripts/simular-instagram.mjs nuevo",
+    "docs INSTAGRAM-100-GATE seccion humanizada"
+  ],
+  "undone": [],
+  "tests": [
+    "node --test tests/instagram-100-gate.test.mjs: 59/59 PASS",
+    "node scripts/simular-instagram.mjs: ejemplos generados sin envios"
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-100-backfill5-01/0002"
+  ],
+  "next": "Fundador revisa modo prueba; luego Manual Deploy en Render para activar (health simulacionReady) y prueba real con cuenta propia"
+}

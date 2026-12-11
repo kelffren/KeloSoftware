@@ -1,0 +1,28 @@
+{
+  "task": "20261211-muse-instagram-humanizar-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "seq": 1,
+  "version": 1,
+  "time": "2026-12-11T13:07:28Z",
+  "previous": null,
+  "branch": "agent/muse/instagram-humanizar-01",
+  "base": "60c333a209b6ca50105cdd1e2e58ff7db8607c97",
+  "summary": "Humanizar comunicacion KELO en Instagram (orden fundador 2026-12-11 08:05 ET): biblioteca editable >=100 publicas/50 DM/50 preguntas/50 continuaciones, prohibidas frases roboticas, respuesta publica nombre+carino+regalo+una pregunta, DM calido con follow gate intacto, continuidad por reglas pais/motivo/oficio/dificultad max 4 turnos, modo prueba sin envios, sin deploy ni mensajes reales",
+  "paths": [
+    "src/instagram/mensajes.mjs",
+    "src/instagram/gate.mjs",
+    "scripts/simular-instagram.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-100-backfill5-01/0002"
+  ],
+  "next": "Implementar mensajes.mjs + integracion gate + simulador + tests; fundador revisa modo prueba antes de deploy"
+}
