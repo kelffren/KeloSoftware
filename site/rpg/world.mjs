@@ -8,6 +8,8 @@
 // Contrato (lo integra rpg.mjs): screenMundo(ctx).
 // ============================================================================
 
+import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual4';
+
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const TREATY_NAME = { alianza: 'Alianza', coalicion: 'Coalición', confederacion: 'Confederación' };
 
@@ -60,22 +62,56 @@ export async function screenMundo(ctx) {
     return parts.join(' · ') || 'sin producción';
   }
 
+  const KIND_SVG = { mina_rubi: 'ruby', mina_zafiro: 'sapphire', mina_esmeralda: 'emerald',
+    llanura: 'wheat', puerto: 'anchor', fortaleza: 'brick', academia: 'school' };
+  const CLAN_COLORS = ['#8E1E3C', '#5B2A86', '#8A5A10', '#0E5A6E', '#7A2A5E', '#4A5E10'];
+  const clanColor = (id) => {
+    let hash = 0;
+    for (const ch of String(id || '')) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    return CLAN_COLORS[hash % CLAN_COLORS.length];
+  };
+
   function mapHtml() {
     const w = world();
-    const cells = w.territories.map((t) => `
-      <button type="button" class="f6-cell${t.mine ? ' mine' : ''}${t.ally ? ' ally' : ''}${t.id === selectedId ? ' on' : ''}${t.capital ? ' capital' : ''}"
-        data-territory="${t.id}" aria-label="${esc(t.name)}">
-        <span class="f6-ic">${t.icon}</span>
-        <span class="f6-owner">${t.ownerEmblem ? esc(t.ownerEmblem) : '·'}</span>
+    const mineN = w.territories.filter((t) => t.mine).length;
+    const enemyN = w.territories.filter((t) => t.ownerClanId && !t.mine && !t.ally).length;
+    const cells = w.territories.map((t) => {
+      const enemy = Boolean(t.ownerClanId && !t.mine && !t.ally);
+      const frontier = t.frontier && !t.mine;
+      const initial = t.ownerName ? t.ownerName.trim().charAt(0).toUpperCase() : '';
+      const medallion = t.capital
+        ? icon('crown', 'k-cap-big')
+        : initial
+          ? `<span class="k-medallion" aria-hidden="true">${esc(initial)}</span>`
+          : icon(KIND_SVG[t.kind] || 'map', 'k-cell-kind');
+      const resource = ['mina_rubi', 'mina_zafiro', 'mina_esmeralda'].includes(t.kind) && !t.capital && (t.ownerClanId || frontier)
+        ? `<span class="k-cell-res" aria-hidden="true">${icon(KIND_SVG[t.kind])}</span>` : '';
+      return `
+      <button type="button" class="f6-cell${t.mine ? ' mine' : ''}${t.ally ? ' ally' : ''}${enemy ? ' enemy' : ''}${frontier ? ' frontier' : ''}${t.id === selectedId ? ' on' : ''}${t.capital ? ' capital' : ''}"
+        data-territory="${t.id}" aria-label="${esc(t.name)}${t.ownerName ? `, de ${esc(t.ownerName)}` : ', sin dueño'}${t.capital ? ', capital protegida' : ''}">
+        ${medallion}${resource}
+        ${frontier ? `<span class="k-cell-front" aria-hidden="true">${icon('swords')}</span>` : ''}
         <span class="f6-hpbar"><i style="width:${t.hpPct}%"></i></span>
-      </button>`).join('');
-    return `<section class="rpg-card"><h2>🗺️ KELO World · semana de guerra</h2>
+      </button>`;
+    }).join('');
+    return `<section class="rpg-card k-world-card"><h2>${icon('map')} KELO World · semana de guerra</h2>
+      <div class="k-war-banner"><span class="mine">${icon('banner')} Tuyos <b>${mineN}</b></span>
+        <span class="vs" aria-hidden="true">⚔</span>
+        <span class="enemy">${icon('blackflag')} Otro clan <b>${enemyN}</b></span>
+        <span class="cap">${icon('crown')} Capital protegida</span></div>
+      <div class="f6-map" style="grid-template-columns:repeat(${w.map.cols},1fr)">${cells}</div>
+      <div class="k-legend">
+        <span><i style="background:#12805C"></i> Tuyo</span>
+        <span><i style="background:#2B5EA8"></i> Aliado</span>
+        <span><i style="background:#8E1E3C"></i> Otro clan</span>
+        <span><i style="background:#2B3A6E"></i> Libre</span>
+        <span>${icon('swords')} Frontera atacable</span>
+      </div>
+      <p class="rpg-hint">Toca un territorio para ver dueño, vida de guerra, producción y atacar.</p>
+      <details class="k-how"><summary>¿Cómo se conquista?</summary>
       <p class="rpg-hint">Todos los clanes comparten este mapa. Ataca desde tus fronteras
       resolviendo inglés: el daño es acumulativo toda la semana y varios clanes pueden
-      golpear el mismo territorio. Las capitales 🏰 están protegidas para siempre.</p>
-      <div class="f6-map" style="grid-template-columns:repeat(${w.map.cols},1fr)">${cells}</div>
-      <p class="rpg-hint">🟩 tuyo · 🟦 aliado · toca un territorio para ver dueño, vida,
-      producción y quién lo está atacando.</p>
+      golpear el mismo territorio. Las capitales están protegidas para siempre.</p></details>
     </section>`;
   }
 

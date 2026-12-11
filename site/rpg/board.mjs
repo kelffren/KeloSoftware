@@ -12,14 +12,27 @@
 // Devuelve una función cleanup que cancela temporizadores pendientes.
 // ============================================================================
 
+import { icon } from './icons.mjs?v=visual4';
+
 const ATTR_META = [
-  ['vida', '❤️', 'Vida'],
-  ['defensa', '🛡️', 'Defensa'],
-  ['regeneracion', '🌿', 'Regeneración'],
-  ['proteccion', '🔰', 'Protección'],
-  ['poder', '⚔️', 'Poder'],
-  ['curacion', '✨', 'Curación'],
+  ['vida', 'heart', 'Vida'],
+  ['defensa', 'shield', 'Defensa'],
+  ['regeneracion', 'leaf-plus', 'Regen.'],
+  ['proteccion', 'protect', 'Protec.'],
+  ['poder', 'attack', 'Poder'],
+  ['curacion', 'heal', 'Curación'],
 ];
+const ZONE_COLOR = (name) => {
+  const n = String(name || '').toLowerCase();
+  if (n.includes('calle')) return '#FF9B36';
+  if (n.includes('casa')) return '#FF7A9C';
+  if (n.includes('trabajo')) return '#3E8FE0';
+  if (n.includes('dinero')) return '#2EE6A8';
+  if (n.includes('salud')) return '#FF5A5A';
+  if (n.includes('escuela')) return '#9B4DE0';
+  return '#7C93E8';
+};
+const zoneShort = (name) => String(name || 'Zona').replace(' de los niños', '');
 const ATTR_ALIASES = {
   regeneración: 'regeneracion', regen: 'regeneracion',
   protección: 'proteccion', proteccion_: 'proteccion',
@@ -81,23 +94,46 @@ export async function screenTablero(ctx) {
     const extras = Object.entries(byKey)
       .filter(([key]) => !ATTR_META.some(([k]) => k === key))
       .map(([key, data]) => ({
-        key, icon: '⭐', label: data.name || data.label || key, data,
+        key, icon: 'star', label: data.name || data.label || key, data,
       }));
     return [...known, ...extras];
   }
 
-  function attrCard({ icon, label, data }) {
+  function attrGlyph({ icon: ic, label, data }) {
     const value = data.value ?? data.total ?? data.amount ?? 0;
-    const bits = [];
-    if (data.level !== undefined && data.level !== null) bits.push(`nivel ${esc(fmt(data.level))}`);
-    if (data.unlocks !== undefined && data.unlocks !== null) bits.push(`${esc(fmt(data.unlocks))} desbloqueos`);
-    if (data.words !== undefined && data.words !== null) bits.push(`${esc(fmt(data.words))} palabras`);
     const off = !num(value) && !num(data.level);
-    return `<div class="f2-attr${off ? ' off' : ''}">
-      <span class="f2-attr-ic" aria-hidden="true">${icon}</span>
-      <b>${num(value) && num(value) < 1 ? '+' + esc((num(value) * 100).toFixed(1)) + '%' : esc(fmt(value))}</b>
-      <small>${esc(label)}${bits.length ? ` · ${bits.join(' · ')}` : ''}</small>
-    </div>`;
+    const shown = num(value) && num(value) < 1
+      ? '+' + (num(value) * 100).toFixed(1) + '%' : fmt(value);
+    return `<div class="${off ? 'off' : 'on'}" title="${esc(label)}${data.level ? ` · nivel ${esc(fmt(data.level))}` : ''}">
+      ${icon(ic)}<b>${off ? '·' : esc(shown)}</b><small>${esc({ 'Regeneración': 'Regen.', 'Protección': 'Protec.' }[label] || label)}</small>${off ? '<small class="k-attr-wake">domina para despertar</small>' : ''}</div>`;
+  }
+
+  // Cielo de constelaciones: 6 zonas NYC con color propio y estrellas
+  // encendidas por dominio, visible sin scroll (corrección 3 del veredicto).
+  function skyHtml() {
+    const zones = board?.zones || [];
+    if (!zones.length) return '';
+    return `<div class="k-sky"><div class="k-sky-grid">${zones.map((g, zi) => {
+      const total = num(g.total); const mastered = num(g.mastered); const started = num(g.started);
+      const pct = total ? Math.min(100, Math.round((mastered / total) * 100)) : 0;
+      const lit = mastered ? Math.max(1, Math.round(12 * (mastered / Math.max(1, started)))) : 0;
+      let seed = 11 + zi * 37;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      const pts = Array.from({ length: 12 }, () => [8 + rnd() * 84, 8 + rnd() * 80]);
+      const linePts = pts.slice(0, Math.max(lit, 2)).map(([x, y]) => `${x.toFixed(0)},${y.toFixed(0)}`).join(' ');
+      const stars = `<svg class="k-const-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${linePts}" fill="none" stroke="var(--zc)" stroke-width="1.6" opacity="${lit ? .85 : .28}" stroke-linejoin="round"/></svg>`
+        + pts.map(([x, y], i) =>
+        `<i class="${i < lit ? 'lit' : ''}${i === lit && started > mastered ? ' next' : ''}" style="left:${x.toFixed(0)}%;top:${y.toFixed(0)}%"></i>`).join('');
+      const on = view === 'zone' && String(g.zone) === String(selected);
+      return `<button type="button" class="k-zone${on ? ' on' : ''}" data-act="sky-zone" data-idx="${zi}"
+          style="--zc:${ZONE_COLOR(g.zone)}" aria-pressed="${on}"
+          aria-label="Zona ${esc(g.zone)}: ${mastered} de ${total} dominadas">
+        <span class="k-zone-stars" aria-hidden="true">${stars}</span>
+        <b>${esc(zoneShort(g.zone))}</b>
+        <small>${mastered}/${total} dominadas</small>
+        <span class="k-zone-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+      </button>`;
+    }).join('')}</div></div>`;
   }
 
   // ------------------------------------------------------- zonas y bandas
@@ -171,8 +207,8 @@ export async function screenTablero(ctx) {
         <div class="rpg-stat"><b>${lv}/4</b><small>${esc(LEVEL_LABELS[lv])}</small></div>
       </div>
       <p class="rpg-hint">Desbloquea <b>${esc(n.attributeName || n.attribute || 'un atributo')}</b>${n.step !== undefined && n.step !== null && n.step !== '' ? ` · escalón ${esc(n.step)}` : ''}. ${next}</p>
-      <button type="button" class="rpg-btn secondary" data-act="speak-node">🔊 Escuchar «${esc(n.word)}»</button>
-      <button type="button" class="rpg-btn" data-act="practice-node">🎯 Practicar en la Zona</button>
+      <button type="button" class="rpg-btn secondary" data-act="speak-node">${icon('sound')} Escuchar «${esc(n.word)}»</button>
+      <button type="button" class="rpg-btn" data-act="practice-node">${icon('target')} Practicar en la Zona</button>
     </div>`;
   }
 
@@ -182,29 +218,29 @@ export async function screenTablero(ctx) {
     const t = board?.totals || {};
     root.innerHTML = `
     <section class="rpg-card">
-      <h2>🌌 Tablero de destino</h2>
-      <p class="rpg-hint">Cada palabra que dominas en escenas de tu día a día enciende una estrella y desbloquea atributos permanentes para tu personaje. Tu inglés es tu poder.</p>
-      <div class="f2-totals">
-        <div class="f2-total"><b>${esc(fmt(t.points))}</b><small>puntos de maestría</small></div>
-        <div class="f2-total"><b>${esc(fmt(t.wordsMastered))}</b><small>palabras dominadas</small></div>
-        <div class="f2-total"><b>${esc(fmt(t.wordsStarted))}</b><small>palabras empezadas</small></div>
+      <h2>${icon('constellation')} Tablero de destino</h2>
+      ${skyHtml()}
+      <div class="k-board-totals">
+        <span><b>${esc(fmt(t.points))}</b> puntos</span>
+        <span><b>${esc(fmt(t.wordsMastered))}</b> dominadas</span>
+        <span><b>${esc(fmt(t.wordsStarted))}</b> empezadas</span>
+        ${t.unlocks !== undefined ? `<span><b>${esc(fmt(t.unlocks))}</b> desbloqueos</span>` : ''}
       </div>
-      ${t.unlocks !== undefined ? `<p class="rpg-hint">Desbloqueos conseguidos: <b>${esc(fmt(t.unlocks))}</b></p>` : ''}
-      <h3>Atributos permanentes desbloqueados</h3>
-      <div class="f2-attrs">${attrEntries().map(attrCard).join('')}</div>
+      <div class="k-attr-row">${attrEntries().slice(0, 6).map(attrGlyph).join('')}</div>
+      <details class="k-how"><summary>¿Cómo funciona el tablero?</summary><p class="rpg-hint">Cada palabra que dominas en escenas de tu día a día enciende una estrella en su zona y desbloquea atributos permanentes. Toca una zona para ver su constelación.</p></details>
     </section>
-    <section class="rpg-card">
-      <h2>Mapa de palabras</h2>
+    <section class="rpg-card" id="f2MapCard">
+      <h2>${icon('map')} Mapa de palabras</h2>
       <div class="f2-segment" role="group" aria-label="Ver el mapa por zona o por banda">
-        <button type="button" data-act="view" data-view="zone" class="${view === 'zone' ? 'on' : ''}" aria-pressed="${view === 'zone'}">🗽 Zona NYC</button>
-        <button type="button" data-act="view" data-view="band" class="${view === 'band' ? 'on' : ''}" aria-pressed="${view === 'band'}">📶 Banda de frecuencia</button>
+        <button type="button" data-act="view" data-view="zone" class="${view === 'zone' ? 'on' : ''}" aria-pressed="${view === 'zone'}">${icon('statue')} Zona NYC</button>
+        <button type="button" data-act="view" data-view="band" class="${view === 'band' ? 'on' : ''}" aria-pressed="${view === 'band'}">${icon('signal')} Banda</button>
       </div>
       <div id="f2Chips">${chipsHtml()}</div>
       <div id="f2Map"><p class="rpg-hint">Cargando constelación…</p></div>
       <div id="f2Ficha">${fichaHtml()}</div>
     </section>
     <section class="rpg-card">
-      <h2>🔎 Buscar una palabra</h2>
+      <h2>${icon('search')} Buscar una palabra</h2>
       <p class="rpg-hint">Busca en inglés o español y salta directo a practicarla.</p>
       <input class="rpg-input" id="f2Search" type="search" autocomplete="off"
         placeholder="Ej: work, trabajo, subway…">
@@ -308,6 +344,15 @@ export async function screenTablero(ctx) {
         });
         paintMap();
         await loadNodes();
+      } else if (act === 'sky-zone') {
+        const g = (board?.zones || [])[Number(btn.dataset.idx)];
+        if (!g) return;
+        view = 'zone';
+        selected = g.zone;
+        selectedNode = null;
+        paint();
+        await loadNodes();
+        root.querySelector('#f2MapCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (act === 'group') {
         const g = groups()[Number(btn.dataset.idx)];
         if (!g) return;
@@ -351,7 +396,7 @@ export async function screenTablero(ctx) {
     } catch (err) {
       if (dead || !alive()) return;
       root.innerHTML = `<section class="rpg-card">
-        <h2>🌌 Tablero de destino</h2>
+        <h2>${icon('constellation')} Tablero de destino</h2>
         <p class="rpg-hint">${esc(err.message || 'No se pudo cargar tu tablero.')}</p>
         <button type="button" class="rpg-btn" data-act="retry">Intentarlo de nuevo</button>
       </section>`;

@@ -14,6 +14,19 @@
 // cada temporizador comprueba que la pantalla sigue viva antes de actuar.
 // ============================================================================
 
+import { icon, bossSVG } from './icons.mjs?v=visual4';
+
+const BOSS_KIND = (b) => {
+  const n = `${b?.name || ''} ${b?.icon || ''}`.toLowerCase();
+  if (n.includes('portero') || n.includes('🚪')) return 'portero';
+  if (n.includes('subway') || n.includes('🚇')) return 'subway';
+  if (n.includes('cajero') || n.includes('🧾')) return 'cajero';
+  if (n.includes('turno') || n.includes('💼')) return 'turno';
+  if (n.includes('casero') || n.includes('🏠')) return 'casero';
+  if (n.includes('tormenta') || n.includes('🌨')) return 'tormenta';
+  return 'generico';
+};
+
 const QTE_META = {
   esquivar: ['🌀', '¡Esquiva!'],
   bloquear: ['🛡️', '¡Bloquea!'],
@@ -135,8 +148,8 @@ export async function screenJefes(ctx) {
       return `<input class="rpg-input" data-free placeholder="Escribe tu respuesta en inglés" autocomplete="off">
         <button type="button" class="rpg-btn" data-act="${act}-free">Responder</button>`;
     }
-    return options.map((o, i) =>
-      `<button type="button" class="rpg-opt" data-act="${act}" data-idx="${i}">${esc(optionLabel(o))}</button>`).join('');
+    return `<div class="k-opts-grid">${options.map((o, i) =>
+      `<button type="button" class="rpg-opt" data-act="${act}" data-idx="${i}">${esc(optionLabel(o))}</button>`).join('')}</div>`;
   }
 
   function exerciseHtml(exercise, act, { listen = true } = {}) {
@@ -145,7 +158,7 @@ export async function screenJefes(ctx) {
       ${exercise.kind ? `<p class="rpg-hint">${esc(exercise.kind)}</p>` : ''}
       <p class="rpg-prompt">${esc(exercise.prompt || '')}</p>
       ${listen && exercise.speak
-        ? `<button type="button" class="rpg-btn secondary" data-act="speak" data-text="${esc(exercise.speak)}">🔊 Escuchar en inglés</button>`
+        ? `<button type="button" class="k-ghost-btn" data-act="speak" data-text="${esc(exercise.speak)}">🔊 Escuchar en inglés</button>`
         : ''}
       ${optionsHtml(exercise, act)}
     </div>`;
@@ -185,22 +198,30 @@ export async function screenJefes(ctx) {
     if (!alive()) return;
     clearTimers();
     showingFeedback = false;
-    const cards = bosses.map((b, i) => `
+    const cards = bosses.map((b, i) => {
+      const threat = Math.max(1, Math.min(5, Math.round(num(b.hp) / 320)));
+      return `
       <section class="rpg-card f2-boss-card">
-        <div class="f2-boss-ic" aria-hidden="true">${esc(b.icon || '👹')}</div>
+        ${bossSVG(BOSS_KIND(b))}
         <div class="f2-boss-body">
           <h3>${esc(b.name || 'Jefe')}</h3>
-          ${b.desc ? `<p class="rpg-hint" style="margin:0">${esc(b.desc)}</p>` : ''}
-          <p class="rpg-hint" style="margin:6px 0 0"><span class="f2-boss-hp">❤️ ${num(b.hp)} de vida</span></p>
-          ${b.won ? '<span class="f2-won">✅ Ya lo venciste</span>' : ''}
-          <button type="button" class="rpg-btn" data-act="start" data-idx="${i}">${b.won ? '🔁 Revancha' : '⚔️ Luchar'}</button>
+          ${b.desc ? `<p class="rpg-hint" style="margin:2px 0 0">${esc(b.desc)}</p>` : ''}
+          <div class="k-boss-meta">
+            <span class="k-pill danger">${icon('heart')} ${num(b.hp)} de vida</span>
+            <span class="k-threat" title="Amenaza ${threat} de 5" aria-label="Amenaza ${threat} de 5">${[1, 2, 3, 4, 5]
+              .map((j) => `<i class="${j <= threat ? 'on' : ''}"></i>`).join('')}</span>
+            ${b.won ? `<span class="f2-won">${icon('check')} Ya lo venciste</span>` : ''}
+          </div>
+          <button type="button" class="rpg-btn" data-act="start" data-idx="${i}">${b.won ? `${icon('refresh')} Revancha` : `${icon('swords')} Luchar`}</button>
         </div>
-      </section>`).join('');
+      </section>`;
+    }).join('');
     root.innerHTML = `
-      <section class="rpg-card">
-        <h2>👑 Jefes de capítulo</h2>
-        <p class="rpg-hint">Un jefe guarda cada unidad. Se le gana respondiendo en inglés: cada acierto le quita vida. Ojo, de vez en cuando ataca sin avisar y toca esquivar respondiendo rápido.</p>
-        <button type="button" class="rpg-btn secondary" data-act="practice">🎬 QTE de práctica</button>
+      <section class="rpg-card k-boss-head">
+        <h2>${icon('boss')} Jefes de capítulo</h2>
+        <p class="rpg-hint">Cada acierto en inglés le quita vida al jefe.</p>
+        <div class="k-head-row"><details class="k-how"><summary>¿Cómo se pelea?</summary><p class="rpg-hint">Un jefe guarda cada unidad. De vez en cuando ataca sin avisar y toca esquivar respondiendo rápido.</p></details>
+        <button type="button" class="k-ghost-btn" data-act="practice">${icon('camera')} QTE de práctica</button></div>
       </section>
       ${cards || '<section class="rpg-card"><p class="rpg-hint">Los jefes están descansando. Vuelve en un rato.</p></section>'}`;
   }
@@ -228,7 +249,10 @@ export async function screenJefes(ctx) {
     }
     const chest = readable(rewards.chest) || (rewards.chest === true ? 'Un cofre' : '');
     if (chest) {
-      cells.push(`<div class="f2-reward"><span class="f2-reward-ic">🎁</span><b>${esc(chest)}</b><small>ábrelo en tus lecciones</small></div>`);
+      const rw = [];
+      if (num(rewards.gold) > 0) rw.push({ icon: 'coin', amount: `+${num(rewards.gold)}`, label: 'oro' });
+      if (stone) rw.push({ icon: 'stone-star', amount: '×1', label: stone });
+      cells.push(`<div class="f2-reward" data-rewards='${esc(JSON.stringify(rw))}'><span class="f2-reward-ic">🎁</span><b>${esc(chest)}</b><small>tócalo para abrirlo</small></div>`);
     }
     return cells.length ? `<div class="f2-rewards">${cells.join('')}</div>` : '';
   }
@@ -276,15 +300,18 @@ export async function screenJefes(ctx) {
 
     root.innerHTML = `
       <section class="rpg-card f2-arena">
-        <div class="f2-boss-icon${animate ? ` f2-${animate}` : ''}" id="f2BossIcon" role="img"
-          aria-label="Jefe ${esc(boss.name || '')}">${esc(boss.icon || '👹')}</div>
-        <h2 class="f2-boss-name">${esc(boss.name || 'Jefe')}</h2>
-        ${boss.desc ? `<p class="rpg-hint" style="margin:0">${esc(boss.desc)}</p>` : ''}
-        ${hpBar(`👹 ${esc(boss.name || 'Jefe')}`, boss.hp, boss.maxHp, 'f2-hp-boss')}
-        ${hpBar('🧙 Tú', player.hp, player.maxHp, 'f2-hp-player')}
-        ${num(player.shield) > 0 ? `<span class="f2-shield">🛡️ Escudo: ${num(player.shield)}</span>` : ''}
-        <p class="f2-round">Ronda ${num(state.round) || 1} · ✅ ${num(state.correct)} aciertos · 💪 ${num(state.errors)} fallos</p>
-        ${inBattle() ? '<button type="button" class="rpg-btn secondary" data-act="back">Salir de la batalla</button>' : ''}
+        <div class="k-vs-row">
+          <div class="k-vs-side boss"><div class="f2-boss-icon${animate ? ` f2-${animate}` : ''}" id="f2BossIcon" role="img"
+            aria-label="Jefe ${esc(boss.name || '')}">${bossSVG(BOSS_KIND(boss))}</div>
+            <b>${esc(boss.name || 'Jefe')}</b></div>
+          <div class="k-vs-badge" aria-hidden="true">VS</div>
+          <div class="k-vs-side you"><img class="k-vs-hero" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="Kelffren, tú">
+            <b>Tú · Kelffren</b></div>
+        </div>
+        ${hpBar(esc(boss.name || 'Jefe'), boss.hp, boss.maxHp, 'f2-hp-boss')}
+        ${hpBar('Tú', player.hp, player.maxHp, 'f2-hp-player')}
+        <p class="f2-round">Ronda ${num(state.round) || 1} · ${num(state.correct)} aciertos · ${num(state.errors)} fallos${num(player.shield) > 0 ? ` · escudo ${num(player.shield)}` : ''}
+        ${inBattle() ? '<button type="button" class="k-leave" data-act="back">Salir</button>' : ''}</p>
       </section>
       ${body}`;
 
@@ -586,7 +613,7 @@ export async function screenJefes(ctx) {
     } catch (err) {
       if (!alive()) return;
       root.innerHTML = `<section class="rpg-card">
-        <h2>👑 Jefes de capítulo</h2>
+        <h2>${icon('boss')} Jefes de capítulo</h2>
         <p class="rpg-hint">${esc(err.message || 'No se pudo cargar la lista de jefes.')}</p>
         <button type="button" class="rpg-btn" data-act="reload">Intentarlo de nuevo</button>
       </section>`;

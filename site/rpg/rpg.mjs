@@ -6,12 +6,14 @@
 // todo toque en un ejercicio suena en inglés; si no hay voz, aviso visible.
 // ============================================================================
 
-import { screenTablero } from './board.mjs?v=rpg6';
-import { screenJefes } from './boss-ui.mjs?v=rpg6';
-import { screenEquipo } from './coop-ui.mjs?v=rpg6';
-import { screenMercado } from './market.mjs?v=rpg6';
-import { screenClan, screenCorona, screenTops } from './society.mjs?v=rpg6';
-import { screenMundo } from './world.mjs?v=rpg6';
+import { screenTablero } from './board.mjs?v=visual4';
+import { screenJefes } from './boss-ui.mjs?v=visual4';
+import { screenEquipo } from './coop-ui.mjs?v=visual4';
+import { screenMercado } from './market.mjs?v=visual4';
+import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual4';
+import { screenMundo } from './world.mjs?v=visual4';
+import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual4';
+window.__keloIcons={icon,chestSVG,skylineSVG};
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
 const params = new URLSearchParams(location.search);
@@ -30,6 +32,7 @@ let profile = null;
 let config = null;
 let tab = params.get('tab') || 'personaje';
 let forgeItemId = null;
+let forgeStoneKey = '';
 let masteryWord = null;   // ficha abierta en Zona de Maestría
 let exercise = null;      // ejercicio en curso
 let exerciseBusy = false;
@@ -71,7 +74,7 @@ async function api(path, { method = 'GET', body } = {}) {
 }
 
 function paintGold() {
-  document.getElementById('goldChip').textContent = profile ? `🪙 ${profile.gold}` : '🪙 —';
+  document.getElementById('goldChip').innerHTML = icon('coin') + `<span>${profile ? profile.gold : '—'}</span>`;
 }
 
 function toast(msg) {
@@ -87,52 +90,88 @@ function toast(msg) {
 // Pantallas
 // ---------------------------------------------------------------------------
 
+const SLOT_ICON = { casco: 'helmet', armadura: 'armor', espada: 'sword', botas: 'boots' };
 function itemCard(item, { equipped = false, action = '' } = {}) {
-  return `<button type="button" class="rpg-item${equipped ? ' rpg-equipped' : ''}"
-    data-action="${action}" data-item="${item.id}" style="border-color:${item.color}">
-    <span class="ic">${item.slotIcon}</span>
+  return `<button type="button" class="rpg-item q-${item.quality}${equipped ? ' rpg-equipped' : ''}"
+    data-action="${action}" data-item="${item.id}" data-quality="${item.quality}" data-slot="${item.slot}">
+    <span class="ic">${icon(SLOT_ICON[item.slot] || 'sword')}</span>
     <h4>${esc(item.name)} <span class="rpg-forge">+${item.forgeLevel}</span></h4>
     <p class="rpg-q" style="color:${item.color}">${esc(item.qualityName)} · ${esc(item.slotName)}</p>
-    <p>❤️ ${item.life} · 🛡️ ${item.defense} · ⭐ ${item.score}</p>
-    <p>✨ ${esc(item.specialName)} ${(item.specialValue * 100).toFixed(1)}%</p>
-    ${equipped ? '<p><b>Equipado</b></p>' : ''}
+    <p>${icon('heart')} ${item.life} · ${icon('shield')} ${item.defense} · ${icon('star')} ${item.score}</p>
+    <p>${icon('spark')} ${esc(item.specialName)} ${(item.specialValue * 100).toFixed(1)}%</p>
   </button>`;
 }
 
 function screenPersonaje() {
   const s = profile.score;
   const pct = s.nextAt ? Math.min(100, Math.round((s.score / s.nextAt) * 100)) : 100;
-  const equippedItems = Object.values(profile.equipped)
-    .map((id) => profile.items.find((i) => i.id === id)).filter(Boolean);
+  const bySlot = {};
+  for (const [slot, id] of Object.entries(profile.equipped)) {
+    bySlot[slot] = profile.items.find((i) => i.id === id);
+  }
+  const equippedItems = Object.values(bySlot).filter(Boolean);
   const adv = Math.round((profile.coliseo?.advantage || 0) * 100);
+  const orbit = ['casco', 'armadura', 'espada', 'botas'].map((slot, i) => {
+    const it = bySlot[slot];
+    if (!it) return '';
+    return `<button type="button" class="k-orbit o${i + 1} q-${it.quality}" data-action="go-mochila"
+      aria-label="${esc(it.name)}, ${esc(it.qualityName)}">${icon(SLOT_ICON[slot])}
+      ${it.forgeLevel ? `<span class="k-forge-badge">+${it.forgeLevel}</span>` : ''}
+      <small>${esc(it.slotName)}</small></button>`;
+  }).join('');
   screen.innerHTML = `
-    <section class="rpg-card rpg-hero">
-      <div class="rpg-aura aura-${s.aura}" aria-hidden="true"></div>
-      <div class="rpg-avatar" role="img" aria-label="Tu personaje con aura ${esc(s.rankName)}">🧙</div>
-      <h1 class="rpg-name">${esc(profile.name)}</h1>
-      <p class="rpg-rank">Rango ${s.rank}/9 · ${esc(s.rankName)}</p>
-      <p class="rpg-score">Equipment Score <b>${s.score}</b>${s.nextAt ? ` · próximo aura «${esc(s.nextName)}» a los ${s.nextAt}` : ' · ¡aura divina!'}</p>
-      <div class="rpg-meter"><i style="width:${pct}%"></i></div>
-      <div class="rpg-stats">
-        <div class="rpg-stat"><b>❤️ ${profile.totals.life}</b><small>vida de equipo</small></div>
-        <div class="rpg-stat"><b>🛡️ ${profile.totals.defense}</b><small>defensa</small></div>
-        <div class="rpg-stat"><b>📚 ${profile.mastery.totalPoints}</b><small>maestría (${profile.mastery.wordsStarted}/721)</small></div>
+    <section class="rpg-card" style="padding:6px">
+      <div class="k-scene" data-aura="${esc(s.aura)}">
+        <div class="k-stars" aria-hidden="true"></div>
+        ${skylineSVG()}
+        <div class="k-scene-top">
+          <h1 class="rpg-name">${esc(profile.name)}</h1>
+          <p class="rpg-rank">Rango ${s.rank}/9 · ${esc(s.rankName)}</p>
+        </div>
+        <div class="k-stage">
+          <div class="k-halo" aria-hidden="true"></div>
+          <canvas class="k-particles" aria-hidden="true"></canvas>
+          <div class="k-pedestal" aria-hidden="true"></div>
+          <div class="k-ring" aria-hidden="true"></div>
+          <img class="k-hero-img" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp"
+            alt="Kelffren, tu personaje, con aura ${esc(s.rankName)}">
+          ${orbit}
+        </div>
+        <div class="k-score-hero">
+          <div class="k-score-num">${s.score}</div>
+          <div class="k-score-lab">Equipment Score</div>
+          <div class="rpg-meter"><i style="width:${pct}%"></i></div>
+          <p class="k-next">${s.nextAt ? `Próxima aura «${esc(s.nextName)}» a los ${s.nextAt}` : '¡Aura divina alcanzada!'}</p>
+        </div>
       </div>
-      <p class="rpg-hint">Ventaja total en el Coliseo: <b>+${adv}%</b> (techo +${Math.round((config?.maxAdvantage || 0.4) * 100)}%: tu inglés manda, el equipo acompaña).</p>
-      <button type="button" class="rpg-btn" data-action="coliseo">🏟️ Entrar al Coliseo 1v1</button>
-      <button type="button" class="rpg-btn secondary" data-action="go-maestria">📚 Zona de Maestría: domina una palabra</button>
-      <button type="button" class="rpg-btn secondary" data-action="go-tablero">🌌 Tablero de destino: tus 721 nodos</button>
-      <button type="button" class="rpg-btn secondary" data-action="go-jefes">👹 Jefes de capítulo: pelea con lo aprendido</button>
-      <button type="button" class="rpg-btn secondary" data-action="go-equipo">🤝 Equipo y mazmorras: 2v2, 3v3 y jefes en grupo</button>
-      <button type="button" class="rpg-btn secondary" data-action="go-mercado">📈 Mercado de palabras: produce, vende y sube tu árbol</button>
-      <button type="button" class="rpg-btn secondary" data-action="go-clan">🏰 Tu clan: reliquias, expediciones y chat</button>
-      <button type="button" class="rpg-btn secondary" data-action="go-corona">👑 Realeza: dona y sube en la nobleza</button>
-      ${profile.society?.royalty?.title ? `<p class="rpg-hint">👑 Título de la temporada: <b>${esc(profile.society.royalty.title)}</b> · ${profile.society.royalty.points} puntos de nobleza · multiplicador ×${profile.society.royalty.mult} dentro del techo Coliseo.</p>` : ''}
-      ${profile.specialization ? `<p class="rpg-hint">Especialización actual: <b>${profile.specialization.icon} ${esc(profile.specialization.name)}</b> — ${esc(profile.specialization.desc)} Cambia tu equipamiento y cambias de rol, sin clases fijas.</p>` : ''}
-      ${profile.mastery.attributes ? `<p class="rpg-hint">Atributos permanentes de maestría: ${Object.values(profile.mastery.attributes.byAttribute).map((a) => `${esc(a.name)} +${(a.value * 100).toFixed(1)}%`).join(' · ')} (cuentan en el Coliseo dentro del techo).</p>` : ''}
+      <div class="rpg-stats">
+        <div class="rpg-stat"><b>${icon('heart')} ${profile.totals.life}</b><small>vida de equipo</small></div>
+        <div class="rpg-stat"><b>${icon('shield')} ${profile.totals.defense}</b><small>defensa</small></div>
+        <div class="rpg-stat"><b>${icon('book')} ${profile.mastery.totalPoints}</b><small>maestría (${profile.mastery.wordsStarted}/721)</small></div>
+      </div>
+      <div class="k-board-totals">
+        <span>Coliseo <b>+${adv}%</b></span>
+        ${profile.society?.royalty?.title ? `<span>${icon('crown')} <b>${esc(profile.society.royalty.title)}</b> · ${profile.society.royalty.points} pts</span>` : ''}
+        ${profile.specialization ? `<span>Rol: <b>${esc(profile.specialization.name)}</b></span>` : ''}
+      </div>
+      <details class="k-details"><summary>Detalles de tu poder</summary>
+        <p class="rpg-hint">Ventaja total en el Coliseo: <b>+${adv}%</b> (techo +${Math.round((config?.maxAdvantage || 0.4) * 100)}%: tu inglés manda, el equipo acompaña).</p>
+        ${profile.specialization ? `<p class="rpg-hint">Especialización: <b>${esc(profile.specialization.name)}</b> — ${esc(profile.specialization.desc)} Cambia tu equipamiento y cambias de rol, sin clases fijas.</p>` : ''}
+        ${profile.mastery.attributes ? `<p class="rpg-hint">Atributos permanentes de maestría: ${Object.values(profile.mastery.attributes.byAttribute).map((a) => `${esc(a.name)} +${(a.value * 100).toFixed(1)}%`).join(' · ')} (cuentan en el Coliseo dentro del techo).</p>` : ''}
+      </details>
+    </section>
+    <section class="rpg-card k-nextstep">
+      <p class="k-eyebrow">Tu siguiente paso</p>
+      <h2>Domina una palabra y sube tu aura</h2>
+      <p class="rpg-hint">Cada palabra dominada suma maestría, produce unidades vendibles y acerca tu próxima aura.</p>
+      <button type="button" class="rpg-btn" data-action="go-maestria">${icon('learn')} Zona de Maestría</button>
+      <div class="k-shortcuts">
+        <button type="button" class="rpg-btn secondary" data-action="coliseo">${icon('arena')} Coliseo 1v1</button>
+        <button type="button" class="rpg-btn secondary" data-action="go-jefes">${icon('boss')} Jefes</button>
+      </div>
     </section>
     <section class="rpg-card">
-      <h2>Tu equipo</h2>
+      <h2>${icon('swords')} Tu equipo</h2>
       <div class="rpg-slots">${equippedItems.map((i) => itemCard(i, { equipped: true })).join('')}</div>
       <p class="rpg-hint">El equipamiento solo se gana jugando (cofres en tus lecciones). Nunca se compra: ni con oro ni con dinero real.</p>
     </section>`;
@@ -140,9 +179,11 @@ function screenPersonaje() {
 
 function screenMochila() {
   const equippedIds = new Set(Object.values(profile.equipped));
-  screen.innerHTML = `<section class="rpg-card"><h2>🎒 Mochila (${profile.items.length})</h2>
-    <p class="rpg-hint">Toca una pieza para equiparla. Cambiar de equipo cambia tu especialización: tanque, curador, atacante, protector o soporte, sin clases fijas.</p>
-    <div class="rpg-slots">${profile.items.map((i) => itemCard(i, { equipped: equippedIds.has(i.id), action: 'equip' })).join('')}</div>
+  screen.innerHTML = `<section class="rpg-card"><h2>${icon('backpack')} Mochila (${profile.items.length})</h2>
+    <p class="rpg-hint">Toca una pieza para compararla y equiparla.</p>
+    <details class="k-how"><summary>¿Cómo funciona tu equipo?</summary><p class="rpg-hint">Cambiar de equipo cambia tu especialización: tanque, curador, atacante, protector o soporte, sin clases fijas. El marco es la rareza: común, poco común, raro, épico, legendario y mítico.</p></details>
+    <div id="kCompare"></div>
+    <div class="rpg-slots">${profile.items.map((i) => itemCard(i, { equipped: equippedIds.has(i.id), action: 'inspect' })).join('')}</div>
   </section>`;
 }
 
@@ -150,29 +191,67 @@ function stoneOptions() {
   return Object.entries(profile.stones).filter(([, n]) => n > 0);
 }
 
+const STONE_BONUS = { comun: 0, poco_comun: 0.05, raro: 0.10, epico: 0.16 };
+const STONE_ICON = { vida: 'stone-heart', defensa: 'stone-shield', poder: 'stone-star' };
+function forgeChance(item, stoneKey) {
+  const q = (stoneKey || '').split(':')[1] || 'comun';
+  return Math.min(0.99, Math.max(0.15, 0.95 - 0.07 * (item?.forgeLevel || 0)) + (STONE_BONUS[q] || 0));
+}
 function screenForja() {
   const item = profile.items.find((i) => i.id === forgeItemId) || profile.items[0];
   forgeItemId = item?.id;
   const stones = stoneOptions();
-  screen.innerHTML = `<section class="rpg-card"><h2>🔨 Forja</h2>
-    <p class="rpg-hint">Piedra de <b>Poder</b>: sube el nivel (+1, +2…) y mejora vida, defensa y especial a la vez. <b>Vida</b> y <b>Defensa</b> suman solo su atributo. Si fallas, la piedra se destruye; 3 fallos seguidos bajan el nivel en uno. Tu equipo nunca se destruye ni cambia de calidad.</p>
-    <label>Pieza
-      <select class="rpg-input" id="forgeItem">${profile.items.map((i) =>
-        `<option value="${i.id}" ${i.id === forgeItemId ? 'selected' : ''}>${i.slotIcon} ${esc(i.name)} +${i.forgeLevel} (${esc(i.qualityName)})</option>`).join('')}
-      </select></label>
-    ${item ? `<div class="rpg-slots">${itemCard(item)}</div>` : ''}
-    <label>Piedra
-      <select class="rpg-input" id="forgeStone">${stones.length
-        ? stones.map(([key, n]) => `<option value="${key}">${esc(key.replace(':', ' · '))} ×${n}</option>`).join('')
-        : '<option value="">Sin piedras: gana cofres o compra en la tienda</option>'}
-      </select></label>
-    <button type="button" class="rpg-btn" data-action="forge" ${stones.length ? '' : 'disabled'}>🔨 Forjar</button>
+  if (!stones.some(([k]) => k === forgeStoneKey)) forgeStoneKey = stones[0]?.[0] || '';
+  const chance = Math.round(forgeChance(item, forgeStoneKey) * 100);
+  const C = 2 * Math.PI * 50;
+  screen.innerHTML = `<section class="rpg-card"><h2>${icon('hammer')} Forja</h2>
+    <div class="k-piece-pick" role="group" aria-label="Elige la pieza a forjar">${profile.items.map((i) => `
+      <button type="button" class="q-${i.quality}${i.id === forgeItemId ? ' on' : ''}" data-forge-item="${i.id}"
+        aria-pressed="${i.id === forgeItemId}">${icon(SLOT_ICON[i.slot] || 'sword')}
+        <span>${esc(i.slotName)} +${i.forgeLevel}</span><span>${esc(i.qualityName)}</span></button>`).join('')}
+    </div>
+    <div class="k-forge-stage" id="forgeStage">
+      <div class="k-forge-main">
+        ${item ? itemCard(item) : ''}
+        <div class="k-forge-ring" role="img" aria-label="Probabilidad de éxito ${chance}%">
+          <svg width="104" height="104" viewBox="0 0 118 118">
+            <circle cx="59" cy="59" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
+            <circle id="forgeRingArc" cx="59" cy="59" r="50" fill="none" stroke="url(#k-gold)" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - chance / 100)}"/>
+          </svg>
+          <div class="k-ring-num"><span><b id="forgeChance">${chance}%</b><br><small>éxito</small></span></div>
+        </div>
+      </div>
+      <div class="k-anvil" aria-hidden="true"></div>
+    </div>
+    <div class="k-stone-pick" id="stonePick" role="group" aria-label="Elige la piedra">${stones.length ? stones.map(([key, n]) => {
+      const [type, q] = key.split(':');
+      return `<button type="button" class="q-${q}${key === forgeStoneKey ? ' on' : ''}" data-stone-pick="${key}"
+        aria-pressed="${key === forgeStoneKey}">
+        ${icon(STONE_ICON[type] || 'stone-star')}<span>${esc(config?.stones?.typeNames?.[type] || type).replace('Piedra de ', '')}</span>
+        <span>${esc(config?.qualityNames?.[q] || q)} · ×${n}</span></button>`;
+    }).join('') : '<p class="rpg-hint">Sin piedras: gana cofres en tus lecciones o compra en la tienda.</p>'}</div>
+    <button type="button" class="rpg-btn" data-action="forge" ${stones.length ? '' : 'disabled'}>${icon('hammer')} FORJAR</button>
     <p class="rpg-hint" id="forgeOut"></p>
+    <details class="k-how"><summary>¿Cómo funciona la forja?</summary>
+      <p class="rpg-hint">Piedra de <b>Poder</b>: sube el nivel (+1, +2…) y mejora vida, defensa y especial a la vez.
+      <b>Vida</b> y <b>Defensa</b> suman solo su atributo. Si fallas, la piedra se destruye; 3 fallos seguidos
+      bajan el nivel en uno. Tu equipo nunca se destruye ni cambia de calidad.</p></details>
   </section>`;
-  document.getElementById('forgeItem').addEventListener('change', (e) => {
-    forgeItemId = e.target.value;
+  document.querySelectorAll('[data-forge-item]').forEach((b) => b.addEventListener('click', () => {
+    forgeItemId = b.dataset.forgeItem;
     screenForja();
-  });
+  }));
+  document.querySelectorAll('[data-stone-pick]').forEach((b) => b.addEventListener('click', () => {
+    forgeStoneKey = b.dataset.stonePick;
+    const pct = Math.round(forgeChance(item, forgeStoneKey) * 100);
+    document.getElementById('forgeChance').textContent = pct + '%';
+    document.getElementById('forgeRingArc').style.strokeDashoffset = String(C * (1 - pct / 100));
+    document.querySelectorAll('[data-stone-pick]').forEach((x) => {
+      x.classList.toggle('on', x.dataset.stonePick === forgeStoneKey);
+      x.setAttribute('aria-pressed', String(x.dataset.stonePick === forgeStoneKey));
+    });
+  }));
 }
 
 function screenTienda() {
@@ -182,38 +261,55 @@ function screenTienda() {
       const key = `${type}:${quality}`;
       const price = config.stones.prices[type][quality];
       const have = profile.stones[key] || 0;
-      rows.push(`<div class="rpg-shoprow">
-        <span>${config.stones.typeIcons[type]} <b>${esc(config.stones.typeNames[type])}</b><br>
-        <small style="color:#9fb4ff">${esc(config.qualityNames[quality])} · tienes ${have}</small></span>
-        <button type="button" data-action="buy" data-stone="${key}" ${profile.gold < price ? 'disabled' : ''}>🪙 ${price}</button>
+      const afford = profile.gold >= price;
+      rows.push(`<div class="rpg-shoprow q-${quality}">
+        ${icon(STONE_ICON[type] || 'stone-star')}
+        <span style="flex:1;min-width:0"><b>${esc(config.stones.typeNames[type])}</b><br>
+        <small style="color:var(--mut)">${esc(config.qualityNames[quality])} · tienes ${have}</small>
+        ${afford ? `<br><span class="k-afford ok">Te alcanza</span>` : `<br><span class="k-afford no">Te faltan ${price - profile.gold}</span>`}</span>
+        <button type="button" data-action="buy" data-stone="${key}" ${afford ? '' : 'disabled'}>${icon('coin')} ${price}</button>
       </div>`);
     }
   }
-  screen.innerHTML = `<section class="rpg-card"><h2>🪨 Tienda de piedras</h2>
-    <p class="rpg-hint">Aquí solo se venden piedras con el oro que ganas estudiando. El equipamiento y el aura no tienen precio: se ganan jugando.</p>
-    ${rows.join('')}
-    <h3>👑 Corona</h3>
-    <p class="rpg-hint">Donado a la corona: <b>🪙 ${profile.crownGold}</b>. Donar oro da puntos de nobleza directos; donar palabras da bonificación sobre su cotización. Mira tu título en la pestaña Corona.</p>
+  screen.innerHTML = `<section class="rpg-card"><h2>${icon('gemshop')} Tienda de piedras</h2>
+    <p class="rpg-hint">Piedras con el oro de estudiar. Tu oro: <b>${icon('coin')} ${profile.gold}</b></p>
+    <div class="k-shop-grid">${rows.join('')}</div>
+    <details class="k-how"><summary>¿Qué se vende aquí?</summary><p class="rpg-hint">Solo piedras de forja. El equipamiento y el aura no tienen precio: se ganan jugando.</p></details>
+  </section>
+  <section class="rpg-card k-crown-mini"><h3>${icon('crown')} Corona</h3>
+    <p class="rpg-hint">Donado: <b>${icon('coin')} ${profile.crownGold}</b> · donar oro da puntos de nobleza directos.</p>
     <button type="button" class="rpg-btn secondary" data-action="donate">Donar 50 de oro a la corona</button>
   </section>`;
 }
 
 async function screenMaestria() {
   if (masteryWord) return screenPalabra();
-  screen.innerHTML = `<section class="rpg-card"><h2>📚 Zona de Maestría</h2>
-    <p class="rpg-hint">Elige UNA de las 721 palabras y domínala en escenas de tu día a día. La dificultad se adapta a ti: si aciertas sube la exigencia, si fallas baja un escalón y te la re-enseñamos antes de preguntar otra vez.</p>
-    <input class="rpg-input" id="wordSearch" type="search" placeholder="Busca en inglés o español… (ej: work, trabajo)" autocomplete="off">
+  screen.innerHTML = `<section class="rpg-card"><h2>${icon('book')} Zona de Maestría</h2>
+    <p class="rpg-hint">Domina palabras en escenas de tu día. Empieza por la destacada.</p>
+    <details class="k-how"><summary>¿Cómo funciona la maestría?</summary><p class="rpg-hint">Elige UNA de las 721 palabras. La dificultad se adapta a ti: si aciertas sube la exigencia, si fallas baja un escalón y te la re-enseñamos antes de preguntar otra vez.</p></details>
+    <input class="rpg-input" id="wordSearch" type="search" placeholder="Busca: work, trabajo…" autocomplete="off">
     <div id="wordList"><p class="rpg-hint">Cargando palabras…</p></div>
   </section>`;
   const input = document.getElementById('wordSearch');
   let timer = null;
   const load = async () => {
     const data = await api(`/rpg-api/words?q=${encodeURIComponent(input.value.trim())}`);
-    document.getElementById('wordList').innerHTML = data.words.map((w) => `
-      <button type="button" class="rpg-word" data-action="word" data-rank="${w.rank}">
-        <span><b>${esc(w.word)}</b> <small>${esc(w.phonetic)} · ${esc(w.meaning)} · ${esc(w.zone)}</small></span>
-        <span class="rpg-pts">${w.progress?.points ? `${w.progress.points} pts` : ''}</span>
-      </button>`).join('') || '<p class="rpg-hint">Ninguna palabra coincide. Prueba con otra.</p>';
+    document.getElementById('wordList').innerHTML = data.words.map((w) => {
+        const pts = w.progress?.points || 0;
+        const pct = Math.min(100, pts);
+        const C = 2 * Math.PI * 19;
+        const st = pts >= 100 ? 4 : pts >= 60 ? 3 : pts >= 25 ? 2 : pts > 0 ? 1 : 0;
+        const state = ['Sin empezar', 'Despertando', 'En camino', 'Casi tuya', 'Dominada'][st];
+        const ringColor = ['#5E6B84', '#8FA8D8', '#3E8FE0', '#2EE6A8', '#FFD98A'][st];
+        return `<button type="button" class="rpg-word st-${st}" data-action="word" data-rank="${w.rank}">
+        <span class="k-ring-progress" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 46 46">
+          <circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5"/>
+          <circle cx="23" cy="23" r="19" fill="none" stroke="${ringColor}" stroke-width="5"
+            stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg>
+          <span>${pts || ''}</span></span>
+        <span style="flex:1;min-width:0"><b>${esc(w.word)}</b> <small>${esc(w.phonetic)} · ${esc(w.meaning)} · ${esc(w.zone)}</small></span>
+        <span class="rpg-pts st-${st}">${state}</span>
+      </button>`; }).join('') || '<div class="k-empty">' + icon('search') + '<p>Ninguna palabra coincide. Prueba con otra.</p></div>';
   };
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 250); });
   await load();
@@ -222,19 +318,23 @@ async function screenMaestria() {
 async function screenPalabra() {
   const { word, progress } = await api(`/rpg-api/mastery/${masteryWord}`);
   screen.innerHTML = `<section class="rpg-card">
-    <button type="button" class="rpg-btn secondary" data-action="back-words">‹ Las 721 palabras</button>
-    <h2 style="font-size:34px;margin:10px 0 0">${esc(word.word)}</h2>
+    <button type="button" class="k-back-link" data-action="back-words">‹ Las 721 palabras</button>
+    <h2 class="k-word-hero" style="margin:10px 0 0">${esc(word.word)}</h2>
     <p class="rpg-hint">${esc(word.phonetic)} · <b>${esc(word.meaning)}</b> · zona ${esc(word.zone)} · #${word.rank} de 721</p>
     <p class="rpg-prompt">«${esc(word.phrase)}»<br><small style="color:#9fb4ff">${esc(word.phraseEs)}</small></p>
-    <button type="button" class="rpg-btn secondary" data-action="speak" data-text="${esc(word.phrase)}">🔊 Escuchar la escena</button>
-    <div class="rpg-stats">
-      <div class="rpg-stat"><b>${progress.points}</b><small>puntos de maestría</small></div>
-      <div class="rpg-stat"><b>${progress.contextsDominated}</b><small>contextos dominados</small></div>
-      <div class="rpg-stat"><b>${esc(progress.stepName)}</b><small>escalón actual</small></div>
+    <button type="button" class="rpg-btn secondary" data-action="speak" data-text="${esc(word.phrase)}">${icon('sound')} Escuchar la escena</button>
+    <div class="rpg-stats k-word-stats">
+      <div class="rpg-stat"><b>${progress.points}</b><small>puntos</small></div>
+      <div class="rpg-stat"><b>${progress.contextsDominated}</b><small>contextos</small></div>
+      <div class="rpg-stat"><b>${esc(progress.stepName)}</b><small>escalón</small></div>
     </div>
+    <div class="k-fill-ficha">${icon('word')}
+      <div class="rpg-meter" role="img" aria-label="Dominio ${Math.min(100, progress.points)} de 100">
+        <i style="width:${Math.min(100, progress.points)}%"></i></div>
+      <b>${Math.min(100, progress.points)}/100</b></div>
     <p class="rpg-hint">Desbloquea <b>${esc(progress.attributeName)}</b> nivel ${progress.unlockLevel}/4${progress.nextUnlockAt ? ` · próximo desbloqueo a los ${progress.nextUnlockAt} puntos` : ' · ¡desbloqueo completo!'}</p>
     <div id="exerciseZone">
-      <button type="button" class="rpg-btn" data-action="exercise">🎯 Practicar «${esc(word.word)}»</button>
+      <button type="button" class="rpg-btn" data-action="exercise">${icon('target')} Practicar «${esc(word.word)}»</button>
     </div>
   </section>`;
 }
@@ -250,7 +350,7 @@ async function nextExercise() {
        <button type="button" class="rpg-btn" data-action="answer-free">Comprobar</button>`;
   zone.innerHTML = `<p class="rpg-hint">Escalón: ${esc(exercise.kind)} · escena de ${esc(exercise.zone)}</p>
     <p class="rpg-prompt">${esc(exercise.prompt)}</p>
-    <button type="button" class="rpg-btn secondary" data-action="speak" data-text="${esc(exercise.speak)}">🔊 Escuchar en inglés</button>
+    <button type="button" class="rpg-btn secondary" data-action="speak" data-text="${esc(exercise.speak)}">${icon('sound')} Escuchar en inglés</button>
     ${opts}<div id="exFeedback"></div>`;
 }
 
@@ -266,8 +366,8 @@ async function answerExercise(value, btn) {
     if (btn) btn.classList.add(r.correct ? 'ok' : 'bad');
     const fb = document.getElementById('exFeedback');
     fb.innerHTML = r.correct
-      ? `<div class="rpg-feedback ok">✅ ¡Eso es! +${r.points} de maestría en «${esc(exercise.word)}». Llevas ${r.progress.points} puntos · escalón ${esc(r.progress.stepName)}.${r.production?.produced ? ` 📦 ¡Produjiste ${r.production.produced} unidad vendible! Véndela en el Mercado o consúmela en tu árbol.` : r.production ? ` Producción: ${r.production.progress}/${r.production.effort} hacia tu próxima unidad.` : ''}</div>`
-      : `<div class="rpg-feedback bad">💪 Casi. La respuesta era «${esc(r.answer)}».<br>
+      ? `<div class="rpg-feedback ok">¡Eso es! +${r.points} de maestría en «${esc(exercise.word)}». Llevas ${r.progress.points} puntos · escalón ${esc(r.progress.stepName)}.${r.production?.produced ? ` ¡Produjiste ${r.production.produced} unidad vendible! Véndela en el Mercado o consúmela en tu árbol.` : r.production ? ` Producción: ${r.production.progress}/${r.production.effort} hacia tu próxima unidad.` : ''}</div>`
+      : `<div class="rpg-feedback bad">Casi. La respuesta era «${esc(r.answer)}».<br>
          <b>${esc(r.reteach.word)}</b> (${esc(r.reteach.phonetic)}) = ${esc(r.reteach.meaning)}.<br>
          «${esc(r.reteach.phrase)}» — ${esc(r.reteach.phraseEs)}<br>
          Bajamos un escalón para afianzarla: la próxima sale.</div>`;
@@ -307,12 +407,30 @@ async function paint() {
 
 function screenCrear() {
   const savedName = localStorage.getItem('kelo-pvp-name') || '';
-  screen.innerHTML = `<section class="rpg-card rpg-hero">
-    <div class="rpg-avatar">🧙</div>
-    <h1 class="rpg-name">Tu personaje KELO</h1>
-    <p class="rpg-hint">Aprender inglés te da poder: equipo que solo se gana jugando, forja, cofres en tus lecciones, Coliseo 1v1 y la Zona de Maestría de las 721 palabras.</p>
+  screen.innerHTML = `<section class="rpg-card" style="padding:6px">
+    <div class="k-scene" data-aura="chispa">
+      <div class="k-stars" aria-hidden="true"></div>
+      ${skylineSVG()}
+      <div class="k-scene-top">
+        <h1 class="rpg-name">Tu personaje KELO</h1>
+        <p class="rpg-rank">La ciudad de noche te espera</p>
+      </div>
+      <div class="k-stage">
+        <div class="k-halo" aria-hidden="true"></div>
+        <div class="k-pedestal" aria-hidden="true"></div>
+        <div class="k-ring" aria-hidden="true"></div>
+        <img class="k-hero-img" src="../assets/kelffren-alfa/expresiones-lite/kelffren-saludo.webp"
+          alt="Kelffren saludándote">
+      </div>
+      <div class="k-score-hero"><p class="k-next" style="font-size:15px">Aprender inglés te da poder: equipo, forja y cofres que solo se ganan jugando.</p></div>
+    </div>
     <input class="rpg-input" id="heroName" maxlength="24" placeholder="Nombre de tu personaje" value="${esc(savedName)}">
-    <button type="button" class="rpg-btn" data-action="create">⚔️ Crear mi personaje</button>
+    <button type="button" class="rpg-btn" data-action="create">${icon('swords')} Crear mi personaje</button>
+    <div class="k-create-feats">
+      <div>${icon('sword')}Equipo que se gana jugando</div>
+      <div>${icon('hammer')}Forja y piedras</div>
+      <div>${icon('crown')}Corona y clanes</div>
+    </div>
   </section>`;
 }
 
@@ -330,17 +448,34 @@ document.addEventListener('click', async (e) => {
       localStorage.setItem(TOKEN_KEY, token);
       toast('¡Personaje creado! Kit común equipado y 100 de oro para empezar.');
       await paint();
+    } else if (action === 'inspect') {
+      const item = profile.items.find((i) => i.id === btn.dataset.item);
+      const current = profile.items.find((i) => i.id === profile.equipped[item.slot]);
+      const zone = document.getElementById('kCompare');
+      if (zone && current && current.id !== item.id) {
+        const d = (a, b) => a === b ? '<span>=</span>' : a > b
+          ? `<span class="k-delta-up">▲ +${a - b}</span>` : `<span class="k-delta-down">▼ ${a - b}</span>`;
+        zone.innerHTML = `<div class="k-compare">${itemCard(current, { equipped: true })}
+          <span class="k-vs">VS<br>${d(item.score, current.score)}</span>${itemCard(item)}</div>
+          <p class="rpg-hint">Vida ${d(item.life, current.life)} · Defensa ${d(item.defense, current.defense)} · Poder ${d(item.score, current.score)}</p>
+          <button type="button" class="rpg-btn" data-action="equip" data-item="${item.id}">${icon('swords')} Equipar ${esc(item.name)}</button>`;
+        zone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else if (zone) {
+        zone.innerHTML = `<p class="rpg-hint">${icon('check')} Ya llevas puesta esta pieza.</p>`;
+      }
     } else if (action === 'equip') {
       await api('/rpg-api/equip', { method: 'POST', body: { itemId: btn.dataset.item } });
       toast('Pieza equipada.');
       await paint();
     } else if (action === 'forge') {
-      const stone = document.getElementById('forgeStone').value;
-      const data = await api('/rpg-api/forge', { method: 'POST', body: { itemId: forgeItemId, stone } });
+      btn.disabled = true;
+      const data = await api('/rpg-api/forge', { method: 'POST', body: { itemId: forgeItemId, stone: forgeStoneKey } });
       const f = data.forge;
+      window.__keloVisual?.forgeResult(Boolean(f.success));
       toast(f.success
-        ? `🔥 ¡Forja exitosa! ${f.item.name} ahora es +${f.item.forgeLevel}.`
-        : `💥 La piedra se rompió${f.dropped ? ' y la pieza bajó un nivel de forja' : ''}. El equipo sigue intacto.`);
+        ? `¡Forja exitosa! ${f.item.name} ahora es +${f.item.forgeLevel}.`
+        : `La piedra se rompió${f.dropped ? ' y la pieza bajó un nivel de forja' : ''}. El equipo sigue intacto.`);
+      await new Promise((r) => setTimeout(r, 950));
       await paint();
     } else if (action === 'buy') {
       await api('/rpg-api/shop/buy', { method: 'POST', body: { stone: btn.dataset.stone } });
@@ -348,10 +483,12 @@ document.addEventListener('click', async (e) => {
       await paint();
     } else if (action === 'donate') {
       await api('/rpg-api/crown/donate', { method: 'POST', body: { amount: 50 } });
-      toast('👑 Donación registrada en la corona.');
+      toast('Donación registrada en la corona.');
       await paint();
     } else if (action === 'coliseo') {
       location.href = '../academy/time-rush/?coliseo=1';
+    } else if (action === 'go-mochila') {
+      tab = 'mochila'; await paint();
     } else if (action === 'go-maestria') {
       tab = 'maestria'; await paint();
     } else if (action === 'go-tablero') {

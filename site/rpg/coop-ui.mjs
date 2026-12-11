@@ -8,6 +8,8 @@
 // Contrato: screenEquipo(ctx) con ctx = { screen, api, esc, speakEN, toast }.
 // ============================================================================
 
+import { icon, placeSVG } from './icons.mjs?v=visual4';
+
 const escFallback = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
@@ -155,24 +157,36 @@ export async function screenEquipo(ctx) {
 
   function paintHome() {
     const dungeons = catalog?.dungeons || [];
+    const PLACE = { subway: 'subway', bodega: 'bodega', torre: 'torre' };
     root.innerHTML = `
       <section class="rpg-card">
-        <h2>🤝 Equipo y mazmorras</h2>
-        <p class="rpg-hint">Pelea con amigos o bots: cada acierto en inglés es un golpe, una curación o un escudo. Tu especialización sale de tu equipamiento: cambia de equipo y cambias de rol, sin clases fijas.</p>
+        <h2>${icon('team')} Equipo y mazmorras</h2>
+        <p class="rpg-hint">Cada acierto en inglés es un golpe, una curación o un escudo.</p>
+        <details class="k-how"><summary>¿Cómo funciona el equipo?</summary><p class="rpg-hint">Pelea con amigos o bots. Tu especialización (tanque, curador, atacante, protector o soporte) sale de tu equipamiento.</p></details>
         <h3>Batalla en equipo</h3>
         <div class="f3-actions">
-          <button type="button" class="f3-action" data-f3="create-team" data-format="2" data-variant="normal">2v2 · Igualdad</button>
-          <button type="button" class="f3-action" data-f3="create-team" data-format="3" data-variant="normal">3v3 · Igualdad</button>
-          <button type="button" class="f3-action" data-f3="create-team" data-format="2" data-variant="coliseo">2v2 · Coliseo</button>
-          <button type="button" class="f3-action" data-f3="create-team" data-format="3" data-variant="coliseo">3v3 · Coliseo</button>
+          <button type="button" class="f3-action" data-f3="create-team" data-format="2" data-variant="normal">${icon('swords')} 2v2 · Igualdad</button>
+          <button type="button" class="f3-action" data-f3="create-team" data-format="3" data-variant="normal">${icon('swords')} 3v3 · Igualdad</button>
+          <button type="button" class="f3-action" data-f3="create-team" data-format="2" data-variant="coliseo">${icon('arena')} 2v2 · Coliseo</button>
+          <button type="button" class="f3-action" data-f3="create-team" data-format="3" data-variant="coliseo">${icon('arena')} 3v3 · Coliseo</button>
         </div>
-        <h3>Mazmorras cooperativas</h3>
-        ${dungeons.map((d) => `<button type="button" class="rpg-word" data-f3="create-dungeon" data-id="${d.id}">
-          <span><b>${d.icon} ${esc(d.name)}</b><small>${esc(d.desc)} · jefe ❤️ ${d.bossHp} · equipamiento exclusivo</small></span>
-          <span class="rpg-pts">🪙 ${d.rewards.gold[0]}–${d.rewards.gold[1]}</span>
+      </section>
+      <section class="rpg-card">
+        <h2>${icon('castle')} Mazmorras cooperativas</h2>
+        ${dungeons.map((d) => `<button type="button" class="k-dungeon" data-f3="create-dungeon" data-id="${d.id}"
+            aria-label="Entrar a ${esc(d.name)} con tu grupo">
+          ${placeSVG(PLACE[d.id] || 'subway')}
+          <span class="k-dungeon-body" style="display:block"><b>${esc(d.name)}</b>
+            <small>${esc(d.desc)}</small>
+            <span class="k-dungeon-meta">
+              <span class="k-pill danger">${icon('heart')} Jefe ${d.bossHp} de vida</span>
+              <span class="k-pill gold">${icon('coin')} Gana ${d.rewards.gold[0]}–${d.rewards.gold[1]}</span>
+              <span class="k-pill">${icon('sword')} Equipo exclusivo</span>
+              <span class="k-pill go">Entrar ${icon('play')}</span>
+            </span></span>
         </button>`).join('')}
         <h3>Unirse con código</h3>
-        <input class="rpg-input" id="f3code" maxlength="6" placeholder="Código de sala (ej: ABC234)" autocomplete="off" style="text-transform:uppercase">
+        <input class="rpg-input" id="f3code" maxlength="6" placeholder="Código: ABC234" autocomplete="off" style="text-transform:uppercase">
         <button type="button" class="rpg-btn secondary" data-f3="join">Unirme a la sala</button>
       </section>`;
   }

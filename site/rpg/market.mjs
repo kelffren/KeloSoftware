@@ -10,6 +10,8 @@
 // ctx = { screen, api, esc, speakEN, toast, goWord(rank), refreshProfile() }
 // ============================================================================
 
+import { icon } from './icons.mjs?v=visual4';
+
 export async function screenMercado(ctx) {
   const { screen, api, esc, speakEN, toast, goWord } = ctx;
   const root = document.createElement('div');
@@ -37,6 +39,7 @@ export async function screenMercado(ctx) {
     }
     return data.demand.map((d) => `
       <button type="button" class="f4-row" data-open="${d.rank}">
+        ${icon('word')}
         <span class="f4-word">${esc(d.word || '')} <small>${esc(d.meaning || '')}</small></span>
         <span class="f4-meta">buscan <b>${d.wantedQty}</b> · hasta <b>🪙 ${d.bestPrice}</b>${d.contracts ? ` · 📜 ${d.contracts} contrato(s)` : ''}</span>
       </button>`).join('');
@@ -48,6 +51,7 @@ export async function screenMercado(ctx) {
     }
     return inventory.map((r) => `
       <button type="button" class="f4-row" data-open="${r.rank}">
+        ${icon('word')}
         <span class="f4-word">${esc(r.word)} <small>${esc(r.meaning)}</small></span>
         <span class="f4-meta">📦 ${r.units}${r.reserved ? ` (+${r.reserved} en venta)` : ''}
           · 🌳 nivel ${r.tree.level}/9
@@ -70,7 +74,7 @@ export async function screenMercado(ctx) {
     if (!view) return '';
     const q = view.quote;
     const hist = (view.history || []).slice(-12)
-      .map((h) => `<span class="f4-chip">🪙 ${h.price} ×${h.qty}</span>`).join(' ') || 'sin operaciones aún';
+      .map((h) => `<span class="f4-chip" data-price="${h.price}">🪙 ${h.price} ×${h.qty}</span>`).join(' ') || 'sin operaciones aún';
     const book = (rows, label) => rows.length
       ? rows.map((r) => `<div class="f4-book-row"><span>${label}</span><b>🪙 ${r.price}</b><span>× ${r.qty}</span></div>`).join('')
       : `<div class="f4-book-row"><span>${label}</span><span>—</span></div>`;
@@ -84,7 +88,7 @@ export async function screenMercado(ctx) {
         <div><b>${fmt(q.bestAsk)}</b><small>mejor venta</small></div>
         <div><b>${q.volume24h}</b><small>volumen 24 h</small></div>
       </div>
-      <p class="rpg-hint">Historial: ${hist}</p>
+      <p class="rpg-hint" hidden>Historial: ${hist}</p>
       <div class="f4-book">${book(view.book.bids, '🟢')}${book(view.book.asks, '🔴')}</div>
       <p class="rpg-hint">Tienes <b>📦 ${view.units}</b> unidades${view.reserved ? ` (+${view.reserved} reservadas en venta)` : ''}
         · producción ${view.production.progress}/${view.production.effort} hacia la próxima
@@ -92,7 +96,7 @@ export async function screenMercado(ctx) {
           ? ` · subir consume ${view.tree.nextCost} unidades y exige ${view.tree.masteryRequired} pts de dominio`
           : ' · ¡nivel máximo!'}</p>
       <div class="f4-form">
-        <label>Precio 🪙 <input class="rpg-input" id="f4Price" type="number" min="1" inputmode="numeric"
+        <label>Precio en oro <input class="rpg-input" id="f4Price" type="number" min="1" inputmode="numeric"
           value="${q.bestAsk || q.bestBid || q.lastPrice || 10}"></label>
         <label>Cantidad <input class="rpg-input" id="f4Qty" type="number" min="1" inputmode="numeric" value="1"></label>
       </div>
@@ -110,37 +114,54 @@ export async function screenMercado(ctx) {
   function paint() {
     const h = data.health || {};
     const g = data.general || {};
+    const demand = (data.demand || []).slice(0, 5);
+    const maxPrice = Math.max(1, ...demand.map((d) => d.bestPrice || 0));
+    const chartPts = demand.map((d, i) => `${demand.length > 1 ? (i / (demand.length - 1)) * 320 + 10 : 170},${74 - ((d.bestPrice || 0) / maxPrice) * 56}`).join(' ');
+    const chart = demand.length ? `<div class="k-market-chart" role="img" aria-label="Palabras más buscadas y su precio">
+        <svg viewBox="0 0 340 88" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="10,82 ${chartPts} 330,82" fill="rgba(46,230,168,.14)" stroke="none"/>
+          <polyline points="${chartPts}" fill="none" stroke="#2EE6A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          ${demand.map((d, i) => `<circle cx="${demand.length > 1 ? (i / (demand.length - 1)) * 320 + 10 : 170}" cy="${74 - ((d.bestPrice || 0) / maxPrice) * 56}" r="4.5" fill="#FFD98A" stroke="#0A0F24" stroke-width="2"/>`).join('')}
+        </svg>
+        <div class="k-chart-labels">${demand.map((d) => `<span><b>${esc(d.word || '')}</b><small>${d.bestPrice} oro</small></span>`).join('')}</div>
+      </div>` : '';
     root.innerHTML = `
     <section class="rpg-card">
-      <h2>📈 Mercado de palabras</h2>
-      <p class="rpg-hint">Las palabras son la materia prima y tu aprendizaje el trabajo:
+      <h2>${icon('market')} Mercado de palabras</h2>
+      ${chart}
+      <div class="k-board-totals">
+        <span>Nivel <b>${g.level ?? 0}</b></span>
+        <span>${icon('coin')} <b>${h.goldTotal ?? 0}</b> en circulación</span>
+        <span><b>${h.trades ?? 0}</b> operaciones</span>
+      </div>
+      <div class="k-search-row">
+        <input class="rpg-input" id="f4Search" placeholder="Busca: work…" autocomplete="off">
+        <button type="button" class="rpg-btn secondary" id="f4SearchBtn">${icon('search')} Buscar</button>
+      </div>
+      <div id="f4Results"></div>
+      <details class="k-how"><summary>¿Cómo funciona el mercado?</summary>
+        <p class="rpg-hint">Las palabras son la materia prima y tu aprendizaje el trabajo:
         prodúcelas acertando, véndelas a quien las necesita o consúmelas en tu árbol.
         Precios solo por oferta y demanda entre jugadores. <b>Economía 100% virtual,
         sin conversión a dinero real.</b></p>
-      <p class="rpg-hint">⚠️ Mientras no se aplique la migración de economía, el mercado
-        vive en la memoria del servidor: si reinicia, órdenes e historial se reinician.</p>
-      <p class="rpg-hint">Nivel general de maestría: <b>${g.level ?? 0}</b>
+        <p class="rpg-hint">Nivel general de maestría: <b>${g.level ?? 0}</b>
         (progreso ${g.progress ?? 0}${g.nextAt ? ` / ${g.nextAt}` : ''})
-        · oro circulante 🪙 ${h.goldTotal ?? 0} · operaciones ${h.trades ?? 0}
-        · impuesto quemado 🪙 ${h.taxBurned ?? 0}</p>
-      <div class="f4-form">
-        <input class="rpg-input" id="f4Search" placeholder="Busca una palabra (inglés o español)" autocomplete="off">
-        <button type="button" class="rpg-btn" id="f4SearchBtn">Buscar</button>
-      </div>
-      <div id="f4Results"></div>
+        · impuesto quemado 🪙 ${h.taxBurned ?? 0}. Mientras no se aplique la migración de
+        economía, el mercado vive en la memoria del servidor: si reinicia, órdenes e
+        historial se reinician.</p></details>
     </section>
     ${wordHtml()}
     <section class="rpg-card">
-      <h2>📜 Demanda y contratos</h2>
+      <h2>${icon('scroll')} Demanda y contratos</h2>
       <p class="rpg-hint">Lo que los jugadores buscan, con oro ya reservado. Practica lo que el mercado necesita y véndelo.</p>
       ${demandHtml()}
     </section>
     <section class="rpg-card">
-      <h2>📦 Mis palabras</h2>
+      <h2>${icon('word')} Mis palabras</h2>
       ${inventoryHtml()}
     </section>
     <section class="rpg-card">
-      <h2>🧾 Mis órdenes</h2>
+      <h2>${icon('receipt')} Mis órdenes</h2>
       ${myOrdersHtml()}
     </section>`;
     wire();
