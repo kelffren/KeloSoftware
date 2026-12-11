@@ -3504,17 +3504,23 @@ body:not(.k-home) .k-hud-chip{position:relative;min-height:46px;
 .k-hud-chip.gold .k-chip-tx b{color:#FFE3A3}
 .k-hud-chip small{font-size:12.5px;color:#DECBA6;letter-spacing:.03em}
 body:not(.k-home) .k-chip-art{width:20px;height:20px;flex:0 0 auto}
-/* Rótulos Vida/Poder como placa sobre el borde del canal (GodsWar) */
-.k-hud-lab{position:absolute;left:57%;z-index:4;font-size:12.5px;line-height:1;
-  color:#FFE9B0;padding:2px 8px 3px;border-radius:7px;letter-spacing:.06em;
+/* Rótulos Vida/Poder como placa sobre el borde del canal (GodsWar).
+   Microfix R10 (veredicto experto 8,3): la placa «Poder» tapaba el número
+   de Vida y la barra quedaba en rendija. Relleno y número se centran en el
+   slot oscuro del arte (Vida 43,2–49,5%, Poder 64,8–71,7% del medallón) y
+   las placas, adelgazadas, van en el hueco sobre cada canal sin tocar
+   relleno ni dígitos, en plaza (214px) y en header interno (178px). */
+.k-hud-fill.hp{top:43.3%}.k-hud-fill.xp{top:65%}
+.k-hud-num.hp{top:41.3%}.k-hud-num.xp{top:64.8%}
+.k-hud-lab{position:absolute;left:57%;z-index:4;font-size:12.5px;line-height:.96;
+  color:#FFE9B0;padding:0 7px;border-radius:7px;letter-spacing:.06em;
   background-image:linear-gradient(180deg,rgba(24,16,4,.92),rgba(12,8,2,.96)),
     url(./assets/r7/ui/paneles/textura-piedra.webp);
-  background-size:auto,cover;border:1.5px solid rgba(245,181,68,.8);
+  background-size:auto,cover;border:1px solid rgba(245,181,68,.8);
   box-shadow:inset 0 1px 0 rgba(255,227,163,.35),0 4px 10px rgba(0,0,0,.55);
   text-shadow:0 1px 3px #000;pointer-events:none}
-.k-hud-lab.hp{top:21.5%}.k-hud-lab.xp{top:43%}
+.k-hud-lab.hp{top:29.2%}.k-hud-lab.xp{top:52.3%}
 .k-hud-num{font-family:var(--k-display);letter-spacing:.02em}
-body.k-home .k-hud-lab.hp{top:22.5%}body.k-home .k-hud-lab.xp{top:44%}
 body.k-home .k-bell-lab{display:none} /* en plaza la campana es medallón */
 /* Inmersivo (arena/mapa): sin recursos, la banda sigue siendo material */
 body.k-immersive:not(.k-home) .k-hud-res{display:none}
