@@ -1,4 +1,4 @@
-/* Phone dock: Academy wheel. The old five-icon bar stays in the DOM for roles. */
+/* Rueda del Business OS. El cristal y la física viven en la Academia. */
 nav.bos-dock.knw {
   --ac-mint: #5ef0c0;
   position: fixed;
@@ -8,10 +8,45 @@ nav.bos-dock.knw {
   z-index: 80;
   width: 100%;
   color: #f4f7f6;
+  padding: 3px 0 calc(16px + env(safe-area-inset-bottom));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 18px),
+    rgba(8, 10, 12, .94);
+  border-top: 0.5px solid rgba(94, 240, 192, .34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    0 -16px 40px rgba(0, 0, 0, .16);
+}
+
+nav.bos-dock.knw::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  left: 14%;
+  right: 14%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(94, 240, 192, .8), transparent);
+  pointer-events: none;
+}
+
+nav.bos-dock.knw.is-dragging,
+nav.bos-dock.knw.is-moving {
+  background: #101214;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 nav.bos-dock.knw .knw-item {
-  color: rgba(255, 255, 255, .92);
+  color: rgba(255, 255, 255, .94);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+}
+
+nav.bos-dock.knw:not(.is-dragging):not(.is-moving) .knw-item.bos-side {
+  opacity: 0.9 !important;
 }
 
 nav.bos-dock.knw .knw-item.is-center {
@@ -22,14 +57,25 @@ nav.bos-dock.knw .knw-item.is-center .knw-ico {
   color: #5ef0c0;
 }
 
+nav.bos-dock.knw .knw-item.is-center .knw-label {
+  color: #fff;
+  font-weight: 650;
+}
+
+nav.bos-dock .knw-label {
+  font-size: 11px;
+  letter-spacing: -.015em;
+}
+
 nav.bos-dock .knw-ico svg,
 nav.bos-dock .knw-ico .kelo-nav-icon {
-  width: 23px;
-  height: 23px;
+  width: 24px;
+  height: 24px;
   display: block;
+  overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -39,21 +85,76 @@ nav.bos-dock .knw-item.is-center .kh-nav-home {
   stroke: currentColor;
 }
 
+nav.bos-dock[data-menu="open"]:has(.knw-item.is-center[data-knw-item="workspaceMenu"]) .knw-lens {
+  background: rgba(94, 240, 192, .14);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(94, 240, 192, .5),
+    inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+.bos-dock-dots {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: calc(5px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  height: 6px;
+  pointer-events: none;
+}
+
+.bos-dock-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .32);
+}
+
+.bos-dock-dots i.is-on {
+  width: 14px;
+  background: #5ef0c0;
+}
+
 .bos-dock-hint {
   position: fixed;
   left: 50%;
-  bottom: calc(96px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  bottom: calc(108px + env(safe-area-inset-bottom));
   z-index: 81;
   margin: 0;
-  padding: 5px 12px;
+  padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(12, 14, 16, .92);
+  background: rgba(8, 10, 12, .94);
   color: #5ef0c0;
-  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  letter-spacing: -.01em;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .28), inset 0 0 0 .5px rgba(255, 255, 255, .16);
+  font: 650 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: .01em;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, .32),
+    inset 0 0 0 0.5px rgba(94, 240, 192, .4);
   pointer-events: none;
+  animation: bos-dock-nudge 1.8s ease-in-out infinite;
+}
+
+.bos-dock-hint::before,
+.bos-dock-hint::after {
+  color: rgba(255, 255, 255, .72);
+  font-weight: 500;
+}
+
+.bos-dock-hint::before { content: "‹  "; }
+.bos-dock-hint::after { content: "  ›"; }
+
+@keyframes bos-dock-nudge {
+  0%, 100% { transform: translateX(-50%); }
+  50% { transform: translateX(calc(-50% - 7px)); }
+}
+
+body.bos-dock-keyboard nav.bos-dock,
+body.bos-dock-keyboard .bos-dock-hint {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 @media (min-width: 1000px) {
@@ -83,16 +184,30 @@ nav.bos-dock .knw-item.is-center .kh-nav-home {
 
   body.bos-dock-on #workspace .kelo-shell-nav .kelo-nav-more {
     z-index: 90 !important;
-    bottom: calc(102px + env(safe-area-inset-bottom)) !important;
+    bottom: calc(112px + env(safe-area-inset-bottom)) !important;
   }
 
   body.bos-dock-on:has(#workspace:not([hidden])) main {
-    padding-bottom: calc(118px + var(--kh-safe-bottom, env(safe-area-inset-bottom))) !important;
+    padding-bottom: calc(128px + var(--kh-safe-bottom, env(safe-area-inset-bottom))) !important;
+  }
+
+  body.bos-dock-on:has(#workspace:not([hidden])) #keloRelease,
+  body.bos-dock-on:has(#workspace:not([hidden])) .kp-launch,
+  body.bos-dock-on:has(#workspace:not([hidden])) .kp-dock {
+    bottom: calc(124px + var(--kh-safe-bottom, env(safe-area-inset-bottom))) !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bos-dock-hint {
-    transition: none;
+  .bos-dock-hint,
+  .bos-dock-dots i { animation: none; transition: none; }
+}
+
+@media (prefers-contrast: more) {
+  nav.bos-dock.knw {
+    background: #000;
+    border-top-color: #5ef0c0;
   }
+  nav.bos-dock.knw .knw-item { color: #fff; }
+  .bos-dock-dots i { background: #fff; }
 }
