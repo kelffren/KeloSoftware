@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-lab-dock-01",
+  "seq": 1,
+  "time": "2026-12-11T11:27:01Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-lab-dock-01",
+  "base": "a73865bcb3d95c113fddc32f3794593e03da7357",
+  "summary": "UI del Laboratorio (orden fundador 2026-12-11 06:25 ET): dock giratorio para elegir mecanica por separado reutilizando la rueda de la academia (site/academy/navigation-wheel.mjs/.css, mismo lenguaje: centro recto, laterales girados rotateY, inercia e iman). Grupos con pestanas minimas, centro grande con nombre/que entrena/boton Jugar, tocar lateral centra, centrar suena en ingles, salir vuelve al dock en la misma posicion.",
+  "paths": [
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-lab-dock-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-lab-experimentos-01"
+  ],
+  "next": "Dock por grupo en iPhone 390x844, DOM real girar/centrar/jugar 3 y volver, PR merge Pages, captura."
+}
