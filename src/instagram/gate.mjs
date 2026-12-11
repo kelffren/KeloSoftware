@@ -42,6 +42,14 @@
  *   y salta como duplicate si ya hay una de la propia cuenta: ese
  *   marcador vive en Instagram y sobrevive reinicios/deploys. Si esa
  *   lectura falla, NO se envía a ciegas (replyCheckErrors).
+ * - Autoridad de verdad (orden del fundador 2026-12-11): el registro
+ *   LOCAL de Muse (archivo fuera del repo, nunca se sube) manda sobre
+ *   quién ya fue contestado y quién falta; Render/Meta ejecutan. El
+ *   POST del backfill acepta `skipAuthorIds` (ya-contestados según el
+ *   registro local: se saltan como duplicates sin consultar replies ni
+ *   enviar) y devuelve `results` por autor (solo IDs) para actualizar
+ *   ese registro tras cada corrida. El chequeo de respuesta pública
+ *   previa queda como red de seguridad secundaria.
  * - Fail-closed deliberado: si Meta no devuelve is_user_follow_business
  *   (error o campo ausente) NO se manda el link; se reintenta el chequeo
  *   una vez y, si sigue sin dato, se responde «no pude verificar, toca
@@ -306,6 +314,36 @@ export const BACKFILL_CONSECUTIVE_FAILURE_LIMIT = 5;
 export function normalizeBackfillMaxSends(value) {
   if (!Number.isInteger(value)) return BACKFILL_MAX_SENDS_CAP;
   return Math.min(BACKFILL_MAX_SENDS_CAP, Math.max(0, value));
+}
+
+/** Tope de autores ya-contestados que acepta una corrida (registro local). */
+export const BACKFILL_SKIP_AUTHOR_IDS_CAP = 500;
+
+/**
+ * Normaliza `skipAuthorIds` del POST/engine: la lista de ya-contestados
+ * del registro local de Muse (autoridad de verdad, orden del fundador
+ * 2026-12-11). Solo strings/números no vacíos, recortados, sin
+ * duplicados, tope 500; cualquier otra cosa se ignora sin romper la
+ * corrida (un registro mal formado no debe tumbar el backfill, y la red
+ * de respuesta pública previa sigue protegiendo contra duplicados).
+ * Acepta author_id de Graph y también la clave `user:<username>` que
+ * usa el motor cuando Graph no da id de autor.
+ * @param {*} value
+ * @returns {string[]}
+ */
+export function normalizeSkipAuthorIds(value) {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const entry of value) {
+    if (typeof entry !== 'string' && typeof entry !== 'number') continue;
+    const id = String(entry).trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+    if (out.length >= BACKFILL_SKIP_AUTHOR_IDS_CAP) break;
+  }
+  return out;
 }
 
 /** Compara un secreto contra un hash SHA-256 hex en tiempo constante. */
@@ -803,7 +841,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
    */
   async function backfill({
     now = Date.now(), maxSends = 100, paceMs = backfillPaceMs,
-    maxMedia = 50, openers = {},
+    maxMedia = 50, openers = {}, skipAuthorIds = [],
   } = {}) {
     const summary = {
       mediaScanned: 0, commentsScanned: 0, candidates: 0, uniqueAuthors: 0,
@@ -811,7 +849,15 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       failed: 0, failureCodes: {}, stoppedEarly: false,
       replyCheckErrors: 0, replyCheckErrorCodes: {},
       errors: 0, capReached: false, remaining: 0,
+      // Por autor procesado (solo IDs, sin usernames/nombres/textos):
+      // {authorId, commentId, status, failureCode?} con status
+      // sent|duplicate|failed|skipped_reply_check_failed. Es lo que el
+      // agente principal usa para actualizar el registro local tras
+      // cada corrida; los no intentados (tope/freno) no aparecen y
+      // siguen pendientes en ese registro.
+      results: [],
     };
+    const skipAuthors = new Set(normalizeSkipAuthorIds(skipAuthorIds));
     if (!config.enabled) { summary.errors++; return summary; }
     const cutoff = now - 7 * 24 * 3600 * 1000;
     const byAuthor = new Map();
@@ -908,7 +954,24 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     };
     for (let i = 0; i < batch.length; i++) {
       const item = batch[i];
-      // Anti-duplicado que sobrevive reinicios: si el comentario ya
+      const record = (status, failureCode) => summary.results.push({
+        authorId: item.authorId || item.authorKey,
+        commentId: item.commentId,
+        status,
+        ...(failureCode ? { failureCode } : {}),
+      });
+      // Autoridad principal: el registro local de Muse. Si el autor
+      // ya fue contestado según ese registro, se salta como duplicate
+      // sin consultar replies ni enviar (y sin sembrar claims: el
+      // comentario elegido hoy podría no ser el ya contestado; manda
+      // el registro, que se inyecta en cada corrida).
+      if (skipAuthors.has(item.authorId) || skipAuthors.has(item.authorKey)) {
+        summary.duplicates++;
+        consecutiveFailures = 0;
+        record('duplicate');
+        continue;
+      }
+      // Red secundaria anti-duplicado que sobrevive reinicios: si el comentario ya
       // tiene respuesta pública propia, esa persona ya recibió su DM
       // (la pública solo sale tras el DM en este flujo). Saltar sin
       // enviar y sin consumir ritmo: es solo una lectura secuencial.
@@ -926,6 +989,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         summary.replyCheckErrorCodes[code] =
           (summary.replyCheckErrorCodes[code] || 0) + 1;
         consecutiveFailures++;
+        record('skipped_reply_check_failed', code);
         log.warn?.('[instagram-gate] backfill: leer replies falló, no envío:', e.message);
         if (brakeTripped(i)) break;
         continue;
@@ -939,6 +1003,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
           await claims.claim(`comment:${item.commentId}:dm`);
           await claims.claim(`comment:${item.commentId}:public`);
         } catch { /* best-effort: el marcador público sigue protegiendo */ }
+        record('duplicate');
         continue;
       }
       // Ritmo prudente entre intentos de envío (3 s por defecto): los
@@ -969,9 +1034,20 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         consecutiveFailures++;
       }
       if (result.publicReply === 'sent') summary.publicReplies++;
+      record(
+        result.privateReply === 'sent' ? 'sent'
+          : result.privateReply === 'duplicate' ? 'duplicate' : 'failed',
+        result.privateReply === 'failed'
+          ? (result.privateReplyErrorCode || 'unknown') : undefined,
+      );
       if (brakeTripped(i)) break;
     }
-    log.log?.('[instagram-gate] backfill:', JSON.stringify(summary));
+    // Logs sin IDs por persona: el detalle `results` viaja solo en la
+    // respuesta JSON al agente principal para su registro local.
+    const { results: _results, ...summaryForLog } = summary;
+    log.log?.('[instagram-gate] backfill:', JSON.stringify({
+      ...summaryForLog, results: summary.results.length,
+    }));
     return summary;
   }
 
@@ -1365,6 +1441,10 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
       }
       const openers = oneTime && body.openers && typeof body.openers === 'object'
         ? body.openers : {};
+      // Registro local de ya-contestados: solo vía token de un solo uso
+      // (la frase del fundador no inyecta lista; la red de replies
+      // protege igual). Validado/topeado en normalizeSkipAuthorIds.
+      const skipAuthorIds = oneTime ? normalizeSkipAuthorIds(body.skipAuthorIds) : [];
       const claimKey = 'backfill:one-time:' + String(backfillTokenHash).slice(0, 16);
       if (oneTime && !await gateStore.claim(claimKey)) {
         return fail(403, 'Token ya usado', 'Ese token de un solo uso ya fue consumido. No se envió nada.');
@@ -1372,9 +1452,10 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
       backfillRunning = true;
       try {
         const summary = await engine.backfill({
-          openers, maxSends: normalizeBackfillMaxSends(body.maxSends),
+          openers, maxSends: normalizeBackfillMaxSends(body.maxSends), skipAuthorIds,
         });
-        if (oneTime && summary.sent === 0 && (summary.errors > 0 || summary.failed > 0)) {
+        if (oneTime && summary.sent === 0
+            && (summary.errors > 0 || summary.failed > 0 || summary.replyCheckErrors > 0)) {
           await gateStore.release(claimKey); // no consumido si no salió nada
         }
         if (wantsJson) {

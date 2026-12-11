@@ -1,0 +1,29 @@
+{
+  "task": "20261211-muse-instagram-100-backfill4-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "seq": 1,
+  "version": 1,
+  "time": "2026-12-11T12:33:23Z",
+  "previous": null,
+  "branch": "agent/muse/instagram-100-backfill3-01",
+  "base": "f1a8900dc1506a9e429784219eed64c7abda48c7",
+  "summary": "Orden fundador 2026-12-11 07:32 ET: registro local de Muse como autoridad de verdad de ya-contestados; incorporar a la correccion en curso skipAuthorIds inyectado en el POST y results por autor para actualizar el registro; chequeo de respuesta publica queda como red secundaria",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-100-backfill3-01",
+    "20261211-muse-instagram-100-backfill2-01"
+  ],
+  "next": "Implementar skipAuthorIds + results con tests mockeados; sin tocar registro local ni candidates/openers/token; sin deploy ni disparo desde este agente"
+}

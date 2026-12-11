@@ -907,3 +907,86 @@ test('token-2 intacto tras el disparo con sent 0 (hash sin cambiar)', () => {
     '6f018f3aad5355f444ce5c94070f79c96e9fcbd913aa28f3005d894f8b35a001',
   );
 });
+
+// ── Registro local autoridad de verdad (orden fundador 2026-12-11):
+//    skipAuthorIds inyectado + results por autor para actualizarlo ────
+import { normalizeSkipAuthorIds, BACKFILL_SKIP_AUTHOR_IDS_CAP } from '../src/instagram/gate.mjs';
+
+test('normalizeSkipAuthorIds: valida, recorta, deduplica, tope 500, inválido no rompe', () => {
+  assert.deepEqual(normalizeSkipAuthorIds(undefined), []);
+  assert.deepEqual(normalizeSkipAuthorIds('U1'), []);
+  assert.deepEqual(normalizeSkipAuthorIds([null, {}, '', '  ', ' U1 ', 'U1', 42, 'user:ana']),
+    ['U1', '42', 'user:ana']);
+  const many = Array.from({ length: 600 }, (_, i) => 'U' + i);
+  assert.equal(normalizeSkipAuthorIds(many).length, BACKFILL_SKIP_AUTHOR_IDS_CAP);
+});
+
+test('skipAuthorIds: ya-contestados del registro local saltan sin replies ni envío', async () => {
+  const { engine, calls } = engineWith(customBackfillRoutes(3));
+  const summary = await engine.backfill({
+    now: BACKFILL_NOW, paceMs: 0, skipAuthorIds: ['U0', 'U2'],
+  });
+  assert.equal(summary.duplicates, 2);
+  assert.equal(summary.sent, 1);
+  const dms = calls.filter((c) => c.url.endsWith('/messages'));
+  assert.deepEqual(dms.map((c) => c.body.recipient.comment_id), ['c1']);
+  const replyChecks = calls.filter((c) => c.method === 'GET' && c.url.includes('/replies'));
+  assert.deepEqual(replyChecks.map((c) => c.url.match(/\/(c\d+)\//)[1]), ['c1'],
+    'a los saltados ni se les consulta replies: manda el registro local');
+  assert.deepEqual(summary.results, [
+    { authorId: 'U0', commentId: 'c0', status: 'duplicate' },
+    { authorId: 'U1', commentId: 'c1', status: 'sent' },
+    { authorId: 'U2', commentId: 'c2', status: 'duplicate' },
+  ]);
+});
+
+test('results: sent/duplicate/failed/skipped_reply_check_failed con códigos, solo IDs', async () => {
+  const { engine } = engineWith(customBackfillRoutes(4, {
+    replyFor: (id) => (id === 'c0' ? ownById
+      : id === 'c2' ? { status: 400, json: { error: { message: 'bad', code: 100 } } }
+        : null),
+    failFor: (id) => (id === 'c1' ? { status: 400, code: -1 } : null),
+  }));
+  const summary = await engine.backfill({ now: BACKFILL_NOW, paceMs: 0 });
+  assert.deepEqual(summary.results, [
+    { authorId: 'U0', commentId: 'c0', status: 'duplicate' },
+    { authorId: 'U1', commentId: 'c1', status: 'failed', failureCode: '-1' },
+    { authorId: 'U2', commentId: 'c2', status: 'skipped_reply_check_failed', failureCode: '100' },
+    { authorId: 'U3', commentId: 'c3', status: 'sent' },
+  ]);
+  assert.ok(!JSON.stringify(summary.results).includes('user'),
+    'results sin usernames/nombres/textos');
+});
+
+test('backfill JSON: skipAuthorIds + results en la respuesta; inválido no rompe', async () => {
+  await withBackfillServer(backfillRoutes(), async (base, calls, testToken) => {
+    const post = (body) => fetch(`${base}/instagram/backfill`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    // backfillRoutes: autores A (cA2), B (cB), E (cE), F (cF), G (cG).
+    const res = await post({ token: testToken, openers: {}, skipAuthorIds: ['B', null, {}, ''] });
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.equal(json.summary.duplicates, 1, 'B saltado por registro local');
+    assert.equal(json.summary.sent, 4);
+    assert.equal(json.summary.results.length, 5);
+    assert.deepEqual(
+      json.summary.results.find((r) => r.authorId === 'B'),
+      { authorId: 'B', commentId: 'cB', status: 'duplicate' },
+    );
+    assert.ok(json.summary.results.every((r) => r.status === 'sent' || r.status === 'duplicate'));
+  });
+  await withBackfillServer(backfillRoutes(), async (base, _calls, testToken) => {
+    const res = await fetch(`${base}/instagram/backfill`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: testToken, openers: {}, skipAuthorIds: 'no-es-array' }),
+    });
+    assert.equal(res.status, 200, 'skipAuthorIds inválido no rompe la corrida');
+    const json = await res.json();
+    assert.equal(json.summary.sent, 5);
+    assert.equal(json.summary.duplicates, 0);
+  });
+});

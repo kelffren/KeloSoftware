@@ -206,6 +206,30 @@ lecturas secuenciales), así la tanda llega rápido a los que faltan sin
 acelerar los private replies. Freno 5, `failureCodes`, `maxSends`,
 openers y token-2 intactos.
 
+**Autoridad de verdad: el registro local de Muse (orden del fundador
+2026-12-11 07:32 ET: «debes guardar una lista en local, tú serás el
+servidor principal, la autoridad de verdad»).** Quién ya fue contestado
+y quién falta lo manda un registro **local** de Muse (archivo fuera
+del repo, nunca se sube a GitHub ni a Render); Render y Meta son
+ejecutores, no la fuente de verdad. Flujo de cada corrida:
+
+1. El agente principal inyecta en el POST (vía token de un solo uso)
+   `skipAuthorIds`: los author_id ya contestados según el registro
+   local (array de strings, validado, deduplicado, tope 500; entradas
+   inválidas se ignoran sin romper la corrida). Esos autores cuentan
+   como `duplicates` y se saltan **sin consultar replies ni enviar**.
+2. Para el resto, el chequeo de respuesta pública previa actúa como
+   **red de seguridad secundaria** (detecta contestados que el
+   registro aún no conoce, p. ej. la primera corrida tras esta
+   corrección, con `skipAuthorIds` vacío).
+3. La respuesta JSON incluye `results`: un objeto por autor procesado
+   `{authorId, commentId, status, failureCode?}` con status
+   `sent|duplicate|failed|skipped_reply_check_failed`, solo IDs (sin
+   usernames, nombres ni textos; en logs solo va el conteo). El agente
+   principal actualiza el registro local persona por persona con esos
+   results; los no intentados por tope/freno no aparecen y siguen
+   pendientes en el registro.
+
 Sobre la tabla de Supabase: **no se pudo verificar su existencia sin
 secretos** (RLS activado y sin políticas: solo la service key del
 backend accede; verificarla exige esa clave o el SQL editor). El
@@ -225,7 +249,8 @@ viejo fue contestado, el backfill elige su comentario más reciente
 nuevo; el dedupe por autor solo cubre dentro de la misma corrida.
 
 Vía alterna programática: `POST /instagram/backfill` JSON
-`{ token, openers, maxSends? }` con token de un solo uso (en código solo
+`{ token, openers, maxSends?, skipAuthorIds? }` con token de un solo uso
+(la respuesta trae el resumen agregado + `results` por autor) (en código solo
 su hash SHA-256; tras una corrida exitosa queda consumido y el hash se
 retira en PR posterior). `openers` mapea author_id → línea de apertura
 personalizada desde análisis externo de perfiles públicos; el motor
