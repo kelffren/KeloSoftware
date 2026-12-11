@@ -135,11 +135,18 @@ export function createProfile({ id, name, rng = Math.random, now = Date.now() } 
     mastery: {}, // rank -> {points, step, streak, contexts:{}, today:{day,contexts:{}}, correct, attempts}
     daily: {},   // 'YYYY-MM-DD' -> {earn:{fuente:n}, chests:n}
     chest: { lastAt: 0, pending: null },
-    stats: { chestsOpened: 0, forges: 0, forgeFails: 0, coliseoPlayed: 0, coliseoWon: 0, bossPlayed: 0, bossWins: 0, qtePlayed: 0, qteWon: 0, coopPlayed: 0, coopWon: 0, dungeonPlayed: 0, dungeonWon: 0, wordsProduced: 0, trades: 0, treeLevels: 0 },
+    stats: { chestsOpened: 0, forges: 0, forgeFails: 0, coliseoPlayed: 0, coliseoWon: 0, bossPlayed: 0, bossWins: 0, qtePlayed: 0, qteWon: 0, coopPlayed: 0, coopWon: 0, dungeonPlayed: 0, dungeonWon: 0, wordsProduced: 0, trades: 0, treeLevels: 0, expeditions: 0, expeditionsWon: 0, gemsDonated: 0, wordsDonated: 0, royaltyDonations: 0 },
     rewardsLedger: [], // ledger de recompensas (gancho motor económico Parte 2)
     // Fase 4 · economía de palabras (ver economy.mjs)
     wordUnits: {}, wordReserved: {}, goldReserved: 0,
     production: {}, tree: {}, econLedger: [], econDaily: {},
+    // Fase 5A · sociedad (ver society.mjs): clan, piedras preciosas,
+    // aportaciones, expedición en curso y realeza por temporadas.
+    clanId: null,
+    gems: { rubi: 0, zafiro: 0, esmeralda: 0 },
+    contributions: { gems: 0, words: 0, gold: 0, expeditions: 0 },
+    expedition: null,
+    royalty: { season: 0, points: 0, lifetimePoints: 0, title: null, mult: 1 },
     boss: null,       // batalla de jefe en curso (Fase 2, solo servidor)
     bossWins: {},     // unitId -> true (jefes de capítulo derrotados)
     qteShield: 0,     // escudo ganado en QTE de Coliseo/práctica
@@ -229,21 +236,26 @@ export function coliseoMods(profile) {
   let masteryBonus = Math.min(C.coliseo.masteryCap, masteryPoints * C.coliseo.masteryToBonus);
   // Fase 2: atributos permanentes desbloqueados en el tablero de maestría.
   let attributeBonus = Math.min(C.mastery.attributeCap, masteryAttributes(profile).total);
+  // Fase 5A: multiplicador nobiliario (título de la temporada), dentro del
+  // mismo techo total: la corona acompaña, el inglés manda.
+  let royaltyBonus = Math.min(C.royalty.coliseoCap,
+    Math.max(0, (profile.royalty?.mult || 1) - 1));
 
-  const raw = hpBonus + dmgBonus + defBonus + specialValue + masteryBonus + attributeBonus;
+  const raw = hpBonus + dmgBonus + defBonus + specialValue + masteryBonus + attributeBonus + royaltyBonus;
   const cap = C.coliseo.maxAdvantage;
   const scale = raw > cap ? cap / raw : 1;
   hpBonus *= scale; dmgBonus *= scale; defBonus *= scale;
-  specialValue *= scale; masteryBonus *= scale; attributeBonus *= scale;
+  specialValue *= scale; masteryBonus *= scale; attributeBonus *= scale; royaltyBonus *= scale;
 
   return {
-    hpMult: +(1 + hpBonus + masteryBonus / 2 + attributeBonus / 2).toFixed(4),
-    dmgMult: +(1 + dmgBonus + masteryBonus / 2 + attributeBonus / 2).toFixed(4),
+    hpMult: +(1 + hpBonus + masteryBonus / 2 + attributeBonus / 2 + royaltyBonus / 2).toFixed(4),
+    dmgMult: +(1 + dmgBonus + masteryBonus / 2 + attributeBonus / 2 + royaltyBonus / 2).toFixed(4),
     defMult: +(1 - defBonus).toFixed(4), // multiplicador del daño RECIBIDO
     special: t.bestSpecial
       ? { type: t.bestSpecial.type, value: +specialValue.toFixed(4) }
       : null,
-    advantage: +(hpBonus + dmgBonus + defBonus + specialValue + masteryBonus + attributeBonus).toFixed(4),
+    advantage: +(hpBonus + dmgBonus + defBonus + specialValue + masteryBonus + attributeBonus + royaltyBonus).toFixed(4),
+    royaltyBonus: +royaltyBonus.toFixed(4),
     attributeBonus: +attributeBonus.toFixed(4),
     score: t.score,
   };
@@ -747,6 +759,14 @@ export function profileView(profile) {
       treeLevels: Object.values(profile.tree || {}).reduce((a, n) => a + n, 0),
     },
     specialization: specialization(profile),
+    society: {
+      clanId: profile.clanId || null,
+      gems: { rubi: 0, zafiro: 0, esmeralda: 0, ...(profile.gems || {}) },
+      contributions: { gems: 0, words: 0, gold: 0, expeditions: 0, ...(profile.contributions || {}) },
+      royalty: profile.royalty
+        ? { points: profile.royalty.points || 0, title: profile.royalty.title || null, mult: profile.royalty.mult || 1 }
+        : { points: 0, title: null, mult: 1 },
+    },
     stats: { ...profile.stats },
   };
 }

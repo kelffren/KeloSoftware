@@ -162,5 +162,37 @@ maestría, realeza, clasificaciones, guerra preparada) y Parte 2 Economy.
   mercado vive en memoria y se reinicia con el servidor (`persistent:false`
   y aviso en UI).
 - Tests `tests/rpg-fase4.test.mjs` + DOM real Chromium 390×844.
-Pendiente: Fase 5 sociedad (clanes/edificios, realeza, clasificaciones,
-guerra preparada, invocaciones) y Parte 3 del blueprint por dictar.
+## Fase 5A · Sociedad: clanes, reliquias y realeza (2026-12-11)
+Parte 3 dictada (KELO World) + guía unificada del juego. Implementado:
+- Clanes: crear/invitar por código/unirse/salir/expulsar, chat privado
+  (polling), líder y rangos recluta→comandante (automáticos por
+  aportaciones + ascenso manual del líder), tesoro (oro/piedras/palabras),
+  historial, emblema. Poder del clan = maestría de inglés de TODOS sus
+  miembros + poder de las cinco reliquias (+ edificios activos).
+- Cinco reliquias (Espada/Casco/Armadura/Escudo/Botas) con tres caminos
+  independientes: rubí=nivel, zafiro=calidad, esmeralda=atributos; costes
+  progresivos configurables, máximo de esfuerzo colectivo.
+- Expediciones: elegir piedra, ejercicio de inglés acorde al nivel,
+  piedras al acertar (principiante contribuye desde el día uno), registro
+  de aportaciones por miembro; también suma maestría y producción F4.
+- Desarrollo del clan (niveles que exigen donaciones de palabras:
+  cantidad/variedad/dificultad crecientes, consumidas vía ledger F4) y
+  edificios con beneficios colectivos, coste y mantenimiento en palabras;
+  sin mantenimiento el beneficio se apaga sin destruir progreso.
+- Realeza por temporadas: donar oro (puntos directos) o palabras
+  (bonificación ×2 sobre cotización de referencia anti-manipulación F4;
+  base pequeña por banda sin referencia), títulos caballero→rey/reina con
+  multiplicador dentro del techo Coliseo +40%, reinicio periódico,
+  puntos intransferibles.
+- Seis clasificaciones independientes: PvP normal, Coliseo, maestría,
+  poder de equipamiento, realeza y clanes.
+- Ganchos 5B: capital protegida, honor, historial público (traiciones),
+  tesoro saqueable y territorios en el modelo; guerra/mapa aún no.
+- Motor `src/rpg/society.mjs`, rutas `/rpg-api/clan*|expedition*|royalty*|
+  rankings`; números en `config.society/royalty`. Migración
+  `supabase/migrations/20261211153000_rpg_society.sql`; sin aplicarla (y
+  las de perfiles/economía) sociedad en memoria declarada.
+- Tests `tests/rpg-fase5a.test.mjs` + DOM real Chromium 390×844.
+Pendiente: Fase 5B KELO World (mapa de territorios, guerra semanal
+asincrónica, alianzas/traiciones/rendición/saqueo/honor/vasallaje,
+KELO CHRONICLES) e invocaciones/Short preparados.
