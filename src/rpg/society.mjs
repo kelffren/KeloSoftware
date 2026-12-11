@@ -117,7 +117,7 @@ function memberRecord(profile, now) {
     manualRank: null,        // ascenso del líder (piso, no techo)
     joinedAt: now,
     masterySnapshot: +masteryPointsOf(profile).toFixed(2),
-    contributions: { gems: 0, words: 0, gold: 0, expeditions: 0 },
+    contributions: { gems: 0, words: 0, gold: 0, expeditions: 0, war: 0 },
   };
 }
 
@@ -126,7 +126,7 @@ export function contributionScore(contrib) {
   const w = S.contributionWeights;
   return Math.round(
     (contrib.gems || 0) * w.gems + (contrib.words || 0) * w.words
-    + (contrib.gold || 0) * w.gold + (contrib.expeditions || 0) * w.expeditions,
+    + (contrib.gold || 0) * w.gold + (contrib.expeditions || 0) * w.expeditions + (contrib.war || 0) * (w.war || 0),
   );
 }
 

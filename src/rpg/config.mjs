@@ -13,7 +13,7 @@
 // ============================================================================
 
 export const RPG_CONFIG = Object.freeze({
-  version: 5,
+  version: 6,
 
   // --- Equipamiento ---------------------------------------------------------
   slots: ['casco', 'armadura', 'espada', 'botas'],
@@ -403,7 +403,7 @@ export const RPG_CONFIG = Object.freeze({
     // Ascenso automático por aportaciones (piedras + palabras×2 + oro/10 +
     // expediciones×3). El líder también puede ascender a mano.
     rankThresholds: [0, 25, 100, 300, 800],
-    contributionWeights: { gems: 1, words: 2, gold: 0.1, expeditions: 3 },
+    contributionWeights: { gems: 1, words: 2, gold: 0.1, expeditions: 3, war: 2 },
     // Cinco reliquias del clan entero; tres caminos independientes.
     relics: {
       espada:   { name: 'Espada del Clan',   icon: '⚔️', stat: 'ataque',           statName: 'Ataque' },
@@ -484,6 +484,78 @@ export const RPG_CONFIG = Object.freeze({
     ],
     // El multiplicador nobiliario cuenta DENTRO del techo Coliseo +40%.
     coliseoCap: 0.06,
+  },
+
+  // --- KELO World: mapa, guerra de clanes y diplomacia (Fase 5B) ----------
+  // Parte 3 íntegra: mundo compartido persistente, guerra semanal
+  // asincrónica todos contra todos, capital protegida, saqueo del 10% de
+  // UN recurso, honor, vasallaje y KELO CHRONICLES por plantillas.
+  // Ninguna derrota borra progreso educativo: la guerra nunca toca
+  // maestría/árbol/equipo del jugador.
+  world: {
+    map: { cols: 8, rows: 6 },          // rejilla de territorios (móvil ok)
+    // Producción por hora de cada tipo de territorio (también offline,
+    // acumulada al consultar con tope de horas). Ej. blueprint: 10/3/1.
+    territoryKinds: {
+      capital:       { name: 'Capital',           icon: '🏰', hp: 20000, rates: { rubi: 2, zafiro: 1, esmeralda: 0, gold: 5 } },
+      mina_rubi:     { name: 'Mina de rubíes',    icon: '🔴', hp: 10000, rates: { rubi: 10, zafiro: 0, esmeralda: 0, gold: 0 } },
+      mina_zafiro:   { name: 'Mina de zafiros',   icon: '🔵', hp: 10000, rates: { rubi: 0, zafiro: 3, esmeralda: 0, gold: 0 } },
+      mina_esmeralda:{ name: 'Mina de esmeraldas',icon: '🟢', hp: 10000, rates: { rubi: 0, zafiro: 0, esmeralda: 1, gold: 0 } },
+      fortaleza:     { name: 'Fortaleza',         icon: '🧱', hp: 16000, rates: { rubi: 1, zafiro: 1, esmeralda: 0, gold: 3 } },
+      puerto:        { name: 'Puerto comercial',  icon: '⚓', hp: 8000,  rates: { rubi: 0, zafiro: 1, esmeralda: 0, gold: 12 } },
+      academia:      { name: 'Academia antigua',  icon: '📚', hp: 8000,  rates: { rubi: 1, zafiro: 0, esmeralda: 1, gold: 2 } },
+      llanura:       { name: 'Llanura fértil',    icon: '🌾', hp: 6000,  rates: { rubi: 1, zafiro: 0, esmeralda: 0, gold: 4 } },
+    },
+    productionCapHours: 48,             // tope de acumulación offline
+    storedCap: 500,                     // tope por recurso guardado en territorio
+    neutralHpFactor: 0.35,              // territorios sin dueño: más fáciles
+    conqueredHpFactor: 0.5,             // vida al cambiar de dueño
+    weekDays: 7,                        // guerra semanal asincrónica
+    weeklyHpRegen: 0.25,                // al cerrar semana, vida que se restaura
+    battle: {
+      baseDamage: 220,                  // daño por acierto (antes de reliquias)
+      defendRepair: 260,                // vida reparada por acierto defendiendo
+      maxPerDay: 30,                    // batallas de guerra por jugador/día
+      ttlMs: 10 * 60e3,
+      goldOnCorrect: 4,                 // recompensa individual por participar
+      contributionPerCorrect: 1,        // aportación de guerra (rangos)
+      heroicThreshold: 0.15,            // defender bajo este % = defensa heroica
+      heroicHonor: 25,
+      heroicGold: 100,                  // al tesoro del clan defensor
+    },
+    // Reliquias en guerra: cada punto de reliquia suma fracción (con techo).
+    relicWarBonusPerPoint: 0.0004,
+    relicWarBonusCap: 0.35,
+    loot: {
+      pct: 0.10,                        // 10% de UN recurso del tesoro
+      weeklyCapPct: 0.25,               // máx. saqueado a un clan por semana
+      claimWindowDays: 7,
+    },
+    // Tabla de consecuencias (blueprint Parte 3 §11).
+    consequences: {
+      surrender:   { loot: false, offensiveBlockHours: 24, productionCutHours: 24, productionCutFactor: 0.5, honor: -50, whiteFlagHours: 24 },
+      destruction: { loot: true,  offensiveBlockHours: 48, productionCutHours: 48, productionCutFactor: 0.5, honor: -100, whiteFlagHours: 0 },
+    },
+    honor: {
+      conquest: 30, defendWin: 20, treatyKept: 10, betrayal: -75,
+      allianceFormed: 5, vassalAccepted: 5, rebellion: -20,
+    },
+    diplomacy: {
+      types: ['alianza', 'coalicion', 'confederacion'],
+      typeNames: { alianza: 'Alianza', coalicion: 'Coalición', confederacion: 'Confederación' },
+      offerTtlDays: 7,
+      vassalDefaultPct: 0.15,           // % producción al señor
+      vassalMaxPct: 0.40,
+    },
+    // Preparativos de guerra: consumidor recurrente de palabras/piedras.
+    // La necesidad rota cada semana (banda de palabras distinta).
+    warPrep: {
+      wordUnitsPerBonus: 20,            // unidades donadas por +1% (con techo)
+      gemPerBonus: 10,
+      bonusCap: 0.20,
+      needBandByWeek: [0, 1, 2, 3, 4, 5, 6, 7], // banda NGSL pedida esa semana
+    },
+    chronicleCap: 200,
   },
 
   limits: {
