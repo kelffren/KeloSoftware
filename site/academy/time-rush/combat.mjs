@@ -21,7 +21,7 @@
 import {
   createCombatBattle, applyCombatAction, combatViewFor, combatBotAction,
   forceMechanic, LAB_MECHANICS,
-} from './combat-engine.mjs?v=combat4';
+} from './combat-engine.mjs?v=combat6';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -37,7 +37,7 @@ export const MECHANIC_LABELS = {
   OddOneOutCombat: '🕵️ Intruso',
   LanguageChainCombat: '🁢 Dominó',
   SentenceCorrectionCombat: '🩹 Corrige',
-  SentenceComboCombat: '🧱 Construye (Lab)',
+  SentenceComboCombat: '🧱 Construye (1 frase)',
   AudioMatchCombat: '🎧 Escucha',
   PowerClashCombat: '⚡ CHOQUE',
 };
@@ -90,7 +90,7 @@ function ensureSpeakIndex(content) {
   if (content) { speakIndex = buildSpeakIndex(content); return Promise.resolve(speakIndex); }
   if (speakIndex) return Promise.resolve(speakIndex);
   if (!speakIndexPromise && typeof fetch === 'function' && typeof window !== 'undefined') {
-    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat5', import.meta.url))
+    speakIndexPromise = fetch(new URL('./combat-content.json?v=combat6', import.meta.url))
       .then((r) => r.json())
       .then((data) => { speakIndex = buildSpeakIndex(data); return speakIndex; })
       .catch(() => { speakIndexPromise = null; return null; });
@@ -662,56 +662,127 @@ export function createCombatBoard(root, {
 }
 
 // ---------------------------------------------------------------------------
-// Combat Lab (desarrollo): ?combat-lab=1 — NO enlazado en la UI principal.
-// Motor local idéntico al del servidor, sin vídeos: barras de vida, eventos
-// a la vista y controles de daño/tarjetas. Sirve para probar cada mecánica
-// y la batalla completa sin depender de Render.
+// Combat Lab completo: ?combat-lab=1 — selector descubrible con TODAS las
+// mecánicas jugables una a una (orden del fundador 2026-12-11: «faltan más
+// mecánicas para el combatlab, te di 3»: las 3 oficiales son la base PvP,
+// el Lab además expone Choque + legacy fase 1/2). Selector con scroll;
+// la mecánica en juego no. Cada toque suena en inglés (regla PR #249).
 // ---------------------------------------------------------------------------
-export function mountCombatLab(root, { corpus, onEvent } = {}) {
+export const LAB_CATALOG = Object.freeze([
+  { group: '🥊 Combate completo', items: [
+    { id: '', name: '🥊 Combate completo', trains: 'rotación oficial', speak: 'Full combat',
+      desc: 'Las 3 base + Choque, igual que el PvP real.' },
+  ] },
+  { group: '⭐ Base oficial', items: [
+    { id: 'ContinuousMatchCombat', name: '♾️ Infinite Pairs', trains: 'asociar', speak: 'Infinite Pairs',
+      desc: 'Parejas EN↔ES sin parar: cada acierto renueva 2 tarjetas.' },
+    { id: 'ComboConstructorCombat', name: '🧱 Combo Constructor', trains: 'construir', speak: 'Combo Constructor',
+      desc: 'Dos frases a la vez con banco compartido; completa y remata.' },
+    { id: 'TranslationStrikeCombat', name: '⚡ Translation Strike', trains: 'traducir', speak: 'Translation Strike',
+      desc: 'Palabra en inglés grande: toca su significado y encadena golpes.' },
+  ] },
+  { group: '⚡ Evento especial', items: [
+    { id: 'PowerClashCombat', name: '⚡ Choque de Poderes', trains: 'asociar bajo presión', speak: 'Power Clash',
+      desc: 'Empuja el frente a golpes de parejas antes que el rival.' },
+  ] },
+  { group: '🧪 Laboratorio · mecánicas extra', items: [
+    { id: 'TargetEliminationCombat', name: '🎯 Objetivos', trains: 'reconocer', speak: 'Targets',
+      desc: 'Destruye solo las tarjetas de la categoría pedida.' },
+    { id: 'SwipeClassificationCombat', name: '👆 Clasifica', trains: 'clasificar', speak: 'Classify',
+      desc: 'Desliza o toca: idioma, tipo, tiempo verbal o categoría.' },
+    { id: 'PairValidationCombat', name: '❓ ¿Coinciden?', trains: 'verificar', speak: 'Do they match?',
+      desc: 'Decide si la pareja significa lo mismo o es trampa.' },
+    { id: 'OddOneOutCombat', name: '🕵️ Intruso', trains: 'discriminar', speak: 'Odd one out',
+      desc: 'Toca la que no pertenece al grupo: golpe crítico.' },
+    { id: 'LanguageChainCombat', name: '🁢 Dominó', trains: 'relacionar', speak: 'Domino chain',
+      desc: 'Sigue la cadena: cada eslabón pide el siguiente.' },
+    { id: 'SentenceCorrectionCombat', name: '🩹 Corrige', trains: 'corregir', speak: 'Fix the sentence',
+      desc: 'Encuentra la palabra con el error y elige la corrección.' },
+    { id: 'SentenceComboCombat', name: '🧱 Construye (1 frase)', trains: 'construir · variante', speak: 'Build one sentence',
+      desc: 'Variante de una sola oración del Combo Constructor.' },
+    { id: 'AudioMatchCombat', name: '🎧 Escucha', trains: 'escuchar', speak: 'Listen and match',
+      desc: 'Oye la palabra o frase real y toca su significado.' },
+  ] },
+]);
+const LAB_BY_ID = new Map(LAB_CATALOG.flatMap((g) => g.items.map((i) => [i.id, i])));
+
+export function mountCombatLab(root, { corpus, onEvent, initialMechanic = null } = {}) {
   root.innerHTML = `<div class="cb-lab">
-    <h2>🧪 Combat Lab <small>desarrollo · no es la experiencia del alumno</small></h2>
-    <div class="cb-lab-hp">
-      <label>Tú <b data-lab-myhp></b></label><div class="cb-hpbar"><i data-lab-mybar></i></div>
-      <label>Rival <b data-lab-rivalhp></b></label><div class="cb-hpbar rival"><i data-lab-rivalbar></i></div>
-    </div>
-    <div data-lab-board></div>
-    <div class="cb-lab-controls">
-      <label>Mecánica
-        <select data-lab-mechanic>
-          <option value="">Batalla completa (director)</option>
-          ${[...LAB_MECHANICS, 'PowerClashCombat'].map((m) => `<option value="${m}">${MECHANIC_LABELS[m]}</option>`).join('')}
-        </select>
-      </label>
-      <label>Daño pareja <input type="number" data-lab-damage value="30" min="5" max="300" step="5"></label>
-      <label>Tarjetas <input type="number" data-lab-cards value="12" min="8" max="12" step="2"></label>
-      <label>Vida <input type="number" data-lab-hp value="1000" min="100" max="5000" step="100"></label>
-      <label><input type="checkbox" data-lab-sound checked> Sonido</label>
+    <h2>🧪 Combat Lab <small>todas las mecánicas, una a una · toca y suena en inglés</small></h2>
+    <div class="cb-lab-toggles">
+      <label><input type="checkbox" data-lab-sound checked> 🔊 Sonido</label>
       <label><input type="checkbox" data-lab-bot checked> Rival ataca</label>
-      <button type="button" data-lab-restart>↻ Reiniciar</button>
     </div>
-    <p class="cb-lab-status" data-lab-status role="status"></p>
-    <ol class="cb-lab-events" data-lab-events aria-label="Eventos de combate"></ol>
+    <section data-lab-selector aria-label="Elige una mecánica">
+      ${LAB_CATALOG.map((g) => `<h3 class="cb-lab-group">${esc(g.group)}</h3>
+        <div class="cb-lab-grid">
+        ${g.items.map((i) => `<button type="button" class="cb-lab-card" data-lab-play="${esc(i.id)}">
+          <b>${esc(i.name)}</b>
+          <span class="cb-lab-trains">Entrena: ${esc(i.trains)}</span>
+          <span>${esc(i.desc)}</span>
+          <span class="cb-lab-go">▶ Jugar</span>
+        </button>`).join('')}
+        </div>`).join('')}
+    </section>
+    <section data-lab-playview hidden aria-label="Mecánica en juego">
+      <div class="cb-lab-playbar">
+        <button type="button" data-lab-back>← Mecánicas</button>
+        <b data-lab-title></b>
+        <button type="button" data-lab-restart>↻ Reiniciar</button>
+      </div>
+      <div class="cb-lab-hp">
+        <label>Tú <b data-lab-myhp></b></label><div class="cb-hpbar"><i data-lab-mybar></i></div>
+        <label>Rival <b data-lab-rivalhp></b></label><div class="cb-hpbar rival"><i data-lab-rivalbar></i></div>
+      </div>
+      <div data-lab-board></div>
+      <p class="cb-lab-status" data-lab-status role="status"></p>
+      <details class="cb-lab-details">
+        <summary>⚙️ Controles y eventos</summary>
+        <div class="cb-lab-controls">
+          <label>Daño pareja <input type="number" data-lab-damage value="30" min="5" max="300" step="5"></label>
+          <label>Tarjetas <input type="number" data-lab-cards value="12" min="8" max="12" step="2"></label>
+          <label>Vida <input type="number" data-lab-hp value="1000" min="100" max="5000" step="100"></label>
+          <button type="button" data-lab-apply>Aplicar y reiniciar</button>
+        </div>
+        <ol class="cb-lab-events" data-lab-events aria-label="Eventos de combate"></ol>
+      </details>
+    </section>
   </div>`;
 
   const $ = (sel) => root.querySelector(sel);
   let battle = null;
   let board = null;
   let botTimer = null;
+  let chosen = null; // id del catálogo en juego ('' = combate completo)
   let seed = Math.floor(Math.random() * 2 ** 31);
 
-  // Sin beeps: en el Lab suena la misma voz inglesa táctil que en PvP; el
-  // interruptor «Sonido» gobierna esa voz.
+  // Tocar una tarjeta del selector también suena en inglés (y desbloquea
+  // el audio iOS para la mecánica que entra).
+  function speakName(text) {
+    if (!$('[data-lab-sound]').checked) return;
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.95;
+      const en = (synth.getVoices() ?? []).filter((v) => /^en[-_]/i.test(v.lang));
+      u.voice = en.find((v) => /premium|enhanced|natural|samantha/i.test(v.name)) || en[0] || null;
+      synth.speak(u);
+    } catch { /* el tablero tiene su propio aviso si no hay voz */ }
+  }
 
   function paint() {
+    if (!battle || !board) return;
     const view = combatViewFor(battle, 'host');
     $('[data-lab-myhp]').textContent = `${view.you.hp}/${view.you.maxHp}`;
     $('[data-lab-rivalhp]').textContent = `${view.rival.hp}/${view.rival.maxHp}`;
     $('[data-lab-mybar]').style.width = `${(view.you.hp / view.you.maxHp) * 100}%`;
     $('[data-lab-rivalbar]').style.width = `${(view.rival.hp / view.rival.maxHp) * 100}%`;
     $('[data-lab-status]').textContent = battle.finished
-      ? (battle.winner === 'host' ? '🏆 ¡KO! Ganaste la batalla del Lab.'
-        : battle.winner === 'guest' ? '💥 KO: el rival te tumbó.' : 'Empate.')
-      : `${MECHANIC_LABELS[view.mechanic]} · bloque ${view.blockIndex + 1} · combo ×${view.you.combo}`;
+      ? (battle.winner === 'host' ? '🏆 ¡KO! Ganaste. Reinicia o vuelve a Mecánicas.'
+        : battle.winner === 'guest' ? '💥 KO: el rival te tumbó. Reinicia y revancha.' : 'Empate.')
+      : `${MECHANIC_LABELS[view.mechanic] ?? view.mechanic} · combo ×${view.you.combo} · daño hecho ${view.you.damageDealt}`;
     board.render(view);
   }
 
@@ -727,6 +798,7 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
   }
 
   function restart() {
+    if (chosen === null) return;
     clearTimeout(botTimer);
     seed = Math.floor(Math.random() * 2 ** 31);
     const cards = Math.max(8, Math.min(12, Number($('[data-lab-cards]').value) || 12));
@@ -739,10 +811,9 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
         targetCards: cards,
       },
     });
-    const forced = $('[data-lab-mechanic]').value;
-    if (forced) {
-      forceMechanic(battle, 'host', forced);
-      forceMechanic(battle, 'guest', forced);
+    if (chosen) {
+      forceMechanic(battle, 'host', chosen);
+      forceMechanic(battle, 'guest', chosen);
     }
     $('[data-lab-events]').innerHTML = '';
     board?.destroy();
@@ -769,9 +840,9 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
 
   function scheduleBot() {
     clearTimeout(botTimer);
-    if (!$('[data-lab-bot]').checked || battle.finished) return;
+    if (chosen === null || !$('[data-lab-bot]').checked || !battle || battle.finished) return;
     botTimer = setTimeout(() => {
-      if (battle.finished) return;
+      if (chosen === null || battle.finished) return;
       const action = combatBotAction(battle, 'guest', Math.random() < 0.65);
       if (action) {
         const result = applyCombatAction(battle, 'guest', action);
@@ -782,9 +853,40 @@ export function mountCombatLab(root, { corpus, onEvent } = {}) {
     }, 1400 + Math.random() * 1400);
   }
 
+  function play(id) {
+    if (!LAB_BY_ID.has(id)) return;
+    chosen = id;
+    $('[data-lab-title]').textContent = LAB_BY_ID.get(id).name;
+    $('[data-lab-selector]').hidden = true;
+    $('[data-lab-playview]').hidden = false;
+    root.scrollIntoView?.({ block: 'start' });
+    restart();
+  }
+
+  function back() {
+    chosen = null;
+    clearTimeout(botTimer);
+    board?.destroy(); board = null; battle = null;
+    $('[data-lab-playview]').hidden = true;
+    $('[data-lab-selector]').hidden = false;
+    root.scrollIntoView?.({ block: 'start' });
+  }
+
+  root.querySelectorAll('[data-lab-play]').forEach((el) => {
+    el.addEventListener('click', () => {
+      speakName(LAB_BY_ID.get(el.dataset.labPlay)?.speak ?? 'Play');
+      play(el.dataset.labPlay);
+    });
+  });
+  $('[data-lab-back]').addEventListener('click', back);
   $('[data-lab-restart]').addEventListener('click', restart);
-  $('[data-lab-mechanic]').addEventListener('change', restart);
-  restart();
-  scheduleBot();
-  return { restart, destroy: () => { clearTimeout(botTimer); board?.destroy(); } };
+  $('[data-lab-apply]').addEventListener('click', restart);
+  $('[data-lab-bot]').addEventListener('change', scheduleBot);
+
+  // Enlace directo: ?combat-lab=1&mechanic=AudioMatchCombat (o full).
+  if (initialMechanic !== null && initialMechanic !== undefined) {
+    play(initialMechanic === 'full' ? '' : initialMechanic);
+  }
+  return { restart, play, back,
+    destroy: () => { clearTimeout(botTimer); board?.destroy(); } };
 }

@@ -825,3 +825,9 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Comprador/valor/KPI: lector del libro gratuito (confianza editorial = más uniones a la comunidad y descargas completadas); coste $0, sin dependencias nuevas. Constitucional: libro y comunidad gratuitos, sin cambio de acceso/precio.
 - Prueba: `node --check` OK; Chromium 320/375/390/430/768/1440 pendiente + 390 disponible y nombre largo, capturas revisadas una a una con portada cargando; etiqueta del botón en dos líneas solo a 320px.
 - Próximo paso: merge, verificar Pages sirviendo editorial-1 y veredicto del fundador en iPhone.
+
+## 2026-12-11 — TimeRush Combat Lab completo (Muse)
+- Orden del fundador 06:02 ET: «faltan más mecánicas para el combatlab, te di 3». Auditoría: el Lab ya listaba 11 mecánicas + Choque, pero en un `<select>` enterrado bajo el tablero (indescubrible en iPhone) y 🎯 Objetivos forzado solo se agotaba sin renovar. Ahora selector por grupos con nombre/qué entrena/▶ Jugar: Combate completo, ⭐ Base oficial (3), ⚡ Choque, 🧪 legacy (Objetivos, Clasifica, ¿Coinciden?, Intruso, Dominó, Corrige, Construye 1 frase variante, Escucha); entrar/reiniciar/volver sin recargar, enlace directo `?combat-lab=1&mechanic=<id>`, todo toque suena en inglés.
+- Comprador/valor/KPI: fundador/alumnos que prueban mecánicas; coste $0 Pages; sin cambio de acceso/precio ni de rotación PvP/balance. Constitucional: Lab gratuito.
+- Prueba: DOM real Chromium 390×844 **80/80** (13 entradas: entrar, golpe con daño, sonido inglés por toque, reinicio, volver); suite relacionada **61/61** con `tests/pvp-combat-lab.test.mjs` nuevo (catálogo completo sin duplicar + 60 golpes en solitario por mecánica). Cache-bust `combat6`.
+- Ledger: `20261211-muse-timerush-combat-lab-completo-01`. Próximo: veredicto del fundador en iPhone; prototipo estrategia/impacto en PR separado.

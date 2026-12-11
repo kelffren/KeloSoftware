@@ -186,3 +186,23 @@ y su invitado WhatsApp; valor: batalla que enseña asociar/construir/
 traducir sin sentirse cuestionario; KPI: % batallas que llegan a
 Translation Strike, K.O. vs decisión por vida, errores por competencia.
 Coste $0 (polling Render existente).
+
+## Combat Lab completo (2026-12-11, orden del fundador 06:02 ET)
+
+«Faltan más mecánicas para el combatlab, te di 3»: las 3 oficiales son la
+base PvP, pero el Lab expone **todas** una a una. Selector descubrible en
+iPhone (scroll en el selector, no en la mecánica) con grupos: 🥊 Combate
+completo · ⭐ Base oficial (Infinite Pairs, Combo Constructor, Translation
+Strike) · ⚡ Choque de Poderes (evento especial) · 🧪 Laboratorio (🎯
+Objetivos, 👆 Clasifica, ❓ ¿Coinciden?, 🕵️ Intruso, 🁢 Dominó, 🩹 Corrige,
+🧱 Construye 1 frase —variante del Combo—, 🎧 Escucha). Cada tarjeta dice qué
+entrena y entra sin recargar; dentro: ← Mecánicas, ↻ Reiniciar, vida/combo/
+daño visibles, controles (daño/tarjetas/vida/sonido/rival) y eventos.
+Enlace directo por mecánica: `?combat-lab=1&mechanic=AudioMatchCombat`
+(o `mechanic=full`). Todo toque suena en inglés (regla PR #249), también las
+tarjetas del selector. Arreglo: 🎯 Objetivos forzado solo se agotaba tras el
+primer bloque; ahora renueva tablero. Catálogo en `LAB_CATALOG`
+(combat.mjs), pruebas `tests/pvp-combat-lab.test.mjs` + DOM real 390×844
+80/80 entrando a las 13 entradas. Cache-bust `combat6`. Sin tocar rotación
+PvP ni balance; el motor se actualizó en paridad site/src (Render no
+necesita despliegue para el Lab, que corre local en Pages).

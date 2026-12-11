@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-combat-lab-completo-01",
+  "seq": 1,
+  "time": "2026-12-11T11:03:51Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-combat-lab-completo-01",
+  "base": "9b8de9d5e1ce9332a7477ab36e4281fb1f04be8c",
+  "summary": "Combat Lab completo TimeRush: selector descubrible en iPhone con todas las mecanicas jugables una a una (3 oficiales base, Choque evento especial, legacy fase1/2, combate completo), cada una con golpe/sonido ingles por toque/reinicio/volver sin recargar. Auditoria: el Lab ya listaba 11+Choque en un select enterrado bajo el tablero; TargetElimination forzada sola se agotaba sin renovar. Orden fundador 2026-12-11 06:02 ET: faltan mas mecanicas para el combatlab, te di 3.",
+  "paths": [
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/combat-engine.mjs",
+    "src/pvp/combat-engine.mjs",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat-lab.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-combat-lab-completo-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-combat-v41-01",
+    "20261211-muse-timerush-combat-audio-01"
+  ],
+  "next": "Redisenar selector del Lab por grupos con nombre/que entrena/jugar, arreglar renovacion de Objetivos en solitario, DOM real 390x844 entrando a cada mecanica con toques+sonido, PR y merge si pasa; cliente Pages, sin tocar rotacion PvP ni balance."
+}

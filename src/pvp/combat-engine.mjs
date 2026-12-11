@@ -993,7 +993,11 @@ function startBlock(p, pools, cfg) {
   }
   p.mechanic = next;
   p.blockProgress = 0;
-  if (p.board && p._sequence.length === 1) return; // Lab: tablero continuo
+  // Lab (una sola mecánica): tablero continuo, salvo Objetivos agotado:
+  // al destruir todos los blancos entra un tablero nuevo (sin esto la
+  // mecánica forzada sola quedaba muerta tras el primer bloque).
+  if (p.board && p._sequence.length === 1
+    && !(p.board.kind === 'target' && p.board.targetsLeft <= 0)) return;
   if (p._savedBoards[next]) {
     p.board = p._savedBoards[next];
     delete p._savedBoards[next];
