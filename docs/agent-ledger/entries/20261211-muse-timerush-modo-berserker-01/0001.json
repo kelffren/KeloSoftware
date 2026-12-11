@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-modo-berserker-01",
+  "seq": 1,
+  "time": "2026-12-11T13:36:02Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-modo-berserker-01",
+  "base": "df9fa1f9883e23ab371a74e379dc42734aaf2499",
+  "summary": "Modo Berserker: gran juego unico por asaltos (90s, 4 asaltos) contra IA, preparado PvP autoritativo, sin sustituir rotacion oficial",
+  "paths": [
+    "site/academy/time-rush/",
+    "tests/pvp-berserker.test.mjs",
+    "docs/blueprints/TIMERUSH-MODO-BERSERKER.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-batalla-ventana-01/0001"
+  ],
+  "next": "Implementar motor+UI, balance, DOM real, PR y merge"
+}

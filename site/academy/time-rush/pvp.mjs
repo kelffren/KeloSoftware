@@ -755,6 +755,7 @@ function openOverlay() {
 }
 
 function closeOverlay() {
+  if (S.berserkerHandle) { S.berserkerHandle.destroy(); S.berserkerHandle = null; }
   stopLoops();
   stopBlink();
   if (S.stage) { S.stage.destroy(); S.stage = null; } // la pelea viva se apaga con el overlay
@@ -805,6 +806,10 @@ function shell(inner) {
 
 function show(html, screen, focusSel) {
   openOverlay();
+  if (S.berserkerHandle && screen !== 'berserker') {
+    S.berserkerHandle.destroy(); S.berserkerHandle = null;
+  }
+  S.overlay.classList.toggle('in-berserker', screen === 'berserker');
   S.screen = screen;
   // La batalla vive en una columna de 100dvh SIN scroll (ver pvp.css,
   // bloque «ARMONIZACIÓN»): el resto de pantallas sigue con scroll normal.
@@ -853,6 +858,8 @@ function screenHostForm() {
     <p class="pvp-lede">Crea una sala privada y comparte el enlace. Tu amigo entra y juega <b>sin registrarse</b>, sin descargar nada. Mismo examen para los dos: gana quien más inglés sepa.</p>
     <p class="pvp-rules">🎓 Gratis · sin apuestas · sin registro para tu amigo · solo inglés.</p>
     ${openSeries}${targetLine}
+    <button type="button" class="pvp-btn" data-act="berserker" style="background:linear-gradient(135deg,#9f1239,#e11d48);font-size:19px">🩸 MODO BERSERKER · 90s por asaltos (contra la IA)</button>
+    <p class="pvp-hint">El gran juego único: ♾️ parejas → 🧱 frases → ⚡ traducción → 🩸 asalto final ×2. Habilidades 🛡❤️💥🩸 con cooldown y ventana de 3 s. PvP real en camino.</p>
     <fieldset class="pvp-modepick">
       <legend class="pvp-label">Modalidad</legend>
       <label class="pvp-modecard">
@@ -2620,6 +2627,33 @@ async function reactAction(emoji, btn) {
   }
 }
 
+/**
+ * 🩸 Modo Berserker contra la IA (gran juego único por asaltos). Práctica
+ * por ahora: la rotación PvP oficial no cambia hasta la confirmación de
+ * emoción y el servidor autoritativo (ver blueprint TIMERUSH-MODO-BERSERKER).
+ */
+function screenBerserker() {
+  stopLoops();
+  show('<div class="pvp-card"><div data-berserker>Cargando la arena…</div></div>', 'berserker');
+  const speed = Number(new URLSearchParams(location.search).get('speed')) || 1;
+  Promise.all([
+    fetch('./combat-content.json?v=combat15').then((r) => r.json()),
+    import('./berserker.mjs?v=combat15'),
+  ]).then(([data, mod]) => {
+    const host = $('[data-berserker]');
+    if (!host) return;
+    S.berserkerHandle = mod.mountBerserker(host, {
+      corpus: data,
+      isSoundEnabled: () => !S.muted,
+      timeScale: Math.min(20, Math.max(1, speed)),
+      onExit: () => screenHostForm(),
+    });
+  }).catch(() => {
+    const host = $('[data-berserker]');
+    if (host) host.textContent = 'No se pudo cargar el Modo Berserker. Recarga la página.';
+  });
+}
+
 async function onClick(event) {
   const btn = event.target.closest('[data-act]');
   if (!btn) return;
@@ -2722,6 +2756,8 @@ async function onClick(event) {
       screenHostForm();
     } else if (act === 'create') {
       createRoom();
+    } else if (act === 'berserker') {
+      screenBerserker();
     } else if (act === 'practice-create') {
       createPractice();
     } else if (act === 'accept') {
@@ -2879,6 +2915,10 @@ function init() {
     if (['playing', 'suddendeath'].includes(S.view?.state)) { e.preventDefault(); e.returnValue = ''; }
   });
 
+  if (new URLSearchParams(location.search).get('berserker') === '1') {
+    screenBerserker();
+    return;
+  }
   if (new URLSearchParams(location.search).get('combat-lab') === '1') {
     openOverlay();
     show('<div class="pvp-card"><div data-combat-lab></div></div>', 'combat-lab');

@@ -59,6 +59,8 @@ export const STRATEGY_DEFAULTS = Object.freeze({
   chargeHitsToInterrupt: 2, // básicos para pararla; 💥/🩸 la paran de una
   exposedMs: 3200,
   abilityWindowMs: 3000,  // ⏱ ventana para activar una habilidad empezada
+  damageMult: 1,          // multiplicador de daño del jugador (asalto final ×2)
+  rivalDamageMult: 1,     // multiplicador de daño rival (asalto final ×2)
 });
 
 /** RNG determinista (mulberry32): misma semilla = misma batalla. */
@@ -210,9 +212,10 @@ export function applyStrategyHit(state, {
     energySpent = true; me.energy = 0;
   }
   // Techo por golpe: ni la mejor ventana borra media barra de un toque.
-  const cap = type === 'berserker' ? cfg.berserkerCap : finisher ? 170 : 115;
+  const mult = cfg.damageMult ?? 1;
+  const cap = (type === 'berserker' ? cfg.berserkerCap : finisher ? 170 : 115) * mult;
   const damage = Math.min(rival.hp, cap,
-    Math.max(1, Math.round(bd.damage * repeatFactor * energyMult * synergyMult)));
+    Math.max(1, Math.round(bd.damage * repeatFactor * energyMult * synergyMult * mult)));
   rival.hp -= damage; me.damageDealt += damage; me.hits++;
   me.combo++; me.bestCombo = Math.max(me.bestCombo, me.combo); me.lastHitAt = now;
   if (!energySpent) {
@@ -362,9 +365,9 @@ export function expireAbilityWindow(state, now = Date.now()) {
 
 function rivalStrike(state, now, big = false) {
   const cfg = state.config; const me = state.player; const rival = state.rival;
-  let damage = big
+  let damage = Math.round((big
     ? (state.chargeKind === 'berserker' ? cfg.chargeBerserkerDamage : cfg.chargeDamage)
-    : Math.round(16 + state.rng() * 14);
+    : 16 + state.rng() * 14) * (cfg.rivalDamageMult ?? cfg.damageMult ?? 1));
   if (big && state.chargeKind === 'berserker') {
     rival.hp = Math.max(1, rival.hp - berserkerCost(rival.hp, rival.maxHp, cfg));
   }

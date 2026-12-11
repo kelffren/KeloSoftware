@@ -1,0 +1,130 @@
+/* KELO Time Rush · MODO BERSERKER — pantalla limpia, sin scroll en iPhone.
+   Dos luchadores, una vida por jugador, carga rival, cooldowns, reloj y
+   tablero. El asalto final arde (bk-burning). */
+.pvp-overlay.in-berserker .pvp-help,
+.pvp-overlay.in-berserker .pvp-foot { display: none; }
+.pvp-overlay.in-berserker .pvp-shell { padding: 6px 10px 10px; }
+.pvp-overlay.in-berserker .pvp-card { padding: 8px; margin: 0; }
+.bk-game { position: relative; display: grid; gap: 6px; color: #1c2430;
+  font-family: inherit; }
+.bk-roundbanner { position: absolute; inset: 38% 4% auto; z-index: 5;
+  text-align: center; font-size: clamp(22px, 7vw, 34px); font-weight: 900;
+  letter-spacing: .02em; color: #fff; background: rgba(20, 8, 8, .82);
+  border: 2px solid #e11d48; border-radius: 16px; padding: 14px 8px;
+  pointer-events: none; animation: bk-banner-in .25s ease-out; }
+@keyframes bk-banner-in { from { transform: scale(.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; } }
+.bk-top { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px;
+  align-items: start; }
+.bk-fighter { display: flex; gap: 6px; align-items: center; position: relative; }
+.bk-rival { justify-content: flex-end; }
+.bk-face { font-size: 34px; line-height: 1; }
+.bk-bars { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.bk-bars label { font-size: 13px; font-weight: 700; }
+.bk-hpbar, .bk-guardbar, .bk-shieldbar, .bk-chargebar, .bk-windowbar {
+  position: relative; height: 12px; border-radius: 999px;
+  background: #e5e0d5; overflow: hidden; }
+.bk-hpbar i, .bk-guardbar i, .bk-shieldbar i, .bk-chargebar i,
+.bk-windowbar i { position: absolute; inset: 0 auto 0 0; width: 100%;
+  border-radius: 999px; transition: width .25s ease; }
+.bk-hpbar i { background: #16a34a; }
+.bk-hpbar.rival i { background: #dc2626; }
+.bk-hpbar i.bk-ghost { background: #fca5a5; transition: width .6s ease; }
+.bk-guardbar { height: 6px; } .bk-guardbar i { background: #64748b; }
+.bk-shieldbar { height: 6px; } .bk-shieldbar i { background: #2563eb; }
+.bk-bars small { font-size: 11px; font-weight: 800; color: #2563eb;
+  min-height: 13px; }
+.bk-clockbox { text-align: center; display: grid; }
+.bk-clockbox b { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.bk-clockbox small { font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.bk-charge { display: flex; align-items: center; gap: 5px; }
+.bk-chargebar { flex: 1; height: 9px; }
+.bk-chargebar i { width: 0; background: #f59e0b; }
+.bk-charge.is-charging .bk-chargebar i { animation: bk-pulse .8s infinite alternate; }
+@keyframes bk-pulse { from { filter: brightness(1); } to { filter: brightness(1.45); } }
+.bk-charge b { font-size: 11px; min-width: 58px; }
+.bk-charge.is-charging b { color: #dc2626; }
+.bk-charge.is-exposed b { color: #b45309; }
+.bk-cooldowns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.bk-cdlabel { font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .05em; opacity: .65; }
+.bk-cd { display: inline-flex; gap: 3px; align-items: center; padding: 2px 8px;
+  border-radius: 999px; border: 1.5px solid #d6cfc0; background: #fffdf7;
+  font-size: 14px; opacity: .45; }
+.bk-cd small { font-size: 10px; font-weight: 700; }
+.bk-cd-ready { opacity: 1; border-color: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, .25); }
+.bk-banner { min-height: 20px; margin: 0; font-weight: 800; font-size: 15px;
+  text-align: center; }
+.bk-window { display: flex; gap: 6px; align-items: center; }
+.bk-windowbar { flex: 1; height: 10px; }
+.bk-window.is-urgent { animation: bk-pulse .25s infinite alternate; }
+.bk-goal { margin: 0; font-weight: 700; font-size: 14px; text-align: center; }
+.bk-grid { display: grid; gap: 7px; }
+.bk-pairs { grid-template-columns: repeat(3, 1fr); }
+.bk-bank { grid-template-columns: repeat(4, 1fr); }
+.bk-options { grid-template-columns: repeat(2, 1fr); }
+.bk-card { position: relative; min-height: 54px; padding: 8px 4px;
+  border-radius: 14px; border: 2px solid #ddd3bf; background: #fffdf7;
+  font-size: 16px; font-weight: 700; color: inherit; cursor: pointer;
+  overflow-wrap: anywhere; line-height: 1.15; touch-action: manipulation; }
+.bk-card:active { transform: scale(.96); }
+.bk-tile { min-height: 44px; font-size: 15px; }
+.bk-selected { transform: scale(1.06); box-shadow: 0 0 0 3px #1c2430,
+  0 6px 14px rgba(0, 0, 0, .18); z-index: 1; }
+.bk-wrong { opacity: .35; text-decoration: line-through; }
+.bk-mark { position: absolute; top: 2px; left: 5px; font-size: 15px; }
+.bk-ability-shield { border-color: #2563eb; background: #eff6ff; }
+.bk-ability-heal { border-color: #16a34a; background: #f0fdf4; }
+.bk-ability-crit { border-color: #dc2626; background: #fef2f2; }
+.bk-ability-berserker { border-color: #9f1239; background: #fff1f2;
+  box-shadow: inset 0 0 0 1px #e11d48; }
+.bk-missions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.bk-mission { position: relative; display: grid; gap: 3px; text-align: left;
+  padding: 8px 10px; border-radius: 14px; border: 2px solid #ddd3bf;
+  background: #fffdf7; color: inherit; cursor: pointer;
+  touch-action: manipulation; }
+.bk-mission b { font-size: 15px; }
+.bk-mission small { font-size: 11px; font-weight: 800; opacity: .7; }
+.bk-slots { font-size: 14px; font-weight: 700; }
+.bk-slot { opacity: .45; } .bk-slot-done { opacity: 1; color: #15803d; }
+.bk-trans { text-align: center; display: grid; gap: 2px; justify-items: center; }
+.bk-trans-word { position: relative; font-size: 30px; font-weight: 900;
+  padding: 8px 22px; border-radius: 16px; border: 2px solid #ddd3bf;
+  background: #fffdf7; color: inherit; cursor: pointer;
+  touch-action: manipulation; }
+.bk-phonetic { font-size: 14px; opacity: .7; font-weight: 700; }
+.bk-explain { min-height: 20px; margin: 0; font-size: 14px; font-weight: 700;
+  text-align: center; }
+.bk-damage { position: absolute; right: 6px; top: -6px; font-size: 20px;
+  color: #dc2626; opacity: 0; pointer-events: none; }
+.bk-damage.bk-pop { animation: bk-pop .7s ease-out; }
+.bk-damage.bk-tier3 { font-size: 30px; }
+@keyframes bk-pop { 0% { opacity: 0; transform: translateY(6px) scale(.8); }
+  25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px) scale(1.1); } }
+.bk-shake1 { animation: bk-shake .25s; }
+.bk-shake2 { animation: bk-shake .35s; }
+.bk-shake3 { animation: bk-shake .45s; }
+@keyframes bk-shake { 0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.bk-game.bk-invulnerable { box-shadow: inset 0 0 0 3px #2563eb,
+  inset 0 0 26px rgba(37, 99, 235, .35); border-radius: 18px; padding: 6px; }
+.bk-game.bk-burning { box-shadow: inset 0 0 0 3px #e11d48,
+  inset 0 0 34px rgba(225, 29, 72, .45); border-radius: 18px; padding: 6px;
+  animation: bk-burn 1s infinite alternate; }
+@keyframes bk-burn { from { filter: saturate(1); } to { filter: saturate(1.35); } }
+.bk-result { text-align: center; display: grid; gap: 8px; justify-items: center;
+  padding: 12px 4px; }
+.bk-result-face { font-size: 52px; margin: 0; }
+.bk-result h3 { margin: 0; font-size: 24px; }
+.bk-result p { margin: 0; font-weight: 700; }
+.bk-btn { min-height: 50px; padding: 10px 26px; border-radius: 999px;
+  border: 0; background: #e11d48; color: #fff; font-size: 17px;
+  font-weight: 900; cursor: pointer; touch-action: manipulation; }
+.bk-btn-ghost { background: transparent; color: inherit;
+  border: 2px solid #ddd3bf; }
+@media (max-height: 700px) {
+  .bk-card { min-height: 46px; font-size: 15px; }
+  .bk-face { font-size: 26px; }
+  .bk-clockbox b { font-size: 26px; }
+}
