@@ -1,112 +1,116 @@
-/* KELO Time Rush · Chat panel */
+/* KELO Time Rush · Chat panel v2 */
 .tr-chat {
   position: fixed;
   bottom: 12px;
   right: 12px;
-  width: 320px;
-  max-height: 420px;
-  background: rgba(20, 20, 22, 0.92);
+  width: 340px;
+  max-height: 480px;
+  background: rgba(18, 18, 20, 0.94);
   color: #f5f5f7;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
   font-size: 13px;
   z-index: 1000;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  font-family: system-ui, -apple-system, sans-serif;
 }
-.tr-chat.minimized {
-  max-height: 36px;
-  overflow: hidden;
-}
+.tr-chat.minimized { max-height: 38px; overflow: hidden; }
 .tr-chat-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 10px;
-  background: linear-gradient(90deg, #1a1a1c, #2a2a2e);
-  border-radius: 12px 12px 0 0;
-  cursor: move;
+  padding: 7px 12px;
+  background: linear-gradient(90deg, #141416, #222226);
+  border-radius: 14px 14px 0 0;
+  user-select: none;
 }
-.tr-chat-title {
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #d4af37;
-}
+.tr-chat-title { font-weight: 700; letter-spacing: 0.6px; color: #d4af37; font-size: 12px; }
 .tr-chat-toggle {
-  background: none;
-  border: none;
-  color: #aaa;
-  font-size: 18px;
-  cursor: pointer;
+  background: none; border: none; color: #aaa; font-size: 18px; cursor: pointer; padding: 0 4px;
 }
 .tr-chat-tabs {
   display: flex;
   flex-wrap: wrap;
-  border-bottom: 1px solid #333;
-  background: #111;
+  border-bottom: 1px solid #2a2a2e;
+  background: #0e0e10;
 }
 .tr-chat-tabs button {
   flex: 1 1 30%;
-  padding: 6px 2px;
+  padding: 7px 3px;
   background: none;
   border: none;
-  color: #999;
+  color: #888;
   font-size: 11px;
   cursor: pointer;
   border-bottom: 2px solid transparent;
+  position: relative;
 }
 .tr-chat-tabs button.on {
   color: #d4af37;
   border-bottom-color: #d4af37;
+}
+.tr-chat-tabs .badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  background: #c0392b;
+  color: white;
+  border-radius: 8px;
+  font-size: 9px;
+  padding: 1px 4px;
+  min-width: 14px;
+  text-align: center;
 }
 .tr-chat-body {
   flex: 1;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: 180px;
-  max-height: 280px;
+  min-height: 200px;
+  max-height: 320px;
 }
 .tr-chat-pane {
   flex: 1;
   overflow-y: auto;
-  padding: 8px;
+  padding: 8px 10px;
 }
 .tr-chat-msg {
-  margin-bottom: 6px;
-  line-height: 1.3;
+  margin-bottom: 7px;
+  line-height: 1.35;
+  word-break: break-word;
 }
+.tr-chat-msg.system { opacity: 0.7; font-style: italic; }
 .tr-chat-user {
   color: #d4af37;
   font-weight: 600;
   cursor: pointer;
 }
-.tr-chat-user:hover {
-  text-decoration: underline;
-}
+.tr-chat-user:hover { text-decoration: underline; }
+.tr-chat-msg small { color: #666; margin-left: 4px; font-size: 10px; }
 .tr-chat-input {
   display: flex;
-  border-top: 1px solid #333;
-  padding: 6px;
+  border-top: 1px solid #2a2a2e;
+  padding: 7px;
+  gap: 6px;
 }
 .tr-chat-input input {
   flex: 1;
-  background: #1c1c1e;
-  border: 1px solid #444;
+  background: #1a1a1c;
+  border: 1px solid #3a3a3e;
   color: #fff;
-  border-radius: 6px;
-  padding: 6px 8px;
+  border-radius: 7px;
+  padding: 7px 9px;
   font-size: 13px;
 }
 .tr-chat-input button {
-  margin-left: 6px;
   background: #d4af37;
-  color: #000;
+  color: #111;
   border: none;
-  border-radius: 6px;
-  padding: 6px 10px;
+  border-radius: 7px;
+  padding: 7px 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -117,7 +121,8 @@
   border-radius: 8px;
   padding: 4px 0;
   z-index: 2000;
-  min-width: 140px;
+  min-width: 150px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
 }
 .tr-context button {
   display: block;
@@ -126,27 +131,52 @@
   background: none;
   border: none;
   color: #f5f5f7;
-  padding: 6px 12px;
+  padding: 7px 14px;
   cursor: pointer;
   font-size: 12px;
 }
-.tr-context button:hover {
-  background: rgba(212,175,55,0.15);
-}
-.tr-trade-window {
-  padding: 8px;
-}
-.tr-trade-sides {
-  display: flex;
-  gap: 10px;
-}
-.tr-trade-sides > div {
+.tr-context button:hover { background: rgba(212,175,55,0.18); }
+.tr-trade-window { padding: 8px; }
+.trade-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.tr-trade-sides { display: flex; gap: 8px; }
+.tr-trade-sides .side {
   flex: 1;
-  background: #1a1a1c;
-  padding: 6px;
-  border-radius: 6px;
+  background: #151517;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #2a2a2e;
 }
-.tr-market-item {
-  padding: 4px 0;
-  border-bottom: 1px solid #333;
+.item-list { list-style: none; padding: 0; margin: 6px 0; font-size: 12px; }
+.item-list li { margin: 3px 0; }
+.trade-log { margin-top: 8px; font-size: 11px; color: #888; max-height: 60px; overflow: auto; }
+.market-list { max-height: 220px; overflow-y: auto; }
+.market-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #2a2a2e;
+  font-size: 12px;
+}
+.market-item button {
+  background: #d4af37;
+  color: #111;
+  border: none;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.market-form { display: flex; gap: 4px; margin-top: 8px; }
+.market-form input { flex: 1; background: #1a1a1c; border: 1px solid #333; color: #fff; border-radius: 5px; padding: 5px; }
+.market-form button { background: #d4af37; color: #111; border: none; border-radius: 5px; padding: 5px 8px; }
+.member-list { font-size: 11px; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #2a2a2e; }
+.member-list ul { margin: 4px 0 0; padding-left: 16px; }
+.private-list ul { list-style: none; padding: 0; }
+.private-list li { padding: 5px 0; cursor: pointer; border-bottom: 1px solid #222; }
+.private-list li:hover { color: #d4af37; }
+.empty { color: #666; font-size: 12px; text-align: center; margin: 12px 0; }
+.primary { background: #d4af37; color: #111; border: none; border-radius: 6px; padding: 6px 12px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+@media (max-width: 480px) {
+  .tr-chat { width: calc(100% - 16px); right: 8px; bottom: 8px; }
 }
