@@ -230,16 +230,14 @@ ejecutores, no la fuente de verdad. Flujo de cada corrida:
    results; los no intentados por tope/freno no aparecen y siguen
    pendientes en el registro.
 
-Sobre la tabla de Supabase: **no se pudo verificar su existencia sin
-secretos** (RLS activado y sin políticas: solo la service key del
-backend accede; verificarla exige esa clave o el SQL editor). El
-dedupe persistente por claims **depende de esa tabla**
-(`docs/sql/kelo_instagram_gate.sql`, paso 10 del setup) y de las env
-vars de Supabase en Render; mientras no se confirme, la respuesta
-pública propia es el respaldo anti-duplicado del backfill. Revisar en
-logs de Render si aparece `[instagram-gate] dedupe en memoria` tras
-arrancar: si aparece, la tabla/env no está operativa. No se crean
-tablas ni se cambian env vars sin orden del fundador.
+Sobre la tabla de Supabase: **confirmado en logs de Render
+(2026-12-11) que NO existe**: `[instagram-gate] dedupe en memoria
+(Supabase no disponible): HTTP 404`. El dedupe persistente por claims
+depende de esa tabla (`docs/sql/kelo_instagram_gate.sql`, paso 10 del
+setup) y de las env vars de Supabase en Render; mientras no se cree,
+los claims viven en memoria del proceso y la respuesta pública propia
++ el registro local son el anti-duplicado real del backfill. No se
+crean tablas ni se cambian env vars sin orden del fundador.
 
 Límite honesto del marcador: si el fundador respondió públicamente a
 mano a un comentario sin que saliera DM, el backfill lo saltará como ya
@@ -248,11 +246,73 @@ viejo fue contestado, el backfill elige su comentario más reciente
 (sin respuesta propia) y podría mandarle un segundo DM a ese comentario
 nuevo; el dedupe por autor solo cubre dentro de la misma corrida.
 
+**Corrida real y v4 asíncrona (2026-12-11 07:38–07:43 ET):** con
+PR #262 desplegado (main `5a79564`) se disparó el backfill con
+token-2 + openers + `skipAuthorIds` vacío. La corrida **completó en
+Render** (resumen recuperado de logs 07:43:30):
+`{"mediaScanned":7,"commentsScanned":99,"candidates":93,
+"uniqueAuthors":84,"sent":37,"publicReplies":37,"duplicates":44,
+"authorDuplicates":9,"failed":3,"failureCodes":{"4":2,"-1":1},
+"stoppedEarly":false,"replyCheckErrors":0,"errors":0,"remaining":0,
+"results":84}`. Los 2 fallos código `4` («Application request limit
+reached») llegaron al final (07:43:23/27) y el `-1` fue un comentario
+que ya tenía respuesta privada. Problema: el POST era **síncrono**,
+tardó ~5 min y la conexión del agente principal se cortó a los 270 s
+(probablemente timeout del proxy de Render); el servidor terminó
+igual pero los `results` por persona se perdieron con el corte y el
+registro local quedó sin poblar por persona (quedan ~2 pendientes por
+rate limit).
+
+Corrección v4 (este cambio):
+
+1. **Corrida asíncrona con resultados recuperables.** `POST
+   /instagram/backfill` (JSON con token, o formulario del fundador
+   con su frase) acepta el job y responde al instante: JSON → `202
+   {ok:true, jobId, status:"running", statusUrl}`; formulario → página
+   «⏳ Backfill en curso» con formulario de estado. Una corrida a la
+   vez: si ya corre, `409` **antes** de reclamar el token (no se
+   quema el token de un solo uso en un disparo rechazado).
+2. **Estado consultable.** `GET /instagram/backfill/status?jobId=...`
+   devuelve `{ok, jobId, status: running|done|error, startedAt,
+   finishedAt, summary?, error?}`; mientras corre, `summary` es el
+   progreso parcial (foto tras cada autor procesado) y al terminar es
+   el resumen completo con `results` por autor. Auth por **header**,
+   nunca en la URL (los secretos no quedan en logs de acceso):
+   `x-kelo-backfill-token: <token de un solo uso>` o
+   `x-kelo-verify-token: <frase del fundador>`. `POST
+   /instagram/backfill/status` acepta lo mismo en el body
+   (`{token|verify_token, jobId}`), que es lo que usa el formulario
+   del fundador. Solo se guarda el **último** job, en memoria del
+   proceso: `jobId` ajeno → `404`; si Render reinicia, el job se
+   pierde y el registro local + el chequeo de respuestas públicas
+   reconstruyen el estado en la siguiente corrida. Fallos de auth del
+   status limitados (20/10 min).
+3. **Freno inmediato por rate limit.** Si un private reply (o la
+   respuesta pública, o la lectura de replies) falla con código Meta
+   `4`/`613` o status `429`, la corrida se detiene ahí mismo
+   (`stoppedEarly:true`, `stoppedReason:"rate_limit"`, `remaining`
+   recalculado con los no intentados), sin gastar los 5 fallos del
+   freno general contra el límite. El freno de 5 seguidos sigue para
+   el resto de fallos (`stoppedReason:"consecutive_failures"`).
+   Además `graph()` ya no reintenta ante 429/4/613 (solo ante 5xx):
+   insistir contra el límite quema cuota de la app.
+4. **Token-3 nuevo.** El token-2 se consumió en la corrida de las
+   07:43 (sent 37); su hash se reemplazó en código y queda rechazado
+   también para status. Consumo con el modelo asíncrono: el token se
+   **reclama al aceptar el job**; si el job termina con `sent>0` queda
+   consumido, si `sent:0` con errores/fallos (o el job explota) se
+   libera para reintentar. Consultar el status con el mismo token
+   sigue funcionando tras consumirse (el status verifica el hash, no
+   el claim): es la llave para recuperar los `results` del job que
+   disparó. Ritmo 3 s, `skipAuthorIds`, `results`, chequeo de
+   respuestas públicas, `failureCodes`, `maxSends` y openers intactos.
+
 Vía alterna programática: `POST /instagram/backfill` JSON
 `{ token, openers, maxSends?, skipAuthorIds? }` con token de un solo uso
-(la respuesta trae el resumen agregado + `results` por autor) (en código solo
-su hash SHA-256; tras una corrida exitosa queda consumido y el hash se
-retira en PR posterior). `openers` mapea author_id → línea de apertura
+(responde `202 {jobId}`; el resumen agregado + `results` por autor se
+recuperan en `GET /instagram/backfill/status?jobId=...` con header
+`x-kelo-backfill-token`) (en código solo su hash SHA-256; tras una
+corrida con envíos queda consumido y el hash se retira en PR posterior). `openers` mapea author_id → línea de apertura
 personalizada desde análisis externo de perfiles públicos; el motor
 valida longitud y descarta cualquier opener con URL (usa plantilla),
 añade siempre saludo + instrucción de seguir + botones, y los openers
@@ -282,8 +342,10 @@ disco ni logs.
   en el DM y el chequeo al tocar «Ya te sigo».
 - Firma `X-Hub-Signature-256` validada con el app secret; firma inválida
   = 403. Dedupe por comment/message ID contra reintentos de Meta (36 h).
-- Límite Meta: 750 private replies/hora por cuenta. El motor reintenta
-  envíos ante 429/5xx con backoff corto (2 s, 10 s, 30 s); en un pico
+- Límite Meta: 750 private replies/hora por cuenta, más el límite de
+  aplicación (código 4). El motor reintenta envíos solo ante 5xx con
+  backoff corto (2 s, 10 s, 30 s); ante rate limit (429/4/613) no
+  reintenta y el backfill detiene la corrida de inmediato. En un pico
   viral sostenido por encima del límite, los excedentes pueden perderse
   (no hay cola persistente todavía).
 - **Fail-closed:** si Meta no devuelve el follow, no se manda el link; se
