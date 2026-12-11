@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "seq": 1,
+  "task": "20261211-muse-library-editorial3-latido-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "time": "2026-12-11T11:33:16Z",
+  "previous": null,
+  "branch": "agent/muse/library-editorial3-latido-01",
+  "base": "e03d87de82d5a38baaa7811a8450be945c199778",
+  "summary": "Precisión del fundador 06:32 ET «latido»: el marcado de «Descargar mi libro» al volver de WhatsApp es un latido de corazón en bucle (doble golpe tum-tum con pausa, ciclo ~1.8s, escala 1.03/1.02, sombra verde suave sin neón), no un pulso único. Excepción ordenada por él a no-animaciones-infinitas solo para este botón en estado disponible; se detiene al tocar/iniciar descarga y con prefers-reduced-motion queda el marcado estático. Marcador editorial-3 e import ?v=editorial3",
+  "paths": [
+    "site/kelobiblioteca/entrega.mjs",
+    "site/kelobiblioteca/index.html",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-library-editorial2-01/0002"
+  ],
+  "next": "Implementar latido, QA captura 390 disponible, PR, merge, blobs y Pages editorial-3"
+}
