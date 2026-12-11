@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-combat-lab-completo-01",
+  "seq": 2,
+  "time": "2026-12-11T11:09:05Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": 1,
+  "branch": "agent/muse/timerush-combat-lab-completo-01",
+  "base": "9b8de9d5e1ce9332a7477ab36e4281fb1f04be8c",
+  "summary": "Combat Lab completo publicado PR #251 merge 24c046b, Pages combat6 verificado: selector por grupos con 13 entradas (completo, 3 base oficial, Choque, 8 legacy), entrar/reiniciar/volver sin recargar, enlace directo por mecanica, Objetivos renueva tablero en solitario. DOM real 390x844 80/80, suite 61/61, blobs 9/9 sin reversiones.",
+  "paths": [
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "tests/pvp-combat-lab.test.mjs"
+  ],
+  "changes": [
+    "PR #251 merge 24c046b"
+  ],
+  "undone": [],
+  "tests": [
+    "DOM 80/80",
+    "suite 61/61"
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-estrategia-impacto-01"
+  ],
+  "next": "Veredicto fundador iPhone; prototipo estrategia en PR separado."
+}
