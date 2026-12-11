@@ -292,7 +292,7 @@ test('servidor: tiempo agotado decide por vida; revancha conserva combate', () =
 test('servidor: battle y race intactos; capacidades anuncian combat v3 (V4.1)', () => {
   const engine = createPvpEngine({ corpus, rnd: () => 0.5 });
   assert.equal(engine.capabilities().combat, 3);
-  assert.deepEqual(engine.capabilities().modes, ['battle', 'race', 'combat']);
+  assert.deepEqual(engine.capabilities().modes, ['battle', 'race', 'combat', 'coliseo']); // + Coliseo RPG fase 1
   const classic = engine.createRoom('Ana', { mode: 'battle' });
   assert.equal(classic.mode, 'battle');
   assert.throws(() => engine.createRoom('Ana', { mode: 'inventado' }), /Modalidad no válida/);

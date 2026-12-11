@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-rpg-fase1-01",
+  "seq": 2,
+  "time": "2026-12-11T17:59:11Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "588c7fa2d95fa48bd616ee634938f11dab9f9fbf4c419b2d0e716b150aca159c",
+  "branch": "agent/muse/timerush-rpg-fase1-01",
+  "base": "4a75a496a9039cf02c040e184083092ce38874d0",
+  "summary": "Fase 1 RPG entregada en PR #281 sin mergear (veredicto del fundador antes de merge/deploy): perfil servidor, inventario 4x6 solo jugando, cofres KeloLingo con ejercicio, forja 3 piedras, oro/tienda de piedras/corona base, Equipment Score 9 auras, Coliseo 1v1 sobre V4.1 con techo +40%, Zona de Maestría adaptativa 721 palabras anti-farmeo.",
+  "paths": [
+    "src/rpg/config.mjs",
+    "src/rpg/engine.mjs",
+    "src/rpg/http.mjs",
+    "src/rpg/words.json",
+    "site/rpg/index.html",
+    "site/rpg/rpg.mjs",
+    "site/rpg/rpg.css",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "src/pvp/combat-engine.mjs",
+    "site/academy/time-rush/combat-engine.mjs",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "site/lingo/main.mjs",
+    "site/lingo/index.html",
+    "site/lingo/rpg-chest.mjs",
+    "server.mjs",
+    "tests/rpg.test.mjs",
+    "tests/pvp-combat.test.mjs",
+    "scripts/build-rpg-words.mjs",
+    "supabase/migrations/20261211124500_rpg_profiles.sql",
+    "docs/blueprints/TIMERUSH-RPG-KELO-LINGO.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-rpg-fase1-01/"
+  ],
+  "changes": [
+    "commit de archivos 7c1f9e2",
+    "PR #281 (borrador, sin mergear)",
+    "desviaciones declaradas: kit común inicial de onboarding; identidad RPG con token propio (no hay cuenta de alumno en los juegos actuales); persistencia real requiere aplicar migración Supabase, sin ella persistent:false en memoria; realeza solo donación registrada, sin título/multiplicador; ventaja inicial del kit ~+11% dentro del techo"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/rpg.test.mjs",
+      "result": "PASS",
+      "evidence": "18/18 forja/probabilidades/techo Coliseo/score-aura/cofres/adaptativo/anti-farmeo/HTTP/sala Coliseo/paridad"
+    },
+    {
+      "command": "node --test tests/pvp-engine.test.mjs tests/pvp-combat.test.mjs tests/rpg.test.mjs",
+      "result": "PASS",
+      "evidence": "70/70 sin regresión PvP (expectativa de modos actualizada con coliseo)"
+    },
+    {
+      "command": "DOM real Chromium 390x844 con toques (servidor local completo)",
+      "result": "PASS",
+      "evidence": "11/11 personaje/maestría/forja/tienda/Coliseo IA con HP de equipo 1043 vs 1080/cofre KeloLingo; sin scroll horizontal; capturas miradas"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-combat-v41-01"
+  ],
+  "next": "Veredicto del fundador en iPhone (PR #281): merge + Manual Deploy Render + aplicar migración kelo_rpg_profiles en Supabase. Sin eso, Pages muestra RPG pero /rpg-api responde 404 y el cliente avisa servidor despertando."
+}

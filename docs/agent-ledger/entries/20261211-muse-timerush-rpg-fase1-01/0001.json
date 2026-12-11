@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-rpg-fase1-01",
+  "seq": 1,
+  "time": "2026-12-11T17:46:48Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-rpg-fase1-01",
+  "base": "4a75a496a9039cf02c040e184083092ce38874d0",
+  "summary": "Fase 1 del Blueprint Maestro TimeRush RPG & KeloLingo por orden del fundador (2026-12-11 12:44 ET «Dale: fase 1, el núcleo RPG jugable» + enmienda 12:45 Zona de Maestría): perfil RPG persistente validado en servidor, inventario 4 piezas × 6 calidades (nunca comprable), cofres aleatorios en lecciones KeloLingo abiertos con ejercicio, forja Vida/Defensa/Poder, oro + tienda solo de piedras, Equipment Score + 9 rangos con aura, Coliseo 1v1 sobre Combat Engine V4.1 con techo de ventaja +40% configurable (PvP normal intacto en igualdad) y Zona de Maestría de las 721 palabras con dificultad adaptativa anti-farmeo. PR sin mergear: veredicto del fundador antes de merge/deploy.",
+  "paths": [
+    "src/rpg/",
+    "site/rpg/",
+    "src/pvp/engine.mjs",
+    "src/pvp/http.mjs",
+    "src/pvp/combat-engine.mjs",
+    "site/academy/time-rush/combat-engine.mjs",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/index.html",
+    "site/lingo/main.mjs",
+    "site/lingo/index.html",
+    "server.mjs",
+    "tests/rpg.test.mjs",
+    "supabase/migrations/",
+    "docs/blueprints/TIMERUSH-RPG-KELO-LINGO.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-rpg-fase1-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-timerush-combat-v41-01"
+  ],
+  "next": "Motor RPG puro + HTTP /rpg-api con persistencia Supabase best-effort honesta, Coliseo como modo sobre V4.1, UI personaje/inventario/forja/tienda/maestría, gancho de cofre en KeloLingo, tests + DOM real 390x844, PR listo para revisión del fundador (sin merge ni deploy)."
+}

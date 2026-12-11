@@ -189,12 +189,17 @@ export function eventAtIndex(calendar, qIndex) {
 }
 
 /** Modalidades de sala válidas. Cualquier otra se rechaza con 400. */
-export const PVP_MODES = Object.freeze(['battle', 'race', 'combat']);
+export const PVP_MODES = Object.freeze(['battle', 'race', 'combat', 'coliseo']);
+
+/** ¿La sala se juega con el Combat Engine? 'combat' (igualdad) y 'coliseo'
+ * (Blueprint RPG fase 1: mismo motor, con equipo/atributos activos y techo
+ * de ventaja aplicado por el servidor RPG antes de llegar aquí). */
+export const isCombatMode = (mode) => mode === 'combat' || mode === 'coliseo';
 
 /** Capacidades del servidor: el cliente (Pages) las consulta antes de
  * ofrecer 'combat'; si Render aún no desplegó, cae al duelo clásico. */
 export const PVP_CAPABILITIES = Object.freeze({
-  modes: PVP_MODES, combat: COMBAT_DEFAULTS.version, practice: true,
+  modes: PVP_MODES, combat: COMBAT_DEFAULTS.version, practice: true, coliseo: true,
 });
 
 /**
@@ -501,6 +506,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       battle: { started: 0, completed: 0 },
       race: { started: 0, completed: 0 },
       combat: { started: 0, completed: 0 },
+      coliseo: { started: 0, completed: 0 },
     },
   };
 
@@ -565,6 +571,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       boss: bossInfo, // null si el JEFE FINAL nunca entró en escena
       // Combate: resumen de vida/daño/dominio por mecánica (o null).
       combat: room.combat ? combatSummary(room.combat) : null,
+      rpg: room.mode === 'coliseo' ? room.rpgMods : null,
       clash: clashInfo, // null si el CHOQUE nunca arrancó
       finishedAt: t,
       durationMs: room.startsAt ? Math.max(0, Math.min(t, room.endsAt ?? t) - room.startsAt) : 0,
@@ -607,7 +614,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       // sala solo cae si el HUMANO se va (él es quien está probando).
       const guestStale = !room.guest.isBot && t - room.guest.lastSeen > cfg.abandonMs;
       if (t >= room.endsAt) {
-        if (room.mode === 'combat' && room.combat) {
+        if (isCombatMode(room.mode) && room.combat) {
           // Combate sin KO: decide la vida que queda (empate si igual).
           const h = room.combat.players.host.hp;
           const g = room.combat.players.guest.hp;
@@ -622,7 +629,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       // JEFE FINAL compartido: entra cuando quedan ≤15 s de reloj (y la
       // partida sigue viva tras los chequeos de arriba). Su HP lo bajan
       // AMBOS con sus aciertos; ver answer() y finishBattle().
-      if (room.state === 'playing' && room.mode !== 'combat' && !room.boss && room.endsAt - t <= cfg.fun.bossWindowMs) {
+      if (room.state === 'playing' && !isCombatMode(room.mode) && !room.boss && room.endsAt - t <= cfg.fun.bossWindowMs) {
         room.boss = {
           hp: cfg.fun.bossHp, maxHp: cfg.fun.bossHp,
           damage: { host: 0, guest: 0 }, defeated: false, bonusTo: null,
@@ -652,7 +659,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    * final). Devuelve true si la sala pasó a 'suddendeath'.
    */
   function trySuddenDeath(room) {
-    if (room.mode === 'combat') return false; // el combate decide por KO/vida
+    if (isCombatMode(room.mode)) return false; // el combate decide por KO/vida
     if (room.host.score !== room.guest.score) return false;
     const last = Math.max(room.host.lastAnswerAt ?? -Infinity, room.guest.lastAnswerAt ?? -Infinity);
     if (last < room.endsAt - cfg.suddenDeathLiveWindowMs) return false; // partida dormida: empate y ya
@@ -721,7 +728,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    * `clientKey` (opcional) hace la operación idempotente: si el teléfono
    * reintenta porque Render tardó en despertar, recibe LA MISMA sala.
    */
-  function createRoom(rawName, { clientKey, mode = 'battle', cry } = {}) {
+  function createRoom(rawName, { clientKey, mode = 'battle', cry, rpgMods } = {}) {
     if (!PVP_MODES.includes(mode)) {
       throw err('modo_invalido', 400, 'Modalidad no válida: elige Duelo Relámpago, Carrera Time Rush o Combate.');
     }
@@ -743,9 +750,14 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       id: newId(),
       mode, // 'battle' | 'race': la revancha lo conserva tal cual
       practice: false, botLevel: null, // sala normal: hay invitación y humano rival
-      durationMs: mode === 'race' ? cfg.raceMs : mode === 'combat' ? cfg.combatMs : cfg.battleMs,
+      durationMs: mode === 'race' ? cfg.raceMs : isCombatMode(mode) ? cfg.combatMs : cfg.battleMs,
+      // Coliseo: mods RPG por rol (ya capados por el servidor RPG). El del
+      // invitado llega al unirse y la batalla se recrea antes de empezar.
+      rpgMods: mode === 'coliseo' ? { host: rpgMods ?? null, guest: null } : null,
       // Combate: batalla sembrada (misma secuencia para ambos) o null.
-      combat: mode === 'combat' ? createCombatBattle(COMBAT_CONTENT, { seed }) : null,
+      combat: isCombatMode(mode)
+        ? createCombatBattle(COMBAT_CONTENT, { seed, config: { rpgMods: mode === 'coliseo' ? { host: rpgMods ?? null } : undefined } })
+        : null,
       state: 'waiting',
       createdAt: t,
       stateChangedAt: t,
@@ -785,7 +797,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    * Devuelve también el token del bot: SOLO lo usa el servidor (http.mjs)
    * para conducirlo; jamás sale hacia un navegador.
    */
-  function createPracticeRoom(rawName, { mode = 'battle', botLevel = 'vecina', botName, botCry, botAvatar, cry } = {}) {
+  function createPracticeRoom(rawName, { mode = 'battle', botLevel = 'vecina', botName, botCry, botAvatar, cry, rpgMods } = {}) {
     if (!PVP_MODES.includes(mode)) {
       throw err('modo_invalido', 400, 'Modalidad no válida: elige Duelo Relámpago, Carrera Time Rush o Combate.');
     }
@@ -808,8 +820,22 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       id: newId(),
       mode,
       practice: true, botLevel,
-      durationMs: mode === 'race' ? cfg.raceMs : mode === 'combat' ? cfg.combatMs : cfg.battleMs,
-      combat: mode === 'combat' ? createCombatBattle(COMBAT_CONTENT, { seed }) : null,
+      durationMs: mode === 'race' ? cfg.raceMs : isCombatMode(mode) ? cfg.combatMs : cfg.battleMs,
+      // Coliseo contra IA: el bot trae equipo acorde a su nivel (declarado).
+      rpgMods: mode === 'coliseo' ? {
+        host: rpgMods ?? null,
+        guest: {
+          tito: { hpMult: 1.02, dmgMult: 1.0, defMult: 0.99, special: null, advantage: 0.03, score: 60 },
+          vecina: { hpMult: 1.08, dmgMult: 1.05, defMult: 0.95, special: { type: 'escudo', value: 0.05 }, advantage: 0.23, score: 320 },
+          leyenda: { hpMult: 1.14, dmgMult: 1.1, defMult: 0.9, special: { type: 'contraataque', value: 0.08 }, advantage: 0.42, score: 900 },
+        }[botLevel],
+      } : null,
+      combat: isCombatMode(mode)
+        ? createCombatBattle(COMBAT_CONTENT, {
+          seed,
+          config: { rpgMods: mode === 'coliseo' ? undefined : undefined },
+        })
+        : null,
       state: 'ready', // nace con los dos dentro: sin fase de espera
       createdAt: t,
       stateChangedAt: t,
@@ -830,6 +856,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       rematchCount: 0,
       results: null,
     };
+    if (room.mode === 'coliseo') {
+      room.combat = createCombatBattle(COMBAT_CONTENT, { seed, config: { rpgMods: room.rpgMods } });
+    }
     rooms.set(room.id, room);
     counters.practiceCreated++;
     return { roomId: room.id, playerToken, botToken, role: 'host', mode: room.mode, practice: true, botLevel };
@@ -849,7 +878,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    * El invitado acepta el desafío SIN registrarse: recibe identidad temporal.
    * Un tercero, una invitación caducada o una ya usada son rechazados aquí.
    */
-  function joinRoom(inviteToken, rawName, { clientKey, cry } = {}) {
+  function joinRoom(inviteToken, rawName, { clientKey, cry, rpgMods } = {}) {
     if (clientKey && idempotency.has(`join:${clientKey}`)) {
       return { ...idempotency.get(`join:${clientKey}`).value, deduplicated: true };
     }
@@ -862,6 +891,12 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     }
     const playerToken = newToken();
     room.guest = newPlayer('guest', sanitizeName(rawName, rnd), playerToken, now(), sanitizeCry(cry));
+    if (room.mode === 'coliseo') {
+      // El equipo del invitado entra ahora: misma semilla, batalla recreada
+      // en el lobby (nadie ha jugado aún) con ambos mods activos.
+      room.rpgMods = { host: room.rpgMods?.host ?? null, guest: rpgMods ?? null };
+      room.combat = createCombatBattle(COMBAT_CONTENT, { seed: room.seed, config: { rpgMods: room.rpgMods } });
+    }
     room.inviteUsed = true; // la invitación queda vinculada a estos dos y a nadie más
     setState(room, 'ready');
     counters.invitesAccepted++;
@@ -1038,7 +1073,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const t = now();
     me.lastSeen = t;
     const inSuddenDeath = room.state === 'suddendeath';
-    if (room.mode === 'combat') throw err('modo_combate', 409, 'En combate se golpea con acciones del tablero, no con opciones.');
+    if (isCombatMode(room.mode)) throw err('modo_combate', 409, 'En combate se golpea con acciones del tablero, no con opciones.');
     if (room.state !== 'playing' && !inSuddenDeath) throw err('no_jugando', 409, 'La batalla no está en curso.');
     if (!Number.isInteger(qIndex) || qIndex !== me.qIndex) {
       throw err('pregunta_invalida', 409, 'Esa no es tu pregunta actual.');
@@ -1294,7 +1329,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const { room, me } = auth(roomId, playerToken);
     const t = now();
     me.lastSeen = t;
-    if (room.mode === 'combat') throw err('modo_combate', 409, 'En combate no hay poderes: cada acierto es el golpe.');
+    if (isCombatMode(room.mode)) throw err('modo_combate', 409, 'En combate no hay poderes: cada acierto es el golpe.');
     if (room.state !== 'playing') throw err('no_jugando', 409, 'Los poderes solo se usan durante la partida.');
     if (!POWER_IDS.includes(powerId)) throw err('poder_invalido', 400, 'Ese poder no existe.');
     const bankIdx = me.powers.indexOf(powerId);
@@ -1355,7 +1390,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const { room, me } = auth(roomId, playerToken);
     const t = now();
     me.lastSeen = t;
-    if (room.mode === 'combat') throw err('modo_combate', 409, 'En combate no hay doble o nada: cada acierto es el golpe.');
+    if (isCombatMode(room.mode)) throw err('modo_combate', 409, 'En combate no hay doble o nada: cada acierto es el golpe.');
     if (room.state !== 'playing') throw err('no_jugando', 409, 'El doble o nada solo existe durante la partida.');
     if (room.practice) {
       // 🩸 En práctica ese botón es MODO BERSERKER: estado de 6 s ×2/×2
@@ -1423,8 +1458,9 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
         room.deck.length, cfg.fun.eventTypes);
       room.boss = null;
       room.clash = null;
-      room.combat = room.mode === 'combat'
-        ? createCombatBattle(COMBAT_CONTENT, { seed: room.seed }) : null;
+      room.combat = isCombatMode(room.mode)
+        ? createCombatBattle(COMBAT_CONTENT, { seed: room.seed, config: { rpgMods: room.mode === 'coliseo' ? room.rpgMods : undefined } })
+        : null;
       room.startsAt = null;
       room.endsAt = null;
       room.sdQIndex = null;
@@ -1477,12 +1513,17 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
       rematchCount: room.rematchCount,
       you: publicPlayer(me, t),
       rival: publicPlayer(rival, t),
-      question: room.mode !== 'combat'
+      question: !isCombatMode(room.mode)
         && (room.state === 'playing' || room.state === 'suddendeath')
         ? questionFor(room, me) : null,
       // Combate: tablero propio sin respuestas + vida/combo/eventos.
       combat: room.combat && room.state === 'playing'
         ? combatViewFor(room.combat, me.role) : null,
+      // Coliseo: ventaja/equipo de cada uno, declarado en pantalla.
+      rpg: room.mode === 'coliseo' ? {
+        you: room.rpgMods?.[me.role] ?? null,
+        rival: rival ? (room.rpgMods?.[rival.role] ?? null) : null,
+      } : null,
       // JEFE FINAL compartido: vida, si cayó y cuánto daño hizo cada uno.
       boss: bossView(room, me, rival),
       // CHOQUE DE PODERES: frente, aciertos de la secuencia y ganador.
@@ -1509,7 +1550,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
     const { room, me, rival } = auth(roomId, playerToken);
     const t = now();
     me.lastSeen = t;
-    if (room.mode !== 'combat' || !room.combat) {
+    if (!isCombatMode(room.mode) || !room.combat) {
       throw err('no_combate', 409, 'Esta sala no es de combate.');
     }
     if (!action || typeof action.actionId !== 'string' || !action.actionId) {
@@ -1562,7 +1603,7 @@ export function createPvpEngine({ corpus, now = () => Date.now(), rnd = Math.ran
    */
   function combatBot(roomId, playerToken, knows, rng) {
     const { room, me } = auth(roomId, playerToken);
-    if (room.mode !== 'combat' || !room.combat || room.state !== 'playing') return null;
+    if (!isCombatMode(room.mode) || !room.combat || room.state !== 'playing') return null;
     const action = combatBotAction(room.combat, me.role, !!knows, rng);
     if (!action) return null;
     return combatAction(roomId, playerToken, action);

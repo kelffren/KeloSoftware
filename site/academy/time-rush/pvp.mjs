@@ -97,6 +97,7 @@ const ROOM_MODES = {
   battle: { icon: '⚔️', name: 'Duelo Relámpago', seconds: 60, tagline: 'duelo directo' },
   race: { icon: '🏁', name: 'Carrera Time Rush', seconds: 45, tagline: 'cada uno a su ritmo, mismo examen' },
   combat: { icon: '🥊', name: 'Combate Time Rush', seconds: 75, tagline: 'cada acierto es un golpe: parejas, frases, traducción y KO' },
+  coliseo: { icon: '🏟️', name: 'Coliseo RPG', seconds: 75, tagline: 'combate con tu equipo y atributos activos (ventaja máxima +40%: manda tu inglés)' },
 };
 const roomMode = () => ROOM_MODES[S.view?.mode] ? S.view.mode : 'battle';
 /** Multiplicadores y colores de fuego de la carrera (espejo de session.mjs). */
@@ -845,6 +846,8 @@ const showError = (msg, code) => {
   if (e) { e.textContent = code != null && code !== '' ? `${msg} [${code}]` : msg; e.hidden = false; }
 };
 const savedName = () => localStorage.getItem(NAME_KEY) ?? '';
+/** Token del personaje RPG (Coliseo): vive en localStorage, lo crea /rpg/. */
+const rpgToken = () => localStorage.getItem('kelo-rpg-token') || undefined;
 const rememberName = (name) => { if (name.trim()) localStorage.setItem(NAME_KEY, name.trim()); };
 
 // --- Flujo anfitrión ---------------------------------------------------------
@@ -885,6 +888,14 @@ function screenHostForm() {
           <b>🥊 Combate Time Rush · 75s</b>
           <small>Cada acierto es un golpe: parejas, intruso, dominó, corrección, construcción, audio y Choque de Poderes. Baja la vida rival hasta el KO.</small>
           <small data-combat-note hidden>⏳ El servidor se está actualizando: por ahora jugarás el Duelo Relámpago clásico.</small>
+        </span>
+      </label>
+      <label class="pvp-modecard" data-coliseo-card>
+        <input type="radio" name="pvpMode" value="coliseo" ${S.modeChoice === 'coliseo' ? 'checked' : ''}>
+        <span class="pvp-modecard-body">
+          <b>🏟️ Coliseo RPG · 75s</b>
+          <small>El combate de siempre con tu equipamiento, especial y maestría activos. Ventaja máxima +40%: el equipo acompaña, tu inglés decide. <a href="../../rpg/">Ver mi personaje</a></small>
+          <small data-coliseo-note hidden>⏳ El Coliseo llega con la actualización del servidor: por ahora jugarás Combate en igualdad.</small>
         </span>
       </label>
     </fieldset>
@@ -947,6 +958,7 @@ async function checkCombatCapability() {
       // v1/v2 siguen jugables con este cliente: sus tableros se pintan
       // igual; la rotación oficial V4.1 llega cuando Render despliegue v3.
       S.combatCapable = S.combatVersion >= 1;
+      S.coliseoCapable = caps?.coliseo === true;
     } catch { S.combatCapable = false; }
   }
   const card = $('[data-combat-card]');
@@ -976,9 +988,14 @@ async function checkCombatCapability() {
 /** Antes de crear: si eligió combate pero el servidor aún no lo tiene,
  * se juega el duelo clásico (nunca un error modo_invalido). */
 async function resolveModeChoice() {
-  if (S.modeChoice !== 'combat') return S.modeChoice;
+  if (S.modeChoice !== 'combat' && S.modeChoice !== 'coliseo') return S.modeChoice;
   await checkCombatCapability();
   if (!S.combatCapable) S.modeChoice = 'battle';
+  else if (S.modeChoice === 'coliseo' && !S.coliseoCapable) {
+    // Servidor sin RPG todavía: Coliseo cae a Combate en igualdad, declarado.
+    const note = $('[data-coliseo-note]'); if (note) note.hidden = false;
+    S.modeChoice = 'combat';
+  }
   return S.modeChoice;
 }
 
@@ -991,12 +1008,12 @@ async function createRoom() {
   rememberName(name);
   const cry = ($('#pvpCry')?.value ?? savedCry()).trim().slice(0, 40);
   rememberCry(cry);
-  S.modeChoice = ['race', 'combat'].includes(S.overlay.querySelector('input[name="pvpMode"]:checked')?.value)
+  S.modeChoice = ['race', 'combat', 'coliseo'].includes(S.overlay.querySelector('input[name="pvpMode"]:checked')?.value)
     ? S.overlay.querySelector('input[name="pvpMode"]:checked').value : 'battle';
   await resolveModeChoice();
   try {
     const data = await api('/pvp-api/rooms', {
-      method: 'POST', body: { name, clientKey: randomKey(), mode: S.modeChoice, cry }, onWake: showWake,
+      method: 'POST', body: { name, clientKey: randomKey(), mode: S.modeChoice, cry, rpgToken: rpgToken() }, onWake: showWake,
     });
     S.roomId = data.roomId;
     S.playerToken = data.playerToken;
@@ -1022,7 +1039,7 @@ async function createRoom() {
 async function createRoomQuick(mode) {
   if (mode === 'combat') { S.modeChoice = 'combat'; mode = await resolveModeChoice(); }
   const data = await api('/pvp-api/rooms', {
-    method: 'POST', body: { name: savedName(), clientKey: randomKey(), mode, cry: savedCry() }, onWake: showWake,
+    method: 'POST', body: { name: savedName(), clientKey: randomKey(), mode, cry: savedCry(), rpgToken: rpgToken() }, onWake: showWake,
   });
   S.roomId = data.roomId;
   S.playerToken = data.playerToken;
@@ -1052,7 +1069,7 @@ async function createPractice() {
   rememberName(name);
   const cry = ($('#pvpCry')?.value ?? savedCry()).trim().slice(0, 40);
   rememberCry(cry);
-  S.modeChoice = ['race', 'combat'].includes(S.overlay.querySelector('input[name="pvpMode"]:checked')?.value)
+  S.modeChoice = ['race', 'combat', 'coliseo'].includes(S.overlay.querySelector('input[name="pvpMode"]:checked')?.value)
     ? S.overlay.querySelector('input[name="pvpMode"]:checked').value : 'battle';
   // Fusión: practicar el Duelo contra la IA ES el Modo Berserker dentro
   // de la pantalla del duelo (un solo juego, no dos paralelos).
@@ -1061,7 +1078,7 @@ async function createPractice() {
   await resolveModeChoice();
   try {
     const data = await api('/pvp-api/practice', {
-      method: 'POST', body: { name, mode: S.modeChoice, level: S.botLevel, cry }, onWake: showWake,
+      method: 'POST', body: { name, mode: S.modeChoice, level: S.botLevel, cry, rpgToken: rpgToken() }, onWake: showWake,
     });
     S.roomId = data.roomId;
     S.playerToken = data.playerToken;
@@ -1146,7 +1163,7 @@ async function acceptChallenge(inviteToken) {
   rememberCry(cry);
   try {
     const data = await api(`/pvp-api/invite/${encodeURIComponent(inviteToken)}/join`, {
-      method: 'POST', body: { name, clientKey: randomKey(), cry }, onWake: showWake,
+      method: 'POST', body: { name, clientKey: randomKey(), cry, rpgToken: rpgToken() }, onWake: showWake,
     });
     S.roomId = data.roomId;
     S.playerToken = data.playerToken;
@@ -1365,7 +1382,7 @@ function screenBattle(view) {
   S.combatSeq = 0;
   S.combatBoard = null;
   updateHud(view);
-  if (view.mode === 'combat') renderCombat(view);
+  if (view.mode === 'combat' || view.mode === 'coliseo') renderCombat(view);
 }
 
 /**
@@ -2102,7 +2119,7 @@ function screenResults(view) {
   const isRace = r.mode === 'race' || view.mode === 'race';
   show(`<div class="pvp-card">
     <div class="pvp-stage" data-stage></div>
-    <p class="pvp-kicker" style="text-align:center">${r.practice ? '🤖 PRÁCTICA contra la IA programada · ' : ''}${isRace ? '🏁 Carrera Time Rush terminada' : (r.mode === 'combat' || view.mode === 'combat') ? '🥊 Combate Time Rush terminado' : '⚔️ Duelo Relámpago terminado'}</p>
+    <p class="pvp-kicker" style="text-align:center">${r.practice ? '🤖 PRÁCTICA contra la IA programada · ' : ''}${isRace ? '🏁 Carrera Time Rush terminada' : (r.mode === 'coliseo' || view.mode === 'coliseo') ? '🏟️ Coliseo RPG terminado' : (r.mode === 'combat' || view.mode === 'combat') ? '🥊 Combate Time Rush terminado' : '⚔️ Duelo Relámpago terminado'}</p>
     <span class="pvp-trophy" aria-hidden="true">${draw ? '🤝' : iWon ? '🏆' : '💪'}</span>
     <h2 class="pvp-title" style="text-align:center">${title}</h2>
     <p class="pvp-lede" style="text-align:center">${esc(subtitle)}</p>
@@ -2288,7 +2305,7 @@ function applyView(view) {
         vibrate([80, 60, 80]);
       }
       updateHud(view);
-      if (view.mode === 'combat') renderCombat(view);
+      if (view.mode === 'combat' || view.mode === 'coliseo') renderCombat(view);
       else if (Date.now() >= S.feedbackUntil) renderQuestion(view);
       break;
     case 'finished':
@@ -3039,6 +3056,11 @@ function init() {
         initialMechanic: new URLSearchParams(location.search).get('mechanic'),
       }))
       .catch(() => { const el = $('[data-combat-lab]'); if (el) el.textContent = 'No se pudo cargar el contenido del Lab.'; });
+    return;
+  }
+  if (new URLSearchParams(location.search).get('coliseo') === '1') {
+    S.modeChoice = 'coliseo';
+    screenHostForm();
     return;
   }
   const duel = new URLSearchParams(location.search).get('duel');

@@ -380,9 +380,30 @@ export function buildBlockSequence(seed, count = 36, mechanics = COMBAT_MECHANIC
 // Estado de UN jugador. Nace solo de (contenido, semilla, config): dos
 // jugadores con la misma semilla reciben exactamente la misma secuencia.
 // ---------------------------------------------------------------------------
-function newPlayerCombat(pools, seed, cfg, sequence) {
+// Modificadores RPG del Coliseo (Blueprint Maestro, fase 1): el servidor RPG
+// ya capó la ventaja total (+40%); aquí solo se sanean rangos por defensa en
+// profundidad. Sin mods (PvP normal) todo es 1: igualdad total, como siempre.
+function sanitizeRpgMods(mods) {
+  const clamp = (v, lo, hi, dflt) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt);
+  const types = ['regeneracion', 'resurreccion', 'evasion', 'escudo', 'curacion', 'contraataque'];
+  return {
+    hpMult: clamp(mods?.hpMult, 0.5, 1.6, 1),
+    dmgMult: clamp(mods?.dmgMult, 0.5, 1.6, 1),
+    defMult: clamp(mods?.defMult, 0.5, 1.2, 1),
+    special: types.includes(mods?.special?.type)
+      ? { type: mods.special.type, value: clamp(mods.special.value, 0, 0.4, 0) }
+      : null,
+  };
+}
+
+function newPlayerCombat(pools, seed, cfg, sequence, rpgMods) {
+  const mods = sanitizeRpgMods(rpgMods);
+  const maxHp = Math.round(cfg.maxHp * mods.hpMult);
   const p = {
-    hp: cfg.maxHp, combo: 0, bestCombo: 0,
+    hp: maxHp, maxHp, mods,
+    shield: mods.special?.type === 'escudo' ? Math.round(maxHp * mods.special.value) : 0,
+    resurrected: false,
+    combo: 0, bestCombo: 0,
     hits: 0, misses: 0, actions: 0, damageDealt: 0, damageTaken: 0,
     blockIndex: 0, blockProgress: 0, mechanic: null, board: null,
     mastery: {}, // vocabId -> {mechanic: {hits, misses}} (dominio por competencia)
@@ -1096,10 +1117,13 @@ export function createCombatBattle(content, { seed = 1, config = {} } = {}) {
     : COMBAT_MECHANICS.filter((m) => available.includes(m)));
   const sequence = buildBlockSequence(seed, 36, mechanics.length ? mechanics : available,
     cfg.mechanics?.length ? 0 : cfg.clashAtBlock);
-  const mk = () => newPlayerCombat(pools, seed, cfg, sequence);
+  // Coliseo: config.rpgMods {host, guest} activa equipo/atributos. El PvP
+  // normal no pasa rpgMods y la batalla es idéntica a la de siempre.
+  const mk = (role) => newPlayerCombat(pools, seed, cfg, sequence, cfg.rpgMods?.[role]);
   return {
     version: cfg.version, seed, config: cfg, pools, sequence, mechanics,
-    players: { host: mk(), guest: mk() },
+    players: { host: mk('host'), guest: mk('guest') },
+    _specialRng: combatRng((seed ^ 0x9e3779b9) >>> 0), // evasión sin tocar los tableros
     // CHOQUE: frente compartido (>0 empuja hacia guest, <0 hacia host).
     clash: { front: 0, hits: { host: 0, guest: 0 }, winner: null, bonusPaid: false },
     events: [], eventSeq: 0, finished: false, winner: null,
@@ -1169,10 +1193,42 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
     return ev;
   };
   const dealDamage = (amount) => {
-    const dealt = Math.min(amount, rival.hp);
+    // Coliseo: daño del atacante × defensa del rival (mods ya capados en el
+    // servidor RPG). En PvP normal ambos multiplicadores son 1.
+    let scaled = Math.round(amount * me.mods.dmgMult * rival.mods.defMult);
+    // Evasión: el rival esquiva el golpe entero (rng de batalla, sembrado).
+    if (scaled > 0 && rival.mods.special?.type === 'evasion'
+      && battle._specialRng() < rival.mods.special.value) {
+      emit('COMBAT_BLOCK', { damage: 0, impactType: 'evasion', rivalHp: rival.hp });
+      return 0;
+    }
+    // Escudo: absorbe daño antes de tocar la vida.
+    if (scaled > 0 && rival.shield > 0) {
+      const absorbed = Math.min(rival.shield, scaled);
+      rival.shield -= absorbed;
+      scaled -= absorbed;
+      emit('COMBAT_BLOCK', { damage: 0, impactType: 'shield', absorbed, rivalHp: rival.hp });
+    }
+    const dealt = Math.min(scaled, rival.hp);
     rival.hp = Math.max(0, rival.hp - dealt);
     rival.damageTaken += dealt;
     me.damageDealt += dealt;
+    // Contraataque: el rival devuelve una fracción del daño recibido.
+    if (dealt > 0 && rival.mods.special?.type === 'contraataque' && rival.hp > 0) {
+      const reflect = Math.min(me.hp, Math.round(dealt * rival.mods.special.value));
+      if (reflect > 0) {
+        me.hp = Math.max(0, me.hp - reflect);
+        me.damageTaken += reflect;
+        rival.damageDealt += reflect;
+        emit('COMBAT_COUNTER', { damage: reflect, role: rivalRole, impactType: 'rpg-counter' });
+      }
+    }
+    // Resurrección: una sola vez, con fracción de la vida máxima.
+    if (rival.hp <= 0 && rival.mods.special?.type === 'resurreccion' && !rival.resurrected) {
+      rival.resurrected = true;
+      rival.hp = Math.max(1, Math.round(rival.maxHp * rival.mods.special.value));
+      emit('COMBAT_COUNTER', { damage: 0, role: rivalRole, impactType: 'resurrection', rivalHp: rival.hp });
+    }
     return dealt;
   };
 
@@ -1201,6 +1257,14 @@ export function applyCombatAction(battle, role, action, nowMs = Date.now()) {
       });
     }
     recordMastery(me, verdict.vocabId, me.mechanic, true);
+    // Especiales de aguante del Coliseo: regeneración por acierto y curación
+    // al encadenar combos de 5 (nunca por encima de la vida máxima).
+    if (me.mods.special?.type === 'regeneracion' && me.hp > 0) {
+      me.hp = Math.min(me.maxHp, me.hp + Math.round(me.maxHp * me.mods.special.value * 0.2));
+    }
+    if (me.mods.special?.type === 'curacion' && me.combo % 5 === 0 && me.hp > 0) {
+      me.hp = Math.min(me.maxHp, me.hp + Math.round(me.maxHp * me.mods.special.value));
+    }
     // Remate parcial (cadena/oración completada) sin cerrar el bloque.
     if (verdict.bonusDamage && rival.hp > 0) {
       const bonus = dealDamage(verdict.bonusDamage);
@@ -1667,7 +1731,7 @@ export function combatViewFor(battle, role, { sinceSeq = 0 } = {}) {
     };
   }
   const pub = (p) => ({
-    hp: p.hp, maxHp: battle.config.maxHp, combo: p.combo, bestCombo: p.bestCombo,
+    hp: p.hp, maxHp: p.maxHp ?? battle.config.maxHp, combo: p.combo, bestCombo: p.bestCombo,
     hits: p.hits, misses: p.misses, actions: p.actions, damageDealt: p.damageDealt,
   });
   const sign = role === 'host' ? 1 : -1;
@@ -1699,7 +1763,7 @@ export function combatViewFor(battle, role, { sinceSeq = 0 } = {}) {
 /** Resumen final para resultados/persistencia (sin estado interno). */
 export function combatSummary(battle) {
   const pub = (p) => ({
-    hp: p.hp, maxHp: battle.config.maxHp, combo: p.combo, bestCombo: p.bestCombo,
+    hp: p.hp, maxHp: p.maxHp ?? battle.config.maxHp, combo: p.combo, bestCombo: p.bestCombo,
     hits: p.hits, misses: p.misses, actions: p.actions,
     damageDealt: p.damageDealt, damageTaken: p.damageTaken,
     blocksCleared: p.blockIndex,

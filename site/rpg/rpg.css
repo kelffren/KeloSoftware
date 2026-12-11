@@ -1,0 +1,67 @@
+/* KELO RPG · pantalla de personaje (móvil primero, sin scroll horizontal) */
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0b1020;color:#eef1ff}
+.rpg{max-width:520px;margin:0 auto;padding:12px 14px 92px;overflow-x:hidden}
+.rpg-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 12px}
+.rpg-back{color:#9fb4ff;text-decoration:none;font-weight:600}
+.rpg-brand{letter-spacing:.14em;font-size:15px}
+.rpg-brand b{color:#ffd46a}
+.rpg-gold{background:#1a2242;border:1px solid #2c3866;border-radius:999px;padding:5px 12px;font-weight:700}
+.rpg-warn{background:#3a2b12;border:1px solid #8a6a1e;color:#ffe1a1;border-radius:12px;padding:10px 12px;font-size:14px}
+.rpg-loading{text-align:center;color:#9fb4ff;padding:40px 0}
+.rpg-card{background:linear-gradient(160deg,#141c38,#10162c);border:1px solid #27335e;border-radius:20px;padding:18px;margin:0 0 14px}
+.rpg-hero{text-align:center;position:relative;padding-top:8px}
+.rpg-avatar{font-size:84px;line-height:1.1;position:relative;z-index:1}
+.rpg-aura{position:absolute;left:50%;top:6px;width:170px;height:170px;transform:translateX(-50%);border-radius:50%;pointer-events:none;opacity:.85}
+.aura-none{display:none}
+.aura-chispa{background:radial-gradient(circle,rgba(255,212,106,.35),transparent 65%)}
+.aura-brasa{background:radial-gradient(circle,rgba(255,155,54,.5),transparent 68%);animation:pulse 2.4s infinite}
+.aura-llama{background:radial-gradient(circle,rgba(255,91,37,.6),transparent 70%);animation:pulse 1.8s infinite}
+.aura-fuego{background:radial-gradient(circle,rgba(255,56,89,.65),rgba(255,155,54,.25) 55%,transparent 72%);animation:pulse 1.4s infinite}
+.aura-tormenta{background:radial-gradient(circle,rgba(140,207,255,.7),rgba(47,127,224,.3) 55%,transparent 74%);animation:pulse 1.1s infinite}
+.aura-aurora{background:radial-gradient(circle,rgba(63,224,170,.7),rgba(155,77,224,.35) 55%,transparent 76%);animation:pulse 1s infinite}
+.aura-corona{background:radial-gradient(circle,rgba(255,230,150,.9),rgba(255,180,40,.4) 55%,transparent 78%);animation:pulse .9s infinite}
+.aura-divino{background:radial-gradient(circle,#fff8e0 0,rgba(255,215,90,.85) 35%,rgba(255,120,200,.4) 60%,transparent 80%);animation:pulse .7s infinite}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.09)}}
+@media (prefers-reduced-motion:reduce){.rpg-aura{animation:none}}
+.rpg-name{font-size:26px;margin:8px 0 2px}
+.rpg-rank{color:#ffd46a;font-weight:700;margin:0}
+.rpg-score{color:#9fb4ff;margin:4px 0 0;font-size:14px}
+.rpg-meter{height:10px;background:#0b1020;border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.rpg-meter i{display:block;height:100%;background:linear-gradient(90deg,#ffd46a,#ff9b36);border-radius:99px}
+.rpg-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.rpg-stat{background:#0e1530;border:1px solid #27335e;border-radius:14px;padding:10px 6px;text-align:center}
+.rpg-stat b{display:block;font-size:19px}
+.rpg-stat small{color:#9fb4ff}
+.rpg-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rpg-item{background:#0e1530;border:1.5px solid #27335e;border-radius:16px;padding:12px;text-align:left;color:inherit;width:100%;font:inherit}
+.rpg-item .ic{font-size:30px}
+.rpg-item h4{margin:6px 0 2px;font-size:15px}
+.rpg-item p{margin:2px 0;font-size:13px;color:#c6d0ff}
+.rpg-q{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.rpg-forge{color:#ffd46a;font-weight:800}
+.rpg-equipped{outline:2px solid #ffd46a}
+.rpg-btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:800;background:linear-gradient(90deg,#ffd46a,#ff9b36);color:#241a02;margin:10px 0;cursor:pointer}
+.rpg-btn.secondary{background:#1a2242;color:#eef1ff;border:1px solid #2c3866}
+.rpg-btn:disabled{opacity:.45}
+.rpg-hint{color:#9fb4ff;font-size:14px;line-height:1.45}
+.rpg-tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(11,16,32,.96);border-top:1px solid #27335e;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.rpg-tabs button{flex:1;background:none;border:0;color:#9fb4ff;font-size:12px;font-weight:700;padding:8px 2px;border-radius:12px;cursor:pointer}
+.rpg-tabs button.on{background:#1a2242;color:#ffd46a}
+.rpg-input{width:100%;padding:14px;border-radius:14px;border:1.5px solid #2c3866;background:#0e1530;color:#eef1ff;font-size:17px;margin:8px 0}
+.rpg-word{display:flex;justify-content:space-between;align-items:center;width:100%;background:#0e1530;border:1px solid #27335e;border-radius:14px;color:inherit;padding:12px 14px;margin:0 0 8px;font:inherit;text-align:left;cursor:pointer}
+.rpg-word b{font-size:17px}
+.rpg-word small{color:#9fb4ff;display:block}
+.rpg-pts{color:#ffd46a;font-weight:800;white-space:nowrap}
+.rpg-opt{display:block;width:100%;text-align:left;background:#141c38;border:1.5px solid #2c3866;color:#eef1ff;border-radius:14px;padding:14px;font-size:16px;margin:0 0 10px;cursor:pointer;font:inherit}
+.rpg-opt.ok{border-color:#3fae5a;background:#12351f}
+.rpg-opt.bad{border-color:#e02f4e;background:#3a1220}
+.rpg-prompt{font-size:19px;line-height:1.45}
+.rpg-feedback{border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.5}
+.rpg-feedback.ok{background:#12351f;border:1px solid #3fae5a}
+.rpg-feedback.bad{background:#2c1635;border:1px solid #9b4de0}
+.rpg-shoprow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0e1530;border:1px solid #27335e;border-radius:14px;padding:12px 14px;margin:0 0 8px}
+.rpg-shoprow button{background:#ffd46a;border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
+.rpg-shoprow button:disabled{opacity:.4}
+.rpg-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1a2242;border:1px solid #ffd46a;color:#ffe9b0;border-radius:14px;padding:12px 16px;max-width:92vw;text-align:center;z-index:9;font-weight:700}
+select.rpg-input{appearance:none}

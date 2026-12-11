@@ -83,7 +83,10 @@ function cleanCry(raw) {
  *        el bot piensa con setTimeout y Math.random de verdad.
  * @returns {{engine: object}} El motor, por si se quieren leer métricas.
  */
-export function mountPvp(app, { corpus, persist, now, bot } = {}) {
+export function mountPvp(app, { corpus, persist, now, bot, rpgResolver, rpgRecord } = {}) {
+  // Coliseo RPG: token RPG -> modificadores capados (src/rpg). Sin resolver
+  // (tests/servidor viejo) el Coliseo se juega sin equipo, declarado.
+  const rpgTokensByRoom = new Map(); // roomId -> {host, guest} tokens RPG
   const engine = createPvpEngine({ corpus, now });
   const hitsByIp = new Map(); // ip -> [timestamps]
 
@@ -104,6 +107,12 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
    */
   function flushResults() {
     for (const r of engine.drainResults()) {
+      if (r.mode === 'coliseo' && rpgRecord) {
+        const tokens = rpgTokensByRoom.get(r.roomId) ?? {};
+        if (tokens.host) Promise.resolve(rpgRecord(tokens.host, { won: r.winner === 'host' })).catch(() => {});
+        if (tokens.guest) Promise.resolve(rpgRecord(tokens.guest, { won: r.winner === 'guest' })).catch(() => {});
+        rpgTokensByRoom.delete(r.roomId);
+      }
       if (!persist) continue;
       const row = {
         mode: r.mode ?? 'battle', // 'battle' | 'race'
@@ -144,13 +153,11 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
   }
 
   /** Envuelve un handler: no-store siempre, errores JSON en español. */
+  // Solo crear/unirse/practicar son async (resuelven mods del Coliseo); el
+  // resto responde síncrono como siempre (los tests y el cliente lo asumen).
   const route = (fn) => (req, res) => {
     res.set('Cache-Control', 'no-store');
-    try {
-      const out = fn(req);
-      flushResults();
-      res.json(out);
-    } catch (e) {
+    const fail = (e) => {
       flushResults();
       if (e instanceof PvpError) {
         res.status(e.status).json({ error: e.message, code: e.code });
@@ -158,6 +165,17 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
         console.error('[pvp]', e);
         res.status(500).json({ error: 'Algo salió mal en el servidor. Inténtalo de nuevo.', code: 'error_interno' });
       }
+    };
+    try {
+      const out = fn(req);
+      if (out && typeof out.then === 'function') {
+        out.then((value) => { flushResults(); res.json(value); }, fail);
+      } else {
+        flushResults();
+        res.json(out);
+      }
+    } catch (e) {
+      fail(e);
     }
   };
 
@@ -171,6 +189,12 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
       throw new PvpError('demasiados_intentos', 429, 'Demasiados intentos seguidos. Espera unos minutos.');
     }
   };
+
+  /** Mods del Coliseo para un token RPG (null = sin equipo / sin perfil). */
+  async function coliseoModsFor(mode, rpgToken) {
+    if (mode !== 'coliseo' || !rpgResolver || typeof rpgToken !== 'string') return null;
+    try { return await rpgResolver(rpgToken.slice(0, 120)); } catch { return null; }
+  }
 
   // Capacidades: el cliente pregunta antes de ofrecer el modo combate;
   // un servidor viejo responde 404 y el cliente cae al duelo clásico.
@@ -197,12 +221,23 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
   // --- Invitaciones ---------------------------------------------------------
   app.post('/pvp-api/rooms', route((req) => {
     rateLimited(req);
-    // mode viaja tal cual: el motor lo valida ('battle'|'race', otro → 400).
-    return engine.createRoom(cleanName(req.body?.name), {
-      clientKey: cleanClientKey(req.body?.clientKey),
-      mode: typeof req.body?.mode === 'string' ? req.body.mode : undefined,
-      cry: cleanCry(req.body?.cry),
-    });
+    const mode = typeof req.body?.mode === 'string' ? req.body.mode : undefined;
+    const create = (rpgMods) => {
+      const created = engine.createRoom(cleanName(req.body?.name), {
+        clientKey: cleanClientKey(req.body?.clientKey),
+        mode,
+        cry: cleanCry(req.body?.cry),
+        rpgMods,
+      });
+      if (mode === 'coliseo' && typeof req.body?.rpgToken === 'string') {
+        rpgTokensByRoom.set(created.roomId, { host: req.body.rpgToken.slice(0, 120) });
+      }
+      return created;
+    };
+    // Solo el Coliseo espera al resolver RPG; el resto es síncrono como siempre.
+    return mode === 'coliseo'
+      ? coliseoModsFor(mode, req.body?.rpgToken).then(create)
+      : create(null);
   }));
 
   // --- Práctica contra la IA programada ------------------------------------
@@ -216,14 +251,33 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
     if (!profile) {
       throw new PvpError('nivel_invalido', 400, 'Nivel de práctica no válido: elige Tito 🐢, la Vecina 😤 o KELO-BOT Leyenda 👑.');
     }
+    const practiceMode = typeof req.body?.mode === 'string' ? req.body.mode : undefined;
+    const createPractice = (rpgMods) => {
     const created = engine.createPracticeRoom(cleanName(req.body?.name), {
-      mode: typeof req.body?.mode === 'string' ? req.body.mode : undefined,
+      mode: practiceMode,
       botLevel: profile.id,
       botName: profile.name,
       botCry: profile.cry,
       botAvatar: profile.emoji,
       cry: cleanCry(req.body?.cry),
+      rpgMods,
     });
+    if (practiceMode === 'coliseo' && typeof req.body?.rpgToken === 'string') {
+      rpgTokensByRoom.set(created.roomId, { host: req.body.rpgToken.slice(0, 120) });
+    }
+    return created;
+    };
+    const created = practiceMode === 'coliseo' ? null : createPractice(null);
+    if (!created) {
+      return coliseoModsFor(practiceMode, req.body?.rpgToken).then((mods) => {
+        const c = createPractice(mods);
+        attachBotDriver(engine, c.roomId, c.botToken, {
+          profile, corpus, rng: bot?.rng, schedule: bot?.schedule, now: bot?.now ?? now,
+        });
+        const { botToken: _s, ...pub } = c;
+        return { ...pub, bot: { name: profile.name, emoji: profile.emoji, cry: profile.cry } };
+      });
+    }
     attachBotDriver(engine, created.roomId, created.botToken, {
       profile, corpus,
       rng: bot?.rng, schedule: bot?.schedule, now: bot?.now ?? now,
@@ -238,10 +292,23 @@ export function mountPvp(app, { corpus, persist, now, bot } = {}) {
 
   app.post('/pvp-api/invite/:token/join', route((req) => {
     rateLimited(req);
-    return engine.joinRoom(req.params.token, cleanName(req.body?.name), {
-      clientKey: cleanClientKey(req.body?.clientKey),
-      cry: cleanCry(req.body?.cry),
-    });
+    const preview = engine.invitePreview(req.params.token);
+    const join = (rpgMods) => {
+      const joined = engine.joinRoom(req.params.token, cleanName(req.body?.name), {
+        clientKey: cleanClientKey(req.body?.clientKey),
+        cry: cleanCry(req.body?.cry),
+        rpgMods,
+      });
+      if (preview.mode === 'coliseo' && typeof req.body?.rpgToken === 'string') {
+        const tokens = rpgTokensByRoom.get(joined.roomId) ?? {};
+        tokens.guest = req.body.rpgToken.slice(0, 120);
+        rpgTokensByRoom.set(joined.roomId, tokens);
+      }
+      return joined;
+    };
+    return preview.mode === 'coliseo'
+      ? coliseoModsFor(preview.mode, req.body?.rpgToken).then(join)
+      : join(null);
   }));
 
   // --- Sala (requiere el token temporal del jugador) ------------------------
