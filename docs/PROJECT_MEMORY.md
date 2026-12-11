@@ -893,3 +893,11 @@ Rompeguardia+Lee al Rival+Remontada+Estrategia en 🥊 Batalla Natural;
 Carga dentro de Frase Remate (batería visible); Pregunta dentro de La Voz
 del Rival. Quedan 6 experimentos con verbos distintos, sin números en
 tarjetas, primera jugada guiada. Detalle en el blueprint V4.
+
+## 2026-12-11 — BufferMuse: programador propio tipo Buffer (Muse)
+- Orden del fundador 07:27 ET («Dale, construye esos 4»): mismo patron ManyMuse (cuentas propias, Standard Access, sin App Review) para Instagram, Threads, Facebook Page y YouTube; TikTok fuera por auditoria.
+- Construido en PR #263 (rama agent/muse/buffermuse-01, sin merge ni deploy): src/publish/buffermuse.mjs (cola Supabase kelo_publish_queue con anti-duplicados, scheduler POST /publish/tick, API admin, panel minimo, OAuth YouTube/Threads con token sellado AES-256-GCM), docs/BUFFERMUSE.md, docs/sql/kelo_publish_queue.sql, montaje en server.mjs inerte sin env vars.
+- Prueba: tests/buffermuse.test.mjs 12/12 con fetch mockeado (adaptadores feliz/error, scheduler, backoff, lead YouTube, health inerte, HTTP con secreto). Sin publicacion real ni toque a la cola de Buffer.
+- Comprador/valor/KPI: fundador; cola ilimitada propia vs limite 10/canal de Buffer para la meta 8-10 videos/dia; coste $0 APIs oficiales; KPI publicaciones/dia por canal con permalink verificado. Constitucional: herramienta interna gratuita, sin cambio de acceso/precios.
+- Pendiente fundador (guia en docs/BUFFERMUSE.md): SQL en Supabase, permiso instagram_content_publish + regenerar token, caso de uso Threads + tester, identificar pagina KELO + Page token, proyecto Google + consentimiento a produccion + OAuth, env vars Render, cron externo para el tick, primera prueba por canal sin duplicar Buffer.
+- Ledger: 20261211-muse-buffermuse-01.
