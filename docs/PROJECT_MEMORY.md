@@ -819,6 +819,15 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Próximo paso: merge PR #238, verificar Pages y veredicto del fundador en iPhone.
 
 
+## 2026-12-11 — KELO Library editorial-2: descarga protagonista al volver (Muse)
+- Orden del fundador 06:28 ET con captura de su iPhone: en estado disponible «Volver a la comunidad» y «Descargar mi libro» eran dos botones verdes idénticos compitiendo, el subtítulo seguía pidiendo unirse y el CTA fijo «Quiero mi libro gratis» quedaba pegado abajo.
+- Corrección de caché previa: PR #255 (merge `5f3a048`) versionó el import a `./entrega.mjs?v=editorial1`; causa raíz de que no viera el rediseño.
+- Editorial-2: descarga de 60px verde institucional marcada con anillo de completado #258451 e insignia «✓ Listo para descargar», un solo pulso suave de 250ms al aparecer (reduced-motion lo apaga, sin animaciones infinitas); «Volver a la comunidad» baja a secundaria blanca con borde #E5E7E2 y texto verde; subtítulo en disponible: «Tu acceso está listo. Descarga tu ejemplar gratuito.»; al volver, scroll suave único hasta dejar la descarga a la vista.
+- CTA fijo: causa de que apareciera pegado — el observer de index.html le quita el `.hide` al ocultarse el formulario; `entrega.mjs` ahora lo apaga de verdad durante la confirmación y lo restaura solo al volver al formulario.
+- Marcador `kelo-library-editorial-2` e import `?v=editorial2` suben juntos (regla anti-caché). Coste $0, acceso gratuito intacto, sin simular verificación.
+- Prueba: `node --check` PASS; capturas Chromium 390 disponible/pendiente revisadas (portada cargando, sin CTA fijo, pendiente intacta).
+- Próximo paso: merge, verificar Pages editorial-2 y veredicto del fundador con enlace `?v=editorial2`.
+
 ## 2026-12-11 — KELO Library: caché Safari iOS ocultaba el rediseño editorial (Muse)
 - Síntoma: el fundador no veía los cambios en su iPhone aunque Pages ya servía `kelo-library-editorial-1` (PR #247) y sin apple-3. Causa raíz: `site/kelobiblioteca/index.html` importaba `./entrega.mjs` sin query de versión, así que el `?v=editorial1` de la URL no rompía la caché del JS en Safari iOS.
 - Corrección: importación versionada `./entrega.mjs?v=editorial1`, coherente con el marcador. `entrega.mjs` solo importa `../core/seller-config.js`, que no cambió en el PR #247, así que no se versiona. Sin cambios de diseño, copy ni lógica; coste $0, acceso gratuito intacto (constitucional).
