@@ -1,0 +1,152 @@
+/* KELO Time Rush · Chat panel */
+.tr-chat {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  width: 320px;
+  max-height: 420px;
+  background: rgba(20, 20, 22, 0.92);
+  color: #f5f5f7;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  z-index: 1000;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.tr-chat.minimized {
+  max-height: 36px;
+  overflow: hidden;
+}
+.tr-chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, #1a1a1c, #2a2a2e);
+  border-radius: 12px 12px 0 0;
+  cursor: move;
+}
+.tr-chat-title {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #d4af37;
+}
+.tr-chat-toggle {
+  background: none;
+  border: none;
+  color: #aaa;
+  font-size: 18px;
+  cursor: pointer;
+}
+.tr-chat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #333;
+  background: #111;
+}
+.tr-chat-tabs button {
+  flex: 1 1 30%;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  color: #999;
+  font-size: 11px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.tr-chat-tabs button.on {
+  color: #d4af37;
+  border-bottom-color: #d4af37;
+}
+.tr-chat-body {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 180px;
+  max-height: 280px;
+}
+.tr-chat-pane {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+.tr-chat-msg {
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+.tr-chat-user {
+  color: #d4af37;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tr-chat-user:hover {
+  text-decoration: underline;
+}
+.tr-chat-input {
+  display: flex;
+  border-top: 1px solid #333;
+  padding: 6px;
+}
+.tr-chat-input input {
+  flex: 1;
+  background: #1c1c1e;
+  border: 1px solid #444;
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.tr-chat-input button {
+  margin-left: 6px;
+  background: #d4af37;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tr-context {
+  position: fixed;
+  background: #1c1c1e;
+  border: 1px solid #d4af37;
+  border-radius: 8px;
+  padding: 4px 0;
+  z-index: 2000;
+  min-width: 140px;
+}
+.tr-context button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: #f5f5f7;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.tr-context button:hover {
+  background: rgba(212,175,55,0.15);
+}
+.tr-trade-window {
+  padding: 8px;
+}
+.tr-trade-sides {
+  display: flex;
+  gap: 10px;
+}
+.tr-trade-sides > div {
+  flex: 1;
+  background: #1a1a1c;
+  padding: 6px;
+  border-radius: 6px;
+}
+.tr-market-item {
+  padding: 4px 0;
+  border-bottom: 1px solid #333;
+}
