@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261211-muse-instagram-100-backfill6-01",
+  "seq": 1,
+  "time": "2026-12-11T15:34:53Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/instagram-100-backfill6-01",
+  "base": "3c6b168b7e368df7e5058b7e0603a2855e4c34b8",
+  "summary": "Verificacion fresca backfill 100: token-4 nuevo y status sin jobId devuelve ultimo job",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/agent-ledger/entries/20261211-muse-instagram-100-backfill6-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261211-muse-instagram-100-backfill5-01/0002"
+  ],
+  "next": "Implementar, tests, PR y merge; deploy y disparo los hace el agente principal"
+}
