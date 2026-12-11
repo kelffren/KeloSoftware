@@ -12,7 +12,8 @@
  *   /instagram/webhook, GET /instagram/health y GET/POST
  *   /instagram/backfill (disparo manual del fundador con su frase de
  *   verificación para contestar comentarios «100» de <7 días previos
- *   al webhook, mismo private reply + gate, dedupe por autor/comment).
+ *   al webhook, mismo private reply + gate, dedupe por autor/comment, ritmo 3 s, freno tras 5 fallos seguidos
+ *   y diagnóstico failureCodes sin datos personales).
  * - Mensajes variados y personalizados: plantillas cálidas en español
  *   elegidas por hash determinista del autor/comentario (reintentos no
  *   cambian el texto), con primer nombre si Graph lo da y una línea de
@@ -269,9 +270,36 @@ export function sanitizeOpener(opener) {
  * del repo; tras una corrida exitosa queda consumido y el hash se
  * retira en un PR posterior. El formulario con la frase del fundador
  * sigue siendo la vía alterna sin openers.
+ * Segunda tanda (2026-12-11): token NUEVO; el de la primera corrida
+ * (2026-12-10: 33 enviados, 39 fallos sin diagnosticar) ya se consumió
+ * y su hash se reemplaza aquí, así el token anterior queda rechazado.
  */
 export const BACKFILL_ONE_TIME_TOKEN_SHA256 =
-  '4785532d50d1fe9f4b156c0c082471acc5b69871f76d7cee7e7508b94a33b8a0';
+  '6f018f3aad5355f444ce5c94070f79c96e9fcbd913aa28f3005d894f8b35a001';
+
+/** Ritmo prudente del backfill entre personas (antes 1 s; segunda tanda 3 s). */
+export const BACKFILL_DEFAULT_PACE_MS = 3000;
+
+/** Tope duro de envíos por corrida de backfill. */
+export const BACKFILL_MAX_SENDS_CAP = 100;
+
+/**
+ * Freno de seguridad: tras este número de fallos consecutivos de
+ * private reply la corrida se detiene (no insistir contra un posible
+ * límite de Meta); los no intentados quedan en `remaining` y los que
+ * fallaron no quedan marcados (claims liberados), así que se pueden
+ * reintentar en otra tanda sin duplicar a los que ya recibieron DM.
+ */
+export const BACKFILL_CONSECUTIVE_FAILURE_LIMIT = 5;
+
+/**
+ * Normaliza `maxSends` del POST/engine: entero entre 0 y el tope duro;
+ * ausente o no entero → tope (100). Permite disparar en tandas pequeñas.
+ */
+export function normalizeBackfillMaxSends(value) {
+  if (!Number.isInteger(value)) return BACKFILL_MAX_SENDS_CAP;
+  return Math.min(BACKFILL_MAX_SENDS_CAP, Math.max(0, value));
+}
 
 /** Compara un secreto contra un hash SHA-256 hex en tiempo constante. */
 export function secretMatchesHash(secret, expectedHex) {
@@ -497,7 +525,7 @@ export function publicReplyText(context = {}) {
  * Todas las llamadas a Meta salen por fetchImpl (mockeable en tests).
  * @param {{config:object,fetchImpl?:Function,store?:object,log?:Function,retryDelayMs?:number}} deps
  */
-export function createGateEngine({ config, fetchImpl = fetch, store, log = console, retryDelayMs = 1500, sendRetryDelaysMs = [2000, 10000, 30000], backfillPaceMs = 1000 }) {
+export function createGateEngine({ config, fetchImpl = fetch, store, log = console, retryDelayMs = 1500, sendRetryDelaysMs = [2000, 10000, 30000], backfillPaceMs = BACKFILL_DEFAULT_PACE_MS }) {
   const claims = store || createMemoryGateStore();
   const base = `https://${config.apiHost}/${config.apiVersion}`;
   const captionCache = new Map(); // mediaId -> caption (tema del reel)
@@ -616,6 +644,9 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
       } catch (e) {
         await claims.release(`comment:${commentId}:dm`);
         result.privateReply = 'failed';
+        // Diagnóstico sin datos personales: código de Meta si lo hay,
+        // si no el status HTTP. Lo agrega el backfill en failureCodes.
+        result.privateReplyErrorCode = String(e.metaCode ?? e.status ?? 'unknown');
         log.warn?.('[instagram-gate] private reply falló:', e.message);
         return result;
       }
@@ -708,7 +739,8 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     const summary = {
       mediaScanned: 0, commentsScanned: 0, candidates: 0, uniqueAuthors: 0,
       sent: 0, publicReplies: 0, duplicates: 0, authorDuplicates: 0,
-      failed: 0, errors: 0, capReached: false, remaining: 0,
+      failed: 0, failureCodes: {}, stoppedEarly: false,
+      errors: 0, capReached: false, remaining: 0,
     };
     if (!config.enabled) { summary.errors++; return summary; }
     const cutoff = now - 7 * 24 * 3600 * 1000;
@@ -786,10 +818,11 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     const selected = [...byAuthor.values()].sort((a, b) => a.ts - b.ts);
     summary.uniqueAuthors = selected.length;
     summary.authorDuplicates = summary.candidates - selected.length;
-    const batch = selected.slice(0, Math.max(0, maxSends));
+    const batch = selected.slice(0, normalizeBackfillMaxSends(maxSends));
     summary.remaining = selected.length - batch.length;
     summary.capReached = summary.remaining > 0;
 
+    let consecutiveFailures = 0;
     for (let i = 0; i < batch.length; i++) {
       const item = batch[i];
       if (i > 0 && paceMs > 0) await new Promise((r) => setTimeout(r, paceMs));
@@ -804,10 +837,25 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
         config.igUserId,
         { caption: item.caption, opener },
       );
-      if (result.privateReply === 'sent') summary.sent++;
-      else if (result.privateReply === 'duplicate') summary.duplicates++;
-      else summary.failed++;
+      if (result.privateReply === 'sent') { summary.sent++; consecutiveFailures = 0; }
+      else if (result.privateReply === 'duplicate') {
+        summary.duplicates++; consecutiveFailures = 0;
+      } else {
+        summary.failed++;
+        const code = result.privateReplyErrorCode || 'unknown';
+        summary.failureCodes[code] = (summary.failureCodes[code] || 0) + 1;
+        consecutiveFailures++;
+      }
       if (result.publicReply === 'sent') summary.publicReplies++;
+      // Freno: 5 fallos seguidos = posible límite de Meta; parar y
+      // dejar el resto (incluidos los no intentados) en remaining.
+      if (consecutiveFailures >= BACKFILL_CONSECUTIVE_FAILURE_LIMIT
+          && i < batch.length - 1) {
+        summary.stoppedEarly = true;
+        summary.remaining += batch.length - i - 1;
+        summary.capReached = summary.remaining > 0;
+        break;
+      }
     }
     log.log?.('[instagram-gate] backfill:', JSON.stringify(summary));
     return summary;
@@ -830,7 +878,7 @@ export function createGateEngine({ config, fetchImpl = fetch, store, log = conso
     return results;
   }
 
-  return { handlePayload, handleComment, handleMessaging, checkFollows, backfill, claims };
+  return { handlePayload, handleComment, handleMessaging, checkFollows, backfill, claims, backfillPaceMs };
 }
 
 
@@ -1053,8 +1101,12 @@ export function backfillSummaryText(summary) {
     `Encontré ${summary.candidates} comentarios «100» de menos de 7 días de ${summary.uniqueAuthors} personas ` +
     `(${summary.authorDuplicates} duplicados de la misma persona omitidos). ` +
     `Envié el DM con botones a ${summary.sent}, respuestas públicas ${summary.publicReplies}, ` +
-    `ya contestados antes ${summary.duplicates}, fallos ${summary.failed}, errores de lectura ${summary.errors}` +
-    (summary.capReached ? `, y quedaron ${summary.remaining} por el tope de seguridad: vuelve a dispararlo para seguir.` : '.');
+    `ya contestados antes ${summary.duplicates}, fallos ${summary.failed}` +
+    (summary.failed ? ` (códigos: ${Object.entries(summary.failureCodes || {}).map(([c, n]) => `${c}×${n}`).join(', ')})` : '') +
+    `, errores de lectura ${summary.errors}` +
+    (summary.stoppedEarly
+      ? `, y me detuve por seguridad tras ${BACKFILL_CONSECUTIVE_FAILURE_LIMIT} fallos seguidos: quedaron ${summary.remaining} sin intentar o por reintentar.`
+      : summary.capReached ? `, y quedaron ${summary.remaining} por el tope de seguridad: vuelve a dispararlo para seguir.` : '.');
 }
 
 /**
@@ -1072,7 +1124,7 @@ export function backfillSummaryText(summary) {
  * @param {import('express').Express} app
  * @param {{env?:object,fetchImpl?:Function,store?:object,log?:Function}} deps
  */
-export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console, backfillTokenHash = BACKFILL_ONE_TIME_TOKEN_SHA256, backfillPaceMs = 1000 } = {}) {
+export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, store, tokenStore, log = console, backfillTokenHash = BACKFILL_ONE_TIME_TOKEN_SHA256, backfillPaceMs = BACKFILL_DEFAULT_PACE_MS } = {}) {
   const config = configFromEnv(env);
   const gateStore = store || createSupabaseGateStore({
     url: env.SUPABASE_URL || '', key: env.SUPABASE_SERVICE_KEY || '', fetchImpl, log,
@@ -1201,8 +1253,10 @@ export function mountInstagramGate(app, { env = process.env, fetchImpl = fetch, 
       }
       backfillRunning = true;
       try {
-        const summary = await engine.backfill({ openers });
-        if (oneTime && summary.sent === 0 && summary.errors > 0) {
+        const summary = await engine.backfill({
+          openers, maxSends: normalizeBackfillMaxSends(body.maxSends),
+        });
+        if (oneTime && summary.sent === 0 && (summary.errors > 0 || summary.failed > 0)) {
           await gateStore.release(claimKey); // no consumido si no salió nada
         }
         if (wantsJson) {

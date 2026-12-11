@@ -1,0 +1,50 @@
+{
+  "task": "20261211-muse-instagram-100-backfill2-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "seq": 2,
+  "version": 1,
+  "time": "2026-12-11T12:24:54Z",
+  "previous": "4a5be5251488cce2f8f3f9677f9a013393ae845e0a413fd7e8bd3b23be7d21e8",
+  "branch": "agent/muse/instagram-100-backfill2-01",
+  "base": "15f473d7bd25cae0dda78fc485e6dc3fa2d86017",
+  "summary": "Segunda tanda backfill Instagram Comenta 100 preparada y testeada: token nuevo, ritmo 3s, failureCodes, freno 5 fallos, maxSends; sin deploy ni disparo ni mensajes reales desde este agente",
+  "paths": [
+    "src/instagram/gate.mjs",
+    "tests/instagram-100-gate.test.mjs",
+    "docs/INSTAGRAM-100-GATE.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "gate.mjs: hash SHA-256 del token de un solo uso reemplazado por uno nuevo (valor fuera del repo, token anterior rechazado); ritmo backfill por defecto 1000->3000 ms (BACKFILL_DEFAULT_PACE_MS)",
+    "Diagnostico sin datos personales: handleComment propaga privateReplyErrorCode (codigo Meta o status HTTP) y el resumen agrega failureCodes {codigo: n}",
+    "Freno de seguridad: 5 fallos consecutivos de private reply detienen la corrida (stoppedEarly=true, remaining incluye no intentados); claims de fallidos liberados, reintento sin duplicar",
+    "maxSends opcional en JSON del POST (entero, tope 100, defecto 100, normalizeBackfillMaxSends) para tandas pequenas; token no se consume si no sale ningun DM",
+    "Guia INSTAGRAM-100-GATE, mapa maestro y memoria operativa actualizados con la segunda tanda"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/instagram-100-gate.test.mjs",
+      "result": "PASS",
+      "evidence": "35/35 PASS fetch mockeado: 28 previos + hash reemplazado/ritmo 3s, normalizacion maxSends, maxSends en POST, codigo Meta propagado, freno 5 seguidos failureCodes/remaining/reintento sin duplicar, exito reinicia conteo codigos 190/613, token liberado si todo falla"
+    },
+    {
+      "command": "node --check src/instagram/gate.mjs",
+      "result": "PASS",
+      "evidence": "SYNTAX_OK"
+    },
+    {
+      "command": "verificacion local fuera del repo token nuevo vs hash en codigo",
+      "result": "PASS",
+      "evidence": "token-2 coincide con el hash en gate.mjs y el token anterior no; valores nunca en repo/chat/logs"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261210-muse-instagram-100-backfill-01"
+  ],
+  "next": "Merge; agente principal despliega en Render y dispara la segunda tanda con token nuevo + openers; diagnosticar causa con failureCodes; retirar hash en PR posterior"
+}
