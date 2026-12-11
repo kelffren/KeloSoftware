@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-batalla-carga-01",
+  "seq": 1,
+  "time": "2026-12-11T13:08:46Z",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-batalla-carga-01",
+  "base": "60c333a209b6ca50105cdd1e2e58ff7db8607c97",
+  "summary": "Batalla Natural: carga rival siempre visible (veredicto fundador 2026-12-11 08:03 ET 'me gusta; tambien debemos saber que el rival esta cargando'). Medidor junto a su vida amarillo->rojo con pulso y tono ascendente, estados cargando/cubierto/expuesto y su fila de cooldowns legibles. Solo Combat Lab, PvP oficial intacto.",
+  "paths": [
+    "site/academy/time-rush/strategy.mjs",
+    "site/academy/time-rush/strategy-engine.mjs",
+    "site/academy/time-rush/combat.mjs",
+    "site/academy/time-rush/combat.css",
+    "site/academy/time-rush/experiments.mjs",
+    "site/academy/time-rush/index.html",
+    "tests/pvp-combat-strategy.test.mjs",
+    "docs/blueprints/TIMERUSH-COMBAT-ENGINE-V4.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261211-muse-timerush-batalla-carga-01/"
+  ]
+}

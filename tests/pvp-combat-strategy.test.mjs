@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
-  speedFactor, comboMultiplier, damageBreakdown, simulateStrategyMatrix,
+  speedFactor, comboMultiplier, damageBreakdown, simulateStrategyMatrix, strategyView,
 } from '../site/academy/time-rush/strategy-engine.mjs';
 
 test('fórmula: velocidad relativa amortiguada y combo con techo ×1,8', () => {
@@ -34,9 +34,15 @@ test('guardia parte el daño, 🛡 la rompe y abre ventana ×1,4', () => {
 
 test('interrumpir la carga y contraatacar expuesto multiplican', () => {
   const s = createStrategyBattle({ seed: 9 });
-  s.rivalState = 'charging'; s.chargeEndsAt = 10000;
-  const hit = applyStrategyHit(s, { base: 30, type: 'fast', responseMs: 900, now: 2000 });
-  assert.equal(hit.breakdown.tactical, 1.25);
+  s.rivalState = 'charging'; s.chargeStartedAt = 0; s.chargeEndsAt = 10000;
+  // Básico: frena la carga (medidor retrocede), no la para de una.
+  const chip = applyStrategyHit(s, { base: 30, type: 'fast', responseMs: 900, now: 2000 });
+  assert.equal(chip.breakdown.tactical, 1.25);
+  assert.equal(chip.chargeChipped, true);
+  assert.equal(chip.interrupted, false);
+  assert.ok(s.chargeEndsAt > 10000, 'el medidor retrocede: ganaste tiempo');
+  // Segundo básico: la para y queda expuesto.
+  const hit = applyStrategyHit(s, { base: 30, type: 'fast', responseMs: 900, now: 2600 });
   assert.equal(hit.interrupted, true);
   assert.equal(s.rivalState, 'exposed');
   const counter = applyStrategyHit(s, { base: 30, type: 'normal', responseMs: 1200, now: 2600 });
@@ -194,4 +200,35 @@ test('habilidad por primera palabra: 🛡 invulnerable, ❤️ cura, 🩸 berser
   }
   assert.equal(expired.shieldExpired, true);
   assert.equal(s3.player.invulnerable, false, 'caducó tras 5 golpes tuyos');
+});
+
+test('medidor de carga: progreso, evento RIVAL_CHARGING y cooldowns rival', () => {
+  const s = createStrategyBattle({ seed: 11 });
+  s.rival.energy = 90; s.nextRivalAt = 1000;
+  const evs = tickStrategy(s, 1000);
+  const charging = evs.find((e) => e.kind === 'rival-charging');
+  assert.equal(charging.type, 'RIVAL_CHARGING');
+  assert.equal(charging.durationMs, 3600, 'ventana real para reaccionar');
+  assert.equal(s.rivalCooldowns.heavy, 3, 'su 💥 entra en cooldown');
+  const mid = strategyView(s, 1000 + 1800);
+  assert.ok(mid.chargeProgress > 0.45 && mid.chargeProgress < 0.55,
+    `a mitad de carga el medidor va a la mitad: ${mid.chargeProgress}`);
+  assert.equal(mid.chargeKind, 'heavy');
+  // 💥 Crítico interrumpe de una.
+  const stop = applyStrategyHit(s, { base: 30, type: 'heavy', responseMs: 1500, now: 3000 });
+  assert.equal(stop.interrupted, true);
+  assert.equal(strategyView(s, 3000).chargeProgress, 0);
+});
+
+test('rival usa habilidades: ❤️ se cura tocado y su fila lo muestra', () => {
+  const s = createStrategyBattle({ seed: 4 });
+  s.rival.hp = 200; s.nextRivalAt = 1000;
+  let healed = null;
+  for (let i = 0; i < 12 && !healed; i++) {
+    const evs = tickStrategy(s, 1000 + i * 3000);
+    healed = evs.find((e) => e.kind === 'rival-heal');
+    if (!healed) { s.nextRivalAt = 1000 + (i + 1) * 3000; s.rivalState = 'open'; }
+  }
+  assert.ok(healed && healed.healed > 0, 'el rival se curó');
+  assert.equal(s.rivalCooldowns.heal, 2, 'su ❤️ en cooldown 2');
 });

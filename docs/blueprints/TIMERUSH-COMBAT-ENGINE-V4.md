@@ -355,3 +355,32 @@ palabra:
   orden de eventos: escudo activo antes del impacto = bloqueado.
 - Solo Lab, cliente, sin deploy en Render; PvP oficial y base oficial
   intactos. Pendiente veredicto de emoción del fundador (+ hermana).
+
+### Carga rival siempre visible (orden del fundador 2026-12-11 08:03)
+
+«Me gusta. También debemos saber que el rival está cargando.» La carga es
+un **estado persistente legible sin leer**:
+
+- **Medidor de carga** junto a la vida rival, siempre en pantalla: barra
+  que se llena **amarillo → naranja → rojo** con el icono de lo que carga
+  (💥 golpe grande / 🩸 Berserker), pulso que acelera al llenarse y
+  etiqueta de estado (¡CARGANDO! / CUBIERTO / EXPUESTO). El momento de
+  activar 🛡 se calcula mirando el medidor, sin texto ni números.
+- **Aviso sonoro**: tono WebAudio (sin archivos, paso-bajo, sin
+  estridencia) que sube de pitch 170→730 Hz mientras carga; golpe seco
+  al soltar; clang metálico si tu escudo lo bloquea. Respeta el mute.
+- **Ventana real**: la carga dura **3,6 s** y al llenarse suelta **92**
+  (💥) o **130** (🩸, pagando 80 de su vida, solo para cerrar cuando vas
+  tocado). Interrumpir: 💥 Crítico o 🩸 Berserker la paran de una; un
+  golpe básico la **frena** (el medidor retrocede 0,7 s) y dos la paran,
+  dejando al rival expuesto. Fallar la acelera.
+- **Estados del rival** igual de claros: cargando (medidor), cubierto
+  (guardia visible que se agrieta), expuesto tras fallar/interrumpir, y
+  **su fila de cooldowns** (🛡❤️💥🩸 encendidos/apagados con puntitos,
+  mismos cooldowns que tú): la IA usa las 4 — se cubre, se cura tocada
+  (+60), carga 💥 y cierra con 🩸 — y se lee qué puede hacer.
+- **PvP autoritativo**: el motor emite `RIVAL_CHARGING`
+  `{chargeKind, startedAt, endsAt, durationMs}`; en PvP real el servidor
+  enviará ese evento y el cliente solo pintará el medidor con
+  `chargeProgress` 0–1. Determinista por semilla; solo Lab (combat13),
+  PvP oficial intacto. Pendiente confirmación con la hermana.
