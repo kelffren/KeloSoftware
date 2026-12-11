@@ -106,7 +106,7 @@ function itemCard(item, { equipped = false, action = '' } = {}) {
     data-action="${action}" data-item="${item.id}" data-quality="${item.quality}" data-slot="${item.slot}">
     ${slimSlot(item.quality, `<img class="k-item-art" src="${SLOT_ART[item.slot] || SLOT_ART.espada}" alt="" loading="lazy">`)}
     <h4>${esc(item.name)} <span class="rpg-forge">+${item.forgeLevel}</span></h4>
-    <p class="rpg-q" style="color:${item.color}">${esc(item.qualityName)} · ${esc(item.slotName)}</p>
+    <p class="rpg-q q-${esc(item.quality)}">${esc(item.qualityName)} · ${esc(item.slotName)}</p>
     <p><img class="k-ic-img" src="./assets/r8/ui/iconos/piedra-vida.webp" alt=""> ${item.life} · ${icon('shield')} ${item.defense} · ${icon('star')} ${item.score}</p>
     <p>${icon('spark')} ${esc(item.specialName)} ${(item.specialValue * 100).toFixed(1)}%</p>
   </button>`;
@@ -360,7 +360,7 @@ async function screenPalabra() {
     <button type="button" class="k-back-link" data-action="back-words">‹ Las 721 palabras</button>
     <h2 class="k-word-hero" style="margin:10px 0 0">${esc(word.word)}</h2>
     <p class="rpg-hint">${esc(word.phonetic)} · <b>${esc(word.meaning)}</b> · zona ${esc(word.zone)} · #${word.rank} de 721</p>
-    <p class="rpg-prompt">«${esc(word.phrase)}»<br><small style="color:#9fb4ff">${esc(word.phraseEs)}</small></p>
+    <p class="rpg-prompt">«${esc(word.phrase)}»<br><small class="k-warm-small">${esc(word.phraseEs)}</small></p>
     <button type="button" class="rpg-btn secondary" data-action="speak" data-text="${esc(word.phrase)}">${icon('sound')} Escuchar la escena</button>
     <div class="rpg-stats k-word-stats">
       <div class="rpg-stat"><b>${progress.points}</b><small>puntos</small></div>

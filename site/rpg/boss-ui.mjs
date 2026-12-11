@@ -324,8 +324,8 @@ export async function screenJefes(ctx) {
           <div class="f2-boss-icon${animate ? ` f2-${animate}` : ''}" id="f2BossIcon" role="img"
             aria-label="Jefe ${esc(boss.name || '')}">${bossArt(boss)}</div>
           <div class="k-arena-shadow" aria-hidden="true"></div>
-          <div class="k-arena-hero"><img class="k-vs-hero" src="./assets/r7/heroe/kelffren-guardia.webp" alt="Kelffren en guardia, tú">
-            <b>Tú</b></div>
+          <div class="k-arena-hero"><span class="k-arena-ground" aria-hidden="true"></span><img class="k-vs-hero" src="./assets/r7/heroe/kelffren-guardia.webp" alt="Kelffren en guardia, tú">
+            <b>Kelffren · Tú</b></div>
           <div class="k-arena-nameplate"><b>${esc(boss.name || 'Jefe')}</b></div>
         </div>
         ${hpBar('Vida del jefe', boss.hp, boss.maxHp, 'f2-hp-boss')}

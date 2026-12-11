@@ -129,8 +129,9 @@ export async function screenMercado(ctx) {
     const chartPts = demand.map((d, i) => `${demand.length > 1 ? (i / (demand.length - 1)) * 320 + 10 : 170},${74 - ((d.bestPrice || 0) / maxPrice) * 56}`).join(' ');
     const chart = demand.length ? `<div class="k-market-chart" role="img" aria-label="Palabras más buscadas y su precio">
         <svg viewBox="0 0 340 88" preserveAspectRatio="none" aria-hidden="true">
-          <polyline points="10,82 ${chartPts} 330,82" fill="rgba(14,107,74,.20)" stroke="none"/>
-          <polyline points="${chartPts}" fill="none" stroke="#0E6B4A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <g stroke="rgba(90,58,20,.35)" stroke-width="1" stroke-dasharray="3 4"><line x1="8" y1="24" x2="332" y2="24"/><line x1="8" y1="50" x2="332" y2="50"/><line x1="8" y1="76" x2="332" y2="76"/></g>
+          <polyline points="10,82 ${chartPts} 330,82" fill="rgba(122,78,12,.18)" stroke="none"/>
+          <polyline points="${chartPts}" fill="none" stroke="#4A2E0C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
           ${demand.map((d, i) => `<circle cx="${demand.length > 1 ? (i / (demand.length - 1)) * 320 + 10 : 170}" cy="${74 - ((d.bestPrice || 0) / maxPrice) * 56}" r="5" fill="#F5B544" stroke="#5A3A08" stroke-width="2"/>`).join('')}
         </svg>
         <div class="k-chart-labels">${demand.map((d) => `<span><b>${esc(d.word || '')}</b><small>${d.bestPrice} oro</small></span>`).join('')}</div>
