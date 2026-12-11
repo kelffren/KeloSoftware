@@ -61,10 +61,22 @@ de `gate.mjs`). Sin IA de pago: moldes combinables + rotación
 determinista.
 
 - **144 respuestas públicas** (72 moldes variados × preguntas),
-  **50 DM de bienvenida**, **56 preguntas** (conocernos / sueños /
-  dificultades / amistad) y **78 continuaciones** (países con bandera,
-  motivos, oficios con frase útil, dificultades, niveles, cierres,
-  honestidad, generales).
+  **50 DM de bienvenida**, **52 preguntas** y **78 continuaciones**
+  (países con bandera, motivos, oficios con frase útil, dificultades,
+  niveles, cierres, honestidad, generales).
+- **Preguntas imposibles de NO responder** (orden del fundador,
+  2026-12-11): obvias, generales, binarias o de respuesta de 1-3
+  palabras, que todo el mundo puede contestar; se busca el comentario
+  obligatorio de vuelta. Categorías: **nivel** (la que más sale, peso
+  5 en la rotación, porque hay un libro para los más avanzados),
+  país, dónde vives, motivo (trabajo/viaje/familia), entender/hablar,
+  vergüenza, tiempo intentando y con quién hablas inglés. Fuera las
+  débiles/nicho («me estas viendo del trabajo o de la casa», «que es
+  lo que mas extrañas de tu tierra», sueños abstractos): prohibidas
+  con test (`PREGUNTAS_DEBILES`). Si responde que ya tiene
+  experiencia, la continuidad lo reconoce, aclara que el libro
+  enviado es el de empezar, que el de avanzados se lo apartamos (sin
+  inventar link) y pregunta qué quiere mejorar.
 - **Respuesta pública:** confirmación del libro **solo si el DM
   salió** + **una** pregunta sencilla. Ejemplos: «Brenda ya te lo
   mandé oye de donde eres tú?» / «Carlos listo revisa tu mensaje y
@@ -89,8 +101,7 @@ determinista.
   nombre/username. No se inventa nombre, país ni género. La API no
   entrega bio ni datos personales.
 - **Continuidad:** si la persona responde en DM (país, motivo, oficio,
-  dificultad, nivel), se contesta simple («Colombia que bueno oye y
-  lo quieres para el trabajo o porque te gusta?» → «ah ok y en que
+  dificultad, nivel), se contesta simple («Colombia mi gente 🇨🇴 oye tu vives alla o aqui en estados unidos?» → «ah ok y en que
   trabajas?» → «restaurante perfecto mira esta frase how can i help
   you eso es como puedo ayudarte te sirve full ahi») y va la
   siguiente pregunta. Máximo **4 turnos** automáticos y despedida
