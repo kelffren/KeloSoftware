@@ -43,30 +43,65 @@ let lastLead = null, lastSend = 0, busy = false;
 /* ---------- estilos propios (prefijo .ent-) ---------- */
 const style = document.createElement('style');
 style.textContent = `
-.ent-dl{display:block;background:var(--green,#263D30);color:#F5F0E6;text-decoration:none;text-align:center;
- padding:19px 18px;font-weight:800;letter-spacing:.1em;font-size:16px;margin:20px 0 12px;border:0;width:100%;cursor:pointer}
-.ent-dl:active{transform:scale(.985)}
-.ent-wa{display:block;background:#25D366;color:#0B2E1F;text-decoration:none;text-align:center;
- padding:19px 18px;font-weight:800;letter-spacing:.04em;font-size:17px;margin:20px 0 12px}
-.ent-locked{display:block;width:100%;background:#E9E2D2;color:#756C5E;text-align:center;
- padding:19px 18px;font-weight:800;letter-spacing:.1em;font-size:16px;margin:0 0 12px;border:0;cursor:not-allowed}
-.ent-wa:active{transform:scale(.985)}
+/* kelo-library-apple-1 · confirmación estilo Apple: una acción evidente
+   (WhatsApp respira), descarga cerrada sin duda hasta unirse. Solo UI. */
+.confirm{border-radius:28px;padding:34px 22px 28px;box-shadow:0 24px 60px rgba(37,36,31,.12);
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+.ent-title{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;
+ font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:8px 0 6px}
+.ent-sub{color:var(--mut,#756C5E);font-size:15px;line-height:1.55;margin:0 auto 4px;max-width:420px}
+@keyframes ent-breathe{0%,100%{transform:scale(1);box-shadow:0 10px 26px rgba(37,211,102,.35),0 0 0 0 rgba(37,211,102,.45)}
+ 50%{transform:scale(1.025);box-shadow:0 14px 34px rgba(37,211,102,.45),0 0 0 12px rgba(37,211,102,0)}}
+@keyframes ent-breathe-dl{0%,100%{transform:scale(1);box-shadow:0 12px 28px rgba(38,61,48,.35),0 0 0 0 rgba(38,61,48,.35)}
+ 50%{transform:scale(1.025);box-shadow:0 16px 36px rgba(38,61,48,.45),0 0 0 12px rgba(38,61,48,0)}}
+.ent-wa,.ent-dl,.ent-locked{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;
+ box-sizing:border-box;text-align:center;text-decoration:none;border-radius:20px;padding:16px 18px 15px;
+ font-family:inherit;will-change:transform}
+.ent-chip{font-size:11px;font-weight:800;letter-spacing:.14em;padding:4px 10px;border-radius:999px;margin-bottom:5px}
+.ent-main{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.ent-small{font-size:13px;font-weight:500;opacity:.85;line-height:1.35}
+.ent-wa{background:linear-gradient(180deg,#2BE06E,#1EBE5B);color:#fff;margin:22px 0 12px;
+ animation:ent-breathe 2.2s ease-in-out infinite}
+.ent-wa .ent-chip{background:rgba(255,255,255,.22);color:#fff}
+.ent-wa:active{transform:scale(.98)}
+.ent-wa-done{background:#EDF3EE;color:var(--green,#263D30);animation:none;box-shadow:none;
+ border:1px solid #CBDCCF;margin:22px 0 12px}
+.ent-wa-done .ent-chip{background:#DCE9DE;color:var(--green,#263D30)}
+.ent-dl{background:linear-gradient(180deg,#2E4A3A,var(--green,#263D30));color:#F5F0E6;border:0;cursor:pointer;
+ margin:0 0 12px;animation:ent-breathe-dl 2.2s ease-in-out infinite}
+.ent-dl .ent-chip{background:rgba(245,240,230,.18);color:#F5F0E6}
+.ent-dl:active{transform:scale(.98)}
+.ent-locked{background:#EFE9DA;color:#9A917E;border:1.5px dashed #CFC4A8;margin:0 0 6px;
+ cursor:not-allowed;opacity:.75;filter:grayscale(.35);-webkit-tap-highlight-color:transparent}
+.ent-locked .ent-chip{background:#E2D9C4;color:#8A7F68}
+.ent-locked .ent-main{font-weight:600}
+.ent-steps{list-style:none;margin:22px auto 6px;padding:0;max-width:400px;text-align:left;
+ display:flex;flex-direction:column;gap:12px}
+.ent-steps li{display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.45;color:#3D3A33}
+.ent-steps b{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:var(--green,#263D30);
+ color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.ent-steps li.done{color:var(--mut,#756C5E)}
+.ent-steps li.done b{background:#B9C4BA}
+.ent-mail{font-size:12.5px;line-height:1.55;color:var(--mut,#756C5E);margin:14px auto 4px;max-width:420px}
+.ent-mail b{color:#3D3A33}
 .ent-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
-.ent-btn{border:1px solid var(--line,#E3DCCB);background:var(--paper,#FFFDF7);padding:12px 18px;
+.ent-btn{border:1px solid var(--line,#E3DCCB);background:var(--paper,#FFFDF7);padding:12px 18px;border-radius:999px;
  font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;color:inherit;display:inline-block}
 .ent-status{font-size:14px;line-height:1.6;color:var(--mut,#756C5E);margin:14px 0}
 .ent-status b{color:var(--ink,#25241F)}
-.ent-cover{width:128px;aspect-ratio:2/3;object-fit:cover;border-radius:2px 7px 7px 2px;
- box-shadow:16px 20px 38px rgba(37,36,31,.3);margin:6px auto 4px;display:block}
+.ent-cover{width:104px;aspect-ratio:2/3;object-fit:cover;border-radius:4px 10px 10px 4px;
+ box-shadow:14px 18px 34px rgba(37,36,31,.28);margin:14px auto 10px;display:block}
 .ent-others{margin-top:26px;border-top:1px solid var(--line,#E3DCCB);padding-top:20px;text-align:left}
 .ent-other{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--bg,#F5F0E6);
- border:1px solid var(--line,#E3DCCB);padding:12px 14px;margin:10px 0;cursor:pointer;font:inherit}
+ border:1px solid var(--line,#E3DCCB);border-radius:18px;padding:12px 14px;margin:10px 0;cursor:pointer;font:inherit}
 .ent-other img{width:44px;aspect-ratio:2/3;object-fit:cover;border-radius:2px 4px 4px 2px}
 .ent-other b{display:block;font-size:15px}.ent-other span{font-size:13px;color:var(--mut,#756C5E)}
-.ent-offer{margin-top:24px;background:var(--green,#263D30);color:#F5F0E6;padding:24px 20px;text-align:center}
-.ent-offer a{display:inline-block;background:#F5F0E6;color:var(--green,#263D30);padding:14px 26px;
+.ent-offer{margin-top:24px;background:var(--green,#263D30);color:#F5F0E6;padding:24px 20px;
+ text-align:center;border-radius:24px}
+.ent-offer a{display:inline-block;background:#F5F0E6;color:var(--green,#263D30);padding:14px 26px;border-radius:999px;
  text-decoration:none;font-weight:800;letter-spacing:.08em;margin-top:12px}
-.ent-wake{color:#8A6D2F;font-size:13.5px;margin-top:10px;text-align:center}`;
+.ent-wake{color:#8A6D2F;font-size:13.5px;margin-top:10px;text-align:center}
+@media(prefers-reduced-motion:reduce){.ent-wa,.ent-dl{animation:none}}`;
 document.head.append(style);
 
 /* ---------- formulario según el libro elegido ---------- */
@@ -116,20 +151,28 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
   if (!c) return;
   const first = (name || '').trim().split(' ')[0];
   const mailLine = emailStatus === 'sent'
-    ? `📩 También te escribimos a <b>${esc(email)}</b>. Si no lo ves, revisa Spam y Promociones.`
+    ? `📩 También te escribimos a <b>${esc(email)}</b>. ¿No lo ves? Revisa Spam y Promociones.`
     : emailStatus === 'failed'
-    ? `El correo a <b>${esc(email)}</b> no salió esta vez, pero no pasa nada: tu enlace está dentro del grupo, aquí arriba. Únete y al volver ya lo tienes.`
-    : `Tu enlace de descarga está dentro del grupo: únete aquí arriba y al volver ya lo tienes en esta misma página.`;
+    ? `El correo a <b>${esc(email)}</b> no salió esta vez, pero no pasa nada: únete al grupo y al volver tu descarga estará aquí.`
+    : `Únete al grupo y al volver tu descarga estará en esta misma página.`;
   const others = Object.values(BOOKS).filter(b => b.slug !== book.slug);
   c.innerHTML = `
     <div class="envelope" aria-hidden="true">🎁</div>
-    <h2 class="serif" style="font-size:38px;margin:10px 0">Casi listo${first ? ', ' + esc(first) : ''}: tu libro te espera en el grupo</h2>
+    <h2 class="ent-title">Casi listo${first ? ', ' + esc(first) : ''}</h2>
+    <p class="ent-sub">Tu libro te espera en el grupo de estudiantes.</p>
     <img class="ent-cover" src="${esc(book.cover || BOOKS[book.slug]?.cover || '')}" alt="Portada de ${esc(book.title)}">
-    <p style="color:var(--mut);line-height:1.65"><strong>${esc(book.title)}</strong> · ${book.pages} páginas · PDF ligero ${esc(book.size || '')} para tu teléfono.</p>
-    <a class="ent-wa" id="entWa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">💬 Unirme al grupo de WhatsApp</a>
+    <p class="ent-sub"><strong>${esc(book.title)}</strong> · ${book.pages} páginas · PDF ligero ${esc(book.size || '')}</p>
+    <a class="ent-wa" id="entWa" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">
+      <span class="ent-chip">PASO 1 · TOCA AQUÍ</span>
+      <span class="ent-main">💬 Unirme al grupo de WhatsApp</span>
+      <span class="ent-small">Gratis · tardas unos segundos</span></a>
     <div id="entGate"></div>
-    <p class="ent-status" role="status">${mailLine}</p>
-    <p class="ent-status">Así de simple: <b>1)</b> ya dejaste tu nombre y tu correo, <b>2)</b> únete gratis al grupo de estudiantes, <b>3)</b> en cuanto entres te sale el enlace y descargas tu libro aquí mismo. Y no entras solo por un PDF: dentro practicas inglés con estudiantes que están en lo mismo que tú, todos los días.</p>
+    <ol class="ent-steps">
+      <li class="done"><b>✓</b><span>Ya dejaste tu nombre y tu correo.</span></li>
+      <li><b>2</b><span>Únete gratis al grupo de estudiantes.</span></li>
+      <li><b>3</b><span>Vuelve aquí y descarga tu libro. Dentro practicas inglés todos los días.</span></li>
+    </ol>
+    <p class="ent-mail" role="status">${mailLine}</p>
     <div class="ent-row">
       <button class="linkbtn" id="entFix" type="button">Corregir mi correo</button>
       <button class="linkbtn" id="entResend" type="button">Reenviar el correo</button>
@@ -153,8 +196,18 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
   const joined = () => { try { return sessionStorage.getItem('kelo-wa-joined') === '1'; } catch { return false; } };
   const paintGate = () => {
     if (!gate) return;
+    const wa = $('#entWa');
     if (joined()) {
-      gate.innerHTML = `<a class="ent-dl" href="${esc(downloadUrl)}" download>⬇ DESCARGAR MI LIBRO</a>
+      if (wa && !wa.classList.contains('ent-wa-done')) {
+        wa.classList.add('ent-wa-done');
+        wa.innerHTML = '<span class="ent-chip">PASO 1 · HECHO ✓</span>' +
+          '<span class="ent-main">Ya estás dentro del grupo</span>' +
+          '<span class="ent-small">Ahora descarga tu libro aquí abajo</span>';
+      }
+      gate.innerHTML = `<a class="ent-dl" href="${esc(downloadUrl)}" download>
+          <span class="ent-chip">PASO 2 · YA PUEDES</span>
+          <span class="ent-main">⬇ Descargar mi libro</span>
+          <span class="ent-small">PDF listo para tu teléfono</span></a>
         <div class="ent-row">
           <a class="ent-btn" href="${esc(downloadUrl)}" target="_blank" rel="noopener">Abrir en el teléfono</a>
           ${deliveryUrl ? '<button class="ent-btn" id="entCopy" type="button">Copiar mi enlace</button>' : ''}
@@ -165,8 +218,10 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
         catch { $('#entMsg').textContent = deliveryUrl; }
       });
     } else {
-      gate.innerHTML = '<button class="ent-locked" type="button" disabled>🔒 DESCARGAR MI LIBRO</button>' +
-        '<p class="ent-status">Tu enlace está dentro del grupo: toca el botón verde, únete a los estudiantes y vuelve aquí; tu descarga se desbloquea sola.</p>';
+      gate.innerHTML = '<button class="ent-locked" type="button" disabled aria-disabled="true">' +
+        '<span class="ent-chip">PASO 2</span>' +
+        '<span class="ent-main">🔒 Descargar mi libro</span>' +
+        '<span class="ent-small">Se desbloquea al unirte al grupo</span></button>';
     }
   };
   paintGate();
@@ -281,7 +336,7 @@ async function openDeliveryToken(token) {
       <h2 class="serif" style="font-size:34px;margin:10px 0">${invalid ? 'Este enlace ya no es válido' : 'El servidor está despertando'}</h2>
       <p class="ent-status">${invalid ? esc(e.message)
         : 'Tu enlace es correcto, pero el servidor tardó demasiado en responder. Espera un minuto y recarga esta página, o pide tu libro otra vez gratis aquí abajo.'}</p>
-      <button class="ent-dl" type="button" id="entAgain">PEDIR MI LIBRO GRATIS</button>`;
+      <button class="ent-dl" type="button" id="entAgain"><span class="ent-main">Pedir mi libro gratis</span></button>`;
     $('#entAgain')?.addEventListener('click', () => {
       c.classList.remove('show');
       const f = $('#leadForm'); if (f) { f.style.display = ''; f.scrollIntoView({behavior:'smooth'}); }

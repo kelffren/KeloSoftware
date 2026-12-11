@@ -2,6 +2,12 @@
 Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en rama, sin fusionar
 Nota previa: 2026-11-28, ChatGPT, piloto.
 
+## 2026-12-10 · KELO Library: confirmación estilo Apple (Muse)
+- Orden del fundador 23:32 ET con captura iPhone: «estilízalo estilo apple al botón verde ponle respiración y haz que se entienda que el segundo botón está cerrado que al que hay que darle es al primero».
+- Qué (solo UI en `site/kelobiblioteca/entrega.mjs`, marcador `kelo-library-apple-1`): tarjeta redondeada con aire y tipografía del sistema; WhatsApp verde degradado radio 20px, texto blanco, chip «PASO 1 · TOCA AQUÍ» y respiración 2,2 s (escala+halo, respeta prefers-reduced-motion); descarga bloqueada apagada con borde discontinuo, candado, chip «PASO 2» y subtexto «Se desbloquea al unirte al grupo» (disabled+aria-disabled); al desbloquear, descarga premium verde oscuro hereda la respiración con chip «PASO 2 · YA PUEDES» y WhatsApp baja a confirmado «Ya estás dentro del grupo». Muro de texto → pasos 1-2-3 con círculos y nota de correo en letra pequeña.
+- Sin cambios: formulario, backend, entrega, lógica de desbloqueo (sessionStorage) ni promesas; ningún link directo fuera del gate. Monetización $0, valor = más uniones al grupo y descargas completadas; KPI clic en WhatsApp→descarga. Academy ≥80% gratuito intacto.
+- Prueba: sintaxis node --check OK; capturas Chromium 390×844 de ambos estados revisadas visualmente. Pendiente veredicto del fundador en iPhone.
+
 ## 2026-12-10 · Instagram «Comenta 100»: backfill + mensajes personalizados (Muse)
 - Contexto: motor EN VIVO (health enabled:true, webhook verificado, fundador probó «ya sirve» y lo bautizó ManyMuse). Orden 22:48 ET: contestar a todos los que escribieron 100 hace menos de 7 días, con mensajes variados personalizados que conecten, también analizando perfiles por fuera.
 - Qué: `GET/POST /instagram/backfill` en gate.mjs — recorre media/comentarios Graph, keyword token completo, <7 días, excluye cuenta propia, dedupe por autor (comentario más reciente) y comment_id ya procesado, orden viejo→nuevo, tope 100, ritmo 1 s, DM antes que respuesta pública, resumen ES sin datos personales. Disparo: formulario con frase de verificación (tiempo constante, rate-limit, no-store) o JSON {token, openers} con token de un solo uso (solo hash SHA-256 en código, consumido tras éxito; retirar hash en PR posterior). Openers = línea de apertura por author_id desde análisis externo de perfiles públicos, validados sin URLs, solo en memoria, nunca en repo/DB/logs.

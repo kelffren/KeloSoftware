@@ -1,0 +1,21 @@
+{
+  "task": "20261210-muse-library-confirm-apple-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "time": "2026-12-11T04:35:35Z",
+  "previous": null,
+  "branch": "agent/muse/library-confirm-apple-01",
+  "base": "f5c46bf4ab81f8f0ebcd7e981cadc3b93ea19838",
+  "summary": "Rediseño Apple de la confirmación KELO Library: botón WhatsApp con respiración y paso 1 evidente, descarga bloqueada paso 2 cerrada sin duda, pasos limpios y correo en letra pequeña; solo UI, sin tocar formulario/backend/desbloqueo",
+  "paths": [
+    "site/kelobiblioteca/entrega.mjs",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar UI en entrega.mjs, captura móvil ambos estados, PR, merge y verificar Pages con marcador"
+}
