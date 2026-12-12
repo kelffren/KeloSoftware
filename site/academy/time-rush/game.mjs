@@ -30,6 +30,64 @@ function applyPrefs() { const p = prefs(); audio.setPrefs(p); fx.setFx(p.fx); pe
 function progressLine() {
   const seen = Object.keys(memory.items).filter(id => corpus.some(c => c.id === id)).length, mastered = corpus.filter(c => isMastered(memory, c.id)).length;
   $('progress').textContent = `${corpus.length} palabras y frases · vistas ${seen} · dominadas ${mastered}`;
+  // Portada: mismos datos reales; la barra y el «X de N» cuentan DOMINADAS.
+  if ($('portadaProgCount')) {
+    $('portadaProgCount').textContent = `${mastered} de ${corpus.length}`;
+    $('portadaVistas').textContent = `${seen} vistas`;
+    $('portadaDominadas').textContent = `${mastered} dominadas`;
+    $('portadaBarFill').style.width = (corpus.length ? mastered / corpus.length * 100 : 0) + '%';
+    $('portadaBar').setAttribute('aria-valuemax', corpus.length);
+    $('portadaBar').setAttribute('aria-valuenow', mastered);
+  }
+}
+
+/**
+ * Portada (diseño del fundador) visible solo en Modo Ético + estado intro.
+ * Los nodos reales (#modeBtn, #bestWrap, #start, .tr-prefs + #voiceNote) se
+ * MUEVEN entre la portada y la intro clásica: un solo DOM, cero IDs
+ * duplicados, handlers y datos intactos. En Dark/partida/final manda la
+ * intro clásica de siempre (con dkIntro en Dark).
+ */
+function applyPortada() {
+  const on = document.body.dataset.mode === 'etico' && $('app').dataset.state === 'intro';
+  document.body.classList.toggle('portada-on', on);
+  $('portada').hidden = !on;
+  if (on) $('intro').hidden = true;
+  else if ($('app').dataset.state === 'intro') $('intro').hidden = false;
+  const move = (el, slot) => { if (el && slot && el.parentElement !== slot) slot.append(el); };
+  move($('modeBtn'), $(on ? 'modeSlotPortada' : 'modeSlotHeader'));
+  move($('bestWrap'), $(on ? 'bestSlotPortada' : 'bestSlotHeader'));
+  move($('start'), $(on ? 'startSlotPortada' : 'startSlotClasico'));
+  const prefsSlot = $(on ? 'prefsSlotPortada' : 'prefsSlotClasico');
+  move(document.querySelector('.tr-prefs'), prefsSlot);
+  move($('voiceNote'), prefsSlot);
+  if (!on) { $('portadaPrefs').hidden = true; $('portadaToast').hidden = true; $('portadaGear').setAttribute('aria-expanded', 'false'); }
+}
+
+/** Campana y engranaje de la portada. No hay sistema de notificaciones:
+ *  la campana dice la verdad («Sin avisos nuevos»). El engranaje despliega
+ *  el panel con las prefs reales; cierra con toque fuera o Esc. */
+function wirePortada() {
+  let toastT = 0;
+  $('portadaBell').onclick = () => {
+    const t = $('portadaToast'); t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600);
+  };
+  $('portadaGear').onclick = () => {
+    const p = $('portadaPrefs'), open = p.hidden;
+    p.hidden = !open; $('portadaGear').setAttribute('aria-expanded', String(open));
+  };
+  document.addEventListener('pointerdown', e => {
+    const p = $('portadaPrefs');
+    if (!p.hidden && !p.contains(e.target) && !$('portadaGear').contains(e.target)) {
+      p.hidden = true; $('portadaGear').setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('portadaPrefs').hidden) {
+      $('portadaPrefs').hidden = true; $('portadaGear').setAttribute('aria-expanded', 'false');
+    }
+  });
 }
 
 /**
@@ -57,6 +115,7 @@ function buddyReact(cls) {
 }
 
 async function boot() {
+  wirePortada();
   load();
   const s = saved.prefs || {}; for (const [k, id] of [['voice', 'pVoice'], ['music', 'pMusic'], ['sound', 'pSound'], ['fx', 'pFx']]) if (k in s) $(id).checked = s[k];
   fx.mountFx($('fx'), $('stage'));
@@ -93,18 +152,18 @@ function setMode(id) {
   mode?.leave(); mode = layers[id]; try { localStorage.setItem(MODEKEY, id); } catch {}
   document.body.classList.toggle('mode-dark', id === 'dark'); document.body.dataset.mode = id;
   document.querySelector('meta[name=theme-color]').content = mode.theme;
-  $('modeBtn').textContent = id === 'dark' ? 'MODO DARK ⇄' : 'MODO ÉTICO ⇄';
+  $('modeBtn').innerHTML = id === 'dark' ? 'Modo Dark <span class="portada-chev">⌄</span>' : 'Modo ético <span class="portada-chev">⌄</span>';
   $('modeBtn').setAttribute('aria-label', id === 'dark' ? 'Modo Dark activo. Cambiar a Ético' : 'Modo Ético activo. Cambiar a Dark');
   document.querySelector('.tr-intro .tr-kicker').textContent = id === 'dark' ? 'Modo Dark · experimental' : '45 segundos · inglés de verdad';
-  mode.enter();
+  mode.enter(); applyPortada();
 }
-function showIntro() { kelffrenSet('idle'); mode.stop(); $('game').hidden = true; $('end').hidden = true; $('intro').hidden = false; $('app').dataset.state = 'intro'; mode.intro(); }
+function showIntro() { kelffrenSet('idle'); mode.stop(); $('game').hidden = true; $('end').hidden = true; $('intro').hidden = false; $('app').dataset.state = 'intro'; mode.intro(); applyPortada(); }
 function start() {
   audio.unlock(); applyPrefs(); if (mode.canStart && !mode.canStart()) return; token++; mode.stop();
   midDone = false; slowDone = false; kelffrenCompanion(true); kelffrenWarm(['fallo', 'timeout', 'victoria', 'logro']);
   g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked, rnd });
   g.mode = mode.id; recordVisit(metrics, visit, mode.id, Date.now(), 'start'); mode.start(g);
-  $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play';
+  $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play'; applyPortada();
   renderFire(); render(); nextQuestion(); loop();
 }
 function loop() {
@@ -231,7 +290,7 @@ function end(timeUp) {
     + (s.recovered > 0 ? ' Recuperaste ' + s.recovered + (s.recovered === 1 ? ' palabra' : ' palabras') + ' que habías fallado: eso es no rendirse.' : '')
     + ' Mañana seguimos: tu récord es ' + (saved.best || 0) + '. A romperlo.';
   kelffrenSay(comment, ev.state);
-  $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; progressLine();
+  $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; applyPortada(); progressLine();
   const playedMode = g.mode; g = null; if (layers[playedMode] === mode) mode.end(null, s, saved.best || 0, { timeUp, played });
 }
 function renderCompare(cur) {

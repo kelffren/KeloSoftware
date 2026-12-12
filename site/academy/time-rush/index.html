@@ -18,20 +18,73 @@
 <link rel="stylesheet" href="./pvp.css?v=combat21">
 <link rel="stylesheet" href="./combat.css?v=combat14">
 <link rel="stylesheet" href="./berserker.css?v=combat21">
+<link rel="stylesheet" href="./portada.css?v=portada6">
 </head>
-<body>
+<body class="portada-on">
 <div class="ap-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="dk-screen" id="dkScreen" aria-hidden="true"></div>
 <main id="app" class="tr" data-state="intro">
   <header class="tr-top">
-    <a class="tr-back" href="../">‹ Academy</a>
+    <a class="tr-back" href="../" aria-label="Volver a KELO Academy"><span class="tr-back-chev" aria-hidden="true">‹</span><span class="tr-back-portada">KELO Academy</span><span class="tr-back-clasico">Academy</span></a>
     <span class="tr-brand">KELO <b>TIME RUSH</b></span>
-    <button class="tr-modebtn" id="modeBtn" type="button" data-testid="mode-toggle" aria-label="Cambiar de modo">ÉTICO ⇄ DARK</button>
-    <span class="tr-best">Récord <b id="best">0</b></span>
+    <span id="modeSlotHeader"></span>
+    <span id="bestSlotHeader"></span>
+    <span class="portada-headicons">
+      <button class="portada-iconbtn" id="portadaBell" type="button" aria-label="Avisos"><img src="./portada/icono-campana.png" alt=""></button>
+      <button class="portada-iconbtn" id="portadaGear" type="button" aria-label="Ajustes" aria-haspopup="true" aria-expanded="false"><img src="./portada/icono-engranaje.png" alt=""></button>
+    </span>
+    <p class="portada-toast" id="portadaToast" role="status" hidden>Sin avisos nuevos</p>
+    <div class="portada-panel" id="portadaPrefs" hidden>
+      <p class="portada-panel-title">Ajustes</p>
+      <div id="prefsSlotPortada">
+        <div class="tr-prefs">
+          <label><input type="checkbox" id="pVoice" checked> Voz</label>
+          <label><input type="checkbox" id="pMusic" checked> Música</label>
+          <label><input type="checkbox" id="pSound" checked> Sonidos</label>
+          <label><input type="checkbox" id="pFx" checked> Efectos</label>
+          <button class="tr-test" id="testVoice" type="button">Probar voz</button>
+        </div>
+        <p class="tr-voicenote" id="voiceNote" role="alert" hidden>Este equipo no dio voz ahora. Sube el volumen, quita el silencio y toca de nuevo.</p>
+      </div>
+    </div>
   </header>
 
-  <section class="tr-intro" id="intro">
+  <!-- Portada (Modo Ético, estado intro): réplica del diseño del fundador.
+       Los nodos reales #modeBtn, #bestWrap, #start y .tr-prefs se mueven entre
+       esta portada y la intro clásica según modo/estado (game.mjs applyPortada);
+       no hay IDs duplicados ni datos de mentira. -->
+  <section class="portada" id="portada" aria-label="KELO Time Rush">
+    <div class="portada-hero">
+      <div class="portada-pills">
+        <span id="modeSlotPortada"><button class="tr-modebtn" id="modeBtn" type="button" data-testid="mode-toggle" aria-label="Modo Ético activo. Cambiar a Dark">Modo ético <span class="portada-chev">⌄</span></button></span>
+        <span id="bestSlotPortada"><span class="tr-best" id="bestWrap"><img class="portada-trofeo" src="./portada/icono-trofeo.png" alt=""><span>Récord</span><b id="best">0</b></span></span>
+      </div>
+      <div class="portada-title">
+        <span class="portada-time">TIME</span>
+        <span class="portada-rush">RUSH</span>
+        <svg class="portada-underline" viewBox="0 0 128 16" aria-hidden="true"><path d="M2 13 C 36 4, 82 1, 126 2 C 84 8.5, 38 13, 2 15 Z" fill="#B50A22"/></svg>
+        <p class="portada-lede">Aprende inglés<br>jugando</p>
+      </div>
+    </div>
+    <div class="portada-jugar" id="startSlotPortada"><button class="tr-go" id="start" data-testid="start"><img src="./portada/icono-play.png" alt=""><span>JUGAR</span><i aria-hidden="true"></i><span class="portada-jugar-secs">45 s</span></button></div>
+    <div class="portada-cards">
+      <button class="portada-card" id="portadaRetar" type="button"><img src="./portada/espadas-cruzadas.png" alt=""><span>Retar a un amigo</span></button>
+      <a class="portada-card" id="portadaPersonaje" href="../../rpg/"><img src="./portada/casco-romano.png" alt=""><span>Mi personaje</span></a>
+    </div>
+    <div class="portada-progreso">
+      <div class="portada-prog-head"><h2>Palabras y frases</h2><span id="portadaProgCount">0 de 139</span></div>
+      <div class="portada-bar" role="progressbar" aria-label="Palabras dominadas" aria-valuemin="0" aria-valuemax="139" aria-valuenow="0" id="portadaBar"><i id="portadaBarFill"></i></div>
+      <div class="portada-prog-labels"><span id="portadaVistas">0 vistas</span><span id="portadaDominadas">0 dominadas</span></div>
+    </div>
+    <nav class="portada-tabbar" aria-label="Juegos KELO">
+      <a href="../tiktok/"><img src="./portada/icono-play-outline.png" alt=""><span>KeloTok</span></a>
+      <span class="portada-tab-on" aria-current="page"><img src="./portada/icono-cronometro.png" alt=""><span>TimeRush</span></span>
+      <a href="../../word-rush/"><span class="portada-wordrush-icon" aria-hidden="true">文A</span><span>WordRush</span></a>
+    </nav>
+  </section>
+
+  <section class="tr-intro" id="intro" hidden>
     <p class="tr-kicker">45 segundos · inglés de verdad</p>
     <div class="tr-herorow">
       <h1>TIME<br>RUSH</h1>
@@ -39,7 +92,7 @@
     </div>
     <span class="tr-heroline" id="trHeroLine" hidden></span>
     <p class="tr-lede">Cada acierto explota. Cada combo sube el fuego. Lo que falles vuelve una pregunta después hasta que lo recuerdes.</p>
-    <button class="tr-go" id="start" data-testid="start">JUGAR</button>
+    <span id="startSlotClasico"></span>
     <a class="tr-go" href="../../rpg/" data-testid="rpg-entry" style="display:block;text-align:center;text-decoration:none;margin-top:10px;background:linear-gradient(90deg,#9b4de0,#e02f4e);color:#fff">🧙 MI PERSONAJE RPG · Coliseo y Maestría</a>
     <p class="tr-progress" id="progress"></p>
     <div class="dk-only dk-intro" id="dkIntro" data-testid="dark-intro">
@@ -85,14 +138,7 @@
         <p class="dk-line"><small>Todo se paga con fichas ficticias ganadas jugando. No hay compras con dinero.</small></p>
       </div>
     </div>
-    <div class="tr-prefs">
-      <label><input type="checkbox" id="pVoice" checked> Voz</label>
-      <label><input type="checkbox" id="pMusic" checked> Música</label>
-      <label><input type="checkbox" id="pSound" checked> Sonidos</label>
-      <label><input type="checkbox" id="pFx" checked> Efectos</label>
-      <button class="tr-test" id="testVoice" type="button">Probar voz</button>
-    </div>
-    <p class="tr-voicenote" id="voiceNote" role="alert" hidden>Este equipo no dio voz ahora. Sube el volumen, quita el silencio y toca de nuevo.</p>
+    <span id="prefsSlotClasico"></span>
   </section>
 
   <section class="tr-game" id="game" hidden>
@@ -169,7 +215,7 @@
   <button class="dk-btn gold" id="dkWheelGo" type="button" data-testid="wheel-go">GIRAR</button>
   <button class="dk-link" id="dkWheelClose" type="button" data-testid="wheel-close">Cerrar</button>
 </div>
-<script type="module" src="./game.mjs"></script>
-<script type="module" src="./pvp.mjs?v=coliseo1"></script>
+<script type="module" src="./game.mjs?v=portada5"></script>
+<script type="module" src="./pvp.mjs?v=portada1"></script>
 </body>
 </html>
