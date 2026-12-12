@@ -18,8 +18,18 @@ import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow, strategyRng,
   activateBerserkerState, isBerserk,
-} from './strategy-engine.mjs?v=combat19';
+} from './strategy-engine.mjs?v=combat20';
 
+// DOS MODOS (fundador 2026-12-11 22:38 ET): «las 5 cosas hacen lo mismo.
+// Dejemos Time Rush parejas infinitas con las habilidades y el Modo
+// Berserk es modo por round con habilidades». Mismo motor, dos formas:
+//  ♾️ Time Rush (pairs): UNA mecánica pura, 60 s de parejas infinitas.
+//  🩸 Modo Berserker (rounds): 6 rounds/90 s, cada uno un arma distinta.
+export const PAIRS_SECONDS = 60;
+export const PAIRS_ROUNDS = Object.freeze([
+  { id: 'pairs', icon: '♾️', name: 'Parejas infinitas',
+    banner: '♾️ PAREJAS INFINITAS · HABILIDADES', seconds: PAIRS_SECONDS },
+]);
 export const BERSERKER_ROUNDS = Object.freeze([
   { id: 'pairs', icon: '♾️', name: 'Parejas', banner: 'ASALTO 1 · PAREJAS CON HABILIDADES', seconds: 20 },
   { id: 'question', icon: '❓', name: 'Preguntando', banner: 'ASALTO 2 · PREGUNTANDO', seconds: 15 },
@@ -96,43 +106,44 @@ export const LOGIC = Object.freeze({
  * en producción es 1 y la pelea dura 20+15+15+15+15+10 = 90 s.
  */
 export function createBerserkerMatch({ seed = 1, now = Date.now(),
-  timeScale = 1, startRound = null } = {}) {
+  timeScale = 1, startRound = null, mode = 'rounds' } = {}) {
+  const rounds = mode === 'pairs' ? PAIRS_ROUNDS : BERSERKER_ROUNDS;
   const battle = createStrategyBattle({ seed, config: { energyPerHit: 0,
     damageMult: 0.5, rivalDamageMult: 1.62 } });
   battle.nextRivalAt = now + 2600;
   // Entrada directa a un asalto (práctica/pruebas ?round=writing).
   const startIndex = Math.max(0,
-    BERSERKER_ROUNDS.findIndex((r) => r.id === startRound));
-  if (BERSERKER_ROUNDS[startIndex].id === 'berserker') {
+    rounds.findIndex((r) => r.id === startRound));
+  if (rounds[startIndex].id === 'berserker') {
     battle.config.damageMult *= 2;
     battle.config.rivalDamageMult *= 2;
   }
   const state = {
-    seed, battle, timeScale,
+    seed, battle, timeScale, mode, rounds,
     roundIndex: startIndex,
     roundStartedAt: now,
-    roundEndsAt: now + BERSERKER_ROUNDS[startIndex].seconds * 1000 / timeScale,
+    roundEndsAt: now + rounds[startIndex].seconds * 1000 / timeScale,
     bannerUntil: now + 1000,
     cooldowns: { breaker: 0, heal: 0, heavy: 0, berserker: 0 },
-    damageByRound: BERSERKER_ROUNDS.map(() => 0),
-    rivalDamageByRound: BERSERKER_ROUNDS.map(() => 0),
+    damageByRound: rounds.map(() => 0),
+    rivalDamageByRound: rounds.map(() => 0),
     combinations: 0,
     impulso: 0, rivalImpulso: 0, stance: 'cash',
     ahoraUntil: 0, ahoraReason: '', ahoraChargeAt: 0, playerExposedUntil: 0,
     suddenDeath: false, suddenEndsAt: 0, nextAiBerserkCheckAt: now + 5000,
-    nextAiWriteAt: BERSERKER_ROUNDS[startIndex].id === 'writing'
+    nextAiWriteAt: rounds[startIndex].id === 'writing'
       ? now + 5500 / timeScale : Infinity,
-    nextAiStrikeAt: BERSERKER_ROUNDS[startIndex].id === 'strike'
+    nextAiStrikeAt: rounds[startIndex].id === 'strike'
       ? now + 5000 / timeScale : Infinity,
     finished: false, winner: null, finishReason: null,
     events: [{ kind: 'round-start', type: 'ROUND_START', round: startIndex,
-      roundId: BERSERKER_ROUNDS[startIndex].id, startedAt: now,
-      endsAt: now + BERSERKER_ROUNDS[startIndex].seconds * 1000 / timeScale }],
+      roundId: rounds[startIndex].id, startedAt: now,
+      endsAt: now + rounds[startIndex].seconds * 1000 / timeScale }],
   };
   return state;
 }
 
-export const currentRound = (state) => BERSERKER_ROUNDS[state.roundIndex];
+export const currentRound = (state) => (state.rounds ?? BERSERKER_ROUNDS)[state.roundIndex];
 export const roundLeftMs = (state, now = Date.now()) =>
   Math.max(0, state.roundEndsAt - now);
 
@@ -420,7 +431,7 @@ export function tickBerserker(state, now = Date.now()) {
     return state.events.slice(before);
   }
   if (now >= state.roundEndsAt) {
-    if (state.roundIndex < BERSERKER_ROUNDS.length - 1) {
+    if (state.roundIndex < state.rounds.length - 1) {
       advanceRound(state, now);
     } else {
       const p = state.battle.player.hp; const r = state.battle.rival.hp;

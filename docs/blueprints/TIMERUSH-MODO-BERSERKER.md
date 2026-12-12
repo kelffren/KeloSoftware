@@ -285,3 +285,21 @@ Game feel: cada acierto es puñetazo — zoom punch del tablero por tier
 de daño, ráfaga de partículas, sacudida del ring y daño flotante en la
 fusión, sonido real CC0 (jab pop / impacto grave / látigo en el
 contraataque, en `site/academy/time-rush/sfx/`), vibración por tier.
+
+## Dos modos claros (fundador 2026-12-11 22:38 ET, combat20)
+
+«Al parecer las 5 cosas hacen lo mismo. Deberíamos dejar Time Rush
+parejas infinitas con las habilidades y el Modo Berserk es modo por
+round con habilidades.» Selector principal con DOS tarjetas y nada más:
+
+1. **♾️ Time Rush · 60 s** (`?parejas=1`) — Parejas Infinitas con
+   habilidades: una sola mecánica pura, mismo motor (4 habilidades,
+   ventana 3 s, cooldowns, combate lógico 👊/⚡, ventana ¡AHORA!,
+   carga rival, botón 🩸 6 s ×2/×2, ring, pantalla completa).
+   Termina por K.O. o a los 60 s (empate exacto = muerte súbita).
+2. **🩸 Modo Berserker · 90 s** (`?berserker=1`) — por rounds con
+   habilidades: ♾️20 → ❓15 → 👂15 → ✍️15 → ⚔️15 → 🩸10.
+
+Duelo Relámpago, Carrera, Combate y Coliseo salen del selector
+principal y viven discretos en «Modos clásicos» (`<details>` cerrado);
+su código e invitaciones `?duel=TOKEN` siguen intactos.

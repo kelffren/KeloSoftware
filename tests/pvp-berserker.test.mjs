@@ -310,3 +310,26 @@ test('⚡ balance: ninguna política pura domina (400 peleas, skill 1)', () => {
   assert.ok(sim.balanced.reachedFinalPct >= 60,
     `llega al final ${sim.balanced.reachedFinalPct}%`);
 });
+
+test('♾️ Time Rush parejas: un solo round puro de 60 s, mismo motor', () => {
+  // Fundador 22:38 ET: dos modos claros. Parejas infinitas con
+  // habilidades (60 s o K.O.) y Berserker por rounds (90 s).
+  const m = createBerserkerMatch({ seed: 5, now: 0, mode: 'pairs' });
+  assert.equal(m.mode, 'pairs');
+  assert.equal(m.rounds.length, 1);
+  assert.equal(currentRound(m).id, 'pairs');
+  assert.equal(m.roundEndsAt, 60000);
+  m.battle.nextRivalAt = 1e12;
+  tickBerserker(m, 30000);
+  assert.equal(currentRound(m).id, 'pairs'); // no rota a otro ejercicio
+  assert.equal(m.finished, false);
+  m.battle.player.hp = 800; m.battle.rival.hp = 500; // gana por tiempo
+  tickBerserker(m, 60001);
+  assert.equal(m.finished, true);
+  assert.equal(m.winner, 'player');
+  assert.equal(m.finishReason, 'time');
+  // El modo rounds sigue intacto: 6 rounds / 90 s.
+  const r = createBerserkerMatch({ seed: 5, now: 0 });
+  assert.equal(r.mode, 'rounds');
+  assert.equal(r.rounds.length, 6);
+});

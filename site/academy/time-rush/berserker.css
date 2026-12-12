@@ -508,3 +508,22 @@
   .bk-pips { min-width: 62px; font-size: 13px; }
   .bk-ahora { font-size: 13px; }
 }
+
+/* DOS MODOS (fundador 2026-12-11 22:38 ET): selector principal limpio.
+   ♾️ Time Rush parejas infinitas · 🩸 Modo Berserker por rounds.
+   Los clásicos viven discretos en <details class="pvp-classic">. */
+.pvp-twomodes { display: grid; gap: 12px; margin: 14px 0 6px; }
+.pvp-modebig { display: flex; align-items: center; gap: 14px; width: 100%;
+  min-height: 84px; padding: 16px 18px; border: 0; border-radius: 20px;
+  color: #fff; text-align: left; cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0,0,0,.18); transition: transform .12s ease; }
+.pvp-modebig:active { transform: scale(.985); }
+.pvp-modebig-pairs { background: linear-gradient(135deg,#0f766e,#0891b2 55%,#2563eb); }
+.pvp-modebig-berserk { background: linear-gradient(135deg,#9f1239,#e11d48 60%,#f97316); }
+.pvp-modebig-icon { font-size: 38px; line-height: 1; flex: 0 0 auto; }
+.pvp-modebig-body { display: grid; gap: 3px; flex: 1 1 auto; min-width: 0; }
+.pvp-modebig-body b { font-size: 21px; letter-spacing: .02em; }
+.pvp-modebig-body small { font-size: 15px; opacity: .92; }
+.pvp-modebig-go { font-size: 22px; flex: 0 0 auto; opacity: .9; }
+.pvp-classic { margin-top: 14px; opacity: .92; }
+.pvp-classic > summary { cursor: pointer; font-size: 14px; padding: 8px 2px; }

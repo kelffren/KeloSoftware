@@ -20,10 +20,10 @@ import {
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow,
   WRITE_TIME_MS, checkWriting, recordWriting, STRIKE_CARDS, STRIKE_TIME_MS,
   LOGIC, setStance, ahoraActive,
-} from './berserker-engine.mjs?v=combat19';
+} from './berserker-engine.mjs?v=combat20';
 import { abilityWindowProgress, strategyView, strategyRng, berserkerCost }
-  from './strategy-engine.mjs?v=combat19';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat19';
+  from './strategy-engine.mjs?v=combat20';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat20';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
@@ -35,7 +35,7 @@ const ABILITIES = {
   berserker: { icon: '🩸', name: 'Berserker', cls: 'berserker' },
 };
 
-export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale = 1, fusion = false, onState = null, startRound = null } = {}) {
+export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale = 1, fusion = false, onState = null, startRound = null, mode = 'rounds' } = {}) {
   const index = buildSpeakIndex(corpus);
   const words = (corpus.words ?? []).filter((w) => w.en && w.es && w.audio
     && w.en.trim().toLowerCase() !== w.es.trim().toLowerCase()
@@ -56,7 +56,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   }
   let seed = Math.floor(Math.random() * 2 ** 31);
   let rng = strategyRng(seed);
-  let match = createBerserkerMatch({ seed, timeScale, startRound });
+  let match = createBerserkerMatch({ seed, timeScale, startRound, mode });
   let destroyed = false;
   let selected = null;          // tarjeta elegida (parejas)
   let pairBoard = [];
@@ -707,10 +707,10 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     const v = strategyView(match.battle, Date.now());
     return `<div class="bk-result">
       <p class="bk-result-face">${won ? '🏆' : '💥'}</p>
-      <h3>${won ? '¡KO! Ganaste el Modo Berserker' : 'Te tumbaron. La revancha te espera'}</h3>
+      <h3>${won ? (mode === 'pairs' ? '¡KO! Ganaste Time Rush' : '¡KO! Ganaste el Modo Berserker') : 'Te tumbaron. La revancha te espera'}</h3>
       <p>Tú ${Math.ceil(match.battle.player.hp)} HP · Rival ${Math.ceil(match.battle.rival.hp)} HP
         · ${match.finishReason === 'ko' ? 'por K.O.' : match.finishReason === 'sudden-death' ? 'en muerte súbita' : 'por tiempo'}</p>
-      <p class="bk-round-dmg">${BERSERKER_ROUNDS.map((r, i) =>
+      <p class="bk-round-dmg">${match.rounds.map((r, i) =>
         `${r.icon} −${match.damageByRound[i]}`).join(' · ')}</p>
       ${v.decisive.length ? `<p>🎬 Golpes decisivos: ${v.decisive.map((d) => `−${d.damage}`).join(', ')}</p>` : ''}
       <button type="button" class="bk-btn" data-bk-rematch>↻ Revancha</button>
@@ -1056,7 +1056,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     root.querySelector('[data-bk-rematch]')?.addEventListener('click', () => {
       seed = Math.floor(Math.random() * 2 ** 31);
       rng = strategyRng(seed);
-      match = createBerserkerMatch({ seed, timeScale });
+      match = createBerserkerMatch({ seed, timeScale, mode });
       ghostHp = match.battle.rival.hp; choiceCount = 0; pendingAbility = null;
       explain = '🥊 Revancha: toca el inglés con símbolo para elegir habilidad';
       banner = '';

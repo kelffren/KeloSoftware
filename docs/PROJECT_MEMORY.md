@@ -1037,3 +1037,7 @@ tarjetas, primera jugada guiada. Detalle en el blueprint V4.
 - Inventario final del blueprint en `docs/blueprints/TIMERUSH-RPG-KELO-LINGO.md`: implementado todo salvo Short, expansión 3.000 palabras e invocaciones mundiales (preparados) y balance/migraciones pendientes.
 - Tests RPG 63/63 (fases 1-5B), QA DOM real Chromium 390×844 con API real local.
 - Ledger: `20261211-muse-timerush-rpg-fase5b-01`. Siguiente: producción, integración, equilibrio, UX y lanzamiento (etapa cerrada de mecánicas nuevas).
+
+## 2026-12-11 — TimeRush: dos modos claros (Muse)
+- Orden del fundador 22:38 ET: las 5 modalidades parecían lo mismo; quedan DOS en el selector principal: ♾️ Time Rush (Parejas Infinitas con habilidades, 60 s o K.O., `?parejas=1`, mismo motor) y 🩸 Modo Berserker por rounds (6 rounds/90 s, `?berserker=1`).
+- Duelo Relámpago/Carrera/Combate/Coliseo: fuera del selector principal, discretos en «Modos clásicos»; código e invitaciones `?duel=TOKEN` intactos. combat20.
