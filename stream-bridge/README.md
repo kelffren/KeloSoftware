@@ -1,0 +1,129 @@
+# KELO Stream — puente multistream
+
+Subes un video una vez (o sales con la cámara de tu teléfono) y sale **a la
+vez** en varios canales de YouTube, Facebook, TikTok e Instagram. Kick queda
+para la fase final (visible en la pantalla, deshabilitado en v1).
+
+## Los 3 modos (honesto)
+
+| Modo | Qué pasa |
+|---|---|
+| **PC encendida (gratis, empezar aquí)** | Tu PC Windows es el servidor y tu iPhone el control remoto. Multistream completo: video en bucle o cámara del teléfono, a todos los destinos que aguanten tu equipo y tu subida. |
+| **PC apagada** | Sin puente encendido, el teléfono solo puede salir a **1 sitio a la vez** con la app nativa de cada plataforma. O despiertas la PC desde el teléfono (Wake-on-LAN, abajo) y el puente arranca solo. |
+| **Servidor futuro (escalado)** | El mismo código en un VPS siempre encendido (~$5–12/mes, 2 vCPU/4 GB). Tu teléfono manda su señal al servidor y sale a todos a la vez, sin PC. Render gratis no sirve de motor (0,1 CPU y se duerme). |
+
+Las claves de transmisión se guardan **solo en tu PC/servidor, cifradas**
+(AES-256-GCM), nunca vuelven al navegador (solo últimos 4 caracteres) ni
+salen en logs. Cada **emisora** es una transmisión: fuente (video o cámara
+del teléfono), formato horizontal/vertical 1080p o 720p, bucle, duración
+máxima (11 h 55 min para que el directo de YouTube quede archivado) y los
+destinos marcados. Varias emisoras a la vez si el equipo aguanta. Si un
+destino cae, reintenta solo sin tumbar a los demás.
+
+## Modo PC Windows (gratis)
+
+1. Instala Node LTS si no lo tienes: https://nodejs.org/es/download
+2. Doble clic en **`INICIAR-KELO-STREAM.bat`**. La primera vez descarga
+   ffmpeg solo y genera tu token/secreto/código de emparejamiento.
+3. La primera vez Windows puede pedir **permiso de firewall para Node**:
+   pulsa «Permitir acceso» (si no, el iPhone no podrá entrar).
+4. La ventana muestra la dirección (`http://192.168…:8787`) y un código de
+   6 dígitos. Ábrela en Safari en tu iPhone (mismo WiFi) y empareja.
+5. Deja la PC **enchufada y sin dormir** mientras transmites (el lanzador
+   pregunta si quieres evitar el sueño y si quieres que arranque solo al
+   encender Windows; nada se cambia sin que tú lo actives).
+6. En el panel: **Medir mi equipo** te dice en claro cuántos sitios aguanta
+   tu PC y tu subida. Empieza con 1 destino y sube desde ahí.
+
+### Despertar la PC desde el teléfono (Wake-on-LAN)
+
+- PC conectada por **cable** de red (por WiFi casi nunca funciona).
+- Activa Wake-on-LAN en la BIOS/UEFI y en Windows (Administrador de
+  dispositivos → tu tarjeta de red → Administración de energía → «Permitir
+  que este dispositivo reactive el equipo»).
+- En el iPhone, una app gratuita de Wake-on-LAN con la MAC de tu PC, en el
+  mismo WiFi. Al despertar, si activaste «arrancar solo», el puente se
+  enciende solo y ya puedes transmitir desde el teléfono.
+
+## Medidor de fuerza
+
+Botón «Medir mi equipo» (y medición automática al primer arranque):
+núcleos/RAM + benchmark real de codificación ffmpeg al perfil elegido
+(velocidad ×tiempo-real) + tu subida a internet (la escribes desde
+speedtest.net; el puente no puede medir tu subida real desde dentro).
+Veredicto en claro, ej.: «Tu equipo aguanta Horizontal 1080p en 3 sitios a
+la vez. Para más sitios, baja a 720p». La cuenta: se codifica una vez por
+emisora; cada destino extra gasta sobre todo subida (~4,7 Mbps en 1080p,
+~2,6 en 720p, con margen). Si marcas más destinos de los que aguantas, el
+panel avisa antes de iniciar; puedes forzar bajo tu responsabilidad.
+
+## Directo desde el teléfono
+
+Con el puente encendido: crea una emisora con fuente «Cámara de este
+teléfono», marca destinos y pulsa «Salir en vivo con mi cámara». El iPhone
+manda cámara/micrófono al puente (MediaRecorder por WebSocket) y el puente
+reparte a todos los destinos. Nota: la cámara del navegador exige contexto
+seguro en algunos casos; si Safari la bloquea en red local, la vía es el
+servidor con HTTPS. Probado localmente con fuente simulada; pendiente
+verificación en iPhone real.
+
+## ¿Video grabado solo desde el teléfono, sin PC?
+
+- **Restream gratis** (navegador del teléfono): puente prestado, 2 canales,
+  720p en Studio, con marca Restream; subes/reproduces el video en Studio.
+- **Premiere de YouTube:** subes el video desde el teléfono y se estrena
+  como si fuera directo con chat; no es directo, pero cumple para grabados.
+- **Captura de pantalla** (app tipo Larix Screencaster): video a pantalla
+  completa hacia YouTube por RTMP; truco con calidad/audio limitados en iOS.
+- Con el puente encendido, la vía es **subir el video al puente** y que él
+  lo transmita en bucle: Safari no permite de forma fiable reproducir un
+  video del teléfono y enviarlo en directo sin subirlo.
+
+## Cómo sacar la clave de cada plataforma
+
+- **YouTube (por canal):** YouTube Studio → Crear → Emitir en directo →
+  pestaña *Stream*: URL (`rtmp://a.rtmp.youtube.com/live2`) y clave. Un
+  destino por canal. Canal nuevo: YouTube puede tardar hasta 24 h en
+  habilitar el directo.
+- **Facebook:** Live Producer → crear video en vivo → «Usar clave de
+  transmisión»: URL (`rtmps://live-api-s.facebook.com:443/rtmp`) y clave.
+  La clave caduca si no se usa.
+- **TikTok:** solo cuentas con acceso RTMP (TikTok Live Center web →
+  iniciar LIVE entrega URL y clave). Si no aparece, tu cuenta aún no puede
+  recibir señal externa; no hay atajo oficial.
+- **Instagram:** solo cuentas con **Live Producer** habilitado
+  (instagram.com → crear → directo). Si no aparece, no está habilitado.
+- **Kick:** fase final, deshabilitado en v1.
+
+## Escalar a servidor (Docker, mismo código)
+
+1. VPS Ubuntu (2 vCPU/4 GB, orden $5–12/mes; 4 vCPU si codificas 2
+   emisoras a la vez). Instala Docker: `curl -fsSL https://get.docker.com | sh`
+2. Copia esta carpeta, crea `.env` desde `.env.example`
+   (`openssl rand -hex 32` para cada valor; no cambies `STREAM_SECRET`
+   después o las claves guardadas dejarán de leerse).
+3. `docker compose up -d --build` y comprueba `curl localhost:8787/health`.
+4. Ponlo tras HTTPS con tu dominio (Caddy/nginx → puerto 8787). Sin HTTPS
+   el token viajaría en claro.
+5. La página del CRM (`site/stream/`) funciona completa contra esa URL
+   HTTPS; en modo PC local es lanzador/instrucciones + modo PC apagada.
+
+## Límites honestos
+
+- TikTok/Instagram no dan clave a todas las cuentas. YouTube/Facebook sí.
+- Un formato por emisora: horizontal + vertical a la vez = dos emisoras.
+- Sin puente encendido no hay multistream desde el teléfono: 1 sitio nativo.
+- Subida máxima por video: 4 GB (`STREAM_MAX_UPLOAD_MB`).
+- Seguridad: token/código de emparejamiento con bloqueo tras 5 fallos,
+  CORS solo `https://kelffren.github.io` (+localhost dev), destinos en red
+  privada bloqueados, claves cifradas y redactadas en logs.
+
+## Desarrollo y pruebas
+
+```bash
+node --test                 # tests unitarios (sin dependencias)
+node src/server.js          # genera config en data/ al primer arranque
+```
+
+`STREAM_ALLOW_LOCAL=1` permite destinos `127.0.0.1` **solo para pruebas
+locales**; nunca en el servidor real.
