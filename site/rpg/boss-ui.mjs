@@ -14,7 +14,7 @@
 // cada temporizador comprueba que la pantalla sigue viva antes de actuar.
 // ============================================================================
 
-import { icon, bossSVG } from './icons.mjs?v=visual10';
+import { icon, bossSVG } from './icons.mjs?v=visual20';
 
 const BOSS_KIND = (b) => {
   const n = `${b?.name || ''} ${b?.icon || ''}`.toLowerCase();

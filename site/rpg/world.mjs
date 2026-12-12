@@ -8,8 +8,8 @@
 // Contrato (lo integra rpg.mjs): screenMundo(ctx).
 // ============================================================================
 
-import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual10';
-import { MAP_TERRITORIES, MAP_VIEWBOX } from './map-data.mjs?v=visual10';
+import { icon, EMBLEM_SYMBOL } from './icons.mjs?v=visual20';
+import { MAP_TERRITORIES, MAP_VIEWBOX } from './map-data.mjs?v=visual20';
 
 const GEM_ICON = { rubi: '🔴', zafiro: '🔵', esmeralda: '🟢' };
 const TREATY_NAME = { alianza: 'Alianza', coalicion: 'Coalición', confederacion: 'Confederación' };

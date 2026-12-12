@@ -3,7 +3,7 @@
 // lugar, aviso técnico discreto y feedback de juego. SOLO piel: no cambia
 // mecánicas, contratos API ni balance; reutiliza las pestañas originales
 // como motor de navegación (los enlaces ?tab= siguen funcionando).
-import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual10';
+import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual20';
 
 const DESTS = [
   { id: 'heroe', label: 'Personaje', ic: 'hero', tabs: [
@@ -961,7 +961,7 @@ function paintHud() {
     <div class="k-hud-medallon">
       <button type="button" class="k-hud-face-btn" data-kgo="personaje"
         aria-label="Tu personaje, rango ${s.rank || 1} de 9">
-        <img class="k-hud-face" src="../assets/kelffren-alfa/expresiones-lite/kelffren-campeon.webp" alt="">
+        <img class="k-hud-face" src="./assets/fiel/kelffren-retrato.webp" alt="">
       </button>
       <img class="k-hud-art" src="./assets/r8/ambiental/hud/hud-medallon-completo.webp" alt="" aria-hidden="true">
       <span class="k-hud-fill hp" style="width:${lifePct * 0.345}%"></span>
