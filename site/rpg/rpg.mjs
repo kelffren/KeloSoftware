@@ -168,12 +168,8 @@ function screenPersonaje() {
         aria-label="Minimapa de Atenas. Abrir KELO World, mapa de territorios">
         <img class="kf-minimap-art" src="${fiel}minimapa.webp" alt="">
         <span class="kf-zone">Atenas</span>
-        <img class="kf-mini-medal kf-mini-temple" src="${fiel}icono-templo.webp" alt="" aria-hidden="true">
-        <img class="kf-mini-medal kf-mini-sun" src="${fiel}moneda-buho.webp" alt="" aria-hidden="true">
-        <img class="kf-mini-plus" src="${fiel}boton-mas.webp" alt="" aria-hidden="true">
       </button>
       <section class="kf-mission" aria-label="Tu misión">
-        <img class="kf-mission-scroll" src="${fiel}pergamino-mision.webp" alt="" aria-hidden="true">
         <h2 id="kfMissionTitle">Tu siguiente paso</h2>
         <p id="kfMissionSub">Aprender → producir → vender → forjar → pelear</p>
         <button type="button" class="kf-go" id="kfMissionGo">Ir</button>
@@ -186,6 +182,11 @@ function screenPersonaje() {
         <button type="button" data-kgo="forja" aria-label="Forja">
           <img src="${fiel}icono-forja.webp" alt=""><span>Forja</span></button>
       </nav>
+      <img class="kf-npc-body npc-body-1" src="${fiel}npc-mariag.webp" alt="" aria-hidden="true">
+      <img class="kf-npc-body npc-body-2" src="${fiel}npc-zeusbr.webp" alt="" aria-hidden="true">
+      <img class="kf-npc-body npc-body-3" src="${fiel}npc-lobonorte.webp" alt="" aria-hidden="true">
+      <img class="kf-merchant" src="${fiel}mercader.webp" alt="" aria-hidden="true">
+      <img class="kf-cart-bubble" src="${fiel}burbuja-carrito.webp" alt="" aria-hidden="true">
       <span class="kf-plate kf-npc npc-1" data-npc="0"><b>MariaG</b><small>Nv. 12</small></span>
       <span class="kf-plate kf-npc npc-2" data-npc="1"><b>ZeusBR</b><small>Nv. 18</small></span>
       <span class="kf-plate kf-npc npc-3" data-npc="2"><b>LoboNorte</b><small>Nv. 9</small></span>
@@ -208,7 +209,7 @@ function screenPersonaje() {
         aria-label="Chat de tu clan">
         <img class="kf-chat-ic" src="${fiel}icono-chat.webp" alt="" aria-hidden="true">
         <span id="kfChatLabel">Clan</span>
-        <span class="kf-chat-chev" aria-hidden="true">⌃</span>
+        <img class="kf-chat-chev" src="${fiel}chevron-chat.webp" alt="" aria-hidden="true">
       </button>
     </section>
     <section class="rpg-card">
