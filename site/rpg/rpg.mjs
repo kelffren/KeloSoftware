@@ -7,7 +7,7 @@
 // ============================================================================
 
 import { screenTablero } from './board.mjs?v=visual20';
-import { screenJefes } from './boss-ui.mjs?v=visual20';
+import { screenJefes } from './boss-ui.mjs?v=arbol1';
 import { screenEquipo } from './coop-ui.mjs?v=visual20';
 import { screenMercado } from './market.mjs?v=visual20';
 import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual20';
@@ -399,6 +399,7 @@ async function screenMaestria() {
 
 async function screenPalabra() {
   const { word, progress } = await api(`/rpg-api/mastery/${masteryWord}`);
+  try{window.KeloArbolBus?.registrarVista(word.word,'KELO RPG')}catch(e){} // 🌳 verla la descubre
   screen.innerHTML = `<section class="rpg-card">
     <button type="button" class="k-back-link" data-action="back-words">‹ Las 721 palabras</button>
     <h2 class="k-word-hero" style="margin:10px 0 0">${esc(word.word)}</h2>
@@ -449,6 +450,7 @@ async function answerExercise(value, btn) {
       method: 'POST', body: { exerciseId: exercise.id, answer: value },
     });
     const r = data.result;
+    try{window.KeloArbolBus?.r.correct?window.KeloArbolBus.registrarAcierto(exercise.word,'KELO RPG'):window.KeloArbolBus.registrarFallo(exercise.word,'KELO RPG')}catch(e){} // 🌳 Zona de Maestría
     if (btn) btn.classList.add(r.correct ? 'ok' : 'bad');
     const fb = document.getElementById('exFeedback');
     fb.innerHTML = r.correct
@@ -602,6 +604,7 @@ document.addEventListener('click', async (e) => {
       const data = await api('/rpg-api/forge', { method: 'POST', body: { itemId: forgeItemId, stone: forgeStoneKey } });
       const f = data.forge;
       window.__keloVisual?.forgeResult(Boolean(f.success));
+      if (f.success) try{window.KeloArbolBus?.desbloquearSiguientes(1,'KELO RPG','forja exitosa')}catch(e){} // 🌳 forjar enciende la siguiente palabra útil
       toast(f.success
         ? `¡Forja exitosa! ${f.item.name} ahora es +${f.item.forgeLevel}.`
         : `La piedra se rompió${f.dropped ? ' y la pieza bajó un nivel de forja' : ''}. El equipo sigue intacto.`);

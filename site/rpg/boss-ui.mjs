@@ -165,6 +165,7 @@ export async function screenJefes(ctx) {
   }
 
   function exerciseHtml(exercise, act, { listen = true } = {}) {
+    if (exercise) try{window.KeloArbolBus?.registrarVista(exercise.speak||'','KELO RPG')}catch(e){} // 🌳 verla la descubre
     if (!exercise) return '<p class="rpg-hint">Preparando el siguiente reto…</p>';
     return `<div class="f2-exercise">
       ${exercise.kind ? `<p class="rpg-hint">${esc(exercise.kind)}</p>` : ''}
@@ -490,6 +491,7 @@ export async function screenJefes(ctx) {
       : num(data?.damageToPlayer) > 0 ? 'lunge' : '';
     paintBattle(data, animate);
     if (state?.finished) {
+      if (state.finished === 'victoria' && !state.__arbolVictoria) { state.__arbolVictoria = 1; try{window.KeloArbolBus?.desbloquearSiguientes(2,'KELO RPG','victoria contra jefe')}catch(e){} } // 🌳 vencer enciende 2 palabras útiles
       clearTimers();
       try { await ctx.refreshProfile?.(); } catch { /* el oro se refresca al volver */ }
       return;
@@ -513,6 +515,7 @@ export async function screenJefes(ctx) {
     try {
       const data = await api(path, { method: 'POST', body: { answer } });
       if (!alive()) return;
+      try{window.KeloArbolBus?.(()=>{const ex=state?.exercise||state?.telegraph?.exercise;const txt=(data?.reteach&&data.reteach.word)||(ex&&(ex.speak||ex.prompt))||'';data?.correct?window.KeloArbolBus.registrarAcierto(txt,'KELO RPG',15):window.KeloArbolBus.registrarFallo(txt,'KELO RPG')})()}catch(e){} // 🌳 batalla +15
       if (btn) btn.classList.add(data?.correct ? 'ok' : 'bad');
       paintHit(data);
       await sleep(reducedMotion ? 150 : 650); // que se vea el golpe

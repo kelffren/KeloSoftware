@@ -120,6 +120,7 @@ function answerReady() {
 }
 function paintExercise(feedback = null) {
   const ex = currentExercise();
+  if (!feedback && ex) try{window.KeloArbolBus?.registrarVista(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo')}catch(e){} // 🌳 verla la descubre
   const percent = session.queue.length ? (session.index / session.queue.length) * 100 : 0;
   const label = `${session.index + 1} de ${session.queue.length}`;
   const head = R.lessonHeadHTML(state, percent, label);
@@ -160,6 +161,7 @@ function doCheck() {
   if (!ready) { root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
 
   const ok = checkAnswer(ex, given);
+  try{window.KeloArbolBus?.(ok?window.KeloArbolBus.registrarAcierto(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo'):window.KeloArbolBus.registrarFallo(ex.say||ex.answer||'','KeloLingo'))}catch(e){} // 🌳
   session.attempts += 1;
   const firstTry = !(session.failedIds ??= new Set()).has(ex.id);
   const result = E.recordAnswer(state, { ...ex, lessonId: session.lessonId }, ok, { practice: session.practice, now: new Date() });
@@ -225,6 +227,7 @@ function finishSession(outOfHearts = false) {
     const res = E.completeLesson(state, lesson, { perfect, practice: s.practice, now: new Date() });
     gems += res.gemsGained;
     earnLessonGold(s.lessonId); // oro RPG por estudiar (tope diario en servidor)
+    try{window.KeloArbolBus?.desbloquear(lesson.words.map(w=>w.en),'KeloLingo','lección completada')}catch(e){} // 🌳 +10 a cada palabra de la lección
     unitJustCompleted = !wasComplete && E.unitComplete(COURSE, unit, state);
     save();
   }

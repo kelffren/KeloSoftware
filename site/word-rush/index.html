@@ -289,6 +289,7 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 <div class="foot">Hasta el 90% de lo que se habla en inglés, jugando en Nueva York.<br>NGSL-Spoken 1.2 · Browne & Culligan, 2017 · CC BY-SA 4.0</div>
 </div>
 <script src="../kelo-audio/words-data.js"></script>
+<script src="../kelo-arbol-bus.js?v=1"></script>
 <script>
 const FALLBACK_W=[
 ["because","bi-KOZ","porque","Calle","I'm late because the train is slow.","aim LEIT bi-KOZ da TREIN is SLOU","Llego tarde porque el tren va lento."],
@@ -950,7 +951,7 @@ function next(){
   renderRound(r);
 }
 // Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
-function intro(w){
+function intro(w){ try{window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){} // 🌳 verla la descubre
   app.innerHTML = '<div class="card fit intro"><div class="kicker">PALABRA NUEVA</div>'
     +wordHead(w)
     +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b></div>'
@@ -988,6 +989,7 @@ function bindOptions(opts,okIdx,why){
   });
 }
 function answer(ok,why,x,y,timedOut){
+  try{window.KeloArbolBus?.(()=>{const w=queue[qi]&&queue[qi].w;if(w)ok?window.KeloArbolBus.registrarAcierto(w[0],'Word Rush'):window.KeloArbolBus.registrarFallo(w[0],'Word Rush')})()}catch(e){} // 🌳
   const fb=document.getElementById('fb');
   const frac=settlePace(ok,!!timedOut); // ajusta el ritmo con la fracción usada de esta tarjeta
   if(ses){ if(ok){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
@@ -1014,7 +1016,7 @@ function answer(ok,why,x,y,timedOut){
   setTimeout(()=>{ if(hearts<=0){ chest(true); } else next(); }, ok?1200:1700);
 }
 function renderRound(r){
-  const w=r.w, os=others(w,3);
+  const w=r.w, os=others(w,3); try{window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){}
   if(r.type==='listen'){
     const opts=shuffle([w,...os]); const ok=opts.indexOf(w);
     roundShell(kfPick('escucha'),'Escucha… ¿qué palabra oíste? 👂','Toca rápido, el combo paga más',
@@ -1120,7 +1122,7 @@ function bossRound(w){
 }
 // Cada golpe del jefe es una tarjeta temporizada más: puntúa y ajusta el
 // ritmo con settlePace, con el mismo factor que el resto de rondas.
-function bossHit(good,w,x,y){
+function bossHit(good,w,x,y){ try{window.KeloArbolBus?.good?window.KeloArbolBus.registrarAcierto(w[0],'Word Rush',15):window.KeloArbolBus.registrarFallo(w[0],'Word Rush')}catch(e){} // 🌳 jefe = contra reloj +15
   const wrap=document.getElementById('wrap');
   if(ses){ if(good){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
     else { ses.bad++; ses.lateRun=0; } }
@@ -1146,6 +1148,7 @@ function chest(early){
   clearInterval(timer); kfCompanionArm(false);
   const w=focus;
   if(!S.done.includes(w[0]))S.done.push(w[0]);
+  try{window.KeloArbolBus?.desbloquear([w[0]],'Word Rush','palabra conquistada')}catch(e){} // 🌳 conquistar suma maestría (done[] ya encendía; sin doble desbloqueo)
   const today=new Date().toDateString();
   if(S.last!==today){ S.streak++; S.last=today; }
   save();
