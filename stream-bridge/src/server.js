@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFile, spawn } = require('node:child_process');
-const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, validateDestination, capacityVerdict, chooseQuickStation, pairUrl } = require('./lib');
+const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, validateDestination, capacityVerdict, chooseQuickStation, pairUrl, lanIpsFrom } = require('./lib');
 const { Station } = require('./engine');
 const { KeepAwake } = require('./keepawake');
 
@@ -356,8 +356,9 @@ server.on('upgrade', (req, socket) => {
 });
 
 function lanIps() {
-  return Object.values(os.networkInterfaces()).flat()
-    .filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address);
+  // Sin 169.254 (APIPA) y con la LAN privada real primero: consola y QR
+  // (/api/local-qr usa lanIps()[0]) apuntan a la IP que el iPhone sí alcanza.
+  return lanIpsFrom(os.networkInterfaces());
 }
 server.listen(PORT, () => {
   console.log('==============================================');
