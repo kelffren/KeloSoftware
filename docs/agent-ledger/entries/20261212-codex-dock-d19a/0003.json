@@ -1,0 +1,58 @@
+{
+  "task": "20261212-codex-dock-d19a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/dock-d19a",
+  "base": "28661a2bdf1eb22aebff2269a2849341a6175060",
+  "type": "BLOCKED",
+  "summary": "Dock implementado y probado en Chromium. Registro en docs/PRODUCCION.md",
+  "next": "Validar con Safari físico",
+  "blockers": [
+    "Ledger histórico y validación física pendientes"
+  ],
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/PRODUCCION.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/agent-ledger/entries/20261212-codex-dock-d19a/0001.json",
+    "docs/agent-ledger/entries/20261212-codex-dock-d19a/0002.json",
+    "docs/evidence/business-wheel-390.png",
+    "site/bos-dock.css",
+    "site/bos-dock.mjs",
+    "site/core/navigation.js",
+    "site/dashboard/dashboard.css",
+    "site/index.html",
+    "tests/business-wheel.cjs"
+  ],
+  "changes": [
+    "Dock implementado y probado en Chromium. Registro en docs/PRODUCCION.md 23b27de451b61b9674022a5558c1142441b034db"
+  ],
+  "tests": [
+    {
+      "command": "node tests/business-wheel.cjs",
+      "result": "PASS",
+      "evidence": "Chromium 320 390 430, docs/evidence/business-wheel-390.png"
+    },
+    {
+      "command": "node --test tests/navigation-wheel.test.mjs tests/workspace-ui.test.mjs tests/clear-menus.test.mjs",
+      "result": "PASS",
+      "evidence": "11/11"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "FINISH histórico 20261206-muse-academy-cinematic-english-05/0002"
+    }
+  ],
+  "related": [
+    "20261212-codex-menu-b92e/0004"
+  ],
+  "undone": [],
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-12T15:55:20.424Z",
+  "previous": "55d42f690713e04b97d49e61252389c90e06cb7d3ac0dcd5d6dfc4c9f5207e4a"
+}

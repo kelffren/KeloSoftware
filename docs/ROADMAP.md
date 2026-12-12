@@ -154,3 +154,5 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 [Registro, símbolos y próximos pasos](PRODUCCION.md) · 7ffffe0c, f9753e52, ce08e2c5. Academy, Library, Equipo y actualizaciones. Suite 810/818. Sin migración. BLOCKED hasta cerrar fallos, roles y entrega.
 
 2026-12-12 UTC · Codex · [Seguimiento de producción](PRODUCCION.md) · 70d78e41 corrige Menú en navigation.js y 02715b95 el regreso temprano de Time Rush. Sin cambios comerciales. Chromium aislado pasa, suite 810/818. Pendientes sesión real de ensayo y dispositivo físico.
+
+2026-12-12 UTC · Codex · [Rueda de Business](PRODUCCION.md) · 23b27de4. bos-dock.mjs reutiliza el giro para vendedores y administradores. Valor indirecto medible por toques hasta Ventas, sin precio ni servicio adicional. Chromium aislado pasó en tres anchos. Pendiente Safari con cuenta de ensayo.

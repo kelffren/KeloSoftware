@@ -133,3 +133,5 @@ El alumno puede reconocer la academia al volver desde el móvil. Hipótesis de v
 Hipótesis sin ingresos confirmados. Para alumnos, muestras y continuidad gratuita reducen abandonos. Medir regreso a lección y formulario correcto. Para equipos, medir apertura única de Equipo. En ambos, medir interrupciones por actualización. Costes de distribución, pruebas y soporte por estimar. Dependencias de identidad y pago pendientes. No contabilizar altas locales como ventas.
 
 2026-12-12 UTC · Codex · [Seguimiento de producción](PRODUCCION.md) · 70d78e41 corrige Menú en navigation.js y 02715b95 el regreso temprano de Time Rush. Sin cambios comerciales. Chromium aislado pasa, suite 810/818. Pendientes sesión real de ensayo y dispositivo físico.
+
+2026-12-12 UTC · Codex · [Rueda de Business](PRODUCCION.md) · 23b27de4. bos-dock.mjs reutiliza el giro para vendedores y administradores. Valor indirecto medible por toques hasta Ventas, sin precio ni servicio adicional. Chromium aislado pasó en tres anchos. Pendiente Safari con cuenta de ensayo.
