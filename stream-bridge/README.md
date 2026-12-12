@@ -17,6 +17,14 @@ para la fase final (visible en la pantalla, deshabilitado en v1).
 4. Después, siempre igual: abrir → botón enorme **SALIR EN VIVO** → en vivo.
    Video y destinos quedan recordados; todo lo demás vive en «Ajustes».
 
+> Descarga de un toque: el botón del CRM sirve el instalador desde la misma
+> página (`site/stream/INSTALAR-KELO-STREAM.bat`, copia idéntica de
+> `stream-bridge/INSTALAR-KELO-STREAM.bat`) con `download`, para que el
+> navegador lo descargue en vez de abrirlo como texto; respaldo en
+> `site/stream/KELO-Stream-instalador.zip`. Si cambia el instalador,
+> regenera copia y ZIP para que no queden desincronizados:
+> `cp stream-bridge/INSTALAR-KELO-STREAM.bat site/stream/ && (cd site/stream && zip -X KELO-Stream-instalador.zip INSTALAR-KELO-STREAM.bat)`
+
 ## Los 3 modos (honesto)
 
 | Modo | Qué pasa |
