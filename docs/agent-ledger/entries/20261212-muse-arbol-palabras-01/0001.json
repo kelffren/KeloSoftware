@@ -1,0 +1,25 @@
+{
+  "task": "20261212-muse-arbol-palabras-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/arbol-palabras-01",
+  "base": "42f7da42c35e7bc806c56e0cf61a5564765e06bb",
+  "summary": "Integrar Árbol de Palabras aprobado por el fundador en KELO real (página + entrada visible en Academy)",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/explore.mjs",
+    "site/arbol-palabras/index.html",
+    "docs/agent-ledger/entries/20261212-muse-arbol-palabras-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "PR, merge y verificación Pages en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-12T23:06:35.000Z",
+  "previous": null
+}
