@@ -1,0 +1,24 @@
+{
+  "task": "20261212-codex-academy-avatar-946e2c",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/academy-avatar-946e2c",
+  "base": "7c7fd9e613e7ccafd35280d579a770e1ad36e40b",
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "type": "START",
+  "summary": "Aplicar el avatar aprobado al icono de KELO Academy, sus accesos y cabecera. Mantener la identidad independiente de Business y los perfiles de alumnos.",
+  "paths": [
+    "site/academy/",
+    "site/kelo-phone.js",
+    "modules/virtual-office/src/PhoneHome.tsx"
+  ],
+  "changes": [],
+  "tests": [],
+  "next": "Validar tamaños, manifest, recorte y accesos. Gestionar las fotos de redes por separado con sesiones oficiales.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-12T03:52:42.772Z",
+  "previous": null
+}
