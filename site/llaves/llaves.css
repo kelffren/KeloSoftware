@@ -1,0 +1,49 @@
+:root{--bg:#0d2018;--card:#14301f;--card2:#1a3d28;--gold:#f2b63c;--gold2:#ffd98a;--txt:#f5efe2;--mut:#b9c9b4;--red:#e0524d;--green:#3fae6a}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:linear-gradient(180deg,#0a1a12,var(--bg));color:var(--txt);min-height:100dvh}
+#app{max-width:430px;margin:0 auto;padding:14px 14px 28px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:54px;height:54px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
+header h1{font-size:22px;letter-spacing:.02em}
+header p{color:var(--mut);font-size:12px}
+#gold{margin-left:auto;background:var(--card);border:1px solid #2c5a3c;padding:8px 12px;border-radius:999px;font-size:15px}
+#countdown[hidden],#toast[hidden]{display:none}
+#countdown{background:linear-gradient(90deg,#5a1712,#7a2018);border:1px solid var(--red);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#countdown b{font-size:26px;font-variant-numeric:tabular-nums;margin-left:auto}
+#countdown small{width:100%;color:#f3c1bd}
+#accessCard,.tab{background:var(--card);border:1px solid #24513a;border-radius:18px;padding:16px}
+#accessState{font-size:17px;font-weight:700;margin-bottom:12px}
+#progressLabel{font-size:15px;margin-bottom:6px}
+.bar{height:14px;background:#0a1a12;border-radius:999px;overflow:hidden;border:1px solid #2c5a3c}
+#progressFill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:999px;transition:width .5s}
+#progressHint{color:var(--mut)}
+.row{display:flex;gap:10px;margin-top:14px}
+button{background:var(--card2);color:var(--txt);border:1px solid #2c5a3c;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer;min-height:48px}
+button.primary,a.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2404;border:none;flex:1}
+a.primary{display:flex;align-items:center;justify-content:center;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;min-height:48px;text-decoration:none;box-sizing:border-box}
+button:disabled{opacity:.45}
+.muted{color:var(--mut);display:block;margin-top:8px}
+#tabs{display:flex;gap:8px}
+#tabs button{flex:1}
+#tabs button.on{background:var(--gold);color:#3a2404;border:none}
+.keyRow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #24513a}
+.keyRow:last-child{border-bottom:none}
+.keyRow .ic{font-size:28px}
+.keyRow .grow{flex:1}
+.keyRow small{color:var(--mut);display:block}
+.price{font-size:13px;color:var(--gold2)}
+.empty{color:var(--mut);text-align:center;padding:18px 0}
+.tab h2{margin-bottom:10px;font-size:18px}
+.tab p{margin-bottom:12px;line-height:1.5;color:#e8e2d2}
+#modal{position:fixed;inset:0;background:rgba(4,12,8,.78);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#modal[hidden]{display:none}
+#modalCard{background:#122b1c;border:1px solid #2c5a3c;border-radius:22px 22px 0 0;max-width:430px;width:100%;padding:20px;max-height:92dvh;overflow:auto}
+#modalCard h2{font-size:21px;margin-bottom:6px}
+#modalCard .sub{color:var(--mut);margin-bottom:14px}
+.offer{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid #2c5a3c;border-radius:14px;padding:14px;margin-bottom:10px;width:100%;text-align:left}
+.offer.best{border:2px solid var(--gold);background:#243d1e}
+.offer .grow{flex:1}
+.offer small{color:var(--mut);display:block}
+.offer .amt{font-size:20px;font-weight:800;color:var(--gold2)}
+.tag{background:var(--gold);color:#3a2404;font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#f5efe2;color:#14301f;padding:12px 18px;border-radius:999px;font-weight:700;z-index:10;max-width:92vw;text-align:center}
