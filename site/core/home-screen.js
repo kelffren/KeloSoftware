@@ -58,7 +58,9 @@ export async function refreshOnline(fetcher=globalThis.fetch){
   const box=$('officeOnline'),count=$('officeOnlineCount');if(!box||!count)return;
   if(Date.now()-lastOnline<30000)return;lastOnline=Date.now();
   try{
-    const r=await fetcher(OFFICE_API,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+    // La oficina exige staff: sin Bearer responde 403 y el aforo salía «—».
+    let officeToken='';try{officeToken=sessionStorage.getItem('kelo.office.access')||''}catch{}
+    const r=await fetcher(OFFICE_API,{cache:'no-store',signal:AbortSignal.timeout(20000),headers:officeToken?{Authorization:'Bearer '+officeToken}:{}});
     if(!r.ok)throw Error(String(r.status));
     const data=await r.json();
     const total=(Array.isArray(data?.workspaces)?data.workspaces:[]).reduce((n,w)=>n+(Number.isFinite(+w?.online)?Math.max(0,+w.online):0),0);
