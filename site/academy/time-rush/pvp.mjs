@@ -859,13 +859,27 @@ function screenHostForm() {
   const targetLine = S.rivalTarget
     ? `<div class="pvp-notice">🎯 Vas a retar a <b>${esc(S.rivalTarget)}</b>: crea la sala y compártele el enlace.</div>` : '';
   show(`<div class="pvp-card">
-    <p class="pvp-kicker">⚔️ Duelo 1 contra 1 · tú eliges cómo</p>
-    <h2 class="pvp-title">Reta a un amigo</h2>
-    <p class="pvp-lede">Crea una sala privada y comparte el enlace. Tu amigo entra y juega <b>sin registrarse</b>, sin descargar nada. Mismo examen para los dos: gana quien más inglés sepa.</p>
+    <p class="pvp-kicker">⚔️ Elige tu pelea</p>
+    <h2 class="pvp-title">Dos modos. Una pelea.</h2>
+    <p class="pvp-lede">Responder bien es golpear. Elige cómo quieres pelear contra La Vecina, sin registrarte y sin descargar nada.</p>
     <p class="pvp-rules">🎓 Gratis · sin apuestas · sin registro para tu amigo · solo inglés.</p>
     ${openSeries}${targetLine}
-    <button type="button" class="pvp-btn" data-act="berserker" style="background:linear-gradient(135deg,#9f1239,#e11d48);font-size:19px">🩸 MODO BERSERKER · la fusión en el duelo (contra la IA)</button>
-    <p class="pvp-hint">El duelo de siempre, fusionado a pantalla completa: ♾️ parejas con habilidades → ❓ preguntando → 👂 escuchando → 🧱 frases → 🩸 asalto final, en el ring con La Vecina. Botón Modo Berserker ×2/×2 por 6 s, habilidades 🛡❤️💥🩸, ventana de 3 s. Practicar el Duelo abre esta fusión.</p>
+    <div class="pvp-twomodes" role="group" aria-label="Elige tu modo">
+      <button type="button" class="pvp-modebig pvp-modebig-pairs" data-act="parejas">
+        <span class="pvp-modebig-icon" aria-hidden="true">♾️</span>
+        <span class="pvp-modebig-body"><b>TIME RUSH · 60s</b>
+        <small>Parejas infinitas con habilidades 🛡❤️💥🩸</small></span>
+        <span class="pvp-modebig-go" aria-hidden="true">▶</span>
+      </button>
+      <button type="button" class="pvp-modebig pvp-modebig-berserk" data-act="berserker">
+        <span class="pvp-modebig-icon" aria-hidden="true">🩸</span>
+        <span class="pvp-modebig-body"><b>MODO BERSERKER · 90s</b>
+        <small>6 rounds, cada uno un arma distinta</small></span>
+        <span class="pvp-modebig-go" aria-hidden="true">▶</span>
+      </button>
+    </div>
+    <p class="pvp-hint">Contra La Vecina en el ring, a pantalla completa. Responder bien = golpear: 👊 Cobrar o ⚡ Cargar tu Impulso, ventana ⚡ ¡AHORA! y botón 🩸 ×2/×2 por 6 s. Rounds: ♾️ parejas → ❓ preguntando → 👂 escuchando → ✍️ escríbelo → ⚔️ elige tu golpe → 🩸 final.</p>
+    <details class="pvp-how pvp-classic"><summary>Modos clásicos · duelo con un amigo y más</summary>
     <fieldset class="pvp-modepick">
       <legend class="pvp-label">Modalidad</legend>
       <label class="pvp-modecard">
@@ -942,6 +956,7 @@ function screenHostForm() {
         <li>Tu amigo entra con el enlace, <b>sin cuenta ni contraseña</b>.</li>
         <li>Si cierras la página en el lobby, el enlace sigue vivo 15 minutos. Si la cierras a mitad de partida, la sala se cierra por abandono tras 45 s sin señal.</li>
       </ul>
+    </details>
     </details>
     ${wakeHtml}<p class="pvp-error" data-error hidden></p>
   </div>`, 'host-form', '#pvpName');
@@ -2675,7 +2690,7 @@ async function reactAction(emoji, btn) {
  * por ahora: la rotación PvP oficial no cambia hasta la confirmación de
  * emoción y el servidor autoritativo (ver blueprint TIMERUSH-MODO-BERSERKER).
  */
-function screenBerserker() {
+function screenBerserker(mode = 'rounds') {
   stopLoops();
   S.director = createBattleDirector();
   const myName = savedName() || 'Tú';
@@ -2684,10 +2699,10 @@ function screenBerserker() {
   // del duelo que ya le gusta — ring con personajes, nombres, vida,
   // reloj y reacciones — y los asaltos rotan donde iban las opciones.
   show(`<div class="pvp-card pvp-battlecard" data-fusion-card>
-    <p class="pvp-practicebadge">🤖 PRÁCTICA · 🩸 MODO BERSERKER</p>
+    <p class="pvp-practicebadge">🤖 PRÁCTICA · ${mode === 'pairs' ? '♾️ TIME RUSH · PAREJAS INFINITAS' : '🩸 MODO BERSERKER · 6 ROUNDS'}</p>
     <div class="pvp-stage pvp-fusion-stage" data-stage></div>
     <div class="pvp-fusion-names"><span>🥊 ${esc(myName)}</span>
-      <span data-fusion-clock class="pvp-fusion-clock">25 · ♾️ Parejas</span>
+      <span data-fusion-clock class="pvp-fusion-clock">${mode === 'pairs' ? '60 · ♾️ Parejas infinitas' : '20 · ♾️ Parejas'}</span>
       <span>😤 La Vecina</span></div>
     <div class="pvp-fusion-hud">
       <div class="pvp-hp" aria-hidden="true">
@@ -2772,8 +2787,8 @@ function screenBerserker() {
     }
   };
   Promise.all([
-    fetch('./combat-content.json?v=combat19').then((r) => r.json()),
-    import('./berserker.mjs?v=combat19'),
+    fetch('./combat-content.json?v=combat20').then((r) => r.json()),
+    import('./berserker.mjs?v=combat20'),
   ]).then(([data, mod]) => {
     const host = $('[data-berserker]');
     if (!host) return;
@@ -2782,13 +2797,14 @@ function screenBerserker() {
       isSoundEnabled: () => !S.muted,
       timeScale: Math.min(20, Math.max(0.25, speed)),
       startRound: new URLSearchParams(location.search).get('round'),
+      mode,
       fusion: true,
       onState: paintFusion,
       onExit: () => screenHostForm(),
     });
   }).catch(() => {
     const host = $('[data-berserker]');
-    if (host) host.textContent = 'No se pudo cargar el Modo Berserker. Recarga la página.';
+    if (host) host.textContent = 'No se pudo cargar la pelea. Recarga la página.';
   });
 }
 
@@ -2900,7 +2916,9 @@ async function onClick(event) {
     } else if (act === 'fusion-exit') {
       screenHostForm();
     } else if (act === 'berserker') {
-      screenBerserker();
+      screenBerserker('rounds');
+    } else if (act === 'parejas') {
+      screenBerserker('pairs');
     } else if (act === 'practice-create') {
       createPractice();
     } else if (act === 'accept') {
@@ -3059,7 +3077,11 @@ function init() {
   });
 
   if (new URLSearchParams(location.search).get('berserker') === '1') {
-    screenBerserker();
+    screenBerserker('rounds');
+    return;
+  }
+  if (new URLSearchParams(location.search).get('parejas') === '1') {
+    screenBerserker('pairs');
     return;
   }
   if (new URLSearchParams(location.search).get('combat-lab') === '1') {
