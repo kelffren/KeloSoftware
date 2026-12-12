@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "task": "20261212-muse-registro-diario-cobros",
+  "seq": 2,
+  "time": "2026-12-12T16:48:19Z",
+  "agent": "Muse (subagente)",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "cefa3fe22a2642bbcd6f3c2c4cadc90b024fd6626cb6a0c800265ea70234eae7",
+  "branch": "agent/muse/registro-diario-cobros",
+  "base": "2a8e97af28bf8e3b4f9dd0357da98385118257e5",
+  "summary": "Contabilidad restaurada + Registro Diario Rápido en Cobros; rueda Business con 5 destinos visibles e inercia corta.",
+  "paths": [
+    "site/index.html",
+    "site/dashboard/dashboard.js",
+    "site/cobros/",
+    "site/bos-dock.mjs",
+    "site/bos-dock.css",
+    "site/academy/navigation-wheel.mjs",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [
+    "Botón Cobrar oculto por commit 7ffffe0 (data-crm-checkout) restaurado como Contabilidad; abre Registro Diario Rápido sin desplegables, memoria de precios/frecuentes, historial editable Hoy/Semana/Mes/Año, bruta/operativa/deuda/flujo sin doble conteo.",
+    "Persistencia localStorage verificada recargando; migración Supabase docs/sql/kelo_registro_diario.sql pendiente de aplicar a mano.",
+    "Rueda: 5/5 visibles (antes 3), inercia corta, centro/vista sincronizados en 360/390/430."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/navigation-wheel.test.mjs tests/registro-diario.test.mjs tests/dashboard-real.test.mjs",
+      "result": "PASS",
+      "evidence": "18/18"
+    },
+    {
+      "command": "Playwright 390x844 cobros e2e (2 registros mismo día, recargar)",
+      "result": "PASS",
+      "evidence": "ventas 150 bruta 90 operativa 70 deuda 100 flujo 30; persistidos 2"
+    },
+    {
+      "command": "Playwright rueda 360/390/430 taps+arrastre",
+      "result": "PASS",
+      "evidence": "5/5 visibles, menú abre, arrastre 80px=1 sección sincronizada"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Veredicto del fundador en iPhone; aplicar docs/sql/kelo_registro_diario.sql en Supabase para sincronizar; merge solo con su orden. Nota: agent-ledger verify ya fallaba en main por FINISH ajeno 20261206-muse-academy-cinematic-english-05/0002."
+}
