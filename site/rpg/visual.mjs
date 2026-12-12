@@ -1212,10 +1212,18 @@ function paintWorldHome() {
     // R11: POI repartidos en 4 esquinas del pergamino (simbólico, como
     // GodsWar): nunca se solapan entre sí ni tapan el terreno central.
     const POI_SLOTS = [[27, 33], [74, 30], [28, 67], [75, 65]];
+    const usedArt = new Set();
     const pois = picked.map(([t, i], n) => {
       const cls = t.mine ? 'mine' : t.ally ? 'ally' : t.ownerClanId ? 'enemy' : 'free';
       const attacked = t.mine && ((t.damageByClan || []).length || t.hpPct < 70);
-      const art = t.capital ? POI_ART.capital : attacked ? POI_ART.attacked : POI_ART[cls];
+      // R12: POI distintos entre sí — la corona es solo de TU capital;
+      // la capital enemiga y cualquier repetido caen a su arte de clase.
+      let art = t.capital && t.mine ? POI_ART.capital : attacked ? POI_ART.attacked : POI_ART[cls];
+      if (usedArt.has(art)) {
+        art = ['poi-bodega', 'poi-mercado', 'poi-forja', 'poi-subway', 'poi-clan']
+          .find((a) => !usedArt.has(a)) || art;
+      }
+      usedArt.add(art);
       const [x, y] = POI_SLOTS[n % POI_SLOTS.length];
       return `<span class="k-poi ${cls}${attacked ? ' attacked' : ''}${t.capital ? ' capital' : ''}"
         style="left:${x}%;top:${y}%"><img src="./assets/r10/minimapa/${art}.webp" alt="" aria-hidden="true"></span>`;
