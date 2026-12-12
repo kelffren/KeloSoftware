@@ -44,3 +44,8 @@ test('menos movimiento apaga el giro y deja el foco legible', () => {
   assert.equal(side.hidden, false);
   assert.ok(side.opacity < 1);
 });
+
+test('Business: con hideAfter 2.7 los 5 destinos quedan visibles', () => {
+  for (const off of [-2,-1,0,1,2]) assert.equal(visualForOffset(off, false, { sideDeg:16, hideAfter:2.7 }).hidden, false);
+  assert.equal(visualForOffset(2, false, { sideDeg:16, hideAfter:2.7 }).rotate, 32);
+});
