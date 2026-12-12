@@ -3895,3 +3895,203 @@ body.k-hud-on:not(.k-home) .rpg-back::before{font-size:30px}
 /* R11c · placa Poder en el hueco exacto entre canales (sin tocar dígitos) */
 .k-hud-lab{height:14px;box-sizing:border-box;font-size:11.5px;line-height:1;padding:0 7px 0 5px}
 .k-hud-lab.xp{top:52.6%}
+
+/* ==========================================================================
+   RONDA 12 — ronda corta exacta del veredicto experto R11 (8,4; meta 8,5).
+   Solo piel UI; cero arte nuevo (reutiliza texturas R7 y POI R10).
+   1 arena entera pisando piedra · 2 header/badges material visible ·
+   3 reliquia a sangre + gemas · 4 plaza anclada · 5 restos fríos fuera.
+   ========================================================================== */
+
+/* ---------- 1 · Arena entera y pisando suelo de piedra -------------------
+   Demostrado: sin scroll las cabezas están dentro (jefe y=151, Kelffren
+   y=189 a 390×844); el recorte R11 era el arnés scrolleando a respuestas.
+   Aun así el escenario baja 234→216 y Kelffren 138→124 para que al entrar
+   se vea también el arranque del ejercicio, y el disco negro de expositor
+   pasa a losa de piedra con canto y sombra de contacto bajo los pies. */
+.k-arena-stage{height:216px}
+.k-arena-hero{right:10px;bottom:5px;width:132px}
+.k-arena-hero .k-vs-hero{height:124px;margin:0 auto 15px;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(245,181,68,.26))}
+.k-arena-ground{bottom:40px;width:130px;height:36px;border-radius:50%;
+  background:radial-gradient(58% 62% at 50% 34%,rgba(255,233,176,.30),transparent 64%),
+    linear-gradient(180deg,rgba(74,56,28,.42),rgba(26,18,6,.66)),
+    url(./assets/r7/ui/paneles/textura-piedra.webp) center 38%/190px auto;
+  border:2px solid rgba(217,168,78,.95);
+  box-shadow:0 5px 0 #241806,0 14px 24px rgba(0,0,0,.82),
+    inset 0 2px 3px rgba(255,243,216,.55),inset 0 -8px 12px rgba(0,0,0,.82)}
+.k-arena-hero::before{bottom:44px;width:96px;height:22px;z-index:1;
+  background:radial-gradient(ellipse,rgba(0,0,0,.98) 30%,rgba(0,0,0,.78) 55%,transparent 74%)}
+.k-arena-hero b{border-width:10px 10px;min-width:116px}
+.k-arena-nameplate{min-height:52px;border-width:12px 20px}
+/* Vida y ejercicio algo más compactos: más pantalla útil al entrar */
+.f2-hp-label{margin:7px 2px 2px}
+.f2-round{margin-top:6px}
+.rpg-card:has(>.f2-exercise){padding-top:12px;padding-bottom:12px}
+.rpg-card:has(>.f2-exercise) .rpg-prompt{margin:6px 0}
+.f2-exercise .k-ghost-btn{min-height:44px}
+
+/* ---------- 2 · Header/badges con material VISIBLE a 390 -----------------
+   Cuero con grano a escala legible (textura a 210px, velo claro), bisel
+   doble (filo oro + luz superior + sombra inferior) y remaches en esquinas.
+   Badge = gema cojín engastada: facetas cónicas, aro oro grueso, brillo. */
+body:not(.k-home) .k-hud-chip,body:not(.k-home) .k-hud-bell,.k-sheet-chip{
+  background-image:linear-gradient(180deg,rgba(255,243,216,.20),rgba(10,34,24,.34) 46%,rgba(4,16,12,.62)),
+    url(./assets/r7/ui/paneles/textura-cuero-verde.webp);
+  background-size:auto,210px auto;background-position:center,center 30%;
+  border:2px solid rgba(245,181,68,.95);border-radius:11px;
+  box-shadow:inset 0 2px 2px rgba(255,243,216,.55),inset 0 -5px 8px rgba(0,0,0,.68),
+    inset 2px 0 3px rgba(255,227,163,.28),inset -2px 0 3px rgba(0,0,0,.45),
+    0 0 0 1px rgba(58,36,8,.9),0 7px 16px rgba(0,0,0,.55)}
+body:not(.k-home) .k-hud-chip::before,body:not(.k-home) .k-hud-bell::before{
+  width:7px;height:7px;top:4px;left:5px;
+  background:radial-gradient(circle at 34% 28%,#FFF8E6,#F5B544 52%,#7A4E0C);
+  border:1px solid #FFE3A3;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 2px 3px rgba(0,0,0,.7)}
+.k-sheet-chip{position:relative}
+.k-sheet-chip::before{content:"";position:absolute;top:4px;left:5px;width:6px;height:6px;
+  border-radius:50%;background:radial-gradient(circle at 34% 28%,#FFF8E6,#F5B544 52%,#7A4E0C);
+  border:1px solid rgba(255,227,163,.9);box-shadow:0 1px 3px rgba(0,0,0,.65)}
+.k-sheet-chip span{color:#FFE3A3}
+.k-badge{min-width:26px;height:26px;padding:0 6px;font-size:13.5px;line-height:21px;
+  border-radius:42% 42% 46% 46%/48% 48% 52% 52%;
+  background:conic-gradient(from 210deg at 50% 42%,#FF8FA3 0deg,#C2183C 62deg,#7A0E2C 128deg,
+    #E5484D 196deg,#5E0A1E 262deg,#F06A7E 322deg,#FF8FA3 360deg);
+  border:3px solid #FFE3A3;color:#FFF8E6;
+  box-shadow:0 6px 13px rgba(0,0,0,.7),0 0 0 1.5px rgba(122,78,12,.95),
+    inset 0 2px 3px rgba(255,255,255,.8),inset 0 -5px 7px rgba(0,0,0,.55)}
+.k-badge::after{top:3px;left:5px;width:7px;height:4px;background:rgba(255,255,255,.92)}
+.k-badge.gold-dot{min-width:13px;width:13px;height:13px;line-height:0;
+  background:conic-gradient(from 210deg at 50% 42%,#FFE9B0,#D98E22 90deg,#8A5410 180deg,#F5B544 270deg,#FFE9B0)}
+
+/* ---------- 3 · Reliquia a sangre completa + nivel en gemas --------------
+   Fuera pillarbox borroso: la escena de la Espada llena el marco de borde
+   a borde (cover), sin capa blur. Gemas de nivel grandes y facetadas junto
+   a «Nivel 6/10», engarce de piedra para las vacías. */
+.k-relic-stage{height:348px;padding:0;border:2.5px solid rgba(245,181,68,.8);
+  box-shadow:inset 0 0 0 1px rgba(58,36,8,.9),inset 0 -26px 34px rgba(0,0,0,.42),
+    0 16px 32px rgba(0,0,0,.6)}
+.k-relic-stage::before{display:none}
+.f5-relic .k-relic-art{height:100%;margin:0}
+.k-relic-img{width:100%;height:100%;max-width:none;object-fit:cover;
+  object-position:center 34%;display:block;filter:none}
+.f5-path{min-height:0;padding:10px 2px 0;border-top:1px solid rgba(245,181,68,.28)}
+.f5-path>span{font-size:16px}
+.f5-path>span b{color:#FFE9B0}
+.k-sockets{gap:6px;margin:8px 0 6px}
+.k-sockets i{width:21px;height:21px;border-radius:5px;transform:rotate(45deg);
+  background:linear-gradient(145deg,rgba(255,243,216,.20),rgba(20,14,4,.9)),
+    url(./assets/r7/ui/paneles/textura-piedra.webp) center/90px auto;
+  border:2px solid rgba(217,168,78,.75);
+  box-shadow:inset 0 1px 2px rgba(255,243,216,.5),0 3px 6px rgba(0,0,0,.6)}
+.k-sockets i.on-rubi{background:conic-gradient(from 200deg,#FFB3C1,#C2183C 90deg,#6E0E26 190deg,#E5484D 285deg,#FFB3C1);
+  border-color:#FFE3A3;box-shadow:0 0 11px rgba(229,72,77,.75),inset 0 1px 2px rgba(255,255,255,.75)}
+.k-sockets i.on-zafiro{background:conic-gradient(from 200deg,#D6EBFF,#2B6FD6 90deg,#123B7A 190deg,#3E8FE0 285deg,#D6EBFF);
+  border-color:#FFE3A3;box-shadow:0 0 11px rgba(62,143,224,.7),inset 0 1px 2px rgba(255,255,255,.75)}
+.k-sockets i.on-esmeralda{background:conic-gradient(from 200deg,#D2FFE9,#12805C 90deg,#06382A 190deg,#1FA873 285deg,#D2FFE9);
+  border-color:#FFE3A3;box-shadow:0 0 11px rgba(31,168,115,.7),inset 0 1px 2px rgba(255,255,255,.75)}
+
+/* ---------- 4 · Plaza anclada --------------------------------------------
+   Kelffren sube y se desplaza a la calle abierta: pies fuera del chat, con
+   losa de piedra y sombra de contacto. Chat/hotbar en placa cuero/piedra.
+   Ala del medallón dentro de cuadro; nivel 8 legible sobre su medalla. */
+body.k-home .k-hud-medallon{margin-left:9px}
+.k-hud-lvl{color:#FFF8E6;font-size:14px;text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,0,.9)}
+.k-world-hero{left:57.5%;bottom:16.5%;width:246px}
+.k-world-hero .k-hero-img{height:228px}
+.k-hero-shadow{width:168px;height:34px;margin:-20px auto 0;border-radius:50%;
+  background:radial-gradient(52% 58% at 50% 38%,rgba(255,233,176,.20),transparent 62%),
+    radial-gradient(ellipse,rgba(0,0,0,.94) 32%,rgba(0,0,0,.62) 58%,transparent 76%),
+    url(./assets/r7/ui/paneles/textura-piedra.webp) center 40%/200px auto;
+  border:1.5px solid rgba(217,168,78,.5);
+  box-shadow:0 4px 0 rgba(36,24,6,.85),0 12px 22px rgba(0,0,0,.75),
+    inset 0 2px 3px rgba(255,243,216,.4),inset 0 -7px 11px rgba(0,0,0,.8)}
+.k-world-chat{width:min(54%,212px)}
+.k-chat-tabs span{padding:6px 12px 8px;color:#FFE9B0;border-radius:9px;
+  background-image:linear-gradient(180deg,rgba(255,243,216,.16),rgba(10,34,24,.42) 50%,rgba(4,16,12,.72)),
+    url(./assets/r7/ui/paneles/textura-cuero-verde.webp);
+  background-size:auto,170px auto;border:1.5px solid rgba(245,181,68,.8);
+  box-shadow:inset 0 1px 2px rgba(255,243,216,.5),inset 0 -4px 6px rgba(0,0,0,.6),
+    0 5px 11px rgba(0,0,0,.55);text-shadow:0 1px 3px #000}
+.k-chat-tabs span.on{color:#2A1B02;text-shadow:0 1px 0 rgba(255,248,230,.85);
+  background-image:url(./assets/r7/ui/botones/btn-oro-normal.webp);background-size:cover;
+  border-color:rgba(180,128,40,.95)}
+.k-world .k-hot-slot span{border-radius:8px;padding:2px 9px;color:#FFE9B0;
+  background-image:linear-gradient(180deg,rgba(255,243,216,.14),rgba(26,18,6,.55) 52%,rgba(10,7,2,.82)),
+    url(./assets/r7/ui/paneles/textura-piedra.webp);
+  background-size:auto,150px auto;border:1.5px solid rgba(245,181,68,.8);
+  box-shadow:inset 0 1px 2px rgba(255,243,216,.45),inset 0 -4px 6px rgba(0,0,0,.65),
+    0 5px 11px rgba(0,0,0,.55)}
+/* POI minimapa: anillo cálido único (fuera el anillo app verde neón) */
+.k-poi.mine img{box-shadow:0 0 0 2.5px #F5B544,0 4px 9px rgba(0,0,0,.7)}
+.k-poi.ally img{box-shadow:0 0 0 2.5px #FFE3A3,0 4px 9px rgba(0,0,0,.7)}
+
+/* ---------- 5 · Últimos restos fríos --------------------------------------
+   Teal de tablón/clan a tinta cálida; glow de mochila a oro/rubí/topacio;
+   leyenda del mapa en placas de piedra con bisel y gema. */
+.k-tablon .k-var-up,.k-var-up{color:#6B4A08}
+.k-tablon .k-var-down,.k-var-down{color:#8E1E3C}
+.k-tablon .k-ic,.k-need-banner .k-ic,.rpg-card>h2 .k-ic{
+  filter:hue-rotate(-52deg) saturate(1.25) brightness(1.05) drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.rpg-item{box-shadow:inset 0 0 30px rgba(217,142,34,.20),
+  inset 0 1px 0 rgba(255,227,163,.28),0 10px 24px rgba(0,0,0,.48)}
+.rpg-item.q-epico{box-shadow:inset 0 0 34px rgba(194,24,60,.30),
+  inset 0 1px 0 rgba(255,227,163,.3),0 10px 24px rgba(0,0,0,.48)}
+.rpg-item.q-raro{box-shadow:inset 0 0 34px rgba(217,142,34,.32),
+  inset 0 1px 0 rgba(255,227,163,.3),0 10px 24px rgba(0,0,0,.48)}
+.rpg-item.q-legendario,.rpg-item.q-mitico{box-shadow:inset 0 0 36px rgba(245,181,68,.34),
+  inset 0 1px 0 rgba(255,227,163,.34),0 10px 24px rgba(0,0,0,.48)}
+.k-slim::before{box-shadow:inset 0 0 18px rgba(217,142,34,.28),inset 0 1px 2px rgba(255,243,216,.4),
+  0 6px 13px rgba(0,0,0,.55)}
+.k-legend span,.k-war-banner>span{padding:6px 12px;border-radius:10px;color:#FFF3D8;
+  background-image:linear-gradient(180deg,rgba(255,243,216,.16),rgba(46,32,10,.48) 52%,rgba(16,10,2,.86)),
+    url(./assets/r7/ui/paneles/textura-piedra.webp);
+  background-size:auto,190px auto;border:2px solid rgba(245,181,68,.85);
+  box-shadow:inset 0 2px 2px rgba(255,243,216,.5),inset 0 -5px 8px rgba(0,0,0,.68),
+    0 0 0 1px rgba(58,36,8,.9),0 7px 15px rgba(0,0,0,.55);text-shadow:0 1px 3px #000}
+.k-war-banner>span.mine{color:#FFE9B0;border-color:rgba(245,181,68,.95)}
+.k-war-banner>span.enemy{color:#FFD6DE;border-color:rgba(229,72,77,.9)}
+.k-war-banner>span.cap{color:#FFE3A3;border-color:rgba(255,217,104,.95)}
+.k-legend i{width:16px;height:16px;border-radius:5px;transform:rotate(45deg);
+  border:2px solid #FFE3A3;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.7),inset 0 -3px 5px rgba(0,0,0,.5),0 3px 7px rgba(0,0,0,.55)}
+
+/* R12b · correcciones tras primera captura (medido por DOM + ojo) */
+.f5-relic .k-relic-art{position:absolute;inset:0;height:auto}
+.k-arena-ground{background:radial-gradient(58% 62% at 50% 30%,rgba(255,233,176,.42),transparent 66%),
+    linear-gradient(180deg,rgba(96,72,34,.20),rgba(30,20,6,.52)),
+    url(./assets/r7/ui/paneles/textura-piedra.webp) center 36%/150px auto}
+.k-hero-shadow{background:radial-gradient(52% 58% at 50% 34%,rgba(255,233,176,.30),transparent 64%),
+    radial-gradient(ellipse,rgba(0,0,0,.92) 30%,rgba(0,0,0,.55) 58%,transparent 76%),
+    url(./assets/r7/ui/paneles/textura-piedra.webp) center 38%/160px auto}
+body:not(.k-home) .k-hud-chip,body:not(.k-home) .k-hud-bell,.k-sheet-chip{
+  background-image:linear-gradient(180deg,rgba(255,243,216,.30),rgba(16,52,38,.22) 48%,rgba(4,16,12,.58)),
+    url(./assets/r7/ui/paneles/textura-cuero-verde.webp);
+  background-size:auto,150px auto}
+.k-world-hero{left:60%}
+.k-world-chat{width:min(50%,198px)}
+.k-legend span,.k-war-banner>span{
+  background-image:linear-gradient(180deg,rgba(255,243,216,.34),rgba(74,56,28,.34) 52%,rgba(20,13,3,.78)),
+    url(./assets/r7/ui/paneles/textura-piedra.webp);
+  background-size:auto,150px auto}
+.k-tablon img,.k-tablon .k-ic-img,.k-need-banner img,.rpg-card>h2 img{
+  filter:hue-rotate(-58deg) saturate(1.3) brightness(1.06) drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+
+/* R12c · filtro cálido solo en glifos de título; losa arena de piedra clara */
+.k-tablon img,.k-need-banner img,.rpg-card>h2 img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.k-need-banner>h2 img,.rpg-card>h2>img,#f4Word h3 img,#f4Word>h2 img{
+  filter:hue-rotate(-58deg) saturate(1.3) brightness(1.06) drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.k-arena-ground{background:radial-gradient(58% 62% at 50% 28%,rgba(255,233,176,.50),transparent 68%),
+    linear-gradient(180deg,rgba(120,92,44,.10),rgba(36,24,8,.38)),
+    url(./assets/r7/ui/paneles/textura-piedra.webp) center 34%/140px auto}
+.k-arena-hero::before{bottom:46px;width:80px;height:17px;
+  background:radial-gradient(ellipse,rgba(0,0,0,.94) 28%,rgba(0,0,0,.6) 56%,transparent 74%)}
+
+/* R12d · tinta cálida sin teñir el oro: sepia solo en glifos de título */
+.k-tablon .k-ic,.k-need-banner .k-ic,.rpg-card>h2 .k-ic,
+.k-tablon img,.k-need-banner img,.rpg-card>h2 img,#f4Word img{
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.k-need-banner>h2 .k-ic,#f4Word>h2 .k-ic{
+  filter:sepia(.6) saturate(1.5) hue-rotate(-14deg) brightness(1.02)
+    drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.k-tablon .k-ic-img,.k-need-banner .k-ic-img,.rpg-card>h2 .k-ic-img,#f4Word .k-ic-img{
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
