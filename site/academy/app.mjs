@@ -288,10 +288,15 @@ function preloadGame(id,src,title,extra=''){
  const veil=el('div','Abriendo…','knw-veil');
  const frame=el('iframe',undefined,'knw-frame'+extra);
  frame.src=src;frame.title=title;frame.allow='autoplay; camera; microphone; encrypted-media; picture-in-picture';
+ if(id==='timerush')frame.addEventListener('kelo:timerush-back',event=>{
+  if(event.target!==frame||view!=='timerush'||!box.contains(frame))return;
+  event.preventDefault();
+  show(gameOrigin);
+ });
  frame.addEventListener('load',()=>{
   veil.classList.add('kelo-motion-fade-out');
   setTimeout(()=>{veil.hidden=true},130);
-  // A detached iframe reloads when its cached wrapper is inserted again.
+  // Fallback for an older cached game document without the early handler.
   if(id==='timerush')frame.contentDocument?.querySelector('.tr-back')?.addEventListener('click',event=>{
    event.preventDefault();
    if(view==='timerush'&&box.contains(frame))show(gameOrigin);

@@ -1,0 +1,32 @@
+{
+  "task": "20261212-codex-menu-b92e",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/menu-b92e",
+  "base": "8adf7a8f1d387f173d914403d9769f48dbcaa767",
+  "type": "UPDATE",
+  "summary": "Ampliado a Time Rush. Se reprodujo en Pages 8adf7a8f y con 3500 ms de demora la pérdida de origen al pulsar antes de load.",
+  "next": "Verificar evento directo del marco y prueba de carga lenta",
+  "blockers": [],
+  "paths": [
+    "docs/agent-ledger/entries/20261212-codex-menu-b92e/0001.json",
+    "docs/agent-ledger/entries/20261212-codex-menu-b92e/0002.json",
+    "site/academy/app.mjs",
+    "site/academy/time-rush/index.html",
+    "site/core/navigation.js",
+    "tests/business-menu.cjs",
+    "tests/production-mobile.cjs"
+  ],
+  "changes": [
+    "Ampliado a Time Rush. Se reprodujo en Pages 8adf7a8f y con 3500 ms de demora la pérdida de origen al pulsar antes de load. 70d78e4183717e0bad84815da61ac05c32657746"
+  ],
+  "tests": [],
+  "related": [
+    "20261212-codex-production-a92e/0003"
+  ],
+  "undone": [],
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-12T15:25:13.621Z",
+  "previous": "ca56d587986539c02d5703ae9a6bab5431bef88c46fd4036db9bca873a407a79"
+}

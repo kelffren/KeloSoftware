@@ -27,6 +27,13 @@
 <main id="app" class="tr" data-state="intro">
   <header class="tr-top">
     <a class="tr-back" href="../?view=discover" aria-label="Volver a KELO Academy"><span class="tr-back-chev" aria-hidden="true">‹</span><span class="tr-back-portada">KELO Academy</span><span class="tr-back-clasico">Academy</span></a>
+    <script>
+      // The link can be tapped while modules and media are still loading.
+      document.querySelector('.tr-back').addEventListener('click',event=>{
+        const host=window.frameElement;
+        if(host&&!host.dispatchEvent(new Event('kelo:timerush-back',{cancelable:true})))event.preventDefault();
+      });
+    </script>
     <span class="tr-brand">KELO <b>TIME RUSH</b></span>
     <span id="modeSlotHeader"></span>
     <span id="bestSlotHeader"></span>

@@ -18,10 +18,15 @@ const base='http://127.0.0.1:8091/KeloSoftware/';
   assert.equal(await p.locator('#nav').count(),1);
  }
  console.log('PASS Time Rush x10');
+ // Keep the first module pending until after the return tap.
+ let release;
+ const pending=new Promise(resolve=>{release=resolve});
+ await p.route('**/time-rush/game.mjs*',async r=>{await pending;await r.continue()},{times:1});
  await go('wordrush');
  for(let i=0;i<10;i++){
   await p.locator('[data-knw-item=wordrush]').press('ArrowLeft');
   await p.frameLocator('iframe').locator('.tr-back').click();
+  release();
   await p.locator('iframe[title=WordRush]').waitFor();
   assert.equal(p.frames().length,2);
   assert.equal(new URL(p.url()).searchParams.get('view'),'wordrush');
