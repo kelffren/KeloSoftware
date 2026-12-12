@@ -70,3 +70,11 @@ Reversión operativa pendiente de ensayo integral. En rama nueva revertir ce08e2
 ## Prueba de cinco minutos en iPhone
 
 Abrir academy/?view=timerush y volver. Contar una barra. Buscar atención en Cursos, añadir el curso, entrar por Mis cursos, abrir una lección y volver dos veces. Abrir cada libro y comprobar el título del formulario sin enviar. En pestaña privada abrir Clase, cerrar la oferta y comprobar que no aparezca inscripción. Entrar de nuevo y comprobar Empezar gratis sin tarjeta.
+
+## Seguimiento 2026-12-12 UTC · Codex · [PR 320](https://github.com/kelffren/KeloSoftware/pull/320)
+
+Base 8adf7a8f publicada y confirmada en version.json tras [Pages](https://github.com/kelffren/KeloSoftware/actions/runs/48990953728). Inbox CI verde y Ledger rojo por el mismo hecho histórico. Las pruebas móviles locales adicionales de un ciclo pasaron a 320, 360, 430, 844×390 y 1024 px, tras repetir en serie dos ejecuciones que excedieron el tiempo en paralelo. No constituyen revisión visual.
+
+- 70d78e41, site/core/navigation.js bind. El evento inicial de la barra se interpretaba como un clic fuera tras abrir el menú. Antes quedó cerrado en los seis pasos. Ahora ambos atributos aria-expanded coinciden. Ejecutar node tests/business-menu.cjs con el servidor anterior. Apertura, segundo toque, exterior y Escape pasan en Chromium con DOM aislado. Falta sesión de vendedor.
+- 02715b95, preloadGame y time-rush/index.html. En la primera publicación el botón podía navegar antes del evento load. Reproducido con game.mjs retrasado 3500 ms. Regreso conectado al marco contenedor desde el HTML. La prueba móvil ahora retiene el primer módulo al llegar desde WordRush. Pasaron 10 ciclos directos y 10 desde WordRush y el resto de la prueba. Suite completa nuevamente 810/818.
+- BLOCKED 20261212-codex-menu-b92e. Contrastar SHA de Pages y repetir los flujos en dispositivos. Mantener los cinco veredictos anteriores. Para revertir este seguimiento, invertir 02715b95 y 70d78e41 antes del primer lote. En copia aislada se comprobó que invertir los dos cambios funcionales del primer lote recupera los bytes de base. Falta ejercicio de recuperación en despliegue.

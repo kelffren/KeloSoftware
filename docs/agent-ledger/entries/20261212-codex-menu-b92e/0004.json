@@ -1,0 +1,62 @@
+{
+  "task": "20261212-codex-menu-b92e",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/menu-b92e",
+  "base": "8adf7a8f1d387f173d914403d9769f48dbcaa767",
+  "type": "BLOCKED",
+  "summary": "Dos correcciones confirmadas en Chromium, queda validación integral. Evidencia y continuidad en docs/PRODUCCION.md",
+  "next": "Confirmar Pages y probar roles en entorno aislado",
+  "blockers": [
+    "Ocho fallos de suite, Ledger histórico y dispositivos pendientes"
+  ],
+  "paths": [
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/PRODUCCION.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/ROADMAP.md",
+    "docs/agent-ledger/entries/20261212-codex-menu-b92e/0001.json",
+    "docs/agent-ledger/entries/20261212-codex-menu-b92e/0002.json",
+    "docs/agent-ledger/entries/20261212-codex-menu-b92e/0003.json",
+    "site/academy/app.mjs",
+    "site/academy/time-rush/index.html",
+    "site/core/navigation.js",
+    "tests/business-menu.cjs",
+    "tests/production-mobile.cjs"
+  ],
+  "changes": [
+    "Dos correcciones confirmadas en Chromium, queda validación integral. Evidencia y continuidad en docs/PRODUCCION.md 02715b955ec1ee5dad62322ba09610a13f151ab1"
+  ],
+  "tests": [
+    {
+      "command": "node tests/business-menu.cjs",
+      "result": "PASS",
+      "evidence": "Chromium 390x844, apertura, cierre, exterior y Escape"
+    },
+    {
+      "command": "node tests/production-mobile.cjs",
+      "result": "PASS",
+      "evidence": "Chromium 390x844, siete grupos en docs/PRODUCCION.md"
+    },
+    {
+      "command": "node --test tests/*.test.mjs",
+      "result": "FAIL",
+      "evidence": "810 de 818, ocho fallos detallados en docs/PRODUCCION.md"
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "FINISH histórico sin prueba, ver docs/PRODUCCION.md"
+    }
+  ],
+  "related": [
+    "20261212-codex-production-a92e/0003"
+  ],
+  "undone": [],
+  "version": 1,
+  "seq": 4,
+  "time": "2026-12-12T15:25:48.148Z",
+  "previous": "fa12d1c68cc1eab9e3b3125806f8e4fc8a4586a8fd723e18afcd4a4e70f4a954"
+}
