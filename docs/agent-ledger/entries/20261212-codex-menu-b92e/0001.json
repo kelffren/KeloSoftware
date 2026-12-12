@@ -1,0 +1,27 @@
+{
+  "task": "20261212-codex-menu-b92e",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/menu-b92e",
+  "base": "8adf7a8f1d387f173d914403d9769f48dbcaa767",
+  "type": "START",
+  "summary": "Evitar cierre inmediato del Menú inferior en Business, reproducido con Chromium",
+  "next": "Corregir y probar interacción coordinada",
+  "blockers": [],
+  "paths": [
+    "site/core/navigation.js",
+    "site/dashboard/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "tests": [],
+  "related": [
+    "20261212-codex-production-a92e/0003"
+  ],
+  "undone": [],
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-12T15:23:13.377Z",
+  "previous": null
+}
