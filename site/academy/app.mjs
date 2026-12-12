@@ -1,11 +1,11 @@
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=3pantallas-1';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs';
 import {myCoursesScreen} from './my-courses-ui.mjs';
-import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll,readActiveCourse,writeActiveCourse} from './my-courses.mjs?v=3pantallas-1';
-import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs?v=3pantallas-1';
+import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
+import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs?v=escena-premium-1';
 import {mountDayPlayer} from './ganar-mas-player.mjs?v=escena-premium-1';
-import {readCourseMeta,writeCourseMeta} from './ganar-mas-model.mjs';
+import {readCourseMeta} from './ganar-mas-model.mjs';
 import {loadProfile} from './profile.mjs';
 import {sfx,isMuted} from './sfx.mjs';
 import {mountCinema} from '../shared/kelo-cinematic/src/player.mjs';
@@ -176,14 +176,14 @@ function card(c){
 }
 function cards(list){const grid=el('div',undefined,'grid');for(const c of list)grid.append(card(c));return grid}
 
-function discover(state){discoverScreen(box,{state,storage,activeId:readActiveCourse(storage),openGanarMas,onCourses:()=>show('courses'),onLibrary:()=>show('library'),onMine:()=>show('mycourses'),onTok:()=>show('tiktok'),onLingo:()=>show('lingo'),onWords:()=>show('wordrush')})}
+function discover(state){discoverScreen(box,{state,openGanarMas:()=>readCourseMeta(storage).startedAt!=null?openGanarMas():openGanarMasCover(),onCourses:()=>show('courses'),onLibrary:()=>show('library'),onMine:()=>show('mycourses'),onTok:()=>show('tiktok'),onLingo:()=>show('lingo'),onWords:()=>show('wordrush')})}
 /* «Mis cursos»: inscripciones del estudiante (my-courses.mjs). Añadir/quitar nunca borra progreso. */
 const myEnrollments=()=>readEnrollments(storage);
 function saveEnrollments(items){if(!writeEnrollments(storage,items))status.textContent='No se pudo guardar tu lista de cursos; seguirá disponible durante esta sesión.'}
 function enrollCourse(id,source){const items=myEnrollments();if(!isEnrolled(items,id))saveEnrollments(enroll(items,id,{source}))}
 function myCourses(state){myCoursesScreen(box,{storage,state,courses,openCourse,openGanarMas,onExplore:()=>show('discover'),onCourses:()=>show('courses')})}
 /* «Inglés para Ganar Más» (t66u): course screen and sales cover; both render inside the Explorar tab. */
-function openGanarMas(){writeActiveCourse(storage,PAID_COURSE.id);{const m=readCourseMeta(storage);if(m.startedAt==null)writeCourseMeta(storage,{...m,startedAt:Date.now()})} enrollCourse(PAID_COURSE.id,'started');kept.delete('discover');kept.delete('courses');clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover'),onOpenDay:openGanarMasDay});top()}
+function openGanarMas(){clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover'),onOpenDay:openGanarMasDay});top()}
 /* Un día de la ruta seria de 30 días (ganar-mas-player.mjs). El dispose del reproductor vive en disposeCinema:
  * clear() lo apaga (micrófono, temporizadores y reconocimiento) al salir, como con el cine. */
 function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas});top()}
@@ -260,7 +260,7 @@ function ratePhrase(id,known){
  if(next)openPhrase(next);else show('review');
 }
 
-function coursesView(state){coursesScreen(box,{courses,state,openCourse,storage,activeId:readActiveCourse(storage),onActivateCourse:id=>{writeActiveCourse(storage,id);enrollCourse(id,'started');kept.delete('discover')},openGanarMas})}
+function coursesView(state){coursesScreen(box,{courses,state,openCourse})}
 function library(){libraryScreen(box,{onOpen:openLibraryReader})}
 function openLibraryReader(book){
  clear();view='library';markNav();wheel.setActive('library',{animate:false,silent:true});

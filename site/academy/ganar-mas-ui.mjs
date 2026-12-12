@@ -35,15 +35,17 @@ function bar(percent,label){
   const fill=el('span');fill.style.width=percent+'%';track.append(fill);row.append(track,el('span',percent+' %','ac-pct'));return row;
 }
 
-/** Tarjeta espresso del curso activo («Tu clase» y listado): un solo botón vino. */
+/** Explorar: one card for the whole English course, one button (Empezar / Continuar). */
 export function ganarMasCard(state,{onOpen,compact}={}){
-  const p=courseProgress(state),total=pathItems().length;
-  const card=el('section',undefined,'ac-continue gm-card k3-active-card'+(compact?' is-compact':''));card.setAttribute('aria-label',COURSE_TITLE);
+  const p=courseProgress(state),next=nextItem(state),total=pathItems().length;
+  const card=el('section',undefined,'ac-continue gm-card'+(compact?' is-compact':''));card.setAttribute('aria-label',COURSE_TITLE);
   const text=el('div',undefined,'ac-continue-text');
-  text.append(el('span','INGLÉS','k3-badge-bronce'),el('h3',COURSE_TITLE,'k3-serif'),
-    el('p',total+' lecciones · '+MODULES.filter(m=>!m.extra).length+' módulos · 30 días','ac-sub'));
-  const go=btn(undefined,()=>onOpen(),'ac-cta k3-cta');go.append(el('span','Entrar a clase'));
-  card.append(text,bar(p.percent,'Progreso de '+COURSE_TITLE),go);
+  const sub=p.started?(next?'Siguiente: '+next.title:'Curso completado')+' · '+p.done+' de '+p.total:total+' lecciones · '+MODULES.filter(m=>!m.extra).length+' módulos · 30 días';
+  text.append(el('span','Inglés','ac-eyebrow'),el('h3',COURSE_TITLE),el('p',sub,'ac-sub'));
+  const go=btn(undefined,()=>onOpen(),'ac-cta');go.append(el('span',p.started?'Seguir la clase':'Entrar a clase'));
+  const face=el('img',undefined,'gm-card-face');face.src=KELFFREN.saludo;face.alt='Kelffren, tu mentor';face.loading='lazy';
+  card.append(text,bar(p.percent,'Progreso de '+COURSE_TITLE),go,face);
+  if(!compact){const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));card.append(art)}
   return card;
 }
 
@@ -83,43 +85,34 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
     location.href=item.href;
   };
   const page=el('div',undefined,'gm-course');box.append(page);
-  const back=btn(undefined,onBack,'back-btn');back.append(icon('previous',16),el('span','Academia'));
+  const back=btn(undefined,onBack,'back-btn');back.append(icon('previous',16),el('span','Explorar'));
   page.append(back);
 
-  /* ——— INTERIOR APROBADO (foto del fundador 2026-12-12): Día X de 30 · A1, «Inglés para
-   * la vida real», tarjeta cinematográfica del episodio con botón vino «Empezar lección» y
-   * frase del día con audio. Debajo sigue todo lo demás (ruta, repaso, método). ——— */
-  const epCur=EPISODES[Math.min(cur,30)], dayCur=DAYS[Math.min(cur,30)-1];
-  const head=el('header',undefined,'gm-head k3-course-head');
-  const heroBg=el('img',undefined,'k3-course-hero-img');heroBg.src='../rpg/assets/fiel/fondo-atenas.webp';heroBg.alt='';heroBg.loading='eager';
-  const week=Math.min(5,Math.ceil(Math.min(cur,30)/7));
-  const weekName=week===1?'Supervivencia':actOf(Math.min(cur,30)).name.split(' · ')[1];
-  const headText=el('div',undefined,'k3-course-head-text');
-  headText.append(el('p','DÍA '+Math.min(cur,30)+' DE 30 · A1','k3-eyebrow'),
-    el('h1',cur>30?'Temporada completada. Ya conversas.':'Inglés para la vida real','k3-serif k3-course-title'),
-    el('p','Semana '+week+' · '+weekName,'k3-hero-sub'));
-  head.append(heroBg,headText);
-  const epCard=el('section',undefined,'k3-episode-card');
-  const epImg=el('img',undefined,'k3-episode-img');epImg.src='./products/english/media/hero-mobile.webp';epImg.alt='';epImg.loading='eager';
-  const epBody=el('div',undefined,'k3-episode-body');
-  epBody.append(el('p','EPISODIO '+String(Math.min(cur,30)).padStart(2,'0'),'k3-episode-kicker'),
-    el('h2',epCur.title,'k3-episode-title'),
-    el('p',dayCur.hook.split('. ')[0]+'.','k3-episode-hook'));
-  if(cur<=30){const go=btn(undefined,()=>onOpenDay?.(cur,'day'),'ac-cta k3-cta k3-episode-cta');go.append(icon('play',18),el('span','Empezar lección'));epBody.append(go)}
-  epCard.append(epImg,epBody);
-  head.append(epCard);
-  /* Frase del día: la primera frase real del día, con audio nativo (speechSynthesis). */
-  const phrase=dayCur.phrases[0];
-  if(phrase){
-    const frase=el('section',undefined,'k3-frase');
-    const fraseText=el('div',undefined,'k3-frase-text');
-    fraseText.append(el('p','FRASE DEL DÍA','k3-eyebrow'),el('p',phrase[0],'k3-frase-en'),el('p',phrase[1],'k3-frase-es'));
-    const say=btn(undefined,()=>{
-      try{const u=new SpeechSynthesisUtterance(phrase[0]);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch{/* sin audio en este navegador */}
-    },'k3-frase-audio');
-    say.setAttribute('aria-label','Oír la frase del día');say.append(icon('play',22));
-    frase.append(fraseText,say);head.append(frase);
-  }
+  /* ——— HÉROE DE SERIE (orden del fundador con captura: «hazme eso más interesante»):
+   * póster del episodio actual con la luz de su lugar, Kelffren vivo, gancho emocional en
+   * 1 segundo, progreso de temporada con actos y avance del próximo episodio. Nada de
+   * tarjeta crema con pared de texto: esto se lee como serie, no como documento. ——— */
+  const head=el('header',undefined,'gm-head gm-hero-serie');
+  const epCur=EPISODES[Math.min(cur,30)], themeCur=THEMES[epCur.theme], dayCur=DAYS[Math.min(cur,30)-1];
+  const poster=el('div',undefined,'gm-poster-hero');
+  poster.style.background=themeCur.glow+','+themeCur.sky;
+  const skyline=el('div',undefined,'gm-poster-set');skyline.setAttribute('aria-hidden','true');skyline.innerHTML=setArt(epCur.theme);
+  const face=el('img',undefined,'gm-hero-face');
+  face.src=KELFFREN[doneDays?'anima':'saludo'];face.alt='Kelffren, tu mentor';face.loading='eager';
+  const posterText=el('div',undefined,'gm-poster-text');
+  posterText.append(
+    el('span','TEMPORADA 1 · '+actOf(Math.min(cur,30)).name.split(' · ')[0].toUpperCase(),'gm-poster-kicker2'),
+    el('span','EPISODIO '+Math.min(cur,30),'gm-poster-ep'),
+    el('strong','«'+epCur.title+'»','gm-poster-name'),
+    el('span','Con '+epCur.who+' · '+dayCur.minutes+' min','gm-poster-who2'));
+  poster.append(skyline,posterText,face);
+  head.append(poster);
+  const headText=el('div',undefined,'gm-head-text');
+  const hookParts=dayCur.hook.split('. ');
+  headText.append(el('span',COURSE_TITLE.toUpperCase()+' · EL CURSO SERIO','ac-eyebrow'),
+    el('h1',cur>30?'Temporada completada. Ya conversas.':hookParts[0]+'.'),
+    el('p',cur>30?'Treinta episodios después, la tienda es tuya. Sigue con tu repaso y las lecciones de profundización.':(hookParts.slice(1).join('. ')||'Te explicamos todo antes de preguntarte nada.'),'gm-promise-line'));
+  head.append(headText);
   /* Progreso de temporada: barra con los 4 actos y sus finales (7/14/21/30), sin duplicar datos. */
   const season=el('div',undefined,'gm-season');
   season.setAttribute('role','progressbar');season.setAttribute('aria-label','Temporada 1: '+doneDays+' de 30 episodios');
@@ -135,14 +128,15 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   seasonMeta.append(el('span',cur>30?'Temporada 1 · completa':'Día '+cur+' de 30','gm-season-now'),
     el('span',(plan30d.xp||0)+' XP'+(doneDays?' · '+doneDays+(doneDays===1?' conversación tuya':' conversaciones tuyas') :' · hoy hablas'),'gm-season-xp'));
   head.append(season,seasonMeta);
-  if(due.length){
-    const actions=el('div',undefined,'gm-actions');
-    const rv=btn(undefined,()=>onOpenDay?.(due[0].day,'review'),'gm-ghost');rv.append(icon('refresh',16),el('span','Repaso de hoy · '+due.length+' frase(s)'));actions.append(rv);
-    head.append(actions);
-  }
+  const actions=el('div',undefined,'gm-actions');
+  if(cur<=30){const go=btn(undefined,()=>onOpenDay?.(cur,'day'),'ac-cta gm-main-cta gm-play-cta');go.append(icon('play',20),el('span',(doneDays?'Seguir':'Ver')+' Ep. '+cur+' · '+epCur.title));actions.append(go)}
+  if(due.length){const rv=btn(undefined,()=>onOpenDay?.(due[0].day,'review'),'gm-ghost');rv.append(icon('refresh',16),el('span','Repaso de hoy · '+due.length+' frase(s)'));actions.append(rv)}
+  head.append(actions);
+  /* Curiosidad: avance del próximo episodio, mini-póster bloqueado que invita a seguir. */
   if(cur<30){
+    const nextEp=EPISODES[cur+1],nextTheme=THEMES[nextEp.theme];
     const teaser=el('div',undefined,'gm-teaser');
-    const mini=el('span',undefined,'gm-teaser-mini');
+    const mini=el('span',undefined,'gm-teaser-mini');mini.style.background=nextTheme.glow+','+nextTheme.sky;
     mini.append(el('span','EP. '+(cur+1),'gm-teaser-ep'),icon('locked',16));
     const teaserText=el('span',undefined,'gm-teaser-text');
     teaserText.append(el('strong','En el próximo episodio…'),el('span',epCur.cliff));
@@ -263,18 +257,4 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
     }
     page.append(sec);
   }
-  /* Nav local del curso (foto aprobada): Curso = arriba/ruta, Repaso = repaso de hoy o ruta,
-   * Método = documentación de la metodología. No sustituye la navegación de la Academia. */
-  const localNav=el('nav',undefined,'k3-course-nav');localNav.setAttribute('aria-label','Curso');
-  const scrollToEl=target=>target?.scrollIntoView({behavior:'smooth',block:'start'});
-  const navBtn=(label,iconName,fn,on)=>{
-    const b=btn(undefined,fn,'k3-course-nav-btn'+(on?' on':''));b.append(icon(iconName,22),el('span',label));
-    if(on)b.setAttribute('aria-current','page');return b;
-  };
-  localNav.append(
-    navBtn('Curso','cap',()=>scrollToEl(head),true),
-    navBtn('Repaso','refresh',()=>due.length?onOpenDay?.(due[0].day,'review'):scrollToEl(ruta)),
-    navBtn('Método','book-open',()=>{method.open=true;scrollToEl(method)}),
-  );
-  page.append(localNav);
 }

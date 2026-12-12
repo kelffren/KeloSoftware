@@ -29,27 +29,6 @@ import { COURSE_ID as GANAR_MAS_ID, courseProgress as ganarMasProgress } from '.
 /** Clave de almacenamiento de las inscripciones (separada del progreso, como COURSE_KEY). */
 export const MY_COURSES_KEY = 'kelo-mis-cursos-v1';
 
-/** Curso ACTIVO de la Academia (orden del fundador 2026-12-12): solo uno a la vez; «Tu clase»
- * del menú muestra este curso. Cambiarlo nunca borra progreso: el progreso vive en el estado
- * de Academy y en la clave de cada curso, no aquí. Clave propia para no tocar el formato de
- * inscripciones `kelo-mis-cursos-v1` que ya leen otras pantallas. */
-export const ACTIVE_COURSE_KEY = 'kelo-curso-activo-v1';
-
-/** Lee el curso activo; sin dato o dato corrupto → el curso principal de la academia. */
-export function readActiveCourse(storage, fallback = GANAR_MAS_ID) {
-  try {
-    const id = storage.getItem(ACTIVE_COURSE_KEY);
-    return idOk(id) ? id : fallback;
-  } catch { return fallback; }
-}
-
-/** Marca un curso como activo (sustituye al anterior). Devuelve false si no se pudo guardar. */
-export function writeActiveCourse(storage, id) {
-  if (!idOk(id)) return false;
-  try { storage.setItem(ACTIVE_COURSE_KEY, id); return true; }
-  catch { return false; }
-}
-
 /** El curso de pago actual de la academia, como ficha de catálogo para poder organizarlo igual
  *  que los gratuitos. Sus «lecciones» no son del catálogo: su progreso sale de ganar-mas-model. */
 export const PAID_COURSE = Object.freeze({
