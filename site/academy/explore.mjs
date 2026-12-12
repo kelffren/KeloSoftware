@@ -3,7 +3,8 @@
 import {el,button as btn,icon} from './ui.mjs';
 import {courseProgress} from './engine.mjs';
 import {coursePercent} from './learning-tools.mjs';
-import {ganarMasCard} from './ganar-mas-ui.mjs';
+import {ganarMasCard} from './ganar-mas-ui.mjs?v=3pantallas-1';
+import {PAID_COURSE,readActiveCourse} from './my-courses.mjs?v=3pantallas-1';
 import {COURSE} from '../lingo/content.mjs';
 import {lessonStates,loadState} from '../lingo/engine.mjs';
 import {lingoContinue,chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
@@ -85,21 +86,28 @@ function wordRushLine(){
   }catch{return '721 palabras de Nueva York'}
 }
 
-export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMine,onTok,onLingo,onWords}){
-  const page=el('div',undefined,'ac-explore');box.append(page);
+export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMine,onTok,onLingo,onWords,storage,activeId}){
+  const page=el('div',undefined,'ac-explore k3-menu');box.append(page);
   const next=nextItem(state);
   const progress=englishProgress(state);
-  page.append(el('h1','Academia','ac-title'),el('p','La clase de hoy está arriba. Lo demás es práctica.','ac-lead'),el('p',dayLine(),'ac-sec-sub'));
-  const search=el('div',undefined,'ac-search');
+  const search=el('div',undefined,'ac-search k3-search');
   const input=el('input');
   input.type='text';input.enterKeyHint='search';input.placeholder='Buscar en la academia';input.setAttribute('aria-label','Buscar en la academia');input.autocomplete='off';
   search.append(icon('search',18),input);
   page.append(search);
-  const hoy=group('Tu clase',next?( 'Lección siguiente: '+next.title+(next.minutes?' · '+next.minutes+' min':'') ):'Empieza por la primera lección.',ganarMasCard(state,{onOpen:openGanarMas,compact:true}));
-  hoy.classList.add('is-live');
-  const note=el('p',progress.started?progress.done+' de '+progress.total+' lecciones de la academia.':'Aún no hay clase empezada. El botón abre la primera.','ac-sec-sub');
-  hoy.append(note);
-  page.append(hoy);
+  /* «Tu clase» = curso ACTIVO (solo uno a la vez). Hoy el único curso disponible es
+   * Inglés para Ganar Más; cuando haya más, esta tarjeta muestra el activo elegido en «Cursos». */
+  let day=1;
+  try{const meta=readCourseMeta(storage||localStorage);if(meta.startedAt!=null)day=Math.min(30,planDay(meta.startedAt))}catch{/* día 1 */}
+  const hero=el('section',undefined,'k3-hero');
+  const heroImg=el('img',undefined,'k3-hero-img');heroImg.src='../rpg/assets/fiel/fondo-atenas.webp';heroImg.alt='';heroImg.loading='eager';
+  const heroText=el('div',undefined,'k3-hero-text');
+  heroText.append(el('p','DÍA '+day+' DE 30 · A1','k3-eyebrow'),el('h1','Tu clase','k3-serif'),
+    el('p',next?('Lección siguiente: '+next.title+(next.minutes?' · '+next.minutes+' min':'')):'Empieza por la primera lección.','k3-hero-sub'));
+  hero.append(heroImg,heroText,ganarMasCard(state,{onOpen:openGanarMas,compact:true}));
+  const note=el('p',progress.started?progress.done+' de '+progress.total+' lecciones de la academia.':'Aún no hay clase empezada. El botón abre la primera.','ac-sec-sub k3-hero-note');
+  hero.append(note);
+  page.append(hero);
   let resume;
   try{resume=lingoContinue(loadState(localStorage),COURSE,{lessonStates})}catch{/* almacenamiento privado */}
   const now=[
@@ -108,12 +116,14 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMin
     onWords&&insetRow({title:'Palabras',sub:wordRushLine(),iconName:'languages',onClick:onWords}),
     insetRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',iconName:'book-open',href:'./ciudadania/'}),
   ].filter(Boolean);
-  page.append(group('Práctica','Para fijar lo que viste en clase.',inset(now)));
-  page.append(group('La escuela','Cursos, los tuyos y la biblioteca.',inset([
+  const practica=group('Práctica','Para fijar lo que viste en clase.',inset(now));practica.classList.add('k3-group');
+  page.append(practica);
+  const escuela=group('La escuela','Cursos, los tuyos y la biblioteca.',inset([
     insetRow({title:'Mis cursos',sub:'Tus cursos, organizados',iconName:'cap',onClick:onMine}),
     insetRow({title:'Cursos',sub:'Lecciones y formación',iconName:'book-open',onClick:onCourses}),
     insetRow({title:'Biblioteca',sub:'Libros, guías y escucha',iconName:'book-open',onClick:onLibrary}),
-  ])));
+  ]));escuela.classList.add('k3-group');
+  page.append(escuela);
   const empty=el('p','Nada con esa palabra.','ac-sec-sub');empty.hidden=true;page.append(empty);
   input.oninput=()=>{
     const q=input.value.trim().toLowerCase();
@@ -127,47 +137,66 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMin
   };
 }
 
-export function coursesScreen(box,{courses,state,openCourse}){
-  const page=el('div',undefined,'ac-explore');box.append(page);
-  page.append(el('h1','Cursos','ac-title'),el('p','Todos son gratis. El avance queda en este navegador.','ac-lead'));
-  const search=el('div',undefined,'ac-search');const input=el('input');input.type='text';input.enterKeyHint='search';input.placeholder='Buscar';input.setAttribute('aria-label','Buscar cursos');input.value=ui.query;input.autocomplete='off';
-  const clear=btn(undefined,()=>{ui.query='';input.value='';input.focus();paint()},'ac-clear');clear.setAttribute('aria-label','Borrar búsqueda');clear.textContent='Borrar';
-  const filt=btn(undefined,()=>{ui.filtersOpen=!ui.filtersOpen;panel.hidden=!ui.filtersOpen;filt.setAttribute('aria-expanded',String(ui.filtersOpen))},'ac-filter');filt.setAttribute('aria-label','Orden');filt.setAttribute('aria-expanded',String(ui.filtersOpen));filt.setAttribute('aria-controls','ac-filters');filt.append(slidersIcon());
-  search.append(icon('search',18),input,clear,filt);page.append(search);
-  const panel=el('div',undefined,'ac-filters');panel.id='ac-filters';panel.hidden=!ui.filtersOpen;
-  panel.append(el('p','Orden','ac-sec-sub'));
-  const sort=el('select');sort.setAttribute('aria-label','Ordenar cursos');for(const [v,t] of [['recommended','Recomendados'],['az','Título (A–Z)'],['short','Menos lecciones']]){const o=el('option',t);o.value=v;sort.append(o)}sort.value=ui.sort;
-  const only=el('label',undefined,'ac-check');const box1=el('input');box1.type='checkbox';box1.checked=ui.onlyStarted;only.append(box1,el('span','Solo cursos empezados'));
-  panel.append(sort,only);page.append(panel);
-  const chips=el('div',undefined,'ac-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Temas');
-  page.append(group('Tema','Una categoría a la vez.',chips));
-  const head=el('div',undefined,'ac-row');
-  head.append(sectionHead('Resultados'));
-  const all=btn(undefined,()=>{ui.group='Todos';ui.query='';ui.onlyStarted=false;input.value='';box1.checked=false;paint()},'ac-link');
-  all.append(el('span','Limpiar'));head.append(all);page.append(head);
-  const tally=el('p',undefined,'ac-count');page.append(tally);
-  const count=el('p',undefined,'sr-only');count.setAttribute('role','status');page.append(count);
-  const stack=el('div',undefined,'ac-stack');page.append(stack);
-  const empty=el('div',undefined,'ac-empty');empty.hidden=true;empty.append(el('strong','Nada con estos filtros.'),el('p','Otra palabra, u otro tema, o Limpiar.'));page.append(empty);
-  function tiles(list){return courseRows(list,state,openCourse)}
-  function paint(){
-    clear.hidden=!input.value;
-    chips.replaceChildren(...chipsFor(courses).map(g=>{const b=btn(g,()=>{ui.group=g;paint()},'ac-chip'+(ui.group===g?' on':''));b.setAttribute('aria-pressed',String(ui.group===g));return b}));
-    const list=filterCourses(courses,{query:ui.query,group:ui.group,sort:ui.sort,onlyStarted:ui.onlyStarted,state});
-    const plain=ui.query||ui.group!=='Todos'||ui.onlyStarted||ui.sort!=='recommended';
-    const started=list.filter(c=>courseStarted(state,c));
-    const fresh=list.filter(c=>!courseStarted(state,c));
-    stack.replaceChildren();
-    if(!plain&&started.length&&fresh.length){
-      stack.append(group('En curso',started.length+(started.length===1?' empezado':' empezados'),tiles(started)));
-      stack.append(group('Por empezar',fresh.length+' sin abrir',tiles(fresh)));
-    }else stack.append(tiles(list));
-    empty.hidden=list.length>0;
-    const label=list.length+(list.length===1?' curso':' cursos');
-    count.textContent=label;tally.textContent=label;
+export function coursesScreen(box,{courses,state,openCourse,storage,activeId,onActivateCourse,openGanarMas}){
+  const page=el('div',undefined,'ac-explore k3-courses');box.append(page);
+  const active=activeId||(()=>{try{return readActiveCourse(storage||localStorage)}catch{return PAID_COURSE.id}})();
+  page.append(el('h1','Cursos','ac-title k3-serif'),el('p','Elige tu curso. Solo uno activo a la vez.','ac-lead'));
+  const search=el('div',undefined,'ac-search k3-search');
+  const input=el('input');input.type='text';input.enterKeyHint='search';input.placeholder='Buscar un curso';input.setAttribute('aria-label','Buscar un curso');input.autocomplete='off';
+  search.append(icon('search',18),input);page.append(search);
+  /* Tarjeta protagonista: el curso disponible hoy. Tocarla lo deja ACTIVO y entra en él;
+   * «Tu clase» del menú pasa a mostrarlo. Cambiar de curso no borra progreso. */
+  const progress=englishProgress(state), next=nextItem(state);
+  let day=1;
+  try{const meta=readCourseMeta(storage||localStorage);if(meta.startedAt!=null)day=Math.min(30,planDay(meta.startedAt))}catch{/* día 1 */}
+  const enter=()=>{onActivateCourse?.(PAID_COURSE.id);openGanarMas?.()};
+  const card=el('section',undefined,'k3-course-card');card.dataset.search=(PAID_COURSE.title+' inglés').toLowerCase();
+  card.setAttribute('aria-label',PAID_COURSE.title+(active===PAID_COURSE.id?' (curso activo)':''));
+  const img=el('img',undefined,'k3-course-img');img.src='../rpg/assets/fiel/fondo-atenas.webp';img.alt='';img.loading='eager';
+  const badges=el('div',undefined,'k3-badges');
+  badges.append(el('span','INGLÉS','k3-badge-bronce'));
+  if(active===PAID_COURSE.id)badges.append(el('span','CURSO ACTIVO','k3-badge-vino'));
+  const body=el('div',undefined,'k3-course-body');
+  body.append(el('h2',PAID_COURSE.title,'k3-serif'),
+    el('p','22 lecciones · 7 módulos · 30 días','k3-course-meta'),
+    el('p','Día '+day+' de 30'+(next?' · Lección siguiente: '+next.title:''),'k3-course-meta'));
+  const barRow=el('div',undefined,'ac-progress k3-progress');
+  const track=el('div',undefined,'ac-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progreso de '+PAID_COURSE.title);
+  track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(progress.percent));
+  const fill=el('span');fill.style.width=progress.percent+'%';track.append(fill);
+  barRow.append(track,el('span',progress.percent+' %','ac-pct'));
+  const go=btn(undefined,enter,'ac-cta k3-cta');go.append(el('span','Entrar a clase'));
+  body.append(barRow,go);
+  card.append(img,badges,body);
+  card.addEventListener('click',e=>{if(!e.target.closest('button'))enter()});
+  page.append(card);
+  /* Muy pronto: sin catálogo inventado ni precios; Ciudadanía ya existe como práctica. */
+  const soon=group('Muy pronto','La academia crecerá curso a curso.',inset([
+    (()=>{const r=el('div',undefined,'ac-inset-row k3-soon');r.dataset.search='ciudadanía ciudadania';
+      const copy=el('span',undefined,'ac-inset-copy');copy.append(el('strong','Ciudadanía'),el('span','128 preguntas, una cada vez'));
+      r.append(icon('book-open',22),copy,el('span','MUY PRONTO','k3-badge-bronce'));return r})(),
+    (()=>{const r=el('div',undefined,'ac-inset-row k3-soon');r.dataset.search='nuevos cursos';
+      const copy=el('span',undefined,'ac-inset-copy');copy.append(el('strong','Nuevos cursos en camino'),el('span','Se anunciarán aquí cuando estén listos'));
+      r.append(icon('cap',22),copy,el('span','MUY PRONTO','k3-badge-bronce'));return r})(),
+  ]));soon.classList.add('k3-group');
+  page.append(soon);
+  /* El catálogo gratuito real sigue accesible, plegado, sin competir con el curso activo. */
+  if(courses?.length){
+    const det=el('details',undefined,'k3-catalog');
+    det.append(el('summary','Más cursos gratuitos de la academia'));
+    det.append(courseRows(courses,state,openCourse));
+    page.append(det);
   }
-  input.oninput=()=>{ui.query=input.value;paint()};sort.onchange=()=>{ui.sort=sort.value;paint()};box1.onchange=()=>{ui.onlyStarted=box1.checked;paint()};
-  paint();
+  const empty=el('p','Nada con esa palabra.','ac-sec-sub');empty.hidden=true;page.append(empty);
+  input.oninput=()=>{
+    const q=input.value.trim().toLowerCase();
+    const items=[...page.querySelectorAll('[data-search],.k3-catalog .ac-inset-row')];
+    for(const item of items){
+      const text=(item.dataset.search||item.textContent||'').toLowerCase();
+      item.hidden=!!q&&!text.includes(q);
+    }
+    empty.hidden=!q||items.some(i=>!i.hidden);
+  };
 }
 
 /** Libros, guías y el recurso de escucha. No lista cursos: esos viven en coursesScreen. */
