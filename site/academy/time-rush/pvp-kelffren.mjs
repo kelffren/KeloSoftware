@@ -538,12 +538,16 @@ export function mountBattleStage(el, { still = false, kind = 'battle', race = fa
       const aR = atk.front.getBoundingClientRect(), tR = tgt.front.getBoundingClientRect();
       if (aR.width && tR.width) {
         const gap = fx.by === 'me' ? tR.left - aR.right : aR.left - tR.right;
-        dist = Math.max(18, Math.min(110, gap - 4)) + fx.tier * 3;
+        dist = Math.max(18, Math.min(178, gap - 4)) + fx.tier * 3;
       }
     }
     const dur = 300 + fx.tier * 60;
     const up = fx.target === 'boss' ? -10 : 0;
     setPose(atk, 'hit'); // el puño sale con la lanzada
+    // Estela de color tras el atacante (azul tú / roja rival, como la
+    // referencia): el efecto dice quién pega sin leer nada.
+    atk.el.classList.add('ag-attacking');
+    setTimeout(() => atk.el.classList.remove('ag-attacking'), dur + 80);
     anim(atk.el, [
       { transform: 'translate(0,0)' },
       { transform: `translate(${dir * dist}px,${up}px)`, offset: 0.42 },
@@ -553,7 +557,22 @@ export function mountBattleStage(el, { still = false, kind = 'battle', race = fa
     // lanzada (offset 0.42), no con un temporizador fijo desalineado.
     setTimeout(() => {
       if (destroyed) return;
-      if (tgt) { // impacto: pose hurt; el cuerpo AGUANTA el contacto un
+      if (tgt) { // destello dorado en el punto de impacto (referencia)
+        const flash = document.createElement('i');
+        flash.className = 'ag-impact-flash';
+        const aR2 = atk.front.getBoundingClientRect(), tR2 = tgt.front.getBoundingClientRect();
+        const arR = arena.getBoundingClientRect();
+        flash.style.left = ((fx.by === 'me' ? tR2.left : tR2.right) - arR.left) + 'px';
+        flash.style.top = (Math.min(aR2.top, tR2.top) - arR.top + 46) + 'px';
+        fxLayer.append(flash);
+        const fa = flash.animate([
+          { transform: 'translate(-50%,-50%) scale(.3) rotate(0deg)', opacity: 1 },
+          { transform: 'translate(-50%,-50%) scale(1.5) rotate(24deg)', opacity: 0 },
+        ], { duration: 420, easing: 'ease-out' });
+        if (fa) fa.onfinish = () => flash.remove(); else flash.remove();
+        tgt.el.classList.add('ag-hurt');
+        setTimeout(() => tgt.el.classList.remove('ag-hurt'), 520);
+        // impacto: pose hurt; el cuerpo AGUANTA el contacto un
         // instante y DESPUÉS retrocede + sacudida HORIZONTAL (sin rotar)
         setPose(tgt, 'hurt');
         anim(tgt.el, [

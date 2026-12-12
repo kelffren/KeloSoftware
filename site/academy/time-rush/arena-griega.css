@@ -1,0 +1,322 @@
+/* KELO Time Rush · BATALLA GRIEGA EXACTA (fundador 2026-12-12, overdrive):
+   clon elemento a elemento de su referencia. Solo piel + efectos sobre la
+   fusión Parejas/Berserker; mecánica intacta. Gema azul = tú, roja = rival:
+   llena y brillante = lista, apagada/parcial = cooldown. */
+.pvp-overlay.in-berserker{background:linear-gradient(rgba(250,243,226,.92),rgba(243,232,205,.96)),url('./coliseo/marmol-crema.jpg') center/cover}
+.pvp-overlay.in-berserker .pvp-card.arena-griega{
+  margin:4px;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 7px);gap:5px;
+  background:linear-gradient(rgba(250,243,226,.90),rgba(243,232,205,.95)),url('./coliseo/marmol-crema.jpg') center/cover;
+  border:2px solid #b08d57;border-radius:20px;color:#2b1d16;
+  font-family:Georgia,'Times New Roman',serif;
+  box-shadow:0 18px 40px rgba(84,62,20,.28),inset 0 1px #fff}
+.arena-griega,.arena-griega *{min-width:0}
+.arena-griega .pvp-practicebadge{display:none}
+
+/* ---------- ARENA ALTA + LUCHADORES GRANDES VIVOS ---------- */
+.pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage{flex:none;height:192px;margin:0}
+.pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage .pvp-arena{
+  height:100%;padding:12px 14px 8px;border:2px solid #a98752;border-radius:20px;
+  background:url('./arena/arena-griega.jpg') center 62%/100% 112% no-repeat;
+  box-shadow:inset 0 -22px 30px rgba(84,62,20,.30),inset 0 0 0 2px rgba(255,248,230,.35)}
+.arena-griega .pvp-arena-floor{display:none}
+.arena-griega .pvp-fighter-plate,.arena-griega .pvp-fighter-bubble{display:none!important}
+.pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage .pvp-arena.kind-battle .pvp-fighter-body{
+  width:152px;height:160px;flex:none}
+.arena-griega .pvp-fighter-img{z-index:1;filter:drop-shadow(0 10px 10px rgba(43,29,22,.50))}
+.pvp-overlay.in-berserker .arena-griega .pvp-arena.kind-battle:not(.race) .pvp-fighter.me .pvp-fighter-img{left:0;right:auto}
+.pvp-overlay.in-berserker .arena-griega .pvp-arena.kind-battle:not(.race) .pvp-fighter.rival .pvp-fighter-img{right:0;left:auto}
+/* Idle vivo: rebote de guardia + respiración + balanceo, desfasados. */
+@keyframes ag-guard{0%,100%{transform:translate(0,0) scale(1,1)}
+  30%{transform:translate(2px,-6px) scale(1.012,1.02)}
+  55%{transform:translate(0,-2px) scale(1,1.008)}
+  78%{transform:translate(-2px,-5px) scale(1.01,1.018)}}
+.arena-griega .pvp-fighter-body{animation:ag-guard .92s ease-in-out infinite;transform-origin:50% 100%}
+.arena-griega .pvp-fighter.rival .pvp-fighter-body{animation-delay:-.57s}
+/* Polvo del suelo respirando bajo los pies. */
+.arena-griega .pvp-arena::after{content:'';position:absolute;left:8%;right:8%;bottom:2px;height:26px;z-index:1;
+  pointer-events:none;border-radius:50%;
+  background:radial-gradient(ellipse at 22% 60%,rgba(232,213,175,.55),transparent 55%),
+             radial-gradient(ellipse at 78% 60%,rgba(232,213,175,.55),transparent 55%);
+  animation:ag-dust 2.3s ease-in-out infinite}
+@keyframes ag-dust{0%,100%{opacity:.45;transform:scaleX(.96)}50%{opacity:.85;transform:scaleX(1.04)}}
+/* Estelas: azul tras Kelffren, roja tras el rival, solo al atacar. */
+.arena-griega .pvp-fighter::before{content:'';position:absolute;top:32%;width:130px;height:44px;z-index:0;
+  opacity:0;pointer-events:none;filter:blur(1px)}
+.arena-griega .pvp-fighter.me::before{right:62%;
+  background:repeating-linear-gradient(178deg,transparent 0 5px,rgba(37,99,235,.85) 5px 8px,rgba(147,197,253,.9) 8px 10px,transparent 10px 15px);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 55%);mask:linear-gradient(90deg,transparent,#000 55%)}
+.arena-griega .pvp-fighter.rival::before{left:62%;
+  background:repeating-linear-gradient(182deg,transparent 0 5px,rgba(220,38,38,.85) 5px 8px,rgba(252,165,165,.9) 8px 10px,transparent 10px 15px);
+  -webkit-mask:linear-gradient(270deg,transparent,#000 55%);mask:linear-gradient(270deg,transparent,#000 55%)}
+.arena-griega .pvp-fighter.ag-attacking::before{animation:ag-trail .45s ease-out}
+@keyframes ag-trail{0%{opacity:0;transform:scaleX(.4)}25%{opacity:1}100%{opacity:0;transform:scaleX(1.15)}}
+.arena-griega .pvp-fighter.ag-hurt .pvp-fighter-img{filter:drop-shadow(0 10px 10px rgba(43,29,22,.5)) brightness(1.35) saturate(1.3)}
+/* Destello dorado en el impacto. */
+.ag-impact-flash{position:absolute;width:68px;height:68px;z-index:8;pointer-events:none;
+  background:radial-gradient(circle,#fff7d6 0 12%,#fbbf24 30%,rgba(245,158,11,.55) 52%,transparent 72%);
+  clip-path:polygon(50% 0,58% 38%,98% 22%,64% 46%,100% 62%,62% 58%,74% 100%,52% 66%,30% 100%,40% 60%,0 68%,36% 48%,2% 26%,42% 38%)}
+/* Berserker: arena vino, aura y ritmo más rápido. */
+.arena-griega.pvp-fusion-burning .pvp-arena{
+  box-shadow:inset 0 -22px 30px rgba(77,16,27,.55),inset 0 0 44px rgba(190,18,60,.55)}
+.arena-griega.pvp-fusion-burning .pvp-fighter.me .pvp-fighter-body{animation-duration:.55s}
+.arena-griega.pvp-fusion-burning .pvp-fighter.me .pvp-fighter-img{
+  filter:drop-shadow(0 0 16px rgba(225,29,72,.9)) drop-shadow(0 10px 10px rgba(43,29,22,.5))}
+.arena-griega.pvp-fusion-shield .pvp-arena{box-shadow:inset 0 0 40px rgba(37,99,235,.45)}
+
+/* ---------- PLACAS + MONEDA-RELOJ ---------- */
+.arena-griega .pvp-fusion-names{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;
+  align-items:center;margin:1px 0 0;position:relative;z-index:5}
+.arena-griega .ag-plate{position:relative;padding:7px 4px;text-align:center;
+  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:10.5px;letter-spacing:.01em;padding:7px 11px;
+  background:linear-gradient(180deg,#fdf6e3,#ecd9ae);border:2px solid #b08d57;
+  border-radius:999px;box-shadow:0 3px 8px rgba(84,62,20,.30),inset 0 1px #fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arena-griega .ag-plate::before,.arena-griega .ag-plate::after{content:'❧';position:absolute;top:50%;
+  transform:translateY(-50%);color:#a87f2e;font-size:9px}
+.arena-griega .ag-plate::before{left:4px}.arena-griega .ag-plate::after{right:4px;transform:translateY(-50%) scaleX(-1)}
+.arena-griega .ag-plate.rival{color:#7a1e2b}
+.arena-griega .ag-center{display:flex;align-items:center;gap:4px;padding:3px 7px 3px 3px;border-radius:999px;
+  background:linear-gradient(180deg,#fdf6e3,#ecd9ae);border:2px solid #b08d57;
+  box-shadow:0 3px 8px rgba(84,62,20,.30),inset 0 1px #fff}
+.arena-griega .pvp-fusion-clock{display:grid;place-items:center;width:47px;height:47px;border-radius:50%;flex:none;
+  margin:-11px 0 -11px -7px;position:relative;z-index:2;
+  background:radial-gradient(circle at 35% 28%,#fff3cf,#e3bc6d 55%,#9a743f);
+  border:3px solid #7c5a2e;box-shadow:0 4px 10px rgba(84,62,20,.45),inset 0 0 0 2px rgba(255,243,207,.8);
+  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:20px;color:#3a2a10}
+.arena-griega .ag-round{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:9px;
+  letter-spacing:0;white-space:nowrap}
+
+/* ---------- VIDA FACETADA + CUBIERTO ---------- */
+.arena-griega .pvp-fusion-hud{display:grid;gap:3px;margin:2px 0 0}
+.arena-griega .pvp-hp{display:flex;align-items:center;gap:7px}
+.arena-griega .pvp-hp-num{display:flex;align-items:center;gap:4px;
+  font-family:Cinzel,Georgia,serif;font-size:17px;font-weight:800;color:#2b1d16}
+.arena-griega .ag-heart{width:24px;height:24px;border-radius:50%;object-fit:cover;
+  filter:drop-shadow(0 2px 3px rgba(122,30,43,.5))}
+.arena-griega .pvp-beam{position:relative;flex:1;height:24px;border-radius:999px;overflow:hidden;
+  border:2px solid #8a6a3b;background:#cbbb9a;box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px #fff}
+.arena-griega .pvp-beam-flow{position:absolute;top:0;bottom:0;height:100%;transition:width .35s ease}
+.arena-griega .pvp-beam-flow.me{left:0;
+  background:repeating-linear-gradient(115deg,#1e40af 0 11px,#2563eb 11px 19px,#60a5fa 19px 24px)}
+.arena-griega .pvp-beam-flow.rival{right:0;
+  background:repeating-linear-gradient(115deg,#991b1b 0 11px,#dc2626 11px 19px,#f87171 19px 24px)}
+.arena-griega .pvp-beam::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;
+  transform:translateX(-50%);background:rgba(255,248,230,.75);z-index:1}
+.arena-griega .pvp-beam-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  transition:left .35s ease;z-index:2;
+  color:#fde68a;font-size:19px;font-style:normal;
+  text-shadow:0 0 9px #f59e0b,0 0 3px #fff,0 1px 2px #7c2d12}
+.arena-griega .pvp-beam[data-lead="me"] .pvp-beam-flow.me{filter:brightness(1.15)}
+.arena-griega .pvp-beam[data-lead="rival"] .pvp-beam-flow.rival{filter:brightness(1.15)}
+.arena-griega .pvp-beam[data-lead] .pvp-beam-flow{height:100%}
+.arena-griega .pvp-beam[data-lead="me"]{box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 0 12px rgba(37,99,235,.55)}
+.arena-griega .pvp-beam[data-lead="rival"]{box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 0 12px rgba(220,38,38,.55)}
+.arena-griega .pvp-fusion-charge{display:flex;align-items:center;gap:6px;height:16px;
+  font-family:Cinzel,Georgia,serif;font-size:11px;font-weight:800;letter-spacing:.08em}
+.arena-griega .ag-cubierto-ico{width:17px;height:17px;border-radius:50%;object-fit:cover}
+.arena-griega .pvp-fusion-charge .track{flex:1;height:9px;border-radius:99px;
+  background:rgba(138,106,59,.28);box-shadow:inset 0 1px 3px rgba(0,0,0,.25);overflow:hidden}
+.arena-griega .pvp-fusion-charge .track i{display:block;height:100%;width:0;border-radius:99px}
+
+/* ---------- LEYENDA + TARJETAS DE DIOSES CON GEMAS ---------- */
+.arena-griega .bk-game.bk-fusion{gap:6px;position:relative}
+.arena-griega [data-bk-cooldowns]{order:1}
+.arena-griega .bk-banner{display:none}
+.arena-griega .bk-board{order:2}
+.arena-griega .bk-stance{order:3}
+.arena-griega .bk-berserk-btn{order:4}
+.arena-griega .bk-explain{order:5}
+.arena-griega .bk-window{position:absolute;left:2px;right:2px;top:112px;z-index:9;
+  display:flex;align-items:center;gap:6px;background:rgba(43,29,22,.72);
+  border:1.5px solid #d9a05a;border-radius:999px;padding:3px 10px;color:#ffe9d6}
+.arena-griega .bk-window[hidden]{display:none}
+.arena-griega .bk-cooldowns{display:flex;flex-direction:column;gap:5px}
+.arena-griega .ag-legend{display:flex;align-items:center;gap:8px;justify-content:center;
+  font-family:Cinzel,Georgia,serif;font-size:10.5px;font-weight:800;letter-spacing:.07em}
+.arena-griega .ag-legend::before,.arena-griega .ag-legend::after{content:'';flex:1;height:1.5px;
+  background:linear-gradient(90deg,transparent,#b08d57)}
+.arena-griega .ag-legend::after{background:linear-gradient(90deg,#b08d57,transparent)}
+.arena-griega .ag-legend-mine{color:#1d4ed8}.arena-griega .ag-legend-rival{color:#b91c1c}
+.arena-griega .ag-gods{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.arena-griega .bk-cd{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:9px 2px 6px;border-radius:15px;border:2.5px solid #b8862f;
+  background:linear-gradient(rgba(253,248,236,.82),rgba(239,227,203,.9)),url('./coliseo/marmol-crema.jpg') center/cover;
+  box-shadow:0 3px 0 #9a743f,inset 0 1px #fff}
+.arena-griega .bk-cd>img{width:56px;height:56px;border-radius:50%;object-fit:cover;
+  border:3px solid #b8862f;box-shadow:0 3px 7px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,243,207,.7)}
+.arena-griega .bk-cd.is-cooldown>img{filter:grayscale(.6) brightness(.78)}
+.arena-griega .bk-cd .ag-god{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:11px;
+  letter-spacing:.03em;color:#2b1d16;line-height:1}
+.arena-griega .bk-cd.is-cooldown .ag-god{color:#7d7261}
+/* Gemas: llena brillante = lista; parcial apagada rellenándose = cooldown. */
+.arena-griega .ag-gem{position:absolute;top:-8px;width:21px;height:21px;border-radius:50%;z-index:3;
+  border:2px solid #fdf8ec;box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 -3px 5px rgba(0,0,0,.35)}
+.arena-griega .ag-gem.mine{left:-5px;
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.95) 0 18%,transparent 42%),
+    conic-gradient(from -90deg,#2563eb var(--gem,100%),#c9d6ea var(--gem,100%))}
+.arena-griega .ag-gem.rival{right:-5px;
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.95) 0 18%,transparent 42%),
+    conic-gradient(from -90deg,#dc2626 var(--gem,100%),#ecd2d2 var(--gem,100%))}
+.arena-griega .ag-gem.mine.is-ready{box-shadow:0 0 11px rgba(37,99,235,.95),0 2px 5px rgba(0,0,0,.4),inset 0 -3px 5px rgba(0,0,0,.3)}
+.arena-griega .ag-gem.rival.is-ready{box-shadow:0 0 11px rgba(220,38,38,.95),0 2px 5px rgba(0,0,0,.4),inset 0 -3px 5px rgba(0,0,0,.3)}
+.arena-griega .ag-gem.is-cooldown{filter:saturate(.45) brightness(.94)}
+.arena-griega .ag-gem.just-ready{animation:ag-gem-back .8s ease-out}
+@keyframes ag-gem-back{0%{transform:scale(1.65);filter:brightness(1.9)}
+  55%{transform:scale(.92)}100%{transform:scale(1);filter:brightness(1)}}
+
+/* ---------- TABLILLAS DE MÁRMOL ---------- */
+.arena-griega .bk-fusion .bk-grid{gap:7px}
+.arena-griega .bk-fusion .bk-card{border-radius:16px;border:3px solid #b8862f;
+  font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:16.5px;color:#2b1d16;
+  background:linear-gradient(rgba(253,248,236,.88),rgba(241,230,205,.94)),url('./coliseo/marmol-crema.jpg') center/cover;
+  box-shadow:0 3px 0 #9a743f,inset 0 2px 2px #fff,inset 0 -8px 12px rgba(154,116,63,.28),inset 2px 0 4px rgba(255,255,255,.6);
+  padding:4px 2px}
+.arena-griega .bk-fusion .bk-card:active{transform:scale(.965)}
+.arena-griega .bk-selected{box-shadow:0 0 0 3px #1e3a5f,0 0 16px rgba(245,158,11,.75),0 5px 12px rgba(0,0,0,.3);
+  transform:scale(1.045);z-index:2}
+.arena-griega .bk-mark{top:50%;left:7px;transform:translateY(-50%);line-height:0}
+.arena-griega .bk-fusion .bk-card:has(.bk-mark){padding-left:36px}
+.arena-griega .bk-mark img{width:27px;height:27px;border-radius:8px;object-fit:cover;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+
+/* ---------- FUERZA + BOTONES LAUREL ---------- */
+.arena-griega .bk-stance{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:stretch;position:relative}
+.arena-griega .bk-fuerza{grid-column:1/-1;display:flex;align-items:center;gap:9px;
+  font-family:Cinzel,Georgia,serif;font-size:12px;font-weight:800;letter-spacing:.12em;color:#3a2a10}
+.arena-griega .bk-pips{display:flex;gap:6px}
+.arena-griega .bk-pips i{width:16px;height:16px;border-radius:50%;border:2px solid #9a743f;
+  background:radial-gradient(circle at 38% 32%,#fffdf4,#e7dcc0)}
+.arena-griega .bk-pips i.on{background:radial-gradient(circle at 35% 28%,#fff3cf,#f2b33d 55%,#b45309);
+  border-color:#92400e;box-shadow:0 0 10px rgba(245,158,11,.85)}
+.arena-griega .bk-fuerza-warn{margin-left:auto;color:#7a1e2b;letter-spacing:0;
+  font-family:Georgia,serif;font-size:11px;font-weight:700}
+.arena-griega .bk-stance-btn{display:flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:999px;padding:6px 6px;cursor:pointer;min-height:52px}
+.arena-griega .ag-btn-ico{width:29px;height:29px;border-radius:50%;object-fit:cover;flex:none;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.arena-griega .ag-btn-txt{text-align:left;line-height:1.12}
+.arena-griega .bk-stance-btn b{display:block;font-family:Cinzel,Georgia,serif;font-size:12.5px;
+  font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.arena-griega .bk-stance-btn small{display:block;font-family:Georgia,serif;font-size:11px;
+  font-weight:700;white-space:nowrap}
+.arena-griega [data-bk-stance="cash"]{background:linear-gradient(180deg,#173a63,#0d2440);
+  color:#fff;border:3px solid #b8862f;box-shadow:0 4px 0 #7c5a2e,inset 0 1px rgba(255,255,255,.35)}
+.arena-griega [data-bk-stance="cash"] small{color:#dbe7f5}
+.arena-griega [data-bk-stance="charge"]{position:relative;--carga:0;
+  background:linear-gradient(rgba(253,248,236,.85),rgba(236,217,174,.92)),url('./coliseo/marmol-crema.jpg') center/cover;
+  color:#2b1d16;border:3px solid #b8862f;box-shadow:0 4px 0 #9a743f,inset 0 1px #fff}
+.arena-griega .bk-stance-btn.is-on{outline:3px solid rgba(245,158,11,.9);outline-offset:2px}
+/* Anillo de carga alrededor de CARGAR: se llena por aciertos, descarga despacio. */
+@property --carga{syntax:'<number>';inherits:false;initial-value:0}
+.arena-griega [data-bk-stance="charge"]::before{content:'';position:absolute;inset:-8px;
+  border-radius:999px;padding:5px;pointer-events:none;
+  background:conic-gradient(from -90deg,#f59e0b,#fde68a calc(var(--carga)*1%),rgba(154,116,63,.30) calc(var(--carga)*1%));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+.arena-griega [data-bk-stance="charge"].is-full{box-shadow:0 4px 0 #9a743f,0 0 24px rgba(245,158,11,.95)}
+.arena-griega [data-bk-stance="charge"].is-full::before{filter:brightness(1.3)}
+.arena-griega [data-bk-stance="charge"].is-armed::before{animation:ag-armed .5s infinite alternate}
+@keyframes ag-armed{from{filter:brightness(1)}to{filter:brightness(1.55)}}
+.arena-griega [data-bk-stance="charge"].is-discharging{box-shadow:0 4px 0 #9a743f,0 0 28px rgba(245,158,11,1)}
+.arena-griega [data-bk-stance="charge"].ag-break{animation:ag-break .6s}
+.arena-griega [data-bk-stance="charge"].ag-break::before{
+  background:conic-gradient(rgba(87,83,78,.55),rgba(87,83,78,.18))}
+@keyframes ag-break{0%{transform:none}20%{transform:translateX(-5px) rotate(-1.2deg)}
+  45%{transform:translateX(5px) rotate(1deg)}70%{transform:translateX(-3px)}100%{transform:none}}
+.arena-griega .bk-ahora{position:absolute;left:50%;top:-26px;transform:translateX(-50%);z-index:9;
+  background:#b45309;color:#fff;padding:3px 14px;border-radius:999px;font-size:13px;white-space:nowrap;
+  box-shadow:0 0 16px rgba(245,158,11,.9)}
+
+/* ---------- BERSERKER + AYUDA + PIE ---------- */
+.arena-griega .bk-fusion .bk-berserk-btn{position:relative;overflow:hidden;flex:none;min-height:44px;
+  display:flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;
+  border:2.5px solid #d9a05a;padding:0 10px;
+  background:linear-gradient(180deg,#c81e3a,#8c1226 55%,#6d0d1e);color:#fff;
+  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:12.5px;letter-spacing:.02em;
+  box-shadow:0 4px 0 #4d0a16,inset 0 1px rgba(255,255,255,.45),0 0 16px rgba(200,30,58,.45);
+  white-space:nowrap}
+.arena-griega .bk-berserk-btn i{position:absolute;left:0;top:0;bottom:0;
+  background:rgba(255,217,201,.30);pointer-events:none}
+.arena-griega .ag-drop{width:24px;height:24px;border-radius:50%;object-fit:cover;position:relative;z-index:1;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.arena-griega .bk-berserk-btn [data-bk-berserk-label]{position:relative;z-index:1}
+.arena-griega .bk-berserk-btn.is-active{animation:ag-berserk-pulse .5s infinite alternate}
+@keyframes ag-berserk-pulse{from{filter:brightness(1)}to{filter:brightness(1.28)}}
+.arena-griega .bk-berserk-btn.is-cooldown{filter:saturate(.45) brightness(.85)}
+.arena-griega .bk-fusion .bk-explain{flex:none;min-height:26px;margin:0;display:flex;gap:7px;
+  align-items:center;justify-content:flex-start;text-align:left;padding-left:3px;
+  font-family:Georgia,serif;font-size:12.5px;font-weight:700;color:#3a2a10;line-height:1.25}
+.arena-griega .ag-glove{font-size:16px;filter:drop-shadow(0 2px 2px rgba(122,30,43,.45))}
+.pvp-overlay.in-berserker .arena-griega .pvp-battlefoot{margin-top:1px}
+.pvp-overlay.in-berserker .arena-griega .pvp-react{min-width:44px;min-height:44px;font-size:20px;
+  border-radius:14px;border:2px solid #b8862f;
+  background:linear-gradient(rgba(253,248,236,.85),rgba(239,227,203,.92)),url('./coliseo/marmol-crema.jpg') center/cover;
+  box-shadow:0 3px 0 #9a743f,inset 0 1px #fff}
+.pvp-overlay.in-berserker .arena-griega .pvp-battlefoot .pvp-btn.ghost{min-height:44px;
+  border-radius:999px;border:2px solid #b8862f;padding:8px 24px;
+  background:linear-gradient(rgba(253,248,236,.85),rgba(236,217,174,.92)),url('./coliseo/marmol-crema.jpg') center/cover;
+  color:#2b1d16;font-family:Cinzel,Georgia,serif;font-weight:800;font-size:15px;
+  box-shadow:0 3px 0 #9a743f,inset 0 1px #fff}
+
+/* ---------- EFECTOS QUE EXPLICAN ---------- */
+.ag-fx{position:absolute;z-index:30;pointer-events:none;font-size:22px;line-height:1;
+  filter:drop-shadow(0 0 8px rgba(245,158,11,.95))}
+.ag-fx-spear{color:#f59e0b;font-size:26px;filter:drop-shadow(0 0 10px rgba(245,158,11,1))}
+.ag-fx-heart{filter:drop-shadow(0 0 8px rgba(225,29,72,.8))}
+.ag-fx-healnum{color:#16a34a;font-weight:900;font-size:19px;font-family:Georgia,serif}
+.ag-fx-stage{position:absolute;z-index:20;pointer-events:none;line-height:1}
+.ag-fx-bolt{right:16%;top:-6px;font-size:74px;filter:drop-shadow(0 0 16px rgba(250,204,21,1));
+  animation:ag-bolt .8s ease-out forwards}
+@keyframes ag-bolt{0%{transform:translateY(-46px) scale(.6);opacity:0}18%{opacity:1}
+  30%{transform:translateY(26px) scale(1.15)}55%{opacity:1}
+  100%{transform:translateY(34px) scale(1);opacity:0}}
+.ag-fx-shield{left:12%;bottom:16%;font-size:64px;filter:drop-shadow(0 0 14px rgba(37,99,235,.9));
+  animation:ag-shield .9s ease-out forwards}
+@keyframes ag-shield{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.12);opacity:1}
+  45%{transform:scale(1)}100%{opacity:0}}
+.ag-fx-ares{inset:0;display:grid;place-items:center;font-size:56px;
+  background:radial-gradient(ellipse at center,rgba(122,30,43,.42),rgba(77,16,27,.12) 70%);
+  animation:ag-ares .9s ease-out forwards}
+@keyframes ag-ares{0%{opacity:0;transform:scale(1.04)}20%{opacity:1}100%{opacity:0}}
+.arena-griega .bk-float-dmg.ag-float-mine{left:12%;right:auto;color:#dc2626}
+.arena-griega .bk-float-dmg.ag-float-mine.ag-heal{color:#16a34a}
+.arena-griega .ag-plate-shake{animation:ag-break .45s}
+@media (prefers-reduced-motion:reduce){
+  .arena-griega .pvp-fighter-body,.arena-griega .pvp-arena::after{animation:none}}
+
+/* ---------- TELÉFONOS BAJOS 375×667 ---------- */
+@media (max-height:740px){
+  .pvp-overlay.in-berserker .pvp-card.arena-griega{padding:6px 8px 6px;gap:4px}
+  .pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage{height:102px}
+  .pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage .pvp-arena{padding:8px 10px 6px}
+  .pvp-overlay.in-berserker .arena-griega .pvp-fusion-stage .pvp-arena.kind-battle .pvp-fighter-body{
+    width:74px;height:80px}
+  .arena-griega .ag-plate{font-size:11px;padding:4px 11px}
+  .arena-griega .pvp-fusion-clock{width:34px;height:34px;font-size:15px;margin:-6px 0 -6px -4px}
+  .arena-griega .ag-round{font-size:9px}
+  .arena-griega .pvp-fusion-hud{gap:2px}
+  .arena-griega .pvp-hp-num{font-size:14px}.arena-griega .ag-heart{width:18px;height:18px}
+  .arena-griega .pvp-beam{height:16px}
+  .arena-griega .pvp-fusion-charge{height:13px;font-size:10px}
+  .arena-griega .bk-game.bk-fusion{gap:4px}
+  .arena-griega .bk-cooldowns{gap:3px}
+  .arena-griega .ag-legend{font-size:9px}
+  .arena-griega .bk-cd{padding:6px 2px 4px}
+  .arena-griega .bk-cd>img{width:34px;height:34px}
+  .arena-griega .bk-cd .ag-god{font-size:9px}
+  .arena-griega .ag-gem{width:15px;height:15px;top:-6px}
+  .arena-griega .bk-fusion .bk-grid{gap:5px}
+  .arena-griega .bk-fusion .bk-card{font-size:15px}
+  .arena-griega .bk-mark img{width:21px;height:21px}
+  .arena-griega .bk-fusion .bk-card:has(.bk-mark){padding-left:29px}
+  .arena-griega .bk-pips i{width:13px;height:13px}
+  .arena-griega .bk-stance-btn{min-height:42px}
+  .arena-griega .ag-btn-ico{width:27px;height:27px}
+  .arena-griega .bk-stance-btn b{font-size:12px}
+  .arena-griega .bk-stance-btn small{font-size:9.5px}
+  .arena-griega .bk-fusion .bk-berserk-btn{min-height:36px;font-size:11.5px}
+  .arena-griega .bk-fusion .bk-explain{min-height:18px;font-size:11px}
+  .arena-griega .bk-window{top:76px}
+  .pvp-overlay.in-berserker .arena-griega .pvp-react{min-width:38px;min-height:38px;font-size:17px}
+  .pvp-overlay.in-berserker .arena-griega .pvp-battlefoot .pvp-btn.ghost{min-height:38px;padding:6px 18px}
+}
