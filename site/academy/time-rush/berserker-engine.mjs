@@ -18,7 +18,7 @@ import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow, strategyRng,
   activateBerserkerState, isBerserk,
-} from './strategy-engine.mjs?v=combat20';
+} from './strategy-engine.mjs?v=combat21';
 
 // DOS MODOS (fundador 2026-12-11 22:38 ET): «las 5 cosas hacen lo mismo.
 // Dejemos Time Rush parejas infinitas con las habilidades y el Modo

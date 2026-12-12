@@ -20,10 +20,10 @@ import {
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow,
   WRITE_TIME_MS, checkWriting, recordWriting, STRIKE_CARDS, STRIKE_TIME_MS,
   LOGIC, setStance, ahoraActive,
-} from './berserker-engine.mjs?v=combat20';
+} from './berserker-engine.mjs?v=combat21';
 import { abilityWindowProgress, strategyView, strategyRng, berserkerCost }
-  from './strategy-engine.mjs?v=combat20';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat20';
+  from './strategy-engine.mjs?v=combat21';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat21';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',

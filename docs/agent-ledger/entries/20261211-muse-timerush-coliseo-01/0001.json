@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-coliseo-01",
+  "seq": 1,
+  "time": "2026-12-12T04:38:37Z",
+  "agent": "Muse (subagente constructor)",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/timerush-coliseo-01",
+  "base": "1db8902cd9e3c8140acac17d48e3db989b87a1f7",
+  "summary": "Pantalla Coliseo «Elige tu pelea» en Time Rush: montar el diseño mármol/oro/rojo del fundador en screenHostForm() conservando todos los handlers PvP (parejas, berserker, clásico completo, ajustes/sonido/cerrar).",
+  "paths": [
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/coliseo/",
+    "docs/agent-ledger/entries/20261211-muse-timerush-coliseo-01/",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "START creado a mano: el CLI append/verify falla en main por entrada preexistente 20261206-muse-academy-cinematic-english-05/0002 (FINISH con bloqueos), ajena a esta tarea."
+  ],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Montar pantalla, QA Playwright 390x844, tests pvp/time-rush, commit local y parche; push/PR lo decide el coordinador (token GitHub 401 conocido)."
+}

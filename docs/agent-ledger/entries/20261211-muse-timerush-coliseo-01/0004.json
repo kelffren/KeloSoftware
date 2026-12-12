@@ -1,0 +1,44 @@
+{
+  "agent": "Muse (subagente corrector)",
+  "base": "1db8902cd9e3c8140acac17d48e3db989b87a1f7",
+  "blockers": [],
+  "branch": "agent/muse/timerush-coliseo-01",
+  "changes": [
+    "Mármol: velo crema -40% (fondo .15→.09, piezas .22→.13), base #FBF8F1, capas de mármol con filter contrast(1.08) saturate(.85) (el fondo del overlay no admite filtro por capa).",
+    "Bordes tarjetas/banda/retar 2.5px #C9973F (degradado dorado con ese tono central), sombra 0 2px 6px rgba(90,50,0,.25) vía drop-shadow e inset 0 0 0 1px rgba(255,230,180,.6) en la capa de mármol; chaflán 18/16→12px.",
+    "Placa: punto de conexión ya no se pinta (display:none, el elemento sigue para updateConnDot), +4px a la derecha, laurel volteado reutilizando icono-laurel.png en el extremo derecho (pseudo-elemento rotado, ~22px de alto visual).",
+    "Icono X: círculo crema #F3E9D2 como sonido/engranaje y glifo ~16px recortando el anillo del asset con clip-path inset(21%) (también en el modal Cómo jugar); altavoz oscurecido a marrón vía filtro, estado mute preservado.",
+    "Banda VS: nombres 27px peso 700, escudo 115% (115x114) subido 6px con overflow visible. Título 44px letter-spacing -.5px, ornamentos laterales 52px.",
+    "TIME RUSH: reloj 108px a 10px del borde centrado vertical sin desborde, descripción 14.5px/1.15 max-width 165px con corte «Une parejas y / activa poderes.» (text-wrap:balance), play 48px a 14px del borde (también BERSERKER por simetría). BERSERKER: casco 128px, +8px X y +4px Y, cresta dentro por la izquierda.",
+    "Hero bajado 8px (translateY manteniendo zoom 118%) para aire entre gorro y placa. Pie: escudo Gratis en tono granate vía filtro; Retar 50px de alto con icono personas 30px.",
+    "Nota: eventos ledger a mano como en 0001-0003 (CLI verify/append falla en main por entrada preexistente ajena)."
+  ],
+  "model": "Muse Wonder",
+  "next": "Veredicto del fundador sobre la ronda 3; publicación la decide el coordinador (sin push/PR).",
+  "paths": [
+    "site/academy/time-rush/pvp.css",
+    "docs/agent-ledger/entries/20261211-muse-timerush-coliseo-01/",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "previous": "e3cfbc3c668a290399279a7e3439184fd1cb07e80ae41ef02684a8d7dee530ba",
+  "related": [],
+  "seq": 4,
+  "summary": "Última ronda corta CSS de la pantalla Coliseo tras la auditoría ronda 2 (7,6/10, techo CSS ~8,0-8,1): solo correcciones CSS baratas en pvp.css, sin regenerar assets y sin tocar handlers ni markup.",
+  "task": "20261211-muse-timerush-coliseo-01",
+  "tests": [
+    {
+      "command": "CDP/Chromium 390x844 dsf2: captura, medidas, parejas, berserker, retar, clasicos, como-jugar+Esc, mute, settings, close",
+      "evidence": "Todos los botones responden en DOM real, 0 errores de consola; scrollHeight=844=clientHeight (cero scroll), Gratis termina y=823, targets visibles >=44px.",
+      "result": "PASS"
+    },
+    {
+      "command": "node --test tests/pvp-*.test.mjs tests/time-rush*.test.mjs",
+      "evidence": "238/242; los 4 fallos de tests/pvp-kelffren.test.mjs son los preexistentes ya verificados en main limpio en rondas anteriores.",
+      "result": "PASS"
+    }
+  ],
+  "time": "2026-12-12T05:31:39Z",
+  "type": "UPDATE",
+  "undone": [],
+  "version": 1
+}

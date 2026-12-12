@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-coliseo-01",
+  "seq": 2,
+  "time": "2026-12-12T04:54:15Z",
+  "agent": "Muse (subagente constructor)",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "5027c0d93fc283526e87d771390823712e1ef89dc4a87ed0a35f1d3e07385558",
+  "branch": "agent/muse/timerush-coliseo-01",
+  "base": "1db8902cd9e3c8140acac17d48e3db989b87a1f7",
+  "summary": "Pantalla Coliseo «Elige tu pelea» montada en screenHostForm() con todos los handlers conservados, cero scroll 390x844, QA por botón y tests sin regresiones.",
+  "paths": [
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/berserker.mjs",
+    "site/academy/time-rush/berserker-engine.mjs",
+    "site/academy/time-rush/coliseo/",
+    "docs/agent-ledger/entries/20261211-muse-timerush-coliseo-01/",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "shell() con variante coliseo solo para host-form (placa K KELO RPG, iconos generados, mismos data-act); pie/ayuda al modal Cómo jugar.",
+    "screenHostForm: hero, banda Tú/VS/La Vecina, tarjetas parejas/berserker, Retar/Modos clásicos despliegan el clásico íntegro, modal Cómo jugar (Esc/fondo/X).",
+    "Assets generados copiados a site/academy/time-rush/coliseo/ (680113 bytes). Cinzel/Cormorant como /rpg/. combat20->combat21, pvp.mjs?v=coliseo1.",
+    "Nota: ledger CLI verify/append sigue fallando en main por entrada preexistente 20261206-muse-academy-cinematic-english-05/0002; eventos de esta tarea creados a mano según README."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Playwright 390x844: parejas, berserker, retar, clasicos, como-jugar, mute, settings, close",
+      "result": "PASS",
+      "evidence": "Todos los botones responden en DOM real, 0 errores de consola propios; scrollHeight=844=clientHeight (cero scroll)."
+    },
+    {
+      "command": "node --test tests/pvp-*.test.mjs tests/time-rush*.test.mjs",
+      "result": "PASS",
+      "evidence": "238/242; los 4 fallos son de tests/pvp-kelffren.test.mjs y se reproducen idénticos en main limpio (stash): preexistentes, 0 regresiones."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Publicación la decide el coordinador (sin push: token GitHub 401 conocido); parche binario exportado junto a la entrega. Veredicto visual del fundador pendiente."
+}

@@ -773,18 +773,36 @@ function closeOverlay() {
   }
 }
 
-function shell(inner) {
+/**
+ * Marco común del overlay. Con { coliseo:true } (solo la pantalla
+ * «Elige tu pelea») la barra superior es la del diseño del fundador
+ * —placa K KELO RPG y botones redondos de mármol/oro con iconos
+ * generados— y el pie/ayuda viven dentro del modal «Cómo jugar» para
+ * que la pantalla quepa sin scroll. Los data-act son los mismos de
+ * siempre (settings/mute/close): ningún handler cambia.
+ */
+function shell(inner, { coliseo = false } = {}) {
   const st = S.settings;
   const tgl = (act, on, label) => `<button type="button" class="pvp-setbtn" data-act="${act}" aria-pressed="${on}">${on ? '✅' : '⬜'} ${label}</button>`;
-  return `<div class="pvp-shell">
-    <div class="pvp-topbar">
+  const topbar = coliseo
+    ? `<div class="col-topbar">
+      <span class="col-brand"><img src="./coliseo/placa-k.png" alt="" aria-hidden="true"><b>KELO RPG</b><span class="pvp-livedot" data-conn></span></span>
+      <span class="col-topbtns">
+        <button type="button" class="col-iconbtn${S.muted ? ' is-muted' : ''}" data-act="mute" aria-label="${S.muted ? 'Activar sonidos' : 'Silenciar efectos'}" aria-pressed="${S.muted}"><img src="./coliseo/iconos/icono-altavoz.png" alt="" aria-hidden="true"></button>
+        <button type="button" class="col-iconbtn" data-act="settings" aria-label="Ajustes de experiencia" aria-expanded="false"><img src="./coliseo/iconos/icono-engranaje.png" alt="" aria-hidden="true"></button>
+        <button type="button" class="col-iconbtn" data-act="close" aria-label="Cerrar"><img src="./coliseo/iconos/icono-x.png" alt="" aria-hidden="true"></button>
+      </span>
+    </div>`
+    : `<div class="pvp-topbar">
       <span class="pvp-brand">KELO <b>TIME RUSH</b> · PvP <span class="pvp-livedot" data-conn></span></span>
       <span>
         <button type="button" class="pvp-iconbtn" data-act="settings" aria-label="Ajustes de experiencia">⚙️</button>
         <button type="button" class="pvp-iconbtn" data-act="mute" aria-label="${S.muted ? 'Activar sonidos' : 'Silenciar efectos'}">${S.muted ? '🔇' : '🔊'}</button>
         <button type="button" class="pvp-iconbtn" data-act="close" aria-label="Cerrar">✕</button>
       </span>
-    </div>
+    </div>`;
+  return `<div class="pvp-shell${coliseo ? ' pvp-shell-coliseo' : ''}">
+    ${topbar}
     <div class="pvp-settings" data-settings hidden>
       <p class="pvp-label">Ajustes (se guardan en tu teléfono)</p>
       ${tgl('set-bigtext', st.bigText, '🔤 Texto grande')}
@@ -797,15 +815,15 @@ function shell(inner) {
     <p class="pvp-audiohint" data-audiohint hidden>🔇 El navegador bloqueó el sonido. <button type="button" class="pvp-linkbtn" data-act="activate-sound">Activar sonido</button></p>
     <span class="pvp-sr" data-live aria-live="polite"></span>
     ${inner}
-    <details class="pvp-help"><summary>¿Problemas?</summary>
+    ${coliseo ? '' : `<details class="pvp-help"><summary>¿Problemas?</summary>
       <ul data-errlog><li>Sin errores recientes. 🎉</li></ul>
       <p>Si algo falla, cuéntale al equipo KELO qué hacías y a qué hora: este registro (solo vive en tu teléfono) ayuda a encontrar el fallo.</p>
     </details>
-    <p class="pvp-foot">KELO PvP · build ${EXP_BUILD} · Tu historial y tus ajustes viven solo en este teléfono.</p>
+    <p class="pvp-foot">KELO PvP · build ${EXP_BUILD} · Tu historial y tus ajustes viven solo en este teléfono.</p>`}
   </div>`;
 }
 
-function show(html, screen, focusSel) {
+function show(html, screen, focusSel, opts) {
   openOverlay();
   if (S.berserkerHandle && screen !== 'berserker') {
     S.berserkerHandle.destroy(); S.berserkerHandle = null;
@@ -818,7 +836,10 @@ function show(html, screen, focusSel) {
   // 09:44 ET: viewport completo, sin scroll, sin verse pegado).
   S.overlay.classList.toggle('in-battle',
     screen === 'battle' || screen === 'berserker');
-  S.overlay.innerHTML = shell(html);
+  // Pantalla Coliseo «Elige tu pelea»: fondo de mármol a pantalla
+  // completa y sin el padding del resto de pantallas (pvp.css).
+  S.overlay.classList.toggle('in-coliseo', screen === 'host-form');
+  S.overlay.innerHTML = shell(html, opts);
   S.overlay.scrollTop = 0;
   applySettings();
   renderErrorLog();
@@ -858,28 +879,52 @@ function screenHostForm() {
     ? `<div class="pvp-notice">⚔️ <b>${esc(topRival.name)}</b> te va ganando ${topRival.l}–${topRival.w} en la serie… <button type="button" class="pvp-linkbtn" data-act="rival-notice" data-name="${esc(topRival.name)}">¿Revancha?</button></div>` : '';
   const targetLine = S.rivalTarget
     ? `<div class="pvp-notice">🎯 Vas a retar a <b>${esc(S.rivalTarget)}</b>: crea la sala y compártele el enlace.</div>` : '';
-  show(`<div class="pvp-card">
-    <p class="pvp-kicker">⚔️ Elige tu pelea</p>
-    <h2 class="pvp-title">Dos modos. Una pelea.</h2>
-    <p class="pvp-lede">Responder bien es golpear. Elige cómo quieres pelear contra La Vecina, sin registrarte y sin descargar nada.</p>
-    <p class="pvp-rules">🎓 Gratis · sin apuestas · sin registro para tu amigo · solo inglés.</p>
+  // Pantalla Coliseo (diseño del fundador, 2026-12-11): hero generado,
+  // banda Tú/VS/La Vecina, dos tarjetas de modo y accesos al clásico.
+  // Los data-act de siempre: parejas/berserker entran directo; «Retar»
+  // y «Modos clásicos» despliegan el formulario clásico de abajo (ids y
+  // radios intactos, createRoom lee de ahí); «Cómo jugar» abre el modal
+  // con la explicación larga que antes vivía en esta pantalla.
+  show(`<div class="col-root">
+    <div class="col-hero">
+      <img class="col-hero-img" src="./coliseo/hero-coliseo-alto.jpg" alt="Kelffren y La Vecina frente a frente en la arena del Coliseo">
+    </div>
+    <div class="col-vs" aria-hidden="true">
+      <span class="col-vs-band"><span class="col-vs-name">Tú</span><span class="col-vs-name">La Vecina</span></span>
+      <span class="col-vs-shield"><img src="./coliseo/escudo-vs.png" alt=""><b>VS</b></span>
+    </div>
+    <div class="col-titlewrap">
+      <h2 class="col-title" tabindex="-1"><img class="col-laurel" src="./coliseo/iconos/icono-laurel.png" alt="" aria-hidden="true">Elige tu pelea<img class="col-laurel col-laurel-r" src="./coliseo/iconos/icono-laurel.png" alt="" aria-hidden="true"></h2>
+      <p class="col-subtitle">Cada acierto en inglés es un golpe.</p>
+    </div>
     ${openSeries}${targetLine}
-    <div class="pvp-twomodes" role="group" aria-label="Elige tu modo">
-      <button type="button" class="pvp-modebig pvp-modebig-pairs" data-act="parejas">
-        <span class="pvp-modebig-icon" aria-hidden="true">♾️</span>
-        <span class="pvp-modebig-body"><b>TIME RUSH · 60s</b>
-        <small>Parejas infinitas con habilidades 🛡❤️💥🩸</small></span>
-        <span class="pvp-modebig-go" aria-hidden="true">▶</span>
+    <div class="col-modes" role="group" aria-label="Elige tu modo">
+      <button type="button" class="col-card col-card-rush" data-act="parejas" aria-label="TIME RUSH, 60 segundos. Une parejas y activa poderes.">
+        <img class="col-card-art" src="./coliseo/reloj-alado.png" alt="" aria-hidden="true">
+        <span class="col-card-body"><b>TIME RUSH</b>
+        <span class="col-card-time">60 s</span>
+        <small>Une parejas y activa poderes.</small></span>
+        <img class="col-card-play" src="./coliseo/iconos/icono-play.png" alt="" aria-hidden="true">
       </button>
-      <button type="button" class="pvp-modebig pvp-modebig-berserk" data-act="berserker">
-        <span class="pvp-modebig-icon" aria-hidden="true">🩸</span>
-        <span class="pvp-modebig-body"><b>MODO BERSERKER · 90s</b>
-        <small>6 rounds, cada uno un arma distinta</small></span>
-        <span class="pvp-modebig-go" aria-hidden="true">▶</span>
+      <button type="button" class="col-card col-card-berserk" data-act="berserker" aria-label="BERSERKER, 90 segundos. 6 rondas, 6 retos distintos.">
+        <img class="col-card-art" src="./coliseo/casco-berserker.png" alt="" aria-hidden="true">
+        <span class="col-card-body"><b>BERSERKER</b>
+        <span class="col-card-time">90 s</span>
+        <small>6 rondas, 6 retos distintos.</small></span>
+        <img class="col-card-play" src="./coliseo/iconos/icono-play.png" alt="" aria-hidden="true">
       </button>
     </div>
-    <p class="pvp-hint">Contra La Vecina en el ring, a pantalla completa. Responder bien = golpear: 👊 Cobrar o ⚡ Cargar tu Impulso, ventana ⚡ ¡AHORA! y botón 🩸 ×2/×2 por 6 s. Rounds: ♾️ parejas → ❓ preguntando → 👂 escuchando → ✍️ escríbelo → ⚔️ elige tu golpe → 🩸 final.</p>
-    <details class="pvp-how pvp-classic"><summary>Modos clásicos · duelo con un amigo y más</summary>
+    <button type="button" class="col-retar" data-act="coliseo-retar" aria-expanded="false" aria-controls="pvpClassic">
+      <img src="./coliseo/iconos/icono-personas.png" alt="" aria-hidden="true">
+      <span>Retar a un amigo</span><span class="col-retar-chev" aria-hidden="true">›</span>
+    </button>
+    <div class="col-links">
+      <button type="button" class="col-link" data-act="coliseo-clasicos" aria-expanded="false" aria-controls="pvpClassic">Modos clásicos</button>
+      <span class="col-links-sep" aria-hidden="true"></span>
+      <button type="button" class="col-link" data-act="coliseo-how" aria-haspopup="dialog">Cómo jugar</button>
+    </div>
+    <p class="col-gratis"><img src="./coliseo/iconos/icono-escudo-check.png" alt="" aria-hidden="true">Gratis · Sin registro · Sin apuestas</p>
+    <details class="pvp-how pvp-classic col-classic" id="pvpClassic"><summary>Modos clásicos · duelo con un amigo y más</summary>
     <fieldset class="pvp-modepick">
       <legend class="pvp-label">Modalidad</legend>
       <label class="pvp-modecard">
@@ -950,16 +995,29 @@ function screenHostForm() {
     <button type="button" class="pvp-btn secondary" data-act="history">🏅 Mis batallas e historial</button>
     <button type="button" class="pvp-btn secondary" data-act="sound-test">🔊 Probar sonido</button>
     <p class="pvp-hint" data-soundhint></p>
-    <details class="pvp-how"><summary>¿Cómo funciona?</summary>
-      <ul>
-        <li>El servidor reparte el <b>mismo mazo</b> a los dos y manda con <b>su reloj</b>: nadie puede hacer trampa.</li>
-        <li>Tu amigo entra con el enlace, <b>sin cuenta ni contraseña</b>.</li>
-        <li>Si cierras la página en el lobby, el enlace sigue vivo 15 minutos. Si la cierras a mitad de partida, la sala se cierra por abandono tras 45 s sin señal.</li>
-      </ul>
-    </details>
     </details>
     ${wakeHtml}<p class="pvp-error" data-error hidden></p>
-  </div>`, 'host-form', '#pvpName');
+    <div class="col-how-backdrop" data-how data-act="coliseo-how-close" hidden>
+      <div class="col-how" role="dialog" aria-modal="true" aria-labelledby="colHowTitle">
+        <button type="button" class="col-iconbtn col-how-x" data-act="coliseo-how-close" aria-label="Cerrar cómo jugar"><img src="./coliseo/iconos/icono-x.png" alt="" aria-hidden="true"></button>
+        <h3 id="colHowTitle">Cómo jugar</h3>
+        <p>Contra La Vecina en el ring, a pantalla completa. Responder bien = golpear: 👊 Cobrar o ⚡ Cargar tu Impulso, ventana ⚡ ¡AHORA! y botón 🩸 ×2/×2 por 6 s. Rounds: ♾️ parejas → ❓ preguntando → 👂 escuchando → ✍️ escríbelo → ⚔️ elige tu golpe → 🩸 final.</p>
+        <p>🎓 Gratis · sin apuestas · sin registro para tu amigo · solo inglés.</p>
+        <h4>¿Cómo funciona?</h4>
+        <ul>
+          <li>El servidor reparte el <b>mismo mazo</b> a los dos y manda con <b>su reloj</b>: nadie puede hacer trampa.</li>
+          <li>Tu amigo entra con el enlace, <b>sin cuenta ni contraseña</b>.</li>
+          <li>Si cierras la página en el lobby, el enlace sigue vivo 15 minutos. Si la cierras a mitad de partida, la sala se cierra por abandono tras 45 s sin señal.</li>
+        </ul>
+        <details class="pvp-help"><summary>¿Problemas?</summary>
+          <ul data-errlog><li>Sin errores recientes. 🎉</li></ul>
+          <p>Si algo falla, cuéntale al equipo KELO qué hacías y a qué hora: este registro (solo vive en tu teléfono) ayuda a encontrar el fallo.</p>
+        </details>
+        <p class="pvp-foot">KELO PvP · build ${EXP_BUILD} · Tu historial y tus ajustes viven solo en este teléfono.</p>
+        <button type="button" class="col-how-close" data-act="coliseo-how-close">A pelear</button>
+      </div>
+    </div>
+  </div>`, 'host-form', '.col-title', { coliseo: true });
   checkCombatCapability(); // si Render aún no tiene combate, se avisa y se cae al clásico
 }
 
@@ -2787,8 +2845,8 @@ function screenBerserker(mode = 'rounds') {
     }
   };
   Promise.all([
-    fetch('./combat-content.json?v=combat20').then((r) => r.json()),
-    import('./berserker.mjs?v=combat20'),
+    fetch('./combat-content.json?v=combat21').then((r) => r.json()),
+    import('./berserker.mjs?v=combat21'),
   ]).then(([data, mod]) => {
     const host = $('[data-berserker]');
     if (!host) return;
@@ -2811,17 +2869,50 @@ function screenBerserker(mode = 'rounds') {
 async function onClick(event) {
   const btn = event.target.closest('[data-act]');
   if (!btn) return;
+  // El fondo del modal «Cómo jugar» cierra; su interior, no.
+  if (btn.hasAttribute('data-how') && event.target !== btn) return;
   const act = btn.dataset.act;
   if (btn.classList.contains('pvp-btn') && act !== 'mute') sndClickUi(); // click UI de guerra
   try {
     if (act === 'mute') {
       S.muted = !S.muted;
       localStorage.setItem(MUTE_KEY, S.muted ? '1' : '0');
-      btn.textContent = S.muted ? '🔇' : '🔊';
+      // En la barra Coliseo el botón lleva un icono generado: se marca
+      // el estado con clase/aria sin destruir la imagen.
+      if (btn.querySelector('img')) {
+        btn.classList.toggle('is-muted', S.muted);
+        btn.setAttribute('aria-pressed', String(S.muted));
+      } else btn.textContent = S.muted ? '🔇' : '🔊';
       btn.setAttribute('aria-label', S.muted ? 'Activar sonidos' : 'Silenciar efectos');
     } else if (act === 'settings') {
       const panel = $('[data-settings]');
-      if (panel) panel.hidden = !panel.hidden;
+      if (panel) {
+        panel.hidden = !panel.hidden;
+        btn.setAttribute('aria-expanded', String(!panel.hidden));
+      }
+    } else if (act === 'coliseo-retar' || act === 'coliseo-clasicos') {
+      // Ambos despliegan el MISMO formulario clásico (sin duplicar
+      // handlers ni ids); se diferencian en destino y foco: «Retar»
+      // lleva directo a tu apodo para crear la sala y compartirla,
+      // «Modos clásicos» a la elección de modalidad.
+      const classic = $('#pvpClassic');
+      if (classic) {
+        const open = !classic.open;
+        classic.open = open;
+        S.overlay.querySelectorAll('[data-act="coliseo-retar"],[data-act="coliseo-clasicos"]')
+          .forEach((b) => b.setAttribute('aria-expanded', String(open)));
+        if (open) {
+          const dest = act === 'coliseo-retar' ? $('#pvpName') : classic.querySelector('summary');
+          dest?.scrollIntoView({ behavior: 'smooth', block: act === 'coliseo-retar' ? 'center' : 'start' });
+          if (act === 'coliseo-retar') setTimeout(() => $('#pvpName')?.focus({ preventScroll: true }), 350);
+        }
+      }
+    } else if (act === 'coliseo-how') {
+      const modal = $('[data-how]');
+      if (modal) { modal.hidden = false; modal.querySelector('.col-how-x')?.focus(); }
+    } else if (act === 'coliseo-how-close') {
+      const modal = $('[data-how]');
+      if (modal) { modal.hidden = true; $('[data-act="coliseo-how"]')?.focus(); }
     } else if (act === 'set-celeb') {
       const order = ['confetti', 'words', 'drums'];
       const next = order[(order.indexOf(S.settings.celeb) + 1) % order.length];
@@ -3027,6 +3118,10 @@ async function onClick(event) {
 /** Teclado: 1–4 / A–D responden; Enter confirma listo/revancha/aceptar. */
 function onKeydown(e) {
   if (!S.overlay || S.overlay.hidden) return;
+  if (e.key === 'Escape') {
+    const modal = $('[data-how]');
+    if (modal && !modal.hidden) { modal.hidden = true; $('[data-act="coliseo-how"]')?.focus(); return; }
+  }
   if (e.target?.matches?.('input, textarea, select')) return;
   if (S.screen === 'battle') {
     const map = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3, A: 0, B: 1, C: 2, D: 3 };

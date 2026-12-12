@@ -1479,3 +1479,334 @@
   .pvp-beam-flow, .pvp-beam-core, .pvp-beam-sparks { transition: none; }
   .pvp-battlecard .pvp-arena.kind-battle:not(.race) .pvp-fighter { transition: none; }
 }
+
+/* =====================================================================
+   COLISEO «Elige tu pelea» (diseño del fundador, 2026-12-11)
+   Solo la pantalla host-form (.in-coliseo): mármol crema/oro/rojo,
+   serif marrón, arte generado en ./coliseo/ (nada de arte con código:
+   el CSS solo maqueta, recorta esquinas y pone marcos dorados).
+   Presupuesto 390×844 sin scroll: hero flexible + banda VS solapada +
+   título + 2 tarjetas + Retar + enlaces + gratis. El formulario
+   clásico y los ajustes se despliegan POR DEBAJO (ahí sí hay scroll).
+   ===================================================================== */
+.pvp-overlay.in-coliseo {
+  padding: 0;
+  background: linear-gradient(rgba(250,243,224,.09), rgba(250,243,224,.09)), #FBF8F1 url('./coliseo/marmol-crema.jpg') center / cover no-repeat fixed;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #3A2415;
+}
+.pvp-shell-coliseo { position: relative; max-width: 480px; }
+.col-root {
+  --col-brown: #3A2415; --col-red: #7A1420; --col-gold: #B8862B;
+  display: flex; flex-direction: column;
+  min-height: 100vh; min-height: 100dvh;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+}
+
+/* Barra superior sobre el hero: placa K + KELO RPG | sonido/ajustes/X */
+.col-topbar {
+  position: absolute; z-index: 6;
+  top: calc(env(safe-area-inset-top, 0px) + 8px); left: 10px; right: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+}
+/* Placa achaflanada ~185x35: marco dorado (fondo) + mármol velado encima */
+.col-brand {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 6px;
+  width: 185px; height: 35px; padding: 0 12px 0 42px; margin-left: 4px;
+  filter: drop-shadow(0 4px 10px rgba(58,36,21,.4));
+  font-family: Cinzel, Georgia, 'Times New Roman', serif;
+  font-weight: 800; font-size: 20px; letter-spacing: .02em; color: #3A2415; white-space: nowrap;
+}
+.col-brand::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, #E9C46A, #B8862B 55%, #8A5F16);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+}
+.col-brand::before {
+  content: ''; position: absolute; inset: 1.5px; z-index: 0;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  background: linear-gradient(rgba(250,243,224,.13), rgba(250,243,224,.13)), #FBF8F1 url('./coliseo/marmol-crema.jpg') center / cover;
+  filter: contrast(1.08) saturate(.85);
+}
+.col-brand > * { position: relative; z-index: 1; }
+/* Moneda K mayor, solapando el borde izquierdo de la placa */
+.col-brand img {
+  position: absolute; z-index: 2; left: -2px; top: 50%;
+  width: 50px; height: 41px; object-fit: contain;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 2px 4px rgba(58,36,21,.45));
+}
+/* Sin punto de conexion en la placa (auditoria ronda 2): el elemento
+   sigue en el DOM para updateConnDot, solo deja de pintarse aqui. */
+.col-brand .pvp-livedot { display: none; }
+/* Laurel volteado en el extremo derecho, reutilizando el asset del titulo */
+.col-brand b::after {
+  content: ''; position: absolute; z-index: 2; right: -47px; top: 50%;
+  width: 30px; height: 13px; pointer-events: none;
+  background: url('./coliseo/iconos/icono-laurel.png') center / contain no-repeat;
+  transform: translateY(-50%) scaleX(-1) rotate(-72deg);
+  filter: drop-shadow(0 1px 2px rgba(58,36,21,.45));
+}
+.col-topbtns { display: inline-flex; gap: 0; }
+/* Target táctil 44px, círculo visual 32px (padding invisible) */
+.col-iconbtn {
+  position: relative;
+  width: 44px; height: 44px; padding: 0; cursor: pointer;
+  display: grid; place-items: center;
+  background: none; border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.col-iconbtn::before {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 32px; height: 32px; transform: translate(-50%, -50%);
+  background: linear-gradient(rgba(250,243,224,.13), rgba(250,243,224,.13)), #FBF8F1 url('./coliseo/marmol-crema.jpg') center / cover;
+  filter: contrast(1.08) saturate(.85);
+  border: 1.5px solid #C9973F; border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(58,36,21,.4), inset 0 0 0 1px #FFF8E6;
+}
+.col-iconbtn img { position: relative; z-index: 1; width: 19px; height: 19px; object-fit: contain; pointer-events: none; }
+/* X como sonido/engranaje: circulo crema #F3E9D2 y solo el glifo marron
+   ~16px (el asset trae anillo dorado: se recorta con clip-path inset,
+   sin arte con codigo). Igual en el modal Como jugar. */
+.col-topbtns .col-iconbtn:last-child::before, .col-how-x::before { background: #F3E9D2; filter: none; }
+.col-topbtns .col-iconbtn:last-child img, .col-how-x img {
+  width: 28px; height: 28px; clip-path: inset(21% round 3px);
+}
+/* Glifo del altavoz oscurecido hacia marron #3A2415 via filtro */
+.col-topbtns .col-iconbtn:first-child img { filter: brightness(.48) saturate(1.25) contrast(1.05); }
+.col-topbtns .col-iconbtn.is-muted img { opacity: .38; filter: grayscale(1) brightness(.85); }
+.col-iconbtn:active { transform: scale(.95); }
+.col-iconbtn.is-muted img { opacity: .38; filter: grayscale(1); }
+
+/* Ajustes: panel flotante de mármol bajo la barra (no empuja la pantalla) */
+.in-coliseo .pvp-settings {
+  position: absolute; z-index: 7;
+  top: calc(env(safe-area-inset-top, 0px) + 58px); right: 12px;
+  width: min(330px, calc(100vw - 24px));
+  background: #FBF4E2; border: 2px solid #B8862B; border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(58,36,21,.4); padding: 14px;
+}
+.in-coliseo .pvp-connbanner, .in-coliseo .pvp-audiohint {
+  position: absolute; z-index: 7; left: 12px; right: 12px;
+  top: calc(env(safe-area-inset-top, 0px) + 58px);
+  margin: 0; padding: 10px 14px; text-align: center;
+  background: #FBF4E2; border: 2px solid #B8862B; border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(58,36,21,.35); font-size: 14px;
+}
+
+/* Hero generado a todo ancho; crece/encoge con la altura disponible */
+.col-hero { flex: 0 0 auto; height: clamp(272px, 41.7dvh, 430px); overflow: hidden; }
+.col-hero-img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block;
+  transform: translateY(8px) scale(1.18); transform-origin: 50% 34%;
+}
+
+/* Banda Tú [VS] La Vecina solapada sobre la arena del hero */
+.col-vs {
+  position: relative; z-index: 3;
+  margin: -30px 14px 0; height: 46px; overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(90,50,0,.25));
+}
+.col-vs-band {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px;
+  background: linear-gradient(180deg, #E3B45C, #C9973F 55%, #A87A28);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+}
+.col-vs-band::before {
+  content: ''; position: absolute; inset: 2.5px;
+  box-shadow: inset 0 0 0 1px rgba(255,230,180,.6);
+  background: linear-gradient(rgba(250,243,224,.13), rgba(250,243,224,.13)), #FBF8F1 url('./coliseo/marmol-crema.jpg') center / cover;
+  filter: contrast(1.08) saturate(.85);
+  clip-path: inherit;
+}
+.col-vs-name {
+  position: relative; z-index: 1; flex: 1; text-align: center;
+  font-family: Cinzel, Georgia, serif; font-weight: 800;
+  font-size: 27px; font-weight: 700; color: #3A2415; white-space: nowrap;
+}
+.col-vs-name:first-child { padding-right: 50px; }
+.col-vs-name:last-child { padding-left: 50px; }
+/* Escudo regenerado (punta abajo, centro libre): desborda la banda
+   ~26px por arriba y por abajo, por encima de hero y título */
+.col-vs-shield { position: absolute; z-index: 2; left: 50%; top: 50%; width: 115px; height: 114px; overflow: visible; transform: translate(-50%, calc(-50% - 6px)); }
+.col-vs-shield img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 8px rgba(58,36,21,.45)); }
+.col-vs-shield b {
+  position: absolute; inset: 31% 0 auto; text-align: center;
+  font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 36px; letter-spacing: .02em;
+  color: #F3D27A; text-shadow: 0 2px 3px rgba(0,0,0,.55);
+}
+
+.col-titlewrap { text-align: center; padding: 27px 4px 0; }
+.col-title:focus, .col-title:focus-visible { outline: none; }
+.col-title {
+  margin: 0; display: flex; align-items: center; justify-content: center; gap: 4px;
+  font-family: Cinzel, Georgia, serif; font-weight: 800;
+  font-size: clamp(36px, 11.3vw, 44px); line-height: 1.04; letter-spacing: -.5px; color: #3A2415; outline: none;
+  white-space: nowrap;
+}
+.col-laurel { width: 52px; height: auto; flex: 0 0 auto; margin-inline: -1px; }
+.col-laurel-r { transform: scaleX(-1); }
+.col-subtitle { margin: 2px 0 0; font-size: 17.5px; font-weight: 700; color: #7A1420; }
+
+/* Avisos (serie abierta / rival objetivo): solo si existen */
+.in-coliseo .pvp-notice {
+  margin: 10px 16px 0; padding: 10px 14px; font-size: 14.5px;
+  background: rgba(251,244,226,.92); border: 1.5px solid #B8862B; border-radius: 12px;
+}
+
+/* Tarjetas de modo con esquinas chaflanadas y marco dorado */
+.col-modes { display: grid; gap: 10px; padding: 10px 14px 0; }
+.col-card {
+  position: relative; display: flex; align-items: center; gap: 2px;
+  width: 100%; height: 98px; min-height: 98px; padding: 4px 14px 4px 2px;
+  border: 0; cursor: pointer; text-align: left; color: #3A2415;
+  background: none;
+  filter: drop-shadow(0 2px 6px rgba(90,50,0,.25));
+  -webkit-tap-highlight-color: transparent;
+}
+.col-card::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, #E3B45C, #C9973F 55%, #A87A28);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+}
+.col-card::before {
+  content: ''; position: absolute; inset: 2.5px; z-index: 0;
+  box-shadow: inset 0 0 0 1px rgba(255,230,180,.6);
+  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
+  background: linear-gradient(rgba(250,243,224,.13), rgba(250,243,224,.13)), #FBF8F1 url('./coliseo/marmol-crema.jpg') center / cover;
+  filter: contrast(1.08) saturate(.85);
+}
+.col-card-berserk { color: #FBF0D8; }
+/* Rojo BERSERKER aclarado hacia carmesí (velo carmesí sobre el mármol rojo) */
+.col-card-berserk::before {
+  background: linear-gradient(rgba(196,42,60,.30), rgba(196,42,60,.30)),
+    #7E1220 url('./coliseo/marmol-rojo.jpg') center / cover;
+  filter: none;
+}
+.col-card:active { transform: scale(.985); }
+/* Reloj 108px a 10px del borde, centrado vertical (sin desborde) */
+.col-card-art { position: relative; z-index: 1; width: 108px; height: 87px; object-fit: contain; flex: 0 0 auto; margin-left: 8px; align-self: center; }
+/* Casco 128px, cresta dentro por la izquierda y desbordando por arriba */
+.col-card-berserk .col-card-art {
+  width: 128px; height: 121px; margin-left: 2px;
+  align-self: flex-end; transform: translateY(9px);
+}
+.col-card-body { position: relative; z-index: 1; flex: 1; display: grid; gap: 0; min-width: 0; }
+.col-card-body b {
+  font-family: Cinzel, Georgia, serif; font-weight: 800;
+  font-size: clamp(24px, 7.2vw, 30px); line-height: 1.02; letter-spacing: .01em; white-space: nowrap;
+}
+.col-card-time { font-size: 22px; font-weight: 800; line-height: 1.15; }
+/* Descripción partiendo en dos líneas como la referencia */
+.col-card-body small { font-size: 15.5px; line-height: 1.22; max-width: 9.8em; }
+/* TIME RUSH: corte «Une parejas y / activa poderes.» */
+.col-card-rush .col-card-body small { font-size: 14.5px; line-height: 1.15; max-width: 165px; text-wrap: balance; }
+.col-card-play { position: relative; z-index: 1; width: 48px; height: 48px; object-fit: contain; flex: 0 0 auto; }
+
+/* Retar a un amigo */
+.col-retar {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  margin: 10px 14px 0; height: 50px; min-height: 50px; padding: 6px 16px;
+  border: 0; cursor: pointer; color: #3A2415;
+  background: linear-gradient(180deg, #E3B45C, #C9973F 55%, #A87A28);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  filter: drop-shadow(0 2px 6px rgba(90,50,0,.25));
+  font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 25px;
+  -webkit-tap-highlight-color: transparent;
+}
+.col-retar::before {
+  content: ''; position: absolute; inset: 2.5px; clip-path: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255,230,180,.6);
+  background: linear-gradient(rgba(250,243,224,.13), rgba(250,243,224,.13)), #FBF8F1 url('./coliseo/marmol-crema.jpg') center / cover;
+  filter: contrast(1.08) saturate(.85);
+}
+.col-retar > * { position: relative; z-index: 1; }
+.col-retar img { width: 30px; height: 23px; object-fit: contain; filter: brightness(.72); }
+.col-retar span:nth-child(2) { flex: 1; text-align: left; white-space: nowrap; }
+.col-retar-chev { font-size: 42px; font-weight: 800; line-height: .8; color: #4A2A12; }
+.col-retar:active { transform: scale(.985); }
+
+/* Modos clásicos | Cómo jugar */
+.col-links {
+  display: flex; align-items: center; justify-content: center; gap: 22px;
+  padding-top: 4px;
+}
+.col-link {
+  min-height: 44px; padding: 6px 4px; border: 0; background: none; cursor: pointer;
+  font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 20px; color: #7A1420;
+  text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+.col-links-sep { width: 2px; height: 26px; background: #B8862B; border-radius: 2px; }
+.col-gratis {
+  margin: 2px 0 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic;
+  font-weight: 600; font-size: 21px; color: #7A1420;
+}
+.col-gratis img { width: 25px; height: 27px; object-fit: contain; filter: hue-rotate(-48deg) saturate(1.7) brightness(.8) contrast(1.05); }
+
+/* Foco visible (el chaflán recorta el outline: se usa sombra dorada) */
+.in-coliseo button:focus-visible, .in-coliseo summary:focus-visible,
+.in-coliseo input:focus-visible, .in-coliseo a:focus-visible {
+  outline: 3px solid #7A1420; outline-offset: 2px;
+}
+.col-card:focus-visible, .col-retar:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 0 #7A1420) drop-shadow(0 0 7px rgba(122,20,32,.85));
+}
+
+/* Formulario clásico desplegado: misma funcionalidad, piel Coliseo */
+.col-classic { margin: 14px 16px 4px; }
+/* Cerrado no ocupa ni un píxel (sin esto, el contenido oculto del
+   <details> dejaba 12px de scroll fantasma en Chrome). Los ids del
+   formulario siguen en el DOM; al abrir, vuelve a pintarse entero. */
+.col-classic:not([open]) { display: none; }
+.col-classic[open] {
+  background: rgba(251,244,226,.94); border: 2px solid #B8862B; border-radius: 18px;
+  box-shadow: 0 16px 38px rgba(58,36,21,.3); padding: 6px 16px 18px;
+}
+.col-classic > summary {
+  font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 18px;
+  color: #3A2415; padding: 14px 2px 8px; cursor: pointer; min-height: 46px;
+}
+.in-coliseo .pvp-modecard { background: #FFFDF6; border-color: #D9C08A; }
+.in-coliseo .pvp-btn { background: linear-gradient(135deg, #8E1626, #B8862B); box-shadow: 0 10px 24px rgba(122,20,32,.35); }
+.in-coliseo .pvp-btn.secondary { background: #FFFDF6; border: 1.5px solid #B8862B; color: #3A2415; box-shadow: none; }
+.in-coliseo .pvp-input { border-color: #D9C08A; }
+.in-coliseo .pvp-wake, .in-coliseo .pvp-error { margin: 12px 16px 0; }
+
+/* Modal «Cómo jugar» mármol/oro */
+.col-how-backdrop {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  background: rgba(43,24,12,.62);
+}
+.col-how {
+  position: relative; width: min(440px, 100%); max-height: 100%; overflow-y: auto;
+  background: linear-gradient(rgba(250,243,224,.13), rgba(250,243,224,.13)), #FBF8F1 url('./coliseo/marmol-crema.jpg') center / cover;
+  border: 2.5px solid #B8862B; border-radius: 20px;
+  box-shadow: 0 26px 60px rgba(0,0,0,.5); padding: 24px 22px 20px;
+  font-size: 15.5px; line-height: 1.5; color: #3A2415;
+}
+.col-how h3 {
+  margin: 0 44px 10px 0; font-family: Cinzel, Georgia, serif; font-weight: 800;
+  font-size: 27px; color: #3A2415;
+}
+.col-how h4 { margin: 16px 0 6px; font-family: Cinzel, Georgia, serif; font-size: 18px; color: #7A1420; }
+.col-how p { margin: 0 0 10px; }
+.col-how ul { margin: 0; padding-left: 20px; display: grid; gap: 7px; }
+.col-how-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; }
+.col-how-close {
+  display: block; width: 100%; min-height: 54px; margin-top: 16px; cursor: pointer;
+  border: 2px solid #8A5F16; border-radius: 14px;
+  background: linear-gradient(135deg, #8E1626, #B8862B); color: #FFF8E6;
+  font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 19px;
+}
+.col-how .pvp-foot { color: #6B4A2A; }
+
+@media (prefers-reduced-motion: reduce) {
+  .col-card:active, .col-retar:active, .col-iconbtn:active { transform: none; }
+}
