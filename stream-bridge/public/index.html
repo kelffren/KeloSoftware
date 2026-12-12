@@ -79,7 +79,7 @@ details.ajustes>summary{font-family:Georgia,serif;font-size:19px;color:var(--vin
 <div id="panel" class="oculto" style="display:grid;gap:16px">
 <section class="card" id="quickCard" style="text-align:center">
  <h2 style="font-size:24px">Tu directo</h2>
- <p class="nota" id="quickInfo">Cargando…</p>
+ <p class="nota" id="quickInfo">Sin conectar todavía: empareja tu teléfono con el QR o escribe el código de tu PC.</p>
  <button class="btn salir" id="btnQuick">▶ SALIR EN VIVO</button>
  <p class="nota" id="quickState"></p>
  <p class="chip" id="keepAwakeChip"></p>
@@ -245,7 +245,7 @@ function render(){
        <div><span class="pill vivo">AHORA</span> <b>${esc(st.status.queue.current?.name||'—')}</b> <span class="meta">· lleva ${dur(st.status.queue.current?.sinceSec||0)}</span></div>
        <div style="margin-top:4px"><span class="pill espera">SIGUIENTE</span> ${esc(st.status.queue.next?.name||'—')}</div>
        <div class="meta" style="margin-top:4px">En cola: ${st.status.queue.queue.map(q=>esc(q.name)).join(' · ')||'nada más en esta ronda'} (${st.status.queue.libraryCount} videos en la emisora)</div>
-       ${st.status.pantallaProtegida?'<div style="margin-top:4px"><span class="pill vivo">Pantalla protegida</span> <span class="meta">la PC no se duerme mientras transmites</span></div>':''}
+       ${st.status.pantallaProtegida?'<div style="margin-top:4px"><span class="pill vivo">Pantalla protegida</span> <span class="meta">la PC no se duerme mientras transmites</span></div>':''}</div>`:''}
      <span class="pill ${live?'vivo':'off'}" style="flex:none">${live?'EN VIVO · '+dur(st.status.uptimeSec):'detenida'}</span></div>
      ${live&&st.status.bitrateKbps?`<p class="meta">Salida: ${st.status.bitrateKbps} kbps</p>`:''}
      ${destinations.map(d=>{const ds=st.status.destinations.find(x=>x.id===d.id);
@@ -365,7 +365,7 @@ async function refreshQuick(){
   $('quickInfo').innerHTML='<b>'+esc(quick.videos.join(', ')||quick.station.name)+'</b><br>sale en: <b>'+esc(quick.destinations.join(' · '))+'</b>';
   b.textContent=live?'■ DETENER':'▶ SALIR EN VIVO'; b.classList.toggle('vivo',live);
   const ds=quick.station.status.destinations||[];
-  $('quickState').innerHTML=live?('EN VIVO · '+dur(quick.station.status.uptimeSec)+ds.map(d=>' · '+esc(d.name||'')+' '+d.state).join('')+(quick.station.status.queue?.current?'<br>AHORA: <b>'+esc(quick.station.status.queue.current.name)+'</b>'+(quick.station.status.queue.next?' · SIGUIENTE: '+esc(quick.station.status.queue.next.name):''):''):'Todo recordado. Un toque y estás en vivo.';
+  $('quickState').innerHTML=live?('EN VIVO · '+dur(quick.station.status.uptimeSec)+ds.map(d=>' · '+esc(d.name||'')+' '+d.state).join('')+(quick.station.status.queue?.current?'<br>AHORA: <b>'+esc(quick.station.status.queue.current.name)+'</b>'+(quick.station.status.queue.next?' · SIGUIENTE: '+esc(quick.station.status.queue.next.name):''):'') ):'Todo recordado. Un toque y estás en vivo.';
 }
 const addSel={};
 window.addVideoLive=async(sid,mode)=>{
@@ -397,15 +397,39 @@ syncPreset=function(){ _syncPreset(); const p=presets[$('dPlatform').value];
 const _refresh=refresh;
 refresh=async()=>{ await _refresh(); refreshQuick(); };
 // QR solo en la PC (loopback): el servidor lo niega a la red.
+// Nunca en silencio: la tarjeta se muestra desde el inicio, reintenta unas
+// veces y, si el QR no se puede dibujar, deja dirección + código en texto.
 if(['localhost','127.0.0.1'].includes(location.hostname)){
-  fetch('/api/local-qr').then(r=>r.ok?r.json():null).then(j=>{
-    if(!j?.url) return;
-    const sc=document.createElement('script'); sc.src='/qrcode.js';
-    sc.onload=()=>{ const qr=qrcode(0,'M'); qr.addData(j.url); qr.make();
+  $('qrCard').classList.remove('oculto');
+  $('qrBox').innerHTML='<p class="nota">Cargando tu QR…</p>';
+  let lastPair=null;
+  const qrFallback=()=>{
+    if(lastPair?.url&&lastPair?.code){
+      const addr=lastPair.url.split('?')[0];
+      $('qrBox').innerHTML='<p class="nota">No pude dibujar el QR, pero entras igual:<br>abre en tu iPhone <b>'+esc(addr)+'</b><br>y escribe el código <b>'+esc(lastPair.code)+'</b></p>';
+    }else{
+      $('qrBox').innerHTML='<p class="nota">No pude cargar el QR. Mira la ventana negra de KELO Stream en tu PC: ahí están la dirección y el código de 6 dígitos. Ábrela en tu iPhone y escribe el código.</p>';
+    }
+  };
+  const loadQr=async(attempt)=>{
+    try{
+      const r=await fetch('/api/local-qr');
+      if(!r.ok) throw new Error('local-qr '+r.status);
+      const j=await r.json(); lastPair=j;
+      if(!j?.url) throw new Error('sin dirección LAN');
+      await new Promise((ok,fail)=>{
+        if(window.qrcode) return ok();
+        const sc=document.createElement('script'); sc.src='/qrcode.js';
+        sc.onload=ok; sc.onerror=fail; document.head.append(sc);
+      });
+      const qr=qrcode(0,'M'); qr.addData(j.url); qr.make();
       $('qrBox').innerHTML=qr.createSvgTag({cellSize:8,margin:16,scalable:true});
-      $('qrCard').classList.remove('oculto'); };
-    document.head.append(sc);
-  }).catch(()=>{});
+    }catch(e){
+      if(attempt<5) setTimeout(()=>loadQr(attempt+1),800*attempt);
+      else qrFallback();
+    }
+  };
+  loadQr(1);
 }
 // Escaneaste el QR: emparejar solo y limpiar la dirección.
 const _pair=new URLSearchParams(location.search).get('pair');
