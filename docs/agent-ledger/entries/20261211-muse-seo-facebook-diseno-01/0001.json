@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "task": "20261211-muse-seo-facebook-diseno-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-facebook-diseno-01",
+  "base": "a002f91a4cc1b9661f88b8128013166681bbd3a7",
+  "paths": [
+    "site/aprende/aprende.css",
+    "site/aprende/aprender-ingles-desde-cero-7-pasos/index.html",
+    "site/aprende/blog/index.html",
+    "site/aprende/como-pedir-un-aumento-de-sueldo-en-ingles/index.html",
+    "site/aprende/como-pedir-un-cafe-en-ingles/index.html",
+    "site/aprende/como-pedir-un-dia-libre-en-ingles-a-tu-jefe/index.html",
+    "site/aprende/como-pedir-un-dia-libre-en-ingles/index.html",
+    "site/aprende/como-presentarse-en-ingles/index.html",
+    "site/aprende/como-rentar-un-apartamento-en-ingles/index.html",
+    "site/aprende/frases-en-ingles-para-el-banco/index.html",
+    "site/aprende/frases-en-ingles-para-hablar-con-el-doctor/index.html",
+    "site/aprende/frases-en-ingles-para-la-escuela-de-tus-hijos/index.html",
+    "site/aprende/frases-en-ingles-para-la-farmacia/index.html",
+    "site/aprende/frases-en-ingles-que-te-salvan-el-dia-en-usa/index.html",
+    "site/aprende/hablar-ingles-sin-memorizar-mil-palabras/index.html",
+    "site/aprende/herramientas-gratis-para-aprender-ingles/index.html",
+    "site/aprende/img/kelffren-avatar.webp",
+    "site/aprende/img/kelffren-base.webp",
+    "site/aprende/img/kelffren-celebra.webp",
+    "site/aprende/img/kelffren-explica.webp",
+    "site/aprende/img/kelffren-saludo.webp",
+    "site/aprende/img/kelffren-senala.webp",
+    "site/aprende/index.html",
+    "site/aprende/mejor-curso-de-ingles-para-latinos-en-usa/index.html",
+    "site/aprende/phrasal-verbs-en-ingles-explicados-facil/index.html",
+    "site/aprende/preguntas-en-ingles-para-nueva-york/index.html",
+    "site/aprende/que-decir-en-entrevista-de-trabajo-en-ingles/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-para-la-policia/index.html",
+    "site/aprende/que-decir-en-ingles-si-tu-jefe-te-regana/index.html",
+    "site/aprende/que-es-kelo-academy/index.html",
+    "site/aprende/sobre-kelo-academy/index.html",
+    "site/aprende/will-would-should-could-en-ingles/index.html",
+    "docs/agent-ledger/entries/20261211-muse-seo-facebook-diseno-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #297",
+    "PR #299"
+  ],
+  "seq": 1,
+  "time": "2026-12-12T03:28:36Z",
+  "type": "FINISH",
+  "summary": "Facebook vinculado en header/footer/sameAs de las 25 páginas del hub /aprende/ + rediseño editorial premium (Fraunces/Public Sans, Kelffren real) sin cambiar URLs ni contenido SEO",
+  "changes": [
+    "site/aprende/: Facebook canónico en nav, footer y schema sameAs de las 25 páginas",
+    "site/aprende/aprende.css: sistema visual editorial crema/verde/dorado, tarjetas, tablas guardables, footer verde",
+    "site/aprende/img/: poses reales de Kelffren (avatar + hero en inicio/pilar/blog/sobre/qué-es)"
+  ],
+  "tests": [
+    {
+      "command": "validación local JSON-LD + enlaces internos + FB x3 por página",
+      "result": "PASS",
+      "evidence": "25 páginas, 0 errores, 0 enlaces rotos"
+    },
+    {
+      "command": "capturas Chromium 390px y 1280px: inicio, pilar, blog, sobre, lección",
+      "result": "PASS",
+      "evidence": "~/workspace/kelo-crecimiento/vista-previa-diseno/"
+    }
+  ],
+  "next": "Merge autorizado por el fundador; verificar en vivo y medir indexación E5/E6/E8"
+}

@@ -1,33 +1,112 @@
-/* KELO Aprende — hub SEO. Diseño editorial cálido, una idea por sección. */
-:root{--verde:#174C39;--fondo:#F8F7F4;--tinta:#1c2420;--suave:#5c6a63;--linea:#e3ded2;--dorado:#b98a2f}
-*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--tinta);
-font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65}
-header{border-bottom:1px solid var(--linea);padding:20px 24px;display:flex;justify-content:space-between;align-items:center;max-width:880px;margin:0 auto}
-.logo{font-family:Georgia,'Times New Roman',serif;font-weight:700;color:var(--verde);font-size:22px;text-decoration:none;letter-spacing:.04em}
-.logo span{color:var(--dorado)}
-nav a{color:var(--suave);text-decoration:none;margin-left:18px;font-size:15px}
-main{max-width:760px;margin:0 auto;padding:48px 24px 72px}
-.kicker{color:var(--dorado);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
-h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,5vw,44px);line-height:1.15;color:var(--verde);margin:12px 0 20px}
-h2{font-family:Georgia,serif;color:var(--verde);font-size:26px;margin:44px 0 14px}
-.respuesta{font-size:19px;border-left:4px solid var(--dorado);padding:6px 0 6px 20px;margin:24px 0}
-.frase{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:18px 22px;margin:12px 0}
-.frase .en{font-size:21px;font-weight:700;color:var(--verde)}
-.frase .pron{color:var(--dorado);font-style:italic;margin-left:10px}
-.frase .es{color:var(--suave)}
-.error{background:#fdf3e7;border:1px solid #eed9b8;border-radius:14px;padding:18px 22px}
-.cta{display:block;background:var(--verde);color:#fff;text-align:center;text-decoration:none;
-font-weight:700;font-size:18px;padding:18px;border-radius:14px;margin:36px 0 12px}
-.cta2{display:block;text-align:center;color:var(--verde);font-weight:600;text-decoration:none;padding:10px}
-ul.lecciones{list-style:none;padding:0}
-ul.lecciones li{background:#fff;border:1px solid var(--linea);border-radius:14px;margin:12px 0}
-ul.lecciones a{display:block;padding:20px 22px;color:var(--tinta);text-decoration:none;font-weight:600;font-size:18px}
+/* KELO Academy — Aprende. Editorial premium: crema, verde bosque, dorado.
+   Una idea por sección, mucho aire, tipografía con carácter. */
+:root{
+  --verde:#123b2c; --verde-2:#1a4d39; --crema:#faf6ec; --papel:#fffdf8;
+  --tinta:#1b221e; --suave:#5d6a62; --linea:#e7dfcd; --dorado:#b9822e;
+  --dorado-suave:#f3e7cd; --sombra:0 1px 2px rgba(18,59,44,.05),0 12px 32px -12px rgba(18,59,44,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--crema);color:var(--tinta);
+  font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+::selection{background:var(--dorado-suave)}
+header{position:sticky;top:0;z-index:10;background:rgba(250,246,236,.9);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--linea);display:flex;flex-wrap:wrap;
+  align-items:center;gap:8px 28px;padding:14px clamp(20px,5vw,48px)}
+.logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none;
+  font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:23px;
+  letter-spacing:.01em;color:var(--verde);margin-right:auto}
+.logo img{width:42px;height:42px;border-radius:50%;object-fit:cover;
+  object-position:top;background:var(--verde);border:2px solid var(--dorado-suave)}
+.logo span{color:var(--dorado);font-style:italic;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+nav a{color:var(--suave);text-decoration:none;font-size:14.5px;font-weight:600;
+  padding:7px 12px;border-radius:999px;transition:color .15s,background .15s}
+nav a:hover{color:var(--verde);background:#fff}
+main{max-width:780px;margin:0 auto;padding:clamp(40px,7vw,72px) 24px 88px}
+.kicker{display:inline-block;color:var(--dorado);font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;font-size:12px;margin:0 0 6px}
+main>.kicker:first-child{background:#fff;border:1px solid var(--linea);
+  padding:6px 14px;border-radius:999px}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:640;
+  font-size:clamp(34px,6vw,54px);line-height:1.08;letter-spacing:-.01em;
+  color:var(--verde);margin:14px 0 22px;text-wrap:balance}
+h2{font-family:"Fraunces",Georgia,serif;font-weight:620;color:var(--verde);
+  font-size:clamp(24px,3.6vw,31px);line-height:1.2;margin:56px 0 16px;text-wrap:balance}
+h3{font-size:18px;font-weight:700;color:var(--verde);margin:32px 0 8px}
+p{margin:0 0 18px}
+a{color:var(--verde-2)}
+strong{color:var(--verde)}
+.respuesta{background:var(--papel);border:1px solid var(--linea);
+  border-left:5px solid var(--dorado);border-radius:18px;box-shadow:var(--sombra);
+  font-size:19px;line-height:1.65;padding:26px 28px;margin:28px 0 8px}
+figure.hero{margin:36px 0 8px;background:var(--verde);border-radius:26px;
+  overflow:hidden;box-shadow:var(--sombra);display:flex;align-items:flex-end;
+  justify-content:center;min-height:300px}
+figure.hero img{max-height:420px;width:auto;max-width:88%;display:block;
+  filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.frase{background:var(--papel);border:1px solid var(--linea);border-radius:18px;
+  box-shadow:var(--sombra);padding:22px 26px;margin:14px 0}
+.frase .en{display:block;font-family:"Fraunces",Georgia,serif;font-size:24px;
+  font-weight:640;color:var(--verde);line-height:1.3}
+.frase .pron{display:inline-block;color:var(--dorado);font-weight:700;
+  font-size:15px;margin-top:6px}
+.frase .es{display:block;color:var(--suave);margin-top:4px}
+.error{background:#fdf4e3;border:1px solid #ecd9ae;border-radius:18px;
+  padding:24px 28px;margin:18px 0}
+.error p{margin:0}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  width:100%;border-collapse:separate;border-spacing:0;background:var(--papel);
+  border:1px solid var(--linea);border-radius:18px;box-shadow:var(--sombra);
+  margin:20px 0 28px;font-size:15.5px}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--linea);
+  vertical-align:top;min-width:130px}
+th{color:#fff;background:var(--verde);font-weight:700;font-size:13px;
+  letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:#fbf7ec}
+td strong{font-family:"Fraunces",Georgia,serif;font-size:17px}
+ul.lecciones{list-style:none;padding:0;margin:18px 0 8px;display:grid;gap:12px}
+ul.lecciones li{background:var(--papel);border:1px solid var(--linea);
+  border-radius:18px;box-shadow:var(--sombra);
+  transition:transform .15s,border-color .15s}
+ul.lecciones li:hover{transform:translateY(-2px);border-color:var(--dorado)}
+ul.lecciones a{display:flex;justify-content:space-between;align-items:center;
+  gap:16px;padding:20px 24px;color:var(--tinta);text-decoration:none;
+  font-weight:650;font-size:17.5px;line-height:1.45}
+ul.lecciones a::after{content:"→";color:var(--dorado);font-weight:700;
+  font-size:20px;flex:none}
 ul.lecciones a:hover{color:var(--verde)}
-.relacionadas a{color:var(--verde)}
-footer{border-top:1px solid var(--linea);max-width:880px;margin:0 auto;padding:28px 24px;color:var(--suave);font-size:14px}
-footer a{color:var(--verde)}
-
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden;margin:16px 0;font-size:15px}
-th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--linea);vertical-align:top}
-th{color:var(--verde);background:#f1eee4}
-@media(max-width:640px){table{font-size:13px}th,td{padding:9px}}
+.cta{display:block;background:var(--verde);color:#fff;text-align:center;
+  text-decoration:none;font-weight:700;font-size:18px;line-height:1.45;
+  padding:22px 28px;border-radius:18px;margin:44px 0 14px;
+  box-shadow:0 16px 32px -14px rgba(18,59,44,.55);
+  transition:background .15s,transform .15s}
+.cta:hover{background:var(--verde-2);transform:translateY(-1px)}
+.cta2{display:block;text-align:center;color:var(--verde);font-weight:700;
+  text-decoration:none;padding:12px}
+.cta2:hover{text-decoration:underline}
+footer{background:var(--verde);color:#e9e2cf;margin-top:24px;
+  padding:52px clamp(20px,5vw,48px) 44px;font-size:15px;line-height:1.9;
+  text-align:center}
+footer a{color:#fff;font-weight:650;text-decoration:none;
+  border-bottom:1px solid rgba(185,130,46,.65);padding-bottom:1px}
+footer a:hover{color:var(--dorado-suave)}
+@media(max-width:640px){
+  body{font-size:16.5px}
+  header{padding:12px 18px;gap:6px 14px}
+  .logo{font-size:20px}
+  .logo img{width:36px;height:36px}
+  nav a{font-size:13.5px;padding:6px 9px}
+  main{padding:36px 20px 64px}
+  .respuesta{font-size:17.5px;padding:22px}
+  figure.hero{min-height:250px;border-radius:22px}
+  figure.hero img{max-height:330px}
+  .frase{padding:20px 22px}
+  .frase .en{font-size:22px}
+  th,td{padding:12px 14px;min-width:118px}
+  ul.lecciones a{padding:18px 20px;font-size:16.5px}
+  .cta{font-size:17px;padding:20px}
+}
