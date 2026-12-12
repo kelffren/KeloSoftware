@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "task": "20261211-claude-seo-pagina-pilar-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-pagina-pilar-01",
+  "base": "8b4a3d4e095573a2de2d8a6d89dc6787d3855424",
+  "paths": [
+    "site/aprende/mejor-curso-de-ingles-para-latinos-en-usa/index.html",
+    "site/aprende/index.html",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261211-claude-seo-pagina-pilar-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 1,
+  "time": "2026-12-12T02:40:00Z",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO motores IA (E6): página pilar «mejor curso de inglés para latinos en USA» respuesta-primero + entidad canónica, enlace desde hub y sitemap",
+  "changes": [],
+  "tests": [],
+  "next": "Generar página, validar y abrir PR sin mergear"
+}
