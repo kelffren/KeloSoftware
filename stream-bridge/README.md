@@ -4,6 +4,19 @@ Subes un video una vez (o sales con la cámara de tu teléfono) y sale **a la
 vez** en varios canales de YouTube, Facebook, TikTok e Instagram. Kick queda
 para la fase final (visible en la pantalla, deshabilitado en v1).
 
+## Todo de un botón (v2)
+
+1. En tu PC: descarga `INSTALAR-KELO-STREAM.bat` (botón en el CRM → KELO
+   Stream), doble clic. Se instala solo, crea el acceso «KELO Stream» en el
+   Escritorio, arranca con Windows y abre el panel con un **código QR**.
+2. Escanea el QR con la cámara del iPhone: entras ya emparejado, sin
+   escribir IP ni códigos.
+3. Primera vez: sube tu video y conecta tu destino tocando YouTube o
+   Facebook (se abre la página exacta de tu clave; la pegas una vez y queda
+   guardada cifrada para siempre).
+4. Después, siempre igual: abrir → botón enorme **SALIR EN VIVO** → en vivo.
+   Video y destinos quedan recordados; todo lo demás vive en «Ajustes».
+
 ## Los 3 modos (honesto)
 
 | Modo | Qué pasa |

@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFile, spawn } = require('node:child_process');
-const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, validateDestination, capacityVerdict } = require('./lib');
+const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, validateDestination, capacityVerdict, chooseQuickStation, pairUrl } = require('./lib');
 const { Station } = require('./engine');
 
 const PORT = Number(process.env.PORT || 8787);
@@ -32,7 +32,7 @@ const SECRET = process.env.STREAM_SECRET || cfg.secret;
 const PAIR_CODE = cfg.pairCode;
 
 const DB_FILE = path.join(DATA, 'db.json');
-let db = { destinations: [], stations: [], videos: [], capacity: null };
+let db = { destinations: [], stations: [], videos: [], capacity: null, quickStationId: null };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch {}
 const save = () => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 1), { mode: 0o600 });
 const id = () => crypto.randomUUID().slice(0, 8);
@@ -122,6 +122,19 @@ const server = http.createServer(async (req, res) => {
       return res.end(html);
     } catch { return send(res, 500, { error: 'panel no encontrado' }); }
   }
+  if (url.pathname === '/qrcode.js') {
+    try { const js = fs.readFileSync(path.join(__dirname, '..', 'public', 'qrcode.js'));
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Content-Length': js.length });
+      return res.end(js); } catch { return send(res, 404, { error: 'qr no encontrado' }); }
+  }
+  // QR de emparejamiento: solo se entrega a quien está EN la PC (loopback),
+  // nunca a la red. El iPhone escanea y entra ya emparejado.
+  if (url.pathname === '/api/local-qr' && req.method === 'GET') {
+    const ip = req.socket.remoteAddress || '';
+    if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) return send(res, 403, { error: 'solo desde la PC' });
+    const lan = lanIps()[0];
+    return send(res, 200, { code: PAIR_CODE, url: lan ? pairUrl(lan, PORT, PAIR_CODE) : null });
+  }
   // Emparejamiento: código de 6 dígitos que se ve en la pantalla del PC.
   if (url.pathname === '/api/pair' && req.method === 'POST') {
     const ip = req.socket.remoteAddress || '?';
@@ -199,12 +212,34 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (resource === 'quick') {
+      // Primera vez: si ya hay video y destino pero ninguna emisora, se crea
+      // sola («Mi directo», último video, todos los destinos, bucle).
+      if (!chooseQuickStation(db) && db.videos.length && db.destinations.length) {
+        const cfgQ = { id: id(), name: 'Mi directo', source: 'video',
+          profile: db.capacity?.recommendedProfile || 'horizontal', loop: true, maxMinutes: 0,
+          videoIds: [db.videos.at(-1).id], destinationIds: db.destinations.map((d) => d.id) };
+        db.stations.push(cfgQ); db.quickStationId = cfgQ.id; save();
+      }
+      const cfgQ = chooseQuickStation(db);
+      const state = { ready: !!cfgQ, hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
+        station: cfgQ ? pubStation(cfgQ) : null,
+        videos: cfgQ ? cfgQ.videoIds.map((x) => ctx.getVideo(x)?.name).filter(Boolean) : [],
+        destinations: cfgQ ? cfgQ.destinationIds.map((x) => ctx.getDestination(x)?.name).filter(Boolean) : [] };
+      if (req.method === 'GET') return send(res, 200, state);
+      if (!cfgQ) throw new Error(state.hasVideo ? 'Conecta primero un destino (YouTube/Facebook) en Ajustes.' : 'Sube primero un video en Ajustes.');
+      if (req.method === 'POST' && rid === 'start') { db.quickStationId = cfgQ.id; save(); stationOf(cfgQ).start(); }
+      else if (req.method === 'POST' && rid === 'stop') stationOf(cfgQ).stop();
+      else return send(res, 404, { error: 'no encontrado' });
+      return send(res, 200, { ...state, station: pubStation(cfgQ) });
+    }
+
     if (resource === 'stations') {
       if (req.method === 'GET') return send(res, 200, { stations: db.stations.map(pubStation) });
       if (req.method === 'POST' && !rid) {
         const b = await readJson(req);
         const cfgS = cleanStation(b); cfgS.id = id();
-        db.stations.push(cfgS); save();
+        db.stations.push(cfgS); if (cfgS.source !== 'telefono') db.quickStationId = cfgS.id; save();
         return send(res, 201, { station: pubStation(cfgS) });
       }
       const cfgS = db.stations.find((s) => s.id === rid);
@@ -218,7 +253,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'DELETE') { st.stop(); stations.delete(rid); db.stations = db.stations.filter((s) => s.id !== rid); save(); return send(res, 200, { ok: true }); }
       if (req.method === 'POST' && action === 'start') {
         if (cfgS.source === 'telefono') throw new Error('esta emisora es de cámara del teléfono: inicia desde «Directo desde este teléfono»');
-        st.start(); return send(res, 200, { station: pubStation(cfgS) });
+        db.quickStationId = cfgS.id; save(); st.start(); return send(res, 200, { station: pubStation(cfgS) });
       }
       if (req.method === 'POST' && action === 'stop') { st.stop(); return send(res, 200, { station: pubStation(cfgS) }); }
       if (req.method === 'POST' && action === 'destinations' && sub) {

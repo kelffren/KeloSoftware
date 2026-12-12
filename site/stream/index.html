@@ -42,15 +42,31 @@ border-radius:14px;display:none;z-index:9;font-size:15px;box-shadow:0 10px 30px 
 padding:10px;max-height:130px;overflow:auto;white-space:pre-wrap}
 .nota{font-size:13px;color:#6d5b49;line-height:1.45}
 .oculto{display:none}
+.btn.salir{font-size:26px;padding:26px;border-radius:20px;background:linear-gradient(160deg,#8a2438,#5b1f2a);box-shadow:0 14px 34px rgba(91,31,42,.35)}
+.btn.salir.vivo{background:linear-gradient(160deg,#c0392b,#8e2418)}
+#qrBox{text-align:center}#qrBox svg,#qrBox img{width:min(320px,80vw);height:auto;border:10px solid #fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+details.ajustes>summary{font-family:Georgia,serif;font-size:19px;color:var(--vino);cursor:pointer;padding:4px 0}
+.plat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.plat button{background:#efe4d2;color:var(--vino)} .plat button.sel{background:var(--vino);color:#fff}
 </style></head><body>
 <header><h1>KELO <span>Stream</span></h1>
 <p class="sub">Sube un video y transmítelo a la vez en YouTube, Facebook, TikTok e Instagram. Tu teléfono es el control remoto; el video vive en el servidor.</p></header>
 <main>
+<section class="card" style="text-align:center">
+ <h2>Todo de un botón</h2>
+ <p class="nota">En tu PC Windows: descarga el instalador, doble clic, y se abre el panel con un QR. Escanéalo con tu iPhone y ya estás dentro. Después: abrir → <b>SALIR EN VIVO</b> → en vivo.</p>
+ <a class="btn grande" style="display:block;text-decoration:none" href="https://raw.githubusercontent.com/kelffren/KeloSoftware/main/stream-bridge/INSTALAR-KELO-STREAM.bat" download>⬇ Descargar KELO Stream para mi PC</a>
+</section>
 <section class="card" style="border-color:var(--bronce)">
  <h2>Cómo entrar según tu modo</h2>
  <p class="nota"><b>PC encendida (gratis, empezar aquí):</b> abre en Safari la dirección que muestra tu PC (http://192.168…:8787) y empareja con el código de 6 dígitos. Esta página del CRM no puede hablar con tu PC por red local (HTTPS→HTTP bloqueado), por eso el panel vive en el puente.<br>
  <b>Servidor con HTTPS (escalado):</b> pega abajo su dirección y token en «Conexión avanzada» y esta misma página funciona completa.<br>
  <b>PC apagada:</b> baja a «¿Tu PC está apagada?» — directo nativo a 1 sitio o despierta la PC.</p>
+</section>
+<section class="card oculto" id="qrCard">
+ <h2>📱 Escanea con tu iPhone y entra</h2>
+ <div id="qrBox"></div>
+ <p class="nota" style="text-align:center">Abre la cámara del iPhone, apunta al código y toca el enlace. Entras ya emparejado, sin escribir nada. (Mismo WiFi que esta PC.)</p>
 </section>
 <section class="card" id="conexion">
  <h2>1 · Conectar con tu servidor</h2>
@@ -67,6 +83,14 @@ padding:10px;max-height:130px;overflow:auto;white-space:pre-wrap}
 </section>
 
 <div id="panel" class="oculto" style="display:grid;gap:16px">
+<section class="card" id="quickCard" style="text-align:center">
+ <h2 style="font-size:24px">Tu directo</h2>
+ <p class="nota" id="quickInfo">Cargando…</p>
+ <button class="btn salir" id="btnQuick">▶ SALIR EN VIVO</button>
+ <p class="nota" id="quickState"></p>
+</section>
+<details class="card ajustes" id="ajustes"><summary>⚙️ Ajustes (video, destinos, medidor…)</summary>
+<div style="display:grid;gap:16px;margin-top:14px">
 <section class="card">
  <h2>Medidor de fuerza</h2>
  <p class="nota" id="capMsg">Midiendo tu equipo…</p>
@@ -95,7 +119,16 @@ padding:10px;max-height:130px;overflow:auto;white-space:pre-wrap}
 <section class="card">
  <h2>3 · Destinos</h2>
  <div id="destinations"></div>
- <label>Plataforma</label>
+ <label>1 · Toca la plataforma</label>
+ <div class="plat">
+  <button type="button" data-plat="youtube">▶ YouTube</button>
+  <button type="button" data-plat="facebook">f Facebook</button>
+  <button type="button" data-plat="tiktok">♪ TikTok</button>
+  <button type="button" data-plat="instagram">◎ Instagram</button>
+ </div>
+ <button class="btn sec" id="btnKeyPage" type="button">2 · Conectar: abrir la página de mi clave ↗</button>
+ <p class="nota" id="keyHint"></p>
+ <details><summary class="nota">Plataforma y URL (avanzado)</summary>
  <select id="dPlatform">
   <option value="youtube">YouTube (puedes repetir por cada canal)</option>
   <option value="facebook">Facebook</option>
@@ -104,14 +137,15 @@ padding:10px;max-height:130px;overflow:auto;white-space:pre-wrap}
   <option value="otro">Otro RTMP</option>
   <option value="kick" disabled>Kick — fase final (próximamente)</option>
  </select>
+ <label>URL del servidor RTMP</label>
+ <input id="dUrl2" placeholder="rtmp://a.rtmp.youtube.com/live2">
+ </details>
  <label>Nombre (ej. YouTube canal principal)</label>
  <input id="dName" placeholder="YouTube — KELO English">
- <label>URL del servidor RTMP</label>
- <input id="dUrl" placeholder="rtmp://a.rtmp.youtube.com/live2">
  <p class="nota" id="dNote"></p>
- <label>Clave de transmisión</label>
- <input id="dKey" type="password" placeholder="Pégala aquí; se guarda cifrada en el servidor">
- <button class="btn" id="btnDest">Añadir destino</button>
+ <label>3 · Pega aquí tu clave (una sola vez, queda guardada)</label>
+ <input id="dKey" type="password" placeholder="Pega la clave aquí" style="font-size:19px;padding:16px">
+ <button class="btn grande" id="btnDest">Guardar y dejar listo ✓</button>
  <p class="nota">La clave nunca vuelve a este navegador: solo verás sus últimos 4 caracteres.</p>
 </section>
 
@@ -140,6 +174,7 @@ padding:10px;max-height:130px;overflow:auto;white-space:pre-wrap}
  <button class="btn" id="btnStation">Crear emisora</button>
  <p class="nota">Un formato por emisora: para salir horizontal en YouTube y vertical en TikTok a la vez, crea dos emisoras con el mismo video.</p>
 </section>
+</div></details>
 </div>
 <section class="card">
  <h2>¿Tu PC está apagada?</h2>
@@ -217,12 +252,12 @@ function render(){
 }
 function syncPreset(){
   const p=presets[$('dPlatform').value]; if(!p)return;
-  if(p.url && !$('dUrl').dataset.touched) $('dUrl').value=p.url;
-  if(!p.url && !$('dUrl').dataset.touched) $('dUrl').value='';
+  if(p.url && !$('dUrl2').dataset.touched) $('dUrl2').value=p.url;
+  if(!p.url && !$('dUrl2').dataset.touched) $('dUrl2').value='';
   $('dNote').textContent=p.note||'';
 }
-$('dPlatform').onchange=()=>{delete $('dUrl').dataset.touched;syncPreset()};
-$('dUrl').oninput=e=>e.target.dataset.touched=1;
+$('dPlatform').onchange=()=>{delete $('dUrl2').dataset.touched;syncPreset()};
+$('dUrl2').oninput=e=>e.target.dataset.touched=1;
 
 $('btnPair').onclick=async()=>{
   const code=$('pairCode').value.trim(); if(!code) return msg('Pon el código de 6 dígitos de tu PC.');
@@ -255,7 +290,7 @@ $('btnUpload').onclick=()=>{
 };
 $('btnDest').onclick=async()=>{
   try{ await api('/api/destinations',{method:'POST',body:JSON.stringify({
-    platform:$('dPlatform').value,name:$('dName').value,url:$('dUrl').value,key:$('dKey').value})});
+    platform:$('dPlatform').value,name:$('dName').value,url:$('dUrl2').value,key:$('dKey').value})});
     $('dKey').value='';$('dName').value=''; msg('Destino añadido ✓'); refresh();
   }catch(e){msg(e.message)}
 };
@@ -300,6 +335,56 @@ window.toggleDest=async(sid,did,on)=>{try{await api(`/api/stations/${sid}/destin
 window.delVideo=async id=>{if(confirm('¿Borrar este video del servidor?')){await api('/api/videos/'+id,{method:'DELETE'});refresh()}};
 window.delDest=async id=>{if(confirm('¿Borrar este destino y su clave?')){await api('/api/destinations/'+id,{method:'DELETE'});refresh()}};
 window.delStation=async id=>{if(confirm('¿Borrar esta emisora?')){await api('/api/stations/'+id,{method:'DELETE'});refresh()}};
+// --- v2 un botón: QR, emparejar escaneando, claves guiadas, SALIR EN VIVO ---
+let quick=null;
+async function refreshQuick(){
+  try{ quick=await api('/api/quick'); }catch{ return; }
+  const live=quick.station?.status.state==='en-vivo';
+  const b=$('btnQuick');
+  if(!quick.ready){
+    $('quickInfo').innerHTML=!quick.hasVideo?'Primero sube tu video en <b>Ajustes</b> (abajo).':
+      'Video listo ✓. Ahora conecta tu destino en <b>Ajustes → Destinos</b>: toca YouTube o Facebook, copia tu clave y pégala. Solo la primera vez.';
+    b.textContent='▶ SALIR EN VIVO'; b.classList.remove('vivo'); $('quickState').textContent='';
+    return;
+  }
+  $('quickInfo').innerHTML='<b>'+esc(quick.videos.join(', ')||quick.station.name)+'</b><br>sale en: <b>'+esc(quick.destinations.join(' · '))+'</b>';
+  b.textContent=live?'■ DETENER':'▶ SALIR EN VIVO'; b.classList.toggle('vivo',live);
+  const ds=quick.station.status.destinations||[];
+  $('quickState').innerHTML=live?('EN VIVO · '+dur(quick.station.status.uptimeSec)+ds.map(d=>' · '+esc(d.name||'')+' '+d.state).join('')):'Todo recordado. Un toque y estás en vivo.';
+}
+$('btnQuick').onclick=async()=>{
+  const live=quick?.station?.status.state==='en-vivo';
+  try{ await api('/api/quick/'+(live?'stop':'start'),{method:'POST'});
+    msg(live?'Directo detenido':'¡En vivo! ✓'); refresh(); refreshQuick();
+  }catch(e){ msg(e.message); $('ajustes').open=true; }
+};
+document.querySelectorAll('[data-plat]').forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll('[data-plat]').forEach(x=>x.classList.toggle('sel',x===btn));
+  $('dPlatform').value=btn.dataset.plat; delete $('dUrl2').dataset.touched; syncPreset();
+  if(!$('dName').value) $('dName').value=presets[btn.dataset.plat]?.label||'';
+});
+$('btnKeyPage').onclick=()=>{ const p=presets[$('dPlatform').value];
+  if(p?.keyPage) window.open(p.keyPage,'_blank'); else msg('Elige primero la plataforma.'); };
+const _syncPreset=syncPreset;
+syncPreset=function(){ _syncPreset(); const p=presets[$('dPlatform').value];
+  $('keyHint').textContent=p?.keyHint||''; };
+const _refresh=refresh;
+refresh=async()=>{ await _refresh(); refreshQuick(); };
+// QR solo en la PC (loopback): el servidor lo niega a la red.
+if(['localhost','127.0.0.1'].includes(location.hostname)){
+  fetch('/api/local-qr').then(r=>r.ok?r.json():null).then(j=>{
+    if(!j?.url) return;
+    const sc=document.createElement('script'); sc.src='/qrcode.js';
+    sc.onload=()=>{ const qr=qrcode(0,'M'); qr.addData(j.url); qr.make();
+      $('qrBox').innerHTML=qr.createSvgTag({cellSize:8,margin:16,scalable:true});
+      $('qrCard').classList.remove('oculto'); };
+    document.head.append(sc);
+  }).catch(()=>{});
+}
+// Escaneaste el QR: emparejar solo y limpiar la dirección.
+const _pair=new URLSearchParams(location.search).get('pair');
+if(_pair){ history.replaceState(null,'',location.pathname);
+  $('pairCode').value=_pair; $('btnPair').click(); }
 setInterval(()=>{ if(base&&token&&!$('panel').classList.contains('oculto')) refresh().catch(()=>{}) },4000);
 if(base&&token) $('btnConnect').click();
 </script></body></html>

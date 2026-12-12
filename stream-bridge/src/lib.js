@@ -6,10 +6,10 @@ const net = require('node:net');
 // Presets conocidos. TikTok/Instagram/Kick no tienen URL pública fija:
 // la plataforma entrega URL+clave solo a cuentas habilitadas.
 const PRESETS = {
-  youtube:   { label: 'YouTube',   url: 'rtmp://a.rtmp.youtube.com/live2', enabled: true },
-  facebook:  { label: 'Facebook',  url: 'rtmps://live-api-s.facebook.com:443/rtmp', enabled: true },
-  tiktok:    { label: 'TikTok',    url: '', enabled: true, note: 'Pega la URL que te dé TikTok Live Center (solo cuentas con acceso RTMP).' },
-  instagram: { label: 'Instagram', url: '', enabled: true, note: 'Pega la URL que te dé Instagram Live Producer (si tu cuenta lo tiene habilitado).' },
+  youtube:   { label: 'YouTube',   url: 'rtmp://a.rtmp.youtube.com/live2', enabled: true, keyPage: 'https://www.youtube.com/live_dashboard', keyHint: 'En YouTube: Crear → Emitir en directo → copia tu «Clave de transmisión».' },
+  facebook:  { label: 'Facebook',  url: 'rtmps://live-api-s.facebook.com:443/rtmp', enabled: true, keyPage: 'https://www.facebook.com/live/producer/', keyHint: 'En Facebook Live Producer: elige tu página → copia la «Clave de transmisión».' },
+  tiktok:    { label: 'TikTok',    url: '', enabled: true, note: 'Pega la URL que te dé TikTok Live Center (solo cuentas con acceso RTMP).', keyPage: 'https://www.tiktok.com/livecenter', keyHint: 'En TikTok Live Center copia la URL del servidor y la clave (solo cuentas con acceso RTMP).' },
+  instagram: { label: 'Instagram', url: '', enabled: true, note: 'Pega la URL que te dé Instagram Live Producer (si tu cuenta lo tiene habilitado).', keyPage: 'https://business.facebook.com/latest/live_producer', keyHint: 'En Live Producer copia la URL y la clave (si tu cuenta lo tiene habilitado).' },
   otro:      { label: 'Otro RTMP', url: '', enabled: true },
   kick:      { label: 'Kick',      url: '', enabled: false, note: 'Fase final: todavía no funcional en v1.' },
 };
@@ -142,4 +142,12 @@ function phoneMasterArgs(profile) {
     '-keyint_min',String(p.fps*2),'-sc_threshold','0','-c:a','aac','-b:a',p.aBitrate,
     '-ar','44100','-ac','2','-f','mpegts','pipe:1'];
 }
-module.exports = { phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, validateDestination, joinRtmp, masterArgs, destArgs };
+// Un botón: la emisora recordada manda; si no, la primera de video lista.
+function chooseQuickStation(db) {
+  const ready = (st) => st && st.source !== 'telefono' && st.videoIds?.length && st.destinationIds?.length;
+  return db.stations.find((st) => st.id === db.quickStationId && ready(st))
+    || db.stations.find(ready) || null;
+}
+// URL que lleva el QR: escanear = entrar ya emparejado, sin teclear nada.
+function pairUrl(ip, port, code) { return `http://${ip}:${port}/?pair=${encodeURIComponent(code)}`; }
+module.exports = { chooseQuickStation, pairUrl, phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, validateDestination, joinRtmp, masterArgs, destArgs };
