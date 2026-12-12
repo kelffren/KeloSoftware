@@ -3,7 +3,7 @@ import {mountVisualPractice} from './visual-practice.mjs';
 import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs';
 import {myCoursesScreen} from './my-courses-ui.mjs';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
-import {ganarMasScreen,ganarMasCover} from './ganar-mas-ui.mjs?v=escena-premium-1';
+import {ganarMasScreen,ganarMasCover,ganarMasLessonPaso2} from './ganar-mas-ui.mjs?v=port-espacio-2';
 import {mountDayPlayer} from './ganar-mas-player.mjs?v=escena-premium-1';
 import {readCourseMeta} from './ganar-mas-model.mjs';
 import {loadProfile} from './profile.mjs';
@@ -186,7 +186,10 @@ function myCourses(state){myCoursesScreen(box,{storage,state,courses,openCourse,
 function openGanarMas(){clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover'),onOpenDay:openGanarMasDay});top()}
 /* Un día de la ruta seria de 30 días (ganar-mas-player.mjs). El dispose del reproductor vive en disposeCinema:
  * clear() lo apaga (micrófono, temporizadores y reconocimiento) al salir, como con el cine. */
-function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas});top()}
+function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});
+ /* Día 1: primero la pantalla paso 2 calcada del espacio; «Seguir la lección» entra al reproductor real. */
+ if(dayN===1&&mode==='day'){ganarMasLessonPaso2(box,{onExit:openGanarMas,onContinue:()=>{clear();disposeCinema=mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas});top()}});top();return}
+ disposeCinema=mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas});top()}
 function openGanarMasCover(){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=ganarMasCover(box,{storage,onStart:()=>{enrollCourse(PAID_COURSE.id,'free');openGanarMas()},onClose:()=>show('discover')});top()}
 
 function mine(state,stats){
