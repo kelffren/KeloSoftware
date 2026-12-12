@@ -123,3 +123,8 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 ## 2026-12-11 — TimeRush: dos modos claros (Muse)
 - Orden del fundador 22:38 ET: las 5 modalidades parecían lo mismo; quedan DOS en el selector principal: ♾️ Time Rush (Parejas Infinitas con habilidades, 60 s o K.O., `?parejas=1`, mismo motor) y 🩸 Modo Berserker por rounds (6 rounds/90 s, `?berserker=1`).
 - Duelo Relámpago/Carrera/Combate/Coliseo: fuera del selector principal, discretos en «Modos clásicos»; código e invitaciones `?duel=TOKEN` intactos. combat20.
+
+## 2026-12-12 — SEO: imagen de marca oficial en /aprende/ (Muse, corrida 3 h)
+- Orden del fundador 2026-12-11 22:52 ET; paquete que quedo bloqueado por auth se abre ahora como PR borrador desde main `1db8902cd9`: og:image/twitter:image, favicon/apple-touch, logo schema Organization y avatar oficial en las 25 paginas de `site/aprende/` + 3 assets. Sin texto/diseno/login.
+- Medicion indice web 00:29 ET (proxy IA, no Google en vivo): marca «que es KELO Academy» confundida con KOE/celanguage; nicho/genereico/cola larga «llegar tarde al trabajo» sin KELO en top. Entidad sigue siendo la palanca.
+- Ledger: `20261212-muse-seo-marca-aprende-01`. Merge solo el fundador; tras merge verificar og:image en vivo + IndexNow.

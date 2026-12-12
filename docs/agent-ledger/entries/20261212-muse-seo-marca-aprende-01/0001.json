@@ -1,0 +1,22 @@
+{
+  "agent": "Muse",
+  "base": "1db8902cd9e3c8140acac17d48e3db989b87a1f7",
+  "blockers": [],
+  "branch": "agent/muse/seo-marca-aprende-20261212",
+  "changes": [],
+  "model": "Muse Wonder",
+  "next": "Verificar parche idempotente y JSON-LD; PR borrador, merge solo el fundador.",
+  "paths": [
+    "site/aprende/"
+  ],
+  "previous": null,
+  "related": [],
+  "seq": 1,
+  "summary": "SEO/entidad: imagen de marca oficial de Kelffren en /aprende/ (og:image, twitter:image, favicon, logo schema Organization, avatar header) en las 25 paginas, orden del fundador 2026-12-11 22:52 ET. Sin cambios de texto ni diseno; login intocable.",
+  "task": "20261212-muse-seo-marca-aprende-01",
+  "tests": [],
+  "time": "2026-12-12T05:34:49.168912Z",
+  "type": "START",
+  "undone": [],
+  "version": 1
+}
