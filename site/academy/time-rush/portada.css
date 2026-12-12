@@ -1,0 +1,189 @@
+/* KELO Time Rush · Portada (Modo Ético, estado intro).
+   Réplica del diseño del fundador a 390×844, cero scroll: el hero absorbe el
+   alto sobrante (flex) y el resto son bloques fijos. Todo el texto va en código
+   sobre la imagen de fondo generada (portada/hero-portada.jpg); los iconos son
+   assets generados, nunca emoji ni dibujo con código. Paleta: crema #FAF3E7,
+   rojo #C8102E, negro cálido, dorado. Tipografía: sans gruesa del sistema.
+   Fuera de la portada (Dark, partida, final) esta hoja solo esconde los
+   adornos de portada y deja la intro clásica intacta. */
+
+/* ── Interruptor general ─────────────────────────────────────────────── */
+body:not(.portada-on) .portada,
+body:not(.portada-on) .portada-headicons,
+body:not(.portada-on) .portada-panel,
+body:not(.portada-on) .portada-toast,
+body:not(.portada-on) .tr-back-portada,
+body:not(.portada-on) .portada-trofeo { display: none !important; }
+body.portada-on { background: #FAF3E7; color: #171208; }
+body.portada-on .ap-aurora { display: none; }
+body.portada-on .tr {
+  height: 100dvh; min-height: 0; overflow: hidden; padding: 0;
+  background: #FAF3E7;
+}
+
+/* ── Cabecera crema: ‹ KELO Academy · campana · engranaje ─────────────── */
+body.portada-on .tr-top {
+  position: relative; z-index: 20; min-height: 0;
+  padding: calc(6px + env(safe-area-inset-top)) 4px 4px 16px;
+  background: #FAF3E7; color: #171208; font-size: 16px;
+}
+body.portada-on .tr-back {
+  display: flex; align-items: center; gap: 14px; padding: 6px 8px 6px 0;
+  color: #171208; font-size: 19.5px; font-weight: 900; letter-spacing: -.01em;
+}
+body.portada-on .tr-back-chev { font-size: 34px; font-weight: 700; line-height: .8; }
+body.portada-on .tr-back-clasico,
+body.portada-on .tr-brand { display: none; }
+.portada-headicons { display: flex; gap: 0; margin-left: auto; }
+.portada-iconbtn {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: none; border-radius: 50%;
+}
+/* Ronda 4: trazo mas grueso sin regenerar (contraste + halo del mismo
+   color que engorda la linea ~1px) y escala leve. */
+.portada-iconbtn img { width: 25.5px; height: 25.5px; object-fit: contain; filter: contrast(1.35) drop-shadow(0 0 .7px rgba(23, 18, 8, .95)); }
+.portada-iconbtn:active { background: rgba(180, 130, 50, .14); }
+
+/* Aviso de campana: no hay sistema de notificaciones; aviso honesto. */
+.portada-toast {
+  position: absolute; top: calc(100% + 4px); right: 58px; z-index: 30; margin: 0;
+  padding: 10px 16px; border-radius: 999px; background: #FFFDF8; color: #171208;
+  font-size: 15px; font-weight: 650; box-shadow: 0 8px 24px rgba(90, 60, 10, .22);
+  border: 1px solid #EADFC8;
+}
+
+/* Panel del engranaje: las prefs reales (.tr-prefs) viven aquí en portada. */
+.portada-panel {
+  position: absolute; top: calc(100% + 4px); right: 12px; z-index: 30; width: 300px;
+  padding: 14px 16px 10px; border-radius: 18px; background: #FFFDF8; color: #171208;
+  border: 1px solid #EADFC8; box-shadow: 0 14px 34px rgba(90, 60, 10, .25);
+}
+.portada-panel-title { margin: 0 0 4px; font-size: 17px; font-weight: 850; }
+.portada-panel .tr-prefs { justify-content: flex-start; color: #3A3122; font-size: 15px; }
+.portada-panel .tr-prefs input { accent-color: #C8102E; }
+.portada-panel .tr-test { background: #FAF3E7; border: 1px solid #E2D2B4; color: #171208; font-weight: 700; }
+.portada-panel .tr-voicenote { color: #B80D26; font-size: 14px; }
+
+/* ── Portada: columna sin scroll ─────────────────────────────────────── */
+.portada { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #FAF3E7; }
+
+/* Hero con imagen generada; título y píldoras en código encima. */
+.portada-hero {
+  position: relative; flex: 1 1 auto; min-height: 290px;
+  /* Ronda 5: hero -42px (419->377) reasignado a tarjetas +24 y respiros;
+     hero v5 (1170x1260) a 100%x100% del hero 377: conserva aguja/estandartes/gorro/repisa sin franja crema; JUGAR solapa. */
+  background:
+    linear-gradient(180deg, rgba(250, 243, 231, 0) 93%, rgba(250, 243, 231, .5) 100%),
+    url("./portada/hero-portada.jpg") 0 0 / 100% 100% no-repeat,
+    #F6E7C6;
+}
+.portada-pills {
+  position: absolute; top: 6px; left: 14px; right: 14px; z-index: 2;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.portada-pills > span { display: flex; align-items: center; }
+body.portada-on .tr-modebtn {
+  position: relative; height: 31px; min-height: 31px; padding: 0 8px; border-radius: 999px;
+  background: rgba(253, 248, 238, .92); color: #171208;
+  font-size: 16px; font-weight: 750; letter-spacing: -.01em;
+  box-shadow: 0 2px 6px rgba(90, 60, 10, .13);
+  backdrop-filter: blur(3px);
+}
+/* Target tactil >=44px aunque la pildora visual mida 28px. */
+body.portada-on .tr-modebtn::after { content: ""; position: absolute; inset: -7px 0; }
+body.portada-on .portada-chev { font-size: 18px; font-weight: 500; line-height: 1; vertical-align: 1px; margin-left: 1px; }
+body.portada-on .tr-best {
+  display: inline-flex; align-items: center; gap: 4px; height: 31px;
+  padding: 0 9px 0 7px; border-radius: 999px;
+  background: rgba(253, 248, 238, .92); color: #171208;
+  font-size: 16.5px; font-weight: 750;
+  box-shadow: 0 2px 6px rgba(90, 60, 10, .13);
+  backdrop-filter: blur(3px);
+}
+body.portada-on .tr-best b { color: #171208; font-variant-numeric: tabular-nums; }
+/* Pulido v6: trofeo 30->21px (-30%), dentro de la pildora con aire y centrado. */
+.portada-trofeo { width: 21px; height: 21px; object-fit: contain; }
+
+.portada-title { position: absolute; left: 17px; top: 50px; z-index: 2; }
+.portada-time, .portada-rush {
+  display: block; font-size: clamp(60px, 19.1vw, 76px); line-height: .82;
+  font-weight: 900; font-style: italic; letter-spacing: -.035em;
+  transform: skewX(-7deg) scaleX(.81); transform-origin: left center;
+}
+.portada-time { color: #171208; }
+.portada-rush { color: #B50A22; margin-top: -4px; transform: skewX(-7deg) scaleX(.81); }
+/* Pulido v6: swoosh mas corto (150->128px), grueso en el centro (~7,5px), punta afilada. */
+.portada-underline { display: block; width: 128px; height: 16px; margin: 4px 0 8px 4px; transform: rotate(-2.5deg); transform-origin: left center; }
+/* Pulido v6: lede 28,5->27,5px y scaleX .74->.68; «ingles» entero sin tocar la manga, 2 lineas. */
+.portada-lede { margin: 0; max-width: 235px; font-size: 27.5px; line-height: 1.0; font-weight: 850; letter-spacing: -.025em; transform: scaleX(.68); transform-origin: left center; color: #171208; }
+
+/* JUGAR | 45 s (#start real), solapando el borde inferior del hero. */
+.portada-jugar { position: relative; z-index: 3; padding: 0 18px; margin-top: -20px; }
+.portada-jugar #start {
+  margin: 0; width: 100%; max-width: none; min-height: 53px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  background: linear-gradient(180deg, #DE1833 0%, #C8102E 49%, #A80D27 51%, #960B23 100%);
+  color: #FFF; font-size: 30.5px; font-weight: 900; letter-spacing: .02em;
+  box-shadow: 0 6px 14px rgba(168, 13, 39, .24), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.portada-jugar #start:active { transform: translateY(3px); box-shadow: 0 3px 7px rgba(150, 10, 33, .18); }
+.portada-jugar #start img { width: 28px; height: 28px; object-fit: contain; }
+.portada-jugar #start i { width: 1.5px; height: 30px; background: rgba(255, 255, 255, .6); }
+.portada-jugar-secs { font-size: 27px; font-weight: 800; letter-spacing: .01em; }
+
+/* Tarjetas crema: Retar a un amigo (Coliseo) · Mi personaje (RPG). */
+.portada-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; padding: 27px 18px 0; }
+.portada-card {
+  height: 169px; padding: 6px 4px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; line-height: 1.1;
+  background: linear-gradient(180deg, #FAF4EA, #F7EFE3);
+  border: 1px solid #E8DCC6; border-radius: 20px;
+  box-shadow: 0 8px 22px rgba(120, 85, 30, .10);
+  color: #1B150E; font-size: 18.5px; font-weight: 900; letter-spacing: -.04em;
+  text-decoration: none; text-align: center; white-space: nowrap;
+}
+.portada-card img { height: 103px; max-width: 88%; object-fit: contain; }
+.portada-card:active { transform: translateY(2px); }
+
+/* Progreso real: barra = dominadas / total del corpus. */
+.portada-progreso { padding: 27px 18px 0; }
+.portada-prog-head { display: flex; justify-content: space-between; align-items: baseline; }
+.portada-prog-head h2 { margin: 0; font-size: 20px; font-weight: 750; letter-spacing: -.01em; }
+#portadaProgCount { font-size: 16.5px; font-weight: 500; color: #4A4238; font-variant-numeric: tabular-nums; }
+.portada-bar {
+  margin-top: 10px; height: 9px; border-radius: 999px; overflow: hidden;
+  background: #EAD8B6; border: 1px solid #D6BC8A;
+}
+.portada-bar i {
+  display: block; height: 100%; width: 0; border-radius: 999px;
+  background: linear-gradient(90deg, #E01A34, #B80D26); transition: width .5s ease;
+}
+.portada-prog-labels {
+  margin-top: 8px; display: flex; justify-content: space-between;
+  font-size: 15px; font-weight: 450; color: #4A4238; font-variant-numeric: tabular-nums;
+}
+
+/* Barra inferior: KeloTok · TimeRush (activo) · WordRush. */
+.portada-tabbar {
+  margin-top: auto; display: grid; grid-template-columns: 1fr 1fr 1fr;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+  background: #FBF4E6; border-top: 1.5px solid #EADFC8;
+}
+.portada-tabbar a, .portada-tabbar > span {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 58px; border-radius: 17px; color: #2A2118;
+  font-size: 14.5px; font-weight: 500; text-decoration: none;
+}
+.portada-tabbar img { width: 28px; height: 28px; object-fit: contain; filter: contrast(1.18); }
+.portada-tabbar .portada-tab-on {
+  align-self: center; min-height: 62px; margin: 0 4px;
+  background: #F8E3D8; color: #B80D26; font-weight: 850;
+}
+.portada-tabbar .portada-tab-on img { width: 34px; height: 34px; filter: saturate(1.55) contrast(1.3) drop-shadow(0 0 .6px rgba(184, 13, 38, .9)); }
+.portada-tabbar a:first-child img { width: 26px; height: 26px; filter: contrast(1.35) drop-shadow(0 0 .5px rgba(23, 18, 8, .9)); }
+.portada-wordrush-icon { height: 28px; line-height: 28px; font-size: 20px; font-weight: 700; }
+
+/* #start con su contenido rico también en la intro clásica (Dark). */
+.tr-intro #start { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.tr-intro #start img { width: 23px; height: 23px; object-fit: contain; }
+.tr-intro #start i { width: 1.5px; height: 30px; background: rgba(42, 14, 0, .35); }
+body.mode-dark .tr-intro #start img { filter: brightness(0) opacity(.72); }
