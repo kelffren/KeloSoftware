@@ -438,3 +438,73 @@
 .bk-strike-icon { font-size: 25px; }
 .bk-strike-card b { font-size: 16px; line-height: 1.15; }
 .bk-strike-phrase { font-size: 15px; line-height: 1.2; }
+
+/* ⚡ COMBATE LÓGICO: postura COBRAR/CARGAR, pips de Impulso, ¡AHORA!,
+   puñetazo (zoom punch + partículas) y sacudida del ring en fusión. */
+.bk-stance { position: relative; flex: none; display: flex; align-items: center; gap: 6px;
+  min-height: 44px; }
+.bk-pips { flex: none; min-width: 74px; font-size: 15px; letter-spacing: 1px;
+  color: #d97706; font-weight: 900; }
+.bk-stance-btn { flex: 1; min-height: 44px; border-radius: 12px;
+  border: 2px solid #cbd5e1; background: #fff; font: inherit;
+  font-weight: 900; font-size: 15px; color: #475569; cursor: pointer; }
+.bk-stance-btn.is-on[data-bk-stance="cash"] { background: #1c2430;
+  border-color: #1c2430; color: #fff; }
+.bk-stance-btn.is-on[data-bk-stance="charge"] { background: #f59e0b;
+  border-color: #d97706; color: #fff; }
+.bk-ahora { position: absolute; left: 50%; top: -26px; z-index: 6;
+  transform: translateX(-50%); white-space: nowrap; color: #dc2626;
+  background: #fff7ed; border: 2px solid #f59e0b; border-radius: 999px;
+  padding: 2px 12px; font-size: 15px;
+  animation: bk-ahora-pulse .32s ease-in-out infinite alternate; }
+@keyframes bk-ahora-pulse { from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.12); } }
+.bk-game.bk-ahora-on { box-shadow: inset 0 0 0 3px #f59e0b,
+  inset 0 0 34px rgba(245, 158, 11, .45); }
+.bk-board { position: relative; }
+.bk-punch1 { animation: bk-punch .22s ease-out; }
+.bk-punch2 { animation: bk-punch .3s ease-out; }
+.bk-punch3 { animation: bk-punch-big .42s ease-out; }
+@keyframes bk-punch { 0% { transform: scale(1); }
+  35% { transform: scale(1.025) translateX(3px); } 100% { transform: scale(1); } }
+@keyframes bk-punch-big { 0% { transform: scale(1); }
+  30% { transform: scale(1.05) translateX(6px) rotate(.4deg); }
+  60% { transform: scale(.99) translateX(-3px); } 100% { transform: scale(1); } }
+.bk-burst { position: absolute; right: 12%; top: 6%; width: 0; height: 0;
+  pointer-events: none; z-index: 5; }
+.bk-burst i { position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  background: #f59e0b; animation: bk-burst-fly .5s ease-out forwards; }
+.bk-burst.bk-tier2 i, .bk-burst.bk-tier3 i { background: #dc2626; }
+.bk-burst i:nth-child(1) { --dx: -46px; --dy: -30px; }
+.bk-burst i:nth-child(2) { --dx: 40px; --dy: -38px; }
+.bk-burst i:nth-child(3) { --dx: -58px; --dy: 14px; }
+.bk-burst i:nth-child(4) { --dx: 56px; --dy: 10px; }
+.bk-burst i:nth-child(5) { --dx: -24px; --dy: 44px; }
+.bk-burst i:nth-child(6) { --dx: 28px; --dy: 46px; }
+.bk-burst i:nth-child(7) { --dx: 0; --dy: -56px; }
+.bk-burst i:nth-child(8) { --dx: -66px; --dy: -12px; }
+.bk-burst i:nth-child(9) { --dx: 68px; --dy: -16px; }
+.bk-burst i:nth-child(10) { --dx: -38px; --dy: 58px; }
+.bk-burst i:nth-child(11) { --dx: 44px; --dy: 60px; }
+.bk-burst i:nth-child(12) { --dx: 4px; --dy: 70px; }
+@keyframes bk-burst-fly { 0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
+/* Ring de la fusión: el puñetazo sacude el escenario y flota el daño. */
+.pvp-fusion-stage { position: relative; }
+.pvp-fusion-stage.bk-stage-hit1 { animation: bk-shake .25s; }
+.pvp-fusion-stage.bk-stage-hit2 { animation: bk-shake .35s; }
+.pvp-fusion-stage.bk-stage-hit3 { animation: bk-punch-big .45s ease-out; }
+.bk-float-dmg { position: absolute; right: 14%; top: 8%; z-index: 6;
+  font-weight: 1000; font-size: 26px; color: #dc2626;
+  text-shadow: 0 2px 0 #fff, 0 0 12px rgba(220, 38, 38, .45);
+  pointer-events: none; animation: bk-float-up .8s ease-out forwards; }
+.bk-float-dmg.bk-tier3 { font-size: 38px; }
+@keyframes bk-float-up { 0% { opacity: 0; transform: translateY(10px) scale(.8); }
+  25% { opacity: 1; transform: translateY(0) scale(1.12); }
+  100% { opacity: 0; transform: translateY(-34px) scale(1); } }
+@media (max-height: 760px) {
+  .bk-stance { min-height: 40px; }
+  .bk-stance-btn { min-height: 40px; font-size: 14px; }
+  .bk-pips { min-width: 62px; font-size: 13px; }
+  .bk-ahora { font-size: 13px; }
+}

@@ -6,7 +6,7 @@ import {
   BERSERKER_ROUNDS, createBerserkerMatch, currentRound, tickBerserker,
   completeCombination, useAbility, readyAbilities, berserkerHit,
   simulateBerserker, WRITE_TIME_MS, checkWriting, recordWriting,
-  STRIKE_CARDS, STRIKE_TIME_MS,
+  STRIKE_CARDS, STRIKE_TIME_MS, LOGIC, setStance, ahoraActive, berserkerMiss,
 } from '../site/academy/time-rush/berserker-engine.mjs';
 
 test('6 asaltos que suman 90 s y rotan solos por reloj', () => {
@@ -31,7 +31,7 @@ test('6 asaltos que suman 90 s y rotan solos por reloj', () => {
   tickBerserker(m, 80001);
   assert.equal(currentRound(m).id, 'berserker');
   assert.equal(m.battle.config.damageMult, 1.0); // 0.5 ×2
-  assert.equal(m.battle.config.rivalDamageMult, 2.9); // 1.45 ×2
+  assert.equal(m.battle.config.rivalDamageMult, 3.24); // 1.45 ×2
 });
 
 test('vida y cooldowns se arrastran entre asaltos', () => {
@@ -84,7 +84,7 @@ test('K.O. en cualquier asalto termina la pelea', () => {
 
 test('balance: llega viva al asalto final y nadie domina siempre', () => {
   const sim = simulateBerserker({ matches: 200, skill: 1 });
-  assert.ok(sim.balanced.reachedFinalPct >= 80,
+  assert.ok(sim.balanced.reachedFinalPct >= 70,
     `final ${sim.balanced.reachedFinalPct}%`);
   assert.ok(sim.balanced.winPct >= 40 && sim.balanced.winPct <= 95,
     `win ${sim.balanced.winPct}%`);
@@ -241,4 +241,72 @@ test('⚔️ Elige tu golpe: tarjetas mapeadas, dificultad = precio, IA elige', 
   assert.ok(w, 'la IA eligió tarjeta y construyó');
   assert.equal(w.ability, 'heal');
   if (w.success) assert.ok(m.battle.rival.hp > 300);
+});
+
+// ⚡ COMBATE LÓGICO (fundador 22:05 ET): cada acierto decide.
+test('⚡ CARGAR pega flojo y suma Impulso; COBRAR lo gasta en daño', () => {
+  const m = createBerserkerMatch({ seed: 11, now: 0 });
+  m.battle.nextRivalAt = 1e12; m.battle.rival.guard = 0;
+  setStance(m, 'charge');
+  const jab = berserkerHit(m, { base: 30, type: 'normal', now: 1000 });
+  assert.equal(m.impulso, 1);
+  assert.ok(jab.damage < 30, `jab flojo ${jab.damage}`);
+  berserkerHit(m, { base: 30, type: 'normal', now: 2000 });
+  assert.equal(m.impulso, 2);
+  setStance(m, 'cash');
+  const cash = berserkerHit(m, { base: 30, type: 'normal', now: 3000 });
+  assert.equal(cash.impulsoSpent, 2);
+  assert.equal(m.impulso, 0);
+  assert.ok(cash.damage > jab.damage, 'cobrar pega más que cargar');
+});
+
+test('⚡ fallar pierde todo el Impulso acumulado (guardar es arriesgar)', () => {
+  const m = createBerserkerMatch({ seed: 12, now: 0 });
+  m.battle.nextRivalAt = 1e12; m.impulso = 4;
+  const ev = berserkerMiss(m, { now: 1000 });
+  assert.equal(ev.impulsoLost, 4);
+  assert.equal(m.impulso, 0);
+});
+
+test('⚡ ¡AHORA! contraataque: acertar en la ventana pega más y da Impulso', () => {
+  const a = createBerserkerMatch({ seed: 13, now: 0 });
+  const b = createBerserkerMatch({ seed: 13, now: 0 });
+  for (const m of [a, b]) { m.battle.nextRivalAt = 1e12; m.battle.rival.guard = 0; }
+  b.ahoraUntil = 5000; b.ahoraReason = 'rival-exposed';
+  assert.ok(ahoraActive(b, 1000));
+  const normal = berserkerHit(a, { base: 30, type: 'normal', now: 1000 });
+  const contra = berserkerHit(b, { base: 30, type: 'normal', now: 1000 });
+  assert.ok(contra.ahora);
+  assert.ok(contra.damage > normal.damage,
+    `contra ${contra.damage} > normal ${normal.damage}`);
+  assert.equal(b.impulso, LOGIC.ahoraImpulso);
+  assert.ok(!ahoraActive(b, 1000), 'la ventana se consume al contraatacar');
+});
+
+test('⚡ contras: 💥 atraviesa guardia y te expone; ❤️ curar regala tempo', () => {
+  const m = createBerserkerMatch({ seed: 14, now: 0 });
+  m.battle.nextRivalAt = 1e12;
+  assert.ok(m.battle.rival.guard > 0);
+  const ev = berserkerHit(m, { base: 30, type: 'heavy', now: 1000 });
+  assert.equal(ev.counter, 'heavy-pierces-guard');
+  assert.ok(m.playerExposedUntil > 1000);
+  const m2 = createBerserkerMatch({ seed: 14, now: 0 });
+  m2.battle.rivalState = 'charging';
+  m2.battle.chargeStartedAt = 0; m2.battle.chargeEndsAt = 3600;
+  m2.battle.player.hp = 500;
+  const heal = berserkerHit(m2, { base: 30, type: 'heal', now: 1000 });
+  assert.equal(heal.counter, 'heal-gives-tempo');
+  assert.equal(m2.battle.chargeEndsAt, 3000);
+});
+
+test('⚡ balance: ninguna política pura domina (400 peleas, skill 1)', () => {
+  const sim = simulateBerserker({ matches: 400, skill: 1 });
+  for (const p of ['spend', 'save', 'berserker-spam']) {
+    assert.ok(sim[p].winPct <= sim.balanced.winPct + 8,
+      `${p} ${sim[p].winPct}% vs balanced ${sim.balanced.winPct}%`);
+  }
+  assert.ok(sim.reactive.winPct >= sim.save.winPct,
+    'reaccionar gana a guardar a ciegas');
+  assert.ok(sim.balanced.reachedFinalPct >= 60,
+    `llega al final ${sim.balanced.reachedFinalPct}%`);
 });

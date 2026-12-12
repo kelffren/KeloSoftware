@@ -19,10 +19,11 @@ import {
   berserkerHit, berserkerMiss, tickBerserker, activateBerserkerMode,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow,
   WRITE_TIME_MS, checkWriting, recordWriting, STRIKE_CARDS, STRIKE_TIME_MS,
-} from './berserker-engine.mjs?v=combat18';
+  LOGIC, setStance, ahoraActive,
+} from './berserker-engine.mjs?v=combat19';
 import { abilityWindowProgress, strategyView, strategyRng, berserkerCost }
-  from './strategy-engine.mjs?v=combat18';
-import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat18';
+  from './strategy-engine.mjs?v=combat19';
+import { buildSpeakIndex, resolveSpeakText } from './combat.mjs?v=combat19';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
@@ -70,6 +71,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   let audioCtx = null; let chargeTone = null;
   let abilityWin = null; // {type,lastSec,mission?,pair?}
   let wrongOptions = new Set();
+  let impactSeq = 0; let lastImpact = null;
 
   const pick = (list) => list[Math.floor(rng() * list.length)];
   const shuffle = (list) => {
@@ -118,6 +120,16 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       osc.connect(gain).connect(audioCtx.destination);
       osc.start(t); osc.stop(t + dur + 0.03);
     } catch { /* tono opcional */ }
+  }
+  // Impactos REALES (CC0, kelo-assets): jab seco / impacto grave / látigo.
+  const sfxCache = {};
+  function playSfx(name, vol = 0.7) {
+    if (!soundOn()) return;
+    try {
+      sfxCache[name] ??= new Audio(new URL(`./sfx/${name}.mp3`, import.meta.url));
+      const a = sfxCache[name].cloneNode();
+      a.volume = vol; a.play().catch(() => {});
+    } catch { /* el tono de respaldo sigue sonando */ }
   }
   function stopChargeTone() {
     if (!chargeTone) return;
@@ -306,7 +318,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   // --- Golpes y fallos ---------------------------------------------------------
   function feelImpact(event) {
     const dmg = event.damage;
-    const tier = dmg >= 90 ? 3 : dmg >= 55 ? 2 : dmg >= 30 ? 1 : 0;
+    const tier = dmg >= 70 ? 3 : dmg >= 40 ? 2 : dmg >= 18 ? 1 : 0;
     const rivalEl = root.querySelector('[data-bk-rival]');
     const num = root.querySelector('[data-bk-damage]');
     if (rivalEl) {
@@ -326,6 +338,26 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     }
     tone(150 + event.combo * 22 + dmg, 0.14, 'triangle',
       Math.min(0.5, 0.12 + dmg / 200), 60);
+    // Puñetazo que se SIENTE: sonido real por tier, vibración, hitstop
+    // (zoom punch del tablero) y ráfaga de partículas en el impacto.
+    playSfx(tier >= 2 ? 'impacto' : 'jab', tier >= 2 ? 0.85 : 0.6);
+    if (event.ahora) playSfx('latigo', 0.7);
+    try { navigator.vibrate?.(tier >= 3 ? [30, 30, 50] : tier >= 2 ? 35 : 15); } catch {}
+    const board = root.querySelector('[data-bk-board]');
+    if (board) {
+      board.classList.remove('bk-punch1', 'bk-punch2', 'bk-punch3');
+      void board.offsetWidth;
+      board.classList.add(`bk-punch${Math.max(1, tier)}`);
+      const burst = document.createElement('div');
+      burst.className = `bk-burst bk-tier${tier}`;
+      burst.setAttribute('aria-hidden', 'true');
+      burst.innerHTML = '<i></i>'.repeat(6 + tier * 3);
+      board.appendChild(burst);
+      setTimeout(() => burst.remove(), 520);
+    }
+    impactSeq++;
+    lastImpact = { seq: impactSeq, damage: dmg, tier,
+      ahora: !!event.ahora, type: event.type };
     setTimeout(() => { ghostHp = match.battle.rival.hp; paintHud(); }, 550);
   }
   function hit(opts) {
@@ -333,7 +365,19 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     if (!ev) return null;
     feelImpact(ev);
     if (ev.interrupted) stopChargeTone();
-    explain = ev.type === 'breaker'
+    explain = ev.ahora
+      ? `⚡ ¡CONTRAATAQUE! −${ev.damage} y +${ev.impulsoGained} Impulso`
+      : ev.impulsoSpent >= LOGIC.impulsoMax
+        ? `🔥 ¡REMATE! Cobraste todo tu Impulso: −${ev.damage}`
+        : ev.counter === 'heavy-pierces-guard'
+          ? `💥 ¡Atravesaste su guardia! −${ev.damage}… pero quedas expuesto`
+          : ev.counter === 'heal-gives-tempo'
+            ? `❤️ +${ev.healed} de vida… pero su golpe viene antes`
+            : ev.stance === 'charge' && ev.impulsoGained
+              ? `⚡ Cargando: jab flojo −${ev.damage}, Impulso ${ev.impulso}/${LOGIC.impulsoMax}`
+              : ev.impulsoSpent
+                ? `👊 Cobraste ${ev.impulsoSpent} Impulso: −${ev.damage}`
+                : ev.type === 'breaker'
       ? '🛡 ¡INVULNERABLE! El próximo golpe rival no te toca'
       : ev.interrupted ? '💥 ¡Le paraste la carga! Queda expuesto'
       : ev.chargeChipped ? '👊 Le frenaste la carga: un golpe más y se la paras'
@@ -348,8 +392,11 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   }
   function miss() {
     const ev = berserkerMiss(match, { now: Date.now() });
-    explain = ev?.chargeHastened
-      ? '✖ Fallaste y su golpe viene más rápido…' : '✖ Fallo. Sigue, rápido.';
+    explain = ev?.impulsoLost
+      ? `✖ Fallaste y perdiste ${ev.impulsoLost} Impulso acumulado…`
+      : ev?.chargeHastened
+        ? '✖ Fallaste y su golpe viene más rápido…' : '✖ Fallo. Sigue, rápido.';
+    try { navigator.vibrate?.([20, 40, 20]); } catch {}
     root.querySelector('.bk-game')?.classList.add('bk-shake1');
     setTimeout(() => root.querySelector('.bk-game')?.classList.remove('bk-shake1'), 300);
   }
@@ -476,7 +523,20 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
       }
     }
+    // ⚡ Impulso + postura + ventana ¡AHORA! (combate lógico).
+    const pips = root.querySelector('[data-bk-pips]');
+    if (pips) pips.textContent = '⚡'.repeat(match.impulso)
+      + '·'.repeat(LOGIC.impulsoMax - match.impulso);
+    root.querySelectorAll('[data-bk-stance]').forEach((b) => {
+      const on = b.dataset.bkStance === match.stance;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    const ahoraEl = root.querySelector('[data-bk-ahora]');
+    if (ahoraEl) ahoraEl.hidden = !ahoraActive(match) || match.finished;
     const game = root.querySelector('.bk-game');
+    if (game) game.classList.toggle('bk-ahora-on',
+      ahoraActive(match) && !match.finished);
     if (game) {
       game.classList.toggle('bk-burning',
         (round().id === 'berserker' || v.berserk.playerActive) && !match.finished);
@@ -515,6 +575,8 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       chargeProgress: v.chargeProgress, rivalState: v.rivalState,
       chargeKind: v.chargeKind, rivalGuard: v.rival.guard,
       invulnerable: !!v.invulnerable, berserk: v.berserk,
+      impulso: match.impulso, stance: match.stance,
+      ahora: ahoraActive(match), impact: lastImpact,
       finished: match.finished, winner: match.winner, explain });
   }
 
@@ -693,7 +755,16 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         <span aria-hidden="true">⏱</span><div class="bk-windowbar"><i data-bk-windowbar></i></div>
       </div>
       <div class="bk-board" data-bk-board>${match.finished ? resultHtml() : boardHtml()}</div>
-      ${match.finished ? '' : `<button type="button" class="bk-berserk-btn" data-bk-berserk-btn
+      ${match.finished ? '' : `<div class="bk-stance" role="group"
+        aria-label="Tu decisión en cada acierto: cobrar el Impulso o cargar">
+        <span class="bk-pips" data-bk-pips aria-label="Impulso acumulado"></span>
+        <button type="button" class="bk-stance-btn" data-bk-stance="cash"
+          aria-label="Cobrar: golpe completo y gastas tu Impulso en daño">👊 COBRAR</button>
+        <button type="button" class="bk-stance-btn" data-bk-stance="charge"
+          aria-label="Cargar: golpe flojo pero ganas Impulso; si fallas lo pierdes todo">⚡ CARGAR</button>
+        <b class="bk-ahora" data-bk-ahora hidden>⚡ ¡AHORA! ¡CONTRAATACA!</b>
+      </div>
+      <button type="button" class="bk-berserk-btn" data-bk-berserk-btn
         aria-label="Modo Berserker: 6 segundos pegando el doble y recibiendo el doble">
         <i data-bk-berserk-fill></i><span data-bk-berserk-label>🩸 MODO BERSERKER</span>
       </button>`}
@@ -965,6 +1036,15 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   }
   function bind() {
     bindPairs(); bindStrike(); bindChoice(); bindWriting();
+    root.querySelectorAll('[data-bk-stance]').forEach((b) =>
+      b.addEventListener('click', () => {
+        setStance(match, b.dataset.bkStance);
+        speak(b.dataset.bkStance === 'charge' ? 'Charge' : 'Strike', 'en');
+        explain = b.dataset.bkStance === 'charge'
+          ? '⚡ CARGAR: golpe flojo, +1 Impulso por acierto. Si fallas, lo pierdes todo'
+          : '👊 COBRAR: golpe completo y tu Impulso se vuelve daño';
+        paintHud();
+      }));
     root.querySelector('[data-bk-berserk-btn]')?.addEventListener('click', () => {
       const ev = activateBerserkerMode(match, Date.now());
       if (!ev) return;
@@ -1032,6 +1112,10 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       if (ev.kind === 'sudden-death') {
         explain = '⚡ Empate: primera respuesta correcta gana';
         startPairs(); needRender = true;
+      }
+      if (ev.kind === 'ahora') {
+        explain = '⚡ ¡AHORA! Está expuesto: acierta YA y contraatacas ×1,4';
+        tone(1180, 0.12, 'sine', 0.16, 1560);
       }
       if (ev.kind === 'rival-heal') explain = `❤️ El rival se curó +${ev.healed}.`;
       if (ev.kind === 'rival-write') {
@@ -1106,7 +1190,8 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       winner: match.winner, cooldowns: { ...match.cooldowns },
       playerHp: Math.ceil(match.battle.player.hp),
       rivalHp: Math.ceil(match.battle.rival.hp),
-      berserk: { ...match.battle.berserk },
+      berserk: { ...match.battle.berserk }, impulso: match.impulso,
+      stance: match.stance, ahora: ahoraActive(match),
       writing: writing ? { phase: writing.phase,
         options: writing.options.map((w) => w.es),
         word: writing.word?.es ?? null, ability: writing.ability,
