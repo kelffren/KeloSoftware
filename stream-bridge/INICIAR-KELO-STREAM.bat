@@ -10,7 +10,7 @@ echo.
 rem --- Node: se instala solo si falta (winget) ---
 where node >nul 2>nul
 if errorlevel 1 (
-  echo Primera vez: instalando Node (motor del puente)...
+  echo Primera vez: instalando Node, el motor del puente...
   winget install -e --id OpenJS.NodeJS.LTS --silent --accept-source-agreements --accept-package-agreements
   set "PATH=%ProgramFiles%\nodejs;%PATH%"
 )
