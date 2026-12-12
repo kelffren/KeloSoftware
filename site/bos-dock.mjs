@@ -1,6 +1,5 @@
-// KELO Business OS — la misma barra crema del inicio, en todo el teléfono.
-// Los botones reales siguen en el DOM (roles, Menú, data-view). Esta barra
-// los muestra todos a la vez y los pulsa. Sin rueda: se usa al primer toque.
+// La rueda conserva los permisos y las acciones de los botones de Business.
+import {mountNavigationWheel} from './academy/navigation-wheel.mjs';
 const QUICK = '#workspace > .kelo-shell-nav .kelo-nav-quick';
 const PHONE = '(max-width: 999px)';
 
@@ -14,7 +13,7 @@ const GLYPH = {
 };
 
 let root = null;
-let eye = null;
+let wheel = null;
 let mountedKey = '';
 
 function quickButtons() {
@@ -81,12 +80,12 @@ function syncMenu() {
 
 function paintActive() {
   if (!root) return;
-  const id = currentId(quickButtons());
-  for (const tab of root.querySelectorAll('.bos-tab')) {
-    const on = tab.dataset.bosId === id;
-    tab.classList.toggle('is-on', on);
-    tab.setAttribute('aria-current', on ? 'page' : 'false');
-  }
+  const toggle = document.getElementById('workspaceMenu');
+  const expanded = toggle?.getAttribute('aria-expanded') === 'true';
+  const id = expanded ? 'workspaceMenu' : currentId(quickButtons());
+  if (wheel.getActive() !== id) wheel.setActive(id, {animate:true, silent:true});
+  root.querySelector('[data-knw-item="workspaceMenu"]')?.setAttribute('aria-expanded', String(expanded));
+  for (const dot of root.querySelectorAll('.bos-dots i')) dot.classList.toggle('active', dot.dataset.id === id);
   syncMenu();
 }
 
@@ -104,8 +103,8 @@ function bindViewport() {
 }
 
 function destroy() {
-  eye?.disconnect();
-  eye = null;
+  wheel?.destroy();
+  wheel = null;
   root?.remove();
   root = null;
   mountedKey = '';
@@ -133,25 +132,29 @@ function mount() {
   root.className = 'bos-dock';
   root.dataset.menu = 'closed';
   root.setAttribute('aria-label', 'Business OS');
-  const row = document.createElement('div');
-  row.className = 'bos-dock-row';
-  for (const button of buttons) {
-    const tab = document.createElement('button');
-    tab.type = 'button';
-    tab.className = 'bos-tab';
-    tab.dataset.bosId = itemId(button);
-    const label = document.createElement('span');
-    label.textContent = labelOf(button);
-    tab.append(iconFor(button), label);
-    tab.addEventListener('click', () => button.click());
-    row.append(tab);
-  }
-  root.append(row);
   document.body.append(root);
   mountedKey = key;
-  eye = new MutationObserver(() => paintActive());
-  const quick = document.querySelector(QUICK);
-  if (quick) eye.observe(quick, { attributes: true, attributeFilter: ['hidden', 'aria-current', 'aria-expanded'], subtree: true });
+  const items = buttons.map(button => ({id:itemId(button), label:labelOf(button), button}));
+  const activate = id => items.find(item => item.id === id)?.button.click();
+  wheel = mountNavigationWheel(root, {
+    items, initialId:currentId(buttons), renderIcon:item=>iconFor(item.button),
+    onSelect:activate, onReselect:id=>{ if (id === 'workspaceMenu') activate(id); }
+  });
+  // Los clics de teclado y lector de pantalla no generan eventos de puntero.
+  root.addEventListener('click', event=>{
+    const tab = event.target.closest('[data-knw-item]');
+    if (event.detail === 0 && tab) activate(tab.dataset.knwItem);
+  });
+  const dots = document.createElement('div');
+  dots.className = 'bos-dots';
+  dots.setAttribute('aria-hidden','true');
+  for (const {id} of items) {
+    const dot = document.createElement('i');
+    dot.dataset.id = id;
+    dots.append(dot);
+  }
+  root.append(dots);
+  root.querySelector('[data-knw-item="workspaceMenu"]')?.setAttribute('aria-controls','workspaceMore');
   paintActive();
   bindViewport();
 }

@@ -1,0 +1,33 @@
+{
+  "task": "20261212-codex-dock-d19a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/dock-d19a",
+  "base": "28661a2bdf1eb22aebff2269a2849341a6175060",
+  "type": "UPDATE",
+  "summary": "Rueda compartida de Business adaptada a crema y azul, con puntos y botones según permisos. Pruebas Chromium 320, 390, 430.",
+  "next": "Publicar y contrastar Pages",
+  "blockers": [],
+  "paths": [
+    "docs/agent-ledger/entries/20261212-codex-dock-d19a/0001.json",
+    "docs/evidence/business-wheel-390.png",
+    "site/bos-dock.css",
+    "site/bos-dock.mjs",
+    "site/core/navigation.js",
+    "site/dashboard/dashboard.css",
+    "site/index.html",
+    "tests/business-wheel.cjs"
+  ],
+  "changes": [
+    "Rueda compartida de Business adaptada a crema y azul, con puntos y botones según permisos. Pruebas Chromium 320, 390, 430. 7302113581ad4ccc09643095543a2ba21be85f7f"
+  ],
+  "tests": [],
+  "related": [
+    "20261212-codex-menu-b92e/0004"
+  ],
+  "undone": [],
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-12T15:55:00.622Z",
+  "previous": "2677afbe71dd274cfe21435b7988e684b0e2e39bd861c33ac80768ece7255e67"
+}

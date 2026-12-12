@@ -1,4 +1,3 @@
-/* Misma barra que Inicio: pastilla crema, azul al toque, todo visible. */
 nav.bos-dock {
   position: fixed;
   z-index: 80;
@@ -6,8 +5,6 @@ nav.bos-dock {
   right: 10px;
   bottom: calc(8px + env(safe-area-inset-bottom));
   width: auto;
-  margin: 0;
-  padding: 8px 6px 10px;
   color: #3a3f4a;
   background: linear-gradient(180deg, #faf6f0 0%, #f6f1ea 55%, #f0e8dc 100%);
   border: 1px solid rgba(212, 186, 152, .45);
@@ -17,82 +14,42 @@ nav.bos-dock {
     inset 0 -5px 8px rgba(160, 115, 60, .10),
     0 8px 22px rgba(120, 85, 35, .16);
   font-family: Inter, system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  --ac-mint:#0b4fe0;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  overflow:hidden;
+  box-sizing:border-box;
+  max-width:480px;
+  margin-inline:auto;
+  padding:0 0 7px;
 }
-
-nav.bos-dock .bos-dock-row {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  align-items: stretch;
+.bos-dock .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+nav.bos-dock .knw-viewport {height:66px;perspective:450px}
+nav.bos-dock .knw-lens {
+  top:5px;bottom:5px;
+  background:linear-gradient(#fffefa,#fffbf5);
+  border-radius:17px;
+  width:min(126px,33%);
+  box-shadow:inset 0 0 0 1px #e8ddcf,0 3px 7px #77522e1c;
+  animation:none;
 }
-
-nav.bos-dock .bos-tab {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-width: 0;
-  min-height: 52px;
-  margin: 0;
-  padding: 4px 2px 8px;
-  border: 0;
-  border-radius: 16px;
-  background: transparent;
-  box-shadow: none;
-  color: #3a3f4a;
-  font: 500 12px/1.15 Inter, system-ui, sans-serif;
-  letter-spacing: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-nav.bos-dock .bos-tab span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-nav.bos-dock .bos-ico {
-  width: 24px;
-  height: 24px;
-  display: block;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-nav.bos-dock .bos-tab.is-on {
-  color: #0b4fe0;
-  font-weight: 650;
-}
-
-nav.bos-dock .bos-tab.is-on .bos-home {
-  fill: currentColor;
-  stroke: currentColor;
-}
-
-nav.bos-dock .bos-tab.is-on::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 2px;
-  width: 28px;
-  height: 3px;
-  border-radius: 3px;
-  background: #0b4fe0;
-  transform: translateX(-50%);
-}
-
-nav.bos-dock .bos-tab:active {
-  transform: scale(.97);
-}
-
+nav.bos-dock.knw .knw-item:is(:hover,:active,:focus) {background:transparent!important;box-shadow:none;color:#154eb4!important}
+nav.bos-dock .knw-item {color:#161f34;font:600 13px/1.1 Inter,system-ui,sans-serif;padding:3px;gap:2px}
+nav.bos-dock .knw-item.is-center {color:#0b4fe0;font-weight:700;font-size:14px}
+nav.bos-dock .knw-item .knw-ico {filter:none;height:23px}
+nav.bos-dock .knw-item .knw-label {text-shadow:none}
+.bos-dock .bos-ico {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bos-dock .is-center .bos-home {fill:currentColor}
+.bos-dots {display:flex;gap:5px;justify-content:center}
+.bos-dots i {background:#aaa49d;width:5px;height:5px;border-radius:4px}
+.bos-dots .active {width:17px;background:#0b4fe0}
+@media(prefers-reduced-motion:no-preference){.bos-dots i{transition:width .18s,background .18s}}
+@media(max-width:355px){nav.bos-dock .knw-viewport{perspective:650px}nav.bos-dock .knw-item{font-size:12px}}
+body.bos-dock-on #kdNav {display:none!important}
+body.bos-dock-on .kdash .screen {padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.bos-dock-on:has(#homeView:not([hidden])) .kdash {overflow-y:auto}
+body.bos-dock-on:has(#homeView:not([hidden])) .kdash .screen {height:max-content;min-height:100%;box-sizing:border-box}
 body.bos-dock-keyboard nav.bos-dock {
   visibility: hidden !important;
   pointer-events: none !important;
@@ -124,7 +81,7 @@ body.bos-dock-keyboard nav.bos-dock {
 
   body.bos-dock-on #workspace .kelo-shell-nav .kelo-nav-more {
     z-index: 90 !important;
-    bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    bottom: calc(100px + env(safe-area-inset-bottom)) !important;
   }
 
   body.bos-dock-on:has(#workspace:not([hidden])) main {
@@ -136,16 +93,4 @@ body.bos-dock-keyboard nav.bos-dock {
   body.bos-dock-on:has(#workspace:not([hidden])) .kp-dock {
     bottom: calc(108px + var(--kh-safe-bottom, env(safe-area-inset-bottom))) !important;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  nav.bos-dock .bos-tab { transition: none; }
-}
-
-@media (prefers-contrast: more) {
-  nav.bos-dock {
-    background: #fff;
-    border-color: #0b4fe0;
-  }
-  nav.bos-dock .bos-tab.is-on { color: #042e86; }
 }

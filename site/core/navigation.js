@@ -26,12 +26,13 @@ export function createNavigation({getElement,getButtons,isAdmin,onHome,onCRM,onC
   toggle.onclick=()=>setMenu(toggle.getAttribute('aria-expanded')!=='true');
   // The dashboard delegates to toggle.click(). Its original click also reaches document.
   doc?.addEventListener('click',e=>{
-   if(toggle.getAttribute('aria-expanded')==='true'&&!e.target.closest('#workspaceMenu,#workspaceMore,#kdNav [data-act="menu"]'))setMenu(false);
+   if(toggle.getAttribute('aria-expanded')==='true'&&!e.target.closest('#workspaceMenu,#workspaceMore,nav.bos-dock,#kdNav [data-act="menu"]'))setMenu(false);
   });
   doc?.addEventListener('keydown',e=>{
    if(e.key!=='Escape'||toggle.getAttribute('aria-expanded')!=='true')return;
    setMenu(false);
-   (proxy?.getClientRects().length?proxy:toggle).focus();
+   const dock=doc.querySelector('nav.bos-dock .is-center');
+   (dock||(proxy?.getClientRects().length?proxy:toggle)).focus();
   });
  }
  return {show,applyRole,bind};

@@ -4,14 +4,10 @@
    Guía: README.md de esta carpeta. */
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400..800&display=swap');
 
-/* Inicio visible: la cabecera global y el dock se retiran (el dashboard
-   trae los suyos); el panel de cuenta y el menú siguen vivos como overlay. */
+/* Inicio visible: la cabecera global se retira; el panel de cuenta y el menú siguen vivos como overlay. */
 body:has(#workspace:not([hidden])):has(#homeView:not([hidden]))>header{position:absolute;top:0;left:0;right:0;height:0;padding:0;background:none;box-shadow:none;z-index:70}
 body:has(#workspace:not([hidden])):has(#homeView:not([hidden]))>header .brand,
 body:has(#workspace:not([hidden])):has(#homeView:not([hidden]))>header .kh-actions{display:none!important}
-body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) nav.bos-dock,
-body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) .bos-dock-dots,
-body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) .bos-dock-hint,
 body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #workspace>.kelo-shell-nav .kelo-nav-quick{display:none!important}
 body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) main{padding:0!important;max-width:none!important}
 body:has(#workspace:not([hidden])):has(#homeView:not([hidden])){background:#e9dcc8;margin:0;overflow:hidden;height:100dvh}
