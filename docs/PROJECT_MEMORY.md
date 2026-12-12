@@ -219,3 +219,12 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 
 ## 2026-12-12 — Curso sin módulos viejos (Muse)
 - Orden del fundador 16:29 ET («Quítalos de Curso del todo»), autorización expresa 16:36 ET tras aviso de seguridad: la lista vieja por módulos («Profundiza · las lecciones de siempre»: Módulo 1 Primer contacto, 2 Presentarte, 3 Moverte y comprar…) sale de la pantalla Curso de «Inglés para Ganar Más»; duplicaba «Tu ruta» de 30 días con otros nombres. Solo se quita el render en `ganar-mas-ui.mjs`; el modelo MODULES y el progreso quedan vivos. Cache bust `curso-sin-modulos-1`. Ledger `20261212-muse-curso-sin-modulos-01`.
+
+## 2026-12-12 — Árbol de Palabras integrado en KELO Academy (Muse)
+- Orden del fundador tras aprobar la muestra jugable: «Me gusta, intégralo en KELO».
+- Página nueva `site/arbol-palabras/index.html`: mapa de mármol antiguo explorable (arrastrar/pellizcar/rueda), placa «ÁRBOL DE PALABRAS» con brújula, clúster inicial como su foto (HELLO centro masterizada, HI/HOW/ARE/YOU encendidas, GOOD 68 %, MY en proceso; FRIEND/MORNING/NIGHT/FINE/THANKS/NAME/IS en piedra con candado), vista completa de las 721 sin textos, última palabra, ficha al tocar (significado, pronunciación, maestría %, aciertos, conexiones) y Practicar en la misma pantalla: acertar ilumina, sube maestría y enciende surcos con vecinas (intensidad según maestría de ambos extremos, oro líquido si ambas masterizadas, onda si une dos grupos, partículas doradas).
+- Datos reales reutilizados sin duplicar: `site/kelo-audio/words-data.js` (721 NGSL-Spoken 1.2, Browne & Culligan, CC BY-SA 4.0; atribución en Opciones). La raíz de saludos de la foto (HELLO/HI/ARE/MY/THANKS/IS, fuera del conteo oficial) sostiene el árbol: 727 nodos, meta 721.
+- Progreso en localStorage `kelo-arbol-v1`; lee las conquistadas de Word Rush (`kelo-word-rush` done[]) y las enciende sin pisar maestría. API para lecciones/Time Rush/PvP: `window.KeloArbol.registrarAcierto(palabra)` / `registrarFallo(palabra)`.
+- Entrada visible «🌳 Árbol de Palabras» en el grupo Práctica de Academy (`site/academy/explore.mjs`, una fila aditiva; curso «Inglés para Ganar Más» intacto). Flecha atrás vuelve a Academy.
+- QA determinista PASS: sintaxis, 721 cargadas, clúster, GOOD 68→86 al practicar, THANKS se enciende, persistencia y recarga.
+- Revertir: revertir este PR (borra la página y la fila de entrada; el progreso local queda huérfano e inofensivo).

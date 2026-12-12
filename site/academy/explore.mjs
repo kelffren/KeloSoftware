@@ -106,6 +106,7 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMin
     onTok&&insetRow({title:'Frases en video',sub:'Cinco clases cortas',iconName:'play',onClick:onTok}),
     onLingo&&insetRow({title:'Repaso oral',sub:resume?resume.subtitle+' · '+resume.percent+'%':'El camino de hoy, en voz',iconName:'messages-square',onClick:onLingo}),
     onWords&&insetRow({title:'Palabras',sub:wordRushLine(),iconName:'languages',onClick:onWords}),
+     insetRow({title:'🌳 Árbol de Palabras',sub:'Tu mapa de oro: ilumina las 721 palabras',iconName:'languages',href:'../arbol-palabras/'}),
     insetRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',iconName:'book-open',href:'./ciudadania/'}),
   ].filter(Boolean);
   page.append(group('Práctica','Para fijar lo que viste en clase.',inset(now)));

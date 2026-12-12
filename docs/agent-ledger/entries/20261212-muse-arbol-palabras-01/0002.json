@@ -1,0 +1,35 @@
+{
+  "task": "20261212-muse-arbol-palabras-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/arbol-palabras-01",
+  "base": "42f7da42c35e7bc806c56e0cf61a5564765e06bb",
+  "summary": "Árbol de Palabras vivo: mapa de mármol con las 721 reales, clúster de la foto, practicar que ilumina y conecta, progreso persistente, entrada 🌳 en Práctica de Academy",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/explore.mjs",
+    "site/arbol-palabras/index.html",
+    "docs/agent-ledger/entries/20261212-muse-arbol-palabras-01/"
+  ],
+  "changes": [
+    "site/arbol-palabras/index.html (nuevo)",
+    "site/academy/explore.mjs: +1 fila de entrada en Práctica",
+    "docs/PROJECT_MEMORY.md: registro"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node qa.mjs (stub DOM + words-data.js real)",
+      "result": "PASS",
+      "evidence": "721 oficiales, 727 nodos, clúster GOOD 68, Word Rush done[] enciende, GOOD 68→86, THANKS enciende, persistencia y recarga"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador lo prueba en iPhone desde Academy → Práctica → 🌳 Árbol de Palabras",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-12T23:06:35.000Z",
+  "previous": "e03343c8cf55fcf1473d90926f0efb697c9946a08ff88f5439be1999dc296bc8"
+}

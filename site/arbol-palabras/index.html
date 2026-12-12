@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#e8ddc9">
+<title>Árbol de Palabras · KELO Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--oro:#f5b81e;--oro2:#ffe9a8;--bronce:#4a2f14;--piedra:#e8ddc9;--tinta:#3d2c17}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9cbae;font-family:"Cormorant Garamond",Georgia,serif;color:var(--tinta)}
+#lienzo{position:fixed;inset:0;touch-action:none;display:block}
+/* greca griega arriba y abajo */
+.greca{position:fixed;left:0;right:0;height:14px;z-index:5;pointer-events:none;opacity:.55;
+ background:repeating-linear-gradient(90deg,#8a6a35 0 3px,transparent 3px 9px,#8a6a35 9px 12px,transparent 12px 18px),
+ repeating-linear-gradient(0deg,#8a6a35 0 2px,transparent 2px 12px)}
+.greca.arriba{top:0}.greca.abajo{bottom:0}
+/* placa superior como la foto */
+#placa{position:fixed;top:calc(16px + env(safe-area-inset-top));left:10px;right:10px;z-index:6;display:flex;align-items:center;gap:8px;
+ background:linear-gradient(180deg,#f2e8d2,#ddd0b2 55%,#c9b78f);
+ border:2px solid #9a7c46;border-radius:10px;box-shadow:0 3px 10px rgba(74,47,20,.35),inset 0 1px 0 #fff8e6;padding:7px 10px}
+#placa h1{flex:1;margin:0;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.14em;font-size:clamp(15px,4.6vw,24px);color:#43331a;text-shadow:0 1px 0 #fff6dd}
+.boton-piedra{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:2px solid #9a7c46;cursor:pointer;
+ background:radial-gradient(circle at 35% 30%,#f7efdb,#d8c8a4 70%,#b39a68);color:#43331a;font-size:20px;line-height:1;
+ box-shadow:0 2px 6px rgba(74,47,20,.4),inset 0 1px 0 #fff8e6;display:grid;place-items:center;text-decoration:none}
+.boton-piedra:active{transform:scale(.94)}
+#brujula{background:radial-gradient(circle at 35% 30%,#6b4a1c,#3a270e 75%);color:var(--oro2);border-color:#c99b3f;font-size:22px}
+#contador{position:fixed;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;
+ background:rgba(58,39,14,.82);color:var(--oro2);border:1px solid #c99b3f;border-radius:999px;padding:3px 14px;font-size:16px;font-weight:600;letter-spacing:.03em}
+/* botones flotantes */
+#acciones{position:fixed;right:10px;top:calc(118px + env(safe-area-inset-top));z-index:6;display:flex;flex-direction:column;gap:8px}
+.accion{border:1.5px solid #9a7c46;border-radius:999px;padding:8px 14px;cursor:pointer;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:12px;letter-spacing:.06em;
+ background:linear-gradient(180deg,#f2e8d2,#d8c8a4);color:#43331a;box-shadow:0 2px 8px rgba(74,47,20,.35)}
+.accion:active{transform:scale(.96)}
+/* panel inferior bronce como la foto */
+#ficha{position:fixed;left:8px;right:8px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:12px;
+ background:linear-gradient(180deg,#5a3d18,#3a270e 60%,#2c1d09);border:2px solid #c99b3f;border-radius:14px;
+ box-shadow:0 6px 22px rgba(40,25,5,.55),inset 0 1px 0 rgba(255,233,168,.5);padding:12px 14px;color:#f7ead0}
+#ficha .laurel{color:#c99b3f;font-size:22px;writing-mode:vertical-rl;letter-spacing:2px;opacity:.9}
+#altavoz{width:48px;height:48px;flex:0 0 48px;border-radius:50%;border:1.5px solid #c99b3f;cursor:pointer;font-size:22px;
+ background:radial-gradient(circle at 35% 30%,#7a551f,#3a270e 78%);color:var(--oro2)}
+#ficha .datos{flex:1;min-width:0}
+#f-palabra{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:clamp(22px,7vw,32px);letter-spacing:.08em;color:#fff3d6;line-height:1}
+#f-significado{font-size:19px;font-style:italic;color:#ecd9ac;line-height:1.15}
+#f-detalle{font-size:15.5px;color:#d9c48d;line-height:1.2}
+#f-maestria-fila{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:16px}
+#barra{flex:1;height:10px;border-radius:99px;background:#241605;border:1px solid #8a6a35;overflow:hidden}
+#barra i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#c98a12,var(--oro),var(--oro2));box-shadow:0 0 10px var(--oro);transition:width .7s ease}
+#practicar{flex:0 0 auto;border:2px solid #ffe9a8;border-radius:10px;cursor:pointer;padding:14px 18px;
+ font-family:Cinzel,Georgia,serif;font-weight:900;font-size:17px;letter-spacing:.04em;color:#4a2f05;
+ background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);box-shadow:0 3px 12px rgba(245,184,30,.55),inset 0 1px 0 #fffbe9}
+#practicar:active{transform:scale(.96)}
+/* hojas: practicar y opciones */
+.hoja{position:fixed;inset:0;z-index:9;display:none;align-items:flex-end;background:rgba(40,26,8,.45)}
+.hoja.abierta{display:flex}
+.hoja .caja{width:100%;max-height:88dvh;overflow:auto;background:linear-gradient(180deg,#f4ead3,#e2d3ae);border-top:3px solid #c99b3f;
+ border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(40,25,5,.5)}
+.hoja h2{margin:0 0 4px;font-family:Cinzel,Georgia,serif;letter-spacing:.1em;font-size:20px;color:#43331a}
+.hoja p{margin:6px 0;font-size:18px;line-height:1.3}
+.opcion{display:block;width:100%;text-align:left;margin:10px 0;padding:15px 16px;border-radius:12px;cursor:pointer;
+ border:2px solid #9a7c46;background:linear-gradient(180deg,#fbf4df,#e8dab6);font-family:inherit;font-size:20px;font-weight:600;color:#43331a}
+.opcion.bien{border-color:#b97f06;background:linear-gradient(180deg,#ffe9a8,#f5c33c);box-shadow:0 0 16px rgba(245,184,30,.8)}
+.opcion.mal{opacity:.45;text-decoration:line-through}
+#reto-explica{min-height:28px;font-size:19px;font-weight:600}
+.cerrar{margin-top:8px;width:100%;padding:13px;border-radius:12px;border:2px solid #9a7c46;cursor:pointer;
+ background:linear-gradient(180deg,#5a3d18,#3a270e);color:var(--oro2);font-family:Cinzel,Georgia,serif;font-weight:700;font-size:15px;letter-spacing:.06em}
+#aviso{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:8;
+ background:rgba(58,39,14,.92);color:var(--oro2);border:1px solid var(--oro);border-radius:999px;padding:8px 18px;font-size:17px;font-weight:600;
+ opacity:0;pointer-events:none;transition:.35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#aviso.ver{opacity:1;transform:translateX(-50%)}
+@media (max-width:380px){#ficha .laurel{display:none}#practicar{padding:12px 12px;font-size:15px}}
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Mapa del Árbol de Palabras. Arrastra para moverte, pellizca para acercar, toca una palabra para ver su maestría."></canvas>
+<div class="greca arriba"></div><div class="greca abajo"></div>
+<header id="placa">
+  <a class="boton-piedra" href="../academy/" aria-label="Volver a KELO Academy">‹</a>
+  <h1>ÁRBOL DE PALABRAS</h1>
+  <button class="boton-piedra" id="brujula" aria-label="Brújula: volver a la raíz del árbol">✦</button>
+</header>
+<div id="contador">Cargando tu árbol…</div>
+<div id="acciones">
+  <button class="accion" id="vista-completa">Vista completa</button>
+  <button class="accion" id="ultima">Última palabra</button>
+  <button class="accion" id="opciones">Opciones</button>
+</div>
+<section id="ficha" aria-live="polite">
+  <span class="laurel">❦</span>
+  <button id="altavoz" aria-label="Escuchar la palabra en inglés">🔊</button>
+  <div class="datos">
+    <div id="f-palabra">GOOD</div>
+    <div id="f-significado">Bueno</div>
+    <div id="f-detalle"></div>
+    <div id="f-maestria-fila"><span id="f-maestria">Maestría 68&nbsp;%</span><span id="barra"><i></i></span></div>
+  </div>
+  <button id="practicar">Practicar</button>
+</section>
+<div class="hoja" id="hoja-reto" role="dialog" aria-modal="true" aria-labelledby="reto-titulo">
+  <div class="caja">
+    <h2 id="reto-titulo">Practicar</h2>
+    <p id="reto-pregunta"></p>
+    <div id="reto-opciones"></div>
+    <p id="reto-explica"></p>
+    <button class="cerrar" id="reto-cerrar">Volver al árbol</button>
+  </div>
+</div>
+<div class="hoja" id="hoja-opciones" role="dialog" aria-modal="true" aria-labelledby="op-titulo">
+  <div class="caja">
+    <h2 id="op-titulo">Opciones</h2>
+    <p>Tu árbol se ilumina con lo que aprendes: practica aquí, en Word Rush, en tus lecciones y en batalla, y cada palabra acertada enciende su piedra y los surcos con sus vecinas.</p>
+    <button class="opcion" id="op-cero">Empezar de cero (apagar todo el árbol)</button>
+    <button class="opcion" id="op-muestra">Restaurar muestra (como la foto)</button>
+    <p style="font-size:15px;opacity:.8">La raíz de saludos (HELLO, HI, ARE, MY, THANKS, IS) sostiene el árbol. Alrededor viven las 721 palabras oficiales NGSL-Spoken 1.2 de Browne &amp; Culligan (2017), CC BY-SA 4.0, adaptadas para KELO. Tu progreso se guarda en este navegador.</p>
+    <button class="cerrar" id="op-cerrar">Cerrar</button>
+  </div>
+</div>
+<div id="aviso" role="status"></div>
+<script src="../kelo-audio/words-data.js"></script>
+<script>
+'use strict';
+/* ÁRBOL DE PALABRAS · KELO Academy
+   Integración con el resto de KELO: cualquier lección, Time Rush o PvP puede
+   encender una palabra llamando  window.KeloArbol.registrarAcierto('good')
+   (y registrarFallo('good')). Además se leen las palabras ya conquistadas en
+   Word Rush (localStorage 'kelo-word-rush', done[]) sin tocar ese progreso. */
+const $=s=>document.querySelector(s);
+const lienzo=$('#lienzo'),ctx=lienzo.getContext('2d');
+const CLAVE='kelo-arbol-v1';
+const OFICIALES=(window.KELO_WORDS||[]).slice().sort((a,b)=>a.rank-b.rank);
+/* Raíz de saludos de la foto (no forma parte del conteo oficial de 721) */
+const RAIZ=[
+ {word:'hello',meaning:'hola',phonetic:'jelóu',x:0,y:120,r:80},
+ {word:'hi',meaning:'hola (de confianza)',phonetic:'jai',x:-310,y:200,r:55},
+ {word:'how',x:-235,y:-95,r:59},{word:'are',meaning:'eres, estás, son',phonetic:'ar',x:-365,y:-305,r:57},
+ {word:'you',x:-175,y:-475,r:57},{word:'good',x:255,y:-165,r:63},
+ {word:'my',meaning:'mi, mis',phonetic:'mai',x:335,y:155,r:51},
+ {word:'friend',x:-525,y:-35,r:59},{word:'morning',x:185,y:-525,r:61},
+ {word:'night',x:525,y:-385,r:59},{word:'fine',x:565,y:-90,r:57},
+ {word:'thanks',meaning:'gracias',phonetic:'zanks',x:565,y:185,r:61},
+ {word:'name',x:185,y:435,r:59},{word:'is',meaning:'es, está',phonetic:'is',x:475,y:405,r:53}];
+const SEMILLA={hello:100,hi:85,how:90,are:88,you:92,good:68,my:45};
+/* --- nodos: raíz fija + 721 oficiales en espiral dorada por frecuencia --- */
+const porPalabra=new Map(OFICIALES.map(w=>[w.word.toLowerCase(),w]));
+const nodos=[],indice=new Map();
+function anade(datos,oficial){const n=Object.assign({oficial:!!oficial,p:0,a:0,i:0},datos);
+  n.clave=n.word.toLowerCase();indice.set(n.clave,nodos.length);nodos.push(n);return n}
+for(const r of RAIZ){const o=porPalabra.get(r.word);
+  anade(Object.assign({},o||{},r,{meaning:r.meaning||(o&&o.meaning)||'',phonetic:r.phonetic||(o&&o.phonetic)||''}),!!o)}
+const enRaiz=new Set(RAIZ.map(r=>r.word));
+let k=0;
+for(const w of OFICIALES){if(enRaiz.has(w.word.toLowerCase()))continue;
+  const ang=k*2.399963,rad=64*Math.sqrt(k+66);
+  anade(Object.assign({},w,{x:Math.cos(ang)*rad,y:Math.sin(ang)*rad*0.92,r:35}),true);k++}
+/* --- conexiones: surcos fijos del clúster + vecinas más cercanas --- */
+const aristas=[],vecinas=nodos.map(()=>[]);
+function conecta(a,b){const i=indice.get(a),j=indice.get(b);if(i==null||j==null||i===j)return;
+  if(vecinas[i].includes(j))return;aristas.push([i,j]);vecinas[i].push(j);vecinas[j].push(i)}
+[['hello','hi'],['hello','how'],['how','are'],['are','you'],['hello','good'],['hello','my'],
+ ['good','morning'],['morning','night'],['good','fine'],['fine','thanks'],['my','name'],
+ ['name','is'],['how','friend'],['thanks','is'],['you','morning']].forEach(([a,b])=>conecta(a,b));
+for(let i=0;i<nodos.length;i++){const cerca=[[1e18,-1],[1e18,-1],[1e18,-1]];
+  for(let j=0;j<nodos.length;j++){if(i===j)continue;
+    const dx=nodos[i].x-nodos[j].x,dy=nodos[i].y-nodos[j].y,d=dx*dx+dy*dy;
+    if(d<cerca[2][0]){cerca[2]=[d,j];cerca.sort((p,q)=>p[0]-q[0])}}
+  for(const[,j]of cerca)conecta(nodos[i].clave,nodos[j].clave)}
+/* --- estado persistente --- */
+let ultima='good';
+function guarda(){try{const m={};for(const n of nodos)if(n.p>0||n.a||n.i)m[n.clave]={p:n.p,a:n.a,i:n.i};
+  localStorage.setItem(CLAVE,JSON.stringify({m,ultima}))}catch(e){}}
+function siembra(){for(const n of nodos){n.p=SEMILLA[n.clave]||0;n.a=n.p?Math.round(n.p/12):0;n.i=n.p?1:0}ultima='good'}
+function carga(){let guardado=null;try{guardado=JSON.parse(localStorage.getItem(CLAVE)||'null')}catch(e){}
+  if(guardado&&guardado.m){for(const n of nodos){const g=guardado.m[n.clave];if(g){n.p=g.p|0;n.a=g.a|0;n.i=g.i|0}}
+    ultima=guardado.ultima||'good'}
+  else{siembra()}
+  /* Word Rush ya conquistadas: se encienden sin bajar nunca la maestría */
+  try{const wr=JSON.parse(localStorage.getItem('kelo-word-rush')||'{}');
+    for(const slug of (wr.done||[])){const i=indice.get(String(slug).toLowerCase());
+      if(i!=null&&nodos[i].p<60){nodos[i].p=60;nodos[i].a=Math.max(nodos[i].a,4)}}}catch(e){}
+  guarda()}
+/* --- cámara --- */
+const cam={x:0,y:-40,z:0.5},destino=null;let animCam=null;
+let W=0,H=0,DPR=1;
+function ajusta(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  lienzo.width=W*DPR;lienzo.height=H*DPR;lienzo.style.width=W+'px';lienzo.style.height=H+'px'}
+addEventListener('resize',ajusta);ajusta();
+function aPantalla(n){return[(n.x-cam.x)*cam.z+W/2,(n.y-cam.y)*cam.z+H/2]}
+function vuelaA(x,y,z){animCam={x0:cam.x,y0:cam.y,z0:cam.z,x1:x,y1:y,z1:z,t:0}}
+function vistaRaiz(){vuelaA(0,-40,Math.min(W/1280,H/1420))}
+function vistaCompleta(){vuelaA(0,0,Math.min(W,H)/3950)}
+cam.z=Math.min(W/1280,H/1420);
+/* --- textura de mármol generada una vez --- */
+const marmol=document.createElement('canvas');marmol.width=marmol.height=512;
+(function(){const c=marmol.getContext('2d');c.fillStyle='#e3d5b8';c.fillRect(0,0,512,512);
+ let s=42;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};
+ for(let i=0;i<2600;i++){c.fillStyle=`rgba(${150+rnd()*70|0},${125+rnd()*55|0},${85+rnd()*40|0},${.05+rnd()*.08})`;
+   c.fillRect(rnd()*512,rnd()*512,1+rnd()*2.4,1+rnd()*2.4)}
+ for(let v=0;v<26;v++){c.strokeStyle=`rgba(140,112,72,${.10+rnd()*.16})`;c.lineWidth=.7+rnd()*1.8;
+   c.beginPath();let x=rnd()*512,y=rnd()*512;c.moveTo(x,y);
+   for(let t=0;t<5;t++){x+=(rnd()-.5)*260;y+=(rnd()-.5)*260;c.quadraticCurveTo(x+(rnd()-.5)*90,y+(rnd()-.5)*90,x,y)}c.stroke()}
+ for(let v=0;v<10;v++){c.strokeStyle=`rgba(255,250,235,${.12+rnd()*.14})`;c.lineWidth=2+rnd()*5;
+   c.beginPath();let x=rnd()*512,y=rnd()*512;c.moveTo(x,y);
+   x+=(rnd()-.5)*380;y+=(rnd()-.5)*380;c.quadraticCurveTo(x*.6,y*.6,x,y);c.stroke()}})();
+const patron=ctx.createPattern(marmol,'repeat');
+/* ramas y hojas talladas, fijas */
+let s2=7;const rnd2=()=>{s2=(s2*1103515245+12345)%2147483648;return s2/2147483648};
+const hojas=[];for(let i=0;i<340;i++){const a=rnd2()*6.283,r=180+Math.pow(rnd2(),.6)*1750;
+  hojas.push({x:Math.cos(a)*r,y:Math.sin(a)*r*.92,a:rnd2()*6.283,l:16+rnd2()*26})}
+/* partículas y ondas */
+const particulas=[],ondas=[];
+function chispas(n,cantidad){for(let i=0;i<cantidad;i++)particulas.push(
+  {x:n.x,y:n.y,vx:(Math.random()-.5)*2.4,vy:-Math.random()*2.2-.4,vida:1,r:2+Math.random()*3.4})}
+function estadoDe(n){if(!n.p)return'Sin descubrir';
+  const enc=vecinas[indice.get(n.clave)].some(j=>nodos[j].p>0);
+  if(n.p>=100)return'Masterizada ✦';if(n.p>=40)return'En camino de dominio';
+  return enc?'Encendida y conectada':'Encendida, aún sola'}
+/* --- dibujo --- */
+let t0=performance.now();
+function dibuja(ahora){requestAnimationFrame(dibuja);
+  const dt=Math.min(50,ahora-t0);t0=ahora;
+  if(animCam){animCam.t+=dt/750;const t=Math.min(1,animCam.t),e=1-Math.pow(1-t,3);
+    cam.x=animCam.x0+(animCam.x1-animCam.x0)*e;cam.y=animCam.y0+(animCam.y1-animCam.y0)*e;
+    cam.z=animCam.z0+(animCam.z1-animCam.z0)*e;if(t>=1)animCam=null}
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle='#cdbb96';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(W/2,H/2);ctx.scale(cam.z,cam.z);ctx.translate(-cam.x,-cam.y);
+  /* losa de mármol */
+  ctx.beginPath();ctx.ellipse(0,0,2050,1900,0,0,6.284);
+  ctx.save();ctx.clip();
+  ctx.fillStyle=patron;ctx.fillRect(-2100,-1950,4200,3900);
+  const luz=ctx.createRadialGradient(0,-200,200,0,0,2100);
+  luz.addColorStop(0,'rgba(255,246,220,.34)');luz.addColorStop(.7,'rgba(255,246,220,0)');
+  luz.addColorStop(1,'rgba(96,70,36,.30)');ctx.fillStyle=luz;ctx.fillRect(-2100,-1950,4200,3900);
+  /* anillos tallados */
+  ctx.strokeStyle='rgba(122,94,52,.35)';
+  for(const r of[430,760,1120,1500,1860]){ctx.lineWidth=r%2?3:5;ctx.beginPath();
+    ctx.ellipse(0,0,r,r*.925,0,0,6.284);ctx.stroke()}
+  /* tronco y ramas tallados */
+  ctx.strokeStyle='rgba(110,82,46,.5)';ctx.lineCap='round';
+  const rama=(x,y,ang,largo,grosor,nivel)=>{if(!nivel||largo<26)return;
+    const x2=x+Math.cos(ang)*largo,y2=y+Math.sin(ang)*largo;
+    ctx.lineWidth=grosor;ctx.beginPath();ctx.moveTo(x,y);
+    ctx.quadraticCurveTo(x+Math.cos(ang+.25)*largo*.55,y+Math.sin(ang+.25)*largo*.55,x2,y2);ctx.stroke();
+    rama(x2,y2,ang-.42,largo*.74,grosor*.68,nivel-1);rama(x2,y2,ang+.38,largo*.74,grosor*.68,nivel-1)};
+  ctx.lineWidth=64;ctx.beginPath();ctx.moveTo(-30,980);
+  ctx.quadraticCurveTo(50,560,-6,210);ctx.stroke();
+  ctx.lineWidth=40;ctx.beginPath();ctx.moveTo(-16,700);ctx.quadraticCurveTo(-190,520,-300,300);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(4,640);ctx.quadraticCurveTo(210,500,320,300);ctx.stroke();
+  rama(0,190,-1.95,330,26,4);rama(0,190,-1.2,360,26,4);rama(0,190,-.45,320,24,4);
+  /* hojas de olivo talladas */
+  ctx.fillStyle='rgba(122,98,58,.34)';
+  for(const h of hojas){ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.a);
+    ctx.beginPath();ctx.ellipse(h.l/2,0,h.l/2,h.l/6.5,0,0,6.284);ctx.fill();ctx.restore()}
+  ctx.restore();
+  ctx.strokeStyle='rgba(122,94,52,.65)';ctx.lineWidth=7;
+  ctx.beginPath();ctx.ellipse(0,0,2050,1900,0,0,6.284);ctx.stroke();
+  /* surcos */
+  const pulso=.82+.18*Math.sin(ahora/640);
+  const vx0=cam.x-W/2/cam.z-160,vx1=cam.x+W/2/cam.z+160,vy0=cam.y-H/2/cam.z-160,vy1=cam.y+H/2/cam.z+160;
+  const visible=n=>n.x>vx0&&n.x<vx1&&n.y>vy0&&n.y<vy1;
+  for(const[i,j]of aristas){const a=nodos[i],b=nodos[j];
+    if(!visible(a)&&!visible(b))continue;
+    const mx=(a.x+b.x)/2+(b.y-a.y)*.08,my=(a.y+b.y)/2-(b.x-a.x)*.08;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(mx,my,b.x,b.y);
+    if(a.p>0&&b.p>0){const fuerza=Math.min(a.p,b.p)/100;
+      ctx.strokeStyle=`rgba(245,160,20,${(.16+.3*fuerza)*pulso})`;ctx.lineWidth=17+13*fuerza;ctx.stroke();
+      ctx.strokeStyle=`rgba(255,${185+50*fuerza|0},40,${.55+.45*fuerza})`;ctx.lineWidth=5.5+6.5*fuerza;ctx.stroke();
+      ctx.strokeStyle='rgba(255,244,196,.95)';ctx.lineWidth=1.8+2.2*fuerza;ctx.stroke()}
+    else{ctx.strokeStyle='rgba(105,80,45,.42)';ctx.lineWidth=6;ctx.stroke();
+      ctx.strokeStyle='rgba(255,248,226,.4)';ctx.lineWidth=1.6;ctx.stroke()}}
+  /* partículas viajando por surcos encendidos */
+  if(cam.z>0.11){ctx.fillStyle='rgba(255,220,120,.95)';
+    for(let q=0;q<aristas.length;q+=2){const[i,j]=aristas[q],a=nodos[i],b=nodos[j];
+      if(!a.p||!b.p)continue;const t=((ahora/2600)+(q%17)/17)%1;
+      const mx=(a.x+b.x)/2+(b.y-a.y)*.08,my=(a.y+b.y)/2-(b.x-a.x)*.08;
+      const x=(1-t)*(1-t)*a.x+2*(1-t)*t*mx+t*t*b.x,y=(1-t)*(1-t)*a.y+2*(1-t)*t*my+t*t*b.y;
+      ctx.beginPath();ctx.arc(x,y,3.4,0,6.284);ctx.fill()}}
+  /* nodos */
+  const verTexto=cam.z>0.16,alfaTexto=Math.max(0,Math.min(1,(cam.z-.16)/.14));
+  for(const n of nodos){if(!visible(n))continue;const r=n.r;
+    if(n.p>0&&cam.z>0.11){const halo=ctx.createRadialGradient(n.x,n.y,r*.4,n.x,n.y,r*2.05);
+      halo.addColorStop(0,`rgba(255,190,40,${.5*pulso})`);halo.addColorStop(1,'rgba(255,190,40,0)');
+      ctx.fillStyle=halo;ctx.beginPath();ctx.arc(n.x,n.y,r*2.05,0,6.284);ctx.fill()}
+    if(cam.z<=0.16){ctx.fillStyle=n.p>0?'#7a551f':'#d9c8a4'}
+    else{const g=ctx.createRadialGradient(n.x-r*.35,n.y-r*.4,r*.15,n.x,n.y,r);
+      if(n.p>0){g.addColorStop(0,'#8a5c14');g.addColorStop(.62,'#54380c');g.addColorStop(1,'#2e1e05')}
+      else{g.addColorStop(0,'#f1e6cd');g.addColorStop(.7,'#d9c8a4');g.addColorStop(1,'#b39a68')}
+      ctx.fillStyle=g}ctx.beginPath();ctx.arc(n.x,n.y,r,0,6.284);ctx.fill();
+    ctx.lineWidth=n.p>0?5:3.4;ctx.strokeStyle=n.p>0?'#ffbe28':'rgba(122,94,52,.8)';ctx.stroke();
+    if(n.p>0&&n.p<100){ctx.beginPath();ctx.arc(n.x,n.y,r+3.5,-1.571,-1.571+6.283*n.p/100);
+      ctx.strokeStyle='#ffd75e';ctx.lineWidth=6;ctx.stroke();
+      ctx.beginPath();ctx.arc(n.x,n.y,r+3.5,-1.571+6.283*n.p/100,-1.571+6.283);
+      ctx.strokeStyle='rgba(140,150,160,.75)';ctx.lineWidth=6;ctx.stroke()}
+    if(!verTexto){if(n.p>0){ctx.fillStyle='#fff0bc';ctx.beginPath();
+      ctx.arc(n.x,n.y,Math.max(5,r*.24),0,6.284);ctx.fill()}continue}
+    ctx.globalAlpha=alfaTexto;
+    const palabra=n.word.toUpperCase();
+    let tam=Math.min(r*.52,(r*1.72)/(palabra.length*.62));
+    ctx.font=`900 ${tam}px Cinzel,Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle=n.p>0?'#ffe9a8':'#4a3a20';
+    ctx.shadowColor=n.p>0?'rgba(255,170,0,.9)':'rgba(255,250,235,.8)';ctx.shadowBlur=n.p>0?14:2;
+    ctx.fillText(palabra,n.x,n.y-(n.p>=80?r*.16:r*.08));ctx.shadowBlur=0;
+    if(n.p>=80){/* laureles y estrella */
+      ctx.fillStyle='#ffcf4d';ctx.font=`${r*.34}px Georgia,serif`;
+      ctx.fillText('✦',n.x,n.y+r*.42);
+      ctx.strokeStyle='#e8ae2e';ctx.lineWidth=2.6;
+      for(const lado of[-1,1]){ctx.beginPath();
+        ctx.arc(n.x,n.y+r*.1,r*.72,lado<0?2.25:0.15,lado<0?3.55:1.45);ctx.stroke();
+        for(let t=0;t<5;t++){const ang=(lado<0?2.35:0.25)+t*.27;
+          const lx=n.x+Math.cos(ang)*r*.72,ly=n.y+r*.1+Math.sin(ang)*r*.72;
+          ctx.save();ctx.translate(lx,ly);ctx.rotate(ang+1.2);
+          ctx.beginPath();ctx.ellipse(0,0,r*.13,r*.045,0,0,6.284);ctx.fill();ctx.restore()}}}
+    else if(!n.p){ctx.font=`${r*.36}px Georgia,serif`;ctx.fillStyle='rgba(74,58,32,.75)';
+      ctx.fillText('🔒',n.x,n.y+r*.42)}
+    ctx.globalAlpha=1}
+  /* chispas y ondas */
+  for(let i=particulas.length-1;i>=0;i--){const p=particulas[i];
+    p.x+=p.vx;p.y+=p.vy;p.vy-=.012;p.vida-=dt/1300;
+    if(p.vida<=0){particulas.splice(i,1);continue}
+    ctx.fillStyle=`rgba(255,214,90,${p.vida})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.284);ctx.fill()}
+  for(let i=ondas.length-1;i>=0;i--){const o=ondas[i];o.r+=dt*1.5;o.vida-=dt/1600;
+    if(o.vida<=0){ondas.splice(i,1);continue}
+    ctx.strokeStyle=`rgba(255,196,50,${o.vida*.85})`;ctx.lineWidth=9;
+    ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,6.284);ctx.stroke()}
+  ctx.restore()}
+/* --- ficha --- */
+let seleccionada=null;
+function contador(){const enc=nodos.filter(n=>n.p>0).length,mas=nodos.filter(n=>n.p>=100).length;
+  $('#contador').textContent=`✦ ${enc} palabras encendidas · ${mas} masterizadas · meta 721`}
+function muestraFicha(n){seleccionada=n;
+  $('#f-palabra').textContent=n.word.toUpperCase();
+  $('#f-significado').textContent=n.meaning?n.meaning[0].toUpperCase()+n.meaning.slice(1):'';
+  const vs=vecinas[indice.get(n.clave)],enc=vs.filter(j=>nodos[j].p>0).length;
+  $('#f-detalle').textContent=`${estadoDe(n)} · se dice «${n.phonetic||''}» · aciertos ${n.a}/${n.a+n.i} · conexiones ${enc}/${vs.length}`;
+  $('#f-maestria').innerHTML=`Maestría ${n.p}&nbsp;%`;
+  $('#barra i').style.width=n.p+'%';contador()}
+let avisoT=null;
+function avisa(texto){const a=$('#aviso');a.textContent=texto;a.classList.add('ver');
+  clearTimeout(avisoT);avisoT=setTimeout(()=>a.classList.remove('ver'),2600)}
+/* --- encender palabras (práctica propia y API para KELO) --- */
+function componentes(){const visto=new Set(),comp=new Map();let id=0;
+  for(let i=0;i<nodos.length;i++){if(!nodos[i].p||visto.has(i))continue;id++;
+    const pila=[i];visto.add(i);
+    while(pila.length){const u=pila.pop();comp.set(u,id);
+      for(const v of vecinas[u])if(nodos[v].p&&!visto.has(v)){visto.add(v);pila.push(v)}}}return comp}
+function registrarAcierto(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
+  if(i==null)return false;const n=nodos[i],antes=componentes(),estaba=n.p>0;
+  n.a++;n.p=Math.min(100,n.p+(estaba?18:34));ultima=n.clave;guarda();
+  chispas(n,n.p>=100?46:26);
+  const grupos=new Set(vecinas[i].filter(j=>antes.has(j)).map(j=>antes.get(j)));
+  if(grupos.size>=2){ondas.push({x:n.x,y:n.y,r:n.r,vida:1});
+    avisa(`⚡ ¡${n.word.toUpperCase()} unió dos mundos de tu árbol!`)}
+  else if(!estaba)avisa(`✦ ${n.word.toUpperCase()} se encendió en tu árbol`);
+  else if(n.p>=100)avisa(`🏆 ${n.word.toUpperCase()} masterizada`);
+  if(seleccionada===n)muestraFicha(n);contador();return true}
+function registrarFallo(palabra){const i=indice.get(String(palabra).toLowerCase());
+  if(i==null)return false;nodos[i].i++;guarda();
+  if(seleccionada===nodos[i])muestraFicha(nodos[i]);return true}
+window.KeloArbol={registrarAcierto,registrarFallo,total:()=>nodos.length,oficiales:()=>OFICIALES.length,
+  maestria:p=>{const i=indice.get(String(p).toLowerCase());return i==null?null:nodos[i].p}};
+/* --- voz: audio real KELO si existe, si no la voz del teléfono --- */
+function escucha(n){if(n.audio&&n.audio.en){const au=new Audio('../kelo-audio/'+n.audio.en);
+    au.play().catch(()=>tts(n));return}tts(n)}
+function tts(n){try{const u=new SpeechSynthesisUtterance(n.word);u.lang='en-US';u.rate=.82;
+  speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+$('#altavoz').onclick=()=>seleccionada&&escucha(seleccionada);
+/* --- practicar --- */
+let reto=null;
+$('#practicar').onclick=()=>{if(!seleccionada)return;reto=seleccionada;
+  $('#reto-titulo').textContent='Practicar · '+reto.word.toUpperCase();
+  $('#reto-pregunta').innerHTML=`¿Qué significa <strong>${reto.word.toUpperCase()}</strong>? `+
+    `<button class="accion" id="reto-oir" type="button">🔊 Escuchar</button>`;
+  $('#reto-explica').textContent='';
+  const malas=[];while(malas.length<3){const c=OFICIALES[Math.random()*OFICIALES.length|0];
+    if(c.meaning&&c.meaning!==reto.meaning&&!malas.includes(c.meaning))malas.push(c.meaning)}
+  const opciones=[reto.meaning,...malas].sort(()=>Math.random()-.5);
+  const caja=$('#reto-opciones');caja.replaceChildren();
+  for(const op of opciones){const b=document.createElement('button');b.className='opcion';b.textContent=op;
+    b.onclick=()=>{if(b.disabled)return;
+      if(op===reto.meaning){b.classList.add('bien');
+        for(const x of caja.children)x.disabled=true;
+        registrarAcierto(reto.word,'practica');escucha(reto);
+        $('#reto-explica').textContent=reto.p>=100?
+          `🏆 ¡${reto.word.toUpperCase()} masterizada! Oro intenso en tu árbol.`:
+          `✦ ¡Eso! ${reto.word.toUpperCase()} = «${reto.meaning}». Maestría ${reto.p} %. Mira cómo se enciende.`;
+        setTimeout(()=>{$('#hoja-reto').classList.remove('abierta');
+          vuelaA(reto.x,reto.y,Math.max(cam.z,Math.min(W/900,H/1050)))},1500)}
+      else{b.classList.add('mal');b.disabled=true;registrarFallo(reto.word);
+        $('#reto-explica').textContent=
+          `Casi. ${reto.word.toUpperCase()} significa «${reto.meaning}» y se dice «${reto.phonetic}». Escúchala y elige otra vez.`}};
+    caja.append(b)}
+  $('#hoja-reto').classList.add('abierta');
+  const oir=$('#reto-oir');if(oir)oir.onclick=()=>escucha(reto)};
+$('#reto-cerrar').onclick=()=>$('#hoja-reto').classList.remove('abierta');
+/* --- opciones --- */
+$('#opciones').onclick=()=>$('#hoja-opciones').classList.add('abierta');
+$('#op-cerrar').onclick=()=>$('#hoja-opciones').classList.remove('abierta');
+$('#op-cero').onclick=()=>{for(const n of nodos){n.p=0;n.a=0;n.i=0}ultima='hello';guarda();
+  $('#hoja-opciones').classList.remove('abierta');muestraFicha(nodos[indice.get('hello')]);
+  vistaRaiz();avisa('Árbol apagado: enciende tu primera palabra ✦')};
+$('#op-muestra').onclick=()=>{siembra();guarda();
+  $('#hoja-opciones').classList.remove('abierta');muestraFicha(nodos[indice.get('good')]);
+  vistaRaiz();avisa('Muestra restaurada, como tu foto ✦')};
+/* --- botones de cámara --- */
+$('#brujula').onclick=vistaRaiz;
+$('#vista-completa').onclick=()=>{vistaCompleta();avisa('Tu territorio completo: 721 palabras')};
+$('#ultima').onclick=()=>{const n=nodos[indice.get(ultima)]||nodos[0];
+  vuelaA(n.x,n.y,Math.min(W/900,H/1050));muestraFicha(n)};
+/* --- arrastrar, pellizcar, tocar --- */
+const punteros=new Map();let inicio=null,dist0=0,z0=1,movido=0;
+lienzo.addEventListener('pointerdown',e=>{lienzo.setPointerCapture(e.pointerId);
+  punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});animCam=null;
+  if(punteros.size===1){inicio={x:e.clientX,y:e.clientY,t:Date.now()};movido=0}
+  if(punteros.size===2){const p=[...punteros.values()];
+    dist0=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);z0=cam.z}});
+lienzo.addEventListener('pointermove',e=>{if(!punteros.has(e.pointerId))return;
+  const antes=punteros.get(e.pointerId);
+  punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(punteros.size===1){const dx=e.clientX-antes.x,dy=e.clientY-antes.y;
+    movido+=Math.abs(dx)+Math.abs(dy);cam.x-=dx/cam.z;cam.y-=dy/cam.z}
+  else if(punteros.size===2){const p=[...punteros.values()];
+    const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+    if(dist0>0)cam.z=Math.max(.07,Math.min(2.4,z0*d/dist0));movido=99}});
+function suelta(e){const eraTap=punteros.size===1&&inicio&&movido<9&&Date.now()-inicio.t<400;
+  punteros.delete(e.pointerId);
+  if(eraTap){const wx=(e.clientX-W/2)/cam.z+cam.x,wy=(e.clientY-H/2)/cam.z+cam.y;
+    let mejor=null,bd=1e12;
+    for(const n of nodos){const dx=n.x-wx,dy=n.y-wy,d=dx*dx+dy*dy;
+      if(d<bd){bd=d;mejor=n}}
+    if(mejor&&bd<Math.pow(Math.max(mejor.r+16,42/cam.z),2)){muestraFicha(mejor);
+      if(mejor.p>0)chispas(mejor,8)}}}
+lienzo.addEventListener('pointerup',suelta);
+lienzo.addEventListener('pointercancel',e=>punteros.delete(e.pointerId));
+lienzo.addEventListener('wheel',e=>{e.preventDefault();animCam=null;
+  cam.z=Math.max(.07,Math.min(2.4,cam.z*Math.exp(-e.deltaY*.0012)))},{passive:false});
+/* --- arranque --- */
+carga();muestraFicha(nodos[indice.get('good')]);requestAnimationFrame(dibuja);
+</script>
+</body>
+</html>
