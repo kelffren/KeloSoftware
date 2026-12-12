@@ -125,3 +125,9 @@ Beneficiario: alumno/profesional, fundador. Valor: aprender sin abandonar KELO y
 ## 2026-12-12 UTC · Icono de Academy · PR #303
 
 El alumno puede reconocer la academia al volver desde el móvil. Hipótesis de valor indirecto sin comprador ni ingresos directos. Medir aciertos al identificar el acceso a la primera en pruebas voluntarias. Sin seguimiento añadido ni cambios en el mínimo del 80 % gratuito. Coste adicional previsto de servicios de 0 USD. Depende de Pages y del lanzador. Riesgo de imágenes antiguas en caché. [Guía y pruebas](ACADEMY-ICON.md).
+
+## 2026-12-12 UTC · Codex · Estabilización parcial
+
+[Registro, símbolos y próximos pasos](PRODUCCION.md) · 7ffffe0c, f9753e52, ce08e2c5. Academy, Library, Equipo y actualizaciones. Suite 810/818. Sin migración. BLOCKED hasta cerrar fallos, roles y entrega.
+
+Hipótesis sin ingresos confirmados. Para alumnos, muestras y continuidad gratuita reducen abandonos. Medir regreso a lección y formulario correcto. Para equipos, medir apertura única de Equipo. En ambos, medir interrupciones por actualización. Costes de distribución, pruebas y soporte por estimar. Dependencias de identidad y pago pendientes. No contabilizar altas locales como ventas.

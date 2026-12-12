@@ -148,3 +148,7 @@ Fase fundacional: 7 rutas cortas / 16 lecciones, gratis, aprendizaje local inter
 - KELO Learn × Cinematic English (2026-12-08): PR #125 fusionado; tipo `cinematic-scene` (55 registrados) con el episodio 1 como lección y un solo contador de XP Academy + Entrenamiento. Siguiente: unidad 2 (capítulos 11–20) y más episodios.
 - Inglés para Ganar Más (2026-12-08): un solo curso de inglés con portada, módulos, progreso único y plan de 30 días; una tarjeta en Explorar. Siguiente: checkout real para el $1 (cuando exista), progreso de los videos y unidad 2 dentro del curso.
 - Academy · Cinematic English integrado (2026-12-06 UTC): Episodio 1 comparte el estado invitado de Academy; +10 XP una sola vez por episodio aprobado, frases al repaso 1/2/4/8…30 días y progreso visible en Explorar/Mi aprendizaje/Repasar. PR #125. Evidencia local: 54/54 Academy, 6/6 Explore y recorrido headless Chrome PASS; CI/Pages e iPhone físico pendientes. Siguiente: renderizar escenas desde el JSON (hoy el reproductor usa guion inline), unificar los 15 pasos con las 14 escenas del piloto y producir la temporada 1.
+
+## 2026-12-12 UTC · Codex · Estabilización parcial
+
+[Registro, símbolos y próximos pasos](PRODUCCION.md) · 7ffffe0c, f9753e52, ce08e2c5. Academy, Library, Equipo y actualizaciones. Suite 810/818. Sin migración. BLOCKED hasta cerrar fallos, roles y entrega.

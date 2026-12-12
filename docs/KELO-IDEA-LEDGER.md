@@ -111,3 +111,7 @@ DECISIÓN del fundador: regla número uno, no salir de KELO si existe vía inter
 ## 2026-12-12 UTC · Identidad de Academy
 
 El fundador eligió el avatar del gorro mostaza para el icono y los perfiles sociales de Academy. El [PR #303](https://github.com/kelffren/KeloSoftware/pull/303) integra la marca en la app. Las cinco cuentas oficiales de site/llms.txt requieren actualización aparte. Conservar la identidad de Business y las fotos de alumnos.
+
+## 2026-12-12 UTC · Codex · Estabilización parcial
+
+[Registro, símbolos y próximos pasos](PRODUCCION.md) · 7ffffe0c, f9753e52, ce08e2c5. Academy, Library, Equipo y actualizaciones. Suite 810/818. Sin migración. BLOCKED hasta cerrar fallos, roles y entrega.

@@ -306,3 +306,7 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 
 ## TimeRush RPG & KeloLingo · Fase 5B KELO World (2026-12-11 UTC)
 - Motor `src/rpg/world.mjs`: mapa compartido 8×6 (territorios con dueño/vida/producción offline/capital protegida), guerra semanal asincrónica todos contra todos (daño por clan, batallas de inglés dañar/defender), diplomacia (tratados/traiciones públicas/rendición/vasallaje/rebelión), saqueo 10% un recurso con límite semanal, honor/bandera blanca, KELO CHRONICLES por plantillas, preparativos de guerra. Rutas `/rpg-api/world*` en `src/rpg/http.mjs`, cliente `site/rpg/world.mjs` + `fase6.css`, pestaña Mundo, cache-bust `rpg6`. Números en `config.world`. Migración `supabase/migrations/20261211170000_rpg_world.sql`; sin aplicarla, mundo en memoria declarado. Cierra el blueprint Partes 1+2+3 (inventario final en el blueprint).
+
+## 2026-12-12 UTC · Codex · Estabilización parcial
+
+[Registro, símbolos y próximos pasos](PRODUCCION.md) · 7ffffe0c, f9753e52, ce08e2c5. Academy, Library, Equipo y actualizaciones. Suite 810/818. Sin migración. BLOCKED hasta cerrar fallos, roles y entrega.
