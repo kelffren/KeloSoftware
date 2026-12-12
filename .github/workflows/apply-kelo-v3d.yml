@@ -1,0 +1,40 @@
+name: apply-kelo-v3d
+on:
+  push:
+    branches:
+      - "feat/kelo-stream-v3-cola-viva"
+    paths:
+      - ".github/workflows/apply-kelo-v3d.yml"
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: "feat/kelo-stream-v3-cola-viva"
+          fetch-depth: 0
+      - name: Aplicar parche v3 y limpiar temporales
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          perl -i -pe 's/\r$//' kelo-stream-v3.patch
+          git apply --check kelo-stream-v3.patch
+          git apply kelo-stream-v3.patch
+          rm kelo-stream-v3.patch .github/workflows/apply-kelo-v3.yml .github/workflows/apply-kelo-v3b.yml .github/workflows/apply-kelo-v3c.yml .github/workflows/apply-kelo-v3d.yml
+          test -f stream-bridge/src/queue.js
+          test -f stream-bridge/test/queue.test.js
+          grep -q "INSTALAR-KELO-STREAM.bat" site/stream/index.html
+          grep -qi "ZIP" site/stream/index.html
+          node --test stream-bridge/test/lib.test.js stream-bridge/test/queue.test.js
+          git add -A
+          files=$(git diff --cached --name-only origin/main)
+          echo "Archivos netos vs main:"
+          echo "$files"
+          count=$(printf "%s\n" "$files" | grep -c .)
+          test "$count" = "11"
+          if printf "%s\n" "$files" | grep -Eiq "curso|academia|login"; then echo "Ruta prohibida en el parche"; exit 1; fi
+          git commit -m "KELO Stream v3 cola viva: bolsa aleatoria y meter videos sin apagar el directo (ahora/siguiente/cola)"
+          git push origin "HEAD:feat/kelo-stream-v3-cola-viva"
