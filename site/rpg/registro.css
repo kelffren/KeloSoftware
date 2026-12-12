@@ -1,4 +1,4 @@
-/* KELO RPG · REGISTRO FIEL ronda 3 (visual23) — correcciones del auditor
+/* KELO RPG · REGISTRO FIEL ronda 4 (visual24): correcciones auditor R3 (8,7) — placa chaflanada bisel grueso laureles horizontales, Volver 32 apagado, corona alta 62x56, leon detalle, etiquetas +2, banda/panel crema veteados, libro 3D, campo/boton chaflan, coliseos/estandartes, Empire bajo placa, esqueleto volumen, PvP pomos dorados v menor. Layout R3 intacto. (R3 visual23) — correcciones del auditor
    independiente R2 (8,4/10 en visual22): escudo PvP rehacer forma ancho y
    bajo ~170x125 (x110-280, punta <=y530, borde superior casi recto, PvP
    +16% mitad alta, laurel horizontal bajo letras, espadas cruzadas
@@ -23,7 +23,7 @@
 .kr-scene-img{position:absolute;left:0;top:0;width:100%;height:112%;
   object-fit:cover;object-position:50% 0}
 .kr-back{position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top));
-  z-index:7;width:38px;height:38px;padding:0;border:0;background:none;
+  z-index:7;width:32px;height:32px;padding:0;border:0;background:none;
   filter:drop-shadow(0 3px 6px rgba(20,8,0,.6))}
 .kr-back img{display:block;width:100%;height:100%;object-fit:fill}
 .kr-back:active{filter:brightness(1.15) drop-shadow(0 3px 6px rgba(20,8,0,.6))}
@@ -33,10 +33,10 @@
   filter:drop-shadow(0 5px 10px rgba(20,8,0,.55));pointer-events:none}
 .kr-placa img{display:block;width:100%;height:100%;object-fit:fill}
 .kr-placa-k{position:absolute;left:17.5%;top:50%;transform:translate(-50%,-54%);
-  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:6.4cqw;color:#4a2c10}
-.kr-placa-txt{position:absolute;left:60%;top:50%;transform:translate(-50%,-54%);
-  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:7.5cqw;
-  letter-spacing:.03em;color:#3a2110;white-space:nowrap}
+  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:6.9cqw;color:#4a2c10}
+.kr-placa-txt{position:absolute;left:59.5%;top:50%;transform:translate(-50%,-54%) scaleX(.88);
+  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:8cqw;
+  letter-spacing:.01em;color:#3a2110;white-space:nowrap}
 /* Franja continua Equipo / PvP / Clanes: banda de marmol x15-375 (390)
    extremos rectos con chaflan; el escudo ancho/bajo la solapa al centro */
 .kr-franja{position:relative;z-index:8;flex:0 0 auto;height:20cqw;max-height:86px;
@@ -52,9 +52,9 @@
 .kr-side.equipo{left:3.85cqw}
 .kr-side.clanes{right:3.85cqw}
 .kr-side img{display:block;height:auto}
-.kr-side.equipo img{width:14.6cqw;max-width:62px}
-.kr-side.clanes img{width:16.9cqw;max-width:72px;margin-top:3.4cqw}
-.kr-side span{margin-top:.6cqw;font-weight:700;font-size:5.9cqw;
+.kr-side.equipo img{width:14.6cqw;max-width:62px;height:17.2cqw;max-height:70px;object-fit:fill}
+.kr-side.clanes img{width:15.9cqw;max-width:64px;height:14.4cqw;max-height:58px;object-fit:fill;margin-top:2.8cqw}
+.kr-side span{margin-top:.6cqw;font-weight:700;font-size:6.4cqw;
   color:#3a2110;white-space:nowrap;line-height:1.1}
 /* Escudo PvP ancho y bajo: cuerpo 170px x110-280 (390), punta y530,
    pomos sobre el borde superior; letras +16% en la mitad alta */
@@ -62,21 +62,22 @@
   width:43.6cqw;max-width:186px;height:39.7cqw;max-height:170px}
 .kr-pvp img{position:absolute;inset:0;width:100%;height:100%;
   object-fit:fill;pointer-events:none}
-.kr-pvp span{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);
+.kr-pvp span{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);
   font-family:Cinzel,Georgia,serif;font-weight:800;font-size:18.5cqw;
   letter-spacing:.02em;color:#f6c453;
   text-shadow:0 2px 2px rgba(60,20,0,.85),0 0 14px rgba(246,196,83,.35)}
-/* Panel marmol crema claro, subido ~12px, textos +10% */
+.kr-pvp .v{position:static;transform:none;font-size:.66em;vertical-align:-.06em}
+/* Panel marmol crema calido veteado R4, salpicado esquinas superiores */
 .kr-panel{position:relative;z-index:5;flex:0 0 auto;text-align:center;
   background:url(./assets/registro/panel-marmol.webp) center top/cover no-repeat;
   box-shadow:0 -8px 24px rgba(30,12,0,.45);
   padding:10.8cqw 4.6cqw calc(13.6cqw + env(safe-area-inset-bottom))}
 .kr-title{margin:0;font-size:10.8cqw;line-height:1.08;font-weight:700;color:#3a2110;
   white-space:nowrap}
-.kr-sub{margin:1cqw 0 0;display:flex;align-items:center;justify-content:center;
+.kr-sub{margin:.7cqw 0 0;display:flex;align-items:center;justify-content:center;
   gap:2.6cqw;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
   font-weight:800;font-size:6.3cqw;color:#8f1220;white-space:nowrap}
-.kr-sub img{width:13.6cqw;max-width:58px;height:auto;
+.kr-sub img{width:13.6cqw;max-width:58px;height:8.7cqw;max-height:37px;object-fit:fill;
   filter:drop-shadow(0 2px 3px rgba(90,50,0,.45))}
 .kr-field{margin:2.2cqw auto 0;height:14.5cqw;max-height:60px;min-height:52px;
   display:flex;align-items:center;gap:2.6cqw;padding:0 5cqw;box-sizing:border-box;
@@ -86,9 +87,9 @@
 .kr-field i{flex:0 0 auto;width:1.5px;height:52%;background:rgba(160,110,40,.75)}
 .kr-field input{flex:1 1 auto;min-width:0;height:100%;border:0;outline:none;
   background:transparent;color:#3a2110;font-family:Georgia,serif;
-  font-size:19px;font-weight:600}
-.kr-field input::placeholder{color:#6b543a;font-style:italic;font-weight:500;
-  font-size:19px}
+  font-size:20px;font-weight:600}
+.kr-field input::placeholder{color:#4f3820;font-style:italic;font-weight:600;
+  font-size:20px}
 .kr-field:focus-within{filter:brightness(1.05) drop-shadow(0 0 9px rgba(214,164,60,.8))}
 .kr-cta{display:flex;align-items:center;justify-content:center;width:100%;
   height:16.5cqw;max-height:66px;min-height:56px;margin:2.4cqw auto 0;
@@ -109,18 +110,18 @@ body.k-crear .rpg-toast{max-width:88vw;width:max-content;white-space:normal;
 /* Alturas cortas (375x667): la escena cede y todo el panel queda visible */
 @media (max-height:760px){
   .kr-placa{width:62cqw;height:15.6cqw}
-  .kr-placa-txt{font-size:7.1cqw}
+  .kr-placa-txt{font-size:7.6cqw}
   .kr-franja{height:18.5cqw;margin:-13.5cqw 0 -3.6cqw}
   .kr-pvp{width:43.6cqw;height:36.5cqw;top:-13.8cqw}
   .kr-pvp span{font-size:17cqw}
   .kr-side{top:-6.2cqw;height:25cqw}
-  .kr-side.equipo img{width:13.4cqw}
-  .kr-side.clanes img{width:15.5cqw;margin-top:3cqw}
-  .kr-side span{font-size:5.5cqw}
+  .kr-side.equipo img{width:13.4cqw;height:15.8cqw}
+  .kr-side.clanes img{width:14.8cqw;height:13.4cqw;margin-top:2.5cqw}
+  .kr-side span{font-size:6cqw}
   .kr-panel{padding-top:9cqw;padding-bottom:calc(7.3cqw + env(safe-area-inset-bottom))}
   .kr-title{font-size:9.6cqw}
   .kr-sub{font-size:5.9cqw;margin-top:1.2cqw}
-  .kr-sub img{width:12.4cqw}
+  .kr-sub img{width:12.4cqw;height:7.9cqw}
   .kr-field{margin-top:2.4cqw;height:13.4cqw}
   .kr-cta{margin-top:2.4cqw;height:15cqw;font-size:7.6cqw}
   .kr-login{margin-top:2.2cqw;font-size:4.8cqw}
