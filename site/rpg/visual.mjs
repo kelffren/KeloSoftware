@@ -401,8 +401,7 @@ function enhance(root) {
   $$('.rpg-card.rpg-hero', root).forEach((card) => {
     if (card.dataset.kBanner || !card.querySelector('.k-emblem-shield')) return;
     card.dataset.kBanner = '1';
-    card.classList.add('k-banner-scene');
-    card.insertAdjacentHTML('afterbegin', skylineSVG());
+    card.classList.add('k-banner-scene'); // fiel: fondo Atenas por CSS, sin skyline nocturno
   });
   // Equipo/mazmorras y jefes: tarjetas-lugar; código de sala grande
   $$('.rpg-card', root).forEach((card) => {
@@ -593,7 +592,7 @@ function donateCeremony(points) {
 }
 function stateCard(kind) {
   const conf = {
-    carga: [icon('hero'), 'Preparando tu ciudad…', 'Un momento, Kelffren está llegando.'],
+    carga: [icon('hero'), 'Preparando Atenas…', 'Un momento, Kelffren te espera en la plaza.'],
     vacio: [chestSVG('ready'), 'Todavía no hay nada aquí', 'Juega una lección y este espacio se llena de recompensas.'],
     error: [icon('warn'), 'Sin conexión por ahora', 'Tu progreso está a salvo. Revisa tu conexión y vuelve a intentarlo.'],
   }[kind] || [];
@@ -1185,7 +1184,7 @@ function paintScene() {
     tablero: 'r7/ui/iconos/mapa', mercado: 'r8/ui/iconos/nav-mercado',
     clan: 'r8/ui/iconos/nav-clan', corona: 'r8/objetos/corona-5-puntas',
     tops: 'r7/ui/iconos/trofeo', equipo: 'r7/ui/iconos/accion-proteger' }[tab];
-  el.innerHTML = `${skylineSVG()}<span class="k-place-ic">${sceneArt
+  el.innerHTML = `<span class="k-place-ic">${sceneArt
     ? `<img class="k-place-art" src="./assets/${sceneArt}.webp" alt="">` : icon(conf[0])}</span>
     <span class="k-place-tx"><b>${conf[1]}</b><span>${conf[2]}</span></span>`;
   scr.prepend(el);
