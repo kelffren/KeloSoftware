@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "task": "20261211-claude-acortador-kelo-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/acortador-libro-100-01",
+  "base": "f95c501e6daa07c545d198a9c631924c3d9e8193",
+  "paths": [
+    "site/100/index.html",
+    "site/libro/index.html",
+    "docs/agent-ledger/entries/20261211-claude-acortador-kelo-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 2,
+  "time": "2026-12-12T01:20:00Z",
+  "type": "FINISH",
+  "previous": "edf1b6c46d1aa50b245f9f10446dfb9ab4364665e3abc72f59052ba758630204",
+  "summary": "Redirecciones /libro y /100 creadas; PR abierto para aprobación del fundador",
+  "changes": [
+    "site/libro/index.html -> kelobiblioteca/?libro=el-codigo-del-ingles",
+    "site/100/index.html -> /aprende/"
+  ],
+  "tests": [
+    {
+      "command": "revisión de destino y meta refresh en ambos archivos",
+      "result": "PASS",
+      "evidence": "canonical, refresh y fallback apuntan al mismo destino"
+    }
+  ],
+  "next": "Fundador aprueba merge; verificar en vivo"
+}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Lecciones gratis de inglés | KELO Academy</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://kelffren.github.io/KeloSoftware/aprende/">
+<meta http-equiv="refresh" content="1; url=https://kelffren.github.io/KeloSoftware/aprende/">
+<script>
+try {
+  var ref=(new URLSearchParams(location.search).get('ref')||'').slice(0,32);
+  var payload=JSON.stringify({link:'100',ref:ref});
+  var ep='https://kelo-software-inbox.onrender.com/links/click';
+  if(!(navigator.sendBeacon&&navigator.sendBeacon(ep,new Blob([payload],{type:'text/plain'}))))
+    fetch(ep,{method:'POST',body:payload,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){});
+} catch(e) {}
+location.replace('https://kelffren.github.io/KeloSoftware/aprende/');
+</script>
+</head><body><p>Te llevo a las lecciones gratis de KELO. <a href="https://kelffren.github.io/KeloSoftware/aprende/">Toca aquí si no te lleva solo</a>.</p></body></html>

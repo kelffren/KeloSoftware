@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "task": "20261211-claude-acortador-kelo-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/acortador-libro-100-01",
+  "base": "f95c501e6daa07c545d198a9c631924c3d9e8193",
+  "paths": [
+    "site/100/index.html",
+    "site/libro/index.html",
+    "docs/agent-ledger/entries/20261211-claude-acortador-kelo-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 1,
+  "time": "2026-12-12T01:20:00Z",
+  "type": "START",
+  "previous": null,
+  "summary": "Acortador propio KELO: /libro y /100 redirigen a biblioteca y hub de lecciones",
+  "changes": [],
+  "tests": [],
+  "next": "Crear redirecciones y abrir PR"
+}
