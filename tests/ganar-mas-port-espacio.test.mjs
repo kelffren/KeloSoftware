@@ -29,3 +29,8 @@ test('lección paso 2 y mapa Tu ruta: elementos de las fotos del fundador', () =
     assert.ok(ui.includes(a)||ui.includes('thumb-dia-'), a);
   }
 });
+test('pestaña Curso abre Tu ruta y fuera la lista vieja por actos', () => {
+  assert.ok(ui.includes("mkTab('Curso',GME_SVG.temple,true,()=>onShowMap?onShowMap()"));
+  assert.ok(ui.includes('Ver Tu ruta'));
+  assert.ok(!ui.includes('gm-act-head'));
+});

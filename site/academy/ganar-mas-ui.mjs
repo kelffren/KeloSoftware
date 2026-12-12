@@ -145,8 +145,8 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
     return b;
   };
   navInner.append(
-    mkTab('Curso',GME_SVG.temple,true,()=>scrollToId('gme-top')),
-    mkTab('Repaso',GME_SVG.repeat,false,()=>scrollToId(due.length?'gme-repaso':'gme-ruta-completa'),due.length),
+    mkTab('Curso',GME_SVG.temple,true,()=>onShowMap?onShowMap():scrollToId('gme-ruta')),
+    mkTab('Repaso',GME_SVG.repeat,false,()=>scrollToId(due.length?'gme-repaso':'gme-ruta'),due.length),
     mkTab('Método',GME_SVG.book,false,()=>scrollToId('gme-metodo',true)));
   nav.append(navInner);page.append(nav);
   top.id='gme-top';
@@ -210,7 +210,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
   };
   for(let wk=1;wk<=4;wk++){const t=btn(undefined,()=>{week=wk;paint()},'gme-week-tab');t.setAttribute('role','tab');t.append(el('span','Semana '+wk),el('span',undefined,'gme-week-bar'));tabs.append(t)}
   wrap.append(tabs,body);
-  wrap.append(gmeTabbar({due,onCurso:onBack,onRepaso:()=>{onBack();scrollToId(due?'gme-repaso':'gme-ruta-completa')},onMetodo:()=>{onBack();scrollToId('gme-metodo',true)}}));
+  wrap.append(gmeTabbar({due,onCurso:()=>document.querySelector('#scroll')?.scrollTo({top:0,behavior:'smooth'}),onRepaso:()=>{onBack();scrollToId(due?'gme-repaso':'gme-ruta')},onMetodo:()=>{onBack();scrollToId('gme-metodo',true)}}));
   paint();
   return wrap;
 }
@@ -345,24 +345,12 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   };
   paintProfile();page.append(prof);
 
-  /* ——— RUTA DE 30 DÍAS ——— */
-  const ruta=el('section',undefined,'gm-ruta');ruta.id='gme-ruta-completa';ruta.setAttribute('aria-label','Ruta de 30 días');
-  ruta.append(el('h2','Tu ruta · 30 conversaciones','ac-h2'),el('p','Temporada 1 en 4 actos: un episodio por día, con personajes que vuelven. Cada episodio: escena → frases → pieza por pieza → plantilla → comprensión suave → tu voz → práctica → decisión de la historia → examen sin apuntes.','ac-sub'));
-  const list=el('ol',undefined,'gm-path');
-  for(const d of DAYS){
-    const act=ACTS.find(a=>a.from===d.n);
-    if(act){const ah=el('li',act.name+' · Episodios '+act.from+'–'+act.to,'gm-act-head');list.append(ah)}
-    const st=plan30d.days[d.n], isDone=!!st?.done, isCur=d.n===cur, locked=d.n>cur;
-    const row=btn(undefined,()=>{if(!locked)onOpenDay?.(d.n,'day')},'gm-node'+(isDone?' done':isCur?' current':'')+(locked?' locked':''));
-    row.disabled=locked;
-    row.setAttribute('aria-label','Día '+d.n+': '+d.title+(locked?' (se desbloquea al completar el día anterior)':isDone?' (completado)':''));
-    const num=el('span',isDone?'✓':String(d.n),'gm-node-num');num.style.background=THEMES[EPISODES[d.n].theme].glow+','+THEMES[EPISODES[d.n].theme].sky;
-    const texts=el('span',undefined,'gm-node-text');
-    texts.append(el('strong','Ep. '+d.n+' · «'+EPISODES[d.n].title+'»'),el('span',d.title+' · '+d.place+' · '+d.minutes+' min'+(isDone&&st.voice?' · voz '+st.voice+'/100':''),'gm-node-sub'));
-    row.append(num,texts,icon(locked?'locked':isDone?'done':'next',18));
-    list.append(row);
-  }
-  ruta.append(list);page.append(ruta);
+  /* ——— TU RUTA: la pestaña Curso abre el mapa exacto; aquí queda su entrada visible,
+     sin la lista vieja de episodios por actos que el fundador rechazó en sus capturas. ——— */
+  const ruta=el('section',undefined,'gm-ruta gme-route-entry');ruta.id='gme-ruta-completa';ruta.setAttribute('aria-label','Tu ruta de 30 conversaciones');
+  ruta.append(el('h2','Tu ruta · 30 conversaciones','ac-h2'),el('p','Semana a semana, con miniaturas, candados y tu conversación de cierre. Toca un día para entrar a su episodio.','ac-sub'));
+  const verRuta=btn(undefined,showMap,'gme-start gme-route-open');verRuta.append(el('span','Ver Tu ruta'));verRuta.insertAdjacentHTML('beforeend',GME_SVG.chev);
+  ruta.append(verRuta);page.append(ruta);
 
   /* ——— SRS vencido ——— */
   if(due.length){
