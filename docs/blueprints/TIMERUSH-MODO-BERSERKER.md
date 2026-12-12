@@ -244,3 +244,44 @@ cifras 15/30/+20 de la captura eran sobre 100, ilustrativas):
   `STRIKE_ATTEMPT {ability, phrase, correct}` + `RIVAL_STRIKE`.
 - Balance con la rotación de 6 asaltos (motor real, 400/perfil):
   típico gana 51,5 % y llega al final 91,8 %; solo básicos 1,5 %.
+
+## ⚡ Combate lógico (fundador 2026-12-11 22:05 ET, combat19)
+
+«Cada respuesta correcta tenga estrategia: si haces algo dejas de hacer
+lo otro. Cada acierto se sienta como un puñetazo. Aprender es aburrido;
+tras 12 horas de trabajo nadie quiere estudiar: ahí entran las peleas.»
+
+La lógica en 5 líneas para un jugador cansado:
+1. En cada acierto eliges: 👊 COBRAR (golpe completo) o ⚡ CARGAR
+   (jab flojo ×0,65, pero +1 Impulso, máx 5).
+2. Cobrar gasta todo tu Impulso en daño (+10 base por punto; con los
+   5, remate +20 extra). Guardar es arriesgar: si fallas, lo pierdes todo.
+3. Cuando el rival queda expuesto, le rompes la guardia o su carga está
+   a punto de salir, se abre ⚡ ¡AHORA! (2,5 s): acertar ahí es
+   contraataque ×1,4 y +1 Impulso. Tardar o fallar la cierra.
+4. Triángulo de contras: golpe rápido interrumpe la carga (💥/🩸 de
+   una); 💥 pesado atraviesa la guardia pero te expone (el rival ataca
+   antes); 🛡 anula el golpe entero, pega poco y construye Impulso;
+   ❤️ curar mientras el rival carga regala tempo (su golpe viene
+   antes); 🩸 berserker lo apuesta todo (Impulso a cero + tu vida).
+5. La postura se cambia en flujo con dos botones siempre visibles;
+   la capa vive en los 6 asaltos y el Impulso se arrastra entre ellos.
+
+Matemática: `LOGIC` en berserker-engine.mjs (impulsoMax 5,
+chargeDamageMult 0,65, cashBonusPerPip 10, fullCashExtra 20,
+ahoraMs 2500, ahoraMult 1,4). Eventos para PvP autoritativo:
+`AHORA_WINDOW {reason, startedAt, endsAt}`, postura e Impulso en cada
+hit (`stance, ahora, impulsoSpent/Gained, counter`); el servidor
+validará postura, ventana y orden contra su reloj.
+
+Balance (motor real, 400 peleas/política, skill 1): equilibrada 52,8%
+de victorias y 76% llega al asalto final; gastar siempre 53,3%;
+reactiva (cobra solo en ¡AHORA!/lleno) 47,8%; guardar hasta llenar
+36%; spam berserker 37,8%; solo básicos 2,5%. Ninguna política pura
+domina: la decisión correcta depende de vida, cooldowns y carga rival.
+Rival recalibrado rivalDamageMult 1,45 → 1,62 por la capa nueva.
+
+Game feel: cada acierto es puñetazo — zoom punch del tablero por tier
+de daño, ráfaga de partículas, sacudida del ring y daño flotante en la
+fusión, sonido real CC0 (jab pop / impacto grave / látigo en el
+contraataque, en `site/academy/time-rush/sfx/`), vibración por tier.

@@ -1,4 +1,6 @@
 # Memoria operativa KELO Software
+
+- 2026-12-11 22:05 ET · ⚡ COMBATE LÓGICO en Modo Berserker (combat19): cada acierto decide 👊 COBRAR (gasta ⚡ Impulso en daño) o ⚡ CARGAR (jab ×0,65, +1 Impulso máx 5; fallar lo pierde todo); ventana reactiva ¡AHORA! 2,5 s (expuesto/guardia rota/carga a punto) con contraataque ×1,4; triángulo de contras (rápido interrumpe, 💥 atraviesa guardia y expone, 🛡 anula y construye, ❤️ curar regala tempo, 🩸 apuesta todo). Game feel de puñetazo: zoom punch, partículas, sacudida del ring, daño flotante, SFX reales CC0 y vibración por tier. Balance 400/política: equilibrada 52,8%, gastar 53,3%, reactiva 47,8%, guardar 36%, spam 37,8%. PvP oficial intacto.
 Actualización: 2026-12-10 | Responsable: Grok | Estado: rueda de Academy en rama, sin fusionar
 Nota previa: 2026-11-28, ChatGPT, piloto.
 

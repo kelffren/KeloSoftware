@@ -2755,10 +2755,25 @@ function screenBerserker() {
       }
     }
     lastMyHp = st.playerHp; lastRivalHp = st.rivalHp;
+    // ⚡ Puñetazo en el ring: sacudida del escenario + daño flotante.
+    if (st.impact && st.impact.seq !== paintFusion.lastImpactSeq) {
+      paintFusion.lastImpactSeq = st.impact.seq;
+      const stage = $('[data-stage]');
+      if (stage) {
+        stage.classList.remove('bk-stage-hit1', 'bk-stage-hit2', 'bk-stage-hit3');
+        void stage.offsetWidth;
+        stage.classList.add(`bk-stage-hit${Math.max(1, st.impact.tier)}`);
+        const num = document.createElement('b');
+        num.className = `bk-float-dmg bk-tier${st.impact.tier}`;
+        num.textContent = `${st.impact.ahora ? '⚡' : ''}−${st.impact.damage}`;
+        stage.appendChild(num);
+        setTimeout(() => num.remove(), 820);
+      }
+    }
   };
   Promise.all([
-    fetch('./combat-content.json?v=combat18').then((r) => r.json()),
-    import('./berserker.mjs?v=combat18'),
+    fetch('./combat-content.json?v=combat19').then((r) => r.json()),
+    import('./berserker.mjs?v=combat19'),
   ]).then(([data, mod]) => {
     const host = $('[data-berserker]');
     if (!host) return;

@@ -18,7 +18,7 @@ import {
   createStrategyBattle, applyStrategyHit, applyStrategyMiss, tickStrategy,
   startAbilityWindow, expireAbilityWindow, clearAbilityWindow, strategyRng,
   activateBerserkerState, isBerserk,
-} from './strategy-engine.mjs?v=combat18';
+} from './strategy-engine.mjs?v=combat19';
 
 export const BERSERKER_ROUNDS = Object.freeze([
   { id: 'pairs', icon: '♾️', name: 'Parejas', banner: 'ASALTO 1 · PAREJAS CON HABILIDADES', seconds: 20 },
@@ -75,6 +75,22 @@ export const ABILITY_COOLDOWNS = Object.freeze(
   { breaker: 3, heal: 2, heavy: 3, berserker: 3 });
 export const ABILITY_ORDER = Object.freeze(['breaker', 'heal', 'heavy', 'berserker']);
 
+// ⚡ COMBATE LÓGICO (fundador 2026-12-11 22:05 ET): cada acierto es una
+// DECISIÓN con coste de oportunidad. Eliges postura en flujo:
+//   👊 COBRAR: golpe completo + gastas tu ⚡ Impulso en daño extra.
+//   ⚡ CARGAR: golpe flojo (×0,55) pero ganas 1 Impulso (máx 5).
+// Si fallas, pierdes TODO el Impulso acumulado: guardar es arriesgar.
+// Ventana reactiva ¡AHORA! (2,5 s): rival expuesto / guardia rota / carga
+// a punto de salir → acertar ahí es contraataque ×1,8 y +2 Impulso.
+// Triángulo de contras: rápido interrumpe carga; 💥 pesado atraviesa la
+// guardia pero te expone (el rival ataca antes); 🛡 anula pero pega poco
+// y construye Impulso; ❤️ curar mientras carga regala tempo (su golpe
+// viene antes); 🩸 berserker lo apuesta todo (Impulso a cero).
+export const LOGIC = Object.freeze({
+  impulsoMax: 5, chargeDamageMult: 0.65, cashBonusPerPip: 10,
+  fullCashExtra: 20, ahoraMs: 2500, ahoraMult: 1.4, ahoraImpulso: 1,
+});
+
 /**
  * Crea la pelea. `timeScale` solo acelera el reloj de asaltos (pruebas);
  * en producción es 1 y la pelea dura 20+15+15+15+15+10 = 90 s.
@@ -82,7 +98,7 @@ export const ABILITY_ORDER = Object.freeze(['breaker', 'heal', 'heavy', 'berserk
 export function createBerserkerMatch({ seed = 1, now = Date.now(),
   timeScale = 1, startRound = null } = {}) {
   const battle = createStrategyBattle({ seed, config: { energyPerHit: 0,
-    damageMult: 0.5, rivalDamageMult: 1.45 } });
+    damageMult: 0.5, rivalDamageMult: 1.62 } });
   battle.nextRivalAt = now + 2600;
   // Entrada directa a un asalto (práctica/pruebas ?round=writing).
   const startIndex = Math.max(0,
@@ -101,6 +117,8 @@ export function createBerserkerMatch({ seed = 1, now = Date.now(),
     damageByRound: BERSERKER_ROUNDS.map(() => 0),
     rivalDamageByRound: BERSERKER_ROUNDS.map(() => 0),
     combinations: 0,
+    impulso: 0, rivalImpulso: 0, stance: 'cash',
+    ahoraUntil: 0, ahoraReason: '', ahoraChargeAt: 0, playerExposedUntil: 0,
     suddenDeath: false, suddenEndsAt: 0, nextAiBerserkCheckAt: now + 5000,
     nextAiWriteAt: BERSERKER_ROUNDS[startIndex].id === 'writing'
       ? now + 5500 / timeScale : Infinity,
@@ -164,11 +182,63 @@ export function recordWriting(state, { word, ability, text, correct,
   return ev;
 }
 
+/** Postura elegida en flujo: 'cash' 👊 cobrar o 'charge' ⚡ cargar. */
+export function setStance(state, stance) {
+  if (stance === 'cash' || stance === 'charge') state.stance = stance;
+  return state.stance;
+}
+export const ahoraActive = (state, now = Date.now()) => now < state.ahoraUntil;
+function openAhora(state, now, reason) {
+  if (state.finished || ahoraActive(state, now)) return null;
+  state.ahoraUntil = now + LOGIC.ahoraMs; state.ahoraReason = reason;
+  const ev = { kind: 'ahora', type: 'AHORA_WINDOW', reason,
+    startedAt: now, endsAt: state.ahoraUntil };
+  state.events.push(ev); return ev;
+}
+
 /** Golpe del jugador con registro por asalto y muerte súbita. */
 export function berserkerHit(state, opts = {}) {
   if (state.finished) return null;
-  const ev = applyStrategyHit(state.battle, opts);
+  const now = opts.now ?? Date.now();
+  const type = opts.type ?? 'normal';
+  const ahora = ahoraActive(state, now);
+  const stance = opts.stance ?? state.stance;
+  let base = opts.base ?? 30;
+  let impulsoSpent = 0; let impulsoGained = 0; let counter = '';
+  // ⚡ Decisión: cobrar el Impulso en daño o cargar golpeando flojo.
+  if (type === 'berserker') { impulsoSpent = state.impulso; state.impulso = 0; }
+  else if (stance === 'charge' && state.impulso < LOGIC.impulsoMax) {
+    base = Math.max(1, Math.round(base * LOGIC.chargeDamageMult));
+    impulsoGained = 1;
+  } else if (state.impulso > 0) {
+    impulsoSpent = state.impulso;
+    base += impulsoSpent * LOGIC.cashBonusPerPip
+      + (impulsoSpent >= LOGIC.impulsoMax ? LOGIC.fullCashExtra : 0);
+    state.impulso = 0;
+  }
+  if (type === 'breaker') impulsoGained += 1; // defender construye
+  if (ahora) { base = Math.round(base * LOGIC.ahoraMult); impulsoGained += LOGIC.ahoraImpulso; }
+  // Triángulo de contras (legible, sin números que estudiar):
+  if (type === 'heavy' && state.battle.rival.guard > 0
+      && state.battle.rivalState !== 'charging') {
+    base = Math.round(base * 1.5); // atraviesa la guardia…
+    state.playerExposedUntil = now + 3000; // …pero quedas expuesto
+    state.battle.nextRivalAt = Math.min(state.battle.nextRivalAt, now + 1100);
+    counter = 'heavy-pierces-guard';
+  }
+  if (type === 'heal' && state.battle.rivalState === 'charging') {
+    state.battle.chargeEndsAt = Math.max(now + 400, state.battle.chargeEndsAt - 1300);
+    counter = 'heal-gives-tempo'; // curarte regala tempo: su golpe viene antes
+  }
+  const ev = applyStrategyHit(state.battle, { ...opts, base, now });
   if (!ev) return null;
+  state.impulso = Math.min(LOGIC.impulsoMax, state.impulso + impulsoGained);
+  if (ahora) state.ahoraUntil = 0;
+  Object.assign(ev, { stance, ahora, impulsoSpent, impulsoGained,
+    impulso: state.impulso, counter });
+  if (ev.interrupted || (ev.guardBroken && ev.guardDamage > 0)) {
+    openAhora(state, now, ev.interrupted ? 'interrupted' : 'guard-broken');
+  }
   state.damageByRound[state.roundIndex] += ev.damage;
   if (state.suddenDeath) finish(state, 'player', 'sudden-death');
   else if (state.battle.finished) finish(state, state.battle.winner, 'ko');
@@ -176,7 +246,9 @@ export function berserkerHit(state, opts = {}) {
 }
 export function berserkerMiss(state, opts = {}) {
   if (state.finished) return null;
-  return applyStrategyMiss(state.battle, opts);
+  const ev = applyStrategyMiss(state.battle, opts);
+  if (ev) { ev.impulsoLost = state.impulso; state.impulso = 0; }
+  return ev;
 }
 export { startAbilityWindow, expireAbilityWindow, clearAbilityWindow, isBerserk };
 /**
@@ -315,7 +387,26 @@ export function tickBerserker(state, now = Date.now()) {
       return state.events.slice(before);
     }
   }
+  // ¡AHORA! también cuando su carga está a punto de salir: el último
+  // tramo es tu ventana para interrumpir con contraataque.
+  if (state.battle.rivalState === 'charging'
+      && state.ahoraChargeAt !== state.battle.chargeStartedAt) {
+    const total = Math.max(1, state.battle.chargeEndsAt - state.battle.chargeStartedAt);
+    if ((now - state.battle.chargeStartedAt) / total >= 0.62) {
+      state.ahoraChargeAt = state.battle.chargeStartedAt;
+      openAhora(state, now, 'charge-almost-out');
+    }
+  }
+  if (state.battle.rivalState === 'exposed' && now < state.battle.stateUntil) {
+    openAhora(state, now, 'rival-exposed');
+  }
   const rivalEvents = tickStrategy(state.battle, now);
+  for (const ev of rivalEvents) {
+    if (ev.kind === 'rival-hit') {
+      state.rivalImpulso = Math.min(LOGIC.impulsoMax, state.rivalImpulso + 1);
+    }
+    if (ev.kind === 'rival-charge-hit') state.rivalImpulso = 0;
+  }
   for (const ev of rivalEvents) {
     if (ev.damage) state.rivalDamageByRound[state.roundIndex] += ev.damage;
     state.events.push(ev);
@@ -404,6 +495,15 @@ export function simulateBerserkerMatch(policy = 'balanced', seed = 1, skill = 1)
       else if (foe.hp < 220 && ready.includes('berserker')) type = 'berserker';
       else type = ready[Math.floor(rng() * ready.length)];
     }
+    // ⚡ Postura según política: gastar ya, guardar hasta llenar,
+    // reactiva (cobra solo en ¡AHORA!/expuesto/lleno) o equilibrada.
+    const ahora = ahoraActive(state, now);
+    if (policy === 'spend') setStance(state, 'cash');
+    else if (policy === 'save') setStance(state, state.impulso >= LOGIC.impulsoMax ? 'cash' : 'charge');
+    else if (policy === 'reactive') setStance(state,
+      ahora || state.impulso >= LOGIC.impulsoMax || foe.hp < 200 ? 'cash' : 'charge');
+    else setStance(state,
+      ahora || state.impulso >= 3 || foe.hp < 260 || me.hp < 320 ? 'cash' : 'charge');
     const readyNow = completeCombination(state);
     void readyNow;
     if (type !== 'normal') useAbility(state, type);
@@ -418,7 +518,7 @@ export function simulateBerserkerMatch(policy = 'balanced', seed = 1, skill = 1)
 }
 export function simulateBerserker({ matches = 400, skill = 1 } = {}) {
   const out = {};
-  for (const policy of ['balanced', 'fast', 'berserker-spam']) {
+  for (const policy of ['balanced', 'spend', 'save', 'reactive', 'fast', 'berserker-spam']) {
     let wins = 0; let finals = 0; let kos = 0;
     const dmg = BERSERKER_ROUNDS.map(() => 0);
     const rdmg = BERSERKER_ROUNDS.map(() => 0);
