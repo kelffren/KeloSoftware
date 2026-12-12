@@ -1,0 +1,25 @@
+{
+  "task": "20261212-muse-arbol-ceremonia-ignicion-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/arbol-ceremonia-ignicion-01",
+  "base": "a4b8ff599b9ae55234c88b909fcbc3cc596110a5",
+  "summary": "Ceremonia de ignición exacta al GIF del fundador + Pasar/Compartir + medallón permanente de progreso",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/ceremonia.webp",
+    "site/arbol-palabras/index.html",
+    "docs/agent-ledger/entries/20261212-muse-arbol-ceremonia-ignicion-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "PR, merge y verificación Pages en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-12T23:58:44.000Z",
+  "previous": null
+}
