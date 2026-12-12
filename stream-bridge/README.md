@@ -17,13 +17,29 @@ para la fase final (visible en la pantalla, deshabilitado en v1).
 4. Después, siempre igual: abrir → botón enorme **SALIR EN VIVO** → en vivo.
    Video y destinos quedan recordados; todo lo demás vive en «Ajustes».
 
-> Descarga de un toque: el botón del CRM sirve el instalador desde la misma
-> página (`site/stream/INSTALAR-KELO-STREAM.bat`, copia idéntica de
-> `stream-bridge/INSTALAR-KELO-STREAM.bat`) con `download`, para que el
-> navegador lo descargue en vez de abrirlo como texto; respaldo en
-> `site/stream/KELO-Stream-instalador.zip`. Si cambia el instalador,
-> regenera copia y ZIP para que no queden desincronizados:
-> `cp stream-bridge/INSTALAR-KELO-STREAM.bat site/stream/ && (cd site/stream && zip -X KELO-Stream-instalador.zip INSTALAR-KELO-STREAM.bat)`
+## Cola viva (v3) + pantalla protegida (v2.1)
+
+Con varios videos en la emisora suenan en **bolsa aleatoria**: se mezclan,
+pasan todos antes de repetir ninguno y al remezclar el último no sale de
+primero. En el panel ves **AHORA / SIGUIENTE / En cola**.
+
+Meter un video nuevo **sin apagar el directo** (súbelo en Ajustes y, en la
+tarjeta de la emisora en vivo, elige el video y toca un botón):
+
+- **⚡ Ponerlo ahora** — corta el que suena y entra ya, con keyframe limpio.
+  El video cortado vuelve a la bolsa para sonar entero más tarde.
+- **Ponerlo de siguiente** — entra en cuanto acabe el actual.
+- **Añadir a la cola** — entra en la mezcla aleatoria de esta ronda.
+
+En los tres casos el codificador y los destinos **no se reinician**: solo
+cambia el alimentador que decodifica cada video, así el directo, el chat y
+los espectadores ni se enteran. Todo video metido queda en la emisora para
+las rondas siguientes. API: `POST /api/stations/:id/videos`
+`{videoId, mode: "ahora"|"siguiente"|"cola"}`.
+
+**Pantalla protegida:** mientras transmites, la PC no apaga la pantalla ni
+se duerme (Windows/macOS); al detener, se suelta solo. Se ve el aviso verde
+en el panel.
 
 ## Los 3 modos (honesto)
 
@@ -50,12 +66,9 @@ destino cae, reintenta solo sin tumbar a los demás.
    pulsa «Permitir acceso» (si no, el iPhone no podrá entrar).
 4. La ventana muestra la dirección (`http://192.168…:8787`) y un código de
    6 dígitos. Ábrela en Safari en tu iPhone (mismo WiFi) y empareja.
-5. Deja la PC **enchufada** mientras transmites. La **pantalla protegida**
-   viene activada: durante el directo KELO Stream le pide a Windows que no
-   apague la pantalla ni duerma la PC, y al detener todo vuelve a como
-   estaba (interruptor en el panel → Ajustes → «Mantener mi PC despierta
-   mientras transmito»). Ojo: cerrar la tapa de una laptop puede dormirla
-   igual, según su configuración.
+5. Deja la PC **enchufada y sin dormir** mientras transmites (el lanzador
+   pregunta si quieres evitar el sueño y si quieres que arranque solo al
+   encender Windows; nada se cambia sin que tú lo actives).
 6. En el panel: **Medir mi equipo** te dice en claro cuántos sitios aguanta
    tu PC y tu subida. Empieza con 1 destino y sube desde ahí.
 
@@ -146,6 +159,7 @@ verificación en iPhone real.
 
 ```bash
 node --test                 # tests unitarios (sin dependencias)
+node smoke-cola-viva.js     # smoke real: 3 horizontales + 4º en caliente (destino local)
 node src/server.js          # genera config en data/ al primer arranque
 ```
 

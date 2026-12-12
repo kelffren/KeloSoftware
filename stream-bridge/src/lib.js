@@ -16,6 +16,7 @@ const PRESETS = {
 const PROFILES = {
   horizontal:    { w: 1920, h: 1080, fps: 30, vBitrate: '4500k', aBitrate: '160k', label: 'Horizontal 1080p' },
   horizontal720: { w: 1280, h: 720,  fps: 30, vBitrate: '2500k', aBitrate: '128k', label: 'Horizontal 720p' },
+  horizontal360: { w: 640,  h: 360,  fps: 30, vBitrate: '800k',  aBitrate: '96k',  label: 'Horizontal 360p (equipo muy justo / pruebas)', preset: 'ultrafast' },
   vertical:      { w: 1080, h: 1920, fps: 30, vBitrate: '4500k', aBitrate: '160k', label: 'Vertical 1080p' },
   vertical720:   { w: 720,  h: 1280, fps: 30, vBitrate: '2500k', aBitrate: '128k', label: 'Vertical 720p' },
 };
@@ -99,7 +100,7 @@ function masterArgs({ files, loop, profile }) {
   if (loop) args.push('-stream_loop', '-1');
   if (files.length === 1) args.push('-i', files[0]);
   else args.push('-f', 'concat', '-safe', '0', '-i', files.concatList);
-  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
+  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
   args.push('-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high',
     '-b:v', p.vBitrate, '-maxrate', p.vBitrate, '-bufsize', '9000k',
     '-g', String(p.fps * 2), '-keyint_min', String(p.fps * 2), '-sc_threshold', '0',
@@ -108,11 +109,11 @@ function masterArgs({ files, loop, profile }) {
   return args;
 }
 // Args por destino: copia sin recodificar.
-function destArgs(fullUrl) {
+function destArgs(fullUrl, format = 'mpegts') {
   // probesize bajo: si no, ffmpeg sondea ~5 MB antes de conectar (~9 s).
   return ['-hide_banner', '-loglevel', 'warning', '-fflags', 'nobuffer',
     '-probesize', '100000', '-analyzeduration', '100000',
-    '-f', 'mpegts', '-i', 'pipe:0', '-c', 'copy', '-f', 'flv', fullUrl];
+    '-f', format, '-i', 'pipe:0', '-c', 'copy', '-f', 'flv', fullUrl];
 }
 
 // Medidor de fuerza: se codifica UNA vez por emisora; cada destino extra
@@ -135,12 +136,50 @@ function capacityVerdict({ speedX, profile, uploadMbps }) {
 // Maestro para fuente teléfono: entra webm/mp4 de MediaRecorder por pipe.
 function phoneMasterArgs(profile) {
   const p = PROFILES[profile] || PROFILES.horizontal;
-  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
+  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
   return ['-hide_banner','-loglevel','info','-fflags','nobuffer','-probesize','1000000','-analyzeduration','1000000',
     '-i','pipe:0','-vf',vf,'-c:v','libx264','-preset','veryfast','-profile:v','high',
     '-b:v',p.vBitrate,'-maxrate',p.vBitrate,'-bufsize','9000k','-g',String(p.fps*2),
     '-keyint_min',String(p.fps*2),'-sc_threshold','0','-c:a','aac','-b:a',p.aBitrate,
     '-ar','44100','-ac','2','-f','mpegts','pipe:1'];
+}
+// --- Cola viva -----------------------------------------------------------
+// Codificador persistente: lee video crudo por pipe:0 y audio crudo por
+// pipe:3. Nunca se reinicia entre videos; solo cambia el alimentador que
+// decodifica cada archivo. Así los destinos RTMP no se cortan jamás y los
+// timestamps son continuos por conteo de fotogramas/muestras.
+// Sin -sc_threshold 0: el corte de «ponerlo ahora» mete keyframe limpio.
+function liveMasterArgs(profile) {
+  const p = PROFILES[profile] || PROFILES.horizontal;
+  return ['-hide_banner', '-loglevel', 'info',
+    '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${p.w}x${p.h}`, '-r', String(p.fps), '-i', 'pipe:0',
+    '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', 'pipe:3',
+    '-c:v', 'libx264', '-preset', p.preset || 'veryfast', '-profile:v', 'high',
+    '-b:v', p.vBitrate, '-maxrate', p.vBitrate, '-bufsize', '9000k',
+    '-g', String(p.fps * 2), '-keyint_min', String(p.fps),
+    '-c:a', 'aac', '-b:a', p.aBitrate, '-ar', '44100', '-ac', '2',
+    // FLV y no MPEG-TS: la cabecera FLV anuncia audio+video desde el primer
+    // byte, así el destino (-c copy, sondeo corto) no pierde el audio.
+    '-f', 'flv', 'pipe:1'];
+}
+// Alimentador de video: decodifica UN archivo en tiempo real (-re) al
+// tamaño/formato exacto del codificador. Al terminar, el motor arranca el
+// siguiente sin tocar codificador ni destinos.
+function feederVideoArgs(file, profile) {
+  const p = PROFILES[profile] || PROFILES.horizontal;
+  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps},format=yuv420p`;
+  return ['-hide_banner', '-loglevel', 'error', '-re', '-i', file,
+    '-map', '0:v:0', '-vf', vf, '-an', '-f', 'rawvideo', 'pipe:1'];
+}
+function feederAudioArgs(file) {
+  return ['-hide_banner', '-loglevel', 'error', '-re', '-i', file,
+    '-map', '0:a:0', '-vn', '-c:a', 'pcm_s16le', '-ar', '44100', '-ac', '2', '-f', 's16le', 'pipe:1'];
+}
+// Si el video no trae audio, silencio en tiempo real para no desfasar.
+function feederSilenceArgs() {
+  return ['-hide_banner', '-loglevel', 'error', '-re',
+    '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100',
+    '-c:a', 'pcm_s16le', '-f', 's16le', 'pipe:1'];
 }
 // Un botón: la emisora recordada manda; si no, la primera de video lista.
 function chooseQuickStation(db) {
@@ -150,4 +189,4 @@ function chooseQuickStation(db) {
 }
 // URL que lleva el QR: escanear = entrar ya emparejado, sin teclear nada.
 function pairUrl(ip, port, code) { return `http://${ip}:${port}/?pair=${encodeURIComponent(code)}`; }
-module.exports = { chooseQuickStation, pairUrl, phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, validateDestination, joinRtmp, masterArgs, destArgs };
+module.exports = { liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs, chooseQuickStation, pairUrl, phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, validateDestination, joinRtmp, masterArgs, destArgs };
