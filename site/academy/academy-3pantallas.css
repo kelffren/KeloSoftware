@@ -27,14 +27,20 @@ body{background:linear-gradient(rgba(247,242,233,.9),rgba(247,242,233,.94)),url(
 
 /* Nav inferior flotante: Clase activa en píldora vino. */
 .knw-lens{background:linear-gradient(180deg,var(--k3-vino-hi),var(--k3-vino));border-radius:999px;box-shadow:0 12px 24px -12px rgba(125,18,38,.7)}
+/* Laterales legibles: icono+etiqueta en espresso/bronce fuertes (la rueda los atenúa por
+   opacidad en línea) y máscara de bordes mínima para que no se corten. */
+.knw-viewport{-webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.knw-item{color:#4a3823;font-size:12.5px;font-weight:650}
+.knw-item .knw-ico{color:#6e522c}
+.knw-ico .kelo-icon{width:25px;height:25px}
 .knw-item.is-center{color:#fff;font-weight:700}
 .knw-item.is-center .knw-ico{color:#fff}
 
 /* Pantalla 1 — Menú Academia */
 .k3-menu,.k3-courses{gap:24px}
 .k3-hero{position:relative;display:grid;gap:14px;padding:22px 18px 18px;border-radius:28px;overflow:hidden;isolation:isolate;background:var(--k3-ivory);border:1px solid rgba(140,106,61,.25)}
-.k3-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 0;z-index:-2;filter:saturate(.72) sepia(.22)}
-.k3-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(247,242,233,.96) 34%,rgba(247,242,233,.55) 62%,rgba(247,242,233,.08)),linear-gradient(0deg,rgba(247,242,233,.92),transparent 55%)}
+.k3-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 0;z-index:-2;filter:saturate(.48) sepia(.3) brightness(1.07)}
+.k3-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(247,242,233,.97) 36%,rgba(247,242,233,.74) 64%,rgba(247,242,233,.34)),linear-gradient(0deg,rgba(247,242,233,.94),rgba(247,242,233,.25) 58%)}
 .k3-hero-text{display:grid;gap:6px;max-width:78%}
 .k3-hero-text h1{margin:0;font-size:42px;line-height:1.02;color:var(--k3-ink)}
 .k3-hero-sub{margin:0;color:#4c443a;font-size:15.5px;line-height:1.35}
@@ -61,7 +67,7 @@ body{background:linear-gradient(rgba(247,242,233,.9),rgba(247,242,233,.94)),url(
 /* Pantalla 2 — Listado «Cursos» */
 .k3-courses .ac-title{font-size:44px;color:var(--k3-ink)}
 .k3-course-card{position:relative;display:grid;gap:0;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#32241a,var(--k3-espresso) 62%,#171009);color:#fff8ec;border:1px solid rgba(176,138,79,.4);box-shadow:0 24px 44px -26px rgba(36,26,18,.75);cursor:pointer}
-.k3-course-img{width:100%;height:150px;object-fit:cover;object-position:50% 12%;filter:saturate(.8) sepia(.16)}
+.k3-course-img{width:100%;height:150px;object-fit:cover;object-position:50% 12%;filter:saturate(.52) sepia(.28) brightness(1.06)}
 .k3-badges{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px}
 .k3-course-body{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:20px}
 .k3-course-body>*{grid-area:auto}
@@ -84,18 +90,18 @@ body{background:linear-gradient(rgba(247,242,233,.9),rgba(247,242,233,.94)),url(
 .k3-catalog .ac-inset-row[hidden],.k3-course-card[hidden]{display:none}
 
 /* Pantalla 3 — Interior del curso */
-.k3-course-head{position:relative;display:grid;gap:18px;padding:24px 18px 20px;border-radius:28px;overflow:hidden;isolation:isolate;background:var(--k3-ivory);border:1px solid rgba(140,106,61,.25)}
-.k3-course-hero-img{position:absolute;inset:0;width:100%;height:340px;object-fit:cover;object-position:74% 0;z-index:-2;filter:saturate(.72) sepia(.22)}
-.k3-course-head::after{content:"";position:absolute;inset:0;height:340px;z-index:-1;background:linear-gradient(90deg,rgba(247,242,233,.97) 36%,rgba(247,242,233,.5) 64%,rgba(247,242,233,.05)),linear-gradient(0deg,var(--k3-ivory),transparent 60%)}
+.k3-course-head{position:relative;display:grid;gap:12px;padding:18px 18px 16px;border-radius:28px;overflow:hidden;isolation:isolate;background:var(--k3-ivory);border:1px solid rgba(140,106,61,.25)}
+.k3-course-hero-img{position:absolute;inset:0;width:100%;height:340px;object-fit:cover;object-position:74% 0;z-index:-2;filter:saturate(.48) sepia(.3) brightness(1.07)}
+.k3-course-head::after{content:"";position:absolute;inset:0;height:340px;z-index:-1;background:linear-gradient(90deg,rgba(247,242,233,.97) 38%,rgba(247,242,233,.74) 66%,rgba(247,242,233,.34)),linear-gradient(0deg,var(--k3-ivory),rgba(247,242,233,.25) 62%)}
 .k3-course-head-text{display:grid;gap:8px;max-width:80%}
-.k3-course-title{margin:0;font-size:40px;line-height:1.04;color:var(--k3-ink)}
+.k3-course-title{margin:0;font-size:36px;line-height:1.04;color:var(--k3-ink)}
 .k3-episode-card{position:relative;border-radius:26px;overflow:hidden;isolation:isolate;color:#fff;box-shadow:0 24px 44px -26px rgba(36,26,18,.8)}
 .k3-episode-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2}
 .k3-episode-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(20,10,8,.88),rgba(20,10,8,.28) 58%,rgba(20,10,8,.12))}
-.k3-episode-body{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:78px 20px 18px}
+.k3-episode-body{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:42px 20px 16px}
 .k3-episode-body>*{grid-area:auto}
 .k3-episode-kicker{margin:0;font-size:12px;font-weight:700;letter-spacing:.34em;color:#e8d9bd}
-.k3-episode-title{margin:0;font-size:30px;line-height:1.12;font-weight:800}
+.k3-episode-title{margin:0;font-size:27px;line-height:1.12;font-weight:800}
 .k3-episode-hook{margin:0;font-size:16px;line-height:1.4;color:rgba(255,255,255,.92)}
 .k3-episode-cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px}
 .k3-frase{display:flex;align-items:center;gap:16px}
@@ -103,7 +109,13 @@ body{background:linear-gradient(rgba(247,242,233,.9),rgba(247,242,233,.94)),url(
 .k3-frase-en{margin:0;font-size:23px;font-weight:800;color:var(--k3-ink);line-height:1.2}
 .k3-frase-es{margin:0;color:var(--k3-muted);font-size:16px}
 .k3-frase-audio{flex:none;width:64px;height:64px;border-radius:50%;border:1.5px solid var(--k3-bronce-hi);background:rgba(255,252,247,.9);color:var(--k3-bronce);display:grid;place-items:center;cursor:pointer}
-.k3-course-nav{position:sticky;bottom:10px;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:22px;padding:8px;border-radius:999px;background:rgba(255,252,247,.94);border:1px solid rgba(140,106,61,.25);box-shadow:0 18px 36px -20px rgba(80,60,30,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+/* Interior del curso: UNA sola barra inferior (Curso/Repaso/Método). La rueda global
+   de la Academia se oculta mientras la nav local existe; la frase del día queda libre. */
+body:has(.k3-course-nav) nav.bottom-nav.knw{display:none}
+.gm-course{padding-bottom:112px}
+/* La animación de entrada deja transform en .gm-course y atraparía el fixed de la nav. */
+body:has(.k3-course-nav) .gm-course{animation:none;transform:none}
+.k3-course-nav{position:fixed;left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 24px));bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0;padding:8px;border-radius:999px;background:rgba(255,252,247,.94);border:1px solid rgba(140,106,61,.25);box-shadow:0 18px 36px -20px rgba(80,60,30,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .k3-course-nav-btn{display:grid;justify-items:center;gap:3px;padding:9px 4px;border:0;border-radius:999px;background:transparent;color:var(--k3-muted);font-size:13px;font-weight:650;cursor:pointer}
 .k3-course-nav-btn.on{color:var(--k3-vino)}
 @media (prefers-reduced-motion:reduce){.k3-course-card,.k3-group .ac-inset-row{transition:none}}

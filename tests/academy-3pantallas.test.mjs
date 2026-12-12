@@ -32,4 +32,6 @@ test('las 3 pantallas conservan los textos y destinos aprobados', async () => {
   assert.ok(app.includes('writeActiveCourse(storage,PAID_COURSE.id)'), 'entrar activa el curso');
   assert.ok(css.includes('--k3-vino') && css.includes('fondo-atenas.webp'), 'estilo vino + asset real');
   assert.ok(index.includes('academy-3pantallas.css'), 'css enlazado');
+  assert.ok(css.includes('body:has(.k3-course-nav) nav.bottom-nav.knw{display:none}'), 'interior: una sola barra inferior');
+  assert.ok(css.includes('.knw-item{color:#4a3823'), 'laterales de la rueda legibles');
 });
