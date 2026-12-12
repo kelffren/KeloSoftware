@@ -29,4 +29,15 @@ for (const file of panels) {
     assert.ok(!html.includes("fetch('/api/local-qr').then"),
       'local-qr no debe fallar en silencio (bloque viejo sin reintento)');
   });
+
+  // 2026-12-12 foto iPhone: la etiqueta de «Pantalla protegida» usaba la
+  // clase .switch de la pastilla (52px) y el texto se solapaba en móvil.
+  test(`panel ${name}: sin colisión .switch que aplaste textos en móvil`, () => {
+    assert.ok(html.includes('.switch-row{display:flex'), 'fila interruptor a ancho completo');
+    assert.ok(!html.includes('.switch{display:flex'), '.switch es solo la pastilla de 52px');
+    assert.ok(!/<label class="switch"><input[^>]*id="keepAwakeToggle"/.test(html),
+      'keepAwakeToggle no debe usar la clase pastilla .switch');
+    assert.ok(html.includes('@media (max-width:480px)'), 'CSS defensivo móvil');
+    assert.ok(html.includes('id="museState"'), 'línea de estado Muse controlador');
+  });
 }
