@@ -129,45 +129,79 @@ function screenPersonaje() {
       ${it.forgeLevel ? `<span class="k-forge-badge">+${it.forgeLevel}</span>` : ''}
       <small>${esc(it.slotName)}</small></button>`;
   }).join('');
-  // R8 · Escena-mundo (referencia GodsWar traducida a KELO): la plaza NYC
-  // nocturna llena la pantalla, Kelffren vive dentro y la interfaz ocupa
-  // los bordes — medallón HUD arriba, minimapa pergamino, menú vertical,
-  // R9: sin fila de recursos ni columna de equipo sobre la escena (viven
-  // en la hoja del héroe / HUD interno); chat translúcido y hotbar abajo.
-  // Nada de tarjeta de personaje como pantalla principal.
+  // INTERFAZ FIEL (referencia del fundador 2026-12-11): plaza de Atenas
+  // diurna a pantalla completa, Kelffren en guardia sobre el mosaico y la
+  // interfaz azul/oro/greca en los bordes. Datos reales: nombre, rango,
+  // vida de equipo (totals.life sobre el máximo 300 que ya usaba el HUD) y
+  // Poder (score/nextAt). Misión, clan y NPC los rellena visual.mjs con
+  // deriveObjective() y los agregados reales; la navegación inferior de 5
+  // (Personaje/Aprender/Batalla/Clan/Mercado) vive en el dock de visual.mjs.
+  const lifeNow = profile.totals?.life || 0;
+  const lifePct = Math.min(100, Math.round((lifeNow / 300) * 100));
+  const powerPct = s.nextAt ? Math.min(100, Math.round((s.score / s.nextAt) * 100)) : 100;
+  const fiel = './assets/fiel/';
   screen.innerHTML = `
-    <section class="k-world" data-aura="${esc(s.aura)}" aria-label="Plaza KELO, tu mundo">
-      <div class="k-world-bg" aria-hidden="true"></div>
-      <canvas class="k-particles" aria-hidden="true"></canvas>
-      <div class="k-minimap" id="kMinimap" aria-label="Minimapa de territorios"></div>
-      <nav class="k-world-menu" aria-label="Menú del mundo">
-        ${[['mochila','Mochila','r7/ui/iconos/mochila'],['forja','Forja','r7/ui/iconos/forja'],
-           ['tienda','Tienda','r8/ui/iconos/llave'],['corona','Corona','r8/objetos/corona-5-puntas'],
-           ['tops','Tops','r7/ui/iconos/trofeo']].map(([tab,label,art]) =>
-          `<button type="button" data-kgo="${tab}"><img src="./assets/${art}.webp" alt=""><span>${label}</span></button>`).join('')}
-      </nav>
-      <span class="k-float-plate plate-clan" data-npc="0">Estudiante KELO</span>
-      <span class="k-float-plate plate-npc" data-npc="1">Guardia de la plaza</span>
-      <div class="k-world-hero">
-        <span class="k-float-plate plate-hero">${esc(profile.name)} · Nv ${s.rank}${profile.society?.royalty?.title ? `<small>[${esc(profile.society.royalty.title)}]</small>` : ''}</span>
-        <div class="k-halo" aria-hidden="true"></div>
-        <img class="k-hero-img" src="./assets/r7/heroe/kelffren-guardia.webp"
-          alt="Kelffren, tu personaje, en la plaza KELO con aura ${esc(s.rankName)}">
-        <div class="k-hero-shadow" aria-hidden="true"></div>
+    <section class="k-world k-fiel" data-aura="${esc(s.aura)}" aria-label="Plaza de Atenas, tu mundo KELO">
+      <img class="kf-bg" src="${fiel}fondo-atenas.webp" alt="" aria-hidden="true" fetchpriority="high">
+      <div class="kf-hud">
+        <img class="kf-hud-frame" src="${fiel}marco-hud.webp" alt="" aria-hidden="true">
+        <button type="button" class="kf-portrait" data-khome-gem
+          aria-label="Tu personaje ${esc(profile.name)}, nivel ${s.rank}. Abrir tu hoja">
+          <img src="${fiel}kelffren-retrato.webp" alt="">
+        </button>
+        <span class="kf-hud-name">${esc(profile.name)}</span>
+        <span class="kf-hud-lvl">Nv. ${s.rank}</span>
+        <span class="kf-bar kf-bar-life" role="img"
+          aria-label="Vida de tu equipo: ${lifeNow} de 300">
+          <img src="${fiel}barra-vida.webp" alt="" style="clip-path:inset(0 ${100 - lifePct}% 0 0)">
+          <b>${lifeNow} / 300</b>
+        </span>
+        <span class="kf-bar kf-bar-power" role="img"
+          aria-label="Poder de tu equipo: ${s.score}${s.nextAt ? ' de ' + s.nextAt + ' para la próxima aura' : ''}">
+          <img src="${fiel}barra-energia.webp" alt="" style="clip-path:inset(0 ${100 - powerPct}% 0 0)">
+          <b>${s.score}${s.nextAt ? ' / ' + s.nextAt : ''}</b>
+        </span>
       </div>
-      <div class="k-world-chat" id="kWorldChat" aria-label="Chat y crónicas del mundo"></div>
-      <nav class="k-hotbar" aria-label="Destinos del juego">
-        <img class="k-hotbar-art" src="./assets/r8/ambiental/hotbar/hotbar-gema-k.webp" alt="" aria-hidden="true">
-        <button type="button" class="k-hot-slot slot-1" data-kgo="maestria">
-          <img src="./assets/r8/ui/iconos/nav-aprender.webp" alt=""><span>Aprender</span></button>
-        <button type="button" class="k-hot-slot slot-2" data-kgo="jefes">
-          <img src="./assets/r8/ui/iconos/nav-pelear.webp" alt=""><span>Pelear</span></button>
-        <button type="button" class="k-hot-gem" data-khome-gem aria-label="Héroe: abrir tu hoja"></button>
-        <button type="button" class="k-hot-slot slot-3" data-kgo="mercado">
-          <img src="./assets/r8/ui/iconos/nav-mercado.webp" alt=""><span>Mercado</span></button>
-        <button type="button" class="k-hot-slot slot-4" data-kgo="clan">
-          <img src="./assets/r8/ui/iconos/nav-clan.webp" alt=""><span>Clan</span></button>
+      <button type="button" class="kf-minimap" data-kgo="mundo"
+        aria-label="Minimapa de Atenas. Abrir KELO World, mapa de territorios">
+        <img src="${fiel}minimapa.webp" alt="">
+        <span class="kf-zone">Atenas</span>
+      </button>
+      <section class="kf-mission" aria-label="Tu misión">
+        <h2 id="kfMissionTitle">Tu siguiente paso</h2>
+        <p id="kfMissionSub">Aprender → producir → vender → forjar → pelear</p>
+        <button type="button" class="kf-go" id="kfMissionGo">Ir</button>
+      </section>
+      <nav class="kf-menu" aria-label="Menú del mundo">
+        <button type="button" data-kgo="mochila" aria-label="Mochila">
+          <img src="${fiel}icono-mochila.webp" alt=""><span>Mochila</span></button>
+        <button type="button" data-ksheet="misiones" aria-label="Misiones">
+          <img src="${fiel}icono-misiones.webp" alt=""><span>Misiones</span></button>
+        <button type="button" data-kgo="forja" aria-label="Forja">
+          <img src="${fiel}icono-forja.webp" alt=""><span>Forja</span></button>
       </nav>
+      <span class="kf-plate kf-npc npc-1" data-npc="0"><b>MariaG</b><small>Nv. 12</small></span>
+      <span class="kf-plate kf-npc npc-2" data-npc="1"><b>ZeusBR</b><small>Nv. 18</small></span>
+      <span class="kf-plate kf-npc npc-3" data-npc="2"><b>LoboNorte</b><small>Nv. 9</small></span>
+      <div class="kf-hero">
+        <span class="kf-plate kf-plate-hero"><b>${esc(profile.name)}</b><small>Nv. ${s.rank}</small></span>
+        <img class="k-hero-img kf-hero-img" src="${fiel}kelffren-guardia.webp"
+          alt="Kelffren, tu personaje, en guardia sobre el mosaico de Atenas, aura ${esc(s.rankName)}">
+      </div>
+      <nav class="kf-hotbar" aria-label="Acciones rápidas">
+        ${[['jefes','habilidad-espada','1','Pelear contra un jefe'],
+           ['mundo','habilidad-escudo','2','Defender tu territorio en el mapa'],
+           ['maestria','habilidad-rayo','3','Aprender: Zona de Maestría'],
+           ['clan','habilidad-cura','4','Ayudar a tu clan']]
+          .map(([tab,art,n,label]) => `<button type="button" data-kgo="${tab}"
+            aria-label="${label}" title="${label}">
+            <img src="${fiel}${art}.webp" alt=""><span class="kf-badge" aria-hidden="true">${n}</span>
+          </button>`).join('')}
+      </nav>
+      <button type="button" class="kf-chat" data-kgo="clan" data-kscroll="Chat del clan"
+        aria-label="Chat de tu clan">
+        <span id="kfChatLabel">Clan</span>
+      </button>
     </section>
     <section class="rpg-card">
       <div class="k-score-plate in-card">

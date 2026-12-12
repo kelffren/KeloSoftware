@@ -6,19 +6,19 @@
 import { icon, chestSVG, skylineSVG, emblemSVG, EMBLEM_SYMBOL } from './icons.mjs?v=visual10';
 
 const DESTS = [
-  { id: 'heroe', label: 'Héroe', ic: 'hero', tabs: [
+  { id: 'heroe', label: 'Personaje', ic: 'hero', tabs: [
     ['personaje', 'Perfil', 'hero'], ['mochila', 'Mochila', 'backpack'],
     ['forja', 'Forja', 'hammer'], ['tienda', 'Tienda', 'gemshop'],
     ['corona', 'Corona', 'crown'], ['tops', 'Tops', 'trophy']] },
   { id: 'aprender', label: 'Aprender', ic: 'learn', tabs: [
     ['maestria', 'Maestría', 'book'], ['tablero', 'Tablero', 'constellation']] },
-  { id: 'pelear', label: 'Pelear', ic: 'swords', tabs: [
+  { id: 'pelear', label: 'Batalla', ic: 'swords', tabs: [
     ['jefes', 'Jefes', 'boss'], ['equipo', 'Equipo', 'team'],
     ['coliseo', 'Coliseo', 'arena'], ['mundo', 'Mundo', 'map']] },
-  { id: 'mercado', label: 'Mercado', ic: 'market', tabs: [['mercado', 'Mercado', 'market']] },
   { id: 'clan', label: 'Clan', ic: 'banner', tabs: [
     ['clan', 'Clan', 'banner'], ['reliquias', 'Reliquias', 'sword'],
     ['expediciones', 'Expediciones', 'pickaxe']] },
+  { id: 'mercado', label: 'Mercado', ic: 'market', tabs: [['mercado', 'Mercado', 'market']] },
 ];
 const PLACE = { personaje: 'heroe', mochila: 'heroe', forja: 'heroe', tienda: 'heroe',
   maestria: 'aprender', tablero: 'aprender', jefes: 'pelear', equipo: 'pelear',
@@ -81,9 +81,11 @@ const nav = document.createElement('nav');
 nav.className = 'k-nav'; nav.setAttribute('aria-label', 'Destinos del juego');
 // R8: iconos nav R7B (silueta maciza) sobre el dock único de quintos exactos;
 // la placa pintada NO manda la geometría: solo textura de fondo (cover).
-const NAV_ART = { heroe: 'r7/ui/iconos/nav-heroe', aprender: 'r8/ui/iconos/nav-aprender',
-  pelear: 'r8/ui/iconos/nav-pelear', mercado: 'r8/ui/iconos/nav-mercado',
-  clan: 'r8/ui/iconos/nav-clan' };
+// INTERFAZ FIEL: iconos pintados de la referencia (casco, libro ABC,
+// espadas con laurel, clan, puesto de mercado) sobre marco azul/oro.
+const NAV_ART = { heroe: 'fiel/icono-personaje', aprender: 'fiel/icono-aprender',
+  pelear: 'fiel/icono-batalla', mercado: 'fiel/icono-mercado',
+  clan: 'fiel/icono-clan' };
 nav.innerHTML = `<div class="k-nav-in">${DESTS.map((d) =>
   `<button type="button" data-dest="${d.id}" aria-label="${d.label}">
      <span class="k-nav-plate"><img class="k-nav-art nav-${d.id}" src="./assets/${NAV_ART[d.id]}.webp" alt=""></span>
@@ -132,7 +134,7 @@ function heroSummaryHtml() {
   const chip = (art, val, lab, tab) => `<button type="button" class="k-sheet-chip" data-kgo="${tab}"
     aria-label="${lab}: ${val}"><img src="./assets/${art}.webp" alt=""><b>${val}</b><span>${lab}</span></button>`;
   return `<section class="k-sheet-hero" aria-label="Resumen de tu héroe">
-    <img class="k-sheet-hero-img" src="./assets/r7/heroe/kelffren-guardia.webp" alt="">
+    <img class="k-sheet-hero-img" src="./assets/fiel/kelffren-guardia.webp" alt="">
     <div class="k-sheet-hero-tx">
       <b>${escH(p.name || 'Kelffren')} · Nv ${sc.rank || 1}</b>
       <span>${escH(sc.rankName || '')} · Poder de tu equipo ${sc.score || 0}</span>
@@ -144,6 +146,7 @@ function heroSummaryHtml() {
       </div>
     </div>
     ${equip ? `<div class="k-sheet-equip-row" aria-label="Tu equipo equipado">${equip}</div>` : ''}
+    <a class="k-sheet-back-link" href="../academy/time-rush/">‹ Volver a Time Rush</a>
   </section>`;
 }
 function openPlaceMenu(dest) {
@@ -174,9 +177,12 @@ function openPlaceMenu(dest) {
 nav.addEventListener('click', (e) => {
   const b = e.target.closest('[data-dest]'); if (!b) return;
   const dest = DESTS.find((d) => d.id === b.dataset.dest);
-  // Tocar el destino donde ya estás abre su hoja de secciones.
-  if (dest && tabDest(currentTab()).id === dest.id && !$('#tabs')?.hidden) openPlaceMenu(dest);
-  else goTab(lastTab[b.dataset.dest]);
+  // Fiel: tocar un destino lleva a su pantalla principal (Personaje = la
+  // plaza de Atenas); tocarlo ya estando en ella abre su hoja de secciones.
+  const HOME_TAB = { heroe: 'personaje', aprender: 'maestria', pelear: 'jefes',
+    clan: 'clan', mercado: 'mercado' };
+  if (dest && currentTab() === HOME_TAB[dest.id] && !$('#tabs')?.hidden) openPlaceMenu(dest);
+  else goTab(HOME_TAB[b.dataset.dest] || lastTab[b.dataset.dest]);
 });
 
 function paintNav() {
@@ -187,7 +193,7 @@ function paintNav() {
   const hasProfile = !$('#tabs')?.hidden;
   const home = tab === 'personaje';
   document.body.classList.toggle('k-home', home && hasProfile);
-  dock.style.display = hasProfile && !home ? '' : 'none';
+  dock.style.display = hasProfile ? '' : 'none'; // fiel: la nav de 5 vive también en la plaza
   document.body.classList.remove('has-sub');
   $$('.k-nav [data-dest]').forEach((b) => {
     const on = b.dataset.dest === dest.id;
@@ -718,7 +724,7 @@ async function goDest(tab, opts = {}) {
   for (let i = 0; i < 14; i++) {
     const el = find();
     if (el) {
-      if (opts.click && opts.selector) el.click();
+      if (opts.click && opts.selector) (el.click ? el.click() : el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
       else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       el.classList?.add('k-arrive');
       setTimeout(() => el.classList?.remove('k-arrive'), 1600);
@@ -940,7 +946,8 @@ const topEl = $('.rpg-top');
 if (topEl) { topEl.appendChild(hud); topEl.after(tracker); }
 function paintHud() {
   const p = prof();
-  hud.hidden = !p; tracker.hidden = !p || currentTab() === 'personaje';
+  hud.hidden = !p || currentTab() === 'personaje'; // fiel: en la plaza manda el HUD de Atenas
+  tracker.hidden = !p || currentTab() === 'personaje';
   document.body.classList.toggle('k-hud-on', Boolean(p));
   if (!p) return;
   const s = p.score || {};
@@ -1141,7 +1148,12 @@ function flowBanner(msg) {
 }
 window.addEventListener('kelo:toast', (e) => { flowBanner(e.detail?.msg || ''); loadAgg(true); });
 window.addEventListener('kelo:produced', () => loadAgg(true));
-window.addEventListener('kelo:screen', () => { paintHud(); loadAgg(); });
+window.addEventListener('kelo:screen', () => {
+  // rpg.mjs emite antes de marcar la pestaña activa: repintar en el
+  // siguiente frame para que el HUD fiel de la plaza no se quede pegado.
+  requestAnimationFrame(() => paintHud());
+  loadAgg();
+});
 window.addEventListener('kelo:api', (e) => {
   paintHud();
   if (!/\/profile$|\/config$/.test(e.detail?.path || '')) loadAgg(true);
@@ -1181,87 +1193,32 @@ function paintScene() {
 // R8 · Plaza viva: minimapa pergamino + chat del mundo con datos reales
 // (crónicas de guerra y chat del clan); NPC con nombres de tu clan.
 function paintWorldHome() {
-  const mini = $('#kMinimap');
-  const chat = $('#kWorldChat');
-  if (!mini && !chat) return;
-  const w = agg.world?.world;
-  if (mini && w?.territories?.length && !mini.dataset.kDone) {
-    mini.dataset.kDone = '1';
-    const cols = w.map?.cols || 8;
-    const rows = Math.max(1, Math.ceil(w.territories.length / cols));
-    // R11: solo 4 POI grandes y legibles a 390 (capital, asedio, frontera
-    // y una muestra repartida por dueño); nunca puntitos en rejilla.
-    const prio = (t) => (t.capital ? 0
-      : t.mine && ((t.damageByClan || []).length || t.hpPct < 70) ? 1
-      : t.frontier && !t.mine ? 2 : t.mine ? 3 : t.ownerClanId && !t.ally ? 4 : t.ally ? 5 : 6);
-    const picked = [];
-    const far = (i, min) => picked.every(([, j]) =>
-      Math.abs((i % cols) - (j % cols)) + Math.abs(Math.floor(i / cols) - Math.floor(j / cols)) >= min);
-    const ordered = w.territories.map((t, i) => [t, i])
-      .sort((a, b) => prio(a[0]) - prio(b[0]) || a[1] - b[1]);
-    for (const min of [3, 2, 1]) {
-      for (const [t, i] of ordered) {
-        if (picked.length >= 4) break;
-        if (picked.some(([, j]) => j === i) || !far(i, prio(t) < 2 ? Math.min(min, 2) : min)) continue;
-        picked.push([t, i]);
+  // INTERFAZ FIEL: misión real (deriveObjective), chat con el nombre real
+  // del clan y placas NPC con miembros reales si los hay; si no, los NPC de
+  // ambiente de la referencia (MariaG / ZeusBR / LoboNorte).
+  const title = $('#kfMissionTitle');
+  if (title) {
+    const obj = deriveObjective();
+    if (obj) {
+      title.textContent = obj.title;
+      const sub = $('#kfMissionSub');
+      if (sub) sub.textContent = obj.sub;
+      const go = $('#kfMissionGo');
+      if (go) {
+        go.setAttribute('aria-label', `Ir: ${obj.title}`);
+        go.onclick = () => (obj.sellRank ? sellWord(obj.sellRank)
+          : goDest(obj.tab, { scrollText: obj.scrollText, selector: obj.selector, click: obj.click }));
       }
-      if (picked.length >= 4) break;
     }
-    const POI_ART = { capital: 'poi-corona', attacked: 'poi-subway', mine: 'poi-clan',
-      ally: 'poi-mercado', enemy: 'poi-bodega', free: 'poi-forja' };
-    // R11: POI repartidos en 4 esquinas del pergamino (simbólico, como
-    // GodsWar): nunca se solapan entre sí ni tapan el terreno central.
-    const POI_SLOTS = [[27, 33], [74, 30], [28, 67], [75, 65]];
-    const usedArt = new Set();
-    const pois = picked.map(([t, i], n) => {
-      const cls = t.mine ? 'mine' : t.ally ? 'ally' : t.ownerClanId ? 'enemy' : 'free';
-      const attacked = t.mine && ((t.damageByClan || []).length || t.hpPct < 70);
-      // R12: POI distintos entre sí — la corona es solo de TU capital;
-      // la capital enemiga y cualquier repetido caen a su arte de clase.
-      let art = t.capital && t.mine ? POI_ART.capital : attacked ? POI_ART.attacked : POI_ART[cls];
-      if (usedArt.has(art)) {
-        art = ['poi-bodega', 'poi-mercado', 'poi-forja', 'poi-subway', 'poi-clan']
-          .find((a) => !usedArt.has(a)) || art;
-      }
-      usedArt.add(art);
-      const [x, y] = POI_SLOTS[n % POI_SLOTS.length];
-      return `<span class="k-poi ${cls}${attacked ? ' attacked' : ''}${t.capital ? ' capital' : ''}"
-        style="left:${x}%;top:${y}%"><img src="./assets/r10/minimapa/${art}.webp" alt="" aria-hidden="true"></span>`;
-    }).join('');
-    mini.innerHTML = `<button type="button" class="k-minimap-btn" data-kgo="mundo"
-      aria-label="Abrir KELO World, mapa de territorios">
-      <img class="k-minimap-art" src="./assets/r11/minimapa/minimapa-terreno-zoom.webp" alt="" aria-hidden="true">
-      <span class="k-minimap-zone">BRONX</span>${pois}
-      <span class="k-minimap-open">Mapa</span></button>`;
-  } else if (mini && !mini.innerHTML) {
-    mini.innerHTML = `<button type="button" class="k-minimap-btn" data-kgo="mundo"
-      aria-label="Abrir KELO World">
-      <img class="k-minimap-art" src="./assets/r11/minimapa/minimapa-terreno-zoom.webp" alt="" aria-hidden="true">
-      <span class="k-minimap-zone">BRONX</span>
-      <span class="k-minimap-open">Mapa</span></button>`;
-    loadAgg();
   }
   const clan = agg.clan?.clan;
+  const label = $('#kfChatLabel');
+  if (label) label.textContent = clan?.name ? `Clan · ${clan.name}` : 'Clan';
   const members = (clan?.members || []).filter((m) => m.name !== prof()?.name);
   $$('[data-npc]').forEach((el, i) => {
     const m = members[i];
-    if (m) el.textContent = `${m.name}${clan?.tag ? ` [${clan.tag}]` : ''}`;
+    if (m) el.innerHTML = `<b>${escH(m.name)}</b><small>${escH(m.rankName || 'Clan')}</small>`;
   });
-  if (chat) {
-    const chron = (w?.chronicle || []).slice(0, 1)
-      .map((n) => `<p><b class="sys">[Mundo]</b> ${escH(n.title)}</p>`);
-    const clanChat = (clan?.chat || []).slice(-1)
-      .map((m) => `<p><b class="clan">[Clan] ${escH(m.name)}:</b> ${escH(m.text)}</p>`);
-    const obj = deriveObjective();
-    const quest = obj ? `<p><b class="quest">[Misión]</b> ${escH(obj.title)}</p>` : '';
-    const lines = [...chron, ...clanChat, quest];
-    if (lines.length && chat.dataset.kLines !== lines.join('')) {
-      chat.dataset.kLines = lines.join('');
-      chat.innerHTML = `<div class="k-chat-tabs" aria-hidden="true">
-        <span class="on">Mundo</span><span>Clan</span><span>Misión</span></div>
-        <div class="k-chat-lines">${lines.join('')}</div>`;
-    } else loadAgg();
-  }
 }
 function enhanceR4() {
   paintScene();
