@@ -1,4 +1,10 @@
 /* KELO RPG · INTERFAZ FIEL a la referencia del fundador (2026-12-11)
+   Ronda 3 (visual18): pulido fino, deuda del veredicto R2 (8,7/10) con
+   las 18 piezas R3 del artista (assets-fiel-r3): chat cápsula, azul
+   noche #10224B en paneles/botones, minimapa con un solo «+», cuerpos
+   NPC y mercader, cruz rellena, greca en el panel, «Ir» 72×24 y
+   pastilla «Nv.» 37×15. Los 3 medallones sueltos del minimapa son la
+   alternativa en capas del manifiesto: la pieza ya los trae horneados.
    Ronda 2 (visual17): correcciones 1-9 del veredicto de fidelidad R1.
    Geometría a medida de la especificación §1 en 390×844, expresada en
    cqw (1cqw = 3,9px en 390) para que 375/412 escalen por ancho; los
@@ -40,16 +46,16 @@ body.k-home #screen{overflow:hidden;padding:0}
   transform:scale(1.18)}
 .kf-hud-name{position:absolute;left:17.95cqw;top:calc(3.59cqw + env(safe-area-inset-top));
   width:35.13cqw;height:9.23cqw;display:flex;align-items:center;justify-content:center;
-  padding:0 6cqw;box-sizing:border-box;color:#fff;font-weight:700;
+  padding:0 8.7cqw 0 1.5cqw;box-sizing:border-box;color:#fff;font-weight:700;
   font-size:4.62cqw;line-height:1.1;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;text-shadow:var(--kf-shadow);
-  background:url(./assets/fiel/placa-nombre.webp) center/100% 100% no-repeat;
+  background:url(./assets/fiel/placa-nombre-hud.webp) center/100% 100% no-repeat;
   filter:drop-shadow(0 3px 6px rgba(4,16,46,.45))}
 .kf-hud-lvl{position:absolute;left:22.05cqw;top:calc(11.28cqw + env(safe-area-inset-top));
-  width:11.8cqw;height:4.87cqw;display:flex;align-items:center;justify-content:center;
-  color:#fff;font-weight:700;font-size:3.33cqw;line-height:1;white-space:nowrap;
-  text-shadow:var(--kf-shadow);z-index:2;
-  background:url(./assets/fiel/placa-nombre.webp) center/100% 100% no-repeat;
+  width:9.49cqw;height:3.85cqw;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:2.82cqw;line-height:1;white-space:nowrap;
+  letter-spacing:-0.02em;text-shadow:var(--kf-shadow);z-index:2;
+  background:url(./assets/fiel/pastilla-nv.webp) center/100% 100% no-repeat;
   filter:drop-shadow(0 2px 4px rgba(4,16,46,.5))}
 .kf-bar{position:absolute;left:22.82cqw;width:33.59cqw;height:5.13cqw;display:block;
   filter:drop-shadow(0 2px 4px rgba(4,16,46,.5))}
@@ -66,79 +72,76 @@ body.k-home #screen{overflow:hidden;padding:0}
 .kf-bar-life{top:calc(16.41cqw + env(safe-area-inset-top))}
 .kf-bar-power{top:calc(22.05cqw + env(safe-area-inset-top))}
 
-/* ---------- Minimapa 132×120 (254,4): círculo Ø117, «Atenas» encima,
-   medallones templo/moneda Ø24 y «+» Ø25 en la esquina inf. derecha.
-   La pieza trae placa y «+» grandes horneados: se recorta el círculo
-   con clip-path (montaje) y los medallones van como capas a medida. */
+/* ---------- Minimapa 132×120 (254,4): la pieza R3 ya trae la placa de
+   zona vacía, los medallones templo/sol y UN solo «+» inf. derecho;
+   encima solo va el texto «Atenas» en HTML sobre su placa. */
 .kf-minimap{position:absolute;right:1.03cqw;top:calc(1.03cqw + env(safe-area-inset-top));
   width:33.85cqw;height:30.77cqw;border:0;padding:0;background:none;z-index:6;
   filter:drop-shadow(0 3px 6px rgba(4,16,46,.45))}
-.kf-minimap-art{position:absolute;left:0;top:-3.6cqw;width:33.85cqw;height:auto;
-  clip-path:circle(14.8cqw at 50% 52.8%)}
-.kf-zone{position:absolute;left:50%;top:0;transform:translateX(-50%);
-  width:26.9cqw;height:5.64cqw;display:flex;align-items:center;justify-content:center;
-  padding:0 4cqw;box-sizing:border-box;color:#fff;font-weight:700;
-  font-size:4.1cqw;line-height:1;text-shadow:var(--kf-shadow);white-space:nowrap;
-  background:url(./assets/fiel/placa-nombre.webp) center/100% 100% no-repeat}
-.kf-mini-medal{position:absolute;top:0.5cqw;width:6.15cqw;height:6.15cqw;
-  object-fit:contain;z-index:2;filter:drop-shadow(0 2px 3px rgba(4,16,46,.6))}
-.kf-mini-temple{left:-1.2cqw}
-.kf-mini-sun{right:-0.4cqw;border-radius:50%}
-.kf-mini-plus{position:absolute;right:0.7cqw;bottom:-0.4cqw;width:6.67cqw;height:6.67cqw;
-  object-fit:contain;z-index:2;filter:drop-shadow(0 2px 3px rgba(4,16,46,.6))}
+.kf-minimap-art{position:absolute;left:0;top:-1.03cqw;width:33.85cqw;height:auto}
+.kf-zone{position:absolute;left:54.5%;top:0.9cqw;transform:translateX(-50%);
+  color:#fff;font-weight:700;font-size:4.1cqw;line-height:1;
+  text-shadow:var(--kf-shadow);white-space:nowrap;z-index:2}
 
-/* ---------- Panel de misión 134×120 (5,150): el texto se acorta con
-   elipsis, el panel no crece. Pergamino/! solapando la esquina. */
+/* ---------- Panel de misión 134×120 (5,150): la pieza R3 trae la
+   greca superior interior y el pergamino con «!» en la esquina
+   (ratio 0,98 con pergamino; estirada ≤15% en ancho a la espec. 1,18).
+   El texto se acorta con elipsis, el panel no crece. */
 .kf-mission{position:absolute;left:1.28cqw;top:38.46cqw;z-index:5;
   width:34.36cqw;height:30.77cqw;box-sizing:border-box;text-align:center;color:#fff;
-  border-style:solid;border-color:transparent;
-  border-width:4.6cqw 2.05cqw 3.3cqw;
-  border-image:url(./assets/fiel/panel-mision.webp) 150 40 120 40 fill
-    / 4.6cqw 2.05cqw 3.3cqw stretch;
-  background:#0A1735;padding:0 0.5cqw;
+  background:url(./assets/fiel/panel-mision.webp) center/100% 100% no-repeat;
+  padding:6.7cqw 3.8cqw 1.5cqw;
   filter:drop-shadow(0 4px 8px rgba(4,16,46,.45))}
-.kf-mission-scroll{position:absolute;left:-3.4cqw;top:-5.2cqw;width:9.2cqw;height:auto;
-  pointer-events:none;z-index:2;filter:drop-shadow(0 2px 3px rgba(4,16,46,.5))}
-.kf-mission h2{margin:0;padding:0 1.2cqw;font-family:var(--kf-serif);font-weight:700;
-  font-size:3.95cqw;line-height:1.12;text-shadow:var(--kf-shadow);
+.kf-mission h2{margin:0;padding:0 0 0 5.5cqw;font-family:var(--kf-serif);font-weight:700;
+  font-size:3.6cqw;line-height:1.08;text-shadow:var(--kf-shadow);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.kf-mission p{margin:0.8cqw 0 0;padding:0 1cqw;font-family:var(--kf-it);font-style:italic;font-weight:600;
-  font-size:3.45cqw;line-height:1.1;color:#F3E9CF;text-shadow:var(--kf-shadow);
+.kf-mission p{margin:0.5cqw 0 0;padding:0 0.5cqw;font-family:var(--kf-it);font-style:italic;font-weight:600;
+  font-size:3.2cqw;line-height:1.05;color:#F3E9CF;text-shadow:var(--kf-shadow);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.kf-go{position:relative;margin:1.6cqw auto 0;display:flex;align-items:center;
-  justify-content:center;width:23.6cqw;height:6.67cqw;border:0;color:#fff;
-  font-weight:700;font-size:3.85cqw;text-shadow:var(--kf-shadow);padding:0 5cqw;
-  box-sizing:border-box;
-  background:url(./assets/fiel/placa-nombre.webp) center/100% 100% no-repeat;
-  filter:brightness(1.55) saturate(1.25) drop-shadow(0 2px 4px rgba(4,16,46,.5))}
+.kf-go{position:relative;margin:1.3cqw auto 0;display:flex;align-items:center;
+  justify-content:center;width:18.46cqw;height:6.15cqw;border:0;color:#fff;
+  font-weight:700;font-size:3.85cqw;text-shadow:var(--kf-shadow);padding:0 4cqw;
+  box-sizing:border-box;background:none;
+  background:url(./assets/fiel/boton-ir.webp) center/100% 100% no-repeat;
+  filter:drop-shadow(0 2px 4px rgba(4,16,46,.5))}
 /* zona táctil ≥44px sin agrandar el dibujo */
 .kf-go::after{content:"";position:absolute;inset:-2.6cqw 0}
-.kf-mini-plus{pointer-events:none}
 
 /* ---------- Menú vertical derecho 62×65 desde y=168 ---------- */
 .kf-menu{position:absolute;right:0.77cqw;top:43.08cqw;z-index:5;
   display:flex;flex-direction:column;gap:1.28cqw}
-.kf-menu button{width:15.9cqw;height:16.67cqw;border:0;padding:1.2cqw 0.6cqw 1.6cqw;
+.kf-menu button{width:15.9cqw;height:16.67cqw;border:0;padding:1.6cqw 0.6cqw 1.9cqw;
   box-sizing:border-box;color:#fff;font-weight:700;font-size:3.33cqw;line-height:1.1;
   text-shadow:var(--kf-shadow);
   background:url(./assets/fiel/boton-menu-vertical.webp) center/100% 100% no-repeat;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.3cqw;
   filter:drop-shadow(0 3px 6px rgba(4,16,46,.45))}
-.kf-menu img{width:9.5cqw;height:9.5cqw;object-fit:contain}
+.kf-menu img{width:8.7cqw;height:8.7cqw;object-fit:contain}
 
-/* ---------- Nombres flotantes NPC mini 45×21 al fondo, «Nv. N» ---------- */
+/* ---------- Nombres flotantes NPC 48×23 al fondo, «Nv. N», con su
+   cuerpo completo bajo la placa (R3) sin tapar a Kelffren; mercader
+   con burbuja de carrito en el puesto izquierdo. ---------- */
 .kf-plate{position:absolute;z-index:4;display:flex;flex-direction:column;align-items:center;
   justify-content:center;color:#fff;text-align:center;line-height:1.05;
   background:url(./assets/fiel/placa-nombre.webp) center/100% 100% no-repeat;
   text-shadow:var(--kf-shadow);pointer-events:none;box-sizing:border-box}
 .kf-plate b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88%}
 .kf-plate small{font-weight:700;opacity:.95}
-.kf-npc{width:11.54cqw;height:5.38cqw;padding:0.3cqw 0.7cqw 0.7cqw}
-.kf-npc b{font-size:2.15cqw;letter-spacing:-0.02em;max-width:98%}
+.kf-npc{width:12.31cqw;height:5.9cqw;padding:0.2cqw 0.5cqw 0.6cqw}
+.kf-npc b{font-size:2.44cqw;letter-spacing:-0.03em;max-width:99%}
 .kf-npc small{font-size:2.05cqw}
-.npc-1{left:25.6cqw;top:99.5cqw}
-.npc-2{left:62.1cqw;top:98.5cqw}
-.npc-3{left:74.4cqw;top:100.5cqw}
+.npc-1{left:25.1cqw;top:99.5cqw}
+.npc-2{left:61.5cqw;top:98.5cqw}
+.npc-3{left:73.8cqw;top:100.5cqw}
+.kf-npc-body{position:absolute;z-index:2;pointer-events:none;width:auto;
+  filter:drop-shadow(0 4px 5px rgba(30,30,60,.35))}
+.npc-body-1{left:27.2cqw;top:106cqw;height:23cqw}
+.npc-body-2{left:63.6cqw;top:105cqw;height:24.4cqw}
+.npc-body-3{left:77.4cqw;top:106.5cqw;height:22.6cqw}
+.kf-merchant{position:absolute;left:-2.6cqw;top:105cqw;height:29cqw;width:auto;
+  z-index:2;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(30,30,60,.35))}
+.kf-cart-bubble{position:absolute;left:11.3cqw;top:97.4cqw;width:7.7cqw;height:auto;
+  z-index:4;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(30,30,60,.4))}
 
 /* ---------- Kelffren centro: pies y=589, centro x=195 en 390×844.
    Placa héroe 79×27 en (156,380). OJO: .k-hero-img heredaba
@@ -168,37 +171,37 @@ body.k-home #screen{overflow:hidden;padding:0}
   font-size:2.82cqw;font-weight:700;display:flex;align-items:center;justify-content:center;
   text-shadow:var(--kf-shadow)}
 
-/* ---------- Chat 170×23 con elipsis y chevron ^ ---------- */
+/* ---------- Chat cápsula 160×23 (R3): icono completo a la izquierda,
+   chevron dorado visible antes del borde redondo; elipsis solo si el
+   nombre real del clan no cabe. ---------- */
 .kf-chat{position:absolute;left:1.28cqw;bottom:3.7cqh;z-index:5;
-  width:43.59cqw;height:5.9cqw;border:0;color:#fff;font-weight:600;
-  font-size:3.33cqw;text-align:left;padding:0 1cqw 0.5cqw 7.2cqw;box-sizing:border-box;
-  display:flex;align-items:center;gap:1.5cqw;text-shadow:var(--kf-shadow);
+  width:41.03cqw;height:5.9cqw;border:0;color:#fff;font-weight:600;
+  font-size:2.78cqw;letter-spacing:-0.01em;text-align:left;padding:0 1.8cqw 0 6.7cqw;box-sizing:border-box;
+  display:flex;align-items:center;gap:1.2cqw;text-shadow:var(--kf-shadow);
   background:url(./assets/fiel/barra-chat.webp) center/100% 100% no-repeat;
   filter:drop-shadow(0 3px 6px rgba(4,16,46,.45))}
-.kf-chat-ic{position:absolute;left:1.6cqw;top:50%;transform:translateY(-56%);
-  width:4.6cqw;height:4.6cqw;object-fit:contain}
+.kf-chat-ic{position:absolute;left:1.5cqw;top:50%;transform:translateY(-50%);
+  width:4.4cqw;height:auto;object-fit:contain}
 #kfChatLabel{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kf-chat-chev{flex:0 0 auto;width:5.4cqw;text-align:center;color:var(--kf-gold-l);
-  font-size:4.4cqw;font-weight:700;line-height:1;transform:translateY(0.5cqw);
-  background:radial-gradient(closest-side,#1B2D69 78%,transparent);border-radius:50%}
+.kf-chat-chev{flex:0 0 auto;width:3.1cqw;height:auto;object-fit:contain}
 
 /* ---------- Navegación inferior de 5 (dock, todas las pantallas) ---------- */
 .k-dock{padding:0;background:#08122B;border-top:0;backdrop-filter:none}
 .k-nav{padding:0;background:none}
 .k-nav-in{max-width:520px;gap:0}
 .k-nav button{position:relative;min-height:calc(86px + env(safe-area-inset-bottom));
-  padding:8px 2px calc(9px + env(safe-area-inset-bottom));gap:1px;color:#fff;
+  padding:12px 2px calc(10px + env(safe-area-inset-bottom));gap:1px;color:#fff;
   font-family:var(--kf-serif);border:0;border-radius:0;
   background:url(./assets/fiel/boton-nav.webp) center/100% 100% no-repeat;
   display:flex;flex-direction:column;align-items:center;justify-content:center}
 .k-nav button.on::before{content:none}
 .k-nav-plate{display:contents}
-.k-nav-art{width:auto;height:40px;max-width:64px;object-fit:contain;
+.k-nav-art{width:auto;height:36px;max-width:58px;object-fit:contain;
   filter:drop-shadow(0 2px 3px rgba(4,16,46,.6))}
-.k-nav-art.nav-aprender{height:40px}
-.k-nav-art.nav-clan{height:44px}
-.k-nav-art.nav-personaje,.k-nav-art.nav-heroe{height:42px}
-.k-nav-lab{font-size:13.5px;font-weight:700;line-height:1.15;color:#fff;
+.k-nav-art.nav-aprender{height:36px}
+.k-nav-art.nav-clan{height:39px}
+.k-nav-art.nav-personaje,.k-nav-art.nav-heroe{height:38px}
+.k-nav-lab{font-size:13px;letter-spacing:-0.01em;font-weight:700;line-height:1.15;color:#fff;
   text-shadow:var(--kf-shadow);white-space:nowrap}
 .k-nav button.on .k-nav-lab{color:#FFE9B0}
 /* Batalla: botón héroe elevado +5 con resplandor en la plaza; en el
@@ -209,7 +212,7 @@ body:not(.k-home) .k-nav button.on{
   transform:translateY(-5px);z-index:2;
   filter:drop-shadow(0 -4px 14px rgba(238,170,98,.95))}
 body.k-home .k-nav button[data-dest="pelear"] .k-nav-lab{color:#FFE9B0}
-body.k-home .k-nav button[data-dest="pelear"] .k-nav-art{height:46px}
+body.k-home .k-nav button[data-dest="pelear"] .k-nav-art{height:41px}
 /* Ronda 2: la referencia no tiene badges rojos en la plaza; los avisos
    viven en la campana y en el resto de pantallas. */
 body.k-home .k-nav .k-badge{display:none}
@@ -235,11 +238,11 @@ body:not(.k-home){background:linear-gradient(180deg,#0E1F47,#08122B 240px,#060D2
 /* ---------- Compacto: 375×667 y alturas cortas ----------
    La geometría cqw/cqh ya escala; solo la nav se acorta. */
 @media (max-height:760px){
-  .k-nav button{min-height:calc(78px + env(safe-area-inset-bottom));padding-top:6px}
-  .k-nav-art{height:35px}
-  .k-nav-art.nav-aprender{height:35px}
-  .k-nav-art.nav-clan{height:38px}
-  body.k-home .k-nav button[data-dest="pelear"] .k-nav-art{height:40px}
+  .k-nav button{min-height:calc(78px + env(safe-area-inset-bottom));padding-top:10px}
+  .k-nav-art{height:32px}
+  .k-nav-art.nav-aprender{height:32px}
+  .k-nav-art.nav-clan{height:35px}
+  body.k-home .k-nav button[data-dest="pelear"] .k-nav-art{height:37px}
   .k-nav-lab{font-size:12.5px}
 }
 /* Landscape / alto muy corto: la plaza se compacta, sin scroll de página */
@@ -252,10 +255,8 @@ body:not(.k-home){background:linear-gradient(180deg,#0E1F47,#08122B 240px,#060D2
   .kf-bar b{font-size:2cqw}
   .kf-bar-life{top:9.6cqw}.kf-bar-power{top:13cqw}
   .kf-minimap{width:19cqw;height:17.3cqw}
-  .kf-minimap-art{width:19cqw;top:-2cqw;clip-path:circle(8.4cqw at 50% 53.6%)}
-  .kf-zone{width:15cqw;height:3.4cqw;font-size:2.4cqw}
-  .kf-mini-medal{width:3.6cqw;height:3.6cqw}
-  .kf-mini-plus{width:3.8cqw;height:3.8cqw}
+  .kf-minimap-art{width:19cqw;top:-0.6cqw}
+  .kf-zone{font-size:2.4cqw;top:0.5cqw}
   .kf-mission{top:8px;left:auto;right:19cqw;width:26cqw;height:23cqw}
   .kf-mission h2{font-size:2.6cqw}.kf-mission p{font-size:2.3cqw}
   .kf-go{width:17cqw;height:4.6cqw;font-size:2.6cqw}
@@ -265,7 +266,7 @@ body:not(.k-home){background:linear-gradient(180deg,#0E1F47,#08122B 240px,#060D2
   .kf-hero{bottom:16cqh}
   .kf-hero-img{height:52cqh}
   .kf-plate-hero{width:16cqw;height:5.6cqw}
-  .kf-npc{display:none}
+  .kf-npc,.kf-npc-body,.kf-merchant,.kf-cart-bubble{display:none}
   .kf-hotbar{bottom:9cqh}
   .kf-hotbar button{width:8.5cqw;height:9.2cqw}
   .kf-chat{bottom:2cqh;width:32cqw}
