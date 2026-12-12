@@ -2,11 +2,11 @@
 // one by one; reduced motion shows them all at once) and the PREMIUM course screen (rediseño 2026-12-10):
 // hero con anillo de progreso y «Día X de 30», panel de presión «Ya deberías saber», la RUTA DE 30 DÍAS jugable
 // (ganar-mas-days.mjs + ganar-mas-player.mjs), repasos SRS vencidos, documentación de la metodología, panel del
-// ecosistema (curso serio vs apps de práctica) y, debajo, los módulos de siempre como «Profundiza».
+// ecosistema (curso serio vs apps de práctica). Los módulos «Profundiza» salieron de Curso (orden 2026-12-12).
 // El progreso clásico viene de ganar-mas-model.mjs (solo LEE el estado histórico); el de la ruta 30 vive en su
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
 import {el,button as btn,icon,artImage} from './ui.mjs';
-import {COVER,COURSE_TITLE,MODULES,pathItems,courseProgress,moduleProgress,nextItem,itemDone,itemStarted,planDay,readCourseMeta,writeCourseMeta,checkoutTarget} from './ganar-mas-model.mjs';
+import {COVER,COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta,writeCourseMeta,checkoutTarget} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
 import {createNarrator,narratorControls} from './ganar-mas-voz.mjs?v=escena-premium-1';
@@ -27,7 +27,6 @@ function companion(storage,face,segments){
 }
 
 const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const KIND={academy:'Lección',learn:'Entrenamiento',episode:'Episodio interactivo',video:'Video'};
 
 function bar(percent,label){
   const row=el('div',undefined,'ac-progress');const track=el('div',undefined,'ac-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label',label);
@@ -286,17 +285,12 @@ export function ganarMasLessonPaso2(box,{onExit,onContinue}){
   page.append(cont);
 }
 
-/** Course screen (premium): hero + presión + ruta 30 días jugable + SRS + metodología + ecosistema + profundiza. */
+/** Course screen (premium): hero + presión + ruta 30 días jugable + SRS + metodología + ecosistema. Sin módulos: fuera por orden del fundador 2026-12-12. */
 export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onBack,onOpenDay}){
-  const p=courseProgress(state),next=nextItem(state),meta=readCourseMeta(storage),today=planDay(meta.startedAt);
+  const meta=readCourseMeta(storage),today=planDay(meta.startedAt);
   const plan30d=readPlan(storage), cur=currentDay(plan30d);
   const doneDays=Object.values(plan30d.days).filter(x=>x?.done).length;
   const due=dueCards(plan30d,Math.min(cur,30));
-  const open=item=>{
-    const m=readCourseMeta(storage);if(m.startedAt==null)writeCourseMeta(storage,{...m,startedAt:Date.now()});
-    if(item.kind==='academy'){const c=courses.find(x=>x.id===item.course),l=c?.lessons.find(x=>x.id===item.lesson);if(c&&l)openLesson(c,l);return}
-    location.href=item.href;
-  };
   const page=el('div',undefined,'gm-course gm-espacio');box.append(page);
   const scrollToId=(id,openIt)=>{const n=page.querySelector('#'+id);if(!n)return;if(openIt&&n.tagName==='DETAILS')n.open=true;n.scrollIntoView({behavior:'smooth',block:'start'})};
   let mapEl=null;
@@ -385,21 +379,8 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onB
   /* El plan clásico de 30 días se retiró de esta pantalla (auditoría premium: duplicaba la ruta día a día).
    * El modelo plan30() sigue vivo para quien lo necesite; la ruta seria ES el plan ahora. */
 
-  /* ——— PROFUNDIZA: los módulos de siempre ——— */
-  const profHead=el('div',undefined,'gm-prof-head');
-  profHead.append(el('h2','Profundiza · las lecciones de siempre','ac-h2'),el('p','El material completo de Academy, KELO Learn y la serie, en orden. Tu progreso guardado cuenta en la barra general: '+p.done+' de '+p.total+' lecciones dominadas.','ac-sub'),bar(p.percent,'Progreso del curso'));
-  if(next){const go=btn(undefined,()=>open(next),'gm-ghost');go.append(icon('play',16),el('span','Continuar · '+next.title));profHead.append(go)}
-  page.append(profHead);
-  for(const m of MODULES){
-    const sec=el('section',undefined,'gm-module'+(m.extra?' extra':''));sec.setAttribute('aria-label',m.title);
-    const mp=moduleProgress(state,m);
-    sec.append(el('h2',m.title,'ac-h2'),el('p',m.subtitle+(m.extra?'':' · '+mp.done+'/'+mp.total),'ac-sub'));
-    for(const item of m.items){
-      const done=itemDone(state,item),started=itemStarted(state,item);
-      const row=btn(undefined,()=>open(item),'lesson-row gm-row'+(done?' done':''));
-      row.append(icon(done?'done':item.kind==='video'?'play':started?'review':'learning',18),el('span',item.title,'lesson-title'),el('span',KIND[item.kind]+' · '+item.minutes+' min','gm-kind'));
-      sec.append(row);
-    }
-    page.append(sec);
-  }
+  /* Los módulos de siempre («Profundiza») salieron de esta pantalla por orden del fundador
+   * 2026-12-12 16:29 ET («Quítalos de Curso del todo»): duplicaban «Tu ruta» con otros nombres
+   * y el alumno veía dos caminos. El modelo MODULES sigue vivo en ganar-mas-model.mjs para
+   * progreso y demás pantallas; aquí ya no se renderiza. */
 }

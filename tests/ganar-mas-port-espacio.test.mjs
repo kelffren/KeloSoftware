@@ -34,3 +34,9 @@ test('pestaña Curso abre Tu ruta y fuera la lista vieja por actos', () => {
   assert.ok(ui.includes('Ver Tu ruta'));
   assert.ok(!ui.includes('gm-act-head'));
 });
+test('Curso sin módulos viejos: fuera «Profundiza» (orden fundador 2026-12-12)', () => {
+  assert.ok(!ui.includes('gm-module'), 'sin secciones de módulos en Curso');
+  assert.ok(!ui.includes('gm-prof-head'), 'sin cabecera Profundiza');
+  assert.ok(!ui.includes('Profundiza · las lecciones de siempre'));
+  assert.ok(ui.includes('Ver Tu ruta'), 'Tu ruta sigue');
+});
