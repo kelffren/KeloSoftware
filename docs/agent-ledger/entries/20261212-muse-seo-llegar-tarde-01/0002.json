@@ -1,0 +1,27 @@
+{
+  "agent": "Muse",
+  "base": "ae48fe16fe3a84836cff436b25b3c8ea8e0c1311",
+  "blockers": [],
+  "branch": "agent/muse/seo-llegar-tarde-20261212",
+  "changes": [],
+  "model": "Muse Wonder",
+  "next": "PR borrador; merge solo el fundador. Medir indexación 14 días y posición 30 días desde el merge.",
+  "paths": [
+    "site/aprende/",
+    "site/sitemap.xml",
+    "site/llms.txt"
+  ],
+  "previous": null,
+  "related": [],
+  "seq": 2,
+  "summary": "Pagina creada y enlazada desde hub/blog/sitemap/llms; PR borrador sin mergear.",
+  "task": "20261212-muse-seo-llegar-tarde-01",
+  "tests": [
+    "JSON-LD parsea",
+    "enlaces internos hub/blog/sitemap/llms verificados en el diff"
+  ],
+  "time": "2026-12-12T08:29:00Z",
+  "type": "DONE",
+  "undone": [],
+  "version": 1
+}
