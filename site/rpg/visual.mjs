@@ -1340,3 +1340,30 @@ loadAgg();
 window.__keloVisual = { ...window.__keloVisual, goTab: goDest, sellWord,
   openSheet: (name) => SHEETS[name]?.(), deriveNotices, deriveObjective,
   dailyQuests, chainQuests, loadAgg };
+
+// ---------- Responsive/rendimiento (visual15) ----------
+// Arte de pantallas no visibles en diferido: todo <img> del panel central
+// carga lazy + decode async salvo el héroe de la plaza y el jefe en arena
+// (primera pintura de su pantalla). El panel #screen es el único scroll:
+// al cambiar de pestaña vuelve arriba (antes lo hacía la página).
+{
+  let lastTab = null;
+  window.addEventListener('kelo:screen', (e) => {
+    const t = e.detail?.tab;
+    if (t && t !== lastTab) { lastTab = t; $('#screen')?.scrollTo({ top: 0 }); }
+  });
+  const lazyImgs = () => {
+    $$('#screen img:not([loading])').forEach((img) => {
+      if (img.classList.contains('k-hero-img') || img.closest('.k-arena-stage,.k-world')) {
+        img.loading = 'eager'; img.fetchPriority = 'high';
+      } else img.loading = 'lazy';
+      img.decoding = 'async';
+    });
+  };
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return; queued = true;
+    requestAnimationFrame(() => { queued = false; lazyImgs(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  lazyImgs();
+}

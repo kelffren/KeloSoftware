@@ -1,0 +1,251 @@
+/* KELO RPG · Responsive al viewport (orden fundador 2026-12-11 19:43 ET)
+   =====================================================================
+   App-shell a 100dvh: HUD y navegación siempre visibles, cero scroll de
+   página y cero scroll horizontal en TODAS las pantallas. El contenido
+   central es un panel flexible (flex:1 + min-height:0) con scroll
+   INTERNO solo cuando la lista es larga (inventario, mercado, clan,
+   tops, tablero…); la vista principal de cada pantalla cabe entera.
+   El lenguaje visual 8,5 no cambia: medallón alado, minimapa pergamino,
+   menú vertical filo dorado, chat del mundo y hotbar gema K se encogen
+   con dignidad (aspect-ratio intacto, nada aplastado) según la altura.
+   Densidad por altura: completo ≥761px · compacto ≤760 · SE ≤700 ·
+   landscape ≤500. Tipografía y espaciados con clamp(). */
+
+/* ---------- 1 · App-shell ---------- */
+html,body{height:100%}
+html{scroll-padding-top:12px}
+body{
+  height:100vh;height:100svh;height:100dvh;
+  overflow:hidden;overscroll-behavior:none;
+  display:flex;flex-direction:column;
+}
+.rpg{
+  flex:1 1 auto;min-height:0;width:100%;max-width:520px;margin:0 auto;
+  display:flex;flex-direction:column;
+  padding:calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+          0 calc(12px + env(safe-area-inset-left));
+}
+.rpg-top{flex:0 0 auto;padding:2px 0 6px}
+.rpg-warn{flex:0 0 auto}
+.k-tracker{flex:0 0 auto;position:static;margin:4px 0 8px;padding:7px 11px;min-height:42px}
+#screen{
+  flex:1 1 auto;min-height:0;min-width:0;
+  overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;padding-bottom:10px;
+  scroll-padding-top:8px;
+}
+/* La navegación deja de ser overlay: es pieza del shell, nunca tapa CTAs */
+.k-dock{
+  position:static;flex:0 0 auto;left:auto;right:auto;bottom:auto;
+  padding:5px calc(6px + env(safe-area-inset-right))
+          calc(5px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+}
+.k-nav button{min-height:0;padding:1px 0 0;gap:1px}
+.k-nav-plate{width:56px;height:56px}
+.k-nav-art{width:34px;height:34px}
+.k-nav-art.nav-aprender{width:36px;height:50px}
+.k-nav-art.nav-mercado{width:50px;height:50px}
+.k-nav-lab{font-size:12.5px;line-height:1.25}
+.rpg-toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+body.k-home .rpg-toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+
+/* ---------- 2 · Plaza/héroe: el mundo ES la pantalla ---------- */
+body.k-home .rpg{padding:0;max-width:520px}
+body.k-home #screen{overflow:hidden;padding:0}
+body.k-home .k-world{height:100%;min-height:0;max-height:none;margin:0}
+/* Las tarjetas bajo la plaza duplican hoja del héroe + mochila: fuera.
+   La plaza no scrollea; todo se alcanza por menú/hotbar/gema K. */
+body.k-home #screen>.rpg-card{display:none}
+body.k-home .rpg-top{padding-top:env(safe-area-inset-top)}
+.k-world .k-hotbar{height:clamp(78px,11dvh,92px);bottom:env(safe-area-inset-bottom)}
+.k-world-hero .k-hero-img{height:clamp(170px,29dvh,246px)}
+.k-world-menu{top:clamp(128px,21.5dvh,182px)}
+.k-world-chat{bottom:calc(clamp(78px,11dvh,92px) + 8px)}
+
+/* ---------- 3 · HUD interno algo más bajo sin perder el medallón ---------- */
+body:not(.k-home) .k-hud-medallon{width:clamp(132px,40vw,160px)}
+body:not(.k-home) .k-hud{row-gap:4px}
+body:not(.k-home) .k-hud-bell{height:31px;margin-top:1px}
+body:not(.k-home) .k-hud-chip{min-height:40px;padding:3px 4px 16px}
+body:not(.k-home) .k-chip-art{width:19px;height:19px}
+body:not(.k-home) .k-hud-chip small{bottom:2px;font-size:12px}
+:root{--k-hud-h:132px;--k-tracker-h:50px}
+body.k-immersive:not(.k-home){--k-hud-h:108px}
+
+/* ---------- 4 · Contenido que se adapta ---------- */
+.rpg-card,.f2-ficha{padding:clamp(12px,2dvh,18px);margin-bottom:clamp(8px,1.6dvh,14px)}
+.rpg-card h2{font-size:clamp(18px,2.6dvh,21px)}
+.k-place-scene{min-height:clamp(68px,13dvh,112px);padding:10px 14px;margin-bottom:10px}
+.rpg-btn{min-height:50px;padding:12px 14px}
+.rpg-opt{min-height:52px}
+img{max-width:100%}
+.k-arena-stage{height:clamp(168px,28dvh,238px)}
+/* Listas largas: scroll interno acotado dentro de su panel */
+.f5-chat,.f5-hist,.f2-search-results,.f4-book{
+  max-height:min(38dvh,320px);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;min-height:0}
+.k-ladder{max-height:min(52dvh,460px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* Hojas y overlays: siempre dentro del viewport, scroll en su cuerpo */
+.k-game-sheet{max-height:calc(100dvh - env(safe-area-inset-top))}
+.k-place-sheet{height:100dvh;max-height:100dvh}
+.k-sheet-body{min-height:0;overscroll-behavior:contain}
+.k-sheet{max-height:calc(100dvh - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain}
+.f2-qte-overlay{padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
+.k-ceremony{padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow-y:auto}
+.k-ceremony .k-chest{height:clamp(130px,26dvh,210px)}
+
+/* ---------- 5 · Compacto (≤760px de alto: 360×740 y similares) ---------- */
+@media (max-height:760px){
+  .k-nav-plate{width:48px;height:48px}
+  .k-nav-art{width:30px;height:30px}
+  .k-nav-art.nav-aprender{width:31px;height:43px}
+  .k-nav-art.nav-mercado{width:43px;height:43px}
+  body:not(.k-home) .k-hud-medallon{width:138px}
+  .k-tracker{min-height:40px;padding:6px 10px;margin:3px 0 7px}
+  .k-place-scene{min-height:74px}
+  .rpg-card,.f2-ficha{padding:12px}
+  .rpg-btn{min-height:48px}
+  .k-world-menu button{height:56px}
+  .k-world-menu button img{width:24px;height:24px}
+  #kMinimap{width:88px}
+  body.k-home .k-hud-medallon{width:188px}
+  body.k-home .k-hud-bell{top:120px}
+}
+
+/* ---------- 6 · iPhone SE (≤700px de alto: 375×667, el más duro) ---------- */
+@media (max-height:700px){
+  .rpg{padding-top:calc(4px + env(safe-area-inset-top))}
+  .k-nav-plate{width:44px;height:44px}
+  .k-nav-art{width:27px;height:27px}
+  .k-nav-art.nav-aprender{width:28px;height:39px}
+  .k-nav-art.nav-mercado{width:39px;height:39px}
+  .k-nav-lab{font-size:12px}
+  .k-dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  body:not(.k-home) .k-hud-medallon{width:120px}
+  body:not(.k-home) .k-hud-bell{height:28px}
+  body:not(.k-home) .k-hud-chip{min-height:35px;padding:2px 3px 14px;font-size:12.5px}
+  body:not(.k-home) .k-chip-art{width:16px;height:16px}
+  .k-chip-tx b{font-size:14px}
+  .k-tracker{min-height:38px;font-size:14px}
+  .k-place-scene{min-height:62px;padding:8px 12px;margin-bottom:8px}
+  .rpg-card h2{font-size:18px;margin-bottom:6px}
+  .rpg-hint{font-size:13.5px;line-height:1.45}
+  .rpg-btn{min-height:46px;font-size:15.5px;padding:10px 12px}
+  .rpg-opt{min-height:48px}
+  .rpg-item{padding:10px 8px}
+  .rpg-item .ic{height:48px}
+  .rpg-item .ic .k-ic{width:44px;height:44px}
+  .f2-boss-card .f2-boss-ic{width:68px;height:68px}
+  .k-arena-stage{height:clamp(150px,24dvh,190px)}
+  body.k-home .k-hud-medallon{width:172px}
+  body.k-home .k-hud-bell{top:112px;right:66px;width:38px;height:38px}
+  #kMinimap{width:82px}
+  .k-world-menu{top:118px;width:52px}
+  .k-world-menu button{height:50px;padding:5px 2px 2px}
+  .k-world-menu button img{width:22px;height:22px}
+  .k-world-menu button span{font-size:11.5px}
+  .k-world-chat{width:min(52%,196px);padding:20px 10px 8px}
+  .k-chat-lines p{font-size:12px}
+  .plate-clan{top:40%}.plate-npc{top:31%}
+}
+
+/* ---------- 7 · Landscape corto (844×390): usable, HUD/nav visibles ---------- */
+@media (max-height:500px){
+  .rpg{max-width:760px;padding-top:calc(2px + env(safe-area-inset-top))}
+  body:not(.k-home) .k-hud-medallon{width:104px}
+  body:not(.k-home) .k-hud-res{margin-top:2px}
+  body:not(.k-home) .k-hud-bell{height:26px}
+  body:not(.k-home) .k-hud-chip{min-height:32px;padding-bottom:13px;font-size:12px}
+  .k-tracker{display:none} /* el objetivo vive en la hoja; aquí manda el contenido */
+  .k-nav-plate{width:38px;height:38px}
+  .k-nav-art{width:24px;height:24px}
+  .k-nav-art.nav-aprender{width:25px;height:34px}
+  .k-nav-art.nav-mercado{width:34px;height:34px}
+  .k-nav-lab{font-size:11.5px}
+  .k-place-scene{min-height:52px}
+  .k-arena-stage{height:132px}
+  body.k-home .k-hud-medallon{width:150px}
+  body.k-home .k-hud-bell{top:96px}
+  #kMinimap{width:76px}
+  .k-world-menu{top:104px;width:50px;gap:2px}
+  .k-world-menu button{height:44px}
+  .k-world-hero{bottom:16%}
+  .k-world-hero .k-hero-img{height:128px}
+  .k-world-chat{display:none} /* en landscape el chat taparía al héroe */
+  .plate-clan,.plate-npc{display:none}
+  .k-world .k-hotbar{height:64px}
+  .k-world .k-hot-slot img{width:24px;height:24px}
+  .k-world .k-hot-slot span{font-size:11.5px;padding:1px 7px}
+  .k-world .k-hotbar button.k-hot-gem{width:48px;height:48px;top:4px}
+  .rpg-toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+
+/* ---------- 8 · Ancho: sin scroll horizontal nunca ---------- */
+@media (max-width:380px){
+  .rpg{padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
+  body.k-home .rpg{padding:0}
+}
+@media (min-width:700px){
+  .rpg{max-width:560px}
+  body.k-home .rpg{max-width:560px}
+}
+
+/* ---------- 9 · Arena y mapa caben enteros (sin scroll interno) ---------- */
+body.k-immersive .k-tracker{display:none} /* en batalla/mapa manda la acción */
+.k-arena-stage{height:clamp(140px,21dvh,196px)}
+.f2-arena{padding:10px 12px}
+.f2-hp-label{margin:5px 2px 1px;font-size:14px}
+.f2-hp.k-canal{height:30px}
+.f2-round{margin:5px 0 0;font-size:13px}
+.rpg-card:has(>.f2-exercise){padding:10px 12px}
+.rpg-card:has(>.f2-exercise) .rpg-prompt{font-size:16px;margin:4px 0 8px;line-height:1.35}
+.k-opts-grid{gap:7px}
+.k-opts-grid .rpg-opt{min-height:50px;font-size:16px;padding:8px 10px}
+@media (max-height:700px){
+  .k-arena-stage{height:clamp(108px,17dvh,136px)}
+  .f2-hp.k-canal{height:26px}
+  .f2-hp-label{font-size:13px;margin-top:3px}
+  .k-opts-grid .rpg-opt{min-height:44px;font-size:15px}
+  .rpg-card:has(>.f2-exercise) .rpg-prompt{font-size:15px}
+  .k-hud-plate-name{font-size:11px;letter-spacing:0}
+  .k-hud-num{font-size:11.5px}
+  .k-hud-lab{font-size:11px;padding:0 5px}
+}
+@media (max-height:500px){
+  .k-arena-stage{height:104px}
+  .k-opts-grid .rpg-opt{min-height:42px}
+}
+/* El padding-bottom heredado reservaba hueco para el dock overlay: muerto */
+body .rpg,body.k-immersive .rpg,body.has-sub .rpg{padding-bottom:0}
+body.k-toast-on .rpg{padding-top:calc(6px + env(safe-area-inset-top))}
+body.k-immersive:not(.k-home) .k-hud-medallon{width:clamp(118px,34vw,140px)}
+.k-arena-stage{height:clamp(128px,18.5dvh,168px)}
+.k-opts-grid .rpg-opt{min-height:46px}
+@media (max-height:700px){
+  .k-arena-stage{height:clamp(96px,15dvh,118px)}
+  .k-opts-grid .rpg-opt{min-height:42px}
+  body.k-immersive:not(.k-home) .k-hud-medallon{width:108px}
+}
+/* Arena: Kelffren entero dentro del escenario encogido, nunca decapitado */
+.k-arena-hero .k-vs-hero{height:clamp(84px,13dvh,124px);margin-bottom:12px}
+.k-arena-hero::before{bottom:38px}
+.k-arena-nameplate{max-width:58%}
+@media (max-height:700px){
+  .k-arena-hero .k-vs-hero{height:76px;margin-bottom:10px}
+  .k-arena-hero{width:112px}
+  .k-arena-hero b{min-width:100px;font-size:12.5px;border-width:8px}
+  .f2-arena{padding:8px 10px}
+  .rpg-card:has(>.f2-exercise) h3{margin:0 0 2px;font-size:16px}
+  .f2-exercise .k-ghost-btn{min-height:40px}
+}
+html{overflow:hidden}
+@media (max-height:500px){
+  body:not(.k-home) .k-hud-res{display:none} /* landscape: recursos en la hoja */
+  body:not(.k-home) .k-hud{grid-template-rows:auto}
+  body:not(.k-home) .k-hud-medallon{width:96px}
+}
+/* Crear personaje: escena que encoge con la altura, CTA siempre visible */
+.k-stage{height:clamp(168px,30dvh,300px)}
+.k-stage .k-hero-img{height:clamp(148px,26dvh,262px)}
+.k-halo{width:clamp(150px,24dvh,236px);height:clamp(150px,24dvh,236px)}
