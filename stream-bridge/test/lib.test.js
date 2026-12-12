@@ -54,3 +54,20 @@ test('medidor de fuerza: veredicto honesto', () => {
   const sinSubida = L.capacityVerdict({ speedX: 2, profile: 'vertical', uploadMbps: 0 });
   assert.equal(sinSubida.maxDestinations, null);
 });
+
+test('un botón: emisora recordada manda, si no la primera lista', () => {
+  const st = (id, v, d) => ({ id, source: 'video', videoIds: v, destinationIds: d });
+  const db = { quickStationId: 'b', stations: [st('a', ['v'], ['d']), st('b', ['v'], ['d'])] };
+  assert.equal(L.chooseQuickStation(db).id, 'b');
+  db.quickStationId = 'x';
+  assert.equal(L.chooseQuickStation(db).id, 'a');
+  assert.equal(L.chooseQuickStation({ stations: [st('a', [], ['d'])] }), null);
+  assert.equal(L.chooseQuickStation({ stations: [{ id: 't', source: 'telefono', videoIds: ['v'], destinationIds: ['d'] }] }), null);
+});
+test('QR: la URL de emparejamiento lleva dirección y código', () => {
+  assert.equal(L.pairUrl('192.168.1.20', 8787, '123456'), 'http://192.168.1.20:8787/?pair=123456');
+});
+test('claves guiadas: cada plataforma abre su página de clave', () => {
+  for (const k of ['youtube', 'facebook', 'tiktok', 'instagram'])
+    assert.match(L.PRESETS[k].keyPage, /^https:\/\//);
+});
