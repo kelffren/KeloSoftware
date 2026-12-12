@@ -124,8 +124,8 @@ function toast(msg) {
 }
 const clickView = view => document.querySelector(`[data-view="${view}"]`)?.click();
 
-function wireActions(root, demo) {
-  const on = (sel, fn) => root.querySelector(sel)?.addEventListener('click', e => { if (demo) { e.preventDefault(); toast('Demo: ' + (e.currentTarget.dataset.demo || 'acción')); return; } fn(e); });
+export function wireActions(root, demo) {
+  const on = (sel, fn) => root.querySelectorAll(sel).forEach(button => button.addEventListener('click', e => { if (demo) { e.preventDefault(); toast('Demo: ' + (e.currentTarget.dataset.demo || 'acción')); return; } fn(e); }));
   on('[data-act="agenda"]', () => { clickView('crm'); setTimeout(() => { const f = $('crmFilter'); if (f) { f.value = 'agenda'; f.dispatchEvent(new Event('change')); } $('crmAgenda')?.click(); }, 60); });
   on('[data-act="academy"]', () => window.KeloPhone?.open('academy'));
   on('[data-act="telefono"]', () => window.KeloPhone?.open('phone'));

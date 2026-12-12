@@ -149,13 +149,13 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:44px 22px 56px;
 
 <script>
 const BOOKS=[
- {id:'codigo',num:'Libro 01',img:'portada-codigo.webp',title:'El código del inglés',
+ {id:'codigo',slug:'el-codigo-del-ingles',num:'Libro 01',img:'portada-codigo.webp',title:'El código del inglés',
   benefit:'Deja de memorizar oraciones. Aprende a construirlas: 100 piezas que se repiten en todo el inglés.',
   stats:[['100','estructuras'],['1.000','oraciones'],['120','páginas']],key:'100'},
- {id:'mapa',num:'Libro 10',img:'portada-mapa.webp',title:'El mapa completo del inglés',
+ {id:'mapa',slug:'el-mapa-completo',num:'Libro 10',img:'portada-mapa.webp',title:'El mapa completo del inglés',
   benefit:'Todo lo que necesitas estudiar para comenzar a hablar, en el orden correcto. Sin perder tiempo.',
   stats:[['8','etapas'],['300','preguntas'],['138','páginas']],key:'MAPA'},
- {id:'escucha',num:'Libro 03',img:'portada-escucha.webp',title:'El secreto del inglés rápido',
+ {id:'escucha',slug:'el-secreto-del-ingles-rapido',num:'Libro 03',img:'portada-escucha.webp',title:'El secreto del inglés rápido',
   benefit:'Entiende a los estadounidenses cuando hablan, no solo cuando lees.',
   stats:[['50','expresiones'],['14','días de oído'],['57','páginas']],key:'ESCUCHA'}
 ];
@@ -171,7 +171,7 @@ BOOKS.forEach((b,i)=>{
    <button class="btn-ghost" type="button">Leer muestra</button></div>
    <p class="key">Comenta <b>${b.key}</b> y te lo enviamos gratis.</p></div>`;
   const [free,ghost]=a.querySelectorAll('button');
-  free.onclick=()=>showToast(`Comenta ${b.key} en nuestras redes y te enviamos «${b.title}» gratis.`);
+  free.onclick=()=>{location.href='../../kelobiblioteca/?libro='+b.slug+'#leadForm'};
   ghost.onclick=()=>{selectTab(b.id);document.getElementById('lector').scrollIntoView({behavior:'smooth'})};
   shelf.append(a);
 });
@@ -205,11 +205,29 @@ function render(id){
   }
 }
 function selectTab(id){
+  const book=BOOKS.find(b=>b.id===id);
+  document.title=book.title+' · KELO Academy';
+  const url=new URL(location.href);
+  url.searchParams.set('libro',id);
+  history.replaceState(history.state,'',url);
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===id)));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===id));
   render(id);
+  const link=document.createElement('a');
+  link.className='cta';
+  link.href='../../kelobiblioteca/?libro='+book.slug+'#leadForm';
+  link.textContent='Obtener gratis «'+book.title+'»';
+  sample.append(link);
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>selectTab(t.dataset.tab));
-fetch('muestra.json').then(r=>r.json()).then(d=>{DATA=d;render('codigo')})
+fetch('muestra.json').then(r=>r.json()).then(d=>{DATA=d;
+ const id=new URLSearchParams(location.search).get('libro');
+ if(BOOKS.some(book=>book.id===id)){
+   selectTab(id);
+   sample.tabIndex=-1;
+   sample.focus({preventScroll:true});
+   sample.scrollIntoView();
+ }else render('codigo')})
  .catch(()=>{sample.innerHTML='<p class="more">No se pudo cargar la muestra. Recarga la página.</p>'});
 </script>
 </body>

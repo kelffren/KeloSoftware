@@ -4,7 +4,9 @@ import {el,button as btn,icon} from './ui.mjs';
 import {courseProgress} from './engine.mjs';
 import {coursePercent} from './learning-tools.mjs';
 import {ganarMasCard} from './ganar-mas-ui.mjs';
-import {chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
+import {COURSE} from '../lingo/content.mjs';
+import {lessonStates,loadState} from '../lingo/engine.mjs';
+import {lingoContinue,chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
 import {courseProgress as englishProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 
 const SVG='http://www.w3.org/2000/svg';
@@ -56,9 +58,9 @@ function inset(rows){
 }
 
 const LIBRARY = Object.freeze([
-  ['portada-codigo.webp','El código del inglés','Libro'],
-  ['portada-mapa.webp','El mapa completo del inglés','Guía'],
-  ['portada-escucha.webp','El secreto del inglés rápido','Recurso de escucha'],
+  ['codigo','portada-codigo.webp','El código del inglés','Libro'],
+  ['mapa','portada-mapa.webp','El mapa completo del inglés','Guía'],
+  ['escucha','portada-escucha.webp','El secreto del inglés rápido','Recurso de escucha'],
 ]);
 
 function hourLine(){
@@ -98,9 +100,11 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMin
   const note=el('p',progress.started?progress.done+' de '+progress.total+' lecciones de la academia.':'Aún no hay clase empezada. El botón abre la primera.','ac-sec-sub');
   hoy.append(note);
   page.append(hoy);
+  let resume;
+  try{resume=lingoContinue(loadState(localStorage),COURSE,{lessonStates})}catch{/* almacenamiento privado */}
   const now=[
     onTok&&insetRow({title:'Frases en video',sub:'Cinco clases cortas',iconName:'play',onClick:onTok}),
-    onLingo&&insetRow({title:'Repaso oral',sub:'El camino de hoy, en voz',iconName:'messages-square',onClick:onLingo}),
+    onLingo&&insetRow({title:'Repaso oral',sub:resume?resume.subtitle+' · '+resume.percent+'%':'El camino de hoy, en voz',iconName:'messages-square',onClick:onLingo}),
     onWords&&insetRow({title:'Palabras',sub:wordRushLine(),iconName:'languages',onClick:onWords}),
     insetRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',iconName:'book-open',href:'./ciudadania/'}),
   ].filter(Boolean);
@@ -170,12 +174,12 @@ export function coursesScreen(box,{courses,state,openCourse}){
 export function libraryScreen(box,{onOpen}){
   const page=el('div',undefined,'ac-explore');box.append(page);
   page.append(el('h1','Biblioteca','ac-title'),el('p','Lectura, aparte de los cursos.','ac-lead'));
-  const kinds=[...new Set(LIBRARY.map(([, ,kind])=>kind))];
+  const kinds=[...new Set(LIBRARY.map(([,,,kind])=>kind))];
   for(const kind of kinds){
-    const items=LIBRARY.filter(([, ,k])=>k===kind);
-    const shelf=inset(items.map(([img,title,kind])=>{
+    const items=LIBRARY.filter(([,,,k])=>k===kind);
+    const shelf=inset(items.map(([id,img,title])=>{
       const im=el('img');im.className='ac-thumb';im.src='./biblioteca/'+img;im.alt='';im.loading='lazy';
-      return insetRow({title,sub:'Abrir el lector',leading:im,onClick:()=>onOpen?.(title)});
+      return insetRow({title,sub:'Abrir el lector',leading:im,onClick:()=>onOpen?.(id)});
     }));
     page.append(group(kind,items.length+(items.length===1?' título':' títulos'),shelf));
   }

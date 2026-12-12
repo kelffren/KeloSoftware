@@ -1,0 +1,602 @@
+[
+  {
+    "text": "the man",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "man"
+  },
+  {
+    "text": "the woman",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "woman"
+  },
+  {
+    "text": "the boy",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "boy"
+  },
+  {
+    "text": "the woman",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "the woman",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "woman"
+  },
+  {
+    "text": "the man",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "man"
+  },
+  {
+    "text": "the boy",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "boy"
+  },
+  {
+    "text": "the man",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "the girl",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "girl"
+  },
+  {
+    "text": "the robot",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "robot"
+  },
+  {
+    "text": "the zombie",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "zombie"
+  },
+  {
+    "text": "the robot",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "the robot",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "robot"
+  },
+  {
+    "text": "the zombie",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "zombie"
+  },
+  {
+    "text": "the girl",
+    "lang": "en-US",
+    "why": "character-option",
+    "course": "english",
+    "image": "girl"
+  },
+  {
+    "text": "good morning",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "please",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "sorry",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "thank you",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "see you later",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "nice to meet you",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "good night",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "excuse me",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "customer",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "meeting",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "message",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "market",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "price",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "sale",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "sail",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "sell out",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "seven",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "twenty",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "twelve",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "two",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "fifty",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "one hundred",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "one thousand",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "ten",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "How can I help you?",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "How much is it?",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "How many are there?",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "How old is it?",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "I'll send you the quote",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "apple",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "bread",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "water",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "cat",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "dog",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "hammer",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "school",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "car",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "house",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "english"
+  },
+  {
+    "text": "the book",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "english"
+  },
+  {
+    "text": "good",
+    "lang": "en-US",
+    "why": "say-button",
+    "course": "phonetics"
+  },
+  {
+    "text": "food",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "good",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "go",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "book",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "phonetics"
+  },
+  {
+    "text": "zoo",
+    "lang": "en-US",
+    "why": "say-button",
+    "course": "phonetics"
+  },
+  {
+    "text": "see",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "shoe",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "zoo",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "zero",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "phonetics"
+  },
+  {
+    "text": "think",
+    "lang": "en-US",
+    "why": "say-button",
+    "course": "phonetics"
+  },
+  {
+    "text": "think",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "sink",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "tin",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "three",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "phonetics"
+  },
+  {
+    "text": "cat",
+    "lang": "en-US",
+    "why": "say-button",
+    "course": "phonetics"
+  },
+  {
+    "text": "cut",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "cat",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "coat",
+    "lang": "en-US",
+    "why": "select-option",
+    "course": "phonetics"
+  },
+  {
+    "text": "apple",
+    "lang": "en-US",
+    "why": "assist-listen",
+    "course": "phonetics"
+  },
+  {
+    "text": "Sí.",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "¡Hola! Sí, enviamos a todo el país. ¿A qué ciudad sería?",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Lea nuestra web.",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Usar el nombre del cliente y responder su pregunta exacta",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Copiar un texto largo",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Responder solo con emojis",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Le escribo cada hora",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Un seguimiento amable con una pregunta concreta",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Lo borro de la lista",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "¿Lo quiere?",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "¿Qué es lo más importante para usted al elegir?",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "¿Sí o no?",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Entiendo. ¿Con qué lo está comparando para ver qué incluye cada opción?",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "No es caro.",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Entonces no lo compre.",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Antes de saber qué necesita",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Cuando ya entiendes su necesidad y presupuesto",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Nunca por escrito",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Presionar con urgencia falsa",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Resumir lo acordado y proponer el siguiente paso",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Esperar a que el cliente decida solo",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Nada más",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Confirmo el pedido, doy fecha de entrega y agradezco",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  },
+  {
+    "text": "Le ofrezco otro producto en seguida",
+    "lang": "es-ES",
+    "why": "select-option",
+    "course": "kelo-atencion"
+  }
+]

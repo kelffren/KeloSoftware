@@ -6,7 +6,7 @@ import {validateCatalog,emptyProgress,recordAnswer} from '../site/academy/engine
 import {groupOf,chipsFor,artFor,filterCourses,academyContinue,lingoContinue,continuePercent,lessonsLabel} from '../site/academy/explore-model.mjs';
 import {profileFromUser,loadProfile} from '../site/academy/profile.mjs';
 import {artNames} from '../packages/kelo-assets/src/index.js';
-import {COURSES} from '../site/lingo/content.mjs';
+import {COURSE} from '../site/lingo/content.mjs';
 import * as lingo from '../site/lingo/engine.mjs';
 const imported=JSON.parse(await fs.readFile(new URL('../site/academy/imported.json',import.meta.url),'utf8'));
 const courses=validateCatalog([...original,...imported]);
@@ -45,9 +45,15 @@ test('continue card: real Academy progress, honest label, null without progress'
   assert.equal(academyContinue({...emptyProgress(), last: 'nope/x'}, courses), null);
 });
 test('continue card: KeloLingo progress is the only KELOLINGO label', () => {
-  assert.equal(lingoContinue({completed: {}}, COURSES, lingo), null);
-  const course = COURSES[0], first = lingo.lessonsOf(course)[0].challenges[0].id;
-  const m = lingoContinue({activeCourse: course.id, completed: {[first]: true}}, COURSES, lingo);
+  const course=COURSE, state=lingo.freshState();
+  assert.equal(lingoContinue(state,course,lingo),null);
+  const [first,second]=course.units[0].lessons;
+  lingo.recordAnswer(state,first.exercises[0],true);
+  const m=lingoContinue(state,course,lingo);
+  assert.equal(m.lesson.id,first.id);
+  assert.equal(m.percent,Math.round(100/first.exercises.length));
+  lingo.completeLesson(state,first);
+  assert.equal(lingoContinue(state,course,lingo).lesson.id,second.id);
   assert.equal(m.label, 'KELOLINGO'); assert.equal(m.source, 'lingo'); assert.equal(m.title, course.title);
   assert.ok(m.percent >= 0 && m.percent <= 100);
 });

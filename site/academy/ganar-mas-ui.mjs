@@ -51,7 +51,6 @@ export function ganarMasCard(state,{onOpen,compact}={}){
 
 /** Sales cover. onStart() runs after the CTA when there is no checkout URL (the button does not charge). */
 export function ganarMasCover(box,{storage,onStart,onClose}){
-  const meta=readCourseMeta(storage);writeCourseMeta(storage,{...meta,introSeen:true});
   const page=el('div',undefined,'gm-cover');page.setAttribute('role','region');page.setAttribute('aria-label','Presentación de '+COURSE_TITLE);
   const close=btn(undefined,onClose,'gm-close');close.setAttribute('aria-label','Cerrar presentación');close.append(icon('t-x',20));
   const hero=el('header',undefined,'gm-hero');
@@ -63,8 +62,8 @@ export function ganarMasCover(box,{storage,onStart,onClose}){
   const cta=btn(undefined,()=>{
     const m=readCourseMeta(storage);writeCourseMeta(storage,{...m,introSeen:true,startedAt:m.startedAt??Date.now()});
     const url=checkoutTarget();if(url)location.href=url;else onStart();
-  },'ac-cta gm-cta');cta.append(el('span',COVER.cta));
-  const foot=el('footer',undefined,'gm-foot');foot.append(cta,el('p',COVER.closing,'gm-closing'));
+  },'ac-cta gm-cta');cta.append(el('span',checkoutTarget()?COVER.cta:'Empezar gratis'));
+  const foot=el('footer',undefined,'gm-foot');if(!checkoutTarget())foot.append(el('p','Practica las lecciones de inglés sin tarjeta ni suscripción. El progreso se guarda en este navegador.','gm-closing'));foot.append(cta,el('p',COVER.closing,'gm-closing'));
   page.append(close,hero,comp,story,foot);box.append(page);
   let timer=null;
   const showAll=()=>{clearTimeout(timer);for(const l of lines)l.classList.add('on');skip.hidden=true};

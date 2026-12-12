@@ -1,3 +1,4 @@
+import {checkoutTarget} from './ganar-mas-model.mjs';
 // Pantalla «Mis cursos» de KELO Academy: el organizador del estudiante.
 //
 // Qué pinta, en este orden (diseñado para que el estudiante siga sin pensar):
@@ -43,7 +44,7 @@ function group(title, sub, body) {
 
 export function myCoursesScreen(box, { storage, state, courses, openCourse, openGanarMas, onExplore, onCourses }) {
   // El curso de pago se organiza con la misma ficha que los del catálogo.
-  const catalog = [...courses, PAID_COURSE];
+  const catalog = [...courses, checkoutTarget() ? PAID_COURSE : {...PAID_COURSE, access: 'free', priceLabel: ''}];
   const page = el('div', undefined, 'ac-explore mc-page');
   box.append(page);
   page.append(el('h1', 'Mis cursos', 'ac-title'), el('p', 'Tus cursos, en orden. Lo que añades o empiezas aparece aquí solo.', 'ac-lead'));

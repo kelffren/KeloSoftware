@@ -57,10 +57,13 @@ export function academyContinue(state,courses){
   return {source:'academy',course,lesson,label:String(course.category).toUpperCase(),title:course.title,subtitle:lesson.title,percent:continuePercent(state,course,lesson),art:artFor(course)};
 }
 /** The user's real KeloLingo position (site/lingo state), or null if nothing has been practised yet. */
-export function lingoContinue(lingoState,lingoCourses,{lessonsOf,lessonPercent,coursePath}){
-  if(!lingoState||!Object.keys(lingoState.completed||{}).length)return null;
-  const course=lingoCourses.find(c=>c.id===lingoState.activeCourse)||lingoCourses.find(c=>lessonsOf(c).some(l=>l.challenges.some(ch=>lingoState.completed[ch.id])));
-  if(!course)return null;
-  const path=coursePath(course,lingoState), lesson=path.active||lessonsOf(course).at(-1);
-  return {source:'lingo',course,lesson,label:'KELOLINGO',title:course.title,subtitle:lesson.title,percent:path.finished?100:lessonPercent(lesson,lingoState),art:'headset'};
+export function lingoContinue(state,course,{lessonStates}){
+  if(!state?.lessonsDone||!state.exerciseDone)return null;
+  const path=lessonStates(course,state);
+  const practiced=lesson=>lesson.exercises.filter(e=>state.exerciseDone[e.id]).length;
+  if(!path.some(({lesson,state})=>state==='done'||practiced(lesson)))return null;
+  const current=path.find(step=>step.state==='current');
+  const lesson=(current||path.at(-1)).lesson;
+  const percent=current?Math.round(100*practiced(lesson)/lesson.exercises.length):100;
+  return {source:'lingo',course,lesson,label:'KELOLINGO',title:course.title,subtitle:lesson.title,percent,art:'headset'};
 }

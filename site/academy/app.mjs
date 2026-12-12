@@ -83,10 +83,20 @@ bell.onclick=()=>show('review');
 const lockTabs=on=>{wheel.lock(on);for(const b of [meBtn,bell])b.disabled=on};
 let navigated=false;
 
-function persist(s){if(!store.save(s))status.textContent='No se pudo guardar el progreso; seguirá disponible durante esta sesión.'}
+function persist(s){for(const key of ['courses','mine','discover'])kept.delete(key);if(!store.save(s))status.textContent='No se pudo guardar el progreso; seguirá disponible durante esta sesión.'}
 if(!store.persistent())status.textContent='Modo invitado · almacenamiento local no disponible.';
 function markNav(){for(const b of menuTools.children){const on=b.dataset.view===view;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
-function show(name){view=name;active=null;closeMenu();try{if(SECTIONS.some(item=>item.id===name))sessionStorage.setItem('kelo.academy.view',name)}catch{}render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(name,{animate:true,silent:true})}
+let gameOrigin='discover';
+function show(name){
+ if(name==='timerush'&&view!=='timerush')gameOrigin=SECTIONS.some(s=>s.id===view)?view:'discover';
+ if(SECTIONS.some(s=>s.id===name)){
+  const url=new URL(location.href);
+  url.searchParams.set('view',name);
+  history.replaceState(history.state,'',url);
+ }
+ if(view==='lingo')kept.delete('discover');
+ courseReturn=null;
+ view=name;active=null;closeMenu();try{if(SECTIONS.some(item=>item.id===name))sessionStorage.setItem('kelo.academy.view',name)}catch{}render();if(!wheelSync&&SECTIONS.some(item=>item.id===name))wheel.setActive(name,{animate:true,silent:true})}
 let disposeCinema;
 function clear(){
  const keptNode=box.querySelector(':scope > .ac-keep');
@@ -166,18 +176,18 @@ function card(c){
 }
 function cards(list){const grid=el('div',undefined,'grid');for(const c of list)grid.append(card(c));return grid}
 
-function discover(state){discoverScreen(box,{state,openGanarMas:()=>readCourseMeta(storage).introSeen?openGanarMas():openGanarMasCover(),onCourses:()=>show('courses'),onLibrary:()=>show('library'),onMine:()=>show('mycourses'),onTok:()=>show('tiktok'),onLingo:()=>show('lingo'),onWords:()=>show('wordrush')})}
+function discover(state){discoverScreen(box,{state,openGanarMas:()=>readCourseMeta(storage).startedAt!=null?openGanarMas():openGanarMasCover(),onCourses:()=>show('courses'),onLibrary:()=>show('library'),onMine:()=>show('mycourses'),onTok:()=>show('tiktok'),onLingo:()=>show('lingo'),onWords:()=>show('wordrush')})}
 /* «Mis cursos»: inscripciones del estudiante (my-courses.mjs). Añadir/quitar nunca borra progreso. */
 const myEnrollments=()=>readEnrollments(storage);
 function saveEnrollments(items){if(!writeEnrollments(storage,items))status.textContent='No se pudo guardar tu lista de cursos; seguirá disponible durante esta sesión.'}
 function enrollCourse(id,source){const items=myEnrollments();if(!isEnrolled(items,id))saveEnrollments(enroll(items,id,{source}))}
 function myCourses(state){myCoursesScreen(box,{storage,state,courses,openCourse,openGanarMas,onExplore:()=>show('discover'),onCourses:()=>show('courses')})}
 /* «Inglés para Ganar Más» (t66u): course screen and sales cover; both render inside the Explorar tab. */
-function openGanarMas(){enrollCourse(PAID_COURSE.id,'paid');clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover'),onOpenDay:openGanarMasDay});top()}
+function openGanarMas(){clear();view='discover';markNav();wheel.setActive('discover',{animate:true,silent:true});ganarMasScreen(box,{state:store.get(),storage,courses,openLesson,onCover:openGanarMasCover,onBack:()=>show('discover'),onOpenDay:openGanarMasDay});top()}
 /* Un día de la ruta seria de 30 días (ganar-mas-player.mjs). El dispose del reproductor vive en disposeCinema:
  * clear() lo apaga (micrófono, temporizadores y reconocimiento) al salir, como con el cine. */
 function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas});top()}
-function openGanarMasCover(){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=ganarMasCover(box,{storage,onStart:openGanarMas,onClose:openGanarMas});top()}
+function openGanarMasCover(){clear();view='discover';markNav();wheel.setActive('discover',{animate:false,silent:true});disposeCinema=ganarMasCover(box,{storage,onStart:()=>{enrollCourse(PAID_COURSE.id,'free');openGanarMas()},onClose:()=>show('discover')});top()}
 
 function mine(state,stats){
  box.append(el('h1','Mi aprendizaje','ac-title'),el('p','Lo que ya empezaste. Solo en este navegador.','ac-lead'));
@@ -252,14 +262,14 @@ function ratePhrase(id,known){
 
 function coursesView(state){coursesScreen(box,{courses,state,openCourse})}
 function library(){libraryScreen(box,{onOpen:openLibraryReader})}
-function openLibraryReader(){
+function openLibraryReader(book){
  clear();view='library';markNav();wheel.setActive('library',{animate:false,silent:true});
  scroller.classList.add('knw-fill');
  const wrap=el('div',undefined,'knw-reader');
  const back=btn(undefined,()=>show('library'),'back-btn');
  back.append(icon('previous',16),el('span','Biblioteca'));
  const frame=el('iframe',undefined,'knw-frame');
- frame.src='./biblioteca/';frame.title='Biblioteca del Inglés Esencial';
+ frame.src='./biblioteca/?libro='+encodeURIComponent(book);frame.title='Biblioteca del Inglés Esencial';
  frame.onload=()=>{try{const bar=frame.contentDocument?.querySelector('nav');if(bar)bar.hidden=true}catch{/* la página sigue usable con su propia cabecera */}};
  wrap.append(back,frame);box.append(wrap);top();
 }
@@ -278,14 +288,22 @@ function preloadGame(id,src,title,extra=''){
  const veil=el('div','Abriendo…','knw-veil');
  const frame=el('iframe',undefined,'knw-frame'+extra);
  frame.src=src;frame.title=title;frame.allow='autoplay; camera; microphone; encrypted-media; picture-in-picture';
- frame.addEventListener('load',()=>{veil.hidden=true},{once:true});
+ frame.addEventListener('load',()=>{
+  veil.classList.add('kelo-motion-fade-out');
+  setTimeout(()=>{veil.hidden=true},130);
+  // A detached iframe reloads when its cached wrapper is inserted again.
+  if(id==='timerush')frame.contentDocument?.querySelector('.tr-back')?.addEventListener('click',event=>{
+   event.preventDefault();
+   if(view==='timerush'&&box.contains(frame))show(gameOrigin);
+  });
+ });
  wrap.append(veil,frame);
  games.set(id,wrap);
 }
 function render(){
  const state=store.get(), stats=learningStats(state,courses);paintMe(stats);markNav();
- if(KEEP.has(view)&&showKept(view))return;
  clear();
+ if(KEEP.has(view)&&showKept(view))return;
  if(view==='lingo'){scroller.classList.add('knw-fill');lingoScreen(box,storage);}
  else if(view==='tiktok')keloTok();
  else if(view==='discover')discover(state);
@@ -306,9 +324,24 @@ function render(){
 }
 
 function back(label,fn){const b=btn(undefined,fn,'back-btn');b.append(icon('previous',16),el('span',label));return b}
+let courseReturn;
+function captureList(){
+ const node=box.querySelector(':scope > .ac-keep,.mc-page');
+ if(!node)return;
+ const buttons=[...node.querySelectorAll('button')];
+ courseReturn={view,scroll:scroller.scrollTop,index:buttons.indexOf(document.activeElement)};
+}
+function returnToList(){
+ const origin=courseReturn??{view,scroll:0,index:-1};
+ kept.delete(origin.view);
+ show(origin.view);
+ scroller.scrollTop=origin.scroll;
+ box.querySelectorAll('button')[origin.index]?.focus({preventScroll:true});
+}
 function openCourse(c){
+ captureList();
  clear();const state=store.get(),done=courseProgress(state,c),total=c.lessons.length;
- box.append(back('Cursos',()=>show('courses')));
+ box.append(back(SECTIONS.find(s=>s.id===view)?.label||'Cursos',returnToList));
  box.append(el('h1',c.title,'ac-title'),el('p',c.description,'ac-lead'));
  const bar=el('section',undefined,'ac-continue is-compact');
  const text=el('div',undefined,'ac-continue-text');
@@ -364,6 +397,7 @@ function renderText(body,parent){
 }
 
 function openLesson(c,l,dir,reading=false){
+ captureList();
  enrollCourse(c.id,'started');
  clear();const k=lessonKey(c,l);persist({...store.get(),last:k});active=k;
  box.append(back('Temario',()=>openCourse(c)));

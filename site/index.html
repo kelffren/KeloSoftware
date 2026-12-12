@@ -1,5 +1,10 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><link rel="modulepreload" href="./commercial.js"><link rel="modulepreload" href="./core/auth-state.js"><title>KELO — Business OS</title><link rel="stylesheet" href="./style.css?v=workspace-ui-1"><style>
+<html lang="es"><head>
+<!-- Capacidades opcionales. Activar cada atributo solo al conectar su proveedor. -->
+<style>
+html:not([data-social-login]) #login :is(.kelo-social,.kelo-divider),
+html:not([data-crm-checkout]) .kdash [data-act="cobrar"] {display:none!important}
+</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><link rel="modulepreload" href="./commercial.js"><link rel="modulepreload" href="./core/auth-state.js"><title>KELO — Business OS</title><link rel="stylesheet" href="./style.css?v=workspace-ui-1"><style>
 @media(max-width:650px){
 body:has(#workspace:not([hidden])) main{padding:10px}
 #adminView>.eyebrow,#teamPanel>.eyebrow,#teamPanel>div>.eyebrow{display:none}

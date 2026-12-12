@@ -1,25 +1,12 @@
 // Lists every phrase that has (or will have) a listen/speaker button in KeloLingo and Academy English lessons.
 import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
-import { COURSES } from '../../site/lingo/content.mjs';
+
 import { original } from '../../site/academy/original.mjs';
 
-const chars = new Set(['man', 'woman', 'boy', 'girl', 'robot', 'zombie']);
+// Retain the recorded v2 clips (curriculum e95c25e). V3 uses browser speech in lingo/audio.mjs.
+const recorded=JSON.parse(readFileSync(new URL('./lingo-recordings.json',import.meta.url),'utf8'));
 export function collectSpeech() {
-  const items = [];
-  for (const c of COURSES) {
-    const lang = c.lang || 'en-US';
-    const answerLang = c.answerLang || lang;
-    for (const u of c.units || []) for (const l of u.lessons || []) for (const ch of l.challenges || []) {
-      if (ch.type === 'ASSIST') items.push({ text: String(ch.say || ch.question || '').trim(), lang, why: 'assist-listen', course: c.id });
-      else if (ch.say) items.push({ text: String(ch.say).trim(), lang, why: 'say-button', course: c.id });
-      if (ch.type === 'SELECT') for (const o of ch.options || []) {
-        const text = String(o.text || '').trim();
-        if (!text) continue;
-        if (o.image && chars.has(o.image)) items.push({ text, lang: answerLang, why: 'character-option', course: c.id, image: o.image });
-        else items.push({ text, lang: answerLang, why: 'select-option', course: c.id });
-      }
-    }
-  }
+  const items=recorded.map(item=>({...item}));
   for (const c of original.filter(x => x.id === 'english-sales' || x.language === 'en' || /ingl[eé]s/i.test(x.title + x.category))) {
     for (const l of c.lessons) {
       for (const line of String(l.body || '').split('\n')) {

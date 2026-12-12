@@ -107,7 +107,7 @@ footer{padding:44px 22px 60px;text-align:center;color:var(--mut);font-size:13px;
   <div class="brand">KELO LIBRARY<small>BIBLIOTECA DEL INGLÉS ESENCIAL</small></div>
   <div class="topright">
     <a class="iconbtn" href="#mis-libros" aria-label="Mis libros" style="text-decoration:none">🛒</a>
-    <a class="iconbtn" href="../../" aria-label="Mi perfil" style="text-decoration:none">◯</a>
+    <a class="iconbtn" href="../academy/?view=mine" aria-label="Mi aprendizaje" style="text-decoration:none">◯</a>
   </div>
 </header>
 <nav class="drawer" id="drawer" aria-hidden="true">
@@ -121,8 +121,8 @@ footer{padding:44px 22px 60px;text-align:center;color:var(--mut);font-size:13px;
     <a href="#biblioteca" data-filter="curso-gratis">Cursos gratuitos</a>
     <a href="#biblioteca" data-filter="curso-pago">Cursos de pago</a>
     <a href="#suscripcion">Suscripción</a><a href="#mis-libros">Mis libros</a>
-    <a href="#mis-cursos">Mis cursos</a><a href="../../">Iniciar sesión</a>
-    <a href="../../">Mi cuenta</a><a href="#ayuda">Ayuda</a>
+    <a href="#mis-cursos">Mis cursos</a><a href="../academy/?view=mycourses">Mis cursos en Academy</a>
+    <a href="../academy/?view=mine">Mi aprendizaje</a><a href="#ayuda">Ayuda</a>
   </div>
 </nav>
 
@@ -215,16 +215,15 @@ footer{padding:44px 22px 60px;text-align:center;color:var(--mut);font-size:13px;
   </section>
   <section class="reveal" id="mis-cursos" style="padding-top:0">
     <div class="sec-head"><div class="eyebrow">TU ENTRENAMIENTO</div><h2>Mis cursos</h2>
-      <p>Tu progreso de KELO Academy vive en tu cuenta. <a href="../../" style="color:var(--green);font-weight:600">Inicia sesión para continuar →</a></p></div>
+      <p>El progreso de invitado queda en este navegador. <a href="../academy/?view=mycourses" style="color:var(--green);font-weight:600">Continuar en Mis cursos →</a></p></div>
   </section>
 </main>
 
 <section class="offer reveal" id="suscripcion">
   <div class="eyebrow" style="color:var(--gold)">KELO ACADEMY</div>
   <h2>Ya tienes el conocimiento.<br>Ahora entrénalo.</h2>
-  <div class="price">$1</div>
-  <p>Tus primeros 7 días. Después $30 al mes, cancela cuando quieras. Episodios interactivos contra el reloj, práctica de pronunciación y progreso medido. El pago en línea se está conectando; mientras tanto, empieza gratis con los libros.</p>
-  <a href="../academy/biblioteca/">EMPEZAR GRATIS</a>
+  <p>Practica inglés y guarda el progreso en este navegador. Sin tarjeta ni suscripción.</p>
+  <a href="../academy/">Empezar gratis</a>
 </section>
 
 <section class="wrap reveal" id="ayuda">
@@ -277,9 +276,9 @@ function render(){
   $('#empty').hidden=list.length>0;
   $('#shelf').innerHTML=list.map(p=>`<article class="prod">
     ${p.cover?`<img src="${p.cover}" alt="Portada de ${p.title}" loading="lazy">`:`<div class="csscover">${p.title}</div>`}
-    <div><span class="badge">${p.access.toUpperCase()}${p.price===0?' · EDICIÓN COMPLETA':''}</span>
+    <div><span class="badge">${p.type==='course'?'ACADEMY':p.access.toUpperCase()}${p.price===0?' · EDICIÓN COMPLETA':''}</span>
     <h3>${p.title}</h3><p>${p.description}</p>
-    <div class="meta">${p.category}${p.pages?` · ${p.pages} páginas`:''} · ${p.price===0?'Gratis':'$'+p.price+'/mes'}<br>${p.subscription}${p.keyword?` · Comenta <strong>${p.keyword}</strong>`:''}</div>
+    <div class="meta">${p.category}${p.pages?` · ${p.pages} páginas`:''} · ${p.type==='course'?'Inicio gratis':p.price===0?'Gratis':'$'+p.price+'/mes'}<br>${p.type==='course'?'Sin tarjeta':p.subscription}${p.keyword?` · Comenta <strong>${p.keyword}</strong>`:''}</div>
     <a class="btn" href="${p.url}">${p.price===0?'QUIERO EL LIBRO GRATIS':'VER LA ACADEMIA'}</a></div></article>`).join('');
 }
 fetch('catalog.json').then(r=>r.json()).then(d=>{products=d.products;render()})
