@@ -1,0 +1,35 @@
+{
+  "task": "20261212-muse-arbol-ceremonia-ignicion-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/arbol-ceremonia-ignicion-01",
+  "base": "a4b8ff599b9ae55234c88b909fcbc3cc596110a5",
+  "summary": "Ceremonia pantalla completa con fotogramas reales del GIF (397 KB), Pasar siempre visible, Compartir con progreso y ?ceremonia=1, medallón permanente en la raíz con ramas según progreso y pulso al subir de nivel",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/ceremonia.webp",
+    "site/arbol-palabras/index.html",
+    "docs/agent-ledger/entries/20261212-muse-arbol-ceremonia-ignicion-01/"
+  ],
+  "changes": [
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/ceremonia.webp",
+    "site/arbol-palabras/index.html"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node qa.mjs (página del árbol, stub DOM/localStorage)",
+      "result": "PASS",
+      "evidence": "asset 397384 bytes; sin nuevas sin ceremonia; ?ceremonia=1 fuerza; Pasar cierra; aviso tras cerrar; share con progreso+URL; copia sin share; reduced-motion pasable; subir de nivel; comparativa visual GIF vs ceremonia idéntica por etapas"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador abre ?ceremonia=1 y juzga con su ojo; tocar el medallón la repite",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-12T23:58:44.000Z",
+  "previous": "cae5b374c4bf37e832918dea5bedd470d2827559e7c4004dc6bde40bc9501bea"
+}

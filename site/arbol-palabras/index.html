@@ -71,6 +71,31 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9cbae;font-family:"C
  opacity:0;pointer-events:none;transition:.35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #aviso.ver{opacity:1;transform:translateX(-50%)}
 @media (max-width:380px){#ficha .laurel{display:none}#practicar{padding:12px 12px;font-size:15px}}
+/* ceremonia de ignición: medallón del GIF del fundador, pantalla completa */
+#ceremonia{position:fixed;inset:0;z-index:20;background:#171008;display:none;opacity:1;transition:opacity .6s ease}
+#ceremonia.abierta{display:block}
+#ceremonia.fundiendo{opacity:0;pointer-events:none}
+#cer-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cer-velo{position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(10,6,2,.55) 100%)}
+#cer-pasar{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;z-index:3;cursor:pointer;
+ border:1.5px solid rgba(255,233,168,.85);border-radius:999px;padding:10px 20px;
+ background:rgba(23,16,8,.55);color:#ffe9a8;font-family:Cinzel,Georgia,serif;font-weight:700;
+ font-size:15px;letter-spacing:.08em;backdrop-filter:blur(3px)}
+#cer-pasar:active{transform:scale(.95)}
+#cer-texto{position:absolute;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:2;
+ text-align:center;color:#ffe9a8;opacity:0;transition:opacity .8s ease;pointer-events:none;
+ text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 26px rgba(245,184,30,.55)}
+#cer-texto.ver{opacity:1}
+#cer-titulo{font-family:Cinzel,Georgia,serif;font-weight:900;letter-spacing:.16em;font-size:clamp(19px,5.6vw,28px)}
+#cer-progreso{font-size:19px;font-style:italic;color:#f7ead0;margin-top:4px}
+#cer-compartir{position:absolute;left:50%;transform:translateX(-50%) translateY(14px);
+ bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;cursor:pointer;opacity:0;pointer-events:none;
+ transition:.5s ease;border:2px solid #ffe9a8;border-radius:999px;padding:13px 26px;
+ font-family:Cinzel,Georgia,serif;font-weight:900;font-size:16px;letter-spacing:.05em;color:#4a2f05;
+ background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);box-shadow:0 4px 18px rgba(245,184,30,.6)}
+#cer-compartir.ver{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+#cer-compartir:active{transform:translateX(-50%) scale(.96)}
 </style>
 </head>
 <body>
@@ -85,6 +110,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9cbae;font-family:"C
 <div id="acciones">
   <button class="accion" id="vista-completa">Vista completa</button>
   <button class="accion" id="ultima">Última palabra</button>
+  <button class="accion" id="compartir">Compartir</button>
   <button class="accion" id="opciones">Opciones</button>
 </div>
 <section id="ficha" aria-live="polite">
@@ -118,6 +144,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9cbae;font-family:"C
   </div>
 </div>
 <div id="aviso" role="status"></div>
+<div id="ceremonia" role="dialog" aria-modal="true" aria-label="Ceremonia de ignición de tu Árbol de Palabras">
+  <canvas id="cer-lienzo"></canvas>
+  <div id="cer-velo"></div>
+  <button id="cer-pasar" type="button">Pasar &rsaquo;</button>
+  <div id="cer-texto"><div id="cer-titulo">✦ TU ÁRBOL SE ENCENDIÓ ✦</div><div id="cer-progreso"></div></div>
+  <button id="cer-compartir" type="button">Compartir mi árbol</button>
+</div>
 <script src="../kelo-arbol-bus.js?v=1"></script>
 <script src="../kelo-audio/words-data.js"></script>
 <script>
@@ -223,7 +256,43 @@ let s2=7;const rnd2=()=>{s2=(s2*1103515245+12345)%2147483648;return s2/214748364
 const hojas=[];for(let i=0;i<340;i++){const a=rnd2()*6.283,r=180+Math.pow(rnd2(),.6)*1750;
   hojas.push({x:Math.cos(a)*r,y:Math.sin(a)*r*.92,a:rnd2()*6.283,l:16+rnd2()*26})}
 /* partículas y ondas */
-const particulas=[],ondas=[];
+const particulas=[],ondas=[],pulsos=[];
+/* Medallón de ignición permanente en la raíz (asset: fotogramas reales del GIF
+   del fundador, ceremonia.webp 352x528 x13). Ramas encendidas en proporción al
+   progreso total: progresoReal = suma de min(pts,1400) de las 721 oficiales /
+   (721*1400); fracción visible = sqrt(progresoReal) para que los primeros pasos
+   se vean (a 100% real, 100% encendido). La luz sube desde abajo, como el GIF. */
+const MED={x:0,y:600,r:126};
+const cerImg=new Image();cerImg.src='ceremonia.webp';
+function progresoTotal(){let s=0,enc=0,n9=0,pts=0;
+  for(const n of nodos){pts+=n.pts;if(!n.oficial)continue;
+    s+=Math.min(n.pts,1400);if(n.p>0)enc++;if(n.nv>=9)n9++}
+  const real=s/(721*1400);
+  return{real,visible:Math.sqrt(real),enc,n9,pts}}
+function dibujaMedallon(ahora){const{x,y,r}=MED;
+  const halo=ctx.createRadialGradient(x,y,r*.5,x,y,r*1.9);
+  halo.addColorStop(0,`rgba(255,190,40,${.34+.14*Math.sin(ahora/640)})`);
+  halo.addColorStop(1,'rgba(255,190,40,0)');
+  ctx.fillStyle=halo;ctx.beginPath();ctx.arc(x,y,r*1.9,0,6.284);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,6.284);ctx.clip();
+  ctx.fillStyle='#241a0e';ctx.fillRect(x-r,y-r,r*2,r*2);
+  if(cerImg.complete&&cerImg.naturalWidth){
+    /* recorte del medallón dentro del fotograma 352x528 */
+    const sx=2,sy=58,ss=348;
+    ctx.drawImage(cerImg,sx,sy,ss,ss,x-r,y-r,r*2,r*2);
+    const f=progresoTotal().visible;
+    if(f>0.004){ctx.save();ctx.beginPath();
+      ctx.rect(x-r,y+r-r*2*f,r*2,r*2*f);ctx.clip();
+      ctx.drawImage(cerImg,sx,528*12+sy,ss,ss,x-r,y-r,r*2,r*2);ctx.restore()}}
+  ctx.restore();
+  ctx.lineWidth=5;ctx.strokeStyle='#c99b3f';
+  ctx.beginPath();ctx.arc(x,y,r,0,6.284);ctx.stroke();
+  ctx.lineWidth=2;ctx.strokeStyle='rgba(255,233,168,.8)';
+  ctx.beginPath();ctx.arc(x,y,r-7,0,6.284);ctx.stroke();
+  if(cam.z>0.16){ctx.globalAlpha=Math.max(0,Math.min(1,(cam.z-.16)/.14));
+    ctx.font='700 25px Cinzel,Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#4a3410';ctx.shadowColor='rgba(255,246,220,.9)';ctx.shadowBlur=6;
+    ctx.fillText('TU PROGRESO · '+progresoTotal().enc+'/721',x,y+r+34);ctx.shadowBlur=0;ctx.globalAlpha=1}}
 function chispas(n,cantidad){for(let i=0;i<cantidad;i++)particulas.push(
   {x:n.x,y:n.y,vx:(Math.random()-.5)*2.4,vy:-Math.random()*2.2-.4,vida:1,r:2+Math.random()*3.4})}
 function estadoDe(n){if(!n.p)return'Sin descubrir';
@@ -268,6 +337,7 @@ function dibuja(ahora){requestAnimationFrame(dibuja);
   for(const h of hojas){ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.a);
     ctx.beginPath();ctx.ellipse(h.l/2,0,h.l/2,h.l/6.5,0,0,6.284);ctx.fill();ctx.restore()}
   ctx.restore();
+  dibujaMedallon(ahora);
   ctx.strokeStyle='rgba(122,94,52,.65)';ctx.lineWidth=7;
   ctx.beginPath();ctx.ellipse(0,0,2050,1900,0,0,6.284);ctx.stroke();
   /* surcos */
@@ -343,6 +413,15 @@ function dibuja(ahora){requestAnimationFrame(dibuja);
     if(o.vida<=0){ondas.splice(i,1);continue}
     ctx.strokeStyle=`rgba(255,196,50,${o.vida*.85})`;ctx.lineWidth=9;
     ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,6.284);ctx.stroke()}
+  for(let i=pulsos.length-1;i>=0;i--){const p=pulsos[i];p.t+=dt/850;
+    if(p.t>=1){pulsos.splice(i,1);ondas.push({x:MED.x,y:MED.y,r:MED.r*.6,vida:1});
+      chispas({x:MED.x,y:MED.y},22);continue}
+    const e=p.t*p.t*(3-2*p.t),x=p.x0+(MED.x-p.x0)*e,
+      y=p.y0+(MED.y-p.y0)*e-Math.sin(p.t*Math.PI)*90;
+    const g=ctx.createRadialGradient(x,y,2,x,y,34);
+    g.addColorStop(0,'rgba(255,246,200,.98)');g.addColorStop(.35,'rgba(255,196,50,.75)');
+    g.addColorStop(1,'rgba(255,196,50,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,34,0,6.284);ctx.fill()}
   ctx.restore()}
 /* --- ficha --- */
 let seleccionada=null;
@@ -381,7 +460,8 @@ function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra
   const grupos=new Set(vecinas[i].filter(j=>antes.has(j)).map(j=>antes.get(j)));
   if(grupos.size>=2){ondas.push({x:n.x,y:n.y,r:n.r,vida:1});
     avisa(`⚡ ¡${n.word.toUpperCase()} unió dos mundos de tu árbol!`)}
-  else if(n.nv>nvAntes)avisa(n.nv>=9?`🏆 ${n.word.toUpperCase()} llegó a Nivel 9 · ${n.pts.toLocaleString('es')} pts y sigue sumando`
+  if(n.nv>nvAntes)pulsos.push({x0:n.x,y0:n.y,t:0});
+  if(n.nv>nvAntes&&grupos.size<2)avisa(n.nv>=9?`🏆 ${n.word.toUpperCase()} llegó a Nivel 9 · ${n.pts.toLocaleString('es')} pts y sigue sumando`
     :`🌳 ${n.word.toUpperCase()} subió a Nivel ${n.nv} · ${n.pts.toLocaleString('es')} pts`);
   else if(!estaba)avisa(`✦ ${n.word.toUpperCase()} se encendió en tu árbol · Nivel ${n.nv}`);
   if(seleccionada===n)muestraFicha(n);contador();return true}
@@ -460,6 +540,9 @@ lienzo.addEventListener('pointermove',e=>{if(!punteros.has(e.pointerId))return;
 function suelta(e){const eraTap=punteros.size===1&&inicio&&movido<9&&Date.now()-inicio.t<400;
   punteros.delete(e.pointerId);
   if(eraTap){const wx=(e.clientX-W/2)/cam.z+cam.x,wy=(e.clientY-H/2)/cam.z+cam.y;
+    if(Math.hypot(wx-MED.x,wy-MED.y)<MED.r+14){const pr=progresoTotal();
+      avisa(`🌳 Tu progreso: ${pr.enc}/721 encendidas · ${pr.pts.toLocaleString('es')} pts · ${pr.n9} en Nivel 9`);
+      ceremonia();return}
     let mejor=null,bd=1e12;
     for(const n of nodos){const dx=n.x-wx,dy=n.y-wy,d=dx*dx+dy*dy;
       if(d<bd){bd=d;mejor=n}}
@@ -469,11 +552,93 @@ lienzo.addEventListener('pointerup',suelta);
 lienzo.addEventListener('pointercancel',e=>punteros.delete(e.pointerId));
 lienzo.addEventListener('wheel',e=>{e.preventDefault();animCam=null;
   cam.z=Math.max(.07,Math.min(2.4,cam.z*Math.exp(-e.deltaY*.0012)))},{passive:false});
+/* --- compartir: «que se pueda pasar» a quien quieras --- */
+function textoCompartir(){const pr=progresoTotal();
+  return `Mi Árbol de Palabras: ${pr.enc}/721 encendidas · ${pr.pts.toLocaleString('es')} pts · ${pr.n9} en Nivel 9 🌳`}
+async function compartir(){const url='https://kelffren.github.io/KeloSoftware/arbol-palabras/?ceremonia=1';
+  const texto=textoCompartir();
+  if(navigator.share){try{await navigator.share({title:'Árbol de Palabras · KELO',text:texto,url});return}
+    catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(texto+' '+url);avisa('Enlace copiado 🌳 Pásalo a quien quieras')}
+  catch(e){avisa(url)}}
+$('#compartir').onclick=compartir;
+$('#cer-compartir').onclick=e=>{e.stopPropagation();compartir()};
+/* --- ceremonia de ignición, exacta al GIF del fundador ---
+   Fotogramas reales extraídos de su GIF (ceremonia.webp, 13 fotogramas de
+   352x528, 397 KB frente a los 12 MB del GIF) fundidos uno en otro: apagado,
+   chispa abajo, la luz sube por el tronco, ramas una a una con destellos,
+   anillo encendido, fogonazo arriba y oro total. Botón «Pasar» siempre
+   visible; tocar la pantalla también pasa. Con prefers-reduced-motion no
+   hay ceremonia: solo el fotograma final en un fundido corto. */
+const cer=$('#ceremonia'),cerCtx=$('#cer-lienzo').getContext('2d');
+let cerAnim=null,cerAlCerrar=null;
+function cerDibuja(f){const cv=$('#cer-lienzo');
+  cv.width=innerWidth*Math.min(devicePixelRatio||1,2);
+  cv.height=innerHeight*Math.min(devicePixelRatio||1,2);
+  const cw=cv.width,ch=cv.height;
+  /* medallón completo sin recortar (como el GIF): fotograma entero centrado
+     sobre el mismo fotograma en grande y oscurecido como fondo de mármol */
+  const escF=Math.max(cw/352,ch/528),fw=352*escF,fh=528*escF;
+  const esc=Math.min(cw/352,ch/528),dw=352*esc,dh=528*esc,dx=(cw-dw)/2,dy=(ch-dh)/2;
+  const i=Math.min(12,Math.floor(f)),frac=Math.min(1,f-i);
+  cerCtx.fillStyle='#171008';cerCtx.fillRect(0,0,cw,ch);
+  if(cerImg.complete&&cerImg.naturalWidth){
+    cerCtx.globalAlpha=.5;
+    cerCtx.drawImage(cerImg,0,i*528,352,528,(cw-fw)/2,(ch-fh)/2,fw,fh);
+    if(frac>0&&i<12){cerCtx.globalAlpha=.5*frac;
+      cerCtx.drawImage(cerImg,0,(i+1)*528,352,528,(cw-fw)/2,(ch-fh)/2,fw,fh)}
+    cerCtx.globalAlpha=1;cerCtx.fillStyle='rgba(16,10,4,.45)';cerCtx.fillRect(0,0,cw,ch);
+    cerCtx.shadowColor='rgba(0,0,0,.65)';cerCtx.shadowBlur=42;
+    cerCtx.drawImage(cerImg,0,i*528,352,528,dx,dy,dw,dh);
+    cerCtx.shadowBlur=0;
+    if(frac>0&&i<12){cerCtx.globalAlpha=frac;
+      cerCtx.drawImage(cerImg,0,(i+1)*528,352,528,dx,dy,dw,dh);cerCtx.globalAlpha=1}}
+  /* chispas doradas subiendo, capa viva sobre el asset real */
+  if(f>1&&f<12.4){cerCtx.fillStyle='rgba(255,220,120,.9)';
+    for(let q=0;q<26;q++){const sem=q*73.7,av=(performance.now()/2600+sem)%1;
+      const x=cw/2+Math.sin(sem*9)*cw*.3*av,y=ch*.86-av*ch*.62;
+      cerCtx.globalAlpha=(1-av)*.8;cerCtx.beginPath();
+      cerCtx.arc(x,y,2.2*(1-av)+.8,0,6.284);cerCtx.fill()}
+    cerCtx.globalAlpha=1}}
+function ceremonia(alCerrar){if(cer.classList.contains('abierta'))return;
+  cerAlCerrar=alCerrar||null;
+  cer.classList.remove('fundiendo');cer.classList.add('abierta');
+  $('#cer-texto').classList.remove('ver');$('#cer-compartir').classList.remove('ver');
+  const pr=progresoTotal();
+  $('#cer-progreso').textContent=
+    `${pr.enc}/721 encendidas · ${pr.pts.toLocaleString('es')} pts · ${pr.n9} en Nivel 9`;
+  const reducido=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const arranca=()=>{const t0=performance.now(),dur=reducido?900:3600;
+    const paso=ahora=>{const t=(ahora-t0)/dur;
+      if(t>=1){cerDibuja(12);$('#cer-texto').classList.add('ver');
+        $('#cer-compartir').classList.add('ver');
+        cerAnim=setTimeout(cierraCeremonia,reducido?700:1500);return}
+      /* 0-4% apagado; ignición hasta el fogonazo (fotograma 12) al 88% */
+      const p=reducido?1:Math.max(0,Math.min(1,(t-.04)/.84));
+      cerDibuja(p*12);
+      if(t>.8){$('#cer-texto').classList.add('ver');$('#cer-compartir').classList.add('ver')}
+      cerAnim=requestAnimationFrame(paso)};
+    cerAnim=requestAnimationFrame(paso)};
+  if(cerImg.complete&&cerImg.naturalWidth)arranca();
+  else{cerDibuja(0);cerImg.addEventListener('load',arranca,{once:true});
+    setTimeout(()=>{if(cer.classList.contains('abierta')&&!cerAnim)arranca()},2500)}}
+function cierraCeremonia(){if(!cer.classList.contains('abierta'))return;
+  cancelAnimationFrame(cerAnim);clearTimeout(cerAnim);cerAnim=null;
+  cer.classList.add('fundiendo');
+  setTimeout(()=>{cer.classList.remove('abierta','fundiendo');
+    if(cerAlCerrar){const f=cerAlCerrar;cerAlCerrar=null;f()}},620)}
+$('#cer-pasar').onclick=e=>{e.stopPropagation();cierraCeremonia()};
+cer.addEventListener('pointerdown',e=>{if(e.target.id==='cer-compartir')return;cierraCeremonia()});
+window.KeloArbol.ceremonia=ceremonia;window.KeloArbol.compartir=compartir;
+window.KeloArbol.progreso=progresoTotal;
 /* --- arranque --- */
 carga();muestraFicha(nodos[indice.get('good')]);requestAnimationFrame(dibuja);
-if(nuevasVisita.length){const fuentes=[...new Set(nuevasVisita.map(n=>n.f).filter(Boolean))];
+const avisoNuevas=()=>{if(!nuevasVisita.length)return;
+  const fuentes=[...new Set(nuevasVisita.map(n=>n.f).filter(Boolean))];
   avisa(`🌳 Desde tu última visita: +${nuevasVisita.length} palabra${nuevasVisita.length>1?'s':''} encendida${nuevasVisita.length>1?'s':''}${fuentes.length?' ('+fuentes.join(' · ')+')':''}`);
-  nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))}
+  nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))};
+const forzarCeremonia=new URLSearchParams(location.search).get('ceremonia')==='1';
+if(forzarCeremonia||nuevasVisita.length)ceremonia(avisoNuevas);else avisoNuevas();
 </script>
 </body>
 </html>
