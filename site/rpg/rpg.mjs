@@ -531,7 +531,7 @@ function screenCrear() {
         <img src="${reg}icono-equipo.webp" alt=""><span>Equipo</span></button>
       <button type="button" class="kr-pvp" data-action="registro-info" data-info="pvp"
         aria-label="PvP: se abre con tu personaje">
-        <img src="${reg}escudo-pvp.webp" alt=""><span>PvP</span></button>
+        <img src="${reg}escudo-pvp.webp" alt=""><span>P<span class="v">v</span>P</span></button>
       <button type="button" class="kr-side clanes" data-action="registro-info" data-info="clanes"
         aria-label="Clanes: te esperan en la plaza, crea tu personaje primero">
         <img src="${reg}icono-clanes.webp" alt=""><span>Clanes</span></button>
