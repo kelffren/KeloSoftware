@@ -1214,11 +1214,11 @@ function paintWorldHome() {
   const clan = agg.clan?.clan;
   const label = $('#kfChatLabel');
   if (label) label.textContent = clan?.name ? `Clan · ${clan.name}` : 'Clan';
-  const members = (clan?.members || []).filter((m) => m.name !== prof()?.name);
-  $$('[data-npc]').forEach((el, i) => {
-    const m = members[i];
-    if (m) el.innerHTML = `<b>${escH(m.name)}</b><small>${escH(m.rankName || 'Clan')}</small>`;
-  });
+  // Ronda 2 (veredicto fidelidad): las placas flotantes son los NPC de
+  // ambiente de la referencia (MariaG/ZeusBR/LoboNorte, «Nv. N», mini y al
+  // fondo). Los miembros del clan no tienen nivel numérico real y su rango
+  // («Comandante») tapaba a Kelffren en placas 2,5×; el clan vive en el
+  // chat y en su pantalla.
 }
 function enhanceR4() {
   paintScene();

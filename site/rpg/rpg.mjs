@@ -153,21 +153,27 @@ function screenPersonaje() {
         <span class="kf-hud-lvl">Nv. ${s.rank}</span>
         <span class="kf-bar kf-bar-life" role="img"
           aria-label="Vida de tu equipo: ${lifeNow} de 300">
-          <img src="${fiel}barra-vida.webp" alt="" style="clip-path:inset(0 ${100 - lifePct}% 0 0)">
+          <img class="kf-bar-art" src="${fiel}barra-vida.webp" alt="" style="clip-path:inset(0 ${100 - lifePct}% 0 0)">
+          <img class="kf-bar-medal" src="${fiel}icono-corazon.webp" alt="" aria-hidden="true">
           <b>${lifeNow} / 300</b>
         </span>
         <span class="kf-bar kf-bar-power" role="img"
           aria-label="Poder de tu equipo: ${s.score}${s.nextAt ? ' de ' + s.nextAt + ' para la próxima aura' : ''}">
-          <img src="${fiel}barra-energia.webp" alt="" style="clip-path:inset(0 ${100 - powerPct}% 0 0)">
+          <img class="kf-bar-art" src="${fiel}barra-energia.webp" alt="" style="clip-path:inset(0 ${100 - powerPct}% 0 0)">
+          <img class="kf-bar-medal kf-bar-bolt" src="${fiel}icono-rayo.webp" alt="" aria-hidden="true">
           <b>${s.score}${s.nextAt ? ' / ' + s.nextAt : ''}</b>
         </span>
       </div>
       <button type="button" class="kf-minimap" data-kgo="mundo"
         aria-label="Minimapa de Atenas. Abrir KELO World, mapa de territorios">
-        <img src="${fiel}minimapa.webp" alt="">
+        <img class="kf-minimap-art" src="${fiel}minimapa.webp" alt="">
         <span class="kf-zone">Atenas</span>
+        <img class="kf-mini-medal kf-mini-temple" src="${fiel}icono-templo.webp" alt="" aria-hidden="true">
+        <img class="kf-mini-medal kf-mini-sun" src="${fiel}moneda-buho.webp" alt="" aria-hidden="true">
+        <img class="kf-mini-plus" src="${fiel}boton-mas.webp" alt="" aria-hidden="true">
       </button>
       <section class="kf-mission" aria-label="Tu misión">
+        <img class="kf-mission-scroll" src="${fiel}pergamino-mision.webp" alt="" aria-hidden="true">
         <h2 id="kfMissionTitle">Tu siguiente paso</h2>
         <p id="kfMissionSub">Aprender → producir → vender → forjar → pelear</p>
         <button type="button" class="kf-go" id="kfMissionGo">Ir</button>
@@ -200,7 +206,9 @@ function screenPersonaje() {
       </nav>
       <button type="button" class="kf-chat" data-kgo="clan" data-kscroll="Chat del clan"
         aria-label="Chat de tu clan">
+        <img class="kf-chat-ic" src="${fiel}icono-chat.webp" alt="" aria-hidden="true">
         <span id="kfChatLabel">Clan</span>
+        <span class="kf-chat-chev" aria-hidden="true">⌃</span>
       </button>
     </section>
     <section class="rpg-card">
