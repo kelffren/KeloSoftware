@@ -11,16 +11,19 @@ for (const page of ['index.html','connect-preview/index.html']) {
   const html = (await readFile(name,'utf8')).replace(/<meta name="kelo-build" content="[a-f0-9]{40}">/g,'');
   await writeFile(name,html.replace('</head>', '<meta name="kelo-build" content="'+commit+'"></head>'));
 }
+// Only static public catalogs belong here. Never stage API or account responses.
+const catalogs = new Set(['academy/imported.json','academy/biblioteca/muestra.json','kelobiblioteca/catalog.json','academy/products/english/product.json']);
 const files = [];
 await mkdir(root+'/ddd',{recursive:true});
 async function scan(dir) {
   for (const item of await readdir(dir,{withFileTypes:true})) {
     const name = path.join(dir,item.name);
     if (item.isDirectory()) { if (name !== root+'/ddd') await scan(name); continue; }
-    if (!/\.(html|css|js|svg|png|webmanifest)$/.test(name) || name === root+'/sw.js') continue;
+    if (name === root+'/sw.js') continue;
+    if (!/\.(html|css|m?js|svg|png|webmanifest)$/.test(name) && !catalogs.has(path.relative(root,name))) continue;
     const data = await readFile(name);
     const file = {path:path.relative(root,name),sha:createHash('sha256').update(data).digest('hex'),bytes:data.length};
-    if (/\.(css|js)$/.test(name) && data.length >= 16384) {
+    if (/\.(css|m?js)$/.test(name) && data.length >= 16384) {
       file.gzipBytes = gzipSync(data).length;
       file.chunks = [];
       for (const part of chunk(data,{min:2048,avg:4096,max:8192})) {
