@@ -915,6 +915,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         const fresh = newPair('basic', used);
         pairBoard = pairBoard.map((c) => (c.uid === first.uid ? fresh[0]
           : c.uid === card.uid ? fresh[1] : c)).filter(Boolean);
+        try{window.KeloArbolBus?.registrarAcierto(first.lang==='en'?first.text:card.text,'Berserker',15)}catch(e){} // 🌳
         combinationDone(pairType);
         hit({ base: 30,
           type: first.lang === 'en' && ABILITIES[first.type] ? first.type : 'normal',
@@ -932,7 +933,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     strike.phase = 'done'; strike.teach = { ok };
     match.events.push({ kind: 'strike-attempt', type: 'STRIKE_ATTEMPT',
       ability: c.ability, phrase: c.en, correct: ok, at: Date.now() });
-    if (ok) {
+    if (ok) { try{window.KeloArbolBus?.registrarAcierto(c.en,'Berserker',15)}catch(e){} // 🌳
       speak(c.en, 'en');
       combinationDone(c.ability !== 'fast' ? c.ability : null);
       hit({ base: c.base, type: c.ability,
@@ -998,7 +999,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       });
     });
   }
-  function bindChoice() {
+  function bindChoice() { try{window.KeloArbolBus?.registrarVista(current.word?current.word.en:(current.phrase?current.phrase.en:''),'Berserker')}catch(e){} // 🌳 verla la descubre
     // Preguntando: la pregunta en español suena en inglés (regla de audio
     // táctil); Escuchando: el botón repite la frase sin extender ventana.
     root.querySelector('[data-question-word]')?.addEventListener('pointerdown',
@@ -1018,6 +1019,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
             : `✖ No: «${current.word.es}» no es «${el.dataset.option}». Prueba otra.`;
           miss(); render(); return;
         }
+        try{window.KeloArbolBus?.registrarAcierto(listening?current.phrase.en:current.word.en,'Berserker',15)}catch(e){} // 🌳
         const type = abilityWin && current.ability ? current.ability : 'normal';
         const usedType = current.ability;
         pendingAbility = null;
@@ -1043,7 +1045,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     writing.phase = 'done';
     writing.teach = { ok: correct };
     recordWriting(match, { word: word.en, ability, text: typed, correct });
-    if (correct) {
+    if (correct) { try{window.KeloArbolBus?.registrarAcierto(word.en,'Berserker',15)}catch(e){} // 🌳
       combinationDone(ability);
       const ev = hit({ base: 56, type: ability,
         responseMs: performance.now() - objectiveSince, expectedMs: 7000,

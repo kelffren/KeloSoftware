@@ -4,7 +4,7 @@ import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs';
 import {myCoursesScreen} from './my-courses-ui.mjs';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {ganarMasScreen,ganarMasCover,ganarMasLessonPaso2} from './ganar-mas-ui.mjs?v=curso-sin-modulos-1';
-import {mountDayPlayer} from './ganar-mas-player.mjs?v=escena-premium-1';
+import {mountDayPlayer} from './ganar-mas-player.mjs?v=arbol1';
 import {readCourseMeta} from './ganar-mas-model.mjs';
 import {loadProfile} from './profile.mjs';
 import {sfx,isMuted} from './sfx.mjs';

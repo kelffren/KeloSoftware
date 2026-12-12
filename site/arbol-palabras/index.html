@@ -110,7 +110,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9cbae;font-family:"C
 <div class="hoja" id="hoja-opciones" role="dialog" aria-modal="true" aria-labelledby="op-titulo">
   <div class="caja">
     <h2 id="op-titulo">Opciones</h2>
-    <p>Tu árbol se ilumina con lo que aprendes: practica aquí, en Word Rush, en tus lecciones y en batalla, y cada palabra acertada enciende su piedra y los surcos con sus vecinas.</p>
+    <p>Tu árbol es tu progreso general de KELO: ver una palabra por primera vez en Time Rush, KeloLingo, Word Rush, KELO RPG, el curso o aquí la descubre en Nivel 1. Practicarla da puntos y la sube hasta el Nivel 9; después sigue cogiendo puntaje. Toca una palabra y verás su nivel y su puntaje.</p>
     <button class="opcion" id="op-cero">Empezar de cero (apagar todo el árbol)</button>
     <button class="opcion" id="op-muestra">Restaurar muestra (como la foto)</button>
     <p style="font-size:15px;opacity:.8">La raíz de saludos (HELLO, HI, ARE, MY, THANKS, IS) sostiene el árbol. Alrededor viven las 721 palabras oficiales NGSL-Spoken 1.2 de Browne &amp; Culligan (2017), CC BY-SA 4.0, adaptadas para KELO. Tu progreso se guarda en este navegador.</p>
@@ -118,6 +118,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9cbae;font-family:"C
   </div>
 </div>
 <div id="aviso" role="status"></div>
+<script src="../kelo-arbol-bus.js?v=1"></script>
 <script src="../kelo-audio/words-data.js"></script>
 <script>
 'use strict';
@@ -125,7 +126,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9cbae;font-family:"C
    Integración con el resto de KELO: cualquier lección, Time Rush o PvP puede
    encender una palabra llamando  window.KeloArbol.registrarAcierto('good')
    (y registrarFallo('good')). Además se leen las palabras ya conquistadas en
-   Word Rush (localStorage 'kelo-word-rush', done[]) sin tocar ese progreso. */
+   Word Rush (localStorage 'kelo-word-rush', done[]) sin tocar ese progreso.
+   PROGRESO GENERAL (2026-12-12): Time Rush, KeloLingo, Word Rush, KELO RPG y el
+   curso escriben en el mismo 'kelo-arbol-v1' vía ../kelo-arbol-bus.js. Ver una
+   palabra por primera vez la descubre (Nivel 1, +5); practicarla da puntos sin
+   techo (acierto +10, batalla/reloj +15, completar acción +10, fallo +0) y sube
+   de nivel hasta el máximo 9 (umbrales 30/80/160/280/450/680/980/1.400); pasado
+   el 9 sigue cogiendo puntaje. La ficha dice nivel y puntaje. */
 const $=s=>document.querySelector(s);
 const lienzo=$('#lienzo'),ctx=lienzo.getContext('2d');
 const CLAVE='kelo-arbol-v1';
@@ -145,7 +152,7 @@ const SEMILLA={hello:100,hi:85,how:90,are:88,you:92,good:68,my:45};
 /* --- nodos: raíz fija + 721 oficiales en espiral dorada por frecuencia --- */
 const porPalabra=new Map(OFICIALES.map(w=>[w.word.toLowerCase(),w]));
 const nodos=[],indice=new Map();
-function anade(datos,oficial){const n=Object.assign({oficial:!!oficial,p:0,a:0,i:0},datos);
+function anade(datos,oficial){const n=Object.assign({oficial:!!oficial,p:0,a:0,i:0,pts:0,nv:1,f:'',t:0,u:0},datos);
   n.clave=n.word.toLowerCase();indice.set(n.clave,nodos.length);nodos.push(n);return n}
 for(const r of RAIZ){const o=porPalabra.get(r.word);
   anade(Object.assign({},o||{},r,{meaning:r.meaning||(o&&o.meaning)||'',phonetic:r.phonetic||(o&&o.phonetic)||''}),!!o)}
@@ -166,19 +173,26 @@ for(let i=0;i<nodos.length;i++){const cerca=[[1e18,-1],[1e18,-1],[1e18,-1]];
     const dx=nodos[i].x-nodos[j].x,dy=nodos[i].y-nodos[j].y,d=dx*dx+dy*dy;
     if(d<cerca[2][0]){cerca[2]=[d,j];cerca.sort((p,q)=>p[0]-q[0])}}
   for(const[,j]of cerca)conecta(nodos[i].clave,nodos[j].clave)}
-/* --- estado persistente --- */
-let ultima='good';
-function guarda(){try{const m={};for(const n of nodos)if(n.p>0||n.a||n.i)m[n.clave]={p:n.p,a:n.a,i:n.i};
-  localStorage.setItem(CLAVE,JSON.stringify({m,ultima}))}catch(e){}}
-function siembra(){for(const n of nodos){n.p=SEMILLA[n.clave]||0;n.a=n.p?Math.round(n.p/12):0;n.i=n.p?1:0}ultima='good'}
+/* --- estado persistente (v2: pts es la verdad; p y nv se derivan) --- */
+const UMBRALES=[0,0,30,80,160,280,450,680,980,1400];
+function nivelDe(pts){let n=1;for(let k=2;k<=9;k++)if(pts>=UMBRALES[k])n=k;return n}
+function sincroniza(n){n.nv=nivelDe(n.pts);n.p=n.pts>0?Math.max(6,Math.min(100,Math.round(n.pts/14))):0}
+let ultima='good',ultimaVisita=Date.now(),nuevasVisita=[];const sesionArbol={};
+function guarda(){try{const m={};for(const n of nodos)if(n.pts>0||n.a||n.i||n.t)m[n.clave]={p:n.p,a:n.a,i:n.i,pts:n.pts,nv:n.nv,f:n.f,t:n.t,u:n.u};
+  localStorage.setItem(CLAVE,JSON.stringify({v:2,m,ultima,vista:ultimaVisita}))}catch(e){}}
+function siembra(){for(const n of nodos){n.pts=(SEMILLA[n.clave]||0)*14;sincroniza(n);n.a=n.p?Math.round(n.p/12):0;n.i=n.p?1:0;n.f=n.p?'Muestra':'';n.t=n.p?1:0;n.u=n.t}ultima='good'}
 function carga(){let guardado=null;try{guardado=JSON.parse(localStorage.getItem(CLAVE)||'null')}catch(e){}
-  if(guardado&&guardado.m){for(const n of nodos){const g=guardado.m[n.clave];if(g){n.p=g.p|0;n.a=g.a|0;n.i=g.i|0}}
+  if(guardado&&guardado.m){const vistaAnterior=guardado.vista||0;
+    for(const n of nodos){const g=guardado.m[n.clave];if(g){n.a=g.a|0;n.i=g.i|0;
+      n.pts=typeof g.pts==='number'?g.pts:(g.p|0)*14;n.f=g.f||'Árbol';n.t=g.t||(n.pts>0?1:0);n.u=g.u||n.t;sincroniza(n);
+      if(vistaAnterior&&n.t>vistaAnterior)nuevasVisita.push(n)}}
     ultima=guardado.ultima||'good'}
   else{siembra()}
   /* Word Rush ya conquistadas: se encienden sin bajar nunca la maestría */
   try{const wr=JSON.parse(localStorage.getItem('kelo-word-rush')||'{}');
     for(const slug of (wr.done||[])){const i=indice.get(String(slug).toLowerCase());
-      if(i!=null&&nodos[i].p<60){nodos[i].p=60;nodos[i].a=Math.max(nodos[i].a,4)}}}catch(e){}
+      if(i!=null&&nodos[i].pts<840){nodos[i].pts=840;nodos[i].a=Math.max(nodos[i].a,4);
+        if(!nodos[i].t){nodos[i].t=1;nodos[i].f='Word Rush'}sincroniza(nodos[i])}}}catch(e){}
   guarda()}
 /* --- cámara --- */
 const cam={x:0,y:-40,z:0.5},destino=null;let animCam=null;
@@ -214,7 +228,7 @@ function chispas(n,cantidad){for(let i=0;i<cantidad;i++)particulas.push(
   {x:n.x,y:n.y,vx:(Math.random()-.5)*2.4,vy:-Math.random()*2.2-.4,vida:1,r:2+Math.random()*3.4})}
 function estadoDe(n){if(!n.p)return'Sin descubrir';
   const enc=vecinas[indice.get(n.clave)].some(j=>nodos[j].p>0);
-  if(n.p>=100)return'Masterizada ✦';if(n.p>=40)return'En camino de dominio';
+  if(n.nv>=9)return'Masterizada · Nivel 9 ✦';if(n.p>=40)return'En camino de dominio';
   return enc?'Encendida y conectada':'Encendida, aún sola'}
 /* --- dibujo --- */
 let t0=performance.now();
@@ -314,6 +328,11 @@ function dibuja(ahora){requestAnimationFrame(dibuja);
           ctx.beginPath();ctx.ellipse(0,0,r*.13,r*.045,0,0,6.284);ctx.fill();ctx.restore()}}}
     else if(!n.p){ctx.font=`${r*.36}px Georgia,serif`;ctx.fillStyle='rgba(74,58,32,.75)';
       ctx.fillText('🔒',n.x,n.y+r*.42)}
+    if(n.p>0){const bx=n.x+r*.78,by=n.y-r*.78,br=Math.max(13,r*.30);
+      ctx.beginPath();ctx.arc(bx,by,br,0,6.284);ctx.fillStyle='#2e1e05';ctx.fill();
+      ctx.lineWidth=2.6;ctx.strokeStyle='#ffbe28';ctx.stroke();
+      ctx.fillStyle='#ffe9a8';ctx.font=`900 ${br*1.05}px Cinzel,Georgia,serif`;
+      ctx.fillText(String(n.nv),bx,by+1)}
     ctx.globalAlpha=1}
   /* chispas y ondas */
   for(let i=particulas.length-1;i>=0;i--){const p=particulas[i];
@@ -327,14 +346,17 @@ function dibuja(ahora){requestAnimationFrame(dibuja);
   ctx.restore()}
 /* --- ficha --- */
 let seleccionada=null;
-function contador(){const enc=nodos.filter(n=>n.p>0).length,mas=nodos.filter(n=>n.p>=100).length;
-  $('#contador').textContent=`✦ ${enc} palabras encendidas · ${mas} masterizadas · meta 721`}
+function contador(){const enc=nodos.filter(n=>n.p>0).length,mas=nodos.filter(n=>n.nv>=9).length,
+  total=nodos.reduce((s,n)=>s+n.pts,0);
+  $('#contador').textContent=`✦ ${enc} encendidas · ${mas} en Nivel 9 · ${total.toLocaleString('es')} pts · meta 721`}
 function muestraFicha(n){seleccionada=n;
   $('#f-palabra').textContent=n.word.toUpperCase();
   $('#f-significado').textContent=n.meaning?n.meaning[0].toUpperCase()+n.meaning.slice(1):'';
   const vs=vecinas[indice.get(n.clave)],enc=vs.filter(j=>nodos[j].p>0).length;
-  $('#f-detalle').textContent=`${estadoDe(n)} · se dice «${n.phonetic||''}» · aciertos ${n.a}/${n.a+n.i} · conexiones ${enc}/${vs.length}`;
-  $('#f-maestria').innerHTML=`Maestría ${n.p}&nbsp;%`;
+  const falta=n.nv<9?`faltan ${(UMBRALES[n.nv+1]-n.pts).toLocaleString('es')} pts para Nivel ${n.nv+1}`:'Nivel máximo ✦ sigue sumando puntaje';
+  $('#f-detalle').textContent=n.p>0?`${estadoDe(n)} · ${falta} · se dice «${n.phonetic||''}» · aciertos ${n.a}/${n.a+n.i} · conexiones ${enc}/${vs.length}`
+    :`Sin descubrir · se enciende al verla en cualquier modo · se dice «${n.phonetic||''}»`;
+  $('#f-maestria').innerHTML=n.p>0?`Nivel ${n.nv} · ${n.pts.toLocaleString('es')} pts · Maestría ${n.p}&nbsp;%`:'Nivel — · 0 pts';
   $('#barra i').style.width=n.p+'%';contador()}
 let avisoT=null;
 function avisa(texto){const a=$('#aviso');a.textContent=texto;a.classList.add('ver');
@@ -345,21 +367,33 @@ function componentes(){const visto=new Set(),comp=new Map();let id=0;
     const pila=[i];visto.add(i);
     while(pila.length){const u=pila.pop();comp.set(u,id);
       for(const v of vecinas[u])if(nodos[v].p&&!visto.has(v)){visto.add(v);pila.push(v)}}}return comp}
-function registrarAcierto(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
-  if(i==null)return false;const n=nodos[i],antes=componentes(),estaba=n.p>0;
-  n.a++;n.p=Math.min(100,n.p+(estaba?18:34));ultima=n.clave;guarda();
-  chispas(n,n.p>=100?46:26);
+function registrarVista(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
+  if(i==null)return false;const n=nodos[i];if(n.t)return true;
+  n.t=Date.now();n.u=n.t;n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ultima=n.clave;guarda();
+  if(seleccionada===n)muestraFicha(n);contador();return true}
+function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra).toLowerCase());
+  if(i==null)return false;const n=nodos[i],antes=componentes(),estaba=n.p>0,nvAntes=n.nv;
+  const k=n.clave+'|'+(origen||'Árbol');sesionArbol[k]=(sesionArbol[k]||0)+1;
+  let pts=base||10;if(sesionArbol[k]>3)pts=Math.max(2,Math.ceil(pts/2));
+  if(!n.t){n.t=Date.now();n.f=origen||'Árbol';n.pts+=5}
+  n.a++;n.pts+=pts;n.u=Date.now();sincroniza(n);ultima=n.clave;guarda();
+  chispas(n,n.nv>=9?46:26);
   const grupos=new Set(vecinas[i].filter(j=>antes.has(j)).map(j=>antes.get(j)));
   if(grupos.size>=2){ondas.push({x:n.x,y:n.y,r:n.r,vida:1});
     avisa(`⚡ ¡${n.word.toUpperCase()} unió dos mundos de tu árbol!`)}
-  else if(!estaba)avisa(`✦ ${n.word.toUpperCase()} se encendió en tu árbol`);
-  else if(n.p>=100)avisa(`🏆 ${n.word.toUpperCase()} masterizada`);
+  else if(n.nv>nvAntes)avisa(n.nv>=9?`🏆 ${n.word.toUpperCase()} llegó a Nivel 9 · ${n.pts.toLocaleString('es')} pts y sigue sumando`
+    :`🌳 ${n.word.toUpperCase()} subió a Nivel ${n.nv} · ${n.pts.toLocaleString('es')} pts`);
+  else if(!estaba)avisa(`✦ ${n.word.toUpperCase()} se encendió en tu árbol · Nivel ${n.nv}`);
   if(seleccionada===n)muestraFicha(n);contador();return true}
-function registrarFallo(palabra){const i=indice.get(String(palabra).toLowerCase());
-  if(i==null)return false;nodos[i].i++;guarda();
+function registrarFallo(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
+  if(i==null)return false;const n=nodos[i];
+  if(!n.t){n.t=Date.now();n.f=origen||'Árbol';n.pts+=5;sincroniza(n)}
+  n.i++;n.u=Date.now();guarda();
   if(seleccionada===nodos[i])muestraFicha(nodos[i]);return true}
-window.KeloArbol={registrarAcierto,registrarFallo,total:()=>nodos.length,oficiales:()=>OFICIALES.length,
-  maestria:p=>{const i=indice.get(String(p).toLowerCase());return i==null?null:nodos[i].p}};
+window.KeloArbol={registrarAcierto,registrarFallo,registrarVista,total:()=>nodos.length,oficiales:()=>OFICIALES.length,
+  maestria:p=>{const i=indice.get(String(p).toLowerCase());return i==null?null:nodos[i].p},
+  nivel:p=>{const i=indice.get(String(p).toLowerCase());return i==null?null:nodos[i].nv},
+  puntos:p=>{const i=indice.get(String(p).toLowerCase());return i==null?null:nodos[i].pts}};
 /* --- voz: audio real KELO si existe, si no la voz del teléfono --- */
 function escucha(n){if(n.audio&&n.audio.en){const au=new Audio('../kelo-audio/'+n.audio.en);
     au.play().catch(()=>tts(n));return}tts(n)}
@@ -368,7 +402,7 @@ function tts(n){try{const u=new SpeechSynthesisUtterance(n.word);u.lang='en-US';
 $('#altavoz').onclick=()=>seleccionada&&escucha(seleccionada);
 /* --- practicar --- */
 let reto=null;
-$('#practicar').onclick=()=>{if(!seleccionada)return;reto=seleccionada;
+$('#practicar').onclick=()=>{if(!seleccionada)return;reto=seleccionada;registrarVista(reto.word,'Árbol');
   $('#reto-titulo').textContent='Practicar · '+reto.word.toUpperCase();
   $('#reto-pregunta').innerHTML=`¿Qué significa <strong>${reto.word.toUpperCase()}</strong>? `+
     `<button class="accion" id="reto-oir" type="button">🔊 Escuchar</button>`;
@@ -382,9 +416,9 @@ $('#practicar').onclick=()=>{if(!seleccionada)return;reto=seleccionada;
       if(op===reto.meaning){b.classList.add('bien');
         for(const x of caja.children)x.disabled=true;
         registrarAcierto(reto.word,'practica');escucha(reto);
-        $('#reto-explica').textContent=reto.p>=100?
-          `🏆 ¡${reto.word.toUpperCase()} masterizada! Oro intenso en tu árbol.`:
-          `✦ ¡Eso! ${reto.word.toUpperCase()} = «${reto.meaning}». Maestría ${reto.p} %. Mira cómo se enciende.`;
+        $('#reto-explica').textContent=reto.nv>=9?
+          `🏆 ¡${reto.word.toUpperCase()} en Nivel 9! ${reto.pts.toLocaleString('es')} pts y sigue sumando.`:
+          `✦ ¡Eso! ${reto.word.toUpperCase()} = «${reto.meaning}». Nivel ${reto.nv} · ${reto.pts.toLocaleString('es')} pts. Mira cómo se enciende.`;
         setTimeout(()=>{$('#hoja-reto').classList.remove('abierta');
           vuelaA(reto.x,reto.y,Math.max(cam.z,Math.min(W/900,H/1050)))},1500)}
       else{b.classList.add('mal');b.disabled=true;registrarFallo(reto.word);
@@ -397,7 +431,7 @@ $('#reto-cerrar').onclick=()=>$('#hoja-reto').classList.remove('abierta');
 /* --- opciones --- */
 $('#opciones').onclick=()=>$('#hoja-opciones').classList.add('abierta');
 $('#op-cerrar').onclick=()=>$('#hoja-opciones').classList.remove('abierta');
-$('#op-cero').onclick=()=>{for(const n of nodos){n.p=0;n.a=0;n.i=0}ultima='hello';guarda();
+$('#op-cero').onclick=()=>{for(const n of nodos){n.p=0;n.a=0;n.i=0;n.pts=0;n.nv=1;n.f='';n.t=0;n.u=0}ultima='hello';guarda();
   $('#hoja-opciones').classList.remove('abierta');muestraFicha(nodos[indice.get('hello')]);
   vistaRaiz();avisa('Árbol apagado: enciende tu primera palabra ✦')};
 $('#op-muestra').onclick=()=>{siembra();guarda();
@@ -437,6 +471,9 @@ lienzo.addEventListener('wheel',e=>{e.preventDefault();animCam=null;
   cam.z=Math.max(.07,Math.min(2.4,cam.z*Math.exp(-e.deltaY*.0012)))},{passive:false});
 /* --- arranque --- */
 carga();muestraFicha(nodos[indice.get('good')]);requestAnimationFrame(dibuja);
+if(nuevasVisita.length){const fuentes=[...new Set(nuevasVisita.map(n=>n.f).filter(Boolean))];
+  avisa(`🌳 Desde tu última visita: +${nuevasVisita.length} palabra${nuevasVisita.length>1?'s':''} encendida${nuevasVisita.length>1?'s':''}${fuentes.length?' ('+fuentes.join(' · ')+')':''}`);
+  nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))}
 </script>
 </body>
 </html>

@@ -68,6 +68,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const rawD = typeof day === 'number' ? DAYS[day - 1] : day;
   const plan = readPlan(storage);
   const d = personalizeDay(rawD, plan.profile);
+  try{window.KeloArbolBus?.(d.words||[]).forEach(w=>window.KeloArbolBus.registrarVista(w,'Curso'))}catch(e){} // 🌳 abrir el día descubre sus palabras
   const isReview = mode === 'review';
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.add(t); return t; };
@@ -829,6 +830,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       for (const cardSrs of srsCardsFor(d.n)) if (!plan.cards.some(c => c.day === cardSrs.day && c.due === cardSrs.due)) plan.cards.push(cardSrs);
     }
     writePlan(storage, plan);
+    if (first && !isReview) try{window.KeloArbolBus?.desbloquear(d.words||[],'Curso','Día '+d.n+' completado')}catch(e){} // 🌳 +10 a cada palabra del día (solo gancho; curso intacto)
     const card = shell(STEP_NAMES.length - 1, isReview ? 'Repaso hecho' : 'Día ' + d.n + ' completado', isReview ? 'Memoria refrescada.' : 'Hoy hablaste inglés.');
     if (!reduced()) celebrate(card, { pieces: 36 });
     const xpNode = el('p', undefined, 'gm30-xp-big');

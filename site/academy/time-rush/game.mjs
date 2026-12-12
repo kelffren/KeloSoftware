@@ -105,7 +105,7 @@ function hearItem(item) {
 function showVoiceNote() {
   for (const id of ['voiceNote', 'voiceNoteG']) { const el = $(id); if (el) { el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 6000); } }
 }
-let qStart = 0, slowDone = false, midDone = false; // compañero: instante de la pregunta, compañía por tardanza (1 vez), comentario de mitad (1 vez)
+let qStart = 0, slowDone = false, midDone = false, arbolNuevas = 0; // 🌳 palabras nuevas esta partida // compañero: instante de la pregunta, compañía por tardanza (1 vez), comentario de mitad (1 vez)
 /** Kelffren animado reacciona en la zona de juego con CLIPS y pools
  * (kelffren.mjs): acierto normal → pool acierto; rápido o en racha → pool
  * combo; fallo → triste la primera vez y luego rota. Nunca burla. */
@@ -160,7 +160,7 @@ function setMode(id) {
 function showIntro() { kelffrenSet('idle'); mode.stop(); $('game').hidden = true; $('end').hidden = true; $('intro').hidden = false; $('app').dataset.state = 'intro'; mode.intro(); applyPortada(); }
 function start() {
   audio.unlock(); applyPrefs(); if (mode.canStart && !mode.canStart()) return; token++; mode.stop();
-  midDone = false; slowDone = false; kelffrenCompanion(true); kelffrenWarm(['fallo', 'timeout', 'victoria', 'logro']);
+  midDone = false; slowDone = false; arbolNuevas = 0; kelffrenCompanion(true); kelffrenWarm(['fallo', 'timeout', 'victoria', 'logro']);
   g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked, rnd });
   g.mode = mode.id; recordVisit(metrics, visit, mode.id, Date.now(), 'start'); mode.start(g);
   $('intro').hidden = true; $('end').hidden = true; $('game').hidden = false; $('app').dataset.state = 'play'; applyPortada();
@@ -188,6 +188,7 @@ function loop() {
 function nextQuestion() {
   if (!g?.running) return; locked = false;
   const q = ask(g, performance.now()), it = q.item;
+  try{window.KeloArbolBus?.registrarVista(it.en,'Time Rush')}catch(e){} // 🌳 verla la descubre (Nivel 1)
   qStart = performance.now(); slowDone = false; // para la compañía por tardanza y el acierto rápido
   // Kelffren reacciona al tipo real de pregunta: escucha → pool escucha;
   // dorada → pool nueva; normal → pool pregunta (o celebra si el combo va alto)
@@ -215,7 +216,7 @@ function pick(i, b) {
   mode.answer(g, q, r, b, t); // reward layer reacts on top; learning feedback below is identical in both modes
   const right = $('answers').children[q.answer];
   let nextDelay = r.delay;
-  if (r.ok) {
+  if (r.ok) { try{arbolNuevas+=window.KeloArbolBus.registrarAcierto(q.item.en,'Time Rush',15).nuevas}catch(e){} // 🌳 contra reloj +15
     b.classList.add('ok'); [...$('answers').children].forEach(x => x !== b && x.classList.add('dim'));
     // LECTURA ACTIVA AL ACIERTO (regla del fundador 2026-12-09): leer la respuesta correcta en voz alta
     // mientras queda resaltada con pulso, y compensar el reloj con el tiempo de escucha: oír no castiga.
@@ -246,7 +247,7 @@ function pick(i, b) {
     if (tierUp) { audio.play('combo', { fire: g.fire }); fx.shake(g.fire); const m = MSG[g.fire]; renderFire(m[Math.floor(Math.random() * m.length)]); $('multi').classList.remove('pop'); void $('multi').offsetWidth; $('multi').classList.add('pop'); }
     else renderFire();
     feedback(msg, 'ok');
-  } else {
+  } else { try{window.KeloArbolBus?.registrarFallo(q.item.en,'Time Rush')}catch(e){}
     b.classList.add('bad'); right.classList.add('ok'); audio.play('wrong'); audio.haptic(30);
     feedback(q.item.en + ' = ' + q.item.es, 'bad'); renderFire(r.events.some(e => e.type === 'shield.used') ? 'ESCUDO USADO' : 'SIGUE');
     hearItem(q.item); // correction + pronunciation, clock keeps running
@@ -270,6 +271,7 @@ function render() {
 function end(timeUp) {
   if (!g) return; token++; cancelAnimationFrame(raf);
   const played = Math.min(DURATION, performance.now() - g.start), s = finish(g); audio.play('finish');
+  try{window.KeloArbolBus?.celebrar(arbolNuevas,'Time Rush')}catch(e){} // 🌳 un solo aviso por partida
   recordSession(metrics, g.mode, s, played); recordVisit(metrics, visit, g.mode, Date.now(), 'end'); writeJSON(MKEY, metrics);
   const newRecord = s.score > (saved.best || 0);
   if (newRecord) { saved.best = s.score; $('endKicker').textContent = '¡NUEVO RÉCORD!'; fx.rain(100); } else $('endKicker').textContent = timeUp ? 'Tiempo' : 'Sesión terminada';

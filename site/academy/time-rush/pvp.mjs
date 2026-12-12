@@ -688,6 +688,7 @@ function readCorrectAloud(correctIndex) {
     const item = q.mode === 1
       ? { en: correctText, es: q.prompt }
       : { en: q.prompt, es: correctText };
+    try{window.KeloArbolBus?.registrarAcierto(item.en,'Time Rush PvP',15)}catch(e){} // 🌳 acierto en batalla +15
     const r = resolveReading(item, q.mode, libraryManifest);
     if (r.url) {
       const clip = new Audio(r.url);
@@ -1904,7 +1905,7 @@ function renderQuestion(view) {
   if (isListen) speak(q.prompt);
 }
 
-async function answer(optionIndex, qIndex, btn) {
+async function answer(optionIndex, qIndex, btn) { try{if(S.currentQ&&S.currentQ.mode!==1)window.KeloArbolBus.registrarVista(S.currentQ.prompt,'Time Rush PvP')}catch(e){}
   if (Date.now() < S.feedbackUntil) return; // doble toque protegido: una sola respuesta por pregunta
   S.feedbackUntil = Date.now() + 5000; // bloqueo hasta que responda el servidor
   S.overlay.querySelectorAll('.pvp-option').forEach((b) => { b.disabled = true; });
@@ -2866,7 +2867,7 @@ function screenBerserker(mode = 'rounds') {
   };
   Promise.all([
     fetch('./combat-content.json?v=combat21').then((r) => r.json()),
-    import('./berserker.mjs?v=arena1'),
+    import('./berserker.mjs?v=arbol1'),
   ]).then(([data, mod]) => {
     const host = $('[data-berserker]');
     if (!host) return;

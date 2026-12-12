@@ -1,0 +1,61 @@
+{
+  "task": "20261212-muse-arbol-progreso-general-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/arbol-progreso-general-01",
+  "base": "52c101f06b13d4d907930c59e4be7de93e25b7c7",
+  "summary": "Bus kelo-arbol-bus.js conectado en las 5 superficies + curso; vista descubre Nivel 1, puntos/nivel 9 sin techo, ficha con nivel y puntaje, toast agrupado y nuevas desde última visita",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/index.html",
+    "site/academy/time-rush/berserker.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/pvp.mjs",
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "site/rpg/boss-ui.mjs",
+    "site/rpg/index.html",
+    "site/rpg/rpg.mjs",
+    "site/word-rush/index.html",
+    "docs/agent-ledger/entries/20261212-muse-arbol-progreso-general-01/"
+  ],
+  "changes": [
+    "docs/PROJECT_MEMORY.md",
+    "site/academy/app.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/index.html",
+    "site/academy/time-rush/berserker.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/pvp.mjs",
+    "site/arbol-palabras/index.html",
+    "site/kelo-arbol-bus.js",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "site/rpg/boss-ui.mjs",
+    "site/rpg/index.html",
+    "site/rpg/rpg.mjs",
+    "site/word-rush/index.html"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node qa.mjs (bus + árbol, stub DOM/localStorage)",
+      "result": "PASS",
+      "evidence": "migración GOOD 952pts N7, vista +5 una vez, umbral N2, anti-farmeo, fallo +0, desbloquear curso/RPG, N9 1395->1415, ficha Nivel/puntaje, +2 desde última visita; node --check en todo lo tocado"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador juega cualquier modo y ve palabras encenderse; entrar al árbol muestra las nuevas",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-12T23:14:09.000Z",
+  "previous": "dbd3d34d048a5b9b77b63df6a074b9831e31d7abcbd759f8cbaa86fcaf1e44c8"
+}
