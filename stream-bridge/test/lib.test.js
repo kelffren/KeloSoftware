@@ -37,7 +37,7 @@ test('validación destino: esquema, kick, IPs privadas', async () => {
 test('args maestro: pad sin deformar, keyframe 2s, bucle', () => {
   const a = L.masterArgs({ files: ['/v/a.mp4'], loop: true, profile: 'vertical' }).join(' ');
   assert.match(a, /-stream_loop -1/);
-  assert.match(a, /scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920/);
+  assert.match(a, /scale=1080:1920:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=1080:1920/);
   assert.match(a, /-g 60/);
   assert.match(a, /libx264/);
 });

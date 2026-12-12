@@ -2,21 +2,29 @@
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { masterArgs, phoneMasterArgs, destArgs, joinRtmp, redact, decryptKey } = require('./lib');
+const { liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs,
+  phoneMasterArgs, destArgs, joinRtmp, redact, decryptKey } = require('./lib');
+const { LiveQueue } = require('./queue');
 
-// Una emisora = 1 ffmpeg maestro (codifica una vez a MPEG-TS por pipe) +
-// 1 ffmpeg -c copy por destino. Si un destino cae, reintenta solo con
-// backoff sin tumbar a los demás ni al maestro.
+// Una emisora = 1 codificador persistente (MPEG-TS por pipe) + 1 ffmpeg
+// -c copy por destino + alimentadores que decodifican cada video.
+// Cola viva: los videos suenan en bolsa aleatoria sin repetición y se puede
+// meter uno nuevo en caliente («ahora» / «siguiente» / «cola») sin reiniciar
+// codificador ni destinos. Si un destino cae, reintenta solo con backoff.
 class Station {
   constructor(cfg, ctx) {
-    this.cfg = cfg;           // {id,name,profile,loop,maxMinutes,videoIds,destinationIds}
-    this.ctx = ctx;           // {dataDir, secret, getDestination, getVideo}
+    this.cfg = cfg;           // {id,name,profile,loop,shuffle,maxMinutes,videoIds,destinationIds}
+    this.ctx = ctx;           // {dataDir, secret, getDestination, getVideo, rng?, destArgsFor?}
     this.state = 'detenida';  // detenida|en-vivo|error
     this.startedAt = null;
     this.bitrate = null;
     this.logs = [];
-    this.dests = new Map();   // destId -> {state,proc,restarts,connectedAt,enabled,backoffTimer}
-    this.master = null;
+    this.dests = new Map();
+    this.master = null;       // codificador persistente
+    this.feederV = null; this.feederA = null;
+    this.queue = null;
+    this.currentSince = null;
+    this.feedErrors = 0;
     this.maxTimer = null;
   }
   log(line) {
@@ -24,28 +32,32 @@ class Station {
     this.logs.push(redact(line, keys).slice(0, 300));
     if (this.logs.length > 80) this.logs.shift();
   }
-  resolveFiles() {
-    const files = this.cfg.videoIds.map((id) => this.ctx.getVideo(id)).filter(Boolean)
-      .map((v) => path.join(this.ctx.dataDir, 'videos', v.file));
-    if (!files.length) throw new Error('la emisora no tiene videos');
-    for (const f of files) if (!fs.existsSync(f)) throw new Error('falta un archivo de video en el servidor');
-    if (files.length > 1) {
-      const list = path.join(this.ctx.dataDir, `concat-${this.cfg.id}.txt`);
-      fs.writeFileSync(list, files.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join('\n'));
-      files.concatList = list;
-    }
-    return files;
+  videoFile(id) {
+    const v = this.ctx.getVideo(id);
+    if (!v) throw new Error('video no encontrado en el servidor');
+    const f = path.join(this.ctx.dataDir, 'videos', v.file);
+    if (!fs.existsSync(f)) throw new Error('falta un archivo de video en el servidor');
+    return { v, f };
   }
   start() {
     if (this.state === 'en-vivo') return;
     const phone = this.cfg.source === 'telefono';
-    const args = phone ? phoneMasterArgs(this.cfg.profile)
-      : masterArgs({ files: this.resolveFiles(), loop: this.cfg.loop, profile: this.cfg.profile });
-    this.master = spawn('ffmpeg', args, { stdio: [phone ? 'pipe' : 'ignore', 'pipe', 'pipe'] });
-    if (phone) this.master.stdin.on('error', () => {});
+    if (!phone) {
+      if (!this.cfg.videoIds?.length) throw new Error('la emisora no tiene videos');
+      this.cfg.videoIds.forEach((id) => this.videoFile(id));
+      this.queue = new LiveQueue(this.cfg.videoIds, {
+        loop: this.cfg.loop !== false, shuffle: this.cfg.shuffle !== false, rng: this.ctx.rng,
+      });
+    }
+    const args = phone ? phoneMasterArgs(this.cfg.profile) : liveMasterArgs(this.cfg.profile);
+    // stdio: 0=video crudo (o teléfono), 1=TS a destinos, 3=audio crudo.
+    this.master = spawn('ffmpeg', args, { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
+    this.master.stdin.on('error', () => {});
+    this.master.stdio[3].on('error', () => {});
     this.state = 'en-vivo';
     this.startedAt = Date.now();
-    this.log(`emisora «${this.cfg.name}» en vivo (${this.cfg.profile}${this.cfg.loop ? ', bucle' : ''})`);
+    this.feedErrors = 0;
+    this.log(`emisora «${this.cfg.name}» en vivo (${this.cfg.profile}${this.cfg.loop ? ', bucle' : ''}${awake ? ', pantalla protegida' : ''})`);
     this.master.stdout.on('data', (chunk) => {
       for (const d of this.dests.values()) {
         if (d.proc && d.proc.stdin.writable) {
@@ -58,18 +70,95 @@ class Station {
       const s = b.toString();
       const m = s.match(/bitrate=\s*([\d.]+)kbits\/s/);
       if (m) this.bitrate = Math.round(Number(m[1]));
-      if (/error|invalid|failed/i.test(s)) this.log('maestro: ' + s.trim().split('\n').pop());
+      if (/error|invalid|failed/i.test(s)) this.log('codificador: ' + s.trim().split('\n').pop());
     });
-    this.master.on('exit', (code) => {
-      if (this.state === 'en-vivo') {
-        this.log(`maestro terminó (código ${code})${this.cfg.loop ? '' : ' — fin del video'}`);
+    const master = this.master;
+    master.on('exit', (code) => {
+      if (this.state === 'en-vivo' && this.master === master) {
+        this.log(`codificador terminó (código ${code})`);
         this.stop();
       }
     });
     for (const id of this.cfg.destinationIds) this.startDest(id);
+    if (!phone) this.playCurrent(this.queue.start());
     if (this.cfg.maxMinutes > 0) {
       this.maxTimer = setTimeout(() => { this.log('duración máxima alcanzada, deteniendo'); this.stop(); }, this.cfg.maxMinutes * 60000);
     }
+  }
+  // Arranca los alimentadores del video id sobre el codificador vivo.
+  playCurrent(id) {
+    if (!id) { this.log('fin de la cola'); this.stop(); return; }
+    const { v, f } = this.videoFile(id);
+    this.currentSince = Date.now();
+    const fv = spawn('ffmpeg', feederVideoArgs(f, this.cfg.profile), { stdio: ['ignore', 'pipe', 'pipe'] });
+    const fa = spawn('ffmpeg', feederAudioArgs(f), { stdio: ['ignore', 'pipe', 'pipe'] });
+    this.feederV = fv; this.feederA = fa;
+    this._pipe(fv.stdout, () => this.master?.stdin);
+    this._pipe(fa.stdout, () => this.master?.stdio[3]);
+    fv.stderr.on('data', () => {}); fa.stderr.on('data', () => {});
+    const t0 = Date.now();
+    fa.on('exit', () => {
+      // Sin pista de audio (o murió al instante): silencio para no desfasar.
+      if (this.state === 'en-vivo' && this.feederA === fa && this.feederV === fv && Date.now() - t0 < 1500) {
+        const fsil = spawn('ffmpeg', feederSilenceArgs(), { stdio: ['ignore', 'pipe', 'ignore'] });
+        this.feederA = fsil;
+        this._pipe(fsil.stdout, () => this.master?.stdio[3]);
+      }
+    });
+    fv.on('exit', (code) => {
+      if (this.state !== 'en-vivo' || this.feederV !== fv) return; // corte «ahora» o parada
+      if (this.feederA) { try { this.feederA.kill('SIGKILL'); } catch {} this.feederA = null; }
+      if (code !== 0 && Date.now() - t0 < 1500) {
+        this.feedErrors += 1;
+        this.log(`video «${v.name}» no se pudo reproducir, salto al siguiente`);
+        if (this.feedErrors >= Math.max(3, this.queue.library.length)) { this.log('demasiados videos ilegibles, deteniendo'); this.stop(); return; }
+      } else this.feedErrors = 0;
+      this.playCurrent(this.queue.advance());
+    });
+    this.log(`ahora: ${v.name}`);
+  }
+  _pipe(src, dstOf) {
+    src.on('data', (c) => {
+      const dst = dstOf();
+      if (!dst?.writable) return;
+      if (!dst.write(c) || dst.writableLength > 16 * 1024 * 1024) {
+        src.pause(); dst.once('drain', () => src.resume());
+      }
+    });
+  }
+  // Meter un video con el directo corriendo (o en la biblioteca si está
+  // detenida). mode: 'ahora' | 'siguiente' | 'cola'. No reinicia destinos.
+  addVideo(videoId, mode = 'cola') {
+    const { v } = this.videoFile(videoId);
+    if (!['ahora', 'siguiente', 'cola'].includes(mode)) throw new Error('modo no válido: ahora, siguiente o cola');
+    if (!this.cfg.videoIds.includes(videoId)) this.cfg.videoIds.push(videoId);
+    if (this.state !== 'en-vivo' || !this.queue) {
+      this.log(`video añadido a la emisora: ${v.name}`);
+      return { mode, live: false };
+    }
+    const playNow = this.queue.add(videoId, mode);
+    if (playNow) {
+      const oldV = this.feederV, oldA = this.feederA;
+      this.feederV = null; this.feederA = null; // su exit ya no avanza la cola
+      if (oldV) try { oldV.kill('SIGKILL'); } catch {}
+      if (oldA) try { oldA.kill('SIGKILL'); } catch {}
+      this.playCurrent(playNow);
+      this.log(`metido AHORA: ${v.name} (corte limpio, directo intacto)`);
+    } else if (mode === 'siguiente') this.log(`metido de SIGUIENTE: ${v.name}`);
+    else this.log(`metido en la COLA: ${v.name}`);
+    return { mode, live: true, queue: this.queueStatus() };
+  }
+  queueStatus() {
+    if (!this.queue) return null;
+    const name = (id) => (id ? (this.ctx.getVideo(id)?.name || id) : null);
+    const p = this.queue.peek();
+    return {
+      current: p.current ? { id: p.current, name: name(p.current),
+        sinceSec: this.currentSince ? Math.floor((Date.now() - this.currentSince) / 1000) : 0 } : null,
+      next: p.next ? { id: p.next, name: name(p.next) } : null,
+      queue: p.queue.map((id) => ({ id, name: name(id) })),
+      libraryCount: p.library.length,
+    };
   }
   startDest(destId) {
     const dest = this.ctx.getDestination(destId);
@@ -81,11 +170,12 @@ class Station {
     d.plainKey = decryptKey(dest.keyEnc, this.ctx.secret);
     const url = joinRtmp(dest.url, d.plainKey);
     d.state = 'conectando';
-    const proc = spawn('ffmpeg', destArgs(url), { stdio: ['pipe', 'ignore', 'pipe'] });
+    const wire = this.cfg.source === 'telefono' ? 'mpegts' : 'flv';
+    const args = this.ctx.destArgsFor ? this.ctx.destArgsFor(dest, url, wire) : destArgs(url, wire);
+    const proc = spawn('ffmpeg', args, { stdio: ['pipe', 'ignore', 'pipe'] });
     d.proc = proc;
     proc.stdin.on('error', () => {});
     proc.stderr.on('data', (b) => this.log(`${dest.name}: ${b.toString().trim().split('\n').pop()}`));
-    // Sin error en 3 s = conectado (ffmpeg copy no avisa éxito de forma fiable).
     const okTimer = setTimeout(() => { if (d.proc === proc) { d.state = 'conectado'; d.connectedAt = Date.now(); this.log(`${dest.name}: conectado`); } }, 3000);
     proc.on('exit', (code) => {
       clearTimeout(okTimer);
@@ -112,7 +202,9 @@ class Station {
     this.state = 'detenida';
     if (this.maxTimer) clearTimeout(this.maxTimer);
     for (const id of [...this.dests.keys()]) this.stopDest(id);
-    if (this.master) { this.master.kill('SIGTERM'); this.master = null; }
+    for (const f of [this.feederV, this.feederA]) if (f) try { f.kill('SIGKILL'); } catch {}
+    this.feederV = this.feederA = null;
+    if (this.master) { try { this.master.stdin.end(); this.master.stdio[3].end(); } catch {} this.master.kill('SIGTERM'); this.master = null; }
     this.bitrate = null;
     this.log(`emisora «${this.cfg.name}» detenida`);
   }
@@ -121,8 +213,9 @@ class Station {
       id: this.cfg.id, state: this.state,
       uptimeSec: this.startedAt && this.state === 'en-vivo' ? Math.floor((Date.now() - this.startedAt) / 1000) : 0,
       bitrateKbps: this.bitrate,
+      queue: this.state === 'en-vivo' ? this.queueStatus() : null,
       destinations: [...this.dests.entries()].map(([id, d]) => ({
-        id, name: d.name, state: d.state, restarts: d.restarts,
+        id, name: d.name, state: d.state, restarts: d.restarts, pid: d.proc?.pid || null,
         uptimeSec: d.connectedAt && d.state === 'conectado' ? Math.floor((Date.now() - d.connectedAt) / 1000) : 0,
       })),
       logs: this.logs.slice(-30),

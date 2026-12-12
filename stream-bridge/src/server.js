@@ -56,7 +56,7 @@ setInterval(syncKeepAwake, 1000).unref(); // caza fin de video, duración máxim
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { keepAwake.stop(); process.exit(0); });
 process.on('exit', () => keepAwake.stop());
 const pubDest = (d) => ({ id: d.id, name: d.name, platform: d.platform, url: d.url, keyLast4: last4(decryptKey(d.keyEnc, SECRET)) });
-const pubStation = (c) => ({ ...c, status: stationOf(c).status() });
+const pubStation = (c) => { const st = stationOf(c); const status = st.status(); status.pantallaProtegida = st.state === 'en-vivo' && keepAwake.status().active; return { ...c, status }; };
 
 // --- Medidor de fuerza: benchmark real de codificación ffmpeg ---
 function benchmark(profile) {
@@ -271,6 +271,13 @@ const server = http.createServer(async (req, res) => {
         if (cfgS.source === 'telefono') throw new Error('esta emisora es de cámara del teléfono: inicia desde «Directo desde este teléfono»');
         db.quickStationId = cfgS.id; save(); st.start(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) });
       }
+      // Cola viva: meter un video sin apagar el directo. body {videoId, mode:'ahora'|'siguiente'|'cola'}
+      if (req.method === 'POST' && action === 'videos') {
+        const b = await readJson(req);
+        if (!b.videoId || !ctx.getVideo(b.videoId)) throw new Error('video no encontrado; súbelo primero');
+        const r = st.addVideo(b.videoId, b.mode || 'cola'); save();
+        return send(res, 200, { ok: true, ...r, station: pubStation(cfgS) });
+      }
       if (req.method === 'POST' && action === 'stop') { st.stop(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) }); }
       if (req.method === 'POST' && action === 'destinations' && sub) {
         const b = await readJson(req);
@@ -292,6 +299,7 @@ function cleanStation(b, prev = {}) {
     source: b.source === 'telefono' ? 'telefono' : (prev.source || 'video'),
     profile: PROFILES[b.profile] ? b.profile : (prev.profile || 'horizontal'),
     loop: b.loop !== undefined ? !!b.loop : (prev.loop ?? true),
+    shuffle: b.shuffle !== undefined ? !!b.shuffle : (prev.shuffle ?? true),
     maxMinutes: Math.max(0, Math.min(1440, Number(b.maxMinutes ?? prev.maxMinutes ?? 0) || 0)),
     videoIds: Array.isArray(b.videoIds) ? b.videoIds.filter((x) => ctx.getVideo(x)) : (prev.videoIds || []),
     destinationIds: Array.isArray(b.destinationIds) ? b.destinationIds.filter((x) => ctx.getDestination(x)) : (prev.destinationIds || []),

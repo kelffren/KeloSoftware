@@ -168,6 +168,7 @@ details.ajustes>summary{font-family:Georgia,serif;font-size:19px;color:var(--vin
    <option value="60">1 hora</option><option value="180">3 horas</option></select></div>
  </div>
  <div class="check"><input type="checkbox" id="sLoop" checked><span>Repetir en bucle</span></div>
+ <div class="check"><input type="checkbox" id="sShuffle" checked><span>Orden aleatorio: mezcla los videos y no repite ninguno hasta pasarlos todos</span></div>
  <label>Fuente</label>
  <select id="sSource"><option value="video">Video subido al servidor</option>
  <option value="telefono">Cámara de este teléfono</option></select>
@@ -240,6 +241,11 @@ function render(){
     return `<div class="card" style="margin-bottom:12px;background:#fffdf8">
      <div class="row"><div><b style="font-size:17px">${esc(st.name)}</b>
      <div class="meta">${st.profile==='vertical'?'Vertical 1080×1920':'Horizontal 1920×1080'}${st.loop?' · bucle':''}${st.maxMinutes?' · máx '+dur(st.maxMinutes*60):''}</div></div>
+     ${live&&st.status.queue?`<div style="background:#f7f2ea;border:1px solid #e3d5bd;border-radius:12px;padding:10px 12px;margin-top:10px">
+       <div><span class="pill vivo">AHORA</span> <b>${esc(st.status.queue.current?.name||'—')}</b> <span class="meta">· lleva ${dur(st.status.queue.current?.sinceSec||0)}</span></div>
+       <div style="margin-top:4px"><span class="pill espera">SIGUIENTE</span> ${esc(st.status.queue.next?.name||'—')}</div>
+       <div class="meta" style="margin-top:4px">En cola: ${st.status.queue.queue.map(q=>esc(q.name)).join(' · ')||'nada más en esta ronda'} (${st.status.queue.libraryCount} videos en la emisora)</div>
+       ${st.status.pantallaProtegida?'<div style="margin-top:4px"><span class="pill vivo">Pantalla protegida</span> <span class="meta">la PC no se duerme mientras transmites</span></div>':''}
      <span class="pill ${live?'vivo':'off'}" style="flex:none">${live?'EN VIVO · '+dur(st.status.uptimeSec):'detenida'}</span></div>
      ${live&&st.status.bitrateKbps?`<p class="meta">Salida: ${st.status.bitrateKbps} kbps</p>`:''}
      ${destinations.map(d=>{const ds=st.status.destinations.find(x=>x.id===d.id);
@@ -302,7 +308,7 @@ $('btnStation').onclick=async()=>{
   if($('sSource').value==='video'&&!videoIds.length) return msg('Marca al menos un video.');
   if(!destinationIds.length) return msg('Enciende al menos un destino.');
   try{ await api('/api/stations',{method:'POST',body:JSON.stringify({
-    name:$('sName').value||'Emisora',source:$('sSource').value,profile:$('sProfile').value,loop:$('sLoop').checked,
+    name:$('sName').value||'Emisora',source:$('sSource').value,profile:$('sProfile').value,loop:$('sLoop').checked,shuffle:$('sShuffle').checked,
     maxMinutes:Number($('sMax').value),videoIds,destinationIds})});
     $('sName').value=''; msg('Emisora creada ✓'); refresh();
   }catch(e){msg(e.message)}
@@ -359,8 +365,14 @@ async function refreshQuick(){
   $('quickInfo').innerHTML='<b>'+esc(quick.videos.join(', ')||quick.station.name)+'</b><br>sale en: <b>'+esc(quick.destinations.join(' · '))+'</b>';
   b.textContent=live?'■ DETENER':'▶ SALIR EN VIVO'; b.classList.toggle('vivo',live);
   const ds=quick.station.status.destinations||[];
-  $('quickState').innerHTML=live?('EN VIVO · '+dur(quick.station.status.uptimeSec)+ds.map(d=>' · '+esc(d.name||'')+' '+d.state).join('')):'Todo recordado. Un toque y estás en vivo.';
+  $('quickState').innerHTML=live?('EN VIVO · '+dur(quick.station.status.uptimeSec)+ds.map(d=>' · '+esc(d.name||'')+' '+d.state).join('')+(quick.station.status.queue?.current?'<br>AHORA: <b>'+esc(quick.station.status.queue.current.name)+'</b>'+(quick.station.status.queue.next?' · SIGUIENTE: '+esc(quick.station.status.queue.next.name):''):''):'Todo recordado. Un toque y estás en vivo.';
 }
+const addSel={};
+window.addVideoLive=async(sid,mode)=>{
+  const sel=$('addVid-'+sid); const videoId=sel?sel.value:addSel[sid];
+  if(!videoId) return msg('Sube primero el video en Ajustes.');
+  const label={ahora:'⚡ Puesto ahora, sin apagar el directo ✓',siguiente:'Entra de siguiente, al acabar el actual ✓',cola:'Añadido a la cola aleatoria ✓'}[mode];
+  try{await api(`/api/stations/${sid}/videos`,{method:'POST',body:JSON.stringify({videoId,mode})});msg(label);refresh()}catch(e){msg(e.message)}};
 $('keepAwakeToggle').onchange=async e=>{
   try{ await api('/api/settings',{method:'POST',body:JSON.stringify({keepAwake:e.target.checked})});
     msg(e.target.checked?'Pantalla protegida activada ✓':'Pantalla protegida apagada'); refreshQuick();
