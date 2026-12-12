@@ -1,4 +1,12 @@
-/* KELO RPG · REGISTRO FIEL ronda 6 (visual26): correcciones auditor R5 (8,9) — Empire a escala cuerpo ~28px + Chrysler segundo pico + escena subida 12px, placa moneda ~48 anillo laurel grueso oscuro K mayor aire>=8 laureles recogidos diagonales cuerpo +7px alto, corona clasica banda solida 5 puntas redondeadas gemas en banda 70x56, banda chaflan corto casi vertical + etiquetas Equipo/Clanes +6px, panel/banda blanco rosado veteado diagonal salpicado rojo, campo filete dorado saturado placeholder sans italica, boton oro cepillado borde oscuro, libro 3D dorado saturado 53x34 contorno oscuro. Pomos PvP sin tocar (moverlos estrecharia el escudo clavado). (R5 visual25) — correcciones auditor R4 (8,9) — placa moneda K ~49 anillo laurel grueso + laureles diagonales ~29x44 + chaflan corto, Empire aguja visible bajo placa (escena torre baja + bajada 12px), campo/boton bisel fino un filete sin sombra interior, Equipo +7px, libro dorado saturado, pomos bola Ø18 + corona 70x56 luminosa, panel vetas/salpicado +1. Layout R4 intacto salvo Equipo. (R4 visual24) — correcciones auditor R3 (8,7). Layout R3 intacto. (R3 visual23) — correcciones del auditor
+/* KELO RPG · REGISTRO FIEL ronda 7 (visual27): cambio de metodo auditor R6
+   (8,9 techo regeneracion) — escena/layout/PvP/geometria congelados, solo
+   regrado/composite de piezas generadas: placa laureles dorados R5 ~30x44
+   tras cuerpo/moneda R6 crema calido + texto mayor llenando cuerpo,
+   materiales crema calido (panel R6 suavizado vetas finas salpicado rojo,
+   banda desaturada crema, campo R5 filete fino dorado, boton R5 oro
+   luminoso chaflan simple), corona R4 delicada 5 puntas+luz 70x56, libro
+   R4 3D dorado 53x34 fila centrada, Empire recorte R4 escalonado aguja
+   tono quemado bajo placa. (R6 visual26): correcciones auditor R5 (8,9) — Empire a escala cuerpo ~28px + Chrysler segundo pico + escena subida 12px, placa moneda ~48 anillo laurel grueso oscuro K mayor aire>=8 laureles recogidos diagonales cuerpo +7px alto, corona clasica banda solida 5 puntas redondeadas gemas en banda 70x56, banda chaflan corto casi vertical + etiquetas Equipo/Clanes +6px, panel/banda blanco rosado veteado diagonal salpicado rojo, campo filete dorado saturado placeholder sans italica, boton oro cepillado borde oscuro, libro 3D dorado saturado 53x34 contorno oscuro. Pomos PvP sin tocar (moverlos estrecharia el escudo clavado). (R5 visual25) — correcciones auditor R4 (8,9) — placa moneda K ~49 anillo laurel grueso + laureles diagonales ~29x44 + chaflan corto, Empire aguja visible bajo placa (escena torre baja + bajada 12px), campo/boton bisel fino un filete sin sombra interior, Equipo +7px, libro dorado saturado, pomos bola Ø18 + corona 70x56 luminosa, panel vetas/salpicado +1. Layout R4 intacto salvo Equipo. (R4 visual24) — correcciones auditor R3 (8,7). Layout R3 intacto. (R3 visual23) — correcciones del auditor
    independiente R2 (8,4/10 en visual22): escudo PvP rehacer forma ancho y
    bajo ~170x125 (x110-280, punta <=y530, borde superior casi recto, PvP
    +16% mitad alta, laurel horizontal bajo letras, espadas cruzadas
@@ -33,9 +41,9 @@
   filter:drop-shadow(0 5px 10px rgba(20,8,0,.55));pointer-events:none}
 .kr-placa img{display:block;width:100%;height:100%;object-fit:fill}
 .kr-placa-k{position:absolute;left:20.4%;top:50%;transform:translate(-50%,-54%);
-  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:7.8cqw;color:#4a2c10}
-.kr-placa-txt{position:absolute;left:63%;top:50%;transform:translate(-50%,-54%) scaleX(.88);
-  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:7.5cqw;
+  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:8.2cqw;color:#4a2c10}
+.kr-placa-txt{position:absolute;left:60.5%;top:50%;transform:translate(-50%,-54%) scaleX(.88);
+  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:7.8cqw;
   letter-spacing:.01em;color:#3a2110;white-space:nowrap}
 /* Franja continua Equipo / PvP / Clanes: banda de marmol x15-375 (390)
    extremos rectos con chaflan; el escudo ancho/bajo la solapa al centro */
@@ -77,8 +85,8 @@
 .kr-title{margin:0;font-size:10.8cqw;line-height:1.08;font-weight:700;color:#3a2110;
   white-space:nowrap}
 .kr-sub{margin:.7cqw 0 0;display:flex;align-items:center;justify-content:center;
-  gap:2.6cqw;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
-  font-weight:800;font-size:6.3cqw;color:#8f1220;white-space:nowrap}
+  gap:2.2cqw;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-weight:800;font-size:5.2cqw;color:#8f1220;white-space:nowrap}
 .kr-sub img{flex:0 0 auto;width:13.6cqw;max-width:58px;height:8.7cqw;max-height:37px;object-fit:fill;
   filter:drop-shadow(0 2px 3px rgba(90,50,0,.45))}
 .kr-field{margin:2.2cqw auto 0;height:14.5cqw;max-height:60px;min-height:52px;
@@ -113,7 +121,7 @@ body.k-crear .rpg-toast{max-width:88vw;width:max-content;white-space:normal;
 /* Alturas cortas (375x667): la escena cede y todo el panel queda visible */
 @media (max-height:760px){
   .kr-placa{width:62cqw;height:17.2cqw}
-  .kr-placa-txt{font-size:7.6cqw}
+  .kr-placa-txt{font-size:7.8cqw}
   .kr-franja{height:18.5cqw;margin:-13.5cqw 0 -3.6cqw}
   .kr-pvp{width:43.6cqw;height:36.5cqw;top:-13.8cqw}
   .kr-pvp span{font-size:17cqw}
