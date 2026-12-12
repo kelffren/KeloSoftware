@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "task": "20261211-claude-acortador-kelo-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/acortador-libro-100-01",
+  "base": "f95c501e6daa07c545d198a9c631924c3d9e8193",
+  "paths": [
+    "docs/ACORTADOR-CLICS.md",
+    "docs/agent-ledger/entries/20261211-claude-acortador-kelo-01/",
+    "server.mjs",
+    "site/100/index.html",
+    "site/libro/index.html",
+    "src/link-clicks/clicks.mjs",
+    "supabase/migrations/20261211203000_link_clicks.sql",
+    "tests/link-clicks.test.mjs"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 3,
+  "time": "2026-12-12T01:21:38Z",
+  "type": "FINISH",
+  "previous": "39d83480ecf033194a12ae77f94588e88cec606cea66e21376abc4ac1c1073a8",
+  "summary": "Conteo de clics del acortador: beacon en /libro y /100, POST /links/click, tabla link_clicks y lectura CRM GET /api/links/clicks",
+  "changes": [
+    "site/libro y site/100 envían beacon sendBeacon/fetch keepalive antes de redirigir (ref opcional)",
+    "src/link-clicks/clicks.mjs: lista blanca libro/100, sin IP/UA guardados, rate limit 60/min, degrada stored:false sin tabla",
+    "server.mjs: monta POST /links/click público y GET /api/links/clicks tras guard admin",
+    "supabase/migrations/20261211203000_link_clicks.sql: tabla link_clicks con RLS sin políticas públicas",
+    "docs/ACORTADOR-CLICS.md + tests/link-clicks.test.mjs"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/link-clicks.test.mjs",
+      "result": "PASS",
+      "evidence": "3/3: lista blanca/saneo, resumen 7/30 días, endpoint registra y degrada sin tabla"
+    },
+    {
+      "command": "node --check server.mjs",
+      "result": "PASS",
+      "evidence": "sintaxis válida"
+    }
+  ],
+  "next": "Fundador aprueba merge y aplica migración link_clicks en Supabase; verificar clic real y conteo en CRM"
+}
