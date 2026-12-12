@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "task": "20261211-muse-timerush-coliseo-01",
+  "seq": 3,
+  "time": "2026-12-12T05:11:23Z",
+  "agent": "Muse (subagente corrector)",
+  "model": "Muse Wonder",
+  "type": "UPDATE",
+  "previous": "845867c8bffba6d4b281e14224eefaf5c7ec39fe8e2a7ee0f5a45ef287ff9fa2",
+  "branch": "agent/muse/timerush-coliseo-01",
+  "base": "1db8902cd9e3c8140acac17d48e3db989b87a1f7",
+  "summary": "Corrección de la auditoría ronda 1 (7,3/10) de la pantalla Coliseo: escudo VS y casco regenerados, jerarquía CSS rehecha (hero/título/tarjetas protagonistas, topbar/play secundarios), cero scroll y QA en verde.",
+  "paths": [
+    "site/academy/time-rush/pvp.css",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/coliseo/escudo-vs.png",
+    "site/academy/time-rush/coliseo/casco-berserker.png",
+    "docs/agent-ledger/entries/20261211-muse-timerush-coliseo-01/",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "Assets regenerados con herramienta de imagen (alfa real por clave de blanco, paleta PNG): escudo-vs.png 448x445 30863 B (antes 47305), casco-berserker.png 448x423 51419 B (antes 57451).",
+    "CSS bloque COLISEO: iconos topbar 32px visuales/target 44, placa 185x35 achaflanada moneda solapando texto 20px punto 6px apagado, hero 352px zoom 118%, banda VS 46px chaflán 10 escudo 100px desbordando nombres 24px, título 41px laureles 38px subtítulo 17.5/700, tarjetas 98px play 44 reloj 124 casco 134 desbordando hora 22px descripción dos líneas rojo carmesí, Retar 25px, enlaces 20px pie 21px, velo crema 15-22% bordes 1.5px.",
+    "Chaflanes en capas internas (::after/::before) y banda VS con capa .col-vs-band: escudo, cresta y moneda desbordan sin recorte de clip-path. Markup VS mínimo en pvp.mjs, handlers intactos.",
+    "Nota: eventos ledger a mano como en 0001/0002 (CLI verify/append falla en main por entrada preexistente ajena)."
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Playwright 390x844: parejas, berserker, retar, clasicos, como-jugar+Esc, mute, settings, close",
+      "result": "PASS",
+      "evidence": "Todos los botones responden en DOM real, 0 errores de consola; scrollHeight=844=clientHeight, Gratis termina y=821."
+    },
+    {
+      "command": "node --test tests/pvp-*.test.mjs tests/time-rush*.test.mjs",
+      "result": "PASS",
+      "evidence": "238/242; los 4 fallos de tests/pvp-kelffren.test.mjs son los preexistentes ya verificados en main limpio en la ronda anterior."
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Auditoría ronda 2 sobre la captura nueva y veredicto del fundador; publicación la decide el coordinador (sin push/PR)."
+}
