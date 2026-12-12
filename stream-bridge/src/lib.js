@@ -68,6 +68,27 @@ function isPrivateIp(ip) {
   return s === '::1' || s.startsWith('fe80') || s.startsWith('fc') || s.startsWith('fd') || s === '::';
 }
 
+// IPs LAN para consola/QR de emparejamiento, en orden de preferencia.
+// Excluye 169.254.0.0/16 (link-local/APIPA: adaptador sin red real; el
+// iPhone no puede entrar por ahí aunque Windows lo liste primero) y
+// prefiere LAN privada real: 192.168, luego 10, luego 172.16-31.
+// Recibe la forma de os.networkInterfaces() para poder probarse sin servidor.
+function lanIpsFrom(interfaces) {
+  const rank = (ip) => {
+    const [a, b] = ip.split('.').map(Number);
+    if (a === 192 && b === 168) return 0;
+    if (a === 10) return 1;
+    if (a === 172 && b >= 16 && b <= 31) return 2;
+    return 3;
+  };
+  const seen = new Set();
+  return Object.values(interfaces || {}).flat()
+    .filter((i) => i && i.family === 'IPv4' && !i.internal && net.isIPv4(i.address))
+    .map((i) => i.address)
+    .filter((ip) => !ip.startsWith('169.254.') && !seen.has(ip) && seen.add(ip))
+    .sort((x, y) => rank(x) - rank(y));
+}
+
 // Valida destino: esquema rtmp/rtmps, plataforma habilitada, sin IPs privadas
 // (salvo allowLocal explícito para pruebas). Devuelve URL normalizada sin clave.
 async function validateDestination({ platform, url }, { allowLocal = false } = {}) {
@@ -189,4 +210,4 @@ function chooseQuickStation(db) {
 }
 // URL que lleva el QR: escanear = entrar ya emparejado, sin teclear nada.
 function pairUrl(ip, port, code) { return `http://${ip}:${port}/?pair=${encodeURIComponent(code)}`; }
-module.exports = { liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs, chooseQuickStation, pairUrl, phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, validateDestination, joinRtmp, masterArgs, destArgs };
+module.exports = { liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs, chooseQuickStation, pairUrl, phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, lanIpsFrom, validateDestination, joinRtmp, masterArgs, destArgs };
