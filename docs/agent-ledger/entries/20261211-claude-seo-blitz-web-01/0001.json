@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "task": "20261211-claude-seo-blitz-web-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/claude/seo-blitz-web-01",
+  "base": "b2cf943eac605259abf53865d0705b165de7012c",
+  "paths": [
+    "docs/SEO-BLITZ-WEB.md",
+    "site/aprende/como-pedir-un-aumento-de-sueldo-en-ingles/index.html",
+    "site/aprende/como-pedir-un-dia-libre-en-ingles-a-tu-jefe/index.html",
+    "site/aprende/como-rentar-un-apartamento-en-ingles/index.html",
+    "site/aprende/frases-en-ingles-para-el-banco/index.html",
+    "site/aprende/frases-en-ingles-para-hablar-con-el-doctor/index.html",
+    "site/aprende/frases-en-ingles-para-la-escuela-de-tus-hijos/index.html",
+    "site/aprende/frases-en-ingles-para-la-farmacia/index.html",
+    "site/aprende/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-para-la-policia/index.html",
+    "site/aprende/que-es-kelo-academy/index.html",
+    "site/kelod881f39fa4a852af24f0a1b0ebd7.txt",
+    "site/llms.txt",
+    "site/robots.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261211-claude-seo-blitz-web-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #297 (pilar, borrador sin mergear; no se pisa)"
+  ],
+  "seq": 1,
+  "time": "2026-12-12T02:47:40Z",
+  "type": "START",
+  "previous": null,
+  "summary": "BLITZ SEO web: 8 lecciones cola larga + entidad + llms.txt + IndexNow (skill Necesidad de Atención)",
+  "changes": [],
+  "tests": [],
+  "next": "Generar, validar y abrir PR sin mergear"
+}
