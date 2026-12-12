@@ -28,10 +28,11 @@ const HIDE_AFTER = 1.55;
  * @param {number} offset
  * @param {boolean} [reduced] sin giro ni profundidad si el usuario pide menos movimiento
  */
-export function visualForOffset(offset, reduced = false) {
+export function visualForOffset(offset, reduced = false, { sideDeg = SIDE_DEG, hideAfter = HIDE_AFTER } = {}) {
   const distance = Math.abs(offset);
   const influence = Math.min(distance, 1);
-  const fade = distance <= 1 ? 1 : Math.max(0, 1 - (distance - 1) / (HIDE_AFTER - 1));
+  const fadeStart = hideAfter - 0.55;
+  const fade = distance <= fadeStart ? 1 : Math.max(0, 1 - (distance - fadeStart) / 0.55);
   const hidden = fade <= 0.04;
   const scale = 1 - 0.14 * influence;
   const opacity = hidden ? 0 : (1 - 0.37 * influence) * fade;
@@ -40,7 +41,7 @@ export function visualForOffset(offset, reduced = false) {
   }
   // z se queda en 0: un translateZ negativo esconde el icono detrás del plano
   // y el dedo deja de poder pulsarlo. El giro, la escala y la opacidad bastan.
-  return { rotate: offset * SIDE_DEG, scale, opacity, z: 0, hidden };
+  return { rotate: offset * sideDeg, scale, opacity, z: 0, hidden };
 }
 
 const mod = (value, count) => ((value % count) + count) % count;
@@ -54,7 +55,9 @@ const mod = (value, count) => ((value % count) + count) % count;
  *   onSelect?: (id: string, meta: {reason: string}) => void,
  * }} options
  */
-export function mountNavigationWheel(root, { items, renderIcon, initialId, onSelect, onReselect } = {}) {
+export function mountNavigationWheel(root, { items, renderIcon, initialId, onSelect, onReselect,
+  sideDeg = SIDE_DEG, hideAfter = HIDE_AFTER, radius = 210, slotDivisor = 3, minSlot = 88,
+  maxVelocity = 7, coastDecay = 3.4, snapMs = 320, coastMin = 0.75 } = {}) {
   if (!root) throw new Error('KELO Navigation Wheel necesita un elemento nav');
   const list = Array.isArray(items) ? items.filter(item => item && item.id) : [];
   if (!list.length) throw new Error('KELO Navigation Wheel necesita al menos una sección');
@@ -126,7 +129,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
   let snapTo = 0;
   let snapT0 = 0;
   let wheelLock = 0;
-  const SNAP_MS = 320;
+  const SNAP_MS = snapMs;
 
   function beginSnap(next) {
     snapFrom = position;
@@ -144,7 +147,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
 
   const resize = new ResizeObserver(() => {
     const width = viewport.clientWidth || root.clientWidth;
-    slot = Math.max(88, Math.min(132, width / 3));
+    slot = Math.max(minSlot, Math.min(132, width / slotDivisor));
     root.style.setProperty('--knw-slot', `${slot}px`);
     paint();
   });
@@ -158,9 +161,8 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     for (let index = 0; index < buttons.length; index++) {
       const button = buttons[index];
       const offset = circularOffset(index, position, count);
-      const look = visualForOffset(offset, reduced);
+      const look = visualForOffset(offset, reduced, { sideDeg, hideAfter });
       const angle = look.rotate * Math.PI / 180;
-      const radius = 210;
       const x = reduced ? offset * slot : Math.sin(angle) * radius;
       const z = reduced ? 0 : Math.max(0, Math.cos(angle) * radius - radius + 52);
       const y = reduced ? 0 : (1 - Math.cos(angle)) * 14;
@@ -243,9 +245,9 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     const dt = Math.min(0.034, Math.max(0.001, (now - lastFrame) / 1000));
     lastFrame = now;
     if (mode === 'coast') {
-      velocity *= Math.exp(-3.4 * dt);
+      velocity *= Math.exp(-coastDecay * dt);
       position += velocity * dt;
-      if (Math.abs(velocity) < 0.75) {
+      if (Math.abs(velocity) < coastMin) {
         pendingReason = 'snap';
         beginSnap(Math.round(position));
       }
@@ -347,7 +349,7 @@ export function mountNavigationWheel(root, { items, renderIcon, initialId, onSel
     position += slots;
     const instant = slots / (dt / 1000);
     velocity = velocity * 0.45 + instant * 0.55;
-    velocity = Math.max(-7, Math.min(7, velocity));
+    velocity = Math.max(-maxVelocity, Math.min(maxVelocity, velocity));
     if (moved > 4) event.preventDefault();
     scheduleDragPaint();
   }
