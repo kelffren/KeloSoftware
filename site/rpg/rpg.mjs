@@ -500,7 +500,7 @@ async function paint() {
 }
 
 function screenCrear() {
-  // REGISTRO FIEL (visual21, referencia del fundador 2026-12-12): placa
+  // REGISTRO FIEL ronda 2 (visual22, correcciones del auditor sobre visual21): placa
   // mármol/oro KELO RPG, escena NYC en guerra al atardecer con Kelffren en
   // guardia vs esqueleto de capa roja, escudo PvP entre placas Equipo
   // (león) y Clanes (corona) y panel de mármol crema. Arte generado en
@@ -518,22 +518,23 @@ function screenCrear() {
       <img class="kr-scene-img" src="${reg}escena-nyc-guerra.webp" alt=""
         aria-hidden="true" fetchpriority="high">
       <a class="kr-back" href="../academy/time-rush/" aria-label="Volver a Time Rush">
-        <img src="./assets/orden/icono-volver.webp" alt=""><span>Volver</span></a>
+        <img src="${reg}boton-volver.webp" alt=""></a>
       <div class="kr-placa" aria-hidden="true">
         <img src="${reg}placa-kelo-rpg.webp" alt="">
         <span class="kr-placa-k">K</span><span class="kr-placa-txt">KELO RPG</span>
       </div>
     </div>
     <div class="kr-franja">
-      <button type="button" class="kr-side" data-action="registro-info" data-info="equipo"
+      <img class="kr-band" src="${reg}franja-marmol.webp" alt="" aria-hidden="true">
+      <button type="button" class="kr-side equipo" data-action="registro-info" data-info="equipo"
         aria-label="Equipo: se gana jugando, crea tu personaje primero">
-        <img src="${reg}placa-equipo.webp" alt=""><span>Equipo</span></button>
+        <img src="${reg}icono-equipo.webp" alt=""><span>Equipo</span></button>
       <button type="button" class="kr-pvp" data-action="registro-info" data-info="pvp"
         aria-label="PvP: se abre con tu personaje">
         <img src="${reg}escudo-pvp.webp" alt=""><span>PvP</span></button>
-      <button type="button" class="kr-side" data-action="registro-info" data-info="clanes"
+      <button type="button" class="kr-side clanes" data-action="registro-info" data-info="clanes"
         aria-label="Clanes: te esperan en la plaza, crea tu personaje primero">
-        <img src="${reg}placa-clanes.webp" alt=""><span>Clanes</span></button>
+        <img src="${reg}icono-clanes.webp" alt=""><span>Clanes</span></button>
     </div>
     <div class="kr-panel">
       <h1 class="kr-title">Crea tu personaje</h1>
