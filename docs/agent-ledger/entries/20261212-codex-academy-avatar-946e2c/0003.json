@@ -1,0 +1,78 @@
+{
+  "task": "20261212-codex-academy-avatar-946e2c",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/academy-avatar-946e2c",
+  "base": "7c7fd9e613e7ccafd35280d579a770e1ad36e40b",
+  "undone": [],
+  "blockers": [
+    "El validador global se detiene en una entrada anterior. La publicación y la pantalla de inicio física se comprueban por separado."
+  ],
+  "related": [],
+  "type": "BLOCKED",
+  "summary": "Icono de Academy integrado en la rama y comprobado con pruebas específicas. El control histórico global sigue bloqueado. La gestión de redes externas queda separada.",
+  "paths": [
+    "docs/ACADEMY-ICON.md",
+    "docs/KELO-IDEA-LEDGER.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md",
+    "docs/KELO-MONETIZATION-PLAN.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/history/2026-12.md",
+    "modules/virtual-office/src/PhoneHome.tsx",
+    "site/academy/biblioteca/index.html",
+    "site/academy/cinematic-english/index.html",
+    "site/academy/cinematic-english/video/episodio-02/index.html",
+    "site/academy/cinematic-english/video/index.html",
+    "site/academy/ciudadania/index.html",
+    "site/academy/conversation/index.html",
+    "site/academy/icons/avatar-180.png",
+    "site/academy/icons/avatar-192.png",
+    "site/academy/icons/avatar-48.png",
+    "site/academy/icons/avatar-512.png",
+    "site/academy/icons/avatar-maskable-512.png",
+    "site/academy/index.html",
+    "site/academy/learn/editor/index.html",
+    "site/academy/learn/index.html",
+    "site/academy/manifest.webmanifest",
+    "site/academy/rooms/index.html",
+    "site/academy/tiktok/index.html",
+    "site/academy/time-rush/index.html",
+    "site/academy/trailer/film/index.html",
+    "site/academy/trailer/index.html",
+    "site/home.css",
+    "site/index.html",
+    "site/kelo-phone.js",
+    "tests/academy-icons.test.mjs"
+  ],
+  "changes": [
+    "Implementación 87432e613afa9cc12bdc4b87dfe8d2781e2211c9 en el PR #303. Manifiesto local, 14 páginas HTML y accesos. Sin cambios en autenticación, perfiles personales, cobros o motores de aprendizaje.",
+    "Guía y mapa actualizados. Se trasladaron las entradas antiguas al historial de diciembre conforme a la regla de compactación. Se verificó que se conservaran todas las líneas con contenido."
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/academy-icons.test.mjs tests/navigation-wheel.test.mjs tests/academy-my-courses.test.mjs tests/agent-ledger.test.mjs",
+      "result": "PASS",
+      "evidence": "21/21 en Node 24."
+    },
+    {
+      "command": "node scripts/kelo-update-manifest.mjs && node scripts/turbo-guardian.mjs",
+      "result": "PASS",
+      "evidence": "En copia parcial de site, 192 objetos incluidas las cinco imágenes y el manifiesto de Academy."
+    },
+    {
+      "command": "node --test tests/academy.test.mjs tests/navigation-wheel.test.mjs tests/academy-explore.test.mjs tests/academy-my-courses.test.mjs",
+      "result": "FAIL",
+      "evidence": "61/65 antes y después. Mismos cuatro fallos en COURSES, dos comprobaciones de sincronización de recursos y la animación fade-out."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Fallo ya presente en main, 20261206-muse-academy-cinematic-english-05/0002 sin pruebas. No se alteró el histórico."
+    }
+  ],
+  "next": "Comprobar Pages, conservar las aportaciones concurrentes de Time Rush y verificar las fotos de perfil desde las propias cuentas.",
+  "version": 1,
+  "seq": 3,
+  "time": "2026-12-12T04:02:30.179Z",
+  "previous": "8f62e2785d5be81274e0005d3fe6a92d929d2d1198f97765df991d31fbc9509f"
+}

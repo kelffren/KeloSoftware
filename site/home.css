@@ -53,6 +53,9 @@ body:has(#workspace:not([hidden]))>header .kh-account #logout{width:100%;font:60
 #workspace .kh-tool:hover{transform:translateY(-1px);box-shadow:0 2px 4px #0f1c1910,0 10px 22px #0f1c190f;background:#fff}
 #workspace .kh-tool:active{transform:scale(.985)}
 .kh-tool img{position:absolute;left:5.25px;top:.75px;width:58px;height:52px;pointer-events:none}
+/* El retrato de Academy es cuadrado. Deja el resto de ilustraciones con su proporción original. */
+.kh-tool[data-id="academy"] img{left:13.4px;top:8px;width:38px;height:38px;border-radius:10px}
+.kh-academy-icon{border-radius:28%}
 .kh-tool::after{content:'';position:absolute;right:13.6px;top:12.6px;width:10.2px;height:10.2px;background:#55605e;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.6 8.4 8.4 1.6M3 1.6h5.4V7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.6 8.4 8.4 1.6M3 1.6h5.4V7'/%3E%3C/svg%3E") center/contain no-repeat}
 .kh-tool span{position:absolute;left:13.4px;top:51.7px;font:700 14px/1.2 var(--kh-font);letter-spacing:-.015em;white-space:nowrap}
 .kh-grid.is-editing .kh-tool{animation:kh-wiggle .5s ease-in-out infinite alternate}

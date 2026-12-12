@@ -107,3 +107,7 @@ DECISIÓN del fundador: regla número uno, no salir de KELO si existe vía inter
 
 
 - 2026-12-10 UTC — Kelffren escena fondo fijo: DECISIÓN del fundador de no tocar el login aprobado y extender la escena viva (idle/saluda/piensa/celebra sobre la misma placa) a KeloLingo, Word Rush y Time Rush no-PvP. IMPLEMENTACIÓN en PR #232 con reproductor compartido doble buffer, poster/reduced-motion y reacciones lazy con throttle. Comprador: estudiante Academy; valor indirecto: presencia/retención sin distraer; coste $0 nuevo; sin cambios de acceso/precio; KPI veredicto iPhone, finalización y regresos; riesgo peso inicial y micro-pop de loop. PvP conserva luchadores alfa.
+
+## 2026-12-12 UTC · Identidad de Academy
+
+El fundador eligió el avatar del gorro mostaza para el icono y los perfiles sociales de Academy. El [PR #303](https://github.com/kelffren/KeloSoftware/pull/303) integra la marca en la app. Las cinco cuentas oficiales de site/llms.txt requieren actualización aparte. Conservar la identidad de Business y las fotos de alumnos.

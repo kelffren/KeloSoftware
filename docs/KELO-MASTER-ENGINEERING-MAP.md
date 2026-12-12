@@ -16,6 +16,7 @@ Actualizado 2026-12-02 UTC. Índice de navegación, no certificación de producc
 | Métricas | site/modules/analytics/index.js | adminMetrics, drawAnalytics |
 | Teléfono comercial | site/kelo-phone.js, site/index.html | KeloPhone.register |
 | Meet comercial | site/core/meet-float.js, site/app.js, meet.mjs, server.mjs | mountMeetDock, setMeetMini, closeMeeting, mountMeet |
+| Icono de KELO Academy | [Guía](ACADEMY-ICON.md), site/academy/manifest.webmanifest, site/academy/icons/, site/academy/index.html, site/index.html, site/kelo-phone.js, modules/virtual-office/src/PhoneHome.tsx | Instalación de Academy, cabecera y accesos. Perfil de alumno independiente. |
 | PWA, icono y actualización | site/pwa-update.js, site/sw.js, site/manifest.webmanifest, site/icons/kelo.svg | actualización, caché, instalación |
 | Turbo | site/core/turbo-runtime.js y turbo-*.js, docs/KELO-TURBO-ENGINE.md | warm, resourceBudget, delta, queue, leader, diagnostics, virtualThread, windowList |
 | API comercial | server.mjs, site/core/api-client.js | /health, /webhook, /api/accounts, /api/crm, /meet-api/create |
