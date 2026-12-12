@@ -26,3 +26,8 @@ ul.lecciones a:hover{color:var(--verde)}
 .relacionadas a{color:var(--verde)}
 footer{border-top:1px solid var(--linea);max-width:880px;margin:0 auto;padding:28px 24px;color:var(--suave);font-size:14px}
 footer a{color:var(--verde)}
+
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden;margin:16px 0;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{color:var(--verde);background:#f1eee4}
+@media(max-width:640px){table{font-size:13px}th,td{padding:9px}}

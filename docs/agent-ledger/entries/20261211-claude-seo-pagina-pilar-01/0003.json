@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "task": "20261211-claude-seo-pagina-pilar-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-pagina-pilar-01",
+  "base": "8b4a3d4e095573a2de2d8a6d89dc6787d3855424",
+  "paths": [
+    "site/aprende/mejor-curso-de-ingles-para-latinos-en-usa/index.html",
+    "site/aprende/index.html",
+    "site/aprende/aprende.css",
+    "site/sitemap.xml",
+    "site/aprende/que-decir-en-ingles-si-tu-jefe-te-regana/index.html",
+    "site/aprende/como-pedir-un-dia-libre-en-ingles/index.html",
+    "docs/agent-ledger/entries/20261211-claude-seo-pagina-pilar-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 3,
+  "time": "2026-12-12T02:50:00Z",
+  "type": "FINISH",
+  "previous": "3fd80c6383e4bef44b3812c0e7a133be11bc9b76a72afd4e1260ef48b87d24d0",
+  "summary": "Ataque visibilidad E5/E6/E8: pilar con precios con fuente y compromiso, entidad Organization sameAs completa en hub y pilar, 2 páginas-lección cola larga laboral (jefe te regaña, pedir día libre), sitemap +2, estilo de tablas",
+  "changes": [
+    "pilar: tabla con compromiso y precios verificados 2026-12-11 (Open English desde $39/mes plan anual oficial, USA Learns gratis usa.gov, Duolingo gratis/Super ~$13), enlaces a las 2 lecciones nuevas",
+    "hub+pilar: schema Organization con descripción canónica y sameAs IG/Threads/YouTube/TikTok; hub enlaza las 2 lecciones nuevas",
+    "nuevas: que-decir-en-ingles-si-tu-jefe-te-regana y como-pedir-un-dia-libre-en-ingles (En resumen, tabla frase/pronunciación, diálogo, FAQ schema, CTA 100)",
+    "site/sitemap.xml: +2 URL; aprende.css: estilo de tablas"
+  ],
+  "tests": [
+    {
+      "command": "validación local JSON-LD/sitemap/enlaces internos",
+      "result": "PASS",
+      "evidence": "4 páginas: JSON-LD parsea, 0 enlaces internos rotos, sitemap XML válido"
+    },
+    {
+      "command": "tests del repo",
+      "result": "NOT_RUN",
+      "evidence": "Cambio aditivo HTML/XML/CSS; CI del PR los ejecutará"
+    }
+  ],
+  "next": "Fundador mergea PR #297; pegar textos de perfil (kelo-crecimiento/TEXTOS-PERFILES-ENTIDAD.md); medir indexación 14 días y posición 30 días (E6/E8)"
+}

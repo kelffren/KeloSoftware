@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "task": "20261211-claude-seo-pagina-pilar-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-pagina-pilar-01",
+  "base": "8b4a3d4e095573a2de2d8a6d89dc6787d3855424",
+  "paths": [
+    "site/aprende/mejor-curso-de-ingles-para-latinos-en-usa/index.html",
+    "site/aprende/index.html",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261211-claude-seo-pagina-pilar-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 2,
+  "time": "2026-12-12T02:40:00Z",
+  "type": "FINISH",
+  "previous": "2966d5c00a482b74d3edd1c1df28447740df97ea7b9cf2d10f6728aca0e6c5d1",
+  "summary": "Página pilar E6 generada y validada; PR abierto para aprobación del fundador (sin merge)",
+  "changes": [
+    "site/aprende/mejor-curso-de-ingles-para-latinos-en-usa/index.html: respuesta directa, entidad canónica, tabla comparativa honesta sin precios inventados, plan gratis 7 días, FAQ + schema Article/FAQPage/BreadcrumbList, enlaces a las 10 lecciones",
+    "site/aprende/index.html: enlace a la pilar como primera lección",
+    "site/sitemap.xml: +1 URL (pilar)"
+  ],
+  "tests": [
+    {
+      "command": "validación local JSON-LD/sitemap/enlaces internos",
+      "result": "PASS",
+      "evidence": "JSON-LD parsea; sitemap XML válido; 10 enlaces internos a slugs existentes; ~1237 palabras"
+    },
+    {
+      "command": "tests del repo",
+      "result": "NOT_RUN",
+      "evidence": "Cambio aditivo HTML/XML; CI del PR los ejecutará"
+    }
+  ],
+  "next": "Fundador aprueba/mergea el PR; medir indexación a 14 días y posición a 30 (criterio E6)"
+}

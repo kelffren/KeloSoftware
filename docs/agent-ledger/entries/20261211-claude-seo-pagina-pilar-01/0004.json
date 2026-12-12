@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "task": "20261211-claude-seo-pagina-pilar-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-pagina-pilar-01",
+  "base": "8b4a3d4e095573a2de2d8a6d89dc6787d3855424",
+  "paths": [
+    "site/aprende/index.html",
+    "site/aprende/hablar-ingles-sin-memorizar-mil-palabras/index.html",
+    "site/aprende/como-pedir-un-cafe-en-ingles/index.html",
+    "site/aprende/que-decir-en-entrevista-de-trabajo-en-ingles/index.html",
+    "site/aprende/como-presentarse-en-ingles/index.html",
+    "site/aprende/preguntas-en-ingles-para-nueva-york/index.html",
+    "site/aprende/frases-en-ingles-que-te-salvan-el-dia-en-usa/index.html",
+    "site/aprende/phrasal-verbs-en-ingles-explicados-facil/index.html",
+    "site/aprende/will-would-should-could-en-ingles/index.html",
+    "site/aprende/aprender-ingles-desde-cero-7-pasos/index.html",
+    "site/aprende/herramientas-gratis-para-aprender-ingles/index.html",
+    "site/aprende/mejor-curso-de-ingles-para-latinos-en-usa/index.html",
+    "site/aprende/que-decir-en-ingles-si-tu-jefe-te-regana/index.html",
+    "site/aprende/como-pedir-un-dia-libre-en-ingles/index.html",
+    "site/aprende/blog/index.html",
+    "site/aprende/sobre-kelo-academy/index.html",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261211-claude-seo-pagina-pilar-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 4,
+  "time": "2026-12-12T02:52:00Z",
+  "type": "FINISH",
+  "previous": "48bae84a1162f32fc4c20856b34d61480b9416c71faa2a53ee650c3cd70292d5",
+  "summary": "Blog KELO /aprende/blog/ + página referentes /aprende/sobre-kelo-academy/ + vinculación total: header/footer con redes oficiales y schema Organization sameAs en las 16 páginas del hub, sitemap +2",
+  "changes": [
+    "blog: índice con los 13 artículos (una URL por tema, sin duplicar) + schema Blog",
+    "sobre-kelo-academy: historia del fundador, método 721, FAQ + schema AboutPage/Organization",
+    "todas las páginas: nav Lecciones/Blog/Sobre + IG/TikTok/YouTube/Threads, footer todo-con-todo, autoría y fecha en artículos",
+    "Facebook: URL de página no verificada en archivos, queda pendiente en checklist, no se inventó"
+  ],
+  "tests": [
+    {
+      "command": "validación local JSON-LD/enlaces/redes/sitemap",
+      "result": "PASS",
+      "evidence": "16 páginas: JSON-LD parsea, 0 enlaces internos rotos, 4 redes + sameAs en todas, sitemap XML válido"
+    }
+  ],
+  "next": "Fundador mergea PR #297; pegar textos de perfil; confirmar URL Facebook para añadirla a sameAs/footer"
+}
