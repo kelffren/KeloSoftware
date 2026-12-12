@@ -1,0 +1,42 @@
+{
+  "task": "20261212-codex-production-a92e",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/production-a92e",
+  "base": "cf0e57f0ad20eb914067db944f56d0de90449de3",
+  "type": "UPDATE",
+  "summary": "Lote 7ffffe0c. Corregidos regresos, tres libros, registro gratuito y Equipo. Se añadió inventario estático.",
+  "next": "Validar navegación y documentar bloqueos de producción",
+  "blockers": [],
+  "paths": [
+    "docs/agent-ledger/entries/20261212-codex-production-a92e/0001.json",
+    "docs/inventario-produccion.tsv",
+    "packages/kelo-assets/src/icons.js",
+    "scripts/inventario-produccion.py",
+    "scripts/visual/collect-speech.mjs",
+    "scripts/visual/lingo-recordings.json",
+    "site/academy/app.mjs",
+    "site/academy/biblioteca/index.html",
+    "site/academy/explore-model.mjs",
+    "site/academy/explore.mjs",
+    "site/academy/ganar-mas-ui.mjs",
+    "site/academy/my-courses-ui.mjs",
+    "site/academy/time-rush/index.html",
+    "site/dashboard/dashboard.js",
+    "site/index.html",
+    "site/kelobiblioteca/catalog.json",
+    "site/kelobiblioteca/index.html",
+    "tests/academy-explore.test.mjs",
+    "tests/production-mobile.cjs"
+  ],
+  "changes": [
+    "Lote 7ffffe0c. Corregidos regresos, tres libros, registro gratuito y Equipo. Se añadió inventario estático. 7ffffe0c1002c6fc972f1641a981c25209c4699b"
+  ],
+  "tests": [],
+  "related": [],
+  "undone": [],
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-12T15:18:43.682Z",
+  "previous": "06875361c400fec83fa0a07c129da681c9f5b07a61922868a2635fcf143130de"
+}
