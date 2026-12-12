@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "task": "20261211-claude-seo-blitz-web-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/claude/seo-blitz-web-01",
+  "base": "b2cf943eac605259abf53865d0705b165de7012c",
+  "paths": [
+    "docs/SEO-BLITZ-WEB.md",
+    "site/aprende/como-pedir-un-aumento-de-sueldo-en-ingles/index.html",
+    "site/aprende/como-pedir-un-dia-libre-en-ingles-a-tu-jefe/index.html",
+    "site/aprende/como-rentar-un-apartamento-en-ingles/index.html",
+    "site/aprende/frases-en-ingles-para-el-banco/index.html",
+    "site/aprende/frases-en-ingles-para-hablar-con-el-doctor/index.html",
+    "site/aprende/frases-en-ingles-para-la-escuela-de-tus-hijos/index.html",
+    "site/aprende/frases-en-ingles-para-la-farmacia/index.html",
+    "site/aprende/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-para-la-policia/index.html",
+    "site/aprende/que-es-kelo-academy/index.html",
+    "site/kelod881f39fa4a852af24f0a1b0ebd7.txt",
+    "site/llms.txt",
+    "site/robots.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261211-claude-seo-blitz-web-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #297 (pilar, borrador sin mergear; no se pisa)"
+  ],
+  "seq": 2,
+  "time": "2026-12-12T02:47:40Z",
+  "type": "FINISH",
+  "previous": "c9cf24830d2883db629298921a312bef906e725f503c9bdc91bd96c9c3193ec4",
+  "summary": "Blitz web generado y validado localmente; PR abierto sin merge (merge solo fundador)",
+  "changes": [
+    "site/aprende/: 8 lecciones nuevas + que-es-kelo-academy/ + hub enlazando todo",
+    "site/llms.txt, clave IndexNow, sitemap 22 URLs, robots con crawlers IA",
+    "docs/SEO-BLITZ-WEB.md: guía, KPI/indexación y ping IndexNow tras merge"
+  ],
+  "tests": [
+    {
+      "command": "validación local JSON-LD/canonical/OG + sitemap XML + enlaces internos",
+      "result": "PASS",
+      "evidence": "10 páginas, 10 bloques JSON-LD parsean, sitemap 22 URLs; enlaces a lecciones previas verificados contra el listado de main"
+    },
+    {
+      "command": "servir árbol fusionado local y curl 14 rutas nuevas",
+      "result": "PASS",
+      "evidence": "HTTP 200 en hub, 8 lecciones, entidad, llms.txt, sitemap.xml, robots.txt y clave IndexNow"
+    },
+    {
+      "command": "tests del repo (node --test)",
+      "result": "NOT_RUN",
+      "evidence": "Cambio aditivo solo HTML/TXT/XML/MD; CI del PR los ejecutará"
+    }
+  ],
+  "next": "Fundador mergea; luego ping IndexNow + medir indexación 72h y clics ref=web"
+}

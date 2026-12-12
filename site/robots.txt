@@ -2,3 +2,16 @@ User-agent: *
 Allow: /
 
 Sitemap: https://kelffren.github.io/KeloSoftware/sitemap.xml
+
+# Motores de IA bienvenidos: entidad y lecciones en /aprende/ y /llms.txt
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
