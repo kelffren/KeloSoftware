@@ -88,7 +88,7 @@ export async function screenClan(ctx) {
 
   function createJoinHtml() {
     return `<section class="rpg-card">
-      <div class="k-found-scene">${skylineSVG()}
+      <div class="k-found-scene">
         <div id="f5BannerArt">${emblemArt(banner.symbol, banner.color)}</div>
         <p class="k-found-name" id="f5BannerName">Tu casa, tu nombre</p>
         <p class="k-found-tag" id="f5BannerTag">Funda tu clan</p>
@@ -427,8 +427,8 @@ export async function screenCorona(ctx) {
         <span class="k-step-mult">×${t.mult}</span></div>`;
     }).join('');
     root.innerHTML = `<section class="rpg-card">
-      <div class="k-crown-scene">${skylineSVG()}
-        <img class="k-crown-hero k-crown-art" src="./assets/iconos/corona.svg" alt="Corona de la temporada">
+      <div class="k-crown-scene">
+        <img class="k-crown-hero k-crown-art" src="./assets/r8/objetos/corona-5-puntas.webp" alt="Corona de la temporada">
         <div class="k-crown-pedestal" aria-hidden="true"></div>
         <h1 class="rpg-name">${r.title ? esc(r.title.name) : 'Sin título aún'}</h1>
         <span class="k-crown-points"><img class="k-ic-img" src="./assets/r7/ui/iconos/recurso-oro.webp" alt=""> ${r.points} puntos de nobleza · ×${r.mult}</span>

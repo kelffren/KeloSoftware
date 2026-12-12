@@ -277,3 +277,110 @@ body:not(.k-home){background:linear-gradient(180deg,#0E1F47,#08122B 240px,#060D2
 .k-sheet-back-link{display:inline-block;margin-top:8px;color:#FFE9B0;
   font-family:var(--kf-serif);font-weight:700;font-size:13.5px;text-decoration:none;
   padding:8px 4px}
+
+/* ---------- Crear personaje fiel (visual19) ----------
+   Sin personaje también es Atenas: misma plaza diurna, Kelffren en
+   guardia y panel azul/oro/greca. Solo piezas pintadas ya generadas:
+   fondo-atenas, kelffren-guardia, placa-nombre (título), panel-mision
+   (franja de greca recortada de su borde inferior), barra-chat
+   (cápsula del nombre), boton-ir (CTA), boton-menu-vertical (tarjetas)
+   e iconos batalla/forja/corona. El código solo monta y posiciona. */
+body.k-crear .rpg-top{display:none}
+body.k-crear .rpg{padding:0}
+body.k-crear #screen{overflow:hidden;padding:0}
+.kf-crear{position:relative;height:100%;min-height:0;overflow:hidden;
+  container-type:size;background:#4497FD;font-family:var(--kf-serif);
+  display:flex;flex-direction:column}
+.kf-crear .kf-bg{object-position:50% 4%}
+.kf-crear-back{position:absolute;left:3cqw;top:calc(2.2cqw + env(safe-area-inset-top));
+  z-index:6;color:#fff;font-weight:700;font-size:3.6cqw;text-decoration:none;
+  text-shadow:0 1px 3px rgba(4,16,46,.9),0 0 10px rgba(4,16,46,.55);
+  padding:1.6cqw 3.4cqw;min-height:38px;box-sizing:border-box;border-radius:999px;
+  background:rgba(8,18,43,.72);border:1px solid rgba(238,170,98,.8);
+  display:inline-flex;align-items:center}
+.kf-crear-head{position:relative;z-index:5;text-align:center;
+  padding:calc(13.5cqw + env(safe-area-inset-top)) 4cqw 0}
+.kf-crear-title{margin:0 auto;width:84cqw;max-width:340px;height:13.8cqw;max-height:56px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-family:var(--kf-serif);font-weight:800;font-size:6.4cqw;
+  letter-spacing:.01em;white-space:nowrap;text-shadow:var(--kf-shadow);
+  background:url(./assets/fiel/placa-nombre.webp) center/100% 100% no-repeat;
+  filter:drop-shadow(0 4px 8px rgba(4,16,46,.5))}
+.kf-crear-sub{margin:1.6cqw 0 0;color:#fff;font-family:var(--kf-it);font-style:italic;
+  font-weight:600;font-size:5.2cqw;line-height:1.1;
+  text-shadow:0 1px 3px rgba(4,16,46,.9),0 0 12px rgba(4,16,46,.6)}
+.kf-crear-stage{position:relative;z-index:3;flex:1 1 auto;min-height:0;
+  display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.kf-crear-hero{height:100%;max-height:52cqh;width:auto;max-width:62cqw;
+  object-fit:contain;object-position:50% 100%;
+  filter:drop-shadow(0 12px 12px rgba(30,30,60,.4));
+  animation:kf-breathe 3.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.kf-crear-hero{animation:none}}
+.kf-crear-panel{position:relative;z-index:5;flex:0 0 auto;
+  background:linear-gradient(180deg,#10224B,#08122B);
+  border-top:1px solid rgba(238,170,98,.85);
+  box-shadow:0 -10px 28px rgba(4,16,46,.45);
+  padding:0 4.6cqw calc(3.6cqw + env(safe-area-inset-bottom));
+  text-align:center;color:#fff}
+/* Franja de greca: borde inferior pintado del panel de misión */
+.kf-greca{height:5.6cqw;max-height:24px;margin:0 -4.6cqw;
+  background:url(./assets/fiel/panel-mision.webp) center calc(100% + 1px)/100cqw auto no-repeat}
+.kf-crear-pitch{margin:2.6cqw 1cqw 0;font-family:var(--kf-it);font-style:italic;
+  font-weight:600;font-size:4.5cqw;line-height:1.22;color:#F3E9CF;
+  text-shadow:var(--kf-shadow)}
+.kf-crear-input{display:block;width:100%;height:13.3cqw;max-height:54px;
+  margin:3.2cqw 0 0;padding:0 7cqw;box-sizing:border-box;border:0;outline:none;
+  background:url(./assets/fiel/barra-chat.webp) center/100% 100% no-repeat;
+  color:#fff;font-family:var(--kf-serif);font-weight:700;font-size:16px;
+  text-align:center;text-shadow:var(--kf-shadow);
+  filter:drop-shadow(0 3px 6px rgba(4,16,46,.5))}
+.kf-crear-input::placeholder{color:rgba(255,255,255,.82)}
+.kf-crear-input:focus{filter:brightness(1.14) drop-shadow(0 0 9px rgba(238,170,98,.75))}
+.kf-crear-cta{display:flex;align-items:center;justify-content:center;
+  width:88%;height:14.6cqw;max-height:60px;min-height:50px;
+  margin:3.2cqw auto 0;padding:0 10cqw;box-sizing:border-box;border:0;cursor:pointer;
+  background:url(./assets/fiel/boton-ir.webp) center/100% 100% no-repeat;
+  color:#fff;font-family:var(--kf-serif);font-weight:800;font-size:5.4cqw;
+  letter-spacing:.01em;white-space:nowrap;text-shadow:var(--kf-shadow);
+  filter:drop-shadow(0 4px 9px rgba(4,16,46,.55));
+  -webkit-tap-highlight-color:transparent}
+.kf-crear-cta:active{filter:brightness(1.14) drop-shadow(0 4px 9px rgba(4,16,46,.55))}
+.kf-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:2.6cqw;margin-top:3.4cqw}
+.kf-feat{background:url(./assets/fiel/boton-menu-vertical.webp) center/100% 100% no-repeat;
+  padding:3.4cqw 1.8cqw 3.8cqw;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1.4cqw;
+  filter:drop-shadow(0 3px 7px rgba(4,16,46,.5))}
+.kf-feat img{width:11.5cqw;height:11.5cqw;max-width:48px;max-height:48px;object-fit:contain;
+  filter:drop-shadow(0 2px 3px rgba(4,16,46,.65))}
+.kf-feat span{font-family:var(--kf-serif);font-weight:700;font-size:3.35cqw;line-height:1.18;
+  color:#fff;text-shadow:var(--kf-shadow)}
+/* Estado de carga/error del servidor: misma plaza, panel abajo */
+.kf-estado{justify-content:flex-end}
+.kf-estado-title{margin:3cqw 0 0;font-family:var(--kf-serif);font-weight:800;
+  font-size:6cqw;color:#fff;text-shadow:var(--kf-shadow)}
+.kf-estado-panel{padding-bottom:calc(6cqw + env(safe-area-inset-bottom))}
+/* Alturas cortas (375×667): el panel se compacta, Kelffren respira */
+@media (max-height:760px){
+  .kf-crear-title{height:12.4cqw;font-size:6cqw}
+  .kf-crear-sub{font-size:4.9cqw;margin-top:1.2cqw}
+  .kf-crear-pitch{font-size:4.25cqw;margin-top:2cqw}
+  .kf-crear-input{height:12.4cqw;margin-top:2.6cqw}
+  .kf-crear-cta{height:13.4cqw;margin-top:2.6cqw;font-size:5.1cqw}
+  .kf-feats{margin-top:2.8cqw}
+  .kf-feat{padding:2.8cqw 1.6cqw 3.2cqw}
+  .kf-feat img{width:10.4cqw;height:10.4cqw}
+  .kf-feat span{font-size:3.2cqw}
+  .kf-greca{height:4.8cqw}
+}
+
+/* ---------- Estados vacíos alineados a Atenas (visual19) ----------
+   Clan sin fundar, corona y estandarte del clan: fuera el skyline NYC
+   nocturno; la escena es la plaza diurna con velo azul para el texto. */
+.k-found-scene,.k-crown-scene,.k-banner-scene{
+  background-image:linear-gradient(180deg,rgba(8,18,43,.34),rgba(8,18,43,.78) 82%),
+    url(./assets/fiel/fondo-atenas.webp);
+  background-size:auto,cover;background-position:center,50% 18%;
+  border:1px solid rgba(190,141,41,.7)}
+.k-found-scene .k-skyline,.k-crown-scene .k-skyline,.k-banner-scene .k-skyline{display:none}
+.k-found-name,.k-crown-scene .rpg-name{font-family:var(--kf-serif)}
+.k-found-tag{color:#FFE9B0}

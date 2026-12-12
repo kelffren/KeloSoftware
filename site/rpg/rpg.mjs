@@ -492,6 +492,7 @@ const SCREENS = {
 
 async function paint() {
   tabsEl.hidden = !profile;
+  document.body.classList.toggle('k-crear', !profile);
   window.dispatchEvent(new CustomEvent('kelo:screen', { detail: { tab, profile } }));
   tabsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   if (!profile) return screenCrear();
@@ -499,34 +500,41 @@ async function paint() {
 }
 
 function screenCrear() {
+  // CREAR PERSONAJE FIEL (2026-12-11, captura del fundador sin personaje):
+  // misma plaza de Atenas diurna de la interfaz principal, Kelffren en
+  // guardia sobre el mosaico y panel azul/oro/greca con las piezas
+  // pintadas ya generadas (placa laurel, cápsula, botón Ir, marcos de
+  // menú e iconos espadas/yunque/corona). Fuera el skyline NYC nocturno,
+  // el óvalo y los iconos dibujados por código. Flujo intacto: nombre +
+  // data-action="create" -> plaza.
   const savedName = localStorage.getItem('kelo-pvp-name') || '';
-  screen.innerHTML = `<section class="rpg-card" style="padding:6px">
-    <div class="k-scene" data-aura="chispa">
-      <div class="k-stars" aria-hidden="true"></div>
-      ${skylineSVG()}
-      <div class="k-scene-top">
-        <h1 class="rpg-name">Tu personaje KELO</h1>
-        <p class="rpg-rank">La ciudad de noche te espera</p>
-      </div>
-      <div class="k-stage">
-        <div class="k-halo" aria-hidden="true"></div>
-        <div class="k-pedestal" aria-hidden="true"></div>
-        <div class="k-ring" aria-hidden="true"></div>
-        <img class="k-hero-img" src="../assets/kelffren-alfa/expresiones-lite/kelffren-saludo.webp"
-          alt="Kelffren saludándote">
-      </div>
-      <div class="k-score-hero"><p class="k-next" style="font-size:15px">Aprender inglés te da poder: equipo, forja y cofres que solo se ganan jugando.</p></div>
+  const fiel = './assets/fiel/';
+  document.body.classList.add('k-crear');
+  screen.innerHTML = `<section class="kf-crear" aria-label="Crear tu personaje KELO en Atenas">
+    <img class="kf-bg" src="${fiel}fondo-atenas.webp" alt="" aria-hidden="true" fetchpriority="high">
+    <a class="kf-crear-back" href="../academy/time-rush/">‹ Time Rush</a>
+    <header class="kf-crear-head">
+      <h1 class="kf-crear-title">Tu personaje KELO</h1>
+      <p class="kf-crear-sub">Atenas te espera, héroe</p>
+    </header>
+    <div class="kf-crear-stage">
+      <img class="kf-crear-hero" src="${fiel}kelffren-guardia.webp"
+        alt="Kelffren en guardia sobre el mosaico de Atenas, listo para acompañarte">
     </div>
-    <input class="rpg-input" id="heroName" maxlength="24" placeholder="Nombre de tu personaje" value="${esc(savedName)}">
-    <button type="button" class="rpg-btn" data-action="create">${icon('swords')} Crear mi personaje</button>
-    <div class="k-create-feats">
-      <div>${icon('sword')}Equipo que se gana jugando</div>
-      <div>${icon('hammer')}Forja y piedras</div>
-      <div><img class="k-ic-img" src="./assets/r8/objetos/corona-5-puntas.webp" alt="">Corona y clanes</div>
+    <div class="kf-crear-panel">
+      <div class="kf-greca" aria-hidden="true"></div>
+      <p class="kf-crear-pitch">Aprender inglés te da poder: equipo, forja y cofres que solo se ganan jugando.</p>
+      <input class="kf-crear-input" id="heroName" maxlength="24" autocomplete="off"
+        placeholder="Nombre de tu personaje" aria-label="Nombre de tu personaje" value="${esc(savedName)}">
+      <button type="button" class="kf-crear-cta" data-action="create">Crear mi personaje</button>
+      <div class="kf-feats">
+        <div class="kf-feat"><img src="${fiel}icono-batalla.webp" alt=""><span>Equipo que se gana jugando</span></div>
+        <div class="kf-feat"><img src="${fiel}icono-forja.webp" alt=""><span>Forja y piedras</span></div>
+        <div class="kf-feat"><img src="./assets/r8/objetos/corona-5-puntas.webp" alt=""><span>Corona y clanes</span></div>
+      </div>
     </div>
   </section>`;
 }
-
 document.addEventListener('click', async (e) => {
   const tabBtn = e.target.closest('[data-tab]');
   if (tabBtn) { tab = tabBtn.dataset.tab; masteryWord = null; await paint(); return; }
@@ -654,9 +662,16 @@ window.__keloRpg = {
       catch { token = ''; profile = null; localStorage.removeItem(TOKEN_KEY); }
     }
   } catch {
-    screen.innerHTML = `<section class="rpg-card"><h2>El servidor está despertando</h2>
-      <p class="rpg-hint">Render tarda hasta un minuto en despertar. Espera unos segundos y recarga.</p>
-      <button type="button" class="rpg-btn" onclick="location.reload()">Recargar</button></section>`;
+    document.body.classList.add('k-crear');
+    screen.innerHTML = `<section class="kf-crear kf-estado" aria-label="El servidor está despertando">
+      <img class="kf-bg" src="./assets/fiel/fondo-atenas.webp" alt="" aria-hidden="true">
+      <div class="kf-crear-panel kf-estado-panel">
+        <div class="kf-greca" aria-hidden="true"></div>
+        <h1 class="kf-estado-title">El servidor está despertando</h1>
+        <p class="kf-crear-pitch">Atenas tarda hasta un minuto en abrir sus puertas. Espera unos segundos y recarga.</p>
+        <button type="button" class="kf-crear-cta" onclick="location.reload()">Recargar</button>
+      </div>
+    </section>`;
     return;
   }
   await paint();
