@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "task": "20261212-muse-seo-aumento-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-aumento-20261212",
+  "base": "2a8e97af28bf8e3b4f9dd0357da98385118257e5",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/como-pedir-un-aumento-en-ingles/index.html",
+    "site/aprende/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261212-muse-seo-aumento-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 2,
+  "time": "2026-12-12T17:33:00Z",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Página-lección aumento/pago por hora enlazada en hub/blog/sitemap/llms; PR abierto sin mergear",
+  "changes": [
+    "site/aprende/como-pedir-un-aumento-en-ingles/index.html (respuesta directa, tabla 7 frases, diálogo, FAQ/schema, entidad sameAs)",
+    "enlaces internos hub/blog + sitemap + llms.txt"
+  ],
+  "tests": [
+    {
+      "command": "validación local: JSON-LD parsea, slug presente en hub/blog/sitemap/llms, plantilla clonada de entrevista",
+      "result": "PASS",
+      "evidence": "página 11420 bytes; 5 archivos; sin tocar login"
+    }
+  ],
+  "next": "Fundador aprueba/mergea; medir indexación 14 días y posición 30 días (E8)"
+}
