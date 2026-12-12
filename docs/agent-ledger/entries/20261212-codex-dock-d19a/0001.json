@@ -1,0 +1,28 @@
+{
+  "task": "20261212-codex-dock-d19a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/dock-d19a",
+  "base": "28661a2bdf1eb22aebff2269a2849341a6175060",
+  "type": "START",
+  "summary": "Recuperar rueda móvil de Business en crema y azul",
+  "next": "Restaurar motor compartido y probar gestos",
+  "blockers": [],
+  "paths": [
+    "site/bos-dock.mjs",
+    "site/bos-dock.css",
+    "site/dashboard/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "tests": [],
+  "related": [
+    "20261212-codex-menu-b92e/0004"
+  ],
+  "undone": [],
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-12T15:51:48.934Z",
+  "previous": null
+}
