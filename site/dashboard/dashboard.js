@@ -131,7 +131,7 @@ export function wireActions(root, demo) {
   on('[data-act="telefono"]', () => window.KeloPhone?.open('phone'));
   on('[data-act="ventas"]', () => clickView('crm'));
   on('[data-act="vender"]', () => clickView('crm'));
-  on('[data-act="cobrar"]', () => toast('Cobrar llegará pronto a KELO. Registra la reserva desde Reservar.'));
+  on('[data-act="cobrar"]', () => import('../cobros/registro-diario.mjs').then(m => m.openRegistroDiario()).catch(() => toast('No se pudo abrir Contabilidad. Recarga la página.')));
   on('[data-act="equipo"]', () => clickView('connect'));
   on('[data-act="ver-todos"]', () => clickView('connect'));
   on('[data-act="cuenta"]', () => $('homeAvatar')?.click());
