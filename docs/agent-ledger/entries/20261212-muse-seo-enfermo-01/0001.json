@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261212-muse-seo-enfermo-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "e108a62fee0f3e9d5a2516bbfb7fe11d6c1358b0",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-enfermas-y-no-puedes-ir-a-trabajar/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261212-muse-seo-enfermo-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 1,
+  "time": "2026-12-12T23:31:48Z",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO cola larga E8: página «qué decir en inglés si te enfermas y no puedes ir a trabajar»",
+  "changes": [],
+  "tests": [],
+  "next": "Generar, validar y añadir al PR #336 abierto sin mergear"
+}
