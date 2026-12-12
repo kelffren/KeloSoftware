@@ -1,28 +1,50 @@
+/* Dock Business integrado a la base (orden fundador 2026-12-12): pegado al
+   fondo como tab bar nativa de iPhone, crema translúcida con blur y hairline
+   superior; NO tarjeta flotante ni bloque negro. Al moverla (arrastre/toque,
+   clases is-dragging/is-moving de la rueda) sobresale: se eleva, escala un
+   poco y gana sombra; al asentarse vuelve a integrarse. */
 nav.bos-dock {
   position: fixed;
   z-index: 80;
-  left: 10px;
-  right: 10px;
-  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: auto;
   color: #3a3f4a;
-  background: linear-gradient(180deg, #faf6f0 0%, #f6f1ea 55%, #f0e8dc 100%);
-  border: 1px solid rgba(212, 186, 152, .45);
-  border-radius: 28px;
-  box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, .9),
-    inset 0 -5px 8px rgba(160, 115, 60, .10),
-    0 8px 22px rgba(120, 85, 35, .16);
+  background: linear-gradient(180deg, rgba(250,246,240,.92), rgba(246,241,234,.96));
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-top: 1px solid rgba(212,186,152,.55);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -6px 24px rgba(120,85,35,.10);
   font-family: Inter, system-ui, -apple-system, sans-serif;
   --ac-mint:#0b4fe0;
   touch-action:none;
   user-select:none;
   -webkit-user-select:none;
-  overflow:hidden;
+  overflow:visible;
   box-sizing:border-box;
-  max-width:480px;
-  margin-inline:auto;
-  padding:0 0 7px;
+  padding:2px 6px calc(7px + env(safe-area-inset-bottom));
+  transform-origin: 50% 100%;
+  transition: transform .28s cubic-bezier(.32,.72,.24,1), box-shadow .28s, border-radius .28s;
+}
+/* Relleno bajo el dock para que al sobresalir no se vea hueco en la base. */
+nav.bos-dock::after{
+  content:"";position:absolute;left:0;right:0;top:100%;height:16px;
+  background:rgba(246,241,234,.96);pointer-events:none;
+}
+nav.bos-dock:is(.is-dragging,.is-moving){
+  /* Neutraliza el fondo negro #141416 de la rueda Academy al moverse. */
+  background: linear-gradient(180deg, rgba(250,246,240,.97), rgba(246,241,234,.99));
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  transform: translateY(-9px) scale(1.018);
+  border-radius: 26px;
+  box-shadow: 0 14px 34px rgba(120,85,35,.28), 0 -4px 18px rgba(120,85,35,.14);
+}
+@media(prefers-reduced-motion:reduce){
+  nav.bos-dock{transition:none}
+  nav.bos-dock:is(.is-dragging,.is-moving){transform:none}
 }
 .bos-dock .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 nav.bos-dock .knw-viewport {height:66px;perspective:450px}
@@ -30,13 +52,14 @@ nav.bos-dock .knw-lens {
   top:5px;bottom:5px;
   background:linear-gradient(#fffefa,#fffbf5);
   border-radius:17px;
-  width:min(126px,33%);
+  width:min(88px,24%);
   box-shadow:inset 0 0 0 1px #e8ddcf,0 3px 7px #77522e1c;
   animation:none;
 }
 nav.bos-dock.knw .knw-item:is(:hover,:active,:focus) {background:transparent!important;box-shadow:none;color:#154eb4!important}
-nav.bos-dock .knw-item {color:#161f34;font:600 13px/1.1 Inter,system-ui,sans-serif;padding:3px;gap:2px}
-nav.bos-dock .knw-item.is-center {color:#0b4fe0;font-weight:700;font-size:14px}
+nav.bos-dock .knw-item {color:#161f34;font:600 12.5px/1.1 Inter,system-ui,sans-serif;padding:3px 1px;gap:2px}
+nav.bos-dock .knw-label{white-space:nowrap}
+nav.bos-dock .knw-item.is-center {color:#0b4fe0;font-weight:700;font-size:13px}
 nav.bos-dock .knw-item .knw-ico {filter:none;height:23px}
 nav.bos-dock .knw-item .knw-label {text-shadow:none}
 .bos-dock .bos-ico {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -85,7 +108,7 @@ body.bos-dock-keyboard nav.bos-dock {
   }
 
   body.bos-dock-on:has(#workspace:not([hidden])) main {
-    padding-bottom: calc(108px + var(--kh-safe-bottom, env(safe-area-inset-bottom))) !important;
+    padding-bottom: calc(112px + var(--kh-safe-bottom, env(safe-area-inset-bottom))) !important;
   }
 
   body.bos-dock-on:has(#workspace:not([hidden])) #keloRelease,
@@ -93,4 +116,21 @@ body.bos-dock-keyboard nav.bos-dock {
   body.bos-dock-on:has(#workspace:not([hidden])) .kp-dock {
     bottom: calc(108px + var(--kh-safe-bottom, env(safe-area-inset-bottom))) !important;
   }
+}
+
+/* Conversaciones: el campo de mensaje flota sobre el dock, nunca debajo. */
+@media (max-width: 999px) {
+  body.bos-dock-on #inboxView #reply {
+    position: sticky;
+    bottom: calc(104px + env(safe-area-inset-bottom));
+    z-index: 5;
+    background: var(--kh-bg, #f7f2e9);
+    padding: 8px 0;
+  }
+}
+
+/* Caption de la rueda en claro, no píldora negra. */
+nav.bos-dock .knw-caption{
+  background:rgba(250,246,240,.95);color:#3a3f4a;
+  border:1px solid rgba(212,186,152,.55);box-shadow:0 6px 18px rgba(120,85,35,.18);
 }

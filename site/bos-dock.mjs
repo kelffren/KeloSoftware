@@ -136,9 +136,14 @@ function mount() {
   mountedKey = key;
   const items = buttons.map(button => ({id:itemId(button), label:labelOf(button), button}));
   const activate = id => items.find(item => item.id === id)?.button.click();
+  // Business: los 5 destinos SIEMPRE visibles (antes Ventas/Equipo quedaban
+  // invisibles tras la rueda) e inercia corta: un arrastre normal avanza una
+  // sección y se asienta en <0,5 s, sin centro/vista desincronizados.
   wheel = mountNavigationWheel(root, {
     items, initialId:currentId(buttons), renderIcon:item=>iconFor(item.button),
-    onSelect:activate, onReselect:id=>{ if (id === 'workspaceMenu') activate(id); }
+    onSelect:activate, onReselect:id=>{ if (id === 'workspaceMenu') activate(id); },
+    sideDeg:16, hideAfter:2.7, radius:250, slotDivisor:5, minSlot:62,
+    maxVelocity:3, coastDecay:8, snapMs:230, coastMin:1.8,
   });
   // Los clics de teclado y lector de pantalla no generan eventos de puntero.
   root.addEventListener('click', event=>{
