@@ -1,0 +1,145 @@
+'use strict';
+const crypto = require('node:crypto');
+const dns = require('node:dns').promises;
+const net = require('node:net');
+
+// Presets conocidos. TikTok/Instagram/Kick no tienen URL pública fija:
+// la plataforma entrega URL+clave solo a cuentas habilitadas.
+const PRESETS = {
+  youtube:   { label: 'YouTube',   url: 'rtmp://a.rtmp.youtube.com/live2', enabled: true },
+  facebook:  { label: 'Facebook',  url: 'rtmps://live-api-s.facebook.com:443/rtmp', enabled: true },
+  tiktok:    { label: 'TikTok',    url: '', enabled: true, note: 'Pega la URL que te dé TikTok Live Center (solo cuentas con acceso RTMP).' },
+  instagram: { label: 'Instagram', url: '', enabled: true, note: 'Pega la URL que te dé Instagram Live Producer (si tu cuenta lo tiene habilitado).' },
+  otro:      { label: 'Otro RTMP', url: '', enabled: true },
+  kick:      { label: 'Kick',      url: '', enabled: false, note: 'Fase final: todavía no funcional en v1.' },
+};
+const PROFILES = {
+  horizontal:    { w: 1920, h: 1080, fps: 30, vBitrate: '4500k', aBitrate: '160k', label: 'Horizontal 1080p' },
+  horizontal720: { w: 1280, h: 720,  fps: 30, vBitrate: '2500k', aBitrate: '128k', label: 'Horizontal 720p' },
+  vertical:      { w: 1080, h: 1920, fps: 30, vBitrate: '4500k', aBitrate: '160k', label: 'Vertical 1080p' },
+  vertical720:   { w: 720,  h: 1280, fps: 30, vBitrate: '2500k', aBitrate: '128k', label: 'Vertical 720p' },
+};
+const profileMbps = (p) => (parseInt(PROFILES[p].vBitrate) + parseInt(PROFILES[p].aBitrate)) / 1000;
+
+function timingSafeEqualStr(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a ?? '')).digest();
+  const hb = crypto.createHash('sha256').update(String(b ?? '')).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+function secretKey(secret) {
+  if (!secret || String(secret).length < 16) throw new Error('STREAM_SECRET debe tener al menos 16 caracteres');
+  return crypto.createHash('sha256').update(String(secret)).digest();
+}
+function encryptKey(plain, secret) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', secretKey(secret), iv);
+  const enc = Buffer.concat([c.update(String(plain), 'utf8'), c.final()]);
+  return ['v1', iv.toString('base64'), c.getAuthTag().toString('base64'), enc.toString('base64')].join('.');
+}
+function decryptKey(stored, secret) {
+  const [v, iv, tag, enc] = String(stored).split('.');
+  if (v !== 'v1') throw new Error('formato de clave no soportado');
+  const d = crypto.createDecipheriv('aes-256-gcm', secretKey(secret), Buffer.from(iv, 'base64'));
+  d.setAuthTag(Buffer.from(tag, 'base64'));
+  return Buffer.concat([d.update(Buffer.from(enc, 'base64')), d.final()]).toString('utf8');
+}
+
+// Nunca dejar claves en logs/respuestas: redacta URLs RTMP completas y claves conocidas.
+function redact(text, knownKeys = []) {
+  let s = String(text ?? '');
+  for (const k of knownKeys) if (k && k.length >= 4) s = s.split(k).join('••••');
+  s = s.replace(/rtmps?:\/\/[^\s'"]+/gi, (m) => {
+    const i = m.lastIndexOf('/');
+    return i > 8 ? m.slice(0, i + 1) + '••••' : 'rtmp://••••';
+  });
+  return s;
+}
+const last4 = (k) => (k ? '••••' + String(k).slice(-4) : '');
+
+function isPrivateIp(ip) {
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split('.').map(Number);
+    return a === 10 || a === 127 || a === 0 || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 169 && b === 254) || a >= 224;
+  }
+  const s = ip.toLowerCase();
+  return s === '::1' || s.startsWith('fe80') || s.startsWith('fc') || s.startsWith('fd') || s === '::';
+}
+
+// Valida destino: esquema rtmp/rtmps, plataforma habilitada, sin IPs privadas
+// (salvo allowLocal explícito para pruebas). Devuelve URL normalizada sin clave.
+async function validateDestination({ platform, url }, { allowLocal = false } = {}) {
+  const preset = PRESETS[platform];
+  if (!preset) throw new Error('plataforma no válida');
+  if (!preset.enabled) throw new Error(`${preset.label} está en fase final: todavía no funcional en v1`);
+  const raw = String(url || preset.url || '').trim();
+  if (!raw) throw new Error('falta la URL RTMP que entrega la plataforma');
+  let u;
+  try { u = new URL(raw); } catch { throw new Error('URL RTMP no válida'); }
+  if (!['rtmp:', 'rtmps:'].includes(u.protocol)) throw new Error('solo se acepta rtmp:// o rtmps://');
+  if (u.username || u.password) throw new Error('no pongas credenciales dentro de la URL; usa el campo clave');
+  const host = u.hostname;
+  if (!allowLocal) {
+    if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) throw new Error('destino local bloqueado');
+    const addrs = net.isIP(host) ? [{ address: host }] : await dns.lookup(host, { all: true }).catch(() => { throw new Error('no se pudo resolver el servidor RTMP'); });
+    if (addrs.some((a) => isPrivateIp(a.address))) throw new Error('destino en red privada bloqueado');
+  }
+  return raw.replace(/\/+$/, '');
+}
+
+function joinRtmp(url, key) {
+  return String(url).replace(/\/+$/, '') + '/' + String(key).replace(/^\/+/, '');
+}
+
+// Args del maestro: codifica UNA vez. Pad sin deformar, keyframe cada 2 s.
+function masterArgs({ files, loop, profile }) {
+  const p = PROFILES[profile] || PROFILES.horizontal;
+  const args = ['-hide_banner', '-loglevel', 'info', '-re'];
+  if (loop) args.push('-stream_loop', '-1');
+  if (files.length === 1) args.push('-i', files[0]);
+  else args.push('-f', 'concat', '-safe', '0', '-i', files.concatList);
+  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
+  args.push('-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high',
+    '-b:v', p.vBitrate, '-maxrate', p.vBitrate, '-bufsize', '9000k',
+    '-g', String(p.fps * 2), '-keyint_min', String(p.fps * 2), '-sc_threshold', '0',
+    '-c:a', 'aac', '-b:a', p.aBitrate, '-ar', '44100', '-ac', '2',
+    '-f', 'mpegts', 'pipe:1');
+  return args;
+}
+// Args por destino: copia sin recodificar.
+function destArgs(fullUrl) {
+  // probesize bajo: si no, ffmpeg sondea ~5 MB antes de conectar (~9 s).
+  return ['-hide_banner', '-loglevel', 'warning', '-fflags', 'nobuffer',
+    '-probesize', '100000', '-analyzeduration', '100000',
+    '-f', 'mpegts', '-i', 'pipe:0', '-c', 'copy', '-f', 'flv', fullUrl];
+}
+
+// Medidor de fuerza: se codifica UNA vez por emisora; cada destino extra
+// gasta sobre todo subida (bitrate x destinos, con margen del 20%).
+function capacityVerdict({ speedX, profile, uploadMbps }) {
+  const mbps = profileMbps(profile);
+  const cpuOk = speedX >= 1.15;
+  const byUpload = uploadMbps > 0 ? Math.max(0, Math.floor((uploadMbps * 0.8) / mbps)) : null;
+  const maxDest = byUpload === null ? null : Math.min(byUpload, 10);
+  const lower = profile.endsWith('720') ? null : profile + '720';
+  let msg;
+  if (!cpuOk && lower) msg = `Este equipo va justo codificando en ${PROFILES[profile].label} (${speedX.toFixed(2)}x tiempo real). Baja a ${PROFILES[lower].label} y saldrá suave.`;
+  else if (byUpload === null) msg = `El equipo codifica ${PROFILES[profile].label} a ${speedX.toFixed(2)}x tiempo real: fuerza de sobra. Falta medir tu subida a internet para saber en cuántos sitios a la vez.`;
+  else if (maxDest >= 1) msg = `Tu equipo aguanta ${PROFILES[profile].label} en ${maxDest} sitio${maxDest > 1 ? 's' : ''} a la vez (subida ${uploadMbps} Mbps, cada sitio gasta ~${mbps.toFixed(1)} Mbps).` +
+    (lower && maxDest < 5 ? ` Para más sitios, baja a ${PROFILES[lower].label}: cabrían ${Math.min(10, Math.floor((uploadMbps * 0.8) / profileMbps(lower)))}.` : '');
+  else msg = `Con ${uploadMbps} Mbps de subida no cabe ni 1 sitio en ${PROFILES[profile].label} (~${mbps.toFixed(1)} Mbps). Prueba ${lower ? PROFILES[lower].label : 'un perfil más bajo'} o mejora la conexión.`;
+  return { cpuOk, speedX, profile, mbpsPerDest: Math.round(mbps * 10) / 10, maxDestinations: maxDest, recommendedProfile: cpuOk ? profile : (lower || profile), message: msg };
+}
+
+// Maestro para fuente teléfono: entra webm/mp4 de MediaRecorder por pipe.
+function phoneMasterArgs(profile) {
+  const p = PROFILES[profile] || PROFILES.horizontal;
+  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
+  return ['-hide_banner','-loglevel','info','-fflags','nobuffer','-probesize','1000000','-analyzeduration','1000000',
+    '-i','pipe:0','-vf',vf,'-c:v','libx264','-preset','veryfast','-profile:v','high',
+    '-b:v',p.vBitrate,'-maxrate',p.vBitrate,'-bufsize','9000k','-g',String(p.fps*2),
+    '-keyint_min',String(p.fps*2),'-sc_threshold','0','-c:a','aac','-b:a',p.aBitrate,
+    '-ar','44100','-ac','2','-f','mpegts','pipe:1'];
+}
+module.exports = { phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, validateDestination, joinRtmp, masterArgs, destArgs };

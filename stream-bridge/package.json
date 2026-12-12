@@ -1,0 +1,1 @@
+{"description":"KELO Stream — puente multistream: un video, varias plataformas a la vez","engines":{"node":">=22"},"name":"kelo-stream-bridge","private":true,"scripts":{"start":"node src/server.js","test":"node --test"},"version":"1.0.0"}

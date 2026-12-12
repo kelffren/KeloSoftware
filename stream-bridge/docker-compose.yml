@@ -1,0 +1,16 @@
+services:
+  kelo-stream:
+    build: .
+    container_name: kelo-stream
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      # Genera dos valores largos y distintos:  openssl rand -hex 32
+      STREAM_ADMIN_TOKEN: "${STREAM_ADMIN_TOKEN:?falta STREAM_ADMIN_TOKEN}"
+      STREAM_SECRET: "${STREAM_SECRET:?falta STREAM_SECRET}"
+      STREAM_MAX_UPLOAD_MB: "${STREAM_MAX_UPLOAD_MB:-4096}"
+    volumes:
+      - kelo-stream-data:/data
+volumes:
+  kelo-stream-data:

@@ -1,0 +1,314 @@
+'use strict';
+const http = require('node:http');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { execFile, spawn } = require('node:child_process');
+const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, validateDestination, capacityVerdict } = require('./lib');
+const { Station } = require('./engine');
+
+const PORT = Number(process.env.PORT || 8787);
+const DATA = process.env.STREAM_DATA_DIR || path.join(__dirname, '..', 'data');
+const MAX_UPLOAD = Number(process.env.STREAM_MAX_UPLOAD_MB || 4096) * 1024 * 1024;
+const ALLOW_LOCAL = process.env.STREAM_ALLOW_LOCAL === '1'; // solo pruebas locales
+const ORIGINS = ['https://kelffren.github.io', 'http://localhost:8000', 'http://127.0.0.1:8000', 'http://localhost:5500'];
+fs.mkdirSync(path.join(DATA, 'videos'), { recursive: true });
+
+// Config: variables de entorno (VPS/Docker) o generada en el primer arranque
+// (modo PC Windows: token, secreto y código de emparejamiento solos).
+const CFG_FILE = path.join(DATA, 'config.json');
+let cfg = {};
+try { cfg = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); } catch {}
+let cfgChanged = false;
+for (const [key, gen] of [['adminToken', () => crypto.randomBytes(24).toString('hex')],
+  ['secret', () => crypto.randomBytes(32).toString('hex')],
+  ['pairCode', () => String(crypto.randomInt(100000, 1000000))]]) {
+  if (!cfg[key]) { cfg[key] = gen(); cfgChanged = true; }
+}
+if (cfgChanged) fs.writeFileSync(CFG_FILE, JSON.stringify(cfg, null, 1), { mode: 0o600 });
+const ADMIN = process.env.STREAM_ADMIN_TOKEN || cfg.adminToken;
+const SECRET = process.env.STREAM_SECRET || cfg.secret;
+const PAIR_CODE = cfg.pairCode;
+
+const DB_FILE = path.join(DATA, 'db.json');
+let db = { destinations: [], stations: [], videos: [], capacity: null };
+try { db = { ...db, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch {}
+const save = () => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 1), { mode: 0o600 });
+const id = () => crypto.randomUUID().slice(0, 8);
+
+const stations = new Map();
+const ctx = {
+  dataDir: DATA, secret: SECRET,
+  getDestination: (x) => db.destinations.find((d) => d.id === x),
+  getVideo: (x) => db.videos.find((v) => v.id === x),
+};
+function stationOf(c) {
+  if (!stations.has(c.id)) stations.set(c.id, new Station(c, ctx));
+  const s = stations.get(c.id); s.cfg = c; return s;
+}
+db.stations.forEach(stationOf);
+const pubDest = (d) => ({ id: d.id, name: d.name, platform: d.platform, url: d.url, keyLast4: last4(decryptKey(d.keyEnc, SECRET)) });
+const pubStation = (c) => ({ ...c, status: stationOf(c).status() });
+
+// --- Medidor de fuerza: benchmark real de codificación ffmpeg ---
+function benchmark(profile) {
+  return new Promise((resolve) => {
+    const p = PROFILES[profile] || PROFILES.horizontal;
+    const t0 = Date.now();
+    const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error',
+      '-f', 'lavfi', '-i', `testsrc2=size=${p.w}x${p.h}:rate=${p.fps}:duration=5`,
+      '-f', 'lavfi', '-i', 'sine=frequency=440:duration=5',
+      '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', p.vBitrate, '-g', String(p.fps * 2),
+      '-c:a', 'aac', '-b:a', p.aBitrate, '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    ff.on('error', () => resolve(null));
+    ff.on('exit', (code) => resolve(code === 0 ? Math.round((5000 / (Date.now() - t0)) * 100) / 100 : null));
+  });
+}
+async function measure(profile, uploadMbps) {
+  const speedX = await benchmark(profile);
+  if (speedX === null) throw new Error('no se pudo medir: ¿está ffmpeg instalado?');
+  const verdict = capacityVerdict({ speedX, profile, uploadMbps: Number(uploadMbps) || 0 });
+  const result = { cores: os.cpus().length, ramGB: Math.round(os.totalmem() / 107374182.4) / 10,
+    uploadMbps: Number(uploadMbps) || null, measuredAt: new Date().toISOString(), ...verdict };
+  db.capacity = result; save();
+  return result;
+}
+
+function send(res, code, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(code, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) });
+  res.end(body);
+}
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let s = ''; req.on('data', (c) => { s += c; if (s.length > 1e6) req.destroy(); });
+    req.on('end', () => { try { resolve(s ? JSON.parse(s) : {}); } catch { reject(new Error('JSON no válido')); } });
+    req.on('error', reject);
+  });
+}
+function probe(file) {
+  return new Promise((resolve) => {
+    execFile('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=width,height,codec_type', '-of', 'json', file],
+      (e, out) => {
+        if (e) return resolve({});
+        try {
+          const j = JSON.parse(out);
+          const v = (j.streams || []).find((s) => s.codec_type === 'video') || {};
+          resolve({ durationSec: Math.round(Number(j.format?.duration || 0)), width: v.width || null, height: v.height || null });
+        } catch { resolve({}); }
+      });
+  });
+}
+
+const PANEL = path.join(__dirname, '..', 'public', 'index.html');
+const pairFails = new Map(); // ip -> {n, until}
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const origin = req.headers.origin;
+  if (origin && ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  }
+  if (req.method === 'OPTIONS') return res.writeHead(204).end();
+  if (url.pathname === '/health') return send(res, 200, { ok: true, service: 'kelo-stream-bridge' });
+  // El puente sirve él mismo el panel: el iPhone lo abre en la red local sin
+  // problema de contenido mixto HTTPS->HTTP.
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    try {
+      const html = fs.readFileSync(PANEL);
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': html.length });
+      return res.end(html);
+    } catch { return send(res, 500, { error: 'panel no encontrado' }); }
+  }
+  // Emparejamiento: código de 6 dígitos que se ve en la pantalla del PC.
+  if (url.pathname === '/api/pair' && req.method === 'POST') {
+    const ip = req.socket.remoteAddress || '?';
+    const f = pairFails.get(ip) || { n: 0, until: 0 };
+    if (Date.now() < f.until) return send(res, 429, { error: 'demasiados intentos; espera 5 minutos' });
+    const b = await readJson(req).catch(() => ({}));
+    if (timingSafeEqualStr(String(b.code || ''), PAIR_CODE)) { pairFails.delete(ip); return send(res, 200, { token: ADMIN }); }
+    f.n += 1; if (f.n >= 5) { f.until = Date.now() + 300000; f.n = 0; }
+    pairFails.set(ip, f);
+    return send(res, 401, { error: 'código no válido' });
+  }
+
+  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!timingSafeEqualStr(token, ADMIN)) return send(res, 401, { error: 'token no válido' });
+
+  try {
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (parts[0] !== 'api') return send(res, 404, { error: 'no encontrado' });
+    const [, resource, rid, action, sub] = parts;
+
+    if (resource === 'presets' && req.method === 'GET')
+      return send(res, 200, { presets: PRESETS, profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, v]) => [k, v.label])) });
+
+    if (resource === 'capacity') {
+      if (req.method === 'GET') return send(res, 200, { capacity: db.capacity });
+      if (req.method === 'POST') {
+        const b = await readJson(req);
+        const profile = PROFILES[b.profile] ? b.profile : 'horizontal';
+        return send(res, 200, { capacity: await measure(profile, b.uploadMbps) });
+      }
+    }
+
+    if (resource === 'destinations') {
+      if (req.method === 'GET') return send(res, 200, { destinations: db.destinations.map(pubDest) });
+      if (req.method === 'POST') {
+        const b = await readJson(req);
+        if (!b.name?.trim()) throw new Error('ponle un nombre al destino (ej. YouTube canal principal)');
+        if (!b.key?.trim()) throw new Error('falta la clave de transmisión');
+        const cleanUrl = await validateDestination(b, { allowLocal: ALLOW_LOCAL });
+        const d = { id: id(), name: b.name.trim(), platform: b.platform, url: cleanUrl, keyEnc: encryptKey(b.key.trim(), SECRET) };
+        db.destinations.push(d); save();
+        return send(res, 201, { destination: pubDest(d) });
+      }
+      if (req.method === 'DELETE' && rid) {
+        db.destinations = db.destinations.filter((d) => d.id !== rid);
+        db.stations.forEach((s) => { s.destinationIds = s.destinationIds.filter((x) => x !== rid); });
+        save(); return send(res, 200, { ok: true });
+      }
+    }
+
+    if (resource === 'videos') {
+      if (req.method === 'GET') return send(res, 200, { videos: db.videos });
+      if (req.method === 'POST' && rid === 'upload') {
+        const name = path.basename(url.searchParams.get('name') || 'video.mp4').replace(/[^\w.\- ]/g, '_');
+        if (!/\.(mp4|mov|mkv|webm|m4v)$/i.test(name)) throw new Error('formato no aceptado (mp4, mov, mkv, webm)');
+        const vid = id(); const file = `${vid}-${name}`;
+        const dest = path.join(DATA, 'videos', file);
+        let size = 0;
+        await new Promise((resolve, reject) => {
+          const ws = fs.createWriteStream(dest);
+          req.on('data', (c) => { size += c.length; if (size > MAX_UPLOAD) { ws.destroy(); fs.rmSync(dest, { force: true }); reject(new Error(`video demasiado grande (máx ${Math.round(MAX_UPLOAD / 1048576)} MB)`)); req.destroy(); } });
+          req.pipe(ws); ws.on('finish', resolve); ws.on('error', reject); req.on('error', reject);
+        });
+        const meta = await probe(dest);
+        if (!meta.durationSec) { fs.rmSync(dest, { force: true }); throw new Error('el archivo no parece un video válido'); }
+        const v = { id: vid, name, file, sizeMB: Math.round(size / 104857.6) / 10, ...meta, uploadedAt: new Date().toISOString() };
+        db.videos.push(v); save();
+        return send(res, 201, { video: v });
+      }
+      if (req.method === 'DELETE' && rid) {
+        const v = db.videos.find((x) => x.id === rid);
+        if (v) fs.rmSync(path.join(DATA, 'videos', v.file), { force: true });
+        db.videos = db.videos.filter((x) => x.id !== rid); save();
+        return send(res, 200, { ok: true });
+      }
+    }
+
+    if (resource === 'stations') {
+      if (req.method === 'GET') return send(res, 200, { stations: db.stations.map(pubStation) });
+      if (req.method === 'POST' && !rid) {
+        const b = await readJson(req);
+        const cfgS = cleanStation(b); cfgS.id = id();
+        db.stations.push(cfgS); save();
+        return send(res, 201, { station: pubStation(cfgS) });
+      }
+      const cfgS = db.stations.find((s) => s.id === rid);
+      if (!cfgS) return send(res, 404, { error: 'emisora no encontrada' });
+      const st = stationOf(cfgS);
+      if (req.method === 'PUT') {
+        if (st.state === 'en-vivo') throw new Error('detén la emisora antes de editarla');
+        Object.assign(cfgS, cleanStation(await readJson(req), cfgS)); save();
+        return send(res, 200, { station: pubStation(cfgS) });
+      }
+      if (req.method === 'DELETE') { st.stop(); stations.delete(rid); db.stations = db.stations.filter((s) => s.id !== rid); save(); return send(res, 200, { ok: true }); }
+      if (req.method === 'POST' && action === 'start') {
+        if (cfgS.source === 'telefono') throw new Error('esta emisora es de cámara del teléfono: inicia desde «Directo desde este teléfono»');
+        st.start(); return send(res, 200, { station: pubStation(cfgS) });
+      }
+      if (req.method === 'POST' && action === 'stop') { st.stop(); return send(res, 200, { station: pubStation(cfgS) }); }
+      if (req.method === 'POST' && action === 'destinations' && sub) {
+        const b = await readJson(req);
+        if (b.enabled) { if (!cfgS.destinationIds.includes(sub)) cfgS.destinationIds.push(sub); save(); st.startDest(sub); }
+        else st.stopDest(sub);
+        return send(res, 200, { station: pubStation(cfgS) });
+      }
+      if (req.method === 'GET') return send(res, 200, { station: pubStation(cfgS) });
+    }
+    return send(res, 404, { error: 'no encontrado' });
+  } catch (e) {
+    return send(res, 400, { error: e.message });
+  }
+});
+
+function cleanStation(b, prev = {}) {
+  return {
+    name: String(b.name || prev.name || 'Emisora').slice(0, 80),
+    source: b.source === 'telefono' ? 'telefono' : (prev.source || 'video'),
+    profile: PROFILES[b.profile] ? b.profile : (prev.profile || 'horizontal'),
+    loop: b.loop !== undefined ? !!b.loop : (prev.loop ?? true),
+    maxMinutes: Math.max(0, Math.min(1440, Number(b.maxMinutes ?? prev.maxMinutes ?? 0) || 0)),
+    videoIds: Array.isArray(b.videoIds) ? b.videoIds.filter((x) => ctx.getVideo(x)) : (prev.videoIds || []),
+    destinationIds: Array.isArray(b.destinationIds) ? b.destinationIds.filter((x) => ctx.getDestination(x)) : (prev.destinationIds || []),
+  };
+}
+
+// --- Teléfono como fuente: WebSocket mínimo (sin dependencias) ---
+// El panel manda cámara/micrófono con MediaRecorder; aquí se reenvía al
+// ffmpeg maestro de la emisora marcada, que reparte a los destinos.
+server.on('upgrade', (req, socket) => {
+  const url = new URL(req.url, 'http://x');
+  if (url.pathname !== '/api/phone' || !req.headers['sec-websocket-key']) return socket.destroy();
+  const accept = crypto.createHash('sha1')
+    .update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n' +
+    `Sec-WebSocket-Accept: ${accept}\r\n\r\n`);
+  let buf = Buffer.alloc(0), station = null, authed = false;
+  const sendText = (t) => {
+    const p = Buffer.from(t);
+    socket.write(Buffer.concat([Buffer.from([0x81, p.length]), p]));
+  };
+  socket.on('data', (chunk) => {
+    buf = Buffer.concat([buf, chunk]);
+    for (;;) {
+      if (buf.length < 2) return;
+      const op = buf[0] & 0x0f, masked = buf[1] & 0x80;
+      let len = buf[1] & 0x7f, off = 2;
+      if (len === 126) { if (buf.length < 4) return; len = buf.readUInt16BE(2); off = 4; }
+      else if (len === 127) { if (buf.length < 10) return; len = Number(buf.readBigUInt64BE(2)); off = 10; }
+      const maskLen = masked ? 4 : 0;
+      if (buf.length < off + maskLen + len) return;
+      let payload = buf.subarray(off + maskLen, off + maskLen + len);
+      if (masked) { const m = buf.subarray(off, off + 4); payload = Buffer.from(payload.map((b, i) => b ^ m[i % 4])); }
+      buf = buf.subarray(off + maskLen + len);
+      if (op === 8) return socket.end();
+      if (op === 9) { socket.write(Buffer.from([0x8a, 0])); continue; }
+      if (!authed) {
+        try {
+          const hello = JSON.parse(payload.toString());
+          const cfgS = db.stations.find((s) => s.id === hello.stationId && s.source === 'telefono');
+          if (!timingSafeEqualStr(String(hello.token || ''), ADMIN) || !cfgS) { sendText('{"error":"no autorizado"}'); return socket.end(); }
+          station = stationOf(cfgS);
+          station.start();
+          authed = true;
+          sendText('{"ok":true}');
+        } catch { return socket.end(); }
+        continue;
+      }
+      if (op === 2 && station) station.feedPhone(payload);
+    }
+  });
+  const bye = () => { if (station && station.state === 'en-vivo') station.stop(); };
+  socket.on('close', bye); socket.on('error', bye);
+});
+
+function lanIps() {
+  return Object.values(os.networkInterfaces()).flat()
+    .filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address);
+}
+server.listen(PORT, () => {
+  console.log('==============================================');
+  console.log('  KELO Stream — puente encendido');
+  for (const ip of lanIps()) console.log(`  En tu iPhone (mismo WiFi) abre:  http://${ip}:${PORT}`);
+  console.log(`  En esta PC:                      http://localhost:${PORT}`);
+  console.log(`  Código de emparejamiento:        ${PAIR_CODE}`);
+  console.log('  Deja esta ventana abierta mientras transmites.');
+  console.log('==============================================');
+  if (!db.capacity && process.env.STREAM_SKIP_BOOT_BENCH !== '1') measure('horizontal', 0)
+    .then((c) => console.log('Medidor de fuerza:', c.message))
+    .catch(() => {});
+});

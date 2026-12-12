@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KELO Stream — Business OS</title>
+<style>
+:root{--vino:#5b1f2a;--vino2:#7a2b3a;--bronce:#b08a4f;--marfil:#f7f2ea;--tinta:#2b2118;--ok:#1e7d46;--mal:#b3261e;--espera:#b07d10}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);
+background:linear-gradient(160deg,#fbf7f0,#f1e8da 55%,#eadfce);min-height:100vh}
+header{padding:22px 18px 6px;max-width:760px;margin:auto}
+h1{font-family:Georgia,serif;font-size:30px;margin:0;color:var(--vino);letter-spacing:.5px}
+h1 span{color:var(--bronce)} .sub{color:#6d5b49;margin:4px 0 0;font-size:14px}
+main{max-width:760px;margin:auto;padding:14px 14px 90px;display:grid;gap:16px}
+.card{background:rgba(255,253,249,.92);border:1px solid #e3d5bd;border-radius:18px;padding:18px;
+box-shadow:0 10px 30px rgba(91,31,42,.08)}
+.card h2{font-family:Georgia,serif;font-size:19px;margin:0 0 12px;color:var(--vino)}
+label{display:block;font-size:13px;font-weight:600;color:#6d5b49;margin:10px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid #d8c8ab;border-radius:12px;font-size:16px;background:#fff}
+button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.btn{background:var(--vino);color:#fff;width:100%;margin-top:14px}
+.btn:active{background:var(--vino2)} .btn.sec{background:#efe4d2;color:var(--vino)}
+.btn.grande{font-size:20px;padding:18px;border-radius:16px}
+.btn.detener{background:var(--mal)}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.vivo{background:#e2f2e7;color:var(--ok)} .pill.off{background:#eee;color:#777}
+.pill.espera{background:#fdf0d3;color:var(--espera)} .pill.mal{background:#fbe3e1;color:var(--mal)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee0cb}
+.item:first-of-type{border-top:0}.meta{font-size:13px;color:#6d5b49}
+.del{background:none;color:var(--mal);padding:6px;font-size:14px;width:auto}
+progress{width:100%;height:14px;accent-color:var(--vino)}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#d8c8ab;border-radius:99px;transition:.2s}
+.switch i:after{content:"";position:absolute;width:24px;height:24px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.switch input:checked+i{background:var(--ok)} .switch input:checked+i:after{left:25px}
+.switch input:disabled{cursor:not-allowed}.switch input:disabled+i{opacity:.45}
+.check{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--vino)}
+#msg{position:fixed;left:14px;right:14px;bottom:16px;background:var(--tinta);color:#fff;padding:14px 16px;
+border-radius:14px;display:none;z-index:9;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.logs{font-family:ui-monospace,monospace;font-size:11.5px;background:#241a12;color:#e8dcc8;border-radius:12px;
+padding:10px;max-height:130px;overflow:auto;white-space:pre-wrap}
+.nota{font-size:13px;color:#6d5b49;line-height:1.45}
+.oculto{display:none}
+</style></head><body>
+<header><h1>KELO <span>Stream</span></h1>
+<p class="sub">Sube un video y transmítelo a la vez en YouTube, Facebook, TikTok e Instagram. Tu teléfono es el control remoto; el video vive en el servidor.</p></header>
+<main>
+<section class="card" id="conexion">
+ <h2>1 · Conectar con tu servidor</h2>
+ <label>Código de emparejamiento (el de 6 dígitos que muestra tu PC)</label>
+ <input id="pairCode" inputmode="numeric" placeholder="123456">
+ <button class="btn" id="btnPair">Emparejar este teléfono</button>
+ <details style="margin-top:12px"><summary class="nota">Conexión avanzada (servidor con HTTPS)</summary>
+ <label>Dirección del puente</label>
+ <input id="bridgeUrl" placeholder="https://stream.tudominio.com" inputmode="url">
+ <label>Token de administrador</label>
+ <input id="bridgeToken" type="password" placeholder="Token del servidor">
+ <button class="btn sec" id="btnConnect">Conectar con token</button></details>
+ <p class="nota" id="connState">Sin conectar. Todo se guarda solo en este navegador.</p>
+</section>
+
+<div id="panel" class="oculto" style="display:grid;gap:16px">
+<section class="card">
+ <h2>Medidor de fuerza</h2>
+ <p class="nota" id="capMsg">Midiendo tu equipo…</p>
+ <label>Tu subida a internet en Mbps (mírala en speedtest.net, el número de «Upload»)</label>
+ <div class="row"><input id="uploadMbps" inputmode="decimal" placeholder="Ej. 20">
+ <button class="btn sec" id="btnCapacity" style="margin-top:0">Medir mi equipo</button></div>
+</section>
+
+<section class="card">
+ <h2>Directo desde este teléfono</h2>
+ <p class="nota">Tu cámara y micrófono salen por el puente a todos los destinos marcados de una emisora tipo «teléfono». Crea la emisora abajo marcando esa fuente.</p>
+ <video id="cam" autoplay muted playsinline style="width:100%;border-radius:14px;background:#241a12;display:none"></video>
+ <label>Emisora de teléfono</label><select id="phoneStation"></select>
+ <button class="btn grande" id="btnPhone">▶ Salir en vivo con mi cámara</button>
+</section>
+
+<section class="card">
+ <h2>2 · Subir video</h2>
+ <input type="file" id="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm">
+ <progress id="prog" value="0" max="100" class="oculto"></progress>
+ <button class="btn" id="btnUpload">Subir al servidor</button>
+ <p class="nota">El video se sube entero al puente antes de transmitir: Safari en iPhone no deja reproducir un video del teléfono y mandarlo en directo de forma fiable, así que esta es la vía segura.</p>
+ <div id="videos"></div>
+</section>
+
+<section class="card">
+ <h2>3 · Destinos</h2>
+ <div id="destinations"></div>
+ <label>Plataforma</label>
+ <select id="dPlatform">
+  <option value="youtube">YouTube (puedes repetir por cada canal)</option>
+  <option value="facebook">Facebook</option>
+  <option value="tiktok">TikTok</option>
+  <option value="instagram">Instagram</option>
+  <option value="otro">Otro RTMP</option>
+  <option value="kick" disabled>Kick — fase final (próximamente)</option>
+ </select>
+ <label>Nombre (ej. YouTube canal principal)</label>
+ <input id="dName" placeholder="YouTube — KELO English">
+ <label>URL del servidor RTMP</label>
+ <input id="dUrl" placeholder="rtmp://a.rtmp.youtube.com/live2">
+ <p class="nota" id="dNote"></p>
+ <label>Clave de transmisión</label>
+ <input id="dKey" type="password" placeholder="Pégala aquí; se guarda cifrada en el servidor">
+ <button class="btn" id="btnDest">Añadir destino</button>
+ <p class="nota">La clave nunca vuelve a este navegador: solo verás sus últimos 4 caracteres.</p>
+</section>
+
+<section class="card">
+ <h2>4 · Emisoras</h2>
+ <div id="stations"></div>
+ <label>Nombre de la emisora</label>
+ <input id="sName" placeholder="Emisora 1 — Historia apartamento">
+ <div class="row">
+  <div><label>Formato</label>
+   <select id="sProfile"><option value="horizontal">Horizontal 1080p (YouTube/Facebook)</option>
+   <option value="horizontal720">Horizontal 720p (equipo justo)</option>
+   <option value="vertical">Vertical 1080p (TikTok/Instagram)</option>
+   <option value="vertical720">Vertical 720p (equipo justo)</option></select></div>
+  <div><label>Duración máxima</label>
+   <select id="sMax"><option value="0">Sin límite</option>
+   <option value="715">11 h 55 min (ciclo archivo YouTube)</option>
+   <option value="60">1 hora</option><option value="180">3 horas</option></select></div>
+ </div>
+ <div class="check"><input type="checkbox" id="sLoop" checked><span>Repetir en bucle</span></div>
+ <label>Fuente</label>
+ <select id="sSource"><option value="video">Video subido al servidor</option>
+ <option value="telefono">Cámara de este teléfono</option></select>
+ <label>Videos de esta emisora</label><div id="sVideos"></div>
+ <label>Destinos (enciende los que quieras a la vez)</label><div id="sDests"></div>
+ <button class="btn" id="btnStation">Crear emisora</button>
+ <p class="nota">Un formato por emisora: para salir horizontal en YouTube y vertical en TikTok a la vez, crea dos emisoras con el mismo video.</p>
+</section>
+</div>
+<section class="card">
+ <h2>¿Tu PC está apagada?</h2>
+ <p class="nota">Sin PC ni servidor encendidos, el teléfono solo puede salir a <b>1 sitio a la vez</b> con la app de cada plataforma. El multistream necesita el puente encendido recibiendo y repartiendo. Al escalar a servidor, este modo desaparece: tu teléfono mandará su señal al servidor y saldrá a todos a la vez.</p>
+ <div class="row">
+  <button class="btn sec" onclick="location.href='youtube://'">YouTube</button>
+  <button class="btn sec" onclick="location.href='tiktok://'">TikTok</button>
+ </div><div class="row">
+  <button class="btn sec" onclick="location.href='instagram://'">Instagram</button>
+  <button class="btn sec" onclick="location.href='fb://'">Facebook</button>
+ </div>
+ <p class="nota"><b>¿Transmitir un video grabado solo desde el teléfono?</b> Sí, con estos atajos mientras no hay servidor propio:</p>
+ <p class="nota">• <b>Restream gratis</b> desde el navegador del teléfono: puente prestado, 2 canales a la vez, 720p en Studio y con marca Restream; subes/reproduces el video en Studio y sale a esos canales.<br>
+ • <b>Premiere de YouTube:</b> subes el video desde el teléfono y se estrena como si fuera directo, con chat. No es directo de verdad, pero para un video grabado cumple.<br>
+ • <b>Captura de pantalla</b> (app tipo Larix Screencaster): reproduces el video a pantalla completa y lo mandas a YouTube por RTMP. Es un truco: calidad y audio limitados en iOS.</p>
+ <p class="nota">O despierta tu PC desde el teléfono con Wake-on-LAN (guía en el README) y el puente arranca solo.</p>
+</section>
+</main>
+<div id="msg"></div>
+<script>
+const $=id=>document.getElementById(id);
+let base=localStorage.getItem('keloStreamUrl')||location.origin, token=localStorage.getItem('keloStreamToken')||'';
+let capacity=null;
+let presets={}, videos=[], destinations=[], stations=[];
+$('bridgeUrl').value=base; $('bridgeToken').value=token;
+function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',4200)}
+async function api(path,opts={}){
+  const r=await fetch(base.replace(/\/$/,'')+path,{...opts,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(opts.headers||{})}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||('Error '+r.status));
+  return j;
+}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dur=s=>s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/60)+'m '+(s%60)+'s';
+
+async function refresh(){
+  const [p,v,d,s,c]=await Promise.all([api('/api/presets'),api('/api/videos'),api('/api/destinations'),api('/api/stations'),api('/api/capacity')]);
+  capacity=c.capacity;
+  presets=p.presets; videos=v.videos; destinations=d.destinations; stations=s.stations; render();
+}
+function render(){
+  $('capMsg').textContent=capacity?capacity.message+' ('+capacity.cores+' núcleos, '+capacity.ramGB+' GB RAM)':'Pulsa «Medir mi equipo».';
+  if(capacity?.recommendedProfile && !$('sProfile').dataset.touched) $('sProfile').value=capacity.recommendedProfile;
+  $('phoneStation').innerHTML=stations.filter(x=>x.source==='telefono').map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')||'<option value="">Crea primero una emisora tipo teléfono</option>';
+  $('videos').innerHTML=videos.map(v=>`<div class="item"><div><b>${esc(v.name)}</b>
+    <div class="meta">${dur(v.durationSec||0)} · ${v.width||'?'}×${v.height||'?'} · ${v.sizeMB} MB</div></div>
+    <button class="del" onclick="delVideo('${v.id}')">Borrar</button></div>`).join('')||'<p class="nota">Todavía no hay videos en el servidor.</p>';
+  $('destinations').innerHTML=destinations.map(d=>`<div class="item"><div><b>${esc(d.name)}</b>
+    <div class="meta">${esc(presets[d.platform]?.label||d.platform)} · clave ${esc(d.keyLast4)}</div></div>
+    <button class="del" onclick="delDest('${d.id}')">Borrar</button></div>`).join('')
+    +`<div class="item" style="opacity:.55"><div><b>Kick</b><div class="meta">Fase final — todavía no funcional</div></div>
+    <span class="pill off">próximamente</span></div>`;
+  $('sVideos').innerHTML=videos.map(v=>`<div class="check"><input type="checkbox" class="sv" value="${v.id}"><span>${esc(v.name)}</span></div>`).join('')||'<p class="nota">Sube un video primero.</p>';
+  $('sDests').innerHTML=destinations.map(d=>`<div class="item"><span><b>${esc(d.name)}</b> <span class="meta">${esc(presets[d.platform]?.label||'')}</span></span>
+    <label class="switch"><input type="checkbox" class="sd" value="${d.id}" ${destinations.indexOf(d)===0?'checked':''}><i></i></label></div>`).join('')
+    +`<div class="item" style="opacity:.55"><span><b>Kick</b> <span class="meta">fase final</span></span>
+    <label class="switch"><input type="checkbox" disabled><i></i></label></div>`;
+  $('stations').innerHTML=stations.map(st=>{
+    const live=st.status.state==='en-vivo';
+    const pill={conectado:'vivo',conectando:'espera',reintentando:'espera',detenido:'off'};
+    return `<div class="card" style="margin-bottom:12px;background:#fffdf8">
+     <div class="row"><div><b style="font-size:17px">${esc(st.name)}</b>
+     <div class="meta">${st.profile==='vertical'?'Vertical 1080×1920':'Horizontal 1920×1080'}${st.loop?' · bucle':''}${st.maxMinutes?' · máx '+dur(st.maxMinutes*60):''}</div></div>
+     <span class="pill ${live?'vivo':'off'}" style="flex:none">${live?'EN VIVO · '+dur(st.status.uptimeSec):'detenida'}</span></div>
+     ${live&&st.status.bitrateKbps?`<p class="meta">Salida: ${st.status.bitrateKbps} kbps</p>`:''}
+     ${destinations.map(d=>{const ds=st.status.destinations.find(x=>x.id===d.id);
+       const on=st.destinationIds.includes(d.id)&&(ds?ds.state!=='detenido':live);
+       return `<div class="item"><span><b>${esc(d.name)}</b> ${ds?`<span class="pill ${pill[ds.state]||'off'}">${ds.state}${ds.state==='conectado'?' · '+dur(ds.uptimeSec):''}${ds.restarts?' · reintentos '+ds.restarts:''}</span>`:''}</span>
+       <label class="switch"><input type="checkbox" ${on?'checked':''} onchange="toggleDest('${st.id}','${d.id}',this.checked)"><i></i></label></div>`}).join('')}
+     <button class="btn grande ${live?'detener':''}" onclick="toggleStation('${st.id}',${live})">${live?'■ Detener emisora':'▶ Iniciar transmisión'}</button>
+     ${st.status.logs?.length?`<div class="logs" style="margin-top:10px">${esc(st.status.logs.join('\n'))}</div>`:''}
+     <button class="del" onclick="delStation('${st.id}')">Borrar emisora</button></div>`;
+  }).join('')||'<p class="nota">Crea tu primera emisora abajo.</p>';
+  syncPreset();
+}
+function syncPreset(){
+  const p=presets[$('dPlatform').value]; if(!p)return;
+  if(p.url && !$('dUrl').dataset.touched) $('dUrl').value=p.url;
+  if(!p.url && !$('dUrl').dataset.touched) $('dUrl').value='';
+  $('dNote').textContent=p.note||'';
+}
+$('dPlatform').onchange=()=>{delete $('dUrl').dataset.touched;syncPreset()};
+$('dUrl').oninput=e=>e.target.dataset.touched=1;
+
+$('btnPair').onclick=async()=>{
+  const code=$('pairCode').value.trim(); if(!code) return msg('Pon el código de 6 dígitos de tu PC.');
+  try{ const r=await fetch(location.origin+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const j=await r.json(); if(!r.ok) throw new Error(j.error);
+    base=location.origin; token=j.token; $('btnConnect').click();
+  }catch(e){msg(e.message)}
+};
+$('btnConnect').onclick=async()=>{
+  if($('bridgeUrl').value.trim()) base=$('bridgeUrl').value.trim();
+  if($('bridgeToken').value.trim()) token=$('bridgeToken').value.trim();
+  if(!base||!token) return msg('Empareja con el código de tu PC o pon dirección y token.');
+  try{ await refresh();
+    localStorage.setItem('keloStreamUrl',base); localStorage.setItem('keloStreamToken',token);
+    $('panel').classList.remove('oculto'); $('connState').textContent='Conectado ✓';
+    msg('Conectado con tu servidor ✓');
+  }catch(e){ $('connState').textContent='No se pudo conectar: '+e.message; }
+};
+$('btnUpload').onclick=()=>{
+  const f=$('file').files[0]; if(!f) return msg('Elige un video primero.');
+  const xhr=new XMLHttpRequest(); const prog=$('prog');
+  prog.classList.remove('oculto'); prog.value=0;
+  xhr.open('POST',base.replace(/\/$/,'')+'/api/videos/upload?name='+encodeURIComponent(f.name));
+  xhr.setRequestHeader('Authorization','Bearer '+token);
+  xhr.upload.onprogress=e=>{if(e.lengthComputable)prog.value=Math.round(e.loaded/e.total*100)};
+  xhr.onload=()=>{prog.classList.add('oculto');
+    if(xhr.status<300){msg('Video subido ✓');refresh()}else{try{msg(JSON.parse(xhr.responseText).error)}catch{msg('Error al subir')}}};
+  xhr.onerror=()=>{prog.classList.add('oculto');msg('Error de red al subir')};
+  xhr.send(f);
+};
+$('btnDest').onclick=async()=>{
+  try{ await api('/api/destinations',{method:'POST',body:JSON.stringify({
+    platform:$('dPlatform').value,name:$('dName').value,url:$('dUrl').value,key:$('dKey').value})});
+    $('dKey').value='';$('dName').value=''; msg('Destino añadido ✓'); refresh();
+  }catch(e){msg(e.message)}
+};
+$('btnStation').onclick=async()=>{
+  const videoIds=[...document.querySelectorAll('.sv:checked')].map(x=>x.value);
+  const destinationIds=[...document.querySelectorAll('.sd:checked')].map(x=>x.value);
+  if($('sSource').value==='video'&&!videoIds.length) return msg('Marca al menos un video.');
+  if(!destinationIds.length) return msg('Enciende al menos un destino.');
+  try{ await api('/api/stations',{method:'POST',body:JSON.stringify({
+    name:$('sName').value||'Emisora',source:$('sSource').value,profile:$('sProfile').value,loop:$('sLoop').checked,
+    maxMinutes:Number($('sMax').value),videoIds,destinationIds})});
+    $('sName').value=''; msg('Emisora creada ✓'); refresh();
+  }catch(e){msg(e.message)}
+};
+window.toggleStation=async(id,live)=>{
+  if(!live&&capacity?.maxDestinations!=null){const st=stations.find(x=>x.id===id);
+    if(st&&st.destinationIds.length>capacity.maxDestinations&&
+      !confirm('Ojo: marcaste '+st.destinationIds.length+' destinos y tu equipo/subida aguanta unos '+capacity.maxDestinations+' en este formato. Puede cortarse. ¿Iniciar igual?'))return;}
+  try{await api(`/api/stations/${id}/${live?'stop':'start'}`,{method:'POST'});refresh()}catch(e){msg(e.message)}};
+$('sProfile').onchange=e=>e.target.dataset.touched=1;
+$('btnCapacity').onclick=async()=>{msg('Midiendo tu equipo (unos segundos)…');
+  try{const j=await api('/api/capacity',{method:'POST',body:JSON.stringify({profile:$('sProfile').value,uploadMbps:Number($('uploadMbps').value)||0})});
+  capacity=j.capacity;render();msg('Medición lista ✓')}catch(e){msg(e.message)}};
+let phoneWs=null,phoneRec=null,phoneStream=null;
+$('btnPhone').onclick=async()=>{
+  if(phoneWs){phoneRec?.stop();phoneWs.close();phoneStream?.getTracks().forEach(t=>t.stop());
+    phoneWs=null;$('btnPhone').textContent='▶ Salir en vivo con mi cámara';$('cam').style.display='none';return;}
+  const sid=$('phoneStation').value; if(!sid) return msg('Crea primero una emisora tipo teléfono.');
+  try{
+    phoneStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});
+    $('cam').srcObject=phoneStream;$('cam').style.display='block';
+    phoneWs=new WebSocket(base.replace(/^http/,'ws')+'/api/phone');
+    phoneWs.onopen=()=>{phoneWs.send(JSON.stringify({token,stationId:sid}));
+      phoneRec=new MediaRecorder(phoneStream,{videoBitsPerSecond:4000000});
+      phoneRec.ondataavailable=async e=>{if(e.data.size&&phoneWs.readyState===1)phoneWs.send(await e.data.arrayBuffer())};
+      phoneRec.start(500);
+      $('btnPhone').textContent='■ Detener directo del teléfono';msg('En vivo desde tu teléfono ✓');};
+    phoneWs.onclose=()=>{if(phoneWs){phoneWs=null;$('btnPhone').textContent='▶ Salir en vivo con mi cámara'}};
+  }catch(e){msg('No se pudo abrir la cámara: '+e.message)}
+};
+window.toggleDest=async(sid,did,on)=>{try{await api(`/api/stations/${sid}/destinations/${did}`,{method:'POST',body:JSON.stringify({enabled:on})});refresh()}catch(e){msg(e.message)}};
+window.delVideo=async id=>{if(confirm('¿Borrar este video del servidor?')){await api('/api/videos/'+id,{method:'DELETE'});refresh()}};
+window.delDest=async id=>{if(confirm('¿Borrar este destino y su clave?')){await api('/api/destinations/'+id,{method:'DELETE'});refresh()}};
+window.delStation=async id=>{if(confirm('¿Borrar esta emisora?')){await api('/api/stations/'+id,{method:'DELETE'});refresh()}};
+setInterval(()=>{ if(base&&token&&!$('panel').classList.contains('oculto')) refresh().catch(()=>{}) },4000);
+if(base&&token) $('btnConnect').click();
+</script></body></html>
