@@ -57,7 +57,9 @@ function paintHead() {
   if (!screen) return;
   const tab = currentTab();
   const creating = document.body.classList.contains('k-crear') || !hasProfile();
-  const show = creating || (tab !== 'personaje' && SCREENS[tab]);
+  // Registro fiel (visual21): sin barra de orden; la placa KELO RPG es el
+  // título y la escena lleva su Volver pintado a Time Rush.
+  const show = !creating && tab !== 'personaje' && SCREENS[tab];
   document.body.classList.toggle('ko-on', Boolean(show));
   let head = screen.querySelector(':scope > .ko-head');
   if (!show) { head?.remove(); return; }

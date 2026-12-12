@@ -500,38 +500,53 @@ async function paint() {
 }
 
 function screenCrear() {
-  // CREAR PERSONAJE FIEL (2026-12-11, captura del fundador sin personaje):
-  // misma plaza de Atenas diurna de la interfaz principal, Kelffren en
-  // guardia sobre el mosaico y panel azul/oro/greca con las piezas
-  // pintadas ya generadas (placa laurel, cápsula, botón Ir, marcos de
-  // menú e iconos espadas/yunque/corona). Fuera el skyline NYC nocturno,
-  // el óvalo y los iconos dibujados por código. Flujo intacto: nombre +
-  // data-action="create" -> plaza.
+  // REGISTRO FIEL (visual21, referencia del fundador 2026-12-12): placa
+  // mármol/oro KELO RPG, escena NYC en guerra al atardecer con Kelffren en
+  // guardia vs esqueleto de capa roja, escudo PvP entre placas Equipo
+  // (león) y Clanes (corona) y panel de mármol crema. Arte generado en
+  // assets/registro; texto real HTML. Flujo intacto: nombre +
+  // data-action="create" -> plaza de Atenas. Equipo/Clanes/PvP sin
+  // personaje explican y llevan al nombre (sin callejón). «Inicia sesión»:
+  // no existe login de cuenta RPG/academia (la identidad es el token de
+  // este dispositivo; site/registro es vendedores Business OS), así que
+  // explica eso con honestidad en vez de fingir un login.
   const savedName = localStorage.getItem('kelo-pvp-name') || '';
-  const fiel = './assets/fiel/';
+  const reg = './assets/registro/';
   document.body.classList.add('k-crear');
-  screen.innerHTML = `<section class="kf-crear" aria-label="Crear tu personaje KELO en Atenas">
-    <img class="kf-bg" src="${fiel}fondo-atenas.webp" alt="" aria-hidden="true" fetchpriority="high">
-    <a class="kf-crear-back" href="../academy/time-rush/">‹ Time Rush</a>
-    <header class="kf-crear-head">
-      <h1 class="kf-crear-title">Tu personaje KELO</h1>
-      <p class="kf-crear-sub">Atenas te espera, héroe</p>
-    </header>
-    <div class="kf-crear-stage">
-      <img class="kf-crear-hero" src="${fiel}kelffren-guardia.webp"
-        alt="Kelffren en guardia sobre el mosaico de Atenas, listo para acompañarte">
-    </div>
-    <div class="kf-crear-panel">
-      <div class="kf-greca" aria-hidden="true"></div>
-      <p class="kf-crear-pitch">Aprender inglés te da poder: equipo, forja y cofres que solo se ganan jugando.</p>
-      <input class="kf-crear-input" id="heroName" maxlength="24" autocomplete="off"
-        placeholder="Nombre de tu personaje" aria-label="Nombre de tu personaje" value="${esc(savedName)}">
-      <button type="button" class="kf-crear-cta" data-action="create">Crear mi personaje</button>
-      <div class="kf-feats">
-        <div class="kf-feat"><img src="${fiel}icono-batalla.webp" alt=""><span>Equipo que se gana jugando</span></div>
-        <div class="kf-feat"><img src="${fiel}icono-forja.webp" alt=""><span>Forja y piedras</span></div>
-        <div class="kf-feat"><img src="./assets/r8/objetos/corona-5-puntas.webp" alt=""><span>Corona y clanes</span></div>
+  screen.innerHTML = `<section class="kr" aria-label="Crea tu personaje KELO RPG">
+    <div class="kr-scene">
+      <img class="kr-scene-img" src="${reg}escena-nyc-guerra.webp" alt=""
+        aria-hidden="true" fetchpriority="high">
+      <a class="kr-back" href="../academy/time-rush/" aria-label="Volver a Time Rush">
+        <img src="./assets/orden/icono-volver.webp" alt=""><span>Volver</span></a>
+      <div class="kr-placa" aria-hidden="true">
+        <img src="${reg}placa-kelo-rpg.webp" alt="">
+        <span class="kr-placa-k">K</span><span class="kr-placa-txt">KELO RPG</span>
       </div>
+    </div>
+    <div class="kr-franja">
+      <button type="button" class="kr-side" data-action="registro-info" data-info="equipo"
+        aria-label="Equipo: se gana jugando, crea tu personaje primero">
+        <img src="${reg}placa-equipo.webp" alt=""><span>Equipo</span></button>
+      <button type="button" class="kr-pvp" data-action="registro-info" data-info="pvp"
+        aria-label="PvP: se abre con tu personaje">
+        <img src="${reg}escudo-pvp.webp" alt=""><span>PvP</span></button>
+      <button type="button" class="kr-side" data-action="registro-info" data-info="clanes"
+        aria-label="Clanes: te esperan en la plaza, crea tu personaje primero">
+        <img src="${reg}placa-clanes.webp" alt=""><span>Clanes</span></button>
+    </div>
+    <div class="kr-panel">
+      <h1 class="kr-title">Crea tu personaje</h1>
+      <p class="kr-sub"><img src="${reg}libro-oro.webp" alt="">Aprende inglés jugando</p>
+      <div class="kr-field">
+        <img src="${reg}pluma-oro.webp" alt="" aria-hidden="true"><i aria-hidden="true"></i>
+        <input id="heroName" maxlength="24" autocomplete="off"
+          placeholder="Nombre de tu personaje" aria-label="Nombre de tu personaje"
+          value="${esc(savedName)}">
+      </div>
+      <button type="button" class="kr-cta" data-action="create">Crear mi personaje</button>
+      <p class="kr-login">¿Ya tienes cuenta?
+        <button type="button" data-action="registro-info" data-info="login">Inicia sesión</button></p>
     </div>
   </section>`;
 }
@@ -542,7 +557,16 @@ document.addEventListener('click', async (e) => {
   if (!btn) return;
   const action = btn.dataset.action;
   try {
-    if (action === 'create') {
+    if (action === 'registro-info') {
+      const msgs = {
+        equipo: 'Tu equipo se gana jugando: crea tu personaje y entra a la plaza.',
+        clanes: 'Los clanes te esperan en la plaza: crea tu personaje primero.',
+        pvp: 'El PvP se abre con tu personaje: pon tu nombre y créalo.',
+        login: 'Sin contraseña: tu personaje vive en este dispositivo y entra solo. ¿Teléfono nuevo? Crea tu personaje con tu nombre.',
+      };
+      toast(msgs[btn.dataset.info] || msgs.pvp);
+      document.getElementById('heroName')?.focus({ preventScroll: true });
+    } else if (action === 'create') {
       const name = document.getElementById('heroName').value.trim() || 'Jugador KELO';
       const data = await api('/rpg-api/profile', { method: 'POST', body: { name } });
       token = data.token;
