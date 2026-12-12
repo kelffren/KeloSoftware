@@ -48,6 +48,21 @@ padding:10px;max-height:130px;overflow:auto;white-space:pre-wrap}
 details.ajustes>summary{font-family:Georgia,serif;font-size:19px;color:var(--vino);cursor:pointer;padding:4px 0}
 .plat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .plat button{background:#efe4d2;color:var(--vino)} .plat button.sel{background:var(--vino);color:#fff}
+
+/* Fila interruptor+texto a ancho completo (nunca la pastilla .switch de 52px) */
+.switch-row{display:flex;gap:12px;align-items:flex-start;width:100%;cursor:pointer;margin:10px 0}
+.switch-row input{width:26px;height:26px;flex:none;margin-top:2px;accent-color:#146c2e}
+.switch-row>span{flex:1;min-width:0;overflow-wrap:break-word}
+/* Auditoría móvil ~390px: nada se monta sobre nada */
+.row>*{min-width:0}.item>*{min-width:0}
+.item span,.meta,.nota{overflow-wrap:break-word}
+input,select,button{max-width:100%}img,video{max-width:100%}
+.plat button{min-width:0;overflow-wrap:break-word}
+@media (max-width:480px){
+ .card{padding:16px}
+ .row{flex-wrap:wrap}.row>*{flex:1 1 150px}
+ .btn.salir{font-size:24px;padding:22px}
+}
 </style></head><body>
 <header><h1>KELO <span>Stream</span></h1>
 <p class="sub">Sube tus videos y sal en vivo a la vez en YouTube, Facebook, TikTok e Instagram. Se mezclan en orden aleatorio sin repetir, y puedes meter un video nuevo sin apagar el directo: ponerlo ahora, de siguiente o a la cola.</p></header>
@@ -89,6 +104,7 @@ details.ajustes>summary{font-family:Georgia,serif;font-size:19px;color:var(--vin
  <p class="nota" id="quickInfo">Sin conectar todavía: empareja tu teléfono con el QR o escribe el código de tu PC.</p>
  <button class="btn salir" id="btnQuick">▶ SALIR EN VIVO</button>
  <p class="nota" id="quickState"></p>
+ <p class="nota" id="museState"></p>
 </section>
 <details class="card ajustes" id="ajustes"><summary>⚙️ Ajustes (video, destinos, medidor…)</summary>
 <div style="display:grid;gap:16px;margin-top:14px">
@@ -342,6 +358,9 @@ async function refreshQuick(){
   try{ quick=await api('/api/quick'); }catch{ return; }
   const live=quick.station?.status.state==='en-vivo';
   const b=$('btnQuick');
+  const mu=quick.muse;
+  $('museState').textContent=!mu?'':mu.enabled===false?'🤖 Muse controlador apagado':
+    '🤖 Muse puede enviarte videos'+(mu.lastSent?' · último envío: '+mu.lastSent.nombre:' · esperando envíos')+(mu.lastError?' · ⚠️ '+mu.lastError.mensaje:'');
   if(!quick.ready){
     $('quickInfo').innerHTML=!quick.hasVideo?'Primero sube tu video en <b>Ajustes</b> (abajo).':
       'Video listo ✓. Ahora conecta tu destino en <b>Ajustes → Destinos</b>: toca YouTube o Facebook, copia tu clave y pégala. Solo la primera vez.';
