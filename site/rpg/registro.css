@@ -1,4 +1,4 @@
-/* KELO RPG · REGISTRO FIEL ronda 5 (visual25): correcciones auditor R4 (8,9) — placa moneda K ~49 anillo laurel grueso + laureles diagonales ~29x44 + chaflan corto, Empire aguja visible bajo placa (escena torre baja + bajada 12px), campo/boton bisel fino un filete sin sombra interior, Equipo +7px, libro dorado saturado, pomos bola Ø18 + corona 70x56 luminosa, panel vetas/salpicado +1. Layout R4 intacto salvo Equipo. (R4 visual24) — correcciones auditor R3 (8,7). Layout R3 intacto. (R3 visual23) — correcciones del auditor
+/* KELO RPG · REGISTRO FIEL ronda 6 (visual26): correcciones auditor R5 (8,9) — Empire a escala cuerpo ~28px + Chrysler segundo pico + escena subida 12px, placa moneda ~48 anillo laurel grueso oscuro K mayor aire>=8 laureles recogidos diagonales cuerpo +7px alto, corona clasica banda solida 5 puntas redondeadas gemas en banda 70x56, banda chaflan corto casi vertical + etiquetas Equipo/Clanes +6px, panel/banda blanco rosado veteado diagonal salpicado rojo, campo filete dorado saturado placeholder sans italica, boton oro cepillado borde oscuro, libro 3D dorado saturado 53x34 contorno oscuro. Pomos PvP sin tocar (moverlos estrecharia el escudo clavado). (R5 visual25) — correcciones auditor R4 (8,9) — placa moneda K ~49 anillo laurel grueso + laureles diagonales ~29x44 + chaflan corto, Empire aguja visible bajo placa (escena torre baja + bajada 12px), campo/boton bisel fino un filete sin sombra interior, Equipo +7px, libro dorado saturado, pomos bola Ø18 + corona 70x56 luminosa, panel vetas/salpicado +1. Layout R4 intacto salvo Equipo. (R4 visual24) — correcciones auditor R3 (8,7). Layout R3 intacto. (R3 visual23) — correcciones del auditor
    independiente R2 (8,4/10 en visual22): escudo PvP rehacer forma ancho y
    bajo ~170x125 (x110-280, punta <=y530, borde superior casi recto, PvP
    +16% mitad alta, laurel horizontal bajo letras, espadas cruzadas
@@ -20,7 +20,7 @@
 /* Escena al 112% anclada arriba: personajes a escala de referencia y el
    suelo de batalla (casco/escudo caido) baja hasta justo sobre las
    espadas; el Empire asoma bajo la placa en el centro. */
-.kr-scene-img{position:absolute;left:0;top:3.1cqw;width:100%;height:112%;
+.kr-scene-img{position:absolute;left:0;top:0;width:100%;height:112%;
   object-fit:cover;object-position:50% 0}
 .kr-back{position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top));
   z-index:7;width:32px;height:32px;padding:0;border:0;background:none;
@@ -29,13 +29,13 @@
 .kr-back:active{filter:brightness(1.15) drop-shadow(0 3px 6px rgba(20,8,0,.6))}
 .kr-placa{position:absolute;z-index:6;top:calc(2.6cqw + env(safe-area-inset-top));
   left:50%;transform:translateX(-50%);width:65.4cqw;max-width:272px;
-  height:16.4cqw;max-height:68px;
+  height:18.2cqw;max-height:74px;
   filter:drop-shadow(0 5px 10px rgba(20,8,0,.55));pointer-events:none}
 .kr-placa img{display:block;width:100%;height:100%;object-fit:fill}
-.kr-placa-k{position:absolute;left:21.6%;top:50%;transform:translate(-50%,-54%);
-  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:7.2cqw;color:#4a2c10}
-.kr-placa-txt{position:absolute;left:58.5%;top:50%;transform:translate(-50%,-54%) scaleX(.88);
-  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:8cqw;
+.kr-placa-k{position:absolute;left:20.4%;top:50%;transform:translate(-50%,-54%);
+  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:7.8cqw;color:#4a2c10}
+.kr-placa-txt{position:absolute;left:63%;top:50%;transform:translate(-50%,-54%) scaleX(.88);
+  font-family:Cinzel,Georgia,serif;font-weight:800;font-size:7.5cqw;
   letter-spacing:.01em;color:#3a2110;white-space:nowrap}
 /* Franja continua Equipo / PvP / Clanes: banda de marmol x15-375 (390)
    extremos rectos con chaflan; el escudo ancho/bajo la solapa al centro */
@@ -50,7 +50,8 @@
 .kr-side{top:-6.9cqw;width:26cqw;height:27.5cqw;z-index:2;
   display:flex;flex-direction:column;align-items:center}
 .kr-side.equipo{left:3.85cqw}
-.kr-side.equipo span{transform:translateX(1.8cqw)}
+.kr-side.equipo span{transform:translate(1.8cqw,-1.54cqw)}
+.kr-side.clanes span{transform:translateY(-1.54cqw)}
 .kr-side.clanes{right:3.85cqw}
 .kr-side img{display:block;height:auto}
 .kr-side.equipo img{width:14.6cqw;max-width:62px;height:17.2cqw;max-height:70px;object-fit:fill}
@@ -87,7 +88,8 @@
 .kr-field img{width:9.5cqw;max-width:40px;height:auto;flex:0 0 auto}
 .kr-field i{flex:0 0 auto;width:1.5px;height:52%;background:rgba(160,110,40,.75)}
 .kr-field input{flex:1 1 auto;min-width:0;height:100%;border:0;outline:none;
-  background:transparent;color:#3a2110;font-family:Georgia,serif;
+  background:transparent;color:#3a2110;
+  font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
   font-size:20px;font-weight:600}
 .kr-field input::placeholder{color:#4f3820;font-style:italic;font-weight:600;
   font-size:20px}
@@ -110,7 +112,7 @@ body.k-crear .rpg-toast{max-width:88vw;width:max-content;white-space:normal;
   bottom:calc(18px + env(safe-area-inset-bottom));z-index:80}
 /* Alturas cortas (375x667): la escena cede y todo el panel queda visible */
 @media (max-height:760px){
-  .kr-placa{width:62cqw;height:15.6cqw}
+  .kr-placa{width:62cqw;height:17.2cqw}
   .kr-placa-txt{font-size:7.6cqw}
   .kr-franja{height:18.5cqw;margin:-13.5cqw 0 -3.6cqw}
   .kr-pvp{width:43.6cqw;height:36.5cqw;top:-13.8cqw}
