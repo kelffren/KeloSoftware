@@ -1,0 +1,27 @@
+{
+  "agent": "Muse",
+  "base": "ae48fe16fe3a84836cff436b25b3c8ea8e0c1311",
+  "blockers": [],
+  "branch": "agent/muse/seo-llegar-tarde-20261212",
+  "changes": [],
+  "model": "Muse Wonder",
+  "next": "PR borrador #318 reforzado con segunda página; merge solo el fundador. Medir indexación 14 días y posición 30 días desde el merge.",
+  "paths": [
+    "site/aprende/",
+    "site/sitemap.xml",
+    "site/llms.txt"
+  ],
+  "previous": null,
+  "related": [],
+  "seq": 3,
+  "summary": "SEO cola larga laboral: pagina-leccion que responder cuando no entiendes en el trabajo (E8), respuesta-primero citable por IA; enlazada hub/blog/sitemap/llms.",
+  "task": "20261212-muse-seo-llegar-tarde-01",
+  "tests": [
+    "JSON-LD parsea",
+    "enlaces internos hub/blog/sitemap/llms verificados en el diff"
+  ],
+  "time": "2026-12-12T11:29:00Z",
+  "type": "DONE",
+  "undone": [],
+  "version": 1
+}

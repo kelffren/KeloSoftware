@@ -182,3 +182,6 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 
 ## 2026-12-12 — SEO cola larga: llegar tarde al trabajo (Muse)
 - Página-lección nueva `/aprende/como-decir-en-ingles-que-llegas-tarde-al-trabajo/` (respuesta directa, tabla 7 frases, diálogo, FAQ/schema, entidad sameAs) enlazada desde hub, blog, sitemap y llms.txt. Hipótesis E8: cola larga laboral con competencia débil posiciona antes que genéricas; medir indexación a 14 días del merge y top 20 a 30. PR borrador, merge solo el fundador. Ledger: `20261212-muse-seo-llegar-tarde-01`.
+
+## 2026-12-12 — SEO cola larga: no entiendes en el trabajo (Muse, corrida 06:29 ET)
+- Segunda página del PR #318: `/aprende/que-responder-en-ingles-cuando-no-entiendes-en-el-trabajo/` (respuesta directa, tabla 7 frases, diálogo, FAQ/schema, entidad sameAs) enlazada desde hub, blog, sitemap y llms.txt. Medición índice web 06:29 ET (proxy IA): ningún piso web prende; ni «keloacademy Instagram» devuelve lo nuestro en top 12. Hipótesis E8 igual que llegar-tarde: indexación a 14 días del merge, top 20 a 30. PR borrador, merge solo el fundador. Ledger: `20261212-muse-seo-llegar-tarde-01` evento 0003.
