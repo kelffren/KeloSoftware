@@ -7,7 +7,7 @@ export function mountSalesCoach({auth,ensureSession,root=document.getElementById
  const button=(text,fn)=>{const b=create('button',text);b.type='button';b.onclick=fn;return b};
  const open=button('✦ Guía IA · KELO',()=>{dialog.showModal();void refresh()});open.className='primary';open.style.margin='8px 0';
  root.prepend(open);
- const home=document.getElementById('homeView');if(home){const b=button('✦ Abrir guía de ventas IA',()=>open.click());b.className='office-demo-entry';b.style.cssText='display:block;width:100%;margin:12px 0';const slot=document.getElementById('homeMore');if(slot)slot.prepend(b);else home.prepend(b)}
+ const home=document.getElementById('homeView');if(home&&!home.querySelector('.kdash-guide')){const b=button('✦ Abrir guía de ventas IA',()=>open.click());b.className='kdash-guide';home.prepend(b)}
  const general=mountKeloAI({auth,api});
  const dialog=create('dialog');dialog.setAttribute('aria-label','KELO Sales Coach');dialog.style.cssText='width:min(92vw,620px);max-height:88dvh;overflow:auto;border:1px solid #d1d5db;border-radius:20px;padding:16px;box-sizing:border-box';
  const title=create('h2','KELO Sales Coach');const bar=create('div');bar.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px';bar.append(title,button('Cerrar',()=>dialog.close()));

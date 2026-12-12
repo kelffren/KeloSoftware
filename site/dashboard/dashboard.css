@@ -26,12 +26,12 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #workspace .kelo
 
 .kdash{container-type:inline-size;position:relative;width:min(100vw,calc(100dvh*608/1280));aspect-ratio:608/1280;max-height:100dvh;margin:0 auto;background:#f2e9e0;overflow:hidden;color:#16233f;font-family:'Inter',system-ui,-apple-system,sans-serif;--u:calc(100cqw/608)}
 .kdash *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-.kdash .hojas{position:absolute;top:0;left:0;width:calc(608*var(--u));height:calc(180*var(--u));object-fit:cover;object-position:50% top;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 74%,transparent 100%);mask-image:linear-gradient(180deg,#000 74%,transparent 100%)}
-.kdash .screen{position:absolute;inset:0;padding:calc((20 + var(--kd-safe-top,0))*var(--u)) calc(17*var(--u)) calc(14*var(--u));display:flex;flex-direction:column}
-.kdash button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit;transition:transform .12s ease}
+.kdash .hojas{position:absolute;top:0;left:0;width:calc(608*var(--u));height:calc(180*var(--u));object-fit:cover;object-position:50% top;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 22%,transparent 46%);mask-image:linear-gradient(180deg,#000 22%,transparent 46%)}
+.kdash .screen{position:absolute;inset:0;z-index:1;padding:calc((20 + var(--kd-safe-top,0))*var(--u)) calc(17*var(--u)) calc(14*var(--u));display:flex;flex-direction:column}
+.kdash button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit;transition:transform .12s ease;min-height:0;letter-spacing:0}
 .kdash button:active{transform:scale(.965)}
 .kdash .demo-chip{position:absolute;top:calc(4*var(--u));left:50%;transform:translateX(-50%);z-index:9;background:#162c49;color:#f5eedd;font-size:calc(13*var(--u));font-weight:700;letter-spacing:.14em;padding:calc(3*var(--u)) calc(12*var(--u));border-radius:999px}
-.kdash header{display:flex;align-items:center;justify-content:space-between;height:calc(43*var(--u));position:relative;z-index:2}
+.kdash header{display:flex;align-items:center;justify-content:space-between;height:calc(43*var(--u));min-height:0;position:relative;top:auto;padding:0;margin:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:2}
 .kdash .logo{display:flex;align-items:center;gap:calc(7*var(--u));font-weight:620;letter-spacing:.13em;font-size:calc(27*var(--u));color:#1b2340;margin-left:calc(4.5*var(--u))}
 .kdash .logo-mark{width:calc(45*var(--u));height:calc(46*var(--u));object-fit:contain}
 .kdash .head-right{display:flex;align-items:center;gap:calc(31*var(--u));margin-right:calc(6*var(--u))}
@@ -88,6 +88,7 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #workspace .kelo
 .kdash .hoy-col .num{font-family:'Fraunces',Georgia,serif;font-weight:590;font-size:calc(39*var(--u));line-height:1.1;margin-top:calc(1*var(--u));color:#0a1230;white-space:nowrap}
 .kdash .hoy-col .sub{font-size:calc(16*var(--u));line-height:1.2;color:#554c3f;margin-top:calc(3*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kdash .spark{width:calc(142*var(--u));height:calc(26*var(--u));display:block;margin-top:calc(3*var(--u))}
+.kdash .spark.is-empty{display:none}
 
 .kdash .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-top:calc(22*var(--u));padding:0 calc(7*var(--u))}
 .kdash .sec-head.equipo{margin-top:calc(19*var(--u))}
@@ -143,3 +144,39 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #workspace .kelo
 }
 
 .kdash #mensajesSub{font-size:calc(14.5*var(--u))}
+
+/* El shell global pinta header blanco, aplasta la coma de «Hola,» y
+   agranda los botones. Estas reglas ganan a #workspace h1 y a header{}.
+   La guía de ventas queda arriba y el tablero se encoge para no cortar
+   el equipo ni la navegación. */
+body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #workspace #homeView.kh{
+  display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;max-height:100dvh;
+  overflow:hidden;justify-items:center;align-content:stretch;background:#e9dcc8
+}
+body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #homeView>.kdash-guide{
+  grid-row:1;justify-self:center;align-self:end;
+  width:min(calc(100vw - 28px),calc(100% - 28px));
+  margin:max(8px,env(safe-area-inset-top,0px)) 0 6px;min-height:44px;height:auto;
+  padding:0 16px;border:0;border-radius:16px;background:#fff;color:#16233f;
+  box-shadow:0 6px 18px rgba(70,45,15,.10);
+  font:600 15px/1 'Inter',system-ui,sans-serif;letter-spacing:0;
+  display:flex;align-items:center;justify-content:center
+}
+body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #homeView>.kdash{
+  grid-row:2;align-self:center;justify-self:center;width:auto;height:100%;
+  max-height:100%;max-width:100%;aspect-ratio:608/1280;margin:0
+}
+#workspace #homeView .kdash h1{
+  font-family:'Fraunces',Georgia,serif;font-weight:630;font-size:calc(43*var(--u));
+  line-height:1.05;letter-spacing:0;font-variant-ligatures:none;
+  margin:calc(14*var(--u)) 0 0 calc(13*var(--u));color:#0a1230
+}
+#workspace #homeView .kdash h1 .hola-comma{font-family:'Inter',system-ui,sans-serif;font-weight:520;letter-spacing:0}
+#workspace #homeView .kdash h2{
+  font-family:'Fraunces',Georgia,serif;font-weight:520;font-size:calc(31*var(--u));
+  line-height:1.16;letter-spacing:0;margin:0
+}
+#workspace #homeView .kdash h3{
+  font-family:'Fraunces',Georgia,serif;font-weight:580;font-size:calc(31*var(--u));
+  line-height:1.12;letter-spacing:0;margin:0;color:#0a1230
+}

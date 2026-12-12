@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { initials, firstName, fmtMoney, nextAgenda, reservasHoy, sinResponder, pickTeam, sparkPath }
+import { initials, firstName, fmtMoney, hoyMoney, reservasLabel, nextAgenda, reservasHoy, sinResponder, pickTeam, sparkPath }
   from '../site/dashboard/dashboard.js';
 
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -19,6 +19,12 @@ test('cifra sin fuente es — honesto, nunca maqueta', () => {
   assert.equal(fmtMoney(undefined), '—');
   assert.equal(fmtMoney(1250), '$1,250');
   assert.equal(fmtMoney(0), '$0');
+  assert.equal(hoyMoney(null, 0), '$0');
+  assert.equal(hoyMoney(null, null), '—');
+  assert.equal(hoyMoney(80, 1), '$80');
+  assert.equal(reservasLabel('—', 0), 'Ninguna hoy');
+  assert.equal(reservasLabel('—', null), 'Sin próximas');
+  assert.equal(reservasLabel('En 15 min', 4), 'En 15 min');
 });
 
 test('próxima cita según kind; sin agenda no inventa 15 min', () => {

@@ -1,6 +1,6 @@
 import { enableMobile, disableMobile } from './core/reservation-reminders.js';
 import {mountApiCenter} from './core/api-center.js';
-import {mountSalesCoach} from './core/sales-coach.js';
+import {mountSalesCoach} from './core/sales-coach.js?v=home-fit-1';
 import {mountComputerPower} from './core/computer-power.js';
 import {drawHome,homeAction,demoEnabled,homeSkeleton} from './core/community-home.js';
 import { windowList } from './core/turbo-window.js';

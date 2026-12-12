@@ -24,6 +24,29 @@ export const firstName = name => String(name || '').trim().split(/\s+/).filter(B
 export const fmtMoney = n => (n === null || n === undefined || !Number.isFinite(+n))
   ? '—' : '$' + Math.round(+n).toLocaleString('en-US');
 
+/** Cifra de «Reservado hoy»: $0 cuando ya sabemos que no hay reservas,
+ *  «—» solo si la fuente no existe. Nunca una raya suelta al lado de un 0. */
+export function hoyMoney(reservado, reservas) {
+  if (reservado !== null && reservado !== undefined && Number.isFinite(+reservado)) return fmtMoney(+reservado);
+  if (reservas === 0) return fmtMoney(0);
+  return '—';
+}
+
+/** Subtítulo de Reservas. La raya vacía se lee como dato roto. */
+export function reservasLabel(nextSub, reservas) {
+  if (nextSub && nextSub !== '—') return nextSub;
+  return reservas === 0 ? 'Ninguna hoy' : 'Sin próximas';
+}
+
+function paintHello(name) {
+  const h = $('homeHello'); if (!h) return;
+  h.replaceChildren();
+  const hi = document.createElement('span'); hi.className = 'hola-hi'; hi.textContent = 'Hola';
+  const comma = document.createElement('span'); comma.className = 'hola-comma'; comma.textContent = ', ';
+  const nm = document.createElement('span'); nm.className = 'hola-name'; nm.textContent = name;
+  h.append(hi, comma, nm);
+}
+
 const KIND = { delivery: 'entrega', call: 'llamada', follow_up: 'seguimiento' };
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
@@ -167,7 +190,7 @@ function badgeReserva(diff, desde, hasta) {
 
 let prev = null;
 function render(state) {
-  $('homeHello').textContent = 'Hola, ' + (firstName(state.me) || 'Kelo');
+  paintHello(firstName(state.me) || 'Kelo');
   $('kdIniciales').textContent = initials(state.me || 'Kelo');
   const bell = $('homeAlerts'); if (bell) bell.classList.toggle('con-aviso', state.requests > 0);
   $('proximaReserva').textContent = state.next.text;
@@ -192,16 +215,18 @@ function render(state) {
   if (foto && !state.team.avatarUrl) { foto.hidden = true; const ini = $('equipoIni'); ini.hidden = false; ini.textContent = initials(state.team.name); }
   if (foto && state.team.avatarUrl) { foto.src = state.team.avatarUrl; foto.hidden = false; $('equipoIni').hidden = true; }
   $('ventasLbl').textContent = 'Reservado hoy';
-  $('ventasNum').textContent = fmtMoney(state.reservado);
+  $('ventasNum').textContent = hoyMoney(state.reservado, state.reservas);
   const spark = sparkPath(state.serie);
   $('sparkLine').setAttribute('d', spark.line);
   $('sparkArea').setAttribute('d', spark.area);
   $('sparkDot').setAttribute('cx', spark.dot[0]); $('sparkDot').setAttribute('cy', spark.dot[1]);
   $('sparkHalo').setAttribute('cx', spark.dot[0]); $('sparkHalo').setAttribute('cy', spark.dot[1]);
   $('sparkClipRect').setAttribute('width', 143);
-  document.querySelector('.kdash .spark').style.opacity = state.serie?.length ? '1' : '.25';
+  const sparkEl = document.querySelector('.kdash .spark');
+  const hasSerie = Array.isArray(state.serie) && state.serie.length > 1;
+  if (sparkEl) { sparkEl.classList.toggle('is-empty', !hasSerie); sparkEl.style.opacity = hasSerie ? '1' : ''; }
   $('reservasNum').textContent = state.reservas === null ? '—' : String(state.reservas);
-  $('reservasSub').textContent = state.next.sub;
+  $('reservasSub').textContent = reservasLabel(state.next.sub, state.reservas);
   $('mensajesNum').textContent = state.mensajes === null ? '—' : String(state.mensajes);
   $('mensajesSub').textContent = state.mensajes === null ? 'sin responder' : state.mensajes === 0 ? 'Al día' : 'sin responder';
   // Eventos reales entre polls (sin loop en producción).
@@ -263,7 +288,7 @@ function startDemo(params) {
   const avs = $('kdAvatares');
   $('avatarEntra').outerHTML = '<img id="avatarEntra" src="./dashboard/assets/avatar-v5-1.webp" alt="">';
   for (const n of [2, 3, 4]) { const im = document.createElement('img'); im.src = `./dashboard/assets/avatar-v5-${n}.webp`; im.alt = ''; avs.append(im); }
-  $('homeHello').textContent = 'Hola, Kelo'; $('kdIniciales').textContent = 'KD';
+  paintHello('Kelo'); $('kdIniciales').textContent = 'KD';
   $('homeAlerts').classList.add('con-aviso');
   $('proximaReserva').textContent = 'Tu próxima reserva es en 15 min';
   document.querySelector('.enlinea .dot').classList.remove('gris');
@@ -275,6 +300,7 @@ function startDemo(params) {
   $('ventaBadge').querySelector('b').textContent = '+$150';
   $('sparkLine').setAttribute('d', 'M2,20 C14,20 22,10 36,10 C50,10 56,18 70,17 C84,16 92,9 107,8 C118,7 128,4 137,2.5');
   $('sparkArea').setAttribute('d', 'M2,20 C14,20 22,10 36,10 C50,10 56,18 70,17 C84,16 92,9 107,8 C118,7 128,4 137,2.5 L137,26 L2,26 Z');
+  document.querySelector('.kdash .spark').classList.remove('is-empty');
   document.querySelector('.kdash .spark').style.opacity = '1';
   const T = { enLinea: .83, conversacion: 2.83, audioOficina: 2.87, venta: 5.70, conteoInicio: 6.03, conteo: .67, ventaFin: 9.43 };
   function setState(t) {
