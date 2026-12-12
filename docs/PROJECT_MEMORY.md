@@ -185,3 +185,6 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 
 ## 2026-12-12 — SEO cola larga: no entiendes en el trabajo (Muse, corrida 06:29 ET)
 - Segunda página del PR #318: `/aprende/que-responder-en-ingles-cuando-no-entiendes-en-el-trabajo/` (respuesta directa, tabla 7 frases, diálogo, FAQ/schema, entidad sameAs) enlazada desde hub, blog, sitemap y llms.txt. Medición índice web 06:29 ET (proxy IA): ningún piso web prende; ni «keloacademy Instagram» devuelve lo nuestro en top 12. Hipótesis E8 igual que llegar-tarde: indexación a 14 días del merge, top 20 a 30. PR borrador, merge solo el fundador. Ledger: `20261212-muse-seo-llegar-tarde-01` evento 0003.
+
+## 2026-12-12 — SEO cola larga: entrevista de trabajo (Muse, corrida 09:29 ET)
+- Tercera página del PR #318: `/aprende/que-decir-en-ingles-en-una-entrevista-de-trabajo/` (respuesta directa, tabla 7 frases, diálogo, FAQ/schema, entidad sameAs) enlazada desde hub, blog, sitemap y llms.txt. Medición índice web 09:29 ET (proxy IA): ningún piso web prende; ni «kelffren inglés KELO Academy» devuelve lo nuestro en top 5. Hipótesis E8 igual que llegar-tarde: indexación a 14 días del merge, top 20 a 30. PR borrador, merge solo el fundador. Ledger: `20261212-muse-seo-llegar-tarde-01` evento 0004.
