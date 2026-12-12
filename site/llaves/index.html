@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KELO · Llaves de acceso</title>
+<link rel="stylesheet" href="llaves.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <img src="assets/kelffren.png" alt="Kelffren">
+    <div>
+      <h1>Llaves KELO</h1>
+      <p>Sistema de Facturación No Forzoso</p>
+    </div>
+    <div id="gold" title="Tu oro">🪙 <b id="goldN">0</b></div>
+  </header>
+
+  <div id="countdown" hidden>
+    <span>🔥 Tu llave se está quemando</span>
+    <b id="countdownN">5:00</b>
+    <small>O juegas o la pierdes. No se pausa.</small>
+  </div>
+
+  <section id="accessCard">
+    <div id="accessState"></div>
+    <div id="progressWrap">
+      <div id="progressLabel"></div>
+      <div class="bar"><div id="progressFill"></div></div>
+      <small id="progressHint"></small>
+    </div>
+    <div class="row">
+      <a id="fightBtn" class="primary" href="../academy/time-rush/">⚔️ Ir a pelear</a>
+      <button id="paywallBtn">Ver opciones</button>
+    </div>
+    <small class="muted">Pelear suma minutos de calidad hacia tu próxima llave ganada.</small>
+  </section>
+
+  <nav id="tabs">
+    <button data-tab="inventario" class="on">Mis llaves</button>
+    <button data-tab="tienda">Tienda</button>
+    <button data-tab="ayuda">Cómo funciona</button>
+  </nav>
+
+  <section id="tab-inventario" class="tab"></section>
+  <section id="tab-tienda" class="tab" hidden></section>
+  <section id="tab-ayuda" class="tab" hidden>
+    <h2>Nadie te obliga a pagar</h2>
+    <p><b>1. Gánala jugando.</b> Cada día entras 5 minutos gratis en modo trabajo.
+       Peleando y acertando llenas la barra y ganas una llave de 5 minutos para
+       abrir la app completa. Usar llaves encarece la siguiente: al principio
+       juegas casi a diario, después acumulas días… o pagas.</p>
+    <p><b>2. Cómprala con oro.</b> El oro que ganas aprendiendo se quema al
+       acuñar la llave. Esa llave sí se puede regalar a un amigo o a tu clan.</p>
+    <p><b>3. Cómprala desde $1.</b> Sin suscripción y sin renovación automática:
+       pagas tu rato y ya.</p>
+    <p><b>Presión interna:</b> al activar una llave el reloj corre en tiempo
+       real y no se pausa. O juegas o la pierdes. Por eso te avisamos antes
+       de activarla, y solo corre una a la vez.</p>
+    <p><b>La suscripción ($30/mes)</b> solo quita la ración: sin reloj, sin
+       barra, app completa siempre. Cancelas en un clic.</p>
+  </section>
+</main>
+
+<div id="modal" hidden><div id="modalCard"></div></div>
+<div id="toast" hidden></div>
+<script type="module" src="llaves.mjs"></script>
+</body>
+</html>
