@@ -29,10 +29,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
 }[c]));
 const ABILITIES = {
-  breaker: { icon: '🛡', name: 'Escudo', cls: 'shield' },
-  heal: { icon: '❤️', name: 'Curar', cls: 'heal' },
-  heavy: { icon: '💥', name: 'Crítico', cls: 'crit' },
-  berserker: { icon: '🩸', name: 'Berserker', cls: 'berserker' },
+  breaker: { icon: '🛡', name: 'Escudo', cls: 'shield', god: 'ATENEA', img: './arena/atenea.jpg', sym: './arena/sym-breaker.jpg', cdMax: 3 },
+  heal: { icon: '❤️', name: 'Curar', cls: 'heal', god: 'AFRODITA', img: './arena/afrodita.jpg', sym: './arena/sym-heal.jpg', cdMax: 2 },
+  heavy: { icon: '💥', name: 'Crítico', cls: 'crit', god: 'ZEUS', img: './arena/zeus.jpg', sym: './arena/sym-heavy.jpg', cdMax: 3 },
+  berserker: { icon: '🩸', name: 'Berserker', cls: 'berserker', god: 'ARES', img: './arena/ares.jpg', sym: './arena/sym-berserker.jpg', cdMax: 3 },
 };
 
 export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale = 1, fusion = false, onState = null, startRound = null, mode = 'rounds' } = {}) {
@@ -360,10 +360,59 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       ahora: !!event.ahora, type: event.type };
     setTimeout(() => { ghostHp = match.battle.rival.hp; paintHud(); }, 550);
   }
+
+  // --- Efectos que EXPLICAN (fundador 15:03): cada luz viaja de donde
+  // nació a donde actúa. Nada decorativo sin significado. ---
+  let dischargeUntil = 0; let dischargeFrom = 0; let dischargeDur = 0;
+  function fxFly(fromEl, toEl, cls, label = '') {
+    const game = root.querySelector('.bk-game');
+    if (!game || !fromEl || !toEl) return;
+    const g = game.getBoundingClientRect();
+    const a = fromEl.getBoundingClientRect(); const b = toEl.getBoundingClientRect();
+    const el = document.createElement('span');
+    el.className = `ag-fx ${cls}`; el.textContent = label; el.setAttribute('aria-hidden', 'true');
+    el.style.left = `${a.left + a.width / 2 - g.left}px`;
+    el.style.top = `${a.top + a.height / 2 - g.top}px`;
+    game.appendChild(el);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+    const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    el.animate([
+      { transform: 'translate(-50%,-50%) scale(.7)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx * .55}px), calc(-50% + ${dy * .55 - 34}px)) scale(1.15)`, opacity: 1, offset: .55 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.55)`, opacity: .9 },
+    ], { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)' }).onfinish = () => el.remove();
+    setTimeout(() => el.remove(), 700);
+  }
+  function fxStage(cls, label = '') {
+    const stage = document.querySelector('[data-stage]');
+    if (!stage) return;
+    const el = document.createElement('span');
+    el.className = `ag-fx-stage ${cls}`; el.textContent = label; el.setAttribute('aria-hidden', 'true');
+    stage.appendChild(el); setTimeout(() => el.remove(), 950);
+  }
+  function fxHit(ev) {
+    const board = root.querySelector('[data-bk-board]');
+    const chargeBtn = root.querySelector('[data-bk-stance="charge"]');
+    const rivalHp = document.querySelector('[data-fusion-rivalhp]');
+    const myHp = document.querySelector('[data-fusion-myhp]');
+    if (ev.impulsoGained) fxFly(board, chargeBtn, 'ag-fx-orb', '⚡');
+    if (ev.impulsoSpent) {
+      // La carga se suelta DESPACIO: el anillo se vacía mientras la
+      // lanza viaja al rival; duración según carga gastada.
+      dischargeDur = 600 + ev.impulsoSpent * 60;
+      dischargeFrom = ev.impulsoSpent / LOGIC.impulsoMax * 100;
+      dischargeUntil = Date.now() + dischargeDur;
+      fxFly(chargeBtn, rivalHp, 'ag-fx-spear', '➤');
+    }
+    if (ev.type === 'heavy') fxStage('ag-fx-bolt', '⚡'); // Zeus: rayo del cielo
+    if (ev.type === 'breaker') fxStage('ag-fx-shield', '🛡'); // Atenea delante
+    if (ev.healed > 0) { fxFly(board, myHp, 'ag-fx-heart', '❤️'); fxFly(board, myHp, 'ag-fx-healnum', `+${ev.healed}`); }
+    if (ev.type === 'berserker') fxStage('ag-fx-ares', '🩸');
+  }
   function hit(opts) {
     const ev = berserkerHit(match, { ...opts, now: Date.now() });
     if (!ev) return null;
-    feelImpact(ev);
+    feelImpact(ev); fxHit(ev);
     if (ev.interrupted) stopChargeTone();
     explain = ev.ahora
       ? `⚡ ¡CONTRAATAQUE! −${ev.damage} y +${ev.impulsoGained} Impulso`
@@ -396,6 +445,11 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       ? `✖ Fallaste y perdiste ${ev.impulsoLost} Impulso acumulado…`
       : ev?.chargeHastened
         ? '✖ Fallaste y su golpe viene más rápido…' : '✖ Fallo. Sigue, rápido.';
+    if (ev?.impulsoLost) { // la barra se agrieta y se apaga de una vez
+      const cb = root.querySelector('[data-bk-stance="charge"]');
+      if (cb) { cb.style.transition = 'none'; cb.style.setProperty('--carga', '0');
+        cb.classList.add('ag-break'); setTimeout(() => cb.classList.remove('ag-break'), 650); }
+    }
     try { navigator.vibrate?.([20, 40, 20]); } catch {}
     root.querySelector('.bk-game')?.classList.add('bk-shake1');
     setTimeout(() => root.querySelector('.bk-game')?.classList.remove('bk-shake1'), 300);
@@ -420,12 +474,32 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
   }
 
   // --- HUD limpio ---------------------------------------------------------------
-  function cdRow(cooldowns, label) {
-    return `<span class="bk-cdlabel">${label}</span>` + ABILITY_ORDER.map((t) => {
-      const ab = ABILITIES[t]; const left = cooldowns[t] ?? 0;
-      return `<span class="bk-cd${left === 0 ? ' bk-cd-ready' : ''}" title="${ab.name}">`
-        + `${ab.icon}<small>${left === 0 ? 'lista' : '●'.repeat(left)}</small></span>`;
+  const cdPrevReady = { mine: new Set(ABILITY_ORDER), rival: new Set(ABILITY_ORDER) };
+  // Tarjetas de dioses (referencia del fundador): gema AZUL arriba-izquierda
+  // = tu estado, gema ROJA arriba-derecha = estado rival. Gema llena y
+  // brillante = lista; apagada/parcial rellenándose por aciertos = cooldown.
+  function gemHtml(side, left, cdMax, justReady) {
+    const ready = left === 0;
+    const pct = ready ? 100 : Math.round((1 - left / cdMax) * 100);
+    return `<i class="ag-gem ${side}${ready ? ' is-ready' : ' is-cooldown'}${justReady ? ' just-ready' : ''}"`
+      + ` style="--gem:${pct}%" aria-hidden="true"></i>`;
+  }
+  function godCards(mineCd, rivalCd) {
+    const cards = ABILITY_ORDER.map((t) => {
+      const ab = ABILITIES[t];
+      const myLeft = mineCd[t] ?? 0; const rivLeft = rivalCd[t] ?? 0;
+      const myReady = myLeft === 0; const rivReady = rivLeft === 0;
+      const myJust = myReady && !cdPrevReady.mine.has(t);
+      const rivJust = rivReady && !cdPrevReady.rival.has(t);
+      if (myReady) cdPrevReady.mine.add(t); else cdPrevReady.mine.delete(t);
+      if (rivReady) cdPrevReady.rival.add(t); else cdPrevReady.rival.delete(t);
+      return `<span class="bk-cd${myReady ? ' bk-cd-ready' : ' is-cooldown'}" data-cd="${t}"`
+        + ` title="${ab.god} · ${ab.name}: tú ${myReady ? 'lista' : `en cooldown (${myLeft})`}, rival ${rivReady ? 'lista' : `en cooldown (${rivLeft})`}">`
+        + gemHtml('mine', myLeft, ab.cdMax, myJust) + gemHtml('rival', rivLeft, ab.cdMax, rivJust)
+        + `<img src="${ab.img}" alt="" aria-hidden="true"><span class="ag-god">${ab.god}</span></span>`;
     }).join('');
+    return `<span class="ag-legend"><b class="ag-legend-mine">AZUL TÚ</b> · <b class="ag-legend-rival">ROJO RIVAL</b></span>`
+      + `<span class="ag-gods">${cards}</span>`;
   }
   function paintHud() {
     const v = strategyView(match.battle, Date.now());
@@ -496,11 +570,9 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
             : v.rival.guard > 0 ? 'CUBIERTO' : '');
       updateChargeTone(p, charging);
     }
-    const rivalCd = root.querySelector('[data-bk-rival-cooldowns]');
-    if (rivalCd) rivalCd.innerHTML = cdRow(v.rivalCooldowns, 'Rival');
     const cd = root.querySelector('[data-bk-cooldowns]');
-    if (cd) cd.innerHTML = cdRow(match.cooldowns, 'Tú');
-    set('[data-bk-explain]', explain);
+    if (cd) cd.innerHTML = godCards(match.cooldowns, v.rivalCooldowns);
+    set('[data-bk-explain]', explain.replace(/^[^A-Za-zÁÉÍÓÚÜÑ¡¿]+/u, ''));
     // 🩸 Botón MODO BERSERKER: activo con cuenta atrás, cooldown con
     // relleno, desactivado en el asalto final (ambos ya ×2 forzado).
     const bkBtn = root.querySelector('[data-bk-berserk-btn]');
@@ -512,10 +584,10 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       bkBtn.classList.toggle('is-cooldown', !active && cdLeft > 0 && !final);
       const label = bkBtn.querySelector('[data-bk-berserk-label]');
       if (label) label.textContent = final
-        ? '🩸 ASALTO FINAL · AMBOS ×2'
-        : active ? `🩸 ¡MODO BERSERKER! Pegas ×2 · recibes ×2 — ${Math.ceil(b.playerLeftMs / 1000)}…`
-        : cdLeft > 0 ? `🩸 MODO BERSERKER · vuelve en ${Math.ceil(cdLeft / 1000)} s`
-        : '🩸 MODO BERSERKER · pegas ×2, recibes ×2 (6 s)';
+        ? 'ASALTO FINAL · AMBOS ×2'
+        : active ? `¡MODO BERSERKER! Pegas ×2 · recibes ×2 — ${Math.ceil(b.playerLeftMs / 1000)}…`
+        : cdLeft > 0 ? `MODO BERSERKER · vuelve en ${Math.ceil(cdLeft / 1000)} s`
+        : 'MODO BERSERKER · pegas ×2, recibes ×2 (6 s)';
       const fill = bkBtn.querySelector('[data-bk-berserk-fill]');
       if (fill) {
         const pct = active ? b.playerLeftMs / 6000 * 100
@@ -525,8 +597,32 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
     }
     // ⚡ Impulso + postura + ventana ¡AHORA! (combate lógico).
     const pips = root.querySelector('[data-bk-pips]');
-    if (pips) pips.textContent = '⚡'.repeat(match.impulso)
-      + '·'.repeat(LOGIC.impulsoMax - match.impulso);
+    if (pips) pips.innerHTML = Array.from({ length: LOGIC.impulsoMax },
+      (_, i) => `<i class="${i < match.impulso ? 'on' : ''}"></i>`).join('');
+    const fw = root.querySelector('[data-bk-fuerza-warn]');
+    if (fw) fw.hidden = match.impulso === 0;
+    const chargeBtn = root.querySelector('[data-bk-stance="charge"]');
+    if (chargeBtn && Date.now() < dischargeUntil) {
+      // El tablero se re-pinta tras el golpe: la descarga se reanuda en
+      // el botón nuevo desde donde iba, hasta vaciarse despacio.
+      if (chargeBtn.dataset.dischargingUntil !== String(dischargeUntil)) {
+        chargeBtn.dataset.dischargingUntil = String(dischargeUntil);
+        const remaining = dischargeUntil - Date.now();
+        chargeBtn.classList.add('is-discharging');
+        chargeBtn.style.transition = 'none';
+        chargeBtn.style.setProperty('--carga',
+          String(dischargeFrom * remaining / dischargeDur));
+        void chargeBtn.offsetWidth;
+        chargeBtn.style.transition = `--carga ${remaining}ms linear`;
+        chargeBtn.style.setProperty('--carga', '0');
+        setTimeout(() => chargeBtn.classList.remove('is-discharging'), remaining + 60);
+      }
+    } else if (chargeBtn) {
+      chargeBtn.style.transition = '--carga .45s ease-out';
+      chargeBtn.style.setProperty('--carga', String(match.impulso / LOGIC.impulsoMax * 100));
+      chargeBtn.classList.toggle('is-full', match.impulso >= LOGIC.impulsoMax);
+      chargeBtn.classList.toggle('is-armed', match.stance === 'cash' && match.impulso > 0);
+    }
     root.querySelectorAll('[data-bk-stance]').forEach((b) => {
       const on = b.dataset.bkStance === match.stance;
       b.classList.toggle('is-on', on);
@@ -587,7 +683,7 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       return `<button type="button" class="bk-card${ab ? ` bk-ability-${ab.cls}` : ''}${selected?.uid === c.uid ? ' bk-selected' : ''}"
         data-uid="${esc(c.uid)}" data-pair="${esc(c.pair)}"${ab ? ` data-type="${c.type}"` : ''} data-lang="${c.lang}"
         aria-label="${esc(c.text)}${ab ? ` · habilidad ${ab.name}` : ''}">
-        ${ab ? `<span class="bk-mark" aria-hidden="true">${ab.icon}</span>` : ''}${esc(c.text)}
+        ${ab ? `<span class="bk-mark" aria-hidden="true"><img src="${ab.sym}" alt=""></span>` : ''}${esc(c.text)}
       </button>`;
     }).join('')}</div>`;
   }
@@ -749,7 +845,6 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
           <b class="bk-damage" data-bk-damage aria-hidden="true"></b>
         </div>
       </div>`}
-      <div class="bk-cooldowns" data-bk-rival-cooldowns aria-label="Habilidades del rival"></div>
       <p class="bk-banner" data-bk-banner role="status"></p>
       <div class="bk-window" data-bk-window hidden aria-label="Tiempo para activar la habilidad">
         <span aria-hidden="true">⏱</span><div class="bk-windowbar"><i data-bk-windowbar></i></div>
@@ -757,19 +852,19 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
       <div class="bk-board" data-bk-board>${match.finished ? resultHtml() : boardHtml()}</div>
       ${match.finished ? '' : `<div class="bk-stance" role="group"
         aria-label="Tu decisión en cada acierto: cobrar el Impulso o cargar">
-        <span class="bk-pips" data-bk-pips aria-label="Impulso acumulado"></span>
+        <span class="bk-fuerza">TU FUERZA <span class="bk-pips" data-bk-pips aria-label="Fuerza acumulada"></span><span class="bk-fuerza-warn" data-bk-fuerza-warn hidden>Si fallas, pierdes tu fuerza</span></span>
         <button type="button" class="bk-stance-btn" data-bk-stance="cash"
-          aria-label="Cobrar: golpe completo y gastas tu Impulso en daño">👊 COBRAR</button>
+          aria-label="Golpe fuerte: usa tu fuerza guardada"><img class="ag-btn-ico" src="./arena/fist.jpg" alt="" aria-hidden="true"><span class="ag-btn-txt"><b>GOLPE FUERTE</b><small>usa tu fuerza guardada</small></span></button>
         <button type="button" class="bk-stance-btn" data-bk-stance="charge"
-          aria-label="Cargar: golpe flojo pero ganas Impulso; si fallas lo pierdes todo">⚡ CARGAR</button>
+          aria-label="Cargar fuerza: golpe débil, ganas +1; si fallas la pierdes"><img class="ag-btn-ico" src="./arena/bolt.jpg" alt="" aria-hidden="true"><span class="ag-btn-txt"><b>CARGAR FUERZA</b><small>golpe débil · ganas +1</small></span></button>
         <b class="bk-ahora" data-bk-ahora hidden>⚡ ¡AHORA! ¡CONTRAATACA!</b>
       </div>
       <button type="button" class="bk-berserk-btn" data-bk-berserk-btn
         aria-label="Modo Berserker: 6 segundos pegando el doble y recibiendo el doble">
-        <i data-bk-berserk-fill></i><span data-bk-berserk-label>🩸 MODO BERSERKER</span>
+        <i data-bk-berserk-fill></i><img class="ag-drop" src="./arena/drop.jpg" alt="" aria-hidden="true"><span data-bk-berserk-label>MODO BERSERKER</span>
       </button>`}
-      <div class="bk-cooldowns" data-bk-cooldowns aria-label="Tus habilidades"></div>
-      <p class="bk-explain" data-bk-explain role="status"></p>
+      <div class="bk-cooldowns" data-bk-cooldowns aria-label="Habilidades: gema azul tú, gema roja rival"></div>
+      <p class="bk-explain" role="status"><span class="ag-glove" aria-hidden="true">🥊</span><span data-bk-explain></span></p>
     </div>`;
     bind();
     paintHud();
@@ -1041,8 +1136,8 @@ export function mountBerserker(root, { corpus, isSoundEnabled, onExit, timeScale
         setStance(match, b.dataset.bkStance);
         speak(b.dataset.bkStance === 'charge' ? 'Charge' : 'Strike', 'en');
         explain = b.dataset.bkStance === 'charge'
-          ? '⚡ CARGAR: golpe flojo, +1 Impulso por acierto. Si fallas, lo pierdes todo'
-          : '👊 COBRAR: golpe completo y tu Impulso se vuelve daño';
+          ? '⚡ CARGAR FUERZA: golpe débil, +1 de fuerza por acierto. Si fallas, la pierdes'
+          : '👊 GOLPE FUERTE: usa tu fuerza guardada en daño';
         paintHud();
       }));
     root.querySelector('[data-bk-berserk-btn]')?.addEventListener('click', () => {

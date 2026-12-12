@@ -2756,22 +2756,21 @@ function screenBerserker(mode = 'rounds') {
   // FUSIÓN (fundador 09:02): el Modo Berserker vive DENTRO de la pantalla
   // del duelo que ya le gusta — ring con personajes, nombres, vida,
   // reloj y reacciones — y los asaltos rotan donde iban las opciones.
-  show(`<div class="pvp-card pvp-battlecard" data-fusion-card>
-    <p class="pvp-practicebadge">🤖 PRÁCTICA · ${mode === 'pairs' ? '♾️ TIME RUSH · PAREJAS INFINITAS' : '🩸 MODO BERSERKER · 6 ROUNDS'}</p>
+  show(`<div class="pvp-card pvp-battlecard arena-griega" data-fusion-card>
     <div class="pvp-stage pvp-fusion-stage" data-stage></div>
-    <div class="pvp-fusion-names"><span>🥊 ${esc(myName)}</span>
-      <span data-fusion-clock class="pvp-fusion-clock">${mode === 'pairs' ? '60 · ♾️ Parejas infinitas' : '20 · ♾️ Parejas'}</span>
-      <span>😤 La Vecina</span></div>
+    <div class="pvp-fusion-names"><span class="ag-plate">${esc(myName).toUpperCase()}</span>
+      <span class="ag-center"><b data-fusion-clock class="pvp-fusion-clock">${mode === 'pairs' ? '60' : '20'}</b><span class="ag-round" data-fusion-round>${mode === 'pairs' ? 'PAREJAS INFINITAS' : 'PAREJAS'}</span></span>
+      <span class="ag-plate rival">LA VECINA</span></div>
     <div class="pvp-fusion-hud">
       <div class="pvp-hp" aria-hidden="true">
-        <span class="pvp-hp-num" data-fusion-myhp>❤️ 1000</span>
-        <div class="pvp-beam"><i class="pvp-beam-flow me" data-fusion-mybeam></i>
+        <span class="pvp-hp-num"><img class="ag-heart" src="./arena/heart.jpg" alt="" aria-hidden="true"><b data-fusion-myhp>1000</b></span>
+        <div class="pvp-beam" data-fusion-beam><i class="pvp-beam-flow me" data-fusion-mybeam></i>
           <i class="pvp-beam-flow rival" data-fusion-rivalbeam></i>
-          <i class="pvp-beam-core">✦</i></div>
-        <span class="pvp-hp-num" data-fusion-rivalhp>1000 ❤️</span>
+          <i class="pvp-beam-core" data-fusion-core>✦</i></div>
+        <span class="pvp-hp-num"><b data-fusion-rivalhp>1000</b><img class="ag-heart" src="./arena/heart.jpg" alt="" aria-hidden="true"></span>
       </div>
       <div class="pvp-fusion-charge" data-fusion-charge>
-        <span data-fusion-charge-icon>👊</span>
+        <img class="ag-cubierto-ico" src="./arena/sym-breaker.jpg" alt="" aria-hidden="true">
         <div class="track"><i data-fusion-chargebar></i></div>
         <b data-fusion-charge-state></b>
       </div>
@@ -2792,21 +2791,27 @@ function screenBerserker(mode = 'rounds') {
     const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
     const width = (sel, pct) => { const el = $(sel);
       if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`; };
-    set('[data-fusion-myhp]', `❤️ ${st.playerHp}`);
-    set('[data-fusion-rivalhp]', `${st.rivalHp} ❤️`);
+    set('[data-fusion-myhp]', String(st.playerHp));
+    set('[data-fusion-rivalhp]', String(st.rivalHp));
     const total = Math.max(1, st.playerHp + st.rivalHp);
-    width('[data-fusion-mybeam]', st.playerHp / total * 100);
-    width('[data-fusion-rivalbeam]', st.rivalHp / total * 100);
-    set('[data-fusion-clock]',
-      `${Math.ceil(st.clockLeftMs / 1000)} · ${st.roundName}`);
+    // Barra de quién va ganando: cada color ocupa su parte proporcional
+    // de la vida total y la estrella marca la frontera exacta (a
+    // 1000/1000, centro exacto). La muesca central fija deja ver el
+    // desplazamiento de un vistazo.
+    const share = st.playerHp / total * 100;
+    width('[data-fusion-mybeam]', share);
+    width('[data-fusion-rivalbeam]', 100 - share);
+    const beam = $('[data-fusion-beam]'); const core = $('[data-fusion-core]');
+    if (core) core.style.left = `${share}%`;
+    if (beam) beam.dataset.lead = st.playerHp > st.rivalHp ? 'me'
+      : st.rivalHp > st.playerHp ? 'rival' : 'tie';
+    set('[data-fusion-clock]', String(Math.ceil(st.clockLeftMs / 1000)));
+    set('[data-fusion-round]', st.roundName.replace(/^[\S]+\s/, '').toUpperCase());
     const charging = st.rivalState === 'charging' && !st.finished;
     width('[data-fusion-chargebar]', (charging ? st.chargeProgress : 0) * 100);
     const bar = $('[data-fusion-chargebar]');
     if (bar) bar.style.background =
       `hsl(${Math.round(48 - st.chargeProgress * 48)} 95% 48%)`;
-    set('[data-fusion-charge-icon]', charging
-      ? (st.chargeKind === 'berserker' ? '🩸' : '💥')
-      : st.rivalState === 'exposed' ? '😵' : st.rivalGuard > 0 ? '🛡' : '👊');
     set('[data-fusion-charge-state]', st.finished ? ''
       : charging ? '¡CARGANDO!' : st.rivalState === 'exposed' ? 'EXPUESTO'
         : st.berserk.rivalActive ? '🩸 ¡BERSERKER!' : st.rivalGuard > 0 ? 'CUBIERTO' : '');
@@ -2825,6 +2830,21 @@ function screenBerserker(mode = 'rounds') {
       } else if (st.playerHp < lastMyHp) {
         directorDo('rivalCorrect', { points: lastMyHp - st.playerHp });
         lastReactAt = now;
+      }
+    }
+    if (st.playerHp !== lastMyHp && !st.finished) {
+      const stage = $('[data-stage]');
+      const plate = document.querySelector('.arena-griega .ag-plate');
+      if (stage) {
+        const num = document.createElement('b');
+        const delta = st.playerHp - lastMyHp;
+        num.className = `bk-float-dmg ag-float-mine ${delta > 0 ? 'ag-heal' : ''}`;
+        num.textContent = delta > 0 ? `+${delta}` : `−${-delta}`;
+        stage.appendChild(num); setTimeout(() => num.remove(), 900);
+      }
+      if (plate && st.playerHp < lastMyHp) {
+        plate.classList.remove('ag-plate-shake'); void plate.offsetWidth;
+        plate.classList.add('ag-plate-shake');
       }
     }
     lastMyHp = st.playerHp; lastRivalHp = st.rivalHp;
@@ -2846,7 +2866,7 @@ function screenBerserker(mode = 'rounds') {
   };
   Promise.all([
     fetch('./combat-content.json?v=combat21').then((r) => r.json()),
-    import('./berserker.mjs?v=combat21'),
+    import('./berserker.mjs?v=arena1'),
   ]).then(([data, mod]) => {
     const host = $('[data-berserker]');
     if (!host) return;
