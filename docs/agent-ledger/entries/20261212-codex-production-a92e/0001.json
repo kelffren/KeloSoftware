@@ -1,0 +1,26 @@
+{
+  "task": "20261212-codex-production-a92e",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/production-a92e",
+  "base": "cf0e57f0ad20eb914067db944f56d0de90449de3",
+  "type": "START",
+  "summary": "Estabilizar Academy, Library y Business con evidencia móvil",
+  "next": "Reproducir y corregir A–D",
+  "blockers": [],
+  "paths": [
+    "site/academy/",
+    "site/kelobiblioteca/",
+    "site/dashboard/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "tests": [],
+  "related": [],
+  "undone": [],
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-12T15:11:53.287Z",
+  "previous": null
+}
