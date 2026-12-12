@@ -21,3 +21,11 @@ test('una sola barra Curso/Repaso/Método y shell global oculto', () => {
   for (const s of ["'Curso'","'Repaso'","'Método'"]) assert.ok(ui.includes(s), s);
   assert.ok(index.includes('ganar-mas-espacio.css'));
 });
+test('lección paso 2 y mapa Tu ruta: elementos de las fotos del fundador', () => {
+  for (const s of ['EPISODIO 01','Paso 2 de 4','Entra un cliente. Salúdalo y ofrécele ayuda.','Escuchar','Más lento','Por partes','How can I','Cómo puedo','help you','ayudarle','today','hoy','Grabar mi voz','Escucha tu grabación y compárala con la mía.','30 conversaciones','Tu ruta','Semana ','Supervivencia','Esta semana aprendes a atender a un cliente.','Hola, me llamo…','Precio y entrega','Pedir comida','Viajar en metro','Pedir direcciones','Tu primera conversación','Graba de 1 a 2 minutos'])
+    assert.ok(ui.includes(s), s);
+  for (const a of ['hero-mapa.webp','kelffren-leccion.webp','thumb-dia-1.webp','thumb-dia-7.webp']) {
+    assert.ok(existsSync(new URL('../site/academy/assets/ganar-mas-espacio/'+a, import.meta.url)), a);
+    assert.ok(ui.includes(a)||ui.includes('thumb-dia-'), a);
+  }
+});
