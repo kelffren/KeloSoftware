@@ -42,9 +42,12 @@ destino cae, reintenta solo sin tumbar a los demás.
    pulsa «Permitir acceso» (si no, el iPhone no podrá entrar).
 4. La ventana muestra la dirección (`http://192.168…:8787`) y un código de
    6 dígitos. Ábrela en Safari en tu iPhone (mismo WiFi) y empareja.
-5. Deja la PC **enchufada y sin dormir** mientras transmites (el lanzador
-   pregunta si quieres evitar el sueño y si quieres que arranque solo al
-   encender Windows; nada se cambia sin que tú lo actives).
+5. Deja la PC **enchufada** mientras transmites. La **pantalla protegida**
+   viene activada: durante el directo KELO Stream le pide a Windows que no
+   apague la pantalla ni duerma la PC, y al detener todo vuelve a como
+   estaba (interruptor en el panel → Ajustes → «Mantener mi PC despierta
+   mientras transmito»). Ojo: cerrar la tapa de una laptop puede dormirla
+   igual, según su configuración.
 6. En el panel: **Medir mi equipo** te dice en claro cuántos sitios aguanta
    tu PC y tu subida. Empieza con 1 destino y sube desde ahí.
 

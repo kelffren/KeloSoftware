@@ -42,11 +42,12 @@ set "PATH=%~dp0tools;%PATH%"
 echo ffmpeg listo.
 :ffmpeg_ok
 
-rem --- Todo solo, sin preguntas: arranque con Windows + no dormir ---
+rem --- Todo solo, sin preguntas: arranque con Windows ---
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Startup')+'\KELO Stream.lnk'); $s.TargetPath='%~f0'; $s.WorkingDirectory='%~dp0'; $s.Save()" >nul 2>nul
-start /min powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class K{[DllImport(\"kernel32.dll\")]public static extern uint SetThreadExecutionState(uint f);}'; while($true){[K]::SetThreadExecutionState(2147483651); Start-Sleep 30}"
+rem Pantalla protegida: el puente le pide a Windows que no apague la
+rem pantalla ni duerma la PC SOLO mientras transmites (interruptor en
+rem el panel, Ajustes). Al detener el directo, todo vuelve a como estaba.
 
 echo.
 echo Arrancando... se abrira el panel con un codigo QR:

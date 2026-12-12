@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const { execFile, spawn } = require('node:child_process');
 const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, validateDestination, capacityVerdict, chooseQuickStation, pairUrl } = require('./lib');
 const { Station } = require('./engine');
+const { KeepAwake } = require('./keepawake');
 
 const PORT = Number(process.env.PORT || 8787);
 const DATA = process.env.STREAM_DATA_DIR || path.join(__dirname, '..', 'data');
@@ -32,7 +33,7 @@ const SECRET = process.env.STREAM_SECRET || cfg.secret;
 const PAIR_CODE = cfg.pairCode;
 
 const DB_FILE = path.join(DATA, 'db.json');
-let db = { destinations: [], stations: [], videos: [], capacity: null, quickStationId: null };
+let db = { destinations: [], stations: [], videos: [], capacity: null, quickStationId: null, keepAwake: true };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch {}
 const save = () => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 1), { mode: 0o600 });
 const id = () => crypto.randomUUID().slice(0, 8);
@@ -48,6 +49,12 @@ function stationOf(c) {
   const s = stations.get(c.id); s.cfg = c; return s;
 }
 db.stations.forEach(stationOf);
+// Pantalla protegida: solo mientras haya una emisora en vivo (ver keepawake.js).
+const keepAwake = new KeepAwake({ enabled: db.keepAwake !== false });
+const syncKeepAwake = () => keepAwake.sync([...stations.values()].some((x) => x.state === 'en-vivo'));
+setInterval(syncKeepAwake, 1000).unref(); // caza fin de video, duración máxima y cortes
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { keepAwake.stop(); process.exit(0); });
+process.on('exit', () => keepAwake.stop());
 const pubDest = (d) => ({ id: d.id, name: d.name, platform: d.platform, url: d.url, keyLast4: last4(decryptKey(d.keyEnc, SECRET)) });
 const pubStation = (c) => ({ ...c, status: stationOf(c).status() });
 
@@ -158,6 +165,15 @@ const server = http.createServer(async (req, res) => {
     if (resource === 'presets' && req.method === 'GET')
       return send(res, 200, { presets: PRESETS, profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, v]) => [k, v.label])) });
 
+    if (resource === 'settings') {
+      if (req.method === 'GET') return send(res, 200, { keepAwake: keepAwake.status() });
+      if (req.method === 'POST') {
+        const b = await readJson(req);
+        if (typeof b.keepAwake === 'boolean') { db.keepAwake = b.keepAwake; save(); keepAwake.setEnabled(b.keepAwake); syncKeepAwake(); }
+        return send(res, 200, { keepAwake: keepAwake.status() });
+      }
+    }
+
     if (resource === 'capacity') {
       if (req.method === 'GET') return send(res, 200, { capacity: db.capacity });
       if (req.method === 'POST') {
@@ -222,14 +238,14 @@ const server = http.createServer(async (req, res) => {
         db.stations.push(cfgQ); db.quickStationId = cfgQ.id; save();
       }
       const cfgQ = chooseQuickStation(db);
-      const state = { ready: !!cfgQ, hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
+      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
         station: cfgQ ? pubStation(cfgQ) : null,
         videos: cfgQ ? cfgQ.videoIds.map((x) => ctx.getVideo(x)?.name).filter(Boolean) : [],
         destinations: cfgQ ? cfgQ.destinationIds.map((x) => ctx.getDestination(x)?.name).filter(Boolean) : [] };
       if (req.method === 'GET') return send(res, 200, state);
       if (!cfgQ) throw new Error(state.hasVideo ? 'Conecta primero un destino (YouTube/Facebook) en Ajustes.' : 'Sube primero un video en Ajustes.');
-      if (req.method === 'POST' && rid === 'start') { db.quickStationId = cfgQ.id; save(); stationOf(cfgQ).start(); }
-      else if (req.method === 'POST' && rid === 'stop') stationOf(cfgQ).stop();
+      if (req.method === 'POST' && rid === 'start') { db.quickStationId = cfgQ.id; save(); stationOf(cfgQ).start(); syncKeepAwake(); }
+      else if (req.method === 'POST' && rid === 'stop') { stationOf(cfgQ).stop(); syncKeepAwake(); }
       else return send(res, 404, { error: 'no encontrado' });
       return send(res, 200, { ...state, station: pubStation(cfgQ) });
     }
@@ -253,9 +269,9 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'DELETE') { st.stop(); stations.delete(rid); db.stations = db.stations.filter((s) => s.id !== rid); save(); return send(res, 200, { ok: true }); }
       if (req.method === 'POST' && action === 'start') {
         if (cfgS.source === 'telefono') throw new Error('esta emisora es de cámara del teléfono: inicia desde «Directo desde este teléfono»');
-        db.quickStationId = cfgS.id; save(); st.start(); return send(res, 200, { station: pubStation(cfgS) });
+        db.quickStationId = cfgS.id; save(); st.start(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) });
       }
-      if (req.method === 'POST' && action === 'stop') { st.stop(); return send(res, 200, { station: pubStation(cfgS) }); }
+      if (req.method === 'POST' && action === 'stop') { st.stop(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) }); }
       if (req.method === 'POST' && action === 'destinations' && sub) {
         const b = await readJson(req);
         if (b.enabled) { if (!cfgS.destinationIds.includes(sub)) cfgS.destinationIds.push(sub); save(); st.startDest(sub); }
@@ -318,7 +334,7 @@ server.on('upgrade', (req, socket) => {
           const cfgS = db.stations.find((s) => s.id === hello.stationId && s.source === 'telefono');
           if (!timingSafeEqualStr(String(hello.token || ''), ADMIN) || !cfgS) { sendText('{"error":"no autorizado"}'); return socket.end(); }
           station = stationOf(cfgS);
-          station.start();
+          station.start(); syncKeepAwake();
           authed = true;
           sendText('{"ok":true}');
         } catch { return socket.end(); }
@@ -327,7 +343,7 @@ server.on('upgrade', (req, socket) => {
       if (op === 2 && station) station.feedPhone(payload);
     }
   });
-  const bye = () => { if (station && station.state === 'en-vivo') station.stop(); };
+  const bye = () => { if (station && station.state === 'en-vivo') { station.stop(); syncKeepAwake(); } };
   socket.on('close', bye); socket.on('error', bye);
 });
 

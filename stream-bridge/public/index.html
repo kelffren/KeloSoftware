@@ -20,6 +20,11 @@ button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:
 .btn:active{background:var(--vino2)} .btn.sec{background:#efe4d2;color:var(--vino)}
 .btn.grande{font-size:20px;padding:18px;border-radius:16px}
 .btn.detener{background:var(--mal)}
+.chip{display:none;margin:10px auto 0;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;max-width:520px}
+.chip.ok{display:block;background:#e7f6ec;color:#146c2e;border:1px solid #9fd8ae}
+.chip.aviso{display:block;background:#fff4e0;color:#8a5a00;border:1px solid #f0cf8a}
+.switch{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.switch input{width:26px;height:26px;flex:none;margin-top:2px;accent-color:#146c2e}
 .row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
 .pill.vivo{background:#e2f2e7;color:var(--ok)} .pill.off{background:#eee;color:#777}
@@ -77,9 +82,17 @@ details.ajustes>summary{font-family:Georgia,serif;font-size:19px;color:var(--vin
  <p class="nota" id="quickInfo">Cargando…</p>
  <button class="btn salir" id="btnQuick">▶ SALIR EN VIVO</button>
  <p class="nota" id="quickState"></p>
+ <p class="chip" id="keepAwakeChip"></p>
 </section>
 <details class="card ajustes" id="ajustes"><summary>⚙️ Ajustes (video, destinos, medidor…)</summary>
 <div style="display:grid;gap:16px;margin-top:14px">
+<section class="card">
+ <h2>Pantalla protegida</h2>
+ <label class="switch"><input type="checkbox" id="keepAwakeToggle" checked>
+ <span><b>Mantener mi PC despierta mientras transmito</b><br>
+ <span class="nota">KELO Stream le pide a Windows que no apague la pantalla ni duerma la PC durante el directo. Al detener, todo vuelve a como estaba.</span></span></label>
+ <p class="nota">Deja la PC <b>enchufada</b> siempre. Ojo: cerrar la tapa de una laptop puede dormirla igual, según su configuración.</p>
+</section>
 <section class="card">
  <h2>Medidor de fuerza</h2>
  <p class="nota" id="capMsg">Midiendo tu equipo…</p>
@@ -330,6 +343,13 @@ async function refreshQuick(){
   try{ quick=await api('/api/quick'); }catch{ return; }
   const live=quick.station?.status.state==='en-vivo';
   const b=$('btnQuick');
+  const ka=quick.keepAwake||{enabled:true};
+  $('keepAwakeToggle').checked=ka.enabled!==false;
+  const chip=$('keepAwakeChip');
+  chip.className='chip'+(live?(ka.enabled?' ok':' aviso'):'');
+  chip.textContent=!live?'':ka.enabled
+    ?'🟢 Pantalla protegida: Windows no apagará la pantalla ni dormirá la PC'
+    :'⚠️ Tu PC puede dormirse y cortar el directo';
   if(!quick.ready){
     $('quickInfo').innerHTML=!quick.hasVideo?'Primero sube tu video en <b>Ajustes</b> (abajo).':
       'Video listo ✓. Ahora conecta tu destino en <b>Ajustes → Destinos</b>: toca YouTube o Facebook, copia tu clave y pégala. Solo la primera vez.';
@@ -341,6 +361,11 @@ async function refreshQuick(){
   const ds=quick.station.status.destinations||[];
   $('quickState').innerHTML=live?('EN VIVO · '+dur(quick.station.status.uptimeSec)+ds.map(d=>' · '+esc(d.name||'')+' '+d.state).join('')):'Todo recordado. Un toque y estás en vivo.';
 }
+$('keepAwakeToggle').onchange=async e=>{
+  try{ await api('/api/settings',{method:'POST',body:JSON.stringify({keepAwake:e.target.checked})});
+    msg(e.target.checked?'Pantalla protegida activada ✓':'Pantalla protegida apagada'); refreshQuick();
+  }catch(err){ msg(err.message); }
+};
 $('btnQuick').onclick=async()=>{
   const live=quick?.station?.status.state==='en-vivo';
   try{ await api('/api/quick/'+(live?'stop':'start'),{method:'POST'});
