@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "task": "20261208-chatgpt-memory-engine-01",
+  "seq": 1,
+  "time": "2026-12-08T17:14:00Z",
+  "agent": "ChatGPT",
+  "model": "GPT-6.2",
+  "type": "START",
+  "previous": null,
+  "branch": "feat/kelo-memory-engine-20261208",
+  "base": "b1d80c5bb9a92d54b412f62d0e3413efadedbc64",
+  "summary": "Núcleo de memoria por conocimiento, sin duplicar SM-2",
+  "paths": [
+    "packages/kelo-learn/src/memory.js",
+    "site/shared/kelo-learn/memory.js",
+    "tests/kelo-memory.test.mjs",
+    "docs/KELO-MEMORY-ENGINE.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar núcleo aislado y pruebas"
+}
