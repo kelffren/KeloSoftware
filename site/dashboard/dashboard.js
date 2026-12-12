@@ -129,6 +129,7 @@ function wireActions(root, demo) {
   on('[data-act="agenda"]', () => { clickView('crm'); setTimeout(() => { const f = $('crmFilter'); if (f) { f.value = 'agenda'; f.dispatchEvent(new Event('change')); } $('crmAgenda')?.click(); }, 60); });
   on('[data-act="academy"]', () => window.KeloPhone?.open('academy'));
   on('[data-act="telefono"]', () => window.KeloPhone?.open('phone'));
+  on('[data-act="ventas"]', () => clickView('crm'));
   on('[data-act="vender"]', () => clickView('crm'));
   on('[data-act="cobrar"]', () => toast('Cobrar llegará pronto a KELO. Registra la reserva desde Reservar.'));
   on('[data-act="equipo"]', () => clickView('connect'));

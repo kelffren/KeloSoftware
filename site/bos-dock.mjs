@@ -1,11 +1,8 @@
-// KELO Business OS — rueda de la Academia en el teléfono.
-// Los botones reales siguen en el DOM (roles, Menú, data-view). La rueda solo
-// los mueve y los pulsa. Aparece con la sesión abierta, en pantalla estrecha.
-import { mountNavigationWheel } from './academy/navigation-wheel.mjs?v=bos-dock-99';
-
+// KELO Business OS — la misma barra crema del inicio, en todo el teléfono.
+// Los botones reales siguen en el DOM (roles, Menú, data-view). Esta barra
+// los muestra todos a la vez y los pulsa. Sin rueda: se usa al primer toque.
 const QUICK = '#workspace > .kelo-shell-nav .kelo-nav-quick';
 const PHONE = '(max-width: 999px)';
-const HINT_KEY = 'kelo-bos-dock-hint';
 
 const GLYPH = {
   home: '<path d="M4.2 10.5 12 4l7.8 6.5V19a1.15 1.15 0 0 1-1.15 1.15h-4.5v-5.2h-4.3v5.2H5.35A1.15 1.15 0 0 1 4.2 19Z"/>',
@@ -16,15 +13,9 @@ const GLYPH = {
   close: '<path d="M7.15 7.15 16.85 16.85M16.85 7.15 7.15 16.85"/>',
 };
 
-let wheel = null;
 let root = null;
-let hint = null;
-let dots = null;
 let eye = null;
 let mountedKey = '';
-let syncing = false;
-let hintGen = 0;
-let lastCenter = '';
 
 function quickButtons() {
   const quick = document.querySelector(QUICK);
@@ -41,20 +32,17 @@ function labelOf(button) {
 }
 
 function glyph(kind, markup) {
-  const wrap = document.createElement('span');
-  wrap.className = 'kelo-icon';
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
-  svg.classList.add('kelo-nav-icon');
-  if (kind === 'home') svg.classList.add('kh-nav-home');
+  svg.classList.add('bos-ico');
+  if (kind === 'home') svg.classList.add('bos-home');
   if (kind === 'menu') {
     svg.dataset.bos = 'menu';
     svg.dataset.open = '0';
   }
   svg.innerHTML = markup;
-  wrap.append(svg);
-  return wrap;
+  return svg;
 }
 
 function iconFor(button) {
@@ -62,10 +50,8 @@ function iconFor(button) {
   const kind = id === 'workspaceMenu' ? 'menu' : id;
   if (GLYPH[kind]) return glyph(kind, GLYPH[kind]);
   const svg = button.querySelector('svg');
-  const wrap = document.createElement('span');
-  wrap.className = 'kelo-icon';
-  if (svg) wrap.append(svg.cloneNode(true));
-  return wrap;
+  if (svg) return svg.cloneNode(true);
+  return glyph('menu', GLYPH.menu);
 }
 
 function currentId(buttons) {
@@ -80,56 +66,6 @@ function currentId(buttons) {
   return open ? itemId(open) : (buttons[0] ? itemId(buttons[0]) : '');
 }
 
-function reducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function clearHint() {
-  hint?.remove();
-  hint = null;
-}
-
-function armHint(count) {
-  const gen = ++hintGen;
-  clearHint();
-  if (count < 4) return;
-  try { if (localStorage.getItem(HINT_KEY)) return; } catch { return; }
-  hint = document.createElement('p');
-  hint.className = 'bos-dock-hint';
-  hint.setAttribute('aria-hidden', 'true');
-  hint.textContent = 'Desliza';
-  document.body.append(hint);
-  const finish = (learned) => {
-    if (gen !== hintGen) return;
-    clearHint();
-    if (!learned) return;
-    try { localStorage.setItem(HINT_KEY, '1'); } catch { /* modo privado */ }
-  };
-  root.addEventListener('pointerdown', () => finish(true), { once: true });
-  setTimeout(() => finish(false), 4200);
-}
-
-function paintDots() {
-  if (!root || !dots) return;
-  const id = root.querySelector('.knw-item.is-center')?.dataset.knwItem || '';
-  for (const dot of dots.children) dot.classList.toggle('is-on', dot.dataset.id === id);
-  const moving = root.classList.contains('is-dragging') || root.classList.contains('is-moving');
-  if (id && lastCenter && id !== lastCenter && moving && !reducedMotion()) {
-    try { navigator.vibrate?.(8); } catch { /* el teléfono puede negar la vibración */ }
-  }
-  if (id) lastCenter = id;
-}
-
-function boostSides() {
-  if (!root) return;
-  const resting = !root.classList.contains('is-dragging') && !root.classList.contains('is-moving');
-  for (const item of root.querySelectorAll('.knw-item')) {
-    const opacity = Number(item.style.opacity);
-    const hidden = item.style.visibility === 'hidden' || opacity < 0.05;
-    item.classList.toggle('bos-side', resting && !hidden && !item.classList.contains('is-center'));
-  }
-}
-
 function syncMenu() {
   if (!root) return;
   const toggle = document.getElementById('workspaceMenu');
@@ -141,6 +77,17 @@ function syncMenu() {
   if (svg.dataset.open === flag) return;
   svg.dataset.open = flag;
   svg.innerHTML = open ? GLYPH.close : GLYPH.menu;
+}
+
+function paintActive() {
+  if (!root) return;
+  const id = currentId(quickButtons());
+  for (const tab of root.querySelectorAll('.bos-tab')) {
+    const on = tab.dataset.bosId === id;
+    tab.classList.toggle('is-on', on);
+    tab.setAttribute('aria-current', on ? 'page' : 'false');
+  }
+  syncMenu();
 }
 
 function bindViewport() {
@@ -157,32 +104,11 @@ function bindViewport() {
 }
 
 function destroy() {
-  hintGen += 1;
   eye?.disconnect();
   eye = null;
-  wheel?.destroy();
-  wheel = null;
   root?.remove();
   root = null;
-  dots = null;
-  clearHint();
   mountedKey = '';
-  lastCenter = '';
-}
-
-function sync() {
-  if (!wheel || syncing) return;
-  const id = currentId(quickButtons());
-  if (!id || wheel.getActive() === id) {
-    syncMenu();
-    return;
-  }
-  syncing = true;
-  wheel.setActive(id, { silent: true, animate: false });
-  syncing = false;
-  paintDots();
-  boostSides();
-  syncMenu();
 }
 
 function mount() {
@@ -197,58 +123,36 @@ function mount() {
   const buttons = quickButtons();
   const key = buttons.map(itemId).join('|');
   if (!key) return;
-  if (wheel && key === mountedKey) {
-    sync();
+  if (root && key === mountedKey) {
+    paintActive();
     return;
   }
   destroy();
   document.body.classList.add('bos-dock-on');
-  const items = buttons.map((button) => ({ id: itemId(button), label: labelOf(button), button }));
-  const initial = currentId(buttons) || items[0].id;
   root = document.createElement('nav');
-  root.className = 'bottom-nav bos-dock';
+  root.className = 'bos-dock';
   root.dataset.menu = 'closed';
   root.setAttribute('aria-label', 'Business OS');
-  root.addEventListener('click', (event) => event.stopPropagation());
-  root.addEventListener('pointerdown', (event) => event.stopPropagation());
-  document.body.append(root);
-  if (items.length > 1) {
-    dots = document.createElement('div');
-    dots.className = 'bos-dock-dots';
-    dots.setAttribute('aria-hidden', 'true');
-    for (const item of items) {
-      const dot = document.createElement('i');
-      dot.dataset.id = item.id;
-      dots.append(dot);
-    }
-    root.append(dots);
+  const row = document.createElement('div');
+  row.className = 'bos-dock-row';
+  for (const button of buttons) {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'bos-tab';
+    tab.dataset.bosId = itemId(button);
+    const label = document.createElement('span');
+    label.textContent = labelOf(button);
+    tab.append(iconFor(button), label);
+    tab.addEventListener('click', () => button.click());
+    row.append(tab);
   }
-  wheel = mountNavigationWheel(root, {
-    items,
-    initialId: initial,
-    renderIcon: (item) => iconFor(item.button),
-    onSelect(id) {
-      if (syncing) return;
-      items.find((item) => item.id === id)?.button.click();
-    },
-    onReselect(id) {
-      const item = items.find((entry) => entry.id === id);
-      if (!item) return;
-      if (item.button.id === 'workspaceMenu') item.button.click();
-      else window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
-    },
-  });
-  if (dots) root.append(dots);
+  root.append(row);
+  document.body.append(root);
   mountedKey = key;
-  eye = new MutationObserver(() => {
-    paintDots();
-    boostSides();
-  });
-  eye.observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
-  paintDots();
-  boostSides();
-  syncMenu();
-  armHint(items.length);
+  eye = new MutationObserver(() => paintActive());
+  const quick = document.querySelector(QUICK);
+  if (quick) eye.observe(quick, { attributes: true, attributeFilter: ['hidden', 'aria-current', 'aria-expanded'], subtree: true });
+  paintActive();
   bindViewport();
 }
 
