@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const { execFile, spawn } = require('node:child_process');
 const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, validateDestination, capacityVerdict, chooseQuickStation, pairUrl, lanIpsFrom } = require('./lib');
 const { Station } = require('./engine');
+const { MuseBridge, mapModo, DEFAULT_MANIFEST_URL } = require('./muse-bridge');
 const { KeepAwake } = require('./keepawake');
 
 const PORT = Number(process.env.PORT || 8787);
@@ -33,7 +34,8 @@ const SECRET = process.env.STREAM_SECRET || cfg.secret;
 const PAIR_CODE = cfg.pairCode;
 
 const DB_FILE = path.join(DATA, 'db.json');
-let db = { destinations: [], stations: [], videos: [], capacity: null, quickStationId: null, keepAwake: true };
+let db = { destinations: [], stations: [], videos: [], capacity: null, quickStationId: null, keepAwake: true,
+  museBridge: { seenIds: [], lastSent: null, lastError: null, lastCheckAt: null } };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch {}
 const save = () => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 1), { mode: 0o600 });
 const id = () => crypto.randomUUID().slice(0, 8);
@@ -107,6 +109,79 @@ function probe(file) {
       });
   });
 }
+
+// --- Muse controlador: Muse publica envíos en un manifiesto HTTPS del repo
+// y el puente los descarga solo (ver muse-bridge.js). Sin subir a mano.
+function ensureMuseStation() {
+  let cfg = db.stations.find((x) => x.id === db.quickStationId && x.source !== 'telefono')
+    || chooseQuickStation(db)
+    || db.stations.find((x) => x.source !== 'telefono');
+  if (!cfg) {
+    cfg = { id: id(), name: 'Mi directo', source: 'video',
+      profile: db.capacity?.recommendedProfile || 'horizontal', loop: true, shuffle: true,
+      maxMinutes: 0, videoIds: [], destinationIds: db.destinations.map((d) => d.id) };
+    db.stations.push(cfg);
+  }
+  // Si la clave de YouTube se pegó después de llegar los videos, la emisora
+  // rápida hereda los destinos que haya (solo si aún no tenía ninguno).
+  if (!cfg.destinationIds.length && db.destinations.length)
+    cfg.destinationIds = db.destinations.map((d) => d.id);
+  db.quickStationId = cfg.id;
+  return cfg;
+}
+async function registerMuseVideo(item, tmpPath, { size }) {
+  let name = path.basename(String(item.nombre || '')).replace(/[^\w.\- ]/g, '_').trim();
+  if (!/\.(mp4|mov|mkv|webm|m4v)$/i.test(name)) {
+    const ext = (new URL(item.url).pathname.match(/\.(mp4|mov|mkv|webm|m4v)$/i) || [])[0] || '.mp4';
+    name = `${name || item.id}${ext}`;
+  }
+  const vid = id(); const file = `${vid}-${name}`;
+  const dest = path.join(DATA, 'videos', file);
+  fs.renameSync(tmpPath, dest);
+  const meta = await probe(dest);
+  if (!meta.durationSec) {
+    fs.rmSync(dest, { force: true });
+    throw Object.assign(new Error('el archivo enviado no parece un video válido'), { permanent: true });
+  }
+  const v = { id: vid, name, file, sizeMB: Math.round(size / 104857.6) / 10, ...meta,
+    uploadedAt: new Date().toISOString(), source: 'muse', museId: item.id };
+  db.videos.push(v);
+  const cfg = ensureMuseStation();
+  stationOf(cfg).addVideo(v.id, mapModo(item.modo)); // bolsa/siguiente/ahora: cola viva v3
+  save();
+  return v;
+}
+async function museCommand(item) {
+  if (item.accion === 'detener') {
+    const cfg = db.stations.find((x) => x.id === db.quickStationId && x.source !== 'telefono')
+      || chooseQuickStation(db);
+    if (cfg) { stationOf(cfg).stop(); syncKeepAwake(); }
+    return;
+  }
+  const cfg = ensureMuseStation();
+  if (!cfg.videoIds.length) throw new Error('aún no hay videos para salir en vivo');
+  if (!cfg.destinationIds.length) throw new Error('aún falta conectar el destino (YouTube) en Ajustes');
+  stationOf(cfg).start(); syncKeepAwake(); save();
+}
+db.museBridge = { seenIds: [], lastSent: null, lastError: null, lastCheckAt: null, ...(db.museBridge || {}) };
+const museBridge = new MuseBridge({
+  manifestUrl: process.env.STREAM_MUSE_MANIFEST_URL || DEFAULT_MANIFEST_URL,
+  intervalMs: Number(process.env.STREAM_MUSE_POLL_MS || 60_000),
+  tmpDir: path.join(DATA, 'videos', '.muse-tmp'),
+  seen: db.museBridge.seenIds,
+  allowHttpLoopback: ALLOW_LOCAL, // solo smoke local; en real, HTTPS siempre
+  onSeen: (ids) => { db.museBridge.seenIds = ids; },
+  onStatus: (st) => {
+    db.museBridge.lastSent = st.lastSent; db.museBridge.lastError = st.lastError;
+    db.museBridge.lastCheckAt = st.lastCheckAt; save();
+  },
+  onVideo: registerMuseVideo,
+  onCommand: museCommand,
+});
+museBridge.state.enabled = process.env.STREAM_MUSE_BRIDGE !== '0';
+museBridge.state.lastSent = db.museBridge.lastSent;
+museBridge.state.lastError = db.museBridge.lastError;
+museBridge.state.lastCheckAt = db.museBridge.lastCheckAt;
 
 const PANEL = path.join(__dirname, '..', 'public', 'index.html');
 const pairFails = new Map(); // ip -> {n, until}
@@ -228,6 +303,9 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (resource === 'muse-bridge' && req.method === 'GET')
+      return send(res, 200, { muse: museBridge.status() });
+
     if (resource === 'quick') {
       // Primera vez: si ya hay video y destino pero ninguna emisora, se crea
       // sola («Mi directo», último video, todos los destinos, bucle).
@@ -238,7 +316,7 @@ const server = http.createServer(async (req, res) => {
         db.stations.push(cfgQ); db.quickStationId = cfgQ.id; save();
       }
       const cfgQ = chooseQuickStation(db);
-      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
+      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), muse: museBridge.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
         station: cfgQ ? pubStation(cfgQ) : null,
         videos: cfgQ ? cfgQ.videoIds.map((x) => ctx.getVideo(x)?.name).filter(Boolean) : [],
         destinations: cfgQ ? cfgQ.destinationIds.map((x) => ctx.getDestination(x)?.name).filter(Boolean) : [] };
@@ -367,6 +445,7 @@ server.listen(PORT, () => {
   console.log(`  En esta PC:                      http://localhost:${PORT}`);
   console.log(`  Código de emparejamiento:        ${PAIR_CODE}`);
   console.log('  Deja esta ventana abierta mientras transmites.');
+  if (museBridge.state.enabled) museBridge.start();
   console.log('==============================================');
   if (!db.capacity && process.env.STREAM_SKIP_BOOT_BENCH !== '1') measure('horizontal', 0)
     .then((c) => console.log('Medidor de fuerza:', c.message))

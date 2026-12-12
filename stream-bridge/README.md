@@ -165,3 +165,28 @@ node src/server.js          # genera config en data/ al primer arranque
 
 `STREAM_ALLOW_LOCAL=1` permite destinos `127.0.0.1` **solo para pruebas
 locales**; nunca en el servidor real.
+
+## Muse controlador (envíos sin subir a mano)
+
+Muse es el controlador: publica envíos en un manifiesto fijo del repo,
+`https://kelffren.github.io/KeloSoftware/stream/cola-muse.json`, y el puente
+en la PC lo consulta cada 60 s y descarga solo. Sin túneles, sin cuentas
+nuevas, sin secretos compartidos: solo HTTPS saliente. Se apaga con
+`STREAM_MUSE_BRIDGE=0`; intervalo con `STREAM_MUSE_POLL_MS`.
+
+```json
+{"version":1,"items":[
+  {"id":"único","tipo":"video","nombre":"Ep3 apartamento.mp4",
+   "url":"https://…/ep3.mp4","sha256":"…","modo":"bolsa"},
+  {"id":"único-2","tipo":"comando","accion":"iniciar"}
+]}
+```
+
+- `modo`: `bolsa` entra a la bolsa aleatoria sin repetir, `siguiente` entra
+  al acabar el video actual, `ahora` corta y entra ya (cola viva v3).
+- `accion`: `iniciar` / `detener` sobre la emisora rápida.
+- Idempotente por `id`: los vistos se guardan en la BD del puente y un id se
+  ejecuta una sola vez aunque el manifiesto lo repita.
+- Solo HTTPS (manifiesto y video), máx 2 GiB por video, y si viene `sha256`
+  y no cuadra, el archivo se rechaza y queda registrado, no se añade.
+- El panel enseña el estado: «🤖 Muse puede enviarte videos · último envío…».
