@@ -1,0 +1,65 @@
+{
+  "task": "20261212-codex-academy-avatar-946e2c",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/academy-avatar-946e2c",
+  "base": "7c7fd9e613e7ccafd35280d579a770e1ad36e40b",
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "type": "UPDATE",
+  "summary": "Retrato compartido por las 14 entradas de Academy, Inicio y ambos teléfonos. El manifiesto raíz sigue perteneciendo a Business.",
+  "paths": [
+    "modules/virtual-office/src/PhoneHome.tsx",
+    "site/academy/biblioteca/index.html",
+    "site/academy/cinematic-english/index.html",
+    "site/academy/cinematic-english/video/episodio-02/index.html",
+    "site/academy/cinematic-english/video/index.html",
+    "site/academy/ciudadania/index.html",
+    "site/academy/conversation/index.html",
+    "site/academy/icons/avatar-180.png",
+    "site/academy/icons/avatar-192.png",
+    "site/academy/icons/avatar-48.png",
+    "site/academy/icons/avatar-512.png",
+    "site/academy/icons/avatar-maskable-512.png",
+    "site/academy/index.html",
+    "site/academy/learn/editor/index.html",
+    "site/academy/learn/index.html",
+    "site/academy/manifest.webmanifest",
+    "site/academy/rooms/index.html",
+    "site/academy/tiktok/index.html",
+    "site/academy/time-rush/index.html",
+    "site/academy/trailer/film/index.html",
+    "site/academy/trailer/index.html",
+    "site/home.css",
+    "site/index.html",
+    "site/kelo-phone.js",
+    "tests/academy-icons.test.mjs"
+  ],
+  "changes": [
+    "Inicio publicado en bab44e284bf34a8fb23a8b0bdfb6a7751fb576b5 y PR #303. Se conserva el perfil autenticado de cada alumno.",
+    "Se añaden cinco PNG sin metadatos, un manifiesto con ámbito local, iconos de pestaña y pantalla de inicio y pruebas sobre los archivos reales."
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/academy-icons.test.mjs tests/navigation-wheel.test.mjs tests/academy-my-courses.test.mjs tests/agent-ledger.test.mjs",
+      "result": "PASS",
+      "evidence": "21 de 21. PNG de 48, 180, 192 y 512 px, versión adaptable de 512 px, rutas relativas y accesos."
+    },
+    {
+      "command": "node --check site/kelo-phone.js",
+      "result": "PASS",
+      "evidence": "Salida 0."
+    },
+    {
+      "command": "node scripts/agent-ledger.mjs verify",
+      "result": "FAIL",
+      "evidence": "Fallo previo en 20261206-muse-academy-cinematic-english-05/0002 sin pruebas. También en la rama principal, ejecución 48925463815."
+    }
+  ],
+  "next": "Verificar en aislamiento la cadena de esta tarea, documentar el estado y comprobar la publicación.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-12T03:59:45.854Z",
+  "previous": "356023af225bcfa9ea006e58b719f3ed033ec6adb7fa8887ce439f1a874e6654"
+}
