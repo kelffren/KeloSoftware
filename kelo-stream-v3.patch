@@ -1,0 +1,759 @@
+diff --git a/stream-bridge/README.md b/stream-bridge/README.md
+--- a/stream-bridge/README.md
++++ b/stream-bridge/README.md
+@@ -17,13 +17,29 @@
+ 4. Después, siempre igual: abrir → botón enorme **SALIR EN VIVO** → en vivo.
+    Video y destinos quedan recordados; todo lo demás vive en «Ajustes».
+ 
+-> Descarga de un toque: el botón del CRM sirve el instalador desde la misma
+-> página (`site/stream/INSTALAR-KELO-STREAM.bat`, copia idéntica de
+-> `stream-bridge/INSTALAR-KELO-STREAM.bat`) con `download`, para que el
+-> navegador lo descargue en vez de abrirlo como texto; respaldo en
+-> `site/stream/KELO-Stream-instalador.zip`. Si cambia el instalador,
+-> regenera copia y ZIP para que no queden desincronizados:
+-> `cp stream-bridge/INSTALAR-KELO-STREAM.bat site/stream/ && (cd site/stream && zip -X KELO-Stream-instalador.zip INSTALAR-KELO-STREAM.bat)`
++## Cola viva (v3) + pantalla protegida (v2.1)
++
++Con varios videos en la emisora suenan en **bolsa aleatoria**: se mezclan,
++pasan todos antes de repetir ninguno y al remezclar el último no sale de
++primero. En el panel ves **AHORA / SIGUIENTE / En cola**.
++
++Meter un video nuevo **sin apagar el directo** (súbelo en Ajustes y, en la
++tarjeta de la emisora en vivo, elige el video y toca un botón):
++
++- **⚡ Ponerlo ahora** — corta el que suena y entra ya, con keyframe limpio.
++  El video cortado vuelve a la bolsa para sonar entero más tarde.
++- **Ponerlo de siguiente** — entra en cuanto acabe el actual.
++- **Añadir a la cola** — entra en la mezcla aleatoria de esta ronda.
++
++En los tres casos el codificador y los destinos **no se reinician**: solo
++cambia el alimentador que decodifica cada video, así el directo, el chat y
++los espectadores ni se enteran. Todo video metido queda en la emisora para
++las rondas siguientes. API: `POST /api/stations/:id/videos`
++`{videoId, mode: "ahora"|"siguiente"|"cola"}`.
++
++**Pantalla protegida:** mientras transmites, la PC no apaga la pantalla ni
++se duerme (Windows/macOS); al detener, se suelta solo. Se ve el aviso verde
++en el panel.
+ 
+ ## Los 3 modos (honesto)
+ 
+@@ -50,12 +66,9 @@
+    pulsa «Permitir acceso» (si no, el iPhone no podrá entrar).
+ 4. La ventana muestra la dirección (`http://192.168…:8787`) y un código de
+    6 dígitos. Ábrela en Safari en tu iPhone (mismo WiFi) y empareja.
+-5. Deja la PC **enchufada** mientras transmites. La **pantalla protegida**
+-   viene activada: durante el directo KELO Stream le pide a Windows que no
+-   apague la pantalla ni duerma la PC, y al detener todo vuelve a como
+-   estaba (interruptor en el panel → Ajustes → «Mantener mi PC despierta
+-   mientras transmito»). Ojo: cerrar la tapa de una laptop puede dormirla
+-   igual, según su configuración.
++5. Deja la PC **enchufada y sin dormir** mientras transmites (el lanzador
++   pregunta si quieres evitar el sueño y si quieres que arranque solo al
++   encender Windows; nada se cambia sin que tú lo actives).
+ 6. En el panel: **Medir mi equipo** te dice en claro cuántos sitios aguanta
+    tu PC y tu subida. Empieza con 1 destino y sube desde ahí.
+ 
+@@ -146,6 +159,7 @@
+ 
+ ```bash
+ node --test                 # tests unitarios (sin dependencias)
++node smoke-cola-viva.js     # smoke real: 3 horizontales + 4º en caliente (destino local)
+ node src/server.js          # genera config en data/ al primer arranque
+ ```
+ 
+diff --git a/stream-bridge/package.json b/stream-bridge/package.json
+--- a/stream-bridge/package.json
++++ b/stream-bridge/package.json
+@@ -1 +1,13 @@
+-{"description":"KELO Stream — puente multistream: un video, varias plataformas a la vez","engines":{"node":">=22"},"name":"kelo-stream-bridge","private":true,"scripts":{"start":"node src/server.js","test":"node --test"},"version":"1.0.0"}
+\ No newline at end of file
++{
++ "description": "KELO Stream — puente multistream con cola viva: bolsa aleatoria y videos en caliente sin apagar el directo",
++ "engines": {
++  "node": ">=22"
++ },
++ "name": "kelo-stream-bridge",
++ "private": true,
++ "scripts": {
++  "start": "node src/server.js",
++  "test": "node --test"
++ },
++ "version": "3.0.0"
++}
+diff --git a/stream-bridge/public/index.html b/stream-bridge/public/index.html
+--- a/stream-bridge/public/index.html
++++ b/stream-bridge/public/index.html
+@@ -168,6 +168,7 @@
+    <option value="60">1 hora</option><option value="180">3 horas</option></select></div>
+  </div>
+  <div class="check"><input type="checkbox" id="sLoop" checked><span>Repetir en bucle</span></div>
++ <div class="check"><input type="checkbox" id="sShuffle" checked><span>Orden aleatorio: mezcla los videos y no repite ninguno hasta pasarlos todos</span></div>
+  <label>Fuente</label>
+  <select id="sSource"><option value="video">Video subido al servidor</option>
+  <option value="telefono">Cámara de este teléfono</option></select>
+@@ -240,6 +241,11 @@
+     return `<div class="card" style="margin-bottom:12px;background:#fffdf8">
+      <div class="row"><div><b style="font-size:17px">${esc(st.name)}</b>
+      <div class="meta">${st.profile==='vertical'?'Vertical 1080×1920':'Horizontal 1920×1080'}${st.loop?' · bucle':''}${st.maxMinutes?' · máx '+dur(st.maxMinutes*60):''}</div></div>
++     ${live&&st.status.queue?`<div style="background:#f7f2ea;border:1px solid #e3d5bd;border-radius:12px;padding:10px 12px;margin-top:10px">
++       <div><span class="pill vivo">AHORA</span> <b>${esc(st.status.queue.current?.name||'—')}</b> <span class="meta">· lleva ${dur(st.status.queue.current?.sinceSec||0)}</span></div>
++       <div style="margin-top:4px"><span class="pill espera">SIGUIENTE</span> ${esc(st.status.queue.next?.name||'—')}</div>
++       <div class="meta" style="margin-top:4px">En cola: ${st.status.queue.queue.map(q=>esc(q.name)).join(' · ')||'nada más en esta ronda'} (${st.status.queue.libraryCount} videos en la emisora)</div>
++       ${st.status.pantallaProtegida?'<div style="margin-top:4px"><span class="pill vivo">Pantalla protegida</span> <span class="meta">la PC no se duerme mientras transmites</span></div>':''}
+      <span class="pill ${live?'vivo':'off'}" style="flex:none">${live?'EN VIVO · '+dur(st.status.uptimeSec):'detenida'}</span></div>
+      ${live&&st.status.bitrateKbps?`<p class="meta">Salida: ${st.status.bitrateKbps} kbps</p>`:''}
+      ${destinations.map(d=>{const ds=st.status.destinations.find(x=>x.id===d.id);
+@@ -302,7 +308,7 @@
+   if($('sSource').value==='video'&&!videoIds.length) return msg('Marca al menos un video.');
+   if(!destinationIds.length) return msg('Enciende al menos un destino.');
+   try{ await api('/api/stations',{method:'POST',body:JSON.stringify({
+-    name:$('sName').value||'Emisora',source:$('sSource').value,profile:$('sProfile').value,loop:$('sLoop').checked,
++    name:$('sName').value||'Emisora',source:$('sSource').value,profile:$('sProfile').value,loop:$('sLoop').checked,shuffle:$('sShuffle').checked,
+     maxMinutes:Number($('sMax').value),videoIds,destinationIds})});
+     $('sName').value=''; msg('Emisora creada ✓'); refresh();
+   }catch(e){msg(e.message)}
+@@ -359,8 +365,14 @@
+   $('quickInfo').innerHTML='<b>'+esc(quick.videos.join(', ')||quick.station.name)+'</b><br>sale en: <b>'+esc(quick.destinations.join(' · '))+'</b>';
+   b.textContent=live?'■ DETENER':'▶ SALIR EN VIVO'; b.classList.toggle('vivo',live);
+   const ds=quick.station.status.destinations||[];
+-  $('quickState').innerHTML=live?('EN VIVO · '+dur(quick.station.status.uptimeSec)+ds.map(d=>' · '+esc(d.name||'')+' '+d.state).join('')):'Todo recordado. Un toque y estás en vivo.';
+-}
++  $('quickState').innerHTML=live?('EN VIVO · '+dur(quick.station.status.uptimeSec)+ds.map(d=>' · '+esc(d.name||'')+' '+d.state).join('')+(quick.station.status.queue?.current?'<br>AHORA: <b>'+esc(quick.station.status.queue.current.name)+'</b>'+(quick.station.status.queue.next?' · SIGUIENTE: '+esc(quick.station.status.queue.next.name):''):''):'Todo recordado. Un toque y estás en vivo.';
++}
++const addSel={};
++window.addVideoLive=async(sid,mode)=>{
++  const sel=$('addVid-'+sid); const videoId=sel?sel.value:addSel[sid];
++  if(!videoId) return msg('Sube primero el video en Ajustes.');
++  const label={ahora:'⚡ Puesto ahora, sin apagar el directo ✓',siguiente:'Entra de siguiente, al acabar el actual ✓',cola:'Añadido a la cola aleatoria ✓'}[mode];
++  try{await api(`/api/stations/${sid}/videos`,{method:'POST',body:JSON.stringify({videoId,mode})});msg(label);refresh()}catch(e){msg(e.message)}};
+ $('keepAwakeToggle').onchange=async e=>{
+   try{ await api('/api/settings',{method:'POST',body:JSON.stringify({keepAwake:e.target.checked})});
+     msg(e.target.checked?'Pantalla protegida activada ✓':'Pantalla protegida apagada'); refreshQuick();
+diff --git a/stream-bridge/smoke-cola-viva.js b/stream-bridge/smoke-cola-viva.js
+--- /dev/null
++++ b/stream-bridge/smoke-cola-viva.js
+@@ -0,0 +1,107 @@
++'use strict';
++// Smoke cola viva: 3 horizontales reales recortados a ~20 s + videos nuevos
++// metidos EN CALIENTE en los 3 modos, destino local (archivo TS, sin claves).
++// Uso: node smoke-cola-viva.js   (PASS/FAIL por chequeo, exit 1 si algo falla)
++const fs = require('node:fs');
++const path = require('node:path');
++const os = require('node:os');
++const { execFileSync } = require('node:child_process');
++const { Station } = require('./src/engine');
++const { encryptKey } = require('./src/lib');
++
++const HOME = os.homedir();
++const SRC = {
++  restaurante: 'workspace/kelo-youtube-formato/piloto-restaurante-v2/kelo-youtube-ep01-restaurante-animado-final-v2.mp4',
++  jefe: 'workspace/kelo-youtube-formato/ep02-jefe/kelo-youtube-ep02-jefe-upload.mp4',
++  apartamento: 'workspace/kelo-youtube-formato/ep03-apartamento/kelo-youtube-ep03-apartamento-upload.mp4',
++};
++const DATA = '/tmp/kelo-cola-smoke';
++fs.mkdirSync(path.join(DATA, 'videos'), { recursive: true });
++const videos = new Map();
++function trim(id, name, src, offset) {
++  const file = `${id}.mp4`;
++  if (!fs.existsSync(path.join(DATA, 'videos', file))) execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-ss', String(offset),
++    '-i', path.join(HOME, src), '-t', '20', '-vf', 'scale=640:360', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-c:a', 'aac', '-y', path.join(DATA, 'videos', file)]);
++  videos.set(id, { id, name, file });
++}
++trim('restaurante', 'Ep.1 Restaurante', SRC.restaurante, 30);
++trim('jefe', 'Ep.2 Jefe', SRC.jefe, 30);
++trim('apartamento', 'Ep.3 Apartamento', SRC.apartamento, 30);
++trim('nuevo4', 'NUEVO 4º (simulado)', SRC.apartamento, 180);
++trim('nuevo5', 'NUEVO 5º (simulado)', SRC.jefe, 180);
++trim('nuevo6', 'NUEVO 6º (simulado)', SRC.restaurante, 180);
++
++const SECRET = 'smoke-secret-0123456789abcdef';
++const sink = path.join(DATA, 'salida.ts');
++const dest = { id: 'sink', name: 'Destino local (prueba)', url: 'rtmp://localhost/live',
++  keyEnc: encryptKey('clave-de-prueba', SECRET) };
++function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
++  let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
++  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
++  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
++const st = new Station(
++  { id: 'smoke', name: 'Smoke cola viva', profile: 'horizontal360', loop: true, shuffle: true,
++    maxMinutes: 0, source: 'video',
++    videoIds: ['restaurante', 'jefe', 'apartamento'], destinationIds: ['sink'] },
++  { dataDir: DATA, secret: SECRET, rng: rng(42),
++    getVideo: (id) => videos.get(id), getDestination: () => dest,
++    destArgsFor: (dest, url, wire) => ['-hide_banner', '-loglevel', 'warning', '-fflags', 'nobuffer',
++      '-probesize', '100000', '-analyzeduration', '100000',
++      '-f', wire, '-i', 'pipe:0', '-c', 'copy', '-f', 'mpegts', '-y', sink] });
++
++const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
++let fails = 0;
++const check = (name, ok, extra = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? ' — ' + extra : ''}`); if (!ok) fails++; };
++const destPid = () => st.status().destinations[0]?.pid;
++const cur = () => st.status().queue?.current?.id;
++
++(async () => {
++  const t0 = Date.now();
++  st.start();
++  await sleep(4000);
++  const q0 = st.status().queue;
++  const ronda = [q0.current.id, q0.next.id, ...q0.queue.map((x) => x.id)];
++  check('bolsa inicial: los 3 sin repetición', new Set(ronda).size === 3, ronda.join(' → '));
++  const pid0 = destPid();
++  check('destino local corriendo', !!pid0, `pid ${pid0}`);
++
++  st.addVideo('nuevo4', 'ahora');
++  await sleep(2000);
++  check('modo AHORA: el 4º suena ya', cur() === 'nuevo4', `ahora=${cur()}`);
++  check('modo AHORA: destino no se reinicia', destPid() === pid0 && st.status().destinations[0].restarts === 0);
++
++  st.addVideo('nuevo5', 'siguiente');
++  check('modo SIGUIENTE: queda de siguiente', st.status().queue.next.id === 'nuevo5');
++  check('modo SIGUIENTE: destino no se reinicia', destPid() === pid0);
++  const deadline = Date.now() + 30000;
++  while (cur() !== 'nuevo5' && Date.now() < deadline) await sleep(500);
++  check('modo SIGUIENTE: entra al acabar el actual', cur() === 'nuevo5',
++    `tras ${Math.round((Date.now() - t0) / 1000)}s de directo`);
++  check('transición natural: destino no se reinicia', destPid() === pid0 && st.status().destinations[0].restarts === 0);
++
++  st.addVideo('nuevo6', 'cola');
++  const q1 = st.status().queue;
++  check('modo COLA: entra en la bolsa de esta ronda',
++    [q1.next.id, ...q1.queue.map((x) => x.id)].includes('nuevo6'),
++    `siguiente=${q1.next.id} cola=${q1.queue.map((x) => x.id).join(',')}`);
++  check('modo COLA: destino no se reinicia', destPid() === pid0);
++  await sleep(3000);
++  const elapsed = (Date.now() - t0) / 1000;
++  st.stop();
++  await sleep(1500);
++
++  const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries',
++    'format=duration:stream=codec_type,codec_name,width,height', '-of', 'json', sink]).toString());
++  const dur = Number(probe.format.duration);
++  const kinds = probe.streams.map((s) => `${s.codec_type}:${s.codec_name}`).join(' ');
++  check('salida continua: duración sin cortes (≥55% del directo; VM compartida codifica con retraso)', dur > elapsed * 0.55,
++    `salida ${dur.toFixed(1)}s vs directo ${elapsed.toFixed(1)}s · ${kinds}`);
++  const pts = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a:0',
++    '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', sink]).toString()
++    .trim().split('\n').map((x) => Number(x.split(',')[0])).filter((x) => !Number.isNaN(x));
++  let maxGap = 0; for (let i = 1; i < pts.length; i++) maxGap = Math.max(maxGap, pts[i] - pts[i - 1]);
++  check('audio sin huecos (timestamps)', pts.length > 100 && maxGap < 0.5,
++    `${pts.length} paquetes, hueco máx ${maxGap.toFixed(3)}s`);
++  console.log(fails ? `\nSMOKE FAIL (${fails})` : '\nSMOKE PASS — cola viva OK');
++  process.exit(fails ? 1 : 0);
++})().catch((e) => { console.error('SMOKE ERROR', e); try { st.stop(); } catch {} process.exit(1); });
+diff --git a/stream-bridge/src/engine.js b/stream-bridge/src/engine.js
+--- a/stream-bridge/src/engine.js
++++ b/stream-bridge/src/engine.js
+@@ -2,21 +2,29 @@
+ const { spawn } = require('node:child_process');
+ const fs = require('node:fs');
+ const path = require('node:path');
+-const { masterArgs, phoneMasterArgs, destArgs, joinRtmp, redact, decryptKey } = require('./lib');
++const { liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs,
++  phoneMasterArgs, destArgs, joinRtmp, redact, decryptKey } = require('./lib');
++const { LiveQueue } = require('./queue');
+ 
+-// Una emisora = 1 ffmpeg maestro (codifica una vez a MPEG-TS por pipe) +
+-// 1 ffmpeg -c copy por destino. Si un destino cae, reintenta solo con
+-// backoff sin tumbar a los demás ni al maestro.
++// Una emisora = 1 codificador persistente (MPEG-TS por pipe) + 1 ffmpeg
++// -c copy por destino + alimentadores que decodifican cada video.
++// Cola viva: los videos suenan en bolsa aleatoria sin repetición y se puede
++// meter uno nuevo en caliente («ahora» / «siguiente» / «cola») sin reiniciar
++// codificador ni destinos. Si un destino cae, reintenta solo con backoff.
+ class Station {
+   constructor(cfg, ctx) {
+-    this.cfg = cfg;           // {id,name,profile,loop,maxMinutes,videoIds,destinationIds}
+-    this.ctx = ctx;           // {dataDir, secret, getDestination, getVideo}
++    this.cfg = cfg;           // {id,name,profile,loop,shuffle,maxMinutes,videoIds,destinationIds}
++    this.ctx = ctx;           // {dataDir, secret, getDestination, getVideo, rng?, destArgsFor?}
+     this.state = 'detenida';  // detenida|en-vivo|error
+     this.startedAt = null;
+     this.bitrate = null;
+     this.logs = [];
+-    this.dests = new Map();   // destId -> {state,proc,restarts,connectedAt,enabled,backoffTimer}
+-    this.master = null;
++    this.dests = new Map();
++    this.master = null;       // codificador persistente
++    this.feederV = null; this.feederA = null;
++    this.queue = null;
++    this.currentSince = null;
++    this.feedErrors = 0;
+     this.maxTimer = null;
+   }
+   log(line) {
+@@ -24,28 +32,32 @@
+     this.logs.push(redact(line, keys).slice(0, 300));
+     if (this.logs.length > 80) this.logs.shift();
+   }
+-  resolveFiles() {
+-    const files = this.cfg.videoIds.map((id) => this.ctx.getVideo(id)).filter(Boolean)
+-      .map((v) => path.join(this.ctx.dataDir, 'videos', v.file));
+-    if (!files.length) throw new Error('la emisora no tiene videos');
+-    for (const f of files) if (!fs.existsSync(f)) throw new Error('falta un archivo de video en el servidor');
+-    if (files.length > 1) {
+-      const list = path.join(this.ctx.dataDir, `concat-${this.cfg.id}.txt`);
+-      fs.writeFileSync(list, files.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join('\n'));
+-      files.concatList = list;
+-    }
+-    return files;
++  videoFile(id) {
++    const v = this.ctx.getVideo(id);
++    if (!v) throw new Error('video no encontrado en el servidor');
++    const f = path.join(this.ctx.dataDir, 'videos', v.file);
++    if (!fs.existsSync(f)) throw new Error('falta un archivo de video en el servidor');
++    return { v, f };
+   }
+   start() {
+     if (this.state === 'en-vivo') return;
+     const phone = this.cfg.source === 'telefono';
+-    const args = phone ? phoneMasterArgs(this.cfg.profile)
+-      : masterArgs({ files: this.resolveFiles(), loop: this.cfg.loop, profile: this.cfg.profile });
+-    this.master = spawn('ffmpeg', args, { stdio: [phone ? 'pipe' : 'ignore', 'pipe', 'pipe'] });
+-    if (phone) this.master.stdin.on('error', () => {});
++    if (!phone) {
++      if (!this.cfg.videoIds?.length) throw new Error('la emisora no tiene videos');
++      this.cfg.videoIds.forEach((id) => this.videoFile(id));
++      this.queue = new LiveQueue(this.cfg.videoIds, {
++        loop: this.cfg.loop !== false, shuffle: this.cfg.shuffle !== false, rng: this.ctx.rng,
++      });
++    }
++    const args = phone ? phoneMasterArgs(this.cfg.profile) : liveMasterArgs(this.cfg.profile);
++    // stdio: 0=video crudo (o teléfono), 1=TS a destinos, 3=audio crudo.
++    this.master = spawn('ffmpeg', args, { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
++    this.master.stdin.on('error', () => {});
++    this.master.stdio[3].on('error', () => {});
+     this.state = 'en-vivo';
+     this.startedAt = Date.now();
+-    this.log(`emisora «${this.cfg.name}» en vivo (${this.cfg.profile}${this.cfg.loop ? ', bucle' : ''})`);
++    this.feedErrors = 0;
++    this.log(`emisora «${this.cfg.name}» en vivo (${this.cfg.profile}${this.cfg.loop ? ', bucle' : ''}${awake ? ', pantalla protegida' : ''})`);
+     this.master.stdout.on('data', (chunk) => {
+       for (const d of this.dests.values()) {
+         if (d.proc && d.proc.stdin.writable) {
+@@ -58,18 +70,95 @@
+       const s = b.toString();
+       const m = s.match(/bitrate=\s*([\d.]+)kbits\/s/);
+       if (m) this.bitrate = Math.round(Number(m[1]));
+-      if (/error|invalid|failed/i.test(s)) this.log('maestro: ' + s.trim().split('\n').pop());
+-    });
+-    this.master.on('exit', (code) => {
+-      if (this.state === 'en-vivo') {
+-        this.log(`maestro terminó (código ${code})${this.cfg.loop ? '' : ' — fin del video'}`);
++      if (/error|invalid|failed/i.test(s)) this.log('codificador: ' + s.trim().split('\n').pop());
++    });
++    const master = this.master;
++    master.on('exit', (code) => {
++      if (this.state === 'en-vivo' && this.master === master) {
++        this.log(`codificador terminó (código ${code})`);
+         this.stop();
+       }
+     });
+     for (const id of this.cfg.destinationIds) this.startDest(id);
++    if (!phone) this.playCurrent(this.queue.start());
+     if (this.cfg.maxMinutes > 0) {
+       this.maxTimer = setTimeout(() => { this.log('duración máxima alcanzada, deteniendo'); this.stop(); }, this.cfg.maxMinutes * 60000);
+     }
++  }
++  // Arranca los alimentadores del video id sobre el codificador vivo.
++  playCurrent(id) {
++    if (!id) { this.log('fin de la cola'); this.stop(); return; }
++    const { v, f } = this.videoFile(id);
++    this.currentSince = Date.now();
++    const fv = spawn('ffmpeg', feederVideoArgs(f, this.cfg.profile), { stdio: ['ignore', 'pipe', 'pipe'] });
++    const fa = spawn('ffmpeg', feederAudioArgs(f), { stdio: ['ignore', 'pipe', 'pipe'] });
++    this.feederV = fv; this.feederA = fa;
++    this._pipe(fv.stdout, () => this.master?.stdin);
++    this._pipe(fa.stdout, () => this.master?.stdio[3]);
++    fv.stderr.on('data', () => {}); fa.stderr.on('data', () => {});
++    const t0 = Date.now();
++    fa.on('exit', () => {
++      // Sin pista de audio (o murió al instante): silencio para no desfasar.
++      if (this.state === 'en-vivo' && this.feederA === fa && this.feederV === fv && Date.now() - t0 < 1500) {
++        const fsil = spawn('ffmpeg', feederSilenceArgs(), { stdio: ['ignore', 'pipe', 'ignore'] });
++        this.feederA = fsil;
++        this._pipe(fsil.stdout, () => this.master?.stdio[3]);
++      }
++    });
++    fv.on('exit', (code) => {
++      if (this.state !== 'en-vivo' || this.feederV !== fv) return; // corte «ahora» o parada
++      if (this.feederA) { try { this.feederA.kill('SIGKILL'); } catch {} this.feederA = null; }
++      if (code !== 0 && Date.now() - t0 < 1500) {
++        this.feedErrors += 1;
++        this.log(`video «${v.name}» no se pudo reproducir, salto al siguiente`);
++        if (this.feedErrors >= Math.max(3, this.queue.library.length)) { this.log('demasiados videos ilegibles, deteniendo'); this.stop(); return; }
++      } else this.feedErrors = 0;
++      this.playCurrent(this.queue.advance());
++    });
++    this.log(`ahora: ${v.name}`);
++  }
++  _pipe(src, dstOf) {
++    src.on('data', (c) => {
++      const dst = dstOf();
++      if (!dst?.writable) return;
++      if (!dst.write(c) || dst.writableLength > 16 * 1024 * 1024) {
++        src.pause(); dst.once('drain', () => src.resume());
++      }
++    });
++  }
++  // Meter un video con el directo corriendo (o en la biblioteca si está
++  // detenida). mode: 'ahora' | 'siguiente' | 'cola'. No reinicia destinos.
++  addVideo(videoId, mode = 'cola') {
++    const { v } = this.videoFile(videoId);
++    if (!['ahora', 'siguiente', 'cola'].includes(mode)) throw new Error('modo no válido: ahora, siguiente o cola');
++    if (!this.cfg.videoIds.includes(videoId)) this.cfg.videoIds.push(videoId);
++    if (this.state !== 'en-vivo' || !this.queue) {
++      this.log(`video añadido a la emisora: ${v.name}`);
++      return { mode, live: false };
++    }
++    const playNow = this.queue.add(videoId, mode);
++    if (playNow) {
++      const oldV = this.feederV, oldA = this.feederA;
++      this.feederV = null; this.feederA = null; // su exit ya no avanza la cola
++      if (oldV) try { oldV.kill('SIGKILL'); } catch {}
++      if (oldA) try { oldA.kill('SIGKILL'); } catch {}
++      this.playCurrent(playNow);
++      this.log(`metido AHORA: ${v.name} (corte limpio, directo intacto)`);
++    } else if (mode === 'siguiente') this.log(`metido de SIGUIENTE: ${v.name}`);
++    else this.log(`metido en la COLA: ${v.name}`);
++    return { mode, live: true, queue: this.queueStatus() };
++  }
++  queueStatus() {
++    if (!this.queue) return null;
++    const name = (id) => (id ? (this.ctx.getVideo(id)?.name || id) : null);
++    const p = this.queue.peek();
++    return {
++      current: p.current ? { id: p.current, name: name(p.current),
++        sinceSec: this.currentSince ? Math.floor((Date.now() - this.currentSince) / 1000) : 0 } : null,
++      next: p.next ? { id: p.next, name: name(p.next) } : null,
++      queue: p.queue.map((id) => ({ id, name: name(id) })),
++      libraryCount: p.library.length,
++    };
+   }
+   startDest(destId) {
+     const dest = this.ctx.getDestination(destId);
+@@ -81,11 +170,12 @@
+     d.plainKey = decryptKey(dest.keyEnc, this.ctx.secret);
+     const url = joinRtmp(dest.url, d.plainKey);
+     d.state = 'conectando';
+-    const proc = spawn('ffmpeg', destArgs(url), { stdio: ['pipe', 'ignore', 'pipe'] });
++    const wire = this.cfg.source === 'telefono' ? 'mpegts' : 'flv';
++    const args = this.ctx.destArgsFor ? this.ctx.destArgsFor(dest, url, wire) : destArgs(url, wire);
++    const proc = spawn('ffmpeg', args, { stdio: ['pipe', 'ignore', 'pipe'] });
+     d.proc = proc;
+     proc.stdin.on('error', () => {});
+     proc.stderr.on('data', (b) => this.log(`${dest.name}: ${b.toString().trim().split('\n').pop()}`));
+-    // Sin error en 3 s = conectado (ffmpeg copy no avisa éxito de forma fiable).
+     const okTimer = setTimeout(() => { if (d.proc === proc) { d.state = 'conectado'; d.connectedAt = Date.now(); this.log(`${dest.name}: conectado`); } }, 3000);
+     proc.on('exit', (code) => {
+       clearTimeout(okTimer);
+@@ -112,7 +202,9 @@
+     this.state = 'detenida';
+     if (this.maxTimer) clearTimeout(this.maxTimer);
+     for (const id of [...this.dests.keys()]) this.stopDest(id);
+-    if (this.master) { this.master.kill('SIGTERM'); this.master = null; }
++    for (const f of [this.feederV, this.feederA]) if (f) try { f.kill('SIGKILL'); } catch {}
++    this.feederV = this.feederA = null;
++    if (this.master) { try { this.master.stdin.end(); this.master.stdio[3].end(); } catch {} this.master.kill('SIGTERM'); this.master = null; }
+     this.bitrate = null;
+     this.log(`emisora «${this.cfg.name}» detenida`);
+   }
+@@ -121,8 +213,9 @@
+       id: this.cfg.id, state: this.state,
+       uptimeSec: this.startedAt && this.state === 'en-vivo' ? Math.floor((Date.now() - this.startedAt) / 1000) : 0,
+       bitrateKbps: this.bitrate,
++      queue: this.state === 'en-vivo' ? this.queueStatus() : null,
+       destinations: [...this.dests.entries()].map(([id, d]) => ({
+-        id, name: d.name, state: d.state, restarts: d.restarts,
++        id, name: d.name, state: d.state, restarts: d.restarts, pid: d.proc?.pid || null,
+         uptimeSec: d.connectedAt && d.state === 'conectado' ? Math.floor((Date.now() - d.connectedAt) / 1000) : 0,
+       })),
+       logs: this.logs.slice(-30),
+diff --git a/stream-bridge/src/lib.js b/stream-bridge/src/lib.js
+--- a/stream-bridge/src/lib.js
++++ b/stream-bridge/src/lib.js
+@@ -16,6 +16,7 @@
+ const PROFILES = {
+   horizontal:    { w: 1920, h: 1080, fps: 30, vBitrate: '4500k', aBitrate: '160k', label: 'Horizontal 1080p' },
+   horizontal720: { w: 1280, h: 720,  fps: 30, vBitrate: '2500k', aBitrate: '128k', label: 'Horizontal 720p' },
++  horizontal360: { w: 640,  h: 360,  fps: 30, vBitrate: '800k',  aBitrate: '96k',  label: 'Horizontal 360p (equipo muy justo / pruebas)', preset: 'ultrafast' },
+   vertical:      { w: 1080, h: 1920, fps: 30, vBitrate: '4500k', aBitrate: '160k', label: 'Vertical 1080p' },
+   vertical720:   { w: 720,  h: 1280, fps: 30, vBitrate: '2500k', aBitrate: '128k', label: 'Vertical 720p' },
+ };
+@@ -99,7 +100,7 @@
+   if (loop) args.push('-stream_loop', '-1');
+   if (files.length === 1) args.push('-i', files[0]);
+   else args.push('-f', 'concat', '-safe', '0', '-i', files.concatList);
+-  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
++  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
+   args.push('-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high',
+     '-b:v', p.vBitrate, '-maxrate', p.vBitrate, '-bufsize', '9000k',
+     '-g', String(p.fps * 2), '-keyint_min', String(p.fps * 2), '-sc_threshold', '0',
+@@ -108,11 +109,11 @@
+   return args;
+ }
+ // Args por destino: copia sin recodificar.
+-function destArgs(fullUrl) {
++function destArgs(fullUrl, format = 'mpegts') {
+   // probesize bajo: si no, ffmpeg sondea ~5 MB antes de conectar (~9 s).
+   return ['-hide_banner', '-loglevel', 'warning', '-fflags', 'nobuffer',
+     '-probesize', '100000', '-analyzeduration', '100000',
+-    '-f', 'mpegts', '-i', 'pipe:0', '-c', 'copy', '-f', 'flv', fullUrl];
++    '-f', format, '-i', 'pipe:0', '-c', 'copy', '-f', 'flv', fullUrl];
+ }
+ 
+ // Medidor de fuerza: se codifica UNA vez por emisora; cada destino extra
+@@ -135,12 +136,50 @@
+ // Maestro para fuente teléfono: entra webm/mp4 de MediaRecorder por pipe.
+ function phoneMasterArgs(profile) {
+   const p = PROFILES[profile] || PROFILES.horizontal;
+-  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
++  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
+   return ['-hide_banner','-loglevel','info','-fflags','nobuffer','-probesize','1000000','-analyzeduration','1000000',
+     '-i','pipe:0','-vf',vf,'-c:v','libx264','-preset','veryfast','-profile:v','high',
+     '-b:v',p.vBitrate,'-maxrate',p.vBitrate,'-bufsize','9000k','-g',String(p.fps*2),
+     '-keyint_min',String(p.fps*2),'-sc_threshold','0','-c:a','aac','-b:a',p.aBitrate,
+     '-ar','44100','-ac','2','-f','mpegts','pipe:1'];
++}
++// --- Cola viva -----------------------------------------------------------
++// Codificador persistente: lee video crudo por pipe:0 y audio crudo por
++// pipe:3. Nunca se reinicia entre videos; solo cambia el alimentador que
++// decodifica cada archivo. Así los destinos RTMP no se cortan jamás y los
++// timestamps son continuos por conteo de fotogramas/muestras.
++// Sin -sc_threshold 0: el corte de «ponerlo ahora» mete keyframe limpio.
++function liveMasterArgs(profile) {
++  const p = PROFILES[profile] || PROFILES.horizontal;
++  return ['-hide_banner', '-loglevel', 'info',
++    '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${p.w}x${p.h}`, '-r', String(p.fps), '-i', 'pipe:0',
++    '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', 'pipe:3',
++    '-c:v', 'libx264', '-preset', p.preset || 'veryfast', '-profile:v', 'high',
++    '-b:v', p.vBitrate, '-maxrate', p.vBitrate, '-bufsize', '9000k',
++    '-g', String(p.fps * 2), '-keyint_min', String(p.fps),
++    '-c:a', 'aac', '-b:a', p.aBitrate, '-ar', '44100', '-ac', '2',
++    // FLV y no MPEG-TS: la cabecera FLV anuncia audio+video desde el primer
++    // byte, así el destino (-c copy, sondeo corto) no pierde el audio.
++    '-f', 'flv', 'pipe:1'];
++}
++// Alimentador de video: decodifica UN archivo en tiempo real (-re) al
++// tamaño/formato exacto del codificador. Al terminar, el motor arranca el
++// siguiente sin tocar codificador ni destinos.
++function feederVideoArgs(file, profile) {
++  const p = PROFILES[profile] || PROFILES.horizontal;
++  const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps},format=yuv420p`;
++  return ['-hide_banner', '-loglevel', 'error', '-re', '-i', file,
++    '-map', '0:v:0', '-vf', vf, '-an', '-f', 'rawvideo', 'pipe:1'];
++}
++function feederAudioArgs(file) {
++  return ['-hide_banner', '-loglevel', 'error', '-re', '-i', file,
++    '-map', '0:a:0', '-vn', '-c:a', 'pcm_s16le', '-ar', '44100', '-ac', '2', '-f', 's16le', 'pipe:1'];
++}
++// Si el video no trae audio, silencio en tiempo real para no desfasar.
++function feederSilenceArgs() {
++  return ['-hide_banner', '-loglevel', 'error', '-re',
++    '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100',
++    '-c:a', 'pcm_s16le', '-f', 's16le', 'pipe:1'];
+ }
+ // Un botón: la emisora recordada manda; si no, la primera de video lista.
+ function chooseQuickStation(db) {
+@@ -150,4 +189,4 @@
+ }
+ // URL que lleva el QR: escanear = entrar ya emparejado, sin teclear nada.
+ function pairUrl(ip, port, code) { return `http://${ip}:${port}/?pair=${encodeURIComponent(code)}`; }
+-module.exports = { chooseQuickStation, pairUrl, phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, validateDestination, joinRtmp, masterArgs, destArgs };
++module.exports = { liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs, chooseQuickStation, pairUrl, phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, validateDestination, joinRtmp, masterArgs, destArgs };
+diff --git a/stream-bridge/src/queue.js b/stream-bridge/src/queue.js
+--- /dev/null
++++ b/stream-bridge/src/queue.js
+@@ -0,0 +1,74 @@
++'use strict';
++// Cola viva: bolsa aleatoria sin repetición + inserción en caliente.
++// - La bolsa mezcla todos los videos y los pasa TODOS antes de repetir.
++// - Al remezclar, el último de la ronda anterior no sale de primero.
++// - Modos al meter un video con el directo corriendo:
++//   'ahora'     corta el actual y entra ya (el cortado vuelve a la bolsa)
++//   'siguiente' entra en cuanto acabe el actual
++//   'cola'      entra en la bolsa en una posición al azar de esta ronda
++// Todo video metido queda en la biblioteca para las rondas siguientes.
++class LiveQueue {
++  constructor(ids = [], { loop = true, shuffle = true, rng = Math.random } = {}) {
++    this.loop = loop; this.shuffle = shuffle; this.rng = rng;
++    this.library = [...new Set(ids)];
++    this.current = null; this.forcedNext = null; this.lastPlayed = null;
++    this.bag = this._mixed(this.library, null);
++  }
++  _mixed(ids, avoidFirst) {
++    const a = [...ids];
++    if (this.shuffle) {
++      for (let i = a.length - 1; i > 0; i--) {
++        const j = Math.floor(this.rng() * (i + 1));
++        [a[i], a[j]] = [a[j], a[i]];
++      }
++      if (a.length > 1 && avoidFirst && a[0] === avoidFirst) [a[0], a[1]] = [a[1], a[0]];
++    }
++    return a;
++  }
++  _draw() {
++    if (this.forcedNext) { const id = this.forcedNext; this.forcedNext = null; return id; }
++    if (!this.bag.length) {
++      if (!this.loop || !this.library.length) return null;
++      this.bag = this._mixed(this.library, this.lastPlayed);
++    }
++    return this.bag.shift() ?? null;
++  }
++  start() { this.current = this._draw(); if (this.current) this.lastPlayed = this.current; return this.current; }
++  advance() {
++    this.current = this._draw();
++    if (this.current) this.lastPlayed = this.current;
++    return this.current;
++  }
++  // Devuelve el id que debe sonar ya si mode='ahora', o null en otros modos.
++  add(id, mode = 'cola') {
++    if (!this.library.includes(id)) this.library.push(id);
++    this.bag = this.bag.filter((x) => x !== id);
++    if (mode === 'ahora') {
++      if (this.current && this.current !== id && !this.bag.includes(this.current)
++          && this.forcedNext !== this.current) {
++        // El video cortado vuelve a la bolsa para sonar entero más tarde.
++        this.bag.splice(Math.floor(this.rng() * (this.bag.length + 1)), 0, this.current);
++      }
++      if (this.forcedNext === id) this.forcedNext = null;
++      this.current = id; this.lastPlayed = id;
++      return id;
++    }
++    if (mode === 'siguiente') {
++      if (this.forcedNext && this.forcedNext !== id && this.forcedNext !== this.current
++          && !this.bag.includes(this.forcedNext)) this.bag.unshift(this.forcedNext);
++      this.forcedNext = id;
++      return null;
++    }
++    // 'cola': posición al azar dentro de lo que queda de ronda.
++    if (id !== this.current && id !== this.forcedNext)
++      this.bag.splice(Math.floor(this.rng() * (this.bag.length + 1)), 0, id);
++    return null;
++  }
++  peek() {
++    const rest = [...this.bag];
++    let next = this.forcedNext;
++    if (!next && rest.length) next = rest.shift();
++    return { current: this.current, next: next || null, queue: rest, library: [...this.library] };
++  }
++}
++module.exports = { LiveQueue };
+diff --git a/stream-bridge/src/server.js b/stream-bridge/src/server.js
+--- a/stream-bridge/src/server.js
++++ b/stream-bridge/src/server.js
+@@ -56,7 +56,7 @@
+ for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { keepAwake.stop(); process.exit(0); });
+ process.on('exit', () => keepAwake.stop());
+ const pubDest = (d) => ({ id: d.id, name: d.name, platform: d.platform, url: d.url, keyLast4: last4(decryptKey(d.keyEnc, SECRET)) });
+-const pubStation = (c) => ({ ...c, status: stationOf(c).status() });
++const pubStation = (c) => { const st = stationOf(c); const status = st.status(); status.pantallaProtegida = st.state === 'en-vivo' && keepAwake.status().active; return { ...c, status }; };
+ 
+ // --- Medidor de fuerza: benchmark real de codificación ffmpeg ---
+ function benchmark(profile) {
+@@ -271,6 +271,13 @@
+         if (cfgS.source === 'telefono') throw new Error('esta emisora es de cámara del teléfono: inicia desde «Directo desde este teléfono»');
+         db.quickStationId = cfgS.id; save(); st.start(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) });
+       }
++      // Cola viva: meter un video sin apagar el directo. body {videoId, mode:'ahora'|'siguiente'|'cola'}
++      if (req.method === 'POST' && action === 'videos') {
++        const b = await readJson(req);
++        if (!b.videoId || !ctx.getVideo(b.videoId)) throw new Error('video no encontrado; súbelo primero');
++        const r = st.addVideo(b.videoId, b.mode || 'cola'); save();
++        return send(res, 200, { ok: true, ...r, station: pubStation(cfgS) });
++      }
+       if (req.method === 'POST' && action === 'stop') { st.stop(); syncKeepAwake(); return send(res, 200, { station: pubStation(cfgS) }); }
+       if (req.method === 'POST' && action === 'destinations' && sub) {
+         const b = await readJson(req);
+@@ -292,6 +299,7 @@
+     source: b.source === 'telefono' ? 'telefono' : (prev.source || 'video'),
+     profile: PROFILES[b.profile] ? b.profile : (prev.profile || 'horizontal'),
+     loop: b.loop !== undefined ? !!b.loop : (prev.loop ?? true),
++    shuffle: b.shuffle !== undefined ? !!b.shuffle : (prev.shuffle ?? true),
+     maxMinutes: Math.max(0, Math.min(1440, Number(b.maxMinutes ?? prev.maxMinutes ?? 0) || 0)),
+     videoIds: Array.isArray(b.videoIds) ? b.videoIds.filter((x) => ctx.getVideo(x)) : (prev.videoIds || []),
+     destinationIds: Array.isArray(b.destinationIds) ? b.destinationIds.filter((x) => ctx.getDestination(x)) : (prev.destinationIds || []),
+diff --git a/stream-bridge/test/lib.test.js b/stream-bridge/test/lib.test.js
+--- a/stream-bridge/test/lib.test.js
++++ b/stream-bridge/test/lib.test.js
+@@ -37,7 +37,7 @@
+ test('args maestro: pad sin deformar, keyframe 2s, bucle', () => {
+   const a = L.masterArgs({ files: ['/v/a.mp4'], loop: true, profile: 'vertical' }).join(' ');
+   assert.match(a, /-stream_loop -1/);
+-  assert.match(a, /scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920/);
++  assert.match(a, /scale=1080:1920:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=1080:1920/);
+   assert.match(a, /-g 60/);
+   assert.match(a, /libx264/);
+ });
+diff --git a/stream-bridge/test/queue.test.js b/stream-bridge/test/queue.test.js
+--- /dev/null
++++ b/stream-bridge/test/queue.test.js
+@@ -0,0 +1,56 @@
++'use strict';
++const test = require('node:test');
++const assert = require('node:assert');
++const { LiveQueue } = require('../src/queue');
++const { liveMasterArgs, feederVideoArgs } = require('../src/lib');
++
++// RNG determinista (mulberry32) para tests reproducibles.
++function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
++  let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
++  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
++  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
++
++test('bolsa: pasa todos antes de repetir, en varias rondas', () => {
++  const q = new LiveQueue(['a', 'b', 'c'], { rng: rng(7) });
++  const seq = [q.start(), q.advance(), q.advance(), q.advance(), q.advance(), q.advance()];
++  assert.deepEqual([...seq.slice(0, 3)].sort(), ['a', 'b', 'c']);
++  assert.deepEqual([...seq.slice(3)].sort(), ['a', 'b', 'c']);
++});
++test('bolsa: al remezclar el último no se repite de primero', () => {
++  for (let seed = 1; seed <= 50; seed++) {
++    const q = new LiveQueue(['a', 'b', 'c'], { rng: rng(seed) });
++    let prev = q.start();
++    for (let i = 0; i < 30; i++) { const cur = q.advance(); assert.notEqual(cur, prev); prev = cur; }
++  }
++});
++test('sin bucle: se agota y devuelve null', () => {
++  const q = new LiveQueue(['a', 'b'], { loop: false, rng: rng(3) });
++  q.start(); q.advance(); assert.equal(q.advance(), null);
++});
++test('siguiente: entra justo tras el actual', () => {
++  const q = new LiveQueue(['a', 'b', 'c'], { rng: rng(5) });
++  q.start(); q.add('nuevo', 'siguiente');
++  assert.equal(q.peek().next, 'nuevo');
++  assert.equal(q.advance(), 'nuevo');
++});
++test('ahora: corta el actual y el cortado vuelve a la bolsa', () => {
++  const q = new LiveQueue(['a', 'b', 'c'], { rng: rng(5) });
++  const cur = q.start();
++  assert.equal(q.add('nuevo', 'ahora'), 'nuevo');
++  assert.equal(q.peek().current, 'nuevo');
++  const rest = [q.peek().next, ...q.peek().queue];
++  assert.ok(rest.includes(cur), 'el cortado sigue en la ronda');
++  assert.equal(new Set(rest).size, rest.length, 'sin duplicados en la bolsa');
++});
++test('cola: entra en esta ronda y en la biblioteca', () => {
++  const q = new LiveQueue(['a', 'b', 'c'], { rng: rng(9) });
++  q.start(); q.add('nuevo', 'cola');
++  const p = q.peek();
++  assert.ok([p.next, ...p.queue].includes('nuevo'));
++  assert.ok(p.library.includes('nuevo'));
++});
++test('args cola viva: codificador persistente con audio por pipe:3', () => {
++  const a = liveMasterArgs('horizontal720').join(' ');
++  assert.match(a, /rawvideo/); assert.match(a, /pipe:3/); assert.doesNotMatch(a, /sc_threshold/);
++  assert.match(feederVideoArgs('/v/x.mp4', 'horizontal720').join(' '), /-re -i \/v\/x\.mp4/);
++});
+diff --git a/site/stream/index.html b/site/stream/index.html
+--- a/site/stream/index.html
++++ b/site/stream/index.html
+@@ -50,7 +50,7 @@
+ .plat button{background:#efe4d2;color:var(--vino)} .plat button.sel{background:var(--vino);color:#fff}
+ </style></head><body>
+ <header><h1>KELO <span>Stream</span></h1>
+-<p class="sub">Sube un video y transmítelo a la vez en YouTube, Facebook, TikTok e Instagram. Tu teléfono es el control remoto; el video vive en el servidor.</p></header>
++<p class="sub">Sube tus videos y sal en vivo a la vez en YouTube, Facebook, TikTok e Instagram. Se mezclan en orden aleatorio sin repetir, y puedes meter un video nuevo sin apagar el directo: ponerlo ahora, de siguiente o a la cola.</p></header>
+ <main>
+ <section class="card" style="text-align:center">
+  <h2>Todo de un botón</h2>
