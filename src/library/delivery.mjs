@@ -246,7 +246,7 @@ export function summarizeEmailError(err) {
  * @param {string} [opts.whatsappUrl] enlace comunidad; por defecto DEFAULT_WHATSAPP_URL; '' explícito = no se menciona
  * @param {Function} [opts.now]   reloj inyectable para tests
  */
-export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DEFAULT_WHATSAPP_URL, now = Date.now} = {}) {
+export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DEFAULT_WHATSAPP_URL, now = Date.now, countLeads = null, authorizeCount = null} = {}) {
   if (!secret || secret.length < 16) throw new Error('mountLibrary: secret de 16+ caracteres requerido');
   const ipLimit = limiter(10, 10 * 60 * 1000, now);      // 10 envíos / 10 min por IP
   const emailLimit = limiter(5, 24 * 3600 * 1000, now);   // 5 libros / día por correo
@@ -340,6 +340,26 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DE
       } catch (err) { recordEmail(sendEmail.provider, false, book, email, err); }
     }
     return s.json(generic);
+  });
+
+
+  // Conteo de correos para Business OS: SOLO agregados, jamás direcciones
+  // ni nombres. Exige la autenticación inyectada (admin/equipo); sin ella
+  // no se expone nada. Sin countLeads/authorizeCount montados = 503 honesto.
+  app.get('/library-api/leads/count', async (q, s) => {
+    noStore(s);
+    if (!countLeads || !authorizeCount) return s.status(503).json({ok:false, error:'conteo_no_configurado'});
+    let allowed = false;
+    try { allowed = await authorizeCount(q); } catch { allowed = false; }
+    if (!allowed) return s.status(401).json({ok:false, error:'no_autorizado'});
+    try {
+      const c = await countLeads();
+      const porLibro = {};
+      for (const b of BOOKS) porLibro[b.slug] = Math.max(0, Math.trunc(+c?.porLibro?.[b.slug]) || 0);
+      const total = Math.max(0, Math.trunc(+c?.total) || 0);
+      const ultimo = typeof c?.ultimo === 'string' && c.ultimo ? c.ultimo : null;
+      return s.json({ok:true, total, porLibro, ultimo});
+    } catch { return s.status(503).json({ok:false, error:'conteo_no_disponible'}); }
   });
 
   app.get('/library-api/health', (q, s) => {

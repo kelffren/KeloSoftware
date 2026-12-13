@@ -16,7 +16,7 @@ function fakeApp() {
     post: (p, h) => routes.set('POST ' + p, h),
     get: (p, h) => routes.set('GET ' + p, h),
   };
-  async function call(method, path, {body = {}, ip = '1.2.3.4', params = {}} = {}) {
+  async function call(method, path, {body = {}, ip = '1.2.3.4', params = {}, headers = {}} = {}) {
     let key = `${method} ${path}`, handler = routes.get(key);
     if (!handler) { // ruta con :token
       for (const [k, h] of routes) {
@@ -30,7 +30,7 @@ function fakeApp() {
       set(k, v) { this.headers[k] = v; return this; },
       status(c) { this.statusCode = c; return this; },
       json(b) { this.body = b; return this; }};
-    const req = {body, ip, params, get: h => h === 'x-forwarded-for' ? ip : undefined};
+    const req = {body, ip, params, get: h => h === 'x-forwarded-for' ? ip : headers[h.toLowerCase()]};
     await handler(req, res);
     return res;
   }
@@ -46,6 +46,8 @@ function setup(opts = {}) {
     sendEmail: 'sendEmail' in opts ? opts.sendEmail
       : async mail => { sent.push(mail); },
     whatsappUrl: 'whatsappUrl' in opts ? opts.whatsappUrl : '',
+    countLeads: opts.countLeads ?? null,
+    authorizeCount: opts.authorizeCount ?? null,
   });
   return {call, saved, sent, lib, advance: ms => { t += ms; }, now: () => t};
 }
@@ -336,4 +338,24 @@ test('WhatsApp por defecto: enlace del fundador sin variable en Render', async (
   assert.equal(h.body.whatsapp, true);
   const r = await call('POST', '/library-api/lead', {body: lead()});
   assert.equal(r.body.whatsappUrl, DEFAULT_WHATSAPP_URL);
+});
+
+
+test('conteo correos: sin auth 401, con auth solo agregados, sin montar 503', async () => {
+  const countLeads = async () => ({total: 26, porLibro: {'el-codigo-del-ingles': 25, 'el-mapa-completo': 1, 'otro': 99}, ultimo: '2026-12-13T04:12:26Z', email: 'no@debe-salir.com'});
+  const authorizeCount = q => q.get('authorization') === 'Bearer bueno';
+  const {call} = setup({countLeads, authorizeCount});
+  const sin = await call('GET', '/library-api/leads/count');
+  assert.equal(sin.statusCode, 401);
+  const mal = await call('GET', '/library-api/leads/count', {headers: {authorization: 'Bearer malo'}});
+  assert.equal(mal.statusCode, 401);
+  const ok = await call('GET', '/library-api/leads/count', {headers: {authorization: 'Bearer bueno'}});
+  assert.equal(ok.statusCode, 200);
+  assert.deepEqual(ok.body, {ok: true, total: 26,
+    porLibro: {'el-codigo-del-ingles': 25, 'el-mapa-completo': 1, 'el-secreto-del-ingles-rapido': 0},
+    ultimo: '2026-12-13T04:12:26Z'});
+  assert.ok(!JSON.stringify(ok.body).includes('@'));
+  const sinMontar = setup();
+  const r = await sinMontar.call('GET', '/library-api/leads/count', {headers: {authorization: 'Bearer bueno'}});
+  assert.equal(r.statusCode, 503);
 });

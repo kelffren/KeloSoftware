@@ -47,6 +47,17 @@ function paintHello(name) {
   h.append(hi, comma, nm);
 }
 
+/** Resumen de correos de libros: total real + desglose corto; sin dato = —. */
+export function correosResumen(c) {
+  if (!c || c.total === null || c.total === undefined || !Number.isFinite(+c.total))
+    return { num: '—', sub: 'sin conexión' };
+  const nombres = { 'el-codigo-del-ingles': 'Código', 'el-mapa-completo': 'Mapa', 'el-secreto-del-ingles-rapido': 'Escucha' };
+  const partes = Object.entries(c.porLibro || {})
+    .filter(([, n]) => +n > 0)
+    .map(([slug, n]) => `${nombres[slug] || slug} ${+n}`);
+  return { num: String(+c.total), sub: partes.length ? partes.join(' · ') : 'guardados' };
+}
+
 const KIND = { delivery: 'entrega', call: 'llamada', follow_up: 'seguimiento' };
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
@@ -241,6 +252,9 @@ function render(state) {
   $('reservasSub').textContent = reservasLabel(state.next.sub, state.reservas);
   $('mensajesNum').textContent = state.mensajes === null ? '—' : String(state.mensajes);
   $('mensajesSub').textContent = state.mensajes === null ? 'sin responder' : state.mensajes === 0 ? 'Al día' : 'sin responder';
+  const correos = correosResumen(state.correos);
+  if ($('correosNum')) $('correosNum').textContent = correos.num;
+  if ($('correosSub')) $('correosSub').textContent = correos.sub;
   // Eventos reales entre polls (sin loop en producción).
   if (prev) {
     if (state.online !== null && prev.online !== null && state.online > prev.online) entraAlguien();
@@ -252,7 +266,7 @@ function render(state) {
 
 async function loadReal() {
   if (!token() || $('homeView')?.hidden) return;
-  const [dash, home, agenda, queue, connect, office, me] = await Promise.all([
+  const [dash, home, agenda, queue, connect, office, me, correos] = await Promise.all([
     soft(rpc('kelo_dashboard')),
     soft(rpc('kelo_home')),
     soft(rpc('kelo_crm_agenda')),
@@ -264,6 +278,10 @@ async function loadReal() {
     }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
     soft(fetch(`${base}/auth/v1/user`, { headers: headers(), signal: AbortSignal.timeout(20000) })
       .then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
+    soft(fetch('https://kelo-software-inbox.onrender.com/library-api/leads/count', {
+      cache: 'no-store', signal: AbortSignal.timeout(25000),
+      headers: { Authorization: 'Bearer ' + token() },
+    }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
   ]);
   const d = dash.ok ? dash.v : null;
   const meta = me.ok ? (me.v?.user_metadata || {}) : {};
@@ -288,6 +306,7 @@ async function loadReal() {
     serie: d?.serie_7d || null,
     reservas: d?.reservas_hoy !== null && d?.reservas_hoy !== undefined ? +d.reservas_hoy : (agenda.ok ? reservasHoy(agendaRows) : null),
     mensajes: queue.ok ? sinResponder(queue.v) : null,
+    correos: correos.ok && correos.v?.ok ? correos.v : null,
   });
 }
 
