@@ -9,6 +9,7 @@ import {mountPvp} from './src/pvp/http.mjs';
 import {mountRpg} from './src/rpg/http.mjs';
 import {mountLibrary,resolveWhatsappUrl,createEmailSender} from './src/library/delivery.mjs';
 import {mountSequence,createSequenceAppsScriptSender} from './src/library/sequence.mjs';
+import {fetchTableSecret,resolveLibrarySecret} from './src/library/secret.mjs';
 import {readFileSync} from 'node:fs';
 
 
@@ -88,8 +89,9 @@ const sequenceStore={
  markDownloaded:(email,book,at)=>sbLib('library_leads','email='+eq(email)+'&book='+eq(book)+'&downloaded_at=is.null',{method:'PATCH',body:{downloaded_at:at},prefer:'return=minimal'}),
 };
 let sequenceApi=null;
-try{sequenceApi=mountSequence(app,{store:sequenceStore,sendEmail:createSequenceAppsScriptSender(process.env),secret:process.env.LIBRARY_SECRET||ADMIN_KEY,authorizeAdmin:authorizeLibraryAdmin,publicBaseUrl:process.env.SEQUENCE_PAGES_URL||undefined,edgeBaseUrl:process.env.SEQUENCE_EDGE_URL||undefined});console.log('[secuencia] activa')}catch(e){console.error('[secuencia] desactivada:',e.message)}
-try{mountLibrary(app,{secret:process.env.LIBRARY_SECRET||ADMIN_KEY,
+let librarySecret=process.env.LIBRARY_SECRET||ADMIN_KEY,libraryLegacySecret=null;
+const mountLibraryStack=()=>{try{sequenceApi=mountSequence(app,{store:sequenceStore,sendEmail:createSequenceAppsScriptSender(process.env),secret:librarySecret,legacySecret:libraryLegacySecret,authorizeAdmin:authorizeLibraryAdmin,publicBaseUrl:process.env.SEQUENCE_PAGES_URL||undefined,edgeBaseUrl:process.env.SEQUENCE_EDGE_URL||undefined});console.log('[secuencia] activa')}catch(e){console.error('[secuencia] desactivada:',e.message)}
+try{mountLibrary(app,{secret:librarySecret,legacySecret:libraryLegacySecret,
  // Conteo correos libros (Business OS): agregados con service key SOLO en
  // servidor; se seleccionan book+created_at, nunca email/nombre. Auth: la
  // misma del dashboard — ADMIN_KEY o usuario Supabase admin/miembro Connect.
@@ -97,7 +99,10 @@ try{mountLibrary(app,{secret:process.env.LIBRARY_SECRET||ADMIN_KEY,
  authorizeCount:authorizeLibraryAdmin,
 onLead:lead=>sequenceApi?sequenceApi.enrollLead(lead):null,
 trackDownloadUrl:sequenceApi?sequenceApi.downloadTrackUrl:null,
-whatsappUrl:resolveWhatsappUrl(process.env),sendEmail:createEmailSender(process.env),saveLead:async lead=>{const r=await fetch(SUPABASE_URL+'/rest/v1/library_leads?on_conflict=email,book',{method:'POST',headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(lead),signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('library_leads '+r.status)}})}catch(e){console.error('[library] desactivado:',e.message)}
+whatsappUrl:resolveWhatsappUrl(process.env),sendEmail:createEmailSender(process.env),saveLead:async lead=>{const r=await fetch(SUPABASE_URL+'/rest/v1/library_leads?on_conflict=email,book',{method:'POST',headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(lead),signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('library_leads '+r.status)}})}catch(e){console.error('[library] desactivado:',e.message)}};
+// Secreto compartido de tabla privada (sin copiar claves; orden 2026-12-13).
+// Si la tabla aún no existe, respaldo de entorno y nada se rompe.
+resolveLibrarySecret({envSecret:librarySecret,fetchSecret:()=>fetchTableSecret({url:SUPABASE_URL,key:SUPABASE_SERVICE_KEY})}).then(r=>{librarySecret=r.secret;libraryLegacySecret=r.legacySecret;console.log('[library] secreto:',r.source);mountLibraryStack()}).catch(()=>mountLibraryStack());
 // BufferMuse: programador propio tipo Buffer (src/publish/): cola Supabase + tick + adaptadores oficiales Instagram/Threads/Facebook/YouTube. Inerte sin env vars por canal; guia docs/BUFFERMUSE.md. Tokens OAuth sellados en kelo_accounts (patron ManyMuse), nunca en chat/logs.
 try{const bm=mountBufferMuse(app,{env:process.env,tokenStore:{load:async id=>{const row=await accountById(id);if(!row?.token)return null;let meta={};try{meta=JSON.parse(row.label||'{}')}catch{}return{token:unseal(row.token),userId:meta.userId||'',savedAt:meta.savedAt||0}},save:async(id,{token,userId})=>saveAccount({id,label:JSON.stringify({userId:userId||'',savedAt:Date.now()}),token:seal(token)})}});console.log('[buffermuse]',Object.entries(bm.engine.health().channels).map(([n,c])=>n+':'+(c.configured?'ok':'sin configurar')).join(' '))}catch(e){console.error('[buffermuse] desactivado:',e.message)}
 // KELO Acortador: conteo de clics /libro y /100 (src/link-clicks/, docs/ACORTADOR-CLICS.md). POST /links/click público con lista blanca; lectura tras el guard /api. Sin tabla aplicada degrada a stored:false.

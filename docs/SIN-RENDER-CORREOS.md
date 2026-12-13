@@ -18,12 +18,15 @@ la migración/Edge aún no están activadas, con timeout corto de 6 s).
 
 ## Activación (en este orden)
 1. Supabase SQL editor: aplicar
-   `supabase/migrations/20261213130000_kelo_library_panel.sql`.
+   `supabase/migrations/20261213130000_kelo_library_panel.sql` y
+   `supabase/migrations/20261213140000_kelo_library_secret.sql` (secreto
+   compartido generado por SQL en tabla privada; nadie copia ni pega
+   claves — orden del fundador 2026-12-13, Render descartado para esto).
 2. Supabase Edge Functions: crear/desplegar `kelo-library` con el código de
-   `supabase/functions/kelo-library/index.ts`, **Verify JWT: OFF**, y secret
-   `LIBRARY_SECRET` = el mismo valor que usa Render (`LIBRARY_SECRET`, o
-   `ADMIN_KEY` si aquel no existe). Copiarlo de Render Environment sin
-   pegarlo en chat ni en el repo.
+   `supabase/functions/kelo-library/index.ts`, **Verify JWT: OFF**. Sin
+   secretos que pegar: la función lee el secreto de la tabla con service
+   role. El motor firmante lee la misma tabla; el secreto de entorno solo
+   verifica tokens viejos ya enviados.
 3. Render `kelo-software-inbox`: Manual Deploy → Deploy latest commit
    (para que la secuencia genere los enlaces nuevos). Sin tocar variables.
    Si existiera `SEQUENCE_PUBLIC_URL` en Render, ya no se usa: las variables
