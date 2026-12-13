@@ -9,6 +9,7 @@ const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, va
 const { Station } = require('./engine');
 const { MuseBridge, mapModo, DEFAULT_MANIFEST_URL } = require('./muse-bridge');
 const { KeepAwake } = require('./keepawake');
+const { Updater, RESTART_EXIT_CODE } = require('./updater');
 
 const PORT = Number(process.env.PORT || 8787);
 const DATA = process.env.STREAM_DATA_DIR || path.join(__dirname, '..', 'data');
@@ -57,6 +58,17 @@ const syncKeepAwake = () => keepAwake.sync([...stations.values()].some((x) => x.
 setInterval(syncKeepAwake, 1000).unref(); // caza fin de video, duración máxima y cortes
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { keepAwake.stop(); process.exit(0); });
 process.on('exit', () => keepAwake.stop());
+// Autoactualizador: al arrancar y cada 6 h pregunta a GitHub y se actualiza
+// solo (nunca con directo en vivo, nunca toca data/ ni tools/). Al aplicar
+// sale con código 75 y INICIAR-KELO-STREAM.bat lo relanza ya actualizado.
+// Se apaga con STREAM_AUTOUPDATE=0.
+const updater = new Updater({
+  rootDir: path.join(__dirname, '..'), dataDir: DATA,
+  enabled: process.env.STREAM_AUTOUPDATE !== '0',
+  intervalMs: Number(process.env.STREAM_UPDATE_INTERVAL_MS || 6 * 3600_000),
+  isLive: () => [...stations.values()].some((x) => x.state === 'en-vivo'),
+  onRestart: () => { keepAwake.stop(); process.exit(RESTART_EXIT_CODE); },
+});
 const pubDest = (d) => ({ id: d.id, name: d.name, platform: d.platform, url: d.url, keyLast4: last4(decryptKey(d.keyEnc, SECRET)) });
 const pubStation = (c) => { const st = stationOf(c); const status = st.status(); status.pantallaProtegida = st.state === 'en-vivo' && keepAwake.status().active; return { ...c, status }; };
 
@@ -306,6 +318,14 @@ const server = http.createServer(async (req, res) => {
     if (resource === 'muse-bridge' && req.method === 'GET')
       return send(res, 200, { muse: museBridge.status() });
 
+    if (resource === 'update') {
+      if (req.method === 'GET') return send(res, 200, { update: updater.status() });
+      // Botón «Buscar actualización»: aplica ya si no hay directo en vivo;
+      // si actualiza, el puente se reinicia solo en menos de un segundo.
+      if (req.method === 'POST' && rid === 'check')
+        return send(res, 200, { update: await updater.checkNow({ apply: true, force: true, reason: 'botón del panel' }) });
+    }
+
     if (resource === 'quick') {
       // Primera vez: si ya hay video y destino pero ninguna emisora, se crea
       // sola («Mi directo», último video, todos los destinos, bucle).
@@ -316,7 +336,7 @@ const server = http.createServer(async (req, res) => {
         db.stations.push(cfgQ); db.quickStationId = cfgQ.id; save();
       }
       const cfgQ = chooseQuickStation(db);
-      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), muse: museBridge.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
+      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), muse: museBridge.status(), update: updater.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
         station: cfgQ ? pubStation(cfgQ) : null,
         videos: cfgQ ? cfgQ.videoIds.map((x) => ctx.getVideo(x)?.name).filter(Boolean) : [],
         destinations: cfgQ ? cfgQ.destinationIds.map((x) => ctx.getDestination(x)?.name).filter(Boolean) : [] };
@@ -447,6 +467,10 @@ server.listen(PORT, () => {
   console.log('  Deja esta ventana abierta mientras transmites.');
   if (museBridge.state.enabled) museBridge.start();
   console.log('==============================================');
+  // Autoactualización al arrancar, sin bloquear: si hay versión nueva se
+  // aplica y el .bat relanza; sin internet, sigue con la actual.
+  updater.checkNow({ apply: true, reason: 'arranque' }).catch(() => {});
+  updater.startPeriodic();
   if (!db.capacity && process.env.STREAM_SKIP_BOOT_BENCH !== '1') measure('horizontal', 0)
     .then((c) => console.log('Medidor de fuerza:', c.message))
     .catch(() => {});
