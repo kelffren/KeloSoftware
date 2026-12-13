@@ -16,7 +16,7 @@ test('inbox keeps every id app.js binds, with premium hero and filters', () => {
   assert.match(html, /data-filter="internal">Chat interno/);
   assert.match(html, /data-filter="mine">Tus Chat/);
   assert.match(html, /id="ibAccountName">Kelo Software</);
-  assert.match(html, /Guía de ventas IA/);
+  assert.doesNotMatch(html, /Guía de ventas IA/); // quitado por orden del fundador 2026-12-13
   assert.match(html, /placeholder="Buscar nombre o número"/);
   // Lo que no servía: botones gigantes y título duplicado fuera.
   assert.doesNotMatch(html, /WhatsApp Cloud API<\/button>/);
