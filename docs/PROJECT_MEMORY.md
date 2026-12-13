@@ -310,3 +310,12 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Prueba: npm test en stream-bridge 58/58 en verde (6 tests nuevos: pesos, distribución ×3, nunca seguidos 60 semillas, estreno siguiente, no desplaza, sin fecha ×1).
 - Comprador/valor/KPI: fundador; más exposición del episodio nuevo en Kick/directo sin intervención. KPI: salidas del estreno por vuelta (×3) y clics al video nuevo. Sin coste nuevo.
 - Próximo paso: PR/merge y ver el chip en su PC tras la autoactualización.
+
+## 2026-12-13 — KELO Stream: capa de pantalla tipo OBS (QR + banner)
+- Agente: Muse (subagente), orden del fundador 10:46 ET «entonces constrúyelo… podemos tener todas las herramientas que necesitamos»; autorización de repo 10:32 ET.
+- Qué: overlay quemado por el alimentador ffmpeg de cada episodio (src/overlay.js nuevo): banner vino/dorado/marfil abajo izquierda con título + «ESTRENO · Video completo en YouTube», tarjeta QR «Escanea · video completo» abajo derecha; posición verificada sobre frame real Día 2 sin tapar caras/bocas, círculo avatar ni subtítulos (Guardián de la Cara). QR generado en el puente con el qrcode.js ya vendorizado, PNG propio sin dependencias; destino: impulso 🔥 con enlace > episodio sonando > canal @keloenglish. Manifiesto gana `titulo`/`youtube` por item y tipo `actualizar` (objetivo=id original) para completar el enlace al publicar en YouTube sin duplicar en bolsa. Interruptor «Capa de pantalla: QR + banner» en Ajustes, encendido por defecto, destino del QR visible; reaplica en caliente reanudando el episodio. Si la capa falla, emite sin ella y registra.
+- Por qué: embudo Kick→YouTube para el impulso inicial del episodio nuevo, sin que el fundador toque nada.
+- Archivos: stream-bridge/src/overlay.js (nuevo), lib.js, engine.js, muse-bridge.js, server.js, public/index.html, test/overlay.test.js (nuevo), README.md. Sin tocar curso, Academia, login ni dock.
+- Prueba: npm test 66/66; smoke de alimentador con capa sobre Día 2 real (frames en tiempo real) y muestra PNG revisada visualmente.
+- Comprador/valor/KPI: fundador; clics QR al video nuevo y retención de las primeras horas. Sin coste nuevo.
+- Próximo paso: PR/merge (token GitHub caducado: publicar por web) y veredicto de la muestra.
