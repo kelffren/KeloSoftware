@@ -39,11 +39,11 @@
   }
 
   /* Escuchar / copiar frases */
-  function habla(texto) {
+  function habla(texto, lento) {
     if (!('speechSynthesis' in window)) { avisa('Tu navegador no tiene audio'); return; }
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(texto);
-    u.lang = 'en-US'; u.rate = .92;
+    u.lang = 'en-US'; u.rate = lento ? .62 : .92;
     var v = speechSynthesis.getVoices().filter(function (x) {
       return x.lang && x.lang.indexOf('en') === 0;
     })[0];
@@ -52,9 +52,14 @@
   }
   document.querySelectorAll('.escuchar').forEach(function (b) {
     b.addEventListener('click', function () {
-      habla(b.dataset.frase);
+      var lento = b.classList.toggle('lento') && b.dataset.ya === '1';
+      if (!lento) b.classList.remove('lento');
+      b.dataset.ya = lento ? '' : '1';
+      habla(b.dataset.frase, lento);
+      if (lento) avisa('Lento: escucha y repite conmigo');
       b.setAttribute('aria-pressed', 'true');
-      var card = b.closest('.frase'); if (card) card.classList.add('escuchada');
+      var card = b.closest('.frase');
+      if (card) { card.classList.add('escuchada'); card.classList.toggle('lento', lento); }
     });
   });
   document.querySelectorAll('.copiar').forEach(function (b) {
