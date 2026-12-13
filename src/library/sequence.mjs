@@ -22,6 +22,7 @@
 //   POST /library-api/sequence/test         admin {email,step?}: SOLO a ese correo
 //   POST /library-api/sequence/tick         admin: fuerza un chequeo (respeta ventana)
 //   GET  /library-api/sequence/unsubscribe/:token  baja sin login, confirma en español
+//   GET  /library-api/sequence/open?t=...    píxel 1×1: registra apertura, GIF siempre
 import {createHmac, timingSafeEqual} from 'node:crypto';
 import {DEFAULT_APPS_SCRIPT_URL, maskEmail, summarizeEmailError, bookDownloadUrl} from './delivery.mjs';
 
@@ -148,14 +149,14 @@ export function verifyTrackToken(token, secret) {
   try {
     const d = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     if (d.purpose !== 'track' || !EMAIL_RE.test(d.email || '')) return null;
-    if (d.kind === 'video' && SEQUENCE_STEPS.some(x => x.step === d.step)) return d;
+    if ((d.kind === 'video' || d.kind === 'apertura') && SEQUENCE_STEPS.some(x => x.step === d.step)) return d;
     if (d.kind === 'descarga' && bookDownloadUrl(d.book)) return d;
     return null;
   } catch { return null; }
 }
 
 /* ---------------- Correo de cada paso ---------------- */
-export function buildSequenceEmail({name, step, unsubscribeUrl, videoUrl}) {
+export function buildSequenceEmail({name, step, unsubscribeUrl, videoUrl, openPixelUrl}) {
   const s = SEQUENCE_STEPS.find(x => x.step === step) || SEQUENCE_STEPS[0];
   const first = clean(name, 60).split(' ')[0] || 'Hola';
   const subject = s.subject.replace('{nombre}', first);
@@ -173,6 +174,7 @@ export function buildSequenceEmail({name, step, unsubscribeUrl, videoUrl}) {
   <p style="margin:0 0 14px">Kelffren</p>
   <p style="margin:0 0 14px">P.D. ${esc(s.ps)}</p>
   <p style="color:#8a8378;font-size:12px;line-height:1.6;margin:22px 0 0">Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Si no quieres más, <a href="${esc(unsubscribeUrl)}" style="color:#8a8378">date de baja aquí</a> o responde STOP.</p>
+${openPixelUrl ? `<img src="${esc(openPixelUrl)}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">` : ''}
 </div></body></html>`;
   const text = [...lines, link, '',
     'Mírala con calma y repite las frases en voz alta cuando salgan.', '',
@@ -230,6 +232,8 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
     `${base}/library-api/track/video/${signTrackToken({kind:'video', email, step}, secret)}`;
   const downloadTrackUrl = ({email, book}) =>
     `${base}/library-api/track/download/${signTrackToken({kind:'descarga', email, book}, secret)}`;
+  const openPixelUrl = (email, step) =>
+    `${base}/library-api/sequence/open?t=${signTrackToken({kind:'apertura', email, step}, secret)}`;
 
   /** Elegibles: consentimiento, correo único (minúsculas), sin baja. */
   async function eligible() {
@@ -315,8 +319,28 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
       videoClics = {unicos:clicUnicos, entregados, porPaso,
         porcentaje:entregados ? Math.round(clicUnicos / entregados * 1000) / 10 : null};
     } catch { /* sin tabla de clics aún: stats honestas en cero/null */ }
+    // Aperturas: % solo sobre envíos CON píxel (el paso 1 salió sin él).
+    // Apple Mail precarga imágenes: el % es aproximado, la píldora lleva ~.
+    let aperturas = null;
+    try {
+      const opens = await store.listOpens();
+      const conPixel = sends.filter(s => s.status === 'sent' && s.pixel);
+      const porPaso = {}; let unicos = 0, total = 0;
+      for (const s of SEQUENCE_STEPS) {
+        const ent = conPixel.filter(x => x.step === s.step).length;
+        const rows = opens.filter(o => o.step === s.step &&
+          sentKey.has(`${clean(o.email).toLowerCase()}|${s.step}`));
+        const u = new Set(rows.map(o => clean(o.email).toLowerCase())).size;
+        const t = rows.reduce((n, o) => n + (+o.opens || 1), 0);
+        porPaso[s.step] = {unicos:u, total:t, entregados:ent,
+          porcentaje:ent ? Math.round(u / ent * 1000) / 10 : null};
+        unicos += u; total += t;
+      }
+      aperturas = {unicos, total, entregados:conPixel.length, porPaso,
+        porcentaje:conPixel.length ? Math.round(unicos / conPixel.length * 1000) / 10 : null};
+    } catch { /* sin tabla de aperturas aún: null honesto */ }
     return {elegibles:people.length, enrolados:enrolled.length, bajas:optouts.length,
-      enviadosPorPaso, descargas, videoClics,
+      enviadosPorPaso, descargas, videoClics, aperturas,
       proximoEnvio:proximo ? new Date(proximo).toISOString() : null,
       proveedor:sendEmail?.provider || null, ventanaAbierta:isSendWindow(now())};
   }
@@ -354,13 +378,14 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
       for (const d of due) {
         if (sentToday >= dailyLimit) break;
         const claimed = await store.claimSend(
-          {email:d.email, step:d.step, attempts:(byKey.get(`${d.email}|${d.step}`)?.attempts || 0) + 1, attempted_at:new Date(now()).toISOString()},
+          {email:d.email, step:d.step, pixel:true, attempts:(byKey.get(`${d.email}|${d.step}`)?.attempts || 0) + 1, attempted_at:new Date(now()).toISOString()},
           {reclaim:d.reclaim});
         if (!claimed) continue; // otro proceso lo reclamó: nunca duplicar
         try {
           const mail = buildSequenceEmail({name:d.name, step:d.step,
             unsubscribeUrl:unsubscribeUrl(d.email),
-            videoUrl:videoTrackUrl(d.email, d.step)});
+            videoUrl:videoTrackUrl(d.email, d.step),
+            openPixelUrl:openPixelUrl(d.email, d.step)});
           await sendEmail({to:d.email, name:d.name, ...mail});
           await store.finishSend(d.email, d.step,
             {status:'sent', sent_at:new Date(now()).toISOString(), error:null});
@@ -383,7 +408,7 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
     const to = clean(email).toLowerCase();
     if (!EMAIL_RE.test(to)) throw new Error('correo_prueba_invalido');
     if (!sendEmail) throw new Error('sin_proveedor');
-    const mail = buildSequenceEmail({name, step, unsubscribeUrl:unsubscribeUrl(to)});
+    const mail = buildSequenceEmail({name, step, unsubscribeUrl:unsubscribeUrl(to), openPixelUrl:openPixelUrl(to, step)});
     await sendEmail({to, name, ...mail, subject:'[Prueba] ' + mail.subject});
     return {ok:true, to:maskEmail(to), step:mail.step};
   }
@@ -410,8 +435,21 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
       : bookDownloadUrl(d.book);
   }
 
+  /** Registra una apertura del píxel. Inválida o sin tabla: no registra,
+      nunca lanza (el GIF sale igual, el correo no se rompe). */
+  async function recordOpen(token) {
+    const d = verifyTrackToken(token, secret);
+    if (!d || d.kind !== 'apertura') return false;
+    const at = new Date(now()).toISOString();
+    try {
+      await store.recordOpen({email:d.email, step:d.step,
+        first_opened_at:at, last_opened_at:at});
+      return true;
+    } catch { return false; }
+  }
+
   return {tick, snapshot, enrollLead, syncEnrollments, testSend, unsubscribe,
-    unsubscribeUrl, downloadTrackUrl, recordTrack};
+    unsubscribeUrl, downloadTrackUrl, openPixelUrl, recordTrack, recordOpen};
 }
 
 /** Monta rutas + chequeo interno cada 15 min (la ventana manda: 10–11 ET). */
@@ -470,6 +508,13 @@ export function mountSequence(app, {store, sendEmail, secret, authorizeAdmin,
       '<h1 style="font-size:28px">Este enlace no es válido.</h1><p style="line-height:1.65">Pide tu libro otra vez en KeloBiblioteca y te lo entregamos al instante.</p></div></body></html>');
     return s.redirect(302, dest);
   };
+  const PIXEL_GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+  app.get('/library-api/sequence/open', async (q, s) => {
+    s.set({'Cache-Control':'no-store, no-cache, must-revalidate, private',
+      'Pragma':'no-cache', 'Expires':'0'});
+    await seq.recordOpen(q.query?.t).catch(() => false);
+    return s.type('image/gif').send(PIXEL_GIF);
+  });
   app.get('/library-api/track/video/:token', trackRoute);
   app.get('/library-api/track/download/:token', trackRoute);
 

@@ -12,9 +12,15 @@ const ET10 = Date.UTC(2026, 11, 13, 15, 30); // 2026-12-13 10:30 ET (EST)
 const ET03 = Date.UTC(2026, 11, 13, 8, 0);   // 2026-12-13 03:00 ET
 
 function fakeStore(leads = []) {
-  const enrollments = new Map(), sends = new Map(), optouts = new Map(), clicks = new Map();
+  const enrollments = new Map(), sends = new Map(), optouts = new Map(), clicks = new Map(), opens = new Map();
   return {
-    enrollments, sends, optouts, clicks, downloaded: [],
+    enrollments, sends, optouts, clicks, opens, downloaded: [],
+    listOpens: async () => [...opens.values()],
+    recordOpen: async row => {
+      const k = `${row.email}|${row.step}`, prev = opens.get(k);
+      opens.set(k, {...row, opens:(prev?.opens || 0) + 1,
+        first_opened_at: prev?.first_opened_at || row.first_opened_at});
+    },
     listClicks: async () => [...clicks.values()],
     recordClick: async row => {
       const k = `${row.email}|${row.kind}|${row.step}|${row.book}`, prev = clicks.get(k);
@@ -239,4 +245,35 @@ test('firma inválida: no registra ni redirige (sin open-redirect)', async () =>
   assert.equal(verifyTrackToken(signTrackToken({kind:'video', email:'ana@gmail.com', step:99}, SECRET), SECRET), null);
   assert.equal(verifyTrackToken(signTrackToken({kind:'descarga', email:'ana@gmail.com', book:'https://evil.example/x'}, SECRET), SECRET), null);
   assert.equal(store.clicks.size, 0);
+});
+
+test('aperturas: píxel en HTML, no en texto; firma válida registra, inválida no', async () => {
+  const {seq, store, sent} = setup({leads:[lead('ana@gmail.com'), lead('luis@gmail.com')]});
+  await seq.tick(); // paso 1 con píxel a 2 personas
+  assert.equal(sent.length, 2);
+  for (const m of sent) {
+    assert.match(m.html, /<img src="https:\/\/kelo-software-inbox\.onrender\.com\/library-api\/sequence\/open\?t=[^"]+" width="1" height="1"/);
+    assert.doesNotMatch(m.text, /sequence\/open/);
+  }
+  const tok = sent[0].html.match(/sequence\/open\?t=([^"]+)/)[1];
+  assert.equal(await seq.recordOpen(tok), true);
+  assert.equal(await seq.recordOpen(tok), true); // duplicada: total sube, único no
+  assert.equal(await seq.recordOpen(tok + 'x'), false);
+  assert.equal(await seq.recordOpen('basura'), false);
+  const st = await seq.snapshot();
+  assert.equal(st.aperturas.unicos, 1);
+  assert.equal(st.aperturas.total, 2);
+  assert.equal(st.aperturas.entregados, 2);
+  assert.equal(st.aperturas.porcentaje, 50);
+  assert.equal(st.aperturas.porPaso[1].porcentaje, 50);
+  assert.equal(store.opens.size, 1);
+});
+
+test('aperturas: envíos sin píxel no cuentan en el % (paso 1 histórico)', async () => {
+  const {seq, store} = setup({leads:[lead('ana@gmail.com')]});
+  store.sends.set('ana@gmail.com|1', {email:'ana@gmail.com', step:1, status:'sent',
+    attempts:1, sent_at:new Date(ET10).toISOString()}); // sin pixel
+  const st = await seq.snapshot();
+  assert.equal(st.aperturas.entregados, 0);
+  assert.equal(st.aperturas.porcentaje, null);
 });

@@ -78,11 +78,13 @@ const sequenceStore={
  enroll:async row=>{const r=await sbLib('library_sequence_enrollments','on_conflict=email',{method:'POST',body:row,prefer:'resolution=ignore-duplicates,return=representation'});return Array.isArray(r)&&r.length>0},
  listOptouts:()=>sbLib('library_sequence_optouts','select=email&limit=10000'),
  addOptout:(email,source)=>sbLib('library_sequence_optouts','on_conflict=email',{method:'POST',body:{email,source},prefer:'resolution=ignore-duplicates,return=minimal'}),
- listSends:()=>sbLib('library_sequence_sends','select=email,step,status,attempts,sent_at,attempted_at&limit=10000'),
+ listSends:()=>sbLib('library_sequence_sends','select=email,step,status,attempts,sent_at,attempted_at,pixel&limit=10000'),
  claimSend:async(row,{reclaim}={})=>{if(reclaim){const r=await sbLib('library_sequence_sends','email='+eq(row.email)+'&step='+eq(row.step)+'&status=eq.failed',{method:'PATCH',body:{status:'sending',attempts:row.attempts,attempted_at:row.attempted_at,error:null},prefer:'return=representation'});return Array.isArray(r)&&r.length>0}const r=await sbLib('library_sequence_sends','on_conflict=email,step',{method:'POST',body:{...row,status:'sending'},prefer:'resolution=ignore-duplicates,return=representation'});return Array.isArray(r)&&r.length>0},
  finishSend:(email,step,patch)=>sbLib('library_sequence_sends','email='+eq(email)+'&step='+eq(step),{method:'PATCH',body:patch,prefer:'return=minimal'}),
  listClicks:()=>sbLib('library_sequence_clicks','select=email,kind,step,book,clicks&limit=10000'),
  recordClick:async row=>{const r=await sbLib('library_sequence_clicks','on_conflict=email,kind,step,book',{method:'POST',body:{...row,clicks:1},prefer:'resolution=ignore-duplicates,return=representation'});if(Array.isArray(r)&&r.length)return;const q='email='+eq(row.email)+'&kind='+eq(row.kind)+'&step='+eq(row.step)+'&book='+eq(row.book);const cur=await sbLib('library_sequence_clicks',q+'&select=clicks&limit=1');await sbLib('library_sequence_clicks',q,{method:'PATCH',body:{clicks:(cur?.[0]?.clicks||1)+1,last_clicked_at:row.last_clicked_at},prefer:'return=minimal'})},
+ listOpens:()=>sbLib('library_sequence_opens','select=email,step,opens&limit=10000'),
+ recordOpen:async row=>{const r=await sbLib('library_sequence_opens','on_conflict=email,step',{method:'POST',body:{...row,opens:1},prefer:'resolution=ignore-duplicates,return=representation'});if(Array.isArray(r)&&r.length)return;const q='email='+eq(row.email)+'&step='+eq(row.step);const cur=await sbLib('library_sequence_opens',q+'&select=opens&limit=1');await sbLib('library_sequence_opens',q,{method:'PATCH',body:{opens:(cur?.[0]?.opens||1)+1,last_opened_at:row.last_opened_at},prefer:'return=minimal'})},
  markDownloaded:(email,book,at)=>sbLib('library_leads','email='+eq(email)+'&book='+eq(book)+'&downloaded_at=is.null',{method:'PATCH',body:{downloaded_at:at},prefer:'return=minimal'}),
 };
 let sequenceApi=null;
