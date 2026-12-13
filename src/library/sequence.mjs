@@ -226,7 +226,7 @@ export function createSequenceAppsScriptSender(env = process.env, fetchImpl = fe
    sin enviar: nunca se envía sin poder registrar.                        */
 export const PAGES_BASE = 'https://kelffren.github.io/KeloSoftware';
 export const EDGE_BASE = 'https://ypsxzgblhgoadofzqdzc.supabase.co/functions/v1/kelo-library';
-export function createSequence({store, sendEmail, secret, now = Date.now,
+export function createSequence({store, sendEmail, secret, legacySecret = null, now = Date.now,
     publicBaseUrl = PAGES_BASE, edgeBaseUrl = EDGE_BASE,
     dailyLimit = SEQUENCE_DAILY_LIMIT} = {}) {
   if (!secret || secret.length < 16) throw new Error('createSequence: secret de 16+ caracteres requerido');
@@ -423,7 +423,7 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
   }
 
   async function unsubscribe(token) {
-    const email = verifyUnsubscribeToken(token, secret);
+    const email = verifyUnsubscribeToken(token, secret) || (legacySecret ? verifyUnsubscribeToken(token, legacySecret) : null);
     if (!email) return {ok:false};
     await store.addOptout(email, 'enlace_correo');
     return {ok:true, email:maskEmail(email)};
@@ -431,7 +431,7 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
 
   /** Registra un clic rastreado y devuelve el destino fijo (o null si inválido). */
   async function recordTrack(token) {
-    const d = verifyTrackToken(token, secret);
+    const d = verifyTrackToken(token, secret) || (legacySecret ? verifyTrackToken(token, legacySecret) : null);
     if (!d) return null;
     const at = new Date(now()).toISOString();
     try {
@@ -447,7 +447,7 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
   /** Registra una apertura del píxel. Inválida o sin tabla: no registra,
       nunca lanza (el GIF sale igual, el correo no se rompe). */
   async function recordOpen(token) {
-    const d = verifyTrackToken(token, secret);
+    const d = verifyTrackToken(token, secret) || (legacySecret ? verifyTrackToken(token, legacySecret) : null);
     if (!d || d.kind !== 'apertura') return false;
     const at = new Date(now()).toISOString();
     try {
@@ -490,10 +490,10 @@ export function createKickStatus({fetchImpl = fetch, now = Date.now, cacheMs = 4
   };
 }
 
-export function mountSequence(app, {store, sendEmail, secret, authorizeAdmin,
+export function mountSequence(app, {store, sendEmail, secret, legacySecret = null, authorizeAdmin,
     now = Date.now, publicBaseUrl, edgeBaseUrl, dailyLimit, scheduler = true, kickStatus} = {}) {
   const getKick = kickStatus || createKickStatus({now});
-  const seq = createSequence({store, sendEmail, secret, now, publicBaseUrl, edgeBaseUrl, dailyLimit});
+  const seq = createSequence({store, sendEmail, secret, legacySecret, now, publicBaseUrl, edgeBaseUrl, dailyLimit});
   const noStore = s => s.set('Cache-Control', 'no-store');
   const guard = async (q, s) => {
     if (!authorizeAdmin) { s.status(503).json({ok:false, error:'secuencia_no_configurada'}); return false; }
