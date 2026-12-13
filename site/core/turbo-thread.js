@@ -6,7 +6,8 @@ export function virtualThread(host) {
     node.className='bubble '+message.direction;
     node.textContent=message.body;
     const ts=Number(message.ts);
-    time.textContent=new Date(ts>1e12?ts:ts*1000).toLocaleString();
+    const d=new Date(ts>1e12?ts:ts*1000),hora=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    time.textContent=d.toDateString()===new Date().toDateString()?hora:d.toLocaleDateString([],{day:'numeric',month:'short'})+' · '+hora;
     node.append(time);
     return node;
   }

@@ -1,0 +1,28 @@
+{
+  "task": "20261212-muse-conversaciones-premium-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/conversaciones-premium-01",
+  "base": "5fcdc867c608936548703ff71fee580dd8837f31",
+  "summary": "Conversaciones premium imagen B adaptada: hero, filtros reales, lista con último mensaje, chat móvil pantalla completa",
+  "paths": [
+    "site/index.html",
+    "site/app.js",
+    "site/inbox.css",
+    "site/core/turbo-thread.js",
+    "tests/inbox-premium.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261212-muse-conversaciones-premium-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "PR, merge y verificación en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-13T04:54:18.000Z",
+  "previous": null
+}
