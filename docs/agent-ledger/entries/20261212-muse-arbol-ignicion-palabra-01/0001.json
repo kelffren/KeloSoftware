@@ -1,0 +1,25 @@
+{
+  "task": "20261212-muse-arbol-ignicion-palabra-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/arbol-ignicion-palabra-01",
+  "base": "b5fa706e29820cad9b47aca712f6cc35b584a63e",
+  "summary": "Corrección 19:32 ET: fuera el GIF literal; ignición dibujada por palabra en el mapa",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/index.html",
+    "site/arbol-palabras/ceremonia.webp (borrado)",
+    "docs/agent-ledger/entries/20261212-muse-arbol-ignicion-palabra-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "PR, merge y verificación Pages en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-13T00:37:07.000Z",
+  "previous": null
+}

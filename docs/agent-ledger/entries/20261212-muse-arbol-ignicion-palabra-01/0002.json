@@ -1,0 +1,35 @@
+{
+  "task": "20261212-muse-arbol-ignicion-palabra-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/arbol-ignicion-palabra-01",
+  "base": "b5fa706e29820cad9b47aca712f6cc35b584a63e",
+  "summary": "Ceremonia y ceremonia.webp eliminados; cada palabra hace la ignición en el mapa (chispa, oro que sube, anillo, destellos, fogonazo, surcos a vecinas una a una) con escalera descubrir/acierto/nivel/Nivel 9; oleada al entrar con nuevas, Pasar y Compartir ?ignicion=1; medallón redibujado por código",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/index.html",
+    "site/arbol-palabras/ceremonia.webp (borrado)",
+    "docs/agent-ledger/entries/20261212-muse-arbol-ignicion-palabra-01/"
+  ],
+  "changes": [
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/index.html",
+    "site/arbol-palabras/ceremonia.webp (borrado)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python3 qa.py (Playwright/Chromium 390x844, página real)",
+      "result": "PASS",
+      "evidence": "sin overlay ni pedidos a ceremonia.webp; descubrir/acierto/nivel/Nivel 9 con ignición activa; oleada + Pasar; compartir ?ignicion=1; reduced-motion instantáneo; sin errores JS; capturas por etapas"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador juzga el efecto con su ojo en el iPhone; practicar una palabra y entrar tras jugar en otro modo",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-13T00:37:07.000Z",
+  "previous": "2b6257f8bd3fbbbf8e8c114845a6214f099a9ca632d4a538aaca42cde7363b8b"
+}

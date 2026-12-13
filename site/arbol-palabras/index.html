@@ -71,31 +71,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9cbae;font-family:"C
  opacity:0;pointer-events:none;transition:.35s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #aviso.ver{opacity:1;transform:translateX(-50%)}
 @media (max-width:380px){#ficha .laurel{display:none}#practicar{padding:12px 12px;font-size:15px}}
-/* ceremonia de ignición: medallón del GIF del fundador, pantalla completa */
-#ceremonia{position:fixed;inset:0;z-index:20;background:#171008;display:none;opacity:1;transition:opacity .6s ease}
-#ceremonia.abierta{display:block}
-#ceremonia.fundiendo{opacity:0;pointer-events:none}
-#cer-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block}
-#cer-velo{position:absolute;inset:0;pointer-events:none;
- background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(10,6,2,.55) 100%)}
-#cer-pasar{position:absolute;top:calc(18px + env(safe-area-inset-top));right:16px;z-index:3;cursor:pointer;
- border:1.5px solid rgba(255,233,168,.85);border-radius:999px;padding:10px 20px;
- background:rgba(23,16,8,.55);color:#ffe9a8;font-family:Cinzel,Georgia,serif;font-weight:700;
- font-size:15px;letter-spacing:.08em;backdrop-filter:blur(3px)}
-#cer-pasar:active{transform:scale(.95)}
-#cer-texto{position:absolute;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:2;
- text-align:center;color:#ffe9a8;opacity:0;transition:opacity .8s ease;pointer-events:none;
- text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 26px rgba(245,184,30,.55)}
-#cer-texto.ver{opacity:1}
-#cer-titulo{font-family:Cinzel,Georgia,serif;font-weight:900;letter-spacing:.16em;font-size:clamp(19px,5.6vw,28px)}
-#cer-progreso{font-size:19px;font-style:italic;color:#f7ead0;margin-top:4px}
-#cer-compartir{position:absolute;left:50%;transform:translateX(-50%) translateY(14px);
- bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;cursor:pointer;opacity:0;pointer-events:none;
- transition:.5s ease;border:2px solid #ffe9a8;border-radius:999px;padding:13px 26px;
- font-family:Cinzel,Georgia,serif;font-weight:900;font-size:16px;letter-spacing:.05em;color:#4a2f05;
- background:linear-gradient(180deg,#ffe9a8,#f5b81e 55%,#d18f0a);box-shadow:0 4px 18px rgba(245,184,30,.6)}
-#cer-compartir.ver{opacity:1;pointer-events:auto;transform:translateX(-50%)}
-#cer-compartir:active{transform:translateX(-50%) scale(.96)}
+/* botón Pasar de la oleada de igniciones al entrar con palabras nuevas */
+#pasar-oleada{position:fixed;top:calc(118px + env(safe-area-inset-top));left:10px;z-index:8;cursor:pointer;
+ display:none;border:1.5px solid #c99b3f;border-radius:999px;padding:10px 20px;
+ background:rgba(58,39,14,.88);color:#ffe9a8;font-family:Cinzel,Georgia,serif;font-weight:700;
+ font-size:15px;letter-spacing:.08em;box-shadow:0 3px 12px rgba(40,25,5,.5)}
+#pasar-oleada.ver{display:block}
+#pasar-oleada:active{transform:scale(.95)}
 </style>
 </head>
 <body>
@@ -144,13 +126,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9cbae;font-family:"C
   </div>
 </div>
 <div id="aviso" role="status"></div>
-<div id="ceremonia" role="dialog" aria-modal="true" aria-label="Ceremonia de ignición de tu Árbol de Palabras">
-  <canvas id="cer-lienzo"></canvas>
-  <div id="cer-velo"></div>
-  <button id="cer-pasar" type="button">Pasar &rsaquo;</button>
-  <div id="cer-texto"><div id="cer-titulo">✦ TU ÁRBOL SE ENCENDIÓ ✦</div><div id="cer-progreso"></div></div>
-  <button id="cer-compartir" type="button">Compartir mi árbol</button>
-</div>
+<button id="pasar-oleada" type="button">Pasar &rsaquo;</button>
 <script src="../kelo-arbol-bus.js?v=1"></script>
 <script src="../kelo-audio/words-data.js"></script>
 <script>
@@ -257,42 +233,190 @@ const hojas=[];for(let i=0;i<340;i++){const a=rnd2()*6.283,r=180+Math.pow(rnd2()
   hojas.push({x:Math.cos(a)*r,y:Math.sin(a)*r*.92,a:rnd2()*6.283,l:16+rnd2()*26})}
 /* partículas y ondas */
 const particulas=[],ondas=[],pulsos=[];
-/* Medallón de ignición permanente en la raíz (asset: fotogramas reales del GIF
-   del fundador, ceremonia.webp 352x528 x13). Ramas encendidas en proporción al
-   progreso total: progresoReal = suma de min(pts,1400) de las 721 oficiales /
-   (721*1400); fracción visible = sqrt(progresoReal) para que los primeros pasos
-   se vean (a 100% real, 100% encendido). La luz sube desde abajo, como el GIF. */
+/* --- IGNICIÓN POR PALABRA (referencia del fundador, efecto dibujado
+   en el mapa, sin fotogramas): chispa que entra por abajo, luz de oro líquido
+   que sube por dentro del nodo, anillo que se enciende, destellos en estrella,
+   fogonazo arriba y la energía saliendo por los surcos a cada vecina una a una.
+   Escalera por evento: descubrir / acierto / subir de nivel / Nivel 9 / pulso. */
+const reducidoMov=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const igniciones=[],pulsosNodo=[];
+const DUR_IGN={descubrir:1700,acierto:950,nivel:2000,n9:2700,pulso:750};
+let diferirIgnicion=false,pendienteIgnicion=null;
+function ignicion(n,tipo){if(reducidoMov||!n)return;
+  if(diferirIgnicion){pendienteIgnicion={n,tipo};return}
+  const i=indice.get(n.clave);
+  const vec=vecinas[i].filter(j=>nodos[j].p>0).map(j=>nodos[j]);
+  igniciones.push({n,tipo:tipo||'acierto',t0:performance.now(),
+    dur:DUR_IGN[tipo]||950,vec,hechos:{},llegadas:new Set()});
+  if(igniciones.length>90)igniciones.splice(0,igniciones.length-90)}
+function estrella(x,y,r,alfa){ctx.save();ctx.translate(x,y);ctx.globalAlpha=alfa;
+  ctx.fillStyle='#fff3c4';ctx.shadowColor='rgba(255,190,40,.95)';ctx.shadowBlur=16;
+  ctx.beginPath();
+  for(let k=0;k<8;k++){const ang=k*Math.PI/4,rr=k%2?r*.28:r;
+    ctx[k?'lineTo':'moveTo'](Math.cos(ang)*rr,Math.sin(ang)*rr)}
+  ctx.closePath();ctx.fill();ctx.restore()}
+function puntoCurva(a,b,t){const mx=(a.x+b.x)/2+(b.y-a.y)*.08,my=(a.y+b.y)/2-(b.x-a.x)*.08;
+  return[(1-t)*(1-t)*a.x+2*(1-t)*t*mx+t*t*b.x,(1-t)*(1-t)*a.y+2*(1-t)*t*my+t*t*b.y]}
+function dibujaIgniciones(ahora){
+  for(let q=igniciones.length-1;q>=0;q--){const g=igniciones[q],n=g.n,r=n.r;
+    const t=(ahora-g.t0)/g.dur;
+    if(t>=1){igniciones.splice(q,1);continue}
+    const grande=g.tipo==='n9'?1.5:g.tipo==='nivel'?1.25:1;
+    /* halo que crece con la luz y fogonazo al llegar arriba */
+    const fog=t>.58?Math.sin(Math.min(1,(t-.58)/.3)*Math.PI):0;
+    const haloR=r*(1.5+1.3*t+1.1*fog*grande);
+    const halo=ctx.createRadialGradient(n.x,n.y,r*.3,n.x,n.y,haloR);
+    halo.addColorStop(0,`rgba(255,205,70,${.34+.4*fog})`);
+    halo.addColorStop(1,'rgba(255,190,40,0)');
+    ctx.fillStyle=halo;ctx.beginPath();ctx.arc(n.x,n.y,haloR,0,6.284);ctx.fill();
+    /* chispa que entra por abajo */
+    if(t<.2){const e=t/.2,sy=n.y+r*1.9-e*r*.95;
+      const sg=ctx.createRadialGradient(n.x,sy,1,n.x,sy,r*.55);
+      sg.addColorStop(0,'rgba(255,250,220,1)');sg.addColorStop(.35,'rgba(255,196,50,.85)');
+      sg.addColorStop(1,'rgba(255,196,50,0)');
+      ctx.fillStyle=sg;ctx.beginPath();ctx.arc(n.x,sy,r*.55,0,6.284);ctx.fill();
+      estrella(n.x,sy,r*.5,.95)}
+    /* interior: primero piedra oscura, la luz sube de abajo arriba */
+    const subida=Math.max(0,Math.min(1,(t-.08)/.54)),suave=subida*subida*(3-2*subida);
+    ctx.save();ctx.beginPath();ctx.arc(n.x,n.y,r,0,6.284);ctx.clip();
+    if(g.tipo==='descubrir'||g.tipo==='n9'){
+      const piedra=ctx.createRadialGradient(n.x-r*.35,n.y-r*.4,r*.15,n.x,n.y,r);
+      piedra.addColorStop(0,'#e9dcbc');piedra.addColorStop(1,'#b39a68');
+      ctx.globalAlpha=1-suave;ctx.fillStyle=piedra;
+      ctx.fillRect(n.x-r,n.y-r,r*2,r*2);ctx.globalAlpha=1}
+    if(suave>0){const fy=n.y+r-r*2*suave;
+      const oro=ctx.createLinearGradient(0,n.y+r,0,fy);
+      oro.addColorStop(0,'rgba(255,176,20,.96)');oro.addColorStop(.75,'rgba(255,205,70,.92)');
+      oro.addColorStop(1,'rgba(255,243,196,.98)');
+      ctx.fillStyle=oro;ctx.fillRect(n.x-r,fy,r*2,n.y+r-fy);
+      /* frente brillante ondulado, como oro líquido subiendo por el tronco */
+      ctx.fillStyle='rgba(255,252,230,.98)';ctx.beginPath();
+      ctx.moveTo(n.x-r,fy);
+      for(let px=-r;px<=r;px+=8)ctx.lineTo(n.x+px,fy+Math.sin(px*.14+ahora/90)*3.2);
+      ctx.lineTo(n.x+r,fy+7);ctx.lineTo(n.x-r,fy+7);ctx.closePath();ctx.fill();
+      /* palabra en oro dentro de la luz */
+      if(cam.z>0.16){const palabra=n.word.toUpperCase();
+        const tam=Math.min(r*.52,(r*1.72)/(palabra.length*.62));
+        ctx.font=`900 ${tam}px Cinzel,Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillStyle='#4a2f05';ctx.fillText(palabra,n.x,n.y-r*.08)}}
+    ctx.restore();
+    /* anillo que se enciende desde abajo, por los dos lados */
+    const anillo=Math.max(0,Math.min(1,(t-.1)/.55));
+    if(anillo>0){ctx.lineCap='round';
+      for(const dir of[1,-1]){ctx.beginPath();
+        ctx.arc(n.x,n.y,r+3.5,Math.PI/2,Math.PI/2+dir*Math.PI*anillo,dir<0);
+        ctx.strokeStyle='rgba(255,190,40,.35)';ctx.lineWidth=13;ctx.stroke();
+        ctx.beginPath();ctx.arc(n.x,n.y,r+3.5,Math.PI/2,Math.PI/2+dir*Math.PI*anillo,dir<0);
+        ctx.strokeStyle='#ffd75e';ctx.lineWidth=6;ctx.stroke();
+        const punta=Math.PI/2+dir*Math.PI*anillo;
+        estrella(n.x+Math.cos(punta)*(r+3.5),n.y+Math.sin(punta)*(r+3.5),r*.34,.95)}}
+    /* destellos y fogonazo arriba */
+    if(t>.5&&!g.hechos.chispas){g.hechos.chispas=1;chispas(n,g.tipo==='n9'?52:28)}
+    if(fog>0){estrella(n.x,n.y-r*1.02,r*.62*grande,fog);
+      estrella(n.x-r*.85,n.y-r*.55,r*.4*grande,fog*.85);
+      estrella(n.x+r*.85,n.y-r*.55,r*.4*grande,fog*.85);
+      ctx.strokeStyle=`rgba(255,214,90,${fog*.8})`;ctx.lineWidth=7;
+      ctx.beginPath();ctx.arc(n.x,n.y,r*(1.15+fog*.9*grande),0,6.284);ctx.stroke()}
+    /* la energía sale por los surcos a cada vecina, una a una */
+    const salida=Math.max(0,(t-.6)/.4);
+    if(salida>0&&g.vec.length){const paso=1/g.vec.length;
+      g.vec.forEach((v,vi)=>{const lt=Math.max(0,Math.min(1,(salida-vi*paso*.72)/(paso*.95+.18)));
+        if(lt<=0)return;
+        ctx.lineCap='round';ctx.beginPath();
+        for(let s=0;s<=lt;s+=.04){const[px,py]=puntoCurva(n,v,s);
+          s===0?ctx.moveTo(px,py):ctx.lineTo(px,py)}
+        ctx.strokeStyle='rgba(255,176,20,.4)';ctx.lineWidth=17;ctx.stroke();
+        ctx.strokeStyle='rgba(255,214,90,.95)';ctx.lineWidth=7;ctx.stroke();
+        ctx.strokeStyle='rgba(255,250,226,.98)';ctx.lineWidth=2.6;ctx.stroke();
+        const[hx,hy]=puntoCurva(n,v,lt);estrella(hx,hy,15,.95);
+        if(lt>=1&&!g.llegadas.has(vi)){g.llegadas.add(vi);
+          pulsosNodo.push({n:v,t0:ahora});chispas(v,10)}})}}
+  for(let q=pulsosNodo.length-1;q>=0;q--){const p=pulsosNodo[q];
+    const t=(ahora-p.t0)/750;
+    if(t>=1){pulsosNodo.splice(q,1);continue}
+    ctx.strokeStyle=`rgba(255,214,90,${(1-t)*.9})`;ctx.lineWidth=7;
+    ctx.beginPath();ctx.arc(p.n.x,p.n.y,p.n.r*(1+t*.85),0,6.284);ctx.stroke();
+    estrella(p.n.x,p.n.y-p.n.r,p.n.r*.4*(1-t)+4,1-t)}}
+/* Medallón permanente en la raíz, DIBUJADO en el lenguaje del mapa (piedra
+   oscura, greca, árbol de ramas, laureles): nada de fotogramas. Las ramas se
+   encienden desde abajo en proporción al progreso total:
+   progresoReal = suma de min(pts,1400) de las 721 / (721*1400);
+   fracción visible = sqrt(progresoReal) para que los primeros pasos se vean
+   (a 100% real, oro total). Al tocarlo, la luz lo recorre de abajo arriba. */
 const MED={x:0,y:600,r:126};
-const cerImg=new Image();cerImg.src='ceremonia.webp';
+let medIgnicion=0;
 function progresoTotal(){let s=0,enc=0,n9=0,pts=0;
   for(const n of nodos){pts+=n.pts;if(!n.oficial)continue;
     s+=Math.min(n.pts,1400);if(n.p>0)enc++;if(n.nv>=9)n9++}
   const real=s/(721*1400);
   return{real,visible:Math.sqrt(real),enc,n9,pts}}
+/* ramas del árbol del medallón: [x1,y1,x2,y2] relativos al radio, puntas con rombo */
+const RAMAS_MED=[[0,.78,0,.34],[0,.34,-.34,.12],[0,.34,.34,.12],[-.34,.12,-.58,-.14],
+ [.34,.12,.58,-.14],[-.34,.12,-.30,-.34],[.34,.12,.30,-.34],[0,.34,0,-.06],
+ [0,-.06,-.16,-.44],[0,-.06,.16,-.44],[-.58,-.14,-.66,-.42],[.58,-.14,.66,-.42],
+ [-.30,-.34,-.44,-.58],[.30,-.34,.44,-.58],[-.16,-.44,-.10,-.68],[.16,-.44,.10,-.68],
+ [0,-.06,0,-.52]];
+function dibujaArbolMed(x,y,r,oro){ctx.lineCap='round';
+  for(const[x1,y1,x2,y2]of RAMAS_MED){
+    ctx.strokeStyle=oro?'rgba(255,190,50,.28)':'rgba(0,0,0,.45)';
+    ctx.lineWidth=r*(oro?.075:.09);ctx.beginPath();
+    ctx.moveTo(x+x1*r,y+y1*r);ctx.lineTo(x+x2*r,y+y2*r);ctx.stroke();
+    ctx.strokeStyle=oro?'#ffd75e':'#9a7c46';ctx.lineWidth=r*.05;ctx.beginPath();
+    ctx.moveTo(x+x1*r,y+y1*r);ctx.lineTo(x+x2*r,y+y2*r);ctx.stroke()}
+  /* rombos en las puntas y en el corazón */
+  const puntas=[[0,-.52],[-.10,-.68],[.10,-.68],[-.44,-.58],[.44,-.58],[-.66,-.42],[.66,-.42],[0,.34]];
+  for(const[px,py]of puntas){const s=r*(py===.34?.11:.075);
+    ctx.save();ctx.translate(x+px*r,y+py*r);ctx.rotate(Math.PI/4);
+    ctx.fillStyle=oro?'#ffe9a8':'#7a6238';ctx.fillRect(-s/2,-s/2,s,s);
+    ctx.strokeStyle=oro?'#ffbe28':'#4a3a20';ctx.lineWidth=2;ctx.strokeRect(-s/2,-s/2,s,s);
+    ctx.restore()}}
 function dibujaMedallon(ahora){const{x,y,r}=MED;
+  const pr=progresoTotal();let f=pr.visible;
+  if(medIgnicion){const t=(ahora-medIgnicion)/1700;
+    if(t>=1)medIgnicion=0;
+    else f=t<.62?Math.min(1,t/.62):1-(1-pr.visible)*((t-.62)/.38)}
   const halo=ctx.createRadialGradient(x,y,r*.5,x,y,r*1.9);
-  halo.addColorStop(0,`rgba(255,190,40,${.34+.14*Math.sin(ahora/640)})`);
+  halo.addColorStop(0,`rgba(255,190,40,${.16+.3*f+.08*Math.sin(ahora/640)})`);
   halo.addColorStop(1,'rgba(255,190,40,0)');
   ctx.fillStyle=halo;ctx.beginPath();ctx.arc(x,y,r*1.9,0,6.284);ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,6.284);ctx.clip();
-  ctx.fillStyle='#241a0e';ctx.fillRect(x-r,y-r,r*2,r*2);
-  if(cerImg.complete&&cerImg.naturalWidth){
-    /* recorte del medallón dentro del fotograma 352x528 */
-    const sx=2,sy=58,ss=348;
-    ctx.drawImage(cerImg,sx,sy,ss,ss,x-r,y-r,r*2,r*2);
-    const f=progresoTotal().visible;
-    if(f>0.004){ctx.save();ctx.beginPath();
-      ctx.rect(x-r,y+r-r*2*f,r*2,r*2*f);ctx.clip();
-      ctx.drawImage(cerImg,sx,528*12+sy,ss,ss,x-r,y-r,r*2,r*2);ctx.restore()}}
+  const piedra=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.15,x,y,r);
+  piedra.addColorStop(0,'#5a4626');piedra.addColorStop(.65,'#382a14');piedra.addColorStop(1,'#171008');
+  ctx.fillStyle=piedra;ctx.fillRect(x-r,y-r,r*2,r*2);
+  dibujaArbolMed(x,y,r,false);
+  if(f>0.004){ctx.save();ctx.beginPath();
+    ctx.rect(x-r,y+r-r*2*f,r*2,r*2*f);ctx.clip();
+    const oro=ctx.createRadialGradient(x,y+r*.2,r*.1,x,y,r);
+    oro.addColorStop(0,'rgba(255,190,40,.34)');oro.addColorStop(1,'rgba(255,190,40,.05)');
+    ctx.fillStyle=oro;ctx.fillRect(x-r,y-r,r*2,r*2);
+    dibujaArbolMed(x,y,r,true);
+    /* frente de luz que sube */
+    const fy=y+r-r*2*f;
+    ctx.fillStyle='rgba(255,240,190,.85)';ctx.fillRect(x-r,fy-2,r*2,4);
+    ctx.restore()}
+  /* laureles abajo a ambos lados */
+  ctx.strokeStyle='#c99b3f';ctx.lineWidth=3;
+  for(const lado of[-1,1]){ctx.beginPath();
+    ctx.arc(x,y+r*.16,r*.8,lado<0?1.95:.55,lado<0?2.95:1.2);ctx.stroke();
+    for(let t=0;t<6;t++){const ang=(lado<0?2.0:.6)+t*.17;
+      const lx=x+Math.cos(ang)*r*.8,ly=y+r*.16+Math.sin(ang)*r*.8;
+      ctx.save();ctx.translate(lx,ly);ctx.rotate(ang+1.2);
+      ctx.fillStyle='#d9a83e';ctx.beginPath();
+      ctx.ellipse(0,0,r*.1,r*.035,0,0,6.284);ctx.fill();ctx.restore()}}
   ctx.restore();
+  /* anillo con greca */
   ctx.lineWidth=5;ctx.strokeStyle='#c99b3f';
   ctx.beginPath();ctx.arc(x,y,r,0,6.284);ctx.stroke();
-  ctx.lineWidth=2;ctx.strokeStyle='rgba(255,233,168,.8)';
-  ctx.beginPath();ctx.arc(x,y,r-7,0,6.284);ctx.stroke();
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(255,233,168,.75)';
+  for(let t=0;t<40;t++){const a=t/40*6.283;
+    ctx.beginPath();
+    ctx.moveTo(x+Math.cos(a)*(r-4),y+Math.sin(a)*(r-4));
+    ctx.lineTo(x+Math.cos(a+.07)*(r-13),y+Math.sin(a+.07)*(r-13));
+    ctx.lineTo(x+Math.cos(a+.14)*(r-4),y+Math.sin(a+.14)*(r-4));ctx.stroke()}
   if(cam.z>0.16){ctx.globalAlpha=Math.max(0,Math.min(1,(cam.z-.16)/.14));
     ctx.font='700 25px Cinzel,Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillStyle='#4a3410';ctx.shadowColor='rgba(255,246,220,.9)';ctx.shadowBlur=6;
-    ctx.fillText('TU PROGRESO · '+progresoTotal().enc+'/721',x,y+r+34);ctx.shadowBlur=0;ctx.globalAlpha=1}}
+    ctx.fillText('TU PROGRESO · '+pr.enc+'/721',x,y+r+34);ctx.shadowBlur=0;ctx.globalAlpha=1}}
 function chispas(n,cantidad){for(let i=0;i<cantidad;i++)particulas.push(
   {x:n.x,y:n.y,vx:(Math.random()-.5)*2.4,vy:-Math.random()*2.2-.4,vida:1,r:2+Math.random()*3.4})}
 function estadoDe(n){if(!n.p)return'Sin descubrir';
@@ -337,7 +461,6 @@ function dibuja(ahora){requestAnimationFrame(dibuja);
   for(const h of hojas){ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.a);
     ctx.beginPath();ctx.ellipse(h.l/2,0,h.l/2,h.l/6.5,0,0,6.284);ctx.fill();ctx.restore()}
   ctx.restore();
-  dibujaMedallon(ahora);
   ctx.strokeStyle='rgba(122,94,52,.65)';ctx.lineWidth=7;
   ctx.beginPath();ctx.ellipse(0,0,2050,1900,0,0,6.284);ctx.stroke();
   /* surcos */
@@ -404,6 +527,8 @@ function dibuja(ahora){requestAnimationFrame(dibuja);
       ctx.fillStyle='#ffe9a8';ctx.font=`900 ${br*1.05}px Cinzel,Georgia,serif`;
       ctx.fillText(String(n.nv),bx,by+1)}
     ctx.globalAlpha=1}
+  dibujaMedallon(ahora);
+  dibujaIgniciones(ahora);
   /* chispas y ondas */
   for(let i=particulas.length-1;i>=0;i--){const p=particulas[i];
     p.x+=p.vx;p.y+=p.vy;p.vy-=.012;p.vida-=dt/1300;
@@ -449,6 +574,7 @@ function componentes(){const visto=new Set(),comp=new Map();let id=0;
 function registrarVista(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];if(n.t)return true;
   n.t=Date.now();n.u=n.t;n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ultima=n.clave;guarda();
+  ignicion(n,'descubrir');
   if(seleccionada===n)muestraFicha(n);contador();return true}
 function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i],antes=componentes(),estaba=n.p>0,nvAntes=n.nv;
@@ -456,7 +582,7 @@ function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra
   let pts=base||10;if(sesionArbol[k]>3)pts=Math.max(2,Math.ceil(pts/2));
   if(!n.t){n.t=Date.now();n.f=origen||'Árbol';n.pts+=5}
   n.a++;n.pts+=pts;n.u=Date.now();sincroniza(n);ultima=n.clave;guarda();
-  chispas(n,n.nv>=9?46:26);
+  ignicion(n,n.nv>=9&&nvAntes<9?'n9':n.nv>nvAntes?'nivel':!estaba?'descubrir':'acierto');
   const grupos=new Set(vecinas[i].filter(j=>antes.has(j)).map(j=>antes.get(j)));
   if(grupos.size>=2){ondas.push({x:n.x,y:n.y,r:n.r,vida:1});
     avisa(`⚡ ¡${n.word.toUpperCase()} unió dos mundos de tu árbol!`)}
@@ -467,7 +593,8 @@ function registrarAcierto(palabra,origen,base){const i=indice.get(String(palabra
   if(seleccionada===n)muestraFicha(n);contador();return true}
 function registrarFallo(palabra,origen){const i=indice.get(String(palabra).toLowerCase());
   if(i==null)return false;const n=nodos[i];
-  if(!n.t){n.t=Date.now();n.f=origen||'Árbol';n.pts+=5;sincroniza(n)}
+  const nuevoFallo=!n.t;
+  if(nuevoFallo){n.t=Date.now();n.f=origen||'Árbol';n.pts+=5;sincroniza(n);ignicion(n,'descubrir')}
   n.i++;n.u=Date.now();guarda();
   if(seleccionada===nodos[i])muestraFicha(nodos[i]);return true}
 window.KeloArbol={registrarAcierto,registrarFallo,registrarVista,total:()=>nodos.length,oficiales:()=>OFICIALES.length,
@@ -495,12 +622,14 @@ $('#practicar').onclick=()=>{if(!seleccionada)return;reto=seleccionada;registrar
     b.onclick=()=>{if(b.disabled)return;
       if(op===reto.meaning){b.classList.add('bien');
         for(const x of caja.children)x.disabled=true;
-        registrarAcierto(reto.word,'practica');escucha(reto);
+        diferirIgnicion=true;registrarAcierto(reto.word,'practica');diferirIgnicion=false;escucha(reto);
         $('#reto-explica').textContent=reto.nv>=9?
           `🏆 ¡${reto.word.toUpperCase()} en Nivel 9! ${reto.pts.toLocaleString('es')} pts y sigue sumando.`:
           `✦ ¡Eso! ${reto.word.toUpperCase()} = «${reto.meaning}». Nivel ${reto.nv} · ${reto.pts.toLocaleString('es')} pts. Mira cómo se enciende.`;
         setTimeout(()=>{$('#hoja-reto').classList.remove('abierta');
-          vuelaA(reto.x,reto.y,Math.max(cam.z,Math.min(W/900,H/1050)))},1500)}
+          vuelaA(reto.x,reto.y,Math.max(cam.z,Math.min(W/700,H/900)));
+          if(pendienteIgnicion){const pi=pendienteIgnicion;pendienteIgnicion=null;
+            setTimeout(()=>ignicion(pi.n,pi.tipo),420)}},1200)}
       else{b.classList.add('mal');b.disabled=true;registrarFallo(reto.word);
         $('#reto-explica').textContent=
           `Casi. ${reto.word.toUpperCase()} significa «${reto.meaning}» y se dice «${reto.phonetic}». Escúchala y elige otra vez.`}};
@@ -542,12 +671,12 @@ function suelta(e){const eraTap=punteros.size===1&&inicio&&movido<9&&Date.now()-
   if(eraTap){const wx=(e.clientX-W/2)/cam.z+cam.x,wy=(e.clientY-H/2)/cam.z+cam.y;
     if(Math.hypot(wx-MED.x,wy-MED.y)<MED.r+14){const pr=progresoTotal();
       avisa(`🌳 Tu progreso: ${pr.enc}/721 encendidas · ${pr.pts.toLocaleString('es')} pts · ${pr.n9} en Nivel 9`);
-      ceremonia();return}
+      medIgnicion=performance.now();chispas({x:MED.x,y:MED.y},26);return}
     let mejor=null,bd=1e12;
     for(const n of nodos){const dx=n.x-wx,dy=n.y-wy,d=dx*dx+dy*dy;
       if(d<bd){bd=d;mejor=n}}
     if(mejor&&bd<Math.pow(Math.max(mejor.r+16,42/cam.z),2)){muestraFicha(mejor);
-      if(mejor.p>0)chispas(mejor,8)}}}
+      if(mejor.p>0)ignicion(mejor,'pulso')}}}
 lienzo.addEventListener('pointerup',suelta);
 lienzo.addEventListener('pointercancel',e=>punteros.delete(e.pointerId));
 lienzo.addEventListener('wheel',e=>{e.preventDefault();animCam=null;
@@ -555,90 +684,53 @@ lienzo.addEventListener('wheel',e=>{e.preventDefault();animCam=null;
 /* --- compartir: «que se pueda pasar» a quien quieras --- */
 function textoCompartir(){const pr=progresoTotal();
   return `Mi Árbol de Palabras: ${pr.enc}/721 encendidas · ${pr.pts.toLocaleString('es')} pts · ${pr.n9} en Nivel 9 🌳`}
-async function compartir(){const url='https://kelffren.github.io/KeloSoftware/arbol-palabras/?ceremonia=1';
+async function compartir(){const url='https://kelffren.github.io/KeloSoftware/arbol-palabras/?ignicion=1';
   const texto=textoCompartir();
   if(navigator.share){try{await navigator.share({title:'Árbol de Palabras · KELO',text:texto,url});return}
     catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(texto+' '+url);avisa('Enlace copiado 🌳 Pásalo a quien quieras')}
   catch(e){avisa(url)}}
 $('#compartir').onclick=compartir;
-$('#cer-compartir').onclick=e=>{e.stopPropagation();compartir()};
-/* --- ceremonia de ignición, exacta al GIF del fundador ---
-   Fotogramas reales extraídos de su GIF (ceremonia.webp, 13 fotogramas de
-   352x528, 397 KB frente a los 12 MB del GIF) fundidos uno en otro: apagado,
-   chispa abajo, la luz sube por el tronco, ramas una a una con destellos,
-   anillo encendido, fogonazo arriba y oro total. Botón «Pasar» siempre
-   visible; tocar la pantalla también pasa. Con prefers-reduced-motion no
-   hay ceremonia: solo el fotograma final en un fundido corto. */
-const cer=$('#ceremonia'),cerCtx=$('#cer-lienzo').getContext('2d');
-let cerAnim=null,cerAlCerrar=null;
-function cerDibuja(f){const cv=$('#cer-lienzo');
-  cv.width=innerWidth*Math.min(devicePixelRatio||1,2);
-  cv.height=innerHeight*Math.min(devicePixelRatio||1,2);
-  const cw=cv.width,ch=cv.height;
-  /* medallón completo sin recortar (como el GIF): fotograma entero centrado
-     sobre el mismo fotograma en grande y oscurecido como fondo de mármol */
-  const escF=Math.max(cw/352,ch/528),fw=352*escF,fh=528*escF;
-  const esc=Math.min(cw/352,ch/528),dw=352*esc,dh=528*esc,dx=(cw-dw)/2,dy=(ch-dh)/2;
-  const i=Math.min(12,Math.floor(f)),frac=Math.min(1,f-i);
-  cerCtx.fillStyle='#171008';cerCtx.fillRect(0,0,cw,ch);
-  if(cerImg.complete&&cerImg.naturalWidth){
-    cerCtx.globalAlpha=.5;
-    cerCtx.drawImage(cerImg,0,i*528,352,528,(cw-fw)/2,(ch-fh)/2,fw,fh);
-    if(frac>0&&i<12){cerCtx.globalAlpha=.5*frac;
-      cerCtx.drawImage(cerImg,0,(i+1)*528,352,528,(cw-fw)/2,(ch-fh)/2,fw,fh)}
-    cerCtx.globalAlpha=1;cerCtx.fillStyle='rgba(16,10,4,.45)';cerCtx.fillRect(0,0,cw,ch);
-    cerCtx.shadowColor='rgba(0,0,0,.65)';cerCtx.shadowBlur=42;
-    cerCtx.drawImage(cerImg,0,i*528,352,528,dx,dy,dw,dh);
-    cerCtx.shadowBlur=0;
-    if(frac>0&&i<12){cerCtx.globalAlpha=frac;
-      cerCtx.drawImage(cerImg,0,(i+1)*528,352,528,dx,dy,dw,dh);cerCtx.globalAlpha=1}}
-  /* chispas doradas subiendo, capa viva sobre el asset real */
-  if(f>1&&f<12.4){cerCtx.fillStyle='rgba(255,220,120,.9)';
-    for(let q=0;q<26;q++){const sem=q*73.7,av=(performance.now()/2600+sem)%1;
-      const x=cw/2+Math.sin(sem*9)*cw*.3*av,y=ch*.86-av*ch*.62;
-      cerCtx.globalAlpha=(1-av)*.8;cerCtx.beginPath();
-      cerCtx.arc(x,y,2.2*(1-av)+.8,0,6.284);cerCtx.fill()}
-    cerCtx.globalAlpha=1}}
-function ceremonia(alCerrar){if(cer.classList.contains('abierta'))return;
-  cerAlCerrar=alCerrar||null;
-  cer.classList.remove('fundiendo');cer.classList.add('abierta');
-  $('#cer-texto').classList.remove('ver');$('#cer-compartir').classList.remove('ver');
-  const pr=progresoTotal();
-  $('#cer-progreso').textContent=
-    `${pr.enc}/721 encendidas · ${pr.pts.toLocaleString('es')} pts · ${pr.n9} en Nivel 9`;
-  const reducido=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const arranca=()=>{const t0=performance.now(),dur=reducido?900:3600;
-    const paso=ahora=>{const t=(ahora-t0)/dur;
-      if(t>=1){cerDibuja(12);$('#cer-texto').classList.add('ver');
-        $('#cer-compartir').classList.add('ver');
-        cerAnim=setTimeout(cierraCeremonia,reducido?700:1500);return}
-      /* 0-4% apagado; ignición hasta el fogonazo (fotograma 12) al 88% */
-      const p=reducido?1:Math.max(0,Math.min(1,(t-.04)/.84));
-      cerDibuja(p*12);
-      if(t>.8){$('#cer-texto').classList.add('ver');$('#cer-compartir').classList.add('ver')}
-      cerAnim=requestAnimationFrame(paso)};
-    cerAnim=requestAnimationFrame(paso)};
-  if(cerImg.complete&&cerImg.naturalWidth)arranca();
-  else{cerDibuja(0);cerImg.addEventListener('load',arranca,{once:true});
-    setTimeout(()=>{if(cer.classList.contains('abierta')&&!cerAnim)arranca()},2500)}}
-function cierraCeremonia(){if(!cer.classList.contains('abierta'))return;
-  cancelAnimationFrame(cerAnim);clearTimeout(cerAnim);cerAnim=null;
-  cer.classList.add('fundiendo');
-  setTimeout(()=>{cer.classList.remove('abierta','fundiendo');
-    if(cerAlCerrar){const f=cerAlCerrar;cerAlCerrar=null;f()}},620)}
-$('#cer-pasar').onclick=e=>{e.stopPropagation();cierraCeremonia()};
-cer.addEventListener('pointerdown',e=>{if(e.target.id==='cer-compartir')return;cierraCeremonia()});
-window.KeloArbol.ceremonia=ceremonia;window.KeloArbol.compartir=compartir;
+/* --- oleada de igniciones: al entrar con palabras nuevas, cada una hace su
+   efecto en el mapa. Pocas: la cámara vuela a cada una en secuencia. Muchas:
+   vista completa y fogonazos en oleada. Se puede pasar tocando la pantalla
+   o con el botón «Pasar ›». ?ignicion=1 (enlace compartido) enciende la
+   cadena de la raíz como muestra. Sin fotogramas: todo dibujado aquí. */
+let oleadaTimers=[];
+function finOleada(){oleadaTimers.forEach(clearTimeout);oleadaTimers=[];
+  $('#pasar-oleada').classList.remove('ver')}
+function pasarOleada(){finOleada();igniciones.length=0}
+$('#pasar-oleada').onclick=pasarOleada;
+function oleada(lista,conCamara){if(reducidoMov||!lista.length)return;
+  finOleada();$('#pasar-oleada').classList.add('ver');
+  let fin=0;
+  lista.forEach((n,idx)=>{const tipo=n.nv>=9?'n9':n.nv>1?'nivel':'descubrir';
+    const espera=conCamara?idx*1650:idx*130;
+    fin=Math.max(fin,espera+(DUR_IGN[tipo]||1200));
+    oleadaTimers.push(setTimeout(()=>{
+      if(conCamara)vuelaA(n.x,n.y,Math.min(W/900,H/1050));
+      ignicion(n,tipo)},espera))});
+  oleadaTimers.push(setTimeout(finOleada,fin+500))}
+lienzo.addEventListener('pointerdown',()=>{if(oleadaTimers.length)pasarOleada()});
+window.KeloArbol.compartir=compartir;
 window.KeloArbol.progreso=progresoTotal;
+window.KeloArbol.ignicion=(palabra,tipo)=>{const i=indice.get(String(palabra).toLowerCase());
+  if(i==null)return false;ignicion(nodos[i],tipo||'nivel');return true};
+window.KeloArbol.ignicionesActivas=()=>igniciones.length;
+window.KeloArbol.pasarOleada=pasarOleada;
 /* --- arranque --- */
 carga();muestraFicha(nodos[indice.get('good')]);requestAnimationFrame(dibuja);
 const avisoNuevas=()=>{if(!nuevasVisita.length)return;
   const fuentes=[...new Set(nuevasVisita.map(n=>n.f).filter(Boolean))];
   avisa(`🌳 Desde tu última visita: +${nuevasVisita.length} palabra${nuevasVisita.length>1?'s':''} encendida${nuevasVisita.length>1?'s':''}${fuentes.length?' ('+fuentes.join(' · ')+')':''}`);
   nuevasVisita.slice(0,40).forEach(n=>chispas(n,16))};
-const forzarCeremonia=new URLSearchParams(location.search).get('ceremonia')==='1';
-if(forzarCeremonia||nuevasVisita.length)ceremonia(avisoNuevas);else avisoNuevas();
+const paramsArranque=new URLSearchParams(location.search);
+if(paramsArranque.get('ignicion')==='1'||paramsArranque.get('ceremonia')==='1'){
+  vuelaA(0,-140,Math.min(W/820,H/1080));
+  oleada(['hi','how','are','you','good','my'].map(c=>nodos[indice.get(c)]),false)}
+else if(nuevasVisita.length){avisoNuevas();
+  if(nuevasVisita.length<=5)oleada(nuevasVisita.slice(),true);
+  else{vistaCompleta();oleada(nuevasVisita.slice(0,60),false)}}
 </script>
 </body>
 </html>
