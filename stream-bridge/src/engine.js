@@ -57,7 +57,7 @@ class Station {
     this.state = 'en-vivo';
     this.startedAt = Date.now();
     this.feedErrors = 0;
-    this.log(`emisora «${this.cfg.name}» en vivo (${this.cfg.profile}${this.cfg.loop ? ', bucle' : ''}${awake ? ', pantalla protegida' : ''})`);
+    this.log(`emisora «${this.cfg.name}» en vivo (${this.cfg.profile}${this.cfg.loop ? ', bucle' : ''})`);
     this.master.stdout.on('data', (chunk) => {
       for (const d of this.dests.values()) {
         if (d.proc && d.proc.stdin.writable) {
