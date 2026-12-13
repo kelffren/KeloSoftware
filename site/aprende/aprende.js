@@ -51,12 +51,16 @@
     speechSynthesis.speak(u);
   }
   document.querySelectorAll('.escuchar').forEach(function (b) {
-    b.addEventListener('click', function () { habla(b.dataset.frase); });
+    b.addEventListener('click', function () {
+      habla(b.dataset.frase);
+      b.setAttribute('aria-pressed', 'true');
+      var card = b.closest('.frase'); if (card) card.classList.add('escuchada');
+    });
   });
   document.querySelectorAll('.copiar').forEach(function (b) {
     b.addEventListener('click', function () {
       var t = b.dataset.frase;
-      function listo() { avisa('Frase copiada: ' + t); }
+      function listo() { avisa('Frase copiada: ' + t); b.classList.add('copiada'); }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(t).then(listo, function () { avisa(t); });
       } else {
