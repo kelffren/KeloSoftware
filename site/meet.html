@@ -199,4 +199,4 @@ function keloSendAll(text){if(keloDC?.readyState==='open'){try{keloDC.send(text)
 function keloWireDC(dc){keloDC=dc;dc.onopen=()=>keloBroadcastMode();dc.onmessage=e=>keloOnPeerMessage('peer',e.data,'La otra persona')}
 function keloAttachPC(pc,isHost){if(isHost)keloWireDC(pc.createDataChannel('kelo-interventions'));pc.ondatachannel=e=>{if(e.channel.label==='kelo-interventions')keloWireDC(e.channel)}}
 {const stage=document.querySelector('main>section:has(#remote)');if(stage)stage.append($('keloSubs'));}
-</script><script src="./kelo-micro.js?v=micro-1" defer></script></html>
+</script><script src="./kelo-micro.js?v=micro-1" defer></script><script src="./kelo-micro-p1b.js?v=p1b-1" defer></script></html>
