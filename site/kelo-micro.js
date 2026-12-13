@@ -11,7 +11,11 @@
     document.dispatchEvent(new CustomEvent("kelo:" + nombre, { detail: detalle, bubbles: true }));
   }
   function etiqueta(el) {
-    return (el.getAttribute("aria-label") || el.dataset.keloTitulo ||
+    // El aria-label de edición («Ocultar Biblioteca») es una acción, no
+    // el nombre: como título del menú asusta y no dice qué es.
+    var aria = el.getAttribute("aria-label") || "";
+    if (/^(ocultar|mostrar)\s/i.test(aria)) aria = "";
+    return (el.dataset.keloTitulo || aria ||
       (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 42) || "KELO");
   }
   function parseAcciones(txt) {
