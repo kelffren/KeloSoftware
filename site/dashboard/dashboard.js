@@ -130,7 +130,14 @@ export function wireActions(root, demo) {
   on('[data-act="academy"]', () => window.KeloPhone?.open('academy'));
   on('[data-act="telefono"]', () => window.KeloPhone?.open('phone'));
   on('[data-act="ventas"]', () => clickView('crm'));
-  on('[data-act="vender"]', () => clickView('crm'));
+  on('[data-act="vender"]', () => import('./hoja-crm.mjs?v=hoja-1').then(m => {
+    if (!m.openHojaCrm('Vender', 'Clientes, reservas y agenda comercial')) return;
+    // Si quedó el filtro de Reservar/Agenda, Vender abre en todas las
+    // oportunidades; si no, refresca conservando el cliente abierto.
+    const f = $('crmFilter');
+    if (f && (f.value === 'reserve' || f.value === 'agenda')) { f.value = ''; f.dispatchEvent(new Event('change')); }
+    else $('crmRefresh')?.click();
+  }).catch(() => toast('No se pudo abrir Vender. Recarga la página.')));
   on('[data-act="cobrar"]', () => import('../cobros/registro-diario.mjs').then(m => m.openRegistroDiario()).catch(() => toast('No se pudo abrir Contabilidad. Recarga la página.')));
   on('[data-act="equipo"]', () => clickView('connect'));
   on('[data-act="ver-todos"]', () => clickView('connect'));

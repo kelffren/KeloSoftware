@@ -15,6 +15,7 @@ import { adminMetrics as renderMetrics, drawAnalytics as renderCharts } from './
 import { request, loginIdentifier } from './core/api-client.js';
 import { bindWhatsappConnect } from './core/whatsapp-connect.js';
 import { commercialWorkspace } from './commercial.js';
+import { openHojaCrm } from './dashboard/hoja-crm.mjs?v=hoja-1';
 import { mountMeetDock } from './core/meet-float.js';
 import {base,pub,candidateSessionKey} from './core/seller-config.js';
 import {mountRequests} from './core/seller-requests.js';
@@ -163,8 +164,10 @@ const crm=commercialWorkspace({
   send: async data=>{await ensureSession();try{return await request(base+'/functions/v1/kelo-crm-send',{method:'POST',headers:headers(),body:JSON.stringify(data)})}catch(error){if(window.keloIsUncertain?.(error))await window.keloNoteUncertain?.({scope:'crm-send',key:String(data.request_id||crypto.randomUUID()),reason:error.message});throw error}},
   admin, team:()=>teamRows.filter(t=>t.active), status
 });
-// Open the existing CRM, then choose only clients the signed-in user can edit.
-$('homeReserve').onclick=()=>{if(showView('crm'))crm.startReservation()};
+// Reservar se despliega como hoja sobre Inicio, igual que Contabilidad
+// (orden del fundador 2026-12-12); dentro va el CRM real en modo reserva:
+// solo clientes que el usuario puede editar.
+$('homeReserve').onclick=()=>{if(openHojaCrm('Reservar','Elige el cliente y guarda la reserva'))crm.startReservation()};
 let connect;
 async function openConnect() {
   if (!document.querySelector('#connectStyles')) {
