@@ -311,3 +311,28 @@ test('sin Render: baja y descarga nuevas son páginas estáticas instantáneas',
   assert.match(seq.openPixelUrl('ana@gmail.com', 1),
     /^https:\/\/ypsxzgblhgoadofzqdzc\.supabase\.co\/functions\/v1\/kelo-library\?action=open&t=/);
 });
+
+test('secreto de tabla: firma nueva con tabla, token viejo de entorno sigue válido', async () => {
+  const {resolveLibrarySecret, fetchTableSecret} = await import('../src/library/secret.mjs');
+  const TABLA = 'secreto-tabla-simulado-0123456789';
+  const r = await resolveLibrarySecret({envSecret:SECRET, fetchSecret:async () => TABLA});
+  assert.equal(r.secret, TABLA); assert.equal(r.source, 'tabla');
+  assert.equal(r.legacySecret, SECRET);
+  const sinTabla = await resolveLibrarySecret({envSecret:SECRET, fetchSecret:async () => null});
+  assert.equal(sinTabla.secret, SECRET); assert.equal(sinTabla.legacySecret, null);
+  const fetchOk = async () => ({ok:true, json:async () => [{secret:TABLA}]});
+  assert.equal(await fetchTableSecret({url:'https://x.supabase.co', key:'k', fetchImpl:fetchOk}), TABLA);
+  assert.equal(await fetchTableSecret({url:'https://x.supabase.co', key:'k',
+    fetchImpl:async () => ({ok:false, json:async () => []})}), null);
+  // Motor con secreto de tabla: píxel nuevo verifica con tabla; baja vieja
+  // firmada con el secreto de entorno (ADMIN_KEY) sigue aceptándose.
+  const {seq, store} = setup({leads:[lead('ana@gmail.com')]});
+  const seqTabla = createSequence({store, sendEmail:async () => ({}),
+    secret:TABLA, legacySecret:SECRET, now:() => ET10});
+  const pixel = seqTabla.openPixelUrl('ana@gmail.com', 2).split('t=')[1];
+  assert.equal(verifyTrackToken(pixel, TABLA).kind, 'apertura');
+  assert.equal(await seqTabla.recordOpen(pixel), true);
+  const bajaVieja = signUnsubscribeToken('ana@gmail.com', SECRET);
+  assert.equal((await seqTabla.unsubscribe(bajaVieja)).ok, true);
+  assert.ok(seq); // setup base intacto
+});
