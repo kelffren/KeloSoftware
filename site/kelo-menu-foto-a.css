@@ -1,0 +1,171 @@
+/* Menú KELO foto A (orden fundador 2026-12-13): presentación móvil del
+   Menú idéntica a su foto de referencia. Solo ≤999px; escritorio intacto.
+   Rollback: revertir el PR. */
+@media (max-width: 999px) {
+  #workspace .kelo-shell-nav .kelo-nav-more.km-on {
+    position: fixed !important; inset: 0 !important; left: 0 !important; right: 0 !important;
+    bottom: 0 !important; z-index: 70 !important;
+    max-height: none !important; overflow-y: auto !important; overflow-x: hidden !important;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 4px) 16px calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+    background:
+      linear-gradient(180deg, rgba(250, 243, 231, .82), rgba(248, 240, 226, .94)),
+      url("./assets/inbox/marble.webp") 50% 0% / 220% auto no-repeat,
+      #f8f0e2 !important;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    color: #12294d;
+  }
+  #workspace .kelo-nav-more.km-on > .kelo-nav-group { display: none !important; }
+  .km { position: relative; max-width: 560px; margin: 0 auto; }
+  .km [hidden] { display: none !important; }
+  .km-olivo {
+    position: absolute; top: -40px; right: 24px; width: 160px; max-width: 52vw;
+    pointer-events: none; z-index: 0;
+  }
+  /* Cabecera */
+  .km-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; height: 38px; }
+  .km-logo { border: 0; background: none; padding: 4px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .km-logo-img { display: block; height: 30px; width: auto; }
+  .km-head-spacer { flex: 1; }
+  .km-head-btn {
+    border: 0; background: none; padding: 6px; cursor: pointer; color: #12294d;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .km-head-btn svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+  .km-head-div { width: 1px; height: 26px; background: rgba(18, 41, 77, .35); }
+  .km-kd {
+    width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer;
+    background: linear-gradient(145deg, #d9ab6d, #bd8a4c); color: #fff;
+    font: 700 15px/1 Inter, -apple-system, sans-serif; letter-spacing: .02em;
+    box-shadow: 0 4px 12px rgba(150, 105, 45, .35); -webkit-tap-highlight-color: transparent;
+  }
+  /* Hero */
+  .km-hero {
+    position: relative; z-index: 1; margin-top: 5px; min-height: 77px; overflow: hidden;
+    border-radius: 19px; color: #fff;
+    background: linear-gradient(100deg, #0c3257 0%, #082847 55%, #06213d 100%);
+    box-shadow: 0 12px 26px rgba(8, 35, 66, .28);
+  }
+  .km-hero-copy { position: relative; z-index: 2; padding: 13px 20px 12px; }
+  .km-guion { display: block; width: 34px; height: 3.5px; border-radius: 99px; background: #d9ab6d; margin-bottom: 7px; }
+  .km-title { margin: 0; font: 700 33px/1.05 Georgia, "Times New Roman", serif; letter-spacing: .01em; }
+  .km-account { margin-top: 3px; font-size: 15.5px; font-weight: 500; color: #eef3f9; display: flex; align-items: center; gap: 7px; }
+  .km-chev { font-size: 15px; transform: translateY(-2px); }
+  .km-templo {
+    position: absolute; right: 0; bottom: 0; height: 100%; width: 168px; object-fit: cover; object-position: 78% 50%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+  }
+  /* Secciones */
+  .km-sec { margin: 7px 2px 3px; font: 700 21.5px/1.1 Georgia, "Times New Roman", serif; color: #12294d; }
+  .km-item {
+    font: inherit; color: #12294d; cursor: pointer; text-decoration: none;
+    -webkit-tap-highlight-color: transparent; box-sizing: border-box;
+  }
+  .km .km-item::after { content: none !important; }
+  .km-item > svg, .km-item > img:not(.km-ico) { display: none !important; }
+  .km-item:active { transform: scale(.98); }
+  .km-item { transition: transform .12s ease; }
+  /* Negocio 2x2 */
+  .km-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .km-grid2 .km-slot { min-height: 66px; }
+  .km-grid2 .km-item {
+    width: 100%; height: 100%; min-height: 66px; border-radius: 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 8px 8px 7px; border: 1px solid rgba(198, 168, 128, .28);
+    background: linear-gradient(180deg, #fdf8ee, #f7efe0);
+    box-shadow: 0 7px 17px rgba(122, 85, 35, .11), inset 0 1px 0 #fff;
+  }
+  .km-grid2 .km-ico { height: 41px; width: auto; max-width: 86px; object-fit: contain; }
+  .km-grid2 .km-item > span { font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
+  .km-grid2 .km-item[data-km="Métricas"] .km-ico,
+  .km-grid2 .km-item[data-km="Operaciones"] .km-ico {
+    height: 46px;
+    -webkit-mask-image: radial-gradient(closest-side, #000 76%, transparent 99%);
+    mask-image: radial-gradient(closest-side, #000 76%, transparent 99%);
+  }
+  /* Administración */
+  .km-admin .km-item {
+    width: 100%; min-height: 42px; border-radius: 16px;
+    display: flex; align-items: center; gap: 13px; padding: 8px 17px;
+    border: 1px solid rgba(198, 168, 128, .28);
+    background: linear-gradient(180deg, #fdf8ee, #f7efe0);
+    box-shadow: 0 7px 17px rgba(122, 85, 35, .11), inset 0 1px 0 #fff;
+    text-align: left;
+  }
+  .km-admin .km-ico { height: 33px; width: auto; }
+  .km-admin .km-item > span { font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; }
+  .km-admin .km-item::after {
+    content: "›" !important; margin-left: auto; font-size: 24px; font-weight: 400;
+    color: #12294d; width: auto !important; height: auto !important; border: 0 !important; transform: none !important;
+  }
+  .km h3.km-sec:has(+ .km-admin > [hidden]), .km .km-admin:has(> [hidden]) { display: none; }
+  /* Herramientas 3x2 */
+  .km-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px 12px; }
+  .km-grid3 .km-slot { min-height: 72px; }
+  .km-grid3 .km-item {
+    width: 100%; display: flex; flex-direction: column; align-items: center; gap: 7px;
+    background: none; border: 0; padding: 0;
+  }
+  .km-grid3 .km-ico {
+    width: 100%; height: 48px; box-sizing: border-box; object-fit: contain; padding: 7px 12px;
+    border-radius: 18px; border: 1px solid rgba(198, 168, 128, .28);
+    background: linear-gradient(180deg, #fdf8ee, #f7efe0);
+    box-shadow: 0 7px 17px rgba(122, 85, 35, .11), inset 0 1px 0 #fff;
+  }
+  .km-grid3 .km-item > span { font-size: 14px; font-weight: 700; letter-spacing: -.01em; text-align: center; }
+  /* Oficina virtual */
+  .km-oficina {
+    position: relative; margin-top: 11px; overflow: hidden; border-radius: 20px; color: #fff;
+    background: linear-gradient(100deg, #0c3257 0%, #082847 55%, #06213d 100%);
+    box-shadow: 0 12px 26px rgba(8, 35, 66, .28);
+    padding: 12px 18px 11px; min-height: 118px; box-sizing: border-box;
+  }
+  .km-ofi-img {
+    position: absolute; right: 0; top: 0; width: 60%; height: calc(100% - 62px);
+    object-fit: cover; object-position: 62% 50%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+  }
+  .km-ofi-copy { position: relative; z-index: 2; max-width: 150px; }
+  .km-ofi-title { margin: 0; font: 700 25px/1.12 Georgia, "Times New Roman", serif; }
+  .km-online { margin-top: 8px; display: flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 600; }
+  .km-dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .22); }
+  .km-ofi-btns { position: relative; z-index: 2; display: flex; gap: 12px; margin-top: 12px; }
+  .km-ofi-slot { flex: 1; }
+  .km-ofi-btn {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    min-height: 38px; border-radius: 999px; text-decoration: none;
+    font-size: 16px; font-weight: 700; -webkit-tap-highlight-color: transparent;
+  }
+  .km-entrar { background: linear-gradient(180deg, #fdf6e9, #f3e5cd); color: #12294d; box-shadow: 0 6px 15px rgba(0, 0, 0, .22); }
+  .km-demo { background: rgba(10, 42, 77, .35); color: #fff; border: 1.6px solid rgba(255, 255, 255, .92); }
+  .km-mark { font-size: 17px; line-height: 1; }
+  .km-ofi-btn svg { display: none !important; }
+  /* Ítems extra no presentes en la foto: mismo estilo, debajo */
+  .km-extra:not(:empty) { margin-top: 14px; display: grid; gap: 10px; }
+  .km-extra .km-item {
+    width: 100%; min-height: 54px; border-radius: 17px; display: flex; align-items: center; gap: 12px;
+    padding: 8px 17px; border: 1px solid rgba(198, 168, 128, .28);
+    background: linear-gradient(180deg, #fdf8ee, #f7efe0); font-weight: 700; font-size: 15.5px; text-align: left;
+  }
+  .km-extra .km-ico { height: 34px; width: auto; }
+  /* Barra inferior como la foto A mientras el Menú está abierto */
+  body.km-open nav.bos-dock {
+    background: linear-gradient(180deg, rgba(250, 243, 231, .92), #f8f0e2);
+    border-top: 1px solid rgba(196, 164, 120, .35); box-shadow: none;
+    padding-top: 9px;
+  }
+  body.km-open .bos-pill { background: transparent; box-shadow: none; height: 50px; }
+  body.km-open .bos-item[data-id="inbox"] { order: 1; }
+  body.km-open .bos-item[data-id="connect"] { order: 2; }
+  body.km-open .bos-item[data-id="workspaceMenu"] { order: 3; }
+  body.km-open .bos-item[data-id="home"] { order: 4; }
+  body.km-open .bos-item { border-radius: 17px; }
+  body.km-open .bos-item.is-active {
+    background: #f3e3cb; color: #12294d;
+    box-shadow: inset 0 0 0 1px rgba(198, 168, 128, .35);
+  }
+  body.km-open .kp-launch { display: none !important; }
+}
