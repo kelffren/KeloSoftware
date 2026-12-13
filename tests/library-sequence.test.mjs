@@ -74,7 +74,10 @@ test('cadencia ET: paso 1 en ventana 10-11, luego cada 2 días', async () => {
   assert.equal(firstWindowStart(ET03), Date.UTC(2026, 11, 13, 15, 0));
   // Enrolado 12:00 ET → primera ventana al día siguiente 10:00 ET.
   assert.equal(firstWindowStart(Date.UTC(2026, 11, 13, 17, 0)), Date.UTC(2026, 11, 14, 15, 0));
-  assert.equal(stepDueMs(ET03, 2) - stepDueMs(ET03, 1), 2 * 24 * 3600 * 1000);
+  // Cadencia final: 7 correos cada 3-4 días alternando (0,3,7,10,14,17,21).
+  assert.deepEqual(SEQUENCE_STEPS.map(x => x.offsetDays), [0, 3, 7, 10, 14, 17, 21]);
+  assert.equal(stepDueMs(ET03, 2) - stepDueMs(ET03, 1), 3 * 24 * 3600 * 1000);
+  assert.equal(stepDueMs(ET03, 7) - stepDueMs(ET03, 1), 21 * 24 * 3600 * 1000);
 
   const {seq, sent, setTime} = setup({leads:[lead('ana@gmail.com')], t:ET03});
   let r = await seq.tick();                       // 03:00 ET: enrola, no envía
@@ -82,9 +85,9 @@ test('cadencia ET: paso 1 en ventana 10-11, luego cada 2 días', async () => {
   setTime(ET10); r = await seq.tick();            // 10:30 ET: paso 1
   assert.equal(r.enviados, 1);
   assert.match(sent[0].subject, /te grabé la escena del restaurante/);
-  setTime(ET10 + 24 * 3600 * 1000); r = await seq.tick();  // día siguiente: aún no
+  setTime(ET10 + 2 * 24 * 3600 * 1000); r = await seq.tick();  // +2 días: aún no
   assert.equal(r.enviados, 0);
-  setTime(ET10 + 2 * 24 * 3600 * 1000); r = await seq.tick(); // +2 días: paso 2
+  setTime(ET10 + 3 * 24 * 3600 * 1000); r = await seq.tick(); // +3 días: paso 2
   assert.equal(r.enviados, 1);
   assert.match(sent[1].subject, /el jefe te habla rápido/);
 });

@@ -32,26 +32,43 @@ export const SEQUENCE_DAILY_LIMIT = 80;
 
 /** Pasos de la secuencia: copy persuasivo aprobado por el fundador (2026-12-13). */
 export const SEQUENCE_STEPS = [
-  {step:1, slug:'restaurante', title:'Cap. 1 · En el restaurante',
+  {step:1, offsetDays:0, slug:'restaurante', title:'Cap. 1 · En el restaurante',
    url:'https://youtu.be/TQBBN3VYcZI',
    subject:'te grabé la escena del restaurante',
    story:'Ayer grabé una historia corta: un latino en un restaurante de Nueva York que no sabe pedir y termina comiendo lo que no quería. Me reí porque eso nos ha pasado a todos.',
    ps:'Si te pasa lo mismo en los restaurantes, respóndeme y te digo cuál es la frase que más te salva.'},
-  {step:2, slug:'jefe', title:'Cap. 2 · Con tu jefe',
+  {step:2, offsetDays:3, slug:'jefe', title:'Cap. 2 · Con tu jefe',
    url:'https://youtu.be/lhS251bO3E0',
    subject:'grabé lo que pasa cuando el jefe te habla rápido',
    story:'Esta semana grabé la escena del jefe: te habla rápido, tú dices "yes" a todo y después no sabes ni qué aceptaste. A mí me pasó trabajando, por eso la hice.',
    ps:'¿Tu jefe te habla así de rápido? Respóndeme y te paso la frase para pedirle que repita sin quedar mal.'},
-  {step:3, slug:'apartamento', title:'Cap. 3 · El apartamento',
+  {step:3, offsetDays:7, slug:'apartamento', title:'Cap. 3 · El apartamento',
    url:'https://youtu.be/zcg2phVURwc',
    subject:'la escena del apartamento que casi me cuesta dinero',
    story:'Grabé la historia de firmar un apartamento sin entender el contrato. Esa escena la viví de cerca y casi sale cara, así que la dejé paso a paso, despacio.',
    ps:'Si estás buscando apartamento, respóndeme y te digo qué preguntar antes de firmar.'},
-  {step:4, slug:'doctor', title:'Ep. 4 · En el doctor',
+  {step:4, offsetDays:10, slug:'doctor', title:'Ep. 4 · En el doctor',
    url:'https://youtu.be/mDB5r4c37Ok',
    subject:'te grabé la escena del doctor',
    story:'Hoy te dejo la del doctor: llegar con un dolor y no saber decir dónde ni desde cuándo. Es de las escenas que más me piden, y quedó cortita.',
    ps:'Respóndeme si quieres y practicamos cómo decir lo que te duele, en dos frases.'},
+  // Enlaces 5-7 públicos verificados en memoria 2026-12-12 (escuela Cap.4,
+  // entrevista Ep.5 y banco Ep.6 en «kelo english»). Configurables aquí.
+  {step:5, offsetDays:14, slug:'escuela', title:'Cap. 4 · La escuela de tu hijo',
+   url:'https://youtu.be/aq0VvJhqDaY',
+   subject:'te grabé la escena de la escuela',
+   story:'Grabé la historia de cuando la escuela llama y uno no entiende qué le están diciendo de su hijo. Esa llamada pone nervioso a cualquiera, así que la dejé despacio, frase por frase.',
+   ps:'Si tienes hijos en la escuela aquí, respóndeme y te digo la frase para pedir una reunión con la maestra.'},
+  {step:6, offsetDays:17, slug:'entrevista', title:'Ep. 5 · La entrevista de trabajo',
+   url:'https://youtu.be/s68h5QU5NtI',
+   subject:'grabé la entrevista de trabajo, tal cual pasa',
+   story:'Esta es la escena de la entrevista: te preguntan de tu experiencia y la cabeza se queda en blanco. La grabé como pasa de verdad, sin palabras raras.',
+   ps:'¿Estás buscando trabajo? Respóndeme y practicamos tu primera respuesta, cortita.'},
+  {step:7, offsetDays:21, slug:'banco', title:'Ep. 6 · En el banco',
+   url:'https://youtu.be/PdROZfI3LIQ',
+   subject:'la escena del banco que me pidieron grabar',
+   story:'La última por ahora es la del banco: abrir tu cuenta y entender qué te están cobrando. La grabé porque a mucha gente le da vergüenza preguntar ahí dentro.',
+   ps:'Respóndeme si quieres y te digo qué preguntar antes de abrir la cuenta.'},
 ];
 
 /* ---------------- Hora ET (America/New_York) sin dependencias ---------------- */
@@ -81,7 +98,10 @@ export function firstWindowStart(enrolledMs) {
 }
 export const isSendWindow = ms => etParts(ms).hour === 10;
 /** Vencimiento del paso n: primera ventana + (n-1) × 2 días. */
-export const stepDueMs = (enrolledMs, step) => firstWindowStart(enrolledMs) + (step - 1) * 2 * 24 * 3600 * 1000;
+export const stepDueMs = (enrolledMs, step) => {
+  const s = SEQUENCE_STEPS.find(x => x.step === step);
+  return firstWindowStart(enrolledMs) + (s?.offsetDays ?? (step - 1) * 3) * 24 * 3600 * 1000;
+};
 export function nextWindowMs(ms) {
   if (isSendWindow(ms)) return ms;
   const p = etParts(ms);
@@ -415,7 +435,7 @@ export function mountSequence(app, {store, sendEmail, secret, authorizeAdmin,
   app.post('/library-api/sequence/test', async (q, s) => {
     noStore(s); if (!await guard(q, s)) return;
     try {
-      const step = Math.min(4, Math.max(1, Math.trunc(+q.body?.step) || 1));
+      const step = Math.min(SEQUENCE_STEPS.length, Math.max(1, Math.trunc(+q.body?.step) || 1));
       return s.json(await seq.testSend(q.body?.email, step, clean(q.body?.name, 60) || 'Kelffren'));
     } catch (err) {
       return s.status(400).json({ok:false, error:summarizeEmailError(err)});
