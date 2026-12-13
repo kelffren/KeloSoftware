@@ -1,0 +1,28 @@
+{
+  "agent": "Muse",
+  "base": "9d760dc484d908dfee37050d4d84523fb0f510e1",
+  "branch": "agent/muse/seo-propinas-diseno02-20261213",
+  "blockers": [],
+  "changes": [
+    "1 pagina-leccion nueva: propinas (tips)",
+    "hub/blog/sitemap/llms enlazados",
+    "diseno pasada 02 css/js compartidos"
+  ],
+  "model": "Muse Wonder",
+  "next": "Merge con autorizacion permanente SEO; verificar en vivo; IndexNow/Bing.",
+  "paths": [
+    "site/aprende/que-decir-en-ingles-si-no-te-dan-tus-propinas/index.html",
+    "site/aprende/index.html",
+    "site/aprende/blog/index.html",
+    "site/sitemap.xml",
+    "site/llms.txt",
+    "site/aprende/aprende.css",
+    "site/aprende/aprende.js"
+  ],
+  "summary": "Cola larga laboral/NYC: reclamar propinas en ingles con dato NY verificado (dol.ny.gov 196-d) + pasada de diseno 02.",
+  "task": "seo-mejora-cada-3h 2026-12-13 15:29 ET",
+  "tests": [
+    "JSON-LD parseado OK",
+    "7 tarjetas/7 burbujas/4 FAQ"
+  ]
+}
