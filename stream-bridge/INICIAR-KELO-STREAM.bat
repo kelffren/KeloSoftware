@@ -56,7 +56,26 @@ echo La primera vez Windows puede pedir permiso de firewall
 echo para Node: pulsa "Permitir acceso".
 echo.
 start /min powershell -NoProfile -Command "Start-Sleep 3; Start-Process 'http://localhost:8787'"
+rem Autoactualizador: el puente sale con codigo 75 cuando se actualizo
+rem solo desde GitHub; aqui se relanza ya con la version nueva. Tope de
+rem 5 relanzamientos seguidos para que nunca entre en bucle infinito.
+set REINICIOS=0
+:arrancar
 node src\server.js
+set CODIGO=%ERRORLEVEL%
+if not "%CODIGO%"=="75" goto fin
+set /a REINICIOS+=1
+if %REINICIOS% gtr 5 goto bucle
+echo.
+echo Actualizacion aplicada. Reiniciando KELO Stream...
+echo.
+goto arrancar
+:bucle
+echo.
+echo Demasiados reinicios seguidos. Cierra y vuelve a abrir KELO Stream.
+goto pausa
+:fin
 echo.
 echo El puente se detuvo. Pulsa una tecla para cerrar.
+:pausa
 pause >nul

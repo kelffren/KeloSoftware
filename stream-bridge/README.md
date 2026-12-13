@@ -190,3 +190,20 @@ nuevas, sin secretos compartidos: solo HTTPS saliente. Se apaga con
 - Solo HTTPS (manifiesto y video), máx 2 GiB por video, y si viene `sha256`
   y no cuadra, el archivo se rechaza y queda registrado, no se añade.
 - El panel enseña el estado: «🤖 Muse puede enviarte videos · último envío…».
+
+## Autoactualizador (sin descargar nada a mano)
+
+KELO Stream se actualiza solo: al arrancar y cada 6 horas pregunta a GitHub
+si hay versión nueva en `main`, descarga solo los archivos que cambiaron,
+los verifica, guarda copia de los anteriores en `data/.update-backup/` y se
+reinicia solo. Ya no hay que re-descargar el instalador para cada arreglo.
+
+- Nunca toca `data/` (tus claves, videos y ajustes) ni `tools/` (ffmpeg).
+- Nunca actualiza en mitad de un directo: espera a que acabe.
+- Sin internet o si algo falla, sigue con la versión actual y lo dice en la
+  ventana del puente. Sin callejones.
+- En el panel, Ajustes → Actualizaciones: versión, último chequeo y botón
+  «Buscar actualización» para forzarlo al momento.
+- Se apaga con `STREAM_AUTOUPDATE=0`; intervalo con
+  `STREAM_UPDATE_INTERVAL_MS`. En Linux/dev sin el .bat, al actualizar el
+  proceso sale con código 75: relánzalo con tu gestor habitual.
