@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "task": "20261213-muse-seo-cambio-horario-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "988c5257055e5038d401b3afd05d252764899134",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/como-pedir-cambio-de-horario-en-ingles/index.html",
+    "site/aprende/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261213-muse-seo-cambio-horario-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 2,
+  "time": "2026-12-13T11:31:06Z",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Página-lección cambio de horario/Fair Workweek enlazada hub/blog/sitemap/llms; añadida al PR #336 sin mergear",
+  "changes": [
+    "site/aprende/como-pedir-cambio-de-horario-en-ingles/index.html (respuesta directa, 7 frases, diálogo, FAQ/schema, entidad, dato NYC Fair Workweek 14 días/72 h)",
+    "enlaces hub/blog + sitemap + llms"
+  ],
+  "tests": [
+    {
+      "command": "validación local: JSON-LD parsea, slug en hub/blog/sitemap/llms",
+      "result": "PASS",
+      "evidence": "página 12811 bytes; 5 archivos; sin tocar login"
+    }
+  ],
+  "next": "Fundador mergea PR #336; medir indexación 14 días, posición 30 (E8)"
+}

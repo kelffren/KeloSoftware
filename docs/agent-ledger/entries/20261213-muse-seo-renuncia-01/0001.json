@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261213-muse-seo-renuncia-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "473dc616b765336e8db0af855dba218f7a2b9040",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/como-renunciar-a-tu-trabajo-en-ingles/index.html",
+    "site/aprende/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261213-muse-seo-renuncia-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 1,
+  "time": "2026-12-13T14:31:12Z",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO cola larga E8: página «cómo renunciar a tu trabajo en inglés»",
+  "changes": [],
+  "tests": [],
+  "next": "Generar, validar y añadir al PR #336 sin mergear"
+}

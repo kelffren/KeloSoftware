@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "task": "20261213-muse-seo-horas-extra-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "87fd7826a083d181ed69ace0b06de057827256df",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/index.html",
+    "site/aprende/que-decir-en-ingles-si-no-te-pagan-las-horas-extra/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261213-muse-seo-horas-extra-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 2,
+  "time": "2026-12-13T05:30:46Z",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Página-lección horas extra/overtime enlazada en hub/blog/sitemap/llms; añadida al PR #336 sin mergear",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-no-te-pagan-las-horas-extra/index.html (respuesta directa, tabla 7 frases, diálogo, FAQ/schema, entidad sameAs, dato NY overtime 1,5x tras 40 h)",
+    "enlaces internos hub/blog + sitemap + llms.txt"
+  ],
+  "tests": [
+    {
+      "command": "validación local: JSON-LD parsea, slug presente en hub/blog/sitemap/llms, plantilla clonada de despido",
+      "result": "PASS",
+      "evidence": "página 12831 bytes; 5 archivos; sin tocar login"
+    }
+  ],
+  "next": "Fundador aprueba/mergea PR #336; medir indexación 14 días y posición 30 días (E8)"
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "task": "20261212-muse-seo-despido-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "a8c9915f8e42dfb83db6c899b56c147f51090483",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-despiden-del-trabajo/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261212-muse-seo-despido-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 2,
+  "time": "2026-12-13T02:32:02Z",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Página-lección despido/último cheque enlazada en hub/blog/sitemap/llms; añadida al PR #336 sin mergear",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-despiden-del-trabajo/index.html (respuesta directa, tabla 7 frases, diálogo, FAQ/schema, entidad sameAs, dato NY último cheque/desempleo)",
+    "enlaces internos hub/blog + sitemap + llms.txt"
+  ],
+  "tests": [
+    {
+      "command": "validación local: JSON-LD parsea, slug presente en hub/blog/sitemap/llms, plantilla clonada de enfermo",
+      "result": "PASS",
+      "evidence": "página 13015 bytes; 5 archivos; sin tocar login"
+    }
+  ],
+  "next": "Fundador aprueba/mergea PR #336; medir indexación 14 días y posición 30 días (E8)"
+}

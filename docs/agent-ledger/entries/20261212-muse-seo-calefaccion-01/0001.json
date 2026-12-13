@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "task": "20261212-muse-seo-calefaccion-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "ef3bb9d280d63e8eaf805f33d7f624c199f82b1f",
+  "paths": [
+    "site/aprende/que-decir-en-ingles-si-tu-apartamento-no-tiene-calefaccion/index.html",
+    "site/aprende/index.html",
+    "site/aprende/blog/index.html",
+    "site/sitemap.xml",
+    "site/llms.txt",
+    "docs/agent-ledger/entries/20261212-muse-seo-calefaccion-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "seq": 1,
+  "time": "2026-12-12T20:35:00Z",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO cola larga E8: página «qué decir en inglés si tu apartamento no tiene calefacción» (NYC 68°F/311)",
+  "changes": [
+    "Página-lección nueva con respuesta directa, tabla 7 frases, diálogo, FAQ/schema, entidad KELO",
+    "Enlazada en hub, blog, sitemap y llms.txt"
+  ]
+}

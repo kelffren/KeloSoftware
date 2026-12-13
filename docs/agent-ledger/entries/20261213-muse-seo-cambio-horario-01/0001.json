@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261213-muse-seo-cambio-horario-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "988c5257055e5038d401b3afd05d252764899134",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/como-pedir-cambio-de-horario-en-ingles/index.html",
+    "site/aprende/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261213-muse-seo-cambio-horario-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 1,
+  "time": "2026-12-13T11:31:06Z",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO cola larga E8: página «cómo pedir cambio de horario en inglés»",
+  "changes": [],
+  "tests": [],
+  "next": "Generar, validar y añadir al PR #336 sin mergear"
+}
