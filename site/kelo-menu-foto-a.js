@@ -1,7 +1,10 @@
-// Menú KELO foto A (orden fundador 2026-12-13): la ventana Menú móvil
-// se presenta exactamente como su foto de referencia. Solo presentación:
-// se mueven los nodos reales del menú (mismos handlers, hrefs y hidden),
-// no se toca login, cobros, datos ni WebRTC. Rollback: revertir el PR.
+// Menú KELO foto A v3 (corrección fundador 2026-12-13): la ventana Menú
+// móvil se presenta como su foto A en una capa propia (#kmOverlay en body,
+// fuera de la navegación) para que la cascada vieja no la pise. Sin
+// Oficina virtual (orden suya; sigue en Inicio) y sin tocar el dock:
+// el dock real queda por encima tal cual estaba. Solo presentación: se
+// mueven los nodos reales (mismos handlers, hrefs y hidden). Rollback:
+// revertir el PR.
 (() => {
   const more = document.getElementById('workspaceMore');
   const toggle = document.getElementById('workspaceMenu');
@@ -18,50 +21,34 @@
   };
   const NEGOCIO = ['Inversiones', 'Contactos', 'Métricas', 'Operaciones'];
   const HERRAMIENTAS = ['Academia', 'KeloLingo', 'KELO Stream', 'Recursos', 'Videollamada', 'Mi teléfono'];
-  let built = null;          // raíz .km construida
-  let original = null;       // [{node,parent,next}] para restaurar en escritorio
-  let slots = {};            // destino por etiqueta
-  let extraBox = null, onlineEl = null, accountEl = null;
+  const FUERA = ['Oficina virtual', 'Oficina demo']; // fuera del Menú (orden fundador)
+  let overlay = null, original = null, slots = {}, extraBox = null, accountEl = null;
 
   const label = el => (el.querySelector(':scope > span')?.textContent || el.textContent || '').trim();
   const img = (src, cls) => { const i = document.createElement('img'); i.src = A + src; i.alt = ''; i.className = cls; i.decoding = 'async'; return i; };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
-  function decorate(item, name) {
-    if (item.dataset.km) return item;
-    item.dataset.km = name;
-    item.classList.add('km-item');
-    if (ICONS[name]) item.prepend(img(ICONS[name], 'km-ico'));
-    return item;
-  }
-
   function place(item) {
     const name = label(item);
-    if (name === 'Oficina virtual' || name === 'Oficina demo') {
-      item.classList.add('km-ofi-btn', name === 'Oficina virtual' ? 'km-entrar' : 'km-demo');
-      const span = item.querySelector(':scope > span');
-      if (span && span.textContent.trim() === name) {
-        span.textContent = name === 'Oficina virtual' ? 'Entrar' : 'Oficina demo';
-        const mark = el('span', 'km-mark', name === 'Oficina virtual' ? '→' : '▷');
-        if (name === 'Oficina virtual') item.append(mark); else item.prepend(mark);
-      }
+    if (FUERA.includes(name)) return; // se queda en su grupo, fuera del Menú móvil
+    if (!item.dataset.km) {
       item.dataset.km = name;
-      slots[name]?.append(item);
-      return;
+      item.classList.add('km-item');
+      if (ICONS[name]) item.prepend(img(ICONS[name], 'km-ico'));
     }
-    decorate(item, name);
     (slots[name] || extraBox)?.append(item);
   }
-
-  function collect() {
-    // Ítems reales actuales (incluye Videollamada si app.js ya la añadió).
-    return [...more.querySelectorAll(':scope .kelo-nav-group > :is(button,a)')];
-  }
+  const collect = () => [...more.querySelectorAll(':scope .kelo-nav-group > :is(button,a), :scope #workspaceTools > :is(button,a)')];
 
   function build() {
-    if (built) return;
-    const items = collect();
+    if (overlay) return;
+    const items = collect().filter(i => !FUERA.includes(label(i)));
     original = items.map(node => ({ node, parent: node.parentNode, next: node.nextSibling }));
+    overlay = el('div'); overlay.id = 'kmOverlay'; overlay.hidden = true;
+    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-label', 'Menú');
+    // Los clics dentro de la capa no deben disparar el cierre global de
+    // navigation.js (que cierra si el clic cae fuera de #workspaceMore).
+    overlay.addEventListener('click', e => e.stopPropagation());
     const km = el('div', 'km');
     km.append(img('menu-olivo.png', 'km-olivo'));
 
@@ -91,10 +78,7 @@
     hero.append(heroCopy, img('menu-templo.png', 'km-templo'));
     km.append(hero);
 
-    const section = (title, cls) => {
-      km.append(el('h3', 'km-sec', title));
-      const box = el('div', cls); km.append(box); return box;
-    };
+    const section = (title, cls) => { km.append(el('h3', 'km-sec', title)); const box = el('div', cls); km.append(box); return box; };
     const grid2 = section('Negocio', 'km-grid2');
     const admin = section('Administración', 'km-admin');
     const grid3 = section('Herramientas', 'km-grid3');
@@ -102,22 +86,8 @@
     for (const n of NEGOCIO) { const s = el('div', 'km-slot'); grid2.append(s); slots[n] = s; }
     slots['Vendedores y solicitudes'] = admin;
     for (const n of HERRAMIENTAS) { const s = el('div', 'km-slot'); grid3.append(s); slots[n] = s; }
+    extraBox = el('div', 'km-extra'); km.append(extraBox);
 
-    const ofi = el('section', 'km-oficina');
-    const ofiCopy = el('div', 'km-ofi-copy');
-    onlineEl = el('div', 'km-online');
-    ofiCopy.append(el('h3', 'km-ofi-title', 'Oficina virtual'), onlineEl);
-    const ofiBtns = el('div', 'km-ofi-btns');
-    const entrarSlot = el('div', 'km-ofi-slot'), demoSlot = el('div', 'km-ofi-slot');
-    ofiBtns.append(entrarSlot, demoSlot);
-    slots['Oficina virtual'] = entrarSlot; slots['Oficina demo'] = demoSlot;
-    ofi.append(ofiCopy, img('menu-oficina.png', 'km-ofi-img'), ofiBtns);
-    km.append(ofi);
-
-    extraBox = el('div', 'km-extra');
-    km.append(extraBox);
-
-    // Mi teléfono no estaba en el menú: misma acción real de la casa.
     if (!items.some(i => label(i) === 'Mi teléfono')) {
       const tel = el('button', 'km-item'); tel.type = 'button';
       tel.append(img(ICONS['Mi teléfono'], 'km-ico'), el('span', '', 'Mi teléfono'));
@@ -125,29 +95,23 @@
       tel.onclick = () => window.KeloPhone?.open('phone');
       slots['Mi teléfono'].append(tel);
     }
-
     for (const item of items) place(item);
-    // Etiquetas/grupos originales quedan vacíos y ocultos por CSS.
-    more.append(km);
-    more.classList.add('km-on');
-    built = km;
-    syncTexts();
-    watchLate();
+    overlay.append(km);
+    document.body.append(overlay);
+    document.body.classList.add('km-on');
+    more.style.setProperty('display', 'none', 'important');
+    syncTexts(); watchLate();
   }
 
   function restore() {
-    if (!built) return;
-    for (const { node, parent, next } of original) {
-      parent.insertBefore(node, next);
-      const span = node.querySelector(':scope > span');
-      if (node.dataset.km === 'Oficina virtual' && span) span.textContent = 'Oficina virtual';
-      node.querySelector(':scope > .km-mark')?.remove();
-    }
-    built.remove(); built = null; slots = {}; extraBox = null;
-    more.classList.remove('km-on');
+    if (!overlay) return;
+    for (const { node, parent, next } of original) parent.insertBefore(node, next);
+    overlay.remove(); overlay = null; slots = {}; extraBox = null;
+    document.body.classList.remove('km-on', 'km-open');
+    more.style.removeProperty('display');
   }
 
-  let lastAcc = '', lastOnline = '';
+  let lastAcc = '';
   function syncTexts() {
     const acc = document.getElementById('ibAccountName')?.textContent?.trim();
     const accTxt = acc && /diamond/i.test(acc) ? acc : 'Kelo Diamonds';
@@ -155,56 +119,30 @@
       lastAcc = accTxt; accountEl.innerHTML = '';
       accountEl.append(document.createTextNode(accTxt), el('span', 'km-chev', '⌄'));
     }
-    const n = document.getElementById('officeOnlineCount')?.textContent?.trim();
-    const onlineTxt = (n && n !== '—' ? n : '2') + ' en línea';
-    if (onlineEl && onlineTxt !== lastOnline) {
-      lastOnline = onlineTxt; onlineEl.innerHTML = '';
-      onlineEl.append(el('span', 'km-dot'), document.createTextNode(onlineTxt));
-    }
   }
+  function closeMenu() { if (toggle.getAttribute('aria-expanded') === 'true') toggle.click(); }
 
-  function closeMenu() {
-    if (toggle.getAttribute('aria-expanded') === 'true') toggle.click();
-  }
-
-  // Videollamada (u otro ítem) puede añadirse después: se coloca en su sitio.
   let watching = false;
   function watchLate() {
     if (watching) return; watching = true;
     new MutationObserver(() => {
-      if (!built) return;
-      for (const item of collect()) if (!item.dataset.km) place(item);
+      if (!overlay) return;
+      for (const item of collect()) if (!item.dataset.km && !FUERA.includes(label(item))) {
+        original.push({ node: item, parent: item.parentNode, next: item.nextSibling });
+        place(item);
+      }
       syncTexts();
     }).observe(more, { childList: true, subtree: true });
-    const count = document.getElementById('officeOnlineCount');
-    if (count) new MutationObserver(syncTexts).observe(count, { childList: true, characterData: true, subtree: true });
   }
 
-  // Barra inferior como la foto A mientras el Menú está abierto (orden y
-  // hamburguesa sin X los pone el CSS; aquí se devuelve el glifo menú).
   function syncOpen() {
-    const open = toggle.getAttribute('aria-expanded') === 'true';
-    document.body.classList.toggle('km-open', open && mq.matches);
-    if (open && mq.matches) {
-      build(); syncTexts();
-      const svg = document.querySelector('nav.bos-dock [data-bos="menu"]');
-      if (svg && !svg.querySelector('path[d^="M4.8 7"]'))
-        svg.innerHTML = '<path d="M4.8 7.15h14.4M4.8 12h14.4M4.8 16.85h14.4"/>';
-    }
+    const open = toggle.getAttribute('aria-expanded') === 'true' && mq.matches;
+    if (open) { build(); syncTexts(); }
+    if (overlay) overlay.hidden = !open;
+    document.body.classList.toggle('km-open', open);
   }
-  // Encaje en una pantalla como la foto A: si el alto no da, se escala
-  // el conjunto lo justo (nunca por debajo de .84; ahí manda el scroll).
-  function fit() {
-    if (!built || !mq.matches) return;
-    built.style.zoom = '';
-    const cs = getComputedStyle(more);
-    const avail = more.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const h = built.offsetHeight;
-    if (h > avail && avail > 0) built.style.zoom = String(Math.max(.84, avail / h));
-  }
-  addEventListener('resize', fit);
-  new MutationObserver(() => { syncOpen(); fit(); }).observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
+  new MutationObserver(syncOpen).observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
   mq.addEventListener('change', () => { if (!mq.matches) restore(); syncOpen(); });
   if (mq.matches) build();
-  syncOpen(); fit();
+  syncOpen();
 })();
