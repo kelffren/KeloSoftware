@@ -261,3 +261,12 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - PANEL DE PALABRA premium: placa de mármol blanco con greca/bronce; medallón-sello con anillo de dominio y distintivo de nivel; palabra protagonista con significado, pronunciación y altavoz; insignias RANK real de frecuencia (GOOD #63/721; raíz de saludos sin número inventado), NIVEL y estado; DOMINIO % protagonista con barra tallada, relleno oro líquido y marcas 1–9 en umbrales reales, pts y cuánto falta para el siguiente nivel; aciertos/conexiones; botón Practicar dorado. Al abrir, la barra se llena y el % cuenta; al acertar avanza; fogonazo al subir de nivel; reduced-motion directo.
 - Solo piel/presentación en `site/arbol-palabras/index.html`: lógica, 721, nivel/puntaje, ignición, bus, ganchos de modos y curso intactos. QA PASS en navegador real 390×844 (qa.py + panel-qa.py): 721, GOOD Nivel 7 DOMINIO 68 %, practicar suma y barra/% avanzan, sin errores JS ni solapes. No probado en el iPhone físico del fundador.
 - Revertir: revertir este PR; el progreso guardado no se toca.
+
+## 2026-12-12 — Business OS: Conversaciones premium, imagen B adaptada (Muse)
+- Orden del fundador: buscar la pantalla Conversaciones actual (imagen A) en el CRM y ponerle el diseño de la imagen B, quitando lo que no sirva y dejando lo bueno.
+- Queda: hero azul marino/dorado con selector de cuenta WhatsApp y botón crema «＋ Conectar número» (abre el mismo diálogo), buscador nombre/número, filtros Todos / Sin responder (conteo real: entrantes tras el último saliente) / Favoritos (☆ local en el dispositivo), lista con avatar de iniciales, último mensaje, hora corta y badge verde; en móvil lista primero y chat a pantalla completa con ‹ volver; burbujas con hora corta.
+- Fuera: botones verdes gigantes Conectar/Cloud API, título Conversaciones duplicado, ficha de detalle en móvil (botón «Ficha» en la cabecera del chat), fechas completas en burbujas. Sin datos inventados: no hay flag de leído ni fotos, por eso «Sin responder» e iniciales en vez de «No leídos» y fotos de la maqueta.
+- Archivos: site/inbox.css nuevo, site/index.html, site/app.js (ibSummary/ibRow), site/core/turbo-thread.js (hora corta), tests/inbox-premium.test.mjs.
+- Verificación: node --check, tests inbox+workspace-ui 5/5, captura móvil 390 y escritorio 1280 con DOM real de la pantalla.
+- Comprador/valor/KPI: fundador y vendedores; responder antes al que espera; KPI tiempo de respuesta y chats sin responder.
+- Próximo paso: veredicto del fundador en su iPhone.
