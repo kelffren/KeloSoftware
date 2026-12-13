@@ -1,0 +1,33 @@
+{
+  "task": "20261212-muse-arbol-marmol-blanco-panel-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/arbol-marmol-blanco-panel-01",
+  "base": "a6b6b58655f0f39795b532ac08e678ca6a072ceb",
+  "summary": "Mapa mármol blanco marfil (247/243/237) + panel premium (medallón-sello, RANK real, NIVEL, DOMINIO % con barra tallada marcas 1-9) publicados tocando solo site/arbol-palabras/index.html",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/index.html",
+    "docs/agent-ledger/entries/20261212-muse-arbol-marmol-blanco-panel-01/"
+  ],
+  "changes": [
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/index.html"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python3 qa.py + panel-qa.py (Playwright/Chromium 390x844, muestra aprobada)",
+      "result": "PASS",
+      "evidence": "721 cargadas, GOOD Nivel 7 DOMINIO 68% RANK #63/721, practicar 952->962 pts dominio 68->69%, ignición y zoom sin errores JS, sin scroll/solapes"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Fundador juzga el conjunto en su iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-13T01:57:30.000Z",
+  "previous": "c90560fe6418018da3d97f7965fcda344c7406039bcad7cafd1b4065e6deb666"
+}
