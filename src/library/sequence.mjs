@@ -228,8 +228,10 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
   const base = clean(publicBaseUrl, 300).replace(/\/$/, '');
   const unsubscribeUrl = email =>
     `${base}/library-api/sequence/unsubscribe/${signUnsubscribeToken(email, secret)}`;
-  const videoTrackUrl = (email, step) =>
-    `${base}/library-api/track/video/${signTrackToken({kind:'video', email, step}, secret)}`;
+  // Orden del fundador 2026-12-13: el enlace del video va DIRECTO a YouTube
+  // (youtu.be/...), sin acortador/rastreador por Render. La ruta
+  // /library-api/track/video/:token se mantiene solo para que los correos
+  // ya enviados con el enlace viejo sigan llegando al video.
   const downloadTrackUrl = ({email, book}) =>
     `${base}/library-api/track/download/${signTrackToken({kind:'descarga', email, book}, secret)}`;
   const openPixelUrl = (email, step) =>
@@ -384,7 +386,7 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
         try {
           const mail = buildSequenceEmail({name:d.name, step:d.step,
             unsubscribeUrl:unsubscribeUrl(d.email),
-            videoUrl:videoTrackUrl(d.email, d.step),
+            // sin videoUrl: buildSequenceEmail usa la URL directa de YouTube
             openPixelUrl:openPixelUrl(d.email, d.step)});
           await sendEmail({to:d.email, name:d.name, ...mail});
           await store.finishSend(d.email, d.step,
