@@ -5,16 +5,23 @@ import assert from 'node:assert/strict';
 import {createSequence, mountSequence, buildSequenceEmail,
         createSequenceAppsScriptSender, signUnsubscribeToken,
         verifyUnsubscribeToken, firstWindowStart, stepDueMs, isSendWindow,
-        SEQUENCE_STEPS} from '../src/library/sequence.mjs';
+        SEQUENCE_STEPS, signTrackToken, verifyTrackToken} from '../src/library/sequence.mjs';
 
 const SECRET = 'secreto-de-prueba-0123456789';
 const ET10 = Date.UTC(2026, 11, 13, 15, 30); // 2026-12-13 10:30 ET (EST)
 const ET03 = Date.UTC(2026, 11, 13, 8, 0);   // 2026-12-13 03:00 ET
 
 function fakeStore(leads = []) {
-  const enrollments = new Map(), sends = new Map(), optouts = new Map();
+  const enrollments = new Map(), sends = new Map(), optouts = new Map(), clicks = new Map();
   return {
-    enrollments, sends, optouts,
+    enrollments, sends, optouts, clicks, downloaded: [],
+    listClicks: async () => [...clicks.values()],
+    recordClick: async row => {
+      const k = `${row.email}|${row.kind}|${row.step}|${row.book}`, prev = clicks.get(k);
+      clicks.set(k, {...row, clicks:(prev?.clicks || 0) + 1,
+        first_clicked_at: prev?.first_clicked_at || row.first_clicked_at});
+    },
+    markDownloaded: async (email, book, at) => { fakeStore._dl?.push([email, book, at]); },
     listConsentedLeads: async () => leads.filter(l => l.marketing_consent),
     listEnrollments: async () => [...enrollments.values()],
     enroll: async row => {
@@ -74,12 +81,12 @@ test('cadencia ET: paso 1 en ventana 10-11, luego cada 2 días', async () => {
   assert.equal(r.enviados, 0); assert.equal(r.reason, 'fuera_de_ventana');
   setTime(ET10); r = await seq.tick();            // 10:30 ET: paso 1
   assert.equal(r.enviados, 1);
-  assert.match(sent[0].subject, /Ana, el mesero/);
+  assert.match(sent[0].subject, /te grabé la escena del restaurante/);
   setTime(ET10 + 24 * 3600 * 1000); r = await seq.tick();  // día siguiente: aún no
   assert.equal(r.enviados, 0);
   setTime(ET10 + 2 * 24 * 3600 * 1000); r = await seq.tick(); // +2 días: paso 2
   assert.equal(r.enviados, 1);
-  assert.match(sent[1].subject, /Tu jefe escucha/);
+  assert.match(sent[1].subject, /el jefe te habla rápido/);
 });
 
 test('idempotencia: reintentar el tick nunca duplica el envío', async () => {
@@ -133,14 +140,16 @@ test('lead nuevo: entra solo con consentimiento; sin él, no', async () => {
   assert.equal(store.enrollments.size, 1);
 });
 
-test('correo: asunto persuasivo sin emojis, enlace al video y baja', () => {
+test('correo: tono personal, asunto en minúscula, enlace pelado y baja', () => {
   for (const s of SEQUENCE_STEPS) {
     const m = buildSequenceEmail({name:'Ana Pérez', step:s.step,
       unsubscribeUrl:'https://ejemplo/baja/TOKEN'});
     assert.ok(m.subject.length > 10);
     assert.doesNotMatch(m.subject, /[\u{1F300}-\u{1FAFF}]/u);
     assert.match(m.html, new RegExp(s.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    assert.match(m.html, /VER EL VIDEO AHORA/);
+    assert.doesNotMatch(m.html, /VER EL VIDEO|último día|descuento/i);
+    assert.match(m.text, /P\.D\./);
+    assert.equal(m.subject, m.subject.toLowerCase());
     assert.match(m.text, /date de baja|Baja:/);
     assert.match(m.text, /pediste un libro en KeloBiblioteca/);
   }
@@ -185,9 +194,46 @@ test('rutas admin: status/test exigen auth; test solo al correo indicado', async
   assert.equal(t.body.ok, true);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, 'fundador@gmail.com');       // nunca a leads en prueba
-  assert.match(sent[0].subject, /^\[Prueba\] Firmaste sin entender/);
+  assert.match(sent[0].subject, /^\[Prueba\] la escena del apartamento/);
   const baja = await call('GET', '/library-api/sequence/unsubscribe/:token',
     {params:{token:signUnsubscribeToken('ana@gmail.com', SECRET)}});
   assert.equal(baja.statusCode, 200);
   assert.match(baja.body, /ya estás fuera/);
+});
+
+test('rastreador video: clic único, duplicado no infla, % correcto', async () => {
+  const {seq, store, sent} = setup({leads:[lead('ana@gmail.com'), lead('luis@gmail.com')]});
+  await seq.tick(); // paso 1 a 2 personas
+  assert.match(sent[0].html, /\/library-api\/track\/video\//);
+  const tok = signTrackToken({kind:'video', email:'ana@gmail.com', step:1}, SECRET);
+  assert.equal(await seq.recordTrack(tok), 'https://youtu.be/TQBBN3VYcZI');
+  await seq.recordTrack(tok); await seq.recordTrack(tok); // duplicados
+  const st = await seq.snapshot();
+  assert.equal(st.videoClics.unicos, 1);
+  assert.equal(st.videoClics.entregados, 2);
+  assert.equal(st.videoClics.porcentaje, 50);
+  assert.equal(st.videoClics.porPaso[1].porcentaje, 50);
+  assert.equal([...store.clicks.values()][0].clicks, 3); // total sí cuenta
+});
+
+test('rastreador descarga: redirige al PDF fijo y cuenta única por persona', async () => {
+  const {seq, store} = setup({leads:[lead('ana@gmail.com')]});
+  const tok = signTrackToken({kind:'descarga', email:'ana@gmail.com', book:'el-codigo-del-ingles'}, SECRET);
+  const dest = await seq.recordTrack(tok);
+  assert.match(dest, /raw\.githubusercontent\.com.*libro-01.*telefono\.pdf$/);
+  await seq.recordTrack(tok);
+  const st = await seq.snapshot();
+  assert.equal(st.descargas.unicas, 1);
+  assert.equal(st.descargas.total, 2);
+});
+
+test('firma inválida: no registra ni redirige (sin open-redirect)', async () => {
+  const {seq, store} = setup({leads:[lead('ana@gmail.com')]});
+  const bueno = signTrackToken({kind:'video', email:'ana@gmail.com', step:1}, SECRET);
+  assert.equal(verifyTrackToken(bueno + 'x', SECRET), null);
+  assert.equal(await seq.recordTrack(bueno + 'x'), null);
+  // Token firmado pero destino inventado: paso/libro fuera de lista = inválido.
+  assert.equal(verifyTrackToken(signTrackToken({kind:'video', email:'ana@gmail.com', step:99}, SECRET), SECRET), null);
+  assert.equal(verifyTrackToken(signTrackToken({kind:'descarga', email:'ana@gmail.com', book:'https://evil.example/x'}, SECRET), SECRET), null);
+  assert.equal(store.clicks.size, 0);
 });

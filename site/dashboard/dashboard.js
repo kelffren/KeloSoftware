@@ -48,13 +48,18 @@ function paintHello(name) {
 }
 
 /** Resumen de correos de libros: total real + desglose corto; sin dato = —. */
-export function correosResumen(c) {
+export function correosResumen(c, seq = null) {
   if (!c || c.total === null || c.total === undefined || !Number.isFinite(+c.total))
     return { num: '—', sub: 'sin conexión' };
   const nombres = { 'el-codigo-del-ingles': 'Código', 'el-mapa-completo': 'Mapa', 'el-secreto-del-ingles-rapido': 'Escucha' };
   const partes = Object.entries(c.porLibro || {})
     .filter(([, n]) => +n > 0)
     .map(([slug, n]) => `${nombres[slug] || slug} ${+n}`);
+  // Rastreadores: descargas reales y % de clic a videos (sin datos = honesto).
+  if (seq?.descargas) partes.push(`Descargas ${+seq.descargas.unicas || 0}`);
+  if (seq?.videoClics)
+    partes.push(seq.videoClics.porcentaje === null || seq.videoClics.porcentaje === undefined
+      ? 'Videos —% clic' : `Videos ${seq.videoClics.porcentaje}% clic`);
   return { num: String(+c.total), sub: partes.length ? partes.join(' · ') : 'guardados' };
 }
 
@@ -252,7 +257,7 @@ function render(state) {
   $('reservasSub').textContent = reservasLabel(state.next.sub, state.reservas);
   $('mensajesNum').textContent = state.mensajes === null ? '—' : String(state.mensajes);
   $('mensajesSub').textContent = state.mensajes === null ? 'sin responder' : state.mensajes === 0 ? 'Al día' : 'sin responder';
-  const correos = correosResumen(state.correos);
+  const correos = correosResumen(state.correos, state.secuencia);
   if ($('correosNum')) $('correosNum').textContent = correos.num;
   if ($('correosSub')) $('correosSub').textContent = correos.sub;
   // Eventos reales entre polls (sin loop en producción).
@@ -266,7 +271,7 @@ function render(state) {
 
 async function loadReal() {
   if (!token() || $('homeView')?.hidden) return;
-  const [dash, home, agenda, queue, connect, office, me, correos] = await Promise.all([
+  const [dash, home, agenda, queue, connect, office, me, correos, secuencia] = await Promise.all([
     soft(rpc('kelo_dashboard')),
     soft(rpc('kelo_home')),
     soft(rpc('kelo_crm_agenda')),
@@ -279,6 +284,10 @@ async function loadReal() {
     soft(fetch(`${base}/auth/v1/user`, { headers: headers(), signal: AbortSignal.timeout(20000) })
       .then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
     soft(fetch('https://kelo-software-inbox.onrender.com/library-api/leads/count', {
+      cache: 'no-store', signal: AbortSignal.timeout(25000),
+      headers: { Authorization: 'Bearer ' + token() },
+    }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
+    soft(fetch('https://kelo-software-inbox.onrender.com/library-api/sequence/status', {
       cache: 'no-store', signal: AbortSignal.timeout(25000),
       headers: { Authorization: 'Bearer ' + token() },
     }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
@@ -307,6 +316,7 @@ async function loadReal() {
     reservas: d?.reservas_hoy !== null && d?.reservas_hoy !== undefined ? +d.reservas_hoy : (agenda.ok ? reservasHoy(agendaRows) : null),
     mensajes: queue.ok ? sinResponder(queue.v) : null,
     correos: correos.ok && correos.v?.ok ? correos.v : null,
+    secuencia: secuencia.ok && secuencia.v?.ok ? secuencia.v : null,
   });
 }
 

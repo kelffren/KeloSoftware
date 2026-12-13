@@ -23,7 +23,7 @@
 //   POST /library-api/sequence/tick         admin: fuerza un chequeo (respeta ventana)
 //   GET  /library-api/sequence/unsubscribe/:token  baja sin login, confirma en español
 import {createHmac, timingSafeEqual} from 'node:crypto';
-import {DEFAULT_APPS_SCRIPT_URL, maskEmail, summarizeEmailError} from './delivery.mjs';
+import {DEFAULT_APPS_SCRIPT_URL, maskEmail, summarizeEmailError, bookDownloadUrl} from './delivery.mjs';
 
 const clean = (v, max=200) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,20 +34,24 @@ export const SEQUENCE_DAILY_LIMIT = 80;
 export const SEQUENCE_STEPS = [
   {step:1, slug:'restaurante', title:'Cap. 1 · En el restaurante',
    url:'https://youtu.be/TQBBN3VYcZI',
-   subject:'{nombre}, el mesero ya sabe que no sabes pedir',
-   pain:'Llegas al restaurante, el mesero pregunta rápido y tú señalas el menú con el dedo. Comes lo que haya, no lo que querías. Y pagas igual.'},
+   subject:'te grabé la escena del restaurante',
+   story:'Ayer grabé una historia corta: un latino en un restaurante de Nueva York que no sabe pedir y termina comiendo lo que no quería. Me reí porque eso nos ha pasado a todos.',
+   ps:'Si te pasa lo mismo en los restaurantes, respóndeme y te digo cuál es la frase que más te salva.'},
   {step:2, slug:'jefe', title:'Cap. 2 · Con tu jefe',
    url:'https://youtu.be/lhS251bO3E0',
-   subject:'Tu jefe escucha esto cada vez que dices "yes"',
-   pain:'Tu jefe te habla, tú dices "yes" a todo sin entender la mitad. El que sí entiende se queda con las horas buenas y con el ascenso.'},
+   subject:'grabé lo que pasa cuando el jefe te habla rápido',
+   story:'Esta semana grabé la escena del jefe: te habla rápido, tú dices "yes" a todo y después no sabes ni qué aceptaste. A mí me pasó trabajando, por eso la hice.',
+   ps:'¿Tu jefe te habla así de rápido? Respóndeme y te paso la frase para pedirle que repita sin quedar mal.'},
   {step:3, slug:'apartamento', title:'Cap. 3 · El apartamento',
    url:'https://youtu.be/zcg2phVURwc',
-   subject:'Firmaste sin entender. Eso cuesta dinero',
-   pain:'Te ponen un contrato enfrente, asientes como si entendieras y firmas. Después aparecen los cargos que nadie te explicó. Eso no es mala suerte: es no saber preguntar.'},
+   subject:'la escena del apartamento que casi me cuesta dinero',
+   story:'Grabé la historia de firmar un apartamento sin entender el contrato. Esa escena la viví de cerca y casi sale cara, así que la dejé paso a paso, despacio.',
+   ps:'Si estás buscando apartamento, respóndeme y te digo qué preguntar antes de firmar.'},
   {step:4, slug:'doctor', title:'Ep. 4 · En el doctor',
    url:'https://youtu.be/mDB5r4c37Ok',
-   subject:'En el doctor, callar también es una respuesta',
-   pain:'Estás frente al doctor, te duele algo y no sabes decir dónde ni desde cuándo. Sales con una receta que no era para lo que tenías.'},
+   subject:'te grabé la escena del doctor',
+   story:'Hoy te dejo la del doctor: llegar con un dolor y no saber decir dónde ni desde cuándo. Es de las escenas que más me piden, y quedó cortita.',
+   ps:'Respóndeme si quieres y practicamos cómo decir lo que te duele, en dos frases.'},
 ];
 
 /* ---------------- Hora ET (America/New_York) sin dependencias ---------------- */
@@ -105,29 +109,54 @@ export function verifyUnsubscribeToken(token, secret) {
   } catch { return null; }
 }
 
+/* ---------------- Rastreadores firmados (clic = verdad) ----------------
+   Token HMAC {kind:'video'|'descarga',email,step?,book?}: el destino NUNCA
+   viene del token ni de la URL — sale de la lista fija de pasos/libros, así
+   no hay open-redirect. Firma inválida = 410, sin registrar ni redirigir. */
+export function signTrackToken(data, secret) {
+  const payload = Buffer.from(JSON.stringify({...data,
+    email:clean(data.email).toLowerCase(), purpose:'track'})).toString('base64url');
+  const sig = createHmac('sha256', secret).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+export function verifyTrackToken(token, secret) {
+  if (typeof token !== 'string' || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expected = createHmac('sha256', secret).update(payload).digest();
+  let given; try { given = Buffer.from(sig, 'base64url'); } catch { return null; }
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+  try {
+    const d = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (d.purpose !== 'track' || !EMAIL_RE.test(d.email || '')) return null;
+    if (d.kind === 'video' && SEQUENCE_STEPS.some(x => x.step === d.step)) return d;
+    if (d.kind === 'descarga' && bookDownloadUrl(d.book)) return d;
+    return null;
+  } catch { return null; }
+}
+
 /* ---------------- Correo de cada paso ---------------- */
-export function buildSequenceEmail({name, step, unsubscribeUrl}) {
+export function buildSequenceEmail({name, step, unsubscribeUrl, videoUrl}) {
   const s = SEQUENCE_STEPS.find(x => x.step === step) || SEQUENCE_STEPS[0];
   const first = clean(name, 60).split(' ')[0] || 'Hola';
   const subject = s.subject.replace('{nombre}', first);
+  const link = videoUrl || s.url;
   const lines = [
-    `${first}, te voy a decir la verdad sin adornos.`,
-    s.pain,
-    'La mayoría se queda así años. No por falta de inteligencia: por no practicar la frase correcta ni una sola vez.',
-    `Hoy eso cambia en 9 minutos. Mira la historia «${s.title}», repite en voz alta cuando te lo pida, y mañana esa escena ya no te agarra desprevenido.`,
+    `Hola, ${first}. Soy Kelffren.`,
+    s.story,
+    'Te la dejo aquí, dura 9 minutos y el inglés va despacio:',
   ];
-  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#F5F0E6;font-family:Georgia,'Times New Roman',serif;color:#25241F">
-<div style="max-width:560px;margin:0 auto;padding:36px 22px">
-  <p style="letter-spacing:.3em;font-size:11px;color:#B59A69;font-weight:700;font-family:Arial,sans-serif">KELO ACADEMY · TU HISTORIA DE HOY</p>
-  ${lines.map(l => `<p style="line-height:1.65;margin:0 0 16px;font-size:17px">${esc(l)}</p>`).join('\n  ')}
-  <p style="text-align:center;margin:30px 0 18px"><a href="${esc(s.url)}" style="display:inline-block;background:#263D30;color:#F5F0E6;text-decoration:none;padding:18px 38px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:16px">VER EL VIDEO AHORA</a></p>
-  <p style="line-height:1.65;margin:0 0 16px;font-size:17px">No lo dejes para «cuando tengas tiempo». Ese día nunca llega solo.</p>
-  <p style="line-height:1.65;margin:0 0 6px;font-size:17px">— Kelffren</p>
-  <hr style="border:0;border-top:1px solid #E3DCCB;margin:26px 0">
-  <p style="color:#756C5E;font-size:13px;line-height:1.6;margin:0">Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Si no quieres más, <a href="${esc(unsubscribeUrl)}" style="color:#263D30;font-weight:700">date de baja aquí</a> o responde STOP.</p>
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#ffffff;font-family:Georgia,'Times New Roman',serif;color:#25241F">
+<div style="max-width:560px;margin:0 auto;padding:28px 22px;font-size:17px;line-height:1.65">
+  ${lines.map(l => `<p style="margin:0 0 14px">${esc(l)}</p>`).join('\n  ')}
+  <p style="margin:0 0 14px"><a href="${esc(link)}" style="color:#263D30">${esc(link)}</a></p>
+  <p style="margin:0 0 14px">Mírala con calma y repite las frases en voz alta cuando salgan.</p>
+  <p style="margin:0 0 14px">Kelffren</p>
+  <p style="margin:0 0 14px">P.D. ${esc(s.ps)}</p>
+  <p style="color:#8a8378;font-size:12px;line-height:1.6;margin:22px 0 0">Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Si no quieres más, <a href="${esc(unsubscribeUrl)}" style="color:#8a8378">date de baja aquí</a> o responde STOP.</p>
 </div></body></html>`;
-  const text = [...lines, '', `VER EL VIDEO AHORA: ${s.url}`, '',
-    'No lo dejes para «cuando tengas tiempo». Ese día nunca llega solo.', '— Kelffren', '',
+  const text = [...lines, link, '',
+    'Mírala con calma y repite las frases en voz alta cuando salgan.', '',
+    'Kelffren', '', `P.D. ${s.ps}`, '',
     `Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Baja: ${unsubscribeUrl} (o responde STOP).`].join('\n');
   return {subject, html, text, step:s.step, url:s.url};
 }
@@ -174,8 +203,13 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
     dailyLimit = SEQUENCE_DAILY_LIMIT} = {}) {
   if (!secret || secret.length < 16) throw new Error('createSequence: secret de 16+ caracteres requerido');
   let running = false;
+  const base = clean(publicBaseUrl, 300).replace(/\/$/, '');
   const unsubscribeUrl = email =>
-    `${clean(publicBaseUrl, 300).replace(/\/$/, '')}/library-api/sequence/unsubscribe/${signUnsubscribeToken(email, secret)}`;
+    `${base}/library-api/sequence/unsubscribe/${signUnsubscribeToken(email, secret)}`;
+  const videoTrackUrl = (email, step) =>
+    `${base}/library-api/track/video/${signTrackToken({kind:'video', email, step}, secret)}`;
+  const downloadTrackUrl = ({email, book}) =>
+    `${base}/library-api/track/download/${signTrackToken({kind:'descarga', email, book}, secret)}`;
 
   /** Elegibles: consentimiento, correo único (minúsculas), sin baja. */
   async function eligible() {
@@ -242,8 +276,28 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
         break; // solo el siguiente paso pendiente de cada persona
       }
     }
+    let descargas = {unicas:0, total:0}, videoClics = null;
+    try {
+      const clicks = await store.listClicks();
+      const dl = clicks.filter(c => c.kind === 'descarga');
+      descargas = {unicas:new Set(dl.map(c => clean(c.email).toLowerCase())).size,
+        total:dl.reduce((n, c) => n + (+c.clicks || 1), 0)};
+      const porPaso = {};
+      let clicUnicos = 0, entregados = 0;
+      for (const s of SEQUENCE_STEPS) {
+        const unicos = new Set(clicks.filter(c => c.kind === 'video' && c.step === s.step)
+          .map(c => clean(c.email).toLowerCase())).size;
+        const ent = enviadosPorPaso[s.step] || 0;
+        porPaso[s.step] = {clicsUnicos:unicos, entregados:ent,
+          porcentaje:ent ? Math.round(unicos / ent * 1000) / 10 : null};
+        clicUnicos += unicos; entregados += ent;
+      }
+      videoClics = {unicos:clicUnicos, entregados, porPaso,
+        porcentaje:entregados ? Math.round(clicUnicos / entregados * 1000) / 10 : null};
+    } catch { /* sin tabla de clics aún: stats honestas en cero/null */ }
     return {elegibles:people.length, enrolados:enrolled.length, bajas:optouts.length,
-      enviadosPorPaso, proximoEnvio:proximo ? new Date(proximo).toISOString() : null,
+      enviadosPorPaso, descargas, videoClics,
+      proximoEnvio:proximo ? new Date(proximo).toISOString() : null,
       proveedor:sendEmail?.provider || null, ventanaAbierta:isSendWindow(now())};
   }
 
@@ -285,7 +339,8 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
         if (!claimed) continue; // otro proceso lo reclamó: nunca duplicar
         try {
           const mail = buildSequenceEmail({name:d.name, step:d.step,
-            unsubscribeUrl:unsubscribeUrl(d.email)});
+            unsubscribeUrl:unsubscribeUrl(d.email),
+            videoUrl:videoTrackUrl(d.email, d.step)});
           await sendEmail({to:d.email, name:d.name, ...mail});
           await store.finishSend(d.email, d.step,
             {status:'sent', sent_at:new Date(now()).toISOString(), error:null});
@@ -320,7 +375,23 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
     return {ok:true, email:maskEmail(email)};
   }
 
-  return {tick, snapshot, enrollLead, syncEnrollments, testSend, unsubscribe, unsubscribeUrl};
+  /** Registra un clic rastreado y devuelve el destino fijo (o null si inválido). */
+  async function recordTrack(token) {
+    const d = verifyTrackToken(token, secret);
+    if (!d) return null;
+    const at = new Date(now()).toISOString();
+    try {
+      await store.recordClick({email:d.email, kind:d.kind, step:d.step || 0,
+        book:d.book || '', first_clicked_at:at, last_clicked_at:at});
+      if (d.kind === 'descarga') await store.markDownloaded?.(d.email, d.book, at);
+    } catch { /* el clic no bloquea el destino: el libro/video igual llega */ }
+    return d.kind === 'video'
+      ? SEQUENCE_STEPS.find(x => x.step === d.step).url
+      : bookDownloadUrl(d.book);
+  }
+
+  return {tick, snapshot, enrollLead, syncEnrollments, testSend, unsubscribe,
+    unsubscribeUrl, downloadTrackUrl, recordTrack};
 }
 
 /** Monta rutas + chequeo interno cada 15 min (la ventana manda: 10–11 ET). */
@@ -369,6 +440,18 @@ export function mountSequence(app, {store, sendEmail, secret, authorizeAdmin,
 <body style="margin:0;background:#F5F0E6;font-family:Georgia,serif;color:#25241F"><div style="max-width:520px;margin:0 auto;padding:48px 22px">
 <p style="letter-spacing:.3em;font-size:11px;color:#B59A69;font-weight:700;font-family:Arial,sans-serif">KELO ACADEMY</p>${msg}</div></body></html>`);
   });
+
+  const trackRoute = async (q, s) => {
+    noStore(s);
+    const dest = await seq.recordTrack(q.params.token).catch(() => null);
+    if (!dest) return s.status(410).type('html').send(
+      '<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width"><title>KELO Academy</title></head>' +
+      '<body style="margin:0;background:#F5F0E6;font-family:Georgia,serif;color:#25241F"><div style="max-width:520px;margin:0 auto;padding:48px 22px">' +
+      '<h1 style="font-size:28px">Este enlace no es válido.</h1><p style="line-height:1.65">Pide tu libro otra vez en KeloBiblioteca y te lo entregamos al instante.</p></div></body></html>');
+    return s.redirect(302, dest);
+  };
+  app.get('/library-api/track/video/:token', trackRoute);
+  app.get('/library-api/track/download/:token', trackRoute);
 
   let timer = null, boot = null;
   if (scheduler) {

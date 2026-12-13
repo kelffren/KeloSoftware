@@ -64,6 +64,8 @@ export const BOOKS = [
    tagline:'Entiende a los estadounidenses a velocidad real.'},
 ];
 const bySlug = slug => BOOKS.find(b => b.slug === slug) || null;
+/** URL directa del PDF ligero (destino final del rastreador de descarga). */
+export const bookDownloadUrl = slug => { const b = bySlug(slug); return b ? RAW_BASE + b.file : null; };
 /** Vista pública de un libro (sin campos internos) + URL de descarga directa. */
 const publicBook = b => ({slug:b.slug, title:b.title, keyword:b.keyword, pages:b.pages,
   size:b.size, cover:b.cover, tagline:b.tagline, downloadUrl:RAW_BASE + b.file});
@@ -246,7 +248,7 @@ export function summarizeEmailError(err) {
  * @param {string} [opts.whatsappUrl] enlace comunidad; por defecto DEFAULT_WHATSAPP_URL; '' explícito = no se menciona
  * @param {Function} [opts.now]   reloj inyectable para tests
  */
-export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DEFAULT_WHATSAPP_URL, now = Date.now, countLeads = null, authorizeCount = null, onLead = null} = {}) {
+export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DEFAULT_WHATSAPP_URL, now = Date.now, countLeads = null, authorizeCount = null, onLead = null, trackDownloadUrl = null} = {}) {
   if (!secret || secret.length < 16) throw new Error('mountLibrary: secret de 16+ caracteres requerido');
   const ipLimit = limiter(10, 10 * 60 * 1000, now);      // 10 envíos / 10 min por IP
   const emailLimit = limiter(5, 24 * 3600 * 1000, now);   // 5 libros / día por correo
@@ -285,7 +287,9 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DE
         recordEmail(sendEmail.provider, false, book, lead.email, err);
       }
     }
-    return {ok:true, book:publicBook(book), downloadUrl:RAW_BASE + book.file,
+    let downloadUrl = RAW_BASE + book.file;
+    if (trackDownloadUrl) { try { downloadUrl = trackDownloadUrl({email:lead.email, book:book.slug}) || downloadUrl; } catch { /* directo */ } }
+    return {ok:true, book:publicBook(book), downloadUrl,
             deliveryUrl, emailStatus, saved, whatsappUrl: whatsappUrl || null};
   }
 
@@ -322,7 +326,9 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DE
     if (!data) return s.status(410).json({
       error:'Este enlace de entrega ya no es válido o caducó. Pide tu libro otra vez gratis en la página principal.'});
     const book = bySlug(data.book);
-    return s.json({ok:true, book:publicBook(book), downloadUrl:RAW_BASE + book.file,
+    let downloadUrl = RAW_BASE + book.file;
+    if (trackDownloadUrl) { try { downloadUrl = trackDownloadUrl({email:data.email, book:book.slug}) || downloadUrl; } catch { /* directo */ } }
+    return s.json({ok:true, book:publicBook(book), downloadUrl,
                    whatsappUrl: whatsappUrl || null});
   });
 
