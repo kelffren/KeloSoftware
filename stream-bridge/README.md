@@ -30,6 +30,16 @@ Nunca suena el mismo dos veces seguidas. Un estreno (<72 h) que entra a la
 bolsa en pleno directo pasa a sonar **de siguiente** una vez, sin cortar el
 actual. En el panel se ve el chip «🔥 impulso ×3/×2».
 
+**Capa de pantalla (tipo OBS):** encima del video salen un banner
+vino/dorado con el título del episodio que suena («ESTRENO · Video completo
+en YouTube» si está en impulso) y una tarjeta QR «Escanea · video completo»
+abajo a la derecha, sin tapar caras, avatar ni subtítulos. El QR apunta al
+video en impulso con enlace, si no al que suena, y si no hay enlace, al
+canal de YouTube. Cambia sola con cada episodio, sin reiniciar el directo;
+si la capa falla, se emite sin ella. Interruptor en Ajustes → «Capa de
+pantalla: QR + banner» (encendida por defecto), con el destino del QR
+visible en el panel.
+
 Meter un video nuevo **sin apagar el directo** (súbelo en Ajustes y, en la
 tarjeta de la emisora en vivo, elige el video y toca un botón):
 
@@ -194,6 +204,13 @@ nuevas, sin secretos compartidos: solo HTTPS saliente. Se apaga con
   al acabar el video actual, `ahora` corta y entra ya (cola viva v3).
 - `fecha` (opcional, ISO): entrada/publicación del episodio; fija su peso
   🔥 en la bolsa y se guarda en la biblioteca. Sin fecha = ×1.
+- `titulo` y `youtube` (opcionales): título y URL del video en YouTube para
+  el banner y el QR de la capa de pantalla. Solo se aceptan enlaces
+  https de youtube.com/youtu.be.
+- `tipo:"actualizar"` con `objetivo` = id del envío de video original:
+  completa `titulo`/`youtube`/`fecha` de un video ya en la biblioteca (p. ej.
+  al publicarse en YouTube) sin duplicarlo en la bolsa, y reaplica la capa
+  en caliente si está en vivo.
 - `accion`: `iniciar` / `detener` sobre la emisora rápida. `calidad` con
   `valor` `horizontal` / `horizontal720` / `vertical` / `vertical720` cambia
   el perfil de la emisora activa, lo recuerda y, si está en vivo, reinicia la
