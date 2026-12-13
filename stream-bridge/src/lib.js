@@ -188,14 +188,23 @@ function liveMasterArgs(profile) {
 // Alimentador de video: decodifica UN archivo en tiempo real (-re) al
 // tamaño/formato exacto del codificador. Al terminar, el motor arranca el
 // siguiente sin tocar codificador ni destinos.
-function feederVideoArgs(file, profile) {
+function feederVideoArgs(file, profile, overlay = null, offsetSec = 0) {
   const p = PROFILES[profile] || PROFILES.horizontal;
+  const seek = offsetSec > 0.5 ? ['-ss', String(Math.floor(offsetSec))] : [];
+  if (overlay?.qrPng && overlay?.filtro) {
+    // Capa de pantalla: segunda entrada = PNG del QR en bucle; el filtro
+    // (overlay.js) quema banner + QR. shortest=1: manda el video.
+    return ['-hide_banner', '-loglevel', 'error', '-re', ...seek, '-i', file,
+      '-loop', '1', '-framerate', String(p.fps), '-i', overlay.qrPng,
+      '-filter_complex', overlay.filtro, '-map', '[v]', '-an', '-f', 'rawvideo', 'pipe:1'];
+  }
   const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps},format=yuv420p`;
-  return ['-hide_banner', '-loglevel', 'error', '-re', '-i', file,
+  return ['-hide_banner', '-loglevel', 'error', '-re', ...seek, '-i', file,
     '-map', '0:v:0', '-vf', vf, '-an', '-f', 'rawvideo', 'pipe:1'];
 }
-function feederAudioArgs(file) {
-  return ['-hide_banner', '-loglevel', 'error', '-re', '-i', file,
+function feederAudioArgs(file, offsetSec = 0) {
+  const seek = offsetSec > 0.5 ? ['-ss', String(Math.floor(offsetSec))] : [];
+  return ['-hide_banner', '-loglevel', 'error', '-re', ...seek, '-i', file,
     '-map', '0:a:0', '-vn', '-c:a', 'pcm_s16le', '-ar', '44100', '-ac', '2', '-f', 's16le', 'pipe:1'];
 }
 // Si el video no trae audio, silencio en tiempo real para no desfasar.

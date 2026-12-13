@@ -6,7 +6,12 @@
 //   {"id":"único","tipo":"video","nombre":"...","url":"https://...",
 //    "sha256":"...","modo":"bolsa|siguiente|ahora"},
 //   {"id":"único","tipo":"comando","accion":"iniciar|detener"},
-//   {"id":"único","tipo":"comando","accion":"calidad","valor":"horizontal720"}]}
+//   {"id":"único","tipo":"comando","accion":"calidad","valor":"horizontal720"},
+//   {"id":"único","tipo":"actualizar","objetivo":"<id del envío de video>",
+//    "titulo":"...","youtube":"https://youtu.be/...","fecha":"<ISO>"}]
+// Los videos pueden llevar "fecha" (peso 🔥), "titulo" y "youtube" (capa de
+// pantalla). "actualizar" completa esos datos cuando YouTube ya lo publicó,
+// sin duplicar el video en la bolsa.}
 // Idempotente por id: los vistos se persisten en la BD del puente y un id
 // se ejecuta una sola vez aunque el manifiesto lo repita.
 const fs = require('node:fs');
@@ -49,6 +54,7 @@ function parseManifest(data) {
     if (it.tipo === 'video' && typeof it.url === 'string' && it.url) items.push(it);
     else if (it.tipo === 'comando' && ['iniciar', 'detener'].includes(it.accion)) items.push(it);
     else if (it.tipo === 'comando' && it.accion === 'calidad' && CALIDADES.includes(it.valor)) items.push(it);
+    else if (it.tipo === 'actualizar' && typeof it.objetivo === 'string' && it.objetivo) items.push(it);
     else invalid.push(it);
   }
   return { items, invalid };
@@ -76,6 +82,7 @@ class MuseBridge {
     onStatus = () => {},      // (status) persistir estado
     onVideo,                  // async (item, tmpPath, {size, sha256}) -> registra el video
     onCommand,                // async (item) -> iniciar/detener emisora rápida
+    onUpdate = null,          // async (item) -> completa titulo/youtube/fecha de un video ya en bolsa
     allowHttpLoopback = false,
     log = (line) => console.log(line),
     now = () => new Date(),
@@ -88,7 +95,7 @@ class MuseBridge {
     this.tmpDir = tmpDir;
     this.seen = new Set(seen);
     this.onSeen = onSeen; this.onStatus = onStatus;
-    this.onVideo = onVideo; this.onCommand = onCommand;
+    this.onVideo = onVideo; this.onCommand = onCommand; this.onUpdate = onUpdate;
     this.allowHttpLoopback = allowHttpLoopback;
     this.log = log; this.now = now;
     this.timer = null; this.polling = false;
@@ -141,6 +148,16 @@ class MuseBridge {
   }
 
   async _process(item) {
+    if (item.tipo === 'actualizar') {
+      if (!this.onUpdate) throw permanent('este puente aún no acepta actualizaciones de datos');
+      await this.onUpdate(item);
+      this.seen.add(item.id);
+      this.state.lastSent = { id: item.id, tipo: 'actualizar', nombre: item.titulo || item.objetivo, at: this.now().toISOString() };
+      this.state.lastError = null;
+      this.log(`Muse actualizó datos de: ${item.titulo || item.objetivo} ✓`);
+      this._save();
+      return;
+    }
     if (item.tipo === 'comando') {
       await this.onCommand(item);
       this.seen.add(item.id);

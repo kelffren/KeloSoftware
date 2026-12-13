@@ -1,0 +1,189 @@
+'use strict';
+// Capa de pantalla tipo OBS (orden del fundador 2026-12-13: «constrúyelo,
+// esto es potentísimo»): QR + banner premium encima del video, quemados por
+// el alimentador ffmpeg de cada episodio. Cambia solo al cambiar de video,
+// sin reiniciar codificador ni destinos. Si algo falla, el motor emite sin
+// capa: el overlay jamás tumba la emisora.
+//
+// Posición (verificada sobre frame real Día 2, 1280×720): arriba izquierda
+// va la pastilla KELO ACADEMY, arriba derecha FRASES + círculo avatar, y
+// los subtítulos quemados van abajo en el centro. Por eso:
+//  - Banner abajo a la IZQUIERDA, por encima de la zona de subtítulos.
+//  - Tarjeta QR abajo a la DERECHA, sin tocar avatar ni subtítulos.
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const zlib = require('node:zlib');
+const { pesoDeFecha } = require('./queue');
+const qrcode = require('../public/qrcode.js'); // generador QR ya vendorizado (MIT, Arase)
+
+const CANAL_YOUTUBE = 'https://www.youtube.com/@keloenglish';
+const ETIQUETA_QR = 'Escanea · video completo';
+
+// Solo enlaces de YouTube de verdad: el QR nunca apunta a otra cosa.
+function youtubeValida(raw) {
+  try {
+    const u = new URL(String(raw || '').trim());
+    if (u.protocol !== 'https:') return null;
+    const host = u.hostname.replace(/^www\.|^m\./, '');
+    if (!['youtube.com', 'youtu.be'].includes(host)) return null;
+    return u.href;
+  } catch { return null; }
+}
+function limpiarTitulo(raw) {
+  const t = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  return t || null;
+}
+// Destino del QR: 1) video en impulso 🔥 (×3/×2) con enlace, el de más peso
+// y más nuevo; 2) el que suena si tiene enlace; 3) el canal.
+function elegirDestinoQR(videos = [], actualId = null, ahora = Date.now()) {
+  const conLink = (videos || []).filter((v) => v && youtubeValida(v.youtube));
+  const impulso = conLink
+    .map((v) => ({ v, peso: pesoDeFecha(v.fecha, ahora) }))
+    .filter((x) => x.peso > 1)
+    .sort((a, b) => b.peso - a.peso || Date.parse(b.v.fecha || 0) - Date.parse(a.v.fecha || 0));
+  if (impulso.length)
+    return { url: youtubeValida(impulso[0].v.youtube), tipo: 'impulso', titulo: limpiarTitulo(impulso[0].v.titulo) };
+  const actual = conLink.find((v) => v.id === actualId);
+  if (actual) return { url: youtubeValida(actual.youtube), tipo: 'actual', titulo: limpiarTitulo(actual.titulo) };
+  return { url: CANAL_YOUTUBE, tipo: 'canal', titulo: null };
+}
+// Banner del episodio que suena. Sin título conocido: genérico de marca.
+function datosBanner(actual, ahora = Date.now()) {
+  const titulo = limpiarTitulo(actual?.titulo);
+  const peso = pesoDeFecha(actual?.fecha, ahora);
+  if (!titulo) return { titulo: 'KELO Academy', linea2: 'Inglés para Ganar Más · Video completo en YouTube', estreno: false, peso };
+  return {
+    titulo,
+    linea2: peso === 3 ? 'ESTRENO · Video completo en YouTube' : 'Video completo en YouTube',
+    estreno: peso === 3, peso,
+  };
+}
+function truncar(texto, max) {
+  const t = String(texto || '');
+  return t.length <= max ? t : t.slice(0, Math.max(1, max - 1)).trimEnd() + '…';
+}
+
+// --- QR -> PNG sin dependencias (zlib de Node + CRC32 propio) ---
+const CRC_TABLA = (() => {
+  const t = new Int32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c; }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (const b of buf) c = CRC_TABLA[(c ^ b) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function chunkPng(tipo, datos) {
+  const len = Buffer.alloc(4); len.writeUInt32BE(datos.length);
+  const cuerpo = Buffer.concat([Buffer.from(tipo, 'ascii'), datos]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(cuerpo));
+  return Buffer.concat([len, cuerpo, crc]);
+}
+function qrPng(url, px = 252) {
+  const qr = qrcode(0, 'M'); // tipo 0 = tamaño automático según el enlace
+  qr.addData(String(url)); qr.make();
+  const n = qr.getModuleCount(), quiet = 2, total = n + quiet * 2;
+  const escala = Math.max(1, Math.floor(px / total));
+  const lado = total * escala;
+  const raw = Buffer.alloc(lado * (1 + lado * 3));
+  for (let y = 0; y < lado; y++) {
+    const fila = y * (1 + lado * 3); raw[fila] = 0;
+    const modY = Math.floor(y / escala) - quiet;
+    for (let x = 0; x < lado; x++) {
+      const modX = Math.floor(x / escala) - quiet;
+      const oscuro = modY >= 0 && modY < n && modX >= 0 && modX < n && qr.isDark(modY, modX);
+      const v = oscuro ? 0x1a : 0xff; // casi negro cálido sobre blanco
+      const o = fila + 1 + x * 3; raw[o] = v; raw[o + 1] = v; raw[o + 2] = v;
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(lado, 0); ihdr.writeUInt32BE(lado, 4);
+  ihdr[8] = 8; ihdr[9] = 2; // 8 bits, RGB
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
+    chunkPng('IHDR', ihdr), chunkPng('IDAT', zlib.deflateSync(raw)), chunkPng('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+// Fuente para drawtext: la primera que exista en la PC (Windows primero,
+// que es donde vive el puente). Sin fuente: banner sin texto, QR intacto.
+const FUENTES = [
+  'C:/Windows/Fonts/segoeuib.ttf', 'C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/calibrib.ttf',
+  '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+  '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
+  '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
+];
+function buscarFuente(existe = fs.existsSync) { return FUENTES.find((f) => { try { return existe(f); } catch { return false; } }) || null; }
+
+// Geometría según perfil. s = escala respecto a 1280×720.
+function layout(w, h) {
+  const s = Math.min(w / 1280, h / 720);
+  const r = (n) => Math.max(2, Math.round(n * s));
+  const vertical = h > w;
+  const qrCard = { w: r(150), h: r(196) };
+  qrCard.x = w - r(24) - qrCard.w;
+  const banner = { x: r(24), h: r(82) };
+  banner.w = vertical ? w - r(48) : Math.min(r(640), w - r(24) - qrCard.w - r(48));
+  banner.y = h - r(168);
+  qrCard.y = vertical ? banner.y - qrCard.h - r(16) : h - r(24) - qrCard.h;
+  return {
+    s, banner,
+    qrCard,
+    qr: { x: qrCard.x + r(12), y: qrCard.y + r(10), lado: qrCard.w - r(24) },
+    tituloPx: r(29), linea2Px: r(18), etiquetaPx: r(15),
+    maxTitulo: Math.max(14, Math.floor((banner.w - r(44)) / (r(29) * 0.52))),
+  };
+}
+const escTexto = (t) => String(t).replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'").replace(/%/g, '\\%');
+const escFuente = (f) => String(f).replace(/\\/g, '/').replace(/:/g, '\\:');
+
+// Filtro ffmpeg completo del alimentador: escala+pad del video, banner
+// vino/dorado/marfil y tarjeta QR encima. Entrada 0 = video, 1 = PNG QR.
+function filtroOverlay(p, spec, fuente) {
+  const L = layout(p.w, p.h), b = L.banner, c = L.qrCard;
+  const vino = '0x3d0a1a@0.90', dorado = '0xc9a24b', marfil = '0xf7f1e3';
+  const partes = [
+    `[0:v]scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}[base]`,
+    `[1:v]scale=${L.qr.lado}:${L.qr.lado}:flags=neighbor[qr]`,
+    `[base]drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${vino}:t=fill` +
+    `,drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${dorado}@0.95:t=2` +
+    `,drawbox=x=${b.x}:y=${b.y}:w=${Math.max(4, Math.round(7 * L.s))}:h=${b.h}:color=${dorado}:t=fill` +
+    `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=0xf7f1e3@0.96:t=fill` +
+    `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=${dorado}@0.95:t=2[bg]`,
+    `[bg][qr]overlay=x=${L.qr.x}:y=${L.qr.y}:shortest=1[conqr]`,
+  ];
+  if (!fuente) { partes.push('[conqr]format=yuv420p[v]'); return partes.join(';'); }
+  const ff = `fontfile='${escFuente(fuente)}'`;
+  const tx = b.x + Math.round(24 * L.s);
+  // Título largo: se encoge la letra antes que cortarlo (Guardián de la
+  // Cara: nada de texto montado ni cortado en bordes).
+  const titulo = spec.banner.titulo;
+  const tituloPx = titulo.length > L.maxTitulo
+    ? Math.max(Math.round(19 * L.s), Math.floor(L.tituloPx * L.maxTitulo / titulo.length)) : L.tituloPx;
+  const maxTitulo = Math.floor(L.maxTitulo * L.tituloPx / tituloPx);
+  const textos = [
+    `drawtext=${ff}:text='${escTexto(truncar(titulo, maxTitulo))}':fontsize=${tituloPx}:fontcolor=${marfil}:x=${tx}:y=${b.y + Math.round(13 * L.s)}`,
+    `drawtext=${ff}:text='${escTexto(spec.banner.linea2)}':fontsize=${L.linea2Px}:fontcolor=${dorado}:x=${tx}:y=${b.y + Math.round(50 * L.s)}`,
+    `drawtext=${ff}:text='Escanea':fontsize=${L.etiquetaPx}:fontcolor=0x3d0a1a:x=${c.x}+(${c.w}-text_w)/2:y=${L.qr.y + L.qr.lado + Math.round(7 * L.s)}`,
+    `drawtext=${ff}:text='video completo':fontsize=${L.etiquetaPx}:fontcolor=0x3d0a1a:x=${c.x}+(${c.w}-text_w)/2:y=${L.qr.y + L.qr.lado + Math.round(29 * L.s)}`,
+  ];
+  partes.push(`[conqr]${textos.join(',')},format=yuv420p[v]`);
+  return partes.join(';');
+}
+
+// Prepara todo para un episodio: destino QR, banner y PNG del QR en disco
+// (cacheado por URL). Lanza si algo falla; el motor captura y emite sin capa.
+function prepararOverlay({ dataDir, videos = [], actual = null, ahora = Date.now() }) {
+  const destino = elegirDestinoQR(videos, actual?.id || null, ahora);
+  const banner = datosBanner(actual, ahora);
+  const dir = path.join(dataDir, 'overlay');
+  fs.mkdirSync(dir, { recursive: true });
+  const hash = crypto.createHash('sha256').update(destino.url).digest('hex').slice(0, 16);
+  const qrPngPath = path.join(dir, `qr-${hash}.png`);
+  if (!fs.existsSync(qrPngPath)) fs.writeFileSync(qrPngPath, qrPng(destino.url));
+  return { ...destino, etiqueta: ETIQUETA_QR, banner, qrPng: qrPngPath };
+}
+module.exports = { CANAL_YOUTUBE, ETIQUETA_QR, youtubeValida, limpiarTitulo, elegirDestinoQR,
+  datosBanner, truncar, qrPng, buscarFuente, layout, filtroOverlay, prepararOverlay };
