@@ -23,6 +23,13 @@ Con varios videos en la emisora suenan en **bolsa aleatoria**: se mezclan,
 pasan todos antes de repetir ninguno y al remezclar el último no sale de
 primero. En el panel ves **AHORA / SIGUIENTE / En cola**.
 
+**Prioridad de estreno 🔥:** el video nuevo sale más veces para ganar el
+impulso del principio. Según su `fecha` (entrada/publicación): primeras
+72 h **×3** por vuelta, días 4-7 **×2**, después ×1; sin fecha = ×1.
+Nunca suena el mismo dos veces seguidas. Un estreno (<72 h) que entra a la
+bolsa en pleno directo pasa a sonar **de siguiente** una vez, sin cortar el
+actual. En el panel se ve el chip «🔥 impulso ×3/×2».
+
 Meter un video nuevo **sin apagar el directo** (súbelo en Ajustes y, en la
 tarjeta de la emisora en vivo, elige el video y toca un botón):
 
@@ -177,13 +184,16 @@ nuevas, sin secretos compartidos: solo HTTPS saliente. Se apaga con
 ```json
 {"version":1,"items":[
   {"id":"único","tipo":"video","nombre":"Ep3 apartamento.mp4",
-   "url":"https://…/ep3.mp4","sha256":"…","modo":"bolsa"},
+   "url":"https://…/ep3.mp4","sha256":"…","modo":"bolsa",
+   "fecha":"2026-12-13T15:00:00Z"},
   {"id":"único-2","tipo":"comando","accion":"iniciar"}
 ]}
 ```
 
 - `modo`: `bolsa` entra a la bolsa aleatoria sin repetir, `siguiente` entra
   al acabar el video actual, `ahora` corta y entra ya (cola viva v3).
+- `fecha` (opcional, ISO): entrada/publicación del episodio; fija su peso
+  🔥 en la bolsa y se guarda en la biblioteca. Sin fecha = ×1.
 - `accion`: `iniciar` / `detener` sobre la emisora rápida. `calidad` con
   `valor` `horizontal` / `horizontal720` / `vertical` / `vertical720` cambia
   el perfil de la emisora activa, lo recuerda y, si está en vivo, reinicia la
