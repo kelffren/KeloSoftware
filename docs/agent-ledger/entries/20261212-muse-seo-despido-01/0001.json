@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261212-muse-seo-despido-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "a8c9915f8e42dfb83db6c899b56c147f51090483",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-despiden-del-trabajo/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261212-muse-seo-despido-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 1,
+  "time": "2026-12-13T02:32:02Z",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO cola larga E8: página «qué decir en inglés si te despiden del trabajo»",
+  "changes": [],
+  "tests": [],
+  "next": "Generar, validar y añadir al PR #336 abierto sin mergear"
+}
