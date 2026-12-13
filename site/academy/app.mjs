@@ -1,6 +1,6 @@
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=home-blanco-1';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=cursos-pro-1';
 import {myCoursesScreen} from './my-courses-ui.mjs';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {ganarMasScreen,ganarMasCover,ganarMasLessonPaso2} from './ganar-mas-ui.mjs?v=curso-sin-modulos-1';
@@ -263,7 +263,7 @@ function ratePhrase(id,known){
  if(next)openPhrase(next);else show('review');
 }
 
-function coursesView(state){coursesScreen(box,{courses,state,openCourse})}
+function coursesView(state){coursesScreen(box,{courses,state,openCourse,openGanarMas:()=>readCourseMeta(storage).startedAt!=null?openGanarMas():openGanarMasCover()})}
 function library(){libraryScreen(box,{onOpen:openLibraryReader})}
 function openLibraryReader(book){
  clear();view='library';markNav();wheel.setActive('library',{animate:false,silent:true});
