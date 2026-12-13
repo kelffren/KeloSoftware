@@ -51,7 +51,12 @@
         if (marcar(card, "data-kelo-menu", "Abrir:abrir|Reorganizar:vivo")) cambios++;
       });
     });
-    cambios += marcarTodos("#nav button, #bell, #me, .ac-inset-row", "data-kelo-press", "");
+    /* La rueda del dock (.knw-item) NO se marca: [data-kelo-press] pone
+       position:relative y pisa su position:absolute, dejando el dock
+       vacio sin iconos (fundador 2026-12-13). La rueda ya tiene su fisica. */
+    document.querySelectorAll(".knw-item[data-kelo-press]")
+      .forEach(function (el) { el.removeAttribute("data-kelo-press"); });
+    cambios += marcarTodos("#bell, #me, .ac-inset-row", "data-kelo-press", "");
     observarTexto("status", /curso|lecci|guardad|listo|bienvenid/i, function () { return "tarea"; });
     return cambios;
   }

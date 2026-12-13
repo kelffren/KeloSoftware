@@ -1,7 +1,9 @@
 /* KELO OS — Microinteracciones P2 detalles premium (2026-12-13, orden del fundador)
    Aditivo sobre P1a/P1b: vista previa, videollamada flotante (PiP nativo),
-   selector con tic, iluminación propagada, botón flotante KELO y conmutador
-   de ventanas. No toca dock, login, cobros, datos ni señalización/WebRTC.
+   selector con tic, iluminación propagada y conmutador de ventanas.
+   Sin botón flotante K permanente (fundador 2026-12-13: salían 2 K
+   transparentes, padre + ventana); la burbuja vive en kelo-phone.js y
+   solo aparece al minimizar una aplicación. No toca dock, login, cobros, datos ni señalización/WebRTC.
    Solo usa datos que la pantalla ya muestra; respeta candados existentes. */
 (function () {
   "use strict";
@@ -71,38 +73,12 @@
     ".kelo-p2-ventana span{font-size:13px;color:#3c4a68}",
     ".kelo-p2-ventana .kelo-p2-badge{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;",
     "color:#6d1028;background:rgba(193,154,61,.25);padding:3px 8px;border-radius:99px}",
-    ".kelo-p2-fab{position:fixed;z-index:2147482990;width:52px;height:52px;border-radius:50%;",
-    "border:1px solid rgba(176,141,62,.65);cursor:grab;touch-action:none;user-select:none;",
-    "-webkit-user-select:none;-webkit-tap-highlight-color:transparent;",
-    "background:linear-gradient(150deg,rgba(255,255,255,.9),rgba(243,235,218,.82));",
-    "-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);",
-    "box-shadow:0 12px 30px rgba(20,33,61,.30),inset 0 1px 0 rgba(255,255,255,.95);",
-    "color:#6d1028;font:800 22px system-ui,sans-serif;opacity:.62;",
-    "transition:opacity .25s ease,transform .3s cubic-bezier(.2,1.4,.35,1),left .32s cubic-bezier(.2,1.3,.35,1)}",
-    ".kelo-p2-fab.kelo-activo{opacity:1;transform:scale(1.08)}",
-    ".kelo-p2-lengua{position:fixed;z-index:2147482990;top:56%;width:20px;height:56px;border:0;",
-    "border-radius:0 14px 14px 0;background:rgba(243,235,218,.85);color:#6d1028;font-weight:800;",
-    "cursor:pointer;opacity:.7;box-shadow:0 8px 20px rgba(20,33,61,.25)}",
-    ".kelo-p2-lengua.derecha{right:0;left:auto;border-radius:14px 0 0 14px}",
-    ".kelo-p2-panel{position:fixed;z-index:2147483004;width:min(280px,calc(100vw - 24px));",
-    "border-radius:22px;padding:10px;color:#14213d;font:16px system-ui,sans-serif;",
-    "background:linear-gradient(150deg,rgba(255,255,255,.93),rgba(246,240,226,.88));",
-    "-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);",
-    "border:1px solid rgba(176,141,62,.5);box-shadow:0 20px 50px rgba(20,33,61,.32);",
-    "transform:scale(.9) translateY(10px);opacity:0;pointer-events:none;",
-    "transition:transform .38s cubic-bezier(.2,1.35,.35,1),opacity .22s ease}",
-    ".kelo-p2-panel.kelo-abierto{transform:scale(1) translateY(0);opacity:1;pointer-events:auto}",
-    ".kelo-p2-panel button{display:flex;width:100%;align-items:center;padding:13px 12px;border:0;",
-    "background:transparent;color:#14213d;font-size:16px;text-align:left;border-radius:14px;cursor:pointer}",
-    ".kelo-p2-panel button:active{background:rgba(193,154,61,.20);transform:scale(.98)}",
-    ".kelo-p2-panel .kelo-p2-titulo{font-size:12px;font-weight:700;letter-spacing:.05em;",
-    "text-transform:uppercase;color:#6d1028;padding:8px 12px 4px}",
     ".kelo-p2-glow{box-shadow:0 0 var(--p2-glow,18px) rgba(193,154,61,.55)!important;",
     "filter:brightness(1.07);transition:box-shadow .45s ease,filter .45s ease}",
     ".kelo-p2-tic{animation:kelo-p2-tic .22s cubic-bezier(.2,1.6,.35,1)}",
     "@keyframes kelo-p2-tic{40%{transform:scale(1.045)}}",
     ".kelo-p2-flotar{font-weight:700}",
-    "@media (prefers-reduced-motion:reduce){.kelo-p2-carta,.kelo-p2-panel,.kelo-p2-fab{transition:none}",
+    "@media (prefers-reduced-motion:reduce){.kelo-p2-carta{transition:none}",
     ".kelo-p2-tic{animation:none}}"
   ].join("");
   var estilo = document.createElement("style");
@@ -309,7 +285,7 @@
     });
   }, { passive: true });
 
-  /* ---------- 5 y 6. Botón flotante KELO + conmutador de ventanas ---------- */
+  /* ---------- 5. Conmutador de ventanas (sin K flotante) ---------- */
   var recientes = leer("kelo-p2-recientes", []);
   recientes = [superficie].concat(recientes.filter(function (s) {
     return s !== superficie;
@@ -367,148 +343,15 @@
     conmutadorActual = { fondo: fondo };
   }
 
-  var fab = null, lengua = null, panel = null;
-  var estadoFab = leer("kelo-p2-fab", { lado: "derecha", y: 0.58, oculto: false });
-  function guardarFab() { guardar("kelo-p2-fab", estadoFab); }
-  function colocarFab() {
-    if (!fab) return;
-    var maxY = Math.max(90, innerHeight - 176); /* nunca sobre dock ni mensaje */
-    var y = Math.min(maxY, Math.max(84, estadoFab.y * innerHeight));
-    fab.style.top = y + "px";
-    fab.style.left = estadoFab.lado === "izquierda" ? "10px"
-      : Math.max(10, innerWidth - 62) + "px";
-    fab.style.display = estadoFab.oculto ? "none" : "";
-    if (lengua) {
-      lengua.style.display = estadoFab.oculto ? "" : "none";
-      lengua.className = "kelo-p2-lengua" +
-        (estadoFab.lado === "derecha" ? " derecha" : "");
-    }
-  }
-  function cerrarPanel() { if (panel) panel.classList.remove("kelo-abierto"); }
-  function accionesRapidas() {
-    var lista = [];
-    if (superficie === "business") lista.push({
-      label: "Contabilidad y cobro rápido", fn: function () {
-        var c = document.querySelector('[data-act="cobrar"]');
-        if (c) c.click(); else avisar("Contabilidad", "Ábrela desde Inicio.", "venta");
-      }});
-    if (superficie === "academy") lista.push({
-      label: "Ir a los cursos", fn: function () {
-        var c = document.getElementById("content");
-        if (c) c.scrollIntoView({ behavior: reducido ? "auto" : "smooth" });
-      }});
-    if (superficie === "library") lista.push({
-      label: "Ir a la estantería", fn: function () {
-        var c = document.getElementById("shelf");
-        if (c) c.scrollIntoView({ behavior: reducido ? "auto" : "smooth" });
-      }});
-    if (superficie === "meet") lista.push({
-      label: "Flotar la videollamada", fn: flotarLlamada });
-    lista.push({ label: "Ventanas KELO", fn: abrirConmutador });
-    lista.push({ label: "Ocultar este botón", fn: function () {
-      estadoFab.oculto = true; guardarFab(); colocarFab(); cerrarPanel();
-      avisar("Botón KELO oculto",
-        "Toca la pestaña K del borde para volver a mostrarlo.", "tarea");
-    }});
-    return lista;
-  }
-  function abrirPanel() {
-    if (!panel) {
-      panel = document.createElement("div");
-      panel.className = "kelo-p2-panel";
-      document.body.appendChild(panel);
-    }
-    panel.innerHTML = "";
-    var tit = document.createElement("div");
-    tit.className = "kelo-p2-titulo"; tit.textContent = "Acciones KELO";
-    panel.appendChild(tit);
-    accionesRapidas().forEach(function (a) {
-      var b = document.createElement("button");
-      b.type = "button"; b.textContent = a.label;
-      b.addEventListener("click", function () { cerrarPanel(); a.fn(); });
-      panel.appendChild(b);
-    });
-    var r = fab.getBoundingClientRect();
-    panel.style.left = estadoFab.lado === "izquierda" ? "12px"
-      : Math.max(12, innerWidth - 292) + "px";
-    panel.style.top = Math.max(70,
-      Math.min(r.top - 40, innerHeight - panel.offsetHeight - 170)) + "px";
-    requestAnimationFrame(function () { panel.classList.add("kelo-abierto"); });
-  }
-  function crearFab() {
-    if (fab || !document.body) return;
-    fab = document.createElement("button");
-    fab.type = "button"; fab.className = "kelo-p2-fab"; fab.textContent = "K";
-    fab.setAttribute("aria-label",
-      "Botón KELO: toca para acciones rápidas, mantén presionado para " +
-      "Ventanas KELO, arrastra para moverlo");
-    fab.title = "Toca: acciones · Mantén: ventanas · Arrastra: mover";
-    lengua = document.createElement("button");
-    lengua.type = "button"; lengua.className = "kelo-p2-lengua";
-    lengua.textContent = "K";
-    lengua.setAttribute("aria-label", "Mostrar el botón KELO");
-    lengua.addEventListener("click", function () {
-      estadoFab.oculto = false; guardarFab(); colocarFab();
-    });
-    document.body.appendChild(fab);
-    document.body.appendChild(lengua);
-    colocarFab();
-
-    var inicio = null, movido = false, temporizador = null, largo = false;
-    fab.addEventListener("pointerdown", function (e) {
-      inicio = { x: e.clientX, y: e.clientY,
-        left: fab.getBoundingClientRect().left,
-        top: fab.getBoundingClientRect().top };
-      movido = false; largo = false;
-      fab.classList.add("kelo-activo"); vibrar(6);
-      try { fab.setPointerCapture(e.pointerId); } catch (err) {}
-      temporizador = setTimeout(function () {
-        if (!movido) { largo = true; abrirConmutador(); }
-      }, 550);
-      e.preventDefault();
-    });
-    fab.addEventListener("pointermove", function (e) {
-      if (!inicio) return;
-      var dx = e.clientX - inicio.x, dy = e.clientY - inicio.y;
-      if (Math.hypot(dx, dy) > 8) { movido = true; clearTimeout(temporizador); }
-      if (!movido) return;
-      cerrarPanel();
-      fab.style.transition = "none";
-      fab.style.left = Math.min(innerWidth - 62, Math.max(10, inicio.left + dx)) + "px";
-      fab.style.top = Math.min(Math.max(90, innerHeight - 176),
-        Math.max(84, inicio.top + dy)) + "px";
-    });
-    function soltarFab(e) {
-      clearTimeout(temporizador);
-      fab.classList.remove("kelo-activo");
-      fab.style.transition = "";
-      if (!inicio) return;
-      var eraLargo = largo, eraMovido = movido;
-      inicio = null; largo = false; movido = false;
-      if (eraMovido) {
-        var r = fab.getBoundingClientRect();
-        estadoFab.lado = (r.left + r.width / 2 < innerWidth / 2)
-          ? "izquierda" : "derecha";
-        estadoFab.y = r.top / Math.max(innerHeight, 1);
-        guardarFab(); colocarFab(); vibrar(8);
-      } else if (!eraLargo) {
-        if (panel && panel.classList.contains("kelo-abierto")) cerrarPanel();
-        else abrirPanel();
-      }
-    }
-    fab.addEventListener("pointerup", soltarFab);
-    fab.addEventListener("pointercancel", soltarFab);
-    document.addEventListener("pointerdown", function (e) {
-      if (panel && panel.classList.contains("kelo-abierto") &&
-          !panel.contains(e.target) && e.target !== fab) cerrarPanel();
-    }, { passive: true });
-    window.addEventListener("resize", colocarFab);
-  }
+  /* Sin FAB: ninguna K visible por defecto ni duplicada en ventana.
+     Minimizar una app genera su burbuja en kelo-phone.js; cerrarla
+     la quita y el icono vuelve a su lugar. */
+  function cerrarPanel() {}
 
   /* ---------- Arranque + elementos dinámicos ---------- */
   var pendiente = null;
   function aplicar() {
-    marcarPrevias(); inyectarFlotar(); crearFab();
+    marcarPrevias(); inyectarFlotar();
   }
   function programar() {
     clearTimeout(pendiente); pendiente = setTimeout(aplicar, 180);
@@ -524,10 +367,7 @@
     vistaPrevia: { abrir: abrirPrevia, cerrar: cerrarPrevia },
     conmutador: { abrir: abrirConmutador, cerrar: cerrarConmutador },
     flotarLlamada: flotarLlamada,
-    boton: { mostrar: function () {
-        estadoFab.oculto = false; guardarFab(); colocarFab();
-      }, ocultar: function () {
-        estadoFab.oculto = true; guardarFab(); colocarFab();
-      }, estado: function () { return estadoFab; } }
+    boton: { mostrar: function () {}, ocultar: function () {},
+        estado: function () { return { oculto: true }; } }
   };
 })();
