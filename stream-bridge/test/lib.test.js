@@ -71,3 +71,21 @@ test('claves guiadas: cada plataforma abre su página de clave', () => {
   for (const k of ['youtube', 'facebook', 'tiktok', 'instagram'])
     assert.match(L.PRESETS[k].keyPage, /^https:\/\//);
 });
+test('anti-cortes Kick: perfil 720p30 3000k CBR, bufsize=bitrate, AAC 48 kHz', () => {
+  const p = L.PROFILES.horizontal720;
+  assert.deepEqual(
+    { w: p.w, h: p.h, fps: p.fps, vBitrate: p.vBitrate, aBitrate: p.aBitrate },
+    { w: 1280, h: 720, fps: 30, vBitrate: '3000k', aBitrate: '128k' });
+  const live = L.liveMasterArgs('horizontal720').join(' ');
+  assert.match(live, /-b:v 3000k -maxrate 3000k -bufsize 3000k/);
+  assert.match(live, /-g 60/);
+  assert.match(live, /-c:a aac -b:a 128k -ar 48000/);
+  // La entrada interna s16le sigue a 44100 (alimentadores intactos).
+  assert.match(live, /-f s16le -ar 44100/);
+  const master = L.masterArgs({ files: ['/v/a.mp4'], loop: true, profile: 'horizontal720' }).join(' ');
+  assert.match(master, /-bufsize 3000k/);
+  assert.match(master, /-c:a aac -b:a 128k -ar 48000/);
+  const phone = L.phoneMasterArgs('horizontal720').join(' ');
+  assert.match(phone, /-bufsize 3000k/);
+  assert.match(phone, /-ar 48000/);
+});
