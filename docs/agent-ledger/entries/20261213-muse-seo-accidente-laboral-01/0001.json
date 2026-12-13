@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261213-muse-seo-accidente-laboral-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "c106df2164fd298b4a1658f1c81a8f4d88bba77a",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-lastimas-en-el-trabajo/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261213-muse-seo-accidente-laboral-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 1,
+  "time": "2026-12-13T08:32:27Z",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO cola larga E8: página «qué decir en inglés si te lastimas en el trabajo»",
+  "changes": [],
+  "tests": [],
+  "next": "Generar, validar y añadir al PR #336 abierto sin mergear"
+}
