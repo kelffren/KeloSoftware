@@ -1,0 +1,28 @@
+{
+  "agent": "Muse",
+  "base": "3b13f37f3a433c2dd1db3b0b4e4389aa3f959dd6",
+  "branch": "agent/muse/seo-descanso-diseno03-20261213",
+  "blockers": [],
+  "changes": [
+    "1 pagina-leccion nueva: descanso (break)",
+    "hub/blog/sitemap/llms enlazados",
+    "diseno pasada 03 css/js compartidos"
+  ],
+  "model": "Muse Wonder",
+  "next": "Merge con autorizacion permanente SEO; verificar en vivo; IndexNow/Bing.",
+  "paths": [
+    "site/aprende/que-decir-en-ingles-si-no-te-dan-tu-descanso/index.html",
+    "site/aprende/index.html",
+    "site/aprende/blog/index.html",
+    "site/sitemap.xml",
+    "site/llms.txt",
+    "site/aprende/aprende.css",
+    "site/aprende/aprende.js"
+  ],
+  "summary": "Cola larga laboral/NYC: pedir tu descanso en ingles con dato NY verificado (dol.ny.gov Labor Law 162) + pasada de diseno 03 audio lento.",
+  "task": "seo-mejora-cada-3h 2026-12-13 18:29 ET",
+  "tests": [
+    "JSON-LD parseado OK",
+    "7 tarjetas/7 burbujas/4 FAQ"
+  ]
+}
