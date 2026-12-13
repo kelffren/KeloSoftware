@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "task": "20261213-muse-seo-diseno-pruebas-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-diseno-pruebas-20261213",
+  "base": "e53668cc7f869394b20f89687fc4939bb7bd7584",
+  "paths": [
+    "site/aprende/aprende.css",
+    "site/aprende/aprender-ingles-desde-cero-7-pasos/index.html",
+    "site/aprende/blog/index.html",
+    "site/aprende/como-decir-en-ingles-que-llegas-tarde-al-trabajo/index.html",
+    "site/aprende/como-pedir-cambio-de-horario-en-ingles/index.html",
+    "site/aprende/como-pedir-tu-talon-de-pago-en-ingles/index.html",
+    "site/aprende/como-pedir-un-aumento-de-sueldo-en-ingles/index.html",
+    "site/aprende/como-pedir-un-aumento-en-ingles/index.html",
+    "site/aprende/como-pedir-un-cafe-en-ingles/index.html",
+    "site/aprende/como-pedir-un-dia-libre-en-ingles-a-tu-jefe/index.html",
+    "site/aprende/como-pedir-un-dia-libre-en-ingles/index.html",
+    "site/aprende/como-presentarse-en-ingles/index.html",
+    "site/aprende/como-rentar-un-apartamento-en-ingles/index.html",
+    "site/aprende/como-renunciar-a-tu-trabajo-en-ingles/index.html",
+    "site/aprende/frases-en-ingles-para-el-banco/index.html",
+    "site/aprende/frases-en-ingles-para-hablar-con-el-doctor/index.html",
+    "site/aprende/frases-en-ingles-para-la-escuela-de-tus-hijos/index.html",
+    "site/aprende/frases-en-ingles-para-la-farmacia/index.html",
+    "site/aprende/frases-en-ingles-que-te-salvan-el-dia-en-usa/index.html",
+    "site/aprende/hablar-ingles-sin-memorizar-mil-palabras/index.html",
+    "site/aprende/herramientas-gratis-para-aprender-ingles/index.html",
+    "site/aprende/index.html",
+    "site/aprende/mejor-curso-de-ingles-para-latinos-en-usa/index.html",
+    "site/aprende/phrasal-verbs-en-ingles-explicados-facil/index.html",
+    "site/aprende/preguntas-en-ingles-para-nueva-york/index.html",
+    "site/aprende/que-decir-en-entrevista-de-trabajo-en-ingles/index.html",
+    "site/aprende/que-decir-en-ingles-en-una-entrevista-de-trabajo/index.html",
+    "site/aprende/que-decir-en-ingles-si-no-te-pagan-las-horas-extra/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-despiden-del-trabajo/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-enfermas-y-no-puedes-ir-a-trabajar/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-lastimas-en-el-trabajo/index.html",
+    "site/aprende/que-decir-en-ingles-si-te-para-la-policia/index.html",
+    "site/aprende/que-decir-en-ingles-si-tu-apartamento-no-tiene-calefaccion/index.html",
+    "site/aprende/que-decir-en-ingles-si-tu-jefe-te-regana/index.html",
+    "site/aprende/que-es-kelo-academy/index.html",
+    "site/aprende/que-responder-en-ingles-cuando-no-entiendes-en-el-trabajo/index.html",
+    "site/aprende/sobre-kelo-academy/index.html",
+    "site/aprende/will-would-should-could-en-ingles/index.html",
+    "site/aprende/aprende.js",
+    "docs/agent-ledger/entries/20261213-muse-seo-diseno-pruebas-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #405"
+  ],
+  "seq": 2,
+  "time": "2026-12-13T18:21:06Z",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "37 paginas con diseno premium y seccion Pruébalo ahora con 3 pruebas extraidas de los juegos originales",
+  "changes": [
+    "site/aprende/aprende.css capa Pasada 01 + pruebas",
+    "site/aprende/aprende.js nuevo (mecanicas ligeras, carga al tocar Jugar)",
+    "37 paginas: migas/meta/chips/hero rotando/indice/tarjetas/burbujas/FAQ acordeon/pruebas"
+  ],
+  "tests": [
+    {
+      "name": "head-seo-intacto",
+      "result": "pass",
+      "evidence": "title/meta/canonical/schema identicos salvo version CSS y script diferido; JSON-LD parsea en 37 paginas"
+    },
+    {
+      "name": "enlaces-preservados",
+      "result": "pass",
+      "evidence": "ningun href original perdido salvo aprende.css?v=2"
+    },
+    {
+      "name": "js-sintaxis-y-juego",
+      "result": "pass",
+      "evidence": "node --check OK; Chromium headless: KeloLingo avanza de reto y pierde corazon al fallar"
+    },
+    {
+      "name": "capturas-movil",
+      "result": "pass",
+      "evidence": "390px: leccion y seccion de pruebas revisadas visualmente"
+    }
+  ],
+  "next": "Merge con autorizacion permanente del fundador 2026-12-13; verificar en vivo y enviar URLs a Bing"
+}
