@@ -1,7 +1,8 @@
-/* Dock Business de mármol con lupa de cristal (orden fundador 2026-12-13):
-   igual a su referencia — canal de mármol hundido, baldosa de cristal grueso
-   que sobresale y agranda el destino del centro — y la rueda sigue girando
-   sin fin al arrastrar. Sin azul, sin puntitos. */
+/* Dock Business de mármol, fijo (corrección fundador 2026-12-13):
+   sin lupa ni rueda — la lupa deformaba las letras (WhatsApp recortado)
+   y el icono del centro quedaba siempre subido. Ahora los 4 destinos
+   están fijos, al mismo nivel, con la letra intacta; el activo se marca
+   con una baldosa suave hundida, sin subir ni agrandar nada. */
 nav.bos-dock{
   position:fixed;z-index:80;left:0;right:0;bottom:0;
   color:#12294d;
@@ -12,14 +13,14 @@ nav.bos-dock{
   border-top:1px solid rgba(196,164,120,.45);
   box-shadow:0 -10px 28px rgba(120,85,35,.14);
   font-family:Inter,system-ui,-apple-system,sans-serif;
-  touch-action:none;user-select:none;-webkit-user-select:none;
+  user-select:none;-webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;
   box-sizing:border-box;
-  padding:22px 10px calc(18px + env(safe-area-inset-bottom));
-  overflow:visible;
+  padding:14px 10px calc(14px + env(safe-area-inset-bottom));
 }
 .bos-pill{
-  position:relative;height:66px;border-radius:999px;
+  position:relative;display:flex;height:64px;border-radius:999px;padding:4px;
+  box-sizing:border-box;
   background:
     linear-gradient(180deg,rgba(205,178,140,.42),rgba(255,252,246,.06) 34%,rgba(255,255,255,.26) 82%,rgba(255,255,255,.50)),
     url("./assets/inbox/marble.webp") 0% 62%/150% auto no-repeat,
@@ -31,66 +32,31 @@ nav.bos-dock{
     inset 0 0 0 1px rgba(198,168,128,.38),
     0 1px 0 rgba(255,255,255,.8);
 }
-.bos-item,.bos-clone{
-  position:absolute;left:50%;top:50%;
-  width:var(--bos-slot,76px);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  color:#12294d;font:600 13px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.01em;
-  white-space:nowrap;pointer-events:none;
-  will-change:transform;
-}
 button.bos-item{
+  flex:1 1 0;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   border:0;background:transparent;box-shadow:none;padding:0;margin:0;
-  height:66px;cursor:pointer;pointer-events:auto;
+  border-radius:999px;cursor:pointer;
+  color:#43536e;font:600 12.5px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.01em;
+  white-space:nowrap;
+  transition:background .18s ease,color .18s ease;
 }
-.bos-item:focus-visible{outline:2px solid #b98a4a;outline-offset:-4px;border-radius:18px}
-.bos-ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.bos-lens{
-  position:absolute;z-index:3;left:50%;top:50%;
-  width:calc(var(--bos-slot,76px) + 24px);height:98px;
-  transform:translate(-50%,-50%);
-  border-radius:30px;overflow:hidden;pointer-events:none;
-  background:
-    linear-gradient(155deg,rgba(255,255,255,.62),rgba(255,255,255,.10) 38%,rgba(255,244,220,.16) 72%,rgba(255,255,255,.42)),
-    url("./assets/inbox/marble.webp") 12% 46%/210% auto no-repeat,
-    #f8f1e5;
+.bos-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.bos-ico{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bos-item.is-active{
+  color:#12294d;font-weight:700;
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,250,238,.45));
   box-shadow:
-    inset 0 0 0 2px rgba(255,255,255,.95),
-    0 0 0 1px rgba(190,160,115,.55),
-    inset 0 2px 3px rgba(255,255,255,.95),
-    inset 0 -3px 6px rgba(196,158,102,.35),
-    inset 3px 0 6px rgba(255,255,255,.55),
-    inset -3px 0 6px rgba(196,168,128,.28),
-    0 14px 26px rgba(110,78,36,.30),
-    0 3px 8px rgba(110,78,36,.20);
+    inset 0 1px 2px rgba(255,255,255,.95),
+    inset 0 -1px 3px rgba(196,158,102,.28),
+    inset 0 0 0 1px rgba(198,168,128,.45),
+    0 2px 6px rgba(110,78,36,.14);
 }
-.bos-lens .bos-clone{font-weight:700}
-.bos-glass{
-  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:
-    linear-gradient(112deg,transparent 30%,rgba(255,255,255,.34) 44%,transparent 58%),
-    radial-gradient(70% 26% at 50% 104%,rgba(255,196,110,.55),transparent 70%),
-    linear-gradient(180deg,rgba(255,255,255,.30),transparent 26%,transparent 78%,rgba(255,240,214,.28));
-  box-shadow:
-    inset 0 0 0 1px rgba(210,182,142,.50),
-    inset 0 0 0 7px rgba(255,255,255,.30),
-    inset 0 0 22px rgba(255,255,255,.45),
-    inset 0 2px 2px rgba(255,255,255,.95),
-    inset 0 -10px 16px rgba(214,178,122,.26);
-}
-nav.bos-dock.is-dragging .bos-lens{
-  box-shadow:
-    inset 0 0 0 1.5px rgba(255,255,255,.95),
-    inset 0 2px 3px rgba(255,255,255,.95),
-    inset 0 -3px 6px rgba(196,158,102,.35),
-    inset 3px 0 6px rgba(255,255,255,.55),
-    inset -3px 0 6px rgba(196,168,128,.28),
-    0 20px 34px rgba(110,78,36,.38),
-    0 4px 10px rgba(110,78,36,.22);
-}
+.bos-item:active .bos-ico{transform:translateY(1px)}
+.bos-item:focus-visible{outline:2px solid #b98a4a;outline-offset:-4px}
 .bos-dock .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.bos-dock-on #kdNav{display:none!important}
-body.bos-dock-on .kdash .screen{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+body.bos-dock-on .kdash .screen{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 body.bos-dock-on:has(#homeView:not([hidden])) .kdash{overflow-y:auto}
 body.bos-dock-on:has(#homeView:not([hidden])) .kdash .screen{height:max-content;min-height:100%;box-sizing:border-box}
 body.bos-dock-keyboard nav.bos-dock{visibility:hidden!important;pointer-events:none!important}
@@ -103,19 +69,19 @@ body.bos-dock-keyboard nav.bos-dock{visibility:hidden!important;pointer-events:n
     opacity:0!important;pointer-events:none!important;border:0!important;box-shadow:none!important;
   }
   body.bos-dock-on #workspace .kelo-shell-nav .kelo-nav-more{
-    z-index:90!important;bottom:calc(128px + env(safe-area-inset-bottom))!important;
+    z-index:90!important;bottom:calc(112px + env(safe-area-inset-bottom))!important;
   }
   body.bos-dock-on:has(#workspace:not([hidden])) main{
-    padding-bottom:calc(140px + var(--kh-safe-bottom,env(safe-area-inset-bottom)))!important;
+    padding-bottom:calc(124px + var(--kh-safe-bottom,env(safe-area-inset-bottom)))!important;
   }
   body.bos-dock-on:has(#workspace:not([hidden])) #keloRelease,
   body.bos-dock-on:has(#workspace:not([hidden])) .kp-launch,
   body.bos-dock-on:has(#workspace:not([hidden])) .kp-dock{
-    bottom:calc(136px + var(--kh-safe-bottom,env(safe-area-inset-bottom)))!important;
+    bottom:calc(120px + var(--kh-safe-bottom,env(safe-area-inset-bottom)))!important;
   }
   body.bos-dock-on #inboxView #reply{
-    position:sticky;bottom:calc(132px + env(safe-area-inset-bottom));z-index:5;
+    position:sticky;bottom:calc(116px + env(safe-area-inset-bottom));z-index:5;
     background:var(--kh-bg,#f7f2e9);padding:8px 0;
   }
 }
-@media(max-width:355px){.bos-item,.bos-clone{font-size:12px}.bos-ico{width:22px;height:22px}}
+@media(max-width:355px){button.bos-item{font-size:12px}.bos-ico{width:22px;height:22px}}

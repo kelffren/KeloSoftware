@@ -1,13 +1,12 @@
-// Dock Business de mármol con lupa de cristal (referencia del fundador
-// 2026-12-13): los destinos corren por un canal de mármol y el del centro
-// se ve agrandado dentro de la baldosa de cristal, como en su video.
-// La rueda no tiene fin: arrastrar sigue rotando y al asentarse se abre
-// el destino del centro. Conserva permisos y acciones de los botones
-// reales de Business; Ventas sigue fuera por su orden del mismo día.
+// Dock Business de mármol, fijo (corrección fundador 2026-12-13):
+// fuera la lupa y la rueda — deformaban las letras y el icono del
+// centro quedaba siempre subido. Cuatro destinos fijos al mismo
+// nivel: Inicio, WhatsApp, Equipo y Menú. El activo se marca suave
+// y sigue la pantalla abierta de verdad (en KELO Connect manda
+// Equipo, no el aria-current viejo de WhatsApp).
 const QUICK = '#workspace > .kelo-shell-nav .kelo-nav-quick';
 const PHONE = '(max-width: 999px)';
-const MAG = 1.42; // cuánto agranda la lupa, como la referencia
-const ORDER = ['connect', 'workspaceMenu', 'home', 'inbox'];
+const ORDER = ['home', 'inbox', 'connect', 'workspaceMenu'];
 
 const GLYPH = {
   home: '<path d="M4.2 10.5 12 4l7.8 6.5V19a1.15 1.15 0 0 1-1.15 1.15h-4.5v-5.2h-4.3v5.2H5.35A1.15 1.15 0 0 1 4.2 19Z"/>',
@@ -19,7 +18,6 @@ const GLYPH = {
 };
 
 let root = null;
-let dock = null;
 let mountedKey = '';
 
 function quickButtons() {
@@ -51,13 +49,16 @@ function iconFor(button) {
   return glyph('menu', GLYPH.menu);
 }
 function currentId(buttons) {
-  const marked = document.querySelector(`${QUICK} > button[aria-current="page"]`);
-  if (marked && !marked.hidden) return itemId(marked);
+  // La pantalla abierta manda; el aria-current del HTML quedó viejo
+  // (marcaba WhatsApp estando en Equipo) y solo sirve de respaldo.
   const open = buttons.find((b) => {
     const pane = b.dataset.view && document.getElementById(`${b.dataset.view}View`);
     return pane && !pane.hidden;
   });
-  return open ? itemId(open) : (buttons[0] ? itemId(buttons[0]) : '');
+  if (open) return itemId(open);
+  const marked = document.querySelector(`${QUICK} > button[aria-current="page"]`);
+  if (marked && !marked.hidden) return itemId(marked);
+  return buttons[0] ? itemId(buttons[0]) : '';
 }
 function syncMenu() {
   if (!root) return;
@@ -70,233 +71,15 @@ function syncMenu() {
     svg.innerHTML = open ? GLYPH.close : GLYPH.menu;
   }
 }
-
-/* La lupa: posición continua en destinos; el centro manda. */
-function mountLens(items, initialId, activate) {
-  const n = items.length;
-  const pill = document.createElement('div');
-  pill.className = 'bos-pill';
-  const lens = document.createElement('div');
-  lens.className = 'bos-lens';
-  lens.setAttribute('aria-hidden', 'true');
-  const glass = document.createElement('div');
-  glass.className = 'bos-glass';
-
-  const bases = items.map((item, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'bos-item';
-    b.dataset.id = item.id;
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-label', `${item.label}, ${i + 1} de ${n}`);
-    const label = document.createElement('span');
-    label.textContent = item.label;
-    b.append(iconFor(item.button), label);
-    pill.append(b);
-    return b;
-  });
-  const ghosts = items.map((item) => {
-    const g = document.createElement('div');
-    g.className = 'bos-item bos-ghost';
-    g.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    label.textContent = item.label;
-    g.append(iconFor(item.button), label);
-    pill.append(g);
-    return g;
-  });
-  const clones = items.map((item) => {
-    const c = document.createElement('div');
-    c.className = 'bos-clone';
-    const label = document.createElement('span');
-    label.textContent = item.label;
-    c.append(iconFor(item.button), label);
-    lens.append(c);
-    return c;
-  });
-  lens.append(glass);
-  pill.append(lens);
-  root.append(pill);
-
-  let slot = 76;
-  let pos = Math.max(0, items.findIndex((i) => i.id === initialId));
-  let target = pos;
-  let velocity = 0;
-  let mode = 'idle'; // idle | drag | coast | snap
-  let pendingActivate = false;
-  let frame = 0;
-  let lastT = 0;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const offsetOf = (i) => {
-    let d = ((i - pos) % n + n) % n;
-    if (d > n / 2) d -= n;
-    return d;
-  };
-  const centerIndex = () => ((Math.round(pos) % n) + n) % n;
-
-  function render() {
-    for (let i = 0; i < n; i++) {
-      const off = offsetOf(i);
-      const fade = Math.max(0, 1 - Math.max(0, Math.abs(off) - 2.05) / 0.5);
-      // Bajo la lupa manda lo agrandado: la base se apaga al entrar.
-      const underLens = Math.min(1, Math.abs(off) / 0.55);
-      bases[i].style.transform = `translate(-50%,-50%) translateX(${(off * slot).toFixed(2)}px)`;
-      bases[i].style.opacity = (fade * underLens).toFixed(3);
-      bases[i].style.visibility = fade <= 0.02 ? 'hidden' : 'visible';
-      const ghostOff = off > 0 ? off - n : off + n;
-      const ghostFade = Math.max(0, 1 - Math.max(0, Math.abs(ghostOff) - 2.05) / 0.5);
-      ghosts[i].style.transform = `translate(-50%,-50%) translateX(${(ghostOff * slot).toFixed(2)}px)`;
-      ghosts[i].style.opacity = ghostFade.toFixed(3);
-      ghosts[i].style.visibility = ghostFade <= 0.02 ? 'hidden' : 'visible';
-      bases[i].style.zIndex = String(10 - Math.round(Math.abs(off) * 2));
-      const center = Math.abs(off) < 0.5;
-      bases[i].setAttribute('aria-selected', String(center));
-      bases[i].tabIndex = center ? 0 : -1;
-      clones[i].style.transform =
-        `translate(-50%,-50%) translateX(${(off * slot * MAG).toFixed(2)}px) scale(${MAG})`;
-      clones[i].style.visibility = Math.abs(off) < 1.05 ? 'visible' : 'hidden';
-    }
-  }
-  function measure() {
-    const w = pill.clientWidth || root.clientWidth;
-    slot = Math.max(62, Math.min(80, w / 5.05));
-    root.style.setProperty('--bos-slot', `${slot}px`);
-    render();
-  }
-  const ro = new ResizeObserver(measure);
-  ro.observe(pill);
-  measure();
-
-  function settle() {
-    mode = 'idle';
-    velocity = 0;
-    pos = target;
-    render();
-    root.classList.remove('is-dragging');
-    if (pendingActivate) {
-      pendingActivate = false;
-      activate(items[centerIndex()].id);
-    }
-  }
-  function loop(t) {
-    frame = 0;
-    const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
-    lastT = t;
-    if (mode === 'coast') {
-      pos += velocity * dt;
-      velocity *= Math.exp(-9 * dt);
-      if (Math.abs(velocity) < 0.9) { target = Math.round(pos + velocity * 0.16); mode = 'snap'; }
-      render();
-    } else if (mode === 'snap') {
-      const k = 1 - Math.exp(-13 * dt);
-      pos += (target - pos) * k;
-      if (Math.abs(target - pos) < 0.0015) { settle(); return; }
-      render();
-    } else return;
-    frame = requestAnimationFrame(loop);
-  }
-  function go(next, byUser) {
-    target = next;
-    pendingActivate = byUser;
-    if (reduced) { pos = next; settle(); return; }
-    mode = 'snap';
-    if (!frame) { lastT = performance.now(); frame = requestAnimationFrame(loop); }
-  }
-  const closestFor = (i) => pos + offsetOf(i);
-
-  let pointerId = null;
-  let startX = 0;
-  let startPos = 0;
-  let moved = 0;
-  let samples = [];
-  root.addEventListener('pointerdown', (e) => {
-    if (pointerId !== null) return;
-    pointerId = e.pointerId;
-    startX = e.clientX;
-    startPos = pos;
-    moved = 0;
-    samples = [{ x: e.clientX, t: performance.now() }];
-    mode = 'drag';
-    velocity = 0;
-    pendingActivate = false;
-    if (frame) { cancelAnimationFrame(frame); frame = 0; }
-    root.setPointerCapture?.(e.pointerId);
-    root.classList.add('is-dragging');
-  });
-  root.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== pointerId || mode !== 'drag') return;
-    const dx = e.clientX - startX;
-    moved = Math.max(moved, Math.abs(dx));
-    pos = startPos - dx / slot;
-    samples.push({ x: e.clientX, t: performance.now() });
-    if (samples.length > 6) samples.shift();
-    render();
-  });
-  function endPointer(e) {
-    if (e.pointerId !== pointerId) return;
-    pointerId = null;
-    root.classList.remove('is-dragging');
-    if (moved < 7) {
-      // Toque: la lupa viaja al destino tocado; si ya es el centro, actúa.
-      const rect = pill.getBoundingClientRect();
-      const rel = (e.clientX - (rect.left + rect.width / 2)) / slot;
-      const dest = Math.round(pos + rel);
-      const best = ((dest % n) + n) % n;
-      if (best === centerIndex() && Math.abs(pos - Math.round(pos)) < 0.02) {
-        mode = 'idle';
-        activate(items[best].id);
-      } else go(dest, true);
-      return;
-    }
-    const first = samples[0];
-    const last = samples[samples.length - 1];
-    const dt = Math.max(1, last.t - first.t) / 1000;
-    velocity = Math.max(-2.4, Math.min(2.4, -(last.x - first.x) / slot / dt));
-    pendingActivate = true;
-    if (reduced || Math.abs(velocity) < 0.9) {
-      go(Math.round(pos + velocity * 0.16), true);
-    } else {
-      mode = 'coast';
-      if (!frame) { lastT = performance.now(); frame = requestAnimationFrame(loop); }
-    }
-  }
-  root.addEventListener('pointerup', endPointer);
-  root.addEventListener('pointercancel', endPointer);
-  root.addEventListener('click', (e) => {
-    // Teclado y lector de pantalla no generan puntero.
-    if (e.detail !== 0) return;
-    const tab = e.target.closest('[data-id]');
-    if (!tab) return;
-    const i = items.findIndex((item) => item.id === tab.dataset.id);
-    if (i >= 0) go(closestFor(i), true);
-  });
-  root.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    go(Math.round(pos) + (e.key === 'ArrowRight' ? 1 : -1), true);
-  });
-
-  return {
-    getActive: () => items[centerIndex()].id,
-    busy: () => mode === 'drag' || pendingActivate,
-    show(id) {
-      const i = items.findIndex((item) => item.id === id);
-      if (i < 0 || this.busy()) return;
-      if (Math.abs(offsetOf(i)) > 0.02) go(closestFor(i), false);
-    },
-    destroy() {
-      ro.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-    },
-  };
-}
-
 function paintActive() {
-  if (!root || !dock) return;
+  if (!root) return;
   const expanded = document.getElementById('workspaceMenu')?.getAttribute('aria-expanded') === 'true';
   const id = expanded ? 'workspaceMenu' : currentId(quickButtons());
-  dock.show(id);
+  for (const b of root.querySelectorAll('.bos-item')) {
+    const active = b.dataset.id === id;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', String(active));
+  }
   root.querySelector('[data-id="workspaceMenu"]')?.setAttribute('aria-expanded', String(expanded));
   syncMenu();
 }
@@ -312,8 +95,6 @@ function bindViewport() {
   apply();
 }
 function destroy() {
-  dock?.destroy();
-  dock = null;
   root?.remove();
   root = null;
   mountedKey = '';
@@ -335,11 +116,32 @@ function mount() {
   root.setAttribute('aria-label', 'Business OS');
   root.setAttribute('role', 'tablist');
   root.setAttribute('aria-orientation', 'horizontal');
+  const pill = document.createElement('div');
+  pill.className = 'bos-pill';
+  for (const button of buttons) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bos-item';
+    b.dataset.id = itemId(button);
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-label', labelOf(button));
+    const label = document.createElement('span');
+    label.textContent = labelOf(button);
+    b.append(iconFor(button), label);
+    b.addEventListener('click', () => button.click());
+    pill.append(b);
+  }
+  root.append(pill);
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const items = [...root.querySelectorAll('.bos-item')];
+    const i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    items[(i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length].focus();
+  });
   document.body.append(root);
   mountedKey = key;
-  const items = buttons.map((button) => ({ id: itemId(button), label: labelOf(button), button }));
-  const activate = (id) => items.find((item) => item.id === id)?.button.click();
-  dock = mountLens(items, currentId(buttons), activate);
   root.querySelector('[data-id="workspaceMenu"]')?.setAttribute('aria-controls', 'workspaceMore');
   paintActive();
   bindViewport();
@@ -351,8 +153,8 @@ function watch() {
   if (watch.bound) { mount(); return; }
   watch.bound = true;
   const observer = new MutationObserver(() => mount());
-  observer.observe(workspace, { attributes: true, attributeFilter: ['hidden'] });
-  observer.observe(quick, {
+  // hidden en las pantallas: al cambiar de vista el activo se repinta.
+  observer.observe(workspace, {
     attributes: true,
     attributeFilter: ['hidden', 'aria-current', 'aria-expanded'],
     subtree: true,
