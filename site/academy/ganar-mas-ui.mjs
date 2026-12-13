@@ -203,7 +203,7 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
       card.append(thumb,texts);
       const state=el('span',undefined,'gme-tl-state'+(isNext?' play':''));
       state.innerHTML=isNext?GME_SVG.play:locked?GME_SVG.lock:GME_SVG.chev;
-      card.append(state);row.append(num,card);li.append(row);list.append(li);
+      card.append(state);row.append(num,card);li.append(row);if(d===28){const a=el('a',undefined,'gme-tl-card');a.href='https://youtu.be/mDB5r4c37Ok';a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ver en YouTube: Aprende 10 frases y en un mes le explicas todo al doctor en inglés');const vi=el('img');vi.src='https://i.ytimg.com/vi/mDB5r4c37Ok/hqdefault.jpg';vi.alt='';vi.loading='lazy';const vt=el('span',undefined,'gme-tl-texts');vt.append(el('strong','Aprende 10 frases y en un mes le explicas todo al doctor en inglés (no digas "I have pain in my...")'),el('span','Ver el Ep.4 doctor en YouTube','gme-tl-sub'));a.append(vi,vt);li.append(a);}list.append(li);
     }
     body.append(list);
   };
