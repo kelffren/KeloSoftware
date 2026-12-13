@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id);
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const HIDDEN_KEY='kelo.home.hiddenTools.v1';
+const ORDER_KEY='kelo.home.toolOrder.v1';
 const OFFICE_API='https://kelo-office-shared.onrender.com/api/workspaces';
 
 function readHidden(){try{const v=JSON.parse(localStorage.getItem(HIDDEN_KEY)||'[]');return new Set(Array.isArray(v)?v.filter(x=>typeof x==='string'):[])}catch{return new Set()}}
@@ -30,27 +31,80 @@ function mountSearch(){
 function note(text){const n=$('homeNote');if(!n)return;n.textContent=text;n.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>{n.hidden=true},4000)}
 
 function mountTools(){
+  // Herramientas tipo Apple sobre los iconos originales: mantener pulsado entra
+  // en edición (tiemblan, insignia −/+), arrastrar recoloca, tocar quita o
+  // vuelve a poner, tocar fuera o «Listo» sale. Orden y ocultas se recuerdan.
   const grid=$('homeTools'),edit=$('homeEdit');if(!grid)return;
   const hidden=readHidden();
-  const paint=()=>{for(const t of grid.querySelectorAll('.kh-tool'))t.classList.toggle('is-off',hidden.has(t.dataset.id))};
+  const tools=()=>[...grid.querySelectorAll('.kh-tool')];
+  try{const order=JSON.parse(localStorage.getItem(ORDER_KEY)||'[]');
+    if(Array.isArray(order)&&order.length){const rank=id=>{const i=order.indexOf(id);return i<0?order.length:i};
+      tools().sort((a,b)=>rank(a.dataset.id)-rank(b.dataset.id)).forEach(t=>grid.appendChild(t))}}catch{}
+  const paint=()=>{for(const t of tools())t.classList.toggle('is-off',hidden.has(t.dataset.id))};
+  const saveOrder=()=>{try{localStorage.setItem(ORDER_KEY,JSON.stringify(tools().map(t=>t.dataset.id)))}catch{}};
   paint();
+  let suppressClickUntil=0;
+  const setEditing=on=>{
+    grid.classList.toggle('is-editing',on);
+    if(edit){edit.textContent=on?'Listo':'Editar';edit.setAttribute('aria-pressed',String(on))}
+    for(const t of tools()){if(on)t.setAttribute('aria-label',(hidden.has(t.dataset.id)?'Mostrar ':'Ocultar ')+t.textContent.trim());else t.removeAttribute('aria-label')}
+    if(on){navigator.vibrate?.(18);note('Arrastra para recolocar. Toca una herramienta para quitarla o volverla a poner. Toca fuera para terminar.')}
+  };
   grid.addEventListener('click',e=>{
+    if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();return}
     const tool=e.target.closest('.kh-tool');if(!tool)return;
     if(grid.classList.contains('is-editing')){
       e.preventDefault();e.stopPropagation();
       const id=tool.dataset.id;if(hidden.has(id))hidden.delete(id);else hidden.add(id);saveHidden(hidden);paint();
       tool.setAttribute('aria-label',(hidden.has(id)?'Mostrar ':'Ocultar ')+tool.textContent.trim());
+      navigator.vibrate?.(10);
       return;
     }
     if(tool.dataset.go){e.preventDefault();document.querySelector('[data-view="'+CSS.escape(tool.dataset.go)+'"]')?.click();return}
     if(tool.dataset.soon){e.preventDefault();note(tool.dataset.soon+' llegará pronto a KELO. Mientras tanto, gestiona tus ventas desde CRM.')}
   },true);
-  edit?.addEventListener('click',()=>{
-    const on=!grid.classList.contains('is-editing');grid.classList.toggle('is-editing',on);
-    edit.textContent=on?'Listo':'Editar';edit.setAttribute('aria-pressed',String(on));
-    for(const t of grid.querySelectorAll('.kh-tool')){if(on)t.setAttribute('aria-label',(hidden.has(t.dataset.id)?'Mostrar ':'Ocultar ')+t.textContent.trim());else t.removeAttribute('aria-label')}
-    if(on)note('Toca una herramienta para ocultarla o mostrarla. Pulsa Listo al terminar.');
+  edit?.addEventListener('click',()=>setEditing(!grid.classList.contains('is-editing')));
+  document.addEventListener('pointerdown',e=>{
+    if(grid.classList.contains('is-editing')&&!e.target.closest('#homeTools,#homeEdit'))setEditing(false);
+  },true);
+  grid.addEventListener('contextmenu',e=>{if(e.target.closest('.kh-tool'))e.preventDefault()});
+  // Pulsación larga para entrar; en edición, arrastrar recoloca en vivo.
+  let pressTimer=0,candidate=null,drag=null;
+  const beginDrag=(tool,x,y)=>{
+    const r=tool.getBoundingClientRect(),ghost=tool.cloneNode(true);
+    ghost.classList.add('kd-drag-ghost');ghost.removeAttribute('id');
+    ghost.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
+    document.body.appendChild(ghost);tool.classList.add('is-dragging');
+    drag={tool,ghost,dx:x-r.left,dy:y-r.top};navigator.vibrate?.(15);
+  };
+  grid.addEventListener('pointerdown',e=>{
+    const tool=e.target.closest('.kh-tool');if(!tool||e.button>0)return;
+    candidate={tool,x:e.clientX,y:e.clientY};
+    if(!grid.classList.contains('is-editing')){
+      clearTimeout(pressTimer);
+      pressTimer=setTimeout(()=>{if(candidate?.tool===tool){setEditing(true);suppressClickUntil=Date.now()+700;beginDrag(tool,candidate.x,candidate.y)}},450);
+    }
   });
+  addEventListener('pointermove',e=>{
+    if(candidate&&!drag&&Math.hypot(e.clientX-candidate.x,e.clientY-candidate.y)>10){
+      clearTimeout(pressTimer);
+      if(grid.classList.contains('is-editing'))beginDrag(candidate.tool,e.clientX,e.clientY);
+      else candidate=null;
+    }
+    if(!drag)return;
+    e.preventDefault();
+    drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+    const over=tools().find(t=>t!==drag.tool&&!t.classList.contains('is-filtered')&&(()=>{const r=t.getBoundingClientRect();
+      return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom})());
+    if(over){const kids=tools();
+      grid.insertBefore(drag.tool,kids.indexOf(drag.tool)<kids.indexOf(over)?over.nextSibling:over);
+      navigator.vibrate?.(6)}
+  },{passive:false});
+  const endPointer=()=>{
+    clearTimeout(pressTimer);candidate=null;
+    if(drag){saveOrder();drag.ghost.remove();drag.tool.classList.remove('is-dragging');drag=null;suppressClickUntil=Date.now()+400}
+  };
+  addEventListener('pointerup',endPointer);addEventListener('pointercancel',endPointer);
 }
 
 let lastOnline=0;
