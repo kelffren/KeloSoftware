@@ -3,7 +3,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs,
-  phoneMasterArgs, destArgs, joinRtmp, redact, decryptKey, PROFILES } = require('./lib');
+  phoneMasterArgs, destArgs, joinRtmp, redact, decryptKey, PROFILES, frameBytes } = require('./lib');
 const { prepararOverlay, filtroOverlay, buscarFuente } = require('./overlay');
 const { LiveQueue } = require('./queue');
 
@@ -143,8 +143,10 @@ class Station {
     const fv = spawn('ffmpeg', feederVideoArgs(f, this.cfg.profile, spec, offsetSec), { stdio: ['ignore', 'pipe', 'pipe'] });
     const fa = spawn('ffmpeg', feederAudioArgs(f, offsetSec, audioExtra), { stdio: ['ignore', 'pipe', 'pipe'] });
     this.feederV = fv; this.feederA = fa;
-    this._pipe(fv.stdout, () => this.master?.stdin);
-    this._pipe(fa.stdout, () => this.master?.stdio[3]);
+    this._pipe(fv.stdout, () => this.master?.stdin,
+      { unit: frameBytes(this.cfg.profile), vigente: () => this.feederV === fv });
+    this._pipe(fa.stdout, () => this.master?.stdio[3],
+      { unit: 4, vigente: () => this.feederA === fa });
     fv.stderr.on('data', () => {}); fa.stderr.on('data', () => {});
     const t0 = Date.now();
     fa.on('exit', () => {
@@ -152,7 +154,8 @@ class Station {
       if (this.state === 'en-vivo' && this.feederA === fa && this.feederV === fv && Date.now() - t0 < 1500) {
         const fsil = spawn('ffmpeg', feederSilenceArgs(), { stdio: ['ignore', 'pipe', 'ignore'] });
         this.feederA = fsil;
-        this._pipe(fsil.stdout, () => this.master?.stdio[3]);
+        this._pipe(fsil.stdout, () => this.master?.stdio[3],
+          { unit: 4, vigente: () => this.feederA === fsil });
       }
     });
     fv.on('exit', (code) => {
@@ -173,11 +176,28 @@ class Station {
     });
     this.log(`ahora: ${v.name}`);
   }
-  _pipe(src, dstOf) {
+  // Pipe alineado a unidad completa (frame yuv420p en video, 4 bytes
+  // s16le estéreo en audio): el maestro lee tamaño fijo sin framing, así
+  // que un parcial suyo desplaza TODOS los frames siguientes para siempre
+  // (mosaico verde/amarillo del 2026-12-13: refreshOverlay/addVideo matan
+  // el alimentador a mitad de frame). Aquí solo salen unidades completas;
+  // el parcial queda en este cierre y se descarta al cambiar de
+  // alimentador, y un alimentador que ya no es el vigente no escribe ni
+  // un byte más (sus datos tardíos no se entrelazan con el nuevo).
+  _pipe(src, dstOf, { unit = 1, vigente = () => true } = {}) {
+    let partes = [], bytes = 0;
     src.on('data', (c) => {
+      if (!vigente()) return;
+      partes.push(c); bytes += c.length;
+      if (bytes < unit) return;
+      const buf = partes.length === 1 ? partes[0] : Buffer.concat(partes, bytes);
+      const entero = bytes - (bytes % unit);
+      const resto = buf.subarray(entero);
+      partes = resto.length ? [Buffer.from(resto)] : [];
+      bytes = resto.length;
       const dst = dstOf();
-      if (!dst?.writable) return;
-      if (!dst.write(c) || dst.writableLength > 16 * 1024 * 1024) {
+      if (!dst?.writable || !vigente()) return;
+      if (!dst.write(buf.subarray(0, entero)) || dst.writableLength > 16 * 1024 * 1024) {
         src.pause(); dst.once('drain', () => src.resume());
       }
     });
