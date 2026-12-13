@@ -1,7 +1,6 @@
-/* KELO Aprende — diseño Pasada 01 + pruebas jugables extraídas de los
-   juegos originales (KeloLingo, Time Rush, Word Rush). Sin registro.
-   Nada de los juegos carga hasta tocar «Jugar»: este archivo solo
-   trae la mecánica ligera y usa las frases de la propia lección. */
+/* KELO Aprende — diseño Pasada 01 + pruebas del juego REAL de
+   KeloSoftware (KeloLingo, Time Rush, Word Rush) embebido con
+   ?prueba=45. Nada del juego carga hasta tocar «Probar». */
 (function () {
   'use strict';
   document.documentElement.classList.add('js');
@@ -69,177 +68,39 @@
     });
   });
 
-  /* ===== Pruebas jugables ===== */
-  var datosEl = document.getElementById('kelo-frases');
-  if (!datosEl) return;
-  var FRASES;
-  try { FRASES = JSON.parse(datosEl.textContent); } catch (e) { return; }
-  if (!FRASES || FRASES.length < 4) return;
-
-  var BASE = 'https://kelffren.github.io/KeloSoftware';
-  var JUEGOS = {
-    lingo: { nombre: 'KeloLingo', url: BASE + '/lingo/', cta: 'Seguir mi clase en KeloLingo' },
-    rush: { nombre: 'Time Rush', url: BASE + '/academy/time-rush/', cta: 'Jugar Time Rush completo' },
-    word: { nombre: 'Word Rush', url: BASE + '/word-rush/', cta: 'Conquistar las 721 en Word Rush' }
-  };
-
-  function baraja(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
-  function opciones(correcta, campo, n) {
-    var otras = baraja(FRASES.filter(function (f) { return f[campo] !== correcta; }))
-      .slice(0, n - 1).map(function (f) { return f[campo]; });
-    return baraja(otras.concat([correcta]));
-  }
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-  function fin(escena, juego, titulo, detalle) {
-    var j = JUEGOS[juego];
-    escena.innerHTML =
-      '<div class="fin"><div class="puntos">' + esc(titulo) + '</div>' +
-      '<p>' + esc(detalle) + '</p><div class="acciones">' +
-      '<a class="btn btn-oro" href="' + j.url + '">' + esc(j.cta) + ' →</a>' +
-      '<a class="btn" href="https://www.instagram.com/keloacademy/">Comenta 100 y recibe el libro gratis</a>' +
-      '</div></div>';
-  }
-
-  /* --- KeloLingo: clase corta, 5 retos con corazones y XP --- */
-  function juegaLingo(escena) {
-    var retos = baraja(FRASES).slice(0, 5), i = 0, xp = 0, corazones = 3;
-    function paso() {
-      if (i >= retos.length || corazones <= 0) {
-        fin(escena, 'lingo', xp + ' XP',
-          corazones > 0
-            ? '¡Clase completada! Así se siente KeloLingo: retos cortos, corazones y XP. Tu racha empieza hoy.'
-            : 'Te quedaste sin corazones, como en el juego de verdad. En KeloLingo practicas una lección vieja y recuperas uno.');
-        return;
-      }
-      var f = retos[i], ops = opciones(f.en, 'en', 3);
-      escena.innerHTML =
-        '<div class="hud"><span>Reto ' + (i + 1) + ' de 5</span>' +
-        '<span aria-label="corazones">' + '❤️'.repeat(corazones) + '</span>' +
-        '<span>' + xp + ' XP</span></div>' +
-        '<div class="barra"><i style="width:' + (i / retos.length * 100) + '%"></i></div>' +
-        '<p class="reto">¿Cómo se dice «' + esc(f.es) + '»?</p>' +
-        '<div class="opciones">' + ops.map(function (o) {
-          return '<button class="opcion" lang="en">' + esc(o) + '</button>';
-        }).join('') + '</div><p class="feedback" aria-live="polite"></p>';
-      escena.querySelectorAll('.opcion').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var bien = b.textContent === f.en;
-          escena.querySelectorAll('.opcion').forEach(function (x) {
-            x.disabled = true;
-            if (x.textContent === f.en) x.classList.add('bien');
-          });
-          var fb = escena.querySelector('.feedback');
-          if (bien) { xp += 10; fb.textContent = '¡Bien! +10 XP. Escúchala: '; habla(f.en); }
-          else { corazones--; b.classList.add('mal'); fb.className = 'feedback mal'; fb.textContent = 'Casi. La buena está en verde; escúchala y repítela.'; habla(f.en); }
-          i++; setTimeout(paso, 1600);
-        });
-      });
-    }
-    paso();
-  }
-
-  /* --- Time Rush: 45 segundos, combos --- */
-  function juegaRush(escena) {
-    var cola = baraja(FRASES), i = 0, puntos = 0, combo = 0, quedan = 45, vivo = true;
-    escena.innerHTML =
-      '<div class="hud"><span class="reloj">⏱ 45s</span><span class="pts">0 puntos</span>' +
-      '<span class="cmb"></span></div>' +
-      '<div class="barra tiempo"><i style="width:100%"></i></div><div class="zona"></div>';
-    var reloj = escena.querySelector('.reloj'), pts = escena.querySelector('.pts'),
-      cmb = escena.querySelector('.cmb'), barra = escena.querySelector('.barra i'),
-      zona = escena.querySelector('.zona');
-    var tick = setInterval(function () {
-      quedan--;
-      reloj.textContent = '⏱ ' + quedan + 's';
-      barra.style.width = (quedan / 45 * 100) + '%';
-      if (quedan <= 0) {
-        clearInterval(tick); vivo = false;
-        fin(escena, 'rush', puntos + ' puntos',
-          '¡Tiempo! En Time Rush completo son 45 segundos contra el reloj, con combos, jefe y revancha de lo que fallaste.');
-      }
-    }, 1000);
-    function paso() {
-      if (!vivo) return;
-      if (i >= cola.length) { cola = baraja(FRASES); i = 0; }
-      var f = cola[i++], ops = opciones(f.en, 'en', 3);
-      zona.innerHTML =
-        '<p class="reto">Rápido: «' + esc(f.es) + '»</p>' +
-        '<div class="opciones">' + ops.map(function (o) {
-          return '<button class="opcion" lang="en">' + esc(o) + '</button>';
-        }).join('') + '</div>';
-      zona.querySelectorAll('.opcion').forEach(function (b) {
-        b.addEventListener('click', function () {
-          if (!vivo) return;
-          if (b.textContent === f.en) {
-            combo++; puntos += 10 + Math.min(combo - 1, 5) * 2;
-            b.classList.add('bien'); habla(f.en);
-          } else { combo = 0; b.classList.add('mal'); }
-          pts.textContent = puntos + ' puntos';
-          cmb.textContent = combo > 1 ? '🔥 Combo ×' + combo : '';
-          setTimeout(paso, 350);
-        });
-      });
-    }
-    paso();
-  }
-
-  /* --- Word Rush: cartas de palabra/frase con audio, elegir significado --- */
-  function juegaWord(escena) {
-    var cartas = baraja(FRASES).slice(0, 8), i = 0, aciertos = 0;
-    function paso() {
-      if (i >= cartas.length) {
-        fin(escena, 'word', aciertos + ' de ' + cartas.length,
-          'Esas son frases de esta lección. En Word Rush completo conquistas las 721 palabras, con audio real y tu colección.');
-        return;
-      }
-      var f = cartas[i], ops = opciones(f.es, 'es', 3);
-      escena.innerHTML =
-        '<div class="hud"><span>Carta ' + (i + 1) + ' de ' + cartas.length + '</span>' +
-        '<span>⭐ ' + aciertos + '</span></div>' +
-        '<div class="barra"><i style="width:' + (i / cartas.length * 100) + '%"></i></div>' +
-        '<p class="reto" lang="en">' + esc(f.en) + '</p>' +
-        '<div class="acciones" style="margin:0 0 16px">' +
-        '<button class="btn escuchar-carta">▶ Escuchar la carta</button></div>' +
-        '<div class="opciones">' + ops.map(function (o) {
-          return '<button class="opcion">' + esc(o) + '</button>';
-        }).join('') + '</div><p class="feedback" aria-live="polite"></p>';
-      escena.querySelector('.escuchar-carta').addEventListener('click', function () { habla(f.en); });
-      habla(f.en);
-      escena.querySelectorAll('.opcion').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var bien = b.textContent === f.es;
-          escena.querySelectorAll('.opcion').forEach(function (x) {
-            x.disabled = true;
-            if (x.textContent === f.es) x.classList.add('bien');
-          });
-          var fb = escena.querySelector('.feedback');
-          if (bien) { aciertos++; fb.textContent = '¡Esa es! La palabra ya es tuya.'; }
-          else { b.classList.add('mal'); fb.className = 'feedback mal'; fb.textContent = 'La buena está en verde. En Word Rush la que fallas te vuelve a salir hasta que la conquistas.'; }
-          i++; setTimeout(paso, 1500);
-        });
-      });
-    }
-    paso();
-  }
-
-  var MECANICAS = { lingo: juegaLingo, rush: juegaRush, word: juegaWord };
-  document.querySelectorAll('[data-jugar]').forEach(function (btn) {
+  /* ===== Pruebas del juego REAL (45 segundos, carga perezosa) =====
+     Orden del fundador 2026-12-13: nada de mini-juegos; al tocar se
+     carga el juego original de KeloSoftware con ?prueba=45. */
+  document.querySelectorAll('[data-probar]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var juego = btn.dataset.jugar;
-      var escena = btn.closest('.juego').querySelector('.escena');
-      btn.remove();
+      var tarjeta = btn.closest('.juego');
+      var escena = tarjeta.querySelector('.escena');
+      var marco = document.createElement('iframe');
+      marco.src = btn.dataset.probar;
+      marco.title = btn.dataset.nombre + ' — prueba de 45 segundos del juego real';
+      marco.loading = 'lazy';
+      marco.allow = 'autoplay; fullscreen';
+      marco.setAttribute('allowfullscreen', '');
+      escena.innerHTML = '';
+      escena.appendChild(marco);
+      var fila = document.createElement('div');
+      fila.className = 'acciones marco-acciones';
+      var full = document.createElement('button');
+      full.className = 'btn';
+      full.type = 'button';
+      full.textContent = '⛶ Pantalla completa';
+      full.addEventListener('click', function () {
+        if (marco.requestFullscreen) marco.requestFullscreen();
+      });
+      var completo = document.createElement('a');
+      completo.className = 'btn btn-oro';
+      completo.href = btn.dataset.completo;
+      completo.textContent = 'Seguir jugando gratis →';
+      fila.appendChild(full);
+      fila.appendChild(completo);
+      escena.appendChild(fila);
       escena.hidden = false;
-      MECANICAS[juego](escena);
+      btn.remove();
       escena.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'nearest' });
     });
   });
