@@ -98,6 +98,37 @@ input,select,button{max-width:100%}img,video{max-width:100%}
  <p class="nota" id="museState"></p>
  <p class="chip" id="keepAwakeChip"></p>
 </section>
+<section class="card" id="audienciaCard">
+ <h2>🎮 Modo audiencia: Muse interactúa</h2>
+ <p class="nota" id="audienciaState">Apagado. Cuando lo enciendas, Muse juega con tu audiencia: retos de la frase, votación de historia, alertas y saludo con voz. Tú te dedicas a otra cosa.</p>
+ <div class="row"><button class="btn" id="btnAudiencia" style="margin-top:0">▶ Encender modo audiencia (60 min)</button>
+ <button class="btn sec" id="btnAudienciaStop" style="margin-top:0">■ Parar</button></div>
+ <div class="row"><button class="btn sec" id="btnReto" style="margin-top:0">🎯 Reto ahora</button>
+ <button class="btn sec" id="btnVotacion" style="margin-top:0">🗳️ Votación ahora</button></div>
+ <p class="nota" id="audienciaRanking"></p>
+ <details><summary>Probar como si el chat dijera…</summary>
+  <div class="row"><input id="audUsuario" placeholder="Nombre (ej. MariaNYC)"><input id="audTexto" placeholder="A, B, 1, 2 o !nuevo"></div>
+  <button class="btn sec" id="btnChatPrueba">Mandar mensaje de prueba</button>
+  <div class="row"><select id="audEventoTipo"><option value="follow">Nuevo seguidor</option><option value="sub">Suscripción</option><option value="gift">Sub regalada</option><option value="kicks">KICKs</option><option value="raid">Raid</option><option value="tip">Propina</option></select>
+  <input id="audEventoCant" inputmode="numeric" placeholder="Cantidad"></div>
+  <input id="audEventoMsg" placeholder="Mensaje del donante (se lee con voz si llega al mínimo)">
+  <button class="btn sec" id="btnEventoPrueba">Probar alerta</button>
+  <div class="row"><button class="btn sec" id="btnPausaAlertas" style="margin-top:0">⏸️ Pausar alertas</button>
+  <button class="btn sec" id="btnSaltarAlerta" style="margin-top:0">⏭️ Saltar alerta</button></div>
+ </details>
+ <details><summary>Meta, precios de apoyo y enlaces</summary>
+  <div class="row"><select id="audMetaTipo"><option value="seguidores">Meta de seguidores</option><option value="subs">Meta de subs</option><option value="donaciones">Meta de donaciones</option></select>
+  <input id="audMetaObj" inputmode="numeric" placeholder="Objetivo (ej. 100)"></div>
+  <label>Enlace de propinas (Streamlabs/StreamElements u otro que elijas; el cobro no pasa por KELO)</label>
+  <input id="audEnlaceApoyo" placeholder="https://…">
+  <div class="row"><input id="audPrecioSaludo" inputmode="decimal" placeholder="Saludo con voz $">
+  <input id="audPrecioHistoria" inputmode="decimal" placeholder="Elige historia $">
+  <input id="audPrecioReto" inputmode="decimal" placeholder="Reto dedicado $"></div>
+  <label>Mínimo para leer el mensaje con voz ($)</label><input id="audTtsMin" inputmode="decimal" placeholder="5">
+  <button class="btn sec" id="btnAudConfig">Guardar meta y precios</button>
+  <p class="nota">Ojo con propinas externas: pueden tener contracargos (te quitan el dinero después) y nunca muestres tu nombre real de PayPal en pantalla. Subs y KICKs van por Kick (95/5 para ti).</p>
+ </details>
+</section>
 <details class="card ajustes" id="ajustes"><summary>⚙️ Ajustes (video, destinos, medidor…)</summary>
 <div style="display:grid;gap:16px;margin-top:14px">
 <section class="card">
@@ -245,11 +276,34 @@ const chipPeso=p=>p>1?` <span class="pill impulso">🔥 impulso ×${p}</span>`:'
 const chipFecha=f=>chipPeso(pesoFecha(f));
 
 async function refresh(){
-  const [p,v,d,s,c]=await Promise.all([api('/api/presets'),api('/api/videos'),api('/api/destinations'),api('/api/stations'),api('/api/capacity')]);
+  const [p,v,d,s,c,au]=await Promise.all([api('/api/presets'),api('/api/videos'),api('/api/destinations'),api('/api/stations'),api('/api/capacity'),api('/api/audiencia').catch(()=>({audiencia:null}))]);
+  audiencia=au.audiencia;
   capacity=c.capacity;
   presets=p.presets; videos=v.videos; destinations=d.destinations; stations=s.stations; render();
 }
+let audiencia=null;
+function renderAudiencia(){
+  const a=audiencia; if(!a) return;
+  $('audienciaState').textContent = a.activo
+    ? '🟢 '+a.estado+' · '+a.kick.detalle+' · Meta '+a.meta.actual+'/'+a.meta.objetivo+' '+a.meta.tipo+(a.tren.nivel?' · 🔥 tren nivel '+a.tren.nivel:'')
+    : '⚪ Apagado · '+a.kick.detalle;
+  $('btnAudiencia').textContent=a.activo?'🎮 Modo audiencia encendido':'▶ Encender modo audiencia (60 min)';
+  const r=a.ranking.map((x,i)=>`${i+1}. ${esc(x.nombre)} ${x.puntos} pts`).join(' · ');
+  const t=a.topApoyo.map((x,i)=>`${i+1}. ${esc(x.nombre)}`).join(' · ');
+  $('audienciaRanking').innerHTML=(r?`🏆 Ranking del juego: ${r}`:'🏆 Ranking del juego: aún sin puntos')+(t?`<br>💛 Top apoyo: ${t}`:'');
+}
+async function audAccion(body){try{const j=await api('/api/audiencia',{method:'POST',body:JSON.stringify(body)});audiencia=j.audiencia;renderAudiencia();return j}catch(e){msg(e.message)}}
+$('btnAudiencia').onclick=()=>audAccion({accion:'activar',duracion_min:60});
+$('btnAudienciaStop').onclick=()=>audAccion({accion:'desactivar'});
+$('btnReto').onclick=()=>audAccion({accion:'reto_ahora'});
+$('btnVotacion').onclick=()=>audAccion({accion:'votacion_ahora'});
+$('btnChatPrueba').onclick=async()=>{const j=await audAccion({accion:'chat_prueba',usuario:$('audUsuario').value||'MariaNYC',texto:$('audTexto').value});if(j)msg(j.resultado?.ok?'Mensaje de prueba aplicado ✓':'No aplicó: '+(j.resultado?.motivo||''))};
+$('btnEventoPrueba').onclick=()=>audAccion({accion:'evento_prueba',evento:{tipo:$('audEventoTipo').value,nombre:$('audUsuario').value||'MariaNYC',cantidad:Number($('audEventoCant').value)||0,mensaje:$('audEventoMsg').value}});
+$('btnPausaAlertas').onclick=()=>audAccion({accion:'pausar_alertas',pausa:!(audiencia&&audiencia.pausaAlertas)});
+$('btnSaltarAlerta').onclick=()=>audAccion({accion:'saltar_alerta'});
+$('btnAudConfig').onclick=()=>audAccion({accion:'configurar',config:{enlaceApoyo:$('audEnlaceApoyo').value,precioSaludo:Number($('audPrecioSaludo').value)||undefined,precioHistoria:Number($('audPrecioHistoria').value)||undefined,precioReto:Number($('audPrecioReto').value)||undefined,ttsMin:Number($('audTtsMin').value)||undefined,meta:{tipo:$('audMetaTipo').value,objetivo:Number($('audMetaObj').value)||100,actual:audiencia?audiencia.meta.actual:0}}});
 function render(){
+  renderAudiencia();
   $('capMsg').textContent=capacity?capacity.message+' ('+capacity.cores+' núcleos, '+capacity.ramGB+' GB RAM)':'Pulsa «Medir mi equipo».';
   if(capacity?.recommendedProfile && !$('sProfile').dataset.touched) $('sProfile').value=capacity.recommendedProfile;
   $('phoneStation').innerHTML=stations.filter(x=>x.source==='telefono').map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')||'<option value="">Crea primero una emisora tipo teléfono</option>';
