@@ -57,6 +57,10 @@ export function correosResumen(c, seq = null) {
     .map(([slug, n]) => `${nombres[slug] || slug} ${+n}`);
   // Rastreadores: descargas reales y % de clic a videos (sin datos = honesto).
   if (seq?.descargas) partes.push(`Descargas ${+seq.descargas.unicas || 0}`);
+  // Aperturas aproximadas (~): Apple Mail precarga imágenes e infla el %.
+  if (seq?.aperturas)
+    partes.push(seq.aperturas.porcentaje === null || seq.aperturas.porcentaje === undefined
+      ? 'Abiertos —%' : `Abiertos ~${seq.aperturas.porcentaje}%`);
   if (seq?.videoClics)
     partes.push(seq.videoClics.porcentaje === null || seq.videoClics.porcentaje === undefined
       ? 'Videos —% clic' : `Videos ${seq.videoClics.porcentaje}% clic`);
