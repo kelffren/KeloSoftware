@@ -1,0 +1,107 @@
+/* KELO OS — Sistema de microinteracciones P1a (2026-12-13, aprobado por el fundador)
+   Biblioteca compartida aditiva y opt-in: sin data-kelo-* no cambia nada visual.
+   Isla KELO · Cristal de Mármol · Toque KELO · Modo Vivo · Hoja KELO · Resorte KELO */
+:root{
+  --kelo-suave:cubic-bezier(.32,.72,.24,1);      /* ventanas y hojas */
+  --kelo-firme:cubic-bezier(.25,.9,.3,1.08);     /* encajes */
+  --kelo-elastico:cubic-bezier(.34,1.45,.4,1);   /* menús e Isla */
+  --kelo-dur-rapida:160ms; --kelo-dur-media:320ms; --kelo-dur-lenta:480ms;
+  --kelo-oro:#c19a3d; --kelo-marino:#14213d; --kelo-vino:#7a2b3a;
+  --kelo-cristal:rgba(252,250,244,.78); --kelo-cristal-borde:rgba(193,154,61,.45);
+  --kelo-sombra:0 18px 44px rgba(20,33,61,.28),0 2px 8px rgba(20,33,61,.16);
+}
+/* --- Compresión al tocar + luz bajo el dedo --- */
+[data-kelo-press],[data-kelo-menu],[data-kelo-vivo]>*{
+  position:relative;transition:transform var(--kelo-dur-rapida) var(--kelo-firme);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.kelo-pressing{transform:scale(.955)!important}
+.kelo-pressing::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at var(--kx,50%) var(--ky,50%),rgba(255,236,190,.85),rgba(255,236,190,0) 62%)}
+/* --- Cristal de Mármol (superficie compartida) --- */
+.kelo-cristal{background:var(--kelo-cristal);border:1px solid var(--kelo-cristal-borde);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:var(--kelo-sombra);color:var(--kelo-marino)}
+/* --- Toque KELO: menú contextual --- */
+.kelo-menu-fondo{position:fixed;inset:0;z-index:2147483000;background:rgba(20,33,61,.18);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;transition:opacity var(--kelo-dur-media) var(--kelo-suave)}
+.kelo-menu-fondo.kelo-abierto{opacity:1}
+.kelo-menu{position:fixed;z-index:2147483001;min-width:220px;max-width:min(320px,calc(100vw - 24px));
+  border-radius:20px;padding:8px;transform-origin:50% 0;opacity:0;transform:scale(.82) translateY(-8px);
+  transition:transform var(--kelo-dur-media) var(--kelo-elastico),opacity var(--kelo-dur-rapida) ease}
+.kelo-menu.kelo-abierto{opacity:1;transform:scale(1) translateY(0)}
+.kelo-menu-titulo{font:600 13px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--kelo-vino);padding:8px 12px 4px}
+.kelo-menu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;
+  font:500 16px/1.25 system-ui,sans-serif;color:var(--kelo-marino);text-align:left;
+  padding:12px;border-radius:13px;cursor:pointer;transition:background var(--kelo-dur-rapida) ease,transform var(--kelo-dur-rapida) var(--kelo-firme)}
+.kelo-menu button:active{background:rgba(193,154,61,.18);transform:scale(.98)}
+.kelo-elevado{position:relative;z-index:2147483002;transform:scale(1.06)!important;
+  filter:drop-shadow(0 16px 26px rgba(20,33,61,.35));transition:transform var(--kelo-dur-media) var(--kelo-elastico)}
+/* --- Modo Vivo --- */
+@keyframes kelo-temblor{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.kelo-vivo-activo>*{animation:kelo-temblor .22s ease-in-out infinite alternate;cursor:grab}
+.kelo-vivo-activo>*:nth-child(2n){animation-delay:-.11s}
+.kelo-vivo-activo>*:nth-child(3n){animation-duration:.26s}
+.kelo-vivo-arrastrando{animation:none!important;cursor:grabbing;z-index:60;position:relative;
+  filter:drop-shadow(0 18px 28px rgba(20,33,61,.4));transition:none!important}
+.kelo-vivo-listo{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:2147483003;
+  border:1px solid var(--kelo-cristal-borde);border-radius:999px;padding:10px 20px;cursor:pointer;
+  font:600 15px system-ui,sans-serif;background:var(--kelo-vino);color:#fff;box-shadow:var(--kelo-sombra);
+  animation:kelo-aparece var(--kelo-dur-media) var(--kelo-elastico)}
+@keyframes kelo-aparece{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+/* --- Hoja KELO --- */
+.kelo-hoja-fondo{position:fixed;inset:0;z-index:2147483010;background:rgba(20,33,61,.32);opacity:0;
+  transition:opacity var(--kelo-dur-media) var(--kelo-suave)}
+.kelo-hoja-fondo.kelo-abierto{opacity:1}
+.kelo-hoja{position:fixed;left:0;right:0;bottom:0;z-index:2147483011;border-radius:26px 26px 0 0;
+  padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:94dvh;overflow:auto;
+  transform:translateY(105%);transition:transform var(--kelo-dur-lenta) var(--kelo-suave);
+  font-family:system-ui,sans-serif}
+.kelo-hoja.kelo-abierto{transform:translateY(0)}
+.kelo-hoja-asa{width:44px;height:5px;border-radius:99px;background:rgba(20,33,61,.28);
+  margin:2px auto 14px;touch-action:none;cursor:grab}
+.kelo-hoja-titulo{font-size:20px;font-weight:700;margin:0 34px 12px 0;color:var(--kelo-marino)}
+.kelo-hoja-cerrar{position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:50%;border:0;
+  background:rgba(20,33,61,.08);color:var(--kelo-marino);font-size:17px;cursor:pointer}
+/* --- Isla KELO --- */
+.kelo-isla{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;z-index:2147483020;
+  transform:translate(-50%,-140%);max-width:calc(100vw - 24px);border-radius:999px;
+  background:rgba(16,22,38,.92);color:#f7f2e4;border:1px solid rgba(193,154,61,.55);
+  box-shadow:0 14px 36px rgba(10,16,32,.45);font-family:system-ui,sans-serif;cursor:pointer;
+  padding:10px 18px;display:flex;align-items:center;gap:10px;overflow:hidden;
+  transition:transform var(--kelo-dur-lenta) var(--kelo-elastico),border-radius var(--kelo-dur-media) var(--kelo-suave),
+    padding var(--kelo-dur-media) var(--kelo-suave)}
+.kelo-isla.kelo-visible{transform:translate(-50%,0)}
+.kelo-isla.kelo-expandida{border-radius:28px;padding:16px 20px;flex-wrap:wrap;justify-content:center;text-align:center}
+.kelo-isla-punto{width:10px;height:10px;border-radius:50%;flex:none;background:var(--kelo-oro)}
+.kelo-isla[data-tipo="venta"] .kelo-isla-punto{background:#3ecf6e}
+.kelo-isla[data-tipo="mensaje"] .kelo-isla-punto{background:#25c2a0}
+.kelo-isla[data-tipo="llamada"] .kelo-isla-punto{background:#ff5d5d;animation:kelo-pulso 1s ease-in-out infinite}
+@keyframes kelo-pulso{50%{transform:scale(1.55);opacity:.6}}
+.kelo-isla-titulo{font-weight:700;font-size:15px;white-space:nowrap}
+.kelo-isla-detalle{font-size:13px;opacity:.85;display:none;width:100%}
+.kelo-isla.kelo-expandida .kelo-isla-detalle{display:block}
+.kelo-isla-acciones{display:none;gap:8px;width:100%;justify-content:center}
+.kelo-isla.kelo-expandida .kelo-isla-acciones{display:flex}
+.kelo-isla-acciones button{border:1px solid rgba(193,154,61,.6);background:rgba(255,255,255,.08);
+  color:#f7f2e4;border-radius:999px;padding:8px 16px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.kelo-isla-acciones button:active{transform:scale(.95)}
+/* --- Acciones al deslizar --- */
+[data-kelo-swipe]{position:relative;overflow:hidden}
+.kelo-swipe-acciones{position:absolute;top:0;right:0;bottom:0;display:flex}
+.kelo-swipe-acciones button{border:0;min-width:76px;color:#fff;cursor:pointer;
+  font:600 14px system-ui,sans-serif;background:var(--kelo-vino)}
+.kelo-swipe-acciones button:first-child{background:#1d7a5f}
+.kelo-swipe-frente{position:relative;background:inherit;transition:transform var(--kelo-dur-media) var(--kelo-firme);touch-action:pan-y}
+/* --- Iconos que reaccionan --- */
+@keyframes kelo-sacudida{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}45%{transform:rotate(-11deg)}70%{transform:rotate(7deg)}}
+@keyframes kelo-salto{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-7px) scale(1.14)}}
+@keyframes kelo-respiro{50%{transform:scale(1.09);opacity:.82}}
+.kelo-sacude{animation:kelo-sacudida .55s var(--kelo-suave)}
+.kelo-salta{animation:kelo-salto .5s var(--kelo-elastico)}
+.kelo-respira{animation:kelo-respiro 2.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  .kelo-vivo-activo>*,.kelo-sacude,.kelo-salta,.kelo-respira,.kelo-isla-punto{animation:none!important}
+  .kelo-menu,.kelo-hoja,.kelo-isla,[data-kelo-press],[data-kelo-menu],[data-kelo-vivo]>*{
+    transition-duration:1ms!important}
+}
