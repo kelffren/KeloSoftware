@@ -1,0 +1,193 @@
+// Tests de la secuencia automática de correos KELO Library.
+// Ejecutar: node --test tests/library-sequence.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createSequence, mountSequence, buildSequenceEmail,
+        createSequenceAppsScriptSender, signUnsubscribeToken,
+        verifyUnsubscribeToken, firstWindowStart, stepDueMs, isSendWindow,
+        SEQUENCE_STEPS} from '../src/library/sequence.mjs';
+
+const SECRET = 'secreto-de-prueba-0123456789';
+const ET10 = Date.UTC(2026, 11, 13, 15, 30); // 2026-12-13 10:30 ET (EST)
+const ET03 = Date.UTC(2026, 11, 13, 8, 0);   // 2026-12-13 03:00 ET
+
+function fakeStore(leads = []) {
+  const enrollments = new Map(), sends = new Map(), optouts = new Map();
+  return {
+    enrollments, sends, optouts,
+    listConsentedLeads: async () => leads.filter(l => l.marketing_consent),
+    listEnrollments: async () => [...enrollments.values()],
+    enroll: async row => {
+      if (enrollments.has(row.email)) return false;
+      enrollments.set(row.email, row); return true;
+    },
+    listOptouts: async () => [...optouts.values()],
+    addOptout: async (email, source) => { optouts.set(email, {email, source}); },
+    listSends: async () => [...sends.values()],
+    claimSend: async (row, {reclaim} = {}) => {
+      const k = `${row.email}|${row.step}`, prev = sends.get(k);
+      if (prev && !(reclaim && prev.status === 'failed')) return false;
+      sends.set(k, {...row, status:'sending', attempts:(prev?.attempts || 0) + 1,
+        sent_at:null, error:null});
+      return true;
+    },
+    finishSend: async (email, step, patch) => {
+      const k = `${email}|${step}`;
+      sends.set(k, {...sends.get(k), ...patch});
+    },
+  };
+}
+const lead = (email, over = {}) => ({name:'Ana Pérez', email,
+  marketing_consent:true, created_at:'2026-12-10T00:00:00Z', ...over});
+function setup({leads = [], t = ET10, sendEmail} = {}) {
+  const store = fakeStore(leads), sent = [];
+  let clock = t;
+  const seq = createSequence({store, secret:SECRET, now:() => clock,
+    sendEmail: sendEmail === undefined
+      ? async mail => { sent.push(mail); } : sendEmail});
+  return {seq, store, sent, setTime: ms => { clock = ms; }};
+}
+
+test('elegibilidad: solo consentimiento, dedupe por correo, bajas fuera', async () => {
+  const {seq, store} = setup({leads:[
+    lead('ana@gmail.com'), lead('ANA@gmail.com'),               // duplicado
+    lead('luis@gmail.com', {marketing_consent:false}),          // sin consentimiento
+    lead('maria@gmail.com')]});
+  await store.addOptout('maria@gmail.com', 'enlace_correo');    // dada de baja
+  const r = await seq.tick();
+  assert.equal(r.elegibles, 1);
+  assert.equal(store.enrollments.size, 1);
+  assert.ok(store.enrollments.has('ana@gmail.com'));
+});
+
+test('cadencia ET: paso 1 en ventana 10-11, luego cada 2 días', async () => {
+  assert.equal(isSendWindow(ET10), true);
+  assert.equal(isSendWindow(ET03), false);
+  // Enrolado 03:00 ET → primera ventana ese día 10:00 ET = 15:00 UTC.
+  assert.equal(firstWindowStart(ET03), Date.UTC(2026, 11, 13, 15, 0));
+  // Enrolado 12:00 ET → primera ventana al día siguiente 10:00 ET.
+  assert.equal(firstWindowStart(Date.UTC(2026, 11, 13, 17, 0)), Date.UTC(2026, 11, 14, 15, 0));
+  assert.equal(stepDueMs(ET03, 2) - stepDueMs(ET03, 1), 2 * 24 * 3600 * 1000);
+
+  const {seq, sent, setTime} = setup({leads:[lead('ana@gmail.com')], t:ET03});
+  let r = await seq.tick();                       // 03:00 ET: enrola, no envía
+  assert.equal(r.enviados, 0); assert.equal(r.reason, 'fuera_de_ventana');
+  setTime(ET10); r = await seq.tick();            // 10:30 ET: paso 1
+  assert.equal(r.enviados, 1);
+  assert.match(sent[0].subject, /Ana, el mesero/);
+  setTime(ET10 + 24 * 3600 * 1000); r = await seq.tick();  // día siguiente: aún no
+  assert.equal(r.enviados, 0);
+  setTime(ET10 + 2 * 24 * 3600 * 1000); r = await seq.tick(); // +2 días: paso 2
+  assert.equal(r.enviados, 1);
+  assert.match(sent[1].subject, /Tu jefe escucha/);
+});
+
+test('idempotencia: reintentar el tick nunca duplica el envío', async () => {
+  const {seq, sent, store} = setup({leads:[lead('ana@gmail.com')]});
+  await seq.tick(); await seq.tick(); await seq.tick();
+  assert.equal(sent.length, 1);
+  assert.equal(store.sends.size, 1);
+  assert.equal([...store.sends.values()][0].status, 'sent');
+});
+
+test('fallo de envío: queda registrado y reintenta sin duplicar al lograrlo', async () => {
+  let tries = 0; const sent = [];
+  const {seq, store} = setup({leads:[lead('ana@gmail.com')],
+    sendEmail: async mail => { if (++tries === 1) throw new Error('Apps Script HTTP 500'); sent.push(mail); }});
+  let r = await seq.tick();
+  assert.equal(r.fallidos, 1);
+  assert.equal([...store.sends.values()][0].status, 'failed');
+  r = await seq.tick();
+  assert.equal(r.enviados, 1); assert.equal(sent.length, 1);
+  assert.equal([...store.sends.values()][0].attempts, 2);
+});
+
+test('sin tablas (migración sin aplicar): degrada honesto, no envía a ciegas', async () => {
+  const store = fakeStore([lead('ana@gmail.com')]);
+  store.listEnrollments = async () => { throw new Error('library_sequence_enrollments 404'); };
+  const sent = [];
+  const seq = createSequence({store, secret:SECRET, now:() => ET10,
+    sendEmail: async m => sent.push(m)});
+  const r = await seq.tick();
+  assert.equal(r.ok, false); assert.equal(r.error, 'secuencia_no_disponible');
+  assert.equal(sent.length, 0);
+});
+
+test('baja firmada: token válido da de baja y deja de enviar; falso no', async () => {
+  const {seq, store, sent} = setup({leads:[lead('ana@gmail.com')]});
+  const token = signUnsubscribeToken('ana@gmail.com', SECRET);
+  assert.equal(verifyUnsubscribeToken(token, SECRET), 'ana@gmail.com');
+  assert.equal(verifyUnsubscribeToken(token + 'x', SECRET), null);
+  assert.equal((await seq.unsubscribe('basura')).ok, false);
+  assert.equal((await seq.unsubscribe(token)).ok, true);
+  const r = await seq.tick();
+  assert.equal(r.enviados, 0); assert.equal(sent.length, 0);
+  assert.equal(store.optouts.size, 1);
+});
+
+test('lead nuevo: entra solo con consentimiento; sin él, no', async () => {
+  const {seq, store} = setup({leads:[]});
+  assert.equal((await seq.enrollLead({email:'a@b.com', name:'A', marketing_consent:true})).enrolled, true);
+  assert.equal((await seq.enrollLead({email:'c@d.com', name:'C', marketing_consent:false})).enrolled, false);
+  assert.equal((await seq.enrollLead({email:'a@b.com', name:'A', marketing_consent:true})).reason, 'ya_estaba');
+  assert.equal(store.enrollments.size, 1);
+});
+
+test('correo: asunto persuasivo sin emojis, enlace al video y baja', () => {
+  for (const s of SEQUENCE_STEPS) {
+    const m = buildSequenceEmail({name:'Ana Pérez', step:s.step,
+      unsubscribeUrl:'https://ejemplo/baja/TOKEN'});
+    assert.ok(m.subject.length > 10);
+    assert.doesNotMatch(m.subject, /[\u{1F300}-\u{1FAFF}]/u);
+    assert.match(m.html, new RegExp(s.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.match(m.html, /VER EL VIDEO AHORA/);
+    assert.match(m.text, /date de baja|Baja:/);
+    assert.match(m.text, /pediste un libro en KeloBiblioteca/);
+  }
+});
+
+test('payload Apps Script tipo secuencia exacto', async () => {
+  let body = null;
+  const send = createSequenceAppsScriptSender({APPS_SCRIPT_TOKEN:'tok'},
+    async (url, opts) => { body = JSON.parse(opts.body);
+      return {ok:true, text:async () => '{"ok":true}'}; });
+  await send({to:'ana@gmail.com', name:'Ana', subject:'Asunto', html:'<p>h</p>', text:'t'});
+  assert.deepEqual(Object.keys(body).sort(),
+    ['asunto', 'correo', 'cuerpoHtml', 'cuerpoTexto', 'nombre', 'tipo', 'token']);
+  assert.equal(body.tipo, 'secuencia');
+  assert.equal(createSequenceAppsScriptSender({}), null); // sin token: no finge
+});
+
+test('rutas admin: status/test exigen auth; test solo al correo indicado', async () => {
+  const routes = new Map();
+  const app = {get:(p, h) => routes.set('GET ' + p, h),
+               post:(p, h) => routes.set('POST ' + p, h)};
+  const store = fakeStore([lead('ana@gmail.com')]), sent = [];
+  mountSequence(app, {store, secret:SECRET, now:() => ET10, scheduler:false,
+    sendEmail: async m => sent.push(m),
+    authorizeAdmin: async q => q.get('authorization') === 'Bearer admin'});
+  const call = async (method, path, {body = {}, headers = {}, params = {}} = {}) => {
+    const res = {statusCode:200, body:null,
+      set() { return this; }, status(c) { this.statusCode = c; return this; },
+      json(b) { this.body = b; return this; }, type() { return this; },
+      send(b) { this.body = b; return this; }};
+    await routes.get(`${method} ${path}`)(
+      {body, params, get:h => headers[h.toLowerCase()]}, res);
+    return res;
+  };
+  assert.equal((await call('GET', '/library-api/sequence/status')).statusCode, 401);
+  const ok = await call('GET', '/library-api/sequence/status',
+    {headers:{authorization:'Bearer admin'}});
+  assert.equal(ok.body.elegibles, 1);
+  assert.ok(ok.body.proximoEnvio);
+  const t = await call('POST', '/library-api/sequence/test',
+    {headers:{authorization:'Bearer admin'}, body:{email:'fundador@gmail.com', step:3}});
+  assert.equal(t.body.ok, true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, 'fundador@gmail.com');       // nunca a leads en prueba
+  assert.match(sent[0].subject, /^\[Prueba\] Firmaste sin entender/);
+  const baja = await call('GET', '/library-api/sequence/unsubscribe/:token',
+    {params:{token:signUnsubscribeToken('ana@gmail.com', SECRET)}});
+  assert.equal(baja.statusCode, 200);
+  assert.match(baja.body, /ya estás fuera/);
+});
