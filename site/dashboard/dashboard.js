@@ -296,9 +296,48 @@ function render(state) {
   prev = state;
 }
 
+
+/* Panel correos/secuencia: RPC Supabase (instantánea); respaldo Render 6 s
+   solo si la migración aún no está aplicada. Misma forma de datos. */
+async function panelSinRender() {
+  try {
+    const d = await rpc('kelo_library_panel');
+    if (d?.ok) return d;
+    throw Error('panel_rpc');
+  } catch {
+    const h = { Authorization: 'Bearer ' + token() };
+    const [c, s] = await Promise.all([
+      fetch('https://kelo-software-inbox.onrender.com/library-api/leads/count',
+        { cache: 'no-store', signal: AbortSignal.timeout(6000), headers: h })
+        .then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('https://kelo-software-inbox.onrender.com/library-api/sequence/status',
+        { cache: 'no-store', signal: AbortSignal.timeout(6000), headers: h })
+        .then(r => r.ok ? r.json() : null).catch(() => null),
+    ]);
+    if (!c && !s) throw Error('panel_sin_dato');
+    return { ok: true, correos: c, secuencia: s };
+  }
+}
+/* Kick: Edge Function Supabase (siempre despierta); respaldo Render 6 s. */
+async function kickSinRender() {
+  try {
+    const r = await fetch(`${base}/functions/v1/kelo-library?action=kick`,
+      { cache: 'no-store', signal: AbortSignal.timeout(8000), headers: headers() });
+    const d = await r.json().catch(() => null);
+    if (r.ok && d?.ok) return d;
+    throw Error('kick_edge');
+  } catch {
+    const r = await fetch('https://kelo-software-inbox.onrender.com/library-api/kick/status',
+      { cache: 'no-store', signal: AbortSignal.timeout(6000),
+        headers: { Authorization: 'Bearer ' + token() } });
+    if (!r.ok) throw Error(String(r.status));
+    return r.json();
+  }
+}
+
 async function loadReal() {
   if (!token() || $('homeView')?.hidden) return;
-  const [dash, home, agenda, queue, connect, office, me, correos, secuencia, kick] = await Promise.all([
+  const [dash, home, agenda, queue, connect, office, me, panelLib, kick] = await Promise.all([
     soft(rpc('kelo_dashboard')),
     soft(rpc('kelo_home')),
     soft(rpc('kelo_crm_agenda')),
@@ -310,18 +349,11 @@ async function loadReal() {
     }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
     soft(fetch(`${base}/auth/v1/user`, { headers: headers(), signal: AbortSignal.timeout(20000) })
       .then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
-    soft(fetch('https://kelo-software-inbox.onrender.com/library-api/leads/count', {
-      cache: 'no-store', signal: AbortSignal.timeout(25000),
-      headers: { Authorization: 'Bearer ' + token() },
-    }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
-    soft(fetch('https://kelo-software-inbox.onrender.com/library-api/sequence/status', {
-      cache: 'no-store', signal: AbortSignal.timeout(25000),
-      headers: { Authorization: 'Bearer ' + token() },
-    }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
-    soft(fetch('https://kelo-software-inbox.onrender.com/library-api/kick/status', {
-      cache: 'no-store', signal: AbortSignal.timeout(15000),
-      headers: { Authorization: 'Bearer ' + token() },
-    }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
+    // Panel KELO en vivo sin Render dormido (orden fundador 2026-12-13):
+    // agregados por RPC Supabase y Kick por Edge Function. Render solo como
+    // respaldo corto mientras se aplica la migración / se despliega la Edge.
+    soft(panelSinRender()),
+    soft(kickSinRender()),
   ]);
   const d = dash.ok ? dash.v : null;
   const meta = me.ok ? (me.v?.user_metadata || {}) : {};
@@ -346,8 +378,8 @@ async function loadReal() {
     serie: d?.serie_7d || null,
     reservas: d?.reservas_hoy !== null && d?.reservas_hoy !== undefined ? +d.reservas_hoy : (agenda.ok ? reservasHoy(agendaRows) : null),
     mensajes: queue.ok ? sinResponder(queue.v) : null,
-    correos: correos.ok && correos.v?.ok ? correos.v : null,
-    secuencia: secuencia.ok && secuencia.v?.ok ? secuencia.v : null,
+    correos: panelLib.ok && panelLib.v?.correos?.ok ? panelLib.v.correos : null,
+    secuencia: panelLib.ok && panelLib.v?.secuencia?.ok ? panelLib.v.secuencia : null,
     kick: kick.ok && kick.v?.ok ? kick.v : null,
   });
 }
