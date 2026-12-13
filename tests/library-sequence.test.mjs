@@ -210,10 +210,16 @@ test('rutas admin: status/test exigen auth; test solo al correo indicado', async
   assert.match(baja.body, /ya estás fuera/);
 });
 
-test('rastreador video: clic único, duplicado no infla, % correcto', async () => {
+test('video directo a YouTube en el correo; ruta vieja sigue redirigiendo', async () => {
   const {seq, store, sent} = setup({leads:[lead('ana@gmail.com'), lead('luis@gmail.com')]});
   await seq.tick(); // paso 1 a 2 personas
-  assert.match(sent[0].html, /\/library-api\/track\/video\//);
+  // Orden del fundador 2026-12-13: enlace directo, sin pasar por Render.
+  for (const m of sent) {
+    assert.match(m.html, /href="https:\/\/youtu\.be\/TQBBN3VYcZI"/);
+    assert.match(m.text, /https:\/\/youtu\.be\/TQBBN3VYcZI/);
+    assert.doesNotMatch(m.html, /track\/video/);
+    assert.doesNotMatch(m.text, /track\/video|onrender\.com\/library-api\/track/);
+  }
   const tok = signTrackToken({kind:'video', email:'ana@gmail.com', step:1}, SECRET);
   assert.equal(await seq.recordTrack(tok), 'https://youtu.be/TQBBN3VYcZI');
   await seq.recordTrack(tok); await seq.recordTrack(tok); // duplicados
