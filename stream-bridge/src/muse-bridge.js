@@ -7,6 +7,8 @@
 //    "sha256":"...","modo":"bolsa|siguiente|ahora"},
 //   {"id":"único","tipo":"comando","accion":"iniciar|detener"},
 //   {"id":"único","tipo":"comando","accion":"calidad","valor":"horizontal720"},
+//   {"id":"único","tipo":"audiencia","accion":"activar|desactivar|reto_ahora|votacion_ahora|anunciar|meta",
+//    "duracion_min":60,"texto":"...","meta":{"tipo":"seguidores","objetivo":100}},
 //   {"id":"único","tipo":"actualizar","objetivo":"<id del envío de video>",
 //    "titulo":"...","youtube":"https://youtu.be/...","fecha":"<ISO>"}]
 // Los videos pueden llevar "fecha" (peso 🔥), "titulo" y "youtube" (capa de
@@ -26,6 +28,9 @@ const permanent = (msg) => Object.assign(new Error(msg), { permanent: true });
 
 // Calidades que Muse puede pedir por manifiesto (perfiles de lib.js).
 const CALIDADES = ['horizontal', 'horizontal720', 'vertical', 'vertical720'];
+// Modo Audiencia: Muse interactúa con la audiencia solo cuando el fundador
+// se lo manda (un comando) y el puente lo ejecuta idempotente por id.
+const ACCIONES_AUDIENCIA = ['activar', 'desactivar', 'reto_ahora', 'votacion_ahora', 'anunciar', 'meta'];
 
 // Modo del manifiesto -> modo de la cola viva v3 (queue.js/engine.js).
 function mapModo(modo) {
@@ -55,6 +60,7 @@ function parseManifest(data) {
     else if (it.tipo === 'comando' && ['iniciar', 'detener'].includes(it.accion)) items.push(it);
     else if (it.tipo === 'comando' && it.accion === 'calidad' && CALIDADES.includes(it.valor)) items.push(it);
     else if (it.tipo === 'actualizar' && typeof it.objetivo === 'string' && it.objetivo) items.push(it);
+    else if (it.tipo === 'audiencia' && ACCIONES_AUDIENCIA.includes(it.accion)) items.push(it);
     else invalid.push(it);
   }
   return { items, invalid };
@@ -83,6 +89,7 @@ class MuseBridge {
     onVideo,                  // async (item, tmpPath, {size, sha256}) -> registra el video
     onCommand,                // async (item) -> iniciar/detener emisora rápida
     onUpdate = null,          // async (item) -> completa titulo/youtube/fecha de un video ya en bolsa
+    onAudiencia = null,       // async (item) -> Modo Audiencia (activar/reto/votación/anuncio/meta)
     allowHttpLoopback = false,
     log = (line) => console.log(line),
     now = () => new Date(),
@@ -95,7 +102,7 @@ class MuseBridge {
     this.tmpDir = tmpDir;
     this.seen = new Set(seen);
     this.onSeen = onSeen; this.onStatus = onStatus;
-    this.onVideo = onVideo; this.onCommand = onCommand; this.onUpdate = onUpdate;
+    this.onVideo = onVideo; this.onCommand = onCommand; this.onUpdate = onUpdate; this.onAudiencia = onAudiencia;
     this.allowHttpLoopback = allowHttpLoopback;
     this.log = log; this.now = now;
     this.timer = null; this.polling = false;
@@ -148,6 +155,16 @@ class MuseBridge {
   }
 
   async _process(item) {
+    if (item.tipo === 'audiencia') {
+      if (!this.onAudiencia) throw permanent('este puente aún no acepta Modo Audiencia');
+      await this.onAudiencia(item);
+      this.seen.add(item.id);
+      this.state.lastSent = { id: item.id, tipo: 'audiencia', nombre: `audiencia ${item.accion}`, at: this.now().toISOString() };
+      this.state.lastError = null;
+      this.log(`Muse envió: audiencia ${item.accion} ✓`);
+      this._save();
+      return;
+    }
     if (item.tipo === 'actualizar') {
       if (!this.onUpdate) throw permanent('este puente aún no acepta actualizaciones de datos');
       await this.onUpdate(item);
@@ -222,4 +239,4 @@ class MuseBridge {
   stop() { if (this.timer) clearInterval(this.timer); this.timer = null; }
 }
 
-module.exports = { MuseBridge, parseManifest, assertHttpsUrl, mapModo, CALIDADES, DEFAULT_MANIFEST_URL, DEFAULT_INTERVAL_MS, DEFAULT_MAX_BYTES };
+module.exports = { MuseBridge, parseManifest, assertHttpsUrl, mapModo, CALIDADES, ACCIONES_AUDIENCIA, DEFAULT_MANIFEST_URL, DEFAULT_INTERVAL_MS, DEFAULT_MAX_BYTES };

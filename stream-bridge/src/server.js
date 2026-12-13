@@ -9,7 +9,8 @@ const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, va
 const { Station } = require('./engine');
 const { MuseBridge, mapModo, DEFAULT_MANIFEST_URL } = require('./muse-bridge');
 const { KeepAwake } = require('./keepawake');
-const { youtubeValida, limpiarTitulo } = require('./overlay');
+const { youtubeValida, limpiarTitulo, elegirDestinoQR } = require('./overlay');
+const { Audiencia } = require('./audiencia');
 const { Updater, RESTART_EXIT_CODE } = require('./updater');
 
 const PORT = Number(process.env.PORT || 8787);
@@ -48,7 +49,49 @@ const ctx = {
   getDestination: (x) => db.destinations.find((d) => d.id === x),
   getVideo: (x) => db.videos.find((v) => v.id === x),
   overlayEnabled: () => db.overlay !== false,
+  audienciaSpec: () => audiencia.overlaySpec(),
 };
+// --- Modo Audiencia: Muse interactúa con la audiencia por un comando del
+// fundador (manifiesto o botón). Apagado por defecto; se apaga solo al
+// cumplir la duración o al detenerse el directo. Estado/ranking/apoyo se
+// persisten en la BD local; ningún secreto en repo ni en logs.
+let audienciaEstabaEnVivo = false;
+function estacionAudiencia() {
+  const cfg = db.stations.find((x) => x.id === db.quickStationId && x.source !== 'telefono')
+    || chooseQuickStation(db) || db.stations.find((x) => x.source !== 'telefono');
+  return cfg ? { cfg, st: stationOf(cfg) } : { cfg: null, st: null };
+}
+const audiencia = new Audiencia({
+  dataDir: DATA,
+  estadoGuardado: db.audiencia || null,
+  persistir: (estado) => { db.audiencia = estado; save(); },
+  contexto: () => {
+    const { cfg, st } = estacionAudiencia();
+    const videos = cfg ? cfg.videoIds.map((x) => ctx.getVideo(x)).filter(Boolean) : db.videos;
+    const actualId = st?.queue?.current || null;
+    const destino = elegirDestinoQR(videos, actualId);
+    const opciones = videos.filter((v) => v.id !== actualId).slice(0, 2)
+      .map((v) => ({ id: v.id, titulo: v.titulo || v.name, nombre: v.name }));
+    return {
+      enlaceNuevo: destino.tipo === 'canal' ? null : destino.url,
+      enlaceLibro: audiencia.config.enlaceLibro || null,
+      enlaceCurso: audiencia.config.enlaceCurso || null,
+      opcionesVotacion: opciones,
+      ponerSiguiente: (videoId) => { if (st) st.addVideo(videoId, 'siguiente'); },
+    };
+  },
+  onCambio: () => {
+    const audioExtra = audiencia.consumirAudio();
+    for (const st of stations.values())
+      if (st.state === 'en-vivo') st.refreshOverlay(audioExtra ? { audioExtra } : {});
+  },
+});
+setInterval(() => {
+  const enVivo = [...stations.values()].some((x) => x.state === 'en-vivo');
+  if (audiencia.activo && audienciaEstabaEnVivo && !enVivo) audiencia.desactivar('directo detenido');
+  audienciaEstabaEnVivo = enVivo;
+  audiencia.tick();
+}, 1000).unref();
 function stationOf(c) {
   if (!stations.has(c.id)) stations.set(c.id, new Station(c, ctx));
   const s = stations.get(c.id); s.cfg = c; return s;
@@ -223,6 +266,14 @@ const museBridge = new MuseBridge({
   onVideo: registerMuseVideo,
   onCommand: museCommand,
   onUpdate: actualizarMuseVideo,
+  onAudiencia: async (item) => {
+    if (item.accion === 'activar') audiencia.activar({ duracionMin: item.duracion_min });
+    else if (item.accion === 'desactivar') audiencia.desactivar('orden de Muse');
+    else if (item.accion === 'reto_ahora') audiencia.retoAhora({});
+    else if (item.accion === 'votacion_ahora') audiencia.votacionAhora();
+    else if (item.accion === 'anunciar') audiencia.anunciar(item.texto || '');
+    else if (item.accion === 'meta') audiencia.configurar({ meta: item.meta || {} });
+  },
 });
 museBridge.state.enabled = process.env.STREAM_MUSE_BRIDGE !== '0';
 museBridge.state.lastSent = db.museBridge.lastSent;
@@ -273,6 +324,21 @@ const server = http.createServer(async (req, res) => {
     f.n += 1; if (f.n >= 5) { f.until = Date.now() + 300000; f.n = 0; }
     pairFails.set(ip, f);
     return send(res, 401, { error: 'código no válido' });
+  }
+
+  // Webhook de eventos de apoyo (Kick oficial / servicio de tips que elija
+  // el fundador): solo con secreto compartido en variable de entorno de su
+  // PC. Sin secreto configurado, esta puerta no existe.
+  if (url.pathname === '/api/audiencia/evento' && req.method === 'POST') {
+    const secreto = process.env.KELO_AUDIENCIA_WEBHOOK_SECRET || '';
+    if (!secreto) return send(res, 404, { error: 'webhook no configurado' });
+    if (!timingSafeEqualStr(String(req.headers['x-kelo-secret'] || ''), secreto))
+      return send(res, 401, { error: 'secreto no válido' });
+    const b = await readJson(req).catch(() => ({}));
+    return send(res, 200, audiencia.evento({
+      tipo: b.tipo || b.type, nombre: b.nombre || b.username || b.name,
+      cantidad: b.cantidad ?? b.amount ?? b.kicks ?? 0, mensaje: b.mensaje || b.message || '',
+    }));
   }
 
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -356,6 +422,26 @@ const server = http.createServer(async (req, res) => {
     if (resource === 'muse-bridge' && req.method === 'GET')
       return send(res, 200, { muse: museBridge.status() });
 
+    if (resource === 'audiencia') {
+      if (req.method === 'GET') return send(res, 200, { audiencia: audiencia.estado() });
+      if (req.method === 'POST') {
+        const b = await readJson(req);
+        let r;
+        if (b.accion === 'activar') r = audiencia.activar({ duracionMin: b.duracion_min });
+        else if (b.accion === 'desactivar') r = audiencia.desactivar('botón del panel');
+        else if (b.accion === 'reto_ahora') r = audiencia.retoAhora({});
+        else if (b.accion === 'votacion_ahora') r = audiencia.votacionAhora();
+        else if (b.accion === 'anunciar') r = audiencia.anunciar(b.texto || '');
+        else if (b.accion === 'pausar_alertas') r = audiencia.pausarAlertas(b.pausa);
+        else if (b.accion === 'saltar_alerta') r = audiencia.saltarAlerta();
+        else if (b.accion === 'configurar') r = audiencia.configurar(b.config || {});
+        else if (b.accion === 'chat_prueba') r = await audiencia.mensajeChat({ usuario: b.usuario, texto: b.texto });
+        else if (b.accion === 'evento_prueba') r = audiencia.evento(b.evento || {});
+        else throw new Error('acción de audiencia no válida');
+        return send(res, 200, { ok: true, resultado: r, audiencia: audiencia.estado() });
+      }
+    }
+
     if (resource === 'update') {
       if (req.method === 'GET') return send(res, 200, { update: updater.status() });
       // Botón «Buscar actualización»: aplica ya si no hay directo en vivo;
@@ -374,7 +460,7 @@ const server = http.createServer(async (req, res) => {
         db.stations.push(cfgQ); db.quickStationId = cfgQ.id; save();
       }
       const cfgQ = chooseQuickStation(db);
-      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), overlay: db.overlay !== false, muse: museBridge.status(), update: updater.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
+      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), overlay: db.overlay !== false, audiencia: audiencia.estado(), muse: museBridge.status(), update: updater.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
         station: cfgQ ? pubStation(cfgQ) : null,
         videos: cfgQ ? cfgQ.videoIds.map((x) => ctx.getVideo(x)?.name).filter(Boolean) : [],
         destinations: cfgQ ? cfgQ.destinationIds.map((x) => ctx.getDestination(x)?.name).filter(Boolean) : [] };
