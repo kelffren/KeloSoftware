@@ -1,11 +1,12 @@
 import { connectSocket } from './realtime.js';
 import { initials, presenceLabel, reactions, sameId } from './format.js';
 import { preparePhoto } from '../../../core/turbo-media.js';
+import { CALL_TTL_MS, callLabel, callMessageBody, meetCallUrl, parseCallMessage, showIncomingCall } from './calls.js';
 
 const el=(tag, text='')=>Object.assign(document.createElement(tag), {textContent:text});
 const when=(value)=>value?new Date(value).toLocaleString('es-US'):'';
 
-export function connectWorkspace({rpc, upload, download, status, live}) {
+export function connectWorkspace({rpc, upload, download, status, live, meet}) {
   const root=document.getElementById('connectView');
   root.replaceChildren();
   root.className='kc-root';
@@ -14,22 +15,46 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   const search=el('input'), list=el('div'), log=el('div'), title=el('h2','Selecciona una conversación'), sub=el('p'), composer=el('form'), field=el('textarea'), file=el('input'), send=el('button','Enviar');
   search.placeholder='Buscar personas o salas'; search.setAttribute('aria-label','Buscar en Connect');
   list.className='kc-list'; log.className='kc-log'; log.setAttribute('role','log'); sub.className='kc-sub';
-  field.maxLength=4000; field.rows=2; field.placeholder='Escribe un mensaje. Usa @todos o @nombre'; field.setAttribute('aria-label','Mensaje');
-  file.type='file'; file.hidden=true; file.accept='image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,.docx,.xlsx';
-  send.className='primary'; send.type='submit';
-  const tools=el('div'), replyBar=el('p'), back=el('button','Atrás'), details=el('button','Info'), attach=el('button','Archivo'), emojiBar=el('div');
+  field.maxLength=4000; field.rows=1; field.placeholder='Mensaje'; field.setAttribute('aria-label','Mensaje');
+  file.type='file'; file.hidden=true; file.accept='image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,.docx,.xlsx,audio/*';
+  send.className='kc-send'; send.type='submit'; send.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-4.5 16-3.6-6.4z"/></svg>'; send.setAttribute('aria-label','Enviar mensaje');
+  const tools=el('div'), replyBar=el('p'), back=el('button','‹'), details=el('button','···'), attach=el('button','＋'), emojiBar=el('div');
+  const voiceBtn=el('button'), cameraBtn=el('button'), pill=el('div');
+  voiceBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  cameraBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>';
+  voiceBtn.type=cameraBtn.type='button'; voiceBtn.className='kc-mic'; cameraBtn.className='kc-camera'; pill.className='kc-pill';
+  voiceBtn.setAttribute('aria-label','Nota de voz'); cameraBtn.setAttribute('aria-label','Enviar foto');
+  attach.className='kc-attach'; attach.setAttribute('aria-label','Adjuntar archivo'); details.setAttribute('aria-label','Información y opciones del chat'); back.setAttribute('aria-label','Volver a conversaciones');
   tools.className='kc-tools'; replyBar.className='kc-reply'; replyBar.hidden=true; emojiBar.className='kc-emojis';
-  back.type=details.type=attach.type='button'; back.className='kc-back'; details.className='kc-back';
+  back.type=details.type=attach.type='button'; back.className='kc-back'; details.className='kc-details';
   for (const emoji of reactions) { const b=el('button', emoji); b.type='button'; b.dataset.emoji=emoji; emojiBar.append(b); }
   const head=el('header'), sideHead=el('header');
-  sideHead.append(el('strong','KELO Connect'), el('span','Comunicación interna'));
-  head.append(back, Object.assign(el('div'), {className:'kc-heading'}), details);
+  sideHead.className='kc-hero';
+  const heroCopy=el('div'); heroCopy.className='kc-hero-copy';
+  const company=el('button'); company.type='button'; company.className='kc-company';
+  const companyName=el('span','Kelo Diamonds'); company.append(companyName, el('span','⌄'));
+  company.setAttribute('aria-label','Empresa del chat de equipo');
+  company.onclick=()=>{ dialogTitle.textContent=companyName.textContent; dialogBody.replaceChildren(el('p','Comunicación interna de tu equipo en KELO Connect.')); dialogStatus.textContent=''; if(!dialog.open)dialog.showModal(); };
+  heroCopy.append(el('strong','KELO Connect'), company);
+  const heroArt=el('img'); heroArt.alt=''; heroArt.className='kc-hero-art'; heroArt.src=new URL('../../assets/hero-people.webp', import.meta.url).href;
+  sideHead.append(heroCopy, heroArt);
+  const stack=el('div'); stack.className='kc-stack'; stack.setAttribute('aria-hidden','true');
+  const voiceCallBtn=el('button'), videoCallBtn=el('button');
+  voiceCallBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>';
+  videoCallBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2.5"/><path d="m15 10.5 6-3.5v10l-6-3.5"/></svg>';
+  voiceCallBtn.type=videoCallBtn.type='button'; voiceCallBtn.className=videoCallBtn.className='kc-call-btn';
+  voiceCallBtn.setAttribute('aria-label','Llamada de voz'); videoCallBtn.setAttribute('aria-label','Videollamada');
+  voiceCallBtn.onclick=()=>startCall('voice').catch(error=>status(error.message));
+  videoCallBtn.onclick=()=>startCall('video').catch(error=>status(error.message));
+  head.append(back, stack, Object.assign(el('div'), {className:'kc-heading'}), voiceCallBtn, videoCallBtn, details);
   head.querySelector('.kc-heading').append(title, sub);
-  composer.append(replyBar, field, emojiBar, tools);
-  tools.append(attach, file, send);
+  pill.append(field, cameraBtn);
+  composer.append(replyBar, emojiBar, attach, pill, voiceBtn, send, file);
+  tools.append();
   thread.append(head, log, composer);
   info.append(el('h2','Información'));
-  const tabs=el('div'); tabs.className='kc-tabs'; let tab='general'; for(const [id,label] of [['general','General'],['dm','Privados'],['group','Mis grupos'],['community','Comunidad']]) { const b=el('button',label); b.type='button'; b.dataset.tab=id; b.onclick=()=>{tab=id; search.value=''; renderHome();}; tabs.append(b); } nav.append(sideHead, tabs, search, list);
+  const tabs=el('div'); tabs.className='kc-tabs'; let tab='general'; for(const [id,label] of [['general','General'],['dm','Privados'],['group','Mis grupos'],['community','Comunidad']]) { const b=el('button',label); b.type='button'; b.dataset.tab=id; b.onclick=()=>{tab=id; search.value=''; renderHome(); if(id==='general'){const general=home?.rooms.find(room=>room.kind==='channel'&&room.slug==='general'); if(general)openRoom(general.id).catch(error=>status(error.message)); else setMode('list');} else setMode('list');}; tabs.append(b); } const searchWrap=el('div'); searchWrap.className='kc-search'; searchWrap.append(el('span','⌕'), search);
+  nav.append(sideHead, tabs, searchWrap, list);
   shell.append(nav, thread, info); root.append(shell);
   const dialog=el('dialog'), dialogForm=el('form'), dialogTitle=el('h2'), dialogBody=el('div'), dialogStatus=el('p');
   dialogForm.append(dialogTitle, dialogBody, dialogStatus, el('button','Cerrar'));
@@ -51,6 +76,55 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   function setMode(next){ mode=next; shell.classList.toggle('show-list', next==='list'); shell.classList.toggle('show-info', next==='info'); shell.classList.toggle('show-thread', next==='thread'); }
   setMode(matchMedia('(max-width: 900px)').matches?'list':'thread');
   back.onclick=()=>setMode('list');
+  if(!document.querySelector('.kc-olive')){
+    const olive=el('img'); olive.alt=''; olive.className='kc-olive'; olive.src=new URL('../../assets/olive-branch.webp', import.meta.url).href;
+    document.querySelector('body>header')?.append(olive);
+    const headSearch=el('button','⌕'); headSearch.type='button'; headSearch.className='kc-head-search'; headSearch.setAttribute('aria-label','Buscar en Connect');
+    headSearch.onclick=()=>{ setMode('list'); search.focus(); };
+    document.querySelector('.kh-actions')?.prepend(headSearch);
+  }
+  // ---- Calls (WhatsApp style, Meet mesh underneath) ----
+  const seenCalls=new Set(JSON.parse(localStorage.getItem('kelo-connect-call-seen')||'[]'));
+  let callBaseline=false, ringing=null;
+  function markCallSeen(key){ seenCalls.add(key); try{localStorage.setItem('kelo-connect-call-seen',JSON.stringify([...seenCalls].slice(-60)));}catch{} }
+  async function joinCall(call){
+    if(!meet)throw Error('Las llamadas no están disponibles en esta versión');
+    if(meet.isLive()){status('Ya estás en una llamada');return;}
+    meet.open(meetCallUrl(meet.origin,{id:call.room,key:call.guest,role:'guest',kind:call.kind,name:home?.me?.name||'KELO',title:call.title}), meet.origin+'/m/'+call.room);
+  }
+  async function startCall(kind){
+    if(!current?.room){status('Abre una conversación para llamar');return;}
+    if(!meet)throw Error('Las llamadas no están disponibles en esta versión');
+    if(meet.isLive()){status('Ya estás en una llamada');return;}
+    const room=current.room;
+    status(kind==='voice'?'Creando llamada de voz…':'Creando videollamada…');
+    const token=await meet.token();
+    const response=await fetch(meet.origin+'/meet-api/create',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+    if(!response.ok)throw Error(response.status===403?'Tu cuenta todavía no puede crear llamadas. Pide acceso al propietario.':'No se pudo crear la llamada ('+response.status+')');
+    const created=await response.json();
+    const myName=home?.me?.name||'KELO';
+    await rpc('send',{room:room.id,body:callMessageBody({kind,room:created.id,guest:created.guest,host:myName,title:room.name}),client_id:crypto.randomUUID()});
+    meet.open(meetCallUrl(meet.origin,{id:created.id,key:created.host,role:'host',kind,name:myName,title:room.name,guest:created.guest}), meet.origin+(created.guestPath||''));
+    status(room.kind==='dm'?'Llamando…':'Llamada grupal creada · tu equipo puede unirse desde el chat');
+    await openRoom(room.id,{keep:true});
+  }
+  function maybeRing(call,message,roomKind,roomName,roomId){
+    const key=call.room+':'+message.id;
+    if(seenCalls.has(key)||ringing||meet?.isLive())return;
+    markCallSeen(key);
+    if(Date.now()-new Date(message.created_at).getTime()>90000)return;
+    ringing=showIncomingCall({call,roomKind,roomName,
+      onAccept:()=>{ringing=null;joinCall(call).catch(error=>status(error.message));},
+      onReject:async missed=>{ringing=null;if(!missed&&roomKind==='dm'&&roomId){try{await rpc('send',{room:roomId,body:'📞 Llamada rechazada',client_id:crypto.randomUUID()});}catch{}}}});
+  }
+  function scanCalls(messages,roomKind,roomName,roomId){
+    for(const message of messages||[]){
+      const call=parseCallMessage(message.body);
+      if(!call||sameId(message.author,home?.me?.id))continue;
+      if(!callBaseline){markCallSeen(call.room+':'+message.id);continue;}
+      maybeRing(call,message,roomKind,roomName,roomId);
+    }
+  }
   details.onclick=()=>setMode(mode==='info'?'thread':'info');
   function infoBack() {
     const backTo=el('button', selected?'Conversación':'Conversaciones');
@@ -231,10 +305,50 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       button(info, profile.blocked?'Desbloquear':'Bloquear', async()=>{ await rpc(profile.blocked?'unblock':'block',{user:profile.id}); await refresh(); await showProfile(user); });
     }
   }
+  function attachmentNode(file,row){
+    const mime=file.mime||'';
+    const load=async()=>{const blob=await download(file.path);const url=URL.createObjectURL(blob);blobs.set(url,url);return url;};
+    if(mime.startsWith('image/')){
+      const img=el('img');img.alt=file.name;img.className='kc-attach-img';
+      load().then(url=>{img.src=url;}).catch(()=>{img.alt='Foto no disponible';});
+      img.onclick=async()=>{const url=await load().catch(()=>null);if(url)window.open(url,'_blank','noopener');};
+      return img;
+    }
+    if(mime.startsWith('audio/')){
+      const box=el('div');box.className='kc-voice';
+      const play=el('button','▶');play.type='button';play.className='kc-voice-play';play.setAttribute('aria-label','Escuchar nota de voz');
+      const wave=el('span');wave.className='kc-wave';wave.setAttribute('aria-hidden','true');
+      for(const h of [6,12,18,9,15,20,11,16,8,13,18,10,14,7]){const bar=el('i');bar.style.height=h+'px';wave.append(bar);}
+      const dur=el('span','0:00');dur.className='kc-voice-dur';
+      let audio=null;
+      play.onclick=async()=>{
+        if(!audio){audio=new Audio(await load());audio.onloadedmetadata=()=>{if(isFinite(audio.duration))dur.textContent=Math.floor(audio.duration/60)+':'+String(Math.round(audio.duration%60)).padStart(2,'0');};audio.onended=()=>{play.textContent='▶';};}
+        if(audio.paused){await audio.play();play.textContent='⏸';}else{audio.pause();play.textContent='▶';}
+      };
+      box.append(play,wave,dur);return box;
+    }
+    const card=el('button');card.type='button';card.className='kc-file-card';
+    const icon=el('span',mime==='application/pdf'?'PDF':'📄');icon.className='kc-file-icon'+(mime==='application/pdf'?' pdf':'');
+    const copy=el('span');copy.className='kc-file-copy';
+    const size=file.bytes?Math.max(1,Math.round(file.bytes/1024))+' KB':'Archivo';
+    copy.append(el('strong',file.name),el('small',size));
+    const down=el('span','↓');down.className='kc-file-down';down.setAttribute('aria-hidden','true');
+    card.append(icon,copy,down);
+    card.setAttribute('aria-label','Descargar '+file.name);
+    card.onclick=async()=>{try{const url=await load();const anchor=el('a');anchor.href=url;anchor.download=file.name;anchor.click();}catch(error){status(error.message);}};
+    return card;
+  }
   function renderThread() {
     const room=current?.room; composer.hidden=!room;
     if (!room) { title.textContent='Selecciona una conversación'; sub.textContent='Canales, grupos y mensajes privados del equipo.'; log.replaceChildren(el('p','Elige una sala o solicita una conversación.')); info.replaceChildren(infoBack(), el('h2','Información'), el('p','Aquí verás miembros, lectura y permisos.')); return; }
-    title.textContent=room.name; sub.textContent=(room.kind==='channel'?'Canal':room.kind==='group'?'Grupo':'Conversación privada')+(room.muted?' · silenciado':'');
+    title.textContent=room.kind==='channel'&&room.slug==='general'?'Chat de empresa':room.name;
+    const online=(current.members||[]).filter(member=>member.presence==='online').length;
+    sub.replaceChildren();
+    if(room.kind==='dm'){const other=(current.members||[]).find(member=>!sameId(member.id,home?.me?.id));sub.textContent=presenceLabel(other?.presence)+(room.muted?' · silenciado':'');}
+    else{const dot=el('i');dot.className='kc-online-dot';sub.append(dot,document.createTextNode((online?online+' en línea':(current.members||[]).length+' miembros')+(room.muted?' · silenciado':'')));}
+    stack.replaceChildren(...(current.members||[]).slice(0,3).map(member=>avatarFor(member.id,member.name,member.avatar_path)));
+    voiceCallBtn.hidden=videoCallBtn.hidden=!meet;
+    scanCalls(current.messages,room.kind,room.name,room.id);
     const previousTop=log.scrollTop, nearBottom=log.scrollHeight-log.clientHeight-previousTop<100, changedRoom=!sameId(renderedRoom,room.id); const signature=JSON.stringify([room.id,current.messages,current.typing,current.members]); if(signature===renderedSignature)return; renderedSignature=signature; renderedRoom=room.id;
     log.replaceChildren();
     let lastDay='';
@@ -244,20 +358,33 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     for (const message of current.messages) {
       const day=new Date(message.created_at).toLocaleDateString('es-US');if(day!==lastDay){const divider=el('div',day===new Date().toLocaleDateString('es-US')?'Hoy':day);divider.className='kc-day';log.append(divider);lastDay=day;}
       const mine=sameId(message.author, home?.me.id);
+      if(message.kind==='system'||message.system){const sys=el('div','👤＋ '+message.body);sys.className='kc-system';log.append(sys);continue;}
       const row=el('article'); row.className='kc-msg'+(mine?' mine':'')+(message.deleted_at?' deleted':'');
       const meta=el('div'); meta.className='kc-meta';
       const author=el(mine?'strong':'button',message.name);
       if(!mine){author.type='button';author.className='kc-author';author.setAttribute('aria-label','Abrir perfil y chat privado con '+message.name);bindPerson(author,message.author,message.name);}
-      meta.append(author, el('time', new Date(message.created_at).toLocaleTimeString('es-US',{hour:'2-digit',minute:'2-digit'})+(message.edited_at?' · editado':'')));
-      row.append(meta);
-      if (message.reply) row.append(el('blockquote', message.reply.name+' · '+(message.reply.body||'Mensaje eliminado')));
-      row.append(el('p', message.deleted_at?'Mensaje eliminado':message.body));
-      for (const file of message.attachments||[]) {
-        const link=el('button', file.name); link.type='button';
-        link.onclick=async()=>{ const blob=await download(file.path); const url=URL.createObjectURL(blob); blobs.set(url,url); if (file.mime.startsWith('image/')) { const image=el('img'); image.alt=file.name; image.src=url; row.append(image); } else { const anchor=el('a', 'Descargar '+file.name); anchor.href=url; anchor.download=file.name; anchor.click(); } };
-        row.append(link);
+      meta.append(author);
+      const call=!message.deleted_at?parseCallMessage(message.body):null;
+      if(call){
+        row.classList.add('kc-call-card');
+        const icon=el('span',call.kind==='voice'?'📞':'📹'); icon.className='kc-call-icon';
+        const copy=el('div'); copy.className='kc-call-copy';
+        copy.append(el('strong',callLabel(call,room.kind)),el('small',(mine?'La creaste tú':call.host)+' · hasta 5 personas'));
+        const join=el('button','Unirse'); join.type='button'; join.className='kc-call-join';
+        if(Date.now()-new Date(message.created_at).getTime()>CALL_TTL_MS){join.textContent='Finalizada';join.disabled=true;}
+        join.onclick=()=>joinCall(call).catch(error=>status(error.message));
+        row.append(icon,copy,join);
+      } else {
+        if(!mine)row.append(meta);
+        if (message.reply) row.append(el('blockquote', message.reply.name+' · '+(message.reply.body||'Mensaje eliminado')));
+        if(message.body&&!(message.attachments?.length&&message.body===message.attachments[0].name))row.append(el('p', message.deleted_at?'Mensaje eliminado':message.body));
+        for (const file of message.attachments||[]) row.append(attachmentNode(file,row));
       }
-      if (message.reactions?.length) row.append(el('small', message.reactions.map(item=>item.emoji+' '+item.count).join('  ')));
+      if (message.reactions?.length) { const pill=el('span', message.reactions.map(item=>item.emoji+' '+item.count).join('  ')); pill.className='kc-reaction-pill'; row.append(pill); }
+      const foot=el('div'); foot.className='kc-foot';
+      foot.append(el('time', new Date(message.created_at).toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit',hour12:false})+(message.edited_at?' · editado':'')));
+      if(mine&&!message.deleted_at){const other=(current.members||[]).find(member=>!sameId(member.id,home?.me?.id));const read=room.kind==='dm'&&other&&Number(other.last_read_id)>=Number(message.id);const checks=el('span',read?'✓✓':'✓✓');checks.className='kc-checks'+(read?' read':'');checks.setAttribute('aria-label',read?'Leído':'Enviado');foot.append(checks);}
+      row.append(foot);
       if (!message.deleted_at) {
         const menu=el('details'); menu.className='kc-message-menu'; const toggle=el('summary','⋯'); toggle.setAttribute('aria-label','Acciones del mensaje'); menu.append(toggle); const bar=el('div'); bar.className='kc-msg-actions';
         for (const emoji of reactions) button(bar, emoji, async()=>{ await rpc('react',{message:message.id, emoji}); await openRoom(selected, {keep:true}); });
@@ -266,10 +393,6 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
         if (mine || ['owner','admin','moderator'].includes(room.role) || home?.me.admin) button(bar,'Eliminar', ()=>ask('Eliminar mensaje',[], 'Eliminar', async()=>{ await rpc('delete',{message:message.id}); await openRoom(selected,{keep:true}); }));
         if (['owner','admin','moderator'].includes(room.role)) button(bar, message.pinned?'Desfijar':'Fijar', async()=>{ await rpc('pin',{message:message.id, pinned:!message.pinned}); await openRoom(selected,{keep:true}); });
         menu.append(bar); row.append(menu);
-      }
-      if (room.kind==='dm' && mine) {
-        const other=current.members.find(member=>!sameId(member.id, home.me.id));
-        if (other && Number(other.last_read_id)>=Number(message.id)) row.append(el('small','Leído'));
       }
       if(!mine&&room.kind!=='dm'){const member=current.members.find(m=>sameId(m.id,message.author));const person=home?.people?.find(p=>sameId(p.id,message.author));const wrap=el('div');wrap.className='kc-message-line';wrap.append(avatarFor(message.author,message.name,message.avatar_path||member?.avatar_path||person?.avatar_path),row);log.append(wrap);}else log.append(row);
     }
@@ -317,7 +440,9 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
   }
   async function refresh() {
     if(refreshing)return; refreshing=true; const version=epoch;
-    try { const next=await rpc('home',{q:''}); if(version!==epoch)return; home=next; renderHome(); if(selected)await openRoom(selected,{keep:true,version}); } finally { refreshing=false; }
+    try { const next=await rpc('home',{q:''}); if(version!==epoch)return; home=next; renderHome();
+      if(callBaseline)for(const room of home.rooms||[]){const call=parseCallMessage(room.last_body);const at=room.last_at||room.last_message_at||room.updated_at;if(call&&at&&!sameId(room.id,selected)&&!sameId(room.last_author||room.last_sender,home?.me?.id))maybeRing(call,{id:'home-'+room.id+'-'+at,created_at:at},room.kind,room.name,room.id);}
+      if(selected)await openRoom(selected,{keep:true,version}); } finally { refreshing=false; }
   }
   async function openRoom(id, options={}) {
     selected=id; if (!options.keep) { reply=null; editing=null; replyBar.hidden=true; field.value=''; }
@@ -329,8 +454,31 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
     renderHome(); renderThread(); if (!options.keep) setMode('thread');
   }
   search.oninput=renderHome;
-  attach.onclick=()=>file.click();
-  file.onchange=async()=>{ const raw=file.files?.[0]||null; pendingFile=raw&&raw.type.startsWith('image/')&&raw.type!=='image/gif'?await preparePhoto(raw):raw; replyBar.hidden=false; replyBar.textContent=pendingFile?'Archivo listo · '+pendingFile.name:''; };
+  attach.onclick=()=>{file.accept='image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,.docx,.xlsx,audio/*';file.removeAttribute('capture');file.click();};
+  cameraBtn.onclick=()=>{file.accept='image/*';file.setAttribute('capture','environment');file.click();};
+  const syncComposer=()=>{const has=!!field.value.trim()||!!pendingFile;send.hidden=!has;voiceBtn.hidden=has;};
+  field.addEventListener('input',syncComposer);syncComposer();
+  let recorder=null,recChunks=[];
+  voiceBtn.onclick=async()=>{
+    if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      recChunks=[];recorder=new MediaRecorder(stream);
+      recorder.ondataavailable=event=>{if(event.data.size)recChunks.push(event.data);};
+      recorder.onstop=async()=>{
+        stream.getTracks().forEach(track=>track.stop());
+        voiceBtn.classList.remove('recording');voiceBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+        const blob=new Blob(recChunks,{type:recorder.mimeType||'audio/webm'});
+        if(blob.size<800){status('Nota de voz demasiado corta');return;}
+        pendingFile=new File([blob],'nota-de-voz.webm',{type:blob.type});
+        replyBar.hidden=false;replyBar.textContent='Nota de voz lista · toca enviar';
+        syncComposer();composer.requestSubmit();
+      };
+      recorder.start();voiceBtn.classList.add('recording');voiceBtn.textContent='⏹';
+      status('Grabando nota de voz… toca ⏹ para enviarla');
+    }catch{status('No diste permiso de micrófono. Actívalo para mandar notas de voz.');}
+  };
+  file.onchange=async()=>{ const raw=file.files?.[0]||null; pendingFile=raw&&raw.type.startsWith('image/')&&raw.type!=='image/gif'?await preparePhoto(raw):raw; replyBar.hidden=false; replyBar.textContent=pendingFile?'Archivo listo · '+pendingFile.name:''; syncComposer(); };
   emojiBar.onclick=event=>{ if (event.target.dataset.emoji) field.value+=event.target.dataset.emoji; field.focus(); };
   field.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&matchMedia('(pointer:fine)').matches){event.preventDefault();if(!send.disabled)composer.requestSubmit();}});
   field.addEventListener('input', ()=>{
@@ -357,11 +505,14 @@ export function connectWorkspace({rpc, upload, download, status, live}) {
       }
       if(sameId(selected,roomAtSend)){if(!optimistic)field.value=''; pendingFile=null; file.value=''; reply=null; replyBar.hidden=true; await openRoom(roomAtSend,{keep:true});}
     } catch(error) { if(optimistic&&sameId(selected,roomAtSend)){pending?.remove();if(!field.value)field.value=text;} status(error.message); }
-    finally { pending?.remove(); send.disabled=false; }
+    finally { pending?.remove(); send.disabled=false; syncComposer(); }
   };
   async function open() {
     await rpc('presence',{state:document.hidden?'away':'online'}).catch(error=>status(error.message));
     await refresh();
+    callBaseline=true;
+    if(home?.me?.company)companyName.textContent=home.me.company;
+    if(!selected){const general=home?.rooms.find(room=>room.kind==='channel'&&room.slug==='general');if(general)await openRoom(general.id).catch(error=>status(error.message));}
     if (!socket && live && !root.hidden && home) socket=live(()=>{
       if (!root.hidden && !document.hidden) refresh().catch(error=>status(error.message));
     });

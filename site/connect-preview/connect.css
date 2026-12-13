@@ -140,3 +140,192 @@
 #connectView .kc-meta .kc-author{background:transparent;border:0;padding:4px 0;min-height:28px;color:#008069;font-weight:700;text-align:left;cursor:pointer;overflow-wrap:anywhere}#connectView .kc-meta .kc-author:hover{text-decoration:underline}#connectView .kc-meta .kc-author:focus-visible{outline:2px solid #008069;outline-offset:2px}
 
 #connectView .kc-message-line{display:flex;align-items:flex-start;gap:7px;min-width:0}#connectView .kc-message-avatar{width:34px;height:34px;min-height:34px;flex:0 0 34px;padding:0;overflow:hidden;border:0;border-radius:8px;background:#dfe5e7;color:#54656f;font-weight:700;display:grid;place-items:center}#connectView .kc-message-avatar img{width:100%;height:100%;object-fit:cover}#connectView .kc-message-line .kc-msg{min-width:0;max-width:calc(85% - 41px)}#connectView .kc-msg p{line-height:1.42}#connectView .kc-log{scrollbar-width:thin}#connectView .kc-actions button{color:#008069;background:#fff;border-color:#e9edef}
+
+/* ===== KELO Connect overdrive 2026-12-13: igual a la referencia del fundador =====
+   Crema marmol + olivo, hero marino, burbujas blancas/marino, compositor y
+   dock con Equipo en pastilla beige. Solo aplica con Connect abierto. */
+body:has(#connectView:not([hidden])){background:#faf3e9}
+body:has(#connectView:not([hidden])) main{padding:10px 14px 96px;max-width:1320px}
+body:has(#connectView:not([hidden]))>header{background:linear-gradient(180deg,#fdf8f1,#faf3e9);border-bottom:0;box-shadow:none;overflow:visible}
+body:has(#connectView:not([hidden]))>header .brand{color:#0a2547;font:800 25px/1 'DM Sans',system-ui,sans-serif;letter-spacing:.14em}
+body:has(#connectView:not([hidden]))>header .brand span{display:none}
+body:has(#connectView:not([hidden]))>header .brand::before{content:"";display:inline-block;width:19px;height:19px;margin-right:9px;border:3px solid #c08a4a;box-shadow:inset 0 0 0 2.5px #faf3e9,inset 0 0 0 5px #c08a4a;vertical-align:-2px}
+body:has(#connectView:not([hidden])) .kh-avatar{background:linear-gradient(145deg,#d9a45b,#b97f3e)!important;color:#fff!important}
+body:has(#connectView:not([hidden])) .kh-bell{color:#0a2547}
+body:has(#connectView:not([hidden])) #ibGuide{display:none}
+.kc-olive,.kc-head-search{display:none}
+body:has(#connectView:not([hidden])) .kc-olive{display:block;position:absolute;z-index:0;top:-8px;right:122px;width:150px;max-width:40vw;pointer-events:none;opacity:.95}
+body:has(#connectView:not([hidden])) .kc-head-search{display:grid;place-items:center;width:34px;height:34px;min-height:0;padding:0;border:0;background:none;color:#0a2547;font-size:24px;margin-right:6px}
+body:has(#connectView:not([hidden])) nav.bos-dock{background:linear-gradient(180deg,rgba(253,248,241,.94),rgba(250,243,233,.97));border-top:1px solid #e8dcc8}
+body:has(#connectView:not([hidden])) nav.bos-dock .knw-lens{background:#f3e2c8;box-shadow:inset 0 0 0 1px #e8d3ae}
+body:has(#connectView:not([hidden])) nav.bos-dock .knw-item{color:#5a5148}
+body:has(#connectView:not([hidden])) nav.bos-dock .knw-item[aria-current=page]{color:#0a2547}
+
+#connectView{color:#17233b;font-family:'DM Sans',system-ui,-apple-system,sans-serif}
+#connectView .kc{background:transparent;border:0;box-shadow:none;border-radius:0;height:calc(100dvh - 168px);min-height:420px;gap:14px}
+#connectView .kc-nav,#connectView .kc-info{background:transparent;border:0;padding:0;overflow:visible}
+#connectView .kc-nav header.kc-hero{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;background:linear-gradient(120deg,#0d2c52,#0a2547 55%,#081c38);border-radius:16px;padding:16px 18px;min-height:108px;overflow:hidden;box-shadow:0 14px 30px #0a254733}
+#connectView .kc-hero-copy{position:relative;z-index:1}
+#connectView .kc-hero-copy::before{content:"";display:block;width:44px;height:3px;border-radius:2px;background:#d9a45b;margin-bottom:8px}
+#connectView .kc-nav header.kc-hero strong{display:block;font:600 31px/1.08 Georgia,'Times New Roman',serif;color:#fff;letter-spacing:.01em}
+#connectView .kc-nav header.kc-hero .kc-company{display:flex;gap:8px;align-items:center;background:none;border:0;color:#e9eef5;font-size:17px;padding:4px 0;min-height:0}
+#connectView .kc-hero-art{position:absolute;right:2px;bottom:0;height:104px;width:auto;mix-blend-mode:lighten;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 16%);mask-image:linear-gradient(to right,transparent,#000 16%)}
+#connectView .kc-tabs{display:flex;gap:8px;background:transparent;padding:0;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none}
+#connectView .kc-tabs button{flex:1 1 auto;padding:9px 7px;white-space:nowrap;border-radius:99px;background:#f6ecdd;color:#17233b;font-weight:650;font-size:13.5px;border:0;min-height:40px}
+#connectView .kc-tabs button[aria-pressed=true]{background:#0a2547;color:#fff;box-shadow:0 8px 18px #0a254740}
+#connectView .kc-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eadfcd;border-radius:14px;padding:0 14px;margin:10px 0}
+#connectView .kc-search span{color:#9a8a72;font-size:19px}
+#connectView .kc-search input{border:0;background:transparent;padding:12px 0;width:100%;color:#17233b}
+#connectView .kc-search input:focus{outline:none}
+#connectView .kc-list{gap:2px}
+#connectView .kc-list>button{background:transparent;border:0;border-bottom:1px solid #eee0cb;border-radius:0;color:#17233b}
+#connectView .kc-list>button.active{background:#f6ecdd}
+#connectView .kc-room-avatar{background:#e7dcc8;color:#8a6a3b}
+#connectView .kc-list em{background:#25d366;color:#fff}
+#connectView .kc-list h3{color:#8a6a3b}
+#connectView .kc-request,#connectView .kc-member{background:#fff;border:1px solid #eadfcd;color:#17233b;border-radius:14px}
+#connectView .kc-actions button{background:#0a2547;color:#fff;border:0;border-radius:99px;padding:10px 16px;font-weight:650}
+#connectView .kc-thread{background:transparent}
+#connectView .kc-thread header{background:transparent;border-bottom:1px solid #eee0cb;padding:7px 2px;position:static;gap:4px}
+#connectView .kc-stack{display:flex;flex:0 0 auto}
+#connectView .kc-stack .kc-message-avatar{width:34px;height:34px;flex-basis:34px;min-height:34px;font-size:13px;border-radius:50%;border:2px solid #faf3e9;margin-left:-10px;background:#e7dcc8;color:#8a6a3b}
+#connectView .kc-stack .kc-message-avatar:first-child{margin-left:0}
+#connectView .kc-thread h2{font:750 16.5px/1.15 'DM Sans',system-ui,sans-serif;color:#101828;margin:0}
+#connectView .kc-heading{display:grid;gap:2px;flex:1;min-width:0}
+#connectView .kc-sub{margin:0}
+#connectView .kc-sub{color:#5a6577;font-size:13.5px;display:flex;align-items:center;gap:6px}
+#connectView .kc-online-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block}
+#connectView .kc-call-btn,#connectView .kc-details,#connectView .kc-thread header .kc-back{background:none;border:0;color:#0a2547;font-size:19px;min-height:36px;min-width:32px;padding:5px;border-radius:50%;display:grid;place-items:center}
+#connectView .kc-call-btn svg,#connectView .kc-mic svg,#connectView .kc-send svg,#connectView .kc-camera svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#connectView .kc-mic svg,#connectView .kc-send svg{width:24px;height:24px}
+#connectView .kc-call-btn:hover{background:#f3e2c8}
+#connectView .kc-log{background:transparent;background-image:none;padding:10px 2px;gap:9px;scrollbar-width:none}
+#connectView .kc-log::-webkit-scrollbar{display:none}
+#connectView .kc-day{align-self:center;background:#f3e2c8;color:#4a3f30;border-radius:99px;padding:5px 18px;font-size:13.5px;font-weight:600}
+#connectView .kc-system{align-self:center;color:#5a6577;font-size:13.5px;padding:2px 0}
+#connectView .kc-msg{background:#fff;color:#101828;border:0;border-radius:4px 18px 18px 18px;box-shadow:0 2px 8px #7a5c2e14;padding:8px 13px 6px;max-width:min(78%,560px);position:relative}
+#connectView .kc-msg.mine{background:linear-gradient(135deg,#0d2c52,#0a2547);color:#fff;border-radius:18px 4px 18px 18px}
+#connectView .kc-msg.mine p{color:#fff}
+#connectView .kc-meta .kc-author{color:#23401f;font-weight:750;font-size:15px;padding:0;min-height:0}
+#connectView .kc-msg p{color:#101828;font-size:15.5px;line-height:1.38;margin:2px 0}
+#connectView .kc-foot{display:flex;justify-content:flex-end;gap:5px;align-items:center;font-size:11.5px;color:#8a94a6;margin-top:2px}
+#connectView .kc-msg.mine .kc-foot{color:#c9d6e8}
+#connectView .kc-checks{letter-spacing:-3px;font-weight:700}
+#connectView .kc-checks.read{color:#53bdeb}
+#connectView .kc-reaction-pill{position:absolute;right:10px;bottom:-13px;background:#fff;border-radius:99px;padding:2px 9px;font-size:12.5px;box-shadow:0 3px 10px #7a5c2e26;color:#101828}
+#connectView .kc-message-avatar{border-radius:50%;background:#e7dcc8;color:#8a6a3b}
+#connectView .kc-message-line .kc-msg{max-width:calc(84% - 41px)}
+#connectView .kc-file-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#ffffff14;border:1px solid #ffffff38;border-radius:14px;padding:10px 12px;color:inherit;margin-top:8px}
+#connectView .kc-msg:not(.mine) .kc-file-card{background:#faf3e9;border-color:#eadfcd;color:#101828}
+#connectView .kc-file-icon{display:grid;place-items:center;width:40px;height:46px;border-radius:7px;background:#fff;color:#5a6577;font-size:17px;flex:0 0 auto}
+#connectView .kc-file-icon.pdf{color:#d92d20;font:800 11px 'DM Sans',sans-serif;border:1px solid #f0d9d6}
+#connectView .kc-file-copy{display:grid;gap:2px;flex:1;min-width:0}
+#connectView .kc-file-copy strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#connectView .kc-file-copy small{color:inherit;opacity:.72}
+#connectView .kc-file-down{display:grid;place-items:center;width:36px;height:36px;border:1.6px solid currentColor;border-radius:50%;font-size:17px;flex:0 0 auto}
+#connectView .kc-attach-img{border-radius:12px;max-width:100%;margin-top:6px;cursor:pointer}
+#connectView .kc-voice{display:flex;align-items:center;gap:10px;padding:4px 0}
+#connectView .kc-voice-play{width:36px;height:36px;min-height:36px;border-radius:50%;border:0;background:#0a2547;color:#fff;font-size:13px;padding:0;flex:0 0 auto}
+#connectView .kc-msg.mine .kc-voice-play{background:#fff;color:#0a2547}
+#connectView .kc-wave{display:flex;align-items:center;gap:2.5px}
+#connectView .kc-wave i{display:block;width:3px;border-radius:2px;background:#7d8aa0}
+#connectView .kc-msg.mine .kc-wave i{background:#c9d6e8}
+#connectView .kc-voice-dur{font-size:13px;color:#5a6577}
+#connectView .kc-msg.mine .kc-voice-dur{color:#c9d6e8}
+#connectView .kc-call-card{display:flex;align-items:center;gap:12px;min-width:min(300px,80vw)}
+#connectView .kc-call-icon{font-size:24px}
+#connectView .kc-call-copy{display:grid;gap:1px;flex:1}
+#connectView .kc-call-copy small{color:inherit;opacity:.75}
+#connectView .kc-call-join{background:#22c55e;color:#fff;border:0;border-radius:99px;padding:9px 18px;font-weight:750;min-height:40px}
+#connectView .kc-call-join:disabled{background:#9aa7ba}
+#connectView .kc-thread form{display:flex;align-items:center;gap:8px;background:transparent;border:0;padding:10px 0 2px}
+#connectView .kc-thread form[hidden]{display:none}
+#connectView .kc-reply,#connectView .kc-emojis{flex-basis:100%}
+#connectView .kc-thread form{flex-wrap:wrap}
+#connectView .kc-pill{flex:1;display:flex;align-items:center;background:#fff;border:1px solid #eadfcd;border-radius:99px;padding:2px 6px 2px 18px;min-width:0;box-shadow:0 2px 8px #7a5c2e10}
+#connectView .kc-thread textarea{border:0;background:transparent;min-height:42px;max-height:110px;padding:10px 0;font-size:16px;color:#101828;resize:none;flex:1;min-width:0}
+#connectView .kc-thread textarea:focus{outline:none}
+#connectView .kc-camera{background:none;border:0;color:#0a2547;font-size:20px;min-height:40px;padding:6px}
+#connectView #connectView .kc-tools{display:none}
+#connectView .kc-attach{background:none;border:0;color:#101828;font-size:27px;min-height:44px;padding:2px 4px}
+#connectView .kc-mic,#connectView .kc-send{width:50px;height:50px;min-height:50px;border-radius:50%;border:0;background:#0a2547;color:#fff;font-size:20px;padding:0;flex:0 0 auto;box-shadow:0 10px 22px #0a25473d}
+#connectView .kc-mic.recording{background:#d92d20;animation:kc-pulse 1s infinite}
+@keyframes kc-pulse{50%{transform:scale(1.08)}}
+#connectView .kc-emojis{display:none}
+#connectView .kc-reply{background:#f3e2c8;color:#4a3f30;border-radius:12px;padding:8px 12px}
+#connectView .kc-info{background:#fff;border:1px solid #eadfcd;border-radius:16px;padding:16px}
+#connectView .kc-info h2,#connectView .kc-info h3{color:#0a2547}
+#connectView .kc-info button{background:#faf3e9;border:1px solid #eadfcd;color:#17233b;border-radius:12px}
+#connectView dialog{background:#fffdf9;color:#17233b;border:1px solid #eadfcd;border-radius:18px}
+#connectView dialog label{color:#5a5148}
+#connectView dialog input,#connectView dialog select{background:#fff;color:#17233b;border:1px solid #eadfcd}
+#connectView .kc-pins{background:#f3e2c8;color:#4a3f30}
+#connectView .kc-msg blockquote{background:#faf3e9;color:#5a6577;border-left-color:#d9a45b}
+#connectView .kc-msg.mine blockquote{background:#ffffff1c;color:#e9eef5}
+#connectView .kc-message-menu summary{color:#9aa7ba;opacity:0}
+#connectView .kc-msg:hover .kc-message-menu summary,#connectView .kc-message-menu[open] summary{opacity:.7}
+#connectView .kc-msg-actions{background:#fff;border:1px solid #eadfcd}
+#connectView .kc-msg-actions button{color:#0a2547}
+#connectView .kc-log>p{color:#5a6577}
+#connectView .kc-profile{color:#17233b}
+#connectView .kc-avatar{background:#f3e2c8;color:#8a6a3b;border-color:#d9a45b}
+
+.kc-call-incoming{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#0d2c52,#071a33);color:#fff;text-align:center;padding:32px;font-family:'DM Sans',system-ui,sans-serif}
+.kc-call-avatar{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#d9a45b,#b97f3e);font-size:40px;font-weight:800;box-shadow:0 18px 44px #0007;animation:kc-pulse 1.6s infinite}
+.kc-call-kicker{letter-spacing:.22em;text-transform:uppercase;color:#d9a45b;font-size:12px;margin:14px 0 0}
+.kc-call-incoming h2{font:700 34px/1.1 'DM Sans',system-ui,sans-serif;margin:0;color:#fff}
+.kc-call-sub{color:#c9d6e8;margin:0}
+.kc-call-actions{display:flex;gap:64px;margin-top:56px}
+.kc-call-actions button{display:grid;justify-items:center;gap:9px;background:none;border:0;color:#fff;font-size:14px}
+.kc-call-actions button span{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;font-size:27px;box-shadow:0 14px 30px #0008}
+.kc-call-accept span{background:#22c55e;animation:kc-pulse 1.2s infinite}
+.kc-call-reject span{background:#e5484d}
+
+@media(max-width:900px){
+  body:has(#connectView:not([hidden])) main{padding:6px 14px 92px}
+  body:has(#connectView:not([hidden])) .kc-olive{right:134px;width:116px;top:-10px}
+  #connectView .kc{display:flex;flex-direction:column;height:calc(100dvh - 148px);min-height:0;gap:0}
+  #connectView .kc-nav,#connectView .kc-thread,#connectView .kc-info{display:none;width:100%}
+  #connectView .kc.show-list .kc-nav{display:flex;flex-direction:column;min-height:0}
+  #connectView .kc.show-thread .kc-nav{display:flex;flex-direction:column;flex:0 0 auto}
+  #connectView .kc.show-thread .kc-search,#connectView .kc.show-thread .kc-list{display:none}
+  #connectView .kc.show-thread .kc-thread{display:flex;flex:1;min-height:0}
+  #connectView .kc.show-info .kc-info{display:block;overflow:auto}
+  #connectView .kc.show-info .kc-nav,#connectView .kc.show-info .kc-thread{display:none}
+  #connectView .kc-nav header.kc-hero{min-height:88px;padding:10px 16px}
+  #connectView .kc-nav header.kc-hero strong{font-size:27px}
+  #connectView .kc-hero-art{height:84px}
+  #connectView .kc-nav header.kc-hero .kc-company{font-size:15.5px}
+  #connectView .kc-tabs{margin:12px 0 2px}
+  #connectView .kc-tabs button{font-size:13.5px;padding:9px 11px}
+  #connectView .kc-thread header .kc-back{display:none}
+  #connectView .kc-msg{max-width:84%}
+  #connectView .kc-message-line .kc-msg{max-width:calc(88% - 41px)}
+  #connectView .kc-list{overflow:auto;min-height:0}
+}
+@media(min-width:901px){
+  #connectView .kc-nav{overflow:auto;padding-right:2px}
+  #connectView .kc-thread{background:#fffdf9;border:1px solid #eadfcd;border-radius:18px;padding:4px 16px 12px}
+}
+
+#connectView .kc-nav header.kc-hero .kc-company span{color:#e9eef5}
+body:has(#connectView:not([hidden]))>header .kh-actions,body:has(#connectView:not([hidden]))>header .brand{position:relative;z-index:2}
+
+@media(max-width:900px){
+  #connectView .kc-nav header.kc-hero{min-height:84px}
+  #connectView .kc-tabs{margin:10px 0 0}
+  #connectView .kc-tabs button{min-height:37px}
+  #connectView .kc-log{gap:7px;padding:8px 2px}
+  #connectView .kc-msg p{line-height:1.3}
+  #connectView .kc-day{padding:3px 16px}
+  #connectView .kc-file-card{padding:8px 10px;margin-top:6px}
+  #connectView .kc-mic,#connectView .kc-send{width:47px;height:47px;min-height:47px}
+  #connectView .kc-thread form{padding:7px 0 0}
+}
+@media(min-width:901px){
+  #connectView .kc-thread header .kc-back{display:none}
+  #connectView .kc-tabs button{font-size:12.5px;padding:8px 5px}
+  #connectView .kc-nav header.kc-hero strong{font-size:26px}
+  #connectView .kc-info button{width:100%;box-sizing:border-box}
+  #connectView .kc-member button{white-space:normal}
+}

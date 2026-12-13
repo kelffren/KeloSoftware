@@ -47,6 +47,8 @@ export function mountMeet(app,adminKey){
   // Layout sync (class mode, teacher, stage): only the host may direct the
   // room's stage; guests apply it. Broadcast to every other participant.
   if(type==='layout'){if(q.meet.role!=='host')return s.sendStatus(403);if(JSON.stringify(data??null).length>2000)return s.sendStatus(400);for(const [id,p] of r.mesh)if(id!==from&&p.queue.length<256)p.queue.push({id:++p.seq,from,role:'host',type,data});return s.json({ok:true});}
+  // Participant display name for Connect calls: broadcast to the room.
+  if(type==='hello'){const name=String(data?.name||'').slice(0,60);if(!name)return s.sendStatus(400);for(const [id,p] of r.mesh)if(id!==from&&p.queue.length<256)p.queue.push({id:++p.seq,from,type,data:{name}});return s.json({ok:true});}
   if(type==='guardian'){const v=data||{};q.meet.peer.guardian={visible:v.visible===true,saveData:v.saveData===true,cap:Math.max(0,Math.min(750000,Number(v.cap)||0)),at:Date.now()};return s.json({ok:true});}
   const target=r.mesh.get(to);if(!target||to===from||!['offer','answer','ice'].includes(type)||JSON.stringify(data??null).length>32000)return s.sendStatus(400);
   if(target.queue.length>=256)return s.sendStatus(429);

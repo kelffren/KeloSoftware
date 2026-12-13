@@ -1,0 +1,48 @@
+{
+  "task": "20261213-muse-connect-overdrive-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/connect-overdrive-01",
+  "base": "92046af7dc89673f9d19787139bf7c9f808b705b",
+  "summary": "Connect igual a la referencia 390px + videollamada/voz WhatsApp 1:1 y grupal (mesh 5) con entrante Aceptar/Rechazar; servidor permite crear sala a miembros Connect",
+  "paths": [
+    "site/connect-preview/connect.css",
+    "site/connect-preview/modules/connect/index.js",
+    "site/connect-preview/modules/connect/calls.js",
+    "site/connect-preview/assets/olive-branch.webp",
+    "site/connect-preview/assets/hero-people.webp",
+    "site/app.js",
+    "site/index.html",
+    "public/meet-mesh.html",
+    "meet.mjs",
+    "server.mjs",
+    "tests/connect-calls.test.mjs",
+    "docs/PROJECT_MEMORY.md"
+  ],
+  "changes": [
+    "Rediseño Connect crema/olivo/hero marino/burbujas/PDF/voz/compositor/dock beige",
+    "Llamadas 1:1 y grupales con invitación en chat, entrante, controles completos, PiP y rejilla",
+    "meet-api/create para miembros Connect con límite; mesh hello de nombres"
+  ],
+  "undone": [],
+  "tests": [
+    "node tests/connect-calls.test.mjs PASS",
+    "node tests/meet-join.test.mjs PASS",
+    "QA navegador 390x844 captura lado a lado PASS",
+    "QA funcional 3 paginas camara falsa PASS (tabs/enviar/entrante/grupal 3/controles/colgar/voz)"
+  ],
+  "blockers": [
+    "Sin push real: entrante solo con app abierta",
+    "ICE remoto no fluye en sandbox (checking); probar media real entre dos telefonos",
+    "Render puede exigir deploy manual del fundador para server.mjs/meet.mjs/meet-mesh.html"
+  ],
+  "related": [
+    "20261210-muse-meet-global-rooms-ui/0002"
+  ],
+  "next": "PR a main, verificar Pages en vivo, fundador prueba en iPhone y deploy Render si hace falta",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-13T06:45:00.000Z",
+  "previous": "20261213-muse-connect-overdrive-01/0001"
+}

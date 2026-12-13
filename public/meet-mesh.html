@@ -39,6 +39,28 @@ body.mini .tile-label,body.mini .teach-btn{display:none}
 .kelo-note{font-size:11px;color:#8fa6bb;margin:8px 0 0;line-height:1.4}
 body.mini .kelo-interp,body.mini #keloSubs{display:none}
 body.mini .kelo-badge{display:none}
+/* KELO Connect call mode: WhatsApp-style voice/video call */
+body.call{margin:0;overflow:hidden;background:linear-gradient(180deg,#0d2c52,#071a33);overflow:hidden}
+body.call h1,body.call #notice,body.call #layoutHint,body.call .kelo-interp,body.call #classBtn{display:none}
+body.call #grid{position:fixed;inset:0;height:100dvh;min-height:0;border-radius:0;background:transparent}
+body.call .tile video{border-radius:0;background:#0a2547}
+body.call .tile{padding:2px}
+#callHead{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(14px + env(safe-area-inset-top)) 18px 26px;background:linear-gradient(180deg,#071a33d9,transparent);text-align:center;pointer-events:none}
+#callHead h2{margin:0;font:700 21px system-ui;color:#fff}
+#callHead p{margin:3px 0 0;color:#c9d6e8;font-size:13.5px}
+#callBar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:14px;padding:18px 12px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#071a33e6,transparent)}
+#callBar button{width:56px;height:56px;margin:0;padding:0;border-radius:50%;background:#ffffff2b;color:#fff;font-size:23px;display:grid;place-items:center;backdrop-filter:blur(8px)}
+#callBar button.off{background:#fff;color:#0a2547}
+#callBar #callEnd{background:#e5484d;width:64px;height:56px;border-radius:30px}
+#callBar button small{display:none}
+body.call #join{position:fixed;left:50%;top:58%;transform:translateX(-50%);z-index:30;background:#22c55e;font-weight:700;padding:16px 28px}
+body.call #leave,body.call #status{display:none}
+.tile-avatar{position:absolute;inset:0;display:none;place-items:center;background:linear-gradient(160deg,#123a68,#0a2547);color:#f3e2c8;font:800 54px system-ui;border-radius:14px}
+.tile.no-video .tile-avatar{display:grid}
+body.call .tile-avatar{border-radius:0}
+body.mini #callHead,body.mini #callBar{display:none}
+body.call .kelo-badge{display:none}
+body.call .tile-label{bottom:112px}
 </style><h1>KELO Meet · Grupo</h1><p id="notice">Al unirte, aceptas colaborar con tu ancho de banda para conectar directamente con los participantes de esta reunión. Esta versión no retransmite vídeo de terceros.</p><button id="join">Unirme a la videollamada</button><button id="leave" disabled>Salir</button><button id="classBtn" hidden aria-pressed="false">🎓 Modo clase</button><p id="layoutHint" style="color:#9fb4c8;font-size:13px;margin:4px 8px">Toca una cámara para verla en grande · en 1:1 arrastra tu ventanita</p><p id="status" role="status"></p><div id="grid"></div>
 <div class="kelo-interp" id="keloInterp">
 <button id="interpToggle" class="kelo-central" type="button" data-audio="natural" aria-pressed="false" aria-label="Intérprete: cambiar entre voz natural y voz traducida">🎙️ VOZ NATURAL</button>
@@ -66,7 +88,9 @@ import {ModeStateMachine,SubtitleQueue,BadgeStore,AssistedCard,SeqCounter,ENGINE
 
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.hash.slice(1)),room=params.get('id'),key=params.get('key'),peers=new Map();let me,session,stream,cursor=0,closed=false,timer,stopGuardian;
 const base='/meet-api/'+encodeURIComponent(room)+'/mesh';
-const parentOrigin='https://kelffren.github.io';
+const callMode=params.get('call')==='1',audioOnly=params.get('audio')==='1',myName=(params.get('name')||'KELO').slice(0,60),callTitle=(params.get('title')||'KELO Connect').slice(0,80);
+const peerNames=new Map();window.__keloPeers=peers;let callStartedAt=0,callTimerInt=null,facing='user',speakerOn=true;
+const parentOrigin=/^(https:\/\/kelffren\.github\.io|http:\/\/localhost(:\d+)?)$/.test(params.get('parent')||'')?params.get('parent'):'https://kelffren.github.io';
 if(window.parent!==window)document.body.classList.add('embedded');
 async function api(path='',body){const r=await fetch(base+path,{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json',...(me?{'X-Meet-Participant':me,'X-Meet-Session':session}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{})});if(!r.ok){const e=Error('Conexión: '+r.status);e.status=r.status;throw e}return r.json();}
 function video(id,s,muted=false){const t=ensureTile(id);t.video.muted=muted;t.video.srcObject=s;t.video.play().catch(()=>{});watchAudio(id,s);layout()}
@@ -76,8 +100,8 @@ function report(){if(parent===window)return;const connected=[...peers.values()].
 function setTrack(kind,enabled){const track=stream?.getTracks().find(t=>t.kind===kind);if(track&&typeof enabled==='boolean')track.enabled=enabled;report()}
 async function iceServers(){const u=String(Math.floor(Date.now()/1000)+86400);let credential='';try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode('openrelayprojectsecret'),{name:'HMAC',hash:'SHA-1'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(u));credential=btoa(String.fromCharCode(...new Uint8Array(sig)))}catch{}const turn=credential?[{urls:'turn:staticauth.openrelay.metered.ca:80',username:u,credential},{urls:'turn:staticauth.openrelay.metered.ca:443',username:u,credential},{urls:'turn:staticauth.openrelay.metered.ca:443?transport=tcp',username:u,credential}]:[];return[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},...turn]}
 async function peer(id){if(peers.has(id))return peers.get(id);const pc=new RTCPeerConnection({iceServers:await iceServers()}),p={pc,ice:[]};peers.set(id,p);for(const t of stream.getTracks()){const sender=pc.addTrack(t,stream);if(t.kind==='video'){try{const x=sender.getParameters();if(x.encodings?.length){x.encodings[0].maxBitrate=750000;await sender.setParameters(x);}}catch{}}}p.dcSend=pc.createDataChannel('kelo-interventions');keloWirePeerChannel(id,p.dcSend,p);pc.ondatachannel=e=>{if(e.channel.label==='kelo-interventions'){p.dcRecv=e.channel;keloWirePeerChannel(id,e.channel,p)}};pc.ontrack=e=>video(id,e.streams[0]);pc.onicecandidate=e=>{if(e.candidate&&!closed)send(id,'ice',e.candidate.toJSON()).catch(()=>{});};pc.onconnectionstatechange=report;return p;}
-async function poll(){if(closed)return;try{const {members,messages,roles}=await api('?after='+cursor);rolesMap=roles||rolesMap;if(!teacherId)teacherId=members.find(id=>rolesMap[id]==='host')||null;if(closed)return;for(const [id,p] of peers)if(!members.includes(id)){p.pc.close();peers.delete(id);removeTile(id);}for(const id of members)if(id!==me&&!peers.has(id)){const p=await peer(id);if(me<id){await p.pc.setLocalDescription(await p.pc.createOffer());await send(id,'offer',p.pc.localDescription);}}for(const m of messages){if(m.type==='layout'){if(m.role==='host'&&m.data){classMode=m.data.classMode===true;teacherId=m.data.teacherId||teacherId;stageId=m.data.stageId||null;focusId=null;layout()}cursor=m.id;continue}if(!members.includes(m.from)){cursor=m.id;continue;}const p=await peer(m.from);if(m.type==='ice'){if(p.pc.remoteDescription)await p.pc.addIceCandidate(m.data);else p.ice.push(m.data);}else{await p.pc.setRemoteDescription(m.data);for(const c of p.ice)await p.pc.addIceCandidate(c);p.ice=[];if(m.type==='offer'){await p.pc.setLocalDescription(await p.pc.createAnswer());await send(m.from,'answer',p.pc.localDescription);}}cursor=m.id;}$('status').textContent=members.length+' / 5 participantes'+(classMode?' · Modo clase':'');layout(true);}catch(e){$('status').textContent=e.message;}report();if(!closed)timer=setTimeout(poll,peers.size?1800:900);}
-function stop(){keloCleanup();stopGuardian?.();closed=true;focusId=null;classMode=false;stageId=null;duoSwap=false;clearTimeout(timer);for(const p of peers.values())p.pc.close();stream?.getTracks().forEach(t=>t.stop());$('leave').disabled=true;$('join').disabled=false;$('join').textContent='Unirme a la videollamada';$('status').textContent='Reunión finalizada';report()}
+async function poll(){if(closed)return;try{const {members,messages,roles}=await api('?after='+cursor);rolesMap=roles||rolesMap;if(!teacherId)teacherId=members.find(id=>rolesMap[id]==='host')||null;if(closed)return;for(const [id,p] of peers)if(!members.includes(id)){p.pc.close();peers.delete(id);removeTile(id);}for(const id of members)if(id!==me&&!peers.has(id)){const p=await peer(id);if(me<id){await p.pc.setLocalDescription(await p.pc.createOffer());await send(id,'offer',p.pc.localDescription);}}for(const m of messages){if(m.type==='hello'){if(m.data?.name)peerNames.set(m.from,m.data.name);const t=tiles.get(m.from);if(t){t.label.textContent=tileLabel(m.from);const av=t.el.querySelector('.tile-avatar');if(av)av.textContent=m.data.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();}cursor=m.id;continue}if(m.type==='layout'){if(m.role==='host'&&m.data){classMode=m.data.classMode===true;teacherId=m.data.teacherId||teacherId;stageId=m.data.stageId||null;focusId=null;layout()}cursor=m.id;continue}if(!members.includes(m.from)){cursor=m.id;continue;}const p=await peer(m.from);if(m.type==='ice'){if(p.pc.remoteDescription)await p.pc.addIceCandidate(m.data);else p.ice.push(m.data);}else{await p.pc.setRemoteDescription(m.data);for(const c of p.ice)await p.pc.addIceCandidate(c);p.ice=[];if(m.type==='offer'){await p.pc.setLocalDescription(await p.pc.createAnswer());await send(m.from,'answer',p.pc.localDescription);}}cursor=m.id;}$('status').textContent=members.length+' / 5 participantes'+(classMode?' · Modo clase':'');layout(true);}catch(e){$('status').textContent=e.message;}report();if(!closed)timer=setTimeout(poll,peers.size?1800:900);}
+function stop(){keloCleanup();stopGuardian?.();closed=true;focusId=null;classMode=false;stageId=null;duoSwap=false;clearTimeout(timer);for(const p of peers.values())p.pc.close();stream?.getTracks().forEach(t=>t.stop());$('leave').disabled=true;$('join').disabled=false;$('join').hidden=false;$('join').textContent=callMode?'Volver a la llamada':'Unirme a la videollamada';$('status').textContent='Reunión finalizada';report()}
 /* ---- KELO Meet dynamic camera layouts (2026-12-09) ----
    Modes: duo (WhatsApp: remote full + local PiP draggable, tap swaps),
    grid 3-5 (no holes, green ring on speaker, sustained speaker grows),
@@ -86,8 +110,8 @@ function stop(){keloCleanup();stopGuardian?.();closed=true;focusId=null;classMod
    always wins over automatic speaker growth). FLIP transitions. */
 const tiles=new Map();let myRole='guest',rolesMap={},focusId=null,classMode=false,teacherId=null,stageId=null,duoSwap=false,pipPos=null,sustainedId=null;
 const speaking=new Set(),speakSince=new Map();let audioCtx=null;const analysers=new Map();
-function tileLabel(id){return id===me?'Tú':(rolesMap[id]==='host'?'Anfitrión':'Participante')}
-function ensureTile(id){let t=tiles.get(id);if(t)return t;const el=document.createElement('div');el.className='tile';el.dataset.id=id;const v=document.createElement('video');v.id='v'+id;v.autoplay=true;v.playsInline=true;const label=document.createElement('span');label.className='tile-label';const teach=document.createElement('button');teach.className='teach-btn';teach.type='button';teach.textContent='🎓';teach.title='Marcar como profesor';teach.setAttribute('aria-label','Marcar como profesor');teach.onclick=e=>{e.stopPropagation();if(myRole!=='host')return;teacherId=id;stageId=id;classMode=true;broadcastLayout();layout()};el.append(v,label,teach);el.addEventListener('click',()=>onTileTap(id));attachDrag(el,id);$('grid').append(el);t={el,video:v,label};tiles.set(id,t);return t}
+function tileLabel(id){return id===me?myName+' (tú)':(peerNames.get(id)||(rolesMap[id]==='host'?'Anfitrión':'Participante'))}
+function ensureTile(id){let t=tiles.get(id);if(t)return t;const el=document.createElement('div');el.className='tile';el.dataset.id=id;const v=document.createElement('video');v.id='v'+id;v.autoplay=true;v.playsInline=true;const label=document.createElement('span');label.className='tile-label';const teach=document.createElement('button');teach.className='teach-btn';teach.type='button';teach.textContent='🎓';teach.title='Marcar como profesor';teach.setAttribute('aria-label','Marcar como profesor');teach.onclick=e=>{e.stopPropagation();if(myRole!=='host')return;teacherId=id;stageId=id;classMode=true;broadcastLayout();layout()};const avatar=document.createElement('div');avatar.className='tile-avatar';avatar.textContent='K';el.append(v,avatar,label,teach);el.addEventListener('click',()=>onTileTap(id));attachDrag(el,id);$('grid').append(el);t={el,video:v,label};tiles.set(id,t);return t}
 function removeTile(id){tiles.get(id)?.el.remove();tiles.delete(id);analysers.delete(id);if(focusId===id)focusId=null;if(stageId===id)stageId=teacherId;layout()}
 function broadcastLayout(){if(myRole!=='host')return;api('',{type:'layout',data:{classMode,teacherId,stageId}}).catch(()=>{})}
 function onTileTap(id){const ids=[...tiles.keys()];if(tiles.get(id)?.dragMoved)return;
@@ -129,10 +153,99 @@ setInterval(()=>{if(!analysers.size)return;let changed=false;const now=Date.now(
 addEventListener('resize',()=>layout(true));
 
 function joinError(e){if(e?.name==='NotAllowedError'||e?.name==='SecurityError')return 'No diste permiso de cámara y micrófono. Toca «Reintentar unirme» y acepta el permiso; en iPhone revisa Ajustes → Safari → Cámara y Micrófono.';if(e?.name==='NotFoundError'||e?.name==='OverconstrainedError')return 'No se encontró cámara o micrófono en este dispositivo. Conecta uno y toca «Reintentar unirme».';if(e?.name==='NotReadableError')return 'La cámara o el micrófono están ocupados por otra app. Ciérrala y toca «Reintentar unirme».';if(e?.status===404)return 'Esta sala ya caducó o no existe. Crea una videollamada nueva o pide un enlace nuevo.';if(e?.status===403)return 'Este enlace no es válido para esta sala. Pide un enlace nuevo.';if(e?.status===409)return 'La sala está llena o tu sesión anterior sigue abierta. Espera unos segundos y toca «Reintentar unirme».';if(e?.status)return 'El servidor de la reunión respondió con un error ('+e.status+'). Espera unos segundos y toca «Reintentar unirme».';return 'No se pudo conectar. Revisa tu internet y toca «Reintentar unirme».';}
-$('join').onclick=async()=>{const b=$('join');b.disabled=true;b.textContent='Uniéndote…';$('status').textContent='Activando tu cámara y micrófono…';closed=false;try{if(!room||!key)throw Object.assign(Error('Enlace inválido'),{status:403});if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('Sin acceso a cámara'),{name:'NotAllowedError'});stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:360},frameRate:{ideal:20}},audio:{echoCancellation:true}});$('status').textContent='Entrando a la sala…';const admission=await api('/join',{});me=admission.participant;session=admission.session;myRole=admission.role||'guest';if(myRole==='host')teacherId=me;video(me,stream,true);keloPaintBadge('me');stopGuardian=startGuardian(peers,({cap,peers:count})=>{$('status').title='Guardian: '+count+' conexiones · '+Math.round(cap/1000)+' kbps por vídeo';api('',{type:'guardian',data:{cap,visible:!document.hidden,saveData:navigator.connection?.saveData===true}}).catch(()=>{});});$('notice').hidden=true;$('leave').disabled=false;b.textContent='Dentro de la reunión';poll();}catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;me=undefined;session=undefined;closed=false;b.disabled=false;b.textContent='Reintentar unirme';$('status').textContent=joinError(e);}};
+$('join').onclick=async()=>{const b=$('join');b.disabled=true;b.textContent='Uniéndote…';$('status').textContent='Activando tu cámara y micrófono…';closed=false;try{if(!room||!key)throw Object.assign(Error('Enlace inválido'),{status:403});if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error('Sin acceso a cámara'),{name:'NotAllowedError'});stream=await navigator.mediaDevices.getUserMedia(audioOnly?{audio:{echoCancellation:true}}:{video:{width:{ideal:640},height:{ideal:360},frameRate:{ideal:20},facingMode:facing},audio:{echoCancellation:true}});$('status').textContent='Entrando a la sala…';const admission=await api('/join',{});me=admission.participant;session=admission.session;myRole=admission.role||'guest';if(myRole==='host')teacherId=me;video(me,stream,true);keloPaintBadge('me');stopGuardian=startGuardian(peers,({cap,peers:count})=>{$('status').title='Guardian: '+count+' conexiones · '+Math.round(cap/1000)+' kbps por vídeo';api('',{type:'guardian',data:{cap,visible:!document.hidden,saveData:navigator.connection?.saveData===true}}).catch(()=>{});});$('notice').hidden=true;$('leave').disabled=false;b.textContent='Dentro de la reunión';b.hidden=callMode;callStartedAt=Date.now();api('',{type:'hello',data:{name:myName}}).catch(()=>{});poll();}catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;me=undefined;session=undefined;closed=false;b.disabled=false;b.textContent='Reintentar unirme';$('status').textContent=joinError(e);}};
 $('classBtn').onclick=()=>{classMode=!classMode;focusId=null;if(classMode&&!stageId)stageId=teacherId||me;broadcastLayout();layout()};
 $('leave').onclick=()=>{if(me)api('',{type:'leave'}).catch(()=>{});stop();};addEventListener('pagehide',()=>{stop();});
 addEventListener('message',e=>{if(e.origin!==parentOrigin||e.source!==parent)return;const data=e.data;if(!data||typeof data!=='object')return;if(data.type==='kelo-meet-mini')document.body.classList.toggle('mini',data.value===true);if(data.type==='kelo-meet-end'){$('leave').click();return}if(data.type==='kelo-meet-audio')setTrack('audio',data.enabled);if(data.type==='kelo-meet-video')setTrack('video',data.enabled);if(data.type==='kelo-meet-pip'){const target=[...document.querySelectorAll('video')].find(v=>v.videoWidth)||document.querySelector('video');if(!target)return;if(target.webkitSupportsPresentationMode?.('picture-in-picture'))target.webkitSetPresentationMode(target.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture');else if(document.pictureInPictureEnabled&&target.requestPictureInPicture){if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{});else target.requestPictureInPicture().catch(()=>{})}}});
+
+
+/* ==== KELO Connect: llamada tipo WhatsApp (2026-12-13) ==== */
+if(callMode){
+ document.body.classList.add('call');pipPos={x:.69,y:.58};
+ document.title=(audioOnly?'Llamada de voz':'Videollamada')+' · '+callTitle;
+ $('join').textContent=audioOnly?'Unirme a la llamada':'Unirme a la videollamada';
+ const head=document.createElement('div');head.id='callHead';
+ head.innerHTML='<h2></h2><p id="callState">Conectando…</p>';
+ head.querySelector('h2').textContent=callTitle;
+ const bar=document.createElement('div');bar.id='callBar';
+ const mk=(id,icon,label)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=icon;b.setAttribute('aria-label',label);b.title=label;bar.append(b);return b;};
+ const micBtn=mk('callMic','🎤','Silenciar micrófono');
+ const camBtn=mk('callCam',audioOnly?'📹':'🎥',audioOnly?'Encender cámara':'Apagar cámara');
+ const spkBtn=mk('callSpeaker','🔊','Altavoz');
+ const flipBtn=mk('callFlip','🔄','Girar cámara');
+ const addBtn=mk('callAdd','➕','Añadir participante');
+ const endBtn=mk('callEnd','📞','Colgar');
+ document.body.append(head,bar);
+ const state=()=>$('callState');
+ const fmt=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+ setInterval(()=>{
+   if(!me||closed){state().textContent=$('status').textContent||'Conectando…';}
+   else if(peers.size===0){state().textContent='Llamando… esperando a tu equipo';}
+   else{state().textContent=fmt(Date.now()-callStartedAt)+' · '+(peers.size+1)+' en la llamada';}
+   for(const [id,t] of tiles){
+     const noVideo=audioOnly&&id===me?!stream?.getVideoTracks().length:!t.video.videoWidth;
+     t.el.classList.toggle('no-video',!!noVideo);
+     const av=t.el.querySelector('.tile-avatar');
+     if(av&&!av.dataset.set){av.textContent=tileLabel(id).replace(' (tú)','').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'K';av.dataset.set='1';}
+     t.label.textContent=tileLabel(id);
+   }
+   const micOn=stream?.getAudioTracks()[0]?.enabled!==false;
+   micBtn.textContent=micOn?'🎤':'🔇';micBtn.classList.toggle('off',!micOn);
+   const camOn=!!stream?.getVideoTracks()[0]?.enabled;
+   camBtn.textContent=camOn?'🎥':'📹';camBtn.classList.toggle('off',!camOn);
+   spkBtn.classList.toggle('off',!speakerOn);
+ },700);
+ micBtn.onclick=()=>{const t=stream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;report();}};
+ camBtn.onclick=async()=>{
+   let t=stream?.getVideoTracks()[0];
+   if(!t){
+     try{
+       const extra=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:360},facingMode:facing}});
+       t=extra.getVideoTracks()[0];stream.addTrack(t);
+       for(const p of peers.values()){try{p.pc.addTrack(t,stream);}catch{}}
+       const mine=tiles.get(me);if(mine){mine.video.srcObject=stream;mine.video.play().catch(()=>{});}
+       state().textContent='Cámara encendida · quien ya estaba en la llamada te verá al reconectar';
+     }catch{state().textContent='No diste permiso de cámara';}
+     return;
+   }
+   t.enabled=!t.enabled;report();
+ };
+ spkBtn.onclick=async()=>{
+   speakerOn=!speakerOn;
+   let supported=false;
+   for(const t of tiles.values()){if(t.video.setSinkId){supported=true;try{await t.video.setSinkId(speakerOn?'':'communications');}catch{}}}
+   if(!supported)state().textContent=speakerOn?'Altavoz del dispositivo':'En este teléfono el altavoz lo controla el sistema';
+ };
+ flipBtn.onclick=async()=>{
+   if(!stream?.getVideoTracks().length){state().textContent='Enciende la cámara para girarla';return;}
+   facing=facing==='user'?'environment':'user';
+   try{
+     const extra=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:360},facingMode:{exact:facing}}});
+     const next=extra.getVideoTracks()[0],old=stream.getVideoTracks()[0];
+     for(const p of peers.values())for(const sender of p.pc.getSenders())if(sender.track?.kind==='video')await sender.replaceTrack(next);
+     stream.removeTrack(old);old.stop();stream.addTrack(next);
+     const mine=tiles.get(me);if(mine){mine.video.srcObject=stream;mine.video.play().catch(()=>{});}
+   }catch{state().textContent='Este dispositivo no tiene otra cámara disponible';facing=facing==='user'?'environment':'user';}
+ };
+ addBtn.onclick=async()=>{
+   const guestKey=params.get('guest');
+   const link=guestKey?location.origin+'/meet-mesh.html#'+new URLSearchParams({id:room,key:guestKey,role:'guest',call:'1',audio:audioOnly?'1':'0',title:callTitle}):location.href;
+   try{
+     if(navigator.share){await navigator.share({title:callTitle,text:'Únete a la llamada de KELO Connect',url:link});return;}
+     throw Error('no-share');
+   }catch{
+     try{await navigator.clipboard.writeText(link);state().textContent='Enlace de invitación copiado · pégalo a tu equipo';}
+     catch{state().textContent='Invita desde el chat de Connect: ahí está el botón Unirse';}
+   }
+ };
+ endBtn.onclick=()=>{
+   $('leave').click();
+   try{parent.postMessage({type:'kelo-meet-hangup',v:1},parentOrigin);}catch{}
+ };
+ // One tap from Connect already said "call": join straight away. If the
+ // browser needs a gesture for camera/mic, the green button stays as retry.
+ setTimeout(()=>{if(!me&&!closed)$('join').click();},350);
+}
 
 /* ==== KELO Global Rooms dentro de KELO Meet (2026-12-10) ====
    Intérprete local-first sobre las RTCPeerConnection EXISTENTES de Meet:
