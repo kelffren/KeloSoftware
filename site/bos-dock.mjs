@@ -1,9 +1,11 @@
-// Dock Business de mármol, fijo (corrección fundador 2026-12-13):
-// fuera la lupa y la rueda — deformaban las letras y el icono del
-// centro quedaba siempre subido. Cuatro destinos fijos al mismo
-// nivel: Inicio, WhatsApp, Equipo y Menú. El activo se marca suave
-// y sigue la pantalla abierta de verdad (en KELO Connect manda
-// Equipo, no el aria-current viejo de WhatsApp).
+// Dock Business de mármol con vidrio arrastrable (fundador
+// 2026-12-13): como antes pero limpio. Se desliza el dedo entre
+// Inicio, WhatsApp, Equipo y Menú y el vidrio transparente —que
+// sobresale del carril— sigue al dedo con un resorte y al soltar
+// encaja en el destino más cercano y lo abre. Sin lupa, sin clones
+// y sin rueda: iconos y letras fijos, intactos, al mismo nivel.
+// El activo sigue la pantalla abierta de verdad (en KELO Connect
+// manda Equipo, no el aria-current viejo de WhatsApp).
 const QUICK = '#workspace > .kelo-shell-nav .kelo-nav-quick';
 const PHONE = '(max-width: 999px)';
 const ORDER = ['home', 'inbox', 'connect', 'workspaceMenu'];
@@ -19,6 +21,20 @@ const GLYPH = {
 
 let root = null;
 let mountedKey = '';
+// Estado del vidrio: centro actual, velocidad y destino del resorte.
+let pillEl = null;
+let glass = null;
+let centers = [];
+let glassW = 0;
+let gx = 0;
+let gv = 0;
+let gTarget = 0;
+let gPlaced = false;
+let gRaf = 0;
+let gLast = 0;
+let dragging = false;
+let dragPointer = null;
+let suppressClickUntil = 0;
 
 function quickButtons() {
   const quick = document.querySelector(QUICK);
@@ -71,6 +87,68 @@ function syncMenu() {
     svg.innerHTML = open ? GLYPH.close : GLYPH.menu;
   }
 }
+function dockItems() {
+  return root ? [...root.querySelectorAll('.bos-item')] : [];
+}
+function activeIndex() {
+  const i = dockItems().findIndex((b) => b.classList.contains('is-active'));
+  return i < 0 ? 0 : i;
+}
+function drawGlass() {
+  if (!glass) return;
+  // Estirón leve con la velocidad, solo del vidrio: la letra no se toca.
+  const stretch = 1 + Math.min(Math.abs(gv) / 6500, 0.07);
+  glass.style.transform =
+    `translate3d(${(gx - glassW / 2).toFixed(2)}px,-50%,0) scaleX(${stretch.toFixed(3)})`;
+}
+function layoutGlass(snap = false) {
+  if (!pillEl || !glass) return;
+  const items = dockItems();
+  if (!items.length) return;
+  centers = items.map((b) => b.offsetLeft + b.offsetWidth / 2);
+  glassW = Math.max(items[0].offsetWidth - 2, 0);
+  glass.style.width = `${glassW}px`;
+  if (snap || !gPlaced) {
+    gx = gTarget = centers[activeIndex()] ?? centers[0];
+    gv = 0;
+    gPlaced = true;
+    drawGlass();
+  }
+}
+function springStep(now) {
+  const dt = Math.min(Math.max((now - gLast) / 1000, 0.001), 0.032);
+  gLast = now;
+  // Al arrastrar el resorte va tenso (pegado al dedo); al soltar,
+  // un poco suelto para que encaje con un rebote corto y limpio.
+  const k = dragging ? 700 : 240;
+  const c = dragging ? 38 : 22;
+  gv += (k * (gTarget - gx) - c * gv) * dt;
+  gx += gv * dt;
+  drawGlass();
+  if (dragging || Math.abs(gTarget - gx) > 0.15 || Math.abs(gv) > 4) {
+    gRaf = requestAnimationFrame(springStep);
+  } else {
+    gx = gTarget;
+    gv = 0;
+    drawGlass();
+    gRaf = 0;
+  }
+}
+function kickGlass() {
+  if (gRaf) return;
+  gLast = performance.now();
+  gRaf = requestAnimationFrame(springStep);
+}
+function nearestIndex(x) {
+  let best = 0;
+  for (let i = 1; i < centers.length; i++) {
+    if (Math.abs(centers[i] - x) < Math.abs(centers[best] - x)) best = i;
+  }
+  return best;
+}
+function markNear(i) {
+  dockItems().forEach((b, j) => b.classList.toggle('is-near', j === i));
+}
 function paintActive() {
   if (!root) return;
   const expanded = document.getElementById('workspaceMenu')?.getAttribute('aria-expanded') === 'true';
@@ -82,6 +160,12 @@ function paintActive() {
   }
   root.querySelector('[data-id="workspaceMenu"]')?.setAttribute('aria-expanded', String(expanded));
   syncMenu();
+  // El vidrio viaja al destino activo; si el dedo lo lleva, manda el dedo.
+  if (glass && !dragging) {
+    layoutGlass();
+    gTarget = centers[activeIndex()] ?? gTarget;
+    kickGlass();
+  }
 }
 function bindViewport() {
   const vv = window.visualViewport;
@@ -95,9 +179,66 @@ function bindViewport() {
   apply();
 }
 function destroy() {
+  if (gRaf) cancelAnimationFrame(gRaf);
+  gRaf = 0;
   root?.remove();
   root = null;
+  pillEl = null;
+  glass = null;
+  centers = [];
+  gPlaced = false;
+  dragging = false;
+  dragPointer = null;
   mountedKey = '';
+}
+function bindGlassDrag(pill) {
+  const clampX = (x) => Math.min(Math.max(x, centers[0] ?? x), centers[centers.length - 1] ?? x);
+  const pointerX = (e) => e.clientX - pill.getBoundingClientRect().left;
+  pill.addEventListener('pointerdown', (e) => {
+    if (dragging || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    layoutGlass();
+    if (!centers.length) return;
+    dragging = true;
+    dragPointer = e.pointerId;
+    try { pill.setPointerCapture?.(e.pointerId); } catch { /* sin captura, igual sigue */ }
+    pill.classList.add('is-dragging');
+    // El vidrio viene al dedo y desde ahí lo sigue.
+    gTarget = clampX(pointerX(e));
+    markNear(nearestIndex(gTarget));
+    kickGlass();
+  });
+  pill.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== dragPointer) return;
+    gTarget = clampX(pointerX(e));
+    markNear(nearestIndex(gTarget));
+    kickGlass();
+  });
+  const endDrag = (e, activate) => {
+    if (!dragging || e.pointerId !== dragPointer) return;
+    dragging = false;
+    dragPointer = null;
+    pill.classList.remove('is-dragging');
+    markNear(-1);
+    suppressClickUntil = Date.now() + 400;
+    if (!activate) {
+      gTarget = centers[activeIndex()] ?? gTarget;
+      kickGlass();
+      return;
+    }
+    // La inercia del dedo cuenta: un empujón corto cambia de destino.
+    const idx = nearestIndex(clampX(gTarget + gv * 0.1));
+    gTarget = centers[idx];
+    kickGlass();
+    const id = dockItems()[idx]?.dataset.id;
+    const expanded = document.getElementById('workspaceMenu')?.getAttribute('aria-expanded') === 'true';
+    const current = expanded ? 'workspaceMenu' : currentId(quickButtons());
+    // Menú siempre alterna (abre/cierra); el resto solo si cambia.
+    if (id && (id === 'workspaceMenu' || id !== current)) {
+      quickButtons().find((b) => itemId(b) === id)?.click();
+    }
+  };
+  pill.addEventListener('pointerup', (e) => endDrag(e, true));
+  pill.addEventListener('pointercancel', (e) => endDrag(e, false));
 }
 function mount() {
   const workspace = document.getElementById('workspace');
@@ -118,6 +259,11 @@ function mount() {
   root.setAttribute('aria-orientation', 'horizontal');
   const pill = document.createElement('div');
   pill.className = 'bos-pill';
+  pillEl = pill;
+  glass = document.createElement('div');
+  glass.className = 'bos-glass';
+  glass.setAttribute('aria-hidden', 'true');
+  pill.append(glass);
   for (const button of buttons) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -128,9 +274,15 @@ function mount() {
     const label = document.createElement('span');
     label.textContent = labelOf(button);
     b.append(iconFor(button), label);
-    b.addEventListener('click', () => button.click());
+    // El toque/arrastre lo resuelve el vidrio al soltar; este click
+    // queda para teclado (Enter/Espacio) y se suprime tras arrastrar.
+    b.addEventListener('click', () => {
+      if (Date.now() < suppressClickUntil) return;
+      button.click();
+    });
     pill.append(b);
   }
+  bindGlassDrag(pill);
   root.append(pill);
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -160,6 +312,7 @@ function watch() {
     subtree: true,
   });
   matchMedia(PHONE).addEventListener('change', mount);
+  window.addEventListener('resize', () => { if (root && !dragging) layoutGlass(true); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) mount(); });
   mount();
 }
