@@ -205,4 +205,4 @@ class MuseBridge {
   stop() { if (this.timer) clearInterval(this.timer); this.timer = null; }
 }
 
-module.exports = { MuseBridge, parseManifest, assertHttpsUrl, mapModo, DEFAULT_MANIFEST_URL, DEFAULT_INTERVAL_MS, DEFAULT_MAX_BYTES };
+module.exports = { MuseBridge, parseManifest, assertHttpsUrl, mapModo, CALIDADES, DEFAULT_MANIFEST_URL, DEFAULT_INTERVAL_MS, DEFAULT_MAX_BYTES };
