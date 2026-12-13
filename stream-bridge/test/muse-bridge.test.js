@@ -114,3 +114,27 @@ test('comando iniciar/detener idempotente por id', async () => {
   assert.deepEqual(got.commands, ['iniciar', 'detener']);
   assert.deepEqual(got.seen.sort(), ['cmd-1', 'cmd-2']);
 });
+
+test('comando calidad: acepta perfiles válidos e ignora valores no válidos', () => {
+  const { items, invalid } = parseManifest({ version: 1, items: [
+    { id: 'q1', tipo: 'comando', accion: 'calidad', valor: 'horizontal' },
+    { id: 'q2', tipo: 'comando', accion: 'calidad', valor: 'horizontal720' },
+    { id: 'q3', tipo: 'comando', accion: 'calidad', valor: 'vertical' },
+    { id: 'q4', tipo: 'comando', accion: 'calidad', valor: 'vertical720' },
+    { id: 'q5', tipo: 'comando', accion: 'calidad', valor: '4k' },
+    { id: 'q6', tipo: 'comando', accion: 'calidad' },
+  ] });
+  assert.deepEqual(items.map((i) => i.id), ['q1', 'q2', 'q3', 'q4']);
+  assert.deepEqual(items.map((i) => i.valor), ['horizontal', 'horizontal720', 'vertical', 'vertical720']);
+  assert.equal(invalid.length, 2);
+});
+
+test('comando calidad idempotente por id y queda en último envío', async () => {
+  const item = { id: 'cmd-calidad-1', tipo: 'comando', accion: 'calidad', valor: 'horizontal720' };
+  const { bridge, got } = makeBridge([item]);
+  await bridge.pollOnce();
+  await bridge.pollOnce();
+  assert.deepEqual(got.commands, ['calidad']);
+  assert.equal(bridge.status().lastSent.nombre, 'comando calidad horizontal720');
+  assert.deepEqual(got.seen, ['cmd-calidad-1']);
+});
