@@ -157,6 +157,9 @@ async function registerMuseVideo(item, tmpPath, { size }) {
   }
   const v = { id: vid, name, file, sizeMB: Math.round(size / 104857.6) / 10, ...meta,
     uploadedAt: new Date().toISOString(), source: 'muse', museId: item.id };
+  // Prioridad de estreno 🔥: "fecha" del manifiesto (entrada/publicación ISO)
+  // se guarda en la biblioteca y fija el peso en la bolsa. Sin fecha = ×1.
+  if (item.fecha && Number.isFinite(Date.parse(item.fecha))) v.fecha = new Date(item.fecha).toISOString();
   db.videos.push(v);
   const cfg = ensureMuseStation();
   stationOf(cfg).addVideo(v.id, mapModo(item.modo)); // bolsa/siguiente/ahora: cola viva v3

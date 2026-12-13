@@ -45,8 +45,15 @@ class Station {
     if (!phone) {
       if (!this.cfg.videoIds?.length) throw new Error('la emisora no tiene videos');
       this.cfg.videoIds.forEach((id) => this.videoFile(id));
+      // Prioridad de estreno 🔥: la fecha de cada video fija su peso en la
+      // bolsa (×3 <72 h, ×2 días 4-7, ×1 después/sin fecha). Ver queue.js.
+      const fechas = {};
+      for (const id of this.cfg.videoIds) {
+        const f = this.ctx.getVideo(id)?.fecha;
+        if (f) fechas[id] = f;
+      }
       this.queue = new LiveQueue(this.cfg.videoIds, {
-        loop: this.cfg.loop !== false, shuffle: this.cfg.shuffle !== false, rng: this.ctx.rng,
+        loop: this.cfg.loop !== false, shuffle: this.cfg.shuffle !== false, rng: this.ctx.rng, fechas,
       });
     }
     const args = phone ? phoneMasterArgs(this.cfg.profile) : liveMasterArgs(this.cfg.profile);
@@ -136,7 +143,7 @@ class Station {
       this.log(`video añadido a la emisora: ${v.name}`);
       return { mode, live: false };
     }
-    const playNow = this.queue.add(videoId, mode);
+    const playNow = this.queue.add(videoId, mode, v.fecha);
     if (playNow) {
       const oldV = this.feederV, oldA = this.feederA;
       this.feederV = null; this.feederA = null; // su exit ya no avanza la cola
@@ -153,10 +160,10 @@ class Station {
     const name = (id) => (id ? (this.ctx.getVideo(id)?.name || id) : null);
     const p = this.queue.peek();
     return {
-      current: p.current ? { id: p.current, name: name(p.current),
+      current: p.current ? { id: p.current, name: name(p.current), peso: p.pesos[p.current] || 1,
         sinceSec: this.currentSince ? Math.floor((Date.now() - this.currentSince) / 1000) : 0 } : null,
-      next: p.next ? { id: p.next, name: name(p.next) } : null,
-      queue: p.queue.map((id) => ({ id, name: name(id) })),
+      next: p.next ? { id: p.next, name: name(p.next), peso: p.pesos[p.next] || 1 } : null,
+      queue: p.queue.map((id) => ({ id, name: name(id), peso: p.pesos[id] || 1 })),
       libraryCount: p.library.length,
     };
   }

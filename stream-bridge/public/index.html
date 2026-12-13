@@ -26,7 +26,7 @@ button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:
 .row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
 .pill.vivo{background:#e2f2e7;color:var(--ok)} .pill.off{background:#eee;color:#777}
-.pill.espera{background:#fdf0d3;color:var(--espera)} .pill.mal{background:#fbe3e1;color:var(--mal)}
+.pill.espera{background:#fdf0d3;color:var(--espera)} .pill.impulso{background:#ffe4c7;color:#9a4a00} .pill.mal{background:#fbe3e1;color:var(--mal)}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee0cb}
 .item:first-of-type{border-top:0}.meta{font-size:13px;color:#6d5b49}
 .del{background:none;color:var(--mal);padding:6px;font-size:14px;width:auto}
@@ -231,6 +231,11 @@ async function api(path,opts={}){
 }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dur=s=>s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/60)+'m '+(s%60)+'s';
+// Prioridad de estreno 🔥: chip visible si el video está en impulso
+// (×3 primeras 72 h, ×2 días 4-7; misma regla que queue.js).
+const pesoFecha=f=>{const t=Date.parse(f||'');if(!Number.isFinite(t))return 1;const e=Date.now()-t;return e<72*3600e3?3:e<7*24*3600e3?2:1};
+const chipPeso=p=>p>1?` <span class="pill impulso">🔥 impulso ×${p}</span>`:'';
+const chipFecha=f=>chipPeso(pesoFecha(f));
 
 async function refresh(){
   const [p,v,d,s,c]=await Promise.all([api('/api/presets'),api('/api/videos'),api('/api/destinations'),api('/api/stations'),api('/api/capacity')]);
@@ -241,7 +246,7 @@ function render(){
   $('capMsg').textContent=capacity?capacity.message+' ('+capacity.cores+' núcleos, '+capacity.ramGB+' GB RAM)':'Pulsa «Medir mi equipo».';
   if(capacity?.recommendedProfile && !$('sProfile').dataset.touched) $('sProfile').value=capacity.recommendedProfile;
   $('phoneStation').innerHTML=stations.filter(x=>x.source==='telefono').map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')||'<option value="">Crea primero una emisora tipo teléfono</option>';
-  $('videos').innerHTML=videos.map(v=>`<div class="item"><div><b>${esc(v.name)}</b>
+  $('videos').innerHTML=videos.map(v=>`<div class="item"><div><b>${esc(v.name)}</b>${chipFecha(v.fecha)}
     <div class="meta">${dur(v.durationSec||0)} · ${v.width||'?'}×${v.height||'?'} · ${v.sizeMB} MB</div></div>
     <button class="del" onclick="delVideo('${v.id}')">Borrar</button></div>`).join('')||'<p class="nota">Todavía no hay videos en el servidor.</p>';
   $('destinations').innerHTML=destinations.map(d=>`<div class="item"><div><b>${esc(d.name)}</b>
@@ -261,8 +266,8 @@ function render(){
      <div class="row"><div><b style="font-size:17px">${esc(st.name)}</b>
      <div class="meta">${st.profile==='vertical'?'Vertical 1080×1920':'Horizontal 1920×1080'}${st.loop?' · bucle':''}${st.maxMinutes?' · máx '+dur(st.maxMinutes*60):''}</div></div>
      ${live&&st.status.queue?`<div style="background:#f7f2ea;border:1px solid #e3d5bd;border-radius:12px;padding:10px 12px;margin-top:10px">
-       <div><span class="pill vivo">AHORA</span> <b>${esc(st.status.queue.current?.name||'—')}</b> <span class="meta">· lleva ${dur(st.status.queue.current?.sinceSec||0)}</span></div>
-       <div style="margin-top:4px"><span class="pill espera">SIGUIENTE</span> ${esc(st.status.queue.next?.name||'—')}</div>
+       <div><span class="pill vivo">AHORA</span> <b>${esc(st.status.queue.current?.name||'—')}</b>${chipPeso(st.status.queue.current?.peso||1)} <span class="meta">· lleva ${dur(st.status.queue.current?.sinceSec||0)}</span></div>
+       <div style="margin-top:4px"><span class="pill espera">SIGUIENTE</span> ${esc(st.status.queue.next?.name||'—')}${chipPeso(st.status.queue.next?.peso||1)}</div>
        <div class="meta" style="margin-top:4px">En cola: ${st.status.queue.queue.map(q=>esc(q.name)).join(' · ')||'nada más en esta ronda'} (${st.status.queue.libraryCount} videos en la emisora)</div>
        ${st.status.pantallaProtegida?'<div style="margin-top:4px"><span class="pill vivo">Pantalla protegida</span> <span class="meta">la PC no se duerme mientras transmites</span></div>':''}</div>`:''}
      <span class="pill ${live?'vivo':'off'}" style="flex:none">${live?'EN VIVO · '+dur(st.status.uptimeSec):'detenida'}</span></div>

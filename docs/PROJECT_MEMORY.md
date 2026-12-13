@@ -301,3 +301,12 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Verificación: harness Playwright 390×844 con markup real: dock y barra sin Ventas (Inicio/WhatsApp/Equipo/Menú), ningún data-view=crm, herramienta Ventas abre hoja Vender con Inicio detrás, Agenda abre hoja con filtro agenda, cerrar restaura; 7/7 funcionales (1 error del harness por montar dashboard.js sin el resto de Inicio, ajeno al cambio). Sintaxis node --check.
 - Comprador/valor/KPI: fundador; una pantalla menos y dock limpio, vender/reservar solo por hoja desplegable. Sin cambios de servidor ni datos.
 - Próximo paso: veredicto del fundador en su iPhone.
+
+## 2026-12-13 — KELO Stream: prioridad de estreno 🔥 en la bolsa
+- Agente: Muse (subagente), autorización expresa del fundador «Dale, sigue con mi repo» 10:32 ET. Rama feat/kelo-stream-prioridad-estreno sobre 27579510.
+- Qué: bolsa ponderada por antigüedad (×3 <72 h, ×2 días 4-7, ×1 resto/sin fecha), nunca el mismo dos veces seguidas, estreno <72 h en modo bolsa pasa a siguiente sin cortar el actual; `fecha` del manifiesto cola-muse.json se persiste en biblioteca (db.videos) y viaja a la cola; chip «🔥 impulso ×3/×2» en panel (biblioteca, AHORA, SIGUIENTE).
+- Por qué: el episodio nuevo gana exposición en el directo en sus primeras horas (impulso inicial) sin tocar nada el fundador; el autoactualizador lo baja solo y no actualiza en directo.
+- Archivos: stream-bridge/src/queue.js, engine.js, server.js, public/index.html, test/queue.test.js, README.md. Sin tocar curso, Academia, login ni dock.
+- Prueba: npm test en stream-bridge 58/58 en verde (6 tests nuevos: pesos, distribución ×3, nunca seguidos 60 semillas, estreno siguiente, no desplaza, sin fecha ×1).
+- Comprador/valor/KPI: fundador; más exposición del episodio nuevo en Kick/directo sin intervención. KPI: salidas del estreno por vuelta (×3) y clics al video nuevo. Sin coste nuevo.
+- Próximo paso: PR/merge y ver el chip en su PC tras la autoactualización.
