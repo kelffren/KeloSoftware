@@ -6,9 +6,11 @@
 // el formulario: el handler viejo de captación se retira (ver diff en el PR).
 //   · ?libro=slug      elige cuál de los 3 libros pide el formulario.
 //   · ?entrega=TOKEN   enlace del correo: tarjeta de descarga directa.
-//   · Submit → POST Render /library-api/lead (timeout 12 s, aviso si despierta).
-//   · Si Render no responde (dormido/sin desplegar): cola local + intento
-//     Supabase directo como antes, y AUN ASÍ el libro se entrega en pantalla.
+//   · Submit → libro en pantalla AL INSTANTE; POST Render /library-api/lead
+//     va en segundo plano (registro + correo), sin hacer esperar a nadie.
+//   · ?entrega=TOKEN se abre en local (el payload dice el libro) y la
+//     descarga pasa por descargar.html (estática, beacon a Edge Function).
+//   Orden fundador 2026-12-13: ningún clic visible espera a Render dormido.
 // Principio: el libro llega siempre en la misma pantalla. Nada de fingir correos:
 // el estado del correo se dice tal cual (enviado / se activa pronto / falló).
 //
@@ -482,18 +484,13 @@ function showDelivery({name, email, book, downloadUrl, deliveryUrl, emailStatus,
         body:JSON.stringify({email, book:book.slug}), signal:AbortSignal.timeout(12000)});
       const d = await r.json().catch(() => ({}));
       msg.textContent = d.message || 'Anotado. Revisa tu bandeja en unos minutos.';
-    } catch { msg.textContent = 'El servidor está despertando. Inténtalo en un minuto; tu acceso sigue aquí arriba.'; }
+    } catch { msg.textContent = 'No salió ahora. Inténtalo en un minuto; tu acceso sigue aquí arriba.'; }
   });
 }
 
 /* ---------- envío del formulario (con fallback que igual entrega) ---------- */
 async function submitLead(name, email, consent) {
   if (busy) return; busy = true;
-  const btn = $('#submitBtn'), err = $('#formErr');
-  if (btn) { btn.disabled = true; btn.textContent = 'PREPARANDO TU LIBRO…'; }
-  if (err) err.textContent = '';
-  const wake = setTimeout(() => { if (err) err.innerHTML =
-    '<span class="ent-wake">Despertando el servidor… puede tardar unos segundos. Tu libro viene en camino.</span>'; }, 3000);
   const lead = {
     id: crypto.randomUUID(), name, email, book: current.slug,
     platform: params.get('utm_source') || document.referrer || 'directo',
@@ -505,34 +502,30 @@ async function submitLead(name, email, consent) {
     created_at: new Date().toISOString(),
   };
   lastLead = lead;
+  // Libro en pantalla al instante: nadie espera a que Render despierte.
+  const book = BOOKS[current.slug];
+  showDelivery({name, email, book, downloadUrl:RAW + book.file,
+    deliveryUrl:null, emailStatus:'pending_provider', whatsappUrl:WHATSAPP_URL,
+    registered:true, fromForm:true});
+  // Registro + correo en segundo plano; al volver, se cambia el enlace de
+  // descarga por el rastreado (página estática) sin tocar lo que se ve.
   try {
-    const r = await fetch(`${API}/library-api/lead`, {method:'POST',
+    const r = await fetch(`${API}/library-api/lead`, {method:'POST', keepalive:true,
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name, email, book:current.slug, consent:!!consent,
         utm:lead.utm, platform:lead.platform, campaign:lead.campaign,
         video_id:lead.video_id, website:$('#website')?.value || ''}),
-      signal:AbortSignal.timeout(12000)});
+      signal:AbortSignal.timeout(60000)});
     const d = await r.json().catch(() => null);
     if (!r.ok || !d?.ok) throw new Error(d?.error || 'backend');
-    showDelivery({name, email, book:d.book, downloadUrl:d.downloadUrl,
-      deliveryUrl:d.deliveryUrl, emailStatus:d.emailStatus, whatsappUrl:d.whatsappUrl,
-      registered:true, fromForm:true});
-  } catch (e) {
-    // Backend dormido/sin desplegar o error de validación del servidor:
-    // si es validación (mensaje claro) se muestra; si es red, se entrega igual.
-    if (e.message && e.message !== 'backend' && !/fetch|abort|timeout|network/i.test(e.message)) {
-      if (err) err.textContent = e.message;
-    } else {
-      const saved = await fallbackSave(lead);
-      const book = BOOKS[current.slug];
-      showDelivery({name, email, book, downloadUrl:RAW + book.file,
-        deliveryUrl:null, emailStatus:'pending_provider', whatsappUrl:WHATSAPP_URL,
-        registered:saved === 'supabase', fromForm:true});
-    }
-  } finally {
-    clearTimeout(wake); busy = false;
-    if (btn) { btn.disabled = false; btn.textContent = 'QUIERO MI LIBRO GRATIS'; }
-  }
+    if (d.downloadUrl) document.querySelectorAll('#entDownload, #entGate a.ent-textbtn')
+      .forEach(a => { if (a.href.includes('raw.githubusercontent.com')) a.href = d.downloadUrl; });
+    const msg = $('#entMsg');
+    if (msg && d.emailStatus === 'sent')
+      msg.textContent = 'También te escribimos a tu correo. Si no lo ves, revisa Spam y Promociones.';
+  } catch {
+    await fallbackSave(lead).catch(() => {});
+  } finally { busy = false; }
 }
 
 function wireForm() {
@@ -573,6 +566,34 @@ function stateHtml({title, text, action = ''}) {
 
 async function openDeliveryToken(token) {
   const c = $('#confirm'); if (!c) return;
+  // Instantáneo sin Render: el payload del token dice libro y caducidad;
+  // la firma la verifica la Edge Function al registrar la descarga.
+  try {
+    const p = token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+    const d = JSON.parse(decodeURIComponent(escape(atob(p))));
+    const book = BOOKS[d.book];
+    if (book && typeof d.exp === 'number' && d.exp > Date.now()) {
+      current = book;
+      showDelivery({name:'', email:'', book,
+        downloadUrl:'descargar.html?entrega=' + encodeURIComponent(token),
+        deliveryUrl:location.href, emailStatus:'sent', whatsappUrl:WHATSAPP_URL,
+        registered:false});
+      return;
+    }
+    if (book) { // caducado de verdad
+      $('#leadForm') && ($('#leadForm').style.display = 'none');
+      setStickyCta(false);
+      c.innerHTML = stateHtml({title:'Este enlace ya caducó',
+        text:'Pide tu libro otra vez gratis aquí abajo y te lo entregamos al instante.',
+        action:'retry'});
+      c.classList.add('show');
+      $('#entAgain')?.addEventListener('click', () => {
+        c.classList.remove('show'); setStickyCta(true);
+        const f = $('#leadForm'); if (f) { f.style.display = ''; f.scrollIntoView({behavior:'smooth'}); }
+      });
+      return;
+    }
+  } catch { /* token ilegible: camino viejo con backend abajo */ }
   $('#leadForm') && ($('#leadForm').style.display = 'none');
   setStickyCta(false);
   c.innerHTML = stateHtml({title:'Abriendo tu libro…',
@@ -588,12 +609,11 @@ async function openDeliveryToken(token) {
       deliveryUrl:location.href, emailStatus:'sent', whatsappUrl:d.whatsappUrl,
       registered:false});
   } catch (e) {
-    // Token opaco: sin backend no se puede saber qué libro es. Honestidad total.
     const invalid = e.message && e.message !== 'invalid' && !/fetch|abort|timeout|network/i.test(e.message);
     c.innerHTML = stateHtml({
-      title: invalid ? 'Este enlace ya no es válido' : 'El servidor está despertando',
+      title: invalid ? 'Este enlace ya no es válido' : 'Tardó demasiado',
       text: invalid ? esc(e.message)
-        : 'Tu enlace es correcto, pero el servidor tardó demasiado en responder. Espera un minuto y recarga esta página, o pide tu libro otra vez gratis aquí abajo.',
+        : 'Espera un minuto y recarga esta página, o pide tu libro otra vez gratis aquí abajo.',
       action:'retry'});
     $('#entAgain')?.addEventListener('click', () => {
       c.classList.remove('show'); setStickyCta(true);
