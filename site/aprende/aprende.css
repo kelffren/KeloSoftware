@@ -261,3 +261,15 @@ html.js .reveal.visible{opacity:1;transform:none}
 .escena iframe{width:100%;height:min(78vh,640px);border:0;border-radius:16px;
   background:#123b2c;display:block;box-shadow:var(--sombra)}
 .marco-acciones{margin-top:12px}
+
+/* Pasada de diseño 02 (2026-12-13): la tarjeta recuerda que ya la
+   escuchaste/copiaste — progreso visible tipo Babbel/Duolingo, sin
+   librerías. Foco visible para teclado en botones y enlaces. */
+.frase{transition:border-color .25s,box-shadow .25s}
+.frase.escuchada{border-color:var(--verde)}
+.frase.escuchada .num{background:var(--verde);color:#fff}
+.frase.escuchada .num::after{content:" ✓"}
+.btn.escuchar[aria-pressed="true"],.btn.copiar.copiada{
+  background:var(--verde);border-color:var(--verde);color:#fff}
+a:focus-visible,button:focus-visible,summary:focus-visible{
+  outline:3px solid var(--dorado);outline-offset:2px;border-radius:6px}
