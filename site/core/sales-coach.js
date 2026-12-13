@@ -5,9 +5,8 @@ export function mountSalesCoach({auth,ensureSession,root=document.getElementById
  if(!root)return {reset(){}};
  const create=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el};
  const button=(text,fn)=>{const b=create('button',text);b.type='button';b.onclick=fn;return b};
- const open=button('✦ Guía IA · KELO',()=>{dialog.showModal();void refresh()});open.className='primary';open.style.margin='8px 0';
- root.prepend(open);
- const home=document.getElementById('homeView');if(home&&!home.querySelector('.kdash-guide')){const b=button('✦ Abrir guía de ventas IA',()=>open.click());b.className='kdash-guide';home.prepend(b)}
+ // Orden del fundador 2026-12-13: sin botones de Guía de ventas IA en la interfaz.
+ // El diálogo queda montado pero sin entrada visible; reversible restaurando los botones.
  const general=mountKeloAI({auth,api});
  const dialog=create('dialog');dialog.setAttribute('aria-label','KELO Sales Coach');dialog.style.cssText='width:min(92vw,620px);max-height:88dvh;overflow:auto;border:1px solid #d1d5db;border-radius:20px;padding:16px;box-sizing:border-box';
  const title=create('h2','KELO Sales Coach');const bar=create('div');bar.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px';bar.append(title,button('Cerrar',()=>dialog.close()));
