@@ -40,6 +40,26 @@ si la capa falla, se emite sin ella. Interruptor en Ajustes → «Capa de
 pantalla: QR + banner» (encendida por defecto), con el destino del QR
 visible en el panel.
 
+**Modo audiencia 🎮 (Muse interactúa):** apagado por defecto; se enciende
+con un comando de Muse por el manifiesto (`{"tipo":"audiencia",
+"accion":"activar","duracion_min":60}`, también `reto_ahora`,
+`votacion_ahora`, `anunciar`, `meta`, `desactivar`) o con el botón del
+panel, y se apaga solo al cumplir la duración o al detener el directo.
+Reto de la frase A/B (32 retos de situaciones USA, cuenta atrás en
+pantalla, puntos por acierto y rapidez, ranking de la noche), votación de
+la próxima historia (la ganadora va de siguiente), comandos `!nuevo`
+`!libro` `!curso` `!puntos` `!ranking` `!apoyo`, alertas de apoyo
+(seguidor/sub/sub regalada/KICKs/raid/propina) con tono corto y saludo con
+voz del sistema si el mensaje pasa moderación y llega al mínimo, barra de
+meta, top supporter y tren de impulso. Sin apuestas ni premios
+monetarios; el cobro no pasa por KELO (enlace de propinas configurable;
+subs y KICKs por Kick). Chat/eventos enchufables y conformes: conector
+oficial de Kick preparado (app Developer + bot por variables de entorno
+`KELO_KICK_CLIENT_ID`/`KELO_KICK_BOT_TOKEN` en la PC, nunca en el repo;
+sin credencial no lee ni escribe y el panel lo dice), webhook de eventos
+`POST /api/audiencia/evento` solo con `KELO_AUDIENCIA_WEBHOOK_SECRET`, e
+inyector de prueba en el panel («probar como si el chat dijera…»).
+
 Meter un video nuevo **sin apagar el directo** (súbelo en Ajustes y, en la
 tarjeta de la emisora en vivo, elige el video y toca un botón):
 

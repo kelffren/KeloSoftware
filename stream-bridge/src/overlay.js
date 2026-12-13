@@ -126,7 +126,7 @@ function layout(w, h) {
   qrCard.x = w - r(24) - qrCard.w;
   const banner = { x: r(24), h: r(82) };
   banner.w = vertical ? w - r(48) : Math.min(r(640), w - r(24) - qrCard.w - r(48));
-  banner.y = h - r(168);
+  banner.y = h - r(186);
   qrCard.y = vertical ? banner.y - qrCard.h - r(16) : h - r(24) - qrCard.h;
   return {
     s, banner,
@@ -141,20 +141,76 @@ const escFuente = (f) => String(f).replace(/\\/g, '/').replace(/:/g, '\\:');
 
 // Filtro ffmpeg completo del alimentador: escala+pad del video, banner
 // vino/dorado/marfil y tarjeta QR encima. Entrada 0 = video, 1 = PNG QR.
+// Tarjeta del Modo Audiencia (reto/votación/resultado/alerta/anuncio) +
+// barra de meta + tren de impulso. Geometría: tarjeta abajo a la izquierda
+// ENCIMA del banner (zona de torsos, fuera de caras y subtítulos), meta
+// arriba en el centro entre las pastillas. Guardián de la Cara: la tarjeta
+// nunca entra en la zona alta de caras ni en la franja de subtítulos.
+function filtrosAudiencia(p, aud, fuente) {
+  if (!aud || (!aud.tarjeta && !aud.tren && !aud.meta)) return [];
+  const s = Math.min(p.w / 1280, p.h / 720), r = (n) => Math.max(2, Math.round(n * s));
+  const vino = '0x3d0a1a@0.92', dorado = '0xc9a24b', marfil = '0xf7f1e3';
+  const out = [];
+  if (aud.meta) {
+    const w = r(440), x = Math.round((p.w - w) / 2), y = r(12), h = r(38);
+    const lleno = Math.round(w * Math.min(100, aud.meta.pct || 0) / 100);
+    out.push(`drawbox=x=${x}:y=${y}:w=${w}:h=${h}:color=${vino}:t=fill`,
+      `drawbox=x=${x}:y=${y}:w=${w}:h=${h}:color=${dorado}@0.95:t=2`);
+    if (lleno > 4) out.push(`drawbox=x=${x}:y=${y}:w=${lleno}:h=${h}:color=${dorado}@0.55:t=fill`);
+    if (fuente) out.push(`drawtext=fontfile='${escFuente(fuente)}':text='${escTexto(`META ${aud.meta.actual}/${aud.meta.objetivo} ${aud.meta.tipo}`)}':fontsize=${r(19)}:fontcolor=${marfil}:x=${x}+(${w}-text_w)/2:y=${y + r(8)}`);
+  }
+  if (aud.tren && fuente) {
+    // Chip del tren encima de la tarjeta QR (derecha, zona de torsos):
+    // arriba en el centro rozaría frentes; aquí no tapa caras ni subtítulos.
+    const w = r(150), x = p.w - r(24) - w, y = p.h - r(268);
+    out.push(`drawbox=x=${x}:y=${y}:w=${w}:h=${r(52)}:color=${vino}:t=fill`,
+      `drawbox=x=${x}:y=${y}:w=${w}:h=${r(52)}:color=${dorado}@0.95:t=2`,
+      `drawtext=fontfile='${escFuente(fuente)}':text='TREN IMPULSO':fontsize=${r(14)}:fontcolor=${dorado}:x=${x}+(${w}-text_w)/2:y=${y + r(6)}`,
+      `drawtext=fontfile='${escFuente(fuente)}':text='NIVEL ${aud.tren.nivel}':fontsize=${r(20)}:fontcolor=${marfil}:x=${x}+(${w}-text_w)/2:y=${y + r(26)}`);
+  }
+  const t = aud.tarjeta;
+  if (t) {
+    const x = r(24), w = Math.min(r(760), p.w - r(48)), h = r(176), y = p.h - r(374);
+    out.push(`drawbox=x=${x}:y=${y}:w=${w}:h=${h}:color=${vino}:t=fill`,
+      `drawbox=x=${x}:y=${y}:w=${w}:h=${h}:color=${dorado}@0.95:t=2`,
+      `drawbox=x=${x}:y=${y}:w=${Math.max(4, r(7))}:h=${h}:color=${dorado}:t=fill`);
+    if (fuente) {
+      const ff = `fontfile='${escFuente(fuente)}'`, tx = x + r(24);
+      const maxC = Math.max(20, Math.floor((w - r(120)) / (r(24) * 0.52)));
+      out.push(`drawtext=${ff}:text='${escTexto(truncar(t.titulo, maxC))}':fontsize=${r(21)}:fontcolor=${dorado}:x=${tx}:y=${y + r(14)}`);
+      (t.lineas || []).slice(0, 4).forEach((linea, i) => {
+        out.push(`drawtext=${ff}:text='${escTexto(truncar(linea, maxC))}':fontsize=${r(24)}:fontcolor=${marfil}:x=${tx}:y=${y + r(48 + i * 32)}`);
+      });
+      if (t.cuentaAtrasSeg != null) {
+        // Cuenta atrás viva dentro de ffmpeg: el alimentador arranca con la
+        // ronda, así que t=0 es el inicio y no hay que reiniciar por segundo.
+        out.push(`drawtext=${ff}:text='%{eif\\:max(0\\,${Math.round(t.cuentaAtrasSeg)}-t)\\:d}':fontsize=${r(44)}:fontcolor=${dorado}:x=${x + w - r(84)}:y=${y + r(12)}`);
+      }
+    }
+  }
+  return out;
+}
 function filtroOverlay(p, spec, fuente) {
   const L = layout(p.w, p.h), b = L.banner, c = L.qrCard;
   const vino = '0x3d0a1a@0.90', dorado = '0xc9a24b', marfil = '0xf7f1e3';
   const partes = [
     `[0:v]scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}[base]`,
     `[1:v]scale=${L.qr.lado}:${L.qr.lado}:flags=neighbor[qr]`,
-    `[base]drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${vino}:t=fill` +
-    `,drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${dorado}@0.95:t=2` +
-    `,drawbox=x=${b.x}:y=${b.y}:w=${Math.max(4, Math.round(7 * L.s))}:h=${b.h}:color=${dorado}:t=fill` +
-    `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=0xf7f1e3@0.96:t=fill` +
-    `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=${dorado}@0.95:t=2[bg]`,
-    `[bg][qr]overlay=x=${L.qr.x}:y=${L.qr.y}:shortest=1[conqr]`,
   ];
-  if (!fuente) { partes.push('[conqr]format=yuv420p[v]'); return partes.join(';'); }
+  if (spec.soloAudiencia) {
+    // Capa QR/banner apagada pero Modo Audiencia jugando: solo su tarjeta.
+    partes.push('[base][qr]overlay=x=-10000:y=-10000:shortest=1[conqr]');
+  } else {
+    partes.push(
+      `[base]drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${vino}:t=fill` +
+      `,drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${dorado}@0.95:t=2` +
+      `,drawbox=x=${b.x}:y=${b.y}:w=${Math.max(4, Math.round(7 * L.s))}:h=${b.h}:color=${dorado}:t=fill` +
+      `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=0xf7f1e3@0.96:t=fill` +
+      `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=${dorado}@0.95:t=2[bg]`,
+      `[bg][qr]overlay=x=${L.qr.x}:y=${L.qr.y}:shortest=1[conqr]`);
+  }
+  const aud = filtrosAudiencia(p, spec.audiencia, fuente);
+  if (!fuente) { partes.push(`[conqr]${aud.length ? aud.join(',') + ',' : ''}format=yuv420p[v]`); return partes.join(';'); }
   const ff = `fontfile='${escFuente(fuente)}'`;
   const tx = b.x + Math.round(24 * L.s);
   // Título largo: se encoge la letra antes que cortarlo (Guardián de la
@@ -163,13 +219,13 @@ function filtroOverlay(p, spec, fuente) {
   const tituloPx = titulo.length > L.maxTitulo
     ? Math.max(Math.round(19 * L.s), Math.floor(L.tituloPx * L.maxTitulo / titulo.length)) : L.tituloPx;
   const maxTitulo = Math.floor(L.maxTitulo * L.tituloPx / tituloPx);
-  const textos = [
+  const textos = spec.soloAudiencia ? [] : [
     `drawtext=${ff}:text='${escTexto(truncar(titulo, maxTitulo))}':fontsize=${tituloPx}:fontcolor=${marfil}:x=${tx}:y=${b.y + Math.round(13 * L.s)}`,
     `drawtext=${ff}:text='${escTexto(spec.banner.linea2)}':fontsize=${L.linea2Px}:fontcolor=${dorado}:x=${tx}:y=${b.y + Math.round(50 * L.s)}`,
     `drawtext=${ff}:text='Escanea':fontsize=${L.etiquetaPx}:fontcolor=0x3d0a1a:x=${c.x}+(${c.w}-text_w)/2:y=${L.qr.y + L.qr.lado + Math.round(7 * L.s)}`,
     `drawtext=${ff}:text='video completo':fontsize=${L.etiquetaPx}:fontcolor=0x3d0a1a:x=${c.x}+(${c.w}-text_w)/2:y=${L.qr.y + L.qr.lado + Math.round(29 * L.s)}`,
   ];
-  partes.push(`[conqr]${textos.join(',')},format=yuv420p[v]`);
+  partes.push(`[conqr]${[...textos, ...aud].join(',')},format=yuv420p[v]`);
   return partes.join(';');
 }
 
@@ -186,4 +242,4 @@ function prepararOverlay({ dataDir, videos = [], actual = null, ahora = Date.now
   return { ...destino, etiqueta: ETIQUETA_QR, banner, qrPng: qrPngPath };
 }
 module.exports = { CANAL_YOUTUBE, ETIQUETA_QR, youtubeValida, limpiarTitulo, elegirDestinoQR,
-  datosBanner, truncar, qrPng, buscarFuente, layout, filtroOverlay, prepararOverlay };
+  datosBanner, truncar, qrPng, buscarFuente, layout, filtroOverlay, filtrosAudiencia, prepararOverlay };

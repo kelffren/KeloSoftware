@@ -202,10 +202,24 @@ function feederVideoArgs(file, profile, overlay = null, offsetSec = 0) {
   return ['-hide_banner', '-loglevel', 'error', '-re', ...seek, '-i', file,
     '-map', '0:v:0', '-vf', vf, '-an', '-f', 'rawvideo', 'pipe:1'];
 }
-function feederAudioArgs(file, offsetSec = 0) {
+function feederAudioArgs(file, offsetSec = 0, extra = null) {
   const seek = offsetSec > 0.5 ? ['-ss', String(Math.floor(offsetSec))] : [];
-  return ['-hide_banner', '-loglevel', 'error', '-re', ...seek, '-i', file,
-    '-map', '0:a:0', '-vn', '-c:a', 'pcm_s16le', '-ar', '44100', '-ac', '2', '-f', 's16le', 'pipe:1'];
+  const base = ['-hide_banner', '-loglevel', 'error', '-re', ...seek, '-i', file];
+  const salida = ['-vn', '-c:a', 'pcm_s16le', '-ar', '44100', '-ac', '2', '-f', 's16le', 'pipe:1'];
+  // Alerta del Modo Audiencia: tono corto con causa y/o saludo con voz
+  // (archivo WAV) mezclados sobre el episodio, que baja a 0.55 mientras
+  // suena. Sin extra, el audio va intacto como siempre.
+  if (extra?.archivo || extra?.tono) {
+    const inputs = [...base];
+    const filtros = ['[0:a]volume=0.55[ep]'];
+    let n = 1;
+    if (extra.tono) { inputs.push('-f', 'lavfi', '-i', 'sine=frequency=880:duration=0.55'); filtros.push(`[${n}:a]volume=0.16,adelay=120|120[tono]`); n += 1; }
+    if (extra.archivo) { inputs.push('-i', extra.archivo); filtros.push(`[${n}:a]volume=0.95,adelay=800|800[voz]`); n += 1; }
+    const mezcla = ['[ep]', ...(extra.tono ? ['[tono]'] : []), ...(extra.archivo ? ['[voz]'] : [])].join('');
+    filtros.push(`${mezcla}amix=inputs=${n}:duration=first:dropout_transition=0:normalize=0[a]`);
+    return [...inputs, '-filter_complex', filtros.join(';'), '-map', '[a]', ...salida];
+  }
+  return [...base, '-map', '0:a:0', ...salida];
 }
 // Si el video no trae audio, silencio en tiempo real para no desfasar.
 function feederSilenceArgs() {

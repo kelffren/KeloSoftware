@@ -66,20 +66,103 @@ input,select,button{max-width:100%}img,video{max-width:100%}
  .row{flex-wrap:wrap}.row>*{flex:1 1 150px}
  .btn.salir{font-size:24px;padding:22px}
 }
+
+/* --- Rediseño Apple 2026-12-13: 3 estados, cristal, acordeones, tab bar --- */
+header{position:sticky;top:0;z-index:8;background:rgba(247,242,234,.82);
+backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+border-bottom:1px solid rgba(176,138,79,.25);border-radius:0 0 22px 22px}
+.estado-chip{display:inline-flex;align-items:center;gap:7px;margin:8px 0 2px;padding:6px 14px;
+border-radius:999px;font-size:13.5px;font-weight:700;background:#efe4d2;color:#6d5b49;
+border:1px solid #e0cfab;transition:all .35s}
+.estado-chip.listo{background:#e7f6ec;color:#146c2e;border-color:#9fd8ae}
+.estado-chip.vivo{background:#fbe3e1;color:#b3261e;border-color:#f0a9a3}
+.estado-chip .punto{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.estado-chip.vivo .punto{animation:latido 1.2s ease-in-out infinite}
+@keyframes latido{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
+.card{animation:sube .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes sube{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+button{transition:transform .15s cubic-bezier(.22,1,.36,1),background .2s}
+button:active{transform:scale(.975)}
+.banner-publica{display:none;text-align:center;border-color:var(--bronce);
+background:linear-gradient(160deg,#fff8ea,#f7ecd4)}
+.banner-publica h2{font-size:22px}
+body.estado-publica .banner-publica{display:block}
+body.estado-publica #conexion,body.estado-publica #cardModos,body.estado-publica #qrCard,
+body.estado-publica #secPcApagada{display:none}
+body.estado-publica.mostrar-todo #conexion,body.estado-publica.mostrar-todo #secPcApagada{display:block}
+body.estado-pc #conexion,body.estado-lan-pc #conexion{display:none}
+body.emparejado #qrCard,body.emparejado #conexion,body.emparejado #cardScan,
+body.emparejado #cardInstalar,body.emparejado .banner-publica{display:none!important}
+#qrEstado{font-size:17px;font-weight:700;text-align:center;color:var(--vino);margin:14px 0 4px}
+#qrDatos{text-align:center;font-size:15px;color:#6d5b49;line-height:1.6}
+#qrDatos b{color:var(--tinta);font-size:19px;letter-spacing:2px}
+#qrDatos .dir{font-family:ui-monospace,monospace;font-size:14.5px;word-break:break-all}
+details.acordeon>summary{font-family:Georgia,serif;font-size:19px;color:var(--vino);
+cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.acordeon>summary::-webkit-details-marker{display:none}
+details.acordeon>summary::after{content:"›";font-size:26px;line-height:1;color:var(--bronce);
+transition:transform .3s cubic-bezier(.22,1,.36,1);flex:none}
+details.acordeon[open]>summary::after{transform:rotate(90deg)}
+details.acordeon[open]>*:not(summary){animation:sube .35s cubic-bezier(.22,1,.36,1) both}
+details.ajustes>summary{list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.ajustes>summary::-webkit-details-marker{display:none}
+details.ajustes>summary::after{content:"›";font-size:26px;color:var(--bronce);
+transition:transform .3s cubic-bezier(.22,1,.36,1)}
+details.ajustes[open]>summary::after{transform:rotate(90deg)}
+#tabbar{display:none;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
+z-index:9;max-width:560px;margin:auto;padding:8px;border-radius:26px;
+background:rgba(255,253,249,.82);backdrop-filter:blur(18px) saturate(1.5);
+-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(176,138,79,.35);
+box-shadow:0 16px 40px rgba(91,31,42,.22)}
+body.emparejado #tabbar{display:flex}
+body.emparejado main{padding-bottom:120px}
+#tabbar button{flex:1;background:none;color:#8a7460;font-size:12px;font-weight:700;
+display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:19px}
+#tabbar button svg{width:24px;height:24px}
+#tabbar button.activo{background:var(--vino);color:#fff}
+body.emparejado #msg{bottom:104px}
+#panel.oculto{display:none!important} /* el style inline ganaba a .oculto: el panel se veía siempre */
+body.estado-pc.emparejado #qrCard{display:block!important}
+
+.rescate-cajas{display:flex;gap:14px;justify-content:center;margin:12px 0 4px}
+.rescate-cajas input{width:76px;height:92px;text-align:center;font-size:52px;font-weight:800;
+border-radius:20px;border:2px solid var(--bronce);color:var(--vino);background:#fffdf8;padding:0}
+#qrRescate{font-size:17px;text-align:center;color:#6d5b49;margin-top:12px}
+#qrRescate b{font-size:44px;letter-spacing:8px;color:var(--vino);vertical-align:middle}
 </style></head><body>
 <header><h1>KELO <span>Stream</span></h1>
-<p class="sub">Sube un video y transmítelo a la vez en YouTube, Facebook, TikTok e Instagram. Tu teléfono es el control remoto; el video vive en el servidor.</p></header>
+<p class="estado-chip" id="estadoChip">Sin conectar</p>
+<p class="sub">Tu emisora en vivo a la vez en YouTube, Facebook, TikTok e Instagram, con tu iPhone de control.</p></header>
 <main>
+<section class="card banner-publica" id="bannerPublica">
+ <h2>Estás en la página pública</h2>
+ <p class="nota" style="font-size:15.5px">Esto <b>NO es tu panel</b>: es solo la puerta de entrada.<br>
+ Tu panel vive en tu PC. Escanea su QR y entras directo, sin escribir nada.</p>
+ <p class="nota"><button class="del" id="btnOtrasFormas" type="button" style="color:var(--vino);font-weight:700">Otras formas de entrar ›</button></p>
+</section>
+<section class="card" id="cardTuPc" style="display:none;text-align:center;border-color:var(--bronce)">
+ <h2>💻 Tu PC · KELO Stream</h2>
+ <p class="nota" style="font-size:15.5px">Este iPhone ya está enlazado con tu PC. Entra directo, sin QR ni código.</p>
+ <button class="btn salir" id="btnEntrarPc" type="button">Entrar a mi panel</button>
+ <p class="nota" style="margin-top:10px">¿No entra? Tu PC pudo cambiar de dirección: escanea su QR aquí abajo o usa los 2 números que muestra.</p>
+</section>
+
 <section class="card oculto" id="qrCard">
- <h2>📱 Escanea con tu iPhone y entra</h2>
+ <h2>📱 Tu iPhone entra escaneando esto</h2>
  <div id="qrBox"></div>
  <p class="nota" style="text-align:center">Abre la cámara del iPhone, apunta al código y toca el enlace. Entras ya emparejado, sin escribir nada. (Mismo WiFi que esta PC.)</p>
+ <p id="qrEstado">Esperando tu iPhone…</p>
+ <div id="qrDatos"></div>
+ <p id="qrRescate"></p>
 </section>
 <section class="card" id="conexion">
- <h2>1 · Conectar con tu servidor</h2>
+ <h2>Entra con el código de tu PC</h2>
  <label>Código de emparejamiento (el de 6 dígitos que muestra tu PC)</label>
  <input id="pairCode" inputmode="numeric" placeholder="123456">
- <button class="btn" id="btnPair">Emparejar este teléfono</button>
+ <button class="btn" id="btnPair">Entrar a mi panel ✓</button>
+ <p class="nota" style="text-align:center;font-size:15.5px;margin-top:16px"><b>¿Ya estabas dentro y te sacó?</b><br>Escribe los 2 números que salen en tu PC:</p>
+ <div class="rescate-cajas"><input id="rescate1" inputmode="numeric" maxlength="1" aria-label="Primer número"><input id="rescate2" inputmode="numeric" maxlength="1" aria-label="Segundo número"></div>
+
  <details style="margin-top:12px"><summary class="nota">Conexión avanzada (servidor con HTTPS)</summary>
  <label>Dirección del puente</label>
  <input id="bridgeUrl" placeholder="https://stream.tudominio.com" inputmode="url">
@@ -98,54 +181,90 @@ input,select,button{max-width:100%}img,video{max-width:100%}
  <p class="nota" id="museState"></p>
  <p class="chip" id="keepAwakeChip"></p>
 </section>
+<details class="card acordeon" id="audienciaCard">
+ <summary>🎮 Modo audiencia <span class="meta" id="audResumen">· Muse juega con tu chat</span></summary>
+ <p class="nota" id="audienciaState">Apagado. Cuando lo enciendas, Muse juega con tu audiencia: retos de la frase, votación de historia, alertas y saludo con voz. Tú te dedicas a otra cosa.</p>
+ <div class="row"><button class="btn" id="btnAudiencia" style="margin-top:0">▶ Encender modo audiencia (60 min)</button>
+ <button class="btn sec" id="btnAudienciaStop" style="margin-top:0">■ Parar</button></div>
+ <div class="row"><button class="btn sec" id="btnReto" style="margin-top:0">🎯 Reto ahora</button>
+ <button class="btn sec" id="btnVotacion" style="margin-top:0">🗳️ Votación ahora</button></div>
+ <p class="nota" id="audienciaRanking"></p>
+ <details><summary>Probar como si el chat dijera…</summary>
+  <div class="row"><input id="audUsuario" placeholder="Nombre (ej. MariaNYC)"><input id="audTexto" placeholder="A, B, 1, 2 o !nuevo"></div>
+  <button class="btn sec" id="btnChatPrueba">Mandar mensaje de prueba</button>
+  <div class="row"><select id="audEventoTipo"><option value="follow">Nuevo seguidor</option><option value="sub">Suscripción</option><option value="gift">Sub regalada</option><option value="kicks">KICKs</option><option value="raid">Raid</option><option value="tip">Propina</option></select>
+  <input id="audEventoCant" inputmode="numeric" placeholder="Cantidad"></div>
+  <input id="audEventoMsg" placeholder="Mensaje del donante (se lee con voz si llega al mínimo)">
+  <button class="btn sec" id="btnEventoPrueba">Probar alerta</button>
+  <div class="row"><button class="btn sec" id="btnPausaAlertas" style="margin-top:0">⏸️ Pausar alertas</button>
+  <button class="btn sec" id="btnSaltarAlerta" style="margin-top:0">⏭️ Saltar alerta</button></div>
+ </details>
+ <details><summary>Meta, precios de apoyo y enlaces</summary>
+  <div class="row"><select id="audMetaTipo"><option value="seguidores">Meta de seguidores</option><option value="subs">Meta de subs</option><option value="donaciones">Meta de donaciones</option></select>
+  <input id="audMetaObj" inputmode="numeric" placeholder="Objetivo (ej. 100)"></div>
+  <label>Enlace de propinas (Streamlabs/StreamElements u otro que elijas; el cobro no pasa por KELO)</label>
+  <input id="audEnlaceApoyo" placeholder="https://…">
+  <div class="row"><input id="audPrecioSaludo" inputmode="decimal" placeholder="Saludo con voz $">
+  <input id="audPrecioHistoria" inputmode="decimal" placeholder="Elige historia $">
+  <input id="audPrecioReto" inputmode="decimal" placeholder="Reto dedicado $"></div>
+  <label>Mínimo para leer el mensaje con voz ($)</label><input id="audTtsMin" inputmode="decimal" placeholder="5">
+  <button class="btn sec" id="btnAudConfig">Guardar meta y precios</button>
+  <p class="nota">Ojo con propinas externas: pueden tener contracargos (te quitan el dinero después) y nunca muestres tu nombre real de PayPal en pantalla. Subs y KICKs van por Kick (95/5 para ti).</p>
+ </details>
+</details>
 <details class="card ajustes" id="ajustes"><summary>⚙️ Ajustes (video, destinos, medidor…)</summary>
 <div style="display:grid;gap:16px;margin-top:14px">
-<section class="card">
- <h2>Pantalla protegida</h2>
+<details class="card acordeon" id="secDispositivos"><summary>📱 Dispositivos recordados</summary>
+ <p class="nota">Quién puede entrar a tu panel y cómo se conectó. Si pierdes un teléfono, toca «Olvidar» y deja de poder entrar al instante.</p>
+ <div id="listaDispositivos"><p class="nota">Cargando…</p></div>
+</details>
+
+<details class="card acordeon"><summary>Pantalla protegida</summary>
+
  <label class="switch-row"><input type="checkbox" id="keepAwakeToggle" checked>
  <span><b>Mantener mi PC despierta mientras transmito</b><br>
  <span class="nota">KELO Stream le pide a Windows que no apague la pantalla ni duerma la PC durante el directo. Al detener, todo vuelve a como estaba.</span></span></label>
  <p class="nota">Deja la PC <b>enchufada</b> siempre. Ojo: cerrar la tapa de una laptop puede dormirla igual, según su configuración.</p>
-</section>
-<section class="card">
- <h2>Capa de pantalla</h2>
+</details>
+<details class="card acordeon"><summary>Capa de pantalla</summary>
+
  <label class="switch-row"><input type="checkbox" id="overlayToggle" checked>
  <span><b>Capa de pantalla: QR + banner</b><br>
  <span class="nota">Encima del video sale el título del episodio y un código QR al video completo en YouTube, para que quien te ve en Kick caiga en YouTube en un toque. Cambia solo con cada episodio.</span></span></label>
  <p class="nota" id="overlayState"></p>
-</section>
-<section class="card">
- <h2>Actualizaciones</h2>
+</details>
+<details class="card acordeon"><summary>Actualizaciones</summary>
+
  <p class="nota" id="updateState">KELO Stream se actualiza solo al arrancar y cada 6 horas, sin tocar tus claves ni tus videos. Nunca en mitad de un directo.</p>
  <button class="btn sec" id="btnUpdate">Buscar actualización</button>
-</section>
-<section class="card">
- <h2>Medidor de fuerza</h2>
+</details>
+<details class="card acordeon"><summary>Medidor de fuerza</summary>
+
  <p class="nota" id="capMsg">Midiendo tu equipo…</p>
  <label>Tu subida a internet en Mbps (mírala en speedtest.net, el número de «Upload»)</label>
  <div class="row"><input id="uploadMbps" inputmode="decimal" placeholder="Ej. 20">
  <button class="btn sec" id="btnCapacity" style="margin-top:0">Medir mi equipo</button></div>
-</section>
+</details>
 
-<section class="card">
- <h2>Directo desde este teléfono</h2>
+<details class="card acordeon"><summary>Directo desde este teléfono</summary>
+
  <p class="nota">Tu cámara y micrófono salen por el puente a todos los destinos marcados de una emisora tipo «teléfono». Crea la emisora abajo marcando esa fuente.</p>
  <video id="cam" autoplay muted playsinline style="width:100%;border-radius:14px;background:#241a12;display:none"></video>
  <label>Emisora de teléfono</label><select id="phoneStation"></select>
  <button class="btn grande" id="btnPhone">▶ Salir en vivo con mi cámara</button>
-</section>
+</details>
 
-<section class="card">
- <h2>2 · Subir video</h2>
+<details class="card acordeon"><summary>Videos de tu emisora</summary>
+
  <input type="file" id="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm">
  <progress id="prog" value="0" max="100" class="oculto"></progress>
  <button class="btn" id="btnUpload">Subir al servidor</button>
  <p class="nota">El video se sube entero al puente antes de transmitir: Safari en iPhone no deja reproducir un video del teléfono y mandarlo en directo de forma fiable, así que esta es la vía segura.</p>
  <div id="videos"></div>
-</section>
+</details>
 
-<section class="card">
- <h2>3 · Destinos</h2>
+<details class="card acordeon" id="secDestinos"><summary>Destinos: dónde sales en vivo</summary>
+
  <div id="destinations"></div>
  <label>1 · Toca la plataforma</label>
  <div class="plat">
@@ -175,10 +294,10 @@ input,select,button{max-width:100%}img,video{max-width:100%}
  <input id="dKey" type="password" placeholder="Pega la clave aquí" style="font-size:19px;padding:16px">
  <button class="btn grande" id="btnDest">Guardar y dejar listo ✓</button>
  <p class="nota">La clave nunca vuelve a este navegador: solo verás sus últimos 4 caracteres.</p>
-</section>
+</details>
 
-<section class="card">
- <h2>4 · Emisoras</h2>
+<details class="card acordeon" id="secCola"><summary>Cola y emisoras</summary>
+
  <div id="stations"></div>
  <label>Nombre de la emisora</label>
  <input id="sName" placeholder="Emisora 1 — Historia apartamento">
@@ -202,11 +321,10 @@ input,select,button{max-width:100%}img,video{max-width:100%}
  <label>Destinos (enciende los que quieras a la vez)</label><div id="sDests"></div>
  <button class="btn" id="btnStation">Crear emisora</button>
  <p class="nota">Un formato por emisora: para salir horizontal en YouTube y vertical en TikTok a la vez, crea dos emisoras con el mismo video.</p>
-</section>
+</details>
 </div></details>
 </div>
-<section class="card">
- <h2>¿Tu PC está apagada?</h2>
+<details class="card acordeon" id="secPcApagada"><summary>¿Tu PC está apagada?</summary>
  <p class="nota">Sin PC ni servidor encendidos, el teléfono solo puede salir a <b>1 sitio a la vez</b> con la app de cada plataforma. El multistream necesita el puente encendido recibiendo y repartiendo. Al escalar a servidor, este modo desaparece: tu teléfono mandará su señal al servidor y saldrá a todos a la vez.</p>
  <div class="row">
   <button class="btn sec" onclick="location.href='youtube://'">YouTube</button>
@@ -220,8 +338,14 @@ input,select,button{max-width:100%}img,video{max-width:100%}
  • <b>Premiere de YouTube:</b> subes el video desde el teléfono y se estrena como si fuera directo, con chat. No es directo de verdad, pero para un video grabado cumple.<br>
  • <b>Captura de pantalla</b> (app tipo Larix Screencaster): reproduces el video a pantalla completa y lo mandas a YouTube por RTMP. Es un truco: calidad y audio limitados en iOS.</p>
  <p class="nota">O despierta tu PC desde el teléfono con Wake-on-LAN (guía en el README) y el puente arranca solo.</p>
-</section>
+</details>
 </main>
+<nav id="tabbar" aria-label="Secciones">
+ <button type="button" data-tab="inicio" class="activo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>Inicio</button>
+ <button type="button" data-tab="cola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Cola</button>
+ <button type="button" data-tab="destinos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 2.7 15.4 0 18M12 3c-2.7 2.6-2.7 15.4 0 18"/></svg>Destinos</button>
+ <button type="button" data-tab="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg>Ajustes</button>
+</nav>
 <div id="msg"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -245,11 +369,34 @@ const chipPeso=p=>p>1?` <span class="pill impulso">🔥 impulso ×${p}</span>`:'
 const chipFecha=f=>chipPeso(pesoFecha(f));
 
 async function refresh(){
-  const [p,v,d,s,c]=await Promise.all([api('/api/presets'),api('/api/videos'),api('/api/destinations'),api('/api/stations'),api('/api/capacity')]);
+  const [p,v,d,s,c,au]=await Promise.all([api('/api/presets'),api('/api/videos'),api('/api/destinations'),api('/api/stations'),api('/api/capacity'),api('/api/audiencia').catch(()=>({audiencia:null}))]);
+  audiencia=au.audiencia;
   capacity=c.capacity;
   presets=p.presets; videos=v.videos; destinations=d.destinations; stations=s.stations; render();
 }
+let audiencia=null;
+function renderAudiencia(){
+  const a=audiencia; if(!a) return;
+  $('audienciaState').textContent = a.activo
+    ? '🟢 '+a.estado+' · '+a.kick.detalle+' · Meta '+a.meta.actual+'/'+a.meta.objetivo+' '+a.meta.tipo+(a.tren.nivel?' · 🔥 tren nivel '+a.tren.nivel:'')
+    : '⚪ Apagado · '+a.kick.detalle;
+  $('btnAudiencia').textContent=a.activo?'🎮 Modo audiencia encendido':'▶ Encender modo audiencia (60 min)';
+  const r=a.ranking.map((x,i)=>`${i+1}. ${esc(x.nombre)} ${x.puntos} pts`).join(' · ');
+  const t=a.topApoyo.map((x,i)=>`${i+1}. ${esc(x.nombre)}`).join(' · ');
+  $('audienciaRanking').innerHTML=(r?`🏆 Ranking del juego: ${r}`:'🏆 Ranking del juego: aún sin puntos')+(t?`<br>💛 Top apoyo: ${t}`:'');
+}
+async function audAccion(body){try{const j=await api('/api/audiencia',{method:'POST',body:JSON.stringify(body)});audiencia=j.audiencia;renderAudiencia();return j}catch(e){msg(e.message)}}
+$('btnAudiencia').onclick=()=>audAccion({accion:'activar',duracion_min:60});
+$('btnAudienciaStop').onclick=()=>audAccion({accion:'desactivar'});
+$('btnReto').onclick=()=>audAccion({accion:'reto_ahora'});
+$('btnVotacion').onclick=()=>audAccion({accion:'votacion_ahora'});
+$('btnChatPrueba').onclick=async()=>{const j=await audAccion({accion:'chat_prueba',usuario:$('audUsuario').value||'MariaNYC',texto:$('audTexto').value});if(j)msg(j.resultado?.ok?'Mensaje de prueba aplicado ✓':'No aplicó: '+(j.resultado?.motivo||''))};
+$('btnEventoPrueba').onclick=()=>audAccion({accion:'evento_prueba',evento:{tipo:$('audEventoTipo').value,nombre:$('audUsuario').value||'MariaNYC',cantidad:Number($('audEventoCant').value)||0,mensaje:$('audEventoMsg').value}});
+$('btnPausaAlertas').onclick=()=>audAccion({accion:'pausar_alertas',pausa:!(audiencia&&audiencia.pausaAlertas)});
+$('btnSaltarAlerta').onclick=()=>audAccion({accion:'saltar_alerta'});
+$('btnAudConfig').onclick=()=>audAccion({accion:'configurar',config:{enlaceApoyo:$('audEnlaceApoyo').value,precioSaludo:Number($('audPrecioSaludo').value)||undefined,precioHistoria:Number($('audPrecioHistoria').value)||undefined,precioReto:Number($('audPrecioReto').value)||undefined,ttsMin:Number($('audTtsMin').value)||undefined,meta:{tipo:$('audMetaTipo').value,objetivo:Number($('audMetaObj').value)||100,actual:audiencia?audiencia.meta.actual:0}}});
 function render(){
+  renderAudiencia();
   $('capMsg').textContent=capacity?capacity.message+' ('+capacity.cores+' núcleos, '+capacity.ramGB+' GB RAM)':'Pulsa «Medir mi equipo».';
   if(capacity?.recommendedProfile && !$('sProfile').dataset.touched) $('sProfile').value=capacity.recommendedProfile;
   $('phoneStation').innerHTML=stations.filter(x=>x.source==='telefono').map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')||'<option value="">Crea primero una emisora tipo teléfono</option>';
@@ -300,7 +447,7 @@ $('dUrl2').oninput=e=>e.target.dataset.touched=1;
 
 $('btnPair').onclick=async()=>{
   const code=$('pairCode').value.trim(); if(!code) return msg('Pon el código de 6 dígitos de tu PC.');
-  try{ const r=await fetch(location.origin+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+  try{ const r=await fetch(location.origin+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,metodo:window.__metodoPair||'Código'})});
     const j=await r.json(); if(!r.ok) throw new Error(j.error);
     base=location.origin; token=j.token; $('btnConnect').click();
   }catch(e){msg(e.message)}
@@ -462,7 +609,7 @@ refresh=async()=>{ await _refresh(); refreshQuick(); };
 // QR solo en la PC (loopback): el servidor lo niega a la red.
 // Nunca en silencio: la tarjeta se muestra desde el inicio, reintenta unas
 // veces y, si el QR no se puede dibujar, deja dirección + código en texto.
-if(['localhost','127.0.0.1'].includes(location.hostname)){
+if(['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)){
   $('qrCard').classList.remove('oculto');
   $('qrBox').innerHTML='<p class="nota">Cargando tu QR…</p>';
   let lastPair=null;
@@ -497,7 +644,145 @@ if(['localhost','127.0.0.1'].includes(location.hostname)){
 // Escaneaste el QR: emparejar solo y limpiar la dirección.
 const _pair=new URLSearchParams(location.search).get('pair');
 if(_pair){ history.replaceState(null,'',location.pathname);
-  $('pairCode').value=_pair; $('btnPair').click(); }
+  window.__metodoPair='QR'; $('pairCode').value=_pair; $('btnPair').click(); }
 setInterval(()=>{ if(base&&token&&!$('panel').classList.contains('oculto')) refresh().catch(()=>{}) },4000);
 if(base&&token) $('btnConnect').click();
+
+// --- Rediseño Apple 2026-12-13: tres estados inconfundibles ---
+// a) Página pública (github.io): banner + escanear QR. b) PC: QR grande
+// siempre + dirección/código visibles + «Esperando tu iPhone…».
+// c) Emparejado: directo a SALIR EN VIVO con barra inferior tipo iPhone.
+// Causa raíz «a veces no sale el QR»: la tarjeta solo nacía en localhost;
+// al abrir el panel en la PC por su dirección de red quedaba oculta en
+// silencio. Ahora ese caso explica y ofrece un botón a la vista correcta.
+(function(){
+  const host=location.hostname;
+  const esPublica=host.endsWith('github.io');
+  const esPC=['localhost','127.0.0.1','::1','[::1]'].includes(host);
+  const esRed=/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+  const esMovil=/iPhone|iPad|Android/i.test(navigator.userAgent);
+  const forzado=new URLSearchParams(location.search).get('estado');
+  const chip=$('estadoChip');
+  const setChip=(txt,clase)=>{ if(chip){chip.innerHTML='<span class="punto"></span>'+esc(txt);chip.className='estado-chip '+(clase||'');} };
+  if(esPublica||forzado==='publica'){ document.body.classList.add('estado-publica'); setChip('Página pública — escanea el QR de tu PC'); }
+  else if(esPC||forzado==='pc'){ document.body.classList.add('estado-pc'); setChip('Tu PC · esperando tu iPhone…'); }
+  else if(esRed&&!esMovil||forzado==='lan'){ document.body.classList.add('estado-lan-pc'); setChip('Tu PC · falta ver el QR'); }
+  else setChip('Sin conectar');
+  const bo=$('btnOtrasFormas');
+  if(bo) bo.onclick=()=>document.body.classList.toggle('mostrar-todo');
+  // PC abierta por dirección de red: el QR no se entrega a la red (seguridad),
+  // pero jamás en silencio: explicación clara + un botón.
+  if(document.body.classList.contains('estado-lan-pc')){
+    $('qrCard').classList.remove('oculto');
+    $('qrBox').innerHTML='<p class="nota" style="font-size:16px">Estás en tu PC, pero entraste por la dirección de red y por ahí el QR no se muestra (para que nadie más en tu WiFi lo vea).</p>'
+      +'<a class="btn salir" style="display:block;text-decoration:none;text-align:center" href="http://localhost:'+(location.port||'8787')+'/">Ver el QR de mi iPhone</a>';
+    const qe=$('qrEstado'); if(qe) qe.textContent='Un toque y aparece tu QR grande';
+  }
+  // En la PC: dirección + código siempre visibles bajo el QR, estado del
+  // iPhone en vivo y emparejado automático (sin teclear tu propio código).
+  if(document.body.classList.contains('estado-pc')){
+    let emparejando=false;
+    const info=async()=>{
+      try{
+        const r=await fetch('/api/local-qr'); if(!r.ok) return;
+        const j=await r.json();
+        const qe=$('qrEstado'), qd=$('qrDatos');
+        if(j.url&&qd) qd.innerHTML='¿Sin cámara? Abre en tu iPhone<br><span class="dir">'+esc(j.url.split('?')[0])+'</span><br>y escribe el código <b>'+esc(j.code)+'</b>';
+        if(qe) qe.textContent=j.pairedAt?'iPhone conectado ✓':'Esperando tu iPhone…';
+        const qr2=$('qrRescate'); if(qr2&&j.rescate) qr2.innerHTML='¿Tu iPhone te sacó? Escribe estos 2 números:<br><b>'+esc(j.rescate.codigo)+'</b>';
+        if(!token&&j.code&&!emparejando){ emparejando=true;
+          try{ const pr=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:j.code,metodo:'Esta PC'})});
+            const pj=await pr.json(); if(pr.ok&&pj.token){ token=pj.token; base=location.origin; $('btnConnect').click(); }
+          }catch{} emparejando=false; }
+      }catch{}
+    };
+    info(); setInterval(info,4000);
+  }
+  // Barra inferior tipo iPhone: Inicio · Cola · Destinos · Ajustes.
+  const irA=(id,abrir)=>{ const el=$(id); if(!el) return;
+    if(abrir){ const aj=$('ajustes'); if(aj) aj.open=true; if(el.tagName==='DETAILS') el.open=true; }
+    setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60); };
+  document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#tabbar button').forEach(x=>x.classList.toggle('activo',x===b));
+    ({inicio:()=>irA('quickCard'),cola:()=>irA('secCola',1),
+      destinos:()=>irA('secDestinos',1),ajustes:()=>irA('ajustes',1)})[b.dataset.tab]();
+  });
+  // Estado emparejado + chip de cabecera, sin tocar handlers existentes.
+  let reconectando=false;
+  const vigila=()=>{
+    const dentro=forzado==='emparejado'||!$('panel').classList.contains('oculto');
+    document.body.classList.toggle('emparejado',dentro);
+    if(forzado==='emparejado') $('panel').classList.remove('oculto');
+    if(typeof reconectando!=='undefined'&&reconectando) return;
+    if(dentro){
+      const vivo=typeof quick!=='undefined'&&quick?.station?.status.state==='en-vivo';
+      if(vivo) setChip('EN VIVO · '+(quick.destinations||[]).join(' · '),'vivo');
+      else if(!document.body.classList.contains('estado-pc')) setChip('Listo para salir en vivo','listo');
+      else setChip('Tu PC · panel listo','listo');
+    }
+  };
+  const audRes=()=>{ const st=$('audienciaState'), r=$('audResumen'); if(st&&r) r.textContent='· '+(st.textContent.split('.')[0]||'Muse juega con tu chat'); };
+  audRes(); setInterval(audRes,2000);
+  vigila(); setInterval(vigila,1000);
+
+  // Rescate de 2 dígitos + reconexión automática (2026-12-13).
+  const r1=$('rescate1'), r2=$('rescate2');
+  if(r1&&r2){
+    const intentaRescate=async()=>{
+      if(!r1.value||!r2.value) return;
+      try{ const r=await fetch(location.origin+'/api/rescate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:r1.value+r2.value})});
+        const j=await r.json(); if(!r.ok) throw new Error(j.error||'No entró');
+        base=location.origin; token=j.token; r1.value=r2.value=''; $('btnConnect').click();
+        msg('Dentro otra vez ✓ Este iPhone ya queda recordado.');
+      }catch(e){ msg(e.message); r1.value=r2.value=''; r1.focus(); }
+    };
+    r1.oninput=()=>{ r1.value=r1.value.replace(/\D/g,''); if(r1.value) r2.focus(); };
+    r2.oninput=()=>{ r2.value=r2.value.replace(/\D/g,''); intentaRescate(); };
+  }
+  // Si se cae (WiFi, PC dormida, puente reiniciando): chip «Reconectando…»
+  // y reintentos solos con espera creciente. Al volver, estado refrescado.
+  let espera=2000;
+  const vigilaConexion=async()=>{
+    const dentro=!$('panel').classList.contains('oculto');
+    if(!dentro||!token||base!==location.origin){ setTimeout(vigilaConexion,4000); return; }
+    try{ const r=await fetch('/health',{cache:'no-store'}); if(!r.ok) throw 0;
+      if(reconectando){ reconectando=false; espera=2000; setChip('Conectado ✓','listo'); msg('Conectado otra vez ✓'); refresh().catch(()=>{}); }
+      setTimeout(vigilaConexion,5000);
+    }catch{ reconectando=true; setChip('Reconectando… busca tu PC');
+      setTimeout(vigilaConexion,espera); espera=Math.min(espera*2,15000); }
+  };
+  vigilaConexion();
+
+  // Dispositivos recordados + un botón para volver (2026-12-13).
+  const haceCuanto=t=>{ if(!t) return ''; const m=Math.round((Date.now()-t)/60000);
+    return m<1?'ahora mismo':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'el '+new Date(t).toLocaleDateString('es'); };
+  const pintaDispositivos=async()=>{
+    const caja=$('listaDispositivos'); if(!caja||!token||$('panel').classList.contains('oculto')) return;
+    try{ const j=await api('/api/dispositivos');
+      caja.innerHTML=j.dispositivos.map(d=>'<div class="item"><div><b>'+(/iPhone|iPad|Android/.test(d.nombre)?'📱':'💻')+' '+esc(d.nombre)+'</b>'
+        +' <span class="pill '+(d.conectadoAhora?'vivo':'off')+'">'+(d.conectadoAhora?'conectado ahora':'visto '+haceCuanto(d.ultimoVisto))+'</span>'
+        +'<div class="meta">conectado por '+esc(d.metodo)+' · primera vez '+new Date(d.creado).toLocaleDateString('es')+'</div></div>'
+        +'<div style="display:flex;gap:4px"><button class="del" style="color:var(--vino)" onclick="renombrarDispositivo(\''+d.id+'\',\''+esc(d.nombre).replace(/'/g,'')+'\')">Nombre</button>'
+        +'<button class="del" onclick="olvidarDispositivo(\''+d.id+'\',\''+esc(d.nombre).replace(/'/g,'')+'\')">Olvidar</button></div></div>').join('')
+        ||'<p class="nota">Todavía ninguno. Escanea el QR con tu iPhone y quedará recordado aquí.</p>';
+    }catch{}
+  };
+  window.olvidarDispositivo=async(id,nombre)=>{
+    if(!confirm('¿Olvidar «'+nombre+'»? Ese dispositivo dejará de poder entrar y tendrá que escanear el QR otra vez.')) return;
+    try{ await api('/api/dispositivos/'+id+'/olvidar',{method:'POST'}); msg('Dispositivo olvidado ✓ Ya no puede entrar.'); pintaDispositivos(); }catch(e){ msg(e.message); }
+  };
+  window.renombrarDispositivo=async(id,nombre)=>{
+    const nuevo=prompt('Nombre para este dispositivo:',nombre); if(!nuevo) return;
+    try{ await api('/api/dispositivos/'+id+'/nombre',{method:'POST',body:JSON.stringify({nombre:nuevo})}); pintaDispositivos(); }catch(e){ msg(e.message); }
+  };
+  pintaDispositivos(); setInterval(pintaDispositivos,10000);
+  // Página pública con PC recordada: un botón y dentro.
+  if(document.body.classList.contains('estado-publica')){
+    const urlGuardada=localStorage.getItem('keloStreamUrl'), tokGuardado=localStorage.getItem('keloStreamToken');
+    if(urlGuardada&&tokGuardado&&urlGuardada!==location.origin){
+      $('cardTuPc').style.display='block';
+      $('btnEntrarPc').onclick=()=>{ location.href=urlGuardada; };
+    }
+  }
+})();
 </script></body></html>

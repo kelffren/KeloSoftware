@@ -9,8 +9,10 @@ const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, va
 const { Station } = require('./engine');
 const { MuseBridge, mapModo, DEFAULT_MANIFEST_URL } = require('./muse-bridge');
 const { KeepAwake } = require('./keepawake');
-const { youtubeValida, limpiarTitulo } = require('./overlay');
+const { youtubeValida, limpiarTitulo, elegirDestinoQR } = require('./overlay');
+const { Audiencia } = require('./audiencia');
 const { Updater, RESTART_EXIT_CODE } = require('./updater');
+const { Emparejados, Rescate, nombreDispositivo } = require('./emparejar');
 
 const PORT = Number(process.env.PORT || 8787);
 const DATA = process.env.STREAM_DATA_DIR || path.join(__dirname, '..', 'data');
@@ -34,6 +36,10 @@ if (cfgChanged) fs.writeFileSync(CFG_FILE, JSON.stringify(cfg, null, 1), { mode:
 const ADMIN = process.env.STREAM_ADMIN_TOKEN || cfg.adminToken;
 const SECRET = process.env.STREAM_SECRET || cfg.secret;
 const PAIR_CODE = cfg.pairCode;
+// Emparejamiento persistente: tokens por iPhone hasheados en DATA (el
+// autoactualizador nunca toca DATA). Sobrevive reinicio y actualización.
+const emparejados = new Emparejados(path.join(DATA, 'emparejados.json'));
+const rescate = new Rescate();
 
 const DB_FILE = path.join(DATA, 'db.json');
 let db = { destinations: [], stations: [], videos: [], capacity: null, quickStationId: null, keepAwake: true, overlay: true,
@@ -48,7 +54,49 @@ const ctx = {
   getDestination: (x) => db.destinations.find((d) => d.id === x),
   getVideo: (x) => db.videos.find((v) => v.id === x),
   overlayEnabled: () => db.overlay !== false,
+  audienciaSpec: () => audiencia.overlaySpec(),
 };
+// --- Modo Audiencia: Muse interactúa con la audiencia por un comando del
+// fundador (manifiesto o botón). Apagado por defecto; se apaga solo al
+// cumplir la duración o al detenerse el directo. Estado/ranking/apoyo se
+// persisten en la BD local; ningún secreto en repo ni en logs.
+let audienciaEstabaEnVivo = false;
+function estacionAudiencia() {
+  const cfg = db.stations.find((x) => x.id === db.quickStationId && x.source !== 'telefono')
+    || chooseQuickStation(db) || db.stations.find((x) => x.source !== 'telefono');
+  return cfg ? { cfg, st: stationOf(cfg) } : { cfg: null, st: null };
+}
+const audiencia = new Audiencia({
+  dataDir: DATA,
+  estadoGuardado: db.audiencia || null,
+  persistir: (estado) => { db.audiencia = estado; save(); },
+  contexto: () => {
+    const { cfg, st } = estacionAudiencia();
+    const videos = cfg ? cfg.videoIds.map((x) => ctx.getVideo(x)).filter(Boolean) : db.videos;
+    const actualId = st?.queue?.current || null;
+    const destino = elegirDestinoQR(videos, actualId);
+    const opciones = videos.filter((v) => v.id !== actualId).slice(0, 2)
+      .map((v) => ({ id: v.id, titulo: v.titulo || v.name, nombre: v.name }));
+    return {
+      enlaceNuevo: destino.tipo === 'canal' ? null : destino.url,
+      enlaceLibro: audiencia.config.enlaceLibro || null,
+      enlaceCurso: audiencia.config.enlaceCurso || null,
+      opcionesVotacion: opciones,
+      ponerSiguiente: (videoId) => { if (st) st.addVideo(videoId, 'siguiente'); },
+    };
+  },
+  onCambio: () => {
+    const audioExtra = audiencia.consumirAudio();
+    for (const st of stations.values())
+      if (st.state === 'en-vivo') st.refreshOverlay(audioExtra ? { audioExtra } : {});
+  },
+});
+setInterval(() => {
+  const enVivo = [...stations.values()].some((x) => x.state === 'en-vivo');
+  if (audiencia.activo && audienciaEstabaEnVivo && !enVivo) audiencia.desactivar('directo detenido');
+  audienciaEstabaEnVivo = enVivo;
+  audiencia.tick();
+}, 1000).unref();
 function stationOf(c) {
   if (!stations.has(c.id)) stations.set(c.id, new Station(c, ctx));
   const s = stations.get(c.id); s.cfg = c; return s;
@@ -223,6 +271,14 @@ const museBridge = new MuseBridge({
   onVideo: registerMuseVideo,
   onCommand: museCommand,
   onUpdate: actualizarMuseVideo,
+  onAudiencia: async (item) => {
+    if (item.accion === 'activar') audiencia.activar({ duracionMin: item.duracion_min });
+    else if (item.accion === 'desactivar') audiencia.desactivar('orden de Muse');
+    else if (item.accion === 'reto_ahora') audiencia.retoAhora({});
+    else if (item.accion === 'votacion_ahora') audiencia.votacionAhora();
+    else if (item.accion === 'anunciar') audiencia.anunciar(item.texto || '');
+    else if (item.accion === 'meta') audiencia.configurar({ meta: item.meta || {} });
+  },
 });
 museBridge.state.enabled = process.env.STREAM_MUSE_BRIDGE !== '0';
 museBridge.state.lastSent = db.museBridge.lastSent;
@@ -231,6 +287,7 @@ museBridge.state.lastCheckAt = db.museBridge.lastCheckAt;
 
 const PANEL = path.join(__dirname, '..', 'public', 'index.html');
 const pairFails = new Map(); // ip -> {n, until}
+let pairedAt = null; // último emparejado ok: la PC muestra «iPhone conectado ✓»
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const origin = req.headers.origin;
@@ -261,7 +318,7 @@ const server = http.createServer(async (req, res) => {
     const ip = req.socket.remoteAddress || '';
     if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) return send(res, 403, { error: 'solo desde la PC' });
     const lan = lanIps()[0];
-    return send(res, 200, { code: PAIR_CODE, url: lan ? pairUrl(lan, PORT, PAIR_CODE) : null });
+    return send(res, 200, { code: PAIR_CODE, pairedAt, rescate: rescate.vigente(), url: lan ? pairUrl(lan, PORT, PAIR_CODE) : null });
   }
   // Emparejamiento: código de 6 dígitos que se ve en la pantalla del PC.
   if (url.pathname === '/api/pair' && req.method === 'POST') {
@@ -269,19 +326,55 @@ const server = http.createServer(async (req, res) => {
     const f = pairFails.get(ip) || { n: 0, until: 0 };
     if (Date.now() < f.until) return send(res, 429, { error: 'demasiados intentos; espera 5 minutos' });
     const b = await readJson(req).catch(() => ({}));
-    if (timingSafeEqualStr(String(b.code || ''), PAIR_CODE)) { pairFails.delete(ip); return send(res, 200, { token: ADMIN }); }
+    if (timingSafeEqualStr(String(b.code || ''), PAIR_CODE)) { pairFails.delete(ip); if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) pairedAt = Date.now(); return send(res, 200, { token: emparejados.emitir({ nombre: nombreDispositivo(req.headers['user-agent']), metodo: ['QR','Código','Esta PC'].includes(b.metodo) ? b.metodo : 'Código' }) }); }
     f.n += 1; if (f.n >= 5) { f.until = Date.now() + 300000; f.n = 0; }
     pairFails.set(ip, f);
     return send(res, 401, { error: 'código no válido' });
   }
 
+  // Webhook de eventos de apoyo (Kick oficial / servicio de tips que elija
+  // el fundador): solo con secreto compartido en variable de entorno de su
+  // PC. Sin secreto configurado, esta puerta no existe.
+  if (url.pathname === '/api/audiencia/evento' && req.method === 'POST') {
+    const secreto = process.env.KELO_AUDIENCIA_WEBHOOK_SECRET || '';
+    if (!secreto) return send(res, 404, { error: 'webhook no configurado' });
+    if (!timingSafeEqualStr(String(req.headers['x-kelo-secret'] || ''), secreto))
+      return send(res, 401, { error: 'secreto no válido' });
+    const b = await readJson(req).catch(() => ({}));
+    return send(res, 200, audiencia.evento({
+      tipo: b.tipo || b.type, nombre: b.nombre || b.username || b.name,
+      cantidad: b.cantidad ?? b.amount ?? b.kicks ?? 0, mensaje: b.mensaje || b.message || '',
+    }));
+  }
+
+  // Rescate de 2 dígitos: los números grandes que muestra tu PC. Caduca a
+  // los 2 minutos, máximo 5 intentos; al acertar, emparejamiento nuevo.
+  if (url.pathname === '/api/rescate' && req.method === 'POST') {
+    const b = await readJson(req).catch(() => ({}));
+    const r = rescate.intentar(b.code);
+    if (!r.ok) return send(res, r.bloqueado ? 429 : 401, { error: r.error });
+    pairedAt = Date.now();
+    return send(res, 200, { token: emparejados.emitir({ nombre: nombreDispositivo(req.headers['user-agent']), metodo: '2 dígitos' }) });
+  }
+
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!timingSafeEqualStr(token, ADMIN)) return send(res, 401, { error: 'token no válido' });
+  if (!timingSafeEqualStr(token, ADMIN) && !emparejados.vale(token)) return send(res, 401, { error: 'token no válido' });
 
   try {
     const parts = url.pathname.split('/').filter(Boolean);
     if (parts[0] !== 'api') return send(res, 404, { error: 'no encontrado' });
     const [, resource, rid, action, sub] = parts;
+
+    // Dispositivos recordados: quién entró, cómo y cuándo; olvidar revoca.
+    if (resource === 'dispositivos') {
+      if (req.method === 'GET' && !rid) return send(res, 200, { dispositivos: emparejados.listar() });
+      if (req.method === 'POST' && action === 'olvidar')
+        return send(res, 200, { ok: emparejados.olvidar(rid), dispositivos: emparejados.listar() });
+      if (req.method === 'POST' && action === 'nombre') {
+        const b = await readJson(req);
+        return send(res, 200, { ok: emparejados.renombrar(rid, b.nombre), dispositivos: emparejados.listar() });
+      }
+    }
 
     if (resource === 'presets' && req.method === 'GET')
       return send(res, 200, { presets: PRESETS, profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, v]) => [k, v.label])) });
@@ -356,6 +449,26 @@ const server = http.createServer(async (req, res) => {
     if (resource === 'muse-bridge' && req.method === 'GET')
       return send(res, 200, { muse: museBridge.status() });
 
+    if (resource === 'audiencia') {
+      if (req.method === 'GET') return send(res, 200, { audiencia: audiencia.estado() });
+      if (req.method === 'POST') {
+        const b = await readJson(req);
+        let r;
+        if (b.accion === 'activar') r = audiencia.activar({ duracionMin: b.duracion_min });
+        else if (b.accion === 'desactivar') r = audiencia.desactivar('botón del panel');
+        else if (b.accion === 'reto_ahora') r = audiencia.retoAhora({});
+        else if (b.accion === 'votacion_ahora') r = audiencia.votacionAhora();
+        else if (b.accion === 'anunciar') r = audiencia.anunciar(b.texto || '');
+        else if (b.accion === 'pausar_alertas') r = audiencia.pausarAlertas(b.pausa);
+        else if (b.accion === 'saltar_alerta') r = audiencia.saltarAlerta();
+        else if (b.accion === 'configurar') r = audiencia.configurar(b.config || {});
+        else if (b.accion === 'chat_prueba') r = await audiencia.mensajeChat({ usuario: b.usuario, texto: b.texto });
+        else if (b.accion === 'evento_prueba') r = audiencia.evento(b.evento || {});
+        else throw new Error('acción de audiencia no válida');
+        return send(res, 200, { ok: true, resultado: r, audiencia: audiencia.estado() });
+      }
+    }
+
     if (resource === 'update') {
       if (req.method === 'GET') return send(res, 200, { update: updater.status() });
       // Botón «Buscar actualización»: aplica ya si no hay directo en vivo;
@@ -374,7 +487,7 @@ const server = http.createServer(async (req, res) => {
         db.stations.push(cfgQ); db.quickStationId = cfgQ.id; save();
       }
       const cfgQ = chooseQuickStation(db);
-      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), overlay: db.overlay !== false, muse: museBridge.status(), update: updater.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
+      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), overlay: db.overlay !== false, audiencia: audiencia.estado(), muse: museBridge.status(), update: updater.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
         station: cfgQ ? pubStation(cfgQ) : null,
         videos: cfgQ ? cfgQ.videoIds.map((x) => ctx.getVideo(x)?.name).filter(Boolean) : [],
         destinations: cfgQ ? cfgQ.destinationIds.map((x) => ctx.getDestination(x)?.name).filter(Boolean) : [] };
@@ -477,7 +590,7 @@ server.on('upgrade', (req, socket) => {
         try {
           const hello = JSON.parse(payload.toString());
           const cfgS = db.stations.find((s) => s.id === hello.stationId && s.source === 'telefono');
-          if (!timingSafeEqualStr(String(hello.token || ''), ADMIN) || !cfgS) { sendText('{"error":"no autorizado"}'); return socket.end(); }
+          if ((!timingSafeEqualStr(String(hello.token || ''), ADMIN) && !emparejados.vale(hello.token)) || !cfgS) { sendText('{"error":"no autorizado"}'); return socket.end(); }
           station = stationOf(cfgS);
           station.start(); syncKeepAwake();
           authed = true;
