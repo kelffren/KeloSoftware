@@ -56,3 +56,29 @@ test('página pública: escáner QR de un botón con fallback honesto', () => {
     'fallback honesto si no hay cámara');
   assert.ok(html.includes('id="btnScanClose"'), 'botón cerrar escáner');
 });
+
+// 2026-12-13 rediseño Apple: tres estados inconfundibles. Causa raíz de
+// «a veces no sale el QR»: al abrir el panel en la PC por su dirección de
+// red, la tarjeta QR quedaba oculta en silencio (solo nacía en localhost).
+test('tres estados: pública con banner, PC con QR explicado, emparejado a SALIR EN VIVO', () => {
+  for (const file of panels) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert.ok(html.includes('Estás en la página pública'), 'banner página pública');
+    assert.ok(html.includes('Esto <b>NO es tu panel</b>'), 'banner inconfundible');
+    assert.ok(html.includes("host.endsWith('github.io')"), 'detección copia pública');
+    assert.ok(html.includes('estado-lan-pc'), 'PC por dirección de red detectada');
+    assert.ok(html.includes('Ver el QR de mi iPhone'), 'botón a la vista del QR, nunca silencio');
+    assert.ok(html.includes('Esperando tu iPhone…'), 'estado esperando en la PC');
+    assert.ok(html.includes('iPhone conectado ✓'), 'estado conectado en la PC');
+    assert.ok(html.includes('id="qrDatos"'), 'dirección + código visibles bajo el QR');
+    assert.ok(html.includes('id="tabbar"'), 'barra inferior tipo iPhone');
+    assert.ok(html.includes('id="estadoChip"'), 'chip de estado en cabecera');
+    assert.ok(html.includes('details.acordeon'), 'secciones en acordeones iOS');
+    assert.ok(html.includes("['localhost','127.0.0.1','::1','[::1]']"), 'QR también en ::1');
+  }
+  const pub = fs.readFileSync(panels[1], 'utf8');
+  assert.ok(pub.includes('id="cardInstalar"'), 'instalador plegado, secundario');
+  assert.ok(pub.includes('body.estado-publica #cardModos'), 'jerga IP/puerto fuera de la vista pública');
+  const server = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
+  assert.ok(server.includes('pairedAt'), 'el puente avisa cuándo se emparejó el iPhone');
+});

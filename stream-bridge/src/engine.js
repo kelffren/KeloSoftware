@@ -99,12 +99,17 @@ class Station {
   // Capa de pantalla para este episodio, o null si está apagada o algo
   // falla (se registra y se emite sin capa: nunca tumba la emisora).
   _specOverlay(v) {
-    if (this.cfg.overlay === false || this.ctx.overlayEnabled?.() === false) {
+    const capaApagada = this.cfg.overlay === false || this.ctx.overlayEnabled?.() === false;
+    let audiencia = null;
+    try { audiencia = this.ctx.audienciaSpec?.() || null; } catch { audiencia = null; }
+    if (capaApagada && !audiencia) {
       this.overlayInfo = { enabled: false }; return null;
     }
     try {
       const videos = this.cfg.videoIds.map((x) => this.ctx.getVideo(x)).filter(Boolean);
       const spec = prepararOverlay({ dataDir: this.ctx.dataDir, videos, actual: v });
+      spec.audiencia = audiencia;
+      spec.soloAudiencia = capaApagada;
       const perfil = PROFILES[this.cfg.profile] || PROFILES.horizontal720;
       spec.filtro = filtroOverlay(perfil, spec, buscarFuente());
       this.overlayInfo = { enabled: true, url: spec.url, tipo: spec.tipo,
@@ -118,7 +123,7 @@ class Station {
   }
   // Reaplica la capa (interruptor del panel o enlace YouTube recién llegado)
   // reanudando el episodio donde iba, sin tocar codificador ni destinos.
-  refreshOverlay() {
+  refreshOverlay(opts = {}) {
     if (this.state !== 'en-vivo' || !this.queue?.current) return;
     const id = this.queue.current;
     const offset = this.currentOffset + (Date.now() - this.currentSince) / 1000;
@@ -126,9 +131,9 @@ class Station {
     this.feederV = null; this.feederA = null;
     if (oldV) try { oldV.kill('SIGKILL'); } catch {}
     if (oldA) try { oldA.kill('SIGKILL'); } catch {}
-    this.playCurrent(id, offset);
+    this.playCurrent(id, offset, opts);
   }
-  playCurrent(id, offsetSec = 0, { sinOverlay = false } = {}) {
+  playCurrent(id, offsetSec = 0, { sinOverlay = false, audioExtra = null } = {}) {
     if (!id) { this.log('fin de la cola'); this.stop(); return; }
     const { v, f } = this.videoFile(id);
     this.currentSince = Date.now();
@@ -136,7 +141,7 @@ class Station {
     const spec = sinOverlay ? null : this._specOverlay(v);
     if (sinOverlay) this.overlayInfo = { enabled: true, error: 'sin capa en este episodio' };
     const fv = spawn('ffmpeg', feederVideoArgs(f, this.cfg.profile, spec, offsetSec), { stdio: ['ignore', 'pipe', 'pipe'] });
-    const fa = spawn('ffmpeg', feederAudioArgs(f, offsetSec), { stdio: ['ignore', 'pipe', 'pipe'] });
+    const fa = spawn('ffmpeg', feederAudioArgs(f, offsetSec, audioExtra), { stdio: ['ignore', 'pipe', 'pipe'] });
     this.feederV = fv; this.feederA = fa;
     this._pipe(fv.stdout, () => this.master?.stdin);
     this._pipe(fa.stdout, () => this.master?.stdio[3]);
