@@ -108,6 +108,11 @@ input,select,button{max-width:100%}img,video{max-width:100%}
  <p class="nota">Deja la PC <b>enchufada</b> siempre. Ojo: cerrar la tapa de una laptop puede dormirla igual, según su configuración.</p>
 </section>
 <section class="card">
+ <h2>Actualizaciones</h2>
+ <p class="nota" id="updateState">KELO Stream se actualiza solo al arrancar y cada 6 horas, sin tocar tus claves ni tus videos. Nunca en mitad de un directo.</p>
+ <button class="btn sec" id="btnUpdate">Buscar actualización</button>
+</section>
+<section class="card">
  <h2>Medidor de fuerza</h2>
  <p class="nota" id="capMsg">Midiendo tu equipo…</p>
  <label>Tu subida a internet en Mbps (mírala en speedtest.net, el número de «Upload»)</label>
@@ -364,6 +369,7 @@ async function refreshQuick(){
   const live=quick.station?.status.state==='en-vivo';
   const b=$('btnQuick');
   const mu=quick.muse;
+  renderUpdate(quick.update);
   $('museState').textContent=!mu?'':mu.enabled===false?'🤖 Muse controlador apagado':
     '🤖 Muse puede enviarte videos'+(mu.lastSent?' · último envío: '+mu.lastSent.nombre:' · esperando envíos')+(mu.lastError?' · ⚠️ '+mu.lastError.mensaje:'');
   const ka=quick.keepAwake||{enabled:true};
@@ -394,6 +400,24 @@ $('keepAwakeToggle').onchange=async e=>{
   try{ await api('/api/settings',{method:'POST',body:JSON.stringify({keepAwake:e.target.checked})});
     msg(e.target.checked?'Pantalla protegida activada ✓':'Pantalla protegida apagada'); refreshQuick();
   }catch(err){ msg(err.message); }
+};
+function renderUpdate(u){
+  const el=$('updateState'); if(!el||!u) return;
+  const cuando=u.lastCheckAt?new Date(u.lastCheckAt).toLocaleString('es'):'todavía no';
+  el.textContent=(u.enabled===false?'Actualización automática apagada. ':'Se actualiza solo al arrancar y cada 6 horas, sin tocar tus claves ni tus videos. ')
+    +'Versión: '+(u.version||'la de la instalación')+' · Último chequeo: '+cuando
+    +(u.lastResult==='sin-cambios'?' · Ya tienes la última ✓':'')
+    +(u.error?' · ⚠️ '+u.error:'');
+}
+$('btnUpdate').onclick=async()=>{
+  msg('Buscando actualización…');
+  try{ const r=await api('/api/update/check',{method:'POST'}); const u=r.update;
+    renderUpdate(u);
+    msg(u.status==='actualizado'?'Actualizado ✓ Reiniciando solo, espera unos segundos…'
+      :u.status==='sin-cambios'?'Ya tienes la última versión ✓'
+      :u.status==='en-vivo'?'Hay actualización, pero estás en vivo: se aplica al acabar el directo'
+      :'No se pudo actualizar: '+(u.error||u.status)+'. Sigues con tu versión.');
+  }catch(e){ msg(e.message); }
 };
 $('btnQuick').onclick=async()=>{
   const live=quick?.station?.status.state==='en-vivo';
