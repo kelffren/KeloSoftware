@@ -184,7 +184,10 @@ nuevas, sin secretos compartidos: solo HTTPS saliente. Se apaga con
 
 - `modo`: `bolsa` entra a la bolsa aleatoria sin repetir, `siguiente` entra
   al acabar el video actual, `ahora` corta y entra ya (cola viva v3).
-- `accion`: `iniciar` / `detener` sobre la emisora rápida.
+- `accion`: `iniciar` / `detener` sobre la emisora rápida. `calidad` con
+  `valor` `horizontal` / `horizontal720` / `vertical` / `vertical720` cambia
+  el perfil de la emisora activa, lo recuerda y, si está en vivo, reinicia la
+  salida rápido conservando destinos y bolsa.
 - Idempotente por `id`: los vistos se guardan en la BD del puente y un id se
   ejecuta una sola vez aunque el manifiesto lo repita.
 - Solo HTTPS (manifiesto y video), máx 2 GiB por video, y si viene `sha256`
