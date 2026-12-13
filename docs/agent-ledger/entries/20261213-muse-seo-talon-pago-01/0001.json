@@ -1,0 +1,24 @@
+{
+  "agent": "Muse",
+  "base": "9e30fc0d9879ad3655922a08be0a8f405661a198",
+  "branch": "agent/muse/seo-talon-pago-20261213",
+  "blockers": [],
+  "changes": [
+    "1 pagina-leccion nueva: talon de pago (pay stub)",
+    "hub/blog/sitemap/llms enlazados"
+  ],
+  "model": "Muse Wonder",
+  "next": "Merge del fundador; despues pedir indexacion en Search Console y ping IndexNow.",
+  "paths": [
+    "site/aprende/como-pedir-tu-talon-de-pago-en-ingles/index.html",
+    "site/aprende/index.html",
+    "site/aprende/blog/index.html",
+    "site/sitemap.xml",
+    "site/llms.txt"
+  ],
+  "summary": "Cola larga laboral/NYC: pedir el pay stub en ingles con dato NY verificado (dol.ny.gov).",
+  "task": "seo-mejora-cada-3h 2026-12-13 12:29 ET",
+  "tests": [
+    "JSON-LD parseado OK"
+  ]
+}
