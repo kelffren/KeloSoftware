@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Televisión KELO — tu directo en vivo</title>
+<meta name="theme-color" content="#7a2b3a">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f7f3ed;color:#2b1d16}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.back{text-decoration:none;color:#7a2b3a;font-weight:700;background:#fff;border:1px solid #e3d5c3;border-radius:999px;padding:9px 14px;box-shadow:0 2px 10px rgba(122,43,58,.08)}
+h1{font-size:26px;margin:0;letter-spacing:.2px}h1 small{display:block;font-size:13px;font-weight:600;color:#8a6d4f;margin-top:2px}
+.livepill{margin-left:auto;background:#7a2b3a;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;white-space:nowrap}
+.livepill .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d4d;margin-right:7px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.player{background:#1c1210;border:3px solid #b08d57;border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(43,29,22,.28);aspect-ratio:16/9}
+.player iframe{width:100%;height:100%;border:0;display:block}
+.now{margin:12px 2px 0;font-size:15px;color:#5b4636}.now strong{color:#7a2b3a}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.tab{background:#fff;border:2px solid #e3d5c3;border-radius:16px;padding:12px 8px;text-align:center;cursor:pointer;font:inherit}
+.tab b{display:block;font-size:16px;color:#2b1d16}
+.tab span{font-size:12px;color:#8a6d4f;font-weight:600}
+.tab .st{display:block;margin-top:5px;font-size:12px;font-weight:800}
+.tab.on{border-color:#7a2b3a;background:#fdf6ee;box-shadow:0 6px 18px rgba(122,43,58,.14)}
+.on-air{color:#c0392b}.off{color:#9a8a7a}
+.card{background:#fff;border:1px solid #e3d5c3;border-radius:20px;padding:18px;box-shadow:0 8px 26px rgba(122,43,58,.07);margin-top:16px}
+.card h2{margin:0 0 4px;font-size:19px;color:#7a2b3a}
+.card p{margin:0 0 12px;color:#6d5744;font-size:14px;line-height:1.45}
+.total{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px}
+.total b{font-size:52px;line-height:1;color:#2b1d16}
+.total span{font-size:14px;color:#8a6d4f;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #f0e6d8;font-size:15px}
+.row .name{font-weight:800;min-width:96px}
+.row .estado{flex:1;color:#6d5744;font-size:13px}
+.row .num{font-weight:900;font-size:18px;min-width:64px;text-align:right}
+.pdot{width:10px;height:10px;border-radius:50%;background:#cbb99f;flex:none}
+.pdot.live{background:#e0342b;box-shadow:0 0 0 4px rgba(224,52,43,.16)}
+.updated{font-size:12px;color:#9a8a7a;margin-top:12px}
+label{display:block;font-size:13px;font-weight:800;color:#7a2b3a;margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #e3d5c3;border-radius:12px;background:#fdfaf5;color:#2b1d16}
+.btn{display:inline-block;margin-top:16px;background:#7a2b3a;color:#fff;border:0;border-radius:999px;padding:13px 22px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:#7a2b3a;border:1.5px solid #b08d57}
+.hint{font-size:12px;color:#9a8a7a;margin-top:6px;line-height:1.4}
+@media(max-width:560px){.tabs{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}.total b{font-size:44px}header{flex-wrap:wrap}.livepill{margin-left:0}}
+</style></head>
+<body><div class="wrap">
+<header>
+<a class="back" href="../">← Herramientas</a>
+<h1>Televisión KELO<small>Tu directo, en todas tus plataformas</small></h1>
+<div class="livepill" id="pill"><span class="dot"></span><span id="pillTxt">Comprobando…</span></div>
+</header>
+
+<div class="player" id="playerBox"></div>
+<p class="now" id="nowTxt">Toca una plataforma y mira el directo aquí mismo.</p>
+
+<nav class="tabs" id="tabs" aria-label="Plataformas"></nav>
+
+<section class="card" aria-label="Audiencia en vivo">
+<h2>Audiencia en vivo</h2>
+<p>Espectadores ahora mismo en cada plataforma. Solo cifras reales: donde aún no hay conexión, lo decimos claro.</p>
+<div class="total"><b id="totalNum">—</b><span>espectadores en total<br>(plataformas con dato)</span></div>
+<div id="rows"></div>
+<div class="updated" id="updated">Última actualización: —</div>
+</section>
+
+<section class="card" aria-label="Tus canales">
+<h2>Tus canales</h2>
+<p>Se guardan en este teléfono. Cambia un canal y la tele lo usa al instante.</p>
+<label for="inKick">Kick — nombre del canal</label>
+<input id="inKick" autocomplete="off" placeholder="keloenglish">
+<label for="inTwitch">Twitch — nombre del canal</label>
+<input id="inTwitch" autocomplete="off" placeholder="tu canal de Twitch">
+<div class="hint">Sin canal de Twitch todavía: créalo gratis y escribe aquí su nombre.</div>
+<label for="inYoutube">YouTube — ID del canal (empieza por UC…)</label>
+<input id="inYoutube" autocomplete="off" placeholder="UC…">
+<div class="hint">Con el ID, tu directo de YouTube se ve aquí dentro. Sin ID, el botón abre tu canal @keloenglish.</div>
+<label for="inFacebook">Facebook — enlace de tu página</label>
+<input id="inFacebook" autocomplete="off" placeholder="https://www.facebook.com/…">
+<button class="btn" id="saveBtn" type="button">Guardar canales</button>
+<span class="hint" id="savedTxt" role="status"></span>
+</section>
+</div>
+
+<script>
+const KEY='kelo.television.canales.v1';
+const DEF={kick:'keloenglish',twitch:'',youtubeId:'',facebook:''};
+let cfg={...DEF};try{cfg={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+let current='kick';
+const PLAT=[
+ {id:'kick',name:'Kick'},
+ {id:'twitch',name:'Twitch'},
+ {id:'youtube',name:'YouTube'},
+ {id:'facebook',name:'Facebook'}
+];
+const state={kick:{live:null,viewers:null},twitch:{live:null,viewers:null},youtube:{live:null,viewers:null},facebook:{live:null,viewers:null}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function embedFor(id){
+ const host=location.hostname||'localhost';
+ if(id==='kick')return cfg.kick?`https://player.kick.com/${encodeURIComponent(cfg.kick)}?autoplay=false`:'';
+ if(id==='twitch')return cfg.twitch?`https://player.twitch.tv/?channel=${encodeURIComponent(cfg.twitch)}&parent=${encodeURIComponent(host)}&autoplay=false`:'';
+ if(id==='youtube')return cfg.youtubeId?`https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(cfg.youtubeId)}&autoplay=0`:'';
+ if(id==='facebook')return cfg.facebook?`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(cfg.facebook.replace(/\/$/,'')+'/live')}&show_text=false&autoplay=false`:'';
+ return '';
+}
+function openLink(id){
+ if(id==='kick')return 'https://kick.com/'+encodeURIComponent(cfg.kick||'keloenglish');
+ if(id==='twitch')return cfg.twitch?'https://www.twitch.tv/'+encodeURIComponent(cfg.twitch):'https://www.twitch.tv/';
+ if(id==='youtube')return 'https://www.youtube.com/@keloenglish/live';
+ return cfg.facebook||'https://www.facebook.com/';
+}
+function show(id){
+ current=id;
+ const src=embedFor(id);
+ $('playerBox').innerHTML=src
+  ?`<iframe src="${esc(src)}" title="Directo en ${id}" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>`
+  :`<div style="height:100%;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:#f7f3ed;padding:24px;text-align:center">
+     <div style="font-size:18px;font-weight:800">Este canal aún no está conectado aquí</div>
+     <div style="font-size:14px;opacity:.85">Escribe tu canal abajo en «Tus canales» y se verá en esta tele.</div>
+     <a class="btn" href="${esc(openLink(id))}" target="_blank" rel="noopener">Abrir ${id==='youtube'?'tu canal de YouTube':'la plataforma'} ↗</a></div>`;
+ const st=state[id];
+ $('nowTxt').innerHTML=st.live===true
+  ?`<strong>EN VIVO</strong> en ${PLAT.find(p=>p.id===id).name}${st.viewers!=null?` · ${st.viewers} espectadores`:''}. <a href="${esc(openLink(id))}" target="_blank" rel="noopener">Abrir en la plataforma ↗</a>`
+  :`Viendo ${PLAT.find(p=>p.id===id).name}. <a href="${esc(openLink(id))}" target="_blank" rel="noopener">Abrir en la plataforma ↗</a>`;
+ renderTabs();
+}
+function estadoTxt(id){
+ const st=state[id];
+ if(id==='kick'){
+   if(st.live===true)return '<span class="on-air">● EN VIVO</span>';
+   if(st.live===false)return '<span class="off">Fuera de línea</span>';
+   return '<span class="off">Comprobando…</span>';
+ }
+ if(id==='twitch'&&!cfg.twitch)return '<span class="off">Sin canal todavía</span>';
+ if(id==='youtube'&&!cfg.youtubeId)return '<span class="off">Toca para ver</span>';
+ return '<span class="off">Sin dato todavía</span>';
+}
+function renderTabs(){
+ $('tabs').innerHTML=PLAT.map(p=>`<button type="button" class="tab${p.id===current?' on':''}" data-plat="${p.id}">
+   <b>${p.name}</b><span>${p.id==='kick'?esc(cfg.kick||'—'):p.id==='twitch'?esc(cfg.twitch||'sin conectar'):p.id==='youtube'?'@keloenglish':'Tu página'}</span>
+   <span class="st">${estadoTxt(p.id)}</span></button>`).join('');
+ for(const b of $('tabs').querySelectorAll('.tab'))b.onclick=()=>show(b.dataset.plat);
+}
+function renderAudience(){
+ let total=0,any=false;
+ $('rows').innerHTML=PLAT.map(p=>{
+   const st=state[p.id];
+   if(st.viewers!=null){total+=st.viewers;any=true}
+   const estado=p.id==='kick'
+     ?(st.live===true?'En vivo ahora':st.live===false?'Fuera de línea':'Comprobando…')
+     :(p.id==='twitch'&&!cfg.twitch?'Sin canal todavía':'Sin dato todavía — falta conectar la cuenta');
+   return `<div class="row"><span class="pdot${st.live?' live':''}"></span><span class="name">${p.name}</span>
+     <span class="estado">${estado}</span><span class="num">${st.viewers!=null?st.viewers:'—'}</span></div>`;
+ }).join('');
+ $('totalNum').textContent=any?total:'—';
+ const k=state.kick;
+ $('pillTxt').textContent=k.live===true?`EN VIVO · ${any?total:0} viendo`:k.live===false?'Fuera de línea':'Comprobando…';
+}
+async function refreshKick(){
+ if(!cfg.kick)return;
+ try{
+   const r=await fetch('https://kick.com/api/v2/channels/'+encodeURIComponent(cfg.kick),{cache:'no-store'});
+   if(!r.ok)throw new Error(r.status);
+   const d=await r.json();
+   const ls=d.livestream;
+   state.kick.live=!!(ls&&ls.is_live);
+   state.kick.viewers=state.kick.live&&typeof ls.viewer_count==='number'?ls.viewer_count:(state.kick.live?null:0);
+ }catch{ state.kick.live=null; state.kick.viewers=null; }
+ $('updated').textContent='Última actualización: '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · se refresca solo cada 30 segundos';
+ renderTabs();renderAudience();
+ if(current==='kick'){const st=state.kick;$('nowTxt').innerHTML=st.live===true?`<strong>EN VIVO</strong> en Kick${st.viewers!=null?` · ${st.viewers} espectadores`:''}. <a href="${esc(openLink('kick'))}" target="_blank" rel="noopener">Abrir en Kick ↗</a>`:`Viendo Kick. <a href="${esc(openLink('kick'))}" target="_blank" rel="noopener">Abrir en Kick ↗</a>`}
+}
+function fillInputs(){$('inKick').value=cfg.kick;$('inTwitch').value=cfg.twitch;$('inYoutube').value=cfg.youtubeId;$('inFacebook').value=cfg.facebook}
+$('saveBtn').onclick=()=>{
+ cfg={kick:$('inKick').value.trim().replace(/^@/,''),
+      twitch:$('inTwitch').value.trim().replace(/^@/,''),
+      youtubeId:$('inYoutube').value.trim(),
+      facebook:$('inFacebook').value.trim()};
+ try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}
+ $('savedTxt').textContent=' Guardado ✓';
+ show(current);refreshKick();
+};
+fillInputs();show('kick');renderAudience();refreshKick();
+setInterval(refreshKick,30000);
+</script>
+</body></html>
