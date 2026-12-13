@@ -1,0 +1,55 @@
+/* Muestra home Academia v3 (referencia fundador 2026-12-12). Solo zona sobre el dock: nav intacta.
+   Proporciones v2: todo cabe en una pantalla 390×844. V3: mármol blanco marfil frío como la referencia
+   (asset marmol-blanco.jpg = marmol-crema con balance de blancos, amarillos desaturados y velo blanco). */
+body.ac-home-muestra{
+  --hm-ivory:#fbf9f5;--hm-bronze:#8c6a3d;--hm-bronze-d:#6e522c;--hm-espresso:#241c12;--hm-wine:#7a1e2b;--hm-ink:#211a12;
+  background:
+    linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,.38)),
+    url('./assets/ganar-mas-espacio/marmol-blanco.jpg') center top/cover no-repeat,
+    #faf7f1;
+}
+body.ac-home-muestra .shell{background:transparent}
+body.ac-home-muestra .top{background:transparent;box-shadow:none;backdrop-filter:none;padding:6px 16px 0;align-items:center}
+body.ac-home-muestra .hm-menu-btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(140,106,61,.35);background:rgba(255,255,255,.72);display:grid;place-items:center;color:var(--hm-bronze-d);cursor:pointer}
+body.ac-home-muestra .hm-brand{position:absolute;left:46%;transform:translateX(-50%);font-family:Georgia,'Times New Roman',serif;font-size:14px;font-weight:700;letter-spacing:.22em;color:var(--hm-ink);white-space:nowrap}
+body.ac-home-muestra .top-end{display:flex;gap:8px;align-items:center}
+body.ac-home-muestra #bell{width:46px;height:40px;border-radius:13px;border:1px solid rgba(140,106,61,.35);background:rgba(255,255,255,.72);color:var(--hm-bronze-d);display:grid;place-items:center;position:relative}
+body.ac-home-muestra #me{width:42px;height:42px;border-radius:50%;overflow:hidden;border:2px solid rgba(140,106,61,.5);padding:0;background:#173a49}
+body.ac-home-muestra #me img{width:100%;height:100%;object-fit:cover;display:block}
+body.ac-home-muestra #scroll{padding:0 16px 96px;scrollbar-width:none}
+body.ac-home-muestra #scroll::-webkit-scrollbar{display:none}
+body.ac-home-muestra #scroll>*{max-width:560px}
+.hm-home{display:grid;gap:0;font-family:-apple-system,system-ui,sans-serif;color:var(--hm-ink)}
+.hm-search{display:flex;align-items:center;gap:9px;height:38px;padding:0 16px;border:1.5px solid rgba(140,106,61,.55);border-radius:999px;background:rgba(255,255,255,.5);color:var(--hm-bronze-d)}
+.hm-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:15px;color:var(--hm-ink)}
+.hm-search input::placeholder{color:#9a7f5c}
+.hm-hero{position:relative;margin-top:6px;border-radius:18px;overflow:hidden;height:108px;background:#f2ede3}
+.hm-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 18%}
+.hm-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(252,250,246,.55) 0%,rgba(252,250,246,.25) 45%,rgba(252,250,246,0) 72%)}
+.hm-hero-copy{position:relative;z-index:1;padding:8px 16px 0;max-width:88%}
+.hm-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.3em;color:var(--hm-bronze)}
+.hm-hero h1{font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:1.02;margin:3px 0 3px;font-weight:700}
+.hm-hero p{margin:0;font-size:12.5px;line-height:1.3;color:#3d3325;white-space:nowrap}
+.hm-card{position:relative;z-index:2;margin:-30px 6px 0;background:linear-gradient(165deg,#2e2417,#1f180f);border-radius:18px;padding:10px 16px 12px;color:#f7f1e3;box-shadow:0 14px 28px -16px rgba(36,28,18,.55)}
+.hm-seal{display:inline-block;background:#a37c46;color:#fff8ea;font-size:10px;font-weight:800;letter-spacing:.16em;padding:3px 10px;border-radius:999px}
+.hm-card h2{font-family:Georgia,'Times New Roman',serif;font-size:21.5px;line-height:1.1;margin:6px 0 2px;font-weight:700}
+.hm-card .hm-meta{margin:0;font-size:12.5px;color:#e6dcc8}
+.hm-progress{display:flex;align-items:center;gap:9px;margin:7px 0 8px}
+.hm-track{flex:1;height:4px;border-radius:99px;background:rgba(247,241,227,.22);overflow:hidden}
+.hm-track i{display:block;height:100%;background:#c49a5b;border-radius:99px}
+.hm-pct{font-size:12px;color:#d8c9a8;font-variant-numeric:tabular-nums}
+.hm-cta{width:100%;min-height:38px;border:0;border-radius:999px;padding:8px;background:linear-gradient(180deg,#8c2434,#6d1626);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 16px -8px rgba(122,30,43,.7)}
+.hm-cta:active{transform:scale(.985)}
+.hm-sec{margin-top:6px}
+.hm-sec h2{font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.05;margin:0;font-weight:700}
+.hm-sec>p{margin:1px 0 6px;font-size:12.5px;color:#5b4c36}
+.hm-rows{display:grid;gap:5px}
+.hm-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:6px 14px 6px 10px;border-radius:15px;border:1px solid rgba(140,106,61,.16);background:rgba(255,255,255,.68);box-shadow:0 6px 14px -12px rgba(90,70,40,.45);color:inherit;cursor:pointer;text-decoration:none;font:inherit;min-height:43px}
+.hm-row:active{transform:scale(.99)}
+.hm-ico{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a37c46,#7d5a2e);display:grid;place-items:center;color:#fff8ea}
+.hm-ico svg{width:18px;height:18px}
+.hm-copy{flex:1;min-width:0;display:grid;gap:0}
+.hm-copy strong{font-size:14.5px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.hm-copy span{font-size:12px;color:#6e5f49;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.hm-chev{color:#a08b6d;font-size:19px;line-height:1}
+.hm-empty{color:#6e5f49;font-size:13px}
