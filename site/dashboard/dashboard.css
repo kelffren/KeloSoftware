@@ -102,6 +102,15 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #workspace .kelo
 .kdash .tools.is-editing .tool.is-off{opacity:.45}
 .kdash .tool.is-filtered{display:none!important}
 @keyframes kd-wiggle{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
+/* Herramientas tipo Apple: solo en modo edición; fuera de él todo queda original. */
+.kdash .tools .tool{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.kdash .tools.is-editing .tool{position:relative;touch-action:none;cursor:grab}
+.kdash .tools.is-editing .tool:nth-child(odd){animation-delay:.25s}
+#workspace #homeView .kdash .tools.is-editing .tool::after{content:"−";position:absolute;top:calc(-7*var(--u));left:calc(-7*var(--u));z-index:3;width:calc(26*var(--u));height:calc(26*var(--u));border-radius:50%;background:#e9e4da;color:#333;font-size:calc(19*var(--u));line-height:calc(24*var(--u));text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+#workspace #homeView .kdash .tools.is-editing .tool.is-off::after{content:"+";background:#34c759;color:#fff}
+.kdash .tools.is-editing .tool.is-dragging{animation:none;opacity:.25}
+.kdash .tool.kd-drag-ghost{position:fixed;z-index:999;margin:0;pointer-events:none;transform:scale(1.1);filter:drop-shadow(0 16px 22px rgba(0,0,0,.3))}
+#workspace #homeView .kdash .tool.kd-drag-ghost::after{content:none}
 
 .kdash .pills{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(9*var(--u));margin-top:calc(20*var(--u))}
 .kdash .pill{height:calc(58*var(--u));border-radius:calc(16*var(--u));background:#f7f2ec;box-shadow:0 calc(5*var(--u)) calc(12*var(--u)) rgba(120,85,35,.15);display:flex;align-items:center;justify-content:center;gap:calc(10*var(--u));font-size:calc(20*var(--u));font-weight:590;color:#141c30}
