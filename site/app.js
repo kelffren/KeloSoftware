@@ -175,10 +175,10 @@ $('homeReserve').onclick=()=>{if(openHojaCrm('Reservar','Elige el cliente y guar
 let connect;
 async function openConnect() {
   if (!document.querySelector('#connectStyles')) {
-    const sheet=Object.assign(document.createElement('link'),{id:'connectStyles',rel:'stylesheet',href:new URL('./connect-preview/connect.css',import.meta.url).href});
+    const sheet=Object.assign(document.createElement('link'),{id:'connectStyles',rel:'stylesheet',href:new URL('./connect-preview/connect.css?v=connect-overdrive-1',import.meta.url).href});
     document.head.append(sheet);
   }
-  const {connectWorkspace,startLive}=await import('./connect-preview/modules/connect/index.js');
+  const {connectWorkspace,startLive}=await import('./connect-preview/modules/connect/index.js?v=connect-overdrive-1');
   if ($('connectView').hidden || !auth.token()) return;
   connect ??= connectWorkspace({
   rpc: async(action, data={})=>{
@@ -197,6 +197,7 @@ async function openConnect() {
     return response.blob();
   },
   status,
+  meet:{origin:meetOrigin,token:async()=>{await ensureSession();return auth.token();},open:(src,guest)=>{meet.open({src,guest});setMeetMini(false);},isLive:()=>meet.isLive()},
   live:onChange=>startLive({base,apikey:pub,token:()=>auth.token(),onChange})
 });
   return connect.open();
@@ -258,6 +259,7 @@ function setMeetMini(value){meetMini=!!value;meet.setMini(meetMini)}
 function closeMeeting(){meetMini=false;meet.end()}
 meet.onPhase(phase=>{meetMini=phase==='IDLE'||phase==='PRESSING'||phase==='DRAGGING'||phase==='SNAPPING'});
 $('logout').addEventListener('click',closeMeeting);
-meetButton.onclick=async()=>{if(meet.isLive()){setMeetMini(false);return}meetButton.disabled=true;try{await ensureSession();if(!auth.isAdmin())throw Error('Disponible para administradores');const response=await fetch(meetOrigin+'/meet-api/create',{method:'POST',headers:{Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},body:'{}'});if(!response.ok)throw Error('No se pudo crear reunión ('+response.status+')');const room=await response.json();const guest=meetOrigin+'/meet-mesh.html#'+new URLSearchParams({id:room.id,key:room.guest,role:'guest'});const host=meetOrigin+'/meet-mesh.html#'+new URLSearchParams({id:room.id,key:room.host,role:'host'});meet.open({src:host,guest});}catch(e){status(e.message)}finally{meetButton.disabled=false}};
+window.addEventListener('message',e=>{if(e.origin===meetOrigin&&e.data?.type==='kelo-meet-hangup')closeMeeting();});
+meetButton.onclick=async()=>{if(meet.isLive()){setMeetMini(false);return}meetButton.disabled=true;try{await ensureSession();const response=await fetch(meetOrigin+'/meet-api/create',{method:'POST',headers:{Authorization:'Bearer '+auth.token(),'Content-Type':'application/json'},body:'{}'});if(!response.ok)throw Error('No se pudo crear reunión ('+response.status+')');const room=await response.json();const guest=meetOrigin+(room.guestPath||'/meet-mesh.html#'+new URLSearchParams({id:room.id,key:room.guest,role:'guest',call:'1'}));const host=meetOrigin+'/meet-mesh.html#'+new URLSearchParams({id:room.id,key:room.host,role:'host',call:'1',guest:room.guest,title:'KELO Connect'});meet.open({src:host,guest});}catch(e){status(e.message)}finally{meetButton.disabled=false}};
 
 // Release: authoritative archived seller directory.
