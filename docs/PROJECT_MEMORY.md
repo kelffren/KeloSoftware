@@ -277,3 +277,11 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Verificación: harness Playwright 390×844 con el markup real de #crmView y CSS reales: 14/14 (abre Reservar con filtro/pista, Inicio sigue detrás, ✕ restaura, Vender limpia filtro, tocar fuera y Escape cierran, 0 errores JS) + captura revisada. Sintaxis node --check en los 3 JS.
 - Comprador/valor/KPI: fundador y vendedores; menos fricción para reservar/vender sin perder Inicio de vista; KPI = reservas creadas desde Inicio. Sin cambios de servidor ni datos.
 - Próximo paso: veredicto del fundador en su iPhone.
+
+## 2026-12-13 — Business OS: Conversaciones exacta a la imagen B (Muse)
+- Corrección del fundador: no adaptada, exactamente igual a la imagen B, solo que la cuenta diga «Kelo Software» (no Kelo Diamonds) y sin tocar el dock.
+- Cabecera mármol con olivo, logo KELO dorado, pastilla «Guía de ventas IA», campana y KD dorado; hero azul marino con burbujas 3D crema/doradas y hojas (assets generados site/assets/inbox/), selector WhatsApp «Kelo Software» con menú (cuentas + Conectar número), botón «Nuevo chat», buscador con sliders.
+- Filtros por orden suya: Todos (todos los conectados/clientes que escriban privado), Chat interno (abre Equipo/kelo_connect) y Tus Chat (WhatsApp asignados a ti en kelo_assignments, con conteo; asignaciones se cargan para todos los roles).
+- Dock inferior intacto: ningún archivo ni selector del dock tocado (test lo verifica).
+- Verificación: tests 6/6, captura móvil 390 comparada con la imagen B.
+- Próximo paso: veredicto del fundador en su iPhone.

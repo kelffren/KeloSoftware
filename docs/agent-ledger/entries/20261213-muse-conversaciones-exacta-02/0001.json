@@ -1,0 +1,29 @@
+{
+  "task": "20261213-muse-conversaciones-exacta-02",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/conversaciones-exacta-02",
+  "base": "946b99e36bbe05e0d94a7e7cfe6a84e4a0a22807",
+  "summary": "Conversaciones premium imagen B adaptada: hero, filtros reales, lista con último mensaje, chat móvil pantalla completa",
+  "paths": [
+    "site/index.html",
+    "site/app.js",
+    "site/inbox.css",
+    "tests/inbox-premium.test.mjs",
+    "site/assets/inbox/hero-art.webp",
+    "site/assets/inbox/marble.webp",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261213-muse-conversaciones-exacta-02/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "PR, merge y verificación en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-13T05:39:43.000Z",
+  "previous": null
+}
