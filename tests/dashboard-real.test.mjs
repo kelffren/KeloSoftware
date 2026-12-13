@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { initials, firstName, fmtMoney, hoyMoney, reservasLabel, nextAgenda, reservasHoy, sinResponder, pickTeam, sparkPath }
+import { initials, firstName, fmtMoney, hoyMoney, reservasLabel, nextAgenda, reservasHoy, sinResponder, pickTeam, sparkPath, correosResumen }
   from '../site/dashboard/dashboard.js';
 
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -84,4 +84,12 @@ test('markup: dashboard en homeView con ids reales únicos y destinos', () => {
   assert.match(js, /kelo_crm_queue/);
   assert.match(js, /Reservado hoy/);
   assert.match(js, /demo.*DEMO|DEMO/);
+});
+
+
+test('correos de libros: total y desglose reales, sin dato raya honesta', () => {
+  assert.deepEqual(correosResumen({total: 26, porLibro: {'el-codigo-del-ingles': 25, 'el-mapa-completo': 1}}),
+    {num: '26', sub: 'Código 25 · Mapa 1'});
+  assert.deepEqual(correosResumen(null), {num: '—', sub: 'sin conexión'});
+  assert.deepEqual(correosResumen({total: 0, porLibro: {}}), {num: '0', sub: 'guardados'});
 });
