@@ -1,0 +1,25 @@
+{
+  "task": "20261213-muse-kelotok-ruta-ep19-28-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelotok-ruta-ep19-28-20261213",
+  "base": "275795104ce6de33b14f9817e21b4d39e87c0523",
+  "summary": "KeloTok: Ruta KELO Ep.19-28 al feed (R19-R28, 38->48, tok-14)",
+  "paths": [
+    "site/academy/tiktok/index.html",
+    "site/academy/app.mjs",
+    "tests/kelotok.test.mjs",
+    "docs/agent-ledger/entries/20261213-muse-kelotok-ruta-ep19-28-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Insertar R19-R28, tests kelotok, PR y merge",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-13T15:28:29.000Z",
+  "previous": null
+}
