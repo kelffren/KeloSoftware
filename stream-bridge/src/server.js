@@ -164,6 +164,19 @@ async function registerMuseVideo(item, tmpPath, { size }) {
   return v;
 }
 async function museCommand(item) {
+  // Calidad: cambia el perfil de la emisora activa y lo recuerda (save);
+  // si está en vivo, reinicia la salida rápido conservando destinos y
+  // bolsa (videoIds/destinationIds no se tocan).
+  if (item.accion === 'calidad') {
+    if (!PROFILES[item.valor]) throw Object.assign(new Error(`calidad no válida: ${item.valor}`), { permanent: true });
+    const cfg = ensureMuseStation();
+    const cambio = cfg.profile !== item.valor;
+    cfg.profile = item.valor;
+    save();
+    const st = stationOf(cfg);
+    if (cambio && st.state === 'en-vivo') { st.stop(); st.start(); syncKeepAwake(); }
+    return;
+  }
   if (item.accion === 'detener') {
     const cfg = db.stations.find((x) => x.id === db.quickStationId && x.source !== 'telefono')
       || chooseQuickStation(db);
