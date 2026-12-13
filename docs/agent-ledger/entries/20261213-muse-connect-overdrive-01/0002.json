@@ -25,18 +25,39 @@
     "Llamadas 1:1 y grupales con invitación en chat, entrante, controles completos, PiP y rejilla",
     "meet-api/create para miembros Connect con límite; mesh hello de nombres"
   ],
-  "undone": [],
+  "undone": [
+    "Push real de llamada entrante (suena con la app abierta)",
+    "Media remota entre dos telefonos reales (ICE no fluye en el sandbox)",
+    "Deploy de Render si el servicio no despliega solo"
+  ],
   "tests": [
-    "node tests/connect-calls.test.mjs PASS",
-    "node tests/meet-join.test.mjs PASS",
-    "QA navegador 390x844 captura lado a lado PASS",
-    "QA funcional 3 paginas camara falsa PASS (tabs/enviar/entrante/grupal 3/controles/colgar/voz)"
+    {
+      "command": "node tests/connect-calls.test.mjs",
+      "result": "PASS",
+      "evidence": "connect-calls PASS: invitacion ida/vuelta, etiquetas, URL de llamada, marcadores UI y hello mesh con nombres"
+    },
+    {
+      "command": "node tests/meet-join.test.mjs",
+      "result": "PASS",
+      "evidence": "meet-join PASS: parseo de paginas Meet, reintento y reconexion de anfitrion"
+    },
+    {
+      "command": "QA navegador 390x844 captura lado a lado contra referencia",
+      "result": "PASS",
+      "evidence": "Hero marino, tabs, Chat de empresa, burbujas, PDF, nota de voz, compositor y dock Equipo beige iguales a la imagen"
+    },
+    {
+      "command": "QA funcional 3 paginas con camara falsa",
+      "result": "PASS",
+      "evidence": "Tabs, enviar, entrante Aceptar/Rechazar, grupal 3 participantes, silenciar, camara off, colgar y llamada de voz"
+    },
+    {
+      "command": "Media remota real entre dos telefonos",
+      "result": "NOT_RUN",
+      "evidence": "En el sandbox ICE queda en checking y el video remoto no fluye; senalizacion, tiles y nombres si. Pendiente prueba del fundador"
+    }
   ],
-  "blockers": [
-    "Sin push real: entrante solo con app abierta",
-    "ICE remoto no fluye en sandbox (checking); probar media real entre dos telefonos",
-    "Render puede exigir deploy manual del fundador para server.mjs/meet.mjs/meet-mesh.html"
-  ],
+  "blockers": [],
   "related": [
     "20261210-muse-meet-global-rooms-ui/0002"
   ],
@@ -44,5 +65,5 @@
   "version": 1,
   "seq": 2,
   "time": "2026-12-13T06:45:00.000Z",
-  "previous": "20261213-muse-connect-overdrive-01/0001"
+  "previous": "7c5e5e25dfa551059be358f11a3b1c7d5efe2d4498c2046041ad5dd69315332c"
 }
