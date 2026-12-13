@@ -258,10 +258,11 @@ test('aperturas: píxel en HTML, no en texto; firma válida registra, inválida 
   await seq.tick(); // paso 1 con píxel a 2 personas
   assert.equal(sent.length, 2);
   for (const m of sent) {
-    assert.match(m.html, /<img src="https:\/\/kelo-software-inbox\.onrender\.com\/library-api\/sequence\/open\?t=[^"]+" width="1" height="1"/);
-    assert.doesNotMatch(m.text, /sequence\/open/);
+    assert.match(m.html, /<img src="https:\/\/ypsxzgblhgoadofzqdzc\.supabase\.co\/functions\/v1\/kelo-library\?action=open&amp;t=[^"]+" width="1" height="1"/);
+    assert.doesNotMatch(m.text, /action=open/);
+    assert.doesNotMatch(m.html + m.text, /onrender\.com/);
   }
-  const tok = sent[0].html.match(/sequence\/open\?t=([^"]+)/)[1];
+  const tok = sent[0].html.match(/action=open&amp;t=([^"]+)/)[1];
   assert.equal(await seq.recordOpen(tok), true);
   assert.equal(await seq.recordOpen(tok), true); // duplicada: total sube, único no
   assert.equal(await seq.recordOpen(tok + 'x'), false);
@@ -299,4 +300,14 @@ test('kick: en vivo con espectadores, sin directo con seguidores, fallo honesto'
   const roto = createKickStatus({now:() => ET10,
     fetchImpl:async () => ({ok:false, status:403, json:async () => ({})})});
   assert.equal(await roto(), null); // bloqueado: sin dato, nunca inventado
+});
+
+test('sin Render: baja y descarga nuevas son páginas estáticas instantáneas', () => {
+  const {seq} = setup({leads:[lead('ana@gmail.com')]});
+  assert.match(seq.unsubscribeUrl('ana@gmail.com'),
+    /^https:\/\/kelffren\.github\.io\/KeloSoftware\/kelobiblioteca\/baja\.html\?t=/);
+  assert.match(seq.downloadTrackUrl({email:'ana@gmail.com', book:'el-codigo-del-ingles'}),
+    /^https:\/\/kelffren\.github\.io\/KeloSoftware\/kelobiblioteca\/descargar\.html\?t=/);
+  assert.match(seq.openPixelUrl('ana@gmail.com', 1),
+    /^https:\/\/ypsxzgblhgoadofzqdzc\.supabase\.co\/functions\/v1\/kelo-library\?action=open&t=/);
 });
