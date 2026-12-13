@@ -1,0 +1,380 @@
+// KELO Library · Secuencia automática de correos con videos de YouTube
+//
+// Qué hace: a cada lead que pidió un libro Y aceptó correos
+// (marketing_consent=true) le envía 4 historias de YouTube, una cada 2 días
+// en ventana 10:00–11:00 ET. Los leads actuales se enrolan al activarse el
+// motor; cada lead nuevo con consentimiento entra solo al pedir el libro
+// (hook onLead de delivery.mjs). Sin consentimiento o dado de baja: nunca.
+//
+// Seguridad/idempotencia: registro de envíos único (email,paso) en Supabase;
+// se reclama la fila ANTES de enviar, así un reintento nunca duplica. Si las
+// tablas de la migración aún no existen, el motor degrada honesto: no envía
+// nada a ciegas (sin poder registrar, no se envía). Límite 80 correos/día,
+// bajo el tope ~100/día de Apps Script/Gmail.
+//
+// Envío: Apps Script del fundador con payload tipo:'secuencia'
+// {tipo,correo,nombre,asunto,cuerpoHtml,cuerpoTexto,token} — contrato exacto
+// en docs/CONTRATO-APPS-SCRIPT-SECUENCIA.md. Baja con enlace firmado HMAC
+// (mismo secreto que la entrega de libros), sin login.
+//
+// Rutas:
+//   GET  /library-api/sequence/status       admin: elegibles/enviados/próximo/bajas
+//   POST /library-api/sequence/test         admin {email,step?}: SOLO a ese correo
+//   POST /library-api/sequence/tick         admin: fuerza un chequeo (respeta ventana)
+//   GET  /library-api/sequence/unsubscribe/:token  baja sin login, confirma en español
+import {createHmac, timingSafeEqual} from 'node:crypto';
+import {DEFAULT_APPS_SCRIPT_URL, maskEmail, summarizeEmailError} from './delivery.mjs';
+
+const clean = (v, max=200) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const SEQUENCE_DAILY_LIMIT = 80;
+
+/** Pasos de la secuencia: copy persuasivo aprobado por el fundador (2026-12-13). */
+export const SEQUENCE_STEPS = [
+  {step:1, slug:'restaurante', title:'Cap. 1 · En el restaurante',
+   url:'https://youtu.be/TQBBN3VYcZI',
+   subject:'{nombre}, el mesero ya sabe que no sabes pedir',
+   pain:'Llegas al restaurante, el mesero pregunta rápido y tú señalas el menú con el dedo. Comes lo que haya, no lo que querías. Y pagas igual.'},
+  {step:2, slug:'jefe', title:'Cap. 2 · Con tu jefe',
+   url:'https://youtu.be/lhS251bO3E0',
+   subject:'Tu jefe escucha esto cada vez que dices "yes"',
+   pain:'Tu jefe te habla, tú dices "yes" a todo sin entender la mitad. El que sí entiende se queda con las horas buenas y con el ascenso.'},
+  {step:3, slug:'apartamento', title:'Cap. 3 · El apartamento',
+   url:'https://youtu.be/zcg2phVURwc',
+   subject:'Firmaste sin entender. Eso cuesta dinero',
+   pain:'Te ponen un contrato enfrente, asientes como si entendieras y firmas. Después aparecen los cargos que nadie te explicó. Eso no es mala suerte: es no saber preguntar.'},
+  {step:4, slug:'doctor', title:'Ep. 4 · En el doctor',
+   url:'https://youtu.be/mDB5r4c37Ok',
+   subject:'En el doctor, callar también es una respuesta',
+   pain:'Estás frente al doctor, te duele algo y no sabes decir dónde ni desde cuándo. Sales con una receta que no era para lo que tenías.'},
+];
+
+/* ---------------- Hora ET (America/New_York) sin dependencias ---------------- */
+const ET = 'America/New_York';
+const etFmt = new Intl.DateTimeFormat('en-US', {timeZone:ET, hourCycle:'h23',
+  year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'});
+export function etParts(ms) {
+  const p = Object.fromEntries(etFmt.formatToParts(new Date(ms)).map(x => [x.type, +x.value]));
+  return {year:p.year, month:p.month, day:p.day, hour:p.hour % 24, minute:p.minute, second:p.second};
+}
+function etOffsetMs(ms) {
+  const p = etParts(ms);
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+}
+/** Instante UTC de una hora de pared ET (p. ej. 10:00 AM ET de un día dado). */
+export function etWallToUtc(year, month, day, hour = 10) {
+  const guess = Date.UTC(year, month - 1, day, hour);
+  return guess - etOffsetMs(guess - etOffsetMs(guess));
+}
+/** Inicio de la primera ventana 10:00 ET tras enrolarse (si se enrola dentro
+ *  de la ventana 10–11, esa misma ventana cuenta). */
+export function firstWindowStart(enrolledMs) {
+  const p = etParts(enrolledMs);
+  if (p.hour < 11) return etWallToUtc(p.year, p.month, p.day, 10);
+  const next = new Date(Date.UTC(p.year, p.month - 1, p.day + 1));
+  return etWallToUtc(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), 10);
+}
+export const isSendWindow = ms => etParts(ms).hour === 10;
+/** Vencimiento del paso n: primera ventana + (n-1) × 2 días. */
+export const stepDueMs = (enrolledMs, step) => firstWindowStart(enrolledMs) + (step - 1) * 2 * 24 * 3600 * 1000;
+export function nextWindowMs(ms) {
+  if (isSendWindow(ms)) return ms;
+  const p = etParts(ms);
+  if (p.hour < 10) return etWallToUtc(p.year, p.month, p.day, 10);
+  const next = new Date(Date.UTC(p.year, p.month - 1, p.day + 1));
+  return etWallToUtc(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), 10);
+}
+const etDateKey = ms => { const p = etParts(ms); return `${p.year}-${p.month}-${p.day}`; };
+
+/* ---------------- Token de baja firmado (HMAC, sin caducidad) ---------------- */
+export function signUnsubscribeToken(email, secret) {
+  const payload = Buffer.from(JSON.stringify({email:clean(email).toLowerCase(), purpose:'secuencia-baja'})).toString('base64url');
+  const sig = createHmac('sha256', secret).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+export function verifyUnsubscribeToken(token, secret) {
+  if (typeof token !== 'string' || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expected = createHmac('sha256', secret).update(payload).digest();
+  let given; try { given = Buffer.from(sig, 'base64url'); } catch { return null; }
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return data.purpose === 'secuencia-baja' && EMAIL_RE.test(data.email || '') ? data.email : null;
+  } catch { return null; }
+}
+
+/* ---------------- Correo de cada paso ---------------- */
+export function buildSequenceEmail({name, step, unsubscribeUrl}) {
+  const s = SEQUENCE_STEPS.find(x => x.step === step) || SEQUENCE_STEPS[0];
+  const first = clean(name, 60).split(' ')[0] || 'Hola';
+  const subject = s.subject.replace('{nombre}', first);
+  const lines = [
+    `${first}, te voy a decir la verdad sin adornos.`,
+    s.pain,
+    'La mayoría se queda así años. No por falta de inteligencia: por no practicar la frase correcta ni una sola vez.',
+    `Hoy eso cambia en 9 minutos. Mira la historia «${s.title}», repite en voz alta cuando te lo pida, y mañana esa escena ya no te agarra desprevenido.`,
+  ];
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#F5F0E6;font-family:Georgia,'Times New Roman',serif;color:#25241F">
+<div style="max-width:560px;margin:0 auto;padding:36px 22px">
+  <p style="letter-spacing:.3em;font-size:11px;color:#B59A69;font-weight:700;font-family:Arial,sans-serif">KELO ACADEMY · TU HISTORIA DE HOY</p>
+  ${lines.map(l => `<p style="line-height:1.65;margin:0 0 16px;font-size:17px">${esc(l)}</p>`).join('\n  ')}
+  <p style="text-align:center;margin:30px 0 18px"><a href="${esc(s.url)}" style="display:inline-block;background:#263D30;color:#F5F0E6;text-decoration:none;padding:18px 38px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:16px">VER EL VIDEO AHORA</a></p>
+  <p style="line-height:1.65;margin:0 0 16px;font-size:17px">No lo dejes para «cuando tengas tiempo». Ese día nunca llega solo.</p>
+  <p style="line-height:1.65;margin:0 0 6px;font-size:17px">— Kelffren</p>
+  <hr style="border:0;border-top:1px solid #E3DCCB;margin:26px 0">
+  <p style="color:#756C5E;font-size:13px;line-height:1.6;margin:0">Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Si no quieres más, <a href="${esc(unsubscribeUrl)}" style="color:#263D30;font-weight:700">date de baja aquí</a> o responde STOP.</p>
+</div></body></html>`;
+  const text = [...lines, '', `VER EL VIDEO AHORA: ${s.url}`, '',
+    'No lo dejes para «cuando tengas tiempo». Ese día nunca llega solo.', '— Kelffren', '',
+    `Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Baja: ${unsubscribeUrl} (o responde STOP).`].join('\n');
+  return {subject, html, text, step:s.step, url:s.url};
+}
+
+/**
+ * Remitente de secuencia vía Apps Script: payload tipo:'secuencia' con el
+ * correo ya compuesto en el servidor. Sin APPS_SCRIPT_TOKEN devuelve null
+ * y el motor no envía (honesto, nunca finge).
+ */
+export function createSequenceAppsScriptSender(env = process.env, fetchImpl = fetch) {
+  const token = clean(env.APPS_SCRIPT_TOKEN, 500);
+  if (!token) return null;
+  const url = clean(env.APPS_SCRIPT_URL, 500) || DEFAULT_APPS_SCRIPT_URL;
+  const send = async ({to, name = '', subject, html, text}) => {
+    const r = await fetchImpl(url, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({tipo:'secuencia', correo:to, nombre:name, asunto:subject,
+        cuerpoHtml:html, cuerpoTexto:text, token}),
+      redirect:'follow', signal:AbortSignal.timeout(15000),
+    });
+    if (!r.ok) throw new Error('Apps Script HTTP ' + r.status);
+    let data = null;
+    try { data = JSON.parse(await r.text()); } catch { /* no JSON */ }
+    if (!data || data.ok !== true) throw new Error('Apps Script ' + (data?.error || 'respuesta_invalida'));
+    return data;
+  };
+  send.provider = 'apps-script';
+  return send;
+}
+
+/* ---------------- Motor ----------------
+   store inyectado (Supabase con service key en server.mjs):
+     listConsentedLeads() -> [{name,email,created_at}] solo marketing_consent=true
+     listEnrollments()    -> [{email,name,enrolled_at}]
+     enroll({email,name,enrolled_at,source}) -> bool (false si ya existía)
+     listOptouts()        -> [{email}] · addOptout(email,source)
+     listSends()          -> [{email,step,status,attempts,sent_at,attempted_at}]
+     claimSend({email,step,attempted_at}, {reclaim}) -> bool
+     finishSend(email,step,{status,sent_at,error})
+   Cualquier error del store (p. ej. migración sin aplicar) aborta el tick
+   sin enviar: nunca se envía sin poder registrar.                        */
+export function createSequence({store, sendEmail, secret, now = Date.now,
+    publicBaseUrl = 'https://kelo-software-inbox.onrender.com',
+    dailyLimit = SEQUENCE_DAILY_LIMIT} = {}) {
+  if (!secret || secret.length < 16) throw new Error('createSequence: secret de 16+ caracteres requerido');
+  let running = false;
+  const unsubscribeUrl = email =>
+    `${clean(publicBaseUrl, 300).replace(/\/$/, '')}/library-api/sequence/unsubscribe/${signUnsubscribeToken(email, secret)}`;
+
+  /** Elegibles: consentimiento, correo único (minúsculas), sin baja. */
+  async function eligible() {
+    const [leads, optouts] = await Promise.all([store.listConsentedLeads(), store.listOptouts()]);
+    const out = new Set(optouts.map(o => clean(o.email).toLowerCase()));
+    const byEmail = new Map();
+    for (const l of leads) {
+      const email = clean(l.email).toLowerCase();
+      if (!EMAIL_RE.test(email) || out.has(email) || byEmail.has(email)) continue;
+      byEmail.set(email, {email, name:clean(l.name, 120)});
+    }
+    return [...byEmail.values()];
+  }
+
+  /** Enrola a los elegibles que aún no están (los actuales entran al activarse). */
+  async function syncEnrollments(source = 'sync') {
+    const [people, enrolled] = await Promise.all([eligible(), store.listEnrollments()]);
+    const have = new Set(enrolled.map(e => clean(e.email).toLowerCase()));
+    let added = 0;
+    for (const p of people) {
+      if (have.has(p.email)) continue;
+      if (await store.enroll({email:p.email, name:p.name,
+        enrolled_at:new Date(now()).toISOString(), source})) added++;
+    }
+    return {elegibles:people.length, nuevos:added};
+  }
+
+  /** Hook al crearse un lead: entra solo si aceptó correos; nunca rompe la entrega. */
+  async function enrollLead(lead) {
+    if (!lead?.marketing_consent) return {enrolled:false, reason:'sin_consentimiento'};
+    const email = clean(lead.email).toLowerCase();
+    if (!EMAIL_RE.test(email)) return {enrolled:false, reason:'correo_invalido'};
+    const optouts = await store.listOptouts();
+    if (optouts.some(o => clean(o.email).toLowerCase() === email))
+      return {enrolled:false, reason:'dado_de_baja'};
+    const inserted = await store.enroll({email, name:clean(lead.name, 120),
+      enrolled_at:new Date(now()).toISOString(), source:'lead_nuevo'});
+    return {enrolled:inserted, reason:inserted ? 'ok' : 'ya_estaba'};
+  }
+
+  async function snapshot() {
+    const [people, enrolled, sends, optouts] = await Promise.all([
+      eligible(), store.listEnrollments(), store.listSends(), store.listOptouts()]);
+    const out = new Set(optouts.map(o => clean(o.email).toLowerCase()));
+    const sentKey = new Set(sends.filter(s => s.status === 'sent')
+      .map(s => `${clean(s.email).toLowerCase()}|${s.step}`));
+    const enviadosPorPaso = {};
+    for (const s of SEQUENCE_STEPS) enviadosPorPaso[s.step] = 0;
+    for (const s of sends) if (s.status === 'sent' && enviadosPorPaso[s.step] != null) enviadosPorPaso[s.step]++;
+    let proximo = null;
+    // Elegibles aún sin enrolar cuentan como enrolados ahora (entran al activarse).
+    const enrolledEmails = new Set(enrolled.map(e => clean(e.email).toLowerCase()));
+    const all = [...enrolled, ...people.filter(p => !enrolledEmails.has(p.email))
+      .map(p => ({email:p.email, enrolled_at:new Date(now()).toISOString()}))];
+    for (const e of all) {
+      const email = clean(e.email).toLowerCase();
+      if (out.has(email)) continue;
+      const enrolledMs = Date.parse(e.enrolled_at) || now();
+      for (const s of SEQUENCE_STEPS) {
+        if (sentKey.has(`${email}|${s.step}`)) continue;
+        const due = stepDueMs(enrolledMs, s.step);
+        const when = due <= now() ? nextWindowMs(now()) : due;
+        if (proximo == null || when < proximo) proximo = when;
+        break; // solo el siguiente paso pendiente de cada persona
+      }
+    }
+    return {elegibles:people.length, enrolados:enrolled.length, bajas:optouts.length,
+      enviadosPorPaso, proximoEnvio:proximo ? new Date(proximo).toISOString() : null,
+      proveedor:sendEmail?.provider || null, ventanaAbierta:isSendWindow(now())};
+  }
+
+  /** Un chequeo: enrola nuevos y, solo en ventana 10–11 ET, envía lo vencido. */
+  async function tick() {
+    if (running) return {ok:true, skipped:'ya_corriendo'};
+    running = true;
+    try {
+      const sync = await syncEnrollments();
+      if (!isSendWindow(now())) return {ok:true, ...sync, enviados:0, reason:'fuera_de_ventana'};
+      if (!sendEmail) return {ok:true, ...sync, enviados:0, reason:'sin_proveedor'};
+      const [enrolled, sends, optouts] = await Promise.all([
+        store.listEnrollments(), store.listSends(), store.listOptouts()]);
+      const out = new Set(optouts.map(o => clean(o.email).toLowerCase()));
+      const byKey = new Map(sends.map(s => [`${clean(s.email).toLowerCase()}|${s.step}`, s]));
+      const today = etDateKey(now());
+      let sentToday = sends.filter(s => s.status === 'sent' && s.sent_at
+        && etDateKey(Date.parse(s.sent_at)) === today).length;
+      const due = [];
+      for (const e of enrolled) {
+        const email = clean(e.email).toLowerCase();
+        if (out.has(email)) continue;
+        const enrolledMs = Date.parse(e.enrolled_at) || now();
+        for (const s of SEQUENCE_STEPS) {
+          const prev = byKey.get(`${email}|${s.step}`);
+          if (prev?.status === 'sent' || prev?.status === 'sending') continue;
+          if (prev?.status === 'failed' && (prev.attempts || 0) >= 3) continue;
+          if (stepDueMs(enrolledMs, s.step) <= now())
+            due.push({email, name:e.name || '', step:s.step, reclaim:prev?.status === 'failed'});
+          break;
+        }
+      }
+      let enviados = 0, fallidos = 0;
+      for (const d of due) {
+        if (sentToday >= dailyLimit) break;
+        const claimed = await store.claimSend(
+          {email:d.email, step:d.step, attempts:(byKey.get(`${d.email}|${d.step}`)?.attempts || 0) + 1, attempted_at:new Date(now()).toISOString()},
+          {reclaim:d.reclaim});
+        if (!claimed) continue; // otro proceso lo reclamó: nunca duplicar
+        try {
+          const mail = buildSequenceEmail({name:d.name, step:d.step,
+            unsubscribeUrl:unsubscribeUrl(d.email)});
+          await sendEmail({to:d.email, name:d.name, ...mail});
+          await store.finishSend(d.email, d.step,
+            {status:'sent', sent_at:new Date(now()).toISOString(), error:null});
+          enviados++; sentToday++;
+        } catch (err) {
+          await store.finishSend(d.email, d.step,
+            {status:'failed', sent_at:null, error:summarizeEmailError(err)});
+          fallidos++;
+        }
+      }
+      return {ok:true, ...sync, enviados, fallidos, vencidos:due.length};
+    } catch (err) {
+      // Migración sin aplicar u otro fallo del store: no se envió nada a ciegas.
+      return {ok:false, error:'secuencia_no_disponible', detalle:summarizeEmailError(err)};
+    } finally { running = false; }
+  }
+
+  /** Prueba admin: SOLO al correo indicado, nunca a leads, sin registrar envío. */
+  async function testSend(email, step = 1, name = 'Kelffren') {
+    const to = clean(email).toLowerCase();
+    if (!EMAIL_RE.test(to)) throw new Error('correo_prueba_invalido');
+    if (!sendEmail) throw new Error('sin_proveedor');
+    const mail = buildSequenceEmail({name, step, unsubscribeUrl:unsubscribeUrl(to)});
+    await sendEmail({to, name, ...mail, subject:'[Prueba] ' + mail.subject});
+    return {ok:true, to:maskEmail(to), step:mail.step};
+  }
+
+  async function unsubscribe(token) {
+    const email = verifyUnsubscribeToken(token, secret);
+    if (!email) return {ok:false};
+    await store.addOptout(email, 'enlace_correo');
+    return {ok:true, email:maskEmail(email)};
+  }
+
+  return {tick, snapshot, enrollLead, syncEnrollments, testSend, unsubscribe, unsubscribeUrl};
+}
+
+/** Monta rutas + chequeo interno cada 15 min (la ventana manda: 10–11 ET). */
+export function mountSequence(app, {store, sendEmail, secret, authorizeAdmin,
+    now = Date.now, publicBaseUrl, dailyLimit, scheduler = true} = {}) {
+  const seq = createSequence({store, sendEmail, secret, now, publicBaseUrl, dailyLimit});
+  const noStore = s => s.set('Cache-Control', 'no-store');
+  const guard = async (q, s) => {
+    if (!authorizeAdmin) { s.status(503).json({ok:false, error:'secuencia_no_configurada'}); return false; }
+    let allowed = false;
+    try { allowed = await authorizeAdmin(q); } catch { allowed = false; }
+    if (!allowed) s.status(401).json({ok:false, error:'no_autorizado'});
+    return allowed;
+  };
+
+  app.get('/library-api/sequence/status', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    try { return s.json({ok:true, ...(await seq.snapshot())}); }
+    catch { return s.status(503).json({ok:false, error:'secuencia_no_disponible'}); }
+  });
+  app.post('/library-api/sequence/test', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    try {
+      const step = Math.min(4, Math.max(1, Math.trunc(+q.body?.step) || 1));
+      return s.json(await seq.testSend(q.body?.email, step, clean(q.body?.name, 60) || 'Kelffren'));
+    } catch (err) {
+      return s.status(400).json({ok:false, error:summarizeEmailError(err)});
+    }
+  });
+  app.post('/library-api/sequence/tick', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    const r = await seq.tick();
+    return s.status(r.ok ? 200 : 503).json(r);
+  });
+  app.get('/library-api/sequence/unsubscribe/:token', async (q, s) => {
+    noStore(s);
+    let r = {ok:false};
+    try { r = await seq.unsubscribe(q.params.token); } catch { /* página honesta abajo */ }
+    const msg = r.ok
+      ? `<h1 style="font-size:30px;margin:0 0 12px">Listo, ya estás fuera.</h1>
+         <p style="line-height:1.65">No recibirás más correos de la secuencia de KELO Academy. Tu libro sigue siendo tuyo.</p>`
+      : `<h1 style="font-size:30px;margin:0 0 12px">Este enlace no es válido.</h1>
+         <p style="line-height:1.65">Responde STOP a cualquier correo nuestro y te sacamos de la lista a mano.</p>`;
+    return s.status(r.ok ? 200 : 410).type('html').send(
+      `<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width"><title>KELO Academy</title></head>
+<body style="margin:0;background:#F5F0E6;font-family:Georgia,serif;color:#25241F"><div style="max-width:520px;margin:0 auto;padding:48px 22px">
+<p style="letter-spacing:.3em;font-size:11px;color:#B59A69;font-weight:700;font-family:Arial,sans-serif">KELO ACADEMY</p>${msg}</div></body></html>`);
+  });
+
+  let timer = null, boot = null;
+  if (scheduler) {
+    boot = setTimeout(() => { seq.tick().catch(() => {}); }, 20000);
+    timer = setInterval(() => { seq.tick().catch(() => {}); }, 15 * 60 * 1000);
+    boot.unref?.(); timer.unref?.();
+  }
+  return {...seq, stop:() => { clearTimeout(boot); clearInterval(timer); }};
+}
