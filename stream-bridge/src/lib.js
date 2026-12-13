@@ -23,6 +23,14 @@ const PROFILES = {
   vertical720:   { w: 720,  h: 1280, fps: 30, vBitrate: '3000k', aBitrate: '128k', label: 'Vertical 720p' },
 };
 const profileMbps = (p) => (parseInt(PROFILES[p].vBitrate) + parseInt(PROFILES[p].aBitrate)) / 1000;
+// Perfil resuelto único: si cfg.profile falta o no existe, TODOS (maestro,
+// alimentador, teléfono y capa en engine.js) caen a horizontal720. Antes
+// lib.js caía a horizontal (1920x1080) y la capa a 720: frames de otro
+// tamaño contra el maestro = imagen en mosaico (2026-12-13).
+const resolveProfile = (profile) => PROFILES[profile] || PROFILES.horizontal720;
+// Bytes exactos de un frame yuv420p del perfil: el pipe al maestro solo
+// puede llevar múltiplos de esto o todo lo siguiente se desplaza.
+const frameBytes = (profile) => { const p = resolveProfile(profile); return p.w * p.h * 3 / 2; };
 
 function timingSafeEqualStr(a, b) {
   const ha = crypto.createHash('sha256').update(String(a ?? '')).digest();
@@ -118,7 +126,7 @@ function joinRtmp(url, key) {
 
 // Args del maestro: codifica UNA vez. Pad sin deformar, keyframe cada 2 s.
 function masterArgs({ files, loop, profile }) {
-  const p = PROFILES[profile] || PROFILES.horizontal;
+  const p = resolveProfile(profile);
   const args = ['-hide_banner', '-loglevel', 'info', '-re'];
   if (loop) args.push('-stream_loop', '-1');
   if (files.length === 1) args.push('-i', files[0]);
@@ -158,7 +166,7 @@ function capacityVerdict({ speedX, profile, uploadMbps }) {
 
 // Maestro para fuente teléfono: entra webm/mp4 de MediaRecorder por pipe.
 function phoneMasterArgs(profile) {
-  const p = PROFILES[profile] || PROFILES.horizontal;
+  const p = resolveProfile(profile);
   const vf = `scale=${p.w}:${p.h}:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=${p.w}:${p.h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=${p.fps}`;
   return ['-hide_banner','-loglevel','info','-fflags','nobuffer','-probesize','1000000','-analyzeduration','1000000',
     '-i','pipe:0','-vf',vf,'-c:v','libx264','-preset','veryfast','-profile:v','high',
@@ -173,7 +181,7 @@ function phoneMasterArgs(profile) {
 // timestamps son continuos por conteo de fotogramas/muestras.
 // Sin -sc_threshold 0: el corte de «ponerlo ahora» mete keyframe limpio.
 function liveMasterArgs(profile) {
-  const p = PROFILES[profile] || PROFILES.horizontal;
+  const p = resolveProfile(profile);
   return ['-hide_banner', '-loglevel', 'info',
     '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${p.w}x${p.h}`, '-r', String(p.fps), '-i', 'pipe:0',
     '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', 'pipe:3',
@@ -189,7 +197,7 @@ function liveMasterArgs(profile) {
 // tamaño/formato exacto del codificador. Al terminar, el motor arranca el
 // siguiente sin tocar codificador ni destinos.
 function feederVideoArgs(file, profile, overlay = null, offsetSec = 0) {
-  const p = PROFILES[profile] || PROFILES.horizontal;
+  const p = resolveProfile(profile);
   const seek = offsetSec > 0.5 ? ['-ss', String(Math.floor(offsetSec))] : [];
   if (overlay?.qrPng && overlay?.filtro) {
     // Capa de pantalla: segunda entrada = PNG del QR en bucle; el filtro
@@ -235,4 +243,4 @@ function chooseQuickStation(db) {
 }
 // URL que lleva el QR: escanear = entrar ya emparejado, sin teclear nada.
 function pairUrl(ip, port, code) { return `http://${ip}:${port}/?pair=${encodeURIComponent(code)}`; }
-module.exports = { liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs, chooseQuickStation, pairUrl, phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, lanIpsFrom, validateDestination, joinRtmp, masterArgs, destArgs };
+module.exports = { resolveProfile, frameBytes, liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs, chooseQuickStation, pairUrl, phoneMasterArgs, capacityVerdict, profileMbps, PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, redact, last4, isPrivateIp, lanIpsFrom, validateDestination, joinRtmp, masterArgs, destArgs };
