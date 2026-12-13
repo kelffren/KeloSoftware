@@ -221,7 +221,7 @@ function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';setTime
 async function api(path,opts={}){
   const r=await fetch(base.replace(/\/$/,'')+path,{...opts,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(opts.headers||{})}});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(j.error||('Error '+r.status));
+  if(!r.ok) throw new Error(j.error||(location.hostname.endsWith('github.io')&&base===location.origin?'Estás en la copia pública: abre el panel de tu PC escaneando el QR del puente':'Error '+r.status));
   return j;
 }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
