@@ -41,3 +41,18 @@ for (const file of panels) {
     assert.ok(html.includes('id="museState"'), 'línea de estado Muse controlador');
   });
 }
+
+// 2026-12-12: la página pública gana escáner QR propio (regla un botón):
+// botón grande arriba, cámara trasera, BarcodeDetector con fallback jsQR,
+// navegación directa a la URL del panel y fallback honesto sin cámara.
+test('página pública: escáner QR de un botón con fallback honesto', () => {
+  const html = fs.readFileSync(panels[1], 'utf8');
+  assert.ok(html.includes('📷 Escanear el QR de mi PC'), 'botón grande visible');
+  assert.ok(html.includes("facingMode:{ideal:'environment'}"), 'cámara trasera');
+  assert.ok(html.includes('BarcodeDetector'), 'detector nativo si existe');
+  assert.ok(html.includes('jsqr@1.4.0/dist/jsQR.js'), 'fallback jsQR por CDN');
+  assert.ok(html.includes('location.href=url.href'), 'navega directo al panel');
+  assert.ok(html.includes('Tu navegador no dejó abrir la cámara: abre la app Cámara y apunta al QR'),
+    'fallback honesto si no hay cámara');
+  assert.ok(html.includes('id="btnScanClose"'), 'botón cerrar escáner');
+});

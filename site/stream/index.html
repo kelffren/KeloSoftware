@@ -63,10 +63,22 @@ input,select,button{max-width:100%}img,video{max-width:100%}
  .row{flex-wrap:wrap}.row>*{flex:1 1 150px}
  .btn.salir{font-size:24px;padding:22px}
 }
+/* Escáner QR: pantalla completa, un botón y fuera */
+#scanner{position:fixed;inset:0;background:#140d08;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#scanner.abierto{display:flex}
+#scanVideo{width:min(92vw,480px);aspect-ratio:1;object-fit:cover;border-radius:20px;border:3px solid var(--bronce);background:#000}
+#scanState{color:#f7f2ea;font-size:16px;text-align:center;margin:0;max-width:480px}
+#btnScanClose{background:#f7f2ea;color:var(--vino);font-size:18px;padding:16px 28px;border-radius:16px}
 </style></head><body>
 <header><h1>KELO <span>Stream</span></h1>
 <p class="sub">Sube tus videos y sal en vivo a la vez en YouTube, Facebook, TikTok e Instagram. Se mezclan en orden aleatorio sin repetir, y puedes meter un video nuevo sin apagar el directo: ponerlo ahora, de siguiente o a la cola.</p></header>
 <main>
+<section class="card" style="text-align:center;border-color:var(--bronce)">
+ <h2>¿Ya tienes KELO Stream en tu PC?</h2>
+ <p class="nota">Toca el botón, apunta al QR que muestra tu PC y entras directo a tu panel, ya emparejado. Sin escribir nada.</p>
+ <button class="btn salir" id="btnScan" type="button">📷 Escanear el QR de mi PC</button>
+ <p class="nota" id="scanFallback" style="display:none;margin-top:12px"></p>
+</section>
 <section class="card" style="text-align:center">
  <h2>Todo de un botón</h2>
  <p class="nota">En tu PC Windows: descarga el instalador, doble clic, y se abre el panel con un QR. Escanéalo con tu iPhone y ya estás dentro. Después: abrir → <b>SALIR EN VIVO</b> → en vivo.</p>
@@ -216,6 +228,11 @@ input,select,button{max-width:100%}img,video{max-width:100%}
 </section>
 </main>
 <div id="msg"></div>
+<div id="scanner" role="dialog" aria-label="Escáner del QR de tu PC">
+ <video id="scanVideo" autoplay muted playsinline></video>
+ <p id="scanState">Apunta la cámara al QR que muestra tu PC…</p>
+ <button id="btnScanClose" type="button">✕ Cerrar escáner</button>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 let base=localStorage.getItem('keloStreamUrl')||location.origin, token=localStorage.getItem('keloStreamToken')||'';
@@ -453,6 +470,77 @@ if(['localhost','127.0.0.1'].includes(location.hostname)){
 const _pair=new URLSearchParams(location.search).get('pair');
 if(_pair){ history.replaceState(null,'',location.pathname);
   $('pairCode').value=_pair; $('btnPair').click(); }
+// --- Escáner QR (regla un botón): cámara trasera, BarcodeDetector o jsQR ---
+let scanStream=null, scanTimer=null, scanBusy=false;
+function scanStop(){
+  if(scanTimer){clearInterval(scanTimer);scanTimer=null;}
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+  $('scanVideo').srcObject=null;
+  $('scanner').classList.remove('abierto');
+}
+function scanGo(text){
+  let url=null;
+  try{ url=new URL(String(text||'').trim()); }catch{ url=null; }
+  if(url&&/^https?:$/.test(url.protocol)){
+    $('scanState').textContent='QR leído ✓ Entrando a tu panel…';
+    scanStop();
+    location.href=url.href;
+    return true;
+  }
+  $('scanState').textContent='Ese QR no es el de tu PC. Apunta al QR que muestra KELO Stream en tu PC…';
+  return false;
+}
+async function scanStart(){
+  const fb=$('scanFallback'); fb.style.display='none';
+  if(!navigator.mediaDevices?.getUserMedia){
+    fb.textContent='Tu navegador no dejó abrir la cámara: abre la app Cámara y apunta al QR';
+    fb.style.display='block'; return;
+  }
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  }catch(e){
+    fb.textContent='Tu navegador no dejó abrir la cámara: abre la app Cámara y apunta al QR';
+    fb.style.display='block'; return;
+  }
+  $('scanner').classList.add('abierto');
+  $('scanState').textContent='Apunta la cámara al QR que muestra tu PC…';
+  const video=$('scanVideo'); video.srcObject=scanStream;
+  try{ await video.play(); }catch{}
+  let detector=null;
+  if('BarcodeDetector' in window){
+    try{ detector=new BarcodeDetector({formats:['qr_code']}); }catch{ detector=null; }
+  }
+  if(!detector&&!window.jsQR){
+    try{
+      await new Promise((ok,fail)=>{
+        const sc=document.createElement('script');
+        sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+        sc.onload=ok; sc.onerror=fail; document.head.append(sc);
+      });
+    }catch{ /* sin jsQR: el camino manual sigue intacto */ }
+  }
+  const canvas=document.createElement('canvas');
+  scanTimer=setInterval(async()=>{
+    if(scanBusy||!scanStream||video.readyState<2) return;
+    scanBusy=true;
+    try{
+      if(detector){
+        const codes=await detector.detect(video);
+        if(codes?.length) scanGo(codes[0].rawValue);
+      }else if(window.jsQR&&video.videoWidth){
+        canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        ctx.drawImage(video,0,0);
+        const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+        const code=window.jsQR(img.data,img.width,img.height);
+        if(code?.data) scanGo(code.data);
+      }
+    }catch{ /* fotograma malo: seguir escaneando */ }
+    scanBusy=false;
+  },250);
+}
+$('btnScan').onclick=scanStart;
+$('btnScanClose').onclick=scanStop;
 setInterval(()=>{ if(base&&token&&!$('panel').classList.contains('oculto')) refresh().catch(()=>{}) },4000);
 if(base&&token) $('btnConnect').click();
 </script></body></html>
