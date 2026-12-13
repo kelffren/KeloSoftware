@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "task": "20261213-muse-seo-horas-extra-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "87fd7826a083d181ed69ace0b06de057827256df",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/index.html",
+    "site/aprende/que-decir-en-ingles-si-no-te-pagan-las-horas-extra/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261213-muse-seo-horas-extra-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 1,
+  "time": "2026-12-13T05:30:46Z",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO cola larga E8: página «qué decir en inglés si no te pagan las horas extra»",
+  "changes": [],
+  "tests": [],
+  "next": "Generar, validar y añadir al PR #336 abierto sin mergear"
+}
