@@ -5,7 +5,8 @@
 // Formato: {"version":1,"items":[
 //   {"id":"único","tipo":"video","nombre":"...","url":"https://...",
 //    "sha256":"...","modo":"bolsa|siguiente|ahora"},
-//   {"id":"único","tipo":"comando","accion":"iniciar|detener"}]}
+//   {"id":"único","tipo":"comando","accion":"iniciar|detener"},
+//   {"id":"único","tipo":"comando","accion":"calidad","valor":"horizontal720"}]}
 // Idempotente por id: los vistos se persisten en la BD del puente y un id
 // se ejecuta una sola vez aunque el manifiesto lo repita.
 const fs = require('node:fs');
@@ -17,6 +18,9 @@ const DEFAULT_INTERVAL_MS = 60_000;
 const DEFAULT_MAX_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB por video
 
 const permanent = (msg) => Object.assign(new Error(msg), { permanent: true });
+
+// Calidades que Muse puede pedir por manifiesto (perfiles de lib.js).
+const CALIDADES = ['horizontal', 'horizontal720', 'vertical', 'vertical720'];
 
 // Modo del manifiesto -> modo de la cola viva v3 (queue.js/engine.js).
 function mapModo(modo) {
@@ -44,6 +48,7 @@ function parseManifest(data) {
     if (!it || typeof it.id !== 'string' || !it.id.trim()) { invalid.push(it); continue; }
     if (it.tipo === 'video' && typeof it.url === 'string' && it.url) items.push(it);
     else if (it.tipo === 'comando' && ['iniciar', 'detener'].includes(it.accion)) items.push(it);
+    else if (it.tipo === 'comando' && it.accion === 'calidad' && CALIDADES.includes(it.valor)) items.push(it);
     else invalid.push(it);
   }
   return { items, invalid };
@@ -139,8 +144,9 @@ class MuseBridge {
     if (item.tipo === 'comando') {
       await this.onCommand(item);
       this.seen.add(item.id);
-      this.state.lastSent = { id: item.id, tipo: 'comando', nombre: `comando ${item.accion}`, at: this.now().toISOString() };
-      this.log(`Muse envió: comando ${item.accion} ✓`);
+      const detalle = item.accion === 'calidad' ? `calidad ${item.valor}` : item.accion;
+      this.state.lastSent = { id: item.id, tipo: 'comando', nombre: `comando ${detalle}`, at: this.now().toISOString() };
+      this.log(`Muse envió: comando ${detalle} ✓`);
       this._save();
       return;
     }
