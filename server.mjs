@@ -88,7 +88,7 @@ const sequenceStore={
  markDownloaded:(email,book,at)=>sbLib('library_leads','email='+eq(email)+'&book='+eq(book)+'&downloaded_at=is.null',{method:'PATCH',body:{downloaded_at:at},prefer:'return=minimal'}),
 };
 let sequenceApi=null;
-try{sequenceApi=mountSequence(app,{store:sequenceStore,sendEmail:createSequenceAppsScriptSender(process.env),secret:process.env.LIBRARY_SECRET||ADMIN_KEY,authorizeAdmin:authorizeLibraryAdmin,publicBaseUrl:process.env.SEQUENCE_PUBLIC_URL||undefined});console.log('[secuencia] activa')}catch(e){console.error('[secuencia] desactivada:',e.message)}
+try{sequenceApi=mountSequence(app,{store:sequenceStore,sendEmail:createSequenceAppsScriptSender(process.env),secret:process.env.LIBRARY_SECRET||ADMIN_KEY,authorizeAdmin:authorizeLibraryAdmin,publicBaseUrl:process.env.SEQUENCE_PAGES_URL||undefined,edgeBaseUrl:process.env.SEQUENCE_EDGE_URL||undefined});console.log('[secuencia] activa')}catch(e){console.error('[secuencia] desactivada:',e.message)}
 try{mountLibrary(app,{secret:process.env.LIBRARY_SECRET||ADMIN_KEY,
  // Conteo correos libros (Business OS): agregados con service key SOLO en
  // servidor; se seleccionan book+created_at, nunca email/nombre. Auth: la

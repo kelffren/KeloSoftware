@@ -1,0 +1,28 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baja · KELO Academy</title>
+<style>body{margin:0;background:#F5F0E6;font-family:Georgia,serif;color:#25241F}
+div{max-width:520px;margin:0 auto;padding:48px 22px}
+p.k{letter-spacing:.3em;font-size:11px;color:#B59A69;font-weight:700;font-family:Arial,sans-serif}
+h1{font-size:30px;margin:0 0 12px}p{line-height:1.65}</style></head>
+<body><div><p class="k">KELO ACADEMY</p>
+<h1 id="t">Procesando tu baja…</h1>
+<p id="s">Un segundo.</p></div>
+<script>
+// Baja instantánea sin Render (orden fundador 2026-12-13): la Edge Function
+// de Supabase (siempre despierta) verifica la firma y registra la baja.
+// Solo se confirma cuando el registro responde bien; si falla, STOP honesto.
+var EDGE='https://ypsxzgblhgoadofzqdzc.supabase.co/functions/v1/kelo-library';
+var t=new URLSearchParams(location.search).get('t')||'';
+function pinta(titulo,texto){document.getElementById('t').textContent=titulo;
+ document.getElementById('s').textContent=texto;}
+fetch(EDGE,{method:'POST',headers:{'Content-Type':'text/plain'},
+ body:JSON.stringify({action:'unsubscribe',token:t})})
+ .then(function(r){return r.json().catch(function(){return{};}).then(function(d){
+   if(r.ok&&d.ok)pinta('Listo, ya estás fuera.',
+     'No recibirás más correos de la secuencia de KELO Academy. Tu libro sigue siendo tuyo.');
+   else pinta('Este enlace no es válido.',
+     'Responde STOP a cualquier correo nuestro y te sacamos de la lista a mano.');});})
+ .catch(function(){pinta('No pudimos procesarla ahora.',
+   'Responde STOP a cualquier correo nuestro y te sacamos de la lista a mano.');});
+</script></body></html>

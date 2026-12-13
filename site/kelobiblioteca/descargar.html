@@ -1,0 +1,41 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu libro · KELO Academy</title>
+<style>body{margin:0;background:#F5F0E6;font-family:Georgia,serif;color:#25241F}
+div{max-width:520px;margin:0 auto;padding:48px 22px}
+p.k{letter-spacing:.3em;font-size:11px;color:#B59A69;font-weight:700;font-family:Arial,sans-serif}
+h1{font-size:30px;margin:0 0 12px}p{line-height:1.65}
+a.btn{display:inline-block;background:#263D30;color:#F5F0E6;text-decoration:none;
+padding:16px 30px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.06em}</style></head>
+<body><div><p class="k">KELO ACADEMY</p>
+<h1 id="t">Abriendo tu libro…</h1>
+<p id="s">Un segundo. Si no se abre solo, toca el botón.</p>
+<p><a class="btn" id="b" href="./">DESCARGAR MI LIBRO</a></p></div>
+<script>
+// Descarga instantánea sin Render (orden fundador 2026-12-13): el destino
+// sale de la lista fija de libros según el token; el registro de la
+// descarga va en segundo plano a la Edge Function (verifica la firma).
+var LIBROS={
+ 'el-codigo-del-ingles':'libro-01-el-codigo-del-ingles-telefono.pdf',
+ 'el-mapa-completo':'libro-10-el-mapa-completo-del-ingles-telefono.pdf',
+ 'el-secreto-del-ingles-rapido':'libro-03-el-secreto-del-ingles-rapido-telefono.pdf'};
+var RAW='https://raw.githubusercontent.com/kelffren/KeloSoftware/main/libros/';
+var EDGE='https://ypsxzgblhgoadofzqdzc.supabase.co/functions/v1/kelo-library';
+var q=new URLSearchParams(location.search);
+function payload(tok){try{var p=tok.split('.')[0].replace(/-/g,'+').replace(/_/g,'/');
+ return JSON.parse(decodeURIComponent(escape(atob(p))));}catch(e){return null;}}
+function beacon(body){try{var b=JSON.stringify(body);
+ if(navigator.sendBeacon&&navigator.sendBeacon(EDGE,new Blob([b],{type:'text/plain'})))return;
+ fetch(EDGE,{method:'POST',headers:{'Content-Type':'text/plain'},body:b,keepalive:true}).catch(function(){});}catch(e){}}
+var t=q.get('t'),entrega=q.get('entrega'),d=payload(t||entrega||'');
+var file=d&&LIBROS[d.book];
+if(file){
+ document.getElementById('b').href=RAW+file;
+ beacon(entrega?{action:'delivery-download',token:entrega}:{action:'track',token:t});
+ location.replace(RAW+file);
+}else{
+ document.getElementById('t').textContent='Este enlace no es válido.';
+ document.getElementById('s').textContent='Pide tu libro otra vez gratis en KeloBiblioteca y te lo entregamos al instante.';
+ document.getElementById('b').textContent='PEDIR MI LIBRO GRATIS';
+}
+</script></body></html>
