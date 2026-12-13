@@ -99,7 +99,7 @@ nav.bottom-nav.knw{
   pointer-events:none;
 }
 .knw.is-dragging .knw-item.is-center .knw-ico{filter:none}
-.knw-item{
+nav.bottom-nav.knw .knw-item{
   position:absolute;
   z-index:1;
   left:50%;
