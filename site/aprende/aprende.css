@@ -256,3 +256,8 @@ html.js .reveal.visible{opacity:1;transform:none}
   html.js .reveal{opacity:1;transform:none}
   *{transition:none!important;animation:none!important}
 }
+
+/* Prueba del juego real embebido (2026-12-13) */
+.escena iframe{width:100%;height:min(78vh,640px);border:0;border-radius:16px;
+  background:#123b2c;display:block;box-shadow:var(--sombra)}
+.marco-acciones{margin-top:12px}
