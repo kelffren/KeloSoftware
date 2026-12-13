@@ -34,7 +34,7 @@ html,body{height:100%;margin:0;background:#000;color:var(--ink);font-family:-app
 <body>
 <div class="viewport"><div class="feed" id="feed"></div><div class="count" id="count" aria-live="polite"></div></div>
 <script>
-const CLIPS=[
+const ALL_CLIPS=[
   {id:'L02',yt:'1vQgEqd1ej4',tag:'Preguntas',category:'Comunicación',title:'5 preguntas en inglés para moverte por Nueva York sin ayuda',pieces:['Where is…?','How much is…?','Can you…?','Do you have…?','What time…?'],es:['¿Dónde está…?','¿Cuánto es…?','¿Puedes…?','¿Tienes…?','¿A qué hora…?']},
   {id:'L03',yt:'pzUwcEdinoU',tag:'Presentarte',category:'Identidad',title:'Cómo presentarse en inglés: di esto en tus primeros 10 segundos',pieces:['My name is',"I'm from",'I live in','I work as','I speak'],es:['Me llamo','Soy de','Vivo en','Trabajo de','Hablo']},
   {id:'L04',yt:'wpkR3fMkz0I',tag:'Pedir',category:'Supervivencia',title:'Cómo pedir en inglés en Nueva York: café, agua y direcciones',pieces:['Excuse me',"I'd like",'Can I have…?','How do I get to…?','I need'],es:['Disculpe','Quisiera','¿Me da…?','¿Cómo llego a…?','Necesito']},
@@ -60,28 +60,58 @@ const CLIPS=[
   {id:'R15',yt:'PLnwP7K5NJ8',tag:'I started',category:'Ruta KELO',title:'Ep.15 tu primer trabajo: I started',pieces:['I started in a kitchen.','I started last year.','I started as a driver.','I started with nothing.','I started here in Queens.'],es:['Empecé en una cocina.','Empecé el año pasado.','Empecé como chofer.','Empecé sin nada.','Empecé aquí en Queens.']},
   {id:'R16',yt:'bspeaqpR6fU',tag:'because',category:'Ruta KELO',title:'Ep.16 tus razones: because',pieces:['I came because I need work.','I moved because rent was high.','I work nights because I study.','I\'m late because the train stopped.','I want it because I learn fast.'],es:['Vine porque necesito trabajo.','Me mudé porque la renta era alta.','Trabajo de noche porque estudio.','Llegué tarde porque el tren se paró.','Lo quiero porque aprendo rápido.']},
   {id:'R17',yt:'3Pr_XhTwoJ8',tag:'but',category:'Ruta KELO',title:'Ep.17 contraste sin pelear: but',pieces:['I was tired, but I finished.','I need work, but I have no car.','It\'s expensive, but I need it.','I came yesterday, but I start today.','My English is small, but I learn fast.'],es:['Estaba cansado, pero terminé.','Necesito trabajo, pero no tengo carro.','Es caro, pero lo necesito.','Llegué ayer, pero empiezo hoy.','Mi inglés es poco, pero aprendo rápido.']},
-  {id:'R18',yt:'eI91tuJ6Xts',tag:'then / after that',category:'Ruta KELO',title:'Ep.18 ordenar tu historia: then / after that',pieces:['First I wake up, then I work.','I worked. After that, I went home.','I came home, then I cooked.','Yesterday I studied, then I slept.','I started Monday, then I learned fast.'],es:['Primero me levanto, después trabajo.','Trabajé. Después de eso, fui a casa.','Llegué a casa, después cociné.','Ayer estudié, después dormí.','Empecé el lunes, después aprendí rápido.']}
+  {id:'R18',yt:'eI91tuJ6Xts',tag:'then / after that',category:'Ruta KELO',title:'Ep.18 ordenar tu historia: then / after that',pieces:['First I wake up, then I work.','I worked. After that, I went home.','I came home, then I cooked.','Yesterday I studied, then I slept.','I started Monday, then I learned fast.'],es:['Primero me levanto, después trabajo.','Trabajé. Después de eso, fui a casa.','Llegué a casa, después cociné.','Ayer estudié, después dormí.','Empecé el lunes, después aprendí rápido.']},
+  {id:'S01',yt:'ZEdEVxLM2sU',tag:'Embarrassed',category:'Errores',title:'No digas “I am embarrassed” en la clínica 😬 #shorts',pieces:[],es:[]},
+  {id:'S02',yt:'USabeyeUxyY',tag:'Boring',category:'Errores',title:'No digas “I am boring” 😬 #shorts',pieces:[],es:[]},
+  {id:'S03',yt:'5ueWUcAek-0',tag:'Assist',category:'Errores',title:'No digas “I will assist” a la entrevista 😬 #shorts',pieces:[],es:[]},
+  {id:'S04',yt:'LsFIvUFZtTk',tag:'Propina',category:'Restaurante',title:'¿Pagaste la propina DOS VECES? 😱 Inglés en el restaurante #shorts',pieces:[],es:[]},
+  {id:'S05',yt:'PmbnFhTqJ6w',tag:'I want',category:'Restaurante',title:'No digas “I want” al mesero 😬 pide así en inglés #shorts',pieces:[],es:[]},
+  {id:'S06',yt:'gKS7XYGCNJI',tag:'Tu mamá',category:'Restaurante',title:'Tu mamá te miró… y no supiste qué decir 😰 #shorts',pieces:[],es:[]},
+  {id:'S07',yt:'-e0tskJTbMI',tag:'Sin reserva',category:'Restaurante',title:'Llegas sin reserva y te dejan en la puerta 😱 inglés en el restaurante #shorts',pieces:[],es:[]},
+  {id:'S08',yt:'wH7JvOufYGI',tag:'Junto al baño',category:'Restaurante',title:'Te sentaron junto al baño 😬 pide mesa en inglés #shorts',pieces:[],es:[]},
+  {id:'S09',yt:'WPcD5uO7rYs',tag:'Lo más caro',category:'Restaurante',title:'No sabías qué pedir y pediste lo más caro 😱 inglés #shorts',pieces:[],es:[]},
+  {id:'S10',yt:'vaSVvlTvqHM',tag:'I agree',category:'Errores',title:'No digas I AM AGREE ❌ Di I AGREE ✅ | Error de inglés que todos cometemos',pieces:[],es:[]},
+  {id:'S11',yt:'mxJgTYCK0Vs',tag:'Llaves',category:'Posiciones',title:'¿Dónde están mis llaves? In, on, under en inglés: las 8 posiciones (no todo es IN)',pieces:[],es:[]},
+  {id:'S12',yt:'YaoF2j63204',tag:'Modales',category:'Gramática viva',title:'MODALES en inglés WILL WOULD SHOULD COULD MAY MIGHT con ejemplos | Aprende inglés fácil',pieces:[],es:[]}
 ];
+/* Aleatorio shuffle-bag: baraja completa sin repetir hasta agotar el feed. */
+function shuffleBag(list,avoidFirstId,random){
+  const rnd=random||Math.random, a=list.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}
+  if(avoidFirstId&&a.length>1&&a[0].id===avoidFirstId){
+    const k=1+Math.floor(rnd()*(a.length-1));const t=a[0];a[0]=a[k];a[k]=t;
+  }
+  return a;
+}
+let CLIPS=shuffleBag(ALL_CLIPS,(()=>{try{return localStorage.getItem('kelo.tok.last')}catch{return null}})());
+try{
+  const wanted=new URLSearchParams(location.search).get('video');
+  const at=wanted?CLIPS.findIndex(c=>c.id===wanted||c.yt===wanted):-1;
+  if(at>0)CLIPS.unshift(CLIPS.splice(at,1)[0]);
+}catch{}
 const feed=document.getElementById('feed');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return{}}};
 const seen=read('kelo.tok.seen'), watch=read('kelo.tok.watch');
 let times={};try{times=JSON.parse(sessionStorage.getItem('kelo.tok.times')||'{}')}catch{}
-let index=Number(sessionStorage.getItem('kelo.tok.at')||0)||0;
-if(index<0||index>=CLIPS.length)index=0;
+let index=0;
 let sound=localStorage.getItem('kelo.tok.sound')==='1';
 let vol=Number(localStorage.getItem('kelo.tok.vol')||80)||80;
 let countTimer=0;
 let phrase=0,paused=false,dragging=false,holding=false,seeking=false,voluming=false;
 let startX=0,startY=0,lastY=0,lastT=0,vel=0,dy=0,travel=0,capTimer=0,arm=0,holdTimer=0,auto=false,lowBat=false;
 const players={}, ready=new Set(), mounted=new Set();
+let slides=[];
+function buildSlides(){
 feed.innerHTML=CLIPS.map(c=>`<section class="slide" aria-label="${c.title}">
   <div class="yt" style="background-image:url(https://i.ytimg.com/vi/${c.yt}/hqdefault.jpg)"></div>
   <div class="shield"></div>
   <p class="cap" aria-live="polite"><b></b><small></small></p>
   <div class="line"><i></i>${[20,40,60,80,100].map(p=>`<s style="left:${p}%"></s>`).join('')}</div>
 </section>`).join('');
-const slides=[...feed.children];
+slides=[...feed.children];
+}
+buildSlides();
 const H=()=>document.documentElement.clientHeight||innerHeight;
 const wrap=n=>(n+CLIPS.length)%CLIPS.length;
 const lean=()=>navigator.connection?.saveData||document.hidden||lowBat;
@@ -151,14 +181,15 @@ function showCap(titleFirst){
   const c=CLIPS[index], cap=slides[index].querySelector('.cap');
   const b=cap.querySelector('b'), sm=cap.querySelector('small');
   slides.forEach((s,i)=>s.querySelector('.cap').classList.toggle('on',i===index));
-  const phraseNow=()=>{b.textContent=c.pieces[phrase]||'';sm.textContent=c.es[phrase]||''};
+  if(!c.pieces||!c.pieces.length){b.textContent=c.title;sm.textContent='';clearTimeout(capTimer);capTimer=setTimeout(()=>cap.classList.remove('on'),2600);return}
+  const phraseNow=()=>{b.textContent=c.pieces[phrase]||'';sm.textContent=(c.es||[])[phrase]||''};
   clearTimeout(capTimer);
   if(titleFirst && !seen[c.id]){b.textContent=c.title;sm.textContent='';capTimer=setTimeout(phraseNow,2200)}
   else phraseNow();
   capTimer=setTimeout(()=>cap.classList.remove('on'), titleFirst&&!seen[c.id]?4600:2600);
 }
 function activate(){
-  sessionStorage.setItem('kelo.tok.at',String(index));
+  sessionStorage.setItem('kelo.tok.at',String(index));try{localStorage.setItem('kelo.tok.last',CLIPS[index].id)}catch{}
   const count=document.getElementById('count');
   count.textContent=(index+1)+' / '+CLIPS.length;count.classList.add('on');
   clearTimeout(countTimer);countTimer=setTimeout(()=>count.classList.remove('on'),1800);
@@ -172,7 +203,15 @@ function activate(){
   showCap(true);
   try{navigator.vibrate?.(8)}catch{}
 }
+function reshuffle(){
+  const last=CLIPS[CLIPS.length-1].id;
+  for(const n of [...mounted]){try{players[n]?.destroy()}catch{}delete players[n]}
+  ready.clear();mounted.clear();
+  CLIPS=shuffleBag(ALL_CLIPS,last);
+  index=0;buildSlides();
+}
 function go(step){
+  if(step>0&&index===CLIPS.length-1){reshuffle();place(0,false);activate();return}
   index=wrap(index+step);
   place(0,true);
   activate();
@@ -277,7 +316,7 @@ setInterval(()=>{
   if(!Number.isFinite(d)||d<=0||!Number.isFinite(t))return;
   const p=Math.max(0,Math.min(100,t/d*100));
   slides[index].querySelector('.line i').style.width=p+'%';
-  const nextPhrase=Math.min(4,Math.floor(t/d*5));
+  const nextPhrase=CLIPS[index].pieces&&CLIPS[index].pieces.length?Math.min(4,Math.floor(t/d*5)):0;
   if(nextPhrase!==phrase){phrase=nextPhrase;showCap(false)}
   if(t>0.6 && t<d-1){times[CLIPS[index].id]=t;sessionStorage.setItem('kelo.tok.times',JSON.stringify(times))}
   const prev=Number(watch[CLIPS[index].id]||0);

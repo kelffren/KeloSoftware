@@ -1,9 +1,9 @@
 /**
  * KeloTok (el de Grok, site/academy/tiktok/) — pruebas de la integración de
- * los 26 videos de YouTube: 5 de la serie «5 piezas» (L02–L06) + 3 de la tanda 12M-01 (T01–T03) + Ep.1–18 de Ruta KELO (R01–R18), estreno KeloTok antes de la liberación pública gradual.
+ * los 38 videos de YouTube: 5 de la serie «5 piezas» (L02–L06) + 3 de la tanda 12M-01 (T01–T03) + Ep.1–18 de Ruta KELO (R01–R18), estreno KeloTok antes de la liberación pública gradual.
  * Ejecutar desde la raíz del repo:  node --test tests/kelotok.test.mjs
  * Cubren: los 26 IDs exactos en orden L02–L06 + T01–T03 + R01–R18 dentro de los
- * datos CLIPS del feed existente, 5 piezas por lección, contador n/26 efímero, embed youtube-nocookie + IFrame API
+ * datos CLIPS del feed existente, 5 piezas por lección, contador n/38 efímero, embed youtube-nocookie + IFrame API
  * + miniatura (nunca pantalla negra), la UI de Grok intacta («Para ti»,
  * contador, Oír/Lento/Otra) y que app.mjs sigue montando la misma ruta.
  * Sin red: todo se lee de los archivos del repo.
@@ -17,39 +17,39 @@ const html = read('site/academy/tiktok/index.html');
 
 /** Extrae el bloque de datos CLIPS del feed (la estructura que ya usaba Grok). */
 function clipsBlock() {
-  const start = html.indexOf('const CLIPS=[');
+  const start = html.indexOf('const ALL_CLIPS=[');
   const end = html.indexOf('\n];', start);
-  assert.ok(start >= 0 && end > start, 'debe existir const CLIPS en el feed');
+  assert.ok(start >= 0 && end > start, 'debe existir const ALL_CLIPS en el feed');
   return html.slice(start, end);
 }
 
-test('el feed contiene los 26 videos de YouTube, en orden L02–L06 + T01–T03 + R01–R18', () => {
+test('el feed contiene los 38 videos de YouTube, en orden L02–L06 + T01–T03 + R01–R18', () => {
   const block = clipsBlock();
-  const codes = [...block.matchAll(/id:'([LTR]\d\d)'/g)].map((m) => m[1]);
-  assert.deepEqual(codes, ['L02', 'L03', 'L04', 'L05', 'L06', 'T01', 'T02', 'T03', 'R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'R17', 'R18']);
+  const codes = [...block.matchAll(/id:'([LTRS]\d\d)'/g)].map((m) => m[1]);
+  assert.deepEqual(codes, ['L02', 'L03', 'L04', 'L05', 'L06', 'T01', 'T02', 'T03', 'R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'R17', 'R18', 'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12']);
   const yts = [...block.matchAll(/yt:'([A-Za-z0-9_-]{11})'/g)].map((m) => m[1]);
-  assert.deepEqual(yts, ['1vQgEqd1ej4', 'pzUwcEdinoU', 'wpkR3fMkz0I', '3uia1aCZiNE', 'VBxdH4q_FQ8', 'hljBjCyPl2k', 'szRwbbVflTg', 'THTJ3J9K2DI', 'c0wYe6XcJrE', 'w1YgzafGqh4', 'IyXA7xaO86c', '-N08LD4lOo0', 'ueqGWm9DmNc', 'sxMFhJoYot8', 'eXPDlo90ZA4', 'UmqHviTvDC4', 'RcH-lpQtslg', 'O4CCfg0PGX0', 'pkTPlsesTdA', 'IjIuCrIa6NM', '9dBnrwRMCzA', 'S5OPU_Lv_7Y', 'PLnwP7K5NJ8', 'bspeaqpR6fU', '3Pr_XhTwoJ8', 'eI91tuJ6Xts']);
-  assert.equal(new Set(yts).size, 26);
+  assert.deepEqual(yts, ['1vQgEqd1ej4', 'pzUwcEdinoU', 'wpkR3fMkz0I', '3uia1aCZiNE', 'VBxdH4q_FQ8', 'hljBjCyPl2k', 'szRwbbVflTg', 'THTJ3J9K2DI', 'c0wYe6XcJrE', 'w1YgzafGqh4', 'IyXA7xaO86c', '-N08LD4lOo0', 'ueqGWm9DmNc', 'sxMFhJoYot8', 'eXPDlo90ZA4', 'UmqHviTvDC4', 'RcH-lpQtslg', 'O4CCfg0PGX0', 'pkTPlsesTdA', 'IjIuCrIa6NM', '9dBnrwRMCzA', 'S5OPU_Lv_7Y', 'PLnwP7K5NJ8', 'bspeaqpR6fU', '3Pr_XhTwoJ8', 'eI91tuJ6Xts', 'ZEdEVxLM2sU', 'USabeyeUxyY', '5ueWUcAek-0', 'LsFIvUFZtTk', 'PmbnFhTqJ6w', 'gKS7XYGCNJI', '-e0tskJTbMI', 'wH7JvOufYGI', 'WPcD5uO7rYs', 'vaSVvlTvqHM', 'mxJgTYCK0Vs', 'YaoF2j63204']);
+  assert.equal(new Set(yts).size, 38);
 });
 
 test('CLIPS es JavaScript válido y parsea a 26 objetos', () => {
   const block = clipsBlock();
-  const clips = new Function(block + '\n];return CLIPS;')();
-  assert.equal(clips.length, 26);
-  assert.equal(clips[25].id, 'R18');
-  for (const c of clips) { assert.equal(c.pieces.length, 5); assert.equal(c.es.length, 5); }
+  const clips = new Function(block + '\n];return ALL_CLIPS;')();
+  assert.equal(clips.length, 38);
+  assert.equal(clips[25].id, 'R18'); assert.equal(clips[37].id, 'S12');
+  for (const c of clips) { assert.ok(c.pieces.length === 5 || c.pieces.length === 0); assert.equal(c.es.length, c.pieces.length); assert.match(c.yt, /^[A-Za-z0-9_-]{11}$/); }
 });
 
 test('cada lección trae título, categoría y exactamente 5 piezas', () => {
   const block = clipsBlock();
   const entries = block.split(/\n\s*\{id:/).slice(1);
-  assert.equal(entries.length, 26);
+  assert.equal(entries.length, 38);
   for (const e of entries) {
     assert.match(e, /title:'[^']{10,}'/);
     assert.match(e, /category:'[^']+'/);
     const pieces = e.slice(e.indexOf('pieces:['));
     const list = pieces.slice(0, pieces.indexOf(']'));
-    assert.equal((list.match(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g) || []).length, 5, 'exactamente 5 piezas entrecomilladas');
+    assert.ok([0,5].includes((list.match(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g) || []).length), '5 piezas o ninguna si no constan');
   }
 });
 
@@ -78,14 +78,35 @@ test('el short se reproduce solo, no se acaba y el siguiente se precarga', () =>
   assert.ok(!html.includes('<button'), 'la pantalla es el video');
 });
 
-test('contador n/26 efímero, sin botones sobre la clase', () => {
+test('contador n/38 efímero, sin botones sobre la clase', () => {
   assert.ok(html.includes("id=\"count\""), 'existe el contador');
-  assert.ok(html.includes("(index+1)+' / '+CLIPS.length"), 'contador sobre el total real (26)');
+  assert.ok(html.includes("(index+1)+' / '+CLIPS.length"), 'contador sobre el total real (38)');
   assert.ok(!html.includes('<button'), 'sin botones 1–5: las piezas rotan en el caption y la línea marca los quintos');
 });
 
 test('app.mjs sigue montando KeloTok', () => {
   const app = read('site/academy/app.mjs');
-  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-12'"), 'monta ./tiktok/ con cache-bust tok-12');
+  assert.ok(app.includes("mountGame('tiktok','./tiktok/?v=tok-13'"), 'monta ./tiktok/ con cache-bust tok-13');
   assert.ok(app.includes("{id:'tiktok',label:'KeloTok',icon:'play'}"), 'la pestaña KeloTok sigue en la barra');
+});
+
+test('aleatorio shuffle-bag: permutación completa, sin repetir, primer≠último al rebarajar', () => {
+  const start = html.indexOf('function shuffleBag');
+  const end = html.indexOf('let CLIPS=', start);
+  assert.ok(start >= 0 && end > start);
+  const shuffleBag = new Function(html.slice(start, end) + ';return shuffleBag;')();
+  const clips = new Function(clipsBlock() + '\n];return ALL_CLIPS;')();
+  const ids = clips.map((c) => c.id).sort();
+  const orders = new Set();
+  for (let i = 0; i < 30; i++) {
+    const bag = shuffleBag(clips, 'S12');
+    assert.deepEqual(bag.map((c) => c.id).sort(), ids, 'permutación completa');
+    assert.equal(new Set(bag.map((c) => c.yt)).size, clips.length, 'sin repeticiones');
+    assert.notEqual(bag[0].id, 'S12', 'el primero no es el último visto');
+    orders.add(bag.map((c) => c.id).join(','));
+  }
+  assert.ok(orders.size > 1, 'dos barajados pueden diferir');
+  assert.ok(html.includes('Math.random'), 'aleatorio de verdad');
+  assert.ok(html.includes("get('video')"), 'deep-link ?video= va primero');
+  assert.ok(html.includes('reshuffle()'), 'al agotar la bolsa se rebaraja');
 });
