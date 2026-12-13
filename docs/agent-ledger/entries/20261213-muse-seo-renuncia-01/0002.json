@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "task": "20261213-muse-seo-renuncia-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-calefaccion-20261212",
+  "base": "473dc616b765336e8db0af855dba218f7a2b9040",
+  "paths": [
+    "site/aprende/blog/index.html",
+    "site/aprende/como-renunciar-a-tu-trabajo-en-ingles/index.html",
+    "site/aprende/index.html",
+    "site/llms.txt",
+    "site/sitemap.xml",
+    "docs/agent-ledger/entries/20261213-muse-seo-renuncia-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "seq": 2,
+  "time": "2026-12-13T14:31:12Z",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Página-lección renuncia/último cheque NY enlazada hub/blog/sitemap/llms; añadida al PR #336 sin mergear",
+  "changes": [
+    "site/aprende/como-renunciar-a-tu-trabajo-en-ingles/index.html (respuesta directa, 7 frases, diálogo, FAQ/schema, entidad, dato NYC Fair Workweek 14 días/72 h)",
+    "enlaces hub/blog + sitemap + llms"
+  ],
+  "tests": [
+    {
+      "command": "validación local: JSON-LD parsea, slug en hub/blog/sitemap/llms",
+      "result": "PASS",
+      "evidence": "página 12692 bytes; 5 archivos; sin tocar login"
+    }
+  ],
+  "next": "Fundador mergea PR #336; medir indexación 14 días, posición 30 (E8)"
+}
