@@ -36,7 +36,7 @@ function mountTools(){
   // vuelve a poner, tocar fuera o «Listo» sale. Orden y ocultas se recuerdan.
   const grid=$('homeTools'),edit=$('homeEdit');if(!grid)return;
   const hidden=readHidden();
-  const tools=()=>[...grid.querySelectorAll('.kh-tool')];
+  const tools=()=>[...grid.querySelectorAll('.kh-tool:not(.kd-drag-ghost)')];
   try{const order=JSON.parse(localStorage.getItem(ORDER_KEY)||'[]');
     if(Array.isArray(order)&&order.length){const rank=id=>{const i=order.indexOf(id);return i<0?order.length:i};
       tools().sort((a,b)=>rank(a.dataset.id)-rank(b.dataset.id)).forEach(t=>grid.appendChild(t))}}catch{}
@@ -74,6 +74,13 @@ function mountTools(){
     const r=tool.getBoundingClientRect(),ghost=tool.cloneNode(true);
     ghost.classList.add('kd-drag-ghost');ghost.removeAttribute('id');
     ghost.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
+    // El fantasma vive en body (fixed real); copia el aspecto original del icono
+    // porque fuera de la pantalla perdería los estilos y se vería como texto raro.
+    const srcTile=tool.querySelector('.tile'),dstTile=ghost.querySelector('.tile');
+    if(srcTile&&dstTile){const cs=getComputedStyle(srcTile),tr=srcTile.getBoundingClientRect();
+      dstTile.style.cssText='width:'+tr.width+'px;height:'+tr.height+'px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;background:'+cs.background+';border:'+cs.border+';border-radius:'+cs.borderRadius+';box-shadow:'+cs.boxShadow;
+      const img=dstTile.querySelector('img');if(img)img.style.cssText='width:100%;height:100%;object-fit:contain;pointer-events:none'}
+    const label=ghost.querySelector('span:last-child');if(label)label.style.visibility='hidden';
     document.body.appendChild(ghost);tool.classList.add('is-dragging');tool.classList.remove('is-pressing');
     requestAnimationFrame(()=>ghost.classList.add('is-lifted'));
     drag={tool,ghost,dx:x-r.left,dy:y-r.top};navigator.vibrate?.(15);
@@ -114,6 +121,10 @@ function mountTools(){
       setTimeout(()=>{ghost.remove();tool.classList.remove('is-dragging')},230)}
   };
   addEventListener('pointerup',endPointer);addEventListener('pointercancel',endPointer);
+  // iPhone: sin esto Safari se roba el gesto para hacer scroll a mitad de arrastre.
+  document.addEventListener('touchmove',e=>{
+    if(drag||(grid.classList.contains('is-editing')&&e.target.closest?.('#homeTools')))e.preventDefault();
+  },{passive:false});
 }
 
 let lastOnline=0;
