@@ -91,6 +91,7 @@ const HM_ICONS={
  list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
  book:'<path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14"/>',
  books:'<path d="M5 4h4v16H5zM11 4h4v16h-4zM17.5 5.5l3.8 1-3.6 13.8-3.8-1z"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
 };
 function hmIcon(name){
   const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('width',22);s.setAttribute('height',22);
@@ -168,48 +169,62 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMin
   };
 }
 
-export function coursesScreen(box,{courses,state,openCourse}){
-  document.body.classList.remove('ac-home-muestra');
-  const page=el('div',undefined,'ac-explore');box.append(page);
-  page.append(el('h1','Cursos','ac-title'),el('p','Todos son gratis. El avance queda en este navegador.','ac-lead'));
-  const search=el('div',undefined,'ac-search');const input=el('input');input.type='text';input.enterKeyHint='search';input.placeholder='Buscar';input.setAttribute('aria-label','Buscar cursos');input.value=ui.query;input.autocomplete='off';
-  const clear=btn(undefined,()=>{ui.query='';input.value='';input.focus();paint()},'ac-clear');clear.setAttribute('aria-label','Borrar búsqueda');clear.textContent='Borrar';
-  const filt=btn(undefined,()=>{ui.filtersOpen=!ui.filtersOpen;panel.hidden=!ui.filtersOpen;filt.setAttribute('aria-expanded',String(ui.filtersOpen))},'ac-filter');filt.setAttribute('aria-label','Orden');filt.setAttribute('aria-expanded',String(ui.filtersOpen));filt.setAttribute('aria-controls','ac-filters');filt.append(slidersIcon());
-  search.append(icon('search',18),input,clear,filt);page.append(search);
-  const panel=el('div',undefined,'ac-filters');panel.id='ac-filters';panel.hidden=!ui.filtersOpen;
-  panel.append(el('p','Orden','ac-sec-sub'));
-  const sort=el('select');sort.setAttribute('aria-label','Ordenar cursos');for(const [v,t] of [['recommended','Recomendados'],['az','Título (A–Z)'],['short','Menos lecciones']]){const o=el('option',t);o.value=v;sort.append(o)}sort.value=ui.sort;
-  const only=el('label',undefined,'ac-check');const box1=el('input');box1.type='checkbox';box1.checked=ui.onlyStarted;only.append(box1,el('span','Solo cursos empezados'));
-  panel.append(sort,only);page.append(panel);
-  const chips=el('div',undefined,'ac-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Temas');
-  page.append(group('Tema','Una categoría a la vez.',chips));
-  const head=el('div',undefined,'ac-row');
-  head.append(sectionHead('Resultados'));
-  const all=btn(undefined,()=>{ui.group='Todos';ui.query='';ui.onlyStarted=false;input.value='';box1.checked=false;paint()},'ac-link');
-  all.append(el('span','Limpiar'));head.append(all);page.append(head);
-  const tally=el('p',undefined,'ac-count');page.append(tally);
-  const count=el('p',undefined,'sr-only');count.setAttribute('role','status');page.append(count);
-  const stack=el('div',undefined,'ac-stack');page.append(stack);
-  const empty=el('div',undefined,'ac-empty');empty.hidden=true;empty.append(el('strong','Nada con estos filtros.'),el('p','Otra palabra, u otro tema, o Limpiar.'));page.append(empty);
-  function tiles(list){return courseRows(list,state,openCourse)}
-  function paint(){
-    clear.hidden=!input.value;
-    chips.replaceChildren(...chipsFor(courses).map(g=>{const b=btn(g,()=>{ui.group=g;paint()},'ac-chip'+(ui.group===g?' on':''));b.setAttribute('aria-pressed',String(ui.group===g));return b}));
-    const list=filterCourses(courses,{query:ui.query,group:ui.group,sort:ui.sort,onlyStarted:ui.onlyStarted,state});
-    const plain=ui.query||ui.group!=='Todos'||ui.onlyStarted||ui.sort!=='recommended';
-    const started=list.filter(c=>courseStarted(state,c));
-    const fresh=list.filter(c=>!courseStarted(state,c));
-    stack.replaceChildren();
-    if(!plain&&started.length&&fresh.length){
-      stack.append(group('En curso',started.length+(started.length===1?' empezado':' empezados'),tiles(started)));
-      stack.append(group('Por empezar',fresh.length+' sin abrir',tiles(fresh)));
-    }else stack.append(tiles(list));
-    empty.hidden=list.length>0;
-    const label=list.length+(list.length===1?' curso':' cursos');
-    count.textContent=label;tally.textContent=label;
-  }
-  input.oninput=()=>{ui.query=input.value;paint()};sort.onchange=()=>{ui.sort=sort.value;paint()};box1.onchange=()=>{ui.onlyStarted=box1.checked;paint()};
-  paint();
+export function coursesScreen(box,{courses,state,openCourse,openGanarMas}){
+  document.body.classList.add('ac-home-muestra');
+  const menuBtn=document.querySelector('.hm-menu-btn');
+  if(menuBtn&&!menuBtn.dataset.wired){menuBtn.dataset.wired='1';menuBtn.addEventListener('click',()=>document.querySelector('#me')?.click())}
+  const page=el('div',undefined,'cp-home');box.append(page);
+  const next=nextItem(state);
+  const progress=englishProgress(state);
+  let day=1;try{const meta=readCourseMeta(localStorage);if(meta.startedAt!=null)day=planDay(meta.startedAt)}catch{}
+  const level=day<=7?'A1':day<=14?'A2':'B1';
+  const search=el('div',undefined,'cp-search');
+  const input=el('input');
+  input.type='text';input.enterKeyHint='search';input.placeholder='Buscar un curso';input.setAttribute('aria-label','Buscar un curso');input.autocomplete='off';
+  search.append(icon('search',19),input);
+  page.append(search);
+  page.append(el('span','DÍA '+day+' · DE 30 · '+level,'cp-eyebrow'),el('h1','Cursos'),
+    el('p','Elige tu curso. Solo uno activo a la vez.','cp-sub'));
+  const card=el('section',undefined,'cp-card');
+  const seals=el('div',undefined,'cp-seals');
+  seals.append(el('span','INGLÉS','cp-seal'),el('span','CURSO ACTIVO','cp-seal cp-seal-wine'));
+  const img=el('img');img.className='cp-card-img';img.src='./assets/ganar-mas-espacio/hero-atenea-v2.webp';
+  img.alt='Estatua de Atenea entre columnas con el Empire State detrás';
+  const track=el('div',undefined,'cp-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progreso del curso');
+  track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(progress.percent));
+  const fill=el('i');fill.style.width=Math.max(progress.percent,2)+'%';track.append(fill);
+  const prog=el('div',undefined,'cp-progress');prog.append(track,el('span',progress.percent+' %','cp-pct'));
+  const cta=btn(undefined,()=>openGanarMas&&openGanarMas(),'cp-cta');
+  cta.append(el('span',progress.started?'Seguir la clase':'Entrar a clase'));
+  card.append(seals,img,el('h2','Inglés para Ganar Más'),
+    el('p','22 lecciones · 7 módulos · 30 días','cp-meta'),
+    el('p','Día '+day+' de 30'+(next?' · Lección siguiente: '+next.title:''),'cp-meta'),prog,cta);
+  page.append(card);
+  const soonRow=({title,sub,ico,href})=>{
+    const row=href?el('a',undefined,'cp-row'):el('div',undefined,'cp-row');
+    if(href)row.href=href;
+    const disc=el('span',undefined,'cp-ico');disc.append(hmIcon(ico));
+    const copy=el('span',undefined,'cp-copy');copy.append(el('strong',title),el('span',sub));
+    row.append(el('span','MUY PRONTO','cp-soon'),disc,copy);
+    return row;
+  };
+  const sec=el('section',undefined,'cp-sec');
+  sec.append(el('h2','Muy pronto'),el('p','Próximamente. Estos cursos se habilitarán pronto.'));
+  const rows=el('div',undefined,'cp-rows');
+  rows.append(
+    soonRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',ico:'play',href:'./ciudadania/'}),
+    soonRow({title:'Nuevos cursos en camino',sub:'La academia crecerá curso a curso',ico:'spark'}),
+  );
+  sec.append(rows);page.append(sec);
+  const empty=el('p','Nada con esa palabra.','cp-empty');empty.hidden=true;page.append(empty);
+  input.oninput=()=>{
+    const q=input.value.trim().toLowerCase();
+    card.hidden=!!q&&!(card.textContent||'').toLowerCase().includes(q);
+    const soon=[...rows.querySelectorAll('.cp-row')];
+    for(const row of soon)row.hidden=!!q&&!(row.textContent||'').toLowerCase().includes(q);
+    sec.hidden=soon.every(r=>r.hidden);
+    empty.hidden=!q||!card.hidden||soon.some(r=>!r.hidden);
+  };
 }
 
 /** Libros, guías y el recurso de escucha. No lista cursos: esos viven en coursesScreen. */
