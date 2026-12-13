@@ -248,7 +248,7 @@ export function summarizeEmailError(err) {
  * @param {string} [opts.whatsappUrl] enlace comunidad; por defecto DEFAULT_WHATSAPP_URL; '' explícito = no se menciona
  * @param {Function} [opts.now]   reloj inyectable para tests
  */
-export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DEFAULT_WHATSAPP_URL, now = Date.now, countLeads = null, authorizeCount = null, onLead = null, trackDownloadUrl = null} = {}) {
+export function mountLibrary(app, {secret, legacySecret = null, saveLead, sendEmail, whatsappUrl = DEFAULT_WHATSAPP_URL, now = Date.now, countLeads = null, authorizeCount = null, onLead = null, trackDownloadUrl = null} = {}) {
   if (!secret || secret.length < 16) throw new Error('mountLibrary: secret de 16+ caracteres requerido');
   const ipLimit = limiter(10, 10 * 60 * 1000, now);      // 10 envíos / 10 min por IP
   const emailLimit = limiter(5, 24 * 3600 * 1000, now);   // 5 libros / día por correo
@@ -322,7 +322,7 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DE
 
   app.get('/library-api/delivery/:token', (q, s) => {
     noStore(s);
-    const data = verifyDeliveryToken(q.params.token, secret, now());
+    const data = verifyDeliveryToken(q.params.token, secret, now()) || (legacySecret ? verifyDeliveryToken(q.params.token, legacySecret, now()) : null);
     if (!data) return s.status(410).json({
       error:'Este enlace de entrega ya no es válido o caducó. Pide tu libro otra vez gratis en la página principal.'});
     const book = bySlug(data.book);
