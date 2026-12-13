@@ -194,6 +194,12 @@ function destroy() {
 function bindGlassDrag(pill) {
   const clampX = (x) => Math.min(Math.max(x, centers[0] ?? x), centers[centers.length - 1] ?? x);
   const pointerX = (e) => e.clientX - pill.getBoundingClientRect().left;
+  // Toque contra arrastre: si el dedo casi no se mueve, es un toque y
+  // manda el botón tocado, sin inercia que lo mande a un lado
+  // (corrección fundador 2026-12-13: pulsar WhatsApp lo iba a un lado).
+  let downX = 0;
+  let downIdx = 0;
+  let moved = false;
   pill.addEventListener('pointerdown', (e) => {
     if (dragging || (e.pointerType === 'mouse' && e.button !== 0)) return;
     layoutGlass();
@@ -202,14 +208,20 @@ function bindGlassDrag(pill) {
     dragPointer = e.pointerId;
     try { pill.setPointerCapture?.(e.pointerId); } catch { /* sin captura, igual sigue */ }
     pill.classList.add('is-dragging');
-    // El vidrio viene al dedo y desde ahí lo sigue.
-    gTarget = clampX(pointerX(e));
-    markNear(nearestIndex(gTarget));
+    downX = pointerX(e);
+    downIdx = nearestIndex(clampX(downX));
+    moved = false;
+    // El vidrio viene al centro del botón tocado, no al punto exacto.
+    gTarget = centers[downIdx];
+    markNear(downIdx);
     kickGlass();
   });
   pill.addEventListener('pointermove', (e) => {
     if (!dragging || e.pointerId !== dragPointer) return;
-    gTarget = clampX(pointerX(e));
+    const x = pointerX(e);
+    if (!moved && Math.abs(x - downX) <= 10) return; // aún es toque
+    moved = true;
+    gTarget = clampX(x);
     markNear(nearestIndex(gTarget));
     kickGlass();
   });
@@ -225,8 +237,20 @@ function bindGlassDrag(pill) {
       kickGlass();
       return;
     }
-    // La inercia del dedo cuenta: un empujón corto cambia de destino.
-    const idx = nearestIndex(clampX(gTarget + gv * 0.1));
+    let idx;
+    if (!moved) {
+      // Toque: abre el botón bajo el dedo al soltar. La velocidad del
+      // vidrio viniendo de otro destino no cuenta, y se frena para
+      // que no se pase de largo a un lado.
+      idx = nearestIndex(clampX(pointerX(e)));
+      gv *= 0.3;
+    } else {
+      // Arrastre: la inercia cuenta, pero con tope de medio destino
+      // para que un empujón no salte dos botones.
+      const slot = centers.length > 1 ? centers[1] - centers[0] : 0;
+      const push = Math.min(Math.max(gv * 0.1, -slot * 0.55), slot * 0.55);
+      idx = nearestIndex(clampX(gTarget + push));
+    }
     gTarget = centers[idx];
     kickGlass();
     const id = dockItems()[idx]?.dataset.id;
