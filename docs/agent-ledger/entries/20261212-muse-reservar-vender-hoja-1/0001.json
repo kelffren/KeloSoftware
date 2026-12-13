@@ -1,0 +1,28 @@
+{
+  "task": "20261212-muse-reservar-vender-hoja-1",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/reservar-vender-hoja-1",
+  "base": "c4744f22f25f59ebf001b23d3d59c29c17090d6d",
+  "summary": "Reservar y Vender se despliegan como hoja sobre Inicio, igual que Contabilidad",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/app.js",
+    "site/dashboard/dashboard.css",
+    "site/dashboard/dashboard.js",
+    "site/dashboard/hoja-crm.mjs",
+    "site/index.html",
+    "docs/agent-ledger/entries/20261212-muse-reservar-vender-hoja-1/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Hoja desplegable + PR/merge + verificación en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-13T04:56:53.000Z",
+  "previous": null
+}

@@ -1,0 +1,40 @@
+{
+  "task": "20261212-muse-reservar-vender-hoja-1",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/reservar-vender-hoja-1",
+  "base": "c4744f22f25f59ebf001b23d3d59c29c17090d6d",
+  "summary": "Hoja desplegable para Reservar/Vender reutilizando rd-* de Contabilidad y el #crmView real; harness 14/14",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/app.js",
+    "site/dashboard/dashboard.css",
+    "site/dashboard/dashboard.js",
+    "site/dashboard/hoja-crm.mjs",
+    "site/index.html",
+    "docs/agent-ledger/entries/20261212-muse-reservar-vender-hoja-1/"
+  ],
+  "changes": [
+    "site/dashboard/hoja-crm.mjs: nuevo, despliega/cierra la hoja y restaura #crmView",
+    "site/app.js: Reservar abre la hoja en modo reserva",
+    "site/dashboard/dashboard.js: Vender abre la hoja (limpia filtro reserva/agenda o refresca)",
+    "site/dashboard/dashboard.css: ajustes de la hoja (ancho grande, título único)",
+    "site/index.html: versiones de caché nuevas"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Playwright 390x844 harness con markup/CSS reales + node --check",
+      "result": "PASS",
+      "evidence": "14/14 comprobaciones, 0 errores JS, captura revisada"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificación en vivo (Pages) y veredicto del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-13T04:56:53.000Z",
+  "previous": "a33f6696de092f293244769f95d6c8564737ce88bd95e64a7d1da058c4885b25"
+}

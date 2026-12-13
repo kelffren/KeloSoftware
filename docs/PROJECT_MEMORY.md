@@ -270,3 +270,10 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Verificación: node --check, tests inbox+workspace-ui 5/5, captura móvil 390 y escritorio 1280 con DOM real de la pantalla.
 - Comprador/valor/KPI: fundador y vendedores; responder antes al que espera; KPI tiempo de respuesta y chats sin responder.
 - Próximo paso: veredicto del fundador en su iPhone.
+
+## 2026-12-12 — Business OS: Reservar y Vender se despliegan como Contabilidad (Muse)
+- Orden del fundador (captura de Inicio, 23:51 ET): «quiero que reservar y vender tengan el mismo comportamiento que contabilidad, como que se despliega». Antes Reservar/Vender navegaban a la vista Ventas; Contabilidad abre una hoja sobre Inicio.
+- Arreglo: nueva `site/dashboard/hoja-crm.mjs` que despliega la misma hoja rd-* de Contabilidad (sube desde abajo, ✕/tocar fuera/Escape cierra, fondo bloqueado) y mueve dentro el `#crmView` real, devolviéndolo a su sitio al cerrar: reservas/clientes/agenda son el flujo de siempre (commercial.js), sin duplicar pantalla ni perder estado. Reservar abre en modo reserva (startReservation); Vender abre en todas las oportunidades si quedó filtro de reserva/agenda, si no refresca conservando el cliente abierto. La hoja vive dentro de #workspace para conservar estilos `#workspace #crmView` y variables --work-*; en pantalla grande es más ancha (880px) por lista+ficha. Versiones de caché nuevas en index.html.
+- Verificación: harness Playwright 390×844 con el markup real de #crmView y CSS reales: 14/14 (abre Reservar con filtro/pista, Inicio sigue detrás, ✕ restaura, Vender limpia filtro, tocar fuera y Escape cierran, 0 errores JS) + captura revisada. Sintaxis node --check en los 3 JS.
+- Comprador/valor/KPI: fundador y vendedores; menos fricción para reservar/vender sin perder Inicio de vista; KPI = reservas creadas desde Inicio. Sin cambios de servidor ni datos.
+- Próximo paso: veredicto del fundador en su iPhone.

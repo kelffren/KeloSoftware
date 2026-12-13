@@ -196,3 +196,13 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #homeView>.kdash
   font-family:'Fraunces',Georgia,serif;font-weight:580;font-size:calc(31*var(--u));
   line-height:1.12;letter-spacing:0;margin:0;color:#0a1230
 }
+
+/* Hoja desplegable Reservar/Vender: mismo despliegue que Contabilidad
+   (clases rd-* de cobros/registro-diario.css). Solo ajustes propios:
+   en pantalla grande la hoja es más ancha porque Ventas lleva lista +
+   ficha, y dentro de la hoja manda el título de la hoja, no el h1
+   «Ventas» de la vista (queda su botón Actualizar). */
+.hoja-crm .rd-scroll{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.hoja-crm #crmView>.line h1{display:none}
+.hoja-crm #crmView>p.kc-subtitle:not(#crmHint){display:none}
+@media(min-width:700px){.hoja-crm .rd-sheet{width:min(880px,94vw);margin-left:min(-440px,-47vw)}}
