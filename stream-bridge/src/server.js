@@ -130,7 +130,7 @@ function ensureMuseStation() {
     || db.stations.find((x) => x.source !== 'telefono');
   if (!cfg) {
     cfg = { id: id(), name: 'Mi directo', source: 'video',
-      profile: db.capacity?.recommendedProfile || 'horizontal', loop: true, shuffle: true,
+      profile: db.capacity?.recommendedProfile || 'horizontal720', loop: true, shuffle: true,
       maxMinutes: 0, videoIds: [], destinationIds: db.destinations.map((d) => d.id) };
     db.stations.push(cfg);
   }
@@ -278,7 +278,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET') return send(res, 200, { capacity: db.capacity });
       if (req.method === 'POST') {
         const b = await readJson(req);
-        const profile = PROFILES[b.profile] ? b.profile : 'horizontal';
+        const profile = PROFILES[b.profile] ? b.profile : 'horizontal720';
         return send(res, 200, { capacity: await measure(profile, b.uploadMbps) });
       }
     }
@@ -344,7 +344,7 @@ const server = http.createServer(async (req, res) => {
       // sola («Mi directo», último video, todos los destinos, bucle).
       if (!chooseQuickStation(db) && db.videos.length && db.destinations.length) {
         const cfgQ = { id: id(), name: 'Mi directo', source: 'video',
-          profile: db.capacity?.recommendedProfile || 'horizontal', loop: true, maxMinutes: 0,
+          profile: db.capacity?.recommendedProfile || 'horizontal720', loop: true, maxMinutes: 0,
           videoIds: [db.videos.at(-1).id], destinationIds: db.destinations.map((d) => d.id) };
         db.stations.push(cfgQ); db.quickStationId = cfgQ.id; save();
       }
@@ -408,7 +408,7 @@ function cleanStation(b, prev = {}) {
   return {
     name: String(b.name || prev.name || 'Emisora').slice(0, 80),
     source: b.source === 'telefono' ? 'telefono' : (prev.source || 'video'),
-    profile: PROFILES[b.profile] ? b.profile : (prev.profile || 'horizontal'),
+    profile: PROFILES[b.profile] ? b.profile : (prev.profile || 'horizontal720'),
     loop: b.loop !== undefined ? !!b.loop : (prev.loop ?? true),
     shuffle: b.shuffle !== undefined ? !!b.shuffle : (prev.shuffle ?? true),
     maxMinutes: Math.max(0, Math.min(1440, Number(b.maxMinutes ?? prev.maxMinutes ?? 0) || 0)),
