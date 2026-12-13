@@ -85,50 +85,91 @@ function wordRushLine(){
   }catch{return '721 palabras de Nueva York'}
 }
 
+const HM_ICONS={
+ play:'<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
+ book:'<path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14"/>',
+ books:'<path d="M5 4h4v16H5zM11 4h4v16h-4zM17.5 5.5l3.8 1-3.6 13.8-3.8-1z"/>',
+};
+function hmIcon(name){
+  const s=document.createElementNS(SVG,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('width',22);s.setAttribute('height',22);
+  s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');
+  s.innerHTML=HM_ICONS[name]||'';return s;
+}
+function hmRow({title,sub,ico,href,onClick}){
+  const row=href?el('a',undefined,'hm-row'):btn(undefined,onClick,'hm-row');
+  if(href)row.href=href;
+  const disc=el('span',undefined,'hm-ico');disc.append(hmIcon(ico));
+  const copy=el('span',undefined,'hm-copy');copy.append(el('strong',title),el('span',sub));
+  row.append(disc,copy,el('span','›','hm-chev'));
+  return row;
+}
+function hmSection(title,sub,rows){
+  const sec=el('section',undefined,'hm-sec');
+  sec.append(el('h2',title),el('p',sub));
+  const list=el('div',undefined,'hm-rows');list.append(...rows);sec.append(list);
+  return sec;
+}
+
 export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMine,onTok,onLingo,onWords}){
-  const page=el('div',undefined,'ac-explore');box.append(page);
+  document.body.classList.add('ac-home-muestra');
+  const menuBtn=document.querySelector('.hm-menu-btn');
+  if(menuBtn&&!menuBtn.dataset.wired){menuBtn.dataset.wired='1';menuBtn.addEventListener('click',()=>document.querySelector('#me')?.click())}
+  const page=el('div',undefined,'hm-home');box.append(page);
   const next=nextItem(state);
   const progress=englishProgress(state);
-  page.append(el('h1','Academia','ac-title'),el('p','La clase de hoy está arriba. Lo demás es práctica.','ac-lead'),el('p',dayLine(),'ac-sec-sub'));
-  const search=el('div',undefined,'ac-search');
+  let day=1;try{const meta=readCourseMeta(localStorage);if(meta.startedAt!=null)day=planDay(meta.startedAt)}catch{}
+  const level=day<=7?'A1':day<=14?'A2':day<=21?'B1':'B1';
+  const search=el('div',undefined,'hm-search');
   const input=el('input');
   input.type='text';input.enterKeyHint='search';input.placeholder='Buscar en la academia';input.setAttribute('aria-label','Buscar en la academia');input.autocomplete='off';
-  search.append(icon('search',18),input);
+  search.append(icon('search',19),input);
   page.append(search);
-  const hoy=group('Tu clase',next?( 'Lección siguiente: '+next.title+(next.minutes?' · '+next.minutes+' min':'') ):'Empieza por la primera lección.',ganarMasCard(state,{onOpen:openGanarMas,compact:true}));
-  hoy.classList.add('is-live');
-  const note=el('p',progress.started?progress.done+' de '+progress.total+' lecciones de la academia.':'Aún no hay clase empezada. El botón abre la primera.','ac-sec-sub');
-  hoy.append(note);
-  page.append(hoy);
+  const hero=el('section',undefined,'hm-hero');
+  const heroImg=el('img');heroImg.src='./assets/ganar-mas-espacio/hero-atenea-v2.webp';heroImg.alt='Estatua de Atenea entre columnas con el Empire State detrás';
+  const heroCopy=el('div',undefined,'hm-hero-copy');
+  heroCopy.append(el('span','DÍA '+day+' · DE 30 · '+level,'hm-eyebrow'),el('h1','Tu clase'),
+    el('p',next?('Lección siguiente: '+next.title+(next.minutes?' · '+next.minutes+' min':'')):'Curso completado. Repasa cuando quieras.'));
+  hero.append(heroImg,heroCopy);
+  page.append(hero);
+  const card=el('section',undefined,'hm-card');
+  const track=el('div',undefined,'hm-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Progreso del curso');
+  track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(progress.percent));
+  const fill=el('i');fill.style.width=Math.max(progress.percent,2)+'%';track.append(fill);
+  const prog=el('div',undefined,'hm-progress');prog.append(track,el('span',progress.percent+' %','hm-pct'));
+  const cta=btn(undefined,()=>openGanarMas(),'hm-cta');cta.append(el('span',progress.started?'Seguir la clase':'Entrar a clase'));
+  card.append(el('span','INGLÉS','hm-seal'),el('h2','Inglés para Ganar Más'),
+    el('p','22 lecciones · 7 módulos · 30 días','hm-meta'),prog,cta);
+  page.append(card);
   let resume;
   try{resume=lingoContinue(loadState(localStorage),COURSE,{lessonStates})}catch{/* almacenamiento privado */}
-  const now=[
-    onTok&&insetRow({title:'Frases en video',sub:'Cinco clases cortas',iconName:'play',onClick:onTok}),
-    onLingo&&insetRow({title:'Repaso oral',sub:resume?resume.subtitle+' · '+resume.percent+'%':'El camino de hoy, en voz',iconName:'messages-square',onClick:onLingo}),
-    onWords&&insetRow({title:'Palabras',sub:wordRushLine(),iconName:'languages',onClick:onWords}),
-     insetRow({title:'🌳 Árbol de Palabras',sub:'Tu mapa de oro: ilumina las 721 palabras',iconName:'languages',href:'../arbol-palabras/'}),
-    insetRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',iconName:'book-open',href:'./ciudadania/'}),
+  const practice=[
+    onTok&&hmRow({title:'Frases en video',sub:'Cinco clases cortas',ico:'play',onClick:onTok}),
+    onLingo&&hmRow({title:'Repaso oral',sub:resume?resume.subtitle+' · '+resume.percent+'%':'El camino de hoy, en voz',ico:'mic',onClick:onLingo}),
+    onWords&&hmRow({title:'Palabras',sub:wordRushLine(),ico:'list',onClick:onWords}),
+    hmRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',ico:'book',href:'./ciudadania/'}),
   ].filter(Boolean);
-  page.append(group('Práctica','Para fijar lo que viste en clase.',inset(now)));
-  page.append(group('La escuela','Cursos, los tuyos y la biblioteca.',inset([
-    insetRow({title:'Mis cursos',sub:'Tus cursos, organizados',iconName:'cap',onClick:onMine}),
-    insetRow({title:'Cursos',sub:'Lecciones y formación',iconName:'book-open',onClick:onCourses}),
-    insetRow({title:'Biblioteca',sub:'Libros, guías y escucha',iconName:'book-open',onClick:onLibrary}),
-  ])));
-  const empty=el('p','Nada con esa palabra.','ac-sec-sub');empty.hidden=true;page.append(empty);
+  page.append(hmSection('Práctica','Para fijar lo que viste en clase.',practice));
+  page.append(hmSection('La escuela','Cursos, los tuyos y la biblioteca.',[
+    hmRow({title:'Cursos',sub:'Lecciones y formación',ico:'book',onClick:onCourses}),
+    hmRow({title:'Biblioteca',sub:'Libros, guías y escucha',ico:'books',onClick:onLibrary}),
+  ]));
+  const empty=el('p','Nada con esa palabra.','hm-empty');empty.hidden=true;page.append(empty);
   input.oninput=()=>{
     const q=input.value.trim().toLowerCase();
-    const rows=[...page.querySelectorAll('.ac-inset-row')];
+    const rows=[...page.querySelectorAll('.hm-row')];
     for(const row of rows)row.hidden=!!q&&!(row.textContent||'').toLowerCase().includes(q);
-    for(const block of page.querySelectorAll('.ac-block')){
-      const own=[...block.querySelectorAll('.ac-inset-row')];
-      if(own.length)block.hidden=own.every(r=>r.hidden);
+    for(const sec of page.querySelectorAll('.hm-sec')){
+      const own=[...sec.querySelectorAll('.hm-row')];
+      if(own.length)sec.hidden=own.every(r=>r.hidden);
     }
     empty.hidden=!q||rows.some(r=>!r.hidden);
   };
 }
 
 export function coursesScreen(box,{courses,state,openCourse}){
+  document.body.classList.remove('ac-home-muestra');
   const page=el('div',undefined,'ac-explore');box.append(page);
   page.append(el('h1','Cursos','ac-title'),el('p','Todos son gratis. El avance queda en este navegador.','ac-lead'));
   const search=el('div',undefined,'ac-search');const input=el('input');input.type='text';input.enterKeyHint='search';input.placeholder='Buscar';input.setAttribute('aria-label','Buscar cursos');input.value=ui.query;input.autocomplete='off';
@@ -173,6 +214,7 @@ export function coursesScreen(box,{courses,state,openCourse}){
 
 /** Libros, guías y el recurso de escucha. No lista cursos: esos viven en coursesScreen. */
 export function libraryScreen(box,{onOpen}){
+  document.body.classList.remove('ac-home-muestra');
   const page=el('div',undefined,'ac-explore');box.append(page);
   page.append(el('h1','Biblioteca','ac-title'),el('p','Lectura, aparte de los cursos.','ac-lead'));
   const kinds=[...new Set(LIBRARY.map(([,,,kind])=>kind))];

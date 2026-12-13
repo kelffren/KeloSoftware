@@ -1,6 +1,6 @@
 import {lingoScreen} from './kelo-lingo.mjs';
 import {mountVisualPractice} from './visual-practice.mjs';
-import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs';
+import {discoverScreen,coursesScreen,libraryScreen} from './explore.mjs?v=home-blanco-1';
 import {myCoursesScreen} from './my-courses-ui.mjs';
 import {PAID_COURSE,readEnrollments,writeEnrollments,enroll,isEnrolled,unenroll} from './my-courses.mjs';
 import {ganarMasScreen,ganarMasCover,ganarMasLessonPaso2} from './ganar-mas-ui.mjs?v=curso-sin-modulos-1';
