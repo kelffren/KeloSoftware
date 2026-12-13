@@ -73,7 +73,7 @@ function mountTools(){
   const beginDrag=(tool,x,y)=>{
     const r=tool.getBoundingClientRect(),ghost=tool.cloneNode(true);
     ghost.classList.add('kd-drag-ghost');ghost.removeAttribute('id');
-    ghost.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
+    ghost.style.cssText='left:0;top:0;width:'+r.width+'px;height:'+r.height+'px';
     // El fantasma vive en body (fixed real); copia el aspecto original del icono
     // porque fuera de la pantalla perdería los estilos y se vería como texto raro.
     const srcTile=tool.querySelector('.tile'),dstTile=ghost.querySelector('.tile');
@@ -82,9 +82,30 @@ function mountTools(){
       const img=dstTile.querySelector('img');if(img)img.style.cssText='width:100%;height:100%;object-fit:contain;pointer-events:none'}
     const label=ghost.querySelector('span:last-child');if(label)label.style.visibility='hidden';
     document.body.appendChild(ghost);tool.classList.add('is-dragging');tool.classList.remove('is-pressing');
-    requestAnimationFrame(()=>ghost.classList.add('is-lifted'));
-    drag={tool,ghost,dx:x-r.left,dy:y-r.top};navigator.vibrate?.(15);
+    drag={tool,ghost,dx:x-r.left,dy:y-r.top,x:r.left,y:r.top,tx:r.left,ty:r.top,vx:0,vy:0,last:performance.now()};
+    ghost.style.transform='translate('+r.left+'px,'+r.top+'px) scale(1.13)';
+    const step=now=>{if(!drag||drag.ghost!==ghost)return;
+      const dt=Math.min(.032,(now-drag.last)/1000||.016);drag.last=now;
+      drag.vx+=((drag.tx-drag.x)*420-drag.vx*38)*dt;drag.vy+=((drag.ty-drag.y)*420-drag.vy*38)*dt;
+      drag.x+=drag.vx*dt;drag.y+=drag.vy*dt;
+      const tilt=Math.max(-6,Math.min(6,drag.vx*.012));
+      ghost.style.transform='translate('+drag.x+'px,'+drag.y+'px) scale(1.13) rotate('+tilt+'deg)';maybeSwap();
+      drag.raf=requestAnimationFrame(step)};
+    drag.raf=requestAnimationFrame(step);
+    navigator.vibrate?.(15);
   };
+  const maybeSwap=()=>{if(!drag)return;
+    const slot=drag.tool.getBoundingClientRect(),cx=drag.x+slot.width/2,cy=drag.y+slot.height/2;
+    const over=tools().find(t=>t!==drag.tool&&!t.classList.contains('is-filtered')&&(()=>{const r=t.getBoundingClientRect();
+      return cx>r.left&&cx<r.right&&cy>r.top&&cy<r.bottom})());
+    if(!over)return;
+    const kids=tools(),before=new Map(kids.map(t=>[t,t.getBoundingClientRect()]));
+    grid.insertBefore(drag.tool,kids.indexOf(drag.tool)<kids.indexOf(over)?over.nextSibling:over);
+    for(const t of tools()){if(t===drag.tool)continue;const a=before.get(t),b=t.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+      if(dx||dy){t._glide?.cancel();
+        t._glide=t.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],
+          {duration:340,easing:'cubic-bezier(.2,1.35,.3,1)'})}}
+    navigator.vibrate?.(6)};
   grid.addEventListener('pointerdown',e=>{
     const tool=e.target.closest('.kh-tool');if(!tool||e.button>0)return;
     candidate={tool,x:e.clientX,y:e.clientY};
@@ -103,25 +124,19 @@ function mountTools(){
     if(!drag)return;
     e.preventDefault();
     const rawX=e.clientX-drag.dx,rawY=e.clientY-drag.dy,slot=drag.tool.getBoundingClientRect();
-    const dist=Math.hypot(rawX-slot.left,rawY-slot.top),pull=Math.max(0,1-dist/150)*.5;
-    drag.ghost.style.left=(rawX+(slot.left-rawX)*pull)+'px';
-    drag.ghost.style.top=(rawY+(slot.top-rawY)*pull)+'px';
-    const over=tools().find(t=>t!==drag.tool&&!t.classList.contains('is-filtered')&&(()=>{const r=t.getBoundingClientRect();
-      return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom})());
+    const dist=Math.hypot(rawX-slot.left,rawY-slot.top),pull=Math.max(0,1-dist/120)*.22;
+    drag.tx=rawX+(slot.left-rawX)*pull;drag.ty=rawY+(slot.top-rawY)*pull;
     if(e.clientY<70)scrollBy(0,-10);else if(e.clientY>innerHeight-90)scrollBy(0,10);
-    if(over){const kids=tools(),before=new Map(kids.map(t=>[t,t.getBoundingClientRect()]));
-      grid.insertBefore(drag.tool,kids.indexOf(drag.tool)<kids.indexOf(over)?over.nextSibling:over);
-      for(const t of tools()){if(t===drag.tool)continue;const a=before.get(t),b=t.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
-        if(dx||dy){t.classList.add('is-gliding');t.style.transform='translate('+dx+'px,'+dy+'px)';
-          requestAnimationFrame(()=>{t.style.transform='';setTimeout(()=>t.classList.remove('is-gliding'),320)})}}
-      navigator.vibrate?.(6)}
+    maybeSwap();
   },{passive:false});
   const endPointer=()=>{
     clearTimeout(pressTimer);candidate?.tool.classList.remove('is-pressing');candidate=null;
-    if(drag){saveOrder();const{tool,ghost}=drag;drag=null;suppressClickUntil=Date.now()+400;
-      const r=tool.getBoundingClientRect();ghost.classList.add('is-dropping');
-      ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';
-      setTimeout(()=>{ghost.remove();tool.classList.remove('is-dragging')},320)}
+    if(drag){saveOrder();const{tool,ghost,x,y}=drag;cancelAnimationFrame(drag.raf);drag=null;suppressClickUntil=Date.now()+400;
+      const r=tool.getBoundingClientRect();
+      ghost.animate([{transform:'translate('+x+'px,'+y+'px) scale(1.13)'},
+                     {transform:'translate('+r.left+'px,'+r.top+'px) scale(1)'}],
+        {duration:300,easing:'cubic-bezier(.2,1.35,.3,1)',fill:'forwards'});
+      setTimeout(()=>{ghost.remove();tool.classList.remove('is-dragging')},310)}
   };
   addEventListener('pointerup',endPointer);addEventListener('pointercancel',endPointer);
   // iPhone: sin esto Safari se roba el gesto para hacer scroll a mitad de arrastre.

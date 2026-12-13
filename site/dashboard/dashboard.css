@@ -106,7 +106,7 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #workspace .kelo
 .kdash .tools .tool{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .kdash .tools .tool *{pointer-events:none}
 .kdash .tools .tool img{-webkit-user-drag:none}
-.kdash .tools.is-editing .tool{position:relative;touch-action:none;cursor:grab}
+.kdash .tools.is-editing .tool{position:relative;touch-action:none;cursor:grab;will-change:transform}
 .kdash .tools.is-editing .tool:nth-child(4n+2) .tile{animation-duration:.21s;animation-delay:.06s}
 .kdash .tools.is-editing .tool:nth-child(4n+3) .tile{animation-duration:.27s;animation-delay:.12s}
 .kdash .tools.is-editing .tool:nth-child(4n) .tile{animation-duration:.23s;animation-delay:.17s}
@@ -115,14 +115,12 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #workspace .kelo
 .kdash .tools.is-editing .tool.is-pop{animation:kd-pop .32s cubic-bezier(.25,.9,.3,1.4)}
 @keyframes kd-pop{0%{transform:scale(.82)}55%{transform:scale(1.1)}100%{transform:scale(1) rotate(1deg)}}
 @keyframes kd-badge-pop{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
-#workspace #homeView .kdash .tools.is-editing .tool::after{content:"−";position:absolute;top:calc(-9*var(--u));left:calc(-9*var(--u));z-index:3;width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;background:#f4f1ea;color:#333;font-size:calc(24*var(--u));line-height:calc(32*var(--u));text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.28);animation:kd-badge-pop .3s cubic-bezier(.25,.9,.3,1.4),kd-wiggle .24s ease-in-out .3s infinite alternate}
+#workspace #homeView .kdash .tools.is-editing .tool::after{content:"−";position:absolute;top:calc(-9*var(--u));left:calc(-9*var(--u));right:auto;-webkit-mask:none;mask:none;z-index:3;width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;background:#f4f1ea;color:#333;font-size:calc(24*var(--u));line-height:calc(32*var(--u));text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.28);animation:kd-badge-pop .3s cubic-bezier(.25,.9,.3,1.4),kd-wiggle .24s ease-in-out .3s infinite alternate}
 #workspace #homeView .kdash .tools.is-editing .tool.is-off::after{content:"+";background:#34c759;color:#fff}
 .kdash .tools.is-editing .tool.is-dragging{opacity:0}
 .tool.kd-drag-ghost{opacity:.94;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;text-decoration:none;font:inherit}
 .tool.kd-drag-ghost>span:last-child{visibility:hidden}
-.tool.kd-drag-ghost{position:fixed;z-index:999;margin:0;pointer-events:none;transform:scale(1);transition:transform .2s cubic-bezier(.25,.9,.3,1.3);filter:drop-shadow(0 20px 26px rgba(0,0,0,.35))}
-.tool.kd-drag-ghost.is-lifted{transform:scale(1.13)}
-.tool.kd-drag-ghost.is-dropping{transform:scale(1);transition:left .3s cubic-bezier(.2,1.4,.3,1),top .3s cubic-bezier(.2,1.4,.3,1),transform .3s ease}
+.tool.kd-drag-ghost{position:fixed;left:0;top:0;z-index:999;margin:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 20px 26px rgba(0,0,0,.35))}
 #workspace #homeView .tool.kd-drag-ghost::after{content:none}
 
 .kdash .pills{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(9*var(--u));margin-top:calc(20*var(--u))}
