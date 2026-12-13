@@ -168,4 +168,5 @@
     box-shadow: inset 0 0 0 1px rgba(198, 168, 128, .35);
   }
   body.km-open .kp-launch { display: none !important; }
+  body.km-open .bos-glass { display: none !important; }
 }
