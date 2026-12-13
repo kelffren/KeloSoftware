@@ -3,7 +3,8 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { liveMasterArgs, feederVideoArgs, feederAudioArgs, feederSilenceArgs,
-  phoneMasterArgs, destArgs, joinRtmp, redact, decryptKey } = require('./lib');
+  phoneMasterArgs, destArgs, joinRtmp, redact, decryptKey, PROFILES } = require('./lib');
+const { prepararOverlay, filtroOverlay, buscarFuente } = require('./overlay');
 const { LiveQueue } = require('./queue');
 
 // Una emisora = 1 codificador persistente (MPEG-TS por pipe) + 1 ffmpeg
@@ -26,6 +27,8 @@ class Station {
     this.currentSince = null;
     this.feedErrors = 0;
     this.maxTimer = null;
+    this.overlayInfo = null;   // capa de pantalla: a qué apunta el QR ahora
+    this.currentOffset = 0;    // segundos ya sonados al (re)arrancar el alimentador
   }
   log(line) {
     const keys = [...this.dests.values()].map((d) => d.plainKey).filter(Boolean);
@@ -93,12 +96,47 @@ class Station {
     }
   }
   // Arranca los alimentadores del video id sobre el codificador vivo.
-  playCurrent(id) {
+  // Capa de pantalla para este episodio, o null si está apagada o algo
+  // falla (se registra y se emite sin capa: nunca tumba la emisora).
+  _specOverlay(v) {
+    if (this.cfg.overlay === false || this.ctx.overlayEnabled?.() === false) {
+      this.overlayInfo = { enabled: false }; return null;
+    }
+    try {
+      const videos = this.cfg.videoIds.map((x) => this.ctx.getVideo(x)).filter(Boolean);
+      const spec = prepararOverlay({ dataDir: this.ctx.dataDir, videos, actual: v });
+      const perfil = PROFILES[this.cfg.profile] || PROFILES.horizontal720;
+      spec.filtro = filtroOverlay(perfil, spec, buscarFuente());
+      this.overlayInfo = { enabled: true, url: spec.url, tipo: spec.tipo,
+        etiqueta: spec.etiqueta, titulo: spec.banner.titulo, estreno: spec.banner.estreno };
+      return spec;
+    } catch (e) {
+      this.log(`capa de pantalla falló, emito sin ella: ${e.message}`);
+      this.overlayInfo = { enabled: true, error: e.message };
+      return null;
+    }
+  }
+  // Reaplica la capa (interruptor del panel o enlace YouTube recién llegado)
+  // reanudando el episodio donde iba, sin tocar codificador ni destinos.
+  refreshOverlay() {
+    if (this.state !== 'en-vivo' || !this.queue?.current) return;
+    const id = this.queue.current;
+    const offset = this.currentOffset + (Date.now() - this.currentSince) / 1000;
+    const oldV = this.feederV, oldA = this.feederA;
+    this.feederV = null; this.feederA = null;
+    if (oldV) try { oldV.kill('SIGKILL'); } catch {}
+    if (oldA) try { oldA.kill('SIGKILL'); } catch {}
+    this.playCurrent(id, offset);
+  }
+  playCurrent(id, offsetSec = 0, { sinOverlay = false } = {}) {
     if (!id) { this.log('fin de la cola'); this.stop(); return; }
     const { v, f } = this.videoFile(id);
     this.currentSince = Date.now();
-    const fv = spawn('ffmpeg', feederVideoArgs(f, this.cfg.profile), { stdio: ['ignore', 'pipe', 'pipe'] });
-    const fa = spawn('ffmpeg', feederAudioArgs(f), { stdio: ['ignore', 'pipe', 'pipe'] });
+    this.currentOffset = offsetSec;
+    const spec = sinOverlay ? null : this._specOverlay(v);
+    if (sinOverlay) this.overlayInfo = { enabled: true, error: 'sin capa en este episodio' };
+    const fv = spawn('ffmpeg', feederVideoArgs(f, this.cfg.profile, spec, offsetSec), { stdio: ['ignore', 'pipe', 'pipe'] });
+    const fa = spawn('ffmpeg', feederAudioArgs(f, offsetSec), { stdio: ['ignore', 'pipe', 'pipe'] });
     this.feederV = fv; this.feederA = fa;
     this._pipe(fv.stdout, () => this.master?.stdin);
     this._pipe(fa.stdout, () => this.master?.stdio[3]);
@@ -115,6 +153,12 @@ class Station {
     fv.on('exit', (code) => {
       if (this.state !== 'en-vivo' || this.feederV !== fv) return; // corte «ahora» o parada
       if (this.feederA) { try { this.feederA.kill('SIGKILL'); } catch {} this.feederA = null; }
+      if (code !== 0 && Date.now() - t0 < 1500 && spec && !sinOverlay) {
+        // El alimentador con capa murió al instante: mismo episodio sin capa.
+        this.log(`capa de pantalla no arrancó en «${v.name}», sigo sin ella`);
+        this.playCurrent(id, offsetSec, { sinOverlay: true });
+        return;
+      }
       if (code !== 0 && Date.now() - t0 < 1500) {
         this.feedErrors += 1;
         this.log(`video «${v.name}» no se pudo reproducir, salto al siguiente`);
@@ -221,6 +265,7 @@ class Station {
       uptimeSec: this.startedAt && this.state === 'en-vivo' ? Math.floor((Date.now() - this.startedAt) / 1000) : 0,
       bitrateKbps: this.bitrate,
       queue: this.state === 'en-vivo' ? this.queueStatus() : null,
+      overlay: this.overlayInfo,
       destinations: [...this.dests.entries()].map(([id, d]) => ({
         id, name: d.name, state: d.state, restarts: d.restarts, pid: d.proc?.pid || null,
         uptimeSec: d.connectedAt && d.state === 'conectado' ? Math.floor((Date.now() - d.connectedAt) / 1000) : 0,

@@ -9,6 +9,7 @@ const { PRESETS, PROFILES, timingSafeEqualStr, encryptKey, decryptKey, last4, va
 const { Station } = require('./engine');
 const { MuseBridge, mapModo, DEFAULT_MANIFEST_URL } = require('./muse-bridge');
 const { KeepAwake } = require('./keepawake');
+const { youtubeValida, limpiarTitulo } = require('./overlay');
 const { Updater, RESTART_EXIT_CODE } = require('./updater');
 
 const PORT = Number(process.env.PORT || 8787);
@@ -35,7 +36,7 @@ const SECRET = process.env.STREAM_SECRET || cfg.secret;
 const PAIR_CODE = cfg.pairCode;
 
 const DB_FILE = path.join(DATA, 'db.json');
-let db = { destinations: [], stations: [], videos: [], capacity: null, quickStationId: null, keepAwake: true,
+let db = { destinations: [], stations: [], videos: [], capacity: null, quickStationId: null, keepAwake: true, overlay: true,
   museBridge: { seenIds: [], lastSent: null, lastError: null, lastCheckAt: null } };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch {}
 const save = () => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 1), { mode: 0o600 });
@@ -46,6 +47,7 @@ const ctx = {
   dataDir: DATA, secret: SECRET,
   getDestination: (x) => db.destinations.find((d) => d.id === x),
   getVideo: (x) => db.videos.find((v) => v.id === x),
+  overlayEnabled: () => db.overlay !== false,
 };
 function stationOf(c) {
   if (!stations.has(c.id)) stations.set(c.id, new Station(c, ctx));
@@ -160,10 +162,25 @@ async function registerMuseVideo(item, tmpPath, { size }) {
   // Prioridad de estreno 🔥: "fecha" del manifiesto (entrada/publicación ISO)
   // se guarda en la biblioteca y fija el peso en la bolsa. Sin fecha = ×1.
   if (item.fecha && Number.isFinite(Date.parse(item.fecha))) v.fecha = new Date(item.fecha).toISOString();
+  // Capa de pantalla: título y enlace YouTube para banner + QR.
+  if (limpiarTitulo(item.titulo)) v.titulo = limpiarTitulo(item.titulo);
+  if (youtubeValida(item.youtube)) v.youtube = youtubeValida(item.youtube);
   db.videos.push(v);
   const cfg = ensureMuseStation();
   stationOf(cfg).addVideo(v.id, mapModo(item.modo)); // bolsa/siguiente/ahora: cola viva v3
   save();
+  return v;
+}
+// Item "actualizar": completa titulo/youtube/fecha de un video ya en la
+// biblioteca (p. ej. al publicarse en YouTube) sin duplicarlo en la bolsa.
+async function actualizarMuseVideo(item) {
+  const v = db.videos.find((x) => x.museId === item.objetivo);
+  if (!v) throw Object.assign(new Error(`actualización para un video que no está en la biblioteca: ${item.objetivo}`), { permanent: true });
+  if (limpiarTitulo(item.titulo)) v.titulo = limpiarTitulo(item.titulo);
+  if (youtubeValida(item.youtube)) v.youtube = youtubeValida(item.youtube);
+  if (item.fecha && Number.isFinite(Date.parse(item.fecha))) v.fecha = new Date(item.fecha).toISOString();
+  save();
+  for (const st of stations.values()) if (st.state === 'en-vivo') st.refreshOverlay();
   return v;
 }
 async function museCommand(item) {
@@ -205,6 +222,7 @@ const museBridge = new MuseBridge({
   },
   onVideo: registerMuseVideo,
   onCommand: museCommand,
+  onUpdate: actualizarMuseVideo,
 });
 museBridge.state.enabled = process.env.STREAM_MUSE_BRIDGE !== '0';
 museBridge.state.lastSent = db.museBridge.lastSent;
@@ -269,11 +287,15 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { presets: PRESETS, profiles: Object.fromEntries(Object.entries(PROFILES).map(([k, v]) => [k, v.label])) });
 
     if (resource === 'settings') {
-      if (req.method === 'GET') return send(res, 200, { keepAwake: keepAwake.status() });
+      if (req.method === 'GET') return send(res, 200, { keepAwake: keepAwake.status(), overlay: db.overlay !== false });
       if (req.method === 'POST') {
         const b = await readJson(req);
         if (typeof b.keepAwake === 'boolean') { db.keepAwake = b.keepAwake; save(); keepAwake.setEnabled(b.keepAwake); syncKeepAwake(); }
-        return send(res, 200, { keepAwake: keepAwake.status() });
+        if (typeof b.overlay === 'boolean') {
+          db.overlay = b.overlay; save();
+          for (const st of stations.values()) if (st.state === 'en-vivo') st.refreshOverlay();
+        }
+        return send(res, 200, { keepAwake: keepAwake.status(), overlay: db.overlay !== false });
       }
     }
 
@@ -352,7 +374,7 @@ const server = http.createServer(async (req, res) => {
         db.stations.push(cfgQ); db.quickStationId = cfgQ.id; save();
       }
       const cfgQ = chooseQuickStation(db);
-      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), muse: museBridge.status(), update: updater.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
+      const state = { ready: !!cfgQ, keepAwake: keepAwake.status(), overlay: db.overlay !== false, muse: museBridge.status(), update: updater.status(), hasVideo: db.videos.length > 0, hasDestination: db.destinations.length > 0,
         station: cfgQ ? pubStation(cfgQ) : null,
         videos: cfgQ ? cfgQ.videoIds.map((x) => ctx.getVideo(x)?.name).filter(Boolean) : [],
         destinations: cfgQ ? cfgQ.destinationIds.map((x) => ctx.getDestination(x)?.name).filter(Boolean) : [] };
@@ -414,6 +436,7 @@ function cleanStation(b, prev = {}) {
     profile: PROFILES[b.profile] ? b.profile : (prev.profile || 'horizontal720'),
     loop: b.loop !== undefined ? !!b.loop : (prev.loop ?? true),
     shuffle: b.shuffle !== undefined ? !!b.shuffle : (prev.shuffle ?? true),
+    overlay: b.overlay !== undefined ? !!b.overlay : (prev.overlay ?? true),
     maxMinutes: Math.max(0, Math.min(1440, Number(b.maxMinutes ?? prev.maxMinutes ?? 0) || 0)),
     videoIds: Array.isArray(b.videoIds) ? b.videoIds.filter((x) => ctx.getVideo(x)) : (prev.videoIds || []),
     destinationIds: Array.isArray(b.destinationIds) ? b.destinationIds.filter((x) => ctx.getDestination(x)) : (prev.destinationIds || []),
