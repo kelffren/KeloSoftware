@@ -1,0 +1,24 @@
+{
+  "task": "20261212-muse-arbol-marmol-blanco-panel-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/arbol-marmol-blanco-panel-01",
+  "base": "a6b6b58655f0f39795b532ac08e678ca6a072ceb",
+  "summary": "Publicar conjunto aprobado: mapa mármol blanco + panel de palabra premium",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/arbol-palabras/index.html",
+    "docs/agent-ledger/entries/20261212-muse-arbol-marmol-blanco-panel-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "PR, merge y verificación Pages en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-13T01:57:30.000Z",
+  "previous": null
+}
