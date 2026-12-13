@@ -21,8 +21,12 @@
 //   GET  /library-api/sequence/status       admin: elegibles/enviados/próximo/bajas
 //   POST /library-api/sequence/test         admin {email,step?}: SOLO a ese correo
 //   POST /library-api/sequence/tick         admin: fuerza un chequeo (respeta ventana)
-//   GET  /library-api/sequence/unsubscribe/:token  baja sin login, confirma en español
-//   GET  /library-api/sequence/open?t=...    píxel 1×1: registra apertura, GIF siempre
+//   GET  /library-api/sequence/unsubscribe/:token  baja sin login (respaldo viejo)
+//   GET  /library-api/sequence/open?t=...    píxel 1×1 (respaldo viejo)
+// Orden fundador 2026-12-13: ningún clic visible espera a Render dormido.
+// Enlaces NUEVOS: baja/descarga = páginas estáticas GitHub Pages (instantáneas,
+// beacon en 2º plano a la Edge Function); píxel = Edge Function Supabase
+// (siempre despierta). Las rutas Render quedan solo para correos ya enviados.
 import {createHmac, timingSafeEqual} from 'node:crypto';
 import {DEFAULT_APPS_SCRIPT_URL, maskEmail, summarizeEmailError, bookDownloadUrl} from './delivery.mjs';
 
@@ -220,22 +224,25 @@ export function createSequenceAppsScriptSender(env = process.env, fetchImpl = fe
      finishSend(email,step,{status,sent_at,error})
    Cualquier error del store (p. ej. migración sin aplicar) aborta el tick
    sin enviar: nunca se envía sin poder registrar.                        */
+export const PAGES_BASE = 'https://kelffren.github.io/KeloSoftware';
+export const EDGE_BASE = 'https://ypsxzgblhgoadofzqdzc.supabase.co/functions/v1/kelo-library';
 export function createSequence({store, sendEmail, secret, now = Date.now,
-    publicBaseUrl = 'https://kelo-software-inbox.onrender.com',
+    publicBaseUrl = PAGES_BASE, edgeBaseUrl = EDGE_BASE,
     dailyLimit = SEQUENCE_DAILY_LIMIT} = {}) {
   if (!secret || secret.length < 16) throw new Error('createSequence: secret de 16+ caracteres requerido');
   let running = false;
   const base = clean(publicBaseUrl, 300).replace(/\/$/, '');
+  const edge = clean(edgeBaseUrl, 300).replace(/\/$/, '');
   const unsubscribeUrl = email =>
-    `${base}/library-api/sequence/unsubscribe/${signUnsubscribeToken(email, secret)}`;
+    `${base}/kelobiblioteca/baja.html?t=${signUnsubscribeToken(email, secret)}`;
   // Orden del fundador 2026-12-13: el enlace del video va DIRECTO a YouTube
   // (youtu.be/...), sin acortador/rastreador por Render. La ruta
   // /library-api/track/video/:token se mantiene solo para que los correos
   // ya enviados con el enlace viejo sigan llegando al video.
   const downloadTrackUrl = ({email, book}) =>
-    `${base}/library-api/track/download/${signTrackToken({kind:'descarga', email, book}, secret)}`;
+    `${base}/kelobiblioteca/descargar.html?t=${signTrackToken({kind:'descarga', email, book}, secret)}`;
   const openPixelUrl = (email, step) =>
-    `${base}/library-api/sequence/open?t=${signTrackToken({kind:'apertura', email, step}, secret)}`;
+    `${edge}?action=open&t=${signTrackToken({kind:'apertura', email, step}, secret)}`;
 
   /** Elegibles: consentimiento, correo único (minúsculas), sin baja. */
   async function eligible() {
@@ -484,9 +491,9 @@ export function createKickStatus({fetchImpl = fetch, now = Date.now, cacheMs = 4
 }
 
 export function mountSequence(app, {store, sendEmail, secret, authorizeAdmin,
-    now = Date.now, publicBaseUrl, dailyLimit, scheduler = true, kickStatus} = {}) {
+    now = Date.now, publicBaseUrl, edgeBaseUrl, dailyLimit, scheduler = true, kickStatus} = {}) {
   const getKick = kickStatus || createKickStatus({now});
-  const seq = createSequence({store, sendEmail, secret, now, publicBaseUrl, dailyLimit});
+  const seq = createSequence({store, sendEmail, secret, now, publicBaseUrl, edgeBaseUrl, dailyLimit});
   const noStore = s => s.set('Cache-Control', 'no-store');
   const guard = async (q, s) => {
     if (!authorizeAdmin) { s.status(503).json({ok:false, error:'secuencia_no_configurada'}); return false; }
