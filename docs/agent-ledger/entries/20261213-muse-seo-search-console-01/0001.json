@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "task": "20261213-muse-seo-search-console-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "branch": "agent/muse/seo-search-console-20261213",
+  "base": "f76e31d0c60abe2509383eac2856dfb48d4d3661",
+  "paths": [
+    "site/index.html",
+    "docs/agent-ledger/entries/20261213-muse-seo-search-console-01/"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [
+    "PR #336"
+  ],
+  "time": "2026-12-13T15:16:10Z",
+  "seq": 1,
+  "type": "START",
+  "previous": null,
+  "summary": "Verificación Google Search Console: colocar etiqueta HTML en la portada",
+  "changes": [],
+  "tests": [],
+  "next": "Mergear, verificar en vivo y pulsar Verificar en Search Console + enviar sitemap"
+}
