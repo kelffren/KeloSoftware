@@ -102,7 +102,10 @@ function mountTools(){
     }
     if(!drag)return;
     e.preventDefault();
-    drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+    const rawX=e.clientX-drag.dx,rawY=e.clientY-drag.dy,slot=drag.tool.getBoundingClientRect();
+    const dist=Math.hypot(rawX-slot.left,rawY-slot.top),pull=Math.max(0,1-dist/150)*.5;
+    drag.ghost.style.left=(rawX+(slot.left-rawX)*pull)+'px';
+    drag.ghost.style.top=(rawY+(slot.top-rawY)*pull)+'px';
     const over=tools().find(t=>t!==drag.tool&&!t.classList.contains('is-filtered')&&(()=>{const r=t.getBoundingClientRect();
       return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom})());
     if(e.clientY<70)scrollBy(0,-10);else if(e.clientY>innerHeight-90)scrollBy(0,10);
@@ -118,7 +121,7 @@ function mountTools(){
     if(drag){saveOrder();const{tool,ghost}=drag;drag=null;suppressClickUntil=Date.now()+400;
       const r=tool.getBoundingClientRect();ghost.classList.add('is-dropping');
       ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';
-      setTimeout(()=>{ghost.remove();tool.classList.remove('is-dragging')},230)}
+      setTimeout(()=>{ghost.remove();tool.classList.remove('is-dragging')},320)}
   };
   addEventListener('pointerup',endPointer);addEventListener('pointercancel',endPointer);
   // iPhone: sin esto Safari se roba el gesto para hacer scroll a mitad de arrastre.
