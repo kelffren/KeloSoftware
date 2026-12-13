@@ -8,6 +8,7 @@ import {mountMeet} from './meet.mjs';
 import {mountPvp} from './src/pvp/http.mjs';
 import {mountRpg} from './src/rpg/http.mjs';
 import {mountLibrary,resolveWhatsappUrl,createEmailSender} from './src/library/delivery.mjs';
+import {mountSequence,createSequenceAppsScriptSender} from './src/library/sequence.mjs';
 import {readFileSync} from 'node:fs';
 
 
@@ -64,12 +65,32 @@ try{rpgApi=mountRpg(app,{
 });console.log('[rpg] activo')}catch(e){console.error('[rpg] desactivado:',e.message)}
 try{mountPvp(app,{corpus:JSON.parse(readFileSync(new URL('./site/academy/time-rush/corpus.json',import.meta.url),'utf8')).items,persist:row=>store('pvp_matches','',row),rpgResolver:token=>rpgApi?rpgApi.resolveColiseoMods(token):null,rpgRecord:(token,opts)=>rpgApi?rpgApi.recordColiseo(token,opts):null})}catch(e){console.error('[pvp] desactivado:',e.message)}
 // KELO Library: entrega de libros gratis (src/library/). Antes del guard /api admin: el lector no tiene cuenta; token HMAC de entrega. Correo real con APPS_SCRIPT_TOKEN (Gmail del fundador vía Apps Script; URL por defecto en delivery.mjs) o RESEND_API_KEY+LIBRARY_FROM; sin eso pending_provider honesto y el libro se entrega en pantalla.
+// Auth admin de Library (conteo + secuencia): ADMIN_KEY o usuario Supabase
+// admin/miembro Connect. Una sola fuente para ambas superficies.
+const authorizeLibraryAdmin=async q=>{const h=q.get('authorization')||'';if(equal(h,'Bearer '+ADMIN_KEY))return true;if(!h.startsWith('Bearer '))return false;const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:h},signal:AbortSignal.timeout(8000)});if(!r.ok)return false;const user=await r.json();if(user.app_metadata?.kelo_admin===true)return true;const home=await fetch(SUPABASE_URL+'/rest/v1/rpc/kelo_connect',{method:'POST',headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:h,'Content-Type':'application/json'},body:JSON.stringify({p_action:'home',p_data:{q:''}}),signal:AbortSignal.timeout(8000)});if(!home.ok)return false;const data=await home.json().catch(()=>null);return!!data?.me?.id};
+// Secuencia automática de correos con videos (src/library/sequence.mjs):
+// store Supabase con service key SOLO en servidor. Sin migración aplicada
+// (20261213090000) el motor degrada honesto y no envía nada a ciegas.
+const sbLib=async(table,query='',{method='GET',body,prefer}={})=>{const r=await fetch(SUPABASE_URL+'/rest/v1/'+table+(query?'?'+query:''),{method,headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(table+' '+r.status);const t=await r.text();return t?JSON.parse(t):null};
+const sequenceStore={
+ listConsentedLeads:()=>sbLib('library_leads','select=name,email,created_at&marketing_consent=is.true&order=created_at.asc&limit=10000'),
+ listEnrollments:()=>sbLib('library_sequence_enrollments','select=email,name,enrolled_at&limit=10000'),
+ enroll:async row=>{const r=await sbLib('library_sequence_enrollments','on_conflict=email',{method:'POST',body:row,prefer:'resolution=ignore-duplicates,return=representation'});return Array.isArray(r)&&r.length>0},
+ listOptouts:()=>sbLib('library_sequence_optouts','select=email&limit=10000'),
+ addOptout:(email,source)=>sbLib('library_sequence_optouts','on_conflict=email',{method:'POST',body:{email,source},prefer:'resolution=ignore-duplicates,return=minimal'}),
+ listSends:()=>sbLib('library_sequence_sends','select=email,step,status,attempts,sent_at,attempted_at&limit=10000'),
+ claimSend:async(row,{reclaim}={})=>{if(reclaim){const r=await sbLib('library_sequence_sends','email='+eq(row.email)+'&step='+eq(row.step)+'&status=eq.failed',{method:'PATCH',body:{status:'sending',attempts:row.attempts,attempted_at:row.attempted_at,error:null},prefer:'return=representation'});return Array.isArray(r)&&r.length>0}const r=await sbLib('library_sequence_sends','on_conflict=email,step',{method:'POST',body:{...row,status:'sending'},prefer:'resolution=ignore-duplicates,return=representation'});return Array.isArray(r)&&r.length>0},
+ finishSend:(email,step,patch)=>sbLib('library_sequence_sends','email='+eq(email)+'&step='+eq(step),{method:'PATCH',body:patch,prefer:'return=minimal'}),
+};
+let sequenceApi=null;
+try{sequenceApi=mountSequence(app,{store:sequenceStore,sendEmail:createSequenceAppsScriptSender(process.env),secret:process.env.LIBRARY_SECRET||ADMIN_KEY,authorizeAdmin:authorizeLibraryAdmin,publicBaseUrl:process.env.SEQUENCE_PUBLIC_URL||undefined});console.log('[secuencia] activa')}catch(e){console.error('[secuencia] desactivada:',e.message)}
 try{mountLibrary(app,{secret:process.env.LIBRARY_SECRET||ADMIN_KEY,
  // Conteo correos libros (Business OS): agregados con service key SOLO en
  // servidor; se seleccionan book+created_at, nunca email/nombre. Auth: la
  // misma del dashboard — ADMIN_KEY o usuario Supabase admin/miembro Connect.
  countLeads:async()=>{const r=await fetch(SUPABASE_URL+'/rest/v1/library_leads?select=book,created_at&order=created_at.desc&limit=10000',{headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY})},signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('library_leads '+r.status);const rows=await r.json();const porLibro={};for(const row of rows)porLibro[row.book]=(porLibro[row.book]||0)+1;return{total:rows.length,porLibro,ultimo:rows[0]?.created_at||null}},
- authorizeCount:async q=>{const h=q.get('authorization')||'';if(equal(h,'Bearer '+ADMIN_KEY))return true;if(!h.startsWith('Bearer '))return false;const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:h},signal:AbortSignal.timeout(8000)});if(!r.ok)return false;const user=await r.json();if(user.app_metadata?.kelo_admin===true)return true;const home=await fetch(SUPABASE_URL+'/rest/v1/rpc/kelo_connect',{method:'POST',headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:h,'Content-Type':'application/json'},body:JSON.stringify({p_action:'home',p_data:{q:''}}),signal:AbortSignal.timeout(8000)});if(!home.ok)return false;const data=await home.json().catch(()=>null);return!!data?.me?.id},
+ authorizeCount:authorizeLibraryAdmin,
+onLead:lead=>sequenceApi?sequenceApi.enrollLead(lead):null,
 whatsappUrl:resolveWhatsappUrl(process.env),sendEmail:createEmailSender(process.env),saveLead:async lead=>{const r=await fetch(SUPABASE_URL+'/rest/v1/library_leads?on_conflict=email,book',{method:'POST',headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(lead),signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('library_leads '+r.status)}})}catch(e){console.error('[library] desactivado:',e.message)}
 // BufferMuse: programador propio tipo Buffer (src/publish/): cola Supabase + tick + adaptadores oficiales Instagram/Threads/Facebook/YouTube. Inerte sin env vars por canal; guia docs/BUFFERMUSE.md. Tokens OAuth sellados en kelo_accounts (patron ManyMuse), nunca en chat/logs.
 try{const bm=mountBufferMuse(app,{env:process.env,tokenStore:{load:async id=>{const row=await accountById(id);if(!row?.token)return null;let meta={};try{meta=JSON.parse(row.label||'{}')}catch{}return{token:unseal(row.token),userId:meta.userId||'',savedAt:meta.savedAt||0}},save:async(id,{token,userId})=>saveAccount({id,label:JSON.stringify({userId:userId||'',savedAt:Date.now()}),token:seal(token)})}});console.log('[buffermuse]',Object.entries(bm.engine.health().channels).map(([n,c])=>n+':'+(c.configured?'ok':'sin configurar')).join(' '))}catch(e){console.error('[buffermuse] desactivado:',e.message)}

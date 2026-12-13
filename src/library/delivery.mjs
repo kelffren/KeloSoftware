@@ -246,7 +246,7 @@ export function summarizeEmailError(err) {
  * @param {string} [opts.whatsappUrl] enlace comunidad; por defecto DEFAULT_WHATSAPP_URL; '' explícito = no se menciona
  * @param {Function} [opts.now]   reloj inyectable para tests
  */
-export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DEFAULT_WHATSAPP_URL, now = Date.now, countLeads = null, authorizeCount = null} = {}) {
+export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DEFAULT_WHATSAPP_URL, now = Date.now, countLeads = null, authorizeCount = null, onLead = null} = {}) {
   if (!secret || secret.length < 16) throw new Error('mountLibrary: secret de 16+ caracteres requerido');
   const ipLimit = limiter(10, 10 * 60 * 1000, now);      // 10 envíos / 10 min por IP
   const emailLimit = limiter(5, 24 * 3600 * 1000, now);   // 5 libros / día por correo
@@ -267,6 +267,9 @@ export function mountLibrary(app, {secret, saveLead, sendEmail, whatsappUrl = DE
     let saved = 'memory';
     if (saveLead) { try { await saveLead(lead); saved = 'supabase'; } catch { /* nunca bloquea */ } }
     if (saved === 'memory') memory.push(lead);
+    // Secuencia de correos: el lead con consentimiento entra solo; si el
+    // motor falla, la entrega del libro nunca se rompe por eso.
+    if (onLead && lead.marketing_consent) { try { await onLead(lead); } catch { /* best-effort */ } }
     const token = signDeliveryToken({book:book.slug, email:lead.email}, secret, now());
     const deliveryUrl = `${LANDING}?entrega=${token}`;
     let emailStatus = 'pending_provider';
