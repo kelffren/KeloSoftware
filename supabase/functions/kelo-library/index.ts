@@ -5,16 +5,33 @@
 //   POST {action:'track',token}      clic descarga/video firmado -> registra
 //   POST {action:'delivery-download',token}  descarga desde enlace de entrega
 //   POST {action:'unsubscribe',token}        baja firmada -> optout
-// Seguridad: HMAC-SHA256 con LIBRARY_SECRET (el mismo de Render:
-// LIBRARY_SECRET o ADMIN_KEY si aquel no existe). Sin secreto no registra
-// nada. Destinos de lista fija: sin open-redirect. Escritura con service
-// role (env automática de Supabase); nunca se exponen correos ni claves.
+// Seguridad: HMAC-SHA256 con el secreto compartido de la tabla privada
+// kelo_library_secret (generado por SQL, leído con service role, caché en
+// memoria). Nadie copia ni pega claves: el motor firmante lee la misma
+// tabla. Env LIBRARY_SECRET, si existe, solo verifica tokens viejos.
+// Sin secreto no registra nada. Destinos de lista fija: sin open-redirect.
 // Deploy: Supabase Dashboard -> Edge Functions -> kelo-library, Verify JWT
-// OFF (el píxel y el beacon no llevan sesión), secret LIBRARY_SECRET.
+// OFF (el píxel y el beacon no llevan sesión). Sin secretos que pegar.
 const env = (n: string) => Deno.env.get(n) || '';
 const SUPABASE_URL = env('SUPABASE_URL');
 const SERVICE = env('SUPABASE_SERVICE_ROLE_KEY');
-const SECRET = env('LIBRARY_SECRET');
+const ENV_SECRET = env('LIBRARY_SECRET');
+let tableSecret: string | null = null, tableSecretAt = 0;
+async function secrets(): Promise<string[]> {
+  if (!tableSecret || Date.now() - tableSecretAt > 300000) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/kelo_library_secret?select=secret&limit=1`,
+        { headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` },
+          signal: AbortSignal.timeout(8000) });
+      if (r.ok) { const rows = await r.json().catch(() => null);
+        const v = Array.isArray(rows) ? rows[0]?.secret : null;
+        if (typeof v === 'string' && v.length >= 16) tableSecret = v; }
+    } catch { /* se queda el último bueno o el de entorno */ }
+    tableSecretAt = Date.now();
+  }
+  return [tableSecret, ENV_SECRET].filter((v, i, a): v is string =>
+    !!v && v.length >= 16 && a.indexOf(v) === i);
+}
 const BOOKS = new Set(['el-codigo-del-ingles', 'el-mapa-completo', 'el-secreto-del-ingles-rapido']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const cors = {
@@ -31,16 +48,18 @@ const b64urlToBytes = (s: string) => {
   return Uint8Array.from(atob(b + '='.repeat((4 - b.length % 4) % 4)), c => c.charCodeAt(0));
 };
 async function verifyToken(token: unknown): Promise<any | null> {
-  if (!SECRET || typeof token !== 'string' || !token.includes('.')) return null;
+  if (typeof token !== 'string' || !token.includes('.')) return null;
   const [payload, sig] = token.split('.');
-  try {
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(SECRET),
-      { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
-    const ok = await crypto.subtle.verify('HMAC', key, b64urlToBytes(sig),
-      new TextEncoder().encode(payload));
-    if (!ok) return null;
-    return JSON.parse(new TextDecoder().decode(b64urlToBytes(payload)));
-  } catch { return null; }
+  for (const secret of await secrets()) {
+    try {
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret),
+        { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+      const ok = await crypto.subtle.verify('HMAC', key, b64urlToBytes(sig),
+        new TextEncoder().encode(payload));
+      if (ok) return JSON.parse(new TextDecoder().decode(b64urlToBytes(payload)));
+    } catch { /* prueba el siguiente secreto */ }
+  }
+  return null;
 }
 async function rest(path: string, init: RequestInit = {}) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
