@@ -453,8 +453,37 @@ export function createSequence({store, sendEmail, secret, now = Date.now,
 }
 
 /** Monta rutas + chequeo interno cada 15 min (la ventana manda: 10–11 ET). */
+/** Kick público: parsea el canal; sin livestream = sin directo ahora. */
+export function parseKickChannel(d) {
+  if (!d || typeof d !== 'object') return null;
+  const live = d.livestream && typeof d.livestream === 'object' ? d.livestream : null;
+  return {enVivo:!!live,
+    espectadores:live && Number.isFinite(+live.viewer_count) ? +live.viewer_count : null,
+    seguidores:Number.isFinite(+d.followers_count) ? +d.followers_count : null,
+    titulo:live ? clean(live.session_title, 140) || null : null};
+}
+/** Estado Kick con caché corta; si Kick bloquea/falla devuelve null honesto. */
+export function createKickStatus({fetchImpl = fetch, now = Date.now, cacheMs = 45000,
+    slug = 'keloenglish'} = {}) {
+  let cache = null, cacheAt = 0;
+  return async () => {
+    if (cache && now() - cacheAt < cacheMs) return cache;
+    try {
+      const r = await fetchImpl(`https://kick.com/api/v2/channels/${slug}`, {
+        headers:{Accept:'application/json'}, signal:AbortSignal.timeout(8000)});
+      if (!r.ok) throw new Error('kick_http_' + r.status);
+      const parsed = parseKickChannel(await r.json());
+      if (!parsed) throw new Error('kick_respuesta_invalida');
+      cache = {...parsed, canal:slug, actualizado:new Date(now()).toISOString()};
+      cacheAt = now();
+      return cache;
+    } catch { return cache; } // último dato bueno o null: nunca inventar
+  };
+}
+
 export function mountSequence(app, {store, sendEmail, secret, authorizeAdmin,
-    now = Date.now, publicBaseUrl, dailyLimit, scheduler = true} = {}) {
+    now = Date.now, publicBaseUrl, dailyLimit, scheduler = true, kickStatus} = {}) {
+  const getKick = kickStatus || createKickStatus({now});
   const seq = createSequence({store, sendEmail, secret, now, publicBaseUrl, dailyLimit});
   const noStore = s => s.set('Cache-Control', 'no-store');
   const guard = async (q, s) => {
@@ -469,6 +498,11 @@ export function mountSequence(app, {store, sendEmail, secret, authorizeAdmin,
     noStore(s); if (!await guard(q, s)) return;
     try { return s.json({ok:true, ...(await seq.snapshot())}); }
     catch { return s.status(503).json({ok:false, error:'secuencia_no_disponible'}); }
+  });
+  app.get('/library-api/kick/status', async (q, s) => {
+    noStore(s); if (!await guard(q, s)) return;
+    const kick = await getKick().catch(() => null);
+    return s.json(kick ? {ok:true, ...kick} : {ok:false, error:'kick_sin_dato'});
   });
   app.post('/library-api/sequence/test', async (q, s) => {
     noStore(s); if (!await guard(q, s)) return;

@@ -91,6 +91,11 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #workspace .kelo
 .kdash .correos-num{font-family:'Fraunces',Georgia,serif;font-weight:590;font-size:calc(26*var(--u));line-height:1;color:#0a1230;flex:none}
 .kdash .correos-sub{font-size:calc(15*var(--u));color:#554c3f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
+.kdash .kelo-panel{margin-top:calc(10*var(--u));padding:calc(12*var(--u)) calc(16*var(--u));background:rgba(211,186,150,.14);border:calc(1*var(--u)) solid rgba(211,186,150,.55);border-radius:calc(18*var(--u));min-width:0}
+.kdash .kelo-panel-titulo{font-family:'Fraunces',Georgia,serif;font-weight:590;font-size:calc(20*var(--u));color:#0a1230;margin-bottom:calc(6*var(--u))}
+.kdash .kelo-fila{display:flex;align-items:baseline;justify-content:space-between;gap:calc(12*var(--u));padding:calc(5*var(--u)) 0;border-top:calc(1*var(--u)) solid rgba(211,186,150,.4);min-width:0}
+.kdash .kelo-fila span{font-size:calc(16*var(--u));color:#4a4238;min-width:0}
+.kdash .kelo-fila b{font-family:'Fraunces',Georgia,serif;font-weight:590;font-size:calc(20*var(--u));color:#0a1230;white-space:nowrap;flex:none}
 .kdash .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-top:calc(22*var(--u));padding:0 calc(7*var(--u))}
 .kdash .sec-head.equipo{margin-top:calc(19*var(--u))}
 .kdash .sec-title{font-size:calc(31*var(--u));line-height:1.16;color:#0a1230}

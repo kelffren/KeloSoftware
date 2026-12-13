@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createSequence, mountSequence, buildSequenceEmail,
         createSequenceAppsScriptSender, signUnsubscribeToken,
         verifyUnsubscribeToken, firstWindowStart, stepDueMs, isSendWindow,
-        SEQUENCE_STEPS, signTrackToken, verifyTrackToken} from '../src/library/sequence.mjs';
+        SEQUENCE_STEPS, signTrackToken, verifyTrackToken, parseKickChannel, createKickStatus} from '../src/library/sequence.mjs';
 
 const SECRET = 'secreto-de-prueba-0123456789';
 const ET10 = Date.UTC(2026, 11, 13, 15, 30); // 2026-12-13 10:30 ET (EST)
@@ -276,4 +276,21 @@ test('aperturas: envíos sin píxel no cuentan en el % (paso 1 histórico)', asy
   const st = await seq.snapshot();
   assert.equal(st.aperturas.entregados, 0);
   assert.equal(st.aperturas.porcentaje, null);
+});
+
+test('kick: en vivo con espectadores, sin directo con seguidores, fallo honesto', async () => {
+  assert.deepEqual(parseKickChannel({followers_count:12, livestream:{viewer_count:34, session_title:'Inglés en vivo'}}),
+    {enVivo:true, espectadores:34, seguidores:12, titulo:'Inglés en vivo'});
+  assert.deepEqual(parseKickChannel({followers_count:12, livestream:null}),
+    {enVivo:false, espectadores:null, seguidores:12, titulo:null});
+  assert.equal(parseKickChannel(null), null);
+  let calls = 0;
+  const ok = createKickStatus({now:() => ET10, fetchImpl:async () => {
+    calls++; return {ok:true, json:async () => ({followers_count:5, livestream:{viewer_count:2}})}; }});
+  assert.equal((await ok()).espectadores, 2);
+  assert.equal((await ok()).espectadores, 2); // caché: no repite llamada
+  assert.equal(calls, 1);
+  const roto = createKickStatus({now:() => ET10,
+    fetchImpl:async () => ({ok:false, status:403, json:async () => ({})})});
+  assert.equal(await roto(), null); // bloqueado: sin dato, nunca inventado
 });

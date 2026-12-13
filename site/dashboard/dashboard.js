@@ -67,6 +67,24 @@ export function correosResumen(c, seq = null) {
   return { num: String(+c.total), sub: partes.length ? partes.join(' · ') : 'guardados' };
 }
 
+/** Panel KELO en vivo: cada número con su etiqueta clara; sin dato = —. */
+export function panelKelo(c, seq = null, kick = null) {
+  const pct = v => v === null || v === undefined || !Number.isFinite(+v) ? '—%' : `${+v}%`;
+  const enviados = seq?.enviadosPorPaso
+    ? Object.values(seq.enviadosPorPaso).reduce((n, x) => n + (+x || 0), 0) : null;
+  return {
+    correos: c && Number.isFinite(+c.total) ? String(+c.total) : '—',
+    enviados: enviados === null ? '—' : String(enviados),
+    abiertos: seq?.aperturas ? `${seq.aperturas.unicos ?? 0} · ~${pct(seq.aperturas.porcentaje)}` : '—',
+    clics: seq?.videoClics ? `${seq.videoClics.unicos ?? 0} · ${pct(seq.videoClics.porcentaje)}` : '—',
+    descargas: seq?.descargas ? String(+seq.descargas.unicas || 0) : '—',
+    bajas: seq && Number.isFinite(+seq.bajas) ? String(+seq.bajas) : '—',
+    kick: !kick ? 'sin dato ahora'
+      : kick.enVivo ? `${kick.espectadores ?? '—'} viendo ahora`
+      : `Sin directo ahora${Number.isFinite(+kick.seguidores) ? ` · ${+kick.seguidores} seguidores` : ''}`,
+  };
+}
+
 const KIND = { delivery: 'entrega', call: 'llamada', follow_up: 'seguimiento' };
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
@@ -264,6 +282,11 @@ function render(state) {
   const correos = correosResumen(state.correos, state.secuencia);
   if ($('correosNum')) $('correosNum').textContent = correos.num;
   if ($('correosSub')) $('correosSub').textContent = correos.sub;
+  const panel = panelKelo(state.correos, state.secuencia, state.kick);
+  for (const [id, v] of [['panelCorreos', panel.correos], ['panelEnviados', panel.enviados],
+      ['panelAbiertos', panel.abiertos], ['panelClics', panel.clics],
+      ['panelDescargas', panel.descargas], ['panelBajas', panel.bajas], ['panelKick', panel.kick]])
+    if ($(id)) $(id).textContent = v;
   // Eventos reales entre polls (sin loop en producción).
   if (prev) {
     if (state.online !== null && prev.online !== null && state.online > prev.online) entraAlguien();
@@ -275,7 +298,7 @@ function render(state) {
 
 async function loadReal() {
   if (!token() || $('homeView')?.hidden) return;
-  const [dash, home, agenda, queue, connect, office, me, correos, secuencia] = await Promise.all([
+  const [dash, home, agenda, queue, connect, office, me, correos, secuencia, kick] = await Promise.all([
     soft(rpc('kelo_dashboard')),
     soft(rpc('kelo_home')),
     soft(rpc('kelo_crm_agenda')),
@@ -293,6 +316,10 @@ async function loadReal() {
     }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
     soft(fetch('https://kelo-software-inbox.onrender.com/library-api/sequence/status', {
       cache: 'no-store', signal: AbortSignal.timeout(25000),
+      headers: { Authorization: 'Bearer ' + token() },
+    }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
+    soft(fetch('https://kelo-software-inbox.onrender.com/library-api/kick/status', {
+      cache: 'no-store', signal: AbortSignal.timeout(15000),
       headers: { Authorization: 'Bearer ' + token() },
     }).then(async r => { if (!r.ok) throw Error(String(r.status)); return r.json(); })),
   ]);
@@ -321,6 +348,7 @@ async function loadReal() {
     mensajes: queue.ok ? sinResponder(queue.v) : null,
     correos: correos.ok && correos.v?.ok ? correos.v : null,
     secuencia: secuencia.ok && secuencia.v?.ok ? secuencia.v : null,
+    kick: kick.ok && kick.v?.ok ? kick.v : null,
   });
 }
 
