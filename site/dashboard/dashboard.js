@@ -126,18 +126,22 @@ const clickView = view => document.querySelector(`[data-view="${view}"]`)?.click
 
 export function wireActions(root, demo) {
   const on = (sel, fn) => root.querySelectorAll(sel).forEach(button => button.addEventListener('click', e => { if (demo) { e.preventDefault(); toast('Demo: ' + (e.currentTarget.dataset.demo || 'acción')); return; } fn(e); }));
-  on('[data-act="agenda"]', () => { clickView('crm'); setTimeout(() => { const f = $('crmFilter'); if (f) { f.value = 'agenda'; f.dispatchEvent(new Event('change')); } $('crmAgenda')?.click(); }, 60); });
+  on('[data-act="agenda"]', () => import('./hoja-crm.mjs?v=hoja-1').then(m => {
+    if (!m.openHojaCrm('Agenda', 'Tus citas y entregas')) return;
+    const f = $('crmFilter'); if (f) { f.value = 'agenda'; f.dispatchEvent(new Event('change')); }
+  }).catch(() => toast('No se pudo abrir Agenda. Recarga la página.')));
   on('[data-act="academy"]', () => window.KeloPhone?.open('academy'));
   on('[data-act="telefono"]', () => window.KeloPhone?.open('phone'));
-  on('[data-act="ventas"]', () => clickView('crm'));
-  on('[data-act="vender"]', () => import('./hoja-crm.mjs?v=hoja-1').then(m => {
+  const openVender = () => import('./hoja-crm.mjs?v=hoja-1').then(m => {
     if (!m.openHojaCrm('Vender', 'Clientes, reservas y agenda comercial')) return;
     // Si quedó el filtro de Reservar/Agenda, Vender abre en todas las
     // oportunidades; si no, refresca conservando el cliente abierto.
     const f = $('crmFilter');
     if (f && (f.value === 'reserve' || f.value === 'agenda')) { f.value = ''; f.dispatchEvent(new Event('change')); }
     else $('crmRefresh')?.click();
-  }).catch(() => toast('No se pudo abrir Vender. Recarga la página.')));
+  }).catch(() => toast('No se pudo abrir Vender. Recarga la página.'));
+  on('[data-act="vender"]', openVender);
+  on('[data-act="ventas"]', openVender);
   on('[data-act="cobrar"]', () => import('../cobros/registro-diario.mjs').then(m => m.openRegistroDiario()).catch(() => toast('No se pudo abrir Contabilidad. Recarga la página.')));
   on('[data-act="equipo"]', () => clickView('connect'));
   on('[data-act="ver-todos"]', () => clickView('connect'));

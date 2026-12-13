@@ -136,8 +136,9 @@ function mount() {
   mountedKey = key;
   const items = buttons.map(button => ({id:itemId(button), label:labelOf(button), button}));
   const activate = id => items.find(item => item.id === id)?.button.click();
-  // Business: los 5 destinos SIEMPRE visibles (antes Ventas/Equipo quedaban
-  // invisibles tras la rueda) e inercia corta: un arrastre normal avanza una
+  // Business: los destinos SIEMPRE visibles (Inicio/WhatsApp/Equipo/Menú;
+  // Ventas salió del dock por orden del fundador 2026-12-13) e inercia
+  // corta: un arrastre normal avanza una
   // sección y se asienta en <0,5 s, sin centro/vista desincronizados.
   wheel = mountNavigationWheel(root, {
     items, initialId:currentId(buttons), renderIcon:item=>iconFor(item.button),
