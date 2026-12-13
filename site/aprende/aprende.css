@@ -273,3 +273,6 @@ html.js .reveal.visible{opacity:1;transform:none}
   background:var(--verde);border-color:var(--verde);color:#fff}
 a:focus-visible,button:focus-visible,summary:focus-visible{
   outline:3px solid var(--dorado);outline-offset:2px;border-radius:6px}
+
+.frase.lento{border-style:dashed}
+.btn.escuchar.lento{background:var(--dorado);border-color:var(--dorado);color:#fff}
