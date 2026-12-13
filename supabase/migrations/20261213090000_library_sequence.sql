@@ -23,6 +23,17 @@ create table if not exists public.library_sequence_optouts (
   source text default '',
   created_at timestamptz not null default now()
 );
+create table if not exists public.library_sequence_clicks (
+  email text not null,
+  kind text not null check (kind in ('video','descarga')),
+  step int not null default 0,
+  book text not null default '',
+  clicks int not null default 1,
+  first_clicked_at timestamptz,
+  last_clicked_at timestamptz,
+  primary key (email, kind, step, book)
+);
 alter table public.library_sequence_enrollments enable row level security;
 alter table public.library_sequence_sends enable row level security;
 alter table public.library_sequence_optouts enable row level security;
+alter table public.library_sequence_clicks enable row level security;
