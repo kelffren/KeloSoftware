@@ -108,6 +108,13 @@ input,select,button{max-width:100%}img,video{max-width:100%}
  <p class="nota">Deja la PC <b>enchufada</b> siempre. Ojo: cerrar la tapa de una laptop puede dormirla igual, según su configuración.</p>
 </section>
 <section class="card">
+ <h2>Capa de pantalla</h2>
+ <label class="switch-row"><input type="checkbox" id="overlayToggle" checked>
+ <span><b>Capa de pantalla: QR + banner</b><br>
+ <span class="nota">Encima del video sale el título del episodio y un código QR al video completo en YouTube, para que quien te ve en Kick caiga en YouTube en un toque. Cambia solo con cada episodio.</span></span></label>
+ <p class="nota" id="overlayState"></p>
+</section>
+<section class="card">
  <h2>Actualizaciones</h2>
  <p class="nota" id="updateState">KELO Stream se actualiza solo al arrancar y cada 6 horas, sin tocar tus claves ni tus videos. Nunca en mitad de un directo.</p>
  <button class="btn sec" id="btnUpdate">Buscar actualización</button>
@@ -379,6 +386,11 @@ async function refreshQuick(){
     '🤖 Muse puede enviarte videos'+(mu.lastSent?' · último envío: '+mu.lastSent.nombre:' · esperando envíos')+(mu.lastError?' · ⚠️ '+mu.lastError.mensaje:'');
   const ka=quick.keepAwake||{enabled:true};
   $('keepAwakeToggle').checked=ka.enabled!==false;
+  $('overlayToggle').checked=quick.overlay!==false;
+  const ov=quick.station?.status.overlay;
+  $('overlayState').textContent=quick.overlay===false?'Capa apagada: el directo sale sin QR ni banner.'
+    :ov?.url?('El QR apunta ahora a: '+(ov.tipo==='impulso'?'el video en impulso 🔥':ov.tipo==='actual'?'el episodio que suena':'tu canal de YouTube')+' · '+ov.url)
+    :'El QR apuntará al video en impulso, o a tu canal de YouTube si aún no hay enlace.';
   const chip=$('keepAwakeChip');
   chip.className='chip'+(live?(ka.enabled?' ok':' aviso'):'');
   chip.textContent=!live?'':ka.enabled
@@ -401,6 +413,11 @@ window.addVideoLive=async(sid,mode)=>{
   if(!videoId) return msg('Sube primero el video en Ajustes.');
   const label={ahora:'⚡ Puesto ahora, sin apagar el directo ✓',siguiente:'Entra de siguiente, al acabar el actual ✓',cola:'Añadido a la cola aleatoria ✓'}[mode];
   try{await api(`/api/stations/${sid}/videos`,{method:'POST',body:JSON.stringify({videoId,mode})});msg(label);refresh()}catch(e){msg(e.message)}};
+$('overlayToggle').onchange=async e=>{
+  try{ await api('/api/settings',{method:'POST',body:JSON.stringify({overlay:e.target.checked})});
+    msg(e.target.checked?'Capa de pantalla activada ✓':'Capa de pantalla apagada'); refreshQuick();
+  }catch(err){ msg(err.message); }
+};
 $('keepAwakeToggle').onchange=async e=>{
   try{ await api('/api/settings',{method:'POST',body:JSON.stringify({keepAwake:e.target.checked})});
     msg(e.target.checked?'Pantalla protegida activada ✓':'Pantalla protegida apagada'); refreshQuick();
