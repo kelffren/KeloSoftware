@@ -285,3 +285,10 @@ Historial anterior: [diciembre preservado](history/2026-12.md).
 - Dock inferior intacto: ningún archivo ni selector del dock tocado (test lo verifica).
 - Verificación: tests 6/6, captura móvil 390 comparada con la imagen B.
 - Próximo paso: veredicto del fundador en su iPhone.
+
+## 2026-12-13 — Business OS: fuera la pantalla Ventas y fuera del dock (Muse)
+- Orden del fundador (captura 00:47 ET de la pantalla Ventas a pantalla completa): «quítame esa pantalla y del doker también».
+- Arreglo: Ventas sale de la navegación principal (de ahí sale el dock: quedan Inicio/WhatsApp/Equipo/Menú) y de la barra de Inicio (#kdNav). La pantalla completa deja de existir como destino: `showView('crm')` en app.js despliega la hoja de Vender sobre la pantalla actual, así cualquier ruta vieja (ficha de comprador, guía IA, hash de agenda, tarea de Inicio) cae en la hoja, nunca en pantalla completa. La herramienta Ventas y Agenda abren su hoja (Vender/Agenda); Mi teléfono ya no ofrece CRM. El `#crmView` real sigue existiendo oculto como contenido de la hoja Reservar/Vender, sin duplicar flujo.
+- Verificación: harness Playwright 390×844 con markup real: dock y barra sin Ventas (Inicio/WhatsApp/Equipo/Menú), ningún data-view=crm, herramienta Ventas abre hoja Vender con Inicio detrás, Agenda abre hoja con filtro agenda, cerrar restaura; 7/7 funcionales (1 error del harness por montar dashboard.js sin el resto de Inicio, ajeno al cambio). Sintaxis node --check.
+- Comprador/valor/KPI: fundador; una pantalla menos y dock limpio, vender/reservar solo por hoja desplegable. Sin cambios de servidor ni datos.
+- Próximo paso: veredicto del fundador en su iPhone.

@@ -1,0 +1,27 @@
+{
+  "task": "20261213-muse-quitar-ventas-1",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/quitar-ventas-1",
+  "base": "01bc6d835efa136d34ef8f33c107f76483dae23a",
+  "summary": "Fuera la pantalla Ventas y fuera del dock; vender/reservar solo por hoja",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/app.js",
+    "site/bos-dock.mjs",
+    "site/dashboard/dashboard.js",
+    "site/index.html",
+    "docs/agent-ledger/entries/20261213-muse-quitar-ventas-1/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Quitar Ventas del dock/pantalla + PR/merge + verificación en vivo",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-13T05:50:03.000Z",
+  "previous": null
+}

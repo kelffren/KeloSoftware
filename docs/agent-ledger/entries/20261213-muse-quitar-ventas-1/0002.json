@@ -1,0 +1,38 @@
+{
+  "task": "20261213-muse-quitar-ventas-1",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/quitar-ventas-1",
+  "base": "01bc6d835efa136d34ef8f33c107f76483dae23a",
+  "summary": "Ventas fuera del dock y de la barra; showView(crm) despliega la hoja; harness 7/7 funcionales",
+  "paths": [
+    "docs/PROJECT_MEMORY.md",
+    "site/app.js",
+    "site/bos-dock.mjs",
+    "site/dashboard/dashboard.js",
+    "site/index.html",
+    "docs/agent-ledger/entries/20261213-muse-quitar-ventas-1/"
+  ],
+  "changes": [
+    "site/index.html: fuera Ventas de nav principal/dock y de #kdNav; herramienta Ventas abre hoja; Mi teléfono sin CRM; caché nueva",
+    "site/app.js: showView('crm') despliega la hoja de Vender, nunca pantalla completa",
+    "site/dashboard/dashboard.js: Agenda/Ventas abren hoja",
+    "site/bos-dock.mjs: comentario de destinos al día"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "Playwright 390x844 harness con markup/CSS reales + node --check",
+      "result": "PASS",
+      "evidence": "7/7 funcionales; 1 error de harness ajeno (dashboard sin resto de Inicio)"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificación en vivo (Pages) y veredicto del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-13T05:50:03.000Z",
+  "previous": "b61382c3d19486241251389480b20ba453b49f671f951246763db2cc5d53740e"
+}
