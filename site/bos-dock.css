@@ -1,8 +1,8 @@
-/* Dock Business de mármol, fijo (corrección fundador 2026-12-13):
-   sin lupa ni rueda — la lupa deformaba las letras (WhatsApp recortado)
-   y el icono del centro quedaba siempre subido. Ahora los 4 destinos
-   están fijos, al mismo nivel, con la letra intacta; el activo se marca
-   con una baldosa suave hundida, sin subir ni agrandar nada. */
+/* Dock Business de mármol con vidrio arrastrable (fundador 2026-12-13):
+   como antes pero limpio — se desliza el dedo entre destinos y el
+   vidrio transparente sobresale del carril y sigue al dedo, pero sin
+   lupa, sin clones y sin agrandar nada: iconos y letras intactos,
+   fijos y al mismo nivel. Solo se mueve el vidrio. */
 nav.bos-dock{
   position:fixed;z-index:80;left:0;right:0;bottom:0;
   color:#12294d;
@@ -20,7 +20,8 @@ nav.bos-dock{
 }
 .bos-pill{
   position:relative;display:flex;height:64px;border-radius:999px;padding:4px;
-  box-sizing:border-box;
+  box-sizing:border-box;touch-action:none;cursor:grab;
+  -webkit-user-select:none;user-select:none;
   background:
     linear-gradient(180deg,rgba(205,178,140,.42),rgba(255,252,246,.06) 34%,rgba(255,255,255,.26) 82%,rgba(255,255,255,.50)),
     url("./assets/inbox/marble.webp") 0% 62%/150% auto no-repeat,
@@ -32,7 +33,36 @@ nav.bos-dock{
     inset 0 0 0 1px rgba(198,168,128,.38),
     0 1px 0 rgba(255,255,255,.8);
 }
+/* El vidrio: transparente (se ve el mármol a través), sobresale del
+   carril por arriba y por abajo, y al arrastrarlo sobresale más y
+   levanta sombra. Va detrás de iconos y letras: nunca los deforma. */
+.bos-glass{
+  position:absolute;z-index:0;left:0;top:50%;height:76px;
+  border-radius:999px;pointer-events:none;will-change:transform;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,252,246,.30) 46%,rgba(255,250,238,.38) 78%,rgba(255,255,255,.58));
+  -webkit-backdrop-filter:blur(3px) saturate(1.12);
+  backdrop-filter:blur(3px) saturate(1.12);
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,.95),
+    inset 0 -2px 4px rgba(196,158,102,.30),
+    inset 0 0 0 1px rgba(198,168,128,.55),
+    0 5px 14px rgba(110,78,36,.20);
+  transition:height .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.bos-pill.is-dragging{cursor:grabbing}
+.bos-pill.is-dragging .bos-glass{
+  height:84px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,252,246,.36) 46%,rgba(255,250,238,.44) 78%,rgba(255,255,255,.66));
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,1),
+    inset 0 -2px 4px rgba(196,158,102,.34),
+    inset 0 0 0 1px rgba(198,168,128,.65),
+    0 12px 26px rgba(110,78,36,.30);
+}
 button.bos-item{
+  position:relative;z-index:1;
   flex:1 1 0;min-width:0;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   border:0;background:transparent;box-shadow:none;padding:0;margin:0;
@@ -43,15 +73,12 @@ button.bos-item{
 }
 .bos-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .bos-ico{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.bos-item.is-active{
+/* El activo lo marca el vidrio; la letra solo se oscurece. Sin fondo
+   propio, sin subir ni agrandar: cero deformación. */
+.bos-item.is-active,.bos-pill.is-dragging .bos-item.is-near{
   color:#12294d;font-weight:700;
-  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,250,238,.45));
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.95),
-    inset 0 -1px 3px rgba(196,158,102,.28),
-    inset 0 0 0 1px rgba(198,168,128,.45),
-    0 2px 6px rgba(110,78,36,.14);
 }
+.bos-pill.is-dragging .bos-item.is-active:not(.is-near){color:#43536e;font-weight:600}
 .bos-item:active .bos-ico{transform:translateY(1px)}
 .bos-item:focus-visible{outline:2px solid #b98a4a;outline-offset:-4px}
 .bos-dock .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
