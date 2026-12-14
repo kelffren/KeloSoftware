@@ -23,7 +23,7 @@ import {mountInstagramGate} from './src/instagram/gate.mjs';
 import {mountBufferMuse} from './src/publish/buffermuse.mjs';
 import {mountLinkClicks,summarizeClicks} from './src/link-clicks/clicks.mjs';
 const {ADMIN_KEY,APP_SECRET,VERIFY_TOKEN,META_VERSION='v23.0',PORT=3000,SUPABASE_URL,SUPABASE_SERVICE_KEY}=process.env;
-function pagesCors(q,s,n){if(q.get('origin')==='https://kelffren.github.io'){s.set('Access-Control-Allow-Origin','https://kelffren.github.io');s.set('Vary','Origin');s.set('Access-Control-Allow-Headers','Authorization, Content-Type');s.set('Access-Control-Allow-Methods','GET, POST, OPTIONS');if(q.method==='OPTIONS')return s.sendStatus(204)}n()}
+function pagesCors(q,s,n){if(q.get('origin')==='https://kelffren.github.io'){s.set('Access-Control-Allow-Origin','https://kelffren.github.io');s.set('Vary','Origin');s.set('Access-Control-Allow-Headers','Authorization, Content-Type, X-Meet-Participant, X-Meet-Session');s.set('Access-Control-Allow-Methods','GET, POST, OPTIONS');if(q.method==='OPTIONS')return s.sendStatus(204)}n()}
 if(!ADMIN_KEY||ADMIN_KEY.length<24||!SUPABASE_URL||!SUPABASE_SERVICE_KEY) {
  const setup=express();setup.use(pagesCors);setup.get('/health',(_q,s)=>s.json({status:'setup_required'}));setup.get('/',(_q,s)=>s.type('html').send('<meta name="viewport" content="width=device-width"><h1>KELO Software</h1><p>Servidor disponible. Configuración privada pendiente: ADMIN_KEY (24+ caracteres), SUPABASE_URL y SUPABASE_SERVICE_KEY en Render Environment.</p>'));setup.listen(PORT,'0.0.0.0'); 
 } else {
