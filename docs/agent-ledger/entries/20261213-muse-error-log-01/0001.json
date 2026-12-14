@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "task": "20261213-muse-error-log-01",
+  "seq": 1,
+  "time": "2026-12-14T02:45:30Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/muse/kelo-error-log-01",
+  "base": "1b64e1f871d1b0e271f32e794e5692bb1ad3d33f",
+  "summary": "Log de errores para todo el proyecto: captura global cliente, codigo dictable KELO-ERR, visor un boton y servidor OVH sin tokens (orden fundador 2026-12-13)",
+  "paths": [
+    "site/kelo-error-log.js",
+    "site/errores.html",
+    "scripts/error-log/",
+    "docs/KELO-ERROR-LOG.md",
+    "site/index.html",
+    "site/meet.html",
+    "site/academy/index.html",
+    "site/academy/rooms/index.html",
+    "site/interpreter/index.html",
+    "site/stream/index.html",
+    "site/arbol-palabras/index.html",
+    "site/lingo/index.html"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar y probar en 3 modulos"
+}
