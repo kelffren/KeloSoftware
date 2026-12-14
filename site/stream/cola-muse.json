@@ -328,6 +328,16 @@
    "accion": "anunciar",
    "texto": "Familia KELO: libro gratis de inglés, comenta 100",
    "fecha": "2026-12-14T16:11:11.774270-05:00"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod10-internet-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 10: internet y teléfono, di esto y baja tu factura",
+   "titulo": "INGLÉS QUE PAGA 10: internet y teléfono, di esto y baja tu factura",
+   "fecha": "2026-12-14T21:40:58-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1821686062455901/gda35oajtcgfm7tfkq7lfmip/ingles-que-paga-modulo-10-internet-v1.mp4",
+   "sha256": "0968e065398e6222cc9d930069be389b264bd854cbc65b9846b751b01dee5d2a",
+   "modo": "bolsa"
   }
  ]
 }
