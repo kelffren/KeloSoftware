@@ -270,6 +270,16 @@
    "accion": "anunciar",
    "texto": "Familia KELO: libro gratis de inglés, comenta 100",
    "fecha": "2026-12-14T15:45:35.725020-05:00"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod07-mudanza-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 7: mudanza sin sorpresas, di esto y el precio no se mueve",
+   "titulo": "INGLÉS QUE PAGA 7: mudanza sin sorpresas, di esto y el precio no se mueve",
+   "fecha": "2026-12-14T20:57:05-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2233734853840559/fcj0sak1jua4dkli62raew0q/ingles-que-paga-modulo-07-mudanza-v1.mp4",
+   "sha256": "8907e41e67737b916dc03657ccb3ff52e2f7176982daef0d122c8aa6a1e30748",
+   "modo": "bolsa"
   }
  ]
 }
