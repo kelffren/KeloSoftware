@@ -5,11 +5,14 @@
 // sin reiniciar codificador ni destinos. Si algo falla, el motor emite sin
 // capa: el overlay jamás tumba la emisora.
 //
-// Posición (verificada sobre frame real Día 2, 1280×720): arriba izquierda
-// va la pastilla KELO ACADEMY, arriba derecha FRASES + círculo avatar, y
-// los subtítulos quemados van abajo en el centro. Por eso:
-//  - Banner abajo a la IZQUIERDA, por encima de la zona de subtítulos.
-//  - Tarjeta QR abajo a la DERECHA, sin tocar avatar ni subtítulos.
+// Posición (corregida 2026-12-14 sobre frame real Día 6 en directo): los
+// subtítulos quemados de la narración ocupan 2-3 líneas y su primera línea
+// sube hasta ~y=580 en 720p; el banner anterior (y=534, fondo 616) la tapaba.
+// Por eso el banner va a la IZQUIERDA en zona de torsos, con el fondo en
+// y=558: por encima de la primera línea de subtítulos y por debajo de las
+// caras y del chip de decisión del episodio. Si la tarjeta del Modo
+// Audiencia está en pantalla, el banner se oculta (la tarjeta manda) y
+// queda solo el QR abajo a la DERECHA.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -124,16 +127,16 @@ function layout(w, h) {
   const vertical = h > w;
   const qrCard = { w: r(150), h: r(196) };
   qrCard.x = w - r(24) - qrCard.w;
-  const banner = { x: r(24), h: r(82) };
+  const banner = { x: r(24), h: r(72) };
   banner.w = vertical ? w - r(48) : Math.min(r(640), w - r(24) - qrCard.w - r(48));
-  banner.y = h - r(186);
+  banner.y = h - r(234); // fondo en h-162 (558 en 720p): libre la 1ª línea de subtítulos
   qrCard.y = vertical ? banner.y - qrCard.h - r(16) : h - r(24) - qrCard.h;
   return {
     s, banner,
     qrCard,
     qr: { x: qrCard.x + r(12), y: qrCard.y + r(10), lado: qrCard.w - r(24) },
-    tituloPx: r(29), linea2Px: r(18), etiquetaPx: r(15),
-    maxTitulo: Math.max(14, Math.floor((banner.w - r(44)) / (r(29) * 0.52))),
+    tituloPx: r(24), linea2Px: r(16), etiquetaPx: r(15),
+    maxTitulo: Math.max(14, Math.floor((banner.w - r(44)) / (r(24) * 0.58))),
   };
 }
 const escTexto = (t) => String(t).replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'").replace(/%/g, '\\%');
@@ -201,10 +204,12 @@ function filtroOverlay(p, spec, fuente) {
     // Capa QR/banner apagada pero Modo Audiencia jugando: solo su tarjeta.
     partes.push('[base][qr]overlay=x=-10000:y=-10000:shortest=1[conqr]');
   } else {
+    const conTarjeta = !!(spec.audiencia && spec.audiencia.tarjeta);
     partes.push(
+      (conTarjeta ? '[base]null' :
       `[base]drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${vino}:t=fill` +
       `,drawbox=x=${b.x}:y=${b.y}:w=${b.w}:h=${b.h}:color=${dorado}@0.95:t=2` +
-      `,drawbox=x=${b.x}:y=${b.y}:w=${Math.max(4, Math.round(7 * L.s))}:h=${b.h}:color=${dorado}:t=fill` +
+      `,drawbox=x=${b.x}:y=${b.y}:w=${Math.max(4, Math.round(7 * L.s))}:h=${b.h}:color=${dorado}:t=fill`) +
       `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=0xf7f1e3@0.96:t=fill` +
       `,drawbox=x=${c.x}:y=${c.y}:w=${c.w}:h=${c.h}:color=${dorado}@0.95:t=2[bg]`,
       `[bg][qr]overlay=x=${L.qr.x}:y=${L.qr.y}:shortest=1[conqr]`);
@@ -219,12 +224,14 @@ function filtroOverlay(p, spec, fuente) {
   const tituloPx = titulo.length > L.maxTitulo
     ? Math.max(Math.round(19 * L.s), Math.floor(L.tituloPx * L.maxTitulo / titulo.length)) : L.tituloPx;
   const maxTitulo = Math.floor(L.maxTitulo * L.tituloPx / tituloPx);
-  const textos = spec.soloAudiencia ? [] : [
-    `drawtext=${ff}:text='${escTexto(truncar(titulo, maxTitulo))}':fontsize=${tituloPx}:fontcolor=${marfil}:x=${tx}:y=${b.y + Math.round(13 * L.s)}`,
-    `drawtext=${ff}:text='${escTexto(spec.banner.linea2)}':fontsize=${L.linea2Px}:fontcolor=${dorado}:x=${tx}:y=${b.y + Math.round(50 * L.s)}`,
+  const bannerTextos = (spec.soloAudiencia || (spec.audiencia && spec.audiencia.tarjeta)) ? [] : [
+    `drawtext=${ff}:text='${escTexto(truncar(titulo, maxTitulo))}':fontsize=${tituloPx}:fontcolor=${marfil}:x=${tx}:y=${b.y + Math.round(10 * L.s)}`,
+    `drawtext=${ff}:text='${escTexto(spec.banner.linea2)}':fontsize=${L.linea2Px}:fontcolor=${dorado}:x=${tx}:y=${b.y + Math.round(42 * L.s)}`,
+  ];
+  const textos = [...bannerTextos, ...(spec.soloAudiencia ? [] : [
     `drawtext=${ff}:text='Escanea':fontsize=${L.etiquetaPx}:fontcolor=0x3d0a1a:x=${c.x}+(${c.w}-text_w)/2:y=${L.qr.y + L.qr.lado + Math.round(7 * L.s)}`,
     `drawtext=${ff}:text='video completo':fontsize=${L.etiquetaPx}:fontcolor=0x3d0a1a:x=${c.x}+(${c.w}-text_w)/2:y=${L.qr.y + L.qr.lado + Math.round(29 * L.s)}`,
-  ];
+  ])];
   partes.push(`[conqr]${[...textos, ...aud].join(',')},format=yuv420p[v]`);
   return partes.join(';');
 }
