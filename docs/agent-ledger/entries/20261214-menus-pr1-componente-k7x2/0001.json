@@ -1,0 +1,28 @@
+{
+  "task": "20261214-menus-pr1-componente-k7x2",
+  "agent": "KELO Menús",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/grok/menus-pr1-componente",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "summary": "PR1 menús: ampliar el componente compartido KeloMicro.menu (kelo-micro.js/css) con modo desplegable accesible (aria, teclado, foco, volteo/ajuste a pantalla) y conectarlo a Cobrar (Contabilidad), Reservar/Agendar y Vender del Inicio",
+  "paths": [
+    "site/kelo-micro.js",
+    "site/kelo-micro.css",
+    "site/kelo-micro-p1b.js",
+    "site/index.html",
+    "tests/kelo-menu-dropdown.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261214-menus-pr1-componente-k7x2/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar, probar con Playwright en 390/820/1440 y verificar en GitHub Pages tras el deploy",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T06:40:38Z",
+  "previous": null
+}

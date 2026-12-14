@@ -1,0 +1,48 @@
+{
+  "task": "20261214-menus-pr1-componente-k7x2",
+  "agent": "KELO Menús",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "agent/grok/menus-pr1-componente",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "summary": "Menú compartido accesible (KeloMicro.menu desplegable) aplicado a Cobrar/Agendar/Vender y métricas de correo desplegables con estado recordado",
+  "paths": [
+    "site/kelo-micro.js",
+    "site/kelo-micro.css",
+    "site/kelo-micro-p1b.js",
+    "site/index.html",
+    "site/dashboard/dashboard.js",
+    "site/dashboard/dashboard.css",
+    "tests/kelo-menu-dropdown.test.mjs",
+    "docs/PROJECT_MEMORY.md",
+    "docs/KELO-MASTER-ENGINEERING-MAP.md"
+  ],
+  "changes": [
+    "KeloMicro.menu: modo desplegable con aria, teclado, foco, cierre fuera/Esc/Tab y posición con volteo",
+    "data-kelo-dropdown en Reservar, Vender y Contabilidad (Inicio)",
+    "#correosPill es botón que despliega #keloPanel; estado en localStorage kelo.correos.abierto",
+    "Pruebas unitarias nuevas"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/kelo-menu-dropdown.test.mjs tests/dashboard-real.test.mjs",
+      "result": "PASS",
+      "evidence": "15/15"
+    },
+    {
+      "command": "Playwright local 390/820/1440 (menús y métricas)",
+      "result": "PASS",
+      "evidence": "105 y 21 comprobaciones sin fallas"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261214-menus-pr1-componente-k7x2/0001"
+  ],
+  "next": "Verificar en GitHub Pages tras el deploy (390/820/1440); luego ibAccountMenu y demás menús en un PR aparte",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T06:51:10Z",
+  "previous": "a7c37c4175d8e4717fb90b4d694ec7207a4ac09dcb558f9f3f3e3678c5c95718"
+}

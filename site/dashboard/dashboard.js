@@ -162,6 +162,28 @@ function toast(msg) {
 }
 const clickView = view => document.querySelector(`[data-view="${view}"]`)?.click();
 
+/* ---------- Métricas de correo desplegables ---------- */
+export const CORREOS_CLAVE = 'kelo.correos.abierto';
+/** Lee el estado recordado (cerrado por defecto). storage inyectable para pruebas. */
+export function leerEstadoCorreos(storage) {
+  try { return storage.getItem(CORREOS_CLAVE) === '1'; } catch { return false; }
+}
+export function guardarEstadoCorreos(storage, abierto) {
+  try { storage.setItem(CORREOS_CLAVE, abierto ? '1' : '0'); } catch { /* modo privado: sin recordar */ }
+}
+/** Convierte el resumen de correos (#correosPill) en botón desplegable del detalle (#keloPanel). */
+export function montarDesplegableCorreos(root = document, storage = globalThis.localStorage) {
+  const pill = root.querySelector('#correosPill'), panel = root.querySelector('#keloPanel');
+  if (!pill || !panel) return;
+  const aplicar = abierto => {
+    panel.hidden = !abierto;
+    pill.setAttribute('aria-expanded', String(abierto));
+    pill.setAttribute('aria-label', abierto ? 'Métricas de correos: ocultar detalle' : 'Métricas de correos: mostrar detalle');
+  };
+  aplicar(leerEstadoCorreos(storage));
+  pill.addEventListener('click', () => { const abrir = panel.hidden; aplicar(abrir); guardarEstadoCorreos(storage, abrir); });
+}
+
 export function wireActions(root, demo) {
   const on = (sel, fn) => root.querySelectorAll(sel).forEach(button => button.addEventListener('click', e => { if (demo) { e.preventDefault(); toast('Demo: ' + (e.currentTarget.dataset.demo || 'acción')); return; } fn(e); }));
   on('[data-act="agenda"]', () => import('./hoja-crm.mjs?v=hoja-1').then(m => {
@@ -456,6 +478,7 @@ if (typeof document !== 'undefined') {
     const params = new URLSearchParams(location.search);
     const demo = params.get('demo') === '1';
     wireActions(root, demo);
+    montarDesplegableCorreos(root);
     if (demo) startDemo(params);
     else {
       // Reposo honesto hasta el primer dato; polling 30 s como refreshHome.

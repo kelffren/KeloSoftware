@@ -20,56 +20,194 @@
   }
   function parseAcciones(txt) {
     if (!txt) return null;
+    if (/^\s*\[/.test(txt)) {            // JSON: [{label,accion,icono,detalle}]
+      try { return JSON.parse(txt).filter(function (a) { return a && a.label && a.accion; }); } catch (e) { return null; }
+    }
     return txt.split("|").map(function (p) {
       var i = p.indexOf(":"); if (i < 0) return { label: p.trim(), accion: p.trim().toLowerCase() };
       return { label: p.slice(0, i).trim(), accion: p.slice(i + 1).trim() };
     }).filter(function (a) { return a.label; });
   }
 
-  /* ---------- Toque KELO: menú contextual Cristal de Mármol ---------- */
-  var menuActual = null;
-  function cerrarMenu() {
+  /* ---------- Menú KELO compartido (v2, 2026-12-14): contextual + desplegable ----------
+     Un solo componente para todo el OS. Dos modos sobre la misma caja:
+       · contextual (presión larga, data-kelo-menu): Cristal de Mármol con desenfoque.
+       · desplegable (toque, data-kelo-dropdown): rápido, sin desenfoque, con foco.
+     Accesibilidad: el disparador lleva aria-haspopup="menu" + aria-expanded; la caja
+     es role="menu" con role="menuitem"; foco al primer ítem, flechas/Inicio/Fin,
+     Esc cierra y devuelve el foco, Tab cierra y sigue, tocar fuera cierra.
+     Posición: se voltea arriba/abajo según el espacio libre, se ajusta a los bordes
+     (390 / 820 / 1440) y si no cabe entero se desplaza dentro de sí mismo. */
+  var ICONOS = {
+    cobrar: '<svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg>',
+    libro: '<svg viewBox="0 0 24 24"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v12.5H7.5A2.5 2.5 0 0 1 5 17Z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H18M9 8.5h5"/></svg>',
+    calendario: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+    mas: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>',
+    campana: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15Z"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0"/></svg>',
+    etiqueta: '<svg viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7 7a1 1 0 0 1-1.4 0Z"/><circle cx="8" cy="8" r="1.3"/></svg>',
+    persona: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+    abrir: '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>'
+  };
+  var menuActual = null, menuSeq = 0;
+  var MARGEN = 8, SEPARACION = 6, ALTO_MIN = 120;
+
+  /* Posición pura (probada en tests/kelo-menu-dropdown.test.mjs): disparador r,
+     tamaño natural t y ventana v → { left, top, alto, lado, origenX }. */
+  function calcularPosicion(r, t, v, sep) {
+    sep = sep == null ? SEPARACION : sep;
+    var abajo = v.h - r.bottom - MARGEN - sep, arriba = r.top - MARGEN - sep;
+    var sobre = t.h > abajo && arriba > abajo;
+    var libre = sobre ? arriba : abajo, alto, top, lado = sobre ? "arriba" : "abajo";
+    if (libre < ALTO_MIN) {              // disparador pegado a un borde: centrar en la ventana
+      alto = Math.min(t.h, v.h - 2 * MARGEN); top = Math.max(MARGEN, (v.h - alto) / 2); lado = "centro";
+    } else {
+      alto = Math.min(t.h, libre);
+      top = sobre ? r.top - sep - alto : r.bottom + sep;
+    }
+    var ancho = Math.min(t.w, v.w - 2 * MARGEN);
+    var left = r.left;
+    if (left + ancho > v.w - MARGEN) left = r.right - ancho;       // alinear al borde derecho
+    left = Math.max(MARGEN, Math.min(left, v.w - ancho - MARGEN));
+    var origenX = Math.max(0, Math.min(r.left + r.width / 2 - left, ancho));
+    return { left: left, top: top, alto: alto, ancho: ancho, lado: lado, origenX: origenX };
+  }
+  function ventana() {
+    var vv = window.visualViewport, de = document.documentElement;
+    return { w: de.clientWidth || innerWidth, h: vv ? Math.min(innerHeight, vv.height + vv.offsetTop) : innerHeight };
+  }
+  /* Coloca una caja fija junto a su disparador y la mantiene dentro de la pantalla. */
+  function ubicar(el, caja, sep) {
+    caja.style.maxHeight = ""; caja.style.width = ""; caja.style.left = "0px"; caja.style.top = "0px";
+    var r = el.getBoundingClientRect();
+    var p = calcularPosicion(r, { w: caja.offsetWidth, h: caja.scrollHeight }, ventana(), sep);
+    caja.style.maxHeight = Math.floor(p.alto) + "px";
+    caja.style.left = Math.round(p.left) + "px"; caja.style.top = Math.round(p.top) + "px";
+    caja.style.transformOrigin = Math.round(p.origenX) + "px " + (p.lado === "arriba" ? "100%" : "0");
+    caja.dataset.lado = p.lado;
+    return p;
+  }
+  function cerrarMenu(sinFoco) {
     if (!menuActual) return;
     var m = menuActual; menuActual = null;
+    document.removeEventListener("keydown", m.teclas, true);
+    window.removeEventListener("resize", m.reubicar);
+    window.removeEventListener("scroll", m.reubicar, true);
+    if (window.visualViewport) visualViewport.removeEventListener("resize", m.reubicar);
+    var teniaFoco = m.caja.contains(document.activeElement);
     m.fondo.classList.remove("kelo-abierto"); m.caja.classList.remove("kelo-abierto");
-    if (m.el) m.el.classList.remove("kelo-elevado");
-    setTimeout(function () { m.fondo.remove(); m.caja.remove(); }, reducido ? 0 : 240);
+    if (m.el) {
+      m.el.classList.remove("kelo-elevado");
+      if (m.desplegable) m.el.setAttribute("aria-expanded", "false");
+    }
+    setTimeout(function () { m.fondo.remove(); m.caja.remove(); }, reducido ? 0 : (m.desplegable ? 90 : 240));
+    if (!sinFoco && teniaFoco && m.el && m.el.focus) m.el.focus({ preventScroll: true });
   }
-  function abrirMenu(el, acciones) {
-    cerrarMenu(); vibrar(12);
-    acciones = acciones || parseAcciones(el.dataset.keloAcciones || el.dataset.keloMenu);
+  /* Ejecuta una acción de ítem. "abrir" repite el clic original (no confiable, así no
+     reabre el menú); "click:<selector>" hace clic en otro control que ya existe. */
+  function ejecutar(a, el, contVivo) {
+    if (a.accion === "vivo" && contVivo) activarVivo(contVivo);
+    else if (a.accion === "abrir") { suprimirClick = false; el.click(); }
+    else if (a.accion.indexOf("click:") === 0) {
+      var destino = document.querySelector(a.accion.slice(6));
+      if (destino) destino.click();
+    }
+    evento("accion", { accion: a.accion, etiqueta: a.label, elemento: el });
+  }
+  function abrirMenu(el, acciones, op) {
+    op = op || {};
+    var desplegable = !!op.desplegable;
+    cerrarMenu(true); vibrar(desplegable ? 6 : 12);
+    acciones = acciones || parseAcciones(el.dataset.keloAcciones || el.dataset.keloDropdown || el.dataset.keloMenu);
     var contVivo = el.closest && el.closest("[data-kelo-vivo]");
     if (!acciones) {
       acciones = [{ label: "Abrir", accion: "abrir" }];
       if (contVivo) acciones.push({ label: "Reorganizar", accion: "vivo" });
     }
-    var fondo = document.createElement("div"); fondo.className = "kelo-menu-fondo";
-    var caja = document.createElement("div"); caja.className = "kelo-menu kelo-cristal";
-    caja.setAttribute("role", "menu");
-    var tit = document.createElement("div"); tit.className = "kelo-menu-titulo";
-    tit.textContent = etiqueta(el); caja.appendChild(tit);
-    acciones.forEach(function (a) {
-      var b = document.createElement("button"); b.type = "button"; b.textContent = a.label;
-      b.addEventListener("click", function () {
-        cerrarMenu();
-        if (a.accion === "vivo" && contVivo) activarVivo(contVivo);
-        else if (a.accion === "abrir") { suprimirClick = false; el.click(); }
-        evento("accion", { accion: a.accion, etiqueta: a.label, elemento: el });
-      });
+    var fondo = document.createElement("div");
+    fondo.className = "kelo-menu-fondo" + (desplegable ? " kelo-menu-fondo-claro" : "");
+    var caja = document.createElement("div");
+    caja.className = "kelo-menu kelo-cristal" + (desplegable ? " kelo-menu-desplegable" : "");
+    caja.id = "kelo-menu-" + (++menuSeq);
+    caja.setAttribute("role", "menu"); caja.setAttribute("aria-label", etiqueta(el));
+    caja.setAttribute("aria-orientation", "vertical"); caja.tabIndex = -1;
+    if (!desplegable) {
+      var tit = document.createElement("div"); tit.className = "kelo-menu-titulo";
+      tit.setAttribute("aria-hidden", "true"); tit.textContent = etiqueta(el); caja.appendChild(tit);
+    }
+    var items = acciones.map(function (a) {
+      var b = document.createElement("button"); b.type = "button"; b.tabIndex = -1;
+      b.setAttribute("role", "menuitem");
+      if (a.icono && ICONOS[a.icono]) {
+        var ic = document.createElement("span"); ic.className = "kelo-menu-ico";
+        ic.setAttribute("aria-hidden", "true"); ic.innerHTML = ICONOS[a.icono]; b.appendChild(ic);
+      }
+      var tx = document.createElement("span"); tx.className = "kelo-menu-txt";
+      var lb = document.createElement("span"); lb.className = "kelo-menu-lab"; lb.textContent = a.label; tx.appendChild(lb);
+      if (a.detalle) {
+        var dt = document.createElement("span"); dt.className = "kelo-menu-det"; dt.textContent = a.detalle; tx.appendChild(dt);
+      }
+      b.appendChild(tx);
+      b.addEventListener("click", function () { cerrarMenu(true); ejecutar(a, el, contVivo); });
       caja.appendChild(b);
+      return b;
     });
     document.body.appendChild(fondo); document.body.appendChild(caja);
-    var r = el.getBoundingClientRect();
-    caja.style.left = Math.max(12, Math.min(r.left, innerWidth - caja.offsetWidth - 12)) + "px";
-    var top = r.bottom + 10;
-    if (top + caja.offsetHeight > innerHeight - 12) top = Math.max(12, r.top - caja.offsetHeight - 10);
-    caja.style.top = top + "px";
-    el.classList.add("kelo-elevado");
+    var reubicar = function () {
+      var r = el.getBoundingClientRect(), v = ventana();
+      if (r.bottom < 0 || r.top > v.h || r.right < 0 || r.left > v.w) { cerrarMenu(true); return; }
+      ubicar(el, caja, desplegable ? SEPARACION : 10);
+    };
+    var teclas = function (e) {
+      var k = e.key, n = items.length, i = items.indexOf(document.activeElement);
+      if (k === "Escape") { e.preventDefault(); e.stopPropagation(); cerrarMenu(); }
+      else if (k === "ArrowDown") { e.preventDefault(); items[(i + 1) % n].focus(); }
+      else if (k === "ArrowUp") { e.preventDefault(); items[(i <= 0 ? n : i) - 1].focus(); }
+      else if (k === "Home") { e.preventDefault(); items[0].focus(); }
+      else if (k === "End") { e.preventDefault(); items[n - 1].focus(); }
+      else if (k === "Tab") { cerrarMenu(true); if (el.focus) el.focus({ preventScroll: true }); }
+      else if (k.length === 1 && /\S/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        for (var s = 1; s <= n; s++) {          // búsqueda por letra inicial
+          var c = items[(Math.max(i, -1) + s) % n];
+          if (c.textContent.trim().toLowerCase().charAt(0) === k.toLowerCase()) { c.focus(); break; }
+        }
+      }
+    };
+    ubicar(el, caja, desplegable ? SEPARACION : 10);
+    if (desplegable) {
+      el.setAttribute("aria-haspopup", "menu"); el.setAttribute("aria-expanded", "true");
+      el.setAttribute("aria-controls", caja.id);
+    } else el.classList.add("kelo-elevado");
+    items[0].focus({ preventScroll: true });
     requestAnimationFrame(function () { fondo.classList.add("kelo-abierto"); caja.classList.add("kelo-abierto"); });
-    fondo.addEventListener("pointerdown", cerrarMenu);
-    menuActual = { fondo: fondo, caja: caja, el: el };
-    evento("menu", { elemento: el });
+    fondo.addEventListener("pointerdown", function () { cerrarMenu(true); });
+    document.addEventListener("keydown", teclas, true);
+    window.addEventListener("resize", reubicar);
+    window.addEventListener("scroll", reubicar, true);
+    if (window.visualViewport) visualViewport.addEventListener("resize", reubicar);
+    menuActual = { fondo: fondo, caja: caja, el: el, desplegable: desplegable, teclas: teclas, reubicar: reubicar };
+    evento("menu", { elemento: el, desplegable: desplegable });
   }
+  /* Desplegable declarativo: [data-kelo-dropdown="Etiqueta:acción|…"] (o JSON con icono/detalle).
+     El toque real abre el menú; un clic programático (el.click()) pasa directo a la acción
+     original, así los flujos que ya llaman a esos botones siguen funcionando. */
+  function prepararDesplegables(raiz) {
+    (raiz || document).querySelectorAll("[data-kelo-dropdown]").forEach(function (d) {
+      if (!d.hasAttribute("aria-haspopup")) d.setAttribute("aria-haspopup", "menu");
+      if (!d.hasAttribute("aria-expanded")) d.setAttribute("aria-expanded", "false");
+    });
+  }
+  document.addEventListener("click", function (e) {
+    if (!e.isTrusted) return;
+    var d = e.target.closest && e.target.closest("[data-kelo-dropdown]");
+    if (!d) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (menuActual && menuActual.el === d) cerrarMenu(); else abrirMenu(d, null, { desplegable: true });
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (menuActual || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+    var d = e.target.closest && e.target.closest("[data-kelo-dropdown]");
+    if (d) { e.preventDefault(); abrirMenu(d, null, { desplegable: true }); }
+  });
 
   /* ---------- Compresión + luz + presión larga (delegado, sin bloquear clics) ---------- */
   var suprimirClick = false, temporizador = null, inicio = null, objetivo = null;
@@ -343,14 +481,15 @@
     raiz = raiz || document;
     raiz.querySelectorAll("[data-kelo-vivo]").forEach(restaurarOrden);
     raiz.querySelectorAll("[data-kelo-swipe]").forEach(prepararSwipe);
+    prepararDesplegables(raiz);
   }
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", function () { init(); });
   else init();
 
   window.KeloMicro = {
-    version: "1.0.0-p1a", init: init, vibrar: vibrar, reaccionar: reaccionar,
-    menu: { abrir: abrirMenu, cerrar: cerrarMenu },
+    version: "1.1.0-menu2", init: init, vibrar: vibrar, reaccionar: reaccionar,
+    menu: { abrir: abrirMenu, cerrar: cerrarMenu, ubicar: ubicar, preparar: prepararDesplegables, _calcularPosicion: calcularPosicion, _parseAcciones: parseAcciones },
     vivo: { activar: activarVivo, salir: salirVivo },
     hoja: { abrir: abrirHoja, cerrar: cerrarHoja },
     isla: {
