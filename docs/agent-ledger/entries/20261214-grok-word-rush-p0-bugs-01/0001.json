@@ -1,0 +1,24 @@
+{
+  "task": "20261214-grok-word-rush-p0-bugs-01",
+  "agent": "KELO Word Rush (Grok Bot)",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "wordrush/p0-bugs-guardado",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "summary": "Word Rush PR A (P0 lógica y guardado) sobre el inventario del 2026-12-14: con 0 corazones la palabra no se conquista ni suma racha; la racha se reinicia si la última fecha no es hoy ni ayer; el Árbol de Palabras registra aciertos/fallos de Word Rush (la llamada estaba rota) y el jefe usa good; localStorage robusto (null, corrupto, tipos raros, setItem que lanza); aviso claro si words-data.js falla. Solo del lado de Word Rush: no se toca kelo-arbol-bus.js ni site/lingo, Time Rush ni site/academy. PR sin mergear.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/word-rush-browser.py",
+    "docs/agent-ledger/entries/20261214-grok-word-rush-p0-bugs-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Parchear site/word-rush/index.html, escribir tests/word-rush-browser.py, verificar en local con Chrome headless (1280x800, 390x844, 360x740) y abrir PR sin mergear.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T06:44:55Z",
+  "previous": null
+}
