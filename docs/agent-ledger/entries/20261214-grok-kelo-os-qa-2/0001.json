@@ -1,0 +1,30 @@
+{
+  "task": "20261214-grok-kelo-os-qa-2",
+  "agent": "Grok Bot",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "grok/kelo-os-qa-2",
+  "base": "e89653ccfee06b857b0e2d0fc385cca38da28ba1",
+  "paths": [
+    "modules/virtual-office/src/i18n/index.ts",
+    "modules/virtual-office/src/styles.css",
+    "site/oficina/",
+    "site/meet.html",
+    "site/youtube-lab/index.html",
+    "site/recursos/index.html",
+    "site/social-intelligence/index.html",
+    "docs/QA-KELO-BUSINESS-OS.md",
+    "docs/agent-ledger/entries/20261214-grok-kelo-os-qa-2/"
+  ],
+  "related": [],
+  "summary": "QA pasada 2: entrada del OS en el barrido, oficina virtual reconstruida desde el código (español por defecto, «En línea» visible, «Volver» fuera del logo), meet.html admin bajo el título, accesibilidad YouTube Lab, solapes en Recursos y Social Intelligence",
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "next": "Arreglar y publicar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T06:55:39.462Z",
+  "previous": null
+}
