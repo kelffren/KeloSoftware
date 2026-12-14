@@ -246,6 +246,13 @@
    "tipo": "audiencia",
    "accion": "anunciar",
    "texto": "Familia KELO: libro gratis de ingles, comenta 100"
+  },
+  {
+   "id": "kelo-controlador-publicidad-20261214-154233",
+   "tipo": "audiencia",
+   "accion": "anunciar",
+   "texto": "Familia KELO: libro gratis de inglés, comenta 100",
+   "fecha": "2026-12-14T15:42:33.798453-05:00"
   }
  ]
 }
