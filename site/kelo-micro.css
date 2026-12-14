@@ -104,4 +104,30 @@
   .kelo-vivo-activo>*,.kelo-sacude,.kelo-salta,.kelo-respira,.kelo-isla-punto{animation:none!important}
   .kelo-menu,.kelo-hoja,.kelo-isla,[data-kelo-press],[data-kelo-menu],[data-kelo-vivo]>*{
     transition-duration:1ms!important}
+  .kelo-menu.kelo-menu-desplegable,[data-kelo-dropdown]::before{transition-duration:1ms!important}
 }
+
+/* --- Menú compartido v2 (2026-12-14): ítems con icono, foco visible, modo desplegable --- */
+[data-kelo-dropdown]{position:relative;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* Flecha del disparador: ::before (el ::after lo usa la luz de .kelo-pressing); no mueve el contenido */
+[data-kelo-dropdown]::before{content:"";position:absolute;right:7px;top:7px;width:5px;height:5px;pointer-events:none;
+  border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);opacity:.45;
+  transition:transform var(--kelo-dur-rapida) ease}
+[data-kelo-dropdown][aria-expanded="true"]::before{transform:rotate(-135deg) translate(-1px,-1px);opacity:.8}
+.kelo-menu{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  width:max-content;min-width:min(200px,calc(100vw - 16px));max-width:min(320px,calc(100vw - 16px))}
+.kelo-menu:focus{outline:0}
+.kelo-menu button{min-height:44px;box-sizing:border-box}
+.kelo-menu-ico{flex:none;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--kelo-oro)}
+.kelo-menu-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.kelo-menu-txt{display:flex;flex-direction:column;min-width:0;gap:1px}
+.kelo-menu-lab{font:600 16px/1.2 system-ui,sans-serif;overflow-wrap:anywhere}
+.kelo-menu-det{font:400 12.5px/1.25 system-ui,sans-serif;color:rgba(20,33,61,.62);overflow-wrap:anywhere}
+.kelo-menu button:focus-visible{outline:2px solid var(--kelo-oro);outline-offset:-2px;background:rgba(193,154,61,.16)}
+@media (hover:hover){.kelo-menu button:hover{background:rgba(193,154,61,.14)}}
+/* Desplegable: sin desenfoque de fondo (abre al instante), animación corta */
+.kelo-menu-fondo.kelo-menu-fondo-claro{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
+.kelo-menu.kelo-menu-desplegable{transform:scale(.96) translateY(-4px);
+  transition:transform 120ms var(--kelo-suave),opacity 90ms ease}
+.kelo-menu.kelo-menu-desplegable[data-lado="arriba"]{transform:scale(.96) translateY(4px)}
+.kelo-menu.kelo-menu-desplegable.kelo-abierto{transform:none}

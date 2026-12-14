@@ -89,7 +89,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:44px 22px 56px;
 }
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
-</head>
+<link rel="stylesheet" href="../shell.css"></head>
 <body>
 <nav><div class="nav-in">
   <div class="logo" aria-hidden="true">K</div>
@@ -230,5 +230,5 @@ fetch('muestra.json').then(r=>r.json()).then(d=>{DATA=d;
  }else render('codigo')})
  .catch(()=>{sample.innerHTML='<p class="more">No se pudo cargar la muestra. Recarga la página.</p>'});
 </script>
-</body>
+<script type="module" src="../shell.mjs" data-course="biblioteca"></script></body>
 </html>

@@ -1,0 +1,1 @@
+import{t as e}from"./App-CvJHJlhY.js";function t(t){if(typeof window>`u`)throw Object.assign(Error(`office.tool.open needs a browser window`),{retryable:!1});return window.dispatchEvent(new CustomEvent(e,{detail:t})),{opened:t.tool}}export{t as run};

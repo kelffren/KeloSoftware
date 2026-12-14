@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF3E7">
+<title>Política de privacidad · KELO Academy</title>
+<meta name="description" content="Qué datos guardan Time Rush, TimeRush RPG y PvP, para qué, y cómo borrarlos.">
+<link rel="icon" type="image/png" sizes="48x48" href="../icons/avatar-48.png">
+<link rel="stylesheet" href="./legal.css?v=lote1b">
+</head>
+<body>
+<header class="lg-top"><a href="../time-rush/" class="lg-back">‹ Volver a Time Rush</a><span class="lg-brand">KELO <b>ACADEMY</b></span></header>
+<main class="lg">
+<h1>Política de privacidad</h1>
+<p class="lg-meta">KELO Academy · Time Rush, TimeRush RPG y PvP · Versión borrador 1 · 14 de diciembre de 2026</p>
+<p class="lg-warn"><strong>Aviso:</strong> este documento es un borrador informativo preparado por el equipo técnico de KELO. <strong>No es asesoría legal</strong> y está <strong>pendiente de revisión por el dueño y por un abogado</strong> antes de la venta. Los puntos marcados «PENDIENTE» no están confirmados.</p>
+
+<h2>1. Quién es responsable</h2>
+<p>KELO Academy. Contacto de privacidad: <a href="mailto:gracerosedelrosario@gmail.com">gracerosedelrosario@gmail.com</a>.</p>
+<h2>2. Qué datos tratamos</h2>
+<table class="lg-table"><thead><tr><th>Dato</th><th>Dónde</th><th>Para qué</th></tr></thead><tbody>
+<tr><td>Nombre/apodo de tu personaje (lo escribes tú; no uses tu nombre real si no quieres)</td><td>Servidor (Supabase) y tu dispositivo</td><td>Mostrar tu personaje, clanes, rankings y partidas</td></tr>
+<tr><td>Código secreto del personaje (en tu dispositivo guardamos el código; en el servidor solo un resumen cifrado)</td><td>Tu dispositivo · servidor (solo el hash)</td><td>Que solo tú controles tu personaje</td></tr>
+<tr><td>Progreso del juego: oro, objetos, palabras dominadas, aciertos y fallos, mercado, clan, mensajes del chat de clan</td><td>Servidor</td><td>Que el juego funcione y guarde tu avance</td></tr>
+<tr><td>Resultados de partidas PvP y apodo de sala</td><td>Servidor</td><td>Partidas, clasificaciones y prevención de trampas</td></tr>
+<tr><td>Récord, memoria de repaso, ajustes (voz, música, modo), nombre usado en PvP</td><td>Solo tu dispositivo (localStorage)</td><td>Recordar tu progreso en Time Rush solo</td></tr>
+<tr><td>Dirección IP y datos técnicos de la conexión</td><td>Proveedores de alojamiento (registros técnicos)</td><td>Seguridad, límites anti-abuso y funcionamiento</td></tr>
+</tbody></table>
+<p>No pedimos correo, teléfono, dirección ni datos de pago para jugar. <strong>Hoy no usamos analítica, cookies publicitarias ni rastreadores de terceros.</strong> Si añadimos medición del uso, la describiremos aquí antes. El audio en inglés se reproduce con archivos de la academia o con la voz de tu propio dispositivo; no enviamos tu voz a ningún sitio.</p>
+<h2>3. Proveedores que intervienen</h2>
+<ul>
+<li><strong>GitHub Pages</strong>: aloja las páginas del juego.</li>
+<li><strong>Render</strong>: ejecuta el servidor del juego.</li>
+<li><strong>Supabase</strong>: guarda perfiles y partidas.</li>
+<li><strong>Google Fonts</strong>: sirve las tipografías Cinzel y Cormorant Garamond; tu navegador pide esos archivos a Google y Google ve tu IP. <span class="lg-pend">PENDIENTE: alojar las fuentes en KELO para evitarlo</span></li>
+</ul>
+<p>Los datos pueden procesarse en Estados Unidos y otros países. No vendemos datos personales.</p>
+<h2>4. Menores</h2>
+<p>El servicio está pensado para personas de 13 años o más y no recopilamos datos de manera intencional de menores de 13. Si crees que un menor de 13 creó un personaje, escríbenos y lo borramos. <span class="lg-pend">PENDIENTE: confirmación del dueño del público objetivo</span></p>
+<h2>5. Cuánto tiempo guardamos los datos</h2>
+<p>Mientras tu personaje exista o sea necesario para el servicio. Los personajes sin actividad pueden borrarse. <span class="lg-pend">PENDIENTE: plazo exacto de conservación</span></p>
+<h2 id="borrado">6. Borrar tu personaje y tus datos</h2>
+<p><strong>Borrar el personaje del servidor:</strong> hoy se hace por solicitud. Escribe a <a href="mailto:gracerosedelrosario@gmail.com?subject=Borrar%20mi%20personaje%20KELO">gracerosedelrosario@gmail.com</a> con el asunto «Borrar mi personaje» y el nombre exacto de tu personaje (y, si lo recuerdas, el clan). Lo borraremos y te confirmaremos por correo. <span class="lg-pend">PENDIENTE: plazo de respuesta; botón de borrado automático en el juego</span></p>
+<p><strong>Borrar los datos de este dispositivo</strong> (récord, ajustes, código del personaje): usa el botón. <strong>Atención:</strong> esto no borra el personaje del servidor y, sin el código, no podrás volver a entrar a ese personaje.</p>
+<p><button type="button" class="lg-btn" id="borrarLocal">Borrar datos de este dispositivo</button></p>
+<p class="lg-status" id="borrarEstado" role="status" aria-live="polite"></p>
+<h2>7. Tus derechos</h2>
+<p>Puedes pedir acceso, corrección o borrado de tus datos escribiendo al contacto indicado. Si vives en California u otra jurisdicción con derechos adicionales, también puedes ejercerlos por ese medio. <span class="lg-pend">PENDIENTE: revisión legal</span></p>
+<section class="lg-en" lang="en">
+<h2>Privacy — English summary</h2>
+<p>We store the character nickname you type, a secret device code (the server keeps only a hash), your game progress (gold, items, words, market, clan and clan chat) and PvP match results on our servers (Render + Supabase). Your best score, settings and PvP nickname stay on your device (localStorage). We ask for no email, phone or payment data to play, and today we use no analytics, advertising cookies or third-party trackers (Google Fonts is loaded from Google). The games are for ages 13+ <em>(pending owner confirmation)</em>. <strong>To delete your character</strong>, email <a href="mailto:gracerosedelrosario@gmail.com">gracerosedelrosario@gmail.com</a> with your exact character name; you can also clear this device's data with the button above (this does not delete the server copy). Draft, not legal advice, pending review.</p>
+</section>
+<script src="./legal.js?v=lote1" defer></script>
+</main>
+<footer class="lg-foot"><nav class="lg-nav" aria-label="Documentos legales"><a href="./terminos.html">Términos</a><a href="./privacidad.html">Privacidad</a><a href="./creditos.html">Créditos y licencias</a></nav>
+<p>Contacto: <a href="mailto:gracerosedelrosario@gmail.com">gracerosedelrosario@gmail.com</a></p></footer>
+</body>
+</html>

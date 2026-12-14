@@ -138,3 +138,9 @@ body.k-crear .rpg-toast{max-width:88vw;width:max-content;white-space:normal;
   .kr-login{margin-top:2.2cqw;font-size:4.8cqw}
   .kr-login button{font-size:4.8cqw}
 }
+
+/* Pie legal del registro (lote-1). */
+.kr-legal{margin:1.6cqw 0 0;font-size:3.7cqw;line-height:1.35;color:#3a2110;text-align:center}
+.kr-legal a{color:#7a1020;font-weight:700;text-decoration:underline;display:inline-block;padding:1.6cqw .6cqw}
+.rpg-legal-foot{background:#0b1020;color:#aeb8e8;font-size:12px;text-align:center;padding:4px 8px}
+.rpg-legal-foot a{color:#cfd8ff;text-decoration:underline;display:inline-block;padding:7px 5px}

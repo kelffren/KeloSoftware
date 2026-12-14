@@ -1,0 +1,29 @@
+:root{--crema:#FAF3E7;--tinta:#1d1a16;--rojo:#B50A22;--linea:#E8DCC6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--crema);color:var(--tinta);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+.lg-top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:var(--crema);z-index:2}
+.lg-back{color:var(--rojo);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.lg-brand{font-weight:800;letter-spacing:.04em;font-size:14px}.lg-brand b{color:var(--rojo)}
+.lg{max-width:760px;margin:0 auto;padding:20px 18px 32px}
+h1{font-size:28px;line-height:1.2;margin:.4em 0 .2em}h2{font-size:20px;margin:1.6em 0 .3em;color:#3a2110}h3{font-size:17px;margin:1.2em 0 .2em}
+p,li{margin:.5em 0}ul{padding-left:1.2em}a{color:#9b0a1f}
+.lg-meta{color:#6b6255;font-size:14px}
+.lg-warn{background:#FFF1C9;border:1px solid #E5C96B;border-radius:10px;padding:10px 14px;font-size:15px}
+.lg-pend{background:#FDE3E6;border-radius:6px;padding:0 6px;font-weight:700;font-size:13px;color:#8d0a1d}
+.lg-en{margin-top:2.2em;padding-top:1em;border-top:2px solid var(--linea)}
+.lg-table{width:100%;border-collapse:collapse;font-size:15px;margin:.8em 0}
+.lg-table th,.lg-table td{border:1px solid var(--linea);padding:8px 10px;text-align:left;vertical-align:top}
+.lg-table th{background:#F3E8D2}
+.lg-btn{font:inherit;font-weight:700;background:var(--rojo);color:#fff;border:0;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer}
+.lg-btn:focus-visible,a:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.lg-status{font-weight:700;margin-top:.6em}
+.lg-nav{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center}
+.lg-nav a{min-height:44px;display:inline-flex;align-items:center}
+.lg-foot{max-width:760px;margin:0 auto;padding:12px 18px 40px;border-top:1px solid var(--linea);text-align:center;font-size:14px;color:#6b6255}
+/* Fix móvil 390px: las tablas no deben desbordar la pantalla. */
+.lg{overflow-wrap:anywhere}
+.lg-table{table-layout:fixed;word-break:break-word;font-size:14px}
+.lg-table th,.lg-table td{padding:6px 7px}
+code{font-size:.9em;overflow-wrap:anywhere}
+.lg-pend{white-space:normal}

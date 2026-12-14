@@ -10,10 +10,10 @@
 // ============================================================================
 
 const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
-const params = new URLSearchParams(location.search);
-const override = params.get('rpgapi');
-const API = override && (/^https:\/\//.test(override) || /^http:\/\/localhost(:\d+)?$/.test(override))
-  ? override.replace(/\/$/, '') : DEFAULT_API;
+// Seguridad: ?rpgapi= solo acepta el servidor oficial o localhost (desarrollo). Cualquier otro valor
+// se ignora, para que un enlace no pueda mandar el token del personaje a un servidor ajeno.
+import { resolveRpgApi } from './rpg-api.mjs';
+const API = resolveRpgApi(location.search, DEFAULT_API);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));

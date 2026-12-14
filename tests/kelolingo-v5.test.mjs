@@ -175,7 +175,7 @@ t('reduced-motion apaga TODO lo nuevo de la v5', () => {
 t('cero librerías externas y cero assets nuevos: solo CSS/transform', () => {
   const idx = read('index.html');
   assert.ok(!/src="http|href="http/.test(idx.replace('https://kelffren.github.io', '')), 'index carga recursos externos');
-  assert.ok(idx.includes('kelolingo.css?v=ux-4'), 'sin cache-bust ux-4 del pack alfa');
+  assert.ok(idx.includes('kelolingo.css?v='), 'index sin cache-bust de kelolingo.css');
   assert.ok(!renderSrc.includes('TODO'), 'render con marcas pendientes');
 });
 

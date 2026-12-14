@@ -1,0 +1,24 @@
+{
+  "task": "20261214-kelo-ui-pro-pasada-2-acceso-academy-r5k2",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/kelo-ui-pro/pasada-2",
+  "base": "0c3d012608d7f5915c9b0b9555d441253c222518",
+  "summary": "Pasada 2: (a) acceso al OS <768px: chips flotantes al flujo para no encimar foto/logo; (b) Academy: la tarjeta oscura 'Inglés para Ganar Más' deja de pisar la banda 'Tu clase'. Usa tokens de #423. Sin tocar barra inferior ni layouts >=768px.",
+  "paths": [
+    "site/login-fog.css",
+    "site/academy/home-muestra.css",
+    "docs/agent-ledger/entries/20261214-kelo-ui-pro-pasada-2-acceso-academy-r5k2/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar, medir solapes con Playwright a 390/768/1440 y verificar en Pages",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T07:04:03Z",
+  "previous": null
+}

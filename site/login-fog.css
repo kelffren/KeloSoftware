@@ -352,3 +352,27 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
   #welcome.hero{grid-template-columns:minmax(0,540px) minmax(380px,480px)}
 }
 
+
+/* ---- Pasada 2 UI Pro · acceso por debajo de 768px ----------------------------------------
+   Problema (auditoría): los chips flotantes («Nuevo mensaje», «Venta», «Nuevo alumno») se
+   posicionaban encima de la foto de la escena y rozaban el logo. Aquí, SOLO en <768px, pasan
+   al flujo: foto → burbuja → chips en cuadrícula de 2 columnas (separaciones de 4/8px con los
+   tokens de @kelo/ui). Nada queda encimado. De 768px en adelante no cambia nada (layout de
+   Desktop & Tablet). La animación de flotar (margin-top) se quita aquí porque movería la cuadrícula. */
+@media (max-width:767px){
+  .kelo-topbar{gap:var(--space-3,12px);margin-bottom:var(--space-3,12px)}
+  .kelo-char-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2,8px);row-gap:var(--space-3,12px)}
+  .kelo-char-card .kelo-hero{display:contents}
+  .kelo-char-card .kelo-char-media{grid-column:1/-1;order:0}
+  .kelo-char-card .kelo-bubble{grid-column:1/-1;order:1;margin:0 var(--space-2,8px)}
+  .kelo-char-card .kelo-chip{position:static;order:2;max-width:none;min-width:0;margin:0;animation:kelo-chip-in .55s ease-out forwards}
+  .kelo-char-card .kelo-chip.c3{order:3;grid-column:1/-1;justify-self:center;width:calc(50% - var(--space-1,4px))}
+  .kelo-chip small{font-size:var(--text-2xs,.6875rem)}
+}
+@media (max-width:360px){
+  .kelo-access-pill{padding:var(--space-2,8px) var(--space-3,12px);font-size:13px}
+  .kelo-logo .k{font-size:36px}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  .kelo-char-card .kelo-chip{animation:none;opacity:1}
+}

@@ -23,7 +23,7 @@ body.ac-home-muestra #scroll>*{max-width:560px}
 .hm-search{display:flex;align-items:center;gap:9px;height:38px;padding:0 16px;border:1.5px solid rgba(140,106,61,.55);border-radius:999px;background:rgba(255,255,255,.5);color:var(--hm-bronze-d)}
 .hm-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:15px;color:var(--hm-ink)}
 .hm-search input::placeholder{color:#9a7f5c}
-.hm-hero{position:relative;margin-top:6px;border-radius:18px;overflow:hidden;height:108px;background:#f2ede3}
+.hm-hero{position:relative;margin-top:var(--space-2,8px);border-radius:18px;overflow:hidden;height:122px;background:#f2ede3}
 .hm-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 18%}
 .hm-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(252,250,246,.55) 0%,rgba(252,250,246,.25) 45%,rgba(252,250,246,0) 72%)}
 .hm-hero-copy{position:relative;z-index:1;padding:8px 16px 0;max-width:88%}
@@ -32,7 +32,7 @@ body.ac-home-muestra #scroll>*{max-width:560px}
 .hm-hero p{margin:0;font-size:12.5px;line-height:1.3;color:#3d3325;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-hero h1,.hm-eyebrow{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-hero h1{max-width:72%}
-.hm-card{position:relative;z-index:2;margin:-30px 6px 0;background:linear-gradient(165deg,#2e2417,#1f180f);border-radius:18px;padding:10px 16px 12px;color:#f7f1e3;box-shadow:0 14px 28px -16px rgba(36,28,18,.55)}
+.hm-card{position:relative;z-index:2;margin:var(--space-3,12px) var(--space-2,8px) 0;background:linear-gradient(165deg,#2e2417,#1f180f);border-radius:18px;padding:var(--space-3,12px) var(--space-4,16px) var(--space-4,16px);color:#f7f1e3;box-shadow:0 14px 28px -16px rgba(36,28,18,.55)}
 .hm-seal{display:inline-block;background:#a37c46;color:#fff8ea;font-size:10px;font-weight:800;letter-spacing:.16em;padding:3px 10px;border-radius:999px}
 .hm-card h2{font-family:Georgia,'Times New Roman',serif;font-size:21.5px;line-height:1.1;margin:6px 0 2px;font-weight:700}
 .hm-card .hm-meta{margin:0;font-size:12.5px;color:#e6dcc8}
@@ -40,7 +40,7 @@ body.ac-home-muestra #scroll>*{max-width:560px}
 .hm-track{flex:1;height:4px;border-radius:99px;background:rgba(247,241,227,.22);overflow:hidden}
 .hm-track i{display:block;height:100%;background:#c49a5b;border-radius:99px}
 .hm-pct{font-size:12px;color:#d8c9a8;font-variant-numeric:tabular-nums}
-.hm-cta{width:100%;min-height:38px;border:0;border-radius:999px;padding:8px;background:linear-gradient(180deg,#8c2434,#6d1626);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 16px -8px rgba(122,30,43,.7)}
+.hm-cta{width:100%;min-height:var(--tap-min,44px);border:0;border-radius:999px;padding:8px;background:linear-gradient(180deg,#8c2434,#6d1626);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 16px -8px rgba(122,30,43,.7)}
 .hm-cta:active{transform:scale(.985)}
 .hm-sec{margin-top:6px}
 .hm-sec h2{font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.05;margin:0;font-weight:700}

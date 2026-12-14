@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "test:time-rush": "node --test tests/rpg.test.mjs tests/rpg-fase2.test.mjs tests/rpg-fase3.test.mjs tests/rpg-fase4.test.mjs tests/rpg-fase5a.test.mjs tests/rpg-fase5b.test.mjs tests/pvp-*.test.mjs tests/time-rush*.test.mjs"
   },
   "engines": {
     "node": ">=22.13"
