@@ -169,4 +169,26 @@
     if (e.target.closest && e.target.closest('.guardar')) setTimeout(pintaContador, 60);
   });
   pintaContador();
+
+  /* Pasada de diseno 06 (2026-12-14): barra de progreso de frases
+     escuchadas. Ves cuantas de las 7 ya oiste y la barra se llena
+     en dorado; al completar, aviso de leccion terminada. */
+  var tarjetas = document.querySelector('.tarjetas');
+  if (tarjetas) {
+    var total = tarjetas.querySelectorAll('.frase').length, oidas = {};
+    var barra = document.createElement('div');
+    barra.className = 'progreso-escucha';
+    barra.innerHTML = '<span>Escuchadas 0 de ' + total + '</span><i><b></b></i>';
+    tarjetas.parentNode.insertBefore(barra, tarjetas);
+    tarjetas.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.escuchar');
+      if (!b) return;
+      oidas[b.getAttribute('data-frase')] = 1;
+      var n = Object.keys(oidas).length;
+      barra.querySelector('span').textContent =
+        n === total ? 'Leccion escuchada completa' : 'Escuchadas ' + n + ' de ' + total;
+      barra.querySelector('b').style.width = Math.round(n * 100 / total) + '%';
+      if (n === total) avisa('Ya escuchaste las ' + total + ' frases');
+    });
+  }
 })();
