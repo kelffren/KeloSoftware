@@ -1,0 +1,33 @@
+{
+  "task": "20261214-kelo-ui-pro-pasada-2-acceso-academy-r5k2",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "agent/kelo-ui-pro/pasada-2",
+  "base": "0c3d012608d7f5915c9b0b9555d441253c222518",
+  "summary": "Pasada 2: (a) acceso al OS <768px: chips flotantes al flujo para no encimar foto/logo; (b) Academy: la tarjeta oscura 'Inglés para Ganar Más' deja de pisar la banda 'Tu clase'. Usa tokens de #423. Sin tocar barra inferior ni layouts >=768px.",
+  "paths": [
+    "site/login-fog.css",
+    "site/academy/home-muestra.css",
+    "docs/agent-ledger/entries/20261214-kelo-ui-pro-pasada-2-acceso-academy-r5k2/"
+  ],
+  "changes": [
+    "login-fog.css: bloque @media(max-width:767px) que pasa los chips de position:absolute a una cuadrícula de 2 columnas bajo la burbuja (foto, burbuja, chips), espaciado 4/8 con tokens; reduced-motion explícito",
+    "academy/home-muestra.css: .hm-card sin margen negativo (margin 12px 8px 0), padding 12/16/16, CTA min-height 44px (--tap-min), hero margin-top 8px"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "verify_p2.py (Playwright) 390/768/1440: solapes foto/burbuja/chips/logo y hero/tarjeta, scrollWidth",
+      "result": "PASS",
+      "evidence": "390: 0 solapes en acceso; Academy solape 0px en los 3 anchos, sin scroll horizontal; >=768 acceso sin cambios (fuera de alcance)"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar en GitHub Pages tras el deploy",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T07:04:03Z",
+  "previous": "d098b53430d631cb7a88c32a0d22201bfa79bb4cb49ab92ffccd109ba98f40da"
+}
