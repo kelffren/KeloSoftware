@@ -348,6 +348,16 @@
    "url": "https://muse.ai/files/1271298526072844/2133753487344105/0m97kzobjfkzol5sq9be9nma/ingles-que-paga-modulo-11-grua-v1.mp4",
    "sha256": "51b5069dd4d27b5891060c3f34bf11b328c9c74a45c8902e01b473e4d32950a1",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod12-paquete-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 12: paquete perdido, di esto y recuperas tu dinero",
+   "titulo": "INGLÉS QUE PAGA 12: paquete perdido, di esto y recuperas tu dinero",
+   "fecha": "2026-12-14T22:46:35-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1102562049535510/59dtou2ead8aupcywf5jz321/ingles-que-paga-modulo-12-paquete-v1.mp4",
+   "sha256": "82fd743e39e4c3b6e0f4a3d3f7fab0281964e1f868f766696e34732ccd8a312f",
+   "modo": "bolsa"
   }
  ]
 }
