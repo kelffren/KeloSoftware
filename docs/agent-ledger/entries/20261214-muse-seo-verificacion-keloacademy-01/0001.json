@@ -1,0 +1,21 @@
+{
+  "agent": "Muse",
+  "base": "d66f46048321b741ba5923fa95818b3ab0bc7e27",
+  "branch": "agent/muse/seo-verificacion-keloacademy-20261214",
+  "blockers": [],
+  "changes": [
+    "etiqueta google-site-verification nueva de keloacademy.com junto a la antigua en site/index.html",
+    "etiqueta antigua conservada"
+  ],
+  "model": "Muse Wonder",
+  "next": "Merge con autorizacion permanente SEO; verificar en vivo ambas etiquetas; verificar propiedad en Search Console.",
+  "paths": [
+    "site/index.html"
+  ],
+  "summary": "Verificacion Search Console dominio nuevo keloacademy.com: meta etiqueta anadida en head de la principal.",
+  "task": "verificacion-google-keloacademy orden fundador 2026-12-14",
+  "tests": [
+    "principal servida es site/index.html en keloacademy.com y github.io",
+    "etiqueta antigua presente antes del cambio"
+  ]
+}
