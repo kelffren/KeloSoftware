@@ -322,3 +322,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
   transition:opacity .25s ease,transform .25s ease}
 .lectura-chip.muestra{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.lectura-chip{transition:none}}
+
+/* Ecosistema KELO + CTA dentro de la lectura (2026-12-14) */
+.cta-inline{background:#fdf6e3;border:1px solid #e5cf8f;border-left:5px solid #c9a227;border-radius:14px;padding:14px 16px;margin:22px 0;line-height:1.55}
+.cta-inline a{font-weight:800}
+.ecosistema{margin:38px 0 8px}
+.eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.eco-card{display:block;background:#fff;border:1px solid #e7e0cf;border-radius:14px;padding:13px 15px;text-decoration:none;color:inherit;transition:transform .15s ease,border-color .15s ease}
+.eco-card:hover{transform:translateY(-2px);border-color:#c9a227}
+.eco-card b{display:block;margin-bottom:3px}
+.eco-card span{font-size:.92em;opacity:.82;line-height:1.4}
+@media (prefers-reduced-motion:reduce){.eco-card{transition:none}.eco-card:hover{transform:none}}

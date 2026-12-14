@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261214-ecosistema",
+  "agent": "muse",
+  "branch": "seo/ecosistema-interconectado",
+  "seq": 1,
+  "time": "2026-12-14T12:50:00-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Ecosistema interconectado: bloque canales + CTA dentro de la lectura en todas las paginas /aprende/",
+  "changes": [],
+  "tests": [],
+  "next": "Verificar en vivo hub+leccion; IndexNow"
+}
