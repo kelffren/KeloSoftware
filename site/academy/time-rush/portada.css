@@ -187,3 +187,8 @@ body.portada-on .tr-best b { color: #171208; font-variant-numeric: tabular-nums;
 .tr-intro #start img { width: 23px; height: 23px; object-fit: contain; }
 .tr-intro #start i { width: 1.5px; height: 30px; background: rgba(42, 14, 0, .35); }
 body.mode-dark .tr-intro #start img { filter: brightness(0) opacity(.72); }
+
+/* Pie legal (lote-1): una línea discreta bajo el progreso, sin añadir scroll. */
+.portada-legal { margin: 2px 0 0; text-align: center; font-size: 11.5px; line-height: 1; color: #7a6f60; }
+.portada-legal a { color: inherit; text-decoration: underline; display: inline-block; padding: 7px 5px; }
+.tr-legal a { color: inherit; text-decoration: underline; }

@@ -1,0 +1,30 @@
+# KELO Time Rush · CI (TEMPLATE: copiar a .github/workflows/time-rush-checks.yml)
+# No se pudo publicar en .github/workflows desde el PR: el token de gh del agente no tiene el scope «workflow».
+# El dueño (o un agente con ese permiso) debe añadir este archivo a mano. Ver docs/KELO-TIME-RUSH-CI.md.
+name: Time Rush checks
+on:
+  pull_request:
+    paths:
+      - 'site/academy/time-rush/**'
+      - 'site/academy/legal/**'
+      - 'site/rpg/**'
+      - 'src/rpg/**'
+      - 'src/pvp/**'
+      - 'tests/rpg*.test.mjs'
+      - 'tests/pvp-*.test.mjs'
+      - 'tests/time-rush*.test.mjs'
+      - 'package.json'
+      - '.github/workflows/time-rush-checks.yml'
+permissions:
+  contents: read
+jobs:
+  time-rush:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Sin dependencias: los tests usan solo node:test.
+      - run: npm run test:time-rush

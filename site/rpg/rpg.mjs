@@ -13,13 +13,12 @@ import { screenMercado } from './market.mjs?v=visual20';
 import { screenClan, screenCorona, screenTops } from './society.mjs?v=visual20';
 import { screenMundo } from './world.mjs?v=visual20';
 import { icon, chestSVG, skylineSVG } from './icons.mjs?v=visual20';
+import { resolveApiBase } from '../academy/time-rush/api-base.mjs?v=lote1';
 window.__keloIcons={icon,chestSVG,skylineSVG};
 
-const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
+// Base de la API con lista blanca (?rpgapi= solo acepta Render, keloacademy.com o localhost).
+const API = resolveApiBase(location.search, 'rpgapi');
 const params = new URLSearchParams(location.search);
-const override = params.get('rpgapi');
-const API = override && (/^https:\/\//.test(override) || /^http:\/\/localhost(:\d+)?$/.test(override))
-  ? override.replace(/\/$/, '') : DEFAULT_API;
 const TOKEN_KEY = 'kelo-rpg-token';
 const screen = document.getElementById('screen');
 const tabsEl = document.getElementById('tabs');
@@ -550,6 +549,7 @@ function screenCrear() {
       <button type="button" class="kr-cta" data-action="create">Crear mi personaje</button>
       <p class="kr-login">¿Ya tienes cuenta?
         <button type="button" data-action="registro-info" data-info="login">Inicia sesión</button></p>
+      <p class="kr-legal">Al crear tu personaje aceptas los <a href="../academy/legal/terminos.html">Términos</a> y la <a href="../academy/legal/privacidad.html">Privacidad</a> · <a href="../academy/legal/creditos.html">Créditos</a></p>
     </div>
   </section>`;
 }
