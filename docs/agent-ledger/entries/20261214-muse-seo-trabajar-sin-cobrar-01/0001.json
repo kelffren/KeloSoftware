@@ -1,0 +1,29 @@
+{
+  "agent": "Muse",
+  "base": "87148f39df32985c97e2537d12d41cf864bb2270",
+  "branch": "agent/muse/seo-trabajar-sin-cobrar-diseno05-20261214",
+  "blockers": [],
+  "changes": [
+    "1 pagina-leccion nueva: trabajar sin cobrar off the clock",
+    "hub/blog/sitemap 43/llms enlazados",
+    "diseno pasada 05 contador de guardadas css/js"
+  ],
+  "model": "Muse Wonder",
+  "next": "Merge con autorizacion permanente SEO; verificar en vivo; IndexNow/Bing.",
+  "paths": [
+    "site/aprende/que-decir-en-ingles-si-te-hacen-trabajar-sin-cobrar/index.html",
+    "site/aprende/index.html",
+    "site/aprende/blog/index.html",
+    "site/sitemap.xml",
+    "site/llms.txt",
+    "site/aprende/aprende.css",
+    "site/aprende/aprende.js"
+  ],
+  "summary": "Cola larga laboral: que decir si te hacen trabajar sin cobrar (off the clock), dato FLSA dol.gov + pasada de diseno 05 contador/repaso de frases guardadas.",
+  "task": "seo-mejora-cada-3h 2026-12-14 00:29 ET",
+  "tests": [
+    "JSON-LD parseado OK",
+    "7 tarjetas/7 burbujas/4 FAQ",
+    "sitemap 43 URLs"
+  ]
+}
