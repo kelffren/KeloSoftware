@@ -3,12 +3,12 @@
 import {el,button as btn,icon} from './ui.mjs';
 import {courseProgress} from './engine.mjs';
 import {coursePercent} from './learning-tools.mjs';
-import {ganarMasCard} from './ganar-mas-ui.mjs';
 import {COURSE} from '../lingo/content.mjs';
 import {lessonStates,loadState} from '../lingo/engine.mjs';
 import {lingoContinue,chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
 import {readPlan,currentDay,routeStreak,DAYS} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {courseProgress as englishProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
+import {suggest} from './flow.mjs';
 
 const SVG='http://www.w3.org/2000/svg';
 /** Sliders icon (own drawing, 3 lines with knobs) for the filter button. */
@@ -114,7 +114,20 @@ function hmSection(title,sub,rows){
   return sec;
 }
 
-export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMine,onTok,onLingo,onWords}){
+/* «Tu ruta»: dónde lo dejó y lo que sigue, para pasar de un curso a otro sin volver al inicio (flow.mjs). */
+function flowRows(storage,goCourse,percent){
+  let s;try{s=suggest(storage,{overrides:{ganar:{percent}}})}catch{return []}
+  const row=(c,tag,info)=>{
+    const sub=tag+(info?.detail?' · '+info.detail:' · '+c.sub);
+    return c.view||c.id==='ganar'?hmRow({title:c.title,sub,ico:c.ico,onClick:()=>goCourse(c)}):hmRow({title:c.title,sub,ico:c.ico,href:c.href});
+  };
+  const rows=[],ids=new Set();
+  if(s.resume&&s.resume.id!=='ganar'){rows.push(row(s.resume,'Sigue aquí',s.resumeInfo));ids.add(s.resume.id)}
+  if(s.next&&s.next.id!==s.resume?.id&&s.next.id!=='ganar'){rows.push(row(s.next,s.resume?'Siguiente':'Para empezar',s.nextInfo));ids.add(s.next.id)}
+  rows.ids=ids;return rows;
+}
+
+export function discoverScreen(box,{state,storage,goCourse,openGanarMas,onCourses,onLibrary,onMine,onTok,onLingo,onWords}){
   document.body.classList.add('ac-home-muestra');
   const menuBtn=document.querySelector('.hm-menu-btn');
   if(menuBtn&&!menuBtn.dataset.wired){menuBtn.dataset.wired='1';menuBtn.addEventListener('click',()=>document.querySelector('#me')?.click())}
@@ -147,13 +160,15 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMin
   card.append(el('span','INGLÉS','hm-seal'),el('h2','Inglés para Ganar Más'),
     el('p','22 lecciones · 7 módulos · 30 días','hm-meta'),prog,cta);
   page.append(card);
+  const ruta=storage&&goCourse?flowRows(storage,goCourse,progress.percent):[];
+  if(ruta.length)page.append(hmSection('Tu ruta','Sigue donde lo dejaste y pasa al siguiente curso.',ruta));
   let resume;
   try{resume=lingoContinue(loadState(localStorage),COURSE,{lessonStates})}catch{/* almacenamiento privado */}
   const practice=[
-    onTok&&hmRow({title:'Frases en video',sub:'Cinco clases cortas',ico:'play',onClick:onTok}),
-    onLingo&&hmRow({title:'Repaso oral',sub:resume?resume.subtitle+' · '+resume.percent+'%':'El camino de hoy, en voz',ico:'mic',onClick:onLingo}),
-    onWords&&hmRow({title:'Palabras',sub:wordRushLine(),ico:'list',onClick:onWords}),
-    hmRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',ico:'book',href:'./ciudadania/'}),
+    onTok&&!ruta.ids?.has('tiktok')&&hmRow({title:'Frases en video',sub:'Cinco clases cortas',ico:'play',onClick:onTok}),
+    onLingo&&!ruta.ids?.has('lingo')&&hmRow({title:'Repaso oral',sub:resume?resume.subtitle+' · '+resume.percent+'%':'El camino de hoy, en voz',ico:'mic',onClick:onLingo}),
+    onWords&&!ruta.ids?.has('wordrush')&&hmRow({title:'Palabras',sub:wordRushLine(),ico:'list',onClick:onWords}),
+    !ruta.ids?.has('ciudadania')&&hmRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',ico:'book',href:'./ciudadania/'}),
   ].filter(Boolean);
   page.append(hmSection('Práctica','Para fijar lo que viste en clase.',practice));
   page.append(hmSection('La escuela','Cursos, los tuyos y la biblioteca.',[
@@ -204,19 +219,20 @@ export function coursesScreen(box,{courses,state,openCourse,openGanarMas}){
     el('p','22 lecciones · 7 módulos · 30 días','cp-meta'),
     el('p','Día '+day+' de 30'+(next?' · Lección siguiente: '+next.title:''),'cp-meta'),prog,cta);
   page.append(card);
-  const soonRow=({title,sub,ico,href})=>{
+  const soonRow=({title,sub,ico,href,tag='MUY PRONTO'})=>{
     const row=href?el('a',undefined,'cp-row'):el('div',undefined,'cp-row');
     if(href)row.href=href;
     const disc=el('span',undefined,'cp-ico');disc.append(hmIcon(ico));
     const copy=el('span',undefined,'cp-copy');copy.append(el('strong',title),el('span',sub));
-    row.append(el('span','MUY PRONTO','cp-soon'),disc,copy);
+    row.append(el('span',tag,'cp-soon'),disc,copy);
     return row;
   };
   const sec=el('section',undefined,'cp-sec');
-  sec.append(el('h2','Muy pronto'),el('p','Próximamente. Estos cursos se habilitarán pronto.'));
+  sec.append(el('h2','Más cursos'),el('p','Los que ya puedes abrir y los que vienen en camino.'));
   const rows=el('div',undefined,'cp-rows');
   rows.append(
-    soonRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',ico:'play',href:'./ciudadania/'}),
+    soonRow({title:'Ciudadanía',sub:'128 preguntas, una cada vez',ico:'book',href:'./ciudadania/',tag:'DISPONIBLE'}),
+    soonRow({title:'KELO Call',sub:'Practica una llamada real, en prueba',ico:'mic',href:'./conversation/?from=academy',tag:'DISPONIBLE'}),
     soonRow({title:'Nuevos cursos en camino',sub:'La academia crecerá curso a curso',ico:'spark'}),
   );
   sec.append(rows);page.append(sec);
