@@ -4,7 +4,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../icons/avatar-180.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <title>KELO Global Rooms</title>
-<link rel="stylesheet" href="./rooms.css?v=zoom-1">
+<link rel="stylesheet" href="./rooms.css?v=b1-1">
 <body class="is-lobby">
 <div id="app">
 
@@ -24,11 +24,14 @@
       <h1>KELO Global Rooms</h1>
       <p class="sub">Práctica de inglés en sala. Tu voz se traduce en tu dispositivo: sin APIs comerciales, coste de inferencia $0.</p>
       <label>Tu nombre<input id="nameInput" data-testid="name-input" autocomplete="nickname" maxlength="40" placeholder="Ej. Ana"></label>
-      <label>Sala<select id="roomSel" data-testid="room-select"></select></label>
+      <div class="lang-row"><label>Hablo<select id="lobbySpeak" data-testid="lobby-speak"><option value="es">Español</option><option value="en">English</option></select></label><label>Leo / oigo en<select id="lobbyListen" data-testid="lobby-listen"><option value="es">Español</option><option value="en">English</option></select></label></div>
+      <label class="check"><input type="checkbox" id="lobbyLive" data-testid="lobby-live" checked> Traducción en vivo (subtítulos traducidos)</label>
+      <label class="room-pick">Tema de la sala<select id="roomSel" data-testid="room-select"></select></label>
       <p id="lobbyMsg" class="hint" role="status" aria-live="polite">Pidiendo permiso de cámara y micrófono…</p>
-      <button type="button" id="joinCall" class="primary" data-testid="join-call">Unirse</button>
-      <button type="button" id="haveCode" class="link" data-testid="have-code">Tengo un código de invitación</button>
-      <p class="fine">Conexión directa entre dispositivos (WebRTC cifrado). TURN gratuito compartido: best-effort, sin garantía.</p>
+      <button type="button" id="joinCall" class="primary" data-testid="join-call">Nueva reunión</button>
+      <div class="code-row" id="codeRow"><input id="codeInput" data-testid="code-input" maxlength="7" placeholder="Código (ABC 234)" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Código de sala"><button type="button" id="joinCodeBtn" class="secondary" data-testid="join-code">Unirse</button></div>
+      <button type="button" id="haveCode" class="link" data-testid="have-code">Tengo un código largo (respaldo sin servidor)</button>
+      <p class="fine">Solo necesitas el enlace: sin cuenta y sin pegar códigos. Video cifrado entre dispositivos (WebRTC); si la red lo bloquea, pasa por un relay TURN.</p>
     </div>
   </div>
 </section>
@@ -38,10 +41,11 @@
   <header id="topbar">
     <div class="tb-left">
       <button type="button" id="secBtn" class="icon-btn" data-testid="security" aria-label="Información de seguridad" aria-expanded="false"></button>
-      <div class="tb-room"><strong id="roomName" data-testid="room-name">Sala</strong><span id="roomState" class="chip" data-testid="room-state">new</span></div>
+      <div class="tb-room"><strong id="roomName" data-testid="room-name">Sala</strong><span id="roomState" class="chip" data-testid="room-state">new</span><span id="codeChip" class="chip code" hidden>Código <b id="shortCode" data-testid="short-code">—</b></span></div>
     </div>
     <div class="tb-center"><span id="timer" data-testid="timer">00:00</span></div>
     <div class="tb-right">
+      <button type="button" id="copyShortLink" class="pill invite" data-testid="invite-btn" hidden>Invitar</button>
       <button type="button" id="viewBtn" class="pill" data-testid="view-toggle" aria-pressed="false"></button>
     </div>
     <div id="secPop" class="popover" role="dialog" hidden>
@@ -57,6 +61,7 @@
       <div id="strip"></div>
       <div id="reactions" aria-hidden="true"></div>
       <div id="captions" data-testid="captions" aria-live="polite"></div>
+      <div id="netBanner" class="net-banner" role="status" data-testid="net-banner" hidden><span id="netText">Reconectando…</span><button type="button" id="rejoinBtn" data-testid="rejoin-btn" hidden>Volver a entrar</button></div>
     </main>
 
     <aside id="side" hidden>
@@ -65,13 +70,18 @@
         <header><h2>Participantes (<span id="peopleCount">1</span>)</h2><button type="button" class="icon-btn" data-close aria-label="Cerrar panel" data-testid="close-panel"></button></header>
         <ul id="peopleList" class="people"></ul>
         <div class="invite">
-          <h3>Invitar y conectar</h3>
+          <h3>Invitar con un enlace</h3>
+          <p class="fine">Mándale este enlace a tu amigo por WhatsApp: lo abre, toca «Unirse» y ya están conectados. Hasta 6 personas.</p>
+          <input id="inviteLink" data-testid="invite-link" readonly aria-label="Enlace de la sala">
+          <div class="row2"><button id="inviteCopy" type="button" class="primary small" data-testid="invite-copy">Copiar enlace</button><button id="inviteWa" type="button" class="secondary" data-testid="invite-wa">Enviar por WhatsApp</button></div>
+          <details id="manualBox" class="manual"><summary>Respaldo sin servidor (código largo)</summary>
           <p class="fine">Conexión P2P real sin servidor: crea una invitación, pásala a tu pareja (WhatsApp, etc.) y pega aquí su respuesta. Voz natural = audio directo WebRTC. Voz traducida = tu dispositivo reconoce y traduce y envía el <b>texto</b>; el otro dispositivo lo lee en voz alta en local.</p>
           <button id="hostBtn" type="button" class="secondary" data-testid="host-btn">Crear invitación (anfitrión)</button>
           <textarea id="roomCode" rows="4" data-testid="room-code" placeholder="Aquí sale tu código, o pega aquí el código de tu pareja"></textarea>
           <div class="row2"><button id="copyInvite" type="button" class="secondary" data-testid="copy-invite">Copiar código</button><button id="copyLink" type="button" class="secondary" data-testid="copy-link">Copiar enlace</button></div>
           <button id="joinBtn" type="button" class="secondary" data-testid="join-btn">Unirme con este código (invitado) → genera respuesta</button>
           <button id="acceptBtn" type="button" class="secondary" data-testid="accept-btn">Aceptar respuesta de mi pareja (anfitrión)</button>
+          </details>
           <div id="roomLog" class="log" aria-live="polite"></div>
         </div>
         <details class="rooms-info"><summary>Salas del piloto</summary><ul id="rooms"></ul></details>
@@ -87,16 +97,20 @@
       <!-- Intérprete / idiomas -->
       <section class="panel" id="panel-interp" data-panel="interp" hidden>
         <header><h2>Intérprete</h2><button type="button" class="icon-btn" data-close aria-label="Cerrar panel"></button></header>
-        <div class="card"><div>Estado: <b id="state" data-testid="engine-state">Preparando motor</b></div><div>Dispositivo: <b id="tier">…</b></div><progress id="prog" value="0" max="100"></progress><small id="progTxt">Los modelos se descargan solo al pulsar el botón. El navegador puede borrar la caché si falta espacio.</small></div>
+        <div class="card live"><h3>Traducción en vivo</h3><p id="liveSupport" class="fine"></p><button id="liveBtn" type="button" class="interp-btn" data-testid="live-btn" aria-pressed="false">💬 Activar mis subtítulos traducidos</button><div>Estado: <b id="liveState" data-testid="live-state">Apagado</b></div><label class="check"><input type="checkbox" id="liveTts" data-testid="live-tts"> Oír la traducción en voz alta</label><p class="fine">Tu voz se reconoce en tu teléfono y viaja como texto; cada persona la ve traducida a su idioma («Leo / oigo en»).</p></div>
         <div class="card fields">
           <label>Modo: <select id="mode" data-testid="mode-select"><option value="translated">VOZ TRADUCIDA</option><option value="natural">VOZ NATURAL</option></select></label>
-          <label>Escucho en: <select id="listen" data-testid="listen-select"><option value="en">Inglés</option><option value="es">Español</option></select></label>
+          <label>Leo / oigo en: <select id="listen" data-testid="listen-select"><option value="en">Inglés</option><option value="es">Español</option></select></label>
           <label>Hablo en: <select id="speak" data-testid="speak-select"><option value="es">Español</option><option value="en">Inglés</option></select></label>
         </div>
+        <details class="card adv"><summary>Intérprete local avanzado (Whisper en el dispositivo, descarga ~178 MB)</summary>
+        <div class="card"><div>Estado: <b id="state" data-testid="engine-state">Preparando motor</b></div><div>Dispositivo: <b id="tier">…</b></div><progress id="prog" value="0" max="100"></progress><small id="progTxt">Los modelos se descargan solo al pulsar el botón. El navegador puede borrar la caché si falta espacio.</small></div>
+        
         <button id="interp" type="button" class="interp-btn" data-testid="interp-btn">🎙️ Intérprete — Hablar</button>
         <div class="card"><h3>Subtítulos</h3><div id="partial"><small>Parcial…</small></div><div id="final"></div><button id="save" type="button" class="secondary" disabled>Guardar mi frase para practicar</button>
           <label class="check"><input type="checkbox" id="capToggle" checked> Mostrar subtítulos sobre el video</label></div>
         <p class="fine">⚠️ La voz del sistema (speechSynthesis) suena en tu altavoz pero su audio NO puede capturarse para transmitirlo a otra persona. Transmitir voz sintetizada es Fase 3 y requiere motor ONNX (Sherpa/Kokoro) con PCM.</p>
+      </details>
       </section>
     </aside>
   </div>
@@ -134,5 +148,5 @@
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <audio id="remoteAudio" autoplay></audio>
 </div>
-<script type="module" src="./rooms-ui.mjs?v=zoom-1"></script>
+<script type="module" src="./rooms-ui.mjs?v=b1-1"></script>
 </body></html>

@@ -163,3 +163,23 @@ body.is-lobby #toast{bottom:24px}
 }
 @media (max-width:760px) and (orientation:landscape){#side{height:92%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- bloque 1: enlace único, código corto, banner de reconexión, traducción en vivo ---- */
+.lang-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lobby-form .check{display:flex;gap:8px;align-items:center;font-size:.92rem}
+.code-row{display:flex;gap:8px;margin-top:8px}.code-row[hidden]{display:none}
+.code-row input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.chip.code{margin-left:6px;background:rgba(34,197,94,.15);color:#bbf7d0}.chip.code b{letter-spacing:.08em}
+.pill.invite{background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700}
+.net-banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:10px;align-items:center;background:#b45309;color:#fff;padding:8px 14px;border-radius:999px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.net-banner[hidden]{display:none}.net-banner button{background:#fff;color:#7c2d12;border:0;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
+#inviteLink{width:100%;font-size:.85rem;margin:6px 0}
+details.manual,details.adv{margin-top:10px}details.manual summary,details.adv summary{cursor:pointer;font-size:.9rem;opacity:.85}
+.card.live{border:1px solid rgba(34,197,94,.4)}
+
+.tb-right{display:flex;gap:6px;align-items:center}.pill.invite[hidden]{display:none}
+.lobby-form label.check{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--text)}
+.lobby-form label.check input{width:20px;height:20px;margin:0;flex:none;display:inline-block;padding:0}
+.lang-row label{margin-bottom:10px}
+.code-row input{margin-top:0}
+@media (max-width:640px){.chip.code{display:none}}
