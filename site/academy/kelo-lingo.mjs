@@ -5,7 +5,7 @@ export function lingoScreen(box) {
   host.className = 'kl-embed';
   const frame = document.createElement('iframe');
   frame.className = 'knw-frame is-lingo';
-  frame.src = '../lingo/';
+  frame.src = '../lingo/?embed=1';
   frame.title = 'KeloLingo';
   host.append(frame);
   box.append(host);

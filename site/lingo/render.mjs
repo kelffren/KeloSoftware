@@ -140,6 +140,10 @@ export function homeHTML(state, course, now = new Date()) {
         <b>${icon('shop')} Tienda de gemas</b><span>Recarga corazones con tus gemas KELO</span>
       </button>
     </div>
+    <div class="kl-rpg-links">
+      <a class="kl-rpg-link kl-rpg-boss" href="../rpg/?tab=jefes">${icon('trophy')} Jefe de capítulo</a>
+      <a class="kl-rpg-link kl-rpg-mastery" href="../rpg/?tab=maestria">${icon('target')} RPG · Maestría</a>
+    </div>
     <p class="kl-note">Gratis y dentro de KELO. Tu progreso se guarda en este teléfono.</p>
   </section>`;
   return shell('home', state, body, now);
@@ -212,7 +216,7 @@ export function exerciseHTML(ex, ui = {}) {
       <input class="kl-input" data-role="write-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí en inglés" value="${esc(ui.typed || '')}" ${ui.reveal ? 'disabled' : ''}>${ui.reveal ? fonLine(ex) : ''}`;
   } else if (ex.type === 'ORDER') {
     const chosen = ui.order || [];
-    const remaining = ex.tokens.filter((t, i) => !chosen.includes(i));
+    const remaining = ex.tokens.map((t, i) => i).filter(i => !chosen.includes(i));
     body = `<h2 class="kl-ex-q">${esc(ex.question)}</h2>${listenBtn()}
       <div class="kl-order-answer" aria-label="Tu frase">${chosen.length ? chosen.map(i => `<button class="kl-token is-placed" data-action="unpick-token" data-token="${i}">${esc(ex.tokens[i])}</button>`).join('') : '<span class="kl-muted">Toca las palabras en orden…</span>'}</div>
       <div class="kl-order-pool">${remaining.map(i => `<button class="kl-token" data-action="pick-token" data-token="${i}">${esc(ex.tokens[i])}</button>`).join('')}</div>${ui.reveal ? fonLine(ex) : ''}`;

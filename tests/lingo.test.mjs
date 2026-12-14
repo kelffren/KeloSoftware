@@ -1,81 +1,76 @@
+// Pruebas del contrato v3 de KeloLingo (motor + currículo + migración). Reemplaza la suite del port antiguo
+// (COURSES / LEGACY_CHALLENGES ya no existen). Ejecutar: node --test tests/lingo.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as E from '../site/lingo/engine.mjs';
-import { COURSES, LEGACY_CHALLENGES } from '../site/lingo/content.mjs';
+import { COURSE, ALL_LESSONS, ALL_EXERCISES, MEMORY_ROUNDS, validateCourse, checkAnswer } from '../site/lingo/content.mjs';
 
 const mem = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), m }; };
-const english = COURSES.find(c => c.id === 'english');
-const first = E.lessonsOf(english)[0];
 
-test('seed courses are valid, real content, every challenge has one correct option', () => {
-  E.validateCourses(COURSES);
-  assert.ok(COURSES.length >= 3);
-  assert.ok(COURSES.flatMap(E.lessonsOf).length >= 12);
-  assert.throws(() => E.validateCourses([{ id: 'x', title: 'X', units: [{ id: 'u', title: 'U', lessons: [{ id: 'l', title: 'L', challenges: [{ id: 'c', type: 'SELECT', question: 'Q', options: [{ text: 'a', correct: true }, { text: 'b', correct: true }] }] }] }] }]), /exactamente una/);
+test('currículo v3: 6 unidades, 24 lecciones, 240 ejercicios resolubles y sin problemas de validación', () => {
+  assert.deepEqual(validateCourse(COURSE), []);
+  assert.equal(COURSE.units.length, 6);
+  assert.equal(ALL_LESSONS.length, 24);
+  assert.equal(ALL_EXERCISES.length, 240);
+  assert.equal(MEMORY_ROUNDS.length, 89);
+  assert.equal(new Set(ALL_EXERCISES.map(e => e.id)).size, 240, 'ids únicos');
 });
-test('path: first lesson current, rest locked; finishing a lesson unlocks the next', () => {
+
+test('la primera lección está activa y las demás bloqueadas; terminarla desbloquea la siguiente', () => {
   const s = E.freshState();
-  let p = E.coursePath(english, s);
-  assert.equal(p.units[0].lessons[0].state, 'current');
-  assert.equal(p.units[0].lessons[1].state, 'locked');
-  for (const ch of first.challenges) assert.ok(E.answerCorrect(s, ch, new Date(2026, 11, 5)).ok);
-  p = E.coursePath(english, s);
-  assert.equal(p.units[0].lessons[0].state, 'done');
-  assert.equal(p.units[0].lessons[1].state, 'current');
-  assert.equal(s.points, first.challenges.length * E.POINTS_PER_CHALLENGE);
+  let st = E.lessonStates(COURSE, s);
+  assert.equal(st[0].state, 'current');
+  assert.equal(st[1].state, 'locked');
+  const lesson = ALL_LESSONS[0];
+  E.completeLesson(s, lesson, { perfect: true, practice: false, now: new Date() });
+  st = E.lessonStates(COURSE, s);
+  assert.equal(st[0].state, 'done');
+  assert.equal(st[1].state, 'current');
 });
-test('hearts: wrong answers cost a heart, never below zero; zero hearts blocks new lessons but not practice', () => {
-  const s = E.freshState(), ch = first.challenges[0];
-  for (let i = 0; i < 5; i++) assert.ok(E.answerWrong(s, ch).ok);
-  assert.equal(s.hearts, 0);
-  assert.equal(E.answerWrong(s, ch).error, 'hearts');
-  assert.equal(E.answerCorrect(s, ch).error, 'hearts');
-  assert.equal(E.canStart(first, s), false);
-  s.pro = true; assert.equal(E.canStart(first, s), true); assert.equal(E.answerWrong(s, ch).error, 'pro');
-});
-test('practice: no heart loss on a wrong answer, +1 heart and +10 XP on a correct one', () => {
-  const s = E.freshState(), ch = first.challenges[0];
-  E.answerCorrect(s, ch); s.hearts = 3;
-  assert.equal(E.answerWrong(s, ch).error, 'practice'); assert.equal(s.hearts, 3);
-  const r = E.answerCorrect(s, ch); assert.ok(r.practice); assert.equal(s.hearts, 4); assert.equal(s.points, 20);
-});
-test('shop refill costs 10 XP and requires missing hearts', () => {
+
+test('fallar quita un corazón fuera de práctica y manda el ejercicio a repaso', () => {
   const s = E.freshState();
-  assert.equal(E.refillHearts(s).error, 'full');
-  s.hearts = 1; assert.equal(E.refillHearts(s).error, 'points');
-  s.points = 15; assert.ok(E.refillHearts(s).ok); assert.equal(s.hearts, 5); assert.equal(s.points, 5);
+  const ex = ALL_EXERCISES[0];
+  const r = E.recordAnswer(s, ex, false, { practice: false, now: new Date() });
+  assert.ok(r.heartLost);
+  assert.equal(s.hearts, E.MAX_HEARTS - 1);
+  assert.ok(s.errors[ex.id]);
+  const p = E.recordAnswer(s, ex, false, { practice: true, now: new Date() });
+  assert.ok(!p.heartLost, 'en práctica no se pierden corazones');
 });
-test('quests and leaderboard use only real data', () => {
-  const s = E.freshState(); s.points = 60;
-  assert.deepEqual(E.questProgress(s).map(q => q.done), [true, true, false, false, false, false]);
-  const board = E.leaderboard(s);
-  assert.equal(board.length, 1); assert.equal(board[0].me, true); assert.equal(board[0].xp, 60);
-  assert.equal(E.leaderboard(s, { others: [{ name: '', xp: 9 }, { xp: 1 }] }).length, 1);
+
+test('XP: +10 la primera vez y +2 al repetir', () => {
+  const s = E.freshState(); const ex = ALL_EXERCISES[1];
+  assert.equal(E.recordAnswer(s, ex, true, { now: new Date() }).xpGained, E.XP_PER_EXERCISE);
+  assert.equal(E.recordAnswer(s, ex, true, { now: new Date() }).xpGained, E.XP_REPEAT);
 });
-test('streak counts consecutive days', () => {
-  const s = E.freshState();
-  E.markDay(s, new Date(2026, 11, 4)); E.markDay(s, new Date(2026, 11, 5)); E.markDay(s, new Date(2026, 11, 5));
-  assert.equal(s.streak, 2);
-  E.markDay(s, new Date(2026, 11, 9)); assert.equal(s.streak, 1);
-});
-test('state persists and v1 KeloLingo progress migrates into the phonetics course', () => {
-  const store = mem({ 'kelo-lingo-v1': JSON.stringify({ done: [0, 2], xp: 20, hearts: 3, streak: 4, lastDay: '2026-12-5' }) });
-  const s = E.loadState(store, LEGACY_CHALLENGES);
-  assert.equal(s.completed['ph-1'], true); assert.equal(s.completed['ph-3'], true);
-  assert.equal(s.points, 20); assert.equal(s.hearts, 3); assert.equal(s.streak, 4); assert.equal(s.activeCourse, 'phonetics');
+
+test('persistencia y migración: guarda, recarga y rescata XP/corazones de kelo-lingo-v2 sin lanzar con basura', () => {
+  const store = mem();
+  const s = E.freshState(); s.xp = 40; s.gems = 33;
   assert.ok(E.saveState(store, s));
-  assert.equal(E.loadState(store, LEGACY_CHALLENGES).points, 20);
-  const junk = E.loadState(mem({ 'kelo-lingo-v2': JSON.stringify({ v: 2, hearts: 99, points: -4 }) }));
-  assert.equal(junk.hearts, 5); assert.equal(junk.points, 0);
+  const back = E.loadState(store);
+  assert.equal(back.xp, 40); assert.equal(back.gems, 33);
+  const old = E.loadState(mem({ 'kelo-lingo-v2': JSON.stringify({ v: 2, points: 20, hearts: 3, streak: 4 }) }));
+  assert.equal(old.hearts, 3);
+  const junk = E.loadState(mem({ 'kelolingo-v3': '{no json' }));
+  assert.equal(junk.hearts, E.MAX_HEARTS);
+  const bad = E.loadState(mem({ 'kelolingo-v3': JSON.stringify({ v: 3, hearts: 99, xp: -4 }) }));
+  assert.equal(bad.hearts, E.MAX_HEARTS); assert.equal(bad.xp, 0);
 });
-test('atribución, sin pagos y sin audio de licencia desconocida', () => {
-  const notice = readFileSync(new URL('../site/lingo/NOTICE.md', import.meta.url), 'utf8');
-  assert.match(notice, /d55da9588f92f08b3c704bd7efbf0bf131c0e5ca/);
+
+test('checkAnswer valida todos los tipos con su respuesta correcta', () => {
+  for (const ex of ALL_EXERCISES) {
+    if (ex.options) assert.ok(checkAnswer(ex, ex.options.findIndex(o => o.correct)), ex.id);
+    else if (ex.type === 'TRUE_FALSE') assert.ok(checkAnswer(ex, ex.answer), ex.id);
+    else if (ex.type === 'LISTEN_WRITE' || ex.type === 'TRANSLATE_WRITE') assert.ok(checkAnswer(ex, ex.answer), ex.id);
+    else if (ex.type === 'MATCH') assert.ok(checkAnswer(ex, ex.pairs.map(p => p.es)), ex.id);
+  }
+});
+
+test('atribución MIT conservada y sin pagos en KeloLingo', () => {
   assert.match(readFileSync(new URL('../site/lingo/LICENSE-DUOLINGO-CLONE-MIT.txt', import.meta.url), 'utf8'), /MIT License/);
-  const main = readFileSync(new URL('../site/lingo/main.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(main, /stripe|checkout|card number/i);
-  assert.match(main, /unlockAudio/);
-  assert.match(readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8'), /./);
-  assert.match(readFileSync(new URL('../site/kelo-phone.js', import.meta.url), 'utf8'), /register\('lingo','KeloLingo'/);
+  const src = ['main.mjs', 'render.mjs', 'engine.mjs'].map(f => readFileSync(new URL('../site/lingo/' + f, import.meta.url), 'utf8')).join('\n');
+  assert.doesNotMatch(src, /stripe|paypal|checkout\.session/i);
 });

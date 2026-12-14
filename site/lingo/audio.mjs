@@ -10,6 +10,35 @@
 let manifestPromise = null;
 let manifestMap = null;
 
+const slugOf = text => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const normPhrase = text => String(text || '').toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
+
+/**
+ * Interpreta el manifiesto de la KELO Audio Library (puro, sin red).
+ * Formato real: { words: { <slug>: { phrase, audio: { en:{path}, enSlow:{path}, enPhrase:{path} } } } }.
+ * También acepta el formato antiguo en lista. Devuelve { words: Map(slug→archivo), phrases: Map(frase normalizada→archivo) }.
+ */
+export function parseManifest(data) {
+  const words = new Map(), phrases = new Map();
+  const src = Array.isArray(data) ? data : (data?.words ?? data?.entries ?? {});
+  const entries = Array.isArray(src) ? src.map(e => [e.slug || e.word || e.id, e]) : Object.entries(src || {});
+  for (const [key, e] of entries) {
+    if (!e || typeof e !== 'object') continue;
+    const slug = slugOf(key);
+    const en = e.audio?.en?.path || e.en?.natural || e.enNatural || (typeof e.audio === 'string' ? e.audio : null) || e.file || e.path;
+    if (slug && en) words.set(slug, en);
+    const ph = e.audio?.enPhrase?.path;
+    if (ph && e.phrase) phrases.set(normPhrase(e.phrase), ph);
+  }
+  return { words, phrases };
+}
+
+/** Busca el archivo de un texto: frase exacta del manifiesto o palabra/expresión por slug. */
+export function lookupAudio(parsed, text) {
+  if (!parsed) return null;
+  return parsed.phrases.get(normPhrase(text)) || parsed.words.get(slugOf(text)) || null;
+}
+
 /** Carga perezosa del manifiesto de la KELO Audio Library. Nunca lanza. */
 function loadManifest(win) {
   if (manifestPromise) return manifestPromise;
@@ -18,15 +47,9 @@ function loadManifest(win) {
       const res = await win.fetch(new URL('../kelo-audio/manifest.json', import.meta.url));
       if (!res.ok) return null;
       const data = await res.json();
-      const map = new Map();
-      const list = Array.isArray(data) ? data : (data.entries || data.words || []);
-      for (const e of list) {
-        const slug = String(e.slug || e.word || e.id || '').toLowerCase();
-        const file = e.en?.natural || e.enNatural || e.audio || e.file || e.path;
-        if (slug && file) map.set(slug, file);
-      }
-      manifestMap = map;
-      return map;
+      const parsed = parseManifest(data);
+      manifestMap = parsed;
+      return parsed;
     } catch { return null; }
   })();
   return manifestPromise;
@@ -63,10 +86,10 @@ let currentAudio = null;
  */
 export async function speak(win, text, { lang = 'en-US', rate = 0.95, onUnavailable } = {}) {
   if (!win || !text) return false;
-  // 1) Archivo real de la KELO Audio Library (solo palabras sueltas en inglés).
-  if (lang.startsWith('en') && !String(text).includes(' ')) {
-    const map = await loadManifest(win);
-    const file = map?.get(slugify(text));
+  // 1) Archivo real de la KELO Audio Library (palabras y frases en inglés que existan en el manifiesto).
+  if (lang.startsWith('en')) {
+    const parsed = await loadManifest(win);
+    const file = lookupAudio(parsed, text);
     if (file) {
       try {
         currentAudio?.pause?.();

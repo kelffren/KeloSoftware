@@ -435,3 +435,14 @@ button,input{touch-action:manipulation}
   .kl-confetti{display:none}
   .kl-node.is-current::after,.kl-node-bubble,.kl-bar span::after,.kl-confetti i,.kl-heart.is-lost{animation:none}
 }
+
+/* ===== P0 fiabilidad: enlaces RPG en flujo, aviso del Árbol sobre el pie y barra arriba dentro de Academy ===== */
+:root{--kelo-toast-bottom:calc(104px + env(safe-area-inset-bottom))}
+.kl-rpg-links{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.kl-rpg-link{flex:1 1 150px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 14px;border-radius:16px;color:#fff;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 4px 12px rgba(38,61,48,.18)}
+.kl-rpg-link .kl-icon{width:20px;height:20px}
+.kl-rpg-boss{background:linear-gradient(90deg,#e08a1e,#e02f4e)}
+.kl-rpg-mastery{background:linear-gradient(90deg,#9b4de0,#e02f4e)}
+.kl-embedded .kl-top{order:0}
+.kl-embedded .kl-nav{order:1;margin:6px 12px 2px}
+.kl-embedded .kl-main{order:2}
