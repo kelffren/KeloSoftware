@@ -1,0 +1,28 @@
+{
+  "task": "20261213-grok-global-rooms-zoom-t52u",
+  "agent": "Grok Bot",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "agent/grok/global-rooms-zoom",
+  "base": "1789b4304d61f0280641516d92d04a47ce15fcca",
+  "summary": "Rediseñar la sala de KELO Global Rooms (site/academy/rooms) con interfaz tipo Zoom: lobby con preview, galería/hablante, barra inferior con etiquetas, paneles Participantes/Chat/Intérprete, subtítulos, móvil primero; conservando intérprete, motor local-voice, DataChannel y piloto",
+  "paths": [
+    "site/academy/rooms/index.html",
+    "site/academy/rooms/rooms-ui.mjs",
+    "site/academy/rooms/rooms.css",
+    "tests/global-rooms-zoom.test.mjs",
+    "docs/blueprints/KELO-GLOBAL-ROOMS.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261213-grok-global-rooms-zoom-t52u/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar la UI, probar en Chromium con camara falsa y abrir PR",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T04:33:36.630Z",
+  "previous": null
+}

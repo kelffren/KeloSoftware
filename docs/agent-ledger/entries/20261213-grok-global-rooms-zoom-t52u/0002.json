@@ -1,0 +1,49 @@
+{
+  "task": "20261213-grok-global-rooms-zoom-t52u",
+  "agent": "Grok Bot",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "agent/grok/global-rooms-zoom",
+  "base": "1789b4304d61f0280641516d92d04a47ce15fcca",
+  "summary": "Rediseñar la sala de KELO Global Rooms (site/academy/rooms) con interfaz tipo Zoom: lobby con preview, galería/hablante, barra inferior con etiquetas, paneles Participantes/Chat/Intérprete, subtítulos, móvil primero; conservando intérprete, motor local-voice, DataChannel y piloto",
+  "paths": [
+    "site/academy/rooms/index.html",
+    "site/academy/rooms/rooms-ui.mjs",
+    "site/academy/rooms/rooms.css",
+    "site/academy/rooms/rooms-layout.mjs",
+    "tests/global-rooms-zoom.test.mjs",
+    "docs/blueprints/KELO-GLOBAL-ROOMS.md",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261213-grok-global-rooms-zoom-t52u/"
+  ],
+  "changes": [
+    "site/academy/rooms: sala rehecha con interfaz de videollamada (lobby con preview, galería/hablante, barra inferior con etiquetas, paneles Participantes/Chat/Intérprete, subtítulos, reacciones, compartir pantalla, selector de dispositivos, móvil primero) sobre el mismo WebRTCRoomTransport, motor local-voice (carga perezosa), DataChannel kelo-interventions y piloto",
+    "rooms-layout.mjs: lógica pura (cuadrícula, iniciales, duración, hablante activo, validación de mensajes chat/state/react)",
+    "tests/global-rooms-zoom.test.mjs: 8 pruebas de lógica y contrato de IDs",
+    "docs: blueprint Global Rooms y memoria operativa"
+  ],
+  "undone": [
+    "El laboratorio de tarjetas de la página de salas queda sustituido por la nueva pantalla; se conservan todos sus IDs y su lógica"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/global-rooms-zoom.test.mjs tests/local-voice.test.mjs tests/local-voice-phase2.test.mjs tests/meet-interpreter.test.mjs",
+      "result": "PASS",
+      "evidence": "0 fallos; global-rooms-zoom 8/8. meet-join y meet-layout fallan también en main limpio (preexistente, ajeno a este cambio)"
+    },
+    {
+      "command": "python3 e2e.py (Chromium con cámara/micro falsos, 1440x900 y 390x844, 2 pestañas con RTCPeerConnection simulado por BroadcastChannel)",
+      "result": "PASS",
+      "evidence": "20/20 comprobaciones por viewport: lobby, galería, hablante, silenciar, video, paneles, chat, intérprete, subtítulos, reacciones, dispositivos, compartir, salir. WebRTC real no probado: la política de Chrome del box bloquea UDP"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261213-grok-global-rooms-zoom-t52u/0001"
+  ],
+  "next": "PR, CI, merge a main y verificación en la URL live de GitHub Pages con cache-bust; sin llamada real entre dos dispositivos físicos",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T04:44:29.568Z",
+  "previous": "ecca8233ea894225fa357322d714b8c9eb5aa1d7f376a6bb03076d763bb9730f"
+}
