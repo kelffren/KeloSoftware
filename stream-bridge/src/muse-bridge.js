@@ -204,6 +204,7 @@ class MuseBridge {
     this.state.lastCheckAt = this.now().toISOString();
     try {
       const url = assertHttpsUrl(this.manifestUrl, { allowHttpLoopback: this.allowHttpLoopback });
+      url.searchParams.set('t', String(Date.now())); // sin caché CDN (max-age=600 retrasaba órdenes hasta 10 min)
       const res = await this.fetchFn(url.href, { redirect: 'follow', headers: { 'User-Agent': 'KELO-Stream' } });
       if (!res || !res.ok) throw new Error(`manifiesto no disponible (HTTP ${res?.status || 'sin respuesta'})`);
       if (res.url) assertHttpsUrl(res.url, { allowHttpLoopback: this.allowHttpLoopback });
