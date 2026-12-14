@@ -10,7 +10,7 @@ h1{font-size:28px;line-height:1.2;margin:.4em 0 .2em}h2{font-size:20px;margin:1.
 p,li{margin:.5em 0}ul{padding-left:1.2em}a{color:#9b0a1f}
 .lg-meta{color:#6b6255;font-size:14px}
 .lg-warn{background:#FFF1C9;border:1px solid #E5C96B;border-radius:10px;padding:10px 14px;font-size:15px}
-.lg-pend{background:#FDE3E6;border-radius:6px;padding:0 6px;font-weight:700;font-size:13px;color:#8d0a1d;white-space:nowrap}
+.lg-pend{background:#FDE3E6;border-radius:6px;padding:0 6px;font-weight:700;font-size:13px;color:#8d0a1d}
 .lg-en{margin-top:2.2em;padding-top:1em;border-top:2px solid var(--linea)}
 .lg-table{width:100%;border-collapse:collapse;font-size:15px;margin:.8em 0}
 .lg-table th,.lg-table td{border:1px solid var(--linea);padding:8px 10px;text-align:left;vertical-align:top}
@@ -21,3 +21,9 @@ p,li{margin:.5em 0}ul{padding-left:1.2em}a{color:#9b0a1f}
 .lg-nav{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center}
 .lg-nav a{min-height:44px;display:inline-flex;align-items:center}
 .lg-foot{max-width:760px;margin:0 auto;padding:12px 18px 40px;border-top:1px solid var(--linea);text-align:center;font-size:14px;color:#6b6255}
+/* Fix móvil 390px: las tablas no deben desbordar la pantalla. */
+.lg{overflow-wrap:anywhere}
+.lg-table{table-layout:fixed;word-break:break-word;font-size:14px}
+.lg-table th,.lg-table td{padding:6px 7px}
+code{font-size:.9em;overflow-wrap:anywhere}
+.lg-pend{white-space:normal}
