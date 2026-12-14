@@ -1,0 +1,51 @@
+{
+  "task": "20261214-grok-global-rooms-b1-t54u",
+  "agent": "Grok Bot",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "grok/global-rooms-b1",
+  "base": "5213534f04846032f8c877c47b1c93e02a9153a4",
+  "summary": "Global Rooms bloque 1: TURN propio con credenciales efímeras (coturn en api.keloacademy.com), código corto de 6 caracteres con señalización por servidor, salas mesh de 3-6 personas con bitrate adaptativo y reconexión automática (ICE restart, backoff, banner Reconectando, Volver a entrar)",
+  "paths": [
+    "site/academy/rooms/",
+    "site/shared/engines/local-voice/transport/",
+    "tests/global-rooms-b1.test.mjs",
+    "docs/KELO-GLOBAL-ROOMS-TURN.md",
+    "deploy/coturn/",
+    "docs/PROJECT_MEMORY.md",
+    "docs/agent-ledger/entries/20261214-grok-global-rooms-b1-t54u/",
+    "meet.mjs",
+    "site/academy/rooms/mesh-transport.mjs",
+    "site/academy/rooms/rooms-net.mjs"
+  ],
+  "changes": [
+    "Enlace único ?r=CODIGO: «Nueva reunión» crea la sala en la API existente de KELO Meet (meet.mjs, /meet-api/short) y el amigo entra solo con el enlace",
+    "mesh-transport.mjs: malla 3-6 sobre el protocolo mesh de Meet, DataChannel kelo-interventions con N pares, bitrate/resolución según tamaño, ICE restart, backoff, re-entrada de sesión, banner Reconectando y Volver a entrar a los 30 s",
+    "rooms-ui.mjs: N participantes (tiles, audio por par, participantes, chat, estado), invitación con Copiar/WhatsApp/compartir, respaldo P2P manual conservado",
+    "Traducción en vivo: Web Speech de quien habla → texto por DataChannel → traducción en quien escucha (Translator del navegador si ya está descargado; si no /meet-api/translate) → subtítulo y voz opcional",
+    "docs/KELO-GLOBAL-ROOMS-TURN.md y deploy/coturn/turnserver.conf: activar el coturn existente de api.keloacademy.com con TURN_SECRET en Render"
+  ],
+  "undone": [
+    "TURN propio sin activar: falta TURN_SECRET (static-auth-secret del coturn de api.keloacademy.com) en Render; sin acceso SSH no se inventaron credenciales",
+    "Open Relay (respaldo público) no respondió el 2026-12-14"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/global-rooms-b1.test.mjs tests/global-rooms-zoom.test.mjs",
+      "result": "PASS",
+      "evidence": "15/15: código corto, meet.mjs short/mesh 6, HMAC TURN, malla de 3 con ICE restart, abandono y re-entrada, contrato UI"
+    },
+    {
+      "command": "FAKE=1 python3 e2e.py (Chromium, API meet.mjs local, RTC simulado entre pestañas)",
+      "result": "PASS",
+      "evidence": "enlace ?r=, lobby del amigo, conexión, traducción ES→EN y EN→ES por DataChannel+servidor, malla de 3, chat N pares, banner y recuperación. WebRTC real no probado: Chrome del box bloquea candidatos ICE"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificación live en Pages/Render; activar TURN_SECRET cuando el usuario lo dé",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T05:23:50.259Z",
+  "previous": "2bc4335dcfc2f28da74a64b0c5a8fcc8d96fdf89bbd7e8180bb3da6945fe9379"
+}

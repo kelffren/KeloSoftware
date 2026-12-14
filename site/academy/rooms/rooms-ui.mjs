@@ -3,6 +3,8 @@
 import { WebRTCRoomTransport, ROOMS } from '../../shared/engines/local-voice/transport/room-transport.mjs';
 import { SystemTTSProvider } from '../../shared/engines/local-voice/providers/tts.mjs';
 import { gridFor, initials, formatDuration, pickActive, sanitizeControl } from './rooms-layout.mjs';
+import { MeshRoomTransport } from './mesh-transport.mjs';
+import { RoomsApiClient, normalizeCode, prettyCode, roomLink, codeFromUrl, apiBaseFrom } from './rooms-net.mjs';
 
 const $ = (id) => document.getElementById(id);
 const ICONS = {
@@ -31,9 +33,7 @@ const S = {
   stream: null, micOn: true, camOn: true, hasAudio: false, hasVideo: false,
   name: '', roomId: 'beginners-english', joinedAt: 0, inCall: false,
   view: 'gallery', pinned: null, captions: true,
-  transport: null, remoteStream: null, peerHere: false,
-  peer: { name: 'Invitado', mic: true, cam: true, share: false, audioMode: null },
-  peerHello: false, unread: 0, panel: null, sharing: null, levels: {}, active: { id: 'me', since: 0, lastVoice: 0 },
+  transport: null, peers: new Map(), code: null, sinkId: null, unread: 0, panel: null, sharing: null, levels: {}, active: { id: 'me', since: 0, lastVoice: 0 },
   translating: false, pendingInvite: null,
 };
 const rooms = ROOMS;
@@ -91,20 +91,20 @@ function stopMeter(id) { const a = analysers[id]; if (a) { try { a.src.disconnec
 function sampleLevels() {
   for (const [id, a] of Object.entries(analysers)) {
     a.an.getByteTimeDomainData(a.buf); let sum = 0; for (const v of a.buf) { const x = (v - 128) / 128; sum += x * x; }
-    let lv = Math.sqrt(sum / a.buf.length); if (id === 'me' && (!S.micOn || S.translating === 'hold')) lv = 0; if (id === 'peer' && !S.peer.mic) lv = 0;
+    let lv = Math.sqrt(sum / a.buf.length); if (id === 'me' && (!S.micOn || S.translating === 'hold')) lv = 0; if (id !== 'me' && S.peers.get(id) && !S.peers.get(id).mic) lv = 0;
     S.levels[id] = lv;
   }
   const lm = $('lobbyMeter'); if (lm && !S.inCall) lm.style.width = Math.min(100, Math.round((S.levels.me || 0) * 600)) + '%';
   if (!S.inCall) return;
   const now = Date.now();
-  S.active = pickActive(S.levels, S.active, now, { peers: S.peerHere ? ['peer'] : [] });
-  for (const id of ['me', 'peer']) {
+  S.active = pickActive(S.levels, S.active, now, { peers: [...S.peers.keys()] });
+  for (const id of ['me', ...S.peers.keys()]) {
     const t = tileEl(id); if (!t) continue;
     const speaking = (S.levels[id] || 0) > 0.02;
     t.classList.toggle('speaking', speaking);
     t.classList.toggle('translating', speaking && id === 'me' && !!S.translating);
   }
-  if (S.view === 'speaker' && !S.pinned && S.peerHere && layoutKey() !== S.lastLayoutKey) renderTiles();
+  if (S.view === 'speaker' && !S.pinned && S.peers.size && layoutKey() !== S.lastLayoutKey) renderTiles();
 }
 
 /* ---------------- tiles ---------------- */
@@ -117,26 +117,26 @@ function makeTile(id) {
   const np = document.createElement('div'); np.className = 'nameplate'; const mic = document.createElement('span'); mic.className = 'mic'; mic.innerHTML = icon('mic-off'); const nm = document.createElement('span'); nm.className = 'nm'; np.append(mic, nm);
   const badge = document.createElement('span'); badge.className = 'kelo-badge'; badge.hidden = true;
   el.append(v, av, badge, np);
-  el.onclick = () => { if (S.view !== 'speaker' || !S.peerHere) return; S.pinned = S.pinned === id ? null : id; renderTiles(); toast(S.pinned ? 'Fijado: ' + (id === 'me' ? 'tú' : S.peer.name) : 'Hablante automático'); };
+  el.onclick = () => { if (S.view !== 'speaker' || !S.peers.size) return; S.pinned = S.pinned === id ? null : id; renderTiles(); toast(S.pinned ? 'Fijado: ' + peerName(id) : 'Hablante automático'); };
   tiles[id] = { el, v, sp, nm, badge };
   return tiles[id];
 }
 function paintTile(id) {
   const T = tiles[id] || makeTile(id); const me = id === 'me';
-  const name = me ? S.name + ' (Tú)' : S.peer.name; T.nm.textContent = name; T.sp.textContent = initials(me ? S.name : S.peer.name);
-  const camOn = me ? (S.camOn && S.hasVideo) : (S.peer.cam && !!S.remoteStream?.getVideoTracks().length);
-  const micOn = me ? (S.micOn && S.hasAudio) : S.peer.mic;
+  const P = me ? null : (S.peers.get(id) || newPeerInfo()); const name = me ? S.name + ' (Tú)' : P.name; T.nm.textContent = name; T.sp.textContent = initials(me ? S.name : P.name);
+  const camOn = me ? (S.camOn && S.hasVideo) : (P.cam && !!P.stream?.getVideoTracks?.().length);
+  const micOn = me ? (S.micOn && S.hasAudio) : P.mic;
   T.el.classList.toggle('cam-off', !camOn); T.el.classList.toggle('muted', !micOn);
-  T.el.classList.toggle('sharing', me ? !!S.sharing : !!S.peer.share);
+  T.el.classList.toggle('sharing', me ? !!S.sharing : !!P.share);
   T.v.classList.toggle('share', me && !!S.sharing);
-  const src = me ? S.stream : S.remoteStream;
+  const src = me ? S.stream : (P.stream || null);
   if (T.v.srcObject !== src) { T.v.srcObject = src; T.v.play?.().catch(() => {}); }
-  const mode = me ? effMode() : S.peer.audioMode;
+  const mode = me ? effMode() : P.audioMode;
   T.badge.hidden = !mode; if (mode) { T.badge.textContent = mode === 'translated' ? 'VOZ TRADUCIDA' : 'VOZ NATURAL'; T.badge.classList.toggle('trad', mode === 'translated'); }
 }
-const layoutKey = () => [S.view, S.peerHere, S.pinned, S.active.id].join('|');
+const layoutKey = () => [S.view, [...S.peers.keys()].join(','), S.pinned, S.active.id].join('|');
 function renderTiles() {
-  const ids = ['me']; if (S.peerHere) ids.push('peer');
+  const ids = ['me', ...S.peers.keys()];
   ids.forEach(paintTile);
   for (const id of Object.keys(tiles)) if (!ids.includes(id)) { tiles[id].el.remove(); delete tiles[id]; }
   const stage = $('stage'), n = ids.length; stage.dataset.n = String(n); stage.dataset.view = S.view; S.lastLayoutKey = layoutKey();
@@ -150,7 +150,7 @@ function renderTiles() {
   ids.forEach((id) => tiles[id].v.play?.().catch(() => {}));
   renderPeople(); paintBar();
 }
-new ResizeObserver(() => { if (S.inCall) { const st = $('stage'); const g = gridFor(S.peerHere ? 2 : 1, st.clientHeight > st.clientWidth); $('gallery').style.setProperty('--cols', g.cols); $('gallery').style.setProperty('--rows', g.rows); } }).observe(document.body);
+new ResizeObserver(() => { if (S.inCall) { const st = $('stage'); const g = gridFor(1 + S.peers.size, st.clientHeight > st.clientWidth); $('gallery').style.setProperty('--cols', g.cols); $('gallery').style.setProperty('--rows', g.rows); } }).observe(document.body);
 
 /* ---------------- barra, vistas, paneles ---------------- */
 function paintBar() {
@@ -160,7 +160,7 @@ function paintBar() {
   cam.setAttribute('aria-pressed', String(camOn)); cam.querySelector('.ico').innerHTML = icon(camOn ? 'video' : 'video-off'); cam.querySelector('.lbl').textContent = camOn ? 'Detener video' : 'Iniciar video';
   $('btnShare').querySelector('.lbl').textContent = S.sharing ? 'Dejar de compartir' : 'Compartir';
   $('btnShare').classList.toggle('on', !!S.sharing);
-  const count = 1 + (S.peerHere ? 1 : 0); $('peopleBadge').textContent = count; $('peopleCount').textContent = count;
+  const count = 1 + S.peers.size; $('peopleBadge').textContent = count; $('peopleCount').textContent = count;
   ['btnPeople', 'btnChat', 'btnInterp'].forEach((id) => $(id).classList.toggle('on', S.panel === { btnPeople: 'people', btnChat: 'chat', btnInterp: 'interp' }[id]));
   const v = $('viewBtn'); const spk = S.view === 'speaker'; v.innerHTML = icon(spk ? 'grid' : 'speaker') + '<span>' + (spk ? 'Galería' : 'Vista de hablante') + '</span>'; v.setAttribute('aria-pressed', String(spk));
   $('moreViewTxt').textContent = spk ? 'Vista de galería' : 'Vista de hablante'; $('moreCapTxt').textContent = S.captions ? 'Ocultar subtítulos' : 'Mostrar subtítulos';
@@ -187,7 +187,7 @@ function closeMenus() { ['devMenu', 'reactMenu', 'moreMenu'].forEach((m) => ($(m
 document.addEventListener('click', (e) => { if (!e.target.closest('.menu,#btnMore,#btnReact,.caret')) closeMenus(); if (!e.target.closest('#secPop,#secBtn')) $('secPop').hidden = true; });
 
 /* micrófono / cámara */
-function toggleMic() { if (!S.hasAudio) return toast('No hay micrófono disponible'); S.micOn = !S.micOn; applyTracks(); renderTiles(); sendState(); }
+function toggleMic() { if (!S.hasAudio) return toast('No hay micrófono disponible'); S.micOn = !S.micOn; applyTracks(); renderTiles(); sendState(); if (live.on) { S.micOn ? startRec() : stopRec(); paintLive(); } }
 function toggleCam() { if (!S.hasVideo) return toast('No hay cámara disponible'); if (S.sharing) return toast('Deja de compartir pantalla para cambiar la cámara'); S.camOn = !S.camOn; applyTracks(); renderTiles(); sendState(); }
 $('btnMic').onclick = toggleMic; $('btnCam').onclick = toggleCam;
 async function deviceMenu(kind, anchor) {
@@ -200,7 +200,7 @@ async function deviceMenu(kind, anchor) {
   if (!list.length) { const p = document.createElement('p'); p.className = 'fine'; p.style.margin = '8px 10px'; p.textContent = 'No se encontraron dispositivos.'; m.append(p); }
   list.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = d.label || (kind === 'mic' ? 'Micrófono ' : 'Cámara ') + (i + 1); if (d.deviceId === cur) b.classList.add('sel'); b.onclick = () => { closeMenus(); switchDevice(kind, d.deviceId); }; m.append(b); });
   if (kind === 'mic' && typeof $('remoteAudio').setSinkId === 'function') {
-    let outs = devs.filter((d) => d.kind === 'audiooutput'); if (outs.length) { const h2 = document.createElement('h4'); h2.textContent = 'Seleccionar altavoz'; m.append(h2); outs.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d.label || 'Altavoz ' + (i + 1); b.onclick = () => { closeMenus(); $('remoteAudio').setSinkId(d.deviceId).then(() => toast('Altavoz cambiado'), () => toast('No se pudo cambiar el altavoz')); }; m.append(b); }); }
+    let outs = devs.filter((d) => d.kind === 'audiooutput'); if (outs.length) { const h2 = document.createElement('h4'); h2.textContent = 'Seleccionar altavoz'; m.append(h2); outs.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d.label || 'Altavoz ' + (i + 1); b.onclick = () => { closeMenus(); S.sinkId = d.deviceId; Promise.all([$('remoteAudio'), ...document.querySelectorAll('audio[data-peer]')].map((a) => a.setSinkId?.(d.deviceId))).then(() => toast('Altavoz cambiado'), () => toast('No se pudo cambiar el altavoz')); }; m.append(b); }); }
   }
   const r = anchor.getBoundingClientRect(); const cr = $('call').getBoundingClientRect(); m.hidden = false; m.style.left = Math.max(8, Math.min(r.left - cr.left, cr.width - m.offsetWidth - 8)) + 'px';
 }
@@ -210,7 +210,7 @@ async function switchDevice(kind, deviceId) {
     const nt = (kind === 'mic' ? ns.getAudioTracks() : ns.getVideoTracks())[0]; const old = (kind === 'mic' ? S.stream.getAudioTracks() : S.stream.getVideoTracks())[0];
     nt.enabled = kind === 'mic' ? S.micOn : (S.sharing ? true : S.camOn);
     if (old) { S.stream.removeTrack(old); old.stop(); } S.stream.addTrack(nt);
-    const sender = S.transport?.pc?.getSenders().find((s) => s.track?.kind === nt.kind || (!s.track && false)); if (sender && !(kind === 'cam' && S.sharing)) await sender.replaceTrack(nt);
+    if (!(kind === 'cam' && S.sharing)) await S.transport?.replaceTrack?.(nt.kind, nt);
     if (kind === 'mic') startMeter('me', S.stream); $('preview').srcObject = S.stream; renderTiles(); toast(kind === 'mic' ? 'Micrófono cambiado' : 'Cámara cambiada');
   } catch (e) { toast('No se pudo cambiar el dispositivo'); }
 }
@@ -223,16 +223,14 @@ async function toggleShare() {
   try {
     const ds = await navigator.mediaDevices.getDisplayMedia({ video: true }); const t = ds.getVideoTracks()[0];
     S.sharing = { track: t, prev: S.stream.getVideoTracks()[0] || null }; t.onended = () => stopShare();
-    const sender = S.transport?.pc?.getSenders().find((s) => s.track?.kind === 'video');
-    if (sender) await sender.replaceTrack(t); else if (S.peerHere) toast('Sin cámara al entrar no se puede enviar la pantalla en esta sala P2P.');
+    if (S.transport?.replaceTrack && S.hasVideo) await S.transport.replaceTrack('video', t); else if (S.peers.size) toast('Sin cámara al entrar no se puede enviar la pantalla en esta sala.');
     const local = new MediaStream([...S.stream.getAudioTracks(), t]); S.localView = local; tiles.me.v.srcObject = local; renderTilesShare(); sendState(); toast('Compartiendo pantalla');
   } catch (e) { toast(e?.name === 'NotAllowedError' ? 'Compartir pantalla cancelado' : 'No se pudo compartir la pantalla'); }
 }
 function renderTilesShare() { paintBar(); const T = tiles.me; if (T) { T.el.classList.add('sharing'); T.v.classList.add('share'); T.el.classList.remove('cam-off'); } }
 async function stopShare() {
   const sh = S.sharing; if (!sh) return; S.sharing = null; sh.track.onended = null; sh.track.stop();
-  const sender = S.transport?.pc?.getSenders().find((s) => s.track?.kind === 'video' || s.track === sh.track);
-  if (sender && sh.prev) await sender.replaceTrack(sh.prev).catch(() => {});
+  if (sh.prev) await S.transport?.replaceTrack?.('video', sh.prev);
   tiles.me && (tiles.me.v.srcObject = S.stream); renderTiles(); sendState(); toast('Dejaste de compartir');
 }
 $('btnShare').onclick = toggleShare;
@@ -261,7 +259,7 @@ function renderPeople() {
   const ul = $('peopleList'); ul.replaceChildren();
   const row = (id, name, mic, cam, you) => { const li = document.createElement('li'); const av = document.createElement('span'); av.className = 'av'; av.textContent = initials(name); const w = document.createElement('span'); w.className = 'who'; w.textContent = name + (you ? ' (Tú)' : ''); const st = document.createElement('span'); st.className = 'st'; st.innerHTML = '<span class="' + (mic ? '' : 'bad') + '">' + icon(mic ? 'mic' : 'mic-off') + '</span><span class="' + (cam ? '' : 'bad') + '">' + icon(cam ? 'video' : 'video-off') + '</span>'; li.append(av, w, st); li.dataset.testid = 'person-' + id; li.setAttribute('data-testid', 'person-' + id); return li; };
   ul.append(row('me', S.name, S.micOn && S.hasAudio, S.camOn && S.hasVideo, true));
-  if (S.peerHere) ul.append(row('peer', S.peer.name, S.peer.mic, S.peer.cam, false));
+  for (const [id, P] of S.peers) ul.append(row(id, P.name, P.mic, P.cam, false));
 }
 
 /* ---------------- chat ---------------- */
@@ -269,20 +267,21 @@ function addChat(name, text, mine) {
   const list = $('chatList'); list.querySelector('.empty')?.remove();
   const d = document.createElement('div'); d.className = 'msg' + (mine ? ' mine' : ''); const b = document.createElement('b'); b.textContent = mine ? 'Tú' : name; const t = document.createElement('span'); t.textContent = text; d.append(b, t); d.setAttribute('data-testid', 'chat-msg'); list.append(d); list.scrollTop = list.scrollHeight;
 }
-$('chatForm').onsubmit = (e) => { e.preventDefault(); const text = $('chatInput').value.trim(); if (!text) return; if (!sendCtl({ type: 'chat', name: S.name, text })) return toast('Conéctate con otra persona para chatear (Participantes → Invitar)'); addChat(S.name, text, true); $('chatInput').value = ''; };
+$('chatForm').onsubmit = (e) => { e.preventDefault(); const text = $('chatInput').value.trim(); if (!text) return; if (!sendCtl({ type: 'chat', name: S.name, text })) return toast('Invita a alguien para chatear (botón «Invitar»)'); addChat(S.name, text, true); $('chatInput').value = ''; };
 
 /* ---------------- DataChannel de control ---------------- */
 function dcOpen() { const dc = S.transport?.dc; return dc && dc.readyState === 'open' ? dc : null; }
-function sendCtl(msg) { const dc = dcOpen(); if (!dc) return false; try { dc.send(JSON.stringify(msg)); return true; } catch { return false; } }
-function sendState() { return sendCtl({ type: 'state', name: S.name, mic: S.micOn && S.hasAudio, cam: S.sharing ? true : (S.camOn && S.hasVideo), share: !!S.sharing, audioMode: effMode() }); }
-function onControl(raw) {
+function sendCtl(msg) { try { return (S.transport?.sendAll?.(msg) || 0) > 0; } catch { return false; } }
+function sendState() { return sendCtl({ type: 'state', name: S.name, mic: S.micOn && S.hasAudio, cam: S.sharing ? true : (S.camOn && S.hasVideo), share: !!S.sharing, audioMode: effMode(), lang: $('speak').value }); }
+function onControl(raw, from = 'p2p') {
   const m = sanitizeControl(raw); if (!m) return false;
-  if (m.type === 'state') { const first = !S.peerHello; S.peerHello = true; Object.assign(S.peer, { name: m.name || S.peer.name, mic: m.mic, cam: m.cam, share: m.share, audioMode: m.audioMode }); S.peerHere = true; renderTiles(); if (first) sendState(); }
-  else if (m.type === 'chat') { addChat(m.name || S.peer.name, m.text, false); if (S.panel !== 'chat') { S.unread++; $('chatBadge').textContent = S.unread; $('chatBadge').hidden = false; toast((m.name || 'Invitado') + ': ' + m.text.slice(0, 60)); } }
+  const P = addPeer(from);
+  if (m.type === 'state') { const first = !P.hello; P.hello = true; Object.assign(P, { name: m.name || P.name, mic: m.mic, cam: m.cam, share: m.share, audioMode: m.audioMode }); if (/^(es|en)$/.test(raw.lang)) P.lang = raw.lang; renderTiles(); if (first) sendState(); }
+  else if (m.type === 'chat') { addChat(m.name || P.name, m.text, false); if (S.panel !== 'chat') { S.unread++; $('chatBadge').textContent = S.unread; $('chatBadge').hidden = false; toast((m.name || 'Invitado') + ': ' + m.text.slice(0, 60)); } }
   else if (m.type === 'react') floatEmoji(m.emoji);
   return true;
 }
-function startHello() { let n = 0; clearInterval(startHello.id); startHello.id = setInterval(() => { if (S.peerHello || ++n > 15) return clearInterval(startHello.id); sendState(); }, 1000); }
+function startHello() { let n = 0; clearInterval(startHello.id); startHello.id = setInterval(() => { if ((S.peers.size && [...S.peers.values()].every((p) => p.hello)) || ++n > 15) return clearInterval(startHello.id); sendState(); }, 1000); }
 
 /* ---------------- subtítulos sobre el video ---------------- */
 const caps = [];
@@ -293,29 +292,86 @@ function pushCaption(who, text, { partial = false } = {}) {
   if (!partial) { setTimeout(() => d.remove(), 12000); while (box.querySelectorAll('.cap:not(.partial)').length > 3) box.firstElementChild.remove(); }
 }
 
-/* ---------------- transporte P2P (señalización por código, piloto) ---------------- */
+/* ---------------- transporte: enlace único (mesh sobre KELO Meet) + respaldo P2P manual ---------------- */
+const newPeerInfo = (name) => ({ name: name || 'Invitado', mic: true, cam: true, share: false, audioMode: null, stream: null, hello: false, lang: null });
+const peerName = (id) => (id === 'me' ? 'tú' : S.peers.get(id)?.name || 'Invitado');
+function addPeer(id, name) { let P = S.peers.get(id); if (!P) { P = newPeerInfo(name); S.peers.set(id, P); renderTiles(); startHello(); } else if (name && name !== 'Invitado' && P.name === 'Invitado') { P.name = name; renderTiles(); } return P; }
+function dropPeer(id, quiet) { const P = S.peers.get(id); if (!P) return; S.peers.delete(id); stopMeter(id); peerAudio(id)?.remove(); renderTiles(); if (!quiet) toast((P.name || 'Invitado') + ' salió de la sala'); }
+function peerAudio(id, create) { let a = [...document.querySelectorAll('audio[data-peer]')].find((x) => x.dataset.peer === id); if (!a && create) { a = document.createElement('audio'); a.autoplay = true; a.setAttribute('playsinline', ''); a.dataset.peer = id; $('app').append(a); } return a; }
+function onRemoteStream(id, stream) {
+  if (!stream) return; const P = addPeer(id); P.stream = stream;
+  const a = peerAudio(id, true); if (a.srcObject !== stream) { a.srcObject = stream; a.play?.().catch(() => toast('Toca la pantalla para activar el audio')); }
+  if (S.sinkId && a.setSinkId) a.setSinkId(S.sinkId).catch(() => {});
+  startMeter(id, stream); renderTiles();
+}
+function onRoomMessage(msg, from) {
+  if (onControl(msg, from)) return;
+  const P = S.peers.get(from) || addPeer(from);
+  if (msg && msg.mode === 'live') { onLiveCaption(msg, from); return; }
+  const text = msg.translatedText || msg.sourceText || ''; if (!text) return;
+  log(P.name + ': ' + text); pushCaption(P.name, text);
+  if (msg.mode) { P.audioMode = msg.mode === 'translated' ? 'translated' : 'natural'; paintTile(from); }
+  if (msg.mode === 'translated' && msg.translatedText) { try { new SystemTTSProvider().speak(msg.translatedText, { lang: msg.targetLang || 'en' }); } catch {} }
+}
+function setRoomState(s) { const el = $('roomState'); el.textContent = s; el.dataset.s = s; }
+function showBanner(st) {
+  const show = st.showBanner || st.offerRejoin; $('netBanner').hidden = !show;
+  $('netText').textContent = st.offerRejoin ? 'Se perdió la conexión.' : st.signaling === 'retrying' ? 'Reconectando con el servidor…' : 'Reconectando…';
+  $('rejoinBtn').hidden = !st.offerRejoin;
+}
+const apiBase = () => apiBaseFrom(location.href);
+function shareUrl(code) { const u = new URL(roomLink(location.href, code)); const a = new URLSearchParams(location.search).get('api'); if (a) u.searchParams.set('api', a); return u.toString(); }
+function paintCode() { const c = S.code; $('shortCode').textContent = c ? prettyCode(c) : '—'; $('inviteLink').value = c ? shareUrl(c) : ''; $('codeChip').hidden = !c; $('copyShortLink').hidden = !c; }
+async function startMesh(code) {
+  try { S.transport?.close(); } catch {}
+  S.code = code; history.replaceState(null, '', shareUrl(code)); paintCode(); setRoomState('conectando');
+  const t = new MeshRoomTransport({ api: new RoomsApiClient({ base: apiBase() }), code, name: S.name, localStream: S.stream || undefined,
+    onPeerJoined: (id, name) => addPeer(id, name),
+    onPeerLeft: (id, reason) => dropPeer(id, reason === 'closed' || reason === 'rejoin'),
+    onRemoteTrack: (id, stream) => onRemoteStream(id, stream),
+    onPeerState: (id, s) => { if (s === 'connected') { const n = peerName(id); toast(n === 'Invitado' ? 'Conectado' : 'Conectado con ' + n); sendState(); } else if (s === 'recovered') toast('Conexión recuperada'); else if (s === 'channel-open') sendState(); else if (s === 'gaveup' && !S.peers.get(id)?.stream) toast('No se pudo conectar con ' + peerName(id) + '. Revisa la red o pulsa «Volver a entrar».', 6000); },
+    onMessage: onRoomMessage,
+    onStatus: (st) => { setRoomState(st.connected ? 'conectado · ' + st.total : (st.total > 1 ? 'conectando' : 'esperando')); showBanner(st); },
+    onLog: (m) => log(m) });
+  S.transport = t; window.__keloSendIntervention = (msg) => t.sendIntervention(msg);
+  try { const r = await t.start(); S.iceSource = r.source; log('Sala ' + prettyCode(code) + ' · relay: ' + (r.source || '?')); if (!S.peers.size) setRoomState('esperando'); return t; }
+  catch (e) { setRoomState('sin servidor'); log('Servidor de salas no disponible: ' + e.message); toast('No se pudo abrir la sala por enlace. Usa el respaldo manual en Participantes.', 6000); if (S.panel !== 'people') openPanel('people'); $('manualBox').open = true; throw e; }
+}
+async function shareInvite() {
+  if (!S.code) return toast('Creando la sala…');
+  const url = shareUrl(S.code); const text = 'Únete a mi videollamada KELO (código ' + prettyCode(S.code) + '): ' + url;
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: 'KELO Global Rooms', text, url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  copy(url, 'Enlace copiado: pégalo en WhatsApp');
+}
+$('copyShortLink').onclick = shareInvite; $('inviteCopy').onclick = () => copy($('inviteLink').value, 'Enlace copiado');
+$('inviteWa').onclick = () => { if (S.code) window.open('https://wa.me/?text=' + encodeURIComponent('Únete a mi videollamada KELO: ' + shareUrl(S.code)), '_blank', 'noopener'); };
+$('rejoinBtn').onclick = async () => { $('netBanner').hidden = true; for (const id of [...S.peers.keys()]) dropPeer(id, true); if (S.code) await startMesh(S.code).catch(() => {}); };
+addEventListener('online', () => S.transport?.nudge?.());
+addEventListener('pagehide', () => { try { S.transport?.close(); } catch {} });
+
+/* respaldo: P2P manual con código largo (sin servidor), conservado del piloto */
 async function newTransport() {
-  try { S.transport?.close(); } catch {} S.peerHello = false;
+  try { S.transport?.close(); } catch {}
   if (!S.stream) { S.stream = await getMedia(); S.hasAudio = !!S.stream?.getAudioTracks().length; S.hasVideo = !!S.stream?.getVideoTracks().length; applyTracks(); renderTiles(); }
+  const PID = 'p2p'; let adapter = null;
   const t = new WebRTCRoomTransport({
-    onState: (s) => { const el = $('roomState'); el.textContent = s; el.dataset.s = s; if (s === 'connected') { S.peerHere = true; renderTiles(); startHello(); toast('Conectado'); } if (s === 'disconnected' || s === 'failed' || s === 'closed') { if (S.peerHere && S.transport === t) { S.peerHere = false; S.remoteStream = null; S.peer = { name: 'Invitado', mic: true, cam: true, share: false, audioMode: null }; stopMeter('peer'); renderTiles(); toast(s === 'failed' ? 'No se pudo conectar: sin ruta directa ni relay' : 'La otra persona salió de la sala'); } } },
-    onRemoteTrack: (stream) => { if (!stream) return; S.remoteStream = stream; S.peerHere = true; $('remoteAudio').srcObject = stream; $('remoteAudio').play?.().catch(() => toast('Toca la pantalla para activar el audio')); startMeter('peer', stream); renderTiles(); },
+    onState: (s) => { setRoomState(s); if (s === 'connected') { addPeer(PID); startHello(); toast('Conectado'); } if ((s === 'disconnected' || s === 'failed' || s === 'closed') && S.transport === adapter && S.peers.has(PID)) { dropPeer(PID, true); toast(s === 'failed' ? 'No se pudo conectar: sin ruta directa ni relay' : 'La otra persona salió de la sala'); } },
+    onRemoteTrack: (stream) => onRemoteStream(PID, stream),
     onError: (e) => log('⚠️ ' + e.message),
-    onMessage: (msg) => {
-      if (onControl(msg)) return;
-      const text = msg.translatedText || msg.sourceText || ''; if (!text) return;
-      log('Pareja: ' + text); pushCaption(S.peer.name, text);
-      if (msg.mode) { S.peer.audioMode = msg.mode === 'translated' ? 'translated' : 'natural'; paintTile('peer'); }
-      if (msg.mode === 'translated' && msg.translatedText) { try { new SystemTTSProvider().speak(msg.translatedText, { lang: msg.targetLang || 'en' }); } catch {} } // receptor sintetiza en local (Fase 3 = PCM)
-    },
+    onMessage: (msg) => onRoomMessage(msg, PID),
   });
+  adapter = { legacy: t, get dc() { return t.dc?.readyState === 'open' ? t.dc : null; }, get state() { return t.state; },
+    sendAll: (msg) => { if (t.dc?.readyState !== 'open') return 0; t.dc.send(JSON.stringify(msg)); return 1; },
+    sendIntervention: (msg) => t.sendIntervention(msg),
+    replaceTrack: async (kind, track) => { const s = t.pc?.getSenders().find((x) => x.track?.kind === kind); if (s) await s.replaceTrack(track).catch(() => {}); },
+    close: () => t.close() };
   window.__keloSendIntervention = (msg) => t.sendIntervention(msg);
-  S.transport = t; return t;
+  S.transport = adapter; return t;
 }
 const roomStream = () => S.stream || undefined;
 $('hostBtn').onclick = async () => { try { const t = await newTransport(); $('roomCode').value = await t.host({ localStream: roomStream(), roomId: S.roomId }); log('Invitación creada: cópiala y pásala a tu pareja. Caducidad 15 min.'); } catch (e) { log('Error: ' + e.message); } };
 $('joinBtn').onclick = async () => { try { const t = await newTransport(); $('roomCode').value = await t.join($('roomCode').value.trim(), { localStream: roomStream() }); log('Respuesta generada: devuélvela al anfitrión.'); } catch (e) { log('Error: ' + e.message); } };
-$('acceptBtn').onclick = async () => { try { await S.transport.acceptAnswer($('roomCode').value.trim()); log('Respuesta aceptada: conectando… el estado debe pasar a connected.'); } catch (e) { log('Error: ' + e.message); } };
+$('acceptBtn').onclick = async () => { try { await S.transport.legacy.acceptAnswer($('roomCode').value.trim()); log('Respuesta aceptada: conectando… el estado debe pasar a connected.'); } catch (e) { log('Error: ' + e.message); } };
 const copy = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); toast(ok); } catch { $('roomCode').select(); toast('Selecciona y copia el texto manualmente'); } };
 $('copyInvite').onclick = () => copy($('roomCode').value, 'Código copiado');
 $('copyLink').onclick = () => { const c = $('roomCode').value.trim(); if (!c) return toast('Primero crea la invitación'); copy(location.origin + location.pathname + '#invite=' + c, 'Enlace copiado'); };
@@ -357,40 +413,109 @@ $('interp').onclick = async () => {
 $('save').onclick = () => { const saved = JSON.parse(localStorage.getItem('kelo-phrases') || '[]'); saved.push(lastPhrase); localStorage.setItem('kelo-phrases', JSON.stringify(saved)); toast('Frase guardada localmente: ' + (lastPhrase?.target || '')); };
 $('mode').onchange = () => { renderTiles(); sendState(); };
 
+/* ---------------- traducción en vivo: voz → texto en el teléfono de quien habla; se traduce en el de quien escucha ---------------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const LOCALE = { es: 'es-US', en: 'en-US' };
+const live = { on: false, rec: null, translators: {}, seq: 0 };
+const liveSupport = () => ({ asr: !!SR, translator: 'Translator' in self, tts: 'speechSynthesis' in self });
+function paintLive() {
+  const s = liveSupport();
+  $('liveSupport').textContent = (s.asr ? '✅ Tu navegador reconoce voz.' : '⚠️ Este navegador no reconoce voz: verás traducidos los subtítulos de los demás, pero los tuyos no se enviarán (usa Chrome en Android o Safari en iPhone).') + ' ' + (s.translator ? '✅ Traductor del navegador.' : 'Traducción por el servidor KELO (gratis).') + (s.tts ? '' : ' ⚠️ Sin voz sintetizada en este navegador.');
+  $('liveBtn').textContent = live.on ? '⏹️ Detener mis subtítulos' : '💬 Activar mis subtítulos traducidos'; $('liveBtn').setAttribute('aria-pressed', String(live.on));
+  $('liveState').textContent = !live.on ? 'Apagado (sigues viendo los de los demás)' : !SR ? 'No disponible en este navegador' : (S.micOn && S.hasAudio) ? 'Escuchando tu voz…' : 'Micrófono silenciado: no se envía nada';
+}
+function startRec() {
+  if (!SR || live.rec || !live.on || !S.micOn || !S.inCall) return;
+  const rec = new SR(); rec.lang = LOCALE[$('speak').value] || 'es-US'; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; const text = (r[0]?.transcript || '').trim(); if (!text) continue; if (r.isFinal) sendLiveFinal(text); else pushCaption('Tú', text, { partial: true }); } };
+  rec.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { live.on = false; toast('El navegador no permitió el reconocimiento de voz'); } else if (e.error !== 'no-speech' && e.error !== 'aborted') $('liveState').textContent = 'Aviso: ' + e.error; paintLive(); };
+  rec.onend = () => { if (live.rec === rec) live.rec = null; if (live.on && S.micOn && S.inCall) setTimeout(startRec, 250); };
+  try { rec.start(); live.rec = rec; } catch { live.rec = null; }
+}
+function stopRec() { const r = live.rec; live.rec = null; try { r?.stop(); } catch {} }
+function sendLiveFinal(text) {
+  const msg = { type: 'intervention', mode: 'live', seq: ++live.seq, sentAt: Date.now(), sourceText: String(text).slice(0, 500), sourceLang: $('speak').value, name: S.name };
+  pushCaption('Tú', msg.sourceText); sendCtl(msg); return msg;
+}
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+async function translateText(text, from, to) {
+  if (!text || from === to) return text;
+  // API Translator del navegador solo si el modelo YA está descargado (si no, la descarga puede tardar o colgarse): respaldo por el servidor
+  if ('Translator' in self) { try { const k = from + '>' + to; if (live.translators[k] === undefined) { const av = await withTimeout(Translator.availability({ sourceLanguage: from, targetLanguage: to }), 1500); live.translators[k] = av === 'available' ? await withTimeout(Translator.create({ sourceLanguage: from, targetLanguage: to }), 3000) : null; } if (live.translators[k]) return await withTimeout(live.translators[k].translate(text), 3000); } catch { live.translators[from + '>' + to] = null; } }
+  const r = await fetch(apiBase() + '/translate?' + new URLSearchParams({ q: text, from, to }), { cache: 'no-store' });
+  if (!r.ok) throw new Error('traductor ' + r.status); return (await r.json()).text;
+}
+async function onLiveCaption(msg, from) {
+  const name = S.peers.get(from)?.name || String(msg.name || 'Invitado').slice(0, 40); const src = String(msg.sourceText || '').slice(0, 500); if (!src) return;
+  const fromL = msg.sourceLang === 'en' || msg.sourceLang === 'es' ? msg.sourceLang : 'en'; const to = $('listen').value;
+  let out = src, note = '';
+  try { out = await translateText(src, fromL, to); } catch { note = ' (sin traducir)'; }
+  pushCaption(name, out + note); log(name + ': ' + src + (out !== src ? ' → ' + out : ''));
+  S.lastLive = { from, src, out, to };
+  if ($('liveTts').checked && 'speechSynthesis' in self && out && !note) { try { const u = new SpeechSynthesisUtterance(out); u.lang = LOCALE[to] || to; u.rate = 1.05; speechSynthesis.speak(u); } catch {} }
+  return out;
+}
+$('liveBtn').onclick = () => { live.on = !live.on; if (live.on) { if (!SR) toast('Tu navegador no reconoce voz; verás traducidos los subtítulos de los demás.', 5000); startRec(); } else stopRec(); paintLive(); };
+$('speak').addEventListener('change', () => { $('lobbySpeak').value = $('speak').value; stopRec(); setTimeout(startRec, 300); sendState(); });
+$('listen').addEventListener('change', () => { $('lobbyListen').value = $('listen').value; });
+
 /* ---------------- entrar / salir ---------------- */
-function joinCall() {
+function syncLangFromLobby() { $('speak').value = $('lobbySpeak').value; $('listen').value = $('lobbyListen').value; localStorage.setItem('kelo-rooms-lang', $('lobbySpeak').value + ',' + $('lobbyListen').value); }
+async function joinCall(opts = {}) {
   S.name = ($('nameInput').value || '').trim() || 'Invitado KELO'; localStorage.setItem('kelo-rooms-name', S.name);
   S.roomId = $('roomSel').value; $('roomName').textContent = (rooms.find((r) => r.id === S.roomId) || { name: S.roomId }).name;
+  syncLangFromLobby();
   S.inCall = true; S.joinedAt = Date.now(); document.body.classList.remove('is-lobby'); $('lobby').hidden = true; $('call').hidden = false;
   ctx(); if (S.stream) startMeter('me', S.stream);
   clearInterval(timerId); timerId = setInterval(() => ($('timer').textContent = formatDuration(Date.now() - S.joinedAt)), 1000); $('timer').textContent = '00:00';
-  $('roomState').textContent = S.transport?.state || 'new';
-  renderTiles(); if (S.pendingInvite) { $('roomCode').value = S.pendingInvite; openPanel('people'); log('Invitación recibida por enlace: pulsa «Unirme con este código».'); }
+  setRoomState('new'); renderTiles();
+  if ($('lobbyLive').checked) live.on = true; startRec(); paintLive();
+  if (S.pendingInvite || opts.legacy) { if (S.pendingInvite) $('roomCode').value = S.pendingInvite; openPanel('people'); $('manualBox').open = true; if (S.pendingInvite) log('Invitación recibida por enlace: pulsa «Unirme con este código».'); return; }
+  const code = normalizeCode(opts.code) || codeFromUrl(location.href);
+  try {
+    let c = code; if (!c) { setRoomState('creando sala'); c = await new RoomsApiClient({ base: apiBase() }).create(); }
+    if (!S.inCall) return;
+    await startMesh(c);
+    if (!code) { if (S.panel !== 'people') openPanel('people'); toast('Sala lista: toca «Invitar» y mándale el enlace a tu amigo', 6000); }
+  } catch (e) { if (!S.transport) { setRoomState('sin servidor'); toast('No se pudo crear la sala por enlace. Usa el respaldo manual.', 6000); if (S.panel !== 'people') openPanel('people'); $('manualBox').open = true; } }
 }
 async function leaveCall() {
   closeMenus(); if (S.sharing) await stopShare();
+  live.on = false; stopRec();
   try { S.transport?.close(); } catch {} S.transport = null; window.__keloSendIntervention = null; capture?.stop(); capture = null;
+  for (const id of [...S.peers.keys()]) dropPeer(id, true);
   Object.keys(analysers).forEach(stopMeter); clearInterval(timerId); clearInterval(startHello.id);
-  S.stream?.getTracks().forEach((t) => t.stop()); S.stream = null; S.remoteStream = null; S.peerHere = false; S.peerHello = false; S.inCall = false; S.panel = null; S.pinned = null; S.unread = 0; S.translating = false;
-  S.peer = { name: 'Invitado', mic: true, cam: true, share: false, audioMode: null };
+  S.stream?.getTracks().forEach((t) => t.stop()); S.stream = null; S.inCall = false; S.panel = null; S.pinned = null; S.unread = 0; S.translating = false;
   Object.values(tiles).forEach((t) => t.el.remove()); Object.keys(tiles).forEach((k) => delete tiles[k]);
-  $('side').hidden = true; document.querySelectorAll('.panel').forEach((p) => (p.hidden = true)); $('captions').replaceChildren(); $('chatList').innerHTML = '<p class="fine empty">Los mensajes viajan por el DataChannel de la sala, directo a la otra persona. Se borran al salir.</p>'; $('chatBadge').hidden = true;
-  $('roomLog').replaceChildren(); $('roomCode').value = ''; $('roomState').textContent = 'new';
+  $('side').hidden = true; document.querySelectorAll('.panel').forEach((p) => (p.hidden = true)); $('captions').replaceChildren(); $('chatList').innerHTML = '<p class="fine empty">Los mensajes viajan por el DataChannel de la sala, directo a las demás personas. Se borran al salir.</p>'; $('chatBadge').hidden = true;
+  $('roomLog').replaceChildren(); $('roomCode').value = ''; setRoomState('new'); $('netBanner').hidden = true;
   $('call').hidden = true; $('lobby').hidden = false; document.body.classList.add('is-lobby'); S.hasAudio = S.hasVideo = false;
-  toast('Saliste de la sala'); await startPreview();
+  toast('Saliste de la sala'); refreshLobbyCode(); await startPreview();
 }
 $('btnLeave').onclick = leaveCall;
-$('joinCall').onclick = joinCall;
-$('haveCode').onclick = () => { joinCall(); openPanel('people'); $('roomCode').focus(); };
+$('joinCall').onclick = () => joinCall();
+$('joinCodeBtn').onclick = () => { const c = normalizeCode($('codeInput').value); if (!c) return toast('Código no válido: son 6 letras o números (ej. ABC 234)'); joinCall({ code: c }); };
+$('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('joinCodeBtn').click(); });
+$('haveCode').onclick = () => joinCall({ legacy: true });
+function refreshLobbyCode() {
+  const c = codeFromUrl(location.href);
+  $('joinCall').textContent = c ? 'Unirse a la sala ' + prettyCode(c) : 'Nueva reunión';
+  $('codeRow').hidden = !!c;
+  if (c) $('lobbyMsg').textContent = 'Te invitaron a la sala ' + prettyCode(c) + '. Escribe tu nombre y toca «Unirse».';
+}
 
 /* ---------------- arranque ---------------- */
 function init() {
   $('roomSel').innerHTML = rooms.map((r) => '<option value="' + r.id + '">' + r.name + '</option>').join('');
-  $('rooms').innerHTML = rooms.map((r) => '<li>' + r.name + ' — Fase 2</li>').join('');
+  $('rooms').innerHTML = rooms.map((r) => '<li>' + r.name + '</li>').join('');
   const qs = new URLSearchParams(location.search); if (qs.get('room') && rooms.some((r) => r.id === qs.get('room'))) $('roomSel').value = qs.get('room');
   $('nameInput').value = localStorage.getItem('kelo-rooms-name') || '';
-  const m = location.hash.match(/invite=([^&]+)/); if (m) { S.pendingInvite = decodeURIComponent(m[1]); $('lobbyMsg').textContent = 'Tienes una invitación a una sala. Entra y pulsa «Unirme con este código».'; }
-  initBarIcons(); buildReactMenu(); paintBar(); refreshLobby(); startPreview();
-  window.__keloRooms = { S, renderTiles, tiles }; // depuración y pruebas
+  const nav = (navigator.language || 'es').slice(0, 2) === 'en' ? 'en' : 'es';
+  const [sp, li] = (localStorage.getItem('kelo-rooms-lang') || (nav + ',' + nav)).split(','); $('lobbySpeak').value = sp === 'en' ? 'en' : 'es'; $('lobbyListen').value = li === 'en' ? 'en' : 'es';
+  const m = location.hash.match(/invite=([^&]+)/); if (m) { S.pendingInvite = decodeURIComponent(m[1]); $('lobbyMsg').textContent = 'Tienes una invitación (código largo). Entra y pulsa «Unirme con este código».'; }
+  refreshLobbyCode();
+  new RoomsApiClient({ base: apiBase() }).ice({ timeoutMs: 60000 }).catch(() => {}); // despierta el servidor gratis de Render mientras eliges
+  initBarIcons(); buildReactMenu(); paintBar(); refreshLobby(); paintLive(); startPreview();
+  window.__keloRooms = { S, renderTiles, tiles, live, sendLiveFinal, onLiveCaption, translateText, paintLive }; // depuración y pruebas
 }
 init();
