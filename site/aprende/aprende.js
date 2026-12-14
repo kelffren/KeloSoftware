@@ -218,4 +218,29 @@
       avisa('Escucha y repite cada frase en voz alta');
     });
   }
+
+  /* Pasada de diseno 08 (2026-12-14): repasar solo las guardadas,
+     como el repaso de Babbel; tocar otra vez muestra todas. */
+  var tarjetas3 = document.querySelector('.tarjetas');
+  if (tarjetas3) {
+    var btnRepaso = document.createElement('button');
+    btnRepaso.type = 'button'; btnRepaso.className = 'repaso-guardadas';
+    btnRepaso.textContent = 'Repasar solo mis guardadas';
+    tarjetas3.parentNode.insertBefore(btnRepaso, tarjetas3);
+    var soloGuardadas = false;
+    btnRepaso.addEventListener('click', function () {
+      var cards = tarjetas3.querySelectorAll('.frase');
+      var nGuard = tarjetas3.querySelectorAll('.frase.guardada').length;
+      if (!soloGuardadas && !nGuard) {
+        avisa('Guarda una frase con el boton Guardar y repasa solo esas');
+        return;
+      }
+      soloGuardadas = !soloGuardadas;
+      cards.forEach(function (c) {
+        c.classList.toggle('oculta-repaso', soloGuardadas && !c.classList.contains('guardada'));
+      });
+      btnRepaso.textContent = soloGuardadas ? 'Ver todas las frases' : 'Repasar solo mis guardadas';
+      if (soloGuardadas) avisa('Repasando tus ' + nGuard + ' frases guardadas');
+    });
+  }
 })();
