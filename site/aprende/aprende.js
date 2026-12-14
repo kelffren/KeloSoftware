@@ -260,4 +260,16 @@
     chipLectura.classList.toggle('muestra', pct > 4);
   };
   addEventListener('scroll', pintaLectura, { passive: true }); pintaLectura();
+
+  /* Pasada de diseno 10 (2026-12-14): compartir la leccion por WhatsApp,
+     como el compartir de SpanishDict; un toque y va a quien lo necesita. */
+  var respEl = document.querySelector('.respuesta');
+  if (respEl) {
+    var btnWa = document.createElement('a');
+    btnWa.className = 'compartir-wa'; btnWa.target = '_blank'; btnWa.rel = 'noopener';
+    btnWa.textContent = 'Compartir esta lección por WhatsApp';
+    btnWa.href = 'https://wa.me/?text=' + encodeURIComponent(
+      document.title.replace(' | KELO Academy', '') + ' ' + location.href);
+    respEl.parentNode.insertBefore(btnWa, respEl.nextSibling);
+  }
 })();
