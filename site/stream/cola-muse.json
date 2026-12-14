@@ -154,6 +154,16 @@
    "id": "reinicio-kick-20261214-0230",
    "tipo": "comando",
    "accion": "iniciar"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod01-mecanico-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 1: el mecánico te quiere cobrar de más, di esto y pagas lo justo",
+   "titulo": "INGLÉS QUE PAGA 1: el mecánico te quiere cobrar de más, di esto y pagas lo justo",
+   "fecha": "2026-12-14T18:18:56-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1186349903905043/9f9s8okc1qs2k6w6280lekbt/ingles-que-paga-modulo-01-mecanico-v1.mp4",
+   "sha256": "46e0a4cdae6ab7e4cd1d0af2340893155d9596927041dd93f888e47e944c5123",
+   "modo": "bolsa"
   }
  ]
 }
