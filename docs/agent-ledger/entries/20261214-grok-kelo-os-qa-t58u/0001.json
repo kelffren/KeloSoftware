@@ -1,0 +1,30 @@
+{
+  "task": "20261214-grok-kelo-os-qa-t58u",
+  "agent": "Grok Bot",
+  "model": "Grok Bot",
+  "branch": "grok/global-rooms-qa",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "paths": [
+    "site/academy/rooms/",
+    "site/kelobiblioteca/",
+    "site/privacy.html",
+    "site/terms.html",
+    "site/data-deletion.html",
+    "scripts/qa/",
+    "tests/global-rooms-qa.test.mjs",
+    "docs/QA-KELO-BUSINESS-OS.md",
+    "docs/agent-ledger/entries/20261214-grok-kelo-os-qa-t58u/"
+  ],
+  "related": [],
+  "type": "START",
+  "summary": "QA de KELO Business OS: crawl de 86 páginas, revisión de maquetación 360/390/768/1280, E2E de Global Rooms y arreglos por prioridad",
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "next": "Arreglar y publicar",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T06:43:06.203Z",
+  "previous": null
+}

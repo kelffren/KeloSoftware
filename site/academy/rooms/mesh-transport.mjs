@@ -12,6 +12,13 @@
 import { backoffDelay, meshMediaPlan, shouldOffer, MESH_MAX, RECONNECT_GIVE_UP_MS } from './rooms-net.mjs';
 
 const OK_STATES = new Set(['connected', 'completed']);
+/** Nivel de calidad para las barras del tile: buena / regular / mala. */
+export function qualityLevel(rtt, loss = 0) {
+  if (rtt == null) return 'good';
+  if (rtt > 0.6 || loss > 0.1) return 'bad';
+  if (rtt > 0.3 || loss > 0.03) return 'fair';
+  return 'good';
+}
 
 export class MeshRoomTransport {
   constructor({ api, code, name = 'Invitado', localStream = null, iceServers = [], peerConnectionFactory, clock = {}, pollMs = 1000, idlePollMs = 2000, giveUpMs = RECONNECT_GIVE_UP_MS, restartAfterMs = 2500,
@@ -68,6 +75,7 @@ export class MeshRoomTransport {
     if (m.type === 'offer' || m.type === 'answer') {
       if (m.type === 'answer' && p.pc.signalingState !== 'have-local-offer') return;
       await p.pc.setRemoteDescription(m.data);
+      if (m.type === 'offer') this._claimTransceivers(p);
       for (const c of p.ice.splice(0)) await p.pc.addIceCandidate(c).catch(() => {});
       if (m.type === 'offer') { await p.pc.setLocalDescription(await p.pc.createAnswer()); await this.api.signal(p.id, 'answer', p.pc.localDescription); }
     }
@@ -81,6 +89,9 @@ export class MeshRoomTransport {
     const p = { id, name: name || 'Invitado', pc, dc: null, ice: [], offerer: shouldOffer(this.me, id), state: 'connecting', createdAt: this.now(), lostSince: 0, everConnected: false, lastRestart: 0, senders: {} };
     this.peers.set(id, p);
     for (const t of this.localStream?.getTracks?.() || []) p.senders[t.kind] = pc.addTrack(t, this.localStream);
+    // Sin cámara o sin micro: quien hace la offer reserva igualmente la línea de audio/video, para poder
+    // compartir pantalla (o activar la cámara después) con replaceTrack, sin renegociar.
+    if (p.offerer && typeof pc.addTransceiver === 'function') for (const kind of ['audio', 'video']) if (!p.senders[kind]) { try { p.senders[kind] = pc.addTransceiver(kind, { direction: 'sendrecv', streams: this.localStream ? [this.localStream] : [] }).sender; } catch {} }
     pc.onicecandidate = (e) => { if (e.candidate) this.api.signal(id, 'ice', e.candidate.toJSON ? e.candidate.toJSON() : e.candidate).catch(() => {}); };
     pc.ontrack = (e) => this._emit('onRemoteTrack', id, e.streams?.[0] || null, e);
     const onConn = () => this._onConnState(p);
@@ -94,6 +105,32 @@ export class MeshRoomTransport {
     p.dc = dc;
     dc.onopen = () => this._emit('onPeerState', p.id, 'channel-open');
     dc.onmessage = (ev) => { let msg; try { msg = JSON.parse(ev.data); } catch { return; } this._emit('onMessage', msg, p.id); };
+  }
+  /** Lado que responde: adopta las líneas de audio/video que no tienen pista local para poder enviar después. */
+  _claimTransceivers(p) {
+    if (typeof p.pc.getTransceivers !== 'function') return;
+    for (const kind of ['audio', 'video']) {
+      if (p.senders[kind]) continue;
+      const tr = p.pc.getTransceivers().find((t) => t.receiver?.track?.kind === kind && !t.sender?.track && !t.stopped);
+      if (tr) { try { tr.direction = 'sendrecv'; if (this.localStream) tr.sender.setStreams?.(this.localStream); } catch {} p.senders[kind] = tr.sender; }
+    }
+  }
+  /** Calidad de conexión por par (RTT y pérdida) para el indicador de la UI. */
+  async quality() {
+    const out = {};
+    for (const p of this.peers.values()) {
+      if (p.state !== 'connected' || typeof p.pc.getStats !== 'function') { out[p.id] = { level: p.state === 'connected' ? 'good' : 'bad' }; continue; }
+      try {
+        let rtt = null, lost = 0, recv = 0;
+        (await p.pc.getStats()).forEach((s) => {
+          if (s.type === 'candidate-pair' && s.nominated && s.state === 'succeeded' && s.currentRoundTripTime != null) rtt = s.currentRoundTripTime;
+          if (s.type === 'inbound-rtp' && !s.isRemote) { lost += s.packetsLost || 0; recv += s.packetsReceived || 0; }
+        });
+        const loss = recv + lost ? lost / (recv + lost) : 0;
+        out[p.id] = { rtt, loss, level: qualityLevel(rtt, loss) };
+      } catch { out[p.id] = { level: 'good' }; }
+    }
+    return out;
   }
   async _negotiate(p, { iceRestart = false } = {}) {
     if (p.pc.signalingState !== 'stable' && !iceRestart) return;
