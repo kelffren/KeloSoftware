@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "task": "20261213-muse-error-log-01",
+  "seq": 2,
+  "time": "2026-12-14T02:45:30Z",
+  "agent": "muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "previous": "79b8b6cfeed8a06319b0ba98ffdd44fb1590bb32d6950f397e1d851f367b9959",
+  "branch": "agent/muse/kelo-error-log-01",
+  "base": "1b64e1f871d1b0e271f32e794e5692bb1ad3d33f",
+  "summary": "Log de errores para todo el proyecto: captura global cliente, codigo dictable KELO-ERR, visor un boton y servidor OVH sin tokens (orden fundador 2026-12-13)",
+  "paths": [
+    "site/kelo-error-log.js",
+    "site/errores.html",
+    "scripts/error-log/",
+    "docs/KELO-ERROR-LOG.md",
+    "site/index.html",
+    "site/meet.html",
+    "site/academy/index.html",
+    "site/academy/rooms/index.html",
+    "site/interpreter/index.html",
+    "site/stream/index.html",
+    "site/arbol-palabras/index.html",
+    "site/lingo/index.html"
+  ],
+  "changes": [
+    "site/kelo-error-log.js: captura onerror/unhandledrejection/fetch/recursos, codigo KELO-ERR-XXXXXX, redaccion de secretos, localStorage 200, envio opcional a endpoint",
+    "site/errores.html: visor un boton en lenguaje claro + copiar detalle",
+    "scripts/error-log/: servidor Node sin dependencias (POST /errores, GET resumen y busqueda por codigo) + resumen-errores.sh sin tokens",
+    "Etiqueta de captura en 8 paginas de entrada (business-os, meet, academy, global-rooms, interprete, stream, arbol-palabras, kelolingo); capa aditiva, dock y contenido del curso intactos",
+    "docs/KELO-ERROR-LOG.md"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node scripts/error-log/prueba.mjs (servidor local puerto 18091)",
+      "result": "PASS",
+      "evidence": "Errores provocados en meet/curso/business-os aparecen con codigo (KELO-ERR-J19QZQ/JX116W/RRRU0X en corrida repo), busqueda por codigo OK, secretos redactados (clave=[OCULTO], Bearer [OCULTO])"
+    }
+  ],
+  "blockers": [
+    "Publicacion bloqueada: token GitHub custom.github devuelve 401 y no hay llave SSH al OVH en esta sesion; rama y commits quedan locales listos para push/PR. Ledger verify ya fallaba en main por evento ajeno 20261206-muse-academy-cinematic-english-05/0002 (preexistente, no tocado)."
+  ],
+  "related": [],
+  "next": "Push de la rama y PR cuando haya acceso GitHub; desplegar errores-server.mjs en OVH puerto 8091 y definir KELO_ERROR_ENDPOINT tras dominio/HTTPS"
+}

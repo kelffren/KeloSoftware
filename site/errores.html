@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KELO · Log de errores</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#17130f;color:#f5efe6;margin:0;padding:20px;max-width:860px;margin:auto}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:#c9bda9;margin:0 0 18px}
+button{background:#7a1f2b;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;margin:0 8px 14px 0}
+.tarjeta{background:#241d16;border:1px solid #3a2f22;border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.codigo{font-size:20px;font-weight:800;letter-spacing:.5px;color:#e8c476}
+.meta{color:#c9bda9;font-size:14px;margin:4px 0}.msg{font-size:16px;margin:6px 0;word-break:break-word}
+details{margin-top:8px}pre{white-space:pre-wrap;word-break:break-word;background:#120e0a;padding:10px;border-radius:10px;font-size:12px}
+.vacio{color:#c9bda9;font-size:17px;padding:24px 0}
+</style></head><body>
+<h1>Log de errores KELO</h1>
+<p class="sub">Si algo falla, dicta el código <b>KELO-ERR-…</b> y Muse lo encuentra al instante.</p>
+<button id="copiar">Copiar todo para Muse</button>
+<button id="probar">Probar: crear un error de ejemplo</button>
+<div id="lista"></div>
+<script src="kelo-error-log.js"></script>
+<script>
+function pintar(){
+  var lista=(window.KELOError?KELOError.listar():[]).slice().reverse();
+  var el=document.getElementById('lista');
+  if(!lista.length){el.innerHTML='<p class="vacio">Sin errores registrados en este dispositivo. 🎉</p>';return;}
+  el.innerHTML=lista.map(function(e){
+    return '<div class="tarjeta"><div class="codigo">'+esc(e.codigo)+'</div>'
+      +'<div class="meta">'+esc(e.fechaET)+' · módulo: <b>'+esc(e.modulo)+'</b> · tipo: '+esc(e.tipo)+'</div>'
+      +'<div class="msg">'+esc(e.mensaje)+'</div>'
+      +'<details><summary>Detalle técnico</summary><pre>'+esc(JSON.stringify(e,null,2))+'</pre></details></div>';
+  }).join('');
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+document.getElementById('copiar').onclick=function(){
+  var txt=JSON.stringify(KELOError.listar(),null,2);
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){alert('Copiado. Pégaselo a Muse.');});
+};
+document.getElementById('probar').onclick=function(){
+  KELOError.registrar('Error de prueba del visor (no es un fallo real)','botón probar');
+  setTimeout(pintar,50);
+};
+pintar();
+</script></body></html>
