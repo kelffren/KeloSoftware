@@ -1,0 +1,44 @@
+{
+  "task": "20261214-grok-word-rush-p0-bugs-01",
+  "agent": "KELO Word Rush (Grok Bot)",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "wordrush/p0-bugs-guardado",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "summary": "Entregado en PR (sin mergear): Word Rush v6.5 con los 5 arreglos P0 de lógica y guardado, solo en site/word-rush/index.html más una prueba reproducible. kelo-arbol-bus.js no se tocó (la corrección fue del lado de Word Rush). Continúa el trabajo de 20261210-muse-word-rush-presion-adaptativa-01 (sin editar sus eventos).",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/word-rush-browser.py",
+    "docs/agent-ledger/entries/20261214-grok-word-rush-p0-bugs-01/"
+  ],
+  "changes": [
+    "chest(early): con 0 corazones no se agrega a done, no se llama a desbloquear del Árbol y no suma racha; el resultado explica que la palabra aún no es tuya",
+    "streakCheck(): la racha vuelve a 0 si la última fecha no es hoy ni ayer, al cargar y antes de sumar",
+    "answer(): el registro en el Árbol llamaba al objeto KeloArbolBus como función (TypeError tragado por try) y nunca contaba aciertos; ahora llama a registrarAcierto/registrarFallo",
+    "bossHit(): usaba KeloArbolBus.good (siempre undefined) en vez del parámetro good; ahora acierto +15 / fallo según good",
+    "loadState(): validación de tipos, null/arreglo/número/JSON corrupto caen a estado por defecto (copia del corrupto en kelo-word-rush-corrupt) y done se limpia y deduplica",
+    "save(): setItem y getItem dentro de try; si no se puede guardar el juego sigue en memoria y muestra aviso #savenote",
+    "words-data.js caído: aviso .deckwarn con Reintentar y contador del mazo real (Mazo reducido: 0 / 25) en vez de 0 / 721",
+    "tests/word-rush-browser.py: 46 comprobaciones; 9+ fallan sobre el main anterior y todas pasan con el cambio"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "python3 -m http.server 8872 -d site; python3 tests/word-rush-browser.py",
+      "result": "PASS",
+      "evidence": "46/46 PASS en Chrome headless contra servidor local; contra el index.html de main fallan las comprobaciones de 0 corazones, racha y Árbol"
+    },
+    {
+      "command": "capturas Chrome headless 1280x800, 390x844 y 360x740 en /workspace/word-rush-audit/capturas/pr-a",
+      "result": "PASS",
+      "evidence": "home, sin corazones, mazo caído, sin guardado y estado null arrancan sin errores JS"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Revisión y merge por el dueño; después PR B (wordrush/p0-movil-layout). NO VERIFICADO en live hasta el merge y el deploy de Pages.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T06:45:14Z",
+  "previous": "d5a0c706d5e7d20653592042b16c0418d531334ab666d2c35b46a548f93ae071"
+}

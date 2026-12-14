@@ -1,0 +1,23 @@
+{
+  "task": "20261214-grok-word-rush-p0-movil-layout-01",
+  "agent": "KELO Word Rush (Grok Bot)",
+  "model": "Grok Bot",
+  "branch": "wordrush/p0-bugs-guardado",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/agent-ledger/entries/20261214-grok-word-rush-p0-movil-layout-01/"
+  ],
+  "related": [],
+  "undone": [],
+  "blockers": [],
+  "type": "START",
+  "summary": "Word Rush (mismo PR que 20261214-grok-word-rush-p0-bugs-01 por presupuesto): JUGAR 100% visible sin scroll en 375x667, 360x740, 390x844 y 1280x800 y favicon, con cambios mínimos de CSS en site/word-rush/index.html.",
+  "changes": [],
+  "tests": [],
+  "next": "Portada en columna flex con héroe elástico, compactar en pantallas bajas, favicon del avatar KELO; medir y abrir/actualizar PR.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T06:49:45Z",
+  "previous": null
+}

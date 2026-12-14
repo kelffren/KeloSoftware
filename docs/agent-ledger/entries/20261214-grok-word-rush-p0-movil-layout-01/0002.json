@@ -1,0 +1,44 @@
+{
+  "task": "20261214-grok-word-rush-p0-movil-layout-01",
+  "agent": "KELO Word Rush (Grok Bot)",
+  "model": "Grok Bot",
+  "branch": "wordrush/p0-bugs-guardado",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "paths": [
+    "site/word-rush/index.html",
+    "docs/agent-ledger/entries/20261214-grok-word-rush-p0-movil-layout-01/"
+  ],
+  "related": [],
+  "undone": [],
+  "blockers": [],
+  "type": "FINISH",
+  "summary": "Entregado en el PR de la rama wordrush/p0-bugs-guardado: portada con JUGAR siempre visible y favicon. Solo CSS y dos <link> en site/word-rush/index.html.",
+  "changes": [
+    "CSS v6.6 acotado a #app:has(#play): portada en columna flex; el héroe de Kelffren se encoge con el alto disponible (min 120px, max 332px) y el resto conserva tamaño",
+    "@media (max-height:760px): h1, sub, misión, botones y pie compactos; se oculta solo la línea «where» de la misión",
+    "Burbuja del saludo ya no se corta en el borde derecho (right:8px)",
+    "Favicon y apple-touch-icon reutilizan site/academy/icons/avatar-48.png y avatar-180.png (assets propios de KELO); sin tocar site/academy"
+  ],
+  "tests": [
+    {
+      "command": "python3 /workspace/word-rush-audit/measure-pr-b.py (Chrome headless, servidor local)",
+      "result": "PASS",
+      "evidence": "JUGAR dentro del viewport, sin tapar y sin scroll en 375x667, 360x740, 390x844 y 1280x800; también 412x915 y 1280x600"
+    },
+    {
+      "command": "python3 /workspace/word-rush-audit/smoke-pr-b.py",
+      "result": "PASS",
+      "evidence": "favicon carga (48px), rondas, mapa, colección, resultado y ?prueba=45 sin errores JS ni HTTP>=400"
+    },
+    {
+      "command": "python3 tests/word-rush-browser.py",
+      "result": "PASS",
+      "evidence": "46/46 con el layout aplicado"
+    }
+  ],
+  "next": "Revisión y merge por el dueño. NO VERIFICADO en live hasta el deploy de Pages.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T06:49:45Z",
+  "previous": "eae63c1f3c6240c1c8a2bf14c59d7ffd4e6583db012d942a92cc85bd5b99f78f"
+}

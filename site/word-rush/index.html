@@ -1,9 +1,21 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#FAF6ED">
+<link rel="icon" type="image/png" sizes="48x48" href="../academy/icons/avatar-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../academy/icons/avatar-180.png">
 <title>KELO Word Rush — Juega y conquista las 721</title>
 <meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
 <!--
+  KELO Word Rush v6.6 (2026-12-14): MÓVIL — JUGAR siempre visible sin scroll en la
+  portada (héroe elástico + compactación en pantallas bajas, solo CSS acotado a
+  #app:has(#play)); favicon y apple-touch-icon del avatar KELO.
+  KELO Word Rush v6.5 (2026-12-14): P0 de lógica y guardado — con 0 corazones la
+  palabra NO se conquista ni suma racha; la racha se reinicia si la última sesión
+  no fue hoy ni ayer; el Árbol de Palabras registra aciertos/fallos (antes se
+  llamaba al objeto como función) y el jefe usa su parámetro good; carga de
+  localStorage robusta ("null", JSON corrupto, tipos raros; setItem que lanza
+  error → se juega en memoria con aviso); si words-data.js falla, aviso claro y
+  contador del mazo real (no «0 / 721»). Prueba: tests/word-rush-browser.py.
   KELO Word Rush v6.4 (2026-12-10): PACK ALFA — Kelffren sin fondo (alfa
   real, fuera la máscara CSS): WebM VP9 en Chrome/Android, WebP animado
   lite en Safari/iOS, póster lite de respaldo y en reduced-motion,
@@ -111,6 +123,9 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .btn.attn{animation:attn 1s ease-in-out infinite}
 @keyframes attn{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 .mean.tap{cursor:pointer}
+.voicenote[hidden]{display:none}
+.deckwarn{margin-top:12px;background:#FDECEC;color:#8A1F1F;border:1px solid #F3C4C4;border-radius:18px;padding:12px 14px;font-size:14px;font-weight:700;text-align:center;line-height:1.4}
+.deckwarn .navlink{color:#8A1F1F;text-decoration:underline;min-height:40px;padding:6px}
 .voicenote{margin-top:12px;background:#FFF4D6;color:#7A5200;border-radius:18px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
 .green{background:#E9F3EC;color:#1D5C3A;box-shadow:none}
 .purple{background:#F0EBFA;color:#4A2E8F;box-shadow:none}
@@ -276,6 +291,28 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .btn,.opt,.tile,.navlink,.back,.collcard,.mean.tap,.wrow,.zone-hit,.zsegs button{touch-action:manipulation}
 .ztools .find{margin:0}
 @media (prefers-reduced-motion:reduce){.opt.ok{animation:none}}
+/* v6.6 (2026-12-14) MÓVIL: JUGAR siempre visible sin scroll. La portada es una columna flex: el héroe de
+   Kelffren se encoge con el alto disponible (en 1280x800 y teléfonos grandes queda como antes) y todo lo
+   demás conserva su tamaño; en pantallas bajas se compacta la misión. Solo afecta la portada (#play). */
+#app:has(#play){display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
+#app:has(#play)>*{flex:none}
+#app:has(#play)>.stage.hero{flex:1 1 0;min-height:120px;height:auto;max-height:332px;margin:10px -8px 2px}
+#app:has(#play) .stage.hero .kelffren{height:calc(100% + 4px);width:auto;aspect-ratio:3/4}
+#app:has(#play) .stage.hero .bubble{right:8px}
+@media (max-height:760px){
+  #app:has(#play) h1{font-size:36px;margin:8px 0 2px}
+  #app:has(#play) .sub{font-size:15px;line-height:1.35}
+  #app:has(#play) .mission{padding:12px 16px;margin-top:10px}
+  #app:has(#play) .mission p{font-size:16px;margin-top:4px}
+  #app:has(#play) .mission .where{display:none}
+  #app:has(#play) .zonechip{margin-top:6px}
+  #app:has(#play) .btn{padding:14px;margin-top:10px}
+  #app:has(#play) .navrow{margin-top:6px}
+  #app:has(#play) .navlink{padding:6px;min-height:44px}
+  #app:has(#play) .stage.hero .bubble{font-size:14px;padding:9px 12px}
+  #app:has(#play) .stage.hero .bubble small{font-size:12px}
+  .foot{margin-top:6px;font-size:11px;line-height:1.4}
+}
 </style></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
@@ -284,6 +321,7 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 <div class="pills"><span class="pill flame" id="streak">🔥 0 días</span></div></div>
 <div class="xpbar"><i id="xpfill" style="width:2%"></i></div>
 <div class="xplabel" id="xplabel">0 / 721 palabras conquistadas</div>
+<div class="voicenote" id="savenote" role="status" hidden></div>
 </div>
 <div id="app"></div>
 <div class="foot">Hasta el 90% de lo que se habla en inglés, jugando en Nueva York.<br>NGSL-Spoken 1.2 · Browne & Culligan, 2017 · CC BY-SA 4.0</div>
@@ -348,22 +386,51 @@ const SAYS={
 const W=(window.KELO_WORDS&&window.KELO_WORDS.length===721)
   ? window.KELO_WORDS.map(o=>[o.word,o.phonetic,o.meaning,o.zone,o.phrase,o.phrasePhonetic,o.phraseEs,o.audio])
   : FALLBACK_W;
-const TOTAL=721, AUDIO_BASE='../kelo-audio/';
+const DECK_OK=(W!==FALLBACK_W), NW=W.length; // NW = 721 con el mazo completo; 25 solo si words-data.js falló
+const TOTAL=NW, AUDIO_BASE='../kelo-audio/';
 
 // ---- Estado (compatible con v1: done/streak/last; suma xp/gems) ----
-let S; try{ S=JSON.parse(localStorage.getItem('kelo-word-rush')||'{}'); }catch(e){ S={}; }
-S.done=S.done||[]; S.streak=S.streak||0; S.last=S.last||''; S.xp=S.xp||0; S.gems=S.gems||0;
+// Carga robusta (v6.5): "null", JSON corrupto, arreglos/strings/números en vez de objeto o campos
+// con tipos raros caen a un estado por defecto con migración segura (nunca pantalla en blanco).
+// Si el JSON está corrupto se guarda una copia en 'kelo-word-rush-corrupt' antes de partir de cero.
+const SAVE_KEY='kelo-word-rush';
+function safeInt(v,def){ v=Number(v); return (isFinite(v)&&v>=0)?Math.floor(v):def; }
+function loadState(){
+  let raw=null, text=null;
+  try{ text=localStorage.getItem(SAVE_KEY); }catch(e){ text=null; }
+  if(text){ try{ raw=JSON.parse(text); }catch(e){ raw=null; try{ localStorage.setItem(SAVE_KEY+'-corrupt',text); }catch(e2){} } }
+  const o=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};
+  const st=Object.assign({},o);
+  st.done=Array.isArray(o.done)?Array.from(new Set(o.done.filter(x=>typeof x==='string'&&x))):[];
+  st.streak=safeInt(o.streak,0); st.last=(typeof o.last==='string')?o.last:'';
+  st.xp=safeInt(o.xp,0); st.gems=safeInt(o.gems,0);
+  if(o.visit!==undefined&&!(typeof o.visit==='number'&&isFinite(o.visit)))delete st.visit;
+  return st;
+}
+let S=loadState();
+let storageOK=true; // false si localStorage no deja guardar (modo privado, cuota, WebView): se juega en memoria
+// Racha: solo sigue viva si la última sesión conquistada fue hoy o ayer; si no, vuelve a 0.
+function dayDiff(last){ const d=new Date(last); if(!last||isNaN(d))return NaN;
+  return Math.round((new Date().setHours(0,0,0,0)-d.setHours(0,0,0,0))/86400000); }
+function streakCheck(){ const d=dayDiff(S.last); if(S.streak>0&&!(d===0||d===1))S.streak=0; }
+streakCheck();
 // Presión adaptativa (v6.2): factor de ritmo del jugador y cuándo se tocó por
 // última vez. Migración sin pérdida: un progreso viejo sin estos campos
 // arranca en 1,00 (ritmo base) y con paceAt=ahora (sin regresión el primer día).
 if(typeof S.pace!=='number'||!(S.pace>=0.7&&S.pace<=1.6))S.pace=1;
 if(typeof S.paceAt!=='number'||!S.paceAt)S.paceAt=Date.now();
 const app=document.getElementById('app');
-function save(){ localStorage.setItem('kelo-word-rush',JSON.stringify(S)); hud(); }
+function save(){
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); storageOK=true; }catch(e){ storageOK=false; }
+  const n=document.getElementById('savenote');
+  if(n){ n.hidden=storageOK; if(!storageOK)n.textContent='⚠️ Este equipo no deja guardar (modo privado o sin espacio). Puedes jugar, pero tu avance solo dura mientras no cierres la página.'; }
+  hud();
+}
 function hud(){
   document.getElementById('streak').textContent='🔥 '+S.streak+' días';
-  document.getElementById('xpfill').style.width=Math.max(2,S.done.length/721*100)+'%';
-  document.getElementById('xplabel').textContent=S.done.length+' / 721 palabras · ⭐ '+S.xp+' XP · 💎 '+S.gems;
+  const got=DECK_OK?S.done.length:W.filter(w=>S.done.includes(w[0])).length;
+  document.getElementById('xpfill').style.width=Math.max(2,got/NW*100)+'%';
+  document.getElementById('xplabel').textContent=DECK_OK?(S.done.length+' / 721 palabras · ⭐ '+S.xp+' XP · 💎 '+S.gems):('⚠️ Mazo reducido: '+got+' / '+NW+' palabras · ⭐ '+S.xp+' XP');
 }
 // ---- Presión adaptativa (regla del fundador, 2026-12-09 23:52 EST) ----
 // «Si respondes lento el temporizador va lento; si respondes rápido va un
@@ -796,13 +863,15 @@ function home(){
     +'<div class="bubble">'+greet
     +'<small>Sesión de 90 segundos · sin gramática, solo juego</small></div></div>'
     +'<h1>Word <span>Rush</span></h1>'
-    +'<p class="sub">Las 721 palabras que sí se usan en Nueva York.</p>'
+    +'<p class="sub">Las '+NW+' palabras que sí se usan en Nueva York.</p>'
+    +(DECK_OK?'':'<div class="deckwarn" role="alert">⚠️ No se pudo cargar el mazo de 721 palabras (revisa tu conexión). Por ahora solo hay '+NW+' palabras básicas.<br><button class="navlink" id="retryDeck">Reintentar</button></div>')
     +(nw? '<div class="mission"><div class="kicker">MISIÓN DE HOY</div><p>Aprende «'+esc(nw[0].toUpperCase())+'» · '+esc(nw[1])+'.</p><p class="where">'+esc(WHERE[nw[3]]||'')+'</p><span class="zonechip" style="color:'+(ACCENT[nw[3]]||'#161A21')+'">'+esc(nw[3])+'</span></div>' : '')
     +'<button class="btn gold" id="play">Jugar</button>'
     +'<div class="navrow"><button class="navlink" id="goMap">🗺️ Mapa</button>'
     +'<button class="navlink" id="goColl">🏆 Colección</button></div>';
   hud();
   document.getElementById('play').addEventListener('pointerdown',()=>{ sfxPop(); startSession(); },{once:true});
+  const rd=document.getElementById('retryDeck'); if(rd)rd.addEventListener('click',()=>location.reload());
   document.getElementById('goMap').addEventListener('pointerdown',()=>{ sfxPop(); viewMap(); });
   document.getElementById('goColl').addEventListener('pointerdown',()=>{ sfxPop(); viewCollection(); });
 }
@@ -810,7 +879,7 @@ function viewMap(openZone){
   clearInterval(timer);
   const cur=(W[nextWord()]||[])[3];
   app.innerHTML=(openZone?'':'<div class="stage mini">'+daniel(kfPick('mapa'))
-    +'<div class="bubble">Toca un lugar. Dentro ves cada palabra y si ya la sabes.<small>'+S.done.length+' de 721.</small></div></div>')
+    +'<div class="bubble">Toca un lugar. Dentro ves cada palabra y si ya la sabes.<small>'+S.done.length+' de '+NW+'.</small></div></div>')
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu mapa</h2></div>'
     +'<div class="map">'+ZONES.map(([e,z])=>{
         const list=W.map((w,i)=>({w,i})).filter(x=>x.w[3]===z);
@@ -870,7 +939,7 @@ function viewCollection(){
   app.innerHTML='<div class="stage mini">'+daniel(mine.length?kfPick('logro'):kfPick('entrada'))
     +'<div class="bubble">'+(mine.length?'Tu colección ya tiene '+mine.length+' palabras tuyas. Toca una y suena.':'Aquí guardarás tus palabras. La primera llega en tu primera ronda.')+'</div></div>'
     +'<div class="viewhead"><button class="back" id="back">Inicio</button><h2>Tu colección</h2></div>'
-    +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' de 721. Toca una y suena.</p>'
+    +(mine.length? '<p class="sub" style="margin-top:12px">'+mine.length+' de '+NW+'. Toca una y suena.</p>'
       +'<input class="find" id="find" type="search" enterkeyhint="search" placeholder="Buscar palabra, zona o lugar" aria-label="Buscar en tu colección">'
       +'<p class="sub nomatch" id="nomatch" hidden>Nada con ese nombre.</p>'
       +mine.map(w=>'<div class="collcard" data-w="'+esc(w[0])+'" data-blob="'+esc((w[0]+' '+w[1]+' '+w[2]+' '+w[3]+' '+(WHERE[w[3]]||'')).toLowerCase())+'"><div class="cword">'+esc(w[0].toUpperCase())
@@ -989,7 +1058,7 @@ function bindOptions(opts,okIdx,why){
   });
 }
 function answer(ok,why,x,y,timedOut){
-  try{window.KeloArbolBus?.(()=>{const w=queue[qi]&&queue[qi].w;if(w)ok?window.KeloArbolBus.registrarAcierto(w[0],'Word Rush'):window.KeloArbolBus.registrarFallo(w[0],'Word Rush')})()}catch(e){} // 🌳
+  try{const B=window.KeloArbolBus,cw=queue[qi]&&queue[qi].w; if(B&&cw)(ok?B.registrarAcierto(cw[0],'Word Rush'):B.registrarFallo(cw[0],'Word Rush'));}catch(e){} // 🌳 v6.5: antes se llamaba al objeto como función y el try tragaba el error
   const fb=document.getElementById('fb');
   const frac=settlePace(ok,!!timedOut); // ajusta el ritmo con la fracción usada de esta tarjeta
   if(ses){ if(ok){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
@@ -1122,7 +1191,7 @@ function bossRound(w){
 }
 // Cada golpe del jefe es una tarjeta temporizada más: puntúa y ajusta el
 // ritmo con settlePace, con el mismo factor que el resto de rondas.
-function bossHit(good,w,x,y){ try{window.KeloArbolBus?.good?window.KeloArbolBus.registrarAcierto(w[0],'Word Rush',15):window.KeloArbolBus.registrarFallo(w[0],'Word Rush')}catch(e){} // 🌳 jefe = contra reloj +15
+function bossHit(good,w,x,y){ try{const B=window.KeloArbolBus; if(B)(good?B.registrarAcierto(w[0],'Word Rush',15):B.registrarFallo(w[0],'Word Rush'));}catch(e){} // 🌳 jefe = contra reloj +15
   const wrap=document.getElementById('wrap');
   if(ses){ if(good){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
     else { ses.bad++; ses.lateRun=0; } }
@@ -1147,13 +1216,17 @@ function bossHit(good,w,x,y){ try{window.KeloArbolBus?.good?window.KeloArbolBus.
 function chest(early){
   clearInterval(timer); kfCompanionArm(false);
   const w=focus;
-  if(!S.done.includes(w[0]))S.done.push(w[0]);
-  try{window.KeloArbolBus?.desbloquear([w[0]],'Word Rush','palabra conquistada')}catch(e){} // 🌳 conquistar suma maestría (done[] ya encendía; sin doble desbloqueo)
-  const today=new Date().toDateString();
-  if(S.last!==today){ S.streak++; S.last=today; }
+  // v6.5: con 0 corazones (early) la palabra NO se conquista ni suma racha; se vuelve a intentar.
+  if(!early){
+    if(!S.done.includes(w[0]))S.done.push(w[0]);
+    try{window.KeloArbolBus?.desbloquear([w[0]],'Word Rush','palabra conquistada')}catch(e){} // 🌳 conquistar suma maestría (done[] ya encendía; sin doble desbloqueo)
+    const today=new Date().toDateString();
+    streakCheck(); // si la última sesión no fue hoy ni ayer, la racha vuelve a 0 antes de sumar
+    if(S.last!==today){ S.streak++; S.last=today; }
+  }
   save();
   const left=W.filter(x=>x[3]===w[3]&&!S.done.includes(x[0])).length;
-  const casi = left===1 ? '¡Te falta 1 palabra para cerrar '+w[3]+'!'
+  const casi = early ? 'Esta palabra todavía no es tuya: sin corazones no se conquista. Repásala y vuelve a intentarlo.' : left===1 ? '¡Te falta 1 palabra para cerrar '+w[3]+'!'
     : left>1 ? 'Te faltan '+left+' en '+w[3]+'. Una ronda más y casi.'
     : '¡Zona '+w[3]+' cerrada! 🏆';
   const comment=kfResultComment({ok:ses?ses.ok:0,bad:ses?ses.bad:0,best:ses?ses.best:0,
