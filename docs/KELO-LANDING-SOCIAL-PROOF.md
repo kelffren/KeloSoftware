@@ -1,5 +1,7 @@
 # KELO Landing · Prueba social: qué conseguir de verdad
 
+> **Estado 2026-12-14 (KELO Valor):** `reviews.showExamples` está en `false`. La landing pública ya NO muestra la valoración 4,9, el «1.200+ estudiantes» ni las reseñas de ejemplo, ni siquiera con la etiqueta «Ejemplo»: la regla del dueño es mostrar solo datos reales. Los textos de ejemplo siguen en `product.json` como guía de formato. **Marcador para el dueño:** cuando haya una reseña real y con permiso, añádela a `reviews.items` con `"example": false` (aparece sola). Para ver los ejemplos al diseñar, pon `showExamples` en `true` solo en local.
+
 La sección `reviews` de `site/academy/products/english/product.json` (y las dos citas junto al hero y la oferta, `hero.quote` / `offerSection.quote`) muestra hoy **reseñas y una valoración inventadas** con la etiqueta «Ejemplo» (`reviews.showExamples: true`). Sirven para ver qué tipo de prueba convence más. Cuando tengas el real, añádelo a `reviews.items` (nombre, oficio, ciudad, estrellas y una frase de menos de 140 caracteres) con `"example": false`; los reales se muestran siempre. Pon `reviews.showExamples: false` antes de anunciar la página con dinero de verdad: publicar testimonios o cifras inventadas como reales es publicidad engañosa (FTC, 16 CFR 255).
 
 ## Qué conseguir, por impacto en la conversión
