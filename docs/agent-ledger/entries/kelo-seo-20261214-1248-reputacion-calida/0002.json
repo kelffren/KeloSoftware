@@ -1,0 +1,18 @@
+{
+  "task": "kelo-seo-20261214-1248-reputacion-calida",
+  "agent": "muse",
+  "branch": "seo/reputacion-lectura-calida",
+  "seq": 2,
+  "time": "2026-12-14T12:46:00-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Reputacion: seccion uso diario con ejemplos reales e invitacion sutil dentro de la lectura",
+  "changes": [
+    "site/aprende/reputacion-de-kelo-academy/index.html",
+    "docs/agent-ledger/entries/kelo-seo-20261214-1248-reputacion-calida/0001.json"
+  ],
+  "tests": [
+    "diff solo aprende/ledger"
+  ],
+  "next": "Verificar en vivo"
+}
