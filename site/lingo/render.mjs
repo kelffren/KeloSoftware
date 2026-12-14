@@ -8,6 +8,7 @@
 import * as E from './engine.mjs';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
+import { offerCardHTML } from './offer.mjs';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -21,7 +22,7 @@ export const DAILY_GOAL_XP = 50;
 
 /** v5 · Anillo SVG de meta diaria: xpToday sobre DAILY_GOAL_XP. */
 export function dailyRingHTML(state) {
-  const goal = DAILY_GOAL_XP;
+  const goal = E.dailyGoalXp(state);
   const pct = Math.max(0, Math.min(100, Math.round(100 * (state.xpToday || 0) / goal)));
   const C = 163.4; // 2π·26
   const off = (C * (1 - pct / 100)).toFixed(1);
@@ -101,7 +102,7 @@ function shell(view, state, body, now) {
 }
 
 /** INICIO: saludo de Kelffren, continuar, resumen y accesos rápidos. */
-export function homeHTML(state, course, now = new Date()) {
+export function homeHTML(state, course, now = new Date(), opts = {}) {
   const states = E.lessonStates(course, state);
   const current = states.find(s => s.isCurrent) || states[states.length - 1];
   const doneCount = Object.keys(state.lessonsDone).length;
@@ -144,9 +145,59 @@ export function homeHTML(state, course, now = new Date()) {
       <a class="kl-rpg-link kl-rpg-boss" href="../rpg/?tab=jefes">${icon('trophy')} Jefe de capítulo</a>
       <a class="kl-rpg-link kl-rpg-mastery" href="../rpg/?tab=maestria">${icon('target')} RPG · Maestría</a>
     </div>
+    ${doneCount >= 1 ? offerCardHTML('home') : ''}
+    ${guestCardHTML(opts.persistent !== false)}
     <p class="kl-note">Gratis y dentro de KELO. Tu progreso se guarda en este teléfono.</p>
   </section>`;
   return shell('home', state, body, now);
+}
+
+/** Aviso de modo invitado + exportar/importar progreso (JSON). */
+export function guestCardHTML(persistent = true) {
+  return `${persistent ? '' : '<div class="kl-card kl-warn" role="alert"><b>No se puede guardar aquí</b><p class="kl-muted">Este navegador bloquea el almacenamiento (¿modo privado?). Lo que avances se perderá al cerrar. Exporta tu progreso para no perderlo.</p></div>'}
+    <div class="kl-card kl-guest" role="note"><b>Modo invitado</b>
+      <p class="kl-muted">Tu progreso vive en este dispositivo. Descárgalo para no perderlo si cambias de teléfono o borras los datos del navegador.</p>
+      <div class="kl-actions kl-actions-row"><button class="kl-btn" data-action="export-progress">Exportar progreso</button><button class="kl-btn" data-action="import-progress">Importar</button></div>
+      <input type="file" accept="application/json,.json" data-role="import-file" hidden aria-label="Archivo de progreso KeloLingo">
+      <p class="kl-muted kl-io-msg" data-role="io-msg" role="status"></p>
+    </div>`;
+}
+
+/** BIENVENIDA: pasos welcome → goal → placeAsk → place (6 preguntas) → result. ob = { step, goalMin, q, answers, placed, skipUnits }. */
+export function onboardingHTML(ob, questions = [], now = new Date()) {
+  const skip = '<button class="kl-btn kl-btn-text" data-action="ob-skip">Saltar por ahora</button>';
+  const dots = ['welcome', 'goal', 'placeAsk', 'place', 'result'];
+  const bar = `<div class="kl-ob-dots" aria-hidden="true">${dots.map(s => `<i class="${s === ob.step ? 'is-on' : ''}"></i>`).join('')}</div>`;
+  let inner;
+  if (ob.step === 'welcome') {
+    inner = `${companionHTML(reactionFor('welcome', E.dayKey(now)))}
+      <h1>¡Bienvenido a KeloLingo!</h1>
+      <p class="kl-muted">Aprende el inglés que usas todos los días en Nueva York: trabajo, subway, tienda, renta y salud. Lecciones cortas, gratis y paso a paso. Yo te acompaño.</p>
+      <div class="kl-actions"><button class="kl-btn kl-btn-primary" data-action="ob-next">Empezar</button>${skip}</div>`;
+  } else if (ob.step === 'goal') {
+    inner = `<h1>¿Cuánto quieres practicar al día?</h1>
+      <p class="kl-muted">Elige una meta. Puedes cambiarla después.</p>
+      <div class="kl-options kl-goal-opts" role="radiogroup" aria-label="Meta diaria">${E.GOAL_OPTIONS.map(g => `<button class="kl-option ${ob.goalMin === g.min ? 'is-selected' : ''}" role="radio" aria-checked="${ob.goalMin === g.min}" data-action="ob-goal" data-min="${g.min}"><span class="kl-opt-letter" aria-hidden="true">${g.min}</span><span class="kl-opt-text"><b>${g.min} min al día</b> · ${g.label}<br><small>Meta: ${g.xp} XP</small></span></button>`).join('')}</div>
+      <div class="kl-actions"><button class="kl-btn kl-btn-primary" data-action="ob-next">Continuar</button>${skip}</div>`;
+  } else if (ob.step === 'placeAsk') {
+    inner = `${companionHTML(reactionFor('thinking', 'ob'), { size: 'sm' })}<h1>¿Ya sabes algo de inglés?</h1>
+      <p class="kl-muted">Una prueba rápida (6 preguntas, 1 minuto) puede llevarte directo a la unidad que te toca. Si prefieres, empiezas desde cero.</p>
+      <div class="kl-actions"><button class="kl-btn kl-btn-primary" data-action="ob-place-start">Hacer la prueba rápida</button><button class="kl-btn" data-action="ob-place-zero">Empiezo desde cero</button>${skip}</div>`;
+  } else if (ob.step === 'place') {
+    const q = questions[ob.q]; const ex = q.exercise;
+    inner = `<p class="kl-eyebrow">Prueba rápida · ${ob.q + 1} de ${questions.length}</p>
+      <div class="kl-bar" role="progressbar" aria-valuenow="${Math.round(100 * ob.q / questions.length)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${100 * ob.q / questions.length}%"></span></div>
+      <h2 class="kl-ex-q">${esc(ex.question)}</h2>
+      <div class="kl-options">${ex.options.map((o, i) => `<button class="kl-option" data-action="ob-pick" data-index="${i}"><span class="kl-opt-letter" aria-hidden="true">${'ABCD'[i] || ''}</span><span class="kl-opt-text">${esc(o.text)}</span></button>`).join('')}</div>
+      ${skip}`;
+  } else {
+    const g = E.GOAL_OPTIONS.find(x => x.min === ob.goalMin) || E.GOAL_OPTIONS[1];
+    const start = ob.skipUnits > 0 ? `Empiezas en la <b>Unidad ${ob.skipUnits + 1}</b>: la prueba mostró que ya dominas lo anterior.` : 'Empiezas en la <b>Unidad 1</b>, paso a paso.';
+    inner = `${companionHTML(reactionFor('perfect', 'ob'), { size: 'sm' })}<h1>¡Todo listo!</h1>
+      <div class="kl-card"><p><b>Tu meta:</b> ${g.min} min al día (${g.xp} XP).</p><p>${start}</p></div>
+      <div class="kl-actions"><button class="kl-btn kl-btn-gold kl-btn-hero" data-action="ob-finish">Ir a mi primera lección</button></div>`;
+  }
+  return `${auroraHTML()}<main class="kl-main kl-onboard"><section class="kl-screen kl-ob kl-ob-${ob.step}">${bar}${inner}</section></main>`;
 }
 
 /** CAMINO: mapa de unidades y nodos con estados real (hecho/actual/bloqueado) + cofres. */
@@ -270,6 +321,7 @@ export function resultHTML(state, summary, now = new Date()) {
     </div>
     ${summary.unitJustCompleted ? `<div class="kl-card kl-chest-card"><b>¡Unidad completa!</b><p class="kl-muted">Tu cofre te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="path">Ir por mi cofre</button></div>` : ''}
     ${errList}
+    ${summary.practice || summary.memory ? '' : offerCardHTML('result')}
     <div class="kl-actions">
       <button class="kl-btn kl-btn-primary" data-action="go" data-view="path">Seguir en el Camino</button>
       <button class="kl-btn" data-action="go" data-view="home">Ir a Inicio</button>

@@ -446,3 +446,26 @@ button,input{touch-action:manipulation}
 .kl-embedded .kl-top{order:0}
 .kl-embedded .kl-nav{order:1;margin:6px 12px 2px}
 .kl-embedded .kl-main{order:2}
+
+/* ===== P1: bienvenida, meta diaria, oferta, modo invitado ===== */
+.kl-onboard{display:flex;flex-direction:column;justify-content:center}
+.kl-ob{max-width:460px;margin:0 auto;width:100%;gap:16px}
+.kl-ob h1{margin:0;font-size:26px;line-height:1.15;text-align:center}
+.kl-ob>.kl-muted{text-align:center;margin:0}
+.kl-ob-dots{display:flex;justify-content:center;gap:7px}
+.kl-ob-dots i{width:8px;height:8px;border-radius:99px;background:#E4D9C4;transition:width .25s,background .25s}
+.kl-ob-dots i.is-on{width:24px;background:var(--ink)}
+.kl-ob .kl-actions{display:grid;gap:10px}
+.kl-ob .kl-opt-text small{color:var(--ink-soft);font-weight:600}
+.kl-btn-text{background:none;border:0;box-shadow:none;color:var(--ink-soft);font-weight:700;padding:10px;text-decoration:underline}
+.kl-embedded .kl-ob{gap:10px}
+.kl-embedded .kl-ob h1{font-size:21px}
+.kl-embedded .kl-ob .kl-companion,.kl-embedded .kl-ob .klf-stage{max-height:120px}
+.kl-embedded .kl-ob .kl-option{min-height:48px;padding:10px 14px}
+.kl-offer{border-color:#B59A69;background:linear-gradient(160deg,#FFFBF1,#F6EEDB)}
+.kl-offer h3{margin:0}
+.kl-offer .kl-offer-cta{text-align:center;text-decoration:none;display:block}
+.kl-guest .kl-actions-row{display:flex;gap:10px;flex-wrap:wrap}
+.kl-guest .kl-actions-row .kl-btn{flex:1 1 140px;padding:12px 14px}
+.kl-io-msg{min-height:1.2em;margin:0;font-size:13px}
+.kl-warn{border-color:#D9A39F;background:#FFF3F1}

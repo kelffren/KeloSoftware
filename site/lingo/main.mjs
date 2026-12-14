@@ -12,6 +12,8 @@ import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs';
 import { createSounds } from './sounds.mjs';
+import { placementQuestions, placementResult } from './onboarding.mjs';
+import { track as trackEvent } from './offer.mjs';
 import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=rpg2'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
 
 const root = document.getElementById('app');
@@ -27,6 +29,10 @@ const exerciseById = new Map(ALL_EXERCISES.map(e => [e.id, e]));
 for (const round of MEMORY_ROUNDS) exerciseById.set(round.id, round);
 const lessonById = new Map(COURSE.units.flatMap(u => u.lessons.map(l => [l.id, { lesson: l, unit: u }])));
 
+const embedded = document.documentElement.classList.contains('kl-embedded');
+const offerSeen = new Set();
+const PQ = placementQuestions(COURSE);
+let ob = null; // estado de la bienvenida: { step, goalMin, q, answers, placed, skipUnits }
 let view = 'home';
 let session = null; // { queue, index, lessonId|null, practice, review, xp, errors[], attempts, correctFirst, combo }
 
@@ -34,6 +40,11 @@ function show(html) {
   root.innerHTML = html; root.scrollTop = 0;
   const main = root.querySelector('.kl-main'); if (main) main.scrollTop = 0;
   enhanceCompanions(root);
+  // Oferta de pago: dentro de Academy (iframe) se abre en la ventana superior; se mide una vez por ubicación.
+  root.querySelectorAll('a[data-offer]').forEach(a => {
+    if (embedded) a.target = '_top';
+    if (!offerSeen.has(a.dataset.offer)) { offerSeen.add(a.dataset.offer); trackEvent('lingo_offer_view', { placement: a.dataset.offer }); }
+  });
   // Transición de pantalla v4: reaplica la clase de entrada (fade/slide CSS).
   root.classList.remove('kl-enter'); void root.offsetWidth; root.classList.add('kl-enter');
 }
@@ -65,7 +76,7 @@ function go(name) {
   session = null; view = name;
   E.regenHearts(state); save();
   const now = new Date();
-  if (name === 'home') show(R.homeHTML(state, COURSE, now));
+  if (name === 'home') show(R.homeHTML(state, COURSE, now, { persistent }));
   else if (name === 'path') show(R.pathHTML(state, COURSE, now));
   else if (name === 'review') show(R.reviewHTML(state, COURSE, now));
   else if (name === 'leagues') show(R.leaguesHTML(state, now));
@@ -73,6 +84,48 @@ function go(name) {
   else if (name === 'shop') show(R.shopHTML(state, now));
   try { history.replaceState(null, '', '#' + name); } catch {}
   if (name === 'path') requestAnimationFrame(() => root.querySelector('.kl-node.is-current')?.scrollIntoView({ block: 'center' }));
+}
+
+// ---------------------------------------------------------------------------
+// Bienvenida (primera visita): meta diaria + prueba de nivel opcional. Se puede saltar y no vuelve a salir.
+// ---------------------------------------------------------------------------
+function startOnboarding() {
+  session = null; view = 'onboarding';
+  ob = { step: 'welcome', goalMin: 10, q: 0, answers: [], placed: false, skipUnits: 0 };
+  trackEvent('lingo_onboarding_start', { embedded });
+  show(R.onboardingHTML(ob, PQ));
+  try { history.replaceState(null, '', '#welcome'); } catch {}
+}
+function finishOnboarding(skipped = false) {
+  if (!ob) return;
+  const skipUnits = ob.placed && !skipped ? ob.skipUnits : 0;
+  const profile = E.completeOnboarding(state, { goalMin: ob.goalMin, skipUnits, course: COURSE });
+  save();
+  trackEvent('lingo_onboarding_done', { goal_min: profile.goalMin, placed_units: profile.placedUnits, skipped, placement: ob.placed && !skipped });
+  ob = null; go(skipUnits > 0 ? 'path' : 'home');
+}
+function exportProgress() {
+  const blob = new Blob([E.exportProgress(state)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `kelolingo-progreso-${E.dayKey(new Date())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  trackEvent('lingo_progress_export', {});
+  const msg = root.querySelector('[data-role="io-msg"]'); if (msg) msg.textContent = 'Listo: se descargó tu archivo de progreso.';
+}
+async function importProgress(file) {
+  const msg = () => root.querySelector('[data-role="io-msg"]');
+  const say = t => { const m = msg(); if (m) m.textContent = t; };
+  if (!file) return;
+  let text = '';
+  try { text = await file.text(); } catch { say('No se pudo leer el archivo.'); return; }
+  const res = E.parseImport(text);
+  if (!res.ok) { say(res.error === 'size' ? 'El archivo es demasiado grande.' : res.error === 'json' ? 'Ese archivo no es un JSON válido.' : 'Ese archivo no es un progreso de KeloLingo.'); return; }
+  try { storage.setItem('kelolingo-v3-backup', JSON.stringify(state)); } catch {}
+  state = res.state; save();
+  trackEvent('lingo_progress_import', { xp: state.xp });
+  go('home');
+  say(`Progreso importado: ${state.xp} XP y ${Object.keys(state.lessonsDone).length} lecciones.`);
 }
 
 function startLesson(lessonId) {
@@ -258,8 +311,26 @@ function finishSession(outOfHearts = false) {
 
 root.addEventListener('click', ev => {
   unlockAudio(window);
+  const offer = ev.target.closest('a[data-offer]');
+  if (offer) { trackEvent('lingo_offer_click', { placement: offer.dataset.offer, embedded }); return; }
   const btn = ev.target.closest('[data-action]'); if (!btn || btn.disabled) return;
   const action = btn.dataset.action;
+  if (action.startsWith('ob-') && ob) {
+    if (action === 'ob-next') { ob.step = ob.step === 'welcome' ? 'goal' : 'placeAsk'; }
+    else if (action === 'ob-goal') { ob.goalMin = Number(btn.dataset.min); }
+    else if (action === 'ob-place-start') { ob.placed = true; ob.step = 'place'; ob.q = 0; ob.answers = []; }
+    else if (action === 'ob-place-zero') { ob.placed = false; ob.skipUnits = 0; ob.step = 'result'; }
+    else if (action === 'ob-pick') {
+      ob.answers.push(checkAnswer(PQ[ob.q].exercise, Number(btn.dataset.index)));
+      ob.q += 1;
+      if (ob.q >= PQ.length) { ob.skipUnits = placementResult(ob.answers, PQ).skipUnits; ob.step = 'result'; }
+    }
+    else if (action === 'ob-skip') { sounds.clickNav(); finishOnboarding(true); return; }
+    else if (action === 'ob-finish') { sounds.levelUp(); finishOnboarding(false); return; }
+    sounds.select(); show(R.onboardingHTML(ob, PQ)); return;
+  }
+  if (action === 'export-progress') { exportProgress(); return; }
+  if (action === 'import-progress') { root.querySelector('[data-role="import-file"]')?.click(); return; }
   if (action === 'go') { sounds.clickNav(); go(btn.dataset.view); }
   else if (action === 'start-lesson') { sounds.select(); startLesson(btn.dataset.lesson); }
   else if (action === 'start-review') { sounds.select(); startReview(); }
@@ -289,6 +360,10 @@ root.addEventListener('click', ev => {
   else if (action === 'refill') { const r = E.refillHearts(state); if (r.ok) sounds.gem(); save(); go(view === 'shop' ? 'shop' : 'path'); }
 });
 
+root.addEventListener('change', ev => {
+  if (ev.target.matches?.('[data-role="import-file"]')) importProgress(ev.target.files?.[0]);
+});
+
 root.addEventListener('input', ev => {
   if (!session || !ev.target.matches?.('[data-role="write-input"]')) return;
   session.ui.typed = ev.target.value;
@@ -310,8 +385,12 @@ root.addEventListener('keydown', ev => {
 });
 
 // Reloj suave: regenera corazones al volver a la app.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !session) go(view); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !session && view !== 'onboarding') go(view); });
 
 const initial = String(location.hash || '').slice(1);
-go(['home', 'path', 'review', 'leagues', 'missions', 'shop'].includes(initial) ? initial : 'home');
+try {
+  if (E.needsOnboarding(state)) startOnboarding();
+  else go(['home', 'path', 'review', 'leagues', 'missions', 'shop'].includes(initial) ? initial : 'home');
+  window.__kloBooted = true;
+} catch (err) { window.__kloShowError?.(err); }
 export { state };
