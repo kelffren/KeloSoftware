@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261214-0629-menos-horas",
+  "agent": "muse",
+  "branch": "seo/menos-horas-diseno07",
+  "seq": 1,
+  "time": "2026-12-14T06:30:59.103339-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina menos horas pagadas + diseno 07 escuchar todas",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
