@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261214-1229-pago-tarde",
+  "agent": "muse",
+  "branch": "seo/pago-tarde-diseno09",
+  "seq": 1,
+  "time": "2026-12-14T12:30:00-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "SEO E8: pagina pago tarde del cheque + diseno 09 chip de lectura",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}

@@ -312,3 +312,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 .repaso-guardadas:active{transform:scale(.97)}
 .frase.oculta-repaso{display:none}
 @media (prefers-reduced-motion:reduce){.repaso-guardadas{transition:none}}
+
+/* Pasada de diseno 09 (2026-12-14): % de lectura + minutos que faltan,
+   como el progreso de BBC Learning English; solo al bajar. */
+.lectura-chip{position:fixed;left:14px;bottom:14px;z-index:40;background:#fff;
+  color:var(--verde);border:1px solid var(--dorado);border-radius:999px;
+  padding:8px 14px;font-size:.85rem;font-weight:700;box-shadow:var(--sombra);
+  opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease}
+.lectura-chip.muestra{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.lectura-chip{transition:none}}
