@@ -336,3 +336,37 @@ test('secreto de tabla: firma nueva con tabla, token viejo de entorno sigue vál
   assert.equal((await seqTabla.unsubscribe(bajaVieja)).ok, true);
   assert.ok(seq); // setup base intacto
 });
+
+test('correo de secuencia: link de SU libro tras la P.D., video primero', () => {
+  const bookUrl = 'https://kelffren.github.io/KeloSoftware/kelobiblioteca/descargar.html?t=TOK';
+  for (const s of SEQUENCE_STEPS) {
+    const m = buildSequenceEmail({name:'Ana Pérez', step:s.step,
+      unsubscribeUrl:'https://ejemplo/baja/TOKEN', bookUrl});
+    assert.ok(m.html.includes(`href="${bookUrl}"`), 'html lleva el link rastreado');
+    assert.match(m.html, /Y tu libro, por si aún no lo descargaste/);
+    assert.ok(m.html.indexOf(s.url) < m.html.indexOf('Y tu libro'),
+      'el video sigue primero, el libro no le roba el clic');
+    assert.ok(m.html.indexOf('P.D.') < m.html.indexOf('Y tu libro'), 'tras la P.D.');
+    assert.ok(m.text.includes(`Y tu libro, por si aún no lo descargaste: ${bookUrl}`));
+  }
+  const sin = buildSequenceEmail({name:'Ana', step:1, unsubscribeUrl:'https://ejemplo/b'});
+  assert.doesNotMatch(sin.html + sin.text, /Y tu libro/); // sin bookUrl no se inventa
+});
+
+test('tick y prueba admin: el link es del libro del lead (fallback el-codigo)', async () => {
+  const {seq, sent} = setup({leads:[
+    lead('ana@gmail.com', {book:'el-mapa-completo'}),
+    lead('luis@gmail.com')]}); // sin book: fallback
+  await seq.tick();
+  assert.equal(sent.length, 2);
+  const tokOf = m => m.html.match(/descargar\.html\?t=([A-Za-z0-9._-]+)/)[1];
+  const ana = sent.find(m => m.to === 'ana@gmail.com');
+  const luis = sent.find(m => m.to === 'luis@gmail.com');
+  assert.equal(verifyTrackToken(tokOf(ana), SECRET).book, 'el-mapa-completo');
+  assert.equal(verifyTrackToken(tokOf(luis), SECRET).book, 'el-codigo-del-ingles');
+  assert.match(ana.text, /descargar\.html\?t=/);
+  await seq.testSend('admin@kelo.com', 1, 'Kelffren', 'el-secreto-del-ingles-rapido');
+  const prueba = sent.at(-1);
+  assert.match(prueba.subject, /^\[Prueba\]/);
+  assert.equal(verifyTrackToken(tokOf(prueba), SECRET).book, 'el-secreto-del-ingles-rapido');
+});
