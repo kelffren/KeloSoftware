@@ -1,0 +1,22 @@
+{
+  "agent": "Muse",
+  "base": "e1a14811ae4c0853dea16c42caecc6d96ef5e91d",
+  "branch": "agent/muse/seo-espejo-juegos-20261214",
+  "blockers": [],
+  "changes": [
+    "regla espejo 2026-12-14 en comentario de aprende.js",
+    "iframe de prueba con &espejo=<timestamp> anti copia vieja",
+    "verificado: prueba-45.js unico en site/, sin copias del juego en aprende/"
+  ],
+  "model": "Muse Wonder",
+  "next": "Merge con autorizacion permanente SEO; verificar en vivo.",
+  "paths": [
+    "site/aprende/aprende.js"
+  ],
+  "summary": "Espejo de pruebas de juego: iframe al original con marca de frescura; si el juego cambia, la prueba cambia. Solo 45s de uso activo.",
+  "task": "espejo-juegos orden fundador 2026-12-14 02:38 ET",
+  "tests": [
+    "prueba-45.js unico: site/prueba-45.js",
+    "aprende/ solo aprende.js como JS, sin logica de juego"
+  ]
+}
