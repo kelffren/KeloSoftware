@@ -58,7 +58,11 @@
     d.v = 2; if (typeof d.vista !== 'number') d.vista = 0;
     return d;
   }
-  function guarda(d) { try { localStorage.setItem(CLAVE, JSON.stringify(d)); } catch (e) {} }
+  function guarda(d) {
+    try { localStorage.setItem(CLAVE, JSON.stringify(d)); } catch (e) {}
+    /* aviso en la misma página (compatible hacia atrás): el Árbol hace viajar el fuego en vivo */
+    try { window.dispatchEvent(new CustomEvent('kelo-arbol:cambio', { detail: { ultima: d.ultima } })); } catch (e) {}
+  }
 
   /* --- mini-toast dorado agrupado, no bloquea el juego --- */
   var colaToast = [], toastTimer = null, toastEl = null;
