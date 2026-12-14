@@ -1,9 +1,14 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#FAF6ED">
+<link rel="icon" type="image/png" sizes="48x48" href="../academy/icons/avatar-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../academy/icons/avatar-180.png">
 <title>KELO Word Rush — Juega y conquista las 721</title>
 <meta name="description" content="Las 721 palabras del NGSL-Spoken 1.2: hasta el 90% de las conversaciones en inglés, jugando en escenas de Nueva York. Sin gramática aburrida.">
 <!--
+  KELO Word Rush v6.6 (2026-12-14): MÓVIL — JUGAR siempre visible sin scroll en la
+  portada (héroe elástico + compactación en pantallas bajas, solo CSS acotado a
+  #app:has(#play)); favicon y apple-touch-icon del avatar KELO.
   KELO Word Rush v6.5 (2026-12-14): P0 de lógica y guardado — con 0 corazones la
   palabra NO se conquista ni suma racha; la racha se reinicia si la última sesión
   no fue hoy ni ayer; el Árbol de Palabras registra aciertos/fallos (antes se
@@ -286,6 +291,28 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .btn,.opt,.tile,.navlink,.back,.collcard,.mean.tap,.wrow,.zone-hit,.zsegs button{touch-action:manipulation}
 .ztools .find{margin:0}
 @media (prefers-reduced-motion:reduce){.opt.ok{animation:none}}
+/* v6.6 (2026-12-14) MÓVIL: JUGAR siempre visible sin scroll. La portada es una columna flex: el héroe de
+   Kelffren se encoge con el alto disponible (en 1280x800 y teléfonos grandes queda como antes) y todo lo
+   demás conserva su tamaño; en pantallas bajas se compacta la misión. Solo afecta la portada (#play). */
+#app:has(#play){display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
+#app:has(#play)>*{flex:none}
+#app:has(#play)>.stage.hero{flex:1 1 0;min-height:120px;height:auto;max-height:332px;margin:10px -8px 2px}
+#app:has(#play) .stage.hero .kelffren{height:calc(100% + 4px);width:auto;aspect-ratio:3/4}
+#app:has(#play) .stage.hero .bubble{right:8px}
+@media (max-height:760px){
+  #app:has(#play) h1{font-size:36px;margin:8px 0 2px}
+  #app:has(#play) .sub{font-size:15px;line-height:1.35}
+  #app:has(#play) .mission{padding:12px 16px;margin-top:10px}
+  #app:has(#play) .mission p{font-size:16px;margin-top:4px}
+  #app:has(#play) .mission .where{display:none}
+  #app:has(#play) .zonechip{margin-top:6px}
+  #app:has(#play) .btn{padding:14px;margin-top:10px}
+  #app:has(#play) .navrow{margin-top:6px}
+  #app:has(#play) .navlink{padding:6px;min-height:44px}
+  #app:has(#play) .stage.hero .bubble{font-size:14px;padding:9px 12px}
+  #app:has(#play) .stage.hero .bubble small{font-size:12px}
+  .foot{margin-top:6px;font-size:11px;line-height:1.4}
+}
 </style></head><body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="wrap">
