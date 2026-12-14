@@ -271,7 +271,7 @@ $('chatForm').onsubmit = (e) => { e.preventDefault(); const text = $('chatInput'
 /* ---------------- DataChannel de control ---------------- */
 function dcOpen() { const dc = S.transport?.dc; return dc && dc.readyState === 'open' ? dc : null; }
 function sendCtl(msg) { const dc = dcOpen(); if (!dc) return false; try { dc.send(JSON.stringify(msg)); return true; } catch { return false; } }
-function sendState() { return sendCtl({ type: 'state', name: S.name, mic: S.micOn && S.hasAudio, cam: S.camOn && S.hasVideo && !S.sharing ? true : !!S.sharing, share: !!S.sharing, audioMode: $('mode').value }); }
+function sendState() { return sendCtl({ type: 'state', name: S.name, mic: S.micOn && S.hasAudio, cam: S.sharing ? true : (S.camOn && S.hasVideo), share: !!S.sharing, audioMode: $('mode').value }); }
 function onControl(raw) {
   const m = sanitizeControl(raw); if (!m) return false;
   if (m.type === 'state') { const first = !S.peerHello; S.peerHello = true; Object.assign(S.peer, { name: m.name || S.peer.name, mic: m.mic, cam: m.cam, share: m.share, audioMode: m.audioMode }); S.peerHere = true; renderTiles(); if (first) sendState(); }
