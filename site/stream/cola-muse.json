@@ -234,6 +234,12 @@
    "url": "https://muse.ai/files/1271298526072844/1030695016144998/l9wxtp80j9hq2fs6ojfkt8kw/ingles-que-paga-modulo-06-barberia-v1.mp4",
    "sha256": "7e3be425f58933e886611b40e880d8927a6296b9c8a05d7406023e44121051e2",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-controlador-publicidad-prueba-20261214-1531",
+   "tipo": "audiencia",
+   "accion": "anunciar",
+   "texto": "Familia KELO: libro gratis de ingles, comenta 100"
   }
  ]
 }
