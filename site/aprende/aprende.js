@@ -272,4 +272,33 @@
       document.title.replace(' | KELO Academy', '') + ' ' + location.href);
     respEl.parentNode.insertBefore(btnWa, respEl.nextSibling);
   }
+
+  /* Pasada de diseno 11 (2026-12-14): copiar las 7 frases de un toque,
+     como guardar la leccion en SpanishDict; van al telefono contigo. */
+  var tarjetas4 = document.querySelector('.tarjetas');
+  if (tarjetas4) {
+    var btnCopiar = document.createElement('button');
+    btnCopiar.type = 'button'; btnCopiar.className = 'copiar-todas';
+    btnCopiar.textContent = 'Copiar las 7 frases';
+    tarjetas4.parentNode.insertBefore(btnCopiar, tarjetas4);
+    btnCopiar.addEventListener('click', function () {
+      var lineas = [document.title.replace(' | KELO Academy', '')];
+      tarjetas4.querySelectorAll('.frase').forEach(function (c) {
+        lineas.push(c.querySelector('.en').textContent + ' — ' +
+                    c.querySelector('.es').textContent);
+      });
+      lineas.push(location.href);
+      var texto = lineas.join('\n');
+      function listo() { avisa('Frases copiadas: pegalas donde quieras'); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(listo, function () { avisa('No se pudo copiar'); });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = texto; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); listo(); }
+        catch (e) { avisa('No se pudo copiar'); }
+        ta.remove();
+      }
+    });
+  }
 })();
