@@ -13,9 +13,11 @@ export function stamp(value) {
 
 export function createDeltaSync({ fullEvery = 60000, limit = 1000, now = Date.now } = {}) {
   let state = null;
+  let generation = 0;
   return {
-    reset() { state = null; },
+    reset() { generation++; state = null; },
     async read(scope, fetchRows) {
+      const ticket = ++generation;
       const previous = state;
       const full = !previous || previous.scope !== scope || now() - previous.fullAt >= fullEvery || !previous.rows.length;
       const cursor = full ? null : { ts: previous.rows.at(-1).ts, id: String(previous.rows.at(-1).id) };
@@ -36,7 +38,7 @@ export function createDeltaSync({ fullEvery = 60000, limit = 1000, now = Date.no
             return row === old || (Object.keys(row).length === Object.keys(old).length &&
               Object.keys(row).every(key => Object.hasOwn(old, key) && row[key] === old[key]));
           })) result = previous.rows;
-      if (state === previous) state = { scope, rows: result, fullAt: reconcile ? now() : previous.fullAt };
+      if (ticket === generation) state = { scope, rows: result, fullAt: reconcile ? now() : previous.fullAt };
       return result;
     }
   };
