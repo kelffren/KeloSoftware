@@ -1,0 +1,53 @@
+/* KELO Academy · inicio en tablet y computadora (bloque 1 · PR único).
+   Solo ≥768px: el móvil (<768) no cambia. Se carga al final de academy/index.html.
+   Breakpoints = tokens de shared/kelo-ui (--bp-tablet 768, --bp-laptop 1024).
+   No toca navigation-wheel.*, kelo-lingo.* ni home-muestra.css (otro PR en curso).
+   La tarjeta «Inglés para Ganar Más» sobre el banner «Tu clase» es diseño
+   (margen negativo de home-muestra.css): se conserva en todos los anchos. */
+@media(min-width:768px){
+  body.ac-home-muestra #scroll{padding-inline:24px}
+  body.ac-home-muestra #scroll>*{max-width:720px}
+  body.ac-home-muestra .top{padding:12px 24px 0}
+  body.ac-home-muestra .hm-menu-btn,
+  body.ac-home-muestra .top-end>button{min-width:44px;min-height:44px}
+  body.ac-home-muestra .hm-search{height:48px}
+  body.ac-home-muestra .hm-search input{min-height:44px}
+  body.ac-home-muestra .hm-hero{height:150px}
+  body.ac-home-muestra .hm-hero h1{font-size:32px}
+  body.ac-home-muestra .hm-hero p{font-size:14.5px}
+  body.ac-home-muestra .hm-card{padding:14px 22px 16px}
+  body.ac-home-muestra .hm-cta{min-height:48px}
+  body.ac-home-muestra .hm-sec{margin-top:14px}
+  body.ac-home-muestra .hm-sec h2{font-size:25px}
+  body.ac-home-muestra .hm-sec>p{font-size:14px;margin-bottom:8px}
+  body.ac-home-muestra .hm-rows{gap:8px}
+  body.ac-home-muestra .hm-row{min-height:56px;padding-block:8px}
+  body.ac-home-muestra .hm-copy strong{font-size:16px}
+  body.ac-home-muestra .hm-copy span{font-size:13.5px}
+}
+@media(min-width:1024px){
+  body.ac-home-muestra #scroll{padding-bottom:120px}
+  body.ac-home-muestra #scroll>*{max-width:1120px}
+  body.ac-home-muestra .hm-home{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
+  body.ac-home-muestra .hm-home>.hm-search,
+  body.ac-home-muestra .hm-home>.hm-hero,
+  body.ac-home-muestra .hm-home>.hm-card,
+  body.ac-home-muestra .hm-home>.hm-empty{grid-column:1/-1}
+  body.ac-home-muestra .hm-home>.hm-search{max-width:640px;width:100%;justify-self:center}
+  body.ac-home-muestra .hm-hero{height:200px;margin-top:14px}
+  body.ac-home-muestra .hm-hero h1{font-size:40px}
+  body.ac-home-muestra .hm-hero p{font-size:16px}
+  body.ac-home-muestra .hm-hero-copy{padding:26px 36px 0;max-width:60%}
+  body.ac-home-muestra .hm-card{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px);column-gap:40px;align-items:center;
+    margin:-48px 32px 0;padding:18px 32px 20px;
+  }
+  body.ac-home-muestra .hm-card>.hm-cta{grid-column:2;grid-row:1/span 4;align-self:center}
+  body.ac-home-muestra .hm-card>:not(.hm-cta){grid-column:1}
+  body.ac-home-muestra .hm-card>.hm-seal{justify-self:start}
+  body.ac-home-muestra .hm-card h2{font-size:26px}
+  body.ac-home-muestra .hm-sec{margin-top:28px}
+}
+@media(min-width:1440px){
+  body.ac-home-muestra #scroll>*{max-width:1240px}
+}

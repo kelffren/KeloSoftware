@@ -304,3 +304,51 @@ body:has(#welcome:not([hidden])) .modules{display:none!important}
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
 #welcome.hero ::selection{background:rgba(14,145,165,.18)}
+
+/* ═════════ Tablet y computadora (bloque 1 · PR A) ═════════
+   Solo ≥768px: por debajo (móvil) nada cambia. Breakpoints = tokens de
+   shared/kelo-ui (--bp-tablet 768, --bp-laptop 1024, --bp-desktop 1280).
+   Tablet: misma columna centrada pero más ancha y con objetivos táctiles
+   ≥44px. ≥1024: dos columnas, personaje/mensaje a la izquierda y el
+   formulario a la derecha; la tarjeta de comunidad cruza ambas. */
+@media(min-width:768px){
+  #welcome.hero{padding-inline:var(--gutter-lg,32px)}
+  #welcome.hero>*{width:min(100%,540px)}
+  #welcome h1{font-size:clamp(48px,6.4vw,60px)}
+  #welcome>p{font-size:18px}
+  .kelo-char-media video{width:min(86.5%,380px)}
+  #welcome .kelo-scroll-hint{min-height:44px}
+  #welcome form#login{padding:26px 26px 22px}
+  #welcome form#login input[type="text"],
+  #welcome form#login input[type="password"]{min-height:56px}
+  #welcome form#login button.primary{min-height:56px}
+  #toggleKey{min-width:44px;min-height:44px}
+  #welcome .kelo-social button{min-height:48px}
+  .kelo-access-pill{min-height:44px;box-sizing:border-box}
+}
+@media(min-width:1024px){
+  #welcome.hero{
+    display:grid;grid-template-columns:minmax(0,500px) minmax(360px,460px);
+    justify-content:center;align-content:start;align-items:start;justify-items:stretch;
+    column-gap:clamp(56px,7vw,128px);row-gap:0;
+    padding:0 var(--gutter-lg,48px) 56px;
+  }
+  #welcome.hero>*{width:auto;max-width:none}
+  #welcome.hero>.kelo-topbar{grid-column:1/-1;grid-row:1;padding-bottom:8px}
+  #welcome.hero>.kelo-char-card{grid-column:1;grid-row:2}
+  #welcome.hero>h1{grid-column:1;grid-row:3}
+  #welcome.hero>p{grid-column:1;grid-row:4;justify-self:center;max-width:42ch}
+  #welcome.hero>.kelo-scroll-hint{display:none}
+  #welcome.hero>form#login{grid-column:2;grid-row:2/span 3;align-self:center;margin:0}
+  #welcome.hero>.login-community{
+    grid-column:1/-1;grid-row:5;justify-self:center;width:min(100%,1000px);margin-top:40px;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-content:start;padding:28px 32px;
+  }
+  #welcome.hero>.login-community>*{grid-column:1}
+  #welcome.hero>.login-community>.ku-brand-rows{grid-column:2;grid-row:1/span 4;align-self:center}
+  .kelo-char-media video{width:min(86.5%,360px)}
+}
+@media(min-width:1440px){
+  #welcome.hero{grid-template-columns:minmax(0,540px) minmax(380px,480px)}
+}
+
