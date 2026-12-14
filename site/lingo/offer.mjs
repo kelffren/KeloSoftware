@@ -1,10 +1,9 @@
 // KeloLingo · offer.mjs
 // Enlace al curso de pago «Inglés para Ganar Más» (página de oferta que ya existe en site/academy/trailer/, con su propio
-// checkout) + medición ligera. El texto del precio es el que ya publica esa página; no se cobra ni se simula pago aquí.
+// checkout) + medición ligera. Sin precio en Lingo (decisión del dueño): solo «Ver el curso»; no se cobra ni se simula pago aquí.
 export const OFFER = {
   name: 'Inglés para Ganar Más',
   page: '../academy/trailer/',
-  pitch: 'Comienza hoy por $1: 7 días de acceso, después $30/mes. Cancela cuando quieras.',
 };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -19,7 +18,7 @@ export function offerCardHTML(placement) {
   return `<div class="kl-card kl-offer" data-offer-card="${esc(placement)}">
     <p class="kl-eyebrow">KELO Academy</p>
     <h3>${esc(OFFER.name)}</h3>
-    <p class="kl-muted">El curso completo para hablar inglés en el trabajo y en la calle. ${esc(OFFER.pitch)}</p>
+    <p class="kl-muted">El curso completo para hablar inglés en el trabajo y en la calle.</p>
     <a class="kl-btn kl-btn-gold kl-offer-cta" data-offer="${esc(placement)}" href="${esc(offerHref(placement))}">Ver el curso</a>
   </div>`;
 }
