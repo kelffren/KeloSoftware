@@ -6,8 +6,8 @@ export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // igual que mee
 export const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
 export const MESH_MAX = 6;
 export const RECONNECT_GIVE_UP_MS = 30000;
-// Backend YA existente de KELO Meet (meet.mjs en kelo-software-inbox): mismas salas, tokens y protocolo mesh.
-export const DEFAULT_ROOMS_API = 'https://kelo-software-inbox.onrender.com/meet-api';
+// Backend KELO Meet (meet.mjs de Grok) en nuestro servidor OVH: mismas salas, tokens y protocolo mesh. Render quedó fuera.
+export const DEFAULT_ROOMS_API = 'https://vps-cfd0fe04.vps.ovh.us/meet-api'; // backend Grok en nuestro OVH (orden fundador 2026-12-14)
 
 /** «abc-123» / «ABC 123» → «ABC123»; null si no es un código válido. */
 export function normalizeCode(input) {
