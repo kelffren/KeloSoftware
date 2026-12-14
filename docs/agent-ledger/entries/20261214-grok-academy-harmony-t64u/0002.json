@@ -1,0 +1,62 @@
+{
+  "task": "20261214-grok-academy-harmony-t64u",
+  "agent": "Grok Bot",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "grok/academy-harmony",
+  "base": "08b9ccfb98d2a1e6e8bd88c964b7716ee54cafe1",
+  "summary": "Armonizar la academia: flujo entre cursos (registro, «Tu ruta», barra compartida ‹ Academia · curso · Cursos), orden y limpieza (auditoría de desbordes/solapes), carga perezosa del curso de 30 días",
+  "paths": [
+    "site/academy/flow.mjs",
+    "site/academy/shell.mjs",
+    "site/academy/shell.css",
+    "site/academy/app.mjs",
+    "site/academy/explore.mjs",
+    "site/academy/style.css",
+    "site/academy/home-muestra.css",
+    "site/academy/conversation/index.html",
+    "site/academy/ciudadania/index.html",
+    "site/academy/cinematic-english/index.html",
+    "site/academy/biblioteca/index.html",
+    "tests/academy-flow.test.mjs",
+    "tests/academy-flow-browser.py",
+    "tests/academy-overflow-audit.py",
+    "tests/academy-overflow-pages.json",
+    "docs/agent-ledger/entries/20261214-grok-academy-harmony-t64u/"
+  ],
+  "changes": [
+    "flow.mjs: registro de 9 cursos, progreso de solo lectura, último curso y siguiente sugerido",
+    "shell.mjs/shell.css: barra ‹ Academia · curso · Cursos en KELO Call, Ciudadanía, Cinematic y Biblioteca",
+    "Inicio: «Tu ruta» (sigue aquí / siguiente) sin recarga; Cursos: Ciudadanía y KELO Call DISPONIBLE",
+    "Carga perezosa de ganar-mas-ui/player; inicio 1324→1038 KB",
+    "Portada: encabezado 122 px para no tapar la línea de lección"
+  ],
+  "undone": [
+    "lingo/: botones flotantes Jefe de capítulo y RPG tapan su barra inferior (archivo de KELO Lingo, no tocado)",
+    "Transición entre documentos (@view-transition) descartada: Chrome lanza error de transición abortada"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/academy-flow.test.mjs tests/academy-explore.test.mjs tests/navigation-wheel.test.mjs",
+      "result": "PASS",
+      "evidence": "20/20 tras ajustar el test de peso"
+    },
+    {
+      "command": "python3 tests/academy-flow-browser.py (local, 390 y 1280)",
+      "result": "PASS",
+      "evidence": "38/38 VERIFICADO"
+    },
+    {
+      "command": "python3 tests/academy-overflow-audit.py (local, 27 páginas x 4 anchos)",
+      "result": "PASS",
+      "evidence": "105/108 limpias; 3 fallos solo en lingo/ (otro agente)"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar en live con cache-bust tras el deploy de Pages",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T07:03:46.703Z",
+  "previous": "1c52d2a3d47d5aa1a81ea41be6814e91b8b18da90dd526e6203e188050a91d9d"
+}

@@ -1,0 +1,110 @@
+[
+ {
+  "name": "app-discover",
+  "path": "academy/index.html?view=discover"
+ },
+ {
+  "name": "app-mycourses",
+  "path": "academy/index.html?view=mycourses"
+ },
+ {
+  "name": "app-courses",
+  "path": "academy/index.html?view=courses"
+ },
+ {
+  "name": "app-library",
+  "path": "academy/index.html?view=library"
+ },
+ {
+  "name": "app-mine",
+  "path": "academy/index.html?view=mine"
+ },
+ {
+  "name": "app-lingo",
+  "path": "academy/index.html?view=lingo"
+ },
+ {
+  "name": "app-tiktok",
+  "path": "academy/index.html?view=tiktok"
+ },
+ {
+  "name": "app-timerush",
+  "path": "academy/index.html?view=timerush"
+ },
+ {
+  "name": "app-wordrush",
+  "path": "academy/index.html?view=wordrush"
+ },
+ {
+  "name": "app-meet",
+  "path": "academy/index.html?view=meet"
+ },
+ {
+  "name": "app-tutor",
+  "path": "academy/index.html?view=tutor"
+ },
+ {
+  "name": "app-review",
+  "path": "academy/index.html?view=review"
+ },
+ {
+  "name": "app-achievements",
+  "path": "academy/index.html?view=achievements"
+ },
+ {
+  "name": "app-author",
+  "path": "academy/index.html?view=author"
+ },
+ {
+  "name": "app-media",
+  "path": "academy/index.html?view=media"
+ },
+ {
+  "name": "call",
+  "path": "academy/conversation/"
+ },
+ {
+  "name": "ciudadania",
+  "path": "academy/ciudadania/"
+ },
+ {
+  "name": "cinematic",
+  "path": "academy/cinematic-english/"
+ },
+ {
+  "name": "trailer",
+  "path": "academy/trailer/"
+ },
+ {
+  "name": "rooms",
+  "path": "academy/rooms/"
+ },
+ {
+  "name": "learn",
+  "path": "academy/learn/"
+ },
+ {
+  "name": "biblioteca",
+  "path": "academy/biblioteca/"
+ },
+ {
+  "name": "tiktok-page",
+  "path": "academy/tiktok/"
+ },
+ {
+  "name": "time-rush-page",
+  "path": "academy/time-rush/"
+ },
+ {
+  "name": "lingo-site",
+  "path": "lingo/"
+ },
+ {
+  "name": "word-rush-site",
+  "path": "word-rush/"
+ },
+ {
+  "name": "rpg-site",
+  "path": "rpg/"
+ }
+]
