@@ -243,4 +243,21 @@
       if (soloGuardadas) avisa('Repasando tus ' + nGuard + ' frases guardadas');
     });
   }
+
+  /* Pasada de diseno 09 (2026-12-14): chip de lectura con % y
+     minutos restantes; aparece al bajar y se despide al final. */
+  var chipLectura = document.createElement('div');
+  chipLectura.className = 'lectura-chip'; chipLectura.setAttribute('aria-hidden','true');
+  document.body.appendChild(chipLectura);
+  var palabras = (document.querySelector('main')||document.body).innerText.split(/\s+/).length;
+  var minutosTotal = Math.max(1, Math.round(palabras / 180));
+  var pintaLectura = function () {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? Math.round(h.scrollTop / max * 100) : 100;
+    var faltan = Math.max(0, Math.ceil(minutosTotal * (1 - pct / 100)));
+    chipLectura.textContent = pct >= 98 ? 'Leccion completa' :
+      pct + '% leido · te faltan ' + faltan + ' min';
+    chipLectura.classList.toggle('muestra', pct > 4);
+  };
+  addEventListener('scroll', pintaLectura, { passive: true }); pintaLectura();
 })();
