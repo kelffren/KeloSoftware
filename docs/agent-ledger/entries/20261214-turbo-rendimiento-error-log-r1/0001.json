@@ -1,0 +1,31 @@
+{
+  "task": "20261214-turbo-rendimiento-error-log-r1",
+  "agent": "KELO Turbo",
+  "model": "unknown",
+  "type": "START",
+  "branch": "agent/turbo/error-log-diferido-r1",
+  "base": "08b9ccfb98d2a1e6e8bd88c964b7716ee54cafe1",
+  "summary": "Rendimiento ronda 1: kelo-error-log.js deja de bloquear el render (stub inline + script diferido) y se anade docs/KELO-CODIGO-AHORRO.md",
+  "paths": [
+    "site/kelo-error-log.js",
+    "site/index.html",
+    "site/academy/index.html",
+    "site/academy/rooms/index.html",
+    "site/lingo/index.html",
+    "site/arbol-palabras/index.html",
+    "site/interpreter/index.html",
+    "site/stream/index.html",
+    "site/meet.html",
+    "docs/KELO-CODIGO-AHORRO.md"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Probar en servidor estatico, abrir PR, medir en live tras el deploy",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T06:49:35.923Z",
+  "previous": null
+}
