@@ -1,0 +1,27 @@
+{
+  "task": "20261214-grok-global-rooms-b1-server",
+  "agent": "Grok Bot",
+  "model": "Grok Bot",
+  "branch": "grok/global-rooms-b1-server",
+  "base": "5213534f04846032f8c877c47b1c93e02a9153a4",
+  "summary": "Backend de Global Rooms sobre la API existente de KELO Meet (meet.mjs): código corto público de 6 caracteres, salas de hasta 6, ICE con TURN propio efímero (TURN_SECRET) o relay público, traducción de respaldo gratuita y CORS para los headers mesh desde GitHub Pages",
+  "paths": [
+    "meet.mjs",
+    "server.mjs",
+    "src/rooms/meet-ice.mjs",
+    "site/academy/rooms/rooms-net.mjs",
+    "tests/global-rooms-b1-server.test.mjs",
+    "docs/agent-ledger/entries/20261214-grok-global-rooms-b1-server/"
+  ],
+  "related": [],
+  "type": "START",
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "next": "Probar y desplegar en Render",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T05:12:03.689Z",
+  "previous": null
+}
