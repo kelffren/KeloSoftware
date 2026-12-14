@@ -341,3 +341,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 .compartir-wa:hover{background:#178a44}
 .compartir-wa:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.compartir-wa{transition:none}}
+
+/* Pasada de diseno 11 (2026-12-14): boton copiar las 7 frases. */
+.copiar-todas{display:inline-flex;align-items:center;gap:8px;margin:0 8px 12px 0;
+  padding:10px 18px;border-radius:999px;border:2px solid currentColor;background:transparent;
+  font:inherit;font-weight:700;cursor:pointer;transition:transform .15s ease}
+.copiar-todas:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.copiar-todas{transition:none}}
