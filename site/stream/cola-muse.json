@@ -253,6 +253,23 @@
    "accion": "anunciar",
    "texto": "Familia KELO: libro gratis de inglés, comenta 100",
    "fecha": "2026-12-14T15:42:33.798453-05:00"
+  },
+  {
+   "id": "kelo-reinicio-puente-detener-20261214-154535",
+   "tipo": "comando",
+   "accion": "detener"
+  },
+  {
+   "id": "kelo-reinicio-puente-iniciar-20261214-154535",
+   "tipo": "comando",
+   "accion": "iniciar"
+  },
+  {
+   "id": "kelo-controlador-publicidad-20261214-154535",
+   "tipo": "audiencia",
+   "accion": "anunciar",
+   "texto": "Familia KELO: libro gratis de inglés, comenta 100",
+   "fecha": "2026-12-14T15:45:35.725020-05:00"
   }
  ]
 }
