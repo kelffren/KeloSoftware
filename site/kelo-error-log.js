@@ -2,7 +2,8 @@
    Captura errores JS, promesas, fetch/red y recursos; asigna código dictable
    KELO-ERR-XXXXXX; guarda local (últimos 200) y envía al servidor si hay endpoint.
    Nunca registra claves/tokens/contraseñas: redacta antes de guardar/enviar.
-   Uso: <script src="kelo-error-log.js" defer></script> lo antes posible.
+   Uso: <script src="kelo-error-log.js" defer></script> (diferido, no bloquea el render).
+   Los errores anteriores a su ejecucion los encola un stub inline minimo (window.__keloEq) que este script drena.
    Opcional antes: window.KELO_ERROR_ENDPOINT='https://.../errores';
                     window.KELO_MODULO='meet'; window.KELO_VERSION='commit-o-version'; */
 (function () {
@@ -69,6 +70,8 @@
     } catch (e) { return null; }
   }
 
+  // Detiene el stub inline (si existe) para no duplicar; sus eventos se reenvian al final.
+  var cola = window.__keloEq || []; if (window.__keloEqOff) { try { window.__keloEqOff(); } catch (e) {} }
   window.addEventListener('error', function (e) {
     if (e.target && e.target !== window && (e.target.src || e.target.href)) {
       registrar('recurso', 'No cargó: ' + (e.target.src || e.target.href), '', e.target.tagName);
@@ -95,6 +98,14 @@
       });
     };
   }
+  // Reenvia los errores capturados antes de que este script (diferido) se ejecutara.
+  cola.forEach(function (x) {
+    if (x.t === 'unhandledrejection') { var r = x.r; registrar('promesa', (r && r.message) || r, r && r.stack, ''); }
+    else if (x.u) registrar('recurso', 'No cargó: ' + x.u, '', x.g);
+    else registrar('javascript', x.m, x.s, (x.f || '') + ':' + (x.l || '') + ':' + (x.c || ''));
+  });
+  window.__keloEq = [];
+
   // API pública: cualquier módulo puede reportar con contexto propio.
   window.KELOError = {
     registrar: function (mensaje, contexto) { return registrar('manual', mensaje, new Error().stack, contexto || ''); },

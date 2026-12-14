@@ -1,0 +1,54 @@
+{
+  "task": "20261214-turbo-rendimiento-error-log-r1",
+  "agent": "KELO Turbo",
+  "model": "unknown",
+  "type": "FINISH",
+  "branch": "agent/turbo/error-log-diferido-r1",
+  "base": "08b9ccfb98d2a1e6e8bd88c964b7716ee54cafe1",
+  "summary": "kelo-error-log.js diferido sin perder errores tempranos; docs/KELO-CODIGO-AHORRO.md",
+  "paths": [
+    "site/kelo-error-log.js",
+    "site/index.html",
+    "site/academy/index.html",
+    "site/academy/rooms/index.html",
+    "site/lingo/index.html",
+    "site/arbol-palabras/index.html",
+    "site/interpreter/index.html",
+    "site/stream/index.html",
+    "site/meet.html",
+    "docs/KELO-CODIGO-AHORRO.md"
+  ],
+  "changes": [
+    "En 8 paginas la etiqueta sincrona del script pasa a: stub inline minimo que encola error/unhandledrejection (window.__keloEq) + script con defer",
+    "kelo-error-log.js detiene el stub y reenvia la cola al registrar; sin duplicados",
+    "Se anade docs/KELO-CODIGO-AHORRO.md (copia de la regla del dueno)",
+    "No se tocaron sw.js, time-rush, oficina, menus, dock ni /aprende/ (dueno activo: solo propuesta en /workspace/kelo-perf/propuestas-ronda1.md)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "servidor estatico local + Chrome (puppeteer-core): 8 paginas, errores de consola/red base vs cambio",
+      "result": "PASS",
+      "evidence": "0 errores nuevos en las 8 paginas; KELOError disponible; script con defer"
+    },
+    {
+      "command": "error sincrono, promesa rechazada y recurso 404 antes del script diferido en /lingo/",
+      "result": "PASS",
+      "evidence": "los 3 quedan en localStorage kelo-error-log-v1, sin duplicados, cola vacia tras drenar"
+    },
+    {
+      "command": "node --check site/kelo-error-log.js",
+      "result": "PASS",
+      "evidence": "sin salida"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261214-turbo-rendimiento-error-log-r1/0001"
+  ],
+  "next": "Medir en live tras el deploy de Pages (Lighthouse 3 corridas, cache-bust). Nota: scripts/agent-ledger.mjs append/verify fallan en main por un evento ajeno (20261206-muse-academy-cinematic-english-05/0002); no se edita, evento propio escrito con el mismo formato.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T06:49:49.108Z",
+  "previous": "2e6a3597f6f6dc4c3a6844daa88435c5fb4fbf973f11ed20225b542d190026ae"
+}
