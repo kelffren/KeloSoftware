@@ -1,0 +1,15 @@
+{
+  "task": "kelo-seo-20261214-curso-gratuito-denso2",
+  "agent": "muse",
+  "branch": "seo/curso-gratuito-denso2",
+  "seq": 1,
+  "time": "2026-12-14T12:48:46.005726-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Pagina curso gratis densa/util diaria sobre main actual (reemplaza PR 456 en conflicto)",
+  "changes": [],
+  "tests": [
+    "diff solo aprende/ledger"
+  ],
+  "next": "Verificar en vivo"
+}
