@@ -287,3 +287,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
   padding:10px 16px;font:inherit;font-weight:700;font-size:.9rem;
   box-shadow:var(--sombra);cursor:pointer}
 @media (prefers-reduced-motion:reduce){.contador-guardadas{transition:none}}
+
+/* Pasada de diseno 06 (2026-12-14): progreso de escucha tipo Babbel. */
+.progreso-escucha{display:flex;align-items:center;gap:12px;margin:18px 0 4px;
+  font-size:.9rem;font-weight:700;color:var(--verde)}
+.progreso-escucha i{flex:1;height:8px;border-radius:999px;background:var(--dorado-suave);overflow:hidden}
+.progreso-escucha b{display:block;height:100%;width:0;border-radius:999px;background:var(--dorado);
+  transition:width .45s ease}
+@media (prefers-reduced-motion:reduce){.progreso-escucha b{transition:none}}
