@@ -1,0 +1,20 @@
+{
+  "task": "kelo-seo-20261214-curso-gratuito",
+  "agent": "muse",
+  "branch": "seo/curso-ingles-gratuito",
+  "seq": 2,
+  "time": "2026-12-14T12:43:40.811921-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina curso de ingles gratuito enlazada hub/blog/pilar/sitemap/llms, FAQ/schema, gratis vs pago honesto",
+  "changes": [
+    "site/aprende/curso-de-ingles-gratuito-para-latinos/index.html",
+    "hub/blog/pilar/sitemap/llms"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; IndexNow; medir indexacion 14d y posicion 30d"
+}
