@@ -1,52 +1,116 @@
-// KeloLingo · sounds.mjs (v4)
-// Efectos de sonido ORIGINALES de KeloLingo, sintetizados con WebAudio.
-// 14 efectos, cada uno atado a un evento real de la app (ver main.mjs).
-// Regla del fundador: solo sonidos con función pedagógica o de confirmación
-// (acierto, error suave, corazón que se pierde, recompensa, cierre).
-// NADA de whoosh, golpes ni pitidos estridentes: tonos senoidales suaves,
-// volumen bajo (ganancia ≤ 0.08), duración corta, siempre con caída exponencial.
+// KeloLingo · sounds.mjs (v6 · "KELO Chime")
+// Efectos de sonido ORIGINALES de KeloLingo, sintetizados con WebAudio (0 bytes de audio
+// descargado, sin muestras con derechos). Firma sonora KELO: marimba cálida + campanas de
+// cristal (un guiño al diamante KELO) sobre la escala pentatónica de Do mayor.
+// Cada efecto va atado a un evento real de la app (ver main.mjs) y respeta el mute.
+// Todo se construye con osciladores senoidales (parciales aditivos) y, si el navegador lo
+// permite, ráfagas de ruido filtrado para el "clic" y el "swoosh"; con ataque de 4 ms y caída
+// exponencial para que suenen nítidos. Pasa por un compresor suave: volumen contenido.
 
-let ctx = null;
+let ctx = null, bus = null;
 function audioCtx(win) {
   try { ctx ??= new (win.AudioContext || win.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
   catch { return null; }
 }
-
-function playNotes(win, notes, { gain = 0.08, type = 'sine' } = {}) {
-  const ac = audioCtx(win); if (!ac) return false;
-  let t = ac.currentTime + 0.02;
-  for (const [freq, dur] of notes) {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(gain, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(ac.destination);
-    o.start(t); o.stop(t + dur + 0.03);
-    t += dur * 0.8;
-  }
-  return true;
+/** Salida común: ganancia maestra → compresor (si existe) → altavoces. */
+function out(ac) {
+  if (bus && bus.ac === ac) return bus.node;
+  const master = ac.createGain(); try { master.gain.value = 0.9; } catch {}
+  let last = master;
+  try { if (ac.createDynamicsCompressor) { const c = ac.createDynamicsCompressor(); master.connect(c); last = c; } } catch {}
+  last.connect(ac.destination);
+  bus = { ac, node: master };
+  return master;
 }
 
-/** Nombres de los 14 efectos de la v4, en orden de catálogo. */
+const SEMI = n => Math.pow(2, n / 12);
+const MARIMBA = [[1, 1, 1], [3.9, 0.3, 0.22], [9.2, 0.08, 0.1]];            // [razón, amplitud, decaimiento relativo]
+const BELL = [[1, 1, 1], [2.01, 0.42, 0.7], [3.0, 0.22, 0.45], [4.24, 0.12, 0.3]];
+const PLUCK = [[1, 1, 1], [2, 0.35, 0.4]];
+
+/** Un parcial: seno con ataque de 4 ms, caída exponencial y glissando opcional. */
+function partial(ac, o, { f, t, dur, gain, glide }) {
+  const osc = ac.createOscillator(), g = ac.createGain();
+  osc.type = 'sine'; osc.frequency.value = f;
+  if (glide) { try { osc.frequency.setValueAtTime?.(f, t); osc.frequency.exponentialRampToValueAtTime?.(glide, t + dur); } catch {} }
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(gain, 0.0002), t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g); g.connect(o);
+  osc.start(t); osc.stop(t + dur + 0.03);
+}
+function note(ac, o, t, f, dur, gain, parts, glide) {
+  for (const [ratio, amp, dec] of parts) partial(ac, o, { f: f * ratio, t, dur: Math.max(0.04, dur * dec), gain: gain * amp, glide: glide ? glide * ratio : undefined });
+}
+/** Ráfaga de ruido filtrado (clic, swoosh). Sin WebAudio completo cae a un tono breve. */
+function noise(ac, o, t, dur, gain, { f0 = 3000, f1 = f0, q = 1.2, type = 'bandpass' } = {}) {
+  try {
+    if (!ac.createBuffer || !ac.createBufferSource || !ac.createBiquadFilter) throw 0;
+    const n = Math.max(1, Math.floor(ac.sampleRate * dur)), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = ac.createBufferSource(), flt = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; flt.type = type; flt.Q.value = q;
+    flt.frequency.setValueAtTime(f0, t); flt.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + Math.min(0.012, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(flt); flt.connect(g); g.connect(o); src.start(t); src.stop(t + dur + 0.02);
+  } catch { note(ac, o, t, f1 || f0, dur, gain * 0.6, [[1, 1, 1]]); }
+}
+const marimba = (ac, o, t, f, g = 0.07, d = 0.34) => note(ac, o, t, f, d, g, MARIMBA);
+const bell = (ac, o, t, f, g = 0.05, d = 0.7) => note(ac, o, t, f, d, g, BELL);
+const thud = (ac, o, t, g = 0.09, f = 150) => partial(ac, o, { f, t, dur: 0.13, gain: g, glide: f * 0.4 });
+const click = (ac, o, t, g = 0.05, f = 3200) => noise(ac, o, t, 0.022, g, { f0: f, f1: f * 0.7, q: 2 });
+const sparkle = (ac, o, t, base, n, step, g) => { for (let i = 0; i < n; i++) bell(ac, o, t + i * step, base * SEMI([0, 4, 7, 12, 16, 19, 24][i % 7] + 12 * Math.floor(i / 7)), g * (1 - i / (n * 1.6)), 0.5); };
+const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5, G6 = 1568, C7 = 2093;
+
+
+const TRIM = { tap: 9, select: 5.5, tokenPlace: 2.9, tokenRemove: 3.5, matchOk: 2.5, correct: 1.9, wrong: 3.1, heartLost: 2.3, finish: 1.65, chest: 2, levelUp: 1.4, streak: 1.8, gem: 3, clickNav: 7.5, press: 7, release: 20, unlock: 2, star: 3, xpTick: 6, pop: 5.5, locked: 4 };
+
+/** Los 14 efectos originales de la v4 (el orden y los nombres no cambian). */
 export const SOUND_NAMES = ['tap', 'select', 'tokenPlace', 'tokenRemove', 'matchOk', 'correct', 'wrong', 'heartLost', 'finish', 'chest', 'levelUp', 'streak', 'gem', 'clickNav'];
+/** Efectos añadidos en la v6. */
+export const EXTRA_SOUND_NAMES = ['press', 'release', 'unlock', 'star', 'xpTick', 'pop', 'locked'];
+export const ALL_SOUND_NAMES = [...SOUND_NAMES, ...EXTRA_SOUND_NAMES];
+/** Qué evento de la app dispara cada efecto (documentación + test de cableado). */
+export const SOUND_EVENTS = {
+  press: 'pointerdown en botón/nodo', release: 'pointerup en botón/nodo', tap: 'siguiente / escuchar', select: 'elegir opción, iniciar lección',
+  tokenPlace: 'palabra colocada', tokenRemove: 'palabra retirada', matchOk: 'pareja correcta', correct: 'acierto (sube de tono con el combo)',
+  wrong: 'error sin perder corazón', heartLost: 'corazón perdido', streak: 'combo de 3+', xpTick: 'XP que sube', star: 'estrellas del resultado',
+  finish: 'lección completa con errores', levelUp: 'lección perfecta / unidad completa', chest: 'abrir cofre', gem: 'gemas ganadas', unlock: 'nodo desbloqueado',
+  pop: 'aparición de personaje / burbuja', clickNav: 'navegar', locked: 'nodo bloqueado',
+};
 
 /** Fábrica de efectos respetando el mute guardado en el estado. */
 export function createSounds(win, { muted = () => false } = {}) {
-  const run = fn => { if (!muted() && win) fn(); };
+  // Cada efecto pasa por su propio volumen (TRIM), medido con render offline para que todos queden a un nivel parecido (picos 0.1–0.42).
+  const play = (name, fn, n) => { if (muted() || !win) return; const ac = audioCtx(win); if (!ac) return; try { const g = ac.createGain(); try { g.gain.value = TRIM[name] ?? 1; } catch {} g.connect(out(ac)); fn(ac, g, ac.currentTime + 0.01, n); } catch {} };
+  const run = (fn, name) => () => play(name, fn);
+  const runN = (fn, name) => (n = 0) => play(name, fn, Math.max(0, Math.min(12, Number(n) || 0)));
   return {
-    tap: () => run(() => playNotes(win, [[880, 0.05]], { gain: 0.02 })),                                   // toque genérico, casi un roce
-    select: () => run(() => playNotes(win, [[659.25, 0.07]], { gain: 0.04 })),                             // elegir una opción
-    tokenPlace: () => run(() => playNotes(win, [[587.33, 0.06], [880, 0.08]], { gain: 0.045 })),           // palabra colocada en la frase
-    tokenRemove: () => run(() => playNotes(win, [[880, 0.06], [587.33, 0.08]], { gain: 0.04 })),            // palabra retirada (descenso amable)
-    matchOk: () => run(() => playNotes(win, [[523.25, 0.08], [659.25, 0.12]], { gain: 0.05 })),             // pareja correcta en Empareja
-    correct: () => run(() => playNotes(win, [[523.25, 0.12], [659.25, 0.12], [783.99, 0.2]], { gain: 0.07 })), // arpegio do-mi-sol: «bien»
-    wrong: () => run(() => playNotes(win, [[233.08, 0.22]], { gain: 0.05 })),                               // un tono bajo y amable
-    heartLost: () => run(() => playNotes(win, [[392, 0.14], [311.13, 0.24]], { gain: 0.05 })),               // descenso suave: corazón perdido
-    finish: () => run(() => playNotes(win, [[523.25, 0.13], [659.25, 0.13], [783.99, 0.3]], { gain: 0.075 })), // fanfarria suave de cierre
-    chest: () => run(() => playNotes(win, [[659.25, 0.11], [880, 0.24]], { gain: 0.07 })),                  // cofre de unidad
-    levelUp: () => run(() => playNotes(win, [[523.25, 0.11], [659.25, 0.11], [783.99, 0.11], [1046.5, 0.26]], { gain: 0.07 })), // unidad completa: arpegio de 4 notas
-    streak: () => run(() => playNotes(win, [[783.99, 0.09], [1046.5, 0.18]], { gain: 0.05 })),              // combo/racha de aciertos
-    gem: () => run(() => playNotes(win, [[1318.5, 0.09], [1567.98, 0.16]], { gain: 0.045 })),               // gemas ganadas/reclamadas: brillo alto y breve
-    clickNav: () => run(() => playNotes(win, [[740, 0.05]], { gain: 0.025 })),                              // navegar entre pantallas
+    press: run((ac, o, t) => { thud(ac, o, t, 0.035, 220); click(ac, o, t, 0.03, 2200); }, 'press'),                 // el botón se hunde
+    release: run((ac, o, t) => { click(ac, o, t, 0.035, 4200); }, 'release'),                                          // el botón rebota
+    tap: run((ac, o, t) => { click(ac, o, t, 0.05, 3000); marimba(ac, o, t, 880, 0.025, 0.1); }, 'tap'),
+    select: run((ac, o, t) => { marimba(ac, o, t, E5, 0.06, 0.28); click(ac, o, t, 0.03); }, 'select'),
+    tokenPlace: run((ac, o, t) => { marimba(ac, o, t, 587.33, 0.05, 0.16); marimba(ac, o, t + 0.05, 880, 0.055, 0.2); }, 'tokenPlace'),
+    tokenRemove: run((ac, o, t) => { marimba(ac, o, t, 880, 0.045, 0.14); marimba(ac, o, t + 0.05, 587.33, 0.045, 0.18); }, 'tokenRemove'),
+    matchOk: run((ac, o, t) => { bell(ac, o, t, C6, 0.05, 0.5); bell(ac, o, t + 0.06, E6, 0.05, 0.6); }, 'matchOk'),
+    // Acierto: arpegio brillante; con cada acierto seguido sube un semitono (hasta +7).
+    correct: runN((ac, o, t, n) => { const k = SEMI(n); marimba(ac, o, t, G5 * k, 0.07, 0.3); marimba(ac, o, t + 0.07, C6 * k, 0.07, 0.34); bell(ac, o, t + 0.14, E6 * k, 0.06, 0.8); bell(ac, o, t + 0.14, G6 * k, 0.03, 0.8); }, 'correct'),
+    // Error: "bonk" grave y amable + segundo tono que cae, un poco desafinado para sonar a "uy".
+    wrong: run((ac, o, t) => { thud(ac, o, t, 0.1, 160); note(ac, o, t, 277.18, 0.22, 0.06, [[1, 1, 1], [1.5, 0.4, 0.6]], 233.08); note(ac, o, t + 0.13, 220, 0.3, 0.06, [[1, 1, 1], [1.5, 0.4, 0.6]], 174.6); }, 'wrong'),
+    heartLost: run((ac, o, t) => { click(ac, o, t, 0.07, 1800); note(ac, o, t, 660, 0.42, 0.06, [[1, 1, 1], [2, 0.3, 0.5]], 196); thud(ac, o, t + 0.28, 0.1, 120); }, 'heartLost'),
+    streak: run((ac, o, t) => { noise(ac, o, t, 0.32, 0.05, { f0: 500, f1: 5000, q: 0.8 }); bell(ac, o, t + 0.16, G6, 0.06, 0.6); bell(ac, o, t + 0.22, C7, 0.06, 0.8); }, 'streak'),
+    xpTick: runN((ac, o, t, n) => { marimba(ac, o, t, 1318.5 * SEMI(n), 0.04, 0.12); }, 'xpTick'),
+    star: runN((ac, o, t, n) => { const f = [C6, E6, G6][n % 3]; bell(ac, o, t, f, 0.06, 0.9); thud(ac, o, t, 0.05, 260); sparkle(ac, o, t + 0.04, f, 3, 0.05, 0.02); }, 'star'),
+    // Lección completa (con errores): fanfarria corta + acorde de campanas.
+    finish: run((ac, o, t) => { [C5, E5, G5, C6].forEach((f, i) => marimba(ac, o, t + i * 0.075, f, 0.065, 0.3)); [C6, E6, G6].forEach(f => bell(ac, o, t + 0.34, f, 0.05, 1.1)); sparkle(ac, o, t + 0.4, C6, 5, 0.06, 0.03); }, 'finish'),
+    // Lección perfecta / unidad completa: fanfarria grande con barrido y destellos.
+    levelUp: run((ac, o, t) => { noise(ac, o, t, 0.3, 0.04, { f0: 400, f1: 4500, q: 0.8 }); [C5, E5, G5, C6, E6, G6].forEach((f, i) => marimba(ac, o, t + i * 0.065, f, 0.06, 0.3)); [C6, E6, G6, C7].forEach(f => bell(ac, o, t + 0.42, f, 0.05, 1.4)); sparkle(ac, o, t + 0.5, G6, 8, 0.07, 0.035); }, 'levelUp'),
+    // Cofre: crujido de la tapa, "pop" y lluvia de destellos.
+    chest: run((ac, o, t) => { note(ac, o, t, 140, 0.34, 0.035, [[1, 1, 1], [1.97, 0.6, 0.8]], 230); note(ac, o, t + 0.04, 145, 0.3, 0.025, [[1, 1, 1]], 90); thud(ac, o, t + 0.36, 0.09, 190); bell(ac, o, t + 0.38, C6, 0.06, 1.0); bell(ac, o, t + 0.38, G6, 0.04, 1.0); sparkle(ac, o, t + 0.45, E6, 9, 0.065, 0.04); }, 'chest'),
+    gem: run((ac, o, t) => { bell(ac, o, t, 2637, 0.035, 0.4); bell(ac, o, t + 0.07, 3136, 0.035, 0.55); bell(ac, o, t + 0.14, 4186, 0.02, 0.6); }, 'gem'),
+    unlock: run((ac, o, t) => { click(ac, o, t, 0.06, 2500); thud(ac, o, t + 0.04, 0.06, 200); [G5, C6, E6].forEach((f, i) => bell(ac, o, t + 0.12 + i * 0.07, f, 0.05, 0.7)); }, 'unlock'),
+    pop: run((ac, o, t) => { partial(ac, o, { f: 420, t, dur: 0.12, gain: 0.07, glide: 1100 }); click(ac, o, t + 0.09, 0.03, 4000); }, 'pop'),
+    locked: run((ac, o, t) => { thud(ac, o, t, 0.07, 180); marimba(ac, o, t + 0.05, 311.13, 0.04, 0.16); }, 'locked'),
+    clickNav: run((ac, o, t) => { click(ac, o, t, 0.04, 3600); marimba(ac, o, t, 740, 0.028, 0.1); }, 'clickNav'),
   };
 }

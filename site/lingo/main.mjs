@@ -12,6 +12,7 @@ import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs';
 import { createSounds } from './sounds.mjs';
+import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs';
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
 import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=rpg2'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
@@ -25,6 +26,8 @@ let state = E.loadState(storage);
 let persistent = E.saveState(storage, state);
 const save = () => { persistent = E.saveState(storage, state) && persistent; };
 const sounds = createSounds(window, { muted: () => state.muted === true });
+installPressSounds(root, sounds);
+let pendingUnlock = false; // tras completar una lección, el nodo nuevo se "desbloquea" con animación y sonido
 const exerciseById = new Map(ALL_EXERCISES.map(e => [e.id, e]));
 for (const round of MEMORY_ROUNDS) exerciseById.set(round.id, round);
 const lessonById = new Map(COURSE.units.flatMap(u => u.lessons.map(l => [l.id, { lesson: l, unit: u }])));
@@ -83,7 +86,11 @@ function go(name) {
   else if (name === 'missions') show(R.missionsHTML(state, now));
   else if (name === 'shop') show(R.shopHTML(state, now));
   try { history.replaceState(null, '', '#' + name); } catch {}
-  if (name === 'path') requestAnimationFrame(() => root.querySelector('.kl-node.is-current')?.scrollIntoView({ block: 'center' }));
+  if (name === 'path') requestAnimationFrame(() => {
+    root.querySelector('.kl-node.is-current')?.scrollIntoView({ block: 'center' });
+    const cur = root.querySelector('.kl-node.is-current');
+    if (pendingUnlock && cur) { pendingUnlock = false; cur.classList.add('is-unlocking'); sounds.unlock(); }
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -224,8 +231,8 @@ function doCheck() {
   if (ok) {
     session.combo += 1;
     if (firstTry) session.correctFirst += 1;
-    sounds.correct();
-    if (session.combo >= 3) sounds.streak();
+    sounds.correct(session.combo - 1); // sube un semitono con cada acierto seguido
+    if (session.combo >= 3) setTimeout(() => sounds.streak(), 260);
     try { navigator.vibrate?.(10); } catch {}
     // Lectura activa: la respuesta correcta se escucha en el momento del acierto.
     const said = spokenAnswer(ex);
@@ -244,6 +251,7 @@ function doCheck() {
   ui.reveal = true;
   const fb = { ok, combo: session.combo };
   paintExercise(fb);
+  if (ok) floatText(window, root.querySelector('.kl-feedback'), '+' + result.xpGained + ' XP');
   // Corazón perdido (v4): el primer corazón vacío se encoge/roto en CSS.
   if (!ok && result.heartLost) root.querySelector('.kl-hearts .kl-heart.is-empty')?.classList.add('is-lost');
   // Rellena la respuesta correcta visible en el pie cuando falló.
@@ -291,6 +299,7 @@ function finishSession(outOfHearts = false) {
     earnLessonGold(s.lessonId); // oro RPG por estudiar (tope diario en servidor)
     try{window.KeloArbolBus?.desbloquear(lesson.words.map(w=>w.en),'KeloLingo','lección completada')}catch(e){} // 🌳 +10 a cada palabra de la lección
     unitJustCompleted = !wasComplete && E.unitComplete(COURSE, unit, state);
+    if (!s.practice) pendingUnlock = true;
     save();
   }
   if (s.review) { E.dailyMissions(state); save(); }
@@ -303,6 +312,8 @@ function finishSession(outOfHearts = false) {
   if (unitJustCompleted) sounds.levelUp();
   // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.
   animateCounts();
+  confettiBurst(window, { count: s.errors.length === 0 ? 72 : 40 });
+  starSounds(root, sounds); xpTicks(sounds, 5);
 }
 
 // ---------------------------------------------------------------------------
@@ -356,7 +367,7 @@ root.addEventListener('click', ev => {
     session.ui.matchSel = null; paintExercise();
   }
   else if (action === 'claim-mission') { const r = E.claimMission(state, btn.dataset.mission); if (r.ok) sounds.gem(); save(); go('missions'); }
-  else if (action === 'claim-chest') { const r = E.claimChest(state, btn.dataset.unit); if (r.ok) sounds.chest(); save(); go('path'); }
+  else if (action === 'claim-chest') { const r = E.claimChest(state, btn.dataset.unit); save(); if (r.ok) chestOpen(window, { gems: E.GEMS_PER_CHEST, sounds, onOpen: () => sounds.chest(), onDone: () => go('path') }); else go('path'); }
   else if (action === 'refill') { const r = E.refillHearts(state); if (r.ok) sounds.gem(); save(); go(view === 'shop' ? 'shop' : 'path'); }
 });
 

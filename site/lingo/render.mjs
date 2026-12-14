@@ -5,6 +5,7 @@
 // Repaso, Ligas, Misiones y Tienda de gemas. Branding KELO: crema #FAF6ED,
 // verde #263D30, dorado #B59A69 (acentos, fonética y recompensas).
 
+import { characterHTML, chestHTML, moodFor } from './cast.mjs';
 import * as E from './engine.mjs';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
@@ -116,7 +117,7 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
       ${companionHTML(reaction)}
       <div class="kl-hero-meta">
         ${dailyRingHTML(state)}
-        <span class="kl-hero-streak"><span class="kl-flame">${icon('flame')}</span> <b>${state.streak}</b>&nbsp;días de racha</span>
+        <span class="kl-hero-streak">${characterHTML('chispa', { size: 46, mood: state.streak > 0 ? 'idle' : 'sad' })} <b>${state.streak}</b>&nbsp;días de racha</span>
       </div>
       <div class="kl-hero-cta">
         <p class="kl-eyebrow kl-hero-eyebrow">Tu camino · ${esc(course.title)}</p>
@@ -201,23 +202,44 @@ export function onboardingHTML(ob, questions = [], now = new Date()) {
 }
 
 /** CAMINO: mapa de unidades y nodos con estados real (hecho/actual/bloqueado) + cofres. */
+/** Geometría del mapa: nodos en zigzag suave (seno) con espaciado fijo. x en % del ancho, y en px. */
+export const MAP_ROW = 136, MAP_TOP = 64;
+export function mapPoints(n) {
+  return Array.from({ length: n }, (_, i) => ({ x: Math.round((50 + 27 * Math.sin(i * 1.05 + 0.35)) * 10) / 10, y: MAP_TOP + i * MAP_ROW }));
+}
+/** Curva S entre nodos consecutivos (coordenadas del viewBox: x 0–100, y px). Centro del nodo = y + 40. */
+export function trailPath(points, upTo = points.length - 1) {
+  if (points.length < 2) return '';
+  let d = `M ${points[0].x} ${points[0].y + 40}`;
+  for (let i = 1; i <= Math.min(upTo, points.length - 1); i++) {
+    const p = points[i - 1], q = points[i], m = (p.y + q.y) / 2 + 40;
+    d += ` C ${p.x} ${m}, ${q.x} ${m}, ${q.x} ${q.y + 40}`;
+  }
+  return d;
+}
+
 export function pathHTML(state, course, now = new Date()) {
   const states = E.lessonStates(course, state);
   const byUnit = new Map();
   for (const s of states) { if (!byUnit.has(s.unit.id)) byUnit.set(s.unit.id, { unit: s.unit, items: [] }); byUnit.get(s.unit.id).items.push(s); }
   const unitsHTML = [...byUnit.values()].map(({ unit, items }, ui) => {
     const complete = E.unitComplete(course, unit, state);
+    const pts = mapPoints(items.length + 1); // el último punto es el cofre
+    const chestY = pts[items.length].y;
     const chest = complete
       ? (state.chests[unit.id]
-        ? `<span class="kl-chest is-open">Cofre abierto · +${E.GEMS_PER_CHEST} gemas</span>`
-        : `<button class="kl-chest" data-action="claim-chest" data-unit="${unit.id}">${icon('chest')} Abrir cofre de la unidad · +${E.GEMS_PER_CHEST} gemas</button>`)
-      : '';
+        ? `<span class="kl-chest kl-chest-node is-open" style="--y:${chestY}px">${chestHTML('open', 96)}<span>Cofre abierto · +${E.GEMS_PER_CHEST} gemas</span></span>`
+        : `<button class="kl-chest kl-chest-node" data-action="claim-chest" data-unit="${unit.id}" style="--y:${chestY}px">${chestHTML('ready', 100)}<span>Abrir cofre de la unidad · +${E.GEMS_PER_CHEST} gemas</span></button>`)
+      : `<span class="kl-chest-node is-locked" style="--y:${chestY}px" aria-label="Cofre de la unidad (bloqueado)">${chestHTML('locked', 88)}<span>Cofre de la unidad</span></span>`;
+    const curIdx = items.findIndex(s => s.isCurrent);
+    const doneUpTo = curIdx >= 0 ? curIdx : (complete ? items.length : -1);
     const nodes = items.map((s, i) => {
       const cls = s.state === 'done' ? 'is-done' : s.isCurrent ? 'is-current' : 'is-locked';
-      const nodeIcon = s.state === 'done' ? icon('check') : s.isCurrent ? icon('play') : icon('lock');
-      const off = [0, 1, 0, -1][i % 4];
-      return `<div class="kl-node-row" style="--off:${off};--delay:${i}">
-        ${s.isCurrent ? '<span class="kl-node-bubble" aria-hidden="true">EMPIEZA</span>' : ''}
+      const nodeIcon = s.state === 'done' ? icon('star') : s.isCurrent ? icon('play') : icon('lock');
+      const { x, y } = pts[i];
+      const guide = s.isCurrent ? `<span class="kl-guide ${x < 50 ? 'is-right' : 'is-left'}">${characterHTML('kelito', { size: 76, mood: 'talk' })}</span>` : '';
+      return `<div class="kl-node-row" style="--x:${x};--y:${y}px;--delay:${i}">
+        ${s.isCurrent ? '<span class="kl-node-bubble" aria-hidden="true">EMPIEZA</span>' : ''}${guide}
         <button class="kl-node ${cls}" data-action="start-lesson" data-lesson="${s.lesson.id}" ${s.state === 'locked' ? 'disabled' : ''}
           aria-label="${esc(s.lesson.title)}${s.state === 'done' ? ' (completada, practicar)' : s.isCurrent ? ' (actual)' : ' (bloqueada)'}">
           <span class="kl-node-icon">${nodeIcon}</span>
@@ -225,9 +247,11 @@ export function pathHTML(state, course, now = new Date()) {
         <div class="kl-node-label"><b>${esc(s.lesson.title)}</b><span>${s.isCurrent ? 'Tú vas aquí' : esc(s.lesson.scene)}</span></div>
       </div>`;
     }).join('');
+    const H = chestY + 150;
+    const trail = `<svg class="kl-map-trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="kl-trail-bg" d="${trailPath(pts, items.length)}"/>${doneUpTo > 0 ? `<path class="kl-trail-done" d="${trailPath(pts, doneUpTo)}"/>` : ''}</svg>`;
     return `<section class="kl-unit kl-world" style="--unit-accent:${UNIT_ACCENTS[ui % UNIT_ACCENTS.length]}">
       <header class="kl-unit-head"><div><h2>${esc(unit.title)}</h2><p>${esc(unit.desc)}</p></div><span class="kl-unit-num">Unidad ${ui + 1}</span></header>
-      <div class="kl-path">${nodes}</div>${chest}
+      <div class="kl-path kl-map" style="height:${H}px">${trail}${nodes}${chest}</div>
     </section>`;
   }).join('');
   const reaction = reactionFor('lessonStart', E.dayKey(now));
@@ -291,7 +315,7 @@ export function exerciseHTML(ex, ui = {}) {
 export function feedbackHTML(result, ex) {
   const reaction = reactionFor(result.combo >= 3 ? 'combo' : result.ok ? 'correct' : 'wrong', ex.id + result.ok);
   return `<div class="kl-feedback ${result.ok ? 'is-ok' : 'is-bad'}">
-    ${companionHTML(reaction, { size: 'sm' })}
+    ${characterHTML('kelito', { size: 84, mood: moodFor(result.combo >= 3 ? 'combo' : result.ok ? 'correct' : 'wrong'), enter: true })}
     ${result.ok ? '<b>¡Correcto!</b>' : `<b>Casi.</b> <span>La respuesta correcta es: <strong class="kl-correct-answer"></strong></span>`}
     ${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
     <button class="kl-btn ${result.ok ? 'kl-btn-primary' : 'kl-btn-danger'}" data-action="next">Continuar</button>
@@ -311,6 +335,7 @@ export function resultHTML(state, summary, now = new Date()) {
     `<i style="--x:${(i * 41) % 100};--d:${(i % 8) * 0.14};--r:${(i * 67) % 360};--c:${i % 3}"></i>`).join('')}</div>`;
   const body = `<section class="kl-screen kl-result">
     ${confetti}
+    <div class="kl-cast-row">${characterHTML('kelito', { size: 150, mood: 'cheer', enter: true })}${characterHTML('chispa', { size: 78, mood: 'cheer', enter: true })}<span class="kl-streak-chip"><b>${state.streak}</b>${state.streak === 1 ? 'día de racha' : 'días de racha'}</span></div>
     ${companionHTML(reaction)}
     <h1>${summary.memory ? '¡89 rondas de memoria!' : summary.practice ? '¡Práctica completada!' : '¡Lección completada!'}</h1>
     ${starsHTML(summary.accuracy)}
@@ -414,7 +439,7 @@ export function shopHTML(state, now = new Date()) {
 /** Modal sin corazones. */
 export function noHeartsHTML(state, now = new Date()) {
   const reaction = reactionFor('noHearts', E.dayKey(now));
-  return `<section class="kl-screen">${companionHTML(reaction)}
+  return `<section class="kl-screen"><div class="kl-cast-sad">${characterHTML('kelito', { size: 120, mood: 'sad', enter: true })}</div>${companionHTML(reaction)}
     <div class="kl-card"><h1>Te quedaste sin corazones</h1>
     <p class="kl-muted">Vuelven solos, 1 cada ${E.HEART_REGEN_MINUTES} minutos (el próximo en ${E.minutesToNextHeart(state, now)} min). También puedes practicar una lección completada para recuperar 1, o recargar con gemas.</p>
     <div class="kl-actions">
