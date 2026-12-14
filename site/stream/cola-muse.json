@@ -290,6 +290,16 @@
    "url": "https://muse.ai/files/1271298526072844/1464688539208727/p36n740nrxj8iwodd1llmtow/ingles-que-paga-modulo-08-vecino-v1.mp4",
    "sha256": "a29dc5f60438540d7eab09f4b3e6906556c781684c127cbee3c231d94ef2fc18",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod09-plomero-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 9: plomero",
+   "titulo": "INGLÉS QUE PAGA 9: plomero",
+   "fecha": "2026-12-14T15:58:29.559345-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1750267889847644/b5d747vr9m5kh98oaedbm3dp/ingles-que-paga-modulo-09-plomero-v1.mp4",
+   "sha256": "39da16cd6f993b1b966923cdc1d75369bda76f97b97284367062284ec4da9e72",
+   "modo": "bolsa"
   }
  ]
 }
