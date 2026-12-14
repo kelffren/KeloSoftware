@@ -160,7 +160,7 @@ export function verifyTrackToken(token, secret) {
 }
 
 /* ---------------- Correo de cada paso ---------------- */
-export function buildSequenceEmail({name, step, unsubscribeUrl, videoUrl, openPixelUrl}) {
+export function buildSequenceEmail({name, step, unsubscribeUrl, videoUrl, openPixelUrl, bookUrl}) {
   const s = SEQUENCE_STEPS.find(x => x.step === step) || SEQUENCE_STEPS[0];
   const first = clean(name, 60).split(' ')[0] || 'Hola';
   const subject = s.subject.replace('{nombre}', first);
@@ -177,12 +177,14 @@ export function buildSequenceEmail({name, step, unsubscribeUrl, videoUrl, openPi
   <p style="margin:0 0 14px">Mírala con calma y repite las frases en voz alta cuando salgan.</p>
   <p style="margin:0 0 14px">Kelffren</p>
   <p style="margin:0 0 14px">P.D. ${esc(s.ps)}</p>
+${bookUrl ? `  <p style="margin:0 0 14px">Y tu libro, por si aún no lo descargaste: <a href="${esc(bookUrl)}" style="color:#263D30">descargarlo aquí</a>.</p>` : ''}
   <p style="color:#8a8378;font-size:12px;line-height:1.6;margin:22px 0 0">Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Si no quieres más, <a href="${esc(unsubscribeUrl)}" style="color:#8a8378">date de baja aquí</a> o responde STOP.</p>
 ${openPixelUrl ? `<img src="${esc(openPixelUrl)}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">` : ''}
 </div></body></html>`;
   const text = [...lines, link, '',
     'Mírala con calma y repite las frases en voz alta cuando salgan.', '',
     'Kelffren', '', `P.D. ${s.ps}`, '',
+    ...(bookUrl ? [`Y tu libro, por si aún no lo descargaste: ${bookUrl}`, ''] : []),
     `Recibes esto porque pediste un libro en KeloBiblioteca y aceptaste recibir correos de KELO Academy. Baja: ${unsubscribeUrl} (o responde STOP).`].join('\n');
   return {subject, html, text, step:s.step, url:s.url};
 }
@@ -215,7 +217,7 @@ export function createSequenceAppsScriptSender(env = process.env, fetchImpl = fe
 
 /* ---------------- Motor ----------------
    store inyectado (Supabase con service key en server.mjs):
-     listConsentedLeads() -> [{name,email,created_at}] solo marketing_consent=true
+     listConsentedLeads() -> [{name,email,book,created_at}] solo marketing_consent=true
      listEnrollments()    -> [{email,name,enrolled_at}]
      enroll({email,name,enrolled_at,source}) -> bool (false si ya existía)
      listOptouts()        -> [{email}] · addOptout(email,source)
@@ -252,7 +254,8 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
     for (const l of leads) {
       const email = clean(l.email).toLowerCase();
       if (!EMAIL_RE.test(email) || out.has(email) || byEmail.has(email)) continue;
-      byEmail.set(email, {email, name:clean(l.name, 120)});
+      byEmail.set(email, {email, name:clean(l.name, 120),
+        book:bookDownloadUrl(clean(l.book, 80)) ? clean(l.book, 80) : 'el-codigo-del-ingles'});
     }
     return [...byEmail.values()];
   }
@@ -362,8 +365,9 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
       const sync = await syncEnrollments();
       if (!isSendWindow(now())) return {ok:true, ...sync, enviados:0, reason:'fuera_de_ventana'};
       if (!sendEmail) return {ok:true, ...sync, enviados:0, reason:'sin_proveedor'};
-      const [enrolled, sends, optouts] = await Promise.all([
-        store.listEnrollments(), store.listSends(), store.listOptouts()]);
+      const [enrolled, sends, optouts, people] = await Promise.all([
+        store.listEnrollments(), store.listSends(), store.listOptouts(), eligible()]);
+      const bookByEmail = new Map(people.map(p => [p.email, p.book]));
       const out = new Set(optouts.map(o => clean(o.email).toLowerCase()));
       const byKey = new Map(sends.map(s => [`${clean(s.email).toLowerCase()}|${s.step}`, s]));
       const today = etDateKey(now());
@@ -379,7 +383,8 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
           if (prev?.status === 'sent' || prev?.status === 'sending') continue;
           if (prev?.status === 'failed' && (prev.attempts || 0) >= 3) continue;
           if (stepDueMs(enrolledMs, s.step) <= now())
-            due.push({email, name:e.name || '', step:s.step, reclaim:prev?.status === 'failed'});
+            due.push({email, name:e.name || '', step:s.step, reclaim:prev?.status === 'failed',
+              book:bookByEmail.get(email) || 'el-codigo-del-ingles'});
           break;
         }
       }
@@ -394,6 +399,7 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
           const mail = buildSequenceEmail({name:d.name, step:d.step,
             unsubscribeUrl:unsubscribeUrl(d.email),
             // sin videoUrl: buildSequenceEmail usa la URL directa de YouTube
+            bookUrl:downloadTrackUrl({email:d.email, book:d.book}),
             openPixelUrl:openPixelUrl(d.email, d.step)});
           await sendEmail({to:d.email, name:d.name, ...mail});
           await store.finishSend(d.email, d.step,
@@ -413,11 +419,13 @@ export function createSequence({store, sendEmail, secret, legacySecret = null, n
   }
 
   /** Prueba admin: SOLO al correo indicado, nunca a leads, sin registrar envío. */
-  async function testSend(email, step = 1, name = 'Kelffren') {
+  async function testSend(email, step = 1, name = 'Kelffren', book = 'el-codigo-del-ingles') {
     const to = clean(email).toLowerCase();
     if (!EMAIL_RE.test(to)) throw new Error('correo_prueba_invalido');
     if (!sendEmail) throw new Error('sin_proveedor');
-    const mail = buildSequenceEmail({name, step, unsubscribeUrl:unsubscribeUrl(to), openPixelUrl:openPixelUrl(to, step)});
+    const slug = bookDownloadUrl(clean(book, 80)) ? clean(book, 80) : 'el-codigo-del-ingles';
+    const mail = buildSequenceEmail({name, step, unsubscribeUrl:unsubscribeUrl(to),
+      bookUrl:downloadTrackUrl({email:to, book:slug}), openPixelUrl:openPixelUrl(to, step)});
     await sendEmail({to, name, ...mail, subject:'[Prueba] ' + mail.subject});
     return {ok:true, to:maskEmail(to), step:mail.step};
   }
@@ -517,7 +525,8 @@ export function mountSequence(app, {store, sendEmail, secret, legacySecret = nul
     noStore(s); if (!await guard(q, s)) return;
     try {
       const step = Math.min(SEQUENCE_STEPS.length, Math.max(1, Math.trunc(+q.body?.step) || 1));
-      return s.json(await seq.testSend(q.body?.email, step, clean(q.body?.name, 60) || 'Kelffren'));
+      return s.json(await seq.testSend(q.body?.email, step, clean(q.body?.name, 60) || 'Kelffren',
+        clean(q.body?.book, 80) || 'el-codigo-del-ingles'));
     } catch (err) {
       return s.status(400).json({ok:false, error:summarizeEmailError(err)});
     }
