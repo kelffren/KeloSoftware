@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261214-1245-reputacion-diario",
+  "agent": "muse",
+  "branch": "seo/reputacion-uso-diario",
+  "seq": 1,
+  "time": "2026-12-14T12:46:00-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Reputacion: seccion uso diario con ejemplos reales e invitacion sutil dentro de la lectura",
+  "changes": [],
+  "tests": [],
+  "next": "Verificar en vivo"
+}
