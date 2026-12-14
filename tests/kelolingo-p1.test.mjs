@@ -80,8 +80,8 @@ test('pantallas de bienvenida: 5 pasos en español con opción de saltar', () =>
 });
 
 test('oferta: usa el texto y la página que ya existen en el repo, con UTM, en inicio y resultado, y se abre en la ventana superior desde Academy', () => {
-  const landing = read('site/academy/trailer/index.html');
-  assert.ok(landing.includes(OFFER.pitch), 'el precio es el que ya publica la página de oferta');
+  assert.doesNotMatch(offerCardHTML('home'), /\$|\/mes/, 'sin precio en la tarjeta');
+  assert.match(offerCardHTML('home'), />Ver el curso</);
   assert.match(offerHref('home'), /^\.\.\/academy\/trailer\/\?utm_source=kelolingo&utm_medium=app&utm_campaign=ganar-mas&utm_content=home$/);
   assert.match(offerCardHTML('result'), /data-offer="result" href="\.\.\/academy\/trailer\/\?/);
   const s = E.freshState(now);
