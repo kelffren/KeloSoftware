@@ -37,6 +37,22 @@ export function mountMeet(app,adminKey,{env=process.env}={}){
   let id=findShort(code);if(!id){if(shortCount()>=300)return s.sendStatus(503);id=newShortRoom(code)}
   const r=rooms.get(id);s.json({id,key:r.guest,code,max:r.max,...iceServersFor(env,{id:'g'+randomBytes(3).toString('hex')})});
  });
+ // --- Traducción de respaldo para subtítulos en vivo (cuando el navegador no trae la API Translator). Gratis, sin claves:
+ // endpoint público gtx de Google Translate y, si falla, MyMemory. Límite por IP y caché en memoria. Solo texto corto.
+ const trCache=new Map(),trHits=new Map();
+ app.get('/meet-api/translate',async(q,s)=>{
+  s.set('Cache-Control','no-store');const L=/^[a-z]{2}$/;
+  const text=String(q.query.q||'').replace(/\s+/g,' ').trim().slice(0,500),from=String(q.query.from||'').slice(0,2),to=String(q.query.to||'').slice(0,2);
+  if(!text||!L.test(from)||!L.test(to))return s.sendStatus(400);if(from===to)return s.json({text,provider:'none'});
+  const ip=q.get('x-forwarded-for')?.split(',')[0]?.trim()||q.ip||'x',now=Date.now();for(const [k,v] of trHits)if(now-v.at>600000)trHits.delete(k);
+  const h=trHits.get(ip)||{n:0,at:now};if(h.n>=400)return s.sendStatus(429);h.n++;trHits.set(ip,h);
+  const key=from+'|'+to+'|'+text;if(trCache.has(key))return s.json({text:trCache.get(key),provider:'cache'});
+  let out=null,provider=null;
+  try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+from+'&tl='+to+'&q='+encodeURIComponent(text),{signal:AbortSignal.timeout(6000)});const j=await r.json();out=(j?.[0]||[]).map(x=>x?.[0]||'').join('').trim()||null;provider='gtx'}catch{}
+  if(!out)try{const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+from+'|'+to,{signal:AbortSignal.timeout(6000)});const j=await r.json();out=j?.responseData?.translatedText||null;provider='mymemory'}catch{}
+  if(!out)return s.status(502).json({error:'traductor_no_disponible'});
+  if(trCache.size>2000)trCache.clear();trCache.set(key,out);s.json({text:out,provider});
+ });
  app.use('/meet-api/:id',(q,s,n)=>{
   sweep();s.set('Cache-Control','no-store');
   const r=rooms.get(q.params.id),k=q.get('authorization')?.slice(7);
