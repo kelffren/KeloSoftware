@@ -29,7 +29,9 @@ body.ac-home-muestra #scroll>*{max-width:560px}
 .hm-hero-copy{position:relative;z-index:1;padding:8px 16px 0;max-width:88%}
 .hm-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.3em;color:var(--hm-bronze)}
 .hm-hero h1{font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:1.02;margin:3px 0 3px;font-weight:700}
-.hm-hero p{margin:0;font-size:12.5px;line-height:1.3;color:#3d3325;white-space:nowrap}
+.hm-hero p{margin:0;font-size:12.5px;line-height:1.3;color:#3d3325;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-hero h1,.hm-eyebrow{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-hero h1{max-width:72%}
 .hm-card{position:relative;z-index:2;margin:-30px 6px 0;background:linear-gradient(165deg,#2e2417,#1f180f);border-radius:18px;padding:10px 16px 12px;color:#f7f1e3;box-shadow:0 14px 28px -16px rgba(36,28,18,.55)}
 .hm-seal{display:inline-block;background:#a37c46;color:#fff8ea;font-size:10px;font-weight:800;letter-spacing:.16em;padding:3px 10px;border-radius:999px}
 .hm-card h2{font-family:Georgia,'Times New Roman',serif;font-size:21.5px;line-height:1.1;margin:6px 0 2px;font-weight:700}

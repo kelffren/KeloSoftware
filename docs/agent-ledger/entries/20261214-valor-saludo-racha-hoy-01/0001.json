@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "task": "20261214-valor-saludo-racha-hoy-01",
+  "seq": 1,
+  "time": "2026-12-14T06:47:15Z",
+  "agent": "KELO Valor",
+  "model": "Grok Bot",
+  "type": "START",
+  "previous": null,
+  "branch": "agent/valor/saludo-racha-hoy",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "summary": "Inicio de la academia con vida: saludo con el nombre del alumno, racha real y «Hoy · día N: título» de su ruta de 30 días.",
+  "paths": [
+    "site/academy/ganar-mas-days.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/explore.mjs",
+    "site/academy/home-muestra.css",
+    "tests/ganar-mas-30.test.mjs"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "PR, merge, verificar en vivo."
+}
