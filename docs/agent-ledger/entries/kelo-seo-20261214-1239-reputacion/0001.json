@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261214-1239-reputacion",
+  "agent": "muse",
+  "branch": "seo/reputacion-kelo-academy",
+  "seq": 1,
+  "time": "2026-12-14T12:40:00-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Pagina reputacion KELO Academy: entidad citable IA/Google, perfiles oficiales, desambiguacion",
+  "changes": [],
+  "tests": [],
+  "next": "Verificar en vivo 200+sitemap; medir citacion IA y posicion 14/30d"
+}
