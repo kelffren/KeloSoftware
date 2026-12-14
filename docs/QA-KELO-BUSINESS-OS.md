@@ -70,14 +70,14 @@ Resultado global: **0 páginas rotas, 0 errores JS no capturados** en 172 recorr
 
 | Módulo | Hallazgo | Estado |
 |---|---|---|
-| Entrada del OS (\`/\`, login) | Añadida al barrido (4 anchos). Sin scroll horizontal, sin errores JS, sin 4xx; único "solape" es el ojo dentro del campo de clave (intencional). En escritorio se ve la composición móvil descentrada. | OK · composición de escritorio → bot KELO Desktop & Tablet |
+| Entrada del OS (`/`, login) | Añadida al barrido (4 anchos). Sin scroll horizontal, sin errores JS, sin 4xx; único "solape" es el ojo dentro del campo de clave (intencional). En escritorio se ve la composición móvil descentrada. | OK · composición de escritorio → bot KELO Desktop & Tablet |
 | Oficina virtual | Textos en inglés: el idioma salía del navegador (en-US → inglés). | ARREGLADO: español por defecto; inglés solo si se elige en Ajustes |
-| Oficina virtual | Grupo vacío «(1)»: la etiqueta «En línea» era blanca (#ffffff66) sobre fondo blanco. | ARREGLADO (color \`--muted\`) |
+| Oficina virtual | Grupo vacío «(1)»: la etiqueta «En línea» era blanca (#ffffff66) sobre fondo blanco. | ARREGLADO (color `--muted`) |
 | Oficina virtual | «Volver» encima del logo de la barra lateral. | ARREGLADO: en ≥900 px va arriba a la derecha; en móvil sigue a la izquierda (no hay logo ahí) |
-| Oficina virtual | El build publicado era del 1-dic: 10 días de cambios del código fuente sin publicar (TURN, chat KELO AI, ventanas Evergreen…). | PUBLICADO: rebuild desde \`modules/virtual-office\` (154/154 tests); se conserva el \`index.html\` personalizado (pantalla de carga, navegador, teléfono, YouTube) cambiando solo los nombres de los assets |
-| KELO Meet | Caja «Clave de administrador» antes del título; input sin label. | ARREGLADO: debajo del título/estado, con \`label for\` |
+| Oficina virtual | El build publicado era del 1-dic: 10 días de cambios del código fuente sin publicar (TURN, chat KELO AI, ventanas Evergreen…). | PUBLICADO: rebuild desde `modules/virtual-office` (154/154 tests); se conserva el `index.html` personalizado (pantalla de carga, navegador, teléfono, YouTube) cambiando solo los nombres de los assets |
+| KELO Meet | Caja «Clave de administrador» antes del título; input sin label. | ARREGLADO: debajo del título/estado, con `label for` |
 | Accesibilidad | Recontado en vivo con visibilidad real: los "botones sin nombre" de Libro/KeloBiblioteca/Camille/Stream eran falsos positivos (ocultos en modales/details). Reales: input de búsqueda de YouTube Lab sin nombre. | ARREGLADO (aria-label en YouTube Lab) |
 | Recursos | «Descargar controlador» y «Acceso remoto» solapados en móvil. | ARREGLADO (enlace como bloque táctil 44 px) |
-| Social Intelligence | Inputs \`#max\`/\`#filter\` se pisan a 1280. | ARREGLADO (los campos de una fila se reparten el ancho) |
+| Social Intelligence | Inputs `#max`/`#filter` se pisan a 1280. | ARREGLADO (los campos de una fila se reparten el ancho) |
 | Árbol de palabras, Camille Navarro | Recurso 404 de la pasada 1. | NO SE REPRODUCE en vivo (0 respuestas ≥400) |
-| Oficina virtual | La pantalla «Entrando a la oficina» se queda esperando al servidor \`kelo-office-shared\` en el navegador de pruebas (igual antes y después). | REGISTRADO (servidor/sesión, no del cliente) |
+| Oficina virtual | La pantalla «Entrando a la oficina» se queda esperando al servidor `kelo-office-shared` en el navegador de pruebas (igual antes y después). | REGISTRADO (servidor/sesión, no del cliente) |
