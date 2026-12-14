@@ -75,7 +75,7 @@ const authorizeLibraryAdmin=async q=>{const h=q.get('authorization')||'';if(equa
 // (20261213090000) el motor degrada honesto y no envía nada a ciegas.
 const sbLib=async(table,query='',{method='GET',body,prefer}={})=>{const r=await fetch(SUPABASE_URL+'/rest/v1/'+table+(query?'?'+query:''),{method,headers:{apikey:SUPABASE_SERVICE_KEY,...(SUPABASE_SERVICE_KEY.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(table+' '+r.status);const t=await r.text();return t?JSON.parse(t):null};
 const sequenceStore={
- listConsentedLeads:()=>sbLib('library_leads','select=name,email,created_at&marketing_consent=is.true&order=created_at.asc&limit=10000'),
+ listConsentedLeads:()=>sbLib('library_leads','select=name,email,book,created_at&marketing_consent=is.true&order=created_at.asc&limit=10000'),
  listEnrollments:()=>sbLib('library_sequence_enrollments','select=email,name,enrolled_at&limit=10000'),
  enroll:async row=>{const r=await sbLib('library_sequence_enrollments','on_conflict=email',{method:'POST',body:row,prefer:'resolution=ignore-duplicates,return=representation'});return Array.isArray(r)&&r.length>0},
  listOptouts:()=>sbLib('library_sequence_optouts','select=email&limit=10000'),
