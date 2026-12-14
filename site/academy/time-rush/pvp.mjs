@@ -31,7 +31,7 @@ import { createBattleDirector, mountBattleStage, warmBattle } from './pvp-kelffr
 // Solo presentación + acciones; el daño lo calcula el servidor.
 import { createCombatBoard, mountCombatLab } from './combat.mjs?v=combat9';
 
-const DEFAULT_API = 'https://kelo-software-inbox.onrender.com';
+import { resolveApiBase } from './api-base.mjs?v=lote1';
 const POLL_MS = 600;
 const NAME_KEY = 'kelo-pvp-name';
 const MUTE_KEY = 'kelo-pvp-muted';
@@ -104,13 +104,9 @@ const roomMode = () => ROOM_MODES[S.view?.mode] ? S.view.mode : 'battle';
 const RACE_MULT = [1, 1.5, 2, 3, 4, 5];
 const FIRE_COLORS = ['#FFFFFF', '#FFD46A', '#FF9B36', '#FF5B25', '#FF3859', '#8CCFFF'];
 
-/** Base de la API. Override solo para desarrollo: ?pvpapi=https://… o localhost. */
+/** Base de la API. Override con lista blanca: ?pvpapi= (Render, keloacademy.com o localhost). */
 function apiBase() {
-  const override = new URLSearchParams(location.search).get('pvpapi');
-  if (override && (/^https:\/\//.test(override) || /^http:\/\/localhost(:\d+)?$/.test(override))) {
-    return override.replace(/\/$/, '');
-  }
-  return DEFAULT_API;
+  return resolveApiBase(location.search, 'pvpapi');
 }
 const API = apiBase();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1474,7 +1470,7 @@ function renderCombat(view) {
   if (!S.combatBoard) {
     S.combatBoard = createCombatBoard(host, {
       // Audio con token opaco: el servidor resuelve la ruta real.
-      resolveAudio: (token) => `${DEFAULT_API}/pvp-api/combat-audio/${token}`,
+      resolveAudio: (token) => `${API}/pvp-api/combat-audio/${token}`,
       onAction: async (action) => {
         const r = await api(`/pvp-api/rooms/${S.roomId}/combat-action`, {
           method: 'POST', token: S.playerToken, body: action,

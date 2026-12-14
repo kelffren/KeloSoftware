@@ -85,7 +85,7 @@ test('fallo propio: el primer fallo es triste SIEMPRE; el golpe se va al aire y 
   const s = d.myWrong({});
   assert.equal(s.me, 'triste', 'primer fallo de la batalla: tristeza');
   assert.ok(fxOf(s, 'whiff')); assert.equal(fxOf(s, 'dodge').who, 'rival');
-  assert.ok(inPool('sombraContenida', s.rival));
+  assert.ok(inPool('retadorContenida', s.rival));
   assert.notEqual(s.rival, 'risa', 'la sombra JAMÁS se ríe de tu fallo');
   // Con ESCUDO no caes: te recompones con destello.
   const d2 = createBattleDirector();
@@ -93,8 +93,8 @@ test('fallo propio: el primer fallo es triste SIEMPRE; el golpe se va al aire y 
   assert.equal(sh.me, 'determinado'); assert.ok(fxOf(sh, 'recover'));
   // Fallo de la sombra: ella cae suave y tú la esquivas contenido.
   const rw = createBattleDirector().rivalWrong();
-  assert.ok(inPool('sombraFallo', rw.rival));
-  assert.ok(inPool('sombraContenida', rw.me));
+  assert.ok(inPool('retadorFallo', rw.rival));
+  assert.ok(inPool('retadorContenida', rw.me));
   assert.notEqual(rw.me, 'risa');
 });
 
@@ -211,29 +211,28 @@ test('enganches en pvp.mjs: ring en las 4 pantallas y cada llamada al director',
   // Actualizado 2026-12-10 (orden del fundador): la BARRA ÉPICA de energía
   // sustituye a la barra HP plana con fantasma; el frente es el daño vivo.
   assert.ok(pvp.includes('data-beam') && pvp.includes('data-beam-core'), 'barra épica de energía en el HTML');
-  assert.ok(pvp.includes('EXP_BUILD = \'pelea-'), 'versión de build de la pelea viva');
+  assert.ok(/EXP_BUILD = '[^']+'/.test(pvp), 'versión de build visible en el pie del PvP');
 });
 
 test('CSS de la pelea: sombra, escudo, niebla, pista de carrera, fantasma y movimiento reducido', () => {
-  assert.ok(css.includes('.kf-shadow .kf-media') && css.includes('hue-rotate(-38deg)'), 'la sombra es filtro CSS sobre el mismo modelo');
-  assert.ok(css.includes('.pvp-shadowtag'), 'insignia roja de la sombra');
+  // Actualizado: el rival es un personaje propio (Retador, riv-*), ya no una sombra con filtro CSS.
   assert.ok(css.includes('.pvp-shieldfx'), 'burbuja del escudo');
   assert.ok(css.includes('.pvp-fighter.aura'), 'aura dorada');
   assert.ok(css.includes('.pvp-fogfx'), 'niebla del evento');
-  assert.ok(css.includes('.pvp-ring.race .pvp-fighter'), 'carriles de la persecución');
-  assert.ok(css.includes('.pvp-ring.mirrored'), 'espejo: intercambio de lado');
-  assert.ok(css.includes('.pvp-ring.close'), 'cuerpo a cuerpo: se acercan');
+  assert.ok(css.includes('.pvp-arena.race .pvp-fighter'), 'carriles de la persecución');
+  assert.ok(css.includes('.pvp-arena.mirrored'), 'espejo: intercambio de lado');
+  assert.ok(css.includes('.pvp-arena.close'), 'cuerpo a cuerpo: se acercan');
   assert.ok(css.includes('i.ghost') && css.includes('.35s'), 'fantasma del HP con drenaje retrasado');
-  const rm = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.ok(rm.includes('.pvp-fighter'), 'con movimiento reducido quedan solo las poses');
+  const rmBlocks = css.split('@media (prefers-reduced-motion: reduce)').slice(1);
+  assert.ok(rmBlocks.some((b) => b.slice(0, 400).includes('.pvp-fighter')), 'con movimiento reducido quedan solo las poses');
 });
 
 test('el escenario DOM ejecuta la coreografía: handlers de ataque, daño y slow-motion', () => {
   for (const h of ['attack', 'damage', 'whiff', 'dodge', 'shield', 'aura', 'recover', 'lens',
     'waves', 'gold', 'fog', 'mirror', 'fast', 'bossIn', 'zoom', 'shake', 'closeCombat', 'overtake', 'slowmo'])
     assert.ok(mod.includes(`${h}:`), 'handler fx: ' + h);
-  assert.ok(mod.includes('playbackRate = 0.5'), 'slow-motion real sobre el clip del ganador');
+  assert.ok(/slowmo:\s*\(fx\)/.test(mod) && mod.includes('duration: 900'), 'cámara lenta del golpe final (pulso de escala 900 ms)');
   assert.ok(mod.includes('IntersectionObserver'), 'pausa fuera de pantalla');
-  assert.ok(mod.includes('visibilitychange'), 'pausa con la pestaña oculta');
+  assert.ok(mod.includes('document.hidden'), 'no anima con la pestaña oculta');
   assert.ok(mod.includes('BATTLE_TAUNTS'), 'ambiente sin tiempos muertos');
 });
