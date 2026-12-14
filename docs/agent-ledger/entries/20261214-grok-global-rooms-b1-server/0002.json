@@ -1,0 +1,38 @@
+{
+  "task": "20261214-grok-global-rooms-b1-server",
+  "agent": "Grok Bot",
+  "model": "Grok Bot",
+  "branch": "grok/global-rooms-b1-server",
+  "base": "5213534f04846032f8c877c47b1c93e02a9153a4",
+  "summary": "Backend de Global Rooms sobre la API existente de KELO Meet (meet.mjs): código corto público de 6 caracteres, salas de hasta 6, ICE con TURN propio efímero (TURN_SECRET) o relay público, traducción de respaldo gratuita y CORS para los headers mesh desde GitHub Pages",
+  "paths": [
+    "meet.mjs",
+    "server.mjs",
+    "src/rooms/meet-ice.mjs",
+    "site/academy/rooms/rooms-net.mjs",
+    "tests/global-rooms-b1-server.test.mjs",
+    "docs/agent-ledger/entries/20261214-grok-global-rooms-b1-server/"
+  ],
+  "related": [],
+  "type": "FINISH",
+  "changes": [
+    "meet.mjs: POST /meet-api/short y /meet-api/short/:code (código corto, misma sala/tokens/mesh de Meet, max 6), GET /meet-api/ice, GET /meet-api/translate, tipo restart solo en salas cortas, expiración renovada con actividad",
+    "src/rooms/meet-ice.mjs: STUN públicos + TURN propio con credenciales efímeras coturn REST (TURN_URLS+TURN_SECRET) o relay público",
+    "server.mjs: CORS permite X-Meet-Participant/X-Meet-Session desde kelffren.github.io",
+    "site/academy/rooms/rooms-net.mjs: cliente del API"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/global-rooms-b1-server.test.mjs",
+      "result": "PASS",
+      "evidence": "código corto, sala de 6 y 7.º rechazado, restart solo en salas cortas, HMAC TURN"
+    }
+  ],
+  "blockers": [],
+  "next": "UI de Global Rooms con enlace único (PR del bloque 1)",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T05:12:03.737Z",
+  "previous": "72b81349d8ae26997885f747f3e9d58a1501248c8ad7ec2105fd4de769cf9fa1"
+}
