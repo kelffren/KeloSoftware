@@ -1,0 +1,51 @@
+{
+  "task": "20261214-grok-kelo-os-qa-t58u",
+  "agent": "Grok Bot",
+  "model": "Grok Bot",
+  "branch": "grok/global-rooms-qa",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "paths": [
+    "site/academy/rooms/",
+    "site/kelobiblioteca/",
+    "site/privacy.html",
+    "site/terms.html",
+    "site/data-deletion.html",
+    "scripts/qa/",
+    "tests/global-rooms-qa.test.mjs",
+    "docs/QA-KELO-BUSINESS-OS.md",
+    "docs/agent-ledger/entries/20261214-grok-kelo-os-qa-t58u/"
+  ],
+  "related": [],
+  "type": "FINISH",
+  "summary": "QA pasada 1: herramientas de QA (crawl, layout, e2e), informe docs/QA-KELO-BUSINESS-OS.md, Global Rooms pulido (errores claros sala llena/404, salir con confirmación, mano, atajos, calidad, compartir sin cámara) y arreglos de maquetación en KeloBiblioteca y legales",
+  "changes": [
+    "Global Rooms: compartir pantalla sin cámara (transceivers), vista propia estable al compartir, pantalla de error sala llena/404/400, confirmación al salir y beforeunload, mano levantada, atajos Alt+A/V/H/U/S/Y/G, indicador de calidad, recuerda mic/cam, título con código, toast arriba",
+    "KeloBiblioteca libros: menú sin scroll horizontal a 360/390",
+    "Legales: pie con enlaces separados y táctiles",
+    "scripts/qa: crawl.py, layout.py, e2e-rooms-qa.py, fake-mesh-rtc.js",
+    "docs/QA-KELO-BUSINESS-OS.md con inventario y hallazgos por severidad"
+  ],
+  "undone": [
+    "Oficina virtual, meet.html, accesibilidad de botones y módulos de otros bots: registrados para la siguiente pasada",
+    "Render sin redeploy: /meet-api 404 en producción",
+    "Bloqueo externo: Render kelo-software-inbox requiere Manual Deploy del dueño"
+  ],
+  "tests": [
+    {
+      "command": "node --test tests/global-rooms-qa.test.mjs tests/global-rooms-b1.test.mjs tests/global-rooms-b1-server.test.mjs tests/global-rooms-zoom.test.mjs",
+      "result": "PASS",
+      "evidence": "23/23"
+    },
+    {
+      "command": "python3 scripts/qa/e2e-rooms-qa.py (RTC simulado + meet.mjs local)",
+      "result": "PASS",
+      "evidence": "16/16 VERIFICADO"
+    }
+  ],
+  "blockers": [],
+  "next": "Oficina virtual y accesibilidad",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T06:43:14.262Z",
+  "previous": "83203ca224e817f12724964b66a52452bd7fe1b6632e0d4b9ab6787e36dd6966"
+}

@@ -53,6 +53,7 @@ export function sanitizeControl(msg) {
     case 'chat': return clip(msg.text, 1000).trim() ? { type: 'chat', name: clip(msg.name, 40), text: clip(msg.text, 1000) } : null;
     case 'state': return { type: 'state', name: clip(msg.name, 40), mic: msg.mic !== false, cam: msg.cam !== false, share: !!msg.share,
       audioMode: msg.audioMode === 'translated' ? 'translated' : msg.audioMode === 'natural' ? 'natural' : null };
+    case 'hand': return { type: 'hand', up: msg.up === true };
     case 'react': return ['👍', '👏', '❤️', '😂', '😮', '🎉'].includes(msg.emoji) ? { type: 'react', emoji: msg.emoji } : null;
     default: return null;
   }

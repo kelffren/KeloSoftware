@@ -124,12 +124,14 @@ function makeTile(id) {
 function paintTile(id) {
   const T = tiles[id] || makeTile(id); const me = id === 'me';
   const P = me ? null : (S.peers.get(id) || newPeerInfo()); const name = me ? S.name + ' (Tú)' : P.name; T.nm.textContent = name; T.sp.textContent = initials(me ? S.name : P.name);
-  const camOn = me ? (S.camOn && S.hasVideo) : (P.cam && !!P.stream?.getVideoTracks?.().length);
+  const camOn = me ? (!!S.sharing || (S.camOn && S.hasVideo)) : (P.cam && !!P.stream?.getVideoTracks?.().length);
   const micOn = me ? (S.micOn && S.hasAudio) : P.mic;
   T.el.classList.toggle('cam-off', !camOn); T.el.classList.toggle('muted', !micOn);
   T.el.classList.toggle('sharing', me ? !!S.sharing : !!P.share);
   T.v.classList.toggle('share', me && !!S.sharing);
-  const src = me ? S.stream : (P.stream || null);
+  const src = me ? (S.sharing && S.localView ? S.localView : S.stream) : (P.stream || null);
+  T.el.classList.toggle('hand', me ? !!S.hand : !!P.hand);
+  if (!me) T.el.dataset.q = P.q || ''; T.el.title = !me && P.q === 'bad' ? 'Conexión débil' : '';
   if (T.v.srcObject !== src) { T.v.srcObject = src; T.v.play?.().catch(() => {}); }
   const mode = me ? effMode() : P.audioMode;
   T.badge.hidden = !mode; if (mode) { T.badge.textContent = mode === 'translated' ? 'VOZ TRADUCIDA' : 'VOZ NATURAL'; T.badge.classList.toggle('trad', mode === 'translated'); }
@@ -187,8 +189,8 @@ function closeMenus() { ['devMenu', 'reactMenu', 'moreMenu'].forEach((m) => ($(m
 document.addEventListener('click', (e) => { if (!e.target.closest('.menu,#btnMore,#btnReact,.caret')) closeMenus(); if (!e.target.closest('#secPop,#secBtn')) $('secPop').hidden = true; });
 
 /* micrófono / cámara */
-function toggleMic() { if (!S.hasAudio) return toast('No hay micrófono disponible'); S.micOn = !S.micOn; applyTracks(); renderTiles(); sendState(); if (live.on) { S.micOn ? startRec() : stopRec(); paintLive(); } }
-function toggleCam() { if (!S.hasVideo) return toast('No hay cámara disponible'); if (S.sharing) return toast('Deja de compartir pantalla para cambiar la cámara'); S.camOn = !S.camOn; applyTracks(); renderTiles(); sendState(); }
+function toggleMic() { if (!S.hasAudio) return toast('No hay micrófono disponible'); S.micOn = !S.micOn; localStorage.setItem('kelo-rooms-av', +S.micOn + ',' + +S.camOn); applyTracks(); renderTiles(); sendState(); if (live.on) { S.micOn ? startRec() : stopRec(); paintLive(); } }
+function toggleCam() { if (!S.hasVideo) return toast('No hay cámara disponible'); if (S.sharing) return toast('Deja de compartir pantalla para cambiar la cámara'); S.camOn = !S.camOn; localStorage.setItem('kelo-rooms-av', +S.micOn + ',' + +S.camOn); applyTracks(); renderTiles(); sendState(); }
 $('btnMic').onclick = toggleMic; $('btnCam').onclick = toggleCam;
 async function deviceMenu(kind, anchor) {
   if (!$('devMenu').hidden && $('devMenu').dataset.kind === kind) return closeMenus();
@@ -223,21 +225,21 @@ async function toggleShare() {
   try {
     const ds = await navigator.mediaDevices.getDisplayMedia({ video: true }); const t = ds.getVideoTracks()[0];
     S.sharing = { track: t, prev: S.stream.getVideoTracks()[0] || null }; t.onended = () => stopShare();
-    if (S.transport?.replaceTrack && S.hasVideo) await S.transport.replaceTrack('video', t); else if (S.peers.size) toast('Sin cámara al entrar no se puede enviar la pantalla en esta sala.');
+    if (S.transport?.replaceTrack) await S.transport.replaceTrack('video', t);
     const local = new MediaStream([...S.stream.getAudioTracks(), t]); S.localView = local; tiles.me.v.srcObject = local; renderTilesShare(); sendState(); toast('Compartiendo pantalla');
   } catch (e) { toast(e?.name === 'NotAllowedError' ? 'Compartir pantalla cancelado' : 'No se pudo compartir la pantalla'); }
 }
 function renderTilesShare() { paintBar(); const T = tiles.me; if (T) { T.el.classList.add('sharing'); T.v.classList.add('share'); T.el.classList.remove('cam-off'); } }
 async function stopShare() {
   const sh = S.sharing; if (!sh) return; S.sharing = null; sh.track.onended = null; sh.track.stop();
-  if (sh.prev) await S.transport?.replaceTrack?.('video', sh.prev);
+  await S.transport?.replaceTrack?.('video', sh.prev || null);
   tiles.me && (tiles.me.v.srcObject = S.stream); renderTiles(); sendState(); toast('Dejaste de compartir');
 }
 $('btnShare').onclick = toggleShare;
 
 /* reacciones */
 const EMOJIS = ['👍', '👏', '❤️', '😂', '😮', '🎉'];
-function buildReactMenu() { const m = $('reactMenu'); m.replaceChildren(); EMOJIS.forEach((e) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.setAttribute('aria-label', 'Reacción ' + e); b.onclick = () => { closeMenus(); floatEmoji(e); sendCtl({ type: 'react', emoji: e }); }; m.append(b); }); }
+function buildReactMenu() { const m = $('reactMenu'); m.replaceChildren(); { const h = document.createElement('button'); h.type = 'button'; h.className = 'hand-btn'; h.textContent = '✋'; h.title = 'Levantar / bajar la mano (Alt+Y)'; h.setAttribute('aria-label', 'Levantar o bajar la mano'); h.onclick = () => { closeMenus(); toggleHand(); }; m.append(h); } EMOJIS.forEach((e) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.setAttribute('aria-label', 'Reacción ' + e); b.onclick = () => { closeMenus(); floatEmoji(e); sendCtl({ type: 'react', emoji: e }); }; m.append(b); }); }
 function showReactMenu() { const m = $('reactMenu'); const was = !m.hidden; closeMenus(); if (was) return; m.hidden = false; const cr = $('call').getBoundingClientRect(); const b = ($('btnReact').offsetParent ? $('btnReact') : $('btnMore')).getBoundingClientRect(); m.style.left = Math.max(8, Math.min(b.left - cr.left - 40, cr.width - m.offsetWidth - 8)) + 'px'; }
 function floatEmoji(e) { const d = document.createElement('div'); d.className = 'float'; d.textContent = e; d.style.left = 10 + Math.random() * 70 + '%'; $('reactions').append(d); setTimeout(() => d.remove(), 2700); }
 $('btnReact').onclick = (e) => { e.stopPropagation(); showReactMenu(); };
@@ -257,7 +259,7 @@ $('capToggle').onchange = (e) => { S.captions = e.target.checked; $('captions').
 /* ---------------- participantes ---------------- */
 function renderPeople() {
   const ul = $('peopleList'); ul.replaceChildren();
-  const row = (id, name, mic, cam, you) => { const li = document.createElement('li'); const av = document.createElement('span'); av.className = 'av'; av.textContent = initials(name); const w = document.createElement('span'); w.className = 'who'; w.textContent = name + (you ? ' (Tú)' : ''); const st = document.createElement('span'); st.className = 'st'; st.innerHTML = '<span class="' + (mic ? '' : 'bad') + '">' + icon(mic ? 'mic' : 'mic-off') + '</span><span class="' + (cam ? '' : 'bad') + '">' + icon(cam ? 'video' : 'video-off') + '</span>'; li.append(av, w, st); li.dataset.testid = 'person-' + id; li.setAttribute('data-testid', 'person-' + id); return li; };
+  const row = (id, name, mic, cam, you) => { const li = document.createElement('li'); const av = document.createElement('span'); av.className = 'av'; av.textContent = initials(name); const w = document.createElement('span'); w.className = 'who'; w.textContent = (( you ? S.hand : S.peers.get(id)?.hand) ? '✋ ' : '') + name + (you ? ' (Tú)' : ''); const st = document.createElement('span'); st.className = 'st'; st.innerHTML = '<span class="' + (mic ? '' : 'bad') + '">' + icon(mic ? 'mic' : 'mic-off') + '</span><span class="' + (cam ? '' : 'bad') + '">' + icon(cam ? 'video' : 'video-off') + '</span>'; li.append(av, w, st); li.dataset.testid = 'person-' + id; li.setAttribute('data-testid', 'person-' + id); return li; };
   ul.append(row('me', S.name, S.micOn && S.hasAudio, S.camOn && S.hasVideo, true));
   for (const [id, P] of S.peers) ul.append(row(id, P.name, P.mic, P.cam, false));
 }
@@ -279,6 +281,7 @@ function onControl(raw, from = 'p2p') {
   if (m.type === 'state') { const first = !P.hello; P.hello = true; Object.assign(P, { name: m.name || P.name, mic: m.mic, cam: m.cam, share: m.share, audioMode: m.audioMode }); if (/^(es|en)$/.test(raw.lang)) P.lang = raw.lang; renderTiles(); if (first) sendState(); }
   else if (m.type === 'chat') { addChat(m.name || P.name, m.text, false); if (S.panel !== 'chat') { S.unread++; $('chatBadge').textContent = S.unread; $('chatBadge').hidden = false; toast((m.name || 'Invitado') + ': ' + m.text.slice(0, 60)); } }
   else if (m.type === 'react') floatEmoji(m.emoji);
+  else if (m.type === 'hand') { P.hand = m.up; paintTile(from); renderPeople(); if (m.up) toast('✋ ' + (P.name || 'Invitado') + ' levantó la mano'); }
   return true;
 }
 function startHello() { let n = 0; clearInterval(startHello.id); startHello.id = setInterval(() => { if ((S.peers.size && [...S.peers.values()].every((p) => p.hello)) || ++n > 15) return clearInterval(startHello.id); sendState(); }, 1000); }
@@ -300,6 +303,7 @@ function dropPeer(id, quiet) { const P = S.peers.get(id); if (!P) return; S.peer
 function peerAudio(id, create) { let a = [...document.querySelectorAll('audio[data-peer]')].find((x) => x.dataset.peer === id); if (!a && create) { a = document.createElement('audio'); a.autoplay = true; a.setAttribute('playsinline', ''); a.dataset.peer = id; $('app').append(a); } return a; }
 function onRemoteStream(id, stream) {
   if (!stream) return; const P = addPeer(id); P.stream = stream;
+  if (!stream.__keloWatch) { stream.__keloWatch = true; const re = () => { if (S.peers.get(id)?.stream === stream) paintTile(id); }; stream.addEventListener?.('addtrack', re); stream.getTracks().forEach((t) => t.addEventListener?.('unmute', re)); }
   const a = peerAudio(id, true); if (a.srcObject !== stream) { a.srcObject = stream; a.play?.().catch(() => toast('Toca la pantalla para activar el audio')); }
   if (S.sinkId && a.setSinkId) a.setSinkId(S.sinkId).catch(() => {});
   startMeter(id, stream); renderTiles();
@@ -321,7 +325,7 @@ function showBanner(st) {
 }
 const apiBase = () => apiBaseFrom(location.href);
 function shareUrl(code) { const u = new URL(roomLink(location.href, code)); const a = new URLSearchParams(location.search).get('api'); if (a) u.searchParams.set('api', a); return u.toString(); }
-function paintCode() { const c = S.code; $('shortCode').textContent = c ? prettyCode(c) : '—'; $('inviteLink').value = c ? shareUrl(c) : ''; $('codeChip').hidden = !c; $('copyShortLink').hidden = !c; }
+function paintCode() { const c = S.code; document.title = (c ? 'Sala ' + prettyCode(c) + ' · ' : '') + 'KELO Global Rooms'; $('shortCode').textContent = c ? prettyCode(c) : '—'; $('inviteLink').value = c ? shareUrl(c) : ''; $('codeChip').hidden = !c; $('copyShortLink').hidden = !c; }
 async function startMesh(code) {
   try { S.transport?.close(); } catch {}
   S.code = code; history.replaceState(null, '', shareUrl(code)); paintCode(); setRoomState('conectando');
@@ -335,7 +339,14 @@ async function startMesh(code) {
     onLog: (m) => log(m) });
   S.transport = t; window.__keloSendIntervention = (msg) => t.sendIntervention(msg);
   try { const r = await t.start(); S.iceSource = r.source; log('Sala ' + prettyCode(code) + ' · relay: ' + (r.source || '?')); if (!S.peers.size) setRoomState('esperando'); return t; }
-  catch (e) { setRoomState('sin servidor'); log('Servidor de salas no disponible: ' + e.message); toast('No se pudo abrir la sala por enlace. Usa el respaldo manual en Participantes.', 6000); if (S.panel !== 'people') openPanel('people'); $('manualBox').open = true; throw e; }
+  catch (e) {
+    try { t.close(); } catch {} if (S.transport === t) S.transport = null;
+    if (e?.status === 409 || e?.status === 404 || e?.status === 410 || e?.status === 400) { const full = e.status === 409; setRoomState(full ? 'sala llena' : 'sala no encontrada'); log((full ? 'Sala llena: ' : 'Sala inexistente o caducada: ') + prettyCode(code)); roomError(full ? 'La sala ' + prettyCode(code) + ' está llena (máximo 6 personas).' : e.status === 400 ? 'El código ' + code + ' no es válido: son 6 letras o números.' : 'La sala ' + prettyCode(code) + ' no existe o ya caducó (duran unas horas).'); throw e; }
+    setRoomState('sin servidor'); log('Servidor de salas no disponible: ' + e.message); toast('No se pudo abrir la sala por enlace. Usa el respaldo manual en Participantes.', 6000); if (S.panel !== 'people') openPanel('people'); $('manualBox').open = true; throw e; }
+}
+function roomError(msg) {
+  $('roomErrText').textContent = msg; $('roomErr').hidden = false; $('roomErrNew').focus();
+
 }
 async function shareInvite() {
   if (!S.code) return toast('Creando la sala…');
@@ -485,14 +496,32 @@ async function leaveCall() {
   try { S.transport?.close(); } catch {} S.transport = null; window.__keloSendIntervention = null; capture?.stop(); capture = null;
   for (const id of [...S.peers.keys()]) dropPeer(id, true);
   Object.keys(analysers).forEach(stopMeter); clearInterval(timerId); clearInterval(startHello.id);
-  S.stream?.getTracks().forEach((t) => t.stop()); S.stream = null; S.inCall = false; S.panel = null; S.pinned = null; S.unread = 0; S.translating = false;
+  S.stream?.getTracks().forEach((t) => t.stop()); S.stream = null; S.inCall = false; S.panel = null; S.pinned = null; S.unread = 0; S.translating = false; S.hand = false; S.code = null; document.title = 'KELO Global Rooms';
   Object.values(tiles).forEach((t) => t.el.remove()); Object.keys(tiles).forEach((k) => delete tiles[k]);
   $('side').hidden = true; document.querySelectorAll('.panel').forEach((p) => (p.hidden = true)); $('captions').replaceChildren(); $('chatList').innerHTML = '<p class="fine empty">Los mensajes viajan por el DataChannel de la sala, directo a las demás personas. Se borran al salir.</p>'; $('chatBadge').hidden = true;
   $('roomLog').replaceChildren(); $('roomCode').value = ''; setRoomState('new'); $('netBanner').hidden = true;
   $('call').hidden = true; $('lobby').hidden = false; document.body.classList.add('is-lobby'); S.hasAudio = S.hasVideo = false;
   toast('Saliste de la sala'); refreshLobbyCode(); await startPreview();
 }
-$('btnLeave').onclick = leaveCall;
+$('btnLeave').onclick = () => {
+  const b = $('btnLeave');
+  if (S.peers.size && !b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = '¿Salir? Toca otra vez'; clearTimeout(b.tid); b.tid = setTimeout(() => { b.classList.remove('confirm'); b.textContent = 'Salir'; }, 3500); return; }
+  clearTimeout(b.tid); b.classList.remove('confirm'); b.textContent = 'Salir'; leaveCall();
+};
+$('roomErrNew').onclick = () => { $('roomErr').hidden = true; leaveCall().then(() => { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])r=[^&]*&?/, '$1').replace(/[?&]$/, '')); refreshLobbyCode(); }); };
+$('roomErrBack').onclick = () => { $('roomErr').hidden = true; leaveCall(); };
+window.addEventListener('beforeunload', (e) => { if (S.inCall && S.peers.size) { e.preventDefault(); e.returnValue = ''; } });
+function toggleHand() { if (!S.inCall) return; S.hand = !S.hand; sendCtl({ type: 'hand', up: S.hand }); paintTile('me'); renderPeople(); toast(S.hand ? '✋ Levantaste la mano' : 'Bajaste la mano'); }
+document.addEventListener('keydown', (e) => {
+  if (!S.inCall || !e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = (e.code || '').replace('Key', '').toLowerCase();
+  const act = { a: toggleMic, v: toggleCam, h: () => openPanel('chat'), u: () => openPanel('people'), s: toggleShare, y: toggleHand, g: toggleView }[k];
+  if (act) { e.preventDefault(); act(); }
+});
+setInterval(async () => {
+  if (!S.inCall || !S.transport?.quality) return;
+  try { const q = await S.transport.quality(); for (const [id, v] of Object.entries(q)) { const P = S.peers.get(id); if (P && P.q !== v.level) { P.q = v.level; paintTile(id); } } } catch {}
+}, 4000);
 $('joinCall').onclick = () => joinCall();
 $('joinCodeBtn').onclick = () => { const c = normalizeCode($('codeInput').value); if (!c) return toast('Código no válido: son 6 letras o números (ej. ABC 234)'); joinCall({ code: c }); };
 $('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('joinCodeBtn').click(); });
@@ -510,6 +539,7 @@ function init() {
   $('rooms').innerHTML = rooms.map((r) => '<li>' + r.name + '</li>').join('');
   const qs = new URLSearchParams(location.search); if (qs.get('room') && rooms.some((r) => r.id === qs.get('room'))) $('roomSel').value = qs.get('room');
   $('nameInput').value = localStorage.getItem('kelo-rooms-name') || '';
+  { const av = (localStorage.getItem('kelo-rooms-av') || '1,1').split(','); S.micOn = av[0] !== '0'; S.camOn = av[1] !== '0'; }
   const nav = (navigator.language || 'es').slice(0, 2) === 'en' ? 'en' : 'es';
   const [sp, li] = (localStorage.getItem('kelo-rooms-lang') || (nav + ',' + nav)).split(','); $('lobbySpeak').value = sp === 'en' ? 'en' : 'es'; $('lobbyListen').value = li === 'en' ? 'en' : 'es';
   const m = location.hash.match(/invite=([^&]+)/); if (m) { S.pendingInvite = decodeURIComponent(m[1]); $('lobbyMsg').textContent = 'Tienes una invitación (código largo). Entra y pulsa «Unirme con este código».'; }

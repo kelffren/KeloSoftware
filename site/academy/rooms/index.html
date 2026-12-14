@@ -4,7 +4,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../icons/avatar-180.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <title>KELO Global Rooms</title>
-<link rel="stylesheet" href="./rooms.css?v=b1-1">
+<link rel="stylesheet" href="./rooms.css?v=qa-1">
 <body class="is-lobby">
 <div id="app">
 
@@ -61,6 +61,7 @@
       <div id="strip"></div>
       <div id="reactions" aria-hidden="true"></div>
       <div id="captions" data-testid="captions" aria-live="polite"></div>
+      <div id="roomErr" class="room-err" role="alertdialog" aria-labelledby="roomErrText" data-testid="room-error" hidden><p id="roomErrText"></p><div><button type="button" id="roomErrNew" class="primary" data-testid="room-error-new">Crear una reunión nueva</button><button type="button" id="roomErrBack" data-testid="room-error-back">Volver al inicio</button></div></div>
       <div id="netBanner" class="net-banner" role="status" data-testid="net-banner" hidden><span id="netText">Reconectando…</span><button type="button" id="rejoinBtn" data-testid="rejoin-btn" hidden>Volver a entrar</button></div>
     </main>
 
@@ -148,5 +149,5 @@
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <audio id="remoteAudio" autoplay></audio>
 </div>
-<script type="module" src="./rooms-ui.mjs?v=b1-1"></script>
+<script type="module" src="./rooms-ui.mjs?v=qa-1"></script>
 </body></html>

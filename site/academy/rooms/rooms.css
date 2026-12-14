@@ -137,6 +137,21 @@ svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 .mob-only{display:none!important}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar-h) + env(safe-area-inset-bottom) + 16px);background:#000d;color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;z-index:80;max-width:min(92%,420px);text-align:center}
 body.is-lobby #toast{bottom:24px}
+/* En llamada el aviso sube arriba para no tapar los subtítulos */
+body:not(.is-lobby) #toast{bottom:auto;top:calc(env(safe-area-inset-top) + 64px)}
+#toast:not([hidden]){animation:kr-in .18s ease-out}
+@keyframes kr-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+.room-err{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#0b1220ee;text-align:center;color:#fff}
+.room-err p{font-size:18px;max-width:420px;margin:0;line-height:1.4}
+.room-err div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.room-err button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:inherit;cursor:pointer}
+.room-err button.primary{background:var(--amber,#f5b942);color:#111;border-color:transparent;font-weight:700}
+.tile.hand::before{content:"✋";position:absolute;top:8px;right:8px;z-index:6;font-size:22px;background:#000a;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;animation:kr-in .2s}
+.tile[data-q="fair"] .nameplate::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#f5b942;margin-left:6px}
+.tile[data-q="bad"] .nameplate::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-left:6px}
+#btnLeave.confirm{background:#b91c1c;animation:kr-in .15s}
+#reactMenu .hand-btn{border-right:1px solid #ffffff22}
+
 
 /* ---------- Móvil (iPhone primero) ---------- */
 @media (max-width:760px){
