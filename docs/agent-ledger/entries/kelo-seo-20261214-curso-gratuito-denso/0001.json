@@ -1,0 +1,15 @@
+{
+  "task": "kelo-seo-20261214-curso-gratuito-denso",
+  "agent": "muse",
+  "branch": "seo/curso-gratuito-denso",
+  "seq": 1,
+  "time": "2026-12-14T12:47:04.999213-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Estandar fundador: pagina curso gratis densa y util diaria, venta sutil intercalada",
+  "changes": [],
+  "tests": [
+    "diff solo aprende/ledger"
+  ],
+  "next": "Verificar en vivo"
+}
