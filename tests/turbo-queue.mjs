@@ -31,4 +31,26 @@ clock = 1500;
 await delayed.pump(async () => { attempts++; });
 assert.equal(attempts, 2);
 assert.equal(delayed.snapshot()[0].state, 'confirmed');
+
+const scoped = createOperationQueue({ now: () => clock, random: () => 0 });
+const a = scoped.enqueue({ id: 'same', scope: 'a', idempotent: true });
+const b = scoped.enqueue({ id: 'same', scope: 'b', idempotent: true });
+assert.notEqual(a, b);
+assert.equal(scoped.enqueue({ id: 'same', scope: 'b' }), b);
+const expired = scoped.enqueue({ id: 'expired', scope: 'a', idempotent: true, expiresAt: clock });
+await scoped.pump(async () => assert.fail('offline execution'), { online: false });
+assert.equal(expired.state, 'cancelled');
+const retry = createOperationQueue({ now: () => clock, random: () => 0 });
+const uncertain = retry.enqueue({ id: 'retry', scope: 'a', idempotent: true, expiresAt: clock + 1 });
+await retry.pump(async () => { throw Object.assign(Error('timeout'), { retryable: true }); });
+clock += 1;
+await retry.pump(async () => assert.fail('expired retry'));
+assert.equal(uncertain.state, 'needs_reconcile');
+clearUncertain();
+await noteUncertain({ scope: 'a', key: 'same' });
+const second = await noteUncertain({ scope: 'b', key: 'same' });
+assert.equal((await noteUncertain({ scope: 'b', key: 'same' })).scope, second.scope);
+assert.equal(listUncertain().length, 2);
+clearUncertain();
+
 console.log('Operation queue PASS');
