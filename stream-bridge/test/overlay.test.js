@@ -52,7 +52,8 @@ test('QR PNG: firma PNG, cuadrado y distinto según URL', () => {
 
 test('layout 720p: banner y QR no pisan subtítulos (abajo centro) ni avatar (arriba derecha)', () => {
   const L = layout(1280, 720);
-  assert.ok(L.banner.y + L.banner.h <= 640, 'banner por encima de la zona de subtítulos');
+  assert.ok(L.banner.y + L.banner.h <= 560, 'banner por encima de la 1ª línea de subtítulos de narración (~580 en 720p, Día 6)');
+  assert.ok(L.banner.y >= 470, 'banner en zona de torsos, bajo caras y chip de decisión');
   assert.ok(L.banner.x < 100, 'banner a la izquierda');
   assert.ok(L.qrCard.x > 1000 && L.qrCard.y > 400, 'QR abajo a la derecha, lejos del avatar');
   assert.ok(L.banner.x + L.banner.w < L.qrCard.x, 'banner y QR no se solapan');
