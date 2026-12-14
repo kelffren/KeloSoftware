@@ -321,6 +321,13 @@
    "id": "kelo-audiencia-reto-20261214-160343",
    "tipo": "audiencia",
    "accion": "reto_ahora"
+  },
+  {
+   "id": "kelo-controlador-publicidad-20261214-161111",
+   "tipo": "audiencia",
+   "accion": "anunciar",
+   "texto": "Familia KELO: libro gratis de inglés, comenta 100",
+   "fecha": "2026-12-14T16:11:11.774270-05:00"
   }
  ]
 }
