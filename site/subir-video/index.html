@@ -1,0 +1,155 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KELO · Subir video a todos lados</title>
+<style>
+:root{--vino:#5b1a24;--vino2:#7a2434;--bronce:#b08d57;--espresso:#2b2118;--marfil:#f7f1e6;--carta:#fffdf8;--linea:#e7dcc8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;color:var(--espresso);
+background:radial-gradient(120% 60% at 80% -10%,#efe3cd 0,transparent 55%),radial-gradient(100% 50% at -10% 30%,#f1e7d4 0,transparent 50%),linear-gradient(160deg,#faf5ea,#f3ead9 60%,#eee1cb);min-height:100vh}
+.marco{max-width:430px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 40px}
+.marca{display:flex;align-items:center;gap:10px;margin:6px 2px 18px}
+.sello{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a2f40,var(--vino) 65%);color:#f3e2c2;display:grid;place-items:center;font-family:Georgia,serif;font-size:20px;border:1.5px solid var(--bronce);box-shadow:0 4px 14px rgba(91,26,36,.35)}
+.marca b{font-family:Georgia,serif;letter-spacing:.14em;font-size:15px}.marca small{display:block;letter-spacing:.22em;font-size:9.5px;color:#8a7a5f;text-transform:uppercase}
+h1{font-family:Georgia,serif;font-weight:500;font-size:29px;line-height:1.15;margin:4px 2px 6px}
+.sub{color:#6f5f4b;font-size:14.5px;margin:0 2px 20px;line-height:1.45}
+.carta{background:linear-gradient(180deg,var(--carta),#fbf5ea);border:1px solid var(--linea);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 10px 28px rgba(91,64,32,.10)}
+.carta h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#96835f;margin:0 0 12px;font-weight:700}
+.grande{width:100%;border:0;border-radius:18px;padding:20px;font-size:18px;font-weight:700;color:#f8ecd6;cursor:pointer;
+background:linear-gradient(180deg,var(--vino2),var(--vino));box-shadow:0 12px 26px rgba(91,26,36,.35),inset 0 1px 0 #ffffff33}
+.grande:active{transform:scale(.985)}.grande small{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:4px}
+.archivo{display:none;margin-top:12px;font-size:13.5px;background:#f4ecdc;border:1px dashed var(--bronce);border-radius:12px;padding:10px 12px;word-break:break-all}
+label.campo{display:block;font-size:12.5px;color:#7c6a4f;margin:14px 0 6px;font-weight:600}
+input[type=text],textarea,select{width:100%;border:1px solid var(--linea);border-radius:12px;background:#fff;padding:12px;font-size:16px;color:var(--espresso);font-family:inherit}
+textarea{font-size:13.5px;line-height:1.5;min-height:150px;resize:vertical}
+.ayuda{font-size:12px;color:#96835f;margin-top:6px;line-height:1.4}
+.plat{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #f0e6d2}
+.plat:last-child{border-bottom:0}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.plat b{font-size:15.5px}.plat small{display:block;color:#96835f;font-size:12px}
+.inter{margin-left:auto;position:relative;width:52px;height:32px;flex:none}
+.inter input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.inter i{position:absolute;inset:0;background:#d9cdb4;border-radius:99px;transition:.25s}
+.inter i:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0003;transition:.25s}
+.inter input:checked+i{background:var(--vino)}.inter input:checked+i:after{left:23px}
+.fila{display:flex;gap:10px;margin-top:12px}
+.secundario{flex:1;border:1px solid var(--bronce);background:#fff8;color:var(--vino);border-radius:14px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer}
+.publicar{width:100%;border:0;border-radius:18px;padding:20px;font-size:18px;font-weight:800;color:#2b2118;cursor:pointer;
+background:linear-gradient(180deg,#d9b77c,var(--bronce));box-shadow:0 12px 26px rgba(176,141,87,.45),inset 0 1px 0 #fff8}
+.publicar:active{transform:scale(.985)}
+.estado{display:none}.est{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #f0e6d2}
+.est:last-child{border-bottom:0}.est b{font-size:15px}.est small{display:block;color:#96835f;font-size:12px;word-break:break-all}
+.pill{margin-left:auto;font-size:11.5px;font-weight:700;border-radius:99px;padding:5px 11px;flex:none}
+.p-cola{background:#efe6d2;color:#7c6a4f}.p-sub{background:#f3e3c2;color:#8a5a12}.p-ok{background:#e2efdc;color:#33691e}.p-mal{background:#f6dcd8;color:#8c2b1e}
+.reintentar{margin-left:auto;border:1px solid #c46a5a;background:#fff;color:#8c2b1e;border-radius:99px;padding:7px 14px;font-weight:700;font-size:12.5px;cursor:pointer;flex:none}
+.pie{text-align:center;color:#96835f;font-size:12px;margin-top:18px;line-height:1.5}
+</style></head><body><div class="marco">
+<nav style="display:flex;gap:10px;margin-bottom:14px"><a href="../" style="text-decoration:none;color:#5b1a24;font-weight:700;border:1px solid #b08d57;border-radius:99px;padding:8px 14px;background:#fff8">← Atrás</a><a href="../" style="text-decoration:none;color:#5b1a24;font-weight:700;border:1px solid #b08d57;border-radius:99px;padding:8px 14px;background:#fff8">⌂ Inicio</a></nav><div class="marca"><div class="sello">K</div><div><b>KELO</b><small>Business OS</small></div></div>
+<h1>Subir video a todos lados</h1>
+<p class="sub">Eliges el video una vez y sale en todas tus plataformas con su descripción ya puesta. Tú solo das el veredicto.</p>
+
+<div class="carta"><h2>1 · Tu video</h2>
+<button class="grande" id="elegir">Subir video a todos lados<small>Toca para elegir el video de tu teléfono o computadora</small></button>
+<input type="file" id="archivo" accept="video/*" hidden>
+<div class="archivo" id="archivoInfo"></div>
+<label class="campo" for="titulo">Título (se pone solo, lo puedes cambiar)</label>
+<input type="text" id="titulo" value="El banco te estafa si no sabes decir esto en inglés">
+<label class="campo" for="frase">Frase que salva en este video</label>
+<input type="text" id="frase" value="I need help, please">
+</div>
+
+<div class="carta"><h2>2 · ¿Dónde sale?</h2><div id="plataformas"></div>
+<p class="ayuda">Todas encendidas. Apaga la que no quieras hoy; las demás salen igual.</p></div>
+
+<div class="carta"><h2>3 · Descripción prefabricada</h2>
+<select id="descSel"></select>
+<label class="campo">Así se verá publicada</label>
+<textarea id="descVista" readonly></textarea>
+<div class="fila"><button class="secundario" id="otraDesc">↻ Otra descripción</button>
+<button class="secundario" id="tiktokSin">TikTok sin descripción: no</button></div>
+<p class="ayuda">Rota sola en cada video para no repetir el mismo texto (anti-spam). Lleva pregunta, «Comenta 100», anzuelo a YouTube @keloenglish, directo de Kick y declaración de IA donde la plataforma la pide.</p></div>
+
+<button class="publicar" id="publicar">Publicar en todos lados</button>
+<p class="ayuda" id="aviso" style="text-align:center;margin-top:10px">Al tocarlo, tu video entra a la cola real y sale en las plataformas encendidas. Si una falla, reintentas solo esa.</p>
+
+<div class="carta estado" id="estadoCarta"><h2>Estado de tu publicación</h2><div id="estados"></div>
+<p class="ayuda" id="estadoNota"></p></div>
+<p class="pie">KELO Academy · Un video, todos lados, un botón.</p>
+</div>
+<script>
+// Subir video a todos lados (Business OS): elige el video, descripción
+// prefabricada que rota por huella y un toque encola en la cola real
+// (BufferMuse + TikTok nodo PC + KeloTok). Sin credenciales aquí: usa tu
+// sesión de Business OS (sessionStorage kelo.office.access).
+const API="https://kelo-software-inbox.onrender.com";
+const PLATS=[["youtube","YouTube","@keloenglish","#c4302b","▶"],["tiktok","TikTok","@curso.de.ingles.k","#161616","♪"],["instagram","Instagram","@keloacademy","#b83a6b","◎"],["facebook","Facebook","KELO Academy","#2b5ea7","f"],["threads","Threads","KELO Academy","#333","@"],["kelotok","KeloTok","Tu app, tus alumnos","#5b1a24","K"]];
+let DESCS=[["La de la vida real","Oye, esto te pasa en la vida real y ni te das cuenta 👀\n{titulo}\nLa frase que te salva: “{frase}”\n¿Tú cómo lo dirías? Respóndeme abajo 👇\nComenta 100 y te mando el libro gratis 📚\nVideo completo en YouTube: @keloenglish · Clase en vivo: kick.com/keloenglish\n{video_nnn}\n#InglesParaLatinos #AprendeIngles #KELOAcademy"]];
+let descIdx=0,tiktokSin=false,archivo=null,queueHash=null,pollTimer=null;
+const $=id=>document.getElementById(id);
+$("plataformas").innerHTML=PLATS.map((p,i)=>`<div class="plat"><div class="ico" style="background:${p[3]}">${p[4]}</div><div><b>${p[1]}</b><small>${p[2]}</small></div><span class="inter"><input type="checkbox" id="sw${i}" checked><i></i></span></div>`).join("");
+function pintarDescs(){$("descSel").innerHTML=DESCS.map((d,i)=>`<option value="${i}">${d[0]}</option>`).join("");vista()}
+fetch("./descripciones.json").then(r=>r.json()).then(d=>{
+  DESCS=d.plantillas.map(p=>[p.id+" · "+p.texto.split("\n")[0].slice(0,34),p.texto]);pintarDescs();
+}).catch(()=>pintarDescs());
+function textoDesc(){return DESCS[descIdx][1].replaceAll("{titulo}",$("titulo").value)
+  .replaceAll("{frase}",$("frase").value).replaceAll("{video_nnn}","").trim()
+  +"\nContenido creado con ayuda de IA 🤖"}
+function vista(){$("descVista").value=textoDesc();$("descSel").value=descIdx}
+$("descSel").onchange=e=>{descIdx=+e.target.value;vista()};
+$("otraDesc").onclick=()=>{descIdx=(descIdx+1)%DESCS.length;vista()};
+$("titulo").oninput=vista;$("frase").oninput=vista;
+$("tiktokSin").onclick=()=>{tiktokSin=!tiktokSin;$("tiktokSin").textContent="TikTok sin descripción: "+(tiktokSin?"sí":"no")};
+$("elegir").onclick=()=>$("archivo").click();
+$("archivo").onchange=async e=>{archivo=e.target.files[0];if(!archivo)return;
+  $("archivoInfo").style.display="block";
+  $("archivoInfo").textContent="✓ "+archivo.name+" · "+(archivo.size/1048576).toFixed(1)+" MB — listo para salir a todos lados";
+  $("titulo").value=archivo.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ");
+  // Rotación por huella: el mismo video no repite el texto del anterior.
+  try{const h=await crypto.subtle.digest("SHA-256",await archivo.arrayBuffer());
+    descIdx=new DataView(h).getUint32(0)%DESCS.length;}catch{}
+  vista()};
+const ESTADOS={queued:["En cola","p-cola"],processing:["Subiendo…","p-sub"],published:["Listo ✓","p-ok"],failed:["Falló","p-mal"],duplicate:["Ya estaba ✓","p-ok"],cancelled:["Cancelado","p-cola"]};
+function filaEstado(p,status,extra){const e=ESTADOS[status]||[status,"p-cola"];
+  return `<div class="est"><div class="ico" style="background:${p[3]}">${p[4]}</div><div><b>${p[1]}</b><small>${extra||p[2]}</small></div><span class="pill ${e[1]}">${e[0]}</span></div>`}
+function pintarEstados(filas){const porPlat=Object.fromEntries(filas.map(f=>[f.platform,f]));
+  $("estados").innerHTML=PLATS.filter((p,i)=>$("sw"+i).checked).map(p=>{
+    const f=porPlat[p[0]];
+    if(!f)return filaEstado(p,"queued","Entrando a la cola…");
+    const extra=f.permalink?`<a href="${f.permalink}" target="_blank" rel="noopener">Ver publicación</a>`
+      :(f.last_error||p[2]);
+    return filaEstado(p,f.status,extra)}).join("");
+  const vivas=filas.some(f=>["queued","processing"].includes(f.status));
+  $("estadoNota").textContent=vivas?"Sigue en cola: puedes cerrar y volver, el estado se guarda."
+    :"Terminado. Cada «Listo» lleva su enlace real y quedó registrado.";
+  if(!vivas&&pollTimer){clearInterval(pollTimer);pollTimer=null}}
+async function refrescar(){if(!queueHash)return;
+  const token=sessionStorage.getItem("kelo.office.access")||"";
+  const r=await fetch(API+"/subir-video/queue?hash="+queueHash,{headers:{Authorization:"Bearer "+token}});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok)pintarEstados(d.filas||[])}
+$("publicar").onclick=async()=>{
+  const aviso=$("aviso");
+  if(!archivo){aviso.textContent="Primero elige tu video con el botón grande de arriba 👆";return}
+  const token=sessionStorage.getItem("kelo.office.access")||"";
+  if(!token){aviso.textContent="Entra primero a Business OS con tu cuenta y vuelve aquí: tu sesión es la llave.";return}
+  const plataformas=PLATS.filter((p,i)=>$("sw"+i).checked).map(p=>p[0]);
+  if(!plataformas.length){aviso.textContent="Enciende al menos una plataforma.";return}
+  const meta={titulo:$("titulo").value,frase:$("frase").value,plataformas,
+    descripcion:textoDesc(),tiktokSinDescripcion:tiktokSin,nombreArchivo:archivo.name};
+  const meta64=btoa(unescape(encodeURIComponent(JSON.stringify(meta))))
+    .replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
+  $("publicar").disabled=true;aviso.textContent="Subiendo tu video a la cola… no cierres todavía.";
+  try{
+    const r=await fetch(API+"/subir-video/queue",{method:"POST",
+      headers:{Authorization:"Bearer "+token,"Content-Type":archivo.type||"video/mp4","x-kelo-meta":meta64},
+      body:archivo});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw Error(d.error||"No se pudo encolar ("+r.status+")");
+    queueHash=d.queueHash;
+    $("estadoCarta").style.display="block";
+    pintarEstados([...(d.queued||[]),...(d.extras||[])]);
+    $("estadoCarta").scrollIntoView({behavior:"smooth"});
+    aviso.textContent="✓ En cola real. Abajo ves el estado por plataforma en vivo.";
+    pollTimer=setInterval(refrescar,15000);refrescar();
+  }catch(e){aviso.textContent="⚠ "+e.message+" — nada se publicó a medias; toca otra vez para reintentar."}
+  finally{$("publicar").disabled=false}};
+</script></body></html>
