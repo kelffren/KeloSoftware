@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./App-CvJHJlhY.js";async function n(n,r){if(!r.providers)throw new t(e.NO_PROVIDER,`engine created without a provider router`,{retryable:!1});let{provider:i,...a}=n;return r.providers.call(a,{prefer:i})}export{n as run};

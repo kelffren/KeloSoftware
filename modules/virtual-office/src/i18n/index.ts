@@ -8,7 +8,8 @@ const DICTIONARIES: Record<Language, Record<string, string> | null> = { es: null
 
 function detect(): Language {
   try { const stored = localStorage.getItem('office-language'); if (stored === 'es' || stored === 'en') return stored; } catch { /* storage unavailable */ }
-  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en';
+  // KELO es en español: inglés solo si el usuario lo elige en Ajustes.
+  return 'es';
 }
 let current: Language = detect();
 const listeners = new Set<() => void>();

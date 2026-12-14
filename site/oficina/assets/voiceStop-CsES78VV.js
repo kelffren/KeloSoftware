@@ -1,0 +1,1 @@
+import{t as e}from"./officeVoice-BQTHM3Zl.js";function t(){let t=e(),n=t.speaking;return t.stop(),{stopped:n}}export{t as run};

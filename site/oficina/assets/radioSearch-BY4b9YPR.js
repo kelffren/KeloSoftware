@@ -1,0 +1,1 @@
+import{c as e}from"./radioApi-BEiM1EXj.js";async function t(t,n){let{limit:r,...i}=t,a=typeof localStorage>`u`?null:localStorage,o=await e(i,{signal:n.signal,storage:a,limit:r??30});return{stations:o.stations.map(e=>({id:e.id,name:e.name,url:e.url,country:e.countrycode,codec:e.codec,bitrate:e.bitrate,tags:e.tags.slice(0,5)})),cached:o.cached,stale:o.stale}}export{t as run};
