@@ -90,7 +90,8 @@
        Sin Archivar: no existe ese handler y no se inventan acciones. */
     cambios += marcarTodos(".contact-row", "data-kelo-swipe", "Responder:responder");
     var cobrar = document.querySelector('[data-act="cobrar"]');
-    if (cobrar && marcar(cobrar, "data-kelo-menu",
+    /* Con data-kelo-dropdown (index.html) el menú de Cobrar es el desplegable compartido */
+    if (cobrar && !cobrar.hasAttribute("data-kelo-dropdown") && marcar(cobrar, "data-kelo-menu",
         "Cobro rápido:hoja-cobro|Abrir Contabilidad:abrir")) cambios++;
     var patron = /mensaje|venta|cobro|pago|reserva|registrad|nuevo cliente/i;
     var tipo = function (t) {

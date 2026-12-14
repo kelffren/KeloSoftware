@@ -316,3 +316,5 @@ Alcance inicial: archivos y referencias inspeccionados; no es inventario exhaust
 2026-12-12 UTC · Codex · [Seguimiento de producción](PRODUCCION.md) · 70d78e41 corrige Menú en navigation.js y 02715b95 el regreso temprano de Time Rush. Sin cambios comerciales. Chromium aislado pasa, suite 810/818. Pendientes sesión real de ensayo y dispositivo físico.
 
 2026-12-12 UTC · Codex · [Rueda de Business](PRODUCCION.md) · 23b27de4. bos-dock.mjs reutiliza el giro para vendedores y administradores. Valor indirecto medible por toques hasta Ventas, sin precio ni servicio adicional. Chromium aislado pasó en tres anchos. Pendiente Safari con cuenta de ensayo.
+
+- **Menú compartido (KeloMicro.menu)** — site/kelo-micro.js|css: menú contextual + desplegable accesible (data-kelo-dropdown); usado por Reservar/Vender/Contabilidad en site/index.html. Métricas de correo desplegables: site/dashboard/dashboard.js (montarDesplegableCorreos). Pruebas: tests/kelo-menu-dropdown.test.mjs.

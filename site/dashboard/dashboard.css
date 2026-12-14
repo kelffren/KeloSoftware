@@ -216,3 +216,11 @@ body:has(#workspace:not([hidden])):has(#homeView:not([hidden])) #homeView>.kdash
 .hoja-crm #crmView>.line h1{display:none}
 .hoja-crm #crmView>p.kc-subtitle:not(#crmHint){display:none}
 @media(min-width:700px){.hoja-crm .rd-sheet{width:min(880px,94vw);margin-left:min(-440px,-47vw)}}
+
+/* Métricas de correo como desplegable (2026-12-14): el resumen es el botón; el detalle (#keloPanel) se abre al tocar y se recuerda. */
+.kdash button.correos-pill{width:100%;box-sizing:border-box;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.kdash button.correos-pill:focus-visible{outline:2px solid #c19a3d;outline-offset:2px}
+.kdash .correos-chev{flex:none;margin-left:auto;width:calc(8*var(--u));height:calc(8*var(--u));border-right:2px solid #8a6d3b;border-bottom:2px solid #8a6d3b;transform:translateY(-15%) rotate(45deg);transition:transform .16s ease}
+.kdash .correos-pill[aria-expanded="true"] .correos-chev{transform:translateY(20%) rotate(-135deg)}
+.kdash .kelo-panel[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.kdash .correos-chev{transition:none}}
