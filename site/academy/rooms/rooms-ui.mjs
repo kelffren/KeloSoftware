@@ -37,6 +37,9 @@ const S = {
   translating: false, pendingInvite: null,
 };
 const rooms = ROOMS;
+// Modo de audio REAL: solo es «traducida» mientras el intérprete está capturando con ese modo seleccionado
+const effMode = () => (capture && $('mode').value === 'translated' ? 'translated' : 'natural');
+let capture = null;
 let timerId = 0, meterId = 0, analysers = {}, audioCtx = null;
 
 /* ---------------- utilidades ---------------- */
@@ -128,7 +131,7 @@ function paintTile(id) {
   T.v.classList.toggle('share', me && !!S.sharing);
   const src = me ? S.stream : S.remoteStream;
   if (T.v.srcObject !== src) { T.v.srcObject = src; T.v.play?.().catch(() => {}); }
-  const mode = me ? $('mode').value : S.peer.audioMode;
+  const mode = me ? effMode() : S.peer.audioMode;
   T.badge.hidden = !mode; if (mode) { T.badge.textContent = mode === 'translated' ? 'VOZ TRADUCIDA' : 'VOZ NATURAL'; T.badge.classList.toggle('trad', mode === 'translated'); }
 }
 const layoutKey = () => [S.view, S.peerHere, S.pinned, S.active.id].join('|');
@@ -271,7 +274,7 @@ $('chatForm').onsubmit = (e) => { e.preventDefault(); const text = $('chatInput'
 /* ---------------- DataChannel de control ---------------- */
 function dcOpen() { const dc = S.transport?.dc; return dc && dc.readyState === 'open' ? dc : null; }
 function sendCtl(msg) { const dc = dcOpen(); if (!dc) return false; try { dc.send(JSON.stringify(msg)); return true; } catch { return false; } }
-function sendState() { return sendCtl({ type: 'state', name: S.name, mic: S.micOn && S.hasAudio, cam: S.sharing ? true : (S.camOn && S.hasVideo), share: !!S.sharing, audioMode: $('mode').value }); }
+function sendState() { return sendCtl({ type: 'state', name: S.name, mic: S.micOn && S.hasAudio, cam: S.sharing ? true : (S.camOn && S.hasVideo), share: !!S.sharing, audioMode: effMode() }); }
 function onControl(raw) {
   const m = sanitizeControl(raw); if (!m) return false;
   if (m.type === 'state') { const first = !S.peerHello; S.peerHello = true; Object.assign(S.peer, { name: m.name || S.peer.name, mic: m.mic, cam: m.cam, share: m.share, audioMode: m.audioMode }); S.peerHere = true; renderTiles(); if (first) sendState(); }
@@ -318,7 +321,7 @@ $('copyInvite').onclick = () => copy($('roomCode').value, 'Código copiado');
 $('copyLink').onclick = () => { const c = $('roomCode').value.trim(); if (!c) return toast('Primero crea la invitación'); copy(location.origin + location.pathname + '#invite=' + c, 'Enlace copiado'); };
 
 /* ---------------- intérprete (motor local-voice, perezoso) ---------------- */
-let engine = null, lastPhrase = null, capture = null, tierProbed = false;
+let engine = null, lastPhrase = null, tierProbed = false;
 async function probeTier() {
   if (tierProbed) return; tierProbed = true;
   try { const { probeDevice } = await import('../../shared/engines/local-voice/device/device-intelligence.mjs'); const dev = await probeDevice(); engine = engine || {}; engine.dev = dev; $('tier').textContent = dev.tier + ' · WebGPU:' + dev.webgpu + ' · núcleos:' + dev.cores; }
@@ -345,11 +348,11 @@ async function ensureEngine() {
   engine.pipe = pipe; return engine;
 }
 $('interp').onclick = async () => {
-  if (capture) { capture.stop(); capture = null; S.translating = false; $('state').textContent = 'Preparando motor'; $('interp').textContent = '🎙️ Intérprete — Hablar'; return; }
+  if (capture) { capture.stop(); capture = null; S.translating = false; $('state').textContent = 'Preparando motor'; $('interp').textContent = '🎙️ Intérprete — Hablar'; renderTiles(); sendState(); return; }
   $('state').textContent = 'Descargando modelo'; const prog = (p) => { if (p?.progress != null) { $('prog').value = p.progress; $('progTxt').textContent = 'Descargando ' + (p.file || '') + ' ' + Math.round(p.progress) + '%'; } };
   try { const e = await ensureEngine(); await e.pipe.asr.load({ onProgress: prog }); } catch (e) { $('state').textContent = 'Modo no disponible'; $('progTxt').textContent = 'No se pudo cargar el motor local en este dispositivo.'; return; }
   capture = await engine.createCapture({ onChunk: (s) => { if ($('mode').value === 'translated') engine.pipe.feed(s); } });
-  $('state').textContent = 'Escuchando'; $('interp').textContent = '⏹️ Detener';
+  $('state').textContent = 'Escuchando'; $('interp').textContent = '⏹️ Detener'; renderTiles(); sendState();
 };
 $('save').onclick = () => { const saved = JSON.parse(localStorage.getItem('kelo-phrases') || '[]'); saved.push(lastPhrase); localStorage.setItem('kelo-phrases', JSON.stringify(saved)); toast('Frase guardada localmente: ' + (lastPhrase?.target || '')); };
 $('mode').onchange = () => { renderTiles(); sendState(); };
