@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "task": "20261214-valor-landing-sin-resenas-01",
+  "seq": 2,
+  "time": "2026-12-14T06:44:11Z",
+  "agent": "KELO Valor",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "previous": "5e42d3a6ece85026adf274574d08307a08318d6b5d86aeb5129733e0f2ad1cc2",
+  "branch": "agent/valor/landing-sin-resenas-inventadas",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "summary": "Landing publica sin prueba social inventada: reviews.showExamples=false (oculta 4,9 / 1.200+ y reseñas de ejemplo).",
+  "paths": [
+    "site/academy/products/english/product.json",
+    "docs/KELO-LANDING-SOCIAL-PROOF.md",
+    "docs/KELO-LANDING-PERSUASION.md"
+  ],
+  "changes": [
+    "reviews.showExamples true->false: la landing publica deja de mostrar valoracion 4,9, 1.200+ estudiantes y 6 reseñas de ejemplo",
+    "docs con marcador para el dueño (reseñas reales con example:false)"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/academy-landing.test.mjs",
+      "result": "PASS",
+      "evidence": "10 pass, 0 fail"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar en vivo con cache-bust tras el despliegue de Pages."
+}

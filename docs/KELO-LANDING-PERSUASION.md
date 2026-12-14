@@ -80,3 +80,7 @@ Ver `KELO-LANDING-SIMULACION.md`: primera pantalla compacta (botón, precio y va
 
 `?variant=a|b` (o la sesión) cambia el titular del hero. Eventos en `dataLayer`: `landing_viewed`, `hero_cta_clicked`,
 `checkout_opened` (`source`), `checkout_unavailable`, `pricing_viewed`, `demo_*`, `faq_opened`, `reviews_expanded`.
+
+## Ronda 4 (KELO Valor, 2026-12-14): sin prueba social inventada
+
+`reviews.showExamples` pasa a `false`: desaparecen de la landing pública el 4,9 · 1.200+ estudiantes (hero), la cita junto al hero, la sección «Gente como tú ya empezó» y la cita bajo la oferta, aunque llevaran la etiqueta «Ejemplo». Los CTA, la demo, la oferta y la garantía quedan igual. La prueba social vuelve sola cuando haya reseñas reales (`example:false`). Ver `KELO-LANDING-SOCIAL-PROOF.md`.

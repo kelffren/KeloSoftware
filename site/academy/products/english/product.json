@@ -342,7 +342,7 @@
     "outcome": "En 30 días: tu primera conversación de trabajo en inglés."
   },
   "reviews": {
-    "showExamples": true,
+    "showExamples": false,
     "title": "Gente como tú ya empezó.",
     "summary": {
       "rating": 4.9,
