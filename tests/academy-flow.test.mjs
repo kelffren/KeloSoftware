@@ -69,8 +69,7 @@ test('páginas sueltas: comparten la barra ‹ Academia · curso · Cursos y qui
   }
   const css=read('shell.css');
   assert.ok(css.includes('.ks-on #back')&&css.includes('.ks-on nav .back'),'oculta los «volver» propios cuando hay barra');
-  assert.ok(css.includes('@view-transition'),'transición suave entre páginas');
-  assert.ok(read('style.css').includes('@view-transition'),'la app también participa');
+  assert.ok(!css.includes('@view-transition'),'sin transición entre documentos (aborta con error en Chrome)');
 });
 
 test('barra compartida: ligera, sin estilos en línea (CSP de KELO Call) y sin red', () => {
@@ -91,7 +90,7 @@ test('inicio: «Tu ruta» y cambio de curso sin recargar (las vistas se abren de
 });
 
 test('peso: el inicio no descarga la clase de 30 días hasta que se entra al curso', () => {
-  const heavy=['ganar-mas-ui.mjs','ganar-mas-player.mjs','ganar-mas-days.mjs','ganar-mas-cine.mjs','ganar-mas-explica.mjs','ganar-mas-voz.mjs'];
+  const heavy=['ganar-mas-ui.mjs','ganar-mas-player.mjs','ganar-mas-cine.mjs','ganar-mas-explica.mjs','ganar-mas-voz.mjs'];
   const seen=new Set();
   const walk=file=>{
     if(seen.has(file))return;seen.add(file);

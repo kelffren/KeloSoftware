@@ -1,7 +1,4 @@
 /* KELO Academy · barra compartida de las páginas sueltas (Call, Ciudadanía, Cinematic, Biblioteca) y transición suave entre páginas. */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .ks-bar{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));background:#0a0e14;color:#e9f2f1;border-bottom:1px solid rgba(255,255,255,.1);font:600 14px/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;position:relative;z-index:60}
 .ks-bar a{color:inherit;text-decoration:none}
 .ks-back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 4px;color:#3ddc97;flex:none;white-space:nowrap}

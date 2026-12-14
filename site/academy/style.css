@@ -158,7 +158,3 @@ fieldset.quiz legend{font-weight:700;line-height:1.5}
 }
 @media(max-width:340px){:root{--gutter:12px}.brand-name{font-size:17px}.logo{width:34px;height:34px;font-size:19px}.top-end{gap:8px}}
 
-/* Transición suave entre páginas de la academia (sin JS, sin peso). */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
