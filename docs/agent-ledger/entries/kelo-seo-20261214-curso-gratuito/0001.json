@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261214-curso-gratuito",
+  "agent": "muse",
+  "branch": "seo/curso-ingles-gratuito",
+  "seq": 1,
+  "time": "2026-12-14T12:43:40.811921-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Ataque Google 'curso de ingles gratuito': pagina propia para latinos en USA",
+  "changes": [],
+  "tests": [],
+  "next": "Publicar PR en alcance y mergear con autorizacion permanente"
+}
