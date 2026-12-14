@@ -1,0 +1,24 @@
+{
+  "task": "kelo-seo-20261214-1239-reputacion",
+  "agent": "muse",
+  "branch": "seo/reputacion-kelo-academy",
+  "seq": 2,
+  "time": "2026-12-14T12:40:00-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina reputacion enlazada hub/blog/entidad, sitemap 48, llms; schema Organization+FAQ+Breadcrumb",
+  "changes": [
+    "site/aprende/reputacion-de-kelo-academy/index.html",
+    "site/aprende/index.html",
+    "site/aprende/blog/index.html",
+    "site/aprende/que-es-kelo-academy/index.html",
+    "site/sitemap.xml",
+    "site/llms.txt",
+    "docs/agent-ledger/entries/kelo-seo-20261214-1239-reputacion/0001.json"
+  ],
+  "tests": [
+    "JSON-LD valido",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir citacion IA y posicion 14/30d"
+}
