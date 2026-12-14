@@ -290,4 +290,10 @@ export function unitComplete(course, unit, state) {
 }
 
 export const canStartLesson = state => state.hearts > 0;
+
+/** Resultado de cerrar una sesión: una lección solo cuenta como completada si se terminó la cola.
+ *  Si la sesión se cortó por quedarse sin corazones, NO se completa (ni racha, ni gemas, ni desbloqueo). */
+export function sessionOutcome({ outOfHearts = false, errors = 0 } = {}) {
+  return { complete: !outOfHearts, perfect: !outOfHearts && errors === 0 };
+}
 export { dayKey };

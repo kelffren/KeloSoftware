@@ -12,9 +12,11 @@ import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs';
 import { createSounds } from './sounds.mjs';
-import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=rpg1'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
+import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=rpg2'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
 
 const root = document.getElementById('app');
+// Dentro de Academy (iframe ?embed=1) la barra de Lingo pasa arriba para no apilar dos docks inferiores.
+try { if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('kl-embedded'); } catch {}
 const storage = (() => { try { const s = localStorage; s.getItem('x'); return s; } catch { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; } })();
 
 let state = E.loadState(storage);
@@ -218,6 +220,13 @@ function doNext() {
 function finishSession(outOfHearts = false) {
   const s = session; session = null;
   if (s.memory) { try { sessionStorage.removeItem('kelo.lingo.memory'); } catch {} }
+  if (outOfHearts && !E.sessionOutcome({ outOfHearts, errors: s.errors.length }).complete) {
+    // Sin corazones: la lección NO se completa. Lo ganado por ejercicio ya quedó guardado.
+    sounds.heartLost();
+    save();
+    show(R.auroraHTML() + R.noHeartsHTML(state));
+    return;
+  }
   if (s.errors.length === 0) sounds.levelUp(); else sounds.finish();
   let unitJustCompleted = false, gems = s.gems;
   if (s.lessonId && !s.review) {
@@ -241,11 +250,6 @@ function finishSession(outOfHearts = false) {
   if (unitJustCompleted) sounds.levelUp();
   // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.
   animateCounts();
-  if (outOfHearts) {
-    const note = document.createElement('p');
-    note.className = 'kl-voice-warning'; note.textContent = 'La sesión se cerró porque te quedaste sin corazones. Lo ganado ya quedó guardado.';
-    root.prepend(note);
-  }
 }
 
 // ---------------------------------------------------------------------------

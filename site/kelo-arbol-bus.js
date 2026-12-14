@@ -72,7 +72,7 @@
         if (!toastEl) {
           toastEl = document.createElement('div');
           toastEl.setAttribute('role', 'status');
-          toastEl.style.cssText = 'position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));' +
+          toastEl.style.cssText = 'position:fixed;left:50%;bottom:var(--kelo-toast-bottom,calc(18px + env(safe-area-inset-bottom)));' +
             'transform:translate(-50%,16px);z-index:2147483000;pointer-events:none;opacity:0;' +
             'transition:opacity .35s,transform .35s;max-width:min(92vw,430px);text-align:center;' +
             'background:linear-gradient(180deg,#3a2a10,#241a08);color:#ffe9a8;border:1px solid #c9972f;' +
