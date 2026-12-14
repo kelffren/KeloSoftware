@@ -63,3 +63,11 @@
 @media (prefers-reduced-motion: reduce) {
   [class*="kelo-motion-"] { animation: none !important; }
 }
+
+/* Reduced motion global (Pasada 1 UI Pro): quien pide menos movimiento no recibe animaciones ni transiciones largas en las
+   páginas que cargan este archivo (OS y Academy). 0.01ms conserva los eventos animationend/transitionend y el estado final.
+   Los indicadores de carga (spinners) siguen girando despacio: son información, no decoración. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .ku-spinner, .kelo-motion-spin { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+}
