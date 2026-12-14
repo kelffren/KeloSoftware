@@ -240,6 +240,12 @@
    "tipo": "audiencia",
    "accion": "anunciar",
    "texto": "Familia KELO: libro gratis de ingles, comenta 100"
+  },
+  {
+   "id": "kelo-controlador-publicidad-prueba-20261214-1534",
+   "tipo": "audiencia",
+   "accion": "anunciar",
+   "texto": "Familia KELO: libro gratis de ingles, comenta 100"
   }
  ]
 }
