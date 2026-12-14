@@ -1,0 +1,163 @@
+/* KeloLingo · juice.css (v6) — elenco de personajes, mapa del camino, botones con rebote, cofre y confeti.
+   Paleta KELO: verde #263D30 · dorado #B59A69 · crema #FAF6ED · terracota #B45A32 · turquesa #2F6F6A.
+   Todo es SVG/CSS (transform/opacity). El bloque final apaga las animaciones con prefers-reduced-motion. */
+
+/* ---------- Personajes (cast.mjs) ---------- */
+.kc{display:inline-block;width:var(--kc-size,96px);height:var(--kc-size,96px);flex:none;line-height:0;position:relative}
+.kc-cofre{height:calc(var(--kc-size,96px)*.87)}
+.kc-svg{width:100%;height:100%;overflow:visible;display:block}
+.kc-body,.kc-arm,.kc-eye,.kc-flame,.kc-lid,.kc-gems,.kc-mouth-open,.kc-tear,.kc-brow-l,.kc-brow-r,.kc-eyes,.kc-spark path,.kc-leg-l,.kc-leg-r,.kc-chest-body{transform-box:fill-box}
+.kc-body{transform-origin:50% 100%}
+.kc-arm-l{transform-origin:100% 0}.kc-arm-r{transform-origin:0 0}
+.kc-eye{transform-origin:50% 50%}
+.kc-mouth-open,.kc-mouth-sad,.kc-mouth-flat,.kc-eyes-happy,.kc-brows,.kc-tear,.kc-spark{opacity:0}
+.kc-mouth-open{transform-origin:50% 0}
+.kc-arm,.kc-body,.kc-eyes,.kc-lid{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+/* idle: respira, parpadea y se mece */
+.kc[data-mood=idle] .kc-body,.kc[data-mood=talk] .kc-body{animation:kc-bob 2.8s ease-in-out infinite;animation-delay:var(--kc-d,0s)}
+.kc-eye{animation:kc-blink 4.6s infinite;animation-delay:var(--kc-d,0s)}
+.kc-chispa .kc-flame{transform-origin:50% 100%;animation:kc-flick 1.15s ease-in-out infinite;animation-delay:var(--kc-d,0s)}
+@keyframes kc-bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(.985,1.02)}}
+@keyframes kc-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes kc-flick{0%,100%{transform:scale(1,1) rotate(-1.5deg)}30%{transform:scale(1.06,1.1) rotate(2deg)}60%{transform:scale(.97,1.03) rotate(-1deg)}80%{transform:scale(1.04,1.09) rotate(1.5deg)}}
+/* talk: la boca abre y cierra */
+.kc[data-mood=talk] .kc-mouth-smile{opacity:0}
+.kc[data-mood=talk] .kc-mouth-open{opacity:1;animation:kc-talk .38s ease-in-out infinite alternate}
+@keyframes kc-talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+/* cheer: salta con squash & stretch, brazos arriba, ojos felices, destellos */
+.kc[data-mood=cheer] .kc-body{animation:kc-jump .72s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes kc-jump{0%,100%{transform:translateY(0) scale(1.07,.92)}18%{transform:translateY(0) scale(1.07,.92)}45%{transform:translateY(-16px) scale(.94,1.07)}75%{transform:translateY(0) scale(1.05,.95)}}
+.kc[data-mood=cheer] .kc-arm-l{transform:rotate(125deg);animation:kc-wave-l .36s ease-in-out infinite alternate}
+.kc[data-mood=cheer] .kc-arm-r{transform:rotate(-125deg);animation:kc-wave-r .36s ease-in-out infinite alternate}
+@keyframes kc-wave-l{from{transform:rotate(112deg)}to{transform:rotate(140deg)}}
+@keyframes kc-wave-r{from{transform:rotate(-112deg)}to{transform:rotate(-140deg)}}
+.kc[data-mood=cheer] .kc-eyes{opacity:0}.kc[data-mood=cheer] .kc-eyes-happy,.kc[data-mood=cheer] .kc-mouth-open,.kc[data-mood=cheer] .kc-spark{opacity:1}
+.kc[data-mood=cheer] .kc-mouth-smile{opacity:0}
+.kc[data-mood=cheer] .kc-spark path{animation:kc-twinkle .7s ease-in-out infinite alternate;transform-origin:50% 50%}
+.kc[data-mood=cheer] .kc-spark-b{animation-delay:.25s}
+@keyframes kc-twinkle{from{transform:scale(.4) rotate(0);opacity:.4}to{transform:scale(1.15) rotate(25deg);opacity:1}}
+.kc-chispa[data-mood=cheer] .kc-flame{animation:kc-flick .5s ease-in-out infinite;transform:scale(1.12)}
+/* sad: se encoge, cejas caídas, lágrima */
+.kc[data-mood=sad] .kc-body{transform:translateY(3px) scale(1.04,.93);animation:kc-sob 2.4s ease-in-out infinite}
+@keyframes kc-sob{0%,100%{transform:translateY(3px) scale(1.04,.93)}50%{transform:translateY(5px) scale(1.05,.91)}}
+.kc[data-mood=sad] .kc-arm-l{transform:rotate(-14deg)}.kc[data-mood=sad] .kc-arm-r{transform:rotate(14deg)}
+.kc[data-mood=sad] .kc-mouth-smile{opacity:0}.kc[data-mood=sad] .kc-mouth-sad,.kc[data-mood=sad] .kc-brows,.kc[data-mood=sad] .kc-tear{opacity:1}
+.kc[data-mood=sad] .kc-brow-l{transform:rotate(-24deg)}.kc[data-mood=sad] .kc-brow-r{transform:rotate(24deg)}
+.kc[data-mood=sad] .kc-tear{animation:kc-tear 1.6s ease-in infinite}
+@keyframes kc-tear{0%{transform:translateY(-4px) scale(.5);opacity:0}25%{opacity:1;transform:translateY(0) scale(1)}100%{transform:translateY(16px) scale(.9);opacity:0}}
+.kc-chispa[data-mood=sad] .kc-flame{animation:none;transform:scale(.82,.78);filter:grayscale(.55) brightness(.92)}
+/* think: ladea la cabeza y mira arriba */
+.kc[data-mood=think] .kc-body{transform:rotate(5deg);animation:kc-bob 3.2s ease-in-out infinite}
+.kc[data-mood=think] .kc-eyes{transform:translate(2px,-2px)}
+.kc[data-mood=think] .kc-mouth-smile{opacity:0}.kc[data-mood=think] .kc-mouth-flat,.kc[data-mood=think] .kc-brows{opacity:1}
+.kc[data-mood=think] .kc-brow-r{transform:translateY(-3px)}
+.kc[data-mood=think] .kc-arm-r{transform:rotate(-70deg)}
+/* entrada con rebote */
+.kc-enter{animation:kc-enter .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes kc-enter{0%{transform:scale(0) translateY(20px)}100%{transform:scale(1) translateY(0)}}
+/* Cofre: locked · ready · open */
+.kc-cofre[data-mood=locked]{filter:grayscale(.4) brightness(.97)}
+.kc-cofre[data-mood=locked] .kc-lock{opacity:1}
+.kc-cofre .kc-lid{transform-origin:0 100%}
+.kc-cofre[data-mood=ready] .kc-lid{animation:kc-lid-wiggle 1.8s ease-in-out infinite}
+@keyframes kc-lid-wiggle{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-5deg)}76%{transform:rotate(2deg)}84%{transform:rotate(-3deg)}}
+.kc-cofre[data-mood=ready] .kc-svg{animation:kc-bob 2.2s ease-in-out infinite}
+.kc-cofre[data-mood=open] .kc-lid{transform:translate(-6px,-6px) rotate(-52deg)}
+.kc-cofre[data-mood=open] .kc-lock{opacity:0}
+.kc-cofre[data-mood=open] .kc-rays{opacity:1;animation:kc-rays .9s ease-in-out infinite alternate}
+.kc-cofre[data-mood=open] .kc-gems{animation:kc-gems-rise .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes kc-rays{from{opacity:.4}to{opacity:1}}
+@keyframes kc-gems-rise{from{transform:translateY(4px)}to{transform:translateY(-10px)}}
+.kc-cofre.is-shaking .kc-svg{animation:kc-shake .12s linear infinite}
+@keyframes kc-shake{0%,100%{transform:translateX(-3px) rotate(-3deg)}50%{transform:translateX(3px) rotate(3deg)}}
+.kc-lock{transition:opacity .2s}.kc-cofre:not([data-mood=locked]):not([data-mood=ready]) .kc-lock{opacity:0}
+
+/* ---------- Mapa del camino ---------- */
+.kl-map{position:relative;width:100%;max-width:420px;margin:0 auto;padding:0;display:block;gap:0}
+.kl-map-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.kl-trail-bg,.kl-trail-done{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.kl-trail-bg{stroke:#E7DFCE;stroke-width:14}
+.kl-trail-done{stroke:var(--gold);stroke-width:7;stroke-dasharray:1 13;opacity:.95}
+.kl-map .kl-node-row{position:absolute;left:calc(var(--x)*1%);top:var(--y);width:170px;transform:none;translate:-50% 0;animation:kl-map-in .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--delay,0)*60ms)}
+.kl-map .kl-node-row::before{display:none}
+@keyframes kl-map-in{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+.kl-map .kl-node{--edge:#8C7348;--face:var(--gold);width:80px;height:80px;border:0;border-radius:50%;color:#FAF6ED;position:relative;
+  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.55) 0 10%,transparent 11%),radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--face) 80%,#fff) 0,var(--face) 62%);
+  box-shadow:inset 0 -7px 0 rgba(0,0,0,.14),inset 0 5px 0 rgba(255,255,255,.25),0 8px 0 var(--edge),0 14px 18px rgba(38,61,48,.18);
+  transition:transform .22s cubic-bezier(.3,1.7,.5,1),box-shadow .12s ease}
+.kl-map .kl-node::before{content:"";position:absolute;left:15%;top:10%;width:34%;height:16%;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-28deg);filter:blur(.5px)}
+.kl-map .kl-node:not(:disabled):hover{transform:translateY(-2px) scale(1.04)}
+.kl-map .kl-node:not(:disabled):active{transform:translateY(7px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 1px 0 var(--edge),0 3px 6px rgba(38,61,48,.15);transition-duration:.06s}
+.kl-map .kl-node.is-done{--face:#C9B07F;--edge:#8C7348}
+.kl-map .kl-node.is-current{--face:var(--unit-accent,#263D30);--edge:color-mix(in srgb,var(--unit-accent,#263D30) 55%,#000);background-color:var(--face);animation:kl-node-bounce 1.8s cubic-bezier(.3,1.6,.5,1) infinite}
+.kl-map .kl-node.is-locked{--face:#DDD5BF;--edge:#B9B09A;color:#9A917B}
+.kl-map .kl-node.is-locked::before{opacity:.35}
+@keyframes kl-node-bounce{0%,55%,100%{transform:translateY(0)}68%{transform:translateY(-9px)}80%{transform:translateY(0)}88%{transform:translateY(-3px)}}
+.kl-map .kl-node-icon .kl-icon{width:34px;height:34px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+.kl-map .kl-node.is-unlocking{animation:kl-unlock .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes kl-unlock{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.18) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+.kl-map .kl-node-label{margin-top:12px;max-width:170px;font-size:13px;line-height:1.15}
+.kl-map .kl-node-label b{color:var(--ink)}
+.kl-map .kl-node-bubble{top:-26px;background:#fff;border:2px solid var(--unit-accent,var(--line));color:var(--unit-accent,var(--ink));font-weight:900;letter-spacing:.04em;box-shadow:0 3px 0 rgba(38,61,48,.14);animation:kl-bubble-bounce 1.2s ease-in-out infinite}
+.kl-map .kl-node-bubble::after{border-color:var(--unit-accent,var(--line))}
+.kl-guide{position:absolute;top:-6px;z-index:1;pointer-events:none}
+.kl-guide.is-right{left:calc(50% + 50px)}.kl-guide.is-left{right:calc(50% + 50px)}
+.kl-map .kl-chest-node{position:absolute;left:50%;translate:-50% 0;top:var(--y);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;box-shadow:none;padding:0;width:200px;color:var(--ink);font-weight:800;font-size:13px;text-align:center;overflow:visible;transition:transform .22s cubic-bezier(.3,1.7,.5,1)}
+.kl-map .kl-chest-node::after{display:none}
+.kl-map button.kl-chest-node:not(.is-open):hover{transform:translateY(-3px) scale(1.04)}
+.kl-map button.kl-chest-node:not(.is-open):active{transform:translateY(3px) scale(.97);box-shadow:none}
+.kl-map .kl-chest-node.is-locked{opacity:.85;color:var(--ink-soft)}
+/* Banner de unidad: pastilla gruesa con sombra inferior, se queda pegado arriba al desplazar */
+.kl-world .kl-unit-head{box-shadow:0 6px 0 color-mix(in srgb,var(--unit-accent,#263D30) 55%,#000),0 12px 22px rgba(38,61,48,.18);border-radius:22px;margin-bottom:8px}
+.kl-world .kl-unit-head h2{font-size:19px;letter-spacing:.01em}
+.kl-world .kl-unit-num{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+
+/* ---------- Botones y opciones con rebote ---------- */
+.kl-btn,.kl-option,.kl-token,.kl-match-item{transition:transform .24s cubic-bezier(.3,1.7,.5,1),box-shadow .1s ease,background .15s ease}
+.kl-btn:not(:disabled):hover{transform:translateY(-1px)}
+.kl-btn:not(:disabled):active{transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,0);transition-duration:.05s}
+.kl-option:not(:disabled):active,.kl-token:not(:disabled):active,.kl-match-item:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(38,61,48,.28);transition-duration:.05s}
+.kl-check:not(.is-wait){animation:kl-ready .55s cubic-bezier(.3,1.7,.5,1)}
+@keyframes kl-ready{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.kl-option.is-selected{animation:kl-opt-spring .38s cubic-bezier(.3,1.8,.5,1)}
+@keyframes kl-opt-spring{0%{transform:scale(.96)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
+
+/* ---------- Pie de respuesta con personaje que asoma ---------- */
+.kl-feedback .kc{position:absolute;right:16px;top:-74px;z-index:2;pointer-events:none;animation:kc-peek .5s cubic-bezier(.2,1.6,.4,1) .1s both}
+@keyframes kc-peek{from{transform:translateY(60px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.kl-feedback.is-ok b:first-of-type{animation:kl-opt-spring .45s cubic-bezier(.3,1.8,.5,1) .12s both;display:inline-block}
+/* ---------- Resultado: elenco celebrando ---------- */
+.kl-cast-row{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:-4px;position:relative;z-index:2}
+.kl-cast-row .kl-streak-chip{display:grid;justify-items:center;color:#FAF6ED;font-weight:900;font-size:13px;line-height:1.1}
+.kl-cast-row .kl-streak-chip b{font-size:24px;color:#E4D3A8}
+.kl-cast-sad{display:flex;justify-content:center;margin:2px 0 -4px}
+.kl-hero-streak .kc{vertical-align:middle;margin:-10px 2px -8px 0}
+/* ---------- Capa de efectos (confeti, +XP, cofre) ---------- */
+.kl-fx-layer{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.kl-fx-piece{position:absolute;left:0;top:0;width:9px;height:14px;border-radius:2px;will-change:transform}
+.kl-fx-piece-1{width:9px;height:9px;border-radius:50%}.kl-fx-piece-2{width:12px;height:6px}
+.kl-fx-float{position:fixed;z-index:71;font-weight:900;font-size:20px;color:var(--gold);text-shadow:0 2px 0 #fff,0 3px 8px rgba(38,61,48,.25);pointer-events:none;white-space:nowrap}
+.kl-chest-stage{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:rgba(27,44,34,.72);backdrop-filter:blur(3px);animation:kl-fade .25s ease both}
+@keyframes kl-fade{from{opacity:0}to{opacity:1}}
+.kl-chest-box{display:grid;justify-items:center;gap:10px;color:#FAF6ED;text-align:center}
+.kl-chest-gems{margin:0;font-size:26px;font-weight:900;color:#E4D3A8;opacity:0;transform:scale(.5);min-height:34px}
+.kl-chest-gems.is-on{opacity:1;transform:none;transition:transform .45s cubic-bezier(.2,1.7,.4,1),opacity .2s}
+/* Barra de progreso con brillo y rebote al avanzar */
+.kl-bar span{transition:width .45s cubic-bezier(.3,1.4,.5,1)}
+
+@media (prefers-reduced-motion: reduce){
+  .kc *,.kc,.kc-enter,.kl-map .kl-node,.kl-map .kl-node-row,.kl-map .kl-node.is-current,.kl-map .kl-node-bubble,.kl-map .kl-node.is-unlocking,.kl-feedback .kc,.kl-feedback.is-ok b:first-of-type,.kl-check:not(.is-wait),.kl-option.is-selected,.kl-chest-stage,.kl-chest-gems{animation:none!important;transition:none!important}
+  .kc[data-mood=cheer] .kc-body{transform:translateY(-4px)}
+  .kc-cofre[data-mood=ready] .kc-lid{transform:rotate(0)}
+  .kl-fx-layer,.kl-fx-float{display:none}
+  .kl-btn,.kl-option,.kl-token,.kl-match-item{transition:none}
+  .kl-btn:active,.kl-map .kl-node:active,.kl-option:active{transform:none}
+  .kl-map .kl-chest-node{transition:none}
+}
+
+/* Mapa: etiquetas compactas (solo la lección actual muestra su escena) y guía al costado del nodo */
+.kl-map .kl-node-label span{display:none}
+.kl-map .kl-node.is-current~.kl-node-label span{display:block}
+.kl-map .kl-node-label b{display:block;text-wrap:balance}
+.kl-guide{top:18px}
+.kl-guide.is-right{left:calc(50% + 46px)}.kl-guide.is-left{right:calc(50% + 46px)}
