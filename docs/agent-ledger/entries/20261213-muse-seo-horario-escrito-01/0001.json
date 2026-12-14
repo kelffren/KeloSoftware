@@ -1,0 +1,28 @@
+{
+  "agent": "Muse",
+  "base": "8930af04e3613c28cabee1422f1982553904049c",
+  "branch": "agent/muse/seo-horario-escrito-diseno04-20261213",
+  "blockers": [],
+  "changes": [
+    "1 pagina-leccion nueva: horario por escrito",
+    "hub/blog/sitemap/llms enlazados",
+    "diseno pasada 04 css/js compartidos"
+  ],
+  "model": "Muse Wonder",
+  "next": "Merge con autorizacion permanente SEO; verificar en vivo; IndexNow/Bing.",
+  "paths": [
+    "site/aprende/que-decir-en-ingles-si-no-te-dan-tu-horario-por-escrito/index.html",
+    "site/aprende/index.html",
+    "site/aprende/blog/index.html",
+    "site/sitemap.xml",
+    "site/llms.txt",
+    "site/aprende/aprende.css",
+    "site/aprende/aprende.js"
+  ],
+  "summary": "Cola larga laboral/NYC: pedir tu horario por escrito en ingles con dato Fair Workweek verificado (nyc.gov) + pasada de diseno 04 guardar frase favorita.",
+  "task": "seo-mejora-cada-3h 2026-12-13 21:29 ET",
+  "tests": [
+    "JSON-LD parseado OK",
+    "7 tarjetas/7 burbujas/4 FAQ"
+  ]
+}
