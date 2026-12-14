@@ -1,0 +1,30 @@
+{
+  "task": "20261214-kelo-ui-pro-pasada-1-tokens-q4m8",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "START",
+  "branch": "ui-pro/pasada-1-tokens",
+  "base": "f85cc94bec806af4051898b9b85e4945f07191fa",
+  "summary": "Pasada 1 del sistema de diseño: tokens aditivos (aliases del verde KELO, escala tipográfica, espaciado 4/8, radios, elevación, capas z-index, movimiento), foco visible global y prefers-reduced-motion global. Sin cambios de aspecto.",
+  "paths": [
+    "packages/kelo-ui/src/tokens.css",
+    "packages/kelo-ui/src/scope.css",
+    "packages/kelo-ui/src/ui.css",
+    "packages/kelo-motion/src/motion.css",
+    "site/shared/kelo-ui/src/tokens.css",
+    "site/shared/kelo-ui/src/scope.css",
+    "site/shared/kelo-ui/src/ui.css",
+    "site/shared/kelo-motion/src/motion.css",
+    "docs/agent-ledger/entries/20261214-kelo-ui-pro-pasada-1-tokens-q4m8/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Implementar, probar con node --test y comparar capturas 390/768/1440 antes/después",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T06:48:43Z",
+  "previous": null
+}

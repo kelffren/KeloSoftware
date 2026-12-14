@@ -191,3 +191,8 @@
 .ku-confetti i{position:absolute;top:-12px;left:var(--ku-cx);width:9px;height:14px;border-radius:2px;background:var(--ku-cc);animation:ku-confetti 1.5s cubic-bezier(.2,.6,.4,1) var(--ku-cd) both}
 @keyframes ku-confetti{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--ku-cdx),110vh) rotate(var(--ku-cr));opacity:.2}}
 @media(prefers-reduced-motion:reduce){.ku-option.is-correct,.ku-option.is-wrong{animation:none}.ku-node-btn,.ku-option{transition:none}.ku-confetti{display:none}}
+
+/* Foco visible global (Pasada 1 UI Pro). Especificidad baja a propósito (:where): cualquier foco propio de un componente
+   (outline/box-shadow con selector más específico) sigue ganando; esto solo rellena los huecos de teclado.
+   Solo :focus-visible: el clic con ratón en botones/enlaces no muestra aro. Color de marca; en oscuro usa --brand oscuro. */
+:where(a[href],button,summary,select,textarea,input:not([type=hidden]),[role=button],[role=tab],[role=menuitem],[tabindex]:not([tabindex="-1"])):focus-visible{outline:var(--focus-width,2px) solid var(--brand);outline-offset:var(--focus-offset,2px)}

@@ -1,0 +1,46 @@
+{
+  "task": "20261214-kelo-ui-pro-pasada-1-tokens-q4m8",
+  "agent": "KELO UI Pro",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "branch": "ui-pro/pasada-1-tokens",
+  "base": "f85cc94bec806af4051898b9b85e4945f07191fa",
+  "summary": "Pasada 1 del sistema de diseño: tokens aditivos (aliases del verde KELO, escala tipográfica, espaciado 4/8, radios, elevación, capas z-index, movimiento), foco visible global y prefers-reduced-motion global. Sin cambios de aspecto.",
+  "paths": [
+    "packages/kelo-ui/src/tokens.css",
+    "packages/kelo-ui/src/scope.css",
+    "packages/kelo-ui/src/ui.css",
+    "packages/kelo-motion/src/motion.css",
+    "site/shared/kelo-ui/src/tokens.css",
+    "site/shared/kelo-ui/src/scope.css",
+    "site/shared/kelo-ui/src/ui.css",
+    "site/shared/kelo-motion/src/motion.css",
+    "docs/agent-ledger/entries/20261214-kelo-ui-pro-pasada-1-tokens-q4m8/"
+  ],
+  "changes": [
+    "tokens.css/scope.css: tokens nuevos solo aditivos (sin cambiar valores existentes); scope.css regenerado según la regla del test de paridad",
+    "ui.css: foco visible global con :where() (especificidad baja, color --brand)",
+    "motion.css: reduced-motion global (animation/transition ~0, spinners lentos)",
+    "site/shared sincronizado con packages/"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test packages/kelo-ui/test/*.test.mjs packages/kelo-motion/test/*.test.mjs",
+      "result": "PASS",
+      "evidence": "20 + 7 pruebas pasan"
+    },
+    {
+      "command": "capturas locales 390/768/1440 acceso, Academy e Inicio (simulado) antes/después",
+      "result": "PASS",
+      "evidence": "Academy idéntica pixel a pixel; acceso e Inicio dentro del ruido de animación (528–887 px entre dos capturas idénticas)"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar en GitHub Pages tras el deploy; pasada 2: acceso OS",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T06:48:43Z",
+  "previous": "0cae8e6a8cb50d90065988bc94574936131ea58ebeb21a0d2fb17e77c899c252"
+}
