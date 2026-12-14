@@ -1,0 +1,28 @@
+{
+  "task": "20261214-grok-desktop-tablet-bloque1",
+  "agent": "KELO Desktop & Tablet",
+  "model": "Grok Bot",
+  "branch": "agent/grok/responsive-login-pr-a",
+  "base": "a9550dbbba251b0113e3867c5c90c0c289a9f643",
+  "summary": "Bloque 1 (PR unico): inicio de la Academy en tablet/computadora (grilla de 2 columnas, objetivos >=44px, tarjeta sobre banner conservada) y login del OS en dos columnas a >=1024, con tokens/breakpoints compartidos. Solo CSS; movil <768 sin cambios.",
+  "paths": [
+    "site/academy/escritorio.css",
+    "site/academy/index.html",
+    "site/login-fog.css",
+    "site/shared/kelo-ui/src/tokens.css",
+    "site/shared/kelo-ui/src/scope.css",
+    "packages/kelo-ui/src/tokens.css",
+    "packages/kelo-ui/src/scope.css"
+  ],
+  "undone": [],
+  "blockers": [],
+  "related": [],
+  "type": "START",
+  "changes": [],
+  "tests": [],
+  "next": "Medir con overflow-check.mjs y abrir PR.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-14T06:50:18.418Z",
+  "previous": null
+}

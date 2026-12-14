@@ -7,6 +7,8 @@
   --text-xs:.75rem;--text-sm:.8125rem;--text-md:.9375rem;--text-lg:1.125rem;--text-xl:clamp(1.25rem,2.2vw + .9rem,1.75rem);--text-2xl:clamp(1.5rem,3.2vw + .9rem,2.25rem);
   --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;
   --gutter:clamp(10px,3.2vw,28px);
+  /* Breakpoints compartidos (las media queries no leen var(): usar estos mismos valores; tablet 768–1023, laptop 1024–1279, escritorio 1280+). */
+  --bp-tablet:768px;--bp-laptop:1024px;--bp-desktop:1280px;--bp-wide:1440px;--touch-min:44px;--content-max:1200px;--gutter-lg:clamp(24px,4vw,64px);
   --radius-sm:10px;--radius-md:14px;--radius-lg:20px;--radius-pill:999px;
   --brand:#087f69;--brand-strong:#066652;--brand-soft:#d9f0e8;--brand-ink:#0b5c4c;--brand-glow:#2dd4a8;--brand-contrast:#fff;
   --bg:#f3f6f7;--surface:#fff;--surface-2:#eaf0f2;--ink:#14232d;--muted:#566670;--line:#dbe3e7;--line-hover:#b8c6cd;
