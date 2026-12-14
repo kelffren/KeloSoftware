@@ -40,7 +40,7 @@ export function weekKey(d = new Date()) {
 export function freshState(now = new Date()) {
   return {
     v: 3, xp: 0, gems: 20, hearts: MAX_HEARTS, heartsAt: now.getTime(),
-    streak: 0, lastDay: null, xpToday: 0, xpDay: null,
+    streak: 0, lastDay: null, xpToday: 0, xpDay: null, profile: null,
     xpByWeek: {}, lessonsDone: {}, exerciseDone: {}, perfectLessons: 0,
     errors: {}, chests: {}, missions: null, legacyCompleted: 0, muted: false,
   };
@@ -58,6 +58,10 @@ function sanitize(s, now) {
   out.errors = out.errors && typeof out.errors === 'object' ? out.errors : {};
   out.xpByWeek = out.xpByWeek && typeof out.xpByWeek === 'object' ? out.xpByWeek : {};
   out.chests = out.chests && typeof out.chests === 'object' ? out.chests : {};
+  const p = out.profile;
+  out.profile = p && typeof p === 'object' && p.done === true && GOAL_OPTIONS.some(g => g.xp === p.goalXp)
+    ? { done: true, goalMin: p.goalMin, goalXp: p.goalXp, placedUnits: Number.isInteger(p.placedUnits) ? Math.max(0, Math.min(MAX_PLACEMENT_SKIP, p.placedUnits)) : 0, at: typeof p.at === 'string' ? p.at : null }
+    : null;
   return out;
 }
 
@@ -296,4 +300,53 @@ export const canStartLesson = state => state.hearts > 0;
 export function sessionOutcome({ outOfHearts = false, errors = 0 } = {}) {
   return { complete: !outOfHearts, perfect: !outOfHearts && errors === 0 };
 }
+// ---------------------------------------------------------------------------
+// Onboarding / meta diaria / exportar-importar progreso
+// ---------------------------------------------------------------------------
+export const GOAL_OPTIONS = [
+  { min: 5, xp: 20, label: 'Tranquilo' },
+  { min: 10, xp: 50, label: 'Constante' },
+  { min: 15, xp: 80, label: 'En serio' },
+  { min: 20, xp: 120, label: 'Intenso' },
+];
+export const DEFAULT_GOAL_XP = 50;
+export const MAX_PLACEMENT_SKIP = 3;
+
+/** Meta diaria de XP del alumno (la elegida en la bienvenida o 50 por defecto). */
+export const dailyGoalXp = state => state?.profile?.goalXp || DEFAULT_GOAL_XP;
+
+/** La bienvenida solo sale en la primera visita: sin perfil guardado, sin XP y sin lecciones. */
+export const needsOnboarding = state => !state.profile?.done && !state.xp && !Object.keys(state.lessonsDone || {}).length;
+
+/** Guarda la meta y, si hubo prueba de nivel, marca como hechas las primeras unidades (sin gemas ni cofres regalados). */
+export function completeOnboarding(state, { goalMin = 10, skipUnits = 0, course = null, now = new Date() } = {}) {
+  const goal = GOAL_OPTIONS.find(g => g.min === Number(goalMin)) || GOAL_OPTIONS[1];
+  let skipped = 0;
+  if (course && skipUnits > 0) {
+    for (const unit of course.units.slice(0, Math.min(skipUnits, MAX_PLACEMENT_SKIP))) {
+      for (const l of unit.lessons) if (!state.lessonsDone[l.id]) state.lessonsDone[l.id] = { at: now.toISOString(), perfect: false, placed: true };
+      state.chests[unit.id] = true; // cofre ya "reclamado": saltar unidades no regala gemas
+      skipped++;
+    }
+  }
+  state.profile = { done: true, goalMin: goal.min, goalXp: goal.xp, placedUnits: skipped, at: now.toISOString() };
+  return state.profile;
+}
+
+export const IMPORT_MAX_BYTES = 1024 * 1024;
+
+/** Texto JSON descargable con todo el progreso. */
+export function exportProgress(state, now = new Date()) {
+  return JSON.stringify({ app: 'kelolingo', format: 1, exportedAt: now.toISOString(), state }, null, 1);
+}
+
+/** Valida un archivo importado. Devuelve { ok, state } o { error: 'size'|'json'|'format' }. Nunca lanza. */
+export function parseImport(text, now = new Date()) {
+  if (typeof text !== 'string' || text.length > IMPORT_MAX_BYTES) return { error: 'size' };
+  let data; try { data = JSON.parse(text); } catch { return { error: 'json' }; }
+  const raw = data && data.app === 'kelolingo' ? data.state : data;
+  if (!raw || typeof raw !== 'object' || raw.v !== 3) return { error: 'format' };
+  return { ok: true, state: regenHearts(sanitize(raw, now), now) };
+}
+
 export { dayKey };
