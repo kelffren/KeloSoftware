@@ -1,0 +1,20 @@
+{
+  "task": "kelo-seo-20261214-dominio-keloacademy",
+  "agent": "muse",
+  "branch": "seo/dominio-keloacademy-com",
+  "seq": 2,
+  "time": "2026-12-14T03:56:37.117320-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Canonical/og/schema/sitemap/llms/robots de aprende a https://keloacademy.com",
+  "changes": [
+    "site/aprende/*.html",
+    "site/sitemap.xml",
+    "site/llms.txt",
+    "site/robots.txt"
+  ],
+  "tests": [
+    "reemplazo URL absoluta verificado por conteo"
+  ],
+  "next": "Mergear cuando keloacademy.com sirva site/ en raiz y verificar 200"
+}

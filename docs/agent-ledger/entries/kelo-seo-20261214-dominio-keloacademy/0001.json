@@ -1,0 +1,13 @@
+{
+  "task": "kelo-seo-20261214-dominio-keloacademy",
+  "agent": "muse",
+  "branch": "seo/dominio-keloacademy-com",
+  "seq": 1,
+  "time": "2026-12-14T03:56:37.117320-05:00",
+  "type": "START",
+  "previous": null,
+  "summary": "Migracion SEO a dominio oficial keloacademy.com",
+  "changes": [],
+  "tests": [],
+  "next": "Mergear cuando keloacademy.com sirva site/ en raiz y verificar 200"
+}
