@@ -62,6 +62,30 @@
       if (card) { card.classList.add('escuchada'); card.classList.toggle('lento', lento); }
     });
   });
+  /* Guardar frase favorita (queda en tu teléfono) */
+  var favs = [];
+  try { favs = JSON.parse(localStorage.getItem('kelo-favoritas') || '[]'); } catch (e) {}
+  document.querySelectorAll('.frase').forEach(function (card) {
+    var esc = card.querySelector('.escuchar'), acc = card.querySelector('.acciones');
+    if (!esc || !acc) return;
+    var f = esc.dataset.frase, g = document.createElement('button');
+    g.className = 'btn guardar'; g.type = 'button';
+    g.textContent = 'Guardar';
+    function pinta() {
+      var on = favs.indexOf(f) >= 0;
+      g.setAttribute('aria-pressed', on ? 'true' : 'false');
+      g.textContent = on ? 'Guardada' : 'Guardar';
+      card.classList.toggle('guardada', on);
+    }
+    g.addEventListener('click', function () {
+      var i = favs.indexOf(f);
+      if (i >= 0) { favs.splice(i, 1); avisa('Frase quitada de tus guardadas'); }
+      else { favs.push(f); avisa('Guardada: la tienes en este teléfono'); }
+      try { localStorage.setItem('kelo-favoritas', JSON.stringify(favs)); } catch (e) {}
+      pinta();
+    });
+    acc.appendChild(g); pinta();
+  });
   document.querySelectorAll('.copiar').forEach(function (b) {
     b.addEventListener('click', function () {
       var t = b.dataset.frase;
