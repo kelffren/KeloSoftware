@@ -276,3 +276,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 
 .frase.lento{border-style:dashed}
 .btn.escuchar.lento{background:var(--dorado);border-color:var(--dorado);color:#fff}
+
+.frase.guardada{border-color:var(--dorado);box-shadow:0 0 0 1px var(--dorado) inset}
+.btn.guardar[aria-pressed="true"]{background:var(--dorado);border-color:var(--dorado);color:#fff}
