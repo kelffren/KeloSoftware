@@ -1,6 +1,9 @@
 /* KELO Aprende — diseño Pasada 01 + pruebas del juego REAL de
    KeloSoftware (KeloLingo, Time Rush, Word Rush) embebido con
-   ?prueba=45. Nada del juego carga hasta tocar «Probar». */
+   ?prueba=45. Nada del juego carga hasta tocar «Probar».
+   REGLA ESPEJO (fundador 2026-12-14): las pruebas son un espejo
+   del juego original; si el original cambia o mejora, la prueba
+   cambia con él. Solo se limita el uso activo a 45 segundos. */
 (function () {
   'use strict';
   document.documentElement.classList.add('js');
@@ -103,13 +106,18 @@
 
   /* ===== Pruebas del juego REAL (45 segundos, carga perezosa) =====
      Orden del fundador 2026-12-13: nada de mini-juegos; al tocar se
-     carga el juego original de KeloSoftware con ?prueba=45. */
+     carga el juego original de KeloSoftware con ?prueba=45.
+     REGLA ESPEJO (2026-12-14): mirror del original, sin copias en
+     aprende/; el parametro &espejo=<timestamp> evita que el
+     navegador sirva una copia vieja del juego. */
   document.querySelectorAll('[data-probar]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var tarjeta = btn.closest('.juego');
       var escena = tarjeta.querySelector('.escena');
       var marco = document.createElement('iframe');
-      marco.src = btn.dataset.probar;
+      marco.src = btn.dataset.probar +
+        (btn.dataset.probar.indexOf('?') >= 0 ? '&' : '?') +
+        'espejo=' + Date.now();
       marco.title = btn.dataset.nombre + ' — prueba de 45 segundos del juego real';
       marco.loading = 'lazy';
       marco.allow = 'autoplay; fullscreen';
