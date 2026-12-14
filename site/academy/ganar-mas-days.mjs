@@ -659,6 +659,22 @@ export function readPlan(storage) {
 export function writePlan(storage, plan) {
   try { storage.setItem(PLAN_KEY, JSON.stringify(plan)); return true; } catch { return false; }
 }
+/** Racha REAL de la ruta: días de calendario en que el alumno completó o repasó un día. Clave propia (no toca el plan). */
+export const ACTIVITY_KEY = 'kelo-ganar-mas-activity-v1';
+const dayKey = (now) => { const d = new Date(now); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+export function readActivity(storage) {
+  try { const v = JSON.parse(storage.getItem(ACTIVITY_KEY) || 'null'); return Array.isArray(v) ? v.filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)) : []; } catch { return []; }
+}
+export function recordRouteActivity(storage, now = Date.now()) {
+  try { const days = [...new Set([...readActivity(storage), dayKey(now)])].sort().slice(-400); storage.setItem(ACTIVITY_KEY, JSON.stringify(days)); return days; } catch { return []; }
+}
+/** Días seguidos hasta hoy (si hoy aún no practicó, cuenta hasta ayer: la racha sigue viva). 0 si no hay actividad. */
+export function routeStreak(storage, now = Date.now()) {
+  const set = new Set(readActivity(storage)); const d = new Date(now); d.setHours(12, 0, 0, 0);
+  if (!set.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0; while (set.has(dayKey(d)) && n < 400) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
 /** Día actual de la ruta: el primero no completado (1–30); 31 = ruta terminada. */
 export function currentDay(plan) {
   for (let n = 1; n <= 30; n++) if (!plan?.days?.[n]?.done) return n;

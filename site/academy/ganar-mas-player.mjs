@@ -22,7 +22,7 @@
 import { el, button as btn, icon, celebrate, countUp } from './ui.mjs';
 import { playSpeech, unlockAudio } from '../shared/kelo-visual/src/speech.js';
 import { sfx } from './sfx.mjs';
-import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
+import { DAYS, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, recordRouteActivity, dueCards, personalizeDay, examQuestions } from './ganar-mas-days.mjs?v=escena-premium-1';
 import { DAY_TEACH, explainPhrase } from './ganar-mas-explica.mjs?v=escena-premium-1';
 import { EPISODES, THEMES, STEP_SCENE, KELFFREN, SCRIPT, LOCATIONS, shortWho, tipFor, actOf, characterArt, protagonistArt, setArt } from './ganar-mas-cine.mjs?v=escena-premium-1';
 import { createKelffrenScene } from '../assets/kelffren-escena/scene-player.mjs';
@@ -732,6 +732,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       }
       plan.days[d.n] = dayRec;
       writePlan(storage, plan);
+    recordRouteActivity(storage);
       if (passed) {
         go.disabled = false; go.classList.remove('is-off');
         sfx('kelo.sfx.correct'); react('celebra'); buzz([18, 40, 18]);

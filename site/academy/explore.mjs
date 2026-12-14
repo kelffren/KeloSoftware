@@ -7,6 +7,7 @@ import {ganarMasCard} from './ganar-mas-ui.mjs';
 import {COURSE} from '../lingo/content.mjs';
 import {lessonStates,loadState} from '../lingo/engine.mjs';
 import {lingoContinue,chipsFor,lessonsLabel,filterCourses,courseStarted} from './explore-model.mjs';
+import {readPlan,currentDay,routeStreak,DAYS} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {courseProgress as englishProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 
 const SVG='http://www.w3.org/2000/svg';
@@ -121,6 +122,9 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMin
   const next=nextItem(state);
   const progress=englishProgress(state);
   let day=1;try{const meta=readCourseMeta(localStorage);if(meta.startedAt!=null)day=planDay(meta.startedAt)}catch{}
+  let who='',streak=0,cur=1;try{const plan=readPlan(localStorage);who=(plan.profile?.name||'').trim().slice(0,14);cur=currentDay(plan);streak=routeStreak(localStorage)}catch{/* almacenamiento privado */}
+  day=Math.min(cur,30);// «Día X de 30» = el día real de la ruta del alumno, no el calendario
+  const today=DAYS[cur-1];
   const level=day<=7?'A1':day<=14?'A2':day<=21?'B1':'B1';
   const search=el('div',undefined,'hm-search');
   const input=el('input');
@@ -130,8 +134,8 @@ export function discoverScreen(box,{state,openGanarMas,onCourses,onLibrary,onMin
   const hero=el('section',undefined,'hm-hero');
   const heroImg=el('img');heroImg.src='./assets/ganar-mas-espacio/hero-atenea-v2.webp';heroImg.alt='Estatua de Atenea entre columnas con el Empire State detrás';
   const heroCopy=el('div',undefined,'hm-hero-copy');
-  heroCopy.append(el('span','DÍA '+day+' · DE 30 · '+level,'hm-eyebrow'),el('h1','Tu clase'),
-    el('p',next?('Lección siguiente: '+next.title+(next.minutes?' · '+next.minutes+' min':'')):'Curso completado. Repasa cuando quieras.'));
+  heroCopy.append(el('span','DÍA '+day+' · DE 30 · '+(streak>=2?'RACHA '+streak:level),'hm-eyebrow'),el('h1',who?('Hola, '+who):'Tu clase'),
+    el('p',today?('Hoy · día '+cur+': '+today.title):(next?('Lección siguiente: '+next.title):'Ruta completada. Repasa cuando quieras.')));
   hero.append(heroImg,heroCopy);
   page.append(hero);
   const card=el('section',undefined,'hm-card');

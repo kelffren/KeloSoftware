@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "task": "20261214-valor-saludo-racha-hoy-01",
+  "seq": 2,
+  "time": "2026-12-14T06:47:16Z",
+  "agent": "KELO Valor",
+  "model": "Grok Bot",
+  "type": "FINISH",
+  "previous": "143e4ff6df3f9bf7b789a16ee50bddb60c1ad388d9f4a764678347bad4044365",
+  "branch": "agent/valor/saludo-racha-hoy",
+  "base": "3d849c2ce10ddd9b53a864a38e4cb8590ff33658",
+  "summary": "Inicio de la academia con vida: saludo con el nombre del alumno, racha real y «Hoy · día N: título» de su ruta de 30 días.",
+  "paths": [
+    "site/academy/ganar-mas-days.mjs",
+    "site/academy/ganar-mas-player.mjs",
+    "site/academy/explore.mjs",
+    "site/academy/home-muestra.css",
+    "tests/ganar-mas-30.test.mjs"
+  ],
+  "changes": [
+    "ganar-mas-days.mjs: racha real en clave propia kelo-ganar-mas-activity-v1 (no toca el plan)",
+    "ganar-mas-player.mjs: registra actividad al completar o repasar un día",
+    "explore.mjs: hero con «Hola, nombre», RACHA n (solo con 2+ días reales) y «Hoy · día N: título»; Día X = día real de la ruta",
+    "home-muestra.css: elipsis para que nada se salga de la franja",
+    "test nuevo de racha"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node --test tests/ganar-mas-30.test.mjs tests/ganar-mas.test.mjs tests/ganar-mas-explica.test.mjs",
+      "result": "PASS",
+      "evidence": "29 pass, 0 fail"
+    },
+    {
+      "command": "Playwright local 390/820/1440 con y sin datos",
+      "result": "PASS",
+      "evidence": "sin overflow, sin errores de página"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Verificar en vivo con cache-bust tras el despliegue."
+}

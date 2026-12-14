@@ -3,7 +3,7 @@
 // voz construida con las frases del día, examen válido y palabras clave que aparecen en las frases (nada suelto).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAYS, MILESTONES, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, SRS_INTERVALS, normalizeWords, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, currentDay, dueCards, PLAN_KEY, personalizeDay, examQuestions } from '../site/academy/ganar-mas-days.mjs';
+import { DAYS, MILESTONES, VOICE_PASS, VOICE_ATTEMPTS_TO_PASS, SRS_INTERVALS, normalizeWords, shouldKnow, voiceScore, voiceAttemptOutcome, adaptiveSeconds, nextPace, srsCardsFor, readPlan, writePlan, currentDay, dueCards, PLAN_KEY, personalizeDay, examQuestions, recordRouteActivity, routeStreak, readActivity } from '../site/academy/ganar-mas-days.mjs';
 
 test('30 days, in order, each one complete and playable', () => {
   assert.equal(DAYS.length, 30);
@@ -160,4 +160,16 @@ test('personalization: defaults never leak braces; a real profile speaks in firs
   assert.equal(d2.phrases[1][1], 'Soy de México.');
   const d2def = personalizeDay(DAYS[1], null);
   assert.equal(d2def.voice, 'My name is Alex. I am from the Dominican Republic.');
+});
+
+test('racha real de la ruta: solo cuenta días en que el alumno practicó; sin actividad es 0; se rompe con un día vacío', () => {
+  const mem = {}; const storage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); } };
+  const at = (y, m, d) => new Date(y, m - 1, d, 15).getTime();
+  assert.equal(routeStreak(storage, at(2026, 12, 14)), 0, 'sin actividad no hay racha inventada');
+  recordRouteActivity(storage, at(2026, 12, 12)); recordRouteActivity(storage, at(2026, 12, 13)); recordRouteActivity(storage, at(2026, 12, 13));
+  assert.deepEqual(readActivity(storage), ['2026-12-12', '2026-12-13'], 'un día cuenta una vez');
+  assert.equal(routeStreak(storage, at(2026, 12, 13)), 2);
+  assert.equal(routeStreak(storage, at(2026, 12, 14)), 2, 'hoy aún no practicó: la racha de ayer sigue viva');
+  assert.equal(routeStreak(storage, at(2026, 12, 15)), 0, 'dos días sin practicar: la racha se rompe');
+  mem['kelo-ganar-mas-activity-v1'] = '{bad'; assert.equal(routeStreak(storage, at(2026, 12, 14)), 0, 'datos corruptos → 0');
 });
