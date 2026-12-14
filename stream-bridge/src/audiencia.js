@@ -243,7 +243,7 @@ class Audiencia {
     const t = moderarTexto(texto, 90);
     if (!t) return this.estado();
     if (!this.activo) this.activar({ duracionMin: 5 });
-    this.anuncio = t; this.anuncioHasta = this.now() + 15000;
+    this.anuncio = t; this.anuncioHasta = this.now() + 60000; // 60 s: 15 s se perdía entre reinicio del alimentador y retardo HLS (verificado en directo 2026-12-14)
     this._cambio();
     return this.estado();
   }
