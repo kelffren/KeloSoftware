@@ -279,3 +279,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 
 .frase.guardada{border-color:var(--dorado);box-shadow:0 0 0 1px var(--dorado) inset}
 .btn.guardar[aria-pressed="true"]{background:var(--dorado);border-color:var(--dorado);color:#fff}
+
+/* Pasada de diseno 05 (2026-12-14): chip flotante de frases guardadas,
+   repaso de un toque tipo Duolingo/Babbel, sin librerias. */
+.contador-guardadas{position:fixed;right:14px;bottom:14px;z-index:40;
+  background:var(--dorado);color:#fff;border:0;border-radius:999px;
+  padding:10px 16px;font:inherit;font-weight:700;font-size:.9rem;
+  box-shadow:var(--sombra);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.contador-guardadas{transition:none}}

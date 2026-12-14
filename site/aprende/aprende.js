@@ -137,4 +137,28 @@
       escena.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'nearest' });
     });
   });
+
+  /* Pasada de diseno 05 (2026-12-14): contador de frases guardadas.
+     Si guardaste frases, un chip flotante dice cuantas y al tocarlo
+     te lleva de una guardada a la siguiente para repasar. */
+  var chip = document.createElement('button');
+  chip.className = 'contador-guardadas'; chip.type = 'button'; chip.hidden = true;
+  document.body.appendChild(chip);
+  var turno = 0;
+  function pintaContador() {
+    var n = 0;
+    try { n = JSON.parse(localStorage.getItem('kelo-favoritas') || '[]').length; } catch (e) {}
+    chip.hidden = !n;
+    chip.textContent = '★ ' + n + (n === 1 ? ' frase guardada · repasar' : ' frases guardadas · repasar');
+  }
+  chip.addEventListener('click', function () {
+    var guardadas = document.querySelectorAll('.frase.guardada');
+    if (!guardadas.length) { avisa('Guarda una frase con el boton Guardar'); return; }
+    var destino = guardadas[turno % guardadas.length]; turno++;
+    destino.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' });
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.guardar')) setTimeout(pintaContador, 60);
+  });
+  pintaContador();
 })();
