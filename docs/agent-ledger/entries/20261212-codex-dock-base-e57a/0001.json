@@ -1,0 +1,28 @@
+{
+  "task": "20261212-codex-dock-base-e57a",
+  "agent": "Codex",
+  "model": "GPT-6",
+  "branch": "agent/codex/dock-base-e57a",
+  "base": "2a8e97af28bf8e3b4f9dd0357da98385118257e5",
+  "type": "START",
+  "summary": "Anclar rueda inferior y sincronizar pantalla con selección de Business",
+  "next": "Revisar eventos móviles y navegación real",
+  "blockers": [],
+  "paths": [
+    "site/bos-dock.mjs",
+    "site/bos-dock.css",
+    "site/dashboard/",
+    "tests/",
+    "docs/"
+  ],
+  "changes": [],
+  "tests": [],
+  "related": [
+    "20261212-codex-dock-d19a/0003"
+  ],
+  "undone": [],
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-12T16:06:45.473Z",
+  "previous": null
+}
