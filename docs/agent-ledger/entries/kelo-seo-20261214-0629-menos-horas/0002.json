@@ -1,0 +1,21 @@
+{
+  "task": "kelo-seo-20261214-0629-menos-horas",
+  "agent": "muse",
+  "branch": "seo/menos-horas-diseno07",
+  "seq": 2,
+  "time": "2026-12-14T06:30:59.103339-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Pagina-leccion menos horas pagadas enlazada hub/blog/sitemap/llms + boton escuchar las 7 seguidas en todas las paginas aprende",
+  "changes": [
+    "site/aprende/que-decir-en-ingles-si-te-pagan-menos-horas/index.html",
+    "hub/blog/sitemap 45/llms",
+    "aprende.js+css diseno 07"
+  ],
+  "tests": [
+    "sin restos plantilla",
+    "JSON-LD valido",
+    "diff solo aprende/sitemap/llms/ledger"
+  ],
+  "next": "Verificar en vivo 200+sitemap; medir indexacion 14d, posicion 30d (E8)"
+}

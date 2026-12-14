@@ -191,4 +191,31 @@
       if (n === total) avisa('Ya escuchaste las ' + total + ' frases');
     });
   }
+
+  /* Pasada de diseno 07 (2026-12-14): escuchar las 7 seguidas, como
+     una mini clase; tocar otra vez para. */
+  var tarjetas2 = document.querySelector('.tarjetas');
+  if (tarjetas2 && 'speechSynthesis' in window) {
+    var btnTodas = document.createElement('button');
+    btnTodas.type = 'button'; btnTodas.className = 'escuchar-todas';
+    btnTodas.textContent = 'Escuchar las 7 seguidas';
+    tarjetas2.parentNode.insertBefore(btnTodas, tarjetas2);
+    btnTodas.addEventListener('click', function () {
+      if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+        btnTodas.textContent = 'Escuchar las 7 seguidas'; return;
+      }
+      tarjetas2.querySelectorAll('.escuchar').forEach(function (b) {
+        var u = new SpeechSynthesisUtterance(b.dataset.frase);
+        u.lang = 'en-US'; u.rate = .92;
+        u.onend = function () {
+          if (!speechSynthesis.pending && !speechSynthesis.speaking)
+            btnTodas.textContent = 'Escuchar las 7 seguidas';
+        };
+        speechSynthesis.speak(u);
+      });
+      btnTodas.textContent = 'Parar';
+      avisa('Escucha y repite cada frase en voz alta');
+    });
+  }
 })();

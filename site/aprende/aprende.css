@@ -295,3 +295,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{
 .progreso-escucha b{display:block;height:100%;width:0;border-radius:999px;background:var(--dorado);
   transition:width .45s ease}
 @media (prefers-reduced-motion:reduce){.progreso-escucha b{transition:none}}
+
+/* Pasada de diseno 07 (2026-12-14): boton escuchar todas, tipo Babbel. */
+.escuchar-todas{display:inline-flex;align-items:center;gap:8px;margin:14px 0 2px;
+  padding:10px 18px;border:0;border-radius:999px;background:var(--verde);color:#fff;
+  font:inherit;font-weight:700;cursor:pointer;transition:transform .15s ease,opacity .15s ease}
+.escuchar-todas:hover{opacity:.92}.escuchar-todas:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.escuchar-todas{transition:none}}
