@@ -71,12 +71,12 @@ test('lead válido: entrega inmediata con token, descarga y correo enviado', asy
   assert.equal(sent[0].to, 'ana@gmail.com');
   assert.equal(sent[0].name, 'Ana Pérez');
   assert.equal(sent[0].bookSlug, 'el-codigo-del-ingles');
-  assert.match(sent[0].html, /DESCARGAR MI LIBRO/); // link directo del libro en el correo, sí o sí
+  assert.match(sent[0].html, /Descargar mi libro gratis \(PDF\)/); // link directo del libro en el correo, sí o sí
   assert.match(sent[0].html, /libro-01-el-codigo-del-ingles-telefono\.pdf/);
   assert.match(sent[0].html, /chat\.whatsapp\.com/); // grupo solo como invitación opcional
   assert.match(sent[0].html, /opcional/);
   assert.doesNotMatch(sent[0].html + sent[0].text, /desbloquear/i);
-  assert.ok(sent[0].html.indexOf('DESCARGAR MI LIBRO') < sent[0].html.indexOf('chat.whatsapp.com'),
+  assert.ok(sent[0].html.indexOf('Descargar mi libro gratis (PDF)') < sent[0].html.indexOf('chat.whatsapp.com'),
     'descarga primero, grupo después');
 });
 
@@ -168,12 +168,15 @@ test('buildEmail: link directo del libro primero, grupo opcional, sin desbloquea
   const dl = 'https://kelffren.github.io/KeloSoftware/kelobiblioteca/descargar.html?t=TOK';
   const withWa = buildEmail({name:'Ana Pérez', book, deliveryUrl:'https://ejemplo/entrega',
     whatsappUrl:'https://chat.whatsapp.com/ejemplo', downloadUrl:dl});
-  assert.equal(withWa.subject, '🎁 Tu libro gratis de inglés está listo');
-  assert.match(withWa.html, /DESCARGAR MI LIBRO/);
+  assert.equal(withWa.subject, 'Tu libro gratuito de inglés está listo');
+  assert.doesNotMatch(withWa.subject + withWa.html + withWa.text, /🎁|\?\?\?\?/);
+  assert.match(withWa.html, /Descárgalo en un toque y guárdalo en tu teléfono\./); // preheader
+  assert.match(withWa.html, /display:block;text-align:center/); // CTA a todo ancho
+  assert.match(withWa.html, /Descargar mi libro gratis \(PDF\)/);
   assert.ok(withWa.html.includes(`href="${dl}"`), 'CTA al link rastreado del libro');
   assert.match(withWa.html, /opcional, tu libro ya es tuyo/);
   assert.doesNotMatch(withWa.html + withWa.text, /desbloquear|te espera dentro/i);
-  assert.ok(withWa.html.indexOf('DESCARGAR MI LIBRO') < withWa.html.indexOf('chat.whatsapp.com'),
+  assert.ok(withWa.html.indexOf('Descargar mi libro gratis (PDF)') < withWa.html.indexOf('chat.whatsapp.com'),
     'la descarga va antes que el grupo');
   assert.ok(withWa.text.indexOf(dl) > -1
     && withWa.text.indexOf(dl) < withWa.text.indexOf('chat.whatsapp.com'),
