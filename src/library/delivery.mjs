@@ -99,32 +99,30 @@ export function verifyDeliveryToken(token, secret, now = Date.now()) {
 
 /* ---------------- Correo de entrega ----------------
    HTML sencillo premium editorial (crema/verde/dorado, serif). Sin promesas
-   falsas: dice exactamente lo que hay. Puerta del grupo (2026-12-09): el
-   botón principal es unirse a WhatsApp; el enlace de entrega lleva a la
-   landing, donde la descarga se desbloquea tras tocar «Unirme». Sin
-   WhatsApp configurado, el enlace de entrega sigue siendo el camino.      */
-export function buildEmail({name, book, deliveryUrl, whatsappUrl}) {
+   falsas: dice exactamente lo que hay. Orden del fundador 2026-12-14:
+   el link DIRECTO del libro va en el correo sí o sí (CTA principal), y el
+   grupo de WhatsApp es solo invitación opcional, nunca requisito.       */
+export function buildEmail({name, book, deliveryUrl, whatsappUrl, downloadUrl}) {
   const first = clean(name, 60).split(' ')[0] || 'Hola';
   const subject = '🎁 Tu libro gratis de inglés está listo';
+  const link = downloadUrl || deliveryUrl; // rastreado descargar.html o PDF directo
   const wa = whatsappUrl
-    ? `<p style="margin:0 0 18px;line-height:1.65">Tu libro te espera dentro de nuestro grupo de WhatsApp, donde practicas con más gente que está aprendiendo como tú. Únete gratis y vuelve a tu enlace para descargar:</p>`
-    : `<p style="margin:0 0 18px;line-height:1.65">Guarda este correo: tu enlace funciona durante 30 días, por si cambias de teléfono.</p>`;
-  const cta = whatsappUrl
-    ? `<p style="text-align:center;margin:28px 0 14px"><a href="${esc(whatsappUrl)}" style="display:inline-block;background:#25D366;color:#0B2E1F;text-decoration:none;padding:17px 34px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.04em;font-size:15px">UNIRME AL GRUPO DE WHATSAPP</a></p>
-  <p style="text-align:center;margin:0 0 8px"><a href="${esc(deliveryUrl)}" style="color:#263D30;font-weight:700">Ya me uní: desbloquear mi descarga →</a></p>`
-    : `<p style="text-align:center;margin:28px 0"><a href="${esc(deliveryUrl)}" style="display:inline-block;background:#263D30;color:#F5F0E6;text-decoration:none;padding:17px 34px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:15px">DESCARGAR MI LIBRO</a></p>`;
+    ? `<p style="margin:0 0 18px;line-height:1.65">Y si quieres practicar con gente que está aprendiendo como tú, únete gratis a nuestro grupo de WhatsApp (opcional, tu libro ya es tuyo): <a href="${esc(whatsappUrl)}" style="color:#263D30;font-weight:700">unirme al grupo →</a></p>`
+    : '';
+  const cta = `<p style="text-align:center;margin:28px 0"><a href="${esc(link)}" style="display:inline-block;background:#263D30;color:#F5F0E6;text-decoration:none;padding:17px 34px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.08em;font-size:15px">DESCARGAR MI LIBRO</a></p>
+  <p style="margin:0 0 18px;line-height:1.65">Guarda este correo para volver a descargarlo cuando quieras, por si cambias de teléfono.</p>`;
   const html = `<!doctype html><html lang="es"><body style="margin:0;background:#F5F0E6;font-family:Georgia,'Times New Roman',serif;color:#25241F">
 <div style="max-width:560px;margin:0 auto;padding:36px 22px">
   <p style="letter-spacing:.3em;font-size:11px;color:#B59A69;font-weight:700;font-family:Arial,sans-serif">KELO LIBRARY · BIBLIOTECA DEL INGLÉS ESENCIAL</p>
   <h1 style="font-size:34px;line-height:1.1;margin:14px 0 10px">🎁 Tu libro está listo, ${esc(first)}</h1>
   <p style="line-height:1.65;margin:0 0 8px">Aquí tienes <strong>${esc(book.title)}</strong> (${book.pages} páginas). ${esc(book.tagline)} Es la edición completa y gratuita, en PDF ligero para leer en tu teléfono (${book.size}).</p>
-  ${wa}
   ${cta}
+  ${wa}
   <hr style="border:0;border-top:1px solid #E3DCCB;margin:26px 0">
   <p style="line-height:1.65;margin:0 0 6px"><strong>¿Y después del libro?</strong> El libro te da el conocimiento; KELO Academy te lo entrena contra el reloj, con episodios interactivos y progreso medido. Cuando quieras, empieza aquí: <a href="https://kelffren.github.io/KeloSoftware/academy/biblioteca/" style="color:#263D30;font-weight:700">KELO Academy →</a></p>
   <p style="color:#756C5E;font-size:13px;line-height:1.6;margin:18px 0 0">Recibiste este correo porque pediste este libro gratis en KELO Library. Sin tarjeta, sin suscripción obligatoria.</p>
 </div></body></html>`;
-  const text = `🎁 Tu libro está listo, ${first}\n\n${book.title} (${book.pages} páginas) — edición completa y gratuita, PDF ligero para tu teléfono (${book.size}).\n${whatsappUrl ? `Tu libro te espera dentro de nuestro grupo de WhatsApp. Únete gratis aquí: ${whatsappUrl}\nY luego desbloquea tu descarga aquí: ${deliveryUrl}\n` : `Descárgalo aquí: ${deliveryUrl}\nGuarda este correo: tu enlace funciona durante 30 días.\n`}\n¿Y después del libro? Entrénalo en KELO Academy: https://kelffren.github.io/KeloSoftware/academy/biblioteca/\n\nRecibiste este correo porque pediste este libro gratis en KELO Library.`;
+  const text = `🎁 Tu libro está listo, ${first}\n\n${book.title} (${book.pages} páginas) — edición completa y gratuita, PDF ligero para tu teléfono (${book.size}).\nDescárgalo aquí: ${link}\nGuarda este correo para volver a descargarlo cuando quieras.\n${whatsappUrl ? `Y si quieres practicar con gente que está aprendiendo como tú, únete gratis a nuestro grupo de WhatsApp (opcional, tu libro ya es tuyo): ${whatsappUrl}\n` : ''}\n¿Y después del libro? Entrénalo en KELO Academy: https://kelffren.github.io/KeloSoftware/academy/biblioteca/\n\nRecibiste este correo porque pediste este libro gratis en KELO Library.`;
   return {subject, html, text};
 }
 
@@ -168,9 +166,12 @@ export const DEFAULT_APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbw4qGWeaGv7HD9Aq-49CJe1mkW76o5KjgLmX6BZSEHUIXmo18agnhmBhrIy8LH1_2or/exec';
 
 /**
- * Remitente con el Google Apps Script del fundador: POST {nombre, correo,
- * libro, token} y el script envía desde su Gmail el correo con el enlace
- * de descarga. Sin APPS_SCRIPT_TOKEN devuelve null = «sin proveedor».
+ * Remitente con el Google Apps Script del fundador. Con correo ya
+ * compuesto (subject/html/text) va por la rama probada tipo:'secuencia'
+ * {tipo,correo,nombre,asunto,cuerpoHtml,cuerpoTexto,token} — así el correo
+ * real lleva el link directo del libro sin tocar el script de Google.
+ * Sin html, respaldo viejo {nombre,correo,libro,token}.
+ * Sin APPS_SCRIPT_TOKEN devuelve null = «sin proveedor».
  * APPS_SCRIPT_URL solo hace falta si se reimplementa el script (nueva URL).
  *
  * Ojo redirección: Apps Script responde 302 a script.googleusercontent.com;
@@ -184,11 +185,15 @@ export function createAppsScriptSender(env = process.env, fetchImpl = fetch) {
   const token = clean(env.APPS_SCRIPT_TOKEN, 500); // trim: pegar con espacios no debe romper el envío
   if (!token) return null;
   const url = clean(env.APPS_SCRIPT_URL, 500) || DEFAULT_APPS_SCRIPT_URL;
-  const send = async ({to, name = '', bookSlug = ''}) => {
+  const send = async ({to, name = '', bookSlug = '', subject, html, text}) => {
+    const payload = html
+      ? {tipo:'secuencia', correo:to, nombre:name, asunto:subject,
+         cuerpoHtml:html, cuerpoTexto:text, token}
+      : {nombre:name, correo:to, libro:bookSlug, token};
     const r = await fetchImpl(url, {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({nombre:name, correo:to, libro:bookSlug, token}),
+      body:JSON.stringify(payload),
       redirect:'follow',
       signal:AbortSignal.timeout(15000),
     });
@@ -260,6 +265,12 @@ export function mountLibrary(app, {secret, legacySecret = null, saveLead, sendEm
       ok, book:book?.slug || null, to:maskEmail(email),
       error: ok ? null : summarizeEmailError(err)};
   };
+  /** Link de descarga del correo: rastreado descargar.html si hay, si no PDF directo. */
+  const trackedDownload = (email, book) => {
+    let url = RAW_BASE + book.file;
+    if (trackDownloadUrl) { try { url = trackDownloadUrl({email, book:book.slug}) || url; } catch { /* directo */ } }
+    return url;
+  };
   const ipOf = q => (q.get?.('x-forwarded-for')?.split(',').at(-1)?.trim()) || q.ip || 'unknown';
   const noStore = s => s.set('Cache-Control', 'no-store');
 
@@ -274,11 +285,12 @@ export function mountLibrary(app, {secret, legacySecret = null, saveLead, sendEm
     if (onLead && lead.marketing_consent) { try { await onLead(lead); } catch { /* best-effort */ } }
     const token = signDeliveryToken({book:book.slug, email:lead.email}, secret, now());
     const deliveryUrl = `${LANDING}?entrega=${token}`;
+    const downloadUrl = trackedDownload(lead.email, book); // antes del correo: va dentro
     let emailStatus = 'pending_provider';
     if (!sendEmail) recordEmail(null, false, book, lead.email, new Error('pending_provider'));
     if (sendEmail) {
       try {
-        const mail = buildEmail({name:lead.name, book, deliveryUrl, whatsappUrl});
+        const mail = buildEmail({name:lead.name, book, deliveryUrl, whatsappUrl, downloadUrl});
         await sendEmail({to:lead.email, name:lead.name, bookSlug:book.slug, ...mail});
         emailStatus = 'sent';
         recordEmail(sendEmail.provider, true, book, lead.email);
@@ -287,8 +299,6 @@ export function mountLibrary(app, {secret, legacySecret = null, saveLead, sendEm
         recordEmail(sendEmail.provider, false, book, lead.email, err);
       }
     }
-    let downloadUrl = RAW_BASE + book.file;
-    if (trackDownloadUrl) { try { downloadUrl = trackDownloadUrl({email:lead.email, book:book.slug}) || downloadUrl; } catch { /* directo */ } }
     return {ok:true, book:publicBook(book), downloadUrl,
             deliveryUrl, emailStatus, saved, whatsappUrl: whatsappUrl || null};
   }
@@ -326,8 +336,7 @@ export function mountLibrary(app, {secret, legacySecret = null, saveLead, sendEm
     if (!data) return s.status(410).json({
       error:'Este enlace de entrega ya no es válido o caducó. Pide tu libro otra vez gratis en la página principal.'});
     const book = bySlug(data.book);
-    let downloadUrl = RAW_BASE + book.file;
-    if (trackDownloadUrl) { try { downloadUrl = trackDownloadUrl({email:data.email, book:book.slug}) || downloadUrl; } catch { /* directo */ } }
+    const downloadUrl = trackedDownload(data.email, book);
     return s.json({ok:true, book:publicBook(book), downloadUrl,
                    whatsappUrl: whatsappUrl || null});
   });
@@ -343,7 +352,8 @@ export function mountLibrary(app, {secret, legacySecret = null, saveLead, sendEm
     if (sendEmail) {
       const token = signDeliveryToken({book:book.slug, email}, secret, now());
       try {
-        const mail = buildEmail({name:'', book, deliveryUrl:`${LANDING}?entrega=${token}`, whatsappUrl});
+        const mail = buildEmail({name:'', book, deliveryUrl:`${LANDING}?entrega=${token}`,
+          whatsappUrl, downloadUrl:trackedDownload(email, book)});
         await sendEmail({to:email, name:'', bookSlug:book.slug, ...mail});
         recordEmail(sendEmail.provider, true, book, email);
       } catch (err) { recordEmail(sendEmail.provider, false, book, email, err); }

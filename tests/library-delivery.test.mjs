@@ -46,6 +46,7 @@ function setup(opts = {}) {
     sendEmail: 'sendEmail' in opts ? opts.sendEmail
       : async mail => { sent.push(mail); },
     whatsappUrl: 'whatsappUrl' in opts ? opts.whatsappUrl : '',
+    trackDownloadUrl: opts.trackDownloadUrl ?? null,
     countLeads: opts.countLeads ?? null,
     authorizeCount: opts.authorizeCount ?? null,
   });
@@ -70,8 +71,13 @@ test('lead válido: entrega inmediata con token, descarga y correo enviado', asy
   assert.equal(sent[0].to, 'ana@gmail.com');
   assert.equal(sent[0].name, 'Ana Pérez');
   assert.equal(sent[0].bookSlug, 'el-codigo-del-ingles');
-  assert.match(sent[0].html, /UNIRME AL GRUPO DE WHATSAPP/); // puerta del grupo: sin descarga directa en el correo
-  assert.match(sent[0].html, /chat\.whatsapp\.com/);
+  assert.match(sent[0].html, /DESCARGAR MI LIBRO/); // link directo del libro en el correo, sí o sí
+  assert.match(sent[0].html, /libro-01-el-codigo-del-ingles-telefono\.pdf/);
+  assert.match(sent[0].html, /chat\.whatsapp\.com/); // grupo solo como invitación opcional
+  assert.match(sent[0].html, /opcional/);
+  assert.doesNotMatch(sent[0].html + sent[0].text, /desbloquear/i);
+  assert.ok(sent[0].html.indexOf('DESCARGAR MI LIBRO') < sent[0].html.indexOf('chat.whatsapp.com'),
+    'descarga primero, grupo después');
 });
 
 test('sin proveedor de correo: entrega igual y dice pending_provider (no finge)', async () => {
@@ -157,18 +163,24 @@ test('resend: genérico siempre, rate limit estricto, reenvía si hay proveedor'
   assert.equal(sent.length, before);
 });
 
-test('buildEmail: puerta del grupo primero, sin descarga directa ni alternativa privada', () => {
+test('buildEmail: link directo del libro primero, grupo opcional, sin desbloquear', () => {
   const book = {...BOOKS[0], downloadUrl:'x'};
+  const dl = 'https://kelffren.github.io/KeloSoftware/kelobiblioteca/descargar.html?t=TOK';
   const withWa = buildEmail({name:'Ana Pérez', book, deliveryUrl:'https://ejemplo/entrega',
-    whatsappUrl:'https://chat.whatsapp.com/ejemplo'});
+    whatsappUrl:'https://chat.whatsapp.com/ejemplo', downloadUrl:dl});
   assert.equal(withWa.subject, '🎁 Tu libro gratis de inglés está listo');
-  assert.match(withWa.html, /https:\/\/ejemplo\/entrega/);
-  assert.match(withWa.html, /UNIRME AL GRUPO DE WHATSAPP/);
-  assert.match(withWa.html, /Ya me uní: desbloquear mi descarga/);
-  assert.doesNotMatch(withWa.html + withWa.text, /alternativa privada|opcional|el libro es tuyo igual/);
-  assert.ok(withWa.html.indexOf('UNIRME AL GRUPO') < withWa.html.indexOf('desbloquear mi descarga'),
-    'el grupo va antes que la descarga');
-  assert.match(withWa.text, /https:\/\/ejemplo\/entrega/);
+  assert.match(withWa.html, /DESCARGAR MI LIBRO/);
+  assert.ok(withWa.html.includes(`href="${dl}"`), 'CTA al link rastreado del libro');
+  assert.match(withWa.html, /opcional, tu libro ya es tuyo/);
+  assert.doesNotMatch(withWa.html + withWa.text, /desbloquear|te espera dentro/i);
+  assert.ok(withWa.html.indexOf('DESCARGAR MI LIBRO') < withWa.html.indexOf('chat.whatsapp.com'),
+    'la descarga va antes que el grupo');
+  assert.ok(withWa.text.indexOf(dl) > -1
+    && withWa.text.indexOf(dl) < withWa.text.indexOf('chat.whatsapp.com'),
+    'texto: primero el libro, luego el grupo opcional');
+  // Sin downloadUrl rastreado, el CTA cae al enlace de entrega:
+  const plain = buildEmail({name:'Ana', book, deliveryUrl:'https://ejemplo/entrega', whatsappUrl:''});
+  assert.ok(plain.html.includes('href="https://ejemplo/entrega"'));
   const noWa = buildEmail({name:'Ana', book, deliveryUrl:'https://ejemplo/e', whatsappUrl:''});
   assert.doesNotMatch(noWa.html, /whatsapp/i);
   for (const mail of [withWa, noWa]) {
@@ -210,7 +222,7 @@ test('health: proveedor, WhatsApp y catálogo', async () => {
   assert.equal(r2.body.whatsapp, false);
 });
 
-test('createAppsScriptSender: sin token = null; con token POST {nombre,correo,libro,token}', async () => {
+test('createAppsScriptSender: con html manda correo compuesto tipo secuencia; sin html, payload viejo', async () => {
   assert.equal(createAppsScriptSender({}), null);
   assert.equal(createAppsScriptSender({APPS_SCRIPT_URL:'https://ejemplo/exec'}), null);
   let seen = null;
@@ -225,12 +237,15 @@ test('createAppsScriptSender: sin token = null; con token POST {nombre,correo,li
   assert.equal(seen.opts.method, 'POST');
   assert.equal(seen.opts.redirect, 'follow'); // sigue el 302 de Apps Script
   assert.deepEqual(JSON.parse(seen.opts.body),
-    {nombre:'Ana Pérez', correo:'ana@gmail.com', libro:'el-codigo-del-ingles', token:'tok-secreto'});
+    {tipo:'secuencia', correo:'ana@gmail.com', nombre:'Ana Pérez', asunto:'s',
+     cuerpoHtml:'<p>h</p>', cuerpoTexto:'t', token:'tok-secreto'});
   // URL personalizada si se reimplementa el script:
   const send2 = createAppsScriptSender(
     {APPS_SCRIPT_TOKEN:'t', APPS_SCRIPT_URL:'https://script.google.com/macros/s/NUEVA/exec'}, fakeFetch);
   await send2({to:'a@b.com', name:'', bookSlug:'el-mapa-completo'});
   assert.equal(seen.url, 'https://script.google.com/macros/s/NUEVA/exec');
+  assert.deepEqual(JSON.parse(seen.opts.body), // respaldo sin html: payload viejo
+    {nombre:'', correo:'a@b.com', libro:'el-mapa-completo', token:'t'});
 });
 
 test('createAppsScriptSender: token rechazado, HTTP y red lanzan (no se finge envío)', async () => {
@@ -358,4 +373,19 @@ test('conteo correos: sin auth 401, con auth solo agregados, sin montar 503', as
   const sinMontar = setup();
   const r = await sinMontar.call('GET', '/library-api/leads/count', {headers: {authorization: 'Bearer bueno'}});
   assert.equal(r.statusCode, 503);
+});
+
+test('deliver/resend: el correo lleva el link rastreado descargar.html', async () => {
+  const track = ({email, book}) =>
+    `https://kelffren.github.io/KeloSoftware/kelobiblioteca/descargar.html?t=${book}-${email}`;
+  const {call, sent} = setup({trackDownloadUrl:track,
+    whatsappUrl:'https://chat.whatsapp.com/ejemplo'});
+  const r = await call('POST', '/library-api/lead', {body: lead()});
+  assert.ok(sent[0].html.includes('descargar.html?t=el-codigo-del-ingles-ana@gmail.com'));
+  assert.equal(r.body.downloadUrl,
+    'https://kelffren.github.io/KeloSoftware/kelobiblioteca/descargar.html?t=el-codigo-del-ingles-ana@gmail.com');
+  await call('POST', '/library-api/resend',
+    {body:{email:'ana@gmail.com', book:'el-mapa-completo'}});
+  assert.ok(sent[1].html.includes('descargar.html?t=el-mapa-completo-ana@gmail.com'));
+  assert.doesNotMatch(sent[1].html + sent[1].text, /desbloquear/i);
 });
