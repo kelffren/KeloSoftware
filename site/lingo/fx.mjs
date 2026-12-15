@@ -4,7 +4,7 @@
 import { characterHTML, setMood } from './cast.mjs';
 
 const prefersReduced = win => { try { return !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
-const COLORS = ['#B59A69', '#E4D3A8', '#2F6F6A', '#B45A32', '#FAF6ED', '#263D30'];
+const COLORS = ['#f2b01e', '#ffd76a', '#0b7f7b', '#9c5a18', '#fff7e6', '#1f1a14'];
 const rand = (a, b) => a + Math.random() * (b - a);
 
 function layer(doc) {

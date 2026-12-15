@@ -141,7 +141,7 @@ t('resultado envolvente verde profundo con 1–3 estrellas por precisión', () =
   assert.ok(r.includes('kl-confetti'), 'se perdió el confeti v4 del resultado');
   assert.ok(r.includes('data-count-up="100"'), 'se perdió el count-up v4');
   assert.ok(css.includes('.kl-result{margin:-16px -14px -24px'), 'resultado sin pantalla completa envolvente');
-  assert.ok(css.includes('linear-gradient(170deg,#2E4A3A,#263D30'), 'resultado sin verde profundo KELO');
+  assert.ok(css.toLowerCase().includes('linear-gradient(170deg,#2b2620,#1f1a14'), 'resultado sin negro cálido KELO');
   assert.ok(css.includes('@keyframes kl-star-pop'), 'estrellas sin pop secuencial');
 });
 
@@ -164,7 +164,7 @@ t('solo paleta KELO: nada de degradados morados ni neón en lo nuevo', () => {
   for (const banned of ['#7C3AED', '#8B5CF6', '#A855F7', 'purple', 'fuchsia', '#00FFFF', '#FF00FF']) {
     assert.ok(!v5.includes(banned), `la v5 usa ${banned}, fuera de la paleta KELO`);
   }
-  for (const color of ['#263D30', '#FAF6ED', '#B59A69']) assert.ok(v5.includes(color), `la v5 no usa ${color}`);
+  for (const color of ['#1F1A14', '#FFF7E6', '#F2B01E']) assert.ok(v5.toLowerCase().includes(color.toLowerCase()), `la v5 no usa ${color}`);
 });
 t('reduced-motion apaga TODO lo nuevo de la v5', () => {
   const last = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));

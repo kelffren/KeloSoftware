@@ -27,3 +27,18 @@ Todo lo añadido en la v6 es **original de KELO**, sin muestras ni arte de terce
 | Mapa del camino (nodos 3D, curva, banner de unidad), botones con rebote, confeti, +XP flotante, cofre que se abre | `render.mjs`, `fx.mjs`, `juice.css` | CSS/SVG/Web Animations propios. Paleta KELO (#263D30, #B59A69, #FAF6ED, #B45A32, #2F6F6A). |
 
 No se copió, calcó ni descargó ningún recurso de Duolingo ni de otras marcas: los personajes, nombres, formas y sonidos son distintos. La estructura (camino serpenteante, botones con sombra inferior, celebraciones) es una convención de UX común a las apps de idiomas y no está protegida.
+
+
+## v7 · Catálogo propio de arte ilustrado (2026-12-14)
+
+Arte **original de KELO**, 3D estilo animación, generado con IA para KELO y retocado en el pipeline `/workspace/lingo-assets-work/`:
+
+| Recurso | Archivos (`assets/art/`) | Origen / licencia |
+|---|---|---|
+| Guía de KeloLingo (6 poses: saluda, salta, piensa, triste, celebra, señala) | `guia-*.webp` | Generado con IA a partir de la foto del dueño de KELO, **con su permiso expreso** (2026-12-14); el personaje es él mismo. Sin logos ni marcas en el gorro. Uso exclusivo de KELO. |
+| Chispa, cofre cerrado/abierto, 4 nodos del mapa, 6 iconos de unidad, fondo del mapa | `chispa.webp`, `cofre-*.webp`, `nodo-*.webp`, `unidad-1..6.webp`, `fondo-mapa.webp` | Generados con IA para KELO tomando como referencia la hoja del guía y la paleta de su ropa. Sin marcas de terceros; nada de Duolingo. |
+| Recorte de fondo | `scripts/lingo-art/build-art.py` | **rembg** (MIT, https://github.com/danielgatis/rembg) con el modelo **u2net** (Apache-2.0). |
+| Optimización | `scripts/lingo-art/build-art.py` | **Pillow** (HPND) → WebP con alfa (libwebp, BSD-3). Cada imagen < 60 KB, ~2x para pantallas retina. |
+| Paleta nueva (mostaza #F2B01E, negro cálido #1F1A14, camel #C08A4B, crema #FFF7E6, turquesa #0B7F7B, plata) | `kelolingo.css`, `juice.css`, `render.mjs` | Colores tomados de la ropa del guía (gorro, chaqueta, pantalón, suéter, tenis, cadena); `scripts/lingo-art/apply-palette.py` migró la paleta verde/dorada anterior. Texto y botones con contraste WCAG AA. |
+
+Las animaciones (rebote, salto, encogerse, ladeo, cofre que se sacude) siguen siendo CSS propio; con `prefers-reduced-motion` se apagan.
