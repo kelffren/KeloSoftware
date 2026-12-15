@@ -116,7 +116,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const liveFill = el('span', undefined, 'gm-livebar-fill');
   const liveLabel = el('span', 'Solo unos minutos y sales hablando', 'gm-livebar-label');
   liveBar.append(liveFill, liveLabel);
-  root.append(head, stepsBar, liveBar);
+  /* mejora 11/50 enganche: combo de aciertos seguidos con multiplicador XP visible (solo pantalla, no toca progreso guardado) */
+  const comboChip = el('div', '', 'gm-combo'); comboChip.hidden = true; comboChip.setAttribute('aria-live', 'polite');
+  root.append(head, stepsBar, liveBar, comboChip);
   /* ——— ESCENARIO ENVOLVENTE (orden del fundador: «¿y dónde está lo cinematográfico?») ———
    * Un solo escenario persistente para todo el episodio: la localización del día a pantalla
    * completa dentro del reproductor, barras de cine, Kelffren VIVO en su ventana de mentor
@@ -199,7 +201,18 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* Reacción hablada breve con consejo rotativo: compañía viva, nunca loro. */
   let tipSeed = d.n;
   /* mejora 10/50 enganche: destellos dorados en cada acierto, junto al sonido oficial de acierto */
+  let combo = 0;
+  function paintCombo() {
+    const mult = Math.min(combo, 5);
+    comboChip.hidden = combo < 2;
+    if (combo >= 2) {
+      comboChip.textContent = 'COMBO ×' + mult + ' · +' + (10 * mult) + ' XP · ' + combo + ' aciertos seguidos';
+      comboChip.classList.remove('gm-combo-pop'); void comboChip.offsetWidth; comboChip.classList.add('gm-combo-pop');
+    }
+  }
+  function resetCombo() { combo = 0; paintCombo(); } // sin culpa: el combo se apaga en silencio, nunca regaña
   function sparkleBurst() {
+    combo++; paintCombo();
     try {
       const host = body.querySelector('.gm30-card') || body;
       const burst = el('span', undefined, 'gm-sparkles'); burst.setAttribute('aria-hidden', 'true');
@@ -216,6 +229,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     } catch {}
   }
   function cheer(kind) {
+    if (kind === 'fallo') resetCombo();
     react(kind === 'acierto' ? 'celebra' : 'piensa');
     if (kind === 'acierto') sparkleBurst();
     narrator.explain([['es', tipFor(kind, tipSeed++)]]);
@@ -730,7 +744,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       fb.hidden = false;
       fb.className = 'gm30-feedback ' + (ok ? 'ok' : 'retry');
       fb.textContent = (timedOut ? '¡Tiempo! ' : ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail) + ' ' + d.decision.why + (ok ? '' : ' La respuesta era: «' + d.decision.options[d.decision.correct] + '»');
-      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); if (ok) sparkleBurst(); buzz(ok ? 18 : 30);
+      sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong'); react(ok ? 'celebra' : 'piensa'); if (ok) sparkleBurst(); else resetCombo(); buzz(ok ? 18 : 30);
       setSpeaker('otro'); showSubs(d.decision.options[d.decision.correct], ok ? ep.ok : ep.fail); narrator.explain([['es', (ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail)]]);
       stageClock.hidden = true;
       byIndex.forEach((b, i) => { b.disabled = true; if (i === d.decision.correct) b.classList.add('right'); else if (i === idx) b.classList.add('wrong'); });
