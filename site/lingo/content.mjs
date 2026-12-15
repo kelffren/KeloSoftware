@@ -389,8 +389,14 @@ export function checkAnswer(exercise, given) {
       return !!opt?.correct;
     }
     case 'TRUE_FALSE': return given === exercise.answer;
-    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE':
+    case 'LISTEN_WRITE': case 'TRANSLATE_WRITE': {
+      if (exercise.writeCheck) {
+        const text = normalizeAnswer(given), words = text.split(' ').filter(Boolean);
+        const wc = exercise.writeCheck;
+        return words.length >= wc.minWords && wc.must.every(m => text.includes(m)) && (!wc.time || /\d/.test(String(given || '')));
+      }
       return (exercise.accept || [exercise.answer]).some(a => normalizeAnswer(a) === normalizeAnswer(given));
+    }
     case 'ORDER': return normalizeAnswer((given || []).map(i => exercise.tokens[i]).join(' ')) === normalizeAnswer(exercise.answer.replace(/[?.!,]/g, ''));
     case 'MATCH': return Array.isArray(given) && given.length === exercise.pairs.length && given.every((es, i) => es === exercise.pairs[i].es);
     case 'SPEAK': return given === true || scoreSpeech(exercise, given) >= 0.6;
@@ -404,6 +410,646 @@ export function spokenAnswer(exercise) {
   if (exercise.options) return exercise.options.find(o => o.correct)?.text || '';
   if (exercise.answer && typeof exercise.answer === 'string') return exercise.answer;
   return '';
+}
+
+
+// ---------------------------------------------------------------------------
+// Puerta de nivel: simulado estilo Cambridge (orden 2026-12-15 05:03/05:10).
+// Tareas ORIGINALES KELO (simulado-a1.json), motor reutilizable por nivel:
+// partes con tiempo amable, nota por parte, aprobado 8/10 y ninguna parte
+// bajo 6/10, error con explicación simple y unidad que lo repara.
+// ---------------------------------------------------------------------------
+export const LEVEL_GATES = [{
+ "level": "A1",
+ "name": "Puerta A1 · Simulado estilo Cambridge",
+ "note": "Tareas originales KELO, no es certificación oficial Cambridge. Escuchar se puede oír 2 veces. Pasas con 8 de cada 10 y ninguna parte bajo 6 de cada 10. Si pasas: estás listo para presentarte, nunca es promesa de aprobar el real.",
+ "parts": [
+  {
+   "id": "listening",
+   "name": "Escuchar",
+   "minutes": 10,
+   "exercises": [
+    {
+     "id": "gate-a1-listen-1",
+     "type": "LISTEN_SELECT",
+     "question": "What time does the train leave?",
+     "say": "The train to Queens leaves at 6:30.",
+     "options": [
+      {
+       "text": "6:00",
+       "correct": false
+      },
+      {
+       "text": "6:30",
+       "correct": true
+      },
+      {
+       "text": "7:30",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-2",
+     "type": "LISTEN_SELECT",
+     "question": "Where do you pay?",
+     "say": "Please pay at the front desk. Cash or card.",
+     "options": [
+      {
+       "text": "At the door",
+       "correct": false
+      },
+      {
+       "text": "At the front desk",
+       "correct": true
+      },
+      {
+       "text": "Outside",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u2",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-3",
+     "type": "LISTEN_SELECT",
+     "question": "When does work start?",
+     "say": "My shift starts at nine in the morning.",
+     "options": [
+      {
+       "text": "9 a.m.",
+       "correct": true
+      },
+      {
+       "text": "9 p.m.",
+       "correct": false
+      },
+      {
+       "text": "Noon",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-4",
+     "type": "LISTEN_SELECT",
+     "question": "How much is the soup?",
+     "say": "The soup is five dollars today.",
+     "options": [
+      {
+       "text": "$15",
+       "correct": false
+      },
+      {
+       "text": "$50",
+       "correct": false
+      },
+      {
+       "text": "$5",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-5",
+     "type": "LISTEN_SELECT",
+     "question": "When is it closed?",
+     "say": "Sorry, we are closed on Sunday.",
+     "options": [
+      {
+       "text": "Saturday",
+       "correct": false
+      },
+      {
+       "text": "Sunday",
+       "correct": true
+      },
+      {
+       "text": "Monday",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-6",
+     "type": "LISTEN_SELECT",
+     "question": "Who does she live with?",
+     "say": "I live in the Bronx with my sister.",
+     "options": [
+      {
+       "text": "Her mother",
+       "correct": false
+      },
+      {
+       "text": "Her sister",
+       "correct": true
+      },
+      {
+       "text": "Alone",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u1",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-7",
+     "type": "LISTEN_SELECT",
+     "question": "What does he want?",
+     "say": "Can I have water, please? No ice.",
+     "options": [
+      {
+       "text": "Water with ice",
+       "correct": false
+      },
+      {
+       "text": "Coffee",
+       "correct": false
+      },
+      {
+       "text": "Water, no ice",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u2",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-8",
+     "type": "LISTEN_SELECT",
+     "question": "Where is the bus stop?",
+     "say": "The bus stop is next to the bank.",
+     "options": [
+      {
+       "text": "Next to the bank",
+       "correct": true
+      },
+      {
+       "text": "In the park",
+       "correct": false
+      },
+      {
+       "text": "Far away",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u3",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-9",
+     "type": "LISTEN_SELECT",
+     "question": "Which day does she work?",
+     "say": "I work on Monday, Wednesday and Friday.",
+     "options": [
+      {
+       "text": "Tuesday",
+       "correct": false
+      },
+      {
+       "text": "Thursday",
+       "correct": false
+      },
+      {
+       "text": "Friday",
+       "correct": true
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    },
+    {
+     "id": "gate-a1-listen-10",
+     "type": "LISTEN_SELECT",
+     "question": "When is the appointment?",
+     "say": "Your appointment is on May 3 at 10.",
+     "options": [
+      {
+       "text": "May 3, 10 o'clock",
+       "correct": true
+      },
+      {
+       "text": "March 3",
+       "correct": false
+      },
+      {
+       "text": "May 13",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "Escucha hasta el final: el dato bueno suele venir al final."
+    }
+   ]
+  },
+  {
+   "id": "reading_writing",
+   "name": "Leer y escribir",
+   "minutes": 15,
+   "exercises": [
+    {
+     "id": "gate-a1-read-1",
+     "type": "SELECT",
+     "question": "Sign: 'No food inside.' You can eat…",
+     "options": [
+      {
+       "text": "inside",
+       "correct": false
+      },
+      {
+       "text": "outside",
+       "correct": true
+      },
+      {
+       "text": "at the desk",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u2",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-2",
+     "type": "SELECT",
+     "question": "Message: 'Ana, call me at 5. — Luis' Who must call?",
+     "options": [
+      {
+       "text": "Luis",
+       "correct": false
+      },
+      {
+       "text": "Ana",
+       "correct": true
+      },
+      {
+       "text": "Nobody",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u1",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-3",
+     "type": "SELECT",
+     "question": "Notice: 'Open 8–6, Monday to Saturday.' Sunday it is…",
+     "options": [
+      {
+       "text": "open",
+       "correct": false
+      },
+      {
+       "text": "closed",
+       "correct": true
+      },
+      {
+       "text": "free",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-4",
+     "type": "SELECT",
+     "question": "Maria is a cook. She works in a…",
+     "options": [
+      {
+       "text": "school",
+       "correct": false
+      },
+      {
+       "text": "kitchen",
+       "correct": true
+      },
+      {
+       "text": "bank",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u4",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-5",
+     "type": "SELECT",
+     "question": "I ___ from Cuba. (complete)",
+     "options": [
+      {
+       "text": "is",
+       "correct": false
+      },
+      {
+       "text": "am",
+       "correct": true
+      },
+      {
+       "text": "are",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u1",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-6",
+     "type": "SELECT",
+     "question": "She ___ coffee every morning.",
+     "options": [
+      {
+       "text": "drink",
+       "correct": false
+      },
+      {
+       "text": "drinks",
+       "correct": true
+      },
+      {
+       "text": "drinking",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u5",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-7",
+     "type": "SELECT",
+     "question": "We have ___ children: a boy and a girl.",
+     "options": [
+      {
+       "text": "two",
+       "correct": true
+      },
+      {
+       "text": "to",
+       "correct": false
+      },
+      {
+       "text": "too",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u6",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-8",
+     "type": "SELECT",
+     "question": "The keys are ___ the table.",
+     "options": [
+      {
+       "text": "on",
+       "correct": true
+      },
+      {
+       "text": "in the sky",
+       "correct": false
+      },
+      {
+       "text": "under water",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u3",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-9",
+     "type": "SELECT",
+     "question": "Email: 'Hi boss, I am sick today. I cannot work. See you tomorrow.' Why can't he work?",
+     "options": [
+      {
+       "text": "He is on vacation",
+       "correct": false
+      },
+      {
+       "text": "He is sick",
+       "correct": true
+      },
+      {
+       "text": "He is late",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u4",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-10",
+     "type": "SELECT",
+     "question": "Price tag: shoes $40, shirt $15. Together?",
+     "options": [
+      {
+       "text": "$55",
+       "correct": true
+      },
+      {
+       "text": "$45",
+       "correct": false
+      },
+      {
+       "text": "$65",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u7",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-11",
+     "type": "SELECT",
+     "question": "Choose the correct sentence:",
+     "options": [
+      {
+       "text": "I no like rice.",
+       "correct": false
+      },
+      {
+       "text": "I don't like rice.",
+       "correct": true
+      },
+      {
+       "text": "Me no rice.",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u5",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-12",
+     "type": "SELECT",
+     "question": "Yesterday I ___ to work by bus.",
+     "options": [
+      {
+       "text": "go",
+       "correct": false
+      },
+      {
+       "text": "went",
+       "correct": true
+      },
+      {
+       "text": "goes",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u5",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-13",
+     "type": "SELECT",
+     "question": "Text: 'The library is quiet and free. You can read there.' The library costs…",
+     "options": [
+      {
+       "text": "$5",
+       "correct": false
+      },
+      {
+       "text": "nothing",
+       "correct": true
+      },
+      {
+       "text": "$10",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u3",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-read-14",
+     "type": "SELECT",
+     "question": "Complete: 'Can you help ___ , please?'",
+     "options": [
+      {
+       "text": "me",
+       "correct": true
+      },
+      {
+       "text": "I",
+       "correct": false
+      },
+      {
+       "text": "my",
+       "correct": false
+      }
+     ],
+     "reviewUnit": "u2",
+     "why": "La respuesta buena dice lo mismo con otras palabras, no copia una palabra."
+    },
+    {
+     "id": "gate-a1-write-1",
+     "type": "TRANSLATE_WRITE",
+     "question": "Escribe un mensaje corto a tu jefe: saluda, di que llegas tarde hoy y di la hora. 25 palabras o más. Marco: Hi boss, I am sorry. Today I arrive late because… I arrive at… Thank you.",
+     "answer": "Hi boss, I am sorry. Today I arrive late because… I arrive at… Thank you.",
+     "accept": [
+      "Hi boss, I am sorry. Today I arrive late because… I arrive at… Thank you."
+     ],
+     "writeCheck": {
+      "minWords": 25,
+      "must": [
+       "late"
+      ],
+      "time": true
+     },
+     "reviewUnit": "u4",
+     "why": "Cubre los puntos: saluda, di que llegas tarde hoy y di la hora. 25 palabras o más."
+    }
+   ]
+  },
+  {
+   "id": "speaking",
+   "name": "Hablar con frases",
+   "minutes": 6,
+   "exercises": [
+    {
+     "id": "gate-a1-speak-1",
+     "type": "SPEAK",
+     "question": "Tell me about you. Where do you live? Marco: My name is… I live in… I work as a… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "My name is Ana. I live in the Bronx. I work as a cook.",
+     "answer": "My name is Ana. I live in the Bronx. I work as a cook.",
+     "accept": [
+      "My name is Ana. I live in the Bronx. I work as a cook."
+     ],
+     "reviewUnit": "u1",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a1-speak-2",
+     "type": "SPEAK",
+     "question": "What food do you like? Why? Marco: I like… because… I eat it with… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I like rice because it is good. I eat it with my family.",
+     "answer": "I like rice because it is good. I eat it with my family.",
+     "accept": [
+      "I like rice because it is good. I eat it with my family."
+     ],
+     "reviewUnit": "u5",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a1-speak-3",
+     "type": "SPEAK",
+     "question": "Look: bus or train to work? Which do you like? Marco: I like the… because it is fast / cheap / easy. Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "I like the train because it is fast and easy.",
+     "answer": "I like the train because it is fast and easy.",
+     "accept": [
+      "I like the train because it is fast and easy."
+     ],
+     "reviewUnit": "u3",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    },
+    {
+     "id": "gate-a1-speak-4",
+     "type": "SPEAK",
+     "question": "What do you do on Sunday? Marco: On Sunday I… with my family. I like it because… Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error.",
+     "say": "On Sunday I cook with my family. I like it because we talk a lot.",
+     "answer": "On Sunday I cook with my family. I like it because we talk a lot.",
+     "accept": [
+      "On Sunday I cook with my family. I like it because we talk a lot."
+     ],
+     "reviewUnit": "u6",
+     "why": "Respuesta + razón + ejemplo. Si falta una palabra, descríbela y sigue: el silencio cuesta más que un error."
+    }
+   ]
+  }
+ ]
+}];
+export const ALL_GATE_EXERCISES = LEVEL_GATES.flatMap(g => g.parts.flatMap(p => p.exercises.map(e => ({ ...e, level: g.level, part: p.id, partName: p.name, gate: true }))));
+/** Nota de la puerta: results = {exerciseId: true/false} de primer intento. */
+export function gateScore(gate, results) {
+  const parts = gate.parts.map(p => {
+    const ok = p.exercises.filter(e => results[e.id]).length;
+    return { id: p.id, name: p.name, ok, total: p.exercises.length, pct: Math.round(100 * ok / p.exercises.length) };
+  });
+  const ok = parts.reduce((a, p) => a + p.ok, 0), total = parts.reduce((a, p) => a + p.total, 0);
+  const pct = Math.round(100 * ok / total);
+  return { parts, ok, total, pct, pass: pct >= 80 && parts.every(p => p.pct >= 60) };
+}
+/** Auditoría de cobertura (preparación invisible): cada tipo de tarea del
+ *  examen ya se practicó jugando, >=6 veces en >=3 unidades, antes del simulado. */
+export function examCoverage(level = 'A1') {
+  const map = { escuchar: ['LISTEN_SELECT', 'LISTEN_WRITE'], leer: ['SELECT', 'ASSIST', 'FILL', 'TRUE_FALSE', 'MATCH'], escribir: ['TRANSLATE_WRITE', 'LISTEN_WRITE'], hablar: ['SPEAK'], ordenar: ['ORDER'] };
+  const out = {};
+  for (const [task, types] of Object.entries(map)) {
+    const units = new Set(); let count = 0;
+    for (const u of COURSE.units.filter(u => u.level === level)) for (const l of u.lessons) for (const e of l.exercises)
+      if (types.includes(e.type)) { count += 1; units.add(u.id); }
+    out[task] = { count, units: units.size, ok: count >= 6 && units.size >= 3 };
+  }
+  return out;
 }
 
 /** 89 rondas de memoria: una palabra real del curso, tres señuelos, siempre las mismas. */

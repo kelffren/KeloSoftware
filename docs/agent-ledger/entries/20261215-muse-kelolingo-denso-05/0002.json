@@ -1,0 +1,46 @@
+{
+  "task": "20261215-muse-kelolingo-denso-05",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-05-puerta-a1",
+  "base": "17c2713cabcc9a9ec119b0944aff9cfd1a789ee2",
+  "summary": "Ciclo 5 del bucle A1-C1: puerta A1 jugable (simulado original KELO estilo Cambridge: Escuchar 10 + Leer/escribir 15 con mensaje 25+ palabras por lista visible + Hablar 4 turnos con marco respuesta+razón+ejemplo; nota por parte, aprobado 8/10 y ninguna parte bajo 6/10, error con explicación simple y botón a la unidad que lo repara, frase honesta listo para presentarte), auditoría de cobertura por script (cada tarea >=6 encuentros en >=3 unidades antes del simulado), voz clonada u10l1-u10l4 recogida (39 en la app); u9l3 cortada otra vez (4s) reencolada con texto sin inglés entrecomillado. Densidad 315 palabras/120 frases/40 lecciones/440 ejercicios + 29 tareas de puerta. Tests 41/41.",
+  "paths": [
+    "site/lingo/assets/voz/u10l1.mp3",
+    "site/lingo/assets/voz/u10l2.mp3",
+    "site/lingo/assets/voz/u10l3.mp3",
+    "site/lingo/assets/voz/u10l4.mp3",
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-denso-05/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: puerta A1 + gateScore + examCoverage",
+    "site/lingo/main.mjs: startGate y nota por parte",
+    "site/lingo/render.mjs: tarjeta puerta, resultado por partes, why en feedback",
+    "site/lingo/assets/voz/u10l1-u10l4.mp3 (4 audios)",
+    "site/lingo/index.html: denso5",
+    "tests 41/41"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "41/41 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-denso-04"
+  ],
+  "next": "Ciclo 6: Unidad 1 A2 (ayer y mañana) + recoger voz u9l3",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T16:07:28.000Z",
+  "previous": "30ed37146fa473843b71532084b233131dec8befe790e6f587bcdac74cc107d4"
+}

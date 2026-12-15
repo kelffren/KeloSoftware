@@ -10,7 +10,7 @@ import * as E from './engine.mjs';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
 import { offerCardHTML } from './offer.mjs';
-import { LEVELS, densityStats } from './content.mjs';
+import { LEVELS, LEVEL_GATES, densityStats } from './content.mjs';
 
 /** Insignia de nivel visible en ruta, inicio y lección (orden fundador: clasificar cada lección). */
 export const levelBadgeHTML = level => `<span class="kl-level" aria-label="Nivel ${esc(level || 'A1')}">${esc(level || 'A1')}</span>`;
@@ -300,8 +300,14 @@ export function pathHTML(state, course, now = new Date()) {
       ${complete ? `<button class="kl-btn kl-btn-primary" data-action="start-exam" data-unit="${unit.id}">Examen de la unidad · 16 preguntas</button>` : `<p class="kl-muted">Al cerrar las 4 lecciones se abre el examen de la unidad: 16 preguntas mezcladas.</p>`}
     </section>`;
   }).join('');
+  const gateHTML = LEVEL_GATES.map(g => {
+    const units = course.units.filter(u => u.level === g.level);
+    const open = units.length && units.every(u => E.unitComplete(course, u, state));
+    const parts = g.parts.map(p => `${esc(p.name)} ${p.exercises.length} · ${p.minutes} min`).join(' · ');
+    return `<section class="kl-card kl-gate"><h2>${levelBadgeHTML(g.level)} ${esc(g.name)}</h2><p class="kl-muted">${parts}. ${esc(g.note)}</p>${open ? `<button class="kl-btn kl-btn-primary" data-action="start-gate" data-level="${g.level}">Entrar a la puerta ${g.level}</button>` : `<p class="kl-muted">Se abre al cerrar todas las unidades ${g.level}. Nada se estrena aquí: ya practicaste cada tarea jugando.</p>`}</section>`;
+  }).join('');
   const reaction = reactionFor('lessonStart', E.dayKey(now));
-  return shell('path', state, `<section class="kl-screen">${companionHTML(reaction, { size: 'sm' })}${unitsHTML}</section>`, now);
+  return shell('path', state, `<section class="kl-screen">${companionHTML(reaction, { size: 'sm' })}${unitsHTML}${gateHTML}</section>`, now);
 }
 
 /** Cabecera de lección: salir, progreso y corazones. */
@@ -372,7 +378,7 @@ export function feedbackHTML(result, ex) {
   return `<div class="kl-feedback ${result.ok ? 'is-ok' : 'is-bad'}">
     ${characterHTML('kelito', { size: 84, mood: moodFor(result.combo >= 3 ? 'combo' : result.ok ? 'correct' : 'wrong'), enter: true })}
     ${result.ok ? '<b>¡Correcto!</b>' : `<b>Casi.</b> <span>La respuesta correcta es: <strong class="kl-correct-answer"></strong></span>`}
-    ${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
+    ${ex.why ? `<p class="kl-muted">${esc(ex.why)}</p>` : ''}${result.combo >= 2 ? `<span class="kl-combo">${result.combo} seguidas</span>` : ''}
     <button class="kl-btn ${result.ok ? 'kl-btn-primary' : 'kl-btn-danger'}" data-action="next">Continuar</button>
   </div>`;
 }
@@ -430,12 +436,13 @@ export function resultHTML(state, summary, now = new Date()) {
   const confettiCount = summary.perfect ? 24 : 12;
   const confetti = `<div class="kl-confetti" aria-hidden="true">${Array.from({ length: confettiCount }, (_, i) =>
     `<i style="--x:${(i * 41) % 100};--d:${(i % 8) * 0.14};--r:${(i * 67) % 360};--c:${i % 3}"></i>`).join('')}</div>`;
+  const gateBlock = summary.gate ? `<div class="kl-card kl-gate-result"><h3>Puerta ${esc(summary.gate.level)}: ${summary.gate.ok} de ${summary.gate.total} (${summary.gate.pct}%)</h3>${summary.gate.parts.map(p => `<p>${esc(p.name)}: <b>${p.ok}/${p.total} · ${p.pct}%</b>${p.pct < 60 ? ' · esta parte necesita repaso' : ''}</p>`).join('')}<p>${summary.gate.pass ? '<b>Estás listo para presentarte.</b> El siguiente nivel llega en el Camino; mientras, repasa y sigue hablando cada día.' : 'Casi. Repasa las unidades de abajo y vuelve a intentarlo: pasas con 8 de cada 10 y ninguna parte bajo 6 de cada 10.'}</p>${[...new Set(summary.errors.map(e => e.reviewUnit).filter(Boolean))].map(u => `<button class="kl-btn kl-btn-ghost" data-action="start-lesson" data-lesson="${esc(u)}l1">Repasar ${esc(u.toUpperCase())}</button>`).join(' ')}</div>` : '';
   const body = `<section class="kl-screen kl-result">
     ${confetti}
     <div class="kl-cast-row">${characterHTML('kelito', { size: 150, mood: 'jump', enter: true })}${characterHTML('chispa', { size: 78, mood: 'cheer', enter: true })}<span class="kl-streak-chip"><b>${state.streak}</b>${state.streak === 1 ? 'día de racha' : 'días de racha'}</span></div>
     ${companionHTML(reaction)}
-    <h1>${summary.exam ? (summary.accuracy >= 80 ? '¡Examen aprobado!' : 'Examen terminado: repasa y vuelve') : summary.memory ? '¡89 rondas de memoria!' : summary.practice ? '¡Práctica completada!' : '¡Lección completada!'}</h1>
-    ${starsHTML(summary.accuracy)}
+    <h1>${summary.gate ? (summary.gate.pass ? '¡Puerta aprobada!' : 'Puerta terminada: repasa y vuelve') : summary.exam ? (summary.accuracy >= 80 ? '¡Examen aprobado!' : 'Examen terminado: repasa y vuelve') : summary.memory ? '¡89 rondas de memoria!' : summary.practice ? '¡Práctica completada!' : '¡Lección completada!'}</h1>
+    ${starsHTML(summary.accuracy)}${gateBlock}
     <div class="kl-results">
       <div class="kl-result-card is-xp"><span>XP ganada</span><b class="kl-count" data-count-up="${summary.xp}" data-prefix="+">+${summary.xp}</b></div>
       <div class="kl-result-card is-acc"><span>Precisión</span><b class="kl-count" data-count-up="${summary.accuracy}" data-suffix="%">${summary.accuracy}%</b></div>
