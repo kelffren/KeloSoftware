@@ -1032,3 +1032,13 @@
 .gm-daily-es{margin:6px 0 12px;color:#f0d488;font-weight:700}
 .gm-daily-hear{margin:0 auto}
 .gm-daily-next{margin:12px 0 0;color:#d8cfb8;font-size:13.5px;font-weight:700}
+
+/* mejora 42/50 enganche: álbum de escenas */
+.gm-album{margin:14px 16px;padding:16px;border-radius:18px;background:rgba(196,163,106,.08);border:1px solid rgba(212,175,55,.4)}
+.gm-album-txt{margin:8px 0 12px;color:#f0d488;font-weight:700;text-align:center;line-height:1.45}
+.gm-album-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.gm-album-cell{position:relative;padding:0;border:1px solid rgba(255,255,255,.15);border-radius:12px;overflow:hidden;background:#1c160d;cursor:pointer;aspect-ratio:4/3}
+.gm-album-cell img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1);opacity:.45}
+.gm-album-cell.is-done{border:2px solid #e8c766;box-shadow:0 0 12px rgba(232,199,102,.5)}
+.gm-album-cell.is-done img{filter:none;opacity:1}
+.gm-album-num{position:absolute;left:4px;bottom:4px;padding:1px 7px;border-radius:99px;background:rgba(20,16,10,.82);color:#e8c766;font-size:11px;font-weight:900}
