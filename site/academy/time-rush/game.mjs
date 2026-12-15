@@ -127,7 +127,7 @@ async function boot() {
   wirePortada();
   load();
   const s = saved.prefs || {}; for (const [k, id] of [['voice', 'pVoice'], ['music', 'pMusic'], ['sound', 'pSound'], ['fx', 'pFx']]) if (k in s) $(id).checked = s[k];
-  fx.mountFx($('fx'), $('stage'));
+  fx.mountFx($('fx'), $('stage')); fx.setFaceGuard([$('trHero'), $('trBuddy'), $('trEndBuddy')]); // Guardián de la Cara
   // Kelffren animado en los tres espacios del PR #193: portada, compañero de partida y pantalla final.
   // Portada y final llevan burbuja persistente (sticky): ahí Kelffren saluda
   // con memoria y comenta el resultado con datos reales (Modo Compañero).
@@ -283,12 +283,13 @@ function render() {
 function end(timeUp) {
   if (!g) return; token++; cancelAnimationFrame(raf);
   const played = Math.min(DURATION, performance.now() - g.start), s = finish(g); audio.play('finish');
-  try{window.KeloArbolBus?.celebrar(arbolNuevas,'Time Rush')}catch(e){} // 🌳 un solo aviso por partida
+  // 🌳 Sin toast duplicado al terminar: la tarjeta rlArbol ya dice «+N palabras
+  // nuevas · M encendidas» con el botón Ver mi Árbol; el toast del bus lo tapaba.
   bucle = registrarRonda(bucle, { hits: s.hits, score: s.score });
   try { localStorage.setItem(BUCLE_KEY, JSON.stringify(bucle)); } catch {}
   recordSession(metrics, g.mode, s, played); recordVisit(metrics, visit, g.mode, Date.now(), 'end'); writeJSON(MKEY, metrics);
   const newRecord = s.score > (saved.best || 0);
-  if (newRecord) { saved.best = s.score; $('endKicker').textContent = '¡NUEVO RÉCORD!'; fx.rain(100); } else $('endKicker').textContent = timeUp ? 'Tiempo' : 'Sesión terminada';
+  if (newRecord) { saved.best = s.score; $('endKicker').textContent = '¡NUEVO RÉCORD!'; } // la lluvia va tras mostrar el final: la zona de exclusión necesita el retrato visible else $('endKicker').textContent = timeUp ? 'Tiempo' : 'Sesión terminada';
   persist(); $('best').textContent = saved.best || 0;
   $('endScore').dataset.v = 0; roll($('endScore'), s.score, { ms: 700 });
   $('stats').replaceChildren(...[[s.hits + '/' + s.total, 'aciertos'], [Math.round(s.accuracy * 100) + '%', 'precisión'], [s.recovered, 'errores recuperados'], [s.reviews, 'repasos recordados'], [s.newSeen, 'nuevas vistas'], [s.mastered, 'dominadas hoy']]
@@ -319,6 +320,7 @@ function end(timeUp) {
     + ' Mañana seguimos: tu récord es ' + (saved.best || 0) + '. A romperlo.';
   kelffrenSay(comment, ev.state);
   $('game').hidden = true; $('end').hidden = false; $('app').dataset.state = 'end'; applyPortada(); progressLine();
+  if (newRecord && s.score > 0) fx.rain(100); // celebración alrededor de Kelffren, nunca sobre su cara
   const playedMode = g.mode; g = null; if (layers[playedMode] === mode) mode.end(null, s, saved.best || 0, { timeUp, played });
 }
 function renderCompare(cur) {

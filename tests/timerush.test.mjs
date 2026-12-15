@@ -321,3 +321,22 @@ test('bucle: accesibilidad e intocables', () => {
   assert.ok(html.includes('prueba-45.js') && html.includes('data-inicio="#start"'), '?prueba=45 intacto');
   assert.ok(html.includes('kelo-arbol-bus.js') && html.includes('pvp.mjs'), 'bus y PvP intactos');
 });
+
+import { faceZones, dentroDeZona, xLibre } from '../site/academy/time-rush/fx.mjs';
+test('ciclo9: confeti con zona de exclusión de la cara (Guardián)', () => {
+  const zonas = faceZones([{ left: 129, top: 114, width: 132, height: 176 }, { left: 0, top: 0, width: 0, height: 0 }]);
+  assert.equal(zonas.length, 1, 'retratos ocultos no crean zona');
+  assert.ok(dentroDeZona(195, 150, zonas) && !dentroDeZona(40, 150, zonas));
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 500; i++) { const x = xLibre(rnd, 390, zonas); assert.ok(x <= zonas[0].x0 || x >= zonas[0].x1, 'nace fuera: ' + x); }
+  const fx = readFileSync(new URL('../site/academy/time-rush/fx.mjs', import.meta.url), 'utf8');
+  assert.ok(fx.includes('setFaceGuard') && fx.includes('zonasVivas()'), 'exclusión viva en el loop');
+});
+test('ciclo9: toast sin tapar botones y sin duplicar el aviso del Árbol', () => {
+  const css = readFileSync(new URL('../site/academy/time-rush/rush-loop.css', import.meta.url), 'utf8');
+  assert.match(css, /--kelo-toast-bottom:calc\(92px/, 'carril del toast sobre OTRA RONDA/Terminar');
+  assert.ok(css.includes('.portada-toast{pointer-events:none'), 'toast campana no bloquea');
+  const game = readFileSync(new URL('../site/academy/time-rush/game.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(game, /KeloArbolBus\?\.celebrar/, 'sin toast duplicado al terminar: manda la tarjeta rlArbol');
+  assert.ok(game.includes("setFaceGuard([$('trHero'), $('trBuddy'), $('trEndBuddy')])"));
+});
