@@ -287,7 +287,9 @@ function end(timeUp) {
   $('endScore').dataset.v = 0; roll($('endScore'), s.score, { ms: 700 });
   $('stats').replaceChildren(...[[s.hits + '/' + s.total, 'aciertos'], [Math.round(s.accuracy * 100) + '%', 'precisión'], [s.recovered, 'errores recuperados'], [s.reviews, 'repasos recordados'], [s.newSeen, 'nuevas vistas'], [s.mastered, 'dominadas hoy']]
     .map(([v, l]) => { const li = document.createElement('li'); li.innerHTML = '<b></b>'; li.firstChild.textContent = v; li.append(l); return li; }));
-  $('retained').textContent = `Memoria demostrada: ${s.retainedPerMin} por minuto (recuperadas + repasos + dominadas).`;
+  $('retained').textContent = s.retainedPerMin > 0
+    ? `Memoria demostrada: ${s.retainedPerMin} por minuto (recuperadas + repasos + dominadas).`
+    : 'Cada acierto quedó guardado en tu memoria: lo que falles vuelve hasta que lo recuerdes.';
   renderCompare(g.mode);
   // Kelffren cierra la sesión contigo: récord o precisión ≥60% = victoria
   // (pool victoria: campeón/baile); si no, pool derrota. Y comenta el

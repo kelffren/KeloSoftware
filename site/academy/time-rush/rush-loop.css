@@ -7,3 +7,6 @@
 .rl-proposito span{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:#6B551F}
 .rl-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;
   background:#FFFDF6;border:1px solid #E3CF9E;color:#3A2A10;font-weight:800;font-size:13px}
+/* Fin: otra ronda SIEMPRE visible a un toque (sticky sobre el pliegue) */
+#again{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;
+  box-shadow:0 12px 28px rgba(181,10,34,.35);min-height:64px}
