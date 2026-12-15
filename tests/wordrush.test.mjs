@@ -10,4 +10,7 @@ ok(h.includes('../kelo-audio/words-data.js'),'datos 721 externos intactos');
 // Ciclo 1 propósito
 ok(h.includes('function purposeChips')&&h.includes('Siguiente zona'),'c1 propósito: ganas/zona/siguiente');
 ok(h.includes('Meta: las')&&h.includes('Cada ronda suma 1'),'c1 propósito en mapa y colección');
+ok(h.includes('repaso justo')&&h.includes('S.done.includes(w[0])'),'c2 repaso solo de conquistadas');
+ok(h.includes('id="again0"')&&h.includes('siguiente:'),'c2 otra ronda inmediata con siguiente palabra');
+ok(h.includes('Toca para seguir'),'c2 feedback a un toque');
 console.log('PASS',n,'checks');

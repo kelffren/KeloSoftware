@@ -167,6 +167,7 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .opt.bad{border-color:#E4572E;background:#FDEEE8}
 .opt:disabled{opacity:.95}
 @keyframes squash{35%{transform:scale(1.03,.95)}65%{transform:scale(.99,1.02)}}
+.tapnext{color:#A87B00;font-weight:800;white-space:nowrap}
 .fb{min-height:28px;margin-top:12px;line-height:1.45;color:#5C5644;font-size:16px}.fb b{color:#1D7A4F}
 .tiles{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
 .tile{background:#F1EAD2;color:#161A21;border:0;border-radius:14px;padding:13px 16px;min-height:48px;font-size:18px;font-weight:800;cursor:pointer;transition:transform .18s}
@@ -992,7 +993,8 @@ function startSession(word){
   kfCompanionArm(true); kfWarm(['fallo','timeout','victoria','logro']);
   focus=(word&&W.includes(word))?word:W[nextWord()]; combo=1; hearts=3; score=0; qi=0;
   save();
-  const review=shuffle(W.filter(w=>w!==focus)).slice(0,3);
+  const mine=shuffle(W.filter(w=>w!==focus&&S.done.includes(w[0])));
+  const review=[0,1,2].map(i=>mine[i]||focus); // ciclo 2: repaso justo, cero palabras nunca enseñadas
   queue=[
     {type:'intro', w:focus},
     {type:'listen', w:focus},
@@ -1105,7 +1107,12 @@ function answer(ok,why,x,y,timedOut){
   const c=document.getElementById('combo');
   if(c){ c.textContent='🔥 COMBO ×'+combo; c.classList.toggle('hot',combo>=3); c.style.visibility=combo>1?'visible':'hidden'; }
   qi++;
-  setTimeout(()=>{ if(hearts<=0){ chest(true); } else next(); }, ok?1200:1700);
+  if(fb)fb.innerHTML+=' <span class="tapnext">Toca para seguir ▸</span>';
+  let advDone=false; const adv=()=>{ if(advDone)return; advDone=true;
+    if(hearts<=0){ chest(true); } else next(); };
+  const advT=setTimeout(adv, ok?1200:1700);
+  const card=document.querySelector('.card.fit');
+  if(card)card.addEventListener('pointerdown',()=>{ clearTimeout(advT); adv(); },{once:true});
 }
 function renderRound(r){
   const w=r.w, os=others(w,3); try{window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){}
@@ -1261,7 +1268,11 @@ function chest(early){
     +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+' días</div>'
     +'<div class="scene"><p class="sub">'+comment+'</p><p class="casi">'+casi+'</p><p class="casi">'+farewell+'</p>'
     +wordHead(w)+'<div class="mean">significa <b>'+w[2]+'</b></div></div>'
-    +'<div class="playdock"><div class="chest" id="chest">Toca el cofre</div><div id="prize"></div></div></div>';
+    +'<div class="playdock"><div class="chest" id="chest">Toca el cofre</div><div id="prize"></div>'
+    +'<button class="btn gold" id="again0">▶ Otra ronda · siguiente: '+esc((W[nextWord()]||w)[0].toUpperCase())+'</button>'
+    +'<button class="btn ghost" id="map0">🗺️ Mapa</button></div></div>';
+  document.getElementById('again0').addEventListener('pointerdown',()=>{sfxPop();startSession();},{once:true});
+  document.getElementById('map0').addEventListener('pointerdown',()=>{sfxPop();viewMap();},{once:true});
   document.getElementById('chest').addEventListener('pointerdown',e=>{
     const roll=Math.random();
     let prize;
