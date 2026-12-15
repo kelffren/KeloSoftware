@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo5-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo5-20261215",
+  "base": "2c8e97ac6cd00e07683210897565fb0f6cd3ade9",
+  "summary": "Meta diaria de 3 rondas con puntos de progreso, premio +2 gemas con goalReached, despedida según meta y gramática de racha.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo5-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 6: Árbol visible.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T10:12:31.000Z",
+  "previous": null
+}

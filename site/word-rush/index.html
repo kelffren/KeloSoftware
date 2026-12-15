@@ -421,6 +421,18 @@ streakCheck();
 // arranca en 1,00 (ritmo base) y con paceAt=ahora (sin regresión el primer día).
 if(typeof S.pace!=='number'||!(S.pace>=0.7&&S.pace<=1.6))S.pace=1;
 if(typeof S.paceAt!=='number'||!S.paceAt)S.paceAt=Date.now();
+// Ciclo 5: misión del día persistente (campo nuevo S.daily, aditivo).
+const DAILY_GOAL=3;
+function dailyToday(){ const today=new Date().toDateString();
+  if(!S.daily||typeof S.daily!=='object'||S.daily.d!==today)
+    S.daily={d:today,rounds:0,goalDone:false};
+  S.daily.rounds=safeInt(S.daily.rounds,0); return S.daily; }
+dailyToday();
+function dailyDots(){ const d=dailyToday();
+  return '●'.repeat(Math.min(d.rounds,DAILY_GOAL))+'○'.repeat(Math.max(0,DAILY_GOAL-d.rounds)); }
+function dailyChip(){ const d=dailyToday();
+  return d.goalDone?'<span>✅ Meta de hoy cumplida · vuelve mañana por tu racha</span>'
+    :'<span>🎯 Meta de hoy: '+DAILY_GOAL+' rondas '+dailyDots()+' ('+d.rounds+'/'+DAILY_GOAL+')</span>'; }
 const app=document.getElementById('app');
 function save(){
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); storageOK=true; }catch(e){ storageOK=false; }
@@ -429,7 +441,7 @@ function save(){
   hud();
 }
 function hud(){
-  document.getElementById('streak').textContent='🔥 '+S.streak+' días';
+  document.getElementById('streak').textContent='🔥 '+S.streak+(S.streak===1?' día':' días');
   const got=DECK_OK?S.done.length:W.filter(w=>S.done.includes(w[0])).length;
   document.getElementById('xpfill').style.width=Math.max(2,got/NW*100)+'%';
   document.getElementById('xplabel').textContent=DECK_OK?(S.done.length+' / 721 palabras · ⭐ '+S.xp+' XP · 💎 '+S.gems):('⚠️ Mazo reducido: '+got+' / '+NW+' palabras · ⭐ '+S.xp+' XP');
@@ -875,7 +887,7 @@ function logroChip(){ const L=nextLogro();
 function purposeChips(w){ const st=zoneStats(w[3]), nz=nextZoneAfter(w[3]);
   return '<div class="purpose"><span>🏆 Ganas: «'+esc(w[0].toUpperCase())+'» tuya + cofre</span>'
     +'<span>'+esc(w[3])+' '+st.dn+'/'+st.tot+'</span>'
-    +(nz?'<span>➡️ Siguiente zona: '+esc(nz)+'</span>':'<span>👑 Última zona</span>')+logroChip()+'</div>'; }
+    +(nz?'<span>➡️ Siguiente zona: '+esc(nz)+'</span>':'<span>👑 Última zona</span>')+logroChip()+dailyChip()+'</div>'; }
 
 // ---- Sesión: palabra foco + rondas rápidas mezcladas ----
 let focus=null, queue=[], qi=0, combo=1, hearts=3, score=0, timer=null, timeLeft=0, bossHP=0, locked=false, ses=null;
@@ -1268,6 +1280,9 @@ function chest(early){
     const today=new Date().toDateString();
     streakCheck(); // si la última sesión no fue hoy ni ayer, la racha vuelve a 0 antes de sumar
     if(S.last!==today){ S.streak++; S.last=today; setTimeout(sfxStreakDay,450); }
+    const dd=dailyToday(); dd.rounds++;
+    if(dd.rounds>=DAILY_GOAL&&!dd.goalDone){ dd.goalDone=true; S.gems+=2;
+      setTimeout(()=>{ sfxGoal(); burst(innerWidth/2,innerHeight*0.3,60,true); },900); }
   }
   save();
   const left=W.filter(x=>x[3]===w[3]&&!S.done.includes(x[0])).length;
@@ -1281,10 +1296,13 @@ function chest(early){
   const comment=kfResultComment({ok:ses?ses.ok:0,bad:ses?ses.bad:0,best:ses?ses.best:0,
     earlyBad:ses?ses.earlyBad:0,lateRun:ses?ses.lateRun:0,early:!!early}); // comentario con lo que pasó DE VERDAD
   const nz=ZONES.map(z=>z[1]).find(z=>W.some(x=>x[3]===z&&!S.done.includes(x[0])));
-  const farewell='Mañana seguimos'+(nz?' con '+nz:'')+'. Yo te espero aquí.';
+  const dd2=dailyToday();
+  const farewell=early?'Repásala y la conquistamos en la siguiente.'
+    : dd2.goalDone?'✅ Meta de hoy cumplida (+💎2). Mañana seguimos'+(nz?' con '+nz:'')+' y tu racha crece.'
+    : 'Meta de hoy: '+dd2.rounds+'/'+DAILY_GOAL+' rondas '+dailyDots()+' — '+(DAILY_GOAL-dd2.rounds===1?'una más y la cierras.':'te faltan '+(DAILY_GOAL-dd2.rounds)+'.');
   app.innerHTML='<div class="card fit intro"><div class="kicker">RESULTADO</div>'
     +'<div class="bigscore">'+score+'</div>'
-    +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+' días</div>'
+    +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+(S.streak===1?' día':' días')+'</div>'
     +'<div class="scene"><p class="sub">'+comment+'</p><p class="casi">'+casi+'</p><p class="casi">'+farewell+'</p>'
     +wordHead(w)+'<div class="mean">significa <b>'+w[2]+'</b></div></div>'
     +'<div class="playdock"><div class="chest" id="chest">Toca el cofre</div><div id="prize"></div>'

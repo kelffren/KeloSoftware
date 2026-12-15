@@ -19,4 +19,7 @@ ok(h.includes('COMBO ×')&&h.includes('comboPop'),'c3 milestone combo visual');
 ok(h.includes('const LOGROS')&&h.includes('Próximo logro'),'c4 escalera de logros');
 ok(!h.includes('Una ronda más y casi'),'c4 fuera el casi-logro falso');
 ok(h.includes('Logro desbloqueado'),'c4 desbloqueo celebrado en resultado');
+ok(h.includes('S.daily')&&h.includes('DAILY_GOAL=3'),'c5 misión día persistente aditiva');
+ok(h.includes('Meta de hoy cumplida')&&h.includes('sfxGoal'),'c5 meta con premio y sonido');
+ok(h.includes("S.streak===1?' día'"),'c5 racha gramática 1 día');
 console.log('PASS',n,'checks');
