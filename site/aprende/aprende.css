@@ -371,3 +371,9 @@ html.letra-xl{font-size:118%}
 .frase.aprendida .num::after{content:' ✓'}
 .btn.ya-la-se[aria-pressed='true']{font-weight:800}
 @media (prefers-reduced-motion:reduce){.frase.aprendida{transition:none}}
+
+/* Pasada de diseno 15 (2026-12-15): modo practica, traduccion oculta. */
+.btn.modo-practica{display:block;margin:0 0 12px}
+body.practica .frase .es{filter:blur(6px);opacity:.55;cursor:pointer}
+body.practica .frase.revelada .es{filter:none;opacity:1}
+@media (prefers-reduced-motion:reduce){body.practica .frase .es{transition:none}}

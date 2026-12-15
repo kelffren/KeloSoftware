@@ -379,4 +379,28 @@
     });
     pintaContador();
   }
+
+  /* Pasada de diseno 15 (2026-12-15): modo practica, oculta la traduccion
+     y se revela tocando la tarjeta; recuerdo activo tipo Babbel/BBC. */
+  var tarjetasP = document.querySelectorAll('.frase');
+  if (tarjetasP.length) {
+    var bp = document.createElement('button');
+    bp.type = 'button'; bp.className = 'btn modo-practica';
+    bp.textContent = 'Modo práctica: ocultar traducciones';
+    bp.setAttribute('aria-pressed', 'false');
+    tarjetasP[0].parentNode.insertBefore(bp, tarjetasP[0]);
+    bp.addEventListener('click', function () {
+      var on = document.body.classList.toggle('practica');
+      bp.setAttribute('aria-pressed', on ? 'true' : 'false');
+      bp.textContent = on ? 'Ver todas las traducciones'
+                          : 'Modo práctica: ocultar traducciones';
+      tarjetasP.forEach(function (c) { c.classList.remove('revelada'); });
+    });
+    tarjetasP.forEach(function (c) {
+      c.addEventListener('click', function (ev) {
+        if (document.body.classList.contains('practica') &&
+            !ev.target.closest('button')) c.classList.toggle('revelada');
+      });
+    });
+  }
 })();
