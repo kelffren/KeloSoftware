@@ -436,3 +436,11 @@ test('Repaso sin vencidos en el mapa también lo dice (ciclo 46 bucle curso)', a
   assert.ok(ui.includes('Repaso sin vencidos en el mapa también lo dice'), 'marcador ciclo 46');
   assert.ok(!ui.includes("scrollToId(due?'gme-repaso':'gme-ruta')"), 'fuera el toque Repaso mudo en el mapa');
 });
+
+test('doble toque en Grabar mi voz no abre dos micrófonos (ciclo 47 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('doble toque en Grabar no abre dos micrófonos'), 'marcador ciclo 47');
+  assert.ok(player.includes('if (starting) return; starting = true;'), 'guarda de arranque mientras pide permiso');
+  assert.ok((player.match(/starting = false/g) || []).length >= 3, 'la guarda se libera al grabar y en ambos fallos');
+});

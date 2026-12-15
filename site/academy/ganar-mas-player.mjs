@@ -674,7 +674,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     const result = el('div', undefined, 'gm30-voice-result'); result.hidden = true;
     const go = cta(isReview ? 'Terminar el repaso' : rescue ? 'Volver al examen' : 'Practicar con ayuda', () => isReview ? completeDay(true) : rescue ? stepExam() : stepGap());
     go.disabled = true; go.classList.add('is-off');
-    let recording = false, chunks = [], startedAt = 0, transcript = null;
+    let recording = false, starting = false, chunks = [], startedAt = 0, transcript = null; /* ciclo 47: doble toque en Grabar no abre dos micrófonos */
     /* Medición EN VIVO de la voz (v2): un AnalyserNode escucha el micrófono MIENTRAS graba y guarda el RMS
      * cada 100 ms. Es la única medición fiable en iPhone: Safari no expone reconocimiento de voz a la web y
      * decodeAudioData suele fallar con el blob que graba su MediaRecorder — la v1, al fallar, puntuaba con
@@ -769,6 +769,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     }
     recBtn.onclick = async () => {
       if (recording) { try { recorder?.stop(); } catch {} try { recog?.stop(); } catch {} return; }
+      if (starting) return; starting = true; // ciclo 47: mientras pide permiso, el segundo toque no abre otro stream huérfano
       transcript = null; chunks = [];
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -788,7 +789,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           rescueBtn.classList.add('gm30-mic-rescue');
           status.after(rescueBtn);
         }
-        return;
+        starting = false; return;
       }
       try {
         recorder = new MediaRecorder(stream);
@@ -825,7 +826,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           rescueBtn.classList.add('gm30-mic-rescue');
           status.after(rescueBtn);
         }
-        return;
+        starting = false; return;
       }
       const SR = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
       if (SR) {
@@ -836,7 +837,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           recog.start();
         } catch { recog = null; }
       }
-      recording = true; startedAt = Date.now();
+      recording = true; starting = false; startedAt = Date.now();
       startLiveMeter(stream);
       status.classList.remove('error');
       recBtn.classList.add('recording'); stage.classList.add('is-recording'); setSpeaker('tu'); narrator.cancel();
