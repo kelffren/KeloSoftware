@@ -931,3 +931,11 @@ test('mejora 47/50: Kelffren mira hacia tu toque y parpadea (enganche)', async (
   assert.ok(player.includes('--kf-look'), '--kf-look');
   assert.ok(css.includes('.gm-kf--blink .gm-kf-lid{'), '.gm-kf--blink .gm-kf-lid{');
 });
+
+test('mejora 48/50: zoom suave hacia el personaje que habla (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 48/50 enganche'), 'mejora 48/50 enganche');
+  assert.ok(css.includes('.gm-stage[data-speaker="otro"] .gm-fig--char{transform:scale(1.16)'), 'zoom al que habla');
+});
