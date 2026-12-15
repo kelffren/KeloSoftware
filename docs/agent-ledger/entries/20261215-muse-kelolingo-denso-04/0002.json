@@ -1,0 +1,45 @@
+{
+  "task": "20261215-muse-kelolingo-denso-04",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-denso-04-unidad10-voz",
+  "base": "1523622240b72849f89edfbbe6d451ece1c20200",
+  "summary": "Ciclo 4 del bucle A1-C1: Unidad 10 A1 tus datos y tu día (4 lecciones, nivel visible, explicación niño-8, jefe-trampa thirteen/thirty -> despacio y deletrear), A1 completo con 10 unidades, densidad 315 palabras/120 frases/40 lecciones/440 ejercicios, examen de unidad 16 preguntas también en u10, voz clonada u8l1-u8l4 y u9l1,u9l2,u9l4 recogida (35 en la app); u9l3 salió cortada (4s) y se reencoló con u10 en kelo-fabrica. Tests 40/40.",
+  "paths": [
+    "site/lingo/assets/voz/u8l1.mp3",
+    "site/lingo/assets/voz/u8l2.mp3",
+    "site/lingo/assets/voz/u8l3.mp3",
+    "site/lingo/assets/voz/u8l4.mp3",
+    "site/lingo/assets/voz/u9l1.mp3",
+    "site/lingo/assets/voz/u9l2.mp3",
+    "site/lingo/assets/voz/u9l4.mp3",
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-denso-04/"
+  ],
+  "changes": [
+    "site/lingo/content.mjs: Unidad 10 A1 (cierre A1)",
+    "site/lingo/assets/voz/u8l1-u8l4,u9l1,u9l2,u9l4.mp3 (7 audios)",
+    "site/lingo/index.html: denso4",
+    "tests 40/40"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "40/40 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-denso-03"
+  ],
+  "next": "Ciclo 5: puerta A1 simulado Cambridge + auditoría de cobertura + recoger voz u9l3/u10; después A2 u1",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T14:08:06.000Z",
+  "previous": "b8913eeff4158ca9731031a9481b0a6a91c2ae42615c0911bb60c3d10804c1f5"
+}

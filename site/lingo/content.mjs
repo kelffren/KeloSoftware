@@ -214,6 +214,29 @@ export const CURRICULUM = [
       [['because', 'porque', 'bi-KÓS'], ['favorite', 'favorito', 'FÉI-vo-rit'], ['pretty', 'bonito / lindo', 'PRÍ-ti'], ['fun', 'divertido', 'FAN'], ['easy', 'fácil', 'Í-si'], ['hard', 'difícil', 'JARD'], ['same', 'igual', 'SÉIM'], ['different', 'diferente', 'DÍ-fe-rent']],
       [['I like it because it is pretty', 'Me gusta porque es bonito', 'ai LÁIK it bi-KÓS it is PRÍ-ti'], ['My favorite food is chicken', 'Mi comida favorita es el pollo', 'mai FÉI-vo-rit FUD is CHÍ-ken'], ['This game is fun and easy', 'Este juego es divertido y fácil', 'dis GUÉIM is FAN and Í-si']]),
   ], 'A1'),
+  // Unidad 10 · cierre A1, preparación invisible: SELECT/ASSIST = leer un
+  // formulario; LISTEN = dato exacto (edad, teléfono); FILL/ORDER = tus datos
+  // en orden; TRANSLATE_WRITE = escribir tu correo; SPEAK = tu día en frases.
+  // Jefe-trampa (u10l4): thirteen/thirty y fifteen/fifty suenan casi igual ->
+  // pedir que lo repitan despacio y deletrear tu nombre letra a letra.
+  U('u10', 'Unidad 10 · Tus datos y tu día', 'Di tu edad, tu teléfono y tu día completo sin ayuda', [
+    L('u10l1', 'Tu edad y tu teléfono', 'Llenando tu primer papel en la clínica',
+      'Te preguntan tu edad y tu teléfono en todos lados. Di tu edad con «I am» y el número, y tu teléfono despacio, número a número.',
+      [['how old are you', '¿cuántos años tienes?', 'jau ÓULD ar yu'], ['years old', 'años de edad', 'YÍARS ÓULD'], ['phone', 'teléfono', 'FÓUN'], ['number', 'número', 'NÁM-ber'], ['cell phone', 'celular', 'SEL FÓUN'], ['call', 'llamar / llamada', 'KOL'], ['birthday', 'cumpleaños', 'BÉRT-dei'], ['age', 'edad', 'ÉICH']],
+      [['How old are you?', '¿Cuántos años tienes?', 'jau ÓULD ar yu'], ['I am thirty years old', 'Tengo treinta años', 'ai am ZÉR-ti YÍARS ÓULD'], ['What is your phone number?', '¿Cuál es tu número de teléfono?', 'juat is yor FÓUN NÁM-ber']]),
+    L('u10l2', 'Tu dirección y tu correo', 'Escribiendo tus datos sin equivocarte',
+      'Tu dirección y tu correo van en cada papel importante. Aprende a decirlos y a escribirlos igualitos, sin cambiar ni una letra.',
+      [['address', 'dirección', 'Á-dres'], ['email', 'correo electrónico', 'Í-meil'], ['zip code', 'código postal', 'SIP KÓUD'], ['city', 'ciudad', 'SÍ-ti'], ['state', 'estado', 'STÉIT'], ['form', 'formulario / papel', 'FORM'], ['sign', 'firmar / firma', 'SÁIN'], ['date', 'fecha', 'DÉIT']],
+      [['What is your address?', '¿Cuál es tu dirección?', 'juat is yor Á-dres'], ['My email is carlos at gmail dot com', 'Mi correo es carlos arroba gmail punto com', 'mai Í-meil is KÁR-los at YÍ-meil dat KAM'], ['Please write your name here', 'Por favor escribe tu nombre aquí', 'PLIS RÁIT yor NÉIM JÍAR']]),
+    L('u10l3', 'Tu día, hora a hora', 'Contando tu día completo a un amigo',
+      'Tu día es una historia cortita: te levantas, desayunas, trabajas y vuelves a casa. Cuéntala en orden y ya hablas de tu vida.',
+      [['breakfast', 'desayuno', 'BRÉK-fast'], ['start', 'empezar', 'START'], ['finish', 'terminar', 'FÍ-nish'], ['home', 'casa / hogar', 'JÓUM'], ['read', 'leer', 'RID'], ['write', 'escribir', 'RÁIT'], ['watch', 'mirar / ver', 'UACH'], ['walk', 'caminar', 'UOK']],
+      [['I eat breakfast at home', 'Desayuno en casa', 'ai IT BRÉK-fast at JÓUM'], ['I go to work by train', 'Voy al trabajo en tren', 'ai GÓU tu UORK bai TRÉIN'], ['I come home at night', 'Vuelvo a casa en la noche', 'ai KAM JÓUM at NÁIT']]),
+    L('u10l4', 'Despacio y letra a letra', 'Tu nombre por teléfono, sin errores',
+      '«Thirteen» y «thirty» suenan casi igual y te cambian el número. Pide «slowly, please», deletrea tu nombre y nadie se equivoca.',
+      [['spell', 'deletrear', 'SPEL'], ['letter', 'letra', 'LÉ-ter'], ['slowly', 'despacio', 'SLÓU-li'], ['repeat', 'repetir', 'ri-PÍT'], ['thirteen', 'trece', 'zer-TÍN'], ['thirty', 'treinta', 'ZÉR-ti'], ['fifteen', 'quince', 'fif-TÍN'], ['fifty', 'cincuenta', 'FÍF-ti']],
+      [['Can you spell your name?', '¿Puedes deletrear tu nombre?', 'kan yu SPEL yor NÉIM'], ['Slowly, please', 'Despacio, por favor', 'SLÓU-li, PLIS'], ['Is it thirteen or thirty?', '¿Es trece o treinta?', 'is it zer-TÍN or ZÉR-ti']]),
+  ], 'A1'),
 ];
 
 
