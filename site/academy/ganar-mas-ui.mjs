@@ -324,13 +324,15 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
     const inName=el('input',undefined,'gm-input');inName.type='text';inName.placeholder='Tu nombre (ej.: María)';inName.value=cur2?.name||'';inName.setAttribute('aria-label','Tu nombre');
     const inCountry=el('input',undefined,'gm-input');inCountry.type='text';inCountry.placeholder='Tu país, en inglés (ej.: Mexico)';inCountry.value=cur2?.country||'';inCountry.setAttribute('aria-label','Tu país en inglés');
     const inCountryEs=el('input',undefined,'gm-input');inCountryEs.type='text';inCountryEs.placeholder='Tu país, en español (ej.: México)';inCountryEs.value=cur2?.countryEs||'';inCountryEs.setAttribute('aria-label','Tu país en español');
+    const profNote=el('p','','ac-sub');profNote.setAttribute('role','status');profNote.hidden=true; /* ciclo 30: guardar nunca en silencio */
     const save=btn(undefined,()=>{
       const name=inName.value.trim(),country=inCountry.value.trim(),countryEs=inCountryEs.value.trim();
-      if(!name){inName.focus();return}
-      const p2=readPlan(storage);writePlan(storage,{...p2,profile:{name,country:country||'the Dominican Republic',countryEs:countryEs||'República Dominicana'}});
+      if(!name){profNote.hidden=false;profNote.textContent='Escribe tu nombre para guardar: tus frases dirán tu nombre, no el de un personaje.';inName.focus();return}
+      if(!country||!countryEs){profNote.hidden=false;profNote.textContent='Escribe tu país en inglés y en español: no te pondremos un país que no es el tuyo.';(country?inCountryEs:inCountry).focus();return}
+      const p2=readPlan(storage);writePlan(storage,{...p2,profile:{name,country,countryEs}});
       paintProfile();
     },'gm-ghost');save.append(icon('done',16),el('span',cur2?.name?'Actualizar mis datos':'Guardar y hacerla mía'));
-    form.append(inName,inCountry,inCountryEs,save);prof.append(form);
+    form.append(inName,inCountry,inCountryEs,save,profNote);prof.append(form);
   };
   paintProfile();page.append(prof);
 

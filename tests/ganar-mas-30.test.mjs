@@ -306,3 +306,11 @@ test('repaso pendiente a un toque desde el gancho (ciclo 29 bucle curso)', async
   assert.ok(player.includes('onReview(due[0].day)'), 'abre el primer repaso vencido');
   assert.equal((app.match(/onReview:\(n\)=>openGanarMasDay\(n,'review'\)/g) || []).length, 2, 'cableado en los dos montajes del reproductor');
 });
+
+test('perfil: guardar nunca en silencio ni con país ajeno (ciclo 30 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('Escribe tu nombre para guardar'), 'sin nombre avisa, no solo focus');
+  assert.ok(ui.includes('no te pondremos un país que no es el tuyo'), 'sin país avisa');
+  assert.ok(!ui.includes("country:country||'the Dominican Republic'"), 'fuera el país por defecto ajeno');
+});
