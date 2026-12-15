@@ -121,6 +121,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* mejora 11/50 enganche: combo de aciertos seguidos con multiplicador XP visible (solo pantalla, no toca progreso guardado) */
   const comboChip = el('div', '', 'gm-combo'); comboChip.hidden = true; comboChip.setAttribute('aria-live', 'polite');
   root.append(head, stepsBar, liveBar, comboChip);
+  /* mejora 49/50 enganche: vibración corta al acertar y al completar, donde el teléfono lo permita;
+   * el pulso dorado se ve igual en teléfonos sin vibración (nada se promete que no exista) */
+  const buzzChip = el('div', '✦ Pulso de acierto', 'gm-buzz'); buzzChip.hidden = true;
+  buzzChip.setAttribute('aria-hidden', 'true'); root.append(buzzChip);
+  function pulseFx(kind) { buzz(kind === 'completa' ? [20, 50, 20] : 18);
+    buzzChip.textContent = kind === 'completa' ? '✦✦ Episodio ganado' : '✦ Pulso de acierto';
+    buzzChip.hidden = false; buzzChip.classList.remove('gm-buzz-pop'); void buzzChip.offsetWidth;
+    buzzChip.classList.add('gm-buzz-pop'); later(() => { buzzChip.hidden = true; }, 950); }
   /* ——— ESCENARIO ENVOLVENTE (orden del fundador: «¿y dónde está lo cinematográfico?») ———
    * Un solo escenario persistente para todo el episodio: la localización del día a pantalla
    * completa dentro del reproductor, barras de cine, Kelffren VIVO en su ventana de mentor
@@ -275,6 +283,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     react(kind === 'acierto' ? 'celebra' : 'piensa');
     reactFx(kind);
     if (kind === 'acierto') sparkleBurst();
+    if (kind === 'acierto') pulseFx('acierto'); // mejora 49/50: se siente en la mano y se ve
     narrator.explain([['es', tipFor(kind, tipSeed++)]]);
   }
   function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
@@ -1465,6 +1474,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       card.append(mini);
     }
     react('celebra'); reactFx('completa'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
+    pulseFx('completa'); // mejora 49/50: pulso doble al completar el episodio
     /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */
     /* mejora 32/50 enganche: el problema de la siguiente escena, justo antes de «Seguir ahora» */
     if (!isReview && d.n < 30 && onNext) {

@@ -1092,3 +1092,11 @@
 .gm-stage[data-speaker="tu"] .gm-stage-bg{transform:scale(1.16) translateX(-16px);transform-origin:78% 60%}
 .gm-stage[data-speaker="kelffren"] .gm-kf{box-shadow:inset 0 0 0 3px rgba(232,199,102,.85),0 0 24px rgba(232,199,102,.45)}
 @media (prefers-reduced-motion: reduce){.gm-fig{transition:none}}
+
+
+/* mejora 49/50 enganche: pulso de acierto visible + vibración donde el teléfono la permita */
+.gm-buzz{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;padding:9px 18px;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766);color:#241d10;font-weight:900;font-size:14px;box-shadow:0 10px 30px rgba(232,199,102,.45);pointer-events:none}
+.gm-buzz[hidden]{display:none}
+.gm-buzz-pop{animation:gm-buzz-pop .5s cubic-bezier(.22,1,.36,1)}
+@keyframes gm-buzz-pop{0%{transform:translateX(-50%) scale(.7);opacity:0}45%{transform:translateX(-50%) scale(1.12);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.gm-buzz-pop{animation:none}}
