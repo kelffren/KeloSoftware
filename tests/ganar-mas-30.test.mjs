@@ -778,3 +778,12 @@ test('mejora 30/50: nivel y título que sube con insignia (enganche)', async () 
   assert.ok(player.includes('Vecino del Bronx'), 'Vecino del Bronx');
   assert.ok(css.includes('.gm-level{'), '.gm-level{');
 });
+
+test('mejora 31/50: deuda abierta: mañana se oye 2 segundos y se corta (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 31/50 enganche'), 'mejora 31/50 enganche');
+  assert.ok(player.includes('Escucha 2 segundos de mañana'), 'Escucha 2 segundos de mañana');
+  assert.ok(css.includes('.gm-debt{'), '.gm-debt{');
+});
