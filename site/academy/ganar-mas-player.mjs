@@ -64,7 +64,7 @@ export async function speakPhrase(text, rate = 1) {
   return ttsSpeak(text, rate);
 }
 
-export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone, onNext }) {
+export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone, onNext, onReview }) {
   const rawD = typeof day === 'number' ? DAYS[day - 1] : day;
   const plan = readPlan(storage);
   const d = personalizeDay(rawD, plan.profile);
@@ -332,7 +332,8 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       card.append(panel);
     }
     const due = dueCards(plan, d.n);
-    if (!isReview && due.length) card.append(el('p', 'Antes de seguir: tienes ' + due.length + ' repaso(s) pendiente(s). Tu memoria manda: hazlos desde la ruta cuando termines hoy.', 'gm30-note'));
+    if (!isReview && due.length) { card.append(el('p', 'Antes de seguir: tienes ' + due.length + ' repaso(s) pendiente(s). Tu memoria manda: un repaso corto ahora y la frase se queda.', 'gm30-note'));
+      if (onReview) card.append(cta('Hacer primero mi repaso de hoy (' + due.length + ') · Día ' + due[0].day, () => { dispose(); onReview(due[0].day); })); } // ciclo 29: el repaso pendiente, a un toque desde el gancho
     const resumeStep = isReview ? 0 : readResume();
     const startBtn = cta(isReview ? 'Repasar las piezas' : resumeStep ? 'Empezar desde el principio' : '▶  Empezar el episodio', () => { examQi = 0; narrator.unlock(); startAmbience(); react('saluda'); buzz(12); isReview ? stepReviewPieces() : stepListen(); });
     startBtn.classList.add('gm-start-ep');
