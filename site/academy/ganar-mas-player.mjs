@@ -1294,6 +1294,17 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         el('p', 'Esa es la primera frase de mañana («' + next.title + '»). Una lección más y es tuya.', 'gm-unlock-txt'));
       card.append(un);
     }
+    /* mejora 28/50 enganche: resumen de poder — «hoy ya puedes decir» con check animado por frase */
+    {
+      const power = el('div', undefined, 'gm-power');
+      power.append(el('p', '💪 Hoy ya puedes decir', 'gm-power-title'));
+      d.phrases.forEach(([en], i) => {
+        const row = el('p', undefined, 'gm-power-row'); row.style.animationDelay = (i * 0.22) + 's';
+        row.append(el('span', '✓', 'gm-power-check'), el('span', en));
+        power.append(row);
+      });
+      card.append(power);
+    }
     /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
      * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
     if (!isReview) {
