@@ -340,3 +340,26 @@ test('ciclo9: toast sin tapar botones y sin duplicar el aviso del Árbol', () =>
   assert.doesNotMatch(game, /KeloArbolBus\?\.celebrar/, 'sin toast duplicado al terminar: manda la tarjeta rlArbol');
   assert.ok(game.includes("setFaceGuard([$('trHero'), $('trBuddy'), $('trEndBuddy')])"));
 });
+
+import { cruzadoHoy } from '../site/academy/time-rush/rush-loop.mjs';
+test('ciclo10: portada refleja progreso cruzado del bus', () => {
+  const p = proposito({ best: 0, mastered: 0, total: 139, rondas: 0, encendidas: 1 });
+  assert.match(p.titulo, /1 palabra encendida/); assert.doesNotMatch(p.titulo, /primera ronda/);
+  assert.match(proposito({ best: 900, mastered: 2, total: 139, rondas: 3, encendidas: 15 }).detalle, /15 encendidas/);
+  const game = readFileSync(new URL('../site/academy/time-rush/game.mjs', import.meta.url), 'utf8');
+  assert.ok(game.includes('KeloArbolBus?.estado') && game.includes('kelo-arbol:cambio'), 'lee el bus por su API y en vivo');
+  assert.match(game, /Math\.max\(mastered, Math\.min\(enc, corpus\.length\)\)/, 'el X de 139 nunca es 0 con el Árbol encendido');
+});
+test('ciclo10: misión del día cuenta lo cruzado de hoy', () => {
+  let s = estadoVacio();
+  s.bus = { fechaBase: '2026-12-14', baseEnc: 0, basePts: 0, ultEnc: 0, ultPts: 0, ultFecha: '2026-12-14' };
+  const cz = cruzadoHoy(s, { descubiertas: 2, puntosTotales: 40 }, '2026-12-15'); // BE+HELLO en Word hoy
+  assert.equal(cz.encendidasHoy, 2); assert.equal(cz.puntosHoy, 40);
+  const m = misionDelDia(cz.estado, '2026-12-15', cz);
+  assert.ok(m.progreso >= 1 && /🌳\+2 encendidas hoy/.test(m.texto), m.texto);
+  const cz2 = cruzadoHoy(cz.estado, { descubiertas: 2, puntosTotales: 40 }, '2026-12-16');
+  assert.equal(cz2.encendidasHoy, 0, 'mañana la base se reinicia sin inventar');
+  const nuevo = cruzadoHoy(estadoVacio(), { descubiertas: 5, puntosTotales: 90 }, '2026-12-15');
+  assert.equal(nuevo.encendidasHoy, 0, 'primera vez: no se inventa pasado');
+  assert.equal(nuevo.encendidas, 5);
+});
