@@ -746,3 +746,12 @@
 .gm-livebar-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766);transition:width .7s var(--ease,ease)}
 .gm-livebar-label{position:relative;display:flex;align-items:center;justify-content:center;height:100%;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#f5f5f7;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 @media (prefers-reduced-motion:reduce){.gm-livebar-fill{transition:none}}
+
+/* mejora 5/50 enganche: primera victoria en el gancho */
+.gm-first-win{border-color:rgba(212,175,55,.55)}
+.gm-first-win-opt{display:block;width:100%;text-align:left;margin-top:8px;padding:14px 16px;border-radius:16px;border:1px solid var(--ac-line,rgba(255,255,255,.18));background:rgba(255,255,255,.06);color:#f5f5f7;font-size:16.5px;font-weight:650;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.gm-first-win-opt:active{transform:scale(.98)}
+.gm-first-win-opt.is-win{background:linear-gradient(120deg,#b8912f,#e8c766);color:#1a1405;border-color:#e8c766;animation:gm30-block-in .45s var(--ease,ease) both}
+.gm-first-win-opt.is-miss{opacity:.45}
+.gm-first-win-fb{min-height:22px;font-weight:700;color:#e8c766}
+@media (prefers-reduced-motion:reduce){.gm-first-win-opt.is-win{animation:none}}
