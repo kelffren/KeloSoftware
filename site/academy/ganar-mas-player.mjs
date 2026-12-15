@@ -1284,6 +1284,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       }
       card.append(best);
     }
+    /* mejora 27/50 enganche: «una más y desbloqueas…» — el premio siguiente visible y tapado a medias */
+    if (!isReview && d.n < 30) {
+      const w = next.phrases[0][0].split(/\s+/);
+      const masked = w.slice(0, 2).join(' ') + ' ' + w.slice(2).map(x => '•'.repeat(Math.min(x.length, 6))).join(' ');
+      const un = el('div', undefined, 'gm-unlock');
+      un.append(el('p', '🔓 Una más y desbloqueas…', 'gm-unlock-title'),
+        el('strong', '«' + masked + '»', 'gm-unlock-phrase'),
+        el('p', 'Esa es la primera frase de mañana («' + next.title + '»). Una lección más y es tuya.', 'gm-unlock-txt'));
+      card.append(un);
+    }
     /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
      * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
     if (!isReview) {
