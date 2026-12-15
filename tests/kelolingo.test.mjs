@@ -327,4 +327,49 @@ t('liga: cierre de semana asciende, desciende o mantiene y se celebra', () => {
   assert.ok(R.leaguesHTML(s, nextMon).includes('cierra el domingo'));
 });
 
+t('pasada completa de alumno: 24 lecciones, corazones a cero, repaso, tienda, cofre, onboarding', () => {
+  const now = D('2026-12-15T10:00:00');
+  const s = E.freshState(now);
+  assert.ok(E.needsOnboarding(s));
+  E.completeOnboarding(s, { goalMin: 10, skipUnits: 0, course: COURSE, now });
+  for (const unit of COURSE.units) for (const lesson of unit.lessons) {
+    assert.ok(E.canStartLesson(s), `sin corazones en ${lesson.id}`);
+    for (const ex of lesson.exercises) {
+      let given;
+      if (ex.options) given = ex.options.findIndex(o => o.correct);
+      else if (ex.type === 'TRUE_FALSE') given = ex.answer;
+      else if (ex.type === 'ORDER') given = ex.answer.replace(/[?.!,]/g, '').split(' ').map(w => ex.tokens.indexOf(w));
+      else if (ex.type === 'MATCH') given = ex.pairs.map(p => p.es);
+      else if (ex.type === 'SPEAK') given = true;
+      else given = ex.answer;
+      assert.ok(checkAnswer(ex, given), `no resoluble ${ex.id}`);
+      assert.ok(R.exerciseHTML(ex, {}).length > 80, `render vacío ${ex.id}`);
+      E.recordAnswer(s, { ...ex, lessonId: lesson.id }, true, { now });
+    }
+    E.completeLesson(s, lesson, { perfect: true, now });
+    if (E.unitComplete(COURSE, unit, s)) {
+      assert.ok(E.claimChest(s, unit.id).ok, `cofre ${unit.id}`);
+      assert.ok(!E.claimChest(s, unit.id).ok, 'cofre reclamable dos veces');
+    }
+  }
+  assert.equal(E.courseSummary(COURSE, s).done, 24);
+  assert.ok(R.graduationHTML(s, COURSE, now).includes('Curso completado'));
+  // corazones a cero: no completa, pero hay salida y el error entra a repaso de mañana
+  const s2 = E.freshState(now); E.completeOnboarding(s2, { goalMin: 10, course: COURSE, now });
+  const ex0 = ALL_LESSONS[0].exercises[0];
+  for (let i = 0; i < 5; i++) E.recordAnswer(s2, { ...ex0, lessonId: 'u1l1' }, false, { now });
+  assert.equal(s2.hearts, 0); assert.equal(E.canStartLesson(s2), false);
+  assert.equal(E.sessionOutcome({ outOfHearts: true }).complete, false);
+  assert.ok(R.noHeartsHTML(s2, now).includes('data-view="home"'));
+  assert.equal(E.dueReviews(s2, now).length, 0);
+  assert.equal(E.dueReviews(s2, D('2026-12-16T10:00:00')).length, 1);
+  // repaso vacío y tienda sin gemas: siempre salida
+  assert.ok(R.reviewHTML(E.freshState(now), COURSE, now).includes('data-view="path"'));
+  const s3 = E.freshState(now); s3.gems = 0; s3.hearts = 2;
+  const shop = R.shopHTML(s3, now);
+  assert.ok(/data-action="refill" disabled/.test(shop) && shop.includes('data-view="missions"') && shop.includes('Practicar'));
+  // misiones reclamables una vez
+  for (const m of E.dailyMissions(s, now)) if (m.done) assert.ok(E.claimMission(s, m.id, now).ok);
+});
+
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);
