@@ -823,3 +823,12 @@ test('mejora 35/50: tu yo de mañana con la hora que elegiste (enganche)', async
   assert.ok(player.includes('Tu yo de mañana'), 'Tu yo de mañana');
   assert.ok(css.includes('.gm-tomorrow{'), '.gm-tomorrow{');
 });
+
+test('mejora 36/50: mapa Tu ruta en oro hasta tu día, resto en penumbra (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 36/50 enganche'), 'mejora 36/50 enganche');
+  assert.ok(ui.includes('Tu camino en oro'), 'Tu camino en oro');
+  assert.ok(css.includes('.gm-gold-path{'), '.gm-gold-path{');
+});
