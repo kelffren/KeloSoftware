@@ -343,4 +343,40 @@
     var suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
   });
+
+  /* Pasada de diseno 14 (2026-12-15): marcar frase aprendida con contador,
+     progreso visible como Duolingo/Babbel; se recuerda en el telefono. */
+  var tarjetas = document.querySelectorAll('.frase');
+  if (tarjetas.length) {
+    var clave = 'kelo-aprendidas-' + location.pathname;
+    var hechas = [];
+    try { hechas = JSON.parse(localStorage.getItem(clave) || '[]'); } catch (e) {}
+    var chip = document.createElement('p');
+    chip.className = 'contador-aprendidas'; chip.setAttribute('aria-live', 'polite');
+    tarjetas[0].parentNode.insertBefore(chip, tarjetas[0]);
+    function pintaContador() {
+      chip.textContent = hechas.length === tarjetas.length
+        ? '¡Las ' + tarjetas.length + ' frases aprendidas! Ya puedes decirlas sin mirar.'
+        : hechas.length + ' de ' + tarjetas.length + ' frases aprendidas';
+    }
+    tarjetas.forEach(function (card, i) {
+      var acc = card.querySelector('.acciones'); if (!acc) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ya-la-se';
+      function pinta() {
+        var ok = hechas.indexOf(i) >= 0;
+        card.classList.toggle('aprendida', ok);
+        b.textContent = ok ? '✓ Aprendida' : 'Ya la sé';
+        b.setAttribute('aria-pressed', ok ? 'true' : 'false');
+      }
+      b.addEventListener('click', function () {
+        var p = hechas.indexOf(i);
+        if (p >= 0) hechas.splice(p, 1); else hechas.push(i);
+        try { localStorage.setItem(clave, JSON.stringify(hechas)); } catch (e) {}
+        pinta(); pintaContador();
+      });
+      acc.appendChild(b); pinta();
+    });
+    pintaContador();
+  }
 })();

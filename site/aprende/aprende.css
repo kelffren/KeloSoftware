@@ -364,3 +364,10 @@ html.letra-xl{font-size:118%}
   transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}
 .volver-arriba.visible{opacity:1;pointer-events:auto;transform:none}
 @media (prefers-reduced-motion:reduce){.volver-arriba{transition:none}}
+
+/* Pasada de diseno 14 (2026-12-15): frase aprendida + contador. */
+.contador-aprendidas{font-weight:700;margin:0 0 12px}
+.frase.aprendida{outline:2px solid currentColor;outline-offset:2px}
+.frase.aprendida .num::after{content:' ✓'}
+.btn.ya-la-se[aria-pressed='true']{font-weight:800}
+@media (prefers-reduced-motion:reduce){.frase.aprendida{transition:none}}
