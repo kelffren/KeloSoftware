@@ -197,8 +197,8 @@ function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();whee
  /* Todos los días: primero la pantalla Paso 2 pro (muestra Día 2 aprobada 2026-12-15, extendida a 2–30); «Seguir la lección» entra al reproductor real. */
  visit('ganar');const t=gmTok;
  Promise.all([gmUi(),gmPlayer()]).then(([ui,pl])=>{if(t!==gmTok)return;
-  if(mode==='day'){ui.ganarMasLessonPaso2(box,{day:dayN,storage,onExit:openGanarMas,onContinue:()=>{clear();disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n)});top()}});top();return}
-  disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n)});top()})}
+  if(mode==='day'){ui.ganarMasLessonPaso2(box,{day:dayN,storage,onExit:openGanarMas,onContinue:()=>{clear();disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n),onReview:(n)=>openGanarMasDay(n,'review')});top()}});top();return}
+  disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n),onReview:(n)=>openGanarMasDay(n,'review')});top()})}
 
 function mine(state,stats){
  box.append(el('h1','Mi aprendizaje','ac-title'),el('p','Lo que ya empezaste. Solo en este navegador.','ac-lead'));
