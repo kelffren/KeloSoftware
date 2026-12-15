@@ -158,6 +158,12 @@ function gmeMap({cur,plan30d,due,onBack,onOpenDay,scrollToId}){
       const thumb=el('img');thumb.src='./assets/ganar-mas-espacio/'+'thumb-dia-'+d+'.webp';thumb.alt='';thumb.loading='lazy';
       const texts=el('span',undefined,'gme-tl-texts');texts.append(el('strong',title));
       if(isClosing)texts.append(el('span',week===1?'Graba de 1 a 2 minutos':'Graba tu conversación de la semana','gme-tl-sub'));
+      else if(locked){/* Deuda abierta: el día bloqueado enseña la escena que espera (hook real, fuente única), sin desbloquear nada. */
+        const hookParts=DAYS[d-1].hook.split('. ');const joined=hookParts.slice(0,2).join('. ');let teaser=hookParts[0].length<28&&joined.length<=85?joined:hookParts[0];
+        if(!/[.!?…»]$/.test(teaser))teaser+='.';
+        texts.append(el('span',teaser,'gme-tl-sub gme-tl-teaser'));
+        row.setAttribute('aria-label','Día '+d+': '+title+' (bloqueado). '+teaser);
+      }
       card.append(thumb,texts);
       const state=el('span',undefined,'gme-tl-state'+(isNext?' play':''));
       state.innerHTML=isNext?GME_SVG.play:locked?GME_SVG.lock:GME_SVG.chev;
