@@ -228,3 +228,11 @@ test('repaso de hoy dice cuántos quedan (ciclo 19 bucle curso): nada invisible 
   assert.ok(ui.includes("due.length>5"), 'solo cuando hay más de los 5 mostrados');
   assert.ok(ui.includes('repasos más esperando hoy'), 'el resto se cuenta en pantalla');
 });
+
+test('atraso sin culpa (ciclo 20 bucle curso): la ruta espera, no castiga', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('sin deuda: hoy una conversación y sigues'), 'mensaje sin castigo');
+  assert.ok(!ui.includes('por detrás de tu calendario'), 'fuera el reproche');
+  assert.ok(!ui.includes('El tiempo va a pasar igual'), 'fuera la presión con culpa');
+});
