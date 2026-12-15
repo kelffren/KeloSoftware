@@ -906,3 +906,9 @@
 .gm-best-share{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:99px;border:0;font-weight:900;font-size:15px;color:#241d10;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);cursor:pointer}
 .gm-best-note{margin:10px 0 0;font-size:13px;color:#d8cfb8}
 @media (prefers-reduced-motion:reduce){.gm-best{animation:none}}
+
+/* mejora 27/50 enganche: una más y desbloqueas */
+.gm-unlock{margin:14px 0;padding:16px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(232,199,102,.16),rgba(20,16,10,.4));border:1px dashed rgba(232,199,102,.75);animation:gm-half-in .55s ease both}
+.gm-unlock-title{margin:0 0 8px;font-weight:900;color:#e8c766;font-size:16px}
+.gm-unlock-phrase{display:block;font-size:20px;color:#fff;letter-spacing:.5px}
+.gm-unlock-txt{margin:8px 0 0;color:#d8cfb8;font-size:14px}
