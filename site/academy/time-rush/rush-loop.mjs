@@ -10,6 +10,9 @@ export const BUCLE_KEY = 'kelo.timerush.bucle.v1';
 export const RAIZ_ARBOL = ['hello', 'hi', 'are', 'my', 'thanks', 'is'];
 export const TOTAL_OFICIALES = 721;
 export function encendidasOficiales(busEstado = {}, arbolRaw = null) {
+  // Bus ciclo 12+: «encendidas» ya son solo las 721 oficiales (raíz aparte).
+  if (typeof busEstado.encendidas === 'number')
+    return Math.min(TOTAL_OFICIALES, Math.max(0, busEstado.encendidas));
   const desc = Math.max(0, busEstado.descubiertas || 0);
   let raiz = 0;
   try {
