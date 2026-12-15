@@ -787,3 +787,12 @@ test('mejora 31/50: deuda abierta: mañana se oye 2 segundos y se corta (enganch
   assert.ok(player.includes('Escucha 2 segundos de mañana'), 'Escucha 2 segundos de mañana');
   assert.ok(css.includes('.gm-debt{'), '.gm-debt{');
 });
+
+test('mejora 32/50: seguir ahora con el problema de la siguiente escena (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 32/50 enganche'), 'mejora 32/50 enganche');
+  assert.ok(player.includes('SIGUIENTE ESCENA'), 'SIGUIENTE ESCENA');
+  assert.ok(css.includes('.gm-nextscene{'), '.gm-nextscene{');
+});
