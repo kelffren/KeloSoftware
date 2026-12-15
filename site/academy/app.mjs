@@ -197,8 +197,8 @@ function openGanarMasDay(dayN,mode='day'){clear();view='discover';markNav();whee
  /* Día 1: primero la pantalla paso 2 calcada del espacio; «Seguir la lección» entra al reproductor real. */
  visit('ganar');const t=gmTok;
  Promise.all([gmUi(),gmPlayer()]).then(([ui,pl])=>{if(t!==gmTok)return;
-  if(dayN===1&&mode==='day'){ui.ganarMasLessonPaso2(box,{onExit:openGanarMas,onContinue:()=>{clear();disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas});top()}});top();return}
-  disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas});top()})}
+  if(dayN===1&&mode==='day'){ui.ganarMasLessonPaso2(box,{onExit:openGanarMas,onContinue:()=>{clear();disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n)});top()}});top();return}
+  disposeCinema=pl.mountDayPlayer(box,{day:dayN,storage,mode,onExit:openGanarMas,onDone:openGanarMas,onNext:(n)=>openGanarMasDay(n)});top()})}
 
 function mine(state,stats){
  box.append(el('h1','Mi aprendizaje','ac-title'),el('p','Lo que ya empezaste. Solo en este navegador.','ac-lead'));
