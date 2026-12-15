@@ -1,0 +1,29 @@
+{
+  "task": "rush-timerush-ciclo9-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-timerush-ciclo9-20261215",
+  "base": "771db24c81ef5a579320d3ba7dbad36e91fabb72",
+  "summary": "Carril de toast del bus sobre OTRA RONDA/Terminar (--kelo-toast-bottom 92px), sin toast duplicado al terminar (manda la tarjeta del Árbol con Ver mi Árbol tocable), toast campana pointer-events none fuera de Récord/cara; confeti con zona de exclusión real del retrato de Kelffren (nace fuera, se desvía en el loop, rects vivos) y lluvia del récord tras mostrar el final. Verificado jugando: toast BE Nivel 2 en 727-768 sin tapar respuestas/Terminar/mapa/again, 0 píxeles de confeti sobre la cara con lluvia activa.",
+  "paths": [
+    "site/academy/time-rush/audio.mjs",
+    "site/academy/time-rush/fx.mjs",
+    "site/academy/time-rush/game.mjs",
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/rush-loop.css",
+    "site/academy/time-rush/rush-loop.mjs",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo9-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 10: portada refleja progreso cruzado del bus.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:06:45.000Z",
+  "previous": null
+}

@@ -41,3 +41,13 @@
 .rl-combo{color:#5A3D00}
 a:focus-visible,button:focus-visible{outline:3px solid #B8860B;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.rl-proposito,.rl-casi,.rl-arbol{animation:none;transition:none}}
+
+/* Ciclo 9 · toasts sin tapar botones + Guardián de la Cara.
+   El toast del bus del Árbol (subidas de nivel) usa --kelo-toast-bottom:
+   su carril queda SOBRE «OTRA RONDA» (64px+12) y sobre «Terminar», en la
+   franja muerta entre feedback y botones. pointer-events ya es none en el
+   bus; aquí además nunca se dibuja encima de un botón. */
+:root{--kelo-toast-bottom:calc(92px + env(safe-area-inset-bottom))}
+.tr-end{padding-bottom:170px} /* la tarjeta del Árbol puede scrollear fuera del carril del toast */
+.rl-mapa{scroll-margin-bottom:170px}
+.portada-toast{pointer-events:none;left:12px;right:auto;top:calc(100% + 46px)} /* campana: sobre el título, no sobre Récord ni la cara */
