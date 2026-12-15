@@ -250,3 +250,12 @@ test('comprensión suave acertada espera tu toque (ciclo 22 bucle curso)', async
   assert.ok(!player.includes('later(() => stepSoft(qi + 1), 1300)'), 'fuera el auto-avance a 1,3 s');
   assert.ok(player.includes('Entendido · seguir a hablar'), 'última lleva a hablar con tu toque');
 });
+
+test('andamio acertado espera tu toque (ciclo 23 bucle curso): hueco, ordenar y oído', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(!player.includes('later(() => variant ? stepVariant() : stepDecide(), 1600)'), 'hueco sin auto-avance');
+  assert.ok(!player.includes('later(() => stepDecide(), 1600)'), 'ordenar sin auto-avance');
+  assert.ok(!player.includes('later(() => stepDecide(), 1500)'), 'oído sin auto-avance');
+  assert.equal((player.match(/ciclo 23:/g) || []).length, 3, 'los 3 andamios esperan tu toque');
+});
