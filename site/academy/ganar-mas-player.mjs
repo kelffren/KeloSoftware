@@ -245,9 +245,9 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const t0 = Date.now();
   every(() => { const s = Math.floor((Date.now() - t0) / 1000); clock.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500);
 
-  /* Mecánica distinta cada 4 días (auditor de diversión: romper la plantilla): n%4==2 «Ordena la frase»,
-   * n%4==0 «Escucha y elige». Los hitos además juegan un examen de 5 preguntas (examQuestions). */
-  const variant = !isReview && d.n % 4 === 2 ? 'order' : !isReview && d.n % 4 === 0 ? 'ear' : null;
+  /* Mecánica distinta todos los días, alternando (ciclo 8 bucle curso: romper la plantilla a diario):
+   * día impar «Ordena la frase», día par «Escucha y elige». Hitos: examen de 5 preguntas. */
+  const variant = isReview ? null : d.n % 2 === 1 ? 'order' : 'ear';
   const teach = DAY_TEACH[d.n];
   let rescue = false; // examen fallado: se repasa la frase hablando y se vuelve directo al examen
   const STEP_NAMES = isReview ? ['Repaso', 'Piezas', 'Habla', 'Listo']
@@ -520,7 +520,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     card.append(opts, fb);
   }
 
-  /* ——— Paso 7b · ANDAMIO: mecánica distinta cada 4 días (ordenar / oído), sobre lo ya explicado ——— */
+  /* ——— Paso 7b · ANDAMIO: mecánica distinta diaria alternando (ordenar / oído), sobre lo ya explicado ——— */
   function stepVariant() { variant === 'order' ? stepOrder() : stepEar(); }
   function stepOrder() {
     const card = shell(IX.scaffold, 'Ordena la frase · toca las palabras en orden', 'Arma la frase de hoy');
