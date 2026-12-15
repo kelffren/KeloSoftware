@@ -841,3 +841,12 @@ test('mejora 37/50: cofre semanal al completar 5 días, frase de la calle (engan
   assert.ok(ui.includes('Cofre semanal'), 'Cofre semanal');
   assert.ok(css.includes('.gm-weekchest{'), '.gm-weekchest{');
 });
+
+test('mejora 38/50: tarjetas de repaso memoria con volteo y sonido (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 38/50 enganche'), 'mejora 38/50 enganche');
+  assert.ok(ui.includes('Memoria de hoy'), 'Memoria de hoy');
+  assert.ok(css.includes('.gm-mem-card.is-flipped'), '.gm-mem-card.is-flipped');
+});
