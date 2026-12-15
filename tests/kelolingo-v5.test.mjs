@@ -46,16 +46,14 @@ t('nav FLOTANTE tipo píldora de cristal con indicador activo deslizante', () =>
 });
 
 // ---------- Inicio inmersivo ----------
-t('héroe verde profundo: Kelffren grande SIN recorte (regresión PR #203 a salvo)', () => {
+t('héroe alegre: escena 3D de Nueva York con el guía delante, sin tarjeta de video (v8)', () => {
   const home = R.homeHTML(fresh(), COURSE, NOW);
   assert.ok(home.includes('kl-hero'), 'inicio sin héroe');
-  assert.ok(home.includes('data-klf-stage'), 'héroe sin escenario de Kelffren');
-  assert.ok(home.includes('kelffren-'), 'héroe sin clip de Kelffren');
-  assert.ok(css.includes('.kl-hero .klf-figure{width:128px'), 'Kelffren del héroe no es grande');
-  // La figura sigue siendo 3:4 con contain: la cabeza jamás se recorta.
-  assert.ok(css.includes('aspect-ratio:3/4'), 'figura sin aspecto 3:4');
-  assert.ok(css.includes('object-fit:contain'), 'figura sin object-fit contain');
-  assert.ok(!/\.klf-figure\{[^}]*border-radius:50%/.test(css), 'volvió el círculo que cortaba la cabeza');
+  assert.ok(home.includes('escena-ny-movil.webp') && home.includes('escena-ny-escritorio.webp'), 'héroe sin la escena de Nueva York');
+  assert.ok(home.includes('kl-hero-bubble') && /guia-saluda\.webp/.test(home), 'héroe sin guía saludando y bocadillo');
+  assert.ok(!home.includes('data-klf-stage') && !home.includes('.mp4'), 'volvió la tarjeta de video del dueño');
+  const juice = readFileSync(new URL('../site/lingo/juice.css', import.meta.url), 'utf8');
+  assert.ok(juice.includes('.kl-hero-scene{') && juice.includes('.kl-cloud{'), 'CSS sin escena ni nubes');
   assert.ok(css.includes('kl-btn-hero'), 'CSS sin botón héroe gigante');
   assert.ok(home.includes('kl-btn-gold kl-btn-hero'), 'Continuar no es el botón dorado 3D gigante');
   assert.ok(home.includes('start-memory'), 'el héroe perdió el acceso a Memoria · 89 rondas');

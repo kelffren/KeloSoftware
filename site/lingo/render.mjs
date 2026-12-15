@@ -38,7 +38,7 @@ export function dailyRingHTML(state) {
 }
 
 /** v5 · Acentos de mundo por unidad (apagados y elegantes, paleta KELO). */
-export const UNIT_ACCENTS = ['#9c5a18', '#0b7f7b', '#2b2620', '#8f5e00', '#4f6579', '#7a4b2a'];
+export const UNIT_ACCENTS = ['#9c5a18', '#0b7f7b', '#b3412f', '#8f5e00', '#4f6579', '#7a4b2a'];
 
 /** v5 · Medidor de combo de la lección: el fuego crece con la racha. */
 export function comboMeterHTML(combo) {
@@ -114,11 +114,17 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
   const body = `
   <section class="kl-screen kl-home">
     <div class="kl-hero">
-      ${companionHTML(reaction)}
+      <div class="kl-hero-scene">
+        <picture><source media="(min-width:700px)" srcset="${artURL('escena-ny-escritorio')}"><img class="kl-hero-bg" src="${artURL('escena-ny-movil')}" alt="" width="560" height="700" decoding="async" fetchpriority="high" draggable="false"></picture>
+        <i class="kl-cloud kl-cloud-a" aria-hidden="true"></i><i class="kl-cloud kl-cloud-b" aria-hidden="true"></i>
+        <i class="kl-glint kl-glint-a" aria-hidden="true"></i><i class="kl-glint kl-glint-b" aria-hidden="true"></i><i class="kl-glint kl-glint-c" aria-hidden="true"></i>
+        <p class="kl-hero-bubble" role="status">${reaction.line}</p>
+        <span class="kl-hero-guide">${characterHTML('kelito', { size: 180, mood: 'idle', enter: true, label: 'Tu guía te saluda' })}</span>
+      </div>
+      <div class="kl-hero-body">
       <div class="kl-hero-meta">
         ${dailyRingHTML(state)}
-        <span class="kl-hero-guide">${characterHTML('kelito', { size: 84, mood: 'idle', enter: true })}</span>
-        <span class="kl-hero-streak">${characterHTML('chispa', { size: 46, mood: state.streak > 0 ? 'idle' : 'sad' })} <b>${state.streak}</b>&nbsp;días de racha</span>
+        <span class="kl-hero-streak">${characterHTML('chispa', { size: 54, mood: state.streak > 0 ? 'idle' : 'sad' })} <span class="kl-streak-txt"><b>${state.streak}</b><small>${state.streak === 1 ? 'día de racha' : 'días de racha'}</small></span></span>
       </div>
       <div class="kl-hero-cta">
         <p class="kl-eyebrow kl-hero-eyebrow">Tu camino · ${esc(course.title)}</p>
@@ -127,6 +133,7 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
         <button class="kl-btn kl-btn-gold kl-btn-hero" data-action="start-lesson" data-lesson="${current.lesson.id}">Continuar</button>
         <button class="kl-btn kl-btn-ghost" data-action="start-memory">Memoria · 89 rondas</button>
         <p class="kl-progress-line kl-hero-progress">${doneCount} de ${states.length} lecciones completadas · ${state.xp} XP en total</p>
+      </div>
       </div>
     </div>
     <div class="kl-grid2">

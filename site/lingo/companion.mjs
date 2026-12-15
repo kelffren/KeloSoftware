@@ -6,6 +6,9 @@
 // site/assets/kelffren-escena/scene-player.mjs (poster, muted/playsinline,
 // reduced-motion y pausa fuera de pantalla). Idle primero; reacciones lazy.
 import { createKelffrenScene, SCENE_CLIPS, SCENE_POSTER } from '../assets/kelffren-escena/scene-player.mjs';
+import { characterHTML } from './cast.mjs';
+// v8: la tarjeta de escena con video/foto del dueño ya NO se pinta en KeloLingo. El compañero es ahora el guía 3D (cast.mjs)
+// con su burbuja de diálogo; los clips y el reproductor siguen exportados por compatibilidad y para otras pantallas de KELO.
 
 export const SCENE_BASE = '../assets/kelffren-escena/';
 // Compatibilidad histórica: algunos módulos/tests importaban ALFA_BASE.
@@ -110,16 +113,12 @@ export function reactionFor(event, seed = '') {
   return { clip, line: pick(LINES[event] || LINES.welcome, seed + event) };
 }
 
-/**
- * HTML del compañero: escenario 3:4 completo + burbuja. Solo pinta el
- * póster; enhanceCompanions monta el doble buffer y carga el clip visible.
- */
+const CLIP_MOOD = { idle: 'idle', saluda: 'idle', piensa: 'think', celebra: 'cheer' };
+/** HTML del compañero: guía 3D (pose según la reacción) + burbuja de diálogo. Sin video. */
 export function companionHTML(reaction, { size = 'md' } = {}) {
   const name = CLIPS[reaction.clip] ? reaction.clip : 'idle';
-  return `<div class="klf klf-${size}" role="status">
-    <div class="klf-figure"><div class="klf-stage" data-klf-stage data-clip="${name}">
-      <img class="klf-media" data-klf-media src="${POSTER}" alt="" aria-hidden="true">
-    </div></div>
+  return `<div class="klf klf-${size}" role="status" data-clip="${name}">
+    <span class="klf-guide">${characterHTML('kelito', { mood: CLIP_MOOD[name] || 'idle', size: size === 'sm' ? 66 : 84 })}</span>
     <p class="klf-bubble">${reaction.line}</p>
   </div>`;
 }

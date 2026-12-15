@@ -42,3 +42,9 @@ Arte **original de KELO**, 3D estilo animación, generado con IA para KELO y ret
 | Paleta nueva (mostaza #F2B01E, negro cálido #1F1A14, camel #C08A4B, crema #FFF7E6, turquesa #0B7F7B, plata) | `kelolingo.css`, `juice.css`, `render.mjs` | Colores tomados de la ropa del guía (gorro, chaqueta, pantalón, suéter, tenis, cadena); `scripts/lingo-art/apply-palette.py` migró la paleta verde/dorada anterior. Texto y botones con contraste WCAG AA. |
 
 Las animaciones (rebote, salto, encogerse, ladeo, cofre que se sacude) siguen siendo CSS propio; con `prefers-reduced-motion` se apagan.
+
+## v8 · Inicio alegre y sin tarjeta de video (2026-12-14)
+
+- **Cambio de uso de media:** KeloLingo ya no muestra la tarjeta de escena con el video/foto del dueño (`site/assets/kelffren-escena/`); `companion.mjs` ahora pinta al guía 3D con su bocadillo. Los archivos de `kelffren-escena` se conservan porque otras pantallas de KELO los usan; `index.html` ya no carga `scene-player.css`.
+- **Escena de Nueva York** (`escena-ny-escritorio.webp`, `escena-ny-movil.webp`): ilustración 3D generada con IA para KELO (calle con brownstones, bodega, taxi y cielo de mañana; sin personas, logos ni marcas), recortada y optimizada con `scripts/lingo-art/build-scene.py` (Pillow, WebP < 120 KB cada una). Se usa de cabecera del inicio y de fondo del fin de sesión.
+- Tema claro: crema/mostaza/turquesa vivos; el negro solo en texto y acentos. Decoración animada (nubes, destellos, bocadillo) solo con CSS y apagada con `prefers-reduced-motion`.

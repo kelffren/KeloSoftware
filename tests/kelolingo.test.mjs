@@ -200,7 +200,7 @@ t('render: Inicio, Camino, Resultado, Repaso, Liga y Misiones llevan a Kelffren 
     result: R.resultHTML(s, { lessonId: 'u1l1', practice: false, xp: 100, gems: 5, accuracy: 90, errors: [], perfect: false, unitJustCompleted: false }, D('2026-12-10T10:00:00')),
   };
   for (const [name, html] of Object.entries(pages)) {
-    assert.ok(html.includes('kelffren-'), `${name} sin clip de Kelffren`);
+    assert.ok(/guia-[a-z]+\.webp/.test(html), `${name} sin el guía 3D`);
     assert.ok(html.includes('KeloLingo') || html.includes('KELO'), `${name} sin marca`);
   }
   assert.ok(pages.path.includes('is-locked'), 'camino sin nodos bloqueados');
@@ -225,17 +225,15 @@ t('CSS con la paleta KELO oficial y sin placeholders en ningún archivo', () => 
 });
 
 // ---------- Escena fondo fijo: tarjeta 3:4, póster y doble buffer ----------
-t('encuadre: figura 3:4 y escena completa sin escala/bob extra', () => {
-  const css = readFileSync(new URL('../site/lingo/kelolingo.css', import.meta.url), 'utf8');
-  const figure = css.match(/\.klf-figure\{([^}]*)\}/)[1];
-  assert.ok(figure.includes('aspect-ratio:3/4'));
-  assert.ok(!css.includes('mask-image'));
-  assert.ok(!css.includes('animation:klf-breathe'), 'la vida viene del clip, no de mover la tarjeta');
+t('encuadre v8: sin tarjeta de video; el guía 3D con bocadillo', () => {
+  const css = readFileSync(new URL('../site/lingo/juice.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.klf-bubble{') && css.includes('.klf-guide{'));
+  assert.ok(!companionHTML(reactionFor('welcome', 's')).includes('<video'));
 });
 t('HTML pinta póster escena y el clip correcto por evento', () => {
   const welcome = companionHTML(reactionFor('welcome', 'semilla'));
   assert.ok(welcome.includes('data-clip="saluda"'));
-  assert.ok(welcome.includes('kelffren-escena-poster-v1.webp'));
+  assert.ok(/guia-[a-z]+\.webp/.test(welcome) && !welcome.includes('kelffren-escena'));
   assert.ok(companionHTML(reactionFor('combo', 'semilla')).includes('data-clip="celebra"'));
   assert.ok(companionHTML(reactionFor('wrong', 'semilla')).includes('data-clip="piensa"'));
 });
