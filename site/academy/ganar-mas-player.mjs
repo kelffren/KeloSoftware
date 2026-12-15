@@ -619,8 +619,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       setSpeaker('otro'); showSubs(d.decision.options[d.decision.correct], ok ? ep.ok : ep.fail); narrator.explain([['es', (ok ? '¡Eso es! ' : 'Casi. ') + (ok ? ep.ok : ep.fail)]]);
       stageClock.hidden = true;
       byIndex.forEach((b, i) => { b.disabled = true; if (i === d.decision.correct) b.classList.add('right'); else if (i === idx) b.classList.add('wrong'); });
-      if (ok) later(() => stepExam(), 1400);
-      else fb.append(cta('Entendido · seguir al examen', () => stepExam())); // ciclo 13: la explicación espera tu toque
+      fb.append(cta('Entendido · seguir al examen', () => stepExam())); // ciclos 13+21: la explicación espera tu toque, aciertes o no
     };
     for (const i of shuffledIdx(d.decision.options.length)) {
       const b = btn(d.decision.options[i], () => finish(i, false), 'gm30-option');
