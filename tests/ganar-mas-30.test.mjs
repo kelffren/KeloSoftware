@@ -948,3 +948,12 @@ test('mejora 49/50: vibración corta al acertar y al completar (enganche)', asyn
   assert.ok(player.includes("pulseFx('completa')"), "pulseFx('completa')");
   assert.ok(css.includes('.gm-buzz{'), '.gm-buzz{');
 });
+
+test('mejora 50/50: final de semana cinematográfico con tu voz (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 50/50 enganche'), 'mejora 50/50 enganche');
+  assert.ok(player.includes('Tu semana en cine'), 'Tu semana en cine');
+  assert.ok(css.includes('.gm-weekfilm-strip{'), '.gm-weekfilm-strip{');
+});

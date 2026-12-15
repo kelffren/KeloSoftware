@@ -1100,3 +1100,17 @@
 .gm-buzz-pop{animation:gm-buzz-pop .5s cubic-bezier(.22,1,.36,1)}
 @keyframes gm-buzz-pop{0%{transform:translateX(-50%) scale(.7);opacity:0}45%{transform:translateX(-50%) scale(1.12);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}
 @media (prefers-reduced-motion: reduce){.gm-buzz-pop{animation:none}}
+
+
+/* mejora 50/50 enganche: final de semana cinematográfico, montaje de tus escenas con tu voz */
+.gm-weekfilm{margin:14px 0;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(20,16,10,.35));border:1px solid rgba(232,199,102,.55)}
+.gm-weekfilm-title{margin:0 0 6px;font-weight:900;color:#e8c766;font-size:17px;text-align:center}
+.gm-weekfilm-txt{margin:8px 0;color:#f0e6cc;font-weight:700;font-size:13.5px;text-align:center;line-height:1.45}
+.gm-weekfilm-strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x mandatory}
+.gm-weekfilm-cell{position:relative;flex:0 0 128px;height:150px;border-radius:14px;overflow:hidden;scroll-snap-align:start;border:1px solid rgba(255,255,255,.25);animation:gm-weekfilm-in .7s ease both}
+.gm-weekfilm-cell:nth-child(2){animation-delay:.12s}.gm-weekfilm-cell:nth-child(3){animation-delay:.24s}.gm-weekfilm-cell:nth-child(4){animation-delay:.36s}.gm-weekfilm-cell:nth-child(5){animation-delay:.48s}.gm-weekfilm-cell:nth-child(6){animation-delay:.6s}.gm-weekfilm-cell:nth-child(7){animation-delay:.72s}
+@keyframes gm-weekfilm-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.gm-weekfilm-day{position:absolute;left:8px;top:8px;z-index:2;font-size:10px;font-weight:900;letter-spacing:.12em;color:#241d10;background:#e8c766;padding:3px 8px;border-radius:99px}
+.gm-weekfilm-name{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;color:#fff;font-size:13px;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.gm-weekfilm-voice{width:100%}
+@media (prefers-reduced-motion: reduce){.gm-weekfilm-cell{animation:none}}

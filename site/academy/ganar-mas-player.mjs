@@ -1476,6 +1476,25 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     react('celebra'); reactFx('completa'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
     pulseFx('completa'); // mejora 49/50: pulso doble al completar el episodio
     /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */
+    /* mejora 50/50 enganche: final de semana cinematográfico — montaje de tus escenas con tu voz grabada */
+    if (!isReview && (d.n % 7 === 0 || d.n >= 30)) {
+      const from = Math.max(1, d.n - 6);
+      const box = el('div', undefined, 'gm-weekfilm');
+      box.append(el('p', '🎬 Tu semana en cine · Días ' + from + '–' + d.n, 'gm-weekfilm-title'),
+        el('p', 'Estas escenas ya las viviste tú. Míralas pasar como los créditos de tu película.', 'gm-weekfilm-txt'));
+      const strip = el('div', undefined, 'gm-weekfilm-strip');
+      for (let n = from; n <= d.n; n++) { const e = EPISODES[n], t = THEMES[e.theme];
+        const cell = el('div', undefined, 'gm-weekfilm-cell gm-env--' + e.theme);
+        cell.style.background = t.glow + ',' + t.sky;
+        const set = el('div', undefined, 'gm-next-set'); set.setAttribute('aria-hidden', 'true'); set.innerHTML = setArt(e.theme);
+        cell.append(set, el('span', 'DÍA ' + n, 'gm-weekfilm-day'), el('strong', e.title, 'gm-weekfilm-name'));
+        strip.append(cell); }
+      box.append(strip);
+      if (bestTake) { const a = el('audio'); a.controls = true; a.src = bestTake.url; a.className = 'gm30-audio gm-weekfilm-voice';
+        box.append(el('p', '🎙️ Y esta es tu voz sobre el montaje: «' + bestTake.phrase + '»', 'gm-weekfilm-txt'), a); }
+      else box.append(el('p', '🎙️ La próxima semana tu voz grabada suena sobre este montaje.', 'gm-weekfilm-txt'));
+      card.append(box);
+    }
     /* mejora 32/50 enganche: el problema de la siguiente escena, justo antes de «Seguir ahora» */
     if (!isReview && d.n < 30 && onNext) {
       const teaser = el('div', undefined, 'gm-nextscene');
