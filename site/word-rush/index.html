@@ -155,7 +155,7 @@ body{background:#FAF6ED;color:#161A21;font-family:-apple-system,Inter,system-ui,
 .scene{background:#F7F1E1;border-radius:18px;padding:16px;margin:16px 0 4px;line-height:1.45}
 .scene .en{font-size:19px;font-weight:700}.scene .ph{color:#A87B00;font-size:17px;margin-top:4px;font-weight:700}.scene .es{color:#7A7462;margin-top:4px;font-size:15px}
 .hud{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800;margin:2px 0 10px;color:#161A21}
-.combo{color:#C2570B;transition:transform .2s}.combo.hot{animation:breathe 1s ease-in-out infinite}
+.combo{color:#C2570B;transition:transform .2s;display:inline-block}.combo.pop{animation:comboPop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes comboPop{40%{transform:scale(1.35) rotate(-2deg)}}.combo.hot{animation:breathe 1s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.14)}}
 .timer{height:6px;background:#EDE6D2;border-radius:99px;overflow:hidden;margin-bottom:16px}
 .timer i{display:block;height:100%;background:#2F9E6E;border-radius:99px;transition:width .1s linear}
@@ -587,7 +587,7 @@ function sfxFile(name,vol){ try{ const ac=sfxCtx();
     src.connect(g).connect(ac.destination); src.start(); }); }catch(e){} }
 // Precarga al primer toque (política del navegador): después suena al instante.
 addEventListener('pointerdown',()=>{ try{ sfxCtx();
-  ['tap','correct_0','correct_1','correct_2','correct_3','correct_4','wrong','unlock','xp','heartLost']
+  ['tap','correct_0','correct_1','correct_2','correct_3','correct_4','wrong','unlock','xp','heartLost','finish','dailyStreak','goalReached','gem','coin','chestOpen','streak','levelUp']
     .forEach(sfxLoad); }catch(e){} },{once:true});
 function sfxPop(){ sfxFile('tap',.45); }
 function sfxGood(combo){ sfxFile('correct_'+Math.min(Math.max(combo||0,0),4),.8);
@@ -597,6 +597,12 @@ function sfxBad(){ sfxFile('wrong',.7);
 function sfxChest(){ sfxFile('unlock',.9);
   if(navigator.vibrate)navigator.vibrate([40,40,90]); }
 function sfxTick(){ sfxFile('xp',.3); }
+// Ciclo 3: cada momento importante suena con su archivo de la familia oficial.
+function sfxFinish(){ sfxFile('finish',.85); }
+function sfxStreakDay(){ sfxFile('dailyStreak',.85); }
+function sfxGoal(){ sfxFile('goalReached',.9); }
+function sfxComboUp(){ sfxFile('streak',.8); }
+function sfxHeart(){ sfxFile('heartLost',.65); }
 // ---- Partículas grandes y pocas ----
 const fx=document.getElementById('fx'),fc=fx.getContext('2d'); let parts=[];
 function sizeFx(){ fx.width=innerWidth; fx.height=innerHeight; } sizeFx(); addEventListener('resize',sizeFx);
@@ -1094,18 +1100,20 @@ function answer(ok,why,x,y,timedOut){
     const pts=10*combo+Math.round((1-frac)*(PACE_BASE[cardKind]||10));
     score+=pts; S.xp+=pts; combo++;
     sfxGood(combo);
+    if(combo===3||combo===5||combo===8){ sfxComboUp();
+      flyXP('🔥 COMBO ×'+combo,innerWidth/2,innerHeight*0.32); burst(innerWidth/2,innerHeight*0.32,42,true); }
     if(ses&&ses.lateRun>0&&ses.lateRun%5===0)reactPool('racha'); // milestone de racha: orgulloso/fuego
     else reactCorrect(frac<=0.35); // rápido → pool combo; normal → pool acierto
     burst(x||innerWidth/2,y||innerHeight/2,combo>=4?34:20,combo>=4);
     flyXP('+'+pts+' XP',x||innerWidth/2,y||innerHeight/2);
     if(fb)fb.innerHTML='✅ <b>¡Eso!</b> '+why;
   }else{
-    combo=1; hearts--; sfxBad(); reactFail(!!timedOut); // 1ª vez triste; timeout → preocupado/triste
+    combo=1; hearts--; sfxBad(); sfxHeart(); reactFail(!!timedOut); // 1ª vez triste; timeout → preocupado/triste
     if(fb)fb.innerHTML='💪 <b>Casi.</b> '+why+'<br><span class="soft">Sin castigo: vuelve en la siguiente.</span>';
   }
   save();
   const c=document.getElementById('combo');
-  if(c){ c.textContent='🔥 COMBO ×'+combo; c.classList.toggle('hot',combo>=3); c.style.visibility=combo>1?'visible':'hidden'; }
+  if(c){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); c.textContent='🔥 COMBO ×'+combo; c.classList.toggle('hot',combo>=3); c.style.visibility=combo>1?'visible':'hidden'; }
   qi++;
   if(fb)fb.innerHTML+=' <span class="tapnext">Toca para seguir ▸</span>';
   let advDone=false; const adv=()=>{ if(advDone)return; advDone=true;
@@ -1232,7 +1240,7 @@ function bossHit(good,w,x,y){ try{const B=window.KeloArbolBus; if(B)(good?B.regi
     wrap.classList.remove('shakewrap'); void wrap.offsetWidth; wrap.classList.add('shakewrap');
     if(navigator.vibrate)navigator.vibrate(45);
   }else{
-    combo=1; hearts--; sfxBad(); reactFail(false);
+    combo=1; hearts--; sfxBad(); sfxHeart(); reactFail(false);
   }
   settlePace(good,false);
   save();
@@ -1244,7 +1252,7 @@ function bossHit(good,w,x,y){ try{const B=window.KeloArbolBus; if(B)(good?B.regi
 }
 // Resultado de la ronda: puntuación grande, palabra aprendida, cierre «te falta 1» y cofre variable
 function chest(early){
-  clearInterval(timer); kfCompanionArm(false);
+  clearInterval(timer); kfCompanionArm(false); if(!early)sfxFinish();
   const w=focus;
   // v6.5: con 0 corazones (early) la palabra NO se conquista ni suma racha; se vuelve a intentar.
   if(!early){
@@ -1252,7 +1260,7 @@ function chest(early){
     try{window.KeloArbolBus?.desbloquear([w[0]],'Word Rush','palabra conquistada')}catch(e){} // 🌳 conquistar suma maestría (done[] ya encendía; sin doble desbloqueo)
     const today=new Date().toDateString();
     streakCheck(); // si la última sesión no fue hoy ni ayer, la racha vuelve a 0 antes de sumar
-    if(S.last!==today){ S.streak++; S.last=today; }
+    if(S.last!==today){ S.streak++; S.last=today; setTimeout(sfxStreakDay,450); }
   }
   save();
   const left=W.filter(x=>x[3]===w[3]&&!S.done.includes(x[0])).length;
@@ -1279,7 +1287,7 @@ function chest(early){
     if(roll<0.45){ const xp=20+Math.floor(Math.random()*41); S.xp+=xp; prize='⭐ +'+xp+' XP extra'; }
     else if(roll<0.8){ const g=1+Math.floor(Math.random()*3); S.gems+=g; prize='💎 +'+g+' gemas'; }
     else { S.xp+=60; S.gems+=2; prize='👑 ¡JACKPOT! +60 XP y 💎 +2'; }
-    save(); sfxChest(); reactPool('logro');
+    save(); sfxFile('chestOpen',.9); sfxFile(prize.includes('💎')?'gem':'coin',.8); reactPool('logro');
     burst(e.clientX,e.clientY,60,true);
     document.getElementById('chest').textContent='🎉';
     document.getElementById('prize').innerHTML=

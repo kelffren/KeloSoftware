@@ -13,4 +13,7 @@ ok(h.includes('Meta: las')&&h.includes('Cada ronda suma 1'),'c1 propósito en ma
 ok(h.includes('repaso justo')&&h.includes('S.done.includes(w[0])'),'c2 repaso solo de conquistadas');
 ok(h.includes('id="again0"')&&h.includes('siguiente:'),'c2 otra ronda inmediata con siguiente palabra');
 ok(h.includes('Toca para seguir'),'c2 feedback a un toque');
+for(const f of ['finish','dailyStreak','goalReached','gem','coin','chestOpen','streak'])
+  ok(h.includes("'"+f+"'"),'c3 sfx familia: '+f);
+ok(h.includes('COMBO ×')&&h.includes('comboPop'),'c3 milestone combo visual');
 console.log('PASS',n,'checks');
