@@ -735,3 +735,8 @@
 .gm-listen-giant.is-sounding .gm-listen-wave span{opacity:1;animation:gm-listen-dance .55s ease-in-out infinite alternate}
 @keyframes gm-listen-dance{from{height:6px}to{height:22px}}
 @media (prefers-reduced-motion:reduce){.gm-listen-giant.is-sounding .gm-listen-wave span{animation:none;height:14px}}
+
+/* mejora 3/50 enganche: misión de hoy con tu nombre */
+.gm-mission{margin:0;padding:13px 16px;border-radius:16px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(120deg,rgba(212,175,55,.18),rgba(255,255,255,.04));font-size:16.5px;line-height:1.45;color:#f5f5f7;animation:gm30-block-in .45s var(--ease,ease) both}
+.gm-mission strong{color:#e8c766}
+@media (prefers-reduced-motion:reduce){.gm-mission{animation:none}}
