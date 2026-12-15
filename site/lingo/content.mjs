@@ -40,7 +40,7 @@ export function normalizeAnswer(text) {
 //   w: [inglés, español, fonética legible]  ·  p: [frase EN, frase ES, fonética]
 // ---------------------------------------------------------------------------
 
-const U = (id, title, desc, lessons) => ({ id, title, desc, lessons });
+const U = (id, title, desc, lessons, level = 'A1') => ({ id, title, desc, lessons, level });
 const L = (id, title, scene, tip, w, p) => ({
   id, title, scene, tip,
   words: w.map(([en, es, fon]) => ({ en, es, fon })),
@@ -156,7 +156,43 @@ export const CURRICULUM = [
       [['weekend', 'fin de semana', 'UÍK-end'], ['free', 'libre / gratis', 'FRI'], ['busy', 'ocupado', 'BÍ-si'], ['meet', 'encontrarse / conocer', 'MIT'], ['call me', 'llámame', 'KOL mi'], ['later', 'más tarde', 'LÉI-ter'], ['tonight', 'esta noche', 'tu-NÁIT'], ['plan', 'plan', 'PLAN']],
       [['Are you free this weekend?', '¿Estás libre este fin de semana?', 'ar yu FRI dis UÍK-end'], ['Call me later, please', 'Llámame más tarde, por favor', 'KOL mi LÉI-ter, PLIS'], ['Let’s meet tonight', 'Vamos a encontrarnos esta noche', 'lets MIT tu-NÁIT']]),
   ]),
+  U('u7', 'Unidad 7 · Números, la hora y los días', 'Cuenta tu dinero, mira la hora y di qué día es', [
+    L('u7l1', 'Números del uno al ocho', 'Contando billetes en la bodega',
+      'Contar es fácil: uno, dos, tres. Di los números en voz alta, como si contaras tus dedos.',
+      [['one', 'uno', 'UAN'], ['two', 'dos', 'TU'], ['three', 'tres', 'ZRI'], ['four', 'cuatro', 'FOR'], ['five', 'cinco', 'FÁIV'], ['six', 'seis', 'SIKS'], ['seven', 'siete', 'SÉ-ven'], ['eight', 'ocho', 'ÉIT']],
+      [['I have two brothers', 'Tengo dos hermanos', 'ai JAV TU BRÓ-ders'], ['One coffee, please', 'Un café, por favor', 'UAN KÓ-fi, PLIS'], ['We are five people', 'Somos cinco personas', 'ui ar FÁIV PÍ-pol']]),
+    L('u7l2', 'Números grandes y dinero', 'Mirando el precio de unos tenis',
+      'Diez, veinte, cincuenta, cien. Con estos números ya entiendes precios, renta y tu cheque.',
+      [['ten', 'diez', 'TEN'], ['twenty', 'veinte', 'TUÉN-ti'], ['thirty', 'treinta', 'ZÉR-ti'], ['forty', 'cuarenta', 'FÓR-ti'], ['fifty', 'cincuenta', 'FÍF-ti'], ['one hundred', 'cien', 'uan JÁN-dred'], ['one thousand', 'mil', 'uan ZÁU-sand'], ['how many', '¿cuántos?', 'jau MÉ-ni']],
+      [['How many dollars is it?', '¿Cuántos dólares cuesta?', 'jau MÉ-ni DÓ-lars is it'], ['It costs fifty dollars', 'Cuesta cincuenta dólares', 'it KOSTS FÍF-ti DÓ-lars'], ['I need one hundred dollars', 'Necesito cien dólares', 'ai NID uan JÁN-dred DÓ-lars']]),
+    L('u7l3', '¿Qué hora es?', 'Mirando el reloj antes del turno',
+      'Mira el reloj y di la hora así: son las cinco. Una frase cortita y ya nadie te deja esperando.',
+      [['what time is it', '¿qué hora es?', 'juat TÁIM is it'], ["o'clock", 'en punto', 'o-KLÓK'], ['half', 'media (hora)', 'JAF'], ['quarter', 'cuarto (de hora)', 'KUÓR-ter'], ['noon', 'mediodía', 'NUN'], ['midnight', 'medianoche', 'MÍD-nait'], ['minute', 'minuto', 'MÍ-nit'], ['hour', 'hora', 'ÁU-er']],
+      [['What time is it?', '¿Qué hora es?', 'juat TÁIM is it'], ["It is five o'clock", 'Son las cinco en punto', 'it is FÁIV o-KLÓK'], ['See you at noon', 'Nos vemos al mediodía', 'si yu at NUN']]),
+    L('u7l4', 'Los días de la semana', 'Marcando tu día libre en el calendario',
+      'Lunes, martes, miércoles. Aprende los días y ya puedes decir cuándo trabajas y cuándo descansas.',
+      [['Monday', 'lunes', 'MÁN-dei'], ['Tuesday', 'martes', 'TÚS-dei'], ['Wednesday', 'miércoles', 'UÉNS-dei'], ['Thursday', 'jueves', 'ZÉRS-dei'], ['Friday', 'viernes', 'FRÁI-dei'], ['Saturday', 'sábado', 'SÁ-ter-dei'], ['Sunday', 'domingo', 'SÁN-dei'], ['January', 'enero', 'YÁ-nu-a-ri']],
+      [['See you on Monday', 'Nos vemos el lunes', 'si yu on MÁN-dei'], ['Today is Friday', 'Hoy es viernes', 'tu-DÉI is FRÁI-dei'], ['My birthday is in January', 'Mi cumpleaños es en enero', 'mai BÉRT-dei is in YÁ-nu-a-ri']]),
+  ], 'A1'),
 ];
+
+
+// ---------------------------------------------------------------------------
+// Ruta densa A1→C1 (orden fundador 2026-12-15): cada lección clasificada por
+// nivel y explicada como para un niño de 8 años, aunque el contenido sea C1.
+// Meta interna honesta: densidad para una ruta de 6 meses con práctica diaria
+// intensa (app + directo + hablar + leer). Sin promesas garantizadas.
+// ---------------------------------------------------------------------------
+export const LEVELS = [
+  { id: 'A1', name: 'Primeros pasos', units: 10, words: 500, phrases: 300, hours: 100, weeks: 'Semanas 1-4', gate: 'Examen de nivel: 40 preguntas de escuchar, leer, escribir y hablar. Pasas con 8 de cada 10 bien.' },
+  { id: 'A2', name: 'Ya me defiendo', units: 10, words: 1200, phrases: 700, hours: 200, weeks: 'Semanas 5-8', gate: 'Examen de nivel: 40 preguntas y una conversación corta de tu día. Pasas con 8 de cada 10 bien.' },
+  { id: 'B1', name: 'Hablo sin miedo', units: 12, words: 2500, phrases: 1400, hours: 400, weeks: 'Semanas 9-14', gate: 'Examen de nivel: 40 preguntas, un audio de tu trabajo y un texto corto. Pasas con 8 de cada 10 bien.' },
+  { id: 'B2', name: 'Trabajo en inglés', units: 12, words: 4500, phrases: 2400, hours: 600, weeks: 'Semanas 15-20', gate: 'Examen de nivel: 40 preguntas, entrevista de trabajo y defender tu idea hablando. Pasas con 8 de cada 10 bien.' },
+  { id: 'C1', name: 'Pienso en inglés', units: 12, words: 8000, phrases: 4000, hours: 800, weeks: 'Semanas 21-26', gate: 'Examen de nivel: 40 preguntas, explicar un tema difícil con palabras simples y escribir con orden. Pasas con 8 de cada 10 bien.' },
+];
+export const LEVEL_IDS = LEVELS.map(l => l.id);
+/** Palabras que nunca salen en una explicación KELO: si hace falta diccionario, se reescribe. */
+export const JARGON = ['sustantivo', 'adjetivo', 'adverbio', 'preposición', 'conjugación', 'pretérito', 'subjuntivo', 'participio', 'infinitivo', 'cláusula', 'sintaxis', 'fonema', 'morfología', 'gramática'];
 
 // ---------------------------------------------------------------------------
 // Constructores de ejercicios (deterministas: mismos ids y opciones siempre)
@@ -208,9 +244,29 @@ export const COURSE = {
   id: 'kelolingo-nyc', title: 'Inglés para vivir en Nueva York', lang: 'en-US',
   units: CURRICULUM.map(u => ({
     ...u,
-    lessons: u.lessons.map(l => ({ ...l, exercises: buildExercises(l) })),
+    lessons: u.lessons.map(l => ({ ...l, level: u.level, explica: l.tip, exercises: buildExercises(l) })),
   })),
 };
+
+/** Texto de la explicación en español simple (lo lee la voz clonada del fundador).
+ *  Ejemplo primero, regla en palabras de todos los días. Sin jerga, sea A1 o C1. */
+export function explanationText(lesson) {
+  return `Nivel ${lesson.level || 'A1'}. ${lesson.title}. ${lesson.explica || lesson.tip} Ahora mira el ejemplo de la lección y dilo en voz alta, sin prisa. Tú puedes.`;
+}
+
+/** Densidad real del curso hoy: palabras y frases únicas, lecciones, ejercicios y minutos. */
+export function densityStats(course = COURSE) {
+  const words = new Set(), phrases = new Set();
+  let lessons = 0, exercises = 0;
+  const byLevel = {};
+  for (const u of course.units) for (const l of u.lessons) {
+    lessons += 1; exercises += l.exercises.length;
+    byLevel[l.level] = (byLevel[l.level] || 0) + 1;
+    for (const w of l.words) words.add(w.en.toLowerCase());
+    for (const p of l.phrases) phrases.add(p.en.toLowerCase());
+  }
+  return { words: words.size, phrases: phrases.size, lessons, exercises, byLevel, minutes: lessons * 12 };
+}
 
 export const ALL_LESSONS = COURSE.units.flatMap(u => u.lessons.map(l => ({ ...l, unitId: u.id, unitTitle: u.title })));
 export const ALL_EXERCISES = ALL_LESSONS.flatMap(l => l.exercises.map(e => ({ ...e, lessonId: l.id })));
@@ -220,6 +276,9 @@ export const EXERCISE_TYPES = TYPES;
 export function validateCourse(course = COURSE) {
   const problems = [], ids = new Set();
   for (const u of course.units) for (const l of u.lessons) {
+    if (!LEVEL_IDS.includes(l.level)) problems.push(`Lección ${l.id}: sin nivel válido (${l.level})`);
+    if (!l.explica || l.explica.length > 240) problems.push(`Lección ${l.id}: explicación larga o vacía`);
+    for (const j of JARGON) if ((l.explica || '').toLowerCase().includes(j)) problems.push(`Lección ${l.id}: jerga en la explicación (${j})`);
     if (!l.words || l.words.length < 8) problems.push(`Lección ${l.id}: menos de 8 palabras`);
     if (!l.phrases || l.phrases.length < 3) problems.push(`Lección ${l.id}: menos de 3 frases`);
     for (const w of [...(l.words || []), ...(l.phrases || [])]) if (!w.en || !w.es || !w.fon) problems.push(`Lección ${l.id}: entrada sin en/es/fon`);

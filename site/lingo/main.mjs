@@ -6,7 +6,7 @@
 // Regla KELO de lectura activa: al acertar, la respuesta correcta se lee en voz
 // alta (archivo de la KELO Audio Library o TTS robusto) en ese mismo momento.
 
-import { COURSE, ALL_EXERCISES, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech } from './content.mjs';
+import { COURSE, ALL_EXERCISES, MEMORY_ROUNDS, checkAnswer, spokenAnswer, scoreSpeech, explanationText } from './content.mjs';
 import * as E from './engine.mjs';
 import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
@@ -192,13 +192,29 @@ function paintExercise(feedback = null) {
   const head = R.lessonHeadHTML(state, percent, label);
   const companion = companionHTML(reactionFor(session.index === 0 ? 'lessonStart' : 'thinking', ex.id), { size: 'sm' });
   const lesson = session.lessonId ? lessonById.get(session.lessonId).lesson : null;
-  const tip = session.index === 0 && lesson?.tip ? `<p class="kl-tip">${R.esc(lesson.tip)}</p>` : '';
+  const tip = session.index === 0 && lesson?.tip ? `<div class="kl-tip">${R.levelBadgeHTML(lesson.level)}<p>${R.esc(lesson.explica || lesson.tip)}</p><button type="button" class="kl-btn kl-btn-ghost kl-explica-btn" data-action="listen-explica" data-lesson="${lesson.id}">Escuchar la explicación</button></div>` : '';
   const ready = answerReady();
   const checkBtn = feedback ? '' : `<div class="kl-lesson-foot"><button class="kl-btn kl-btn-primary kl-check${ready ? '' : ' is-wait'}" data-action="check">${ready ? 'Comprobar' : ex.type === 'SPEAK' ? 'Dilo en voz alta' : 'Elige una respuesta'}</button></div>`;
   show(`${R.auroraHTML()}<section class="kl-lesson${feedback ? (feedback.ok ? ' is-ok' : ' is-bad') : ''}">${head}${R.comboMeterHTML(session.combo)}<div class="kl-lesson-body">${companion}${tip}<div class="kl-challenge">${R.exerciseHTML(ex, session.ui)}</div></div>${feedback ? R.feedbackHTML(feedback, ex) : checkBtn}</section>`);
   if (feedback) root.querySelector('[data-action="next"]')?.focus({ preventScroll: true });
   else if (!feedback && (ex.type === 'LISTEN_SELECT' || ex.type === 'LISTEN_WRITE')) speakPrompt();
   if (session.memory) { try { sessionStorage.setItem('kelo.lingo.memory', String(session.index)); } catch {} }
+}
+
+let explicaAudio = null;
+/** Explicación con la voz clonada del fundador (archivo del servidor).
+ *  Si el audio de esa lección aún no llegó, respaldo: voz del teléfono en español simple.
+ *  Las frases en inglés nunca van con el clon: siguen con voz nativa (speakPrompt). */
+function playExplanation(lessonId) {
+  const entry = lessonById.get(lessonId); if (!entry) return;
+  const fallback = () => { speak(window, explanationText(entry.lesson), { lang: 'es-ES', rate: 0.95, onUnavailable: showVoiceWarning }).catch(() => {}); };
+  try {
+    explicaAudio?.pause?.();
+    explicaAudio = new Audio(new URL(`./assets/voz/${lessonId}.mp3`, import.meta.url).href);
+    explicaAudio.preload = 'auto';
+    explicaAudio.addEventListener('error', fallback, { once: true });
+    explicaAudio.play().catch(fallback);
+  } catch { fallback(); }
 }
 
 function speakPrompt() {
@@ -410,6 +426,7 @@ root.addEventListener('click', ev => {
     session = null; sounds.clickNav(); go(back);
   }
   else if (action === 'listen') { sounds.tap(); speakPrompt(); }
+  else if (action === 'listen-explica') { sounds.tap(); playExplanation(btn.dataset.lesson); }
   else if (action === 'speak-self') { sounds.select(); session.ui.spoke = true; session.ui.spokeViaMic = false; paintExercise(); }
   else if (action === 'speak-mic') { startSpeaking(); }
   else if (action === 'check') doCheck();

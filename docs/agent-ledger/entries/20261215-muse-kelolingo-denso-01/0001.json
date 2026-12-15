@@ -1,0 +1,30 @@
+{
+  "task": "20261215-muse-kelolingo-denso-01",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-01-ruta-a1c1",
+  "base": "4d0027f7da02c6a9f65681bcfad1f59de338ead8",
+  "summary": "Bucle de ampliación académica A1-C1 (orden fundador 04:54 ET). LEVELS con densidad y puertas de dominio, insignia de nivel visible en Inicio/Camino/lección, tarjeta Tu ruta de A1 a C1 con densidad real (221 palabras, 84 frases, 28 lecciones), Unidad 7 A1 números/hora/días, explicación simple niño-8 sin jerga bloqueada por tests, botón Escuchar la explicación con voz clonada del fundador (archivo assets/voz) y respaldo es-ES. Tests 39/39.",
+  "paths": [
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-denso-01/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-bucle-08"
+  ],
+  "next": "Ciclo 2: Unidad 8 A1 + recoger audios de voz a assets/voz/",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T09:58:18.000Z",
+  "previous": null
+}
