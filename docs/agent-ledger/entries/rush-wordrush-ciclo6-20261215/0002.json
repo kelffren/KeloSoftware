@@ -1,0 +1,38 @@
+{
+  "task": "rush-wordrush-ciclo6-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/rush-wordrush-ciclo6-20261215",
+  "base": "769dc7fded87ae1a02c9268408ed89da584304dd",
+  "summary": "Panel del Árbol en resultado con palabra encendida y totales vía KeloArbolBus.estado(), vuelta a Mapa y Colección, árbol en strip de Colección.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo6-20261215/"
+  ],
+  "changes": [
+    "arbolPanel/arbolEstado",
+    "coll0 en resultado"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node work/tests/wordrush.test.mjs",
+      "result": "PASS",
+      "evidence": "PASS (ver salida del ciclo)"
+    },
+    {
+      "command": "node herramientas/shot.mjs ciclo6 <pantalla>",
+      "result": "PASS",
+      "evidence": "captura mirada, sin solapes ni cara tapada"
+    }
+  ],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 7: UI visual + Kelffren presente.",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T10:12:55.000Z",
+  "previous": "a78ca6173c346400ed0d57a970767943f4fde095f71dc49fb6444c4561c9bbeb"
+}
