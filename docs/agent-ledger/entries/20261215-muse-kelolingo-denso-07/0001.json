@@ -1,0 +1,31 @@
+{
+  "task": "20261215-muse-kelolingo-denso-07",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/kelolingo-denso-07-a2-u12",
+  "base": "58cfd4ca71d08cf861d67066c8d9fb1e76204a6e",
+  "summary": "Ciclo 7 del bucle A1-C1: Unidad 12 A2 comparar y pedir ayuda (4 lecciones nivel A2 visible, explicación niño-8 ≤240 sin jerga, 10 tipos escuchar/hablar/leer/escribir, examen de unidad 16 preguntas automático, jefe-trampa lo barato sin garantía sale caro -> preguntar total con impuesto y devolución, preparación invisible A2 Key en comentarios), voz clonada u11l1-u11l4 recogida (11,6-15,8 s, 44 en la app), explicaciones u12l1-u12l4 encoladas en kelo-fabrica. Densidad 378 palabras/144 frases/48 lecciones/528 ejercicios + 29 tareas puerta A1. Tests 41/41, pasada alumno 48 lecciones sin bloqueos.",
+  "paths": [
+    "site/lingo/assets/voz/u11l1.mp3",
+    "site/lingo/assets/voz/u11l2.mp3",
+    "site/lingo/assets/voz/u11l3.mp3",
+    "site/lingo/assets/voz/u11l4.mp3",
+    "site/lingo/content.mjs",
+    "site/lingo/index.html",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-denso-07/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-denso-06"
+  ],
+  "next": "Ciclo 8: Unidad 13 A2 (citas y transporte) + recoger voz u12",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T20:05:06.000Z",
+  "previous": null
+}
