@@ -1,0 +1,29 @@
+{
+  "task": "20261214-muse-login-transparencia-burbujas-01",
+  "agent": "Muse",
+  "model": "Muse",
+  "type": "FINISH",
+  "branch": "agent/muse/login-transparencia-burbujas",
+  "base": "ef481252dcbfceeb401f547ce77f4b9455cfa426",
+  "summary": "Burbuja rgba .78 y chips rgba .68 con blur; entrada escalonada restaurada en móvil. Sin tocar lógica de login.",
+  "paths": [
+    "site/login-fog.css",
+    "docs/agent-ledger/entries/20261214-muse-login-transparencia-burbujas-01/"
+  ],
+  "changes": [
+    "site/login-fog.css"
+  ],
+  "undone": [],
+  "tests": [
+    "diff solo site/login-fog.css + ledger"
+  ],
+  "blockers": [],
+  "related": [
+    "PR #433"
+  ],
+  "next": "Verificar en vivo y veredicto del fundador en iPhone",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-14T21:55:00-05:00",
+  "previous": null
+}
