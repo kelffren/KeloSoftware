@@ -459,3 +459,10 @@ test('la auto-parada de 15 s no corta tu segunda grabación (ciclo 49 bucle curs
   assert.ok(player.includes('la auto-parada de 15 s no corta tu segunda grabación'), 'marcador ciclo 49');
   assert.ok(player.includes('recToken === myToken'), 'la auto-parada solo actúa sobre su propia grabación');
 });
+
+test('salir mientras pide permiso no abre el micrófono después (ciclo 50 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(player.includes('salir mientras pide permiso no abre el micrófono después'), 'marcador ciclo 50');
+  assert.ok(player.includes('if (disposed) { stream?.getTracks?.().forEach(t => t.stop());'), 'si ya saliste, las pistas se paran y no se graba');
+});

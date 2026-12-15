@@ -791,6 +791,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         }
         starting = false; return;
       }
+      if (disposed) { stream?.getTracks?.().forEach(t => t.stop()); stream = null; starting = false; return; } // ciclo 50: salir mientras pide permiso no abre el micrófono después
       try {
         recorder = new MediaRecorder(stream);
         recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
