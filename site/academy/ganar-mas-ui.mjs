@@ -212,7 +212,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const page=el('div',undefined,'gm-course gm-espacio gme-lesson');box.append(page);
   let voiceOn=true;
   const top=el('header',undefined,'gme-lesson-top');
-  const back=btn(undefined,()=>{clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onExit?.()},'gme-menu');back.setAttribute('aria-label','Salir de la lección'); /* ciclo 45: salir de Paso 2 grabando apaga el micrófono, igual que seguir */back.innerHTML=GME_SVG.chevLeft;
+  const back=btn(undefined,()=>{gone=true;clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onExit?.()},'gme-menu');back.setAttribute('aria-label','Salir de la lección'); /* ciclo 45: salir de Paso 2 grabando apaga el micrófono, igual que seguir */back.innerHTML=GME_SVG.chevLeft;
   const brand=el('p',undefined,'gme-brand');brand.innerHTML=GME_SVG.temple;brand.append(el('span','KELO ACADEMY'));
   const mute=btn(undefined,()=>{voiceOn=!voiceOn;mute.innerHTML=voiceOn?GME_SVG.volume:GME_SVG.volumeX;mute.setAttribute('aria-pressed',String(!voiceOn));if(!voiceOn)try{speechSynthesis.cancel()}catch{}},'gme-mute');
   mute.setAttribute('aria-label','Silenciar la explicación de Kelffren');mute.innerHTML=GME_SVG.volume;
@@ -255,12 +255,13 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   }
   page.append(parts);
   const status=el('p','','gme-rec-status');status.setAttribute('role','status');
-  let recorder=null,chunks=[],stream=null,audioUrl=null,recTimer=null,starting=false; /* ciclo 34: la grabación se para sola; ciclo 48: doble toque en Paso 2 no abre dos micrófonos */
+  let recorder=null,chunks=[],stream=null,audioUrl=null,recTimer=null,starting=false,gone=false; /* ciclo 51: salir de Paso 2 mientras pide permiso no abre el micrófono después */ /* ciclo 34: la grabación se para sola; ciclo 48: doble toque en Paso 2 no abre dos micrófonos */
   const rec=btn(undefined,async()=>{
     if(recorder&&recorder.state==='recording'){recorder.stop();return}
     if(starting)return;starting=true; /* ciclo 48: mientras pide permiso, el segundo toque no abre otro stream huérfano */
     try{
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(gone){stream?.getTracks().forEach(t=>t.stop());stream=null;starting=false;return} /* ciclo 51: ya saliste, las pistas se paran y no se graba */
       chunks=[];recorder=new MediaRecorder(stream);
       recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
       recorder.onstop=()=>{
@@ -281,7 +282,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const recIcon=el('span',undefined,'gme-rec-icon');recIcon.innerHTML=GME_SVG.mic;
   const recLabel=el('span','Grabar mi voz');rec.append(recIcon,recLabel);
   page.append(rec,el('p','Escucha tu grabación y compárala con la mía.','gme-rec-caption'),status);
-  const cont=btn(undefined,()=>{clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onContinue?.()},'gme-continue'); /* ciclo 36: seguir la lección apaga el micrófono, nunca queda abierto en otra pantalla */cont.append(el('span','Seguir la lección'));cont.insertAdjacentHTML('beforeend',GME_SVG.chev);
+  const cont=btn(undefined,()=>{gone=true;clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onContinue?.()},'gme-continue'); /* ciclo 36: seguir la lección apaga el micrófono, nunca queda abierto en otra pantalla */cont.append(el('span','Seguir la lección'));cont.insertAdjacentHTML('beforeend',GME_SVG.chev);
   page.append(cont);
 }
 
