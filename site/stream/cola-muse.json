@@ -448,6 +448,16 @@
    "url": "https://muse.ai/files/1271298526072844/1951702452483121/opmmufnqhcx5ibryp32z340t/ingles-que-paga-modulo-17-supermercado-v1.mp4",
    "sha256": "ba55fff6c8129a075740ca03c3a71ce665ee765f588838936f3f8974b1498e5d",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod18-lavanderia-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 18: lavanderia",
+   "titulo": "INGLÉS QUE PAGA 18: lavanderia",
+   "fecha": "2026-12-14T20:47:35.594387-05:00",
+   "url": "https://muse.ai/files/1271298526072844/2306810059891512/zgx7ko9hrh8298z5udug2iu1/ingles-que-paga-modulo-18-lavanderia-v1.mp4",
+   "sha256": "fa8522a74cb8ee333ef2db6fbb4def2a2a76bd99b545dbd12fc499ef7bcc9f24",
+   "modo": "bolsa"
   }
  ]
 }
