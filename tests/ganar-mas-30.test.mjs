@@ -886,3 +886,12 @@ test('mejora 42/50: álbum de escenas completadas, colección que se llena (enga
   assert.ok(ui.includes('Tu álbum de escenas'), 'Tu álbum de escenas');
   assert.ok(css.includes('.gm-album-grid{'), '.gm-album-grid{');
 });
+
+test('mejora 43/50: insignias por hitos reales, primera llamada y primer jefe (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(ui.includes('mejora 43/50 enganche'), 'mejora 43/50 enganche');
+  assert.ok(ui.includes('Primera llamada'), 'Primera llamada');
+  assert.ok(css.includes('.gm-badge.is-got{'), '.gm-badge.is-got{');
+});
