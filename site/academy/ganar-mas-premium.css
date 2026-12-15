@@ -773,3 +773,10 @@
 .gm30-time.is-heartbeat{display:inline-block;color:#e8c766;font-weight:800;animation:gm-heartbeat .8s ease-in-out infinite}
 @keyframes gm-heartbeat{0%,100%{transform:scale(1)}30%{transform:scale(1.06)}55%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.gm30-timer.is-heartbeat,.gm30-time.is-heartbeat{animation:none}}
+
+/* mejora 10/50 enganche: destellos dorados del acierto */
+.gm30-card{position:relative}
+.gm-sparkles{position:absolute;left:50%;top:38%;width:0;height:0;pointer-events:none;z-index:5}
+.gm-sparkle{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,#fff3c4,#e8c766 60%,transparent 72%);animation:gm-sparkle-fly .95s ease-out both}
+@keyframes gm-sparkle-fly{0%{transform:translate(0,0) scale(.4);opacity:0}18%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gm-sparkles{display:none}}
