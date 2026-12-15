@@ -875,3 +875,8 @@
 .gm-chest-phrase{display:block;font-size:21px;color:#fff3c4;margin:8px 0 2px}
 .gm-chest-es{margin:2px 0 12px;color:#f0d488}
 @media (prefers-reduced-motion:reduce){.gm-chest,.gm-chest-btn,.gm-chest-reveal{animation:none}}
+
+/* mejora 22/50 enganche: errores con humor, Kelffren actúa el malentendido */
+.gm-humor{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:rgba(232,199,102,.1);border:1px dashed rgba(232,199,102,.55);color:#f5e3ae;line-height:1.45;animation:gm-humor-in .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes gm-humor-in{0%{transform:rotate(-2deg) translateY(10px);opacity:0}100%{transform:rotate(-.6deg) translateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gm-humor{animation:none}}
