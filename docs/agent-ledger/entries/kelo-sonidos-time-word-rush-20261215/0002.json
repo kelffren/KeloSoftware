@@ -1,0 +1,22 @@
+{
+  "task": "kelo-sonidos-time-word-rush-20261215",
+  "agent": "muse",
+  "branch": "kelo/sonidos-time-word-rush",
+  "seq": 2,
+  "time": "2026-12-15T03:16:16.537149-05:00",
+  "type": "FINISH",
+  "previous": 1,
+  "summary": "Word Rush sin osciladores (tap/correct_0..4/wrong/unlock/xp/heartLost desde lingo/assets/sfx, espejo); Time Rush eventos principales con familia (correct_0..4/wrong/streak/finish/heartLost/tap/xp/unlock), atmosfericos quedan beep hasta veredicto sobre candidatas",
+  "changes": [
+    "site/word-rush/index.html",
+    "site/academy/time-rush/pvp.mjs",
+    "docs/agent-ledger/entries/kelo-sonidos-time-word-rush-20261215/0001.json",
+    "docs/agent-ledger/entries/kelo-sonidos-time-word-rush-20261215/0002.json"
+  ],
+  "tests": [
+    "node --check pvp.mjs OK",
+    "node --check script inline word-rush OK",
+    "grep: osciladores solo atmosfericos en pvp, cero en word-rush"
+  ],
+  "next": "Verificar en vivo 200 + tamanos; candidatas atmosfericas en kelo-sonidos/candidatas esperando oido"
+}

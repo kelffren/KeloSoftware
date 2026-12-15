@@ -568,23 +568,33 @@ function speakPhrase(w){ const a=w[7]; const f=a?a.enPhrase:null;
   if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[4],0.95,'en'); }
 function speakMeaning(w){ const a=w[7]; const f=a?a.es:null;
   if(f)playVoice(AUDIO_BASE+f); else speakFallback(w[2],0.95,'es'); }
-// ---- Sonido en capas: pitch sube con el combo ----
-let AC=null;
-function tone(f,d,type,g,when){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-  if(AC.state==='suspended')AC.resume();
-  const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+(when||0);
-  o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
-  v.gain.setValueAtTime(g||0.16,t); v.gain.exponentialRampToValueAtTime(.001,t+d);
-  o.connect(v).connect(AC.destination); o.start(t); o.stop(t+d);}catch(e){} }
-function sfxPop(){ tone(520,.07,'triangle',.12); }
-function sfxGood(combo){ const base=620+Math.min(combo,8)*70;
-  tone(base,.14,'sine',.2); tone(base*1.5,.18,'sine',.16,.06); tone(base*2,.22,'triangle',.1,.12);
+// ---- Sonidos KELO: archivos reales de la familia aprobada (orden fundador
+// 2026-12-15). Misma fuente que KeloLingo (espejo: si la familia cambia, este
+// juego cambia solo). Acierto sube con el combo: correct_0..4. Sin osciladores.
+let AC=null; const SFX_BASE='../lingo/assets/sfx/', SFX_V='?v=2';
+const SFX_EXT=(()=>{ try{ return new Audio().canPlayType('audio/ogg; codecs="opus"')?'ogg':'m4a'; }catch(e){ return 'm4a'; } })();
+const sfxBufs={};
+function sfxCtx(){ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume(); return AC; }
+function sfxLoad(name){ if(!sfxBufs[name]){ sfxBufs[name]=fetch(SFX_BASE+name+'.'+SFX_EXT+SFX_V)
+  .then(r=>{ if(!r.ok)throw new Error(r.status); return r.arrayBuffer(); })
+  .then(b=>sfxCtx().decodeAudioData(b)).catch(()=>null); } return sfxBufs[name]; }
+function sfxFile(name,vol){ try{ const ac=sfxCtx();
+  sfxLoad(name).then(buf=>{ if(!buf)return; const src=ac.createBufferSource(),g=ac.createGain();
+    src.buffer=buf; g.gain.value=vol==null?.6:vol;
+    src.connect(g).connect(ac.destination); src.start(); }); }catch(e){} }
+// Precarga al primer toque (política del navegador): después suena al instante.
+addEventListener('pointerdown',()=>{ try{ sfxCtx();
+  ['tap','correct_0','correct_1','correct_2','correct_3','correct_4','wrong','unlock','xp','heartLost']
+    .forEach(sfxLoad); }catch(e){} },{once:true});
+function sfxPop(){ sfxFile('tap',.45); }
+function sfxGood(combo){ sfxFile('correct_'+Math.min(Math.max(combo||0,0),4),.8);
   if(navigator.vibrate)navigator.vibrate(18); }
-function sfxBad(){ tone(220,.16,'triangle',.1); tone(185,.2,'triangle',.09,.09);
+function sfxBad(){ sfxFile('wrong',.7);
   if(navigator.vibrate)navigator.vibrate([35,30,35]); }
-function sfxChest(){ [784,988,1175,1568].forEach((f,i)=>tone(f,.28,'triangle',.18,i*.11));
+function sfxChest(){ sfxFile('unlock',.9);
   if(navigator.vibrate)navigator.vibrate([40,40,90]); }
-function sfxTick(){ tone(950,.05,'square',.045); }
+function sfxTick(){ sfxFile('xp',.3); }
 // ---- Partículas grandes y pocas ----
 const fx=document.getElementById('fx'),fc=fx.getContext('2d'); let parts=[];
 function sizeFx(){ fx.width=innerWidth; fx.height=innerHeight; } sizeFx(); addEventListener('resize',sizeFx);
@@ -1160,7 +1170,7 @@ function bossIntro(w){
     +wordHead(w)
     +'<p class="sub" style="text-align:center">Tres golpes con esta palabra.</p>'
     +'<div class="playdock"><button class="btn purple" id="go">A pelear</button></div></div>';
-  tone(196,.4,'sawtooth',.12); tone(147,.5,'sawtooth',.12,.18);
+  sfxFile('heartLost',.55); // intro jefe: familia cercana; candidata propia esperando oído del fundador
   if(navigator.vibrate)navigator.vibrate([50,40,80]);
   document.getElementById('go').addEventListener('pointerdown',()=>{ sfxPop(); bossRound(w); },{once:true});
 }
