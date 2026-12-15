@@ -209,26 +209,58 @@ function beep(freq, dur = 0.12, type = 'sine', gain = 0.16, delay = 0) {
     osc.stop(t + dur + 0.02);
   } catch { /* sin audio no pasa nada: el juego sigue */ }
 }
-const sndCorrect = () => { beep(880, 0.1); beep(1318, 0.16, 'sine', 0.16, 0.07); };
-const sndWrong = () => beep(196, 0.22, 'triangle', 0.14);
-const sndCombo = () => [1046, 1318, 1568].forEach((f, i) => beep(f, 0.14, 'sine', 0.16, i * 0.07));
+// --- Sonidos KELO: archivos reales de la familia aprobada (orden fundador
+// 2026-12-15). Misma fuente que KeloLingo (espejo: si la familia cambia, este
+// juego cambia solo). Eventos principales sin oscilador; los atmosféricos
+// (tambores/niebla/jefe) quedan en beep hasta el veredicto de oído sobre las
+// candidatas generadas con la misma receta.
+const SFX_BASE = '../../lingo/assets/sfx/', SFX_V = '?v=2';
+const SFX_EXT = (() => { try { return new Audio().canPlayType('audio/ogg; codecs="opus"') ? 'ogg' : 'm4a'; } catch { return 'm4a'; } })();
+const sfxBufs = {};
+function sfxLoad(name) {
+  if (!sfxBufs[name]) {
+    sfxBufs[name] = fetch(SFX_BASE + name + '.' + SFX_EXT + SFX_V)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((b) => { audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); return audioCtx.decodeAudioData(b); })
+      .catch(() => null);
+  }
+  return sfxBufs[name];
+}
+function sfxFile(name, vol = 0.6) {
+  if (S.muted) return;
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    sfxLoad(name).then((buf) => {
+      if (!buf || S.muted) return;
+      const src = audioCtx.createBufferSource(), g = audioCtx.createGain();
+      src.buffer = buf; g.gain.value = vol;
+      src.connect(g).connect(audioCtx.destination); src.start();
+    });
+  } catch { /* sin audio no pasa nada: el juego sigue */ }
+}
+// Precarga al primer toque: después cada efecto suena al instante.
+addEventListener('pointerdown', () => {
+  ['tap','correct_0','correct_1','correct_2','correct_3','correct_4','wrong','streak','finish','heartLost','unlock','xp']
+    .forEach(sfxLoad);
+}, { once: true });
+const sndCorrect = () => sfxFile('correct_0', 0.8);
+const sndWrong = () => sfxFile('wrong', 0.7);
+const sndCombo = () => sfxFile('streak', 0.85);
 const sndCount = (go) => beep(go ? 1568 : 659, go ? 0.35 : 0.15, 'sine', 0.18);
-const sndWin = () => [784, 988, 1175, 1568].forEach((f, i) => beep(f, 0.22, 'sine', 0.16, i * 0.13));
+const sndWin = () => sfxFile('finish', 0.9);
 // --- «Batalla a muerte»: guerra sonora (todo WebAudio, sin archivos) --------
 // Volumen maestro constante: los gains son los de siempre; lo que cambia es
 // el timbre y el pitch, nunca un volumen que asuste ni tape la lección.
 function drumHit(delay = 0, gain = 0.22) { beep(110, 0.2, 'sine', gain, delay); beep(58, 0.26, 'sine', gain * 0.9, delay); }
 const sndDrums = () => { drumHit(0); drumHit(0.3); };                    // lobby: ambos listos
-const sndHit = (combo = 0) => {                                          // golpe por acierto: el pitch sube con la racha
-  const f = 480 + Math.min(combo, 12) * 55;
-  beep(f, 0.07, 'square', 0.09); beep(f * 1.5, 0.1, 'sine', 0.12, 0.03);
-};
+const sndHit = (combo = 0) => sfxFile('correct_' + Math.min(Math.max(combo || 0, 0), 4), 0.8); // acierto: sube con la racha
 const sndThreat = () => beep(150, 0.28, 'sawtooth', 0.05);               // el rival acierta: grave, amenaza
-const sndTickWar = () => beep(990, 0.05, 'sine', 0.07);                  // tick de los últimos 10 s
-const sndHeart = () => { beep(68, 0.1, 'sine', 0.2); beep(68, 0.09, 'sine', 0.15, 0.17); }; // latido últimos 5 s
-const sndFanfare = () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, 0.24, 'triangle', 0.15, i * 0.11));
-const sndLose = () => [392, 330, 262].forEach((f, i) => beep(f, 0.26, 'triangle', 0.09, i * 0.17));
-const sndClickUi = () => beep(720, 0.04, 'sine', 0.05);
+const sndTickWar = () => sfxFile('xp', 0.3);                              // tick de los últimos 10 s
+const sndHeart = () => sfxFile('heartLost', 0.45);                        // corazón últimos 5 s
+const sndFanfare = () => sfxFile('finish', 0.9);
+const sndLose = () => sfxFile('heartLost', 0.7);
+const sndClickUi = () => sfxFile('tap', 0.35);
 const sndFinalHit = () => { drumHit(0, 0.26); beep(1568, 0.42, 'sine', 0.17, 0.06); }; // el último golpe suena distinto
 
 // --- «Diversión»: sonidos con barrido (glissando) y pack de eventos ---------
@@ -259,7 +291,7 @@ const sndGiant = () => { drumHit(0, 0.3); beep(65, 0.4, 'sine', 0.2, 0.02); }; /
 const sndChain = (n = 1) => beep(620 + Math.min(n, 8) * 70, 0.09, 'triangle', 0.11); // ⛓️ eslabón que sube
 const sndBossDrums = () => { drumHit(0, 0.2); drumHit(0.16, 0.22); drumHit(0.3, 0.24); drumHit(0.42, 0.28); }; // 👹 redoble del jefe
 const sndBossFall = () => [392, 523, 659, 784, 1046].forEach((f, i) => beep(f, 0.2, 'triangle', 0.13, i * 0.09)); // 👹 arpegio juguetón al caer
-const sndMilestone = () => { drumHit(0, 0.18); beep(1175, 0.18, 'sine', 0.12, 0.1); }; // 🏁 hito de carrera (10/20/30)
+const sndMilestone = () => sfxFile('unlock', 0.85);                       // 🏁 hito de carrera (10/20/30)
 
 // --- «Batalla a muerte»: efectos visuales ligeros (DOM, sin canvas) --------
 function fxPoint(el) {
@@ -2335,7 +2367,7 @@ function applyView(view) {
   if (rivalPresent && !S.rivalWasPresent && prevState) {
     // El rival ACABA de entrar: sonido suave y, si la pestaña está detrás,
     // el título parpadea «¡Tu rival entró!» hasta que vuelvas a mirar.
-    beep(1175, 0.16, 'sine', 0.1);
+    sfxFile('unlock', 0.5); // rival entró
     blinkTitle();
     const live = $('[data-live]');
     if (live) live.textContent = `${view.rival.name} entró en la sala`;
@@ -2970,7 +3002,7 @@ async function onClick(event) {
       if (hint) hint.hidden = true;
       sndClickUi();
     } else if (act === 'sound-test') {
-      [880, 1175, 1568].forEach((f, i) => beep(f, 0.14, 'sine', 0.14, i * 0.11));
+      sfxFile('correct_0', 0.8);
       const hint = $('[data-soundhint]');
       if (hint) hint.textContent = '🔊 Si escuchaste tres tonos, tu sonido está listo.';
     } else if (act === 'nick-chip') {
@@ -3034,7 +3066,7 @@ async function onClick(event) {
     } else if (act === 'ready') {
       btn.disabled = true;
       btn.textContent = 'Esperando a tu rival…';
-      beep(988, 0.12);
+      sfxFile('tap', 0.5);
       const view = await api(`/pvp-api/rooms/${S.roomId}/ready`, { method: 'POST', token: S.playerToken, body: {} });
       applyView(view);
     } else if (act === 'answer') {
