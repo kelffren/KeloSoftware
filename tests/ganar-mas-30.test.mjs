@@ -719,3 +719,14 @@ test('mejora 24/50: ritmo suave en práctica que baja cuando hablas (enganche)',
   assert.ok(player.includes('Ritmo suave de práctica'), 'chip visible del ritmo');
   assert.ok(css.includes('@keyframes gm-rhythm-pulse'), 'nota que late al ritmo');
 });
+
+test('mejora 25/50: celebración de mitad de camino con confeti (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 25/50 enganche'), 'marcador mejora 25');
+  assert.ok(player.includes('¡Mitad del episodio!'), 'letrero de mitad visible');
+  assert.ok(player.includes('halfCelebrated'), 'una sola vez por sesión');
+  assert.ok(player.includes('celebrate(card, { pieces: 30 })'), 'confeti oficial a mitad');
+  assert.ok(css.includes('.gm-half{'), 'banda dorada de mitad');
+});

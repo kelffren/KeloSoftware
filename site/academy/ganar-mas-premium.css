@@ -892,3 +892,8 @@
 .gm-rhythm-note{font-size:20px;color:#e8c766;animation:gm-rhythm-pulse 1.11s ease-in-out infinite}
 @keyframes gm-rhythm-pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.25);opacity:1}}
 @media (prefers-reduced-motion:reduce){.gm-rhythm-note{animation:none}}
+
+/* mejora 25/50 enganche: celebración de mitad de camino */
+.gm-half{margin:12px 0;padding:14px 16px;border-radius:16px;text-align:center;font-weight:900;font-size:16.5px;color:#241d10;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);box-shadow:0 10px 30px rgba(232,199,102,.45);animation:gm-half-in .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes gm-half-in{0%{transform:translateY(16px) scale(.92);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gm-half{animation:none}}

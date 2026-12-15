@@ -205,6 +205,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* mejora 10/50 enganche: destellos dorados en cada acierto, junto al sonido oficial de acierto */
   let combo = 0;
   let sessionFails = 0; // mejora 21/50: fallos de la sesión para el cofre (solo pantalla, no se guarda)
+  let halfCelebrated = false; // mejora 25/50: mitad de camino una sola vez por sesión
   function paintCombo() {
     const mult = Math.min(combo, 5);
     comboChip.hidden = combo < 2;
@@ -397,6 +398,16 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     if (explainSegs !== 'defer') narrator.explain(explainSegs || defaultExplain); else mentorBubble.textContent = 'Empieza la escena: escúchala completa con subtítulos. Cuando el letrero diga TÚ, esa frase pronto será tuya.';
     react(stepIdx === 0 ? 'saluda' : scene.face === 'celebra' ? 'celebra' : scene.face === 'piensa' || scene.face === 'concentrado' || scene.face === 'determinado' ? 'piensa' : 'idle');
     card.append(el('p', kicker, 'gm30-kicker'), el('h2', title, 'gm30-title'));
+    /* mejora 25/50 enganche: celebración de mitad de camino con confeti oficial al pasar
+     * la mitad del episodio (llegar a Habla): se ve, suena y Kelffren celebra contigo. */
+    if (!isReview && stepIdx === IX.voice && !halfCelebrated) {
+      halfCelebrated = true;
+      const half = el('p', '🎉 ¡Mitad del episodio! Ya pasaste la parte difícil: ahora tu voz mueve la escena.', 'gm-half');
+      half.setAttribute('role', 'status');
+      card.append(half);
+      if (!reduced()) later(() => { try { celebrate(card, { pieces: 30 }); } catch {} }, 250);
+      sfx('kelo.sfx.finish'); buzz([16, 40, 16]);
+    }
     body.append(card);
     return card;
   }
