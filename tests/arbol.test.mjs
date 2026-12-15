@@ -60,6 +60,14 @@ t('c8 contador claro',page.includes('encendidas · '));
 ({bus}=entorno());bus.registrarVista('be the','X');
 t('c8 bus.siguiente aditivo',bus.siguiente()==='you');
 t('c8 bus API vieja sigue',typeof bus.registrarAcierto==='function'&&bus.estado().descubiertas===2);
+// ciclo 9: confirmación dura + 0 honesto + una sola fuente de conteo
+t('c9 nuevo no siembra demo',!page.includes('else{siembra()}')&&page.includes("else{ultima='be'}"));
+t('c9 confirmación dos pasos',page.includes('id="confirmar"')&&page.includes('pedirConfirmacion')&&page.includes('cf-no')&&page.includes('textoPerdida'));
+t('c9 un toque no borra',!page.includes("$('#op-muestra').onclick=()=>{siembra()")&&!page.includes("$('#op-cero').onclick=()=>{for"));
+t('c9 ejemplo etiquetado',page.includes('id="ejemplo"')&&page.includes('no es tu progreso')&&page.includes('esMuestra'));
+t('c9 respaldo recuperable',page.includes('kelo-arbol-respaldo-v1')&&page.includes('op-respaldo'));
+t('c9 contador misma fuente',page.includes('function contador(){const t=progresoTotal()')&&page.includes('function totales(){const t=progresoTotal()'));
+t('c9 guarda preserva campos bus',page.includes('Object.assign({},previo,'));
 // sintaxis de todos los scripts inline (cazó un } perdido en ciclo 5)
 for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)){
   let bien=true;try{new Function(m[1])}catch(e){bien=false}
