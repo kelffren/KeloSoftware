@@ -7,7 +7,7 @@
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
 import {el,button as btn,icon,artImage} from './ui.mjs';
 import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
-import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText,routeStreak} from './ganar-mas-days.mjs?v=escena-premium-1';
+import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText,routeStreak,readActivity} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
 
 
@@ -64,7 +64,7 @@ function gmeHome(page,{cur,doneDays,due,onBack,onOpenDay,scrollToId,onShowMap}){
   const heroText=el('div',undefined,'gme-hero-text');
   heroText.append(el('p','Día '+(cur>30?30:day)+' de 30  ·  '+(cur>30?'B1 funcional':GME_WEEKS[week-1][1]),'gme-eyebrow'));
   const h1=el('h1');h1.innerHTML='Inglés para<br>la vida real';heroText.append(h1,el('p',cur>30?'Temporada completa':'Semana '+week+' · '+GME_WEEKS[week-1][0]));
-  try{const streak=routeStreak(localStorage);heroText.append(el('p',streak>0?'🔥 '+streak+(streak===1?' día seguido':' días seguidos')+' · tu racha sigue viva':'Hoy sumas tu primer día seguido, sin presión','gme-eyebrow'));}catch{}
+  try{const streak=routeStreak(localStorage);const veteran=readActivity(localStorage).length>0;heroText.append(el('p',streak>0?'🔥 '+streak+(streak===1?' día seguido':' días seguidos')+' · tu racha sigue viva':veteran?'Tu historia sigue ahí: hoy sumas un día más, sin presión':'Hoy sumas tu primer día seguido, sin presión','gme-eyebrow'));}catch{} /* ciclo 26: racha rota no es tu primer día */
   hero.append(heroImg,el('div',undefined,'gme-hero-shade'),el('div',undefined,'gme-hero-fade'),heroText);page.append(hero);
   if(cur<=30){
     const ep=el('section',undefined,'gme-episode');ep.setAttribute('aria-label','Tu conversación de hoy');
