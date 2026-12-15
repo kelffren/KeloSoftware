@@ -245,6 +245,15 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     kfWrap.classList.add('gm-kf--' + kind);
     later(() => { reactBadge.hidden = true; }, kind === 'completa' ? 4200 : 1900);
   }
+  /* mejora 22/50 enganche: errores que enseñan con humor — Kelffren actúa el malentendido,
+   * te ríes del error y la pieza correcta se queda. Nunca burla de ti: la broma es la escena. */
+  const HUMOR = [
+    'Kelffren actúa el malentendido: pone cara de «¿me pediste un café o un taxi?» — así se siente cuando una pieza cambia. Por eso esta importa.',
+    'Kelffren lo actúa: asiente muy serio… a la frase equivocada. La escena se congela y todos miran. Mejor reírse aquí que en la calle.',
+    'Kelffren actúa el lío: le entrega a ' + 'la persona equivocada lo que no pidió. Ese segundo de confusión es justo el que tu frase correcta evita.',
+  ];
+  let humorSeed = 0;
+  function humorEl() { const h = el('p', '🎭 ' + HUMOR[humorSeed++ % HUMOR.length], 'gm-humor'); h.setAttribute('role', 'status'); return h; }
   function cheer(kind) {
     if (kind === 'fallo') resetCombo();
     if (kind === 'fallo') sessionFails++;
@@ -699,6 +708,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           }
         }
         else { fb.textContent = 'Esa es otra de hoy. Fíjate en la primera pieza y escúchala otra vez: sin castigo, esto es solo comprobar.'; sfx('kelo.sfx.wrong'); cheer('fallo'); b.disabled = true; b.classList.add('wrong'); }
+        if (!ok) fb.append(humorEl());
       }, 'gm30-option');
       opts.append(b);
     }
@@ -727,6 +737,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (ok) { done = true; built.textContent = src.en; fb.textContent = '¡Completa! «' + answer.en + '» = ' + answer.es + '.'; sfx('kelo.sfx.correct'); cheer('acierto'); speakPhrase(src.en, 1); fb.append(cta('Entendido · seguir', () => variant ? stepVariant() : stepDecide())); } // ciclo 23: el «EN = ES» espera tu toque
         else { fb.textContent = 'Esa pieza es de otra frase de hoy. Piensa qué significa el hueco: «' + answer.es + '».'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
         if (!ok) sessionFails++;
+        if (!ok) fb.append(humorEl());
       }, 'gm30-option');
       opts.append(b);
     }
@@ -794,6 +805,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
         if (ok) { doneEar = true; fb.textContent = '¡Ese oído! Era: «' + target[0] + '» — ' + target[1]; sfx('kelo.sfx.correct'); cheer('acierto'); fb.append(cta('Entendido · seguir', () => stepDecide())); } // ciclo 23: la frase oída espera tu toque
         else { fb.textContent = 'Esa no era. Escucha otra vez y fíjate en la primera palabra.'; sfx('kelo.sfx.wrong'); b.disabled = true; b.classList.add('wrong'); }
         if (!ok) sessionFails++;
+        if (!ok) fb.append(humorEl());
       }, 'gm30-option');
       opts.append(b);
     }
