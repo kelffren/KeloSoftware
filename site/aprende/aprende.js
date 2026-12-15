@@ -301,4 +301,29 @@
       }
     });
   }
+
+  /* Pasada de diseno 12 (2026-12-14): letra mas grande de un toque,
+     como el ajuste de texto de BBC Learning English; se recuerda. */
+  var btnLetra = document.createElement('button');
+  btnLetra.type = 'button'; btnLetra.className = 'letra-grande';
+  function pintaLetra() {
+    var grande = document.documentElement.classList.contains('letra-xl');
+    btnLetra.textContent = grande ? 'Letra normal' : 'Letra más grande';
+    btnLetra.setAttribute('aria-pressed', grande ? 'true' : 'false');
+  }
+  try {
+    if (localStorage.getItem('kelo-letra') === 'xl') {
+      document.documentElement.classList.add('letra-xl');
+    }
+  } catch (e) {}
+  pintaLetra();
+  var ancla = document.querySelector('.respuesta') || document.querySelector('h1');
+  if (ancla) {
+    ancla.parentNode.insertBefore(btnLetra, ancla);
+    btnLetra.addEventListener('click', function () {
+      var grande = document.documentElement.classList.toggle('letra-xl');
+      try { localStorage.setItem('kelo-letra', grande ? 'xl' : 'normal'); } catch (e) {}
+      pintaLetra();
+    });
+  }
 })();
