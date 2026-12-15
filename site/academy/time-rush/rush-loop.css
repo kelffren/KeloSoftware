@@ -102,3 +102,18 @@ body:not(.mode-dark) .tr-feedback{min-height:36px;margin:8px 0 2px}
 /* burbuja del compañero sin tapar medidores ES/EN/OÍDO ni SUPERNOVA */
 body:not(.mode-dark) .tr-stage{min-height:238px}
 body:not(.mode-dark) .tr-meters{margin-bottom:42px}
+
+/* Ciclo 16 · Batalla PvP, Modo RPG y Árbol visibles bajo JUGAR, con su
+   nombre real (antes: enterrados bajo el scroll como «Retar a un amigo» /
+   «Mi personaje», y el Árbol sin entrada en portada). */
+.rl-modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 16px 0}
+.rl-modo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:56px;padding:8px 4px;border-radius:16px;text-decoration:none;cursor:pointer;
+  font:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.01em;color:#3A2A10;
+  background:linear-gradient(160deg,#FFFDF6,#F6ECD4);border:1px solid #E3CF9E;
+  box-shadow:0 6px 16px rgba(120,84,20,.12),inset 0 1px 0 #fff}
+.rl-modo span{font-size:19px;line-height:1}
+.rl-modo-pvp{border-color:#E5B7B0;background:linear-gradient(160deg,#FFF8F6,#FBE9E2)}
+.rl-modo-rpg{border-color:#D8C3EC;background:linear-gradient(160deg,#FCF8FF,#F0E6FA)}
+.rl-modo-arbol{border-color:#B9D98F;background:linear-gradient(160deg,#F7FBEF,#E7F3D4)}
+.rl-modo:active{transform:scale(.97)}

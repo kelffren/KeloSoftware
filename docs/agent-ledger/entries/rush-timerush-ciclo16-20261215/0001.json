@@ -1,0 +1,26 @@
+{
+  "task": "rush-timerush-ciclo16-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-timerush-ciclo16-20261215",
+  "base": "a0556b0c8597b49f047b7e3faa61458923f0e6f2",
+  "summary": "Fila de 3 modos bajo JUGAR (Batalla PvP abre el Coliseo, Modo RPG -> /rpg/, Árbol -> /arbol-palabras/) + renombre de tarjetas + cache bust bucle4/lote2.",
+  "paths": [
+    "site/academy/time-rush/index.html",
+    "site/academy/time-rush/pvp.mjs",
+    "site/academy/time-rush/rush-loop.css",
+    "tests/timerush.test.mjs",
+    "docs/agent-ledger/entries/rush-timerush-ciclo16-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Verificación en vivo + ojo del fundador en iPhone",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T20:16:31.000Z",
+  "previous": null
+}
