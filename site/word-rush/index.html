@@ -465,10 +465,13 @@ function dailyToday(){ const today=new Date().toDateString();
     S.daily={d:today,rounds:0,goalDone:false};
   S.daily.rounds=safeInt(S.daily.rounds,0); return S.daily; }
 dailyToday();
-// Ciclo 9: techo de sesión real. La promesa es 90 s: a los 90 se cierra tras
-// la tarjeta en curso (o a las 16 respuestas) y a los 120 se cierra sí o sí,
-// con victoria parcial digna: lo ganado se celebra y se guarda.
-const SESSION_SOFT=90, SESSION_HARD=120, SESSION_MAX_ANSWERS=16;
+// Ciclo 9+12: techo de sesión real por tiempo Y por respuestas. A los 90 s
+// se cierra tras la tarjeta en curso, a los 120 sí o sí, y a las 20
+// respuestas (opciones, cada ficha de ordenar, jefe y timeouts cuentan)
+// se cierra igual: victoria parcial digna, lo ganado se celebra y se
+// guarda, la misión cuenta y otra ronda queda a un toque. Sin eternizar.
+const SESSION_SOFT=90, SESSION_HARD=120, SESSION_MAX_ANSWERS=20;
+function capReason(){ return ses&&(ses.answers||0)>=SESSION_MAX_ANSWERS?'respuestas':'tiempo'; }
 let capTimer=null;
 function sesElapsed(){ return ses&&ses.t0?(Date.now()-ses.t0)/1000:0; }
 function capReached(){ return !!ses&&(sesElapsed()>=SESSION_SOFT||(ses.answers||0)>=SESSION_MAX_ANSWERS); }
@@ -485,6 +488,7 @@ function parkWord(slug){ if(!S.park||typeof S.park!=='object')S.park={};
   S.park[slug]=(k&&k.d===today)?{d:today,n:k.n+1}:{d:today,n:1};
   return parkedToday(slug); }
 function checkCap(){ if(!ses||ses.closed)return;
+  if((ses.answers||0)>=SESSION_MAX_ANSWERS){ chest(true,'respuestas'); return; }
   if(sesElapsed()>=SESSION_HARD){ chest(true,'tiempo'); return; }
   if(sesElapsed()>=SESSION_SOFT&&!ses.capWarned){ ses.capWarned=true;
     const b=document.querySelector('.stage .bubble');
@@ -1183,7 +1187,7 @@ function roundShell(mood,line,small,body){ toastZone('game');
   app.innerHTML = '<div class="stage mini">'+daniel(st)+'<div class="bubble">'+line
     +(small?'<small>'+small+'</small>':'')+'</div></div>'
     +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb" aria-live="polite"></div>'
-    +'<div class="sesprog"><b>'+'●'.repeat(Math.min(qi+1,8))+'○'.repeat(Math.max(0,8-qi-1))+'</b> Tarjeta '+Math.min(qi+1,8)+' de 8 · cierra a los 90 s con lo ganado</div></div>';
+    +'<div class="sesprog"><b>'+'●'.repeat(Math.min(qi+1,8))+'○'.repeat(Math.max(0,8-qi-1))+'</b> Tarjeta '+Math.min(qi+1,8)+' de 8 · máximo 20 respuestas · cierra con lo ganado</div></div>';
   const ex=document.getElementById('exitGame');
   if(ex)ex.addEventListener('pointerdown',e=>{ e.preventDefault(); sfxPop(); clearInterval(timer); clearInterval(capTimer);
     if(ses&&(ses.ok+ses.bad)>0){ countDailyRound(); save(); } // salir a medias también cuenta lo jugado hoy
@@ -1204,11 +1208,11 @@ function bindOptions(opts,okIdx,why){
     });
   });
 }
-function answer(ok,why,x,y,timedOut){
+function answer(ok,why,x,y,timedOut,precounted){
   try{const B=window.KeloArbolBus,cw=queue[qi]&&queue[qi].w; if(B&&cw)(ok?B.registrarAcierto(cw[0],'Word Rush'):B.registrarFallo(cw[0],'Word Rush'));}catch(e){} // 🌳 v6.5: antes se llamaba al objeto como función y el try tragaba el error
   const fb=document.getElementById('fb');
   const frac=settlePace(ok,!!timedOut); // ajusta el ritmo con la fracción usada de esta tarjeta
-  if(ses){ ses.answers=(ses.answers||0)+1; if(ok){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
+  if(ses){ if(!precounted)ses.answers=(ses.answers||0)+1; if(ok){ ses.ok++; ses.lateRun++; if(ses.lateRun>ses.best)ses.best=ses.lateRun; }
     else { ses.bad++; if(qi<=3)ses.earlyBad++; ses.lateRun=0; } }
   if(ok){
     // Extra por rapidez calculado con la fracción usada REAL, no con el
@@ -1233,8 +1237,8 @@ function answer(ok,why,x,y,timedOut){
   qi++;
   if(fb)fb.innerHTML+=' <span class="tapnext">Toca para seguir ▸</span>';
   let advDone=false; const adv=()=>{ if(advDone)return; advDone=true;
-    if(hearts<=0){ chest(true); } else if(capReached()){ chest(true,'tiempo'); } else next(); };
-  const advT=setTimeout(adv, ok?1200:1700);
+    if(hearts<=0){ chest(true); } else if(capReached()){ chest(true,capReason()); } else next(); };
+  const advT=setTimeout(adv, ok?1000:1400);
   const card=document.querySelector('.card.fit');
   // setTimeout: el toque que respondió no debe contar como «toca para seguir»
   if(card)setTimeout(()=>card.addEventListener('pointerdown',()=>{ clearTimeout(advT); adv(); },{once:true}),60);
@@ -1296,12 +1300,15 @@ function orderRound(w){
     btn.addEventListener('pointerdown',e=>{ e.preventDefault();
       if(locked||btn.classList.contains('used'))return;
       btn.classList.add('used'); sfxPop();
+      if(ses)ses.answers=(ses.answers||0)+1; // ciclo 12: cada ficha es una respuesta
       picked.push(tiles[+btn.dataset.j]);
       document.getElementById('ans').textContent=picked.map(p=>p.t).join(' ');
       if(picked.length===words.length){
         locked=true; clearInterval(timer);
         const ok=picked.every((p,i)=>p.i===i);
-        answer(ok,'<b>'+esc(w[4])+'</b> — así, en ese orden, todos los días.',e.clientX,e.clientY);
+        answer(ok,'<b>'+esc(w[4])+'</b> — así, en ese orden, todos los días.',e.clientX,e.clientY,false,true);
+      }else if(ses&&(ses.answers||0)>=SESSION_MAX_ANSWERS){
+        locked=true; clearInterval(timer); chest(true,'respuestas'); // techo tocado a mitad de frase: cierre digno
       }
     });
   });
@@ -1343,8 +1350,8 @@ function bossRound(w){
       bossHit(good,w,e.clientX,e.clientY);
     });
   });
-  startPaceTimer('boss',()=>{ if(locked)return; locked=true; settlePace(false,true); combo=1; hearts--; sfxBad();
-    setTimeout(()=>{ hearts<=0?chest(true):(capReached()?chest(true,'tiempo'):bossRound(w)); },900); });
+  startPaceTimer('boss',()=>{ if(locked)return; locked=true; if(ses)ses.answers=(ses.answers||0)+1; settlePace(false,true); combo=1; hearts--; sfxBad();
+    setTimeout(()=>{ hearts<=0?chest(true):(capReached()?chest(true,capReason()):bossRound(w)); },900); });
 }
 // Cada golpe del jefe es una tarjeta temporizada más: puntúa y ajusta el
 // ritmo con settlePace, con el mismo factor que el resto de rondas.
@@ -1366,7 +1373,7 @@ function bossHit(good,w,x,y){ try{const B=window.KeloArbolBus; if(B)(good?B.regi
   setTimeout(()=>{ // hit-stop breve antes del siguiente golpe
     if(bossHP<=0){ qi++; chest(); }
     else if(hearts<=0){ chest(true); }
-    else if(capReached()){ chest(true,'tiempo'); }
+    else if(capReached()){ chest(true,capReason()); }
     else bossRound(w);
   }, good?650:1400);
 }
@@ -1391,7 +1398,8 @@ function chest(early,reason){
   const left=W.filter(x=>x[3]===w[3]&&!S.done.includes(x[0])).length;
   const L=nextLogro();
   if(!early&&L.hit)setTimeout(()=>sfxFile('levelUp',.9),700);
-  const casi = early ? ('«'+esc(w[0].toUpperCase())+'» ya está descubierta en tu Árbol y tus '+score+' puntos se quedan guardados.'
+  const casi = early ? ((reason==='respuestas'?'Cerramos a las 20 respuestas, sin eternizar: ':'')
+      +'«'+esc(w[0].toUpperCase())+'» ya está descubierta en tu Árbol y tus '+score+' puntos se quedan guardados.'
       +(parked?' Hoy descansa: mañana vuelve y la conquistamos. La siguiente palabra ya te espera.'
                :' Todavía no es tuya del todo: otra ronda y la conquistamos.'))
     : left===0 ? '¡Zona '+w[3]+' cerrada! 🏆'

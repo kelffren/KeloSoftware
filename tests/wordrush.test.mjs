@@ -34,7 +34,7 @@ ok(h.includes('id="exitGame"'),'c8 salida de partida sin callejón');
 ok(!h.includes('user-scalable=no')&&h.includes('aria-live="polite"'),'c8 zoom permitido y feedback aria-live');
 ok(h.includes("e.key==='Enter'")||h.includes('Enter'),'c8 teclado Enter/Espacio');
 ok(h.includes('min-height:44px'),'c8 objetivos táctiles 44px');
-ok(h.includes('SESSION_SOFT=90')&&h.includes('SESSION_HARD=120')&&h.includes('SESSION_MAX_ANSWERS=16'),'c9 techo de sesión 90/120/16');
+ok(h.includes('SESSION_SOFT=90')&&h.includes('SESSION_HARD=120'),'c9 techo de sesión 90/120');
 ok(h.includes('Victoria parcial')&&h.includes('countDailyRound'),'c9 victoria parcial cuenta misión');
 ok(h.includes('parkedToday')&&h.includes('descansa'),'c9 palabra aparcada tras 2 parciales');
 ok(h.includes('descubiertas 🌳')&&h.includes('arbolChip'),'c9 portada refleja bus');
@@ -45,4 +45,8 @@ ok(h.includes('--kelo-toast-bottom:282px')&&h.includes('toastZone'),'c10 toast s
 ok(h.includes('.card.fit.intro .scene{flex:none')&&h.includes('class="steps"'),'c11 intro sin aire muerto');
 ok(h.includes('max-height:92px')&&h.includes('min-height:64px'),'c11 opciones con techo >=44px');
 ok(h.includes('resultcard')&&h.includes('sesprog'),'c11 resultado sin scroll + progreso sesión');
+ok(h.includes('SESSION_MAX_ANSWERS=20')&&h.includes("capReason()"),'c12 techo 20 respuestas además del tiempo');
+ok(h.includes('cada ficha es una respuesta')&&h.includes("chest(true,'respuestas')"),'c12 fichas y cierre por respuestas cuentan');
+ok(h.includes('Cerramos a las 20 respuestas, sin eternizar'),'c12 victoria parcial digna por techo');
+ok(h.includes('máximo 20 respuestas'),'c12 techo visible en partida');
 console.log('PASS',n,'checks');
