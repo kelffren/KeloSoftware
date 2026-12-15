@@ -1382,6 +1382,14 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
     }
     react('celebra'); reactFx('completa'); buzz([20, 50, 20]); narrator.explain([['es', isReview ? 'Repaso hecho. Lo que repites en voz alta, se queda.' : 'Episodio ' + d.n + ' ganado, protagonista. ' + (d.n >= 30 ? 'Fin de temporada: ya conversas en los temas de tu vida.' : 'La historia sigue: sigue ahora con el próximo episodio o vuelve mañana. Tú mandas.')]]);
     /* Seguir ahora: el enganche se mide aquí — tocar voluntariamente el día siguiente sin volver a la ruta. */
+    /* mejora 32/50 enganche: el problema de la siguiente escena, justo antes de «Seguir ahora» */
+    if (!isReview && d.n < 30 && onNext) {
+      const teaser = el('div', undefined, 'gm-nextscene');
+      teaser.append(el('span', '🎬 SIGUIENTE ESCENA · DÍA ' + (d.n + 1), 'gm30-mini'),
+        el('strong', '«' + next.title + '»', 'gm-nextscene-title'),
+        el('p', next.hook, 'gm-nextscene-hook'));
+      card.append(teaser);
+    }
     if (!isReview && d.n < 30 && onNext) {
       const goNext = cta('Seguir ahora · Día ' + (d.n + 1) + ': ' + next.title, () => { dispose(); onNext(d.n + 1); });
       card.append(goNext);
