@@ -324,9 +324,13 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       const masked = pen.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ']+/g, w => '?'.repeat(Math.min(w.length, 6)));
       const enEl = el('strong', masked, 'gm-hook-masked'); enEl.lang = 'en';
       enEl.setAttribute('aria-label', 'Tu frase de hoy está tapada. Toca Destapar mi frase para verla y oírla.');
-      const pb = btn(undefined, () => speakPhrase(pen, 1), 'gm30-listen'); pb.append(icon('volume-2', 18), el('span', 'Escuchar la frase de hoy'));
+      /* mejora 2/50 enganche: Escuchar gigante con onda que baila mientras la frase suena de verdad */
+      const wave = el('span', undefined, 'gm-listen-wave'); wave.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 5; i++) { const b = el('span'); b.style.animationDelay = (i * 110) + 'ms'; wave.append(b); }
+      const soundPhrase = () => { pb.classList.add('is-sounding'); speakPhrase(pen, 1).finally(() => pb.classList.remove('is-sounding')); };
+      const pb = btn(undefined, soundPhrase, 'gm30-listen gm-listen-giant'); pb.append(icon('volume-2', 22), el('span', 'Escuchar mi frase'), wave);
       const mini = el('span', 'La frase que te salva hoy está tapada', 'gm30-mini');
-      const reveal = btn(undefined, () => { enEl.textContent = pen; enEl.classList.add('is-revealed'); enEl.removeAttribute('aria-label'); mini.textContent = 'Tu frase de hoy, ya es tuya'; reveal.replaceWith(pb); speakPhrase(pen, 1); buzz(12); react('celebra'); }, 'gm30-listen gm-hook-reveal');
+      const reveal = btn(undefined, () => { enEl.textContent = pen; enEl.classList.add('is-revealed'); enEl.removeAttribute('aria-label'); mini.textContent = 'Tu frase de hoy, ya es tuya'; reveal.replaceWith(pb); soundPhrase(); buzz(12); react('celebra'); }, 'gm30-listen gm-hook-reveal gm-listen-giant');
       reveal.append(icon('volume-2', 18), el('span', 'Destapar mi frase y oírla'));
       pay.append(mini, enEl, el('p', 'Necesitas decir: ' + pes), reveal);
       card.append(pay);

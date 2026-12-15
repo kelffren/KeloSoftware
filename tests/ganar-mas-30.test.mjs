@@ -203,7 +203,7 @@ test('pago rápido en el gancho (ciclo 9 bucle curso): frase de hoy audible ante
   const { readFileSync } = await import('node:fs');
   const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
   assert.ok(player.includes('La frase que te salva hoy está tapada'), 'pago en el gancho, tapado con «?» desde la mejora 1/50');
-  assert.ok(player.includes('Escuchar la frase de hoy'), 'botón de audio en el gancho');
+  assert.ok(player.includes('Escuchar mi frase'), 'botón de audio en el gancho');
 });
 
 test('racha visible sin culpa (ciclo 10 bucle curso): se muestra en Tu ruta', async () => {
@@ -497,4 +497,14 @@ test('mejora 1/50: gancho con la frase que salva tapada con «?» (enganche)', a
   assert.ok(player.includes('gm-hook-masked') && player.includes('Destapar mi frase y oírla'), 'frase tapada y destape a un toque');
   assert.ok(player.includes("'Necesitas decir: ' + pes"), 'lo que necesitas decir se lee en español, nada se quita');
   assert.ok(css.includes('.gm-hook-mystery') && css.includes('.gm-hook-reveal'), 'estilo del misterio en premium');
+});
+
+test('mejora 2/50: Escuchar gigante con onda animada al sonar (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 2/50 enganche'), 'marcador mejora 2');
+  assert.ok(player.includes('gm-listen-giant') && player.includes('gm-listen-wave'), 'botón gigante con onda');
+  assert.ok(player.includes("classList.add('is-sounding')") && player.includes('.finally('), 'la onda baila mientras suena de verdad y para al terminar');
+  assert.ok(css.includes('.gm-listen-giant{min-height:64px') || css.includes('min-height:64px'), 'gigante de verdad');
 });
