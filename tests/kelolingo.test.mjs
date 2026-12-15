@@ -292,4 +292,18 @@ t('ecosistema: Inicio, resultado y sin-corazones sin callejón', () => {
   assert.ok(rev.includes('data-view="path"'), 'repaso vacío sin salida');
 });
 
+t('respaldo tras hitos: aparece por unidad, se descarga o se pospone', () => {
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  assert.equal(E.backupDue(s), null);
+  for (const l of ALL_LESSONS.slice(0, 4)) s.lessonsDone[l.id] = { at: 'x' };
+  assert.equal(E.backupDue(s).milestone, 4);
+  assert.ok(R.backupCardHTML(s).includes('Descargar respaldo'));
+  assert.ok(R.homeHTML(s, COURSE, D('2026-12-15T10:00:00')).includes('kl-backup'));
+  E.snoozeBackup(s); assert.equal(E.backupDue(s), null); assert.equal(R.backupCardHTML(s), '');
+  for (const l of ALL_LESSONS.slice(4, 8)) s.lessonsDone[l.id] = { at: 'x' };
+  assert.equal(E.backupDue(s).milestone, 8, 'el siguiente hito vuelve a avisar');
+  E.markBackup(s, D('2026-12-15T10:00:00')); assert.equal(E.backupDue(s), null);
+  assert.ok(s.lastBackupAt.includes('2026-12-15'));
+});
+
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);

@@ -361,4 +361,24 @@ export function parseImport(text, now = new Date()) {
   return { ok: true, state: regenHearts(sanitize(raw, now), now) };
 }
 
+/** Hitos de respaldo: cada unidad (4 lecciones) toca recordar descargar el progreso.
+ *  La sincronización con cuenta/login queda fuera del bucle (decisión del fundador). */
+export const BACKUP_MILESTONES = [4, 8, 12, 16, 20, 24];
+export function backupDue(state) {
+  const done = Object.keys(state.lessonsDone || {}).length;
+  const hit = [...BACKUP_MILESTONES].reverse().find(m => done >= m) || 0;
+  if (!hit) return null;
+  if ((state.backupMilestone || 0) >= hit || (state.backupSnoozed || 0) >= hit) return null;
+  return { milestone: hit, done, lastBackupAt: state.lastBackupAt || null };
+}
+export function markBackup(state, now = new Date()) {
+  state.backupMilestone = Object.keys(state.lessonsDone || {}).length;
+  state.lastBackupAt = now.toISOString();
+  return state;
+}
+export function snoozeBackup(state) {
+  state.backupSnoozed = Object.keys(state.lessonsDone || {}).length;
+  return state;
+}
+
 export { dayKey };

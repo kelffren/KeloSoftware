@@ -1,0 +1,41 @@
+{
+  "task": "20261215-muse-kelolingo-bucle-04",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-bucle-04-respaldo",
+  "base": "9da765634d841a1d64f3d85b60ab8b768ec48781",
+  "summary": "Al cerrar cada unidad (4/8/12/16/20/24 lecciones) Inicio y Resultado muestran tarjeta de respaldo con descarga en un toque y «Ahora no» que pospone al siguiente hito. Fecha del último respaldo visible. Sincronización con login queda anotada como decisión del fundador, fuera del bucle. Tests 34/34.",
+  "paths": [
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-bucle-04/"
+  ],
+  "changes": [
+    "site/lingo/engine.mjs: hitos de respaldo",
+    "site/lingo/render.mjs: tarjeta respaldo + fecha",
+    "site/lingo/main.mjs: marcar/posponer",
+    "site/lingo/index.html: bucle4",
+    "tests 34/34"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "34/34 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-bucle-03"
+  ],
+  "next": "Ciclo 5: liga cierre de semana real y celebración",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T09:47:08.000Z",
+  "previous": "dd9fb18e071fd32455d9bd4b862c321ca24fceb6ee26a6f89aee94687b3dfa4b"
+}
