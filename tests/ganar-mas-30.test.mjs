@@ -339,3 +339,11 @@ test('día bloqueado tocado explica cuándo se abre (ciclo 33 bucle curso)', asy
   assert.equal((ui.match(/se abre al terminar el Día/g) || []).length, 2, 'mapa y home explican qué terminar para abrirlo');
   assert.ok(ui.includes("setAttribute('aria-disabled','true')"), 'sigue bloqueado para lectores de pantalla, sin desbloquear nada');
 });
+
+test('paso 2 pro: la grabación se para sola (ciclo 34 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('se para sola a los 20 segundos'), 'aviso visible mientras graba');
+  assert.ok(ui.includes("recTimer=setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},20000)"), 'auto-parada a los 20 s, micrófono nunca abierto sin límite');
+  assert.ok(ui.includes('clearTimeout(recTimer)'), 'parar a mano limpia el temporizador');
+});
