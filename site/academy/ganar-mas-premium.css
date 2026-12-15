@@ -836,3 +836,14 @@
 .gm-imita-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8912f,#e8c766,#fff3c4);transition:width 1s cubic-bezier(.2,1.2,.4,1)}
 .gm-imita-note{margin:8px 0 0;color:#f5f5f7}
 @media (prefers-reduced-motion:reduce){.gm-imita-fill{transition:none}}
+
+/* mejora 18/50 enganche: consecuencia visible en el personaje al decidir */
+.gm-conseq{margin:0 0 8px;padding:10px 12px;border-radius:12px;font-weight:800;font-size:16px;animation:gm-conseq-in .45s cubic-bezier(.2,1.5,.4,1) both}
+.gm-conseq.is-ok{background:linear-gradient(90deg,rgba(47,158,110,.35),rgba(232,199,102,.25));color:#c9f5dd;border:1px solid rgba(155,231,196,.6)}
+.gm-conseq.is-fail{background:rgba(255,255,255,.06);color:#f0d488;border:1px solid rgba(212,175,55,.5)}
+@keyframes gm-conseq-in{0%{transform:translateY(14px) scale(.94);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+.gm-conseq--ok{animation:gm-char-cheer .8s ease both}
+.gm-conseq--fail{animation:gm-char-shrink .8s ease both}
+@keyframes gm-char-cheer{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px) rotate(-2deg)}55%{transform:translateY(0)}75%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes gm-char-shrink{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(6px) scale(.94) rotate(2.5deg)}}
+@media (prefers-reduced-motion:reduce){.gm-conseq,.gm-conseq--ok,.gm-conseq--fail{animation:none}}
