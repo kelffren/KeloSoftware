@@ -24,4 +24,10 @@ ok(h.includes('Meta de hoy cumplida')&&h.includes('sfxGoal'),'c5 meta con premio
 ok(h.includes("S.streak===1?' día'"),'c5 racha gramática 1 día');
 ok(h.includes('arbolPanel')&&h.includes('KeloArbolBus.estado()'),'c6 árbol visible vía API existente');
 ok(h.includes('encendida en tu Árbol')&&h.includes('id="coll0"'),'c6 palabra encendida + vuelta a colección');
+ok(!h.includes('.card.fit) .stage{display:none}'),'c7 Kelffren visible en partida');
+ok(h.includes('CHEST_SVG')&&h.includes('optkey'),'c7 cofre SVG y letras A-D');
+ok(h.includes('.zone{flex:none}'),'c7 mapa sin tarjetas cortadas');
+const main=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
+let parses=true; try{ new Function(main); }catch(e){ parses=false; console.error(e.message); }
+ok(parses,'JS principal parsea sin errores de sintaxis');
 console.log('PASS',n,'checks');

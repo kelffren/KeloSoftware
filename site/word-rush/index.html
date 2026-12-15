@@ -250,7 +250,10 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .chrome{position:relative;z-index:5;background:#FAF6ED;flex:none;padding-bottom:4px}
 #app{flex:1;min-height:0;overflow:auto}
 #app:has(.card.fit){display:flex;flex-direction:column;overflow:hidden}
-#app:has(.card.fit) .stage{display:none}
+#app:has(.card.fit) .stage{display:flex;flex:none;align-items:center;gap:10px;margin:6px 0 8px}
+#app:has(.card.fit) .stage .kelffren{width:58px;height:72px;flex:0 0 58px;border-radius:14px}
+#app:has(.card.fit) .stage .bubble{font-size:14px;padding:9px 12px;margin:0}
+#app:has(.card.fit) .stage .bubble small{font-size:12px}
 .wrap:has(.card.fit) .xpbar,.wrap:has(.card.fit) .xplabel{display:none}
 .wrap:has(.card.fit) .logo{font-size:15px}
 .card.fit{flex:1;min-height:0;margin:0;padding:12px 14px 10px;display:flex;flex-direction:column;overflow:hidden;border-radius:18px}
@@ -264,7 +267,7 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .card.fit .q{font-size:17px;line-height:1.25;margin:6px 0}
 .card.fit .q .hint{font-size:14px}
 .card.fit .opts{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-.card.fit .opt{flex:1 1 0;min-height:0;margin:0;padding:6px 12px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.card.fit .opt{flex:1 1 0;min-height:0;margin:0;padding:6px 14px;border-radius:14px;display:flex;flex-direction:row;align-items:center;gap:12px;overflow:hidden}.optkey{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#F7F1E1;border:1.5px solid #E7D9AE;color:#8A6400;font-weight:900;display:grid;place-items:center;font-size:15px}.opt.ok .optkey{background:#2F9E6E;color:#fff;border-color:#2F9E6E}.opt.bad .optkey{background:#E4572E;color:#fff;border-color:#E4572E}.optbody{min-width:0}
 .card.fit > .btn{flex:none;min-height:40px;margin:4px 0;padding:8px 12px;font-size:15px;border-radius:14px}
 .card.fit .opt-word{font-size:clamp(15px,4vw,18px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.fit .opt-phon{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -276,10 +279,10 @@ button:focus-visible,.find:focus-visible{outline:3px solid #263D30;outline-offse
 .card.fit .tiles{margin:0;gap:6px}
 .card.fit .tile{min-height:40px;padding:8px 12px;font-size:16px}
 .card.fit .fb{flex:none;min-height:0;margin-top:6px;font-size:14px}
-.card.fit .chest{font-size:18px;min-height:48px;cursor:pointer;font-weight:800;background:#263D30;color:#fff;border-radius:16px}
+.card.fit .chest{font-size:17px;min-height:64px;cursor:pointer;font-weight:800;background:linear-gradient(180deg,#FFF6DE,#F7E8BC);color:#6B4E00;border:1.5px solid #E7D9AE;border-radius:16px;gap:12px;padding:6px 14px}
 .card.fit .bigscore{font-size:48px;margin:0}
 #app:has(.map){display:flex;flex-direction:column;overflow:hidden}
-#app:has(.map) .stage{display:none}
+#app:has(.map) .stage{display:flex} .zone{flex:none}
 #app:has(.map) .map{flex:1;min-height:0;overflow:auto;margin:8px 0}
 #app:has(.map) #play2{flex:none;margin-top:0}
 #app:has(.card) ~ .foot,#app:has(.map) ~ .foot,#app:has(.collcard) ~ .foot,#app:has(.find) ~ .foot{display:none}
@@ -1080,7 +1083,8 @@ function next(){
 }
 // Presentación integrada en 5 s: escucha → fonética gigante → úsala. Sin pantallas muertas.
 function intro(w){ try{window.KeloArbolBus?.registrarVista(w[0],'Word Rush')}catch(e){} // 🌳 verla la descubre
-  app.innerHTML = '<div class="card fit intro"><div class="kicker">PALABRA NUEVA</div>'
+  app.innerHTML = '<div class="stage mini">'+daniel(kfPick('entrada'))+'<div class="bubble">Palabra nueva: escúchala y hazla tuya.<small>Al conquistarla se enciende en tu Árbol 🌳</small></div></div>'
+    +'<div class="card fit intro"><div class="kicker">PALABRA NUEVA</div>'
     +wordHead(w)
     +'<div class="mean tap" id="meanTap" title="Escuchar el significado">significa <b>'+w[2]+'</b></div>'
     +'<div class="scene"><div class="kicker">'+(SAYS[w[3]]||'ASÍ SE DICE')+'</div>'
@@ -1102,7 +1106,7 @@ function roundShell(mood,line,small,body){
     +'<div class="card fit">'+hudGame()+body+'<div class="fb" id="fb"></div></div>';
 }
 function optionsHTML(opts){
-  return '<div class="opts">'+opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'</div>';
+  return '<div class="opts">'+opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="optkey">'+'ABCD'[i]+'</span><span class="optbody">'+o+'</span></button>').join('')+'</div>';
 }
 function bindOptions(opts,okIdx,why){
   document.querySelectorAll('.opt').forEach(btn=>{
@@ -1222,7 +1226,8 @@ function orderRound(w){
 let bossHits=0;
 function bossIntro(w){
   bossHP=3; bossHits=0;
-  app.innerHTML='<div class="card fit intro"><div class="kicker">JEFE</div>'
+  app.innerHTML='<div class="stage mini">'+daniel(kfPick('jefe'))+'<div class="bubble">¡El jefe! Tres golpes y la palabra es tuya. ⚔️</div></div>'
+    +'<div class="card fit intro"><div class="kicker">JEFE</div>'
     +wordHead(w)
     +'<p class="sub" style="text-align:center">Tres golpes con esta palabra.</p>'
     +'<div class="playdock"><button class="btn purple" id="go">A pelear</button></div></div>';
@@ -1279,6 +1284,7 @@ function bossHit(good,w,x,y){ try{const B=window.KeloArbolBus; if(B)(good?B.regi
   }, good?650:1400);
 }
 // Resultado de la ronda: puntuación grande, palabra aprendida, cierre «te falta 1» y cofre variable
+const CHEST_SVG='<svg viewBox="0 0 96 72" width="72" height="54" aria-hidden="true"><rect x="8" y="30" width="80" height="36" rx="8" fill="#8A5A12"/><path d="M8 34a40 26 0 0 1 80 0z" fill="#B9822E"/><rect x="8" y="30" width="80" height="7" fill="#E9C46A"/><rect x="42" y="24" width="12" height="22" rx="3" fill="#F4D35E" stroke="#8A5A12" stroke-width="2"/><circle cx="48" cy="35" r="3.4" fill="#8A5A12"/><path d="M20 14l2.4 5 5.6.8-4 4 1 5.6-5-2.6-5 2.6 1-5.6-4-4 5.6-.8z" fill="#F4D35E"/><path d="M74 8l1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6z" fill="#E9C46A"/></svg>';
 function chest(early){
   clearInterval(timer); kfCompanionArm(false); if(!early)sfxFinish();
   const w=focus;
@@ -1309,12 +1315,13 @@ function chest(early){
   const farewell=early?'Repásala y la conquistamos en la siguiente.'
     : dd2.goalDone?'✅ Meta de hoy cumplida (+💎2). Mañana seguimos'+(nz?' con '+nz:'')+' y tu racha crece.'
     : 'Meta de hoy: '+dd2.rounds+'/'+DAILY_GOAL+' rondas '+dailyDots()+' — '+(DAILY_GOAL-dd2.rounds===1?'una más y la cierras.':'te faltan '+(DAILY_GOAL-dd2.rounds)+'.');
-  app.innerHTML='<div class="card fit intro"><div class="kicker">RESULTADO</div>'
+  app.innerHTML='<div class="stage mini">'+daniel(early?kfPick('anima'):kfPick('logro'))+'<div class="bubble">'+(early?'Casi. La repasamos y vuelve a ser tuya.':'¡Palabra conquistada! Mira tu cofre. 🎉')+'</div></div>'
+    +'<div class="card fit intro"><div class="kicker">RESULTADO</div>'
     +'<div class="bigscore">'+score+'</div>'
     +'<div class="scorelabel">puntos · ⭐ '+S.xp+' XP · 🔥 '+S.streak+(S.streak===1?' día':' días')+'</div>'
     +'<div class="scene"><p class="sub">'+comment+'</p><p class="casi">'+casi+'</p><p class="casi">'+farewell+'</p>'
     +wordHead(w)+'<div class="mean">significa <b>'+w[2]+'</b></div>'+arbolPanel(w,early)+'</div>'
-    +'<div class="playdock"><div class="chest" id="chest">Toca el cofre</div><div id="prize"></div>'
+    +'<div class="playdock"><div class="chest" id="chest" role="button" aria-label="Abrir el cofre de recompensa">'+CHEST_SVG+'<span>Toca el cofre</span></div><div id="prize"></div>'
     +'<button class="btn gold" id="again0">▶ Otra ronda · siguiente: '+esc((W[nextWord()]||w)[0].toUpperCase())+'</button>'
     +'<div class="navrow"><button class="btn ghost" id="map0">🗺️ Mapa</button>'
     +'<button class="btn ghost" id="coll0">🏆 Colección</button></div></div></div>';
