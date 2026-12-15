@@ -190,6 +190,22 @@ export async function readAloud({ text, lang, url }) {
   return sayIn(text, lang);
 }
 
+// Sonidos principales: archivos reales de la familia oficial (misma fuente
+// que PvP/KeloLingo, site/lingo/assets/sfx). Cero osciladores nuevos; los
+// atmosféricos de combate (jefe) y la música quedan como están, esperando
+// el oído del fundador.
+const SFX_BASE = '../../lingo/assets/sfx/', SFX_V = '?v=2';
+const SFX_EXT = (() => { try { return new Audio().canPlayType('audio/ogg; codecs="opus"') ? 'ogg' : 'm4a'; } catch { return 'm4a'; } })();
+const sfxBufs = {};
+function sfxFile(name, vol = 0.7) {
+  if (!ctx || !sfxBus) return;
+  sfxBufs[name] ??= fetch(SFX_BASE + name + '.' + SFX_EXT + SFX_V)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => ctx.decodeAudioData(b)).catch(() => null);
+  sfxBufs[name].then(buf => { if (!buf || !soundOn) return;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; g.gain.value = vol; src.connect(g).connect(sfxBus); src.start(); });
+}
 function note(freq, { dur = 0.14, vol = 0.18, type = 'triangle', bus = sfxBus, when = 0, slide = 0 } = {}) {
   if (!ctx || !bus) return;
   const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
@@ -201,13 +217,13 @@ function note(freq, { dur = 0.14, vol = 0.18, type = 'triangle', bus = sfxBus, w
 export function play(event, data = {}) {
   if (!soundOn || !ctx || speaking) return;
   switch (event) {
-    case 'correct': { const k = Math.min(PENTA.length - 1, (data.combo || 1) - 1); note(PENTA[k], { dur: 0.16, vol: 0.22 }); note(PENTA[k] * 2, { dur: 0.1, vol: 0.06, type: 'sine', when: 0.02 }); break; } // Candy-Crush-style rising pitch per combo
+    case 'correct': sfxFile('correct_' + Math.min(4, Math.max(0, (data.combo || 1) - 1)), 0.8); break; // sube con la racha, archivo oficial
     case 'wrong': academySfx('kelo.sfx.wrong'); break;
-    case 'combo': [0, 2, 4, 7].forEach((s, i) => note(PENTA[Math.min(9, s + (data.fire || 0))], { dur: 0.18, vol: 0.16, when: i * 0.06 })); break;
-    case 'recovered': note(392, { dur: 0.12, vol: 0.18, type: 'square' }); note(784, { dur: 0.3, vol: 0.14, when: 0.08, slide: 1.5 }); break;
-    case 'supernova': for (let i = 0; i < 8; i++) note(PENTA[i], { dur: 0.22, vol: 0.12, when: i * 0.045 }); note(60, { dur: 0.5, vol: 0.3, type: 'sine', slide: 0.5 }); break;
+    case 'combo': sfxFile('streak', 0.85); break;
+    case 'recovered': sfxFile('matchOk', 0.8); break;
+    case 'supernova': sfxFile('goalReached', 0.9); break;
     case 'boss': note(80, { dur: 0.35, vol: 0.35, type: 'sawtooth', slide: 0.5 }); break;
-    case 'mastery': [0, 4, 7, 9].forEach((s, i) => note(PENTA[s], { dur: 0.4, vol: 0.12, type: 'sine', when: i * 0.09 })); break;
+    case 'mastery': sfxFile('unlock', 0.9); break;
     case 'finish': academySfx('kelo.sfx.finish'); break;
     case 'dk.spin': for (let i = 0; i < 6; i++) note(1400 + (i % 2) * 300, { dur: 0.03, vol: 0.05, type: 'square', when: i * 0.07 }); break; // reel clicks
     case 'dk.coins': for (let i = 0; i < (data.n || 5); i++) note([2093, 2637, 3136, 2349][i % 4], { dur: 0.09, vol: 0.09, type: 'triangle', when: 0.5 + i * 0.055 }); break; // coin cascade

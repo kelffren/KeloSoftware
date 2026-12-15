@@ -1,6 +1,6 @@
 // KELO Time Rush · UI glue. State lives in session.mjs/memory.mjs; this file only renders and routes learning events
 // to the Impact Engine (fx.mjs) and the Sound Engine (audio.mjs). The clock runs on performance.now() and never pauses.
-import { createGame, ask, answer, finish, left, MULT, TIERS, MODES, DURATION } from './session.mjs';
+import { createGame, ask, answer, finish, left, MULT, NEED, TIERS, MODES, DURATION } from './session.mjs';
 import { createMemory, isMastered } from './memory.mjs';
 import * as audio from './audio.mjs';
 import * as fx from './fx.mjs';
@@ -9,7 +9,7 @@ import { createEtico } from './modes/etico.mjs';
 import { createDark } from './modes/dark.mjs';
 import { createMetrics, recordSession, recordOneMore, recordVisit, rates, ROWS } from './modes/metrics.mjs';
 import { resolveReading, resolveListen, estimateReadingMs, loadManifest } from './reading.mjs';
-import { BUCLE_KEY, proposito, leerBucle } from './rush-loop.mjs';
+import { BUCLE_KEY, proposito, leerBucle, comboMeta } from './rush-loop.mjs';
 import { mountKelffren, kelffrenEvent, kelffrenSet, kelffrenPreload, kelffrenSay, kelffrenWarm, kelffrenCompanion, kfGreeting, kfResultComment } from './kelffren.mjs'; // Kelffren animado: reacciona a eventos reales y acompaña (Modo Compañero)
 
 const $ = id => document.getElementById(id);
@@ -269,6 +269,7 @@ function feedback(text, cls) { $('feedback').textContent = text; $('feedback').c
 function renderFire(msg) {
   const c = FIRE[g.fire]; $('multi').textContent = '×' + MULT[g.fire]; $('multi').dataset.fire = g.fire; $('multi').style.color = c; $('multi').style.textShadow = `0 0 ${g.fire * 10 + 4}px ${c}`;
   $('hype').textContent = msg || TIERS[g.fire];
+  if ($('rlCombo')) $('rlCombo').textContent = comboMeta(g.fire, g.streak, NEED, MULT);
 }
 function render() {
   $('score').textContent = g.score; $('acc').textContent = g.total ? Math.round(g.hits / g.total * 100) + '%' : '—';

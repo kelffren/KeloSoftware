@@ -10,3 +10,6 @@
 /* Fin: otra ronda SIEMPRE visible a un toque (sticky sobre el pliegue) */
 #again{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;
   box-shadow:0 12px 28px rgba(181,10,34,.35);min-height:64px}
+.rl-combo{margin-top:4px;padding:5px 12px;border-radius:999px;background:#FFF3D6;border:1px solid #E3CF9E;
+  color:#6B4A00;font-size:12.5px;font-weight:850}
+.tr-retained{margin-bottom:84px}
