@@ -1,0 +1,24 @@
+{
+  "task": "rush-wordrush-ciclo12-20261215",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "START",
+  "branch": "agent/muse/rush-wordrush-ciclo12-20261215",
+  "base": "558dc4097a63010bc71173f1efad441810168e46",
+  "summary": "Techo de 20 respuestas además del tiempo (opciones, cada ficha de ordenar, jefe y timeouts cuentan; cierre a mitad de frase si se toca), victoria parcial digna que celebra, guarda, cuenta misión y deja otra ronda a un toque. Fallando cierra en 3 respuestas/5 toques/10,2 s.",
+  "paths": [
+    "site/word-rush/index.html",
+    "tests/wordrush.test.mjs",
+    "docs/agent-ledger/entries/rush-wordrush-ciclo12-20261215/"
+  ],
+  "changes": [],
+  "undone": [],
+  "tests": [],
+  "blockers": [],
+  "related": [],
+  "next": "Ciclo 13: conteo único encendidas + Jugar sin scroll.",
+  "version": 1,
+  "seq": 1,
+  "time": "2026-12-15T12:25:06.000Z",
+  "previous": null
+}
