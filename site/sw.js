@@ -72,7 +72,7 @@ const publicCatalogs=new Set(['academy/imported.json','academy/biblioteca/muestr
 // Safari rechaza una navegación si la respuesta del service worker trae redirecciones
 // (p. ej. una respuesta cacheada durante la migración de dominio). Servir siempre una
 // respuesta limpia en navegaciones y no guardar nunca la respuesta cruda de red.
-const clean=async r=>{const h=new Headers(r.headers);h.delete('content-encoding');h.delete('content-length');return new Response(await r.arrayBuffer(),{status:200,headers:h})};
+const clean=async r=>{const h={};r.headers.forEach((v,k)=>{if(k!=='content-encoding'&&k!=='content-length')h[k]=v});return new Response(await r.arrayBuffer(),{status:200,headers:h})};
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return;let p=u.pathname.slice(root.pathname.length);if(!p||p.endsWith('/'))p+='index.html';if(!/\.(html|m?js|css|svg|png|webmanifest)$/.test(p)&&!publicCatalogs.has(p)||p==='sw.js')return;e.respondWith((async()=>{const c=await caches.open(objects);const nav=e.request.mode==='navigate';const id=nav?e.resultingClientId:e.clientId;let build=nav?await read(c,'ready'):id?await read(c,'client-'+id):null;if(nav&&build){const candidate=await read(c,'build-'+build);if(!await complete(c,candidate))build=await rollback(c,build,'missing')}if(build){const m=await read(c,'build-'+build);const f=m?.files.find(x=>x.path===p);if(f){const hit=await c.match(key(f.sha));if(hit){if(nav&&id)await write(c,'client-'+id,build);return nav||hit.redirected?clean(hit):hit}return Response.error()}}const res=await fetch(e.request,{cache:'no-cache'});return nav&&res.redirected?Response.redirect(res.url,302):res;})());});
 
 
