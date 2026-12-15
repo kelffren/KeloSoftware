@@ -35,12 +35,9 @@ const base='http://127.0.0.1:8091/KeloSoftware/';
  await go('discover');
  const enrollment=()=>p.evaluate(()=>localStorage.getItem('kelo-mis-cursos-v1'));
  await click('Entrar a clase');
- await p.locator('.gm-close').click();
- assert.equal(await enrollment(),null);
- await click('Entrar a clase');
- await click('Empezar gratis');
+ assert.equal(await p.locator('.gm-cover').count(),0);
  assert.deepEqual(JSON.parse(await enrollment()).items.map(e=>e.source),['free']);
- console.log('PASS close + free');
+ console.log('PASS entrada directa al curso, sin portada antigua');
  await go('library');
  const samples=new Set();
  for(const [id,slug] of [['codigo','el-codigo-del-ingles'],['mapa','el-mapa-completo'],['escucha','el-secreto-del-ingles-rapido']]){

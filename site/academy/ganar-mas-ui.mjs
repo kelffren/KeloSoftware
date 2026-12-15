@@ -1,32 +1,15 @@
-// «Inglés para Ganar Más» screens: the single course card for Explorar, the sales cover (owner's text, lines appear
-// one by one; reduced motion shows them all at once) and the PREMIUM course screen (rediseño 2026-12-10):
+// «Inglés para Ganar Más» screens: the single course card for Explorar and the PREMIUM course screen (rediseño 2026-12-10).
+// La portada antigua (cerdito/audífonos, «Empezar gratis») se borró el 2026-12-14 por orden del fundador:
 // hero con anillo de progreso y «Día X de 30», panel de presión «Ya deberías saber», la RUTA DE 30 DÍAS jugable
 // (ganar-mas-days.mjs + ganar-mas-player.mjs), repasos SRS vencidos, documentación de la metodología, panel del
 // ecosistema (curso serio vs apps de práctica). Los módulos «Profundiza» salieron de Curso (orden 2026-12-12).
 // El progreso clásico viene de ganar-mas-model.mjs (solo LEE el estado histórico); el de la ruta 30 vive en su
 // propia clave (ganar-mas-days.mjs). Nada se migra y nadie pierde progreso.
 import {el,button as btn,icon,artImage} from './ui.mjs';
-import {COVER,COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta,writeCourseMeta,checkoutTarget} from './ganar-mas-model.mjs';
+import {COURSE_TITLE,MODULES,pathItems,courseProgress,nextItem,planDay,readCourseMeta} from './ganar-mas-model.mjs';
 import {DAYS,MILESTONES,shouldKnow,readPlan,writePlan,currentDay,dueCards,VOICE_PASS,personalizeText} from './ganar-mas-days.mjs?v=escena-premium-1';
 import {EPISODES,ACTS,actOf,THEMES,KELFFREN,setArt} from './ganar-mas-cine.mjs?v=escena-premium-1';
-import {createNarrator,narratorControls} from './ganar-mas-voz.mjs?v=escena-premium-1';
 
-/* Kelffren acompaña en CADA pantalla del curso (orden del fundador): avatar presente, explicación
- * breve en voz en español + texto en burbuja, inglés nativo cuando pronuncia una frase, y controles
- * «Silenciar explicación» / «Repetir» persistentes. Sin gesto previo, solo texto (política iOS). */
-function companion(storage,face,segments){
-  const wrap=el('div',undefined,'gm-companion');
-  const img=el('img',undefined,'gm-companion-face');img.src=KELFFREN[face]||KELFFREN.saludo;img.alt='Kelffren, tu mentor';img.loading='lazy';
-  const bubble=el('p',undefined,'gm-companion-bubble');bubble.setAttribute('role','status');
-  const narrator=createNarrator({storage,bubble});
-  const controls=narratorControls(narrator,{btn,el});
-  wrap.append(img,bubble,controls.wrap);
-  narrator.explain(segments);
-  wrap.addEventListener('pointerdown',()=>{const was=narrator.unlocked;narrator.unlock();if(!was)narrator.explain(segments)},{once:true});
-  return wrap;
-}
-
-const reduced=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function bar(percent,label){
   const row=el('div',undefined,'ac-progress');const track=el('div',undefined,'ac-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label',label);
@@ -47,31 +30,6 @@ export function ganarMasCard(state,{onOpen,compact}={}){
   if(!compact){const art=el('div',undefined,'ac-continue-art');art.append(artImage('headset',{size:200}));card.append(art)}
   return card;
 }
-
-/** Sales cover. onStart() runs after the CTA when there is no checkout URL (the button does not charge). */
-export function ganarMasCover(box,{storage,onStart,onClose}){
-  const page=el('div',undefined,'gm-cover');page.setAttribute('role','region');page.setAttribute('aria-label','Presentación de '+COURSE_TITLE);
-  const close=btn(undefined,onClose,'gm-close');close.setAttribute('aria-label','Cerrar presentación');close.append(icon('t-x',20));
-  const hero=el('header',undefined,'gm-hero');
-  const arts=el('div',undefined,'gm-arts');arts.append(artImage('headset',{size:150}),artImage('economy',{size:120}));
-  hero.append(el('p',COVER.eyebrow,'gm-eyebrow'),el('h1',COVER.title,'gm-title'),el('p',COVER.tagline,'gm-tagline'),arts,el('p',COVER.promise,'gm-promise'));
-  const story=el('div',undefined,'gm-story');
-  const comp=companion(storage,'saludo',[['es','Soy Kelffren y te acompaño en todo el curso. En 30 días vas a conversar en los temas de tu vida, empezando por saludar a un cliente así:'],['en','Hello! How can I help you today?'],['es','Primero te explico cada frase pieza por pieza; después practicas y hablas. Si quieres, silencia mi explicación y léela.']]);
-  const lines=COVER.story.map((t,i)=>{const p=el('p',t,'gm-line'+(i===0?' gm-q':'')+(t===COVER.story[8]?' gm-brand':''));story.append(p);return p});
-  const cta=btn(undefined,()=>{
-    const m=readCourseMeta(storage);writeCourseMeta(storage,{...m,introSeen:true,startedAt:m.startedAt??Date.now()});
-    const url=checkoutTarget();if(url)location.href=url;else onStart();
-  },'ac-cta gm-cta');cta.append(el('span',checkoutTarget()?COVER.cta:'Empezar gratis'));
-  const foot=el('footer',undefined,'gm-foot');if(!checkoutTarget())foot.append(el('p','Practica las lecciones de inglés sin tarjeta ni suscripción. El progreso se guarda en este navegador.','gm-closing'));foot.append(cta,el('p',COVER.closing,'gm-closing'));
-  page.append(close,hero,comp,story,foot);box.append(page);
-  let timer=null;
-  const showAll=()=>{clearTimeout(timer);for(const l of lines)l.classList.add('on');skip.hidden=true};
-  const skip=btn('Ver todo',showAll,'gm-skip');story.append(skip);
-  if(reduced()){showAll();page.classList.add('gm-static')}
-  else{let i=0;const step=()=>{lines[i]?.classList.add('on');i++;if(i<lines.length)timer=setTimeout(step,1100);else skip.hidden=true};timer=setTimeout(step,500)}
-  return ()=>clearTimeout(timer);
-}
-
 
 /* ——— PORT EXACTO del espacio ingles-para-ganar-mas v7 (muestra previa) ———
  * TopBar/Home/tabbar de client/src/App.tsx + theme.css, assets del espacio en
@@ -286,7 +244,7 @@ export function ganarMasLessonPaso2(box,{onExit,onContinue}){
 }
 
 /** Course screen (premium): hero + presión + ruta 30 días jugable + SRS + metodología + ecosistema. Sin módulos: fuera por orden del fundador 2026-12-12. */
-export function ganarMasScreen(box,{state,storage,courses,openLesson,onCover,onBack,onOpenDay}){
+export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOpenDay}){
   const meta=readCourseMeta(storage),today=planDay(meta.startedAt);
   const plan30d=readPlan(storage), cur=currentDay(plan30d);
   const doneDays=Object.values(plan30d.days).filter(x=>x?.done).length;
