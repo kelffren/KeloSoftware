@@ -212,7 +212,7 @@ export function ganarMasLessonPaso2(box,{day=1,storage,onExit,onContinue}){
   const page=el('div',undefined,'gm-course gm-espacio gme-lesson');box.append(page);
   let voiceOn=true;
   const top=el('header',undefined,'gme-lesson-top');
-  const back=btn(undefined,onExit,'gme-menu');back.setAttribute('aria-label','Salir de la lección');back.innerHTML=GME_SVG.chevLeft;
+  const back=btn(undefined,()=>{clearTimeout(recTimer);recTimer=null;if(recorder&&recorder.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());onExit?.()},'gme-menu');back.setAttribute('aria-label','Salir de la lección'); /* ciclo 45: salir de Paso 2 grabando apaga el micrófono, igual que seguir */back.innerHTML=GME_SVG.chevLeft;
   const brand=el('p',undefined,'gme-brand');brand.innerHTML=GME_SVG.temple;brand.append(el('span','KELO ACADEMY'));
   const mute=btn(undefined,()=>{voiceOn=!voiceOn;mute.innerHTML=voiceOn?GME_SVG.volume:GME_SVG.volumeX;mute.setAttribute('aria-pressed',String(!voiceOn));if(!voiceOn)try{speechSynthesis.cancel()}catch{}},'gme-mute');
   mute.setAttribute('aria-label','Silenciar la explicación de Kelffren');mute.innerHTML=GME_SVG.volume;

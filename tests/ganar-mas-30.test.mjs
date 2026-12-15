@@ -422,3 +422,10 @@ test('repaso prioritario va primero (ciclo 44 bucle curso)', () => {
   ] };
   assert.deepEqual(dueCards(plan, 6).map(c => c.day), [5, 2], 'la frase fallada hablando abre el repaso; hechas y futuras fuera');
 });
+
+test('salir de Paso 2 grabando apaga el micrófono (ciclo 45 bucle curso)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../site/academy/ganar-mas-ui.mjs', import.meta.url), 'utf8');
+  assert.ok(ui.includes('salir de Paso 2 grabando apaga el micrófono'), 'marcador ciclo 45');
+  assert.ok(!ui.includes("btn(undefined,onExit,'gme-menu')"), 'fuera la salida que dejaba el mic abierto');
+});
