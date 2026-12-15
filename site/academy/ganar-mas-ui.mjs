@@ -362,6 +362,22 @@ export function ganarMasScreen(box,{state,storage,courses,openLesson,onBack,onOp
   ruta.append(el('h2','Tu ruta · 30 conversaciones','ac-h2'),el('p','Semana a semana, con miniaturas, candados y tu conversación de cierre. Toca un día para entrar a su episodio.','ac-sub'));
   const verRuta=btn(undefined,showMap,'gme-start gme-route-open');verRuta.append(el('span','Ver Tu ruta'));verRuta.insertAdjacentHTML('beforeend',GME_SVG.chev);
   ruta.append(verRuta);page.append(ruta);
+  /* mejora 37/50 enganche: cofre semanal al completar 5 días, premio frase de la calle */
+  {const STREET=[['You got it.','Entendido, cuenta conmigo.'],['No worries.','No te preocupes, todo bien.'],['Sounds good to me.','Me suena bien.'],['Let me check real quick.','Déjame revisar rapidito.'],['I appreciate you.','Te lo agradezco, de verdad.'],['We are good.','Estamos bien, sin problema.']];
+   const opened=Math.floor(doneDays/5),prog=doneDays%5;
+   const box=el('section',undefined,'gm-weekchest');box.setAttribute('aria-label','Cofre semanal: '+prog+' de 5 días para el próximo cofre');
+   const pips=el('div',undefined,'gm-weekchest-pips');
+   for(let i=0;i<5;i++)pips.append(el('span',i<prog||(opened>0&&prog===0)?'●':'○','gm-weekchest-pip'+(i<prog||(opened>0&&prog===0)?' on':'')));
+   box.append(el('p','🧰 Cofre semanal · frase de la calle','gm-weekchest-title'),pips);
+   if(opened>0){const prize=STREET[Math.min(opened,STREET.length)-1];
+     box.append(el('p','Completaste 5 días y abriste tu cofre. Tu frase de la calle:','gm-weekchest-txt'),
+       el('strong',prize[0],'gm-weekchest-phrase'),el('p',prize[1],'gm-weekchest-es'));
+     const hear=btn(undefined,()=>gmeSpeak(prize[0]),'gme-start gm-weekchest-hear');
+     hear.append(el('span','▶ Escuchar mi frase'));box.append(hear);
+     if(prog>0)box.append(el('p','Y ya llevas '+prog+' de 5 para el siguiente cofre.','gm-weekchest-txt'));
+   }else box.append(el('p','Llevas '+doneDays+' de 5 días. Al completar 5 se abre tu cofre con una frase de la calle que no sale en la lección.','gm-weekchest-txt'),
+     el('strong','🔒 «••• ••• •••»','gm-weekchest-phrase'));
+   page.append(box);}
 
   /* ——— SRS vencido ——— */
   if(due.length){
