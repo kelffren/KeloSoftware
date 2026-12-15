@@ -236,3 +236,10 @@ test('atraso sin culpa (ciclo 20 bucle curso): la ruta espera, no castiga', asyn
   assert.ok(!ui.includes('por detrás de tu calendario'), 'fuera el reproche');
   assert.ok(!ui.includes('El tiempo va a pasar igual'), 'fuera la presión con culpa');
 });
+
+test('decide acertado espera tu toque (ciclo 21 bucle curso): la explicación why no se va sola', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  assert.ok(!player.includes('if (ok) later(() => stepExam(), 1400)'), 'fuera el auto-avance a 1,4 s al acertar');
+  assert.ok(player.includes('ciclos 13+21'), 'acierto y fallo avanzan con tu toque');
+});
