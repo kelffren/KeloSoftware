@@ -377,3 +377,9 @@ html.letra-xl{font-size:118%}
 body.practica .frase .es{filter:blur(6px);opacity:.55;cursor:pointer}
 body.practica .frase.revelada .es{filter:none;opacity:1}
 @media (prefers-reduced-motion:reduce){body.practica .frase .es{transition:none}}
+
+/* Pasada de diseno 16 (2026-12-15): escuchar todas las frases seguidas. */
+.btn.escuchar-todas{display:block;margin:0 0 12px}
+.btn.escuchar-todas[aria-pressed='true']{font-weight:800}
+.frase.sonando{outline:2px solid currentColor;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.frase.sonando{transition:none}}
