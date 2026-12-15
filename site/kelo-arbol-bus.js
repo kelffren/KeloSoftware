@@ -91,6 +91,18 @@
     } catch (e) {}
   }
 
+  function diaDe(t) { var d = new Date(t || Date.now());
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  /* aditivo (ciclo 10): libro diario dentro de la misma clave kelo-arbol-v1.
+     dias[fecha]={enc,pts} solo palabras oficiales; los clientes viejos lo
+     ignoran y este bus ignora su ausencia (retroactivo por marcas t). */
+  function sumaHoy(d, clave, nueva, puntos) {
+    if (OFICIALES.indexOf(clave) < 0) return;
+    if (!d.dias || typeof d.dias !== 'object') d.dias = {};
+    var hoy = diaDe(), r = d.dias[hoy] || (d.dias[hoy] = { enc: 0, pts: 0 });
+    if (nueva) r.enc++; r.pts += puntos;
+    for (var k in d.dias) if (k < diaDe(Date.now() - 7 * 864e5)) delete d.dias[k];
+  }
   function toca(d, clave, fuente) {
     var w = d.m[clave], nueva = false;
     if (!w) { w = d.m[clave] = { p: 0, a: 0, i: 0, pts: 0, nv: 1, f: fuente, t: Date.now(), u: Date.now() }; nueva = true; }
@@ -102,6 +114,7 @@
     var r = toca(d, clave, fuente), w = r.w, antes = w.nv;
     if (r.nueva) w.pts += 5; // descubrirla: vista primera vez (+5 una sola vez)
     w.pts += puntos; w.nv = nivelDe(w.pts); w.p = maestriaDe(w.pts);
+    sumaHoy(d, clave, r.nueva, puntos + (r.nueva ? 5 : 0));
     if (w.nv > antes) subidas.push({ palabra: clave.toUpperCase(), nv: w.nv });
     d.ultima = clave;
     return r.nueva;
@@ -190,10 +203,23 @@
     } catch (e) { return null; }
   }
 
+  /* aditivo: lo encendido/sumado HOY en cualquier juego (misión cruzada).
+     enc = max(libro diario, marcas t de hoy) para contar también lo jugado
+     con clientes viejos sin libro; pts = libro diario. */
+  function estadoHoy() {
+    try {
+      var d = lee(), hoy = diaDe(), encT = 0;
+      for (var k in d.m) { var w = d.m[k];
+        if (w.t && OFICIALES.indexOf(k) >= 0 && diaDe(w.t) === hoy) encT++; }
+      var r = (d.dias && d.dias[hoy]) || { enc: 0, pts: 0 };
+      return { dia: hoy, encendidas: Math.max(r.enc | 0, encT), puntos: r.pts | 0 };
+    } catch (e) { return { dia: diaDe(), encendidas: 0, puntos: 0 }; }
+  }
+
   window.KeloArbolBus = {
     registrarVista: registrarVista, registrarAcierto: registrarAcierto,
     registrarFallo: registrarFallo, desbloquear: desbloquear,
     desbloquearSiguientes: desbloquearSiguientes, celebrar: celebrar,
-    estado: estado, siguiente: siguiente, nivelDe: nivelDe, UMBRALES: UMBRALES.slice()
+    estado: estado, estadoHoy: estadoHoy, siguiente: siguiente, nivelDe: nivelDe, UMBRALES: UMBRALES.slice()
   };
 })();
