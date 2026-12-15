@@ -788,6 +788,16 @@
    "url": "https://muse.ai/files/1271298526072844/2021740195188857/qugry5qx6n3wn5lk6v7gmays/ingles-que-paga-modulo-40-cine-v1.mp4",
    "sha256": "4d8afafbbded1da337596484c1d26894fd68343593146cc4cf79293cfecd0990",
    "modo": "bolsa"
+  },
+  {
+   "id": "kelo-ingles-que-paga-mod41-concierto-v1-20261214",
+   "tipo": "video",
+   "nombre": "INGLÉS QUE PAGA 41: concierto",
+   "titulo": "INGLÉS QUE PAGA 41: concierto",
+   "fecha": "2026-12-15T11:47:40.954436-05:00",
+   "url": "https://muse.ai/files/1271298526072844/1647504670462406/um7l3ri06sz3hug0w0d87gwk/ingles-que-paga-modulo-41-concierto-v1.mp4",
+   "sha256": "7fd75f6fa26aa2bd18cf640c1bd4beca2700db4659344c3e28c7683d907fc753",
+   "modo": "bolsa"
   }
  ]
 }
