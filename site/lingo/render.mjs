@@ -10,6 +10,18 @@ import * as E from './engine.mjs';
 import { companionHTML, reactionFor } from './companion.mjs';
 import { icon } from './icons.mjs';
 import { offerCardHTML } from './offer.mjs';
+import { LEVELS, densityStats } from './content.mjs';
+
+/** Insignia de nivel visible en ruta, inicio y lección (orden fundador: clasificar cada lección). */
+export const levelBadgeHTML = level => `<span class="kl-level" aria-label="Nivel ${esc(level || 'A1')}">${esc(level || 'A1')}</span>`;
+
+/** Tarjeta de densidad: ruta A1→C1 y lo que ya hay dentro, sin promesas garantizadas. */
+export function densityHTML(course, state) {
+  const d = densityStats(course);
+  const done = Object.keys(state.lessonsDone || {}).length;
+  const chips = LEVELS.map(l => `<span class="kl-route-chip${d.byLevel[l.id] ? ' is-live' : ''}"><b>${l.id}</b><small>${l.name}</small></span>`).join('<span class="kl-route-arrow" aria-hidden="true">→</span>');
+  return `<div class="kl-card kl-density"><h3>Tu ruta de A1 a C1</h3><div class="kl-route">${chips}</div><p class="kl-muted">Hoy dentro hay <b>${d.words} palabras</b>, <b>${d.phrases} frases</b> y <b>${d.lessons} lecciones</b> (${done} hechas por ti). Cada semana entra más. La ruta completa pide practicar fuerte cada día: la app, el directo y hablar en voz alta. Sin atajos mágicos, pero con camino claro.</p></div>`;
+}
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -136,7 +148,7 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
       <div class="kl-hero-cta">
         <p class="kl-eyebrow kl-hero-eyebrow">Tu camino · ${esc(course.title)}</p>
         <h1>${doneCount >= states.length ? '¡Curso completado!' : doneCount === 0 ? 'Empieza tu primera lección' : 'Sigue donde ibas'}</h1>
-        <p class="kl-hero-sub">${esc(current.unit.title)} · <b>${esc(current.lesson.title)}</b><br><span class="kl-scene">${esc(current.lesson.scene)}</span></p>
+        <p class="kl-hero-sub">${levelBadgeHTML(current.lesson.level)} ${esc(current.unit.title)} · <b>${esc(current.lesson.title)}</b><br><span class="kl-scene">${esc(current.lesson.scene)}</span></p>
         ${doneCount >= states.length
           ? '<button class="kl-btn kl-btn-gold kl-btn-hero" data-action="go" data-view="graduation">Ver mi ceremonia</button>'
           : `<button class="kl-btn kl-btn-gold kl-btn-hero" data-action="start-lesson" data-lesson="${current.lesson.id}">${doneCount === 0 ? 'Empezar ahora · 3 min' : 'Continuar'}</button>`}
@@ -164,6 +176,7 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
         <b>${icon('shop')} Tienda de gemas</b><span>Recarga corazones con tus gemas KELO</span>
       </button>
     </div>
+    ${densityHTML(course, state)}
     ${ecosystemHTML('home')}
     ${doneCount >= 1 ? offerCardHTML('home') : ''}
     ${backupCardHTML(state)}
@@ -276,13 +289,13 @@ export function pathHTML(state, course, now = new Date()) {
           aria-label="${esc(s.lesson.title)}${s.state === 'done' ? ' (completada, practicar)' : s.isCurrent ? ' (actual)' : ' (bloqueada)'}">
           <span class="kl-node-icon">${nodeIcon}</span>
         </button>
-        <div class="kl-node-label"><b>${esc(s.lesson.title)}</b><span>${s.isCurrent ? 'Tú vas aquí' : esc(s.lesson.scene)}</span></div>
+        <div class="kl-node-label"><b>${levelBadgeHTML(s.lesson.level)} ${esc(s.lesson.title)}</b><span>${s.isCurrent ? 'Tú vas aquí' : esc(s.lesson.scene)}</span></div>
       </div>`;
     }).join('');
     const H = chestY + 150;
     const trail = `<svg class="kl-map-trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="kl-trail-bg" d="${trailPath(pts, items.length)}"/>${doneUpTo > 0 ? `<path class="kl-trail-done" d="${trailPath(pts, doneUpTo)}"/>` : ''}</svg>`;
     return `<section class="kl-unit kl-world" style="--unit-accent:${UNIT_ACCENTS[ui % UNIT_ACCENTS.length]}">
-      <header class="kl-unit-head"><img class="kl-unit-art" src="${artURL('unidad-' + (ui % 6 + 1))}" alt="" width="256" height="256" loading="lazy" decoding="async" draggable="false"><div><h2>${esc(unit.title)}</h2><p>${esc(unit.desc)}</p></div><span class="kl-unit-num">Unidad ${ui + 1}</span></header>
+      <header class="kl-unit-head"><img class="kl-unit-art" src="${artURL('unidad-' + (ui % 6 + 1))}" alt="" width="256" height="256" loading="lazy" decoding="async" draggable="false"><div><h2>${levelBadgeHTML(unit.level)} ${esc(unit.title)}</h2><p>${esc(unit.desc)}</p></div><span class="kl-unit-num">Unidad ${ui + 1}</span></header>
       <div class="kl-path kl-map" style="height:${H}px">${trail}${nodes}${chest}</div>
     </section>`;
   }).join('');

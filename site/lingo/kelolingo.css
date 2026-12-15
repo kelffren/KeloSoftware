@@ -514,3 +514,14 @@ body > div[role="status"][style*="2147483000"]{background:linear-gradient(180deg
 .kl-eco-link{min-height:60px}
 @media (max-width:380px){.kl-ex-q{font-size:20px}.kl-speak-phrase{font-size:25px}.kl-results{gap:8px}}
 @media (prefers-reduced-motion: reduce){.kl-confetti i,.kl-speak-mic.is-listening{animation:none!important;transition:none!important}}
+
+/* Ruta densa A1→C1: insignia de nivel, tarjeta de densidad, explicación con voz */
+.kl-level{display:inline-block;background:var(--ink);color:var(--gold);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900;letter-spacing:.06em;vertical-align:2px}
+.kl-unit-head .kl-level{background:var(--gold);color:var(--ink)}
+.kl-route{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap}
+.kl-route-chip{display:grid;justify-items:center;gap:0;border:1px solid var(--line);border-radius:12px;padding:6px 8px;opacity:.45;min-width:52px}
+.kl-route-chip.is-live{opacity:1;border-color:var(--gold);background:var(--gold-soft)}
+.kl-route-chip small{font-size:10px;color:var(--ink-soft);text-align:center}
+.kl-route-arrow{align-self:center;color:var(--ink-soft);font-weight:900}
+.kl-tip p{margin:6px 0}
+.kl-explica-btn{min-height:44px;margin-top:4px}
