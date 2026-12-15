@@ -53,17 +53,17 @@ export function earnLessonGold(lessonId) {
  * Quizá aparece un cofre: si el servidor dice que sí, muestra el overlay y
  * llama onDone al cerrarlo. En cualquier otro caso llama onDone al instante.
  */
-export async function maybeChest(onDone) {
+export async function maybeChest(onDone, { sounds } = {}) {
   if (!token()) { onDone(); return; }
   let data;
   try {
     data = await api('/rpg-api/chest/roll', {});
   } catch { onDone(); return; }
   if (!data.appears || !data.challenge) { onDone(); return; }
-  showChest(data.challenge, onDone);
+  showChest(data.challenge, onDone, sounds);
 }
 
-function showChest(challenge, onDone) {
+function showChest(challenge, onDone, sounds) {
   const overlay = document.createElement('div');
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', 'Cofre RPG');
@@ -75,9 +75,10 @@ function showChest(challenge, onDone) {
     + 'font-family:inherit;max-height:92vh;overflow:auto';
   overlay.appendChild(card);
   document.body.appendChild(overlay);
+  try { sounds?.modalOpen?.(); } catch {}
 
   const paint = (inner) => { card.innerHTML = inner; };
-  const close = () => { overlay.remove(); onDone(); };
+  const close = () => { overlay.remove(); try { sounds?.modalClose?.(); } catch {} onDone(); };
   const rewardText = (r) => r.kind === 'oro' ? `🪙 ¡${r.gold} de oro!`
     : r.kind === 'piedra' ? `${r.stone.icon} ¡${esc(r.stone.name)} (${esc(r.stone.quality)})!`
     : `${r.item.slotIcon} ¡${esc(r.item.name)}! ${esc(r.item.qualityName)} · ❤️ ${r.item.life} · 🛡️ ${r.item.defense} · ✨ ${esc(r.item.specialName)}`;

@@ -11,11 +11,11 @@ import * as E from './engine.mjs';
 import * as R from './render.mjs';
 import { reactionFor, companionHTML, enhanceCompanions } from './companion.mjs';
 import { speak, unlockAudio } from './audio.mjs';
-import { createSounds } from './sounds.mjs';
-import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs';
+import { createSounds } from './sounds.mjs?v=v9-1';
+import { confettiBurst, floatText, chestOpen, installPressSounds, starSounds, xpTicks } from './fx.mjs?v=v9-1';
 import { placementQuestions, placementResult } from './onboarding.mjs';
 import { track as trackEvent } from './offer.mjs';
-import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=rpg2'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
+import { maybeChest, earnLessonGold } from './rpg-chest.mjs?v=rpg3'; // Cofre RPG (fase 1): aditivo, nunca bloquea la lección
 
 const root = document.getElementById('app');
 // Dentro de Academy (iframe ?embed=1) la barra de Lingo pasa arriba para no apilar dos docks inferiores.
@@ -222,6 +222,7 @@ function doCheck() {
   else if (ex.type === 'MATCH') { given = Object.keys(ui.matched || {}).sort((a, b) => a - b).map(i => ui.matched[i]); if (given.length !== ex.pairs.length) ready = false; }
   if (!ready) { root.querySelector('.kl-challenge')?.classList.add('is-need'); return; }
 
+  sounds.check();
   const ok = checkAnswer(ex, given);
   try{window.KeloArbolBus?.(ok?window.KeloArbolBus.registrarAcierto(ex.say||ex.answer||(ex.pairs?ex.pairs.map(q=>q.en).join(' '):''),'KeloLingo'):window.KeloArbolBus.registrarFallo(ex.say||ex.answer||'','KeloLingo'))}catch(e){} // 🌳
   session.attempts += 1;
@@ -263,6 +264,18 @@ function doCheck() {
   }
 }
 
+// Celebraciones del día (v9): racha diaria que sube y meta diaria cumplida. Se comparan contra lo que había al empezar la sesión.
+let daySnap = null;
+function snapDay() { daySnap = { lastDay: state.lastDay, xpToday: state.xpDay === state.lastDay ? state.xpToday : 0 }; }
+function celebrateDay(s) {
+  if (!daySnap) return;
+  const goal = E.dailyGoalXp(state), after = state.xpToday || 0, before = daySnap.xpToday || 0;
+  const streakUp = daySnap.lastDay !== state.lastDay && state.streak > 0, goalHit = before < goal && after >= goal;
+  let at = 2500;
+  if (streakUp) { setTimeout(() => sounds.dailyStreak(), at); at += 2400; }
+  if (goalHit) setTimeout(() => sounds.goalReached(), at);
+  daySnap = null;
+}
 let chestBusy = false;
 function doNext() {
   if (chestBusy || !session) return;
@@ -275,7 +288,7 @@ function doNext() {
     if (session.index >= session.queue.length) { finishSession(); return; }
     if (!session.practice && state.hearts <= 0 && session.index < session.queue.length) { finishSession(true); return; }
     paintExercise();
-  });
+  }, { sounds });
 }
 
 function finishSession(outOfHearts = false) {
@@ -283,12 +296,13 @@ function finishSession(outOfHearts = false) {
   if (s.memory) { try { sessionStorage.removeItem('kelo.lingo.memory'); } catch {} }
   if (outOfHearts && !E.sessionOutcome({ outOfHearts, errors: s.errors.length }).complete) {
     // Sin corazones: la lección NO se completa. Lo ganado por ejercicio ya quedó guardado.
-    sounds.heartLost();
+    sounds.noHearts();
     save();
     show(R.auroraHTML() + R.noHeartsHTML(state));
     return;
   }
   if (s.errors.length === 0) sounds.levelUp(); else sounds.finish();
+  celebrateDay(s);
   let unitJustCompleted = false, gems = s.gems;
   if (s.lessonId && !s.review) {
     const { lesson, unit } = lessonById.get(s.lessonId);
@@ -323,7 +337,7 @@ function finishSession(outOfHearts = false) {
 root.addEventListener('click', ev => {
   unlockAudio(window);
   const offer = ev.target.closest('a[data-offer]');
-  if (offer) { trackEvent('lingo_offer_click', { placement: offer.dataset.offer, embedded }); return; }
+  if (offer) { sounds.offer(); trackEvent('lingo_offer_click', { placement: offer.dataset.offer, embedded }); return; }
   const btn = ev.target.closest('[data-action]'); if (!btn || btn.disabled) return;
   const action = btn.dataset.action;
   if (action.startsWith('ob-') && ob) {
@@ -337,15 +351,15 @@ root.addEventListener('click', ev => {
       if (ob.q >= PQ.length) { ob.skipUnits = placementResult(ob.answers, PQ).skipUnits; ob.step = 'result'; }
     }
     else if (action === 'ob-skip') { sounds.clickNav(); finishOnboarding(true); return; }
-    else if (action === 'ob-finish') { sounds.levelUp(); finishOnboarding(false); return; }
+    else if (action === 'ob-finish') { sounds.onboardingDone(); finishOnboarding(false); return; }
     sounds.select(); show(R.onboardingHTML(ob, PQ)); return;
   }
   if (action === 'export-progress') { exportProgress(); return; }
   if (action === 'import-progress') { root.querySelector('[data-role="import-file"]')?.click(); return; }
-  if (action === 'go') { sounds.clickNav(); go(btn.dataset.view); }
-  else if (action === 'start-lesson') { sounds.select(); startLesson(btn.dataset.lesson); }
-  else if (action === 'start-review') { sounds.select(); startReview(); }
-  else if (action === 'start-memory') { sounds.select(); startMemory(); }
+  if (action === 'go') { if (btn.closest('.kl-nav')) sounds.tab(); else sounds.clickNav(); go(btn.dataset.view); }
+  else if (action === 'start-lesson') { sounds.select(); snapDay(); startLesson(btn.dataset.lesson); }
+  else if (action === 'start-review') { sounds.select(); snapDay(); startReview(); }
+  else if (action === 'start-memory') { sounds.select(); snapDay(); startMemory(); }
   else if (action === 'exit-lesson') {
     if (session && session.index > 0 && btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.setAttribute('aria-label', 'Salir de verdad'); btn.textContent = '?'; return; }
     const back = session?.memory ? 'home' : 'path';
@@ -358,7 +372,7 @@ root.addEventListener('click', ev => {
   else if (action === 'pick-tf') { sounds.select(); session.ui.selected = btn.dataset.value === 'true'; paintExercise(); }
   else if (action === 'pick-token') { sounds.tokenPlace(); (session.ui.order ??= []).push(Number(btn.dataset.token)); paintExercise(); }
   else if (action === 'unpick-token') { sounds.tokenRemove(); session.ui.order = (session.ui.order || []).filter(i => i !== Number(btn.dataset.token)); paintExercise(); }
-  else if (action === 'match-left') { sounds.select(); session.ui.matchSel = Number(btn.dataset.index); paintExercise(); }
+  else if (action === 'match-left') { const i = Number(btn.dataset.index); if (session.ui.matchSel === i) { sounds.deselect(); session.ui.matchSel = null; } else { sounds.select(); session.ui.matchSel = i; } paintExercise(); }
   else if (action === 'match-right') {
     if (session.ui.matchSel == null) return;
     const ex = currentExercise(); const left = session.ui.matchSel;
@@ -368,7 +382,7 @@ root.addEventListener('click', ev => {
   }
   else if (action === 'claim-mission') { const r = E.claimMission(state, btn.dataset.mission); if (r.ok) sounds.gem(); save(); go('missions'); }
   else if (action === 'claim-chest') { const r = E.claimChest(state, btn.dataset.unit); save(); if (r.ok) chestOpen(window, { gems: E.GEMS_PER_CHEST, sounds, onOpen: () => sounds.chest(), onDone: () => go('path') }); else go('path'); }
-  else if (action === 'refill') { const r = E.refillHearts(state); if (r.ok) sounds.gem(); save(); go(view === 'shop' ? 'shop' : 'path'); }
+  else if (action === 'refill') { const r = E.refillHearts(state); if (r.ok) sounds.coin(); save(); go(view === 'shop' ? 'shop' : 'path'); }
 });
 
 root.addEventListener('change', ev => {

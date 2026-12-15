@@ -48,3 +48,62 @@ Las animaciones (rebote, salto, encogerse, ladeo, cofre que se sacude) siguen si
 - **Cambio de uso de media:** KeloLingo ya no muestra la tarjeta de escena con el video/foto del dueño (`site/assets/kelffren-escena/`); `companion.mjs` ahora pinta al guía 3D con su bocadillo. Los archivos de `kelffren-escena` se conservan porque otras pantallas de KELO los usan; `index.html` ya no carga `scene-player.css`.
 - **Escena de Nueva York** (`escena-ny-escritorio.webp`, `escena-ny-movil.webp`): ilustración 3D generada con IA para KELO (calle con brownstones, bodega, taxi y cielo de mañana; sin personas, logos ni marcas), recortada y optimizada con `scripts/lingo-art/build-scene.py` (Pillow, WebP < 120 KB cada una). Se usa de cabecera del inicio y de fondo del fin de sesión.
 - Tema claro: crema/mostaza/turquesa vivos; el negro solo en texto y acentos. Decoración animada (nubes, destellos, bocadillo) solo con CSS y apagada con `prefers-reduced-motion`.
+
+
+## v9 · Pack profesional de efectos de sonido (2026-12-14)
+
+Cada evento de KeloLingo reproduce un archivo de `assets/sfx/` (.ogg Opus + .m4a AAC como respaldo para Safari). Cada archivo es una mezcla de 2–4 capas de **muestras reales** (tambor de acero, cuerdas pizzicato, campanas, vidrio, fichas, madera, golpes suaves) afinadas a **Do mayor**, con EQ, compresión, reverb corta, fades y normalización de volumen (jingles ≈ -14 LUFS, tope -1.5 dBTP; UI breve con tope de pico, ver `manifest.json`). Si un archivo no carga, la app cae al sintetizador "KELO Chime" (v6), que sigue en `sounds.mjs`.
+
+**Fuentes (solo CC0, sin atribución obligatoria; se registran por buena práctica):**
+
+- **interface-sounds** — https://kenney.nl/assets/interface-sounds — Kenney (www.kenney.nl), licencia **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/; texto en el License.txt del zip; el crédito a Kenney es opcional y se da igualmente).
+- **ui-audio** — https://kenney.nl/assets/ui-audio — Kenney (www.kenney.nl), licencia **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/; texto en el License.txt del zip; el crédito a Kenney es opcional y se da igualmente).
+- **impact-sounds** — https://kenney.nl/assets/impact-sounds — Kenney (www.kenney.nl), licencia **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/; texto en el License.txt del zip; el crédito a Kenney es opcional y se da igualmente).
+- **casino-audio** — https://kenney.nl/assets/casino-audio — Kenney (www.kenney.nl), licencia **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/; texto en el License.txt del zip; el crédito a Kenney es opcional y se da igualmente).
+- **music-jingles** — https://kenney.nl/assets/music-jingles — Kenney (www.kenney.nl), licencia **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/; texto en el License.txt del zip; el crédito a Kenney es opcional y se da igualmente).
+- Descargado pero **no usado**: Kenney *Digital Audio* (CC0, https://kenney.nl/assets/digital-audio).
+- **No se usó** ElevenLabs (plan gratis sin uso comercial), ni Sonniss, ni freesound, ni ningún audio de Duolingo u otras marcas.
+
+**Procesado (scripts reproducibles en `scripts/lingo-sfx/`):** numpy/scipy (remuestreo para afinar, filtros Butterworth, compresor, reverb por convolución con respuesta propia), pyloudnorm (BS.1770), ffmpeg (libopus, aac). Es obra derivada de material CC0; el resultado es propiedad de KELO.
+
+| Evento (API de sounds.mjs) | Archivo(s) | Muestras de origen (pack: archivos) | Licencia | .ogg / .m4a |
+|---|---|---|---|---|
+| press | press | impact-sounds: impactSoft_medium_001; ui-audio: click2 | CC0 | 0.6 / 1.8 KB |
+| release | release | music-jingles: notas de STEEL; ui-audio: mouserelease1 | CC0 | 0.8 / 1.9 KB |
+| tap | tap | music-jingles: notas de PIZZI; ui-audio: click3 | CC0 | 1.1 / 2.4 KB |
+| select | select | music-jingles: notas de PIZZI, notas de STEEL; ui-audio: click4 | CC0 | 1.7 / 3.4 KB |
+| deselect | deselect | music-jingles: notas de PIZZI; ui-audio: click1 | CC0 | 1.2 / 2.6 KB |
+| tokenPlace | tokenPlace | interface-sounds: drop_002; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 1.4 / 2.8 KB |
+| tokenRemove | tokenRemove | interface-sounds: drop_004; music-jingles: notas de PIZZI | CC0 | 1.5 / 3.4 KB |
+| matchOk | matchOk | interface-sounds: glass_002; music-jingles: notas de STEEL | CC0 | 3.4 / 5.4 KB |
+| check | check | casino-audio: card-slide-4; music-jingles: notas de PIZZI; ui-audio: click3 | CC0 | 3.2 / 5.3 KB |
+| correct #0 | correct_0 | casino-audio: card-slide-1; interface-sounds: glass_001; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 4.6 / 7.2 KB |
+| correct #1 | correct_1 | casino-audio: card-slide-1; interface-sounds: glass_002; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 4.2 / 6.3 KB |
+| correct #2 | correct_2 | casino-audio: card-slide-1; interface-sounds: glass_003; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 3.9 / 5.8 KB |
+| correct #3 | correct_3 | casino-audio: card-slide-1, chips-handle-2; interface-sounds: glass_001; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 3.8 / 6.1 KB |
+| correct #4 | correct_4 | casino-audio: card-slide-1, chips-handle-3; interface-sounds: glass_002; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 3.6 / 5.6 KB |
+| wrong | wrong | impact-sounds: impactSoft_medium_002; music-jingles: notas de STEEL | CC0 | 5.5 / 8.0 KB |
+| heartLost | heartLost | impact-sounds: impactGlass_light_001, impactSoft_heavy_000, impactSoft_heavy_001; music-jingles: notas de STEEL | CC0 | 5.4 / 10.1 KB |
+| noHearts | noHearts | impact-sounds: impactSoft_heavy_002; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 9.3 / 14.9 KB |
+| streak | streak | casino-audio: card-fan-1; interface-sounds: glass_003; music-jingles: notas de STEEL | CC0 | 5.5 / 8.8 KB |
+| xpTick | xp | music-jingles: notas de STEEL; ui-audio: click3 | CC0 | 1.2 / 2.5 KB |
+| star #0 | star_1 | impact-sounds: impactBell_heavy_002, impactSoft_medium_000; interface-sounds: glass_004; music-jingles: notas de STEEL | CC0 | 5.2 / 6.2 KB |
+| star #1 | star_2 | impact-sounds: impactBell_heavy_002, impactSoft_medium_000; interface-sounds: glass_004; music-jingles: notas de STEEL | CC0 | 4.2 / 5.3 KB |
+| star #2 | star_3 | impact-sounds: impactBell_heavy_002, impactSoft_medium_000; interface-sounds: glass_005; music-jingles: notas de STEEL | CC0 | 3.5 / 5.8 KB |
+| finish | finish | casino-audio: card-fan-1; impact-sounds: impactBell_heavy_000, impactSoft_heavy_003; interface-sounds: glass_001, glass_002, glass_003, glass_004, glass_005, glass_006; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 39.9 / 57.4 KB |
+| levelUp | levelUp | casino-audio: card-fan-1, chip-lay-1, chip-lay-2, chip-lay-3; impact-sounds: impactBell_heavy_000, impactPlate_light_002; interface-sounds: glass_001, glass_002, glass_003, glass_004, glass_005, glass_006; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 39.3 / 55.9 KB |
+| chestShake | chestShake | casino-audio: chips-handle-1, chips-handle-2, chips-handle-3, chips-handle-4; impact-sounds: impactWood_light_002, impactWood_light_003, impactWood_light_004, impactWood_medium_000 | CC0 | 5.4 / 8.2 KB |
+| chest | chestOpen | casino-audio: card-fan-2, chips-collide-1, chips-collide-2, chips-collide-3, chips-collide-4; impact-sounds: impactBell_heavy_000, impactSoft_heavy_004, impactWood_heavy_000, impactWood_medium_002; interface-sounds: glass_001, glass_002, glass_003, glass_004, glass_005, glass_006; music-jingles: notas de STEEL | CC0 | 34.3 / 50.4 KB |
+| gem | gem | casino-audio: chip-lay-2; impact-sounds: impactGlass_light_000; music-jingles: notas de STEEL | CC0 | 2.4 / 4.0 KB |
+| coin | coin | casino-audio: chips-collide-1; music-jingles: notas de STEEL | CC0 | 3.0 / 4.9 KB |
+| unlock | unlock | casino-audio: card-fan-2; impact-sounds: impactPlate_light_001; interface-sounds: glass_006; music-jingles: notas de STEEL; ui-audio: click1 | CC0 | 5.8 / 8.6 KB |
+| pop | pop | interface-sounds: bong_001; ui-audio: click2 | CC0 | 1.1 / 2.0 KB |
+| locked | locked | impact-sounds: impactWood_light_001; interface-sounds: close_003; music-jingles: notas de PIZZI | CC0 | 2.0 / 3.7 KB |
+| clickNav | clickNav | music-jingles: notas de PIZZI; ui-audio: click5 | CC0 | 1.0 / 2.3 KB |
+| tab | tab | casino-audio: card-slide-2; music-jingles: notas de STEEL | CC0 | 1.5 / 3.2 KB |
+| modalOpen | modalOpen | casino-audio: card-fan-2; music-jingles: notas de STEEL | CC0 | 2.7 / 5.0 KB |
+| modalClose | modalClose | casino-audio: card-fan-2; music-jingles: notas de STEEL | CC0 | 2.2 / 4.1 KB |
+| dailyStreak | dailyStreak | casino-audio: card-shuffle; impact-sounds: impactBell_heavy_000; interface-sounds: glass_001, glass_002, glass_003, glass_004, glass_005; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 42.1 / 57.7 KB |
+| goalReached | goalReached | casino-audio: chips-collide-1, chips-collide-2, chips-collide-3, chips-collide-4; impact-sounds: impactBell_heavy_000, impactPlate_light_000; interface-sounds: glass_001, glass_002, glass_003, glass_004, glass_005; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 32.0 / 46.0 KB |
+| onboardingDone | onboardingDone | casino-audio: card-fan-1; impact-sounds: impactBell_heavy_000; interface-sounds: glass_001, glass_002, glass_003, glass_004, glass_005, glass_006; music-jingles: notas de PIZZI, notas de STEEL | CC0 | 44.9 / 66.2 KB |
+| offer | offer | interface-sounds: glass_001; music-jingles: notas de STEEL | CC0 | 3.6 / 5.5 KB |
