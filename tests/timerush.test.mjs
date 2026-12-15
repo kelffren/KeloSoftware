@@ -412,3 +412,11 @@ test('ciclo13: una sola cifra oficial X/721 (la raíz no infla el conteo)', () =
   assert.ok(!game.includes('descubiertas || 0} encendidas'), 'descubiertas jamás etiquetadas encendidas');
   assert.ok(game.includes('frases más'), 'chips ocultos se cuentan, no se esconden');
 });
+test('ciclo14: meta visible en juego (misión + X/721), tercio inferior con propósito', () => {
+  const html = readFileSync(new URL('../site/academy/time-rush/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="rlMeta"'), 'tira de meta en la pantalla de juego');
+  const game = readFileSync(new URL('../site/academy/time-rush/game.mjs', import.meta.url), 'utf8');
+  assert.ok(game.includes('pintarMetaJuego') && game.includes('Misión de hoy ${m.progreso}/${m.meta}'));
+  const css = readFileSync(new URL('../site/academy/time-rush/rush-loop.css', import.meta.url), 'utf8');
+  assert.match(css, /\.rl-meta\{margin:auto/, 'meta anclada abajo: sin aire muerto');
+});

@@ -42,8 +42,16 @@ function pintarProposito() {
   if (JSON.stringify(bucle.bus) !== antes) { try { localStorage.setItem(BUCLE_KEY, JSON.stringify(bucle)); } catch {} }
   const p = proposito({ best: saved.best || 0, mastered, total: corpus.length || 139, rondas: bucle.rondas, encendidas: cz.encendidas });
   if ($('rlPropositoT')) { $('rlPropositoT').textContent = p.titulo; $('rlPropositoD').textContent = p.detalle; }
-  if ($('rlMision')) $('rlMision').textContent = misionDelDia(bucle, undefined, cz).texto;
+  const mision = misionDelDia(bucle, undefined, cz);
+  if ($('rlMision')) $('rlMision').textContent = mision.texto;
+  pintarMetaJuego(mision, cz.encendidas);
   if ($('rlRacha')) $('rlRacha').textContent = rachaTexto(bucle);
+}
+/** Ciclo 14 · meta visible en juego: el tercio inferior trabaja, no espera. */
+function pintarMetaJuego(mision, enc) {
+  const el = $('rlMeta'); if (!el) return;
+  const m = mision || misionDelDia(bucle, undefined, crossHoy);
+  el.textContent = `🎯 Misión de hoy ${m.progreso}/${m.meta}${m.completa ? ' ✅' : ''} · 🌳 ${etiquetaEncendidas(enc ?? encOficialesAhora())}`;
 }
 function progressLine() { pintarProposito();
   const seen = Object.keys(memory.items).filter(id => corpus.some(c => c.id === id)).length, mastered = corpus.filter(c => isMastered(memory, c.id)).length;
@@ -285,6 +293,7 @@ function setMode(id) {
 }
 function showIntro() { kelffrenSet('idle'); mode.stop(); $('game').hidden = true; $('end').hidden = true; $('intro').hidden = false; $('app').dataset.state = 'intro'; mode.intro(); applyPortada(); }
 function start() {
+  window.scrollTo(0, 0); // otra ronda nace arriba, sin heredar el scroll del resultado
   audio.unlock(); applyPrefs(); if (mode.canStart && !mode.canStart()) return; token++; mode.stop();
   midDone = false; slowDone = false; arbolNuevas = 0; arbolPalabras = []; encInicioRonda = encOficialesAhora(); kelffrenCompanion(true); kelffrenWarm(['fallo', 'timeout', 'victoria', 'logro']);
   g = createGame(corpus, memory, { now: performance.now(), audio: $('pVoice').checked, rnd });
@@ -381,7 +390,7 @@ function pick(i, b) {
     buddyReact('shake');
   }
   if (r.events.some(e => e.type === 'boss.appeared')) { feedback('¡APARECE EL JEFE! Cada acierto le quita vida', 'ok'); audio.play('boss'); kelffrenEvent('boss'); }
-  render(); persist();
+  render(); persist(); pintarMetaJuego();
   const tk = token; setTimeout(() => { if (tk === token && g?.running) { feedback('', ''); nextQuestion(); } }, nextDelay);
 }
 function feedback(text, cls) { $('feedback').textContent = text; $('feedback').className = 'tr-feedback ' + cls; }
@@ -397,7 +406,7 @@ function render() {
   $('shield').hidden = !g.shield; $('boss').hidden = !g.boss; $('hp').style.width = g.boss + '%';
 }
 function end(timeUp) {
-  if (!g) return; token++; cancelAnimationFrame(raf);
+  if (!g) return; window.scrollTo(0, 0); token++; cancelAnimationFrame(raf);
   const played = Math.min(DURATION, performance.now() - g.start), s = finish(g); audio.play('finish');
   // 🌳 Sin toast duplicado al terminar: la tarjeta rlArbol ya dice «+N palabras
   // nuevas · M encendidas» con el botón Ver mi Árbol; el toast del bus lo tapaba.
