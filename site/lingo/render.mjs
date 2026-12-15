@@ -139,13 +139,17 @@ export function homeHTML(state, course, now = new Date(), opts = {}) {
         <p class="kl-hero-sub">${esc(current.unit.title)} · <b>${esc(current.lesson.title)}</b><br><span class="kl-scene">${esc(current.lesson.scene)}</span></p>
         ${doneCount >= states.length
           ? '<button class="kl-btn kl-btn-gold kl-btn-hero" data-action="go" data-view="graduation">Ver mi ceremonia</button>'
-          : `<button class="kl-btn kl-btn-gold kl-btn-hero" data-action="start-lesson" data-lesson="${current.lesson.id}">Continuar</button>`}
+          : `<button class="kl-btn kl-btn-gold kl-btn-hero" data-action="start-lesson" data-lesson="${current.lesson.id}">${doneCount === 0 ? 'Empezar ahora · 3 min' : 'Continuar'}</button>`}
         <button class="kl-btn kl-btn-ghost" data-action="start-memory">Memoria · 89 rondas</button>
         <p class="kl-progress-line kl-hero-progress">${doneCount} de ${states.length} lecciones completadas · ${state.xp} XP en total</p>
       </div>
       </div>
     </div>
     ${leagueResultHTML(state)}
+    ${(() => { const st = E.streakStatus(state, now); const goalDone = (state.xpToday || 0) >= E.dailyGoalXp(state);
+      if (st.atRisk) return `<div class="kl-card kl-streak-risk" role="status"><b>Tu racha de ${st.streak} ${st.streak === 1 ? 'día' : 'días'} se apaga a medianoche</b><p class="kl-muted">Una lección corta hoy y sigue viva. Kelffren te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="start-lesson" data-lesson="${current.lesson.id}">Salvar mi racha</button></div>`;
+      if (goalDone) return `<div class="kl-card kl-come-back" role="status"><b>Meta de hoy cumplida. Vuelve mañana</b><p class="kl-muted">Mañana te esperan misiones nuevas y tu repaso. Tu racha de ${st.streak} ${st.streak === 1 ? 'día sigue' : 'días sigue'} si practicas mañana, a cualquier hora.</p></div>`;
+      return ''; })()}
     <div class="kl-grid2">
       <button class="kl-card kl-mini" data-action="go" data-view="review">
         <b>${icon('review')} Repaso de errores</b><span>${due ? `${due} ejercicio${due === 1 ? '' : 's'} vencido${due === 1 ? '' : 's'} hoy` : 'Nada vencido hoy. ¡Vas bien!'}</span>
@@ -426,6 +430,7 @@ export function resultHTML(state, summary, now = new Date()) {
     ${summary.courseComplete ? `<div class="kl-card kl-chest-card"><b>¡Terminaste todo el curso!</b><p class="kl-muted">Tu ceremonia y tu certificado te esperan.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="graduation">Ver mi ceremonia</button></div>` : ''}
     ${summary.unitJustCompleted ? `<div class="kl-card kl-chest-card"><b>¡Unidad completa!</b><p class="kl-muted">Tu cofre te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="path">Ir por mi cofre</button></div>` : ''}
     ${backupCardHTML(state)}
+    <div class="kl-card kl-come-back" role="note"><b>Vuelve mañana</b><p class="kl-muted">${summary.errors.length ? 'Tus errores de hoy vuelven mañana en Repaso. ' : ''}Misiones nuevas cada día y tu racha de ${state.streak} ${state.streak === 1 ? 'día sigue' : 'días sigue'} si practicas mañana.</p></div>
     ${errList}
     ${summary.practice || summary.memory ? '' : offerCardHTML('result')}
     ${ecosystemHTML('result')}

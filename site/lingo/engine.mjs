@@ -405,4 +405,15 @@ export function snoozeBackup(state) {
   return state;
 }
 
+/** Estado de la racha hoy: hecha, en riesgo (ayer sí, hoy no) o rota. Hora local del teléfono. */
+export function streakStatus(state, now = new Date()) {
+  const today = dayKey(now);
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  const yesterday = dayKey(y);
+  const doneToday = state.lastDay === today;
+  return { streak: state.streak || 0, doneToday,
+           atRisk: !doneToday && state.lastDay === yesterday && (state.streak || 0) > 0,
+           broken: !doneToday && !!state.lastDay && state.lastDay !== yesterday };
+}
+
 export { dayKey };
