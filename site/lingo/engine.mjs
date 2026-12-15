@@ -295,6 +295,18 @@ export function unitComplete(course, unit, state) {
 
 export const canStartLesson = state => state.hearts > 0;
 
+/** ¿Curso entero terminado? (todas las lecciones de todas las unidades). */
+export function courseComplete(course, state) {
+  return course.units.every(u => unitComplete(course, u, state));
+}
+/** Resumen total para la ceremonia de fin de curso. */
+export function courseSummary(course, state) {
+  const total = course.units.reduce((n, u) => n + u.lessons.length, 0);
+  const done = course.units.reduce((n, u) => n + u.lessons.filter(l => state.lessonsDone[l.id]).length, 0);
+  return { total, done, xp: state.xp, gems: state.gems, streak: state.streak,
+           perfect: state.perfectLessons || 0, complete: done >= total };
+}
+
 /** Resultado de cerrar una sesión: una lección solo cuenta como completada si se terminó la cola.
  *  Si la sesión se cortó por quedarse sin corazones, NO se completa (ni racha, ni gemas, ni desbloqueo). */
 export function sessionOutcome({ outOfHearts = false, errors = 0 } = {}) {
