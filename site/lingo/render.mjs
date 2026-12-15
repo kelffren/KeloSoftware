@@ -348,6 +348,48 @@ export function feedbackHTML(result, ex) {
   </div>`;
 }
 
+/** Ecosistema KELO dentro del juego: ningún callejón, siempre hay siguiente paso. */
+export function ecosystemHTML(context = 'home') {
+  const link = (href, title, sub) => `<a class="kl-eco-link" href="${href}" data-eco="${context}"><b>${title}</b><span>${sub}</span></a>`;
+  return `<div class="kl-card kl-eco"><h3>Sigue en KELO</h3><div class="kl-eco-grid">
+    ${link('../television/', 'Directo KELO', 'Clase en vivo con Kelffren')}
+    ${link('../libro/', 'Libro gratis', 'Tu libro de inglés en PDF')}
+    ${link('../academy/time-rush/', 'Time Rush', '45 segundos de inglés')}
+    ${link('../word-rush/', 'Word Rush', 'Conquista las palabras')}
+    ${link('../arbol-palabras/', 'Árbol de Palabras', 'Lo que ya dominas, crece')}
+    ${link('../rpg/', 'KELO RPG', 'Jefes y maestría')}
+  </div></div>`;
+}
+
+/** CEREMONIA de fin de curso: certificado KELO, resumen total y siguiente paso. */
+export function graduationHTML(state, course, now = new Date()) {
+  const s = E.courseSummary(course, state);
+  const body = `<section class="kl-screen kl-graduation">
+    <div class="kl-confetti" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i style="--x:${(i * 41) % 100};--d:${(i % 8) * 0.14};--r:${(i * 67) % 360};--c:${i % 3}"></i>`).join('')}</div>
+    <div class="kl-cast-row">${characterHTML('kelito', { size: 150, mood: 'jump', enter: true })}${characterHTML('chispa', { size: 78, mood: 'cheer', enter: true })}</div>
+    <h1>¡Curso completado!</h1>
+    <div class="kl-card kl-certificate" role="img" aria-label="Certificado KELO: curso Inglés para vivir en Nueva York completado">
+      <p class="kl-eyebrow">KELO Academy certifica</p>
+      <p class="kl-cert-title">Inglés para vivir en Nueva York</p>
+      <p class="kl-muted">${s.done} de ${s.total} lecciones · 6 unidades · ${esc(E.dayKey(now))}</p>
+      <p class="kl-cert-seal" aria-hidden="true">KELO</p>
+    </div>
+    <div class="kl-results">
+      <div class="kl-result-card is-xp"><span>XP total</span><b>${s.xp}</b></div>
+      <div class="kl-result-card is-acc"><span>Lecciones perfectas</span><b>${s.perfect}</b></div>
+      <div class="kl-result-card is-gems"><span>Racha</span><b>${s.streak} ${s.streak === 1 ? 'día' : 'días'}</b></div>
+    </div>
+    <p class="kl-note">Esto no se acaba aquí: repasa tus errores para que no se te olvide, entra al directo y sigue con el curso completo.</p>
+    <div class="kl-actions">
+      <button class="kl-btn kl-btn-primary" data-action="go" data-view="review">Repasar y no olvidar</button>
+      <button class="kl-btn" data-action="go" data-view="path">Repetir lecciones</button>
+    </div>
+    ${offerCardHTML('graduation')}
+    ${ecosystemHTML('graduation')}
+  </section>`;
+  return shell('path', state, body, now);
+}
+
 /** RESULTADO de lección: XP, precisión, gemas, errores a repaso y celebración. */
 export function resultHTML(state, summary, now = new Date()) {
   const reaction = reactionFor(summary.perfect ? 'perfect' : 'finish', summary.lessonId);
@@ -370,6 +412,7 @@ export function resultHTML(state, summary, now = new Date()) {
       <div class="kl-result-card is-acc"><span>Precisión</span><b class="kl-count" data-count-up="${summary.accuracy}" data-suffix="%">${summary.accuracy}%</b></div>
       <div class="kl-result-card is-gems"><span>Gemas KELO</span><b class="kl-count" data-count-up="${summary.gems}" data-prefix="+">+${summary.gems}</b></div>
     </div>
+    ${summary.courseComplete ? `<div class="kl-card kl-chest-card"><b>¡Terminaste todo el curso!</b><p class="kl-muted">Tu ceremonia y tu certificado te esperan.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="graduation">Ver mi ceremonia</button></div>` : ''}
     ${summary.unitJustCompleted ? `<div class="kl-card kl-chest-card"><b>¡Unidad completa!</b><p class="kl-muted">Tu cofre te espera en el Camino.</p><button class="kl-btn kl-btn-gold" data-action="go" data-view="path">Ir por mi cofre</button></div>` : ''}
     ${errList}
     ${summary.practice || summary.memory ? '' : offerCardHTML('result')}

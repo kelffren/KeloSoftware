@@ -489,3 +489,12 @@ body > div[role="status"][style*="2147483000"]{background:linear-gradient(180deg
 .kl-speak-mic.is-listening{outline:3px solid var(--gold);outline-offset:2px}
 .kl-speak-self.is-selected{border-color:var(--ink);background:#F4F0E4}
 .kl-speak-heard{font-weight:700;margin-top:12px}
+
+/* Fin de curso + ecosistema (bucle ciclos 2-3) */
+.kl-certificate{text-align:center;border:3px solid var(--gold);position:relative;overflow:hidden}
+.kl-cert-title{font-size:24px;font-weight:900;margin:6px 0}
+.kl-cert-seal{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--gold);font-weight:900;letter-spacing:1px;margin:8px auto 0}
+.kl-graduation h1{text-align:center}
+.kl-eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kl-eco-link{display:grid;gap:2px;min-height:56px;align-content:center;padding:12px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none}
+.kl-eco-link span{color:var(--ink-soft);font-size:13px;font-weight:600}

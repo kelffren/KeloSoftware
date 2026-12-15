@@ -1,0 +1,43 @@
+{
+  "task": "20261215-muse-kelolingo-bucle-02",
+  "agent": "Muse",
+  "model": "Muse Wonder",
+  "type": "FINISH",
+  "branch": "agent/muse/kelolingo-bucle-02-graduacion",
+  "base": "aec838daf78ba21256a3ecf9ad01ed89ecd73f00",
+  "summary": "Al completar las 24 lecciones, el resultado lleva a la ceremonia: certificado KELO con fecha, resumen total (XP, perfectas, racha), repaso/repetir, curso completo y ecosistema (directo, libro, Time Rush, Word Rush, Árbol, RPG). Sin callejón al final. Cache-bust bucle2 en index (prueba-45 intacta).",
+  "paths": [
+    "site/lingo/engine.mjs",
+    "site/lingo/index.html",
+    "site/lingo/kelolingo.css",
+    "site/lingo/main.mjs",
+    "site/lingo/render.mjs",
+    "tests/kelolingo.test.mjs",
+    "docs/agent-ledger/entries/20261215-muse-kelolingo-bucle-02/"
+  ],
+  "changes": [
+    "site/lingo/engine.mjs: courseComplete/courseSummary",
+    "site/lingo/render.mjs: graduationHTML + ecosystemHTML + banner en resultado",
+    "site/lingo/main.mjs: ruta graduation",
+    "site/lingo/kelolingo.css: certificado y rejilla ecosistema",
+    "site/lingo/index.html: cache-bust bucle2",
+    "tests: ceremonia 32/32"
+  ],
+  "undone": [],
+  "tests": [
+    {
+      "command": "node tests/kelolingo.test.mjs",
+      "result": "PASS",
+      "evidence": "32/32 PASS"
+    }
+  ],
+  "blockers": [],
+  "related": [
+    "20261215-muse-kelolingo-bucle-01"
+  ],
+  "next": "Ciclo 3: ecosistema en Inicio/resultado/repaso vacío",
+  "version": 1,
+  "seq": 2,
+  "time": "2026-12-15T09:45:56.000Z",
+  "previous": "61defd391b7c71615cbe633e967a753337ca98207041798c7763cc0c31fb1dc1"
+}

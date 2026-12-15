@@ -86,6 +86,7 @@ function go(name) {
   else if (name === 'leagues') show(R.leaguesHTML(state, now));
   else if (name === 'missions') show(R.missionsHTML(state, now));
   else if (name === 'shop') show(R.shopHTML(state, now));
+  else if (name === 'graduation') { show(R.graduationHTML(state, COURSE, now)); sounds.levelUp(); confettiBurst(window, { count: 72 }); }
   try { history.replaceState(null, '', '#' + name); } catch {}
   if (name === 'path') requestAnimationFrame(() => {
     root.querySelector('.kl-node.is-current')?.scrollIntoView({ block: 'center' });
@@ -360,7 +361,7 @@ function finishSession(outOfHearts = false) {
   const accuracy = Math.round(100 * s.correctFirst / total);
   show(R.resultHTML(state, {
     lessonId: s.lessonId || (s.memory ? 'memory' : 'review'), practice: s.practice, memory: !!s.memory, xp: s.xp, gems,
-    accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted,
+    accuracy, errors: s.errors, perfect: s.errors.length === 0, unitJustCompleted, courseComplete: E.courseComplete(COURSE, state),
   }, new Date()));
   if (unitJustCompleted) sounds.levelUp();
   // El confeti ya cae solo por CSS; aquí solo falta el count-up de números.

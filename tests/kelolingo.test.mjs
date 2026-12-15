@@ -268,4 +268,16 @@ t('SPEAK: micrófono generoso con el acento y vía manual sin bloqueo', () => {
   assert.ok(main.includes('SpeechRecognition') && main.includes('speak-self'), 'main sin reconocimiento ni alternativa');
 });
 
+t('fin de curso: ceremonia con certificado, resumen y siguiente paso', () => {
+  const s = E.freshState(D('2026-12-15T10:00:00'));
+  assert.equal(E.courseComplete(COURSE, s), false);
+  for (const l of ALL_LESSONS) s.lessonsDone[l.id] = { at: '2026-12-15', perfect: false };
+  assert.equal(E.courseComplete(COURSE, s), true);
+  const sum = E.courseSummary(COURSE, s); assert.equal(sum.done, 24); assert.equal(sum.total, 24);
+  const html = R.graduationHTML(s, COURSE, D('2026-12-15T10:00:00'));
+  for (const k of ['Curso completado', 'certifica', '../television/', '../libro/', 'time-rush', 'word-rush', 'data-view="review"']) assert.ok(html.includes(k), `ceremonia sin ${k}`);
+  const res = R.resultHTML(s, { lessonId: 'u6l4', practice: false, xp: 10, gems: 5, accuracy: 100, errors: [], perfect: true, unitJustCompleted: true, courseComplete: true }, D('2026-12-15T10:00:00'));
+  assert.ok(res.includes('data-view="graduation"'), 'resultado sin salida a ceremonia');
+});
+
 console.log(`\nKeloLingo COMPLETO: ${n}/${n} pruebas PASS`);
