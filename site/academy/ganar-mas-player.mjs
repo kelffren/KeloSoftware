@@ -255,6 +255,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   const variant = isReview ? null : d.n % 2 === 1 ? 'order' : 'ear';
   const teach = DAY_TEACH[d.n];
   let rescue = false; // examen fallado: se repasa la frase hablando y se vuelve directo al examen
+  let examQi = 0; // ciclo 12: tras el rescate hablado el examen sigue en tu pregunta, no reinicia
   const STEP_NAMES = isReview ? ['Repaso', 'Piezas', 'Habla', 'Listo']
     : ['Escena', 'Frases', 'Piezas', 'Plantilla', 'Comprueba', 'Habla', 'Practica', 'Decide', 'Examen', 'Listo'];
   const IX = { phrases: 1, pieces: 2, structure: 3, soft: 4, voice: 5, scaffold: 6, decide: 7, exam: 8 };
@@ -801,7 +802,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
   /* ——— Paso 9 · EXAMEN (recuperación sin apuntes, solo sobre lo explicado: 3 preguntas, 5 en hitos) ——— */
   function stepExam() {
     const QS = examQuestions(d, (n) => personalizeDay(DAYS[n - 1], plan.profile));
-    let qi = 0;
+    let qi = Math.min(examQi, QS.length - 1);
     const ask = () => {
       const q = QS[qi];
       const card = shell(IX.exam, 'Examen · sin apuntes · pregunta ' + (qi + 1) + ' de ' + QS.length, q.q);
@@ -818,7 +819,7 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
           fb.textContent = (ok ? 'Correcto. ' : 'Todavía no. ') + q.why; cheer(ok ? 'acierto' : 'fallo');
           sfx(ok ? 'kelo.sfx.correct' : 'kelo.sfx.wrong');
           byIndex.forEach((x, j) => { x.disabled = true; if (j === q.correct) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
-          if (ok) { qi++; later(() => qi >= QS.length ? completeDay(false) : ask(), 1300); }
+          if (ok) { qi++; examQi = qi; later(() => qi >= QS.length ? completeDay(false) : ask(), 1300); }
           else {
             const rescueBtn = cta('Repasar la frase hablando y reintentar', () => { rescue = true; stepVoice(); });
             fb.append(el('p', 'Sin castigos raros: vuelves a la frase, la dices en voz alta y el examen se abre otra vez. Así funciona la memoria.', 'gm30-rescue-note'), rescueBtn);
