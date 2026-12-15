@@ -1343,6 +1343,18 @@ export function mountDayPlayer(box, { day, storage, mode = 'day', onExit, onDone
       debt.append(hearBtn, note);
       card.append(debt);
     }
+    /* mejora 33/50 enganche: racha con llama que crece por día seguido, sin culpa si se rompe */
+    {
+      let streak = 0;
+      for (let n = d.n; n >= 1 && plan.days[n]?.done; n--) streak++;
+      const fire = el('div', undefined, 'gm-streak');
+      const flame = el('span', '🔥', 'gm-streak-flame');
+      flame.style.fontSize = Math.min(26 + streak * 3, 52) + 'px';
+      fire.append(flame, el('p', streak > 1 ? 'Racha de ' + streak + ' días seguidos. La llama crece contigo.' : 'Tu llama encendió hoy. Mañana crece.',
+        'gm-streak-txt'),
+        el('p', 'Y si un día no puedes, no pasa nada: la llama te espera, sin culpa.', 'gm-streak-note'));
+      card.append(fire);
+    }
     /* mejora 21/50 enganche: cofre de frase secreta — se abre con lección sin fallos;
      * si hoy hubo fallos, el cofre espera mañana sin culpa y la frase sigue tapada. */
     if (!isReview) {

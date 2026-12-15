@@ -796,3 +796,12 @@ test('mejora 32/50: seguir ahora con el problema de la siguiente escena (enganch
   assert.ok(player.includes('SIGUIENTE ESCENA'), 'SIGUIENTE ESCENA');
   assert.ok(css.includes('.gm-nextscene{'), '.gm-nextscene{');
 });
+
+test('mejora 33/50: racha con llama que crece, sin culpa (enganche)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const player = readFileSync(new URL('../site/academy/ganar-mas-player.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../site/academy/ganar-mas-premium.css', import.meta.url), 'utf8');
+  assert.ok(player.includes('mejora 33/50 enganche'), 'mejora 33/50 enganche');
+  assert.ok(player.includes('sin culpa'), 'sin culpa');
+  assert.ok(css.includes('@keyframes gm-flame'), '@keyframes gm-flame');
+});
